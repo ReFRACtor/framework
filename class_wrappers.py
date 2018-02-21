@@ -1,10 +1,9 @@
 import os
 import re
 
-from StringIO import StringIO
+from io import StringIO
+from collections import OrderedDict
 
-# Requires F2PY G3 code from http://code.google.com/p/f2py/
-# Used changeset:   81:69b8613d30cb
 from fparser import typedecl_statements as ftypes
 from fparser import statements 
 
@@ -37,7 +36,7 @@ class WrapperClass(object):
                 setattr(self, copy_name, "")
 
     def c_output_operator(self, variables, use_accessor=False, as_printable=False):
-        decl_details={}
+        decl_details = OrderedDict()
         max_var_len = max([ len(var.name) for var in variables ])
 
         if as_printable:
@@ -139,11 +138,11 @@ class RoutineWrapper(WrapperClass):
         self.parent = parent
         self.f_wrapper_name = get_f_wrap_routine_name(module_name, self.name, **kwargs)
 
-        self.size_variables = {}
+        self.size_variables = OrderedDict()
         self.arguments = []
         for var_obj in arguments: 
 
-            var_conf = {}
+            var_conf = OrderedDict()
             if variable_configuration:
                 if isinstance(variable_configuration, dict):
                     var_conf = variable_configuration

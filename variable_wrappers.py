@@ -1,19 +1,9 @@
 import re
 
-# Requires F2PY G3 code from http://code.google.com/p/f2py/
-# Used changeset:   81:69b8613d30cb
 from fparser import typedecl_statements as ftypes
 from fparser.base_classes import Variable
 
-import collections
-from types import StringType
-
-try:
-    # Python 2.7+
-    from collections import OrderedDict
-except ImportError:
-    # http://pypi.python.org/pypi/ordereddict
-    from ordereddict import OrderedDict
+from collections import OrderedDict, Iterable
 
 ##
 # Type conversions
@@ -363,16 +353,16 @@ class VariableWrapper(Variable):
         return init_code
 
     def c_accessor_set_decl(self, **kwargs):
-        return self.c_arg_var_decls(**kwargs).items()[0]
+        return list(self.c_arg_var_decls(**kwargs).items())[0]
 
     def c_accessor_return_decl(self, const=False, **kwargs):
         const_str = "const " if const else ""
-        (return_name, return_type) = self.c_store_var_decls(**kwargs).items()[0]
+        (return_name, return_type) = list(self.c_store_var_decls(**kwargs).items())[0]
         return (return_name, const_str + return_type)
 
     def c_routine(self, signature, contents_arr, indent=2):
         routine_code = ""
-        if not isinstance(signature, collections.Iterable) or isinstance(signature, StringType):
+        if not isinstance(signature, Iterable) or isinstance(signature, str):
             signature = [ signature ]
         for curr_sig in signature:
             routine_code += "{signature} {{\n{contents}\n}}\n".\
@@ -399,6 +389,14 @@ class VariableWrapper(Variable):
                    ref_str = "&" if return_ref else "",
                    accessor_name=accessor_name or self.accessor_name,
                    const = " const" if method_const else "")
+
+    def i_get_accessor_sig(self, accessor_name=None, return_ref=True, return_const=None, **kwargs):
+
+        return_name, return_type = self.c_accessor_return_decl(const=return_const, **kwargs)
+        return "%python_attribute({accessor_name}, {out_var_type}{ref_str})". \
+            format(out_var_type=return_type,
+                   ref_str = "&" if return_ref else "",
+                   accessor_name=accessor_name or self.accessor_name)
 
     def c_set_accessor_sig(self, accessor_name=None, set_const=True, **kwargs):
         set_name, set_type = self.c_accessor_set_decl(const=set_const, **kwargs)
@@ -549,7 +547,7 @@ class VariableWrapper(Variable):
 
     def is_f_type(self, type_spec):
         if isinstance(type_spec, str):
-            type_spec = eval("ftypes.%s" % type_spec)
+            type_spec = getattr(ftypes, type_spec)
         return type(self.typedecl) is type_spec
 
     def intent_str(self):
@@ -589,20 +587,10 @@ class VariableWrapper(Variable):
         return expt_dims
 
     def f_zero_value(self):
-        # Not all types have the ability to query the zero value:
-        typedecl_by_name = self.typedecl.get_type_decl(self.typedecl.name)
-        if typedecl_by_name != None:
-            return self.typedecl.get_zero_value()
-        else:
-            return None
+        return self.typedecl.get_zero_value()
 
     def c_zero_value(self):
-        # Not all types have the ability to query the zero value:
-        typedecl_by_name = self.typedecl.get_type_decl(self.typedecl.name)
-        if typedecl_by_name != None:
-            return fix_var_init(self, self.typedecl.get_zero_value())
-        else:
-            return None
+        return fix_var_init(self, self.typedecl.get_zero_value())
 
     def f_lower_bounds(self):
          if self.is_array():

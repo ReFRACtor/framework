@@ -3,23 +3,25 @@
 import os
 import sys
 
-# Requires F2PY G3 code from http://code.google.com/p/f2py/
-# Used changeset:   81:69b8613d30cb
 from fparser import api as fapi, block_statements as block
 
 from fp_interface_tools import *
 
-try:
-    # Python 2.7+
-    from collections import OrderedDict
-except ImportError:
-    # http://pypi.python.org/pypi/ordereddict
-    from ordereddict import OrderedDict
+from collections import OrderedDict
+
+##
+
+import argparse
+
+parser = argparse.ArgumentParser(description='Create LIDORT C++ interfaces')
+parser.add_argument('lidort_path', help='Path to LIDORT source code')
+parser.add_argument('output_path', help='Path where output files will be written')
+args = parser.parse_args()
 
 ##
 # Fortran input filenames
 
-LIDORT_BASE_DIR = os.path.join(os.environ["L2_EXE_PATH"], "thirdparty/lidort-3.6/")
+LIDORT_BASE_DIR = args.lidort_path
 LIDORT_DEFS_DIR = os.path.join(LIDORT_BASE_DIR, "lidort_def")
 LIDORT_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "lidort_main")
 BRDF_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "sup/brdf")
@@ -142,23 +144,27 @@ PARS_IGNORE_VARIABLES = ( # Ignore debug write formats
                         )
 
 ##
+# Name of some templates used from the templates directory
+
+F_INTERFACE_TYPES_IO_TMPL = "interface_types_io.f90"
+F_INTERFACE_MASTERS_IO_TMPL = "interface_masters_io.f90"
+
+##
 # Output control
 
 INTERFACE_TYPES_MODULE_NAME = "lidort_interface_types"
-F_INTERFACE_TYPES_FILENAME = "%s.F90" % INTERFACE_TYPES_MODULE_NAME
-F_INTERFACE_TYPES_IO_FILENAME = "%s_io.F90" % INTERFACE_TYPES_MODULE_NAME
-F_INTERFACE_TYPES_IO_TMPL = "interface_types_io.f90"
-H_INTERFACE_TYPES_FILENAME = "%s.h" % INTERFACE_TYPES_MODULE_NAME
-I_INTERFACE_TYPES_FILENAME = "%s.i" % INTERFACE_TYPES_MODULE_NAME
-TST_INTERFACE_TYPES_FILENAME = "%s_test.cc" % INTERFACE_TYPES_MODULE_NAME
+F_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_TYPES_MODULE_NAME)
+F_INTERFACE_TYPES_IO_FILENAME = os.path.join(args.output_path, "%s_io.F90" % INTERFACE_TYPES_MODULE_NAME)
+H_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.h" % INTERFACE_TYPES_MODULE_NAME)
+I_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.i" % INTERFACE_TYPES_MODULE_NAME)
+TST_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s_test.cc" % INTERFACE_TYPES_MODULE_NAME)
 
 INTERFACE_MASTERS_NAME = "lidort_interface_masters"
-F_INTERFACE_MASTERS_FILENAME = "%s.F90" % INTERFACE_MASTERS_NAME
-F_INTERFACE_MASTERS_IO_FILENAME = "%s_io.F90" % INTERFACE_MASTERS_NAME
-F_INTERFACE_MASTERS_IO_TMPL = "interface_masters_io.f90"
-H_INTERFACE_MASTERS_FILENAME = "%s.h" % INTERFACE_MASTERS_NAME
-I_INTERFACE_MASTERS_FILENAME = "%s.i" % INTERFACE_MASTERS_NAME
-TST_INTERFACE_MASTERS_FILENAME = "%s_test.cc" % INTERFACE_MASTERS_NAME
+F_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_MASTERS_NAME)
+F_INTERFACE_MASTERS_IO_FILENAME = os.path.join(args.output_path, "%s_io.F90" % INTERFACE_MASTERS_NAME)
+H_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.h" % INTERFACE_MASTERS_NAME)
+I_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.i" % INTERFACE_MASTERS_NAME)
+TST_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s_test.cc" % INTERFACE_MASTERS_NAME)
 
 ############################################################
 
@@ -268,7 +274,7 @@ write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME, d
 
 ###
 # Create C type tests
-write_cpp_type_tests(TST_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, suite_name=INTERFACE_TYPES_MODULE_NAME, addl_includes=[H_INTERFACE_TYPES_FILENAME])
+write_cpp_type_tests(TST_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, suite_name=INTERFACE_TYPES_MODULE_NAME, addl_includes=[os.path.basename(H_INTERFACE_TYPES_FILENAME)])
 
 ###
 # Create F type interface
@@ -281,7 +287,7 @@ write_fortran_type_module(F_INTERFACE_TYPES_IO_FILENAME, def_type_wrappers, pars
 write_cpp_master_classes(H_INTERFACE_MASTERS_FILENAME, I_INTERFACE_MASTERS_FILENAME, 
                          masters_list,
                          h_template_fn="lidort_masters.h",
-                         addl_includes=[H_INTERFACE_TYPES_FILENAME])
+                         addl_includes=[os.path.basename(H_INTERFACE_TYPES_FILENAME)])
 
 ###
 # Create F masters wrapper

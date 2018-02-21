@@ -1,7 +1,4 @@
 {% from "constructor_def.macro" import constructor -%}
-// -*- mode: c++; -*-
-// (Not really c++, but closest emacs mode)
-
 // This file was auto-generated
 
 %{
@@ -18,7 +15,7 @@ public:
   {{ constructor(master.class_name, def.constructor_args) }};
   
   {% for attr in master.attributes -%}
-  {{ attr.c_get_accessor_sig()|one_or_more_lines(";")|indent(2) }};
+  {{ attr.i_get_accessor_sig()|indent(2) }}
   {% endfor -%}
   {% for routine in master.routines %}{%- set wrap = routine.c_wrapper() %}
   {{ wrap.signature }};{% endfor %}

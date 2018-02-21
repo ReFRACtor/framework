@@ -1,0 +1,3 @@
+numpy
+Jinja2
+git+git://github.com/pearu/f2py.git#egg=f2py

@@ -2,13 +2,22 @@
 
 import os
 
-# Requires F2PY G3 code from http://code.google.com/p/f2py/
-# Used changeset:   81:69b8613d30cb
 import fparser.api
 
 from fp_interface_tools import *
 
-TWOSTREAM_MAIN_DIR = os.path.join(os.environ["L2_EXE_PATH"], "thirdparty/2stream")
+##
+
+import argparse
+
+parser = argparse.ArgumentParser(description='Create 2stream C++ interfaces')
+parser.add_argument('twostream_path', help='Path to 2steam source code')
+parser.add_argument('output_path', help='Path where output files will be written')
+args = parser.parse_args()
+
+##
+
+TWOSTREAM_MAIN_DIR = args.twostream_path
 MASTER_FILE_MODULES = {
     os.path.join(TWOSTREAM_MAIN_DIR, '2stream_l_master.F90'): 'twostream_l_master_m',
     os.path.join(TWOSTREAM_MAIN_DIR, '2stream_ls_brdf_supplement.F90'): 'twostream_ls_brdf_supplement_m',
@@ -43,10 +52,10 @@ ACCESSOR_CONST["twostream_l_master_m"] = lambda x: not x.find("brdf_f") >= 0
 # Output control
 
 INTERFACE_MASTERS_NAME = "twostream_interface"
-F_INTERFACE_MASTERS_FILENAME = "%s.F90" % INTERFACE_MASTERS_NAME
-H_INTERFACE_MASTERS_FILENAME = "%s.h" % INTERFACE_MASTERS_NAME
-I_INTERFACE_MASTERS_FILENAME = "%s.i" % INTERFACE_MASTERS_NAME
-TST_INTERFACE_MASTERS_FILENAME = "%s_test.cc" % INTERFACE_MASTERS_NAME
+F_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_MASTERS_NAME)
+H_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.h" % INTERFACE_MASTERS_NAME)
+I_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.i" % INTERFACE_MASTERS_NAME)
+TST_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s_test.cc" % INTERFACE_MASTERS_NAME)
 
 #### 
 
