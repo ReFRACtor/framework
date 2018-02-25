@@ -25,8 +25,9 @@ LIDORT_BASE_DIR = args.lidort_path
 LIDORT_DEFS_DIR = os.path.join(LIDORT_BASE_DIR, "lidort_def")
 LIDORT_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "lidort_main")
 BRDF_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "sup/brdf")
+SLEAVE_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "sup/sleave")
 
-PARS_FILENAME = "lidort_pars.F90.in"
+PARS_FILENAME = "lidort_pars.f90.in"
 LIDORT_PARS_NAME = "lidort_pars"
 LIDORT_INTERFACE_TYPES_IO_NAME = "lidort_interface_types_io"
 
@@ -37,31 +38,38 @@ DEF_FILENAMES = []
 
 # BRDF type definitions
 BRDF_DEF_FILENAMES = (
-    "brdf_lin_sup_inputs_def.F90",
-    "brdf_lin_sup_outputs_def.F90",
-    "brdf_sup_inputs_def.F90",
-    "brdf_sup_outputs_def.F90",
-        )
+    "brdf_lin_sup_inputs_def.f90",
+    "brdf_lin_sup_outputs_def.f90",
+    "brdf_sup_inputs_def.f90",
+    "brdf_sup_outputs_def.f90",
+    )
 
 for brdf_def_fn in BRDF_DEF_FILENAMES:
     DEF_FILENAMES.append(os.path.join(BRDF_MAIN_DIR, brdf_def_fn))
 
+SLEAVE_DEF_FILENAMES = (
+    "sleave_sup_inputs_def.f90",
+    )
+
+for sleave_def_fn in SLEAVE_DEF_FILENAMES:
+    DEF_FILENAMES.append(os.path.join(SLEAVE_MAIN_DIR, sleave_def_fn))
+
 # Derived type definitions
 LIDORT_DEF_FILENAMES = (
-    "lidort_io_defs.F90",
-    "lidort_lin_inputs_def.F90",
-    "lidort_lin_io_defs.F90",
-    "lidort_lin_outputs_def.F90",
-    "lidort_lin_sup_brdf_def.F90",
-    "lidort_lin_sup_ss_def.F90",
-    "lidort_lin_sup_sleave_def.F90",
-    "lidort_lin_sup_def.F90",
-    "lidort_outputs_def.F90",
-    "lidort_sup_brdf_def.F90",
-    "lidort_sup_sleave_def.F90",
-    "lidort_sup_ss_def.F90",
-    "lidort_sup_def.F90",
-    "lidort_inputs_def.F90",
+    "lidort_io_defs.f90",
+    "lidort_lin_inputs_def.f90",
+    "lidort_lin_io_defs.f90",
+    "lidort_lin_outputs_def.f90",
+    "lidort_lin_sup_brdf_def.f90",
+    "lidort_lin_sup_ss_def.f90",
+    "lidort_lin_sup_sleave_def.f90",
+    "lidort_lin_sup_def.f90",
+    "lidort_outputs_def.f90",
+    "lidort_sup_brdf_def.f90",
+    "lidort_sup_sleave_def.f90",
+    "lidort_sup_ss_def.f90",
+    "lidort_sup_def.f90",
+    "lidort_inputs_def.f90",
         )
 
 for lidort_def_fn in LIDORT_DEF_FILENAMES:
@@ -69,16 +77,16 @@ for lidort_def_fn in LIDORT_DEF_FILENAMES:
 
 # BRDF supplement drivers
 BRDF_FILENAMES = (
-    ("brdf_lin_sup_masters.F90", "brdf_linsup_masters_m"),
-    ("brdf_sup_masters.F90", "brdf_sup_masters_m"),
+    ("brdf_lin_sup_masters.f90", "brdf_linsup_masters_m"),
+    ("brdf_sup_masters.f90", "brdf_sup_masters_m"),
     )
 
 # Master routines
 MASTER_FILENAMES = (
-    "lidort_lcs_masters.F90",
-    "lidort_lps_masters.F90",
-    "lidort_inputs.F90",
-    "lidort_masters.F90",
+    "lidort_lcs_masters.f90",
+    "lidort_lps_masters.f90",
+    "lidort_inputs.f90",
+    "lidort_masters.f90",
     )
 
 # Preserve order for easier diffing against earlier versions of generation
@@ -93,7 +101,7 @@ for fn in MASTER_FILENAMES:
     MASTER_FILE_MODULES[os.path.join(LIDORT_MAIN_DIR, fn)] = os.path.splitext(fn)[0]
 
 # Add testing routines
-MASTER_FILE_MODULES[os.path.join(LIDORT_BASE_DIR, 'lidort_test/lidort_sup_accessories.F90')] = "lidort_sup_accessories"
+MASTER_FILE_MODULES[os.path.join(LIDORT_BASE_DIR, 'lidort_test/lidort_sup_accessories.f90')] = "lidort_sup_accessories"
 
 # Ignore these when parsing each file, they are loaded by the use statements
 # into each file we parse
@@ -109,15 +117,17 @@ MASTERS_IGNORE_ROUTINES = ( 'lidort_lcs_fourier_master',
                             'lidort_check_input_thread',
                             'lidort_derive_input',
                             'lidort_sleave_input_checker', 
+                            'lidort_check_input_optical',
+                            'lidort_check_input_dims',
                           )
 
 MASTERS_CONSTRUCTOR_ARGUMENTS={}
-MASTERS_CONSTRUCTOR_ARGUMENTS["brdf_linsup_masters_m"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["brdf_sup_masters_m"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_lcs_masters"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_lps_masters"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_masters"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_input_master"] = ( 'thread' )
+MASTERS_CONSTRUCTOR_ARGUMENTS["brdf_linsup_masters_m"] = ()
+MASTERS_CONSTRUCTOR_ARGUMENTS["brdf_sup_masters_m"] = ()
+MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_lcs_masters"] = ()
+MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_lps_masters"] = ()
+MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_masters"] = ()
+MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_input_master"] = ()
 MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_sup_accessories"] = ( 'brdf_sup_in',
                                                             'lidort_fixin',
                                                             'lidort_modin', )

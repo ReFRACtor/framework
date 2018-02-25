@@ -245,7 +245,7 @@ class MasterClass(WrapperClass):
         self.source_filename = module_obj.reader.file.name
         self.source_basename = os.path.basename(self.source_filename)
 
-        for mod_routine in module_obj.a.module_provides.values():
+        for mod_routine in sorted(module_obj.a.module_provides.values(), key=lambda r: r.name):
             if mod_routine.is_public() and not mod_routine.name in ignore_routines:
                 routine = Master_Routine(mod_routine, parent=self, **kwargs)
                 self.routines.append(routine)

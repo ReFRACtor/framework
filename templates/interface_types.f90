@@ -153,7 +153,7 @@ subroutine {{ var.f_wrapper_routine_name() }}(fortran_type_c, {{ var.f_arg_var_d
 
   call c_f_pointer(fortran_type_c, fortran_type_f)
 
-  {{ var.f_copy_to_c_code(source_name="fortran_type_f%"+var.f_store_var_name)|join("\n")|indent(2) }}
+  {{ var.f_copy_to_c_code(source_name="fortran_type_f%"+var.f_store_var_name, bounds_name=var.f_store_var_name)|join("\n")|indent(2) }}
 
 end subroutine {{ var.f_wrapper_routine_name() }}
 {{- type.addl_f_routines|indent(2) }}

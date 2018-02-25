@@ -393,7 +393,7 @@ class VariableWrapper(Variable):
     def i_get_accessor_sig(self, accessor_name=None, return_ref=True, return_const=None, **kwargs):
 
         return_name, return_type = self.c_accessor_return_decl(const=return_const, **kwargs)
-        return "%python_attribute({accessor_name}, {out_var_type}{ref_str})". \
+        return "%python_attribute({accessor_name}, {out_var_type}{ref_str});". \
             format(out_var_type=return_type,
                    ref_str = "&" if return_ref else "",
                    accessor_name=accessor_name or self.accessor_name)
@@ -587,10 +587,20 @@ class VariableWrapper(Variable):
         return expt_dims
 
     def f_zero_value(self):
-        return self.typedecl.get_zero_value()
+        # Not all types have the ability to query the zero value:
+        typedecl_by_name = self.typedecl.get_type_decl(self.typedecl.name)
+        if typedecl_by_name != None:
+            return self.typedecl.get_zero_value()
+        else:
+            return None
 
     def c_zero_value(self):
-        return fix_var_init(self, self.typedecl.get_zero_value())
+        # Not all types have the ability to query the zero value:
+        typedecl_by_name = self.typedecl.get_type_decl(self.typedecl.name)
+        if typedecl_by_name != None:
+            return fix_var_init(self, self.typedecl.get_zero_value())
+        else:
+            return None
 
     def f_lower_bounds(self):
          if self.is_array():
@@ -742,9 +752,16 @@ class CharWrapper(VariableWrapper):
 
         return (f_idx_str, c_idx_str, all_idx_str)
 
-    def f_copy_to_c_code(self, source_name=None, dest_name=None):
+    def f_copy_to_c_code(self, source_name=None, dest_name=None, bounds_name=None):
+
+        if bounds_name is None:
+            if self.is_output_arg(): 
+                bounds_name = self.f_conv_var_name
+            else:
+                bounds_name = self.f_arg_store_name
+
+        copy_to_code = self.f_copy_loop_start(bounds_name)
         end_loop_code = self.f_copy_loop_end()
-        copy_to_code = self.f_copy_loop_start(self.f_store_var_name)
 
         if source_name == None:
             source_name = self.f_conv_var_name
@@ -776,8 +793,11 @@ class CharWrapper(VariableWrapper):
         return copy_to_code
 
     def f_copy_from_c_code(self, source_name=None, dest_name=None):
+
+        bounds_name = self.f_arg_var_name
+
+        copy_from_code = self.f_copy_loop_start(bounds_name)
         end_loop_code = self.f_copy_loop_end()
-        copy_from_code = self.f_copy_loop_start(self.f_store_var_name)
 
         if source_name == None:
             source_name = self.f_arg_var_name
