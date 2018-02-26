@@ -295,7 +295,7 @@ write_fortran_type_module(F_INTERFACE_TYPES_IO_FILENAME, def_type_wrappers, pars
 ###
 # Create C masters classes
 write_cpp_master_classes(H_INTERFACE_MASTERS_FILENAME, I_INTERFACE_MASTERS_FILENAME, 
-                         masters_list,
+                         masters_list, I_INTERFACE_TYPES_FILENAME,
                          h_template_fn="lidort_masters.h",
                          addl_includes=[os.path.basename(H_INTERFACE_TYPES_FILENAME)])
 

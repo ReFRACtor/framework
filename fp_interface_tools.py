@@ -79,6 +79,7 @@ def write_fortran_master_modules(filename, master_classes, template_fn="interfac
 
 
 def write_cpp_master_classes(h_filename, i_filename, master_classes, 
+                             types_filename,
                              h_template_fn="interface_masters.h", 
                              i_template_fn="interface_masters.i",
                              addl_includes=[]):
@@ -91,7 +92,8 @@ def write_cpp_master_classes(h_filename, i_filename, master_classes,
         with open(fn, 'w') as o_stream:
             o_stream.write(tmpl.render(master_classes=master_classes,
                                        addl_includes=addl_includes,
-                                       file_name=os.path.splitext(os.path.basename(fn))[0]))
+                                       file_name=os.path.splitext(os.path.basename(fn))[0],
+                                       types_filename=os.path.splitext(os.path.basename(types_filename))[0]))
 
 def write_cpp_type_tests(filename, type_classes, pars_wrapper=None, suite_name="interface_types", template_fn="interface_types_test.cc", addl_includes=[]):
     template = TMPL_ENV.get_template(template_fn)

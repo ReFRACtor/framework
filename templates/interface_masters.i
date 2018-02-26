@@ -1,9 +1,14 @@
-{% from "constructor_def.macro" import constructor -%}
 // This file was auto-generated
+
+%include "common.i"
+
+{% from "constructor_def.macro" import constructor -%}
 
 %{
 #include "{{ file_name }}.h"
 %}
+
+%import "{{ types_filename }}.i"
 
 namespace FullPhysics {
 

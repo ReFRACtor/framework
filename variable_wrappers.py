@@ -393,7 +393,7 @@ class VariableWrapper(Variable):
     def i_get_accessor_sig(self, accessor_name=None, return_ref=True, return_const=None, **kwargs):
 
         return_name, return_type = self.c_accessor_return_decl(const=return_const, **kwargs)
-        return "%python_attribute({accessor_name}, {out_var_type}{ref_str});". \
+        return "%python_attribute({accessor_name}, {out_var_type}{ref_str})". \
             format(out_var_type=return_type,
                    ref_str = "&" if return_ref else "",
                    accessor_name=accessor_name or self.accessor_name)
