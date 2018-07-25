@@ -79,7 +79,7 @@ def write_fortran_master_modules(filename, master_classes, template_fn="interfac
 
 
 def write_cpp_master_classes(h_filename, i_filename, master_classes, 
-                             types_filename,
+                             types_filename=None, has_read_write=True,
                              h_template_fn="interface_masters.h", 
                              i_template_fn="interface_masters.i",
                              addl_includes=[]):
@@ -87,13 +87,19 @@ def write_cpp_master_classes(h_filename, i_filename, master_classes,
     h_template = TMPL_ENV.get_template(h_template_fn)
     i_template = TMPL_ENV.get_template(i_template_fn)
 
+    if types_filename is not None:
+        full_types_filename = os.path.splitext(os.path.basename(types_filename))[0]
+    else:
+        full_types_filename = None
+
     for fn, tmpl in zip((h_filename, i_filename), (h_template, i_template)):
         print("Writing to file: %s" % fn)
         with open(fn, 'w') as o_stream:
             o_stream.write(tmpl.render(master_classes=master_classes,
                                        addl_includes=addl_includes,
                                        file_name=os.path.splitext(os.path.basename(fn))[0],
-                                       types_filename=os.path.splitext(os.path.basename(types_filename))[0]))
+                                       types_filename=full_types_filename,
+                                       has_read_write=has_read_write))
 
 def write_cpp_type_tests(filename, type_classes, pars_wrapper=None, suite_name="interface_types", template_fn="interface_types_test.cc", addl_includes=[]):
     template = TMPL_ENV.get_template(template_fn)

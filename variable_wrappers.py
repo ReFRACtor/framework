@@ -36,6 +36,7 @@ KIND_TYPE_BIT_MAPPING = { "lidort_spkind": 32,
                           "dpk": 64,
                           "fpk": 64,
                           "dp": 64,
+                          "ffp": 64,
                           }
 
 ##
@@ -113,6 +114,9 @@ def fix_var_init(var_obj, init_str):
 
     # Remove _fpk type specifier from init strings
     init_str = re.sub("_fpk$", "", init_str)
+
+    # Remove _ffp type specifier from init strings
+    init_str = re.sub("_ffp$", "", init_str)
 
     # Remove _fpk type specifier from init strings
     init_str = re.sub("_dp$", "", init_str)
@@ -589,18 +593,18 @@ class VariableWrapper(Variable):
     def f_zero_value(self):
         # Not all types have the ability to query the zero value:
         typedecl_by_name = self.typedecl.get_type_decl(self.typedecl.name)
-        if typedecl_by_name != None:
-            return self.typedecl.get_zero_value()
+        if isinstance(self.typedecl, ftypes.Type) and typedecl_by_name is None:
+            raise Exception("Could not determine f_zero_value for: %s in routine %s" % (self.name, self.routine_obj.name))
         else:
-            return None
+            return self.typedecl.get_zero_value()
 
     def c_zero_value(self):
         # Not all types have the ability to query the zero value:
         typedecl_by_name = self.typedecl.get_type_decl(self.typedecl.name)
-        if typedecl_by_name != None:
-            return fix_var_init(self, self.typedecl.get_zero_value())
+        if isinstance(self.typedecl, ftypes.Type) and typedecl_by_name is None:
+            raise Exception("Could not determine c_zero_value for: %s in routine %s" % (self.name, self.routine_obj.name))
         else:
-            return None
+            return fix_var_init(self, self.typedecl.get_zero_value())
 
     def f_lower_bounds(self):
          if self.is_array():
@@ -857,6 +861,9 @@ class CharWrapper(VariableWrapper):
     def c_get_accessor_sig(self, accessor_name=None):
         return VariableWrapper.c_get_accessor_sig(self, accessor_name, return_ref=False)
 
+    def i_get_accessor_sig(self, accessor_name=None):
+        return self.c_get_accessor_sig(accessor_name=accessor_name)
+
     def c_call_f_wrapper_args(self):
         call_args = []
 
@@ -930,6 +937,8 @@ class CharAttributeWrapper(CharWrapper):
         return self.typedecl.selector[dim_idx]
 
     def char_len(self):
+        if self.typedecl.get_length() == '*':
+            raise Exception("Can not get character length of char(len=*) for variable named: %s in routine: %s" % (self.name, self.routine_obj.name))
         return int(self.typedecl.get_length())+1
 
     def c_constructor_code(self):
