@@ -132,11 +132,13 @@ class TypeClass(WrapperClass):
 
 class RoutineWrapper(WrapperClass):
                                        
-    def __init__(self, arguments, name, module_name=None, parent=None, variable_configuration=None, **kwargs):
+    def __init__(self, arguments, name, module_name=None, parent=None, variable_configuration=None, c_routine_name_func=get_c_wrap_routine_name, f_routine_name_func=get_f_wrap_routine_name, **kwargs):
         self.name = name
         self.module_name = module_name
         self.parent = parent
-        self.f_wrapper_name = get_f_wrap_routine_name(module_name, self.name, **kwargs)
+        self.c_routine_name_func = c_routine_name_func
+        self.f_routine_name_func = f_routine_name_func
+        self.f_wrapper_name = self.f_routine_name_func(module_name, self.name, **kwargs)
 
         self.size_variables = OrderedDict()
         self.arguments = []
@@ -183,8 +185,8 @@ class RoutineWrapper(WrapperClass):
             f_args_list += wrap_obj.c_call_f_wrapper_args()
 
 
-        c_routine_name = get_c_wrap_routine_name(self.module_name, self.name)
-        f_routine_name = get_f_wrap_routine_name(self.module_name, self.name)
+        c_routine_name = self.c_routine_name_func(self.module_name, self.name)
+        f_routine_name = self.f_routine_name_func(self.module_name, self.name)
         wrap_signature = "void {routine_name}({arguments})".format(routine_name=c_routine_name, arguments=", ".join(c_args_decl))
 
         return { "wrapper_name": self.f_wrapper_name,

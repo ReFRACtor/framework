@@ -22,6 +22,7 @@ MASTER_FILE_MODULES = {
     os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_DTgeometry_master.f90'): 'fo_dtgeometry_master_m',
     os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_SSgeometry_master.f90'): 'fo_ssgeometry_master_m',
     os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_ScalarSS_RTCalcs_I.f90'): 'fo_scalarss_rtcalcs_i_m',
+    os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_ScalarSS_Spherfuncs.f90'): 'fo_scalarss_spherfuncs_m',
     }
 
 MASTERS_IGNORE_ROUTINES = ()
@@ -41,12 +42,16 @@ SIZE_VARIABLE_NAMES = [
     "nfine",
     "max_user_levels",
     "n_user_levels",
+    "maxmoms",
+    "nmoms",
+    "starter",
 ]
 
 MASTERS_CONSTRUCTOR_ARGUMENTS={}
 MASTERS_CONSTRUCTOR_ARGUMENTS["fo_dtgeometry_master_m"] = SIZE_VARIABLE_NAMES
 MASTERS_CONSTRUCTOR_ARGUMENTS["fo_ssgeometry_master_m"] = SIZE_VARIABLE_NAMES
 MASTERS_CONSTRUCTOR_ARGUMENTS["fo_scalarss_rtcalcs_i_m"] = SIZE_VARIABLE_NAMES
+MASTERS_CONSTRUCTOR_ARGUMENTS["fo_scalarss_spherfuncs_m"] = SIZE_VARIABLE_NAMES
 
 NON_ATTRIBUTE_TYPES={}
 
@@ -101,8 +106,15 @@ def first_order_variable_configuration(routine_obj, var_obj):
 
     return var_conf
 
+def c_routine_name(module_name, routine_name):
+    # Rename fo_scalarss_spherfuncs call in class to something more generic
+    routine_name = routine_name.replace("fo_scalarss_spherfuncs", "run")
+    return routine_name
+
+
 masters_list = parse_master_files(MASTER_FILE_MODULES,
                                   variable_configuration=first_order_variable_configuration,
+                                  c_routine_name_func=c_routine_name,
                                   ignore_routines=MASTERS_IGNORE_ROUTINES)
 
 ###
