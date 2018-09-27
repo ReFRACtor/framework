@@ -108,6 +108,8 @@ def first_order_variable_configuration(routine_obj, var_obj):
 
 def c_routine_name(module_name, routine_name):
     # Rename fo_scalarss_spherfuncs call in class to something more generic
+    routine_name = routine_name.replace("fo_dtgeometry_master", "run")
+    routine_name = routine_name.replace("fo_ssgeometry_master", "run")
     routine_name = routine_name.replace("fo_scalarss_spherfuncs", "run")
     return routine_name
 
