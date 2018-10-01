@@ -45,6 +45,13 @@ public:
 
   virtual ~{{ master.class_name }}() = default;
 
+  std::string print_to_string() const
+  {
+      std::ostringstream output;
+      output << *this;
+      return output.str();
+  }
+
   {% for attr in master.attributes -%}
   {% if not attr.accessor_return_const and not attr.accessor_method_const -%}
   {{ attr.c_get_accessor_code()|indent(2) }}
