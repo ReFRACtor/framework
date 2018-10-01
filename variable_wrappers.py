@@ -602,7 +602,8 @@ class VariableWrapper(Variable):
         # Not all types have the ability to query the zero value:
         typedecl_by_name = self.typedecl.get_type_decl(self.typedecl.name)
         if isinstance(self.typedecl, ftypes.Type) and typedecl_by_name is None:
-            raise Exception("Could not determine c_zero_value for: %s in routine %s" % (self.name, self.routine_obj.name))
+            if self.routine_obj is not None:
+                raise Exception("Could not determine c_zero_value for: %s in routine %s" % (self.name, self.routine_obj.name))
         else:
             return fix_var_init(self, self.typedecl.get_zero_value())
 

@@ -20,7 +20,7 @@ namespace FullPhysics {
 //-----------------------------------------------------------------------
 
 extern "C" {
-{% if has_read_write %}{%- for routine_type in ["read", "write"] %}
+{%- if has_read_write %}{%- for routine_type in ["read", "write"] %}
 {%- set f_routine_name = master.name + "_" + routine_type %} 
 {%- set routine_wrap = master.attributes_wrapper(f_routine_name, ignore="thread") %}
 {%- set wrap = routine_wrap.c_wrapper() %}
@@ -31,7 +31,7 @@ extern "C" {
 {%- endfor %}
 }
 
-class {{ master.class_name }} {
+class {{ master.class_name }} : public virtual GenericObject {
 
 public:
   {{ constructor(master.class_name, def.constructor_args, def.class_inits) }} 
@@ -42,6 +42,8 @@ public:
     {{ attr.c_store_var_name }}.reset( new {{ attr.class_name() }}() );
     {% endfor %}
   }
+
+  virtual ~{{ master.class_name }}() = default;
 
   {% for attr in master.attributes -%}
   {% if not attr.accessor_return_const and not attr.accessor_method_const -%}
