@@ -145,6 +145,7 @@ def get_f_wrap_routine_name(module_name, routine_name, postfix="wrap", **kwargs)
     return_name += routine_name + "_" + postfix
     # Remove some extraneous strings from wrapper name
     return_name = return_name.replace("lidort_","").replace("module_","")
+    return_name = return_name.replace("optimized_","")
     return return_name
 
 def get_c_wrap_routine_name(module_name, routine_name):
@@ -157,6 +158,7 @@ def get_c_wrap_routine_name(module_name, routine_name):
 def get_class_name(module_name):
     module_name = module_name.replace("_module","").title()
     module_name = re.sub("_[mM]$", "", module_name)
+    module_name = re.sub("_optimized", "", module_name, flags=re.IGNORECASE)
     return module_name
 
 class VariableWrapper(Variable):
