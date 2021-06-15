@@ -21,8 +21,11 @@ FIRST_ORDER_MAIN_DIR = args.first_order_path
 MASTER_FILE_MODULES = {
     os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_DTgeometry_master.f90'): 'fo_dtgeometry_master_m',
     os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_SSgeometry_master.f90'): 'fo_ssgeometry_master_m',
-    os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_ScalarSS_RTCalcs_I.f90'): 'fo_scalarss_rtcalcs_i_m',
+    os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_ScalarSS_RTCalcs_I.f90'): 'fo_scalarss_rtcalcs_i_optimized_m',
+    os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_ScalarSS_RTCalcs_ILPS.f90'): 'fo_scalarss_rtcalcs_ilps_optimized_m',
     os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_ScalarSS_Spherfuncs.f90'): 'fo_scalarss_spherfuncs_m',
+    os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_Thermal_RTCalcs_I.f90'): 'fo_thermal_rtcalcs_i_m',
+    os.path.join(FIRST_ORDER_MAIN_DIR, 'FO_Thermal_RTCalcs_ILPSB.f90'): 'fo_thermal_rtcalcs_ilpsb_m',
     }
 
 MASTERS_IGNORE_ROUTINES = ()
@@ -35,6 +38,9 @@ SIZE_VARIABLE_NAMES = [
     "maxazms",
     "maxlayers",
     "maxfine",
+    "max_surfacewfs",
+    "max_atmoswfs",
+    "maxfinelayers",
     "ngeoms",
     "nszas",
     "nvzas",
@@ -50,8 +56,11 @@ SIZE_VARIABLE_NAMES = [
 MASTERS_CONSTRUCTOR_ARGUMENTS={}
 MASTERS_CONSTRUCTOR_ARGUMENTS["fo_dtgeometry_master_m"] = SIZE_VARIABLE_NAMES
 MASTERS_CONSTRUCTOR_ARGUMENTS["fo_ssgeometry_master_m"] = SIZE_VARIABLE_NAMES
-MASTERS_CONSTRUCTOR_ARGUMENTS["fo_scalarss_rtcalcs_i_m"] = SIZE_VARIABLE_NAMES
+MASTERS_CONSTRUCTOR_ARGUMENTS["fo_scalarss_rtcalcs_i_optimized_m"] = SIZE_VARIABLE_NAMES
+MASTERS_CONSTRUCTOR_ARGUMENTS["fo_scalarss_rtcalcs_ilps_optimized_m"] = SIZE_VARIABLE_NAMES
 MASTERS_CONSTRUCTOR_ARGUMENTS["fo_scalarss_spherfuncs_m"] = SIZE_VARIABLE_NAMES
+MASTERS_CONSTRUCTOR_ARGUMENTS["fo_thermal_rtcalcs_i_m"] = SIZE_VARIABLE_NAMES
+MASTERS_CONSTRUCTOR_ARGUMENTS["fo_thermal_rtcalcs_ilpsb_m"] = SIZE_VARIABLE_NAMES
 
 NON_ATTRIBUTE_TYPES={}
 
@@ -111,6 +120,8 @@ def c_routine_name(module_name, routine_name):
     routine_name = routine_name.replace("fo_dtgeometry_master", "run")
     routine_name = routine_name.replace("fo_ssgeometry_master", "run")
     routine_name = routine_name.replace("fo_scalarss_spherfuncs", "run")
+    routine_name = re.sub("_optimized", "", routine_name, flags=re.IGNORECASE)
+
     return routine_name
 
 

@@ -1,6 +1,6 @@
 // This file was auto-generated
 
-%include "common.i"
+%include "fp_common.i"
 
 {% from "constructor_def.macro" import constructor -%}
 
