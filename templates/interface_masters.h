@@ -82,7 +82,7 @@ public:
   {% set wrap = routine_wrap.c_wrapper() %} 
   // This routine is meant only for testing purposes and interoperability 
   // with offline tests
-  void {{ routine_type }}_fortran_file(const std::string& filename_in) {
+  void {{ routine_type }}_fortran_file(const std::string& filename_in){% if routine_type == "write" %} const{% endif %} {
     const char* filename_lcl = filename_in.c_str();
     int filename_in_len = (int) filename_in.size();
     {{ wrap.pre_wrap_code|join("\n")|indent(4) }}
@@ -100,7 +100,7 @@ private:
   {{ def.attribute_decls|c_decl_lines|indent(2) }}
 
   // Serialization support
-  {{ master.class_name }}() {}
+  {% if def.n_constructor_args > 0 %}{{ master.class_name }}() {}{% endif %}
   friend class boost::serialization::access;
   template<class Archive> void serialize(Archive & ar, const unsigned int version);
   template<class Archive> void save(Archive & ar, const unsigned int version) const;

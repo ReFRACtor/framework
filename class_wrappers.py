@@ -302,6 +302,7 @@ class MasterClass(WrapperClass):
             constructor_code += var_obj.c_constructor_code()
 
         return { "constructor_args": constr_arg_list,
+                 "n_constructor_args": len(constr_arg_list),
                  "constructor_code": constructor_code,
                  "class_inits": init_list,
                  "attribute_decls": attribute_decls }

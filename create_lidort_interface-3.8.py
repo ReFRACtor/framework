@@ -28,7 +28,7 @@ LIDORT_LIN_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "lidort_main/linearized")
 BRDF_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "sup/brdf")
 SLEAVE_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "sup/sleave")
 
-PARS_FILENAME = "lidort_pars.F90.in"
+PARS_FILENAME = "lidort_pars.f90.in"
 LIDORT_PARS_NAME = "lidort_pars_m"
 LIDORT_INTERFACE_TYPES_IO_NAME = "lidort_interface_types_io"
 
@@ -39,17 +39,17 @@ DEF_FILENAMES = []
 
 # BRDF type definitions
 BRDF_DEF_FILENAMES = (
-    "brdf_lin_sup_inputs_def.F90",
-    "brdf_lin_sup_outputs_def.F90",
-    "brdf_sup_inputs_def.F90",
-    "brdf_sup_outputs_def.F90",
+    "brdf_lin_sup_inputs_def.f90",
+    "brdf_lin_sup_outputs_def.f90",
+    "brdf_sup_inputs_def.f90",
+    "brdf_sup_outputs_def.f90",
         )
 
 for brdf_def_fn in BRDF_DEF_FILENAMES:
     DEF_FILENAMES.append(os.path.join(BRDF_MAIN_DIR, brdf_def_fn))
 
 SLEAVE_DEF_FILENAMES = (
-    "sleave_sup_inputs_def.F90",
+    "sleave_sup_inputs_def.f90",
     )
 
 for sleave_def_fn in SLEAVE_DEF_FILENAMES:
@@ -57,20 +57,20 @@ for sleave_def_fn in SLEAVE_DEF_FILENAMES:
 
 # Derived type definitions
 LIDORT_DEF_FILENAMES = (
-    "lidort_io_defs.F90",
-    "lidort_lin_inputs_def.F90",
-    "lidort_lin_io_defs.F90",
-    "lidort_lin_outputs_def.F90",
-    "lidort_lin_sup_brdf_def.F90",
-    "lidort_lin_sup_sleave_def.F90",
-    "lidort_lin_sup_ss_def.F90",
-    "lidort_lin_sup_def.F90",
-    "lidort_outputs_def.F90",
-    "lidort_sup_brdf_def.F90",
-    "lidort_sup_sleave_def.F90",
-    "lidort_sup_ss_def.F90",
-    "lidort_sup_def.F90",
-    "lidort_inputs_def.F90",
+    "lidort_io_defs.f90",
+    "lidort_lin_inputs_def.f90",
+    "lidort_lin_io_defs.f90",
+    "lidort_lin_outputs_def.f90",
+    "lidort_lin_sup_brdf_def.f90",
+    "lidort_lin_sup_sleave_def.f90",
+    "lidort_lin_sup_ss_def.f90",
+    "lidort_lin_sup_def.f90",
+    "lidort_outputs_def.f90",
+    "lidort_sup_brdf_def.f90",
+    "lidort_sup_sleave_def.f90",
+    "lidort_sup_ss_def.f90",
+    "lidort_sup_def.f90",
+    "lidort_inputs_def.f90",
         )
 
 for lidort_def_fn in LIDORT_DEF_FILENAMES:
@@ -78,20 +78,20 @@ for lidort_def_fn in LIDORT_DEF_FILENAMES:
 
 # BRDF supplement drivers
 BRDF_FILENAMES = (
-    ("brdf_lin_sup_masters.F90", "brdf_lin_sup_masters_m"),
-    ("brdf_sup_masters.F90", "brdf_sup_masters_m"),
+    ("brdf_lin_sup_masters.f90", "brdf_lin_sup_masters_m"),
+    ("brdf_sup_masters.f90", "brdf_sup_masters_m"),
     )
 
 # Master routines
 REG_MASTER_FILENAMES = (
-    "lidort_inputs.F90",
-    "lidort_masters.F90",
+    "lidort_inputs.f90",
+    "lidort_masters.f90",
     )
 
 LIN_MASTER_FILENAMES = (
-    "lidort_l_inputs.F90",
-    "lidort_lcs_masters.F90",
-    "lidort_lps_masters.F90",
+    "lidort_l_inputs.f90",
+    "lidort_lcs_masters.f90",
+    "lidort_lps_masters.f90",
     )
 
 # Preserve order for easier diffing against earlier versions of generation
@@ -109,7 +109,7 @@ for fn in LIN_MASTER_FILENAMES:
     MASTER_FILE_MODULES[os.path.join(LIDORT_LIN_MAIN_DIR, fn)] = os.path.splitext(fn)[0] + '_m'
 
 # Add testing routines
-MASTER_FILE_MODULES[os.path.join(LIDORT_BASE_DIR, 'sup/accessories/lidort_brdf_sup_accessories.F90')]   = "lidort_brdf_sup_accessories_m"
+MASTER_FILE_MODULES[os.path.join(LIDORT_BASE_DIR, 'sup/accessories/lidort_brdf_sup_accessories.f90')]   = "lidort_brdf_sup_accessories_m"
 
 # Ignore these when parsing each file, they are loaded by the use statements
 # into each file we parse
@@ -177,18 +177,19 @@ F_INTERFACE_MASTERS_IO_TMPL = "interface_masters_io.f90"
 # Output control
 
 INTERFACE_TYPES_MODULE_NAME = "lidort_interface_types"
-F_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_TYPES_MODULE_NAME)
-F_INTERFACE_TYPES_IO_FILENAME = os.path.join(args.output_path, "%s_io.F90" % INTERFACE_TYPES_MODULE_NAME)
+F_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.f90" % INTERFACE_TYPES_MODULE_NAME)
+F_INTERFACE_TYPES_IO_FILENAME = os.path.join(args.output_path, "%s_io.f90" % INTERFACE_TYPES_MODULE_NAME)
 H_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.h" % INTERFACE_TYPES_MODULE_NAME)
 I_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.i" % INTERFACE_TYPES_MODULE_NAME)
 TST_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s_test.cc" % INTERFACE_TYPES_MODULE_NAME)
 
 INTERFACE_MASTERS_NAME = "lidort_interface_masters"
-F_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_MASTERS_NAME)
-F_INTERFACE_MASTERS_IO_FILENAME = os.path.join(args.output_path, "%s_io.F90" % INTERFACE_MASTERS_NAME)
+F_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.f90" % INTERFACE_MASTERS_NAME)
+F_INTERFACE_MASTERS_IO_FILENAME = os.path.join(args.output_path, "%s_io.f90" % INTERFACE_MASTERS_NAME)
 H_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.h" % INTERFACE_MASTERS_NAME)
 I_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.i" % INTERFACE_MASTERS_NAME)
 TST_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s_test.cc" % INTERFACE_MASTERS_NAME)
+SERIALIZATION_MASTERS_FILENAME = os.path.join(args.output_path, "%s_serialization.cc" % INTERFACE_MASTERS_NAME)
 
 ############################################################
 
@@ -312,6 +313,9 @@ write_cpp_master_classes(H_INTERFACE_MASTERS_FILENAME, I_INTERFACE_MASTERS_FILEN
                          masters_list, I_INTERFACE_TYPES_FILENAME,
                          h_template_fn="lidort_masters.h",
                          addl_includes=[os.path.basename(H_INTERFACE_TYPES_FILENAME)])
+###
+# Create serialization functions
+write_serialization_master_functions(SERIALIZATION_MASTERS_FILENAME, H_INTERFACE_MASTERS_FILENAME, masters_list)
 
 ###
 # Create F masters wrapper
