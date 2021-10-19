@@ -31,7 +31,7 @@ extern "C" {
 {%- endfor %}
 }
 
-class {{ master.class_name }} : public virtual GenericObject {
+class {{ master.class_name }} : public virtual Printable<{{ master.class_name }}> {
 
 public:
   {{ constructor(master.class_name, def.constructor_args, def.class_inits) }} 
@@ -91,16 +91,27 @@ public:
     {{ wrap.post_wrap_code|join("\n")|indent(4) }}
   }
   {% endfor %}{% endif %}
-  {%set out_op = master.c_output_operator(use_accessor=True) -%}
+  {%set out_op = master.c_output_operator(use_accessor=True, as_printable=True) -%}
   {{ out_op.signature }} {
     {{ out_op.contents|indent(4) }}
   }
 
 private:
   {{ def.attribute_decls|c_decl_lines|indent(2) }}
+
+  // Serialization support
+  {{ master.class_name }}() {}
+  friend class boost::serialization::access;
+  template<class Archive> void serialize(Archive & ar, const unsigned int version);
+  template<class Archive> void save(Archive & ar, const unsigned int version) const;
+  template<class Archive> void load(Archive & ar, const unsigned int version);
 };
 
-{% endfor %}
-
+{% endfor -%}
 }
+
+// Serialization support
+{% for master in master_classes -%}
+FP_EXPORT_KEY({{ master.class_name }})
+{% endfor %}
 #endif

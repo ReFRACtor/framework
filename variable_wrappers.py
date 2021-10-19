@@ -240,6 +240,13 @@ class VariableWrapper(Variable):
         self._init_name_attribute("accessor_name", "{name}", **kwargs)
 
 
+    @property
+    def num_dims(self):
+        if self.is_array():
+            return len(self.get_array_spec())
+        else:
+            return 0
+
     def f_arg_var_decls(self, **kwargs):
         decls = OrderedDict()
         decls[self.f_arg_var_name] = self.f_declaration(add_intent=True, **kwargs)

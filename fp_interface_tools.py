@@ -101,6 +101,15 @@ def write_cpp_master_classes(h_filename, i_filename, master_classes,
                                        types_filename=full_types_filename,
                                        has_read_write=has_read_write))
 
+def write_serialization_master_functions(ser_filename, h_filename, master_classes, template_fn="interface_masters_serialization.cc"):
+    template = TMPL_ENV.get_template(template_fn)
+
+    print("Writing to file: %s" % ser_filename)
+    with open(ser_filename, 'w') as o_stream:
+        o_stream.write(template.render(master_classes=master_classes,
+                                       interface_h_filename=os.path.basename(h_filename)))  
+
+
 def write_cpp_type_tests(filename, type_classes, pars_wrapper=None, suite_name="interface_types", template_fn="interface_types_test.cc", addl_includes=[]):
     template = TMPL_ENV.get_template(template_fn)
 
