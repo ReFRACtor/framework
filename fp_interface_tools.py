@@ -5,6 +5,7 @@ from string import Formatter
 import collections
 
 from fparser import typedecl_statements as ftypes, api as fapi
+from fparser.base_classes import Variable
 
 from jinja2 import Environment, FileSystemLoader
 

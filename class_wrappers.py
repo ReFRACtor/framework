@@ -6,6 +6,7 @@ from collections import OrderedDict
 
 from fparser import typedecl_statements as ftypes
 from fparser import statements 
+from fparser.base_classes import Variable
 
 from variable_wrappers import *
 
@@ -248,7 +249,7 @@ class MasterClass(WrapperClass):
         self.source_basename = os.path.basename(self.source_filename)
 
         for mod_routine in sorted(module_obj.a.module_provides.values(), key=lambda r: r.name):
-            if mod_routine.is_public() and not mod_routine.name in ignore_routines:
+            if mod_routine.is_public() and not isinstance(mod_routine, Variable) and not mod_routine.name in ignore_routines:
                 routine = Master_Routine(mod_routine, parent=self, **kwargs)
                 self.routines.append(routine)
                 self.all_use_modules += routine.use_modules

@@ -10,7 +10,7 @@ from fp_interface_tools import *
 
 import argparse
 
-parser = argparse.ArgumentParser(description='Create 2stream C++ interfaces')
+parser = argparse.ArgumentParser(description='Create First Order C++ interfaces')
 parser.add_argument('first_order_path', help='Path to 2steam source code')
 parser.add_argument('output_path', help='Path where output files will be written')
 args = parser.parse_args()
@@ -53,6 +53,7 @@ SIZE_VARIABLE_NAMES = [
     "nfine",
     "n_surfacewfs",
     "nmoments",
+    "nmoments_input",
     "n_sleavewfs",
     "max_user_levels",
     "n_user_levels",
