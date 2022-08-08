@@ -124,7 +124,7 @@ def fix_var_init(var_obj, init_str):
     init_str = re.sub("_dp$", "", init_str)
 
     # Change numbers with d0 into e0 
-    init_str = re.sub("d0$", "e0", init_str)
+    init_str = re.sub("[dD]0$", "e0", init_str)
     
     if type(var_obj.typedecl) is ftypes.Character:
         # Convert to initializer
@@ -141,16 +141,23 @@ def fix_var_init(var_obj, init_str):
     return init_str
 
 def get_f_wrap_routine_name(module_name, routine_name, postfix="wrap", **kwargs):
+    # Remove some extraneous strings from wrapper name
     return_name = ""
     if module_name != None and len(module_name) > 0:
         return_name += module_name + "_"
     return_name += routine_name + "_" + postfix
-    # Remove some extraneous strings from wrapper name
+
+    # Keep a prefix for VLIDORT routines to differentiate from scalar LIDORT ones
+    return_name = return_name.replace("vlidort_","v_").replace("module_","")
+
     return_name = return_name.replace("lidort_","").replace("module_","")
     return_name = return_name.replace("optimized_","")
     return return_name
 
 def get_c_wrap_routine_name(module_name, routine_name):
+    # Keep a prefix for VLIDORT routines to differentiate from scalar LIDORT ones
+    routine_name = routine_name.replace("vlidort_","v_").replace("_plus","")
+
     routine_name = routine_name.replace("lidort_","").replace("_plus","")
     routine_name = re.sub(".*inputmaster", "read_config", routine_name)
     routine_name = re.sub(".*input_master", "read_config", routine_name)
@@ -161,6 +168,11 @@ def get_class_name(module_name):
     module_name = module_name.replace("_module","").title()
     module_name = re.sub("_[mM]$", "", module_name)
     module_name = re.sub("_optimized", "", module_name, flags=re.IGNORECASE)
+
+    # Make VLIDORT names match better the scalar LIDORT names
+    module_name = re.sub("^Vlidort", "VLidort", module_name)
+    module_name = re.sub("^Vbrdf", "VBrdf", module_name)
+
     return module_name
 
 class VariableWrapper(Variable):

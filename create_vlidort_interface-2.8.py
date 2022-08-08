@@ -128,6 +128,8 @@ MASTERS_IGNORE_ROUTINES = ( 'vlidort_check_input_dims',
                             'vlidort_read_inputs',
                             'vlidort_l_init_inputs',
                             'vlidort_l_read_inputs',
+                            'vlidort_l_check_input',
+                            'vlidort_l_check_input_dims_hold',
                             'set_vlidort_brdf_inputs'
                             'vlidort_sleave_input_check',
                             'vlidort_sleave_input_check_error',
@@ -239,9 +241,9 @@ for def_fn in DEF_FILENAMES:
 def sup_brdf_copy_routines(type_obj):
     sup_config = {}
     if type_obj.name.find("linsup") >= 0:
-        source_obj = "Brdf_Linsup_Outputs"
+        source_obj = "VBrdf_Linsup_Outputs"
     else:
-        source_obj = "Brdf_Sup_Outputs"
+        source_obj = "VBrdf_Sup_Outputs"
 
     copy_routine = """
 
@@ -295,7 +297,7 @@ masters_list = parse_master_files(MASTER_FILE_MODULES,
 
 ###
 # Create C types interface 
-write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, base_class_name=DEF_BASE_CLASS_NAME, addl_includes=["<vector>"])
+write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, base_class_name=DEF_BASE_CLASS_NAME, addl_includes=["<vector>"], h_template_fn="vlidort_interface_types.h")
 
 ###
 # Create C type tests
@@ -303,7 +305,7 @@ write_cpp_type_tests(TST_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapp
 
 ###
 # Create F type interface
-write_fortran_type_module(F_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, module_name=INTERFACE_TYPES_MODULE_NAME, addl_modules=[VLIDORT_PARS_NAME])
+write_fortran_type_module(F_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, module_name=INTERFACE_TYPES_MODULE_NAME, addl_modules=[VLIDORT_PARS_NAME], template_fn="vlidort_interface_types.f90")
 
 write_fortran_type_module(F_INTERFACE_TYPES_IO_FILENAME, def_type_wrappers, pars_wrapper, module_name=INTERFACE_TYPES_MODULE_NAME, addl_modules=[VLIDORT_PARS_NAME], template_fn=F_INTERFACE_TYPES_IO_TMPL)
 

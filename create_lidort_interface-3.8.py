@@ -295,7 +295,7 @@ masters_list = parse_master_files(MASTER_FILE_MODULES,
 
 ###
 # Create C types interface 
-write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, base_class_name=DEF_BASE_CLASS_NAME, addl_includes=["<vector>"])
+write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, base_class_name=DEF_BASE_CLASS_NAME, addl_includes=["<vector>"], h_template_fn="lidort_interface_types.h")
 
 ###
 # Create C type tests
@@ -303,7 +303,7 @@ write_cpp_type_tests(TST_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapp
 
 ###
 # Create F type interface
-write_fortran_type_module(F_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, module_name=INTERFACE_TYPES_MODULE_NAME, addl_modules=[LIDORT_PARS_NAME])
+write_fortran_type_module(F_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, module_name=INTERFACE_TYPES_MODULE_NAME, addl_modules=[LIDORT_PARS_NAME], template_fn="lidort_interface_types.f90")
 
 write_fortran_type_module(F_INTERFACE_TYPES_IO_FILENAME, def_type_wrappers, pars_wrapper, module_name=INTERFACE_TYPES_MODULE_NAME, addl_modules=[LIDORT_PARS_NAME], template_fn=F_INTERFACE_TYPES_IO_TMPL)
 
