@@ -12,6 +12,7 @@ C_DECL_MAPPING = {
     ftypes.Integer: "{b_start}int{pointer}{b_end}",
     ftypes.Real: { 32: "{b_start}float{pointer}{b_end}", 
                    64: "{b_start}double{pointer}{b_end}" },
+    ftypes.DoublePrecision: "{b_start}double{pointer}{b_end}",
     ftypes.Character: "{b_start}char{pointer}{b_end}",
     ftypes.Logical: "{b_start}bool{pointer}{b_end}",
     ftypes.Type: "void*{pointer}",
@@ -21,6 +22,7 @@ F2C_DECL_MAPPING = {
     ftypes.Integer: "integer(c_int){addl_decl}",
     ftypes.Real: { 32: "real(c_float){addl_decl}", 
                    64: "real(c_double){addl_decl}" },
+    ftypes.DoublePrecision: "real(c_double){addl_decl}",
     ftypes.Character: "character(kind=c_char, len={length}){addl_decl}",
     "argument_char": "character(kind=c_char) {addl_decl}",
     # Note that the logical should map to a int on the C side for pointers
