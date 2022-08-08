@@ -155,8 +155,8 @@ def get_f_wrap_routine_name(module_name, routine_name, postfix="wrap", **kwargs)
     return return_name
 
 def get_c_wrap_routine_name(module_name, routine_name):
-    # Keep a prefix for VLIDORT routines to differentiate from scalar LIDORT ones
-    routine_name = routine_name.replace("vlidort_","v_").replace("_plus","")
+    # Remove VLIDORT prefix for C++ methods to have a similar interface as scalar LIDORT
+    routine_name = routine_name.replace("vlidort_","").replace("_plus","")
 
     routine_name = routine_name.replace("lidort_","").replace("_plus","")
     routine_name = re.sub(".*inputmaster", "read_config", routine_name)

@@ -178,6 +178,9 @@ F_INTERFACE_MASTERS_IO_TMPL = "interface_masters_io.f90"
 ##
 # Output control
 
+# Same name for VLIDORT and LIDORT
+H_INTERFACE_COMMON_FILENAME = os.path.join(args.output_path, "lidort_interface_common.h")
+
 INTERFACE_TYPES_MODULE_NAME = "vlidort_interface_types"
 F_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.f90" % INTERFACE_TYPES_MODULE_NAME)
 F_INTERFACE_TYPES_IO_FILENAME = os.path.join(args.output_path, "%s_io.f90" % INTERFACE_TYPES_MODULE_NAME)
@@ -296,8 +299,17 @@ masters_list = parse_master_files(MASTER_FILE_MODULES,
 # ############################################################
 
 ###
+# Create C common include file, common between VLIDORT and scalar LIDORT
+write_cpp_interface_common(H_INTERFACE_COMMON_FILENAME, base_class_name=DEF_BASE_CLASS_NAME)
+
+###
 # Create C types interface 
-write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, base_class_name=DEF_BASE_CLASS_NAME, addl_includes=["<vector>"], h_template_fn="vlidort_interface_types.h")
+write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME, 
+                       def_type_wrappers, pars_wrapper, 
+                       base_class_name=DEF_BASE_CLASS_NAME, 
+                       addl_includes=["<vector>", 
+                                      os.path.basename(H_INTERFACE_COMMON_FILENAME)], 
+                       h_template_fn="vlidort_interface_types.h")
 
 ###
 # Create C type tests
