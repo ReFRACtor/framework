@@ -61,6 +61,25 @@ RESERVED_NAMES = ( "alignas", "alignof", "and", "and_eq", "asm", "auto", "bitand
 # Change any name that uses a RESERVED_NAME as such to avoid conflicts
 RESERVED_NAME_CHANGE_TEMPLATE = "f_%s"
 
+BRDF_ENUM_INIT_VALUES = {
+    "lambertian_idx": "LAMBERTIAN",
+    "rossthin_idx":   "ROSSTHIN",
+    "rossthick_idx":  "ROSSTHICK",
+    "lisparse_idx":   "LISPARSE",
+    "lidense_idx":    "LIDENSE",
+    "hapke_idx":      "HAPKE",
+    "roujean_idx":    "ROUJEAN",
+    "rahman_idx":     "RAHMAN",
+    "coxmunk_idx":    "COXMUNK",
+    "bpdfsoil_idx":   "BREONSOIL",
+    "bpdfvegn_idx":   "BREONVEG",
+    "bpdfndvi_idx":   "BPDFNDVI",
+    "newcmglint_idx": "NEWCMGLINT",
+    "rtkhotspot_idx": "RTKHOTSPOT",
+    "modfresnel_idx": "MODFRESNEL",
+    "snowbrdf_idx":   "SNOWBRDF",
+}
+
 def get_decl_mapping(variable_obj, mapping_dict, **fmt_vals):
     if fmt_vals.get("srch_type", None) == None:
         srch_type = type(variable_obj.typedecl)
@@ -103,11 +122,15 @@ def get_decl_mapping(variable_obj, mapping_dict, **fmt_vals):
 
     return mapped_val
 
-def fix_var_init(var_obj, init_str):
+def fix_var_init(var_obj, init_str, use_enum_values=False):
     # Convert configure replacement value to preprocessor macro
     c_match = re.match("@([^@]+)@", init_str)
     if c_match:
         init_str = c_match.groups()[0].upper()
+
+    # Change BRDF index values to spurr_brdf_types.h values
+    if use_enum_values and re.search('_idx$', var_obj.name):
+        init_str = BRDF_ENUM_INIT_VALUES.get(var_obj.name, init_str)
 
     # Change single quotes to doubles, since single quotes
     # in C/C++ means char not string
@@ -124,7 +147,7 @@ def fix_var_init(var_obj, init_str):
     init_str = re.sub("_dp$", "", init_str)
 
     # Change numbers with d0 into e0 
-    init_str = re.sub("[dD]0$", "e0", init_str)
+    init_str = re.sub("([\d\.]+)[dD]0", "\g<1>e0", init_str)
     
     if type(var_obj.typedecl) is ftypes.Character:
         # Convert to initializer
@@ -589,9 +612,9 @@ class VariableWrapper(Variable):
     def is_output_arg(self):
         return re.search("out", self.intent_str())
 
-    def init_string(self, object_name, other_vars=[]):
+    def init_string(self, object_name, other_vars=[], use_enum_values=False):
         var_names = [ v.name for v in other_vars ]
-        init_str = fix_var_init(self, self.init)
+        init_str = fix_var_init(self, self.init, use_enum_values=use_enum_values)
         self_refs = re.findall("([a-z][a-z_1-9]+)", init_str)
         if self_refs != None:
             for ref_name in self_refs:
@@ -599,7 +622,10 @@ class VariableWrapper(Variable):
                     init_str = re.sub("("+ref_name+")","%s.\g<0>" % object_name, init_str)
         return init_str
 
-    def expected_dims(self):
+    def expected_dims(self, prefix):
+        # Prefix is meant to be a variable name
+        # Not applied for values that are purely numeric
+
         expt_dims = []
         for curr_dim in self.get_array_spec():
             dim_val = ""
@@ -607,9 +633,13 @@ class VariableWrapper(Variable):
                 minus_str = ""
                 if curr_dim[0] != "0":
                     minus_str = "-%s" % curr_dim[0]
-                dim_val = "%s%s+1" % (curr_dim[1], minus_str)
+                dim_val = "%s%s%s+1" % (prefix, curr_dim[1], minus_str)
             else:
-                dim_val = "%s" % curr_dim[0]
+                # Do not add the prefix when the dimension is soley a number
+                if re.search('^[\d]+$', curr_dim[0]):
+                    dim_val = "%s" % curr_dim[0]
+                else:
+                    dim_val = "%s%s" % (prefix, curr_dim[0])
             expt_dims.append(dim_val)
         return expt_dims
 

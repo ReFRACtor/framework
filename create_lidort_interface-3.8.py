@@ -176,16 +176,19 @@ F_INTERFACE_MASTERS_IO_TMPL = "interface_masters_io.f90"
 ##
 # Output control
 
+# Same name for VLIDORT and LIDORT
+H_INTERFACE_COMMON_FILENAME = os.path.join(args.output_path, "lidort_interface_common.h")
+
 INTERFACE_TYPES_MODULE_NAME = "lidort_interface_types"
-F_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.f90" % INTERFACE_TYPES_MODULE_NAME)
-F_INTERFACE_TYPES_IO_FILENAME = os.path.join(args.output_path, "%s_io.f90" % INTERFACE_TYPES_MODULE_NAME)
+F_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_TYPES_MODULE_NAME)
+F_INTERFACE_TYPES_IO_FILENAME = os.path.join(args.output_path, "%s_io.F90" % INTERFACE_TYPES_MODULE_NAME)
 H_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.h" % INTERFACE_TYPES_MODULE_NAME)
 I_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.i" % INTERFACE_TYPES_MODULE_NAME)
 TST_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s_test.cc" % INTERFACE_TYPES_MODULE_NAME)
 
 INTERFACE_MASTERS_NAME = "lidort_interface_masters"
-F_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.f90" % INTERFACE_MASTERS_NAME)
-F_INTERFACE_MASTERS_IO_FILENAME = os.path.join(args.output_path, "%s_io.f90" % INTERFACE_MASTERS_NAME)
+F_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_MASTERS_NAME)
+F_INTERFACE_MASTERS_IO_FILENAME = os.path.join(args.output_path, "%s_io.F90" % INTERFACE_MASTERS_NAME)
 H_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.h" % INTERFACE_MASTERS_NAME)
 I_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.i" % INTERFACE_MASTERS_NAME)
 TST_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s_test.cc" % INTERFACE_MASTERS_NAME)
@@ -294,8 +297,18 @@ masters_list = parse_master_files(MASTER_FILE_MODULES,
 # ############################################################
 
 ###
+# Create C common include file, common between VLIDORT and scalar LIDORT
+write_cpp_interface_common(H_INTERFACE_COMMON_FILENAME, base_class_name=DEF_BASE_CLASS_NAME)
+
+###
 # Create C types interface 
-write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, base_class_name=DEF_BASE_CLASS_NAME, addl_includes=["<vector>"], h_template_fn="lidort_interface_types.h")
+write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME, 
+                       def_type_wrappers, pars_wrapper, 
+                       base_class_name=DEF_BASE_CLASS_NAME, 
+                       addl_includes=["<vector>", 
+                                      os.path.basename(H_INTERFACE_COMMON_FILENAME)], 
+                       rt_func_name="lidort",
+                       h_template_fn="interface_types.h")
 
 ###
 # Create C type tests

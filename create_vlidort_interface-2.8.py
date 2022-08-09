@@ -182,15 +182,15 @@ F_INTERFACE_MASTERS_IO_TMPL = "interface_masters_io.f90"
 H_INTERFACE_COMMON_FILENAME = os.path.join(args.output_path, "lidort_interface_common.h")
 
 INTERFACE_TYPES_MODULE_NAME = "vlidort_interface_types"
-F_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.f90" % INTERFACE_TYPES_MODULE_NAME)
-F_INTERFACE_TYPES_IO_FILENAME = os.path.join(args.output_path, "%s_io.f90" % INTERFACE_TYPES_MODULE_NAME)
+F_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_TYPES_MODULE_NAME)
+F_INTERFACE_TYPES_IO_FILENAME = os.path.join(args.output_path, "%s_io.F90" % INTERFACE_TYPES_MODULE_NAME)
 H_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.h" % INTERFACE_TYPES_MODULE_NAME)
 I_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.i" % INTERFACE_TYPES_MODULE_NAME)
 TST_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s_test.cc" % INTERFACE_TYPES_MODULE_NAME)
 
 INTERFACE_MASTERS_NAME = "vlidort_interface_masters"
-F_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.f90" % INTERFACE_MASTERS_NAME)
-F_INTERFACE_MASTERS_IO_FILENAME = os.path.join(args.output_path, "%s_io.f90" % INTERFACE_MASTERS_NAME)
+F_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_MASTERS_NAME)
+F_INTERFACE_MASTERS_IO_FILENAME = os.path.join(args.output_path, "%s_io.F90" % INTERFACE_MASTERS_NAME)
 H_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.h" % INTERFACE_MASTERS_NAME)
 I_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.i" % INTERFACE_MASTERS_NAME)
 TST_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s_test.cc" % INTERFACE_MASTERS_NAME)
@@ -309,7 +309,8 @@ write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME,
                        base_class_name=DEF_BASE_CLASS_NAME, 
                        addl_includes=["<vector>", 
                                       os.path.basename(H_INTERFACE_COMMON_FILENAME)], 
-                       h_template_fn="vlidort_interface_types.h")
+                       rt_func_name="vlidort",
+                       h_template_fn="interface_types.h")
 
 ###
 # Create C type tests

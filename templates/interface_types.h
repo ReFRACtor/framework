@@ -16,7 +16,7 @@ namespace FullPhysics {
 
 {% if pars_wrapper -%}
 extern "C" {
-  void set_vlidort_pars(struct {{ pars_wrapper.class_name }} *vlidort_pars_struct_c);
+  void set_{{ rt_func_name }}_pars(struct {{ pars_wrapper.class_name }} *{{ rt_func_name }}_pars_struct_c);
 }
 
 /* This struct cannot inherit any properties from another struct/class which is a requirement of Fortran interoperability */
@@ -38,7 +38,7 @@ struct {{ pars_wrapper.class_name }} {
 
 private:
   {{ constructor(pars_wrapper.class_name, inits=pars_wrapper.class_inits) }} { 
-    set_vlidort_pars(this);
+    set_{{ rt_func_name }}_pars(this);
   }
 };
 {% endif %}

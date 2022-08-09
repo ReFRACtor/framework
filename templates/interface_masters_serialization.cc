@@ -1,8 +1,25 @@
 #include "{{ interface_h_filename }}"
 #include "fp_serialize_support.h"
-#include "linear_algebra.h"
+#include <fstream>
+#include <boost/filesystem.hpp>
 
 using namespace FullPhysics;
+
+// Temporary files. We can move this to a more central place if
+// needed, but for now we just use this here.
+
+namespace FullPhysics {
+class TemporaryFile{
+public:
+  TemporaryFile() {
+    file_name = boost::filesystem::unique_path();
+  }
+  ~TemporaryFile() {
+    boost::filesystem::remove(file_name);
+  }
+  boost::filesystem::path file_name;
+};
+}
 
 #ifdef FP_HAVE_BOOST_SERIALIZATION
 {% for master in master_classes %}
@@ -12,27 +29,33 @@ template<class Archive>
 void {{ master.class_name }}::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE({{ master.class_name }});
-    ar {% for attr in master.attributes %}
-       & FP_NVP_({{ attr.accessor_name }})
-  {%- endfor %};
 
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void {{ master.class_name }}::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void {{ master.class_name }}::save(Archive & ar, const unsigned int UNUSED(version)) const
 {
-  // Nothing more to do
+  TemporaryFile tf;
+  write_fortran_file(tf.file_name.string());
+  std::string data;
+  std::ifstream fin(tf.file_name.string(), std::ios::binary);
+  auto sz = boost::filesystem::file_size(tf.file_name);
+  data.resize(sz, '\0');
+  fin.read(&data[0], sz);
+  ar & FP_NVP(data);
 }
 
 template<class Archive>
-void {{ master.class_name }}::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void {{ master.class_name }}::load(Archive & ar, const unsigned int UNUSED(version))
 {
-  // The arrays come back from serialization in C order. We need them
-  // in fortran order, so change them to that.
-  {%- for attr in master.attributes %}{% if attr.num_dims >= 2 %}
-  {{ attr.c_store_var_name }}.reference(to_fortran({{ attr.c_store_var_name }}));
-  {%- endif %}{% endfor %}
+  TemporaryFile tf;
+  std::string data;
+  ar & FP_NVP(data);
+  std::ofstream of(tf.file_name.string(), std::ios::binary);
+  of.write(data.c_str(), data.size());
+  of.close();
+  read_fortran_file(tf.file_name.string());
 }
 {% endfor %}
 

@@ -149,6 +149,7 @@ def write_cpp_type_classes(h_filename, i_filename, type_classes,
                            h_template_fn="interface_types.h", 
                            i_template_fn="interface_types.i",
                            base_class_name="InterfaceStructure",
+                           rt_func_name="undefined_rt_name",
                            addl_includes=[]):
 
     h_template = TMPL_ENV.get_template(h_template_fn)
@@ -161,4 +162,5 @@ def write_cpp_type_classes(h_filename, i_filename, type_classes,
                                        addl_includes=addl_includes,
                                        pars_wrapper=pars_wrapper,
                                        type_base_class_name=base_class_name,
+                                       rt_func_name=rt_func_name,
                                        file_name=os.path.splitext(os.path.basename(fn))[0]))

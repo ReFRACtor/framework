@@ -3,6 +3,7 @@
 #include <blitz/array.h>
 #include <cmath>
 #include "unit_test_support.h"
+#include "spurr_brdf_types.h"
 {{ includes(addl_includes) }}
 
 using namespace FullPhysics;
@@ -23,7 +24,7 @@ BOOST_AUTO_TEST_CASE({{ pars_class_name|lower }})
   {% if var.is_f_type("Real") -%}
   BOOST_CHECK_CLOSE(tst_obj.{{var.name}}, {{ var.init_string("tst_obj", pars_wrapper.variables) }}, {{ TEST_TOL }});
   {%- else -%}
-  BOOST_CHECK_EQUAL(tst_obj.{{var.name}}, {{ var.init_string("tst_obj", pars_wrapper.variables) }});
+  BOOST_CHECK_EQUAL(tst_obj.{{var.name}}, {{ var.init_string("tst_obj", pars_wrapper.variables, use_enum_values=True) }});
   {%- endif %}
   {% endfor %}
 }
@@ -45,8 +46,8 @@ BOOST_AUTO_TEST_CASE({{ type.f_type_name }})
 
   // Test variable shapes
   {% for var in type.variables if not var.is_f_type("Character") and var.is_array() -%}
-  {% for dim_size in var.expected_dims() -%}
-  BOOST_CHECK_EQUAL(tst_obj.{{ var.name }}().extent({{ loop.index0 }}), lid_pars.{{ dim_size }});
+  {% for dim_size in var.expected_dims("lid_pars.") -%}
+  BOOST_CHECK_EQUAL(tst_obj.{{ var.name }}().extent({{ loop.index0 }}), {{ dim_size }});
   {% endfor -%}
   {%- endfor %}
 
