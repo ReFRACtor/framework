@@ -121,7 +121,11 @@ def write_cpp_type_tests(filename, type_classes, pars_wrapper=None, suite_name="
                                        suite_name=suite_name,
                                        addl_includes=addl_includes))
 
-def write_fortran_type_module(filename, type_classes, pars_wrapper=None, module_name="interface_types", template_fn="interface_types.f90", addl_modules=[]):
+def write_fortran_type_module(filename, type_classes,
+                              pars_wrapper=None, module_name="interface_types", 
+                              template_fn="interface_types.f90", 
+                              rt_func_name="undefined_rt_name",
+                              addl_modules=[]):
     template = TMPL_ENV.get_template(template_fn)
 
     print("Writing to file: %s" % filename)
@@ -129,6 +133,7 @@ def write_fortran_type_module(filename, type_classes, pars_wrapper=None, module_
         o_stream.write(template.render(type_classes=type_classes,
                                        pars_wrapper=pars_wrapper,
                                        module_name=module_name,
+                                       rt_func_name=rt_func_name,
                                        addl_used_modules=addl_modules))
 
 def write_cpp_interface_common(h_filename, 

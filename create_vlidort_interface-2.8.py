@@ -28,6 +28,8 @@ VLIDORT_LIN_MAIN_DIR = os.path.join(VLIDORT_BASE_DIR, "vlidort_main/linearized")
 BRDF_MAIN_DIR = os.path.join(VLIDORT_BASE_DIR, "vsup/vbrdf")
 SLEAVE_MAIN_DIR = os.path.join(VLIDORT_BASE_DIR, "vsup/vsleave")
 
+RT_FUNC_NAME = "vlidort"
+
 PARS_FILENAME = "vlidort_pars.f90.in"
 VLIDORT_PARS_NAME = "vlidort_pars_m"
 VLIDORT_INTERFACE_TYPES_IO_NAME = "vlidort_interface_types_io"
@@ -309,7 +311,7 @@ write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME,
                        base_class_name=DEF_BASE_CLASS_NAME, 
                        addl_includes=["<vector>", 
                                       os.path.basename(H_INTERFACE_COMMON_FILENAME)], 
-                       rt_func_name="vlidort",
+                       rt_func_name=RT_FUNC_NAME,
                        h_template_fn="interface_types.h")
 
 ###
@@ -318,7 +320,12 @@ write_cpp_type_tests(TST_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapp
 
 ###
 # Create F type interface
-write_fortran_type_module(F_INTERFACE_TYPES_FILENAME, def_type_wrappers, pars_wrapper, module_name=INTERFACE_TYPES_MODULE_NAME, addl_modules=[VLIDORT_PARS_NAME], template_fn="vlidort_interface_types.f90")
+write_fortran_type_module(F_INTERFACE_TYPES_FILENAME, 
+                          def_type_wrappers, pars_wrapper, 
+                          module_name=INTERFACE_TYPES_MODULE_NAME, 
+                          addl_modules=[VLIDORT_PARS_NAME], 
+                          rt_func_name=RT_FUNC_NAME,
+                          template_fn="interface_types.f90")
 
 write_fortran_type_module(F_INTERFACE_TYPES_IO_FILENAME, def_type_wrappers, pars_wrapper, module_name=INTERFACE_TYPES_MODULE_NAME, addl_modules=[VLIDORT_PARS_NAME], template_fn=F_INTERFACE_TYPES_IO_TMPL)
 
