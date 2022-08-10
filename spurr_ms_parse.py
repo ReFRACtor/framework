@@ -6,6 +6,7 @@ from fparser import typedecl_statements as ftypes
 from fparser import api as fapi, block_statements as block
 
 from fp_interface_tools import parse_master_files
+from variable_wrappers import get_class_name
 from class_wrappers import TypeClass
 
 def parse_pars_wrapper(source_base_path, filename, module_name, ignore_variables=[], use_source_only_files=[]):
@@ -58,26 +59,35 @@ def parse_spurr_type_wrappers(source_base_path, def_filenames, ignore_modules={}
                     if isinstance(content_obj, block.Type) and content_obj.is_public():
                         def_type_vars.append(content_obj)
 
+    # Find source object names for routine to copy from BRDF objects
+    # into *LIDORT objects
+    sup_copy_source_objs = {}
+    for def_type_obj in def_type_vars:
+        match = re.search('brdf_(.*sup)_outputs', def_type_obj.name)
+        if match:
+            sup_copy_source_objs[match.group(1)] = get_class_name(def_type_obj.name)
+
     # Specialized routines for copying supplement BRDF values into
     # the *LIDORT BRDF types
     def sup_brdf_copy_routines(type_obj):
-        sup_config = {}
+        
         if type_obj.name.find("linsup") >= 0:
-            source_obj = "Brdf_Linsup_Outputs"
+            source_obj = sup_copy_source_objs["linsup"]
         else:
-            source_obj = "Brdf_Sup_Outputs"
+            source_obj = sup_copy_source_objs["sup"]
 
         copy_routine = """
 
 void copy_from_sup({source_obj}& supp_obj) {{ 
-  // This is only safe for LIDORT 3.6 because the BRDF and LIDORT
+  // This is only safe for if the BRDF and LIDORT
   // sup structures are the exact same structure, but with different
-  // names. This MUST be reevaluated on future LIDORT versions
+  // names. This MUST be reevaluated on for each version upgrade
   void* sup_ptr = supp_obj.fortran_type_ptr();
   {name}_c_copy(&sup_ptr, &fortran_type_c);
 }}
     """.format(source_obj=source_obj, name=type_obj.name)
 
+        sup_config = {}
         sup_config['addl_c_public_methods'] = copy_routine
 
         return sup_config 
