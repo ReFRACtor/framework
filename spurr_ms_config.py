@@ -1,9 +1,9 @@
 # Common configuration between VLIDORT and LIDORT
 
-DEF_BASE_CLASS_NAME = "Spurr_Type_Structure"
+TYPES_BASE_CLASS_NAME = "Spurr_Type_Structure"
 
 # Same name for VLIDORT and LIDORT
-H_INTERFACE_ABSTRACT_BASENAME = "spurr_interface_types.h"
+INTERFACE_ABSTRACT_BASE_NAME = "spurr_interface_types"
 
 PARS_BASE_CLASS_VARS = [
     "lidort_success",
@@ -29,5 +29,3 @@ PARS_BASE_CLASS_VARS = [
     "smallnum",
     "upidx",
 ]
-
-

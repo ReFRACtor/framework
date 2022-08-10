@@ -19,7 +19,6 @@ SUP_ACCESSORIES_DIR = "sup/accessories"
 # Parameter definition
 PARS_FILENAME = os.path.join(MAIN_DEF_DIR, "lidort_pars.f90.in")
 
-
 ####
 # Type definition filenames
 MAIN_DEF_FILENAMES = [
@@ -157,5 +156,6 @@ MASTERS_NON_ATTRIBUTE_TYPES["lidort_master_module"] = MASTERS_COMMON_NON_ATTRS
 ####
 # Output configuration
 
-LIDORT_INTERFACE_TYPES_IO_NAME = "lidort_interface_types_io"
+INTERFACE_TYPES_BASE_NAME = "lidort_interface_types"
 
+INTERFACE_MASTERS_BASE_NAME = "lidort_interface_masters"

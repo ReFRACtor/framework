@@ -1,0 +1,114 @@
+import os
+
+from fp_interface_tools import *
+
+# Names of templates filenames from templates/ directory
+H_INTERFACE_ABSTRACT_TMPL = "interface_types_abstract.h"
+H_INTERFACE_CONCRETE_TMPL = "interface_types_concrete.h"
+
+F_INTERFACE_TYPES_TMPL = "interface_types.f90"
+
+F_INTERFACE_TYPES_IO_TMPL = "interface_types_io.f90"
+F_INTERFACE_MASTERS_IO_TMPL = "interface_masters_io.f90"
+
+H_INTERFACE_MASTERS_TMPL = {
+    "lidort": "lidort_masters.h",
+    "vlidort": "vlidort_masters.h",
+}
+
+# How to name output files
+# They share a common basename that is substituted upon output
+H_INTERFACE_ABSTRACT_FILENAME = "{interface_abstract_base_name}.h"
+
+F_INTERFACE_TYPES_FILENAME = "{interface_types_base_name}.F90"
+F_INTERFACE_TYPES_IO_FILENAME = "{interface_types_base_name}_io.F90"
+H_INTERFACE_TYPES_FILENAME = "{interface_types_base_name}.h"
+I_INTERFACE_TYPES_FILENAME = "{interface_types_base_name}.i"
+TST_INTERFACE_TYPES_FILENAME = "{interface_types_base_name}_test.cc"
+
+F_INTERFACE_MASTERS_FILENAME = "{interface_masters_base_name}.F90"
+F_INTERFACE_MASTERS_IO_FILENAME = "{interface_masters_base_name}_io.F90"
+H_INTERFACE_MASTERS_FILENAME = "{interface_masters_base_name}.h"
+I_INTERFACE_MASTERS_FILENAME = "{interface_masters_base_name}.i"
+SERIALIZATION_MASTERS_FILENAME = "{interface_masters_base_name}_serialization.cc"
+
+def create_common_interface(output_path, pars_wrapper, def_type_wrappers, interface_base_name, type_base_class_name, pars_base_class_vars):
+
+    # Create C common include files, common between VLIDORT and scalar LIDORT
+    output_filename = os.path.join(output_path, H_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=interface_base_name))
+    write_cpp_interface_abstract(output_filename,
+                                 def_type_wrappers, pars_wrapper, 
+                                 base_class_name=type_base_class_name, 
+                                 addl_includes=["<vector>"],
+                                 pars_var_names=pars_base_class_vars,
+                                 h_template_fn=H_INTERFACE_ABSTRACT_TMPL)
+
+def create_type_interfaces(output_path, pars_wrapper, def_type_wrappers, rt_func_name,
+        type_interface_base_name, abstract_interface_base_name, type_base_class_name, pars_module_name):
+
+    ###
+    # Create C types interface 
+    h_output_filename = os.path.join(output_path, H_INTERFACE_TYPES_FILENAME.format(interface_types_base_name=type_interface_base_name))
+    i_output_filename = os.path.join(output_path, I_INTERFACE_TYPES_FILENAME.format(interface_types_base_name=type_interface_base_name))
+    write_cpp_type_classes(h_output_filename, i_output_filename,
+                           def_type_wrappers, pars_wrapper, 
+                           base_class_name=type_base_class_name,
+                           addl_includes=[H_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=abstract_interface_base_name)], 
+                           rt_func_name=rt_func_name,
+                           h_template_fn=H_INTERFACE_CONCRETE_TMPL)
+
+    ###
+    # Create C type tests
+    tst_output_filename = os.path.join(output_path, TST_INTERFACE_TYPES_FILENAME.format(interface_types_base_name=type_interface_base_name))
+    write_cpp_type_tests(tst_output_filename, def_type_wrappers, pars_wrapper, 
+        suite_name=type_interface_base_name, 
+        addl_includes=[os.path.basename(h_output_filename)])
+
+    ###
+    # Create F type interface
+    f_output_filename = os.path.join(output_path, F_INTERFACE_TYPES_FILENAME.format(interface_types_base_name=type_interface_base_name))
+    write_fortran_type_module(f_output_filename, 
+                              def_type_wrappers, pars_wrapper, 
+                              module_name=type_interface_base_name, 
+                              addl_modules=[pars_module_name], 
+                              rt_func_name=rt_func_name,
+                              template_fn=F_INTERFACE_TYPES_TMPL)
+
+    f_io_output_filename = os.path.join(output_path, F_INTERFACE_TYPES_IO_FILENAME.format(interface_types_base_name=type_interface_base_name))
+    write_fortran_type_module(f_io_output_filename, 
+                              def_type_wrappers, pars_wrapper, 
+                              module_name=type_interface_base_name, 
+                              addl_modules=[pars_module_name], 
+                              template_fn=F_INTERFACE_TYPES_IO_TMPL)
+
+def create_master_interfaces(output_path, masters_list, rt_func_name, master_interface_base_name, type_interface_base_name, pars_module_name):
+
+    ###
+    # Create C masters classes
+    h_output_filname = os.path.join(output_path, H_INTERFACE_MASTERS_FILENAME).format(interface_masters_base_name=master_interface_base_name)
+    i_output_filname = os.path.join(output_path, I_INTERFACE_MASTERS_FILENAME).format(interface_masters_base_name=master_interface_base_name)
+
+    h_interface_types_filename = H_INTERFACE_TYPES_FILENAME.format(interface_types_base_name=type_interface_base_name)
+    write_cpp_master_classes(h_output_filname, i_output_filname, 
+                             masters_list, h_interface_types_filename,
+                             h_template_fn=H_INTERFACE_MASTERS_TMPL[rt_func_name],
+                             addl_includes=[h_interface_types_filename])
+    ###
+    # Create serialization functions
+    ser_output_filename = os.path.join(output_path, SERIALIZATION_MASTERS_FILENAME).format(interface_masters_base_name=master_interface_base_name)
+    write_serialization_master_functions(ser_output_filename, h_output_filname, masters_list)
+
+    ###
+    # Create F masters wrapper
+    f_output_filename = os.path.join(output_path, F_INTERFACE_MASTERS_FILENAME).format(interface_masters_base_name=master_interface_base_name) 
+    write_fortran_master_modules(f_output_filename, 
+                                 masters_list, 
+                                 addl_modules=[pars_module_name])
+
+    f_io_output_filename = os.path.join(output_path, F_INTERFACE_MASTERS_IO_FILENAME.format(interface_masters_base_name=master_interface_base_name))
+
+    interface_types_io_mod_name = os.path.splitext(F_INTERFACE_TYPES_IO_FILENAME.format(interface_types_base_name=type_interface_base_name))[0]
+    write_fortran_master_modules(f_io_output_filename, 
+                                 masters_list, 
+                                 addl_modules=[interface_types_io_mod_name],
+                                 template_fn=F_INTERFACE_MASTERS_IO_TMPL)
