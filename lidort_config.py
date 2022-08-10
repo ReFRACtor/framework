@@ -2,8 +2,8 @@ import os
 
 RT_FUNC_NAME = "lidort"
 
-# ---------- 
-# Filenames
+# --------------------------------
+# Fortran input filenames to parse
 
 ####
 # Directory structure under main path
@@ -17,11 +17,8 @@ SUP_ACCESSORIES_DIR = "sup/accessories"
 
 ####
 # Parameter definition
-PARS_FILENAME = "lidort_pars.f90.in"
-LIDORT_PARS_NAME = "lidort_pars_m"
+PARS_FILENAME = os.path.join(MAIN_DEF_DIR, "lidort_pars.f90.in")
 
-## Special
-LIDORT_INTERFACE_TYPES_IO_NAME = "lidort_interface_types_io"
 
 ####
 # Type definition filenames
@@ -88,6 +85,35 @@ MASTER_FILE_MODULES = BRDF_MASTER_FILENAMES + REG_MASTER_FILENAMES + LIN_MASTER_
 # Configuration
 
 ####
+# Parameters configuration
+
+PARS_MODULE_NAME = "lidort_pars_m"
+
+PARS_IGNORE_VARIABLES = [
+    # Ignore debug write formats
+    "^dw", 
+    # Ignore kind storage variables
+    "lidort_dpkind",
+    "lidort_spkind",
+    "fpk",
+    "sdu",
+    "ldu",
+] 
+
+####
+# Type wrapper configuration
+
+# Ignore these when parsing each file, they are loaded by the use statements into each file we parse
+TYPE_IGNORE_MODULES = [
+    'lidort_pars' ## Use PARS_MODULE_NAME ?
+]
+
+# Use this to indicate other source files for fparse to search for information when parsing types
+TYPE_USE_SOURCE_ONLY = [
+    PARS_FILENAME,
+]
+
+####
 # Masters configuration
 
 # Ignore these since they should be private inside LIDORT
@@ -127,3 +153,9 @@ MASTERS_NON_ATTRIBUTE_TYPES = {}
 MASTERS_NON_ATTRIBUTE_TYPES["lidort_lcs_master_module"] = MASTERS_COMMON_NON_ATTRS
 MASTERS_NON_ATTRIBUTE_TYPES["lidort_lps_master_module"] = MASTERS_COMMON_NON_ATTRS
 MASTERS_NON_ATTRIBUTE_TYPES["lidort_master_module"] = MASTERS_COMMON_NON_ATTRS
+
+####
+# Output configuration
+
+LIDORT_INTERFACE_TYPES_IO_NAME = "lidort_interface_types_io"
+
