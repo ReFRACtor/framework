@@ -198,6 +198,19 @@ def get_class_name(module_name):
 
     return module_name
 
+def get_abstract_name(module_name):
+    abstract_name = get_class_name(module_name)
+
+    # Common name
+    abstract_name = re.sub("^VLidort_", "Spurr_", abstract_name)
+    abstract_name = re.sub("^Lidort_", "Spurr_", abstract_name)
+
+    abstract_name = re.sub("^VBrdf_", "Brdf", abstract_name)
+
+    return abstract_name + "_Base"
+
+    return abstract_name
+
 class VariableWrapper(Variable):
 
     @classmethod
@@ -684,7 +697,10 @@ class VariableWrapper(Variable):
 
     def class_name(self):
         return get_class_name(self.typedecl.name) 
- 
+
+    def abstract_name(self):
+        return get_abstract_name(self.typedecl.name) 
+  
 ############################################################
 
 class CharWrapper(VariableWrapper):
@@ -1256,6 +1272,7 @@ class TypeWrapper(VariableWrapper):
 
     def c_arg_var_decls(self, with_prefix=True, shared_ptr=False, **kwargs):
         decls = OrderedDict()
+
         if shared_ptr:
             decls[self.c_arg_var_name] = (self.shared_ptr_tmpl + "&") % self.class_name()
         else:
@@ -1270,15 +1287,27 @@ class TypeWrapper(VariableWrapper):
         decls[self.c_store_var_name] = self.shared_ptr_tmpl % self.class_name()
         return decls
 
-    def c_accessor_set_decl(self, **kwargs):
-        return (self.c_arg_var_name, self.class_name() + "&")
+    def c_accessor_set_decl(self, abstract=False, **kwargs):
+        if abstract:
+            class_name = self.abstract_name()
+        else:
+            class_name = self.class_name()
+        
+        return (self.c_arg_var_name, class_name + "&")
 
-    def c_accessor_return_decl(self, const=False, shared_ptr=False, **kwargs):
+    def c_accessor_return_decl(self, const=False, shared_ptr=False, abstract=False, **kwargs):
+
+        if abstract:
+            class_name = self.abstract_name()
+        else:
+            class_name = self.class_name()
+
         const_str = "const " if const else ""
         if shared_ptr:
-            return_decl = const_str + self.shared_ptr_tmpl % self.class_name()
+            return_decl = const_str + self.shared_ptr_tmpl % class_name
         else:
-            return_decl = const_str + self.class_name()
+            return_decl = const_str + class_name
+
         return (self.c_store_var_name, return_decl)
 
     def c_get_accessor_sig(self, accessor_name=None, shared_ptr=False, **kwargs):

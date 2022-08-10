@@ -6,6 +6,7 @@ import sys
 from fparser import api as fapi, block_statements as block
 
 from fp_interface_tools import *
+from spurr_common import *
 
 from collections import OrderedDict
 
@@ -33,8 +34,6 @@ RT_FUNC_NAME = "lidort"
 PARS_FILENAME = "lidort_pars.f90.in"
 LIDORT_PARS_NAME = "lidort_pars_m"
 LIDORT_INTERFACE_TYPES_IO_NAME = "lidort_interface_types_io"
-
-DEF_BASE_CLASS_NAME = "Lidort_Structure"
 
 # Filenames with files containing type definitions 
 DEF_FILENAMES = []
@@ -179,7 +178,7 @@ F_INTERFACE_MASTERS_IO_TMPL = "interface_masters_io.f90"
 # Output control
 
 # Same name for VLIDORT and LIDORT
-H_INTERFACE_COMMON_FILENAME = os.path.join(args.output_path, "lidort_interface_common.h")
+H_INTERFACE_ABSTRACT_FILENAME = os.path.join(args.output_path, H_INTERFACE_ABSTRACT_BASENAME)
 
 INTERFACE_TYPES_MODULE_NAME = "lidort_interface_types"
 F_INTERFACE_TYPES_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_TYPES_MODULE_NAME)
@@ -299,18 +298,22 @@ masters_list = parse_master_files(MASTER_FILE_MODULES,
 # ############################################################
 
 ###
-# Create C common include file, common between VLIDORT and scalar LIDORT
-write_cpp_interface_common(H_INTERFACE_COMMON_FILENAME, base_class_name=DEF_BASE_CLASS_NAME)
+# Create C common include files, common between VLIDORT and scalar LIDORT
+write_cpp_interface_abstract(H_INTERFACE_ABSTRACT_FILENAME,
+                             def_type_wrappers, pars_wrapper, 
+                             base_class_name=DEF_BASE_CLASS_NAME, 
+                             addl_includes=["<vector>"],
+                             pars_var_names=PARS_BASE_CLASS_VARS,
+                             h_template_fn="interface_types_abstract.h")
 
 ###
 # Create C types interface 
 write_cpp_type_classes(H_INTERFACE_TYPES_FILENAME, I_INTERFACE_TYPES_FILENAME, 
                        def_type_wrappers, pars_wrapper, 
                        base_class_name=DEF_BASE_CLASS_NAME, 
-                       addl_includes=["<vector>", 
-                                      os.path.basename(H_INTERFACE_COMMON_FILENAME)], 
+                       addl_includes=[os.path.basename(H_INTERFACE_ABSTRACT_FILENAME)], 
                        rt_func_name=RT_FUNC_NAME,
-                       h_template_fn="interface_types.h")
+                       h_template_fn="interface_types_concrete.h")
 
 ###
 # Create C type tests

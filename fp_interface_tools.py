@@ -136,21 +136,27 @@ def write_fortran_type_module(filename, type_classes,
                                        rt_func_name=rt_func_name,
                                        addl_used_modules=addl_modules))
 
-def write_cpp_interface_common(h_filename, 
-                               h_template_fn="interface_common.h", 
-                               base_class_name="InterfaceStructure",
-                               addl_includes=[]):
+def write_cpp_interface_abstract(h_filename, 
+                                 type_classes, pars_wrapper=None,
+                                 h_template_fn="interface_types_abstract.h", 
+                                 base_class_name="InterfaceStructure",
+                                 pars_var_names=[],
+                                 addl_includes=[]):
 
     h_template = TMPL_ENV.get_template(h_template_fn)
 
     print("Writing to file: %s" % h_filename)
     with open(h_filename, 'w') as o_stream:
-        o_stream.write(h_template.render(addl_includes=addl_includes,
-                                        type_base_class_name=base_class_name,
-                                        file_name=os.path.splitext(os.path.basename(h_filename))[0]))
+        o_stream.write(h_template.render(type_classes=type_classes,
+                                         addl_includes=addl_includes,
+                                         pars_wrapper=pars_wrapper,
+                                         type_base_class_name=base_class_name,
+                                         pars_var_names=pars_var_names,
+                                         file_name=os.path.splitext(os.path.basename(h_filename))[0]))
 
-def write_cpp_type_classes(h_filename, i_filename, type_classes,
-                           pars_wrapper=None,
+
+def write_cpp_type_classes(h_filename, i_filename,
+                           type_classes, pars_wrapper=None,
                            h_template_fn="interface_types.h", 
                            i_template_fn="interface_types.i",
                            base_class_name="InterfaceStructure",

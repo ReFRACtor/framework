@@ -15,6 +15,7 @@ from variable_wrappers import *
 class WrapperClass(object):
     def __init__(self, wrap_obj=None, use_modules=None, **kwargs):
         self.class_name = ""
+        self.abstract_name = ""
         self.wrap_obj = wrap_obj
 
         # Add any use statements from module or it's parent
@@ -36,14 +37,18 @@ class WrapperClass(object):
             else:
                 setattr(self, copy_name, "")
 
-    def c_output_operator(self, variables, use_accessor=False, as_printable=False):
+    def c_output_operator(self, variables, use_accessor=False, as_printable=False, abstract=False):
         decl_details = OrderedDict()
         max_var_len = max([ len(var.name) for var in variables ])
 
         if as_printable:
             decl_details["signature"] = "virtual void print(std::ostream &output_stream) const"
         else:
-            decl_details["signature"] = "friend std::ostream& operator<<(std::ostream &output_stream, const {class_name} &obj)".format(class_name=self.class_name)
+            if abstract:
+                class_name = self.abstract_name
+            else:
+                class_name = self.class_name
+            decl_details["signature"] = "friend std::ostream& operator<<(std::ostream &output_stream, const {class_name} &obj)".format(class_name=class_name)
 
         decl_details["contents"] = ""
         decl_details["contents"] += """output_stream << "{class_name}:" << std::endl""".format(class_name=self.class_name)
@@ -99,7 +104,7 @@ class TypeClass(WrapperClass):
         if f_container_name == None:
             self.f_container_name = "fortran_type_f"
 
-        for var_name in variable_names:
+        for var_name in sorted(variable_names):
             var_obj = def_type_obj.get_variable(var_name)
 
             if type(var_obj.typedecl) is ftypes.Character:
@@ -120,14 +125,15 @@ class TypeClass(WrapperClass):
         self.f_bind_name = "%s_c" % self.f_type_name
 
         self.class_name = get_class_name(self.f_type_name)
+        self.abstract_name = get_abstract_name(self.f_type_name)
 
         self.source_filename = def_type_obj.reader.file.name
         self.source_basename = os.path.basename(self.source_filename)
 
         self.class_inits = [ "%s(%s)" % (var.name, var.c_zero_value()) for var in self.variables ]
 
-    def c_output_operator(self, use_accessor=False, as_printable=False):
-        return WrapperClass.c_output_operator(self, self.variables, use_accessor, as_printable)
+    def c_output_operator(self, use_accessor=False, as_printable=False, abstract=False):
+        return WrapperClass.c_output_operator(self, self.variables, use_accessor, as_printable, abstract)
 
 ######
 
@@ -245,6 +251,7 @@ class MasterClass(WrapperClass):
            
         self.name = module_obj.name
         self.class_name = get_class_name(self.name)
+        self.abstract_name = get_abstract_name(self.name)
         self.source_filename = module_obj.reader.file.name
         self.source_basename = os.path.basename(self.source_filename)
 
@@ -308,8 +315,8 @@ class MasterClass(WrapperClass):
                  "class_inits": init_list,
                  "attribute_decls": attribute_decls }
 
-    def c_output_operator(self, use_accessor=False, as_printable=False):
-        return WrapperClass.c_output_operator(self, self.attributes, use_accessor, as_printable)
+    def c_output_operator(self, use_accessor=False, as_printable=False, abstract=False):
+        return WrapperClass.c_output_operator(self, self.attributes, use_accessor, as_printable, abstract)
 
 ######
        
