@@ -7,10 +7,7 @@ from fparser import api as fapi, block_statements as block
 
 from fp_interface_tools import *
 from spurr_common import *
-
-from collections import OrderedDict
-
-##
+from lidort_config import *
 
 import argparse
 
@@ -23,136 +20,15 @@ args = parser.parse_args()
 # Fortran input filenames
 
 LIDORT_BASE_DIR = args.lidort_path
-LIDORT_DEFS_DIR = os.path.join(LIDORT_BASE_DIR, "lidort_def")
-LIDORT_REG_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "lidort_main/regular")
-LIDORT_LIN_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "lidort_main/linearized")
-BRDF_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "sup/brdf")
-SLEAVE_MAIN_DIR = os.path.join(LIDORT_BASE_DIR, "sup/sleave")
-
-RT_FUNC_NAME = "lidort"
-
-PARS_FILENAME = "lidort_pars.f90.in"
-LIDORT_PARS_NAME = "lidort_pars_m"
-LIDORT_INTERFACE_TYPES_IO_NAME = "lidort_interface_types_io"
 
 # Filenames with files containing type definitions 
-DEF_FILENAMES = []
-
-# BRDF type definitions
-BRDF_DEF_FILENAMES = (
-    "brdf_lin_sup_inputs_def.f90",
-    "brdf_lin_sup_outputs_def.f90",
-    "brdf_sup_inputs_def.f90",
-    "brdf_sup_outputs_def.f90",
-        )
-
-for brdf_def_fn in BRDF_DEF_FILENAMES:
-    DEF_FILENAMES.append(os.path.join(BRDF_MAIN_DIR, brdf_def_fn))
-
-SLEAVE_DEF_FILENAMES = (
-    "sleave_sup_inputs_def.f90",
-    )
-
-for sleave_def_fn in SLEAVE_DEF_FILENAMES:
-    DEF_FILENAMES.append(os.path.join(SLEAVE_MAIN_DIR, sleave_def_fn))
-
-# Derived type definitions
-LIDORT_DEF_FILENAMES = (
-    "lidort_io_defs.f90",
-    "lidort_lin_inputs_def.f90",
-    "lidort_lin_io_defs.f90",
-    "lidort_lin_outputs_def.f90",
-    "lidort_lin_sup_brdf_def.f90",
-    "lidort_lin_sup_sleave_def.f90",
-    "lidort_lin_sup_ss_def.f90",
-    "lidort_lin_sup_def.f90",
-    "lidort_outputs_def.f90",
-    "lidort_sup_brdf_def.f90",
-    "lidort_sup_sleave_def.f90",
-    "lidort_sup_ss_def.f90",
-    "lidort_sup_def.f90",
-    "lidort_inputs_def.f90",
-        )
-
-for lidort_def_fn in LIDORT_DEF_FILENAMES:
-    DEF_FILENAMES.append(os.path.join(LIDORT_DEFS_DIR, lidort_def_fn))
-
-# BRDF supplement drivers
-BRDF_FILENAMES = (
-    ("brdf_lin_sup_masters.f90", "brdf_lin_sup_masters_m"),
-    ("brdf_sup_masters.f90", "brdf_sup_masters_m"),
-    )
-
-# Master routines
-REG_MASTER_FILENAMES = (
-    "lidort_inputs.f90",
-    "lidort_masters.f90",
-    )
-
-LIN_MASTER_FILENAMES = (
-    "lidort_l_inputs.f90",
-    "lidort_lcs_masters.f90",
-    "lidort_lps_masters.f90",
-    )
-
-# Preserve order for easier diffing against earlier versions of generation
-MASTER_FILE_MODULES = OrderedDict() 
-
-# BRDF masters do not follow the pattern of filename being the same as module name
-for fn, module_name in BRDF_FILENAMES:
-    MASTER_FILE_MODULES[os.path.join(BRDF_MAIN_DIR, fn)] = module_name
-
-# Master modules have same module name as base filename + '_m'
-for fn in REG_MASTER_FILENAMES:
-    MASTER_FILE_MODULES[os.path.join(LIDORT_REG_MAIN_DIR, fn)] = os.path.splitext(fn)[0] + '_m'
-
-for fn in LIN_MASTER_FILENAMES:
-    MASTER_FILE_MODULES[os.path.join(LIDORT_LIN_MAIN_DIR, fn)] = os.path.splitext(fn)[0] + '_m'
-
-# Add testing routines
-MASTER_FILE_MODULES[os.path.join(LIDORT_BASE_DIR, 'sup/accessories/lidort_brdf_sup_accessories.f90')]   = "lidort_brdf_sup_accessories_m"
+DEF_FILENAMES = [ os.path.join(args.lidort_path, fn) for fn in DEF_FILENAMES ] # TEMP
 
 # Ignore these when parsing each file, they are loaded by the use statements
 # into each file we parse
 DEF_IGNORE_MODULES = ('lidort_pars') 
 
-# Ignore these since they should be private inside LIDORT
-MASTERS_IGNORE_ROUTINES = ( 'lidort_check_input_dims',
-                            'lidort_check_input',
-                            'lidort_check_input_optical',
-                            'lidort_derive_input',
-                            'lidort_l_check_input_dims',
-                            'lidort_lcs_fourier',
-                            'lidort_lps_fourier',
-                            'lidort_fourier',
-                            'lidort_init_inputs',
-                            'lidort_read_inputs',
-                            'lidort_l_init_inputs',
-                            'lidort_l_read_inputs',
-                            'set_lidort_brdf_inputs'
-                            'lidort_sleave_input_check',
-                            'lidort_sleave_input_check_error',
-                            'set_lidort_sleave_inputs'
-                          )
 
-MASTERS_CONSTRUCTOR_ARGUMENTS={}
-MASTERS_CONSTRUCTOR_ARGUMENTS["brdf_lin_sup_masters_m"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["brdf_sup_masters_m"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_lcs_masters_m"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_lps_masters_m"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_masters_m"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["lidort_brdf_sup_accessories_m"] = ( 'brdf_sup_in',
-                                                                   'lidort_fixin',
-                                                                   'lidort_modin', )
-
-# These types will be passed instead of being
-# made attributes
-BRDF_TYPES = ( 'lidort_sup_inputs', 'lidort_linsup' )
-
-NON_ATTRIBUTE_TYPES={}
-NON_ATTRIBUTE_TYPES["lidort_lcs_master_module"] = BRDF_TYPES
-NON_ATTRIBUTE_TYPES["lidort_lps_master_module"] = BRDF_TYPES
-NON_ATTRIBUTE_TYPES["lidort_master_module"] = BRDF_TYPES
 
 # Not sure if it really matters to supply this to fparser or not
 USE_SOURCES = (
@@ -207,10 +83,10 @@ def use_pars_var(var_name):
         return True
 
 # Use this for where else for fparse to search for information
-source_only_list = [os.path.join(LIDORT_DEFS_DIR, fn) for fn in USE_SOURCES]
+source_only_list = [os.path.join(args.lidort_path, MAIN_DEF_DIR, fn) for fn in USE_SOURCES]
 
 # Parse PARS file
-pars_tree = fapi.parse(os.path.join(LIDORT_DEFS_DIR, PARS_FILENAME),
+pars_tree = fapi.parse(os.path.join(args.lidort_path, MAIN_DEF_DIR, PARS_FILENAME),
                        isfree=True, isstrict=False,
                        source_only=source_only_list)
 
@@ -269,31 +145,9 @@ for def_type_obj in def_type_vars:
         addl_config.update( sup_brdf_copy_routines(def_type_obj) )
     def_type_wrappers.append( TypeClass(def_type_obj, **addl_config) )
 
-# Parse master files
-def lidort_variable_configuration(routine_obj, var_obj):
-    constructor_arg = False
-    class_attribute = False
-
-    if var_obj.name in MASTERS_CONSTRUCTOR_ARGUMENTS.get(routine_obj.parent.name, []):
-        constructor_arg = True
-        class_attribute = True
-    elif type(var_obj.typedecl) is ftypes.Type and not var_obj.name in NON_ATTRIBUTE_TYPES.get(routine_obj.parent.name, []):
-        class_attribute = True
-
-    var_conf = { "constructor_arg": constructor_arg,
-                 "class_attribute": class_attribute,
-                 "store_bool_as_int": True,
-               }
-
-    if type(var_obj.typedecl) is ftypes.Type:
-        var_conf["accessor_return_const"] = False
-        var_conf["accessor_method_const"] = False 
-
-    return var_conf
-
-masters_list = parse_master_files(MASTER_FILE_MODULES,
-                                  variable_configuration=lidort_variable_configuration,
-                                  ignore_routines=MASTERS_IGNORE_ROUTINES)
+# Masters
+masters_list = parse_spurr_master_modules(args.lidort_path, MASTER_FILE_MODULES,
+        MASTERS_IGNORE_ROUTINES, MASTERS_CONSTRUCTOR_ARGUMENTS, MASTERS_NON_ATTRIBUTE_TYPES)
 
 # ############################################################
 
