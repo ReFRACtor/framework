@@ -195,6 +195,7 @@ def get_class_name(module_name):
     # Make VLIDORT names match better the scalar LIDORT names
     module_name = re.sub("^Vlidort", "VLidort", module_name)
     module_name = re.sub("^Vbrdf", "VBrdf", module_name)
+    module_name = re.sub("^Vsleave", "VSleave", module_name)
 
     return module_name
 
@@ -205,7 +206,8 @@ def get_abstract_name(module_name):
     abstract_name = re.sub("^VLidort_", "Spurr_", abstract_name)
     abstract_name = re.sub("^Lidort_", "Spurr_", abstract_name)
 
-    abstract_name = re.sub("^VBrdf_", "Brdf", abstract_name)
+    abstract_name = re.sub("^VBrdf_", "Brdf_", abstract_name)
+    abstract_name = re.sub("^VSleave_", "Sleave_", abstract_name)
 
     return abstract_name + "_Base"
 

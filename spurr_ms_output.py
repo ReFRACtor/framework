@@ -32,15 +32,14 @@ H_INTERFACE_MASTERS_FILENAME = "{interface_masters_base_name}.h"
 I_INTERFACE_MASTERS_FILENAME = "{interface_masters_base_name}.i"
 SERIALIZATION_MASTERS_FILENAME = "{interface_masters_base_name}_serialization.cc"
 
-def create_common_interface(output_path, pars_wrapper, def_type_wrappers, interface_base_name, type_base_class_name, pars_base_class_vars):
+def create_common_interface(output_path, pars_def, type_def, interface_base_name, type_base_class_name):
 
     # Create C common include files, common between VLIDORT and scalar LIDORT
     output_filename = os.path.join(output_path, H_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=interface_base_name))
     write_cpp_interface_abstract(output_filename,
-                                 def_type_wrappers, pars_wrapper, 
+                                 type_def, pars_def, 
                                  base_class_name=type_base_class_name, 
                                  addl_includes=["<vector>"],
-                                 pars_var_names=pars_base_class_vars,
                                  h_template_fn=H_INTERFACE_ABSTRACT_TMPL)
 
 def create_type_interfaces(output_path, pars_wrapper, def_type_wrappers, rt_func_name,

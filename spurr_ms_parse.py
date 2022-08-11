@@ -148,3 +148,88 @@ def parse_spurr_master_modules(source_base_path, module_file_list, ignore_routin
                                       ignore_routines=ignore_routines)
 
     return masters_list
+
+def define_abstract_pars(pars_wrappers):
+
+    common_vars = OrderedDict()
+    for wrapper in pars_wrappers:
+        for var in wrapper.variables:
+            common_vars[var.name] = common_vars.get(var.name, [])
+            common_vars[var.name].append(var)
+
+    abstract_variables = []
+    concrete_variables = []
+    for var_name, var_list in common_vars.items():
+        if len(var_list) == 2:
+            var_a, var_b = var_list
+
+            if var_a.c_get_accessor_sig() == var_b.c_get_accessor_sig():
+                abstract_variables.append(var_a)
+            else:
+                concrete_variables.append(var_name)
+
+    abstract_pars_def = {
+        'abstract_name': pars_wrappers[0].abstract_name,
+        'variables': abstract_variables,
+        'output_operator': pars_wrappers[0].c_output_operator(use_accessor=True, as_printable=True, abstract=True) 
+    }
+
+    return abstract_pars_def
+
+def define_abstract_types(inp_type_wrappers):
+    """Find common type classes based on their derived abstract name. Look for methods in the classes
+    that have common signature. Return a set of definitions of abstract classes with their common 
+    variables. 
+    
+    Supply with all type wrappers from two RTs, ie a list of all LIDORT and all VLIDORT type wrappers.
+    
+    The output is a list of dictionaries not a list of TypeClass objects"""
+
+    # Find types that match with the same derived abstract name
+    matched_types = OrderedDict()
+
+    for type_wrapper in inp_type_wrappers:
+        type_list = \
+            matched_types[type_wrapper.abstract_name] = matched_types.get(type_wrapper.abstract_name, [])
+        type_list.append(type_wrapper)
+
+    # Examine gathered types
+    abstract_type_list = []
+    for abstract_name, type_wrapper_list in matched_types.items():
+
+        # Remove abstract types that do not exist in both codes
+        if len(type_wrapper_list) != 2:
+            removed_classes = [t.class_name for t in type_wrapper_list]
+            print(f"Removing non-common abstract class name {abstract_name} with implementations {removed_classes}")
+            continue
+
+        # Find common variables
+        matched_vars = OrderedDict()
+
+        for type_wrapper in type_wrapper_list:
+            for var in type_wrapper.variables:
+                matched_vars[var.name] = matched_vars.get(var.name, [])
+                matched_vars[var.name].append(var)
+
+        rejected_vars = [] 
+        common_vars = []
+        for var_name, var_list in matched_vars.items():
+            if len(var_list) == 2:
+                var_1, var_2 = var_list
+
+                if var_1.c_get_accessor_sig() == var_2.c_get_accessor_sig():
+                    # Names and signatures match, doesn't matter which to add
+                    common_vars.append(var_1)
+                else:
+                    rejected_vars.append(var_name)
+
+        type_def = {
+            'abstract_name': abstract_name,
+            'abstract_variables': common_vars,
+            'concrete_variables': rejected_vars,
+            'output_operator': type_wrapper_list[0].c_output_operator(use_accessor=True, as_printable=True, abstract=True)
+        }
+
+        abstract_type_list.append(type_def)
+
+    return abstract_type_list

@@ -38,18 +38,13 @@ protected:
   bool owns_pointer;
 };
 
-/* This struct cannot inherit any properties from another struct/class which is a requirement of Fortran interoperability */
-
 {% if pars_wrapper -%}
 class {{ pars_wrapper.abstract_name }} : public {{ type_base_class_name }} {
 
   {% for var in pars_wrapper.variables -%}
-  {% if var.name in pars_var_names -%}
   virtual {{ var.c_get_accessor_sig()|indent(2) }} = 0;
-  {% endif -%}
   {% endfor %}
-  {%set out_op = pars_wrapper.c_output_operator(use_accessor=True, as_printable=True, abstract=True) -%}
-  {{ out_op.signature }} = 0;
+  {{ pars_wrapper.output_operator.signature }} = 0;
 
 };
 {% endif %}
@@ -59,7 +54,7 @@ class {{ pars_wrapper.abstract_name }} : public {{ type_base_class_name }} {
 class {{ type.abstract_name }} : public {{ type_base_class_name }} {
 public:
 
-  {% for var in type.variables -%}
+  {% for var in type.abstract_variables -%}
   {% if var.is_f_type("Type") -%}
   virtual {{ var.c_get_accessor_sig(return_const=False, method_const=False, abstract=True)|indent(2) }} = 0;
   virtual {{ var.c_get_accessor_sig(abstract=True)|indent(2) }} = 0;
@@ -71,10 +66,18 @@ public:
   {% endif %}
   {% endfor -%}
 
-  {%set out_op = type.c_output_operator(use_accessor=True, as_printable=True, abstract=True) -%}
-  {{ out_op.signature }} = 0;
+  {{ type.output_operator.signature }} = 0;
 
   virtual void check_byte_sizes() = 0;
+  {% if (type.concrete_variables | length) > 0 %}
+  /* 
+
+   Common methods in derived classes with mismatching signatures: 
+   {% for var_name in type.concrete_variables -%}
+   * {{ var_name }}
+   {% endfor %}
+  */
+  {%- endif %}
 };
 
 {% endfor %}
