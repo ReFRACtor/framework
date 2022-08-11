@@ -22,7 +22,9 @@ pars_wrapper, type_wrappers, master_modules = parse_lidort_source(args.lidort_pa
 # Create interfaces
 
 create_type_interfaces(args.output_path, pars_wrapper, type_wrappers, RT_FUNC_NAME,
-        INTERFACE_TYPES_BASE_NAME, INTERFACE_ABSTRACT_BASE_NAME, TYPES_BASE_CLASS_NAME, PARS_MODULE_NAME)
+        INTERFACE_TYPES_BASE_NAME, INTERFACE_ABSTRACT_BASE_NAME, 
+        TYPES_BASE_CLASS_NAME, TYPE_NO_ABSTRACT_BASE, 
+        PARS_MODULE_NAME)
 
 create_master_interfaces(args.output_path, master_modules, RT_FUNC_NAME,
         INTERFACE_MASTERS_BASE_NAME, INTERFACE_TYPES_BASE_NAME, PARS_MODULE_NAME)

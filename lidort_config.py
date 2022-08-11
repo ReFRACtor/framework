@@ -112,6 +112,11 @@ TYPE_USE_SOURCE_ONLY = [
     PARS_FILENAME,
 ]
 
+# Classes without an abstract base class
+TYPE_NO_ABSTRACT_BASE = [
+    "Lidort_Linsup_Ss_Atmos",
+]
+
 ####
 # Masters configuration
 

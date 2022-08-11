@@ -68,17 +68,18 @@ struct {{ type.f_type_name }} {
 };
 
 // Links to type: "{{ type.f_type_name }}" from module: "{{ type.f_parent_name }}" in file: "{{ type.source_basename }}"
-class {{ type.class_name }} : public {{ type_base_class_name }} {
+{% set base_class_name = type_base_class_name if type.class_name in no_abstract_base else type.abstract_name -%}
+class {{ type.class_name }} : public {{ base_class_name }} {
 public:
   // Allocating constructor
-  {{ type.class_name }}() : {{ type_base_class_name }}() {
+  {{ type.class_name }}() : {{ base_class_name }}() {
     {{ type.f_type_name }}_c_alloc_init(&transfer_struct_c, &fortran_type_c);
     link_blitz_arrays();
     link_nested_types();
   }
 
   // Linked to other data structure
-  {{ type.class_name }}(void* allocated_f_type_c) :  {{ type_base_class_name }}(allocated_f_type_c) {
+  {{ type.class_name }}(void* allocated_f_type_c) : {{ base_class_name }}(allocated_f_type_c) {
     {{ type.f_type_name }}_c_init_only(&transfer_struct_c, &fortran_type_c);
     link_blitz_arrays();
     link_nested_types();

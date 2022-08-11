@@ -54,6 +54,10 @@ class {{ pars_wrapper.abstract_name }} : public {{ type_base_class_name }} {
 class {{ type.abstract_name }} : public {{ type_base_class_name }} {
 public:
 
+  {{ type.abstract_name }}() : {{ type_base_class_name }}() { }
+
+  {{ type.abstract_name }}(void* allocated_f_type_c) : {{ type_base_class_name }}(allocated_f_type_c) { ; }
+
   {% for var in type.abstract_variables -%}
   {% if var.is_f_type("Type") -%}
   virtual {{ var.c_get_accessor_sig(return_const=False, method_const=False, abstract=True)|indent(2) }} = 0;

@@ -43,9 +43,9 @@ def create_common_interface(output_path, pars_def, type_def, interface_base_name
                                  h_template_fn=H_INTERFACE_ABSTRACT_TMPL)
 
 def create_type_interfaces(output_path, pars_wrapper, def_type_wrappers, rt_func_name,
-        type_interface_base_name, abstract_interface_base_name, type_base_class_name, pars_module_name):
+        type_interface_base_name, abstract_interface_base_name, type_base_class_name, no_abstract_base, pars_module_name):
 
-    ###
+   ###
     # Create C types interface 
     h_output_filename = os.path.join(output_path, H_INTERFACE_TYPES_FILENAME.format(interface_types_base_name=type_interface_base_name))
     i_output_filename = os.path.join(output_path, I_INTERFACE_TYPES_FILENAME.format(interface_types_base_name=type_interface_base_name))
@@ -54,6 +54,7 @@ def create_type_interfaces(output_path, pars_wrapper, def_type_wrappers, rt_func
                            base_class_name=type_base_class_name,
                            addl_includes=[H_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=abstract_interface_base_name)], 
                            rt_func_name=rt_func_name,
+                           no_abstract_base=no_abstract_base,
                            h_template_fn=H_INTERFACE_CONCRETE_TMPL)
 
     ###

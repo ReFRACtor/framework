@@ -112,6 +112,14 @@ TYPE_USE_SOURCE_ONLY = [
     PARS_FILENAME,
 ]
 
+# Classes without an abstract base class
+TYPE_NO_ABSTRACT_BASE = [
+    'VLidort_Lincol',
+    'VLidort_Linprof',
+    'VLidort_Linsup_Ss_Col',
+    'VLidort_Linsup_Ss_Prof',
+]
+
 ####
 # Masters configuration
 
