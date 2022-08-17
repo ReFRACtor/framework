@@ -16,30 +16,39 @@ namespace FullPhysics {
 
 {% if pars_wrapper -%}
 extern "C" {
-  void set_{{ rt_func_name }}_pars(struct {{ pars_wrapper.class_name }} *{{ rt_func_name }}_pars_struct_c);
+  void set_{{ rt_func_name }}_pars(struct {{ pars_wrapper.f_type_name }} *{{ rt_func_name }}_pars_struct_c);
 }
 
 /* This struct cannot inherit any properties from another struct/class which is a requirement of Fortran interoperability */
 
-struct {{ pars_wrapper.class_name }} {
+struct {{ pars_wrapper.f_type_name }} {
 
   {% for var in pars_wrapper.variables -%}
-  {{ var.c_store_var_decls(with_prefix=False, const=True)|c_decl_lines|indent(2) }}
+  {{ var.c_store_var_decls(with_prefix=False)|c_decl_lines|indent(2) }}
   {% endfor %}
+};
+
+class {{ pars_wrapper.class_name }} : public {{ pars_wrapper.abstract_name }} {
+public:
+
+  {% for var in pars_wrapper.variables -%}
+  {{ var.c_get_accessor_code()|indent(2) }}
+  {% endfor -%}
   static {{ pars_wrapper.class_name }}& instance() {
     static {{ pars_wrapper.class_name }} obj;
     return obj;
   }
-
-  {%set out_op = pars_wrapper.c_output_operator() %}
+  {%set out_op = pars_wrapper.c_output_operator(use_accessor=True, as_printable=True) %}
   {{ out_op.signature }} {
     {{ out_op.contents|indent(4) }}
   }
 
-private:
-  {{ constructor(pars_wrapper.class_name, inits=pars_wrapper.class_inits) }} { 
-    set_{{ rt_func_name }}_pars(this);
+  {{ constructor(pars_wrapper.class_name) }} { 
+    set_{{ rt_func_name }}_pars(&transfer_struct_c);
   }
+
+private:
+  struct {{ pars_wrapper.f_type_name }} transfer_struct_c;
 };
 {% endif %}
 

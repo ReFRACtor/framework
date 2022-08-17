@@ -78,7 +78,7 @@ class WrapperClass(object):
 ######
        
 class TypeClass(WrapperClass):
-    def __init__(self, def_type_obj, variable_names=None, ignore_variables=None, f_container_name=None, store_orig_name=False, **kwargs):
+    def __init__(self, def_type_obj, variable_names=None, ignore_variables=None, f_container_name=None, no_deref_accessor=False, char_in_type=True, **kwargs):
         WrapperClass.__init__(self, def_type_obj, **kwargs)
 
         self.variables = []
@@ -107,7 +107,7 @@ class TypeClass(WrapperClass):
         for var_name in sorted(variable_names):
             var_obj = def_type_obj.get_variable(var_name)
 
-            if type(var_obj.typedecl) is ftypes.Character:
+            if no_deref_accessor or type(var_obj.typedecl) is ftypes.Character:
                 c_container_prefix="transfer_struct_c."
             else:
                 c_container_prefix="*transfer_struct_c."
@@ -116,7 +116,7 @@ class TypeClass(WrapperClass):
                                                 c_container_prefix=c_container_prefix,
                                                 f_container_prefix=self.f_container_name + "%",
                                                 store_bool_as_int=True,
-                                                char_in_type=True,
+                                                char_in_type=char_in_type,
                                                 **kwargs)
             self.variables.append(wrap_obj)
 

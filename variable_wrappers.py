@@ -634,7 +634,7 @@ class VariableWrapper(Variable):
         if self_refs != None:
             for ref_name in self_refs:
                 if ref_name in var_names:
-                    init_str = re.sub("("+ref_name+")","%s.\g<0>" % object_name, init_str)
+                    init_str = re.sub("("+ref_name+")","%s.\g<0>()" % object_name, init_str)
         return init_str
 
     def expected_dims(self, prefix):
@@ -648,13 +648,13 @@ class VariableWrapper(Variable):
                 minus_str = ""
                 if curr_dim[0] != "0":
                     minus_str = "-%s" % curr_dim[0]
-                dim_val = "%s%s%s+1" % (prefix, curr_dim[1], minus_str)
+                dim_val = "%s%s()%s+1" % (prefix, curr_dim[1], minus_str)
             else:
                 # Do not add the prefix when the dimension is soley a number
                 if re.search('^[\d]+$', curr_dim[0]):
                     dim_val = "%s" % curr_dim[0]
                 else:
-                    dim_val = "%s%s" % (prefix, curr_dim[0])
+                    dim_val = "%s%s()" % (prefix, curr_dim[0])
             expt_dims.append(dim_val)
         return expt_dims
 
@@ -897,6 +897,14 @@ class CharWrapper(VariableWrapper):
 
         return copy_from_code
 
+    def c_store_var_decls(self, **kwargs):
+        decls = VariableWrapper.c_store_var_decls(self, **kwargs)
+        if self.is_array():
+            decls[self.c_store_var_name] = decls.get(self.c_store_var_name, None)
+        else:
+            decls[self.c_store_var_name] = (decls.get(self.c_store_var_name, None), self.c_array_len_str())
+        return decls
+
     def c_interface_type(self):
         """Type exposed to C++ for use in accessors or through a C++ function call"""
 
@@ -1001,6 +1009,15 @@ for(unsigned int idx = 0; idx < {lcl_var_name}.size(); idx++)
             post_var_output += '<< "\\""'
             return VariableWrapper.c_output_operator_code(self, disp_var_name, container_name, use_accessor, pre_var_output, post_var_output)
 
+    def c_accessor_return_decl(self, const=False, **kwargs):
+        const_str = "const " if const else ""
+        return (self.c_return_var_name, const_str + self.c_interface_type())
+
+    def c_get_accessor_code(self, accessor_name=None, **kwargs):
+        get_code = [ "return std::string(%s%s);" % (self.c_container_prefix, self.c_store_var_name) ]
+
+        return self.c_routine(self.c_get_accessor_sig(accessor_name, **kwargs), get_code)
+
 class CharAttributeWrapper(CharWrapper):
     """When wrapping a character type stored as a class attribute
     where the space allocation happens on the C++ side"""
@@ -1092,18 +1109,6 @@ class CharAttributeWrapper(CharWrapper):
 class CharInTypeWrapper(CharWrapper):
     """When wrapping a character type stored as in a user defined type
     Where the allocation happens on the fotran side"""
-
-    def c_store_var_decls(self, **kwargs):
-        decls = VariableWrapper.c_store_var_decls(self, **kwargs)
-        if self.is_array():
-            decls[self.c_store_var_name] = decls.get(self.c_store_var_name, None)
-        else:
-            decls[self.c_store_var_name] = (decls.get(self.c_store_var_name, None), self.c_array_len_str())
-        return decls
-
-    def c_accessor_return_decl(self, const=False, **kwargs):
-        const_str = "const " if const else ""
-        return (self.c_return_var_name, const_str + self.c_interface_type())
 
     def c_get_accessor_code(self, accessor_name=None, **kwargs):
         return_name, return_type = self.c_accessor_return_decl(**kwargs)

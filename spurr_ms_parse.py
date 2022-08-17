@@ -31,6 +31,8 @@ def parse_pars_wrapper(source_base_path, filename, module_name, ignore_variables
     pars_wrapper = TypeClass(pars_module, 
                              variable_names=pars_var_names, 
                              c_store_var_name="{name}",
+                             no_deref_accessor=True,
+                             char_in_type=False,
                              ignore_variables=ignore_variables)
 
     return pars_wrapper

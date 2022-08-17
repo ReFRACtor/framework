@@ -22,9 +22,9 @@ BOOST_AUTO_TEST_CASE({{ pars_class_name|lower }})
   // Test that the value obtained from fortran is as expected
   {% for var in pars_wrapper.variables -%}
   {% if var.is_f_type("Real") -%}
-  BOOST_CHECK_CLOSE(tst_obj.{{var.name}}, {{ var.init_string("tst_obj", pars_wrapper.variables) }}, {{ TEST_TOL }});
+  BOOST_CHECK_CLOSE(tst_obj.{{var.name}}(), {{ var.init_string("tst_obj", pars_wrapper.variables) }}, {{ TEST_TOL }});
   {%- else -%}
-  BOOST_CHECK_EQUAL(tst_obj.{{var.name}}, {{ var.init_string("tst_obj", pars_wrapper.variables, use_enum_values=True) }});
+  BOOST_CHECK_EQUAL(tst_obj.{{var.name}}(), {{ var.init_string("tst_obj", pars_wrapper.variables, use_enum_values=True) }});
   {%- endif %}
   {% endfor %}
 }

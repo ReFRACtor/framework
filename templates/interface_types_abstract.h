@@ -39,7 +39,7 @@ protected:
 };
 
 {% if pars_wrapper -%}
-class {{ pars_wrapper.abstract_name }} : public {{ type_base_class_name }} {
+class {{ pars_wrapper.abstract_name }} {
 
   {% for var in pars_wrapper.variables -%}
   virtual {{ var.c_get_accessor_sig()|indent(2) }} = 0;
