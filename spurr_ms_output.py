@@ -6,6 +6,9 @@ from fp_interface_tools import *
 H_INTERFACE_ABSTRACT_TMPL = "interface_types_abstract.h"
 H_INTERFACE_CONCRETE_TMPL = "interface_types_concrete.h"
 
+I_INTERFACE_ABSTRACT_TMPL = "interface_types_abstract.i"
+I_INTERFACE_CONCRETE_TMPL = "interface_types_concrete.i"
+
 F_INTERFACE_TYPES_TMPL = "interface_types.f90"
 
 F_INTERFACE_TYPES_IO_TMPL = "interface_types_io.f90"
@@ -19,6 +22,7 @@ H_INTERFACE_MASTERS_TMPL = {
 # How to name output files
 # They share a common basename that is substituted upon output
 H_INTERFACE_ABSTRACT_FILENAME = "{interface_abstract_base_name}.h"
+I_INTERFACE_ABSTRACT_FILENAME = "{interface_abstract_base_name}.i"
 
 F_INTERFACE_TYPES_FILENAME = "{interface_types_base_name}.F90"
 F_INTERFACE_TYPES_IO_FILENAME = "{interface_types_base_name}_io.F90"
@@ -35,12 +39,14 @@ SERIALIZATION_MASTERS_FILENAME = "{interface_masters_base_name}_serialization.cc
 def create_common_interface(output_path, pars_def, type_def, interface_base_name, type_base_class_name):
 
     # Create C common include files, common between VLIDORT and scalar LIDORT
-    output_filename = os.path.join(output_path, H_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=interface_base_name))
-    write_cpp_interface_abstract(output_filename,
+    h_output_filename = os.path.join(output_path, H_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=interface_base_name))
+    i_output_filename = os.path.join(output_path, I_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=interface_base_name))
+    write_cpp_interface_abstract(h_output_filename, i_output_filename,
                                  type_def, pars_def, 
                                  base_class_name=type_base_class_name, 
                                  addl_includes=["<vector>"],
-                                 h_template_fn=H_INTERFACE_ABSTRACT_TMPL)
+                                 h_template_fn=H_INTERFACE_ABSTRACT_TMPL,
+                                 i_template_fn=I_INTERFACE_ABSTRACT_TMPL)
 
 def create_type_interfaces(output_path, pars_wrapper, def_type_wrappers, rt_func_name,
         type_interface_base_name, abstract_interface_base_name, type_base_class_name, no_abstract_base, pars_module_name):
@@ -53,9 +59,11 @@ def create_type_interfaces(output_path, pars_wrapper, def_type_wrappers, rt_func
                            def_type_wrappers, pars_wrapper, 
                            base_class_name=type_base_class_name,
                            addl_includes=[H_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=abstract_interface_base_name)], 
+                           addl_swig=[I_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=abstract_interface_base_name)],
                            rt_func_name=rt_func_name,
                            no_abstract_base=no_abstract_base,
-                           h_template_fn=H_INTERFACE_CONCRETE_TMPL)
+                           h_template_fn=H_INTERFACE_CONCRETE_TMPL,
+                           i_template_fn=I_INTERFACE_CONCRETE_TMPL)
 
     ###
     # Create C type tests
