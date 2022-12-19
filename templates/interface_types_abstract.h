@@ -40,7 +40,7 @@ protected:
 
 {% if pars_wrapper -%}
 class {{ pars_wrapper.abstract_name }} {
-
+public:
   {% for var in pars_wrapper.variables -%}
   virtual {{ var.c_get_accessor_sig()|indent(2) }} = 0;
   {% endfor %}
