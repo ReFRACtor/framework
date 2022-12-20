@@ -37,7 +37,7 @@ def parse_pars_wrapper(source_base_path, filename, module_name, ignore_variables
 
     return pars_wrapper
 
-def parse_spurr_type_wrappers(source_base_path, def_filenames, ignore_modules={}, use_source_only_files=[]):
+def parse_spurr_type_wrappers(source_base_path, def_filenames, ignore_modules={}, use_source_only_files=[], rename_varable_accessor={}):
 
     source_only_list = [ os.path.join(source_base_path, fn) for fn in use_source_only_files ]
 
@@ -99,7 +99,7 @@ void copy_from_sup({source_obj}& supp_obj) {{
         addl_config = {}
         if re.search('lidort_.*sup_brdf', def_type_obj.name):
             addl_config.update( sup_brdf_copy_routines(def_type_obj) )
-        def_type_wrappers.append( TypeClass(def_type_obj, **addl_config) )
+        def_type_wrappers.append( TypeClass(def_type_obj, rename_varable_accessor=rename_varable_accessor, **addl_config) )
 
     return def_type_wrappers 
 
@@ -210,8 +210,8 @@ def define_abstract_types(inp_type_wrappers):
 
         for type_wrapper in type_wrapper_list:
             for var in type_wrapper.variables:
-                matched_vars[var.name] = matched_vars.get(var.name, [])
-                matched_vars[var.name].append(var)
+                matched_vars[var.accessor_name] = matched_vars.get(var.accessor_name, [])
+                matched_vars[var.accessor_name].append(var)
 
         rejected_vars = [] 
         common_vars = []

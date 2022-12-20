@@ -238,7 +238,7 @@ class VariableWrapper(Variable):
 
     def __init__(self, var_obj, **kwargs):
         self.__dict__ = var_obj.__dict__.copy()
-           
+
         # Call init routines
         self.init_decls(**kwargs)
 
@@ -289,8 +289,10 @@ class VariableWrapper(Variable):
         self._init_name_attribute("f_container_prefix", "", **kwargs)
 
         # Name of variable converted inside of fortran wrapper
-        self._init_name_attribute("accessor_name", "{name}", **kwargs)
-
+        if 'rename_varable_accessor' in kwargs and self.name in kwargs['rename_varable_accessor']:
+            self._init_name_attribute("accessor_name", "{accessor_name}", accessor_name=kwargs['rename_varable_accessor'][self.name], **kwargs)
+        else:
+            self._init_name_attribute("accessor_name", "{name}", **kwargs)
 
     @property
     def num_dims(self):

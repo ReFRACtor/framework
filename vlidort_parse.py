@@ -1,6 +1,11 @@
 from spurr_ms_parse import parse_pars_wrapper, parse_spurr_type_wrappers, parse_spurr_master_modules
 from vlidort_config import *
 
+# Rename variable C accessors to make LIDORT and VLIDORT interfaces match through the abstract interface
+RENAME_ACCESSOR = {
+    "ts_ngreek_moments_input": "ts_nmoments_input",
+}
+
 # Parse wrapper
 def parse_vlidort_source(source_path):
 
@@ -8,7 +13,7 @@ def parse_vlidort_source(source_path):
 
     # Type wrappers
     type_wrappers = parse_spurr_type_wrappers(source_path, DEF_FILENAMES,
-            TYPE_IGNORE_MODULES, TYPE_USE_SOURCE_ONLY)
+            TYPE_IGNORE_MODULES, TYPE_USE_SOURCE_ONLY, RENAME_ACCESSOR)
 
     # Masters
     master_modules = parse_spurr_master_modules(source_path, MASTER_FILE_MODULES,

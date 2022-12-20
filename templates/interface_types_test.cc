@@ -54,14 +54,14 @@ BOOST_AUTO_TEST_CASE({{ type.f_type_name }})
   // Test initialization
   {% for var in type.variables if not var.is_f_type("Character") and not var.is_f_type("Type") -%}
   {% if var.is_array() -%}
-  {{ var.blitz_type(use_bool=True)|trim }} {{ var.name }}_exp(tst_obj.{{ var.name }}().shape());
+  {{ var.blitz_type(use_bool=True)|trim }} {{ var.name }}_exp(tst_obj.{{ var.accessor_name }}().shape());
   {{ var.name }}_exp = {{ var.c_zero_value() }};
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.{{ var.name }}(), {{ var.name }}_exp, {{ TEST_TOL }});
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.{{ var.accessor_name }}(), {{ var.name }}_exp, {{ TEST_TOL }});
   {%- else -%}
   {% if var.is_f_type("Real") -%}
-  BOOST_CHECK_CLOSE(tst_obj.{{ var.name }}(), {{ var.c_zero_value() }}, {{ TEST_TOL }});
+  BOOST_CHECK_CLOSE(tst_obj.{{ var.accessor_name }}(), {{ var.c_zero_value() }}, {{ TEST_TOL }});
   {%- else -%}
-  BOOST_CHECK_EQUAL(tst_obj.{{ var.name }}(), {{ var.c_zero_value() }});
+  BOOST_CHECK_EQUAL(tst_obj.{{ var.accessor_name }}(), {{ var.c_zero_value() }});
   {%- endif -%}{#- end typeReal #}
   {%- endif -%}{#- not array #}
   {% endfor %}
