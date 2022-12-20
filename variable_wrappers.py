@@ -146,8 +146,8 @@ def fix_var_init(var_obj, init_str, use_enum_values=False):
     # Remove _fpk type specifier from init strings
     init_str = re.sub("_dp$", "", init_str)
 
-    # Change numbers with d0 into e0 
-    init_str = re.sub("([\d\.]+)[dD]0", "\g<1>e0", init_str)
+    # Change fortran number specifiers with d or D into number specifiers with e
+    init_str = re.sub("([\d\.]+)[dD]([+-]?)(\d+)", "\g<1>e\g<2>\g<3>", init_str)
     
     if type(var_obj.typedecl) is ftypes.Character:
         # Convert to initializer
