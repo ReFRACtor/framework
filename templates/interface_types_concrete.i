@@ -43,8 +43,15 @@ public:
   ~{{ type.class_name }}();
 
   {% for var in type.variables -%}
+  {% if var.is_f_type("Type") -%}
   {{ var.c_get_accessor_sig() }};
-  {% if not var.is_f_type("Character") -%}
+  {% if var.class_name() not in no_abstract_base -%}
+  {{ var.c_get_accessor_sig(abstract=True) }};
+  {%- endif %}
+  {% else -%}
+  {{ var.c_get_accessor_sig() }};
+  {% endif -%}
+  {% if not var.is_f_type("Character") and not var.is_f_type("Type") -%}
   {{ var.c_set_accessor_sig() }};
   {% endif %}
   {% endfor -%}

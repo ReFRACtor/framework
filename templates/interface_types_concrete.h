@@ -104,6 +104,10 @@ public:
   {% if var.is_f_type("Type") -%}
   {{ var.c_get_accessor_code(return_const=False, method_const=False)|indent(2) }}
   {{ var.c_get_accessor_code()|indent(2) }}
+  {% if var.class_name() not in no_abstract_base -%}
+  {{ var.c_get_accessor_code(return_const=False, method_const=False, abstract=True)|indent(2) }}
+  {{ var.c_get_accessor_code(abstract=True)|indent(2) }}
+  {%- endif %}
   {% else -%}
   {{ var.c_get_accessor_code()|indent(2) }}
   {% endif -%}

@@ -125,7 +125,7 @@ class TypeClass(WrapperClass):
         self.f_bind_name = "%s_c" % self.f_type_name
 
         self.class_name = get_class_name(self.f_type_name)
-        self.abstract_name = get_abstract_name(self.f_type_name)
+        self.abstract_name = get_abstract_class_name(self.f_type_name)
 
         self.source_filename = def_type_obj.reader.file.name
         self.source_basename = os.path.basename(self.source_filename)
@@ -251,7 +251,7 @@ class MasterClass(WrapperClass):
            
         self.name = module_obj.name
         self.class_name = get_class_name(self.name)
-        self.abstract_name = get_abstract_name(self.name)
+        self.abstract_name = get_abstract_class_name(self.name)
         self.source_filename = module_obj.reader.file.name
         self.source_basename = os.path.basename(self.source_filename)
 

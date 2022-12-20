@@ -6,7 +6,7 @@ from fparser import typedecl_statements as ftypes
 from fparser import api as fapi, block_statements as block
 
 from fp_interface_tools import parse_master_files
-from variable_wrappers import get_class_name
+from variable_wrappers import get_class_name, TypeWrapper
 from class_wrappers import TypeClass
 
 def parse_pars_wrapper(source_base_path, filename, module_name, ignore_variables=[], use_source_only_files=[]):
@@ -219,7 +219,7 @@ def define_abstract_types(inp_type_wrappers):
             if len(var_list) == 2:
                 var_1, var_2 = var_list
 
-                if var_1.c_get_accessor_sig() == var_2.c_get_accessor_sig():
+                if (var_1.c_get_accessor_sig() == var_2.c_get_accessor_sig()) or (isinstance(var_1, TypeWrapper) and isinstance(var_2, TypeWrapper)):
                     # Names and signatures match, doesn't matter which to add
                     common_vars.append(var_1)
                 else:

@@ -199,7 +199,7 @@ def get_class_name(module_name):
 
     return module_name
 
-def get_abstract_name(module_name):
+def get_abstract_class_name(module_name):
     abstract_name = get_class_name(module_name)
 
     # Common name
@@ -212,6 +212,20 @@ def get_abstract_name(module_name):
     return abstract_name + "_Base"
 
     return abstract_name
+
+def get_abstract_accessor_name(module_name):
+
+    accessor_name = get_class_name(module_name)
+
+    accessor_name = re.sub("^VLidort_", "", accessor_name)
+    accessor_name = re.sub("^Lidort_", "", accessor_name)
+
+    accessor_name = re.sub("^VBrdf_", "Brdf_", accessor_name)
+    accessor_name = re.sub("^VSleave_", "Sleave_", accessor_name)
+
+    accessor_name = accessor_name.lower() + "_base"
+
+    return accessor_name
 
 class VariableWrapper(Variable):
 
@@ -702,9 +716,12 @@ class VariableWrapper(Variable):
     def class_name(self):
         return get_class_name(self.typedecl.name) 
 
-    def abstract_name(self):
-        return get_abstract_name(self.typedecl.name) 
-  
+    def abstract_class_name(self):
+        return get_abstract_class_name(self.typedecl.name) 
+
+    def abstract_accessor_name(self):
+        return get_abstract_accessor_name(self.typedecl.name) 
+   
 ############################################################
 
 class CharWrapper(VariableWrapper):
@@ -1298,7 +1315,7 @@ class TypeWrapper(VariableWrapper):
 
     def c_accessor_set_decl(self, abstract=False, **kwargs):
         if abstract:
-            class_name = self.abstract_name()
+            class_name = self.abstract_class_name()
         else:
             class_name = self.class_name()
         
@@ -1307,7 +1324,7 @@ class TypeWrapper(VariableWrapper):
     def c_accessor_return_decl(self, const=False, shared_ptr=False, abstract=False, **kwargs):
 
         if abstract:
-            class_name = self.abstract_name()
+            class_name = self.abstract_class_name()
         else:
             class_name = self.class_name()
 
@@ -1319,10 +1336,19 @@ class TypeWrapper(VariableWrapper):
 
         return (self.c_store_var_name, return_decl)
 
-    def c_get_accessor_sig(self, accessor_name=None, shared_ptr=False, **kwargs):
+    def c_get_accessor_sig(self, accessor_name=None, shared_ptr=False, abstract=False, **kwargs):
+
+        if accessor_name is not None:
+            sig_accessor_name = accessor_name
+        elif abstract:
+            sig_accessor_name = self.abstract_accessor_name()
+        else:
+            sig_accessor_name = self.accessor_name
+
         if shared_ptr:
-            accessor_name = (accessor_name if accessor_name else self.accessor_name) + "_ptr"
-        return VariableWrapper.c_get_accessor_sig(self, accessor_name, shared_ptr=shared_ptr, **kwargs) 
+            sig_accessor_name += "_ptr"
+
+        return VariableWrapper.c_get_accessor_sig(self, sig_accessor_name, shared_ptr=shared_ptr, abstract=abstract, **kwargs) 
 
     def c_get_accessor_code(self, accessor_name=None, shared_ptr=False, **kwargs):
         return_name, return_type = self.c_accessor_return_decl(shared_ptr=shared_ptr)
