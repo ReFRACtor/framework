@@ -14,10 +14,11 @@ F_INTERFACE_TYPES_TMPL = "interface_types.f90"
 F_INTERFACE_TYPES_IO_TMPL = "interface_types_io.f90"
 F_INTERFACE_MASTERS_IO_TMPL = "interface_masters_io.f90"
 
-H_INTERFACE_MASTERS_TMPL = {
+H_INTERFACE_MASTERS_CONCRETE_TMPL = {
     "lidort": "lidort_masters.h",
     "vlidort": "vlidort_masters.h",
 }
+I_INTERFACE_MASTERS_CONCRETE_TMPL = "interface_masters_concrete.i"
 
 # How to name output files
 # They share a common basename that is substituted upon output
@@ -99,7 +100,8 @@ def create_master_interfaces(output_path, masters_list, rt_func_name, master_int
     h_interface_types_filename = H_INTERFACE_TYPES_FILENAME.format(interface_types_base_name=type_interface_base_name)
     write_cpp_master_classes(h_output_filname, i_output_filname, 
                              masters_list, h_interface_types_filename,
-                             h_template_fn=H_INTERFACE_MASTERS_TMPL[rt_func_name],
+                             h_template_fn=H_INTERFACE_MASTERS_CONCRETE_TMPL[rt_func_name],
+                             i_template_fn=I_INTERFACE_MASTERS_CONCRETE_TMPL,
                              addl_includes=[h_interface_types_filename])
     ###
     # Create serialization functions

@@ -1,4 +1,4 @@
-{% extends "interface_masters.h" %}
+{% extends "interface_masters_concrete.h" %}
 {%- block post_wrap %}
 {{- super() }}
 {%- if wrap.c_routine_name == "run" and master.name.find("brdf") < 0  %}
