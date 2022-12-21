@@ -45,7 +45,7 @@ public:
   {%- endif %}
   {% for routine in master.abstract_routines -%}
   {%- set wrap = routine.c_wrapper() -%}
-  {{ wrap.signature }} = 0;
+  virtual {{ wrap.signature }} = 0;
   {% endfor -%}
   {% if (master.concrete_routines | length) > 0 %}
   /*

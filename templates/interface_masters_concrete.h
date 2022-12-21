@@ -31,7 +31,8 @@ extern "C" {
 {%- endfor %}
 }
 
-class {{ master.class_name }} : public virtual Printable<{{ master.class_name }}> {
+{% set base_class_name = "Printable<" + master.class_name + ">" if master.class_name in no_abstract_base else master.abstract_name -%}
+class {{ master.class_name }} : public virtual {{ base_class_name }} {
 
 public:
   {{ constructor(master.class_name, def.constructor_args, def.class_inits) }} 
@@ -56,8 +57,11 @@ public:
   {% if not attr.accessor_return_const and not attr.accessor_method_const -%}
   {{ attr.c_get_accessor_code()|indent(2) }}
   {{ attr.c_get_accessor_code(return_const=True, method_const=True)|indent(2) }}
+  {{ attr.c_get_accessor_code(abstract=True)|indent(2) }}
+  {{ attr.c_get_accessor_code(return_const=True, method_const=True, abstract=True)|indent(2) }}
   {% else -%}
   {{ attr.c_get_accessor_code()|indent(2) }}
+  {{ attr.c_get_accessor_code(abstract=True)|indent(2) }}
   {% endif -%}
   {% if attr.is_f_type("Type") -%}
   {{ attr.c_get_accessor_code(shared_ptr=True)|indent(2) }}

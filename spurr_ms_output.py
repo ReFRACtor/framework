@@ -109,7 +109,7 @@ def create_type_interfaces(output_path, pars_wrapper, def_type_wrappers, rt_func
                               addl_modules=[pars_module_name], 
                               template_fn=F_INTERFACE_TYPES_IO_TMPL)
 
-def create_master_interfaces(output_path, masters_list, rt_func_name, master_interface_base_name, type_interface_base_name, pars_module_name):
+def create_master_interfaces(output_path, masters_list, rt_func_name, master_interface_base_name, type_interface_base_name, pars_module_name, master_abstract_name):
 
     ###
     # Create C masters classes
@@ -117,11 +117,15 @@ def create_master_interfaces(output_path, masters_list, rt_func_name, master_int
     i_output_filname = os.path.join(output_path, I_INTERFACE_MASTERS_FILENAME).format(interface_masters_base_name=master_interface_base_name)
 
     h_interface_types_filename = H_INTERFACE_TYPES_FILENAME.format(interface_types_base_name=type_interface_base_name)
+    h_interface_abstract_filename = H_INTERFACE_MASTERS_FILENAME.format(interface_masters_base_name=master_abstract_name)
+    i_interface_abstract_filename = I_INTERFACE_MASTERS_FILENAME.format(interface_masters_base_name=master_abstract_name)
+
     write_cpp_master_classes(h_output_filname, i_output_filname, 
                              masters_list, h_interface_types_filename,
                              h_template_fn=H_INTERFACE_MASTERS_CONCRETE_TMPL[rt_func_name],
                              i_template_fn=I_INTERFACE_MASTERS_CONCRETE_TMPL,
-                             addl_includes=[h_interface_types_filename])
+                             addl_includes=[h_interface_types_filename, h_interface_abstract_filename],
+                             addl_swig=[i_interface_abstract_filename])
     ###
     # Create serialization functions
     ser_output_filename = os.path.join(output_path, SERIALIZATION_MASTERS_FILENAME).format(interface_masters_base_name=master_interface_base_name)

@@ -206,8 +206,14 @@ def get_abstract_class_name(module_name):
     abstract_name = re.sub("^VLidort_", "Spurr_", abstract_name)
     abstract_name = re.sub("^Lidort_", "Spurr_", abstract_name)
 
-    abstract_name = re.sub("^VBrdf_", "Brdf_", abstract_name)
+    abstract_name = re.sub("_Vbrdf_", "_Brdf_", abstract_name)
+
+    abstract_name = re.sub("^Brdf_", "Spurr_Brdf_", abstract_name)
+    abstract_name = re.sub("^VBrdf_", "Spurr_Brdf_", abstract_name)
+
     abstract_name = re.sub("^VSleave_", "Sleave_", abstract_name)
+
+    abstract_name = re.sub("_Linsup_", "_Lin_Sup_", abstract_name)
 
     return abstract_name + "_Base"
 

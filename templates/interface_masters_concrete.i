@@ -1,9 +1,11 @@
+{% from "constructor_def.macro" import constructor -%}
 // This file was auto-generated
 
 %include "fp_common.i"
 
-{% from "constructor_def.macro" import constructor -%}
-
+{% for incl in addl_swig -%}
+%include "{{ incl }}"
+{% endfor %}
 %{
 #include "{{ file_name }}.h"
 %}

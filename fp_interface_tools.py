@@ -83,7 +83,8 @@ def write_cpp_master_classes(h_filename, i_filename, master_classes,
                              types_filename=None, has_read_write=True,
                              h_template_fn="interface_masters.h", 
                              i_template_fn="interface_masters.i",
-                             addl_includes=[]):
+                             no_abstract_base=[],
+                             addl_includes=[], addl_swig=[]):
 
     h_template = TMPL_ENV.get_template(h_template_fn)
     i_template = TMPL_ENV.get_template(i_template_fn)
@@ -98,6 +99,8 @@ def write_cpp_master_classes(h_filename, i_filename, master_classes,
         with open(fn, 'w') as o_stream:
             o_stream.write(tmpl.render(master_classes=master_classes,
                                        addl_includes=addl_includes,
+                                       addl_swig=addl_swig,
+                                       no_abstract_base=no_abstract_base,
                                        file_name=os.path.splitext(os.path.basename(fn))[0],
                                        types_filename=full_types_filename,
                                        has_read_write=has_read_write))

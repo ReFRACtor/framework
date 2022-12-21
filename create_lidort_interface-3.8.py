@@ -27,4 +27,4 @@ create_type_interfaces(args.output_path, pars_wrapper, type_wrappers, RT_FUNC_NA
         PARS_MODULE_NAME)
 
 create_master_interfaces(args.output_path, master_modules, RT_FUNC_NAME,
-        INTERFACE_MASTERS_BASE_NAME, INTERFACE_TYPES_BASE_NAME, PARS_MODULE_NAME)
+        INTERFACE_MASTERS_BASE_NAME, INTERFACE_TYPES_BASE_NAME, PARS_MODULE_NAME, MASTERS_ABSTRACT_BASE_NAME)

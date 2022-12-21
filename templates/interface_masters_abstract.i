@@ -1,8 +1,7 @@
+{% from "constructor_def.macro" import constructor -%}
 // This file was auto-generated
 
 %include "fp_common.i"
-
-{% from "constructor_def.macro" import constructor -%}
 
 %{
 #include "{{ file_name }}.h"
