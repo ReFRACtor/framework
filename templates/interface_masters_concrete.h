@@ -69,9 +69,8 @@ public:
   {% if not attr.is_f_type("Character") and attr.is_input_arg() and not attr.constructor_arg -%}
   {{ attr.c_set_accessor_code()|indent(2) }}
   {% endif %}
-
-  {% endfor %}
-  {% for routine in master.routines -%}
+  {% endfor -%}
+  {% for routine in master.routines %}
   {%- set wrap = routine.c_wrapper() -%}
   {{ wrap.signature }} {
     {% block pre_wrap scoped %}{{ wrap.pre_wrap_code|join("\n")|indent(4) }}{% endblock %}
@@ -79,11 +78,12 @@ public:
     {{ wrap.f_routine_name }}({{ wrap.f_arguments|join(", ") }});
     {% block post_wrap scoped %}{{ wrap.post_wrap_code|join("\n")|indent(4) }}{% endblock %}
   }
-{% endfor -%}
+
+  {% endfor -%}
   {% if has_read_write %}{% for routine_type in ["read", "write"] -%}
   {% set f_routine_name = master.name + "_" + routine_type -%} 
   {% set routine_wrap = master.attributes_wrapper(f_routine_name, ignore="thread") -%}
-  {% set wrap = routine_wrap.c_wrapper() %} 
+  {% set wrap = routine_wrap.c_wrapper() -%} 
   // This routine is meant only for testing purposes and interoperability 
   // with offline tests
   void {{ routine_type }}_fortran_file(const std::string& filename_in){% if routine_type == "write" %} const{% endif %} {
@@ -94,7 +94,8 @@ public:
     {{ wrap.wrapper_name }}(filename_lcl, &filename_in_len, {{ wrap.f_arguments|join(", ") }});
     {{ wrap.post_wrap_code|join("\n")|indent(4) }}
   }
-  {% endfor %}{% endif %}
+
+  {% endfor %}{% endif -%}
   {%set out_op = master.c_output_operator(use_accessor=True, as_printable=True) -%}
   {{ out_op.signature }} {
     {{ out_op.contents|indent(4) }}
