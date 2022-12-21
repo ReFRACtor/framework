@@ -20,6 +20,10 @@ H_INTERFACE_MASTERS_CONCRETE_TMPL = {
 }
 I_INTERFACE_MASTERS_CONCRETE_TMPL = "interface_masters_concrete.i"
 
+
+H_INTERFACE_MASTERS_ABSTRACT_TMPL = "interface_masters_abstract.h"
+I_INTERFACE_MASTERS_ABSTRACT_TMPL = "interface_masters_abstract.i"
+
 # How to name output files
 # They share a common basename that is substituted upon output
 H_INTERFACE_ABSTRACT_FILENAME = "{interface_abstract_base_name}.h"
@@ -37,17 +41,32 @@ H_INTERFACE_MASTERS_FILENAME = "{interface_masters_base_name}.h"
 I_INTERFACE_MASTERS_FILENAME = "{interface_masters_base_name}.i"
 SERIALIZATION_MASTERS_FILENAME = "{interface_masters_base_name}_serialization.cc"
 
-def create_common_interface(output_path, pars_def, type_def, interface_base_name, type_base_class_name):
+def create_common_interface(output_path, pars_def, type_def, master_modules, interface_base_name, type_base_class_name, master_interface_base_name):
 
     # Create C common include files, common between VLIDORT and scalar LIDORT
-    h_output_filename = os.path.join(output_path, H_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=interface_base_name))
-    i_output_filename = os.path.join(output_path, I_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=interface_base_name))
+    h_interface_types_filename = H_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=interface_base_name)
+    i_interface_types_filename = I_INTERFACE_ABSTRACT_FILENAME.format(interface_abstract_base_name=interface_base_name)
+
+    h_output_filename = os.path.join(output_path, h_interface_types_filename)
+    i_output_filename = os.path.join(output_path, i_interface_types_filename)
+
     write_cpp_interface_abstract(h_output_filename, i_output_filename,
                                  type_def, pars_def, 
                                  base_class_name=type_base_class_name, 
                                  addl_includes=["<vector>"],
                                  h_template_fn=H_INTERFACE_ABSTRACT_TMPL,
                                  i_template_fn=I_INTERFACE_ABSTRACT_TMPL)
+
+    # Create C abstract masters classes
+    h_output_filename = os.path.join(output_path, H_INTERFACE_MASTERS_FILENAME.format(interface_masters_base_name=master_interface_base_name))
+    i_output_filename = os.path.join(output_path, I_INTERFACE_MASTERS_FILENAME.format(interface_masters_base_name=master_interface_base_name))
+
+    write_cpp_master_classes(h_output_filename, i_output_filename, 
+                             master_modules, 
+                             h_interface_types_filename,
+                             h_template_fn=H_INTERFACE_MASTERS_ABSTRACT_TMPL,
+                             i_template_fn=I_INTERFACE_MASTERS_ABSTRACT_TMPL,
+                             addl_includes=[h_interface_types_filename])
 
 def create_type_interfaces(output_path, pars_wrapper, def_type_wrappers, rt_func_name,
         type_interface_base_name, abstract_interface_base_name, type_base_class_name, no_abstract_base, pars_module_name):

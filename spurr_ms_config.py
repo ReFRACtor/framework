@@ -4,6 +4,7 @@ TYPES_BASE_CLASS_NAME = "Spurr_Type_Structure"
 
 # Same name for VLIDORT and LIDORT
 INTERFACE_ABSTRACT_BASE_NAME = "spurr_interface_types"
+MASTERS_ABSTRACT_BASE_NAME = "spurr_interface_masters"
 
 PARS_BASE_CLASS_VARS = [
     "lidort_success",

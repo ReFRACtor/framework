@@ -4,8 +4,8 @@ import os
 import sys
 from collections import OrderedDict
 
-from spurr_ms_config import INTERFACE_ABSTRACT_BASE_NAME, TYPES_BASE_CLASS_NAME
-from spurr_ms_parse import define_abstract_pars, define_abstract_types
+from spurr_ms_config import INTERFACE_ABSTRACT_BASE_NAME, TYPES_BASE_CLASS_NAME, MASTERS_ABSTRACT_BASE_NAME
+from spurr_ms_parse import define_abstract_pars, define_abstract_types, define_abstract_masters
 from spurr_ms_output import create_common_interface
 
 from lidort_parse import parse_lidort_source
@@ -28,6 +28,8 @@ abstract_pars_def = define_abstract_pars([lidort_pars_wrapper, vlidort_pars_wrap
 
 abstract_type_defs = define_abstract_types(lidort_type_wrappers + vlidort_type_wrappers)
 
+abstract_master_modules = define_abstract_masters(lidort_master_modules + vlidort_master_modules)
+
 # Create output file
-create_common_interface(args.output_path, abstract_pars_def, abstract_type_defs, INTERFACE_ABSTRACT_BASE_NAME,
-       TYPES_BASE_CLASS_NAME)
+create_common_interface(args.output_path, abstract_pars_def, abstract_type_defs, abstract_master_modules, INTERFACE_ABSTRACT_BASE_NAME,
+       TYPES_BASE_CLASS_NAME, MASTERS_ABSTRACT_BASE_NAME)

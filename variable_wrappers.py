@@ -471,13 +471,21 @@ class VariableWrapper(Variable):
                    accessor_name=accessor_name or self.accessor_name,
                    const = " const" if method_const else "")
 
-    def i_get_accessor_sig(self, accessor_name=None, return_ref=True, return_const=None, **kwargs):
+    def i_get_accessor_sig(self, accessor_name=None, return_ref=True, return_const=None, abstract=False, **kwargs):
 
-        return_name, return_type = self.c_accessor_return_decl(const=return_const, **kwargs)
-        return "%python_attribute({accessor_name}, {out_var_type}{ref_str})". \
+        if accessor_name is not None:
+            sig_accessor_name = accessor_name
+        elif abstract:
+            sig_accessor_name = self.abstract_accessor_name()
+        else:
+            sig_accessor_name = self.accessor_name
+
+        return_name, return_type = self.c_accessor_return_decl(const=return_const, abstract=abstract, **kwargs)
+        return "%python_attribute{abstract_postfix}({accessor_name}, {out_var_type}{ref_str})". \
             format(out_var_type=return_type,
                    ref_str = "&" if return_ref else "",
-                   accessor_name=accessor_name or self.accessor_name)
+                   abstract_postfix = "_abstract" if abstract else "",
+                   accessor_name=sig_accessor_name)
 
     def c_set_accessor_sig(self, accessor_name=None, set_const=True, **kwargs):
         set_name, set_type = self.c_accessor_set_decl(const=set_const, **kwargs)
