@@ -47,7 +47,7 @@ BOOST_AUTO_TEST_CASE({{ type.f_type_name }})
   // Test variable shapes
   {% for var in type.variables if not var.is_f_type("Character") and var.is_array() -%}
   {% for dim_size in var.expected_dims("lid_pars.") -%}
-  BOOST_CHECK_EQUAL(tst_obj.{{ var.name }}().extent({{ loop.index0 }}), {{ dim_size }});
+  BOOST_CHECK_EQUAL(tst_obj.{{ var.accessor_name }}().extent({{ loop.index0 }}), {{ dim_size }});
   {% endfor -%}
   {%- endfor %}
 

@@ -4,10 +4,15 @@ from vlidort_config import *
 # Rename variable C accessors to make LIDORT and VLIDORT interfaces match through the abstract interface
 RENAME_ACCESSOR = {
     "ts_ngreek_moments_input": "ts_nmoments_input",
-    "ts_do_user_vzangles": "ts_do_user_streams",
+
     "ts_vlidort_accuracy": "ts_fourier_accuracy",
-    "ts_n_szangles": "ts_nbeams",
+
+    "ts_do_user_vzangles": "ts_do_user_streams",
     "ts_n_user_vzangles": "ts_n_user_streams",
+    "ts_user_vzangles_input": "ts_user_angles_input",
+
+    "ts_n_szangles": "ts_nbeams",
+    "ts_szangles": "ts_beam_szas",
 }
 
 # Parse wrapper
