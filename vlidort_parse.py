@@ -4,6 +4,8 @@ from vlidort_config import *
 # Rename variable C accessors to make LIDORT and VLIDORT interfaces match through the abstract interface
 RENAME_ACCESSOR = {
     "ts_ngreek_moments_input": "ts_nmoments_input",
+    "ts_greekmat_total_input" : "ts_phasmoms_total_input",
+    "ts_l_greekmat_total_input" : "ts_l_phasmoms_total_input",
 
     "ts_vlidort_accuracy": "ts_fourier_accuracy",
 
