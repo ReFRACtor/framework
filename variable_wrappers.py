@@ -3,7 +3,8 @@ import re
 from fparser import typedecl_statements as ftypes
 from fparser.base_classes import Variable
 
-from collections import OrderedDict, Iterable
+from collections import OrderedDict
+from collections.abc import Iterable
 
 ##
 # Type conversions

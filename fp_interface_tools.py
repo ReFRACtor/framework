@@ -2,7 +2,7 @@ import re
 import string
 from string import Formatter
 
-import collections
+from collections.abc import Iterable
 
 from fparser import typedecl_statements as ftypes, api as fapi
 from fparser.base_classes import Variable
@@ -28,7 +28,7 @@ def parse_master_files(filename_modules, **kwargs):
 def c_arg_decl_list(arg_dict):
     arg_list = []
     for name, decl in arg_dict.items():
-        if isinstance(decl, collections.Iterable) and not isinstance(decl, str):
+        if isinstance(decl, Iterable) and not isinstance(decl, str):
             var_str = "%s %s" % (decl[0], name)
         else:
             var_str = "%s %s" % (decl, name)
@@ -38,7 +38,7 @@ def c_arg_decl_list(arg_dict):
 def c_decl_lines(arg_dict):
     arg_lines = []
     for name, decl in arg_dict.items():
-        if isinstance(decl, collections.Iterable) and not isinstance(decl, str):
+        if isinstance(decl, Iterable) and not isinstance(decl, str):
             var_str = "%s %s%s;" % (decl[0], name, decl[1])
         else:
             var_str = "%s %s;" % (decl, name)
@@ -51,7 +51,7 @@ def f_arg_name_list(arg_dict):
 def f_decl_lines(arg_dict):
     arg_lines = []
     for name, decl in arg_dict.items():
-        if isinstance(decl, collections.Iterable) and not isinstance(decl, str):
+        if isinstance(decl, Iterable) and not isinstance(decl, str):
             var_str = "%s :: %s%s" % (decl[0], name, decl[1])
         else:
             var_str = "%s :: %s" % (decl, name)
@@ -59,7 +59,7 @@ def f_decl_lines(arg_dict):
     return "\n".join(arg_lines)
 
 def one_or_more_lines(lines, postfix=""):
-    if not isinstance(lines, collections.Iterable) or isinstance(lines, str):
+    if not isinstance(lines, Iterable) or isinstance(lines, str):
         lines = [ lines ]
     return (postfix+"\n").join(lines)
 

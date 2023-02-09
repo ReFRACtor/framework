@@ -1,4 +1,4 @@
 numpy
 wheel
 Jinja2
-git+git://github.com/pearu/f2py.git#egg=f2py
+git+https://github.com/pearu/f2py.git#egg=f2py
