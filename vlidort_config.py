@@ -151,9 +151,9 @@ MASTERS_CONSTRUCTOR_ARGUMENTS["vbrdf_sup_masters_m"] = ( 'thread' )
 MASTERS_CONSTRUCTOR_ARGUMENTS["vlidort_lcs_masters_m"] = ( 'thread' )
 MASTERS_CONSTRUCTOR_ARGUMENTS["vlidort_lps_masters_m"] = ( 'thread' )
 MASTERS_CONSTRUCTOR_ARGUMENTS["vlidort_masters_m"] = ( 'thread' )
-MASTERS_CONSTRUCTOR_ARGUMENTS["vlidort_brdf_sup_accessories_m"] = ( 'brdf_sup_in',
-                                                                   'lidort_fixin',
-                                                                   'lidort_modin', )
+MASTERS_CONSTRUCTOR_ARGUMENTS["vlidort_vbrdf_sup_accessories_m"] = ( 'vbrdf_sup_in',
+                                                                     'vlidort_fixin',
+                                                                     'vlidort_modin', )
 
 # These types will be passed instead of being made attributes
 MASTERS_COMMON_NON_ATTRS = ( 'vlidort_sup_inputs', 'vlidort_linsup' )
