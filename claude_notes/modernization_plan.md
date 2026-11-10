@@ -1,6 +1,6 @@
 # ReFRACtor framework: modernization plan (first pass)
 
-**Date:** 2026-11-10. **Branch:** `develop_2_0` (at `0521a2dd`, the same commit as `master`; nothing has started).
+**Date:** 2026-11-10. **Branch:** `develop_9_0` (at `0521a2dd`, the same commit as `master`; nothing has started).
 **Status:** first pass, with the maintainer's answers of 2026-11-10 applied (§0). **No code has been changed.**
 geocal finishes first; this plan is updated from what geocal finds (§13 says what to re-read). §12 lists the
 questions still open. Work starts with Phase FT when the maintainer says so.
@@ -23,10 +23,11 @@ Companion documents:
 | Relation to the other two | **framework is a peer**, not controlled by the skeleton or geocal. Much of what is in the skeleton came from geocal's needs, and framework's needs count the same way. The skeleton is small, so prototype there where that answers a question cheaply; it is not a gate |
 | Lua | **Keep it if the cost stays reasonable.** OCO, which framework was forked from, still uses Lua and the two may be connected again. It is a nice-to-have: if it becomes too expensive, let it go. Cost measured in §15 |
 | Generated RT interface files | **Treat as source.** The generator was in this repository until commit `ae76592f` (2026-01-27), which removed `support/code_generation/` as "outdated", saying it lives in a separate `rt_interface_generation` repository. That repository is at `../rt_interface_generation` (looked at 2026-11-10): last commit 2023-02-09, and the files in framework have been edited by hand since, so its output no longer matches them (§6.6, Q19) |
-| Old instrument repositories | Need not build against `develop_2_0`. Breaking the API there is fine |
+| Old instrument repositories | Need not build against `develop_9_0`. Breaking the API there is fine |
 | `ABCMeta` on subclasses of C++ classes | Remove the `ABCMeta` use. No workaround in the bindings |
 | refractor-muses | Out of scope, used only as a reference for how the API is used. Breaking it is acceptable; **every break and its fix is recorded in the release notes** (§9) |
 | Maintenance branch | Yes: cheap, though less needed than geocal's (F0 step 1) |
+| Versions and branch names (third round, 2026-11-10) | CMake's number is the real one: the current code is **8.0.0**. The maintenance branch is **`maintain_8.0`**. The development branch is **`develop_9_0`** (renamed locally from `develop_2_0` on 2026-11-10; it was never pushed) and its CMake version becomes **9.0.0**. The `setup.py` files (which say 1.0.0) are replaced by `pyproject.toml`, with the version agreeing with CMake. The stale tag `v1.09` (2020) and the recipe's date version are not part of this |
 | Compiler floor (second round, 2026-11-10) | **gcc 16.** No older-gcc build. `std::mdspan` and range formatting can be used |
 | Lua scope (second round) | **Keep it compiling, nothing more.** The aim is only that the code could be picked up again one day. Not in the conda package, not reachable from Python, registrations may lag their classes, no updating beyond what compiling needs. A special environment for the compile check is fine |
 | Archives (second round) | **Nothing has to stay loadable.** framework's archives are intermediate files; unlike geocal there is no saved corpus. Try not to change the format, but a change is allowed |
@@ -53,10 +54,10 @@ clang-format and clang-tidy, a checked test suite, and environment and packaging
 
 **Branches.**
 
-* `develop_2_0` takes all of this work and may break the C++ and Python API.
+* `develop_9_0` takes all of this work and may break the C++ and Python API.
 * `master` keeps serving the MUSES stack. The supplement's conda recipe
   (`../refractor-build-supplement/muses-package/refractor-framework/recipe.yaml`) pins a framework commit, and
-  `BUILD_FRAMEWORK=no` builds use that package, so nothing downstream sees `develop_2_0` until the recipe or
+  `BUILD_FRAMEWORK=no` builds use that package, so nothing downstream sees `develop_9_0` until the recipe or
   `Makefile.local` points at it. A maintenance branch is cut from `master` in F0 step 1 (decided).
 * refractor-muses is the primary user. Testing against it is **out of scope for now**; its installed copy was read
   to answer usage questions (§3.3), and Phase FT turns that usage into tests inside framework (FT step 6).
@@ -144,7 +145,7 @@ Read from the copy installed in `../muses-env` (`refractor/muses`, `muses_py_fm`
 | `isinstance` against C++ classes | 10, all `StateMapping*` | These are primary bases, so they keep working. `isinstance(x, SecondaryBase)` becomes `False` |
 | Shelves | One `read_shelve`; no `.db` names; no `serialize_*` calls | The sqlite deprecation costs muses nothing |
 | Lua, threads, `.this` | None | — |
-| Its own compiled code against framework | None found: the only extension module under `refractor/` is framework's `_swig_wrap.so` | Cross-module binding (a second extension module using framework's types) is not needed: the older instrument repositories need not build against `develop_2_0` (§0) |
+| Its own compiled code against framework | None found: the only extension module under `refractor/` is framework's `_swig_wrap.so` | Cross-module binding (a second extension module using framework's types) is not needed: the older instrument repositories need not build against `develop_9_0` (§0) |
 
 ---
 
@@ -171,13 +172,13 @@ tests are the only tests, and after F5 the Python tests are the only proof the b
 
 Order within the table follows the skeleton's working order (geocal plan §0.1): S0 → ST → S1 → S2 → S3 → S5
 (samples) → S4 → S6 → S7. **F4 and F5 are rehearsed together on a throwaway branch before either is done for
-real** (F5 step 0), so the broken window on `develop_2_0` is as short as it can be. The skeleton's window was one
+real** (F5 step 0), so the broken window on `develop_9_0` is as short as it can be. The skeleton's window was one
 day; with 302 `.i` files this one is the largest risk in the plan.
 
 **How each phase runs** (as geocal §5): record a baseline before starting (test counts, coverage, warnings, lint
 findings, API snapshot, golden comparison) and add known bugs as strict `xfail` tests; write down the intended
 behavior changes; at the end the API snapshot and golden comparison differ only by those, each recorded in
-`RELEASE_NOTES_2.0.md`; `script/check_all.sh` over the configured builds; a phase doesn't lower C++ coverage.
+`RELEASE_NOTES_9.0.md`; `script/check_all.sh` over the configured builds; a phase doesn't lower C++ coverage.
 
 ---
 
@@ -266,7 +267,9 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
 ### Phase F0: baseline and safety net
 
 1. **Maintenance branch and housekeeping that waits for nothing.**
-   * Cut the maintenance branch from `master` (name and version number: Q2). It stays C++14 with the current
+   * Versions and branches (§0). Cut **`maintain_8.0`** from `master`; it keeps CMake's 8.0.0. On
+     **`develop_9_0`** set `REFRACTOR_MAJOR_VERSION` to `9.0.0` in `CMakeLists.txt`, the single source of the
+     version from now on (the Python version follows in F1 step 12). The maintenance branch stays C++14 with the current
      dependencies and takes bug fixes only. Say in the README which branch serves what. Which of step 9's fixes
      are backported is decided per fix; a backport is a re-write in C++14, not a cherry-pick.
    * Remove the two lines in `.github/workflows/trigger-downstream.yml` that print the token, and rotate the token
@@ -414,7 +417,11 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
     (`AccumulatedTimer` users, `ConnorSolver::rcond`, `Logger`, `rayleigh_greek_moment`'s cache).
 12. **Packaging metadata.** One `pyproject.toml` per Python package with `[project]`, the real version (from
     CMake), `requires-python >= 3.13`, true dependencies (no `future`, `six`, `pytest`, `setuptools`); delete the
-    `setup.py` files. Check the license text against `LICENSE.txt` (the skeleton and geocal both had a wrong one).
+    `setup.py` files (decided, §0). CMake stays the one place the number is written: either `pyproject.toml` is
+    configured from a `.in` file as `version.py` already is, or it declares `dynamic = ["version"]` and reads the
+    generated `version.py`; pick whichever the supplement's recipe installs cleanly. A test asserts that
+    `importlib.metadata.version("refractor-framework")` equals `refractor.framework.__version__`, so the two
+    can't drift again. Check the license text against `LICENSE.txt` (the skeleton and geocal both had a wrong one).
     Remove a stale `build/` directory before a normal install (pip reuses it and reinstalls deleted modules).
 
 ### Review pass 1
@@ -466,7 +473,7 @@ Python subclass objects exist; **the F5 rehearsal (F5 step 0) has shown the bind
    unexpected; examine it, though it is not forbidden), **the 30 test files that read the `.bin.gz` fixtures still pass unchanged**, ASan
    clean. The SWIG targets are off (`BUILD_PYTHON_BINDING=OFF`); `check_all.sh` runs in a C++-only mode.
 
-Nothing else lands on `develop_2_0` between F4 and F5.
+Nothing else lands on `develop_9_0` between F4 and F5.
 
 ### Phase F5: nanobind
 
@@ -526,7 +533,7 @@ Details of the design are in §6. Steps:
 11. **Acceptance.** FT3(d) to (h) and FT6 match the recorded SWIG results except for the listed API changes; the
     golden archives and shelves load, Python subclass objects included; the whole Python suite under
     AddressSanitizer (a wrong pointer adjustment can return the right answer by luck); the canary
-    passes; `RELEASE_NOTES_2.0.md` has the Python API changes (§6.9).
+    passes; `RELEASE_NOTES_9.0.md` has the Python API changes (§6.9).
 
 ### Review pass 2
 
@@ -807,10 +814,10 @@ Use the conda `libblitz` (the supplement already does). Remove `thirdparty/blitz
 | F0 | `support_files/build_conda*.txt`: `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`; new files for the sanitizer and coverage builds if they are driven from the supplement |
 | F0 | The recipe: drop the `pytest <8.2` pin once FT0 fixes the test support |
 | F0 | Lua: nothing in the released package (§0). Remove `-DLUABIND_ROOT_DIR=$PREFIX` from the recipe, which names a luabind the package never had. The Lua compile check's environment is separate (a `luabind` package in the channel is one way to make it, not required) |
-| F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_2_0` builds in the docker CI until F5 |
+| F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_9_0` builds in the docker CI until F5 |
 | F5 | `nanobind` added (no `mdspan` package, §7); `swig` removed (`doxygen` stays: the docstrings are generated from it at build time); the install target removes `refractor/framework_swig` and the stale files under `site-packages/refractor/`; the recipe's `RefractorTargets.cmake` `sed` checked against the new exported targets |
 | F5 | `Makefile`: the note that framework is never installed editable can be revisited (F7) |
-| After F5 | The recipe's pinned commit moves to a `develop_2_0` commit only together with a refractor-muses that has been ported (out of scope here) |
+| After F5 | The recipe's pinned commit moves to a `develop_9_0` commit only together with a refractor-muses that has been ported (out of scope here) |
 
 The supplement's docker CI builds framework from source (`BUILD_FRAMEWORK=yes`); it follows `master` until then.
 
@@ -818,7 +825,7 @@ The supplement's docker CI builds framework from source (`BUILD_FRAMEWORK=yes`);
 
 ## 9. What refractor-muses will have to change
 
-Out of scope as work; in scope as a record (§0). `RELEASE_NOTES_2.0.md` gets a section "Porting refractor-muses"
+Out of scope as work; in scope as a record (§0). `RELEASE_NOTES_9.0.md` gets a section "Porting refractor-muses"
 with one entry per break: what fails, where it was seen (file and line in the muses copy read), and the fix.
 Known so far, from §3.3 and §6.9:
 
@@ -888,6 +895,8 @@ wanted (Q2, first half); Lua is kept while affordable (Q5, first part); the inst
 build (Q11); `ABCMeta` is removed (Q10); the RT interface files are source (Q12); commits are allowed for this
 plan's work, with a stop at each phase end.
 
+**Answered 2026-11-10, third round** (recorded in §0): versions and branch names (Q2, first half).
+
 **Answered 2026-11-10, second round** (recorded in §0): gcc 16 is the floor (Q3, first half); no archives need
 to stay loadable, so no corpus from MUSES runs and no shim for old shelves (Q8, Q9); Lua is not in the conda
 package (Q16), not in the Python bindings (Q17), and may lag, compile-only (Q18).
@@ -906,9 +915,9 @@ package (Q16), not in the Python bindings (Q17), and may lag, compile-only (Q18)
 
 *Scope and policy*
 
-* **Q2.** The maintenance branch's name, and which version number `develop_2_0` becomes (CMake says 8.0.0, the
-  two `setup.py` files 1.0.0, the recipe a date). Which of F0 step 9's bug fixes are backported (proposal: the
-  archive write errors and the token leak; the rest only on request)?
+* **Q2 (rest).** Which of F0 step 9's bug fixes are backported to `maintain_8.0` (proposal: the archive write
+  errors and the token leak; the rest only on request)? And does the conda recipe's version stay a date
+  (`20260902`) or follow CMake's?
 * **Q3 (second half).** Is macOS still a target (`Manifest_osx.yml`, the `osx/` pixi files)? With a gcc 16 floor
   and `std::mdspan`, a macOS build would need a libc++ that has `<mdspan>`.
 * **Q4.** FT exit criteria: are geocal's targets (C++ tests ≥ 80%, every serializable class round-trips, every
@@ -1049,4 +1058,5 @@ the holder type in F4.
 | 2026-11-10 | Plan, first pass | This document. Not yet reviewed independently (§1 rule 7) |
 | 2026-11-10 | Maintainer's answers | §0. Lua kept (cost measured, §15); RT interface generator traced to `ae76592f`; `ABCMeta` removed downstream; framework a peer of the skeleton and geocal; commits allowed for this plan, stop at each phase end |
 | 2026-11-10 | Maintainer's answers, second round | §0: gcc 16 floor (no minimums build; `std::mdspan`, §7); Lua compile-only, not in conda or Python, may lag (§15.6); no archive has to stay loadable (golden files are a change detector) |
+| 2026-11-10 | Versions and branches decided | 8.0.0 is current; `maintain_8.0`; branch renamed to `develop_9_0` (local), to become 9.0.0; `pyproject.toml` replaces `setup.py` with CMake's version |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
