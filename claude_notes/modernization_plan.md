@@ -27,6 +27,9 @@ Companion documents:
 | `ABCMeta` on subclasses of C++ classes | Remove the `ABCMeta` use. No workaround in the bindings |
 | refractor-muses | Out of scope, used only as a reference for how the API is used. Breaking it is acceptable; **every break and its fix is recorded in the release notes** (§9) |
 | Maintenance branch | Yes: cheap, though less needed than geocal's (F0 step 1) |
+| Compiler floor (second round, 2026-11-10) | **gcc 16.** No older-gcc build. `std::mdspan` and range formatting can be used |
+| Lua scope (second round) | **Keep it compiling, nothing more.** The aim is only that the code could be picked up again one day. Not in the conda package, not reachable from Python, registrations may lag their classes, no updating beyond what compiling needs. A special environment for the compile check is fine |
+| Archives (second round) | **Nothing has to stay loadable.** framework's archives are intermediate files; unlike geocal there is no saved corpus. Try not to change the format, but a change is allowed |
 | Commits | For this plan's work: commit as the work goes, several commits per phase as needed, never push. **Stop at the end of each phase for review.** Everything else in the repository stays stage-only (`AGENTS.md`) |
 
 Phases here are named F-something so they can't be confused with the skeleton's S/R/F/T/E steps or geocal's
@@ -80,14 +83,14 @@ starting point; any of them can be reopened if framework's case differs (Lua alr
 
 | Topic | Decision |
 |---|---|
-| Language | C++23, gcc 14 as the minimum, only library features gcc 14 has (no range formatting, no `std::mdspan`) |
-| Minimums | Boost 1.84, python 3.13 (the nanobind rules need `Py_IsFinalizing`); a standing build at the minimums and an unpinned newest-toolchain canary |
+| Language | C++23. **Changed for framework (§0): gcc 16 is the minimum** (the skeleton and geocal use gcc 14), so `std::mdspan` and range formatting are allowed. The shared rules files stay written for gcc 14, since the other two use them |
+| Minimums | gcc 16, python 3.13 (the nanobind rules need `Py_IsFinalizing`), Boost at whatever the supplement's lock has when F0 starts (1.92 today). The locked environment is the minimum, so there is no separate minimums build; an unpinned newest-toolchain canary stays |
 | Smart pointers | `std::shared_ptr`; no `boost::shared_ptr` support kept; the SWIG layer is not ported, so **the Python bindings are broken from the pointer conversion until nanobind lands** |
 | Bindings | nanobind, hand-maintained after a one-time conversion from the `.i` files; Python API changes are accepted and recorded |
 | `GenericObject`, `Printable`, virtual inheritance | Kept. `GenericObject : std::enable_shared_from_this<GenericObject>`; forked `shared_ptr` caster and type registry from the rules library |
 | Observers | Ownership-agnostic `this_obj`, built with the aliasing constructor; copying deleted |
 | Serialization | Boost.Serialization stays; macro layer keeps Boost's name out of class code; archives are trusted input |
-| Arrays | Blitz stays; `mdspan` (Kokkos reference implementation, pinned snapshot, behind an alias header) at interfaces that pass a buffer, including column-major |
+| Arrays | Blitz stays; `mdspan` behind the rules' alias header at interfaces that pass a buffer, including column-major. **For framework the alias points at `std::mdspan`** (§7); the skeleton and geocal use the Kokkos snapshot |
 | Tests | Boost.Test stays |
 | Stack trace | `std::stacktrace`, Boost.Stacktrace fallback; the vendored `boost/backtrace` goes |
 | Formatting and lint | clang-format with the shared `.clang-format`; clang-tidy checks taken one at a time |
@@ -95,7 +98,7 @@ starting point; any of them can be reopened if framework's case differs (Lua alr
 | Names | `swig_rules/` → `cxx_python_rules/`, `refractor.framework_swig` → `refractor.framework_cxx._bindings`, `swig_shelve.py` → `cxx_shelve.py` |
 | Sqlite shelve | Deprecated; only `.xml` and `.bin` going forward |
 | Build | CMake stays for framework; the skeleton's `CMakeLists.txt` is the reference for the nanobind part |
-| Lua | **Changed for framework (§0):** kept while affordable, built and tested in a standing configuration (§15). The earlier note in the skeleton's documents ("old, not needed") is superseded |
+| Lua | **Changed for framework (§0):** kept compiling, in a special environment, and nothing more (§15). The earlier note in the skeleton's documents ("old, not needed") is superseded |
 
 ---
 
@@ -118,9 +121,9 @@ about 42k lines of generated RT interface code, 7.9k lines of Python. 2,218 `boo
 | About 40 `%template` vector types, two of them vectors of vectors; `ArrayAd_double_N`, `ArrayWithUnit_*_N`, `ArrayAdWithUnit_double_N` class-template instances | `nb::bind_vector` and one binding function template per class template |
 | Column-major arrays in the RT interfaces; `ArrayAd` holds a value array and a rank+1 Jacobian | The array caster and the serialization fix must handle Fortran order; `ArrayAd` is bound as a class, not converted to numpy |
 | The Observer copy trial the skeleton ran against framework fails in `chapman_boa_rt.cc` (a `std::vector` of caches, and a `BOOST_FOREACH(auto i, cache)` that registers copies) and in the SWIG setters of the protected `cache` member of `PressureImpBase` and `TemperatureImpBase` | Known work for F0 step 9 |
-| No Lua in the normal build. A probe build with Lua on (§15) compiles all but one of the 146 registering files | Lua is kept, and gets a standing build so it stops rotting (F0 step 2) |
+| No Lua in the normal build. A probe build with Lua on (§15) compiles all but one of the 146 registering files | Lua is kept compiling: a compile check in its own environment (F0 step 2, §15.6) |
 | CMake, with Fortran, vendored `thirdparty/`, ten `Find*.cmake` modules | The nanobind build uses `nanobind_add_module`; the rules library must build under CMake |
-| The environment actually used has gcc 16.2, Boost 1.92, python 3.13, SWIG 4.5.1, CMake 4.4 | The minimums build is a new, older environment. Whether gcc 14 is the right floor for framework is Q3 |
+| The environment actually used has gcc 16.2, Boost 1.92, python 3.13, SWIG 4.5.1, CMake 4.4 | This is the floor (§0): gcc 16, and the lock's versions of the rest. No older environment is built |
 
 ### 3.3 How refractor-muses uses the framework
 
@@ -191,7 +194,8 @@ whose header wasn't included). Nobody knows framework's numbers yet.
 * A clean build from the supplement's committed lock, then run everything once and record it: `ninja test_all`,
   `ninja all_test` with the full ABSCO tables, and the long tests (`L2_FP_LONG_CHECK`). Record which tests fail or
   are skipped today, and why. The build directories hold no ctest results now.
-* Get the Lua-enabled configuration building (§15) so the Lua tests run and are counted in the baseline.
+* Lua is not part of the test baseline (§0: compile only). If the Lua-enabled build links cheaply in F0, run
+  its tests once and record the result as information; nothing depends on it.
 * List the tests that never run: tests behind `#ifdef`, tests skipped
   unconditionally (36 `skip` mentions in `python/test`), tests that need data nobody has.
 * The supplement's recipe pins `pytest <8.2` because `python/test/test_support` uses a private pytest module. Fix
@@ -272,13 +276,12 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
 2. **Environment.** Recreate the build environment from the supplement's committed lock, so the baseline matches
    what the files describe. Add to the supplement (`linux/pixi.toml`, then `make update-lock`, then
    `touch ../muses-env`; and `muses-package/refractor-development-tools/recipe.yaml`): `clang-tools`, `gcovr`,
-   `pytest-cov` now; `nanobind` and the pinned `mdspan` snapshot in F5. Keep SWIG and doxygen until F5.
-   * **A minimums environment** (gcc 14, Boost 1.84, python 3.13, the CMake minimum of step 4) and **a canary**
-     (newest of everything, unpinned, reported but not blocking). conda-forge's `compilers` metapackage can't be
-     combined with gcc 16; pin `gxx_linux-64`/`gcc_linux-64`/`gfortran_linux-64`. These live under `env/` in this
-     repository or in the supplement (Q13).
-   * **A Lua-enabled configuration** (§15): a `luabind` package in the supplement's channel (a recipe exists in
-     `conda_recipe/luabind`), or the vendored build repaired; built and tested by `ci_local.sh` from then on.
+   `pytest-cov` now; `nanobind` in F5 (no `mdspan` package: `std::mdspan`, §7). Keep SWIG and doxygen until F5.
+   * **No minimums environment** (§0): the supplement's lock, gcc 16, is the floor. Keep **a canary** (newest of
+     everything, unpinned, reported but not blocking), under `env/` here or in the supplement (Q13).
+   * **A Lua compile check** (§15.6): its own environment or build directory with Lua and luabind (a recipe
+     exists in `conda_recipe/luabind`; or the vendored build repaired; or luabind built by hand as the probe
+     did). It compiles the library with `HAVE_LUA`. Run by `ci_local.sh`, reported, not blocking.
    * Check that the environment's Blitz defines `BZ_THREADSAFE`.
    * A clean build in an empty directory. The Lua probe's build directory could not find `vlidort_pars_m.mod`
      (it is not in the environment's `include/`, where `lidort_pars_m.mod` is; `build_conda_debug` has a copy in
@@ -288,8 +291,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    `-std` flag: until F5, keep out of SWIG-parsed headers what SWIG can't read (defaulted `operator<=>`, `requires`
    clauses, `consteval`, `using enum`; re-test with SWIG 4.5). Replace the global `-Wno-deprecated-declarations`
    (there for luabind's `auto_ptr`) by treating luabind's headers as system headers, and see what Boost, HDF5 2.2
-   and the standard library then report. Build luabind and the Lua-enabled configuration as C++23 too (luabind
-   itself compiles as C++23 with gcc 16, §15).
+   and the standard library then report. The Lua compile check is C++23 too (luabind itself compiles as C++23
+   with gcc 16, §15).
 4. **CMake baseline.** Raise `cmake_minimum_required` (the skeleton uses 3.27), export
    `compile_commands.json`, drop the forced compiler IDs, and add options: `REFRACTOR_SANITIZERS`
    (ASan and UBSan; check the flags really are on the compile lines, and drop `-DBZ_DEBUG` with UBSan as the
@@ -300,18 +303,23 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
 5. **Checking tools**, adapted from the skeleton and geocal: `script/check_all.sh` (build, warnings against a
    recorded baseline, tests, golden check, format check, lint; one summary), `script/api_snapshot.py` (every
    Python class, signature, docstring, property), `script/run_clang_tidy.sh`, `script/ci_local.sh` with
-   framework's configurations (default, minimums, canary, sanitizers, clang with conda's libstdc++, style). Break
+   framework's configurations (default, canary, sanitizers, clang with conda's libstdc++, style, Lua compile). Break
    a test on purpose once and see `check_all.sh` fail.
-6. **Golden archives.** `make golden-check` equivalent as a ctest: write every entry of the FT3(a) table as XML
+6. **Golden archives, as a change detector.** Nothing has to stay loadable (§0), so this is not a compatibility
+   gate. Its job is to make sure an archive never changes *unnoticed*: an unintended change in what is written
+   is usually a bug (a member dropped, an order changed, a tracking change), and the round-trip tests alone
+   don't see one that is symmetric. When the comparison differs, look at why; if the change is intended or
+   harmless, regenerate the golden files in the same commit and say so in its message. `make golden-check`
+   equivalent as a ctest: write every entry of the FT3(a) table as XML
    into a temporary directory and compare byte for byte with committed files; load each committed file and
    rewrite it, byte-identical (`golden_archive/rewrite_identical`). Include:
    * every Blitz element type, rank and storage order framework serializes, **column-major included**;
    * the existing `*.bin.gz` configuration fixtures, plus **XML copies of them written now**, while the SWIG
      bindings can still write them (binary archives can't be compared across platforms or inspected);
    * shelves holding Python subclass objects (director serialization), written with the SWIG bindings;
-   * `.json` shelves of C++ objects (the skeleton's decision 13 found framework's test of one), for the
-     compatibility question in Q9;
-   * real archives from MUSES runs, if any matter (Q8).
+   * one `.json` shelf of a C++ object (the skeleton's decision 13 found framework's test of one).
+
+   No archives from MUSES runs: none need to be kept (§0).
 7. **A build without serialization?** The skeleton and geocal keep `--without-boost-serialization` working.
    framework has `FP_HAVE_BOOST_SERIALIZATION` guards but no CMake switch and no build that proves them. Either
    add the switch and a standing build, or delete the guards (Q6).
@@ -342,10 +350,12 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
 
 ### Phase F1: cleanup and hygiene
 
-1. **Lua stays** (§0, §15). What F1 does for it: fix `vlidort_rt.cc`'s registration (the one file that
-   doesn't compile with Lua on); keep the `REGISTER_LUA` blocks through clang-format (check the macro blocks
-   format sensibly, or fence them with `// clang-format off`); decide what happens to `LuaCallback` (a director, so it needs a trampoline in F5 or is dropped from
-   Python). The vendored Lua and luabind tarballs are replaced by packages if Q7 says vendored builds can go.
+1. **Lua stays, compile only** (§0, §15.6). What F1 does for it: make `vlidort_rt.cc` compile with Lua on (the
+   one file that doesn't), by fixing its registration if that is quick and by commenting the constructor out of
+   the registration with a dated note if not; keep the `REGISTER_LUA` blocks through clang-format (check the
+   macro blocks format sensibly, or fence them with `// clang-format off`). `LuaCallback`, `LuaState` and
+   `LuabindObject` leave the Python bindings in F5. The vendored Lua and luabind tarballs are replaced by
+   packages if Q7 says vendored builds can go.
 2. **Delete dead files** (Q5, Q7): `.travis.yml`, `Dockerfile` and `environment.yml` (or make them true),
    `configure.sh`, `python.sh`, `requirements.txt`, the `conda_recipe/` entries for other repositories;
    `thirdparty/` copies the build no longer needs; `atmosphere_legacy`, `old_constant.h` if unused.
@@ -369,7 +379,7 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    4), `prefer-member-initializer`, `use-default-member-init`, `bugprone-*`, `performance-*`,
    `special-member-functions`. **Not yet**: checks that change signatures SWIG sees (`modernize-pass-by-value`,
    `performance-unnecessary-value-param`), which wait for F5; they also change what the Lua registrations name
-   (`luabind::constructor<...>` lists the parameter types), so run them with the Lua configuration building. **Never**: blanket `auto` on Blitz expressions
+   (`luabind::constructor<...>` lists the parameter types), which the Lua compile check then reports; a registration may be left behind with a note (§15.6). **Never**: blanket `auto` on Blitz expressions
    (it holds an expression template that can dangle). C++ inside `.i` files isn't seen by clang-tidy; check by hand.
 6. **`Exception` and `Printable`**, copied from the skeleton's `skeleton_exception.{h,cc}` and `printable.h`:
    `std::stacktrace` with the Boost.Stacktrace fallback (a CMake check as in the skeleton's `CMakeLists.txt`,
@@ -388,7 +398,7 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    `_WITH_SPLIT()`, `FP_BASE_OBJECT_NVP`, `FP_SPLIT_SAVE_LOAD`, applied to the whole tree with
    `script/serialize_macros.py --prefix FP` (the skeleton's estimate: about 640 lines in 260 files;
    `FP_OBSERVER_SERIALIZE` needs the same hand edit as the skeleton's observer macro). Golden archives byte for
-   byte before and after. Then `script/check_engine_names.py` with framework's allow-list.
+   byte before and after (a macro rewrite should change nothing, so here a difference is a bug). Then `script/check_engine_names.py` with framework's allow-list.
 9. **CMake to targets.** `target_include_directories`, `target_compile_definitions`, `target_link_libraries`
    with imported targets instead of directory-scope settings and `PARENT_SCOPE` lists; `FILE_SET HEADERS` for the
    install; drop `FindNumPy.cmake` and `FindEigen.cmake`; keep the installed CMake package for downstream but
@@ -446,12 +456,14 @@ Python subclass objects exist; **the F5 rehearsal (F5 step 0) has shown the bind
 3. `GenericObject : std::enable_shared_from_this<GenericObject>` (needed by F5; adding it here lets the C++
    tests prove `shared_from_this()` never returns a non-owning pointer).
 4. **Lua**: the `REGISTER_LUA_*` macros name `boost::shared_ptr< X >` as luabind's holder type. Change them to
-   `std::shared_ptr` and include `luabind/std_shared_ptr_converter.hpp` (the Oberon00 fork has it). Unknown until
-   tried: whether that converter copes with `enable_shared_from_this` on a virtual base. This is the first place
-   Lua's cost could jump; if it does, stop and decide (§15).
+   `std::shared_ptr` and include `luabind/std_shared_ptr_converter.hpp` (the Oberon00 fork has it). The
+   requirement is only that the Lua build compiles (§15.6); whether the converter behaves correctly at run time
+   with `enable_shared_from_this` on a virtual base is not something this plan has to prove. If it can't be made
+   to compile without changing luabind, stop and ask (§15.4).
 5. Observer lists as `std::vector` (optional; Boost writes a `std::list` and a `std::vector` the same).
 6. Acceptance: the C++ tests (through `ninja test_all` and the `unit/` ctests only), the golden archives load
-   and rewrite byte for byte, **the 30 test files that read the `.bin.gz` fixtures still pass unchanged**, ASan
+   and rewrite byte for byte (the skeleton kept the `px` form through this change, so a difference here is
+   unexpected; examine it, though it is not forbidden), **the 30 test files that read the `.bin.gz` fixtures still pass unchanged**, ASan
    clean. The SWIG targets are off (`BUILD_PYTHON_BINDING=OFF`); `check_all.sh` runs in a C++-only mode.
 
 Nothing else lands on `develop_2_0` between F4 and F5.
@@ -466,9 +478,9 @@ Details of the design are in §6. Steps:
    real run. Feed converter gaps back to the skeleton (§11). The rehearsal's hand-converted files are kept and
    reused.
 1. **Copy** the skeleton's current `cxx_python_rules/` (diffed, not blind), its `cmake` pieces, and the Python
-   support files; delete `swig_rules/include` and the SWIG helpers. Add `nanobind` and the pinned `mdspan`
-   snapshot (`0.6.1.dev20260223` in the skeleton; not `0.6.0`) to the supplement's environment and to the
-   recipe. Pin nanobind: the forked caster has a `static_assert` on its version.
+   support files; delete `swig_rules/include` and the SWIG helpers. Add `nanobind` to the
+   supplement's environment and to the recipe. No `mdspan` package (§7); if the Kokkos one is ever needed, the
+   skeleton pins the snapshot `0.6.1.dev20260223`, not `0.6.0`. Pin nanobind: the forked caster has a `static_assert` on its version.
 2. **Extend the converter** (in the skeleton, with samples and tests there) for framework's vocabulary:
    `%fp_shared_ptr`, `%base_import`, `%fp_director_serialization`, the `_abstract`, `_derived`, `_nonconst` and
    `_derived_nonconst` attribute macros (all are `_v_<name>` virtuals plus a property),
@@ -478,7 +490,7 @@ Details of the design are in §6. Steps:
    `HAND CONVERT` and count.
 3. **Generate**, keep the pristine output in one commit, then hand-fix: 22 `%extend`, 28 `%pythoncode`, 11
    `%typemap`. The skeleton's hand changes were 92 of 2,327 lines; expect a larger share here.
-4. **Trampolines** for the director classes (51; `LuaCallback` only if it stays in Python), with `CXX_PYTHON_RULES_NB_OVERRIDE_REF`
+4. **Trampolines** for the director classes (50: `LuaCallback` is not bound, §0), with `CXX_PYTHON_RULES_NB_OVERRIDE_REF`
    for overrides that take a reference to a bound class (all the observer callbacks), the non-virtual dispatch
    lambda for each bound virtual, no `nb::new_` for director classes, and
    `CXX_PYTHON_RULES_NB_DIRECTOR_SERIALIZATION` for the 48 that had `%fp_director_serialization`.
@@ -513,8 +525,8 @@ Details of the design are in §6. Steps:
     supplement. Then take the signature-changing clang-tidy checks deferred in F1.
 11. **Acceptance.** FT3(d) to (h) and FT6 match the recorded SWIG results except for the listed API changes; the
     golden archives and shelves load, Python subclass objects included; the whole Python suite under
-    AddressSanitizer (a wrong pointer adjustment can return the right answer by luck); the minimums build and the
-    canary pass; `RELEASE_NOTES_2.0.md` has the Python API changes (§6.9).
+    AddressSanitizer (a wrong pointer adjustment can return the right answer by luck); the canary
+    passes; `RELEASE_NOTES_2.0.md` has the Python API changes (§6.9).
 
 ### Review pass 2
 
@@ -534,7 +546,7 @@ against the build tree so `ninja install` isn't needed for every edit.
 
 ### Review pass 3
 
-The boundaries: I/O errors, the environments actually built (minimums, canary), copied files against their
+The boundaries: I/O errors, the environments actually built (the lock, the canary, the Lua compile check), copied files against their
 sources, star imports, the conda package built by the supplement's recipe and tested in a fresh environment.
 
 ### Phase F8: later and optional
@@ -546,7 +558,7 @@ sources, star imports, the conda package built by the supplement's recipe and te
 * RAII wrappers for the GSL handles (34 `malloc`/`free` sites).
 * HDF5 through HighFive, or at least a pass over the HDF5 2.x deprecations.
 * Regenerating the RT interfaces if LIDORT or VLIDORT is upgraded (§6.6).
-* `std::mdspan` in place of the Kokkos alias when gcc 16 is the minimum.
+* `std::submdspan` when the language level moves to C++26 (libstdc++ 16 has it only there).
 * Free-threaded Python.
 
 ---
@@ -702,8 +714,8 @@ object returned twice is the same Python object; `isinstance` with a secondary b
 are the C++ parameter names; `TypeError` for wrong-type errors and new `cpp_exception` / `cpp_source`
 attributes; `Array_*` classes from `boost::array` gone (numpy arrays instead); a non-const `blitz::Array&`
 argument rejects read-only and converted arrays; SWIG-era pickles can't be loaded (`.xml` and `.bin` shelves
-still load; `.json` shelves depend on Q9); `weak_ptr` to a Python-only director object expires at once;
-`swig_shelve` → `cxx_shelve`; the Lua classes in Python only if Q17 keeps them.
+are expected to still load, with no promise; `.json` shelves get no shim); `weak_ptr` to a Python-only director object expires at once;
+`swig_shelve` → `cxx_shelve`; `LuaCallback`, `LuaState` and `LuabindObject` are no longer in the Python module.
 
 ---
 
@@ -717,9 +729,16 @@ physics interfaces (3,441 and 844 uses), with value semantics, slicing and expre
 doesn't have. What `mdspan` does is stop Blitz from being *required* at the edges, where the other side isn't
 Blitz: numpy, Fortran, C libraries, files.
 
-Mechanics, all from the rules library: `cxx_python_rules_mdspan.h` aliases the Kokkos reference implementation
-(conda-forge `mdspan`, pinned snapshot) into the project namespace as `md`, so the later switch to `std::mdspan`
-is one line; `blitz_mdspan.h` gives a view of a `blitz::Array` (`layout_right`, `layout_left`, or
+Mechanics, all from the rules library: `cxx_python_rules_mdspan.h` aliases an `mdspan` implementation into the
+project namespace as `md`. In the skeleton and geocal that is the Kokkos reference implementation (conda-forge
+`mdspan`, pinned snapshot; `namespace md = Kokkos;`), because gcc 14 has no `<mdspan>`. **framework's floor is
+gcc 16, so here `md` is `std`** and no `mdspan` package is needed (checked 2026-11-10 with the env's gcc 16.2:
+`std::mdspan` with `layout_left` and `m[i, j]` compiles and runs as C++23). The header needs a switch for this
+(for example on `__cpp_lib_mdspan`), to be added in the skeleton so the three copies stay the same file. One
+difference to watch: `std::submdspan` is C++26 and libstdc++ 16 provides it only with `-std=c++26`, while the
+Kokkos snapshot has it in C++23. If `blitz_mdspan.h` or the Tier B code needs sub-views before the move to
+C++26, build them through Blitz (slice the `blitz::Array`, then take the view) or keep Kokkos for that one use.
+Also `blitz_mdspan.h` gives a view of a `blitz::Array` (`layout_right`, `layout_left`, or
 `layout_stride` for slices) and builds a `blitz::Array` over an `mdspan`'s memory. In C++23 mode index with
 `m[i, j]`; inside a Boost.Test macro write `(m[i, j])`.
 
@@ -787,9 +806,9 @@ Use the conda `libblitz` (the supplement already does). Remove `thirdparty/blitz
 | F0 | `linux/pixi.toml` and lock (`make update-lock`, then `touch ../muses-env`): `clang-tools`, `gcovr`, `pytest-cov`. `refractor-development-tools` recipe: the same |
 | F0 | `support_files/build_conda*.txt`: `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`; new files for the sanitizer and coverage builds if they are driven from the supplement |
 | F0 | The recipe: drop the `pytest <8.2` pin once FT0 fixes the test support |
-| F0 | A `luabind` package (and `lua`) for the Lua-enabled configuration; the recipe already passes `-DLUABIND_ROOT_DIR=$PREFIX` but lists no luabind, so the released package has been built without Lua. Whether the released package should have Lua on is Q16 |
+| F0 | Lua: nothing in the released package (§0). Remove `-DLUABIND_ROOT_DIR=$PREFIX` from the recipe, which names a luabind the package never had. The Lua compile check's environment is separate (a `luabind` package in the channel is one way to make it, not required) |
 | F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_2_0` builds in the docker CI until F5 |
-| F5 | `nanobind` and the pinned `mdspan` added; `swig` removed (`doxygen` stays: the docstrings are generated from it at build time); the install target removes `refractor/framework_swig` and the stale files under `site-packages/refractor/`; the recipe's `RefractorTargets.cmake` `sed` checked against the new exported targets |
+| F5 | `nanobind` added (no `mdspan` package, §7); `swig` removed (`doxygen` stays: the docstrings are generated from it at build time); the install target removes `refractor/framework_swig` and the stale files under `site-packages/refractor/`; the recipe's `RefractorTargets.cmake` `sed` checked against the new exported targets |
 | F5 | `Makefile`: the note that framework is never installed editable can be revisited (F7) |
 | After F5 | The recipe's pinned commit moves to a `develop_2_0` commit only together with a refractor-muses that has been ported (out of scope here) |
 
@@ -823,7 +842,7 @@ under SWIG and under nanobind.
 |---|---|
 | The broken-bindings window is long (302 `.i` files) | The rehearsal (F5 step 0); nothing else lands in the window; `master` serves downstream throughout |
 | The converter doesn't cover framework's macros | Extend it before F4, found by the rehearsal; in the skeleton where a small sample settles it, here otherwise (§11) |
-| An archive changes without anyone noticing | Golden files compared byte for byte, the rewrite test, XML copies of the binary fixtures, all in place before F1 step 8 |
+| An archive changes without anyone noticing | Golden files compared byte for byte, the rewrite test, XML copies of the binary fixtures, all in place before F1 step 8. A change is allowed (§0) but must be seen, understood and recorded |
 | The binary fixtures can't be regenerated while the bindings are broken | No change to serialized class layouts in F4 and F5; regenerate and compare as F5 step 9 |
 | A binding returns the right answer through a wrong pointer | ASan on the Python suite at every F5 step |
 | Old bugs carried through | F0 step 9 first; three review passes |
@@ -831,9 +850,9 @@ under SWIG and under nanobind.
 | The auto-derivative core breaks subtly (`namespace std` overloads, `auto` on expressions) | Leave it alone unless tested in isolation; FT3(c) finite-difference checks over every class |
 | Fortran interop changes numbers | Tier B one driver at a time against regression data; no change to the generated interfaces by default |
 | refractor-muses breaks | Accepted (§0). FT6 contract suite finds the breaks; §9 and the release notes record each with its fix; the recipe's pin moves only with a ported muses |
-| Lua's cost grows (luabind is unmaintained; a third description of every class stays) | A standing Lua build so breakage is seen at once; the stop conditions in §15 |
+| Lua's cost grows (luabind is unmaintained; a third description of every class stays) | Scope cut to compile-only, registrations may lag (§15.6); the stop conditions in §15.4 |
 | The three copies of the shared rules diverge | Exchange by diff, in either direction; a framework change to a shared file is offered back to the skeleton and geocal with its test |
-| gcc 16 and newer libraries hide what an older toolchain rejects | The minimums build, standing |
+| A shared rules file picks up something only gcc 16 has, and breaks the skeleton or geocal (gcc 14) | Keep gcc-16-only features out of `cxx_python_rules/`; framework's own code may use them. The other two's minimums builds catch a slip when the file is offered back |
 
 ---
 
@@ -869,6 +888,10 @@ wanted (Q2, first half); Lua is kept while affordable (Q5, first part); the inst
 build (Q11); `ABCMeta` is removed (Q10); the RT interface files are source (Q12); commits are allowed for this
 plan's work, with a stop at each phase end.
 
+**Answered 2026-11-10, second round** (recorded in §0): gcc 16 is the floor (Q3, first half); no archives need
+to stay loadable, so no corpus from MUSES runs and no shim for old shelves (Q8, Q9); Lua is not in the conda
+package (Q16), not in the Python bindings (Q17), and may lag, compile-only (Q18).
+
 **Still open.** Each needs an answer from the maintainer, or a measurement the plan names. None blocks FT.
 
 * **Q19 (new, 2026-11-10).** `../rt_interface_generation` exists but has drifted from the files in framework
@@ -886,10 +909,8 @@ plan's work, with a stop at each phase end.
 * **Q2.** The maintenance branch's name, and which version number `develop_2_0` becomes (CMake says 8.0.0, the
   two `setup.py` files 1.0.0, the recipe a date). Which of F0 step 9's bug fixes are backported (proposal: the
   archive write errors and the token leak; the rest only on request)?
-* **Q3.** Is gcc 14 the right minimum for framework? Every deployment comes from the supplement's lock (gcc
-  16.2 today). A floor of gcc 16 would allow `std::mdspan` and range formatting, but the rules library is shared
-  with geocal and written for gcc 14, so the gain is small. Is macOS still a target (`Manifest_osx.yml`, the
-  `osx/` pixi files)?
+* **Q3 (second half).** Is macOS still a target (`Manifest_osx.yml`, the `osx/` pixi files)? With a gcc 16 floor
+  and `std::mdspan`, a macOS build would need a libc++ that has `<mdspan>`.
 * **Q4.** FT exit criteria: are geocal's targets (C++ tests ≥ 80%, every serializable class round-trips, every
   wrapped class touched from Python) right here, given the long tests and the ABSCO dependence? To be proposed
   again with numbers after FT1.
@@ -907,22 +928,6 @@ plan's work, with a stop at each phase end.
   builds: is a build without conda still needed? And `environment.yml`, `Dockerfile`, `.travis.yml`,
   `configure.sh`, `python.sh`, `requirements.txt`, `conda_recipe/`: fix or remove?
 
-*Data and compatibility*
-
-* **Q8.** Which archives written by current framework must keep loading: only the test fixtures, or files from
-  MUSES runs (pickled retrievals, `.xml`, `.bin`, `.json` shelves)? This sizes the golden corpus.
-* **Q9.** Do SWIG-era `.json` shelves and pickles need a compatibility shim after the module rename (geocal
-  decided yes for its `.json` shelves), or is breaking them acceptable (the skeleton's decision 23)? Given that
-  breaking refractor-muses is accepted, the default here is no shim.
-
-*Lua*
-
-* **Q16.** Should the released conda package be built with Lua on, or is a standing developer build enough?
-* **Q17.** `LuaCallback`, `LuaState` and `LuabindObject` are wrapped for Python today. Keep them in the nanobind
-  bindings (a trampoline and three binding files), or is Lua reachable from C++ only after F5?
-* **Q18.** Is it acceptable for a Lua registration to lag a class (as `vlidort_rt.cc`'s has), or must every
-  constructor change update it? This decides whether the Lua build is blocking in `ci_local.sh`.
-
 *Bindings*
 
 * How should `blitz::Array<AutoDerivative<double>, N>` and `blitz::Array<std::string, N>` cross into Python
@@ -932,7 +937,7 @@ plan's work, with a stop at each phase end.
 
 *Build*
 
-* **Q13.** Where do the minimums, canary, sanitizer, coverage and Lua environments live: `env/` here (as the
+* **Q13.** Where do the canary, sanitizer, coverage and Lua environments live: `env/` here (as the
   skeleton and geocal), or the supplement?
 * Should the Python tests run against the build tree, and the pure-Python package be installable editable (the
   supplement's `build_conda*.txt` notes say this was found confusing)?
@@ -994,13 +999,13 @@ more than the code.
 
 | Phase | Work | Size |
 |---|---|---|
-| F0 | A luabind package in the supplement's channel (or repair the vendored build: the CMake policy flag, byproducts); a standing Lua-enabled configuration; fix `vlidort_rt.cc` (raise `LUABIND_MAX_ARITY` when building luabind, or drop that constructor from Lua); get the Lua tests running and into the baseline | Small, once |
+| F0 | A way to build with Lua on, in its own environment (a luabind package, the vendored build repaired with the CMake policy flag and byproducts, or luabind built by hand); make `vlidort_rt.cc` compile (raise `LUABIND_MAX_ARITY` when building luabind, or comment that constructor out of the registration) | Small, once |
 | F0 | luabind's headers as system headers, in place of the global `-Wno-deprecated-declarations` | Small |
 | F1 | The registration blocks go through clang-format and clang-tidy like other code. A check that changes a constructor's parameter types breaks the matching `luabind::constructor<...>` line, which only the Lua build sees | Small, recurring |
 | F2 | `boost::function`/`boost::bind` stay where luabind's interface needs them | None |
 | F4 | The six macros change to `std::shared_ptr` holders with `luabind/std_shared_ptr_converter.hpp` (the fork has it). **Unknown**: whether it works with `enable_shared_from_this` on a virtual base, and with `weak_ptr` identity. A small probe answers it (§11 item 11) | Small if it works; the first place the cost could jump |
-| F5 | The four Lua `.i` files and the `LuaCallback` director, if Lua stays reachable from Python (Q17) | Small |
-| Always | A third description of each class to keep in step (Q18). luabind has had no maintainer for years: each new compiler, Boost or Lua release is a risk, carried by the canary build | Ongoing |
+| F5 | Nothing: the four Lua `.i` files are deleted and not converted (§0) | None |
+| Always | A third description of each class, which may lag (§15.6). luabind has had no maintainer for years: each new compiler, Boost or Lua release is a risk, carried by the canary build | Ongoing |
 
 Not costed, because not needed: moving to a maintained binding library (sol2 is the obvious one). The 543
 registrations are regular enough to convert by script if luabind ever fails.
@@ -1011,8 +1016,23 @@ Keep Lua while each of these holds; if one fails, stop and ask rather than spend
 
 1. luabind builds on the minimum and the newest toolchain with at most a small patch that doesn't touch its API.
 2. The `std::shared_ptr` holder works without changes inside luabind (F4).
-3. The Lua tests pass, or fail only for reasons fixed in a day.
+3. (Dropped in the second round: the Lua tests need not pass.)
 4. Keeping the registrations in step costs minutes per class change, not a design constraint on the C++.
+
+### 15.6 Scope as decided (second round, 2026-11-10)
+
+The aim is only that this code could be brought back into use one day, which may never happen. So:
+
+* **Required:** the library compiles with `HAVE_LUA` in a special environment, checked by `ci_local.sh` and
+  reported, not blocking.
+* **Not required:** linking a Lua-enabled program, passing the Lua tests, the conda package having Lua, Lua
+  from Python, or a registration matching its class. No improvement of the Lua code.
+* **When a change breaks a registration's compile:** fix the line if that takes a minute (a renamed type, a
+  holder). Otherwise comment the constructor or method out of the `REGISTER_LUA` block with a dated
+  `// Lua registration out of date:` note saying what changed. `grep` for that note is the list of what a
+  future revival has to redo.
+* The sections above were written before this decision; where they say "tests" or "standing build", this
+  section wins.
 
 ### 15.5 What Lua does not block
 
@@ -1028,4 +1048,5 @@ the holder type in F4.
 | 2026-11-10 | Evaluation | `code_quality_evaluation_2026-11-10.md` |
 | 2026-11-10 | Plan, first pass | This document. Not yet reviewed independently (§1 rule 7) |
 | 2026-11-10 | Maintainer's answers | §0. Lua kept (cost measured, §15); RT interface generator traced to `ae76592f`; `ABCMeta` removed downstream; framework a peer of the skeleton and geocal; commits allowed for this plan, stop at each phase end |
+| 2026-11-10 | Maintainer's answers, second round | §0: gcc 16 floor (no minimums build; `std::mdspan`, §7); Lua compile-only, not in conda or Python, may lag (§15.6); no archive has to stay loadable (golden files are a change detector) |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
