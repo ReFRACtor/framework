@@ -22,7 +22,7 @@ Companion documents:
 | The skeleton's and geocal's decisions (§2) | Accepted for framework. Any of them can be revisited if framework needs it |
 | Relation to the other two | **framework is a peer**, not controlled by the skeleton or geocal. Much of what is in the skeleton came from geocal's needs, and framework's needs count the same way. The skeleton is small, so prototype there where that answers a question cheaply; it is not a gate |
 | Lua | **Keep it if the cost stays reasonable.** OCO, which framework was forked from, still uses Lua and the two may be connected again. It is a nice-to-have: if it becomes too expensive, let it go. Cost measured in §15 |
-| Generated RT interface files | **Treat as source.** The generator was in this repository until commit `ae76592f` (2026-01-27), which removed `support/code_generation/` as "outdated", saying it lives in a separate `rt_interface_generation` repository (§6.6) |
+| Generated RT interface files | **Treat as source.** The generator was in this repository until commit `ae76592f` (2026-01-27), which removed `support/code_generation/` as "outdated", saying it lives in a separate `rt_interface_generation` repository. That repository is at `../rt_interface_generation` (looked at 2026-11-10): last commit 2023-02-09, and the files in framework have been edited by hand since, so its output no longer matches them (§6.6, Q19) |
 | Old instrument repositories | Need not build against `develop_2_0`. Breaking the API there is fine |
 | `ABCMeta` on subclasses of C++ classes | Remove the `ABCMeta` use. No workaround in the bindings |
 | refractor-muses | Out of scope, used only as a reference for how the API is used. Breaking it is acceptable; **every break and its fix is recorded in the release notes** (§9) |
@@ -643,12 +643,36 @@ tool only, and keep them in a separate object library so their compile time stay
 
 **They are source now (§0).** The generator (`support/code_generation/`: `create_lidort_interface-3.6.py`,
 `create_2stream_interface.py`, `fp_interface_tools.py`, templates; it needed the F2PY G3 `fparser`) was removed
-in `ae76592f` and can be read with `git show ae76592f^:support/code_generation/...`; the commit message says the
-current one lives in a separate `rt_interface_generation` repository, which is not on this machine. Consequences:
+in `ae76592f`; the commit message says the current one lives in a separate `rt_interface_generation`
+repository. Consequences:
 drop the "auto-generated" and `MANUAL CHANGE` marks, format the files with everything else (F1 step 4), and fix
 their warnings (2,690 `-Wignored-qualifiers`, one sed-sized change: `const int f()` → `int f()`) so they don't
 need their own warning settings. If LIDORT or VLIDORT is upgraded later, the choice between regenerating and
 hand-editing comes back; that is outside this plan.
+
+**The generator, as found at `../rt_interface_generation` on 2026-11-10** (read only; not run):
+
+* 48 commits, the last on 2023-02-09 (`5223b2d`). Scripts for LIDORT 3.8, VLIDORT 2.8, the common Spurr abstract
+  interface, 2stream and first order 1.4 and 1.5; Jinja2 templates for the `.h`, `.i`, `.F90`, `_io.F90`,
+  `_serialization.cc` and `_types_test.cc` files. It covers every generated file in `lib/RadiativeTransfer`.
+* Its inputs are in this repository (`thirdparty/lidort-3.8`, `thirdparty/vlidort-2.8`, `thirdparty/2stream`).
+* It needs the F2PY G3 `fparser` from `git+https://github.com/pearu/f2py.git`, which is not in the pixi env. The
+  `fparser` package maintained today descends from it, but whether its API still fits these scripts is not checked.
+  `Jinja2` and `numpy` are in the env. Whether it runs on Python 3.13 is not known: installing `fparser` from
+  GitHub was not permitted in the session that looked.
+* **Its output no longer matches the files in framework.** Two commits changed generated files by hand after the
+  generator's last commit and were not carried back: `a3e6da54` (2023-02-17, `vlidort_interface_masters.{h,i}`)
+  and `21454b28` (2026-09-22, bug fixes in `lidort_interface_types.h`, `vlidort_interface_types.h` and
+  `spurr_interface_masters.h`). For example the templates still write `public virtual Printable<...>` for the
+  abstract masters classes and the old `as_int` bool-array setters, both of which `21454b28` fixed. Regenerating
+  today would put those bugs back.
+* It writes what the modernization removes: `boost::shared_ptr`, SWIG `.i` files, Boost.Test cases in the old
+  style. To be usable after F5 its templates would need the same changes as the files (`std::shared_ptr`,
+  `override`, a nanobind binding template in place of the `.i` template).
+
+So "treat as source" stands, and the generator is a reference for how the files were built, which helps the
+converter (the `.i` template shows the handful of patterns all 7.5k lines come from). Keeping the generator alive
+as well is a separate, optional piece of work (Q19).
 
 ### 6.7 Metaclasses
 
@@ -847,6 +871,16 @@ plan's work, with a stop at each phase end.
 
 **Still open.** Each needs an answer from the maintainer, or a measurement the plan names. None blocks FT.
 
+* **Q19 (new, 2026-11-10).** `../rt_interface_generation` exists but has drifted from the files in framework
+  (§6.6). Three choices: (a) leave it alone and hand-maintain the files, which is what §0 says now; (b) at the
+  end, port its templates to the modernized form and carry the two hand-edit commits back, so a LIDORT or VLIDORT
+  upgrade can regenerate; (c) do (b) first and modernize the generated files by changing the templates and
+  regenerating, not by converting the files. (c) is attractive in principle (42k lines from a few hundred lines
+  of template) but depends on an unmaintained parser that has not been shown to run. Suggested: (a) now; try to
+  run the generator once as an F0 measurement (does it run, and how far is its output from the committed files
+  beyond the two known commits); decide on (b) from that. Needs permission to install `fparser` from GitHub into
+  a scratch venv.
+
 *Scope and policy*
 
 * **Q2.** The maintenance branch's name, and which version number `develop_2_0` becomes (CMake says 8.0.0, the
@@ -994,3 +1028,4 @@ the holder type in F4.
 | 2026-11-10 | Evaluation | `code_quality_evaluation_2026-11-10.md` |
 | 2026-11-10 | Plan, first pass | This document. Not yet reviewed independently (§1 rule 7) |
 | 2026-11-10 | Maintainer's answers | §0. Lua kept (cost measured, §15); RT interface generator traced to `ae76592f`; `ABCMeta` removed downstream; framework a peer of the skeleton and geocal; commits allowed for this plan, stop at each phase end |
+| 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
