@@ -22,11 +22,16 @@ Companion documents:
 | The skeleton's and geocal's decisions (§2) | Accepted for framework. Any of them can be revisited if framework needs it |
 | Relation to the other two | **framework is a peer**, not controlled by the skeleton or geocal. Much of what is in the skeleton came from geocal's needs, and framework's needs count the same way. The skeleton is small, so prototype there where that answers a question cheaply; it is not a gate |
 | Lua | **Keep it if the cost stays reasonable.** OCO, which framework was forked from, still uses Lua and the two may be connected again. It is a nice-to-have: if it becomes too expensive, let it go. Cost measured in §15 |
-| Generated RT interface files | **Treat as source.** The generator was in this repository until commit `ae76592f` (2026-01-27), which removed `support/code_generation/` as "outdated", saying it lives in a separate `rt_interface_generation` repository. That repository is at `../rt_interface_generation` (looked at 2026-11-10): last commit 2023-02-09, and the files in framework have been edited by hand since, so its output no longer matches them (§6.6, Q19) |
+| Generated RT interface files | **Treat as source.** The generator was in this repository until commit `ae76592f` (2026-01-27), which removed `support/code_generation/` as "outdated", saying it lives in a separate `rt_interface_generation` repository. That repository is at `../rt_interface_generation` (looked at 2026-11-10): last commit 2023-02-09. It was run on 2026-11-10: the LIDORT, VLIDORT and Spurr scripts work and reproduce framework's files except for known hand edits; the 2stream and first order scripts are broken (§6.6) |
 | Old instrument repositories | Need not build against `develop_9_0`. Breaking the API there is fine |
 | `ABCMeta` on subclasses of C++ classes | Remove the `ABCMeta` use. No workaround in the bindings |
 | refractor-muses | Out of scope, used only as a reference for how the API is used. Breaking it is acceptable; **every break and its fix is recorded in the release notes** (§9) |
 | Maintenance branch | Yes: cheap, though less needed than geocal's (F0 step 1) |
+| Backports to `maintain_8.0` (fourth round, 2026-11-10) | **Left open on purpose.** After FT and the F0 bug fixes, give the maintainer the list of bugs found; the backports are chosen then |
+| Test goals (fourth round) | Start from geocal's targets. Judge how reasonable they are for framework once into FT, and propose changes with numbers |
+| CI (fourth round) | **Out of scope.** JPL has a CI that works through refractor-build-supplement and will be used. During development the tests are run by hand. The `ci_local.sh` in this plan is only a script for that hand run; no workflow is added |
+| Extra environments (fourth round) | Under `env/` in this repository, as geocal does |
+| Threading (fourth round) | **Not a goal.** The RT codes are not thread-safe (checked, §5 F8), so there is little use for threads in framework. Do what is cheap in passing; nothing more |
 | Versions and branch names (third round, 2026-11-10) | CMake's number is the real one: the current code is **8.0.0**. The maintenance branch is **`maintain_8.0`**. The development branch is **`develop_9_0`** (renamed locally from `develop_2_0` on 2026-11-10; it was never pushed) and its CMake version becomes **9.0.0**. The `setup.py` files (which say 1.0.0) are replaced by `pyproject.toml`, with the version agreeing with CMake. **Left alone on purpose:** the conda recipe's date version (`20260902` style) and the old tag `v1.09` (2020); neither matches 8.0.0, both are historical, no new tag is added |
 | macOS (third round) | **Best effort.** Wanted someday, not required, not regularly tested. Do what is cheap to keep it possible; it does not drive any decision (the gcc 16 floor and `std::mdspan` stand) |
 | Compiler floor (second round, 2026-11-10) | **gcc 16.** No older-gcc build. `std::mdspan` and range formatting can be used |
@@ -96,7 +101,7 @@ starting point; any of them can be reopened if framework's case differs (Lua alr
 | Tests | Boost.Test stays |
 | Stack trace | `std::stacktrace`, Boost.Stacktrace fallback; the vendored `boost/backtrace` goes |
 | Formatting and lint | clang-format with the shared `.clang-format`; clang-tidy checks taken one at a time |
-| CI | A local script (`script/ci_local.sh`), not GitHub Actions |
+| CI | None added (§0: JPL's CI through the supplement is used). `script/ci_local.sh` is a script for running the checks by hand |
 | Names | `swig_rules/` → `cxx_python_rules/`, `refractor.framework_swig` → `refractor.framework_cxx._bindings`, `swig_shelve.py` → `cxx_shelve.py` |
 | Sqlite shelve | Deprecated; only `.xml` and `.bin` going forward |
 | Build | CMake stays for framework; the skeleton's `CMakeLists.txt` is the reference for the nanobind part |
@@ -258,7 +263,10 @@ for refractor-muses is seen without running refractor-muses.
 opened or written, truncated archives, out-of-range indices. Bugs found are recorded for F0 step 9 with strict
 `xfail` tests, not fixed silently.
 
-**FT8. Re-measure and record.** Proposed exit criteria, to be confirmed after FT1 (Q4): C++ tests alone ≥ 80% of
+**FT8. Re-measure and record.** Exit criteria: geocal's, as the starting point (§0); FT1's numbers and the
+experience of FT3 to FT5 decide whether each is reasonable here, and any change is proposed to the maintainer
+with the numbers, not made silently. FT8 also delivers **the list of bugs found**, from which the backports to
+`maintain_8.0` are chosen (§0). The starting criteria: C++ tests alone ≥ 80% of
 the hand-written library, every serializable class round-trips, every wrapped class constructed, printed and
 pickled from Python, every director base exercised by a Python subclass, no unconditional skips, the Python
 package ≥ 80%.
@@ -282,7 +290,7 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    `touch ../muses-env`; and `muses-package/refractor-development-tools/recipe.yaml`): `clang-tools`, `gcovr`,
    `pytest-cov` now; `nanobind` in F5 (no `mdspan` package: `std::mdspan`, §7). Keep SWIG and doxygen until F5.
    * **No minimums environment** (§0): the supplement's lock, gcc 16, is the floor. Keep **a canary** (newest of
-     everything, unpinned, reported but not blocking), under `env/` here or in the supplement (Q13).
+     everything, unpinned, reported but not blocking), under `env/` here (§0).
    * **A Lua compile check** (§15.6): its own environment or build directory with Lua and luabind (a recipe
      exists in `conda_recipe/luabind`; or the vendored build repaired; or luabind built by hand as the probe
      did). It compiles the library with `HAVE_LUA`. Run by `ci_local.sh`, reported, not blocking.
@@ -414,8 +422,10 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
     `[[nodiscard]]` on the `serialize_read*` family. Stop declaring math overloads in `namespace std`
     (`auto_derivative.h`) if a way is found that Blitz's expression templates still accept; test it in
     isolation first, since this is the base of the whole derivative system (Q14).
-11. **"Thread safety:" lines** in class comments, starting with the classes that hold statics
-    (`AccumulatedTimer` users, `ConnorSolver::rcond`, `Logger`, `rayleigh_greek_moment`'s cache).
+11. **"Thread safety:" lines** in class comments, only for the classes that hold statics
+    (`AccumulatedTimer` users, `ConnorSolver::rcond`, `Logger`, `rayleigh_greek_moment`'s cache), and one
+    statement in the README that framework is one retrieval per process because the RT codes are not
+    reentrant (F8). Threading is not a goal (§0), so no sweep over every class.
 12. **Packaging metadata.** One `pyproject.toml` per Python package with `[project]`, the real version (from
     CMake), `requires-python >= 3.13`, true dependencies (no `future`, `six`, `pytest`, `setuptools`); delete the
     `setup.py` files (decided, §0). CMake stays the one place the number is written: either `pyproject.toml` is
@@ -559,8 +569,20 @@ sources, star imports, the conda package built by the supplement's recipe and te
 
 ### Phase F8: later and optional
 
-* C++ threading. Statics and unlocked `mutable` caches first; the Fortran RT codes are a separate question.
-  Until then, add no new non-const statics.
+* C++ threading: **not a goal** (§0). The Fortran RT codes are not thread-safe, checked on 2026-11-10 in
+  `thirdparty/`:
+  * The build turns OpenMP off for Fortran on purpose (`-fno-openmp`, top `CMakeLists.txt`), because
+    `-fopenmp` implies `-frecursive`, which puts LIDORT's large local arrays on the stack and overflows it.
+    Without it gfortran gives large local arrays static storage, so those routines share their work arrays
+    between calls and cannot run twice at once.
+  * VLIDORT 2.8 has explicit `SAVE` work arrays (32 in `vlidort_miscsetups.f90`), and the surface-leaving
+    supplements of LIDORT, VLIDORT and 2stream keep a `SAVE`d fluorescence table with a loaded flag.
+  * File I/O uses fixed Fortran unit numbers. No OpenMP directives anywhere; no `COMMON` blocks.
+
+  The released build takes LIDORT and VLIDORT from conda packages (`muses-vlidort` and others), not from
+  `thirdparty/`; those were not inspected, but the same sources and the same flag reasoning apply. So
+  parallelism stays at the process level. What is done in passing because it is cheap: no new non-const
+  statics, the comments of F1 step 11, and the `mutable` caches left as they are.
 * Deducing `this` for `Printable<T>`, after the skeleton does it.
 * Reflection-generated `serialize()` bodies (C++26, gcc 16 minimum).
 * RAII wrappers for the GSL handles (34 `malloc`/`free` sites).
@@ -670,29 +692,50 @@ their warnings (2,690 `-Wignored-qualifiers`, one sed-sized change: `const int f
 need their own warning settings. If LIDORT or VLIDORT is upgraded later, the choice between regenerating and
 hand-editing comes back; that is outside this plan.
 
-**The generator, as found at `../rt_interface_generation` on 2026-11-10** (read only; not run):
+**The generator at `../rt_interface_generation`, read and run on 2026-11-10.** Nothing in that repository or in
+framework was changed; output went to a scratch directory.
 
 * 48 commits, the last on 2023-02-09 (`5223b2d`). Scripts for LIDORT 3.8, VLIDORT 2.8, the common Spurr abstract
-  interface, 2stream and first order 1.4 and 1.5; Jinja2 templates for the `.h`, `.i`, `.F90`, `_io.F90`,
-  `_serialization.cc` and `_types_test.cc` files. It covers every generated file in `lib/RadiativeTransfer`.
-* Its inputs are in this repository (`thirdparty/lidort-3.8`, `thirdparty/vlidort-2.8`, `thirdparty/2stream`).
-* It needs the F2PY G3 `fparser` from `git+https://github.com/pearu/f2py.git`, which is not in the pixi env. The
-  `fparser` package maintained today descends from it, but whether its API still fits these scripts is not checked.
-  `Jinja2` and `numpy` are in the env. Whether it runs on Python 3.13 is not known: installing `fparser` from
-  GitHub was not permitted in the session that looked.
-* **Its output no longer matches the files in framework.** Two commits changed generated files by hand after the
-  generator's last commit and were not carried back: `a3e6da54` (2023-02-17, `vlidort_interface_masters.{h,i}`)
-  and `21454b28` (2026-09-22, bug fixes in `lidort_interface_types.h`, `vlidort_interface_types.h` and
-  `spurr_interface_masters.h`). For example the templates still write `public virtual Printable<...>` for the
-  abstract masters classes and the old `as_int` bool-array setters, both of which `21454b28` fixed. Regenerating
-  today would put those bugs back.
-* It writes what the modernization removes: `boost::shared_ptr`, SWIG `.i` files, Boost.Test cases in the old
-  style. To be usable after F5 its templates would need the same changes as the files (`std::shared_ptr`,
-  `override`, a nanobind binding template in place of the `.i` template).
+  interface, 2stream and first order 1.4 and 1.5; Jinja2 templates. Its Fortran inputs are in this repository
+  (`thirdparty/lidort-3.8`, `thirdparty/vlidort-2.8`, `thirdparty/2stream`).
+* **Getting it to start on Python 3.13** took three things, none of them a change to the generator: the old
+  F2PY G3 `fparser` (`github.com/pearu/f2py`) can't be pip-installed (its build needs `numpy<1.23`), so its
+  source was put on `PYTHONPATH`; it needs `six`; and it imports three text-colouring helpers from
+  `numpy.distutils`, which no longer exists, so a ten-line stand-in module was supplied.
+* **LIDORT, VLIDORT and Spurr: the scripts run unchanged and write 24 files. 18 are identical to framework's**
+  (all eight Fortran files, both `_serialization.cc`, both `_types_test.cc`, all VLIDORT masters and `.i` files,
+  three of the four Spurr files). The six that differ, differ only by hand edits made in framework and not
+  carried back:
 
-So "treat as source" stands, and the generator is a reference for how the files were built, which helps the
-converter (the `.i` template shows the handful of patterns all 7.5k lines come from). Keeping the generator alive
-as well is a separate, optional piece of work (Q19).
+  | File | Lines differing | Cause |
+  |---|---|---|
+  | `lidort_interface_types.h`, `vlidort_interface_types.h` | 25 each (the same edit) | `21454b28` (2026-09-22): the bool-array setters sized from the wrong array |
+  | `spurr_interface_masters.h` | 16 | `21454b28`: `public virtual Printable<...>` → `public Printable<...>` on eight classes |
+  | `lidort_interface_masters.h` | 58 | Eight `print_to_string()` methods removed by hand (and a final newline) |
+  | `lidort_interface_masters.i` | 25 | `be8a954d` (`print_parent` added), `c3952edf` (`%fp_shared_ptr` → `%shared_ptr`) |
+  | `lidort_interface_types.i` | 4 | `c3952edf` |
+
+  So `a3e6da54`, which an earlier version of this section listed as drift, was carried back; the drift is small
+  and fully listed here. Two things this shows about framework's files: the LIDORT `.i` files got SWIG cleanups
+  that the matching VLIDORT `.i` files did not (VLIDORT still has `%fp_shared_ptr` and no `print_parent`), and
+  `lidort_interface_types.i:13` reads `/%shared_ptr(FullPhysics::Lidort_Pars);` with a stray `/` (from
+  `c3952edf`). Both go on the FT list to check from Python.
+* **2stream and first order: the scripts do not run.** They ask for templates `interface_masters.h` and `.i`,
+  which were renamed `interface_masters_concrete.*` in December 2022; with the old names restored in a scratch
+  copy they fail further on (`CharWrapper.c_get_accessor_sig() got an unexpected keyword argument 'abstract'`).
+  The scripts were last touched in 2018 and 2021, before the abstract-interface work changed the shared code
+  under them. So `twostream_interface.*` and `first_order_interface.*` (about 8k lines of header) cannot be
+  regenerated today, and framework's copies have had hand edits since (`ec3c4be5`, `be8a954d`, `c3952edf`).
+  `lidort_interface_masters_test.cc` and `twostream_interface_test.cc` are not generator output.
+* It writes what the modernization removes: `boost::shared_ptr`, SWIG `.i` files, Boost.Test cases in the old
+  style.
+
+**What this means for the plan.** "Treat as source" stands for all of them and is the only choice for 2stream
+and first order. For the LIDORT, VLIDORT and Spurr files there is now a real alternative (Q19): about 70k lines
+come from 18 templates and 3.3k lines of Python that work, so the modernization of those files (`override`,
+`std::shared_ptr`, the `-Wignored-qualifiers` fix, the nanobind bindings in place of `.i`) could be made in the
+templates, after carrying the hand edits above back into them. Whichever is chosen, the `.i` template is the
+best description of the patterns the converter must handle.
 
 ### 6.7 Metaclasses
 
@@ -897,6 +940,10 @@ wanted (Q2, first half); Lua is kept while affordable (Q5, first part); the inst
 build (Q11); `ABCMeta` is removed (Q10); the RT interface files are source (Q12); commits are allowed for this
 plan's work, with a stop at each phase end.
 
+**Answered 2026-11-10, fourth round** (recorded in §0): backports wait for the bug list after FT and F0 (Q2,
+rest); geocal's test goals are the start, to be judged in FT (Q4); no CI is added (Q1a); extra environments
+live in `env/` (Q13); threading is not a goal.
+
 **Answered 2026-11-10, third round** (recorded in §0): versions and branch names (Q2, first half); the recipe's
 version and the old tag stay as they are; macOS is best effort (Q3, second half).
 
@@ -906,25 +953,17 @@ package (Q16), not in the Python bindings (Q17), and may lag, compile-only (Q18)
 
 **Still open.** Each needs an answer from the maintainer, or a measurement the plan names. None blocks FT.
 
-* **Q19 (new, 2026-11-10).** `../rt_interface_generation` exists but has drifted from the files in framework
-  (§6.6). Three choices: (a) leave it alone and hand-maintain the files, which is what §0 says now; (b) at the
-  end, port its templates to the modernized form and carry the two hand-edit commits back, so a LIDORT or VLIDORT
-  upgrade can regenerate; (c) do (b) first and modernize the generated files by changing the templates and
-  regenerating, not by converting the files. (c) is attractive in principle (42k lines from a few hundred lines
-  of template) but depends on an unmaintained parser that has not been shown to run. Suggested: (a) now; try to
-  run the generator once as an F0 measurement (does it run, and how far is its output from the committed files
-  beyond the two known commits); decide on (b) from that. Needs permission to install `fparser` from GitHub into
-  a scratch venv.
-
-*Scope and policy*
-
-* **Q2 (rest).** Which of F0 step 9's bug fixes are backported to `maintain_8.0` (proposal: the archive write
-  errors and the token leak; the rest only on request)?
-* **Q4.** FT exit criteria: are geocal's targets (C++ tests ≥ 80%, every serializable class round-trips, every
-  wrapped class touched from Python) right here, given the long tests and the ABSCO dependence? To be proposed
-  again with numbers after FT1.
-* **Q1a.** CI: a local script as in the skeleton and geocal, or does framework want a GitHub workflow that
-  builds and tests (the only workflow now triggers a downstream build)?
+* **Q19 (measured 2026-11-10, §6.6; choice still open).** For the LIDORT, VLIDORT and Spurr interface files,
+  the generator works. (a) Keep hand-maintaining them, as §0 says now; the generator repository is left as it
+  is and drifts further. (b) Modernize by converting the files as planned, and afterwards port the templates
+  and carry the hand edits back, so a LIDORT or VLIDORT upgrade can regenerate. (c) Carry the hand edits back
+  first, then modernize those files through the templates and regenerate. (c) changes a second repository and
+  leaves 2stream and first order to be converted by hand anyway, but it keeps generator and files in step and
+  replaces the conversion of about 70k lines by edits to 18 templates. Suggested: decide at F1, when the
+  first template-shaped change (`override`, the qualifier warnings) arrives; try that one change both ways on
+  the LIDORT types file and compare. Until then (a). Also to decide: whether the generator's three start-up
+  problems (uninstallable `fparser`, `six`, `numpy.distutils`) and the two broken scripts are worth fixing in
+  that repository.
 
 *What can be deleted*
 
@@ -946,8 +985,6 @@ package (Q16), not in the Python bindings (Q17), and may lag, compile-only (Q18)
 
 *Build*
 
-* **Q13.** Where do the canary, sanitizer, coverage and Lua environments live: `env/` here (as the
-  skeleton and geocal), or the supplement?
 * Should the Python tests run against the build tree, and the pure-Python package be installable editable (the
   supplement's `build_conda*.txt` notes say this was found confusing)?
 
@@ -958,7 +995,6 @@ package (Q16), not in the Python bindings (Q17), and may lag, compile-only (Q18)
 * **Q15.** How far should `mdspan` go (§7): Tier A and B only, or Tier C as a goal with a list of interfaces?
 * `AutoDerivative<T>` has a virtual base through `Printable`. Is its cost worth measuring during this work, or
   is that a separate performance question?
-* Threading (F8): is it a goal for framework at all, or is one retrieval per process the design?
 
 ---
 
@@ -1060,4 +1096,6 @@ the holder type in F4.
 | 2026-11-10 | Maintainer's answers, second round | §0: gcc 16 floor (no minimums build; `std::mdspan`, §7); Lua compile-only, not in conda or Python, may lag (§15.6); no archive has to stay loadable (golden files are a change detector) |
 | 2026-11-10 | Versions and branches decided | 8.0.0 is current; `maintain_8.0`; branch renamed to `develop_9_0` (local), to become 9.0.0; `pyproject.toml` replaces `setup.py` with CMake's version |
 | 2026-11-10 | Third round, continued | Recipe version and tag `v1.09` left as they are; macOS best effort, drives nothing |
+| 2026-11-10 | Fourth round | Backports wait for the FT/F0 bug list; geocal's test goals as the start; no CI; `env/`; threading not a goal (RT codes checked: not reentrant, F8) |
+| 2026-11-10 | Generator run | LIDORT/VLIDORT/Spurr scripts work on Python 3.13 with three start-up workarounds; 18 of 24 files identical, 6 differ by listed hand edits only; 2stream and first order scripts broken. §6.6 rewritten, Q19 restated |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
