@@ -27,7 +27,8 @@ Companion documents:
 | `ABCMeta` on subclasses of C++ classes | Remove the `ABCMeta` use. No workaround in the bindings |
 | refractor-muses | Out of scope, used only as a reference for how the API is used. Breaking it is acceptable; **every break and its fix is recorded in the release notes** (§9) |
 | Maintenance branch | Yes: cheap, though less needed than geocal's (F0 step 1) |
-| Versions and branch names (third round, 2026-11-10) | CMake's number is the real one: the current code is **8.0.0**. The maintenance branch is **`maintain_8.0`**. The development branch is **`develop_9_0`** (renamed locally from `develop_2_0` on 2026-11-10; it was never pushed) and its CMake version becomes **9.0.0**. The `setup.py` files (which say 1.0.0) are replaced by `pyproject.toml`, with the version agreeing with CMake. The stale tag `v1.09` (2020) and the recipe's date version are not part of this |
+| Versions and branch names (third round, 2026-11-10) | CMake's number is the real one: the current code is **8.0.0**. The maintenance branch is **`maintain_8.0`**. The development branch is **`develop_9_0`** (renamed locally from `develop_2_0` on 2026-11-10; it was never pushed) and its CMake version becomes **9.0.0**. The `setup.py` files (which say 1.0.0) are replaced by `pyproject.toml`, with the version agreeing with CMake. **Left alone on purpose:** the conda recipe's date version (`20260902` style) and the old tag `v1.09` (2020); neither matches 8.0.0, both are historical, no new tag is added |
+| macOS (third round) | **Best effort.** Wanted someday, not required, not regularly tested. Do what is cheap to keep it possible; it does not drive any decision (the gcc 16 floor and `std::mdspan` stand) |
 | Compiler floor (second round, 2026-11-10) | **gcc 16.** No older-gcc build. `std::mdspan` and range formatting can be used |
 | Lua scope (second round) | **Keep it compiling, nothing more.** The aim is only that the code could be picked up again one day. Not in the conda package, not reachable from Python, registrations may lag their classes, no updating beyond what compiling needs. A special environment for the compile check is fine |
 | Archives (second round) | **Nothing has to stay loadable.** framework's archives are intermediate files; unlike geocal there is no saved corpus. Try not to change the format, but a change is allowed |
@@ -859,6 +860,7 @@ under SWIG and under nanobind.
 | refractor-muses breaks | Accepted (§0). FT6 contract suite finds the breaks; §9 and the release notes record each with its fix; the recipe's pin moves only with a ported muses |
 | Lua's cost grows (luabind is unmaintained; a third description of every class stays) | Scope cut to compile-only, registrations may lag (§15.6); the stop conditions in §15.4 |
 | The three copies of the shared rules diverge | Exchange by diff, in either direction; a framework change to a shared file is offered back to the skeleton and geocal with its test |
+| macOS rots unseen (no regular build) | Best effort only (§0): don't add Linux-only constructs where a portable one costs the same (no GNU-only flags without a compiler check, `std::stacktrace` and `<mdspan>` behind the feature-test macros the rules already use, keep the `osx/` pixi files and `Manifest_osx.yml` in the supplement rather than deleting them). No macOS build is run by this plan; what a first macOS build would need is listed in the release notes as it is noticed |
 | A shared rules file picks up something only gcc 16 has, and breaks the skeleton or geocal (gcc 14) | Keep gcc-16-only features out of `cxx_python_rules/`; framework's own code may use them. The other two's minimums builds catch a slip when the file is offered back |
 
 ---
@@ -895,7 +897,8 @@ wanted (Q2, first half); Lua is kept while affordable (Q5, first part); the inst
 build (Q11); `ABCMeta` is removed (Q10); the RT interface files are source (Q12); commits are allowed for this
 plan's work, with a stop at each phase end.
 
-**Answered 2026-11-10, third round** (recorded in §0): versions and branch names (Q2, first half).
+**Answered 2026-11-10, third round** (recorded in §0): versions and branch names (Q2, first half); the recipe's
+version and the old tag stay as they are; macOS is best effort (Q3, second half).
 
 **Answered 2026-11-10, second round** (recorded in §0): gcc 16 is the floor (Q3, first half); no archives need
 to stay loadable, so no corpus from MUSES runs and no shim for old shelves (Q8, Q9); Lua is not in the conda
@@ -916,10 +919,7 @@ package (Q16), not in the Python bindings (Q17), and may lag, compile-only (Q18)
 *Scope and policy*
 
 * **Q2 (rest).** Which of F0 step 9's bug fixes are backported to `maintain_8.0` (proposal: the archive write
-  errors and the token leak; the rest only on request)? And does the conda recipe's version stay a date
-  (`20260902`) or follow CMake's?
-* **Q3 (second half).** Is macOS still a target (`Manifest_osx.yml`, the `osx/` pixi files)? With a gcc 16 floor
-  and `std::mdspan`, a macOS build would need a libc++ that has `<mdspan>`.
+  errors and the token leak; the rest only on request)?
 * **Q4.** FT exit criteria: are geocal's targets (C++ tests ≥ 80%, every serializable class round-trips, every
   wrapped class touched from Python) right here, given the long tests and the ABSCO dependence? To be proposed
   again with numbers after FT1.
@@ -1059,4 +1059,5 @@ the holder type in F4.
 | 2026-11-10 | Maintainer's answers | §0. Lua kept (cost measured, §15); RT interface generator traced to `ae76592f`; `ABCMeta` removed downstream; framework a peer of the skeleton and geocal; commits allowed for this plan, stop at each phase end |
 | 2026-11-10 | Maintainer's answers, second round | §0: gcc 16 floor (no minimums build; `std::mdspan`, §7); Lua compile-only, not in conda or Python, may lag (§15.6); no archive has to stay loadable (golden files are a change detector) |
 | 2026-11-10 | Versions and branches decided | 8.0.0 is current; `maintain_8.0`; branch renamed to `develop_9_0` (local), to become 9.0.0; `pyproject.toml` replaces `setup.py` with CMake's version |
+| 2026-11-10 | Third round, continued | Recipe version and tag `v1.09` left as they are; macOS best effort, drives nothing |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
