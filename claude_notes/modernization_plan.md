@@ -39,6 +39,7 @@ Companion documents:
 | Build without Boost.Serialization (seventh round, 2026-11-10) | **Dropped.** Delete the `FP_HAVE_BOOST_SERIALIZATION` guards |
 | `mdspan` extent (seventh round) | **Tiers A, B and C** (§7): the Python boundary, the C and Fortran boundary, and the narrow data interfaces as planned work, not only when a file happens to be touched. Tier D (the numerical API) stays out |
 | `namespace std` overloads in `auto_derivative.h` (seventh round) | **Document and leave.** The maintainer's understanding is that Blitz needs them there to find the functions |
+| Formatting and lint rules (eighth round, 2026-11-10) | **The same rules as the skeleton and geocal**: their `.clang-format` (the two copies differ only in comments) and the skeleton's `.clang-tidy` check set (geocal's is the same file with fewer checks switched on so far), not a framework variant. **Neither is applied to `thirdparty/`** |
 | Python tests and install (seventh round) | Keep as they are: tests run against the installed package, no editable install |
 | RT interface generator (seventh round) | Undecided, on purpose: come back to it in F1 with the two-way trial (Q19) |
 | Threading (fourth round) | **Not a goal.** The RT codes are not thread-safe (checked, §5 F8), so there is little use for threads in framework. Do what is cheap in passing; nothing more |
@@ -110,7 +111,7 @@ starting point; any of them can be reopened if framework's case differs (Lua alr
 | Arrays | Blitz stays; `mdspan` behind the rules' alias header at interfaces that pass a buffer, including column-major. **For framework the alias points at `std::mdspan`** (§7); the skeleton and geocal use the Kokkos snapshot |
 | Tests | Boost.Test stays |
 | Stack trace | `std::stacktrace`, Boost.Stacktrace fallback; the vendored `boost/backtrace` goes |
-| Formatting and lint | clang-format with the shared `.clang-format`; clang-tidy checks taken one at a time |
+| Formatting and lint | clang-format with the shared `.clang-format`; the shared `.clang-tidy`, its checks taken one at a time; `thirdparty/` excluded from both (§0) |
 | CI | None added (§0: JPL's CI through the supplement is used). `script/ci_local.sh` is a script for running the checks by hand |
 | Names | `swig_rules/` → `cxx_python_rules/`, `refractor.framework_swig` → `refractor.framework_cxx._bindings`, `swig_shelve.py` → `cxx_shelve.py` |
 | Sqlite shelve | Deprecated; only `.xml` and `.bin` going forward |
@@ -411,10 +412,14 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    Third-party headers as `SYSTEM`. `-Wold-style-cast` (305 sites) and `-Wconversion` will be the expensive
    ones; geocal skipped the cast rewrite, so decide per flag. The generated RT interfaces are
    source now (§6.6): fix their 2,690 `-Wignored-qualifiers` by script.
-4. **clang-format**, as its own commits: the shared `.clang-format`, a `.clang-format-ignore` (`thirdparty/`, upstream copies in the rules library), `format` and
-   `format-check` targets. 411 files have tabs today, so this touches nearly everything: do it when no other
+4. **clang-format**, as its own commits: the shared `.clang-format` copied from `../cxx-python-skeleton` with its options unchanged (§0), a `.clang-format-ignore` (`thirdparty/**`, `bindings/**`, `lib/Support/boost/**` until step 6 deletes it, upstream copies in the rules library), `format` and
+   `format-check` targets that take their file list from `lib/`, `bindings/python/` hand-written sources and `test/` only, so `thirdparty/` is left out twice: by the list and by the ignore file. Check with `git diff --stat -- thirdparty` that the format commit touches nothing there. 411 files have tabs today, so this touches nearly everything: do it when no other
    branch is open.
-5. **Mechanical idiom fixes with clang-tidy**, one directory per commit, measured scope from the evaluation:
+5. **Mechanical idiom fixes with clang-tidy**, one directory per commit, measured scope from the evaluation.
+   The `.clang-tidy` is the skeleton's (§0): its check list is the target, and a check is switched on here once
+   the code is clean for it, as geocal does; no check is added that the skeleton lacks without asking. Only
+   `HeaderFilterRegex` and `ExcludeHeaderFilterRegex` are framework's own (`lib/` in; `thirdparty/`, `bindings/`
+   and `lib/Support/boost/` out), and `script/run_clang_tidy.sh` never passes a `thirdparty/` file. Order:
    `modernize-use-override` (about 2,000 sites; do this **first**, it is what turns §4.2-style bugs into compile
    errors), `use-equals-default` (243 empty destructors), `use-nullptr` (27), `use-using` (214), `use-noexcept`,
    `make-shared` with `MakeSmartPtrFunction: boost::make_shared` (336 `new` sites; carries over unchanged to
@@ -1132,6 +1137,7 @@ the holder type in F4.
 | 2026-11-10 | Seventh round | Serialization guards to be deleted; `mdspan` Tiers A to C planned; `namespace std` overloads documented and left; Python test and install style unchanged; generator choice deferred to F1 |
 | 2026-11-10 | Sixth round | `.travis.yml` to be deleted; luabind recipe moves to the supplement; a VLIDORT conda recipe is to be created (it is built from `thirdparty/` today, which also explains the missing `vlidort_pars_m.mod`) |
 | 2026-11-10 | Fifth round | `thirdparty/` stays (staleness check in F0, no testing); old build files to be removed in F1; `claude_notes/*.html` ignored |
+| 2026-11-10 | Eighth round | clang-format and clang-tidy use the skeleton's and geocal's rules unchanged; `thirdparty/` excluded from both (§0, F1 steps 4 and 5) |
 | 2026-11-10 | Fourth round | Backports wait for the FT/F0 bug list; geocal's test goals as the start; no CI; `env/`; threading not a goal (RT codes checked: not reentrant, F8) |
 | 2026-11-10 | Generator run | LIDORT/VLIDORT/Spurr scripts work on Python 3.13 with three start-up workarounds; 18 of 24 files identical, 6 differ by listed hand edits only; 2stream and first order scripts broken. §6.6 rewritten, Q19 restated |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
