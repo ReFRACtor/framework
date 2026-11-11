@@ -41,6 +41,7 @@ Companion documents:
 | `mdspan` extent (seventh round) | **Tiers A, B and C** (§7): the Python boundary, the C and Fortran boundary, and the narrow data interfaces as planned work, not only when a file happens to be touched. Tier D (the numerical API) stays out |
 | `namespace std` overloads in `auto_derivative.h` (seventh round) | **Document and leave.** The maintainer's understanding is that Blitz needs them there to find the functions |
 | Formatting and lint rules (eighth round, 2026-11-10) | **The same rules as the skeleton and geocal**: their `.clang-format` (the two copies differ only in comments) and the skeleton's `.clang-tidy` check set (geocal's is the same file with fewer checks switched on so far), not a framework variant. **Neither is applied to `thirdparty/`** |
+| F4 and F5 (ninth round, 2026-11-10) | **In order, on `develop_9_0`, no side branch.** It is fine for things to be broken on the development branch for a while, as long as they get fixed |
 | Python tests and install (seventh round) | Keep as they are: tests run against the installed package, no editable install |
 | RT interface generator (seventh round) | Undecided, on purpose: come back to it in F1 with the two-way trial (Q19) |
 | Threading (fourth round) | **Not a goal.** The RT codes are not thread-safe (checked, §5 F8), so there is little use for threads in framework. Do what is cheap in passing; nothing more |
@@ -195,9 +196,9 @@ tests are the only tests, and after F5 the Python tests are the only proof the b
 Order within the table follows the skeleton's working order (geocal plan §0.1): S0 → ST → S1 → S2 → S3 → S5
 (samples) → S4 → S6 → S7. **F4 and F5 are rehearsed together on a throwaway branch before either is done for
 real** (F5 step 0), so the broken window on `develop_9_0` is as short as it can be. The skeleton's window was one
-day; with 302 `.i` files this one is the largest risk in the plan. **Proposed (Q20, for the maintainer to
-decide):** do F4 and F5 on a side branch and merge them into `develop_9_0` together, so `develop_9_0` never has
-broken bindings; F4 is still reviewed as its own phase, on that branch.
+day; with 302 `.i` files this one is the largest risk in the plan. **Decided (§0): F4 and F5 are done in
+order on `develop_9_0`, no side branch.** The bindings being broken in between is acceptable on a development
+branch, as long as F5 fixes them.
 
 **How each phase runs** (as geocal §5): record a baseline before starting (test counts, coverage, warnings, lint
 findings, API snapshot, golden comparison, and the timing and numerical baselines of F0 step 8) and add known bugs as strict `xfail` tests; write down the intended
@@ -570,8 +571,8 @@ Python subclass objects exist; **the F5 rehearsal (F5 step 0) has shown the bind
    unexpected; examine it, though it is not forbidden), **the 30 test files that read the `.bin.gz` fixtures still pass unchanged**, ASan
    clean. The SWIG targets are off (`BUILD_PYTHON_BINDING=OFF`); `check_all.sh` runs in a C++-only mode.
 
-Nothing else lands on `develop_9_0` between F4 and F5. If Q20 is accepted, F4 and F5 are both on a side branch,
-F4 is reviewed there, and `develop_9_0` gets them in one merge. Either way, don't install an F4 build into an
+Nothing else lands on `develop_9_0` between F4 and F5. Both are done on `develop_9_0` itself (§0: no side
+branch). Don't install an F4 build into an
 environment whose SWIG module comes from another build: `_swig_wrap.so` then fails at import with an undefined
 `FullPhysics::` symbol (`AGENTS.md`). Use a build directory with its own prefix, or remove `framework_swig/`
 from the prefix first.
@@ -1060,6 +1061,9 @@ version and the old tag stay as they are; macOS is best effort (Q3, second half)
 to stay loadable, so no corpus from MUSES runs and no shim for old shelves (Q8, Q9); Lua is not in the conda
 package (Q16), not in the Python bindings (Q17), and may lag, compile-only (Q18).
 
+**Answered 2026-11-10, ninth round** (recorded in §0): F4 and F5 in order on `develop_9_0`, no side branch
+(Q20).
+
 **Still open.** Each needs an answer from the maintainer, or a measurement the plan names. None blocks FT.
 
 * **Q19 (measured 2026-11-10, §6.6; choice still open).** For the LIDORT, VLIDORT and Spurr interface files,
@@ -1073,12 +1077,6 @@ package (Q16), not in the Python bindings (Q17), and may lag, compile-only (Q18)
   the LIDORT types file and compare. Until then (a). Also to decide: whether the generator's three start-up
   problems (uninstallable `fparser`, `six`, `numpy.distutils`) and the two broken scripts are worth fixing in
   that repository.
-
-* **Q20 (proposed 2026-11-10).** Do F4 and F5 on a side branch and merge them into `develop_9_0` together?
-  Then `develop_9_0` always has working Python bindings, the length of the conversion stops being a risk to
-  the branch, and the stale-SWIG-module hazard in a shared environment goes away. F4 is still reviewed as
-  its own phase, on the side branch. Against: one more branch, and the review of F4 is of a branch that
-  isn't merged yet. Until answered, the plan stands as written (F4 merged, then F5).
 
 *What can be deleted*
 
@@ -1203,6 +1201,7 @@ The aim is only that this code could be brought back into use one day, which may
 | 2026-11-10 | Fifth round | `thirdparty/` stays (staleness check in F0, no testing); old build files to be removed in F1; `claude_notes/*.html` ignored |
 | 2026-11-10 | Eighth round | clang-format and clang-tidy use the skeleton's and geocal's rules unchanged; `thirdparty/` excluded from both (§0, F1 steps 4 and 5) |
 | 2026-11-10 | Review of the plan by a later session (§1 rule 7) | A pre-FT slice of F0 (environment, VLIDORT fix, coverage option; FT0); F0 step 10 before step 9; fixture scripts run under SWIG in F0 step 6; timing and numerical baselines (F0 step 8); FT's bugs sized into F0 step 9; clang against libstdc++ 16 checked first; FT3(d) list frozen before the `.i` files go; documentation step F5 10a; Q20 (F4 and F5 on a side branch) proposed; stale references corrected |
+| 2026-11-10 | Ninth round | Q20 answered: F4 then F5 on `develop_9_0`, no side branch; a broken state in between is acceptable |
 | 2026-11-10 | Fourth round | Backports wait for the FT/F0 bug list; geocal's test goals as the start; no CI; `env/`; threading not a goal (RT codes checked: not reentrant, F8) |
 | 2026-11-10 | Generator run | LIDORT/VLIDORT/Spurr scripts work on Python 3.13 with three start-up workarounds; 18 of 24 files identical, 6 differ by listed hand edits only; 2stream and first order scripts broken. §6.6 rewritten, Q19 restated |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
