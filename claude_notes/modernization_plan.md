@@ -1,9 +1,10 @@
 # ReFRACtor framework: modernization plan (first pass)
 
-**Date:** 2026-11-10. **Branch:** `develop_9_0` (at `0521a2dd`, the same commit as `master`; nothing has started).
+**Date:** 2026-11-10. **Branch:** `develop_9_0` (cut from `master` at `0521a2dd`; the commits since then are this plan and the notes only).
 **Status:** first pass, with the maintainer's answers of 2026-11-10 applied (§0). **No code has been changed.**
 geocal finishes first; this plan is updated from what geocal finds (§13 says what to re-read). §12 lists the
-questions still open. Work starts with Phase FT when the maintainer says so.
+questions still open. Work starts with the short pre-FT slice of F0 (FT0) and then Phase FT, when the maintainer
+says so.
 
 Companion documents:
 
@@ -63,7 +64,7 @@ clang-format and clang-tidy, a checked test suite, and environment and packaging
 
 **Not goals** (decided for the skeleton and geocal, and they hold here with more force):
 
-* Replacing Blitz as the numerical array type. `ArrayAd` and `AutoDerivative` are built on it (§7.4).
+* Replacing Blitz as the numerical array type. `ArrayAd` and `AutoDerivative` are built on it (§7.5).
 * Replacing Boost.Serialization or Boost.Test.
 * Replacing GSL. This differs from geocal: GSL is the core of the solvers here (412 uses in 26 files).
 * Moving off CMake.
@@ -184,16 +185,22 @@ Read from the copy installed in `../muses-env` (`refractor/muses`, `muses_py_fm`
 | *Review 3* | Boundaries: I/O errors, environments, copies, imports | | |
 | **F8** | Later and optional | | |
 
+**Before FT, a slice of F0.** FT needs a few things this plan first put in F0, so they are done first (listed in
+FT0): the environment additions, the VLIDORT fix (a new build directory can't be built without it) and the
+coverage option. The rest of F0 follows FT.
+
 FT comes first at the maintainer's request for geocal, and for the same reason here: during F4 and F5 the C++
 tests are the only tests, and after F5 the Python tests are the only proof the bindings match the old ones.
 
 Order within the table follows the skeleton's working order (geocal plan §0.1): S0 → ST → S1 → S2 → S3 → S5
 (samples) → S4 → S6 → S7. **F4 and F5 are rehearsed together on a throwaway branch before either is done for
 real** (F5 step 0), so the broken window on `develop_9_0` is as short as it can be. The skeleton's window was one
-day; with 302 `.i` files this one is the largest risk in the plan.
+day; with 302 `.i` files this one is the largest risk in the plan. **Proposed (Q20, for the maintainer to
+decide):** do F4 and F5 on a side branch and merge them into `develop_9_0` together, so `develop_9_0` never has
+broken bindings; F4 is still reviewed as its own phase, on that branch.
 
 **How each phase runs** (as geocal §5): record a baseline before starting (test counts, coverage, warnings, lint
-findings, API snapshot, golden comparison) and add known bugs as strict `xfail` tests; write down the intended
+findings, API snapshot, golden comparison, and the timing and numerical baselines of F0 step 8) and add known bugs as strict `xfail` tests; write down the intended
 behavior changes; at the end the API snapshot and golden comparison differ only by those, each recorded in
 `RELEASE_NOTES_9.0.md`; `script/check_all.sh` over the configured builds; a phase doesn't lower C++ coverage.
 
@@ -209,6 +216,16 @@ whose header wasn't included). Nobody knows framework's numbers yet.
 
 **FT0. Fix what blocks measuring.**
 
+* **The pre-FT slice of F0**, done here because FT can't run without it:
+  * the environment additions of F0 step 2 (`gcovr`, `pytest-cov`, `clang-tools`, through the supplement's
+    `make update-lock`);
+  * the VLIDORT fix of F0 step 2: at least `FindVlidort` refusing a library without its `.mod` files, better
+    the `vlidort` package. Without it only the first build directory made in an environment builds: on
+    2026-11-10 the Release directory failed this way after the Debug one had installed, and the coverage
+    build is one more new directory;
+  * the `REFRACTOR_COVERAGE` option of F0 step 4 (FT1).
+
+  Nothing else of F0 moves: the C++23 switch, the rules copy and the bug fixes stay after FT.
 * A clean build from the supplement's committed lock, then run everything once and record it: `ninja test_all`,
   `ninja all_test` with the full ABSCO tables, and the long tests (`L2_FP_LONG_CHECK`). Record which tests fail or
   are skipped today, and why. The build directories hold no ctest results now.
@@ -235,7 +252,7 @@ to delete are in Q5 (`atmosphere_legacy`, `old_constant.h`, unused solvers and t
 F3 to F5 change.
 
 * (a) **One instance of every serializable class** in a table (geocal's `serialize_all_instances`): write, read
-  back, compare, and print. The same table feeds the golden archives in F0 step 5. Entries can be built from the
+  back, compare, and print. The same table feeds the golden archives in F0 step 6. Entries can be built from the
   existing serialized configuration fixtures, which already hold a full object graph.
 * (b) **Printing every class**: `print_to_string` is non-empty and names the class. This test would have caught
   the four `print` overrides that don't override (evaluation §4.2), and it catches the `"blah"` bug with a
@@ -244,7 +261,9 @@ F3 to F5 change.
   from a state-vector update: one helper (geocal's `derivative_test_support.h`), applied through the table.
 * (d) **A Python smoke test for every wrapped class**: construct (from the table, through a serialized instance
   where the constructor is awkward), `str()`, pickle round trip, and every `%python_attribute` read once. Generated
-  from the `.i` files, so the list can't go stale. Its recorded result is the F5 target.
+  from the `.i` files, so the list can't go stale. Its recorded result is the F5 target. F5 deletes the `.i`
+  files: before that (F5 step 10) the list is frozen as a committed file, and from then on it is checked against
+  the module's contents (`test_every_class_registered`).
 * (e) **Every director**: for each of the 51 director classes, a Python subclass that overrides each virtual, is
   called from C++, raises through C++, is pickled, and is kept alive by C++ after Python drops it. The 20 bases
   refractor-muses subclasses come first.
@@ -272,7 +291,8 @@ for refractor-muses is seen without running refractor-muses.
 
 **FT7. Failure paths.** Bad arguments from Python (wrong type, `None`, wrong array rank), files that can't be
 opened or written, truncated archives, out-of-range indices. Bugs found are recorded for F0 step 9 with strict
-`xfail` tests, not fixed silently.
+`xfail` tests, not fixed silently. Expect many: geocal's FT found about 100. F0 step 9 is sized from FT8's
+list, not from the table of bugs known today.
 
 **FT8. Re-measure and record.** Exit criteria: geocal's, as the starting point (§0); FT1's numbers and the
 experience of FT3 to FT5 decide whether each is reasonable here, and any change is proposed to the maintainer
@@ -296,8 +316,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      (evaluation §4.1). This belongs on `master` too.
    * Take the sqlite shelve `FutureWarning` from the skeleton's `cxx_shelve.py.sample` and list framework's `.db`
      uses (`python/test/swig_shelve_test.py` is the only one found so far).
-2. **Environment.** Recreate the build environment from the supplement's committed lock, so the baseline matches
-   what the files describe. Add to the supplement (`linux/pixi.toml`, then `make update-lock`, then
+2. **Environment.** (The package additions and the VLIDORT fix are done before FT, see FT0.) Recreate the build
+   environment from the supplement's committed lock, so the baseline matches what the files describe. Add to the supplement (`linux/pixi.toml`, then `make update-lock`, then
    `touch ../muses-env`; and `muses-package/refractor-development-tools/recipe.yaml`): `clang-tools`, `gcovr`,
    `pytest-cov` now; `nanobind` in F5 (no `mdspan` package: `std::mdspan`, §7). Keep SWIG and doxygen until F5.
    * **No minimums environment** (§0): the supplement's lock, gcc 16, is the floor. Keep **a canary** (newest of
@@ -334,12 +354,16 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    `-std` flag: until F5, keep out of SWIG-parsed headers what SWIG can't read (defaulted `operator<=>`, `requires`
    clauses, `consteval`, `using enum`; re-test with SWIG 4.5). Replace the global `-Wno-deprecated-declarations`
    (there for luabind's `auto_ptr`) by treating luabind's headers as system headers, and see what Boost, HDF5 2.2
-   and the standard library then report. The Lua compile check is C++23 too (luabind itself compiles as C++23
+   and the standard library then report. `CMAKE_CXX_EXTENSIONS OFF` moves gcc from `gnu++` to ISO mode, where
+   floating-point contraction is off by default (`-ffp-contract=off` instead of `fast`): no effect on the
+   default build (`-march=nocona` has no FMA), but `ReleaseFast` (`-march=native`) can change in the last
+   digits. Compare step 8's numerical baseline in both build types before and after, and set `-ffp-contract`
+   explicitly if the old numbers are wanted. The Lua compile check is C++23 too (luabind itself compiles as C++23
    with gcc 16, §15).
 4. **CMake baseline.** Raise `cmake_minimum_required` (the skeleton uses 3.27), export
    `compile_commands.json`, drop the forced compiler IDs, and add options: `REFRACTOR_SANITIZERS`
    (ASan and UBSan; check the flags really are on the compile lines, and drop `-DBZ_DEBUG` with UBSan as the
-   skeleton does), `REFRACTOR_COVERAGE`, `REFRACTOR_WERROR`, and `-D_GLIBCXX_ASSERTIONS` in Debug. Check what a
+   skeleton does), `REFRACTOR_COVERAGE` (already added before FT, FT0), `REFRACTOR_WERROR`, and `-D_GLIBCXX_ASSERTIONS` in Debug. Check what a
    Debug build really gets: in geocal, conda's activation left `-DNDEBUG` in `CPPFLAGS`. Here the flags come from
    `DEBUG_CXXFLAGS` and the build log shows `-DBZ_DEBUG`; confirm there is no `-DNDEBUG`. Deeper CMake cleanup
    is F1 step 9.
@@ -347,7 +371,10 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    recorded baseline, tests, golden check, format check, lint; one summary), `script/api_snapshot.py` (every
    Python class, signature, docstring, property), `script/run_clang_tidy.sh`, `script/ci_local.sh` with
    framework's configurations (default, canary, sanitizers, clang with conda's libstdc++, style, Lua compile). Break
-   a test on purpose once and see `check_all.sh` fail.
+   a test on purpose once and see `check_all.sh` fail. **Check clang first, on one file:** the skeleton and
+   geocal run clang and clang-tidy against gcc 14's libstdc++; framework's floor is gcc 16, where nobody has
+   tried them. If the environment's clang can't parse libstdc++ 16 in C++23 mode, find the clang version that
+   can before building the lint and clang configurations on it.
 6. **Golden archives, as a change detector.** Nothing has to stay loadable (§0), so this is not a compatibility
    gate. Its job is to make sure an archive never changes *unnoticed*: an unintended change in what is written
    is usually a bug (a member dropped, an order changed, a tracking change), and the round-trip tests alone
@@ -361,14 +388,32 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      bindings can still write them (binary archives can't be compared across platforms or inspected);
    * shelves holding Python subclass objects (director serialization), written with the SWIG bindings;
    * one `.json` shelf of a C++ object (the skeleton's decision 13 found framework's test of one).
+   * **Run the fixture scripts now** (`test/unit/serialization/serialize_config_fixtures.py` and the two
+     others; last changed in 2022 and 2023, and nothing runs them): regenerate the configuration fixtures
+     with the SWIG build into a scratch directory and compare with the committed `.bin.gz` files (as XML,
+     since binary can differ harmlessly). F5 step 9 uses the same regeneration as its end-to-end proof, which
+     means nothing unless it reproduces the fixtures today. If it doesn't, find out why (script rot, a class
+     that changed since) and either repair the scripts or commit fresh fixtures, so F5 has a true reference.
 
    No archives from MUSES runs: none need to be kept (§0).
 7. **No build without serialization** (§0). Delete framework's `FP_HAVE_BOOST_SERIALIZATION` guards (253
    lines in `lib/` name the macro) by script, keeping the guarded code; one commit, golden archives unchanged.
    The shared rules files keep their own guard, since the skeleton and geocal still support the build without
    serialization; framework always defines it.
-8. **Record the SWIG-era Python results** (API snapshot, FT3(d) to (h), FT6): the F5 acceptance target.
-9. **Fix the known bugs**, one commit each, each with a test that failed first.
+8. **Record the SWIG-era Python results** (API snapshot, FT3(d) to (h), FT6): the F5 acceptance target. Two
+   more baselines are recorded here, both compared at the end of every later phase:
+   * **Timing.** The existing timing tests (`L2_FP_TIMING_CHECK`), plus one forward model with Jacobians from
+     a serialized configuration fixture run from C++, the same from Python, and a loop of cheap Python calls
+     (property reads, small array arguments) for the binding overhead. Release build, best of several runs.
+     `std::shared_ptr`, stack traces in exceptions, the nanobind casters and the checked Fortran views can
+     each move these; a slowdown is reported with its cause, not hidden in a phase's diff.
+   * **Numbers.** Radiances and Jacobians of each configuration fixture written to a file and compared with
+     a tight tolerance (and the reason recorded when the last digits move). The golden archives see what is
+     serialized, not what is computed, and `test/full/` has one case (`sample`).
+9. **Fix the known bugs**, one commit each, each with a test that failed first. **Done after step 10**: several
+   of the fixes arrive with the rules copy, and the rest are ported onto it. The table below is what was known
+   before FT; the bugs FT finds (FT8's list, each with its `xfail` test) are fixed here too, so this step's
+   size is known only after FT.
 
    | Bug | Source of the fix | framework notes |
    |---|---|---|
@@ -386,8 +431,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
 
    Not here: `None` for a `shared_ptr` argument (F5's audit; add C++ null checks sooner where a crash is
    reported), and the archive-load `chdir` (F5).
-10. **Copy the rules from the skeleton's last SWIG state** (commit `277b657`, as geocal's step 4a), after step 3:
-    it needs C++20. framework's `swig_rules/` is older than geocal's. Diff file by file; framework-only content
+10. **Copy the rules from the skeleton's last SWIG state** (commit `277b657`, as geocal's step 4a), after step 3
+    (it needs C++20) and **before step 9**. framework's `swig_rules/` is older than geocal's. Diff file by file; framework-only content
     (the CMake files, `SWIG_TYPE_TABLE=refractor`, `fp_common.i`'s macros) must survive. Regenerating wrappers is
     automatic here (they aren't committed). Step 9 then ports by hand the later fixes that were made to files
     already converted to `std::shared_ptr` and nanobind.
@@ -398,7 +443,7 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    one file that doesn't), by fixing its registration if that is quick and by commenting the constructor out of
    the registration with a dated note if not; keep the `REGISTER_LUA` blocks through clang-format (check the
    macro blocks format sensibly, or fence them with `// clang-format off`). `LuaCallback`, `LuaState` and
-   `LuabindObject` leave the Python bindings in F5. The vendored Lua and luabind tarballs are replaced by
+   `LuabindObject` leave the Python bindings in F5. The vendored Lua and luabind tarballs are
    left in place (§0: `thirdparty/` stays).
 2. **Delete dead files.** Decided (§0): `environment.yml`, `Dockerfile`, `configure.sh`, `python.sh`,
    `requirements.txt`, `.travis.yml`, `conda_recipe/` (after its luabind recipe has moved to the supplement, F0
@@ -525,7 +570,11 @@ Python subclass objects exist; **the F5 rehearsal (F5 step 0) has shown the bind
    unexpected; examine it, though it is not forbidden), **the 30 test files that read the `.bin.gz` fixtures still pass unchanged**, ASan
    clean. The SWIG targets are off (`BUILD_PYTHON_BINDING=OFF`); `check_all.sh` runs in a C++-only mode.
 
-Nothing else lands on `develop_9_0` between F4 and F5.
+Nothing else lands on `develop_9_0` between F4 and F5. If Q20 is accepted, F4 and F5 are both on a side branch,
+F4 is reviewed there, and `develop_9_0` gets them in one merge. Either way, don't install an F4 build into an
+environment whose SWIG module comes from another build: `_swig_wrap.so` then fails at import with an undefined
+`FullPhysics::` symbol (`AGENTS.md`). Use a build directory with its own prefix, or remove `framework_swig/`
+from the prefix first.
 
 ### Phase F5: nanobind
 
@@ -581,7 +630,12 @@ Details of the design are in §6. Steps:
    serialization agree with the SWIG build.
 10. **Remove SWIG**: the `.i` files, `bindings/python`'s SWIG rules, `fp_common.i`, `doxy2swig.py`,
     `create_python_init.py`, `swig_wrap.tmpl`, the `share/refractor/swig` install, SWIG and its pin from the
-    supplement. Then take the signature-changing clang-tidy checks deferred in F1.
+    supplement. Then take the signature-changing clang-tidy checks deferred in F1. Before the `.i` files go,
+    freeze the FT3(d) class list they generate (FT3(d)).
+10a. **Documentation.** `AGENTS.md` (the SWIG sections: "Working with SWIG Bindings", the `.i` step of "Adding
+    a New Implementation", the build notes that name SWIG, the directory list), the README, and `doc/` (the
+    doxygen configuration for the Python API, `doxygen_python.h`) describe the SWIG build. Rewrite them for
+    the nanobind one in this phase, and run `graphify update .`.
 11. **Acceptance.** FT3(d) to (h) and FT6 match the recorded SWIG results except for the listed API changes; the
     golden archives and shelves load, Python subclass objects included; the whole Python suite under
     AddressSanitizer (a wrong pointer adjustment can return the right answer by luck); the canary
@@ -619,8 +673,10 @@ sources, star imports, the conda package built by the supplement's recipe and te
     supplements of LIDORT, VLIDORT and 2stream keep a `SAVE`d fluorescence table with a loaded flag.
   * File I/O uses fixed Fortran unit numbers. No OpenMP directives anywhere; no `COMMON` blocks.
 
-  The released build takes LIDORT and VLIDORT from conda packages (`muses-vlidort` and others), not from
-  `thirdparty/`; those were not inspected, but the same sources and the same flag reasoning apply. So
+  The released build takes LIDORT, 2stream and first order from conda packages (the supplement's `lidort`
+  recipe and the others), not from `thirdparty/`; those were not inspected, but the same sources and the same
+  flag reasoning apply. VLIDORT is still built from `thirdparty/` until its package exists (§0; `muses-vlidort`
+  is a different package). So
   parallelism stays at the process level. What is done in passing because it is cheap: no new non-const
   statics, the comments of F1 step 11, and the `mutable` caches left as they are.
 * Deducing `this` for `Printable<T>`, after the skeleton does it.
@@ -943,7 +999,9 @@ under SWIG and under nanobind.
 | Old bugs carried through | F0 step 9 first; three review passes |
 | Tests don't cover what is converted | Phase FT, with coverage measured rather than guessed |
 | The auto-derivative core breaks subtly (`namespace std` overloads, `auto` on expressions) | The `namespace std` overloads are left as they are (§0); FT3(c) finite-difference checks over every class |
-| Fortran interop changes numbers | Tier B one driver at a time against regression data; no change to the generated interfaces by default |
+| Fortran interop changes numbers | Tier B one driver at a time against regression data and F0 step 8's numerical baseline; the generated interfaces last, by script (§7.3) |
+| The code gets slower and nobody sees it | F0 step 8's timing baseline, compared at the end of each phase |
+| Numbers change without a serialized object changing | F0 step 8's numerical baseline; the `-ffp-contract` note in F0 step 3 |
 | refractor-muses breaks | Accepted (§0). FT6 contract suite finds the breaks; §9 and the release notes record each with its fix; the recipe's pin moves only with a ported muses |
 | Lua's cost grows (luabind is unmaintained; a third description of every class stays) | Scope cut to compile-only, registrations may lag (§15.6); the stop conditions in §15.4 |
 | The three copies of the shared rules diverge | Exchange by diff, in either direction; a framework change to a shared file is offered back to the skeleton and geocal with its test |
@@ -1015,6 +1073,12 @@ package (Q16), not in the Python bindings (Q17), and may lag, compile-only (Q18)
   the LIDORT types file and compare. Until then (a). Also to decide: whether the generator's three start-up
   problems (uninstallable `fparser`, `six`, `numpy.distutils`) and the two broken scripts are worth fixing in
   that repository.
+
+* **Q20 (proposed 2026-11-10).** Do F4 and F5 on a side branch and merge them into `develop_9_0` together?
+  Then `develop_9_0` always has working Python bindings, the length of the conversion stops being a risk to
+  the branch, and the stale-SWIG-module hazard in a shared environment goes away. F4 is still reviewed as
+  its own phase, on the side branch. Against: one more branch, and the review of F4 is of a branch that
+  isn't merged yet. Until answered, the plan stands as written (F4 merged, then F5).
 
 *What can be deleted*
 
@@ -1102,6 +1166,11 @@ Keep Lua while each of these holds; if one fails, stop and ask rather than spend
 3. (Dropped in the second round: the Lua tests need not pass.)
 4. Keeping the registrations in step costs minutes per class change, not a design constraint on the C++.
 
+### 15.5 What Lua does not block
+
+Nothing in the nanobind, `mdspan`, serialization or tooling work depends on the decision. The one coupling is
+the holder type in F4.
+
 ### 15.6 Scope as decided (second round, 2026-11-10)
 
 The aim is only that this code could be brought back into use one day, which may never happen. So:
@@ -1116,11 +1185,6 @@ The aim is only that this code could be brought back into use one day, which may
   future revival has to redo.
 * The sections above were written before this decision; where they say "tests" or "standing build", this
   section wins.
-
-### 15.5 What Lua does not block
-
-Nothing in the nanobind, `mdspan`, serialization or tooling work depends on the decision. The one coupling is
-the holder type in F4.
 
 ---
 
@@ -1138,6 +1202,7 @@ the holder type in F4.
 | 2026-11-10 | Sixth round | `.travis.yml` to be deleted; luabind recipe moves to the supplement; a VLIDORT conda recipe is to be created (it is built from `thirdparty/` today, which also explains the missing `vlidort_pars_m.mod`) |
 | 2026-11-10 | Fifth round | `thirdparty/` stays (staleness check in F0, no testing); old build files to be removed in F1; `claude_notes/*.html` ignored |
 | 2026-11-10 | Eighth round | clang-format and clang-tidy use the skeleton's and geocal's rules unchanged; `thirdparty/` excluded from both (§0, F1 steps 4 and 5) |
+| 2026-11-10 | Review of the plan by a later session (§1 rule 7) | A pre-FT slice of F0 (environment, VLIDORT fix, coverage option; FT0); F0 step 10 before step 9; fixture scripts run under SWIG in F0 step 6; timing and numerical baselines (F0 step 8); FT's bugs sized into F0 step 9; clang against libstdc++ 16 checked first; FT3(d) list frozen before the `.i` files go; documentation step F5 10a; Q20 (F4 and F5 on a side branch) proposed; stale references corrected |
 | 2026-11-10 | Fourth round | Backports wait for the FT/F0 bug list; geocal's test goals as the start; no CI; `env/`; threading not a goal (RT codes checked: not reentrant, F8) |
 | 2026-11-10 | Generator run | LIDORT/VLIDORT/Spurr scripts work on Python 3.13 with three start-up workarounds; 18 of 24 files identical, 6 differ by listed hand edits only; 2stream and first order scripts broken. §6.6 rewritten, Q19 restated |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
