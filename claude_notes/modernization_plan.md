@@ -381,7 +381,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      `conda_recipe/luabind` moves to the supplement (§0; it is an old-style `meta.yaml` with `build.sh`, the
      supplement's recipes are `recipe.yaml`, so it is converted on the way); or the vendored build repaired; or luabind built by hand as the probe
      did). It compiles the library with `HAVE_LUA`. Run by `ci_local.sh`, reported, not blocking.
-   * Check that the environment's Blitz defines `BZ_THREADSAFE`.
+   * Check that the environment's Blitz defines `BZ_THREADSAFE` (it does: read 2026-11-12, `blitz.h` raises an
+     error without `-pthread`).
    * **`thirdparty/` staleness check** (§0; once, no build): for each vendored piece, compare its version with
      what the conda environment actually provides (LIDORT 3.8, VLIDORT 2.8, 2stream and first order against the
      `muses-*` packages' sources; the Blitz tarball `7bcf9cf` against `libblitz` 1.0.2; Lua 5.2.2 and luabind
@@ -644,11 +645,15 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    `_WITH_SPLIT()`, `FP_BASE_OBJECT_NVP`, `FP_SPLIT_SAVE_LOAD`, applied to the whole tree with
    `script/serialize_macros.py --prefix FP` (the skeleton's estimate: about 640 lines in 260 files;
    `FP_OBSERVER_SERIALIZE` needs the same hand edit as the skeleton's observer macro). In geocal the script
-   changed 292 files (442 places), and what it left needed two macros the skeleton lacks (a base written
-   without a name of its own; a class that instantiates its own `serialize`) and hand edits for a base type
-   with a comma in it. framework has many template bases and already has half a macro layer (`FP_NVP`,
-   `FP_BASE`, `FP_GENERIC_BASE`, `FP_IMPLEMENT`; 658 `FP_IMPLEMENT`/`FP_EXPORT_KEY` lines), so the script is
-   run in dry-run mode over framework first, in the skeleton (its P3), and extended there. Golden archives byte for
+   changed 292 files (442 places) and left a few shapes for hand edits. **Dry run over framework
+   (2026-11-12, `--dry-run --prefix FP lib`, nothing written): 634 changes in 455 files.** It leaves 163
+   lines in 14 files: 152 in the support files that may name Boost, 10 direct `void_cast_register` lines in
+   7 files (the class templates: `array_ad.cc`, `array_ad_with_unit.cc`, `array_with_unit.cc`,
+   `auto_derivative.cc`, `auto_derivative_with_unit.cc`, `linear_interpolate.cc`,
+   `scattering_moment_interpolator.cc`) and one `friend` line (`state_mapping_basis_matrix.h:56`).
+   framework's existing `FP_BASE`, `FP_GENERIC_BASE`, `FP_IMPLEMENT` and observer macros are the layer the
+   skeleton already has, so they stay. The 10 lines get a macro for a template base (skeleton P3) or go on the
+   allow-list. Golden archives byte for
    byte before and after (a macro rewrite should change nothing, so here a difference is a bug). Then `script/check_engine_names.py` with framework's allow-list.
 9. **CMake to targets.** `target_include_directories`, `target_compile_definitions`, `target_link_libraries`
    with imported targets instead of directory-scope settings and `PARENT_SCOPE` lists; `FILE_SET HEADERS` for the
@@ -664,7 +669,7 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
     (`auto_derivative.h`) **stay** (§0): add a comment there saying why (Blitz's math functors call
     `std::sqrt` and the rest by qualified name, so argument-dependent lookup can't find an overload in
     `FullPhysics`), that the standard does not allow it, and that it is deliberate; add the matching
-    clang-tidy suppression (`bugprone-std-namespace-modification`, which `cert-dcl58-cpp` is an alias of) on
+    clang-tidy suppression (`bugprone-std-namespace-modification`; `cert-dcl58-cpp` is the same check) on
     those blocks only. geocal has the same overloads for its `AutoDerivative`, came to the same reason
     ("Blitz calls `std::sqrt` and the like qualified") and did the same, with one NOLINT block.
 11. **"Thread safety:" lines** in class comments, only for the classes that hold statics
@@ -765,7 +770,13 @@ Details of the design are in §6. Steps:
    `%python_export`, expansion of file-local `%define` macros (`%sub_state_virtual_func`, `%array_ad_template`,
    `%map_interpolate_template`), explicit `template<> class X<T>` specializations, nested enums used across
    files (`Pressure::TypePreference`), `%rename`, `%set_output`. Whatever it can't convert it must mark
-   `HAND CONVERT` and count.
+   `HAND CONVERT` and count. **State on 2026-11-12 (skeleton P5):** the converter aborts on framework's
+   files; it turns `%python_attribute_derived` into a plain property whose `_v_<name>` a Python subclass can
+   no longer override, and drops `%rename` (five real uses) with no mark, so silent drops are counted as
+   well as `HAND CONVERT`. No general `%define` expander: the files using the three file-local macros are
+   hand conversions (two are replaced by function templates). Overrides with several arguments where Python
+   changes one in place (`apply_effect(Spectrum&, ...)`, `state_vector_name(..., blitz::Array<std::string, 1>&)`)
+   need a form of the override macro the rules don't have yet (skeleton P6).
 3. **Generate**, keep the pristine output in one commit, then hand-fix: 22 `%extend`, 28 `%pythoncode`, 11
    `%typemap`. The skeleton's hand changes were 92 of 2,327 lines; expect a larger share here.
 4. **Trampolines** for the director classes (50: `LuaCallback` is not bound, §0), with `CXX_PYTHON_RULES_NB_OVERRIDE_REF`
@@ -1055,8 +1066,8 @@ gcc 16, so here `md` is `std`** and no `mdspan` package is needed (checked 2026-
 difference to watch: `std::submdspan` is C++26 and libstdc++ 16 provides it only with `-std=c++26`, while the
 Kokkos snapshot has it in C++23. If `blitz_mdspan.h` or the Tier B code needs sub-views before the move to
 C++26, build them through Blitz (slice the `blitz::Array`, then take the view) or keep Kokkos for that one use.
-Also `blitz_mdspan.h` gives a view of a `blitz::Array` (always `layout_stride` today, corrected 2026-11-12; not `layout_right`, `layout_left`, or
-`layout_stride` for slices) and builds a `blitz::Array` over an `mdspan`'s memory. In C++23 mode index with
+Also `blitz_mdspan.h` gives a view of a `blitz::Array` (always a `layout_stride` view today; corrected
+2026-11-12) and builds a `blitz::Array` over an `mdspan`'s memory. In C++23 mode index with
 `m[i, j]`; inside a Boost.Test macro write `(m[i, j])`.
 
 ### 7.2 Tier A: the Python boundary (required, part of F5)
@@ -1193,16 +1204,18 @@ what the skeleton has today for each item below). Summary:
 | Skeleton step | What it settles | Needed before | Was (first pass) |
 |---|---|---|---|
 | **P0** | The shared rules with gcc 16: `md` as `std::mdspan` behind `__cpp_lib_mdspan` (no `submdspan` in C++23), clang 22 and clang-tidy against libstdc++ 16 | F0 step 5 | new (§7.1) |
-| **P1** | geocal's Phase 1 findings carried back: one `.clang-tidy` again, the two serialization macros geocal added, a test that pins the Blitz copy rule (no defaulted moves) | F1 step 5 | new |
-| **P2** | Blitz serialization when the target is column-major: `load` keeps the target's order, or the class converts | F0 step 9 | item 8 |
-| **P3** | `serialize_macros.py --prefix FP` in dry-run mode over framework, and the shapes it leaves | F1 step 8 | new |
-| **P4** | The CMake reference build at parity: sanitizer, coverage and `-Werror` options, one ctest per suite without the `disabled()` cases, per test case run directories, stubs | FT0, F0 step 4 | item 9 |
-| **P5** | The converter: tests for it (it has none), a dry run over the 302 `.i` files with the `HAND CONVERT` count, then framework's macros; the RT interface `.i` files must convert with no hand work | F5 step 0 | item 1 |
-| **P6** | Director shapes: `Observer<shared_ptr<T>>` and `Observer<vector<shared_ptr<T>>>`, a class template with virtuals, a director deep in a virtual diamond, a pure virtual property | F5 step 0 | items 2, 3 |
-| **P7** | A class-template family over rank bound from one function template; a minimal auto-derivative type and the decision on `blitz::Array<AutoDerivative<double>, N>` (geocal has the same types) | F5 step 0 | items 4, 5 |
-| **P8** | Python-side contracts: the `ABCMeta` conflict pinned, a Python mixin as a second base with pickle and deep copy, `None` where C++ accepts null, keyword names, `isinstance` | FT6 | items 6, 7 |
-| **P9** | `fortran_view` and `fortran_copy`: checked `layout_left` views, and whether they are shared | F6 | item 10 |
+| **P1** | geocal's Phase 1 findings carried back: one `.clang-tidy` again, the two serialization macros geocal added, a test that pins the Blitz copy rule (only a deep copy is safe) | F1 step 5 | new |
+| **P2** | Blitz serialization: a sample of framework's convention for column-major members (load row-major, the class converts), and the two element types framework serializes that the skeleton's type list rejects (`char`, a class type) | F0 step 9 | item 8 |
+| **P3** | `serialize_macros.py`: tests for the script and one decision (a base macro for template bases). **The dry run over framework is done** (the reviewer, 2026-11-12): 634 changes in 455 files, 11 lines left for hand work | F1 step 8 | new |
+| **P4** | The CMake reference build's options: coverage first, then sanitizers, `-Werror`, debug flags under conda, stubs | FT1 (coverage), F0 step 4 | item 9 |
+| **P5** | The converter. **It aborts on framework's files today** (10 of 302 raise, then an unknown base class stops the rest) and silently mis-converts `_derived` attributes and `%rename`. First make it survive and report per file, then tests, then framework's macros; the RT interface `.i` files must convert with no hand work | F5 step 0 (step 1 as early as possible) | item 1 |
+| **P6** | Director shapes: `Observer<shared_ptr<T>>` and `Observer<vector<shared_ptr<T>>>`, a class template with virtuals, a director deep in a virtual diamond, a pure virtual property, a virtual with several arguments whose override changes one in place | F5 step 0 | items 2, 3, new |
+| **P7** | A class-template family over rank bound from one function template; a minimal auto-derivative type and the decision on `blitz::Array<AutoDerivative<double>, N>`; `blitz::Array<std::string, N>` | F5 step 0 | items 4, 5 |
+| **P8** | Python-side contracts under nanobind: the `ABCMeta` conflict pinned, a Python mixin as a second base with pickle and deep copy, `None` where C++ accepts null, `isinstance` | F5 step 11 (FT6 is written against SWIG and doesn't wait) | items 6, 7 |
+| **P9** | `fortran_view` and `fortran_copy`: checked `layout_left` views (new construction: `blitz_mdspan.h` only makes `layout_stride` views today), and whether they are shared | F6 | item 10 |
 | (measurement) | About 300 synthetic binding files: build time, module size, import and stub time | F5 step 0 | new (§6.8) |
+
+Nothing in the skeleton is needed by FT0. Each step there says what framework does if it isn't done in time.
 
 **Moved out of the skeleton:** the luabind probe (first-pass item 11: `std::shared_ptr` holders with
 `enable_shared_from_this` on a virtual base). It needs Lua and luabind, which the skeleton doesn't have and
@@ -1210,7 +1223,11 @@ shouldn't gain. It is a twenty-line standalone program built in the Lua compile-
 and it still decides F4 step 4.
 
 **The dry runs (P3, P5) read framework's tree and change nothing in it.** They are the cheapest early
-measurement in this plan: they size F1 step 8 and F5 before either starts.
+measurement in this plan. P3's is done and sizes F1 step 8 (small). P5's can't be made until the converter
+survives framework's files, which is why its first step is wanted early.
+
+**Also out of the skeleton** (review of 2026-11-12): one ctest per suite and the per test case directories.
+framework already has the first, and takes the second from geocal directly (FT0).
 
 ---
 
@@ -1298,7 +1315,8 @@ Each sync ends with a dated note here saying what changed in this plan.
 
 ### 13.1 Sync of 2026-11-12
 
-geocal on that day: Phase T complete (2026-11-10), Phase 0 done, Phase 1 done except `-Wsign-conversion`, a
+geocal on that day: Phase T complete (2026-11-10), Phase 0 done, Phase 1 done (`-Wsign-conversion` was adopted
+later the same day, §13.2), a
 new "Before Phase 2" step (bug triage, manual sanitizer and clang builds, the first backports), and its record
 split into `modernization_progress_log.md`. Phases 2 to 8 not started, so nothing new yet for F2 to F7. Read:
 that log in full, the plan's "Current state and open items", Phase 0, Phase 1 and "Before Phase 2", and the
@@ -1311,7 +1329,7 @@ diff of the rest against 2026-11-10.
 | §1 | Rule 8 (a recorded bug needs an owner) and rule 9 (plan and progress log are two files) |
 | FT | geocal's final numbers (88.9%, about 40 bugs fixed and about 40 recorded, not "about 100"). FT0: baseline in Debug too; `disabled()` tests run under ctest's `--run_test=<suite>` (three places here); where tests run and what they write; BLAS threads; time each suite |
 | F0 step 4, 5, 6 | Options copied from the skeleton's CMake build; what the first sanitizer run found in geocal; golden files generated once under the sanitizer build, BLAS-dependent entries |
-| F0 step 9 | **The Blitz serialization row**: framework's `load` scrambles a column-major target (read, not run), and the skeleton's fix as it stands is not the answer here, because a member Fortran reads must stay column-major. Settled in the skeleton first (P2). Also: a protected copy constructor that starts unregistered as the alternative to deleting a copy that is used; a list of fixed bugs kept from the first fix, for the backport choice |
+| F0 step 9 | The Blitz serialization row (**its first version here was wrong and is corrected, §13.2**); a protected copy constructor that starts unregistered as the alternative to deleting a copy that is used; fixes recorded in the bug list from the first one, for the backport choice |
 | F0 step 9a | New: triage of the bugs still recorded when step 9 ends, and when backports are cheapest |
 | F1 step 3 | "geocal skipped the cast rewrite" was wrong by now: it did `-Wold-style-cast`. What each flag found; `[[maybe_unused]]` against framework's `UNUSED()` macro; parameter names become keywords in F5 |
 | F1 step 5 | geocal's `.clang-tidy` deviations and its way of running the fixes; `prefer-member-initializer` dropped from the list; the Blitz copy rule (`AllowMissingMoveFunctions`); `make-shared` moved to F4 step 1a (the check doesn't see `boost::shared_ptr`); `avoid-c-arrays` waits for F5; `EXTRACT_ANON_NSPACES` |
@@ -1319,8 +1337,8 @@ diff of the rest against 2026-11-10.
 | F2, F4 | `M_PI`, `starts_with`; the `boost::regex` crash geocal met; step 1a |
 | §11 | Rewritten: the skeleton now has a plan for this work (P0 to P9); the luabind probe moved to framework |
 
-**Proposed, and accepted by the maintainer on 2026-11-12** (§0, tenth round; each follows a decision geocal's
-maintainer made the same day):
+**Proposed, and accepted by the maintainer on 2026-11-12** (§0, tenth round; items 2 and 3 follow decisions
+geocal's maintainer made the same day, item 1 follows what geocal's work found on 2026-11-11):
 
 1. **`.clang-tidy`:** §0 (eighth round) says the skeleton's check set unchanged. geocal's file now departs
    from it with reasons (F1 step 5). Proposal: framework takes geocal's settings where the reason holds, and
@@ -1334,6 +1352,37 @@ Not taken from geocal, on purpose: "all bug fixes are backported" (framework's b
 bug list, §0); the build without Boost.Serialization (dropped here, §0); the minimums build (gcc 16 is the
 floor); writing the F0 fixes in the maintenance branch's language level (a backport here is a C++14 re-write
 either way, and only if chosen).
+
+### 13.2 Review of the sync (2026-11-12)
+
+A fresh session reviewed this plan after §13.1, and another reviewed the skeleton's prototype plan; both
+read-only. Applied:
+
+| Finding | Change |
+|---|---|
+| **The Blitz serialization conclusion was wrong** (both reviewers). framework's nine classes with column-major members load into an empty row-major array and convert in their own `load`, so the skeleton's fix fits as it stands | F0 step 9 row rewritten; the blocker is two element types, not storage order; §11 P2 |
+| The `boost::regex` note left out the cause: C++17-and-earlier and C++20-and-later code in one process disagree on when a header's function-local static is initialized | The conversion moves to F0 step 3, with an import test (F2, F0 step 3) |
+| "Copy-only" does not protect a class with a Blitz member: a probe showed `std::swap` broken with or without moves; only a deep copy is safe | F1 step 5 reworded |
+| The manual sanitizer and clang builds were contradicted in three places | F0 step 5, §4 "How each phase runs", §10 |
+| geocal finished `-Wsign-conversion` after the sync; deferred flags had no owner here | F1 step 3 |
+| No backport offer after 9a; the bug list named three ways; no step created the "Current state" block | §1 rule 9 (one bug list, its columns; FT0 creates both), F0 step 9a |
+| Only one `disabled()` case is live today; the ctest suite list is made at configure time; `ctest_wrap.sh.in` | FT0 |
+| geocal findings not picked up: implicit constructors the math relies on, the LeakSanitizer suppression for a failed archive load, `-Wno-c2y-extensions`, jsonpickle's real reason, clang catching an unmatched qualified `save`/`load` | F1 step 5, FT7, F0 steps 5 and 9 |
+| The converter aborts on framework's files and mis-converts silently; the macro script's dry run is done; P4 isn't needed by FT0; `blitz_mdspan.h` has no `layout_left` view | §11, F1 step 8, F5 step 2, §7.1, FT0, F0 step 4 |
+| Small: the tenth round missing from §12; §14's title; side-branch wording in F5 step 0; the `make lint` name and the test-file count in F4 step 1a; `UNUSED()` renames parameters | Those places |
+
+**Checked and confirmed by the reviewers** (no longer "from memory"): `modernize-make-shared` reports nothing
+for `boost::shared_ptr`, even with `MakeSmartPtrFunction` (clang-tidy 22.1.8 probe); libstdc++ 16.2 defines
+`__cpp_lib_submdspan` only above C++23; `bugprone-std-namespace-modification` and `cert-dcl58-cpp` give the
+same diagnostic (which is the alias was not determined; the name used here works). clang++ 22.1.8 parsed
+`<mdspan>` from gcc 16.2's libstdc++ in C++23 mode (one header, not the F0 step 5 check). The environment's
+Blitz is built thread safe (answers F0 step 2's `BZ_THREADSAFE` item).
+
+**Not changed, noted:** F0's steps are numbered 9, 9a, 10 but run 10, 9, 9a; FT8 lists a subset of geocal's
+exit criteria (C++ and Python together ≥ 85%, no large file below 50%, half the wrapped methods called, and
+the runtime budgets are not listed): decide in FT2 whether those are wanted. Not checked by anyone: what
+`solar_absorption_gfit_file/basic` does under ctest today; whether any code loads an archive into an already
+constructed column-major object; whether another extension in the MUSES stack shares Boost.Regex.
 
 ## 15. Lua: what keeping it costs
 
@@ -1427,4 +1476,5 @@ The aim is only that this code could be brought back into use one day, which may
 | 2026-11-10 | Generator run | LIDORT/VLIDORT/Spurr scripts work on Python 3.13 with three start-up workarounds; 18 of 24 files identical, 6 differ by listed hand edits only; 2stream and first order scripts broken. §6.6 rewritten, Q19 restated |
 | 2026-11-12 | Sync with geocal (§13.1) and review of §11 | geocal's Phase T, 0 and 1 results applied to FT0, F0 steps 4 to 9a, F1 steps 3 to 10, F2, F4; the Blitz serialization fix for column-major members reopened; §11 replaced by a table of the skeleton's steps P0 to P9 (`../cxx-python-skeleton/claude_notes/framework_prototype_plan.md`, new); three proposals for the maintainer. No code changed |
 | 2026-11-12 | Tenth round | The three proposals of §13.1 accepted: geocal's `.clang-tidy` settings where the reason holds; sanitizer and clang builds by hand at phase ends; a separate progress log |
+| 2026-11-12 | Independent review of the sync and of the skeleton's prototype plan (§13.2) | Applied to both. The Blitz serialization conclusion reversed (the skeleton's fix fits); `boost::regex` moved to F0 step 3; the Blitz copy rule widened; manual-build contradictions removed; one bug list with columns; §11 table rewritten from the revised P0 to P9 |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
