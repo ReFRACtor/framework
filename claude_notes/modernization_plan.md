@@ -6,7 +6,7 @@ geocal finishes first; this plan is updated from what geocal finds (§13 says wh
 questions still open. Work starts with the short pre-FT slice of F0 (FT0) and then Phase FT, when the maintainer
 says so.
 **Synced with geocal on 2026-11-12** (its Phase T, Phase 0 and most of Phase 1 are done): §13.1 lists what
-changed here and the three proposals that wait for the maintainer.
+changed here; its three proposals were accepted the same day (§0, tenth round).
 
 Companion documents:
 
@@ -47,6 +47,9 @@ Companion documents:
 | `mdspan` extent (seventh round) | **Tiers A, B and C** (§7): the Python boundary, the C and Fortran boundary, and the narrow data interfaces as planned work, not only when a file happens to be touched. Tier D (the numerical API) stays out |
 | `namespace std` overloads in `auto_derivative.h` (seventh round) | **Document and leave.** The maintainer's understanding is that Blitz needs them there to find the functions |
 | Formatting and lint rules (eighth round, 2026-11-10) | **The same rules as the skeleton and geocal**: their `.clang-format` (the two copies differ only in comments) and the skeleton's `.clang-tidy` check set (geocal's is the same file with fewer checks switched on so far), not a framework variant. **Neither is applied to `thirdparty/`** |
+| `.clang-tidy` settings (tenth round, 2026-11-12) | **Take geocal's settings where its reason holds here** (F1 step 5), in place of "the skeleton's check set unchanged" of the eighth round. The skeleton's P1 brings the skeleton's and geocal's files back together; `thirdparty/` stays excluded |
+| Sanitizer and clang builds (tenth round) | **Run by hand** at the end of each phase and before a review pass, not in every `ci_local.sh` run (F0 step 5) |
+| Progress log (tenth round) | **A separate file**, `claude_notes/modernization_progress_log.md`, from the first executed step (§1 rule 9). §14 here stays the log of changes to the plan |
 | F4 and F5 (ninth round, 2026-11-10) | **In order, on `develop_9_0`, no side branch.** It is fine for things to be broken on the development branch for a while, as long as they get fixed |
 | Python tests and install (seventh round) | Keep as they are: tests run against the installed package, no editable install |
 | RT interface generator (seventh round) | Undecided, on purpose: come back to it in F1 with the two-way trial (Q19) |
@@ -414,7 +417,7 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    geocal run clang and clang-tidy against gcc 14's libstdc++; framework's floor is gcc 16, where nobody has
    tried them. If the environment's clang can't parse libstdc++ 16 in C++23 mode, find the clang version that
    can before building the lint and clang configurations on it. The skeleton tries this first in its gcc 16
-   environment (its P0). **Proposed (§13.1, for the maintainer):** as geocal decided on 2026-11-12, the
+   environment (its P0). **Decided (§0, tenth round):** as in geocal, the
    sanitizer and clang builds are run by hand at the end of each phase and before a review pass, not on every
    `ci_local.sh` run (geocal's sanitizer test run takes 25 minutes against 20 seconds). `check_all.sh` starts
    from a recorded baseline of warnings and lint findings and fails only on new ones; each flag and check
@@ -542,8 +545,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
 5. **Mechanical idiom fixes with clang-tidy**, one directory per commit, measured scope from the evaluation.
    The `.clang-tidy` is the skeleton's (§0): its check list is the target, and a check is switched on here once
    the code is clean for it, as geocal does; no check is added that the skeleton lacks without asking.
-   **geocal's file now differs from the skeleton's, with reasons (2026-11-11), and the proposal (§13.1, for
-   the maintainer) is to take geocal's settings where the reason holds here:**
+   **geocal's file now differs from the skeleton's, with reasons (2026-11-11). Decided (§0, tenth round):
+   take geocal's settings where the reason holds here:**
    `cppcoreguidelines-prefer-member-initializer` off (its fixes moved assignments ahead of the constructor
    code they depend on and out of `#ifdef` blocks, with no compiler warning); `performance-enum-size` off (a
    `uint8_t` enum prints as a character); `bugprone-easily-swappable-parameters` off;
@@ -1273,15 +1276,14 @@ diff of the rest against 2026-11-10.
 | F2, F4 | `M_PI`, `starts_with`; the `boost::regex` crash geocal met; step 1a |
 | §11 | Rewritten: the skeleton now has a plan for this work (P0 to P9); the luabind probe moved to framework |
 
-**Proposed, waiting for the maintainer** (each follows a decision geocal's maintainer made on 2026-11-12, but
-§0 here says otherwise or nothing):
+**Proposed, and accepted by the maintainer on 2026-11-12** (§0, tenth round; each follows a decision geocal's
+maintainer made the same day):
 
 1. **`.clang-tidy`:** §0 (eighth round) says the skeleton's check set unchanged. geocal's file now departs
    from it with reasons (F1 step 5). Proposal: framework takes geocal's settings where the reason holds, and
    the skeleton's P1 brings the two files back together.
 2. **Sanitizer and clang builds by hand** at the end of each phase and before a review pass, instead of in
-   every `ci_local.sh` run (F0 step 5). Depends on how long framework's sanitizer test run takes; decide when
-   F0 step 4 has the number.
+   every `ci_local.sh` run (F0 step 5).
 3. **The record in a separate progress log** from the first executed step (§1 rule 9). §14 stays as the log
    of changes to the plan itself.
 
@@ -1381,4 +1383,5 @@ The aim is only that this code could be brought back into use one day, which may
 | 2026-11-10 | Fourth round | Backports wait for the FT/F0 bug list; geocal's test goals as the start; no CI; `env/`; threading not a goal (RT codes checked: not reentrant, F8) |
 | 2026-11-10 | Generator run | LIDORT/VLIDORT/Spurr scripts work on Python 3.13 with three start-up workarounds; 18 of 24 files identical, 6 differ by listed hand edits only; 2stream and first order scripts broken. §6.6 rewritten, Q19 restated |
 | 2026-11-12 | Sync with geocal (§13.1) and review of §11 | geocal's Phase T, 0 and 1 results applied to FT0, F0 steps 4 to 9a, F1 steps 3 to 10, F2, F4; the Blitz serialization fix for column-major members reopened; §11 replaced by a table of the skeleton's steps P0 to P9 (`../cxx-python-skeleton/claude_notes/framework_prototype_plan.md`, new); three proposals for the maintainer. No code changed |
+| 2026-11-12 | Tenth round | The three proposals of §13.1 accepted: geocal's `.clang-tidy` settings where the reason holds; sanitizer and clang builds by hand at phase ends; a separate progress log |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
