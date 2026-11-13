@@ -53,6 +53,9 @@ lib/Implementation/*.mod
 # crash core dumps
 core.*
 
+# clangd: a link to a build directory's file (script/make_compile_commands.py)
+compile_commands.json
+
 # graphify local files
 graphify-out/cost.json
 graphify-out/cache/

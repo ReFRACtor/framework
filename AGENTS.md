@@ -187,15 +187,21 @@ double in_pa = pressure.convert("Pa").value;  // Explicit conversion
 
 Always check unit expectations at interface boundaries.
 
-## graphify
+## Code navigation: clangd
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+Use clangd for C++ questions (who calls this, what overrides this virtual, where a type is used), as geocal does. It reads the real compile commands, so it is exact through templates and macros. It covers C++ only: use grep for Python, the SWIG `.i` files, Fortran, Lua and CMake.
 
-Rules:
-- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- clangd finds `compile_commands.json` at the top of the source tree. That is a link (in `.gitignore`) to a file made from a build directory by `script/make_compile_commands.py`:
+
+  ```bash
+  cd ../framework-build/build_conda_debug
+  pixi run --manifest-path ../../muses-env python ../../framework/script/make_compile_commands.py
+  ```
+
+  The script takes CMake's `compile_commands.json` (always written, `CMAKE_EXPORT_COMPILE_COMMANDS` is set in the top `CMakeLists.txt`) and changes the conda gcc command lines into ones clang accepts, the same way geocal's script does. Rerun it when source files are added or build flags change.
+- The link points at one build directory, so clangd sees that build's flags (the Debug one normally, without `HAVE_LUA`).
+- `clangd --check=<file>` parses one file from the command line, a quick test that the setup works.
+- clangd is not in the pixi env yet (`clang-tools` is to be added, see the modernization plan); the system one (`/usr/lib/llvm/22/bin/clangd`) works.
 
 ## Notes
 

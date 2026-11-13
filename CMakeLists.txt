@@ -21,6 +21,10 @@ set(CMAKE_CXX_COMPILER_ID GNU CACHE STRING "")
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Always write compile_commands.json in the build directory. clangd and the
+# other clang tools read it (see script/make_compile_commands.py).
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 # Conda has a separate set of debug flags defined, which is more than just
 # adding a -g. If we are doing a debug rather than release build, use those
 # flags if we find them.
