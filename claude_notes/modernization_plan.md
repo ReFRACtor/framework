@@ -260,6 +260,9 @@ sessions, split among subagents in worktrees. Nobody knows framework's numbers y
   * the `REFRACTOR_SANITIZERS` option of F0 step 4 (§0, eleventh round), with geocal's LeakSanitizer
     suppression for the leak Boost has when an archive fails to load (`script/lsan.supp` there). Check the
     flags are on the compile lines. The sanitizer build is run by hand: once on the baseline, and at FT8.
+    Before the first run, make `fp_exception.h`'s `operator<<` a free function
+    (`exception_operator_vptr_note.md`: with gcc's `-fsanitize=vptr`, long `e << ...` chains take hours to
+    compile; geocal hit it 2026-11-13).
 
   Nothing else of F0 moves: the C++23 switch, the rules copy and the bug fixes stay after FT.
 * **Start the record** (§1 rule 9): create `claude_notes/modernization_progress_log.md` with the empty bug
@@ -713,7 +716,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    `-lstdc++exp` with `-Wl,--exclude-libs,libstdc++exp.a` on the library's own link line, since geocal and
    framework may share one Python); message, location and trace in shared copy-on-write data so copies can't
    throw; a format-string constructor with `std::source_location`; `operator<<` kept, and it keeps stream state
-   between calls (framework uses `e << std::setprecision(8) << ...`); `range_check` and friends as function
+   between calls (framework uses `e << std::setprecision(8) << ...`), as a free function calling a member
+   `append` (`exception_operator_vptr_note.md`); `range_check` and friends as function
    templates with a defaulted `std::source_location`; `gsl_check` likewise; a `TypeError` class; a generic
    `std::formatter` for `Printable`; `Printable<T>`'s constructor private with `T` a friend (catches a wrong CRTP
    argument, which geocal had). Delete `lib/Support/boost/backtrace.*`. Measure the memory cost of the first
