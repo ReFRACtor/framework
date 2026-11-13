@@ -56,7 +56,7 @@ Companion documents:
 | F4 and F5 (ninth round, 2026-11-10) | **In order, on `develop_9_0`, no side branch.** It is fine for things to be broken on the development branch for a while, as long as they get fixed |
 | Python tests and install (seventh round) | Keep as they are: tests run against the installed package, no editable install |
 | RT interface generator (seventh round) | Undecided, on purpose: come back to it in F1 with the two-way trial (Q19) |
-| Threading (fourth round) | **Not a goal.** The RT codes are not thread-safe (checked, §5 F8), so there is little use for threads in framework. Do what is cheap in passing; nothing more |
+| Threading (fourth round, revisited 2026-11-13) | **Deferred to future work.** Considered and possible (§5 F8, `threading_evaluation_2026-11-13.md`): the RT codes are not thread-safe as built, but can be with a build flag and a large stack per thread, and framework's C++ needs one copy of the RT and atmosphere per thread. Until it is decided to be worth it, put in support where it is cheap so it is in place, and don't work towards full thread safety |
 | Versions and branch names (third round, 2026-11-10) | CMake's number is the real one: the current code is **8.0.0**. The maintenance branch is **`maintain_8.0`**. The development branch is **`develop_9_0`** (renamed locally from `develop_2_0` on 2026-11-10; it was never pushed) and its CMake version becomes **9.0.0**. The `setup.py` files (which say 1.0.0) are replaced by `pyproject.toml`, with the version agreeing with CMake. **Left alone on purpose:** the conda recipe's date version (`20260902` style) and the old tag `v1.09` (2020); neither matches 8.0.0, both are historical, no new tag is added |
 | macOS (third round) | **Best effort.** Wanted someday, not required, not regularly tested. Do what is cheap to keep it possible; it does not drive any decision (the gcc 16 floor and `std::mdspan` stand) |
 | Compiler floor (second round, 2026-11-10) | **gcc 16.** No older-gcc build. `std::mdspan` and range formatting can be used |
@@ -767,8 +767,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
     ("Blitz calls `std::sqrt` and the like qualified") and did the same, with one NOLINT block.
 11. **"Thread safety:" lines** in class comments, only for the classes that hold statics
     (`AccumulatedTimer` users, `ConnorSolver::rcond`, `Logger`, `rayleigh_greek_moment`'s cache), and one
-    statement in the README that framework is one retrieval per process because the RT codes are not
-    reentrant (F8). Threading is not a goal (§0), so no sweep over every class.
+    statement in the README that framework is one retrieval per process because the RT codes as built, and
+    framework's own caches, are not reentrant (F8). Threading is deferred (§0), so no sweep over every class.
 12. **Packaging metadata.** One `pyproject.toml` per Python package with `[project]`, the real version (from
     CMake), `requires-python >= 3.13`, true dependencies (no `future`, `six`, `pytest`, `setuptools`); delete the
     `setup.py` files (decided, §0). CMake stays the one place the number is written: either `pyproject.toml` is
@@ -947,22 +947,38 @@ sources, star imports, the conda package built by the supplement's recipe and te
 
 ### Phase F8: later and optional
 
-* C++ threading: **not a goal** (§0). The Fortran RT codes are not thread-safe, checked on 2026-11-10 in
-  `thirdparty/`:
-  * The build turns OpenMP off for Fortran on purpose (`-fno-openmp`, top `CMakeLists.txt`), because
-    `-fopenmp` implies `-frecursive`, which puts LIDORT's large local arrays on the stack and overflows it.
-    Without it gfortran gives large local arrays static storage, so those routines share their work arrays
-    between calls and cannot run twice at once.
-  * VLIDORT 2.8 has explicit `SAVE` work arrays (32 in `vlidort_miscsetups.f90`), and the surface-leaving
-    supplements of LIDORT, VLIDORT and 2stream keep a `SAVE`d fluorescence table with a loaded flag.
-  * File I/O uses fixed Fortran unit numbers. No OpenMP directives anywhere; no `COMMON` blocks.
+* C++ threading: **considered, deferred to future work** (§0). Evaluated on 2026-11-13 in
+  `threading_evaluation_2026-11-13.md`, which replaces the check of 2026-11-10 recorded here before:
+  * LIDORT, VLIDORT and 2stream are not thread-safe **as built**. The build turns OpenMP off for Fortran on
+    purpose (`-fno-openmp`, top `CMakeLists.txt`), because `-fopenmp` implies `-frecursive`, which puts the
+    large local arrays on the stack and overflows it. Without it gfortran gives them static storage (255 MB in
+    the installed LIDORT, 615 MB in VLIDORT, 20 MB in 2stream), shared between calls.
+  * The codes themselves are written to be thread-safe (LIDORT since 3.7; VLIDORT calls an `_OMP` setup
+    routine). Built with `-frecursive`, what stays static is read-only, except: 15 `SAVE` arrays in
+    `VLIDORT_PIMATRIX_SETUP_OMP` that depend on the geometry (wrong answers only if two geometries run at
+    once), VLIDORT's own `DLAMCH`, and a load-once fluorescence table in the surface-leaving supplements,
+    which the RT drivers don't call. No `COMMON` blocks, no OpenMP directives; the fixed Fortran unit numbers
+    are in the debug write and input-file routines, not on the calculation path.
+  * The cost is stack: a linearized call needs about 100 MB (LIDORT) or 200 MB or more (VLIDORT), so the RT
+    would have to run on threads made with a large stack, the serial case included.
+  * Framework's own C++ can't share anything on the forward model path between threads (one RT driver per
+    `SpurrRt`, one-entry caches in `AtmosphereStandard`, scratch arrays in the ABSCO classes, about 120
+    `mutable` members, the static timers). Threads would need one copy of the RT and atmosphere each, made by
+    serialization, in the loop over spectral points of `RadiativeTransferSingleWn`.
+  * Whether it pays was not measured. It would shorten a single retrieval; many retrievals already run as
+    separate processes.
 
-  The released build takes LIDORT, 2stream and first order from conda packages (the supplement's `lidort`
-  recipe and the others), not from `thirdparty/`; those were not inspected, but the same sources and the same
-  flag reasoning apply. VLIDORT is still built from `thirdparty/` until its package exists (§0; `muses-vlidort`
-  is a different package). So
-  parallelism stays at the process level. What is done in passing because it is cheap: no new non-const
-  statics, the comments of F1 step 11, and the `mutable` caches left as they are.
+  So parallelism stays at the process level for now. **Cheap support goes in as we pass**, so it is in place
+  if this is taken up:
+  * no new non-const statics, and no new shared scratch state where a local costs the same;
+  * the "Thread safety:" comments of F1 step 11;
+  * serialization kept complete for the RT and atmosphere classes (it is what a per-thread copy would use);
+  * the sanitizer option (FT0) accepts `thread` as well as address and undefined, if that is one more value;
+  * a note in the supplement's `lidort`, `vlidort` and `lidort-twostream` recipes and in `thirdparty/` that
+    `-frecursive` is the switch, and what it needs.
+
+  **Not done until it is decided to be worth it:** changing the Fortran flags, a thread pool, the VLIDORT
+  `SAVE` fix, making the `mutable` caches or the statics safe, marking classes, any ThreadSanitizer run.
 * Deducing `this` for `Printable<T>`, after the skeleton does it.
 * Reflection-generated `serialize()` bodies (C++26, gcc 16 minimum).
 * RAII wrappers for the GSL handles (34 `malloc`/`free` sites).
@@ -1358,7 +1374,7 @@ build files are removed (Q7, all but `.travis.yml`, which the sixth round settle
 
 **Answered 2026-11-10, fourth round** (recorded in §0): backports wait for the bug list after FT and F0 (Q2,
 rest); geocal's test goals are the start, to be judged in FT (Q4); no CI is added (Q1a); extra environments
-live in `env/` (Q13); threading is not a goal.
+live in `env/` (Q13); threading is not a goal (revisited 2026-11-13: deferred to future work, §0).
 
 **Answered 2026-11-10, third round** (recorded in §0): versions and branch names (Q2, first half); the recipe's
 version and the old tag stay as they are; macOS is best effort (Q3, second half).
@@ -1538,6 +1554,7 @@ read then from the installed copy).
 | 2026-11-10 | Review of the plan by a later session (§1 rule 7) | A pre-FT slice of F0 (environment, VLIDORT fix, coverage option; FT0); F0 step 10 before step 9; fixture scripts run under SWIG in F0 step 6; timing and numerical baselines (F0 step 8); FT's bugs sized into F0 step 9; clang against libstdc++ 16 checked first; FT3(d) list frozen before the `.i` files go; documentation step F5 10a; Q20 (F4 and F5 on a side branch) proposed; stale references corrected |
 | 2026-11-10 | Ninth round | Q20 answered: F4 then F5 on `develop_9_0`, no side branch; a broken state in between is acceptable |
 | 2026-11-10 | Fourth round | Backports wait for the FT/F0 bug list; geocal's test goals as the start; no CI; `env/`; threading not a goal (RT codes checked: not reentrant, F8) |
+| 2026-11-13 | Threading revisited | Considered and deferred to future work. The RT codes are thread-safe by design but not as built (`-frecursive` and 100 to 200 MB of stack per thread); framework's C++ needs a copy per thread. Cheap support goes in as we pass; no work towards full thread safety until it is decided to be worth it (§0, F8, `threading_evaluation_2026-11-13.md`) |
 | 2026-11-10 | Generator run | LIDORT/VLIDORT/Spurr scripts work on Python 3.13 with three start-up workarounds; 18 of 24 files identical, 6 differ by listed hand edits only; 2stream and first order scripts broken. §6.6 rewritten, Q19 restated |
 | 2026-11-12 | Sync with geocal (§13.1) and review of §11 | geocal's Phase T, 0 and 1 results applied to FT0, F0 steps 4 to 9a, F1 steps 3 to 10, F2, F4; the Blitz serialization fix for column-major members reopened; §11 replaced by a table of the skeleton's steps P0 to P9 (`../cxx-python-skeleton/claude_notes/framework_prototype_plan.md`, new); three proposals for the maintainer. No code changed |
 | 2026-11-12 | Tenth round | The three proposals of §13.1 accepted: geocal's `.clang-tidy` settings where the reason holds; sanitizer and clang builds by hand at phase ends; a separate progress log |
