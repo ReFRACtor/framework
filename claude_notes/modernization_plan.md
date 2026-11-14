@@ -1537,6 +1537,16 @@ under ctest; whether any code loads an archive into an already constructed colum
 §3 that predate the sync; what refractor-muses does beyond what §3.3 recorded on 2026-11-10 (its source was
 read then from the installed copy).
 
+### 13.4 Waiting for the next sync (from geocal, 2026-11-13)
+
+Not a sync: nothing above was changed for these. geocal finished its "Before Phase 2" step on 2026-11-13 (the
+bug triage, a second machine's checks, the first sanitizer and clang builds, the first backport batch) and then
+reviewed its own plan. What that means for framework is collected in one table, **§11.1 of the geocal plan**
+(`../geocal-repo/claude_notes/cpp_modernization_and_library_plan.md`), each row naming the step here it goes to
+(FT, FT0, F0 steps 4, 5, 6 and 9a, F1 steps 3 and 6). Read it at the next sync or before FT0, whichever comes
+first, and apply the rows; later geocal phases add rows to the same table. The one item already applied here is
+`exception_operator_vptr_note.md`.
+
 ## 14. Changes to this plan
 
 | Date | Step | Result |
@@ -1560,6 +1570,7 @@ read then from the installed copy).
 | 2026-11-12 | Tenth round | The three proposals of §13.1 accepted: geocal's `.clang-tidy` settings where the reason holds; sanitizer and clang builds by hand at phase ends; a separate progress log |
 | 2026-11-12 | Independent review of the sync and of the skeleton's prototype plan (§13.2) | Applied to both. The Blitz serialization conclusion reversed (the skeleton's fix fits); `boost::regex` moved to F0 step 3; the Blitz copy rule widened; manual-build contradictions removed; one bug list with columns; §11 table rewritten from the revised P0 to P9 |
 | 2026-11-12 | Second independent review (§13.3), and the eleventh round | `ArrayAd` is not swap-safe; the regex move made executable (`ifstream_cs.cc` by hand); the `-ffp-contract` claim removed; the sanitizer option moved before FT (approved); geocal's triage results (81 bugs, crashes need subprocess tests); F1 step 5, F0 steps 3, 5 and 9 restructured; this section moved ahead of §15 |
+| 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
 
 ---
