@@ -211,5 +211,6 @@ test. It does not conflict with level A.
 3. Should the conda recipe keep running the C++ unit tests? **Yes.**
 4. JPL's position on shipping LIDORT/VLIDORT (GPL v3) binaries in a public wheel: not needed until a wheel is
    wanted.
-5. The rule "numerics in C++, configuration in Python" (§6a): **open**, plan Q23. It was the author's
-   suggestion in §6a, not one of the original questions.
+5. The rule "numerics in C++, configuration in Python" suggested in §6a: **no.** The rule is "C++ for
+   performance where needed"; physics in Python is fine and often ideal. That such code is missing for a C++
+   user is accepted until there is one. §6a's last limit and its closing suggestion are superseded by this.

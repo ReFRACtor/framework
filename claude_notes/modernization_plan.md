@@ -65,8 +65,8 @@ Companion documents:
 | Lua scope (second round) | **Keep it compiling, nothing more.** The aim is only that the code could be picked up again one day. Not in the conda package, not reachable from Python, registrations may lag their classes, no updating beyond what compiling needs. A special environment for the compile check is fine |
 | Archives (second round) | **Nothing has to stay loadable.** framework's archives are intermediate files; unlike geocal there is no saved corpus. Try not to change the format, but a change is allowed |
 | Shape of the product (thirteenth round, 2026-11-16) | **A Python package with a C++ back end**, not a C++ library that also has bindings (geocal's shape). `pip install .` in an environment that has the compilers and libraries builds and installs everything, through `scikit-build-core` driving the existing CMake build; the library, the extension and the data live inside the package (§16). CMake stays the build system |
-| C++ SDK (2026-11-16) | **Kept, as an optional install component**: headers, library and a working CMake package, with a consumer test (§16.3). The reason is the long term: Python may not stay the favoured language, and the core must remain usable from C++ |
-| Where code goes (2026-11-16) | **Proposed, not decided (Q23).** A working rule for new code: physics and numerics in C++, Python for configuration and glue, so the C++ core stays the whole of the science and the SDK stays worth having. `librefractor` staying free of Python and tested without it is not in question (§6.8) |
+| C++ SDK (2026-11-16) | **Kept, as an optional install component**: headers, library and a working CMake package, with a consumer test (§16.3). There are no C++ users now; it is kept because it is cheap and may prove useful, for instance if Python stops being the favoured language |
+| Where code goes (2026-11-16) | **C++ for performance where needed.** Physics in Python is fine and often ideal (refractor-muses has examples). No rule pushes new physics or numerics into C++. What is written only in Python is not available to a C++ user; that is accepted, and looked at if and when a C++ user exists |
 | Self-contained wheel (2026-11-16) | **No for now; possibly later.** Nothing decided in this plan makes it harder: it would be a packaging change only, apart from the question of redistributing the GPL v3 RT codes (§16.5, which also lists the few habits that keep it so) |
 | C++ tests in the conda package build (2026-11-16) | **Kept**: the recipe goes on running the C++ unit tests when it builds the package (§8) |
 | Commits | For this plan's work: commit as the work goes, several commits per phase as needed, never push. **Stop at the end of each phase for review.** Everything else in the repository stays stage-only (`AGENTS.md`) |
@@ -1360,7 +1360,6 @@ under SWIG and under nanobind.
 | The three copies of the shared rules diverge | Exchange by diff, in either direction; a framework change to a shared file is offered back to the skeleton and geocal with its test |
 | The pip build slows daily work (a fresh-directory build is ten minutes) | `ninja install` from the build directory stays the daily path; pip is for the recipe and for users (§16.4) |
 | The SDK rots because nothing uses it | The consumer test (F1 step 9a), run by `ci_local.sh` |
-| Function drifts into Python and the C++ core stops being the whole of the numerics | The rule proposed in §0 (Q23), if accepted; review passes would then check new Python for numerics that belong in C++ |
 | macOS rots unseen (no regular build) | Best effort only (§0): don't add Linux-only constructs where a portable one costs the same (no GNU-only flags without a compiler check, `std::stacktrace` and `<mdspan>` behind the feature-test macros the rules already use, keep the `osx/` pixi files and `Manifest_osx.yml` in the supplement rather than deleting them). No macOS build is run by this plan; what a first macOS build would need is listed in the release notes as it is noticed |
 | A shared rules file picks up something only gcc 16 has, and breaks the skeleton or geocal (gcc 14) | Keep gcc-16-only features out of `cxx_python_rules/`; framework's own code may use them. The other two's minimums builds catch a slip when the file is offered back |
 
@@ -1447,13 +1446,11 @@ sanitizer and clang builds by hand at phase ends; a separate progress log.
 
 **Answered 2026-11-16** (recorded in §0, design in §16): framework is delivered as a pip-built Python package;
 the C++ SDK is kept as an optional component. Second answers the same day: no self-contained wheel for now
-(was Q21); the conda recipe keeps running the C++ unit tests (was Q22).
+(was Q21); the conda recipe keeps running the C++ unit tests (was Q22). Third answer: no rule that physics
+goes in C++; the rule is "C++ for performance where needed" (was Q23).
 
 **Still open.** Each needs an answer from the maintainer, or a measurement the plan names. None blocks FT.
 
-* **Q23 (where new code goes).** Proposed by the plan's author on 2026-11-16, not asked for and not
-  decided: adopt "physics and numerics in C++; Python for configuration and glue" as a rule for new code
-  (§16.3)? It would be a line in `AGENTS.md` and a thing reviews look for; it changes no existing code.
 * **Q19 (measured 2026-11-10, §6.6; choice still open).** For the LIDORT, VLIDORT and Spurr interface files,
   the generator works. (a) Keep hand-maintaining them, as §0 says now; the generator repository is left as it
   is and drifts further. (b) Modernize by converting the files as planned, and afterwards port the templates
@@ -1633,6 +1630,7 @@ first, and apply the rows; later geocal phases add rows to the same table. The o
 | 2026-11-12 | Second independent review (§13.3), and the eleventh round | `ArrayAd` is not swap-safe; the regex move made executable (`ifstream_cs.cc` by hand); the `-ffp-contract` claim removed; the sanitizer option moved before FT (approved); geocal's triage results (81 bugs, crashes need subprocess tests); F1 step 5, F0 steps 3, 5 and 9 restructured; this section moved ahead of §15 |
 | 2026-11-16 | Packaging decided | A pip-built Python package (`scikit-build-core` over CMake), an optional C++ SDK with a consumer test, numerics in C++. §0, §16; F1 steps 9a, 12, 13; F5 step 6a; §8, §9, §10; Q21, Q22; wheel prototype in F8. From `pip_package_assessment_2026-11-16.md` |
 | 2026-11-16 | Packaging, second answers | No self-contained wheel for now (§16.5 rewritten: packaging-only later, habits that keep it so); the recipe keeps running the C++ tests; the "numerics in C++" rule was recorded as decided by mistake and is now an open proposal (Q23); the skeleton prototypes the pip build (its P10) and already has the SDK install to copy (F1 step 9a) |
+| 2026-11-16 | Q23 answered: no | The rule is "C++ for performance where needed"; physics in Python is fine. The proposal and its risk row are removed; §16.3 says the SDK holds only what is C++, and that this is accepted |
 | 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
 
@@ -1742,22 +1740,19 @@ ABSCO tables stay outside, passed by path. The C++ test data stays in the source
 
 ### 16.3 The C++ SDK
 
-Kept so the core stays usable from C++ whatever happens to Python (§0). What protects that is, in order:
+Kept because it is cheap and may prove useful; there are no C++ users now (§0). It rests on two things:
 
 1. `librefractor` has no Python in it and `test_all` tests it without Python (true today; §6.8 keeps it).
-2. Where the science lives. Today most of it is C++, but not all: the Python package holds configuration
-   (the factory and creators), and refractor-muses implements about 33 subclasses of C++ bases in Python
-   (§3.3), some of which are physics (forward models, observations, a Raman effect, cross-section
-   absorbers). Anything written only in Python is not in the SDK. The proposed rule (Q23) is to put new
-   physics and numerics in C++ and keep Python for configuration and glue. Not decided.
-3. The installed SDK: headers, library, `find_package(Refractor)` giving `refractor::refractor`, and the
+2. The installed SDK: headers, library, `find_package(Refractor)` giving `refractor::refractor`, and the
    consumer test that proves a second project can build against it (F1 step 9a).
 
 Limits, to be stated in the README: it is not a stable ABI (Blitz, Boost.Serialization and `std::shared_ptr`
 are in the headers, so a consumer uses the same compiler and libraries, in practice the same conda
-environment); it comes with the prefix install and the conda package, not with a wheel; and configuration is
-in Python today (the factory and creators, 7.9k lines, took over from Lua), so a C++-only user builds the
-object graph by hand or from a serialized archive, as the C++ tests do.
+environment); it comes with the prefix install and the conda package, not with a wheel; and it holds only
+what is written in C++. Configuration (the factory and creators, 7.9k lines) and some physics (in
+refractor-muses, as Python subclasses of C++ bases, §3.3) are Python, by choice: the rule is C++ for
+performance where needed (§0). A C++-only user builds the object graph by hand or from a serialized
+archive, as the C++ tests do. That gap is accepted and is dealt with if a C++ user ever appears.
 
 ### 16.4 Build mechanics
 
