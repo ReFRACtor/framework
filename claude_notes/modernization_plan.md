@@ -147,7 +147,7 @@ starting point; any of them can be reopened if framework's case differs (Lua alr
 | Tests | Boost.Test stays |
 | Stack trace | `std::stacktrace`, Boost.Stacktrace fallback; the vendored `boost/backtrace` goes |
 | Formatting and lint | clang-format with the shared `.clang-format`; the shared `.clang-tidy`, its checks taken one at a time; `thirdparty/` excluded from both (§0) |
-| CI | None added (§0: JPL's CI through the supplement is used). `script/ci_local.sh` is a script for running the checks by hand |
+| CI | None added (§0: JPL's CI through the supplement is used). `script/ci_local.sh` is a script for running the checks by hand. The skeleton's `script/ci_local.sh` exists now (2026-11-16, tried on frenchpeas only; `claude_notes/local_ci.md` there): copy it and replace its "Configuration" section at the top. Environments are `env/<name>/pixi.toml` with their own locks (the canary has none) |
 | Names | `swig_rules/` → `cxx_python_rules/`, `refractor.framework_swig` → `refractor.framework_cxx._bindings`, `swig_shelve.py` → `cxx_shelve.py` |
 | Sqlite shelve | Deprecated; only `.xml` and `.bin` going forward |
 | Build | CMake stays for framework; the skeleton's `CMakeLists.txt` is the reference for the nanobind part. **Added for framework (§0, 2026-11-16):** pip drives CMake through `scikit-build-core`, and the install is a Python package (§16); the skeleton and geocal install a C++ library with bindings |
@@ -332,6 +332,13 @@ sessions, split among subagents in worktrees. Nobody knows framework's numbers y
   environment (`env -i`), with an explicit channel path, and don't create several new pixi environments at
   once (the shared package cache races). A build of another repository started from a shell with this
   environment active picks up its flags.
+* **Taken from the skeleton's `ci_local.sh`** (2026-11-16): (1) each configuration gets its own copy of the
+  source (`git archive` of the ref or the staged tree), because an automake or CMake regeneration in one
+  configuration rewrote generated files under another and broke a link; (2) environments are installed one at a
+  time before any build starts, which also avoids the shared package cache race above; (3) `make_compile_commands.py`
+  drops `-Werror`, which fixes the lint-from-a-`-Werror`-build problem (F1 step 5 note) in the script instead of
+  by avoiding such builds; (4) the clang configuration writes the `blitz/llvm/bzconfig.h` forwarding header itself.
+  These were tried only on frenchpeas; take them as a starting point and check against rifle.
 * **`coverage.sh` from geocal at `ee8cc081` or later**: it deletes the objects and `.gcno` files of deleted
   sources (gcovr's merge fails on them), and its C++-only mode neither installs nor reads the binding
   objects, which F4 needs (F4 "Before starting").
@@ -1926,6 +1933,7 @@ nanobind code had only run with gcc 14.
 | 2026-11-12 | Second independent review (§13.3), and the eleventh round | `ArrayAd` is not swap-safe; the regex move made executable (`ifstream_cs.cc` by hand); the `-ffp-contract` claim removed; the sanitizer option moved before FT (approved); geocal's triage results (81 bugs, crashes need subprocess tests); F1 step 5, F0 steps 3, 5 and 9 restructured; this section moved ahead of §15 |
 | 2026-11-16 | Packaging decided | A pip-built Python package (`scikit-build-core` over CMake), an optional C++ SDK with a consumer test, numerics in C++. §0, §16; F1 steps 9a, 12, 13; F5 step 6a; §8, §9, §10; Q21, Q22; wheel prototype in F8. From `pip_package_assessment_2026-11-16.md` |
 | 2026-11-16 | Packaging, second answers | No self-contained wheel for now (§16.5 rewritten: packaging-only later, habits that keep it so); the recipe keeps running the C++ tests; the "numerics in C++" rule was recorded as decided by mistake and is now an open proposal (Q23); the skeleton prototypes the pip build (its P10) and already has the SDK install to copy (F1 step 9a) |
+| 2026-11-16 | Skeleton's `ci_local.sh` noted | It exists now (§0 CI row); four findings to copy listed under the `ci_local.sh` bullet in §3 notes (own source copy per configuration, environments one at a time, `-Werror` dropped from compile commands, clang Blitz shim) |
 | 2026-11-16 | Q23 answered: no | The rule is "C++ for performance where needed"; physics in Python is fine. The proposal and its risk row are removed; §16.3 says the SDK holds only what is C++, and that this is accepted |
 | 2026-11-16 | Second sync with geocal (§13.5) | Its Phases 2 to 5, review pass 1 and Phase 6's start applied to §4, FT0, F0 steps 5, 6, 8, 9a, F1 steps 3, 5, 6, 9a, review pass 1, F2, F3, F4 and F5. A "Before starting" check and a plan review per phase. The converter tried on framework's 302 `.i` files: it still stops |
 | 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
