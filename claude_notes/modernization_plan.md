@@ -258,9 +258,8 @@ step touches pointer handling in the bindings.
 * **A step's checks include the configurations nobody builds.** Code behind an `#ifdef` or found only on
   another machine (here: OSS, Lua, the non-conda `thirdparty/` paths) is compiled at least once per phase
   that touches it, with a stand-in configuration header if need be; geocal found a bug that way.
-* **A second machine, if there is one for framework** (the JPL machine the supplement's CI runs on): run
-  the whole suite there once early in FT and at each phase end. geocal's second machine found tests that
-  had never run and paths that only worked on the first.
+* **No second machine** (maintainer, 2026-11-16). geocal needed one because some of its libraries (MSP,
+  ISIS) are only on one machine; framework has no library like that, so one machine runs everything.
 
 ---
 
@@ -583,9 +582,9 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      a tight tolerance (and the reason recorded when the last digits move). The golden archives see what is
      serialized, not what is computed, and `test/full/` has one case (`sample`).
    **From geocal's Phase 6 "Before starting" (2026-11-16):** the record is **per test** (`pytest
-   --junitxml` and `-rA`), plus the names-level API snapshot (step 5), from every machine that runs tests
-   the others don't, **while a SWIG build is still installed there**; geocal's second machine had only
-   counts and nearly lost the chance. Keep the list of tests that test SWIG itself and won't carry over
+   --junitxml` and `-rA`), plus the names-level API snapshot (step 5), taken **while a SWIG build is
+   still installed**; geocal's second machine had only counts and nearly lost the chance (framework has
+   one machine, §4). Keep the list of tests that test SWIG itself and won't carry over
    (its container library, proxy source, `__module__`, `.this`). Before F4: tag the last SWIG commit
    (`swig-final`, local) and keep a build of it in its own prefix, so the SWIG results can be made again
    after the environment has moved on.
@@ -1864,7 +1863,7 @@ same state. That check is now part of how a phase runs (§4), and the converter 
 
 | Where | Change |
 |---|---|
-| §4 "How each phase runs" | Baseline is the whole `check_all.sh`; a "Before starting" check by trying; a plan review at each phase end; configurations nobody builds; a second machine |
+| §4 "How each phase runs" | Baseline is the whole `check_all.sh`; a "Before starting" check by trying; a plan review at each phase end; configurations nobody builds (a second machine: not needed here) |
 | FT0 | `ci_local.sh` in a clean environment; geocal's later `coverage.sh` |
 | F0 step 5 | The clang build against conda's libstdc++ (wrapper scripts, pkg-config, the Blitz `llvm` config header); names-level API snapshot; `compare_pytest.py` |
 | F0 step 6 | Machine-dependent entries marked from the start; entries from fixed numbers; corpus coverage by member type |
@@ -1893,15 +1892,14 @@ framework); the stub package that loads SWIG-era pickles and shelves (the same r
 3.14.7, gcc 16.2, Boost 1.92, nanobind 3.1.0): no warnings, C++ and Python tests pass. Until then its
 nanobind code had only run with gcc 14.
 
-**For the maintainer:**
+**Answered by the maintainer, 2026-11-16:**
 
-1. **The converter can be worked on now.** It is the longest lead item of F5, it is in the skeleton, and it
-   needs nothing from FT or F0. Its first step is listed in the skeleton's plan (P5 step 1, state updated
-   today). Say when.
-2. **Is there a second machine for framework** with code or data the first lacks (OSS, the supplement's CI
-   host)? If so it gets a run early in FT and at each phase end.
-3. geocal now ends each phase with a plan review. Added here as part of the phase-end stop; say if that is
-   more process than wanted.
+1. **The converter work waits.** It could start now (it is in the skeleton and needs nothing from FT or
+   F0), but no framework work starts until geocal is finished. Its first step is in the skeleton's plan
+   (P5 step 1).
+2. **No second machine for framework.** geocal has libraries found on one machine only (MSP, ISIS);
+   framework does not. §4 changed to say so.
+3. **The plan review at each phase end stays**, given what it found in geocal.
 
 ## 14. Changes to this plan
 
