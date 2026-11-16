@@ -203,9 +203,13 @@ test. It does not conflict with level A.
 
 **Opinion:** keep it. It is cheap, the repair work is already wanted, and with the consumer test it is honest.
 
-## 7. Questions for the maintainer
+## 7. Questions for the maintainer, and the answers (2026-11-16)
 
-1. Who is level B for? If only conda users, stop at A.
-2. C++ SDK: leaning to keep as an optional install component (§6a). Confirm, and confirm the "numerics in C++, configuration in Python" rule.
-3. Should the conda recipe keep running the C++ unit tests (from a CMake build beside the pip install)?
-4. For a public wheel: what is JPL's position on shipping LIDORT/VLIDORT (GPL v3) binaries inside it?
+1. Who is level B for? **No self-contained wheel for now; possibly later.** It stays a packaging-only change
+   (plan §16.5).
+2. C++ SDK: **keep it, as an optional install component** (§6a).
+3. Should the conda recipe keep running the C++ unit tests? **Yes.**
+4. JPL's position on shipping LIDORT/VLIDORT (GPL v3) binaries in a public wheel: not needed until a wheel is
+   wanted.
+5. The rule "numerics in C++, configuration in Python" (§6a): **open**, plan Q23. It was the author's
+   suggestion in §6a, not one of the original questions.
