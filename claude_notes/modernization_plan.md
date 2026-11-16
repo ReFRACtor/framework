@@ -1,6 +1,6 @@
 # ReFRACtor framework: modernization plan
 
-**Date:** 2026-11-10, last revised 2026-11-12. **Branch:** `develop_9_0` (cut from `master` at `0521a2dd`; the commits since then are this plan and the notes only).
+**Date:** 2026-11-10, last revised 2026-11-16. **Branch:** `develop_9_0` (cut from `master` at `0521a2dd`; the commits since then are this plan and the notes only).
 **Status:** plan, with the maintainer's answers of 2026-11-10 and 2026-11-12 applied (§0), synced once with
 geocal and reviewed twice by fresh sessions (§13). **No code has been changed.**
 geocal finishes first; this plan is updated from what geocal finds (§13 says what to re-read). §12 lists the
@@ -13,6 +13,8 @@ by fresh sessions (§13.2, §13.3), which corrected it in several places.
 Companion documents:
 
 * `claude_notes/code_quality_evaluation_2026-11-10.md`: the evaluation this plan follows from (measurements, defects).
+* `claude_notes/pip_package_assessment_2026-11-16.md`: the assessment behind §16 (framework as a pip-built
+  Python package with an optional C++ SDK).
 * skeleton (`../cxx-python-skeleton`): `claude_notes/implementation_plan.md` (plan of record there, §0 "Notes for
   geocal (and framework)", §2.1 nanobind probes, §2.3 framework survey, §13 decisions), the four reviews and three
   fix plans, `serialization_blitz_plan.md`, `local_ci.md`, `cxx_python_rules/README.md`,
@@ -62,6 +64,10 @@ Companion documents:
 | Compiler floor (second round, 2026-11-10) | **gcc 16.** No older-gcc build. `std::mdspan` and range formatting can be used |
 | Lua scope (second round) | **Keep it compiling, nothing more.** The aim is only that the code could be picked up again one day. Not in the conda package, not reachable from Python, registrations may lag their classes, no updating beyond what compiling needs. A special environment for the compile check is fine |
 | Archives (second round) | **Nothing has to stay loadable.** framework's archives are intermediate files; unlike geocal there is no saved corpus. Try not to change the format, but a change is allowed |
+| Shape of the product (thirteenth round, 2026-11-16) | **A Python package with a C++ back end**, not a C++ library that also has bindings (geocal's shape). `pip install .` in an environment that has the compilers and libraries builds and installs everything, through `scikit-build-core` driving the existing CMake build; the library, the extension and the data live inside the package (§16). CMake stays the build system |
+| C++ SDK (2026-11-16) | **Kept, as an optional install component**: headers, library and a working CMake package, with a consumer test (§16.3). The reason is the long term: Python may not stay the favoured language, and the core must remain usable from C++ |
+| Where code goes (2026-11-16) | **Physics and numerics in C++; Python holds configuration and glue.** `librefractor` stays free of Python and tested without it. This, more than the installed SDK, is what keeps the core usable from another language |
+| Self-contained wheel (2026-11-16) | **Not decided.** A wheel for machines without conda is possible but has real obstacles (gcc 16 against manylinux, the GPL v3 RT codes, size). Kept possible by §16's layout; a prototype is listed in F8 and the question in §12 |
 | Commits | For this plan's work: commit as the work goes, several commits per phase as needed, never push. **Stop at the end of each phase for review.** Everything else in the repository stays stage-only (`AGENTS.md`) |
 
 Phases here are named F-something so they can't be confused with the skeleton's S/R/F/T/E steps or geocal's
@@ -73,7 +79,8 @@ numbered phases. Where a step is the same as one of theirs, the step names it in
 
 **Goal.** Bring the framework to the state the skeleton reached: C++23, `std::shared_ptr`, Boost only where it
 earns its place, nanobind in place of SWIG, `mdspan` at the boundaries where a buffer is passed, strict warnings,
-clang-format and clang-tidy, a checked test suite, and environment and packaging files that are true.
+clang-format and clang-tidy, a checked test suite, and environment and packaging files that are true. The
+result is delivered as a pip-built Python package with a C++ back end and an optional C++ SDK (§0, §16).
 
 **Not goals** (decided for the skeleton and geocal, and they hold here with more force):
 
@@ -141,7 +148,7 @@ starting point; any of them can be reopened if framework's case differs (Lua alr
 | CI | None added (§0: JPL's CI through the supplement is used). `script/ci_local.sh` is a script for running the checks by hand |
 | Names | `swig_rules/` → `cxx_python_rules/`, `refractor.framework_swig` → `refractor.framework_cxx._bindings`, `swig_shelve.py` → `cxx_shelve.py` |
 | Sqlite shelve | Deprecated; only `.xml` and `.bin` going forward |
-| Build | CMake stays for framework; the skeleton's `CMakeLists.txt` is the reference for the nanobind part |
+| Build | CMake stays for framework; the skeleton's `CMakeLists.txt` is the reference for the nanobind part. **Added for framework (§0, 2026-11-16):** pip drives CMake through `scikit-build-core`, and the install is a Python package (§16); the skeleton and geocal install a C++ library with bindings |
 | Lua | **Changed for framework (§0):** kept compiling, in a special environment, and nothing more (§15). The earlier note in the skeleton's documents ("old, not needed") is superseded |
 
 ---
@@ -753,6 +760,16 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    install; drop `FindNumPy.cmake` and `FindEigen.cmake`; keep the installed CMake package for downstream but
    export real targets (`refractor::refractor`). Put the nine NLLS test problems in the test target if nothing
    in Python needs them. This prepares F5, where `nanobind_add_module` wants a clean library target.
+9a. **The C++ SDK as an install component** (§0, §16.3). The headers, the library's development files and
+   the CMake package go in `COMPONENT sdk`, installed when `REFRACTOR_INSTALL_SDK` is on (default on for a
+   plain CMake install, off when pip drives the build). Repair the CMake package so it works without the
+   recipe's `sed`: no absolute paths of the build machine, `find_dependency` for what the exported target
+   names (HDF5, Boost, GSL), include directory and `cxx_std_23` on the target, the Python extension out of
+   the export set, the variables-style `RefractorConfig.cmake.in` reduced to the targets. Add
+   **`test/sdk_consumer/`**: a small project that does `find_package(Refractor)` against the installed
+   prefix, builds one program that uses a few classes and runs it; `ci_local.sh` runs it after install.
+   Break it once on purpose (§1 rule 4). Installed headers include no Python header (a check in the same
+   test: the consumer is compiled without Python's include directory).
 10. **Class design idioms** through step 5's checks: `explicit`, default member initializers, rule of zero,
     `#pragma once` (also stops guard clashes with geocal's headers of the same name: `printable.h`,
     `generic_object.h`, `observer.h`), `mutable` instead of `const_cast`, `GenericObject` copy protected,
@@ -769,7 +786,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
     (`AccumulatedTimer` users, `ConnorSolver::rcond`, `Logger`, `rayleigh_greek_moment`'s cache), and one
     statement in the README that framework is one retrieval per process because the RT codes as built, and
     framework's own caches, are not reentrant (F8). Threading is deferred (§0), so no sweep over every class.
-12. **Packaging metadata.** One `pyproject.toml` per Python package with `[project]`, the real version (from
+12. **Packaging metadata.** (The build backend changes in F5 step 6, §16.4: here the file is metadata, written
+    so that only `[build-system]` and `[tool.scikit-build]` change then.) One `pyproject.toml` per Python package with `[project]`, the real version (from
     CMake), `requires-python >= 3.13`, true dependencies (no `future`, `six`, `pytest`, `setuptools`); delete the
     `setup.py` files (decided, §0). CMake stays the one place the number is written: either `pyproject.toml` is
     configured from a `.in` file as `version.py` already is, or it declares `dynamic = ["version"]` and reads the
@@ -777,6 +795,16 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
     `importlib.metadata.version("refractor-framework")` equals `refractor.framework.__version__`, so the two
     can't drift again. Check the license text against `LICENSE.txt` (the skeleton and geocal both had a wrong one).
     Remove a stale `build/` directory before a normal install (pip reuses it and reinstalls deleted modules).
+    The three `bin/*.py` scripts become `[project.scripts]` entry points (those that survive Q5).
+13. **Data found from the package, not from the environment** (§16.2). `input/` is installed inside the
+    Python package (`refractor/framework/data/`, 87 MB) instead of `<prefix>/etc/refractor`, and one function
+    in `refractor.framework.input.paths` returns its directory: `REFRACTOR_INPUT_PATH` if set (kept as an
+    override), otherwise the package's own directory through `importlib.resources`. The two Python users
+    (`input/paths.py`, `factory/creator/absorber.py`) call it; `absorber.py`'s `"$ENV{REFRACTOR_INPUT_PATH}"`
+    fallback string goes. The Lua `config/` files stay out of the package (Lua is compile-only, §0).
+    `setup_fp_env.sh` then sets nothing the Python package needs; it is removed in F5 step 6 with the
+    layout change, when `test/pytest_wrap.sh` stops sourcing it. A test runs a creator that needs
+    `reference_atmosphere.h5` with `REFRACTOR_INPUT_PATH` unset.
 
 ### Review pass 1
 
@@ -899,6 +927,18 @@ Details of the design are in §6. Steps:
    `CXX_PYTHON_RULES_NAMESPACE`, and so on). Remove the old `framework_swig/` directory from the prefix before
    installing; the supplement's install target and the conda recipe both need that. Note `site-packages/refractor/`
    in the current environment already holds stale files (`framework/absco_aer.py` and others, `frameworkstubsoutofway/`).
+6a. **The package layout and the pip build** (§0, §16.4), written with the new binding CMake, not after it:
+   `[build-system]` becomes `scikit-build-core`, with the version read from CMake; under pip
+   (`SKBUILD` defined) `librefractor.so` is installed next to the extension inside the package, the
+   extension's RPATH is `$ORIGIN` plus the environment's `lib`, and `test_all`, the docs, the Lua check and
+   the SDK component are not built or installed; under a plain CMake install the library goes to
+   `<prefix>/lib` with the SDK as before and the extension's RPATH points there. `ninja install` keeps
+   working for daily use (a full pip build from a fresh directory is the ten-minute build). Remove
+   `setup_fp_env.sh`, the recipe's activate scripts and their use in `test/pytest_wrap.sh` and
+   `test/ctest_wrap.sh` (`abscodir`, `srcdir` stay as test settings). Acceptance: in a copy of the
+   environment without framework, `pip install --no-deps --no-build-isolation .` then the Python suite
+   passes with no environment variable set except the ABSCO directory; `pip uninstall` leaves nothing
+   behind; the SDK consumer test (F1 step 9a) passes against the plain CMake install.
 7. **Docstrings and stubs.** `doxy2nanobind.py` (the constant-data table, replaced only when its contents
    change), `.pyi` stubs from `nanobind.stubgen`, a test that every `doc("...")` name exists, and
    `test_every_class_registered`.
@@ -943,7 +983,8 @@ Python tests run stays as it is (§0): against the installed package, no editabl
 ### Review pass 3
 
 The boundaries: I/O errors, the environments actually built (the lock, the canary, the Lua compile check), copied files against their
-sources, star imports, the conda package built by the supplement's recipe and tested in a fresh environment.
+sources, star imports, the conda package built by the supplement's recipe and tested in a fresh environment,
+the pip install in a fresh environment and the SDK consumer test (§16).
 
 ### Phase F8: later and optional
 
@@ -986,6 +1027,10 @@ sources, star imports, the conda package built by the supplement's recipe and te
 * Regenerating the RT interfaces if LIDORT or VLIDORT is upgraded (§6.6).
 * `std::submdspan` when the language level moves to C++26 (libstdc++ 16 has it only there).
 * Free-threaded Python.
+* **A self-contained wheel** (§0: not decided; §16.5). Prototype only when there is a user for it, and after
+  the licence answer: build a wheel in the pixi environment, `auditwheel repair`, install in a bare
+  `python:3.13` container, run the Python tests. The first thing it must answer is whether a gcc 16 build
+  can get a manylinux tag.
 
 ---
 
@@ -1152,7 +1197,8 @@ with default visibility; the docstring table and stub rules from the skeleton's 
 library's `lib/*.cc` compiled into `librefractor`, which stays free of Python. About 300 binding translation
 units replace 298 SWIG ones, and they are much smaller: measure the build time before and after. No downstream
 C++ extension module has to be supported (§0), so the `share/refractor/swig` install goes with nothing replacing
-it; the type registry stays shareable only because the rules library is shared with geocal.
+it; the type registry stays shareable only because the rules library is shared with geocal. The install layout
+has two forms, package and prefix with SDK (§16.4, F5 step 6a).
 
 ### 6.9 Python API changes to record (starting list)
 
@@ -1263,6 +1309,8 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | F0 | Lua: nothing in the released package (§0). Remove `-DLUABIND_ROOT_DIR=$PREFIX` from the recipe, which names a luabind the package never had. The Lua compile check's environment is separate (a `luabind` package in the channel is one way to make it, not required) |
 | F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_9_0` builds in the docker CI until F5 |
 | F5 | `nanobind` added (no `mdspan` package, §7); `swig` removed (`doxygen` stays: the docstrings are generated from it at build time); the install target removes `refractor/framework_swig` and the stale files under `site-packages/refractor/`; the recipe's `RefractorTargets.cmake` `sed` checked against the new exported targets |
+| F1 | The recipe and `build_conda*.txt`: `-DREFRACTOR_INSTALL_SDK=ON` if the default is ever not enough; the `sed` on `RefractorTargets.cmake` removed once F1 step 9a's package needs none (check by building the package and running the consumer test against it) |
+| F5 | `scikit-build-core` added to `linux/pixi.toml` and the recipe's host requirements. The recipe's build becomes: the CMake build and install as now (it gives the SDK and runs the C++ tests), **or** `pip install . --no-deps --no-build-isolation` plus an SDK install from the same build directory; pick one in F5 step 6a, the conda package must contain the SDK either way. `setup_fp_env.sh`, `extra_for_setup` and the activate and deactivate scripts are deleted |
 | After F5 | The recipe's pinned commit moves to a `develop_9_0` commit only together with a refractor-muses that has been ported (out of scope here) |
 
 The supplement's docker CI builds framework from source (`BUILD_FRAMEWORK=yes`); it follows `master` until then.
@@ -1284,6 +1332,7 @@ Known so far, from §3.3 and §6.9:
 | Keyword arguments use the C++ parameter names | To be checked | Rename the keywords |
 | `refractor.framework_swig` and its per-file modules are gone | None found (all imports are `refractor.framework`) | Import from `refractor.framework` |
 | `swig_shelve` module renamed `cxx_shelve` | `read_shelve` is imported from `refractor.framework` (one place), which keeps working | — |
+| `setup_fp_env.sh` and the conda activate script are gone; data is found from the package (§16.2) | Whatever sources `setup_fp_env.sh` or reads `REFRACTOR_INPUT_PATH`, `REFRACTOR_TEMPLATE_PATH`, `REFRACTOR_INSTALL_PATH` (none found in the installed refractor-muses packages, grep of 2026-11-16; its run scripts not checked) | Drop the sourcing; ask `refractor.framework` for the data directory. `REFRACTOR_INPUT_PATH` still works as an override |
 | Overrides of observer callbacks now get the real object, not a copy | 35 `notify_update` mentions | Normally none; code that relied on a private copy must copy explicitly |
 
 The FT6 contract suite is the early warning: each entry above is a test there, marked with the expected result
@@ -1307,6 +1356,9 @@ under SWIG and under nanobind.
 | refractor-muses breaks | Accepted (§0). FT6 contract suite finds the breaks; §9 and the release notes record each with its fix; the recipe's pin moves only with a ported muses |
 | Lua's cost grows (luabind is unmaintained; a third description of every class stays) | Scope cut to compile-only, registrations may lag (§15.6); the stop conditions in §15.4 |
 | The three copies of the shared rules diverge | Exchange by diff, in either direction; a framework change to a shared file is offered back to the skeleton and geocal with its test |
+| The pip build slows daily work (a fresh-directory build is ten minutes) | `ninja install` from the build directory stays the daily path; pip is for the recipe and for users (§16.4) |
+| The SDK rots because nothing uses it | The consumer test (F1 step 9a), run by `ci_local.sh` |
+| Function drifts into Python and the C++ core stops being the whole of the numerics | The rule in §0; review passes check new Python for numerics that belong in C++ |
 | macOS rots unseen (no regular build) | Best effort only (§0): don't add Linux-only constructs where a portable one costs the same (no GNU-only flags without a compiler check, `std::stacktrace` and `<mdspan>` behind the feature-test macros the rules already use, keep the `osx/` pixi files and `Manifest_osx.yml` in the supplement rather than deleting them). No macOS build is run by this plan; what a first macOS build would need is listed in the release notes as it is noticed |
 | A shared rules file picks up something only gcc 16 has, and breaks the skeleton or geocal (gcc 14) | Keep gcc-16-only features out of `cxx_python_rules/`; framework's own code may use them. The other two's minimums builds catch a slip when the file is offered back |
 
@@ -1391,7 +1443,16 @@ sanitizer and clang builds by hand at phase ends; a separate progress log.
 **Answered 2026-11-10, ninth round** (recorded in §0): F4 and F5 in order on `develop_9_0`, no side branch
 (Q20).
 
+**Answered 2026-11-16** (recorded in §0, design in §16): framework is delivered as a pip-built Python package;
+the C++ SDK is kept as an optional component; numerics in C++, configuration in Python.
+
 **Still open.** Each needs an answer from the maintainer, or a measurement the plan names. None blocks FT.
+
+* **Q21 (packaging).** Is a self-contained wheel wanted, and for whom (§16.5)? If the users are all on
+  conda, no. If yes: JPL's position on shipping LIDORT and VLIDORT (GPL v3 in their sources) inside a
+  binary is needed before any work.
+* **Q22 (packaging).** Does the conda recipe keep running the C++ unit tests during the package build
+  (it does today)? Assumed yes in §8.
 
 * **Q19 (measured 2026-11-10, §6.6; choice still open).** For the LIDORT, VLIDORT and Spurr interface files,
   the generator works. (a) Keep hand-maintaining them, as §0 says now; the generator repository is left as it
@@ -1570,6 +1631,7 @@ first, and apply the rows; later geocal phases add rows to the same table. The o
 | 2026-11-12 | Tenth round | The three proposals of §13.1 accepted: geocal's `.clang-tidy` settings where the reason holds; sanitizer and clang builds by hand at phase ends; a separate progress log |
 | 2026-11-12 | Independent review of the sync and of the skeleton's prototype plan (§13.2) | Applied to both. The Blitz serialization conclusion reversed (the skeleton's fix fits); `boost::regex` moved to F0 step 3; the Blitz copy rule widened; manual-build contradictions removed; one bug list with columns; §11 table rewritten from the revised P0 to P9 |
 | 2026-11-12 | Second independent review (§13.3), and the eleventh round | `ArrayAd` is not swap-safe; the regex move made executable (`ifstream_cs.cc` by hand); the `-ffp-contract` claim removed; the sanitizer option moved before FT (approved); geocal's triage results (81 bugs, crashes need subprocess tests); F1 step 5, F0 steps 3, 5 and 9 restructured; this section moved ahead of §15 |
+| 2026-11-16 | Packaging decided | A pip-built Python package (`scikit-build-core` over CMake), an optional C++ SDK with a consumer test, numerics in C++. §0, §16; F1 steps 9a, 12, 13; F5 step 6a; §8, §9, §10; Q21, Q22; wheel prototype in F8. From `pip_package_assessment_2026-11-16.md` |
 | 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
 
@@ -1644,3 +1706,80 @@ The aim is only that this code could be brought back into use one day, which may
   future revival has to redo.
 * The sections above were written before this decision; where they say "tests" or "standing build", this
   section wins.
+
+---
+
+## 16. Packaging: a Python package with an optional C++ SDK
+
+Decided 2026-11-16 (§0). The assessment, with the facts it rests on, is
+`pip_package_assessment_2026-11-16.md`; this section is the design the steps point at.
+
+### 16.1 What is delivered
+
+| Form | Made by | Contains | For |
+|---|---|---|---|
+| **Python package** | `pip install .` (scikit-build-core runs CMake), in an environment that has the toolchain and libraries | `refractor/framework/` (Python), the extension module, `librefractor.so`, the data | Every user today |
+| **Prefix install with SDK** | plain `cmake --install` / `ninja install` | The same Python package, with `librefractor.so` in `<prefix>/lib`, plus headers and the CMake package (`COMPONENT sdk`) | Developers; the conda package; a future C++ user |
+| Self-contained wheel | not decided (§16.5) | Everything, third-party libraries included | Users without conda |
+
+Why this shape: nothing compiles against `librefractor` today except framework's own tests (§3.3, §0), every
+user enters through `import refractor.framework`, and F1 and F5 already rewrite the files involved.
+
+### 16.2 What goes away, and what replaces it
+
+| Today | After |
+|---|---|
+| `setup_fp_env.sh`, conda activate scripts, `REFRACTOR_INPUT_PATH` required | Data inside the package, found by `importlib.resources`; the variable is an override only (F1 step 13) |
+| `<prefix>/etc/refractor/{input,template}` | `refractor/framework/data/` |
+| `LD_LIBRARY_PATH` set by the setup script | RPATH (`$ORIGIN` in the package form) |
+| `rm $(cat install_manifest.txt)`, stale files in `site-packages/refractor/` | `pip uninstall`, exact from the `dist-info` record |
+| `bin/*.py` copied to `<prefix>/bin` | `[project.scripts]` entry points |
+| `setup.py` (1.0.0) | `pyproject.toml`, version read from CMake |
+| `share/refractor/swig` | Nothing (§6.8) |
+
+ABSCO tables stay outside, passed by path. The C++ test data stays in the source tree.
+
+### 16.3 The C++ SDK
+
+Kept so the core stays usable from C++ whatever happens to Python (§0). What protects that is, in order:
+
+1. `librefractor` has no Python in it and `test_all` tests it without Python (true today; §6.8 keeps it).
+2. The rule "physics and numerics in C++; Python holds configuration and glue" (§0).
+3. The installed SDK: headers, library, `find_package(Refractor)` giving `refractor::refractor`, and the
+   consumer test that proves a second project can build against it (F1 step 9a).
+
+Limits, to be stated in the README: it is not a stable ABI (Blitz, Boost.Serialization and `std::shared_ptr`
+are in the headers, so a consumer uses the same compiler and libraries, in practice the same conda
+environment); it comes with the prefix install and the conda package, not with a wheel; and configuration is
+in Python today (the factory and creators, 7.9k lines, took over from Lua), so a C++-only user builds the
+object graph by hand or from a serialized archive, as the C++ tests do.
+
+### 16.4 Build mechanics
+
+* `pyproject.toml`: `build-backend = "scikit_build_core.build"`; version by its regex provider from
+  `REFRACTOR_MAJOR_VERSION` in `CMakeLists.txt`; `wheel.packages` naming `python/refractor`; a fixed
+  `build-dir` so a repeated pip build is incremental.
+* One CMake variable chooses the layout. Under pip (`SKBUILD`): library and data into the package directory,
+  RPATH `$ORIGIN`, no tests, docs, Lua or SDK. Otherwise: today's prefix layout, SDK on.
+* `librefractor` stays a shared library and its own CMake target (`test_all` links it). Linking it statically
+  into the extension is not done now: director serialization needs default visibility (F5 step 6), and only a
+  wheel would gain from it.
+* Daily work is unchanged: build directory, `ninja all`, `ninja test_all`, `ninja install`. Python tests run
+  against the installed package (§0).
+* **Timing.** Metadata, entry points, data lookup and the SDK repair are F1 (steps 9a, 12, 13); they do not
+  depend on the binding technology. The backend switch and the in-package library are F5 step 6a, written
+  together with the nanobind CMake: doing them under SWIG would be redone.
+* **Worth a prototype in the skeleton** (§11; to be proposed there, not yet in its
+  `framework_prototype_plan.md`): its CMake reference build, built by scikit-build-core with the library
+  inside the package, and a consumer project against its prefix install. It would settle the RPATH and
+  two-layout questions on a small tree before F5.
+
+### 16.5 A self-contained wheel (not decided)
+
+What stands in the way, hardest first: the gcc 16 floor against manylinux's `libstdc++` limits (needs a
+prototype); the RT codes have no pip form, so the wheel would be built in the pixi environment and repaired
+with `auditwheel`; LIDORT and VLIDORT state GPL v3 in their sources, so redistribution needs JPL's answer;
+size (library, bindings and 87 MB of data against PyPI's 100 MB default; a separate data package would solve
+it); a second HDF5 and OpenBLAS in the process beside h5py's and numpy's. One wheel per platform is enough
+(nanobind's stable ABI, Python 3.13 floor). The layout of §16.4 is what a wheel needs, so nothing done for the
+package form has to be undone. Q21.
