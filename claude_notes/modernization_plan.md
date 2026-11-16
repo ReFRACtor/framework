@@ -6,7 +6,8 @@ geocal and reviewed twice by fresh sessions (§13). **No code has been changed.*
 geocal finishes first; this plan is updated from what geocal finds (§13 says what to re-read). §12 lists the
 questions still open. Work starts with the short pre-FT slice of F0 (FT0) and then Phase FT, when the maintainer
 says so.
-**Synced with geocal on 2026-11-12** (its Phase T, Phase 0 and Phase 1 are done): §13.1 lists what
+**Synced with geocal again on 2026-11-16** (its Phases 2 to 5, review pass 1 and the start of its Phase 6
+are done): §13.5. **Synced with geocal on 2026-11-12** (its Phase T, Phase 0 and Phase 1 are done): §13.1 lists what
 changed here; its three proposals were accepted the same day (§0, tenth round). The sync was then reviewed twice
 by fresh sessions (§13.2, §13.3), which corrected it in several places.
 
@@ -241,6 +242,26 @@ Also at the end, by hand (§0, tenth round): the sanitizer build with all tests 
 step below says "ASan clean" or "under AddressSanitizer", it means that phase-end run, plus a run whenever a
 step touches pointer handling in the bindings.
 
+**Added from geocal's Phases 2 to 5 (§13.5):**
+
+* **The baseline is the whole of `check_all.sh`, not only the tests.** geocal had a check that was already
+  failing when a phase started and saw it only at the end.
+* **Each phase starts with a "Before starting" check of its own section against the tree**, by trying
+  things: run the phase's script as a dry run, build what the phase says can be built, read the baseline.
+  geocal's Phases 4, 5 and 6 had each been written from the skeleton, where the change was small, and each
+  was rewritten after such a check (the pointer phase alone had seven wrong or missing statements about
+  the build). The phases below from F2 on are in that state here: written before framework's own
+  measurements.
+* **Each phase ends with a review of this plan** as well as the stop for the maintainer: stale status
+  removed, every leftover given an owner (§1 rule 8), and "what is next" read from the phase overview
+  (§4), not from the last status line (geocal's plan once skipped its own review pass that way).
+* **A step's checks include the configurations nobody builds.** Code behind an `#ifdef` or found only on
+  another machine (here: OSS, Lua, the non-conda `thirdparty/` paths) is compiled at least once per phase
+  that touches it, with a stand-in configuration header if need be; geocal found a bug that way.
+* **A second machine, if there is one for framework** (the JPL machine the supplement's CI runs on): run
+  the whole suite there once early in FT and at each phase end. geocal's second machine found tests that
+  had never run and paths that only worked on the first.
+
 ---
 
 ## 5. The phases
@@ -308,6 +329,13 @@ sessions, split among subagents in worktrees. Nobody knows framework's numbers y
   in the last bits with the thread count. `test/ctest_wrap.sh.in` wraps only the ctest call, so set them as
   the tests' `ENVIRONMENT` property in `test/CMakeLists.txt` as well, and say in `AGENTS.md` that a `test_all`
   or `ctest` run by hand needs them too.
+* **`ci_local.sh` and other repositories' builds** (geocal, 2026-11-13 and 2026-11-16): run them from a clean
+  environment (`env -i`), with an explicit channel path, and don't create several new pixi environments at
+  once (the shared package cache races). A build of another repository started from a shell with this
+  environment active picks up its flags.
+* **`coverage.sh` from geocal at `ee8cc081` or later**: it deletes the objects and `.gcno` files of deleted
+  sources (gcovr's merge fails on them), and its C++-only mode neither installs nor reads the binding
+  objects, which F4 needs (F4 "Before starting").
 * Time each suite once. In geocal half of the whole test time was one fixture allocating a 630 MB image for
   every test case; here 30 test files load a serialized configuration per test case.
 * The supplement's recipe pins `pytest <8.2` because `python/test/test_support` uses a private pytest module. Fix
@@ -490,6 +518,20 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      2026-11-12: clang++ 22.1.8 parsed `<mdspan>` from gcc 16.2's libstdc++ in C++23 mode). If the
      environment's clang can't parse libstdc++ 16, find the version that can before building the lint and
      clang configurations on it. The skeleton tries this first if its P0 is done by then.
+   * **Setting up the clang build against conda's libstdc++** (geocal, 2026-11-13): give clang its flags
+     through a one-word wrapper script (conda's pkg-config wrapper runs `basename $CC`); that wrapper adds
+     the system's `.pc` files when `CC` isn't a target triplet, which put the system HDF5 and glibc into
+     geocal's link, and CMake's `pkg_check_modules` goes through the same wrapper, so **check which HDF5
+     and GSL the clang configuration found** before trusting it. Blitz needs `blitz/llvm/bzconfig.h`: the
+     afids `libblitz` build 1002 installs it; framework's environment has conda-forge's `libblitz`, so
+     either a forwarding header in the clang build directory or the patched package in the supplement.
+     Don't lint from a `-Werror` build: clang then turns gcc-only warning flags and Boost.Test's
+     `__COUNTER__` into errors.
+   * **`script/api_snapshot.py --names`** (geocal `b60e7df9`): a names-only snapshot, one line per class,
+     member and function. The full snapshot (signatures and docstrings) can't be compared across the
+     change of generator: in geocal every line of it changed. Both are written from F0 on.
+   * **`script/compare_pytest.py`** (geocal's Phase 6 "Before starting"): compares two junit files test by
+     test, with a file of expected differences. The F5 target is per test results, not counts.
 6. **Golden archives, as a change detector.** Nothing has to stay loadable (§0), so this is not a compatibility
    gate. Its job is to make sure an archive never changes *unnoticed*: an unintended change in what is written
    is usually a bug (a member dropped, an order changed, a tracking change), and the round-trip tests alone
@@ -514,6 +556,16 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      there holds uninitialized memory (geocal found two). An entry whose values depend on the BLAS thread
      count (a fitted or solved result) is written with one thread, or skips the fresh-write comparison and
      keeps only the rewrite test.
+   * **Machine-dependent entries get a mark from the start** (geocal's `fresh_write_machine_dependent`):
+     anything that comes out of a fit or a solver differed between geocal's two machines, and on one
+     machine at about 1e-9 after six days of environment updates, with the BLAS thread count fixed. For
+     those the committed file is read and rewritten everywhere, and the fresh write is not compared.
+     Framework has more such classes than geocal (solver states, RT results). Build the other entries
+     from fixed numbers, not from a computation, so their bytes don't depend on the machine. A script
+     like geocal's `golden_numeric_diff.py` says whether a difference is numerical noise or structure.
+   * **Count the coverage of the corpus by member type**, not only by class: geocal had 158 entries for
+     257 exported classes and still lacked an empty `optional<int>`, a set `optional<double>` and one
+     array type until it looked (F3 "Before starting").
 
    No archives from MUSES runs: none need to be kept (§0).
 7. **No build without serialization** (§0). Delete framework's `FP_HAVE_BOOST_SERIALIZATION` guards (253
@@ -530,6 +582,13 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    * **Numbers.** Radiances and Jacobians of each configuration fixture written to a file and compared with
      a tight tolerance (and the reason recorded when the last digits move). The golden archives see what is
      serialized, not what is computed, and `test/full/` has one case (`sample`).
+   **From geocal's Phase 6 "Before starting" (2026-11-16):** the record is **per test** (`pytest
+   --junitxml` and `-rA`), plus the names-level API snapshot (step 5), from every machine that runs tests
+   the others don't, **while a SWIG build is still installed there**; geocal's second machine had only
+   counts and nearly lost the chance. Keep the list of tests that test SWIG itself and won't carry over
+   (its container library, proxy source, `__module__`, `.this`). Before F4: tag the last SWIG commit
+   (`swig-final`, local) and keep a build of it in its own prefix, so the SWIG results can be made again
+   after the environment has moved on.
 9. **Fix the known bugs**, one commit each, each with a test that failed first. **Done after step 10**: several
    of the fixes arrive with the rules copy, and the rest are ported onto it. The table below is what was known
    before FT; the bugs FT finds (the bug list, each with its test where it has one) are fixed here too, so this step's
@@ -590,6 +649,13 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
     the reviews will find more. If backports are wanted, the cheapest time
     is before F2 starts replacing libraries, and the last sensible time is before F4 changes every
     signature; each is a re-write in C++14 with its test.
+    geocal's experience since (2026-11-13 to 15): its 81 rows were worked off in one day once each had an
+    outcome; 105 fixes were backported by hand in a day, 10 and 3 more in two later batches. Each port was
+    checked by running its new test against the unfixed installed library first (it must fail), and built
+    with the old compiler as well, which found one more bug. The ports found two bugs in the old release
+    nobody had reported. Functions added in a port are `static`, not in an anonymous namespace (the old
+    doxygen settings put those into SWIG docstrings SWIG couldn't parse). A fix on `develop_9_0` gets its
+    line in the bug list's backport column in the same commit.
 10. **Copy the rules from the skeleton's last SWIG state** (commit `277b657`, as geocal's step 4a), after step 3
     (it needs C++20) and **before step 9**. framework's `swig_rules/` is older than geocal's. Diff file by file; framework-only content
     (the CMake files, `SWIG_TYPE_TABLE=refractor`, `fp_common.i`'s macros) must survive. Regenerating wrappers is
@@ -643,6 +709,14 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      headers, so converting changes those parameter names (and, after F5, keyword names).
    * Renaming a constructor parameter for `-Wshadow` is safe under SWIG (no keyword arguments) but becomes a
      Python keyword name under nanobind (§6.9): choose names meant to last.
+   **From geocal since the sync (§13.5):** `-Wconversion` by script found one real bug in 149 warnings (a
+   `double` cached in an `int`); warnings measured before a hand edit have stale columns, so measure again
+   after any hand edit. What clang reported that gcc didn't: a defaulted or empty destructor on derived
+   exception classes deprecates their implicit copy (`-Wdeprecated-copy-with-dtor`; step 6), locals
+   shadowing a static member, sign conversions through `size_type`. gcc 16 gives a false `-Warray-bounds`
+   through a temporary `shared_ptr` with a null deleter in `our_shared_ptr::reset`
+   (`swig_rules/lib/serialize_shared_ptr.h`; geocal's fix `db5d12ff`, now in the skeleton as `cc41fb7`).
+   geocal's `auto_derivative.h` redefined `BZ_HAVE_IEEE_MATH`; framework's doesn't (checked 2026-11-16).
 4. **clang-format**, as its own commits: the shared `.clang-format` copied from `../cxx-python-skeleton` with its options unchanged (§0), a `.clang-format-ignore` (`thirdparty/**`, `bindings/**`, `lib/Support/boost/**` until step 6 deletes it, upstream copies in the rules library), `format` and
    `format-check` targets that take their file list from `lib/`, `bindings/python/` hand-written sources and `test/` only, so `thirdparty/` is left out twice: by the list and by the ignore file. Check with `git diff --stat -- thirdparty` that the format commit touches nothing there. 411 files have tabs today, so this touches nearly everything: do it when no other
    branch is open.
@@ -719,6 +793,15 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      compile check then reports; a registration may be left behind with a note (§15.6).
    * **Never:** blanket `auto` on Blitz expressions (it holds an expression template that can dangle).
    * C++ inside `.i` files isn't seen by clang-tidy; check it by hand.
+   **From geocal since the sync (§13.5):** apply all exported fixes in **one** `clang-apply-replacements`
+   run, or export again after each check: applying one check at a time from one export garbled two files
+   (the later offsets were for the file before the first fixes and the reformat). Leave
+   `readability-make-member-function-const` off (it asks for `const` on a setter that changes state through
+   a pointer member, and on a function that writes a file); take its right findings by hand.
+   **`BOOST_FOREACH` → range-for** (111 uses in 34 files): the one case that changes behavior is a
+   reference into a temporary in a chained call (`f().g()`); list the range expressions and look at them
+   before converting. `performance-for-range-copy` and `-Wrange-loop-construct` then find loop variables
+   that are copied (`chapman_boa_rt.cc`'s `BOOST_FOREACH(auto i, cache)` is one, §3.2).
 6. **`Exception` and `Printable`**, copied from the skeleton's `skeleton_exception.{h,cc}` and `printable.h`:
    `std::stacktrace` with the Boost.Stacktrace fallback (a CMake check as in the skeleton's `CMakeLists.txt`,
    `-lstdc++exp` with `-Wl,--exclude-libs,libstdc++exp.a` on the library's own link line, since geocal and
@@ -734,6 +817,12 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    non-`explicit` string constructor, and made `gsl_check` a function with a `source_location`. Keep the
    doxygen `\cond` around the template constructor or doxy2swig breaks the Python docstring. Check
    `nm -D --defined-only librefractor.so | grep -c __glibcxx_backtrace` is 0. The 192 `Exception e; e << ...; throw e;` sites are converted only when touched.
+   **From geocal since the sync (§13.5):** `fp_exception.h` has `virtual ~Exception() throw() {}`; in the
+   rewrite the derived exception classes get no destructor (clang's `-Wdeprecated-copy-with-dtor`). Tests
+   compare an exception with itself, or `what()` without the trace: a test that compared two exceptions
+   made on different lines failed only in the debug build, where the trace has line numbers.
+   `std::stacktrace` cost geocal 59 MB and 200 ms for the first trace in a debug build (25 MB and 130 ms
+   optimized), nothing after; expect more here, the library is larger. Nothing to change for it.
 7. **Configuration header.** `fp_config.h` and `refractor_config.h` become one small installed header with only
    project macros, carrying `CXX_PYTHON_RULES_NAMESPACE` (today `-DSWIG_MAPPER_NAMESPACE=FullPhysics` on two
    targets only, so an installed header used without it is wrong) and the serialization macro. Two things
@@ -773,6 +862,9 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    prefix, builds one program that uses a few classes and runs it; `ci_local.sh` runs it after install.
    Break it once on purpose (§1 rule 4). Installed headers include no Python header (a check in the same
    test: the consumer is compiled without Python's include directory).
+   The exported target must carry what a strict consumer needs: geocal's `.pc` file had no `-pthread`,
+   and a downstream compile with strict `-std=c++23` stopped in Blitz's thread safety check. Compile the
+   consumer with `CMAKE_CXX_EXTENSIONS OFF`, and once with clang.
 10. **Class design idioms** through step 5's checks: `explicit`, default member initializers, rule of zero,
     `#pragma once` (also stops guard clashes with geocal's headers of the same name: `printable.h`,
     `generic_object.h`, `observer.h`), `mutable` instead of `const_cast`, `GenericObject` copy protected,
@@ -815,6 +907,23 @@ After F1, before the API break, while fixes are cheap: a session that didn't do 
 rules library, runs clang-tidy with a wide check set as a probe (report only), confirms each finding with a small
 program, and writes a fix plan with intended behavior changes and decisions. The fix plan is itself reviewed.
 
+**What found bugs in geocal's pass** (2026-11-14, `code_review_pass1_2026-11-14.md` there): the analyzer and
+the wide clang-tidy run found none. Probes at the boundaries did, each run in its own process:
+
+* **a non-C locale** (`de_DE`, built with `localedef` into a scratch directory and used through `LOCPATH`):
+  numbers written and read through locale-dependent functions were silently wrong. Here the candidates
+  are the 42 `boost::lexical_cast` uses (no `strtod`, `atof`, `sscanf` or `std::stod` in `lib/`, checked
+  2026-11-16), the stream reads in `AsciiTableFile` and the other text readers, and the Lua and Python
+  configuration values;
+* **negative and zero sizes** (a Blitz array with a negative extent is a segmentation fault; an empty one
+  has a null data pointer and `resize` adds an offset to it, which UBSan reports);
+* **copies of half-built objects** (null pointer members);
+* **archive reads of missing and damaged files**; archive writes that leave a partial file (geocal now
+  writes to a temporary file and renames; in the skeleton as `cc41fb7`);
+* **file names with spaces.**
+
+The header files get their own clang-tidy run (geocal's first run had skipped them).
+
 ### Phase F2: Boost to `std`, not in the API
 
 `BOOST_FOREACH` (done in F1 step 5), `lexical_cast` (43; `std::to_string`, `std::from_chars`, `std::format`),
@@ -825,6 +934,36 @@ interface needs them), `filesystem` (22),
 `units` (rewrite each by hand), `M_PI` → `std::numbers::pi` (4), `starts_with`/`ends_with`
 (`modernize-use-starts-ends-with`). Then remove the compiled Boost components the link line no longer needs (`date_time`, `filesystem`,
 `system`, `timer`).
+
+**From geocal's Phase 2 (2026-11-13; §13.5).** The same swaps were not all mechanical there:
+
+* **One commit per library**, so a failure bisects to it.
+* **`lexical_cast`** (42 uses here, not counting includes): string to number went to one function
+  over `std::from_chars` that keeps `lexical_cast`'s rules (the whole string, a sign, `inf`/`nan`, throws),
+  and one Python test matched Boost's message text. `from_chars` ignores the locale, which is what the
+  review pass's locale probe wants.
+* **`filesystem`** (27 uses in 6 files): `std::filesystem`'s `path::string()` returns a copy, so a getter
+  returning `const std::string&` from it dangles (look at each `.string()`; the eight in
+  `vlidort_interface_masters_serialization.cc` are arguments, which is fine); there is no `unique_path`
+  (`mkstemp`).
+* **`posix_time`/`gregorian`**: geocal's old time code went through `mktime`, so the local time zone took
+  part in UTC arithmetic. `lib/` here has no `mktime`, `timegm` or `localtime` (checked 2026-11-16); run
+  `fp_time`'s tests with `TZ` set to something far from UTC anyway.
+* **`noncopyable` → `= delete` loses constructor docstrings**: doxygen lists the deleted copy constructor,
+  `doxy2swig.py` writes an empty docstring for it, and SWIG keeps the last one for a name. geocal saw it
+  only in the API snapshot diff at the end of the phase. Take geocal's `swig_rules/doxy2swig.py` change
+  (it skips deleted functions) before converting, and diff the snapshot.
+  `cppcoreguidelines-special-member-functions` then asks for a destructor on the classes the base had
+  hidden.
+* **`geometry`** (one use, `level_1b_info.cc`, a spherical distance): `blitz/tau.h` defines a function-like
+  macro `CT` that breaks Boost.Geometry's headers when Blitz is included first. The plan rewrites this use
+  by hand, which removes the problem; if it stays, keep Boost.Geometry in the `.cc` and include it first.
+* **The compiled Boost libraries**: check with `readelf -d librefractor.so`, not the link line
+  (`--as-needed` had already dropped some from `NEEDED` in geocal while they were still linked).
+* Code that only compiles in a configuration nobody builds was compiled once with a stand-in
+  configuration header, and had a bug ("How each phase runs").
+* `-Wconversion` and `bugprone-narrowing-conversions` were adopted in geocal's Phase 2; here they are in
+  F1 step 3.
 
 **`boost::regex` is not here: it is done in F0 step 3**, with the C++23 switch (18 lines in 4 files by
 `grep boost::regex`; the evaluation's 23 counted other spellings). geocal's crash after `import osgeo.gdal`
@@ -844,10 +983,69 @@ with F0 step 10; the Boost #319 workaround in `serialize_shared_ptr.h` is needed
 serialized; always include `boost/serialization/array.hpp`. A returned `std::array` becomes a numpy array in
 Python: record it.
 
+**From geocal's Phase 4 (2026-11-15; §13.5), and measured here on 2026-11-16.** geocal's section had been
+one paragraph taken from the skeleton and was rewritten into steps after measuring; do the same check here
+before starting. Measured: `boost::optional` 20 uses in 10 files, `boost::array` 10 in 7, of two types:
+
+* `boost::array<double, 7>` (`solar_distance_param()`, a pure virtual of `Constant`, returned by value): the
+  skeleton's `double` typemaps exist for sizes 3, 12, 14 and 20 only, so size 7 is added.
+* **`boost::array<boost::rational<int>, number_base_unit>`** (`Unit::base_unit_powers`, serialized, and a
+  `%python_attribute`): the `std::array` typemaps go through numpy, which can't hold a
+  `boost::rational`. This is the same shape as geocal's `array<AutoDerivative<double>, 3>`, which the
+  skeleton never had. geocal's answer was SWIG's own `std_array.i` with a `%template`, which takes a list
+  or tuple and returns a tuple. Decide the same way here and record what Python gets today (FT3(g)).
+
+What geocal found doing it:
+
+* Both serializers write the same layout (Boost 1.84 and 1.92): `optional.hpp` has one implementation and
+  class version 1 for both `optional` types; `std::array` and `boost::array` both write `elems`. The golden
+  archives read and rewrote byte for byte.
+* **Before starting, golden entries for the cases the corpus lacks**, written with the `boost::` types:
+  an empty and a set optional of each element type, each serialized array type.
+* The C++ change was `sed` plus clang-format in both cases (no `.get()`, `boost::none`, `get_value_or`,
+  `assign()` or `c_array()` in use there; check here). The array headers and `.i` files change in one
+  commit, since they have to agree. `boost::array::size()` is static and `std::array`'s isn't, which
+  uncovered one warning.
+* **clang-tidy models the `std::` types and didn't model Boost's**, so the lint run after the change is a
+  new check of old code: `bugprone-unchecked-optional-access` found a real bug (only the first of several
+  optionals was checked before all were dereferenced). In tests, `*opt` and `opt.value()` are "unchecked"
+  to it (it doesn't see `BOOST_REQUIRE` as a guard); use `opt.value_or(...)`.
+* The array property setter: a wrong length is a `ValueError` and leaves the property as it was (it was a
+  `RuntimeError`); the message names both sizes. This is in the shared rules now (geocal `21bb3ae3`).
+* Members that were plain SWIG members holding an array became copies returned as numpy arrays; the API
+  snapshot shows it, and it goes in the release notes.
+
 ### Phase F4: `std::shared_ptr`
 
 Before starting: all tests pass under SWIG; F0 step 8's Python results are recorded; the golden shelves with
 Python subclass objects exist; **the F5 rehearsal (F5 step 0) has shown the bindings can follow quickly**.
+
+**Also before starting, from geocal's Phase 5 (2026-11-16; §13.5).** geocal checked every statement its plan
+made about the build in the window and found seven wrong or missing. The same check here, by trying:
+
+* **`BUILD_PYTHON_BINDING=OFF` really gives a working C++-only build**: configure a new build directory
+  with it and run `ninja all`, `ninja test_all`, the `unit/` ctests, `check_all.sh` in its C++-only mode,
+  the golden check, lint and coverage. geocal's C++-only coverage run still did an install, and its
+  "no SWIG" configure option did not do what the plan said. framework's wrappers are generated, not
+  committed, so geocal's worst case (the first build rewriting every committed wrapper) can't happen.
+* **List what the C++-only build doesn't compile**: headers and sources that only the SWIG module compiles
+  (`swig_rules/lib/python_lib_init.h`, the director headers, and C++ written inside `%{ %}` blocks of `.i`
+  files, such as `PythonFpLogger` in `fp_logger.i`; `SWIG_EXTRA_SOURCE_FILES` are in `librefractor` and so
+  are compiled). The script must still be pointed at them, and nothing checks them until F5. No C++ outside `lib/` and the tests
+  was found on 2026-11-16 (no programs in `bin/`).
+* **The environment keeps the last installed framework** (the conda `refractor-framework` package, or an
+  earlier `ninja install`), so pytest and refractor-muses go on "working" against the old library. Don't
+  read any pytest result in the window; `ninja python_test` and `ninja all_test` install first and are
+  not run.
+* **Coverage in the window is compared with a C++-only baseline** taken before step 1: geocal's total
+  dropped by the header lines compiled only into the wrappers (89.0% became 90.4% with the same covered
+  lines), so the number is not comparable with the full one.
+* Tag the last SWIG commit `swig-final` and keep its build (F0 step 8). The last backport batch, if any,
+  goes before step 1 (F0 step 9a).
+* The dry run of the script over `lib/`, `swig_rules/lib` and the tests, and the count of what it reports.
+  geocal: 4,945 changes in 479 files, one line for a person, one missing include (`<vector>`, which a Boost
+  header used to bring in), no build error afterwards. The script handles no `scoped_ptr`, `using boost::`
+  or unqualified names: count those here first.
 
 1. `../cxx-python-skeleton/script/boost_to_std_ptr.py --dry-run`, then for real: about 2,850 `shared_ptr`
    uses in the library and tests, `weak_ptr`, `make_shared`, `dynamic_pointer_cast`. Fix what it reports and the
@@ -855,8 +1053,18 @@ Python subclass objects exist; **the F5 rehearsal (F5 step 0) has shown the bind
 1a. `modernize-make-shared` (moved here from F1 step 5): once the script has made the pointers `std::`,
    `script/run_clang_tidy.sh` should report the `shared_ptr<X> p(new X(...))` and `.reset(new X(...))` sites
    (336 in the library and about as many again in the tests; check that it does); apply its fixes in their own commit. It skips private constructors.
-2. Copy the skeleton's `serialize_shared_ptr.h` (same archive form: `px`, version 1, `track_never`) and
-   `null_deleter.h` (aliasing `to_ptr`), and change `Observer::this_obj` and
+   geocal (2026-11-16): the check takes only the sites whose pointer type is `X` itself, 371 of about 850
+   counted, so expect fewer than 336. It inserts `#include <memory>` with a stray blank line; remove those.
+   Run the check alone, export per file, apply in one `clang-apply-replacements` run (headers are edited
+   once). The full lint afterwards found one `readability-redundant-smartptr-get`.
+2. **Apply the skeleton's S4 change (`760c38d`) to framework's copy; don't copy the skeleton's current
+   files** (geocal, §13.5): framework's `swig_rules/lib` comes from `277b657` (F0 step 10), which is before
+   S4, and the skeleton's current `serialize_shared_ptr.h` includes `director_hook.h`, the nanobind era
+   hook. The change is: `serialize_shared_ptr.h` (same archive form: `px`, version 1, `track_never`;
+   `BOOST_SP_NOEXCEPT` → `noexcept`, `<memory>`) and
+   `null_deleter.h` (aliasing `to_ptr` and `const_pointer` from a `shared_ptr<void>`). Take the skeleton's
+   test `observer/shared_from_this_owner` first and see it fail: before the change, `to_ptr` on an object
+   no `shared_ptr` owns sets its `weak_this`. Then change `Observer::this_obj` and
    `CacheInvalidatedObserver::this_obj_` to match. `absco.cc` uses `to_ptr(const_cast<Absco&>(*this))` twice:
    check those against the new `to_ptr`.
 3. `GenericObject : std::enable_shared_from_this<GenericObject>` (needed by F5; adding it here lets the C++
@@ -867,10 +1075,15 @@ Python subclass objects exist; **the F5 rehearsal (F5 step 0) has shown the bind
    with `enable_shared_from_this` on a virtual base is not something this plan has to prove. If it can't be made
    to compile without changing luabind, stop and ask (§15.4).
 5. Observer lists as `std::vector` (optional; Boost writes a `std::list` and a `std::vector` the same).
+   geocal skipped it as tidiness only, but geocal doesn't serialize its observer lists; framework does, so
+   if this is done the golden archives are the check.
 6. Acceptance: the C++ tests (through `ninja test_all` and the `unit/` ctests only), the golden archives load
    and rewrite byte for byte (the skeleton kept the `px` form through this change, so a difference here is
    unexpected; examine it, though it is not forbidden), **the 30 test files that read the `.bin.gz` fixtures still pass unchanged**, ASan
    clean. The SWIG targets are off (`BUILD_PYTHON_BINDING=OFF`); `check_all.sh` runs in a C++-only mode.
+   A golden update is not expected to be a no-op for the machine-dependent entries (F0 step 6): geocal's
+   three fitted archives came out different, and the build from before the conversion wrote the same new
+   bytes, so the cause was the environment. Check that way before blaming the conversion.
 
 Nothing else lands on `develop_9_0` between F4 and F5. Both are done on `develop_9_0` itself (§0: no side
 branch). Don't install an F4 build into an
@@ -887,7 +1100,18 @@ Details of the design are in §6. Steps:
    FT3(d). The purpose is to find what the converter can't do, size the hand work, and decide the order of the
    real run. Feed converter gaps back to the skeleton (§11). The rehearsal's hand-converted files are kept and
    reused.
-1. **Copy** the skeleton's current `cxx_python_rules/` (diffed, not blind), its `cmake` pieces, and the Python
+   **State of the converter on 2026-11-16** (skeleton `11b4d01`, after the work done there for geocal;
+   run into a scratch directory): it still doesn't get through framework's files. It stops reading
+   `fp_logger.i` (a class defined inside a `%{ %}` block), and with that file left out it reads the
+   other 301 and then stops while writing, after 34 modules (`ClassInfo` has no `nb_base` for some
+   class). geocal's first run was in the same state: 5 of 227 files stopped it, and once it ran there
+   were 604 `HAND CONVERT` marks in 214 files, most of them constructs it didn't know, not hand work.
+   After two commits in the skeleton it was 77 marks in 34 files. So **the first step of the bindings
+   work is in the skeleton, on the converter, and it can start now** (skeleton P5 step 1): a dry run
+   takes seconds and needs nothing from FT or F0.
+1. **Copy** the skeleton's current `cxx_python_rules/` (diffed, not blind: geocal found the copy would have
+   undone fixes made in its own copy of the rules, so fixes made here since F0 step 10 go into the
+   skeleton first), its `cmake` pieces, and the Python
    support files; delete `swig_rules/include` and the SWIG helpers. Add `nanobind` to the
    supplement's environment and to the recipe. No `mdspan` package (§7); if the Kokkos one is ever needed, the
    skeleton pins the snapshot `0.6.1.dev20260223`, not `0.6.0`. Pin nanobind: the forked caster has a `static_assert` on its version.
@@ -910,6 +1134,15 @@ Details of the design are in §6. Steps:
    wrongly or not at all today. Overrides with several arguments where Python
    changes one in place (`apply_effect(Spectrum&, ...)`, `state_vector_name(..., blitz::Array<std::string, 1>&)`)
    need a form of the override macro the rules don't have yet (skeleton P6).
+   **Since then (skeleton `70d612f`, `11b4d01`, for geocal):** the converter knows enums (`nb::enum_`,
+   values also class attributes), `%rename` in all four forms, `%define` expansion, `#if`/`#ifdef` as
+   SWIG decides them, `%pythoncode %{ %}`, `%feature("notabstract")`, operators, public data members,
+   templates with several and non-type parameters, `.none()` for a null pointer default, import cycles;
+   and the rules have `CXX_PYTHON_RULES_NB_OVERRIDE_REFS` and `_PURE_REFS` for an override that takes a
+   reference to a bound class among other arguments. Check each item of the list above against that
+   before working on it; framework's own macros (`%fp_shared_ptr`, `%fp_director_serialization`, the
+   attribute family, `%sub_state_virtual_func`) are still to do. geocal's exception classes came out as
+   classes with `Exception` as a nanobind base (exceptions are registered, not bound): look for the same.
 3. **Generate**, keep the pristine output in one commit, then hand-fix: 22 `%extend`, 28 `%pythoncode`, 11
    `%typemap`. The skeleton's hand changes were 92 of 2,327 lines; expect a larger share here.
 4. **Trampolines** for the director classes (50: `LuaCallback` is not bound, §0), with `CXX_PYTHON_RULES_NB_OVERRIDE_REF`
@@ -942,7 +1175,9 @@ Details of the design are in §6. Steps:
    environment without framework, `pip install --no-deps --no-build-isolation .` then the Python suite
    passes with no environment variable set except the ABSCO directory; `pip uninstall` leaves nothing
    behind; the SDK consumer test (F1 step 9a) passes against the plain CMake install.
-7. **Docstrings and stubs.** `doxy2nanobind.py` (the constant-data table, replaced only when its contents
+7. **Docstrings and stubs.** (geocal, §13.5: under nanobind the docstrings need doxygen at build time, and
+   a build without it gets an empty table without an error. The pip build and the recipe must have
+   doxygen, and the docstring test must fail, not pass, on an empty table.) `doxy2nanobind.py` (the constant-data table, replaced only when its contents
    change), `.pyi` stubs from `nanobind.stubgen`, a test that every `doc("...")` name exists, and
    `test_every_class_registered`.
 8. **Serialization on the Python side**: `__reduce__` with the Boost binary blob (kept as `bytes`), the renamed
@@ -963,7 +1198,11 @@ Details of the design are in §6. Steps:
     a New Implementation", the build notes that name SWIG, the directory list), the README, and `doc/` (the
     doxygen configuration for the Python API, `doxygen_python.h`) describe the SWIG build. Rewrite them for
     the nanobind one in this phase, and run `graphify update .`.
-11. **Acceptance.** FT3(d) to (h) and FT6 match the recorded SWIG results except for the listed API changes; the
+11. **Acceptance.** The per test comparison with the SWIG results (`compare_pytest.py` and its file of
+    expected differences, F0 step 5) and the names-level API snapshot differ only by listed changes. In
+    geocal 1,534 of the 2,165 tests to match were the ones its test expansion wrote, so FT's Python tests
+    are most of this target: write them to carry over, and mark the ones that test SWIG itself.
+    FT3(d) to (h) and FT6 match the recorded SWIG results except for the listed API changes; the
     golden archives and shelves load, Python subclass objects included; the whole Python suite under
     AddressSanitizer (a wrong pointer adjustment can return the right answer by luck); the canary
     passes; `RELEASE_NOTES_9.0.md` has the Python API changes (§6.9).
@@ -1597,6 +1836,8 @@ read then from the installed copy).
 
 ### 13.4 Waiting for the next sync (from geocal, 2026-11-13)
 
+**Applied on 2026-11-16 (§13.5).** Kept as it was written:
+
 Not a sync: nothing above was changed for these. geocal finished its "Before Phase 2" step on 2026-11-13 (the
 bug triage, a second machine's checks, the first sanitizer and clang builds, the first backport batch) and then
 reviewed its own plan. What that means for framework is collected in one table, **§11.1 of the geocal plan**
@@ -1604,6 +1845,63 @@ reviewed its own plan. What that means for framework is collected in one table, 
 (FT, FT0, F0 steps 4, 5, 6 and 9a, F1 steps 3 and 6). Read it at the next sync or before FT0, whichever comes
 first, and apply the rows; later geocal phases add rows to the same table. The one item already applied here is
 `exception_operator_vptr_note.md`.
+
+### 13.5 Sync of 2026-11-16
+
+geocal on that day (its tree at `2569eaa5`): the "Before Phase 2" step, Phase 2 (library swaps), review pass
+1 with its fixes, Phase 3 (GSL removed), Phase 4 (`std::optional`, `std::array`), Phase 5
+(`std::shared_ptr`) and three backport batches are done; Phase 6 (nanobind) has its "Before starting" items
+done and the converter work in the skeleton. It moved its environment to python 3.14, Boost 1.92 and gcc 16
+on the way. Read: §11.1 of its plan (the table kept for framework), its five plan reviews (§0.7 to §0.11),
+"Current state and open items", and the log from Phase 4 to the end.
+
+**The main thing geocal's work shows** is not in any one row: every phase after Phase 1 had been written
+from the skeleton, where the change was small, and each was rewritten after a "Before starting" check that
+ran the phase's script as a dry run and tried what the plan said about the build. F2 to F5 here are in the
+same state. That check is now part of how a phase runs (§4), and the converter was tried today (F5 step 0).
+
+**Changed in this plan:**
+
+| Where | Change |
+|---|---|
+| §4 "How each phase runs" | Baseline is the whole `check_all.sh`; a "Before starting" check by trying; a plan review at each phase end; configurations nobody builds; a second machine |
+| FT0 | `ci_local.sh` in a clean environment; geocal's later `coverage.sh` |
+| F0 step 5 | The clang build against conda's libstdc++ (wrapper scripts, pkg-config, the Blitz `llvm` config header); names-level API snapshot; `compare_pytest.py` |
+| F0 step 6 | Machine-dependent entries marked from the start; entries from fixed numbers; corpus coverage by member type |
+| F0 step 8 | Per test results and the names snapshot on every machine while SWIG is installed; the list of tests that test SWIG; the `swig-final` tag and build |
+| F0 step 9a | How geocal's triage and three backport batches went |
+| F1 steps 3, 5, 6, 9a | What clang and `-Wconversion` found; one `clang-apply-replacements` run; a check left off; `BOOST_FOREACH` over chained calls; exception destructors and the trace in tests; `-pthread` on the exported target |
+| Review pass 1 | The probes that found bugs (locale, sizes, half-built copies, damaged archives, file names), each in its own process |
+| F2 | What was not mechanical in each swap; one commit per library; the docstring loss with `= delete` |
+| F3 | Measured here; `array<rational<int>, N>` needs its own answer; golden entries first; lint as a new check of old code |
+| F4 | A "Before starting" list; apply S4's change instead of copying files; `make_shared` numbers; the C++-only coverage baseline |
+| F5 steps 0, 1, 2, 7, 11 | The converter's state on framework's files today; fixes go to the skeleton before the copy; what the converter gained; doxygen at build time; acceptance per test |
+
+**Checked and not applicable here:** the python 3.14 `forkserver` change (no `multiprocessing` or `fork` in
+framework's Python; it applies to refractor-muses, and goes in the release notes when the environment moves
+to 3.14); geocal's maintainer-mode wrapper regeneration (framework's wrappers aren't committed); a second
+extension module (framework has one); committed SWIG pickles (none in the tree; the Python tests write their
+own); `mktime` in time code (none); the `BZ_HAVE_IEEE_MATH` redefinition (none).
+
+**Not taken, on purpose:** GSL → Eigen (GSL is the core of the solvers here, §1; geocal's notes on getting
+GSL's answers back bit for bit are the reference if that is ever reopened); real downstream archives as a
+test (no archive has to stay loadable, §0, and refractor-muses has no compiled code to build against
+framework); the stub package that loads SWIG-era pickles and shelves (the same reason; the skeleton has it,
+`a8b7ebe`, if that changes).
+
+**Good news for the gcc 16 floor:** the skeleton's nanobind build was run in geocal's environment (python
+3.14.7, gcc 16.2, Boost 1.92, nanobind 3.1.0): no warnings, C++ and Python tests pass. Until then its
+nanobind code had only run with gcc 14.
+
+**For the maintainer:**
+
+1. **The converter can be worked on now.** It is the longest lead item of F5, it is in the skeleton, and it
+   needs nothing from FT or F0. Its first step is listed in the skeleton's plan (P5 step 1, state updated
+   today). Say when.
+2. **Is there a second machine for framework** with code or data the first lacks (OSS, the supplement's CI
+   host)? If so it gets a run early in FT and at each phase end.
+3. geocal now ends each phase with a plan review. Added here as part of the phase-end stop; say if that is
+   more process than wanted.
 
 ## 14. Changes to this plan
 
@@ -1631,6 +1929,7 @@ first, and apply the rows; later geocal phases add rows to the same table. The o
 | 2026-11-16 | Packaging decided | A pip-built Python package (`scikit-build-core` over CMake), an optional C++ SDK with a consumer test, numerics in C++. §0, §16; F1 steps 9a, 12, 13; F5 step 6a; §8, §9, §10; Q21, Q22; wheel prototype in F8. From `pip_package_assessment_2026-11-16.md` |
 | 2026-11-16 | Packaging, second answers | No self-contained wheel for now (§16.5 rewritten: packaging-only later, habits that keep it so); the recipe keeps running the C++ tests; the "numerics in C++" rule was recorded as decided by mistake and is now an open proposal (Q23); the skeleton prototypes the pip build (its P10) and already has the SDK install to copy (F1 step 9a) |
 | 2026-11-16 | Q23 answered: no | The rule is "C++ for performance where needed"; physics in Python is fine. The proposal and its risk row are removed; §16.3 says the SDK holds only what is C++, and that this is accepted |
+| 2026-11-16 | Second sync with geocal (§13.5) | Its Phases 2 to 5, review pass 1 and Phase 6's start applied to §4, FT0, F0 steps 5, 6, 8, 9a, F1 steps 3, 5, 6, 9a, review pass 1, F2, F3, F4 and F5. A "Before starting" check and a plan review per phase. The converter tried on framework's 302 `.i` files: it still stops |
 | 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
 
