@@ -358,3 +358,84 @@ separate targets; and is the SDK always part of the pip form, or a target of its
 * **Timing**: not needed before the plan is complete. The layout and discovery come with the nanobind
   CMake (F5 step 6a); the wheel target is the last part of F7.
 * Still open (plan Q24): which form is kept once both exist.
+
+## 10. The wheel: `libstdc++` and size, options (fifth question, 2026-11-17)
+
+**Status:** explored, nothing decided. The plan is not changed by this section.
+
+Measured on the installed Release SWIG build in `muses-env` (gcc 16.2, `libstdc++.so.6.0.36`).
+
+### 10.1 Which gcc can make a wheel that uses the system's `libstdc++`
+
+The compiler version is not what decides it. What decides it is the newest `GLIBCXX_` and `CXXABI_`
+symbol version the binaries ask for, against what the target system's `libstdc++` has. `auditwheel` checks
+exactly this against a table per tag (read from its `manylinux-policy.json` on 2026-11-17):
+
+| Tag | Systems | `GLIBCXX` up to | `CXXABI` up to | Runtime of |
+|---|---|---|---|---|
+| `manylinux_2_28` | RHEL 8 and later | 3.4.24 | 1.3.11 | gcc 7 |
+| `manylinux_2_34` | RHEL 9, Ubuntu 22.04 | 3.4.29 | 1.3.13 | gcc 11 |
+| `manylinux_2_39` | RHEL 10, Ubuntu 24.04, Debian 13 | 3.4.33 | 1.3.15 | gcc 14 |
+| `manylinux_2_42` | newest distributions | 3.4.34 | 1.3.15 | gcc 15 |
+
+What the build asks for:
+
+| Library | `GLIBCXX` | `CXXABI` | Note |
+|---|---|---|---|
+| `librefractor.so`, `_swig_wrap.so` | 3.4.26 | 1.3.15 | Three symbols in all: two `stringstream` constructors (gcc 9) and `__cxa_call_terminate`, which gcc 14 and later emit themselves |
+| conda-forge's Boost (serialization, thread, filesystem, timer) | 3.4.32 | 1.3.15 | Built by conda-forge with gcc 14 |
+| conda-forge's `libhdf5_cpp` | 3.4.21 | 1.3.15 | |
+
+* **The gcc 16 conda build as it is fits `manylinux_2_39` with no `libstdc++` in the wheel.** Not tried in
+  a container. It would not run on RHEL 8 or 9.
+* **The official manylinux images have gcc 14 at most** (`2_28`, `2_34` and `2_39` alike, their README of
+  2026-11-17). On the RHEL 8 and 9 images that gcc 14 is Red Hat's toolset, whose `libstdc++` is the
+  system's old shared library plus a static part for everything newer, so its output runs on the system
+  library and passes `manylinux_2_28`. That is how other projects build modern C++ without shipping
+  `libstdc++`. gcc 16 that way waits for Red Hat to ship a gcc 16 toolset. A build there also means
+  building Boost, HDF5, GSL and the RT codes in the image; conda's are not usable.
+* conda's gcc has no such split library. With conda's gcc 13 our own two libraries would ask for gcc 9's
+  runtime only, but conda-forge's Boost and HDF5 would still ask for gcc 14's.
+* The numbers are for today's code. C++23 library use may add symbols; `auditwheel` reports it if so.
+
+So: RHEL 8 or 9 as a target with gcc 16 means carrying `libstdc++` (renamed, §8.1) or linking it
+statically. RHEL 10, Ubuntu 24.04 or Debian 13 as the oldest target means nothing has to be carried.
+Stripped, the carried `libstdc++` is 2.8 MB (1.0 MB compressed), so size is not the reason to avoid it; the
+reasons are the second copy in the process and the repair step.
+
+### 10.2 What the size is made of
+
+A wheel is a zip file, so the download is the compressed size. MB, `strip --strip-unneeded`, `gzip -6`:
+
+| Part | Installed | Stripped | In the wheel, stripped | Note |
+|---|---|---|---|---|
+| `_swig_wrap.so` | 78.2 | 66.6 | 18.2 | `.text` 34, relocations 9, data 8 |
+| `librefractor.so` | 48.9 | 34.6 | 9.8 | `.text` 17, exported names 7 |
+| OpenBLAS | 41.5 | 40.2 | 12.7 | Kernels for every x86 CPU |
+| `libstdc++` | 23.9 | 2.8 | 1.0 | conda's is not stripped |
+| `libgfortran`, `libquadmath`, `libgcc_s` | 13.4 | 4.0 | 1.5 | |
+| HDF5's S3 chain: `libcrypto`, `libs2n`, ten `libaws-c-*` | 11.5 | 10.0 | 3.8 | |
+| `libhdf5`, `libhdf5_cpp`, compression libraries | 8.6 | 8.0 | 3.2 | |
+| LIDORT, VLIDORT, 2stream | 8.0 | 7.8 | 2.9 | |
+| GSL | 3.8 | 3.4 | 1.3 | |
+| Boost (ten libraries) | 1.6 | 1.2 | 0.4 | |
+| Libraries, total (no `libpython`) | 239 | 178 | 54 | 69 in the wheel if not stripped |
+| Data (`input/`) | 82 | | 70.5 | `l2_aerosol_combined.h5` 67.5 (60.4 compressed), `l2_solar_model.h5` 8.4: HDF5 files hardly compress |
+| Python files | 6 | | 1 | 4.2 of it SWIG's generated `.py` |
+| **Whole wheel** | **about 325** | **about 265** | **about 125** | about 140 if not stripped |
+
+### 10.3 Ways to make it smaller, largest first
+
+| Change | Wheel | Installed | Cost |
+|---|---|---|---|
+| Test and example data out of the install (plan §16.6, already to be considered) | −69 | −76 | None found for users; the two files stay in the source tree for tests |
+| Strip the libraries (`auditwheel repair --strip`) | −15 | −61 | Poorer native backtraces; a debug build is a source build anyway |
+| nanobind in place of SWIG | not measured (F5 step 0 does) | | Planned already |
+| GSL's own `libgslcblas` (0.4 MB) in place of OpenBLAS | −12.7 | −40 | **Only GSL uses OpenBLAS, and only through CBLAS**: `librefractor`, LIDORT, VLIDORT and 2stream take no symbol from it (`librefractor` names it as needed without using it). GSL's linear algebra gets slower; `gsl_multifit` is what framework uses, so the solvers have to be timed. Also removes one BLAS thread pool from the process. Middle way: an OpenBLAS built for three or four CPU kinds |
+| HDF5 built without the S3 driver | −3.8 | −10 | Our own HDF5 build for the wheel. Also ends having a private `libcrypto` to keep patched |
+| Hidden symbol visibility, or one shared object | −2 to −3 (estimate) | −10 (estimate) | Against the default visibility director serialization needs (plan F5 step 6); not worth it for this alone |
+| `-O2` or `-Os` for the bindings only | small | some | Bindings are not hot code; the library stays `-O3` |
+| Data as its own wheel | 0 | 0 | Only moves it; helps if a size limit per file matters |
+
+Taken together, as estimates: about 125 now (stripped); about 56 without the test data; about 43 with
+`libgslcblas` as well; 25 to 35 after nanobind, depending on what F5 step 0 measures.
