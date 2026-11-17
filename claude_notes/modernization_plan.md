@@ -20,7 +20,7 @@ Companion documents:
   geocal (and framework)", §2.1 nanobind probes, §2.3 framework survey, §13 decisions), the four reviews and three
   fix plans, `serialization_blitz_plan.md`, `local_ci.md`, `cxx_python_rules/README.md`,
   `cxx_python_rules/nanobind/README.md`, `cxx_python_rules/lib/DirectorNotes.md`, and
-  `claude_notes/framework_prototype_plan.md` (2026-11-12: what is prototyped there for framework, steps P0–P9;
+  `claude_notes/framework_prototype_plan.md` (2026-11-12: what is prototyped there for framework, steps P0–P10;
   §11 here).
 * geocal (`../geocal-repo`, directory renamed `claude_notes/` on 2026-11-11):
   `cpp_modernization_and_library_plan.md` ("the geocal plan"), `modernization_progress_log.md` (what each
@@ -1192,8 +1192,9 @@ Details of the design are in §6. Steps:
    and a `cmake.prefix` entry point in `pyproject.toml` naming the package, so a consumer built with
    scikit-build-core needs no hint. The consumer test of F1 step 9a gets `Refractor_DIR` from the
    helper, and a second, small consumer is built through scikit-build-core to prove the entry point.
-   Check the `install.components` and entry-point behavior against scikit-build-core's documentation
-   and the skeleton's P10 first: both were written here from memory. `ninja install` keeps
+   The skeleton's P10 tries all of this first, and checks the `install.components` and entry-point
+   behavior, which were written here from memory; if P10 has not been done, check them against
+   scikit-build-core's documentation before starting. `ninja install` keeps
    working for daily use (a full pip build from a fresh directory is the ten-minute build). Remove
    `setup_fp_env.sh`, the recipe's activate scripts and their use in `test/pytest_wrap.sh` and
    `test/ctest_wrap.sh` (`abscodir`, `srcdir` stay as test settings). Acceptance: in a copy of the
@@ -1672,7 +1673,7 @@ every build flavor and check already, which makes it the cheap place to settle a
 library before doing it 300 times here. Anything that is only framework's concern is done here instead.
 
 **Reviewed 2026-11-12** against the skeleton's tree and geocal's Phase 0 and 1 results. The plan for the work is
-in the skeleton: `../cxx-python-skeleton/claude_notes/framework_prototype_plan.md` (steps P0 to P9; its §3 says
+in the skeleton: `../cxx-python-skeleton/claude_notes/framework_prototype_plan.md` (steps P0 to P10; its §3 says
 what the skeleton has today for each item below). Summary:
 
 | Skeleton step | What it settles | Needed before | Was (first pass) |
@@ -1687,6 +1688,7 @@ what the skeleton has today for each item below). Summary:
 | **P7** | A class-template family over rank bound from one function template; a minimal auto-derivative type and the decision on `blitz::Array<AutoDerivative<double>, N>`; `blitz::Array<std::string, N>` | F5 step 0 | items 4, 5 |
 | **P8** | Python-side contracts under nanobind: the `ABCMeta` conflict pinned, a Python mixin as a second base with pickle and deep copy, `None` where C++ accepts null, `isinstance` | F5 step 11 (FT6 is written against SWIG and doesn't wait) | items 6, 7 |
 | **P9** | `fortran_view` and `fortran_copy`: checked `layout_left` views (new construction: `blitz_mdspan.h` only makes `layout_stride` views today), and whether they are shared | F6 | item 10 |
+| **P10** | A pip-built package with the C++ SDK inside it: the one layout, the SDK as a component that can be left out, discovery by a helper and a `cmake.prefix` entry point, a downstream library's link, the recipe's install form (added 2026-11-16, revised 2026-11-17; §16.4). Not the wheel | F5 step 6a | (not in the list; §16) |
 | (measurement) | About 300 synthetic binding files: build time, module size, import and stub time. The SWIG figures to compare with (Release, 2026-11-16): `_swig_wrap.so` 78 MB on disk, 68 MB loaded (34 MB of code), against 36 MB loaded for `librefractor.so`; 498 MB in the Debug build; 300 generated `.py` files, 4.7 MB | F5 step 0 | new (§6.8) |
 
 Nothing in the skeleton is needed by FT0 (its coverage and sanitizer options are taken from P4 only if they exist by then). Each step there says what framework does if it isn't done in time.
@@ -2001,6 +2003,7 @@ nanobind code had only run with gcc 14.
 | 2026-11-16 | Installed data; wheel bundle tried | Run-time data (about 10 MB) stays in the package; taking the test and example data (about 78 MB) out of the install is to be considered near the end (§0, F1 step 13, F8, new §16.6 with the file list and users). A hand-made bundle of the SWIG build ran in a bare container with a renamed `libstdc++` (§16.5; assessment §8, which also weighs a JPL-internal wheel against the conda package: not decided). SWIG size figures recorded for F5 step 0 (§11) |
 | 2026-11-16 | Second sync with geocal (§13.5) | Its Phases 2 to 5, review pass 1 and Phase 6's start applied to §4, FT0, F0 steps 5, 6, 8, 9a, F1 steps 3, 5, 6, 9a, review pass 1, F2, F3, F4 and F5. A "Before starting" check and a plan review per phase. The converter tried on framework's 302 `.i` files: it still stops |
 | 2026-11-17 | Distribution targets; SDK inside the package | Three targets from one build: pip (also the conda package), wheel, and the SDK as an install component that is on by default (§16.1). The SDK moves into the Python package, so there is one install layout, and is found through a helper and a `cmake.prefix` entry point (§16.3). The wheel moves from "not now" to a step of F7 (§16.5). §0; F1 step 9a; F5 step 6a; F7; F8; §8; §10; Q24 |
+| 2026-11-17 | Skeleton's P10 revised | It now prototypes the one layout, the SDK inside the package and its discovery (F5 step 6a, §16.4). The wheel is not prototyped in the skeleton: nothing has to go through it except where that is useful |
 | 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
 
@@ -2165,11 +2168,13 @@ archive, as the C++ tests do. That gap is accepted and is dealt with if a C++ us
   depend on the binding technology. The backend switch and the in-package library are F5 step 6a, written
   together with the nanobind CMake: doing them under SWIG would be redone.
 * **Prototyped in the skeleton first**: step **P10** of its `framework_prototype_plan.md` (added
-  2026-11-16) builds the CMake reference build through scikit-build-core with the library inside the
-  package, next to the prefix install it already has with its consumer test. It settles the RPATH and how
-  the recipe installs, on a small tree before F5. **To add to P10** (not yet written into the skeleton's
-  plan): the SDK inside the package with the helper and the `cmake.prefix` entry point, its consumer test
-  run against that, and `install.components` leaving the SDK out.
+  2026-11-16, revised 2026-11-17 for the one layout) builds the CMake reference build through
+  scikit-build-core with the library and the SDK inside the package. It settles, on a small tree before
+  F5: the RPATH, the relocatable CMake package, the SDK as a component that can be left out, discovery by
+  the helper and by the `cmake.prefix` entry point (a consumer for each), what a downstream library's link
+  needs, and how the recipe installs. It first checks the three scikit-build-core mechanisms this plan
+  wrote from memory. **The wheel is not prototyped there** (decided 2026-11-17): its hard parts are
+  framework's own libraries and compiler, and the one unknown was tried on framework's build already.
 
 ### 16.5 The self-contained wheel target
 
