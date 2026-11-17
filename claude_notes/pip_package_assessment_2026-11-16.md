@@ -1,8 +1,9 @@
 # framework as a pip-installable Python package: assessment
 
 **Date:** 2026-11-16. **Status:** accepted the same day: level A and the optional C++ SDK (§6a) are in the
-modernization plan (its §0 and §16); level B is undecided (plan Q21). No code changed. The plan is the authority
-where the two differ.
+modernization plan (its §0 and §16); level B was undecided then. **Changed 2026-11-17 (§9):** the wheel is to
+be explored as a second target, and the SDK goes inside the Python package. No code changed. The plan is the
+authority where the two differ.
 **Question:** can framework become a Python package with a C++ back end (like numpy or scipy), installed with
 `pip install`, instead of a C++ library that also has Python bindings (geocal's shape)?
 
@@ -332,3 +333,28 @@ Doing it before nanobind is possible but gives a `cp313`-only wheel with 87 MB o
 
 Questions: (1) is there a JPL user outside the MUSES env; (2) would the wheel replace the conda package or sit
 beside it; (3) is refractor-muses free to become a pip package.
+
+## 9. Three targets, and the SDK inside the package (fourth question, 2026-11-17)
+
+**Status:** decided; in the plan (§0, §16.1, §16.3, §16.5, F5 step 6a, F7). This supersedes §6a item 1
+("two install layouts"), §6a's "not worth it here" on shipping headers in the package, and the open state
+of §8.
+
+The question: support both ways of distributing for a while (the pip and conda form, and the wheel), as
+separate targets; and is the SDK always part of the pip form, or a target of its own?
+
+* **Three targets from one build**: pip (also what the conda recipe makes), wheel (the pip build without
+  the SDK, plus the repair of §8.1), and the SDK as an install component, on by default. scikit-build-core's
+  `install.components` setting selects components per build (from memory; to be checked in the skeleton's
+  P10).
+* **The SDK is always in the pip form**, not a separate package: the headers are 3.3 MB, they are only valid
+  with the exact library build, and pip cannot add a component to an installed package, so a separate target
+  would be a second distribution with a version pin. Never in the wheel (§8.4).
+* **The SDK is inside the Python package** (`refractor/framework/{include,lib,lib/cmake/Refractor}`), as
+  pyarrow and torch do. The package directory is then a CMake prefix and one layout serves pip, conda, the
+  wheel and `ninja install`. Found by `python -m refractor.framework --cmakedir` (and `get_cmake_dir()`),
+  and by a `cmake.prefix` entry point for consumers built with scikit-build-core. A redirect stub in
+  `<env>/lib/cmake/Refractor`, for plain CMake with no hint, is left until someone asks.
+* **Timing**: not needed before the plan is complete. The layout and discovery come with the nanobind
+  CMake (F5 step 6a); the wheel target is the last part of F7.
+* Still open (plan Q24): which form is kept once both exist.

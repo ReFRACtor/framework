@@ -1,6 +1,6 @@
 # ReFRACtor framework: modernization plan
 
-**Date:** 2026-11-10, last revised 2026-11-16. **Branch:** `develop_9_0` (cut from `master` at `0521a2dd`; the commits since then are this plan and the notes only).
+**Date:** 2026-11-10, last revised 2026-11-17. **Branch:** `develop_9_0` (cut from `master` at `0521a2dd`; the commits since then are this plan and the notes only).
 **Status:** plan, with the maintainer's answers of 2026-11-10 and 2026-11-12 applied (§0), synced once with
 geocal and reviewed twice by fresh sessions (§13). **No code has been changed.**
 geocal finishes first; this plan is updated from what geocal finds (§13 says what to re-read). §12 lists the
@@ -66,9 +66,9 @@ Companion documents:
 | Lua scope (second round) | **Keep it compiling, nothing more.** The aim is only that the code could be picked up again one day. Not in the conda package, not reachable from Python, registrations may lag their classes, no updating beyond what compiling needs. A special environment for the compile check is fine |
 | Archives (second round) | **Nothing has to stay loadable.** framework's archives are intermediate files; unlike geocal there is no saved corpus. Try not to change the format, but a change is allowed |
 | Shape of the product (thirteenth round, 2026-11-16) | **A Python package with a C++ back end**, not a C++ library that also has bindings (geocal's shape). `pip install .` in an environment that has the compilers and libraries builds and installs everything, through `scikit-build-core` driving the existing CMake build; the library, the extension and the data live inside the package (§16). CMake stays the build system |
-| C++ SDK (2026-11-16) | **Kept, as an optional install component**: headers, library and a working CMake package, with a consumer test (§16.3). There are no C++ users now; it is kept because it is cheap and may prove useful, for instance if Python stops being the favoured language |
+| C++ SDK (2026-11-16, place decided 2026-11-17) | **Kept, as an install component that is on by default**: headers, library and a working CMake package, with a consumer test (§16.3). **It lives inside the Python package** (`refractor/framework/{include,lib,lib/cmake/Refractor}`), as pyarrow and torch do, so there is one install layout; a downstream build finds it through a helper in the package and a `cmake.prefix` entry point. It is not a separate package or target, and it is left out of the wheel. There are no C++ users now; it is kept because it is cheap and may prove useful, for instance if Python stops being the favoured language |
 | Where code goes (2026-11-16) | **C++ for performance where needed.** Physics in Python is fine and often ideal (refractor-muses has examples). No rule pushes new physics or numerics into C++. What is written only in Python is not available to a C++ user; that is accepted, and looked at if and when a C++ user exists |
-| Self-contained wheel (2026-11-16) | **No for now; possibly later.** Nothing decided in this plan makes it harder: it would be a packaging change only, apart from the question of redistributing the GPL v3 RT codes (§16.5, which also lists the few habits that keep it so) |
+| Self-contained wheel (2026-11-16, changed 2026-11-17) | **To be explored, and probably supported beside the pip and conda form for a while**, as a second target made from the same build (§16.1, §16.5). Late in the plan (F7): it is not needed before the plan is complete. Which form is kept in the end is decided after both exist. It stays inside JPL until the question of redistributing the GPL v3 RT codes is answered |
 | C++ tests in the conda package build (2026-11-16) | **Kept**: the recipe goes on running the C++ unit tests when it builds the package (§8) |
 | Installed data (2026-11-16) | **Run-time data stays in the package** (cross sections, reference atmosphere, the template: about 10 MB), since it is small. **Test and example data (about 78 MB) is to be considered for removal from the install**, near the end of the plan (F8, §16.6). It is of the same kind as the ABSCO tables, only smaller |
 | Commits | For this plan's work: commit as the work goes, several commits per phase as needed, never push. **Stop at the end of each phase for review.** Everything else in the repository stays stage-only (`AGENTS.md`) |
@@ -83,7 +83,8 @@ numbered phases. Where a step is the same as one of theirs, the step names it in
 **Goal.** Bring the framework to the state the skeleton reached: C++23, `std::shared_ptr`, Boost only where it
 earns its place, nanobind in place of SWIG, `mdspan` at the boundaries where a buffer is passed, strict warnings,
 clang-format and clang-tidy, a checked test suite, and environment and packaging files that are true. The
-result is delivered as a pip-built Python package with a C++ back end and an optional C++ SDK (§0, §16).
+result is delivered as a pip-built Python package with a C++ back end and a C++ SDK inside it, and as a
+self-contained wheel made from the same build (§0, §16).
 
 **Not goals** (decided for the skeleton and geocal, and they hold here with more force):
 
@@ -216,7 +217,7 @@ Read from the copy installed in `../muses-env` (`refractor/muses`, `muses_py_fm`
 | **F5** | nanobind, renames, SWIG removed | nanobind | break |
 | *Review 2* | Bindings, rules library, Python package, build | | |
 | **F6** | `mdspan` at the C and Fortran boundaries and at narrow data interfaces | nanobind | additive |
-| **F7** | Python package: typing, lint, stubs | nanobind | small |
+| **F7** | Python package: typing, lint, stubs; the wheel target | nanobind | small |
 | *Review 3* | Boundaries: I/O errors, environments, copies, imports | | |
 | **F8** | Later and optional | | |
 
@@ -858,8 +859,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    export real targets (`refractor::refractor`). Put the nine NLLS test problems in the test target if nothing
    in Python needs them. This prepares F5, where `nanobind_add_module` wants a clean library target.
 9a. **The C++ SDK as an install component** (§0, §16.3). The headers, the library's development files and
-   the CMake package go in `COMPONENT sdk`, installed when `REFRACTOR_INSTALL_SDK` is on (default on for a
-   plain CMake install, off when pip drives the build). Repair the CMake package so it works without the
+   the CMake package go in `COMPONENT sdk`, installed when `REFRACTOR_INSTALL_SDK` is on (the default; only
+   the wheel target turns it off, §16.5). Repair the CMake package so it works without the
    recipe's `sed`: no absolute paths of the build machine, `find_dependency` for what the exported target
    names (HDF5, Boost, GSL), include directory and `cxx_std_23` on the target, the Python extension out of
    the export set, the variables-style `RefractorConfig.cmake.in` reduced to the targets. **The skeleton's
@@ -867,6 +868,9 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    and `cmake/consumer_test` run by ctest): copy from there. Add
    **`test/sdk_consumer/`**: a small project that does `find_package(Refractor)` against the installed
    prefix, builds one program that uses a few classes and runs it; `ci_local.sh` runs it after install.
+   The test is given the CMake package's directory (`Refractor_DIR`) from outside and assumes nothing
+   else about where the SDK is: F5 step 6a moves the SDK into the Python package (§16.3), and the test
+   must carry over unchanged.
    Break it once on purpose (§1 rule 4). Installed headers include no Python header (a check in the same
    test: the consumer is compiled without Python's include directory).
    The exported target must carry what a strict consumer needs: geocal's `.pc` file had no `-pthread`,
@@ -1173,17 +1177,31 @@ Details of the design are in §6. Steps:
    installing; the supplement's install target and the conda recipe both need that. Note `site-packages/refractor/`
    in the current environment already holds stale files (`framework/absco_aer.py` and others, `frameworkstubsoutofway/`).
 6a. **The package layout and the pip build** (§0, §16.4), written with the new binding CMake, not after it:
-   `[build-system]` becomes `scikit-build-core`, with the version read from CMake; under pip
-   (`SKBUILD` defined) `librefractor.so` is installed next to the extension inside the package, the
-   extension's RPATH is `$ORIGIN` plus the environment's `lib`, and `test_all`, the docs, the Lua check and
-   the SDK component are not built or installed; under a plain CMake install the library goes to
-   `<prefix>/lib` with the SDK as before and the extension's RPATH points there. `ninja install` keeps
+   `[build-system]` becomes `scikit-build-core`, with the version read from CMake. **One layout for
+   every form** (decided 2026-11-17, §16.1): everything is installed under the package directory
+   `refractor/framework/`: the extension, `lib/librefractor.so`, the data, and the SDK
+   (`include/refractor/`, `lib/cmake/Refractor/`). The extension's RPATH is `$ORIGIN/lib` plus the
+   environment's `lib`. One CMake variable holds the package directory relative to the install root:
+   `refractor/framework` under pip (`SKBUILD` defined, the root is site-packages), the environment's
+   site-packages path under a plain CMake install. The install has two components, `python` (all that
+   runs) and `sdk` (headers and the CMake package, on by default); scikit-build-core's
+   `install.components` setting is what leaves the SDK out of the wheel (§16.5). Under pip `test_all`,
+   the docs and the Lua check are not built. **SDK discovery** (§16.3): `get_cmake_dir()`,
+   `get_include()` and `get_library_dir()` in `refractor.framework`, the first also as
+   `python -m refractor.framework --cmakedir`, each with a clear error when the SDK is not installed;
+   and a `cmake.prefix` entry point in `pyproject.toml` naming the package, so a consumer built with
+   scikit-build-core needs no hint. The consumer test of F1 step 9a gets `Refractor_DIR` from the
+   helper, and a second, small consumer is built through scikit-build-core to prove the entry point.
+   Check the `install.components` and entry-point behavior against scikit-build-core's documentation
+   and the skeleton's P10 first: both were written here from memory. `ninja install` keeps
    working for daily use (a full pip build from a fresh directory is the ten-minute build). Remove
    `setup_fp_env.sh`, the recipe's activate scripts and their use in `test/pytest_wrap.sh` and
    `test/ctest_wrap.sh` (`abscodir`, `srcdir` stay as test settings). Acceptance: in a copy of the
    environment without framework, `pip install --no-deps --no-build-isolation .` then the Python suite
    passes with no environment variable set except the ABSCO directory; `pip uninstall` leaves nothing
-   behind; the SDK consumer test (F1 step 9a) passes against the plain CMake install.
+   behind; the SDK consumer test (F1 step 9a) passes against the pip install and against the
+   `ninja install`; a pip build with only the `python` component installs no header and no CMake file,
+   and the Python suite passes on it.
 7. **Docstrings and stubs.** (geocal, §13.5: under nanobind the docstrings need doxygen at build time, and
    a build without it gets an empty table without an error. The pip build and the recipe must have
    doxygen, and the docstring test must fail, not pass, on an empty table.) `doxy2nanobind.py` (the constant-data table, replaced only when its contents
@@ -1231,11 +1249,35 @@ Type hints and `mypy` against the generated stubs, `ruff check` and `ruff format
 `exec("from .%s import *")` loop in `__init__.py`, the sqlite shelve removed once nothing uses it. How the
 Python tests run stays as it is (§0): against the installed package, no editable install.
 
+**The wheel target** (§0, §16.5; decided 2026-11-17). Last in this phase, since it needs the package layout
+of F5 step 6a and gains from nanobind's stable ABI (one wheel for every Python version) and from the smaller
+bindings. If the test and example data is to leave the install (F8, §16.6), do that first: it takes 78 MB
+out of the wheel.
+
+1. `script/build_wheel.sh`, run in the pixi environment: `pip wheel --no-deps --no-build-isolation` with
+   only the `python` install component (no SDK), then the repair: the closure of `librefractor.so` copied
+   into `refractor_framework.libs/`, RPATHs set to `$ORIGIN`, the copied `libstdc++` renamed, `libcblas`
+   added for GSL (assessment §8.1 has what the hand-made bundle needed). Try `auditwheel repair` for the
+   copying and keep our own step only for what it does not do. Result: one
+   `manylinux_2_28_x86_64` wheel in `dist/`. Its metadata declares the Python dependencies that
+   `import refractor.framework` needs.
+2. A test in a bare container (`python:3.13-slim`, no conda, no compiler): install the wheel and pip's
+   numpy, h5py and netCDF4, then run the Python suite with the ABSCO directory mounted, a LIDORT and a
+   VLIDORT call included, once with numpy and h5py imported before framework and once after. An optional
+   stage of `ci_local.sh`, since it needs docker. Break it once on purpose (§1 rule 4), for instance by
+   leaving out the `libstdc++` rename.
+3. The same wheel installed into a copy of the MUSES pixi environment in place of the conda package (its
+   private libraries then sit beside conda's): the Python suite, and the refractor-muses tests if that
+   environment has them.
+4. The supplement gets a Makefile target for each form, and the repair tools in the environment (§8).
+5. Record sizes, build time and what the repair step had to special-case, and bring the choice to the
+   maintainer: keep both forms, or one (§12).
+
 ### Review pass 3
 
 The boundaries: I/O errors, the environments actually built (the lock, the canary, the Lua compile check), copied files against their
 sources, star imports, the conda package built by the supplement's recipe and tested in a fresh environment,
-the pip install in a fresh environment and the SDK consumer test (§16).
+the pip install in a fresh environment, the SDK consumer test and the wheel in a bare container (§16).
 
 ### Phase F8: later and optional
 
@@ -1282,9 +1324,12 @@ the pip install in a fresh environment and the SDK consumer test (§16).
   To consider, not decided. About 78 of the 87 MB of `input/` has no user outside framework's own tests and
   example configurations. Before doing it, repeat the search of §16.6 on the source repositories of
   refractor-muses and the instrument packages (it was made on the installed packages only).
-* **A self-contained wheel** (§0: no for now; §16.5). If it is wanted later, after the licence answer: build a wheel in the pixi environment, `auditwheel repair`, install in a bare
-  `python:3.13` container, run the Python tests. The first thing it must answer is whether a gcc 16 build
-  can get a manylinux tag.
+* **The wheel outside JPL, and on macOS.** The wheel itself is F7 (§16.5). A public wheel waits for JPL's
+  answer on redistributing LIDORT and VLIDORT; a macOS wheel is the same work again with `delocate`, best
+  effort (§0).
+* **A stub `RefractorConfig.cmake` in `<env>/lib/cmake/Refractor`** that redirects to the one inside the
+  package, so plain CMake finds the SDK in a conda environment with no hint (§16.3). Only if a downstream
+  C++ project asks for it.
 
 ---
 
@@ -1451,8 +1496,8 @@ with default visibility; the docstring table and stub rules from the skeleton's 
 library's `lib/*.cc` compiled into `librefractor`, which stays free of Python. About 300 binding translation
 units replace 298 SWIG ones, and they are much smaller: measure the build time before and after. No downstream
 C++ extension module has to be supported (§0), so the `share/refractor/swig` install goes with nothing replacing
-it; the type registry stays shareable only because the rules library is shared with geocal. The install layout
-has two forms, package and prefix with SDK (§16.4, F5 step 6a).
+it; the type registry stays shareable only because the rules library is shared with geocal. The install has
+one layout, everything inside the Python package, the SDK included (§16.1, F5 step 6a).
 
 ### 6.9 Python API changes to record (starting list)
 
@@ -1564,7 +1609,8 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_9_0` builds in the docker CI until F5 |
 | F5 | `nanobind` added (no `mdspan` package, §7); `swig` removed (`doxygen` stays: the docstrings are generated from it at build time); the install target removes `refractor/framework_swig` and the stale files under `site-packages/refractor/`; the recipe's `RefractorTargets.cmake` `sed` checked against the new exported targets |
 | F1 | The recipe and `build_conda*.txt`: `-DREFRACTOR_INSTALL_SDK=ON` if the default is ever not enough; the `sed` on `RefractorTargets.cmake` removed once F1 step 9a's package needs none (check by building the package and running the consumer test against it) |
-| F5 | `scikit-build-core` added to `linux/pixi.toml` and the recipe's host requirements. The recipe keeps a CMake build directory, because it runs the C++ unit tests (§0) and installs the SDK; whether the Python package is then installed from that directory by `cmake --install` or by `pip install . --no-deps --no-build-isolation` reusing it is chosen in F5 step 6a (the skeleton's P10 tries both). The conda package contains the SDK either way. `setup_fp_env.sh`, `extra_for_setup` and the activate and deactivate scripts are deleted |
+| F5 | `scikit-build-core` added to `linux/pixi.toml` and the recipe's host requirements. The recipe keeps a CMake build directory, because it runs the C++ unit tests (§0); whether the Python package is then installed from that directory by `cmake --install` or by `pip install . --no-deps --no-build-isolation` reusing it is chosen in F5 step 6a (the skeleton's P10 tries both). The conda package contains the SDK either way, inside the Python package (§16.3), so the recipe has no `include/`, `cmake/` or `lib/librefractor.so` to list. `setup_fp_env.sh`, `extra_for_setup` and the activate and deactivate scripts are deleted |
+| F7 | The wheel target (§16.5): `auditwheel` and `patchelf` added to `linux/pixi.toml`; a Makefile target that runs framework's `script/build_wheel.sh` and one that runs the bare-container test, beside `install-refractor-framework`. While both forms exist the conda `refractor-muses` package goes on depending on the conda `refractor-framework` package |
 | After F5 | The recipe's pinned commit moves to a `develop_9_0` commit only together with a refractor-muses that has been ported (out of scope here) |
 
 The supplement's docker CI builds framework from source (`BUILD_FRAMEWORK=yes`); it follows `master` until then.
@@ -1612,6 +1658,8 @@ under SWIG and under nanobind.
 | The three copies of the shared rules diverge | Exchange by diff, in either direction; a framework change to a shared file is offered back to the skeleton and geocal with its test |
 | The pip build slows daily work (a fresh-directory build is ten minutes) | `ninja install` from the build directory stays the daily path; pip is for the recipe and for users (§16.4) |
 | The SDK rots because nothing uses it | The consumer test (F1 step 9a), run by `ci_local.sh` |
+| The wheel's repair step rots, or breaks when conda-forge changes a library (a new dependency of HDF5, a new `libstdc++`) | The bare-container test (F7), run whenever the lock changes and before a release; the repair fails, not warns, on a library it does not know |
+| Two delivery forms double the release work | Both come from one build and one layout; the wheel adds the repair script and one test. The choice to drop one is brought to the maintainer when both exist (F7 step 5) |
 | macOS rots unseen (no regular build) | Best effort only (§0): don't add Linux-only constructs where a portable one costs the same (no GNU-only flags without a compiler check, `std::stacktrace` and `<mdspan>` behind the feature-test macros the rules already use, keep the `osx/` pixi files and `Manifest_osx.yml` in the supplement rather than deleting them). No macOS build is run by this plan; what a first macOS build would need is listed in the release notes as it is noticed |
 | A shared rules file picks up something only gcc 16 has, and breaks the skeleton or geocal (gcc 14) | Keep gcc-16-only features out of `cxx_python_rules/`; framework's own code may use them. The other two's minimums builds catch a slip when the file is offered back |
 
@@ -1701,7 +1749,15 @@ the C++ SDK is kept as an optional component. Second answers the same day: no se
 (was Q21); the conda recipe keeps running the C++ unit tests (was Q22). Third answer: no rule that physics
 goes in C++; the rule is "C++ for performance where needed" (was Q23).
 
+**Answered 2026-11-17** (recorded in §0, design in §16): the self-contained wheel is to be explored and
+probably supported beside the pip and conda form, as a second target, late in the plan (F7); the SDK is
+inside the Python package, on by default, found by downstream CMake through the package.
+
 **Still open.** Each needs an answer from the maintainer, or a measurement the plan names. None blocks FT.
+
+* **Q24 (for the end of F7).** With both forms built and tested: keep the conda package and the wheel, or
+  one of them? If the wheel alone, refractor-muses' conda package can no longer depend on framework (a conda
+  package cannot depend on a wheel), and the SDK exists only in a source build.
 
 * **Q19 (measured 2026-11-10, §6.6; choice still open).** For the LIDORT, VLIDORT and Spurr interface files,
   the generator works. (a) Keep hand-maintaining them, as §0 says now; the generator repository is left as it
@@ -1944,6 +2000,7 @@ nanobind code had only run with gcc 14.
 | 2026-11-16 | Q23 answered: no | The rule is "C++ for performance where needed"; physics in Python is fine. The proposal and its risk row are removed; §16.3 says the SDK holds only what is C++, and that this is accepted |
 | 2026-11-16 | Installed data; wheel bundle tried | Run-time data (about 10 MB) stays in the package; taking the test and example data (about 78 MB) out of the install is to be considered near the end (§0, F1 step 13, F8, new §16.6 with the file list and users). A hand-made bundle of the SWIG build ran in a bare container with a renamed `libstdc++` (§16.5; assessment §8, which also weighs a JPL-internal wheel against the conda package: not decided). SWIG size figures recorded for F5 step 0 (§11) |
 | 2026-11-16 | Second sync with geocal (§13.5) | Its Phases 2 to 5, review pass 1 and Phase 6's start applied to §4, FT0, F0 steps 5, 6, 8, 9a, F1 steps 3, 5, 6, 9a, review pass 1, F2, F3, F4 and F5. A "Before starting" check and a plan review per phase. The converter tried on framework's 302 `.i` files: it still stops |
+| 2026-11-17 | Distribution targets; SDK inside the package | Three targets from one build: pip (also the conda package), wheel, and the SDK as an install component that is on by default (§16.1). The SDK moves into the Python package, so there is one install layout, and is found through a helper and a `cmake.prefix` entry point (§16.3). The wheel moves from "not now" to a step of F7 (§16.5). §0; F1 step 9a; F5 step 6a; F7; F8; §8; §10; Q24 |
 | 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
 
@@ -2021,18 +2078,26 @@ The aim is only that this code could be brought back into use one day, which may
 
 ---
 
-## 16. Packaging: a Python package with an optional C++ SDK
+## 16. Packaging: a Python package with a C++ SDK inside it, and a wheel
 
-Decided 2026-11-16 (§0). The assessment, with the facts it rests on, is
+Decided 2026-11-16 and 2026-11-17 (§0). The assessment, with the facts it rests on, is
 `pip_package_assessment_2026-11-16.md`; this section is the design the steps point at.
 
 ### 16.1 What is delivered
 
-| Form | Made by | Contains | For |
+Three targets from one CMake build (decided 2026-11-17):
+
+| Target | Made by | Contains | For |
 |---|---|---|---|
-| **Python package** | `pip install .` (scikit-build-core runs CMake), in an environment that has the toolchain and libraries | `refractor/framework/` (Python), the extension module, `librefractor.so`, the data | Every user today |
-| **Prefix install with SDK** | plain `cmake --install` / `ninja install` | The same Python package, with `librefractor.so` in `<prefix>/lib`, plus headers and the CMake package (`COMPONENT sdk`) | Developers; the conda package; a future C++ user |
-| Self-contained wheel | not now (§16.5) | Everything, third-party libraries included | Users without conda |
+| **pip** | `pip install --no-deps --no-build-isolation .` (scikit-build-core runs CMake), in an environment that has the toolchain and libraries. The conda recipe makes the same thing, and `ninja install` gives the same files without pip's record | `refractor/framework/`: the Python code, the extension module, `lib/librefractor.so`, the data, and the SDK. Third-party libraries come from the environment | Every user today; the conda package; developers |
+| **wheel** | `script/build_wheel.sh`: the pip build without the SDK, then a repair step (§16.5) | The same package with every third-party library copied in | Users outside the MUSES environment, inside JPL for now |
+| **sdk** | Not a build of its own: the `sdk` install component, on by default in the pip target (`REFRACTOR_INSTALL_SDK`) | `refractor/framework/include/refractor/` and `refractor/framework/lib/cmake/Refractor/` (3.3 MB of headers today) | A future C++ user |
+
+**One layout.** All three put their files under the package directory, so the build has no switch between
+a package layout and a prefix layout. The SDK is in the pip target by default and is not a separate package:
+it is small, it is only valid with the exact library it was built with (§16.3), and a separate pip package
+would need its own metadata and a version pin for no gain. It is left out of the wheel, whose private
+`libstdc++` and copied libraries nothing can compile against.
 
 Why this shape: nothing compiles against `librefractor` today except framework's own tests (§3.3, §0), every
 user enters through `import refractor.framework`, and F1 and F5 already rewrite the files involved.
@@ -2059,9 +2124,24 @@ Kept because it is cheap and may prove useful; there are no C++ users now (§0).
 2. The installed SDK: headers, library, `find_package(Refractor)` giving `refractor::refractor`, and the
    consumer test that proves a second project can build against it (F1 step 9a).
 
+**Where it is, and how a downstream build finds it** (decided 2026-11-17). Inside the Python package, which
+is then an ordinary CMake prefix: `refractor/framework/lib/cmake/Refractor/RefractorConfig.cmake`, with
+the library in `lib/` and the headers in `include/` beside it, so the exported paths are relative and the
+package can be moved. pyarrow and torch do the same. Ways to find it, all pointing at the same files:
+
+| Way | For |
+|---|---|
+| `python -m refractor.framework --cmakedir`, or `get_cmake_dir()`, `get_include()`, `get_library_dir()` in `refractor.framework` (the pybind11 and nanobind idiom) | Any build: the consumer sets `Refractor_DIR` from it, by hand or with `execute_process` |
+| A `cmake.prefix` entry point in `pyproject.toml` naming `refractor.framework` | A consumer built with scikit-build-core: `find_package(Refractor)` with no hint |
+| A stub config in `<env>/lib/cmake/Refractor` that redirects into the package | Plain CMake in a conda environment with no hint. Not done unless asked for (F8): the stub must find site-packages, whose path holds the Python version |
+
+A consumer's own shared library needs an RPATH to `refractor/framework/lib` (CMake sets it in the build
+tree; an installed consumer sets it itself), or it relies on `import refractor.framework` having loaded
+`librefractor.so` first, as pyarrow's users do.
+
 Limits, to be stated in the README: it is not a stable ABI (Blitz, Boost.Serialization and `std::shared_ptr`
 are in the headers, so a consumer uses the same compiler and libraries, in practice the same conda
-environment); it comes with the prefix install and the conda package, not with a wheel; and it holds only
+environment); it comes with the pip target and the conda package, not with the wheel; and it holds only
 what is written in C++. Configuration (the factory and creators, 7.9k lines) and some physics (in
 refractor-muses, as Python subclasses of C++ bases, §3.3) are Python, by choice: the rule is C++ for
 performance where needed (§0). A C++-only user builds the object graph by hand or from a serialized
@@ -2072,8 +2152,10 @@ archive, as the C++ tests do. That gap is accepted and is dealt with if a C++ us
 * `pyproject.toml`: `build-backend = "scikit_build_core.build"`; version by its regex provider from
   `REFRACTOR_MAJOR_VERSION` in `CMakeLists.txt`; `wheel.packages` naming `python/refractor`; a fixed
   `build-dir` so a repeated pip build is incremental.
-* One CMake variable chooses the layout. Under pip (`SKBUILD`): library and data into the package directory,
-  RPATH `$ORIGIN`, no tests, docs, Lua or SDK. Otherwise: today's prefix layout, SDK on.
+* One layout (§16.1): library, data and SDK in the package directory, RPATH `$ORIGIN/lib`. One CMake
+  variable holds where the package directory is under the install root (site-packages itself under pip,
+  the environment's site-packages path under a plain CMake install). Two install components, `python` and
+  `sdk`. Under pip (`SKBUILD`) no tests, docs or Lua are built.
 * `librefractor` stays a shared library and its own CMake target (`test_all` links it). Linking it statically
   into the extension is not done now: director serialization needs default visibility (F5 step 6), and only a
   wheel would gain from it.
@@ -2084,18 +2166,23 @@ archive, as the C++ tests do. That gap is accepted and is dealt with if a C++ us
   together with the nanobind CMake: doing them under SWIG would be redone.
 * **Prototyped in the skeleton first**: step **P10** of its `framework_prototype_plan.md` (added
   2026-11-16) builds the CMake reference build through scikit-build-core with the library inside the
-  package, next to the prefix install it already has with its consumer test. It settles the RPATH, the
-  two-layout switch and how the recipe installs, on a small tree before F5.
+  package, next to the prefix install it already has with its consumer test. It settles the RPATH and how
+  the recipe installs, on a small tree before F5. **To add to P10** (not yet written into the skeleton's
+  plan): the SDK inside the package with the helper and the `cmake.prefix` entry point, its consumer test
+  run against that, and `install.components` leaving the SDK out.
 
-### 16.5 A self-contained wheel (not now)
+### 16.5 The self-contained wheel target
 
-Decided 2026-11-16: no for now, possibly later. Checked the same day: **no decision in this plan makes it
-harder, and it would be a change to packaging only**, with one question outside packaging (redistributing
-the RT codes). What it would take, each item a build or release matter:
+Decided 2026-11-17: to be explored and probably supported beside the pip and conda form for a while, as a
+target of its own (§16.1), built late (F7). On 2026-11-16 the answer had been "no for now"; what was checked
+then still holds: **no decision in this plan makes it harder, and it is a change to packaging only**, with
+one question outside packaging (redistributing the RT codes). The wheel is the pip build without the SDK,
+plus a repair step that copies the third-party libraries in, so the two forms share the build, the layout
+and the Python tests. What it takes, each item a build or release matter:
 
 | Item | Kind | Note |
 |---|---|---|
-| gcc 16 floor against manylinux's `libstdc++` limits | Build | The only decision here that costs a wheel anything. The way round it is to build in the pixi environment and link `libstdc++` and `libgfortran` statically (the environment has `libstdc++.a`). Not tried |
+| gcc 16 floor against manylinux's `libstdc++` limits | Build | The only decision here that costs a wheel anything. Build in the pixi environment and either copy `libstdc++` in under another name (worked in the hand-made bundle of 2026-11-16, no change to the build) or link `libstdc++` and `libgfortran` statically (the environment has `libstdc++.a`; not tried) |
 | `librefractor.so` separate from the extension | Build | With a static `libstdc++` one shared object is safer than two. A link option at that time (§16.4), no source change |
 | Third-party libraries | Build | `auditwheel repair` copies them from the environment into the wheel. A second HDF5 and OpenBLAS then sit beside h5py's and numpy's in one process: usually fine, to be tested |
 | Size (library 49 MB, SWIG bindings 78 MB, 87 MB of data; PyPI's default limit is 100 MB) | Release | Most of the data is test and example data that need not be installed (§16.6), which leaves about 10 MB; the bindings shrink under nanobind by an amount F5 step 0 measures. One function finds the data (F1 step 13), so a split touches one place |
@@ -2111,9 +2198,19 @@ the RT codes). What it would take, each item a build or release matter:
   (ABSCO's location stays an argument);
 * a new native dependency is a decision, since each one is another library a wheel would have to carry.
 
-The first prototype, if this is taken up, is in F8. A bundle made by hand from the SWIG build on 2026-11-16
+The steps are in F7. A bundle made by hand from the SWIG build on 2026-11-16
 ran in a bare container once the copied `libstdc++` was renamed; `pip_package_assessment_2026-11-16.md` §8
-has that, and the case for and against a JPL-internal wheel in place of the conda package (not decided).
+has that, and the case for and against a JPL-internal wheel in place of the conda package.
+
+**While both forms exist:**
+
+* They are the same distribution (`refractor-framework`, same version), so an environment has one or the
+  other. The conda package must carry the `dist-info` that pip writes (the recipe installs through pip, or
+  the choice in F5 step 6a provides it), so pip sees it as installed and does not fetch the wheel over it.
+* The conda `refractor-muses` package goes on depending on the conda `refractor-framework` package. The
+  wheel is for use outside that environment, and is tested inside it as well (F7 step 3).
+* The SDK comes only with the pip target and the conda package.
+* Which form is kept in the end is Q24 (§12).
 
 ### 16.6 What is in `input/`, and who uses it
 
