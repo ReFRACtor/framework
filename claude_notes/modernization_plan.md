@@ -70,6 +70,7 @@ Companion documents:
 | Where code goes (2026-11-16) | **C++ for performance where needed.** Physics in Python is fine and often ideal (refractor-muses has examples). No rule pushes new physics or numerics into C++. What is written only in Python is not available to a C++ user; that is accepted, and looked at if and when a C++ user exists |
 | Self-contained wheel (2026-11-16) | **No for now; possibly later.** Nothing decided in this plan makes it harder: it would be a packaging change only, apart from the question of redistributing the GPL v3 RT codes (§16.5, which also lists the few habits that keep it so) |
 | C++ tests in the conda package build (2026-11-16) | **Kept**: the recipe goes on running the C++ unit tests when it builds the package (§8) |
+| Installed data (2026-11-16) | **Run-time data stays in the package** (cross sections, reference atmosphere, the template: about 10 MB), since it is small. **Test and example data (about 78 MB) is to be considered for removal from the install**, near the end of the plan (F8, §16.6). It is of the same kind as the ABSCO tables, only smaller |
 | Commits | For this plan's work: commit as the work goes, several commits per phase as needed, never push. **Stop at the end of each phase for review.** Everything else in the repository stays stage-only (`AGENTS.md`) |
 
 Phases here are named F-something so they can't be confused with the skeleton's S/R/F/T/E steps or geocal's
@@ -903,6 +904,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
     override), otherwise the package's own directory through `importlib.resources`. The two Python users
     (`input/paths.py`, `factory/creator/absorber.py`) call it; `absorber.py`'s `"$ENV{REFRACTOR_INPUT_PATH}"`
     fallback string goes. The Lua `config/` files stay out of the package (Lua is compile-only, §0).
+    All of `input/` moves here for now; taking the test and example part (78 of the 87 MB) out of the
+    install is considered later (F8, §16.6), and this one function is what makes that a small change.
     `setup_fp_env.sh` then sets nothing the Python package needs; it is removed in F5 step 6 with the
     layout change, when `test/pytest_wrap.sh` stops sourcing it. A test runs a creator that needs
     `reference_atmosphere.h5` with `REFRACTOR_INPUT_PATH` unset.
@@ -1275,6 +1278,10 @@ the pip install in a fresh environment and the SDK consumer test (§16).
 * Regenerating the RT interfaces if LIDORT or VLIDORT is upgraded (§6.6).
 * `std::submdspan` when the language level moves to C++26 (libstdc++ 16 has it only there).
 * Free-threaded Python.
+* **Test and example data out of the installed package** (§0; §16.6 has the file list and who uses what).
+  To consider, not decided. About 78 of the 87 MB of `input/` has no user outside framework's own tests and
+  example configurations. Before doing it, repeat the search of §16.6 on the source repositories of
+  refractor-muses and the instrument packages (it was made on the installed packages only).
 * **A self-contained wheel** (§0: no for now; §16.5). If it is wanted later, after the licence answer: build a wheel in the pixi environment, `auditwheel repair`, install in a bare
   `python:3.13` container, run the Python tests. The first thing it must answer is whether a gcc 16 build
   can get a manylinux tag.
@@ -1632,7 +1639,7 @@ what the skeleton has today for each item below). Summary:
 | **P7** | A class-template family over rank bound from one function template; a minimal auto-derivative type and the decision on `blitz::Array<AutoDerivative<double>, N>`; `blitz::Array<std::string, N>` | F5 step 0 | items 4, 5 |
 | **P8** | Python-side contracts under nanobind: the `ABCMeta` conflict pinned, a Python mixin as a second base with pickle and deep copy, `None` where C++ accepts null, `isinstance` | F5 step 11 (FT6 is written against SWIG and doesn't wait) | items 6, 7 |
 | **P9** | `fortran_view` and `fortran_copy`: checked `layout_left` views (new construction: `blitz_mdspan.h` only makes `layout_stride` views today), and whether they are shared | F6 | item 10 |
-| (measurement) | About 300 synthetic binding files: build time, module size, import and stub time | F5 step 0 | new (§6.8) |
+| (measurement) | About 300 synthetic binding files: build time, module size, import and stub time. The SWIG figures to compare with (Release, 2026-11-16): `_swig_wrap.so` 78 MB on disk, 68 MB loaded (34 MB of code), against 36 MB loaded for `librefractor.so`; 498 MB in the Debug build; 300 generated `.py` files, 4.7 MB | F5 step 0 | new (§6.8) |
 
 Nothing in the skeleton is needed by FT0 (its coverage and sanitizer options are taken from P4 only if they exist by then). Each step there says what framework does if it isn't done in time.
 
@@ -1935,6 +1942,7 @@ nanobind code had only run with gcc 14.
 | 2026-11-16 | Packaging, second answers | No self-contained wheel for now (§16.5 rewritten: packaging-only later, habits that keep it so); the recipe keeps running the C++ tests; the "numerics in C++" rule was recorded as decided by mistake and is now an open proposal (Q23); the skeleton prototypes the pip build (its P10) and already has the SDK install to copy (F1 step 9a) |
 | 2026-11-16 | Skeleton's `ci_local.sh` noted | It exists now (§0 CI row); four findings to copy listed under the `ci_local.sh` bullet in §3 notes (own source copy per configuration, environments one at a time, `-Werror` dropped from compile commands, clang Blitz shim) |
 | 2026-11-16 | Q23 answered: no | The rule is "C++ for performance where needed"; physics in Python is fine. The proposal and its risk row are removed; §16.3 says the SDK holds only what is C++, and that this is accepted |
+| 2026-11-16 | Installed data; wheel bundle tried | Run-time data (about 10 MB) stays in the package; taking the test and example data (about 78 MB) out of the install is to be considered near the end (§0, F1 step 13, F8, new §16.6 with the file list and users). A hand-made bundle of the SWIG build ran in a bare container with a renamed `libstdc++` (§16.5; assessment §8, which also weighs a JPL-internal wheel against the conda package: not decided). SWIG size figures recorded for F5 step 0 (§11) |
 | 2026-11-16 | Second sync with geocal (§13.5) | Its Phases 2 to 5, review pass 1 and Phase 6's start applied to §4, FT0, F0 steps 5, 6, 8, 9a, F1 steps 3, 5, 6, 9a, review pass 1, F2, F3, F4 and F5. A "Before starting" check and a plan review per phase. The converter tried on framework's 302 `.i` files: it still stops |
 | 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
@@ -2090,7 +2098,7 @@ the RT codes). What it would take, each item a build or release matter:
 | gcc 16 floor against manylinux's `libstdc++` limits | Build | The only decision here that costs a wheel anything. The way round it is to build in the pixi environment and link `libstdc++` and `libgfortran` statically (the environment has `libstdc++.a`). Not tried |
 | `librefractor.so` separate from the extension | Build | With a static `libstdc++` one shared object is safer than two. A link option at that time (§16.4), no source change |
 | Third-party libraries | Build | `auditwheel repair` copies them from the environment into the wheel. A second HDF5 and OpenBLAS then sit beside h5py's and numpy's in one process: usually fine, to be tested |
-| Size (library, bindings, 87 MB of data; PyPI's default limit is 100 MB) | Release | A separate data package; one function finds the data (F1 step 13), so the split touches one place |
+| Size (library 49 MB, SWIG bindings 78 MB, 87 MB of data; PyPI's default limit is 100 MB) | Release | Most of the data is test and example data that need not be installed (§16.6), which leaves about 10 MB; the bindings shrink under nanobind by an amount F5 step 0 measures. One function finds the data (F1 step 13), so a split touches one place |
 | Wheels per Python version | Build | One per platform: nanobind's stable ABI option, Python 3.13 floor |
 | LIDORT and VLIDORT state GPL v3 in their sources | Not packaging | JPL's answer on redistribution is needed first |
 
@@ -2103,4 +2111,26 @@ the RT codes). What it would take, each item a build or release matter:
   (ABSCO's location stays an argument);
 * a new native dependency is a decision, since each one is another library a wheel would have to carry.
 
-The first prototype, if this is taken up, is in F8.
+The first prototype, if this is taken up, is in F8. A bundle made by hand from the SWIG build on 2026-11-16
+ran in a bare container once the copied `libstdc++` was renamed; `pip_package_assessment_2026-11-16.md` §8
+has that, and the case for and against a JPL-internal wheel in place of the conda package (not decided).
+
+### 16.6 What is in `input/`, and who uses it
+
+Read on 2026-11-16 from framework and from the packages installed in `muses-env` (`refractor.muses`,
+`refractor.omi`, `refractor.tropomi`, py-retrieve); their source repositories were not searched. No C++
+library code reads any of it (in `lib/` only `*_test.cc` files do); access at run time is through
+`input/paths.py`, the absorber creator and one script.
+
+| Data | Size | Used at run time by | Used by tests and examples |
+|---|---|---|---|
+| `cross_sections/` (8 files) | 9 MB | refractor-muses (`refractor_fm_object_creator.py`, `absorber_xsec`, taken when the ILS method is not `APPLY`); `refractor.omi`'s `base_config.py` | `xsec_table_*_test.cc`, `ascii_table_file_test.cc`, test configurations |
+| `reference_atmosphere.h5` | 0.3 MB | The `GasVmrApriori` and `GasVmrAprioriMetL1b` creators, as the default when no file is given | (the C++ test has its own copy) |
+| `template/optical_properties_template.nc` | small | `bin/write_optical_properties.py` | |
+| `l2_aerosol_combined.h5` (git LFS) | 65 MB | None found; `paths.py` names it and nothing reads the name | `l_rad_driver_test.cc`, the example base configurations (Python and Lua), `lib/fmodel_create.py` |
+| `l2_solar_model.h5` (git LFS) | 8 MB | None found | Five C++ tests, `oss_forward_model_test.py`, the example configurations |
+| `solar_merged.108`, `solspec.composite.atl1_1.txt`, `solar_continuum_params.h5` | 5 MB | None: inputs of `support/utils/create_solar_tables.py`, which makes the solar model | |
+
+Decided (§0): the first three rows stay in the package. The last three are to be considered for removal from
+the install near the end of the plan (F8): they would stay in the source tree for the tests, or move to
+the test data, and a user who wants them passes a path, as for ABSCO.

@@ -214,3 +214,121 @@ test. It does not conflict with level A.
 5. The rule "numerics in C++, configuration in Python" suggested in §6a: **no.** The rule is "C++ for
    performance where needed"; physics in Python is fine and often ideal. That such code is missing for a C++
    user is accepted until there is one. §6a's last limit and its closing suggestion are superseded by this.
+
+## 8. A JPL-internal self-contained wheel instead of the conda package (third question, 2026-11-16)
+
+**Status:** explored, not decided. Nothing in the plan is changed by this section.
+
+The idea: deliver framework inside JPL as one self-contained wheel (level B, LIDORT/VLIDORT/2stream copied
+in), and by staying internal put off the question of redistributing the GPL v3 RT codes.
+
+### 8.1 Tried
+
+The installed SWIG build from `muses-env` (gcc 16.2, Release) was made into a relocatable bundle by hand, the
+way `auditwheel repair` would: `refractor/framework`, `refractor/framework_swig`, and beside them a
+`refractor_framework.libs/` holding `librefractor.so` and its whole closure (38 libraries), every RPATH set to
+`$ORIGIN` with `patchelf`, the `libpython` dependency removed. It was then run in
+`python:3.13-slim-bookworm` (glibc 2.36, gcc 12 `libstdc++`, no conda, no compiler) with pip's numpy, h5py,
+scipy, netCDF4, matplotlib and jsonpickle.
+
+| Variant | Result |
+|---|---|
+| Bundled `libstdc++.so.6` under its own name, numpy/h5py imported first | **Fails**: the system `libstdc++` (loaded by numpy) is already in the process under that soname, ours is never loaded: `CXXABI_1.3.15 not found` |
+| Same, framework imported first | Works, but depends on import order, so not usable |
+| Bundled `libstdc++` renamed (`libstdc++-rf16.so.6`, `patchelf --replace-needed` in every bundled library) | **Works** in either order. Two `libstdc++` in the process |
+
+"Works" means: `import refractor.framework`, `HdfFile` opens a file from `input/` with h5py's and netCDF4's own
+HDF5 copies loaded in the same process (three HDF5 libraries), a C++ exception arrives as a Python
+`RuntimeError`, unit conversion runs. **Not run:** the Python test suite, and nothing that calls LIDORT.
+
+Facts found:
+
+* glibc is not the obstacle. conda's compilers build against a glibc 2.28 sysroot; the library needs
+  `GLIBC_2.22`, LIDORT `GLIBC_2.27`. That is the `manylinux_2_28` floor (RHEL 8 and later).
+* `libstdc++` is the obstacle, as §4 item 1 guessed. `auditwheel` never copies `libstdc++`, so the repair step
+  is ours: either the rename above (a short script after `auditwheel repair`, or instead of it), or a static
+  `libstdc++` (`libstdc++.a` and `libgfortran.a` are in the env under `lib/gcc/x86_64-conda-linux-gnu/16.2.0/`).
+  The rename is proven by the test and needs no change to the build; static is tidier and wants one `.so`.
+* `libgsl` needs `libcblas.so.3`, which in conda is a link to OpenBLAS that `ldd` does not list. A repair step
+  has to add it.
+* conda-forge's HDF5 2.2 brings `libaws-c-*` (10 libraries), `libs2n` and `libcrypto` for its S3 driver. They
+  come into the wheel. A private `libcrypto` is something to keep patched; an HDF5 built without ROS3 for the
+  wheel would avoid it.
+* Size, uncompressed: libraries 154 MB (`librefractor` 49, OpenBLAS 42, `libstdc++` 24, `libgfortran` 11),
+  SWIG bindings 87 MB, data 82 MB.
+* Python dependencies have to be declared: `import refractor.framework` needs matplotlib and jsonpickle at
+  import time (`plot.py` is star-imported).
+
+### 8.2 What it means for the pixi environment
+
+pixi is not the alternative to a wheel: it installs wheels (`[pypi-dependencies]`, from a path, a URL or an
+index; the supplement's `linux/pixi.toml` already has that table). The choice is **conda package or wheel,
+both consumed by pixi**.
+
+* The rest of the MUSES stack stays conda (`py-retrieve`, `muses-oss`, `muses-vlidort`, `muses-rrs`, ...), so
+  a framework wheel does not take conda out of a MUSES user's life.
+* The conda `refractor-muses` package depends on the conda `refractor-framework` package, and a conda package
+  cannot depend on a PyPI one. Either refractor-muses becomes a pip package too (it has no compiled code
+  against framework), or its recipe drops the dependency and the environment file carries it.
+* In the conda env the wheel's private libraries sit beside conda's (a second OpenBLAS, HDF5, Boost,
+  `libstdc++` 16 twice). Expected to work, by the container test; to be confirmed with the MUSES tests.
+
+### 8.3 For and against, against the conda package
+
+For the wheel:
+
+* One file that installs into any Python >= 3.13 on glibc >= 2.28: venv, uv, pixi, conda, a container, a
+  notebook. No channel to serve; a release asset on the JPL GitHub is enough.
+* Not tied to conda-forge's pins. The conda package is built for one Boost, HDF5, numpy and Python
+  (`np23py313`) and must be rebuilt at each migration; the wheel carries its libraries. Under nanobind's
+  stable ABI it is one wheel for all Python versions (under SWIG, one per version).
+* Ends the "conda package and source build in one prefix" overlap (`AGENTS.md`): pip owns the files.
+* The same LIDORT, BLAS and HDF5 binaries wherever it runs.
+
+Against:
+
+* A repair step of our own to maintain (the `libstdc++` rename or static link, the `libcblas` alias), with a
+  bare-container test in `ci_local.sh` to keep it honest.
+* Bundled libraries are frozen until the next wheel, `libcrypto` included.
+* Duplicate native libraries in one process: memory, and BLAS thread pools multiply.
+* No C++ SDK in it (8.4).
+* The refractor-muses dependency chain has to change (8.2).
+* Linux x86_64 only. The supplement's channel also has `osx-arm64`; a macOS wheel is the same work again
+  with `delocate`.
+* If the conda package is kept as well, there are two delivery forms to release and test.
+
+### 8.4 The C++ SDK
+
+Separate, as §6a and plan §16.3 already say. A wheel with a private `libstdc++` is not something to compile
+C++ against. The SDK stays with the prefix install (`cmake --install`, `COMPONENT sdk`) from source in an
+environment with the toolchain, tested by the consumer test. If the conda package were dropped, that source
+install would be the only SDK form; with no C++ users that is acceptable.
+
+### 8.5 LIDORT and VLIDORT
+
+* Staying inside JPL is what puts the licence question off, **for the conda package just as much as for a
+  wheel**. The supplement already has `lidort`, `lidort-twostream` and `vlidort` recipes (marked
+  `GPL-3.0-only`) in the internal channel. The format is not what avoids the question.
+* What the wheel changes: it needs no *separate* LIDORT package on the installing side. The wheel build still
+  needs the libraries, most cheaply from those conda packages in the pixi env.
+* For a later public release the two forms differ the other way: conda keeps the GPL codes as separate
+  packages, so a BSD framework package can be published with the RT codes obtained separately; a wheel is one
+  binary holding both. A wheel that is right for JPL now is the wrong form to publish later without the
+  licence answer.
+* Where "internal" ends (Caltech, NASA centres, contractors, university partners) is a question for JPL, not
+  one this note can answer.
+
+### 8.6 Opinion
+
+Feasible, and cheaper than §4 feared: a working bundle of the existing build needed only `patchelf` and no rebuild.
+It is a reasonable short and middle term choice **if someone at JPL uses framework outside the MUSES conda
+environment, or if the rebuilds forced by conda-forge pins are a real burden**. If every user is inside the
+MUSES pixi env, the wheel replaces a delivery that works with one that needs its own repair step, and the gain
+is small.
+
+Order of work either way: level A first (the in-package layout, F1 and F5 step 6a), since the wheel is that
+build plus the repair step. Then the wheel is days: build in the pixi env, repair, test in a bare container.
+Doing it before nanobind is possible but gives a `cp313`-only wheel with 87 MB of SWIG bindings.
+
+Questions: (1) is there a JPL user outside the MUSES env; (2) would the wheel replace the conda package or sit
+beside it; (3) is refractor-muses free to become a pip package.
