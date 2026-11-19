@@ -34,7 +34,7 @@ Companion documents:
 | The skeleton's and geocal's decisions (§2) | Accepted for framework. Any of them can be revisited if framework needs it |
 | Relation to the other two | **framework is a peer**, not controlled by the skeleton or geocal. Much of what is in the skeleton came from geocal's needs, and framework's needs count the same way. The skeleton is small, so prototype there where that answers a question cheaply; it is not a gate |
 | Lua | **Keep it if the cost stays reasonable.** OCO, which framework was forked from, still uses Lua and the two may be connected again. It is a nice-to-have: if it becomes too expensive, let it go. Cost measured in §15 |
-| Generated RT interface files | **Treat as source.** The generator was in this repository until commit `ae76592f` (2026-01-27), which removed `support/code_generation/` as "outdated", saying it lives in a separate `rt_interface_generation` repository. That repository is at `../rt_interface_generation` (looked at 2026-11-10): last commit 2023-02-09. It was run on 2026-11-10: the LIDORT, VLIDORT and Spurr scripts work and reproduce framework's files except for known hand edits; the 2stream and first order scripts are broken (§6.6) |
+| Generated RT interface files (2026-11-19; supersedes "treat as source" of 2026-11-10) | **Generated, by a generator kept in this repository, with its output made small; the full field interface stays**, since what will be needed later is not known. All four: LIDORT, VLIDORT (with the common Spurr classes), 2stream and first order. The generator was in this repository until commit `ae76592f` (2026-01-27), which moved it to `../rt_interface_generation` (last commit 2023-02-09). Tried on 2026-11-10 and 2026-11-19: every script runs after small repairs and reproduces framework's files except for known hand edits, also on the maintained `fparser` from PyPI (§6.6). Alternatives weighed, and why no third-party tool does this, in `rt_interface_alternatives_2026-11-19.md` |
 | Old instrument repositories | Need not build against `develop_9_0`. Breaking the API there is fine |
 | `ABCMeta` on subclasses of C++ classes | Remove the `ABCMeta` use. No workaround in the bindings |
 | refractor-muses | Out of scope, used only as a reference for how the API is used. Breaking it is acceptable; **every break and its fix is recorded in the release notes** (§9) |
@@ -58,7 +58,7 @@ Companion documents:
 | Sanitizer option before FT (eleventh round, 2026-11-12) | **Approved:** the `REFRACTOR_SANITIZERS` CMake option joins the pre-FT slice of F0 (FT0), so FT's tests can be run under the sanitizer build. Running that build stays a by-hand step |
 | F4 and F5 (ninth round, 2026-11-10) | **In order, on `develop_9_0`, no side branch.** It is fine for things to be broken on the development branch for a while, as long as they get fixed |
 | Python tests and install (seventh round) | Keep as they are: tests run against the installed package, no editable install |
-| RT interface generator (seventh round) | Undecided, on purpose: come back to it in F1 with the two-way trial (Q19) |
+| RT interface generator (seventh round; decided 2026-11-19) | Was left open for F1 (Q19). **Decided: keep and repair the generator** (row "Generated RT interface files" above); the work is spread over F1, F4, F5 and F6 (§6.6) |
 | Threading (fourth round, revisited 2026-11-13) | **Deferred to future work.** Considered and possible (§5 F8, `threading_evaluation_2026-11-13.md`): the RT codes are not thread-safe as built, but can be with a build flag and a large stack per thread, and framework's C++ needs one copy of the RT and atmosphere per thread. Until it is decided to be worth it, put in support where it is cheap so it is in place, and don't work towards full thread safety |
 | Versions and branch names (third round, 2026-11-10) | CMake's number is the real one: the current code is **8.0.0**. The maintenance branch is **`maintain_8.0`**. The development branch is **`develop_9_0`** (renamed locally from `develop_2_0` on 2026-11-10; it was never pushed) and its CMake version becomes **9.0.0**. The `setup.py` files (which say 1.0.0) are replaced by `pyproject.toml`, with the version agreeing with CMake. **Left alone on purpose:** the conda recipe's date version (`20260902` style) and the old tag `v1.09` (2020); neither matches 8.0.0, both are historical, no new tag is added |
 | macOS (third round) | **Best effort.** Wanted someday, not required, not regularly tested. Do what is cheap to keep it possible; it does not drive any decision (the gcc 16 floor and `std::mdspan` stand) |
@@ -683,12 +683,42 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    step 2; its `lidort`, `twostream` and `first_order` recipes are worth a look when writing the VLIDORT one), and
    the mentions of them in `AGENTS.md` and the README. `thirdparty/` stays whole. Still
    to decide (Q5): `atmosphere_legacy`, `old_constant.h` if unused.
+2a. **The RT interface generator comes into the repository** (§0, §6.6; before step 3, which is the first
+   scripted change to its output). In this order, each its own commit:
+   * Copy `../rt_interface_generation` (at `5223b2d`) into `script/rt_interface_generation/` (place and
+     history: Q25). Drop the first order 1.4 script: framework uses the 1.5 sources.
+   * The three repairs tried on 2026-11-19 (§6.6): imports from the maintained `fparser` (`fparser.one`,
+     `fparser.common.base_classes`) and one call (`get_bit_size()` → `8 * get_byte_size()`); the masters
+     templates from before the December 2022 rename put back as `interface_masters_flat.{h,i}` for 2stream
+     and first order; 2stream's two modules listed in framework's order. `fparser` (pinned) and `jinja2` go
+     into the environment (§8); `six` and `numpy.distutils` are not needed any more.
+   * **Carry the hand edits back** into templates or script options, file by file, until the output is
+     identical to framework's files: the six LIDORT and Spurr files of §6.6's table, and the 2stream and
+     first order differences listed there. Where a hand edit was right for one solver only by accident
+     (VLIDORT's `.i` files did not get LIDORT's SWIG cleanups, §6.6), the template takes the cleanup and
+     the regenerated VLIDORT files change: record it.
+   * The serialization and test files that are not generator output
+     (`twostream_interface_serialization.cc`, `first_order_interface_serialization.cc`,
+     `lidort_interface_masters_test.cc`, `twostream_interface_test.cc`) stay hand-written; the first order
+     script stops writing its wrong serialization file.
+   * `script/check_rt_interface.sh`: regenerate into a scratch directory and compare with the tree; added
+     to `check_all.sh`. Break a template on purpose once to see it fail (§1 rule 4). A `rt_interface`
+     build target writes into the source tree. **The generated files stay committed and the generator is
+     not part of the normal build**, so a build needs neither `fparser` nor the generator.
+   * The header of each generated file says which script and template wrote it, in place of "This file was
+     auto-generated"; the `MANUAL CHANGE` marks go, since nothing is manual any more.
+
+   **The rule from here on: a generated file is never edited, by hand or by a script alone.** A change is
+   made in the templates and the files are regenerated. Where a tool rewrites files in bulk (clang-format
+   in step 4, clang-tidy fixes in step 5, the pointer script in F4), it is run on the output to see what it
+   wants, the templates are changed to write that, and `check_rt_interface.sh` shows the two agree.
 3. **Warnings.** Project-owned flags on the library target, not conda's: first what the debug build has today
    (`-Wall -Wextra`), then the skeleton's set one flag at a time, each only once framework is clean for it:
    `-Wpedantic -Wshadow -Wold-style-cast -Wsuggest-override -Wnon-virtual-dtor -Wconversion -Wsign-conversion`,
    then `-Wduplicated-cond -Wduplicated-branches -Wlogical-op -Wcast-qual -Wformat=2 -Wdeprecated-copy-dtor`.
    Third-party headers as `SYSTEM`. `-Wold-style-cast` (305 sites) and `-Wconversion` will be the expensive
-   ones. The generated RT interfaces are source now (§6.6): fix their 2,690 `-Wignored-qualifiers` by script.
+   ones. The generated RT interfaces: fix their 2,690 `-Wignored-qualifiers` in the templates (step 2a;
+   `const int f()` → `int f()` is a change to a few accessor signatures in `variable_wrappers.py`).
    **What geocal found (2026-11-10 to 12; its log, Phase 1 item 3):**
    * It is clean with `-Werror` for every flag above except `-Wconversion`. `-Wold-style-cast` was
      done after all (716 sites: clang-tidy's `google-readability-casting` fixes for 580, a script for the
@@ -726,7 +756,7 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    (`swig_rules/lib/serialize_shared_ptr.h`; geocal's fix `db5d12ff`, now in the skeleton as `cc41fb7`).
    geocal's `auto_derivative.h` redefined `BZ_HAVE_IEEE_MATH`; framework's doesn't (checked 2026-11-16).
 4. **clang-format**, as its own commits: the shared `.clang-format` copied from `../cxx-python-skeleton` with its options unchanged (§0), a `.clang-format-ignore` (`thirdparty/**`, `bindings/**`, `lib/Support/boost/**` until step 6 deletes it, upstream copies in the rules library), `format` and
-   `format-check` targets that take their file list from `lib/`, `bindings/python/` hand-written sources and `test/` only, so `thirdparty/` is left out twice: by the list and by the ignore file. Check with `git diff --stat -- thirdparty` that the format commit touches nothing there. 411 files have tabs today, so this touches nearly everything: do it when no other
+   `format-check` targets that take their file list from `lib/`, `bindings/python/` hand-written sources and `test/` only, so `thirdparty/` is left out twice: by the list and by the ignore file. The generated RT interface files are formatted like the rest; the generator runs clang-format on what it writes as its last step, so regenerated files are already formatted (step 2a). Check with `git diff --stat -- thirdparty` that the format commit touches nothing there. 411 files have tabs today, so this touches nearly everything: do it when no other
    branch is open.
 5. **Mechanical idiom fixes with clang-tidy**, one directory per commit, measured scope from the evaluation.
 
@@ -1070,6 +1100,9 @@ made about the build in the window and found seven wrong or missing. The same ch
    counted, so expect fewer than 336. It inserts `#include <memory>` with a stray blank line; remove those.
    Run the check alone, export per file, apply in one `clang-apply-replacements` run (headers are edited
    once). The full lint afterwards found one `readability-redundant-smartptr-get`.
+1b. **The RT interface templates** (F1 step 2a's rule): `boost::shared_ptr` → `std::shared_ptr` in the
+   templates and in `variable_wrappers.py`, regenerate, and `check_rt_interface.sh` agrees with what the
+   script of step 1 made of the generated files.
 2. **Apply the skeleton's S4 change (`760c38d`) to framework's copy; don't copy the skeleton's current
    files** (geocal, §13.5): framework's `swig_rules/lib` comes from `277b657` (F0 step 10), which is before
    S4, and the skeleton's current `serialize_shared_ptr.h` includes `director_hook.h`, the nanobind era
@@ -1156,6 +1189,14 @@ Details of the design are in §6. Steps:
    before working on it; framework's own macros (`%fp_shared_ptr`, `%fp_director_serialization`, the
    attribute family, `%sub_state_virtual_func`) are still to do. geocal's exception classes came out as
    classes with `Exception` as a nanobind base (exceptions are registered, not bound): look for the same.
+2a. **The RT interface bindings come from the generator, not from the converter** (§6.6). The eight
+   generated `.i` files (6.1k of the 18.7k lines of `.i`) are left out of the converter's run. Their
+   `.i` templates are replaced by nanobind templates in the table form: one line per field, expanded by a
+   C++ template or macro kept beside the rules library, in place of one hand-shaped block per field. The
+   rehearsal (step 0) writes that form for one type (`Lidort_Modified_Boolean`) and one master
+   (`Lidort_Lps_Masters`) first, to settle its shape and to check the array caster on a column-major view.
+   The Python names don't change. The FT test that reads every attribute once (FT3) is the check that no
+   field was lost.
 3. **Generate**, keep the pristine output in one commit, then hand-fix: 22 `%extend`, 28 `%pythoncode`, 11
    `%typemap`. The skeleton's hand changes were 92 of 2,327 lines; expect a larger share here.
 4. **Trampolines** for the director classes (50: `LuaCallback` is not bound, §0), with `CXX_PYTHON_RULES_NB_OVERRIDE_REF`
@@ -1244,6 +1285,16 @@ The binding files, the rules library, the Python package and the build, as the s
 See §7 for the design. Decided (§0): Tier B (the C and Fortran boundary) first, then Tier C (the narrow data
 interfaces of §7.4, each one a planned step with its tests). Tier A comes with F5. Not the numerical API.
 
+**Last step of Tier B: the RT interface headers and Fortran go to the table form** (§6.6), with the `mdspan`
+views of §7.3 written in the same template change. The C++ headers become a field table per type and one
+shared template that expands it (accessors, `print`, the size check); the Fortran keeps its statement per
+field but written once per field, not once per use. The abstract Spurr base is derived from the two field
+tables (what LIDORT and VLIDORT have in common) and no longer listed separately. The class names and
+accessors don't change, so the drivers and the bindings are untouched. Checks: the numerical baseline of
+F0 step 8, the generated `*_interface_types_test.cc`, the Python attribute test, compile time and library
+size before and after. If the table form turns out harder to read or debug than what it replaces, stop
+after the bindings (F5 step 2a) and keep the plain headers: they are generated either way.
+
 ### Phase F7: Python package
 
 Type hints and `mypy` against the generated stubs, `ruff check` and `ruff format`, `__all__` in place of the
@@ -1318,7 +1369,8 @@ the pip install in a fresh environment, the SDK consumer test and the wheel in a
 * Reflection-generated `serialize()` bodies (C++26, gcc 16 minimum).
 * RAII wrappers for the GSL handles (34 `malloc`/`free` sites).
 * HDF5 through HighFive, or at least a pass over the HDF5 2.x deprecations.
-* Regenerating the RT interfaces if LIDORT or VLIDORT is upgraded (§6.6).
+* A LIDORT, VLIDORT, 2stream or first order upgrade: with the generator in the repository (§6.6) it is a
+  rerun and a review of the difference, plus the check of `copy_from_sup` that its comment asks for.
 * `std::submdspan` when the language level moves to C++26 (libstdc++ 16 has it only there).
 * Free-threaded Python.
 * **Test and example data out of the installed package** (§0; §16.6 has the file list and who uses what).
@@ -1356,7 +1408,7 @@ Everything here is the skeleton's design (its plan §2.1 and §10, `cxx_python_r
 | `swig_exception.i` | `register_exceptions`: `Exception` → `RuntimeError`, `TypeError` → `TypeError`, a Python exception raised in an override comes back unchanged |
 | `swig_iostream.i` | `iostream.h` (`py_ostream`, `py_istream`); flush after the C++ call |
 | doxygen → `doxy2swig.py` | doxygen XML → `doxy2nanobind.py` |
-| 298 generated wrapper files compiled at build time | About 300 hand-maintained binding files; no generator in the build |
+| 298 generated wrapper files compiled at build time | About 300 hand-maintained binding files; no generator in the build (the RT interface bindings are generator output, but committed, §6.6) |
 
 ### 6.2 Rules that are easy to get wrong
 
@@ -1418,36 +1470,51 @@ vector type) need a decision: convert from a numpy object array as SWIG does tod
 Record the SWIG behavior in FT3(g) and match it. The arithmetic operators on `AutoDerivative` are in `%extend`
 or `%pythoncode` blocks today and are hand conversions.
 
-### 6.6 The generated RT interface bindings
+### 6.6 The generated RT interface files
 
-`lidort_interface_*.i`, `vlidort_interface_*.i`, `spurr_interface_*.i`, `twostream_interface.i`,
-`first_order_interface.i`: about 7.5k lines of `.i`, almost all plain accessors on structs with column-major
-arrays. They are the best case for the converter (regular) and the worst for hand work (huge). Convert them by
-tool only, and keep them in a separate object library so their compile time stays apart.
+`lidort_interface_*`, `vlidort_interface_*`, `spurr_interface_*`, `twostream_interface.*` and
+`first_order_interface.*`: about 80k lines of C++, Fortran and `.i` (6.1k lines of `.i`), almost all plain
+accessors on structs with column-major arrays. What the code does and what else could do it is in
+`rt_interface_alternatives_2026-11-19.md`.
 
-**They are source now (§0).** The generator (`support/code_generation/`: `create_lidort_interface-3.6.py`,
-`create_2stream_interface.py`, `fp_interface_tools.py`, templates; it needed the F2PY G3 `fparser`) was removed
-in `ae76592f`; the commit message says the current one lives in a separate `rt_interface_generation`
-repository. Consequences:
-drop the "auto-generated" and `MANUAL CHANGE` marks, format the files with everything else (F1 step 4), and fix
-their warnings (2,690 `-Wignored-qualifiers`, one sed-sized change: `const int f()` → `int f()`) so they don't
-need their own warning settings. If LIDORT or VLIDORT is upgraded later, the choice between regenerating and
-hand-editing comes back; that is outside this plan.
+**Decided 2026-11-19 (§0): they are generated, the generator lives in this repository, its output is made
+small, and the full field interface is kept.** This replaces "they are source now" (2026-11-10) and closes
+Q19. No third-party tool does the job: Shroud and SWIG-Fortran wrap C++ for Fortran, f90wrap and gfort2py
+stop at Python, FortWrap wraps procedures and not type components.
 
-**The generator at `../rt_interface_generation`, read and run on 2026-11-10.** Nothing in that repository or in
-framework was changed; output went to a scratch directory.
+**Where the work is:**
 
-* 48 commits, the last on 2023-02-09 (`5223b2d`). Scripts for LIDORT 3.8, VLIDORT 2.8, the common Spurr abstract
-  interface, 2stream and first order 1.4 and 1.5; Jinja2 templates. Its Fortran inputs are in this repository
-  (`thirdparty/lidort-3.8`, `thirdparty/vlidort-2.8`, `thirdparty/2stream`).
-* **Getting it to start on Python 3.13** took three things, none of them a change to the generator: the old
-  F2PY G3 `fparser` (`github.com/pearu/f2py`) can't be pip-installed (its build needs `numpy<1.23`), so its
-  source was put on `PYTHONPATH`; it needs `six`; and it imports three text-colouring helpers from
-  `numpy.distutils`, which no longer exists, so a ten-line stand-in module was supplied.
-* **LIDORT, VLIDORT and Spurr: the scripts run unchanged and write 24 files. 18 are identical to framework's**
-  (all eight Fortran files, both `_serialization.cc`, both `_types_test.cc`, all VLIDORT masters and `.i` files,
-  three of the four Spurr files). The six that differ, differ only by hand edits made in framework and not
-  carried back:
+| Phase | Step | What |
+|---|---|---|
+| F1 | 2a | Generator into the repository, repaired, hand edits carried back, output identical to the tree; `check_rt_interface.sh` in `check_all.sh`; from then on no generated file is edited directly |
+| F1 | 3, 4, 5 | Warnings, clang-format and clang-tidy fixes through the templates |
+| F4 | 1b | `std::shared_ptr` in the templates |
+| F5 | 0, 2a | nanobind templates in the table form replace the `.i` templates; these files leave the converter's load |
+| F6 | last of Tier B | Headers and Fortran in the table form, `mdspan` views, the Spurr base derived from the two field tables |
+
+**The generator** (`../rt_interface_generation`, 48 commits, the last on 2023-02-09, `5223b2d`): 3.3k lines of
+Python and 18 Jinja2 templates (1.2k lines); 36 files, 174 KB, a 272 KB `.git`. The clone on this machine has
+no remote configured, which is one more reason to bring it in (F1 step 2a). LIDORT and VLIDORT are one generator (`spurr_ms_parse.py`,
+`spurr_ms_output.py`, one set of templates); their two configuration files differ in paths and module names,
+and VLIDORT adds a table renaming nine fields to their LIDORT names. So every change is made once for both.
+2stream and first order share the parser, the variable wrappers and the Fortran masters template, and have
+their own, simpler, C++ masters template (their classes own their arrays and pass them as flat arguments).
+Its Fortran inputs are in this repository (`thirdparty/lidort-3.8`, `thirdparty/vlidort-2.8`,
+`thirdparty/2stream`, and `thirdparty/lidort-3.8/lidort_focode` for first order).
+
+**Runs of 2026-11-10 and 2026-11-19.** Nothing in that repository or in framework was changed; output went to
+scratch directories.
+
+* **The parser.** The generator was written for the F2PY G3 `fparser` (`github.com/pearu/f2py`), which can't
+  be pip-installed any more. The maintained `fparser` (stfc, 0.2.5 from PyPI) still ships that parser as
+  `fparser.one`. With the imports changed to it and one call replaced (`get_bit_size()`, which it lacks),
+  all five scripts run on Python 3.13 with only `fparser` and `jinja2` installed, and write byte for byte
+  what the old parser wrote. `fparser.one` is described upstream as available but not supported, so the
+  version is pinned (§10).
+* **LIDORT, VLIDORT and Spurr: the scripts run unchanged and write 24 files. 18 are identical to
+  framework's** (all eight Fortran files, both `_serialization.cc`, both `_types_test.cc`, all VLIDORT
+  masters and `.i` files, three of the four Spurr files). The six that differ, differ only by hand edits
+  made in framework and not carried back:
 
   | File | Lines differing | Cause |
   |---|---|---|
@@ -1457,27 +1524,44 @@ framework was changed; output went to a scratch directory.
   | `lidort_interface_masters.i` | 25 | `be8a954d` (`print_parent` added), `c3952edf` (`%fp_shared_ptr` → `%shared_ptr`) |
   | `lidort_interface_types.i` | 4 | `c3952edf` |
 
-  So `a3e6da54`, which an earlier version of this section listed as drift, was carried back; the drift is small
-  and fully listed here. Two things this shows about framework's files: the LIDORT `.i` files got SWIG cleanups
-  that the matching VLIDORT `.i` files did not (VLIDORT still has `%fp_shared_ptr` and no `print_parent`), and
+  Two things this shows about framework's files: the LIDORT `.i` files got SWIG cleanups that the matching
+  VLIDORT `.i` files did not (VLIDORT still has `%fp_shared_ptr` and no `print_parent`), and
   `lidort_interface_types.i:13` reads `/%shared_ptr(FullPhysics::Lidort_Pars);` with a stray `/` (from
-  `c3952edf`). Both go on the FT list to check from Python.
-* **2stream and first order: the scripts do not run.** They ask for templates `interface_masters.h` and `.i`,
-  which were renamed `interface_masters_concrete.*` in December 2022; with the old names restored in a scratch
-  copy they fail further on (`CharWrapper.c_get_accessor_sig() got an unexpected keyword argument 'abstract'`).
-  The scripts were last touched in 2018 and 2021, before the abstract-interface work changed the shared code
-  under them. So `twostream_interface.*` and `first_order_interface.*` (about 8k lines of header) cannot be
-  regenerated today, and framework's copies have had hand edits since (`ec3c4be5`, `be8a954d`, `c3952edf`).
-  `lidort_interface_masters_test.cc` and `twostream_interface_test.cc` are not generator output.
-* It writes what the modernization removes: `boost::shared_ptr`, SWIG `.i` files, Boost.Test cases in the old
-  style.
+  `c3952edf`). Both go on the FT list to check from Python, and both are settled by F1 step 2a.
+* **2stream and first order: broken by one thing, repaired in a scratch copy.** The scripts (last touched in
+  2018 and 2021) ask for templates `interface_masters.h` and `.i`, which were renamed
+  `interface_masters_concrete.*` in December 2022 and then given abstract-base accessors that only the
+  LIDORT and VLIDORT wrappers support. With the templates from before the rename
+  (`d41daa8^:templates/interface_masters.{h,i}`) put back under a new name and made the default for these
+  two scripts, and 2stream's two modules listed in framework's order, both run:
 
-**What this means for the plan.** "Treat as source" stands for all of them and is the only choice for 2stream
-and first order. For the LIDORT, VLIDORT and Spurr files there is now a real alternative (Q19): about 70k lines
-come from 18 templates and 3.3k lines of Python that work, so the modernization of those files (`override`,
-`std::shared_ptr`, the `-Wignored-qualifiers` fix, the nanobind bindings in place of `.i`) could be made in the
-templates, after carrying the hand edits above back into them. Whichever is chosen, the `.i` template is the
-best description of the patterns the converter must handle.
+  | Output | Against framework's file |
+  |---|---|
+  | `twostream_interface.F90`, `first_order_interface.F90` | identical |
+  | `twostream_interface.h` | 113 lines: the blocks marked `MANUAL CHANGE` and `MANUAL EDIT` (non-virtual `Printable`, `print_to_string` removed, seven non-const BRDF accessors, setters for `nlayers` and `ntotal`, serialization declarations) |
+  | `twostream_interface.i` | 44 lines: marked manual changes (`GenericObject` base, `print_parent`, pickle, three attribute spellings) |
+  | `first_order_interface.h` | 65 lines: non-virtual `Printable` and `print_to_string` removed on seven classes, the same edits as LIDORT's |
+  | `first_order_interface.i` | 24 lines: `%shared_ptr` and `print_parent` |
+
+  `twostream_interface_serialization.cc`, `first_order_interface_serialization.cc`,
+  `lidort_interface_masters_test.cc` and `twostream_interface_test.cc` are not generator output. The first
+  order script writes a serialization file in LIDORT's temporary-file form, which is wrong for those
+  classes; framework's is hand-written and stays.
+* It writes what the modernization removes: `boost::shared_ptr`, SWIG `.i` files, Boost.Test cases in the old
+  style. Each is a template change in the phase that removes it.
+
+**The table form.** Today each field costs about thirty generated lines of C++ (accessors, print, size check,
+array link) and about five of `.i`, and LIDORT and VLIDORT repeat 364 accessors that are the same in name, type and
+rank (of 488 and 519), a third time in the abstract Spurr base. In the table form the generator writes one
+line per field (type, rank, name) and one shared template expands it; the base is the part of the two tables
+that agrees. The size afterwards is an estimate (a few thousand lines in all), to be measured in the F5
+rehearsal. What must not change: class and accessor names, the Python names, zero-copy views on the Fortran
+memory, and the logical-to-`bool` conversion.
+
+**Things the generator keeps as they are, to look at when their phase comes:** serialization of the LIDORT
+state through a temporary file (`TemporaryFile` in `*_interface_masters_serialization.cc`; F2 replaces
+`boost::filesystem::unique_path`, §5 F2), and `copy_from_sup`, which copies a BRDF supplement type into a
+LIDORT type of the same layout and must be rechecked at every LIDORT upgrade.
 
 ### 6.7 Metaclasses
 
@@ -1566,7 +1650,7 @@ whether they live in framework or in the shared rules library is decided in the 
 
 The hand-written drivers (`l_rad_driver`, `radiant_driver`, `first_order_driver`, `twostream_driver`,
 `pca_eigensolver`) are converted one at a time, each against its existing regression test. The generated
-RT interface files are source now (§6.6), so they can be converted too, last and by script. The skeleton's `lib/raster_sample.{h,cc}` is the worked
+RT interface files are converted last and through their templates (§6.6, F6). The skeleton's `lib/raster_sample.{h,cc}` is the worked
 example for "raw pointer plus sizes → `mdspan`", including the contiguity check and the temporary.
 
 ### 7.4 Tier C: narrow data interfaces (F6, planned)
@@ -1605,6 +1689,7 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | F0 | `support_files/build_conda*.txt`: `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`; new files for the sanitizer and coverage builds if they are driven from the supplement |
 | F0 | The recipe: drop the `pytest <8.2` pin once FT0 fixes the test support |
 | Before FT (FT0), at least the `FindVlidort` check | **A `vlidort` package** (not `muses-vlidort`, which stays as it is), built like `muses-package/lidort` (library and `.mod` files), added to the framework recipe's host and run requirements and to `linux/pixi.toml`; `-DVLIDORT_DIR=$PREFIX` in the recipe and in `support_files/build_conda*.txt`. Today VLIDORT is built from framework's `thirdparty/` |
+| F1 | `linux/pixi.toml` and lock, and the `refractor-development-tools` recipe: `fparser` pinned to the version tried (0.2.5; from conda-forge if it is there, else PyPI) and `jinja2` (already in the environment), for the RT interface generator (F1 step 2a). Needed to regenerate and to run `check_all.sh`, not to build |
 | F0 | A `luabind` recipe, moved from framework's `conda_recipe/luabind` and converted to `recipe.yaml`; used only by the Lua compile-check environment |
 | F0 | Lua: nothing in the released package (§0). Remove `-DLUABIND_ROOT_DIR=$PREFIX` from the recipe, which names a luabind the package never had. The Lua compile check's environment is separate (a `luabind` package in the channel is one way to make it, not required) |
 | F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_9_0` builds in the docker CI until F5 |
@@ -1651,7 +1736,9 @@ under SWIG and under nanobind.
 | Old bugs carried through | F0 step 9 first; three review passes |
 | Tests don't cover what is converted | Phase FT, with coverage measured rather than guessed |
 | The auto-derivative core breaks subtly (`namespace std` overloads, `auto` on expressions) | The `namespace std` overloads are left as they are (§0); FT3(c) finite-difference checks over every class |
-| Fortran interop changes numbers | Tier B one driver at a time against regression data and F0 step 8's numerical baseline; the generated interfaces last, by script (§7.3) |
+| Fortran interop changes numbers | Tier B one driver at a time against regression data and F0 step 8's numerical baseline; the generated interfaces last, through their templates (§7.3) |
+| The RT interface generator stops working again (it did between 2023 and 2026) | It is in the repository and `check_all.sh` runs it (F1 step 2a), so a break is seen when it happens. Its parser is `fparser.one`, kept by the maintained `fparser` but not supported there: the version is pinned, and since the generated files are committed, losing the parser stops regeneration, not the build. A port to `fparser.two` is the fallback (the parsing is in `spurr_ms_parse.py`, 322 lines, and the wrappers' use of its `Variable` objects) |
+| The table form of the RT interfaces is harder to read and debug than the plain accessors | Tried on one type in the F5 rehearsal before it is adopted; the headers go last (F6) and can stay plain |
 | The code gets slower and nobody sees it | F0 step 8's timing baseline, compared at the end of each phase |
 | Numbers change without a serialized object changing | F0 step 8's numerical baseline, recorded before the C++23 switch (F0 step 3) and compared at the end of each phase |
 | refractor-muses breaks | Accepted (§0). FT6 contract suite finds the breaks; §9 and the release notes record each with its fix; the recipe's pin moves only with a ported muses |
@@ -1716,7 +1803,11 @@ plan's work, with a stop at each phase end.
 
 **Answered 2026-11-10, seventh round** (recorded in §0): no build without serialization, guards deleted (Q6);
 `mdspan` Tiers A to C (Q15); the `namespace std` overloads are documented and left (Q14); Python tests and
-install stay as they are; the generator choice waits for F1 (Q19 stays open below).
+install stay as they are; the generator choice waits for F1 (Q19; since answered, below).
+
+**Answered 2026-11-19** (recorded in §0, §6.6): the RT interface files are generated, the generator comes
+into this repository and its output is made small, the full field interface is kept, and 2stream and first
+order are included (Q19, which this closes; it supersedes Q12's "source").
 
 **Answered 2026-11-10, eighth round** (recorded in §0): the skeleton's and geocal's `.clang-format` and
 `.clang-tidy` rules, `thirdparty/` excluded (the `.clang-tidy` part refined in the tenth round).
@@ -1761,17 +1852,10 @@ inside the Python package, on by default, found by downstream CMake through the 
   one of them? If the wheel alone, refractor-muses' conda package can no longer depend on framework (a conda
   package cannot depend on a wheel), and the SDK exists only in a source build.
 
-* **Q19 (measured 2026-11-10, §6.6; choice still open).** For the LIDORT, VLIDORT and Spurr interface files,
-  the generator works. (a) Keep hand-maintaining them, as §0 says now; the generator repository is left as it
-  is and drifts further. (b) Modernize by converting the files as planned, and afterwards port the templates
-  and carry the hand edits back, so a LIDORT or VLIDORT upgrade can regenerate. (c) Carry the hand edits back
-  first, then modernize those files through the templates and regenerate. (c) changes a second repository and
-  leaves 2stream and first order to be converted by hand anyway, but it keeps generator and files in step and
-  replaces the conversion of about 70k lines by edits to 18 templates. Suggested: decide at F1, when the
-  first template-shaped change (`override`, the qualifier warnings) arrives; try that one change both ways on
-  the LIDORT types file and compare. Until then (a). Also to decide: whether the generator's three start-up
-  problems (uninstallable `fparser`, `six`, `numpy.distutils`) and the two broken scripts are worth fixing in
-  that repository.
+* **Q25 (for F1 step 2a).** The generator's place and history: `script/rt_interface_generation/` as a plain
+  copy that records the commit it came from (suggested), or its old place `support/code_generation/`, or a
+  subtree merge that keeps its 48 commits. And what becomes of `../rt_interface_generation`: suggested, a
+  last commit there pointing to framework.
 
 *What can be deleted*
 
@@ -2005,6 +2089,7 @@ nanobind code had only run with gcc 14.
 | 2026-11-17 | Distribution targets; SDK inside the package | Three targets from one build: pip (also the conda package), wheel, and the SDK as an install component that is on by default (§16.1). The SDK moves into the Python package, so there is one install layout, and is found through a helper and a `cmake.prefix` entry point (§16.3). The wheel moves from "not now" to a step of F7 (§16.5). §0; F1 step 9a; F5 step 6a; F7; F8; §8; §10; Q24 |
 | 2026-11-17 | Skeleton's P10 revised | It now prototypes the one layout, the SDK inside the package and its discovery (F5 step 6a, §16.4). The wheel is not prototyped in the skeleton: nothing has to go through it except where that is useful |
 | 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
+| 2026-11-19 | RT interface generator decided | Keep and repair it, in this repository, output made small, full field interface kept, all four interfaces (`rt_interface_alternatives_2026-11-19.md`). Tried the same day: the 2stream and first order scripts run after a two-template repair, and all five scripts run on the maintained `fparser` (`fparser.one`) with byte-identical output. §0; F1 step 2a and steps 3, 4; F4 step 1b; F5 step 2a; F6; F8; §6.1; §6.6 rewritten; §7.3; §8; §10; Q19 closed, Q25 added |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
 
 ---
