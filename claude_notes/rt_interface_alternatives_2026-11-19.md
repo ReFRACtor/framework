@@ -246,8 +246,9 @@ The plan was edited for all of this on 2026-11-19 (§0, §6.6, F1 step 2a, F4 st
 
 ### 7.4 Decisions of the second round (2026-11-19) and the `fparser.two` trial
 
-* The generator comes into `script/rt_interface_generation/` by a subtree merge, history kept, from the JPL
-  GitHub repository (the maintainer has its address).
+* The generator comes into `script/rt_interface_generation/` by a subtree merge, history kept, from the clone
+  on this machine. It is complete (not shallow, 48 commits from 2018-02-21, `git fsck` clean, nothing
+  uncommitted), so the JPL GitHub repository is not needed.
 * The parser is brought up to date: `fparser.two`, not `fparser.one`.
 
 `fparser` (STFC, the continuation of Pearu Peterson's F2PY G3 parser) holds two parsers. `fparser.one` is

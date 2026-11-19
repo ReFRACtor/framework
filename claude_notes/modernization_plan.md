@@ -686,11 +686,14 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
 2a. **The RT interface generator comes into the repository** (§0, §6.6; before step 3, which is the first
    scripted change to its output). In this order, each its own commit:
    * **Subtree merge** of the generator into `script/rt_interface_generation/`, history kept (§0):
-     `git subtree add --prefix=script/rt_interface_generation <remote> <branch>`, without `--squash`.
-     The source is the JPL GitHub repository (the maintainer has its address; the clone at
-     `../rt_interface_generation` has no remote configured). First compare its head with the local
-     `5223b2d`, which is what the trials of §6.6 used, and merge whichever is ahead. Then drop the first
-     order 1.4 script: framework uses the 1.5 sources.
+     `git subtree add --prefix=script/rt_interface_generation ../rt_interface_generation master`, without
+     `--squash`. **The source is the clone on this machine** (maintainer, 2026-11-19): it was checked that
+     day and is complete (not shallow, 48 commits back to the first import of 2018-02-21, `git fsck`
+     clean, nothing uncommitted, `master` and `rifle` both at `5223b2d`), and `5223b2d` is what the trials
+     of §6.6 used. The JPL GitHub repository is not needed. One optional check before the merge, if its
+     address is at hand: `git ls-remote <address> HEAD` should say `5223b2d`; if it says something else,
+     someone pushed there and that is looked at first. Then drop the first order 1.4 script: framework
+     uses the 1.5 sources.
    * **A baseline on the old parser's interface first.** The three repairs tried on 2026-11-19 (§6.6):
      imports from `fparser.one` and `fparser.common.base_classes` of the maintained `fparser`, and one call
      (`get_bit_size()` → `8 * get_byte_size()`); the masters templates from before the December 2022
@@ -1851,7 +1854,7 @@ install stay as they are; the generator choice waits for F1 (Q19; since answered
 **Answered 2026-11-19** (recorded in §0, §6.6): the RT interface files are generated, the generator comes
 into this repository and its output is made small, the full field interface is kept, and 2stream and first
 order are included (Q19, which this closes; it supersedes Q12's "source"). The generator comes in by a
-subtree merge into `script/rt_interface_generation/`, from the JPL GitHub repository, with its history (was
+subtree merge into `script/rt_interface_generation/`, from the clone on this machine, with its history (was
 Q25); and its parser moves to `fparser.two`.
 
 **Answered 2026-11-10, eighth round** (recorded in §0): the skeleton's and geocal's `.clang-format` and
@@ -1897,9 +1900,9 @@ inside the Python package, on by default, found by downstream CMake through the 
   one of them? If the wheel alone, refractor-muses' conda package can no longer depend on framework (a conda
   package cannot depend on a wheel), and the SDK exists only in a source build.
 
-* **Q25 (for F1 step 2a; the first half is answered, above).** What becomes of the JPL
-  `rt_interface_generation` repository once framework holds the generator: suggested, a last commit there
-  pointing to framework.
+* **Q25 (for F1 step 2a; the first half is answered, above).** What becomes of the `rt_interface_generation`
+  repository (the clone here and the one on JPL's GitHub) once framework holds the generator: suggested, a
+  last commit pointing to framework.
 
 *What can be deleted*
 
@@ -2134,7 +2137,7 @@ nanobind code had only run with gcc 14.
 | 2026-11-17 | Skeleton's P10 revised | It now prototypes the one layout, the SDK inside the package and its discovery (F5 step 6a, §16.4). The wheel is not prototyped in the skeleton: nothing has to go through it except where that is useful |
 | 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
 | 2026-11-19 | RT interface generator decided | Keep and repair it, in this repository, output made small, full field interface kept, all four interfaces (`rt_interface_alternatives_2026-11-19.md`). Tried the same day: the 2stream and first order scripts run after a two-template repair, and all five scripts run on the maintained `fparser` (`fparser.one`) with byte-identical output. §0; F1 step 2a and steps 3, 4; F4 step 1b; F5 step 2a; F6; F8; §6.1; §6.6 rewritten; §7.3; §8; §10; Q19 closed, Q25 added |
-| 2026-11-19 | Generator: subtree merge, and `fparser.two` | It comes into `script/rt_interface_generation/` by a subtree merge from the JPL GitHub repository, history kept. Its parser is ported to `fparser.two`, behind a model module of its own, with byte-identical output against an `fparser.one` baseline as the test; `fparser.two` read all 85 input files in a trial (two after the CMake placeholders were filled). §0; F1 step 2a; §6.6; §8; §10; Q25. The skeleton's `framework_prototype_plan.md` updated (P5 item 5, §5) |
+| 2026-11-19 | Generator: subtree merge, and `fparser.two` | It comes into `script/rt_interface_generation/` by a subtree merge from the clone on this machine (complete: checked), history kept. Its parser is ported to `fparser.two`, behind a model module of its own, with byte-identical output against an `fparser.one` baseline as the test; `fparser.two` read all 85 input files in a trial (two after the CMake placeholders were filled). §0; F1 step 2a; §6.6; §8; §10; Q25. The skeleton's `framework_prototype_plan.md` updated (P5 item 5, §5) |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
 
 ---
