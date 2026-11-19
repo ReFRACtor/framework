@@ -34,7 +34,7 @@ Companion documents:
 | The skeleton's and geocal's decisions (§2) | Accepted for framework. Any of them can be revisited if framework needs it |
 | Relation to the other two | **framework is a peer**, not controlled by the skeleton or geocal. Much of what is in the skeleton came from geocal's needs, and framework's needs count the same way. The skeleton is small, so prototype there where that answers a question cheaply; it is not a gate |
 | Lua | **Keep it if the cost stays reasonable.** OCO, which framework was forked from, still uses Lua and the two may be connected again. It is a nice-to-have: if it becomes too expensive, let it go. Cost measured in §15 |
-| Generated RT interface files (2026-11-19; supersedes "treat as source" of 2026-11-10) | **Generated, by a generator kept in this repository, with its output made small; the full field interface stays**, since what will be needed later is not known. All four: LIDORT, VLIDORT (with the common Spurr classes), 2stream and first order. The generator was in this repository until commit `ae76592f` (2026-01-27), which moved it to `../rt_interface_generation` (last commit 2023-02-09). Tried on 2026-11-10 and 2026-11-19: every script runs after small repairs and reproduces framework's files except for known hand edits, also on the maintained `fparser` from PyPI (§6.6). Alternatives weighed, and why no third-party tool does this, in `rt_interface_alternatives_2026-11-19.md` |
+| Generated RT interface files (2026-11-19; supersedes "treat as source" of 2026-11-10) | **Generated, by a generator kept in this repository, with its output made small; the full field interface stays**, since what will be needed later is not known. All four: LIDORT, VLIDORT (with the common Spurr classes), 2stream and first order. The generator was in this repository until commit `ae76592f` (2026-01-27), which moved it to `../rt_interface_generation` (last commit 2023-02-09). Tried on 2026-11-10 and 2026-11-19: every script runs after small repairs and reproduces framework's files except for known hand edits (§6.6). **It comes in by a subtree merge into `script/rt_interface_generation/`**, so its history is kept, and **its parser is brought up to date** (`fparser.two` of the maintained `fparser`, not the old F2PY parser it was written for): the same rule as for the rest of this plan, pay the accumulated debt now. Alternatives weighed, and why no third-party tool does this, in `rt_interface_alternatives_2026-11-19.md` |
 | Old instrument repositories | Need not build against `develop_9_0`. Breaking the API there is fine |
 | `ABCMeta` on subclasses of C++ classes | Remove the `ABCMeta` use. No workaround in the bindings |
 | refractor-muses | Out of scope, used only as a reference for how the API is used. Breaking it is acceptable; **every break and its fix is recorded in the release notes** (§9) |
@@ -685,13 +685,32 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    to decide (Q5): `atmosphere_legacy`, `old_constant.h` if unused.
 2a. **The RT interface generator comes into the repository** (§0, §6.6; before step 3, which is the first
    scripted change to its output). In this order, each its own commit:
-   * Copy `../rt_interface_generation` (at `5223b2d`) into `script/rt_interface_generation/` (place and
-     history: Q25). Drop the first order 1.4 script: framework uses the 1.5 sources.
-   * The three repairs tried on 2026-11-19 (§6.6): imports from the maintained `fparser` (`fparser.one`,
-     `fparser.common.base_classes`) and one call (`get_bit_size()` → `8 * get_byte_size()`); the masters
-     templates from before the December 2022 rename put back as `interface_masters_flat.{h,i}` for 2stream
-     and first order; 2stream's two modules listed in framework's order. `fparser` (pinned) and `jinja2` go
-     into the environment (§8); `six` and `numpy.distutils` are not needed any more.
+   * **Subtree merge** of the generator into `script/rt_interface_generation/`, history kept (§0):
+     `git subtree add --prefix=script/rt_interface_generation <remote> <branch>`, without `--squash`.
+     The source is the JPL GitHub repository (the maintainer has its address; the clone at
+     `../rt_interface_generation` has no remote configured). First compare its head with the local
+     `5223b2d`, which is what the trials of §6.6 used, and merge whichever is ahead. Then drop the first
+     order 1.4 script: framework uses the 1.5 sources.
+   * **A baseline on the old parser's interface first.** The three repairs tried on 2026-11-19 (§6.6):
+     imports from `fparser.one` and `fparser.common.base_classes` of the maintained `fparser`, and one call
+     (`get_bit_size()` → `8 * get_byte_size()`); the masters templates from before the December 2022
+     rename put back as `interface_masters_flat.{h,i}` for 2stream and first order; 2stream's two modules
+     listed in framework's order. `fparser` and `jinja2` go into the environment (§8); `six` and
+     `numpy.distutils` are not needed any more. This is a few lines and gives output to compare against.
+   * **Then the port to `fparser.two`** (§6.6 says what the two parsers are and what was tried). The
+     generator stops using the parser's objects directly. A new module, `fortran_model.py`, walks the
+     `fparser.two` parse tree and builds the generator's own small model: modules, derived types with
+     their components in declaration order, routines with their arguments, and per variable the name,
+     type, kind, character length, dimensions, intent, initial value, and whether it is public or a
+     parameter. The wrappers (`variable_wrappers.py`, `class_wrappers.py`, `spurr_ms_parse.py`) read
+     that model. What the old parser's analysis did and the model must now do: look up a `type(X)` in the
+     other parsed files, map kind names (`fpk`) to sizes, keep declaration order. The `@...@` placeholders
+     of the two `*_pars.f90.in` files are filled before parsing (the new parser is strict and stops on
+     them). **Acceptance: every output file byte for byte the same as the baseline of the bullet above.**
+     Then the `fparser.one` imports are gone, and a test asserts nothing imports `fparser.one`.
+   * The generator is Python in this repository from now on: it gets the `ruff` rules and type hints with
+     the rest of the Python in F7, and its regular expressions are made raw strings now (Python 3.13 warns
+     about invalid escape sequences in `variable_wrappers.py`).
    * **Carry the hand edits back** into templates or script options, file by file, until the output is
      identical to framework's files: the six LIDORT and Spurr files of §6.6's table, and the 2stream and
      first order differences listed there. Where a hand edit was right for one solver only by accident
@@ -1505,12 +1524,35 @@ Its Fortran inputs are in this repository (`thirdparty/lidort-3.8`, `thirdparty/
 **Runs of 2026-11-10 and 2026-11-19.** Nothing in that repository or in framework was changed; output went to
 scratch directories.
 
-* **The parser.** The generator was written for the F2PY G3 `fparser` (`github.com/pearu/f2py`), which can't
-  be pip-installed any more. The maintained `fparser` (stfc, 0.2.5 from PyPI) still ships that parser as
-  `fparser.one`. With the imports changed to it and one call replaced (`get_bit_size()`, which it lacks),
-  all five scripts run on Python 3.13 with only `fparser` and `jinja2` installed, and write byte for byte
-  what the old parser wrote. `fparser.one` is described upstream as available but not supported, so the
-  version is pinned (§10).
+* **The parser.** The generator was written for the F2PY G3 `fparser` (`github.com/pearu/f2py`, Pearu
+  Peterson), which can't be pip-installed any more. That project was taken over as `fparser` by STFC
+  (`github.com/stfc/fparser`; 0.2.5 on PyPI, releases through 2026). The one package holds two parsers:
+
+  | | `fparser.one` | `fparser.two` |
+  |---|---|---|
+  | What it is | The original parser, as the generator uses it | A rewrite: one class per rule of the Fortran 2003 standard, with Fortran 2008 additions |
+  | Size | 5.3k lines | 18k lines |
+  | How it reads | Statement by statement with regular expressions; tolerant | By the grammar; strict, stops on anything not standard |
+  | What it gives | A statement tree plus an analysis (`.a.module`, `.a.variable_names`, `Variable` objects with type, dimension, intent), which is what the generator is written against | A parse tree only, with helpers to walk it (`walk`, `get_child`) and a basic symbol table |
+  | Status upstream | Kept, "available but not supported" | The supported one, and where the releases' changes go |
+
+  There is no third one: `fparser.two` in the newest release is the current form.
+
+  *Tried with `fparser.one`:* with the imports changed to it and one call replaced (`get_bit_size()`, which
+  it lacks), all five scripts run on Python 3.13 with only `fparser` and `jinja2` installed, and write byte
+  for byte what the old parser wrote.
+
+  *Tried with `fparser.two`* (reading only, no port): it parses 83 of the 85 files the five scripts read
+  (the definitions, masters, supplements, 2stream, first order), in 66 seconds. The two it stops on are
+  `lidort_pars.f90.in` and `vlidort_pars.f90.in`, at the CMake placeholders (`@LIDORT_MAXLAYER@`); with the
+  placeholders filled they parse (113 and 132 declarations). From the trees, the derived types with each
+  component's type, kind, dimensions and name, a master's argument list with types and intents, and its
+  `use` statements all come out directly. What does not come for free is the analysis: the generator
+  reaches into `fparser.one` objects on 86 lines, 62 of them in `variable_wrappers.py`.
+
+  **Decided (§0): port to `fparser.two`**, through a model of the generator's own (F1 step 2a), so the
+  parser is touched in one file. The size of that file is an estimate (a few hundred lines). The port is
+  checkable exactly, since the output must not change by a byte.
 * **LIDORT, VLIDORT and Spurr: the scripts run unchanged and write 24 files. 18 are identical to
   framework's** (all eight Fortran files, both `_serialization.cc`, both `_types_test.cc`, all VLIDORT
   masters and `.i` files, three of the four Spurr files). The six that differ, differ only by hand edits
@@ -1689,7 +1731,7 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | F0 | `support_files/build_conda*.txt`: `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`; new files for the sanitizer and coverage builds if they are driven from the supplement |
 | F0 | The recipe: drop the `pytest <8.2` pin once FT0 fixes the test support |
 | Before FT (FT0), at least the `FindVlidort` check | **A `vlidort` package** (not `muses-vlidort`, which stays as it is), built like `muses-package/lidort` (library and `.mod` files), added to the framework recipe's host and run requirements and to `linux/pixi.toml`; `-DVLIDORT_DIR=$PREFIX` in the recipe and in `support_files/build_conda*.txt`. Today VLIDORT is built from framework's `thirdparty/` |
-| F1 | `linux/pixi.toml` and lock, and the `refractor-development-tools` recipe: `fparser` pinned to the version tried (0.2.5; from conda-forge if it is there, else PyPI) and `jinja2` (already in the environment), for the RT interface generator (F1 step 2a). Needed to regenerate and to run `check_all.sh`, not to build |
+| F1 | `linux/pixi.toml` and lock, and the `refractor-development-tools` recipe: `fparser` (0.2.5 or later; from conda-forge if it is there, else PyPI) and `jinja2` (already in the environment), for the RT interface generator (F1 step 2a). Needed to regenerate and to run `check_all.sh`, not to build |
 | F0 | A `luabind` recipe, moved from framework's `conda_recipe/luabind` and converted to `recipe.yaml`; used only by the Lua compile-check environment |
 | F0 | Lua: nothing in the released package (§0). Remove `-DLUABIND_ROOT_DIR=$PREFIX` from the recipe, which names a luabind the package never had. The Lua compile check's environment is separate (a `luabind` package in the channel is one way to make it, not required) |
 | F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_9_0` builds in the docker CI until F5 |
@@ -1737,7 +1779,8 @@ under SWIG and under nanobind.
 | Tests don't cover what is converted | Phase FT, with coverage measured rather than guessed |
 | The auto-derivative core breaks subtly (`namespace std` overloads, `auto` on expressions) | The `namespace std` overloads are left as they are (§0); FT3(c) finite-difference checks over every class |
 | Fortran interop changes numbers | Tier B one driver at a time against regression data and F0 step 8's numerical baseline; the generated interfaces last, through their templates (§7.3) |
-| The RT interface generator stops working again (it did between 2023 and 2026) | It is in the repository and `check_all.sh` runs it (F1 step 2a), so a break is seen when it happens. Its parser is `fparser.one`, kept by the maintained `fparser` but not supported there: the version is pinned, and since the generated files are committed, losing the parser stops regeneration, not the build. A port to `fparser.two` is the fallback (the parsing is in `spurr_ms_parse.py`, 322 lines, and the wrappers' use of its `Variable` objects) |
+| The RT interface generator stops working again (it did between 2023 and 2026) | It is in the repository and `check_all.sh` runs it (F1 step 2a), so a break is seen when it happens. Its parser is `fparser.two`, the supported one, behind one module of the generator's own (F1 step 2a). Since the generated files are committed, a parser problem stops regeneration, not the build |
+| The port to `fparser.two` costs more than estimated | The `fparser.one` baseline of F1 step 2a works and is what the port is compared with, so the plan is not held up: the rest of step 2a and steps 3 to 5 can go on from the baseline while the port is finished |
 | The table form of the RT interfaces is harder to read and debug than the plain accessors | Tried on one type in the F5 rehearsal before it is adopted; the headers go last (F6) and can stay plain |
 | The code gets slower and nobody sees it | F0 step 8's timing baseline, compared at the end of each phase |
 | Numbers change without a serialized object changing | F0 step 8's numerical baseline, recorded before the C++23 switch (F0 step 3) and compared at the end of each phase |
@@ -1807,7 +1850,9 @@ install stay as they are; the generator choice waits for F1 (Q19; since answered
 
 **Answered 2026-11-19** (recorded in §0, §6.6): the RT interface files are generated, the generator comes
 into this repository and its output is made small, the full field interface is kept, and 2stream and first
-order are included (Q19, which this closes; it supersedes Q12's "source").
+order are included (Q19, which this closes; it supersedes Q12's "source"). The generator comes in by a
+subtree merge into `script/rt_interface_generation/`, from the JPL GitHub repository, with its history (was
+Q25); and its parser moves to `fparser.two`.
 
 **Answered 2026-11-10, eighth round** (recorded in §0): the skeleton's and geocal's `.clang-format` and
 `.clang-tidy` rules, `thirdparty/` excluded (the `.clang-tidy` part refined in the tenth round).
@@ -1852,10 +1897,9 @@ inside the Python package, on by default, found by downstream CMake through the 
   one of them? If the wheel alone, refractor-muses' conda package can no longer depend on framework (a conda
   package cannot depend on a wheel), and the SDK exists only in a source build.
 
-* **Q25 (for F1 step 2a).** The generator's place and history: `script/rt_interface_generation/` as a plain
-  copy that records the commit it came from (suggested), or its old place `support/code_generation/`, or a
-  subtree merge that keeps its 48 commits. And what becomes of `../rt_interface_generation`: suggested, a
-  last commit there pointing to framework.
+* **Q25 (for F1 step 2a; the first half is answered, above).** What becomes of the JPL
+  `rt_interface_generation` repository once framework holds the generator: suggested, a last commit there
+  pointing to framework.
 
 *What can be deleted*
 
@@ -2090,6 +2134,7 @@ nanobind code had only run with gcc 14.
 | 2026-11-17 | Skeleton's P10 revised | It now prototypes the one layout, the SDK inside the package and its discovery (F5 step 6a, §16.4). The wheel is not prototyped in the skeleton: nothing has to go through it except where that is useful |
 | 2026-11-13 | Pointer added (§13.4) | geocal's findings since the 2026-11-12 sync are in §11.1 of its plan, to apply at the next sync or before FT0. Nothing else changed |
 | 2026-11-19 | RT interface generator decided | Keep and repair it, in this repository, output made small, full field interface kept, all four interfaces (`rt_interface_alternatives_2026-11-19.md`). Tried the same day: the 2stream and first order scripts run after a two-template repair, and all five scripts run on the maintained `fparser` (`fparser.one`) with byte-identical output. §0; F1 step 2a and steps 3, 4; F4 step 1b; F5 step 2a; F6; F8; §6.1; §6.6 rewritten; §7.3; §8; §10; Q19 closed, Q25 added |
+| 2026-11-19 | Generator: subtree merge, and `fparser.two` | It comes into `script/rt_interface_generation/` by a subtree merge from the JPL GitHub repository, history kept. Its parser is ported to `fparser.two`, behind a model module of its own, with byte-identical output against an `fparser.one` baseline as the test; `fparser.two` read all 85 input files in a trial (two after the CMake placeholders were filled). §0; F1 step 2a; §6.6; §8; §10; Q25. The skeleton's `framework_prototype_plan.md` updated (P5 item 5, §5) |
 | 2026-11-10 | Generator found | `../rt_interface_generation` read (not run): last commit 2023-02-09, output has drifted from framework's files (`a3e6da54`, `21454b28`). §6.6 updated, Q19 added |
 
 ---

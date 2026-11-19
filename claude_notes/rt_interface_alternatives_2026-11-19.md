@@ -243,3 +243,24 @@ The generator is 36 files and 174 KB: 3.3k lines of Python and 1.2k lines of tem
 `../rt_interface_generation` has no remote configured.
 
 The plan was edited for all of this on 2026-11-19 (§0, §6.6, F1 step 2a, F4 step 1b, F5 step 2a, F6).
+
+### 7.4 Decisions of the second round (2026-11-19) and the `fparser.two` trial
+
+* The generator comes into `script/rt_interface_generation/` by a subtree merge, history kept, from the JPL
+  GitHub repository (the maintainer has its address).
+* The parser is brought up to date: `fparser.two`, not `fparser.one`.
+
+`fparser` (STFC, the continuation of Pearu Peterson's F2PY G3 parser) holds two parsers. `fparser.one` is
+the original (5.3k lines): tolerant, regular expressions per statement, with an analysis layer the
+generator is written against (86 lines use its objects, 62 of them in `variable_wrappers.py`); upstream
+keeps it but does not support it. `fparser.two` (18k lines) follows the Fortran 2003 grammar rule by rule,
+with 2008 additions, is strict, and gives a parse tree with no analysis; it is the supported one. There is
+no later form.
+
+Trial, reading only: `fparser.two` parsed 83 of the 85 files the five scripts read, in 66 seconds; the two
+`*_pars.f90.in` files stop it at their CMake placeholders and parse once those are filled. Derived types
+and their components (type, kind, dimensions, name), a master's arguments with types and intents, and its
+`use` statements come straight out of the tree. So the port is a model module of the generator's own that
+walks the tree and does what the old analysis did (type lookup across files, kind names, declaration
+order), with the wrappers reading that model. Output must stay byte for byte the same as an `fparser.one`
+baseline, which makes the port exactly checkable. Plan: F1 step 2a, §6.6.
