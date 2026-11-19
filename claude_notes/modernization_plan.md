@@ -690,9 +690,9 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      `--squash`. **The source is the clone on this machine** (maintainer, 2026-11-19): it was checked that
      day and is complete (not shallow, 48 commits back to the first import of 2018-02-21, `git fsck`
      clean, nothing uncommitted, `master` and `rifle` both at `5223b2d`), and `5223b2d` is what the trials
-     of §6.6 used. The JPL GitHub repository is not needed. One optional check before the merge, if its
-     address is at hand: `git ls-remote <address> HEAD` should say `5223b2d`; if it says something else,
-     someone pushed there and that is looked at first. Then drop the first order 1.4 script: framework
+     of §6.6 used. The JPL GitHub repository is not needed, and holds nothing
+     newer: the maintainer confirmed on 2026-11-19 that its head is the same commit
+     (`5223b2debadc866496cb70e8f986f6a387e0454a`). Then drop the first order 1.4 script: framework
      uses the 1.5 sources.
    * **A baseline on the old parser's interface first.** The three repairs tried on 2026-11-19 (§6.6):
      imports from `fparser.one` and `fparser.common.base_classes` of the maintained `fparser`, and one call
