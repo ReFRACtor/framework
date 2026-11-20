@@ -1,8 +1,10 @@
 # ReFRACtor framework: modernization plan
 
-**Date:** 2026-11-10, last revised 2026-11-17. **Branch:** `develop_9_0` (cut from `master` at `0521a2dd`; the commits since then are this plan and the notes only).
+**Date:** 2026-11-10, last revised 2026-11-20. **Branch:** `develop_9_0` (cut from `master` at `0521a2dd`; the commits since then are this plan and the notes, and the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`).
 **Status:** plan, with the maintainer's answers of 2026-11-10 and 2026-11-12 applied (§0), synced once with
-geocal and reviewed twice by fresh sessions (§13). **No code has been changed.**
+geocal and reviewed twice by fresh sessions (§13). **No code has been changed by this plan.** The `rifle` merge
+brought in the thermal RT fixes, which change the vendored LIDORT and VLIDORT Fortran: **the `lidort` and
+`vlidort` conda packages must be rebuilt to pick them up** (F0 step 2, §8).
 geocal finishes first; this plan is updated from what geocal finds (§13 says what to re-read). §12 lists the
 questions still open. Work starts with the short pre-FT slice of F0 (FT0) and then Phase FT, when the maintainer
 says so.
@@ -473,6 +475,23 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      common. The layer and weighting-function limits (`VLIDORT_MAXLAYER` 70, `VLIDORT_MAXATMOSWFS` 7, set in
      `thirdparty/CMakeLists.txt`) are compiled into the library, so the recipe must fix them as the LIDORT
      recipe does. Until it exists, `FindVlidort` should not accept a library that comes without its modules.
+   * **Rebuild the `lidort` and `vlidort` packages for the `rifle` fixes** (added 2026-11-20). The `rifle`
+     branch, merged into `develop_9_0` at `d7ddc15c`, fixes thermal Jacobian and emissivity bugs in
+     `thirdparty/lidort-3.8` (first order code included, it is part of `liblidort`) and
+     `thirdparty/vlidort-2.8`, and raises VLIDORT's `MAX_SURFACEWFS` from 1 to 7. The normal build takes both
+     libraries from the conda packages, which are built from a pinned framework commit that is older than
+     the fixes: `muses-package/lidort/recipe.yaml` at `86cbfaac` (build 3), `muses-package/vlidort/recipe.yaml`
+     at `0521a2dd` (build 0). So until the packages are rebuilt the installed libraries do not have the
+     fixes, and the thermal tests that came with the merge (`python/test/thermal_rt_test.py`, the thermal
+     cases in `lidort_driver_test.cc`, `vlidort_driver_test.cc` and `first_order_driver_test.cc`, and the
+     `vlidort_interface_types` check of `MAX_SURFACEWFS`) are expected to fail against them. To do, in the
+     supplement: set `rev` in both recipes to a commit that has the merge (the recipes clone
+     `github.jpl.nasa.gov/refractor/framework.git`, so it has to be pushed there first), raise the build
+     numbers, rebuild the packages into the channel, then `make update-lock` and `touch ../muses-env`.
+     `lidort-twostream` does not need it: only `2stream.cmake` changed, which the recipe does not use.
+     Because `MAX_SURFACEWFS` is in `vlidort_pars_m.mod`, framework's `vlidort_interface_*.F90` must be
+     recompiled against the new package (a full rebuild of the build directories after the environment
+     changes does that).
 3. **C++23.** `CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_EXTENSIONS OFF`.
    * **First, before the switch:** record step 8's numerical baseline (radiances and Jacobians of each
      configuration fixture) in the Release and `ReleaseFast` builds, so there is a "before" to compare.
@@ -1734,6 +1753,7 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | F0 | `support_files/build_conda*.txt`: `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`; new files for the sanitizer and coverage builds if they are driven from the supplement |
 | F0 | The recipe: drop the `pytest <8.2` pin once FT0 fixes the test support |
 | Before FT (FT0), at least the `FindVlidort` check | **A `vlidort` package** (not `muses-vlidort`, which stays as it is), built like `muses-package/lidort` (library and `.mod` files), added to the framework recipe's host and run requirements and to `linux/pixi.toml`; `-DVLIDORT_DIR=$PREFIX` in the recipe and in `support_files/build_conda*.txt`. Today VLIDORT is built from framework's `thirdparty/` |
+| Before FT (FT0), so the baseline is measured with the fixes | **Rebuild `lidort` and `vlidort`** for the `rifle` thermal fixes (F0 step 2): `rev` in `muses-package/lidort/recipe.yaml` and `muses-package/vlidort/recipe.yaml` moved to a framework commit with the merge (`d7ddc15c` or later, pushed to the JPL repository), build numbers raised, packages rebuilt, `make update-lock`, `touch ../muses-env` |
 | F1 | `linux/pixi.toml` and lock, and the `refractor-development-tools` recipe: `fparser` (0.2.5 or later; from conda-forge if it is there, else PyPI) and `jinja2` (already in the environment), for the RT interface generator (F1 step 2a). Needed to regenerate and to run `check_all.sh`, not to build |
 | F0 | A `luabind` recipe, moved from framework's `conda_recipe/luabind` and converted to `recipe.yaml`; used only by the Lua compile-check environment |
 | F0 | Lua: nothing in the released package (§0). Remove `-DLUABIND_ROOT_DIR=$PREFIX` from the recipe, which names a luabind the package never had. The Lua compile check's environment is separate (a `luabind` package in the channel is one way to make it, not required) |
