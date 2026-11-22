@@ -455,6 +455,13 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      `conda_recipe/luabind` moves to the supplement (§0; it is an old-style `meta.yaml` with `build.sh`, the
      supplement's recipes are `recipe.yaml`, so it is converted on the way); or the vendored build repaired; or luabind built by hand as the probe
      did). It compiles the library with `HAVE_LUA`. Run by `ci_local.sh`, reported, not blocking.
+     **The luabind package exists (checked 2026-11-22):** supplement commits `5fbdd42` and `255d336` added
+     `muses-package/luabind/recipe.yaml` (already `recipe.yaml`; the Oberon00 tarball and patch from framework
+     `0521a2dd`'s `thirdparty/luabind`, built `-O0` with `-DCMAKE_POLICY_VERSION_MINIMUM=3.5`), and
+     `luabind-0.92-h07d0ec3_0` is in `muses-conda-channel`. It is **not in the lock**, since it is not normally
+     installed: install it from the channel into the Lua check's environment (or into `muses-env` when Lua work
+     needs it). The recipe does not raise `LUABIND_MAX_ARITY`, so `vlidort_rt.cc`'s ten-parameter constructor
+     still needs F1 step 1's fix (§15).
    * Check that the environment's Blitz defines `BZ_THREADSAFE` (it does: read 2026-11-12, `blitz.h` raises an
      error without `-pthread`).
    * **`thirdparty/` staleness check** (§0; once, no build): for each vendored piece, compare its version with
@@ -710,8 +717,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    `LuabindObject` leave the Python bindings in F5. The vendored Lua and luabind tarballs are
    left in place (§0: `thirdparty/` stays).
 2. **Delete dead files.** Decided (§0): `environment.yml`, `Dockerfile`, `configure.sh`, `python.sh`,
-   `requirements.txt`, `.travis.yml`, `conda_recipe/` (after its luabind recipe has moved to the supplement, F0
-   step 2; its `lidort`, `twostream` and `first_order` recipes are worth a look when writing the VLIDORT one), and
+   `requirements.txt`, `.travis.yml`, `conda_recipe/` (its luabind recipe has moved to the supplement, done
+   2026-11-22, F0 step 2; its `lidort`, `twostream` and `first_order` recipes are worth a look when writing the VLIDORT one), and
    the mentions of them in `AGENTS.md` and the README. `thirdparty/` stays whole. Still
    to decide (Q5): `atmosphere_legacy`, `old_constant.h` if unused.
 2a. **The RT interface generator comes into the repository** (§0, §6.6; before step 3, which is the first
@@ -1770,7 +1777,7 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | Before FT (FT0), at least the `FindVlidort` check | **A `vlidort` package** (not `muses-vlidort`, which stays as it is), built like `muses-package/lidort` (library and `.mod` files), added to the framework recipe's host and run requirements and to `linux/pixi.toml`; `-DVLIDORT_DIR=$PREFIX` in the recipe and in `support_files/build_conda*.txt`. Today VLIDORT is built from framework's `thirdparty/` |
 | Before FT (FT0), so the baseline is measured with the fixes | **Rebuild `lidort` and `vlidort`** for the `rifle` thermal fixes (F0 step 2). **Done 2026-11-22** (supplement `cf4df6f`, `1fd1dff`): both recipes at `tag: v1.12.0`, `lidort` build 4 and `vlidort` build 1 in the channel and the lock. Left: update `muses-env` to the lock, rebuild and reinstall framework |
 | F1 | `linux/pixi.toml` and lock, and the `refractor-development-tools` recipe: `fparser` (0.2.5 or later; from conda-forge if it is there, else PyPI) and `jinja2` (already in the environment), for the RT interface generator (F1 step 2a). Needed to regenerate and to run `check_all.sh`, not to build |
-| F0 | A `luabind` recipe, moved from framework's `conda_recipe/luabind` and converted to `recipe.yaml`; used only by the Lua compile-check environment |
+| F0 | A `luabind` recipe, moved from framework's `conda_recipe/luabind` and converted to `recipe.yaml`; used only by the Lua compile-check environment. **Done** (supplement `5fbdd42`, `255d336`; `luabind-0.92-h07d0ec3_0` in the channel, deliberately not in the lock) |
 | F0 | Lua: nothing in the released package (§0). Remove `-DLUABIND_ROOT_DIR=$PREFIX` from the recipe, which names a luabind the package never had. The Lua compile check's environment is separate (a `luabind` package in the channel is one way to make it, not required) |
 | F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_2_0` builds in the docker CI until F5 |
 | F5 | `nanobind` added (no `mdspan` package, §7); `swig` removed (`doxygen` stays: the docstrings are generated from it at build time); the install target removes `refractor/framework_swig` and the stale files under `site-packages/refractor/`; the recipe's `RefractorTargets.cmake` `sed` checked against the new exported targets |
@@ -2178,6 +2185,7 @@ nanobind code had only run with gcc 14.
 ---
 | 2026-11-22 | `master` at 1.12.0 merged; versions and branches revised | `master` set the release to 1.12.0 as the single CMake version (`efeeeff9`) and tags `v1.0.0` to `v1.12.0` were made, so the new version is **2.0.0**, the branch is renamed back to **`develop_2_0`**, the maintenance branch is **`maintain_1.12`**, and the release notes are `RELEASE_NOTES_2.0.md`. Also from `master`: the token-printing lines are gone (F0 step 1 keeps only the rotation); `graphify-out/` untracked (F5 step 10a); the AbscoAer `valid_range` fix (`87e94d71`, negative and too-large cross sections read as zero) changes absorption optical depths, so the numerical baselines of F0 step 8 are taken after this merge. §0, header, §1, F0 step 1, F1 step 12, F5 step 10a, §12, §16 |
 | 2026-11-22 | `lidort` and `vlidort` packages checked | The supplement already rebuilt them from `v1.12.0` (`lidort` build 4, `vlidort` build 1, `MAX_SURFACEWFS` = 7) and locked them. Only the env update and a framework rebuild are left, deferred until geocal is done. Header, F0 step 2, §8 |
+| 2026-11-22 | luabind package noted | The supplement has the converted `luabind` recipe and package (`luabind-0.92-h07d0ec3_0`), left out of the lock on purpose; install it from the channel for Lua work. F0 steps 1 and 2 (Lua check), F1 step 2, §8 |
 
 ## 15. Lua: what keeping it costs
 
