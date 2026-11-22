@@ -90,6 +90,20 @@ LidortDriverCoxmunkFixture::LidortDriverCoxmunkFixture() : LidortDriverCommonFix
   lidort_driver->set_plane_parallel();
 }
 
+LidortDriverRossLiFixture::LidortDriverRossLiFixture() : LidortDriverCommonFixture()
+{
+  surface_params.resize(3);
+  surface_type = ROSSLI;
+
+  lidort_driver.reset(new LidortRtDriver(nstreams, nmoms, do_multiple_scattering_only, surface_type, zen, pure_nadir));
+
+  // Turn off delta-m scaling
+  lidort_driver->lidort_interface()->lidort_modin().mbool().ts_do_deltam_scaling(false);
+
+  // Plane-parallel
+  lidort_driver->set_plane_parallel();
+}
+
 LidortDriverBrdfVegFixture::LidortDriverBrdfVegFixture() : LidortDriverCommonFixture()
 {
   surface_params.resize(5); 

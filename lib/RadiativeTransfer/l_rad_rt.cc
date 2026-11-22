@@ -317,6 +317,8 @@ int LRadRtBase::surface_type() const
     return BrdfType::BPDFVEGN;
   if(b == SpurrBrdfType::BREONSOIL)
     return BrdfType::BPDFSOIL;
+  // LRadRt has no implementation of the Ross-thick / Li-sparse kernels
+  // (ROSSLI). Use LIDORT, VLIDORT or First Order for that surface.
   Exception e;
   e << "Unrecognized SpurrBrdfType: " << b;
   throw e;

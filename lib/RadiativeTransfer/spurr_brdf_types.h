@@ -23,6 +23,13 @@ namespace FullPhysics {
         SNOWBRDF    = 16,
         EMISSIVITY  = 100, // Not a real index from LIDORT family, but
                            // included to meet interface
+        ROSSLI      = 101, // Not a real index from the LIDORT family: Lambertian plus Ross-thick plus Li-sparse
+                           // (the MODIS-type BRDF), included to meet interface
+        ROSSLI_SCALED = 102, // Not a real index from the LIDORT family: Lambertian plus the scaled Ross-thick
+                           // and Li-sparse kernels (the scaled RTLS model, sRTLS), included to meet interface
+        // Kernel indices that LIDORT, VLIDORT and 2stream have for the scaled kernels (local additions)
+        ROSSTHICK_SCALED = 20,
+        LISPARSE_SCALED  = 21,
         UNKNOWN = -999     // Type that will trigger an error, if we
                            // have a ground type that doesn't map to
                            // the spurr BRDF

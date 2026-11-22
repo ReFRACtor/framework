@@ -728,7 +728,13 @@ subroutine twostream_brdf_function &
       INTEGER, PARAMETER :: BPDFSOIL_IDX    = 10
       INTEGER, PARAMETER :: BPDFNDVI_IDX    = 12
 
-      INTEGER, PARAMETER :: MAXBRDF_IDX = BPDFNDVI_IDX
+!  Local addition (ReFRACtor framework): the scaled RTLS kernels, with the indices they have
+!  in LIDORT and VLIDORT (see the notes in the kernels)
+
+      INTEGER, PARAMETER :: ROSSTHICK_SCALED_IDX = 20
+      INTEGER, PARAMETER :: LISPARSE_SCALED_IDX  = 21
+
+      INTEGER, PARAMETER :: MAXBRDF_IDX = LISPARSE_SCALED_IDX
 
 !  Subroutine arguments
 
@@ -798,6 +804,16 @@ subroutine twostream_brdf_function &
           SKPHI, KERNEL )
       ELSE IF ( WHICH_BRDF .EQ. BPDFNDVI_IDX ) THEN
         CALL TWOSTREAM_BPDFNDVI_FUNCTION &
+        ( MAXPARS, NPARS, PARS, &
+          XJ, SXJ, XI, SXI, PHI, CPHI, &
+          SKPHI, KERNEL )
+      ELSE IF ( WHICH_BRDF .EQ. ROSSTHICK_SCALED_IDX ) THEN
+        CALL TWOSTREAM_ROSSTHICK_SCALED_FUNCTION &
+        ( MAXPARS, NPARS, PARS, &
+          XJ, SXJ, XI, SXI, PHI, CPHI, &
+          SKPHI, KERNEL )
+      ELSE IF ( WHICH_BRDF .EQ. LISPARSE_SCALED_IDX ) THEN
+        CALL TWOSTREAM_LISPARSE_SCALED_FUNCTION &
         ( MAXPARS, NPARS, PARS, &
           XJ, SXJ, XI, SXI, PHI, CPHI, &
           SKPHI, KERNEL )
