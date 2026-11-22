@@ -3,8 +3,9 @@
 **Date:** 2026-11-10, last revised 2026-11-22. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
 **Status:** plan, with the maintainer's answers of 2026-11-10 and 2026-11-12 applied (§0), synced once with
 geocal and reviewed twice by fresh sessions (§13). **No code has been changed by this plan.** The `rifle` merge
-brought in the thermal RT fixes, which change the vendored LIDORT and VLIDORT Fortran: **the `lidort` and
-`vlidort` conda packages must be rebuilt to pick them up** (F0 step 2, §8).
+brought in the thermal RT fixes, which change the vendored LIDORT and VLIDORT Fortran. **The `lidort` and
+`vlidort` conda packages have been rebuilt with them in the supplement (2026-11-22); what is left is updating
+`muses-env` from the lock and rebuilding framework** (F0 step 2, §8).
 geocal finishes first; this plan is updated from what geocal finds (§13 says what to re-read). §12 lists the
 questions still open. Work starts with the short pre-FT slice of F0 (FT0) and then Phase FT, when the maintainer
 says so.
@@ -494,6 +495,15 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      Because `MAX_SURFACEWFS` is in `vlidort_pars_m.mod`, framework's `vlidort_interface_*.F90` must be
      recompiled against the new package (a full rebuild of the build directories after the environment
      changes does that).
+     **Packages done in the supplement (checked 2026-11-22).** Commits `cf4df6f` and `1fd1dff` of
+     refractor-build-supplement set both recipes to `tag: v1.12.0` (which contains every `rifle` commit, and
+     whose `thirdparty/` is the same as `develop_2_0`'s), raised the builds to `lidort-3.8-hd085216_4` and
+     `vlidort-2.8.3-hd085216_1`, put both in `muses-conda-channel`, and updated `linux/pixi.lock` to them.
+     The new `vlidort_pars_m.mod` has `MAX_SURFACEWFS` = 7. **Left to do, deferred until geocal is
+     finished:** `muses-env` still has builds 3 and 0, so bring it up to the lock (`pixi install`, or the
+     supplement's env target, which recreates the env), then reinstall framework from the build directories
+     (`ninja install` after a full rebuild: the `vlidort_interface_*.F90` objects, and any conda
+     `refractor-framework` files the env update put back, AGENTS.md), and run the thermal tests above.
 3. **C++23.** `CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_EXTENSIONS OFF`.
    * **First, before the switch:** record step 8's numerical baseline (radiances and Jacobians of each
      configuration fixture) in the Release and `ReleaseFast` builds, so there is a "before" to compare.
@@ -1758,7 +1768,7 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | F0 | `support_files/build_conda*.txt`: `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`; new files for the sanitizer and coverage builds if they are driven from the supplement |
 | F0 | The recipe: drop the `pytest <8.2` pin once FT0 fixes the test support |
 | Before FT (FT0), at least the `FindVlidort` check | **A `vlidort` package** (not `muses-vlidort`, which stays as it is), built like `muses-package/lidort` (library and `.mod` files), added to the framework recipe's host and run requirements and to `linux/pixi.toml`; `-DVLIDORT_DIR=$PREFIX` in the recipe and in `support_files/build_conda*.txt`. Today VLIDORT is built from framework's `thirdparty/` |
-| Before FT (FT0), so the baseline is measured with the fixes | **Rebuild `lidort` and `vlidort`** for the `rifle` thermal fixes (F0 step 2): `rev` in `muses-package/lidort/recipe.yaml` and `muses-package/vlidort/recipe.yaml` moved to a framework commit with the merge (`d7ddc15c` or later, pushed to the JPL repository), build numbers raised, packages rebuilt, `make update-lock`, `touch ../muses-env` |
+| Before FT (FT0), so the baseline is measured with the fixes | **Rebuild `lidort` and `vlidort`** for the `rifle` thermal fixes (F0 step 2). **Done 2026-11-22** (supplement `cf4df6f`, `1fd1dff`): both recipes at `tag: v1.12.0`, `lidort` build 4 and `vlidort` build 1 in the channel and the lock. Left: update `muses-env` to the lock, rebuild and reinstall framework |
 | F1 | `linux/pixi.toml` and lock, and the `refractor-development-tools` recipe: `fparser` (0.2.5 or later; from conda-forge if it is there, else PyPI) and `jinja2` (already in the environment), for the RT interface generator (F1 step 2a). Needed to regenerate and to run `check_all.sh`, not to build |
 | F0 | A `luabind` recipe, moved from framework's `conda_recipe/luabind` and converted to `recipe.yaml`; used only by the Lua compile-check environment |
 | F0 | Lua: nothing in the released package (§0). Remove `-DLUABIND_ROOT_DIR=$PREFIX` from the recipe, which names a luabind the package never had. The Lua compile check's environment is separate (a `luabind` package in the channel is one way to make it, not required) |
@@ -2167,6 +2177,7 @@ nanobind code had only run with gcc 14.
 
 ---
 | 2026-11-22 | `master` at 1.12.0 merged; versions and branches revised | `master` set the release to 1.12.0 as the single CMake version (`efeeeff9`) and tags `v1.0.0` to `v1.12.0` were made, so the new version is **2.0.0**, the branch is renamed back to **`develop_2_0`**, the maintenance branch is **`maintain_1.12`**, and the release notes are `RELEASE_NOTES_2.0.md`. Also from `master`: the token-printing lines are gone (F0 step 1 keeps only the rotation); `graphify-out/` untracked (F5 step 10a); the AbscoAer `valid_range` fix (`87e94d71`, negative and too-large cross sections read as zero) changes absorption optical depths, so the numerical baselines of F0 step 8 are taken after this merge. §0, header, §1, F0 step 1, F1 step 12, F5 step 10a, §12, §16 |
+| 2026-11-22 | `lidort` and `vlidort` packages checked | The supplement already rebuilt them from `v1.12.0` (`lidort` build 4, `vlidort` build 1, `MAX_SURFACEWFS` = 7) and locked them. Only the env update and a framework rebuild are left, deferred until geocal is done. Header, F0 step 2, §8 |
 
 ## 15. Lua: what keeping it costs
 
