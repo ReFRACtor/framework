@@ -4,92 +4,95 @@
 
 ReFRACtor (Reusable Framework for Retrieval of Atmospheric Composition) is a multi-instrument Earth science atmospheric composition radiative transfer and retrieval framework. It transforms radiance data from co-located instruments into physical quantities (e.g., ozone VMR) using optimal estimation-based retrieval.
 
-**Core Technologies**: C++14, Fortran 90, Python (via SWIG), CMake
+## Build and Test
 
-## Build System
+The framework is normally built by the sibling deployment repo `../refractor-build-supplement` (its own CLAUDE.md covers the full MUSES stack), into a pixi conda environment. The `configure.sh`/`python.sh` venv scripts in this repo are legacy and not the normal path.
 
-### Initial Setup
+### Layout
 
-```bash
-# Configure environment and install Python dependencies
-./configure.sh
-
-# Install package in editable mode and set up inputs
-./python.sh
+```
+$MUSES_DIR/                         # /data2/smythdata on this machine
+├── refractor-framework/            # this repo; ../framework is a symlink to it
+├── refractor-build-supplement/     # Makefile that drives env creation + builds
+├── muses-env/                      # pixi env; prefix is muses-env/.pixi/envs/default
+└── framework-build/
+    ├── build_conda.txt             # cmake config script (Release)
+    ├── build_conda_debug.txt       # cmake config script (Debug)
+    ├── build_conda/                # Ninja build dir, Release
+    └── build_conda_debug/          # Ninja build dir, Debug
 ```
 
-### CMake Build
+Both build dirs install straight into the conda env (`CMAKE_INSTALL_PREFIX=$CONDA_PREFIX`), use `-DABSCO_DIR=$MUSES_ABSCO_DIR`, and are not editable installs (`PIP_DEVELOP_MODE=OFF`). The Python package is used from the env's site-packages after `ninja install`, so **Python/SWIG changes are not visible until you reinstall**.
 
-The project uses CMake with out-of-source builds in the `build/` directory:
+### Pixi environment
 
-```bash
-# Configure (done by configure.sh/python.sh typically)
-mkdir -p build/debug
-cd build/debug
-cmake ../.. -DCMAKE_BUILD_TYPE=Debug
+- The env and build area are a development area: modify them and add packages as useful, with `pixi add --manifest-path ../muses-env <pkg>`. Then carry the change back into the supplement with `make update-lock`, which writes `linux/pixi.toml` and `linux/pixi.lock`, so recreated envs get it. After that, run `touch ../muses-env`, because the supplement's env target runs `rm -rf` on the env whenever `linux/pixi.toml` is newer than it.
+- The env has the full toolchain (cmake, ninja, swig, conda gcc/gfortran, gdb) from the `refractor-development-tools` package. Run builds through `pixi run --manifest-path ../muses-env ...` so the conda compilers and `CONDA_PREFIX` are used.
+- The conda `refractor-muses` package depends on the conda `refractor-framework` package, so both the conda framework and the source build end up installed in the same prefix. `ninja install` overwrites the conda files in place, but a `pixi install` that reinstalls the conda package will silently undo it. If `import refractor.framework` fails with an undefined `FullPhysics::...` symbol, the SWIG wrapper and `librefractor.so` come from different builds, so reinstall from the build dir.
+- Build config belongs in the supplement's `support_files/build_conda*.txt`, which get copied into `framework-build/`. They pass `-DPython3_EXECUTABLE=$CONDA_PREFIX/bin/python`, because the framework's `cmake_minimum_required(3.12)` leaves FindPython3 preferring the newest Python on the system (e.g. `/usr/bin/python3.14`) over the env's.
 
-# Build
-make -j$(nproc)
+### Building
 
-# Install to build/debug/install by default
-make install
-```
-
-**Build Types**:
-- `Release` (default): Optimized build
-- `Debug`: With range checking (`-DBZ_DEBUG` for Blitz++)
-- `ReleaseFast`: Extra optimizations (`-Ofast -march=native`)
-
-**Key CMake Options**:
-- `-DABSCO_DIR=<path>`: Path to absorption coefficient tables (required for full tests)
-- `-DBUILD_PYTHON_BINDING=ON/OFF`: Enable/disable Python SWIG bindings (default: ON)
-- `-DCMAKE_INSTALL_PREFIX=<path>`: Installation directory (default: `build/debug/install`)
-
-### Python Package Structure
-
-Python code uses namespace packages under `refractor.*`:
-- Source: `python/refractor/framework/`
-- Tests: `python/test/`
-- Installed via: `pip install --editable .` (development) or `pip install --editable build/debug/bindings/python` (SWIG bindings)
-
-## Testing
-
-### C++ Unit Tests
+Via the supplement (`BUILD_FRAMEWORK=yes`, `BUILD_FRAMEWORK_DEBUG=yes|no`, `RUN_CTEST=yes` set in its `Makefile.local`):
 
 ```bash
-cd build/debug
-make test_all          # Build test binary
-./test/test_all        # Run all C++ unit tests
-./test/test_all --help # See test options (Boost.Test framework)
+cd ../refractor-build-supplement
+make install-refractor-framework    # configure if needed, ninja all && ninja install [&& ninja all_test]
 ```
 
-Individual tests can be run by test name/suite using Boost.Test selectors.
-
-### Python Tests
+Note this target's prerequisite **wipes and recreates both `framework-build/build_conda*` dirs** when `support_files/build_conda*.txt` or the env changes. For day-to-day work, build in place instead:
 
 ```bash
-# From repository root
-pytest                           # Run all Python tests
-pytest python/test/              # Run specific directory
-pytest python/test/test_foo.py   # Run specific file
-pytest -k "test_pattern"         # Run tests matching pattern
-pytest -v                        # Verbose output
+cd ../framework-build/build_conda_debug     # or build_conda
+pixi run --manifest-path ../../muses-env bash -c \
+  "ninja all && ninja install"
+# Reconfigure only if needed: source build_conda_debug.txt (runs cmake)
 ```
 
-Configuration in `pytest.ini`. Tests expect:
-- `REFRACTOR_INPUT_PATH`: Path to `input/` directory
-- `abscodir`: Path to ABSCO tables (set by `python.sh` in `.env`)
+Build types: `Release` (default), `Debug` (adds `-DBZ_DEBUG` Blitz++ range checking), `ReleaseFast` (`-Ofast -march=native`). LIDORT comes from conda and is always optimized. A full rebuild takes ~10 minutes. To remove an install: `rm $(cat install_manifest.txt)`.
 
-### CTest Integration
+### Testing
+
+All tests run from a build dir, inside the pixi env:
 
 ```bash
-cd build/debug
-ctest                  # Run all registered tests
-ctest -V               # Verbose output
-ctest -R pattern       # Run tests matching regex
+ninja test_all                                   # C++ test binary (excluded from `all`)
+./test/test_all --log_level=test_suite --run_test=<suite>[/<test_case>]
+CTEST_PARALLEL_LEVEL=20 CTEST_OUTPUT_ON_FAILURE=1 ninja all_test   # everything (needs install)
+ninja unit_test          # C++ only (ctest -R ^unit/)
+ninja python_test        # pytest on python/test/ (runs install first)
+ninja full_test          # full tests in test/full/
+RUN_TESTS=<regex> ninja all_test    # test/ctest_wrap.sh passes this as ctest -R
 ```
+
+- C++ unit tests live next to the code as `lib/*/foo_test.cc` (fixtures in `*_fixture.h/.cc`), each listed in `TEST_SOURCES` of that directory's `CMakeLists.txt`. `test/unit/` has only the `test_all.cc` driver and test data. Each Boost suite is a ctest named `unit/<suite>`.
+- `test/ctest_wrap.sh` sets `abscodir`, `srcdir` and `LUA_PATH`; `test/pytest_wrap.sh` sources `<prefix>/setup_fp_env.sh` (sets `REFRACTOR_INPUT_PATH`, `abscodir`, `PYTHONPATH`, `LD_LIBRARY_PATH`) before running pytest. Do the same when running `test_all` or `pytest` by hand.
+- Without full-size ABSCO tables (`MUSES_ABSCO_DIR`, `/data2/smythdata/Absco` here) many unit tests fail; the default `ABSCO_DIR` points at reduced tables in `test/unit/data/in/absco`.
+- Long/timing tests are skipped unless `L2_FP_LONG_CHECK`, `L2_FP_REALLY_LONG_CHECK` or `L2_FP_TIMING_CHECK` is set.
 
 ## Architecture
+
+## Git Workflow
+
+**IMPORTANT: Claude should NEVER commit or push git changes directly.**
+
+When making changes to the repository, Claude should:
+1. Make the requested code changes
+2. Stage files with `git add` 
+3. **Stop before committing** - The user will manually review and commit
+
+The user retains full control over commit messages and timing.
+
+## Documentation Practices
+
+### Planning and Analysis Documents
+
+Store planning documents, analysis notes, and technical discussions in the `claude_notes/` directory. This keeps detailed design work separate from code and provides a reference for future sessions.
+
+When completing substantial planning or analysis work, save it to a markdown file in `claude_notes/` for future reference.
+
+The `.md` files in `claude_notes/` are the authority. Any `.html` files there are generated by emacs for display only: ignore them (they may be out of date), never read them in place of the `.md`, never edit them, and never add them to git (`.gitignore` excludes them).
+
 
 ### Core Design Principles
 
@@ -112,17 +115,18 @@ lib/
 ├── RadiativeTransfer/  # RT-specific code (LIDORT, 2Stream, etc.)
 ├── StateMapping/       # State vector mapping system
 ├── Support/            # Utility classes (units, arrays, logger, etc.)
-├── Python/             # Python-specific utilities and configs
-└── *.i                 # SWIG interface files
+├── Lua/                # Lua configuration support
+├── Example/            # Example code
+├── swig_rules/         # SWIG helper rules
+└── *.i                 # Common SWIG interface files (fp_common.i, fp_shared_ptr.i)
 
-python/refractor/       # Python namespace packages
-├── framework/          # Core Python framework code
-└── test/               # Python unit tests
+python/refractor/framework/  # Core Python framework code (config, factory, director, executor, ...)
+python/test/                 # Python tests (pytest)
 
 test/
-├── unit/              # C++ unit tests
-├── full/              # Full integration tests
-└── pytest/            # Additional pytest configurations
+├── unit/              # test_all.cc driver + test data (C++ tests themselves are lib/*/*_test.cc)
+├── full/              # Full integration tests (list in full/test_regular_list.cmake)
+└── offline/           # Offline tests
 
 bindings/python/       # Generated SWIG Python bindings (build output)
 ```
@@ -153,9 +157,9 @@ State elements push updates when `StateVector` changes; use `observer_ptr` (non-
 
 1. Define interface in `lib/Interface/` if not exists
 2. Implement in `lib/Implementation/`
-3. Add SWIG bindings (`.i` file) for Python access
-4. Register with CMake in `lib/CMakeLists.txt`
-5. Add unit tests in `test/unit/`
+3. Add SWIG bindings (`.i` file) for Python access — `.i` files are globbed automatically
+4. Add the `.cc` to `DIR_SOURCES` in that subdirectory's `CMakeLists.txt` (e.g. `lib/Implementation/CMakeLists.txt`); sources are listed explicitly, not globbed
+5. Add a `foo_test.cc` next to the source and list it in `TEST_SOURCES` in the same `CMakeLists.txt`
 6. Update Python configuration if needed
 
 ### Debugging Fortran/C++ Interface Issues
@@ -170,7 +174,7 @@ State elements push updates when `StateVector` changes; use `observer_ptr` (non-
 - Interfaces defined in `.i` files (one per header typically)
 - Include `fp_shared_ptr.i` for shared pointer support
 - Use `%feature("notabstract")` for pure virtual classes used as interfaces
-- Rebuild: `make _swig_wrap` then reinstall Python package
+- Rebuild: `make swig_wrap` then reinstall Python package
 - SWIG Python files generated in `build/*/bindings/python/`
 
 ### Unit System
@@ -183,15 +187,21 @@ double in_pa = pressure.convert("Pa").value;  // Explicit conversion
 
 Always check unit expectations at interface boundaries.
 
-## graphify
+## Code navigation: clangd
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+Use clangd for C++ questions (who calls this, what overrides this virtual, where a type is used), as geocal does. It reads the real compile commands, so it is exact through templates and macros. It covers C++ only: use grep for Python, the SWIG `.i` files, Fortran, Lua and CMake.
 
-Rules:
-- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- clangd finds `compile_commands.json` at the top of the source tree. That is a link (in `.gitignore`) to a file made from a build directory by `script/make_compile_commands.py`:
+
+  ```bash
+  cd ../framework-build/build_conda_debug
+  pixi run --manifest-path ../../muses-env python ../../framework/script/make_compile_commands.py
+  ```
+
+  The script takes CMake's `compile_commands.json` (always written, `CMAKE_EXPORT_COMPILE_COMMANDS` is set in the top `CMakeLists.txt`) and changes the conda gcc command lines into ones clang accepts, the same way geocal's script does. Rerun it when source files are added or build flags change.
+- The link points at one build directory, so clangd sees that build's flags (the Debug one normally, without `HAVE_LUA`).
+- `clangd --check=<file>` parses one file from the command line, a quick test that the setup works.
+- clangd is not in the pixi env yet (`clang-tools` is to be added, see the modernization plan); the system one (`/usr/lib/llvm/22/bin/clangd`) works.
 
 ## Notes
 
