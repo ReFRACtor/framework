@@ -603,7 +603,8 @@ MODULE brdf_sup_routines_m
       USE LIDORT_pars_m, only : fpk, LAMBERTIAN_IDX, ROSSTHIN_IDX, ROSSTHICK_IDX, RTKHOTSPOT_IDX, &
                                      LISPARSE_IDX,   LIDENSE_IDX,  ROUJEAN_IDX,   RAHMAN_IDX,     &
                                      HAPKE_IDX,      COXMUNK_IDX,  BPDFVEGN_IDX,  BPDFSOIL_IDX,   &
-                                     BPDFNDVI_IDX,   MODFRESNEL_IDX, SNOWBRDF_IDX
+                                     BPDFNDVI_IDX,   MODFRESNEL_IDX, SNOWBRDF_IDX,                &
+                                     ROSSTHICK_SCALED_IDX, LISPARSE_SCALED_IDX
 
       USE brdf_sup_kernels_m
 
@@ -650,6 +651,10 @@ MODULE brdf_sup_routines_m
         CALL MODFRESNEL_FUNCTION    ( MAXPARS, NPARS, PARS, XJ, SXJ, XI, SXI, PHI, CPHI, SKPHI, KERNEL )
       ELSE IF ( WHICH_BRDF .EQ. SNOWBRDF_IDX ) THEN
         CALL SNOWMODELBRDF_FUNCTION ( MAXPARS, NPARS, PARS, XJ, SXJ, XI, SXI, PHI, CPHI, SKPHI, KERNEL )
+      ELSE IF ( WHICH_BRDF .EQ. ROSSTHICK_SCALED_IDX ) THEN
+        CALL ROSSTHICK_SCALED_FUNCTION ( MAXPARS, NPARS, PARS, XJ, SXJ, XI, SXI, PHI, CPHI, SKPHI, KERNEL )
+      ELSE IF ( WHICH_BRDF .EQ. LISPARSE_SCALED_IDX ) THEN
+        CALL LISPARSE_SCALED_FUNCTION  ( MAXPARS, NPARS, PARS, XJ, SXJ, XI, SXI, PHI, CPHI, SKPHI, KERNEL )
       ENDIF
 
 !    superceded in Version 3.7

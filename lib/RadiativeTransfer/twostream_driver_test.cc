@@ -568,6 +568,76 @@ BOOST_AUTO_TEST_CASE(brdf)
   test_twostream(twostream_driver, surface_params, taug, taur, taua, pert_atm, pert_surf, do_solar, do_thermal, debug_output);
 }
 
+// Ross-thick / Li-sparse surfaces (ROSSLI) and the scaled RTLS surface (ROSSLI_SCALED) in 2stream.
+//
+// 2stream has its own set of kernels, and these are compared with those of one-stream
+// LIDORT, each weight on its own and all three together, at several geometries. Both run in
+// the multiple-scattering-only mode with a thin atmosphere, so the reflectance is the diffuse
+// field that the surface reflects. This compares the kernels, since Kvol and Kgeo scale only
+// their own kernel.
+//
+// Needs the 2stream that is built from the source in thirdparty/2stream (-DBUILD_TWOSTREAM=ON):
+// the Ross-thick / Li-sparse fixes (the division by X_INC in the Li-sparse kernel and its
+// linearization, as LIDORT has had since 2012) and the scaled kernels are there. The 2stream
+// of the conda package lidort-twostream does not have them, and gives an unscaled
+// Lambertian surface for ROSSLI_SCALED.
+static void check_twostream_ross_li(int surface_type)
+{
+  Array<double, 1> heights(3); heights = 100.0, 50.0, 0.0;
+  Array<double, 3> pf(3, 2, 1); pf = 0.0; pf(0, Range::all(), 0) = 1.0; pf(2, Range::all(), 0) = 0.5;
+  Array<double, 1> od(2), ssa(2); od = 1.0e-6; ssa = 0.5;
+  boost::shared_ptr<TwostreamRtDriver> ts = boost::make_shared<TwostreamRtDriver>(2, surface_type, false, true, false);
+  ts->twostream_interface()->do_plane_parallel(true);
+  Array<double, 1> zen(1); zen = 20.0;
+  LidortRtDriver lid(1, 2, true, surface_type, zen, false, true, false);
+  lid.set_plane_parallel();
+  struct G { double sza, zen, azm; };
+  const G geoms[] = { {30, 20, 0}, {30, 20, 170}, {58.5, 45, 100}, {58.5, 68, 222}, {10, 5, 90}, {70, 70, 20} };
+  const double weights[][3] = { {0.17, 0.0, 0.0}, {0.17, 0.08, 0.0}, {0.17, 0.0, 0.03}, {0.17, 0.08, 0.03} };
+  for(const G& g : geoms) {
+    for(const auto& w : weights) {
+      BOOST_TEST_CONTEXT("sza=" << g.sza << " zen=" << g.zen << " azm=" << g.azm << " weights=" << w[0] << "," << w[1] << "," << w[2]) {
+        Array<double, 1> sp(3); sp = w[0], w[1], w[2];
+        double a = ts->reflectance_calculate(heights, g.sza, g.azm, g.zen, surface_type, sp, od, ssa, pf)(0);
+        double b = lid.reflectance_calculate(heights, g.sza, g.azm, g.zen, surface_type, sp, od, ssa, pf)(0);
+        BOOST_CHECK_CLOSE(a, b, 1e-4);
+      }
+    }
+  }
+}
+
+BOOST_AUTO_TEST_CASE(ross_li)
+{
+  check_twostream_ross_li(ROSSLI);
+}
+
+BOOST_AUTO_TEST_CASE(ross_li_scaled)
+{
+  check_twostream_ross_li(ROSSLI_SCALED);
+}
+
+BOOST_AUTO_TEST_CASE(ross_li_jacobian)
+{
+  // The Jacobians with respect to Kiso, Kvol and Kgeo against LIDORT and finite differences,
+  // all three weights on, for both surfaces
+  for(int surface_type : {(int) ROSSLI, (int) ROSSLI_SCALED}) {
+    BOOST_TEST_CONTEXT("surface type " << surface_type) {
+      int nlayer = 2, nparam = 2;
+      ArrayAd<double, 1> surface_params(3, 1);
+      ArrayAd<double, 1> taug(nlayer, nparam), taur(nlayer, nparam), taua(nlayer, nparam);
+      Array<double, 1> pert_atm(nparam), pert_surf(3);
+      surface_params.value() = 0.17, 0.08, 0.03;
+      pert_surf = 1e-6;
+      taur = 1.0e-6/nlayer; taug = 1.0e-6/nlayer; taua = 0.0;
+      pert_atm = 1e-4, 1e-4;
+      boost::shared_ptr<TwostreamRtDriver> twostream_driver =
+        boost::make_shared<TwostreamRtDriver>(nlayer, surface_type, false, true, false);
+      twostream_driver->twostream_interface()->do_plane_parallel(true);
+      test_twostream(twostream_driver, surface_params, taug, taur, taua, pert_atm, pert_surf, true, false, false);
+    }
+  }
+}
+
 BOOST_AUTO_TEST_CASE(brdf_serialization)
 {
   if(!have_serialize_supported())

@@ -472,7 +472,9 @@ MODULE vbrdf_LinSup_masters_m
                            'NewGCMGlit', &
                            'RtkHotSpot', &
                            'ModFresnel', &
-                           'SnowModel ' /)
+                           'SnowModel ', &
+                           'RthickScal', &
+                           'LsparseScl' /)
 
 !  Initialize Exception handling
 
@@ -1126,8 +1128,10 @@ MODULE vbrdf_LinSup_masters_m
         DO_ROSS = .false. ; do_Li = .false. ; do_Lamb = .false. ; do_CM = .false.
         DO K = 1, N_BRDF_KERNELS
           IF ( WHICH_BRDF(K).eq.ROSSTHIN_IDX.or.WHICH_BRDF(K).eq.ROSSTHICK_IDX &
-                                            .or.WHICH_BRDF(K).eq.RTKHOTSPOT_IDX ) DO_ROSS = .true.
-          IF ( WHICH_BRDF(K).eq.LISPARSE_IDX.or.WHICH_BRDF(K).eq.LIDENSE_IDX   )  DO_LI   = .true.
+                                            .or.WHICH_BRDF(K).eq.RTKHOTSPOT_IDX &
+                                            .or.WHICH_BRDF(K).eq.ROSSTHICK_SCALED_IDX ) DO_ROSS = .true.
+          IF ( WHICH_BRDF(K).eq.LISPARSE_IDX.or.WHICH_BRDF(K).eq.LIDENSE_IDX &
+                                            .or.WHICH_BRDF(K).eq.LISPARSE_SCALED_IDX ) DO_LI   = .true.
           IF ( WHICH_BRDF(K).eq.LAMBERTIAN_IDX ) DO_Lamb = .true.
           IF ( WHICH_BRDF(K).eq.COXMUNK_IDX )    DO_CM   = .true.
         ENDDO
@@ -2980,6 +2984,48 @@ MODULE vbrdf_LinSup_masters_m
                BRDFUNC_0, USER_BRDFUNC_0, EBRDFUNC, USER_EBRDFUNC,               & ! output
                SCALING_BRDFUNC, SCALING_BRDFUNC_0  )                               ! output, New line, Version 2.7
           ENDIF
+        ENDIF
+
+!  Scaled Ross-thick kernel (sRTLS, local addition); 0 free parameters
+
+        IF ( WHICH_BRDF(K) .EQ. ROSSTHICK_SCALED_IDX ) THEN
+          CALL VBRDF_MAKER &
+             ( ROSSTHICK_SCALED_VFUNCTION, ROSSTHICK_SCALED_VFUNCTION, &
+               DO_LOCAL_WSA, DO_LOCAL_BSA, DO_HALF_RANGE,                        & ! New line, Version 2.7
+               DO_SOLAR_SOURCES, DO_USER_OBSGEOMS, DO_DOUBLET_GEOMETRY,          &
+               DO_DBONLY, LOCAL_MSR, DO_MSRCORR_DBONLY, MSRCORR_ORDER,           &
+               DO_USER_STREAMS, DO_SURFACE_EMISSION, N_MUQUAD, N_PHIQUAD,        &
+               NSTREAMS_BRDF, NBRDF_HALF, NSTOKESSQ, BRDF_NPARS,                 &
+               NSTREAMS, NBEAMS, N_USER_STREAMS, N_USER_RELAZMS,                 &
+               QUAD_STREAMS, QUAD_SINES, USER_STREAMS, USER_SINES,               &
+               SZASURCOS, SZASURSIN, PHIANG, COSPHI, SINPHI, PARS,               &
+               SCALING_NSTREAMS, SCALING_QUAD_STREAMS, SCALING_QUAD_SINES,       & ! New line, Version 2.7
+               X_BRDF, CX_BRDF, SX_BRDF, CXE_BRDF, SXE_BRDF,                     &
+               X_MUQUAD, W_MUQUAD, SX_MUQUAD, WXX_MUQUAD, X_PHIQUAD, W_PHIQUAD,  &
+               DBKERNEL_BRDFUNC, BRDFUNC, USER_BRDFUNC,                          & ! output
+               BRDFUNC_0, USER_BRDFUNC_0, EBRDFUNC, USER_EBRDFUNC,               & ! output
+               SCALING_BRDFUNC, SCALING_BRDFUNC_0  )                               ! output, New line, Version 2.7
+        ENDIF
+
+!  Scaled Li-sparse kernel (sRTLS, local addition); the shape parameters are built in
+
+        IF ( WHICH_BRDF(K) .EQ. LISPARSE_SCALED_IDX ) THEN
+          CALL VBRDF_MAKER &
+             ( LISPARSE_SCALED_VFUNCTION, LISPARSE_SCALED_VFUNCTION, &
+               DO_LOCAL_WSA, DO_LOCAL_BSA, DO_HALF_RANGE,                        & ! New line, Version 2.7
+               DO_SOLAR_SOURCES, DO_USER_OBSGEOMS, DO_DOUBLET_GEOMETRY,          &
+               DO_DBONLY, LOCAL_MSR, DO_MSRCORR_DBONLY, MSRCORR_ORDER,           &
+               DO_USER_STREAMS, DO_SURFACE_EMISSION, N_MUQUAD, N_PHIQUAD,        &
+               NSTREAMS_BRDF, NBRDF_HALF, NSTOKESSQ, BRDF_NPARS,                 &
+               NSTREAMS, NBEAMS, N_USER_STREAMS, N_USER_RELAZMS,                 &
+               QUAD_STREAMS, QUAD_SINES, USER_STREAMS, USER_SINES,               &
+               SZASURCOS, SZASURSIN, PHIANG, COSPHI, SINPHI, PARS,               &
+               SCALING_NSTREAMS, SCALING_QUAD_STREAMS, SCALING_QUAD_SINES,       & ! New line, Version 2.7
+               X_BRDF, CX_BRDF, SX_BRDF, CXE_BRDF, SXE_BRDF,                     &
+               X_MUQUAD, W_MUQUAD, SX_MUQUAD, WXX_MUQUAD, X_PHIQUAD, W_PHIQUAD,  &
+               DBKERNEL_BRDFUNC, BRDFUNC, USER_BRDFUNC,                          & ! output
+               BRDFUNC_0, USER_BRDFUNC_0, EBRDFUNC, USER_EBRDFUNC,               & ! output
+               SCALING_BRDFUNC, SCALING_BRDFUNC_0  )                               ! output, New line, Version 2.7
         ENDIF
 
 !  Li Dense kernel; 2 free parameters

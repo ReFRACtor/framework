@@ -244,7 +244,8 @@
                                 MAXBEAMS, MAX_MESSAGES, max_msrs_muquad, max_msrs_phiquad,            &
                                 LIDORT_SUCCESS, LIDORT_WARNING, LIDORT_SERIOUS, LIDORT_INUNIT,        &
                                 MAX_SURFACEWFS, fpk, ZERO, ONE, LAMBERTIAN_IDX, COXMUNK_IDX, NewCMGLINT_IDX, &
-                                ROSSTHIN_IDX, ROSSTHICK_IDX, RTKHOTSPOT_IDX, LISPARSE_IDX, LIDENSE_IDX, SNOWBRDF_IDX   
+                                ROSSTHIN_IDX, ROSSTHICK_IDX, RTKHOTSPOT_IDX, LISPARSE_IDX, LIDENSE_IDX, SNOWBRDF_IDX, &
+                                ROSSTHICK_SCALED_IDX, LISPARSE_SCALED_IDX   
 
       USE BRDF_FINDPAR_m
 
@@ -484,7 +485,12 @@
                            'NewCMGlint', &
                            'RtkHotSpot', &
                            'ModFresnel', &
-                           'SnowModel ' /)
+                           'SnowModel ', &
+                           'Unused17  ', &
+                           'Unused18  ', &
+                           'Unused19  ', &
+                           'RthickScal', &
+                           'LsparseScl' /)
 
 !  Initialize Exception handling
 
@@ -1103,8 +1109,10 @@
         DO_ROSS = .false. ; do_Li = .false. ; do_Lamb = .false. ; do_CM = .false.
         DO K = 1, N_BRDF_KERNELS
           IF ( WHICH_BRDF(K).eq.ROSSTHIN_IDX.or.WHICH_BRDF(K).eq.ROSSTHICK_IDX &
-                                            .or.WHICH_BRDF(K).eq.RTKHOTSPOT_IDX ) DO_ROSS = .true.
-          IF ( WHICH_BRDF(K).eq.LISPARSE_IDX.or.WHICH_BRDF(K).eq.LIDENSE_IDX   ) DO_LI   = .true.
+                                            .or.WHICH_BRDF(K).eq.RTKHOTSPOT_IDX &
+                                            .or.WHICH_BRDF(K).eq.ROSSTHICK_SCALED_IDX ) DO_ROSS = .true.
+          IF ( WHICH_BRDF(K).eq.LISPARSE_IDX.or.WHICH_BRDF(K).eq.LIDENSE_IDX &
+                                            .or.WHICH_BRDF(K).eq.LISPARSE_SCALED_IDX ) DO_LI   = .true.
           IF ( WHICH_BRDF(K).eq.LAMBERTIAN_IDX ) DO_Lamb   = .true.
           IF ( WHICH_BRDF(K).eq.COXMUNK_IDX )    DO_CM   = .true.
         ENDDO

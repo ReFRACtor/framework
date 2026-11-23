@@ -96,6 +96,16 @@ public:
 };
 
 /****************************************************************//**
+ Fixture for VLidortRtDriver Ross-thick/Li-sparse (ROSSLI) mode
+*******************************************************************/
+
+class VLidortDriverRossLiFixture : public VLidortDriverCommonFixture {
+public:
+  VLidortDriverRossLiFixture(int nstokes = 1);
+  virtual ~VLidortDriverRossLiFixture() {};
+};
+
+/****************************************************************//**
  Fixture for VLidortRtDriver in a polarizing off-nadir geometry with a
  Lambertian surface, used to validate the vector (nstokes = 3, 4) Stokes
  output against the offline VLIDORT reference driver

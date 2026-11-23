@@ -51,6 +51,7 @@ set(DIR_SOURCES
     ground_emissivity_polynomial.cc
     ground_lambertian.cc
     ground_lambertian_piecewise.cc
+    ground_ross_li.cc
     ground_with_cloud_handling.cc
     gsl_lsp.cc
     gsl_mdm.cc
@@ -179,6 +180,7 @@ set(TEST_SOURCES
     ground_emissivity_polynomial_test.cc
     ground_lambertian_piecewise_test.cc
     ground_lambertian_test.cc
+    ground_ross_li_test.cc
     ground_with_cloud_handling_test.cc
     hdf_constant_test.cc
     ils_gaussian_test.cc

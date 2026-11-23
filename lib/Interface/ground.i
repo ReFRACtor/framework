@@ -39,6 +39,10 @@ enum SpurrBrdfType {
   SNOWBRDF    = 16,
   EMISSIVITY  = 100, // Not a real index from LIDORT family, but
                      // included to meet interface
+  ROSSLI      = 101, // Lambertian + Ross-thick + Li-sparse (MODIS-type BRDF), framework only
+  ROSSLI_SCALED = 102, // Lambertian + scaled Ross-thick + scaled Li-sparse (sRTLS), framework only
+  ROSSTHICK_SCALED = 20,
+  LISPARSE_SCALED  = 21,
   UNKNOWN = -999     // Type that will trigger an error, if we
                      // have a ground type that doesn't map to
                      // the spurr BRDF
