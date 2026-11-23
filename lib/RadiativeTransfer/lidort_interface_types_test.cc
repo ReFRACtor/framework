@@ -71,7 +71,9 @@ BOOST_AUTO_TEST_CASE(lidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.max_user_streams(), 4);
   BOOST_CHECK_EQUAL(tst_obj.maxbandtotal(), 9*tst_obj.maxstreams() - 2);
   BOOST_CHECK_EQUAL(tst_obj.maxbeams(), 4);
-  BOOST_CHECK_EQUAL(tst_obj.maxbrdf_idx(), tst_obj.snowbrdf_idx());
+  // LISPARSE_SCALED_IDX, the last of the scaled RTLS kernels added to
+  // *_pars.f90.in (not in the generated interface, so compare the value)
+  BOOST_CHECK_EQUAL(tst_obj.maxbrdf_idx(), 21);
   BOOST_CHECK_EQUAL(tst_obj.maxfinelayers(), 4);
   BOOST_CHECK_EQUAL(tst_obj.maxfourier(), 2*tst_obj.maxstreams() - 1);
   BOOST_CHECK_EQUAL(tst_obj.maxlayers(), LIDORT_MAXLAYER);

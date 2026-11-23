@@ -1,0 +1,175 @@
+diff -ru -x '*.orig_env' a/blitz/array/slicing.cc b/blitz/array/slicing.cc
+--- a/blitz/array/slicing.cc	2026-10-26 12:55:13.560188552 -0700
++++ b/blitz/array/slicing.cc	2026-10-26 12:55:13.562188720 -0700
+@@ -271,6 +271,18 @@
+      << N_rank2 << ">, " << sourceRank << ")" << endl;
+ #endif
+ 
++    // Ignore dimensions beyond the rank of the source array. This
++    // is an error, but a slice with too many arguments can still get
++    // instantiated (e.g., in generic code that never calls it), and
++    // without this check the compiler warns about writing past the end
++    // of rankMap.
++    if (sourceRank >= N_rank2)
++    {
++        BZPRECHECK(false, "Slice has more arguments than the rank "
++                   << N_rank2 << " of the array");
++        return;
++    }
++
+     rankMap[sourceRank] = setRank;
+     length_[setRank] = array.length(sourceRank);
+     stride_[setRank] = array.stride(sourceRank);
+@@ -297,6 +309,14 @@
+     cout << "Offset by " << (i * array.stride(sourceRank))
+          << endl;
+ #endif
++    // See comment in the Range version of slice above.
++    if (sourceRank >= N_rank2)
++    {
++        BZPRECHECK(false, "Slice has more arguments than the rank "
++                   << N_rank2 << " of the array");
++        return;
++    }
++
+     BZPRECHECK(array.isInRangeForDim(i, sourceRank),
+         "Slice is out of range for array: index=" << i << " rank=" << sourceRank
+          << endl << "Possible range for index: [" << array.lbound(sourceRank)
+diff -ru -x '*.orig_env' a/blitz/reduce.h b/blitz/reduce.h
+--- a/blitz/reduce.h	2026-10-26 12:55:13.560188552 -0700
++++ b/blitz/reduce.h	2026-10-26 12:55:13.562188720 -0700
+@@ -55,7 +55,7 @@
+ 
+     static const bool needIndex = false, needInit = false;
+ 
+-    ReduceSum() { }
++    ReduceSum() : sum_() { }
+ 
+     bool operator()(const T_sourcetype& x,const int=0) const { 
+         sum_ += x; 
+@@ -83,7 +83,7 @@
+ 
+     static const bool needIndex = false, needInit = false;
+ 
+-    ReduceMean() { }
++    ReduceMean() : sum_() { }
+ 
+     bool operator()(const T_sourcetype& x,const int=0) const { 
+         sum_ += x; 
+@@ -111,7 +111,7 @@
+ 
+     static const bool needIndex = false, needInit = false;
+ 
+-    ReduceMin() { }
++    ReduceMin() : min_() { }
+ 
+     bool operator()(const T_sourcetype& x,const int=0) const {
+         if (x < min_)
+@@ -140,7 +140,7 @@
+ 
+     static const bool needIndex = false, needInit = false;
+ 
+-    ReduceMax() { }
++    ReduceMax() : max_() { }
+ 
+     bool operator()(const T_sourcetype& x,const int=0) const {
+         if (x > max_)
+@@ -176,7 +176,7 @@
+ 
+     static const bool needIndex = false, needInit = true;
+ 
+-    ReduceMinMax() { }
++    ReduceMinMax() : minmax_() { }
+ 
+     bool operator()(T_sourcetype x,const int=0) const {
+         if (x > minmax_.max)
+@@ -207,7 +207,7 @@
+ 
+     static const bool needIndex = true, needInit = false;
+ 
+-    ReduceMinIndex() { }
++    ReduceMinIndex() : min_(), index_() { }
+ 
+     bool operator()(const T_sourcetype& x,const T_resulttype& index) const {
+         if (x < min_) {
+@@ -242,7 +242,7 @@
+ 
+     static const bool needIndex = true, needInit = false;
+ 
+-    ReduceMinIndexVector() { }
++    ReduceMinIndexVector() : min_(), index_() { }
+ 
+     bool operator()(const T_sourcetype& x, const T_resulttype& index) const {
+         if (x < min_) {
+@@ -277,7 +277,7 @@
+ 
+     static const bool needIndex = true, needInit = false;
+ 
+-    ReduceMaxIndex() { }
++    ReduceMaxIndex() : max_(), index_() { }
+ 
+     bool operator()(const T_sourcetype& x,const T_resulttype& index) const {
+         if (x > max_) {
+@@ -312,7 +312,7 @@
+ 
+     static const bool needIndex = true, needInit = false;
+ 
+-    ReduceMaxIndexVector() { }
++    ReduceMaxIndexVector() : max_(), index_() { }
+ 
+     bool operator()(const T_sourcetype& x, const T_resulttype& index) const {
+         if (x > max_) {
+@@ -347,7 +347,7 @@
+ 
+     static const bool needIndex = false, needInit = false;
+ 
+-    ReduceFirst() { }
++    ReduceFirst() : index_() { }
+ 
+     bool operator()(const T_sourcetype& x,const T_resulttype& index) const {
+         if (x) {
+@@ -378,7 +378,7 @@
+ 
+     static const bool needIndex = false, needInit = false;
+ 
+-    ReduceLast() { }
++    ReduceLast() : index_() { }
+ 
+     bool operator()(const T_sourcetype& x,const T_resulttype& index) const {
+         if (x) {
+@@ -409,7 +409,7 @@
+ 
+     static const bool needIndex = false, needInit = false;
+ 
+-    ReduceProduct() { }
++    ReduceProduct() : product_() { }
+ 
+     bool operator()(const T_sourcetype& x,const int=0) const { 
+         product_ *= x; 
+@@ -437,7 +437,7 @@
+ 
+     static const bool needIndex = false, needInit = false;
+ 
+-    ReduceCount() { }
++    ReduceCount() : count_() { }
+ 
+     bool operator()(const T_sourcetype& x,const int=0) const {
+         if (bool(x))
+@@ -466,7 +466,7 @@
+ 
+     static const bool needIndex = false, needInit = false;
+ 
+-    ReduceAny() { }
++    ReduceAny() : any_() { }
+ 
+     bool operator()(const T_sourcetype& x,const int=0) const {
+         if (bool(x)) {
+@@ -498,7 +498,7 @@
+ 
+     static const bool needIndex = false, needInit = false;
+ 
+-    ReduceAll() { }
++    ReduceAll() : all_() { }
+ 
+     bool operator()(const T_sourcetype& x,const int=0) const {
+         if (!bool(x)) {

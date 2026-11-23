@@ -10,3 +10,9 @@ https://github.com/blitzpp/blitz
 
 Generally we are compatible with the upstream and will pull upstream changes
 into our fork as necessary.
+
+The build (blitz.cmake) matches the libblitz conda package of
+afids-conda-package (libblitz/recipe.yaml and build.sh): it applies the same
+fix-gcc-warnings.patch, is thread safe (BZ_THREADSAFE), has no
+Boost.Serialization, and installs blitz/llvm/bzconfig.h for clang. Keep the
+two in step when either changes.

@@ -20,7 +20,7 @@ endif(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
 # Include all Fortran code under this VLIDORT directory...
-file(GLOB_RECURSE VLIDORT_SRC "*.f90")
+file(GLOB_RECURSE VLIDORT_SRC CONFIGURE_DEPENDS "*.f90")
 
 # Configure overridable VLIDORT parameters file
 if(NOT DEFINED VLIDORT_MAXLAYER OR "${VLIDORT_MAXLAYER}" STREQUAL "")

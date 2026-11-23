@@ -49,7 +49,7 @@ pixi run --manifest-path ../../muses-env bash -c \
 # Reconfigure only if needed: source build_conda_debug.txt (runs cmake)
 ```
 
-Build types: `Release` (default), `Debug` (adds `-DBZ_DEBUG` Blitz++ range checking), `ReleaseFast` (`-Ofast -march=native`). LIDORT comes from conda and is always optimized. A full rebuild takes ~10 minutes. To remove an install: `rm $(cat install_manifest.txt)`.
+Build types: `Release` (default), `Debug` (adds `-DBZ_DEBUG` Blitz++ range checking), `ReleaseFast` (`-Ofast -march=native`). LIDORT, VLIDORT and 2stream are optimized even in a Debug build (`-DTHIRDPARTY_DEBUG=ON` builds them with debug flags). A full rebuild takes ~10 minutes. To remove an install: `rm $(cat install_manifest.txt)`.
 
 ### Testing
 
@@ -215,7 +215,9 @@ Use clangd for C++ questions (who calls this, what overrides this virtual, where
 - Debug build tree: `../build/muses-work/framework-build/build_conda_debug` (ninja); env: `../build/muses-work/muses-env/.pixi/envs/default`.
   `test_all` loads the *installed* `librefractor.so`, so after `ninja lib/librefractor.so test/test_all` copy `lib/librefractor.so` into the env `lib/`.
   Run a suite: `./test/test_all --run_test=suite/case` with `srcdir`, `abscodir` set (see `test/ctest_wrap.sh`); full C++ suite: `cd test && bash ctest_wrap.sh -R ^unit/`.
-- VLIDORT is built as an ExternalProject copy under `thirdparty/vlidort-prefix/src/vlidort`; sync edited `thirdparty/vlidort-2.8` files there, then `make && make install` in `vlidort-build`.
-  Changing `vlidort_pars.f90.in` also requires rebuilding refractor's `vlidort_interface_*.F90` objects.
-- LIDORT is NOT built from `thirdparty/lidort-3.8` by default: CMake finds the env's prebuilt `liblidort.so`. Fixes to the LIDORT Fortran need `BUILD_LIDORT=ON` (or a standalone cmake build of `thirdparty/lidort-3.8` copied into the env lib).
+- LIDORT, VLIDORT and 2stream come from the env's conda packages unless `BUILD_LIDORT`, `BUILD_VLIDORT`, `BUILD_TWOSTREAM` are ON.
+  For now (2026-11-23, while `rifle` keeps changing them) the supplement's `build_conda*.txt` turn all three on. They are then
+  built in place from `thirdparty/` on every `ninja` (edits are picked up, no copy to sync) and installed over the conda files
+  in the env's `lib/` at build time. After changing a `*_pars.f90.in`, make sure refractor's `*_interface_*.F90` objects are
+  recompiled too (ninja may not track the `.mod` files an ExternalProject writes; delete those objects if in doubt).
 - Python tests: `ABSCODIR=<test_data>/framework/absco pytest python/test` using the env python.

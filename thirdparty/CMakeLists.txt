@@ -28,6 +28,29 @@ if("${THIRDPARTY_MODULE_DIR}" STREQUAL "")
     set(THIRDPARTY_MODULE_DIR ${CMAKE_BINARY_DIR}/modules)
 endif()
 
+# Build type and Fortran flags for the RT libraries built from source here
+# (LIDORT, VLIDORT, 2stream). They are optimized even in a Debug build, since
+# the RT code is most of the run time of the tests; set THIRDPARTY_DEBUG to
+# build them with the debug flags when debugging the RT code itself. In a
+# Debug build the top level CMakeLists.txt replaces CMAKE_Fortran_FLAGS with
+# DEBUG_FFLAGS, so the optimized build takes the cached value, which has the
+# normal flags.
+option(THIRDPARTY_DEBUG "Build LIDORT, VLIDORT and 2stream with debug flags" OFF)
+if(THIRDPARTY_DEBUG)
+    set(THIRDPARTY_BUILD_TYPE Debug)
+    if(DEBUG_FFLAGS)
+        set(THIRDPARTY_Fortran_FLAGS "${DEBUG_FFLAGS} -Wno-compare-reals")
+    else()
+        set(THIRDPARTY_Fortran_FLAGS "$CACHE{CMAKE_Fortran_FLAGS}")
+    endif()
+elseif(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(THIRDPARTY_BUILD_TYPE Release)
+    set(THIRDPARTY_Fortran_FLAGS "$CACHE{CMAKE_Fortran_FLAGS}")
+else()
+    set(THIRDPARTY_BUILD_TYPE ${CMAKE_BUILD_TYPE})
+    set(THIRDPARTY_Fortran_FLAGS "${CMAKE_Fortran_FLAGS}")
+endif()
+
 # If using gfortran include the quadmath and gfortran libraries if found
 # Not all distributions seem to seperate these out 
 if(${CMAKE_Fortran_COMPILER_ID} STREQUAL "GNU")

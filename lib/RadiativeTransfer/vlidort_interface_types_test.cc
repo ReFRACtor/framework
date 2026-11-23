@@ -66,7 +66,9 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.max_ustrmstks(), tst_obj.max_user_streams() * tst_obj.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.maxbandtotal(), 9*tst_obj.maxstrmstks() - 2);
   BOOST_CHECK_EQUAL(tst_obj.maxbeams(), tst_obj.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.maxbrdf_idx(), tst_obj.newgcmglint_idx());
+  // LISPARSE_SCALED_IDX, the last of the scaled RTLS kernels added to
+  // *_pars.f90.in (not in the generated interface, so compare the value)
+  BOOST_CHECK_EQUAL(tst_obj.maxbrdf_idx(), 21);
   BOOST_CHECK_EQUAL(tst_obj.maxevalues(), tst_obj.maxstrmstks());
   BOOST_CHECK_EQUAL(tst_obj.maxfinelayers(), 4);
   BOOST_CHECK_EQUAL(tst_obj.maxfourier(), 2*tst_obj.maxstreams() - 1);

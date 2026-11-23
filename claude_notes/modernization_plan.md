@@ -223,6 +223,7 @@ Read from the copy installed in `../muses-env` (`refractor/muses`, `muses_py_fm`
 | **F7** | Python package: typing, lint, stubs; the wheel target | nanobind | small |
 | *Review 3* | Boundaries: I/O errors, environments, copies, imports | | |
 | **F8** | Later and optional | | |
+| **After** | Look at refractor-muses (end of §5) | | |
 
 **Before FT, a slice of F0.** FT needs a few things this plan first put in F0, so they are done first (listed in
 FT0): the environment additions, the VLIDORT fix (a new build directory can't be built without it), the
@@ -527,6 +528,27 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      already supports). Once the changes settle, set the recipes' `tag` to a framework release that has
      them, raise the build numbers (all three recipes; `lidort-twostream` is still at `rev: 86cbfaac`),
      rebuild into the channel, `make update-lock`, and drop the `BUILD_*` flags again.
+     **Done 2026-11-23:** the flags are in the supplement's `support_files/build_conda*.txt`. To make this
+     workable, `thirdparty/{lidort-3.8,vlidort-2.8,2stream}/*.cmake` now build in place from the source tree
+     with `BUILD_ALWAYS` (not a copy made once at configure time, which missed later edits; the `GLOB`s
+     have `CONFIGURE_DEPENDS`), and the three libraries are built optimized even in a Debug build, unless
+     `-DTHIRDPARTY_DEBUG=ON` (`thirdparty/CMakeLists.txt`). They install over the conda packages' files
+     in `$CONDA_PREFIX/lib` at build time, so a `pixi install` that reinstalls the packages undoes it.
+     Also brought `thirdparty/blitz` into line with afids-conda-package's `libblitz` (build 1002): its
+     `fix-gcc-warnings.patch`, `BZ_THREADSAFE` (with `-pthread`), no Boost.Serialization, the llvm
+     `bzconfig.h`, and `CMAKE_POLICY_VERSION_MINIMUM=3.5` for CMake 4 (the blitz build failed without it).
+     Blitz is still taken from conda-forge's `libblitz` in our builds (no `BUILD_BLITZ`).
+     **Waiting on James McDuffie (messaged 2026-11-23):** told him the thirdparty libraries are still
+     changing and asked him to say when that work is done; the supplement (package rebuilds, dropping the
+     `BUILD_*` flags) is updated then, not before. Also told him about the two stale `MAXBRDF_IDX` checks
+     from his last check-in, fixed on `rifle` as `83ff05fd` (to be pushed), and asked him to pull it.
+     **His answer (2026-11-23):** he is pausing that work (and is on vacation this week), so go ahead. He
+     was working towards using VLIDORT in the VIS/UV bands, and kept hitting small inconsistencies in
+     framework and in the ABSCO tables, which look mostly solved. His next stage is changing the RT driver
+     code, which can wait; that is framework C++ and should not need the packages rebuilt again, but check
+     whether it touches `thirdparty/` when it comes. So `thirdparty/` is settled for now: the package
+     rebuild above (all three recipes, at a framework commit with `83ff05fd`) can go ahead, and the
+     `BUILD_*` flags can then come out of the supplement.
 3. **C++23.** `CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_EXTENSIONS OFF`.
    * **First, before the switch:** record step 8's numerical baseline (radiances and Jacobians of each
      configuration fixture) in the Release and `ReleaseFast` builds, so there is a "before" to compare.
@@ -1380,6 +1402,24 @@ Type hints and `mypy` against the generated stubs, `ruff check` and `ruff format
 `exec("from .%s import *")` loop in `__init__.py`, the sqlite shelve removed once nothing uses it. How the
 Python tests run stays as it is (§0): against the installed package, no editable install.
 
+**Remove framework's GMAO reader** (added 2026-11-23, asked by James McDuffie: fold it into refractor-muses's
+one?). Framework has `input/gmao.py` (`GMAOFinder`, `GMAOReader`, `GMAOSupplier`, 235 lines, from 2021,
+no tests) and `factory/creator/gmao.py` (`PressureGMAO`, `TemperatureProfileGMAO`). Nothing in framework
+uses them. Their one user is refractor-muses's own OMI configuration (`refractor/omi/config/retrieval_base_config.py:141`,
+taken only when `GMAO_PATH` is set; `refractor.omi` ships in the `refractor_muses` package).
+refractor-muses has its own `refractor/muses/gmao_reader.py` (`GmaoReader`, "does the same thing as
+`mpy.gmao_read`"), used by `state_element_gmao.py`, and that is the maintained one. Framework's has bugs
+that show it is not used: `GMAOReader.h2o` reads `"T"`, not `"QV"`; the hour is rounded to 24 with no
+roll-over to the next day; the nearest point ignores longitude wrap-around; only the GEOS FP-IT file names,
+not GEOS-IT. Plan: **delete both framework files** (with a `RELEASE_NOTES_2.0.md` entry, §9), and in
+refractor-muses replace the two OMI creators by ones built on `GmaoReader` (their work, recorded in §9).
+Not the other way round: `GmaoReader` takes refractor-muses's `SoundingMetadata` and `InputFileHelper`,
+and has to stay matched to py-retrieve's `gmao_read`, so it belongs there. Bring back a generic reader in
+framework only if a second instrument needs one. Before deleting, check the refractor-muses source
+repository and any other instrument repositories for other imports (only the installed packages were
+searched). For James, noticed while reading: `GmaoReader.__init__` sets
+`self.qv = gmao_d["QV"][:, :lat_ind, :lon_ind]`, a slice where `[:, lat_ind, lon_ind]` looks meant.
+
 **The wheel target** (§0, §16.5; decided 2026-11-17). Last in this phase, since it needs the package layout
 of F5 step 6a and gains from nanobind's stable ABI (one wheel for every Python version) and from the smaller
 bindings. If the test and example data is to leave the install (F8, §16.6), do that first: it takes 78 MB
@@ -1462,6 +1502,21 @@ the pip install in a fresh environment, the SDK consumer test and the wheel in a
 * **A stub `RefractorConfig.cmake` in `<env>/lib/cmake/Refractor`** that redirects to the one inside the
   package, so plain CMake finds the SDK in a conda environment with no hint (§16.3). Only if a downstream
   C++ project asks for it.
+
+### After the framework work: look at refractor-muses
+
+Added 2026-11-23 at the maintainer's request. When the phases above are done, turn to refractor-muses,
+from its source repository rather than the copy installed in `muses-env` that this plan read:
+
+* Port it to framework 2.0 using §9 and the "Porting refractor-muses" section of `RELEASE_NOTES_2.0.md`,
+  with the FT6 contract suite as the check.
+* GMAO (F7): its OMI configuration's creators onto its own `GmaoReader`, and whether
+  `self.qv = gmao_d["QV"][:, :lat_ind, :lon_ind]` in `gmao_reader.py` is the slice it looks like (ask James
+  McDuffie if not fixed by then).
+* Repeat the searches that were made on installed packages only (GMAO imports, F7; the `input/` data,
+  §16.6) on its source, if they were not repeated earlier.
+* Then decide what of this plan's approach (tests first, lint, typing) is worth carrying over to it: a plan
+  of its own, not part of this one.
 
 ---
 
@@ -1822,6 +1877,7 @@ Known so far, from §3.3 and §6.9:
 | `refractor.framework_swig` and its per-file modules are gone | None found (all imports are `refractor.framework`) | Import from `refractor.framework` |
 | `swig_shelve` module renamed `cxx_shelve` | `read_shelve` is imported from `refractor.framework` (one place), which keeps working | — |
 | `setup_fp_env.sh` and the conda activate script are gone; data is found from the package (§16.2) | Whatever sources `setup_fp_env.sh` or reads `REFRACTOR_INPUT_PATH`, `REFRACTOR_TEMPLATE_PATH`, `REFRACTOR_INSTALL_PATH` (none found in the installed refractor-muses packages, grep of 2026-11-16; its run scripts not checked) | Drop the sourcing; ask `refractor.framework` for the data directory. `REFRACTOR_INPUT_PATH` still works as an override |
+| `refractor.framework`'s GMAO reader and its creators (`PressureGMAO`, `TemperatureProfileGMAO`) are gone (F7) | `omi/config/retrieval_base_config.py:141-149`, when `GMAO_PATH` is set | Creators built on refractor-muses's `GmaoReader` |
 | Overrides of observer callbacks now get the real object, not a copy | 35 `notify_update` mentions | Normally none; code that relied on a private copy must copy explicitly |
 
 The FT6 contract suite is the early warning: each entry above is a test there, marked with the expected result

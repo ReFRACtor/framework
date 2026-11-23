@@ -18,7 +18,7 @@ endif(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
-file(GLOB TWOSTREAM_SRC "*.f90")
+file(GLOB TWOSTREAM_SRC CONFIGURE_DEPENDS "*.f90")
 MESSAGE("Current directory: ${CMAKE_CURRENT_SOURCE_DIR}")
 
 add_library(twostream SHARED ${TWOSTREAM_SRC})
