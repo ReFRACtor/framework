@@ -1009,7 +1009,14 @@ subroutine twostream_ls_brdf_function &
       INTEGER, PARAMETER :: BPDFSOIL_IDX    = 10
       INTEGER, PARAMETER :: BPDFNDVI_IDX    = 12
 
-      INTEGER, PARAMETER :: MAXBRDF_IDX = BPDFNDVI_IDX
+!  Local addition (ReFRACtor framework): the scaled RTLS kernels, with the indices they have
+!  in LIDORT and VLIDORT. They have no free parameters, so they have no linearized kernel
+!  and no case below; this only keeps the table the same as in 2stream_brdf_supplement.f90.
+
+      INTEGER, PARAMETER :: ROSSTHICK_SCALED_IDX = 20
+      INTEGER, PARAMETER :: LISPARSE_SCALED_IDX  = 21
+
+      INTEGER, PARAMETER :: MAXBRDF_IDX = LISPARSE_SCALED_IDX
 
 
 !  Subroutine arguments

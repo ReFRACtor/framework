@@ -117,6 +117,36 @@ class GroundLambertian(Creator):
 
         return rf.GroundLambertian(self.polynomial_coeffs(), self.band_reference(), as_vector_string(self.desc_band_name()), mapping)
 
+class GroundRossLi(Creator):
+    """The MODIS-type BRDF: Kiso + Kvol * Ross-thick + Kgeo * Li-sparse, per band.
+
+    kernel_weights has one row per band and the columns Kiso, Kvol, Kgeo (the
+    isotropic, volumetric and geometric weights of the MODIS BRDF/albedo product).
+    Each is a state vector element unless which_retrieved (the same shape) marks
+    it as fixed. The surface is not polarized.
+
+    scaled selects the kernels. The default is the standard RTLS (Lucht et al. 2000).
+    With scaled = True they are the kernels of the scaled RTLS (sRTLS) model of
+    Lyapustin et al. (2025), Front. Remote Sens. 6:1533803."""
+
+    kernel_weights = param.Array(dims=2)
+    band_reference = param.ArrayWithUnit(dims=1)
+    desc_band_name = param.Iterable()
+
+    which_retrieved = param.Array(dims=2, required=False)
+    scaled = param.Scalar(bool, default=False)
+
+    def create(self, **kwargs):
+
+        which_retrieved = self.which_retrieved()
+
+        if which_retrieved is not None:
+            mapping = rf.StateMappingAtIndexes(np.ravel(which_retrieved.astype(bool)))
+        else:
+            mapping = rf.StateMappingLinear()
+
+        return rf.GroundRossLi(self.kernel_weights(), self.band_reference(), as_vector_string(self.desc_band_name()), mapping, self.scaled())
+
 class GroundEmissivityPolynomial(Creator):
 
     polynomial_coeffs = param.Array(dims=2)

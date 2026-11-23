@@ -668,6 +668,45 @@ BOOST_AUTO_TEST_CASE(line_of_sight_nstokes_3)
   run_vector_test(t, LINE_OF_SIGHT, e, 1e-7);
 }
 
+// A layer with single scattering albedo 0.972 and optical depth 0.009 (Rayleigh scattering plus
+// gas absorption), 8 streams, 3 Stokes elements. With the ASYMTX tolerance set to 1e-20 VLIDORT
+// stops with "eigenvalue 20 has not converged" for this layer. Plane parallel, black surface.
+BOOST_AUTO_TEST_CASE(eigensolver_converges_for_absorbing_layer)
+{
+  const int nstream = 8, nmoms = 16;
+  Array<double, 1> zen(1);
+  zen = 35.0;
+  boost::shared_ptr<VLidortRtDriver> driver(
+      new VLidortRtDriver(nstream, nmoms, false, LAMBERTIAN, zen, false, 3));
+  driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
+  driver->set_plane_parallel();
+
+  Array<double, 1> heights(2);
+  heights = 100.0, 0.0;
+  Array<double, 1> surface_params(1);
+  surface_params = 0.0;
+  Array<double, 1> od(1), ssa(1);
+  od = 0.009014126486406357;
+  ssa = 0.9719169161634205;
+  // De Rooij moments, l = 0, 1, 2, of the scene's Rayleigh scattering 
+  Array<double, 3> pf(3, 1, 6);
+  pf = 0.0;
+  pf(0, 0, 0) = 1.0;
+  pf(1, 0, 0) = 9.9999999999999994e-12;
+  pf(1, 0, 3) = 1.3968144385817844e+00;
+  pf(2, 0, 0) = 4.7936288771635682e-01;
+  pf(2, 0, 1) = 2.8761773262981407e+00;
+  pf(2, 0, 4) = 1.1741944765321404e+00;
+
+  Array<double, 1> stokes(driver->reflectance_calculate(heights, 45.0, 60.0, 35.0, LAMBERTIAN,
+                                                        surface_params, od, ssa, pf));
+  BOOST_CHECK_EQUAL(stokes.rows(), 3);
+  Array<double, 1> expected(3);
+  expected = 7.403625140295395e-04, -6.605276620484950e-05, -5.219118491278733e-04;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(expected, stokes, 1e-7);
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
 
 //=======================================================================
@@ -762,6 +801,56 @@ BOOST_AUTO_TEST_CASE(surface_jacobian_fd)
     double jac_fd = (refl_pert(s) - refl(s)) / pert;
     BOOST_CHECK_SMALL(jac_surf_param(0, s) - jac_fd, 1e-5);
   }
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+// The RT drivers limit the single scattering albedo of a layer to 0.999999 when it is above 0.999.
+// The Jacobian with respect to a gas optical depth in such a layer must be that of a constant albedo,
+// checked against a finite difference of the radiance (see the same test for LIDORT).
+BOOST_FIXTURE_TEST_SUITE(vlidort_driver_ssa_limit, GlobalFixture)
+
+BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
+{
+  VLidortDriverLambertianFixture t(1);
+  t.nlayer = 2;
+  t.heights.resize(t.nlayer + 1);
+  t.heights = 100.0, 50.0, 0.0;
+  t.pf.resize(t.nmoms, t.nlayer, 1, 1);
+  t.pf = 0.0;
+  t.pf.value()(0, Range::all(), 0) = 1.0;
+  t.pf.value()(2, Range::all(), 0) = 0.5;
+  t.sza = 50.0; t.zen = 20.0; t.azm = 40.0;
+  double taur = 0.2, taug = 1.0e-4, pert = 1.0e-5;
+  auto radiance = [&](double g) {
+    Array<double, 1> od(t.nlayer), ssa(t.nlayer), sp(1);
+    sp = 0.1;
+    for(int i = 0; i < t.nlayer; ++i) {
+      od(i) = taur + g;
+      ssa(i) = taur / od(i);
+    }
+    return t.vlidort_driver->reflectance_calculate(t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, sp,
+                                                   od, ssa, t.pf.value())(0);
+  };
+  BOOST_CHECK(taur / (taur + taug) > 0.999);
+  ArrayAd<double, 1> od(t.nlayer, 1), ssa(t.nlayer, 1), surf(1, 1);
+  for(int i = 0; i < t.nlayer; ++i) {
+    od.value()(i) = taur + taug;
+    od.jacobian()(i, 0) = 1.0;
+    ssa.value()(i) = taur / od.value()(i);
+    ssa.jacobian()(i, 0) = -taur / (od.value()(i) * od.value()(i));
+  }
+  t.pf.jacobian() = 0.0;
+  surf.value() = 0.1;
+  surf.jacobian() = 0.0;
+  Array<double, 1> refl;
+  Array<double, 3> jac_atm;
+  Array<double, 2> jac_surf_param, jac_atm_temp;
+  Array<double, 1> jac_surf_temp;
+  t.vlidort_driver->reflectance_and_jacobian_calculate(t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surf,
+                                                       od, ssa, t.pf, refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
+  double fd = (radiance(taug + pert) - radiance(taug - pert)) / (2 * pert);
+  BOOST_CHECK_CLOSE(jac_atm(0, 0, 0) + jac_atm(0, 1, 0), fd, 1.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

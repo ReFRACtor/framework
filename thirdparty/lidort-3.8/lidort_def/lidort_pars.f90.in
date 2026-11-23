@@ -460,8 +460,20 @@
 
 !  2/28/21. Version 3.8.3. Maximum index
 !    -- Revised to take into account New snow brdf index.
+!   INTEGER, PARAMETER :: MAXBRDF_IDX = SNOWBRDF_IDX
 
-      INTEGER, PARAMETER :: MAXBRDF_IDX = SNOWBRDF_IDX
+!  Local addition (ReFRACtor framework): the scaled Ross-thick and Li-sparse kernels of the
+!  scaled RTLS (sRTLS) model, which has the hot-spot factor on Ross-thick and the cosines
+!  of zenith angles above 60 degrees scaled.
+!     A. Lyapustin, Y. Wang, S. Korkin, C. Schaaf, W. Wang and Z. Wang,
+!       "Scaled RTLS BRDF model extended to high zenith angles",
+!       Front. Remote Sens. 6:1533803 (2025), Eqs. 2-4.
+!  The indices are the same in VLIDORT.
+
+      INTEGER, PARAMETER :: ROSSTHICK_SCALED_IDX = 20
+      INTEGER, PARAMETER :: LISPARSE_SCALED_IDX  = 21
+
+      INTEGER, PARAMETER :: MAXBRDF_IDX = LISPARSE_SCALED_IDX
 
 !  End of file.
 

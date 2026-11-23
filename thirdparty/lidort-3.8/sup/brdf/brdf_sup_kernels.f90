@@ -157,6 +157,8 @@
                 ROSSTHIN_FUNCTION,       &
                 ROSSTHICK_FUNCTION,      &
                 ROSSTHICK_ALT_FUNCTION,  &   ! Version 3.8
+                ROSSTHICK_SCALED_FUNCTION, &   ! Local addition: scaled RTLS
+                LISPARSE_SCALED_FUNCTION,  &   ! Local addition: scaled RTLS
                 LISPARSE_FUNCTION,       &
                 LIDENSE_FUNCTION,        &
                 ROUJEAN_FUNCTION,        &
@@ -471,6 +473,154 @@
 
       RETURN
       END SUBROUTINE LISPARSE_FUNCTION
+
+!
+
+      SUBROUTINE ROSSTHICK_SCALED_FUNCTION &
+    ( MAXPARS, NPARS, PARS, XJ, SXJ, XI, SXI, PHI, CPHI, SKPHI, ROSSTHICK_KERNEL )
+
+!  Local addition (ReFRACtor framework). The Ross-thick kernel of the scaled RTLS (sRTLS) model:
+!     A. Lyapustin, Y. Wang, S. Korkin, C. Schaaf, W. Wang and Z. Wang,
+!       "Scaled RTLS BRDF model extended to high zenith angles",
+!       Front. Remote Sens. 6:1533803 (2025), Eqs. 2 and 4.
+!
+!    Fv = 1/(MU + MU0) [ (PI/2 - XSI) cos XSI + sin XSI ] [ 1 + 1/(1 + XSI/XSI0) ] - PI/4
+!
+!  with the hot-spot factor of Maignan et al. (2004), XSI0 = 1.5 degrees, the normalisation of
+!  Lucht et al. (2000) (the PI/4), and MU, MU0 the cosines of the zenith angles scaled by
+!       MUBAR = MU                          for MU >= 0.5
+!       MUBAR = W MU + (1 - W) SQRT(MU)     for MU <  0.5,  W = MU/0.5.
+!  The kernel has no free parameters. The relative azimuth is the Spurr one (180 degrees at the
+!  hot spot); CKPHI = -CPHI is the cosine of the azimuth in the convention of the paper.
+
+      USE LIDORT_pars_m, only : fpk, ZERO, ONE, HALF, PIE, PIO2, PIO4, DEG_TO_RAD
+
+      implicit none
+
+!  Subroutine arguments
+
+      INTEGER  , intent(in)  :: MAXPARS, NPARS
+      REAL(fpk), intent(in)  :: PARS ( MAXPARS )
+      REAL(fpk), intent(in)  :: XI, SXI, XJ, SXJ, PHI, CPHI, SKPHI
+      REAL(fpk), intent(out) :: ROSSTHICK_KERNEL
+
+!  Local variables
+
+      REAL(fpk), parameter :: XSI0 = 1.5_fpk * ( PIE / 180.0_fpk )
+      REAL(fpk)  :: CKSI, SKSI, KSI, CKPHI, WI, WJ, XIB, XJB, FUNC
+
+!  Initialise
+
+      ROSSTHICK_KERNEL = ZERO
+      CKPHI = - CPHI
+
+!  Scattering angle, from the unscaled cosines and sines
+
+      CKSI = XI * XJ + SXI * SXJ * CKPHI
+      IF ( CKSI.GT.ONE ) CKSI = ONE
+      IF ( CKSI.LT.-ONE ) CKSI = -ONE
+      SKSI = SQRT(ONE-CKSI*CKSI)
+      KSI  = ACOS(CKSI)
+
+!  Scaled cosines (paper Eq. 4)
+
+      XIB = XI
+      IF ( XI.LT.HALF ) THEN
+        WI  = XI / HALF
+        XIB = WI * XI + ( ONE - WI ) * SQRT(XI)
+      ENDIF
+      XJB = XJ
+      IF ( XJ.LT.HALF ) THEN
+        WJ  = XJ / HALF
+        XJB = WJ * XJ + ( ONE - WJ ) * SQRT(XJ)
+      ENDIF
+
+!  Kernel (paper Eq. 2)
+
+      FUNC = ( ( PIO2 - KSI ) * CKSI + SKSI ) / ( XIB + XJB )
+      FUNC = FUNC * ( ONE + ONE / ( ONE + KSI / XSI0 ) )
+      ROSSTHICK_KERNEL = FUNC - PIO4
+
+      RETURN
+      END SUBROUTINE ROSSTHICK_SCALED_FUNCTION
+
+!
+
+      SUBROUTINE LISPARSE_SCALED_FUNCTION &
+    ( MAXPARS, NPARS, PARS, XJ, SXJ, XI, SXI, PHI, CPHI, SKPHI, LISPARSE_KERNEL )
+
+!  Local addition (ReFRACtor framework). The Li-sparse kernel of the scaled RTLS (sRTLS) model,
+!  Lyapustin et al. (2025), Front. Remote Sens. 6:1533803, Eq. 3 with the scaled cosines of Eq. 4:
+!
+!    Fg = Delta + (1 + cos XSI)/(2 MUBAR MU0BAR)
+!    Delta = 1/PI (T - sin T cos T - PI) M,        M = 1/MUBAR + 1/MU0BAR
+!    cos T = (2/M) sqrt( tan^2 TH0 + tan^2 TH - 2 tan TH0 tan TH cos PHI + (tan TH0 tan TH sin PHI)^2 )
+!
+!  The shape parameters h/b = 2 and b/r = 1 are built in (they are the values of the MODIS
+!  product and of the paper: the factor 2 in cos T is h/b), so PARS is not used. The relative
+!  azimuth is the Spurr one (180 degrees at the hot spot).
+!
+!  The standard LISPARSE_FUNCTION of this file uses the unscaled cosines for M in cos T; here
+!  M is built from the scaled cosines as in the paper. The two are the same when both zenith
+!  angles are 60 degrees or less.
+
+      USE LIDORT_pars_m, only : fpk, ZERO, ONE, HALF, PIE, TWO
+
+      implicit none
+
+!  Subroutine arguments
+
+      INTEGER  , intent(in)  :: MAXPARS, NPARS
+      REAL(fpk), intent(in)  :: PARS ( MAXPARS )
+      REAL(fpk), intent(in)  :: XI, SXI, XJ, SXJ, PHI, CPHI, SKPHI
+      REAL(fpk), intent(out) :: LISPARSE_KERNEL
+
+!  Local variables
+
+      REAL(fpk)  :: CKPHI, TI, TJ, XIB, XJB, WI, WJ, CKSI, AM, DSQ, COST, T, DELTA
+
+!  Initialise
+
+      LISPARSE_KERNEL = ZERO
+      CKPHI = - CPHI
+
+!  Scaled cosines (paper Eq. 4)
+
+      XIB = XI
+      IF ( XI.LT.HALF ) THEN
+        WI  = XI / HALF
+        XIB = WI * XI + ( ONE - WI ) * SQRT(XI)
+      ENDIF
+      XJB = XJ
+      IF ( XJ.LT.HALF ) THEN
+        WJ  = XJ / HALF
+        XJB = WJ * XJ + ( ONE - WJ ) * SQRT(XJ)
+      ENDIF
+
+!  Scattering angle cosine and air mass factor
+
+      CKSI = XI * XJ + SXI * SXJ * CKPHI
+      IF ( CKSI.GT.ONE ) CKSI = ONE
+      IF ( CKSI.LT.-ONE ) CKSI = -ONE
+      AM   = ONE / XIB + ONE / XJB
+
+!  cos T, constrained to [-1,1] (values outside imply no overlap)
+
+      TI   = SXJ / XJ
+      TJ   = SXI / XI
+      DSQ  = TI * TI + TJ * TJ - TWO * TI * TJ * CKPHI
+      COST = ( TWO / AM ) * SQRT ( DSQ + ( TI * TJ * SKPHI ) ** 2 )
+      IF ( COST.GT.ONE ) COST = ONE
+      IF ( COST.LT.-ONE ) COST = -ONE
+      T     = ACOS ( COST )
+      DELTA = ( T - SQRT ( ONE - COST * COST ) * COST - PIE ) * AM / PIE
+
+!  Kernel (paper Eq. 3)
+
+      LISPARSE_KERNEL = DELTA + ( ONE + CKSI ) / ( TWO * XIB * XJB )
+
+      RETURN
+      END SUBROUTINE LISPARSE_SCALED_FUNCTION
 
 !
 

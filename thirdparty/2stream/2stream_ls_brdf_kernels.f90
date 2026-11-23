@@ -238,7 +238,7 @@ SUBROUTINE TWOSTREAM_LISPARSE_FUNCTION_PLUS &
       REAL(kind=dp)  :: T_INC, T_REF, T_INC_SQ, T_REF_SQ
       REAL(kind=dp)  :: CKSI, DELTA, T, COST, SINT, DSQ, SINTCOST
       REAL(kind=dp)  :: A, B, H, R, P, Q, DT1, DT2, DT2SQ, QR
-      REAL(kind=dp)  :: A2, R2, DX_H, DX_R, DX_Q, DX_P, DX_QR, DY_Q
+      REAL(kind=dp)  :: DX_H, DX_R, DX_Q, DX_P, DX_QR, DY_Q, TERM2
       REAL(kind=dp)  :: XPHI, CKPHI, PIE
 
 !  Initialise
@@ -251,7 +251,8 @@ SUBROUTINE TWOSTREAM_LISPARSE_FUNCTION_PLUS &
       PIE = ACOS(-1.0_dp)
       XPHI  = PIE - PHI
       CKPHI = - CPHI
-      IF ( ( XI .EQ. XJ ) .AND. ( CKPHI.EQ.1.0_dp ) ) RETURN
+!  Local fix (ReFRACtor framework): the hot-spot early return that LIDORT removed on 25 Sept 2014 is removed here too
+!      IF ( ( XI .EQ. XJ ) .AND. ( CKPHI.EQ.1.0_dp ) ) RETURN
 
 !  Function
 !  ========
@@ -276,11 +277,15 @@ SUBROUTINE TWOSTREAM_LISPARSE_FUNCTION_PLUS &
 
 !  ksi cosine
 
-      CKSI = X_INC  * X_REF + SX_INC * SX_REF * CKPHI
+      TERM2 = SX_INC * SX_REF * CKPHI
+      CKSI  = X_INC  * X_REF + TERM2
 
 !  contributions P and R and derivatives (if flagged)
 
-      P = ( 1.0_dp + CKSI ) / X_REF
+!  Local fix (ReFRACtor framework): the division by X_INC was missing here. LIDORT and VLIDORT fixed
+!  the same line on 12 October 2012 ("For the P term, division by X_INC omitted in earlier version",
+!  bug found by Huan Ye, BIRA).
+      P = ( 1.0_dp + CKSI ) / X_REF / X_INC
       A = ( 1.0_dp / X_INC )
       B = ( 1.0_dp / X_REF )
       R = A + B
@@ -289,9 +294,8 @@ SUBROUTINE TWOSTREAM_LISPARSE_FUNCTION_PLUS &
       DX_P = 0.0_dp
       IF ( DO_DERIV_PARS(2) ) THEN
         DX_R = R * ( 1.0_dp - ( 1.0_dp / A / B ) ) / PARS(2)
-        R2   = R * R
-        A2   = A * A
-        DX_P = ( P * ( 1.0_dp + A2 ) - ( R2 / B ) ) / PARS(2) / A2
+        DX_P = ( ( SX_INC * SX_INC + SX_REF * SX_REF ) * ( P - 1.0_dp ) + &
+                  TERM2 * ( X_INC * B + X_REF * A ) ) / PARS(2)
       ENDIF
 
 !  evaluate cos(t)
@@ -376,7 +380,7 @@ SUBROUTINE TWOSTREAM_LIDENSE_FUNCTION_PLUS &
       REAL(kind=dp)  :: T_INC, T_REF, T_INC_SQ, T_REF_SQ
       REAL(kind=dp)  :: CKSI, DELTA, T, COST, SINT, DSQ, SINTCOST
       REAL(kind=dp)  :: A, B, H, R, P, Q, DT1, DT2, DT2SQ, P_QR, PIE
-      REAL(kind=dp)  :: A2, R2, DX_H, DX_R, DX_Q, DX_P, DX_P_QR, DY_Q
+      REAL(kind=dp)  :: DX_H, DX_R, DX_Q, DX_P, DX_P_QR, DY_Q, TERM2
       REAL(kind=dp)  :: XPHI, CKPHI
 
 !  Initialise
@@ -389,7 +393,8 @@ SUBROUTINE TWOSTREAM_LIDENSE_FUNCTION_PLUS &
       PIE = ACOS(-1.0_dp)
       XPHI  = PIE - PHI
       CKPHI = - CPHI
-      IF ( ( XI .EQ. XJ ) .AND. ( CKPHI.EQ.1.0_dp ) ) RETURN
+!  Local fix (ReFRACtor framework): the hot-spot early return that LIDORT removed on 25 Sept 2014 is removed here too
+!      IF ( ( XI .EQ. XJ ) .AND. ( CKPHI.EQ.1.0_dp ) ) RETURN
 
 !  Function
 !  ========
@@ -414,11 +419,15 @@ SUBROUTINE TWOSTREAM_LIDENSE_FUNCTION_PLUS &
 
 !  ksi cosine
 
-      CKSI = X_INC  * X_REF + SX_INC * SX_REF * CKPHI
+      TERM2 = SX_INC * SX_REF * CKPHI
+      CKSI  = X_INC  * X_REF + TERM2
 
 !  contributions P and R and derivatives (if flagged)
 
-      P = ( 1.0_dp + CKSI ) / X_REF
+!  Local fix (ReFRACtor framework): the division by X_INC was missing here. LIDORT and VLIDORT fixed
+!  the same line on 12 October 2012 ("For the P term, division by X_INC omitted in earlier version",
+!  bug found by Huan Ye, BIRA).
+      P = ( 1.0_dp + CKSI ) / X_REF / X_INC
       A = ( 1.0_dp / X_INC )
       B = ( 1.0_dp / X_REF )
       R = A + B
@@ -427,9 +436,8 @@ SUBROUTINE TWOSTREAM_LIDENSE_FUNCTION_PLUS &
       DX_P = 0.0_dp
       IF ( DO_DERIV_PARS(2) ) THEN
         DX_R = R * ( 1.0_dp - ( 1.0_dp / A / B ) ) / PARS(2)
-        R2   = R * R
-        A2   = A * A
-        DX_P = ( P * ( 1.0_dp + A2 ) - ( R2 / B ) ) / PARS(2) / A2
+        DX_P = ( ( SX_INC * SX_INC + SX_REF * SX_REF ) * ( P - 1.0_dp ) + &
+                  TERM2 * ( X_INC * B + X_REF * A ) ) / PARS(2)
       ENDIF
 
 !  evaluate cos(t)

@@ -5,6 +5,12 @@
 using namespace FullPhysics;
 using namespace blitz;
 
+// Shape parameters of the Li-sparse kernel in the MODIS BRDF/albedo
+// product (Lucht, Schaaf and Strahler 2000): the crown height over the
+// vertical radius h/b, and the vertical over the horizontal radius b/r.
+static const double LISPARSE_HB = 2.0;
+static const double LISPARSE_BR = 1.0;
+
 #ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
@@ -50,6 +56,20 @@ void SpurrBrdfDriver::initialize_brdf_inputs(int surface_type)
   case BREONSOIL:
     initialize_brdf_kernel(RAHMAN);
     initialize_brdf_kernel(surface_type);
+    break;
+  case ROSSLI:
+    // MODIS-type BRDF. The Spurr supplements require the Ross and Li
+    // kernels together and with a Lambertian (or Cox-Munk) kernel.
+    // Kernel order is fixed: 0 Lambertian, 1 Ross-thick, 2 Li-sparse.
+    initialize_brdf_kernel(LAMBERTIAN);
+    initialize_brdf_kernel(ROSSTHICK);
+    initialize_brdf_kernel(LISPARSE);
+    break;
+  case ROSSLI_SCALED:
+    // The same, with the scaled Ross-thick and Li-sparse kernels of the sRTLS model
+    initialize_brdf_kernel(LAMBERTIAN);
+    initialize_brdf_kernel(ROSSTHICK_SCALED);
+    initialize_brdf_kernel(LISPARSE_SCALED);
     break;
   default:
     Exception e("Unhandled BRDF type index: ");
@@ -109,6 +129,28 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf) {
 
     do_params_wfs.resize(n_brdf_parameters);
     do_params_wfs(0) = false;
+    break;
+  case ROSSTHICK:
+  case ROSSTHICK_SCALED:
+    // No free parameters. The solver code still wants one slot
+    // for the parameter array, so ask for one that is not used.
+    n_brdf_parameters = 1;
+
+    do_factor_wfs = true;
+
+    do_params_wfs.resize(n_brdf_parameters);
+    do_params_wfs(0) = false;
+    break;
+  case LISPARSE:
+  case LISPARSE_SCALED:
+    // Two shape parameters, h/b and b/r, held fixed (no derivatives). The scaled kernel
+    // has them built in and does not read them.
+    n_brdf_parameters = 2;
+
+    do_factor_wfs = true;
+
+    do_params_wfs.resize(n_brdf_parameters);
+    do_params_wfs = false;
     break;
   default:
     Exception e("Unhandled BRDF kernel type: ");
@@ -188,6 +230,22 @@ ArrayAd<double, 1> SpurrBrdfDriver::setup_brdf_inputs(int surface_type, const Ar
     parameter_indexes(0) = 4; // breon kernel factor
     setup_breon_inputs(1, rt_surf_params, parameter_indexes);
     break;
+  case ROSSLI_SCALED:
+  case ROSSLI:
+    // surface_parameters from GroundRossLi are, in order:
+    //   0: Kiso, the weight of the Lambertian kernel (isotropic)
+    //   1: Kvol, the weight of the Ross-thick kernel (volumetric)
+    //   2: Kgeo, the weight of the Li-sparse kernel (geometric)
+    parameter_indexes.resize(1);
+    parameter_indexes(0) = 0;
+    setup_lambertian_inputs(0, rt_surf_params, parameter_indexes);
+
+    parameter_indexes(0) = 1;
+    setup_rossthick_inputs(1, rt_surf_params, parameter_indexes);
+
+    parameter_indexes(0) = 2;
+    setup_lisparse_inputs(2, rt_surf_params, parameter_indexes);
+    break;
   default:
     Exception e("Unhandled BRDF type index: ");
     e << surface_type;
@@ -261,4 +319,27 @@ void SpurrBrdfDriver::setup_breon_inputs(int kernel_index, ArrayAd<double, 1>& s
   
   brdf_factors(kernel_index) = surface_parameters(kf_idx).value();
   brdf_params(kernel_index, 0) = 2.25; // Refractive index squared, same as hardcoded value inside lrad, should be same as value in ground_brdf.cc
+}
+
+void SpurrBrdfDriver::setup_rossthick_inputs(int kernel_index, ArrayAd<double, 1>& surface_parameters, const Array<int, 1>& parameter_indexes) 
+{
+  // The kernel weight is the Kvol of the MODIS BRDF product. The kernel
+  // has no free parameters, the value here is not used by it.
+  int kvol_idx = parameter_indexes(0);
+
+  brdf_factors(kernel_index) = surface_parameters(kvol_idx).value();
+  brdf_params(kernel_index, 0) = 0.0;
+}
+
+void SpurrBrdfDriver::setup_lisparse_inputs(int kernel_index, ArrayAd<double, 1>& surface_parameters, const Array<int, 1>& parameter_indexes) 
+{
+  // The kernel weight is the Kgeo of the MODIS BRDF product.
+  int kgeo_idx = parameter_indexes(0);
+
+  brdf_factors(kernel_index) = surface_parameters(kgeo_idx).value();
+  // Shape parameters of the Li-sparse kernel, the values the MODIS
+  // BRDF/albedo product fixes: h/b = 2 (crown height over the vertical
+  // radius) and b/r = 1 (vertical over horizontal radius).
+  brdf_params(kernel_index, 0) = LISPARSE_HB;
+  brdf_params(kernel_index, 1) = LISPARSE_BR;
 }

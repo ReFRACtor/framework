@@ -12,14 +12,21 @@ class AltitudeHydrostatic;
 class AltitudeHydrostaticCache : public CalculationCache<AltitudeHydrostatic>
 {
 public:
-  AltitudeHydrostaticCache() {}
+  AltitudeHydrostaticCache() : owner(0) {}
   virtual ~AltitudeHydrostaticCache() {}
   virtual void fill_cache(const AltitudeHydrostatic& A);
+  // The pressure or temperature changed: the altitude and gravity values are stale, and so is
+  // anything that depends on them, so tell the observers of the altitude.
+  virtual void invalidate_cache();
+  void set_owner(const AltitudeHydrostatic* Owner) { owner = Owner; }
   typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double> >
     lin_type;
   boost::shared_ptr<lin_type> alt;
   boost::shared_ptr<lin_type> grav;
 private:
+  // The altitude this is the cache of, not owned. Not serialized, AltitudeHydrostatic sets it
+  // when it is created and loaded.
+  const AltitudeHydrostatic* owner;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive & ar, const unsigned int version);
@@ -62,6 +69,7 @@ public:
 private:
   DoubleWithUnit latitude, surface_height;
   friend AltitudeHydrostaticCache;
+  void notify_observers() const { notify_update_do(*this); }
   mutable boost::shared_ptr<AltitudeHydrostaticCache> cache;
   boost::shared_ptr<Pressure> p;
   boost::shared_ptr<Temperature> t;

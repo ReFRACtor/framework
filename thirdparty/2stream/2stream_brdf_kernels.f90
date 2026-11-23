@@ -206,6 +206,157 @@ END SUBROUTINE TWOSTREAM_ROSSTHICK_FUNCTION
 
 !
 
+SUBROUTINE TWOSTREAM_ROSSTHICK_SCALED_FUNCTION  &
+   ( MAXPARS, NPARS, PARS, XJ, SXJ, XI, SXI, PHI, CPHI, SKPHI, ROSSTHICK_KERNEL )
+
+!  Local addition (ReFRACtor framework). The Ross-thick kernel of the scaled RTLS (sRTLS) model:
+!     A. Lyapustin, Y. Wang, S. Korkin, C. Schaaf, W. Wang and Z. Wang,
+!       "Scaled RTLS BRDF model extended to high zenith angles",
+!       Front. Remote Sens. 6:1533803 (2025), Eqs. 2 and 4.
+!
+!    Fv = 1/(MU + MU0) [ (PI/2 - XSI) cos XSI + sin XSI ] [ 1 + 1/(1 + XSI/XSI0) ] - PI/4
+!
+!  with the hot-spot factor of Maignan et al. (2004), XSI0 = 1.5 degrees, the normalisation of
+!  Lucht et al. (2000), and MU, MU0 the cosines of the zenith angles scaled by
+!       MUBAR = MU                          for MU >= 0.5
+!       MUBAR = W MU + (1 - W) SQRT(MU)     for MU <  0.5,  W = MU/0.5.
+!  The kernel has no free parameters. The relative azimuth is the Spurr one (180 degrees at the
+!  hot spot).
+
+      implicit none
+
+!  precision
+
+      INTEGER, PARAMETER :: dp     = KIND( 1.0D0 )
+
+!  Subroutine arguments
+
+      INTEGER  , intent(in)  :: MAXPARS, NPARS
+      REAL(kind=dp), intent(in)  :: PARS ( MAXPARS )
+      REAL(kind=dp), intent(in)  :: XI, SXI, XJ, SXJ, PHI, CPHI, SKPHI
+      REAL(kind=dp), intent(out) :: ROSSTHICK_KERNEL
+
+!  Local variables
+
+      REAL(kind=dp)  :: CKSI, SKSI, KSI, CKPHI, WI, WJ, XIB, XJB, FUNC, PIE, XSI0
+
+!  Initialise
+
+      ROSSTHICK_KERNEL = 0.0_dp
+      PIE   = ACOS(-1.0_dp)
+      XSI0  = 1.5_dp * PIE / 180.0_dp
+      CKPHI = - CPHI
+
+!  Scattering angle, from the unscaled cosines and sines
+
+      CKSI = XI * XJ + SXI * SXJ * CKPHI
+      IF ( CKSI.GT.1.0_dp ) CKSI = 1.0_dp
+      IF ( CKSI.LT.-1.0_dp ) CKSI = -1.0_dp
+      SKSI = SQRT(1.0_dp-CKSI*CKSI)
+      KSI  = ACOS(CKSI)
+
+!  Scaled cosines (paper Eq. 4)
+
+      XIB = XI
+      IF ( XI.LT.0.5_dp ) THEN
+        WI  = XI / 0.5_dp
+        XIB = WI * XI + ( 1.0_dp - WI ) * SQRT(XI)
+      ENDIF
+      XJB = XJ
+      IF ( XJ.LT.0.5_dp ) THEN
+        WJ  = XJ / 0.5_dp
+        XJB = WJ * XJ + ( 1.0_dp - WJ ) * SQRT(XJ)
+      ENDIF
+
+!  Kernel (paper Eq. 2)
+
+      FUNC = ( ( 0.5_dp*PIE - KSI ) * CKSI + SKSI ) / ( XIB + XJB )
+      FUNC = FUNC * ( 1.0_dp + 1.0_dp / ( 1.0_dp + KSI / XSI0 ) )
+      ROSSTHICK_KERNEL = FUNC - 0.25_dp*PIE
+
+      RETURN
+END SUBROUTINE TWOSTREAM_ROSSTHICK_SCALED_FUNCTION
+
+!
+
+SUBROUTINE TWOSTREAM_LISPARSE_SCALED_FUNCTION  &
+   ( MAXPARS, NPARS, PARS, XJ, SXJ, XI, SXI, PHI, CPHI, SKPHI, LISPARSE_KERNEL )
+
+!  Local addition (ReFRACtor framework). The Li-sparse kernel of the scaled RTLS (sRTLS) model,
+!  Lyapustin et al. (2025), Front. Remote Sens. 6:1533803, Eq. 3 with the scaled cosines of Eq. 4:
+!
+!    Fg = Delta + (1 + cos XSI)/(2 MUBAR MU0BAR)
+!    Delta = 1/PI (T - sin T cos T - PI) M,        M = 1/MUBAR + 1/MU0BAR
+!    cos T = (2/M) sqrt( tan^2 TH0 + tan^2 TH - 2 tan TH0 tan TH cos PHI + (tan TH0 tan TH sin PHI)^2 )
+!
+!  The shape parameters h/b = 2 and b/r = 1 are built in (the factor 2 in cos T is h/b), so PARS
+!  is not used. The relative azimuth is the Spurr one (180 degrees at the hot spot). The standard
+!  TWOSTREAM_LISPARSE_FUNCTION uses the unscaled cosines for M in cos T; the two are the same when
+!  both zenith angles are 60 degrees or less.
+
+      implicit none
+
+!  precision
+
+      INTEGER, PARAMETER :: dp     = KIND( 1.0D0 )
+
+!  Subroutine arguments
+
+      INTEGER  , intent(in)  :: MAXPARS, NPARS
+      REAL(kind=dp), intent(in)  :: PARS ( MAXPARS )
+      REAL(kind=dp), intent(in)  :: XI, SXI, XJ, SXJ, PHI, CPHI, SKPHI
+      REAL(kind=dp), intent(out) :: LISPARSE_KERNEL
+
+!  Local variables
+
+      REAL(kind=dp)  :: CKPHI, TI, TJ, XIB, XJB, WI, WJ, CKSI, AM, DSQ, COST, T, DELTA, PIE
+
+!  Initialise
+
+      LISPARSE_KERNEL = 0.0_dp
+      PIE   = ACOS(-1.0_dp)
+      CKPHI = - CPHI
+
+!  Scaled cosines (paper Eq. 4)
+
+      XIB = XI
+      IF ( XI.LT.0.5_dp ) THEN
+        WI  = XI / 0.5_dp
+        XIB = WI * XI + ( 1.0_dp - WI ) * SQRT(XI)
+      ENDIF
+      XJB = XJ
+      IF ( XJ.LT.0.5_dp ) THEN
+        WJ  = XJ / 0.5_dp
+        XJB = WJ * XJ + ( 1.0_dp - WJ ) * SQRT(XJ)
+      ENDIF
+
+!  Scattering angle cosine and air mass factor
+
+      CKSI = XI * XJ + SXI * SXJ * CKPHI
+      IF ( CKSI.GT.1.0_dp ) CKSI = 1.0_dp
+      IF ( CKSI.LT.-1.0_dp ) CKSI = -1.0_dp
+      AM   = 1.0_dp / XIB + 1.0_dp / XJB
+
+!  cos T, constrained to [-1,1] (values outside imply no overlap)
+
+      TI   = SXJ / XJ
+      TJ   = SXI / XI
+      DSQ  = TI * TI + TJ * TJ - 2.0_dp * TI * TJ * CKPHI
+      COST = ( 2.0_dp / AM ) * SQRT ( DSQ + ( TI * TJ * SKPHI ) ** 2 )
+      IF ( COST.GT.1.0_dp ) COST = 1.0_dp
+      IF ( COST.LT.-1.0_dp ) COST = -1.0_dp
+      T     = ACOS ( COST )
+      DELTA = ( T - SQRT ( 1.0_dp - COST * COST ) * COST - PIE ) * AM / PIE
+
+!  Kernel (paper Eq. 3)
+
+      LISPARSE_KERNEL = DELTA + ( 1.0_dp + CKSI ) / ( 2.0_dp * XIB * XJB )
+
+      RETURN
+END SUBROUTINE TWOSTREAM_LISPARSE_SCALED_FUNCTION
+
+!
+
 SUBROUTINE TWOSTREAM_LISPARSE_FUNCTION  &
    ( MAXPARS, NPARS, PARS, XJ, SXJ, XI, SXI, PHI, CPHI, SKPHI, LISPARSE_KERNEL )
 
@@ -267,7 +418,10 @@ SUBROUTINE TWOSTREAM_LISPARSE_FUNCTION  &
 
 !  contributions P and R
 
-      P = ( 1.0_dp + CKSI ) / X_REF
+!  Local fix (ReFRACtor framework): the division by X_INC was missing here. LIDORT and VLIDORT fixed
+!  the same line on 12 October 2012 ("For the P term, division by X_INC omitted in earlier version",
+!  bug found by Huan Ye, BIRA).
+      P = ( 1.0_dp + CKSI ) / X_REF / X_INC
       A = ( 1.0_dp / X_INC )
       B = ( 1.0_dp / X_REF )
       R = A + B
@@ -367,7 +521,10 @@ SUBROUTINE TWOSTREAM_LIDENSE_FUNCTION  &
 
 !  contributions P and R
 
-      P = ( 1.0_dp + CKSI ) / X_REF
+!  Local fix (ReFRACtor framework): the division by X_INC was missing here. LIDORT and VLIDORT fixed
+!  the same line on 12 October 2012 ("For the P term, division by X_INC omitted in earlier version",
+!  bug found by Huan Ye, BIRA).
+      P = ( 1.0_dp + CKSI ) / X_REF / X_INC
       A = ( 1.0_dp / X_INC )
       B = ( 1.0_dp / X_REF )
       R = A + B

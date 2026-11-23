@@ -362,6 +362,34 @@ void test_first_order_surface_only(bool do_solar, bool do_thermal, bool debug_ou
   test_first_order(surface_type, surface_params, taug, taur, taua, pert_atm, pert_surf, do_solar, do_thermal, 2, true, debug_output);
 }
 
+
+// Ross-thick / Li-sparse (ROSSLI) surface: First Order radiance and the Jacobians with
+// respect to Kiso, Kvol and Kgeo against LIDORT's first-order term and finite differences.
+void test_first_order_ross_li(bool debug_output)
+{
+  int nlayer = 2;
+  int nparam = 2;
+  ArrayAd<double, 1> surface_params(3, 1);
+  ArrayAd<double, 1> taug(nlayer, nparam);
+  ArrayAd<double, 1> taur(nlayer, nparam);
+  ArrayAd<double, 1> taua(nlayer, nparam);
+  blitz::Array<double, 1> pert_atm(nparam);
+  Array<double, 1> pert_surf(3);
+
+  surface_params.value() = 0.17, 0.08, 0.03;
+  taur = 1.0e-6/nlayer;
+  taug = 1.0e-6/nlayer;
+  taua = 0.0;
+  pert_atm = 1e-4, 1e-4;
+  pert_surf = 1e-6, 1e-6, 1e-6;
+
+  for(int sphericity : {0, 1, 2})
+    test_first_order(ROSSLI, surface_params, taug, taur, taua, pert_atm, pert_surf, true, false, sphericity, false, debug_output);
+  // The scaled RTLS (sRTLS) kernels
+  for(int sphericity : {0, 1, 2})
+    test_first_order(ROSSLI_SCALED, surface_params, taug, taur, taua, pert_atm, pert_surf, true, false, sphericity, false, debug_output);
+}
+
 // Thermal emission over a Cox-Munk surface (gas absorbing atmosphere):
 // FO radiance and surface-emissivity Jacobians vs LIDORT's first-order term
 // and finite differences. Parameters: windspeed, refractive index,
@@ -556,6 +584,11 @@ BOOST_AUTO_TEST_CASE(surface_only)
   bool debug_output = false;
 
   test_first_order_surface_only(do_solar, do_thermal, debug_output);
+}
+
+BOOST_AUTO_TEST_CASE(ross_li)
+{
+  test_first_order_ross_li(false);
 }
 
 BOOST_AUTO_TEST_CASE(rayleigh_only)

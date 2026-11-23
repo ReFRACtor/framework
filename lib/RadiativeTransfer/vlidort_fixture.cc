@@ -125,6 +125,21 @@ VLidortDriverCoxmunkFixture::VLidortDriverCoxmunkFixture(int Nstokes)
   vlidort_driver->set_plane_parallel();
 }
 
+VLidortDriverRossLiFixture::VLidortDriverRossLiFixture(int Nstokes)
+  : VLidortDriverCommonFixture(Nstokes)
+{
+  surface_params.resize(3);
+  surface_type = ROSSLI;
+
+  vlidort_driver.reset(new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only, surface_type, zen, pure_nadir, nstokes));
+
+  // Turn off delta-m scaling
+  vlidort_driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
+
+  // Plane-parallel
+  vlidort_driver->set_plane_parallel();
+}
+
 VLidortDriverVectorFixture::VLidortDriverVectorFixture(int Nstokes)
   : VLidortDriverCommonFixture(Nstokes)
 {

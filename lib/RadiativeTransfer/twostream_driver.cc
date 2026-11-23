@@ -9,6 +9,12 @@
 using namespace FullPhysics;
 using namespace blitz;
 
+namespace {
+// Largest single scattering albedo given to 2stream, the same limit as for LIDORT (see
+// MultiScattRtDriver).
+const double SSA_LIMIT = 0.9999999;
+}
+
 #ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void TwostreamBrdfDriver::serialize(Archive & ar,
@@ -373,7 +379,7 @@ void TwostreamRtDriver::setup_optical_inputs(const blitz::Array<double, 1>& od,
 
   // Single scattering albedos for all layers
   Array<double, 1> omega( twostream_interface_->omega_input() );
-  omega(rlay) = where(ssa > 0.999, 0.999999, ssa);
+  omega(rlay) = where(ssa > SSA_LIMIT, SSA_LIMIT, ssa);
 
   // Assymetry factor
   // Equal to one third of the first phase function moment

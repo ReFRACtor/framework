@@ -21,6 +21,7 @@ void AltitudeHydrostatic::serialize(Archive & ar,
     & FP_NVP(latitude) & FP_NVP(surface_height)
     & FP_NVP(cache)
     & FP_NVP(p) & FP_NVP(t) & FP_NVP(num_sublayer);
+  cache->set_owner(this);
 }
 
 FP_IMPLEMENT(AltitudeHydrostaticCache);
@@ -194,8 +195,16 @@ AltitudeHydrostatic::AltitudeHydrostatic
   num_sublayer(Num_sublayer)
 {
   cache = boost::make_shared<AltitudeHydrostaticCache>();
+  cache->set_owner(this);
   p->add_cache_invalidated_observer(*cache);
   t->add_cache_invalidated_observer(*cache);
+}
+
+void AltitudeHydrostaticCache::invalidate_cache()
+{
+  CacheInvalidatedObserver::invalidate_cache();
+  if(owner)
+    owner->notify_observers();
 }
 
 void AltitudeHydrostaticCache::fill_cache(const AltitudeHydrostatic& A)

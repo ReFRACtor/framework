@@ -98,6 +98,7 @@ set(TEST_SOURCES
     pca_eigensolver_test.cc
     pca_rt_test.cc
     raman_sioris_test.cc
+    ross_li_driver_test.cc
     twostream_driver_test.cc
     twostream_interface_test.cc
     twostream_rt_test.cc

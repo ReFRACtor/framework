@@ -82,6 +82,16 @@ public:
 };
 
 /****************************************************************//**
+ Fixture for LidortRtDriver Ross-thick/Li-sparse (ROSSLI) mode
+*******************************************************************/
+
+class LidortDriverRossLiFixture : public LidortDriverCommonFixture {
+public:
+  LidortDriverRossLiFixture();
+  virtual ~LidortDriverRossLiFixture() {};
+};
+
+/****************************************************************//**
  Base fixture for testing LidortRt modes
 *******************************************************************/
 
