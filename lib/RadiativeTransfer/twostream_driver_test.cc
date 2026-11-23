@@ -291,7 +291,7 @@ void test_twostream_lambertian(boost::shared_ptr<TwostreamRtDriver>& twostream_d
   taua = 0;
 
   if (debug_output) std::cerr << "Rayleigh only" << std::endl << "----------------------------" << std::endl;  
-  pert_atm = 1e-3, -1e-4, 0;
+  pert_atm = 1e-4, -1e-4, 0;
   pert_surf = 1e-8;
   test_twostream(twostream_driver, surface_params, taug, taur, taua, pert_atm, pert_surf, do_solar, do_thermal, debug_output);
 
@@ -636,6 +636,55 @@ BOOST_AUTO_TEST_CASE(ross_li_jacobian)
       test_twostream(twostream_driver, surface_params, taug, taur, taua, pert_atm, pert_surf, true, false, false);
     }
   }
+}
+
+BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
+{
+  // The single scattering albedo of a layer is limited before it is given to 2stream. A layer with an
+  // albedo of 0.9995 is not limited, so the Jacobian with respect to a gas optical depth in it must
+  // agree with a finite difference of the radiance.
+  int nlayer = 2;
+  double sza = 50.0, zen = 20.0, azm = 40.0;
+  double taur = 0.2, taug = 1.0e-4, pert = 1.0e-5;
+  boost::shared_ptr<TwostreamRtDriver> d =
+    boost::make_shared<TwostreamRtDriver>(nlayer, LAMBERTIAN, false, true, false);
+  d->twostream_interface()->do_plane_parallel(true);
+  Array<double, 1> heights(nlayer + 1);
+  heights = 100.0, 50.0, 0.0;
+  Array<double, 3> pf(3, nlayer, 1);
+  pf = 0.0;
+  pf(0, Range::all(), 0) = 1.0;
+  pf(2, Range::all(), 0) = 0.5;
+  auto radiance = [&](double g) {
+    Array<double, 1> od(nlayer), ssa(nlayer), sp(1);
+    sp = 0.1;
+    for(int i = 0; i < nlayer; ++i) {
+      od(i) = taur + g;
+      ssa(i) = taur / od(i);
+    }
+    return d->reflectance_calculate(heights, sza, azm, zen, LAMBERTIAN, sp, od, ssa, pf)(0);
+  };
+  BOOST_CHECK(taur / (taur + taug) > 0.999);
+  ArrayAd<double, 1> od(nlayer, 1), ssa(nlayer, 1), surf(1, 1);
+  ArrayAd<double, 3> pfad(3, nlayer, 1, 1);
+  pfad.value() = pf;
+  pfad.jacobian() = 0.0;
+  for(int i = 0; i < nlayer; ++i) {
+    od.value()(i) = taur + taug;
+    od.jacobian()(i, 0) = 1.0;
+    ssa.value()(i) = taur / od.value()(i);
+    ssa.jacobian()(i, 0) = -taur / (od.value()(i) * od.value()(i));
+  }
+  surf.value() = 0.1;
+  surf.jacobian() = 0.0;
+  Array<double, 1> refl;
+  Array<double, 3> jac_atm;
+  Array<double, 2> jac_surf_param, jac_atm_temp;
+  Array<double, 1> jac_surf_temp;
+  d->reflectance_and_jacobian_calculate(heights, sza, azm, zen, LAMBERTIAN, surf, od, ssa, pfad, refl,
+                                        jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
+  double fd = (radiance(taug + pert) - radiance(taug - pert)) / (2 * pert);
+  BOOST_CHECK_CLOSE(jac_atm(0, 0, 0) + jac_atm(0, 1, 0), fd, 1.0);
 }
 
 BOOST_AUTO_TEST_CASE(brdf_serialization)
