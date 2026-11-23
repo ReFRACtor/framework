@@ -21,6 +21,7 @@
 #include "vlidort_fixture.h"
 #include "spurr_brdf_types.h"
 #include <cmath>
+#include <algorithm>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -87,6 +88,48 @@ double li_sparse_scaled(double sza, double vza, double phi)
   double t = acos(cost);
   double delta = (t - sin(t) * cost - PI) * m / PI;
   return delta + (1.0 + cxi) / (2.0 * mub * mub0);
+}
+
+// The scaled RTLS kernels as in the C function kern_RTLS that A. Lyapustin published in January 2023
+// for the MODIS MCD19 products (cosines of the zenith angles, relative azimuth in degrees with 180
+// at the hot spot, as in the Spurr codes). Kept as written, apart from the names of the arguments.
+// It is the same model as Eqs. 2 to 4 of the 2025 paper above, with one difference: the air mass
+// term var2 of the Li-sparse kernel uses the unscaled cosines. The two agree when both zenith
+// angles are 60 degrees or less, where the cosines are not scaled.
+void lyapustin_2023_kernels(double cSZA, double cVZA, double rAZ, double& Fv, double& Fg)
+{
+  double hb = 2;              // h/b; b/r = 1
+  double cos_i = cSZA, cos_v = cVZA;
+  double cos_i1 = cos_i, cos_v1 = cos_v;
+  if(cos_i < 0.5) {
+    double w = cos_i / 0.5;
+    cos_i1 = w * cos_i + (1 - w) * sqrt(cos_i);
+  }
+  if(cos_v < 0.5) {
+    double w = cos_v / 0.5;
+    cos_v1 = w * cos_v + (1 - w) * sqrt(cos_v);
+  }
+  double cos_ipv1 = cos_i1 + cos_v1;
+  double cos_iv1 = cos_i1 * cos_v1;
+  double sec_ipv1 = 1. / cos_i1 + 1. / cos_v1;
+  double sin_i = sqrt(1 - cos_i * cos_i), tg_i = sin_i / cos_i;
+  double sin_v = sqrt(1 - cos_v * cos_v), tg_v = sin_v / cos_v;
+  double cos_iv = cos_i * cos_v, sin_iv = sin_i * sin_v;
+  double var2 = 1. / cos_i + 1. / cos_v;
+  double tg_iv = tg_i * tg_v, tg2_iv = tg_iv * tg_iv, tg2 = tg_i * tg_i + tg_v * tg_v;
+  double cos_az = -cos(PI / 180.0 * rAZ);     // the published code has the hot spot at rAZ = 180
+  // Ross-thick with the hot-spot factor
+  double cDsita = std::min(1.0, std::max(-1.0, cos_iv + sin_iv * cos_az));
+  double phaseAng = acos(cDsita) / (PI / 180.0);
+  double rHS = 1 + 1. / (1 + phaseAng / 1.5);
+  Fv = ((PI / 2 - acos(cDsita)) * cDsita + sqrt(1 - cDsita * cDsita)) / cos_ipv1 * rHS - PI / 4;
+  // Li-sparse, reciprocal, with the scaled cosines
+  double D2 = fabs(tg2 - 2 * tg_iv * cos_az);
+  double cost = hb * sqrt(D2 + tg2_iv * (1 - cos_az * cos_az)) / var2;
+  cost = std::min(1.0, std::max(-1.0, cost));
+  double t = acos(cost);
+  double O = (t - sqrt(1. - cost * cost) * cost) * var2 / PI;
+  Fg = (1 + cDsita) / (2 * cos_iv1) - (sec_ipv1 - O);
 }
 }
 
@@ -186,35 +229,6 @@ BOOST_AUTO_TEST_CASE(kernel_values)
 }
 
 // Scaled RTLS (sRTLS) surface, Lyapustin et al. 2025. The same measurement as kernel_values,
-// against the paper's Eqs. 2 to 4 written above.
-// Scaled RTLS (sRTLS) surface, Lyapustin et al. 2025. The same measurement as kernel_values,
-// against the paper's Eqs. 2 to 4 written above.
-BOOST_AUTO_TEST_CASE(probe_scaled)
-{
-  // Probe, removed once settled: solver against the formula at 4, 8 and 10 RT streams
-  struct Geom { double sza, vza, azm; };
-  const Geom geoms[] = { {30, 30, 180}, {30, 30, 170}, {58.5, 60, 222}, {58.5, 70, 45}, {30, 20, 40}, {58.5, 45, 100} };
-  for(int ns : {4, 8, 10}) for(const Geom& g : geoms) {
-    RossLiLidort t(ROSSLI_SCALED);
-    int nm = std::max(2 * ns, 8);
-    Array<double, 1> zen(3); zen = g.vza;
-    t.lidort_driver.reset(new LidortRtDriver(ns, nm, false, ROSSLI_SCALED, zen, false));
-    t.lidort_driver->lidort_interface()->lidort_modin().mbool().ts_do_deltam_scaling(false);
-    t.lidort_driver->set_plane_parallel();
-    t.pf.resize(nm, 1, 1, 1); t.pf.value() = 0.0; t.pf.value()(0, Range::all(), 0) = 1.0; t.pf.value()(2, Range::all(), 0) = 0.5;
-    t.sza = g.sza; t.zen = g.vza; t.azm = g.azm;
-    double s = g.sza * PI / 180.0, v = g.vza * PI / 180.0, phi = PI - g.azm * PI / 180.0;
-    Array<double, 1> sp(3);
-    sp = 0.0, 0.0, 0.0; double r0 = t.refl(sp);
-    sp = 1.0, 0.0, 0.0; double rl = t.refl(sp) - r0;
-    sp = 0.0, 1.0, 0.0; double rv = t.refl(sp) - r0;
-    sp = 0.0, 0.0, 1.0; double rg = t.refl(sp) - r0;
-    std::cerr << "PROBE ns " << ns << " " << g.sza << "/" << g.vza << "/" << g.azm << "  Kvol solver " << rv / rl << " paper " << ross_thick_scaled(s, v, phi)
-              << "  Kgeo solver " << rg / rl << " paper " << li_sparse_scaled(s, v, phi) << "\n";
-  }
-}
-
-// Scaled RTLS (sRTLS) surface, Lyapustin et al. 2025. The same measurement as kernel_values,
 // against Eqs. 2 to 4 of the paper written above.
 //
 // The hot-spot factor makes the scaled Ross-thick kernel peak sharply at the hot spot
@@ -254,6 +268,60 @@ BOOST_AUTO_TEST_CASE(scaled_kernel_values)
       double rgeo = t.refl(sp) - r0;
       BOOST_CHECK_SMALL(rvol / rlam - ross_thick_scaled(s, v, phi), g.tol_vol);
       BOOST_CHECK_SMALL(rgeo / rlam - li_sparse_scaled(s, v, phi), g.tol_geo);
+    }
+  }
+}
+
+// The published 2023 kernel code against the formulas of the 2025 paper, without the solver.
+// Fv agrees everywhere. Fg agrees when both zenith angles are 60 degrees or less and differs above,
+// where the 2023 code does not use the scaled cosines in var2.
+BOOST_AUTO_TEST_CASE(lyapustin_2023_kernel_against_paper_formulas)
+{
+  double max_below = 0, max_above = 0, max_fv = 0;
+  for(double sza = 0; sza <= 80; sza += 5)
+    for(double vza = 0; vza <= 80; vza += 5)
+      for(double azm = 0; azm <= 360; azm += 20) {
+        double fv, fg;
+        lyapustin_2023_kernels(cos(sza * PI / 180.0), cos(vza * PI / 180.0), azm, fv, fg);
+        double s = sza * PI / 180.0, v = vza * PI / 180.0, phi = PI - azm * PI / 180.0;
+        max_fv = std::max(max_fv, fabs(fv - ross_thick_scaled(s, v, phi)));
+        double dg = fabs(fg - li_sparse_scaled(s, v, phi));
+        if(sza <= 60 && vza <= 60)
+          max_below = std::max(max_below, dg);
+        else
+          max_above = std::max(max_above, dg);
+      }
+  BOOST_CHECK_SMALL(max_fv, 1e-9);
+  BOOST_CHECK_SMALL(max_below, 1e-9);
+  BOOST_CHECK(max_above > 0.1);
+}
+
+// The solver's scaled kernels against the 2023 code, by the measurement of kernel_values. Both zenith
+// angles are 60 degrees or less, where the 2023 code and the paper are the same model. The tolerances
+// are those of scaled_kernel_values at the same geometries.
+BOOST_AUTO_TEST_CASE(scaled_kernel_values_lyapustin_2023)
+{
+  struct Geom { double sza, vza, azm, tol_vol, tol_geo; };
+  const Geom geoms[] = {
+    {30, 20, 40, 5e-3, 5e-3}, {30, 20, 170, 5e-3, 5e-3}, {60, 45, 100, 5e-3, 5e-3}, {10, 0.5, 0, 5e-3, 5e-3},
+    {58.5, 45, 100, 5e-3, 5e-3}, {30, 30, 170, 0.1, 0.1}, {30, 30, 180, 0.6, 0.1} /* the hot spot */ };
+  for(const Geom& g : geoms) {
+    BOOST_TEST_CONTEXT("sza=" << g.sza << " vza=" << g.vza << " azm=" << g.azm) {
+      RossLiLidort t(ROSSLI_SCALED);
+      t.sza = g.sza; t.zen = g.vza; t.azm = g.azm;
+      double fv, fg;
+      lyapustin_2023_kernels(cos(g.sza * PI / 180.0), cos(g.vza * PI / 180.0), g.azm, fv, fg);
+      Array<double, 1> sp(3);
+      sp = 0.0, 0.0, 0.0;
+      double r0 = t.refl(sp);
+      sp = 1.0, 0.0, 0.0;
+      double rlam = t.refl(sp) - r0;
+      sp = 0.0, 1.0, 0.0;
+      double rvol = t.refl(sp) - r0;
+      sp = 0.0, 0.0, 1.0;
+      double rgeo = t.refl(sp) - r0;
+      BOOST_CHECK_SMALL(rvol / rlam - fv, g.tol_vol);
+      BOOST_CHECK_SMALL(rgeo / rlam - fg, g.tol_geo);
     }
   }
 }
