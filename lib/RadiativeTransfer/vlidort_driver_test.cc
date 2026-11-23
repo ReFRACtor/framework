@@ -668,6 +668,45 @@ BOOST_AUTO_TEST_CASE(line_of_sight_nstokes_3)
   run_vector_test(t, LINE_OF_SIGHT, e, 1e-7);
 }
 
+// A layer with single scattering albedo 0.972 and optical depth 0.009 (Rayleigh scattering plus
+// gas absorption), 8 streams, 3 Stokes elements. With the ASYMTX tolerance set to 1e-20 VLIDORT
+// stops with "eigenvalue 20 has not converged" for this layer. Plane parallel, black surface.
+BOOST_AUTO_TEST_CASE(eigensolver_converges_for_absorbing_layer)
+{
+  const int nstream = 8, nmoms = 16;
+  Array<double, 1> zen(1);
+  zen = 35.0;
+  boost::shared_ptr<VLidortRtDriver> driver(
+      new VLidortRtDriver(nstream, nmoms, false, LAMBERTIAN, zen, false, 3));
+  driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
+  driver->set_plane_parallel();
+
+  Array<double, 1> heights(2);
+  heights = 100.0, 0.0;
+  Array<double, 1> surface_params(1);
+  surface_params = 0.0;
+  Array<double, 1> od(1), ssa(1);
+  od = 0.009014126486406357;
+  ssa = 0.9719169161634205;
+  // De Rooij moments, l = 0, 1, 2, of the scene's Rayleigh scattering 
+  Array<double, 3> pf(3, 1, 6);
+  pf = 0.0;
+  pf(0, 0, 0) = 1.0;
+  pf(1, 0, 0) = 9.9999999999999994e-12;
+  pf(1, 0, 3) = 1.3968144385817844e+00;
+  pf(2, 0, 0) = 4.7936288771635682e-01;
+  pf(2, 0, 1) = 2.8761773262981407e+00;
+  pf(2, 0, 4) = 1.1741944765321404e+00;
+
+  Array<double, 1> stokes(driver->reflectance_calculate(heights, 45.0, 60.0, 35.0, LAMBERTIAN,
+                                                        surface_params, od, ssa, pf));
+  BOOST_CHECK_EQUAL(stokes.rows(), 3);
+  Array<double, 1> expected(3);
+  expected = 7.403625140295395e-04, -6.605276620484950e-05, -5.219118491278733e-04;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(expected, stokes, 1e-7);
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
 
 //=======================================================================

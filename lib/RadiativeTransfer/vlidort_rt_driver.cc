@@ -114,6 +114,13 @@ void VLidortRtDriver::initialize_rt(int nstream, int nmoment, bool do_solar_sour
   VLidort_Fixed_Control& fcontrol_inputs = vlidort_interface_->vlidort_fixin().cont();
   fcontrol_inputs.ts_nstokes(nstokes_);
 
+  // Convergence tolerance of the eigenvalue iteration (ASYMTX). The 1e-20 that the base class
+  // sets is below double precision round off, and for some layers the iteration then has no
+  // stopping point: with 3 Stokes elements VLIDORT fails with "eigenvalue has not converged"
+  // at a few percent of the wavenumbers in an absorbing band. 1e-12 is the value named in the
+  // VLIDORT source.
+  fcontrol_inputs.ts_asymtx_tolerance(1e-12);
+
   // The VBRDF supplement needs to know the number of Stokes parameters so
   // it computes the full polarized surface reflectance matrix. Without this
   // it defaults to zero and no surface contribution is produced.
