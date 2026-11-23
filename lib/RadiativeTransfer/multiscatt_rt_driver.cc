@@ -9,6 +9,14 @@
 using namespace FullPhysics;
 using namespace blitz;
 
+namespace {
+// Largest single scattering albedo given to the RT. LIDORT rejects an input albedo above
+// 1 - OMEGA_SMALLNUM (1e-8) as too close to 1, so the limit has to be below that. It is also kept as
+// large as it can be: a smaller one discards real absorption in a weakly absorbing layer and makes
+// the Jacobians with respect to a weak absorber disagree with the radiance.
+const double SSA_LIMIT = 0.9999999;
+}
+
 #ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
@@ -422,7 +430,7 @@ void MultiScattRtDriver::setup_optical_inputs(const blitz::Array<double, 1>& od,
 
   // Single scattering albedos for all layers and threads
   Array<double, 1> omega( moptical_inputs.ts_omega_total_input() );
-  omega(rlay) = where(ssa > 0.999, 0.999999, ssa);
+  omega(rlay) = where(ssa > SSA_LIMIT, SSA_LIMIT, ssa);
 
   // This will be dependent on the RT model, VLIDORT uses the 
   // third dimension of phase function moments for the stokes dimension
@@ -548,7 +556,7 @@ void MultiScattRtDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
   l_deltau = where(od.value()(i1) != 0, od.jacobian() / od.value()(i1), 0.0);
 
   Array<double, 1> ssa_limit(ssa.rows());
-  ssa_limit = where(ssa.value() > 0.999, 0.999999, ssa.value());
+  ssa_limit = where(ssa.value() > SSA_LIMIT, SSA_LIMIT, ssa.value());
   l_omega  = where(ssa_limit(i1) != 0, ssa.jacobian() / ssa_limit(i1), 0.0);
 
   // This will be dependent on the RT model, VLIDORT uses the 

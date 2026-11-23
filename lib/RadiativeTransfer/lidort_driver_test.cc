@@ -702,3 +702,61 @@ BOOST_AUTO_TEST_CASE(serialization)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+// The RT drivers limit the single scattering albedo of a layer to 0.999999 when it is above 0.999.
+// A layer where the limit applies has a constant albedo to the RT, so the derivative with respect to
+// anything that changes only that albedo is zero. The Jacobian here is with respect to a gas optical
+// depth, which changes the albedo of a mostly scattering layer by a few 1e-5, and is compared with a
+// finite difference of the radiance.
+BOOST_FIXTURE_TEST_SUITE(lidort_driver_ssa_limit, GlobalFixture)
+
+BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
+{
+  LidortDriverLambertianFixture t;
+  t.nlayer = 2;
+  t.heights.resize(t.nlayer + 1);
+  t.heights = 100.0, 50.0, 0.0;
+  t.pf.resize(t.nmoms, t.nlayer, 1, 1);
+  t.pf = 0.0;
+  t.pf(0, Range::all(), 0) = 1.0;
+  t.pf(2, Range::all(), 0) = 0.5;
+  t.sza = 50.0; t.zen = 20.0; t.azm = 40.0;
+  double taur = 0.2, taug = 1.0e-4;
+  double pert = 1.0e-5;
+  auto radiance = [&](double g) {
+    Array<double, 1> od(t.nlayer), ssa(t.nlayer);
+    od = taur + g;
+    for(int i = 0; i < t.nlayer; ++i)
+      ssa(i) = taur / od(i);
+    Array<double, 1> sp(1);
+    sp = 0.1;
+    return t.lidort_driver->reflectance_calculate(t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, sp,
+                                                  od, ssa, t.pf.value())(0);
+  };
+  // the layer albedo is 0.9995 here, above the 0.999 limit
+  BOOST_CHECK(taur / (taur + taug) > 0.999);
+  ArrayAd<double, 1> od(t.nlayer, 1), ssa(t.nlayer, 1), surf(1, 1);
+  od.value() = taur + taug;
+  od.jacobian() = 1.0;                                    // d od / d taug
+  for(int i = 0; i < t.nlayer; ++i) {
+    ssa.value()(i) = taur / od.value()(i);
+    ssa.jacobian()(i, 0) = -taur / (od.value()(i) * od.value()(i));     // d ssa / d taug
+  }
+  ArrayAd<double, 3> pf(t.pf);
+  pf.jacobian() = 0.0;
+  surf.value() = 0.1;
+  surf.jacobian() = 0.0;
+  Array<double, 1> refl;
+  Array<double, 3> jac_atm;
+  Array<double, 2> jac_surf_param, jac_atm_temp;
+  Array<double, 1> jac_surf_temp;
+  t.lidort_driver->reflectance_and_jacobian_calculate(t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surf,
+                                                      od, ssa, pf, refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
+  double fd = (radiance(taug + pert) - radiance(taug - pert)) / (2 * pert);
+  // the derivative per layer summed over layers is the derivative of the radiance with respect to
+  // a gas optical depth that is the same in both layers
+  double analytic = jac_atm(0, 0, 0) + jac_atm(0, 1, 0);
+  BOOST_CHECK_CLOSE(analytic, fd, 1.0);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
