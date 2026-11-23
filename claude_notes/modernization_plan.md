@@ -511,6 +511,22 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      supplement's env target, which recreates the env), then reinstall framework from the build directories
      (`ninja install` after a full rebuild: the `vlidort_interface_*.F90` objects, and any conda
      `refractor-framework` files the env update put back, AGENTS.md), and run the thermal tests above.
+   * **The packages are stale again: second `rifle` merge (2026-11-23).** `rifle` at `d6c5a4b7` (PRs #122
+     to #126) was merged into `develop_2_0`. PR #122 (`df9c3adf`, Ross-thick / Li-sparse ground) changes the
+     vendored Fortran of all three RT packages: new scaled RTLS kernels in `thirdparty/lidort-3.8/sup/brdf`
+     and `thirdparty/vlidort-2.8/vsup/vbrdf`, new `ROSSTHICK_SCALED_IDX` = 20 and `LISPARSE_SCALED_IDX` = 21
+     with `MAXBRDF_IDX` raised to 21 in both `*_pars.f90.in` (so in the `.mod` files, and framework's
+     `*_interface_*.F90` must be recompiled), and the 2stream BRDF kernels and supplement. So this time
+     **`lidort-twostream` needs a rebuild too**, besides `lidort` and `vlidort`, and v1.12.0 no longer has
+     the current `thirdparty/`. The tests that came with it (`ross_li_driver_test.cc`,
+     `ground_ross_li_test.cc`, `python/test/ground_ross_li_test.py`, the new cases in
+     `twostream_driver_test.cc` and `vlidort_driver_test.cc`) are expected to fail against the packages.
+     **While `rifle` keeps changing `thirdparty/`, don't rebuild the packages for each merge.** For
+     development, the build directories build the three libraries from `thirdparty/` instead
+     (`-DBUILD_LIDORT=ON -DBUILD_VLIDORT=ON -DBUILD_TWOSTREAM=ON`, which `thirdparty/CMakeLists.txt`
+     already supports). Once the changes settle, set the recipes' `tag` to a framework release that has
+     them, raise the build numbers (all three recipes; `lidort-twostream` is still at `rev: 86cbfaac`),
+     rebuild into the channel, `make update-lock`, and drop the `BUILD_*` flags again.
 3. **C++23.** `CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_EXTENSIONS OFF`.
    * **First, before the switch:** record step 8's numerical baseline (radiances and Jacobians of each
      configuration fixture) in the Release and `ReleaseFast` builds, so there is a "before" to compare.
