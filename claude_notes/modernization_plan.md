@@ -1,14 +1,16 @@
 # ReFRACtor framework: modernization plan
 
-**Date:** 2026-11-10, last revised 2026-11-23. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
-**Status:** plan, with the maintainer's answers of 2026-11-10 and 2026-11-12 applied (§0), synced once with
-geocal and reviewed twice by fresh sessions (§13). **No code has been changed by this plan.** The `rifle` merge
-brought in the thermal RT fixes, which change the vendored LIDORT and VLIDORT Fortran. **The `lidort` and
-`vlidort` conda packages have been rebuilt with them in the supplement (2026-11-22); what is left is updating
-`muses-env` from the lock and rebuilding framework** (F0 step 2, §8).
-geocal finishes first; this plan is updated from what geocal finds (§13 says what to re-read). §12 lists the
-questions still open. Work starts with the short pre-FT slice of F0 (FT0) and then Phase FT, when the maintainer
-says so.
+**Date:** 2026-11-10, last revised 2026-11-24. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
+**Status (2026-11-24):** plan, with the maintainer's answers applied (§0), synced with geocal and the skeleton
+three times (§13; the latest, §13.6, on 2026-11-24) and reviewed twice by fresh sessions. **No library code has
+been changed by this plan.** The first FT0 item is done: framework has **its own development environment**,
+`env/` here, separate from `muses-env` (§0, 2026-11-24; progress log). It has the rebuilt `lidort` and `vlidort`
+packages (the `rifle` thermal fixes) and FT0's tools. **Those packages are older than `thirdparty/` since the
+second `rifle` merge (2026-11-23, Ross-Li BRDF; F0 step 2):** the supplement's build directories build the three
+RT libraries from `thirdparty/` for now, and `env/`'s builds, made before that merge came in, don't yet.
+**Nothing else starts yet** (maintainer,
+2026-11-24): the plan is being updated, and there is at least one more pass through geocal's notes (§13) before
+the rest of FT0 and then Phase FT start, when the maintainer says so. §12 lists the questions still open. The record of what was done is `modernization_progress_log.md`.
 **The skeleton's prototypes are done (2026-11-23)**, all but P9, which waits for F6 here: §11 has the
 results, and the steps they feed (FT0, F0 steps 4, 5 and 9, F1 steps 5 and 8, F5 steps 0, 2, 4, 6a and 11, §6.4,
 §6.5, §6.8, §7.1, §8, §9, §16.4) each have a paragraph dated 2026-11-23.
@@ -33,6 +35,26 @@ Companion documents:
   finished step did and found; split from the plan on 2026-11-12), `test_expansion_plan.md` (Phase T),
   `test_expansion_notes.md`.
 
+## Current state and open items (2026-11-24)
+
+**Done:** the framework development environment (FT0, first item): `env/Makefile`, `env/linux/pixi.toml` and
+its lock, environment `../framework-build/pixi-env`, Debug build `../framework-build/build-debug`: C++ unit
+tests 199 of 199 suites, python tests 109 passed and 17 skipped, the thermal tests among them (progress log,
+2026-11-24). The bug list (in the log) has two rows.
+
+**Next:** another pass through geocal's notes (§13), then the rest of FT0 (§5) when the maintainer says work
+starts (2026-11-24: wait).
+
+**Open, each with its owner:**
+
+| Item | Owner |
+|---|---|
+| Bug 1: `distutils` in `bindings/python/CMakeLists.txt` (worked around with `setuptools` in the environment) | FT0 (a one-line `sysconfig` fix; the work-around stays until then) |
+| Bug 2: `ninja install`'s `pip install` takes packages from PyPI (`future`, `nlopt`, `progressbar33`) and an isolated build backend, outside the lock | FT0: `--no-deps --no-build-isolation` (the skeleton's form) and the packages framework really needs in `env/linux`; check `setup.py`'s list against the imports (`nlopt` is optional, `future` and `progressbar33` probably unused) |
+| `FindVlidort` doesn't check for the `.mod` files | FT0 |
+| The supplement's `build_conda*.txt` and `muses-env` are no longer framework's development path; the supplement still builds framework that way for MUSES (`BUILD_FRAMEWORK=yes`) | Nothing to do now; F0 step 2 says what changes there |
+| `env/linux` to the newest packages (python 3.14) and the current contents to a minimums environment, as geocal did (§0, 2026-11-24) | FT0, the environment item, when work starts |
+
 ## 0. Decisions from the maintainer (2026-11-10, tenth round 2026-11-12)
 
 | Topic | Decision |
@@ -49,6 +71,11 @@ Companion documents:
 | Test goals (fourth round) | Start from geocal's targets. Judge how reasonable they are for framework once into FT, and propose changes with numbers |
 | CI (fourth round) | **Out of scope.** JPL has a CI that works through refractor-build-supplement and will be used. During development the tests are run by hand. The `ci_local.sh` in this plan is only a script for that hand run; no workflow is added |
 | Extra environments (fourth round) | Under `env/` in this repository, as geocal does |
+| Development environment (2026-11-24) | **framework builds get their own environment, separate from `muses-env`**: `env/linux/pixi.toml` and its lock here, made by `env/Makefile` (geocal's pattern) into `../framework-build/pixi-env`, CMake build directories `../framework-build/build-<type>` installing into it. The RT packages come from the supplement's channel; nothing from the MUSES stack, so no conda `refractor-framework` package to fight `ninja install`. Tools are added there, not to the supplement's lock (supersedes FT0's and F0 step 2's "through the supplement's `make update-lock`"; §8). gcc 16 and Boost 1.92 as the supplement's `variants.yaml`; python 3.13 for now; **changed the same day, below: the default moves to the newest packages and a minimums environment is added**, as geocal has. conda-forge packages from the last week are left out (`exclude-newer`, conda-forge only) |
+| A bug-finding phase (2026-11-24, Q26) | **Yes:** Phase FB (§5), modeled on geocal's Phase 10 and the skeleton's kit. Its cheap steps after FT and again after F5, by a session that didn't write the code, finding only; fix plans and backports after it |
+| When work starts (2026-11-24, Q28) | **Wait.** The plan is being updated now; there is at least one more pass through geocal's notes before anything is started |
+| Hardening flags in release builds (2026-11-24, Q27) | **Measure, as geocal did** (its Phase 7a.4), before deciding: F0 step 4a. It will probably reach geocal's conclusion (`_GLIBCXX_ASSERTIONS` in every build, not `-fhardened`), but that has to be checked on framework's code |
+| Environments (2026-11-24, Q29) | **As geocal:** `env/linux` is the default on the newest packages the supplement's RT packages allow (python 3.14 if framework's dependencies have it), locked; **a minimums environment** (`env/minimums`: gcc 16, python 3.13, Boost 1.92, locked) built and tested by `check_all.sh` like the default; the canary `env/newest`, not locked. Supersedes "no separate minimums build" (§2, F0 step 2) |
 | `thirdparty/` and building without conda (fifth round, 2026-11-10) | **Leave `thirdparty/` in place.** A build outside conda is desirable but, like Lua, not maintained actively: keep the pieces so they can be brought up to date when needed. No testing of it; just check it isn't stale (F0) |
 | Old build files (fifth round) | **Remove** `environment.yml`, `Dockerfile`, `configure.sh`, `python.sh`, `requirements.txt` and `conda_recipe/` |
 | `claude_notes/*.html` | Generated by emacs for display. The `.md` is the authority; the `.html` may be out of date and is ignored by git and by agents (`AGENTS.md`, `.gitignore`) |
@@ -145,7 +172,7 @@ starting point; any of them can be reopened if framework's case differs (Lua alr
 | Topic | Decision |
 |---|---|
 | Language | C++23. **Changed for framework (§0): gcc 16 is the minimum** (the skeleton and geocal use gcc 14), so `std::mdspan` and range formatting are allowed. The shared rules files stay written for gcc 14, since the other two use them |
-| Minimums | gcc 16, python 3.13 (the nanobind rules need `Py_IsFinalizing`), Boost at whatever the supplement's lock has when F0 starts (1.92 today). The locked environment is the minimum, so there is no separate minimums build; an unpinned newest-toolchain canary stays |
+| Minimums | gcc 16, python 3.13 (the nanobind rules need `Py_IsFinalizing`), Boost at whatever the supplement's lock has when F0 starts (1.92 today). **Changed 2026-11-24 (§0):** a locked minimums environment, `env/minimums` (gcc 16, python 3.13, Boost 1.92), beside the default on the newest packages, as geocal's `env/gcc14`; an unpinned newest-toolchain canary stays |
 | Smart pointers | `std::shared_ptr`; no `boost::shared_ptr` support kept; the SWIG layer is not ported, so **the Python bindings are broken from the pointer conversion until nanobind lands** |
 | Bindings | nanobind, hand-maintained after a one-time conversion from the `.i` files; Python API changes are accepted and recorded |
 | `GenericObject`, `Printable`, virtual inheritance | Kept. `GenericObject : std::enable_shared_from_this<GenericObject>`; forked `shared_ptr` caster and type registry from the rules library |
@@ -225,6 +252,7 @@ Read from the copy installed in `../muses-env` (`refractor/muses`, `muses_py_fm`
 | **F6** | `mdspan` at the C and Fortran boundaries and at narrow data interfaces | nanobind | additive |
 | **F7** | Python package: typing, lint, stubs; the wheel target | nanobind | small |
 | *Review 3* | Boundaries: I/O errors, environments, copies, imports | | |
+| *FB* | Finding the remaining bugs: cheap steps after FT and again after F5 (decided 2026-11-24) | | |
 | **F8** | Later and optional | | |
 | **After** | Look at refractor-muses (end of §5) | | |
 
@@ -286,15 +314,21 @@ sessions, split among subagents in worktrees. Nobody knows framework's numbers y
 **FT0. Fix what blocks measuring.**
 
 * **The pre-FT slice of F0**, done here because FT can't run without it:
-  * the environment additions of F0 step 2 (`gcovr`, `pytest-cov`, `clang-tools`, through the supplement's
-    `make update-lock`);
-  * the VLIDORT fix of F0 step 2: at least `FindVlidort` refusing a library without its `.mod` files, better
-    the `vlidort` package. Without it only the first build directory made in an environment builds: on
-    2026-11-10 the Release directory failed this way after the Debug one had installed, and the coverage
-    build is one more new directory;
-  * the `REFRACTOR_COVERAGE` option of F0 step 4 (FT1), copied from the skeleton's CMake build, which has it
-    since 2026-11-23 (its P4: `SKELETON_COVERAGE` and a `coverage` target with the `gcovr` filters; the
-    sanitizer option is there too);
+  * ~~the environment additions of F0 step 2 (`gcovr`, `pytest-cov`, `clang-tools`)~~ **Done 2026-11-24** in
+    framework's own environment, `env/linux` (§0; progress log), not in the supplement's lock;
+  * the VLIDORT fix of F0 step 2: the `vlidort` package is in `env/linux` and found by `FindVlidort`
+    (2026-11-24). Left: `FindVlidort` refusing a library without its `.mod` files. Without it only the first
+    build directory made in an environment that builds VLIDORT from `thirdparty/` builds: on 2026-11-10 the
+    Release directory failed this way after the Debug one had installed, and the coverage build is one more
+    new directory. This matters again since 2026-11-23, while the RT libraries are built from `thirdparty/`
+    (F0 step 2);
+  * bug 1 (`distutils`, found while making the environment): `sysconfig` in `bindings/python/CMakeLists.txt`;
+    then `setuptools` can leave `env/linux` unless `setup.py` still needs it (F1 step 12 replaces it);
+  * the `REFRACTOR_COVERAGE` option of F0 step 4 (FT1), from the skeleton's CMake build: **its P4 is done**
+    (2026-11-23: `SKELETON_SANITIZERS`, `SKELETON_COVERAGE` with a `coverage` target, `SKELETON_WERROR`, Debug
+    `-DBZ_DEBUG`/`-Og`, `ci_local.sh` `cmake-asan`), so copy it (§13.6). Its other finding, conda-forge's
+    `blitz.pc` putting `-DNDEBUG -O2` on every compile line, doesn't reach framework: `FindBlitz.cmake` uses
+    `find_library`, not pkg-config, and the 2026-11-24 Debug `build.ninja` has no `-DNDEBUG`;
   * the `REFRACTOR_SANITIZERS` option of F0 step 4 (§0, eleventh round), with geocal's LeakSanitizer
     suppression for the leak Boost has when an archive fails to load (`script/lsan.supp` there). Check the
     flags are on the compile lines. The sanitizer build is run by hand: once on the baseline, and at FT8.
@@ -450,12 +484,17 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      made the job run only on the JPL server.
    * Take the sqlite shelve `FutureWarning` from the skeleton's `cxx_shelve.py.sample` and list framework's `.db`
      uses (`python/test/swig_shelve_test.py` is the only one found so far).
-2. **Environment.** (The package additions and the VLIDORT fix are done before FT, see FT0.) Recreate the build
-   environment from the supplement's committed lock, so the baseline matches what the files describe. Add to the supplement (`linux/pixi.toml`, then `make update-lock`, then
-   `touch ../muses-env`; and `muses-package/refractor-development-tools/recipe.yaml`): `clang-tools`, `gcovr`,
-   `pytest-cov` now; `nanobind` in F5 (no `mdspan` package: `std::mdspan`, §7). Keep SWIG and doxygen until F5.
-   * **No minimums environment** (§0): the supplement's lock, gcc 16, is the floor. Keep **a canary** (newest of
-     everything, unpinned, reported but not blocking), under `env/` here (§0).
+2. **Environment.** (The package additions and the VLIDORT fix are done before FT, see FT0.) framework's own
+   environment, `env/linux` (§0, 2026-11-24), is where packages are added: `nanobind` in F5 (no `mdspan`
+   package: `std::mdspan`, §7), `fparser` in F1, `scikit-build-core` in F5 step 6a. Keep SWIG and doxygen until
+   F5. The supplement's `refractor-development-tools` recipe and lock change only where the conda
+   `refractor-framework` package's own build needs it (§8).
+   * **Three environments, as geocal** (§0, 2026-11-24; done in FT0's environment item): `env/linux`, the
+     default, locked, on the newest packages the RT packages allow (python 3.14 if `netcdf4`, `h5py`,
+     `statsmodels` and the rest have it; if one doesn't, record which and stay on 3.13 until it does);
+     `env/minimums`, locked, today's `env/linux` (gcc 16, python 3.13, Boost 1.92), a configuration of
+     `check_all.sh` like the default; and **a canary**, `env/newest` (no lock, so `env/Makefile` always solves
+     it; reported but not blocking). The gcc floor stays 16 in all three.
    * **A Lua compile check** (§15.6): its own environment or build directory with Lua and luabind (the recipe in
      `conda_recipe/luabind` moves to the supplement (§0; it is an old-style `meta.yaml` with `build.sh`, the
      supplement's recipes are `recipe.yaml`, so it is converted on the way); or the vendored build repaired; or luabind built by hand as the probe
@@ -511,11 +550,9 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      refractor-build-supplement set both recipes to `tag: v1.12.0` (which contains every `rifle` commit, and
      whose `thirdparty/` is the same as `develop_2_0`'s), raised the builds to `lidort-3.8-hd085216_4` and
      `vlidort-2.8.3-hd085216_1`, put both in `muses-conda-channel`, and updated `linux/pixi.lock` to them.
-     The new `vlidort_pars_m.mod` has `MAX_SURFACEWFS` = 7. **Left to do, deferred until geocal is
-     finished:** `muses-env` still has builds 3 and 0, so bring it up to the lock (`pixi install`, or the
-     supplement's env target, which recreates the env), then reinstall framework from the build directories
-     (`ninja install` after a full rebuild: the `vlidort_interface_*.F90` objects, and any conda
-     `refractor-framework` files the env update put back, AGENTS.md), and run the thermal tests above.
+     The new `vlidort_pars_m.mod` has `MAX_SURFACEWFS` = 7. `muses-env` was brought up to the lock on
+     2026-11-22 (checked 2026-11-24), and framework's own `env/linux` has the same builds (2026-11-24). **Left:**
+     run the thermal tests above in `env/linux`'s build (FT0's baseline run).
    * **The packages are stale again: second `rifle` merge (2026-11-23).** `rifle` at `d6c5a4b7` (PRs #122
      to #126) was merged into `develop_2_0`. PR #122 (`df9c3adf`, Ross-thick / Li-sparse ground) changes the
      vendored Fortran of all three RT packages: new scaled RTLS kernels in `thirdparty/lidort-3.8/sup/brdf`
@@ -553,6 +590,11 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      whether it touches `thirdparty/` when it comes. So `thirdparty/` is settled for now: the package
      rebuild above (all three recipes, at a framework commit with `83ff05fd`) can go ahead, and the
      `BUILD_*` flags can then come out of the supplement.
+     **`env/` (noted at the merge of `rifle2`, 2026-11-24):** `env/linux` was made on `rifle` from a commit
+     before this second merge, so it has the same stale packages, and `make -C env configure` points the
+     build at them (`-DLIDORT_DIR` etc., no `BUILD_*` flags). Its test counts in "Current state" are from
+     before the Ross-Li tests came in. Until the packages are rebuilt, configure with
+     `CMAKE_EXTRA="-DBUILD_LIDORT=ON -DBUILD_VLIDORT=ON -DBUILD_TWOSTREAM=ON"` (not yet tried in `env/`).
 3. **C++23.** `CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_EXTENSIONS OFF`.
    * **First, before the switch:** record step 8's numerical baseline (radiances and Jacobians of each
      configuration fixture) in the Release and `ReleaseFast` builds, so there is a "before" to compare.
@@ -584,7 +626,7 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
 4. **CMake baseline.** Raise `cmake_minimum_required` (the skeleton uses 3.27), export
    `compile_commands.json`, drop the forced compiler IDs, and add options: `REFRACTOR_SANITIZERS`
    and `REFRACTOR_COVERAGE` (both already added before FT, FT0; for the sanitizers, ASan and UBSan, with
-   `-DBZ_DEBUG` dropped under UBSan as the skeleton does), `REFRACTOR_WERROR`, and `-D_GLIBCXX_ASSERTIONS` in Debug. Check what a
+   `-DBZ_DEBUG` dropped under UBSan as the skeleton does), `REFRACTOR_WERROR`, and `-D_GLIBCXX_ASSERTIONS` in Debug (in Release too if step 4a says so). Check what a
    Debug build really gets: in geocal, conda's activation left `-DNDEBUG` in `CPPFLAGS`. Here the flags come from
    `DEBUG_CXXFLAGS` and the build log shows `-DBZ_DEBUG`; confirm there is no `-DNDEBUG`. Deeper CMake cleanup
    is F1 step 9. **The skeleton's CMake reference build has these options now (its P4, 2026-11-23): copy
@@ -601,6 +643,26 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    * a sanitized shared library linked by CMake has `libasan.so` as `NEEDED` (libtool leaves it out), so a
      program linking it needs the sanitizer flags too: the SDK consumer test passes them through. The first sanitizer run (FT0) is expected to find things: geocal's found leaks, a signed overflow, and
    constructors that left image pixels uninitialized, which had put leftover memory into two golden archives.
+4a. **Hardening flags, measured** (§0, 2026-11-24; geocal's Phase 7a.4, log 2026-11-20, and its §10 open item
+   19 for the table). Decide from numbers, not from geocal's result.
+   * *What is on already:* read the environment's release flags (geocal's had `-D_FORTIFY_SOURCE=2` and
+     `-fstack-protector-strong`; conda's sysroot is glibc 2.28, so `_FORTIFY_SOURCE=3` and `-fhardened`'s
+     fortify are level 2; check with `-dM`). The Fortran in this build (the interface `.F90` files, first order
+     and anything else from `thirdparty/`) gets its own flags; the RT libraries from conda are not rebuilt.
+   * *Four Release builds* (gcc 16, each installed into its own prefix, scripts kept with the log): `base`
+     (the environment's flags), `assert` (`-D_GLIBCXX_ASSERTIONS`), `hardened` (`-fhardened`, the environment's
+     `_FORTIFY_SOURCE` removed) and `hardrest` (`-ftrivial-auto-var-init=zero -fstack-clash-protection
+     -fcf-protection=full`: `-fhardened`'s options the environment lacks, without the assertions). Each builds
+     with no new warnings and passes the tests.
+   * *Measured* round robin, 10 rounds, on an idle machine: `test_all` serial wall time; the timing tests
+     (`L2_FP_TIMING_CHECK`); and one or two real workloads that spend their time in framework's C++ and the RT
+     codes, e.g. a full forward model with Jacobians and one retrieval from `test/full/`, fixed inputs, checking
+     the results are the same in every run. Medians and spread for each against `base`.
+   * *Decide:* `_GLIBCXX_ASSERTIONS` in every build if its cost is within the noise (geocal: +0.3%, sd 0.8%);
+     `-fhardened` only if its cost is acceptable (geocal: 1 to 1.5%, not taken). The decision goes into §0,
+     the flag into `CMakeLists.txt` (a cache option so it can be turned off), a release note. An abort from an
+     assertion in any test is a bug-list row. Run it after the C++23 switch (step 3), so the code measured is
+     the code that ships.
 5. **Checking tools**, adapted from the skeleton and geocal:
    * `script/check_all.sh`: build, warnings against a recorded baseline, tests, golden check, format check,
      lint; one summary. It starts from a baseline of warnings and lint findings and fails only on new ones;
@@ -773,6 +835,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
     already converted to `std::shared_ptr` and nanobind.
 
 ### Phase F1: cleanup and hygiene
+
+**From the 2026-11-24 sync:** the §13.6 rows marked F1 apply to this phase.
 
 1. **Lua stays, compile only** (§0, §15.6). What F1 does for it: make `vlidort_rt.cc` compile with Lua on (the
    one file that doesn't), by fixing its registration if that is quick and by commenting the constructor out of
@@ -1272,6 +1336,8 @@ from the prefix first.
 
 ### Phase F5: nanobind
 
+**From the 2026-11-24 sync:** the §13.6 rows marked F5 apply to this phase.
+
 Details of the design are in §6. Steps:
 
 0. **Rehearsal, before F4 starts.** On a throwaway branch that is never merged: run the pointer script (it is repeatable), copy the
@@ -1477,6 +1543,8 @@ after the bindings (F5 step 2a) and keep the plain headers: they are generated e
 
 ### Phase F7: Python package
 
+**From the 2026-11-24 sync:** the §13.6 rows marked F7 apply to this phase.
+
 Type hints and `mypy` against the generated stubs, `ruff check` and `ruff format`, `__all__` in place of the
 `exec("from .%s import *")` loop in `__init__.py`, the sqlite shelve removed once nothing uses it. How the
 Python tests run stays as it is (§0): against the installed package, no editable install.
@@ -1528,6 +1596,34 @@ out of the wheel.
 The boundaries: I/O errors, the environments actually built (the lock, the canary, the Lua compile check), copied files against their
 sources, star imports, the conda package built by the supplement's recipe and tested in a fresh environment,
 the pip install in a fresh environment, the SDK consumer test and the wheel in a bare container (§16).
+
+### Phase FB: finding the remaining bugs
+
+**Decided 2026-11-24 (§0, Q26).** From geocal's §11.1 (2026-11-19), where the maintainer called bug finding one of the most valuable
+parts of geocal's modernization. geocal's reviews each found bugs the one before had missed, and most were found
+by probes, not by reading or by clang-tidy (its wide clang-tidy and analyzer runs found nothing in either pass).
+Its Phase 10 (`../geocal-repo/claude_notes/bug_finding_plan.md`, findings in `bug_hunt_findings.md`) found 30
+findings in its cheap steps, 2 of them regressions.
+
+* **The kit:** the skeleton's `script/bug_hunt/` (P11, 2026-11-21), geocal's probes made project independent,
+  each tool tested on a planted bug. Copy it, change `env.sh` and `factory_table.py`, and run the planted bugs
+  first. Its factory prints the classes it has no object for: geocal's first probe run reported "clean" with
+  real objects for only 174 of 356 classes. framework's serialized configuration fixtures are the obvious
+  source of objects.
+* **When:** its cheap steps (geocal's F0 to F2, F6, F10: the kit, the existing tests under the sanitizer build,
+  valgrind and a decimal-comma locale, the static tools not yet run, the API compared by script, a check that
+  the expected values have recorded reasons) once after FT8, before F0 step 9 sizes the fixes, so old bugs are
+  told apart from regressions; then again after F5, when the bindings are new.
+* **How:** finding only; a fix plan after it (geocal's `bug_hunt_fix_plan_1.md`) with the findings first as
+  strict `xfail` tests, and backports chosen from it. Run by a session that didn't write the code. Each finding
+  gets a row in the bug list.
+* **What geocal's probes found that framework is likely to have too:** an object holding a C++ reference to
+  another after python drops the owner (fix: hold `owner = x.weak_from_this().lock()`, not `nb::keep_alive`);
+  a numpy view of memory Blitz doesn't own (`neverDeleteData`) outliving the object (framework passes Fortran
+  buffers); numbers written or read in the stream's locale; unchecked sizes and indexes read from files; a
+  load that throws leaking the half-made object (Boost's; accepted in `lsan.supp`).
+* **refractor-muses** gets the same treatment as its own piece of work outside this plan (geocal §11.1): python
+  only, so the typed-argument and old-against-new probes, mypy over its scripts, generated input.
 
 ### Phase F8: later and optional
 
@@ -1973,11 +2069,11 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 
 | When | Change |
 |---|---|
-| Before FT (FT0) | `linux/pixi.toml` and lock (`make update-lock`, then `touch ../muses-env`): `clang-tools`, `gcovr`, `pytest-cov`. `refractor-development-tools` recipe: the same |
+| Before FT (FT0) | ~~`linux/pixi.toml` and lock: `clang-tools`, `gcovr`, `pytest-cov`~~ Not needed: they are in framework's own `env/linux` (2026-11-24, §0). The rows below that add a development tool to the supplement's `linux/pixi.toml` (`fparser`, `scikit-build-core`, `auditwheel`) now mean `env/linux` here; the recipe rows stand |
 | F0 | `support_files/build_conda*.txt`: `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`; new files for the sanitizer and coverage builds if they are driven from the supplement |
 | F0 | The recipe: drop the `pytest <8.2` pin once FT0 fixes the test support |
 | Before FT (FT0), at least the `FindVlidort` check | **A `vlidort` package** (not `muses-vlidort`, which stays as it is), built like `muses-package/lidort` (library and `.mod` files), added to the framework recipe's host and run requirements and to `linux/pixi.toml`; `-DVLIDORT_DIR=$PREFIX` in the recipe and in `support_files/build_conda*.txt`. Today VLIDORT is built from framework's `thirdparty/` |
-| Before FT (FT0), so the baseline is measured with the fixes | **Rebuild `lidort` and `vlidort`** for the `rifle` thermal fixes (F0 step 2). **Done 2026-11-22** (supplement `cf4df6f`, `1fd1dff`): both recipes at `tag: v1.12.0`, `lidort` build 4 and `vlidort` build 1 in the channel and the lock. Left: update `muses-env` to the lock, rebuild and reinstall framework |
+| Before FT (FT0), so the baseline is measured with the fixes | **Rebuild `lidort` and `vlidort`** for the `rifle` thermal fixes (F0 step 2). **Done 2026-11-22** (supplement `cf4df6f`, `1fd1dff`): both recipes at `tag: v1.12.0`, `lidort` build 4 and `vlidort` build 1 in the channel and the lock. `muses-env` is at the lock (checked 2026-11-24: `lidort` build 4, `vlidort` build 1, installed 2026-11-22), and `env/linux` has the same builds |
 | F1 | `linux/pixi.toml` and lock, and the `refractor-development-tools` recipe: `fparser` (0.2.5 or later; from conda-forge if it is there, else PyPI) and `jinja2` (already in the environment), for the RT interface generator (F1 step 2a). Needed to regenerate and to run `check_all.sh`, not to build |
 | F0 | A `luabind` recipe, moved from framework's `conda_recipe/luabind` and converted to `recipe.yaml`; used only by the Lua compile-check environment. **Done** (supplement `5fbdd42`, `255d336`; `luabind-0.92-h07d0ec3_0` in the channel, deliberately not in the lock) |
 | F0 | Lua: nothing in the released package (§0). Remove `-DLUABIND_ROOT_DIR=$PREFIX` from the recipe, which names a luabind the package never had. The Lua compile check's environment is separate (a `luabind` package in the channel is one way to make it, not required) |
@@ -2163,6 +2259,11 @@ goes in C++; the rule is "C++ for performance where needed" (was Q23).
 probably supported beside the pip and conda form, as a second target, late in the plan (F7); the SDK is
 inside the Python package, on by default, found by downstream CMake through the package.
 
+**Answered 2026-11-24** (recorded in §0): a bug-finding phase, FB (Q26); wait, with at least one more pass
+through geocal's notes before anything starts (Q28); the hardening flags measured here as geocal did, F0 step
+4a (Q27); the environments as geocal's, a default on the newest packages and a locked minimums environment
+(Q29).
+
 **Still open.** Each needs an answer from the maintainer, or a measurement the plan names. None blocks FT.
 
 * **Q24 (for the end of F7).** With both forms built and tested: keep the conda package and the wheel, or
@@ -2246,8 +2347,8 @@ geocal's maintainer made the same day, item 1 follows what geocal's work found o
    of changes to the plan itself.
 
 Not taken from geocal, on purpose: "all bug fixes are backported" (framework's backports are chosen from the
-bug list, §0); the build without Boost.Serialization (dropped here, §0); the minimums build (gcc 16 is the
-floor); writing the F0 fixes in the maintenance branch's language level (a backport here is a C++14 re-write
+bug list, §0); the build without Boost.Serialization (dropped here, §0); ~~the minimums build (gcc 16 is the
+floor)~~ taken after all on 2026-11-24 (§0: `env/minimums`, gcc 16 with python 3.13); writing the F0 fixes in the maintenance branch's language level (a backport here is a C++14 re-write
 either way, and only if chosen).
 
 ### 13.2 Review of the sync (2026-11-12)
@@ -2373,6 +2474,47 @@ nanobind code had only run with gcc 14.
    framework does not. §4 changed to say so.
 3. **The plan review at each phase end stays**, given what it found in geocal.
 
+### 13.6 Sync of 2026-11-24 (geocal and the skeleton)
+
+geocal on that day (`3b384675`, 2026-11-23): Phase 6 (nanobind) done with review pass 2, its re-review and
+three rifle runs (tag `nanobind-1`, 2026-11-19); Phase 10's cheap steps and fix batches 1 to 2c (findings 1 to
+30); Phase 7a (GDAL RAII, FFTW to pocketfft, `read_ptr` to `read_into`, `_GLIBCXX_ASSERTIONS` in release
+builds); Phase 8 (threading) under way. Read: §11.1 rows dated after 2026-11-16, the log from 2026-11-16 to
+2026-11-24, `bug_finding_plan.md`. The skeleton (`743eba8`, 2026-11-23): `framework_prototype_plan.md` is done
+except P9 (waits for F6): P0 to P8, P10, P11 and the 300-file measurement; read its §6 log and the 2026-11-23 rows
+of `implementation_plan.md` §0 "Notes for geocal (and framework)".
+
+**Changed in this plan:** the header and "Current state"; §0 (the development environment); FT0 (environment
+done, the skeleton's CMake options exist, `blitz.pc` checked); F0 step 2 and §8 (tools go in `env/linux`); Phase
+FB proposed; Q26 to Q29; a pointer at the start of F1, F5 and F7 to the rows below.
+
+| For | Finding (where) | What framework does |
+|---|---|---|
+| FT0, F0 step 4 | Skeleton P4: CMake `SKELETON_SANITIZERS`, `SKELETON_COVERAGE` + `coverage` target, `SKELETON_WERROR`; a sanitized shared library from CMake has `libasan.so` as `NEEDED`, so programs linking it need the flags too | Copy the options as `REFRACTOR_*` (FT0 has the first two) |
+| FT0 | geocal's `coverage.sh` after `2909b55c`: its clean-up of objects with no source also looked only in the source tree and deleted a generated source's `.gcno` | Take it from `2909b55c` or later (FT0 said `ee8cc081`); framework's SWIG wrappers are generated in the build tree |
+| FT0, FB | The skeleton's `ci_local.sh` `locale` configuration: rifle's RHEL 8 has `de_DE.utf8` but `localedef` can't build it (no charmap sources), and `\|\| test -d` hid that; it now uses the system's locale when there is one and checks it works. geocal's locale test skips when `localedef` exits above 1 | framework runs on rifle: use the installed locale; geocal finding 25: write archives and `Exception` text in the classic locale (`serialize_function.cc`, `Exception << 2.5`) |
+| FT3(d), F5 | Skeleton P8: `metaclass=abc.ABCMeta` on a subclass of a bound class, a python mixin as a second base, deep copy and pickle of a subclass holding C++ objects, as contract tests (`python_contracts_test.py`); **a subclass's own `__getstate__`/`__setstate__` were ignored by director serialization** (fixed in `_nanobind_support.py` and `director_load`) | FT6's contract suite has the same cases; refractor-muses' observation classes define `__getstate__`, so FT6 tests it under SWIG and F5 keeps it |
+| F0 step 6 | Skeleton P2: framework's per-rank Blitz archives are byte for byte the skeleton's; a class with a column-major member converts in its own `load()`; a project's own element types (an `AutoDerivative`) in an optional `<prefix>_blitz_serialize_types.h` | Take `blitz_array_serialize_support.{h,cc}.sample` with the rules copy (F5 step 1); golden files need no change |
+| F1 step 5 | Skeleton P1: its `.clang-tidy` now has geocal's general settings, and its header gives the reason for each remaining difference | Take the skeleton's file (one source, the differences written there) |
+| F1 step 7 | Skeleton P3: `serialize_macros.py` with 16 tests, the friend line anywhere, `base_object<X>` with commas, `void_cast_register` to `register_serialized_base`; **dry run on framework: 644 changes in 462 files**, one hand line left (`state_mapping_basis_matrix.h:56`, a constructor between the friend line and `serialize`); `SKELETON_BASE_OBJECT`, `SKELETON_EXPORT_IMPLEMENT`, `SKELETON_SERIALIZE_INSTANTIATE` | Use the skeleton's script and `serialize_support.h.sample` as they are now |
+| F1 step 6, F0 step 9 | Skeleton P1: **`ArrayAd` breaks `std::swap` and `std::sort`** (`blitz_copy_rule_test.cc`; its copy shares the arrays) | A test here too; only deep-copy classes may be swapped or sorted. Check framework for `std::swap`/`std::sort` over `ArrayAd` |
+| F1 | geocal finding 30: comments at definitions in `.cc` files were lost from the docstrings until doxygen's input took the `.cc` files; a doc comment above an anonymous `namespace {` documents the namespace | Doxygen input with the `.cc` files from the start (F5's docstring step) |
+| F5 step 0 | Skeleton P5: **the converter runs over all 294 of framework's `.i` files** (it stopped after 34 on 2026-11-16): 99 `HAND CONVERT`, the unmarked problems down from 91 to 19 (all `ostream&` in `print`); `_derived` attributes and in/out overrides converted; frozen-output fixtures from `277b657`; `--summary`, `--dry-run`, per-file failures | The rehearsal starts from the skeleton's converter as it is; the 99 marks are the hand-work list |
+| F5 | Skeleton measurement: 300 binding files build in 70 s at `-j30` (34 min serial), 7 MB, import 0.13 s, stubgen 0.3 s; `NB_STATIC` and `NB_SHARED` the same | No split into several modules for build time or size |
+| F5 | Skeleton P6: a class-template director and directors of classes derived from an instance (`sub_state_sample_nb.cc`, the `trampoline_tag` dispatch); `Observable<shared_ptr<X>>` and `Observable<vector<...>>` (`observable_value_type`, `SKELETON_EXPORT_OBSERVER_KEY2`); virtual properties (`_v_NAME`, pure and derived); `CXX_PYTHON_RULES_NB_OVERRIDE_INOUT`; an enum used from another file and pickled; python methods on a bound class | The patterns for `%sub_state_virtual_func` (13 files), framework's observers, `_derived` attributes, the 14 enums and 18 `%pythoncode` blocks |
+| F5, §6.5 | Skeleton P7: `ArrayAdLike` family bound from one function template over the rank; `blitz::Array<AutoDerivative<double>, N>` as object arrays (7 µs and 2.5 µs per element, debug build) and `blitz::Array<std::string, N>` as lists, in/out too | Answers §12's bindings question on how they cross; the cost decides whether `ArrayAd`'s accessors return object arrays or value and gradient arrays |
+| F5 step 1 | geocal Phase 6 and the rules sync of 2026-11-21: the rules library (geocal and skeleton now the same except geocal's `DirChange`): float arrays refused for integer or `bool` parameters (a float image was truncated through an `int` overload), `exception_pickle` (a library error through a `multiprocessing` pool), `is_weak_referenceable` and `dynamic_attr` on every root class, `to_numpy` keeping `self` alive for memory Blitz doesn't own (a use after free with FFTW's buffers), `abstract_init`, `director_load` exception safe, `check_binding_names.py` (a method replaced by a property of the same name, silently) | Copy the skeleton's `cxx_python_rules/` after `743eba8`; `check_binding_names.py` in `check_all.sh` |
+| F5, §6.3 | geocal Phase 6 step 4: **nanobind takes a bound base to be at offset 0** in the derived object; the converter had picked a base at offset 8 (behind `Printable<T>`) for six classes, and a base method then got the wrong address (a crash). The converter now takes the header's first non-virtual base; classes whose base isn't at offset 0 bind no nanobind base and record the C++ bases with `cxx_bases` for the stubs | §6.3's 52 multi-base classes: check each offset in the rehearsal (geocal read them from the generated code) |
+| F5 | geocal Phase 6: the trampoline's override names (`_v_...`) must be bound somewhere or nanobind's lookup fails at run time, and two were found only on the second machine; the `None` audit through `nb::for_setter`; `ThreadPool`-like objects returned by reference; `make mypy` over the stubs found four runtime bugs | Converter output checked for unbound override names; mypy over `python/refractor` against the stubs in F5 step 8, not only F7 |
+| F5 acceptance | geocal Phase 6: the per test comparison against the last SWIG run, with a file of expected differences each naming its reason (`script/compare_pytest.py`, `phase6_pytest_expected.txt`, `phase6_intended_changes.md`), took 2,000 tests through a change of generator | Take `compare_pytest.py`; record the SWIG per test results (F0 step 8) |
+| F5 | geocal Phase 6 step 9: configure failed silently to build bindings when an environment lacked nanobind | CMake: `find_package(nanobind REQUIRED)` unless the bindings are switched off |
+| F6 | Skeleton P0: `md` is `std::mdspan` with gcc 16 (decided at configure, recorded in the config header), the Kokkos package otherwise; `md::submdspan` is C++26 in libstdc++: slice the Blitz array and take its view; clang 22 parses libstdc++ 16's `<mdspan>` | As §7 planned; no `submdspan` |
+| F7 | Skeleton P10: the pip build and a plain `cmake --install` give one layout with the SDK inside the package as a component; a `cmake.prefix` entry point is needed (`refractor/framework/` is too deep for CMake's site-packages search); `pip install --prefix` needs `--ignore-installed` or it uninstalls the environment's copy; a downstream module imports framework first or has an RPATH to it; `configure_file(COPYONLY)`, not `file(COPY)`, for python files (a stale copy made a fork-pool test hang); a dist-info written by `cmake --install` | §16's design holds; copy the skeleton's "Install" section of `CMakeLists.txt`, `pyproject.toml`, `sdk.py`, the consumer tests |
+| F0 step 4a | geocal Phase 7a.4: `_GLIBCXX_ASSERTIONS` cost nothing measurable in release builds; `-fhardened` 1 to 1.5%; conda's sysroot (glibc 2.28) limits `_FORTIFY_SOURCE` to 2 | The same measurement here (decided 2026-11-24) |
+| F8 | geocal Phase 8: a TSan build (`--enable-sanitizers=thread`, its own directory), `PerThread<T>`, a `ThreadPool` policy (a second python thread waits) and an exact-class check for python-derived objects before running threaded | Reference for F8's threading item; nothing now |
+| Process | geocal (2026-11-20): `check_all.sh --clean` before any handoff to another machine, since `make`'s exit status doesn't count warnings; a Boost.Test suite can't have the name of a function its file uses | F0 step 5 |
+| — | Checked, not applicable: geocal's perl 5.44 / automake exit 9 (framework is CMake); pocketfft and GDAL RAII (framework has neither); the `blitz.pc` `-DNDEBUG` (FT0 above) | — |
+
 ## 14. Changes to this plan
 
 | Date | Step | Result |
@@ -2413,8 +2555,10 @@ nanobind code had only run with gcc 14.
 | 2026-11-22 | `master` at 1.12.0 merged; versions and branches revised | `master` set the release to 1.12.0 as the single CMake version (`efeeeff9`) and tags `v1.0.0` to `v1.12.0` were made, so the new version is **2.0.0**, the branch is renamed back to **`develop_2_0`**, the maintenance branch is **`maintain_1.12`**, and the release notes are `RELEASE_NOTES_2.0.md`. Also from `master`: the token-printing lines are gone (F0 step 1 keeps only the rotation); `graphify-out/` untracked (F5 step 10a); the AbscoAer `valid_range` fix (`87e94d71`, negative and too-large cross sections read as zero) changes absorption optical depths, so the numerical baselines of F0 step 8 are taken after this merge. §0, header, §1, F0 step 1, F1 step 12, F5 step 10a, §12, §16 |
 | 2026-11-22 | `lidort` and `vlidort` packages checked | The supplement already rebuilt them from `v1.12.0` (`lidort` build 4, `vlidort` build 1, `MAX_SURFACEWFS` = 7) and locked them. Only the env update and a framework rebuild are left, deferred until geocal is done. Header, F0 step 2, §8 |
 | 2026-11-22 | luabind package noted | The supplement has the converted `luabind` recipe and package (`luabind-0.92-h07d0ec3_0`), left out of the lock on purpose; install it from the channel for Lua work. F0 steps 1 and 2 (Lua check), F1 step 2, §8 |
-
 | 2026-11-23 | The skeleton's prototypes are done (all but P9) | Results applied from its `framework_prototype_plan.md`: FT0 and F0 step 4 (CMake options exist to copy; the `blitz.pc` flags), F0 step 5 (clang 22 against libstdc++ 16 works), F0 step 9 (project element type list; archives byte for byte the same), F1 steps 5 and 8 (`.clang-tidy`; `register_serialized_base`, 644 changes), F5 steps 0, 2, 4, 6a, 11 (the converter runs: 99 `HAND CONVERT`; director patterns; the pip build's findings; `cmake --install` in the recipe), §6.4, §6.5, §6.8 (300-file measurement), §7.1, §8, §9, §11 (results table), §16.4. No code changed here |
+| 2026-11-24 | Own development environment; sync with geocal and the skeleton | Maintainer: framework builds get an environment separate from `muses-env`. `env/` made (Makefile, `linux/pixi.toml`, lock; environment `../framework-build/pixi-env`), first FT0 item done, bug 1 (`distutils`) found; the progress log and "Current state" started (§1 rule 9). §13.6: what geocal (Phase 6, Phase 10's cheap steps, 7a, 8) and the skeleton (P0 to P8, P10, P11) found since 2026-11-16; Phase FB proposed; Q26 to Q29. Header, "Current state", §0, FT0, F0 step 2, §5 (FB, pointers in F1, F5, F7), §8, §12, §13.6 |
+| 2026-11-24 | Maintainer's answers to Q26 to Q29 | FB is a phase (§5); wait before starting anything, one more pass through geocal's notes first; F0 step 4a measures the hardening flags as geocal's 7a.4 did; environments as geocal's (default on the newest packages, a locked `env/minimums`, the canary). Header, "Current state", §0, §2, §4, F0 steps 2, 4 and 4a, FB, §12, §13 |
+| 2026-11-24 | `rifle2` merged into `develop_2_0` | The two lines of plan edits (2026-11-23 here, 2026-11-24 on `rifle`) joined. `env/` was made before the second `rifle` merge, so its RT packages are older than `thirdparty/`: noted. Header, FT0, F0 step 2 |
 
 ## 15. Lua: what keeping it costs
 
