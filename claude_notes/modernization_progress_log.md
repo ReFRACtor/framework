@@ -53,3 +53,21 @@ Maintainer, 2026-11-24: framework builds get their own environment, separate fro
   of tests that never run).
 * Not done here (the rest of FT0): the Release build, the full `ninja all_test`, the long tests, the warning
   and per-suite timing baselines.
+
+## 2026-11-24: `env/` on frenchpeas, RT libraries from `thirdparty/`
+
+After the merge of `rifle2` into `develop_2_0` (`49758c4b`), which put `env/` together with the second `rifle`
+merge (Ross-Li BRDF, `MAXBRDF_IDX` = 21): `env/Makefile` has `BUILD_THIRDPARTY_RT=yes` (`4e5155c4`), so
+`make configure` passes `-DBUILD_LIDORT=ON -DBUILD_VLIDORT=ON -DBUILD_TWOSTREAM=ON`.
+
+* `make -C env configure BUILD_TYPE=Debug` on frenchpeas made `../framework-build/pixi-env` from the lock and
+  configured `../framework-build/build-debug` (ABSCO from `$MUSES_ABSCO_DIR`, `/data2/smythdata/Absco`). cmake
+  finds the conda `lidort`, `vlidort` and `twostream` and then reports "Building ... from source" for each.
+  It also warns that `CMAKE_INSTALL_LIBDIR` is not used by the project.
+* `ninja all && ninja install && ninja test_all` under `env -i`: no errors.
+* **C++ unit tests** (`ninja unit_test`, `CTEST_PARALLEL_LEVEL=12`): **204 suites, 203 pass, 1 skipped**
+  (`unit/absco_coeff`), 263 s. `ross_li_lidort`, `ross_li_vlidort`, `twostream_driver` and the
+  `vlidort_driver_*` suites, which need the new `thirdparty/`, pass.
+* **Python tests** (`ninja python_test`): **113 passed, 17 skipped**, 125 s.
+* Not looked at: why `absco_coeff` skips here (the earlier run on `rifle` had 199 of 199 passing); the 17
+  python skips are the same count as on `rifle`. Both belong to FT0's list of expected skips per machine.

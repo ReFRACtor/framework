@@ -8,7 +8,7 @@ been changed by this plan.** The first FT0 item is done: framework has **its own
 packages (the `rifle` thermal fixes) and FT0's tools. **Those packages are older than `thirdparty/` since the
 second `rifle` merge (2026-11-23, Ross-Li BRDF; F0 step 2):** the supplement's build directories build the three
 RT libraries from `thirdparty/` for now, and so do `env/`'s (`BUILD_THIRDPARTY_RT=yes` in `env/Makefile`,
-2026-11-24, not yet built and tested there).
+2026-11-24; built and tested on frenchpeas the same day, progress log).
 **Nothing else starts yet** (maintainer,
 2026-11-24): the plan is being updated, and there is at least one more pass through geocal's notes (§13) before
 the rest of FT0 and then Phase FT start, when the maintainer says so. §12 lists the questions still open. The record of what was done is `modernization_progress_log.md`.
@@ -41,7 +41,8 @@ Companion documents:
 **Done:** the framework development environment (FT0, first item): `env/Makefile`, `env/linux/pixi.toml` and
 its lock, environment `../framework-build/pixi-env`, Debug build `../framework-build/build-debug`: C++ unit
 tests 199 of 199 suites, python tests 109 passed and 17 skipped, the thermal tests among them (progress log,
-2026-11-24). The bug list (in the log) has two rows.
+2026-11-24). After the merge with the second `rifle` merge, with the RT libraries built from `thirdparty/`
+(frenchpeas, 2026-11-24): 204 suites (203 pass, `absco_coeff` skipped), python 113 passed and 17 skipped. The bug list (in the log) has two rows.
 
 **Next:** another pass through geocal's notes (§13), then the rest of FT0 (§5) when the maintainer says work
 starts (2026-11-24: wait).
@@ -615,8 +616,8 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      before this second merge, so it has the same stale packages, and `make -C env configure` points the
      build at them (`-DLIDORT_DIR` etc., no `BUILD_*` flags). Its test counts in "Current state" are from
      before the Ross-Li tests came in. So `env/Makefile` got `BUILD_THIRDPARTY_RT=yes` as its default the
-     same day: `make configure` passes `-DBUILD_LIDORT=ON -DBUILD_VLIDORT=ON -DBUILD_TWOSTREAM=ON` (not yet
-     built and tested in `env/`; an existing build directory needs `make -C env configure` again). Set it
+     same day: `make configure` passes `-DBUILD_LIDORT=ON -DBUILD_VLIDORT=ON -DBUILD_TWOSTREAM=ON` (built
+     and tested in `env/` on frenchpeas the same day, progress log; an existing build directory needs `make -C env configure` again). Set it
      back to `no` when the `BUILD_*` flags come out of the supplement.
 3. **C++23.** `CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_EXTENSIONS OFF`.
    * **First, before the switch:** record step 8's numerical baseline (radiances and Jacobians of each
