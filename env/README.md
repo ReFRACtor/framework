@@ -1,0 +1,39 @@
+# The framework development environment
+
+A pixi environment with everything needed to configure, build and test framework, and nothing from the
+MUSES stack. It is separate from refractor-build-supplement's `muses-env` on purpose: there the conda
+`refractor-framework` package (which refractor-muses depends on) is installed in the same prefix as a source
+build, and a `pixi install` silently puts the package's files back over `ninja install`'s. Here the source build
+is the only framework in the environment.
+
+The RT packages (`lidort`, `lidort-twostream`, `vlidort`) come from the supplement's conda channel, so a
+checkout of refractor-build-supplement (with git-lfs) is expected next to this repository. Everything else is
+conda-forge. You need [pixi](https://pixi.sh).
+
+    make -C env create-env                       # ../../framework-build/pixi-env, from linux/pixi.lock
+    make -C env configure BUILD_TYPE=Debug       # ../../framework-build/build-debug
+    cd ../framework-build/build-debug
+    pixi run --manifest-path ../pixi-env ninja all install
+    pixi run --manifest-path ../pixi-env ninja test_all
+
+Put local settings in `env/Makefile.local` (not committed), for instance the full size ABSCO tables the tests
+need: `ABSCO_DIR=/bigdata/smyth/absco` (default: `$MUSES_ABSCO_DIR`; empty uses the reduced tables in
+`test/unit/data/in/absco`). Other settings: `BUILD_AREA`, `ENV_DIR`, `BUILD_DIR`, `CONDA_PACKAGE_DIR`,
+`CMAKE_EXTRA`. `make` runs pixi and cmake from a clean environment (`env -i`), so an environment active in the
+calling shell doesn't leak its flags into the build.
+
+To move to newer packages: `make -C env update-env PIXI_LOCKED=no`, build and test, then `make -C env
+update-lock`. conda-forge packages published after the `exclude-newer` date in `linux/pixi.toml` are left out;
+move the date forward (to a week before the update) when updating. The committed files name the supplement's
+channel `fake-muses-conda-channel`; the Makefile replaces it with the real path.
+
+## Other environments
+
+`linux/` is the default. Others go in their own directory here, named with `ENV_NAME` (the environment is then
+`framework-build/pixi-env-<name>` and the build `build-<type>-<name>`). A directory without a `pixi.lock` is
+always solved for the newest packages (a canary). Planned (`claude_notes/modernization_plan.md`, F0 step 2):
+`newest/` (the canary) and `lua/` (the Lua compile check).
+
+| Directory | Purpose | Locked |
+|---|---|---|
+| `linux/` | Default: gcc 16, Boost 1.92, python 3.13 (the minimums), SWIG, the RT packages, gcovr, clang-tools 22 | yes |

@@ -8,7 +8,25 @@ ReFRACtor (Reusable Framework for Retrieval of Atmospheric Composition) is a mul
 
 The framework is normally built by the sibling deployment repo `../refractor-build-supplement` (its own CLAUDE.md covers the full MUSES stack), into a pixi conda environment. The `configure.sh`/`python.sh` venv scripts in this repo are legacy and not the normal path.
 
-### Layout
+### Framework's own environment (`env/`, the default for framework work since 2026-11-24)
+
+`env/` has framework's development environment, separate from the supplement's `muses-env`: `env/linux/pixi.toml` and its lock, made by `env/Makefile` (see `env/README.md`). It holds the toolchain (gcc/g++/gfortran 16, cmake, ninja, swig, gdb), the libraries, the RT packages from the supplement's channel (`../refractor-build-supplement/muses-conda-channel`), and the test and lint tools (pytest, gcovr, clang-tools 22), but nothing from the MUSES stack, so there is no conda `refractor-framework` package for a `pixi install` to put back over `ninja install`.
+
+```bash
+make -C env create-env                    # ../framework-build/pixi-env (from the lock)
+make -C env configure BUILD_TYPE=Debug    # ../framework-build/build-debug (also Release, ReleaseFast)
+cd ../framework-build/build-debug
+pixi run --manifest-path ../pixi-env bash -c "ninja all && ninja install && ninja test_all"
+```
+
+- Add a package by editing `env/linux/pixi.toml`, then `make -C env update-env PIXI_LOCKED=no`, build and test, and `make -C env update-lock`. conda-forge packages newer than the `exclude-newer` date in the manifest are left out.
+- `env/Makefile.local` (not committed) holds local settings, e.g. `ABSCO_DIR=/bigdata/smyth/absco` (rifle) for the full ABSCO tables.
+- The Makefile runs pixi and cmake under `env -i`; do the same (or use a fresh shell) when running by hand, so an active `muses-env` doesn't leak its flags.
+- On rifle, `$MUSES_DIR` is `/home/smyth/Local` = `/ldata/smyth`.
+
+The supplement's path below is still how framework is built for the MUSES stack.
+
+### Layout (the supplement's MUSES build)
 
 ```
 $MUSES_DIR/                         # /data2/smythdata on this machine
@@ -201,7 +219,7 @@ Use clangd for C++ questions (who calls this, what overrides this virtual, where
   The script takes CMake's `compile_commands.json` (always written, `CMAKE_EXPORT_COMPILE_COMMANDS` is set in the top `CMakeLists.txt`) and changes the conda gcc command lines into ones clang accepts, the same way geocal's script does. Rerun it when source files are added or build flags change.
 - The link points at one build directory, so clangd sees that build's flags (the Debug one normally, without `HAVE_LUA`).
 - `clangd --check=<file>` parses one file from the command line, a quick test that the setup works.
-- clangd is not in the pixi env yet (`clang-tools` is to be added, see the modernization plan); the system one (`/usr/lib/llvm/22/bin/clangd`) works.
+- clangd 22 is in `env/linux` (`clang-tools`, with `clang-22` for the builtin headers); it is not in `muses-env`, where the system one (`/usr/lib/llvm/22/bin/clangd`) works.
 
 ## Notes
 
