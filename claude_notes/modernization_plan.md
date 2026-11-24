@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-10, last revised 2026-11-24. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
 **Status (2026-11-24):** plan, with the maintainer's answers applied (§0), synced with geocal and the skeleton
-three times (§13; the latest, §13.6, on 2026-11-24) and reviewed twice by fresh sessions. **No library code has
+four times (§13; the latest, §13.6 and §13.7, on 2026-11-24) and reviewed twice by fresh sessions. **No library code has
 been changed by this plan.** The first FT0 item is done: framework has **its own development environment**,
 `env/` here, separate from `muses-env` (§0, 2026-11-24; progress log). It has the rebuilt `lidort` and `vlidort`
 packages (the `rifle` thermal fixes) and FT0's tools. **Those packages are older than `thirdparty/` since the
@@ -55,6 +55,12 @@ starts (2026-11-24: wait).
 | `FindVlidort` doesn't check for the `.mod` files | FT0 |
 | The supplement's `build_conda*.txt` and `muses-env` are no longer framework's development path; the supplement still builds framework that way for MUSES (`BUILD_FRAMEWORK=yes`) | Nothing to do now; F0 step 2 says what changes there |
 | `env/linux` to the newest packages (python 3.14) and the current contents to a minimums environment, as geocal did (§0, 2026-11-24) | FT0, the environment item, when work starts |
+
+**Reminders** (things to push or pull elsewhere, kept as geocal's §12 is; §13.7): `rifle` branch commit
+`83ff05fd` (the two `MAXBRDF_IDX` checks) to be pushed and pulled by James (F0 step 2); the RT packages rebuilt
+in the supplement once `thirdparty/` is settled, then `BUILD_THIRDPARTY_RT=no` in `env/Makefile` and the
+`BUILD_*` flags out of the supplement's `build_conda*.txt` (F0 step 2). A rifle handoff names the branches rifle
+must pull.
 
 ## 0. Decisions from the maintainer (2026-11-10, tenth round 2026-11-12)
 
@@ -162,6 +168,15 @@ self-contained wheel made from the same build (§0, §16).
    test that shows it, found in (step), status (open, fixed, accepted, code deleted), fix commit, backport
    (undecided, yes, no, not applicable). "The bug list" anywhere in this plan means that table. A fix updates
    its row in the same commit.
+10. A lesson is written here, not only in a session's memory (geocal, maintainer, 2026-11-24). The sessions
+   of the other projects read these files and can't see this project's Claude memory, and the same holds the
+   other way. A maintainer's preference, a working practice, a tooling trap or a design finding goes into this
+   plan (or `AGENTS.md`, if every session needs it) when it is learned. At each phase end, the plan review
+   goes through the memory index for anything that is only there.
+11. A tool upgrade is for its new findings (geocal, maintainer, 2026-10-25). When a newer ruff, mypy,
+   clang-tidy or compiler reports more, the findings are fixed in the code; the old rule set isn't pinned.
+   A rule is turned off only where the code is deliberately right, with a comment saying why, and an unsafe
+   autofix is checked by hand (geocal: `%d` to `{:d}` raises on a float).
 
 ---
 
@@ -350,6 +365,11 @@ sessions, split among subagents in worktrees. Nobody knows framework's numbers y
   accepts), two of them library bugs.
 * List the tests that never run: tests behind `#ifdef`, tests skipped
   unconditionally (36 `skip` mentions in `python/test`), tests that need data nobody has.
+* **Record the skips expected on each machine, with their reasons, and compare the count after every
+  environment change**, not only the failures (geocal, §13.7): there, importing `cv2` put conda's lib directory
+  first in `LD_LIBRARY_PATH`, every later `subprocess(..., shell=True)` failed, and 40 tests skipped themselves
+  with nothing failing. The 2026-11-24 `env/linux` run had 17 python skips: that list is the start. A test
+  that skips for a missing tool or data file says which one.
 * **Disabled tests may be running** (geocal, 2026-11-10): naming a suite in `--run_test` also runs its test
   cases marked `disabled()`, and framework's ctest runs every suite that way (`test/CMakeLists.txt`,
   `--run_test=${suite}`). Three places use `boost::unit_test::disabled()`: the suites `oss_interface` and
@@ -694,6 +714,20 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      either a forwarding header in the clang build directory or the patched package in the supplement.
      Don't lint from a `-Werror` build: clang then turns gcc-only warning flags and Boost.Test's
      `__COUNTER__` into errors.
+   * **Plan the full check's time from the start** (geocal, 2026-11-24, §13.7). By its Phase 8 geocal's full
+     check (seven builds, install, the python tests) took about 2.5 hours, 105 minutes of it clean rebuilds,
+     which only catch build-system staleness. So: list framework's builds and time each step of
+     `check_all.sh` once; **one switch, `--clean`, for clean against incremental** (never edit the script to
+     change this, and never while it runs: bash reads a script as it goes). Incremental after each commit
+     group; `--clean` after a change to a `CMakeLists.txt`, a `.cmake` file, `env/` or the scripts, at the
+     end of a phase step, and before a handoff to another machine. Nothing is dropped from the check, only
+     the rebuilds. The targeted check run while working builds the `-Werror` configuration too (geocal's
+     default build didn't warn, and the full check then failed twice on `-Wsign-conversion` and `-Wshadow`
+     in new tests). UBSan goes in the ASan build; TSan, if ever used, is its own build (the compilers refuse
+     ASan with TSan). `test_all` is not in `all` here, so the check builds it explicitly (geocal: a test
+     program not relinked after a header change hung on the old layout). One build directory has one user
+     at a time: two builds at once in geocal's raced on the dependency files and looked like a compile
+     failure.
    * **`script/api_snapshot.py --names`** (geocal `b60e7df9`): a names-only snapshot, one line per class,
      member and function. The full snapshot (signatures and docstrings) can't be compared across the
      change of generator: in geocal every line of it changed. Both are written from F0 on.
@@ -1662,6 +1696,15 @@ findings in its cheap steps, 2 of them regressions.
 
   **Not done until it is decided to be worth it:** changing the Fortran flags, a thread pool, the VLIDORT
   `SAVE` fix, making the `mutable` caches or the statics safe, marking classes, any ThreadSanitizer run.
+  **If it is taken up, geocal's Phase 8 is the method** (§13.7; its `phase8_threading_plan.md` and log,
+  2026-11-22 to 24): each fix is proved by a test that reports the race under TSan on the old code and is
+  clean on the new; answers are compared bit for bit with a serial run, since TSan can't see into libraries
+  not built for it (here the Fortran RT codes, HDF5, GSL); lazy caches in `const` functions were its main
+  source of races, and **a `const` function that constructs an observer changes the observed object**
+  (`add_observer` is an unlocked `push_back`), which a lock in the caller can't cover. framework's
+  `Observable` is the same code, and its `mutable` caches and `const` clone functions are where to look.
+  Eager filling in place of a lazy cache moves errors to construction and to archive load: decide then
+  what a load does with a bad entry.
 * Deducing `this` for `Printable<T>`, after the skeleton does it.
 * Reflection-generated `serialize()` bodies (C++26, gcc 16 minimum).
 * RAII wrappers for the GSL handles (34 `malloc`/`free` sites).
@@ -2311,6 +2354,7 @@ geocal runs the same phases first. Re-read before each framework phase:
 | F5 | Phase 6, and its review pass | Converter fixes, the hand-conversion share at 230 files, the `None` audit method, compile times, the shim for old shelves |
 | F6 | Phase 7 `read_ptr` | The `mdspan` overload pattern in real code |
 | Always | The skeleton's "Notes for geocal (and framework)" table | New rows |
+| Always | geocal's plan §11.1 ("What geocal learned, for framework"), which geocal keeps current for this purpose (its standing rule of 2026-11-24) | New and extended rows; they include lessons that were only in its sessions' memory |
 
 Each sync ends with a dated note here saying what changed in this plan.
 
@@ -2518,6 +2562,31 @@ FB proposed; Q26 to Q29; a pointer at the start of F1, F5 and F7 to the rows bel
 | Process | geocal (2026-11-20): `check_all.sh --clean` before any handoff to another machine, since `make`'s exit status doesn't count warnings; a Boost.Test suite can't have the name of a function its file uses | F0 step 5 |
 | — | Checked, not applicable: geocal's perl 5.44 / automake exit 9 (framework is CMake); pocketfft and GDAL RAII (framework has neither); the `blitz.pc` `-DNDEBUG` (FT0 above) | — |
 
+### 13.7 Second sync of 2026-11-24 (geocal)
+
+geocal on that day (`313b45eef` and its uncommitted notes, 2026-11-24 12:30): Phase 8 step 8.5 finished (groups
+4 to 9, the read only path caches), next its rifle run and step 8.6. Read: the diff of its plan, log,
+`phase8_threading_plan.md` and release notes since `3b384675` (§13.6's commit). Most of the code work is
+threading, which is deferred here (§0), but the maintainer had geocal's sessions copy lessons from their
+memory into its §11.1, so six of the rows are new and several are not about threading.
+
+**Changed in this plan:** §1 rules 10 and 11; FT0 (expected skips per machine); F0 step 5 (the full check's
+time, `--clean`); F8 (the threading method); §13's table (geocal's §11.1 is read at every sync); "Current
+state" (reminders). `AGENTS.md` got a "Working practices" section.
+
+| For | Finding (where) | What framework does |
+|---|---|---|
+| §1, every sync | **Lessons only in a session's memory don't reach the other projects** (geocal's standing rule, maintainer 2026-11-24): each goes into its §11.1 when learned, and the memory index is checked at each phase end | §1 rule 10, the same rule here; §13's table reads §11.1 at every sync |
+| F0 step 5 | **Where the full check's time goes** (geocal log, Phase 8 step 8.5 group 9): 2.5 hours, 105 minutes of it clean rebuilds that C++ edits don't need; incremental per commit group, `--clean` at build-system changes, step ends and before a rifle run; ASan and TSan can't share a build, UBSan rides with ASan; two builds in one directory race; a test program not relinked hangs; the targeted checks must build the `-Werror` configuration | F0 step 5, new item |
+| FT0 | **Tests skipped by the environment** (geocal §11.1, 2026-10-25): `import cv2` changed `LD_LIBRARY_PATH`, shell subprocesses failed, 40 tests skipped silently | FT0: expected skips per machine with reasons, the count compared after each environment change. framework doesn't import `cv2` (checked 2026-11-24: no match in `python/`); refractor-muses to be checked when it is looked at (end of §5) |
+| F1, F7, every upgrade | **Tool upgrades are for the new findings** (geocal §11.1, 2026-10-25): ruff's default rules grew from 10 to 681 reports, and pinning the old set was refused | §1 rule 11 |
+| Process | **Working practices for the sessions** (geocal §11.1): no `pgrep -f` wait loops; other projects' builds through `env -i`; `cp` is aliased to `cp -i` on the maintainer's machines, so scripts use `/bin/cp -f`; no editing of sources during a build on them, nor of a running bash script; one session per build directory | `AGENTS.md`, "Working practices" (the first two were there already: CLAUDE.md and `env/Makefile`'s `CLEAN_ENV`) |
+| Process | **Upstream code is fixed where it is found** (maintainer, 2026-11-15), in the project's copy, said in the report and listed in a reminders section with the files and the repository to push to; pushes at the end. Work reaches rifle only by a `git pull` there, so each rifle handoff names the branches to pull | "Current state" has a reminders list from now on (empty today except the `rifle` branch fix `83ff05fd`, F0 step 2); rifle handoffs name the branches (framework, the supplement, refractor-muses if touched) |
+| F8 | **Threading, geocal Phase 8 steps 8.1 to 8.5:** proof per fix under TSan on the old code; bit for bit comparison with a serial run and object identity checks; lazy caches in `const` functions the main source of races; a `const` function that constructs an observer races on the observed object's list; eager filling moves errors to construction and load (geocal keeps loading and throws when the bad entry is used); setters build the new state first, then swap; a `const` function that changes state through `const_cast` and puts it back becomes non-`const`; a shared immutable cache behind a `shared_ptr<const T>`, replaced not changed, beat a per thread one (workers are new threads per call, and the cache was hundreds of MB); a reviewer who didn't write the fix found real problems three rounds running | F8, new paragraph. Nothing done now |
+| F8 | geocal's thread safety claims for classes that copy Blitz array handles assume `BZ_THREADSAFE` Blitz (its configure only warns) | Already here (§13.2: the environment's Blitz is thread safe; `thirdparty/blitz` got `BZ_THREADSAFE` on 2026-11-23). A configure check if F8 is taken up |
+| F0 step 9, FT | Found on the way, not threading: `IpiImageGroundConnection::serialize` registered an observer on **save** as well as load; a config reader that didn't mark a cached value stale; a length check missing in a constructor, so a longer list read out of bounds | FT3 and FB: for each class with `serialize` and an observer, a test that saving changes nothing (the observed object's observer count before and after); for each cached value, a test that every setter and reader invalidates it |
+| — | Checked, not applicable: GDAL/OGR per thread clones and `AssignAndSetThreadSafe`, the SPICE lock, the AirMSPI classes (framework has none of these) | — |
+
 ## 14. Changes to this plan
 
 | Date | Step | Result |
@@ -2562,6 +2631,7 @@ FB proposed; Q26 to Q29; a pointer at the start of F1, F5 and F7 to the rows bel
 | 2026-11-24 | Own development environment; sync with geocal and the skeleton | Maintainer: framework builds get an environment separate from `muses-env`. `env/` made (Makefile, `linux/pixi.toml`, lock; environment `../framework-build/pixi-env`), first FT0 item done, bug 1 (`distutils`) found; the progress log and "Current state" started (§1 rule 9). §13.6: what geocal (Phase 6, Phase 10's cheap steps, 7a, 8) and the skeleton (P0 to P8, P10, P11) found since 2026-11-16; Phase FB proposed; Q26 to Q29. Header, "Current state", §0, FT0, F0 step 2, §5 (FB, pointers in F1, F5, F7), §8, §12, §13.6 |
 | 2026-11-24 | Maintainer's answers to Q26 to Q29 | FB is a phase (§5); wait before starting anything, one more pass through geocal's notes first; F0 step 4a measures the hardening flags as geocal's 7a.4 did; environments as geocal's (default on the newest packages, a locked `env/minimums`, the canary). Header, "Current state", §0, §2, §4, F0 steps 2, 4 and 4a, FB, §12, §13 |
 | 2026-11-24 | `rifle2` merged into `develop_2_0` | The two lines of plan edits (2026-11-23 here, 2026-11-24 on `rifle`) joined. `env/` was made before the second `rifle` merge, so its RT packages are older than `thirdparty/`: `env/Makefile` now builds the three RT libraries from `thirdparty/` by default (`BUILD_THIRDPARTY_RT=yes`). Header, FT0, F0 step 2 |
+| 2026-11-24 | Second sync with geocal that day (§13.7) | geocal's Phase 8 step 8.5 is done and its §11.1 now holds lessons copied from its sessions' memory. §1 rules 10 (lessons go in the plan, not only memory) and 11 (tool upgrades are for the findings); FT0 (expected skips per machine); F0 step 5 (the full check's time, `--clean`); F8 (the threading method); §13 table; reminders in "Current state"; `AGENTS.md` "Working practices" |
 
 ## 15. Lua: what keeping it costs
 

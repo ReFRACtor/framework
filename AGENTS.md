@@ -169,6 +169,17 @@ The retrieval state is managed through:
 
 State elements push updates when `StateVector` changes; use `observer_ptr` (non-owning) to avoid circular ownership.
 
+## Working practices
+
+From geocal's and the skeleton's sessions, where each was hit at least once (modernization plan §13.7):
+
+- Wait for a long command by its completion, a file it writes or its PID, never with `pgrep -f` (see CLAUDE.md).
+- Run another project's build through `env -i` (as `env/Makefile` does): a shell with one project's pixi environment active leaks its flags into the other's build.
+- `cp` is aliased to `cp -i` on the maintainer's machines, so scripts use `/bin/cp -f`.
+- Don't edit sources while a build or check runs on them, and never edit a bash script that is running (bash reads it as it goes).
+- One build directory has one user at a time. Two builds started in the same directory race and look like a compile failure; a second session gets its own build directory or waits.
+- A lesson learned (a preference of the maintainer, a tooling trap, a design finding) goes into `claude_notes/modernization_plan.md` or this file, not only into Claude's memory: sessions of the other projects read these files and can't see the memory.
+
 ## Common Development Tasks
 
 ### Adding a New Implementation
