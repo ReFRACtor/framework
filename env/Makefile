@@ -44,6 +44,13 @@ BUILD_DIR=$(BUILD_AREA)/build-$(shell echo $(BUILD_TYPE) | tr A-Z a-z)$(if $(ENV
 ABSCO_DIR=$(MUSES_ABSCO_DIR)
 CMAKE_EXTRA=
 
+# Build LIDORT, VLIDORT and 2stream from thirdparty/ (yes), or use the
+# environment's conda packages (no). Temporary: since the rifle merge of
+# 2026-11-23 thirdparty/ is newer than the packages. Back to "no" once the
+# packages are rebuilt.
+# ---------------------------------------------------------------------------
+BUILD_THIRDPARTY_RT=yes
+
 # Include a Makefile.local to override things, if found
 # ---------------------------------------------------------------------------
 
@@ -130,4 +137,5 @@ configure: create-env
 	  -DPython3_EXECUTABLE=$$CONDA_PREFIX/bin/python \
 	  -DBOOST_ROOT=$$CONDA_PREFIX -DGSL_ROOT_DIR=$$CONDA_PREFIX -DBLITZ_DIR=$$CONDA_PREFIX \
 	  -DLIDORT_DIR=$$CONDA_PREFIX -DVLIDORT_DIR=$$CONDA_PREFIX -DTWOSTREAM_DIR=$$CONDA_PREFIX \
+	  $(if $(filter yes,$(BUILD_THIRDPARTY_RT)),-DBUILD_LIDORT=ON -DBUILD_VLIDORT=ON -DBUILD_TWOSTREAM=ON) \
 	  $(if $(ABSCO_DIR),-DABSCO_DIR=$(ABSCO_DIR)) $(CMAKE_EXTRA)'

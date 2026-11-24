@@ -7,7 +7,8 @@ been changed by this plan.** The first FT0 item is done: framework has **its own
 `env/` here, separate from `muses-env` (§0, 2026-11-24; progress log). It has the rebuilt `lidort` and `vlidort`
 packages (the `rifle` thermal fixes) and FT0's tools. **Those packages are older than `thirdparty/` since the
 second `rifle` merge (2026-11-23, Ross-Li BRDF; F0 step 2):** the supplement's build directories build the three
-RT libraries from `thirdparty/` for now, and `env/`'s builds, made before that merge came in, don't yet.
+RT libraries from `thirdparty/` for now, and so do `env/`'s (`BUILD_THIRDPARTY_RT=yes` in `env/Makefile`,
+2026-11-24, not yet built and tested there).
 **Nothing else starts yet** (maintainer,
 2026-11-24): the plan is being updated, and there is at least one more pass through geocal's notes (§13) before
 the rest of FT0 and then Phase FT start, when the maintainer says so. §12 lists the questions still open. The record of what was done is `modernization_progress_log.md`.
@@ -593,8 +594,10 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      **`env/` (noted at the merge of `rifle2`, 2026-11-24):** `env/linux` was made on `rifle` from a commit
      before this second merge, so it has the same stale packages, and `make -C env configure` points the
      build at them (`-DLIDORT_DIR` etc., no `BUILD_*` flags). Its test counts in "Current state" are from
-     before the Ross-Li tests came in. Until the packages are rebuilt, configure with
-     `CMAKE_EXTRA="-DBUILD_LIDORT=ON -DBUILD_VLIDORT=ON -DBUILD_TWOSTREAM=ON"` (not yet tried in `env/`).
+     before the Ross-Li tests came in. So `env/Makefile` got `BUILD_THIRDPARTY_RT=yes` as its default the
+     same day: `make configure` passes `-DBUILD_LIDORT=ON -DBUILD_VLIDORT=ON -DBUILD_TWOSTREAM=ON` (not yet
+     built and tested in `env/`; an existing build directory needs `make -C env configure` again). Set it
+     back to `no` when the `BUILD_*` flags come out of the supplement.
 3. **C++23.** `CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_EXTENSIONS OFF`.
    * **First, before the switch:** record step 8's numerical baseline (radiances and Jacobians of each
      configuration fixture) in the Release and `ReleaseFast` builds, so there is a "before" to compare.
@@ -2558,7 +2561,7 @@ FB proposed; Q26 to Q29; a pointer at the start of F1, F5 and F7 to the rows bel
 | 2026-11-23 | The skeleton's prototypes are done (all but P9) | Results applied from its `framework_prototype_plan.md`: FT0 and F0 step 4 (CMake options exist to copy; the `blitz.pc` flags), F0 step 5 (clang 22 against libstdc++ 16 works), F0 step 9 (project element type list; archives byte for byte the same), F1 steps 5 and 8 (`.clang-tidy`; `register_serialized_base`, 644 changes), F5 steps 0, 2, 4, 6a, 11 (the converter runs: 99 `HAND CONVERT`; director patterns; the pip build's findings; `cmake --install` in the recipe), §6.4, §6.5, §6.8 (300-file measurement), §7.1, §8, §9, §11 (results table), §16.4. No code changed here |
 | 2026-11-24 | Own development environment; sync with geocal and the skeleton | Maintainer: framework builds get an environment separate from `muses-env`. `env/` made (Makefile, `linux/pixi.toml`, lock; environment `../framework-build/pixi-env`), first FT0 item done, bug 1 (`distutils`) found; the progress log and "Current state" started (§1 rule 9). §13.6: what geocal (Phase 6, Phase 10's cheap steps, 7a, 8) and the skeleton (P0 to P8, P10, P11) found since 2026-11-16; Phase FB proposed; Q26 to Q29. Header, "Current state", §0, FT0, F0 step 2, §5 (FB, pointers in F1, F5, F7), §8, §12, §13.6 |
 | 2026-11-24 | Maintainer's answers to Q26 to Q29 | FB is a phase (§5); wait before starting anything, one more pass through geocal's notes first; F0 step 4a measures the hardening flags as geocal's 7a.4 did; environments as geocal's (default on the newest packages, a locked `env/minimums`, the canary). Header, "Current state", §0, §2, §4, F0 steps 2, 4 and 4a, FB, §12, §13 |
-| 2026-11-24 | `rifle2` merged into `develop_2_0` | The two lines of plan edits (2026-11-23 here, 2026-11-24 on `rifle`) joined. `env/` was made before the second `rifle` merge, so its RT packages are older than `thirdparty/`: noted. Header, FT0, F0 step 2 |
+| 2026-11-24 | `rifle2` merged into `develop_2_0` | The two lines of plan edits (2026-11-23 here, 2026-11-24 on `rifle`) joined. `env/` was made before the second `rifle` merge, so its RT packages are older than `thirdparty/`: `env/Makefile` now builds the three RT libraries from `thirdparty/` by default (`BUILD_THIRDPARTY_RT=yes`). Header, FT0, F0 step 2 |
 
 ## 15. Lua: what keeping it costs
 

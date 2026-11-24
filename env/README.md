@@ -10,6 +10,10 @@ The RT packages (`lidort`, `lidort-twostream`, `vlidort`) come from the suppleme
 checkout of refractor-build-supplement (with git-lfs) is expected next to this repository. Everything else is
 conda-forge. You need [pixi](https://pixi.sh).
 
+For now (since 2026-11-23, while `thirdparty/` is newer than those packages) `make configure` turns on
+`BUILD_LIDORT`, `BUILD_VLIDORT` and `BUILD_TWOSTREAM`, so the three libraries are built from `thirdparty/` and
+installed over the packages' files in the environment. `BUILD_THIRDPARTY_RT=no` uses the packages.
+
     make -C env create-env                       # ../../framework-build/pixi-env, from linux/pixi.lock
     make -C env configure BUILD_TYPE=Debug       # ../../framework-build/build-debug
     cd ../framework-build/build-debug
