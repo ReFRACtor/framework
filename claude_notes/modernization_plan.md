@@ -1,6 +1,6 @@
 # ReFRACtor framework: modernization plan
 
-**Date:** 2026-11-10, last revised 2026-11-22. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
+**Date:** 2026-11-10, last revised 2026-11-23. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
 **Status:** plan, with the maintainer's answers of 2026-11-10 and 2026-11-12 applied (§0), synced once with
 geocal and reviewed twice by fresh sessions (§13). **No code has been changed by this plan.** The `rifle` merge
 brought in the thermal RT fixes, which change the vendored LIDORT and VLIDORT Fortran. **The `lidort` and
@@ -9,6 +9,9 @@ brought in the thermal RT fixes, which change the vendored LIDORT and VLIDORT Fo
 geocal finishes first; this plan is updated from what geocal finds (§13 says what to re-read). §12 lists the
 questions still open. Work starts with the short pre-FT slice of F0 (FT0) and then Phase FT, when the maintainer
 says so.
+**The skeleton's prototypes are done (2026-11-23)**, all but P9, which waits for F6 here: §11 has the
+results, and the steps they feed (FT0, F0 steps 4, 5 and 9, F1 steps 5 and 8, F5 steps 0, 2, 4, 6a and 11, §6.4,
+§6.5, §6.8, §7.1, §8, §9, §16.4) each have a paragraph dated 2026-11-23.
 **Synced with geocal again on 2026-11-16** (its Phases 2 to 5, review pass 1 and the start of its Phase 6
 are done): §13.5. **Synced with geocal on 2026-11-12** (its Phase T, Phase 0 and Phase 1 are done): §13.1 lists what
 changed here; its three proposals were accepted the same day (§0, tenth round). The sync was then reviewed twice
@@ -289,8 +292,9 @@ sessions, split among subagents in worktrees. Nobody knows framework's numbers y
     the `vlidort` package. Without it only the first build directory made in an environment builds: on
     2026-11-10 the Release directory failed this way after the Debug one had installed, and the coverage
     build is one more new directory;
-  * the `REFRACTOR_COVERAGE` option of F0 step 4 (FT1), from the skeleton's CMake build if it has one by then
-    (its P4), otherwise written here;
+  * the `REFRACTOR_COVERAGE` option of F0 step 4 (FT1), copied from the skeleton's CMake build, which has it
+    since 2026-11-23 (its P4: `SKELETON_COVERAGE` and a `coverage` target with the `gcovr` filters; the
+    sanitizer option is there too);
   * the `REFRACTOR_SANITIZERS` option of F0 step 4 (§0, eleventh round), with geocal's LeakSanitizer
     suppression for the leak Boost has when an archive fails to load (`script/lsan.supp` there). Check the
     flags are on the compile lines. The sanitizer build is run by hand: once on the baseline, and at FT8.
@@ -583,8 +587,19 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    `-DBZ_DEBUG` dropped under UBSan as the skeleton does), `REFRACTOR_WERROR`, and `-D_GLIBCXX_ASSERTIONS` in Debug. Check what a
    Debug build really gets: in geocal, conda's activation left `-DNDEBUG` in `CPPFLAGS`. Here the flags come from
    `DEBUG_CXXFLAGS` and the build log shows `-DBZ_DEBUG`; confirm there is no `-DNDEBUG`. Deeper CMake cleanup
-   is F1 step 9. If the skeleton's CMake reference build has the same options by then (its P4), copy them;
-   if not, write them here and offer them back. The first sanitizer run (FT0) is expected to find things: geocal's found leaks, a signed overflow, and
+   is F1 step 9. **The skeleton's CMake reference build has these options now (its P4, 2026-11-23): copy
+   them** (`SKELETON_SANITIZERS`, `SKELETON_COVERAGE`, `SKELETON_WERROR`, the Debug definitions, the test
+   environments with the sanitizer options and the preload for the Python tests). What it found, to check
+   here:
+   * conda-forge's `blitz.pc` has `-DNDEBUG -D_FORTIFY_SOURCE=2 -O2` in its `Cflags`, and
+     `pkg_check_modules(... IMPORTED_TARGET)` put them at the end of every compile line, so the skeleton's
+     Debug build had `assert()` off and `-O2`. framework finds Blitz with `FindBlitz.cmake`, not pkg-config,
+     so it shouldn't have this today; check the compile lines anyway, and filter the target's
+     `INTERFACE_COMPILE_OPTIONS` as the skeleton does if F1 step 9 moves Blitz to pkg-config;
+   * CMake's Debug adds only `-g` to conda's `CXXFLAGS`, which have `-O2`: the skeleton adds `-Og` in Debug
+     when the flags carry an `-O`;
+   * a sanitized shared library linked by CMake has `libasan.so` as `NEEDED` (libtool leaves it out), so a
+     program linking it needs the sanitizer flags too: the SDK consumer test passes them through. The first sanitizer run (FT0) is expected to find things: geocal's found leaks, a signed overflow, and
    constructors that left image pixels uninitialized, which had put leftover memory into two golden archives.
 5. **Checking tools**, adapted from the skeleton and geocal:
    * `script/check_all.sh`: build, warnings against a recorded baseline, tests, golden check, format check,
@@ -601,7 +616,10 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      libstdc++; framework's floor is gcc 16, where nobody has tried a whole build (one data point,
      2026-11-12: clang++ 22.1.8 parsed `<mdspan>` from gcc 16.2's libstdc++ in C++23 mode). If the
      environment's clang can't parse libstdc++ 16, find the version that can before building the lint and
-     clang configurations on it. The skeleton tries this first if its P0 is done by then.
+     clang configurations on it. **Answered by the skeleton's P0 (2026-11-23): clang 22.1.8 builds the whole
+     skeleton against gcc 16.2's libstdc++ in C++23 mode, with `-Werror`, and clang-tidy runs on it; all
+     tests pass.** Its locked environments `env/gcc16` and `env/clang16` and the `gcc16` and `clang16`
+     configurations of its `ci_local.sh` are the ones to copy.
    * **Setting up the clang build against conda's libstdc++** (geocal, 2026-11-13): give clang its flags
      through a one-word wrapper script (conda's pkg-config wrapper runs `basename $CC`); that wrapper adds
      the system's `.pc` files when `CC` isn't a target triplet, which put the system HDF5 and glibc into
@@ -711,6 +729,14 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
      `blitz::Array<AutoDerivative<double>, N>`, which the skeleton's type list rejects at compile time. Adding
      a type is one line there; the skeleton's P2 adds a project-owned list for it. A test pins that an
      archive written by today's code loads.
+     **Done in the skeleton (P2, 2026-11-23):** `char` is in the shared list, and a project's own element
+     types go in an optional `<prefix>_blitz_serialize_types.h` beside the shared file (found with
+     `__has_include`; it declares the classes and names the header that defines them), so framework lists
+     `AutoDerivative<double>` there and takes the shared file unchanged. A copy of framework's per-rank code
+     wrote **byte for byte** the archive the skeleton's code writes (XML and binary, `char` and a class
+     element, row- and column-major, ranks 1 and 2), and each loads the other's. `ColumnMajorSample` there is
+     the sample of the "convert in `load`" convention, with a test of what a forgotten conversion looks like
+     (right through `operator()`, wrong order for Fortran).
    * *While there:* the typedef `blitz_auto_derivative_array_5d` in framework's header is declared with the
      wrong rank; check it and fix or delete it. After taking the file, build once with clang: in geocal a
      qualified-name `save`/`load` that matched no declaration was caught by clang and not by gcc. Check for
@@ -859,8 +885,10 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
 5. **Mechanical idiom fixes with clang-tidy**, one directory per commit, measured scope from the evaluation.
 
    **The file.** `.clang-tidy` starts from the skeleton's check list with geocal's settings where geocal's
-   reason holds here (§0, tenth round), whether or not the skeleton's P1 has brought the two files together
-   by then. A check is switched on once the code is clean for it; no check is added that neither project
+   reason holds here (§0, tenth round). The skeleton's P1 has brought the two files together (2026-11-23):
+   its `.clang-tidy` now has geocal's general settings, and its header says why each remaining difference
+   is geocal's own (three `bugprone-*` checks and two options that name geocal's classes), so **start from
+   the skeleton's file**. A check is switched on once the code is clean for it; no check is added that neither project
    has without asking. Only `HeaderFilterRegex` and `ExcludeHeaderFilterRegex` are framework's own (`lib/`
    in; `thirdparty/`, `bindings/` and `lib/Support/boost/` out), and `script/run_clang_tidy.sh` never passes
    a `thirdparty/` file.
@@ -978,8 +1006,13 @@ FT can stop at any checkpoint with the gain kept, and can be split by area acros
    `auto_derivative.cc`, `auto_derivative_with_unit.cc`, `linear_interpolate.cc`,
    `scattering_moment_interpolator.cc`) and one `friend` line (`state_mapping_basis_matrix.h:56`).
    framework's existing `FP_BASE`, `FP_GENERIC_BASE`, `FP_IMPLEMENT` and observer macros are the layer the
-   skeleton already has, so they stay. The 10 lines get a macro for a template base (skeleton P3) or go on the
-   allow-list. Golden archives byte for
+   skeleton already has, so they stay. **Decided in the skeleton (P3, its decision 24, 2026-11-23):** the 10
+   lines become calls of a function template, `register_serialized_base<Derived, Base>()` in the serialize
+   support header (a macro argument can't hold the comma of `ArrayAd<T, D>`), and the script converts them;
+   no allow-list entries. The script now also handles the `friend` line anywhere next to the declarations
+   and `base_object<X>(*this)`, and has 16 tests. Its dry run over `150ba1ab6`: **644 changes in 462
+   files**; left are the 152 lines of the support files and one line for a person
+   (`state_mapping_basis_matrix.h:56`, a constructor between the `friend` line and `serialize`). Golden archives byte for
    byte before and after (a macro rewrite should change nothing, so here a difference is a bug). Then `script/check_engine_names.py` with framework's allow-list.
 9. **CMake to targets.** `target_include_directories`, `target_compile_definitions`, `target_link_libraries`
    with imported targets instead of directory-scope settings and `PARENT_SCOPE` lists; `FILE_SET HEADERS` for the
@@ -1255,6 +1288,15 @@ Details of the design are in §6. Steps:
    After two commits in the skeleton it was 77 marks in 34 files. So **the first step of the bindings
    work is in the skeleton, on the converter, and it can start now** (skeleton P5 step 1): a dry run
    takes seconds and needs nothing from FT or F0.
+   **State on 2026-11-23 (skeleton P5 done, `150ba1ab6` here):** the converter runs over all 294 files (the
+   302 less the eight generated RT interface files) in 28 s with no failure: **99 `HAND CONVERT` marks**
+   (`%pythoncode` 41, `%extend` 33, a name bound twice 9, `%{ %}` code 4, `%typemap` 3, others 9) and
+   **19 known problems it doesn't mark**, all the same one: `print(std::ostream&)` overridden in a director
+   class (Python overrides `desc()` instead). One class had been lost without a mark before
+   (`StateMappingAtIndexes`, after a `%feature("pythonprepend") ... %{ %}` with no `;`); the converter now
+   checks that every class declared in a file was read. It has `--summary` and `--dry-run`, and 52 tests
+   with frozen output. So the rehearsal starts from a converter that works, and its hand work is about a
+   hundred places. Also measured there, for §6.8: 300 synthetic binding files in one module.
 1. **Copy** the skeleton's current `cxx_python_rules/` (diffed, not blind: geocal found the copy would have
    undone fixes made in its own copy of the rules, so fixes made here since F0 step 10 go into the
    skeleton first), its `cmake` pieces, and the Python
@@ -1285,9 +1327,17 @@ Details of the design are in §6. Steps:
    SWIG decides them, `%pythoncode %{ %}`, `%feature("notabstract")`, operators, public data members,
    templates with several and non-type parameters, `.none()` for a null pointer default, import cycles;
    and the rules have `CXX_PYTHON_RULES_NB_OVERRIDE_REFS` and `_PURE_REFS` for an override that takes a
-   reference to a bound class among other arguments. Check each item of the list above against that
+   reference to a bound class among other arguments. **Since 2026-11-23 (skeleton P5 steps 3 and 4, P6):**
+   the `_derived` attributes are converted as `_v_<name>` with a property and a trampoline override that is
+   pure only where the nearest declaration is `_abstract`; a non-const reference to an unbound type in a
+   director virtual gets the new `CXX_PYTHON_RULES_NB_OVERRIDE_INOUT`; `%sub_state_virtual_func` needs no
+   rule of its own (the `%define` expansion puts its virtual functions into each `*ImpBase` class, which is
+   the shape of the skeleton's `sub_state_sample_nb.cc` written out per class); any `*shared_ptr` macro
+   and `%nodefaultctor` are handled (`%python_export` isn't in the skeleton's list: check it in the
+   rehearsal). `%pythoncode` stays `HAND CONVERT` on purpose (§6.4).
+   So this step is done except for what the rehearsal finds. Check each item of the list above against that
    before working on it; framework's own macros (`%fp_shared_ptr`, `%fp_director_serialization`, the
-   attribute family, `%sub_state_virtual_func`) are still to do. geocal's exception classes came out as
+   attribute family, `%sub_state_virtual_func`) were still to do on 2026-11-16 and are done now (above). geocal's exception classes came out as
    classes with `Exception` as a nanobind base (exceptions are registered, not bound): look for the same.
 2a. **The RT interface bindings come from the generator, not from the converter** (§6.6). The eight
    generated `.i` files (6.1k of the 18.7k lines of `.i`) are left out of the converter's run. Their
@@ -1301,7 +1351,7 @@ Details of the design are in §6. Steps:
    `%typemap`. The skeleton's hand changes were 92 of 2,327 lines; expect a larger share here.
 4. **Trampolines** for the director classes (50: `LuaCallback` is not bound, §0), with `CXX_PYTHON_RULES_NB_OVERRIDE_REF`
    for overrides that take a reference to a bound class (the observer callbacks whose `T` is a class; for the two
-   whose `T` is a `shared_ptr` or a vector of them the macro as written is probably wrong, skeleton P6), the non-virtual dispatch
+   whose `T` is a `shared_ptr` or a vector of them the macro as written is wrong for the `shared_ptr`: the skeleton's `observer_nb.h` now passes it with `NB_OVERRIDE_NAME`, and an opaque vector by reference, P6 item 1, §6.4), the non-virtual dispatch
    lambda for each bound virtual, no `nb::new_` for director classes, and
    `CXX_PYTHON_RULES_NB_DIRECTOR_SERIALIZATION` for the 48 that had `%fp_director_serialization`.
 5. **The `None` audit.** The converter adds no `.none()`. Add it by hand where C++ accepts null: the
@@ -1333,9 +1383,36 @@ Details of the design are in §6. Steps:
    and a `cmake.prefix` entry point in `pyproject.toml` naming the package, so a consumer built with
    scikit-build-core needs no hint. The consumer test of F1 step 9a gets `Refractor_DIR` from the
    helper, and a second, small consumer is built through scikit-build-core to prove the entry point.
-   The skeleton's P10 tries all of this first, and checks the `install.components` and entry-point
-   behavior, which were written here from memory; if P10 has not been done, check them against
-   scikit-build-core's documentation before starting. `ninja install` keeps
+   **The skeleton's P10 has done all of this (2026-11-23)**, and checked the three mechanisms written
+   here from memory against scikit-build-core 1.1.2's source: they hold (its decision 25). Copy from its
+   `CMakeLists.txt` "Install", top `pyproject.toml`, `python/skeleton/sdk.py` and `__main__.py`,
+   `cmake/consumer_test`, `cmake/consumer_skbuild`, `cmake/write_dist_info.cmake.in` and the `pip`
+   configuration of `ci_local.sh`. What it found that this step didn't have:
+   * the `cmake.prefix` entry point's value is a *module*, which scikit-build-core imports (so the
+     extension is loaded during a consumer's build), and it only helps consumers built by
+     scikit-build-core. scikit-build-core also puts site-packages on the prefix path, and CMake's
+     `<prefix>/<name>*/lib/cmake/<name>/` search then finds a package directly under site-packages with no
+     entry point; `refractor/framework/` is one directory too deep for that, so **framework needs the
+     entry point**;
+   * `pip install --prefix` without `--ignore-installed` uninstalls the environment's own copy of the
+     package;
+   * a downstream extension module with no RPATH of its own to the package's `lib/` loads only after
+     `import refractor.framework` (the library is in memory by then); alone it found a stale library in the
+     environment's `lib/`, or none. Downstream modules import framework first, or set `INSTALL_RPATH`.
+     The consumer module's RPATH also began with an empty entry (the current directory), from CMake's
+     empty install RPATH plus conda's flag: look at this in the recipe;
+   * a plain `cmake --install --prefix $CONDA_PREFIX` puts the same files in site-packages as pip does,
+     and writes a `dist-info`, so `pip show` and `pip uninstall` work on it. `pip install -C
+     build-dir=<the tested build>` reconfigured that directory (`Release`, `SKBUILD`) and rebuilt
+     everything, so **the recipe installs with `cmake --install` from the build that ran the tests** (its
+     decision 26; §8);
+   * `install.strip` is on by default: a debug pip install needs `-C install.strip=false`;
+   * the package directory variable is computed at each configure, not cached, so a reused build
+     directory can't keep the other layout;
+   * Python files copied into the build tree with `file(COPY)` are copied at configure time only; an
+     edited file stayed stale and a fork-pool test hung. Use `configure_file(... COPYONLY)`;
+   * timing on the small tree: a second `pip install` with a fixed `build-dir` takes 6.5 s with nothing
+     changed (the configure check and the wheel), against 34 s for the first. `ninja install` keeps
    working for daily use (a full pip build from a fresh directory is the ten-minute build). Remove
    `setup_fp_env.sh`, the recipe's activate scripts and their use in `test/pytest_wrap.sh` and
    `test/ctest_wrap.sh` (`abscodir`, `srcdir` stay as test settings). Acceptance: in a copy of the
@@ -1368,7 +1445,9 @@ Details of the design are in §6. Steps:
     doxygen configuration for the Python API, `doxygen_python.h`) describe the SWIG build. Rewrite them for
     the nanobind one in this phase, and run `graphify update .` (its output is local: `graphify-out/` is untracked
     and ignored since `a5a7f49d`).
-11. **Acceptance.** The per test comparison with the SWIG results (`compare_pytest.py` and its file of
+11. **Acceptance.** (The nanobind column of the FT6 contract suite: the skeleton's
+   `python/tests/unit/python_contracts_test.py`, P8, 2026-11-23, has the four tests to copy, and fixed one
+   thing they found, §9.) The per test comparison with the SWIG results (`compare_pytest.py` and its file of
     expected differences, F0 step 5) and the names-level API snapshot differ only by listed changes. In
     geocal 1,534 of the 2,165 tests to match were the ones its test expansion wrote, so FT's Python tests
     are most of this target: write them to carry over, and mark the ones that test SWIG itself.
@@ -1581,14 +1660,40 @@ first):
   `shared_ptr` or a vector as `T`, so `notify_update(const T&)` passes a `const shared_ptr<...>&`. Read on
   2026-11-12, not built: the override macro takes the argument's address with a reference policy, which is
   wrong for a `shared_ptr`; a plain override is the likely answer there (skeleton P6 item 1).
+  **Confirmed and done there (2026-11-23).** Also found: the skeleton's `Observable<T>` had a private
+  constructor with `friend T` (only `T` derives from it), so an `Observable<shared_ptr<X>>` couldn't be a
+  base at all. Its `observer.h` now allows any class to derive when `T` is a `shared_ptr` or a `vector`
+  (`observable_value_type`), and `SKELETON_EXPORT_OBSERVER_KEY2` gives the export keys for a `T` that isn't
+  a name. Check framework's own `observer.h` against it when the rules are copied. A Python override gets
+  the very objects C++ holds.
 * **A class template with virtuals** as a director: `SubStateVectorArray<InstrumentCorrection>`, and the
   `ImpBase` classes built on `SubStateVectorArray<T>` (`PressureImpBase`, `TemperatureImpBase`,
   `AbsorberVmrImpBase`, ...). The `.i` files handle these with `%sub_state_virtual_func(TYPE)`; in nanobind it is
   one function template that binds the `SubStateVectorArray<T>` part of any class.
+  **Sample (2026-11-23): `sub_state_sample_nb.cc`.** The template's overrides are a trampoline class
+  template on the bound class; a derived director's trampoline derives from it and adds its own. The bound
+  methods decide whether to call the C++ implementation (a Python override calling `super()`) by
+  `dynamic_cast` to `cxx_python_rules_nb::trampoline_tag`, which every such trampoline has: a check for
+  one trampoline type recurses for a Python subclass of a derived class. The template's constructors must
+  be public (a trampoline inherits them with their access). `SKELETON_SERIALIZE_INSTANTIATE(...)` (the
+  `FP_` form here) instantiates a class template's `serialize`.
 * **Directors deep in a virtual-inheritance diamond**: `ObservationSvImpBase`, `GenericStateImpBase`,
-  `StackedRadianceMixin`.
+  `StackedRadianceMixin`. Sample: `DiamondDirector` in `virtual_diamond_example_nb.cc`. The director
+  rebinds the virtual functions of its bases with the `trampoline_tag` dispatch, or `super()` recurses.
 * **Directors with abstract virtual properties** (`%python_attribute_abstract`, 88 uses): the trampoline
-  overrides `_v_<name>`.
+  overrides `_v_<name>`. Sample: `virtual_property_sample_nb.cc`, for `_abstract`, `_derived` below an
+  abstract one, and `_derived` alone: the property calls `self._v_<name>()`, and each class that implements
+  it binds `_v_<name>` with the `trampoline_tag` dispatch, so a subclass of an implementing class that
+  doesn't override gets the C++ function, not a pure-virtual error.
+* **Overrides that change an argument in place** (added 2026-11-23, sample `in_place_sample_nb.cc`): a
+  reference to a bound class goes by reference (`_REFS`, `_PURE_REFS`); a non-const reference to an unbound
+  type (`blitz::Array<double, 1>&`, `std::vector<std::string>&`, `blitz::Array<std::string, 1>&` as in
+  `state_vector_name`) uses `CXX_PYTHON_RULES_NB_OVERRIDE_INOUT` or `_PURE_INOUT`: converted to Python, and
+  converted back after the override. A string array goes to the override as nested lists, which it can
+  change in place.
+* **Python methods on a bound class** (`%pythoncode` inside a class, 41 marks): written in Python in a
+  module of the package and attached after import (the skeleton's `spectrum_extension.py`, geocal's
+  `*_extension.py`); C++ only for code that needs C++. The stub shows them.
 
 Python-side facts to keep: a Python subclass object stays alive while C++ holds it; a `weak_ptr` to an object
 owned only by Python expires at once (framework's only plain `weak_ptr` members outside the observer lists are in
@@ -1603,6 +1708,16 @@ its copy of `DirectorExample`); observer lists are unaffected because they use `
 vector type) need a decision: convert from a numpy object array as SWIG does today, or require an `ArrayAd`.
 Record the SWIG behavior in FT3(g) and match it. The arithmetic operators on `AutoDerivative` are in `%extend`
 or `%pythoncode` blocks today and are hand conversions.
+
+**From the skeleton's P7 (2026-11-23):** the rules' caster already takes a `blitz::Array` of anything numpy
+can't hold: a nested tuple out; a list, a tuple or a numpy object array in. So matching SWIG costs nothing
+to write. What it costs to run, in a debug build: about 7 us per element to Python and 2.5 us from Python
+(70 ms and 25 ms for 10,000 elements), against 1.5 ms for an `ArrayAd` of the same size with its two arrays
+as numpy views. So the object array is fine for small arrays and arguments, and anything the size of a
+spectrum passes an `ArrayAd`. `blitz::Array<std::string, N>` works the same way (a list of anything else is
+a `TypeError`). Samples: `array_ad_sample_nb.cc` (the family over the rank from one function template, with
+framework's Python names, pickled; the value and gradient type with its operators), with the export keys by
+alias, since a macro argument can't hold the comma.
 
 ### 6.6 The generated RT interface files
 
@@ -1736,7 +1851,16 @@ notes, since refractor-muses meets it at import.
 extension; `Development.Module` only (no `libpython` link; conda's python 3.15 has none); the binding sources
 with default visibility; the docstring table and stub rules from the skeleton's `CMakeLists.txt`; the rules
 library's `lib/*.cc` compiled into `librefractor`, which stays free of Python. About 300 binding translation
-units replace 298 SWIG ones, and they are much smaller: measure the build time before and after. No downstream
+units replace 298 SWIG ones, and they are much smaller: measure the build time before and after.
+**Measured in the skeleton (2026-11-23; rifle, 40 cores, gcc 15.3, `-O2`):** 300 synthetic binding files
+(a director, two constructors, two properties, seven methods each) in one module build in 70 s at `-j30`,
+2016 s serially (6.7 s per file); the module is 7.1 MB, imports in 0.14 s, and `nanobind.stubgen` takes
+0.3 s. `NB_STATIC` and `NB_SHARED` are the same. A lower bound per file (framework's classes are bigger),
+but nothing argues for more than one module, against 78 MB for `_swig_wrap.so` (§11).
+Also from there: a test that every name given to `doc()` exists in doxygen's output
+(`nanobind_test.py::test_docstring_names`; it fails for a module built without doxygen, as step 7 wants),
+which needs the project's namespace given to doxygen (`NB_NAMESPACE`; `PREDEFINED` in
+`doxygen_nanobind.cfg`) and the rules library's headers in doxygen's input; and a `stubs` target. No downstream
 C++ extension module has to be supported (§0), so the `share/refractor/swig` install goes with nothing replacing
 it; the type registry stays shareable only because the rules library is shared with geocal. The install has
 one layout, everything inside the Python package, the SDK included (§16.1, F5 step 6a).
@@ -1769,7 +1893,14 @@ project namespace as `md`. In the skeleton and geocal that is the Kokkos referen
 `mdspan`, pinned snapshot; `namespace md = Kokkos;`), because gcc 14 has no `<mdspan>`. **framework's floor is
 gcc 16, so here `md` is `std`** and no `mdspan` package is needed (checked 2026-11-10 with the env's gcc 16.2:
 `std::mdspan` with `layout_left` and `m[i, j]` compiles and runs as C++23). The header needs a switch for this
-(for example on `__cpp_lib_mdspan`), to be added in the skeleton so the three copies stay the same file. One
+(for example on `__cpp_lib_mdspan`), to be added in the skeleton so the three copies stay the same file.
+**Added there (P0, 2026-11-23):** the switch is a macro, `CXX_PYTHON_RULES_STD_MDSPAN`, decided at configure
+time by a compile test and written into the installed configuration header, so a program built against the
+installed library with other flags gets the library's `md` (and an `#error` if its compiler lacks it). Copy
+the CMake test (`SKELETON_STD_MDSPAN`) and put the define in framework's installed configuration header; the
+installed CMake package then doesn't look for the Kokkos headers. In gcc 16.2 `__cpp_lib_mdspan` is `202207L`
+in C++23, and `__cpp_lib_submdspan` exists only in C++26. The skeleton's one `submdspan` use became a Blitz
+slice, so the rule is settled: no `md::submdspan` and no `md::dims`. One
 difference to watch: `std::submdspan` is C++26 and libstdc++ 16 provides it only with `-std=c++26`, while the
 Kokkos snapshot has it in C++23. If `blitz_mdspan.h` or the Tier B code needs sub-views before the move to
 C++26, build them through Blitz (slice the `blitz::Array`, then take the view) or keep Kokkos for that one use.
@@ -1853,7 +1984,7 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_2_0` builds in the docker CI until F5 |
 | F5 | `nanobind` added (no `mdspan` package, §7); `swig` removed (`doxygen` stays: the docstrings are generated from it at build time); the install target removes `refractor/framework_swig` and the stale files under `site-packages/refractor/`; the recipe's `RefractorTargets.cmake` `sed` checked against the new exported targets |
 | F1 | The recipe and `build_conda*.txt`: `-DREFRACTOR_INSTALL_SDK=ON` if the default is ever not enough; the `sed` on `RefractorTargets.cmake` removed once F1 step 9a's package needs none (check by building the package and running the consumer test against it) |
-| F5 | `scikit-build-core` added to `linux/pixi.toml` and the recipe's host requirements. The recipe keeps a CMake build directory, because it runs the C++ unit tests (§0); whether the Python package is then installed from that directory by `cmake --install` or by `pip install . --no-deps --no-build-isolation` reusing it is chosen in F5 step 6a (the skeleton's P10 tries both). The conda package contains the SDK either way, inside the Python package (§16.3), so the recipe has no `include/`, `cmake/` or `lib/librefractor.so` to list. `setup_fp_env.sh`, `extra_for_setup` and the activate and deactivate scripts are deleted |
+| F5 | `scikit-build-core` added to `linux/pixi.toml` and the recipe's host requirements. The recipe keeps a CMake build directory, because it runs the C++ unit tests (§0); the Python package is then installed from that directory by `cmake --install` (decided from the skeleton's P10, 2026-11-23: `pip install` reusing the directory reconfigures and rebuilds it; F5 step 6a), which writes the `dist-info` itself. The conda package contains the SDK either way, inside the Python package (§16.3), so the recipe has no `include/`, `cmake/` or `lib/librefractor.so` to list. `setup_fp_env.sh`, `extra_for_setup` and the activate and deactivate scripts are deleted |
 | F7 | The wheel target (§16.5): `auditwheel` and `patchelf` added to `linux/pixi.toml`; a Makefile target that runs framework's `script/build_wheel.sh` and one that runs the bare-container test, beside `install-refractor-framework`. While both forms exist the conda `refractor-muses` package goes on depending on the conda `refractor-framework` package |
 | After F5 | The recipe's pinned commit moves to a `develop_2_0` commit only together with a refractor-muses that has been ported (out of scope here) |
 
@@ -1878,6 +2009,7 @@ Known so far, from §3.3 and §6.9:
 | `swig_shelve` module renamed `cxx_shelve` | `read_shelve` is imported from `refractor.framework` (one place), which keeps working | — |
 | `setup_fp_env.sh` and the conda activate script are gone; data is found from the package (§16.2) | Whatever sources `setup_fp_env.sh` or reads `REFRACTOR_INPUT_PATH`, `REFRACTOR_TEMPLATE_PATH`, `REFRACTOR_INSTALL_PATH` (none found in the installed refractor-muses packages, grep of 2026-11-16; its run scripts not checked) | Drop the sourcing; ask `refractor.framework` for the data directory. `REFRACTOR_INPUT_PATH` still works as an override |
 | `refractor.framework`'s GMAO reader and its creators (`PressureGMAO`, `TemperatureProfileGMAO`) are gone (F7) | `omi/config/retrieval_base_config.py:141-149`, when `GMAO_PATH` is set | Creators built on refractor-muses's `GmaoReader` |
+| A Python subclass's own `__getstate__`/`__setstate__` are used when it is inside a C++ archive (the SWIG build wrote and restored `__dict__` and ignored them; fixed in the rules library from the skeleton's P8, 2026-11-23). Outside an archive nothing changes | The observation classes that define `__getstate__` (to be listed by the contract suite) | Normally none: the state written is now the one the class chose. A `weak_ptr` held in a Python subclass's `__dict__` to an object of the outer archive still comes back null (pinned by a strict `xfail` in the skeleton) |
 | Overrides of observer callbacks now get the real object, not a copy | 35 `notify_update` mentions | Normally none; code that relied on a private copy must copy explicitly |
 
 The FT6 contract suite is the early warning: each entry above is a test there, marked with the expected result
@@ -1939,6 +2071,29 @@ what the skeleton has today for each item below). Summary:
 | (measurement) | About 300 synthetic binding files: build time, module size, import and stub time. The SWIG figures to compare with (Release, 2026-11-16): `_swig_wrap.so` 78 MB on disk, 68 MB loaded (34 MB of code), against 36 MB loaded for `librefractor.so`; 498 MB in the Debug build; 300 generated `.py` files, 4.7 MB | F5 step 0 | new (§6.8) |
 
 Nothing in the skeleton is needed by FT0 (its coverage and sanitizer options are taken from P4 only if they exist by then). Each step there says what framework does if it isn't done in time.
+
+**Done 2026-11-23, all but P9** (which waits for F6): the skeleton's `modernize` branch, `88e8789` to
+`736b472` and the fixes staged after them; all 16 configurations of its `ci_local.sh` pass. Each step's
+"Done" paragraph in its plan has the detail, and its `implementation_plan.md` §0 has a row per step in
+"Notes for geocal (and framework)". The results, and where they went in this plan:
+
+| Step | Result | Applied in |
+|---|---|---|
+| P0 | `md` is `std::mdspan` with gcc 16, decided at configure time and recorded in the installed configuration header; no `submdspan`; clang 22 builds and lints against libstdc++ 16 | F0 step 5, §7.1 |
+| P1 | One `.clang-tidy` with the reasons for geocal's differences; `*_BASE_OBJECT` and `*_EXPORT_IMPLEMENT` macros; the Blitz copy rule tested: an `ArrayAd`-like class ends with duplicated values after `std::swap` or a sort | F1 step 5 |
+| P2 | A project-owned element type list; `char` shared; framework's per-rank archives are byte for byte the same | F0 step 9 |
+| P3 | `register_serialized_base<D, B>()` for class templates; dry run 644 changes in 462 files, one line by hand | F1 step 8 |
+| P4 | CMake sanitizer, coverage, `-Werror` and Debug options; stubs; the docstring-name test; found `blitz.pc`'s `-DNDEBUG -O2` on every compile line | FT0, F0 step 4, §6.8 |
+| P5 | The converter runs over all 294 files: 99 `HAND CONVERT`, 19 unmarked (`print(std::ostream&)` in directors) | F5 steps 0 and 2 |
+| P6 | A sample, binding and tests for each director shape, under ASan; found that `Observable<shared_ptr<X>>` couldn't be derived from; new `trampoline_tag` and `_OVERRIDE_INOUT` | F5 step 4, §6.4 |
+| P7 | The class-template family; object arrays cost 7 and 2.5 us per element; string arrays | §6.5 |
+| P8 | The four contract tests; found that a Python subclass's `__getstate__`/`__setstate__` were ignored in archives (fixed) | F5 step 11, §9 |
+| P10 | The pip build with the SDK in the package, both consumers, the `dist-info` of a plain install; the three mechanisms hold; the recipe installs with `cmake --install` | F5 step 6a, §8, §16.4 |
+| (measurement) | 300 binding files: 70 s at `-j30`, 7 MB, import 0.14 s | §6.8 |
+
+Not done there, so still framework's: pickling a *Python* observer subclass (no sample observer has director
+serialization; framework's observers are C++); a compile check of the converter's frozen output; the
+`<env>/lib/cmake/Refractor` stub for plain CMake consumers (F8).
 
 **Moved out of the skeleton:** the luabind probe (first-pass item 11: `std::shared_ptr` holders with
 `enable_shared_from_this` on a virtual base). It needs Lua and luabind, which the skeleton doesn't have and
@@ -2259,6 +2414,8 @@ nanobind code had only run with gcc 14.
 | 2026-11-22 | `lidort` and `vlidort` packages checked | The supplement already rebuilt them from `v1.12.0` (`lidort` build 4, `vlidort` build 1, `MAX_SURFACEWFS` = 7) and locked them. Only the env update and a framework rebuild are left, deferred until geocal is done. Header, F0 step 2, §8 |
 | 2026-11-22 | luabind package noted | The supplement has the converted `luabind` recipe and package (`luabind-0.92-h07d0ec3_0`), left out of the lock on purpose; install it from the channel for Lua work. F0 steps 1 and 2 (Lua check), F1 step 2, §8 |
 
+| 2026-11-23 | The skeleton's prototypes are done (all but P9) | Results applied from its `framework_prototype_plan.md`: FT0 and F0 step 4 (CMake options exist to copy; the `blitz.pc` flags), F0 step 5 (clang 22 against libstdc++ 16 works), F0 step 9 (project element type list; archives byte for byte the same), F1 steps 5 and 8 (`.clang-tidy`; `register_serialized_base`, 644 changes), F5 steps 0, 2, 4, 6a, 11 (the converter runs: 99 `HAND CONVERT`; director patterns; the pip build's findings; `cmake --install` in the recipe), §6.4, §6.5, §6.8 (300-file measurement), §7.1, §8, §9, §11 (results table), §16.4. No code changed here |
+
 ## 15. Lua: what keeping it costs
 
 Measured on 2026-11-10 with a scratch build (`../framework-build/build_lua_probe`, gcc 16.2, CMake 4.4, Debug,
@@ -2423,7 +2580,9 @@ archive, as the C++ tests do. That gap is accepted and is dealt with if a C++ us
   F5: the RPATH, the relocatable CMake package, the SDK as a component that can be left out, discovery by
   the helper and by the `cmake.prefix` entry point (a consumer for each), what a downstream library's link
   needs, and how the recipe installs. It first checks the three scikit-build-core mechanisms this plan
-  wrote from memory. **The wheel is not prototyped there** (decided 2026-11-17): its hard parts are
+  wrote from memory. **Done 2026-11-23:** all of it works on the small tree, the three mechanisms hold,
+  and the recipe's form is `cmake --install` from the tested build; the details are in F5 step 6a.
+  **The wheel is not prototyped there** (decided 2026-11-17): its hard parts are
   framework's own libraries and compiler, and the one unknown was tried on framework's build already.
 
 ### 16.5 The self-contained wheel target
