@@ -442,6 +442,14 @@ subroutine VFO_LPS_MASTER &
    character (len=*), intent(out) :: trace_1, trace_2
 
 !  Other variables
+
+!  ReFRACtor: the local geometry arrays below are dimensioned by ngeoms (the
+!    geometries in use) instead of maxgeoms. They are automatic arrays, allocated
+!    on every call; at the compile-time maximum they took hundreds of MB per call
+!    (page faults on each call). The routines called below get ngeoms as their
+!    geometry dimension, and the caller-sized output arrays are passed as their
+!    1:ngeoms sections. Results are unchanged: no code indexes a geometry beyond
+!    ngeoms.
 !  ===============
 
 !  Geometry routine outputs
@@ -455,20 +463,20 @@ subroutine VFO_LPS_MASTER &
 
 !  Flag for the Nadir case
 
-   logical    :: doNadir(maxgeoms)
+   logical    :: doNadir(ngeoms)
   
 !  cosa, sina, Radii, Ray constant. 
 !    -- 1/31/21. Version 2.8.3. alpha removed from here, now an argument
 
    real(ffp)  :: radii    (0:maxlayers)
-   real(ffp)  :: Raycon   (maxgeoms)
-   real(ffp)  :: cosa     (0:maxlayers,maxgeoms)
-   real(ffp)  :: sina     (0:maxlayers,maxgeoms)
+   real(ffp)  :: Raycon   (ngeoms)
+   real(ffp)  :: cosa     (0:maxlayers,ngeoms)
+   real(ffp)  :: sina     (0:maxlayers,ngeoms)
 
    real(ffp)  :: radii_p    (maxpartials)
-   real(ffp)  :: alpha_p    (maxpartials,maxgeoms)
-   real(ffp)  :: cosa_p     (maxpartials,maxgeoms)
-   real(ffp)  :: sina_p     (maxpartials,maxgeoms)
+   real(ffp)  :: alpha_p    (maxpartials,ngeoms)
+   real(ffp)  :: cosa_p     (maxpartials,ngeoms)
+   real(ffp)  :: sina_p     (maxpartials,ngeoms)
 
 !  Critical layer. Not yet active 9/17/16.
 !   integer    :: Ncrit(maxgeoms)
@@ -476,10 +484,10 @@ subroutine VFO_LPS_MASTER &
 
 !  Existence flags. 8/19/16. Criticality enters here
 
-   logical    :: do_sources_up       (maxlayers,maxgeoms)
-   logical    :: do_sources_dn       (maxlayers,maxgeoms)
-   logical    :: do_sources_up_p     (maxpartials,maxgeoms)
-   logical    :: do_sources_dn_p     (maxpartials,maxgeoms)
+   logical    :: do_sources_up       (maxlayers,ngeoms)
+   logical    :: do_sources_dn       (maxlayers,ngeoms)
+   logical    :: do_sources_up_p     (maxpartials,ngeoms)
+   logical    :: do_sources_dn_p     (maxpartials,ngeoms)
 
 !  1/31/21. Version 2.8.3. Separate existence flags for the Thermal
 
@@ -490,61 +498,61 @@ subroutine VFO_LPS_MASTER &
 
 !  Chapman factors
 
-   real(ffp)  :: Chapfacs      (maxlayers,  maxlayers,maxgeoms)
-   real(ffp)  :: chapfacs_p    (maxpartials,maxlayers,maxgeoms)
+   real(ffp)  :: Chapfacs      (maxlayers,  maxlayers,ngeoms)
+   real(ffp)  :: chapfacs_p    (maxpartials,maxlayers,ngeoms)
 
 !  Los paths added, 8/17/16
 
-   real(ffp)  :: LosW_paths(maxlayers  ,maxgeoms)
-   real(ffp)  :: LosP_paths(maxpartials,maxgeoms)
+   real(ffp)  :: LosW_paths(maxlayers  ,ngeoms)
+   real(ffp)  :: LosP_paths(maxpartials,ngeoms)
 
 !  Cosine scattering angle, other cosines
 
-   real(ffp)  :: cosscat (maxgeoms)
-   real(ffp)  :: Mu0     (maxgeoms)
-   real(ffp)  :: Mu1     (maxgeoms)
+   real(ffp)  :: cosscat (ngeoms)
+   real(ffp)  :: Mu0     (ngeoms)
+   real(ffp)  :: Mu1     (ngeoms)
 
 !  LOS Quadratures for Enhanced PS
 
-   integer    :: nfinedivs (maxlayers,maxgeoms)
-   real(ffp)  :: xfine     (maxlayers,maxfine,maxgeoms)
-   real(ffp)  :: alphafine (maxlayers,maxfine,maxgeoms)
-   real(ffp)  :: radiifine (maxlayers,maxfine,maxgeoms)
-   real(ffp)  :: wfine     (maxlayers,maxfine,maxgeoms)
-   real(ffp)  :: sinfine   (maxlayers,maxfine,maxgeoms)
-   real(ffp)  :: cosfine   (maxlayers,maxfine,maxgeoms)
+   integer    :: nfinedivs (maxlayers,ngeoms)
+   real(ffp)  :: xfine     (maxlayers,maxfine,ngeoms)
+   real(ffp)  :: alphafine (maxlayers,maxfine,ngeoms)
+   real(ffp)  :: radiifine (maxlayers,maxfine,ngeoms)
+   real(ffp)  :: wfine     (maxlayers,maxfine,ngeoms)
+   real(ffp)  :: sinfine   (maxlayers,maxfine,ngeoms)
+   real(ffp)  :: cosfine   (maxlayers,maxfine,ngeoms)
 
 !  Quadratures for partial 
 
-   integer    :: nfinedivs_p (maxpartials,maxgeoms)
-   real(ffp)  :: xfine_p     (maxpartials,maxfine,maxgeoms)
-   real(ffp)  :: wfine_p     (maxpartials,maxfine,maxgeoms)
-   real(ffp)  :: radiifine_p (maxpartials,maxfine,maxgeoms)
-   real(ffp)  :: alphafine_p (maxpartials,maxfine,maxgeoms)
-   real(ffp)  :: sinfine_p   (maxpartials,maxfine,maxgeoms)
-   real(ffp)  :: cosfine_p   (maxpartials,maxfine,maxgeoms)
+   integer    :: nfinedivs_p (maxpartials,ngeoms)
+   real(ffp)  :: xfine_p     (maxpartials,maxfine,ngeoms)
+   real(ffp)  :: wfine_p     (maxpartials,maxfine,ngeoms)
+   real(ffp)  :: radiifine_p (maxpartials,maxfine,ngeoms)
+   real(ffp)  :: alphafine_p (maxpartials,maxfine,ngeoms)
+   real(ffp)  :: sinfine_p   (maxpartials,maxfine,ngeoms)
+   real(ffp)  :: cosfine_p   (maxpartials,maxfine,ngeoms)
 
 !  solar paths. Partials added 8/17/16.
 
-   integer    :: ntraverse     (0:maxlayers,maxgeoms)
-   real(ffp)  :: sunpaths      (0:maxlayers,maxlayers,maxgeoms)
-   integer    :: ntraversefine (maxlayers,maxfine,maxgeoms)
-   real(ffp)  :: sunpathsfine  (maxlayers,maxlayers,maxfine,maxgeoms)
+   integer    :: ntraverse     (0:maxlayers,ngeoms)
+   real(ffp)  :: sunpaths      (0:maxlayers,maxlayers,ngeoms)
+   integer    :: ntraversefine (maxlayers,maxfine,ngeoms)
+   real(ffp)  :: sunpathsfine  (maxlayers,maxlayers,maxfine,ngeoms)
 
-   integer    :: ntraverse_p     (maxpartials,maxgeoms)
-   real(ffp)  :: sunpaths_p      (maxpartials,maxlayers,maxgeoms)
-   integer    :: ntraversefine_p (maxpartials,maxfine,maxgeoms)
-   real(ffp)  :: sunpathsfine_p  (maxpartials,maxlayers,maxfine,maxgeoms)
+   integer    :: ntraverse_p     (maxpartials,ngeoms)
+   real(ffp)  :: sunpaths_p      (maxpartials,maxlayers,ngeoms)
+   integer    :: ntraversefine_p (maxpartials,maxfine,ngeoms)
+   real(ffp)  :: sunpathsfine_p  (maxpartials,maxlayers,maxfine,ngeoms)
 
 !  Spherfunc routine outputs
 !  -------------------------
 
 !  Spherical functions, rotation angles
 
-   real(ffp)  :: rotations_up(4,maxgeoms)
-   real(ffp)  :: genspher_up(0:maxmoments_input,4,maxgeoms)
-   real(ffp)  :: rotations_dn(4,maxgeoms)
-   real(ffp)  :: genspher_dn(0:maxmoments_input,4,maxgeoms)
+   real(ffp)  :: rotations_up(4,ngeoms)
+   real(ffp)  :: genspher_up(0:maxmoments_input,4,ngeoms)
+   real(ffp)  :: rotations_dn(4,ngeoms)
+   real(ffp)  :: genspher_dn(0:maxmoments_input,4,ngeoms)
    real(ffp)  :: gshelp(7,0:maxmoments_input)
 
 !  RT Calculation outputs
@@ -552,15 +560,15 @@ subroutine VFO_LPS_MASTER &
 
 !  SS routines output
 
-   real(ffp)  :: stokes_up    ( max_user_levels,maxstokes,maxgeoms )
-   real(ffp)  :: stokes_dn    ( max_user_levels,maxstokes,maxgeoms )
-   real(ffp)  :: stokes_db    ( max_user_levels,maxstokes,maxgeoms )
+   real(ffp)  :: stokes_up    ( max_user_levels,maxstokes,ngeoms )
+   real(ffp)  :: stokes_dn    ( max_user_levels,maxstokes,ngeoms )
+   real(ffp)  :: stokes_db    ( max_user_levels,maxstokes,ngeoms )
 
-   real(ffp)  :: LP_Jacobians_up  ( max_user_levels, maxstokes, maxgeoms, maxlayers, max_atmoswfs )
-   real(ffp)  :: LP_Jacobians_dn  ( max_user_levels, maxstokes, maxgeoms, maxlayers, max_atmoswfs )
-   real(ffp)  :: LP_Jacobians_db  ( max_user_levels, maxstokes, maxgeoms, maxlayers, max_atmoswfs )
+   real(ffp)  :: LP_Jacobians_up  ( max_user_levels, maxstokes, ngeoms, maxlayers, max_atmoswfs )
+   real(ffp)  :: LP_Jacobians_dn  ( max_user_levels, maxstokes, ngeoms, maxlayers, max_atmoswfs )
+   real(ffp)  :: LP_Jacobians_db  ( max_user_levels, maxstokes, ngeoms, maxlayers, max_atmoswfs )
 
-   real(ffp)  :: LS_Jacobians_db  ( max_user_levels, maxstokes, maxgeoms, max_surfacewfs )
+   real(ffp)  :: LS_Jacobians_db  ( max_user_levels, maxstokes, ngeoms, max_surfacewfs )
 
 !  Thermal routines output
 
@@ -782,13 +790,14 @@ subroutine VFO_LPS_MASTER &
 !    -- 1/31/21. Version 2.8.3. do_doublet flag added, Offsets added, some inputs rearranged
 
        call VFO_SSWPGeometry_Master &
-       ( maxgeoms, maxszas, maxvzas, maxazms, maxlayers, maxpartials, maxfine,          & ! Input dimensions/constants
+       ( ngeoms, maxszas, maxvzas, maxazms, maxlayers, maxpartials, maxfine,          & ! Input dimensions/constants
          do_obsgeom, do_doublet, do_Chapman, do_planpar, do_enhanced_ps, do_Partials,   & ! Input flags
          ngeoms, nszas, nvzas, nazms, nlayers, nfine, npartials, partial_layeridx,      & ! Input numbers             
          dtr, Pie, vsign, eradius, nv_offset, na_offset, nd_offset,                     & ! Input Constants/Bookkeeping
-         heights, partial_heights, obsgeom_boa, alpha_boa, theta_boa, phi_boa,          & ! Input heights/geometry
+         heights, partial_heights, obsgeom_boa(1:ngeoms,:), alpha_boa, theta_boa, phi_boa,          & ! Input heights/geometry
          doNadir, Raycon, Mu0, Mu1, cosscat,                                                & ! Outputs geometry
-         Radii,   LosW_paths, alpha, sina, cosa, sunpaths, ntraverse, chapfacs, theta_all,  & ! Outputs (Layer boundaries)
+         Radii,   LosW_paths, alpha(:,1:ngeoms), sina, cosa, sunpaths, ntraverse, chapfacs, &
+         theta_all(:,1:ngeoms), & ! Outputs (Layer boundaries)
          Radii_p, LosP_paths, alpha_p, sina_p, cosa_p, sunpaths_p, ntraverse_p, chapfacs_p, & ! Outputs (partial levels)
          nfinedivs,   xfine,   wfine,   radiifine,   alphafine,                             & ! Output Wholelayer
          sinfine,   cosfine,   sunpathsfine,   ntraversefine,                               & ! Output Wholelayer
@@ -806,7 +815,7 @@ subroutine VFO_LPS_MASTER &
 !    -- 1/31/21. Version 2.8.3. (Upgrade from 4/15/20). Rearranged the argument list
 
        Call VFO_VectorSS_spherfuncs &
-        ( MAXMOMENTS_INPUT, MAXGEOMS, MAXSZAS, MAXVZAS, MAXAZMS, DTR,   & ! Inputs
+        ( MAXMOMENTS_INPUT, NGEOMS, MAXSZAS, MAXVZAS, MAXAZMS, DTR,   & ! Inputs
           NMOMENTS_INPUT, NGEOMS, NSZAS, NVZAS, NAZMS, NSTOKES, VSIGN,  & ! Inputs
           STARTER, DO_OBSGEOM, DO_DOUBLET, DO_SPHERFUNC, DO_SUNLIGHT,   & ! Inputs
           NA_OFFSET, ND_OFFSET, THETA_BOA, ALPHA_BOA, PHI_BOA, COSSCAT, & ! Inputs
@@ -818,7 +827,7 @@ subroutine VFO_LPS_MASTER &
 !    -- 1/31/21. Version 2.8.3. Add LOSTRANS_UP, LP_LOSTRANS_UP to the output of this routine. 
 
        call SSV_Integral_ILPS_UP & 
-         ( maxgeoms, maxlayers, maxpartials, maxfine, maxmoments_input,                            & ! Inputs (Dimensioning)
+         ( ngeoms, maxlayers, maxpartials, maxfine, maxmoments_input,                            & ! Inputs (Dimensioning)
            max_user_levels, max_atmoswfs, max_surfacewfs, max_sleavewfs,                           & ! Inputs (Dimensioning)
            do_sunlight, do_deltam_scaling, do_fmatrix, do_lambertian, do_surface_leaving,          & ! Inputs (Flags - General/Surf)
            do_water_leaving, do_Partials, do_PlanPar, do_enhanced_ps, flux, fluxvec,               & ! Inputs (Flags - Geometry)
@@ -826,13 +835,16 @@ subroutine VFO_LPS_MASTER &
            n_reflecwfs, n_sleavewfs, n_surfacewfs, Lvaryflags, Lvarynums, Lvarymoms,               & ! Inputs (Control, Lin)
            nstokes, ngeoms, nlayers, nfinedivs, nmoments_input, n_user_levels, user_level_mask_up, & ! Inputs (Control, Output)
            npartials, nfinedivs_p, partial_outindex, partial_outflag, partial_layeridx,            & ! Inputs (Control, Partial)
-           extinction, deltaus, omega, truncfac, greekmat, fmatrix_up, reflec, slterm,             & ! Inputs (Flux/Optical)
-           L_extinction, L_deltaus, L_omega, L_truncfac, L_greekmat, L_fmatrix_up,                 & ! Inputs (Linearized)
-           LS_reflec, LSSL_slterm, Mu0, Mu1, GenSpher_up, Rotations_up, LosW_paths, LosP_paths,    & ! Inputs (Geometry)
+           extinction, deltaus, omega, truncfac, greekmat, fmatrix_up(:,1:ngeoms,:), &
+           reflec(:,:,1:ngeoms), slterm(:,1:ngeoms), & ! Inputs (Flux/Optical)
+           L_extinction, L_deltaus, L_omega, L_truncfac, L_greekmat, L_fmatrix_up(:,1:ngeoms,:,:), & ! Inputs (Linearized)
+           LS_reflec(:,:,1:ngeoms,:), LSSL_slterm(:,1:ngeoms,:), Mu0, Mu1, GenSpher_up, &
+           Rotations_up, LosW_paths, LosP_paths, & ! Inputs (Geometry)
            xfine, wfine, sunpaths, ntraverse, sunpathsfine, ntraversefine,                         & ! Inputs (Geometry)
            xfine_p, wfine_p, sunpaths_p, ntraverse_p, sunpathsfine_p, ntraversefine_p,             & ! Inputs (Geometry)
            Stokes_up, Stokes_db, LP_Jacobians_up, LP_Jacobians_db, LS_Jacobians_db,                & ! output
-           cumtrans, lostrans_up, LP_cumtrans, LP_lostrans_up )                                      ! Output
+           cumtrans(:,1:ngeoms), lostrans_up(1:ngeoms,:), LP_cumtrans(:,1:ngeoms,:,:), &
+           LP_lostrans_up(1:ngeoms,:,:) ) ! Output
 
 !  Save results
 !mick mod 9/19/2017 - turned off "fo_stokes", "fo_profilewf", & "fo_surfacewf" (defined later)
@@ -895,13 +907,14 @@ subroutine VFO_LPS_MASTER &
 !    -- 1/31/21. Version 2.8.3. do_doublet flag added, Offsets added, some inputs rearranged
 
        call VFO_SSWPGeometry_Master &
-       ( maxgeoms, maxszas, maxvzas, maxazms, maxlayers, maxpartials, maxfine,          & ! Input dimensions/constants
+       ( ngeoms, maxszas, maxvzas, maxazms, maxlayers, maxpartials, maxfine,          & ! Input dimensions/constants
          do_obsgeom, do_doublet, do_Chapman, do_planpar, do_enhanced_ps, do_Partials,   & ! Input flags
          ngeoms, nszas, nvzas, nazms, nlayers, nfine, npartials, partial_layeridx,      & ! Input numbers             
          dtr, Pie, vsign, eradius, nv_offset, na_offset, nd_offset,                     & ! Input Constants/Bookkeeping
-         heights, partial_heights, obsgeom_boa, alpha_boa, theta_boa, phi_boa,          & ! Input heights/geometry
+         heights, partial_heights, obsgeom_boa(1:ngeoms,:), alpha_boa, theta_boa, phi_boa,          & ! Input heights/geometry
          doNadir, Raycon, Mu0, Mu1, cosscat,                                                & ! Outputs geometry
-         Radii,   LosW_paths, alpha, sina, cosa, sunpaths, ntraverse, chapfacs, theta_all,  & ! Outputs (Layer boundaries)
+         Radii,   LosW_paths, alpha(:,1:ngeoms), sina, cosa, sunpaths, ntraverse, chapfacs, &
+         theta_all(:,1:ngeoms), & ! Outputs (Layer boundaries)
          Radii_p, LosP_paths, alpha_p, sina_p, cosa_p, sunpaths_p, ntraverse_p, chapfacs_p, & ! Outputs (partial levels)
          nfinedivs,   xfine,   wfine,   radiifine,   alphafine,                             & ! Output Wholelayer
          sinfine,   cosfine,   sunpathsfine,   ntraversefine,                               & ! Output Wholelayer
@@ -919,7 +932,7 @@ subroutine VFO_LPS_MASTER &
 !    -- 1/31/21. Version 2.8.3. (Upgrade from 4/15/20). Rearranged the argument list
 
        Call VFO_VectorSS_spherfuncs &
-        ( MAXMOMENTS_INPUT, MAXGEOMS, MAXSZAS, MAXVZAS, MAXAZMS, DTR,   & ! Inputs
+        ( MAXMOMENTS_INPUT, NGEOMS, MAXSZAS, MAXVZAS, MAXAZMS, DTR,   & ! Inputs
           NMOMENTS_INPUT, NGEOMS, NSZAS, NVZAS, NAZMS, NSTOKES, VSIGN,  & ! Inputs
           STARTER, DO_OBSGEOM, DO_DOUBLET, DO_SPHERFUNC, DO_SUNLIGHT,   & ! Inputs
           NA_OFFSET, ND_OFFSET, THETA_BOA, ALPHA_BOA, PHI_BOA, COSSCAT, & ! Inputs
@@ -929,17 +942,17 @@ subroutine VFO_LPS_MASTER &
 !    -- 1/31/21. Version 2.8.3. Add lostrans_dn, LP_Lostrans_dn to the output of this routine. 
 
        call SSV_Integral_ILPS_DN &
-        ( maxgeoms, maxlayers, maxpartials, maxfine, maxmoments_input, max_user_levels, max_atmoswfs,    & ! Inputs (Dimensioning)
+        ( ngeoms, maxlayers, maxpartials, maxfine, maxmoments_input, max_user_levels, max_atmoswfs,    & ! Inputs (Dimensioning)
           do_sunlight, do_deltam_scaling, do_fmatrix, do_Partials, do_PlanPar, do_enhanced_ps,           & ! Inputs (Flags/flux)
           flux, fluxvec, do_sources_dn, do_sources_dn_p, do_profilewfs, Lvaryflags, Lvarynums, Lvarymoms,& ! Inputs (Control, Lin)
           nstokes, ngeoms, nlayers, nfinedivs, nmoments_input, n_user_levels, user_level_mask_dn,        & ! Inputs (Control, Out)
           npartials, nfinedivs_p, partial_outindex, partial_outflag, partial_layeridx,                   & ! Inputs (Control, Part)
-          extinction, deltaus, omega, truncfac, greekmat, fmatrix_dn,                                    & ! Inputs (Optical)
-          L_extinction, L_deltaus, L_omega, L_truncfac, L_greekmat, L_fmatrix_dn,                        & ! Inputs (Optical - Lin)
+          extinction, deltaus, omega, truncfac, greekmat, fmatrix_dn(:,1:ngeoms,:), & ! Inputs (Optical)
+          L_extinction, L_deltaus, L_omega, L_truncfac, L_greekmat, L_fmatrix_dn(:,1:ngeoms,:,:), & ! Inputs (Optical - Lin)
           Mu1, GenSpher_dn, Rotations_dn, LosW_paths, LosP_paths,                                        & ! Inputs (Geometry)
           xfine, wfine, sunpaths, ntraverse, sunpathsfine, ntraversefine,                                & ! Inputs (Geometry)
           xfine_p, wfine_p, sunpaths_p, ntraverse_p, sunpathsfine_p, ntraversefine_p,                    & ! Inputs (Geometry)
-          Stokes_dn, LP_Jacobians_dn, lostrans_dn, LP_lostrans_dn )                                        ! Output
+          Stokes_dn, LP_Jacobians_dn, lostrans_dn(1:ngeoms,:), LP_lostrans_dn(1:ngeoms,:,:) ) ! Output
 
 !  Save results
 !mick mod 9/19/2017 - turned off "fo_stokes" & "fo_profilewf" (defined later)
