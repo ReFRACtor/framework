@@ -158,15 +158,16 @@
 
 !  Maximum number of solar zenith angles
 
-      INTEGER, PARAMETER :: MAX_SZANGLES = 8
+      INTEGER, PARAMETER :: MAX_SZANGLES = @VLIDORT_MAX_SZANGLES@
 			    
 !  maximum number of user-defined viewing zenith angles
+!    (also the maximum number of doublet geometries)
 
-      INTEGER, PARAMETER :: MAX_USER_VZANGLES = 1
+      INTEGER, PARAMETER :: MAX_USER_VZANGLES = @VLIDORT_MAX_USER_VZANGLES@
 
 !  maximum number of user-defined output relative azimuth angles
 
-      INTEGER, PARAMETER :: MAX_USER_RELAZMS = 1
+      INTEGER, PARAMETER :: MAX_USER_RELAZMS = @VLIDORT_MAX_USER_RELAZMS@
 
 !  Maximum number of Observational Geometries
 !   New parameter, 25 October 2012
