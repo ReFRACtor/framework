@@ -173,6 +173,9 @@
 !   New parameter, 25 October 2012
 
       INTEGER, PARAMETER :: MAX_USER_OBSGEOMS = 8
+!  ReFRACtor: observation-geometry mode is not used by the framework. It copies N_USER_OBSGEOMS
+!  entries into the SZANGLES and USER_VZANGLES arrays, so it needs MAX_SZANGLES and
+!  MAX_USER_VZANGLES of at least this size (not the case for the default build).
 
 !  Maximum number of output optical depths
 

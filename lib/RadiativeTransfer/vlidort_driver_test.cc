@@ -1036,14 +1036,16 @@ BOOST_AUTO_TEST_CASE(coxmunk_pseudo_spherical)
 // geometry again
 BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
 {
-  if(!multi_view_built())
-    return;
   MultiViewScene s(1, LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   Array<double, 1> r1(s.driver->reflectance_calculate(s.heights, s.sza(0), s.azm(1), s.zen(1), s.surface_type,
                       s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
-  Array<double, 2> rmv(s.driver->reflectance_multi_view_calculate(s.heights, s.sza, s.azm, s.zen, s.surface_type,
+  // With the default dimensions only one view fits
+  int nv = multi_view_built() ? s.zen.rows() : 1;
+  Array<double, 1> zen_v(s.zen(Range(0, nv - 1))), azm_v(s.azm(Range(0, nv - 1)));
+  Array<double, 2> rmv(s.driver->reflectance_multi_view_calculate(s.heights, s.sza, azm_v, zen_v, s.surface_type,
                       s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+  BOOST_CHECK_EQUAL(rmv.rows(), nv);
   Array<double, 1> r2(s.driver->reflectance_calculate(s.heights, s.sza(0), s.azm(1), s.zen(1), s.surface_type,
                       s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
   BOOST_CHECK_EQUAL(s.driver->number_geometry(), 1);
@@ -1058,8 +1060,6 @@ BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
 // More than one solar zenith angle: each with every view
 BOOST_AUTO_TEST_CASE(two_solar_angles)
 {
-  if(!multi_view_built())
-    return;
   if(VLidort_Pars::instance().max_szangles() < 2) {
     BOOST_TEST_MESSAGE("VLIDORT built with one solar zenith angle, skipping");
     return;
@@ -1068,14 +1068,17 @@ BOOST_AUTO_TEST_CASE(two_solar_angles)
   s.driver->set_pseudo_spherical();
   Array<double, 1> sza(2);
   sza = 30.0, 60.0;
-  Array<double, 2> rmv(s.driver->reflectance_multi_view_calculate(s.heights, sza, s.azm, s.zen, s.surface_type,
+  // With the default dimensions only one view fits
+  int nv = multi_view_built() ? s.zen.rows() : 1;
+  Array<double, 1> zen_v(s.zen(Range(0, nv - 1))), azm_v(s.azm(Range(0, nv - 1)));
+  Array<double, 2> rmv(s.driver->reflectance_multi_view_calculate(s.heights, sza, azm_v, zen_v, s.surface_type,
                        s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
-  BOOST_CHECK_EQUAL(rmv.rows(), 2 * s.zen.rows());
+  BOOST_CHECK_EQUAL(rmv.rows(), 2 * nv);
   for(int i = 0; i < 2; ++i)
-    for(int v = 0; v < s.zen.rows(); ++v) {
+    for(int v = 0; v < nv; ++v) {
       Array<double, 1> r(s.driver->reflectance_calculate(s.heights, sza(i), s.azm(v), s.zen(v), s.surface_type,
                          s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
-      BOOST_CHECK_MATRIX_CLOSE_TOL(r, rmv(i * s.zen.rows() + v, Range::all()), multi_view_tol * max(abs(r)));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(r, rmv(i * nv + v, Range::all()), multi_view_tol * max(abs(r)));
     }
 }
 

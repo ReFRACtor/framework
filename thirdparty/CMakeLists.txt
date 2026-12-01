@@ -290,9 +290,30 @@ set(VLIDORT_MAX_SZANGLES ${VLIDORT_MAX_SZANGLES} PARENT_SCOPE)
 set(VLIDORT_MAX_USER_VZANGLES ${VLIDORT_MAX_USER_VZANGLES} PARENT_SCOPE)
 set(VLIDORT_MAX_USER_RELAZMS ${VLIDORT_MAX_USER_RELAZMS} PARENT_SCOPE)
 
+# The refractor VLIDORT interface Fortran (types, masters and their I/O) is
+# compiled against the VLIDORT parameter module, which ninja does not track as
+# a dependency. When a dimension changes in an existing build tree, drop those
+# objects so they are rebuilt with the new layout (a stale object would read
+# and write the wrong offsets).
+set(VLIDORT_DIMS_STAMP "${VLIDORT_MAXLAYER} ${VLIDORT_MAXATMOSWFS} ${VLIDORT_MAX_SZANGLES} ${VLIDORT_MAX_USER_VZANGLES} ${VLIDORT_MAX_USER_RELAZMS}")
+set(VLIDORT_DIMS_FILE "${CMAKE_BINARY_DIR}/vlidort_dims.stamp")
+set(VLIDORT_DIMS_OLD "")
+if(EXISTS "${VLIDORT_DIMS_FILE}")
+    file(READ "${VLIDORT_DIMS_FILE}" VLIDORT_DIMS_OLD)
+endif()
+if(NOT "${VLIDORT_DIMS_OLD}" STREQUAL "${VLIDORT_DIMS_STAMP}")
+    file(GLOB_RECURSE VLIDORT_STALE_OBJECTS "${CMAKE_BINARY_DIR}/lib/CMakeFiles/refractor.dir/*vlidort_*.F90.o")
+    if(VLIDORT_STALE_OBJECTS)
+        message(STATUS "VLIDORT dimensions changed, rebuilding the VLIDORT interface code")
+        file(REMOVE ${VLIDORT_STALE_OBJECTS})
+    endif()
+    file(WRITE "${VLIDORT_DIMS_FILE}" "${VLIDORT_DIMS_STAMP}")
+endif()
+
 find_package(Vlidort)
 if(VLIDORT_FOUND AND (NOT BUILD_VLIDORT))
     list(APPEND THIRDPARTY_LIBRARIES ${VLIDORT_LIBRARIES})
+    message(STATUS "Using installed VLIDORT, the VLIDORT_MAX_* dimension options do not apply to it")
 else()
     message(STATUS "Building vlidort from source")
     include(vlidort-2.8/vlidort.cmake)
