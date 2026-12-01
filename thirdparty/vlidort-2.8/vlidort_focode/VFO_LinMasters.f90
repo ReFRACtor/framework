@@ -684,30 +684,35 @@ subroutine VFO_LPS_MASTER &
 !                     intensity & profilewf quantities
 
 !  Initialize Intensity output. Including composites (3/9/17)
+!  ReFRACtor: zero only the geometries in use (1:ngeoms) instead of the whole
+!    maxgeoms dimension. Nothing reads these outputs beyond ngeoms, and zeroing
+!    the full arrays made every call cost in proportion to the compile-time
+!    geometry maxima (MAX_SZANGLES x MAX_USER_VZANGLES x MAX_USER_RELAZMS).
 
-   fo_stokes_ss       = zero
-   fo_stokes_db       = zero
-   fo_stokes_dta      = zero
-   fo_stokes_dts      = zero
+   fo_stokes_ss(:,1:ngeoms,:,:)    = zero
+   fo_stokes_db(:,1:ngeoms,:)      = zero
+   fo_stokes_dta(:,1:ngeoms,:,:)   = zero
+   fo_stokes_dts(:,1:ngeoms,:)     = zero
 
-   fo_stokes_atmos    = zero
-   fo_stokes_surf     = zero
-   fo_stokes          = zero
+   fo_stokes_atmos(:,1:ngeoms,:,:) = zero
+   fo_stokes_surf(:,1:ngeoms,:)    = zero
+   fo_stokes(:,1:ngeoms,:,:)       = zero
 
 !  Initialize Jacobian output. Including composites (3/9/17)
+!  ReFRACtor: geometries in use only, as above.
 
-   fo_profilewf_ss    = zero
-   fo_profilewf_db    = zero
-   fo_surfacewf_db    = zero
+   fo_profilewf_ss(:,:,:,1:ngeoms,:,:)    = zero
+   fo_profilewf_db(:,:,:,1:ngeoms,:)      = zero
+   fo_surfacewf_db(:,:,1:ngeoms,:)        = zero
 
-   fo_profilewf_dta   = zero
-   fo_profilewf_dts   = zero
-   fo_surfacewf_dts   = zero
+   fo_profilewf_dta(:,:,:,1:ngeoms,:,:)   = zero
+   fo_profilewf_dts(:,:,:,1:ngeoms,:)     = zero
+   fo_surfacewf_dts(:,:,1:ngeoms,:)       = zero
 
-   fo_profilewf_atmos = zero
-   fo_profilewf_surf  = zero
-   fo_profilewf       = zero
-   fo_surfacewf       = zero
+   fo_profilewf_atmos(:,:,:,1:ngeoms,:,:) = zero
+   fo_profilewf_surf(:,:,:,1:ngeoms,:)    = zero
+   fo_profilewf(:,:,:,1:ngeoms,:,:)       = zero
+   fo_surfacewf(:,:,1:ngeoms,:)           = zero
 
    Master_fail = .false.
    message = ' '
@@ -754,11 +759,12 @@ subroutine VFO_LPS_MASTER &
 !  -------------------------------------------------
 
 !  1/31/21. These apply only to the solar source terms
+!  ReFRACtor: geometries in use only (1:ngeoms), as for the outputs above.
 
-   do_sources_up   = .true.
-   do_sources_dn   = .true.
-   do_sources_up_p = .true.
-   do_sources_dn_p = .true.
+   do_sources_up(:,1:ngeoms)   = .true.
+   do_sources_dn(:,1:ngeoms)   = .true.
+   do_sources_up_p(:,1:ngeoms) = .true.
+   do_sources_dn_p(:,1:ngeoms) = .true.
 
 !  Solar sources run (NO THERMAL)
 !  ------------------------------

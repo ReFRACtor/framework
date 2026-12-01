@@ -396,12 +396,17 @@ subroutine SSV_Integral_ILPS_UP &
 
 !  Zero the output. 4/9/19 include CUMTRANS and LP_CUMTRANS
 
-   STOKES_UP       = zero ; STOKES_DB       = zero ; cumtrans = zero
-   LP_JACOBIANS_UP = zero ; LP_JACOBIANS_DB = zero ; LS_JACOBIANS_DB = zero ; LP_cumtrans = zero
+!  ReFRACtor: zero only the geometries in use (1:ngeoms) instead of the whole
+!    maxgeoms dimension. Nothing reads these outputs beyond ngeoms, and zeroing
+!    them in full made every call cost in proportion to the compile-time
+!    geometry maxima.
+   STOKES_UP(:,:,1:ngeoms) = zero ; STOKES_DB(:,:,1:ngeoms) = zero ; cumtrans(:,1:ngeoms) = zero
+   LP_JACOBIANS_UP(:,:,1:ngeoms,:,:) = zero ; LP_JACOBIANS_DB(:,:,1:ngeoms,:,:) = zero
+   LS_JACOBIANS_DB(:,:,1:ngeoms,:)   = zero ; LP_cumtrans(:,1:ngeoms,:,:)       = zero
 
 !  1/31/21. Version 2.8.3. lostrans_up, LP_Lostrans_up, zeroed here because extra maxgeoms dimension
 
-   lostrans_up = zero ; LP_lostrans_up = zero
+   lostrans_up(1:ngeoms,:) = zero ; LP_lostrans_up(1:ngeoms,:,:) = zero
 
 !  Regular_PS or plane-parallel flag
 
@@ -1635,12 +1640,16 @@ subroutine SSV_Integral_ILPS_DN &
 
 !  Zero the output
 
-   STOKES_DN       = zero
-   LP_JACOBIANS_DN = zero
+!  ReFRACtor: zero only the geometries in use (1:ngeoms) instead of the whole
+!    maxgeoms dimension. Nothing reads these outputs beyond ngeoms, and zeroing
+!    them in full made every call cost in proportion to the compile-time
+!    geometry maxima.
+   STOKES_DN(:,:,1:ngeoms)           = zero
+   LP_JACOBIANS_DN(:,:,1:ngeoms,:,:) = zero
 
 !  1/31/21. Version 2.8.3. lostrans_dn, LP_Lostrans_dn, zeroed here because extra maxgeoms dimension
 
-   lostrans_dn = zero ; LP_lostrans_dn = zero
+   lostrans_dn(1:ngeoms,:) = zero ; LP_lostrans_dn(1:ngeoms,:,:) = zero
 
 !  Regular_PS or plane-parallel flag
 
