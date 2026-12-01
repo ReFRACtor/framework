@@ -411,9 +411,20 @@ subroutine Doublet_PlanPar_WP &
 
 !  Initialise output
 
-   alpha   = zero ; ntraverse   = 0 ; sunpaths   = zero ; chapfacs   = zero
-   alpha_p = zero ; ntraverse_p = 0 ; sunpaths_p = zero ; chapfacs_p = zero
-   cosscat   = zero ; Mu0 = zero ; Mu1 = zero ; LosW_paths = zero ; LosP_paths = zero
+!  ReFRACtor: initialise only the geometries in use instead of the whole
+!    maxgeoms dimension. Nothing reads these arrays beyond the geometries in use,
+!    and zeroing them in full made every call cost in proportion to the
+!    compile-time geometry maxima.
+   alpha(:,1:nszas*nvzas)        = zero
+   ntraverse(:,1:nszas*nvzas)    = 0
+   sunpaths(:,:,1:nszas*nvzas)   = zero
+   chapfacs(:,:,1:nszas*nvzas)   = zero
+   alpha_p(:,1:nszas*nvzas)      = zero
+   ntraverse_p(:,1:nszas*nvzas)  = 0
+   sunpaths_p(:,:,1:nszas*nvzas) = zero
+   chapfacs_p(:,:,1:nszas*nvzas) = zero
+   cosscat(1:nszas*nvzas) = zero ; Mu0(1:nszas*nvzas) = zero ; Mu1(1:nszas*nvzas) = zero
+   LosW_paths(:,1:nszas*nvzas) = zero ; LosP_paths(:,1:nszas*nvzas) = zero
 
 !  Difference heights
 
@@ -633,9 +644,20 @@ subroutine Lattice_PlanPar_WP &
 
 !  Initialise output
 
-   alpha   = zero ; ntraverse   = 0 ; sunpaths   = zero ; chapfacs   = zero
-   alpha_p = zero ; ntraverse_p = 0 ; sunpaths_p = zero ; chapfacs_p = zero
-   cosscat   = zero ; Mu0 = zero ; Mu1 = zero ; LosW_paths = zero ; LosP_paths = zero
+!  ReFRACtor: initialise only the geometries in use instead of the whole
+!    maxgeoms dimension. Nothing reads these arrays beyond the geometries in use,
+!    and zeroing them in full made every call cost in proportion to the
+!    compile-time geometry maxima.
+   alpha(:,1:nszas*nvzas*nazms)        = zero
+   ntraverse(:,1:nszas*nvzas*nazms)    = 0
+   sunpaths(:,:,1:nszas*nvzas*nazms)   = zero
+   chapfacs(:,:,1:nszas*nvzas*nazms)   = zero
+   alpha_p(:,1:nszas*nvzas*nazms)      = zero
+   ntraverse_p(:,1:nszas*nvzas*nazms)  = 0
+   sunpaths_p(:,:,1:nszas*nvzas*nazms) = zero
+   chapfacs_p(:,:,1:nszas*nvzas*nazms) = zero
+   cosscat(1:nszas*nvzas*nazms) = zero ; Mu0(1:nszas*nvzas*nazms) = zero ; Mu1(1:nszas*nvzas*nazms) = zero
+   LosW_paths(:,1:nszas*nvzas*nazms) = zero ; LosP_paths(:,1:nszas*nvzas*nazms) = zero
 
 !  Difference heights
 
@@ -1092,9 +1114,23 @@ subroutine Doublet_RegularPS_WP &
 
 !  Initialise output
 
-   radii   = zero ; alpha   = zero ; ntraverse   = 0 ; sunpaths   = zero ; chapfacs   = zero
-   radii_p = zero ; alpha_p = zero ; ntraverse_p = 0 ; sunpaths_p = zero ; chapfacs_p = zero
-   cosscat   = zero ; Mu0 = zero ; Mu1 = zero ; Raycon = zero ; LosW_paths = zero ; LosP_paths = zero
+!  ReFRACtor: initialise only the geometries in use instead of the whole
+!    maxgeoms dimension. Nothing reads these arrays beyond the geometries in use,
+!    and zeroing them in full made every call cost in proportion to the
+!    compile-time geometry maxima.
+   radii   = zero
+   radii_p = zero
+   alpha(:,1:nszas*nvzas)        = zero
+   ntraverse(:,1:nszas*nvzas)    = 0
+   sunpaths(:,:,1:nszas*nvzas)   = zero
+   chapfacs(:,:,1:nszas*nvzas)   = zero
+   alpha_p(:,1:nszas*nvzas)      = zero
+   ntraverse_p(:,1:nszas*nvzas)  = 0
+   sunpaths_p(:,:,1:nszas*nvzas) = zero
+   chapfacs_p(:,:,1:nszas*nvzas) = zero
+   cosscat(1:nszas*nvzas) = zero ; Mu0(1:nszas*nvzas) = zero ; Mu1(1:nszas*nvzas) = zero
+   Raycon(1:nszas*nvzas) = zero
+   LosW_paths(:,1:nszas*nvzas) = zero ; LosP_paths(:,1:nszas*nvzas) = zero
 
 !  Radii
 
@@ -1341,9 +1377,23 @@ subroutine Lattice_RegularPS_WP &
 
 !  Initialise output
 
-   radii   = zero ; alpha   = zero ; ntraverse   = 0 ; sunpaths   = zero ; chapfacs   = zero
-   radii_p = zero ; alpha_p = zero ; ntraverse_p = 0 ; sunpaths_p = zero ; chapfacs_p = zero
-   cosscat   = zero ; Mu0 = zero ; Mu1 = zero ; Raycon = zero ; LosW_paths = zero ; LosP_paths = zero
+!  ReFRACtor: initialise only the geometries in use instead of the whole
+!    maxgeoms dimension. Nothing reads these arrays beyond the geometries in use,
+!    and zeroing them in full made every call cost in proportion to the
+!    compile-time geometry maxima.
+   radii   = zero
+   radii_p = zero
+   alpha(:,1:nszas*nvzas*nazms)        = zero
+   ntraverse(:,1:nszas*nvzas*nazms)    = 0
+   sunpaths(:,:,1:nszas*nvzas*nazms)   = zero
+   chapfacs(:,:,1:nszas*nvzas*nazms)   = zero
+   alpha_p(:,1:nszas*nvzas*nazms)      = zero
+   ntraverse_p(:,1:nszas*nvzas*nazms)  = 0
+   sunpaths_p(:,:,1:nszas*nvzas*nazms) = zero
+   chapfacs_p(:,:,1:nszas*nvzas*nazms) = zero
+   cosscat(1:nszas*nvzas*nazms) = zero ; Mu0(1:nszas*nvzas*nazms) = zero ; Mu1(1:nszas*nvzas*nazms) = zero
+   Raycon(1:nszas*nvzas*nazms) = zero
+   LosW_paths(:,1:nszas*nvzas*nazms) = zero ; LosP_paths(:,1:nszas*nvzas*nazms) = zero
 
 !  Radii
 
@@ -1601,9 +1651,15 @@ subroutine LosOut_EnhancedPS_Initial_WP  &
 
 !  Zero output
 
-   donadir = .false. ; Raycon = zero 
-   Radii   = zero ; LosW_paths = zero ; alpha   = zero ; cosa   = zero ; sina   = zero
-   Radii_p = zero ; LosP_paths = zero ; alpha_p = zero ; cosa_p = zero ; sina_p = zero
+!  ReFRACtor: initialise only the geometries in use instead of the whole
+!    maxgeoms dimension. Nothing reads these arrays beyond the geometries in use,
+!    and zeroing them in full made every call cost in proportion to the
+!    compile-time geometry maxima.
+   donadir(1:ngeoms) = .false. ; Raycon(1:ngeoms) = zero
+   Radii   = zero ; LosW_paths(:,1:ngeoms) = zero
+   alpha(:,1:ngeoms)   = zero ; cosa(:,1:ngeoms)   = zero ; sina(:,1:ngeoms)   = zero
+   Radii_p = zero ; LosP_paths(:,1:ngeoms) = zero
+   alpha_p(:,1:ngeoms) = zero ; cosa_p(:,1:ngeoms) = zero ; sina_p(:,1:ngeoms) = zero
 
 !  Radii
 
@@ -1800,11 +1856,17 @@ subroutine LosOut_EnhancedPS_Quadrature_WP  &
 !  Zero output
 !  ===========
 
-   nfinedivs   = 0 ; alphafine   = zero ; radiifine   = zero
-   nfinedivs_p = 0 ; alphafine_p = zero ; radiifine_p = zero
+!  ReFRACtor: initialise only the geometries in use instead of the whole
+!    maxgeoms dimension. Nothing reads these arrays beyond the geometries in use,
+!    and zeroing them in full made every call cost in proportion to the
+!    compile-time geometry maxima.
+   nfinedivs(:,1:ngeoms)   = 0 ; alphafine(:,:,1:ngeoms)   = zero ; radiifine(:,:,1:ngeoms)   = zero
+   nfinedivs_p(:,1:ngeoms) = 0 ; alphafine_p(:,:,1:ngeoms) = zero ; radiifine_p(:,:,1:ngeoms) = zero
 
-   xfine   = zero ; wfine   = zero ; cosfine   = zero ; sinfine   = zero
-   xfine_p = zero ; wfine_p = zero ; cosfine_p = zero ; sinfine_p = zero
+   xfine(:,:,1:ngeoms)   = zero ; wfine(:,:,1:ngeoms)   = zero
+   cosfine(:,:,1:ngeoms) = zero ; sinfine(:,:,1:ngeoms) = zero
+   xfine_p(:,:,1:ngeoms)   = zero ; wfine_p(:,:,1:ngeoms)   = zero
+   cosfine_p(:,:,1:ngeoms) = zero ; sinfine_p(:,:,1:ngeoms) = zero
 
 !  Start geometry loop
 !  ===================
@@ -3001,14 +3063,16 @@ subroutine SolarIn_EnhancedPS_Doublet_SunPaths_WP &
 
 !  Initialise output
 
-   ntraverse       = 0  ; sunpaths   = zero
-   ntraverse_p     = 0  ; sunpaths_p = zero
-
-   ntraversefine   = 0 ; sunpathsfine   = zero
-   ntraversefine_p = 0 ; sunpathsfine_p = zero
-
-   phi_all = zero   ; theta_all = zero ; cosscat = zero
-   chapfacs  = zero ; chapfacs_p = zero
+!  ReFRACtor: initialise only the geometries in use instead of the whole
+!    maxgeoms dimension. Nothing reads these arrays beyond the geometries in use,
+!    and zeroing them in full made every call cost in proportion to the
+!    compile-time geometry maxima.
+   ntraverse(:,1:nszas*nvzas)         = 0 ; sunpaths(:,:,1:nszas*nvzas)       = zero
+   ntraverse_p(:,1:nszas*nvzas)       = 0 ; sunpaths_p(:,:,1:nszas*nvzas)     = zero
+   ntraversefine(:,:,1:nszas*nvzas)   = 0 ; sunpathsfine(:,:,:,1:nszas*nvzas)   = zero
+   ntraversefine_p(:,:,1:nszas*nvzas) = 0 ; sunpathsfine_p(:,:,:,1:nszas*nvzas) = zero
+   phi_all(:,1:nszas*nvzas) = zero ; theta_all(:,1:nszas*nvzas) = zero ; cosscat(1:nszas*nvzas) = zero
+   chapfacs(:,:,1:nszas*nvzas) = zero ; chapfacs_p(:,:,1:nszas*nvzas) = zero
 
 !  precompute
 
@@ -3451,14 +3515,16 @@ subroutine SolarIn_EnhancedPS_Lattice_SunPaths_WP &
 
 !  Initialise output
 
-   ntraverse       = 0  ; sunpaths   = zero
-   ntraverse_p     = 0  ; sunpaths_p = zero
-
-   ntraversefine   = 0 ; sunpathsfine   = zero
-   ntraversefine_p = 0 ; sunpathsfine_p = zero
-
-   phi_all = zero   ; theta_all = zero ; cosscat = zero
-   chapfacs  = zero ; chapfacs_p = zero
+!  ReFRACtor: initialise only the geometries in use instead of the whole
+!    maxgeoms dimension. Nothing reads these arrays beyond the geometries in use,
+!    and zeroing them in full made every call cost in proportion to the
+!    compile-time geometry maxima.
+   ntraverse(:,1:nszas*nvzas*nazms)         = 0 ; sunpaths(:,:,1:nszas*nvzas*nazms)       = zero
+   ntraverse_p(:,1:nszas*nvzas*nazms)       = 0 ; sunpaths_p(:,:,1:nszas*nvzas*nazms)     = zero
+   ntraversefine(:,:,1:nszas*nvzas*nazms)   = 0 ; sunpathsfine(:,:,:,1:nszas*nvzas*nazms)   = zero
+   ntraversefine_p(:,:,1:nszas*nvzas*nazms) = 0 ; sunpathsfine_p(:,:,:,1:nszas*nvzas*nazms) = zero
+   phi_all(:,1:nszas*nvzas*nazms) = zero ; theta_all(:,1:nszas*nvzas*nazms) = zero ; cosscat(1:nszas*nvzas*nazms) = zero
+   chapfacs(:,:,1:nszas*nvzas*nazms) = zero ; chapfacs_p(:,:,1:nszas*nvzas*nazms) = zero
 
 !  precompute
 

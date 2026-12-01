@@ -95,3 +95,104 @@ BOOST_AUTO_TEST_CASE(vector_runs_and_matches_intensity)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+//=======================================================================
+// VlidortRt with several viewing geometries in one call, against one
+// VlidortRt per geometry, on the configured test atmosphere: Stokes
+// values and Jacobians with respect to the state vector (H2O scaling,
+// surface pressure, temperature offset, aerosol, surface albedo; the CO2
+// profile has no absorption at this wavenumber). The Fourier accuracy is set to zero so every call uses all
+// Fourier terms (see vlidort_driver_multi_view in vlidort_driver_test.cc).
+//=======================================================================
+
+namespace {
+
+boost::shared_ptr<VlidortRt> multi_view_rt(LidortLambertianFixture& f, int nstokes, bool plane_parallel,
+                                           double sza, double zen, double azm)
+{
+  int n = f.config_atmosphere->number_spectrometer();
+  Array<double, 1> s(n), z(n), a(n);
+  s = sza; z = zen; a = azm;
+  boost::shared_ptr<VlidortRt> rt(new VlidortRt(f.config_atmosphere, f.stokes_coefs, s, z, a, false,
+                                                8, 16, false, nstokes));
+  if(plane_parallel)
+    rt->rt_driver()->set_plane_parallel();
+  rt->rt_driver()->vlidort_interface()->vlidort_fixin().cont().ts_fourier_accuracy(0.0);
+  return rt;
+}
+
+void check_multi_view_rt(LidortLambertianFixture& f, int nstokes, bool plane_parallel)
+{
+  VLidort_Pars p = VLidort_Pars::instance();
+  if(p.max_user_vzangles() < 5 || p.max_user_relazms() < 5) {
+    BOOST_TEST_MESSAGE("VLIDORT built with fewer than 5 viewing geometries, skipping");
+    return;
+  }
+  FeDisableException disable_fp;
+  Array<double, 1> sza(1), zen(5), azm(5);
+  sza = 45.0;
+  zen = 2.0, 19.0, 36.0, 53.0, 70.0;
+  azm = 10.0, 82.5, 155.0, 227.5, 300.0;
+  double wn = f.wn_arr(0);
+  int spec = 0;
+  boost::shared_ptr<VlidortRt> rt = multi_view_rt(f, nstokes, plane_parallel, sza(0), zen(0), azm(0));
+  Array<double, 2> v_mv(rt->stokes_multi_view_single_wn(wn, spec, sza, zen, azm));
+  ArrayAd<double, 2> j_mv(rt->stokes_and_jacobian_multi_view_single_wn(wn, spec, sza, zen, azm));
+  BOOST_CHECK_EQUAL(v_mv.rows(), zen.rows());
+  BOOST_CHECK_EQUAL(v_mv.cols(), rt->number_stokes());
+  BOOST_CHECK_EQUAL(j_mv.number_variable(), f.config_atmosphere->ground()->surface_parameter(wn, spec).number_variable());
+
+  Range ra = Range::all();
+  const double tol = 1e-12;
+  for(int v = 0; v < zen.rows(); ++v) {
+    boost::shared_ptr<VlidortRt> rt1 = multi_view_rt(f, nstokes, plane_parallel, sza(0), zen(v), azm(v));
+    Array<double, 1> v1(rt1->stokes_single_wn(wn, spec));
+    ArrayAd<double, 1> j1(rt1->stokes_and_jacobian_single_wn(wn, spec));
+    double scale = max(abs(v1));
+    BOOST_CHECK_MATRIX_CLOSE_TOL(v1, v_mv(v, ra), tol * scale);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(j1.value(), j_mv.value()(v, ra), tol * scale);
+    Array<double, 2> jac_mv(j_mv.jacobian()(v, ra, ra));
+    BOOST_CHECK_MATRIX_CLOSE_TOL(j1.jacobian(), jac_mv, tol * max(abs(j1.jacobian())));
+    // Gas (H2O scaling, element 20), temperature offset (22), aerosol (23)
+    // and surface albedo (35) Jacobians are present at this wavenumber, so
+    // the comparison covers each of them
+    BOOST_CHECK(fabs(j1.jacobian()(0, 20)) > 0);
+    BOOST_CHECK(fabs(j1.jacobian()(0, 22)) > 0);
+    BOOST_CHECK(fabs(j1.jacobian()(0, 23)) > 0);
+    BOOST_CHECK(fabs(j1.jacobian()(0, 35)) > 0);
+  }
+
+  // The single geometry methods still use the constructor geometry
+  boost::shared_ptr<VlidortRt> rt0 = multi_view_rt(f, nstokes, plane_parallel, sza(0), zen(0), azm(0));
+  BOOST_CHECK(all(rt->stokes_single_wn(wn, spec) == rt0->stokes_single_wn(wn, spec)));
+}
+
+}
+
+BOOST_FIXTURE_TEST_SUITE(vlidort_rt_multi_view, LidortLambertianFixture)
+
+BOOST_AUTO_TEST_CASE(plane_parallel)
+{
+  check_multi_view_rt(*this, 1, true);
+}
+
+BOOST_AUTO_TEST_CASE(pseudo_spherical)
+{
+  check_multi_view_rt(*this, 1, false);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+BOOST_FIXTURE_TEST_SUITE(vlidort_rt_multi_view_vector, LidortLambertianFixture)
+
+BOOST_AUTO_TEST_CASE(plane_parallel)
+{
+  check_multi_view_rt(*this, 3, true);
+}
+
+BOOST_AUTO_TEST_CASE(pseudo_spherical)
+{
+  check_multi_view_rt(*this, 3, false);
+}
+
+BOOST_AUTO_TEST_SUITE_END()

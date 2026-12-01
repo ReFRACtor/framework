@@ -52,7 +52,7 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.max_scatpsols(), tst_obj.max_psols());
   BOOST_CHECK_EQUAL(tst_obj.max_sleavewfs(), 1);
   BOOST_CHECK_EQUAL(tst_obj.max_surfacewfs(), 7);
-  BOOST_CHECK_EQUAL(tst_obj.max_szangles(), 8);
+  BOOST_CHECK_EQUAL(tst_obj.max_szangles(), VLIDORT_MAX_SZANGLES);
   BOOST_CHECK_EQUAL(tst_obj.max_tau_qpath(), 32.0e0);
   BOOST_CHECK_EQUAL(tst_obj.max_tau_spath(), 32.0e0);
   BOOST_CHECK_EQUAL(tst_obj.max_tau_upath(), 32.0e0);
@@ -60,9 +60,9 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.max_thermal_coeffs(), 2);
   BOOST_CHECK_EQUAL(tst_obj.max_user_levels(), 2);
   BOOST_CHECK_EQUAL(tst_obj.max_user_obsgeoms(), 8);
-  BOOST_CHECK_EQUAL(tst_obj.max_user_relazms(), 1);
+  BOOST_CHECK_EQUAL(tst_obj.max_user_relazms(), VLIDORT_MAX_USER_RELAZMS);
   BOOST_CHECK_EQUAL(tst_obj.max_user_streams(), tst_obj.max_user_vzangles());
-  BOOST_CHECK_EQUAL(tst_obj.max_user_vzangles(), 1);
+  BOOST_CHECK_EQUAL(tst_obj.max_user_vzangles(), VLIDORT_MAX_USER_VZANGLES);
   BOOST_CHECK_EQUAL(tst_obj.max_ustrmstks(), tst_obj.max_user_streams() * tst_obj.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.maxbandtotal(), 9*tst_obj.maxstrmstks() - 2);
   BOOST_CHECK_EQUAL(tst_obj.maxbeams(), tst_obj.max_szangles());

@@ -33,7 +33,28 @@ if(NOT DEFINED VLIDORT_MAXATMOSWFS OR "${VLIDORT_MAXATMOSWFS}" STREQUAL "")
 endif()
 message(STATUS "Using VLIDORT_MAXATMOSWFS value: ${VLIDORT_MAXATMOSWFS}")
 
-# Fill in the values of VLIDORT_MAXLAYER and VLIDORT_MAXATMOSWFS to be used by VLIDORT
+# Geometry dimensions. One call returns results for several geometries: a
+# doublet set of (viewing zenith, relative azimuth) pairs for each solar
+# zenith angle, or a lattice of solar zenith x viewing zenith x relative
+# azimuth. Every geometry-dimensioned array grows with these, the largest
+# with their product MAX_GEOMETRIES = MAX_SZANGLES * MAX_USER_VZANGLES *
+# MAX_USER_RELAZMS.
+if(NOT DEFINED VLIDORT_MAX_SZANGLES OR "${VLIDORT_MAX_SZANGLES}" STREQUAL "")
+    set(VLIDORT_MAX_SZANGLES 8 CACHE STRING "Maximum number of VLIDORT solar zenith angles" FORCE)
+endif()
+message(STATUS "Using VLIDORT_MAX_SZANGLES value: ${VLIDORT_MAX_SZANGLES}")
+
+if(NOT DEFINED VLIDORT_MAX_USER_VZANGLES OR "${VLIDORT_MAX_USER_VZANGLES}" STREQUAL "")
+    set(VLIDORT_MAX_USER_VZANGLES 1 CACHE STRING "Maximum number of VLIDORT viewing zenith angles (and doublet geometries)" FORCE)
+endif()
+message(STATUS "Using VLIDORT_MAX_USER_VZANGLES value: ${VLIDORT_MAX_USER_VZANGLES}")
+
+if(NOT DEFINED VLIDORT_MAX_USER_RELAZMS OR "${VLIDORT_MAX_USER_RELAZMS}" STREQUAL "")
+    set(VLIDORT_MAX_USER_RELAZMS 1 CACHE STRING "Maximum number of VLIDORT relative azimuth angles" FORCE)
+endif()
+message(STATUS "Using VLIDORT_MAX_USER_RELAZMS value: ${VLIDORT_MAX_USER_RELAZMS}")
+
+# Fill in the values of the overridable dimensions to be used by VLIDORT
 configure_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/vlidort_def/vlidort_pars.f90.in"
     "${PROJECT_BINARY_DIR}/vlidort_pars.f90"
