@@ -328,3 +328,87 @@ void VLidortRtDriver::copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Ar
       }
   }
 }
+
+//-----------------------------------------------------------------------
+/// Compute several viewing geometries sharing one atmosphere in one
+/// VLIDORT call, using its doublet geometry mode: each solar zenith angle
+/// in Sza with each (relative azimuth, viewing zenith) pair in Azm and
+/// Zen. The discrete ordinate solution of each Fourier term is shared by
+/// all the geometries of a solar angle. VLIDORT does not allow thermal
+/// emission in this mode.
+///
+/// VLIDORT tests the convergence of the Fourier series in azimuth over all
+/// the geometries together, so a call stops at the number of Fourier terms
+/// the slowest converging geometry needs. The result for a geometry can
+/// then differ from that of a single geometry call by about the Fourier
+/// convergence accuracy, the multi-view one being the more converged.
+//-----------------------------------------------------------------------
+
+void VLidortRtDriver::setup_multi_view_geometry(const Array<double, 1>& sza,
+                                                const Array<double, 1>& azm,
+                                                const Array<double, 1>& zen)
+{
+  if(do_thermal_emission)
+    throw Exception("VLIDORT does not allow thermal emission with more than one viewing geometry per call");
+  vlidort_brdf_driver()->setup_multi_view_geometry(sza, azm, zen);
+  setup_doublet_geometry(sza, azm, zen);
+}
+
+//-----------------------------------------------------------------------
+/// Stokes vector of every geometry, number_geometry() x nstokes.
+//-----------------------------------------------------------------------
+
+const Array<double, 2> VLidortRtDriver::get_multi_view_intensity() const
+{
+  int ngeom = number_geometry();
+  Array<double, 2> stokes(ngeom, nstokes_);
+  const Array<double, 4>& ts_stokes = vlidort_interface_->vlidort_out().main().ts_stokes();
+  int didx = output_direction_index();
+  for(int g = 0; g < ngeom; ++g)
+    for(int s = 0; s < nstokes_; ++s)
+      stokes(g, s) = ts_stokes(0, g, s, didx);
+  return stokes;
+}
+
+//-----------------------------------------------------------------------
+/// Jacobians of every geometry, with the geometry as the first dimension
+/// and the rest as in copy_jacobians.
+//-----------------------------------------------------------------------
+
+void VLidortRtDriver::copy_multi_view_jacobians(Array<double, 4>& jac_atm, Array<double, 3>& jac_surf_param, Array<double, 2>& jac_surf_temp, Array<double, 3>& jac_atm_temp) const
+{
+  VLidort_Linprof& lpoutputs = vlidort_interface_->vlidort_linout().prof();
+  VLidort_Linatmos& latmos = vlidort_interface_->vlidort_linout().atmos();
+  VLidort_Linsurf& lsoutputs = vlidort_interface_->vlidort_linout().surf();
+
+  Range ra(Range::all());
+  int didx = output_direction_index();
+  int ngeom = number_geometry();
+
+  const Array<double, 5>& surfacewf = lsoutputs.ts_surfacewf();
+  int n_surf = surfacewf.extent(firstDim);
+  jac_surf_param.resize(ngeom, n_surf, nstokes_);
+  for(int g = 0; g < ngeom; ++g)
+    for(int s = 0; s < nstokes_; ++s)
+      jac_surf_param(g, ra, s) = surfacewf(ra, 0, g, s, didx);
+
+  const Array<double, 6>& profilewf = lpoutputs.ts_profilewf();
+  int n_jac = profilewf.extent(firstDim);
+  int n_lay = profilewf.extent(secondDim);
+  jac_atm.resize(ngeom, n_jac, n_lay, nstokes_);
+  for(int g = 0; g < ngeom; ++g)
+    for(int s = 0; s < nstokes_; ++s)
+      jac_atm(g, ra, ra, s) = profilewf(ra, ra, 0, g, s, didx);
+
+  if(do_thermal_emission) {
+    const Array<double, 4>& sbbwfs = lsoutputs.ts_sbbwfs_jacobians();
+    const Array<double, 5>& abbwfs = latmos.ts_abbwfs_jacobians();
+    jac_surf_temp.resize(ngeom, nstokes_);
+    jac_atm_temp.resize(ngeom, abbwfs.extent(thirdDim), nstokes_);
+    for(int g = 0; g < ngeom; ++g)
+      for(int s = 0; s < nstokes_; ++s) {
+        jac_surf_temp(g, s) = sbbwfs(0, g, s, didx);
+        jac_atm_temp(g, ra, s) = abbwfs(0, g, ra, s, didx);
+      }
+  }
+}

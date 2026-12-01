@@ -80,6 +80,14 @@ void MultiScattBrdfDriver::setup_geometry(double sza, double azm, double zen)
 {
   Spurr_Brdf_Sup_Inputs_Base& brdf_inputs = brdf_interface()->brdf_sup_inputs_base();
 
+  // One solar angle, one viewing angle and one azimuth. These are the
+  // values set by init(); they are set again here in case a multi-view
+  // geometry was set up before.
+  brdf_inputs.bs_do_doublet_geometry(false);
+  brdf_inputs.bs_nbeams(1);
+  brdf_inputs.bs_n_user_streams(1);
+  brdf_inputs.bs_n_user_relazms(1);
+
   // Solar zenith angles (degrees) [0,90]
   Array<double, 1> brdf_sza( brdf_inputs.bs_beam_szas() );
   brdf_sza(0) = sza;
@@ -93,6 +101,54 @@ void MultiScattBrdfDriver::setup_geometry(double sza, double azm, double zen)
   // off quadrature output.
   Array<double, 1> brdf_zen( brdf_inputs.bs_user_angles_input() );
   brdf_zen(0) = zen;
+}
+
+//-----------------------------------------------------------------------
+/// Set up the surface for each solar zenith angle in Sza with each
+/// (relative azimuth, viewing zenith) pair in Azm and Zen, using the
+/// doublet geometry mode of the BRDF supplement: the azimuths go with the
+/// viewing angles one to one rather than forming a lattice.
+//-----------------------------------------------------------------------
+
+void MultiScattBrdfDriver::setup_multi_view_geometry(const Array<double, 1>& sza,
+                                                     const Array<double, 1>& azm,
+                                                     const Array<double, 1>& zen)
+{
+  Spurr_Brdf_Sup_Inputs_Base& brdf_inputs = brdf_interface()->brdf_sup_inputs_base();
+
+  int nsza = sza.rows();
+  int nview = zen.rows();
+  if(azm.rows() != nview)
+    throw Exception("azm and zen need to be the same size");
+  if(nsza < 1 || nview < 1)
+    throw Exception("Need at least one solar and one viewing geometry");
+
+  Array<double, 1> brdf_sza( brdf_inputs.bs_beam_szas() );
+  Array<double, 1> brdf_azm( brdf_inputs.bs_user_relazms() );
+  Array<double, 1> brdf_zen( brdf_inputs.bs_user_angles_input() );
+  Array<double, 2> brdf_doublets( brdf_inputs.bs_user_doublets() );
+  if(nsza > brdf_sza.rows() || nview > brdf_zen.rows() || nview > brdf_azm.rows() ||
+     nview > brdf_doublets.rows()) {
+    Exception err;
+    err << "The BRDF supplement has been compiled to allow at most " << brdf_sza.rows()
+        << " solar zenith angles and " << std::min(brdf_zen.rows(), brdf_azm.rows())
+        << " viewing geometries. We are trying to use " << nsza << " and " << nview;
+    throw err;
+  }
+
+  brdf_inputs.bs_do_doublet_geometry(true);
+  brdf_inputs.bs_nbeams(nsza);
+  brdf_inputs.bs_n_user_streams(nview);
+  brdf_inputs.bs_n_user_relazms(nview);
+  brdf_inputs.bs_n_user_doublets(nview);
+  for(int i = 0; i < nsza; ++i)
+    brdf_sza(i) = sza(i);
+  for(int i = 0; i < nview; ++i) {
+    brdf_zen(i) = zen(i);
+    brdf_azm(i) = azm(i);
+    brdf_doublets(i, 0) = zen(i);
+    brdf_doublets(i, 1) = azm(i);
+  }
 }
 
 void MultiScattBrdfDriver::calculate_brdf() const

@@ -257,16 +257,36 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn(double Wn, int Spec_in
   Array<double, 2> jac_atm_temp;
   rt_driver_->copy_jacobians(jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
 
-  //-----------------------------------------------------------------------
-  /// To speed up the calculation, the Atmosphere Jacobian was
-  /// calculated relative to the RtAtmosphere "intermediate
-  /// variables". The Surface Jacobian was calculated relative to the
-  /// surface parameters. For both of these, calculate these relative to
-  /// the state vector variables. Then sum the Atmosphere Jacobian over
-  /// the layers and add in the surface Jacobian to give us the total
-  /// Jacobian to the reflectance with respect to the state vector.
-  //-----------------------------------------------------------------------
+  return state_vector_jacobian(rad_driver, jac_atm, jac_surf_param, jac_surf_temp,
+                               jac_atm_temp, jac_iv, lidort_surface, do_surface_pd,
+                               surface_bb, atmos_bb);
+}
 
+//-----------------------------------------------------------------------
+/// To speed up the calculation, the Atmosphere Jacobian was
+/// calculated relative to the RtAtmosphere "intermediate
+/// variables". The Surface Jacobian was calculated relative to the
+/// surface parameters. For both of these, calculate these relative to
+/// the state vector variables. Then sum the Atmosphere Jacobian over
+/// the layers and add in the surface Jacobian to give us the total
+/// Jacobian to the reflectance with respect to the state vector.
+///
+/// The inputs are for one geometry, as returned by the driver's
+/// copy_jacobians.
+//-----------------------------------------------------------------------
+
+ArrayAd<double, 1> SpurrRt::state_vector_jacobian
+(const Array<double, 1>& rad_driver,
+ const Array<double, 3>& jac_atm,
+ const Array<double, 2>& jac_surf_param,
+ const Array<double, 1>& jac_surf_temp,
+ const Array<double, 2>& jac_atm_temp,
+ const Array<double, 3>& jac_iv,
+ const ArrayAd<double, 1>& lidort_surface,
+ bool do_surface_pd,
+ const AutoDerivative<double>& surface_bb,
+ const ArrayAd<double, 1>& atmos_bb) const
+{
   ArrayAd<double, 1> rad_jac(number_stokes(), jac_iv.depth());
   rad_jac = 0;
 
@@ -330,6 +350,134 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn(double Wn, int Spec_in
   }
 
   return rad_jac;
+}
+
+//-----------------------------------------------------------------------
+/// Set up a multi-view geometry for one call. The single geometry of a
+/// spectrometer is set again by the next update_geometry.
+//-----------------------------------------------------------------------
+
+void SpurrRt::update_multi_view_geometry(const Array<double, 1>& Sza,
+                                         const Array<double, 1>& Zen,
+                                         const Array<double, 1>& Azm) const
+{
+  if(Zen.rows() != Azm.rows())
+    throw Exception("Zen and Azm need to be the same size");
+  for(int i = 0; i < Sza.rows(); ++i)
+    range_check(Sza(i), 0.0, 90.0);
+  for(int i = 0; i < Zen.rows(); ++i) {
+    range_check(Zen(i), 0.0, 90.0);
+    range_check(Azm(i), 0.0, 360.0);
+  }
+  geo_spec_index_cache = -1;
+  rt_driver_->setup_multi_view_geometry(Sza, Azm, Zen);
+}
+
+// See header for description of this
+Array<double, 2> SpurrRt::stokes_multi_view_single_wn
+(double Wn, int Spec_index,
+ const Array<double, 1>& Sza,
+ const Array<double, 1>& Zen,
+ const Array<double, 1>& Azm,
+ const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+{
+  if(do_thermal_emission)
+    throw Exception("Multi-view calls do not include thermal emission");
+  int nscatt = rt_driver_->number_scattering_matrix_elements();
+  Array<double, 1> od_in, ssa_in;
+  Array<double, 3> pf;
+  if(Opt_prop) {
+    od_in.reference( Opt_prop->total_optical_depth().value() );
+    ssa_in.reference( Opt_prop->total_single_scattering_albedo().value() );
+    if (number_moment() > 0)
+      pf.reference( Opt_prop->total_phase_function_moments(number_moment(), nscatt).value() );
+  } else {
+    od_in.reference( atm->optical_depth_wrt_rt(Wn, Spec_index).value() );
+    ssa_in.reference( atm->single_scattering_albedo_wrt_rt(Wn, Spec_index).value() );
+    if (number_moment() > 0)
+      pf.reference( atm->phase_function_moments_wrt_rt(Wn, Spec_index, number_moment(), nscatt).value() );
+  }
+
+  update_altitude(Spec_index);
+  update_multi_view_geometry(Sza, Zen, Azm);
+
+  ArrayAd<double, 1> surface_parameters(atm->ground()->surface_parameter(Wn, Spec_index));
+  ArrayAd<double, 1> lidort_surface = rt_driver_->brdf_driver()->setup_brdf_inputs(surface_type(), surface_parameters);
+
+  rt_driver_->setup_optical_inputs(od_in, ssa_in, pf);
+  rt_driver_->clear_linear_inputs();
+  rt_driver_->calculate_rt();
+
+  Array<double, 2> stokes_in(rt_driver_->get_multi_view_intensity());
+  Array<double, 2> stokes_out(stokes_in.rows(), number_stokes());
+  stokes_out = 0;
+  stokes_out(Range::all(), Range(0, stokes_in.cols()-1)) = stokes_in;
+  if(any(blitz_isnan(stokes_out)))
+    throw Exception("SpurrRt encountered a NaN in the multi-view radiance");
+  return stokes_out;
+}
+
+// See header for description of this
+ArrayAd<double, 2> SpurrRt::stokes_and_jacobian_multi_view_single_wn
+(double Wn, int Spec_index,
+ const Array<double, 1>& Sza,
+ const Array<double, 1>& Zen,
+ const Array<double, 1>& Azm,
+ const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+{
+  if(do_thermal_emission)
+    throw Exception("Multi-view calls do not include thermal emission");
+  int nscatt = rt_driver_->number_scattering_matrix_elements();
+  ArrayAd<double, 1> od, ssa;
+  ArrayAd<double, 3> pf;
+  Array<double, 3> jac_iv(0,0,0);
+  if(Opt_prop) {
+    od.reference(Opt_prop->total_optical_depth());
+    ssa.reference(Opt_prop->total_single_scattering_albedo());
+    if (number_moment() > 0)
+      pf.reference(Opt_prop->total_phase_function_moments(number_moment(), nscatt));
+    jac_iv.reference(Opt_prop->intermediate_jacobian());
+  } else {
+    od.reference(atm->optical_depth_wrt_rt(Wn, Spec_index));
+    ssa.reference(atm->single_scattering_albedo_wrt_rt(Wn, Spec_index));
+    if (number_moment() > 0)
+      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index, number_moment(), nscatt));
+    jac_iv.reference(atm->intermediate_jacobian(Wn, Spec_index));
+  }
+
+  update_altitude(Spec_index);
+  update_multi_view_geometry(Sza, Zen, Azm);
+
+  ArrayAd<double, 1> surface_parameters(atm->ground()->surface_parameter(Wn, Spec_index));
+  ArrayAd<double, 1> lidort_surface = rt_driver_->brdf_driver()->setup_brdf_inputs(surface_type(), surface_parameters);
+
+  rt_driver_->setup_optical_inputs(od.value(), ssa.value(), pf.value());
+  bool do_surface_pd = !surface_parameters.is_constant();
+  rt_driver_->setup_linear_inputs(od, ssa, pf, do_surface_pd);
+  rt_driver_->calculate_rt();
+
+  Array<double, 2> rad_driver(rt_driver_->get_multi_view_intensity());
+  Array<double, 4> jac_atm;
+  Array<double, 3> jac_surf_param;
+  Array<double, 2> jac_surf_temp;
+  Array<double, 3> jac_atm_temp;
+  rt_driver_->copy_multi_view_jacobians(jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
+
+  Range ra = Range::all();
+  int ngeom = rad_driver.rows();
+  ArrayAd<double, 2> res(ngeom, number_stokes(), jac_iv.depth());
+  AutoDerivative<double> no_surface_bb;
+  ArrayAd<double, 1> no_atmos_bb;
+  for(int g = 0; g < ngeom; ++g) {
+    // The thermal terms are not used, thermal emission is excluded above
+    ArrayAd<double, 1> r = state_vector_jacobian(rad_driver(g, ra), jac_atm(g, ra, ra, ra),
+                                                 jac_surf_param(g, ra, ra), Array<double, 1>(),
+                                                 Array<double, 2>(), jac_iv, lidort_surface,
+                                                 do_surface_pd, no_surface_bb, no_atmos_bb);
+    res.value()(g, ra) = r.value();
+    res.jacobian()(g, ra, ra) = r.jacobian();
+  }
+  return res;
 }
 
 //-----------------------------------------------------------------------
