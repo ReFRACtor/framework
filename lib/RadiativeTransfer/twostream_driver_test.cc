@@ -945,10 +945,10 @@ BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
   pf(2, Range::all(), 0) = 0.5;
   Array<double, 1> r1(d->reflectance_calculate(heights, 45.0, 82.5, 19.0, LAMBERTIAN, sp, od, ssa, pf));
   int n = std::min(3, twostream_multi_view_max());
-  Array<double, 1> sza(1), zen(n), azm(n);
-  sza = 45.0; zen = 2.0, 19.0, 36.0; azm = 10.0, 82.5, 155.0;
-  Array<double, 2> rmv(d->reflectance_multi_view_calculate(heights, sza, azm(Range(0, n - 1)).copy(),
-                       zen(Range(0, n - 1)).copy(), LAMBERTIAN, sp, od, ssa, pf));
+  Array<double, 1> sza(1), zen_all(3), azm_all(3);
+  sza = 45.0; zen_all = 2.0, 19.0, 36.0; azm_all = 10.0, 82.5, 155.0;
+  Array<double, 1> zen(zen_all(Range(0, n - 1)).copy()), azm(azm_all(Range(0, n - 1)).copy());
+  Array<double, 2> rmv(d->reflectance_multi_view_calculate(heights, sza, azm, zen, LAMBERTIAN, sp, od, ssa, pf));
   BOOST_CHECK_EQUAL(d->number_geometry(), n);
   Array<double, 1> r2(d->reflectance_calculate(heights, 45.0, 82.5, 19.0, LAMBERTIAN, sp, od, ssa, pf));
   BOOST_CHECK_EQUAL(d->number_geometry(), 1);

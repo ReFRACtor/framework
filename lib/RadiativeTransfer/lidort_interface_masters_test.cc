@@ -7,10 +7,25 @@
 using namespace FullPhysics;
 using namespace blitz;
 
+// The configuration files read here ask for 4 solar zenith angles, 3 view
+// zenith angles and 3 relative azimuths, so LIDORT must have been built for
+// at least that many (LIDORT_MAXBEAMS, LIDORT_MAX_USER_STREAMS and
+// LIDORT_MAX_USER_RELAZMS; the defaults are 4, 4 and 3).
+static bool built_for_config()
+{
+  Lidort_Pars p = Lidort_Pars::instance();
+  if(p.maxbeams() >= 4 && p.max_user_streams() >= 3 && p.max_user_relazms() >= 3)
+    return true;
+  BOOST_TEST_MESSAGE("LIDORT built for fewer geometries than the configuration files need, skipping");
+  return false;
+}
+
 BOOST_FIXTURE_TEST_SUITE(lidort_interface_masters, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(lidort_brdf_master)
 {
+  if(!built_for_config())
+    return;
   Brdf_Sup_Masters brdf_master = Brdf_Sup_Masters();
 
   // Read lidort config file
@@ -82,6 +97,8 @@ BOOST_AUTO_TEST_CASE(lidort_brdf_master)
 
 BOOST_AUTO_TEST_CASE(lidort_ls_brdf_master)
 {
+  if(!built_for_config())
+    return;
   // Same as lidrot_brdf_master except for weighting function parts
   Brdf_Lin_Sup_Masters brdf_master = Brdf_Lin_Sup_Masters();
 
@@ -154,6 +171,8 @@ BOOST_AUTO_TEST_CASE(lidort_ls_brdf_master)
 
 BOOST_AUTO_TEST_CASE(lidort_lps_master)
 {
+  if(!built_for_config())
+    return;
   // Used for sizes
   Lidort_Pars lid_pars = Lidort_Pars::instance();
 
