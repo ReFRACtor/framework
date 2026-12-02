@@ -106,6 +106,14 @@ TwostreamBrdfDriver::TwostreamBrdfDriver(int UNUSED(surface_type))
 void TwostreamBrdfDriver::setup_geometry
 (double sza, double UNUSED(azm), double zen) 
 {
+  // One solar angle and one viewing angle, the values set by the
+  // constructor. 2stream changes these in observation geometry mode, so set
+  // them again in case a multi-view geometry was set up before.
+  twostream_brdf_->do_user_obsgeoms(false);
+  twostream_brdf_->n_user_obsgeoms(0);
+  twostream_brdf_->nbeams(1);
+  twostream_brdf_->n_user_streams(1);
+
   // Solar zenith angles (degrees) [0,90]
   Array<double, 1> beam_szas( twostream_brdf_->beam_szas() );
   beam_szas(0) = sza;
@@ -113,6 +121,56 @@ void TwostreamBrdfDriver::setup_geometry
   // Viewing zenith angle (degrees)
   Array<double, 1> user_angles( twostream_brdf_->user_angles() );
   user_angles(0) = zen;
+}
+
+//-----------------------------------------------------------------------
+/// Number of triplets that 2stream can hold in observation geometry mode.
+/// In this mode it sets the number of solar beams, viewing angles and
+/// relative azimuths all to the number of triplets, so each of those
+/// dimensions limits it, and 2stream itself checks only the number of
+/// observation geometries.
+//-----------------------------------------------------------------------
+
+static int twostream_max_triplets(int max_beams, int max_user_streams, int max_user_relazms, int max_obsgeoms)
+{
+  return std::min(std::min(max_beams, max_user_streams), std::min(max_user_relazms, max_obsgeoms));
+}
+
+//-----------------------------------------------------------------------
+/// Set up the surface for several geometries: each solar zenith angle in
+/// sza with each (azm, zen) pair, as observation geometry triplets with
+/// the solar angle varying slowest.
+//-----------------------------------------------------------------------
+
+void TwostreamBrdfDriver::setup_multi_view_geometry(const Array<double, 1>& sza,
+                                                    const Array<double, 1>& azm,
+                                                    const Array<double, 1>& zen)
+{
+  int nsza = sza.rows();
+  int nview = zen.rows();
+  if(azm.rows() != nview)
+    throw Exception("azm and zen need to be the same size");
+  if(nsza < 1 || nview < 1)
+    throw Exception("Need at least one solar and one viewing geometry");
+  int ntrip = nsza * nview;
+  int maxn = twostream_max_triplets(twostream_brdf_->maxbeams(), twostream_brdf_->max_user_streams(),
+                                    twostream_brdf_->max_user_obsgeoms(), twostream_brdf_->max_user_obsgeoms());
+  if(ntrip > maxn) {
+    Exception err;
+    err << "2stream has been compiled to allow at most " << maxn
+        << " geometries in one call. We are trying to use " << ntrip;
+    throw err;
+  }
+  Array<double, 2> obs( twostream_brdf_->user_obsgeoms() );
+  for(int i = 0; i < nsza; ++i)
+    for(int v = 0; v < nview; ++v) {
+      int g = i * nview + v;
+      obs(g, 0) = sza(i);
+      obs(g, 1) = zen(v);
+      obs(g, 2) = azm(v);
+    }
+  twostream_brdf_->do_user_obsgeoms(true);
+  twostream_brdf_->n_user_obsgeoms(ntrip);
 }
 
 void TwostreamBrdfDriver::calculate_brdf() const
@@ -338,6 +396,15 @@ void TwostreamRtDriver::setup_height_grid(const blitz::Array<double, 1>& in_heig
 
 void TwostreamRtDriver::setup_geometry(double sza, double azm, double zen) 
 {
+  // One solar angle, one viewing angle and one azimuth, the values set by
+  // the constructor. 2stream changes these in observation geometry mode, so
+  // set them again in case a multi-view geometry was set up before.
+  twostream_interface_->do_user_obsgeoms(false);
+  twostream_interface_->n_user_obsgeoms(0);
+  twostream_interface_->nbeams(1);
+  twostream_interface_->n_user_streams(1);
+  twostream_interface_->n_user_relazms(1);
+
   // Solar zenith angles (degrees) [0,90]
   Array<double, 1> ts_sza( twostream_interface_->beam_szas() );
   ts_sza(0) = sza;
@@ -351,6 +418,93 @@ void TwostreamRtDriver::setup_geometry(double sza, double azm, double zen)
   // off quadrature output.
   Array<double, 1> ts_zen( twostream_interface_->user_angles() );
   ts_zen(0) = zen;
+}
+
+//-----------------------------------------------------------------------
+/// Compute several viewing geometries sharing one atmosphere in one 2stream
+/// call, using its observation geometry mode: each solar zenith angle in
+/// sza with each (azm, zen) pair is a triplet, ordered with the solar angle
+/// varying slowest. Each triplet is a solar beam of its own, so less is
+/// shared between the geometries than in the doublet mode of LIDORT and
+/// VLIDORT. 2stream sets the number of solar beams, viewing angles and
+/// azimuths all to the number of triplets in this mode, so each of those
+/// maxima limits it. Thermal emission is not included.
+//-----------------------------------------------------------------------
+
+void TwostreamRtDriver::setup_multi_view_geometry(const Array<double, 1>& sza,
+                                                  const Array<double, 1>& azm,
+                                                  const Array<double, 1>& zen)
+{
+  if(do_thermal_emission)
+    throw Exception("2stream multi-view calls do not include thermal emission");
+  int nsza = sza.rows();
+  int nview = zen.rows();
+  if(azm.rows() != nview)
+    throw Exception("azm and zen need to be the same size");
+  if(nsza < 1 || nview < 1)
+    throw Exception("Need at least one solar and one viewing geometry");
+  int ntrip = nsza * nview;
+  int maxn = twostream_max_triplets(twostream_interface_->maxbeams(), twostream_interface_->max_user_streams(),
+                                    twostream_interface_->max_user_relazms(), twostream_interface_->max_user_obsgeoms());
+  if(ntrip > maxn) {
+    Exception err;
+    err << "2stream has been compiled to allow at most " << maxn
+        << " geometries in one call. We are trying to use " << ntrip;
+    throw err;
+  }
+  twostream_brdf_driver()->setup_multi_view_geometry(sza, azm, zen);
+  Array<double, 2> obs( twostream_interface_->user_obsgeoms() );
+  for(int i = 0; i < nsza; ++i)
+    for(int v = 0; v < nview; ++v) {
+      int g = i * nview + v;
+      obs(g, 0) = sza(i);
+      obs(g, 1) = zen(v);
+      obs(g, 2) = azm(v);
+    }
+  twostream_interface_->do_user_obsgeoms(true);
+  twostream_interface_->n_user_obsgeoms(ntrip);
+}
+
+int TwostreamRtDriver::number_geometry() const
+{
+  return twostream_interface_->do_user_obsgeoms() ? twostream_interface_->n_user_obsgeoms() : 1;
+}
+
+const Array<double, 2> TwostreamRtDriver::get_multi_view_intensity() const
+{
+  int ngeom = number_geometry();
+  Array<double, 2> intensity(ngeom, 1);
+  for(int g = 0; g < ngeom; ++g)
+    intensity(g, 0) = twostream_interface_->intensity_toa()(g);
+  return intensity;
+}
+
+void TwostreamRtDriver::copy_multi_view_jacobians(Array<double, 4>& jac_atm, Array<double, 3>& jac_surf_param, Array<double, 2>& jac_surf_temp, Array<double, 3>& jac_atm_temp) const
+{
+  Range ra(Range::all());
+  int ngeom = number_geometry();
+
+  // profilewf_toa is (geometry, layer, jacobian); the RT drivers return
+  // (jacobian, layer)
+  Array<double, 3> profilewf(twostream_interface_->profilewf_toa());
+  int n_lay = profilewf.extent(secondDim);
+  int n_jac = profilewf.extent(thirdDim);
+  jac_atm.resize(ngeom, n_jac, n_lay, 1);
+  for(int g = 0; g < ngeom; ++g)
+    for(int j = 0; j < n_jac; ++j)
+      for(int l = 0; l < n_lay; ++l)
+        jac_atm(g, j, l, 0) = profilewf(g, l, j);
+
+  Array<double, 2> surfacewf(twostream_interface_->surfacewf_toa());
+  int n_surf = surfacewf.extent(secondDim);
+  jac_surf_param.resize(ngeom, n_surf, 1);
+  for(int g = 0; g < ngeom; ++g)
+    jac_surf_param(g, ra, 0) = surfacewf(g, ra);
+
+  // Thermal emission is not included
+  jac_surf_temp.resize(ngeom, 1);
+  jac_surf_temp = 0;
+  jac_atm_temp.resize(ngeom, 0, 1);
 }
 
 void TwostreamRtDriver::setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1>& atmosphere_bb) 
