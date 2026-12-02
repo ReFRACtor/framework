@@ -795,10 +795,11 @@
       INTEGER :: N, UT, K, KPARS
 
 !mick fix 7/23/2014 - initialized for packing
-      LP_EMULT_UP = ZERO
-      LP_EMULT_DN = ZERO
-      LP_UT_EMULT_UP = ZERO
-      LP_UT_EMULT_DN = ZERO
+!  Zero only the user streams and beams in use (the rest are never read)
+      LP_EMULT_UP ( 1:N_USER_STREAMS, :, :, 1:NBEAMS, : ) = ZERO
+      LP_EMULT_DN ( 1:N_USER_STREAMS, :, :, 1:NBEAMS, : ) = ZERO
+      LP_UT_EMULT_UP ( 1:N_USER_STREAMS, :, :, 1:NBEAMS, : ) = ZERO
+      LP_UT_EMULT_DN ( 1:N_USER_STREAMS, :, :, 1:NBEAMS, : ) = ZERO
 
 !  Upwelling
 !  =========

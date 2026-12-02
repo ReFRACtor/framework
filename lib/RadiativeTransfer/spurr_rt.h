@@ -62,6 +62,37 @@ public:
   virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
 
   //-----------------------------------------------------------------------
+  /// Stokes values for several viewing geometries that share the
+  /// atmosphere and surface of Spec_index, computed in one RT call where
+  /// the driver supports it. The geometries are each solar zenith angle in
+  /// Sza with each (viewing zenith, relative azimuth) pair in Zen and Azm,
+  /// all in degrees, so there are Sza.rows() * Zen.rows() of them, the
+  /// solar angle varying slowest. The result is number of geometries x
+  /// number_stokes(). These geometries are used for this call only; the
+  /// geometry given to the constructor is used again by the single
+  /// geometry methods.
+  //-----------------------------------------------------------------------
+
+  virtual blitz::Array<double, 2> stokes_multi_view_single_wn
+  (double Wn, int Spec_index,
+   const blitz::Array<double, 1>& Sza,
+   const blitz::Array<double, 1>& Zen,
+   const blitz::Array<double, 1>& Azm,
+   const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+
+  //-----------------------------------------------------------------------
+  /// As stokes_multi_view_single_wn, with the Jacobian with respect to the
+  /// state vector. The result is number of geometries x number_stokes().
+  //-----------------------------------------------------------------------
+
+  virtual ArrayAd<double, 2> stokes_and_jacobian_multi_view_single_wn
+  (double Wn, int Spec_index,
+   const blitz::Array<double, 1>& Sza,
+   const blitz::Array<double, 1>& Zen,
+   const blitz::Array<double, 1>& Azm,
+   const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+
+  //-----------------------------------------------------------------------
   /// The various SpurrRtDriver have a very large state. Most of this
   /// is just internal to the RT code (e.g, LIDORT), and we don't normally
   /// save all this. Instead, we save the little bit at the SpurrRt
@@ -106,6 +137,20 @@ protected:
   mutable int alt_spec_index_cache, geo_spec_index_cache;
   virtual void update_altitude(int spec_index) const;
   virtual void update_geometry(int spec_index) const;
+  void update_multi_view_geometry(const blitz::Array<double, 1>& Sza,
+                                  const blitz::Array<double, 1>& Zen,
+                                  const blitz::Array<double, 1>& Azm) const;
+  ArrayAd<double, 1> state_vector_jacobian
+  (const blitz::Array<double, 1>& rad_driver,
+   const blitz::Array<double, 3>& jac_atm,
+   const blitz::Array<double, 2>& jac_surf_param,
+   const blitz::Array<double, 1>& jac_surf_temp,
+   const blitz::Array<double, 2>& jac_atm_temp,
+   const blitz::Array<double, 3>& jac_iv,
+   const ArrayAd<double, 1>& lidort_surface,
+   bool do_surface_pd,
+   const AutoDerivative<double>& surface_bb,
+   const ArrayAd<double, 1>& atmos_bb) const;
   SpurrRt() : alt_spec_index_cache(-1), geo_spec_index_cache(-1) {}
 private:
   friend class boost::serialization::access;

@@ -19,6 +19,9 @@ public:
   virtual const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base> brdf_interface() const = 0;
 
   virtual void setup_geometry(double sza, double azm, double zen);
+  virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
+                                         const blitz::Array<double, 1>& azm,
+                                         const blitz::Array<double, 1>& zen);
 
   virtual int n_brdf_kernels() const;
 

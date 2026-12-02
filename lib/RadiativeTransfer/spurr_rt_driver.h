@@ -66,6 +66,37 @@ public:
                                                   double surface_bb = 0,
                                                   const blitz::Array<double, 1>& atmosphere_bb = blitz::Array<double,1>());
 
+  /// Computes reflectance without jacobians for several viewing
+  /// geometries sharing one atmosphere. See setup_multi_view_geometry for
+  /// the geometries; the result is number_geometry() x number of Stokes.
+  virtual const blitz::Array<double, 2> reflectance_multi_view_calculate(const blitz::Array<double, 1>& height_grid,
+                                                                         const blitz::Array<double, 1>& sza,
+                                                                         const blitz::Array<double, 1>& azm,
+                                                                         const blitz::Array<double, 1>& zen,
+                                                                         int surface_type,
+                                                                         const blitz::Array<double, 1>& surface_parameters,
+                                                                         const blitz::Array<double, 1>& od,
+                                                                         const blitz::Array<double, 1>& ssa,
+                                                                         const blitz::Array<double, 3>& pf);
+
+  /// Computes reflectance and jacobians for several viewing geometries
+  /// sharing one atmosphere. Outputs have the geometry as the first
+  /// dimension, otherwise as for reflectance_and_jacobian_calculate.
+  virtual void reflectance_and_jacobian_multi_view_calculate(const blitz::Array<double, 1>& height_grid,
+                                                             const blitz::Array<double, 1>& sza,
+                                                             const blitz::Array<double, 1>& azm,
+                                                             const blitz::Array<double, 1>& zen,
+                                                             int surface_type,
+                                                             ArrayAd<double, 1>& surface_parameters,
+                                                             const ArrayAd<double, 1>& od,
+                                                             const ArrayAd<double, 1>& ssa,
+                                                             const ArrayAd<double, 3>& pf,
+                                                             blitz::Array<double, 2>& reflectance,
+                                                             blitz::Array<double, 4>& jac_atm,
+                                                             blitz::Array<double, 3>& jac_surf_param,
+                                                             blitz::Array<double, 2>& jac_surf_temp,
+                                                             blitz::Array<double, 3>& jac_atm_temp);
+
   /// Access to BRDF driver
   const boost::shared_ptr<SpurrBrdfDriver> brdf_driver() const { return brdf_driver_; }
 
@@ -76,6 +107,23 @@ public:
   /// Setup viewing geometry, should only be called once per instance or if
   /// the viewing geometry changes
   virtual void setup_geometry(double sza, double azm, double zen) = 0;
+
+  //-----------------------------------------------------------------------
+  /// Setup several viewing geometries sharing one atmosphere: each solar
+  /// zenith angle in sza with each (relative azimuth, viewing zenith) pair
+  /// in azm and zen, so there are sza.rows() * zen.rows() geometries,
+  /// ordered with the solar angle varying slowest. This also sets up the
+  /// geometry of the BRDF driver. The default handles only one geometry;
+  /// drivers that can compute several in one call override this. A later
+  /// call to setup_geometry goes back to a single geometry.
+  //-----------------------------------------------------------------------
+
+  virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
+                                         const blitz::Array<double, 1>& azm,
+                                         const blitz::Array<double, 1>& zen);
+
+  /// Number of geometries computed by calculate_rt
+  virtual int number_geometry() const { return 1; }
 
   /// Set up thermal emission inputs
   virtual void setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1>& atmosphere_bb) = 0;
@@ -110,6 +158,15 @@ public:
 
   /// Copy jacobians out of internal xdata structures
   virtual void copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_params, blitz::Array<double, 1>& jac_surf_temp, blitz::Array<double, 2>& jac_atm_temp) const = 0;
+
+  /// Retrieve the Stokes values of every geometry, number_geometry() x
+  /// number of Stokes. The default handles a single geometry.
+  virtual const blitz::Array<double, 2> get_multi_view_intensity() const;
+
+  /// Copy jacobians of every geometry, with the geometry as the first
+  /// dimension and the rest as in copy_jacobians. The default handles a
+  /// single geometry.
+  virtual void copy_multi_view_jacobians(blitz::Array<double, 4>& jac_atm, blitz::Array<double, 3>& jac_surf_params, blitz::Array<double, 2>& jac_surf_temp, blitz::Array<double, 3>& jac_atm_temp) const;
   virtual void print(std::ostream& Os) const {Os << "SpurrRtDriver";}
 
 protected:

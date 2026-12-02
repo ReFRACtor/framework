@@ -48,6 +48,7 @@ public:
 
   void setup_height_grid(const blitz::Array<double, 1>& height_grid);
   void setup_geometry(double sza, double azm, double zen);
+  virtual int number_geometry() const;
 
   void setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1>& atmosphere_bb);
 
@@ -72,6 +73,10 @@ protected:
 
   virtual void initialize_brdf(int surface_type);
   virtual void initialize_rt(int nstream, int nmoment, bool do_solar_sources, bool do_thermal_emission, bool do_thermal_scattering);
+
+  void setup_doublet_geometry(const blitz::Array<double, 1>& sza,
+                              const blitz::Array<double, 1>& azm,
+                              const blitz::Array<double, 1>& zen);
 
   virtual void copy_brdf_sup_outputs() const = 0;
   virtual void setup_phase_function(const blitz::Array<double, 3>& pf) = 0;

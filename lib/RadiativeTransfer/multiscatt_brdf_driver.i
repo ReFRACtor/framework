@@ -18,6 +18,9 @@ public:
   %python_attribute_abstract(brdf_interface, boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base>)
 
   virtual void setup_geometry(double sza, double azm, double zen);
+  virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
+                                         const blitz::Array<double, 1>& azm,
+                                         const blitz::Array<double, 1>& zen);
 
   %python_attribute(n_brdf_kernels, int)
   %python_attribute(n_kernel_factor_wfs, int)

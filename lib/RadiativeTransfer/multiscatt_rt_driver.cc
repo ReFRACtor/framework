@@ -384,6 +384,17 @@ void MultiScattRtDriver::setup_geometry(double sza, double azm, double zen)
 
   Spurr_Modified_Sunrays_Base& mbeam_inputs = rt_interface()->modified_inputs_base().modified_sunrays_base();
   Spurr_Modified_Uservalues_Base& muser_inputs = rt_interface()->modified_inputs_base().modified_uservalues_base();
+  Spurr_Modified_Boolean_Base& mboolean_inputs = rt_interface()->modified_inputs_base().modified_boolean_base();
+
+  // One solar angle, one viewing angle and one azimuth, the values set by
+  // initialize_rt. Set again in case a multi-view geometry was set before.
+  if(mboolean_inputs.ts_do_doublet_geometry()) {
+    mboolean_inputs.ts_do_doublet_geometry(false);
+    muser_inputs.ts_n_user_doublets(0);
+  }
+  mbeam_inputs.ts_nbeams(1);
+  muser_inputs.ts_n_user_relazms(1);
+  muser_inputs.ts_n_user_streams(1);
 
   // Solar zenith angles (degrees) [0,90]
   Array<double, 1> ld_sza( mbeam_inputs.ts_beam_szas() );
@@ -398,6 +409,69 @@ void MultiScattRtDriver::setup_geometry(double sza, double azm, double zen)
   // off quadrature output.
   Array<double, 1> ld_zen( muser_inputs.ts_user_angles_input() );
   ld_zen(0) = zen;
+}
+
+//-----------------------------------------------------------------------
+/// Set up the RT inputs for doublet geometry: each solar zenith angle in
+/// Sza with each (relative azimuth, viewing zenith) pair in Azm and Zen.
+/// The output geometry index is isza * zen.rows() + iview.
+//-----------------------------------------------------------------------
+
+void MultiScattRtDriver::setup_doublet_geometry(const Array<double, 1>& sza,
+                                                const Array<double, 1>& azm,
+                                                const Array<double, 1>& zen)
+{
+  Spurr_Modified_Sunrays_Base& mbeam_inputs = rt_interface()->modified_inputs_base().modified_sunrays_base();
+  Spurr_Modified_Uservalues_Base& muser_inputs = rt_interface()->modified_inputs_base().modified_uservalues_base();
+  Spurr_Modified_Boolean_Base& mboolean_inputs = rt_interface()->modified_inputs_base().modified_boolean_base();
+
+  int nsza = sza.rows();
+  int nview = zen.rows();
+  if(azm.rows() != nview)
+    throw Exception("azm and zen need to be the same size");
+  if(nsza < 1 || nview < 1)
+    throw Exception("Need at least one solar and one viewing geometry");
+
+  Array<double, 1> ld_sza( mbeam_inputs.ts_beam_szas() );
+  Array<double, 1> ld_azm( muser_inputs.ts_user_relazms() );
+  Array<double, 1> ld_zen( muser_inputs.ts_user_angles_input() );
+  Array<double, 2> ld_doublets( muser_inputs.ts_user_doublets() );
+  if(nsza > ld_sza.rows() || nview > ld_zen.rows() || nview > ld_azm.rows() ||
+     nview > ld_doublets.rows()) {
+    Exception err;
+    err << "The RT code has been compiled to allow at most " << ld_sza.rows()
+        << " solar zenith angles and " << std::min(ld_zen.rows(), ld_azm.rows())
+        << " viewing geometries. We are trying to use " << nsza << " and " << nview;
+    throw err;
+  }
+
+  mboolean_inputs.ts_do_doublet_geometry(true);
+  mbeam_inputs.ts_nbeams(nsza);
+  muser_inputs.ts_n_user_doublets(nview);
+  muser_inputs.ts_n_user_streams(nview);
+  muser_inputs.ts_n_user_relazms(nview);
+  for(int i = 0; i < nsza; ++i)
+    ld_sza(i) = sza(i);
+  for(int i = 0; i < nview; ++i) {
+    ld_zen(i) = zen(i);
+    ld_azm(i) = azm(i);
+    ld_doublets(i, 0) = zen(i);
+    ld_doublets(i, 1) = azm(i);
+  }
+}
+
+//-----------------------------------------------------------------------
+/// Number of geometries the RT code computes with the current inputs.
+//-----------------------------------------------------------------------
+
+int MultiScattRtDriver::number_geometry() const
+{
+  Spurr_Modified_Sunrays_Base& mbeam_inputs = rt_interface()->modified_inputs_base().modified_sunrays_base();
+  Spurr_Modified_Uservalues_Base& muser_inputs = rt_interface()->modified_inputs_base().modified_uservalues_base();
+  Spurr_Modified_Boolean_Base& mboolean_inputs = rt_interface()->modified_inputs_base().modified_boolean_base();
+  if(mboolean_inputs.ts_do_doublet_geometry())
+    return mbeam_inputs.ts_nbeams() * muser_inputs.ts_n_user_doublets();
+  return mbeam_inputs.ts_nbeams() * muser_inputs.ts_n_user_streams() * muser_inputs.ts_n_user_relazms();
 }
 
 void MultiScattRtDriver::setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1>& atmosphere_bb)

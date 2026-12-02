@@ -167,7 +167,11 @@ SUBROUTINE VFO_VectorSS_spherfuncs &
 !  =================================================
 
 !mick fix 4/3/2015 - moved GENSPHER & ROTATIONS initializations outside if block
-   GENSPHER = ZERO ; ROTATIONS = ZERO
+!  ReFRACtor: zero only the geometries in use (1:NGEOMS) instead of the whole
+!    MAXGEOMS dimension. Nothing reads these outputs beyond NGEOMS, and zeroing
+!    them in full made every call cost in proportion to the compile-time
+!    geometry maxima.
+   GENSPHER(:,:,1:NGEOMS) = ZERO ; ROTATIONS(:,1:NGEOMS) = ZERO
 
 !Rob fix 7/6/16. Starter calculation only done if spherical functions are needed.
 !   IF ( STARTER ) THEN

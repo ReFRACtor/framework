@@ -51,6 +51,20 @@ public:
   %python_attribute(brdf_driver, boost::shared_ptr<SpurrBrdfDriver>)
   virtual void setup_height_grid(const blitz::Array<double, 1>& height_grid)  = 0;
   virtual void setup_geometry(double sza, double azm, double zen) = 0;
+  virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
+                                         const blitz::Array<double, 1>& azm,
+                                         const blitz::Array<double, 1>& zen);
+  %python_attribute(number_geometry, virtual int)
+  virtual const blitz::Array<double, 2> reflectance_multi_view_calculate(const blitz::Array<double, 1>& height_grid,
+                                                                         const blitz::Array<double, 1>& sza,
+                                                                         const blitz::Array<double, 1>& azm,
+                                                                         const blitz::Array<double, 1>& zen,
+                                                                         int surface_type,
+                                                                         const blitz::Array<double, 1>& surface_parameters,
+                                                                         const blitz::Array<double, 1>& od,
+                                                                         const blitz::Array<double, 1>& ssa,
+                                                                         const blitz::Array<double, 3>& pf);
+  virtual const blitz::Array<double, 2> get_multi_view_intensity() const;
   virtual void setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1> atmosphere_bb) = 0;
   virtual void setup_optical_inputs(const blitz::Array<double, 1>& od, 
                                     const blitz::Array<double, 1>& ssa,

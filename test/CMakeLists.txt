@@ -29,7 +29,9 @@ set(FP_TEST_FILES ${FP_TEST_FILES} "${CMAKE_CURRENT_BINARY_DIR}/global_fixture_d
 # Define the LIDORT and VLIDORT compilation option variables into macros so they can be used by other
 # pieces of the code. These are defined and loaded in the thirdparty cmake file
 add_definitions(-DLIDORT_MAXLAYER=${LIDORT_MAXLAYER} -DLIDORT_MAXATMOSWFS=${LIDORT_MAXATMOSWFS})
-add_definitions(-DVLIDORT_MAXLAYER=${VLIDORT_MAXLAYER} -DVLIDORT_MAXATMOSWFS=${VLIDORT_MAXATMOSWFS})
+add_definitions(-DVLIDORT_MAXLAYER=${VLIDORT_MAXLAYER} -DVLIDORT_MAXATMOSWFS=${VLIDORT_MAXATMOSWFS}
+                -DVLIDORT_MAX_SZANGLES=${VLIDORT_MAX_SZANGLES} -DVLIDORT_MAX_USER_VZANGLES=${VLIDORT_MAX_USER_VZANGLES}
+                -DVLIDORT_MAX_USER_RELAZMS=${VLIDORT_MAX_USER_RELAZMS})
 
 # Under some conditions we need to explicitly link to libstdc++ for a successfull test_all build
 find_library(LIB_STDCPP NAMES stdc++)

@@ -158,20 +158,24 @@
 
 !  Maximum number of solar zenith angles
 
-      INTEGER, PARAMETER :: MAX_SZANGLES = 8
+      INTEGER, PARAMETER :: MAX_SZANGLES = @VLIDORT_MAX_SZANGLES@
 			    
 !  maximum number of user-defined viewing zenith angles
+!    (also the maximum number of doublet geometries)
 
-      INTEGER, PARAMETER :: MAX_USER_VZANGLES = 1
+      INTEGER, PARAMETER :: MAX_USER_VZANGLES = @VLIDORT_MAX_USER_VZANGLES@
 
 !  maximum number of user-defined output relative azimuth angles
 
-      INTEGER, PARAMETER :: MAX_USER_RELAZMS = 1
+      INTEGER, PARAMETER :: MAX_USER_RELAZMS = @VLIDORT_MAX_USER_RELAZMS@
 
 !  Maximum number of Observational Geometries
 !   New parameter, 25 October 2012
 
       INTEGER, PARAMETER :: MAX_USER_OBSGEOMS = 8
+!  ReFRACtor: observation-geometry mode is not used by the framework. It copies N_USER_OBSGEOMS
+!  entries into the SZANGLES and USER_VZANGLES arrays, so it needs MAX_SZANGLES and
+!  MAX_USER_VZANGLES of at least this size (not the case for the default build).
 
 !  Maximum number of output optical depths
 
