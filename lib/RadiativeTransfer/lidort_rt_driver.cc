@@ -221,3 +221,75 @@ void LidortRtDriver::copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Arr
       jac_atm_temp(ra, 0) = jac_atm_temp_interface;
   }
 }
+
+//-----------------------------------------------------------------------
+/// Compute several viewing geometries sharing one atmosphere in one
+/// LIDORT call, using its doublet geometry mode: each solar zenith angle
+/// in Sza with each (relative azimuth, viewing zenith) pair in Azm and
+/// Zen. The number of pairs is limited by the smaller of the compiled
+/// maximum number of viewing zenith angles and relative azimuths. LIDORT
+/// does not allow thermal emission in this mode.
+///
+/// LIDORT tests the convergence of the Fourier series in azimuth over all
+/// the geometries together, so a result can differ from that of a single
+/// geometry call by about the Fourier convergence accuracy, the multi-view
+/// one being the more converged.
+//-----------------------------------------------------------------------
+
+void LidortRtDriver::setup_multi_view_geometry(const Array<double, 1>& sza,
+                                               const Array<double, 1>& azm,
+                                               const Array<double, 1>& zen)
+{
+  if(do_thermal_emission)
+    throw Exception("LIDORT does not allow thermal emission with more than one viewing geometry per call");
+  lidort_brdf_driver()->setup_multi_view_geometry(sza, azm, zen);
+  setup_doublet_geometry(sza, azm, zen);
+}
+
+//-----------------------------------------------------------------------
+/// Intensity of every geometry, number_geometry() x 1 (LIDORT is scalar).
+//-----------------------------------------------------------------------
+
+const Array<double, 2> LidortRtDriver::get_multi_view_intensity() const
+{
+  int ngeom = number_geometry();
+  Array<double, 2> stokes(ngeom, 1);
+  const Array<double, 3>& ts_intensity = lidort_interface_->lidort_out().main().ts_intensity();
+  int didx = output_direction_index();
+  for(int g = 0; g < ngeom; ++g)
+    stokes(g, 0) = ts_intensity(0, g, didx);
+  return stokes;
+}
+
+//-----------------------------------------------------------------------
+/// Jacobians of every geometry, with the geometry as the first dimension
+/// and the rest as in copy_jacobians.
+//-----------------------------------------------------------------------
+
+void LidortRtDriver::copy_multi_view_jacobians(Array<double, 4>& jac_atm, Array<double, 3>& jac_surf_param, Array<double, 2>& jac_surf_temp, Array<double, 3>& jac_atm_temp) const
+{
+  Lidort_Linatmos& lpoutputs = lidort_interface_->lidort_linout().atmos();
+  Lidort_Linsurf& lsoutputs = lidort_interface_->lidort_linout().surf();
+
+  Range ra(Range::all());
+  int didx = output_direction_index();
+  int ngeom = number_geometry();
+
+  const Array<double, 4>& surfacewf = lsoutputs.ts_surfacewf();
+  int n_surf = surfacewf.extent(firstDim);
+  jac_surf_param.resize(ngeom, n_surf, 1);
+  for(int g = 0; g < ngeom; ++g)
+    jac_surf_param(g, ra, 0) = surfacewf(ra, 0, g, didx);
+
+  const Array<double, 5>& profilewf = lpoutputs.ts_profilewf();
+  int n_jac = profilewf.extent(firstDim);
+  int n_lay = profilewf.extent(secondDim);
+  jac_atm.resize(ngeom, n_jac, n_lay, 1);
+  for(int g = 0; g < ngeom; ++g)
+    jac_atm(g, ra, ra, 0) = profilewf(ra, ra, 0, g, didx);
+
+  // Thermal emission is not allowed with several geometries
+  jac_surf_temp.resize(ngeom, 1);
+  jac_surf_temp = 0;
+  jac_atm_temp.resize(ngeom, 0, 1);
+}
