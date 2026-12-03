@@ -5,6 +5,7 @@
 #include "lidort_rt_driver.h"
 #include "spurr_brdf_types.h"
 #include "planck.h"
+#include "fe_disable_exception.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -794,4 +795,197 @@ BOOST_AUTO_TEST_CASE(valgrind_problem)
     if(std::isnan(jac_surf_param(i, 0)))
       std::cerr << "Nan at jac_surf_param(" << i << ")\n";
 }
+BOOST_AUTO_TEST_SUITE_END()
+
+//=======================================================================
+// Several viewing geometries in one call (observation geometry mode),
+// against one call per geometry
+//=======================================================================
+
+namespace {
+
+// 2stream sets the number of beams, viewing angles and azimuths all to the
+// number of triplets in observation geometry mode, so the smallest of the
+// compiled maxima limits the number of geometries
+int twostream_multi_view_max()
+{
+  Lidort_Pars p = Lidort_Pars::instance();
+  return std::min(std::min(p.maxbeams(), p.max_user_streams()),
+                  std::min(p.max_user_relazms(), p.max_user_obsgeoms()));
+}
+
+// Compare one multi-view call with one call per geometry
+void check_twostream_multi_view(int surface_type, bool plane_parallel, int nsza)
+{
+  FeDisableException disable_fp;
+  int nlay = 3;
+  boost::shared_ptr<TwostreamRtDriver> d =
+    boost::make_shared<TwostreamRtDriver>(nlay, surface_type, false, true, false);
+  d->twostream_interface()->do_plane_parallel(plane_parallel);
+
+  Array<double, 1> heights(nlay + 1);
+  heights = 60.0, 20.0, 5.0, 0.0;
+  int nvar = 2;
+  ArrayAd<double, 1> od(nlay, nvar), ssa(nlay, nvar);
+  od.value() = 0.01, 0.05, 0.2;
+  ssa.value() = 0.99, 0.95, 0.9;
+  od.jacobian() = 0.0;
+  ssa.jacobian() = 0.0;
+  for(int i = 0; i < nlay; ++i) {
+    od.jacobian()(i, 0) = 1.0;
+    ssa.jacobian()(i, 1) = 1.0;
+  }
+  ArrayAd<double, 3> pf(3, nlay, 1, nvar);
+  pf = 0.0;
+  pf.value()(0, Range::all(), 0) = 1.0;
+  pf.value()(1, Range::all(), 0) = 0.9;
+  pf.value()(2, Range::all(), 0) = 0.5;
+
+  ArrayAd<double, 1> surface;
+  if(surface_type == COXMUNK) {
+    surface.resize(4, 4);
+    surface.value() = 7.0, 1.334, 0.02, 1.0;
+  } else {
+    surface.resize(1, 1);
+    surface.value() = 0.1;
+  }
+  surface.jacobian() = 0.0;
+  for(int i = 0; i < surface.rows(); ++i)
+    surface.jacobian()(i, i) = 1.0;
+
+  int nview = std::min(5, twostream_multi_view_max() / nsza);
+  Array<double, 1> sza_all(2), zen_all(5), azm_all(5);
+  sza_all = 45.0, 25.0;
+  zen_all = 2.0, 19.0, 36.0, 53.0, 70.0;
+  azm_all = 10.0, 82.5, 155.0, 227.5, 300.0;
+  Array<double, 1> sza(sza_all(Range(0, nsza - 1)).copy());
+  Array<double, 1> zen(zen_all(Range(0, nview - 1)).copy());
+  Array<double, 1> azm(azm_all(Range(0, nview - 1)).copy());
+
+  Array<double, 2> refl_mv;
+  Array<double, 4> jac_atm_mv;
+  Array<double, 3> jac_surf_mv, jac_atm_temp_mv;
+  Array<double, 2> jac_surf_temp_mv;
+  ArrayAd<double, 1> surf_mv(surface.copy());
+  d->reflectance_and_jacobian_multi_view_calculate(heights, sza, azm, zen, surface_type, surf_mv, od, ssa, pf,
+                                                   refl_mv, jac_atm_mv, jac_surf_mv, jac_surf_temp_mv, jac_atm_temp_mv);
+  BOOST_CHECK_EQUAL(d->number_geometry(), nsza * nview);
+  BOOST_CHECK_EQUAL(refl_mv.rows(), nsza * nview);
+  Array<double, 2> refl_value_mv(d->reflectance_multi_view_calculate(heights, sza, azm, zen, surface_type,
+                                 surface.value(), od.value(), ssa.value(), pf.value()));
+
+  Range ra = Range::all();
+  const double tol = 1e-12;
+  for(int i = 0; i < nsza; ++i)
+    for(int v = 0; v < nview; ++v) {
+      int g = i * nview + v;
+      Array<double, 1> refl;
+      Array<double, 3> jac_atm;
+      Array<double, 2> jac_surf, jac_atm_temp;
+      Array<double, 1> jac_surf_temp;
+      ArrayAd<double, 1> surf(surface.copy());
+      d->reflectance_and_jacobian_calculate(heights, sza(i), azm(v), zen(v), surface_type, surf, od, ssa, pf,
+                                            refl, jac_atm, jac_surf, jac_surf_temp, jac_atm_temp);
+      BOOST_CHECK_EQUAL(d->number_geometry(), 1);
+      double scale = max(abs(refl));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(refl, refl_mv(g, ra), tol * scale);
+      BOOST_CHECK_MATRIX_CLOSE_TOL(refl, refl_value_mv(g, ra), tol * scale);
+      Array<double, 3> ja(jac_atm_mv(g, ra, ra, ra));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(jac_atm, ja, tol * max(abs(jac_atm)));
+      Array<double, 2> js(jac_surf_mv(g, ra, ra));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(jac_surf, js, tol * max(abs(jac_surf)));
+      BOOST_CHECK(max(abs(jac_atm(ra, ra, 0))) > 0);
+      BOOST_CHECK(max(abs(jac_surf(ra, 0))) > 0);
+    }
+}
+
+}
+
+BOOST_FIXTURE_TEST_SUITE(twostream_driver_multi_view, GlobalFixture)
+
+BOOST_AUTO_TEST_CASE(plane_parallel)
+{
+  check_twostream_multi_view(LAMBERTIAN, true, 1);
+}
+
+BOOST_AUTO_TEST_CASE(pseudo_spherical)
+{
+  check_twostream_multi_view(LAMBERTIAN, false, 1);
+}
+
+BOOST_AUTO_TEST_CASE(coxmunk)
+{
+  check_twostream_multi_view(COXMUNK, false, 1);
+}
+
+BOOST_AUTO_TEST_CASE(two_solar_angles)
+{
+  if(twostream_multi_view_max() < 2) {
+    BOOST_TEST_MESSAGE("2stream built for fewer than 2 geometries, skipping");
+    return;
+  }
+  check_twostream_multi_view(LAMBERTIAN, false, 2);
+}
+
+// A multi-view call, then a single geometry call: it gives its own geometry
+BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
+{
+  int nlay = 2;
+  boost::shared_ptr<TwostreamRtDriver> d =
+    boost::make_shared<TwostreamRtDriver>(nlay, LAMBERTIAN, false, true, false);
+  d->twostream_interface()->do_plane_parallel(false);
+  Array<double, 1> heights(nlay + 1), od(nlay), ssa(nlay), sp(1);
+  heights = 100.0, 50.0, 0.0;
+  od = 0.1, 0.2;
+  ssa = 0.9, 0.8;
+  sp = 0.1;
+  Array<double, 3> pf(3, nlay, 1);
+  pf = 0.0;
+  pf(0, Range::all(), 0) = 1.0;
+  pf(2, Range::all(), 0) = 0.5;
+  Array<double, 1> r1(d->reflectance_calculate(heights, 45.0, 82.5, 19.0, LAMBERTIAN, sp, od, ssa, pf));
+  int n = std::min(3, twostream_multi_view_max());
+  Array<double, 1> sza(1), zen_all(3), azm_all(3);
+  sza = 45.0; zen_all = 2.0, 19.0, 36.0; azm_all = 10.0, 82.5, 155.0;
+  Array<double, 1> zen(zen_all(Range(0, n - 1)).copy()), azm(azm_all(Range(0, n - 1)).copy());
+  Array<double, 2> rmv(d->reflectance_multi_view_calculate(heights, sza, azm, zen, LAMBERTIAN, sp, od, ssa, pf));
+  BOOST_CHECK_EQUAL(d->number_geometry(), n);
+  Array<double, 1> r2(d->reflectance_calculate(heights, 45.0, 82.5, 19.0, LAMBERTIAN, sp, od, ssa, pf));
+  BOOST_CHECK_EQUAL(d->number_geometry(), 1);
+  // The counts set for the multi-view call are back to one geometry
+  BOOST_CHECK_EQUAL(d->twostream_interface()->nbeams(), 1);
+  BOOST_CHECK_EQUAL(d->twostream_interface()->n_user_streams(), 1);
+  BOOST_CHECK_EQUAL(d->twostream_interface()->n_user_relazms(), 1);
+  BOOST_CHECK(all(r1 == r2));
+}
+
+// 2stream is a solar-only code here; thermal emission is rejected
+// True if the exception message contains the text, so a test cannot pass on some other exception
+static bool message_has(const std::exception& e, const char* text)
+{
+  return std::string(e.what()).find(text) != std::string::npos;
+}
+
+BOOST_AUTO_TEST_CASE(thermal_not_allowed)
+{
+  boost::shared_ptr<TwostreamRtDriver> d =
+    boost::make_shared<TwostreamRtDriver>(2, LAMBERTIAN, false, true, true);
+  Array<double, 1> sza(1), zen(2), azm(2);
+  sza = 30.0; zen = 10.0, 20.0; azm = 0.0, 90.0;
+  BOOST_CHECK_EXCEPTION(d->setup_multi_view_geometry(sza, azm, zen), Exception,
+                        [](const Exception& e) { return message_has(e, "thermal emission"); });
+}
+
+// More geometries than 2stream was built for
+BOOST_AUTO_TEST_CASE(too_many_views)
+{
+  boost::shared_ptr<TwostreamRtDriver> d =
+    boost::make_shared<TwostreamRtDriver>(2, LAMBERTIAN, false, true, false);
+  int n = twostream_multi_view_max() + 1;
+  Array<double, 1> sza(1), zen(n), azm(n);
+  sza = 30.0; zen = 10.0; azm = 0.0;
+  BOOST_CHECK_EXCEPTION(d->setup_multi_view_geometry(sza, azm, zen), Exception,
+                        [](const Exception& e) { return message_has(e, "compiled to allow"); });
+}
+
 BOOST_AUTO_TEST_SUITE_END()

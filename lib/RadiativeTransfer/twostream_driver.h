@@ -17,6 +17,12 @@ public:
 
   virtual void setup_geometry(double sza, double azm, double zen);
 
+  /// Set up the surface for several geometries, each solar zenith angle
+  /// in sza with each (azm, zen) pair, in observation geometry mode.
+  virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
+                                         const blitz::Array<double, 1>& azm,
+                                         const blitz::Array<double, 1>& zen);
+
   virtual int n_brdf_kernels() const;
 
   virtual int n_kernel_factor_wfs() const;
@@ -67,6 +73,16 @@ public:
   virtual void notify_update(const RtAtmosphere& atm);
   void setup_height_grid(const blitz::Array<double, 1>& height_grid);
   void setup_geometry(double sza, double azm, double zen);
+
+  // Several geometries in one call, using the observation geometry mode of
+  // 2stream: each solar zenith angle in sza with each (azm, zen) pair is a
+  // triplet, ordered with the solar angle varying slowest.
+  virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
+                                         const blitz::Array<double, 1>& azm,
+                                         const blitz::Array<double, 1>& zen);
+  virtual int number_geometry() const;
+  virtual const blitz::Array<double, 2> get_multi_view_intensity() const;
+  virtual void copy_multi_view_jacobians(blitz::Array<double, 4>& jac_atm, blitz::Array<double, 3>& jac_surf_param, blitz::Array<double, 2>& jac_surf_temp, blitz::Array<double, 3>& jac_atm_temp) const;
 
   void setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1>& atmosphere_bb);
 

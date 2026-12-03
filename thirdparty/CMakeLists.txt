@@ -242,13 +242,49 @@ if(NOT DEFINED LIDORT_MAXATMOSWFS OR "${LIDORT_MAXATMOSWFS}" STREQUAL "")
     set(LIDORT_MAXATMOSWFS 7 CACHE STRING "Maximum number of LIDORT atmospheric weighting functions" FORCE)
 endif()
 
+# Geometry dimensions, see lidort-3.8/CMakeLists.txt
+if(NOT DEFINED LIDORT_MAXBEAMS OR "${LIDORT_MAXBEAMS}" STREQUAL "")
+    set(LIDORT_MAXBEAMS 4 CACHE STRING "Maximum number of LIDORT solar zenith angles" FORCE)
+endif()
+
+if(NOT DEFINED LIDORT_MAX_USER_STREAMS OR "${LIDORT_MAX_USER_STREAMS}" STREQUAL "")
+    set(LIDORT_MAX_USER_STREAMS 4 CACHE STRING "Maximum number of LIDORT viewing zenith angles (and doublet geometries)" FORCE)
+endif()
+
+if(NOT DEFINED LIDORT_MAX_USER_RELAZMS OR "${LIDORT_MAX_USER_RELAZMS}" STREQUAL "")
+    set(LIDORT_MAX_USER_RELAZMS 3 CACHE STRING "Maximum number of LIDORT relative azimuth angles" FORCE)
+endif()
+
 # Expose these variables to the main cmake
 set(LIDORT_MAXLAYER ${LIDORT_MAXLAYER} PARENT_SCOPE)
 set(LIDORT_MAXATMOSWFS ${LIDORT_MAXATMOSWFS} PARENT_SCOPE)
+set(LIDORT_MAXBEAMS ${LIDORT_MAXBEAMS} PARENT_SCOPE)
+set(LIDORT_MAX_USER_STREAMS ${LIDORT_MAX_USER_STREAMS} PARENT_SCOPE)
+set(LIDORT_MAX_USER_RELAZMS ${LIDORT_MAX_USER_RELAZMS} PARENT_SCOPE)
+
+# The refractor LIDORT interface Fortran (types, masters and their I/O) is
+# compiled against the LIDORT parameter module, which ninja does not track as
+# a dependency. When a dimension changes in an existing build tree, drop those
+# objects so they are rebuilt with the new layout (see the VLIDORT note below).
+set(LIDORT_DIMS_STAMP "${LIDORT_MAXLAYER} ${LIDORT_MAXATMOSWFS} ${LIDORT_MAXBEAMS} ${LIDORT_MAX_USER_STREAMS} ${LIDORT_MAX_USER_RELAZMS}")
+set(LIDORT_DIMS_FILE "${CMAKE_BINARY_DIR}/lidort_dims.stamp")
+set(LIDORT_DIMS_OLD "")
+if(EXISTS "${LIDORT_DIMS_FILE}")
+    file(READ "${LIDORT_DIMS_FILE}" LIDORT_DIMS_OLD)
+endif()
+if(NOT "${LIDORT_DIMS_OLD}" STREQUAL "${LIDORT_DIMS_STAMP}")
+    file(GLOB_RECURSE LIDORT_STALE_OBJECTS "${CMAKE_BINARY_DIR}/lib/CMakeFiles/refractor.dir/lidort_*.F90.o")
+    if(LIDORT_STALE_OBJECTS)
+        message(STATUS "LIDORT dimensions changed, rebuilding the LIDORT interface code")
+        file(REMOVE ${LIDORT_STALE_OBJECTS})
+    endif()
+    file(WRITE "${LIDORT_DIMS_FILE}" "${LIDORT_DIMS_STAMP}")
+endif()
 
 find_package(Lidort)
 if(LIDORT_FOUND AND (NOT BUILD_LIDORT))
     list(APPEND THIRDPARTY_LIBRARIES ${LIDORT_LIBRARIES})
+    message(STATUS "Using installed LIDORT, the LIDORT_MAX* dimension options do not apply to it")
 else()
     message(STATUS "Building lidort from source")
     include(lidort-3.8/lidort.cmake)
