@@ -178,6 +178,9 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
 - `cp` is aliased to `cp -i` on the maintainer's machines, so scripts use `/bin/cp -f`.
 - Don't edit sources while a build or check runs on them, and never edit a bash script that is running (bash reads it as it goes).
 - One build directory has one user at a time. Two builds started in the same directory race and look like a compile failure; a second session gets its own build directory or waits.
+- One heavy job at a time on a machine (a build, a full test run, a fuzz or sanitizer run). A sub-agent doesn't start its own build beside the lead's; the lead says which builds exist and who may use them.
+- Sub-agents that read code for bugs or judge results use the stronger model, routine reruns the cheaper one (geocal's maintainer, 2026-11-29). A sub-agent may not be able to write its report file: ask for the report in its reply and save it yourself.
+- Programs that reproduce a finding go into the repository (`script/bug_hunt/` once it exists), not a scratch directory under `/tmp`.
 - A lesson learned (a preference of the maintainer, a tooling trap, a design finding) goes into `claude_notes/modernization_plan.md` or this file, not only into Claude's memory: sessions of the other projects read these files and can't see the memory.
 
 ## Common Development Tasks

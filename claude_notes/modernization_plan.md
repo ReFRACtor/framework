@@ -1,6 +1,6 @@
 # ReFRACtor framework: modernization plan
 
-**Date:** 2026-11-10, last revised 2026-11-24. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
+**Date:** 2026-11-10, last revised 2026-12-02. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
 **Status (2026-11-24):** plan, with the maintainer's answers applied (§0), synced with geocal and the skeleton
 four times (§13; the latest, §13.6 and §13.7, on 2026-11-24) and reviewed twice by fresh sessions. **No library code has
 been changed by this plan.** The first FT0 item is done: framework has **its own development environment**,
@@ -11,7 +11,10 @@ RT libraries from `thirdparty/` for now, and so do `env/`'s (`BUILD_THIRDPARTY_R
 2026-11-24; built and tested on frenchpeas the same day, progress log).
 **Nothing else starts yet** (maintainer,
 2026-11-24): the plan is being updated, and there is at least one more pass through geocal's notes (§13) before
-the rest of FT0 and then Phase FT start, when the maintainer says so. §12 lists the questions still open. The record of what was done is `modernization_progress_log.md`.
+the rest of FT0 and then Phase FT start, when the maintainer says so. **That pass was made on 2026-12-02
+(§13.8)**, after geocal finished its bug finding and bug fixing phases: Phase FB is extended and gets a fix
+part, and FT, F0, F5 and F7 have pointers to what applies to them. Its two questions were answered the same
+day (§0: the full FB with a fix part, Q30; geocal's backport default, Q31). §12 lists the questions still open. The record of what was done is `modernization_progress_log.md`.
 **The skeleton's prototypes are done (2026-11-23)**, all but P9, which waits for F6 here: §11 has the
 results, and the steps they feed (FT0, F0 steps 4, 5 and 9, F1 steps 5 and 8, F5 steps 0, 2, 4, 6a and 11, §6.4,
 §6.5, §6.8, §7.1, §8, §9, §16.4) each have a paragraph dated 2026-11-23.
@@ -44,8 +47,9 @@ tests 199 of 199 suites, python tests 109 passed and 17 skipped, the thermal tes
 2026-11-24). After the merge with the second `rifle` merge, with the RT libraries built from `thirdparty/`
 (frenchpeas, 2026-11-24): 204 suites (203 pass, `absco_coeff` skipped), python 113 passed and 17 skipped. The bug list (in the log) has two rows.
 
-**Next:** another pass through geocal's notes (§13), then the rest of FT0 (§5) when the maintainer says work
-starts (2026-11-24: wait).
+**Next:** the rest of FT0 (§5) when the maintainer says work starts (2026-11-24: wait). The pass through
+geocal's notes asked for then was made on 2026-12-02 (§13.8); geocal is still fixing what the review of its
+fixes found (its P19) and has rifle checks open, so one short sync more is likely before FT. Q30 and Q31 were answered on 2026-12-02 (§0).
 
 **Open, each with its owner:**
 
@@ -84,6 +88,8 @@ must pull.
 | When work starts (2026-11-24, Q28) | **Wait.** The plan is being updated now; there is at least one more pass through geocal's notes before anything is started |
 | Hardening flags in release builds (2026-11-24, Q27) | **Measure, as geocal did** (its Phase 7a.4), before deciding: F0 step 4a. It will probably reach geocal's conclusion (`_GLIBCXX_ASSERTIONS` in every build, not `-fhardened`), but that has to be checked on framework's code |
 | Environments (2026-11-24, Q29) | **As geocal:** `env/linux` is the default on the newest packages the supplement's RT packages allow (python 3.14 if framework's dependencies have it), locked; **a minimums environment** (`env/minimums`: gcc 16, python 3.13, Boost 1.92, locked) built and tested by `check_all.sh` like the default; the canary `env/newest`, not locked. Supersedes "no separate minimums build" (§2, F0 step 2) |
+| The full bug-finding phase (2026-12-02, Q30) | **Yes.** The cheap steps stay after FT and again after F5. After review pass 3, FB runs the steps that found most of geocal's bugs (conformance tests over every class, the two extra oracles, pattern sweeps, readers, references from outside), then a fix part, FB2, and a review of the fixes by a session that fixed nothing (§5, Phase FB; §13.8) |
+| Backport default (2026-12-02, Q31) | **geocal's rule (its D13) for `maintain_1.12`:** fixes of crashes, errors and leaks go back by default; a fix that changes a result for valid input goes only when the maintainer names it. A backport batch is reviewed on the old branch (§1 rule 13) |
 | `thirdparty/` and building without conda (fifth round, 2026-11-10) | **Leave `thirdparty/` in place.** A build outside conda is desirable but, like Lua, not maintained actively: keep the pieces so they can be brought up to date when needed. No testing of it; just check it isn't stale (F0) |
 | Old build files (fifth round) | **Remove** `environment.yml`, `Dockerfile`, `configure.sh`, `python.sh`, `requirements.txt` and `conda_recipe/` |
 | `claude_notes/*.html` | Generated by emacs for display. The `.md` is the authority; the `.html` may be out of date and is ignored by git and by agents (`AGENTS.md`, `.gitignore`) |
@@ -178,6 +184,15 @@ self-contained wheel made from the same build (§0, §16).
    clang-tidy or compiler reports more, the findings are fixed in the code; the old rule set isn't pinned.
    A rule is turned off only where the code is deliberately right, with a comment saying why, and an unsafe
    autofix is checked by hand (geocal: `%d` to `{:d}` raises on a float).
+12. A test says where its expected value comes from, and fails without the code it tests (geocal's Phases 10
+   and 11, §13.8). A helper that compares with a reference asserts; it doesn't print (geocal's printed 57 m
+   and 276 m for weeks). An expected value copied from the code's own output is a change detector, and is
+   marked as one. A stand-in for data or a library this machine lacks is written so it fails on the old code,
+   and the check against the real thing stays on a list for the machine that has it. A fix's test is run once
+   against the unfixed code. A fix that adds a check is tested on valid input that lacks the optional parts.
+13. Work that fixes bugs is reviewed by a session that fixed none of them, before it is called done, and so is
+   a backport batch (§13.8: geocal's review of about 230 fixes found two regressions in the batch chosen as
+   "changes no result").
 
 ---
 
@@ -269,7 +284,7 @@ Read from the copy installed in `../muses-env` (`refractor/muses`, `muses_py_fm`
 | **F6** | `mdspan` at the C and Fortran boundaries and at narrow data interfaces | nanobind | additive |
 | **F7** | Python package: typing, lint, stubs; the wheel target | nanobind | small |
 | *Review 3* | Boundaries: I/O errors, environments, copies, imports | | |
-| *FB* | Finding the remaining bugs: cheap steps after FT and again after F5 (decided 2026-11-24) | | |
+| *FB* | Finding the remaining bugs: cheap steps after FT and again after F5 (decided 2026-11-24); the full steps after review pass 3, then a fix part (FB2) and a review of the fixes (decided 2026-12-02, Q30) | | |
 | **F8** | Later and optional | | |
 | **After** | Look at refractor-muses (end of §5) | | |
 
@@ -327,6 +342,13 @@ fixed about 40 library bugs and left 81 more unfixed (its triage table of 2026-1
 had an expected failure or `xfail`, the rest were crashes the tests avoid or notes only), and found whole test files
 that had never run (an `#ifdef` on a macro whose header wasn't included). Its estimate was 16 to 26 working
 sessions, split among subagents in worktrees. Nobody knows framework's numbers yet.
+
+**From the 2026-12-02 sync (§13.8):** geocal's bug hunt found most of its wrong numbers in cases its expanded
+tests didn't have: the second of anything, the last element, a start that isn't 0, the object after a setter
+or a save and load. Tests that only counted (`len(tpcol) > 90`, `chisq < 2.5`) hid classes where every call
+returned a failure flag in both the old and the new release. So in FT: a table-driven test takes its rows
+from the second case as well as the first (Phase FB has a list to start from); a test of an algorithm
+compares with a known answer, not a count; and §1 rule 12 applies from the first new test.
 
 **FT0. Fix what blocks measuring.**
 
@@ -1629,6 +1651,18 @@ out of the wheel.
 5. Record sizes, build time and what the repair step had to special-case, and bring the choice to the
    maintainer: keep both forms, or one (§12).
 
+**From geocal's Phase 9 (2026-11-27, §13.8): renaming the copied `libstdc++` is not enough.** `libstdc++` and
+C++ code mark template statics (`std::num_put<char>::id`, Boost.Serialization's singletons) `STB_GNU_UNIQUE`,
+which the dynamic linker merges by name over the whole process whatever the library is called. With
+matplotlib or scipy imported first (their C++ extensions load the system's older `libstdc++`), geocal's
+wheel used the system's locale facet ids and crashed writing an archive. Its `script/repair_wheel.py` turns
+every `STB_GNU_UNIQUE` in the bundled files into `STB_GLOBAL` (one byte per `.dynsym` entry); take that file
+(one script is to serve both projects). `auditwheel repair` refuses a gcc 16 build for every manylinux tag,
+so step 1's "try `auditwheel`" will end with our own script. Step 2's container test imports a C++
+extension package (matplotlib or scipy) before framework, not only numpy and h5py, which are C: the test of
+2026-11-17 here couldn't see this. pip makes a wheel's script executable only from a full `st_mode` and a
+`#!python` first line.
+
 ### Review pass 3
 
 The boundaries: I/O errors, the environments actually built (the lock, the canary, the Lua compile check), copied files against their
@@ -1662,6 +1696,130 @@ findings in its cheap steps, 2 of them regressions.
   load that throws leaking the half-made object (Boost's; accepted in `lsan.supp`).
 * **refractor-muses** gets the same treatment as its own piece of work outside this plan (geocal §11.1): python
   only, so the typed-argument and old-against-new probes, mypy over its scripts, generated input.
+
+**Added 2026-12-02: what geocal's whole Phase 10 and its fix phase (Phase 11) showed (§13.8).** The text above
+was written when geocal had run only the cheap steps. It has since run the whole phase (2026-11-19 to
+2026-11-29), fixed the findings (fix plan 2, steps P0 to P18, 2026-11-29 to 2026-12-02) and had the fixes
+reviewed by a session that took no part. Its records: `bug_finding_plan.md` (§4 the steps, §8 the changes made
+half way), `bug_hunt_findings.md` and `bug_hunt_findings_rifle.md`, `bug_hunt_final_review.md`,
+`bug_hunt_fix_plan_2.md` (§3 yield per step, §9 which tools to keep, §18 each fix step),
+`bug_hunt_p16_decisions.md`, `bug_hunt_fix2_review.md`.
+
+*The numbers.* 202 numbered findings (30 from the cheap steps), 65 more "seen, not fixed" items collected at
+the end, and 38 findings in the review of the fixes.
+
+* **The modernization didn't break numbers.** About 11,000 results compared between 1.28 and 2.0: no
+  difference. Every wrong number found was old. About 15 findings were new in 2.0, all in the binding layer
+  and the build, and all of kinds a script over the bindings can close (below).
+* **So the cheap steps answer "did we break it", and the rest answers "what was already wrong".** The cheap
+  steps found 30. The other 170 came from the steps the 2026-11-24 decision here leaves out.
+* **Yield per session hour** (its fix plan 2 §3): reading aimed by pattern, with a small program per
+  suspicion, about 16; items noted earlier by a reader and then run, 8; pattern sweeps (every grep hit read)
+  3.8; conformance tests (one set of properties per interface, run over every concrete class) 2.4; programs
+  and python 1.7; damaged input and fuzzing 1.3 (mostly crashes on invalid input); system errors and
+  `--without` builds 1.3; oracles with no expected value (old against new, an object against its serialized
+  copy) 1.0; algorithms against made truth 0.25; mutation testing 0.2 (but its 25 surviving changes aimed the
+  readers at five findings); static tools 1 finding in all; the audit of changed expected values none.
+* **The rate didn't fall.** The last step (the readers) had the highest yield, also in files the machine
+  methods had covered. The list is a sample, not a census, and geocal's estimate of what is left has no upper
+  bound (its final review, (d)).
+* **Where the bugs were:** the second case. The second band, a start that isn't 0, a rotated map, the other
+  hemisphere, the last cell, a setter after construction, a default meant for another class, another planet,
+  a wrapper that didn't follow a change of the object it wraps, an array in Fortran order. The tests and the
+  factories all used the first case. For framework that means, as a guess to check in FT2: the second
+  spectral window and the second sensor, a spectral grid in the other unit or the other direction, a sub
+  state vector that doesn't start at index 0, the top and bottom level, one layer, no aerosol, a state
+  mapping other than the linear one, the jacobian column of the last state element, an object after a
+  `notify_update` from something it observes, a configuration after serialization.
+
+*What changes in the method here.*
+
+1. **Reading is a step, not a last resort.** Readers who didn't write the code, one area each (8,000 to
+   15,000 lines), given the patterns that paid and told to confirm each suspicion with a program. Two readers
+   per area, independent, so the overlap measures what is left (geocal planned this and used one). Sub-agents
+   on the stronger model for the reading and the judging, the cheaper one for reruns (geocal's maintainer,
+   2026-11-29).
+2. **Truth from outside.** Every check geocal wrote that "knew the answer" made its own truth (round trips,
+   finite differences, a simulated scene, an object against its copy), so a convention wrong the same way
+   forward and back passes. Its two largest geometry errors (57 m and 276 m) were found only against
+   another program (ISIS), on reading numbers a test had printed and not checked. For framework, name the outside
+   references before the phase starts: LIDORT against 2stream plus first order and against VLIDORT in scalar
+   mode, published radiative transfer benchmark tables, expected values in the existing tests that came
+   from another code (FT2 lists which did), an analytic case (a Lambertian surface with no atmosphere, a single Rayleigh layer), and jacobians
+   against finite differences taken through the whole forward model, not class by class.
+3. **Conformance tests over every concrete class, with generated input and the second cases above**
+   (`hypothesis` was approved in geocal and then not used: use it). The interfaces here would be the ones
+   with many implementations (the `SubStateVectorArray` classes, `StateMapping`,
+   `Pressure`, `Temperature`, `Absorber`, `Aerosol`, `GroundPiecewise` and the other grounds, `SpectrumEffect`,
+   `InstrumentCorrection`, `Ils`, `RadiativeTransfer`, `SolarModel`): clone equals the original; the
+   serialized copy equals the original after any sequence of setters (finds stale caches and members that
+   aren't saved); a value's jacobian against a finite difference; `state_vector_name` has as many entries as
+   coefficients; saving changes nothing. Written as pytest or Boost tests from the start, with a file of
+   accepted lines, not as scripts to be turned into tests later (geocal's are still scripts, its fix plan 2
+   §9.1).
+4. **Two oracles geocal found it lacked** (final review (a)4): keep every value a getter returns, change the
+   object, compare the kept value (after F5 a `const&` getter of a bound value class is a view into the C++
+   object; geocal had 28, fixed in the rules library with `copy_const_ref_v`); and pass every array argument
+   also as `a.T` and `np.asfortranarray(a)` (a blitz array made from one keeps C storage order whatever the
+   strides, so `data()` is in the wrong order: geocal finding 115). framework hands `data()` to Fortran in
+   many places, so the second one goes into FT6's contract suite under SWIG too.
+5. **Measure each method's miss rate** on bugs already fixed, by undoing the fix in a scratch worktree
+   (geocal's rule 5). geocal never did it, so none of its methods has one; its first probe had reported
+   "clean" with no object for 110 classes.
+6. **Wire each tool when it is written**: into `check_all.sh`, the test suite, or a named milestone. geocal
+   decided at the end, and most of the tools it meant to keep are still run by hand.
+7. **Sweeps over the bindings, as checks from F5 on:** `check_binding_names.py` and
+   `check_binding_sweeps.py` (`const&` getters of value classes, non-const reference arguments, serialized
+   classes with no pickle), an API comparison with a file of accepted lines, a docstring for every bound
+   method (a fixed docstring bug came back unnoticed), each `--without` build and a build from the source
+   package.
+
+*The fixing is a phase too (call it FB2).* geocal's form, which worked:
+
+* Finding ends before fixing starts, so the fixes are ordered from the whole list. First the findings as
+  strict `xfail` tests, the regressions, then wrong results on valid input, crashes, errors, invalid input.
+* **A list of decisions for the maintainer before any fix** (geocal had 14, and 13 more for the items seen
+  and not fixed): where a finding is a contract nobody had written down, the maintainer rules before the
+  `xfail` test fixes the answer. And **a list of intended number changes** (geocal about 60), which is what
+  goes to refractor-muses and the release notes.
+* One sub-agent per step, each step checked by the plan's session. Each fix's test is run against the old
+  code first and must fail there. After each fix, a search for its siblings.
+* **End checks**: the finders' programs and the sweeps again. They found seven things, two of them
+  regressions of the batch's own fixes. Then every item the fixers saw and didn't fix gets a row and a decision (65 rows).
+* **Then a review of the fixes by a session that fixed nothing** (geocal: ten readers, one per area, a common
+  brief, each reading the code as it now is with its callers, and running programs). It found 38 things in
+  about 230 fixes, three of them serious. What it found is what a fix phase gets wrong:
+  * **A check added by a fix refused valid input** (both serious regressions): a new consistency check read
+    two labels a valid file needn't have, and a new argument was infinite for a sphere. Each fix had a test,
+    on the one kind of input its finding named. A fix that adds a check is tested on valid input without the
+    optional parts.
+  * **The fix stopped one case short** (most of the medium ones): the sibling class, the multi band form, the
+    deprecated function that duplicates the fixed one, the wrapper, the object after a save and load.
+  * **Tests that don't test.** Six comparison tests still only printed, after that lesson had been written
+    down; one new test passed on the old code; several asserted the code's own output. The reviewer's
+    question for each new test: where does the expected value come from, and does the test fail without the
+    fix.
+  * **Twelve release note lines that didn't match the code** (a wrong name, a fix claimed for a function that
+    didn't get it, a behaviour claimed that a wrapper doesn't expose). Check the notes against the code at
+    the end, line by line.
+  * **Old pickles and shelves** of a class whose saved members changed no longer loaded. Not a concern here
+    (no archive has to stay loadable, §0), but a class version that changes still gets a test of the old
+    version, or a line saying it is dropped.
+  * The reproducers were in a scratch directory under `/tmp`: write them into the repository
+    (`script/bug_hunt/`) from the start.
+* **Backports** (F0 step 9a's offer; the rule is taken here, §0, Q31): geocal's rule (its D13) is that only fixes that change no result for
+  valid input go to the maintenance branch; a fix that changes numbers goes only when the maintainer names
+  it. Even so, the two serious regressions were in its "changes no result" batch, and six fixes there turned
+  a value into an error in a corner. The backport batch gets the same outside review, on the old branch.
+
+*Not taken from geocal:* the image, map and planet patterns themselves; fuzzing of archives (trusted input
+there, and here); the thread sanitizer runs (F8).
+
+**Decided 2026-12-02 (§0, Q30):** the 2026-11-24 decision was the cheap steps after FT and again after F5.
+On geocal's numbers that finds about one bug in seven. So the cheap steps stay where they are, and after
+review pass 3 come the steps that found the rest (the conformance tests, the two oracles, the
+pattern sweeps, the readers, the outside references), then FB2 and its review. geocal's finding took ten calendar days
+and its fixing four, most of it sub-agents and machine time.
 
 ### Phase F8: later and optional
 
@@ -2311,6 +2469,10 @@ through geocal's notes before anything starts (Q28); the hardening flags measure
 4a (Q27); the environments as geocal's, a default on the newest packages and a locked minimums environment
 (Q29).
 
+**Answered 2026-12-02** (recorded in §0): Phase FB gets the full steps after review pass 3, a fix part (FB2)
+and a review of the fixes, with the readers' areas chosen from FT2's coverage and risk numbers (Q30); geocal's
+backport default for `maintain_1.12` (Q31).
+
 **Still open.** Each needs an answer from the maintainer, or a measurement the plan names. None blocks FT.
 
 * **Q24 (for the end of F7).** With both forms built and tested: keep the conda package and the wheel, or
@@ -2354,6 +2516,8 @@ geocal runs the same phases first. Re-read before each framework phase:
 | F4 | Phase 5 | What `boost_to_std_ptr.py` missed at scale; how long the window was |
 | F5 | Phase 6, and its review pass | Converter fixes, the hand-conversion share at 230 files, the `None` audit method, compile times, the shim for old shelves |
 | F6 | Phase 7 `read_ptr` | The `mdspan` overload pattern in real code |
+| FB, FB2 | `bug_finding_plan.md` §4 and §8, `bug_hunt_final_review.md`, `bug_hunt_fix_plan_2.md` §3, §9, §14 and §18, `bug_hunt_p16_decisions.md`, `bug_hunt_fix2_review.md` | Which steps found what and at what cost; what no step looked at; the decisions asked of the maintainer; what the review of the fixes found |
+| Every environment update | `third_party_testing_plan.md` §4 and §7 (here: `env_update_third_party_checks.md`) | The procedure: old environment kept, release notes read, both compared |
 | Always | The skeleton's "Notes for geocal (and framework)" table | New rows |
 | Always | geocal's plan §11.1 ("What geocal learned, for framework"), which geocal keeps current for this purpose (its standing rule of 2026-11-24) | New and extended rows; they include lessons that were only in its sessions' memory |
 
@@ -2588,6 +2752,45 @@ state" (reminders). `AGENTS.md` got a "Working practices" section.
 | F0 step 9, FT | Found on the way, not threading: `IpiImageGroundConnection::serialize` registered an observer on **save** as well as load; a config reader that didn't mark a cached value stale; a length check missing in a constructor, so a longer list read out of bounds | FT3 and FB: for each class with `serialize` and an observer, a test that saving changes nothing (the observed object's observer count before and after); for each cached value, a test that every setter and reader invalidates it |
 | — | Checked, not applicable: GDAL/OGR per thread clones and `AssignAndSetThreadSafe`, the SPICE lock, the AirMSPI classes (framework has none of these) | — |
 
+### 13.8 Sync of 2026-12-02 (geocal's Phases 8 to 11)
+
+Made by a geocal session (the one that wrote geocal's final review of Phase 10 and its review of the Phase 11
+fixes), at the maintainer's request. geocal on that day (`024570310`): Phase 8 (threading) done 2026-11-27;
+Phase 9 (a wheel) done; Phase 10 (bug finding) done 2026-11-29 with 202 findings; Phase 11 (fix plan 2, steps
+P0 to P18) done 2026-12-02, with backport batches 8 and 9 on `maintain_1.28`; the review of those fixes
+(`bug_hunt_fix2_review.md`, R1 to R38) written the same day and being fixed (its P19). Open there: rifle
+checks, the downstream batch for ECOSTRESS and EMIT, the tools not yet wired into its checks. Read: its §11.1
+and §11.2 rows dated after 2026-11-24, the bug hunt records named in the table above, the log's Phase 11
+entry. **Not read again:** the skeleton (no sync with it this time; its copy of the rules library is behind
+geocal's, see the F5 row).
+
+**Changed in this plan:** the header and "Current state"; §1 rules 12 and 13; §4 (the FB row); Phase FT (a
+pointer); F7 (the wheel repair); Phase FB (the long addition, and FB2); §12 (Q30, Q31); §13's table (rows for
+FB and for environment updates); `AGENTS.md` "Working practices" (three lines). No code changed.
+
+| For | Finding (where in geocal) | What framework does |
+|---|---|---|
+| FB | **The whole bug finding phase** (`bug_hunt_fix_plan_2.md` §1, §3; `bug_finding_plan.md` §8): no numeric regression in about 11,000 comparisons of old and new; every wrong number old; the new bugs in the bindings and the build; the highest yield from readers and from conformance tests, the lowest from static tools and the audit of expected values; the rate not falling at the end | Phase FB, "Added 2026-12-02" (Q30, answered) |
+| FB | **The final review of the finding** (`bug_hunt_final_review.md`): every "known answer" was made by the code's own inverse; second cases never generated; no method had a measured miss rate; the estimate of what is left was not supportable | Phase FB items 2, 3 and 5 |
+| FB2, §1 | **The fix phase and the review of its fixes** (`bug_hunt_fix_plan_2.md` §14, §18; `bug_hunt_fix2_review.md`): decisions and intended number changes listed first; a test per fix that fails on the old code; end checks; a row and a decision for every item seen and not fixed; then an outside review, which found two regressions where a new check refused valid input, about ten fixes one case short, tests that printed or asserted the code's own value, twelve release note lines that didn't match | Phase FB, "The fixing is a phase too"; §1 rules 12 and 13 |
+| F0 step 9a, FB2 | **Backports** (geocal's D13 and `bug_hunt_fix2_review.md` §4): no silent number change into the maintenance branch; the "safe" batch still had the two regressions | §0 (Q31, answered); the backport batch is reviewed on the old branch |
+| FT, FB | **A conformance test that scans the headers** (`raster_image_conformance_test.cc`): a new subclass fails until it is added or listed with a reason | The form for FB item 3; in FT for any rule of the kind "every X must do Y" |
+| FT, F1 | **An exception in a `std::thread` body ends the process**, so one failing test aborts the run (`ThreadErrors::wrap`) | Nothing today (no `std::thread` in `lib/`, checked 2026-12-02); if a test or F8 starts threads, wrap the body and rethrow after the join |
+| FT0, F0 step 5 | **A configuration that builds fewer suites lists them as skipped** instead of failing at link time; **a check that every tracked golden and test file is in the source package** (`check_golden_dist.sh`; a tarball lacked one archive, found on the other machine) | The CMake form: the suites of an optional part that isn't built (Lua) reported as skipped; a build from `git archive` or the sdist in `check_all.sh --clean` |
+| F0 step 5 | **A targeted check before the full one runs the way the full one does** (geocal 2026-11-24, Phase 8.6): clang-tidy on the changed files without the full check's flags passed, and the full check then failed five ways, hours later | One script for the quick check with the full check's flags and build variants (the `-Werror` build, the clang build, header findings) |
+| F0 step 8, any timing | **Timing a change** (Phase 8.8): reference and change built the same way into their own prefixes (a different build recipe alone gave +11 %); code layout moves untouched cases by 6 %, so a 5 % criterion is noise; run alternately, medians, with cases the change doesn't touch | The timing baseline of F0 step 8 is taken that way, and says its noise |
+| F5 step 1 | **The rules library moved on in geocal's Phase 11** (its §11.2): `copy_const_ref_v` (a `const&` getter of a bound value class returns a copy, not a view: 28 getters there); `is_c_contiguous` (a blitz array made from a transposed or Fortran order numpy array keeps C storage order, so `data()` was in the wrong order; the serialization had the same test); an XML archive that lost its closing tag ended the process in the archive's destructor; a vector with null pointers didn't unpickle; `py.typed` and the nanobind headers missing from the source package; `check_binding_sweeps.py` | Copy `cxx_python_rules/` only when `diff -r` against geocal's shows nothing unexplained (F5 step 1 says "after `743eba8`": that is too old now). The Fortran order test goes into FT6's contract suite under SWIG first: framework passes `data()` to Fortran, so check what SWIG's typemaps do with `a.T` today |
+| F5, F8 | **Relative file names in archives** (Phase 8.7, `ArchivePath`): a load that changed the current directory hid every open of a file by the name as written. framework's `swig_shelve.py` and the Lua `DirChange` change directory | With the rules library copy: run the tests with no directory change first, and take the failures as the inventory |
+| F7 | **The wheel** (Phase 9): `STB_GNU_UNIQUE`, `repair_wheel.py`, `auditwheel` refuses gcc 16, the container test needs a C++ extension imported first | F7, the wheel target, new paragraph |
+| Every environment update | **Third party changes arrive with the environment** (Phase 10 F14; GDAL 3.10 started threads by default and a plugin gave wrong pixels with no error): keep the old environment, read the release notes of changed packages, run the same operations in both, explain every difference | `env_update_third_party_checks.md` here (written 2026-11-27). FT0's environment item (the move to python 3.14) is the first use |
+| FB | **A write that fails is reported as success** (finding 84: libtiff under GDAL on a full disk; `fault.py`, `full_disk.py` make system calls fail under the existing tests) | The same two scripts over framework's HDF5 output classes: does a full disk or a write error reach the caller |
+| F8 | **Threading, the rest of Phase 8** (8.8 to 8.10): a `shared_ptr` returned by value in a per point loop is an atomic count every thread shares; find contention by swapping parts for stand-ins; profile with `perf` before guessing; a python loop with one C++ call per item gains more from a batch entry point than from threads; a lock added low down can invert with one above it | Reference for F8's threading item; nothing now. The batch entry point is worth a look for `RadiativeTransferSingleWn`'s loop whatever is decided about threads |
+| Process | **For the sessions** (geocal's fix plan 2 §18 and its sessions' memory): one heavy job at a time (a sub-agent that started its own build beside a `-j 12` build); the stronger model for readers and judges, the cheaper for reruns; sub-agents may be unable to write report files, so their reports come back as messages and the lead saves them; reproducers go into the repository, not `/tmp` | `AGENTS.md` "Working practices" |
+| — | Checked, not applicable: the pixel edge, real valued image, planet and ISIS decisions (D2, D6, D7, 212, 213); `GDAL_DRIVER_PATH` (no GDAL here); old pickles and shelves staying loadable (§0: none has to); the monthly limit on rifle sessions | — |
+
+**For geocal to do:** its §11.1 has no row yet for the review of its Phase 11 fixes (the FB2 row above); its
+standing rule says lessons go there. Told to the maintainer on 2026-12-02.
+
 ## 14. Changes to this plan
 
 | Date | Step | Result |
@@ -2633,6 +2836,7 @@ state" (reminders). `AGENTS.md` got a "Working practices" section.
 | 2026-11-24 | Maintainer's answers to Q26 to Q29 | FB is a phase (§5); wait before starting anything, one more pass through geocal's notes first; F0 step 4a measures the hardening flags as geocal's 7a.4 did; environments as geocal's (default on the newest packages, a locked `env/minimums`, the canary). Header, "Current state", §0, §2, §4, F0 steps 2, 4 and 4a, FB, §12, §13 |
 | 2026-11-24 | `rifle2` merged into `develop_2_0` | The two lines of plan edits (2026-11-23 here, 2026-11-24 on `rifle`) joined. `env/` was made before the second `rifle` merge, so its RT packages are older than `thirdparty/`: `env/Makefile` now builds the three RT libraries from `thirdparty/` by default (`BUILD_THIRDPARTY_RT=yes`). Header, FT0, F0 step 2 |
 | 2026-11-24 | Second sync with geocal that day (§13.7) | geocal's Phase 8 step 8.5 is done and its §11.1 now holds lessons copied from its sessions' memory. §1 rules 10 (lessons go in the plan, not only memory) and 11 (tool upgrades are for the findings); FT0 (expected skips per machine); F0 step 5 (the full check's time, `--clean`); F8 (the threading method); §13 table; reminders in "Current state"; `AGENTS.md` "Working practices" |
+| 2026-12-02 | Sync with geocal after its bug finding and fixing phases (§13.8) | Phase FB extended from geocal's whole Phase 10 (what found bugs, where they were, seven changes to the method) and given a fix part, FB2, from its Phase 11 and the review of its fixes; §1 rules 12 (a test's expected value) and 13 (fixes reviewed by a session that fixed nothing); the wheel repair (F7); pointers in FT and §13's table; Q30 (the full FB) and Q31 (the backport default), both answered yes the same day (§0). Header, §0, "Current state", §1, §4, FT, F7, FB, §12, §13.8; `AGENTS.md` |
 
 ## 15. Lua: what keeping it costs
 
