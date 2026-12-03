@@ -969,6 +969,12 @@ BOOST_AUTO_TEST_CASE(two_solar_angles)
 }
 
 // LIDORT does not allow thermal emission with doublet geometry
+// True if the exception message contains the text, so a test cannot pass on some other exception
+static bool message_has(const std::exception& e, const char* text)
+{
+  return std::string(e.what()).find(text) != std::string::npos;
+}
+
 BOOST_AUTO_TEST_CASE(thermal_not_allowed)
 {
   Array<double, 1> zen0(1);
@@ -976,7 +982,8 @@ BOOST_AUTO_TEST_CASE(thermal_not_allowed)
   LidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false, false, true);
   Array<double, 1> sza(1), zen(2), azm(2);
   sza = 30.0; zen = 10.0, 20.0; azm = 0.0, 90.0;
-  BOOST_CHECK_THROW(d.setup_multi_view_geometry(sza, azm, zen), Exception);
+  BOOST_CHECK_EXCEPTION(d.setup_multi_view_geometry(sza, azm, zen), Exception,
+                        [](const Exception& e) { return message_has(e, "thermal emission"); });
 }
 
 // More geometries than LIDORT was built for
@@ -987,7 +994,8 @@ BOOST_AUTO_TEST_CASE(too_many_views)
   int n = std::min(p.max_user_streams(), p.max_user_relazms()) + 1;
   Array<double, 1> zen(n), azm(n);
   zen = 10.0; azm = 0.0;
-  BOOST_CHECK_THROW(s.driver->setup_multi_view_geometry(s.sza, azm, zen), Exception);
+  BOOST_CHECK_EXCEPTION(s.driver->setup_multi_view_geometry(s.sza, azm, zen), Exception,
+                        [](const Exception& e) { return message_has(e, "compiled to allow"); });
 }
 
 BOOST_AUTO_TEST_SUITE_END()

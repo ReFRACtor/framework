@@ -952,17 +952,28 @@ BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
   BOOST_CHECK_EQUAL(d->number_geometry(), n);
   Array<double, 1> r2(d->reflectance_calculate(heights, 45.0, 82.5, 19.0, LAMBERTIAN, sp, od, ssa, pf));
   BOOST_CHECK_EQUAL(d->number_geometry(), 1);
+  // The counts set for the multi-view call are back to one geometry
+  BOOST_CHECK_EQUAL(d->twostream_interface()->nbeams(), 1);
+  BOOST_CHECK_EQUAL(d->twostream_interface()->n_user_streams(), 1);
+  BOOST_CHECK_EQUAL(d->twostream_interface()->n_user_relazms(), 1);
   BOOST_CHECK(all(r1 == r2));
 }
 
 // 2stream is a solar-only code here; thermal emission is rejected
+// True if the exception message contains the text, so a test cannot pass on some other exception
+static bool message_has(const std::exception& e, const char* text)
+{
+  return std::string(e.what()).find(text) != std::string::npos;
+}
+
 BOOST_AUTO_TEST_CASE(thermal_not_allowed)
 {
   boost::shared_ptr<TwostreamRtDriver> d =
     boost::make_shared<TwostreamRtDriver>(2, LAMBERTIAN, false, true, true);
   Array<double, 1> sza(1), zen(2), azm(2);
   sza = 30.0; zen = 10.0, 20.0; azm = 0.0, 90.0;
-  BOOST_CHECK_THROW(d->setup_multi_view_geometry(sza, azm, zen), Exception);
+  BOOST_CHECK_EXCEPTION(d->setup_multi_view_geometry(sza, azm, zen), Exception,
+                        [](const Exception& e) { return message_has(e, "thermal emission"); });
 }
 
 // More geometries than 2stream was built for
@@ -973,7 +984,8 @@ BOOST_AUTO_TEST_CASE(too_many_views)
   int n = twostream_multi_view_max() + 1;
   Array<double, 1> sza(1), zen(n), azm(n);
   sza = 30.0; zen = 10.0; azm = 0.0;
-  BOOST_CHECK_THROW(d->setup_multi_view_geometry(sza, azm, zen), Exception);
+  BOOST_CHECK_EXCEPTION(d->setup_multi_view_geometry(sza, azm, zen), Exception,
+                        [](const Exception& e) { return message_has(e, "compiled to allow"); });
 }
 
 BOOST_AUTO_TEST_SUITE_END()
