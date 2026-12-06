@@ -1,4 +1,7 @@
 #!/bin/bash
 
 source @CMAKE_INSTALL_PREFIX@/setup_fp_env.sh
-@Python3_EXECUTABLE@ -m pytest $*
+# (written without the shell default-value form: configure_file would expand it)
+export OPENBLAS_NUM_THREADS="$(printenv OPENBLAS_NUM_THREADS || echo 1)"
+export OMP_NUM_THREADS="$(printenv OMP_NUM_THREADS || echo 1)"
+@Python3_EXECUTABLE@ -m pytest -p no:cacheprovider "$@"

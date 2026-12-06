@@ -1,6 +1,26 @@
 from refractor.framework import *
 import pytest
-from _pytest.python_api import ApproxBase
+
+class ApproxBase:
+    """Minimal base for our comparators. Subclasses define __eq__ and
+    __repr__, comparing their parts with the public pytest.approx."""
+    # Same as pytest's: objects defining __eq__ are unhashable
+    __hash__ = None
+
+    def __init__(self, expected, rel=None, abs=None, nan_ok=False):
+        self.expected = expected
+        self.abs = abs
+        self.rel = rel
+        self.nan_ok = nan_ok
+
+    def __repr__(self):
+        return "approx(%s)" % self.expected
+
+    def __eq__(self, actual):
+        raise NotImplementedError
+
+    def __ne__(self, actual):
+        return not (actual == self)
 
 def _double_with_unit_rep(self):
     return str(self)

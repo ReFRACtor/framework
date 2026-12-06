@@ -12,7 +12,8 @@ undecided, yes, no, not applicable.
 |---|---|---|---|---|---|---|
 | 1 | `bindings/python/CMakeLists.txt` asks `distutils.sysconfig` for the python install directory. `distutils` left the standard library in python 3.12, so without `setuptools` (whose shim answers instead) `PYTHON_INSTALL_DIR` is empty, and `setup_fp_env.sh` and `RefractorConfig.cmake` get no python path; configure only prints a traceback | None yet: configure in an environment without `setuptools` | FT0, env (2026-11-24) | open (worked around: `setuptools` in `env/linux`) | | undecided |
 | 2 | `ninja install` runs `pip install --prefix ... <source>` (`bindings/python/CMakeLists.txt`) without `--no-deps --no-build-isolation`, so it downloads the build backend into an isolated environment and installs undeclared run-time dependencies from PyPI into the conda environment, outside the lock: `future`, `nlopt`, `progressbar33` (from `setup.py`'s `install_requires`) on 2026-11-24. It also writes `python/refractor_framework.egg-info` into the source tree (ignored by git), which every build directory shares | None yet: `grep Collecting build.log` after an install | FT0, env (2026-11-24) | open | | undecided |
-| 3 | The python tests read the ABSCO directory from `ABSCODIR` (`python/test/test_support/test_support.py:17`), but `setup_fp_env.sh.in` and `ctest_wrap.sh.in` export `abscodir` and nothing exports the upper-case name, so `absco_coeff_test.py` and `absco_aer_valid_range_test.py` skip ("not found") under `ninja python_test` and have never run there | The two tests' skip lines in any `ninja python_test` run | FT0, "Before starting" review A3 (2026-12-06) | open | | not applicable (test only) |
+| 3 | The python tests read the ABSCO directory from `ABSCODIR` (`python/test/test_support/test_support.py:17`), but `setup_fp_env.sh.in` and `ctest_wrap.sh.in` export `abscodir` and nothing exports the upper-case name, so `absco_coeff_test.py` and `absco_aer_valid_range_test.py` skip ("not found") under `ninja python_test` and have never run there | The two tests' skip lines in any `ninja python_test` run | FT0, "Before starting" review A3 (2026-12-06) | fixed (FT0 group A2: `test_support.py` reads `abscodir`, then `ABSCODIR`; both tests now pass) | this commit | not applicable (test only) |
+| 4 | The disabled case `solar_absorption_gfit_file/basic` points at a wrong path (`<srcdir>/test/unit/data//../input/common/input/solar/solar_merged.108`; the file is under the top `input/`), and the Fortran it calls then ends the process: with status 0 under ctest (2026-11-24 log: "Linelist size not divisible by record length 108", no "Leaving test case", ctest "Passed"), with a segmentation fault (139) when `test_all --run_test=solar_absorption_gfit_file` is run from `build-*/test` (2026-12-06, Release and Debug). Either way the suite reports nothing about the case, and ctest counted it as a pass | `test_all --run_test=solar_absorption_gfit_file` | FT0, "Before starting" review A2 and the per-case record (2026-12-06) | open | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -130,3 +131,29 @@ later FT0 group is compared with, test by test.
 * ctest's 212 "passed" include the disabled `solar_absorption_gfit_file/basic` that ends on a Fortran stop with
   status 0, and the long and timing tests that return early (review A2): this is the "before" state the pass
   expression will change.
+
+**Per test case** (`../framework-build/logs/before_cases.sh`: each suite of `test_all` run once more with Boost's
+JUnit logger, 12 at a time; `merge_cases.py` keeps each file's own suite, since Boost lists every unselected test
+unit as skipped): **676 C++ test cases pass in Release and in Debug**, the same ids, in `before/release-cases.xml`
+and `before/debug-cases.xml`; plus `solar_absorption_gfit_file/basic`, which crashed in both (bug 4). These two
+files, with `<type>-python.xml`, are the comparison baseline; `script/compare_pytest.py` (copied from geocal,
+extended for ctest's `status` attribute) compares them.
+
+## 2026-12-06: FT0 group A2, the python test side (sonnet sub-agent)
+
+* `python/test/test_support/approx.py`: no private pytest import; a small local `ApproxBase` (expected, rel, abs,
+  nan_ok, the repr, `__ne__`, unhashable) under the eight comparators, which still compare with the public
+  `pytest.approx`. Checked by hand that a value off by 10 %, a wrong unit and a different `ArrayAd` compare
+  unequal (§1 rule 4). The `pytest <8.2` pin can go (group D, the environment change).
+* Bug 3 fixed (`abscodir`, then `ABSCODIR`).
+* `test/pytest_wrap.sh.in`: `-p no:cacheprovider` (no `.pytest_cache` in the source tree; the old one deleted),
+  `"$@"` for `$*`, `OPENBLAS_NUM_THREADS`/`OMP_NUM_THREADS` 1 unless set (written with `printenv`, since
+  `configure_file` expands `${VAR:-1}`).
+* `pytest.ini`: `filterwarnings = ignore::DeprecationWarning` removed (§1 rule 11). It was hiding 4 warnings:
+  `observation_director_test.py` (a test class with `__init__`, a test returning 0) and two jsonpickle 5.0
+  deprecations from `swig_shelve.py` lines 108 and 170. Left for FT (test fixes) and F5 (`swig_shelve.py` goes).
+* **Result** (Debug, against `before/debug-python.xml`): 120 passed, 17 skipped; the only changes are
+  `absco_aer_valid_range_test` and `absco_coeff_test`, skipped to passed (bug 3). Junit:
+  `../framework-build/logs/groupA2/debug-python.xml`.
+* `script/compare_pytest.py` (from geocal, reads ctest's `status` too) and `script/merge_boost_junit.py` (per
+  suite Boost JUnit files to one) committed with this group.
