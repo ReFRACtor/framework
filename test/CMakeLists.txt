@@ -45,6 +45,17 @@ else()
 endif()
 
 #####
+# conda's LDFLAGS put -Wl,-rpath,<env>/lib on every link, ahead of CMake's
+# rpath, so test_all would load the *installed* librefractor.so instead of
+# the build directory's. Take it out for test_all (the only program linked
+# in this directory), so the build tree comes first; INSTALL_RPATH below
+# still has the prefix for the RT and other libraries.
+if(CMAKE_EXE_LINKER_FLAGS)
+    string(REPLACE "-Wl,-rpath,${CMAKE_INSTALL_PREFIX}/lib" "" CMAKE_EXE_LINKER_FLAGS
+           "${CMAKE_EXE_LINKER_FLAGS}")
+endif()
+
+#####
 # Create unit test binary, do not include it in the make all target
 add_executable(test_all EXCLUDE_FROM_ALL ${FP_TEST_FILES} unit/test_all.cc)
 target_link_libraries(test_all refractor ${FP_LIBRARIES} ${THIRDPARTY_LIBRARIES})
@@ -55,20 +66,40 @@ if(DEFINED ENV{CONDA_PREFIX})
 endif(DEFINED ENV{CONDA_PREFIX})
 set_target_properties(test_all PROPERTIES BUILD_WITH_INSTALL_RPATH TRUE)
 #####
-# Define unit tests
-foreach(test_file ${FP_TEST_FILES})
-    # Gather boost test suite names from test source code
-    execute_process(COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/unit/boost_suite_name.sh ${test_file}
-        OUTPUT_VARIABLE suite_names)
+# Define unit tests. The unit/<suite> tests are made when ctest starts, from
+# test_all --list_content (unit_tests.cmake, in this directory's
+# TEST_INCLUDE_FILES), each run by run_suite.sh. unit_tests.cmake also adds
+# unit_installed_library, the check that test_all loads the librefractor.so
+# just built (check_build_id.sh).
+configure_file(run_suite.sh.in ${CMAKE_CURRENT_BINARY_DIR}/run_suite.sh @ONLY)
+configure_file(unit_tests.cmake.in ${CMAKE_CURRENT_BINARY_DIR}/unit_tests.cmake @ONLY)
+set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES
+  ${CMAKE_CURRENT_BINARY_DIR}/unit_tests.cmake)
 
-    # Set up an individual test for each suite
-    foreach(suite ${suite_names})
-        set(test_name unit/${suite})
-        add_test(NAME ${test_name}
-            COMMAND ${CMAKE_CURRENT_BINARY_DIR}/test_all --log_level=test_suite --run_test=${suite})
-        set_property(TEST ${test_name} PROPERTY SKIP_REGULAR_EXPRESSION "Test Skipped")
-    endforeach()
+# Every lib/**/*_test.cc is compiled into test_all or listed in
+# unit/tests_not_built.txt (check_test_files.cmake). The list of the test
+# sources built, and the conditions of tests_not_built.txt that are on here:
+string(REPLACE ";" "\n" _test_files_built "${FP_TEST_FILES}")
+file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/test_files_built.txt "${_test_files_built}\n")
+file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/unit/tests_not_built.txt _not_built_lines)
+set(_test_conditions_on "")
+foreach(_line IN LISTS _not_built_lines)
+  if(_line MATCHES "^[^# ]+ +([A-Za-z0-9_]+) ")
+    set(_cond ${CMAKE_MATCH_1})
+    if(NOT _cond STREQUAL "never" AND ${_cond})
+      list(APPEND _test_conditions_on ${_cond})
+    endif()
+  endif()
 endforeach()
+if(_test_conditions_on)
+  list(REMOVE_DUPLICATES _test_conditions_on)
+endif()
+string(REPLACE ";" "," _test_conditions_on "${_test_conditions_on}")
+add_test(NAME unit_test_files_built
+  COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
+    -DBUILT_LIST=${CMAKE_CURRENT_BINARY_DIR}/test_files_built.txt
+    "-DCONDITIONS_ON=${_test_conditions_on}"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/check_test_files.cmake)
 
 # Target to run only unit tests
 add_custom_target(unit_test COMMAND ${CTEST_WRAP} -R ^unit/ DEPENDS test_all)

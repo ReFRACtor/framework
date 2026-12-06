@@ -948,10 +948,8 @@ BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
 // More than one solar zenith angle: each with every view
 BOOST_AUTO_TEST_CASE(two_solar_angles)
 {
-  if(Lidort_Pars::instance().maxbeams() < 2) {
-    BOOST_TEST_MESSAGE("LIDORT built with one solar zenith angle, skipping");
-    return;
-  }
+  REFRACTOR_SKIP_UNLESS(Lidort_Pars::instance().maxbeams() >= 2,
+                        "LIDORT built with one solar zenith angle (LIDORT_MAXBEAMS < 2)");
   MultiViewScene s(LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   Array<double, 1> sza(2);

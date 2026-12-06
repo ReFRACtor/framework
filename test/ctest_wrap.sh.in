@@ -21,4 +21,4 @@ if [ ! -z "$RUN_TESTS" ]; then
     addl_ctest_commands="$addl_ctest_commands -R $RUN_TESTS"
 fi
 
-@CMAKE_CTEST_COMMAND@ $* $addl_ctest_commands
+@CMAKE_CTEST_COMMAND@ "$@" $addl_ctest_commands

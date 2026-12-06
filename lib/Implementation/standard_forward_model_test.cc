@@ -20,7 +20,7 @@ BOOST_FIXTURE_TEST_SUITE(standard_forward_model, LidortLowHighLambertianFixture)
 
 BOOST_AUTO_TEST_CASE(radiance)
 {
-  is_long_test();                // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   turn_on_logger();                // Have log output show up.
 
   ArrayWithUnit<double, 3> swind;
@@ -78,7 +78,7 @@ BOOST_AUTO_TEST_CASE(radiance)
 
 BOOST_AUTO_TEST_CASE(radiance_and_jacobian)
 {
-  is_long_test();                // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   turn_on_logger();                // Have log output show up.
 
   ArrayWithUnit<double, 3> swind;
@@ -148,7 +148,7 @@ BOOST_AUTO_TEST_CASE(radiance_and_jacobian)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  is_long_test();                // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   if(!have_serialize_supported())
     return;
   ArrayWithUnit<double, 3> swind;

@@ -103,7 +103,7 @@ BOOST_AUTO_TEST_CASE(small_range)
 
 BOOST_AUTO_TEST_CASE(timing)
 {
-  is_timing_test();
+  REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
   ForwardModelSpectralGrid fg(config_instrument, config_spectral_window, config_spectrum_sampling);
   RtAtmosphere& atm = *config_atmosphere;
   SpectralDomain sd = config_spectrum_sampling->

@@ -920,10 +920,9 @@ BOOST_AUTO_TEST_CASE(coxmunk)
 
 BOOST_AUTO_TEST_CASE(two_solar_angles)
 {
-  if(twostream_multi_view_max() < 2) {
-    BOOST_TEST_MESSAGE("2stream built for fewer than 2 geometries, skipping");
-    return;
-  }
+  REFRACTOR_SKIP_UNLESS(twostream_multi_view_max() >= 2,
+                        "2stream built for fewer than 2 geometries (smallest of LIDORT_MAXBEAMS, "
+                        "LIDORT_MAX_USER_STREAMS, LIDORT_MAX_USER_RELAZMS, LIDORT_MAX_USER_OBSGEOMS < 2)");
   check_twostream_multi_view(LAMBERTIAN, false, 2);
 }
 

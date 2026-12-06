@@ -204,7 +204,7 @@ BOOST_AUTO_TEST_CASE(absco_4d)
 
 BOOST_AUTO_TEST_CASE(timing)
 {
-  is_timing_test();
+  REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
   // Read through all the data, to make sure it doesn't take to long.
   boost::timer::cpu_timer tm;
   std::cerr << "Starting read of all data\n";

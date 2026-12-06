@@ -876,11 +876,12 @@ namespace {
 bool multi_view_built()
 {
   VLidort_Pars p = VLidort_Pars::instance();
-  if(p.max_user_vzangles() >= 5 && p.max_user_relazms() >= 5)
-    return true;
-  BOOST_TEST_MESSAGE("VLIDORT built with fewer than 5 viewing geometries, skipping");
-  return false;
+  return p.max_user_vzangles() >= 5 && p.max_user_relazms() >= 5;
 }
+
+const std::string multi_view_skip_reason =
+  "VLIDORT built with fewer than 5 viewing geometries "
+  "(VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)";
 
 class MultiViewScene {
 public:
@@ -944,10 +945,9 @@ public:
   }
 
   // Compare one multi-view call with one call per geometry
+  // The test cases calling this skip first unless multi_view_built()
   void check(double tol)
   {
-    if(!multi_view_built())
-      return;
     FeDisableException disable_fp;
     Array<double, 2> refl_mv;
     Array<double, 4> jac_atm_mv;
@@ -1005,6 +1005,7 @@ BOOST_FIXTURE_TEST_SUITE(vlidort_driver_multi_view, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(plane_parallel)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   MultiViewScene s(1, LAMBERTIAN);
   s.driver->set_plane_parallel();
   s.check(multi_view_tol);
@@ -1012,6 +1013,7 @@ BOOST_AUTO_TEST_CASE(plane_parallel)
 
 BOOST_AUTO_TEST_CASE(pseudo_spherical)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   MultiViewScene s(1, LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   s.check(multi_view_tol);
@@ -1019,6 +1021,7 @@ BOOST_AUTO_TEST_CASE(pseudo_spherical)
 
 BOOST_AUTO_TEST_CASE(line_of_sight)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   MultiViewScene s(1, LAMBERTIAN);
   s.driver->set_line_of_sight();
   s.check(multi_view_tol);
@@ -1026,6 +1029,7 @@ BOOST_AUTO_TEST_CASE(line_of_sight)
 
 BOOST_AUTO_TEST_CASE(coxmunk_pseudo_spherical)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   MultiViewScene s(1, COXMUNK);
   s.driver->set_pseudo_spherical();
   s.check(multi_view_tol);
@@ -1060,10 +1064,8 @@ BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
 // More than one solar zenith angle: each with every view
 BOOST_AUTO_TEST_CASE(two_solar_angles)
 {
-  if(VLidort_Pars::instance().max_szangles() < 2) {
-    BOOST_TEST_MESSAGE("VLIDORT built with one solar zenith angle, skipping");
-    return;
-  }
+  REFRACTOR_SKIP_UNLESS(VLidort_Pars::instance().max_szangles() >= 2,
+                        "VLIDORT built with one solar zenith angle (VLIDORT_MAX_SZANGLES < 2)");
   MultiViewScene s(1, LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   Array<double, 1> sza(2);
@@ -1111,6 +1113,7 @@ BOOST_FIXTURE_TEST_SUITE(vlidort_driver_multi_view_vector, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(plane_parallel)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   MultiViewScene s(3, LAMBERTIAN);
   s.driver->set_plane_parallel();
   s.check(multi_view_tol);
@@ -1118,6 +1121,7 @@ BOOST_AUTO_TEST_CASE(plane_parallel)
 
 BOOST_AUTO_TEST_CASE(pseudo_spherical)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   MultiViewScene s(3, LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   s.check(multi_view_tol);
@@ -1125,6 +1129,7 @@ BOOST_AUTO_TEST_CASE(pseudo_spherical)
 
 BOOST_AUTO_TEST_CASE(line_of_sight)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   MultiViewScene s(3, LAMBERTIAN);
   s.driver->set_line_of_sight();
   s.check(multi_view_tol);
@@ -1132,6 +1137,7 @@ BOOST_AUTO_TEST_CASE(line_of_sight)
 
 BOOST_AUTO_TEST_CASE(coxmunk_pseudo_spherical)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   MultiViewScene s(3, COXMUNK);
   s.driver->set_pseudo_spherical();
   s.check(multi_view_tol);

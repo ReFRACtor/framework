@@ -13,10 +13,9 @@ BOOST_FIXTURE_TEST_SUITE(absco_coeff, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic)
 {
   std::string NO2_absco_coeff_path = absco_data_dir() + "/coeff/NO2_19840-37879_v0.0_init_new.nc";
-  if ( !boost::filesystem::exists(NO2_absco_coeff_path) ) {
-    std::cout << "Test Skipped.\n";
-    return;
-  }
+  REFRACTOR_SKIP_UNLESS(boost::filesystem::exists(NO2_absco_coeff_path),
+                        "coeff/NO2_19840-37879_v0.0_init_new.nc not found under "
+                        "abscodir (the full ABSCO tables)");
   IfstreamCs expected_data(test_data_dir() + "expected/absco_coeff/basic");
   AbscoCoeff f(NO2_absco_coeff_path);
   // Note scale here is a nonsense value
@@ -116,10 +115,9 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   std::string NO2_absco_coeff_path = absco_data_dir() + "/coeff/NO2_19840-37879_v0.0_init_new.nc";
-  if ( !boost::filesystem::exists(NO2_absco_coeff_path) ) {
-    std::cout << "Test Skipped.\n";
-    return;
-  }
+  REFRACTOR_SKIP_UNLESS(boost::filesystem::exists(NO2_absco_coeff_path),
+                        "coeff/NO2_19840-37879_v0.0_init_new.nc not found under "
+                        "abscodir (the full ABSCO tables)");
   boost::shared_ptr<AbscoCoeff> a = boost::make_shared<AbscoCoeff>(NO2_absco_coeff_path);
   std::string d = serialize_write_string(a);
   if(false)

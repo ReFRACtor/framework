@@ -260,7 +260,7 @@ BOOST_AUTO_TEST_CASE(reflectance_second_order_serialization)
 
 BOOST_AUTO_TEST_CASE(l_rad_timing)
 {
-  is_timing_test();
+  REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
   boost::timer::cpu_timer tm;
   RtAtmosphere& atm = *config_atmosphere;
   int i = 0;
@@ -278,7 +278,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
 {
   // We use rt_lrad_only so we only test the portion of the Jacobian coming
   // from LRad. We separately test LIDORT.
-  is_long_test();
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(config_initial_guess->initial_guess());
   sv.update_state(sv0);
@@ -332,7 +332,7 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
 {
   // We use rt_lrad_only so we only test the portion of the Jacobian coming
   // from LRad. We separately test LIDORT.
-  is_long_test();
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(config_initial_guess->initial_guess());
   sv.update_state(sv0);
@@ -577,7 +577,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
 {
   // We use rt_lrad_only so we only test the portion of the Jacobian coming
   // from LRad. We separately test LIDORT.
-  is_long_test();
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(config_initial_guess->initial_guess());
   sv.update_state(sv0);
@@ -633,7 +633,7 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
 {
   // We use rt_lrad_only so we only test the portion of the Jacobian coming
   // from LRad. We separately test LIDORT.
-  is_long_test();
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(config_initial_guess->initial_guess());
   sv.update_state(sv0);

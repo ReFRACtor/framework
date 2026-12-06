@@ -1,0 +1,69 @@
+#!/bin/bash
+# Runs one top-level Boost test suite of test_all: the command of each
+# unit/<suite> ctest test (made at ctest time by unit_tests.cmake from
+# test_all --list_content). Configured by CMake (@ONLY) into the build
+# directory's test/.
+#
+#   run_suite.sh <suite> [<disabled case>...]
+#
+# Naming a suite in --run_test also runs its test cases marked disabled(),
+# so the disabled cases given after the suite are excluded
+# (--run_test=!<suite>/<case>).
+#
+# Passes (exit 0) only if test_all exits 0 AND its output has Boost's
+# "*** No errors detected" (a Fortran STOP or an exit(0) in the middle of a
+# test case ends the process with status 0 and no report). Exits 77, the
+# test's SKIP_RETURN_CODE, if every test case ran was skipped with
+# REFRACTOR_SKIP_UNLESS. The output goes to log/<suite>.log (and is
+# printed), the per test case JUnit file to junit/<suite>.xml.
+
+# No file name globbing: the filters have "!".
+set -f
+suite=$1
+shift
+bindir=@CMAKE_CURRENT_BINARY_DIR@
+
+# Test data locations, unless the caller set them (ctest_wrap.sh does)
+srcdir=${srcdir:-@PROJECT_SOURCE_DIR@}
+abscodir=${abscodir:-@ABSCO_DIR@}
+LUA_PATH=${LUA_PATH:-"@PROJECT_SOURCE_DIR@/input/common/config/?.lua;@PROJECT_SOURCE_DIR@/test/unit/data/lua/?.lua"}
+export srcdir abscodir LUA_PATH
+
+# One BLAS/OpenMP thread per process unless the caller set them: ctest runs
+# several suites at once.
+OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1}
+OMP_NUM_THREADS=${OMP_NUM_THREADS:-1}
+export OPENBLAS_NUM_THREADS OMP_NUM_THREADS
+
+REFRACTOR_TEST_ALL_SKIPPED_STATUS=77
+export REFRACTOR_TEST_ALL_SKIPPED_STATUS
+
+filters="--run_test=$suite"
+for c in "$@"; do
+    filters="$filters --run_test=!$suite/$c"
+done
+
+mkdir -p "$bindir/log" "$bindir/junit"
+log=$bindir/log/$suite.log
+junit=$bindir/junit/$suite.xml
+rm -f "$log" "$junit"
+
+# $filters is split into words on purpose
+"$bindir/test_all" $filters --color_output=no \
+    --logger=HRF,test_suite,stdout:JUNIT,all,"$junit" > "$log" 2>&1
+status=$?
+cat "$log"
+
+if [ $status -eq 77 ]; then
+    echo "run_suite.sh: every test case of $suite was skipped"
+    exit 77
+fi
+if [ $status -ne 0 ]; then
+    echo "run_suite.sh: test_all exited with status $status"
+    exit $status
+fi
+if ! grep -q '^\*\*\* No errors detected' "$log"; then
+    echo "run_suite.sh: test_all exited 0 without Boost's \"*** No errors detected\" (the process ended early: an exit() or Fortran STOP in a test case?)"
+    exit 1
+fi
+exit 0

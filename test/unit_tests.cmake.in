@@ -1,0 +1,75 @@
+# The C++ unit tests, made when ctest starts (this file is in the test
+# directory's TEST_INCLUDE_FILES; configured by CMake with @ONLY from
+# test/unit_tests.cmake.in), the way gtest_discover_tests' PRE_TEST mode
+# does: one test unit/<suite> per enabled top-level suite of
+# test_all --list_content, so a suite added to a test file is a test as
+# soon as test_all is rebuilt, without running CMake again.
+#
+# Only the old add_test(name command args...) form works in a ctest
+# include file (no NAME/COMMAND keywords, no generator expressions).
+
+set(_rf_bindir "@CMAKE_CURRENT_BINARY_DIR@")
+set(_rf_test_all "${_rf_bindir}/test_all")
+
+# The guard: test_all must load the librefractor.so just built, not an
+# older installed one. Every unit/ test requires this fixture.
+add_test(unit_installed_library /usr/bin/env "READELF=@CMAKE_READELF@"
+  /bin/bash "@PROJECT_SOURCE_DIR@/test/check_build_id.sh"
+  "${_rf_test_all}" "@PROJECT_BINARY_DIR@/lib/librefractor.so")
+set_tests_properties(unit_installed_library PROPERTIES
+  FIXTURES_SETUP refractor_library)
+
+set(_rf_error "")
+set(_rf_suites "")
+if(NOT EXISTS "${_rf_test_all}")
+  set(_rf_error "test_all not built: run ninja test_all (${_rf_test_all})")
+else()
+  execute_process(COMMAND "${_rf_test_all}" --list_content
+    OUTPUT_VARIABLE _rf_out ERROR_VARIABLE _rf_err RESULT_VARIABLE _rf_res)
+  if(NOT _rf_res EQUAL 0)
+    set(_rf_error "could not list tests: test_all --list_content exited with ${_rf_res}")
+  else()
+    # Boost writes the listing to stderr. One line per test unit, indented
+    # 4 spaces per level, "*" after the name when it is enabled.
+    string(REPLACE "\n" ";" _rf_lines "${_rf_out}${_rf_err}")
+    set(_rf_suite "")
+    foreach(_rf_line IN LISTS _rf_lines)
+      if(_rf_line MATCHES "^([A-Za-z0-9_]+)(\\*?) *$")
+        # A top-level suite
+        set(_rf_suite "${CMAKE_MATCH_1}")
+        set(_rf_suite_on "${CMAKE_MATCH_2}")
+        set(_rf_n_${_rf_suite} 0)
+        set(_rf_off_${_rf_suite} "")
+        list(APPEND _rf_suites "${_rf_suite}")
+      elseif(_rf_line MATCHES "^    ([A-Za-z0-9_]+)(\\*?) *$")
+        # A test case of the current suite (framework has no nested suites)
+        if(_rf_suite_on STREQUAL "*" AND CMAKE_MATCH_2 STREQUAL "*")
+          math(EXPR _rf_n_${_rf_suite} "${_rf_n_${_rf_suite}} + 1")
+        else()
+          list(APPEND _rf_off_${_rf_suite} "${CMAKE_MATCH_1}")
+        endif()
+      elseif(_rf_line MATCHES "^     ")
+        set(_rf_error "could not list tests: a nested test suite in test_all --list_content, which unit_tests.cmake does not handle")
+      endif()
+    endforeach()
+    if(NOT _rf_suites AND NOT _rf_error)
+      set(_rf_error "could not list tests: no suites in test_all --list_content")
+    endif()
+  endif()
+endif()
+
+if(_rf_error)
+  # Without this, ctest finds no unit tests and exits 0
+  add_test(unit/test_all_list /bin/sh -c "echo '${_rf_error}'; exit 1")
+else()
+  foreach(_rf_suite IN LISTS _rf_suites)
+    # A suite whose test cases are all disabled gets no test
+    if(_rf_n_${_rf_suite} GREATER 0)
+      add_test(unit/${_rf_suite} /bin/bash "${_rf_bindir}/run_suite.sh"
+        ${_rf_suite} ${_rf_off_${_rf_suite}})
+      set_tests_properties(unit/${_rf_suite} PROPERTIES
+        SKIP_RETURN_CODE 77
+        FIXTURES_REQUIRED refractor_library)
+    endif()
+  endforeach()
+endif()

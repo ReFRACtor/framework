@@ -7,8 +7,32 @@
 #include "fp_logger.h"
 #include <fenv.h>
 #include <unistd.h>
+#include <iostream>
 
 using namespace FullPhysics;
+
+namespace {
+std::vector<std::pair<std::string, std::string> >& skipped_list()
+{
+  static std::vector<std::pair<std::string, std::string> > res;
+  return res;
+}
+}
+
+void FullPhysics::skip_test_case(const std::string& Reason)
+{
+  std::string name =
+    boost::unit_test::framework::current_test_case().full_name();
+  skipped_list().emplace_back(name, Reason);
+  std::cout << "SKIPPED: " << name << ": " << Reason << "\n" << std::flush;
+}
+
+const std::vector<std::pair<std::string, std::string> >&
+FullPhysics::skipped_test_cases()
+{
+  return skipped_list();
+}
+
 //-----------------------------------------------------------------------
 /// Setup for all unit tests.
 //-----------------------------------------------------------------------

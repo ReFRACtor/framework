@@ -140,9 +140,11 @@ BOOST_AUTO_TEST_CASE(rayleigh_atmosphere)
   BOOST_CHECK_EQUAL(atm_rayleigh->number_layer(),
                     atm_no_aerosol->number_layer());
 
+  add_file_to_cleanup("atm_rayleigh.new");
   std::ofstream of_rayleigh("atm_rayleigh.new");
   of_rayleigh << *atm_rayleigh << std::endl;
 
+  add_file_to_cleanup("atm_zeroext.new");
   std::ofstream of_zeroext("atm_zeroext.new");
   of_zeroext << *atm_zeroext << std::endl;
 
@@ -442,7 +444,7 @@ BOOST_FIXTURE_TEST_SUITE(atmosphere_standard_jac, LambertianConfigurationFixture
 
 BOOST_AUTO_TEST_CASE(optical_depth_jac)
 {
-  is_long_test();
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   RtAtmosphere& atm = *config_atmosphere;
   IfstreamCs expected_data(test_data_dir() + 
                            "expected/atmosphere_standard/rt_parameters_each_layer");
@@ -486,7 +488,7 @@ BOOST_AUTO_TEST_CASE(optical_depth_jac)
 
 BOOST_AUTO_TEST_CASE(ssa_jac)
 {
-  is_long_test();
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   RtAtmosphere& atm = *config_atmosphere;
   IfstreamCs expected_data(test_data_dir() + 
                            "expected/atmosphere_standard/rt_parameters_each_layer");
@@ -537,7 +539,7 @@ BOOST_AUTO_TEST_CASE(ssa_jac)
 
 BOOST_AUTO_TEST_CASE(phase_function_moments_jac)
 {
-  is_long_test();
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   RtAtmosphere& atm = *config_atmosphere;
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(sv.state().copy());
@@ -573,7 +575,7 @@ BOOST_AUTO_TEST_CASE(phase_function_moments_jac)
 
 BOOST_AUTO_TEST_CASE(optical_depth_timing)
 {
-  is_timing_test();
+  REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
   RtAtmosphere& atm = *config_atmosphere;
   int i = 0;
   for(double wn = 12929.94; wn <= 13210.15; wn += 0.01) {

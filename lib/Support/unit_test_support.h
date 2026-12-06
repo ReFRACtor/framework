@@ -8,6 +8,7 @@
 #include <boost/test/tools/floating_point_comparison.hpp>
 #include <boost/make_shared.hpp>
 #include <blitz/array.h>
+#include <cstdlib>
 #include <string>
 
 // ***********************************************************************
@@ -135,37 +136,73 @@ inline void compare_item_by_item(const blitz::Array<T, 4>& A, const blitz::Array
 }
 
 //-----------------------------------------------------------------------
-/// Mark as test as "long". We only run these tests when doing
-/// "long_check", the normal "check" doesn't run these.  This is
-/// handled by checking for the environment variable L2_FP_LONG_CHECK
-/// (so when debugging long tests you need to define this environment
-/// variable)
+/// Skip the rest of a test case when something it needs is missing or
+/// not asked for: if Cond is false, record the test case as skipped with
+/// Reason (a std::string saying what is missing: the file, the
+/// environment variable, the build setting) and return from it.
+///
+///   BOOST_AUTO_TEST_CASE(full_absco)
+///   {
+///     REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
+///     ...
+///   }
+///
+/// Boost.Test has no way to skip a test case once it has started (its
+/// precondition decorator is checked before the fixture is made, so it
+/// can't see a fixture member, and it only reports the skip at
+/// --log_level=test_suite), so this is our own, taken from geocal's
+/// GEOCAL_SKIP_UNLESS. It works anywhere in a test case body, but not in
+/// a helper function or lambda (the return would leave only that).
+///
+/// What it does: prints "SKIPPED: <suite>/<case>: <reason>" to stdout at
+/// once; test_all prints the count of skipped test cases by reason at the
+/// end, and exits with the status in REFRACTOR_TEST_ALL_SKIPPED_STATUS
+/// (77, set by test/run_suite.sh, ctest's SKIP_RETURN_CODE) when every
+/// test case it ran was skipped and nothing failed. script/test_suites.py
+/// compares the SKIPPED lines of a run with the expected ones. A check
+/// that failed before the skip still fails the test case: Boost's result
+/// isn't changed.
+///
+/// A case that is switched off on purpose is marked
+/// * boost::unit_test::disabled() instead.
 //-----------------------------------------------------------------------
 
-#define is_long_test() \
-  if(!getenv("L2_FP_LONG_CHECK") && !getenv("L2_FP_REALLY_LONG_CHECK")) { \
-    BOOST_WARN_MESSAGE(false, "Skipping long test. To run, make long_check"); \
-    return; \
-  }
-
-#define is_really_long_test() \
-  if(!getenv("L2_FP_REALLY_LONG_CHECK")) { \
-    BOOST_WARN_MESSAGE(false, "Skipping really long test. To run, make really_long_check"); \
-    return; \
-  }
+#define REFRACTOR_SKIP_UNLESS(Cond, Reason)                            \
+  do {                                                                 \
+    if(!(Cond)) {                                                      \
+      FullPhysics::skip_test_case(Reason);                             \
+      return;                                                          \
+    }                                                                  \
+  } while(false)
 
 //-----------------------------------------------------------------------
-/// Mark as test as "timing". We only run these tests when doing
-/// "timing_check", the normal "check" doesn't run these.  This is
-/// handled by checking for the environment variable L2_FP_TIMING_CHECK
-/// (so when debugging long tests you need to define this environment
-/// variable)
+/// Long tests run only when the environment variable L2_FP_LONG_CHECK
+/// (or L2_FP_REALLY_LONG_CHECK) is set, really long tests only with
+/// L2_FP_REALLY_LONG_CHECK, timing tests only with L2_FP_TIMING_CHECK:
+///
+///   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
 //-----------------------------------------------------------------------
 
-#define is_timing_test() \
-  if(!getenv("L2_FP_TIMING_CHECK")) { \
-    BOOST_WARN_MESSAGE(false, "Skipping timing test. To run, make timing_check"); \
-    return; \
-  }
+inline bool long_tests_enabled()
+{
+  return std::getenv("L2_FP_LONG_CHECK") || std::getenv("L2_FP_REALLY_LONG_CHECK");
+}
+
+inline bool really_long_tests_enabled()
+{
+  return std::getenv("L2_FP_REALLY_LONG_CHECK") != nullptr;
+}
+
+inline bool timing_tests_enabled()
+{
+  return std::getenv("L2_FP_TIMING_CHECK") != nullptr;
+}
+
+const std::string long_test_skip_reason =
+  "long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set";
+const std::string really_long_test_skip_reason =
+  "really long test, runs with L2_FP_REALLY_LONG_CHECK set";
+const std::string timing_test_skip_reason =
+  "timing test, runs with L2_FP_TIMING_CHECK set";
 
 #endif

@@ -1,5 +1,5 @@
 # Cmake will complain unless this is before project
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.13)
 
 # This must be called before project() since it sets this variable as empty into the cache
 set(CMAKE_BUILD_TYPE Release CACHE STRING "Type of build to create, Release (optimized) by default")
@@ -93,6 +93,13 @@ endif()
 if(CMAKE_SHARED_LINKER_FLAGS)
     string(REPLACE "-Wl,-dead_strip_dylibs" "" CMAKE_SHARED_LINKER_FLAGS
            ${CMAKE_SHARED_LINKER_FLAGS})
+endif()
+
+# Give every library and program we link a GNU Build ID, so a test can tell
+# whether it loads the librefractor.so just built or an older installed one
+# (test/check_build_id.sh). add_link_options needs CMake 3.13.
+if(NOT APPLE)
+  add_link_options(-Wl,--build-id)
 endif()
 
 # Disable deprecation warning because luabind uses auto_ptr, enabling C++11 

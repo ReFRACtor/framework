@@ -10,7 +10,7 @@ BOOST_FIXTURE_TEST_SUITE(lsi_rt, LidortLowHighLambertianFixture)
 
 BOOST_AUTO_TEST_CASE(err_est)
 {
-  is_long_test();                // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   turn_on_logger();                // Have log output show up.
   
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
@@ -50,7 +50,7 @@ BOOST_AUTO_TEST_CASE(err_est_jac)
   // calculation are done by AutoDerivative anyways which
   // automatically calculates this. But we can turn this test on if
   // needed.
-  is_really_long_test();     // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
 
   HdfFile c(test_data_dir() + "lua/example_static_input.h5");
   IfstreamCs expected_data(test_data_dir() + "expected/lsi_rt/lsi_expected");
@@ -101,7 +101,7 @@ BOOST_AUTO_TEST_CASE(stokes)
   // err_est. We need a test to make sure that the actual calculation
   // is ok, but given the time it takes to run this we don't need to
   // generally do so.
-  is_really_long_test();     // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
   turn_on_logger();                // Have log output show up.
   
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
@@ -139,7 +139,7 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
   // err_est. We need a test to make sure that the actual calculation
   // is ok, but given the time it takes to run this we don't need to
   // generally do so.
-  is_really_long_test();     // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
   turn_on_logger();                // Have log output show up.
 
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
@@ -176,7 +176,7 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
 // CO2 VMR. This test illustrates this problem.
 BOOST_AUTO_TEST_CASE(lsi_run_twice)
 {
-  is_long_test();              // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   turn_on_logger();            // Have log output show up.
   int band = 1;                       // Look at weak CO2 
   SpectralDomain spec_domain = highres_grid(band);

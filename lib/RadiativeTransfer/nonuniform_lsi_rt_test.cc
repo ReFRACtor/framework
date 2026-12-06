@@ -69,7 +69,7 @@ void jac_compare(
 
 BOOST_AUTO_TEST_CASE(stokes)
 {
-  is_really_long_test();     // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
   turn_on_logger();             // Have log output show up.
 
   IfstreamCs grid_in1(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
@@ -110,7 +110,7 @@ BOOST_AUTO_TEST_CASE(stokes)
 
 BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
 {
-  is_really_long_test();     // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
   turn_on_logger();             // Have log output show up.
 
   IfstreamCs grid_in1(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");

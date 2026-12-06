@@ -14,18 +14,18 @@ using namespace blitz;
 static bool built_for_config()
 {
   Lidort_Pars p = Lidort_Pars::instance();
-  if(p.maxbeams() >= 4 && p.max_user_streams() >= 3 && p.max_user_relazms() >= 3)
-    return true;
-  BOOST_TEST_MESSAGE("LIDORT built for fewer geometries than the configuration files need, skipping");
-  return false;
+  return p.maxbeams() >= 4 && p.max_user_streams() >= 3 && p.max_user_relazms() >= 3;
 }
+
+static const std::string config_skip_reason =
+  "LIDORT built for fewer geometries than the configuration files need "
+  "(LIDORT_MAXBEAMS >= 4, LIDORT_MAX_USER_STREAMS >= 3, LIDORT_MAX_USER_RELAZMS >= 3)";
 
 BOOST_FIXTURE_TEST_SUITE(lidort_interface_masters, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(lidort_brdf_master)
 {
-  if(!built_for_config())
-    return;
+  REFRACTOR_SKIP_UNLESS(built_for_config(), config_skip_reason);
   Brdf_Sup_Masters brdf_master = Brdf_Sup_Masters();
 
   // Read lidort config file
@@ -97,8 +97,7 @@ BOOST_AUTO_TEST_CASE(lidort_brdf_master)
 
 BOOST_AUTO_TEST_CASE(lidort_ls_brdf_master)
 {
-  if(!built_for_config())
-    return;
+  REFRACTOR_SKIP_UNLESS(built_for_config(), config_skip_reason);
   // Same as lidrot_brdf_master except for weighting function parts
   Brdf_Lin_Sup_Masters brdf_master = Brdf_Lin_Sup_Masters();
 
@@ -171,8 +170,7 @@ BOOST_AUTO_TEST_CASE(lidort_ls_brdf_master)
 
 BOOST_AUTO_TEST_CASE(lidort_lps_master)
 {
-  if(!built_for_config())
-    return;
+  REFRACTOR_SKIP_UNLESS(built_for_config(), config_skip_reason);
   // Used for sizes
   Lidort_Pars lid_pars = Lidort_Pars::instance();
 
@@ -408,6 +406,7 @@ BOOST_AUTO_TEST_CASE(lidort_lps_master)
   // Process inputs
   lps_master.run(false);
 
+  add_file_to_cleanup("lidort_setup");
   std::ofstream lid_out("lidort_setup");
   lid_out << std::setprecision(10)
           << lps_master.lidort_fixin() << std::endl

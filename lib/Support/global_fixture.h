@@ -1,9 +1,26 @@
 #ifndef GLOBAL_FIXTURE_H
 #define GLOBAL_FIXTURE_H
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace FullPhysics {
+//-----------------------------------------------------------------------
+/// Record that the running test case is skipped, for Reason (what is
+/// missing). Prints "SKIPPED: <suite>/<case>: <reason>" to stdout at
+/// once. Use it through REFRACTOR_SKIP_UNLESS (unit_test_support.h),
+/// which also returns from the test case.
+//-----------------------------------------------------------------------
+
+void skip_test_case(const std::string& Reason);
+
+//-----------------------------------------------------------------------
+/// The test cases skipped so far in this run: full name ("suite/case")
+/// and reason, in the order they were skipped.
+//-----------------------------------------------------------------------
+
+const std::vector<std::pair<std::string, std::string> >& skipped_test_cases();
+
 /****************************************************************//**
   This is a global fixture that is available to all unit tests.
 *******************************************************************/

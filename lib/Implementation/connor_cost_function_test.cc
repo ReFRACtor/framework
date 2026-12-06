@@ -50,7 +50,7 @@ void check_cost_func(const boost::shared_ptr<ConnorCostFunction>& cost_func, con
 
 BOOST_AUTO_TEST_CASE(all_pixels)
 {
-    is_long_test();               // Skip unless we are running long tests.
+    REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
     turn_on_logger();             // Have log output show up.
 
     boost::shared_ptr<ConnorCostFunction> fm_cost_func(new ConnorCostFunction(config_state_vector, config_forward_model, config_observation));
@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE(all_pixels)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  is_long_test();               // Skip unless we are running long tests.
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   turn_on_logger();             // Have log output show up.
 
   if(!have_serialize_supported())

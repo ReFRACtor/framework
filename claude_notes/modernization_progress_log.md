@@ -13,7 +13,8 @@ undecided, yes, no, not applicable.
 | 1 | `bindings/python/CMakeLists.txt` asks `distutils.sysconfig` for the python install directory. `distutils` left the standard library in python 3.12, so without `setuptools` (whose shim answers instead) `PYTHON_INSTALL_DIR` is empty, and `setup_fp_env.sh` and `RefractorConfig.cmake` get no python path; configure only prints a traceback | None yet: configure in an environment without `setuptools` | FT0, env (2026-11-24) | open (worked around: `setuptools` in `env/linux`) | | undecided |
 | 2 | `ninja install` runs `pip install --prefix ... <source>` (`bindings/python/CMakeLists.txt`) without `--no-deps --no-build-isolation`, so it downloads the build backend into an isolated environment and installs undeclared run-time dependencies from PyPI into the conda environment, outside the lock: `future`, `nlopt`, `progressbar33` (from `setup.py`'s `install_requires`) on 2026-11-24. It also writes `python/refractor_framework.egg-info` into the source tree (ignored by git), which every build directory shares | None yet: `grep Collecting build.log` after an install | FT0, env (2026-11-24) | open | | undecided |
 | 3 | The python tests read the ABSCO directory from `ABSCODIR` (`python/test/test_support/test_support.py:17`), but `setup_fp_env.sh.in` and `ctest_wrap.sh.in` export `abscodir` and nothing exports the upper-case name, so `absco_coeff_test.py` and `absco_aer_valid_range_test.py` skip ("not found") under `ninja python_test` and have never run there | The two tests' skip lines in any `ninja python_test` run | FT0, "Before starting" review A3 (2026-12-06) | fixed (FT0 group A2: `test_support.py` reads `abscodir`, then `ABSCODIR`; both tests now pass) | this commit | not applicable (test only) |
-| 4 | The disabled case `solar_absorption_gfit_file/basic` points at a wrong path (`<srcdir>/test/unit/data//../input/common/input/solar/solar_merged.108`; the file is under the top `input/`), and the Fortran it calls then ends the process: with status 0 under ctest (2026-11-24 log: "Linelist size not divisible by record length 108", no "Leaving test case", ctest "Passed"), with a segmentation fault (139) when `test_all --run_test=solar_absorption_gfit_file` is run from `build-*/test` (2026-12-06, Release and Debug). Either way the suite reports nothing about the case, and ctest counted it as a pass | `test_all --run_test=solar_absorption_gfit_file` | FT0, "Before starting" review A2 and the per-case record (2026-12-06) | open | | undecided |
+| 4 | The disabled case `solar_absorption_gfit_file/basic` points at a wrong path (`<srcdir>/test/unit/data//../input/common/input/solar/solar_merged.108`; the file is under the top `input/`), and the Fortran it calls then ends the process: with status 0 under ctest (2026-11-24 log: "Linelist size not divisible by record length 108", no "Leaving test case", ctest "Passed"), with a segmentation fault (139) when `test_all --run_test=solar_absorption_gfit_file` is run from `build-*/test` (2026-12-06, Release and Debug). Either way the suite reports nothing about the case, and ctest counted it as a pass | `test_all --run_test=solar_absorption_gfit_file` | FT0, "Before starting" review A2 and the per-case record (2026-12-06) | open. Mechanism settled (group A1): `solar_absorption_gfit_file_f.F90:226-228`, `inquire(SIZE=)` gives -1 for the missing file and a plain `stop` ends the process with status 0; the 139 comes from any explicit `--logger`/`--log_sink` option, with which an `exit()` mid-run segfaults in Boost's teardown. The suite now has no ctest test (all its cases disabled) | | undecided |
+| 5 | `fluorescence_effect/timing` fails as soon as it runs: "FullPhysics::Exception: Attempt to convert between Units that are not commensurate" after about 50 s. It had never run (a timing test, skipped unless `L2_FP_TIMING_CHECK`) | `L2_FP_TIMING_CHECK=1 ctest -R unit/fluorescence_effect` | FT0 group A1 (2026-12-06), the first timing run | open | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -157,3 +158,44 @@ extended for ctest's `status` attribute) compares them.
   `../framework-build/logs/groupA2/debug-python.xml`.
 * `script/compare_pytest.py` (from geocal, reads ctest's `status` too) and `script/merge_boost_junit.py` (per
   suite Boost JUnit files to one) committed with this group.
+
+## 2026-12-06: FT0 group A1, the C++ test wiring (opus sub-agent)
+
+Design reviewed twice by the separate session before it was handed over (its replies in the conversation; the
+choices below follow them).
+
+* **Tests found at ctest time**: `test/unit_tests.cmake.in`, in `TEST_INCLUDE_FILES`, runs `test_all
+  --list_content` and makes `unit/<suite>` per suite with an enabled case; disabled cases excluded with
+  `--run_test=<suite> --run_test=!<suite>/<case>` (tried on `absco_coeff`). A sentinel test `unit/test_all_list`
+  fails when `test_all` is missing or can't be listed (checked by hiding it). `test/unit/boost_suite_name.sh` and
+  the configure-time list are gone, so a new suite is a test without reconfiguring.
+* **`test/run_suite.sh.in`** runs each suite (geocal's form): passes only on status 0 **and** Boost's "*** No
+  errors detected", or 77 when every case skipped (`SKIP_RETURN_CODE 77`); output in `test/log/<suite>.log`, per
+  case JUnit in `test/junit/<suite>.xml` on every run; `srcdir`, `abscodir`, `LUA_PATH`, one BLAS thread as
+  defaults, so a plain `ctest` works. Seen failing three ways: a failing check (status 201), an `exit(0)` in a case
+  (139 under the wrapper's logger; with no logger option, status 0 and the "No errors detected" rule failed it),
+  a null write (Boost's "memory access violation", 201).
+* **Skips by name**: `REFRACTOR_SKIP_UNLESS` (geocal's `GEOCAL_SKIP_UNLESS`) in `unit_test_support.h`, the skip
+  record in `global_fixture`, geocal's `main()` in `test_all.cc` (skip summary, 77 when all skipped). Converted:
+  the 24 `is_*_test()` uses (macros removed), `absco_coeff`'s "Test Skipped." returns, the RT geometry skips
+  (each reason names the variable). Left: 69 `if(!have_serialize_supported()) return;` in 32 files (F0 step 7
+  deletes the guards). `script/test_suites.py skips` compares the SKIPPED lines with
+  `test/unit/expected_skips/<config>.txt`: `default.txt` (34) and `L2_FP_TIMING_CHECK.txt` (29) written from runs;
+  the long ones not yet (the long run is FT0's baseline item). Seen failing: the timing run against `default.txt`.
+  `script/merge_boost_junit.py` marks skipped cases.
+* **Build-ID guard**: `-Wl,--build-id` (`add_link_options`, not on Apple; `cmake_minimum_required` 3.13);
+  `test/check_build_id.sh` compares the Build ID of the library `ldd` resolves with the build's; ctest test
+  `unit_installed_library` (`FIXTURES_SETUP`, every suite requires it) and `pytest_wrap.sh` for `_swig_wrap.so`.
+  Seen failing after a real library change without install (the suites then "Not Run"). **The prefix rpath is
+  stripped from `test_all`'s link** (`test/CMakeLists.txt`): it loads `build-*/lib/librefractor.so` now, the RT
+  libraries from the environment; the guard then passes trivially for `test_all` and still matters for Python.
+* **Every `*_test.cc` built or listed**: ctest test `unit_test_files_built` (`test/check_test_files.cmake`)
+  against `test/unit/tests_not_built.txt` (`<file> <condition> <reason>`: 2 Lua, 2 OSS, 4 "not in TEST_SOURCES;
+  FT2 decides"); fails on an unlisted file, a stale entry, or a condition that disagrees (checked with a dummy).
+  175 on disk, 167 built.
+* Three files the tests left behind now cleaned up (`add_file_to_cleanup`).
+* **Result** (Debug, against the before record): ctest 213 tests (211 suites and the two checks), 205 passed, 8
+  skipped (suites whose every case skips), 128 s; cases 642 passed, 34 skipped (22 long/really long/timing, 12
+  VLIDORT multi-view, each with its reason), no other difference; `unit/solar_absorption_gfit_file` has no test
+  (bug 4). Python 120 passed, 17 skipped, with the guard. Bug 5 (`fluorescence_effect/timing`) found by the
+  first timing run. Logs: `../framework-build/logs/groupA1/`.

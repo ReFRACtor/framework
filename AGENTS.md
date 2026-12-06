@@ -254,11 +254,11 @@ Use clangd for C++ questions (who calls this, what overrides this virtual, where
 ## Local build/test notes (muses-work debug build)
 
 - Debug build tree: `../build/muses-work/framework-build/build_conda_debug` (ninja); env: `../build/muses-work/muses-env/.pixi/envs/default`.
-  `test_all` loads the *installed* `librefractor.so`, so after `ninja lib/librefractor.so test/test_all` copy `lib/librefractor.so` into the env `lib/`.
+  `test_all` loaded the *installed* `librefractor.so` there (conda's `-rpath` came first); since FT0 group A1 (2026-12-06) `test/CMakeLists.txt` strips the prefix rpath, so `test_all` loads the build directory's, and the ctest test `unit_installed_library` checks the Build ID. The Python tests still load the installed library (`ninja install` first; `pytest_wrap.sh` checks).
   Run a suite: `./test/test_all --run_test=suite/case` with `srcdir`, `abscodir` set (see `test/ctest_wrap.sh`); full C++ suite: `cd test && bash ctest_wrap.sh -R ^unit/`.
 - LIDORT, VLIDORT and 2stream come from the env's conda packages unless `BUILD_LIDORT`, `BUILD_VLIDORT`, `BUILD_TWOSTREAM` are ON.
   For now (2026-11-23, while `rifle` keeps changing them) the supplement's `build_conda*.txt` turn all three on. They are then
   built in place from `thirdparty/` on every `ninja` (edits are picked up, no copy to sync) and installed over the conda files
   in the env's `lib/` at build time. After changing a `*_pars.f90.in`, make sure refractor's `*_interface_*.F90` objects are
   recompiled too (ninja may not track the `.mod` files an ExternalProject writes; delete those objects if in doubt).
-- Python tests: `ABSCODIR=<test_data>/framework/absco pytest python/test` using the env python.
+- Python tests: `abscodir=<test_data>/framework/absco pytest python/test` using the env python (`ABSCODIR` is read too).

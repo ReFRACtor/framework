@@ -121,13 +121,19 @@ boost::shared_ptr<VlidortRt> multi_view_rt(LidortLambertianFixture& f, int nstok
   return rt;
 }
 
-void check_multi_view_rt(LidortLambertianFixture& f, int nstokes, bool plane_parallel)
+bool multi_view_built()
 {
   VLidort_Pars p = VLidort_Pars::instance();
-  if(p.max_user_vzangles() < 5 || p.max_user_relazms() < 5) {
-    BOOST_TEST_MESSAGE("VLIDORT built with fewer than 5 viewing geometries, skipping");
-    return;
-  }
+  return p.max_user_vzangles() >= 5 && p.max_user_relazms() >= 5;
+}
+
+const std::string multi_view_skip_reason =
+  "VLIDORT built with fewer than 5 viewing geometries "
+  "(VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)";
+
+// The test cases calling this skip first unless multi_view_built()
+void check_multi_view_rt(LidortLambertianFixture& f, int nstokes, bool plane_parallel)
+{
   FeDisableException disable_fp;
   Array<double, 1> sza(1), zen(5), azm(5);
   sza = 45.0;
@@ -173,11 +179,13 @@ BOOST_FIXTURE_TEST_SUITE(vlidort_rt_multi_view, LidortLambertianFixture)
 
 BOOST_AUTO_TEST_CASE(plane_parallel)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   check_multi_view_rt(*this, 1, true);
 }
 
 BOOST_AUTO_TEST_CASE(pseudo_spherical)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   check_multi_view_rt(*this, 1, false);
 }
 
@@ -187,11 +195,13 @@ BOOST_FIXTURE_TEST_SUITE(vlidort_rt_multi_view_vector, LidortLambertianFixture)
 
 BOOST_AUTO_TEST_CASE(plane_parallel)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   check_multi_view_rt(*this, 3, true);
 }
 
 BOOST_AUTO_TEST_CASE(pseudo_spherical)
 {
+  REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
   check_multi_view_rt(*this, 3, false);
 }
 

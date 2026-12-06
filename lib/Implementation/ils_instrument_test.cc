@@ -187,7 +187,7 @@ BOOST_FIXTURE_TEST_SUITE(ils_instrument_timing, LambertianConfigurationFixture)
 
 BOOST_AUTO_TEST_CASE(timing)
 {
-  is_timing_test();
+  REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
   const Instrument& inst = *config_instrument;
   IfstreamCs expected(test_data_dir() + "expected/ils_grating/basic");
   Array<double, 1> wn_in, rad_hres_val;

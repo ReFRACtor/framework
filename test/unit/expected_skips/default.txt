@@ -1,0 +1,37 @@
+# C++ test cases expected to skip (REFRACTOR_SKIP_UNLESS) in a full ctest run of
+# the unit tests, configuration "default", one "<suite>/<case>: <reason>" per line.
+# Written by script/test_suites.py skips --write; compared by script/test_suites.py skips.
+absco_hdf/timing: timing test, runs with L2_FP_TIMING_CHECK set
+atmosphere_standard_jac/optical_depth_jac: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+atmosphere_standard_jac/optical_depth_timing: timing test, runs with L2_FP_TIMING_CHECK set
+atmosphere_standard_jac/phase_function_moments_jac: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+atmosphere_standard_jac/ssa_jac: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+connor_cost_function/all_pixels: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+connor_cost_function/serialization: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+fluorescence_effect/timing: timing test, runs with L2_FP_TIMING_CHECK set
+ils_instrument_timing/timing: timing test, runs with L2_FP_TIMING_CHECK set
+l_rad_rt_coxmunk/jac_first_order: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+l_rad_rt_coxmunk/jac_second_order: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+l_rad_rt_lambertian/jac_first_order: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+l_rad_rt_lambertian/jac_second_order: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+l_rad_rt_lambertian/l_rad_timing: timing test, runs with L2_FP_TIMING_CHECK set
+lsi_rt/err_est: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+lsi_rt/err_est_jac: really long test, runs with L2_FP_REALLY_LONG_CHECK set
+lsi_rt/lsi_run_twice: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+lsi_rt/stokes: really long test, runs with L2_FP_REALLY_LONG_CHECK set
+lsi_rt/stokes_and_jacobian: really long test, runs with L2_FP_REALLY_LONG_CHECK set
+standard_forward_model/radiance: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+standard_forward_model/radiance_and_jacobian: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+standard_forward_model/serialization: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+vlidort_driver_multi_view/coxmunk_pseudo_spherical: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_driver_multi_view/line_of_sight: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_driver_multi_view/plane_parallel: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_driver_multi_view/pseudo_spherical: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_driver_multi_view_vector/coxmunk_pseudo_spherical: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_driver_multi_view_vector/line_of_sight: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_driver_multi_view_vector/plane_parallel: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_driver_multi_view_vector/pseudo_spherical: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_rt_multi_view/plane_parallel: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_rt_multi_view/pseudo_spherical: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_rt_multi_view_vector/plane_parallel: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+vlidort_rt_multi_view_vector/pseudo_spherical: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
