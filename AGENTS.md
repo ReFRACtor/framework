@@ -181,6 +181,9 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
 - One heavy job at a time on a machine (a build, a full test run, a fuzz or sanitizer run). A sub-agent doesn't start its own build beside the lead's; the lead says which builds exist and who may use them.
 - Sub-agents that read code for bugs or judge results use the stronger model, routine reruns the cheaper one (geocal's maintainer, 2026-11-29). A sub-agent may not be able to write its report file: ask for the report in its reply and save it yourself.
 - Programs that reproduce a finding go into the repository (`script/bug_hunt/` once it exists), not a scratch directory under `/tmp`.
+- A new test goes beside what it tests (`<class or module>_test.py`, or the class's `foo_test.cc`), never in a file named after the step or session that found it, with an `# Origin:` (or `// Origin:`) comment naming the plan step and bug-list row (geocal, 2026-12-06: it spent a day moving 36% of its Python test code out of session-named files).
+- A sub-agent adding a package to an environment may do so only if no existing package changes: compare `pixi list` before and after, and restore and report otherwise (geocal's code quality follow-up). A planned environment update (new versions) is a step of its own and follows `claude_notes/env_update_third_party_checks.md`.
+- When work stops before a phase ends, write a handoff note in `claude_notes/` (where things stand, the queue in order, numbered open questions for the maintainer); the next session resumes from it.
 - A lesson learned (a preference of the maintainer, a tooling trap, a design finding) goes into `claude_notes/modernization_plan.md` or this file, not only into Claude's memory: sessions of the other projects read these files and can't see the memory.
 
 ## Common Development Tasks
