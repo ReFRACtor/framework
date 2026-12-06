@@ -76,7 +76,7 @@ All tests run from a build dir, inside the pixi env:
 ninja test_all                                   # C++ test binary (excluded from `all`)
 ./test/test_all --log_level=test_suite --run_test=<suite>[/<test_case>]
 CTEST_PARALLEL_LEVEL=20 CTEST_OUTPUT_ON_FAILURE=1 ninja all_test   # everything (needs install)
-ninja unit_test          # C++ only (ctest -R ^unit/)
+ninja unit_test          # C++ only (ctest -R ^unit[/_]), then the skip check (script/test_suites.py skips) unless RUN_TESTS is set
 ninja python_test        # pytest on python/test/ (runs install first)
 ninja full_test          # full tests in test/full/
 RUN_TESTS=<regex> ninja all_test    # test/ctest_wrap.sh passes this as ctest -R
@@ -254,7 +254,7 @@ Use clangd for C++ questions (who calls this, what overrides this virtual, where
 ## Local build/test notes (muses-work debug build)
 
 - Debug build tree: `../build/muses-work/framework-build/build_conda_debug` (ninja); env: `../build/muses-work/muses-env/.pixi/envs/default`.
-  `test_all` loaded the *installed* `librefractor.so` there (conda's `-rpath` came first); since FT0 group A1 (2026-12-06) `test/CMakeLists.txt` strips the prefix rpath, so `test_all` loads the build directory's, and the ctest test `unit_installed_library` checks the Build ID. The Python tests still load the installed library (`ninja install` first; `pytest_wrap.sh` checks).
+  `test_all` loaded the *installed* `librefractor.so` there (conda's `-rpath` came first); since FT0 group A1 (2026-12-06) `test/CMakeLists.txt` strips the prefix rpath, so `test_all` loads the build directory's, and the ctest test `unit_library_build_id` checks the Build ID. The Python tests still load the installed library (`ninja install` first; `pytest_wrap.sh` checks).
   Run a suite: `./test/test_all --run_test=suite/case` with `srcdir`, `abscodir` set (see `test/ctest_wrap.sh`); full C++ suite: `cd test && bash ctest_wrap.sh -R ^unit/`.
 - LIDORT, VLIDORT and 2stream come from the env's conda packages unless `BUILD_LIDORT`, `BUILD_VLIDORT`, `BUILD_TWOSTREAM` are ON.
   For now (2026-11-23, while `rifle` keeps changing them) the supplement's `build_conda*.txt` turn all three on. They are then

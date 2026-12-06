@@ -103,9 +103,12 @@ endif
 VARIANT_OPTIONS_=
 VARIANT_OPTIONS_asan=-DREFRACTOR_SANITIZERS=ON
 VARIANT_OPTIONS_coverage=-DREFRACTOR_COVERAGE=ON
-ifeq '$(filter $(VARIANT),asan coverage)$(VARIANT)' '$(VARIANT)'
+# VLIDORT with 5 viewing zenith angles and 5 relative azimuths, the least that runs every multi-view test
+# (multi_view_built() in the C++ tests, require_multi_view in python); test/unit/expected_skips/multiview.txt
+VARIANT_OPTIONS_multiview=-DVLIDORT_MAX_USER_VZANGLES=5 -DVLIDORT_MAX_USER_RELAZMS=5 -DREFRACTOR_TEST_VARIANT=multiview
+ifeq '$(filter $(VARIANT),asan coverage multiview)$(VARIANT)' '$(VARIANT)'
   ifneq '$(VARIANT)' ''
-    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage or nothing)
+    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage, multiview or nothing)
   endif
 endif
 

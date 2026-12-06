@@ -1,0 +1,19 @@
+#!/bin/bash
+# Runs after the unit tests in the unit_test and all_test targets: compares
+# the test cases that skipped with the expected ones (script/test_suites.py
+# skips; the configuration comes from the L2_FP_* variables of the
+# environment, and REFRACTOR_TEST_VARIANT of the CMake configuration, e.g.
+# multiview). Configured by CMake (@ONLY).
+#
+# Not run (exit 0, with a note) when RUN_TESTS is set: only some of the
+# tests ran, so the others have no log from this run.
+if [ -n "$RUN_TESTS" ]; then
+    echo "skip_check.sh: not run, RUN_TESTS is set (a partial run)"
+    exit 0
+fi
+variant=()
+if [ -n "@REFRACTOR_TEST_VARIANT@" ]; then
+    variant=(--variant "@REFRACTOR_TEST_VARIANT@")
+fi
+exec @Python3_EXECUTABLE@ @PROJECT_SOURCE_DIR@/script/test_suites.py skips \
+    --build @PROJECT_BINARY_DIR@ --ctest @CMAKE_CTEST_COMMAND@ "${variant[@]}" "$@"

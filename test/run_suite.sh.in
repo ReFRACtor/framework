@@ -15,7 +15,10 @@
 # test case ends the process with status 0 and no report). Exits 77, the
 # test's SKIP_RETURN_CODE, if every test case ran was skipped with
 # REFRACTOR_SKIP_UNLESS. The output goes to log/<suite>.log (and is
-# printed), the per test case JUnit file to junit/<suite>.xml.
+# printed), the per test case JUnit file to junit/<suite>.xml. The first
+# line of the log says which of L2_FP_LONG_CHECK, L2_FP_REALLY_LONG_CHECK
+# and L2_FP_TIMING_CHECK were set (script/test_suites.py refuses logs that
+# came from another configuration than the one it checks).
 
 # No file name globbing: the filters have "!".
 set -f
@@ -48,9 +51,13 @@ log=$bindir/log/$suite.log
 junit=$bindir/junit/$suite.xml
 rm -f "$log" "$junit"
 
+# One line, "L2_FP_STATE LONG=set REALLY_LONG=unset TIMING=unset"
+echo "L2_FP_STATE LONG=${L2_FP_LONG_CHECK+set} REALLY_LONG=${L2_FP_REALLY_LONG_CHECK+set} TIMING=${L2_FP_TIMING_CHECK+set}" \
+    | sed 's/=\( \|$\)/=unset\1/g' > "$log"
+
 # $filters is split into words on purpose
 "$bindir/test_all" $filters --color_output=no \
-    --logger=HRF,test_suite,stdout:JUNIT,all,"$junit" > "$log" 2>&1
+    --logger=HRF,test_suite,stdout:JUNIT,all,"$junit" >> "$log" 2>&1
 status=$?
 cat "$log"
 
@@ -60,6 +67,15 @@ if [ $status -eq 77 ]; then
 fi
 if [ $status -ne 0 ]; then
     echo "run_suite.sh: test_all exited with status $status"
+    # Boost reports a failed check, an exception or a signal (a memory
+    # access violation too) in the log; without any report the process
+    # ended in the middle of a test case, for instance in an exit() or a
+    # Fortran STOP, whose status the wrapper passes on (139 is SIGSEGV's
+    # 128+11, but also what some such endings give): not necessarily a
+    # memory error.
+    if ! grep -q 'error: \|error in \|failures\? \(is\|are\) detected' "$log"; then
+        echo "run_suite.sh: the log has no Boost error report, so the process may have ended in exit() or a Fortran STOP inside a test case (the status is then not a crash's); see the last test case started above"
+    fi
     exit $status
 fi
 if ! grep -q '^\*\*\* No errors detected' "$log"; then

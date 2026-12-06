@@ -138,7 +138,7 @@ inline void compare_item_by_item(const blitz::Array<T, 4>& A, const blitz::Array
 //-----------------------------------------------------------------------
 /// Skip the rest of a test case when something it needs is missing or
 /// not asked for: if Cond is false, record the test case as skipped with
-/// Reason (a std::string saying what is missing: the file, the
+/// Reason (a string saying what is missing: the file, the
 /// environment variable, the build setting) and return from it.
 ///
 ///   BOOST_AUTO_TEST_CASE(full_absco)
@@ -198,11 +198,11 @@ inline bool timing_tests_enabled()
   return std::getenv("L2_FP_TIMING_CHECK") != nullptr;
 }
 
-const std::string long_test_skip_reason =
+const char* const long_test_skip_reason =
   "long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set";
-const std::string really_long_test_skip_reason =
+const char* const really_long_test_skip_reason =
   "really long test, runs with L2_FP_REALLY_LONG_CHECK set";
-const std::string timing_test_skip_reason =
+const char* const timing_test_skip_reason =
   "timing test, runs with L2_FP_TIMING_CHECK set";
 
 #endif

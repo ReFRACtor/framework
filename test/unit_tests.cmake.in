@@ -13,10 +13,10 @@ set(_rf_test_all "${_rf_bindir}/test_all")
 
 # The guard: test_all must load the librefractor.so just built, not an
 # older installed one. Every unit/ test requires this fixture.
-add_test(unit_installed_library /usr/bin/env "READELF=@CMAKE_READELF@"
+add_test(unit_library_build_id /usr/bin/env "READELF=@CMAKE_READELF@"
   /bin/bash "@PROJECT_SOURCE_DIR@/test/check_build_id.sh"
   "${_rf_test_all}" "@PROJECT_BINARY_DIR@/lib/librefractor.so")
-set_tests_properties(unit_installed_library PROPERTIES
+set_tests_properties(unit_library_build_id PROPERTIES
   FIXTURES_SETUP refractor_library)
 
 set(_rf_error "")
@@ -26,12 +26,16 @@ if(NOT EXISTS "${_rf_test_all}")
 else()
   execute_process(COMMAND "${_rf_test_all}" --list_content
     OUTPUT_VARIABLE _rf_out ERROR_VARIABLE _rf_err RESULT_VARIABLE _rf_res)
+  # (stdout has nothing from --list_content, only what a test's static
+  # initialization prints, so it isn't parsed)
   if(NOT _rf_res EQUAL 0)
     set(_rf_error "could not list tests: test_all --list_content exited with ${_rf_res}")
   else()
     # Boost writes the listing to stderr. One line per test unit, indented
-    # 4 spaces per level, "*" after the name when it is enabled.
-    string(REPLACE "\n" ";" _rf_lines "${_rf_out}${_rf_err}")
+    # 4 spaces per level, "*" after the name when it is enabled. A line
+    # that is none of those (a decorator's output, a test case outside any
+    # suite, a changed format) is an error, not dropped: it could hide tests.
+    string(REPLACE "\n" ";" _rf_lines "${_rf_err}")
     set(_rf_suite "")
     foreach(_rf_line IN LISTS _rf_lines)
       if(_rf_line MATCHES "^([A-Za-z0-9_]+)(\\*?) *$")
@@ -40,9 +44,11 @@ else()
         set(_rf_suite_on "${CMAKE_MATCH_2}")
         set(_rf_n_${_rf_suite} 0)
         set(_rf_off_${_rf_suite} "")
+        set(_rf_ncases_${_rf_suite} 0)
         list(APPEND _rf_suites "${_rf_suite}")
       elseif(_rf_line MATCHES "^    ([A-Za-z0-9_]+)(\\*?) *$")
         # A test case of the current suite (framework has no nested suites)
+        math(EXPR _rf_ncases_${_rf_suite} "${_rf_ncases_${_rf_suite}} + 1")
         if(_rf_suite_on STREQUAL "*" AND CMAKE_MATCH_2 STREQUAL "*")
           math(EXPR _rf_n_${_rf_suite} "${_rf_n_${_rf_suite}} + 1")
         else()
@@ -50,6 +56,13 @@ else()
         endif()
       elseif(_rf_line MATCHES "^     ")
         set(_rf_error "could not list tests: a nested test suite in test_all --list_content, which unit_tests.cmake does not handle")
+      elseif(NOT _rf_line MATCHES "^[ \t\r]*$")
+        set(_rf_error "could not list tests: unrecognized line in test_all --list_content: '${_rf_line}'")
+      endif()
+    endforeach()
+    foreach(_rf_suite IN LISTS _rf_suites)
+      if(_rf_ncases_${_rf_suite} EQUAL 0 AND NOT _rf_error)
+        set(_rf_error "could not list tests: top-level test unit ${_rf_suite} has no test cases (a test case outside a suite?)")
       endif()
     endforeach()
     if(NOT _rf_suites AND NOT _rf_error)
@@ -60,6 +73,7 @@ endif()
 
 if(_rf_error)
   # Without this, ctest finds no unit tests and exits 0
+  string(REPLACE "'" "" _rf_error "${_rf_error}")
   add_test(unit/test_all_list /bin/sh -c "echo '${_rf_error}'; exit 1")
 else()
   foreach(_rf_suite IN LISTS _rf_suites)

@@ -69,7 +69,7 @@ set_target_properties(test_all PROPERTIES BUILD_WITH_INSTALL_RPATH TRUE)
 # Define unit tests. The unit/<suite> tests are made when ctest starts, from
 # test_all --list_content (unit_tests.cmake, in this directory's
 # TEST_INCLUDE_FILES), each run by run_suite.sh. unit_tests.cmake also adds
-# unit_installed_library, the check that test_all loads the librefractor.so
+# unit_library_build_id, the check that test_all loads the librefractor.so
 # just built (check_build_id.sh).
 configure_file(run_suite.sh.in ${CMAKE_CURRENT_BINARY_DIR}/run_suite.sh @ONLY)
 configure_file(unit_tests.cmake.in ${CMAKE_CURRENT_BINARY_DIR}/unit_tests.cmake @ONLY)
@@ -101,11 +101,22 @@ add_test(NAME unit_test_files_built
     "-DCONDITIONS_ON=${_test_conditions_on}"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/check_test_files.cmake)
 
-# Target to run only unit tests
-add_custom_target(unit_test COMMAND ${CTEST_WRAP} -R ^unit/ DEPENDS test_all)
+# The build variant (env/Makefile VARIANT=multiview sets it), which selects the
+# expected-skips file; empty for the default build
+set(REFRACTOR_TEST_VARIANT "" CACHE STRING "Build variant for the expected skips file (multiview or empty)")
+# After the unit tests: the test cases that skipped are the expected ones
+# (script/test_suites.py skips; not run when RUN_TESTS limits the tests)
+configure_file(skip_check.sh.in ${CMAKE_CURRENT_BINARY_DIR}/skip_check.sh @ONLY)
+set(SKIP_CHECK /bin/bash ${CMAKE_CURRENT_BINARY_DIR}/skip_check.sh)
+
+# Target to run only unit tests (^unit[/_]: the suites and unit_library_build_id,
+# unit_test_files_built)
+add_custom_target(unit_test COMMAND ${CTEST_WRAP} -R "^unit[/_]" COMMAND ${SKIP_CHECK} VERBATIM
+    DEPENDS test_all)
 
 # Target to run all tests
-add_custom_target(all_test COMMAND ${CTEST_WRAP} DEPENDS test_all python_install)
+add_custom_target(all_test COMMAND ${CTEST_WRAP} COMMAND ${SKIP_CHECK}
+    DEPENDS test_all python_install)
 
 #####
 # Set up full tests

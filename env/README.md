@@ -23,8 +23,12 @@ installed over the packages' files in the environment. `BUILD_THIRDPARTY_RT=no` 
 **Each build directory has its own environment** (`pixi-env-<build>` beside `build-<build>`). A build installs
 into its environment, and its tests load the installed `librefractor.so` and RT libraries (`test_all`'s RPATH has
 the environment's `lib/` first), so two builds sharing an environment would each test whichever was installed
-last. `VARIANT=<name>` (with its options in `CMAKE_EXTRA`) names a variant of a build type, such as `asan` or
-`coverage`: `build-debug-asan` and `pixi-env-debug-asan`.
+last. `VARIANT=<name>` (with its options in `CMAKE_EXTRA`) names a variant of a build type, such as `asan`, `coverage` or
+`multiview`: `build-debug-asan` and `pixi-env-debug-asan`. `multiview` builds VLIDORT with 5 viewing zenith angles
+and 5 relative azimuths (`VLIDORT_MAX_USER_VZANGLES`, `VLIDORT_MAX_USER_RELAZMS`; both default to 1; the variant also
+sets `REFRACTOR_TEST_VARIANT=multiview`, so the skip check of `ninja unit_test` reads that expected file), so the 12 C++
+cases and 2 python tests that use 5 views run instead of skipping (needs the RT built from `thirdparty/`; its
+expected skips are `test/unit/expected_skips/multiview.txt`, `test_suites.py skips --config multiview`).
 
 Put local settings in `env/Makefile.local` (not committed), for instance the full size ABSCO tables the tests
 need: `ABSCO_DIR=/bigdata/smyth/absco` (default: `$MUSES_ABSCO_DIR`; empty uses the reduced tables in
@@ -35,7 +39,7 @@ calling shell doesn't leak its flags into the build.
 **An environment is never deleted by `configure`.** It is made when missing; `configure` stops when its
 manifest or lock differs from the committed one (`check-env`), and says to run `update-env` (in place) or
 `recreate-env`, which deletes the environment *and its build directory* (objects built against the old packages)
-and makes the environment again. `VARIANT` takes `asan` or `coverage`, which set their own CMake options; other
+and makes the environment again. `VARIANT` takes `asan`, `coverage` or `multiview`, which set their own CMake options; other
 options go in `CMAKE_EXTRA`.
 
 To move to newer packages: `make -C env update-env PIXI_LOCKED=no` (Debug's environment by default; this

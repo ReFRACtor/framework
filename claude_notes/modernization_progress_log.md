@@ -220,3 +220,24 @@ choices below follow them).
   `test_suites.py skips` matches `default.txt` (34). Logs: `../framework-build/logs/groupB/`.
 * Code review of group A1 by the separate session: `ft0_a1_code_review_2026-12-06.md` (no wrong result; seven
   findings, fixed in group A1b).
+
+## 2026-12-06: FT0 group A1b, the review's findings on group A1 (sonnet sub-agent)
+
+All seven findings of `ft0_a1_code_review_2026-12-06.md` and its small items:
+* `VARIANT=multiview` in `env/Makefile` (`VLIDORT_MAX_USER_VZANGLES=5`, `VLIDORT_MAX_USER_RELAZMS=5`, the values every
+  multi-view test needs, and a `REFRACTOR_TEST_VARIANT` cache string the skip check reads), so the 12 C++ and 2
+  python multi-view tests run in some build.
+* `ninja unit_test` runs `^unit[/_]` (the test-file check included) and then the skip check (`test/skip_check.sh.in`;
+  skipped with a note when `RUN_TESTS` is set); `all_test` too.
+* Discovery parses stderr only; an unrecognised line or a top-level unit with no cases fails the sentinel.
+* Each suite's log starts with its `L2_FP_STATE`; `test_suites.py` refuses logs from another configuration, and
+  several variables at once unless `<A+B>.txt` exists; `--variant multiview` is given, never inferred.
+* `merge_boost_junit.py` takes the suites from `ctest -N` and writes an error case for a suite with no XML or no
+  log.
+* `pytest_wrap.sh` also compares the installed `_swig_wrap.so` with the build's (`check_build_id.sh --same`).
+* `run_suite.sh` prints a hint for a non-zero status with no Boost report (an `exit()` or Fortran `STOP`, as bug 4).
+* The guard test renamed `unit_library_build_id` (it checks the build's own library since the rpath strip).
+* Each failure path seen once (a bad listing line, a disagreeing state, a missing XML, a `_swig_wrap.so` mismatch
+  against another file, the hint with a stand-in `test_all`).
+* **Result**: cases 642 passed, 34 skipped, as before; ctest 205 + 8, the rename the only difference; `ninja
+  unit_test` 213 of 213 and the skip check green. Logs `../framework-build/logs/groupA1b/`.

@@ -1,11 +1,16 @@
 #!/bin/bash
 
 source @CMAKE_INSTALL_PREFIX@/setup_fp_env.sh
-# The installed SWIG module must load the librefractor.so just built
-# (check_build_id.sh compares the Build IDs); stop otherwise.
+# The installed SWIG module must be the one just built and load the
+# librefractor.so just built (check_build_id.sh compares the Build IDs);
+# stop otherwise. The installed .py files have no Build ID: a stale one
+# (refractor/framework/ or the generated framework_swig/*.py) is not caught.
 READELF=@CMAKE_READELF@ /bin/bash @PROJECT_SOURCE_DIR@/test/check_build_id.sh \
     "$refr_python_path/refractor/framework_swig/_swig_wrap.so" \
     @PROJECT_BINARY_DIR@/lib/librefractor.so || exit 1
+READELF=@CMAKE_READELF@ /bin/bash @PROJECT_SOURCE_DIR@/test/check_build_id.sh --same \
+    "$refr_python_path/refractor/framework_swig/_swig_wrap.so" \
+    @PROJECT_BINARY_DIR@/bindings/python/_swig_wrap.so || exit 1
 # (written without the shell default-value form: configure_file would expand it)
 export OPENBLAS_NUM_THREADS="$(printenv OPENBLAS_NUM_THREADS || echo 1)"
 export OMP_NUM_THREADS="$(printenv OMP_NUM_THREADS || echo 1)"
