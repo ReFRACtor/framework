@@ -167,15 +167,16 @@
 
 !  Maximum number of solar beams
 
-   INTEGER, PARAMETER :: MAXBEAMS = 4
+   INTEGER, PARAMETER :: MAXBEAMS = @LIDORT_MAXBEAMS@
 
 !  Maximum number of user-defined output zenith angles
+!    (also the maximum number of doublet geometries, limited by MAX_USER_RELAZMS too)
 
-   INTEGER, PARAMETER :: MAX_USER_STREAMS = 4
+   INTEGER, PARAMETER :: MAX_USER_STREAMS = @LIDORT_MAX_USER_STREAMS@
 
 !  Maximum number of user-defined output relative azimuth angles
 
-   INTEGER, PARAMETER :: MAX_USER_RELAZMS = 3
+   INTEGER, PARAMETER :: MAX_USER_RELAZMS = @LIDORT_MAX_USER_RELAZMS@
 
 !  Maximum number of Observational Geoemtries
 !   New parameter, 25 October 2012

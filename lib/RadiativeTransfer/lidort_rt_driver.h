@@ -42,6 +42,12 @@ public:
   const blitz::Array<double, 1> get_intensity() const;
   void copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param, blitz::Array<double, 1>& jac_surf_temp, blitz::Array<double, 2>& jac_atm_temp) const;
 
+  virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
+                                         const blitz::Array<double, 1>& azm,
+                                         const blitz::Array<double, 1>& zen);
+  virtual const blitz::Array<double, 2> get_multi_view_intensity() const;
+  virtual void copy_multi_view_jacobians(blitz::Array<double, 4>& jac_atm, blitz::Array<double, 3>& jac_surf_param, blitz::Array<double, 2>& jac_surf_temp, blitz::Array<double, 3>& jac_atm_temp) const;
+
 protected:
 
   void initialize_rt(int nstream, int nmoment, bool do_solar_sources, bool do_thermal_emission, bool do_thermal_scattering);
