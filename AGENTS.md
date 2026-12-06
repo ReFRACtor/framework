@@ -13,13 +13,12 @@ The framework is normally built by the sibling deployment repo `../refractor-bui
 `env/` has framework's development environment, separate from the supplement's `muses-env`: `env/linux/pixi.toml` and its lock, made by `env/Makefile` (see `env/README.md`). It holds the toolchain (gcc/g++/gfortran 16, cmake, ninja, swig, gdb), the libraries, the RT packages from the supplement's channel (`../refractor-build-supplement/muses-conda-channel`), and the test and lint tools (pytest, gcovr, clang-tools 22), but nothing from the MUSES stack, so there is no conda `refractor-framework` package for a `pixi install` to put back over `ninja install`.
 
 ```bash
-make -C env create-env                    # ../framework-build/pixi-env (from the lock)
-make -C env configure BUILD_TYPE=Debug    # ../framework-build/build-debug (also Release, ReleaseFast)
+make -C env configure BUILD_TYPE=Debug    # ../framework-build/pixi-env-debug and build-debug (also Release, ReleaseFast)
 cd ../framework-build/build-debug
-pixi run --manifest-path ../pixi-env bash -c "ninja all && ninja install && ninja test_all"
+pixi run --manifest-path ../pixi-env-debug bash -c "ninja all && ninja install && ninja test_all"
 ```
 
-- Add a package by editing `env/linux/pixi.toml`, then `make -C env update-env PIXI_LOCKED=no`, build and test, and `make -C env update-lock`. conda-forge packages newer than the `exclude-newer` date in the manifest are left out.
+- Add a package by editing `env/linux/pixi.toml`, then `make -C env update-env PIXI_LOCKED=no` (this updates Debug's environment, `pixi-env-debug`, and solves the whole manifest again: compare `pixi list` before and after), build and test, and `make -C env update-lock`; bring the other builds' environments to the lock with `make -C env update-env BUILD_TYPE=...`. `configure` never deletes an environment; `recreate-env` deletes it and its build directory. conda-forge packages newer than the `exclude-newer` date in the manifest are left out.
 - `env/Makefile.local` (not committed) holds local settings, e.g. `ABSCO_DIR=/bigdata/smyth/absco` (rifle) for the full ABSCO tables.
 - The Makefile runs pixi and cmake under `env -i`; do the same (or use a fresh shell) when running by hand, so an active `muses-env` doesn't leak its flags.
 - On rifle, `$MUSES_DIR` is `/home/smyth/Local` = `/ldata/smyth`.
@@ -101,6 +100,12 @@ When making changes to the repository, Claude should:
 
 The user retains full control over commit messages and timing.
 
+**Exception: the modernization plan** (`claude_notes/modernization_plan.md` §0, "Commits", maintainer
+2026-11-10). Work that carries out that plan on `develop_2_0` is committed as it goes (several commits per phase
+as needed), **never pushed**, and **stops at the end of each phase** for the maintainer's review before the next
+phase starts. Merges of JPL's `master` (`jpl_master`) are their own commits. Everything else in the repository
+stays stage-only, as above.
+
 ## Documentation Practices
 
 ### Planning and Analysis Documents
@@ -177,6 +182,7 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
 - Run another project's build through `env -i` (as `env/Makefile` does): a shell with one project's pixi environment active leaks its flags into the other's build.
 - `cp` is aliased to `cp -i` on the maintainer's machines, so scripts use `/bin/cp -f`.
 - Don't edit sources while a build or check runs on them, and never edit a bash script that is running (bash reads it as it goes).
+- One environment prefix has one installed build: each build directory has its own `pixi-env-<build>` (`env/README.md`), because the tests load the installed library, not the build directory's.
 - One build directory has one user at a time. Two builds started in the same directory race and look like a compile failure; a second session gets its own build directory or waits.
 - One heavy job at a time on a machine (a build, a full test run, a fuzz or sanitizer run). A sub-agent doesn't start its own build beside the lead's; the lead says which builds exist and who may use them.
 - Sub-agents that read code for bugs or judge results use the stronger model, routine reruns the cheaper one (geocal's maintainer, 2026-11-29). A sub-agent may not be able to write its report file: ask for the report in its reply and save it yourself.

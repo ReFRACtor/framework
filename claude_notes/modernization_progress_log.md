@@ -12,6 +12,7 @@ undecided, yes, no, not applicable.
 |---|---|---|---|---|---|---|
 | 1 | `bindings/python/CMakeLists.txt` asks `distutils.sysconfig` for the python install directory. `distutils` left the standard library in python 3.12, so without `setuptools` (whose shim answers instead) `PYTHON_INSTALL_DIR` is empty, and `setup_fp_env.sh` and `RefractorConfig.cmake` get no python path; configure only prints a traceback | None yet: configure in an environment without `setuptools` | FT0, env (2026-11-24) | open (worked around: `setuptools` in `env/linux`) | | undecided |
 | 2 | `ninja install` runs `pip install --prefix ... <source>` (`bindings/python/CMakeLists.txt`) without `--no-deps --no-build-isolation`, so it downloads the build backend into an isolated environment and installs undeclared run-time dependencies from PyPI into the conda environment, outside the lock: `future`, `nlopt`, `progressbar33` (from `setup.py`'s `install_requires`) on 2026-11-24. It also writes `python/refractor_framework.egg-info` into the source tree (ignored by git), which every build directory shares | None yet: `grep Collecting build.log` after an install | FT0, env (2026-11-24) | open | | undecided |
+| 3 | The python tests read the ABSCO directory from `ABSCODIR` (`python/test/test_support/test_support.py:17`), but `setup_fp_env.sh.in` and `ctest_wrap.sh.in` export `abscodir` and nothing exports the upper-case name, so `absco_coeff_test.py` and `absco_aer_valid_range_test.py` skip ("not found") under `ninja python_test` and have never run there | The two tests' skip lines in any `ninja python_test` run | FT0, "Before starting" review A3 (2026-12-06) | open | | not applicable (test only) |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -71,3 +72,61 @@ merge (Ross-Li BRDF, `MAXBRDF_IDX` = 21): `env/Makefile` has `BUILD_THIRDPARTY_R
 * **Python tests** (`ninja python_test`): **113 passed, 17 skipped**, 125 s.
 * Not looked at: why `absco_coeff` skips here (the earlier run on `rifle` had 199 of 199 passing); the 17
   python skips are the same count as on `rifle`. Both belong to FT0's list of expected skips per machine.
+
+## 2026-12-06: work starts; rebuild on the current tree; the "Before starting" review
+
+The maintainer said to start working through the plan (sub-agents where useful, the cheaper model where it
+fits; a separate session, `refractor-framework-ac`, for reviews of decisions). `maintain_1.28` (a misnamed
+branch pushed here from rifle) renamed `maintain_1.12` and fast-forwarded to JPL `master`'s `a4d71eea` (PR
+#128); §1 has the rule for later `master` changes; plan sync committed (`edff502b`).
+
+* **Rebuild of `build-debug` on `edff502b`** (incremental from 2026-11-24, `pixi-env`, frenchpeas, 12 cores;
+  `ninja all` 5 min 16 s, then install, so the tests load the new library): **C++ 212 of 212 suites pass**
+  (`ninja unit_test`, `CTEST_PARALLEL_LEVEL=12`, 135 s, the longest `first_order_rt_lambertian` 135 s; the
+  multi-view suites are new since 2026-11-24); **python 118 passed, 19 skipped** (77 s; 2026-11-24: 113 and 17).
+  3,771 `warning:` lines, but from an incremental build, so not a baseline.
+* **The installed `librefractor.so` is not byte-identical to the build directory's** even right after install:
+  CMake rewrites the RPATH on install (same size, padded). The libraries carry no build ID (the link has no
+  `--build-id`), so the review's proposed `cmp -s` guard can't work as written: it needs `-Wl,--build-id` and a
+  comparison of the build IDs (`readelf -n`).
+* **Read-only inventory** of tests that never run, skips and files written (sub-agent, sonnet):
+  `ft0_test_inventory.md`. Four `*_test.cc` files are in no `TEST_SOURCES`; several silent passes.
+* **"Before starting" review of FT0 to FT8** by the separate session: `ft_before_starting_review_2026-12-06.md`.
+  Its main finding: `test_all` (DT_RPATH with the environment first) and the SWIG module load the *installed*
+  library, so build directories sharing an environment test whichever was installed last. Applied to the plan
+  (FT0 "Revised 2026-12-06"); found bug 3 (`ABSCODIR`). A8 answered by the maintainer: JPL's `master` is pushed
+  to a local `jpl_master` (created at `a4d71eea`); the stale local `master` (`4519caea`, contained in `origin/master`)
+  was deleted.
+* **One environment per build directory**: `env/Makefile` names both after the build (`pixi-env-debug` and
+  `build-debug`, `VARIANT=` for asan and coverage); `env/README.md`, `AGENTS.md`. The old `build-debug` is now
+  `build-debug-2026-11-24` with the old `pixi-env`, kept until the new ones are checked.
+
+## 2026-12-06: the "before" record (FT0 step 1)
+
+Tree `edff502b` plus the uncommitted `env/Makefile` change (one environment per build); frenchpeas, 12 cores;
+environments `pixi-env-release` and `pixi-env-debug` created from `env/linux/pixi.lock` (python 3.13, pytest
+<8.2), build directories `build-release` and `build-debug` built clean. Script and outputs:
+`../framework-build/logs/before_record.sh`, `../framework-build/logs/before/` (`<type>-unit.xml` from ctest
+`--output-junit`, `<type>-python.xml` from pytest `--junitxml`, build logs). These junit files are what every
+later FT0 group is compared with, test by test.
+
+| | Release | Debug |
+|---|---|---|
+| `ninja all` (clean, 12 cores) | 13 min 34 s | 12 min 1 s |
+| `warning:` lines | 304 (292 of them doxygen's obsolete `DOT_MULTI_TARGETS`) | 5,411: `-Wignored-qualifiers` 5,024 (2,697 `spurr_interface_types.h`, 1,472 `lidort_interface_types.h`, 855 `vlidort_interface_types.h`: generated), `-Woverloaded-virtual=` 75, `-Wcast-function-type` 5, `-Wheader-guard` 2, `-Wsign-compare` 1 |
+| C++ suites (`ctest -R ^unit/ -j 12`) | 212 of 212 pass, 59 s wall, 593 s summed | 212 of 212 pass, 131 s wall, 1,106 s summed |
+| Longest suites | `first_order_rt_lambertian` 57 s, `pca_rt` 51 s | `first_order_rt_lambertian` 130 s, `first_order_rt_coxmunk_plus_lambertian` 81 s, `pca_rt` 80 s |
+| python | 118 passed, 19 skipped, 49 s | 118 passed, 19 skipped, 74 s |
+| installed library | same size and time as the build's | same |
+
+* Release gets almost none of Debug's warnings: the warning flags come with the Debug flags
+  (`DEBUG_CXXFLAGS`), so F1 step 3 puts project-owned flags on the library target for every build type.
+* **The 19 python skips** (the expected list, frenchpeas): 12 unconditional (`swig_interface_test.py` 5,
+  `lua_test.py` 2, `nlopt_constrained_test.py` 2, `scipy_constrained_test.py`, `solar_absorption_and_continuum_test.py`,
+  `director_example_test.py:279`); 3 "Lua support not compiled in"; 2 "ABSCO ... test file not found" (bug 3);
+  **2 "VLIDORT built with fewer viewing geometries than the test uses"** (`vlidort_multi_view_test.py:38,58`): the
+  default `VLIDORT_MAX_USER_VZANGLES` is 1, so these need a build configured with more, which no build does today
+  (F0 step 5's "every option gets a configuration").
+* ctest's 212 "passed" include the disabled `solar_absorption_gfit_file/basic` that ends on a Fortran stop with
+  status 0, and the long and timing tests that return early (review A2): this is the "before" state the pass
+  expression will change.

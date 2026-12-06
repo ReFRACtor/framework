@@ -14,11 +14,17 @@ For now (since 2026-11-23, while `thirdparty/` is newer than those packages) `ma
 `BUILD_LIDORT`, `BUILD_VLIDORT` and `BUILD_TWOSTREAM`, so the three libraries are built from `thirdparty/` and
 installed over the packages' files in the environment. `BUILD_THIRDPARTY_RT=no` uses the packages.
 
-    make -C env create-env                       # ../../framework-build/pixi-env, from linux/pixi.lock
-    make -C env configure BUILD_TYPE=Debug       # ../../framework-build/build-debug
+    make -C env configure BUILD_TYPE=Debug       # ../../framework-build/pixi-env-debug (from linux/pixi.lock)
+                                                 # and ../../framework-build/build-debug
     cd ../framework-build/build-debug
-    pixi run --manifest-path ../pixi-env ninja all install
-    pixi run --manifest-path ../pixi-env ninja test_all
+    pixi run --manifest-path ../pixi-env-debug ninja all install
+    pixi run --manifest-path ../pixi-env-debug ninja test_all
+
+**Each build directory has its own environment** (`pixi-env-<build>` beside `build-<build>`). A build installs
+into its environment, and its tests load the installed `librefractor.so` and RT libraries (`test_all`'s RPATH has
+the environment's `lib/` first), so two builds sharing an environment would each test whichever was installed
+last. `VARIANT=<name>` (with its options in `CMAKE_EXTRA`) names a variant of a build type, such as `asan` or
+`coverage`: `build-debug-asan` and `pixi-env-debug-asan`.
 
 Put local settings in `env/Makefile.local` (not committed), for instance the full size ABSCO tables the tests
 need: `ABSCO_DIR=/bigdata/smyth/absco` (default: `$MUSES_ABSCO_DIR`; empty uses the reduced tables in
@@ -26,15 +32,24 @@ need: `ABSCO_DIR=/bigdata/smyth/absco` (default: `$MUSES_ABSCO_DIR`; empty uses 
 `CMAKE_EXTRA`. `make` runs pixi and cmake from a clean environment (`env -i`), so an environment active in the
 calling shell doesn't leak its flags into the build.
 
-To move to newer packages: `make -C env update-env PIXI_LOCKED=no`, build and test, then `make -C env
-update-lock`. conda-forge packages published after the `exclude-newer` date in `linux/pixi.toml` are left out;
+**An environment is never deleted by `configure`.** It is made when missing; `configure` stops when its
+manifest or lock differs from the committed one (`check-env`), and says to run `update-env` (in place) or
+`recreate-env`, which deletes the environment *and its build directory* (objects built against the old packages)
+and makes the environment again. `VARIANT` takes `asan` or `coverage`, which set their own CMake options; other
+options go in `CMAKE_EXTRA`.
+
+To move to newer packages: `make -C env update-env PIXI_LOCKED=no` (Debug's environment by default; this
+solves the whole manifest again, so compare `pixi list` before and after), build and test, then `make -C env
+update-lock`; the other builds' environments then follow the lock with `make -C env update-env BUILD_TYPE=...`.
+After an `update-env`, run `ninja` in the build directory before any test: the update can put a conda RT library
+back over the one built from `thirdparty/`. conda-forge packages published after the `exclude-newer` date in `linux/pixi.toml` are left out;
 move the date forward (to a week before the update) when updating. The committed files name the supplement's
 channel `fake-muses-conda-channel`; the Makefile replaces it with the real path.
 
 ## Other environments
 
 `linux/` is the default. Others go in their own directory here, named with `ENV_NAME` (the environment is then
-`framework-build/pixi-env-<name>` and the build `build-<type>-<name>`). A directory without a `pixi.lock` is
+`framework-build/pixi-env-<type>-<name>` and the build `build-<type>-<name>`). A directory without a `pixi.lock` is
 always solved for the newest packages (a canary). Planned (`claude_notes/modernization_plan.md`, F0 step 2):
 `newest/` (the canary) and `lua/` (the Lua compile check).
 

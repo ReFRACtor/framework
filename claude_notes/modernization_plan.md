@@ -9,7 +9,7 @@ packages (the `rifle` thermal fixes) and FT0's tools. **Those packages are older
 second `rifle` merge (2026-11-23, Ross-Li BRDF; F0 step 2):** the supplement's build directories build the three
 RT libraries from `thirdparty/` for now, and so do `env/`'s (`BUILD_THIRDPARTY_RT=yes` in `env/Makefile`,
 2026-11-24; built and tested on frenchpeas the same day, progress log).
-**Nothing else starts yet** (maintainer,
+**Work started on 2026-12-06** (maintainer: "start working through the plan"; §0). Before that: **nothing else starts yet** (maintainer,
 2026-11-24): the plan is being updated, and there is at least one more pass through geocal's notes (§13) before
 the rest of FT0 and then Phase FT start, when the maintainer says so. **That pass was made on 2026-12-02
 (§13.8)**, after geocal finished its bug finding and bug fixing phases: Phase FB is extended and gets a fix
@@ -103,7 +103,7 @@ must pull.
 | Extra environments (fourth round) | Under `env/` in this repository, as geocal does |
 | Development environment (2026-11-24) | **framework builds get their own environment, separate from `muses-env`**: `env/linux/pixi.toml` and its lock here, made by `env/Makefile` (geocal's pattern) into `../framework-build/pixi-env`, CMake build directories `../framework-build/build-<type>` installing into it. The RT packages come from the supplement's channel; nothing from the MUSES stack, so no conda `refractor-framework` package to fight `ninja install`. Tools are added there, not to the supplement's lock (supersedes FT0's and F0 step 2's "through the supplement's `make update-lock`"; §8). gcc 16 and Boost 1.92 as the supplement's `variants.yaml`; python 3.13 for now; **changed the same day, below: the default moves to the newest packages and a minimums environment is added**, as geocal has. conda-forge packages from the last week are left out (`exclude-newer`, conda-forge only) |
 | A bug-finding phase (2026-11-24, Q26) | **Yes:** Phase FB (§5), modeled on geocal's Phase 10 and the skeleton's kit. Its cheap steps after FT and again after F5, by a session that didn't write the code, finding only; fix plans and backports after it |
-| When work starts (2026-11-24, Q28) | **Wait.** The plan is being updated now; there is at least one more pass through geocal's notes before anything is started |
+| When work starts (2026-11-24, Q28) | **Wait.** The plan is being updated now; there is at least one more pass through geocal's notes before anything is started. **Superseded 2026-12-06:** the passes were made (§13.8, §13.9) and the maintainer said to start, using sub-agents (the cheaper model where it fits) and the separate review session for reviews of decisions |
 | Hardening flags in release builds (2026-11-24, Q27) | **Measure, as geocal did** (its Phase 7a.4), before deciding: F0 step 4a. It will probably reach geocal's conclusion (`_GLIBCXX_ASSERTIONS` in every build, not `-fhardened`), but that has to be checked on framework's code |
 | Environments (2026-11-24, Q29) | **As geocal:** `env/linux` is the default on the newest packages the supplement's RT packages allow (python 3.14 if framework's dependencies have it), locked; **a minimums environment** (`env/minimums`: gcc 16, python 3.13, Boost 1.92, locked) built and tested by `check_all.sh` like the default; the canary `env/newest`, not locked. Supersedes "no separate minimums build" (§2, F0 step 2) |
 | The full bug-finding phase (2026-12-02, Q30) | **Yes.** The cheap steps stay after FT and again after F5. After review pass 3, FB runs the steps that found most of geocal's bugs (conformance tests over every class, the two extra oracles, pattern sweeps, readers, references from outside), then a fix part, FB2, and a review of the fixes by a session that fixed nothing (§5, Phase FB; §13.8) |
@@ -167,7 +167,11 @@ self-contained wheel made from the same build (§0, §16).
   `BUILD_FRAMEWORK=no` builds use that package, so nothing downstream sees `develop_2_0` until the recipe or
   `Makefile.local` points at it. A maintenance branch is cut from `master` in F0 step 1 (decided).
 * **Changes on `master` while this work runs** (maintainer, 2026-12-06: more are coming, e.g. James's RT work).
-  JPL's `master` is merged into `develop_2_0` (not cherry-picked) whenever it moves, and `maintain_1.12` is
+  **The route** (maintainer, 2026-12-06): JPL can reach frenchpeas but not the other way round, so the
+  maintainer pushes JPL's `master` to the local branch **`jpl_master`** (`git push <frenchpeas> master:jpl_master`,
+  started at `a4d71eea`) and says when it has moved. The old local `master` (left from the repository's
+  creation, behind `origin`) was deleted; `origin` is the public GitHub copy and is not the source of changes.
+  JPL's `master` (`jpl_master` here) is merged into `develop_2_0` (not cherry-picked) whenever it moves, and `maintain_1.12` is
   fast-forwarded to the same `master` commit, so the maintenance branch never has a commit `master` lacks.
   The progress log records each merge (the `master` commit, conflicts and how they were resolved, the test
   counts after it). Merges get harder at the steps that touch every file: **take `master` immediately
@@ -398,6 +402,66 @@ compares with a known answer, not a count; and §1 rule 12 applies from the firs
 
 **FT0. Fix what blocks measuring.**
 
+**Revised 2026-12-06 from the "Before starting" review** (`ft_before_starting_review_2026-12-06.md`, by a
+separate session; its items A1 to A10). The bullets below stay; this block changes their order and adds what the
+review found. **Machine:** the baseline is frenchpeas' (12 cores: `CTEST_PARALLEL_LEVEL=12`, not 20).
+
+*Order:*
+
+1. **A "before" record on the untouched tree and the current environment**, Release and Debug, per test results
+   (ctest `--output-junit`, pytest `--junitxml`), the installed library checked to be the one just built (A1).
+2. **The small fixes**, in groups, each diffed against 1 at test-id level: `approx.py` first (still on pytest 8.1),
+   then the pin dropped as a manifest change (`pixi list` before and after), then the environment recreated
+   from the lock so bug 2's fix is proven in an environment without the PyPI packages. The disabled-test filter
+   and the pass expression (below) show up as exactly the expected differences.
+3. **`env/minimums`** copied from `env/linux` after 2's manifest edits (so both come from one manifest); its
+   environment is also "the previous environment" of `env_update_third_party_checks.md`.
+4. **The baseline records** (the rest of this list) on minimums; then `env/linux` to the newest packages
+   (python 3.14, `exclude-newer` moved forward, `recreate-env`, not `update-env`, new build directories), the
+   same runs, every difference explained. At FT0 only test results exist to compare between the two: the log
+   says so.
+5. **Take `master`** (§1) as its own step before the final baseline run, if `jpl_master` has moved (A8,
+   settled 2026-12-06: the maintainer pushes JPL's `master` to `jpl_master` here).
+
+*Added by the review:*
+
+* **One environment prefix per build configuration** (A1). `test_all` has a DT_RPATH with the environment's
+  `lib/` first, so it loads the *installed* `librefractor.so`, and so does the SWIG module; the RT libraries
+  are installed into the prefix at build time. Debug, Release, sanitizer and coverage builds sharing one prefix
+  test whichever was installed last (and an ASan library there breaks every other build's import). So each build
+  directory gets its own environment (`make -C env configure BUILD_TYPE=... ENV_DIR=... BUILD_DIR=...`), and
+  `ctest_wrap.sh` refuses to run when the installed `librefractor.so` differs from the build directory's (`cmp -s`).
+  F1 step 9 takes the prefix out of `test_all`'s rpath so the build tree comes first. `AGENTS.md`: one environment
+  prefix has one installed build.
+* **ctest must not pass a test that didn't run** (A2): the disabled `solar_absorption_gfit_file/basic` runs and
+  "passes" because the Fortran stops with status 0 on a wrong path (`.../test/unit/data//../input/...`), and any
+  Fortran `STOP` passes the same way, dropping the rest of its suite. Every unit test gets a
+  `PASS_REGULAR_EXPRESSION` on Boost's "No errors detected"; the per suite `SKIP_REGULAR_EXPRESSION "Test
+  Skipped"` goes, replaced by geocal's `GEOCAL_SKIP_UNLESS` form ("SKIPPED: suite/case: reason" lines, counted by
+  `script/test_suites.py`); the long, really long and timing tests (`is_*_test()`) skip by name the same way and
+  are listed in the baseline; break one case on purpose to see each fail (§1 rule 4).
+* **Bug 3** (A3): the python tests read `ABSCODIR`, the wrappers export `abscodir`, so two ABSCO tests have never
+  run under `ninja python_test`.
+* **Every `lib/**/*_test.cc` is in a `TEST_SOURCES` or on a named exception list** (A4): four files are in none
+  (`ft0_test_inventory.md` §1); the `--list_content` check can't see them. Generating the ctest list from
+  `test_all --list_content` after it links is the simpler form of the suite-list check.
+* **Bug 2 is wider** (A5): both `pip install` calls; setuptools' `<src>/build/` is shared by every build directory
+  and keeps deleted modules: build out of tree or delete it before install.
+* **`FindVlidort`** (A6): the live hazard is a library from `thirdparty/` beside the conda package's old `.mod`
+  files in the same prefix; check in all three Find modules, and recreate the environment before going back to
+  `BUILD_THIRDPARTY_RT=no`. Fix the doubled `-DCMAKE_BUILD_TYPE` in `lidort.cmake` and `vlidort.cmake`.
+* **Sanitizer and coverage options** (A7): `add_compile_options`/`add_link_options`, never `CMAKE_*_FLAGS` (those
+  reach the RT libraries); `BZ_DEBUG` off under UBSan rewritten for framework's `CMAKE_CXX_FLAGS_DEBUG`; python
+  under ASan with `LD_PRELOAD` and `detect_leaks=0` in `pytest_wrap.sh.in`; the SWIG module with ASan only; the
+  sanitizer run once on the baseline; **the warning baseline** (9,082 lines on 2026-11-24, counted by file and
+  flag) is FT0's.
+* **Files tests write are listed by running each suite in an empty directory** (A9), not by grep.
+* **pytest** (A10): cache out of the source tree (`-p no:cacheprovider`); per test results (`--junitxml`);
+  `filterwarnings = ignore::DeprecationWarning` removed from `pytest.ini` before the python 3.14 move (§1 rule
+  11); BLAS thread variables in `pytest_wrap.sh.in` too.
+* `all_test`'s `full/regular/sample` is `echo; exit 0` and `L2_FP_BIN` is set nowhere: a test that can't fail,
+  listed as such until F0 decides.
+
 * **The pre-FT slice of F0**, done here because FT can't run without it:
   * ~~the environment additions of F0 step 2 (`gcovr`, `pytest-cov`, `clang-tools`)~~ **Done 2026-11-24** in
     framework's own environment, `env/linux` (§0; progress log), not in the supplement's lock;
@@ -422,18 +486,18 @@ compares with a known answer, not a count; and §1 rule 12 applies from the firs
     compile; geocal hit it 2026-11-13).
 
   Nothing else of F0 moves: the C++23 switch, the rules copy and the bug fixes stay after FT.
-* **Start the record** (§1 rule 9): create `claude_notes/modernization_progress_log.md` with the empty bug
-  list table, and the "Current state and open items" block at the top of this file.
-* A clean build from the supplement's committed lock, then run everything once and record it: `ninja test_all`,
+* ~~**Start the record** (§1 rule 9): create `claude_notes/modernization_progress_log.md` with the empty bug
+  list table, and the "Current state and open items" block at the top of this file.~~ Done 2026-11-24.
+* A clean build from `env/linux`'s committed lock (the supplement's until 2026-11-24), then run everything once and record it: `ninja test_all`,
   `ninja all_test` with the full ABSCO tables, and the long tests (`L2_FP_LONG_CHECK`). Record which tests fail or
-  are skipped today, and why. The build directories hold no ctest results now.
+  are skipped today, and why.
 * Lua is not part of the test baseline (§0: compile only). If the Lua-enabled build links cheaply in F0, run
   its tests once and record the result as information; nothing depends on it.
 * **Record the baseline in the Debug build as well as the Release one.** Debug has `-DBZ_DEBUG`; geocal's
   first build with Blitz's checks on aborted four suites (empty and uneven `Range`s that a release build
   accepts), two of them library bugs.
 * List the tests that never run: tests behind `#ifdef`, tests skipped
-  unconditionally (36 `skip` mentions in `python/test`), tests that need data nobody has.
+  unconditionally (38 `skip` mentions in `python/test`, 12 of them `@skip` decorators; `ft0_test_inventory.md`), tests that need data nobody has.
 * **Record the skips expected on each machine, with their reasons, and compare the count after every
   environment change**, not only the failures (geocal, §13.7): there, importing `cv2` put conda's lib directory
   first in `LD_LIBRARY_PATH`, every later `subprocess(..., shell=True)` failed, and 40 tests skipped themselves

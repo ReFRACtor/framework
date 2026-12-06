@@ -21,14 +21,15 @@ SRC_DIR := $(abspath $(mkfile_dir)..)
 # ---------------------------------------------------------------------------
 ENV_NAME=
 
-# Where the environments and the build directories go
+# Where the environments and the build directories go: one environment per
+# build directory, since a build installs into its environment and its tests
+# load the installed librefractor.so and RT libraries (test_all's RPATH has
+# the environment's lib/ first). Two builds sharing one environment would
+# each test whichever was installed last. ENV_DIR and BUILD_DIR are named
+# after the build: pixi-env-debug and build-debug, pixi-env-release-minimums
+# and build-release-minimums, pixi-env-debug-asan (VARIANT=asan) and so on.
 # ---------------------------------------------------------------------------
 BUILD_AREA=$(abspath $(mkfile_dir)../../framework-build)
-ifeq '$(ENV_NAME)' ''
-ENV_DIR=$(BUILD_AREA)/pixi-env
-else
-ENV_DIR=$(BUILD_AREA)/pixi-env-$(ENV_NAME)
-endif
 
 # The conda channel with the RT packages (lidort, lidort-twostream, vlidort),
 # from refractor-build-supplement (git@github.jpl.nasa.gov:refractor/build_supplement.git)
@@ -40,7 +41,13 @@ CONDA_PACKAGE_DIR=$(abspath $(mkfile_dir)../../refractor-build-supplement/muses-
 # the reduced tables in test/unit/data/in/absco).
 # ---------------------------------------------------------------------------
 BUILD_TYPE=Debug
-BUILD_DIR=$(BUILD_AREA)/build-$(shell echo $(BUILD_TYPE) | tr A-Z a-z)$(if $(ENV_NAME),-$(ENV_NAME))
+# A variant of a build type, with its own CMake options: empty, asan
+# (AddressSanitizer and UndefinedBehaviorSanitizer) or coverage. Other options
+# go in CMAKE_EXTRA.
+VARIANT=
+BUILD_NAME=$(shell echo $(BUILD_TYPE) | tr A-Z a-z)$(if $(VARIANT),-$(VARIANT))$(if $(ENV_NAME),-$(ENV_NAME))
+BUILD_DIR=$(BUILD_AREA)/build-$(BUILD_NAME)
+ENV_DIR=$(BUILD_AREA)/pixi-env-$(BUILD_NAME)
 ABSCO_DIR=$(MUSES_ABSCO_DIR)
 CMAKE_EXTRA=
 
@@ -93,31 +100,57 @@ PIXI_FILE_DEPEND=$(PIXI_LOCK_DIR)/pixi.toml
 PIXI_INSTALL_COMMAND= $(CLEAN_ENV) pixi install --manifest-path $(ENV_DIR)
 endif
 
-$(ENV_DIR): $(PIXI_FILE_DEPEND)
-	-rm -rf $(ENV_DIR)
+VARIANT_OPTIONS_=
+VARIANT_OPTIONS_asan=-DREFRACTOR_SANITIZERS=ON
+VARIANT_OPTIONS_coverage=-DREFRACTOR_COVERAGE=ON
+ifeq '$(filter $(VARIANT),asan coverage)$(VARIANT)' '$(VARIANT)'
+  ifneq '$(VARIANT)' ''
+    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage or nothing)
+  endif
+endif
+
+# An environment is made when it is missing, and never deleted here: each
+# holds a build's install, and make's time stamps change when git rewrites
+# the committed files (a merge, a stash). Deleting is recreate-env's job.
+$(ENV_DIR):
 	mkdir -p $(ENV_DIR)
 	$(MAKE) -f $(mkfile_dir)Makefile $(PIXI_FILE_INSTALL)
 	$(PIXI_INSTALL_COMMAND)
 
-.PHONY: recreate-env update-env create-env update-lock configure
+.PHONY: recreate-env update-env create-env check-env update-lock configure
 
-# Recreate the environment, deleting it if already there
+# Recreate the environment and its build directory, deleting both: objects
+# compiled against the old packages aren't seen as stale by ninja.
 # ------------------------------------------------------------
 recreate-env:
 	-rm -rf $(ENV_DIR)
+	@echo "Deleting $(BUILD_DIR), which was built against the old environment"
+	-rm -rf $(BUILD_DIR)
 	$(MAKE) -f $(mkfile_dir)Makefile create-env
 
-# Update the environment in place (to the lock, or with PIXI_LOCKED=no to the
-# newest packages; then "make update-lock" once the build and tests pass)
+# Update one build's environment in place (to the lock, or with
+# PIXI_LOCKED=no to the newest packages; then "make update-lock" once the
+# build and tests pass, and "make update-env BUILD_TYPE=..." for the other
+# builds). Run ninja in the build directory before any test afterwards: the
+# update can put a conda RT library back over the one built from thirdparty/.
 # ------------------------------------------------------------
 update-env:
 	-rm -f $(ENV_DIR)/pixi.toml $(ENV_DIR)/pixi.lock
 	$(MAKE) -f $(mkfile_dir)Makefile $(PIXI_FILE_INSTALL)
 	$(PIXI_INSTALL_COMMAND)
 
-# Create the environment, if needed or out of date
+# Create the environment if missing
 # ------------------------------------------------------------
 create-env: $(ENV_DIR)
+
+# Stop if the environment's manifest or lock isn't the committed one
+# ------------------------------------------------------------
+check-env: create-env
+	@for f in $(notdir $(PIXI_FILE_INSTALL)); do \
+	  sed s"|fake-muses-conda-channel|$(CONDA_PACKAGE_DIR)|"g $(PIXI_LOCK_DIR)/$$f | \
+	    cmp -s - $(ENV_DIR)/$$f || { echo "$(ENV_DIR)/$$f differs from $(PIXI_LOCK_DIR)/$$f:" \
+	    "run update-env (in place) or recreate-env (deletes the environment and $(BUILD_DIR))"; exit 1; }; \
+	done
 
 # Copy the environment's manifest and lock back here
 # ------------------------------------------------------------
@@ -128,7 +161,7 @@ update-lock:
 # Configure a CMake build directory that installs into the environment.
 # Then: cd $(BUILD_DIR) && pixi run --manifest-path $(ENV_DIR) ninja all install
 # ------------------------------------------------------------
-configure: create-env
+configure: check-env
 	mkdir -p $(BUILD_DIR)
 	cd $(BUILD_DIR) && $(CLEAN_ENV) pixi run --manifest-path $(ENV_DIR) bash -c '\
 	  cmake $(SRC_DIR) -G Ninja -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) \
@@ -138,4 +171,4 @@ configure: create-env
 	  -DBOOST_ROOT=$$CONDA_PREFIX -DGSL_ROOT_DIR=$$CONDA_PREFIX -DBLITZ_DIR=$$CONDA_PREFIX \
 	  -DLIDORT_DIR=$$CONDA_PREFIX -DVLIDORT_DIR=$$CONDA_PREFIX -DTWOSTREAM_DIR=$$CONDA_PREFIX \
 	  $(if $(filter yes,$(BUILD_THIRDPARTY_RT)),-DBUILD_LIDORT=ON -DBUILD_VLIDORT=ON -DBUILD_TWOSTREAM=ON) \
-	  $(if $(ABSCO_DIR),-DABSCO_DIR=$(ABSCO_DIR)) $(CMAKE_EXTRA)'
+	  $(if $(ABSCO_DIR),-DABSCO_DIR=$(ABSCO_DIR)) $(VARIANT_OPTIONS_$(VARIANT)) $(CMAKE_EXTRA)'
