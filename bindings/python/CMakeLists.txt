@@ -124,8 +124,8 @@ endif()
 # Ensure module has .so extension (required by python) on all platforms including OS X (where dylib would otherwise be the case)
 set_target_properties(swig_wrap PROPERTIES SUFFIX ".so")
 
-# Find where Python distribution libaries should be located by querying distutils
-execute_process(COMMAND ${Python3_EXECUTABLE} -c "import distutils.sysconfig; print(distutils.sysconfig.get_python_lib(True, False, ''))" OUTPUT_VARIABLE PYTHON_INSTALL_DIR OUTPUT_STRIP_TRAILING_WHITESPACE)
+# Find where Python distribution libaries should be located (relative to the prefix)
+execute_process(COMMAND ${Python3_EXECUTABLE} -c "import sysconfig; print(sysconfig.get_path('platlib', vars={'base': '', 'platbase': ''}).lstrip('/'))" OUTPUT_VARIABLE PYTHON_INSTALL_DIR OUTPUT_STRIP_TRAILING_WHITESPACE)
 set(PYTHON_SWIG_DIR "${CMAKE_CURRENT_BINARY_DIR}/refractor/framework_swig")
 
 if(PIP_DEVELOP_MODE)
@@ -138,7 +138,25 @@ endif()
 set(_pip_args "--prefix ${CMAKE_INSTALL_PREFIX} ${_pip_args}")
 
 # Install non SWIG Python code into refractor/
-install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${CMAKE_SOURCE_DIR})")
+# pip builds in place, which would leave build/ and an egg-info in the source tree,
+# shared by every build directory (a deleted module then stays in build/lib and is
+# installed again). So a non editable install is made from a fresh copy of what
+# setup.py needs (itself, the CMakeLists.txt it reads the version from, and python/)
+# in this build directory. An editable install has to use the source tree itself.
+# --no-deps --no-build-isolation: never go to the network, use the environment's setuptools.
+set(_pip_args "--no-deps --no-build-isolation ${_pip_args}")
+if(PIP_DEVELOP_MODE)
+  set(_pip_src_dir ${CMAKE_SOURCE_DIR})
+else()
+  set(_pip_src_dir ${CMAKE_CURRENT_BINARY_DIR}/pip_src)
+  install(CODE "
+    file(REMOVE_RECURSE \"${_pip_src_dir}\")
+    file(COPY \"${CMAKE_SOURCE_DIR}/setup.py\" \"${CMAKE_SOURCE_DIR}/CMakeLists.txt\" \"${CMAKE_SOURCE_DIR}/python\"
+         DESTINATION \"${_pip_src_dir}\"
+         PATTERN \"__pycache__\" EXCLUDE PATTERN \"*.egg-info\" EXCLUDE)
+  ")
+endif()
+install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${_pip_src_dir})")
 
 # Create version.py file by evaluating cmake variables
 configure_file (

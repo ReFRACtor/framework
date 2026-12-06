@@ -10,8 +10,8 @@ undecided, yes, no, not applicable.
 
 | # | Bug | Test that shows it | Found in | Status | Fix commit | Backport |
 |---|---|---|---|---|---|---|
-| 1 | `bindings/python/CMakeLists.txt` asks `distutils.sysconfig` for the python install directory. `distutils` left the standard library in python 3.12, so without `setuptools` (whose shim answers instead) `PYTHON_INSTALL_DIR` is empty, and `setup_fp_env.sh` and `RefractorConfig.cmake` get no python path; configure only prints a traceback | None yet: configure in an environment without `setuptools` | FT0, env (2026-11-24) | open (worked around: `setuptools` in `env/linux`) | | undecided |
-| 2 | `ninja install` runs `pip install --prefix ... <source>` (`bindings/python/CMakeLists.txt`) without `--no-deps --no-build-isolation`, so it downloads the build backend into an isolated environment and installs undeclared run-time dependencies from PyPI into the conda environment, outside the lock: `future`, `nlopt`, `progressbar33` (from `setup.py`'s `install_requires`) on 2026-11-24. It also writes `python/refractor_framework.egg-info` into the source tree (ignored by git), which every build directory shares | None yet: `grep Collecting build.log` after an install | FT0, env (2026-11-24) | open | | undecided |
+| 1 | `bindings/python/CMakeLists.txt` asks `distutils.sysconfig` for the python install directory. `distutils` left the standard library in python 3.12, so without `setuptools` (whose shim answers instead) `PYTHON_INSTALL_DIR` is empty, and `setup_fp_env.sh` and `RefractorConfig.cmake` get no python path; configure only prints a traceback | None yet: configure in an environment without `setuptools` | FT0, env (2026-11-24) | fixed (FT0 group B: `sysconfig.get_path('platlib', ...)`; the generated `setup_fp_env.sh` and `RefractorConfig.cmake` unchanged) | this commit | undecided |
+| 2 | `ninja install` runs `pip install --prefix ... <source>` (`bindings/python/CMakeLists.txt`) without `--no-deps --no-build-isolation`, so it downloads the build backend into an isolated environment and installs undeclared run-time dependencies from PyPI into the conda environment, outside the lock: `future`, `nlopt`, `progressbar33` (from `setup.py`'s `install_requires`) on 2026-11-24. It also writes `python/refractor_framework.egg-info` into the source tree (ignored by git), which every build directory shares | None yet: `grep Collecting build.log` after an install | FT0, env (2026-11-24) | fixed (FT0 group B: `--no-deps --no-build-isolation` on both installs, the source-tree install made from a copy in the build directory, `future`, `nlopt`, `progressbar33`, `six` out of `setup.py`); to be proven in a recreated environment (group D) | this commit | undecided |
 | 3 | The python tests read the ABSCO directory from `ABSCODIR` (`python/test/test_support/test_support.py:17`), but `setup_fp_env.sh.in` and `ctest_wrap.sh.in` export `abscodir` and nothing exports the upper-case name, so `absco_coeff_test.py` and `absco_aer_valid_range_test.py` skip ("not found") under `ninja python_test` and have never run there | The two tests' skip lines in any `ninja python_test` run | FT0, "Before starting" review A3 (2026-12-06) | fixed (FT0 group A2: `test_support.py` reads `abscodir`, then `ABSCODIR`; both tests now pass) | this commit | not applicable (test only) |
 | 4 | The disabled case `solar_absorption_gfit_file/basic` points at a wrong path (`<srcdir>/test/unit/data//../input/common/input/solar/solar_merged.108`; the file is under the top `input/`), and the Fortran it calls then ends the process: with status 0 under ctest (2026-11-24 log: "Linelist size not divisible by record length 108", no "Leaving test case", ctest "Passed"), with a segmentation fault (139) when `test_all --run_test=solar_absorption_gfit_file` is run from `build-*/test` (2026-12-06, Release and Debug). Either way the suite reports nothing about the case, and ctest counted it as a pass | `test_all --run_test=solar_absorption_gfit_file` | FT0, "Before starting" review A2 and the per-case record (2026-12-06) | open. Mechanism settled (group A1): `solar_absorption_gfit_file_f.F90:226-228`, `inquire(SIZE=)` gives -1 for the missing file and a plain `stop` ends the process with status 0; the 139 comes from any explicit `--logger`/`--log_sink` option, with which an `exit()` mid-run segfaults in Boost's teardown. The suite now has no ctest test (all its cases disabled) | | undecided |
 | 5 | `fluorescence_effect/timing` fails as soon as it runs: "FullPhysics::Exception: Attempt to convert between Units that are not commensurate" after about 50 s. It had never run (a timing test, skipped unless `L2_FP_TIMING_CHECK`) | `L2_FP_TIMING_CHECK=1 ctest -R unit/fluorescence_effect` | FT0 group A1 (2026-12-06), the first timing run | open | | undecided |
@@ -199,3 +199,24 @@ choices below follow them).
   VLIDORT multi-view, each with its reason), no other difference; `unit/solar_absorption_gfit_file` has no test
   (bug 4). Python 120 passed, 17 skipped, with the guard. Bug 5 (`fluorescence_effect/timing`) found by the
   first timing run. Logs: `../framework-build/logs/groupA1/`.
+
+## 2026-12-06: FT0 group B, build fixes (sonnet sub-agent)
+
+* Bug 1: `PYTHON_INSTALL_DIR` from `sysconfig` (the skeleton's form); `setup_fp_env.sh` and `RefractorConfig.cmake`
+  byte for byte the same before and after.
+* Bug 2: both `pip install` calls with `--no-deps --no-build-isolation`; the source tree's package is installed
+  from a fresh copy (`setup.py`, `CMakeLists.txt` for the version, `python/`) in `<build>/bindings/python/pip_src`,
+  so nothing is built in the source tree (the stale `<src>/build` and egg-info deleted, not recreated); an editable
+  install still uses the source tree. The install log has no "Collecting"/"Downloading". `future`, `nlopt`,
+  `progressbar33`, `six` removed from `setup.py` (nothing in `python/refractor` imports them). Proven in this
+  environment only, which still holds them: group D's recreated environment is the proof.
+* `FindVlidort`, `FindLidort`, `FindTwostream` require the module file next to the library (`vlidort_pars_m.mod`,
+  `lidort_pars_m.mod`, `twostream_lps_master_m.mod`): an existence check, which can't see a version mismatch.
+* `thirdparty/lidort-3.8/lidort.cmake`, `thirdparty/vlidort-2.8/vlidort.cmake`: the second
+  `-DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}` removed, so `THIRDPARTY_BUILD_TYPE` takes effect. **In the Debug build
+  LIDORT and VLIDORT were Debug sub-builds (`-O2 -g`) and are now Release (`-O2 ... -O3`), as 2stream already was
+  and as `AGENTS.md` says they should be;** the Release build is unchanged. No numeric test moved.
+* **Result** (Debug, against groups A1 and A2): ctest 213, 205 passed, 8 skipped; python 120 passed, 17 skipped;
+  `test_suites.py skips` matches `default.txt` (34). Logs: `../framework-build/logs/groupB/`.
+* Code review of group A1 by the separate session: `ft0_a1_code_review_2026-12-06.md` (no wrong result; seven
+  findings, fixed in group A1b).

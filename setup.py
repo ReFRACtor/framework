@@ -24,17 +24,13 @@ setup(
     package_dir={"": "python"},
     install_requires=[
         "filelock",
-        "future",
         "h5py",
         "jsonpickle",
         "matplotlib",
         "netcdf4",
-        "nlopt",
         "numpy",
-        "progressbar33",
         "pytest",
         "scipy",
         "setuptools",
-        "six",
     ],
 )
