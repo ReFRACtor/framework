@@ -241,3 +241,17 @@ All seven findings of `ft0_a1_code_review_2026-12-06.md` and its small items:
   against another file, the hint with a stand-in `test_all`).
 * **Result**: cases 642 passed, 34 skipped, as before; ctest 205 + 8, the rename the only difference; `ninja
   unit_test` 213 of 213 and the skip check green. Logs `../framework-build/logs/groupA1b/`.
+
+## 2026-12-06: the multiview build (VLIDORT with 5 viewing geometries)
+
+`make -C env configure BUILD_TYPE=Debug VARIANT=multiview` (`pixi-env-debug-multiview`, `build-debug-multiview`),
+clean build 12 min 18 s; script and logs `../framework-build/logs/multiview.sh`, `logs/multiview/`.
+* **The 12 VLIDORT multi-view C++ cases run and pass** for the first time in any build (`vlidort_driver_multi_view`
+  and `_vector` 4 each, `vlidort_rt_multi_view` and `_vector` 2 each): cases 654 passed, 22 skipped (the long,
+  really long and timing cases), against Debug's 642 and 34, with no other difference.
+* **Python 122 passed, 15 skipped**: the two `vlidort_multi_view_test.py` tests run and pass.
+* `test/unit/expected_skips/multiview.txt` (22) written from this run (`test_suites.py skips --variant multiview
+  --write`).
+* So every C++ and python test that is built runs in at least one build today, except the long, really long and
+  timing cases (FT0's long run), the Lua tests (compile-only, §15) and the disabled `solar_absorption_gfit_file`
+  case (bug 4).
