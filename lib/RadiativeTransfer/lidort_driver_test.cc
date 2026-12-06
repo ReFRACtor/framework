@@ -760,3 +760,242 @@ BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+//=======================================================================
+// Several viewing geometries in one call (doublet geometry), against one
+// call per geometry. The Fourier accuracy is set to zero so every call uses
+// all the Fourier terms: LIDORT tests the convergence over all the
+// geometries of a call together, so otherwise a multi-view call can use
+// more terms than a single call and differ from it by about the accuracy.
+//=======================================================================
+
+namespace {
+
+// Views used by the tests: up to 5, as many as LIDORT was built for
+// (the number of doublets is limited by LIDORT_MAX_USER_STREAMS and
+// LIDORT_MAX_USER_RELAZMS)
+int multi_view_count()
+{
+  Lidort_Pars p = Lidort_Pars::instance();
+  return std::min(5, std::min(p.max_user_streams(), p.max_user_relazms()));
+}
+
+class MultiViewScene {
+public:
+  MultiViewScene(int Surface_type)
+    : surface_type(Surface_type), nstream(8), nmom(16), nlay(3)
+  {
+    Array<double, 1> zen0(1);
+    zen0 = 35.0;
+    driver.reset(new LidortRtDriver(nstream, nmom, false, surface_type, zen0, false));
+    driver->lidort_interface()->lidort_fixin().cont().ts_fourier_accuracy(0.0);
+
+    heights.resize(nlay + 1);
+    heights = 60.0, 20.0, 5.0, 0.0;
+
+    // Jacobians with respect to the optical depth of each layer (a gas
+    // absorber) and to the single scattering albedo of each layer
+    int nvar = 2;
+    od.resize(nlay, nvar);
+    ssa.resize(nlay, nvar);
+    od.value() = 0.01, 0.05, 0.2;
+    ssa.value() = 0.99, 0.95, 0.9;
+    od.jacobian() = 0.0;
+    ssa.jacobian() = 0.0;
+    for(int i = 0; i < nlay; ++i) {
+      od.jacobian()(i, 0) = 1.0;
+      ssa.jacobian()(i, 1) = 1.0;
+    }
+
+    pf.resize(nmom, nlay, 1, nvar);
+    pf = 0.0;
+    Range all = Range::all();
+    pf.value()(0, all, 0) = 1.0;
+    pf.value()(2, all, 0) = 0.5;
+    double g = 0.7;
+    for(int l = 1; l < nmom; ++l)
+      pf.value()(l, nlay - 1, 0) = (2 * l + 1) * pow(g, l);
+
+    if(surface_type == COXMUNK) {
+      // windspeed, refractive index, Lambertian weight, shadowing
+      surface.resize(4, 4);
+      surface.value() = 7.0, 1.334, 0.02, 1.0;
+    } else {
+      surface.resize(1, 1);
+      surface.value() = 0.1;
+    }
+    surface.jacobian() = 0.0;
+    for(int i = 0; i < surface.rows(); ++i)
+      surface.jacobian()(i, i) = 1.0;
+
+    sza.resize(1);
+    sza = 45.0;
+    int nview = multi_view_count();
+    Array<double, 1> zen_all(5), azm_all(5);
+    zen_all = 2.0, 19.0, 36.0, 53.0, 70.0;
+    azm_all = 10.0, 82.5, 155.0, 227.5, 300.0;
+    zen.reference(zen_all(Range(0, nview - 1)).copy());
+    azm.reference(azm_all(Range(0, nview - 1)).copy());
+  }
+
+  // Compare one multi-view call with one call per geometry
+  void check(double tol)
+  {
+    FeDisableException disable_fp;
+    Array<double, 2> refl_mv;
+    Array<double, 4> jac_atm_mv;
+    Array<double, 3> jac_surf_mv, jac_atm_temp_mv;
+    Array<double, 2> jac_surf_temp_mv;
+    ArrayAd<double, 1> surf_mv(surface.copy());
+    driver->reflectance_and_jacobian_multi_view_calculate
+      (heights, sza, azm, zen, surface_type, surf_mv, od, ssa, pf,
+       refl_mv, jac_atm_mv, jac_surf_mv, jac_surf_temp_mv, jac_atm_temp_mv);
+    BOOST_CHECK_EQUAL(driver->number_geometry(), zen.rows());
+    BOOST_CHECK_EQUAL(refl_mv.rows(), zen.rows());
+    BOOST_CHECK_EQUAL(refl_mv.cols(), 1);
+
+    Array<double, 2> refl_value_mv(driver->reflectance_multi_view_calculate
+       (heights, sza, azm, zen, surface_type, surface.value(), od.value(), ssa.value(), pf.value()));
+
+    Range ra = Range::all();
+    for(int v = 0; v < zen.rows(); ++v) {
+      Array<double, 1> refl;
+      Array<double, 3> jac_atm;
+      Array<double, 2> jac_surf, jac_atm_temp;
+      Array<double, 1> jac_surf_temp;
+      ArrayAd<double, 1> surf(surface.copy());
+      driver->reflectance_and_jacobian_calculate
+        (heights, sza(0), azm(v), zen(v), surface_type, surf, od, ssa, pf,
+         refl, jac_atm, jac_surf, jac_surf_temp, jac_atm_temp);
+      BOOST_CHECK_EQUAL(driver->number_geometry(), 1);
+      double scale = max(abs(refl));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(refl, refl_mv(v, ra), tol * scale);
+      BOOST_CHECK_MATRIX_CLOSE_TOL(refl, refl_value_mv(v, ra), tol * scale);
+      Array<double, 3> ja(jac_atm_mv(v, ra, ra, ra));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(jac_atm, ja, tol * max(abs(jac_atm)));
+      Array<double, 2> js(jac_surf_mv(v, ra, ra));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(jac_surf, js, tol * max(abs(jac_surf)));
+      // The Jacobians are not trivially zero
+      BOOST_CHECK(max(abs(jac_atm(Range::all(), Range::all(), 0))) > 0);
+      BOOST_CHECK(max(abs(jac_surf(Range::all(), 0))) > 0);
+    }
+  }
+
+  int surface_type, nstream, nmom, nlay;
+  boost::shared_ptr<LidortRtDriver> driver;
+  Array<double, 1> heights, sza, zen, azm;
+  ArrayAd<double, 1> od, ssa, surface;
+  ArrayAd<double, 3> pf;
+};
+
+// Round off: relative to the largest value of the compared array
+const double multi_view_tol = 1e-12;
+
+}
+
+BOOST_FIXTURE_TEST_SUITE(lidort_driver_multi_view, GlobalFixture)
+
+BOOST_AUTO_TEST_CASE(plane_parallel)
+{
+  MultiViewScene s(LAMBERTIAN);
+  s.driver->set_plane_parallel();
+  s.check(multi_view_tol);
+}
+
+BOOST_AUTO_TEST_CASE(pseudo_spherical)
+{
+  MultiViewScene s(LAMBERTIAN);
+  s.driver->set_pseudo_spherical();
+  s.check(multi_view_tol);
+}
+
+BOOST_AUTO_TEST_CASE(line_of_sight)
+{
+  MultiViewScene s(LAMBERTIAN);
+  s.driver->set_line_of_sight();
+  s.check(multi_view_tol);
+}
+
+BOOST_AUTO_TEST_CASE(coxmunk_pseudo_spherical)
+{
+  MultiViewScene s(COXMUNK);
+  s.driver->set_pseudo_spherical();
+  s.check(multi_view_tol);
+}
+
+// A multi-view call, then a single geometry call: it gives its own
+// geometry again
+BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
+{
+  MultiViewScene s(LAMBERTIAN);
+  s.driver->set_pseudo_spherical();
+  Array<double, 1> r1(s.driver->reflectance_calculate(s.heights, s.sza(0), s.azm(1), s.zen(1), s.surface_type,
+                      s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+  Array<double, 2> rmv(s.driver->reflectance_multi_view_calculate(s.heights, s.sza, s.azm, s.zen, s.surface_type,
+                      s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+  Array<double, 1> r2(s.driver->reflectance_calculate(s.heights, s.sza(0), s.azm(1), s.zen(1), s.surface_type,
+                      s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+  BOOST_CHECK_EQUAL(s.driver->number_geometry(), 1);
+  BOOST_CHECK(all(r1 == r2));
+  // One geometry through the multi-view call is the single geometry result
+  Array<double, 1> sza1(1), zen1(1), azm1(1);
+  sza1 = s.sza(0); zen1 = s.zen(1); azm1 = s.azm(1);
+  Array<double, 2> r3(s.driver->reflectance_multi_view_calculate(s.heights, sza1, azm1, zen1, s.surface_type,
+                      s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(r1, r3(0, Range::all()), multi_view_tol * max(abs(r1)));
+}
+
+// More than one solar zenith angle: each with every view
+BOOST_AUTO_TEST_CASE(two_solar_angles)
+{
+  if(Lidort_Pars::instance().maxbeams() < 2) {
+    BOOST_TEST_MESSAGE("LIDORT built with one solar zenith angle, skipping");
+    return;
+  }
+  MultiViewScene s(LAMBERTIAN);
+  s.driver->set_pseudo_spherical();
+  Array<double, 1> sza(2);
+  sza = 30.0, 60.0;
+  Array<double, 2> rmv(s.driver->reflectance_multi_view_calculate(s.heights, sza, s.azm, s.zen, s.surface_type,
+                       s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+  int nv = s.zen.rows();
+  BOOST_CHECK_EQUAL(rmv.rows(), 2 * nv);
+  for(int i = 0; i < 2; ++i)
+    for(int v = 0; v < nv; ++v) {
+      Array<double, 1> r(s.driver->reflectance_calculate(s.heights, sza(i), s.azm(v), s.zen(v), s.surface_type,
+                         s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(r, rmv(i * nv + v, Range::all()), multi_view_tol * max(abs(r)));
+    }
+}
+
+// LIDORT does not allow thermal emission with doublet geometry
+// True if the exception message contains the text, so a test cannot pass on some other exception
+static bool message_has(const std::exception& e, const char* text)
+{
+  return std::string(e.what()).find(text) != std::string::npos;
+}
+
+BOOST_AUTO_TEST_CASE(thermal_not_allowed)
+{
+  Array<double, 1> zen0(1);
+  zen0 = 35.0;
+  LidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false, false, true);
+  Array<double, 1> sza(1), zen(2), azm(2);
+  sza = 30.0; zen = 10.0, 20.0; azm = 0.0, 90.0;
+  BOOST_CHECK_EXCEPTION(d.setup_multi_view_geometry(sza, azm, zen), Exception,
+                        [](const Exception& e) { return message_has(e, "thermal emission"); });
+}
+
+// More geometries than LIDORT was built for
+BOOST_AUTO_TEST_CASE(too_many_views)
+{
+  MultiViewScene s(LAMBERTIAN);
+  Lidort_Pars p = Lidort_Pars::instance();
+  int n = std::min(p.max_user_streams(), p.max_user_relazms()) + 1;
+  Array<double, 1> zen(n), azm(n);
+  zen = 10.0; azm = 0.0;
+  BOOST_CHECK_EXCEPTION(s.driver->setup_multi_view_geometry(s.sza, azm, zen), Exception,
+                        [](const Exception& e) { return message_has(e, "compiled to allow"); });
+}
+
+BOOST_AUTO_TEST_SUITE_END()

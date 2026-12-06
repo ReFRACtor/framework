@@ -1,9 +1,9 @@
-# Several viewing geometries in one VLIDORT call
+# Several viewing geometries in one call (VLIDORT, LIDORT, 2stream)
 
 `SpurrRt` can compute the Stokes vector, and with `stokes_and_jacobian_multi_view_single_wn` its Jacobian, for many
 viewing geometries that share one atmosphere and surface in a single VLIDORT call. This is faster than one call per
-geometry because VLIDORT solves the atmosphere once and applies it to every view. It is available for `VlidortRt`;
-`LidortRt` and `TwostreamRt` still compute one geometry per call.
+geometry because the atmosphere is solved once and applied to every view. It is available for `VlidortRt`, `LidortRt`
+and `TwostreamRt`. The text below describes VLIDORT; the sections "LIDORT" and "2stream" at the end give the differences.
 
 ## Calling it
 
@@ -55,3 +55,48 @@ above is what remains; where it comes from is not analysed.
 Observation-geometry mode (`N_USER_OBSGEOMS`, up to `MAX_USER_OBSGEOMS` = 8) is not used by the framework and needs the
 solar and view limits to be at least that large.
 
+
+## LIDORT
+
+`LidortRt` has the same two methods with the same arguments and result shapes (`number_stokes()` is 1). It uses LIDORT's
+doublet geometry mode, as VLIDORT does, so the geometry order, the Fourier-convergence note and the rule that thermal
+emission raises an exception are the same. The compile-time sizes are CMake options, set at configure time; changing one
+rebuilds the Fortran interface objects as for VLIDORT:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `LIDORT_MAXBEAMS` | 4 | solar zenith angles per call |
+| `LIDORT_MAX_USER_STREAMS` | 4 | viewing zenith angles |
+| `LIDORT_MAX_USER_RELAZMS` | 3 | relative azimuths |
+
+The number of geometries one call can hold is the smaller of `LIDORT_MAX_USER_STREAMS` and `LIDORT_MAX_USER_RELAZMS`
+(views) times `LIDORT_MAXBEAMS` (solar angles). A call with more raises an exception. Setting all three large
+fails to link because the static data exceeds 2 GB (16 x 16 x 16 fails; 8 x 8 x 8 and 1 x 24 x 24 link).
+
+Larger limits slow single-geometry calls much more than in VLIDORT. Measured for 15 single calls at one band (Release, one
+core), relative to the defaults:
+
+| Limits (solar x views x azimuths) | LIDORT, no Jacobian | LIDORT, Jacobian | 2stream, no Jacobian | 2stream, Jacobian |
+|---|---|---|---|---|
+| 4 x 4 x 3 (default) | 1.00 | 1.00 | 1.00 | 1.00 |
+| 1 x 8 x 8 | 1.13 | 1.04 | 1.03 | 0.83 |
+| 1 x 16 x 16 | 4.7 | 2.2 | 1.8 | 0.96 |
+| 1 x 24 x 24 | 9.8 | 3.6 | 3.9 | 1.4 |
+
+The defaults are unchanged, so single-view users see no difference. A build that needs many views per call should set the
+limits to what it uses, not larger. With 15 views at 1 x 24 x 24 one LIDORT multi-view call is about 14 times faster than
+15 single calls without a Jacobian and 12.6 times faster with one.
+
+## 2stream
+
+`TwostreamRt` uses 2stream's observation-geometry mode: each (solar zenith, view zenith, relative azimuth) triplet is its
+own beam, so there is less sharing between geometries than in the doublet modes. Arguments and result shapes are as above,
+with the geometry order solar angle slowest. 2stream has no size module of its own; `TwostreamRtDriver` takes its sizes from
+the LIDORT options above, so the limits are LIDORT's. The number of geometries is at most the smallest of
+`LIDORT_MAXBEAMS`, `LIDORT_MAX_USER_STREAMS`, `LIDORT_MAX_USER_RELAZMS` and 8 (`MAX_USER_OBSGEOMS`); a call with more
+raises an exception. Thermal emission raises an exception. `MAX_USER_OBSGEOMS` stays 8 even if the LIDORT limits are set
+larger, so the count of geometries never exceeds 8.
+
+A 2stream call is cheap (about 0.3 ms per geometry), so the saving is smaller. With 8 views at 8 x 8 x 8, one multi-view
+call is 5.2 to 5.6 times faster than 8 single calls without a Jacobian and 2.0 to 2.2 times faster with one. Values and
+Jacobians agree with single calls to about 4e-15 relative. Single-call cost at larger limits is in the table above.

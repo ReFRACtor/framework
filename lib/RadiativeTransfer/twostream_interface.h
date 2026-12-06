@@ -181,10 +181,22 @@ public:
     return nbeams_;
   }
 
+  // MANUAL CHANGE: the Fortran changes this value in observation geometry mode,
+  // the drivers restore it for a single geometry
+  void nbeams(const int& nbeams_in) {
+    nbeams_ = nbeams_in;
+  }
+
   
 
   const int& n_user_streams() const {
     return n_user_streams_;
+  }
+
+  // MANUAL CHANGE: the Fortran changes this value in observation geometry mode,
+  // the drivers restore it for a single geometry
+  void n_user_streams(const int& n_user_streams_in) {
+    n_user_streams_ = n_user_streams_in;
   }
 
   
@@ -993,6 +1005,12 @@ public:
     return n_user_streams_;
   }
 
+  // MANUAL CHANGE: the Fortran changes this value in observation geometry mode,
+  // the drivers restore it for a single geometry
+  void n_user_streams(const int& n_user_streams_in) {
+    n_user_streams_ = n_user_streams_in;
+  }
+
   
 
   const blitz::Array<double, 1>& user_angles() const {
@@ -1007,6 +1025,12 @@ public:
 
   const int& n_user_relazms() const {
     return n_user_relazms_;
+  }
+
+  // MANUAL CHANGE: the Fortran changes this value in observation geometry mode,
+  // the drivers restore it for a single geometry
+  void n_user_relazms(const int& n_user_relazms_in) {
+    n_user_relazms_ = n_user_relazms_in;
   }
 
   
@@ -1033,6 +1057,12 @@ public:
 
   const int& nbeams() const {
     return nbeams_;
+  }
+
+  // MANUAL CHANGE: the Fortran changes this value in observation geometry mode,
+  // the drivers restore it for a single geometry
+  void nbeams(const int& nbeams_in) {
+    nbeams_ = nbeams_in;
   }
 
   

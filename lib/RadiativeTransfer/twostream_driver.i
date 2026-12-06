@@ -16,6 +16,9 @@ public:
   virtual ~TwostreamBrdfDriver();
 
   virtual void setup_geometry(double sza, double azm, double zen);
+  virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
+                                         const blitz::Array<double, 1>& azm,
+                                         const blitz::Array<double, 1>& zen);
 
   %python_attribute(n_brdf_kernels,int)
   %python_attribute(n_kernel_factor_wfs,int)
@@ -34,6 +37,11 @@ public:
 
   void setup_height_grid(const blitz::Array<double, 1>& height_grid);
   void setup_geometry(double sza, double azm, double zen);
+  virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
+                                         const blitz::Array<double, 1>& azm,
+                                         const blitz::Array<double, 1>& zen);
+  %python_attribute(number_geometry, virtual int)
+  virtual const blitz::Array<double, 2> get_multi_view_intensity() const;
   void setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1> atmosphere_bb);
   void setup_optical_inputs(const blitz::Array<double, 1>& od, 
                             const blitz::Array<double, 1>& ssa,
