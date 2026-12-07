@@ -19,6 +19,11 @@ undecided, yes, no, not applicable.
 | 7 | `CostMinimizerGSL::solve()` (`cost_minimizer_gsl.cc:97`) allocates the minimizer with `gsl_multimin_fminimizer_alloc` and never frees it (no `gsl_multimin_fminimizer_free` anywhere in `lib/`): every solve leaks it (LeakSanitizer: 11,608 bytes in 364 allocations over the suite) | The ASan build: `unit/cost_minimizer_gsl` fails at exit with the leak report | FT0, the sanitizer run (2026-12-06) | open (F0 step 9) | | undecided |
 | 8 | Test bug: `state_mapping_at_indexes_test.cc:57-58` (`flags`) assigns 10 values to an `Array<bool, 1>` of size 5: a heap buffer overflow in Blitz's list initializer; in normal builds it writes past the array silently, so the test runs on what it overwrote | The ASan build: `unit/state_mapping_at_indexes` (heap-buffer-overflow, `listinit.h:58`) | FT0, the sanitizer run (2026-12-06) | open (F0 step 9) | | not applicable (test) |
 | 9 | Test bug: `twostream_interface_test.cc` (`twostream_l_master`) makes `lambertian_kernel_flag` with 4 elements and sets only element 0 (line 206); the other three are read uninitialized (UBSan: "load of value 190, which is not a valid value for type 'bool'", reached from line 240) | The ASan/UBSan build: `unit/twostream_interface` | FT0, the sanitizer run (2026-12-06) | open (F0 step 9) | | not applicable (test) |
+| 10 | The long and really long cases of `lsi_rt` fail against their expected values the first time they are run (2026-12-06): `err_est` 2.4e-6 against a tolerance of 1e-7 (`lsi_rt_test.cc:42`); `stokes` and `stokes_and_jacobian` 1.7e-8 against 1e-8 (lines 120, 158). Never run before (skipped unless `L2_FP_LONG_CHECK`/`L2_FP_REALLY_LONG_CHECK`), so the expected values may be stale rather than the code wrong: to be told apart (FT2/F0 step 9) | `L2_FP_REALLY_LONG_CHECK=1 ctest -R unit/lsi_rt` | FT0, the first long run | open | | undecided |
+| 11 | The long cases of `connor_cost_function` (`all_pixels`, `serialization`) fail: residual off by 1.2e14 against a tolerance of 1e12 (about 1e-4 relative; `connor_cost_function_test.cc:44`), jacobian 2.6e21 against 1e20 (line 48). Same question as 10 | `L2_FP_LONG_CHECK=1 ctest -R unit/connor_cost_function` | FT0, the first long run | open | | undecided |
+| 12 | The long case `standard_forward_model/radiance_and_jacobian` fails: jacobian off by 0.062 against 1e-5 (`standard_forward_model_test.cc:146`). Same question as 10 | `L2_FP_LONG_CHECK=1 ctest -R unit/standard_forward_model` | FT0, the first long run | open | | undecided |
+| 13 | Test robustness: `expandvars_test/basic` builds a `std::string` from `getenv("abs_top_srcdir")`, so without that variable it fails with "basic_string: construction from null is not valid" instead of skipping by name (it passes under ctest, which sets it) | `test_all --run_test=expandvars_test` without `abs_top_srcdir` | FT0, the files-written run | open | | not applicable (test) |
+| 14 | A test that can't fail: `error_analysis/basic` (`error_analysis_test.cc:12`) wraps its whole body in `if (false) {`, so it only builds the fixture (5 s) and checks nothing. Last change 2022-01-26 ("Relax some unit test tolerance ...") | read the test | FT0, reading the long run's logs | open (FT2: fix or delete) | | not applicable (test) |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -359,3 +364,41 @@ for the RT packages' `.mod` files), the lock copied back, the same clean build a
 * Adopted: `env/linux` is the default on python 3.14; `env/minimums` keeps python 3.13. `pixi-env-release` and
   `build-release` are still the old lock (python 3.13): recreated when next needed (`make recreate-env
   BUILD_TYPE=Release`); likewise the asan, coverage and multiview environments.
+
+## 2026-12-06: the per-suite timing and warning baselines (FT0)
+
+From the junit files already recorded (no new run).
+
+* **Timing** (wall time per suite, ctest `-j 12`, frenchpeas): Release 212 suites, 593 s summed, 59 s wall
+  (`before/release-unit.xml`); Debug (python 3.14) 213 suites, 1,097 s summed, about 130 s wall
+  (`py314/debug-unit.xml`). Ten suites are half the time in Release and 57% in Debug: `first_order_rt_lambertian`
+  (57 s Release, 131 s Debug), `first_order_rt_coxmunk_plus_lambertian` (33, 82), `pca_rt` (51, 78),
+  `first_order_rt_coxmunk` (29, 72), `l_rad_rt_lambertian` (31, 62), `atmosphere_standard` (13, 52),
+  `l_rad_rt_coxmunk` (24, 46), `absorber_absco` (19, 45), `twostream_driver` (29, 32), `optical_properties` (27 Debug);
+  123 of 213 Debug suites take under a second. The RT suites dominate, as the plan expected for the serialized
+  configuration fixtures (30 test files load one per case). Under ASan the same suites took 2 hours (the
+  sanitizer entry above). Not optimized now; FT3 adds to these suites, so their fixture cost is worth a look then.
+* **Warnings** (Debug, clean build, python 3.14, the same in minimums): 5,411 `warning:` lines. By flag:
+  `-Wignored-qualifiers` 5,024 (all from the generated `spurr_interface_types.h` 2,697, `lidort_interface_types.h`
+  1,472, `vlidort_interface_types.h` 855: F1 step 2a regenerates them), `-Woverloaded-virtual=` 75 (54 in
+  `lib/Interface/problem_state.h`, 9 `spectrum_effect_imp_base.h`, 8 `spectrum_effect.h`, 2 `cost_func_state.h`),
+  `-Wcast-function-type` 5 (the SWIG wrapper `swig_stdPYTHON_wrap.cxx`), `-Wheader-guard` 2
+  (`boost_rational_serialize_support.h`), `-Wsign-compare` 1 (`swig_rules/lib/swig_to_python.h`), and 292
+  doxygen lines (`DOT_MULTI_TARGETS` obsolete in `swig_rules/doxygen_single.cfg`). Release: 304, nearly all the
+  doxygen ones, since the warning flags come with `DEBUG_CXXFLAGS` (F1 step 3). This is the baseline F1 step 3's
+  `check_all.sh` compares against; counted by line, as each warning is reported once per including file.
+
+## 2026-12-06: the long tests and the files tests write (FT0's last runs)
+
+`../framework-build/logs/long_files.sh`, in `build-debug` (python 3.14); logs `logs/long_files/`.
+
+* **`L2_FP_LONG_CHECK`** (21 min): 210 of 213; **`L2_FP_REALLY_LONG_CHECK`** (20 min): 210 of 213. These cases had
+  never run. The same three suites fail in both: bugs 10 (`lsi_rt`), 11 (`connor_cost_function`), 12
+  (`standard_forward_model`), all as numbers past their tolerance, none a crash. Expected skips written:
+  `test/unit/expected_skips/L2_FP_LONG_CHECK.txt` (20), `L2_FP_REALLY_LONG_CHECK.txt` (17). With
+  `L2_FP_TIMING_CHECK.txt` (29, bug 5's case fails there) every configuration now has its file.
+* **Files tests write** (each suite once in its own empty directory, 12 at a time): four files left behind,
+  `absorber_absco.xml`, `test.txt` (`lidort_driver_lambertian_solar`), `test_compress.txt.gz` and
+  `test_uncompress.txt` (`fstream_compress`): now `add_file_to_cleanup`, checked (nothing left). No two suites write
+  the same name, so per case run directories (geocal's) aren't needed. One suite failed only in this form: bug 13.
+* Bug 14 (a test that can't fail) found reading these logs.

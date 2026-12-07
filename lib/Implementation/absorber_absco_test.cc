@@ -123,6 +123,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   
   AbsorberAbsco& a = dynamic_cast<AbsorberAbsco&>(*config_absorber);
   serialize_write("absorber_absco.xml", config_absorber);
+  add_file_to_cleanup("absorber_absco.xml");
   std::string d = serialize_write_string(config_absorber);
   if(false)
     std::cerr << d;

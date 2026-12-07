@@ -99,6 +99,7 @@ BOOST_AUTO_TEST_CASE(solar_sources)
   Fixture1 t;
   t.run_test(t.lidort_driver);
   t.lidort_driver->lidort_brdf_interface()->write_fortran_file("test.txt");
+  add_file_to_cleanup("test.txt");
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

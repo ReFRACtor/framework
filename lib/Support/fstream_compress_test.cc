@@ -7,6 +7,8 @@ BOOST_FIXTURE_TEST_SUITE(fstream_compress, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   {
+    add_file_to_cleanup("test_uncompress.txt");
+    add_file_to_cleanup("test_compress.txt.gz");
     OstreamCompress of("test_uncompress.txt");
     OstreamCompress of2("test_compress.txt.gz");
     of << "1 2 3 4\n";
