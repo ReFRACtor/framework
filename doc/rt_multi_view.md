@@ -1,4 +1,4 @@
-# Several viewing geometries in one call (VLIDORT, LIDORT, 2stream)
+# Several viewing geometries in one call, and changing geometry (VLIDORT, LIDORT, 2stream)
 
 `SpurrRt` can compute the Stokes vector, and with `stokes_and_jacobian_multi_view_single_wn` its Jacobian, for many
 viewing geometries that share one atmosphere and surface in a single VLIDORT call. This is faster than one call per
@@ -100,3 +100,32 @@ larger, so the count of geometries never exceeds 8.
 A 2stream call is cheap (about 0.3 ms per geometry), so the saving is smaller. With 8 views at 8 x 8 x 8, one multi-view
 call is 5.2 to 5.6 times faster than 8 single calls without a Jacobian and 2.0 to 2.2 times faster with one. Values and
 Jacobians agree with single calls to about 4e-15 relative. Single-call cost at larger limits is in the table above.
+
+## Geometry given in the call
+
+`SpurrRt` (so `VlidortRt`, `LidortRt` and `TwostreamRt`) can take the geometry of a call in two ways.
+
+The constructor with `Sza`, `Zen` and `Azm` arrays sets a *default geometry*, one set of angles per spectrometer. These
+arrays are indexed by `spec_index`. `stokes_single_wn(wn, spec_index)` and `stokes_and_jacobian_single_wn(wn, spec_index)`
+use the default geometry of that spectrometer, as before.
+
+A caller that processes many targets, each with its own geometry and atmosphere, gives the geometry in the call instead and
+keeps one RT object:
+
+    rt.stokes_single_wn_with_geometry(wn, spec_index, sza, zen, azm)
+    rt.stokes_and_jacobian_single_wn_with_geometry(wn, spec_index, sza, zen, azm)
+
+Here the angles do not depend on `spec_index`; `spec_index` only picks the atmosphere and surface. The angles are in
+degrees with the constructor's ranges (solar and view zenith 0 to 90, azimuth 0 to 360); an angle out of range raises an
+exception. The result equals that of an object built with those angles, and does not depend on the order of the targets.
+The geometry set-up is redone only when the angles differ from those of the previous call, so the wavenumbers of one target
+share it; the layer heights, optical properties and surface set-up do not depend on the angles. The default geometry is not
+changed by these calls.
+
+An object for this use does not need a default geometry. The constructors without the `Sza`, `Zen` and `Azm` arguments
+(for example `LidortRt(atm, stokes_coef, pure_nadir, number_streams, number_moments, do_multi_scatt_only)`) build one that
+has none: `stokes_single_wn` and `stokes_and_jacobian_single_wn` without angles raise an exception on it, and the calls
+above, and the multi-view calls, work.
+
+Only this object is affected: a wrapper that holds its own angles, such as `LRadRt` or `PCARt`, does not see the angles
+given here.

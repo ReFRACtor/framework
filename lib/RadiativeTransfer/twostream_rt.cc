@@ -95,6 +95,14 @@ TwostreamRt::TwostreamRt(const boost::shared_ptr<RtAtmosphere>& Atm,
               << "# do_fullquadrature:\n" << do_fullquadrature << "\n";
 }
 
+TwostreamRt::TwostreamRt(const boost::shared_ptr<RtAtmosphere>& Atm,
+                         const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+                         bool do_fullquadrature, bool do_solar, bool do_thermal)
+: SpurrRt(Atm, Stokes_coef, do_solar, do_thermal)
+{   
+  rt_driver_.reset(new TwostreamRtDriver(atm->number_layer(), surface_type(), do_fullquadrature, do_solar_sources, do_thermal_emission));
+}
+
 //-----------------------------------------------------------------------
 /// Print to a stream.
 //-----------------------------------------------------------------------

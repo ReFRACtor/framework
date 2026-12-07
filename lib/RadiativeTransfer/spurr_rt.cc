@@ -74,7 +74,7 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
   do_solar_sources(do_solar), do_thermal_emission(do_thermal),
   ground_(Atm->ground()),
   sza(Sza.copy()), zen(Zen.copy()), azm(Azm.copy()),
-  alt_spec_index_cache(-1), geo_spec_index_cache(-1)
+  alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0), geo_azm(0)
 {
   if(sza.rows() != number_spectrometer() ||
      zen.rows() != number_spectrometer() ||
@@ -88,6 +88,38 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
 
   // Watch atmosphere for changes, so we clear cache if needed.
   atm->add_observer(*this);
+}
+
+//-----------------------------------------------------------------------
+/// Constructor without default geometry. The calls then have to give the
+/// geometry, with stokes_single_wn_with_geometry.
+///
+/// \param Atm The atmpsphere to use
+/// \param Stokes_coef The Stokes coefficients.
+//-----------------------------------------------------------------------
+
+SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
+                 const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+                 const bool do_solar,
+                 const bool do_thermal)
+: RadiativeTransferSingleWn(Stokes_coef, Atm),
+  do_solar_sources(do_solar), do_thermal_emission(do_thermal),
+  ground_(Atm->ground()),
+  sza(0), zen(0), azm(0),
+  alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0), geo_azm(0)
+{
+  atm->add_observer(*this);
+}
+
+//-----------------------------------------------------------------------
+/// The calls without a geometry use the default geometry of the
+/// constructor, which an object built without one does not have.
+//-----------------------------------------------------------------------
+
+void SpurrRt::check_default_geometry() const
+{
+  if(sza.rows() == 0)
+    throw Exception("This RT object was built without a geometry; use stokes_single_wn_with_geometry (or the multi view calls)");
 }
 
 //-----------------------------------------------------------------------
@@ -110,26 +142,58 @@ void SpurrRt::update_altitude(int spec_index) const
 }
 
 //-----------------------------------------------------------------------
-/// Update the geometry if necessary, only needs to change when 
-/// spectrometer index changes
+/// Range check of a geometry in degrees, as for the constructor.
 //-----------------------------------------------------------------------
 
-void SpurrRt::update_geometry(int spec_index) const
+void SpurrRt::check_geometry(double Sza, double Zen, double Azm)
 {
-  if(spec_index == geo_spec_index_cache)
-    return;
-  geo_spec_index_cache = spec_index;
+  range_check(Sza, 0.0, 90.0);
+  range_check(Azm, 0.0, 360.0);
+  range_check(Zen, 0.0, 90.0);
+}
 
-  rt_driver_->brdf_driver()->setup_geometry(sza(spec_index), azm(spec_index), zen(spec_index));
-  rt_driver_->setup_geometry(sza(spec_index), azm(spec_index), zen(spec_index));
+//-----------------------------------------------------------------------
+/// Update the geometry if necessary. It only needs to be set in the
+/// drivers when the angles change (or after a change of atmosphere or a
+/// multi-view call left other geometry in them), so the wavenumbers of one
+/// target share one set up.
+//-----------------------------------------------------------------------
+
+void SpurrRt::update_geometry(double Sza, double Zen, double Azm) const
+{
+  if(geo_valid && Sza == geo_sza && Zen == geo_zen && Azm == geo_azm)
+    return;
+
+  // Mark the geometry as set only once the drivers accepted it, so a
+  // geometry they refuse is tried again by the next call
+  geo_valid = false;
+  rt_driver_->brdf_driver()->setup_geometry(Sza, Azm, Zen);
+  rt_driver_->setup_geometry(Sza, Azm, Zen);
+  geo_sza = Sza;
+  geo_zen = Zen;
+  geo_azm = Azm;
+  geo_valid = true;
   if(dump_data)
-    std::cout << "# Geometry:\n" << sza(spec_index) << "\n"
-              << azm(spec_index) << "\n"
-              << zen(spec_index) << "\n";
+    std::cout << "# Geometry:\n" << Sza << "\n"
+              << Azm << "\n"
+              << Zen << "\n";
 }
 
 // See base class for description of this
 Array<double,1> SpurrRt::stokes_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+{
+  check_default_geometry();
+  return stokes_geometry(Wn, Spec_index, sza(Spec_index), zen(Spec_index), azm(Spec_index), Opt_prop);
+}
+
+// See header for description of this
+Array<double,1> SpurrRt::stokes_single_wn_with_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+{
+  check_geometry(Sza, Zen, Azm);
+  return stokes_geometry(Wn, Spec_index, Sza, Zen, Azm, Opt_prop);
+}
+
+Array<double,1> SpurrRt::stokes_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   // Obtain Wn and Spec_index dependent inputs
   Range ra(Range::all());
@@ -153,7 +217,7 @@ Array<double,1> SpurrRt::stokes_single_wn(double Wn, int Spec_index, const boost
   update_altitude(Spec_index);
 
   // Update geometry if necessary
-  update_geometry(Spec_index);
+  update_geometry(Sza, Zen, Azm);
 
   // Updae thermal emission inputs if enabled
   if(do_thermal_emission) {
@@ -192,6 +256,19 @@ Array<double,1> SpurrRt::stokes_single_wn(double Wn, int Spec_index, const boost
 // See base class for description of this
 ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
+  check_default_geometry();
+  return stokes_and_jacobian_geometry(Wn, Spec_index, sza(Spec_index), zen(Spec_index), azm(Spec_index), Opt_prop);
+}
+
+// See header for description of this
+ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn_with_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+{
+  check_geometry(Sza, Zen, Azm);
+  return stokes_and_jacobian_geometry(Wn, Spec_index, Sza, Zen, Azm, Opt_prop);
+}
+
+ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+{
 
   // Obtain Wn and Spec_index dependent inputs
   Range ra(Range::all());
@@ -217,7 +294,7 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn(double Wn, int Spec_in
   update_altitude(Spec_index);
 
   // Update geometry if necessary
-  update_geometry(Spec_index);
+  update_geometry(Sza, Zen, Azm);
 
   // Updae thermal emission inputs if enabled
   AutoDerivative<double> surface_bb;
@@ -353,8 +430,8 @@ ArrayAd<double, 1> SpurrRt::state_vector_jacobian
 }
 
 //-----------------------------------------------------------------------
-/// Set up a multi-view geometry for one call. The single geometry of a
-/// spectrometer is set again by the next update_geometry.
+/// Set up a multi-view geometry for one call. The single geometry is
+/// set again by the next update_geometry.
 //-----------------------------------------------------------------------
 
 void SpurrRt::update_multi_view_geometry(const Array<double, 1>& Sza,
@@ -369,7 +446,7 @@ void SpurrRt::update_multi_view_geometry(const Array<double, 1>& Sza,
     range_check(Zen(i), 0.0, 90.0);
     range_check(Azm(i), 0.0, 360.0);
   }
-  geo_spec_index_cache = -1;
+  geo_valid = false;
   rt_driver_->setup_multi_view_geometry(Sza, Azm, Zen);
 }
 

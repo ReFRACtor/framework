@@ -25,6 +25,13 @@ public:
           const blitz::Array<double, 1>& Azm,
           bool do_solar = true,
           bool do_thermal = false);
+
+  // Without default geometry: every call has to give its geometry, with
+  // stokes_single_wn_with_geometry.
+  SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
+          const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+          bool do_solar = true,
+          bool do_thermal = false);
   
   //-----------------------------------------------------------------------
   /// For performance, we cache some data as we calculate it. This
@@ -34,7 +41,7 @@ public:
   virtual void notify_update(const RtAtmosphere& atm)
   {
     alt_spec_index_cache = -1;
-    geo_spec_index_cache = -1;
+    geo_valid = false;
     rt_driver_->notify_update(atm);
   }
 
@@ -60,6 +67,32 @@ public:
 
   virtual blitz::Array<double, 1> stokes_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
   virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+
+  //-----------------------------------------------------------------------
+  /// As stokes_single_wn, with the geometry given in the call instead of
+  /// the default geometry of the constructor (which is indexed by
+  /// spectrometer; the angles here are not): solar zenith, viewing zenith
+  /// and relative azimuth in degrees, with the constructor's ranges. The atmosphere and
+  /// surface are those of Spec_index. This is for a caller that processes
+  /// many targets with one RT object, each with its own geometry and
+  /// atmosphere. The geometry set up is redone only when the angles differ
+  /// from those of the last call, so the wavenumbers of one target share
+  /// it. The default geometry of the constructor is not changed, and an
+  /// object built without one can only be used through these calls.
+  //-----------------------------------------------------------------------
+
+  virtual blitz::Array<double, 1> stokes_single_wn_with_geometry
+  (double Wn, int Spec_index, double Sza, double Zen, double Azm,
+   const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+
+  //-----------------------------------------------------------------------
+  /// As stokes_single_wn_with_geometry, with the Jacobian with
+  /// respect to the state vector.
+  //-----------------------------------------------------------------------
+
+  virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn_with_geometry
+  (double Wn, int Spec_index, double Sza, double Zen, double Azm,
+   const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
 
   //-----------------------------------------------------------------------
   /// Stokes values for several viewing geometries that share the
@@ -133,10 +166,22 @@ protected:
 
   boost::shared_ptr<SpurrRtDriver> rt_driver_;
   
-  // Last index we updates the altitude/geometry for.
-  mutable int alt_spec_index_cache, geo_spec_index_cache;
+  // Last index we updated the altitude for. The last geometry (degrees)
+  // set in the drivers is kept too; geo_valid is false when it has to be
+  // set again.
+  mutable int alt_spec_index_cache;
+  mutable bool geo_valid;
+  mutable double geo_sza, geo_zen, geo_azm;
   virtual void update_altitude(int spec_index) const;
-  virtual void update_geometry(int spec_index) const;
+  virtual void update_geometry(double Sza, double Zen, double Azm) const;
+  static void check_geometry(double Sza, double Zen, double Azm);
+  void check_default_geometry() const;
+  blitz::Array<double, 1> stokes_geometry
+  (double Wn, int Spec_index, double Sza, double Zen, double Azm,
+   const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
+  ArrayAd<double, 1> stokes_and_jacobian_geometry
+  (double Wn, int Spec_index, double Sza, double Zen, double Azm,
+   const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
   void update_multi_view_geometry(const blitz::Array<double, 1>& Sza,
                                   const blitz::Array<double, 1>& Zen,
                                   const blitz::Array<double, 1>& Azm) const;
@@ -151,7 +196,7 @@ protected:
    bool do_surface_pd,
    const AutoDerivative<double>& surface_bb,
    const ArrayAd<double, 1>& atmos_bb) const;
-  SpurrRt() : alt_spec_index_cache(-1), geo_spec_index_cache(-1) {}
+  SpurrRt() : alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0), geo_azm(0) {}
 private:
   friend class boost::serialization::access;
   template<class Archive>

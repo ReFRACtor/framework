@@ -471,3 +471,65 @@ BOOST_AUTO_TEST_CASE(pseudo_spherical)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+//=======================================================================
+// The geometry given in the call. The result equals that of an object
+// built with those angles, with and without Jacobians, does not depend on
+// the order of the targets, and leaves the geometry of the constructor
+// alone.
+//=======================================================================
+
+BOOST_FIXTURE_TEST_SUITE(lidort_rt_call_geometry, LidortLambertianFixture)
+
+BOOST_AUTO_TEST_CASE(call_geometry)
+{
+  FeDisableException disable_fp;
+  double wn = wn_arr(0);
+  int spec = 0;
+  boost::shared_ptr<LidortRt> rt = multi_view_rt(*this, false, 45.0, 19.0, 82.5);
+  // Reference: one object per geometry
+  boost::shared_ptr<LidortRt> rt_a = multi_view_rt(*this, false, 45.0, 19.0, 82.5);
+  boost::shared_ptr<LidortRt> rt_b = multi_view_rt(*this, false, 30.0, 40.0, 150.0);
+  Array<double, 1> v_a(rt_a->stokes_single_wn(wn, spec));
+  ArrayAd<double, 1> j_a(rt_a->stokes_and_jacobian_single_wn(wn, spec));
+  Array<double, 1> v_b(rt_b->stokes_single_wn(wn, spec));
+  ArrayAd<double, 1> j_b(rt_b->stokes_and_jacobian_single_wn(wn, spec));
+  BOOST_CHECK(max(abs(v_a - v_b)) > 1e-3 * max(abs(v_a)));
+
+  // Targets A, B, A, B, B with the geometry in the call
+  for(int k = 0; k < 5; ++k) {
+    bool is_a = (k == 0 || k == 2);
+    Array<double, 1>& v = is_a ? v_a : v_b;
+    ArrayAd<double, 1>& j = is_a ? j_a : j_b;
+    double sza = is_a ? 45.0 : 30.0, zen = is_a ? 19.0 : 40.0, azm = is_a ? 82.5 : 150.0;
+    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza, zen, azm) == v));
+    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, sza, zen, azm));
+    BOOST_CHECK(all(jc.value() == j.value()));
+    BOOST_CHECK(all(jc.jacobian() == j.jacobian()));
+  }
+
+  // The geometry of the constructor is still used by the other methods,
+  // also straight after a call with another geometry
+  BOOST_CHECK(all(rt->stokes_single_wn(wn, spec) == v_a));
+  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
+  ArrayAd<double, 1> j_c(rt->stokes_and_jacobian_single_wn(wn, spec));
+  BOOST_CHECK(all(j_c.value() == j_a.value()));
+  BOOST_CHECK(all(j_c.jacobian() == j_a.jacobian()));
+
+  // An object built without a geometry gives the same with the geometry in
+  // the call, and refuses the calls that have no geometry
+  boost::shared_ptr<LidortRt> rt0(new LidortRt(config_atmosphere, stokes_coefs, false, 8, 16, false));
+  rt0->rt_driver()->lidort_interface()->lidort_fixin().cont().ts_fourier_accuracy(0.0);
+  BOOST_CHECK(all(rt0->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  BOOST_CHECK(all(rt0->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
+  BOOST_CHECK_THROW(rt0->stokes_single_wn(wn, spec), Exception);
+  BOOST_CHECK_THROW(rt0->stokes_and_jacobian_single_wn(wn, spec), Exception);
+
+  // Bad angles are refused, and the next call is not affected
+  BOOST_CHECK_THROW(rt->stokes_single_wn_with_geometry(wn, spec, 95.0, 19.0, 82.5), Exception);
+  BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, 45.0, 19.0, 400.0), Exception);
+  BOOST_CHECK_THROW(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, -1.0, 82.5), Exception);
+  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+}
+
+BOOST_AUTO_TEST_SUITE_END()
