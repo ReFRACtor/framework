@@ -334,3 +334,28 @@ python run) and `script/coverage_summary.py`. Numbers and tables: **`ft1_coverag
   header and name; `make -C env configure ENV_NAME=minimums` gives `pixi-env-debug-minimums`. Its lock is byte for
   byte the one `pixi-env-debug` was just recreated from, so the run above is the minimums baseline; the
   environment is built when a minimums check is next needed. `env/linux` moves to python 3.14 next.
+
+## 2026-12-06: `env/linux` to the newest packages (python 3.14), against `env/minimums`
+
+`../framework-build/logs/py314.sh`: the minimums Debug build first (`make configure ENV_NAME=minimums`:
+`pixi-env-debug-minimums`, `build-debug-minimums`, kept as the previous environment), then `pixi-env-debug`
+recreated unlocked from the new manifest (python `3.14.*`, `exclude-newer` 2026-11-29, Boost unpinned; gcc 16 kept
+for the RT packages' `.mod` files), the lock copied back, the same clean build and tests. Logs `logs/minimums/`,
+`logs/py314/`.
+
+* **What changed** (`pixi list` before and after, 275 packages, 38 changed, `pkgconf` gone): **python 3.13.18 to
+  3.14.10** (with `libpython`, `python_abi`, `python-gil`); `cmake` 4.5.0 to 4.5.1; the rest are packages framework
+  doesn't call (aws, qt6/pyside6, libpq 18 to 19, openldap, lxml, fonttools, ruff, coverage, llvm 23.1.5 to 23.1.6,
+  certificates). **Unchanged: Boost 1.92 (still the newest on conda-forge), GSL, HDF5, Blitz, Eigen, OpenBLAS,
+  gcc/gfortran 16, numpy, scipy, h5py, netCDF4, swig.** So the release-notes reading of the procedure
+  (`env_update_third_party_checks.md` step 2) is python 3.14's alone.
+* **Python 3.14 for framework**: `multiprocessing` defaults to `forkserver`; framework's python has no
+  `multiprocessing`, `concurrent.futures` or `fork` (grep of `python/`, `bin/`, `support/`). refractor-muses does
+  (`refractor_retrieve.py:213`, a `Process` given the retrieval object): added to §9 for refractor-muses.
+* **Results, the same in both** (py314 against minimums, test by test): cases 644 passed, 34 skipped; ctest 205 + 8;
+  python 120 passed, 17 skipped, the same 4 warnings; the skip check green; 5,411 warning lines in each build.
+  At FT0 only test results exist to compare between environments (no outputs are compared yet: the numerical
+  baselines are F0 step 8).
+* Adopted: `env/linux` is the default on python 3.14; `env/minimums` keeps python 3.13. `pixi-env-release` and
+  `build-release` are still the old lock (python 3.13): recreated when next needed (`make recreate-env
+  BUILD_TYPE=Release`); likewise the asan, coverage and multiview environments.

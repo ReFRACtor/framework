@@ -4,17 +4,17 @@
 # fights the conda refractor-framework package that refractor-muses pulls in
 # there. See ../README.md; created with "make -C env create-env".
 #
-# The pins below are what the RT packages in the supplement's channel were
-# built with (refractor-build-supplement muses-package/variants.yaml): the
-# Fortran .mod files of lidort and vlidort need the same gfortran major
-# version, and python is held at the plan's minimum (3.13), so the locked
-# environment is the minimums build (modernization_plan.md section 2).
+# The default environment, on the newest packages (modernization_plan.md
+# section 2); the oldest supported versions are env/minimums/ (python 3.13,
+# Boost 1.92). gcc/gfortran stay at 16: the Fortran .mod files of the
+# supplement's lidort and vlidort packages need the gfortran major version
+# they were built with (refractor-build-supplement muses-package/variants.yaml).
 [workspace]
 authors = ["Mike Smyth <Mike.M.Smyth@jpl.nasa.gov>"]
 # conda-forge packages published in the last week are left out (supply chain
 # caution); move the date forward when the environment is updated. Not for
 # the supplement's own channel, whose packages we build.
-channels = [{ channel = "conda-forge", exclude-newer = "2026-11-16" }, "fake-muses-conda-channel"]
+channels = [{ channel = "conda-forge", exclude-newer = "2026-11-29" }, "fake-muses-conda-channel"]
 name = "framework-env"
 platforms = ["linux-64"]
 version = "0.1.0"
@@ -36,7 +36,7 @@ doxygen = "*"
 # claude_notes/modernization_plan.md.
 swig = "*"
 # The libraries framework builds against.
-libboost-devel = "1.92.*"
+libboost-devel = "*"
 libblitz = "*"
 gsl = "*"
 eigen = "*"
@@ -48,7 +48,7 @@ lidort = "*"
 lidort-twostream = "*"
 vlidort = "*"
 # Python and what framework's python code and tests use.
-python = "3.13.*"
+python = "3.14.*"
 pip = "*"
 # setup.py installs the python package, with pip's --no-build-isolation,
 # so the environment's setuptools is the build backend (until F1 step 12
