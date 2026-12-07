@@ -14,4 +14,8 @@ READELF=@CMAKE_READELF@ /bin/bash @PROJECT_SOURCE_DIR@/test/check_build_id.sh --
 # (written without the shell default-value form: configure_file would expand it)
 export OPENBLAS_NUM_THREADS="$(printenv OPENBLAS_NUM_THREADS || echo 1)"
 export OMP_NUM_THREADS="$(printenv OMP_NUM_THREADS || echo 1)"
+# The sanitizer runtimes preloaded (python isn't built with them) and their
+# options, only in a build with -DREFRACTOR_SANITIZERS. Set here, after the
+# Build ID checks, so only python gets the preload.
+@REFRACTOR_SANITIZER_PYTHON_ENV_SH@
 @Python3_EXECUTABLE@ -m pytest -p no:cacheprovider "$@"

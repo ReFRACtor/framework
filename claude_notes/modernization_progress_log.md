@@ -255,3 +255,22 @@ clean build 12 min 18 s; script and logs `../framework-build/logs/multiview.sh`,
 * So every C++ and python test that is built runs in at least one build today, except the long, really long and
   timing cases (FT0's long run), the Lua tests (compile-only, §15) and the disabled `solar_absorption_gfit_file`
   case (bug 4).
+
+## 2026-12-06: FT0 group C1, `operator<<` and the sanitizer and coverage options (opus sub-agent)
+
+* `Exception::operator<<` is a free function over a member `append` (geocal's form, `exception_operator_vptr_note.md`),
+  so the sanitizer build doesn't take hours on long `e << ...` chains. lib/ has no class derived from `Exception`
+  and no `Exception(...) <<` on a temporary (that form no longer compiles; none existed). New cases
+  `fp_exception/long_chain`, `fp_exception/derived_chain`.
+* `REFRACTOR_SANITIZERS` (ON = address,undefined, or a list; link check) and `REFRACTOR_COVERAGE` (`-O0 -g
+  --coverage`) in the top `CMakeLists.txt`, through `add_compile_options`/`add_link_options` for C and C++ only:
+  **no Fortran gets the sanitizer** (the RT libraries are ExternalProjects that only see `THIRDPARTY_Fortran_FLAGS`;
+  lib/'s Fortran is mostly vendored RT code; Debug Fortran already has `-fcheck=all`); coverage reaches lib/'s
+  Fortran and the SWIG wrapper, not `thirdparty/`. No `-DBZ_DEBUG` under `undefined`/`vptr`. The SWIG module gets
+  ASan only. `script/lsan.supp` (no active entry: the skeleton's and geocal's name their own tests) and
+  `script/ubsan.supp`; the sanitizer environment goes into `run_suite.sh`, `pytest_wrap.sh` (with `LD_PRELOAD`) and
+  the discovery's `--list_content` run, only in a sanitizer build.
+* Both options off: `ninja -t commands` identical for `librefractor.so`, `test_all`, `_swig_wrap.so`. Tests against
+  group A1b: cases 644 passed, 34 skipped (the two new cases the only change); ctest 205 + 8; python 120/17; skip
+  check green. Logs `../framework-build/logs/groupC1/`.
+* Seen in the compile lines: the C++ is compiled as `-std=gnu++14` today (F0 step 3 is the C++23 switch).

@@ -24,6 +24,9 @@ set(_rf_suites "")
 if(NOT EXISTS "${_rf_test_all}")
   set(_rf_error "test_all not built: run ninja test_all (${_rf_test_all})")
 else()
+  # The sanitizer options, as run_suite.sh sets them (only in a build with
+  # -DREFRACTOR_SANITIZERS)
+  @REFRACTOR_SANITIZER_CXX_ENV_CMAKE@
   execute_process(COMMAND "${_rf_test_all}" --list_content
     OUTPUT_VARIABLE _rf_out ERROR_VARIABLE _rf_err RESULT_VARIABLE _rf_res)
   # (stdout has nothing from --list_content, only what a test's static

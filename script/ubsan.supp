@@ -1,0 +1,4 @@
+# UndefinedBehaviorSanitizer suppressions (-DREFRACTOR_SANITIZERS, set in
+# test/run_suite.sh and test/pytest_wrap.sh through UBSAN_OPTIONS).
+# One line per finding in third-party code (Blitz, Boost), with the reason.
+# Findings in framework's own code are fixed, not suppressed.

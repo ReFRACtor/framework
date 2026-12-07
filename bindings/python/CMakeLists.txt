@@ -89,6 +89,19 @@ execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/swig_rules/cre
 # Create refractor SWIG library
 swig_add_library(swig_wrap TYPE SHARED LANGUAGE python SOURCES ${BUILD_USED_SWIG_FILES} ${CMAKE_SWIG_OUTDIR}/swig_wrap.cc)
 
+# With -DREFRACTOR_SANITIZERS (top level CMakeLists.txt), the wrapper gets
+# ASan only: take the full sanitizer flags off this target and give it
+# -fsanitize=address (if address is one of them). UBSan on 300 generated
+# modules is slow to compile and checks little of framework's own code. It
+# is still linked with all the sanitizers' runtimes (librefractor.so needs
+# them).
+if(REFRACTOR_SANITIZER_COMPILE_OPTIONS)
+  get_target_property(_swig_wrap_opts swig_wrap COMPILE_OPTIONS)
+  list(REMOVE_ITEM _swig_wrap_opts ${REFRACTOR_SANITIZER_COMPILE_OPTIONS})
+  list(APPEND _swig_wrap_opts ${REFRACTOR_SANITIZER_WRAPPER_OPTIONS})
+  set_target_properties(swig_wrap PROPERTIES COMPILE_OPTIONS "${_swig_wrap_opts}")
+endif()
+
 # Link with main library, which is also called refractor!
 
 if(APPLE)

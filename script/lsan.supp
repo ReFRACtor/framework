@@ -1,0 +1,16 @@
+# LeakSanitizer suppressions for the C++ tests (-DREFRACTOR_SANITIZERS,
+# set in test/run_suite.sh through LSAN_OPTIONS). One line per accepted
+# leak, with the reason. Leaks in framework's own code are fixed, not
+# suppressed.
+#
+# None yet: framework hasn't been run under the sanitizers (FT0's first run).
+#
+# Known from the skeleton and geocal, for when a test hits it: loading a
+# Boost.Serialization archive that throws partway (truncated, or an object
+# whose load throws) leaks the object Boost allocated, since Boost
+# (iserializer.hpp) has given up ownership of it before its data is read. A
+# load error path in Boost, accepted there. Match it on the test or the
+# class (leak:<test_case> or leak:heap_allocation<FullPhysics::Class>), not
+# on Boost, so other load leaks are still reported. Needs
+# ASAN_OPTIONS=fast_unwind_on_malloc=0 for the full stack, which
+# run_suite.sh sets.

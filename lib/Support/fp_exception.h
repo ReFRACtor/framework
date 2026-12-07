@@ -57,10 +57,11 @@ public:
     virtual ~Exception() throw() {}
 
 //-----------------------------------------------------------------------
-/// Write to exception what() string.
+/// Write to exception what() string. Normally used through
+/// operator<< (see below): e << x is the same as e.append(x).
 //-----------------------------------------------------------------------
     
-    template<class T> inline Exception& operator<<(const T& V)
+    template<class T> inline Exception& append(const T& V)
     {
       s_ << V;
       return *this;
@@ -112,6 +113,33 @@ public:
     mutable std::string scratch_;
 };
 
+//-----------------------------------------------------------------------
+/// Write to an exception's what() string, like a stream: e << "Line "
+/// << ln << " out of range". This works for classes derived from
+/// Exception too (a derived lvalue binds to Exception&, and e keeps its
+/// type, so "throw e" throws the derived class).
+///
+/// This is a free function rather than a member on purpose. gcc's
+/// -fsanitize=vptr (part of -fsanitize=undefined, so the
+/// REFRACTOR_SANITIZERS build) checks the object of every member
+/// function call on a polymorphic class. In a chain e << a << b << ...,
+/// that object is the whole chain to its left, and gcc 15 instruments
+/// it so the compile time doubles with each <<: in geocal a 22 << chain
+/// in a file including blitz took more than 11 hours to compile (17 <<
+/// took 8 s, 20 took 25 s, 23 more than 4 minutes). The other checks,
+/// and this non-member operator<<, compile it in seconds. framework has
+/// chains that long (absco_hdf.cc, absco_aer.cc, auto_derivative.h).
+/// See claude_notes/exception_operator_vptr_note.md.
+///
+/// The one thing the free function drops is << on a temporary
+/// (Exception() << x does not compile): create the exception as a
+/// variable, write to it, then throw it.
+//-----------------------------------------------------------------------
+
+template<class T> inline Exception& operator<<(Exception& E, const T& V)
+{
+  return E.append(V);
+}
 
 /** \defgroup Error Error checking routines */
 /*@{*/

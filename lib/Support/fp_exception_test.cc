@@ -27,6 +27,57 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK(std::string(e2.what()).substr(0, expt_val2.size()) == expt_val2);
 }
 
+// A class derived from Exception, for the test below (framework's
+// library has none at present).
+class DerivedTestException : public Exception {
+public:
+  DerivedTestException(const std::string& W = "") : Exception(W) {}
+};
+
+BOOST_AUTO_TEST_CASE(long_chain)
+{
+  // operator<< is a free function so long chains compile quickly with
+  // gcc's -fsanitize=vptr (see fp_exception.h). A chain as long as the
+  // one in absco_hdf.cc, 20 <<.
+  int n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6;
+  Exception e;
+  e << "Data out of range\n"
+    << "  N1: " << n1 << "\n"
+    << "  N2: " << n2 << "\n"
+    << "  N3: " << n3 << "\n"
+    << "  N4: " << n4 << "\n"
+    << "  N5: " << n5 << "\n"
+    << "  N6: " << n6 << "\n";
+  std::string expt = "Data out of range\n  N1: 1\n  N2: 2\n  N3: 3\n"
+    "  N4: 4\n  N5: 5\n  N6: 6\n\n\nBacktrace:";
+  BOOST_CHECK_EQUAL(std::string(e.what()).substr(0, expt.size()), expt);
+  // append is the same as <<
+  Exception e2;
+  e2.append("a").append(1);
+  e2 << 2.5;
+  std::string expt2 = "a12.5\n\nBacktrace:";
+  BOOST_CHECK_EQUAL(std::string(e2.what()).substr(0, expt2.size()), expt2);
+}
+
+BOOST_AUTO_TEST_CASE(derived_chain)
+{
+  // << on a derived class returns the same object, which is still the
+  // derived class, and is thrown as that class.
+  DerivedTestException d("start");
+  Exception& r = (d << " here " << 3 << " and " << 4.5);
+  BOOST_CHECK(&r == &d);
+  BOOST_CHECK(dynamic_cast<DerivedTestException*>(&r) != 0);
+  std::string expt = "start here 3 and 4.5\n\nBacktrace:";
+  BOOST_CHECK_EQUAL(std::string(d.what()).substr(0, expt.size()), expt);
+  try {
+    throw d;
+  } catch(const DerivedTestException& e) {
+    BOOST_CHECK_EQUAL(std::string(e.what()).substr(0, expt.size()), expt);
+  } catch(...) {
+    BOOST_ERROR("Should have caught DerivedTestException");
+  }
+}
+
 BOOST_AUTO_TEST_CASE(range)
 {
   range_check(2, 1, 3);

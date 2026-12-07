@@ -106,8 +106,113 @@ endif()
 # causes the warning to be output
 add_definitions("-Wno-deprecated-declarations")
 
-# When we are using debug mode, turn on the blitz range checking.
-set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -DBZ_DEBUG")
+# Sanitizers: -DREFRACTOR_SANITIZERS=ON for AddressSanitizer and
+# UndefinedBehaviorSanitizer, or a comma separated list (e.g. address).
+# Adapted from cxx-python-skeleton's SKELETON_SANITIZERS. Run by hand in its
+# own build directory and environment prefix (an ASan librefractor.so
+# installed in a shared prefix breaks every other build's python import).
+#
+# * Only the C and C++ code built here gets the flags, through
+#   add_compile_options/add_link_options. Never through CMAKE_*_FLAGS:
+#   thirdparty/ passes CMAKE_Fortran_FLAGS on to the RT libraries it builds
+#   (LIDORT, VLIDORT, 2stream). Fortran isn't instrumented at all, neither
+#   those vendored libraries nor lib/'s own Fortran (mostly vendored RT code
+#   too, and the generated interface wrappers): gfortran's checks there are
+#   -fcheck=all (in conda's DEBUG_FFLAGS), the RT code already runs close to
+#   the stack limit (see -fno-openmp above), and an uninstrumented library
+#   works under ASan.
+# * The SWIG wrapper module (bindings/python) gets ASan only, not UBSan: it
+#   is 300 generated modules (which F5 replaces), slow to compile under
+#   UBSan, and the code it calls is checked in librefractor.so.
+# * The tests set the sanitizer options (test/run_suite.sh, with
+#   script/lsan.supp and script/ubsan.supp), and the python tests preload
+#   the runtimes (test/pytest_wrap.sh), since python itself isn't built
+#   with them.
+set(REFRACTOR_SANITIZERS "" CACHE STRING
+  "Sanitizers to build with: ON for address,undefined, or a comma separated list")
+if(REFRACTOR_SANITIZERS STREQUAL "ON")
+  set(REFRACTOR_SANITIZERS address,undefined CACHE STRING "" FORCE)
+elseif(REFRACTOR_SANITIZERS MATCHES "^(OFF|NO|FALSE|0)$")
+  set(REFRACTOR_SANITIZERS "" CACHE STRING "" FORCE)
+endif()
+# The compile options added, kept so bindings/python can take them off the
+# SWIG wrapper (REFRACTOR_SANITIZER_COMPILE_OPTIONS), and what it gets instead
+# (REFRACTOR_SANITIZER_WRAPPER_OPTIONS: address only).
+set(REFRACTOR_SANITIZER_COMPILE_OPTIONS "")
+set(REFRACTOR_SANITIZER_WRAPPER_OPTIONS "")
+set(REFRACTOR_SANITIZER_PRELOAD "")
+if(REFRACTOR_SANITIZERS)
+  set(_rf_san_flags -fsanitize=${REFRACTOR_SANITIZERS} -fno-omit-frame-pointer)
+  include(CheckCXXSourceCompiles)
+  set(CMAKE_REQUIRED_FLAGS "-fsanitize=${REFRACTOR_SANITIZERS} -fno-omit-frame-pointer")
+  set(CMAKE_REQUIRED_LINK_OPTIONS ${_rf_san_flags})
+  check_cxx_source_compiles("int main() { return 0; }" REFRACTOR_SANITIZERS_LINK)
+  unset(CMAKE_REQUIRED_FLAGS)
+  unset(CMAKE_REQUIRED_LINK_OPTIONS)
+  if(NOT REFRACTOR_SANITIZERS_LINK)
+    message(FATAL_ERROR "${CMAKE_CXX_COMPILER} can't build with ${_rf_san_flags}")
+  endif()
+  set(_rf_c_cxx "$<OR:$<COMPILE_LANGUAGE:C>,$<COMPILE_LANGUAGE:CXX>>")
+  foreach(_rf_flag ${_rf_san_flags})
+    list(APPEND REFRACTOR_SANITIZER_COMPILE_OPTIONS "$<${_rf_c_cxx}:${_rf_flag}>")
+  endforeach()
+  add_compile_options(${REFRACTOR_SANITIZER_COMPILE_OPTIONS})
+  add_link_options(${_rf_san_flags})
+  if(",${REFRACTOR_SANITIZERS}," MATCHES ",address,")
+    set(REFRACTOR_SANITIZER_WRAPPER_OPTIONS "$<${_rf_c_cxx}:-fsanitize=address>"
+      "$<${_rf_c_cxx}:-fno-omit-frame-pointer>")
+  endif()
+  foreach(_rf_san address:asan undefined:ubsan)
+    string(REPLACE ":" ";" _rf_san ${_rf_san})
+    list(GET _rf_san 0 _rf_san_name)
+    list(GET _rf_san 1 _rf_san_lib)
+    if(",${REFRACTOR_SANITIZERS}," MATCHES ",${_rf_san_name},")
+      execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=lib${_rf_san_lib}.so
+        OUTPUT_VARIABLE _rf_san_path OUTPUT_STRIP_TRAILING_WHITESPACE)
+      list(APPEND REFRACTOR_SANITIZER_PRELOAD ${_rf_san_path})
+    endif()
+  endforeach()
+  string(REPLACE ";" " " REFRACTOR_SANITIZER_PRELOAD "${REFRACTOR_SANITIZER_PRELOAD}")
+endif()
+# The test environments, as shell lines configured into test/run_suite.sh
+# (the C++ tests check for leaks) and test/pytest_wrap.sh (the python tests
+# don't: python doesn't free everything at exit), and as CMake lines into
+# test/unit_tests.cmake for its test_all --list_content. Empty without
+# sanitizers.
+set(REFRACTOR_SANITIZER_CXX_ENV_SH "")
+set(REFRACTOR_SANITIZER_PYTHON_ENV_SH "")
+set(REFRACTOR_SANITIZER_CXX_ENV_CMAKE "")
+if(REFRACTOR_SANITIZERS)
+  set(_rf_ubsan "print_stacktrace=1:halt_on_error=1:suppressions=${PROJECT_SOURCE_DIR}/script/ubsan.supp")
+  set(_rf_lsan "suppressions=${PROJECT_SOURCE_DIR}/script/lsan.supp")
+  set(_rf_head "# Built with -DREFRACTOR_SANITIZERS=${REFRACTOR_SANITIZERS}\nexport UBSAN_OPTIONS=\"${_rf_ubsan}\"\nexport LSAN_OPTIONS=\"${_rf_lsan}\"\n")
+  set(REFRACTOR_SANITIZER_CXX_ENV_SH
+    "${_rf_head}export ASAN_OPTIONS=\"fast_unwind_on_malloc=0\"\n")
+  set(REFRACTOR_SANITIZER_PYTHON_ENV_SH
+    "${_rf_head}export ASAN_OPTIONS=\"detect_leaks=0\"\nexport LD_PRELOAD=\"${REFRACTOR_SANITIZER_PRELOAD}\"\n")
+  set(REFRACTOR_SANITIZER_CXX_ENV_CMAKE
+    "set(ENV{UBSAN_OPTIONS} \"${_rf_ubsan}\")\nset(ENV{LSAN_OPTIONS} \"${_rf_lsan}\")\nset(ENV{ASAN_OPTIONS} \"fast_unwind_on_malloc=0\")\n")
+endif()
+
+# Test coverage: -DREFRACTOR_COVERAGE=ON builds the code built here (C, C++
+# and lib/'s Fortran, not the RT libraries thirdparty/ builds) with -O0 -g
+# --coverage, after the build type's flags so -O0 wins. As for the
+# sanitizers, add_compile_options, not CMAKE_*_FLAGS. The report
+# (script/coverage.sh) comes with FT1.
+option(REFRACTOR_COVERAGE "Build for test coverage (-O0 --coverage)" OFF)
+if(REFRACTOR_COVERAGE)
+  add_compile_options(-O0 -g --coverage)
+  add_link_options(--coverage)
+endif()
+
+# When we are using debug mode, turn on the blitz range checking, but not
+# with the undefined sanitizer: gcc is far too slow with both (the skeleton
+# took over half an hour on one file).
+if(",${REFRACTOR_SANITIZERS}," MATCHES ",(undefined|vptr),")
+  message(STATUS "No Blitz bounds checks (-DBZ_DEBUG) with the undefined sanitizer: gcc is too slow with both")
+else()
+  set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -DBZ_DEBUG")
+endif()
 
 # Blitz wants pthreads
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
