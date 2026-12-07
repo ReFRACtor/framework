@@ -50,29 +50,42 @@ Companion documents:
   path that isn't in its `claude_notes/` is there. Its `claude_notes/README.md` is the index. Its Phase 10
   tools (`script/bug_hunt/`) left its tree on 2026-12-05, at tag `bug-hunt-final` (local).
 
-## Current state and open items (2026-11-24; "Next" 2026-12-06)
+## Current state and open items (2026-12-06)
 
-**Done:** the framework development environment (FT0, first item): `env/Makefile`, `env/linux/pixi.toml` and
-its lock, environment `../framework-build/pixi-env`, Debug build `../framework-build/build-debug`: C++ unit
-tests 199 of 199 suites, python tests 109 passed and 17 skipped, the thermal tests among them (progress log,
-2026-11-24). After the merge with the second `rifle` merge, with the RT libraries built from `thirdparty/`
-(frenchpeas, 2026-11-24): 204 suites (203 pass, `absco_coeff` skipped), python 113 passed and 17 skipped. The bug list (in the log) has two rows.
+**Phase FT is under way** (started 2026-12-06 at the maintainer's word). **FT0 is done** and **FT1 is done**
+except two numbers that come with FT3 (round-tripped serializable classes, python calls of wrapped methods).
+**FT2 waits for the maintainer**: the triage table is `ft2_triage_table_2026-12-06.md`. The record of each step
+is the progress log (2026-12-06 entries); in short:
 
-**Next:** the rest of FT0 (§5) when the maintainer says work starts (2026-11-24: wait). The pass through
-geocal's notes asked for then was made on 2026-12-02 (§13.8), and the short one after it on 2026-12-06
-(§13.9), when geocal's plan and its follow-up were finished (only its rifle session is left, which is
-geocal's, not framework's). No further sync is needed before FT. Q30 and Q31 were answered on 2026-12-02 (§0);
-Q32 and Q33 (§12) are new and don't block FT.
+* One environment per build directory (`env/Makefile`); `env/linux` on the newest packages (python 3.14),
+  `env/minimums` locked at python 3.13; builds `build-debug`, `build-release` (old lock), `build-debug-minimums`,
+  and the variants `build-debug-multiview`, `-asan`, `-coverage`.
+* The C++ tests are found at ctest time, a suite passes only with Boost's "No errors detected", skips print their
+  reason and are checked against `test/unit/expected_skips/` (default, multiview, long, really long, timing), a
+  Build ID guard, a check that every `*_test.cc` is built or listed. Per case junit on every run;
+  `script/compare_pytest.py` compares runs test by test.
+* Baselines: Debug 644 cases pass and 34 skip with reasons (676 cases before the two new ones); python 120 passed,
+  17 skipped; every built test runs in some configuration except the Lua ones and bug 4's disabled case. Timing,
+  warnings (5,411 lines in Debug, 93% in three generated headers), a sanitizer run, files written: recorded.
+* **Coverage (FT1): hand-written C++ 67.4% from the C++ tests alone, 70.3% with python; the python package 43.7%**
+  (`ft1_coverage_2026-12-06.md`).
+* **The bug list has 14 rows**: 1 to 3 and 6 fixed; open: 4 (a Fortran `stop` in a disabled case), 5 and 10 to 12
+  (long and timing cases that fail the first time they run), 7 (a GSL minimizer never freed), 8, 9, 13, 14 (test
+  bugs).
+
+**Next:** the FT2 sitting with the maintainer (the triage table, plus the questions below), then FT3 to FT7.
 
 **Open, each with its owner:**
 
 | Item | Owner |
 |---|---|
-| Bug 1: `distutils` in `bindings/python/CMakeLists.txt` (worked around with `setuptools` in the environment) | FT0 (a one-line `sysconfig` fix; the work-around stays until then) |
-| Bug 2: `ninja install`'s `pip install` takes packages from PyPI (`future`, `nlopt`, `progressbar33`) and an isolated build backend, outside the lock | FT0: `--no-deps --no-build-isolation` (the skeleton's form) and the packages framework really needs in `env/linux`; check `setup.py`'s list against the imports (`nlopt` is optional, `future` and `progressbar33` probably unused) |
-| `FindVlidort` doesn't check for the `.mod` files | FT0 |
+| FT2 decisions: the triage table (test, delete, accept; five questions) | Maintainer, at the FT2 sitting |
+| Bugs 10 to 12: are the long cases' expected values stale, or the code wrong? | FT2 (decide how to tell), then F0 step 9 |
+| Bug 14 (`error_analysis/basic` checks nothing), the four never-built test files | FT2 |
+| Bugs 4, 5, 7, 8, 9, 13: open, each with its row | F0 step 9 (backport column per row) |
+| `pixi-env-release`, `-asan`, `-coverage`, `-multiview` are still on the python 3.13 lock | Recreated when next used (`make recreate-env BUILD_TYPE=... VARIANT=...`) |
 | The supplement's `build_conda*.txt` and `muses-env` are no longer framework's development path; the supplement still builds framework that way for MUSES (`BUILD_FRAMEWORK=yes`) | Nothing to do now; F0 step 2 says what changes there |
-| `env/linux` to the newest packages (python 3.14) and the current contents to a minimums environment, as geocal did (§0, 2026-11-24) | FT0, the environment item, when work starts |
+| A `jpl_master` push from the maintainer | Merged into `develop_2_0` as its own step when it comes (§1) |
 
 **Reminders** (things to push or pull elsewhere, kept as geocal's §12 is; §13.7): ~~`rifle` branch commit
 `83ff05fd` (the two `MAXBRDF_IDX` checks) to be pushed and pulled by James~~ done: it is in JPL's `master`

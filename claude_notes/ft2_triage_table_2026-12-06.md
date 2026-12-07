@@ -92,6 +92,13 @@ progress log.
 | `support/utils/compare_hdf`, `timing_summary` (ruby) | unused | DELETE (ASK) | |
 | `support/utils/h5diff_git_wrap` (sh) | a git diff driver for HDF files | ACCEPT / ASK | |
 
+## D2. Added after the long run (2026-12-06)
+
+| # | Question | Evidence | Maintainer |
+|---|---|---|---|
+| D7 | **The long cases that fail the first time they run** (bugs 10 to 12: `lsi_rt` 2.4e-6 against 1e-7; `connor_cost_function` about 1e-4 relative; `standard_forward_model` jacobian 0.06 against 1e-5). Expected values stale, or the code wrong? | Never run before; nothing records where their expected values came from. Suggested: compare against the oldest build available (1.12 on `maintain_1.12`, or an older conda package) before regenerating any value; regenerate only with that evidence | |
+| D8 | **`error_analysis/basic` checks nothing** (bug 14: its body is `if (false) {`, since 2022) | Fix it (find why it was switched off) or delete it | |
+
 ## F. The four never-built test files
 
 `nonuniform_lsi_rt_test.cc` TEST (A11); `state_vector_test.cc` TEST (A12); `spectrally_resolved_noise_test.cc`
