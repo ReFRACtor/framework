@@ -15,6 +15,10 @@ undecided, yes, no, not applicable.
 | 3 | The python tests read the ABSCO directory from `ABSCODIR` (`python/test/test_support/test_support.py:17`), but `setup_fp_env.sh.in` and `ctest_wrap.sh.in` export `abscodir` and nothing exports the upper-case name, so `absco_coeff_test.py` and `absco_aer_valid_range_test.py` skip ("not found") under `ninja python_test` and have never run there | The two tests' skip lines in any `ninja python_test` run | FT0, "Before starting" review A3 (2026-12-06) | fixed (FT0 group A2: `test_support.py` reads `abscodir`, then `ABSCODIR`; both tests now pass) | this commit | not applicable (test only) |
 | 4 | The disabled case `solar_absorption_gfit_file/basic` points at a wrong path (`<srcdir>/test/unit/data//../input/common/input/solar/solar_merged.108`; the file is under the top `input/`), and the Fortran it calls then ends the process: with status 0 under ctest (2026-11-24 log: "Linelist size not divisible by record length 108", no "Leaving test case", ctest "Passed"), with a segmentation fault (139) when `test_all --run_test=solar_absorption_gfit_file` is run from `build-*/test` (2026-12-06, Release and Debug). Either way the suite reports nothing about the case, and ctest counted it as a pass | `test_all --run_test=solar_absorption_gfit_file` | FT0, "Before starting" review A2 and the per-case record (2026-12-06) | open. Mechanism settled (group A1): `solar_absorption_gfit_file_f.F90:226-228`, `inquire(SIZE=)` gives -1 for the missing file and a plain `stop` ends the process with status 0; the 139 comes from any explicit `--logger`/`--log_sink` option, with which an `exit()` mid-run segfaults in Boost's teardown. The suite now has no ctest test (all its cases disabled) | | undecided |
 | 5 | `fluorescence_effect/timing` fails as soon as it runs: "FullPhysics::Exception: Attempt to convert between Units that are not commensurate" after about 50 s. It had never run (a timing test, skipped unless `L2_FP_TIMING_CHECK`) | `L2_FP_TIMING_CHECK=1 ctest -R unit/fluorescence_effect` | FT0 group A1 (2026-12-06), the first timing run | open | | undecided |
+| 6 | `GroundRossLi::NUMBER_PARAMS` (`ground_ross_li.h:71`, `static const int` with an in-class initializer, added 2026-11-22 in `df9c3adf`) is odr-used (bound to `const T&` by `Exception`'s `operator<<`, `ground_ross_li.cc:42`) with no out-of-line definition. Optimized and `-Og` builds inline it; the ASan and coverage (`-O0`) builds left `librefractor.so` with an undefined symbol, so `test_all` couldn't start (`--list_content` exit 127) and `import refractor.framework` failed. `ldd -r` found no other such symbol | The ASan or coverage build: `ldd -r lib/librefractor.so` | FT0, the first sanitizer and coverage builds (2026-12-06) | fixed (definition in `ground_ross_li.cc`; an `inline constexpr` after F0 step 3's C++23 switch) | this commit | undecided (the class is on `maintain_1.12` too, from JPL `master`; a one-line fix that changes no result: a candidate under the backport rule) |
+| 7 | `CostMinimizerGSL::solve()` (`cost_minimizer_gsl.cc:97`) allocates the minimizer with `gsl_multimin_fminimizer_alloc` and never frees it (no `gsl_multimin_fminimizer_free` anywhere in `lib/`): every solve leaks it (LeakSanitizer: 11,608 bytes in 364 allocations over the suite) | The ASan build: `unit/cost_minimizer_gsl` fails at exit with the leak report | FT0, the sanitizer run (2026-12-06) | open (F0 step 9) | | undecided |
+| 8 | Test bug: `state_mapping_at_indexes_test.cc:57-58` (`flags`) assigns 10 values to an `Array<bool, 1>` of size 5: a heap buffer overflow in Blitz's list initializer; in normal builds it writes past the array silently, so the test runs on what it overwrote | The ASan build: `unit/state_mapping_at_indexes` (heap-buffer-overflow, `listinit.h:58`) | FT0, the sanitizer run (2026-12-06) | open (F0 step 9) | | not applicable (test) |
+| 9 | Test bug: `twostream_interface_test.cc` (`twostream_l_master`) makes `lambertian_kernel_flag` with 4 elements and sets only element 0 (line 206); the other three are read uninitialized (UBSan: "load of value 190, which is not a valid value for type 'bool'", reached from line 240) | The ASan/UBSan build: `unit/twostream_interface` | FT0, the sanitizer run (2026-12-06) | open (F0 step 9) | | not applicable (test) |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -274,3 +278,22 @@ clean build 12 min 18 s; script and logs `../framework-build/logs/multiview.sh`,
   group A1b: cases 644 passed, 34 skipped (the two new cases the only change); ctest 205 + 8; python 120/17; skip
   check green. Logs `../framework-build/logs/groupC1/`.
 * Seen in the compile lines: the C++ is compiled as `-std=gnu++14` today (F0 step 3 is the C++23 switch).
+
+## 2026-12-06: the first sanitizer run and the coverage build (FT0, FT1's input)
+
+`VARIANT=asan` (`-DREFRACTOR_SANITIZERS=ON`: ASan and UBSan, no `BZ_DEBUG`) and `VARIANT=coverage`, each in its own
+environment; script `../framework-build/logs/asan_coverage.sh`, logs `logs/asan/`, `logs/coverage/`.
+
+* **The first attempt found bug 6**: both builds' `librefractor.so` had an undefined symbol
+  (`GroundRossLi::NUMBER_PARAMS`), so nothing could run. Fixed; rerun.
+* **Sanitizer run** (Debug, ctest 6 at a time): **2 hours 5 minutes** (7,492 s of test time; under ASan the
+  configuration fixtures load so slowly that suites whose cases all skip still take 7 to 15 minutes, the longest
+  suite 36 minutes). **210 of 213 pass; 3 fail: bugs 7 (a leak in `CostMinimizerGSL`), 8 (a heap overflow in a
+  test) and 9 (uninitialized `bool`s in a test).** No ASan or UBSan report in the library's own code paths
+  otherwise. Per case: 641 passed, 34 skipped, the two suites that aborted (8, 9) as errors. **Python under ASan:
+  120 passed, 17 skipped** (6 min 13 s), no sanitizer report. These three are the expected failures of the
+  sanitizer run until F0 step 9 fixes them.
+* `script/merge_boost_junit.py` now records a suite whose JUnit file was cut off by an abort as an error, instead
+  of stopping.
+* **Coverage build** (`-O0 --coverage`): every test passes (ctest 205 + 8, 30 min; cases 644 passed, 34 skipped;
+  python 120 passed, 17 skipped, 13 min 34 s). Its `.gcda` files are FT1's first numbers.

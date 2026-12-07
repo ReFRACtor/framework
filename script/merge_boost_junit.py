@@ -51,8 +51,18 @@ def main() -> None:
     for suite in suites(args.junit_dir.resolve().parent, args.ctest):
         f = args.junit_dir / f"{suite}.xml"
         log = logs / f"{suite}.log"
-        if not f.exists():
-            if log.exists():
+        root = None
+        if f.exists():
+            try:
+                root = ET.parse(f).getroot()
+            except ET.ParseError:
+                # test_all ended while writing it (a sanitizer abort, say)
+                root = None
+        if root is None:
+            if f.exists():
+                tail = "\n".join(log.read_text(errors="replace").splitlines()[-15:]) if log.exists() else ""
+                msg = f"JUnit file for {suite} is incomplete: test_all ended while writing it (crashed or aborted)"
+            elif log.exists():
                 tail = "\n".join(log.read_text(errors="replace").splitlines()[-15:])
                 msg = f"no JUnit file for {suite}: test_all ended before writing it (crashed or exited early)"
             else:
@@ -63,7 +73,7 @@ def main() -> None:
             nerr += 1
             continue
         skipped = skipped_cases(log)
-        for tc in ET.parse(f).getroot().iter("testcase"):
+        for tc in root.iter("testcase"):
             c = tc.get("classname") or ""
             if not (c == suite or c.startswith(suite + "/") or c.startswith(suite + ".")):
                 continue
