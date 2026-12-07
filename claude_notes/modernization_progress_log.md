@@ -317,3 +317,20 @@ python run) and `script/coverage_summary.py`. Numbers and tables: **`ft1_coverag
 * Not yet measured (FT1's other two numbers): how many of the 312 serializable classes round-trip in a test, and
   what fraction of wrapped methods the python tests call. They come with FT3(a) and (d), which build exactly those
   tables.
+
+## 2026-12-06: FT0 group D, the pytest pin, the recreated environment, `env/minimums`
+
+* `env/linux/pixi.toml`: `pytest = "<8.2"` dropped (group A2 removed the private import), the stale `setuptools`
+  comment rewritten (it is the build backend under `--no-build-isolation`). Applied with `pixi update pytest` in
+  `pixi-env-debug`: **`pixi list` before and after differ by pytest only (8.1.2 to 9.2.0)**
+  (`../framework-build/logs/pixi_list_debug_{before,after}_pin.txt`); lock copied back with `make update-lock`.
+  Python tests under pytest 9: 120 passed, 17 skipped, the same 4 warnings (xdist reports the collection warning
+  once per worker).
+* **`pixi-env-debug` and `build-debug` recreated from the lock** (`make recreate-env`, then a clean build and every
+  test; `logs/groupD/`): the install downloaded nothing, and `future`, `nlopt`, `progressbar` are absent (`six` is
+  conda's, a dependency of `gdb`), **so bug 2's fix is proven in an environment that never had them**. Against
+  group C1: cases 644 passed, 34 skipped; ctest 205 + 8; python 120 / 17; the skip check green. No difference.
+* **`env/minimums/`**: `env/linux`'s manifest and lock as they are now (python 3.13, gcc 16, Boost 1.92), its own
+  header and name; `make -C env configure ENV_NAME=minimums` gives `pixi-env-debug-minimums`. Its lock is byte for
+  byte the one `pixi-env-debug` was just recreated from, so the run above is the minimums baseline; the
+  environment is built when a minimums check is next needed. `env/linux` moves to python 3.14 next.

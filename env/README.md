@@ -60,3 +60,4 @@ always solved for the newest packages (a canary). Planned (`claude_notes/moderni
 | Directory | Purpose | Locked |
 |---|---|---|
 | `linux/` | Default: gcc 16, Boost 1.92, python 3.13 (the minimums), SWIG, the RT packages, gcovr, clang-tools 22 | yes |
+| `minimums/` | The oldest versions framework supports: python 3.13, gcc 16, Boost 1.92 (copied from `linux/` on 2026-12-06, before `linux/` moved to python 3.14). `make -C env configure ENV_NAME=minimums` | yes |
