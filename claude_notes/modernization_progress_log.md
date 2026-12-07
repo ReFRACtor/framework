@@ -297,3 +297,23 @@ environment; script `../framework-build/logs/asan_coverage.sh`, logs `logs/asan/
   of stopping.
 * **Coverage build** (`-O0 --coverage`): every test passes (ctest 205 + 8, 30 min; cases 644 passed, 34 skipped;
   python 120 passed, 17 skipped, 13 min 34 s). Its `.gcda` files are FT1's first numbers.
+
+## 2026-12-06: FT1, the first coverage numbers (sonnet sub-agent)
+
+`script/coverage.sh [--cpp-only|--python-only] <coverage build>` (from geocal's, for the CMake build: no
+configure or install, zeroes the counters before each run, checks the installed library's Build ID before the
+python run) and `script/coverage_summary.py`. Numbers and tables: **`ft1_coverage_2026-12-06.md`**.
+
+* **Hand-written C++ in `lib/`: 67.4% from the C++ tests alone, 70.3% with the python tests** (22,546 lines, 611
+  files, 58 files at 0%). By directory, alone / with python: Interface 62.6 / 67.2, Implementation 61.8 / 63.7,
+  RadiativeTransfer 75.5 / 79.4, StateMapping 65.7 / 71.5, Support 74.8 / 77.2, Example 85.9 / 94.5.
+* Separately: the generated RT interface 57.5% (28,436 lines); lib/'s own Fortran 42.1% (9,857 lines); the SWIG
+  wrapper 10.5% of 1.2 million lines from the python tests.
+* **The python package `refractor.framework`: 43.7%** (4,471 statements); `output` 22%, `config` 31%, `executor`
+  35%, `factory/creator` 47%, `director` 74%, `factory` 79%; the largest gaps `muses_osp.py`,
+  `factory/creator/forward_model.py`, `retrieval.py`, `absorber.py`.
+* geocal before its Phase T, for scale: 57% C++ (62% with python), 59% python. FT8's starting criteria are 80%
+  for both.
+* Not yet measured (FT1's other two numbers): how many of the 312 serializable classes round-trip in a test, and
+  what fraction of wrapped methods the python tests call. They come with FT3(a) and (d), which build exactly those
+  tables.
