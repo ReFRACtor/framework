@@ -5,6 +5,9 @@ the modernization (the snapshot tests keep it from changing), and file an issue 
 underlying question after the plan. This session can't reach the JPL repository, so the texts are here to be
 filed by hand. Bug list rows 87 and 156.
 
+**Filed 2026-12-08** on `refractor/framework` (github.jpl.nasa.gov): issue 1 is #131, issue 2 is #132; bug 86
+(James McDuffie's list, item 7) was filed as well, as #130.
+
 ## Issue 1: LRadRt's Jacobian with respect to the surface albedo disagrees with finite differences by 2 to 4%
 
 `LRadRt` (the L_rad second-order polarization correction wrapping a scalar RT) returns a Jacobian with respect
