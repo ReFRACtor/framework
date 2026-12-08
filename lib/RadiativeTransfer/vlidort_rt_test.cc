@@ -250,6 +250,31 @@ BOOST_AUTO_TEST_CASE(call_geometry)
   BOOST_CHECK_THROW(rt0->stokes_single_wn(wn, spec), Exception);
   BOOST_CHECK_THROW(rt0->stokes_and_jacobian_single_wn(wn, spec), Exception);
 
+  // An object without a default geometry survives serialization
+  if(have_serialize_supported()) {
+    boost::shared_ptr<VlidortRt> rt00(new VlidortRt(config_atmosphere, stokes_coefs, false, 8, 16, false, 1));
+    std::string d = serialize_write_string(rt00);
+    boost::shared_ptr<VlidortRt> rt00_r = serialize_read_string<VlidortRt>(d);
+    BOOST_CHECK(all(rt00_r->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) ==
+                    rt00->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0)));
+    BOOST_CHECK_THROW(rt00_r->stokes_single_wn(wn, spec), Exception);
+  }
+
+  // A multi-view call in between leaves other geometry in the drivers; the
+  // next call with the geometry of the previous one has to set it again.
+  // It works on an object without a default geometry as well.
+  Array<double, 1> mv_sza(1), mv_zen(1), mv_azm(1);
+  mv_sza = 30.0; mv_zen = 40.0; mv_azm = 150.0;
+  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  Array<double, 2> mv(rt->stokes_multi_view_single_wn(wn, spec, mv_sza, mv_zen, mv_azm));
+  BOOST_CHECK(all(rt0->stokes_multi_view_single_wn(wn, spec, mv_sza, mv_zen, mv_azm) == mv));
+  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
+
+  // A spectrometer index out of range is refused by the calls without angles
+  BOOST_CHECK_THROW(rt->stokes_single_wn(wn, 5), Exception);
+  BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn(wn, -1), Exception);
+
   // Bad angles are refused, and the next call is not affected
   BOOST_CHECK_THROW(rt->stokes_single_wn_with_geometry(wn, spec, 95.0, 19.0, 82.5), Exception);
   BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, 45.0, 19.0, 400.0), Exception);

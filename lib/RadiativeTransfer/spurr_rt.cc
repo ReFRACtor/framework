@@ -105,7 +105,7 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
 : RadiativeTransferSingleWn(Stokes_coef, Atm),
   do_solar_sources(do_solar), do_thermal_emission(do_thermal),
   ground_(Atm->ground()),
-  sza(0), zen(0), azm(0),
+  sza(), zen(), azm(),
   alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0), geo_azm(0)
 {
   atm->add_observer(*this);
@@ -119,7 +119,7 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
 void SpurrRt::check_default_geometry() const
 {
   if(sza.rows() == 0)
-    throw Exception("This RT object was built without a geometry; use stokes_single_wn_with_geometry (or the multi view calls)");
+    throw Exception("This RT object was built without a geometry; use stokes_single_wn_with_geometry (or the multi-view calls)");
 }
 
 //-----------------------------------------------------------------------
@@ -183,6 +183,7 @@ void SpurrRt::update_geometry(double Sza, double Zen, double Azm) const
 Array<double,1> SpurrRt::stokes_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   check_default_geometry();
+  range_check(Spec_index, 0, sza.rows());
   return stokes_geometry(Wn, Spec_index, sza(Spec_index), zen(Spec_index), azm(Spec_index), Opt_prop);
 }
 
@@ -257,6 +258,7 @@ Array<double,1> SpurrRt::stokes_geometry(double Wn, int Spec_index, double Sza, 
 ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   check_default_geometry();
+  range_check(Spec_index, 0, sza.rows());
   return stokes_and_jacobian_geometry(Wn, Spec_index, sza(Spec_index), zen(Spec_index), azm(Spec_index), Opt_prop);
 }
 
@@ -367,9 +369,10 @@ ArrayAd<double, 1> SpurrRt::state_vector_jacobian
   ArrayAd<double, 1> rad_jac(number_stokes(), jac_iv.depth());
   rad_jac = 0;
 
-  // jacobian() of a const ArrayAd returns a copy, so take it once here
-  // rather than in the loops below. Local references to the arrays (no
-  // data copy) also let the compiler keep their strides in registers.
+  // jacobian() of a const ArrayAd returns a new array object (a counted
+  // reference, not a copy of the data) on each call, so take it once here
+  // rather than in the loops below. Local references to the arrays also
+  // let the compiler keep their strides in registers.
   Array<double, 3> jac_atm_l(jac_atm), jac_iv_l(jac_iv);
   Array<double, 2> surface_jac(lidort_surface.jacobian());
   Array<double, 2> atmos_bb_jac(atmos_bb.jacobian());

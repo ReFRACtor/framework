@@ -26,8 +26,8 @@ public:
           bool do_solar = true,
           bool do_thermal = false);
 
-  // Without default geometry: every call has to give its geometry, with
-  // stokes_single_wn_with_geometry.
+  /// Without default geometry: every call has to give its geometry, with
+  /// stokes_single_wn_with_geometry.
   SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
           const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
           bool do_solar = true,

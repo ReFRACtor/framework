@@ -41,5 +41,13 @@ def test_call_geometry(lambertian_objects):
     with pytest.raises(Exception):
         rt0.stokes_single_wn(WN, SPEC_INDEX, None)
 
+    # The same for 2stream and VLIDORT, which have their own constructors without angles
+    n = atm.number_spectrometer
+    ts_ref = rf.TwostreamRt(atm, stokes, np.full(n, 45.0), np.full(n, 19.0), np.full(n, 82.5), False).stokes_single_wn(WN, SPEC_INDEX, None)
+    ts0 = rf.TwostreamRt(atm, stokes, False)
+    np.testing.assert_array_equal(ts0.stokes_single_wn_with_geometry(WN, SPEC_INDEX, 45.0, 19.0, 82.5, None), ts_ref)
+    with pytest.raises(Exception):
+        ts0.stokes_single_wn(WN, SPEC_INDEX, None)
+
     with pytest.raises(Exception):
         rt.stokes_single_wn_with_geometry(WN, SPEC_INDEX, 95.0, 19.0, 82.5, None)

@@ -127,5 +127,7 @@ An object for this use does not need a default geometry. The constructors withou
 has none: `stokes_single_wn` and `stokes_and_jacobian_single_wn` without angles raise an exception on it, and the calls
 above, and the multi-view calls, work.
 
+The calls and the constructors without angles are available from C++ and Python; like the multi-view calls they are not registered for Lua.
+
 Only this object is affected: a wrapper that holds its own angles, such as `LRadRt` or `PCARt`, does not see the angles
 given here.
