@@ -86,6 +86,17 @@ undecided, yes, no, not applicable.
 | 74 | A slice starting at or past the end returns the whole vector: `rf.vector_int([1,2,3])[5:]` is `[1,2,3]` | xfail `test_slice_starting_beyond_the_end_is_empty` | FT3(d,g,h), 2026-12-07 (a sonnet sub-agent; the lead checked P5, P10, P12 in the code) | open (F5) | | undecided |
 | 75 | Erasing from a `vector_ArrayAd_*` changes arrays pushed earlier: `ArrayAd`'s copy constructor shares storage and its assignment writes into it (`array_ad.h:51-55,62-86`); after `del v[0]`, `els[0].value[0]` went from 0 to 1 (DR26's shallow copy) | xfail `test_erase_leaves_the_pushed_arrays_alone` | FT3(d,g,h), 2026-12-07 (a sonnet sub-agent; the lead checked P5, P10, P12 in the code) | open (FD (DR26) or F5) | | undecided |
 | 76 | `vector_spectrum.push_back(Spectrum)` raises `TypeError`: the vector holds `Spectrum` by value and nothing can be added from Python (`spectrum.i`) | xfail `test_vector_spectrum_push_back` | FT3(d,g,h), 2026-12-07 (a sonnet sub-agent; the lead checked P5, P10, P12 in the code) | open (F5) | | undecided |
+| 77 | `Return1Point` and `LinearInterpolate2Point` register their void cast only to `InterpolatePoint`, not to `GenericObject` as `LinearInterpolate` does (`linear_interpolate.cc:17,26` against `:35`): writing either through a `shared_ptr<GenericObject>` throws "unregistered void cast" | `serialize_all/round_trip_interpolate_point`, expected failures 2 | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9) | | undecided |
+| 78 | `Level1bInfo` derives from `Printable<GenericObject>` (`level_1b_info.h:14`) and its `print()` is private (`:84`): neither it nor `ExampleLevel1bInfo` can be printed (a compile error if tried) | the print table marks it `known_print_bug` (`serialize_all_instances_implementation.cc:67`) | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9 (`Level1bInfo` is kept in `Heritage`, F1 step 2c)) | | undecided |
+| 79 | `SolarModel::print(std::ostream&)` (`solar_model.h:34`) hides `SpectrumEffect::print(std::ostream&, bool)` instead of overriding it, so `SolarAbsorptionAndContinuum` and `SolarReferenceSpectrum` print "SpectrumEffect" (two more siblings of the known "print overrides that don't override") | `serialize_all/print_solar_model`, expected failures 2 | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9, with its siblings) | | undecided |
+| 80 | `ForwardModelWithCloudHandling` prints "FowardModelWithCloudHandling" (`forward_model_with_cloud_handling.cc:92`) | `serialize_all/print_forward_model_with_cloud_handling`, expected failures 1 | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9) | | undecided |
+| 81 | `GroundPiecewise::serialize` (`ground_piecewise.cc:9-13`) never calls `split_member`, so its `load()`, which rebuilds `ground_interp`, never runs: a `GroundLambertianPiecewise` or `GroundEmissivityPiecewise` read back (a Python pickle too) aborts in `surface_parameter` ("Assertion `px != 0' failed", exit 134). Read by the lead | `script/bug_hunt/ground_piecewise_round_trip_probe.py` (a crash; the table has no value check for the two) | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9) | | undecided |
+| 82 | `StokesCoefficientFraction` read back computes into the 0x0 cache `StokesCoefficientImpBase` doesn't serialize (`stokes_coefficient_fraction.cc:34,69`): Debug aborts on a Blitz shape check, an optimized build returns an empty array | `./probe stokes` from `script/bug_hunt/serialize_round_trip_probe.cc` | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9) | | undecided |
+| 83 | `ScatteringMomentInterpolate` tests `nummom - 1 > pf0.rows()` where `nummom + 1 > rows` is meant (`scattering_moment_interpolator.h:49,62`): a `nummom` equal to the rows or one more slices past the table (latent: the aerosol tables hold many moments) | `./probe moment` from `serialize_round_trip_probe.cc` | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9) | | undecided |
+| 84 | `Lidort_Brdf_Sup_Accessories` (`lidort_interface_masters.h:2025`) and `VLidort_Vbrdf_Sup_Accessories` (`vlidort_interface_masters.h:2081`) can't be read back: the default constructor leaves the input pointers null and `load()` calls `read_fortran_file`, which dereferences them | `./probe accessories` | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F2/F3 (the RT interfaces)) | | undecided |
+| 85 | **A wrong Jacobian**: `TemperatureLevel` and `TemperatureLevelOffset` build their interpolation from the level pressures without derivatives (`pressure_profile()` uses `.value.value()`, `temperature_level.h:45`, `temperature_level_offset.h:26`; read by the lead): the value doesn't depend on the surface pressure but the Jacobian does (dT(level 1)/dPs = 1.36e-4 K/Pa where the finite difference is 0; every level of both classes). Separate from bug 30 | `derivative_all_hand_built/temperature_level`, expected failures 12 | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9) | | undecided |
+| 86 | **A wrong Jacobian**: `VlidortRt`'s derivative with respect to the aerosol: Q and U d/d(kahn_2b level 2) is 1.35e-4 where the finite difference is -9.9e-8; I is off by 0.6 to 2%. Cause, read by the lead: `vlidort_rt_driver.cc:259` divides the signed derivative `sign * num` by the unsigned element `pf_in` (`:244-247`), while the element stored is `sign * src` (`:181`), so for b1 (sign -1) the relative derivative has the wrong sign. From the VLIDORT vector work of 2026-09-22 (`a9cd6e48` to `b2eb9bbe`) | `derivative_all_rt/vlidort_rt`, expected failures 11 | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9; **to James McDuffie's list** (his code)) | | undecided |
+| 87 | `LRadRt`'s Jacobian with respect to the Lambertian albedo is off by 4% wrapping Twostream (0.04677 against 0.04883) and 1.6% wrapping LIDORT; Q with respect to the ice aerosol by 1 to 2%. The wrapped RTs agree to 2e-4. May be an approximation L_rad makes on purpose: **for the maintainer** | `derivative_all_rt/l_rad_rt`, expected failures 6 | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (the maintainer: approximation or bug) | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1052,4 +1063,40 @@ xfailed, **no skips** (the abstract classes are left out of the per-class tests 
   (`ArrayAutoDerivative_double_1` proxy; `np_to_array_ad` converts in Python). Recorded for F5's casters.
 * **(h)** 34 `vector_*` types; 26 have no wrapped C++ function that takes or returns them. The SWIG container
   gaps (bugs 69 to 74, 76) are recorded for F5, not fixed in SWIG code F5 deletes.
+
+## 2026-12-07: FT3 (a), (b), (c): every serializable class round-tripped and printed, derivatives against finite differences
+
+An opus sub-agent, sole user of `build-debug` (`ninja test_all` only). Bug rows 77 to 87; the lead read the code
+of 81, 85, 86 and ran the new suites (8 of 8 pass, 25 s). Files: `lib/Implementation/serialize_all_instances.h`
+and `serialize_all_instances*.cc` (the table, geocal's design), `serialize_all_test.cc` (suites
+`serialize_all`, `serialize_all_rt_interface`), `derivative_all_test.cc` (five `derivative_all*` suites),
+`lib/Support/derivative_test_support.h` (geocal's `check_jacobian`, `check_derivative`,
+`check_derivative_array`, plus `check_state_vector_jacobian`), `lib/Support/expected_failure_support.h`.
+
+* **(a), (b)**: 190 classes in the table, each written, read, written again and the archives compared byte for
+  byte, printed before and after; two more inside other archives: **192 of the 312 `FP_IMPLEMENT` classes**.
+  Not covered: 107 interfaces, abstract bases and mixins (written only as the base of a derived class); 4 caches
+  with no accessor; 3 internal helpers; 3 that crash (bug 84, and `SolarAbsorptionGfitFile`, bug 4);
+  `OpticalPropertiesPca` (needs a PCA setup); `Perturbation` (deleted in F1 step 2b); `TestObserver` (a test
+  class). `first_order_interface_serialization.cc`'s 7 classes and `FirstOrderDriver` are round-tripped (triage
+  A14). `fixture_classes_in_table` checks that every class named in the 10 serialized test files has an entry.
+  The print check is "not empty and names the class", **relaxed for many classes** to accept a description or
+  the base's name (the 13 state mappings print "StateMapping", and others; the report's list is in the test
+  file): F0 step 9 or FD may tighten it. Known bugs shown as expected failures: the four print overrides that
+  don't override, the "blah" seed, `ChapmanBoaRT` adding 3 null cache observers per round trip.
+* **(c)**: the lambertian fixture's state elements (pressure, temperature, both VMR classes, altitude,
+  `AbsorberAbsco`, aerosol, Rayleigh, ground, the atmosphere's optical depth and single scattering albedo),
+  `TwostreamRt`, `LidortRt`, `FirstOrderRt`, `VlidortRt`, both `LRadRt`, the dispersion, ILS instrument,
+  solar model, `InstrumentDoppler`, `FluorescenceEffect`, and about 25 classes built by hand (every ground,
+  cloud, radiance scaling, EOF, the 11 state mappings). Left out: `RamanSiorisEffect` (bug 29), the grid RTs
+  (`ChapmanBoaRT`, `PCARt`, `LsiRt`), `StandardForwardModel` (too slow here; FT4).
+  **Not called a bug, worth a look:** the gas optical depth's Jacobian with respect to the surface pressure
+  agrees with the finite difference only to 5e-4 (the single scattering albedo 1.4e-3), every other column to
+  1e-6; the tolerance there is 1e-3 (2e-3).
+* **`expected_failures(N)` in Boost passes a case with fewer failures than N** (it only prints "has fewer
+  failures than expected"), so a fixed bug would go unnoticed. Each new expected-failure case ends with
+  `check_expected_failures(N)` (`expected_failure_support.h`), which fails it unless the count is exact. The
+  older `expected_failures` cases in the library don't have it yet (FT4).
+* Run time: about 63 s for the seven suites in series in Debug (over the minute aimed at); split so ctest runs
+  them side by side.
 

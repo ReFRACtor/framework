@@ -165,6 +165,7 @@ set(TEST_SOURCES
     connor_cost_function_test.cc
     connor_solver_test.cc
     cost_minimizer_gsl_test.cc
+    derivative_all_test.cc
     dispersion_fit_test.cc
     dispersion_polynomial_test.cc
     empirical_orthogonal_function_test.cc
@@ -227,6 +228,14 @@ set(TEST_SOURCES
     refractive_index_test.cc
     relative_humidity_test.cc
     sample_grid_spectral_domain_test.cc
+    serialize_all_instances.cc
+    serialize_all_instances_fixture.cc
+    serialize_all_instances_implementation.cc
+    serialize_all_instances_rt.cc
+    serialize_all_instances_solver.cc
+    serialize_all_instances_state_mapping.cc
+    serialize_all_instances_support.cc
+    serialize_all_test.cc
     serialized_configuration_fixture.cc
     serialized_configuration_fixture_test.cc
     simple_fixed_spectrum_sampling_test.cc
