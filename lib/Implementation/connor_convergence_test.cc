@@ -244,4 +244,13 @@ BOOST_FIXTURE_TEST_CASE(bad_arguments, GlobalFixture)
                     Exception);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(maximum_number_iteration)
+{
+  ConnorConvergence conv(config_forward_model, 0.1, 10, 4, 1.4);
+  BOOST_CHECK_EQUAL(conv.maximum_number_iteration(), 10);
+  conv.maximum_number_iteration(25);
+  BOOST_CHECK_EQUAL(conv.maximum_number_iteration(), 25);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

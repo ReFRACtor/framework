@@ -317,5 +317,11 @@ BOOST_AUTO_TEST_CASE(jennrich_sampson_gsl_sm__ddogleg_more_svd)
   BOOST_CHECK_CLOSE(nlls->parameters()(1), 0.2578, 0.01);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(print)
+{
+  JennrichSampsonNLLSProblem nlls;
+  BOOST_CHECK_EQUAL(nlls.print_to_string(), "JennrichSampsonNLLSProblem");
+}
 
 BOOST_AUTO_TEST_SUITE_END()

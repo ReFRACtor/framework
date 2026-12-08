@@ -30,6 +30,15 @@ BOOST_AUTO_TEST_CASE(basic)
     BOOST_CHECK_CLOSE(ground.surface_parameter(5000, 2)(2).value(), 0.64563106796116521, 1e-8);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(parts_and_identifier)
+{
+    GroundCoxmunkPlusLambertian ground(coxmunk, lambertian);
+    BOOST_CHECK(ground.coxmunk() == coxmunk);
+    BOOST_CHECK(ground.lambertian() == lambertian);
+    BOOST_CHECK_EQUAL(ground.sub_state_identifier(), "ground/coxmunk_plus_lambertian");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(ground_coxmunk_plus_lamb_config, CoxmunkPlusLambertianConfigurationFixture)

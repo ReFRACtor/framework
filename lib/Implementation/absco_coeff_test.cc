@@ -22,6 +22,12 @@ BOOST_AUTO_TEST_CASE(basic)
   double table_scale = 1.2;
   AbscoCoeff fscale(absco_data_dir() + "/coeff/NO2_19840-37879_v0.0_init_new.nc", table_scale);
   BOOST_CHECK_EQUAL(f.number_broadener(), 0);
+  // Origin: plan FT9 step 4c (these run only with the full tables)
+  BOOST_CHECK_EQUAL(f.file_name(), NO2_absco_coeff_path);
+  BOOST_CHECK(f.wavenumber_grid().rows() > 1);
+  BOOST_CHECK_EQUAL(f.pressure_grid().rows(), f.number_layer());
+  BOOST_CHECK_EQUAL(f.temperature_grid().cols(), f.number_temperature());
+  BOOST_CHECK(f.print_to_string().find("AbscoCoeff") != std::string::npos);
   if(false) {
     std::cerr << setprecision(20) << std::scientific
 	      << "# This is the expected pressure grid.\n"

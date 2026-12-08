@@ -1,4 +1,5 @@
 #include "ground_emissivity_polynomial.h"
+#include "snapshot_test_support.h"
 #include "unit_test_support.h"
 #include "fp_exception.h"
 #include <sstream>
@@ -96,6 +97,52 @@ BOOST_AUTO_TEST_CASE(bad_spec_index)
     CHECK_THROW_EXCEPTION_CONTAINS(emiss.emissivity(DoubleWithUnit(900, units::inv_cm), 1),
                                    "Value:           1");
     CHECK_THROW_EXCEPTION_CONTAINS(emiss.reference_point(1), "Value:           1");
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(covariance)
+{
+    Array<double, 2> spec_coeffs(2, 3);
+    spec_coeffs = 0.95, 1e-4, 0,
+                  0.90, 2e-4, 1e-7;
+    Array<double, 1> ref_point_values(2);
+    ref_point_values = 900, 1000;
+    ArrayWithUnit<double, 1> ref_points(ref_point_values, Unit("cm^-1"));
+    std::vector<std::string> band_names = { "Channel_1", "Channel_2" };
+    GroundEmissivityPolynomial emiss(spec_coeffs, ref_points, band_names);
+    // Nothing until a covariance is set
+    BOOST_CHECK_EQUAL(emiss.emiss_covariance(0).rows(), 0);
+    ArrayAd<double, 1> x(emiss.coefficient().copy());
+    Array<double, 2> cov(x.rows(), x.rows());
+    cov = 0;
+    for(int i = 0; i < x.rows(); ++i)
+        for(int j = 0; j < x.rows(); ++j)
+            cov(i, j) = (i == j ? 10.0 + i : 0.1 * (i + j));
+    emiss.update_sub_state(x, cov);
+    Array<double, 2> c1(emiss.emiss_covariance(1));
+    BOOST_CHECK_EQUAL(c1.rows(), 3);
+    BOOST_CHECK_CLOSE(c1(0, 0), cov(3, 3), 1e-10);
+    BOOST_CHECK_CLOSE(c1(1, 2), cov(4, 5), 1e-10);
+    REFRACTOR_CHECK_SNAPSHOT("emiss_covariance_1", c1);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(constructor_checks)
+{
+    Array<double, 2> spec_coeffs(2, 3);
+    spec_coeffs = 0.95;
+    Array<double, 1> one(1);
+    one = 900;
+    std::vector<std::string> names = { "Channel_1", "Channel_2" };
+    CHECK_THROW_EXCEPTION_CONTAINS
+      (GroundEmissivityPolynomial(spec_coeffs, ArrayWithUnit<double, 1>(one, Unit("cm^-1")), names),
+       "Number of spectrometers in Spec_coeffs: 2 does not match the number in Ref_points: 1");
+    Array<double, 1> two(2);
+    two = 900, 1000;
+    std::vector<std::string> names3 = { "A", "B", "C" };
+    CHECK_THROW_EXCEPTION_CONTAINS
+      (GroundEmissivityPolynomial(spec_coeffs, ArrayWithUnit<double, 1>(two, Unit("cm^-1")), names3),
+       "Number of spectrometers in Spec_coeffs: 2 does not match the number in Desc_band_names: 3");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

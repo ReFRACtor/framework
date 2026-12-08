@@ -6,6 +6,7 @@
 #include "aerosol_property_hdf.h"
 #include "aerosol_extinction_imp_base.h"
 #include "relative_humidity.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -126,6 +127,54 @@ BOOST_AUTO_TEST_CASE(setter_observes_new_part)
   ext_imp->update_sub_state(x, cov);
   Array<double, 2> od1 = b->extinction_optical_depth_each_layer(wn).value().copy();
   BOOST_CHECK(max(abs(od1(Range::all(), 0) - od0(Range::all(), 0))) > 0);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(names_and_parts)
+{
+  boost::shared_ptr<AerosolOptical> a =
+    boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
+  Array<std::string, 1> names = a->aerosol_name_arr();
+  BOOST_REQUIRE_EQUAL(names.rows(), a->number_particle());
+  std::vector<std::string> nv = a->aerosol_name();
+  std::string all;
+  for(int i = 0; i < names.rows(); ++i) {
+    BOOST_CHECK_EQUAL(names(i), nv[i]);
+    all += names(i) + ",";
+  }
+  BOOST_CHECK(check_snapshot("aerosol_names", all));
+  // The setters keep the part given, and the cache follows
+  boost::shared_ptr<AerosolOptical> b = fresh_copy(*a);
+  double wn = 12930.30;
+  Array<double, 2> od0 = b->extinction_optical_depth_each_layer(wn).value().copy();
+  b->aerosol_property(0, a->aerosol_property(1));
+  BOOST_CHECK(b->aerosol_property(0) == a->aerosol_property(1));
+  Array<double, 2> od1 = b->extinction_optical_depth_each_layer(wn).value().copy();
+  BOOST_CHECK_EQUAL(od1.rows(), od0.rows());
+  BOOST_CHECK(b->pressure() == a->pressure());
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(frac_aer_size)
+{
+  boost::shared_ptr<AerosolOptical> a =
+    boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
+  double wn = 12930.30;
+  int nlay = a->pressure()->number_layer();
+  // Fractions are number of layers x number of particles
+  Array<double, 2> frac(nlay + 1, a->number_particle());
+  frac = 0.25;
+  CHECK_THROW_EXCEPTION_CONTAINS(a->pf_mom(wn, frac),
+                                 "frac_aer needs to be number_active_layer");
+  Array<double, 2> frac2(nlay, a->number_particle() + 1);
+  frac2 = 0.25;
+  CHECK_THROW_EXCEPTION_CONTAINS(a->pf_mom(wn, frac2),
+                                 "but is currently");
+  Array<double, 3> jac(frac.rows(), frac.cols(), 2);
+  jac = 0;
+  ArrayAd<double, 2> frac_ad(frac, jac);
+  CHECK_THROW_EXCEPTION_CONTAINS(a->pf_mom(wn, frac_ad),
+                                 "frac_aer needs to be number_active_layer");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

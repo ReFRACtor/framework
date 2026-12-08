@@ -34,310 +34,310 @@ before writing a test for one (step 6). The untaken branches inside called funct
 - 47 (1): `ExampleMetFile::data_index` — done
 
 ## `lib/Implementation/absco.cc`
-- 32 (8): `Absco::interpol`
+- 32 (8): `Absco::interpol` — skipped: private, no callers (dead code)
 
 ## `lib/Implementation/absco.h`
-- 27 (1): `AbscoInterpolator::print`
-- 90 (2): `Absco::number_layer`
-- 97 (2): `Absco::number_temperature`
-- 174 (2): `Absco::read_double_2b`
-- 176 (2): `Absco::read_float_2b`
-- 207 (2): `blitz::Array<float, 4> Absco::read<float, 4>`
+- 27 (1): `AbscoInterpolator::print` — done
+- 90 (2): `Absco::number_layer` — done
+- 97 (2): `Absco::number_temperature` — done
+- 174 (2): `Absco::read_double_2b` — done
+- 176 (2): `Absco::read_float_2b` — done
+- 207 (2): `blitz::Array<float, 4> Absco::read<float, 4>` — done
 
 ## `lib/Implementation/absco_aer.cc`
-- 400 (27): `AbscoAer::read_float`
-- 476 (27): `AbscoAer::read_float_2b`
+- 400 (27): `AbscoAer::read_float` — skipped: float table: the reduced tables' AbscoAer files are double
+- 476 (27): `AbscoAer::read_float_2b` — skipped: float table: the reduced tables' AbscoAer files are double
 
 ## `lib/Implementation/absco_aer.h`
-- 85 (1): `AbscoAer::interpolation_type`
-- 167 (2): `blitz::Array<float, 5>& AbscoAer::read_cache<float>`
-- 176 (4): `void AbscoAer::bound_set<float>`
+- 85 (1): `AbscoAer::interpolation_type` — done
+- 167 (2): `blitz::Array<float, 5>& AbscoAer::read_cache<float>` — skipped: float table: the reduced tables' AbscoAer files are double
+- 176 (4): `void AbscoAer::bound_set<float>` — skipped: float table: the reduced tables' AbscoAer files are double
 
 ## `lib/Implementation/absco_coeff.cc`
-- 10 (6): `void AbscoCoeff::serialize<boost::archive::polymorphic_oarchive>`
-- 20 (2): `void AbscoCoeff::save<boost::archive::polymorphic_oarchive>`
-- 26 (3): `void AbscoCoeff::load<boost::archive::polymorphic_iarchive>`
-- 53 (4): `AbscoCoeff::AbscoCoeff`
-- 69 (3): `AbscoCoeff::load_file`
-- 114 (56): `AbscoCoeff::load_file`
-- 201 (5): `AbscoCoeff::wn_extent`
-- 214 (22): `AbscoCoeff::wn_extent`
-- 250 (7): `AbscoCoeff::table_scale`
-- 262 (6): `AbscoCoeff::have_data`
-- 278 (10): `AbscoCoeff::wn_index`
-- 295 (15): `AbscoCoeff::read_double`
-- 315 (2): `AbscoCoeff::read_float`
-- 338 (11): `void AbscoCoeff::swap<double>`
-- 354 (11): `AbscoCoeff::print`
+- 10 (6): `void AbscoCoeff::serialize<boost::archive::polymorphic_oarchive>` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 20 (2): `void AbscoCoeff::save<boost::archive::polymorphic_oarchive>` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 26 (3): `void AbscoCoeff::load<boost::archive::polymorphic_iarchive>` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 53 (4): `AbscoCoeff::AbscoCoeff` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 69 (3): `AbscoCoeff::load_file` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 114 (56): `AbscoCoeff::load_file` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 201 (5): `AbscoCoeff::wn_extent` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 214 (22): `AbscoCoeff::wn_extent` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 250 (7): `AbscoCoeff::table_scale` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 262 (6): `AbscoCoeff::have_data` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 278 (10): `AbscoCoeff::wn_index` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 295 (15): `AbscoCoeff::read_double` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 315 (2): `AbscoCoeff::read_float` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 338 (11): `void AbscoCoeff::swap<double>` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 354 (11): `AbscoCoeff::print` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
 
 ## `lib/Implementation/absco_coeff.h`
-- 40 (1): `AbscoCoeff::~AbscoCoeff`
-- 41 (2): `AbscoCoeff::number_broadener`
-- 45 (3): `AbscoCoeff::broadener_name[abi:cxx11]`
-- 50 (3): `AbscoCoeff::broadener_vmr_grid`
-- 58 (1): `AbscoCoeff::pressure_grid`
-- 59 (1): `AbscoCoeff::temperature_grid`
-- 60 (1): `AbscoCoeff::wavenumber_grid`
-- 63 (1): `AbscoCoeff::is_float`
-- 64 (1): `AbscoCoeff::file_name[abi:cxx11]`
-- 97 (1): `AbscoCoeff::AbscoCoeff`
-- 107 (2): `blitz::Array<double, 2>& AbscoCoeff::read_cache<double>`
-- 113 (4): `void AbscoCoeff::bound_set<double>`
+- 40 (1): `AbscoCoeff::~AbscoCoeff` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 41 (2): `AbscoCoeff::number_broadener` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 45 (3): `AbscoCoeff::broadener_name[abi:cxx11]` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 50 (3): `AbscoCoeff::broadener_vmr_grid` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 58 (1): `AbscoCoeff::pressure_grid` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 59 (1): `AbscoCoeff::temperature_grid` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 60 (1): `AbscoCoeff::wavenumber_grid` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 63 (1): `AbscoCoeff::is_float` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 64 (1): `AbscoCoeff::file_name[abi:cxx11]` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 97 (1): `AbscoCoeff::AbscoCoeff` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 107 (2): `blitz::Array<double, 2>& AbscoCoeff::read_cache<double>` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
+- 113 (4): `void AbscoCoeff::bound_set<double>` — skipped: only called by tests that need the full ABSCO coeff table (absco_coeff tests skip on the reduced tables, no reduced coeff file exists); basic got file_name, grid and print checks
 
 ## `lib/Implementation/absco_hdf.cc`
-- 86 (3): `AbscoHdf::load_file`
-- 214 (5): `AbscoHdf::wn_extent`
+- 86 (3): `AbscoHdf::load_file` — done
+- 214 (5): `AbscoHdf::wn_extent` — done
 
 ## `lib/Implementation/absco_hdf.h`
-- 58 (1): `AbscoHdf::wavenumber_grid`
+- 58 (1): `AbscoHdf::wavenumber_grid` — done
 
 ## `lib/Implementation/absorber_absco.cc`
-- 866 (4): `AbsorberAbsco::gas_total_column_thickness`
-- 876 (13): `AbsorberAbsco::gas_number_density_layer`
-- 942 (9): `AbsorberAbsco::gravity_sublayer`
-- 958 (14): `AbsorberAbsco::vmr_sublayer`
-- 990 (8): `AbsorberAbsco::gas_absorption_ptr`
-- 1007 (8): `AbsorberAbsco::temperature_sublayer`
-- 1022 (8): `AbsorberAbsco::h2o_vmr_sublayer`
-- 1037 (8): `AbsorberAbsco::o2_vmr_sublayer`
+- 866 (4): `AbsorberAbsco::gas_total_column_thickness` — done
+- 876 (13): `AbsorberAbsco::gas_number_density_layer` — done
+- 942 (9): `AbsorberAbsco::gravity_sublayer` — done
+- 958 (14): `AbsorberAbsco::vmr_sublayer` — done
+- 990 (8): `AbsorberAbsco::gas_absorption_ptr` — done
+- 1007 (8): `AbsorberAbsco::temperature_sublayer` — done
+- 1022 (8): `AbsorberAbsco::h2o_vmr_sublayer` — done
+- 1037 (8): `AbsorberAbsco::o2_vmr_sublayer` — done
 
 ## `lib/Implementation/absorber_absco.h`
-- 118 (2): `AbsorberAbsco::pressure_sublayer`
+- 118 (2): `AbsorberAbsco::pressure_sublayer` — done
 
 ## `lib/Implementation/absorber_vmr_level.cc`
-- 92 (2): `AbsorberVmrLevel::pressure_profile`
-- 102 (2): `AbsorberVmrLevel::coeff_pressure_profile`
+- 92 (2): `AbsorberVmrLevel::pressure_profile` — done
+- 102 (2): `AbsorberVmrLevel::coeff_pressure_profile` — done
 
 ## `lib/Implementation/absorber_vmr_level.h`
-- 24 (2): `AbsorberVmrLevel::sub_state_identifier[abi:cxx11]`
+- 24 (2): `AbsorberVmrLevel::sub_state_identifier[abi:cxx11]` — done
 
 ## `lib/Implementation/absorber_vmr_met.cc`
-- 55 (2): `AbsorberVmrMet::specific_humidity`
+- 55 (2): `AbsorberVmrMet::specific_humidity` — done
 
 ## `lib/Implementation/absorber_xsec.cc`
-- 11 (3): `void AbsorberXSecCache::serialize<boost::archive::polymorphic_oarchive>`
-- 168 (10): `AbsorberXSec::gas_number_density_layer`
-- 227 (8): `AbsorberXSec::absorber_vmr`
-- 238 (8): `AbsorberXSec::xsec_table`
+- 11 (3): `void AbsorberXSecCache::serialize<boost::archive::polymorphic_oarchive>` — skipped: serialization instance of the cache class, which no archive writes (FT3 round trips cover AbsorberXSec)
+- 168 (10): `AbsorberXSec::gas_number_density_layer` — done
+- 227 (8): `AbsorberXSec::absorber_vmr` — done
+- 238 (8): `AbsorberXSec::xsec_table` — done
 
 ## `lib/Implementation/absorber_xsec.h`
-- 115 (2): `AbsorberXSec::pressure`
-- 120 (2): `AbsorberXSec::temperature`
+- 115 (2): `AbsorberXSec::pressure` — done
+- 120 (2): `AbsorberXSec::temperature` — done
 
 ## `lib/Implementation/aerosol_extinction_level.h`
-- 41 (2): `AerosolExtinctionLevel::sub_state_identifier[abi:cxx11]`
-- 48 (1): `AerosolExtinctionLevel::model_short_name[abi:cxx11]`
+- 41 (2): `AerosolExtinctionLevel::sub_state_identifier[abi:cxx11]` — done
+- 48 (1): `AerosolExtinctionLevel::model_short_name[abi:cxx11]` — done
 
 ## `lib/Implementation/aerosol_optical.cc`
-- 90 (6): `AerosolOptical::aerosol_name_arr[abi:cxx11]`
-- 265 (28): `AerosolOptical::pf_mom`
+- 90 (6): `AerosolOptical::aerosol_name_arr[abi:cxx11]` — done
+- 265 (28): `AerosolOptical::pf_mom` — done
 
 ## `lib/Implementation/aerosol_optical.h`
-- 101 (3): `AerosolOptical::aerosol_extinction`
-- 116 (3): `AerosolOptical::aerosol_property`
-- 124 (2): `AerosolOptical::pressure`
+- 101 (3): `AerosolOptical::aerosol_extinction` — done
+- 116 (3): `AerosolOptical::aerosol_property` — done
+- 124 (2): `AerosolOptical::pressure` — done
 
 ## `lib/Implementation/aerosol_property_rh_hdf.cc`
-- 75 (11): `AerosolPropertyRhHdf::extinction_coefficient_each_layer_not_used`
-- 113 (11): `AerosolPropertyRhHdf::scattering_coefficient_each_layer_not_used`
-- 149 (18): `AerosolPropertyRhHdf::phase_function_moment_each_layer_not_used`
-- 192 (4): `AerosolPropertyRhHdf::print`
+- 75 (11): `AerosolPropertyRhHdf::extinction_coefficient_each_layer_not_used` — done
+- 113 (11): `AerosolPropertyRhHdf::scattering_coefficient_each_layer_not_used` — done
+- 149 (18): `AerosolPropertyRhHdf::phase_function_moment_each_layer_not_used` — done
+- 192 (4): `AerosolPropertyRhHdf::print` — done
 
 ## `lib/Implementation/atmosphere_standard.cc`
-- 106 (9): `AtmosphereStandard::AtmosphereStandard`
-- 154 (8): `AtmosphereStandard::AtmosphereStandard`
-- 176 (9): `AtmosphereStandard::AtmosphereStandard`
-- 222 (5): `AtmosphereStandard::AtmosphereStandard`
-- 299 (7): `AtmosphereStandard::set_aerosol`
-- 317 (5): `AtmosphereStandard::reset_timer`
-- 468 (8): `AtmosphereStandard::atmosphere_blackbody`
-- 486 (10): `AtmosphereStandard::surface_blackbody`
+- 106 (9): `AtmosphereStandard::AtmosphereStandard` — done
+- 154 (8): `AtmosphereStandard::AtmosphereStandard` — done
+- 176 (9): `AtmosphereStandard::AtmosphereStandard` — done
+- 222 (5): `AtmosphereStandard::AtmosphereStandard` — done
+- 299 (7): `AtmosphereStandard::set_aerosol` — done
+- 317 (5): `AtmosphereStandard::reset_timer` — done
+- 468 (8): `AtmosphereStandard::atmosphere_blackbody` — done
+- 486 (10): `AtmosphereStandard::surface_blackbody` — done
 
 ## `lib/Implementation/atmosphere_standard.h`
-- 259 (2): `AtmosphereStandard::rayleigh_only_atmosphere`
+- 259 (2): `AtmosphereStandard::rayleigh_only_atmosphere` — done
 
 ## `lib/Implementation/bad_sample_noise_model.cc`
-- 32 (7): `BadSampleNoiseModel::print`
+- 32 (7): `BadSampleNoiseModel::print` — done
 
 ## `lib/Implementation/bad_sample_noise_model.h`
-- 35 (1): `BadSampleNoiseModel::bad_sample_uncertainty`
-- 36 (2): `BadSampleNoiseModel::underlying_noise_model`
-- 38 (2): `BadSampleNoiseModel::bad_sample_mask`
+- 35 (1): `BadSampleNoiseModel::bad_sample_uncertainty` — done
+- 36 (2): `BadSampleNoiseModel::underlying_noise_model` — done
+- 38 (2): `BadSampleNoiseModel::bad_sample_mask` — done
 
 ## `lib/Implementation/brown_nlls_problem.h`
-- 20 (2): `BrownNLLSProblem::print`
+- 20 (2): `BrownNLLSProblem::print` — done
 
 ## `lib/Implementation/chisq_convergence.cc`
-- 79 (7): `ChisqConvergence::print`
+- 79 (7): `ChisqConvergence::print` — done
 
 ## `lib/Implementation/cloud_3d_effect.cc`
-- 70 (3): `Cloud3dEffect::print`
+- 70 (3): `Cloud3dEffect::print` — done
 
 ## `lib/Implementation/cloud_3d_effect.h`
-- 47 (1): `Cloud3dEffect::sub_state_identifier[abi:cxx11]`
-- 52 (1): `Cloud3dEffect::name[abi:cxx11]`
+- 47 (1): `Cloud3dEffect::sub_state_identifier[abi:cxx11]` — done
+- 52 (1): `Cloud3dEffect::name[abi:cxx11]` — done
 
 ## `lib/Implementation/connor_convergence.h`
-- 31 (1): `ConnorConvergence::maximum_number_iteration`
-- 32 (1): `ConnorConvergence::maximum_number_iteration`
+- 31 (1): `ConnorConvergence::maximum_number_iteration` — done
+- 32 (1): `ConnorConvergence::maximum_number_iteration` — done
 
 ## `lib/Implementation/connor_iteration_log.cc` [H]
-- 6 (3): `iter_log_add_as_observer`
-- 18 (21): `ConnorIterationLog::notify_update`
+- 6 (3): `iter_log_add_as_observer` — done
+- 18 (21): `ConnorIterationLog::notify_update` — done
 
 ## `lib/Implementation/connor_iteration_log.h` [H]
-- 22 (1): `ConnorIterationLog::ConnorIterationLog`
-- 26 (1): `ConnorIterationLog::print`
+- 22 (1): `ConnorIterationLog::ConnorIterationLog` — done
+- 26 (1): `ConnorIterationLog::print` — done
 
 ## `lib/Implementation/connor_solver.cc`
-- 39 (1): `void Observer<ConnorSolver>::serialize<boost::archive::polymorphic_oarchive>`
+- 39 (1): `void Observer<ConnorSolver>::serialize<boost::archive::polymorphic_oarchive>` — skipped: archive instance reached only by serializing an Observer<ConnorSolver> (FT3 serialization table)
 
 ## `lib/Implementation/connor_solver_map.cc` [H]
-- 26 (4): `connor_solver_map_create`
-- 70 (43): `ConnorSolverMAP::solve`
-- 180 (31): `ConnorSolverMAP::do_inversion`
+- 26 (4): `connor_solver_map_create` — done
+- 70 (43): `ConnorSolverMAP::solve` — done
+- 180 (31): `ConnorSolverMAP::do_inversion` — done
 
 ## `lib/Implementation/connor_solver_map.h` [H]
-- 78 (2): `ConnorSolverMAP::gamma_last_step`
-- 85 (2): `ConnorSolverMAP::convergence_check`
-- 92 (2): `ConnorSolverMAP::number_iteration`
-- 99 (2): `ConnorSolverMAP::number_divergent`
-- 106 (2): `ConnorSolverMAP::outcome_flag`
-- 114 (1): `ConnorSolverMAP::x_update`
-- 120 (1): `ConnorSolverMAP::fit_statistic`
+- 78 (2): `ConnorSolverMAP::gamma_last_step` — done
+- 85 (2): `ConnorSolverMAP::convergence_check` — done
+- 92 (2): `ConnorSolverMAP::number_iteration` — done
+- 99 (2): `ConnorSolverMAP::number_divergent` — done
+- 106 (2): `ConnorSolverMAP::outcome_flag` — done
+- 114 (1): `ConnorSolverMAP::x_update` — done
+- 120 (1): `ConnorSolverMAP::fit_statistic` — done
 
 ## `lib/Implementation/cost_minimizer_gsl.cc`
-- 26 (2): `cost_minimizer_gsl_create`
-- 50 (7): `print_state`
+- 26 (2): `cost_minimizer_gsl_create` — done
+- 50 (7): `print_state` — skipped: debug printf of a gsl_multimin_fminimizer to stdout, needs the gsl solver state
 
 ## `lib/Implementation/dispersion_fit.cc`
-- 181 (3): `DispersionFit::print`
+- 181 (3): `DispersionFit::print` — done
 
 ## `lib/Implementation/dispersion_polynomial.cc`
-- 80 (8): `DispersionPolynomial::DispersionPolynomial`
-- 99 (8): `DispersionPolynomial::DispersionPolynomial`
+- 80 (8): `DispersionPolynomial::DispersionPolynomial` — done
+- 99 (8): `DispersionPolynomial::DispersionPolynomial` — done
 
 ## `lib/Implementation/dispersion_polynomial.h`
-- 79 (1): `DispersionPolynomial::sub_state_identifier[abi:cxx11]`
+- 79 (1): `DispersionPolynomial::sub_state_identifier[abi:cxx11]` — done
 
 ## `lib/Implementation/error_analysis.cc`
-- 44 (5): `ErrorAnalysis::ErrorAnalysis`
-- 58 (2): `ErrorAnalysis::num_channels`
-- 81 (4): `ErrorAnalysis::modeled_radiance`
-- 175 (4): `ErrorAnalysis::aposteriori_covariance`
-- 189 (4): `ErrorAnalysis::apriori_covariance`
+- 44 (5): `ErrorAnalysis::ErrorAnalysis` — done
+- 58 (2): `ErrorAnalysis::num_channels` — done
+- 81 (4): `ErrorAnalysis::modeled_radiance` — done
+- 175 (4): `ErrorAnalysis::aposteriori_covariance` — done
+- 189 (4): `ErrorAnalysis::apriori_covariance` — done
 
 ## `lib/Implementation/fd_forward_model.h`
-- 32 (2): `FdForwardModel::spectral_domain_type_preference`
-- 34 (1): `FdForwardModel::setup_grid`
+- 32 (2): `FdForwardModel::spectral_domain_type_preference` — done
+- 34 (1): `FdForwardModel::setup_grid` — done
 
 ## `lib/Implementation/fluorescence_effect.cc`
-- 129 (9): `FluorescenceEffect::print`
+- 129 (9): `FluorescenceEffect::print` — done
 
 ## `lib/Implementation/fluorescence_effect.h`
-- 80 (6): `FluorescenceEffect::subobject_list`
+- 80 (6): `FluorescenceEffect::subobject_list` — done
 
 ## `lib/Implementation/fm_nlls_problem.cc`
-- 46 (12): `FmNLLSProblem::residual`
-- 61 (13): `FmNLLSProblem::jacobian`
+- 46 (12): `FmNLLSProblem::residual` — done
+- 61 (13): `FmNLLSProblem::jacobian` — done
 
 ## `lib/Implementation/fm_nlls_problem.h`
-- 22 (1): `FmNLLSProblem::residual_size`
-- 23 (1): `FmNLLSProblem::expected_parameter_size`
+- 22 (1): `FmNLLSProblem::residual_size` — done
+- 23 (1): `FmNLLSProblem::expected_parameter_size` — done
 
 ## `lib/Implementation/forward_model_with_cloud_handling.h`
-- 23 (2): `CloudFraction::add_observer`
-- 25 (2): `CloudFraction::remove_observer`
-- 58 (3): `CloudFraction::print`
+- 23 (2): `CloudFraction::add_observer` — done
+- 25 (2): `CloudFraction::remove_observer` — done
+- 58 (3): `CloudFraction::print` — done
 
 ## `lib/Implementation/freudenstein_roth_nlls_problem.h`
-- 20 (2): `FreudensteinRothNLLSProblem::print`
+- 20 (2): `FreudensteinRothNLLSProblem::print` — done
 
 ## `lib/Implementation/gas_vmr_apriori.cc`
-- 65 (4): `GasVmrApriori::GasVmrApriori`
-- 141 (10): `GasVmrApriori::apriori_vmr`
+- 65 (4): `GasVmrApriori::GasVmrApriori` — done
+- 141 (10): `GasVmrApriori::apriori_vmr` — done
 
 ## `lib/Implementation/gas_vmr_apriori.h`
-- 51 (1): `GasVmrApriori::reference`
-- 56 (1): `GasVmrApriori::print`
+- 51 (1): `GasVmrApriori::reference` — done
+- 56 (1): `GasVmrApriori::print` — done
 
 ## `lib/Implementation/ground_brdf.cc`
-- 187 (6): `GroundBrdf::GroundBrdf`
-- 226 (3): `GroundBrdf::weight_intercept`
-- 233 (3): `GroundBrdf::weight_slope`
-- 283 (16): `GroundBrdf::brdf_covariance`
+- 187 (6): `GroundBrdf::GroundBrdf` — skipped: protected constructor, only called by clone() (component clone() is excluded)
+- 226 (3): `GroundBrdf::weight_intercept` — done
+- 233 (3): `GroundBrdf::weight_slope` — done
+- 283 (16): `GroundBrdf::brdf_covariance` — done
 
 ## `lib/Implementation/ground_brdf.h`
-- 40 (1): `GroundBrdf::number_weight_parameters`
-- 57 (1): `GroundBrdf::refractive_index`
-- 69 (1): `GroundBrdf::reference_point`
-- 73 (1): `GroundBrdf::sub_state_identifier[abi:cxx11]`
-- 129 (2): `GroundBrdfVeg::GroundBrdfVeg`
-- 161 (2): `GroundBrdfSoil::GroundBrdfSoil`
+- 40 (1): `GroundBrdf::number_weight_parameters` — done
+- 57 (1): `GroundBrdf::refractive_index` — done
+- 69 (1): `GroundBrdf::reference_point` — done
+- 73 (1): `GroundBrdf::sub_state_identifier[abi:cxx11]` — done
+- 129 (2): `GroundBrdfVeg::GroundBrdfVeg` — skipped: private constructor, only called by clone() (component clone() is excluded)
+- 161 (2): `GroundBrdfSoil::GroundBrdfSoil` — skipped: private constructor, only called by clone() (component clone() is excluded)
 
 ## `lib/Implementation/ground_coxmunk.h`
-- 28 (1): `GroundCoxmunk::sub_state_identifier[abi:cxx11]`
+- 28 (1): `GroundCoxmunk::sub_state_identifier[abi:cxx11]` — done
 
 ## `lib/Implementation/ground_coxmunk_plus_lambertian.h`
-- 23 (1): `GroundCoxmunkPlusLambertian::coxmunk`
-- 25 (1): `GroundCoxmunkPlusLambertian::lambertian`
-- 29 (1): `GroundCoxmunkPlusLambertian::sub_state_identifier[abi:cxx11]`
+- 23 (1): `GroundCoxmunkPlusLambertian::coxmunk` — done
+- 25 (1): `GroundCoxmunkPlusLambertian::lambertian` — done
+- 29 (1): `GroundCoxmunkPlusLambertian::sub_state_identifier[abi:cxx11]` — done
 
 ## `lib/Implementation/ground_emissivity_polynomial.cc`
-- 56 (4): `GroundEmissivityPolynomial::GroundEmissivityPolynomial`
-- 92 (12): `GroundEmissivityPolynomial::emiss_covariance`
+- 56 (4): `GroundEmissivityPolynomial::GroundEmissivityPolynomial` — skipped: protected constructor, only called by clone() (component clone() is excluded)
+- 92 (12): `GroundEmissivityPolynomial::emiss_covariance` — done
 
 ## `lib/Implementation/ground_lambertian.cc`
-- 79 (20): `GroundLambertian::GroundLambertian`
-- 159 (12): `GroundLambertian::albedo_covariance`
+- 79 (20): `GroundLambertian::GroundLambertian` — done
+- 159 (12): `GroundLambertian::albedo_covariance` — done
 
 ## `lib/Implementation/ground_lambertian.h`
-- 31 (1): `GroundLambertian::polynomial_unit`
-- 47 (1): `GroundLambertian::reference_point`
-- 51 (1): `GroundLambertian::sub_state_identifier[abi:cxx11]`
+- 31 (1): `GroundLambertian::polynomial_unit` — done
+- 47 (1): `GroundLambertian::reference_point` — done
+- 51 (1): `GroundLambertian::sub_state_identifier[abi:cxx11]` — done
 
 ## `lib/Implementation/ground_ross_li.h`
-- 83 (1): `GroundRossLi::scaled`
-- 95 (1): `GroundRossLi::reference_point`
-- 99 (1): `GroundRossLi::sub_state_identifier[abi:cxx11]`
+- 83 (1): `GroundRossLi::scaled` — done
+- 95 (1): `GroundRossLi::reference_point` — done
+- 99 (1): `GroundRossLi::sub_state_identifier[abi:cxx11]` — done
 
 ## `lib/Implementation/gsl_lsp.cc`
-- 32 (4): `gsl_lsp_fj`
+- 32 (4): `gsl_lsp_fj` — done
 
 ## `lib/Implementation/helical_valley_nlls_problem.h`
-- 20 (2): `HelicalValleyNLLSProblem::print`
+- 20 (2): `HelicalValleyNLLSProblem::print` — done
 
 ## `lib/Implementation/ils_instrument.h`
-- 39 (3): `IlsInstrument::high_res_extension`
-- 47 (2): `IlsInstrument::notify_update`
-- 65 (3): `IlsInstrument::instrument_correction`
+- 39 (3): `IlsInstrument::high_res_extension` — done
+- 47 (2): `IlsInstrument::notify_update` — done
+- 65 (3): `IlsInstrument::instrument_correction` — done
 
 ## `lib/Implementation/instrument_doppler.cc`
-- 58 (6): `InstrumentDoppler::InstrumentDoppler`
-- 97 (4): `InstrumentDoppler::print`
+- 58 (6): `InstrumentDoppler::InstrumentDoppler` — done
+- 97 (4): `InstrumentDoppler::print` — done
 
 ## `lib/Implementation/instrument_doppler.h`
-- 28 (1): `InstrumentDoppler::sub_state_identifier[abi:cxx11]`
-- 30 (2): `InstrumentDoppler::state_vector_name_i[abi:cxx11]`
+- 28 (1): `InstrumentDoppler::sub_state_identifier[abi:cxx11]` — done
+- 30 (2): `InstrumentDoppler::state_vector_name_i[abi:cxx11]` — done
 
 ## `lib/Implementation/jennrich_sampson_nlls_problem.h`
-- 20 (2): `JennrichSampsonNLLSProblem::print`
+- 20 (2): `JennrichSampsonNLLSProblem::print` — done
 
 ## `lib/Implementation/level_1b_average.cc`
-- 33 (3): `Level1bAverage::sample_grid`
-- 47 (6): `Level1bAverage::longitude`
-- 139 (7): `bool Level1bAverage::check_field_equal<SpectralDomain `
-- 160 (8): `void Level1bAverage::assert_field_equal<SpectralDomain `
-- 170 (3): `Level1bAverage::print`
+- 33 (3): `Level1bAverage::sample_grid` — done
+- 47 (6): `Level1bAverage::longitude` — done
+- 139 (7): `bool Level1bAverage::check_field_equal<SpectralDomain ` — done
+- 160 (8): `void Level1bAverage::assert_field_equal<SpectralDomain ` — done
+- 170 (3): `Level1bAverage::print` — done
 
 ## `lib/Implementation/log_timing.cc` [H]
-- 20 (5): `LogTiming::notify_update`
-- 31 (30): `LogTiming::LogTiming`
-- 75 (59): `LogTiming::write_to_log`
+- 20 (5): `LogTiming::notify_update` — done
+- 31 (30): `LogTiming::LogTiming` — done
+- 75 (59): `LogTiming::write_to_log` — done
 
 ## `lib/Implementation/log_timing.h` [H]
-- 17 (1): `LogTiming::~LogTiming`
-- 19 (1): `LogTiming::print`
+- 17 (1): `LogTiming::~LogTiming` — done
+- 19 (1): `LogTiming::print` — done
 
 ## `lib/Implementation/model_measure_bard.cc`
 - 48 (4): `ModelMeasureBard::model_jacobian_eval`

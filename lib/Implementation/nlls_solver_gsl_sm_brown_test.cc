@@ -318,5 +318,11 @@ BOOST_AUTO_TEST_CASE(brown_gsl_sm__ddogleg_more_svd)
   BOOST_CHECK_CLOSE(nlls->parameters()(1), 2.0e-6, 0.01);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(print)
+{
+  BrownNLLSProblem nlls;
+  BOOST_CHECK_EQUAL(nlls.print_to_string(), "BrownNLLSProblem");
+}
 
 BOOST_AUTO_TEST_SUITE_END()

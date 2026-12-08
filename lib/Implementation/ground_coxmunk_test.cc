@@ -47,6 +47,12 @@ BOOST_AUTO_TEST_CASE(negative_windspeed)
     BOOST_CHECK_CLOSE(coxmunk->surface_parameter(13000, 0)(0).value(), 5.0, 1e-8);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(identifier)
+{
+    BOOST_CHECK_EQUAL(coxmunk->sub_state_identifier(), "ground/coxmunk");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(ground_coxmunk_config, CoxmunkConfigurationFixture)

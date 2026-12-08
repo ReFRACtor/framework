@@ -1,0 +1,12 @@
+string
+FluorescenceEffect
+  Coefficient:     (0,1)
+[ -1.35039e-09 0.0016 ]
+
+  Zenith angle:    34.2518 Degrees
+  Reference point: 0.757 micron
+  StokesCoefficientConstant:
+    (0,2) x (0,3)
+    [ 0.5 0.499993 -0.00268922 0 
+      0.5 0.499993 -0.00269793 0 
+      0.5 0.499993 -0.0025686 0 ]

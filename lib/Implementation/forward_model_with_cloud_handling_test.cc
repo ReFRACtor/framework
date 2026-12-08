@@ -10,6 +10,7 @@
 #include "derivative_test_support.h"
 #include "expected_failure_support.h"
 #include "state_mapping_log.h"
+#include "observer_count_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -253,6 +254,16 @@ BOOST_AUTO_TEST_CASE(cloud_fraction_log_mapping,
   // d cf / d log(cf) = cf.
   BOOST_CHECK_CLOSE(cf.cloud_fraction().gradient()(0), 0.5, 1e-10);
   check_expected_failures(2);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(cloud_fraction_base)
+{
+  CloudFractionFromState cf(0.25);
+  check_add_remove_observer<CloudFraction>(cf);
+  BOOST_CHECK_EQUAL(cf.cloud_fraction().value(), 0.25);
+  std::string p = base_print<CloudFraction>(cf);
+  BOOST_CHECK(p.find("Cloud Fraction: ") == 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

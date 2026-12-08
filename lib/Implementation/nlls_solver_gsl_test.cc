@@ -10,6 +10,9 @@
 #include <unit_test_support.h>
 #include <fp_exception.h>
 #include <nlls_solver_gsl.h>
+#include <gsl_lsp.h>
+#include <gsl/gsl_vector.h>
+#include <gsl/gsl_matrix.h>
 
 #include <bard_ml_problem.h>
 #include <meyer_ml_problem.h>
@@ -759,5 +762,30 @@ BOOST_AUTO_TEST_CASE(meyer_ml)
   BOOST_CHECK_CLOSE(nlls->parameters()(2), 345.224, 0.01);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(gsl_lsp_fdf)
+{
+  // The combined residual and jacobian call gives what the problem does
+  BrownNLLSProblem p;
+  Array<double, 1> x(2);
+  x = 1.0, 1.0;
+  gsl_multifit_function_fdf f = gsl_get_lsp_fdf(&p);
+  gsl_vector* gx = gsl_vector_alloc(f.p);
+  gsl_vector* gf = gsl_vector_alloc(f.n);
+  gsl_matrix* gj = gsl_matrix_alloc(f.n, f.p);
+  for(int i = 0; i < 2; ++i)
+    gsl_vector_set(gx, i, x(i));
+  BOOST_CHECK_EQUAL(f.fdf(gx, f.params, gf, gj), GSL_SUCCESS);
+  Array<double, 1> res(p.residual_x(x));
+  Array<double, 2> jac(p.jacobian_x(x));
+  for(int i = 0; i < f.n; ++i) {
+    BOOST_CHECK_CLOSE(gsl_vector_get(gf, i), res(i), 1e-10);
+    for(int j = 0; j < f.p; ++j)
+      BOOST_CHECK_CLOSE(gsl_matrix_get(gj, i, j), jac(i, j), 1e-10);
+  }
+  gsl_vector_free(gx);
+  gsl_vector_free(gf);
+  gsl_matrix_free(gj);
+}
 
 BOOST_AUTO_TEST_SUITE_END()

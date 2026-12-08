@@ -323,4 +323,11 @@ BOOST_AUTO_TEST_CASE(helical_valley_gsl_sm__ddogleg_more_svd)
   BOOST_CHECK(abs(nlls->parameters()(2)-0.0) < 0.0000001);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(print)
+{
+  HelicalValleyNLLSProblem nlls;
+  BOOST_CHECK_EQUAL(nlls.print_to_string(), "HelicalValleyNLLSProblem");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -124,6 +124,83 @@ BOOST_AUTO_TEST_CASE(interpolator_broadener_count)
                                  "Press has 3 levels, Temp 3 and Broadener_vmr 4");
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(accessors)
+{
+  std::string fname =
+    absco_data_dir() + "/legacy/o2_v151005_cia_mlawer_v151005r1_narrow.h5";
+  AbscoHdf f(fname);
+  // The same file loaded again through load_file keeps the scale
+  AbscoHdf g(fname, 1.5);
+  g.load_file(fname);
+  BOOST_CHECK_EQUAL(g.file_name(), f.file_name());
+  BOOST_CHECK_CLOSE(g.table_scale(12929.94), 1.5, 1e-8);
+  BOOST_CHECK_EQUAL(f.number_layer(), f.pressure_grid().rows());
+  BOOST_CHECK_EQUAL(f.number_temperature(), f.temperature_grid().cols());
+  BOOST_CHECK(f.number_layer() > 0);
+  BOOST_CHECK(f.number_temperature() > 0);
+  BOOST_CHECK(f.wavenumber_grid().rows() > 1);
+  BOOST_CHECK(f.wavenumber_grid()(1) > f.wavenumber_grid()(0));
+  // The version of wn_extent for swig
+  double x, y;
+  f.wn_extent(12929.94, x, y);
+  BOOST_CHECK_CLOSE(x, f.wavenumber_grid()(0), 1e-8);
+  BOOST_CHECK_CLOSE(y, f.wavenumber_grid()(f.wavenumber_grid().rows() - 1),
+                    1e-8);
+  // The default read of 2 broadeners throws for a table that has one
+  CHECK_THROW_EXCEPTION_CONTAINS((f.read<double, 4>(12929.94)),
+                        "Don't support 2 broadners");
+  CHECK_THROW_EXCEPTION_CONTAINS((f.read<float, 4>(12929.94)),
+                        "Don't support 2 broadners");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(error_checks)
+{
+  std::string fname =
+    absco_data_dir() + "/legacy/o2_v151005_cia_mlawer_v151005r1_narrow.h5";
+  AbscoHdf f(fname);
+  // The wavenumber needs to be near a point of the grid
+  double wn_mid = 0.5 * (f.wavenumber_grid()(2) + f.wavenumber_grid()(3));
+  CHECK_THROW_EXCEPTION_CONTAINS((f.read<double, 3>(wn_mid)),
+                                 "does not interpolate in wavenumber");
+  // ... or in the table at all
+  CHECK_THROW_EXCEPTION_CONTAINS((f.read<double, 3>(100.0)),
+                                 "wavenumber: 100");
+  // One table scale for each spectrometer
+  ArrayWithUnit<double, 2> sbd;
+  sbd.units = units::inv_cm;
+  sbd.value.resize(2, 2);
+  sbd.value = 12950.0, 13190.0, 6166.0, 6286.0;
+  SpectralBound sb(sbd);
+  std::vector<double> one(1, 1.0);
+  CHECK_THROW_EXCEPTION_CONTAINS(AbscoHdf(fname, sb, one),
+                                 "Table_scale size needs to match");
+  // and without spectrometers, exactly one
+  std::vector<double> two(2, 1.0);
+  CHECK_THROW_EXCEPTION_CONTAINS(AbscoHdf(fname, SpectralBound(), two),
+                                 "Table_scale size needs to be exactly 1");
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(interpolator_print)
+{
+  boost::shared_ptr<AbscoHdf> f = boost::make_shared<AbscoHdf>
+    (absco_data_dir() + "/legacy/o2_v151005_cia_mlawer_v151005r1_narrow.h5");
+  ArrayWithUnit<double, 1> pv;
+  pv.value.resize(2);
+  pv.value = 12250.0, 13516.75;
+  pv.units = units::Pa;
+  Array<double, 1> t(2);
+  t = 190.0, 193.28;
+  ArrayAdWithUnit<double, 1> tv(ArrayAd<double, 1>(t), units::K);
+  Array<double, 2> b(1, 2);
+  b = 0;
+  ArrayAdWithUnit<double, 2> bv(ArrayAd<double, 2>(b), units::dimensionless);
+  AbscoInterpolator ai(f, pv, tv, bv);
+  BOOST_CHECK_EQUAL(ai.print_to_string(), "AbscoInterpolator");
+}
+
 BOOST_AUTO_TEST_CASE(scale_specindex)
 {
   ArrayWithUnit<double, 2> sbd;

@@ -148,6 +148,7 @@ set(TEST_SOURCES
     absorber_vmr_level_test.cc
     absorber_vmr_met_test.cc
     absorber_xsec_test.cc
+    aerosol_extinction_level_test.cc
     aerosol_extinction_linear_test.cc
     aerosol_extinction_log_test.cc
     aerosol_optical_test.cc
@@ -165,6 +166,8 @@ set(TEST_SOURCES
     composite_perturbation_test.cc
     connor_convergence_test.cc
     connor_cost_function_test.cc
+    connor_iteration_log_test.cc
+    connor_solver_map_test.cc
     connor_solver_test.cc
     cost_minimizer_gsl_test.cc
     derivative_all_test.cc
@@ -198,6 +201,7 @@ set(TEST_SOURCES
     level_1b_average_test.cc
     level_1b_cache_test.cc
     level_1b_scale_radiance_test.cc
+    log_timing_test.cc
     max_a_posteriori_sqrt_constraint_test.cc
     max_a_posteriori_standard_test.cc
     merra_aerosol_test.cc

@@ -7,6 +7,8 @@
 #include "unit_test_support.h"
 #include "serialized_configuration_fixture.h"
 #include "accumulated_timer.h"
+#include "observer_count_test_support.h"
+#include "snapshot_test_support.h"
 #include <iostream>
 using namespace FullPhysics;
 using namespace blitz;
@@ -149,6 +151,36 @@ BOOST_AUTO_TEST_CASE(basic_static_test)
                                                        plist, 0).
                            spectral_range().data(), rad_out_expect);
 }
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(extension_setter_notify_and_corrections)
+{
+  boost::shared_ptr<IlsInstrument> inst =
+    boost::dynamic_pointer_cast<IlsInstrument>(config_instrument);
+  BOOST_REQUIRE(inst);
+  DoubleWithUnit ext = inst->high_res_extension(0);
+  DoubleWithUnit ext_new(ext.value * 2, ext.units);
+  inst->high_res_extension(0, ext_new);
+  BOOST_CHECK_CLOSE(inst->high_res_extension(0).value, ext_new.value, 1e-10);
+  inst->high_res_extension(0, ext);
+  BOOST_CHECK_CLOSE(inst->high_res_extension(0).value, ext.value, 1e-10);
+  REFRACTOR_CHECK_SNAPSHOT("high_res_extension_0", ext.value);
+  // The corrections of each spectrometer, and the notification when an
+  // Ils or a correction changes
+  BOOST_CHECK_EQUAL(inst->subobject_list().size() >=
+                    (size_t) inst->number_spectrometer(), true);
+  CountObserver<Instrument> c;
+  inst->add_observer(c);
+  inst->notify_update(*inst->ils(0));
+  BOOST_CHECK_EQUAL(c.n_update, 1);
+  if(inst->instrument_correction(0).size() > 0)
+    inst->notify_update(*inst->instrument_correction(0)[0]);
+  else
+    inst->notify_update(*inst->ils(1));
+  BOOST_CHECK_EQUAL(c.n_update, 2);
+  inst->remove_observer(c);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(ils_instrument_diff_static, LambertianConfigurationFixture)

@@ -2,10 +2,54 @@
 #include "serialized_configuration_fixture.h"
 #include "unit_test_support.h"
 #include "atmosphere_fixture.h"
+#include "serialize_all_instances.h"
+#include "snapshot_test_support.h"
+#include "absco_hdf.h"
+#include "default_constant.h"
+#include "altitude.h"
 #include <cstdlib>
 
 using namespace FullPhysics;
 using namespace blitz;
+
+namespace {
+// A table that reports a broadener AbsorberAbsco doesn't support.
+class OtherBroadenerAbsco : public AbscoHdf {
+public:
+  OtherBroadenerAbsco(const std::string& Fname) : AbscoHdf(Fname) {}
+  virtual std::string broadener_name(int) const { return "n2"; }
+};
+
+// Not an Absco.
+class PlainGasAbsorption : public GasAbsorption {
+public:
+  virtual bool have_data(double) const { return true; }
+  virtual std::string broadener_name(int) const { return ""; }
+  virtual DoubleWithUnit absorption_cross_section
+  (double, const DoubleWithUnit&, const DoubleWithUnit&,
+   const ArrayWithUnit<double, 1>&) const
+  { return DoubleWithUnit(1e-25, "cm^2"); }
+  virtual AutoDerivativeWithUnit<double> absorption_cross_section
+  (double, const DoubleWithUnit&, const AutoDerivativeWithUnit<double>&,
+   const ArrayAdWithUnit<double, 1>&) const
+  { return AutoDerivativeWithUnit<double>(1e-25, "cm^2"); }
+};
+
+// Value of an ArrayAd, and the jacobian summed over the first axis (the
+// whole jacobian is large).
+void snap_ad(const std::string& Name, const ArrayAd<double, 1>& V)
+{
+  REFRACTOR_CHECK_SNAPSHOT(Name + "_value", V.value());
+  if(V.number_variable() > 0) {
+    Array<double, 1> js(V.number_variable());
+    js = 0;
+    for(int i = 0; i < V.rows(); ++i)
+      for(int j = 0; j < js.rows(); ++j)
+        js(j) += V.jacobian()(i, j);
+    REFRACTOR_CHECK_SNAPSHOT(Name + "_jacobian_sum", js);
+  }
+}
+}
 
 BOOST_FIXTURE_TEST_SUITE(absorber_absco, LambertianConfigurationFixture)
 
@@ -113,6 +157,76 @@ BOOST_AUTO_TEST_CASE(jacobian)
     }
     BOOST_CHECK_MATRIX_CLOSE_TOL(jac(Range::all(), Range::all(), i), jacfd, 1e-8);
   }
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(column_and_sublayer_diagnostics)
+{
+  AbsorberAbsco& a = dynamic_cast<AbsorberAbsco&>(*config_absorber);
+  AutoDerivativeWithUnit<double> tc = a.gas_total_column_thickness(0, "CO2");
+  BOOST_CHECK(tc.units == a.gas_column_thickness_layer(0, "CO2").units);
+  BOOST_CHECK_CLOSE(tc.value.value(),
+                    sum(a.gas_column_thickness_layer(0, "CO2").value.value()),
+                    1e-8);
+  check_snapshot_ad("total_column_thickness_co2", tc.value);
+  ArrayAdWithUnit<double, 2> nd = a.gas_number_density_layer(0);
+  BOOST_CHECK_EQUAL(nd.value.rows(), a.number_layer());
+  BOOST_CHECK_EQUAL(nd.value.cols(), a.number_species());
+  REFRACTOR_CHECK_SNAPSHOT("number_density_value", nd.value.value());
+  BOOST_CHECK(nd.units == a.gas_column_thickness_layer(0, "CO2").units);
+  // The sublayers all have the same size
+  int nsub = a.pressure_sublayer().value.rows();
+  BOOST_CHECK(nsub >= a.number_layer());
+  REFRACTOR_CHECK_SNAPSHOT("pressure_sublayer", a.pressure_sublayer().value);
+  BOOST_CHECK_EQUAL(a.gravity_sublayer(0).value.rows(), nsub);
+  BOOST_CHECK_EQUAL(a.vmr_sublayer("CO2").value.rows(), nsub);
+  BOOST_CHECK_EQUAL(a.temperature_sublayer().value.rows(), nsub);
+  BOOST_CHECK_EQUAL(a.h2o_vmr_sublayer().value.rows(), nsub);
+  BOOST_CHECK_EQUAL(a.o2_vmr_sublayer().value.rows(), nsub);
+  snap_ad("gravity_sublayer", a.gravity_sublayer(0).value);
+  snap_ad("vmr_sublayer_co2", a.vmr_sublayer("CO2").value);
+  snap_ad("temperature_sublayer", a.temperature_sublayer().value);
+  snap_ad("h2o_vmr_sublayer", a.h2o_vmr_sublayer().value);
+  snap_ad("o2_vmr_sublayer", a.o2_vmr_sublayer().value);
+  boost::shared_ptr<GasAbsorption> ga = a.gas_absorption_ptr("CO2");
+  BOOST_REQUIRE(ga);
+  BOOST_CHECK(boost::dynamic_pointer_cast<Absco>(ga));
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(error_checks)
+{
+  AbsorberAbsco& a = dynamic_cast<AbsorberAbsco&>(*config_absorber);
+  CHECK_THROW_EXCEPTION_CONTAINS(a.vmr_sublayer("XYZ"),
+                                 "Gas named XYZ not present");
+  CHECK_THROW_EXCEPTION_CONTAINS(a.absorber_vmr("XYZ"),
+                                 "Gas named XYZ not present");
+  CHECK_THROW_EXCEPTION_CONTAINS(a.gas_absorption_ptr("XYZ"),
+                                 "Gas named XYZ not present");
+  boost::shared_ptr<Altitude> alt =
+    fixture_find<Altitude>("lambertian_example_config.bin.gz",
+                           "AltitudeHydrostatic");
+  std::vector<boost::shared_ptr<Altitude> > altv(1, alt);
+  boost::shared_ptr<Constant> c = boost::make_shared<DefaultConstant>();
+  std::vector<boost::shared_ptr<AbsorberVmr> > vmrv(1, a.absorber_vmr("CO2"));
+  // VMR and the tables must match
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (AbsorberAbsco(vmrv, config_pressure, config_temperature, altv,
+                   std::vector<boost::shared_ptr<GasAbsorption> >(), c),
+     "VMR and Gas_absorption need to be the same size");
+  // Only h2o and o2 are supported as broadeners
+  std::vector<boost::shared_ptr<GasAbsorption> > gav(1,
+    boost::make_shared<OtherBroadenerAbsco>
+    (absco_data_dir() + "/legacy/o2_v151005_cia_mlawer_v151005r1_narrow.h5"));
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (AbsorberAbsco(vmrv, config_pressure, config_temperature, altv, gav, c),
+     "we only support H2O and O2 as a broadener");
+  // The tables have to be Absco
+  std::vector<boost::shared_ptr<GasAbsorption> > gap(1,
+    boost::make_shared<PlainGasAbsorption>());
+  AbsorberAbsco ap(vmrv, config_pressure, config_temperature, altv, gap, c);
+  CHECK_THROW_EXCEPTION_CONTAINS(ap.optical_depth_each_layer(6200.0, 0),
+                                 "AbsorberAbsco requires Absco");
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

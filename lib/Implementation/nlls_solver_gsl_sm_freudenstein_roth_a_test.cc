@@ -343,5 +343,11 @@ BOOST_AUTO_TEST_CASE(freudenstein_roth_a_gsl_sm__ddogleg_more_svd)
   }
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(print)
+{
+  FreudensteinRothNLLSProblem nlls;
+  BOOST_CHECK_EQUAL(nlls.print_to_string(), "FreudensteinRothNLLSProblem");
+}
 
 BOOST_AUTO_TEST_SUITE_END()

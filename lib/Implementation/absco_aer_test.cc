@@ -123,6 +123,7 @@ BOOST_AUTO_TEST_CASE(interpolation)
   bvalue(0) = 0;
   ArrayWithUnit<double,1> broadener(bvalue, "dimensionless");
   // Default behavior is to throw an error
+  BOOST_CHECK_EQUAL(f.interpolation_type(), AbscoAer::THROW_ERROR_IF_NOT_ON_WN_GRID);
   BOOST_CHECK_THROW(f.absorption_cross_section(wn_not_on_grid, press, temp,
 					       broadener), Exception);
   // Check that nearest neighbor returns closest point.
@@ -135,9 +136,38 @@ BOOST_AUTO_TEST_CASE(interpolation)
   // Check that interpolation returns something other than closest
   // point.
   f.interpolation_type(AbscoAer::INTERPOLATE_WN);
+  BOOST_CHECK_EQUAL(f.interpolation_type(), AbscoAer::INTERPOLATE_WN);
   t1 = f.absorption_cross_section(wn_not_on_grid, press, temp,
 				  broadener).value;
   BOOST_CHECK(fabs(t1-t2) > 1e-29);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(error_checks)
+{
+  std::string fname = absco_data_dir() + "/aer/H2O_06200-06201_v0.0_init.nc";
+  AbscoAer f(fname);
+  DoubleWithUnit press(12250, "Pa");
+  DoubleWithUnit temp(190, "K");
+  blitz::Array<double, 1> bvalue(1);
+  bvalue(0) = 0;
+  ArrayWithUnit<double,1> broadener(bvalue, "dimensionless");
+  // A wavenumber outside the table
+  CHECK_THROW_EXCEPTION_CONTAINS(f.absorption_cross_section(100.0, press, temp,
+                                                            broadener),
+                                 "wavenumber: 100");
+  // One table scale for each spectrometer, exactly one without
+  ArrayWithUnit<double, 2> sbd;
+  sbd.units = units::inv_cm;
+  sbd.value.resize(2, 2);
+  sbd.value = 6200.0, 6201.0, 6166.0, 6286.0;
+  SpectralBound sb(sbd);
+  std::vector<double> one(1, 1.0);
+  CHECK_THROW_EXCEPTION_CONTAINS(AbscoAer(fname, sb, one),
+                                 "Table_scale size needs to match");
+  std::vector<double> two(2, 1.0);
+  CHECK_THROW_EXCEPTION_CONTAINS(AbscoAer(fname, SpectralBound(), two),
+                                 "Table_scale size needs to be exactly 1");
 }
 
 // Origin: plan FT4, bug 35 (the case computed a value and checked

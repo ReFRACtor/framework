@@ -1,0 +1,7 @@
+string
+ChisqConvergence:
+  Stopping criteria: 0.001
+  Drop factor:       0.1
+  Boost factor:      10
+  Min Chisq:         0.01
+  Max iteration:     50

@@ -3,6 +3,7 @@
 #include "unit_test_support.h"
 #include "state_vector.h"
 #include "spurr_brdf_types.h"
+#include "state_mapping_linear.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -104,6 +105,44 @@ BOOST_AUTO_TEST_CASE(bad_spec_index)
 {
   boost::shared_ptr<GroundRossLi> g = make_ground();
   CHECK_THROW_EXCEPTION_CONTAINS(g->reference_point(2), "Value:           2");
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(scaled_and_reference_point)
+{
+  boost::shared_ptr<GroundRossLi> g = make_ground();
+  BOOST_CHECK(!g->scaled());
+  BOOST_CHECK(g->reference_point(1).units == units::micron);
+  BOOST_CHECK_CLOSE(g->reference_point(1).value, 0.86, 1e-10);
+  BOOST_CHECK_EQUAL(g->sub_state_identifier(), "ground/ross_li");
+  Array<double, 2> coeffs(1, 3);
+  coeffs = 0.04, 0.02, 0.01;
+  Array<double, 1> ref(1);
+  ref = 0.46;
+  std::vector<std::string> names(1, "B1");
+  GroundRossLi s(coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names,
+                 boost::make_shared<StateMappingLinear>(), true);
+  BOOST_CHECK(s.scaled());
+  BOOST_CHECK_EQUAL((int) s.spurr_brdf_type(), (int) SpurrBrdfType::ROSSLI_SCALED);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(constructor_size_checks)
+{
+  Array<double, 2> coeffs(2, 3);
+  coeffs = 0.04;
+  Array<double, 1> ref(2);
+  ref = 0.46, 0.86;
+  Array<double, 1> ref1(1);
+  ref1 = 0.46;
+  std::vector<std::string> names3 = { "B1", "B2", "B3" };
+  std::vector<std::string> names2 = { "B1", "B2" };
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (GroundRossLi(coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names3),
+     "Number of spectrometers in Coeffs: 2 does not match the number in Desc_band_names: 3");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (GroundRossLi(coeffs, ArrayWithUnit<double, 1>(ref1, units::micron), names2),
+     "Number of spectrometers in Ref_points: 1 does not match the number in Desc_band_names: 2");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

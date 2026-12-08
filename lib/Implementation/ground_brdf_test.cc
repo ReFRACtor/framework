@@ -1,6 +1,7 @@
 #include "ground_fixture.h"
 #include "serialized_configuration_fixture.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -135,6 +136,58 @@ BOOST_AUTO_TEST_CASE(bad_spec_index)
     CHECK_THROW_EXCEPTION_CONTAINS(brdf_soil->reference_point(3), "Value:           3");
     CHECK_THROW_EXCEPTION_CONTAINS(brdf_veg->black_sky_albedo(3, 0.1), "Value:           3");
     CHECK_THROW_EXCEPTION_CONTAINS(brdf_soil->black_sky_albedo(-1, 0.1), "Value:           -1");
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(parameters_and_covariance)
+{
+    BOOST_CHECK_EQUAL(brdf_soil->number_weight_parameters(), 2);
+    BOOST_CHECK_CLOSE(brdf_soil->weight_intercept(1).value(), 0.2, 1e-8);
+    BOOST_CHECK_CLOSE(brdf_soil->weight_slope(2).value(), 0.6, 1e-8);
+    BOOST_CHECK_CLOSE(brdf_soil->refractive_index(0), 1.5, 1e-8);
+    BOOST_CHECK(brdf_soil->reference_point(1).units == units::micron);
+    REFRACTOR_CHECK_SNAPSHOT("reference_point_1", brdf_soil->reference_point(1).value);
+    BOOST_CHECK(check_snapshot("sub_state_identifier", brdf_soil->sub_state_identifier()));
+    // No covariance until the state vector sets one
+    BOOST_CHECK_EQUAL(brdf_veg->brdf_covariance(0).rows(), 0);
+    ArrayAd<double, 1> x(brdf_veg->coefficient().copy());
+    Array<double, 2> cov(x.rows(), x.rows());
+    cov = 0;
+    for(int i = 0; i < x.rows(); ++i)
+        cov(i, i) = i + 1;
+    brdf_veg->update_sub_state(x, cov);
+    Array<double, 2> c1(brdf_veg->brdf_covariance(1));
+    BOOST_CHECK_EQUAL(c1.rows(), 7);
+    BOOST_CHECK_EQUAL(c1.cols(), 7);
+    // The block of the second spectrometer
+    for(int i = 0; i < 7; ++i)
+        BOOST_CHECK_CLOSE(c1(i, i), 7 + i + 1.0, 1e-8);
+    BOOST_CHECK_EQUAL(c1(0, 1), 0.0);
+    REFRACTOR_CHECK_SNAPSHOT("brdf_covariance", c1);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(constructor_checks)
+{
+    Array<double, 2> few(3, 5);
+    few = 1.0;
+    ArrayWithUnit<double, 1> ref(Array<double, 1>(3), units::micron);
+    ref.value = 0.77, 1.6, 2.05;
+    std::vector<std::string> bands = {"A", "B", "C"};
+    // At least one weight parameter
+    CHECK_THROW_EXCEPTION_CONTAINS(GroundBrdfSoil(few, ref, bands),
+                                   "Number of parameters in Coeffs: 5 is < 6");
+    // One row of coefficients, one reference point and one name per spectrometer
+    Array<double, 2> c(2, 7);
+    c = 1.0;
+    CHECK_THROW_EXCEPTION_CONTAINS(GroundBrdfSoil(c, ref, bands),
+                                   "Number of spectrometers in Coeffs: 2 does not match the number in Desc_band_names: 3");
+    Array<double, 2> c3(3, 7);
+    c3 = 1.0;
+    ArrayWithUnit<double, 1> ref2(Array<double, 1>(2), units::micron);
+    ref2.value = 0.77, 1.6;
+    CHECK_THROW_EXCEPTION_CONTAINS(GroundBrdfSoil(c3, ref2, bands),
+                                   "Number of spectrometers in Ref_points: 2 does not match the number in Desc_band_names: 3");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

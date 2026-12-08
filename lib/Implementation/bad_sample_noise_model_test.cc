@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 #include "bad_sample_noise_model.h"
 #include "example_level_1b.h"
 #include "fp_exception.h"
@@ -30,6 +31,28 @@ BOOST_AUTO_TEST_CASE(basic)
   BadSampleNoiseModel bnm(noise_model, bad_sample, 1e20);
   uncertainty_calc(10) = 1e20;
   BOOST_CHECK_MATRIX_CLOSE_TOL(bnm.uncertainty(0, l1b.radiance(0).data()), uncertainty_calc, 1e-3);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(accessors_and_print)
+{
+  Array<double, 1> uncert(5);
+  uncert = 1, 2, 3, 4, 5;
+  Array<bool, 2> bad_sample(2, 5);
+  bad_sample = false;
+  bad_sample(1, 3) = true;
+  boost::shared_ptr<NoiseModel> noise_model(new PassThroughNoiseModel(uncert));
+  BadSampleNoiseModel bnm(noise_model, bad_sample, 1e20);
+  BOOST_CHECK_CLOSE(bnm.bad_sample_uncertainty(), 1e20, 1e-10);
+  BOOST_CHECK(bnm.underlying_noise_model() == noise_model);
+  BOOST_CHECK_EQUAL(bnm.bad_sample_mask().rows(), 2);
+  BOOST_CHECK_EQUAL(bnm.bad_sample_mask().cols(), 5);
+  BOOST_CHECK(bnm.bad_sample_mask()(1, 3));
+  BOOST_CHECK(!bnm.bad_sample_mask()(0, 3));
+  std::string p = bnm.print_to_string();
+  BOOST_CHECK(p.find("BadSampleNoiseModel") != std::string::npos);
+  BOOST_CHECK(p.find("Bad sample uncertainty") != std::string::npos);
+  BOOST_CHECK(p.find("Underlying noise model") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

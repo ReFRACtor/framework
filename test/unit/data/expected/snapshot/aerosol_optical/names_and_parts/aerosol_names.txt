@@ -1,0 +1,2 @@
+string
+kahn_2b,kahn_3b,water,ice,

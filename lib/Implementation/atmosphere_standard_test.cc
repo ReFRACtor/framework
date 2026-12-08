@@ -8,6 +8,8 @@
 #include "altitude.h"
 #include "fp_serialize_support.h"
 #include "snapshot_test_support.h"
+#include "surface_temperature_direct.h"
+#include "state_vector.h"
 
 #include <blitz/array.h>
 
@@ -320,6 +322,99 @@ BOOST_AUTO_TEST_CASE(no_aerosols)
   BOOST_CHECK_MATRIX_CLOSE(atm_rayleigh->phase_function_moments_wrt_rt(12929.94, 0).value(),
                            no_aerosol->phase_function_moments_wrt_rt(12929.94, 0).value()(r1, ra, r2));
                            */
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(constructor_variants)
+{
+  // The constructors that leave out the optional parts (aerosol, ground,
+  // surface temperature), made of the parts of atm.
+  double wn = 12929.94;
+  int nspec = atm->number_spectrometer();
+  Array<double, 1> st(nspec);
+  st = 288.0;
+  boost::shared_ptr<SurfaceTemperature> surf =
+    boost::make_shared<SurfaceTemperatureDirect>(ArrayWithUnit<double, 1>(st, units::K));
+  boost::shared_ptr<Absorber> ab = atm->absorber_ptr();
+  boost::shared_ptr<Pressure> p = atm->pressure_ptr();
+  boost::shared_ptr<Temperature> t = atm->temperature_ptr();
+  boost::shared_ptr<Rayleigh> r = atm->rayleigh_ptr();
+  boost::shared_ptr<Aerosol> ae = atm->aerosol_ptr();
+  boost::shared_ptr<RelativeHumidity> rh = atm->relative_humidity_ptr();
+  boost::shared_ptr<Ground> g = atm->ground();
+  const std::vector<boost::shared_ptr<Altitude> >& alt = atm->altitude_ptr();
+  boost::shared_ptr<Constant> c = atm->constant_ptr();
+  Array<double, 1> od(atm->optical_depth_wrt_rt(wn, 0).value().copy());
+  BOOST_CHECK(!atm->rayleigh_only_atmosphere());
+
+  AtmosphereStandard all(ab, p, t, r, ae, rh, g, surf, alt, c);
+  BOOST_CHECK_MATRIX_CLOSE(all.optical_depth_wrt_rt(wn, 0).value(), od);
+  BOOST_CHECK(all.ground() == g);
+  BOOST_CHECK(!all.rayleigh_only_atmosphere());
+  // The thermal blackbody needs the surface temperature
+  check_snapshot_ad("surface_blackbody", all.surface_blackbody(6000, 0));
+  check_snapshot_ad("atmosphere_blackbody", all.atmosphere_blackbody(6000, 0));
+  BOOST_CHECK_EQUAL(all.atmosphere_blackbody(6000, 0).rows(), p->number_level());
+
+  AtmosphereStandard no_ground(ab, p, t, r, ae, rh, alt, c);
+  BOOST_CHECK(!no_ground.ground());
+  BOOST_CHECK_MATRIX_CLOSE(no_ground.optical_depth_wrt_rt(wn, 0).value(), od);
+
+  AtmosphereStandard no_aer_st(ab, p, t, r, rh, g, surf, alt, c);
+  BOOST_CHECK(no_aer_st.rayleigh_only_atmosphere());
+  AtmosphereStandard no_aer(ab, p, t, r, rh, g, alt, c);
+  BOOST_CHECK(no_aer.rayleigh_only_atmosphere());
+  BOOST_CHECK(no_aer.ground() == g);
+  AtmosphereStandard minimal(ab, p, t, r, rh, alt, c);
+  BOOST_CHECK(minimal.rayleigh_only_atmosphere());
+  BOOST_CHECK(!minimal.ground());
+  BOOST_CHECK_MATRIX_CLOSE(no_aer_st.optical_depth_wrt_rt(wn, 0).value(),
+                           no_aer.optical_depth_wrt_rt(wn, 0).value());
+  BOOST_CHECK_MATRIX_CLOSE(minimal.optical_depth_wrt_rt(wn, 0).value(),
+                           no_aer.optical_depth_wrt_rt(wn, 0).value());
+  REFRACTOR_CHECK_SNAPSHOT("rayleigh_only_optical_depth",
+                           no_aer.optical_depth_wrt_rt(wn, 0).value());
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(set_aerosol_and_timer)
+{
+  double wn = 12929.94;
+  Array<double, 1> od(atm->optical_depth_wrt_rt(wn, 0).value().copy());
+  boost::shared_ptr<Aerosol> ae = atm->aerosol_ptr()->clone();
+  atm->set_aerosol(ae, *statev);
+  BOOST_CHECK(atm->aerosol_ptr() == ae);
+  BOOST_CHECK_MATRIX_CLOSE(atm->optical_depth_wrt_rt(wn, 0).value(), od);
+  atm->reset_timer();
+  BOOST_CHECK(!atm->timer_info().empty());
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(error_checks)
+{
+  boost::shared_ptr<Absorber> ab = atm->absorber_ptr();
+  boost::shared_ptr<Pressure> p = atm->pressure_ptr();
+  boost::shared_ptr<Temperature> t = atm->temperature_ptr();
+  boost::shared_ptr<Rayleigh> r = atm->rayleigh_ptr();
+  boost::shared_ptr<RelativeHumidity> rh = atm->relative_humidity_ptr();
+  std::vector<boost::shared_ptr<Altitude> > alt = atm->altitude_ptr();
+  boost::shared_ptr<Constant> c = atm->constant_ptr();
+  // No surface temperature, no thermal surface blackbody
+  CHECK_THROW_EXCEPTION_CONTAINS(atm->surface_blackbody(6000, 0),
+                                 "Cannot compute surface_blackbody");
+  // The required parts can't be null
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (AtmosphereStandard(boost::shared_ptr<Absorber>(), p, t, r, rh, alt, c),
+     "Absorber is not allowed to be null");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (AtmosphereStandard(ab, boost::shared_ptr<Pressure>(), t, r, rh, alt, c),
+     "Pressure is not allowed to be null");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (AtmosphereStandard(ab, p, boost::shared_ptr<Temperature>(), r, rh, alt, c),
+     "Temperature is not allowed to be null");
+  alt[0].reset();
+  CHECK_THROW_EXCEPTION_CONTAINS(AtmosphereStandard(ab, p, t, r, rh, alt, c),
+                                 "Altitude is not allowed to be null");
 }
 
 BOOST_AUTO_TEST_CASE(legacy)

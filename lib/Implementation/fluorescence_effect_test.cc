@@ -1,4 +1,6 @@
 #include "fluorescence_effect.h"
+#include <sstream>
+#include "snapshot_test_support.h"
 #include "unit_test_support.h"
 #include "expected_failure_support.h"
 #include "state_mapping_log.h"
@@ -246,6 +248,21 @@ BOOST_AUTO_TEST_CASE(log_mapping, *boost::unit_test::expected_failures(2))
   BOOST_CHECK(max(abs(clin)) > 0);
   BOOST_CHECK_MATRIX_CLOSE_TOL(clog, clin, 1e-8 * max(abs(clin)));
   check_expected_failures(2);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(print_and_subobjects)
+{
+  // FluorescenceEffect::print(Os) hides SpectrumEffect::print(Os, bool)
+  // rather than overriding it (known, F0 step 9), so call it by name
+  std::ostringstream os;
+  config_fluor->FluorescenceEffect::print(os);
+  BOOST_CHECK(os.str().find("FluorescenceEffect") == 0);
+  BOOST_CHECK(os.str().find("Zenith angle") != std::string::npos);
+  BOOST_CHECK(check_snapshot("print", os.str()));
+  std::vector<boost::shared_ptr<GenericObject> > sub = config_fluor->subobject_list();
+  BOOST_REQUIRE_EQUAL(sub.size(), 2u);
+  BOOST_CHECK(sub[0] == boost::dynamic_pointer_cast<GenericObject>(config_atmosphere));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

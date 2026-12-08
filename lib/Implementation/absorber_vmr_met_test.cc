@@ -1,6 +1,7 @@
 #include "absorber_vmr_met.h"
 #include "met_data_fixture.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -20,6 +21,24 @@ BOOST_AUTO_TEST_CASE(basic)
         BOOST_CHECK_CLOSE(avmr.volume_mixing_ratio(pressure->pressure_grid()(i).value).value(), grid_expect(i), 1e-3);
         BOOST_CHECK_CLOSE(avmr2.volume_mixing_ratio(pressure->pressure_grid()(i).value).value(), grid_expect(i), 1e-3);
     }
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(specific_humidity)
+{
+    AbsorberVmrMet avmr(met_data, pressure, 1.0, "H2O");
+    BOOST_CHECK_MATRIX_CLOSE(avmr.specific_humidity(),
+                             met_data->specific_humidity());
+    REFRACTOR_CHECK_SNAPSHOT("specific_humidity", avmr.specific_humidity());
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(error_checks)
+{
+    CHECK_THROW_EXCEPTION_CONTAINS(AbsorberVmrMet(met_data, pressure, 1.0, "CO2"),
+                                   "Only H2O and O3 is supported by AbsorberVmrMet");
+    // The name is case insensitive
+    AbsorberVmrMet o3(met_data, pressure, 1.0, "o3");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

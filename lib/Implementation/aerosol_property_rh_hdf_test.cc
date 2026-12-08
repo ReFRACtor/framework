@@ -2,6 +2,7 @@
 #include "atmosphere_fixture.h"
 #include "pressure_sigma.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -32,6 +33,27 @@ BOOST_AUTO_TEST_CASE(basic)
       (Range(0,1), 0, Range::all()) << "\n";
   BOOST_CHECK_MATRIX_CLOSE_TOL(a.phase_function_moment_each_layer(13000).value()
                                (Range(0,1), 0, Range::all()), pf_expect, 1e-5);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(not_used_versions_and_print)
+{
+  // The versions with a jacobian that aren't used (see the class), and
+  // print.
+  HdfFile h(test_data_dir() + "in/aerosol/l2_merra_aerosol_RH.h5");
+  AerosolPropertyRhHdf a(h, "SS/Properties", 
+                         atm->pressure_ptr(), atm->relative_humidity_ptr());
+  ArrayAd<double, 1> ext = a.extinction_coefficient_each_layer_not_used(13000);
+  ArrayAd<double, 1> sca = a.scattering_coefficient_each_layer_not_used(13000);
+  ArrayAd<double, 3> pf = a.phase_function_moment_each_layer_not_used(13000);
+  check_snapshot_ad("extinction_not_used", ext);
+  check_snapshot_ad("scattering_not_used", sca);
+  REFRACTOR_CHECK_SNAPSHOT("phase_function_not_used_value", pf.value()(Range(0,1), Range::all(), Range::all()));
+  BOOST_CHECK_EQUAL(ext.rows(), atm->pressure_ptr()->number_layer());
+  BOOST_CHECK_EQUAL(sca.rows(), atm->pressure_ptr()->number_layer());
+  std::string p = a.print_to_string();
+  BOOST_CHECK(p.find("AerosolPropertyRhHdf") != std::string::npos);
+  BOOST_CHECK(p.find("SS/Properties") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

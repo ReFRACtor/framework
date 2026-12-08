@@ -5,6 +5,7 @@
 #include "absorber_xsec.h"
 #include "atmosphere_standard.h"
 #include "ascii_table_file.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -119,7 +120,58 @@ BOOST_AUTO_TEST_CASE(density)
   BOOST_CHECK_MATRIX_CLOSE_TOL(gas_density_expt, gas_density_calc, 1e-8);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(layer_density_and_lookup)
+{
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
+    serialize_read_binary<AtmosphereStandard>(test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz");
+  boost::shared_ptr<AbsorberXSec> a =
+    boost::dynamic_pointer_cast<AbsorberXSec>(uv_atmosphere->absorber_ptr());
+  ArrayAdWithUnit<double, 2> d = a->gas_number_density_layer(0);
+  BOOST_CHECK_EQUAL(d.value.rows(), a->number_layer());
+  BOOST_CHECK_EQUAL(d.value.cols(), a->number_species());
+  BOOST_CHECK(d.units == Unit("cm^-2"));
+  check_snapshot_ad("gas_number_density_layer", d.value);
+  std::string g = a->gas_name(0);
+  BOOST_CHECK_EQUAL(a->absorber_vmr(g)->gas_name(), g);
+  BOOST_CHECK(a->xsec_table(g));
+  BOOST_CHECK_EQUAL(a->pressure()->number_layer(), a->number_layer());
+  BOOST_CHECK_MATRIX_CLOSE(a->temperature()->temperature_grid(*a->pressure()).value.value(),
+                           uv_atmosphere->temperature_ptr()->temperature_grid(*uv_atmosphere->pressure_ptr()).value.value());
+}
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(error_checks)
+{
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
+    serialize_read_binary<AtmosphereStandard>(test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz");
+  boost::shared_ptr<AbsorberXSec> a =
+    boost::dynamic_pointer_cast<AbsorberXSec>(uv_atmosphere->absorber_ptr());
+  CHECK_THROW_EXCEPTION_CONTAINS(a->absorber_vmr("XYZ"),
+                                 "Gas named XYZ not present");
+  CHECK_THROW_EXCEPTION_CONTAINS(a->xsec_table("XYZ"),
+                                 "Gas named XYZ not present");
+  // The constructor needs one table for each VMR
+  std::vector<boost::shared_ptr<AbsorberVmr> > vmr;
+  std::vector<boost::shared_ptr<XSecTable> > xsec;
+  std::vector<boost::shared_ptr<Altitude> > alt;
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (AbsorberXSec(vmr, a->pressure(), a->temperature(), alt, xsec),
+     "No vmr objects passed");
+  vmr.push_back(a->absorber_vmr(a->gas_name(0)));
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (AbsorberXSec(vmr, a->pressure(), a->temperature(), alt, xsec),
+     "No cross section tables passed");
+  xsec.push_back(a->xsec_table(a->gas_name(0)));
+  xsec.push_back(a->xsec_table(a->gas_name(0)));
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (AbsorberXSec(vmr, a->pressure(), a->temperature(), alt, xsec),
+     "Number of AbsorberVmr objects: 1 does not match the number of XSecTable objects: 2");
+}
 
 BOOST_AUTO_TEST_SUITE_END()
 

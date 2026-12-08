@@ -1,6 +1,8 @@
 #include "cloud_3d_effect.h"
+#include "snapshot_test_support.h"
 #include "unit_test_support.h"
 #include "global_fixture.h"
+#include <sstream>
 
 #include "forward_model_spectral_grid.h"
 
@@ -51,5 +53,16 @@ BOOST_AUTO_TEST_CASE(apply)
     BOOST_CHECK_MATRIX_CLOSE(expt_vals, spec.spectral_range().data());
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(names)
+{
+    BOOST_CHECK(check_snapshot("sub_state_identifier", cloud_3d->sub_state_identifier()));
+    BOOST_CHECK(check_snapshot("name", cloud_3d->name()));
+    // Cloud3dEffect::print(Os) hides SpectrumEffect::print(Os, bool)
+    // rather than overriding it (known, F0 step 9), so call it by name
+    std::ostringstream os;
+    cloud_3d->Cloud3dEffect::print(os);
+    BOOST_CHECK_EQUAL(os.str(), "Cloud3dEffect\n");
+}
 
 BOOST_AUTO_TEST_SUITE_END()

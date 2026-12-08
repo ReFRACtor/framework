@@ -1,4 +1,6 @@
 #include "instrument_doppler.h"
+#include <sstream>
+#include "snapshot_test_support.h"
 #include "unit_test_support.h"
 #include "serialized_configuration_fixture.h"
 #include "simple_fixed_spectrum_sampling.h"
@@ -53,6 +55,23 @@ BOOST_AUTO_TEST_CASE(wavelength)
   spec_domain_expt = spec_domain_expt / (1.0 + rel_vel.value / OldConstant::speed_of_light.value);
   
   BOOST_CHECK_MATRIX_CLOSE_TOL(spec_domain_expt, spec.spectral_domain().data(), 1e-10);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(string_constructor_and_names)
+{
+  // The constructor with the units as a string gives the same effect
+  InstrumentDoppler a(DoubleWithUnit(100, "m / s"));
+  InstrumentDoppler b(100.0, "m / s");
+  BOOST_CHECK_CLOSE(b.coefficient().value()(0), a.coefficient().value()(0), 1e-10);
+  BOOST_CHECK_EQUAL(b.sub_state_identifier(), "instrument_doppler");
+  BOOST_CHECK_EQUAL(b.state_vector_name_i(0), "Instrument Doppler Correction 1");
+  BOOST_CHECK_EQUAL(b.name(), "instrument_doppler");
+  // InstrumentDoppler::print(Os) hides SpectrumEffect::print(Os, bool)
+  // rather than overriding it (known, F0 step 9), so call it by name
+  std::ostringstream os;
+  b.InstrumentDoppler::print(os);
+  BOOST_CHECK(check_snapshot("print", os.str()));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

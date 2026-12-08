@@ -2,6 +2,7 @@
 #include "level_1b_average.h"
 #include "example_level_1b.h"
 #include "fp_exception.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -48,6 +49,31 @@ BOOST_AUTO_TEST_CASE(basic)
     expected_data >> uncert_expected;
     BOOST_CHECK_MATRIX_CLOSE_TOL(h.radiance(0).data(), rad_expected, 1e10);
     BOOST_CHECK_MATRIX_CLOSE_TOL(h.radiance(0).uncertainty(), uncert_expected, 1e10);
+}
+
+// Origin: plan FT9 steps 4c and 4g
+BOOST_AUTO_TEST_CASE(sample_grid_longitude_print)
+{
+    boost::shared_ptr<HdfFile> hf(new HdfFile(test_data_dir() + "in/common/l1b_example_data.h5"));
+    std::vector<boost::shared_ptr<Level1b> > l1b;
+    boost::shared_ptr<Level1b> l1b_1(new ExampleLevel1b(hf, "2014090915251774"));
+    boost::shared_ptr<Level1b> l1b_2(new ExampleLevel1b(hf, "2014120112331638"));
+    l1b.push_back(l1b_1);
+    l1b.push_back(l1b_2);
+    // The sample grid has to be the same in all the Level1b, and these
+    // two soundings have different ones
+    Level1bAverage h(l1b);
+    CHECK_THROW_EXCEPTION_CONTAINS(h.sample_grid(0),
+                                   "All instances of sample_grid(0) are not equal");
+    std::vector<boost::shared_ptr<Level1b> > same(2, l1b_1);
+    Level1bAverage hs(same);
+    BOOST_CHECK_MATRIX_CLOSE(hs.sample_grid(0).data(), l1b_1->sample_grid(0).data());
+    // The longitude is the mean
+    BOOST_CHECK_CLOSE(h.longitude(0).value,
+                      0.5 * (l1b_1->longitude(0).value + l1b_2->longitude(0).value), 1e-10);
+    BOOST_CHECK(h.longitude(0).units == l1b_1->longitude(0).units);
+    REFRACTOR_CHECK_SNAPSHOT("longitude_0", h.longitude(0).value);
+    BOOST_CHECK_EQUAL(h.print_to_string(), "Level1bAverage");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

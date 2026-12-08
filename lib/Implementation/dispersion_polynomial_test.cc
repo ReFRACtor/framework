@@ -1,4 +1,5 @@
 #include "dispersion_polynomial.h"
+#include "snapshot_test_support.h"
 #include "unit_test_support.h"
 using namespace FullPhysics;
 using namespace blitz;
@@ -54,5 +55,25 @@ BOOST_AUTO_TEST_CASE(gosat)
     BOOST_CHECK_MATRIX_CLOSE_TOL(jacfd, jac(Range::all(), i), 1e-6);
   }
 }  
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(constructors_and_identifier)
+{
+  Array<double, 1> coeff(3);
+  coeff = 1, 2, 3;
+  Array<double, 1> var(10);
+  firstIndex i1;
+  var = i1 + 1;
+  DispersionPolynomial d(coeff, units::inv_cm, var, "Test band");
+  // The constructor with the unit as a string, and the one with
+  // ArrayWithUnit, give the same grid
+  DispersionPolynomial ds(coeff, "cm^-1", var, "Test band");
+  DispersionPolynomial dw(ArrayWithUnit<double, 1>(coeff, units::inv_cm), var,
+                          "Test band");
+  BOOST_CHECK_MATRIX_CLOSE(ds.pixel_grid().data(), d.pixel_grid().data());
+  BOOST_CHECK_MATRIX_CLOSE(dw.pixel_grid().data(), d.pixel_grid().data());
+  REFRACTOR_CHECK_SNAPSHOT("pixel_grid", d.pixel_grid().data());
+  BOOST_CHECK(check_snapshot("sub_state_identifier", d.sub_state_identifier()));
+}
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -75,5 +75,12 @@ BOOST_AUTO_TEST_CASE(empty_search_window)
                                  "Could not find any points");
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(print)
+{
+  DispersionFit disp_fit(config_level_1b);
+  BOOST_CHECK_EQUAL(disp_fit.print_to_string(), "DispersionFit\n");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

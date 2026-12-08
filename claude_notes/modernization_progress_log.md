@@ -1428,3 +1428,15 @@ covariance when the hook throws (138), for every state-vector class (one small c
 commit per bug: the fixes came from one sub-agent's working tree; the commit message and this entry list them.
 New rows 161 to 163.
 
+## 2026-12-08: FT9 steps 4c and 4g, lib/Implementation a to l
+
+A sonnet sub-agent. **4c**: 139 of the worklist's 178 functions in these files called and checked; 39 skipped:
+27 in `AbscoCoeff` (only the full tables have its coefficient file; checks added to its full-table case), 4
+`AbscoAer` float paths (no float test file), 3 constructors only `clone()` calls (deleted in 2.0), 2 serialize
+instances, `CostMinimizerGSL::print_state` (prints a GSL state to stdout), and `Absco::interpol`, private with no
+caller (dead code: for F1 step 2b's list). Heritage: `ConnorSolverMAP` (a full solve), `ConnorIterationLog`,
+`LogTiming`. 4 new test files, 22 snapshot directories (reduced tables; pass with both). **4g**: 62 error sites
+get a triggering test (or were already tested by 4f); the rest are plain index `range_check`s, need a crafted
+HDF file, or can't be reached (failures of `gethostname`, GSL's FFT, checks an earlier check guards). No new bug.
+`ninja unit_test` 270 of 270, skips as expected.
+

@@ -19,6 +19,11 @@
 using namespace FullPhysics;
 using namespace blitz;
 
+// Defined in cost_minimizer_gsl.cc (for the Lua interface)
+boost::shared_ptr<IterativeSolver> cost_minimizer_gsl_create
+(const boost::shared_ptr<CostFunc>& cost, int max_cost_function_calls,
+ double size_tol, const Array<double,1>& init_step_size, bool vrbs);
+
 BOOST_FIXTURE_TEST_SUITE(cost_minimizer_gsl, GlobalFixture)
 
 /* convergence check thresholds */
@@ -676,5 +681,29 @@ BOOST_AUTO_TEST_CASE(meyer_ml)
   BOOST_CHECK_CLOSE(nlls->parameters()(2), 345.224, 0.01);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(create)
+{
+  Array<double, 1> x0(2); x0 = 1.0, 1.0;
+  boost::shared_ptr<BrownNLLSProblem> nlls(new BrownNLLSProblem);
+  nlls->parameters(x0);
+  boost::shared_ptr<IterativeSolver> solver =
+    cost_minimizer_gsl_create(nlls, 1000, size_tol, Array<double,1>(), false);
+  BOOST_REQUIRE(solver);
+  BOOST_CHECK_EQUAL((int) solver->status(), (int) IterativeSolver::UNTRIED);
+  solver->solve();
+  BOOST_CHECK(solver->status() != IterativeSolver::UNTRIED);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(initial_step_size)
+{
+  boost::shared_ptr<BrownNLLSProblem> nlls(new BrownNLLSProblem);
+  Array<double, 1> step(3); step = 0.1, 0.1, 0.1;
+  CHECK_THROW_EXCEPTION_CONTAINS(CostMinimizerGSL(nlls, 1000, size_tol, step),
+                                 "Initial-step-size: 3");
+  Array<double, 1> step2(2); step2 = 0.1, 0.1;
+  CostMinimizerGSL ok(nlls, 1000, size_tol, step2);
+}
 
 BOOST_AUTO_TEST_SUITE_END()

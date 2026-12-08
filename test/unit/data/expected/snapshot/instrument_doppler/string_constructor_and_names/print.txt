@@ -1,0 +1,9 @@
+string
+InstrumentDoppler
+   Relative velocity: (0,0)
+[ 100 ]
+ Unit:
+  Name: m / s
+  Conversion to SI: 1
+  Unit powers: (1/1, 0/1, -1/1, 0/1, 0/1, 0/1, 0/1, 0/1, 0/1, 0/1, 0/1)
+
