@@ -125,7 +125,7 @@ undecided, yes, no, not applicable.
 | 113 | **In refractor-muses' path**: `MaxAPosterioriSqrtConstraint::set_state` doesn't restore Se, and `measurement_eval` returns early once the measurement is set, so the residual after `set_state` (refractor-muses' `get_state`/`set_state` flow) divides by an empty array; Debug aborts on a Blitz shape check (4 against 0) | `max_a_posteriori_sqrt_constraint/set_state_measurement_error_cov`, expected failures 1; `script/bug_hunt/sqrt_constraint_set_state_probe.cc` | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9. refractor-muses knows it: a TODO in its `cost_function.py:161-170` describes the same gap and says nothing reads `Se` after `set_state` today (it uses its own unit-test replay), so not urgent) | | undecided |
 | 114 | An out-of-bounds write in L_rad for nstokes = 1 on Cox-Munk and land BRDF surfaces: `l_rad_fortran/l_surface.F90:328,611,629,915,1313` write `R1(2)`/`Ls_R1(2,:)` whatever nstokes (read by the lead); L_rad's first order on those surfaces writes past `R1`, a Fortran bounds error in Debug. Reachable from `LRadRt` wrapping a scalar RT | `script/bug_hunt/l_rad_nstokes1_surface_probe.cc` (six cases); the tests use the Lambertian surface for nstokes 1 | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
 | 115 | `pca_eigensolver_aer_alb` and `_aer_alb_qbb` declare their `fail` argument as default `LOGICAL` (4 bytes) where the others use `logical(c_bool)` (`pca_eigensolvers.f90:592,852`): a caller passing `bool*` gets 3 bytes overwritten. No current C++ caller. The same two hard-code 5 aerosol aggregates (not probed) | `script/bug_hunt/pca_eigensolver_fail_flag_probe.cc` | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
-| 116 | `EmpiricalOrthogonalFunction`'s waveform constructor leaves `spec_index_`, `eof_scale_uncertainty_`, `scale_to_stddev_` uninitialized: `sub_state_identifier()` is `eof_1_1` or `eof_1_2139062144` depending on memory | `empirical_orthogonal_function/waveform_constructor_initializes_members`, expected failures 1 | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
+| 116 | `EmpiricalOrthogonalFunction`'s waveform constructor leaves `spec_index_`, `eof_scale_uncertainty_`, `scale_to_stddev_` uninitialized: `sub_state_identifier()` is `eof_1_1` or `eof_1_2139062144` depending on memory | `empirical_orthogonal_function/waveform_constructor_initializes_members`, expected failures 1; under UBSan (`build-debug-asan`) it ends `unit/empirical_orthogonal_function` and `unit/serialize_all` ("load of value 123/190, which is not a valid value for type 'bool'", `empirical_orthogonal_function.cc:371` and when the table serializes it) | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
 | 117 | `CloudFractionFromState::cloud_fraction()` returns the retrieval view `coeff(0)`, not the mapped value: with `StateMappingLog` it is log(cf) (-0.916 for 0.4), and the gradient is with respect to the log | `forward_model_with_cloud_handling/cloud_fraction_log_mapping`, expected failures 2 | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
 | 118 | `AbscoAer` with `INTERPOLATE_WN` reads past its cache: the test before reading line wi+1 is inverted (`absco_aer.cc:380-388`, read by the lead; also `read_float`, `_2b` forms): when wi is the last line of a cache block it reads one row past, Debug aborts. Also `read_float_2b` uses the double cache's bounds, so a float two-broadener table is reread on every call | `script/bug_hunt/absco_aer_interpolate_cache_probe.cc`; documented in `absco_aer_test.cc` | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9 (refractor-muses constructs `AbscoAer`: backport candidate)) | | undecided |
 | 119 | `SpectrallyResolvedNoise::uncertainty` scales the base model's result in place (`spectrally_resolved_noise.cc:35-37`): a base model returning its stored array (a Blitz copy shares data) is multiplied on every call (300 where 30 is expected on the second call; the base model's own value went from 3 to 300) | `spectrally_resolved_noise/base_model_not_changed`, expected failures 2 | FT4 part 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
@@ -1298,4 +1298,35 @@ give 28 passed, 16 skipped, 1 xfailed. **When writing a test, run it with the re
 set after sourcing `setup_fp_env.sh`, which sets it unconditionally).
 
 `build-debug` afterwards: ctest 237 of 237.
+
+## 2026-12-08: FT8, the sanitizer run; the unconditional python skips
+
+**Sanitizer run** (`VARIANT=asan`, ASan and UBSan, no `BZ_DEBUG`; environment recreated on the current lock;
+reduced ABSCO tables; script in the session's scratchpad, logs `../framework-build/logs/ft8_asan/`). Build, then
+ctest 6 at a time: **93 minutes; 230 of 235 suites pass**. The five that fail are four known bugs: 7 (the
+`CostMinimizerGSL` leak), 8 and 9 (the two test bugs FT0 found), and **116** (`EmpiricalOrthogonalFunction`'s
+uninitialized members, which UBSan stops in two suites: its own test, and `serialize_all`, which serializes such
+an object). No other ASan or UBSan report, in the library or in the 2,000 lines of new tests. These are the
+sanitizer run's expected failures until F0 step 9 fixes them. **Python under ASan**: 2338 passed, 38 skipped,
+180 xfailed, 2 failed (35 minutes); both failures were the tests, fixed and rerun under ASan (147 passed, 5
+skipped, 14 xfailed for the two files):
+* bug 68's use-after-free test expects a crash; under ASan freed memory stays in quarantine and the read goes
+  through numpy, which ASan doesn't instrument, so nothing happens: `skip_under_asan` (`crash_support.py`);
+* `test_read_corrupt_file[g.bin]`: a garbage `.bin` makes Boost ask for an absurd string length (bug 94);
+  without ASan that is `std::bad_alloc`, but ASan's throwing `operator new` reports out-of-memory and ends the
+  process whatever `allocator_may_return_null` says (tried, reverted): that one case skips under ASan.
+
+**No unconditional skips** (an FT8 criterion): 12 python tests carried a bare `@skip` from before FT. Deleted,
+since what they test no longer exists: the five `HeritageFile` tests of `swig_interface_test.py` and
+`lua_test.py::test_read_and_write` (`HeritageFile` was removed long ago);
+`solar_absorption_and_continuum_test.py` (`HeritageFile`, `Level1bHeritage`, `PrecomputedNoiseModel`, all gone;
+the class is covered in C++ and by FT3's tables); `scipy_constrained_test.py` and `nlopt_constrained_test.py`
+(examples on a hard-coded run; nlopt left `setup.py` in FT0). `lua_test.py::test_config` now skips only without
+Lua, like its neighbours. `director_example_test.py::test_director_example_weak_ptr` passes and is no longer
+skipped. What skips now is conditional on the build (Lua, the multiview VLIDORT, Blitz checks, C asserts,
+ASan) or on the data (the ABSCO coefficient table). The C++ skips were all conditional already (long, timing,
+multiview; `expected_skips/`).
+
+**Not done in FT8**: the multiview build was not rebuilt and rerun after FT3 to FT7 (its environment is still on
+the old lock; FT0 ran it); the long and timing runs were not repeated beyond the really-long run after bug 15.
 

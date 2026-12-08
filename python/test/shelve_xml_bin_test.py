@@ -2,6 +2,7 @@ import gzip
 import os
 
 from test_support import *
+from test_support.crash_support import running_under_asan
 from refractor.framework import read_shelve, write_shelve, GenericObjectMap
 
 pytestmark = require_serialize
@@ -173,6 +174,12 @@ def test_read_empty_file(tmp_path, name):
                                           ("g.xml", b"hello world"),
                                           ("g.bin", b"hello world" * 10)])
 def test_read_corrupt_file(tmp_path, name, content):
+    # A garbage .bin makes Boost ask for a string of an absurd length (bug
+    # 94): std::bad_alloc normally, but under AddressSanitizer the throwing
+    # operator new reports out-of-memory and ends the process.
+    if name == "g.bin" and running_under_asan():
+        pytest.skip("under AddressSanitizer an impossible allocation ends the "
+                    "process instead of throwing std::bad_alloc (bug 94)")
     (tmp_path / name).write_bytes(content)
     with pytest.raises(RuntimeError):
         read_shelve(str(tmp_path / name))

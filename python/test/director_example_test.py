@@ -276,7 +276,7 @@ def test_director_lifetime_shelve(isolated_dir, serial):
     DirectorPythonExample.deleted_list.clear()
     print("All done with euser_s")
 
-@skip    
+# Origin of the change: plan FT8 (no unconditional skips): it passes.
 def test_director_example_weak_ptr(isolated_dir, serial):
     m = GenericObjectMap()
     m["e1"] = DirectorPythonExample(5,6, "e1")

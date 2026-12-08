@@ -27,7 +27,7 @@ import numpy as np
 import pytest
 from refractor import framework as rf
 from test_support import *
-from test_support.crash_support import assert_crashed, skip_unless_blitz_checks
+from test_support.crash_support import assert_crashed, skip_unless_blitz_checks, skip_under_asan
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -259,6 +259,7 @@ def test_setter_with_the_wrong_shape_aborts(n):
 # after free instead of the SIGSEGV).
 # Origin: plan FT3(g)
 def test_array_returned_from_a_fortran_structure_outlives_it_and_crashes():
+    skip_under_asan("the numpy array")
     r = subprocess.run([sys.executable, "-c", textwrap.dedent("""
         import gc
         import refractor.framework as rf

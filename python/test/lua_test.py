@@ -8,34 +8,7 @@ def lua_state():
     '''Supply a lua_state'''
     return rf.LuaState(unit_test_data)
 
-# HeritageFile doesn't exist any longer, so skip test    
-@skip    
-def test_read_and_write(lua_state):
-    '''Test basic reading and writing of object to Lua'''
-    lua_state.run("test_var = {}\n")
-    test_var = lua_state.globals.test_var
-    test_var.v1 = "hi there"
-    test_var.v2 = 1
-    test_var.v3 = 2.0
-    t = HeritageFile(unit_test_data + "heritage_file_test.run")
-    assert t.value_int("ALGORITHMS/points_sun") == 10000
-    test_var.test_obj = t
-    assert lua_state.globals.test_var.v1 == "hi there"
-    assert lua_state.globals.test_var.v2 == 1
-    assert lua_state.globals.test_var.v3 == 2.0
-    assert lua_state.globals.test_var.test_obj.value_int("ALGORITHMS/points_sun") == 10000
-
-    test_list = ["a", "b", "abc"]
-    test_var.test_list = test_list
-    for l_idx, l_val in enumerate(test_list):
-        assert lua_state.globals.test_var.test_list[l_idx+1] == test_list[l_idx]
-
-    test_dict = {"k1": "abc", "k2": "cde", 1: "blah"}
-    test_var.test_dict = test_dict
-    for l_key, l_val in list(test_dict.items()):
-        assert lua_state.globals.test_var.test_dict[l_key] == test_dict[l_key]
-
-@skip
+@skipif(not hasattr(rf, "LuaState"), reason="Lua support not compiled in")
 def test_config(lua_state):
     '''Test reading a config file'''
     lua_state.do_file(unit_test_data + "/lua/config.lua")

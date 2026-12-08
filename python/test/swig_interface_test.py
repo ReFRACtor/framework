@@ -8,58 +8,6 @@
 from test_support import *
 import os
 
-# Start some tests using HeritageFile. This is a particularly simple class,
-# because it doesn't depend on anything else.
-
-# Skip because we don't have HeritageFile any longer
-@skip
-def test_swig_basic_call():
-    '''Simple test that we can call C++ through python and get back
-    a results.'''
-    f = rf.HeritageFile(unit_test_data + "heritage_file_test.run")
-    assert f.value_int("ALGORITHMS/points_sun") == 10000
-
-# Skip because we don't have HeritageFile any longer
-@skip
-def test_doxygen_doc():
-    '''Test that the doxygen documentation goes through'''
-    f = rf.HeritageFile(unit_test_data + "heritage_file_test.run")
-    assert f.__doc__.find(
-'''    This class reads the heritage file formats.
-
-    We read both the configuration file and the matrix files (there are
-    similar enough in format that it makes sense to combine these two).''') > 0
-
-# Skip because we don't have HeritageFile any longer
-@skip
-def test_exception_handled():
-    '''Test that a C++ exception gets translated to a RuntimeError'''
-    f = rf.HeritageFile("/home/smyth/Local/Level2/test/unit/data/heritage_file_test.run")
-    with pytest.raises(RuntimeError):
-        f.value_bool("WINDOW_INFO/spectral_window_file")
-
-def my_func(self):
-    return self.value_int("ALGORITHMS/points_sun") + 10
-
-# Skip because we don't have HeritageFile any longer
-@skip
-def test_extend_class_in_python():
-    '''Test that we can add pure python functions to a class.'''
-    f = rf.HeritageFile(unit_test_data + "heritage_file_test.run")
-    assert f.my_func() == 10000 + 10
-
-# Skip because we don't have HeritageFile any longer
-@skip
-def test_returning_numpy_array():
-    '''Test returning a numpy array'''
-    f = rf.HeritageFile(unit_test_data + "old_ascii/solar_cont_v1.dat")
-    assert f.data == approx([[  1.00000000e+00,   8.83596000e+21],
-                             [  2.00000000e+00, -9.48206000e+20],
-                             [  3.00000000e+00,  -1.51700000e+22],
-                             [  4.00000000e+00,   1.74114000e+22],
-                             [  5.00000000e+00, -7.73485000e+21],
-                             [  6.00000000e+00,   1.23130000e+21]])
-
 def test_second_class():
     '''Test is a second class. This makes sure the module initialization etc.
     get handled correctly for multiple classes.'''

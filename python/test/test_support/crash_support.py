@@ -101,3 +101,19 @@ def skip_unless_c_asserts(what):
     """Skip a test whose crash is a C assert, in a build with NDEBUG."""
     if not have_c_asserts():
         pytest.skip(f"build with NDEBUG (C asserts off): {what}")
+
+
+def running_under_asan():
+    """True when the interpreter runs with AddressSanitizer preloaded (a
+    build with -DREFRACTOR_SANITIZERS; pytest_wrap.sh sets LD_PRELOAD)."""
+    return "asan" in os.environ.get("LD_PRELOAD", "")
+
+
+def skip_under_asan(what):
+    """Skip a crash test whose crash ASan prevents: freed memory stays in
+    ASan's quarantine, so a read of it through code ASan didn't instrument
+    (numpy, the interpreter) neither crashes nor is reported."""
+    if running_under_asan():
+        pytest.skip(f"under AddressSanitizer: {what} reads freed memory "
+                    "through uninstrumented code, which ASan doesn't see")
+
