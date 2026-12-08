@@ -37,6 +37,19 @@ public:
             bool do_thermal_emission = false,
             bool do_thermal_scattering = true);
 
+  /// As above, without a default geometry: every call gives its geometry,
+  /// with stokes_single_wn_with_geometry.
+  VlidortRt(const boost::shared_ptr<RtAtmosphere>& Atm,
+            const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+            bool Pure_nadir,
+            int Number_streams,
+            int Number_moments,
+            bool Do_multi_scatt_only,
+            int nstokes = 3,
+            bool do_solar_sources = true,
+            bool do_thermal_emission = false,
+            bool do_thermal_scattering = true);
+
   %python_attribute(number_stream, virtual int)
   %python_attribute(number_moment, int)
 

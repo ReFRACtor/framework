@@ -41,6 +41,12 @@ public:
 
   virtual blitz::Array<double, 1> stokes_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
   virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+  virtual blitz::Array<double, 1> stokes_single_wn_with_geometry
+  (double Wn, int Spec_index, double Sza, double Zen, double Azm,
+   const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+  virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn_with_geometry
+  (double Wn, int Spec_index, double Sza, double Zen, double Azm,
+   const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
   virtual blitz::Array<double, 2> stokes_multi_view_single_wn
   (double Wn, int Spec_index,
    const blitz::Array<double, 1>& Sza,
