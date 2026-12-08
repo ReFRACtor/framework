@@ -1428,3 +1428,14 @@ covariance when the hook throws (138), for every state-vector class (one small c
 commit per bug: the fixes came from one sub-agent's working tree; the commit message and this entry list them.
 New rows 161 to 163.
 
+
+## 2026-12-08: the JPL GitHub issues reviewed
+
+The maintainer asked for the open issues on `github.jpl.nasa.gov/refractor/framework` to be reviewed (on rifle,
+through the API). Of 53 open, 35 were closed with a comment giving the evidence: 19 done or no longer relevant
+(checked against `develop_2_0`), #27 as bugs 11 and 12, the rest not planned (old renames, macOS, OSS,
+doxygen). The 18 left, with where the plan touches each, are in `github_issues_open_2026-12-08.md`, since
+frenchpeas can't reach the JPL repository. That list suggests and decides nothing (maintainer): a change it
+suggests is a new row for the maintainer. When a step closes one of them, the entry for that step names the
+issue number, so it can be closed on GitHub. The likeliest are #63 (FD1, derivatives seeded on attach), #83
+(with bug 122), #11 and #10 (F1 step 2b, DR4), #47 (DR11) and #70 (FD1's `blocks()`).
