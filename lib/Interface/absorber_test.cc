@@ -46,6 +46,21 @@ public:
 private:
   boost::shared_ptr<Pressure> press;
 };
+// A scaled VMR whose pressure and VMR profiles have the sizes given
+class TestVmrScaledSized : public AbsorberVmrScaled {
+public:
+  TestVmrScaledSized(const boost::shared_ptr<Pressure>& P, int Npress, int Nvmr)
+    : AbsorberVmrScaled(P, 1.0, "CO2"), npress(Npress), nvmr(Nvmr) {}
+  virtual ~TestVmrScaledSized() {}
+  virtual boost::shared_ptr<AbsorberVmr> clone() const
+  { return boost::make_shared<TestVmrScaledSized>(mapped_pressure, npress, nvmr); }
+  virtual Array<double, 1> vmr_profile() const
+  { Array<double, 1> r(nvmr); r = 1e-4; return r; }
+  virtual Array<double, 1> pressure_profile() const
+  { Array<double, 1> r(npress); for(int i = 0; i < npress; ++i) r(i) = 1e4 * (i + 1); return r; }
+private:
+  int npress, nvmr;
+};
 }
 
 BOOST_FIXTURE_TEST_SUITE(absorber, GlobalFixture)
@@ -81,7 +96,8 @@ BOOST_AUTO_TEST_CASE(absorber_vmr_imp_base)
   BOOST_CHECK_EQUAL(base_print<AbsorberVmrImpBase>(v), "AbsorberVmrImpBase");
   BOOST_CHECK_EQUAL(v.gas_name(), "CO2");
   // Not attached to a state vector yet
-  BOOST_CHECK_THROW(v.state_used(), Exception);
+  CHECK_THROW_EXCEPTION_CONTAINS(v.state_used(),
+     "Must attach SubStateVectorObserver to state vector before checking used state.");
   StateVector sv;
   boost::shared_ptr<TestVmr> other = boost::make_shared<TestVmr>(c, p);
   sv.add_observer(*other);
@@ -120,6 +136,20 @@ BOOST_AUTO_TEST_CASE(absorber_vmr_scaled)
   cov = 0.04;
   sv.update_state(x, cov);
   BOOST_CHECK_CLOSE(v.scale_uncertainty(), 0.2, 1e-8);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(absorber_vmr_scaled_profile_checks)
+{
+  boost::shared_ptr<Pressure> p = fixture_object<Pressure>(lamb, "pressure");
+  // The VMR profile has a value for each pressure level
+  TestVmrScaledSized bad(p, 3, 2);
+  CHECK_THROW_EXCEPTION_CONTAINS(bad.volume_mixing_ratio(1e4),
+     "Size of pressure grid: 3 != size of vmr levels: 2");
+  // And the interpolation needs two of them
+  TestVmrScaledSized one(p, 1, 1);
+  CHECK_THROW_EXCEPTION_CONTAINS(one.volume_mixing_ratio(1e4),
+     "Must have at least 2 pressure level");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

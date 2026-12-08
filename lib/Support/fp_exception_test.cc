@@ -1,5 +1,6 @@
 #include "fp_exception.h"
 #include "unit_test_support.h"
+#include <cmath>
 #include <iostream>
 
 using namespace FullPhysics;
@@ -131,6 +132,59 @@ BOOST_AUTO_TEST_CASE(range_message)
   CHECK_THROW_EXCEPTION_CONTAINS(range_check(0, 1, 3), "Minimum allowed: 1");
   CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(5, 5), "Must be less than: 5");
   range_check(1, 1, 3);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(range_checks_bounds)
+{
+  // range_check: the minimum is allowed, the upper bound is not (the
+  // use is an index against a size)
+  range_check(0, 0, 3);
+  range_check(2, 0, 3);
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(3, 0, 3), "Value:           3");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(-1, 0, 3), "Value:           -1");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(-1, 0, 3), "Minimum allowed: 0");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(3, 0, 3), "Must be less than: 3");
+  // The index of an empty array is never in range
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(0, 0, 0), "Must be less than: 0");
+  // Other types of the value
+  range_check(0.0, 0.0, 1.0);
+  range_check(std::nextafter(1.0, 0.0), 0.0, 1.0);
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(1.0, 0.0, 1.0), "Must be less than: 1");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(-1e-300, 0.0, 1.0), "Minimum allowed: 0");
+  range_check(5L, 5L, 6L);
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(6L, 5L, 6L), "Value:           6");
+  // range_min_check: the minimum is allowed, there is no upper bound
+  range_min_check(1, 1);
+  range_min_check(1000000, 1);
+  CHECK_THROW_EXCEPTION_CONTAINS(range_min_check(0, 1), "Value:           0");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_min_check(0, 1), "Minimum allowed: 1");
+  range_min_check(0.5, 0.5);
+  CHECK_THROW_EXCEPTION_CONTAINS(range_min_check(std::nextafter(0.5, 0.0), 0.5), "Minimum allowed: 0.5");
+  // range_max_check: the maximum is not allowed, there is no lower bound
+  range_max_check(4, 5);
+  range_max_check(-1000000, 5);
+  CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(5, 5), "Must be less than: 5");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(6, 5), "Value:           6");
+  range_max_check(std::nextafter(0.5, 0.0), 0.5);
+  CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(0.5, 0.5), "Must be less than: 0.5");
+  // The message names where the check is
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(9, 0, 3), "Out of range error in file ");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(9, 0, 3), "fp_exception_test.cc at line ");
+  // The three give the same Exception
+  BOOST_CHECK_THROW(range_check(9, 0, 3), Exception);
+  BOOST_CHECK_THROW(range_min_check(-9, 0), Exception);
+  BOOST_CHECK_THROW(range_max_check(9, 3), Exception);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(gsl_check)
+{
+  gsl_check_func(0, "file.cc", 12);
+  CHECK_THROW_EXCEPTION_CONTAINS(gsl_check_func(GSL_EDOM, "file.cc", 12),
+                                 "GSL error in file file.cc at line 12");
+  CHECK_THROW_EXCEPTION_CONTAINS(gsl_check_func(GSL_EDOM, "file.cc", 12),
+                                 "GSL error: input domain error");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

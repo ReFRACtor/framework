@@ -93,7 +93,8 @@ BOOST_AUTO_TEST_CASE(meteorology)
   REFRACTOR_CHECK_SNAPSHOT("specific_humidity", m.Meteorology::specific_humidity(grid));
   REFRACTOR_CHECK_SNAPSHOT("vmr_h2o", m.Meteorology::vmr("H2O", grid));
   REFRACTOR_CHECK_SNAPSHOT("temperature", m.Meteorology::temperature(grid));
-  BOOST_CHECK_THROW(m.Meteorology::vmr("XX", grid), Exception);
+  CHECK_THROW_EXCEPTION_CONTAINS(m.Meteorology::vmr("XX", grid),
+     "Can not return VMR species XX handling has not been defined.");
   // At a level the profile is the value there
   Array<double, 1> at(1);
   at = m.pl(3);

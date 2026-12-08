@@ -37,7 +37,8 @@ BOOST_AUTO_TEST_CASE(sv_name)
   BOOST_CHECK_EQUAL(names(0), "first");
   BOOST_CHECK_EQUAL(names(1), "y");
   Array<std::string, 1> bad(3);
-  BOOST_CHECK_THROW(t.StateVectorObserver::state_vector_name(sv, bad), Exception);
+  CHECK_THROW_EXCEPTION_CONTAINS(t.StateVectorObserver::state_vector_name(sv, bad),
+                                 "sv_name_ and Sv_name need to be the same size");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

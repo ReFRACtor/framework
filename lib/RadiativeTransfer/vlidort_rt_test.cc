@@ -3,6 +3,7 @@
 #include "lidort_fixture.h"
 #include "old_constant.h"
 #include "fe_disable_exception.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -290,6 +291,27 @@ BOOST_AUTO_TEST_CASE(call_geometry)
   BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, 45.0, 19.0, 400.0), Exception);
   BOOST_CHECK_THROW(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, -1.0, 82.5), Exception);
   BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+}
+
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(single_view_multi_view_jacobians)
+{
+  // The multi-view call with one geometry, which any VLIDORT build can run:
+  // copy_multi_view_jacobians, get_multi_view_intensity and
+  // setup_multi_view_geometry of the driver. The calls with up to 5
+  // geometries run in the multiview build (vlidort_rt_multi_view).
+  FeDisableException disable_fp;
+  boost::shared_ptr<VlidortRt> rt = multi_view_rt(*this, 1, false, 45.0, 19.0, 82.5);
+  Array<double, 1> sza(1), zen(1), azm(1);
+  sza = 45.0; zen = 19.0; azm = 82.5;
+  // The A band, inside the reduced and the full ABSCO tables
+  double wn = 13145.0;
+  ArrayAd<double, 2> j(rt->stokes_and_jacobian_multi_view_single_wn(wn, 0, sza, zen, azm));
+  BOOST_CHECK_EQUAL(j.rows(), 1);
+  // Same as the call with the geometry of the constructor
+  ArrayAd<double, 1> j1(rt->stokes_and_jacobian_single_wn(wn, 0));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(j.value()(0, Range::all()), j1.value(), 1e-12 * max(abs(j1.value())));
+  check_snapshot_ad("stokes_and_jacobian", j);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

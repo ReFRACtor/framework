@@ -173,4 +173,69 @@ BOOST_AUTO_TEST_CASE(empty_name)
   CHECK_THROW_EXCEPTION_CONTAINS(HdfFile h(""), "While trying to open file ''");
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(rank_and_name_checks)
+{
+  {
+    HdfFile h("hdf_file_rank.h5", HdfFile::CREATE);
+    add_file_to_cleanup("hdf_file_rank.h5");
+    Array<double, 1> d1(3);
+    d1 = 1.0, 2.0, 3.0;
+    h.write_field("/D1", d1);
+    Array<std::string, 1> s1(2);
+    s1 = "a", "b";
+    h.write_field("/S1", s1);
+    h.write_attribute("/D1/Att", 5.0);
+    Array<double, 2> a2(2, 2);
+    a2 = 1.0, 2.0, 3.0, 4.0;
+    h.write_attribute("/D1/Att2", a2);
+    h.close();
+  }
+  HdfFile r("hdf_file_rank.h5");
+  // A dataset read with the wrong number of dimensions, in each of the
+  // ways to read one
+  CHECK_THROW_EXCEPTION_CONTAINS(r.read_shape<2>("/D1"),
+                                 "Dataset /D1 does not have the expected rank of 2");
+  CHECK_THROW_EXCEPTION_CONTAINS((r.read_field<double, 2>("/D1")),
+                                 "Dataset /D1 does not have the expected rank of 2");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    ((r.read_field<double, 2>("/D1", TinyVector<int, 2>(0, 0), TinyVector<int, 2>(1, 1))),
+     "Dataset /D1 does not have the expected rank of 2");
+  CHECK_THROW_EXCEPTION_CONTAINS((r.read_field<std::string, 2>("/S1")),
+                                 "Dataset /S1 does not have the expected rank of 2");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    ((r.read_field<std::string, 2>("/S1", TinyVector<int, 2>(0, 0), TinyVector<int, 2>(1, 1))),
+     "Dataset /S1 does not have the expected rank of 2");
+  // And an attribute, which is also one with a name that has a group
+  CHECK_THROW_EXCEPTION_CONTAINS((r.read_attribute<double, 2>("/D1/Att")),
+                                 "Attribute /D1/Att does not have the expected rank of 2");
+  CHECK_THROW_EXCEPTION_CONTAINS(r.read_attribute<std::vector<std::string> >("/D1/Att2"),
+                                 "Attribute /D1/Att2 does not have the expected rank of 1");
+  CHECK_THROW_EXCEPTION_CONTAINS((r.read_attribute<double, 1>("NoGroup")),
+                                 "The attribute name 'NoGroup' is not a valid name");
+  HdfFile w("hdf_file_rank2.h5", HdfFile::CREATE);
+  add_file_to_cleanup("hdf_file_rank2.h5");
+  CHECK_THROW_EXCEPTION_CONTAINS(w.write_attribute("NoGroup", 1.0),
+                                 "The attribute name 'NoGroup' is not a valid name");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(old_unit_names)
+{
+  // The older "Unit" attribute of OCO data has a few names
+  {
+    HdfFile h("hdf_file_units.h5", HdfFile::CREATE);
+    add_file_to_cleanup("hdf_file_units.h5");
+    h.write_field("/Dist", 1.0);
+    h.write_attribute("/Dist/Unit", std::string("Distance_m"));
+    h.write_field("/Odd", 1.0);
+    h.write_attribute("/Odd/Unit", std::string("Furlongs"));
+    h.close();
+  }
+  HdfFile r("hdf_file_units.h5");
+  BOOST_CHECK(r.read_units("/Dist") == units::m);
+  CHECK_THROW_EXCEPTION_CONTAINS(r.read_units("/Odd"),
+                                 "Unrecognized unit 'Furlongs found for attribute /Odd/Unit");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

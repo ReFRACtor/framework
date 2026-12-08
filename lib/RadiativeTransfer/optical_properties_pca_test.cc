@@ -2,6 +2,7 @@
 #include "atmosphere_fixture.h"
 #include "optical_properties_pca.h"
 #include "atmosphere_legacy.h"
+#include "fp_serialize_support.h"
 
 #include <blitz/array.h>
 
@@ -133,6 +134,53 @@ BOOST_AUTO_TEST_CASE(intermediate_variable)
 			       1e-10);
   BOOST_CHECK_MATRIX_CLOSE_TOL(intermediate_v.jacobian(),
 			       packed_data.jacobian(), 1e-10);
+}
+
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(gas_optical_depth_per_particle_not_kept)
+{
+    double test_wn = 13179.0;
+    boost::shared_ptr<OpticalPropertiesWrtRt> wrt(new OpticalPropertiesWrtRt());
+    wrt->initialize(DoubleWithUnit(test_wn, units::inv_cm), 0, atm->absorber_ptr(), atm->rayleigh_ptr(), atm->aerosol_ptr());
+    ArrayAd<double, 2> packed_data = OpticalPropertiesPca::pack(wrt);
+    boost::shared_ptr<AerosolOptical> aerosol = boost::dynamic_pointer_cast<AerosolOptical>(atm->aerosol_ptr());
+    BOOST_REQUIRE(aerosol);
+    boost::shared_ptr<OpticalPropertiesPca> opt_prop_up(new OpticalPropertiesPca(packed_data, test_wn, aerosol, wrt->number_gas_particles(), wrt->number_aerosol_particles()));
+    CHECK_THROW_EXCEPTION_CONTAINS(opt_prop_up->gas_optical_depth_per_particle(),
+                                   "does not preserver per gas optical depth information");
+    // Writing and reading back uses the default constructor
+    if(have_serialize_supported()) {
+        boost::shared_ptr<OpticalPropertiesPca> r =
+            serialize_read_string<OpticalPropertiesPca>(serialize_write_string(opt_prop_up));
+        BOOST_CHECK_MATRIX_CLOSE_TOL(r->rayleigh_optical_depth().value(),
+                                     opt_prop_up->rayleigh_optical_depth().value(), 1e-12);
+        BOOST_CHECK_MATRIX_CLOSE_TOL(r->gas_optical_depth_per_layer().value(),
+                                     opt_prop_up->gas_optical_depth_per_layer().value(), 1e-12);
+    }
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(aerosol_object_needed)
+{
+    double test_wn = 13179.0;
+    boost::shared_ptr<OpticalPropertiesWrtRt> wrt(new OpticalPropertiesWrtRt());
+    wrt->initialize(DoubleWithUnit(test_wn, units::inv_cm), 0, atm->absorber_ptr(), atm->rayleigh_ptr(), atm->aerosol_ptr());
+    ArrayAd<double, 2> packed_data = OpticalPropertiesPca::pack(wrt);
+    boost::shared_ptr<AerosolOptical> aerosol = boost::dynamic_pointer_cast<AerosolOptical>(atm->aerosol_ptr());
+    BOOST_REQUIRE(aerosol);
+    int naer = wrt->number_aerosol_particles();
+    BOOST_REQUIRE(naer > 0);
+    boost::shared_ptr<AerosolOptical> no_aerosol;
+    CHECK_THROW_EXCEPTION_CONTAINS(OpticalPropertiesPca p(packed_data, test_wn, no_aerosol, wrt->number_gas_particles(), naer),
+                                   "Number of aerosols is non zero but aerosol object is null");
+    // The Jacobian has a column for each packed property too
+    {
+        Array<double, 3> bad_jac(packed_data.rows(), packed_data.cols() - 1, 2);
+        bad_jac = 0.0;
+        ArrayAd<double, 2> bad(packed_data.value().copy(), bad_jac);
+        CHECK_THROW_EXCEPTION_CONTAINS(OpticalPropertiesPca p(bad, test_wn, aerosol, wrt->number_gas_particles(), naer),
+                                       "Packed properties jacobian size is incorrect with " + std::to_string(naer + 1) + " variables. Expected " + std::to_string(naer + 2) + " variables.");
+    }
 }
 
 // Origin: plan FT9 step 4f, bug list row 146 (the sibling of

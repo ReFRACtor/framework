@@ -56,6 +56,23 @@ protected:
     cache.tgrid = [t](AutoDerivative<double>) { return t; };
   }
 };
+
+// A temperature offset whose pressure and temperature profiles have the
+// sizes given
+class TestTemperatureOffsetSized : public TemperatureOffset {
+public:
+  TestTemperatureOffsetSized(const boost::shared_ptr<Pressure>& P, int Npress, int Ntemp)
+    : TemperatureOffset(P, 0.0), npress(Npress), ntemp(Ntemp) {}
+  virtual ~TestTemperatureOffsetSized() {}
+  virtual boost::shared_ptr<Temperature> clone() const
+  { return boost::shared_ptr<Temperature>(); }
+  virtual Array<double, 1> temperature_profile() const
+  { Array<double, 1> r(ntemp); r = 270.0; return r; }
+  virtual Array<double, 1> pressure_profile() const
+  { Array<double, 1> r(npress); for(int i = 0; i < npress; ++i) r(i) = 1e4 * (i + 1); return r; }
+private:
+  int npress, ntemp;
+};
 }
 
 BOOST_FIXTURE_TEST_SUITE(pressure, GlobalFixture)
@@ -154,6 +171,21 @@ BOOST_AUTO_TEST_CASE(surface_temperature_defaults)
   ArrayWithUnit<double, 1> val(v, units::K);
   SurfaceTemperatureDirect s(val);
   BOOST_CHECK_EQUAL(base_print<SurfaceTemperature>(s), "SurfaceTemperature");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(temperature_offset_profile_checks)
+{
+  boost::shared_ptr<Pressure> p = fixture_object<Pressure>(lamb, "pressure");
+  AutoDerivativeWithUnit<double> pr(5e4, units::Pa);
+  // The temperature profile has a value for each pressure level
+  TestTemperatureOffsetSized bad(p, 3, 2);
+  CHECK_THROW_EXCEPTION_CONTAINS(bad.temperature(pr),
+     "Size of pressure grid: 3 != size of temperature levels: 2");
+  // And the interpolation needs two of them
+  TestTemperatureOffsetSized one(p, 1, 1);
+  CHECK_THROW_EXCEPTION_CONTAINS(one.temperature(pr),
+     "Must have at least 2 pressure level");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -30,4 +30,19 @@ BOOST_AUTO_TEST_CASE(defaults)
   BOOST_CHECK(m.print_to_string().find("StateMapping") != std::string::npos);
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(jacobian_retrieval_shape)
+{
+  DefaultStateMapping m;
+  Array<double, 1> z(3);
+  z = 1, 2, 3;
+  // The Jacobian of the mapped state has a column for each mapped value
+  Array<double, 2> k_ok(2, 3), k_bad(2, 4);
+  k_ok = 1.0;
+  k_bad = 1.0;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(m.jacobian_retrieval(z, k_ok), k_ok, 1e-12);
+  CHECK_THROW_EXCEPTION_CONTAINS(m.jacobian_retrieval(z, k_bad),
+     "jacobian_mapped cols needs to match the mapped vector rows");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -188,5 +188,28 @@ BOOST_AUTO_TEST_CASE(ref_assign_wrong_gradient_size)
   BOOST_CHECK_EQUAL(g(1), 4.0);
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(argument_checks)
+{
+  // Value and Jacobian have the same number of rows
+  Array<double, 1> v(3);
+  v = 1, 2, 3;
+  Array<double, 2> j(2, 4);
+  j = 0.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(FullPhysics::auto_derivative(v, j),
+                                 "Val and Jac need to have the same number of rows.");
+  // The arcsine and arccosine are for -1 to 1, inclusive
+  CHECK_THROW_EXCEPTION_CONTAINS(asin(AutoDerivative<double>(1.5)),
+     "Value not within domain of arcsine: -1 <= x <= 1 where x = 1.5");
+  CHECK_THROW_EXCEPTION_CONTAINS(asin(AutoDerivative<double>(-1.5)),
+     "Value not within domain of arcsine: -1 <= x <= 1 where x = -1.5");
+  CHECK_THROW_EXCEPTION_CONTAINS(acos(AutoDerivative<double>(1.5)),
+     "Value not within domain of arccosine: -1 <= x <= 1 where x = 1.5");
+  CHECK_THROW_EXCEPTION_CONTAINS(acos(AutoDerivative<double>(-1.5)),
+     "Value not within domain of arccosine: -1 <= x <= 1 where x = -1.5");
+  BOOST_CHECK_CLOSE(asin(AutoDerivative<double>(1.0)).value(), M_PI / 2, 1e-10);
+  BOOST_CHECK_CLOSE(acos(AutoDerivative<double>(-1.0)).value(), M_PI, 1e-10);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

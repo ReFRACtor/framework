@@ -1,6 +1,8 @@
 #include "chapman_boa.h"
 #include "unit_test_support.h"
 #include "array_ad.h"
+#include "fp_serialize_support.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -151,6 +153,44 @@ BOOST_AUTO_TEST_CASE(tester)
   BOOST_CHECK_MATRIX_CLOSE_TOL(extinction_expected, molext, 1e-5);
   BOOST_CHECK_MATRIX_CLOSE_TOL(transmittances_expected, value(boa_straight_ps.transmittance(molext_ad)), 1e-4);
 
+}
+
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(print_and_serialize)
+{
+  Array<AutoDerivative<double>, 1> heights(5);
+  heights = 60.0, 40.0, 20.0, 5.0, 0.0;
+  Array<double, 1> sza(2);
+  sza = 40.0, 85.0;
+  ChapmanBOA boa(6371.0, false, sza, heights);
+  std::ostringstream os;
+  os << boa;
+  BOOST_CHECK_EQUAL(os.str(), "ChapmanBOA");
+  REFRACTOR_CHECK_SNAPSHOT("chapman_factors", value(boa.chapman_factors()));
+  if(!have_serialize_supported())
+    return;
+  // Writing and reading back also uses the default constructor
+  boost::shared_ptr<ChapmanBOA> bp = boost::make_shared<ChapmanBOA>(boa);
+  boost::shared_ptr<ChapmanBOA> br =
+    serialize_read_string<ChapmanBOA>(serialize_write_string(bp));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(value(br->chapman_factors()),
+                               value(boa.chapman_factors()), 1e-12);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(value(br->toa_nadir_szangles()),
+                               value(boa.toa_nadir_szangles()), 1e-12);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(value(br->toa_entry_szangles()),
+                               value(boa.toa_entry_szangles()), 1e-12);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(refractive_index_count)
+{
+  Array<AutoDerivative<double>, 1> heights(3);
+  heights = 60.0, 20.0, 0.0;
+  Array<double, 1> sza(2);
+  sza = 40.0, 85.0;
+  std::vector<boost::shared_ptr<AtmRefractiveIndex> > refr;
+  CHECK_THROW_EXCEPTION_CONTAINS(ChapmanBOA(6371.0, sza, heights, refr),
+    "Number of refractive index objects: 0 does not match number of solar zenith angles: 2");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

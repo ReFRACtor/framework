@@ -207,4 +207,85 @@ BOOST_AUTO_TEST_CASE(out_of_range_message)
   CHECK_THROW_EXCEPTION_CONTAINS(i2(AD(4.0)), "[1, 3]");
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(argument_checks)
+{
+  typedef LinearInterpolate<double, double> LI;
+  Array<double, 1> x(2), y(2), xd(2);
+  x = 1, 2;
+  y = 1, 2;
+  xd = 2, 1;
+  CHECK_THROW_EXCEPTION_CONTAINS(LI(xd.begin(), xd.end(), y.begin()), "X needs to be sorted");
+  // A behavior for out of range that isn't one of them
+  LI::BehaviorOutOfRange bad = static_cast<LI::BehaviorOutOfRange>(99);
+  LI li(x.begin(), x.end(), y.begin(), bad);
+  CHECK_THROW_EXCEPTION_CONTAINS(li(3.0), "Unknown out_of_range value");
+  CHECK_THROW_EXCEPTION_CONTAINS(li(0.0), "Unknown out_of_range value");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
+{
+  typedef AutoDerivative<double> AD;
+  typedef LinearInterpolate<AD, AD> LI;
+  // One point: x and y have the same number of variables
+  {
+    std::vector<AD> x, y;
+    x.push_back(AD(1.0, 0, 2));
+    y.push_back(AD(1.0, 0, 3));
+    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()),
+       "x0 and y0 need  to have the same number of variables");
+  }
+  // Several points: all of them have the most variables of any
+  {
+    std::vector<AD> x, y;
+    x.push_back(AD(1.0));
+    x.push_back(AD(2.0));
+    y.push_back(AD(1.0, 0, 2));
+    y.push_back(AD(2.0, 0, 3));
+    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()),
+       "All X and Y need to have the same number of variables");
+  }
+  {
+    std::vector<AD> x, y;
+    x.push_back(AD(1.0, 0, 3));
+    x.push_back(AD(2.0, 0, 2));
+    y.push_back(AD(1.0));
+    y.push_back(AD(2.0));
+    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()),
+       "All X and Y need to have the same number of variables");
+  }
+  {
+    std::vector<AD> x, y;
+    x.push_back(AD(1.0));
+    x.push_back(AD(2.0));
+    y.push_back(AD(1.0, 0, 3));
+    y.push_back(AD(2.0, 0, 2));
+    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()),
+       "All X and Y need to have the same number of variables");
+  }
+  // Sorted x
+  {
+    std::vector<AD> x, y;
+    x.push_back(AD(2.0));
+    x.push_back(AD(1.0));
+    y.push_back(AD(1.0));
+    y.push_back(AD(2.0));
+    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()), "X needs to be sorted");
+  }
+  // No points, and a behavior for out of range that isn't one of them
+  std::vector<AD> none;
+  LI empty(none.begin(), none.end(), none.begin());
+  CHECK_THROW_EXCEPTION_CONTAINS(empty(AD(1.0)),
+     "Can not interpolate since interpolation map is empty.");
+  std::vector<AD> x, y;
+  x.push_back(AD(1.0));
+  x.push_back(AD(2.0));
+  y.push_back(AD(1.0));
+  y.push_back(AD(2.0));
+  LI li(x.begin(), x.end(), y.begin(), static_cast<LI::BehaviorOutOfRange>(99));
+  CHECK_THROW_EXCEPTION_CONTAINS(li(AD(3.0)), "Unknown out_of_range value");
+  CHECK_THROW_EXCEPTION_CONTAINS(li(AD(0.0)), "Unknown out_of_range value");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

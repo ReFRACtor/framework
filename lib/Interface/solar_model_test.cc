@@ -46,4 +46,18 @@ BOOST_AUTO_TEST_CASE(spectrum_sampling_print)
   BOOST_CHECK_EQUAL(base_print<SpectrumSampling>(*s), "SpectrumSampling");
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(apply_solar_model_units)
+{
+  boost::shared_ptr<SolarModel> m =
+    fixture_find<SolarModel>(lamb, "SolarAbsorptionAndContinuum");
+  Array<double, 1> wn(2), d(2);
+  wn = 13145.0, 13146.0;
+  d = 1.0;
+  // Not inverse solid angle
+  Spectrum bad(SpectralDomain(wn, units::inv_cm), SpectralRange(d, units::m));
+  CHECK_THROW_EXCEPTION_CONTAINS(m->apply_solar_model(bad),
+     "SolarModel::apply_solar_model expects the input spectrum to be in units of");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

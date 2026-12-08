@@ -107,6 +107,15 @@ BOOST_AUTO_TEST_CASE(solar_sources)
   t.run_test(t.vlidort_driver);
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(unsupported_number_of_stokes)
+{
+  Array<double, 1> zen0(1);
+  zen0 = 35.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(VLidortRtDriver(4, 8, false, LAMBERTIAN, zen0, false, 2),
+                                 "VLIDORT nstokes must be 1, 3 or 4");
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

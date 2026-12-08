@@ -116,4 +116,36 @@ BOOST_AUTO_TEST_CASE(padding_too_few_points)
   BOOST_CHECK(!(d1 == d0));
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(argument_checks)
+{
+  // Wavelength or wavenumber, in each of the constructors
+  Array<double, 1> d(3);
+  d = 1.0, 2.0, 3.0;
+  Array<int, 1> si3(3), si2(2);
+  si3 = 0, 1, 2;
+  si2 = 0, 1;
+  Unit bad("kg");
+  const char* units_msg = "The units passed to SpectralDomain must be Length or Length^-1.";
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralDomain(ArrayAd<double, 1>(d), bad), units_msg);
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralDomain(ArrayAd<double, 1>(d), si3, bad), units_msg);
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralDomain(d, bad), units_msg);
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralDomain(d, si3, bad), units_msg);
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralDomain(ArrayWithUnit<double, 1>(d, bad)), units_msg);
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralDomain(ArrayWithUnit<double, 1>(d, bad), si3), units_msg);
+  // The sample index has an entry for each point
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralDomain(ArrayAd<double, 1>(d), si2, units::micron),
+                                 "Data and Sindex must be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralDomain(d, si2, units::micron),
+                                 "Data and Sindex must be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralDomain(ArrayWithUnit<double, 1>(d, units::micron), si2),
+                                 "Data and Sindex must be the same size");
+  // The conversion has to be to units of the same kind
+  SpectralDomain sd(d, units::micron);
+  CHECK_THROW_EXCEPTION_CONTAINS(sd.wavenumber(units::micron),
+     "Supplied units: micron are not commensurate with target units: cm^-1");
+  CHECK_THROW_EXCEPTION_CONTAINS(sd.wavelength(units::inv_cm),
+     "Supplied units: cm^-1 are not commensurate with target units: micron");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

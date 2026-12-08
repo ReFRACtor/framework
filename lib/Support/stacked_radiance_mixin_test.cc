@@ -25,6 +25,37 @@ public:
     return Spectrum(spectral_domain(i), SpectralRange(r, units::dimensionless));
   }
 };
+// Channels without pixels
+class TestStackedEmpty : public StackedRadianceMixin {
+public:
+  virtual int num_channels() const { return 2; }
+  virtual SpectralDomain spectral_domain(int) const
+  { return SpectralDomain(Array<double, 1>(0), units::micron); }
+  virtual Spectrum radiance(int i, bool UNUSED(skip_jacobian) = false) const
+  {
+    Array<double, 1> r(0);
+    return Spectrum(spectral_domain(i), SpectralRange(r, units::dimensionless));
+  }
+};
+
+// Channels with Jacobians of a different number of variables
+class TestStackedJacobian : public StackedRadianceMixin {
+public:
+  virtual int num_channels() const { return 2; }
+  virtual SpectralDomain spectral_domain(int) const
+  {
+    Array<double, 1> w(2);
+    w = 1.0, 2.0;
+    return SpectralDomain(w, units::micron);
+  }
+  virtual Spectrum radiance(int i, bool UNUSED(skip_jacobian) = false) const
+  {
+    ArrayAd<double, 1> r(2, 2 + i);
+    r.value() = 1.0;
+    r.jacobian() = 0.0;
+    return Spectrum(spectral_domain(i), SpectralRange(r, units::dimensionless));
+  }
+};
 }
 
 BOOST_FIXTURE_TEST_SUITE(stacked_radiance_mixin, GlobalFixture)
@@ -39,6 +70,21 @@ BOOST_AUTO_TEST_CASE(stacked)
   Spectrum r = s.radiance_all();
   REFRACTOR_CHECK_SNAPSHOT("radiance_all", r.spectral_range().data());
   BOOST_CHECK_EQUAL(s.print_to_string(), "StackedRadianceMixin");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(argument_checks)
+{
+  // No pixels in any of the channels
+  TestStackedEmpty e;
+  CHECK_THROW_EXCEPTION_CONTAINS(e.radiance_all(),
+     "Measured radiance Spectrum empty, pixel ranges must be empty");
+  CHECK_THROW_EXCEPTION_CONTAINS(e.spectral_domain_all(),
+     "Measured radiance Spectrum empty, pixel ranges must be empty");
+  // The Jacobians of the channels have the same variables
+  TestStackedJacobian j;
+  CHECK_THROW_EXCEPTION_CONTAINS(j.radiance_all(),
+     "Spectrum Jacobians need to be constant or all the same size");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

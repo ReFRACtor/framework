@@ -418,6 +418,25 @@ BOOST_AUTO_TEST_CASE(simple)
   t.run_test(t.lidort_driver);
 }
 
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(brdf_flags)
+{
+  // The flags of the BRDF interface after the kernels are set up
+  LidortDriverCoxmunkFixture f;
+  boost::shared_ptr<SpurrBrdfDriver> b = f.lidort_driver->brdf_driver();
+  ArrayAd<double, 1> sp(4, 0);
+  sp.value() = 1.0e-6, 1.334, 0.0, 0.0;
+  b->setup_brdf_inputs(COXMUNK, sp);
+  BOOST_CHECK(!b->do_shadow_effect());
+  // The Cox-Munk kernel has derivatives of its wind speed and refractive
+  // index parameters, the Lambertian one has none
+  BOOST_CHECK(b->do_kparams_derivs(0));
+  BOOST_CHECK(!b->do_kparams_derivs(1));
+  sp.value()(3) = 1.0;
+  b->setup_brdf_inputs(COXMUNK, sp);
+  BOOST_CHECK(b->do_shadow_effect());
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
@@ -1024,6 +1043,65 @@ BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
   BOOST_CHECK_EQUAL(mlin.ts_do_profile_linearization(), profile0);
   BOOST_CHECK_EQUAL(mlin.ts_do_surface_linearization(), surface0);
   BOOST_CHECK(all(lin.ts_layer_vary_number() == vary0));
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(multi_view_argument_checks)
+{
+  // The surface and the RT part both check the sizes of the angles
+  LidortBrdfDriver b(4, 8);
+  Array<double, 1> zen0(1);
+  zen0 = 35.0;
+  LidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false);
+  Array<double, 1> sza(1), zen(2), azm(1), none(0);
+  sza = 30.0; zen = 10.0, 20.0; azm = 0.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(b.setup_multi_view_geometry(sza, azm, zen),
+                                 "azm and zen need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_multi_view_geometry(sza, azm, zen),
+                                 "azm and zen need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(b.setup_multi_view_geometry(none, azm, azm),
+                                 "Need at least one solar and one viewing geometry");
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_multi_view_geometry(sza, none, none),
+                                 "Need at least one solar and one viewing geometry");
+  // More views than LIDORT was built for
+  Lidort_Pars p = Lidort_Pars::instance();
+  int n = std::min(p.max_user_streams(), p.max_user_relazms()) + 1;
+  Array<double, 1> zen_n(n), azm_n(n);
+  zen_n = 10.0; azm_n = 0.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(b.setup_multi_view_geometry(sza, azm_n, zen_n),
+                                 "compiled to allow");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(too_many_jacobians)
+{
+  Array<double, 1> zen0(1);
+  zen0 = 35.0;
+  LidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false);
+  int nlay = 2;
+  int njac = Lidort_Pars::instance().max_atmoswfs() + 1;
+  ArrayAd<double, 1> od(nlay, njac), ssa(nlay, njac);
+  od = 0.1;
+  ssa = 0.5;
+  ArrayAd<double, 3> pf(9, nlay, 1, njac);
+  pf = 0;
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_linear_inputs(od, ssa, pf, false),
+     "allow a maximum of " + std::to_string(njac - 1)
+     + " atmosphere derivatives to be calculated. We are trying to calculate "
+     + std::to_string(njac) + " atmosphere derivatives");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(unhandled_brdf_types)
+{
+  // The BRDF driver refuses surface types and kernels it doesn't know
+  LidortBrdfDriver b(4, 8);
+  CHECK_THROW_EXCEPTION_CONTAINS(b.initialize_brdf_inputs(999),
+                                 "Unhandled BRDF type index: 999");
+  ArrayAd<double, 1> sp(1, 0);
+  sp.value() = 0.1;
+  CHECK_THROW_EXCEPTION_CONTAINS(b.setup_brdf_inputs(999, sp),
+                                 "Unhandled BRDF type index: 999");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

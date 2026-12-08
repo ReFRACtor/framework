@@ -6,6 +6,7 @@
 
 #include "pca_binning.h"
 #include "pca_rt.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -157,6 +158,68 @@ BOOST_AUTO_TEST_CASE(no_aerosol)
 
   test_pca_rt(atm_no_aerosol, highres_grid(0));
  
+}
+
+// The case below uses a few wavenumbers of the A band, 13145.0 to 13145.55 cm^-1, inside both
+// ABSCO table sets. 12 points: fewer than 1 + 2 * num_eofs (13) in each
+// bin, so every bin takes the full calculation (LIDORT and
+// first order, not the PCA correction).
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(full_calculation_and_accessors)
+{
+  int num_streams = 8;
+  int num_moments = 2 * num_streams;
+  int num_eofs = 6;
+  blitz::Array<double, 2> stokes_coef_v(3, 3);
+  stokes_coef_v =
+    1,0,0,
+    1,0,0,
+    1,0,0;
+  boost::shared_ptr<StokesCoefficientConstant> stokes_coefs(new StokesCoefficientConstant(stokes_coef_v));
+  blitz::Array<double, 1> sza(3), zen(3), azm(3);
+  sza = 0.001;
+  zen = 0.001;
+  azm = 0.0;
+  PCARt pca_rt(atm, "CO2", PCABinning::Method::UVVSWIR_V4, 11, num_eofs,
+               stokes_coefs, sza, zen, azm, num_streams, num_moments);
+  blitz::Array<double, 1> wn(12);
+  for(int i = 0; i < wn.rows(); ++i)
+    wn(i) = 13145.0 + 0.05 * i;
+  SpectralDomain grid(wn, units::inv_cm);
+
+  // The base PCARt accessors
+  BOOST_CHECK_EQUAL(pca_rt.number_stream(), num_streams);
+  BOOST_CHECK(pca_rt.atmosphere() == atm);
+  BOOST_CHECK(pca_rt.lidort());
+  BOOST_CHECK(pca_rt.twostream());
+  BOOST_CHECK(pca_rt.first_order());
+
+  blitz::Array<double, 2> st = pca_rt.stokes(grid, 0);
+  REFRACTOR_CHECK_SNAPSHOT("stokes", st);
+  // The debugging accessors keep what the last call used
+  BOOST_CHECK_EQUAL(pca_rt.optical_properties().size(), 12u);
+  BOOST_CHECK(pca_rt.binning());
+  BOOST_CHECK_EQUAL(pca_rt.binning()->num_bin_points().rows(), 11);
+  BOOST_CHECK_EQUAL(sum(pca_rt.binning()->num_bin_points()), 12);
+  ArrayAd<double, 2> stj = pca_rt.stokes_and_jacobian(grid, 0);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(stj.value(), st, 1e-10);
+  check_snapshot_ad("stokes_and_jacobian", stj);
+
+  // Notification from the atmosphere (the number of layers, aerosols
+  // and so on is read again) leaves the result as it is
+  statev->update_state(statev->state().copy());
+  pca_rt.notify_update(*atm);
+  blitz::Array<double, 2> st2 = pca_rt.stokes(grid, 0);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(st2, st, 1e-12);
+
+  // Origin: plan FT9 step 4g
+  // Only the bins that use the PCA correction keep a solver: none here
+  CHECK_THROW_EXCEPTION_CONTAINS(pca_rt.solver(0),
+     "Index for binned eigen solver: 0 exceeds size of solvers saved: 0");
+  CHECK_THROW_EXCEPTION_CONTAINS(pca_rt.solver(-1),
+     "Index for binned eigen solver: -1 exceeds size of solvers saved");
+  CHECK_THROW_EXCEPTION_CONTAINS(pca_rt.solver(1000),
+     "Index for binned eigen solver: 1000 exceeds size of solvers saved");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

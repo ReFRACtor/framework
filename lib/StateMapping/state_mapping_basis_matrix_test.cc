@@ -82,4 +82,29 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_MATRIX_CLOSE_TOL(mr->inverse_basis_matrix(), inv_expt, 1e-7);
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(size_checks)
+{
+  blitz::Array<double, 2> empty(0, 2);
+  blitz::Array<double, 2> inv(2, 3);
+  inv = 1, 0, 0, 0, 0, 1;
+  CHECK_THROW_EXCEPTION_CONTAINS(StateMappingBasisMatrix m(empty), "Basis matrix is size 0");
+  CHECK_THROW_EXCEPTION_CONTAINS(StateMappingBasisMatrix m(empty, inv), "Basis matrix is size 0");
+  blitz::Array<double, 2> basis_matrix(3, 2);
+  basis_matrix =
+    1., 0.,
+    0.5, 0.5,
+    0,1;
+  StateMappingBasisMatrix m(basis_matrix);
+  // The retrieval values have a value for each column of the basis matrix
+  ArrayAd<double, 1> three(3, 0), two(2, 0);
+  three.value() = 1.0;
+  two.value() = 1.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(m.mapped_state(three),
+     "retrieval_values size needs to match basis matrix cols");
+  // And the full values one for each of its rows
+  CHECK_THROW_EXCEPTION_CONTAINS(m.retrieval_state(two),
+     "initial_values size needs to match inverse basis matrix cols");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

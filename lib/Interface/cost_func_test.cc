@@ -117,6 +117,13 @@ boost::shared_ptr<BardNLLSProblem> bard()
   r->parameters(x);
   return r;
 }
+// A ModelMeasure whose measurement has a Jacobian of its own (empty
+// here), so the Jacobian of the difference is checked for size
+class VariableMeasurement : public BardMLProblem {
+public:
+  VariableMeasurement(const Array<double, 1>& M, const Array<double, 1>& U)
+    : BardMLProblem(M, U) { msrmnt_is_const = false; }
+};
 }
 
 BOOST_FIXTURE_TEST_SUITE(cost_func, GlobalFixture)
@@ -324,6 +331,42 @@ BOOST_AUTO_TEST_CASE(convergence_and_cost_function)
   m = 3.0, 6.0, 9.0;
   BOOST_CHECK_CLOSE(fs.residual_abs_rms(r), 3.0 / sqrt(3.0), 1e-10);
   BOOST_CHECK_CLOSE(fs.residual_rel_rms(r, m), (3.0 / sqrt(3.0)) / 6.0, 1e-10);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(model_measure_checks)
+{
+  Array<double, 1> meas(15), unc15(15);
+  meas = 0.14, 0.18, 0.22, 0.25, 0.29, 0.32, 0.35, 0.39, 0.37, 0.58, 0.73,
+    0.96, 1.34, 2.10, 4.39;
+  unc15 = 1.0;
+  BardMLProblem ml(meas, unc15);
+  // The measurement and its covariance
+  Array<double, 1> none(0), short_unc(14);
+  short_unc = 1.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(ml.set_measurement(none, none),
+                                 "The size of measurement data array is zero.");
+  CHECK_THROW_EXCEPTION_CONTAINS(ml.set_measurement(meas, short_unc),
+     "Measured data and the related diagonal error covariance matrix need to be the same size.");
+  // The Jacobian of the model has the rows of the measurement and a
+  // column for each parameter
+  Array<double, 2> k_rows(14, ml.expected_parameter_size());
+  k_rows = 0.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(ml.assert_jacobian_correct(k_rows),
+     "Model Jacobian and measurement error covariance matrix must have the same number of rows.");
+  Array<double, 2> k_cols(15, ml.expected_parameter_size() + 1);
+  k_cols = 0.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(ml.assert_jacobian_correct(k_cols),
+     "The number of model Jacobian columns must equal the number of parameters.");
+  // A measurement with a Jacobian that doesn't match the model's
+  VariableMeasurement v(meas, unc15);
+  Array<double, 1> x(3);
+  x = 1.0, 1.0, 1.0;
+  v.parameters(x);
+  CHECK_THROW_EXCEPTION_CONTAINS(v.model_measure_diff_jacobian(),
+     "Model jacobian and measurement jacobian need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(v.uncert_weighted_jacobian(),
+     "Model jacobian and measurement jacobian need to be the same size");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

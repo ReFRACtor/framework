@@ -646,4 +646,22 @@ BOOST_FIXTURE_TEST_CASE(correction_errors, GlobalFixture)
   BOOST_CHECK_MATRIX_CLOSE(c(Range::all(), 0), one);
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(solver_argument_checks)
+{
+    int num_eofs = 2;
+    // Variables with different numbers of points
+    std::vector<Array<double, 2> > gridded_data_g = gridded_data_generic();
+    int npts = gridded_data_g[0].cols();
+    gridded_data_g[1].reference(gridded_data_g[1](Range::all(), Range(0, npts - 2)));
+    CHECK_THROW_EXCEPTION_CONTAINS(PCAEigenSolverGeneric(gridded_data_g, num_eofs),
+       "The variable at index 1 does not have the same number of points " + std::to_string(npts)
+       + " as other variables, instead it has " + std::to_string(npts - 1) + " points");
+    // The Fortran form wants the optical depth and the single scattering albedo
+    Array<double, 3> gridded_data_f(3, 4, 5);
+    gridded_data_f = 1.0;
+    CHECK_THROW_EXCEPTION_CONTAINS(PCAEigenSolverFortran(gridded_data_f, num_eofs),
+                                   "First dimension of gridded_data must equal 2");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -3,6 +3,8 @@
 #include "lsi_rt.h"
 #include "lidort_fixture.h"
 #include "snapshot_test_support.h"
+#include "ground_ross_li.h"
+#include "atmosphere_standard.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -193,6 +195,70 @@ BOOST_AUTO_TEST_CASE(reflectance_first_order)
   BOOST_CHECK_MATRIX_CLOSE_TOL
     (rt_first_order2->reflectance(wn, 0).spectral_range().data(), 
      rad_expect, check_tol);
+}
+
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(accessors_and_z_matrix)
+{
+  // The A band, inside the reduced and the full ABSCO tables
+  Array<double, 1> wn(1);
+  wn = 13145.0;
+  // The interpolated z matrix exists after the first calculation
+  REFRACTOR_CHECK_SNAPSHOT("stokes", rt_first_order->stokes(wn, 0));
+  BOOST_CHECK(rt_first_order->l_rad_driver());
+  REFRACTOR_CHECK_SNAPSHOT("z_matrix", rt_first_order->interp_z_matrix(13145.0).value());
+  // The LRadRtFixedStokesCoefficient form
+  rt_first_order2->stokes(wn, 0);
+  BOOST_CHECK(rt_first_order2->radiative_transfer() == lidort_rt);
+  BOOST_CHECK(rt_first_order2->l_rad_driver());
+  // Its own subobjects: the Stokes coefficient of the base, the RT, the driver
+  std::vector<boost::shared_ptr<GenericObject> > sub = rt_first_order2->subobject_list();
+  BOOST_CHECK_EQUAL(sub.size(), 3u);
+  BOOST_CHECK(sub[0] == rt_first_order2->stokes_coefficient());
+  BOOST_CHECK(sub[1] == lidort_rt);
+  BOOST_CHECK(sub[2] == rt_first_order2->l_rad_driver());
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(constructor_checks)
+{
+  Array<double, 1> one(1);
+  one = 30.0;
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (LRadRt(lidort_rt->stokes_coefficient(), config_atmosphere,
+            config_spectral_window->spectral_bound(), one, zen, azm, pure_nadir, 3),
+     "Spec_bound, Sza, Zen, and Atm all need to be size number_spectrometer()");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (LRadRt(lidort_rt->stokes_coefficient(), config_atmosphere,
+            config_spectral_window->spectral_bound(), sza, zen, one, pure_nadir, 3),
+     "Spec_bound, Sza, Zen, and Atm all need to be size number_spectrometer()");
+  boost::shared_ptr<AtmosphereStandard> atm =
+    boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
+  BOOST_REQUIRE(atm);
+  boost::shared_ptr<AtmosphereStandard> atm_no_ground
+    (new AtmosphereStandard(atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
+                            atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
+                            atm->altitude_ptr(), atm->constant_ptr()));
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (LRadRt(lidort_rt->stokes_coefficient(), atm_no_ground,
+            config_spectral_window->spectral_bound(), sza, zen, azm, pure_nadir, 3),
+     "LRadDriver cannot be used without a ground");
+  // The Ross-thick and Li-sparse kernels are not in LRad
+  Array<double, 2> coeffs(3, 3);
+  coeffs = 0.04, 0.02, 0.01;
+  Array<double, 1> ref(3);
+  ref = 0.77, 1.6, 2.06;
+  std::vector<std::string> names = { "A", "B", "C" };
+  boost::shared_ptr<Ground> rossli
+    (new GroundRossLi(coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names));
+  boost::shared_ptr<AtmosphereStandard> atm_rossli
+    (new AtmosphereStandard(atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
+                            atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
+                            rossli, atm->altitude_ptr(), atm->constant_ptr()));
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (LRadRt(lidort_rt->stokes_coefficient(), atm_rossli,
+            config_spectral_window->spectral_bound(), sza, zen, azm, pure_nadir, 3),
+     "Unrecognized SpurrBrdfType");
 }
 
 BOOST_AUTO_TEST_CASE(reflectance_first_order_serialization)

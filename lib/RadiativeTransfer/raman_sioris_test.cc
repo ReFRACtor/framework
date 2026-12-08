@@ -1,5 +1,6 @@
 #include "unit.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 #include "serialized_configuration_fixture.h"
 
 #include "hdf_file.h"
@@ -164,6 +165,81 @@ BOOST_AUTO_TEST_CASE(effect)
     Array<double, 1> expt_jac( (pert_effect - applied_effect) / perturbation );
     BOOST_CHECK_MATRIX_CLOSE_TOL(expt_jac, calc_jac(Range::all(), 0), 1e-10);
 
+    // Origin: plan FT9 step 4d
+    BOOST_CHECK_EQUAL(raman.sub_state_identifier(), "raman_sioris_1");
+    BOOST_CHECK_EQUAL(raman.state_vector_name_i(0), "Raman Sioris Scale Factor, Channel #1");
+    BOOST_CHECK_EQUAL(raman.name(), "raman_sioris");
+    std::vector<boost::shared_ptr<GenericObject> > sub = raman.subobject_list();
+    BOOST_CHECK_EQUAL(sub.size(), 2u);
+    BOOST_CHECK(sub[0] == atm_rayleigh);
+    BOOST_CHECK(sub[1] == solar_model);
+    // The class's own print: the generic one (os << raman) gives
+    // "SpectrumEffectImpBase", the known print that doesn't override
+    // (F0 step 9; serialize_all marks it known_print_bug)
+    std::ostringstream os;
+    raman.print(os);
+    BOOST_CHECK(os.str().find("RamanSiorisEffect") != std::string::npos);
+    BOOST_CHECK(check_snapshot("print", os.str()));
+
+    // Origin: plan FT9 step 4g
+    // The Jacobian of the spectrum has the variables of the scale factor
+    ArrayAd<double, 1> spec_range_bad(sd.data().rows(), num_jac - 3);
+    spec_range_bad.value() = 1.0;
+    spec_range_bad.jacobian() = 0.0;
+    Spectrum spec_bad(sd, SpectralRange(spec_range_bad, spec.spectral_range().units()));
+    CHECK_THROW_EXCEPTION_CONTAINS(raman.apply_effect(spec_bad, fm_spec_grid),
+       "Need to have the same number of variables for Spec jacobian and scale_factor");
+    // And the grid of the solar spectrum has at least two points
+    Array<double, 1> one_wn(1);
+    one_wn = 750.0;
+    CHECK_THROW_EXCEPTION_CONTAINS
+      (RamanSiorisEffect(SpectralDomain(one_wn, units::nm), scale_factor, channel_idx, solar_zenith,
+                         observation_zenith, relative_azimuth, atm_rayleigh, solar_model),
+       "Solar_and_odepth_spec_domain too small, must be at least 2 points");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(compute_raman_sioris_checks)
+{
+    HdfFile offline_data(test_data_dir() + "/in/raman_sioris/offline_test_data.h5");
+    double sza = offline_data.read_field<double>("/sza");
+    double vza = offline_data.read_field<double>("/vza");
+    double sca = offline_data.read_field<double>("/sca");
+    Array<double, 1> ts = offline_data.read_field<double, 1>("/ts");
+    Array<double, 1> rhos = offline_data.read_field<double, 1>("/rhos");
+    Array<double, 1> wave = offline_data.read_field<double, 1>("/wave");
+    Array<double, 1> sol = offline_data.read_field<double, 1>("/sol");
+    Array<double, 2> taus = offline_data.read_field<double, 2>("/taus");
+    SpectralDomain wave_sd(wave, units::nm);
+    int nz = ts.rows();
+    int nw = wave.rows();
+    // Each array has the number of layers or grid points of the others
+    Array<double, 1> rhos_short(rhos(Range(0, nz - 2)));
+    CHECK_THROW_EXCEPTION_CONTAINS
+      (FullPhysics::compute_raman_sioris(sza, vza, sca, 0.5, true, ts, rhos_short, wave_sd, wave_sd, sol, taus),
+       "Number of air_number_density layers: " + std::to_string(nz - 1)
+       + " does not match the number of layers specified by the temperature layers: " + std::to_string(nz));
+    Array<double, 1> sol_short(sol(Range(0, nw - 2)));
+    CHECK_THROW_EXCEPTION_CONTAINS
+      (FullPhysics::compute_raman_sioris(sza, vza, sca, 0.5, true, ts, rhos, wave_sd, wave_sd, sol_short, taus),
+       "Number of solar_irradiance grid points: " + std::to_string(nw - 1)
+       + " does not match the number of grid points: " + std::to_string(nw));
+    Array<double, 2> taus_short(taus(Range(0, nw - 2), Range::all()));
+    CHECK_THROW_EXCEPTION_CONTAINS
+      (FullPhysics::compute_raman_sioris(sza, vza, sca, 0.5, true, ts, rhos, wave_sd, wave_sd, sol, taus_short),
+       "Number of total_optical_depth grid points: " + std::to_string(nw - 1)
+       + " does not match the number of grid points: " + std::to_string(nw));
+    // A grid narrower than the edge the code needs
+    Array<double, 1> narrow(2);
+    narrow = 750.0, 750.1;
+    Array<double, 1> sol2(2);
+    sol2 = 1.0;
+    Array<double, 2> taus2(2, nz);
+    taus2 = 0.1;
+    CHECK_THROW_EXCEPTION_CONTAINS
+      (FullPhysics::compute_raman_sioris(sza, vza, sca, 0.5, true, ts, rhos, SpectralDomain(narrow, units::nm),
+                                         SpectralDomain(narrow, units::nm), sol2, taus2),
+       "The Solar_and_odepth_spec_domain is too small for the raman code");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

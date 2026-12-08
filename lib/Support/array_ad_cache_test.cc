@@ -125,4 +125,20 @@ BOOST_AUTO_TEST_CASE(vector_cache)
  
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(erase_missing_key)
+{
+  ArrayAdVectorCache<double, double, 1> vec_cache;
+  vec_cache.insert(test_keys[0], *test_values[0]);
+  vec_cache.insert(test_keys[1], *test_values[1]);
+  // A key that was inserted can be erased once
+  vec_cache.erase(test_keys[0]);
+  BOOST_CHECK(!vec_cache.is_valid(test_keys[0]));
+  BOOST_CHECK(vec_cache.is_valid(test_keys[1]));
+  CHECK_THROW_EXCEPTION_CONTAINS(vec_cache.erase(test_keys[0]),
+                                 "Could not find key in vector cache to erase");
+  CHECK_THROW_EXCEPTION_CONTAINS(vec_cache.erase(0.999),
+                                 "Could not find key in vector cache to erase");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

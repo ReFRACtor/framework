@@ -99,4 +99,27 @@ BOOST_AUTO_TEST_CASE(xsec_table_imp_base)
   BOOST_CHECK_EQUAL(ci->spectral_grid().units.name(), units::nm.name());
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(xsec_table_value_checks)
+{
+  ArrayWithUnit<double, 1> g;
+  g.value.resize(5);
+  g.value = 755, 760, 765, 770, 776;
+  g.units = units::nm;
+  // At least one set of values and two grid points
+  ArrayWithUnit<double, 2> one_row;
+  one_row.value.resize(1, 1);
+  one_row.value = 1e-20;
+  one_row.units = Unit("cm^2");
+  CHECK_THROW_EXCEPTION_CONTAINS(XSecTableSimple(g, one_row, 1e20),
+                                 "No cross section values defined");
+  // One value for each grid point
+  ArrayWithUnit<double, 2> short_values;
+  short_values.value.resize(4, 1);
+  short_values.value = 1e-20;
+  short_values.units = Unit("cm^2");
+  CHECK_THROW_EXCEPTION_CONTAINS(XSecTableSimple(g, short_values, 1e20),
+     "The number of cross section values: 4 must be the same as the number of spectral grid values: 5");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -98,4 +98,17 @@ BOOST_AUTO_TEST_CASE(bad_size_leaves_state)
                                    "has 4 values, but there are 5 retrieval indexes");
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(full_state_not_set)
+{
+    // The full state comes with the first retrieval_state call
+    Array<int, 1> retrieval_indexes(2);
+    retrieval_indexes = 1, 3;
+    StateMappingAtIndexes m(retrieval_indexes);
+    ArrayAd<double, 1> values(2, 0);
+    values.value() = 1.0, 2.0;
+    CHECK_THROW_EXCEPTION_CONTAINS(m.mapped_state(values),
+                                   "Full state has not yet been intialized.");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

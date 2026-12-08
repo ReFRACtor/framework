@@ -655,4 +655,24 @@ BOOST_FIXTURE_TEST_CASE(single_scatter_formula, GlobalFixture)
   }
 }
 
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(surface_type_accessor)
+{
+    LRadDriver d(4, 1, 1);
+    BOOST_CHECK_EQUAL(d.surface_type(), 1);
+    std::ostringstream os;
+    os << d;
+    BOOST_CHECK(os.str().find("Surface type: 1") != std::string::npos);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(jacobians_before_linear_inputs)
+{
+    LRadDriver d(4, 1, 1);
+    CHECK_THROW_EXCEPTION_CONTAINS(d.atmospheric_jacobian(),
+        "Atmospheric jacobians array has not yet been allocated. Set up linear inputs first.");
+    CHECK_THROW_EXCEPTION_CONTAINS(d.surface_jacobian(),
+        "Surface jacobians array has not yet been allocated. Set up linear inputs first.");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

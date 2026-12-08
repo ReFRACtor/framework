@@ -4,9 +4,16 @@
 #include "fp_serialize_support.h"
 
 #include "serialized_configuration_fixture.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
+
+// Defined in chapman_boa_rt.cc for the Lua registration, in no header
+boost::shared_ptr<RadiativeTransfer> chapman_boa_rt_create
+(const boost::shared_ptr<RtAtmosphere>& Atm,
+ const blitz::Array<double, 1>& Sza,
+ const SpectralBound& Spec_bound);
 
 class ChapmanBoaRtFixture: public LambertianConfigurationFixture {
 public:
@@ -166,5 +173,33 @@ BOOST_AUTO_TEST_CASE(serialization)
 			       1e-6);
 }
 
+
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(create_and_accessors)
+{
+  // The A band, where the reduced and the full ABSCO tables agree
+  std::vector<DoubleWithUnit> lower_bound, upper_bound;
+  lower_bound.push_back(DoubleWithUnit(13141, units::inv_cm));
+  upper_bound.push_back(DoubleWithUnit(13148, units::inv_cm));
+  SpectralBound sb(lower_bound, upper_bound);
+  Array<double, 1> sza(1);
+  sza = 45.0;
+  boost::shared_ptr<RadiativeTransfer> rt =
+    chapman_boa_rt_create(config_atmosphere, sza, sb);
+  BOOST_CHECK_EQUAL(rt->number_spectrometer(), 1);
+  BOOST_CHECK_EQUAL(rt->number_stokes(), 1);
+  BOOST_CHECK_EQUAL(boa_rt->number_spectrometer(), 1);
+  BOOST_CHECK_EQUAL(boa_rt->subobject_list().size(), 1u);
+  BOOST_CHECK(boa_rt->subobject_list()[0] == config_atmosphere);
+  std::ostringstream os;
+  os << *rt;
+  BOOST_CHECK(os.str().find("ChapmanBoaRT") != std::string::npos);
+  Array<double, 1> wn(2);
+  wn = 13145.0, 13146.0;
+  SpectralDomain sd(wn, units::inv_cm);
+  ArrayAd<double, 2> st = rt->stokes_and_jacobian(sd, 0);
+  check_snapshot_ad("stokes", st);
+  REFRACTOR_CHECK_SNAPSHOT("stokes_value_only", rt->stokes(sd, 0));
+}
 
 BOOST_AUTO_TEST_SUITE_END()

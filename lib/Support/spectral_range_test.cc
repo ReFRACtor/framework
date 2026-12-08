@@ -1,5 +1,6 @@
 #include "spectral_range.h"
 #include "unit_test_support.h"
+#include "spectrum.h"
 #include "snapshot_test_support.h"
 
 using namespace FullPhysics;
@@ -24,6 +25,17 @@ BOOST_AUTO_TEST_CASE(constructors_and_data_ad)
   ad.value() = 0.0;
   BOOST_CHECK_EQUAL(r.data()(1), 5.0);
   BOOST_CHECK_EQUAL(r.data_ad().number_variable(), 2);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(spectrum_size_check)
+{
+  // A spectrum has a value for each point of its spectral domain
+  Array<double, 1> d(3), r(2);
+  d = 1.0, 2.0, 3.0;
+  r = 1.0, 2.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(Spectrum(SpectralDomain(d, units::micron), SpectralRange(r, units::dimensionless)),
+     "Spectral domain and range aren't the same size");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

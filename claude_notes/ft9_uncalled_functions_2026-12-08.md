@@ -911,138 +911,138 @@ before writing a test for one (step 6). The untaken branches inside called funct
 - 33 (2): `XSecTableImpBase::spectral_grid` — done
 
 ## `lib/RadiativeTransfer/chapman_boa.cc`
-- 12 (5): `void ChapmanBOA::serialize<boost::archive::polymorphic_oarchive>`
+- 12 (5): `void ChapmanBOA::serialize<boost::archive::polymorphic_oarchive>` — done
 
 ## `lib/RadiativeTransfer/chapman_boa.h`
-- 108 (1): `ChapmanBOA::print`
-- 115 (1): `ChapmanBOA::ChapmanBOA`
+- 108 (1): `ChapmanBOA::print` — done
+- 115 (1): `ChapmanBOA::ChapmanBOA` — done
 
 ## `lib/RadiativeTransfer/chapman_boa_rt.cc`
-- 11 (4): `void ChapmanBoaRTCache::serialize<boost::archive::polymorphic_oarchive>`
-- 44 (4): `chapman_boa_rt_create`
+- 11 (4): `void ChapmanBoaRTCache::serialize<boost::archive::polymorphic_oarchive>` — skipped: the cache class is never written to an archive (ChapmanBoaRT writes nothing of its cache), so only a purpose-built archive of the cache would call it; FT3 round trips cover ChapmanBoaRT
+- 44 (4): `chapman_boa_rt_create` — done (called through its declaration in the test: it has no header, only the Lua registration)
 
 ## `lib/RadiativeTransfer/chapman_boa_rt.h`
-- 41 (2): `ChapmanBoaRT::number_spectrometer`
-- 59 (5): `ChapmanBoaRT::subobject_list`
+- 41 (2): `ChapmanBoaRT::number_spectrometer` — done
+- 59 (5): `ChapmanBoaRT::subobject_list` — done
 
 ## `lib/RadiativeTransfer/first_order_driver.h`
-- 51 (1): `FirstOrderDriver::geometry_interface`
-- 52 (1): `FirstOrderDriver::solar_interface`
+- 51 (1): `FirstOrderDriver::geometry_interface` — done
+- 52 (1): `FirstOrderDriver::solar_interface` — done
 
 ## `lib/RadiativeTransfer/hres_wrapper.cc`
-- 37 (2): `HresWrapper::stokes_single_wn`
-- 44 (2): `HresWrapper::stokes_and_jacobian_single_wn`
+- 37 (2): `HresWrapper::stokes_single_wn` — done
+- 44 (2): `HresWrapper::stokes_and_jacobian_single_wn` — done
 
 ## `lib/RadiativeTransfer/hres_wrapper.h`
-- 22 (4): `HresWrapper::HresWrapper`
-- 27 (1): `HresWrapper::number_stokes`
-- 28 (1): `HresWrapper::number_stream`
+- 22 (4): `HresWrapper::HresWrapper` — done
+- 27 (1): `HresWrapper::number_stokes` — done
+- 28 (1): `HresWrapper::number_stream` — done
 
 ## `lib/RadiativeTransfer/l_rad_driver.h`
-- 37 (1): `LRadDriver::surface_type`
+- 37 (1): `LRadDriver::surface_type` — done
 
 ## `lib/RadiativeTransfer/l_rad_rt.h`
-- 51 (2): `LRadRtBase::interp_z_matrix`
-- 73 (1): `LRadRtBase::l_rad_driver`
-- 206 (1): `LRadRtFixedStokesCoefficient::radiative_transfer`
-- 209 (6): `LRadRtFixedStokesCoefficient::subobject_list`
+- 51 (2): `LRadRtBase::interp_z_matrix` — done
+- 73 (1): `LRadRtBase::l_rad_driver` — done
+- 206 (1): `LRadRtFixedStokesCoefficient::radiative_transfer` — done
+- 209 (6): `LRadRtFixedStokesCoefficient::subobject_list` — done
 
 ## `lib/RadiativeTransfer/lsi_rt.cc`
-- 81 (20): `LsiRt::LsiRt`
-- 134 (15): `LsiRt::LsiRt`
-- 185 (16): `LsiRt::stokes`
-- 208 (16): `LsiRt::stokes_and_jacobian`
-- 237 (19): `LsiRt::correction_only`
-- 284 (102): `LsiRt::calc_correction`
+- 81 (20): `LsiRt::LsiRt` — done
+- 134 (15): `LsiRt::LsiRt` — done (also run by the step 3 quick cases of lsi_rt_test.cc)
+- 185 (16): `LsiRt::stokes` — done (run by lsi_rt/stokes_quick of step 3)
+- 208 (16): `LsiRt::stokes_and_jacobian` — done (run by lsi_rt/stokes_and_jacobian_quick of step 3)
+- 237 (19): `LsiRt::correction_only` — done (run by lsi_rt/err_est_quick of step 3)
+- 284 (102): `LsiRt::calc_correction` — done (run by the step 3 quick cases of lsi_rt_test.cc)
 
 ## `lib/RadiativeTransfer/lsi_rt.h`
-- 32 (2): `LsiRt::number_stokes`
+- 32 (2): `LsiRt::number_stokes` — done
 
 ## `lib/RadiativeTransfer/multiscatt_brdf_driver.cc`
-- 209 (3): `MultiScattBrdfDriver::do_kparams_derivs`
-- 223 (3): `MultiScattBrdfDriver::do_shadow_effect`
+- 209 (3): `MultiScattBrdfDriver::do_kparams_derivs` — done
+- 223 (3): `MultiScattBrdfDriver::do_shadow_effect` — done
 
 ## `lib/RadiativeTransfer/optical_properties_lsi.cc`
-- 155 (2): `OpticalPropertiesLsi::gas_optical_depth_per_particle`
+- 155 (2): `OpticalPropertiesLsi::gas_optical_depth_per_particle` — done
 
 ## `lib/RadiativeTransfer/optical_properties_pca.cc`
-- 9 (3): `void OpticalPropertiesPca::serialize<boost::archive::polymorphic_oarchive>`
-- 174 (2): `OpticalPropertiesPca::gas_optical_depth_per_particle`
+- 9 (3): `void OpticalPropertiesPca::serialize<boost::archive::polymorphic_oarchive>` — done
+- 174 (2): `OpticalPropertiesPca::gas_optical_depth_per_particle` — done
 
 ## `lib/RadiativeTransfer/optical_properties_pca.h`
-- 27 (1): `OpticalPropertiesPca::OpticalPropertiesPca`
+- 27 (1): `OpticalPropertiesPca::OpticalPropertiesPca` — done
 
 ## `lib/RadiativeTransfer/pca_rt.cc`
-- 83 (8): `PCARt::notify_update`
-- 308 (10): `PCARt::compute_bin_full_stokes`
-- 420 (15): `PCARt::compute_bin_full_stokes_and_jac`
+- 83 (8): `PCARt::notify_update` — done
+- 308 (10): `PCARt::compute_bin_full_stokes` — done
+- 420 (15): `PCARt::compute_bin_full_stokes_and_jac` — done
 
 ## `lib/RadiativeTransfer/pca_rt.h`
-- 66 (1): `PCARt::number_stream`
-- 73 (1): `PCARt::atmosphere`
-- 75 (1): `PCARt::lidort`
-- 76 (1): `PCARt::twostream`
-- 77 (1): `PCARt::first_order`
-- 80 (1): `PCARt::optical_properties`
-- 81 (1): `PCARt::binning`
-- 82 (7): `PCARt::solver`
+- 66 (1): `PCARt::number_stream` — done
+- 73 (1): `PCARt::atmosphere` — done
+- 75 (1): `PCARt::lidort` — done
+- 76 (1): `PCARt::twostream` — done
+- 77 (1): `PCARt::first_order` — done
+- 80 (1): `PCARt::optical_properties` — done
+- 81 (1): `PCARt::binning` — done
+- 82 (7): `PCARt::solver` — done
 
 ## `lib/RadiativeTransfer/radiative_transfer.h`
-- 90 (2): `RadiativeTransfer::print`
-- 101 (3): `RadiativeTransfer::subobject_list`
+- 90 (2): `RadiativeTransfer::print` — done
+- 101 (3): `RadiativeTransfer::subobject_list` — done
 
 ## `lib/RadiativeTransfer/radiative_transfer_fixed_stokes_coefficient.h`
-- 42 (2): `RadiativeTransferFixedStokesCoefficient::add_observer`
-- 44 (2): `RadiativeTransferFixedStokesCoefficient::remove_observer`
+- 42 (2): `RadiativeTransferFixedStokesCoefficient::add_observer` — done
+- 44 (2): `RadiativeTransferFixedStokesCoefficient::remove_observer` — done
 
 ## `lib/RadiativeTransfer/radiative_transfer_imp_base.cc`
-- 6 (1): `void SubStateVectorArray<RadiativeTransferRetrievable>::serialize<boost::archive::polymorp`
-- 9 (3): `void RadiativeTransferImpBase::serialize<boost::archive::polymorphic_oarchive>`
+- 6 (1): `void SubStateVectorArray<RadiativeTransferRetrievable>::serialize<boost::archive::polymorp` — skipped: no concrete RadiativeTransferImpBase of the C++ library is registered for serialization (the subclasses are Python), so no archive instance is reached
+- 9 (3): `void RadiativeTransferImpBase::serialize<boost::archive::polymorphic_oarchive>` — skipped: no concrete RadiativeTransferImpBase of the C++ library is registered for serialization (the subclasses are Python), so no archive instance is reached
 
 ## `lib/RadiativeTransfer/radiative_transfer_imp_base.h`
-- 18 (1): `RadiativeTransferImpBase::~RadiativeTransferImpBase`
-- 31 (3): `RadiativeTransferImpBase::reflectance`
-- 38 (2): `RadiativeTransferImpBase::print`
-- 47 (1): `RadiativeTransferImpBase::RadiativeTransferImpBase`
-- 52 (4): `RadiativeTransferImpBase::RadiativeTransferImpBase`
+- 18 (1): `RadiativeTransferImpBase::~RadiativeTransferImpBase` — done
+- 31 (3): `RadiativeTransferImpBase::reflectance` — done
+- 38 (2): `RadiativeTransferImpBase::print` — done
+- 47 (1): `RadiativeTransferImpBase::RadiativeTransferImpBase` — done
+- 52 (4): `RadiativeTransferImpBase::RadiativeTransferImpBase` — done
 
 ## `lib/RadiativeTransfer/radiative_transfer_retrievable.cc`
-- 8 (5): `void RadiativeTransferRetrievable::serialize<boost::archive::polymorphic_oarchive>`
-- 17 (1): `void Observer<RadiativeTransferRetrievable>::serialize<boost::archive::polymorphic_oarchiv`
+- 8 (5): `void RadiativeTransferRetrievable::serialize<boost::archive::polymorphic_oarchive>` — skipped: no concrete RadiativeTransferRetrievable of the C++ library is registered for serialization (the subclasses are Python), so no archive instance is reached
+- 17 (1): `void Observer<RadiativeTransferRetrievable>::serialize<boost::archive::polymorphic_oarchiv` — skipped: no concrete RadiativeTransferRetrievable of the C++ library is registered for serialization (the subclasses are Python), so no archive instance is reached
 
 ## `lib/RadiativeTransfer/radiative_transfer_retrievable.h`
-- 18 (1): `RadiativeTransferRetrievable::RadiativeTransferRetrievable`
-- 19 (1): `RadiativeTransferRetrievable::~RadiativeTransferRetrievable`
-- 21 (2): `RadiativeTransferRetrievable::add_observer`
-- 23 (2): `RadiativeTransferRetrievable::remove_observer`
-- 30 (2): `RadiativeTransferRetrievable::print`
+- 18 (1): `RadiativeTransferRetrievable::RadiativeTransferRetrievable` — done
+- 19 (1): `RadiativeTransferRetrievable::~RadiativeTransferRetrievable` — done
+- 21 (2): `RadiativeTransferRetrievable::add_observer` — done
+- 23 (2): `RadiativeTransferRetrievable::remove_observer` — done
+- 30 (2): `RadiativeTransferRetrievable::print` — done
 
 ## `lib/RadiativeTransfer/raman_sioris.cc`
-- 379 (9): `RamanSiorisEffect::print`
+- 379 (9): `RamanSiorisEffect::print` — done (its own print, called directly: the generic print gives "SpectrumEffectImpBase", the known print that doesn't override)
 
 ## `lib/RadiativeTransfer/raman_sioris.h`
-- 88 (2): `RamanSiorisEffect::sub_state_identifier[abi:cxx11]`
-- 91 (2): `RamanSiorisEffect::state_vector_name_i[abi:cxx11]`
-- 98 (6): `RamanSiorisEffect::subobject_list`
+- 88 (2): `RamanSiorisEffect::sub_state_identifier[abi:cxx11]` — done
+- 91 (2): `RamanSiorisEffect::state_vector_name_i[abi:cxx11]` — done
+- 98 (6): `RamanSiorisEffect::subobject_list` — done
 
 ## `lib/RadiativeTransfer/spurr_rt_driver.cc`
-- 109 (8): `SpurrRtDriver::setup_multi_view_geometry`
-- 121 (6): `SpurrRtDriver::get_multi_view_intensity`
-- 129 (17): `SpurrRtDriver::copy_multi_view_jacobians`
+- 109 (8): `SpurrRtDriver::setup_multi_view_geometry` — done (through a one-geometry test double: the three shipped drivers override it)
+- 121 (6): `SpurrRtDriver::get_multi_view_intensity` — done (through a one-geometry test double)
+- 129 (17): `SpurrRtDriver::copy_multi_view_jacobians` — done (through a one-geometry test double)
 
 ## `lib/RadiativeTransfer/spurr_rt_driver.h`
-- 40 (1): `SpurrRtDriver::notify_update`
-- 126 (1): `SpurrRtDriver::number_geometry`
+- 40 (1): `SpurrRtDriver::notify_update` — done
+- 126 (1): `SpurrRtDriver::number_geometry` — done
 
 ## `lib/RadiativeTransfer/twostream_driver.cc`
-- 230 (2): `TwostreamBrdfDriver::do_kparams_derivs`
-- 245 (2): `TwostreamBrdfDriver::do_shadow_effect`
+- 230 (2): `TwostreamBrdfDriver::do_kparams_derivs` — done
+- 245 (2): `TwostreamBrdfDriver::do_shadow_effect` — done
 
 ## `lib/RadiativeTransfer/twostream_rt.h`
-- 25 (1): `TwostreamRt::number_stream`
+- 25 (1): `TwostreamRt::number_stream` — done
 
 ## `lib/RadiativeTransfer/vlidort_rt_driver.cc`
-- 378 (30): `VLidortRtDriver::copy_multi_view_jacobians`
+- 378 (30): `VLidortRtDriver::copy_multi_view_jacobians` — done for one geometry, without thermal emission (the multi-view call with one geometry runs in any VLIDORT build; up to 5 geometries run in the multiview build's vlidort_rt_multi_view cases; the thermal branch is not reachable from the RT classes, whose multi-view calls refuse thermal emission)
 
 ## `lib/StateMapping/state_mapping.h`
 - 27 (2): `StateMapping::mapped_state` — done

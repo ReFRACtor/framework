@@ -178,6 +178,7 @@ undecided, yes, no, not applicable.
 | 166 | `StandardForwardModel::radiance` passes `Skip_jacobian` only to the RT (`standard_forward_model.cc:76`, checked by the lead): the spectrum effects and the instrument never see it, so `FluorescenceEffect` widens the spectrum again and the ILS convolves every Jacobian column in a call that asked for none (JPL #83). A cost, not a wrong number. Bug 31 is the reverse direction | none | The review of the old JPL issues, 2026-12-08 (refractor-framework-ac, read only) | open (165 with FD1; 166 a question for the maintainer; 167 FB; 168 F0 step 9) | | undecided |
 | 167 | `Time::time_pgs` adds a constant to a TAI93 count (`fp_time.h:57`), so a time is off by the leap seconds since 1993 if the value is meant as UTC; `time_iet` (:63-64) is a sibling (JPL #40; the review's §5 suspicion, FB) | none (FB probe) | The review of the old JPL issues, 2026-12-08 (refractor-framework-ac, read only) | open (165 with FD1; 166 a question for the maintainer; 167 FB; 168 F0 step 9) | | undecided |
 | 168 | `creator/aerosol.py:25` declares `reference_wn = param.Scalar(int, default=1e4 / 0.755)` (checked by the lead): a float set in a configuration raises `ParamError` (`param.py:99-100`), while the float default is never checked. No configuration sets it today | none | The review of the old JPL issues, 2026-12-08 (refractor-framework-ac, read only) | open (165 with FD1; 166 a question for the maintainer; 167 FB; 168 F0 step 9) | | undecided |
+| 169 | `PCARt` truncates the wavenumber to an int in its four per-bin loops (`pca_rt.cc` about lines 290, 313, 391, 426: `int dom_wn = wavenumbers(grid_idx)`). Latent: with the test configuration (optical properties passed in, an albedo without slope) the exact and truncated wavenumbers agree to 12 digits; a wavenumber-dependent ground or solar term would show it | none (checked by the sub-agent, not a failing result) | FT9 step 4d, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9) | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1487,4 +1488,16 @@ The maintainer accepted the review's nine recommendations (2026-12-08): carried 
 (#63), FD4 (#83, #39), the open-items table (#47 and #9 to close, #34's test), James McDuffie's list (#59, #33).
 New plan §17: a session on `rifle` files, updates and closes the JPL issues from what the plan's sessions record;
 the actions waiting for it are in `github_issue_actions.md`.
+
+## 2026-12-08: FT9 steps 4d and 4g (lib/RadiativeTransfer; 4g also Support, Interface, StateMapping)
+
+A sonnet sub-agent. **4d**: 69 of RadiativeTransfer's 74 functions called and checked (5 `serialize` instances
+nothing registered can write); the default build runs the multi-view functions through one-geometry calls and
+a test double; VLIDORT with more geometries stays with the multiview build's cases; its thermal multi-view branch
+can't be reached (multi-view calls refuse thermal). 3 new test files. **4g**: 148 of 208 sites tested
+(Interface 27, RadiativeTransfer 55, StateMapping 8, Support 58), and one thorough test of `range_check`,
+`range_min_check`, `range_max_check`; the 60 skipped are message-only HDF5 and allocation guards, Fortran-reported
+failures, NaN from a driver, sites that need a class of their own, unreachable ones. Bug 169 (latent). Message
+typos pinned, not changed: "preserver" (`OpticalPropertiesLsi`/`Pca`), "need  to" (`linear_interpolate_ad.h`).
+`ninja unit_test` 283 of 283, skips as expected; touched suites pass with both tables. **Step 4 is done.**
 

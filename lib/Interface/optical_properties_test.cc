@@ -51,6 +51,44 @@ std::vector<ArrayAd<double, 3> > moments()
   }
   return res;
 }
+// ArrayAd with the number of layers given, as per_layer
+ArrayAd<double, 2> layers(int NLayer, int NPart, double Scale)
+{
+  ArrayAd<double, 2> r(NLayer, NPart, 2);
+  r.value() = Scale;
+  r.jacobian() = 0.0;
+  return r;
+}
+
+// Gives access to the initialization with a helper of our own
+class ExposedWrtInput : public OpticalPropertiesWrtInput {
+public:
+  using OpticalPropertiesWrtInput::initialize_with_jacobians;
+  void check_sizes() const { assert_sizes(); }
+  void finish_initialize() { initialized = true; cached_num_moments = -1; cached_num_scattering = -1; }
+};
+
+// A phase function helper that returns one array for each given number
+// of variables
+class OddHelper : public AerosolPhaseFunctionHelper {
+public:
+  OddHelper(const std::vector<int>& Nvar) : nvar(Nvar) {}
+  virtual ~OddHelper() {}
+  virtual const std::vector<ArrayAd<double, 3> >
+  phase_function_moments_per_particle(int = -1, int = -1) const
+  {
+    std::vector<ArrayAd<double, 3> > res;
+    for(int n : nvar) {
+      ArrayAd<double, 3> m(6, 3, 3, n);
+      m.value() = 1.0;
+      m.jacobian() = 0.0;
+      res.push_back(m);
+    }
+    return res;
+  }
+private:
+  std::vector<int> nvar;
+};
 }
 
 BOOST_FIXTURE_TEST_SUITE(optical_properties, GlobalFixture)
@@ -100,8 +138,10 @@ BOOST_AUTO_TEST_CASE(aerosol_phase_function_helpers)
   BOOST_CHECK_EQUAL(s[0].rows(), 6);
   BOOST_CHECK_EQUAL(s[0].depth(), 1);
   // More than there are
-  BOOST_CHECK_THROW(h->phase_function_moments_per_particle(7, -1), Exception);
-  BOOST_CHECK_THROW(h->phase_function_moments_per_particle(-1, 7), Exception);
+  CHECK_THROW_EXCEPTION_CONTAINS(h->phase_function_moments_per_particle(7, -1),
+     "Number of moments requested 7 exceeds the number available 6 from particle at index 0");
+  CHECK_THROW_EXCEPTION_CONTAINS(h->phase_function_moments_per_particle(-1, 7),
+     "Number of scattering matrix elements requested 7 exceeds the number available 3 from particle at index 0");
   // Origin: plan FT9 step 4f, bug list row 141: the scattering elements
   // were compared with the moments (6), so asking for 5 of 3 passed the
   // check and aborted in Debug on the Blitz slice check
@@ -158,6 +198,75 @@ BOOST_AUTO_TEST_CASE(gas_per_layer_size_check)
   BOOST_CHECK_EQUAL(GasPerLayerOnly(3).number_layers(), 3);
   CHECK_THROW_EXCEPTION_CONTAINS(GasPerLayerOnly(4).number_layers(),
                                  "Gas optical depth per layer value has inconsistent number of layers");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(size_checks)
+{
+  // Used before one of the initialize methods
+  OpticalPropertiesWrtInput o0;
+  CHECK_THROW_EXCEPTION_CONTAINS(o0.total_optical_depth(),
+     "This optical properties instance has not yet been initalized. Call an initialize method.");
+  // The optical depths have the layers of the Rayleigh optical depth
+  {
+    OpticalPropertiesWrtInput o;
+    CHECK_THROW_EXCEPTION_CONTAINS(o.initialize(rayleigh(), layers(4, 2, 0.01), 2),
+       "Gas optical depth per particle value has inconsistent number of layers");
+  }
+  {
+    OpticalPropertiesWrtInput o;
+    CHECK_THROW_EXCEPTION_CONTAINS
+      (o.initialize(rayleigh(), per_layer(2, 0.01), layers(4, 1, 0.02), layers(4, 1, 0.015), moments(), 2),
+       "Aerosol extinction optical depth has inconsistent number of layers");
+  }
+  {
+    OpticalPropertiesWrtInput o;
+    CHECK_THROW_EXCEPTION_CONTAINS
+      (o.initialize(rayleigh(), per_layer(2, 0.01), per_layer(1, 0.02), layers(4, 1, 0.015), moments(), 2),
+       "Aerosol scattering optical depth has inconsistent number of layers");
+  }
+  // The same number of aerosols in extinction and scattering
+  {
+    OpticalPropertiesWrtInput o;
+    CHECK_THROW_EXCEPTION_CONTAINS
+      (o.initialize(rayleigh(), per_layer(2, 0.01), per_layer(2, 0.02), per_layer(1, 0.015), moments(), 2),
+       "Aerosol extinction and scattering optical depth has inconsistent number of particles");
+  }
+  // And a helper for the phase function of them
+  {
+    ExposedWrtInput o;
+    boost::shared_ptr<AerosolPhaseFunctionHelper> none;
+    o.initialize_with_jacobians(rayleigh(), per_layer(2, 0.01), per_layer(1, 0.02), per_layer(1, 0.015), none, 2);
+    CHECK_THROW_EXCEPTION_CONTAINS(o.check_sizes(),
+       "Number of aerosol particles is greater than zero but there is no aerosol phase function helper defined");
+  }
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(helper_sizes)
+{
+  // The helper gives the phase function of each aerosol
+  {
+    ExposedWrtInput o;
+    std::vector<int> nvar(1, 2);
+    o.initialize_with_jacobians(rayleigh(), per_layer(2, 0.01), per_layer(2, 0.02), per_layer(2, 0.015),
+                                boost::make_shared<OddHelper>(nvar), 2);
+    o.finish_initialize();
+    CHECK_THROW_EXCEPTION_CONTAINS(o.aerosol_phase_function_moments_per_particle(-1, -1),
+       "Aerosol extinction optical depth and aerosol phase function moments have inconsistent number of particles");
+  }
+  // And with the same number of Jacobians
+  {
+    ExposedWrtInput o;
+    std::vector<int> nvar;
+    nvar.push_back(2);
+    nvar.push_back(3);
+    o.initialize_with_jacobians(rayleigh(), per_layer(2, 0.01), per_layer(2, 0.02), per_layer(2, 0.015),
+                                boost::make_shared<OddHelper>(nvar), 2);
+    o.finish_initialize();
+    CHECK_THROW_EXCEPTION_CONTAINS(o.aerosol_phase_function_moments_portion(3, 3),
+       "Phase function moments per particle have inconsistent number of jacobians");
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

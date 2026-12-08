@@ -351,6 +351,21 @@ BOOST_AUTO_TEST_CASE(lambertian_solar)
                             debug_output);
 }
 
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(brdf_flags)
+{
+  // The flags of the 2stream BRDF supplement after the kernels are set up
+  // (do_kparams_derivs is only set by 2stream itself, from the kernels)
+  TwostreamRtDriver d(2, COXMUNK);
+  boost::shared_ptr<SpurrBrdfDriver> b = d.brdf_driver();
+  ArrayAd<double, 1> sp(4, 0);
+  sp.value() = 1.0e-6, 1.334, 0.0, 0.0;
+  b->setup_brdf_inputs(COXMUNK, sp);
+  BOOST_CHECK(!b->do_shadow_effect());
+  BOOST_CHECK_EQUAL(b->do_kparams_derivs(0), true);
+  BOOST_CHECK_EQUAL(b->do_kparams_derivs(1), false);
+}
+
 BOOST_AUTO_TEST_CASE(lambertian_solar_serialization)
 {
   if(!have_serialize_supported())
@@ -1009,6 +1024,55 @@ BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
   BOOST_CHECK_EQUAL(t->do_profile_wfs(), profile0);
   BOOST_CHECK_EQUAL(t->do_surface_wfs(), surface0);
   BOOST_CHECK(all(t->layer_vary_number() == vary0));
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(multi_view_argument_checks)
+{
+  // Both the surface and the RT part check the sizes of the angles
+  TwostreamBrdfDriver b(LAMBERTIAN);
+  TwostreamRtDriver d(2, LAMBERTIAN, false, true, false);
+  Array<double, 1> sza(1), zen(2), azm(1), none(0);
+  sza = 30.0; zen = 10.0, 20.0; azm = 0.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(b.setup_multi_view_geometry(sza, azm, zen),
+                                 "azm and zen need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_multi_view_geometry(sza, azm, zen),
+                                 "azm and zen need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(b.setup_multi_view_geometry(none, azm, azm),
+                                 "Need at least one solar and one viewing geometry");
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_multi_view_geometry(sza, none, none),
+                                 "Need at least one solar and one viewing geometry");
+  // More triplets than the surface part was built for
+  boost::shared_ptr<Twostream_Ls_Brdf_Supplement> bi = b.brdf_interface();
+  int maxn = std::min(std::min(bi->maxbeams(), bi->max_user_streams()), bi->max_user_obsgeoms());
+  int n = maxn + 1;
+  Array<double, 1> zen_n(n), azm_n(n);
+  zen_n = 10.0; azm_n = 0.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(b.setup_multi_view_geometry(sza, azm_n, zen_n),
+     "2stream has been compiled to allow at most " + std::to_string(maxn)
+     + " geometries in one call. We are trying to use " + std::to_string(n));
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(height_grid_and_jacobian_count)
+{
+  TwostreamRtDriver d(3, LAMBERTIAN, false, true, false);
+  Array<double, 1> heights(3);
+  heights = 100.0, 50.0, 0.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_height_grid(heights),
+     "TwostreamDriver does not support the number of layers changing during the retrieval");
+  // More jacobians than the build of 2stream has
+  boost::shared_ptr<Twostream_Lps_Master> t = d.twostream_interface();
+  int nlay = 3;
+  int njac = t->l_deltau_input().cols() + 1;
+  ArrayAd<double, 1> od(nlay, njac), ssa(nlay, njac);
+  od = 0.1;
+  ssa = 0.5;
+  ArrayAd<double, 3> pf(3, nlay, 1, njac);
+  pf = 0;
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_linear_inputs(od, ssa, pf, false),
+     "The number of jacobians requested, " + std::to_string(njac) + ", exceeds the maximum "
+     + std::to_string(njac - 1));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

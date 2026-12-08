@@ -765,4 +765,23 @@ BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
   BOOST_CHECK_EQUAL(d.solar_interface()->do_profilewfs(), profile0);
 }
 
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(interfaces)
+{
+  FirstOrderDriver d(3, LAMBERTIAN, 4, 8, true, true);
+  BOOST_CHECK(d.geometry_interface());
+  BOOST_CHECK(d.solar_interface());
+  BOOST_CHECK(d.thermal_geometry_interface());
+  BOOST_CHECK(d.thermal_interface());
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(geometry_failure)
+{
+  // The geometry code of first order refuses a Sun below the horizon
+  FirstOrderDriver d(3, LAMBERTIAN, 4, 8, true, false);
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_geometry(120.0, 0.0, 20.0),
+                                 "Error in first order geometry calculation");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

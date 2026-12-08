@@ -1,5 +1,7 @@
 #include "hdf_file_generating.h"
 #include "unit_test_support.h"
+#include <sys/stat.h>
+#include <unistd.h>
 
 using namespace FullPhysics;
 
@@ -15,6 +17,25 @@ BOOST_AUTO_TEST_CASE(print)
   BOOST_CHECK(s.find("hdf_file_generating.h5") != std::string::npos);
   h.hdf_file().write_field("/Value", 1.5);
   h.close();
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(rename_failure)
+{
+  // The final name is a directory with something in it, so the file
+  // can't take its name
+  mkdir("hdf_file_generating_dir", 0755);
+  mkdir("hdf_file_generating_dir/sub", 0755);
+  add_file_to_cleanup("hdf_file_generating_dir.generating");
+  {
+    HdfFileGenerating h("hdf_file_generating_dir");
+    h.hdf_file().write_field("/Value", 1.5);
+    CHECK_THROW_EXCEPTION_CONTAINS(h.close(),
+       "Trouble renaming the file hdf_file_generating_dir.generating to hdf_file_generating_dir");
+    h.abandon();
+  }
+  rmdir("hdf_file_generating_dir/sub");
+  rmdir("hdf_file_generating_dir");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

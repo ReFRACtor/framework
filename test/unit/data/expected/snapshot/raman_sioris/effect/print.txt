@@ -1,0 +1,8 @@
+string
+RamanSiorisEffect
+  Scale Factor:           1.901
+  Solar zenith angle:     43.4907
+  Observation angle:      34.2518
+  Relative azimuth angle: 359.766
+  Scattering angle:       77.7423
+  Do upwelling:           1

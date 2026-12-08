@@ -1,3 +1,4 @@
+#include "fp_exception.h"
 #include "linear_algebra.h"
 #include "unit_test_support.h"
 #include "ifstream_cs.h"
@@ -253,6 +254,24 @@ BOOST_AUTO_TEST_CASE(multifit_tests)
   BOOST_CHECK(multifit_test_delta(dx, x, 1e-6, 1e-6));
   dx = 1.0, 1.0;
   BOOST_CHECK(!multifit_test_delta(dx, x, 1e-6, 1e-6));
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(argument_checks)
+{
+  // A matrix of no size has no singular values
+  Array<double, 2> empty(0, 0);
+  Array<double, 1> sv;
+  Array<double, 2> u, vt;
+  BOOST_CHECK_EXCEPTION(svd(empty, sv, u, vt), FullPhysics::Exception,
+    [](const FullPhysics::Exception& e) { return std::string(e.what()).find("svd called on 0 size matrix") != std::string::npos; });
+  // Only a square matrix has this inverse
+  Array<double, 2> a(3, 2);
+  a = 1, 2, 3, 4, 5, 6;
+  Array<bool, 1> unused(2);
+  unused = false;
+  BOOST_CHECK_EXCEPTION(generalized_inverse(a, unused, 1e-8), FullPhysics::Exception,
+    [](const FullPhysics::Exception& e) { return std::string(e.what()).find("can only be used with square matrix") != std::string::npos; });
 }
 
 BOOST_AUTO_TEST_SUITE_END()

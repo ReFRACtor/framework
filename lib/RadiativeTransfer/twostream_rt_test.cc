@@ -2,6 +2,9 @@
 #include "lidort_fixture.h"
 #include "unit_test_support.h"
 #include "fe_disable_exception.h"
+#include "snapshot_test_support.h"
+#include "stokes_coefficient_constant.h"
+#include "atmosphere_standard.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -262,6 +265,62 @@ BOOST_AUTO_TEST_CASE(call_geometry)
   BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, 45.0, 19.0, 400.0), Exception);
   BOOST_CHECK_THROW(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, -1.0, 82.5), Exception);
   BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+}
+
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(number_stream_and_snapshot)
+{
+  FeDisableException disable_fp;
+  boost::shared_ptr<TwostreamRt> rt = twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
+  BOOST_CHECK_EQUAL(rt->number_stream(), 1);
+  // The A band, inside the reduced and the full ABSCO tables
+  ArrayAd<double, 1> st(rt->stokes_and_jacobian_single_wn(13145.0, 0));
+  check_snapshot_ad("stokes_and_jacobian", st);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(argument_checks)
+{
+  // The angles of the constructor have a value for each spectrometer
+  Array<double, 1> one(1), three(3);
+  one = 30.0;
+  three = 30.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(TwostreamRt(config_atmosphere, stokes_coefs, one, three, three, false),
+     "Sza, Zen, and Atm all need to be size number_spectrometer()");
+  CHECK_THROW_EXCEPTION_CONTAINS(TwostreamRt(config_atmosphere, stokes_coefs, three, three, one, false),
+     "Sza, Zen, and Atm all need to be size number_spectrometer()");
+  // A multi-view call has as many azimuths as zeniths
+  boost::shared_ptr<TwostreamRt> rt = twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
+  Array<double, 1> zen(2);
+  zen = 10.0, 20.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(rt->stokes_multi_view_single_wn(13145.0, 0, one, zen, one),
+                                 "Zen and Azm need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(rt->stokes_and_jacobian_multi_view_single_wn(13145.0, 0, one, zen, one),
+                                 "Zen and Azm need to be the same size");
+  // And none include thermal emission
+  TwostreamRt rt_thermal(config_atmosphere, stokes_coefs, false, true, true);
+  Array<double, 1> az1(1), ze1(1);
+  az1 = 10.0;
+  ze1 = 20.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(rt_thermal.stokes_multi_view_single_wn(13145.0, 0, one, ze1, az1),
+                                 "Multi-view calls do not include thermal emission");
+  CHECK_THROW_EXCEPTION_CONTAINS(rt_thermal.stokes_and_jacobian_multi_view_single_wn(13145.0, 0, one, ze1, az1),
+                                 "Multi-view calls do not include thermal emission");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(no_ground)
+{
+  boost::shared_ptr<AtmosphereStandard> atm =
+    boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
+  BOOST_REQUIRE(atm);
+  boost::shared_ptr<AtmosphereStandard> atm_no_ground
+    (new AtmosphereStandard(atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
+                            atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
+                            atm->altitude_ptr(), atm->constant_ptr()));
+  // The RT object asks for the surface type as it is built
+  CHECK_THROW_EXCEPTION_CONTAINS(TwostreamRt(atm_no_ground, stokes_coefs, false),
+                                 "Need to have a ground to determine surface_type");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

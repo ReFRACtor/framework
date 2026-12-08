@@ -42,4 +42,19 @@ BOOST_AUTO_TEST_CASE(compare_with_offline)
     }
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(argument_checks)
+{
+    std::vector<boost::shared_ptr<OpticalProperties> > none;
+    CHECK_THROW_EXCEPTION_CONTAINS(PCABinning(none, PCABinning::Method::UVVSWIR_V4, 11, 0),
+                                   "No optical property information present for PCA binning");
+    // Each method has its number of bins
+    CHECK_THROW_EXCEPTION_CONTAINS(PCABinning(opt_props, PCABinning::Method::UVVSWIR_V4, 9, 0),
+                                   "UVVSWIR PCA binning V4 method must use 11 bins");
+    CHECK_THROW_EXCEPTION_CONTAINS(PCABinning(opt_props, PCABinning::Method::UVVSWIR_V3, 11, 0),
+                                   "UVVSWIR PCA binning V3 method must use 9 bins");
+    CHECK_THROW_EXCEPTION_CONTAINS(PCABinning(opt_props, static_cast<PCABinning::Method>(99), 11, 0),
+                                   "Unknown PCA binning method: 99");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

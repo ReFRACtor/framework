@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE(timer_and_fortran_wrapper)
   lg_write_log_wrap(&level, msg, &len);
   BOOST_CHECK_EQUAL(i->res, "from fortran\n");
   level = LogImp::FATAL;
-  BOOST_CHECK_THROW(lg_write_log_wrap(&level, msg, &len), Exception);
+  CHECK_THROW_EXCEPTION_CONTAINS(lg_write_log_wrap(&level, msg, &len), "from fortran");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

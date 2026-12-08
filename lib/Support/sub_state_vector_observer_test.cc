@@ -1,5 +1,6 @@
 #include "sub_state_vector_observer.h"
 #include "unit_test_support.h"
+#include "state_vector.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -23,6 +24,22 @@ BOOST_AUTO_TEST_CASE(identifier)
 {
   TestSub t;
   BOOST_CHECK_EQUAL(t.sub_state_identifier(), "unknown/not_set");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(state_vector_name_checks)
+{
+  TestSub t;
+  StateVector sv;
+  // Not attached to a state vector, so the start is not set
+  Array<std::string, 1> names(5);
+  names = "a", "b", "c", "d", "e";
+  CHECK_THROW_EXCEPTION_CONTAINS(t.SubStateVectorObserver::state_vector_name(sv, names),
+                                 "pstart < 0");
+  // Shorter than the start and the length of this one
+  Array<std::string, 1> none(0);
+  CHECK_THROW_EXCEPTION_CONTAINS(t.SubStateVectorObserver::state_vector_name(sv, none),
+                                 "StateVector not the expected size");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

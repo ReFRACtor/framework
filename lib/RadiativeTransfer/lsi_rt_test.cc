@@ -4,6 +4,8 @@
 #include "unit_test_support.h"
 #include "hdf_file.h"
 #include "snapshot_test_support.h"
+#include "stokes_coefficient_constant.h"
+#include "atmosphere_standard.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -295,6 +297,41 @@ BOOST_AUTO_TEST_CASE(lsi_run_twice_quick)
   check_snapshot_ad("reflectance", refl);
 }
 
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(text_configuration)
+{
+  // The ASCII form of the LSI configuration, written from the HDF one, gives
+  // the same results
+  HdfFile config(test_data_dir() + "lua/example_static_input.h5");
+  Array<std::string, 1> mg = config.read_field<std::string, 1>("/LSI/main_gas");
+  {
+    std::ofstream out("lsi_rt_text_config.txt");
+    out << std::setprecision(17);
+    for(int i = 0; i < mg.rows(); ++i) {
+      Array<double, 1> b =
+        config.read_field<double, 1>("/LSI/optical_depth_boundary_" + std::to_string(i + 1));
+      out << mg(i) << " " << b.rows() << "\n";
+      for(int j = 0; j < b.rows(); ++j)
+        out << b(j) << " ";
+      out << "\n";
+    }
+  }
+  add_file_to_cleanup("lsi_rt_text_config.txt");
+  LsiRt rt_text(low_rt, high_rt, "lsi_rt_text_config.txt");
+  LsiRt rt_hdf(low_rt, high_rt, config);
+  BOOST_CHECK_EQUAL(rt_text.number_stokes(), high_rt->number_stokes());
+  BOOST_CHECK(rt_text.low_stream_radiative_transfer() == low_rt);
+  BOOST_CHECK(rt_text.high_stream_radiative_transfer() == high_rt);
+  std::ostringstream os;
+  os << rt_text;
+  BOOST_CHECK(os.str().find("LsiRt") != std::string::npos);
+  Array<double, 1> wn(quick_wn(13145.0, 13145.04, 0.01));
+  Array<double, 1> r_text(rt_text.reflectance(wn, 0, true).spectral_range().data());
+  Array<double, 1> r_hdf(rt_hdf.reflectance(wn, 0, true).spectral_range().data());
+  BOOST_CHECK(all(r_text == r_hdf));
+  REFRACTOR_CHECK_SNAPSHOT("reflectance", r_text);
+}
+
 // Origin: plan FT9 step 4f, bug list row 147
 BOOST_AUTO_TEST_CASE(short_configuration)
 {
@@ -322,6 +359,47 @@ BOOST_AUTO_TEST_CASE(short_configuration)
   HdfFile hread("lsi_rt_short_config.h5");
   CHECK_THROW_EXCEPTION_CONTAINS(LsiRt rt(low_rt, high_rt, hread, "/LSI"),
                                  "main_gas has 1 entries, but there are 3 spectrometers");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(configuration_checks)
+{
+  // Low and high stream RT with a different number of Stokes parameters
+  blitz::Array<double, 2> one_stokes_v(3, 1);
+  one_stokes_v = 1.0;
+  boost::shared_ptr<StokesCoefficient> one_stokes(new StokesCoefficientConstant(one_stokes_v));
+  boost::shared_ptr<LidortRt> low1(new LidortRt(config_atmosphere, one_stokes, sza, zen, azm, pure_nadir, nstreams_low, nmoms_low, true));
+  BOOST_REQUIRE(low1->number_stokes() != high_rt->number_stokes());
+  CHECK_THROW_EXCEPTION_CONTAINS(LsiRt(low1, high_rt, "lsi_rt_not_there.txt"),
+     "Low stream and high stream need to have the same number of stokes parameters");
+  HdfFile config(test_data_dir() + "lua/example_static_input.h5");
+  CHECK_THROW_EXCEPTION_CONTAINS(LsiRt(low1, high_rt, config),
+     "Low stream and high stream need to have the same number of stokes parameters");
+  // A file that isn't there
+  CHECK_THROW_EXCEPTION_CONTAINS(LsiRt(low_rt, high_rt, "lsi_rt_not_there.txt"),
+                                 "Trouble reading LSI file lsi_rt_not_there.txt");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(aerosol_needs_to_be_optical)
+{
+  // The LSI correction takes the aerosol from the atmosphere of the low
+  // stream RT. Without aerosol there is none to convert.
+  boost::shared_ptr<AtmosphereStandard> atm =
+    boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
+  BOOST_REQUIRE(atm);
+  boost::shared_ptr<AtmosphereStandard> atm_no_aerosol
+    (new AtmosphereStandard(atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
+                            atm->rayleigh_ptr(), atm->relative_humidity_ptr(), atm->ground(),
+                            atm->altitude_ptr(), atm->constant_ptr()));
+  boost::shared_ptr<LidortRt> low(new LidortRt(atm_no_aerosol, stokes_coefs, sza, zen, azm, pure_nadir, nstreams_low, nmoms_low, true));
+  boost::shared_ptr<LidortRt> high(new LidortRt(atm_no_aerosol, stokes_coefs, sza, zen, azm, pure_nadir, nstreams_high, nmoms_high, true));
+  HdfFile config(test_data_dir() + "lua/example_static_input.h5");
+  LsiRt rt(low, high, config);
+  Array<double, 1> wn(1);
+  wn = 13145.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(rt.correction_only(wn, 0),
+                                 "Failed to convert aerosol class to AerosolOptical");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -84,6 +84,7 @@ set(TEST_SOURCES
     chapman_boa_test.cc
     first_order_driver_test.cc
     first_order_rt_test.cc
+    hres_wrapper_test.cc
     l_rad_driver_test.cc
     l_rad_rt_test.cc
     lidort_driver_test.cc
@@ -98,8 +99,10 @@ set(TEST_SOURCES
     pca_binning_test.cc
     pca_eigensolver_test.cc
     pca_rt_test.cc
+    radiative_transfer_test.cc
     raman_sioris_test.cc
     ross_li_driver_test.cc
+    spurr_rt_driver_test.cc
     twostream_driver_test.cc
     twostream_interface_test.cc
     twostream_rt_test.cc

@@ -132,6 +132,36 @@ BOOST_AUTO_TEST_CASE(intermediate_variable)
   BOOST_CHECK_MATRIX_CLOSE_TOL(intermediate_v.jacobian(), packed_data.jacobian(), 1e-10);
 }
 
+// Origin: plan FT9 step 4d
+BOOST_AUTO_TEST_CASE(gas_optical_depth_per_particle_not_kept)
+{
+    double test_wn = 13179.0;
+    boost::shared_ptr<OpticalPropertiesWrtRt> wrt(new OpticalPropertiesWrtRt());
+    wrt->initialize(DoubleWithUnit(test_wn, units::inv_cm), 0, atm->absorber_ptr(), atm->rayleigh_ptr(), atm->aerosol_ptr());
+    ArrayAd<double, 2> packed_data = OpticalPropertiesLsi::pack(wrt);
+    boost::shared_ptr<AerosolOptical> aerosol = boost::dynamic_pointer_cast<AerosolOptical>(atm->aerosol_ptr());
+    BOOST_REQUIRE(aerosol);
+    boost::shared_ptr<OpticalPropertiesLsi> opt_prop_up(new OpticalPropertiesLsi(packed_data, test_wn, aerosol, wrt->number_gas_particles(), wrt->number_aerosol_particles()));
+    CHECK_THROW_EXCEPTION_CONTAINS(opt_prop_up->gas_optical_depth_per_particle(),
+                                   "does not preserver per gas optical depth information");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(aerosol_object_needed)
+{
+    double test_wn = 13179.0;
+    boost::shared_ptr<OpticalPropertiesWrtRt> wrt(new OpticalPropertiesWrtRt());
+    wrt->initialize(DoubleWithUnit(test_wn, units::inv_cm), 0, atm->absorber_ptr(), atm->rayleigh_ptr(), atm->aerosol_ptr());
+    ArrayAd<double, 2> packed_data = OpticalPropertiesLsi::pack(wrt);
+    boost::shared_ptr<AerosolOptical> aerosol = boost::dynamic_pointer_cast<AerosolOptical>(atm->aerosol_ptr());
+    BOOST_REQUIRE(aerosol);
+    int naer = wrt->number_aerosol_particles();
+    BOOST_REQUIRE(naer > 0);
+    boost::shared_ptr<AerosolOptical> no_aerosol;
+    CHECK_THROW_EXCEPTION_CONTAINS(OpticalPropertiesLsi p(packed_data, test_wn, no_aerosol, wrt->number_gas_particles(), naer),
+                                   "Number of aerosols is non zero but aerosol object is null");
+}
+
 // Origin: plan FT9 step 4f, bug list row 146
 BOOST_AUTO_TEST_CASE(too_many_aerosols)
 {
