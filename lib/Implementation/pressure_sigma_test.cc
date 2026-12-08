@@ -1,6 +1,7 @@
 #include "pressure_sigma.h"
 #include "serialized_configuration_fixture.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 #include "fp_serialize_support.h"
 #include "generic_object_map.h"
 
@@ -171,6 +172,52 @@ BOOST_AUTO_TEST_CASE(serialization3)
 //     BOOST_CHECK_MATRIX_CLOSE_TOL(jac(Range::all(), i), jacfd, 1e-3);
 //   }
 // }
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(accessors)
+{
+  Array<double, 1> a(3), b(3);
+  a = 0; b = 0.3, 0.6, 1.0;
+  PressureSigma p(a, b, 10.0);
+  BOOST_CHECK_EQUAL(p.sub_state_identifier(), "surface_pressure");
+  BOOST_CHECK(check_snapshot("sub_state_identifier", p.sub_state_identifier()));
+  // The covariance is 1, so the uncertainty is its square root
+  BOOST_CHECK_CLOSE(p.surface_pressure_uncertainty(), 1.0, 1e-10);
+  ArrayAd<double, 1> x(1, 0);
+  x.value() = 12.0;
+  Array<double, 2> covm(1, 1);
+  covm = 9.0;
+  p.update_sub_state(x, covm);
+  BOOST_CHECK_CLOSE(p.surface_pressure_uncertainty(), 3.0, 1e-10);
+  covm = -4.0;
+  p.update_sub_state(x, covm);
+  // A negative covariance (a failed retrieval) gives no uncertainty
+  BOOST_CHECK_EQUAL(p.surface_pressure_uncertainty(), 0.0);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(grid_checks)
+{
+  Array<double, 1> a(3), b(3), a2(2);
+  a = 0; b = 0.3, 0.6, 1.0;
+  a2 = 0, 0;
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (PressureSigma(a2, b, 10.0),
+     "A and B need to be the same size in PressureSigma constructor");
+  // The preferred order is checked when the grid is calculated
+  Array<double, 1> a3(3), b3(3);
+  a3 = 0, 100, 0;
+  b3 = 0.3, 0.6, 1.0;
+  PressureSigma p_inc(a3, b3, 10.0);
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (p_inc.pressure_grid(),
+     "At level 2 pressure is smaller: (1 * 10 + 0) = 10 than the value at the previous level: (0.6 * 10 + 100) = 106");
+  PressureSigma p_dec(a3.reverse(blitz::firstDim), b3.reverse(blitz::firstDim),
+                      10.0, Pressure::PREFER_DECREASING_PRESSURE);
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (p_dec.pressure_grid(),
+     "At level 1 pressure is larger: (0.6 * 10 + 100) = 106 than the value at the previous level: (1 * 10 + 0) = 10");
+}
 
 BOOST_AUTO_TEST_SUITE_END()
 

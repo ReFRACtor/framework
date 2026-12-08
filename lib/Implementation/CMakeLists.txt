@@ -206,9 +206,12 @@ set(TEST_SOURCES
     max_a_posteriori_standard_test.cc
     merra_aerosol_test.cc
     met_data_fixture.cc
+    model_measure_bard_test.cc
+    model_measure_meyer_test.cc
     model_measure_standard_test.cc
     nlls_max_a_posteriori_test.cc
     nlls_max_likelihood_test.cc
+    nlls_problem_scaled_test.cc
     nlls_solver_gsl_sm_bard_test.cc
     nlls_solver_gsl_sm_brown_test.cc
     nlls_solver_gsl_sm_freudenstein_roth_a_test.cc
@@ -240,6 +243,7 @@ set(TEST_SOURCES
     refractive_index_test.cc
     relative_humidity_test.cc
     sample_grid_spectral_domain_test.cc
+    scattering_moment_interpolator_test.cc
     scale_cloud_direct_test.cc
     serialize_all_instances.cc
     serialize_all_instances_fixture.cc
@@ -259,7 +263,9 @@ set(TEST_SOURCES
     solar_continuum_table_test.cc
     solar_doppler_shift_distance_velocity_test.cc
     solar_doppler_shift_polynomial_test.cc
+    solar_reference_spectrum_test.cc
     solver_finished_fixture.cc
+    solver_iteration_log_test.cc
     spectral_window_range_test.cc
     spectrally_resolved_noise_test.cc
     spectrum_sampling_fixed_spacing_test.cc

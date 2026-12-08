@@ -1,5 +1,6 @@
 #include "solar_doppler_shift_polynomial.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 #include "fp_exception.h"
 #include "old_constant.h"
 #include "default_constant.h"
@@ -162,6 +163,28 @@ BOOST_AUTO_TEST_CASE(compare_horizons)
   BOOST_CHECK_LT(mean(abs(expt_vel - calc_vel)), expect_vel_diff_mean);
   double vel_stdev = sqrt(sum(sqr(expt_vel - calc_vel))/expt_vel.rows());
   BOOST_CHECK_LT(vel_stdev, expect_vel_diff_std);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(supplied_doppler_shift)
+{
+  // The constructor that takes the doppler shift from the caller (FTS
+  // runlog); the distance is still calculated
+  Time t = Time::parse_time("2006-09-14T12:27:22.001Z");
+  DefaultConstant constant;
+  SolarDopplerShiftPolynomial p(1.5e-6, t, constant, true);
+  SolarDopplerShiftPolynomial p0(1.5e-6, t, constant, false);
+  BOOST_CHECK_CLOSE(p.doppler_shift(), 1.5e-6, 1e-10);
+  BOOST_CHECK_CLOSE(p.solar_distance().convert(OldConstant::AU).value,
+                    1.0060305651331354, 1e-3);
+  Array<double, 1> wn(2);
+  wn = 13000.0, 13100.0;
+  Array<double, 1> res = p.doppler_stretch(wn).wavenumber();
+  Array<double, 1> expect(wn * (1 + 1.5e-6));
+  BOOST_CHECK_MATRIX_CLOSE(res, expect);
+  // Not applying the shift passes the wavenumbers through
+  BOOST_CHECK_MATRIX_CLOSE(p0.doppler_stretch(wn).wavenumber(), wn);
+  REFRACTOR_CHECK_SNAPSHOT("stretched", res);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

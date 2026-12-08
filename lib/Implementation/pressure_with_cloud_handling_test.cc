@@ -1,6 +1,7 @@
 #include "pressure_with_cloud_handling.h"
 #include "pressure_sigma.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 #include "fp_serialize_support.h"
 
 using namespace FullPhysics;
@@ -79,6 +80,45 @@ BOOST_AUTO_TEST_CASE(serialization)
   Array<double, 1> press_grid_expect2(2);
   press_grid_expect2 = 3, 6;
   BOOST_CHECK_MATRIX_CLOSE(pr->pressure_grid().value.value(), press_grid_expect2);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(accessors)
+{
+  Array<double, 1> a(3), b(3);
+  a = 0; b = 0.3, 0.6, 1.0;
+  auto psigma = boost::make_shared<PressureSigma>(a, b, 10.0);
+  PressureWithCloudHandling p(psigma, 7.0);
+  BOOST_CHECK_CLOSE(p.cloud_pressure_level(), 7.0, 1e-10);
+  BOOST_CHECK_EQUAL(p.max_number_level(), psigma->max_number_level());
+  BOOST_CHECK_EQUAL(p.max_number_level(), 3);
+  // Changing the cloud level changes the grid
+  p.do_cloud(true);
+  BOOST_CHECK_EQUAL(p.pressure_grid().value.rows(), 2);
+  p.cloud_pressure_level(4.0);
+  BOOST_CHECK_CLOSE(p.cloud_pressure_level(), 4.0, 1e-10);
+  BOOST_CHECK_EQUAL(p.pressure_grid().value.rows(), 1);
+  REFRACTOR_CHECK_SNAPSHOT("grid_cloud_4", p.pressure_grid().value.value());
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(cloud_level_too_low)
+{
+  Array<double, 1> a(3), b(3);
+  a = 0; b = 0.3, 0.6, 1.0;
+  auto psigma = boost::make_shared<PressureSigma>(a, b, 10.0);
+  auto psigma2 = boost::make_shared<PressureSigma>(a.reverse(blitz::firstDim),
+                                                   b.reverse(blitz::firstDim),
+                                                   10.0, Pressure::PREFER_DECREASING_PRESSURE);
+  PressureWithCloudHandling p(psigma, 0.0001);
+  PressureWithCloudHandling p2(psigma2, 0.0001);
+  p.do_cloud(true);
+  p2.do_cloud(true);
+  // Both orders: no level is left under the cloud
+  CHECK_THROW_EXCEPTION_CONTAINS(p.pressure_grid(),
+                                 "Cloud pressure level too low: 0.0001 . Pressure grid would be empty.");
+  CHECK_THROW_EXCEPTION_CONTAINS(p2.pressure_grid(),
+                                 "Cloud pressure level too low: 0.0001 . Pressure grid would be empty.");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

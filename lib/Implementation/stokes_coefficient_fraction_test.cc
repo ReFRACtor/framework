@@ -1,5 +1,6 @@
 #include "stokes_coefficient_fraction.h"
 #include "unit_test_support.h"
+#include "fp_serialize_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -76,6 +77,35 @@ BOOST_AUTO_TEST_CASE(too_few_columns)
   f = 0.1, 0.2, 0.3;
   CHECK_THROW_EXCEPTION_CONTAINS(StokesCoefficientFraction s(coeff, f),
                                  "Stokes_coeff_parallel has 2 columns, it needs at least 3");
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(serialize_write)
+{
+  // Only the writing: reading it back is bug 82 (the round trip of
+  // serialize_all)
+  Array<double, 2> coeff(2, 4);
+  coeff = 1, 2, 3, 4,
+          5, 6, 7, 8;
+  Array<double, 1> f(2);
+  f = 0.1, 0.2;
+  boost::shared_ptr<StokesCoefficientFraction> sp =
+    boost::make_shared<StokesCoefficientFraction>(coeff, f);
+  BOOST_CHECK(serialize_write_string(sp).size() > 0);
+  StokesCoefficientFraction& s = *sp;
+  BOOST_CHECK_EQUAL(s.state_vector_name_i(0), "Parallel Polarization Band 1");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(row_check)
+{
+  Array<double, 2> coeff(3, 4);
+  coeff = 1;
+  Array<double, 1> f(2);
+  f = 0.1, 0.2;
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (StokesCoefficientFraction s(coeff, f),
+     "Stokes_coeff_parallel and Coeff need to have the same number of rows, they have 3 and 2");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

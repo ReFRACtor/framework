@@ -14,6 +14,8 @@
 #include <bard_ml_problem.h>
 #include <meyer_ml_problem.h>
 #include <nlls_max_likelihood.h>
+#include "snapshot_test_support.h"
+#include <sstream>
 
 
 //#define VERBOSE
@@ -760,5 +762,38 @@ BOOST_AUTO_TEST_CASE(meyer_ml)
   BOOST_CHECK_CLOSE(nlls->parameters()(2), 345.224, 0.01);
 }
 
+
+namespace {
+// print_state_linearity is protected
+class NLLSSolverLMForTest : public NLLSSolverLM {
+public:
+  using NLLSSolverLM::NLLSSolverLM;
+  void linearity(std::ostream& Os) { print_state_linearity(Os); }
+};
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(state_printing)
+{
+  Array<double, 1> x0(2); x0 = 1.0, 1.0;
+  boost::shared_ptr<BrownNLLSProblem> nlls(new BrownNLLSProblem);
+  nlls->parameters(x0);
+  NLLSSolverLMForTest solver(nlls, 100, opt, dx_tol_abs, dx_tol_rel,
+                             g_tol_abs, g_tol_rel, verbose);
+  BOOST_CHECK_EQUAL(solver.print_to_string(), "NLLSSolverLM");
+  solver.solve();
+  // One recorded set of algorithm parameters per accepted step
+  BOOST_CHECK_EQUAL((int) solver.algorithm_parameters().size(),
+                    solver.num_accepted_steps());
+  BOOST_CHECK(solver.num_accepted_steps() > 0);
+  std::ostringstream after;
+  solver.print_state(after);
+  BOOST_CHECK(after.str().find("after taking") != std::string::npos);
+  BOOST_CHECK(after.str().find("status:") != std::string::npos);
+  std::ostringstream lin;
+  solver.linearity(lin);
+  BOOST_CHECK(lin.str().find("step linearity params") != std::string::npos);
+  BOOST_CHECK(lin.str().find("rho (actual to predicted):") != std::string::npos);
+}
 
 BOOST_AUTO_TEST_SUITE_END()

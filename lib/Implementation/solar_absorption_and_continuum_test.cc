@@ -5,8 +5,11 @@
 #include "solar_doppler_shift_polynomial.h"
 #include "global_fixture.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
+#include "solar_doppler_shift_distance_velocity.h"
 #include "fp_exception.h"
 #include <iostream>
+#include <sstream>
 #include "default_constant.h"
 #include "old_constant.h"
 
@@ -15,6 +18,30 @@ using namespace boost::posix_time;
 using namespace boost::gregorian;
 using namespace blitz;
 using namespace units;
+
+namespace {
+// Constant spectra with the units given
+class ConstantAbsorption : public SolarAbsorptionSpectrum {
+public:
+  ConstantAbsorption(const Unit& U) : units(U) {}
+  virtual Spectrum solar_absorption_spectrum(const SpectralDomain& D) const
+  {
+    Array<double, 1> v(D.data().rows());
+    v = 0.5;
+    return Spectrum(D, SpectralRange(v, units));
+  }
+  Unit units;
+};
+class ConstantContinuum : public SolarContinuumSpectrum {
+public:
+  virtual Spectrum solar_continuum_spectrum(const SpectralDomain& D) const
+  {
+    Array<double, 1> v(D.data().rows());
+    v = 4.0;
+    return Spectrum(D, SpectralRange(v, Unit("ph / s / m^2 / micron")));
+  }
+};
+}
 
 BOOST_FIXTURE_TEST_SUITE(solar_absorption_and_continuum, GlobalFixture)
 
@@ -91,6 +118,57 @@ BOOST_AUTO_TEST_CASE(solspec_comparison)
     BOOST_CHECK_LT(rms_diff, max_rms_diff(spec));
 
   }
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(accessors_print_and_spectrum)
+{
+  boost::shared_ptr<SolarDopplerShift> doppler
+    (new SolarDopplerShiftDistanceVelocity
+     (DoubleWithUnit(2.0, OldConstant::AU),
+      DoubleWithUnit(0.0, OldConstant::AU / units::day)));
+  boost::shared_ptr<SolarAbsorptionSpectrum> sabs
+    (new ConstantAbsorption(units::dimensionless));
+  boost::shared_ptr<SolarContinuumSpectrum> scont(new ConstantContinuum);
+  SolarAbsorptionAndContinuum sol_mod(doppler, sabs, scont);
+  BOOST_CHECK(sol_mod.doppler_shift_ptr() == doppler);
+  BOOST_CHECK(sol_mod.absorption_spectrum_ptr() == sabs);
+  BOOST_CHECK(sol_mod.continuum_spectrum_ptr() == scont);
+  // The print(Os) hides SpectrumEffect::print(Os, bool) rather than
+  // overriding it (known, bug 79), so call it by name
+  std::ostringstream os;
+  sol_mod.SolarAbsorptionAndContinuum::print(os);
+  std::string pr = os.str();
+  BOOST_CHECK(pr.find("SolarAbsorptionAndContinuum:") == 0);
+  BOOST_CHECK(pr.find("SolarDopplerShiftDistanceVelocity") != std::string::npos);
+  BOOST_CHECK(pr.find("SolarAbsorptionSpectrum") != std::string::npos);
+  BOOST_CHECK(pr.find("SolarContinuumSpectrum") != std::string::npos);
+  BOOST_CHECK(check_snapshot("print", pr));
+  // 0.5 * 4 / 2^2 for the solar distance of 2 AU
+  Array<double, 1> wn(2);
+  wn = 13000.0, 13100.0;
+  Spectrum sp(sol_mod.solar_spectrum(SpectralDomain(wn, units::inv_cm)));
+  Array<double, 1> expect(2);
+  expect = 0.5;
+  BOOST_CHECK_MATRIX_CLOSE(sp.spectral_range().data(), expect);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(absorption_units)
+{
+  boost::shared_ptr<SolarDopplerShift> doppler
+    (new SolarDopplerShiftDistanceVelocity
+     (DoubleWithUnit(1.0, OldConstant::AU),
+      DoubleWithUnit(0.0, OldConstant::AU / units::day)));
+  boost::shared_ptr<SolarAbsorptionSpectrum> sabs
+    (new ConstantAbsorption(Unit("W")));
+  boost::shared_ptr<SolarContinuumSpectrum> scont(new ConstantContinuum);
+  SolarAbsorptionAndContinuum sol_mod(doppler, sabs, scont);
+  Array<double, 1> wn(2);
+  wn = 13000.0, 13100.0;
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (sol_mod.solar_spectrum(SpectralDomain(wn, units::inv_cm)),
+     "Absorption spectrum should be dimensionless.");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

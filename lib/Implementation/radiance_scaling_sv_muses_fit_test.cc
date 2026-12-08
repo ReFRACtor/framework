@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 
 #include "serialized_configuration_fixture.h"
 #include "radiance_scaling_sv_muses_fit.h"
@@ -91,6 +92,34 @@ BOOST_AUTO_TEST_CASE(serialization)
   blitz::Array<double, 1> rad_expect(radiance_data.shape());
   rad_expect = 0.5;
   BOOST_CHECK_MATRIX_CLOSE(radiance.data(), rad_expect);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(uncertainty)
+{
+  blitz::Array<double, 1> coeff(2);
+  coeff = 0.5, 0.0;
+  RadianceScalingSvMusesFit rs(coeff, DoubleWithUnit(765, "nm"), "ABand");
+  BOOST_CHECK_EQUAL(rs.sub_state_identifier(), "radiance_scaling_sv_muses_fit");
+  BOOST_CHECK(check_snapshot("sub_state_identifier", rs.sub_state_identifier()));
+  // Before any covariance is set, one zero
+  Array<double, 1> unc0(rs.radiance_scaling_coeff_uncertainty());
+  BOOST_CHECK_EQUAL(unc0.rows(), 1);
+  BOOST_CHECK_EQUAL(unc0(0), 0.0);
+  // The uncertainty is the square root of the diagonal, 0 if negative
+  StateVector sv;
+  sv.add_observer(rs);
+  Array<double, 1> x(2);
+  x = 0.5, 0.1;
+  Array<double, 2> cov(2, 2);
+  cov = 0.0;
+  cov(0, 0) = 4.0;
+  cov(1, 1) = -1.0;
+  sv.update_state(x, cov);
+  Array<double, 1> unc(rs.radiance_scaling_coeff_uncertainty());
+  BOOST_CHECK_EQUAL(unc.rows(), 2);
+  BOOST_CHECK_CLOSE(unc(0), 2.0, 1e-10);
+  BOOST_CHECK_EQUAL(unc(1), 0.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

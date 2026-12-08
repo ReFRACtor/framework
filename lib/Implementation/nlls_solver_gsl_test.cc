@@ -13,6 +13,11 @@
 #include <gsl_lsp.h>
 #include <gsl/gsl_vector.h>
 #include <gsl/gsl_matrix.h>
+#include "snapshot_test_support.h"
+#include <cstdio>
+#include <fstream>
+#include <sstream>
+#include <unistd.h>
 
 #include <bard_ml_problem.h>
 #include <meyer_ml_problem.h>
@@ -24,6 +29,40 @@
 
 using namespace FullPhysics;
 using namespace blitz;
+
+namespace {
+// Runs F with stdout (what the GSL solvers' verbose mode prints with
+// printf) going to a file and returns what it wrote.
+template<class F> std::string capture_stdout(F f)
+{
+  std::fflush(stdout);
+  char name[] = "/tmp/refractor_capture_XXXXXX";
+  int fd = mkstemp(name);
+  int saved = dup(1);
+  dup2(fd, 1);
+  f();
+  std::fflush(stdout);
+  dup2(saved, 1);
+  close(saved);
+  close(fd);
+  std::ifstream in(name);
+  std::stringstream ss;
+  ss << in.rdbuf();
+  std::remove(name);
+  return ss.str();
+}
+}
+
+// These are declared only for the Lua registration
+boost::shared_ptr<IterativeSolver> nlls_solver_gsl_create
+(const boost::shared_ptr<CostFunc>& NLLS, int max_cost_function_calls,
+ double dx_tol_abs, double dx_tol_rel, double g_tol, bool vrbs);
+boost::shared_ptr<IterativeSolver> nlls_solver_gsl_lmder_create
+(const boost::shared_ptr<CostFunc>& NLLS, int max_cost_function_calls,
+ double dx_tol_abs, double dx_tol_rel, double g_tol, bool vrbs);
+boost::shared_ptr<IterativeSolver> nlls_solver_gsl_lmsder_create
+(const boost::shared_ptr<CostFunc>& NLLS, int max_cost_function_calls,
+ double dx_tol_abs, double dx_tol_rel, double g_tol, bool vrbs);
 
 BOOST_FIXTURE_TEST_SUITE(nlls_solver_gsl, GlobalFixture)
 
@@ -786,6 +825,45 @@ BOOST_AUTO_TEST_CASE(gsl_lsp_fdf)
   gsl_vector_free(gx);
   gsl_vector_free(gf);
   gsl_matrix_free(gj);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(create_functions)
+{
+  // The three flavours of GSL solver, made the way the Lua registration
+  // does, all find the Brown minimum
+  typedef boost::shared_ptr<IterativeSolver> (*creator)
+    (const boost::shared_ptr<CostFunc>&, int, double, double, double, bool);
+  creator c[3] = { nlls_solver_gsl_create, nlls_solver_gsl_lmder_create,
+                   nlls_solver_gsl_lmsder_create };
+  const char* name[3] = { "NLLSSolverGSL", "NLLSSolverGSLLMDER",
+                          "NLLSSolverGSLLMSDER" };
+  for(int k = 0; k < 3; ++k) {
+    Array<double, 1> x0(2); x0 = 1.0, 1.0;
+    boost::shared_ptr<BrownNLLSProblem> nlls(new BrownNLLSProblem);
+    nlls->parameters(x0);
+    boost::shared_ptr<IterativeSolver> solver =
+      c[k](nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, false);
+    BOOST_CHECK_EQUAL(solver->print_to_string(), name[k]);
+    solver->solve();
+    BOOST_CHECK_EQUAL((int) solver->status(), (int) NLLSSolverGSL::SUCCESS);
+    BOOST_CHECK_CLOSE(nlls->parameters()(0), 1.0e6, 0.01);
+    BOOST_CHECK_CLOSE(nlls->parameters()(1), 2.0e-6, 0.01);
+    BOOST_CHECK(nlls->cost() < 1e-7);
+  }
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(verbose_print_state)
+{
+  Array<double, 1> x0(2); x0 = 1.0, 1.0;
+  boost::shared_ptr<BrownNLLSProblem> nlls(new BrownNLLSProblem);
+  nlls->parameters(x0);
+  NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, true);
+  std::string out = capture_stdout([&]() { solver.solve(); });
+  BOOST_CHECK(out.find("Solver 'lmsder';  iter =") != std::string::npos);
+  BOOST_CHECK(out.find("Where x is") != std::string::npos);
+  BOOST_CHECK(out.find("The gradient g(x) is") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -1,5 +1,6 @@
 #include "temperature_level.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 #include "expected_failure_support.h"
 #include "pressure_sigma.h"
 #include "met_data_fixture.h"
@@ -133,6 +134,43 @@ BOOST_AUTO_TEST_CASE(pressure_and_temperature_updated_together)
   sv.update_state(x);
   BOOST_CHECK_CLOSE(tl->temperature(AutoDerivativeWithUnit<double>(900, units::Pa)).value.value(), 225.0, 1e-10);
   BOOST_CHECK_CLOSE(tl->temperature(AutoDerivativeWithUnit<double>(1200, units::Pa)).value.value(), 250.0, 1e-10);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(profiles_and_identifier)
+{
+  TemperatureLevelTest temp_test(pressure);
+  const TemperatureLevel& tl = *temp_test.temp_lev;
+  BOOST_CHECK(check_snapshot("sub_state_identifier", tl.sub_state_identifier()));
+  BOOST_CHECK_MATRIX_CLOSE(tl.temperature_profile(), temp_test.test_temp);
+  BOOST_CHECK_MATRIX_CLOSE(tl.pressure_profile(),
+       pressure->pressure_grid(Pressure::NATIVE_ORDER).value.value());
+  ArrayWithUnit<double, 1> ipl = tl.important_pressure_level();
+  BOOST_CHECK(ipl.units == units::Pa);
+  BOOST_CHECK_MATRIX_CLOSE(ipl.value, tl.pressure_profile());
+  REFRACTOR_CHECK_SNAPSHOT("important_pressure_level", ipl.value);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(grid_checks)
+{
+  // The temperature levels have to match the pressure levels
+  Array<double, 1> a(3), b(3), t2(2), t1(1), a1(1), b1(1);
+  a = 0; b = 0.3, 0.6, 1.0;
+  t2 = 200, 250;
+  boost::shared_ptr<PressureSigma> p(new PressureSigma(a, b, 1000));
+  TemperatureLevel tl(t2, p);
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (tl.temperature(AutoDerivativeWithUnit<double>(450, units::Pa)),
+     "Size of pressure grid: 3 != size of temperature levels: 2");
+  // and there have to be two of them
+  a1 = 0; b1 = 1.0;
+  t1 = 200;
+  boost::shared_ptr<PressureSigma> p1(new PressureSigma(a1, b1, 1000));
+  TemperatureLevel tl1(t1, p1);
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (tl1.temperature(AutoDerivativeWithUnit<double>(450, units::Pa)),
+     "Must have at least 2 pressure level");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

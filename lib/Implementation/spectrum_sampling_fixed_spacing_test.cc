@@ -39,4 +39,16 @@ BOOST_AUTO_TEST_CASE(basic)
   }
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(unit_check)
+{
+  blitz::Array<double, 1> spec_spac_val(3);
+  spec_spac_val = 0.01;
+  SpectrumSamplingFixedSpacing ssamp(ArrayWithUnit<double, 1>(spec_spac_val, units::inv_cm));
+  // The edge extension has to be a wave quantity as the low res grid
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (ssamp.spectral_domain(0, lowres_grid(0), DoubleWithUnit(1.0, units::K)),
+     "are not commensurate with ils half width units:");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

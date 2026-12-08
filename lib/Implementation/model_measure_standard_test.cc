@@ -1,6 +1,7 @@
 #include "model_measure_standard.h"
 #include "model_measure_test_double.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -311,6 +312,25 @@ BOOST_AUTO_TEST_CASE(print)
 {
   ModelMeasureStandardForTest mm(fm1(), obs1(), sv);
   BOOST_CHECK_EQUAL(mm.print_to_string(), "ModelMeasureStandard");
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(test_double_accessors)
+{
+  // The test doubles' own functions, which the other cases don't reach
+  sv->update_state(x);
+  BOOST_CHECK_MATRIX_CLOSE(state->sub_state_vector_values().value(), x);
+  std::ostringstream os;
+  state->print(os);
+  BOOST_CHECK_EQUAL(os.str(), "TestModelState");
+  boost::shared_ptr<TestLinearForwardModel> f = fm1();
+  f->setup_grid();
+  BOOST_CHECK(f->spectral_domain_type_preference() ==
+              SpectralDomain::PREFER_WAVENUMBER);
+  BOOST_CHECK_EQUAL(f->print_to_string(), "TestLinearForwardModel");
+  std::ostringstream os2;
+  obs1()->print(os2);
+  BOOST_CHECK_EQUAL(os2.str(), "TestObservation");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

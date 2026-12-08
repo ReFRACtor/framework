@@ -1,0 +1,8 @@
+string
+SolarAbsorptionAndContinuum:
+  SolarDopplerShiftDistanceVelocity
+    Solar distance: 2 AU
+    Doppler shift:  0
+    Apply Doppler:  true
+  SolarAbsorptionSpectrum
+  SolarContinuumSpectrum

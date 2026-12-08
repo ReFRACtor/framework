@@ -8,6 +8,15 @@
 
 using namespace FullPhysics;
 using namespace blitz;
+
+namespace {
+// initialize_with_jacobians is protected
+class OpticalPropertiesWrtRtForTest : public OpticalPropertiesWrtRt {
+public:
+  using OpticalPropertiesWrtRt::initialize_with_jacobians;
+  void mark_initialized() { initialized = true; }
+};
+}
 BOOST_FIXTURE_TEST_SUITE(optical_properties, AtmosphereFixture)
 
 BOOST_AUTO_TEST_CASE(sv_basis_jacobian)
@@ -102,6 +111,48 @@ BOOST_AUTO_TEST_CASE(rt_basis_jacobian)
     BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_expt_2.value(), tot_pf_calc_2.value(), 1e-10);
     BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_expt_2.jacobian(), tot_pf_calc_2.jacobian(), 1e-10);
 
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(rt_basis_checks)
+{
+  const int nlay = 3;
+  ArrayAd<double, 1> ray(nlay, 0);
+  ray.value() = 0.1;
+  ArrayAd<double, 2> gas(nlay, 1, 0), aer_ext(nlay, 1, 0), aer_sca(nlay, 1, 0);
+  gas.value() = 0.2;
+  aer_ext.value() = 0.3;
+  aer_sca.value() = 0.25;
+  std::vector<ArrayAd<double, 3> > pf;
+  pf.push_back(ArrayAd<double, 3>(3, nlay, 1, 0));
+  pf[0].value() = 1.0;
+  boost::shared_ptr<AerosolPhaseFunctionHelper> helper =
+    boost::make_shared<AerosolPhaseFunctionPassThruHelper>(pf);
+  // Rayleigh with a jacobian of 2 variables and gas with 4: they all
+  // have to have the same number
+  ArrayAd<double, 1> ray2(nlay, 2);
+  ray2.value() = 0.1;
+  ray2.jacobian() = 1.0;
+  ArrayAd<double, 2> gas4(nlay, 1, 4);
+  gas4.value() = 0.2;
+  gas4.jacobian() = 1.0;
+  OpticalPropertiesWrtRtForTest bad;
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (bad.initialize_with_jacobians(ray2, gas4, aer_ext, aer_sca, helper),
+     "rayleigh_od (2), gas_od(4) and aerosol_ext_od (0)  all need to have the same size jacobian (4) if they are not constant");
+  // Phase function moments that depend on the state are not handled
+  std::vector<ArrayAd<double, 3> > pf_jac;
+  pf_jac.push_back(ArrayAd<double, 3>(3, nlay, 1, 2));
+  pf_jac[0].value() = 1.0;
+  pf_jac[0].jacobian() = 1.0;
+  boost::shared_ptr<AerosolPhaseFunctionHelper> helper_jac =
+    boost::make_shared<AerosolPhaseFunctionPassThruHelper>(pf_jac);
+  OpticalPropertiesWrtRtForTest op;
+  op.initialize_with_jacobians(ray, gas, aer_ext, aer_sca, helper_jac);
+  op.mark_initialized();
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (op.aerosol_phase_function_moments_per_particle(),
+     "Phase function moments with a jacobian component are not handled at this time");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

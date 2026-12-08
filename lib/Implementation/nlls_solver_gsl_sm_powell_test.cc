@@ -318,4 +318,11 @@ BOOST_AUTO_TEST_CASE(powell_gsl_sm__ddogleg_more_svd)
 }
 
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(print)
+{
+  PowellNLLSProblem nlls;
+  BOOST_CHECK_EQUAL(nlls.print_to_string(), "PowellNLLSProblem");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

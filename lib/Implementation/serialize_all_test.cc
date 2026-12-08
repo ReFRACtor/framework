@@ -2,6 +2,7 @@
 // the table in serialize_all_instances.h (plan FT3 (a) and (b)).
 #include "serialize_all_instances.h"
 #include "expected_failure_support.h"
+#include "pressure.h"
 #include <chrono>
 #include <iostream>
 #include <regex>
@@ -265,5 +266,25 @@ BOOST_FIXTURE_TEST_SUITE(serialize_all_rt_interface, GlobalFixture)
 BOOST_AUTO_TEST_CASE(round_trip) { round_trip_area("rt_interface"); }
 // Origin: plan FT3(b)
 BOOST_AUTO_TEST_CASE(print) { print_area("rt_interface"); }
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(lookup_errors)
+{
+  const std::string f = "lambertian_example_config.bin.gz";
+  CHECK_THROW_EXCEPTION_CONTAINS(serialize_instance("NoSuchClass"),
+                                 "No serialize_instances entry NoSuchClass");
+  CHECK_THROW_EXCEPTION_CONTAINS(archive_class_names("no_such_dir/no_such_file.bin.gz"),
+                                 "Can't open ");
+  // A fixture file that isn't there, and one object that isn't there
+  CHECK_THROW_EXCEPTION_CONTAINS(fixture_object<GenericObject>(f, "no_such_key"),
+                                 "Fixture " + f + " has no object no_such_key of the expected type");
+  CHECK_THROW_EXCEPTION_CONTAINS(fixture_find<GenericObject>(f, "NoSuchClass"),
+                                 "Fixture " + f + " has no object of class NoSuchClass");
+  // The class is there but of another type
+  CHECK_THROW_EXCEPTION_CONTAINS(fixture_find<Pressure>(f, "GroundLambertian"),
+                                 "isn't of the expected type");
+  CHECK_THROW_EXCEPTION_CONTAINS(checked_cast<Pressure>(boost::shared_ptr<GenericObject>(), "Thing"),
+                                 "Thing is not of the expected type");
+}
 
 BOOST_AUTO_TEST_SUITE_END()

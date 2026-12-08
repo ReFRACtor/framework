@@ -71,4 +71,18 @@ BOOST_AUTO_TEST_CASE(basic_test)
                     spectral_domain(0, dummy, dummy2).wavenumber())), 0.0);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(subobjects)
+{
+  Array<double, 1> g(3);
+  g = 10.0, 11.0, 12.0;
+  SpectralDomain dom(g, units::inv_cm);
+  boost::shared_ptr<SpectrumSampling>
+    interpolated_spec(new SimpleFixedSpectrumSampling(31.8, 34.5, 0.05));
+  NonuniformSpectrumSampling s(dom, interpolated_spec);
+  std::vector<boost::shared_ptr<GenericObject> > sub = s.subobject_list();
+  BOOST_CHECK_EQUAL((int) sub.size(), 1);
+  BOOST_CHECK(sub[0] == interpolated_spec);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

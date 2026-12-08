@@ -1,0 +1,5 @@
+string
+SolarDopplerShiftDistanceVelocity
+  Solar distance: 1.00603 AU
+  Doppler shift:  -1.61071e-06
+  Apply Doppler:  true

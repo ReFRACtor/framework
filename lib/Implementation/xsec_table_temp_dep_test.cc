@@ -61,4 +61,32 @@ BOOST_AUTO_TEST_CASE(serialization)
     check_xsec_temp_dep(xsec_reconstructed, test_data_dir() + "expected/cross_section/o3_xsec_interp_value.dat");
 }
 
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(od_checks)
+{
+    Array<double, 1> grid(3);
+    grid = 300.0, 310.0, 320.0;
+    Array<double, 2> vals2(3, 2), vals3(3, 3);
+    vals2 = 1e-20;
+    vals3 = 1e-20;
+    ArrayWithUnit<double, 1> sgrid(grid, Unit("nm"));
+    XSecTableTempDep two_col(sgrid, ArrayWithUnit<double, 2>(vals2, Unit("cm^2")), 1.0);
+    XSecTableTempDep three_col(sgrid, ArrayWithUnit<double, 2>(vals3, Unit("cm^2")), 1.0);
+    DoubleWithUnit pt(305.0, Unit("nm"));
+    ArrayAdWithUnit<double, 1> dens(ArrayAd<double, 1>(3, 0), Unit("m^-2"));
+    dens.value.value() = 1e20, 2e20, 3e20;
+    ArrayAdWithUnit<double, 1> temp(ArrayAd<double, 1>(3, 0), units::K);
+    temp.value.value() = 280.0, 270.0, 260.0;
+    // A coefficient is needed for the temperature (two in the table
+    // are one coefficient)
+    CHECK_THROW_EXCEPTION_CONTAINS
+        (two_col.optical_depth_each_layer_unweighted(pt, dens, temp),
+         "Only 1 cross section coefficients returned, need at least 2");
+    // Temperatures are in K
+    ArrayAdWithUnit<double, 1> temp_pa(temp.value, units::Pa);
+    CHECK_THROW_EXCEPTION_CONTAINS
+        (three_col.optical_depth_each_layer_unweighted(pt, dens, temp_pa),
+         "Expected temperature levels to be in units of K instead of");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

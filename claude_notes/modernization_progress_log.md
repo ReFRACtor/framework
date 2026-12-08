@@ -173,6 +173,7 @@ undecided, yes, no, not applicable.
 | 161 | `IlsGrating::apply_ils` (the `ArrayAd` form) with no variables at all aborts in Debug: `integrate()` slices an empty Jacobian. `AerosolOptical::pf_mom(wn, ArrayAd frac)` with a constant `frac_aer` aborts the same way | none | FT9 step 4f, 2026-12-08 (an opus sub-agent, while fixing) | open (F0 step 9) | | undecided |
 | 162 | The cache keys of `OpticalPropertiesImpBase` are shared between `aerosol_phase_function_moments_per_particle`, the aerosol portion and the total: calling the first directly with new sizes can make the next portion call with those sizes return a stale portion (bug 142's neighbour) | none | FT9 step 4f, 2026-12-08 (an opus sub-agent, while fixing) | open (F0 step 9) | | undecided |
 | 163 | Double bounds that exclude a value that may be valid (`range_check` excludes the maximum): `refractive_index.cc:30,69` rejects an interpolation value of exactly 1 (the layer top); `solar_doppler_shift_polynomial.cc:127` rejects latitude 90 (the north pole); the RT drivers reject sza and zenith 90 and azimuth 360; `chisq_convergence`'s dropf rejects 1. To look at, not changed | none | FT9 step 4f, 2026-12-08 (an opus sub-agent, while fixing) | open (F0 step 9) | | undecided |
+| 164 | `OutputHdfIterationHelper::add_iteration` (`output_hdf_iteration.cc:48,53`), when a later iteration's array is smaller than the first, builds `RectDomain<D-1>(lower, dt.shape())`; a `RectDomain`'s upper bound is inclusive, so the destination is one larger in each dimension: a 2x3 iteration then a 1x2 one aborts in Debug ("Incompatible shapes (2,3) (1,2)") | the test covers only growing iterations (`output_hdf_iteration_test.cc`, case `bigger_iterations`, comment) | FT9 step 4c, 2026-12-08, a sonnet sub-agent | open (F0 step 9; Heritage) | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1439,4 +1440,12 @@ caller (dead code: for F1 step 2b's list). Heritage: `ConnorSolverMAP` (a full s
 get a triggering test (or were already tested by 4f); the rest are plain index `range_check`s, need a crafted
 HDF file, or can't be reached (failures of `gethostname`, GSL's FFT, checks an earlier check guards). No new bug.
 `ninja unit_test` 270 of 270, skips as expected.
+
+## 2026-12-08: FT9 steps 4c and 4g, lib/Implementation m to z
+
+A sonnet sub-agent. **4c**: 70 of 78 functions called and checked; 8 skipped (bug 164's branch, four comparison
+lambdas behind known bugs or the full tables, two constructors only `clone()` calls). Heritage `OutputHdf`,
+`OutputHdfIteration`, `SolverIterationLog` tested. 6 new test files. **4g**: 40 error sites tested (3 already by
+4f); 7 can't be reached (an earlier check fires first, a value that can't be negative, a type that can't hold
+the bad shape). Bug 164. `ninja unit_test` 277 of 277, skips as expected; touched suites pass with both tables.
 

@@ -123,4 +123,36 @@ BOOST_AUTO_TEST_CASE(oco_method)
   BOOST_CHECK_MATRIX_CLOSE(lay_expected, lay_values.value());
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(layer_midpoint)
+{
+  Array<AutoDerivative<double>, 1> press_grid( atm->pressure_ptr()->pressure_grid().value.to_array() );
+  Array<AutoDerivative<double>, 1> temp_grid(press_grid.rows());
+  for(int i = 0; i < temp_grid.rows(); ++i)
+    temp_grid(i) = 
+      atm->temperature_ptr()->temperature(AutoDerivativeWithUnit<double>(press_grid(i), units::Pa)).convert(units::K).value;
+  SimpleRefractiveIndex refr_index(0.000288, press_grid, temp_grid);
+  // One layer at a time gives the same as all layers together
+  ArrayAd<double, 1> lay_values(refr_index.layer_midpoint_values());
+  for(int i = 0; i < refr_index.number_layer(); ++i)
+    BOOST_CHECK_CLOSE(refr_index.at_layer_midpoint(i).value(),
+                      lay_values.value()(i), 1e-10);
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(size_checks)
+{
+  Array<AutoDerivative<double>, 1> p(3), t(2), c(3), h(3);
+  p = 1e5, 5e4, 1e4;
+  t = 280, 270;
+  c = 380e-6;
+  h = 1e-3;
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (SimpleRefractiveIndex(0.000288, p, t),
+     "Number of pressure layers 3 does not match number of temperature layers 2");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (OcoRefractiveIndex(0.757, p, t, c, h),
+     "Number of pressure layers 3 and number of temperature layers 2 and number of CO2 layers 3 and number of H2O layers 3 must all be the same size.");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

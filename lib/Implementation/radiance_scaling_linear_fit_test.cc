@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 
 #include "serialized_configuration_fixture.h"
 #include "radiance_scaling_linear_fit.h"
@@ -101,5 +102,17 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK(max(abs(rad_diff)) < 1.5e5);
 }
 
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(uncertainty)
+{
+  DoubleWithUnit band_ref(DoubleWithUnit(0.77, "micron").convert_wave(units::inv_cm));
+  SpectralRange spec_meas = config_level_1b->radiance(0);
+  RadianceScalingLinearFit rs_corr(spec_meas, band_ref, "A-Band", true);
+  // The coefficients of a linear fit are not retrieved, so no uncertainty
+  Array<double, 1> unc(rs_corr.radiance_scaling_coeff_uncertainty());
+  BOOST_CHECK_EQUAL(unc.rows(), 2);
+  BOOST_CHECK_EQUAL(sum(abs(unc)), 0.0);
+}
 
 BOOST_AUTO_TEST_SUITE_END()

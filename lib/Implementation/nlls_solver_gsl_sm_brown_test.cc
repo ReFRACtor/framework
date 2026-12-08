@@ -2,10 +2,37 @@
 #include <unit_test_support.h>
 #include <fp_exception.h>
 #include <nlls_solver_gsl_sm.h>
+#include <cstdio>
+#include <fstream>
+#include <sstream>
+#include <unistd.h>
 
 
 using namespace FullPhysics;
 using namespace blitz;
+
+namespace {
+// Runs F with stdout (what the GSL solvers' verbose mode prints with
+// printf) going to a file and returns what it wrote.
+template<class F> std::string capture_stdout(F f)
+{
+  std::fflush(stdout);
+  char name[] = "/tmp/refractor_capture_XXXXXX";
+  int fd = mkstemp(name);
+  int saved = dup(1);
+  dup2(fd, 1);
+  f();
+  std::fflush(stdout);
+  dup2(saved, 1);
+  close(saved);
+  close(fd);
+  std::ifstream in(name);
+  std::stringstream ss;
+  ss << in.rdbuf();
+  std::remove(name);
+  return ss.str();
+}
+}
 
 BOOST_FIXTURE_TEST_SUITE(nlls_solver_gsl_sm_brown, GlobalFixture)
 
@@ -323,6 +350,20 @@ BOOST_AUTO_TEST_CASE(print)
 {
   BrownNLLSProblem nlls;
   BOOST_CHECK_EQUAL(nlls.print_to_string(), "BrownNLLSProblem");
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(verbose_print_state)
+{
+  Array<double, 1> x0(2); x0 = 1.0, 1.0;
+  boost::shared_ptr<BrownNLLSProblem> nlls(new BrownNLLSProblem);
+  nlls->parameters(x0);
+  NLLSSolverGSLSM solver(nlls, 100, gsl_multifit_nlinear_default_parameters(),
+                         1.0e-6, 6.0555e-06, 0.0, true);
+  std::string out = capture_stdout([&]() { solver.solve(); });
+  BOOST_CHECK(out.find("Solver 'trust-region/levenberg-marquardt';  iter =")
+              != std::string::npos);
+  BOOST_CHECK(out.find("Where x is") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

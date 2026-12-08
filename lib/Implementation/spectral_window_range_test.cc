@@ -3,6 +3,8 @@
 #include <boost/foreach.hpp>
 #include "hdf_file.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
+#include "sample_grid_spectral_domain.h"
 #include "serialized_configuration_fixture.h"
 
 using namespace FullPhysics;
@@ -311,6 +313,77 @@ BOOST_AUTO_TEST_CASE(range_array_setter)
   narrower(0, 0, 1) = 0.77;
   swin_mask.range_array(ArrayWithUnit<double, 3>(narrower, Unit("um")));
   BOOST_CHECK_CLOSE(swin_mask.range_array().value(0, 0, 1), 0.77, 1e-12);
+}
+
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(dispersion_and_masks)
+{
+  // Ranges in sample index, converted through the dispersion
+  Array<double, 3> idx_ranges(1, 1, 2);
+  idx_ranges = 0.0, 2000.0;
+  SpectralWindowRange swin(ArrayWithUnit<double, 3>(idx_ranges, units::sample_index));
+  BOOST_CHECK_EQUAL((int) swin.dispersion().size(), 0);
+  std::vector<boost::shared_ptr<SampleGrid> > disp;
+  disp.push_back(boost::make_shared<SampleGridSpectralDomain>
+                 (config_instrument->pixel_spectral_domain(0), "A-Band"));
+  swin.dispersion(disp);
+  BOOST_CHECK_EQUAL((int) swin.dispersion().size(), 1);
+  BOOST_CHECK(swin.dispersion()[0] == disp[0]);
+  // The sample index is held inside the grid
+  SpectralBound sb = swin.spectral_bound();
+  double n = config_instrument->pixel_spectral_domain(0).data().rows();
+  BOOST_CHECK_CLOSE(sb.lower_bound(0, units::inv_cm).value,
+                    std::min(config_instrument->pixel_spectral_domain(0).wavenumber()(0),
+                             config_instrument->pixel_spectral_domain(0).wavenumber()((int) n - 1)),
+                    1e-8);
+  REFRACTOR_CHECK_SNAPSHOT("lower_bound", sb.lower_bound(0, units::inv_cm).value);
+  REFRACTOR_CHECK_SNAPSHOT("upper_bound", sb.upper_bound(0, units::inv_cm).value);
+  BOOST_CHECK_EQUAL(swin.range_array().value.rows(), 1);
+  // The mask given is the mask returned
+  Array<bool, 1> mask(5);
+  mask = true, false, false, true, false;
+  swin.bad_sample_mask(mask, 0);
+  BOOST_CHECK(all(swin.bad_sample_mask(0) == mask));
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(constructor_and_mask_checks)
+{
+  Array<double, 3> win_ranges(3, 1, 2), bad(3, 1, 1);
+  win_ranges =
+    0.755, 0.785,
+    1.58, 1.65,
+    2.03, 2.09;
+  bad = 0.755, 1.58, 2.03;
+  ArrayWithUnit<double, 3> good(win_ranges, Unit("um")), baddepth(bad, Unit("um"));
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralWindowRange swin(baddepth),
+                                 "Microwindow_ranges needs to have a depth of 2");
+  Array<bool, 2> mask2(2, 10);
+  mask2 = false;
+  Array<bool, 2> mask3(3, 10);
+  mask3 = false;
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralWindowRange swin(baddepth, mask3),
+                                 "Found depth of 1");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (SpectralWindowRange swin(good, mask2),
+     "Number of channels in bad sample mask: 2 must match the number in the spectral window ranges: 3");
+  std::vector<Array<bool, 1> > vmask2(2, Array<bool, 1>(10)), vmask3(3, Array<bool, 1>(10));
+  CHECK_THROW_EXCEPTION_CONTAINS(SpectralWindowRange swin(baddepth, vmask3),
+                                 "Found depth of 1");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (SpectralWindowRange swin(good, vmask2),
+     "Number of channels in bad sample mask: 2 must match the number in the spectral window ranges: 3");
+  // The mask of a channel that doesn't exist
+  SpectralWindowRange swin(good, mask3);
+  CHECK_THROW_EXCEPTION_CONTAINS(swin.bad_sample_mask(3),
+                                 "Bad sensor index 3, out of range of bad sample mask size: 3");
+  CHECK_THROW_EXCEPTION_CONTAINS(swin.bad_sample_mask(mask3(0, Range::all()), -1),
+                                 "Bad sensor index -1, out of range of bad sample mask size: 3");
+  SpectralWindowRange swin_nomask(good);
+  CHECK_THROW_EXCEPTION_CONTAINS(swin_nomask.bad_sample_mask(0),
+                                 "Bad sensor index 0, out of range of bad sample mask size: 0");
+  CHECK_THROW_EXCEPTION_CONTAINS(swin_nomask.bad_sample_mask(mask3(0, Range::all()), -2),
+                                 "Bad sensor index -2, out of range of the number of spectrometers: 3");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

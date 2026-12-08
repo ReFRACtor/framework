@@ -156,4 +156,20 @@ BOOST_AUTO_TEST_CASE(residual_jacobian)
 }
 
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(accessors)
+{
+  Array<double, 1> msrmnt(2), cov(2), mdl(2);
+  Array<double, 2> jac(2, 3);
+  msrmnt = 1, 2;
+  cov = 1, 1;
+  mdl = 1, 2;
+  jac = 1;
+  boost::shared_ptr<MaxLikelihoodTest> mlt =
+    boost::make_shared<MaxLikelihoodTest>(msrmnt, cov, mdl, jac);
+  NLLSMaxLikelihood nlls_ml(mlt);
+  BOOST_CHECK(nlls_ml.max_likelihood() == mlt);
+  BOOST_CHECK_EQUAL(nlls_ml.print_to_string(), "NLLSMaxLikelihood");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

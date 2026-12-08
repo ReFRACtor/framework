@@ -340,180 +340,180 @@ before writing a test for one (step 6). The untaken branches inside called funct
 - 19 (1): `LogTiming::print` — done
 
 ## `lib/Implementation/model_measure_bard.cc`
-- 48 (4): `ModelMeasureBard::model_jacobian_eval`
+- 48 (4): `ModelMeasureBard::model_jacobian_eval` — done
 
 ## `lib/Implementation/model_measure_bard.h`
-- 31 (2): `ModelMeasureBard::print`
+- 31 (2): `ModelMeasureBard::print` — done
 
 ## `lib/Implementation/model_measure_meyer.cc`
-- 47 (4): `ModelMeasureMeyer::model_jacobian_eval`
+- 47 (4): `ModelMeasureMeyer::model_jacobian_eval` — done
 
 ## `lib/Implementation/model_measure_meyer.h`
-- 31 (2): `ModelMeasureMeyer::print`
+- 31 (2): `ModelMeasureMeyer::print` — done
 
 ## `lib/Implementation/model_measure_test_double.h`
-- 31 (1): `TestModelState::sub_state_vector_values`
-- 32 (1): `TestModelState::print`
-- 55 (1): `TestLinearForwardModel::setup_grid`
-- 59 (2): `TestLinearForwardModel::spectral_domain_type_preference`
-- 79 (2): `TestLinearForwardModel::print`
-- 131 (1): `TestObservation::print`
+- 31 (1): `TestModelState::sub_state_vector_values` — done
+- 32 (1): `TestModelState::print` — done
+- 55 (1): `TestLinearForwardModel::setup_grid` — done
+- 59 (2): `TestLinearForwardModel::spectral_domain_type_preference` — done
+- 79 (2): `TestLinearForwardModel::print` — done
+- 131 (1): `TestObservation::print` — done
 
 ## `lib/Implementation/nlls_max_likelihood.h`
-- 87 (2): `NLLSMaxLikelihood::max_likelihood`
+- 87 (2): `NLLSMaxLikelihood::max_likelihood` — done
 
 ## `lib/Implementation/nlls_problem_scaled.cc`
-- 78 (9): `NLLSProblemScaled::jacobian`
-- 100 (6): `NLLSProblemScaled::scale_parameters`
+- 78 (9): `NLLSProblemScaled::jacobian` — done
+- 100 (6): `NLLSProblemScaled::scale_parameters` — done
 
 ## `lib/Implementation/nlls_problem_scaled.h`
-- 45 (2): `NLLSProblemScaled::residual_size`
-- 104 (2): `NLLSProblemScaled::nlls_problem`
+- 45 (2): `NLLSProblemScaled::residual_size` — done
+- 104 (2): `NLLSProblemScaled::nlls_problem` — done
 
 ## `lib/Implementation/nlls_solver_gsl.cc`
-- 25 (4): `nlls_solver_gsl_create`
-- 47 (10): `print_state`
+- 25 (4): `nlls_solver_gsl_create` — done
+- 47 (10): `print_state` — done
 
 ## `lib/Implementation/nlls_solver_gsl_lmder.cc`
-- 19 (4): `nlls_solver_gsl_lmder_create`
+- 19 (4): `nlls_solver_gsl_lmder_create` — done
 
 ## `lib/Implementation/nlls_solver_gsl_lmder.h`
-- 47 (2): `NLLSSolverGSLLMDER::get_gsl_multifit_fdfsolver`
+- 47 (2): `NLLSSolverGSLLMDER::get_gsl_multifit_fdfsolver` — done
 
 ## `lib/Implementation/nlls_solver_gsl_lmsder.cc`
-- 19 (4): `nlls_solver_gsl_lmsder_create`
+- 19 (4): `nlls_solver_gsl_lmsder_create` — done
 
 ## `lib/Implementation/nlls_solver_gsl_lmsder.h`
-- 44 (2): `NLLSSolverGSLLMSDER::get_gsl_multifit_fdfsolver`
+- 44 (2): `NLLSSolverGSLLMSDER::get_gsl_multifit_fdfsolver` — done
 
 ## `lib/Implementation/nlls_solver_gsl_sm.cc`
-- 29 (8): `print_state`
+- 29 (8): `print_state` — done
 
 ## `lib/Implementation/nlls_solver_lm.cc`
-- 243 (20): `NLLSSolverLM::print_state`
-- 272 (8): `NLLSSolverLM::print_state_linearity`
+- 243 (20): `NLLSSolverLM::print_state` — done
+- 272 (8): `NLLSSolverLM::print_state_linearity` — done
 
 ## `lib/Implementation/nlls_solver_lm.h`
-- 179 (2): `NLLSSolverLM::algorithm_parameters`
-- 200 (2): `NLLSSolverLM::print`
+- 179 (2): `NLLSSolverLM::algorithm_parameters` — done
+- 200 (2): `NLLSSolverLM::print` — done
 
 ## `lib/Implementation/nonuniform_spectrum_sampling.h`
-- 55 (5): `NonuniformSpectrumSampling::subobject_list`
+- 55 (5): `NonuniformSpectrumSampling::subobject_list` — done
 
 ## `lib/Implementation/output_hdf.cc` [H]
-- 13 (6): `OutputHdf::OutputHdf`
-- 182 (5): `void OutputHdf::write_data_t<std::__cxx11::basic_string<char, std::char_traits<char>, std:`
+- 13 (6): `OutputHdf::OutputHdf` — done
+- 182 (5): `void OutputHdf::write_data_t<std::__cxx11::basic_string<char, std::char_traits<char>, std:` — done
 
 ## `lib/Implementation/output_hdf.h` [H]
-- 53 (1): `OutputHdf::print`
+- 53 (1): `OutputHdf::print` — done
 
 ## `lib/Implementation/output_hdf_iteration.cc` [H]
-- 60 (2): `OutputHdfIterationHelper<std::__cxx11::basic_string<char, std::char_traits<char>, std::all`
-- 64 (2): `OutputHdfIterationHelper<std::__cxx11::basic_string<char, std::char_traits<char>, std::all`
+- 60 (2): `OutputHdfIterationHelper<std::__cxx11::basic_string<char, std::char_traits<char>, std::all` — skipped: bug BUGTBD-B1: a later, smaller iteration aborts in Debug (RectDomain upper bound); only growth is tested
+- 64 (2): `OutputHdfIterationHelper<std::__cxx11::basic_string<char, std::char_traits<char>, std::all` — skipped: bug BUGTBD-B1: a later, smaller iteration aborts in Debug (RectDomain upper bound); only growth is tested
 
 ## `lib/Implementation/output_hdf_iteration.h` [H]
-- 36 (1): `OutputHdfIteration::print`
-- 37 (2): `OutputHdfIteration::notify_update`
-- 40 (1): `OutputHdfIteration::end_because_of_error`
+- 36 (1): `OutputHdfIteration::print` — done
+- 37 (2): `OutputHdfIteration::notify_update` — done
+- 40 (1): `OutputHdfIteration::end_because_of_error` — done
 
 ## `lib/Implementation/powell_nlls_problem.h`
-- 20 (2): `PowellNLLSProblem::print`
+- 20 (2): `PowellNLLSProblem::print` — done
 
 ## `lib/Implementation/powell_singular_nlls_problem.h`
-- 20 (2): `PowellSingularNLLSProblem::print`
+- 20 (2): `PowellSingularNLLSProblem::print` — done
 
 ## `lib/Implementation/pressure_sigma.h`
-- 31 (2): `PressureSigma::surface_pressure_uncertainty`
-- 50 (1): `PressureSigma::sub_state_identifier[abi:cxx11]`
+- 31 (2): `PressureSigma::surface_pressure_uncertainty` — done
+- 50 (1): `PressureSigma::sub_state_identifier[abi:cxx11]` — done
 
 ## `lib/Implementation/pressure_with_cloud_handling.h`
-- 47 (5): `PressureWithCloudHandling::cloud_pressure_level`
-- 61 (2): `PressureWithCloudHandling::max_number_level`
+- 47 (5): `PressureWithCloudHandling::cloud_pressure_level` — done
+- 61 (2): `PressureWithCloudHandling::max_number_level` — done
 
 ## `lib/Implementation/radiance_scaling_linear_fit.h`
-- 51 (5): `RadianceScalingLinearFit::radiance_scaling_coeff_uncertainty`
+- 51 (5): `RadianceScalingLinearFit::radiance_scaling_coeff_uncertainty` — done
 
 ## `lib/Implementation/radiance_scaling_sv_muses_fit.h`
-- 40 (1): `RadianceScalingSvMusesFit::sub_state_identifier[abi:cxx11]`
-- 66 (10): `RadianceScalingSvMusesFit::radiance_scaling_coeff_uncertainty`
+- 40 (1): `RadianceScalingSvMusesFit::sub_state_identifier[abi:cxx11]` — done
+- 66 (10): `RadianceScalingSvMusesFit::radiance_scaling_coeff_uncertainty` — done
 
 ## `lib/Implementation/refractive_index.h`
-- 74 (2): `AtmRefractiveIndex::at_layer_midpoint`
+- 74 (2): `AtmRefractiveIndex::at_layer_midpoint` — done
 
 ## `lib/Implementation/rosenbrock2_nlls_problem.h`
-- 20 (2): `Rosenbrock2NLLSProblem::print`
+- 20 (2): `Rosenbrock2NLLSProblem::print` — done
 
 ## `lib/Implementation/sample_grid_spectral_domain.h`
-- 27 (2): `SampleGridSpectralDomain::sub_state_identifier[abi:cxx11]`
+- 27 (2): `SampleGridSpectralDomain::sub_state_identifier[abi:cxx11]` — done
 
 ## `lib/Implementation/serialize_all_instances_implementation.cc`
-- 310 (2): `add_serialize_instances_implementation`
-- 489 (3): `add_serialize_instances_implementation`
+- 310 (2): `add_serialize_instances_implementation` — skipped: comparison lambda of an entry with a known round trip bug (82), never reached
+- 489 (3): `add_serialize_instances_implementation` — skipped: AbscoCoeff comparison, only built when the full ABSCO coeff tables exist
 
 ## `lib/Implementation/serialize_all_instances_support.cc`
-- 200 (3): `add_serialize_instances_support`
-- 209 (3): `add_serialize_instances_support`
+- 200 (3): `add_serialize_instances_support` — skipped: comparison lambda of an entry with a known round trip bug (77), never reached
+- 209 (3): `add_serialize_instances_support` — skipped: comparison lambda of an entry with a known round trip bug (77), never reached
 
 ## `lib/Implementation/solar_absorption_and_continuum.cc`
-- 36 (7): `SolarAbsorptionAndContinuum::print`
+- 36 (7): `SolarAbsorptionAndContinuum::print` — done
 
 ## `lib/Implementation/solar_absorption_and_continuum.h`
-- 66 (2): `SolarAbsorptionAndContinuum::doppler_shift_ptr`
-- 80 (2): `SolarAbsorptionAndContinuum::absorption_spectrum_ptr`
-- 94 (2): `SolarAbsorptionAndContinuum::continuum_spectrum_ptr`
+- 66 (2): `SolarAbsorptionAndContinuum::doppler_shift_ptr` — done
+- 80 (2): `SolarAbsorptionAndContinuum::absorption_spectrum_ptr` — done
+- 94 (2): `SolarAbsorptionAndContinuum::continuum_spectrum_ptr` — done
 
 ## `lib/Implementation/solar_doppler_shift_distance_velocity.cc`
-- 42 (5): `SolarDopplerShiftDistanceVelocity::print`
+- 42 (5): `SolarDopplerShiftDistanceVelocity::print` — done
 
 ## `lib/Implementation/solar_doppler_shift_distance_velocity.h`
-- 41 (2): `SolarDopplerShiftDistanceVelocity::solar_relative_velocity`
-- 44 (1): `SolarDopplerShiftDistanceVelocity::doppler_shift`
+- 41 (2): `SolarDopplerShiftDistanceVelocity::solar_relative_velocity` — done
+- 44 (1): `SolarDopplerShiftDistanceVelocity::doppler_shift` — done
 
 ## `lib/Implementation/solar_doppler_shift_polynomial.cc`
-- 166 (6): `SolarDopplerShiftPolynomial::SolarDopplerShiftPolynomial`
+- 166 (6): `SolarDopplerShiftPolynomial::SolarDopplerShiftPolynomial` — done
 
 ## `lib/Implementation/solar_doppler_shift_polynomial.h`
-- 57 (1): `SolarDopplerShiftPolynomial::doppler_shift`
+- 57 (1): `SolarDopplerShiftPolynomial::doppler_shift` — done
 
 ## `lib/Implementation/solar_reference_spectrum.cc`
-- 61 (3): `SolarReferenceSpectrum::print`
+- 61 (3): `SolarReferenceSpectrum::print` — done
 
 ## `lib/Implementation/solar_reference_spectrum.h`
-- 49 (1): `SolarReferenceSpectrum::doppler_shift`
-- 58 (6): `SolarReferenceSpectrum::subobject_list`
+- 49 (1): `SolarReferenceSpectrum::doppler_shift` — done
+- 58 (6): `SolarReferenceSpectrum::subobject_list` — done
 
 ## `lib/Implementation/solver_iteration_log.cc` [H]
-- 6 (34): `SolverIterationLog::notify_update`
+- 6 (34): `SolverIterationLog::notify_update` — done
 
 ## `lib/Implementation/solver_iteration_log.h` [H]
-- 22 (1): `SolverIterationLog::SolverIterationLog`
-- 26 (1): `SolverIterationLog::print`
+- 22 (1): `SolverIterationLog::SolverIterationLog` — done
+- 26 (1): `SolverIterationLog::print` — done
 
 ## `lib/Implementation/spectral_window_range.h`
-- 37 (2): `SpectralWindowRange::dispersion`
-- 57 (2): `SpectralWindowRange::range_array`
-- 62 (3): `SpectralWindowRange::range_array`
-- 79 (16): `SpectralWindowRange::bad_sample_mask`
+- 37 (2): `SpectralWindowRange::dispersion` — done
+- 57 (2): `SpectralWindowRange::range_array` — done
+- 62 (3): `SpectralWindowRange::range_array` — done
+- 79 (16): `SpectralWindowRange::bad_sample_mask` — done
 
 ## `lib/Implementation/stokes_coefficient_constant.h`
-- 19 (6): `StokesCoefficientConstant::set_stokes_coefficient`
+- 19 (6): `StokesCoefficientConstant::set_stokes_coefficient` — done
 
 ## `lib/Implementation/stokes_coefficient_fraction.cc`
-- 9 (4): `void StokesCoefficientFraction::serialize<boost::archive::polymorphic_oarchive>`
+- 9 (4): `void StokesCoefficientFraction::serialize<boost::archive::polymorphic_oarchive>` — done
 
 ## `lib/Implementation/stokes_coefficient_fraction.h`
-- 42 (1): `StokesCoefficientFraction::StokesCoefficientFraction`
+- 42 (1): `StokesCoefficientFraction::StokesCoefficientFraction` — done
 
 ## `lib/Implementation/temperature_level.h`
-- 25 (2): `TemperatureLevel::sub_state_identifier[abi:cxx11]`
-- 37 (2): `TemperatureLevel::temperature_profile`
-- 47 (2): `TemperatureLevel::important_pressure_level`
+- 25 (2): `TemperatureLevel::sub_state_identifier[abi:cxx11]` — done
+- 37 (2): `TemperatureLevel::temperature_profile` — done
+- 47 (2): `TemperatureLevel::important_pressure_level` — done
 
 ## `lib/Implementation/xsec_table_simple.cc`
-- 24 (3): `XSecTableSimple::XSecTableSimple`
+- 24 (3): `XSecTableSimple::XSecTableSimple` — skipped: private constructor, only clone() uses it (clone goes with DR1)
 
 ## `lib/Implementation/xsec_table_temp_dep.cc`
-- 25 (3): `XSecTableTempDep::XSecTableTempDep`
+- 25 (3): `XSecTableTempDep::XSecTableTempDep` — skipped: private constructor, only clone() uses it (clone goes with DR1)
 
 ## `lib/Interface/absorber.h`
 - 35 (2): `Absorber::remove_observer` — done

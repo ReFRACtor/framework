@@ -122,4 +122,49 @@ BOOST_AUTO_TEST_CASE(test_error)
   BOOST_CHECK_THROW(hread.read_field<int>("/Test/C1"), Exception);
 }
 
+// Origin: plan FT9 step 4c
+BOOST_AUTO_TEST_CASE(file_name_constructor_and_rank_3)
+{
+  {
+    OutputHdf h("output_hdf_fname.h5", 20, 112, 5, 3);
+    add_file_to_cleanup("output_hdf_fname.h5");
+    BOOST_CHECK_EQUAL(h.print_to_string(), "OutputHdf");
+    Array<double, 3> d3(2, 3, 4);
+    d3 = 1.5;
+    Array<std::string, 3> s3(2, 1, 2);
+    s3 = "a";
+    h.register_data_source("/Test/d3", d3);
+    h.register_data_source("/Test/s3", s3);
+    h.write();
+  }
+  // The rank 3 arrays get the extra leading dimension, and no Shape
+  HdfFile hread("output_hdf_fname.h5");
+  Array<double, 4> d4(hread.read_field<double, 4>("/Test/d3"));
+  BOOST_CHECK_EQUAL(d4.extent(firstDim), 1);
+  BOOST_CHECK_EQUAL(d4.extent(thirdDim), 3);
+  BOOST_CHECK_CLOSE(d4(0, 1, 2, 3), 1.5, 1e-10);
+  BOOST_CHECK(!hread.has_attribute("/Test/d3/Shape"));
+  Array<std::string, 4> s4(hread.read_field<std::string, 4>("/Test/s3"));
+  BOOST_CHECK_EQUAL(s4(0, 1, 0, 1), "a");
+}
+
+// Origin: plan FT9 step 4g
+BOOST_AUTO_TEST_CASE(dimension_checks)
+{
+  boost::shared_ptr<HdfFileGenerating> 
+    hf(new HdfFileGenerating("output_hdf_dims.h5"));
+  add_file_to_cleanup("output_hdf_dims.h5");
+  // The sizes of the level, state vector and aerosol dimensions have to
+  // differ, they tell the shape of the data
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (OutputHdf(hf, 20, 20, 5, 3),
+     "The values of Num_level = 20, Statevector_size = 20,\nand Num_aerosol = 5 violates this assumption.");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (OutputHdf(hf, 20, 5, 5, 3),
+     "Num_aerosol = 5 violates this assumption.");
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (OutputHdf(hf, 5, 112, 5, 3),
+     "Num_aerosol = 5 violates this assumption.");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
