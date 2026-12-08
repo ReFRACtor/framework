@@ -63,3 +63,9 @@ the rest of the plan: commit, never push.
 
 Builds: `build-debug` (full ABSCO tables, current lock), `build-debug-coverage` and `build-debug-asan` (reduced
 tables, current lock since 2026-12-08), `build-debug-multiview` (current lock, reduced tables), `build-release` (old lock).
+
+Side task (2026-12-08): the maintainer merged rifle's list of old open JPL issues (`github_issues_open_2026-12-08.md`,
+`92f6ca19`). `refractor-framework-ac` was asked to check it against the plan (read only) and reply: which steps
+close which issue (to note "closes #N" in those steps), questions for the maintainer, possible bugs. Issues
+inform, they don't decide. Its reply is to be recorded in the plan and the log by this session.
+
