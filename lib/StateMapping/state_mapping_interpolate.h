@@ -47,7 +47,7 @@ public:
 
         if (press_grid_from.rows() != coeff_arr.rows()) {
             Exception err;
-            err << "Destination pressure grid size: " << press_grid_from.rows()
+            err << "Source pressure grid size: " << press_grid_from.rows()
                 << " does not match coefficient size: " << coeff_arr.rows();
             throw err;
         }

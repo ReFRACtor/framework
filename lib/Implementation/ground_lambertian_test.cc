@@ -22,6 +22,16 @@ BOOST_AUTO_TEST_CASE(albedo)
     BOOST_CHECK_CLOSE(lambertian->surface_parameter(5000, 2)(0).value(), 0.64563106796116521, 1e-8);
 }
 
+// Origin: plan FT9 step 4f, bug list row 137
+BOOST_AUTO_TEST_CASE(bad_spec_index)
+{
+    // The index is checked before the reference point is read
+    CHECK_THROW_EXCEPTION_CONTAINS(lambertian->albedo(DoubleWithUnit(13000, units::inv_cm), 3),
+                                   "Value:           3");
+    CHECK_THROW_EXCEPTION_CONTAINS(lambertian->reference_point(3), "Value:           3");
+    CHECK_THROW_EXCEPTION_CONTAINS(lambertian->reference_point(-1), "Value:           -1");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(ground_lambertian_config, LambertianConfigurationFixture)

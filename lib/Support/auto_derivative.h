@@ -61,18 +61,20 @@ public:
   // This is const because although the values change, the reference doesn't
   const AutoDerivativeRef<T>& operator=(const AutoDerivative<T>& D) const
   {
-    v = D.value();
-    if(D.is_constant())
-      grad = 0;
-    else if(grad.rows() == D.gradient().rows())
-      grad = D.gradient();
-    else {
+    // Checked before anything is written, so a bad size leaves the
+    // value and the gradient as they were
+    if(!D.is_constant() && grad.rows() != D.gradient().rows()) {
       Exception e;
       e << "Size of gradient in AutoDerivative doesn't match value you "
 	<< "are trying to assign. Size of destination is " << grad.rows()
 	<< " and size of source is " << D.gradient().rows();
       throw e;
     }
+    v = D.value();
+    if(D.is_constant())
+      grad = 0;
+    else
+      grad = D.gradient();
     return *this;
   }
   T& value_ref() const {return v;}

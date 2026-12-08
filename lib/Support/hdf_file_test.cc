@@ -150,4 +150,27 @@ BOOST_AUTO_TEST_CASE(write_scalars_and_int64)
   BOOST_CHECK_EQUAL(hread.read_field<std::string>("/G/CStr"), "a c string");
 }
 
+// Origin: plan FT9 step 4f, bug list row 148
+BOOST_AUTO_TEST_CASE(root_attribute)
+{
+  // An attribute of the root group is written as it is read
+  {
+    HdfFile h("hdf_file_write3.h5", HdfFile::CREATE);
+    add_file_to_cleanup("hdf_file_write3.h5");
+    h.write_attribute("/RootAtt", 5);
+    h.close();
+  }
+  HdfFile hread("hdf_file_write3.h5");
+  BOOST_CHECK(hread.has_attribute("/RootAtt"));
+  BOOST_CHECK_EQUAL(hread.read_attribute<int>("/RootAtt"), 5);
+}
+
+// Origin: plan FT9 step 4f, bug list row 92
+BOOST_AUTO_TEST_CASE(empty_name)
+{
+  // An empty name (or one that expands to nothing) is reported as a
+  // file that can't be opened
+  CHECK_THROW_EXCEPTION_CONTAINS(HdfFile h(""), "While trying to open file ''");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -84,16 +84,23 @@ blitz::Array<double, 2> DispersionFit::fit(const blitz::Array<double, 2> disp_in
   // Use intersection of the points above and below range threshold
   // Make sure to sort the resulting indexes since set.intersection
   // does not guarantee anything about ordering
-  Array<double, 1>::const_iterator srch_beg =
-    std::lower_bound(aband_wn.begin(), aband_wn.end(), aband_solar_line_location.value - aband_search_width.value);
-  Array<double, 1>::const_iterator srch_end = 
-    std::upper_bound(aband_wn.begin(), aband_wn.end(), aband_solar_line_location.value + aband_search_width.value);
-  Range srch_range(srch_beg.position()(0), srch_end.position()(0));
+  // aband_wn was just allocated, so it is contiguous. upper_bound gives
+  // one past the last point in the window, an exclusive end.
+  double srch_lo = aband_solar_line_location.value - aband_search_width.value;
+  double srch_hi = aband_solar_line_location.value + aband_search_width.value;
+  const double* wn_beg = aband_wn.dataFirst();
+  const double* wn_end = wn_beg + aband_wn.rows();
+  int srch_beg = std::lower_bound(wn_beg, wn_end, srch_lo) - wn_beg;
+  int srch_end = std::upper_bound(wn_beg, wn_end, srch_hi) - wn_beg;
+  if (srch_end <= srch_beg) {
+    Exception err;
+    err << "Could not find any points in the aband dispersion which encompass the fitting search window ["
+        << srch_lo << ", " << srch_hi << "]";
+    throw err;
+  }
+  Range srch_range(srch_beg, srch_end - 1);
   Array<double, 1> srch_wn(aband_wn(srch_range));
   Array<double, 1> srch_data(aband_data(srch_range));
-
-  if (srch_wn.rows() == 0)
-    throw Exception("Could not find any points in the aband dispersion which encompass the fitting search window");
 
   Array<double, 1> x( srch_wn - wn_s );
 

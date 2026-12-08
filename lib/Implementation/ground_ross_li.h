@@ -92,7 +92,8 @@ public:
   virtual const AutoDerivative<double> kgeo(int spec_index) const;
 
   /// Center wavelength that the weights are referenced to
-  virtual const DoubleWithUnit reference_point(const int spec_index) const { return reference_points(spec_index); }
+  virtual const DoubleWithUnit reference_point(const int spec_index) const
+  { range_check(spec_index, 0, reference_points.rows()); return reference_points(spec_index); }
 
   virtual boost::shared_ptr<Ground> clone() const;
 

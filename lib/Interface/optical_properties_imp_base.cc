@@ -89,7 +89,7 @@ void OpticalPropertiesImpBase::assert_sizes() const
     // if gas_optical_depth_per_layer_ is empty.
     if(gas_optical_depth_per_layer_.rows() == 0 && gas_optical_depth_per_particle_.cols()!= 0 && gas_optical_depth_per_particle_.rows() != num_layers) {
         throw Exception("Gas optical depth per particle value has inconsistent number of layers");
-    } else if(gas_optical_depth_per_particle_.rows() ==0 && gas_optical_depth_per_particle_.cols()!= 0 && gas_optical_depth_per_layer_.rows() != num_layers) {
+    } else if(gas_optical_depth_per_particle_.rows() == 0 && gas_optical_depth_per_layer_.rows() != 0 && gas_optical_depth_per_layer_.rows() != num_layers) {
         throw Exception("Gas optical depth per layer value has inconsistent number of layers");
     }
 
@@ -409,7 +409,7 @@ ArrayAd<double, 3> OpticalPropertiesImpBase::aerosol_phase_function_moments_port
 
     if(number_aerosol_particles() > 0 &&
        (aerosol_phase_function_moments_portion_.rows() == 0 ||
-	cached_num_scattering != num_moments ||
+	cached_num_moments != num_moments ||
 	(cached_num_scattering != num_scattering &&
 	 aerosol_phase_function_helper_))) {
         std::vector<ArrayAd<double, 3> > aer_pf_per_pert = aerosol_phase_function_moments_per_particle(num_moments, num_scattering);
@@ -557,18 +557,18 @@ ArrayAd<double, 3> OpticalPropertiesImpBase::total_phase_function_moments(int nu
         // of identically equal to 1.0 pass
         double pf_check_tol = 1e-6;
         if(any(abs(1.0 - total_phase_function_moments_.value()(0, ra, 0)) > pf_check_tol)) {
-            // Find the first index where there is a problem to report in error message
-            int mom_idx;
+            // Find the first layer where there is a problem to report in error message
+            int lay_idx;
             double fail_value = 0;
-            for(mom_idx = 0; mom_idx < total_phase_function_moments_.cols(); mom_idx++) {
-                fail_value = total_phase_function_moments_.value()(0, mom_idx, 0);
+            for(lay_idx = 0; lay_idx < total_phase_function_moments_.cols(); lay_idx++) {
+                fail_value = total_phase_function_moments_.value()(0, lay_idx, 0);
                 if (abs(1.0 - fail_value) > pf_check_tol) {
                     break;
                 }
             }
             Exception err;
             err << "The first phase function moment for all layers must be equal to 1.0, "
-                << "Instead the value at moment index " << mom_idx << " is " << fail_value;
+                << "Instead the value at layer index " << lay_idx << " is " << fail_value;
             throw err;
         }
         total_phase_function_moments_(0, ra, 0) = 1;
@@ -622,7 +622,7 @@ const std::vector<ArrayAd<double, 3> > AerosolPhaseFunctionPassThruHelper::phase
             int nscatt_out;
             if (num_scattering <= 0) {
                 nscatt_out = source_pf.depth();
-            } else if(num_scattering <= source_pf.rows()) {
+            } else if(num_scattering <= source_pf.depth()) {
                 nscatt_out = num_scattering;
             } else {
                 Exception err_msg;

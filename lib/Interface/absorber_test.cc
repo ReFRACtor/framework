@@ -104,8 +104,10 @@ BOOST_AUTO_TEST_CASE(absorber_vmr_scaled)
 {
   boost::shared_ptr<Pressure> p = fixture_object<Pressure>(lamb, "pressure");
   TestVmrScaled v(p, 1.5);
-  // bug 158: the text says "Abosorber" and ends with a newline
+  // Origin: plan FT9 step 4f, bug list row 158 (the snapshot held
+  // "Abosorber" and a trailing newline)
   REFRACTOR_CHECK_SNAPSHOT("print", base_print<AbsorberVmrScaled>(v));
+  BOOST_CHECK_EQUAL(base_print<AbsorberVmrScaled>(v), "AbsorberVmrScaled");
   BOOST_CHECK_EQUAL(v.AbsorberVmrScaled::sub_state_identifier(),
                     "absorber_scaled/CO2");
   // No covariance yet

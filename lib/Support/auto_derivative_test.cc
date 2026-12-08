@@ -173,5 +173,20 @@ BOOST_AUTO_TEST_CASE(comparison_pow_and_ref_print)
   BOOST_CHECK_EQUAL(jacobian(ad4)(0, 0, 0, 0, 0), 0.0);
 }
 
+// Origin: plan FT9 step 4f, bug list row 150
+BOOST_AUTO_TEST_CASE(ref_assign_wrong_gradient_size)
+{
+  // A gradient of the wrong size is refused before anything is written
+  double v = 1.0;
+  Array<double, 1> g(2);
+  g = 3, 4;
+  AutoDerivativeRef<double> r(v, g);
+  CHECK_THROW_EXCEPTION_CONTAINS(r = AutoDerivative<double>(5.0, 0, 3),
+                                 "Size of destination is 2 and size of source is 3");
+  BOOST_CHECK_EQUAL(v, 1.0);
+  BOOST_CHECK_EQUAL(g(0), 3.0);
+  BOOST_CHECK_EQUAL(g(1), 4.0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

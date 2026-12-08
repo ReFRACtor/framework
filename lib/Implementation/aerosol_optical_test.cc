@@ -4,6 +4,8 @@
 #include "atmosphere_fixture.h"
 #include "serialized_configuration_fixture.h"
 #include "aerosol_property_hdf.h"
+#include "aerosol_extinction_imp_base.h"
+#include "relative_humidity.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -43,6 +45,87 @@ BOOST_AUTO_TEST_CASE(layer_parameters)
   BOOST_CHECK_MATRIX_CLOSE(ext_od_calc, ext_od_expect);
   BOOST_CHECK_MATRIX_CLOSE(sca_od_calc, sca_od_expect);
   
+}
+
+// A new AerosolOptical made from the parts of A, so its cache is unfilled.
+static boost::shared_ptr<AerosolOptical> fresh_copy(const AerosolOptical& A)
+{
+  std::vector<boost::shared_ptr<AerosolExtinction> > aext;
+  std::vector<boost::shared_ptr<AerosolProperty> > aprop;
+  for(int i = 0; i < A.number_particle(); ++i) {
+    aext.push_back(A.aerosol_extinction(i));
+    aprop.push_back(A.aerosol_property(i));
+  }
+  boost::shared_ptr<RelativeHumidity> rh =
+    boost::dynamic_pointer_cast<RelativeHumidity>(A.subobject_list().back());
+  return boost::make_shared<AerosolOptical>(aext, aprop, A.pressure(), rh);
+}
+
+// Origin: plan FT9 step 4f, bug list row 130
+BOOST_AUTO_TEST_CASE(pf_mom_fresh_object)
+{
+  // pf_mom with the fractions compares against the number of layers,
+  // which a new object hasn't computed yet.
+  boost::shared_ptr<AerosolOptical> a =
+    boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
+  double wn = 12930.30;
+  Array<double, 2> frac(a->pressure()->number_layer(), a->number_particle());
+  frac = 0.25;
+  // With a Jacobian: a constant frac_aer aborts in Debug on slicing its
+  // empty Jacobian, a separate problem
+  Array<double, 3> frac_jac(frac.rows(), frac.cols(), 2);
+  frac_jac = 0;
+  ArrayAd<double, 2> frac_ad(frac, frac_jac);
+  boost::shared_ptr<AerosolOptical> b = fresh_copy(*a);
+  Array<double, 3> pf;
+  BOOST_CHECK_NO_THROW(pf.reference(b->pf_mom(wn, frac)));
+  BOOST_CHECK_MATRIX_CLOSE(pf, a->pf_mom(wn, frac));
+  boost::shared_ptr<AerosolOptical> c = fresh_copy(*a);
+  ArrayAd<double, 3> pf_ad;
+  BOOST_CHECK_NO_THROW(pf_ad.reference(c->pf_mom(wn, frac_ad)));
+  BOOST_CHECK_MATRIX_CLOSE(pf_ad.value(), a->pf_mom(wn, frac_ad).value());
+}
+
+// Origin: plan FT9 step 4f, bug list row 140
+BOOST_AUTO_TEST_CASE(constructor_size_message)
+{
+  boost::shared_ptr<AerosolOptical> a =
+    boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
+  std::vector<boost::shared_ptr<AerosolExtinction> > aext;
+  std::vector<boost::shared_ptr<AerosolProperty> > aprop;
+  for(int i = 0; i < a->number_particle(); ++i)
+    aext.push_back(a->aerosol_extinction(i));
+  aprop.push_back(a->aerosol_property(0));
+  boost::shared_ptr<RelativeHumidity> rh =
+    boost::dynamic_pointer_cast<RelativeHumidity>(a->subobject_list().back());
+  CHECK_THROW_EXCEPTION_CONTAINS(AerosolOptical b(aext, aprop, a->pressure(), rh),
+                                 "Aerosol_prop has 1 entries, but there are 4 particles");
+}
+
+// Origin: plan FT9 step 4f, bug list row 136
+BOOST_AUTO_TEST_CASE(setter_observes_new_part)
+{
+  // A part put in with a setter has to invalidate the cache when it
+  // changes, as the parts given to the constructor do.
+  boost::shared_ptr<AerosolOptical> a =
+    boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
+  double wn = 12930.30;
+  boost::shared_ptr<AerosolOptical> b = fresh_copy(*a);
+  boost::shared_ptr<AerosolExtinction> ext = b->aerosol_extinction(0)->clone();
+  b->aerosol_extinction(0, ext);
+  Array<double, 2> od0 = b->extinction_optical_depth_each_layer(wn).value().copy();
+  boost::shared_ptr<AerosolExtinctionImpBase> ext_imp =
+    boost::dynamic_pointer_cast<AerosolExtinctionImpBase>(ext);
+  BOOST_REQUIRE(ext_imp);
+  // A state update of the new part alone, keeping its number of
+  // variables
+  ArrayAd<double, 1> x(ext_imp->coefficient().copy());
+  x.value()(0) += 0.5;
+  Array<double, 2> cov(x.rows(), x.rows());
+  cov = 0;
+  ext_imp->update_sub_state(x, cov);
+  Array<double, 2> od1 = b->extinction_optical_depth_each_layer(wn).value().copy();
+  BOOST_CHECK(max(abs(od1(Range::all(), 0) - od0(Range::all(), 0))) > 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -13,7 +13,7 @@ REGISTER_LUA_END()
 
 int Level1bAverage::number_spectrometer() const
 {
-    assert_field_equal(&Level1b::number_spectrometer);
+    assert_field_equal(&Level1b::number_spectrometer, "number_spectrometer");
     return  l1b[0]->number_spectrometer();
 }
 
@@ -32,7 +32,7 @@ Time Level1bAverage::time(int Spec_index) const
 
 SpectralDomain Level1bAverage::sample_grid(int Spec_index) const
 {
-    assert_field_equal(&Level1b::sample_grid, Spec_index);
+    assert_field_equal(&Level1b::sample_grid, "sample_grid", Spec_index);
     return l1b[0]->sample_grid(Spec_index);
 }
 
@@ -147,21 +147,22 @@ bool Level1bAverage::check_field_equal(T && check_field, int arg1) const {
 }
 
 template <typename T>
-void Level1bAverage::assert_field_equal(T && check_field) const {
+void Level1bAverage::assert_field_equal(T && check_field, const char* Name) const {
     bool field_equal = check_field_equal(check_field);
     if(!field_equal) {
         Exception e;
-        e << "All instances of checked field not equal.\n";
+        e << "All instances of " << Name << " are not equal in the Level1b being averaged.\n";
         throw e;
     }
 }
 
 template <typename T>
-void Level1bAverage::assert_field_equal(T && check_field, int arg1) const {
+void Level1bAverage::assert_field_equal(T && check_field, const char* Name, int arg1) const {
     bool field_equal = check_field_equal(check_field, arg1);
     if(!field_equal) {
         Exception e;
-        e << "All instances of checked field not equal.\n";
+        e << "All instances of " << Name << "(" << arg1
+          << ") are not equal in the Level1b being averaged.\n";
         throw e;
     }
 }

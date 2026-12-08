@@ -50,6 +50,16 @@ StateMappingBasisMatrix::StateMappingBasisMatrix
 {
   if(Basis_matrix.rows() == 0 || Basis_matrix.cols() ==0)
     throw Exception("Basis matrix is size 0");
+  if(Inverse_basis_matrix.rows() != Basis_matrix.cols() ||
+     Inverse_basis_matrix.cols() != Basis_matrix.rows()) {
+    Exception e;
+    e << "Inverse_basis_matrix is " << Inverse_basis_matrix.rows() << " x "
+      << Inverse_basis_matrix.cols() << ", but needs to be "
+      << Basis_matrix.cols() << " x " << Basis_matrix.rows()
+      << " for a basis matrix of " << Basis_matrix.rows() << " x "
+      << Basis_matrix.cols();
+    throw e;
+  }
 }
 
 //-----------------------------------------------------------------------

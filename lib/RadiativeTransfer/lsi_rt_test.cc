@@ -295,4 +295,33 @@ BOOST_AUTO_TEST_CASE(lsi_run_twice_quick)
   check_snapshot_ad("reflectance", refl);
 }
 
+// Origin: plan FT9 step 4f, bug list row 147
+BOOST_AUTO_TEST_CASE(short_configuration)
+{
+  // A configuration with less than one entry per spectrometer is
+  // refused, in the text and the HDF form
+  {
+    std::ofstream out("lsi_rt_short_config.txt");
+    out << "o2 2\n1.0 10.0\nweak_co2 3\n1.0\n";
+  }
+  add_file_to_cleanup("lsi_rt_short_config.txt");
+  CHECK_THROW_EXCEPTION_CONTAINS(LsiRt rt(low_rt, high_rt, "lsi_rt_short_config.txt"),
+                                 "the data for spectrometer 1 is missing or malformed");
+  {
+    HdfFile h("lsi_rt_short_config.h5", HdfFile::CREATE);
+    add_file_to_cleanup("lsi_rt_short_config.h5");
+    Array<std::string, 1> mg(1);
+    mg = "o2";
+    h.write_field("/LSI/main_gas", mg);
+    Array<double, 1> b(2);
+    b = 1.0, 10.0;
+    h.write_field("/LSI/optical_depth_boundary_1", b);
+    h.write_field("/LSI/optical_depth_boundary_2", b);
+    h.write_field("/LSI/optical_depth_boundary_3", b);
+  }
+  HdfFile hread("lsi_rt_short_config.h5");
+  CHECK_THROW_EXCEPTION_CONTAINS(LsiRt rt(low_rt, high_rt, hread, "/LSI"),
+                                 "main_gas has 1 entries, but there are 3 spectrometers");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

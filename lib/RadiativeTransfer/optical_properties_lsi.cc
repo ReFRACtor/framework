@@ -40,6 +40,21 @@ OpticalPropertiesLsi::OpticalPropertiesLsi
     intermediate_jacobian_.reference(packed_properties.jacobian());
     int num_rt_var = intermediate_jacobian_.cols();
 
+    // The columns are the gas and Rayleigh optical depths and one per
+    // aerosol, and the Jacobian has one variable for each of them.
+    if(packed_properties.cols() != num_aerosol + 2) {
+        Exception err;
+        err << "Packed properties have " << packed_properties.cols() << " columns. "
+            << "Expected " << (num_aerosol + 2) << " (gas, Rayleigh and " << num_aerosol << " aerosols).";
+        throw err;
+    }
+    if(num_rt_var != num_aerosol + 2)  {
+        Exception err;
+        err << "Packed properties jacobian size is incorrect with " << num_rt_var << " variables. "
+            << "Expected " << (num_aerosol + 2) << " variables.";
+        throw err;
+    }
+
     int packed_idx = 0;
     gas_optical_depth_per_layer_.value().reference(packed_properties.value()(ra, packed_idx).copy());
     gas_optical_depth_per_layer_.resize_number_variable(num_rt_var);

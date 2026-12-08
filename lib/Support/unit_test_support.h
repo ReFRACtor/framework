@@ -227,6 +227,23 @@ jacobian_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
     BOOST_CHECK_EQUAL(std::string(E.what()), std::string(V)) ;	\
   }
 
+//-----------------------------------------------------------------------
+/// Throw Exception, with a message that contains the given text (so a
+/// test can check the message names the values without depending on
+/// the rest of it, e.g. the file and line a range_check gives).
+//-----------------------------------------------------------------------
+
+#define CHECK_THROW_EXCEPTION_CONTAINS( S , V ) \
+  try { \
+    S; \
+    BOOST_ERROR("Exception was not thrown"); \
+  } catch(const FullPhysics::Exception& E) {	\
+    const std::string what_message_(E.what()); \
+    BOOST_CHECK_MESSAGE(what_message_.find(V) != std::string::npos, \
+                        "message \"" << what_message_ << "\" does not contain \"" \
+                        << V << "\""); \
+  }
+
 template<class T, int N>
 inline void compare_shapes(const blitz::Array<T, N>& A, const blitz::Array<T, N>& B) {
     if( product(A.shape()) != product(B.shape()) ) {

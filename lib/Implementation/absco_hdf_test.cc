@@ -96,6 +96,34 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_CLOSE(absvscale.gradient()(1), dabs_db * table_scale, 1e-4);
 }
 
+// Origin: plan FT9 step 4f, bug list rows 131 and 140
+BOOST_AUTO_TEST_CASE(interpolator_broadener_count)
+{
+  // The table has one broadener: two rows of broadener VMR read past
+  // its grids, so the count is checked first, and the size check names
+  // the sizes.
+  boost::shared_ptr<AbscoHdf> f = boost::make_shared<AbscoHdf>
+    (absco_data_dir() + "/legacy/o2_v151005_cia_mlawer_v151005r1_narrow.h5");
+  BOOST_CHECK_EQUAL(f->number_broadener(), 1);
+  ArrayWithUnit<double, 1> pv;
+  pv.value.resize(3);
+  pv.value = 11459.857421875, 12250.0 ,13516.7548828125;
+  pv.units = units::Pa;
+  Array<double, 1> t(3);
+  t = 183.2799987792969, 190.0, 193.2799987792969;
+  ArrayAdWithUnit<double, 1> tv(ArrayAd<double, 1>(t), units::K);
+  Array<double, 2> b2(2, 3);
+  b2 = 0;
+  ArrayAdWithUnit<double, 2> bv2(ArrayAd<double, 2>(b2), units::dimensionless);
+  CHECK_THROW_EXCEPTION_CONTAINS(AbscoInterpolator ai(f, pv, tv, bv2),
+                                 "Broadener_vmr has 2 rows, but the absorption table has 1 broadener");
+  Array<double, 2> b4(1, 4);
+  b4 = 0;
+  ArrayAdWithUnit<double, 2> bv4(ArrayAd<double, 2>(b4), units::dimensionless);
+  CHECK_THROW_EXCEPTION_CONTAINS(AbscoInterpolator ai(f, pv, tv, bv4),
+                                 "Press has 3 levels, Temp 3 and Broadener_vmr 4");
+}
+
 BOOST_AUTO_TEST_CASE(scale_specindex)
 {
   ArrayWithUnit<double, 2> sbd;

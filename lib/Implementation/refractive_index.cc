@@ -250,7 +250,11 @@ AutoDerivative<double> FullPhysics::refr_index_vn(double wl, const AutoDerivativ
     nair = 1.e0 + (rhoa / rhoas) * (na - 1.e0) + (rhow / rhows) * (nw - 1.e0);
       
   } else {    
-    throw Exception("Can not compute refractive index outside spectral range handled by this function");
+    Exception err;
+    err << "Can not compute refractive index at wavelength " << wl
+        << " micron, outside the spectral ranges handled by this function "
+        << "(0.755 to 0.785, 1.58 to 1.65 and 2.03 to 2.09 micron)";
+    throw err;
       
   }
 

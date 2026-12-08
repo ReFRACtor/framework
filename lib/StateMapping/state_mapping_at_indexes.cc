@@ -33,6 +33,13 @@ ArrayAd<double, 1> StateMappingAtIndexes::mapped_state(const ArrayAd<double, 1>&
         throw err;
     }
 
+    if (updated_coeff.rows() < retrieval_indexes_.rows()) {
+        Exception err;
+        err << "The retrieval state has " << updated_coeff.rows() << " values, but there are "
+            << retrieval_indexes_.rows() << " retrieval indexes";
+        throw err;
+    }
+
     int input_idx = 0;
 
     if(updated_coeff.number_variable() != full_state.number_variable()) {
@@ -49,8 +56,6 @@ ArrayAd<double, 1> StateMappingAtIndexes::mapped_state(const ArrayAd<double, 1>&
 
 ArrayAd<double, 1> StateMappingAtIndexes::retrieval_state(const ArrayAd<double, 1>& initial_values) const
 {
-    full_state.reference(initial_values.copy());
-
     ArrayAd<double, 1> retrieval_subset(retrieval_indexes_.rows(), initial_values.number_variable());
     
     int out_idx = 0;
@@ -68,6 +73,9 @@ ArrayAd<double, 1> StateMappingAtIndexes::retrieval_state(const ArrayAd<double, 
         out_idx++;
     }
 
+    // Kept only once every index is checked, so a bad initial_values
+    // leaves the state mapping as it was.
+    full_state.reference(initial_values.copy());
     return retrieval_subset;
 }
 

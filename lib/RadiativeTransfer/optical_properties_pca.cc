@@ -37,6 +37,15 @@ OpticalPropertiesPca::OpticalPropertiesPca
     intermediate_jacobian_.reference(packed_properties.jacobian());
     int num_rt_var = intermediate_jacobian_.cols();
 
+    // The columns are the gas and Rayleigh optical depths and one per
+    // aerosol.
+    if(packed_properties.cols() != num_aerosol + 2) {
+        Exception err;
+        err << "Packed properties have " << packed_properties.cols() << " columns. "
+            << "Expected " << (num_aerosol + 2) << " (gas, Rayleigh and " << num_aerosol << " aerosols).";
+        throw err;
+    }
+
     if(!packed_properties.is_constant() && num_rt_var != num_aerosol + 2)  {
         Exception err;
         err << "Packed properties jacobian size is incorrect with " << num_rt_var << " variables. " 

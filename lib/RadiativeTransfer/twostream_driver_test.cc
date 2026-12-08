@@ -987,4 +987,28 @@ BOOST_AUTO_TEST_CASE(too_many_views)
                         [](const Exception& e) { return message_has(e, "compiled to allow"); });
 }
 
+// Origin: plan FT9 step 4f, bug list rows 152 and 149
+BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
+{
+  // More layers than the driver was set up for is refused before the
+  // linearization is turned on
+  TwostreamRtDriver d(3, LAMBERTIAN, false, true, false);
+  boost::shared_ptr<Twostream_Lps_Master> t = d.twostream_interface();
+  bool profile0 = t->do_profile_wfs();
+  bool surface0 = t->do_surface_wfs();
+  Array<int, 1> vary0(t->layer_vary_number().copy());
+  int nlay = t->l_deltau_input().rows() + 1;
+  ArrayAd<double, 1> od(nlay, 1), ssa(nlay, 1);
+  od = 0.1;
+  ssa = 0.5;
+  ArrayAd<double, 3> pf(3, nlay, 1, 1);
+  pf = 0;
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_linear_inputs(od, ssa, pf, !surface0),
+     "The number of layers requested, " + std::to_string(nlay) + ", exceeds the maximum "
+     + std::to_string(nlay - 1));
+  BOOST_CHECK_EQUAL(t->do_profile_wfs(), profile0);
+  BOOST_CHECK_EQUAL(t->do_surface_wfs(), surface0);
+  BOOST_CHECK(all(t->layer_vary_number() == vary0));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

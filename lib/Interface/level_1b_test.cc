@@ -2,6 +2,7 @@
 #include "level_1b_info.h"
 #include "level_1b_sample_coefficient.h"
 #include "meteorology.h"
+#include "log_interpolate.h"
 #include "spectral_window.h"
 #include "example_level_1b.h"
 #include "example_level_1b_info.h"
@@ -84,12 +85,8 @@ BOOST_AUTO_TEST_CASE(level_1b_info)
 // Origin: plan FT9 step 4b
 BOOST_AUTO_TEST_CASE(meteorology)
 {
-  // bug 160: Meteorology::interpolate_to_grid (meteorology.cc:96)
-  // takes begin() and end() from two calls of pressure_levels(). A class
-  // that returns a new array each call, like ExampleMetFile
-  // (example_met_file.h:23), makes the loop in LogLogInterpolate run
-  // past the end (Debug aborts on the Blitz iterator check), so the
-  // interpolating overloads are tested with a class that keeps one array.
+  // The interpolating overloads with a class that keeps one array;
+  // ExampleMetFile, which makes a new one each call, is below.
   TestMet m;
   Array<double, 1> grid(4);
   grid = 80000.0, 60000.0, 45000.0, 20000.0;
@@ -109,6 +106,18 @@ BOOST_AUTO_TEST_CASE(meteorology)
                     sqrt(f.windspeed_u() * f.windspeed_u() +
                          f.windspeed_v() * f.windspeed_v()), 1e-10);
   REFRACTOR_CHECK_SNAPSHOT("example_windspeed", f.Meteorology::windspeed());
+  // Origin: plan FT9 step 4f, bug list row 160: ExampleMetFile returns
+  // a new array from each pressure_levels() call; interpolating took
+  // begin() and end() from two of them and aborted in Debug.
+  Array<double, 1> plev = f.pressure_levels();
+  Array<double, 1> tprof = f.temperature();
+  LogLogInterpolate<double, double> texpect(plev.begin(), plev.end(), tprof.begin());
+  Array<double, 1> tgrid = f.Meteorology::temperature(grid);
+  BOOST_REQUIRE_EQUAL(tgrid.rows(), grid.rows());
+  for(int i = 0; i < grid.rows(); ++i)
+    BOOST_CHECK_CLOSE(tgrid(i), texpect(grid(i)), 1e-10);
+  BOOST_CHECK_EQUAL(f.Meteorology::specific_humidity(grid).rows(), grid.rows());
+  BOOST_CHECK_EQUAL(f.Meteorology::vmr("H2O", grid).rows(), grid.rows());
 }
 
 // Origin: plan FT9 step 4b

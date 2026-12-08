@@ -40,4 +40,18 @@ BOOST_AUTO_TEST_CASE(jacobian)
     BOOST_CHECK_CLOSE_FRACTION(bbody.gradient()(0), expected_grad, 1e-4);
 }
 
+// Origin: plan FT9 step 4f, bug list row 126
+BOOST_AUTO_TEST_CASE(bad_input_message)
+{
+  // A negative temperature makes LIDORT's get_planckfunction fail. The
+  // Fortran message has to arrive whole and NUL terminated.
+  std::string lidort_msg = "Bad input--temperature or wavenums. wrong";
+  CHECK_THROW_EXCEPTION_CONTAINS(planck(1000.0, -1.0),
+     "planckfunction failed with error message: " + lidort_msg + "\n");
+  Array<double, 1> gradient(1);
+  gradient = 1;
+  CHECK_THROW_EXCEPTION_CONTAINS(planck(1000.0, -1.0, gradient),
+     "planckfunction_plus failed with error message: " + lidort_msg + "\n");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

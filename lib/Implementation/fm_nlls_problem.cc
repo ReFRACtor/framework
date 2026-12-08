@@ -31,11 +31,20 @@ FmNLLSProblem::FmNLLSProblem
  const Array<double, 2> Apriori_cov)
 : fm(Fm), statev(Sv), rad(Rad.copy()), x_a(X_apriori.copy())
 {
-  if(Rad.rows() != Rad_uncer.rows())
-    throw Exception("Rad and Rad_uncer need to be the same size");
+  if(Rad.rows() != Rad_uncer.rows()) {
+    Exception err;
+    err << "Rad and Rad_uncer need to be the same size. Rad has " << Rad.rows()
+        << " values and Rad_uncer " << Rad_uncer.rows();
+    throw err;
+  }
   if(X_apriori.rows() != Apriori_cov.rows() ||
-     Apriori_cov.rows() != Apriori_cov.cols())
-    throw Exception("Apriori_cov needs to be square, and the same size a X_apriori");
+     Apriori_cov.rows() != Apriori_cov.cols()) {
+    Exception err;
+    err << "Apriori_cov needs to be square, and the same size a X_apriori. "
+        << "Apriori_cov is " << Apriori_cov.rows() << " x " << Apriori_cov.cols()
+        << " and X_apriori has " << X_apriori.rows() << " values";
+    throw err;
+  }
   se_sqrt_inv.resize(Rad_uncer.shape());
   se_sqrt_inv = 1 / Rad_uncer;
   sa_sqrt_inv.

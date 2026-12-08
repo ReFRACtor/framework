@@ -110,7 +110,13 @@ public:
       // error in operator if attempted
       return;
     } else {
-      nvar = std::max(xstart->number_variable(), ystart->number_variable());
+      // The number of variables of all the points: constant points are
+      // padded to it wherever they are, not only after the first.
+      I1 xi = xstart;
+      I2 yi = ystart;
+      for(; xi != xend; ++xi, ++yi)
+        nvar = std::max(nvar, std::max(xi->number_variable(),
+                                       yi->number_variable()));
       if(std::distance(xstart, xend) == 1) {
       // If only one value available then just return that one point
       // no need for interpolation
@@ -203,7 +209,7 @@ public:
 	  std::stringstream err_msg;
 	  err_msg << "Linear interpolation AD point "
 		  << x.value() << " is past the end of interpolation range: "
-		  << "[" << inter.begin()->first.value()
+		  << "[" << inter.begin()->second->x_min().value()
 		  << ", " << inter.rbegin()->first.value() << "]";
 	  throw Exception(err_msg.str());
 	}
@@ -227,7 +233,7 @@ public:
 	    std::stringstream err_msg;
 	    err_msg << "Linear interpolation AD point "
 		    << x.value() << " is outside of interpolation range: "
-		    << "[" << inter.begin()->first.value()
+		    << "[" << inter.begin()->second->x_min().value()
 		    << ", " << inter.rbegin()->first.value() << "]";
 	    throw Exception(err_msg.str());
 	  }

@@ -41,14 +41,14 @@ def test_open_truncated_file(tmp_path, keep):
         rf.HdfFile(str(f))
 
 
-# Origin: plan FT7, bug 92: HdfFile("") says "basic_string:
-# construction from null is not valid" (std::string made from a null
-# pointer) instead of saying the name is empty or can't be opened
-@pytest.mark.xfail(strict=True, reason="bug 92: HdfFile('') raises a message about a null string, not about the file name")
+# Origin: plan FT7, bug 92 (fixed in plan FT9 step 4f): HdfFile("")
+# said "basic_string: construction from null is not valid" (std::string
+# made from a null pointer) instead of saying the file can't be opened
 def test_open_empty_name_message():
     with pytest.raises(RuntimeError) as e:
         rf.HdfFile("")
     assert "null" not in str(e.value)
+    assert "While trying to open file ''" in str(e.value)
 
 
 # Origin: plan FT7

@@ -66,5 +66,17 @@ BOOST_AUTO_TEST_CASE(names_and_uncertainty)
   BOOST_CHECK_EQUAL(sc.jacobian()(1, 0, 1), 0);
 }
 
+// Origin: plan FT9 step 4f, bug list row 139
+BOOST_AUTO_TEST_CASE(too_few_columns)
+{
+  // Columns 1 and 2 (Q and U) are scaled, so there have to be 3
+  Array<double, 2> coeff(3, 2);
+  coeff = 1, 2, 3, 4, 5, 6;
+  Array<double, 1> f(3);
+  f = 0.1, 0.2, 0.3;
+  CHECK_THROW_EXCEPTION_CONTAINS(StokesCoefficientFraction s(coeff, f),
+                                 "Stokes_coeff_parallel has 2 columns, it needs at least 3");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

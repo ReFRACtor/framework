@@ -122,4 +122,15 @@ BOOST_AUTO_TEST_CASE(print_and_backtrace)
   no_gsl_abort();
 }
 
+// Origin: plan FT9 step 4f, bug list row 153: the upper bound is
+// excluded (most callers check an index against a size), and the message
+// has to say so rather than call it the maximum allowed
+BOOST_AUTO_TEST_CASE(range_message)
+{
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(3, 1, 3), "Must be less than: 3");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(0, 1, 3), "Minimum allowed: 1");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(5, 5), "Must be less than: 5");
+  range_check(1, 1, 3);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -188,8 +188,13 @@ AbscoInterpolator::AbscoInterpolator
 			       Broadener_vmr.value.number_variable()))
 {
   if(Press.rows() != Temp.rows() ||
-     Press.rows() != Broadener_vmr.cols())
-    throw Exception("Pressure, Temperature, and Broadener_vmr arrays needs to be the same size");
+     Press.rows() != Broadener_vmr.cols()) {
+    Exception err;
+    err << "Pressure, Temperature, and Broadener_vmr arrays needs to be the same size. "
+        << "Press has " << Press.rows() << " levels, Temp " << Temp.rows()
+        << " and Broadener_vmr " << Broadener_vmr.cols();
+    throw err;
+  }
   p.reference(Press.convert(units::Pa).value);
   t.reference(Temp.convert(units::K).value);
   b.reference(Broadener_vmr.convert(units::dimensionless).value);
@@ -197,6 +202,16 @@ AbscoInterpolator::AbscoInterpolator
   b_jac.reference(to_c_order(b.jacobian()));
 
   absco->fill_pgrid_tgrid_and_bgrid();
+  // One row of broadener VMR per broadener of the table; the loop below
+  // reads the table's grid for each row.
+  if(!have_no_broadner() &&
+     Broadener_vmr.rows() != (int) absco->bgrid.size()) {
+    Exception err;
+    err << "Broadener_vmr has " << Broadener_vmr.rows()
+        << " rows, but the absorption table has " << absco->bgrid.size()
+        << " broadener" << (absco->bgrid.size() == 1 ? "" : "s");
+    throw err;
+  }
   p_reversed = (absco->pgrid[0] > absco->pgrid[1]);
   for(int i = 0; i < p.rows(); ++i) {
     double unused;

@@ -93,5 +93,5 @@ double TemperatureOffset::temperature_offset_uncertainty() const
 
 void TemperatureOffset::print(std::ostream& Os) const 
 {
-  Os << "TemperatureOffset\n";
+  Os << "TemperatureOffset";
 }

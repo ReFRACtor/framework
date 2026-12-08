@@ -123,8 +123,10 @@ BOOST_AUTO_TEST_CASE(temperature_offset)
 {
   boost::shared_ptr<TemperatureOffset> t0 =
     fixture_find<TemperatureOffset>(lamb, "TemperatureMet");
-  // bug 158: the text ends with a newline
+  // Origin: plan FT9 step 4f, bug list row 158 (the snapshot held a
+  // trailing newline)
   REFRACTOR_CHECK_SNAPSHOT("print", base_print<TemperatureOffset>(*t0));
+  BOOST_CHECK_EQUAL(base_print<TemperatureOffset>(*t0), "TemperatureOffset");
   boost::shared_ptr<TemperatureOffset> t =
     boost::dynamic_pointer_cast<TemperatureOffset>(t0->clone());
   BOOST_REQUIRE(t);

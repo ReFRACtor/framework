@@ -66,7 +66,8 @@ public:
   virtual const std::string breon_type() const = 0;
 
   /// Center wavelength that spectrally dependent parameter is referenced to
-  virtual DoubleWithUnit reference_point(int spec_index) const { return reference_points(spec_index); } 
+  virtual DoubleWithUnit reference_point(int spec_index) const
+  { range_check(spec_index, 0, reference_points.rows()); return reference_points(spec_index); }
 
   virtual boost::shared_ptr<Ground> clone() const = 0;
 

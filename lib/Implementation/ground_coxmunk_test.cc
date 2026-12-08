@@ -1,6 +1,7 @@
 #include "ground_fixture.h"
 #include "serialized_configuration_fixture.h"
 #include "unit_test_support.h"
+#include "state_vector.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -27,6 +28,23 @@ BOOST_AUTO_TEST_CASE(basic)
     BOOST_CHECK_CLOSE(coxmunk->surface_parameter(6500, 1)(1).value(), 1.332, 1e-8);
     BOOST_CHECK_CLOSE(coxmunk->surface_parameter(5000, 2)(1).value(), 1.334, 1e-8);
 
+}
+
+// Origin: plan FT9 step 4f, bug list row 138
+BOOST_AUTO_TEST_CASE(negative_windspeed)
+{
+    // A state update to a negative windspeed is refused, and the ground
+    // keeps the windspeed it had.
+    StateVector sv;
+    sv.add_observer(*coxmunk);
+    Array<double, 1> x(1);
+    x = 5.0;
+    sv.update_state(x);
+    BOOST_CHECK_CLOSE(coxmunk->windspeed().value(), 5.0, 1e-8);
+    x = -1.0;
+    CHECK_THROW_EXCEPTION_CONTAINS(sv.update_state(x), "Windspeed has gone negative: -1");
+    BOOST_CHECK_CLOSE(coxmunk->windspeed().value(), 5.0, 1e-8);
+    BOOST_CHECK_CLOSE(coxmunk->surface_parameter(13000, 0)(0).value(), 5.0, 1e-8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

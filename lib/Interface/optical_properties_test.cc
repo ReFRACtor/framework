@@ -102,11 +102,11 @@ BOOST_AUTO_TEST_CASE(aerosol_phase_function_helpers)
   // More than there are
   BOOST_CHECK_THROW(h->phase_function_moments_per_particle(7, -1), Exception);
   BOOST_CHECK_THROW(h->phase_function_moments_per_particle(-1, 7), Exception);
-  // bug 141: optical_properties_imp_base.cc:625 compares the number of
-  // scattering elements with source_pf.rows() (the moments, 6 here) and not
-  // depth() (3): (-1, 5) passes the check and then aborts in Debug on the
-  // Blitz slice check "Bad array slice: Range(0, 4, 1). Array is Range(0, 2)"
-  // instead of throwing the Exception, so it isn't called here.
+  // Origin: plan FT9 step 4f, bug list row 141: the scattering elements
+  // were compared with the moments (6), so asking for 5 of 3 passed the
+  // check and aborted in Debug on the Blitz slice check
+  CHECK_THROW_EXCEPTION_CONTAINS(h->phase_function_moments_per_particle(-1, 5),
+                                 "Number of scattering matrix elements requested 5 exceeds the number available 3");
   // The class through the generic archive
   boost::shared_ptr<GenericObject> g = h;
   boost::shared_ptr<AerosolPhaseFunctionHelper> r =
@@ -119,6 +119,45 @@ BOOST_AUTO_TEST_CASE(aerosol_phase_function_helpers)
     (DoubleWithUnit(13000.0, units::inv_cm),
      fixture_find<Aerosol>(lamb, "AerosolOptical"));
   BOOST_CHECK_EQUAL(ch.print_to_string(), "AerosolPhaseFunctionComputeHelper");
+}
+
+// Origin: plan FT9 step 4f, bug list row 142
+BOOST_AUTO_TEST_CASE(aerosol_portion_cache)
+{
+  // The cached portion is kept only for the same number of moments
+  OpticalPropertiesWrtInput o;
+  o.initialize(rayleigh(), per_layer(2, 0.01), per_layer(2, 0.02),
+               per_layer(2, 0.015), moments(), 2);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_portion(3, 3).rows(), 3);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_portion(5, 3).rows(), 5);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_portion(3, 3).rows(), 3);
+  // Origin: plan FT9 step 4f, bug list row 149: these moments aren't
+  // normalized, and the message names the layer (it said "moment index")
+  CHECK_THROW_EXCEPTION_CONTAINS(o.total_phase_function_moments(3, 3),
+                                 "Instead the value at layer index 0 is");
+}
+
+namespace {
+// Sets only the per layer gas optical depth, as OpticalPropertiesLsi
+// and OpticalPropertiesPca do
+class GasPerLayerOnly : public OpticalPropertiesImpBase {
+public:
+  GasPerLayerOnly(int Ngas_layer)
+  {
+    rayleigh_optical_depth_.reference(rayleigh());
+    gas_optical_depth_per_layer_.resize(Ngas_layer, 2);
+    gas_optical_depth_per_layer_ = 0.1;
+    initialized = true;
+  }
+};
+}
+
+// Origin: plan FT9 step 4f, bug list row 143
+BOOST_AUTO_TEST_CASE(gas_per_layer_size_check)
+{
+  BOOST_CHECK_EQUAL(GasPerLayerOnly(3).number_layers(), 3);
+  CHECK_THROW_EXCEPTION_CONTAINS(GasPerLayerOnly(4).number_layers(),
+                                 "Gas optical depth per layer value has inconsistent number of layers");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

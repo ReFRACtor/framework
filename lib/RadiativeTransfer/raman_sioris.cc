@@ -73,7 +73,7 @@ Array<double, 1> FullPhysics::compute_raman_sioris(double solar_zenith, double v
     
     if (total_optical_depth.cols() != num_layers) {
         Exception err;
-        err << "Number of total_optical_depth layers: " << total_optical_depth.rows() 
+        err << "Number of total_optical_depth layers: " << total_optical_depth.cols() 
             << " does not match the number of layers specified by the temperature layers: " << num_layers;
         throw err;
     }

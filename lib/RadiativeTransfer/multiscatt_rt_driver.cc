@@ -532,9 +532,10 @@ void MultiScattRtDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
                                              bool do_surface_linearization)
 {
   
+  // This driver runs LIDORT or VLIDORT, so the messages don't name one
   if(od.number_variable() > rt_pars_->max_atmoswfs()) {
     Exception err;
-    err << "LIDORT has been compiled to allow a maximum of " << rt_pars_->max_atmoswfs()
+    err << "The radiative transfer code has been compiled to allow a maximum of " << rt_pars_->max_atmoswfs()
         << " atmosphere derivatives to be calculated. We are trying to calculate "
         << od.number_variable() << " atmosphere derivatives";
     throw err;
@@ -546,6 +547,29 @@ void MultiScattRtDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
 
   // Number of profile weighting functions in layer n
   int natm_jac = od.number_variable();
+
+  // Check that we fit within the build of the RT code, before any input
+  // is changed, so a throw leaves the linearization as it was
+  if(linoptical.ts_l_deltau_vert_input().cols() < od.rows()) {
+    Exception e;
+    e << "The number of layers requested, " << od.rows()
+      << ", exceeds the maximum " << linoptical.ts_l_deltau_vert_input().cols()
+      << " of this build of the radiative transfer code (its maximum number\n"
+      << "of layers would have to be increased and the code rebuilt).\n";
+    throw e;
+  }
+  if(linoptical.ts_l_deltau_vert_input().rows() < natm_jac) {
+    Exception e;
+    e << "The number of jacobians requested, " << natm_jac
+      << ", exceeds the maximum " << linoptical.ts_l_deltau_vert_input().rows()
+      << " of this build of the radiative transfer code.\n"
+      << "This number of jacobians is a function of the number of aerosols\n"
+      << "in your state vector, so you can reduce the number of aerosols\n"
+      << "(or increase its maximum number of atmosphere weighting functions\n"
+      << "and rebuild).\n";
+    throw e;
+  }
+
   Array<int, 1> layer_jac_number( lincontrol.ts_layer_vary_number() );
   layer_jac_number = natm_jac;
 
@@ -566,33 +590,6 @@ void MultiScattRtDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
 
   // Enable atmosphere black body jacobian when thermal emission is enabled
   mlincontrol.ts_do_atmos_lbbf(do_thermal_emission);
-
-  // Check that we fit within the LIDORT configuration
-  if(linoptical.ts_l_deltau_vert_input().cols() < od.rows()) {
-    Exception e;
-    e << "The number of layers you are using exceeds the maximum allowed by\n"
-      << "the current build of Lidort. The number requested is "
-      << od.rows() << "\nand the maximum allowed is "
-      << linoptical.ts_l_deltau_vert_input().cols() << "\n"
-      << "\n"
-      << "You might try rebuilding with a larger value given to the configure\n"
-      << "option --with-lidort-maxlayer=value set to a larger value.\n";
-    throw e;
-  }
-  if(linoptical.ts_l_deltau_vert_input().rows() < natm_jac) {
-    Exception e;
-    e << "The number of jacobians you are using exceeds the maximum allowed by\n"
-      << "the current build of Lidort. The number requested is "
-      << natm_jac << "\nand the maximum allowed is "
-      << linoptical.ts_l_deltau_vert_input().rows() << "\n"
-      << "\n"
-      << "This number of jacobians is a function of the number of aerosols\n"
-      << "in your state vector, so you can reduce the number of aerosols\n"
-      << "\n"
-      << "You might also try rebuilding with a larger value given to the configure\n"
-      << "option --with-lidort-maxatmoswfs=value set to a larger value.\n";
-    throw e;
-  }
 
   // Setup optical linear inputs
   // LIDORT expects the following:

@@ -269,8 +269,11 @@ ArrayWithUnit<double, 1> SpectralDomain::photon_to_radiance_factor() const
 SpectralDomain SpectralDomain::add_padding(const DoubleWithUnit& padding)
 {
     // Convert to nm but keep the same array ordering
-    if(data_.rows() == 1) {
-        throw Exception("SpectralDomain with one point can not be padded");
+    // The spacing at each end needs two points
+    if(data_.rows() < 2) {
+        Exception err;
+        err << "SpectralDomain with " << data_.rows() << " points can not be padded, it needs at least 2";
+        throw err;
     }
 
     Array<double, 1> grid_in(data());

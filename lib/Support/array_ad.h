@@ -68,18 +68,19 @@ public:
       jac.reference(V.jac.copy());
       is_const = V.is_const;
     } else {
+      // This is such a common error, add a check here. Checked before
+      // anything is written, so the object is unchanged after a throw.
+      if(!V.is_const && number_variable() != V.number_variable()) {
+	Exception e;
+	e << "Trying to assign Jacobian with " << V.number_variable() 
+	  << " variables to size " << number_variable() << "\n";
+	throw e;
+      }
       val = V.val; 
       if(V.is_const) {
 	if(!is_const)
 	  jac = 0;
       } else {
-      // This is such a common error, add a check here.
-	if(number_variable() != V.number_variable()) {
-	  Exception e;
-	  e << "Trying to assign Jacobian with " << V.number_variable() 
-	    << " variables to size " << number_variable() << "\n";
-	  throw e;
-	}
 	jac = V.jac;
       }
     }
@@ -412,13 +413,12 @@ public:
   //-----------------------------------------------------------------------
   inline bool operator==(const ArrayAd<T, D>& A) const
   {
-      return blitz::all(A.val == this->val) &&
-             blitz::all(A.jac == this->jac) &&
-             A.val.dimensions() == this->val.dimensions() &&
-             A.jac.dimensions() == this->jac.dimensions() &&
-             blitz::all(A.val.shape() == this->val.shape()) &&
-             blitz::all(A.jac.shape() == this->jac.shape());
-
+      // Shapes first: comparing arrays of different shapes element by
+      // element reads out of bounds.
+      return blitz::all(A.val.shape() == this->val.shape()) &&
+             blitz::all(A.jac.shape() == this->jac.shape()) &&
+             blitz::all(A.val == this->val) &&
+             blitz::all(A.jac == this->jac);
   }
   inline bool operator!=(const ArrayAd<T, D>& A) const
   { return !(A == *this);  }

@@ -47,6 +47,11 @@ BOOST_AUTO_TEST_CASE(offline_data)
 
     BOOST_CHECK_MATRIX_CLOSE_TOL(rspec_expt, rspec_calc, 1e-6);
 
+    // Origin: plan FT9 step 4f, bug list row 149: the message gives the
+    // number of layers of total_optical_depth (its columns), not its rows
+    Array<double, 2> taus_short(taus(Range::all(), Range(0, taus.cols() - 2)));
+    CHECK_THROW_EXCEPTION_CONTAINS(FullPhysics::compute_raman_sioris(sza, vza, sca, albedo, do_upwelling, ts, rhos, wave_sd, wave_sd, sol, taus_short),
+                                   "Number of total_optical_depth layers: " + std::to_string(taus.cols() - 1) + " does not match");
 }
 
 BOOST_AUTO_TEST_CASE(effect)

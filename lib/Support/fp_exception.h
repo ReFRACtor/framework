@@ -102,9 +102,12 @@ public:
                << boost::trace(*this);
         scratch_ = tmp_ss.str();
       } catch(...) {             // If an error condition occurs,
-                                // ignore it and return a null
-                                // pointer.
-        return 0;
+                                // ignore it. what() must not return
+                                // a null pointer (printing it, or
+                                // SWIG's PyErr_SetString, would
+                                // dereference it), so give a fixed
+                                // string instead.
+        return "FullPhysics::Exception (the error message could not be formatted)";
       }
       return scratch_.c_str();
     }
@@ -150,7 +153,7 @@ template<class T> inline Exception& operator<<(Exception& E, const T& V)
 template <class T> inline void range_check_template(
 const T&           Val,                // Value to be checked.
 const T&           Min,                // Minimum allowed value.
-const T&           Max,                // Maximum allowed value.
+const T&           Max,                // Upper bound, excluded (Val < Max).
 const char*        File,
 int                Line
 )
@@ -161,7 +164,7 @@ int                Line
     e << "Out of range error in file " << File << " at line " << Line << "\n"
       << "Value:           " << Val << "\n"
       << "Minimum allowed: " << Min << "\n"
-      << "Maximum allowed: " << Max;
+      << "Must be less than: " << Max;
     throw e;
   }
 }
@@ -206,7 +209,7 @@ int                Line
 
 template <class T> inline void range_max_check_template(
 const T&           Val,                // Value to be checked.
-const T&           Max,                // Maximum allowed value.
+const T&           Max,                // Upper bound, excluded (Val < Max).
 const char*        File,
 int                Line
 )
@@ -215,7 +218,7 @@ int                Line
     Exception e;
     e << "Out of range error in file " << File << " at line " << Line << "\n"
       << "Value:           " << Val << "\n"
-      << "Maximum allowed: " << Max << "\n";
+      << "Must be less than: " << Max << "\n";
     throw e;
   }
 }

@@ -86,9 +86,10 @@ BOOST_AUTO_TEST_CASE(aerosol_property_imp_base)
   BOOST_CHECK_EQUAL(a.sub_state_identifier(), "aerosol/property");
   BOOST_CHECK_EQUAL(a.state_vector_name_i(1), "Aerosol Property Coeff 2");
   BOOST_CHECK_MATRIX_CLOSE_TOL(a.aerosol_parameter(), c, 1e-12);
-  // bug 159: without a covariance the values are never set (not
-  // zero), so only the size is checked
+  // Origin: plan FT9 step 4f, bug list row 159: without a covariance
+  // the uncertainty is 0, not uninitialized memory
   BOOST_CHECK_EQUAL(a.aerosol_parameter_uncertainty().rows(), 2);
+  BOOST_CHECK_EQUAL(max(abs(a.aerosol_parameter_uncertainty())), 0.0);
   StateVector sv;
   sv.add_observer(a);
   Array<double, 1> x(2);
@@ -126,7 +127,8 @@ BOOST_AUTO_TEST_CASE(aerosol_extinction_imp_base)
                     "AerosolExtinctionImpBase");
   BOOST_CHECK_MATRIX_CLOSE_TOL(a.aerosol_parameter(), c, 1e-12);
   BOOST_CHECK_EQUAL(a.aerosol_parameter_uncertainty().rows(), c.rows());
-  // bug 159: same, uncertainty without a covariance is uninitialized
+  // Origin: plan FT9 step 4f, bug list row 159
+  BOOST_CHECK_EQUAL(max(abs(a.aerosol_parameter_uncertainty())), 0.0);
   REFRACTOR_CHECK_SNAPSHOT("total_aod", a.tot_aod().value());
   StateVector sv;
   sv.add_observer(a);

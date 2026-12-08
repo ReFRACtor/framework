@@ -105,6 +105,15 @@ BOOST_AUTO_TEST_CASE(basic)
   jacd(Range::all(), 3) = (v2 - v0) / epsilon;
   BOOST_CHECK_MATRIX_CLOSE(jac, jacd);
 }
+// Origin: plan FT9 step 4f, bug list row 140
+BOOST_AUTO_TEST_CASE(size_mismatch_message)
+{
+  std::vector<boost::shared_ptr<Ils> > ils;
+  std::vector<std::vector<boost::shared_ptr<InstrumentCorrection> > > corr(2);
+  CHECK_THROW_EXCEPTION_CONTAINS(IlsInstrument inst(ils, corr),
+                                 "Ils has 0 entries and Instrument_correction 2");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(ils_instrument_static, LambertianConfigurationFixture)

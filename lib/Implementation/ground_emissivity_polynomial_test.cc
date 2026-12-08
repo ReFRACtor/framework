@@ -82,6 +82,22 @@ BOOST_AUTO_TEST_CASE(accessors_and_names)
        ArrayWithUnit<double, 1>(one_ref, Unit("cm^-1")), band_names), Exception);
 }
 
+// Origin: plan FT9 step 4f, bug list row 137
+BOOST_AUTO_TEST_CASE(bad_spec_index)
+{
+    Array<double, 2> spec_coeffs(1, 2);
+    spec_coeffs = 0.95, 1e-4;
+    Array<double, 1> ref_point_values(1);
+    ref_point_values = 900;
+    ArrayWithUnit<double, 1> ref_points(ref_point_values, Unit("cm^-1"));
+    std::vector<std::string> band_names = { "Channel_1" };
+    GroundEmissivityPolynomial emiss(spec_coeffs, ref_points, band_names);
+    // The index is checked before the reference point is read
+    CHECK_THROW_EXCEPTION_CONTAINS(emiss.emissivity(DoubleWithUnit(900, units::inv_cm), 1),
+                                   "Value:           1");
+    CHECK_THROW_EXCEPTION_CONTAINS(emiss.reference_point(1), "Value:           1");
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 

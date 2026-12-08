@@ -747,4 +747,22 @@ BOOST_AUTO_TEST_CASE(downwelling_requires_thermal_only)
   BOOST_CHECK(thermal_driver.downwelling());
 }
 
+// Origin: plan FT9 step 4f, bug list row 152 (the sibling of the LIDORT
+// and 2stream drivers, which had the checks after the flags)
+BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
+{
+  FirstOrderDriver d(3, LAMBERTIAN, 4, 8, true, false);
+  bool profile0 = d.solar_interface()->do_profilewfs();
+  int nlay = d.solar_interface()->l_deltaus().rows() + 1;
+  ArrayAd<double, 1> od(nlay, 1), ssa(nlay, 1);
+  od = 0.1;
+  ssa = 0.5;
+  ArrayAd<double, 3> pf(9, nlay, 1, 1);
+  pf = 0;
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_linear_inputs(od, ssa, pf, false),
+     "The number of layers requested, " + std::to_string(nlay) + ", exceeds the maximum "
+     + std::to_string(nlay - 1));
+  BOOST_CHECK_EQUAL(d.solar_interface()->do_profilewfs(), profile0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

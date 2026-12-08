@@ -76,6 +76,9 @@ void GroundCoxmunk::print(std::ostream& Os) const
 void GroundCoxmunk::update_sub_state_hook()
 {
   // Check that windspeed isn't negative.
-  if(windspeed().value() < 0)
-    throw Exception("Windspeed has gone negative");
+  if(windspeed().value() < 0) {
+    Exception err;
+    err << "Windspeed has gone negative: " << windspeed().value();
+    throw err;
+  }
 }

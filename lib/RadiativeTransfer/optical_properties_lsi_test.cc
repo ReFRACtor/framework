@@ -132,4 +132,20 @@ BOOST_AUTO_TEST_CASE(intermediate_variable)
   BOOST_CHECK_MATRIX_CLOSE_TOL(intermediate_v.jacobian(), packed_data.jacobian(), 1e-10);
 }
 
+// Origin: plan FT9 step 4f, bug list row 146
+BOOST_AUTO_TEST_CASE(too_many_aerosols)
+{
+    // More aerosols than the packed columns hold is refused, as
+    // OpticalPropertiesPca does
+    double test_wn = 13179.0;
+    boost::shared_ptr<OpticalPropertiesWrtRt> wrt(new OpticalPropertiesWrtRt());
+    wrt->initialize(DoubleWithUnit(test_wn, units::inv_cm), 0, atm->absorber_ptr(), atm->rayleigh_ptr(), atm->aerosol_ptr());
+    ArrayAd<double, 2> packed_data = OpticalPropertiesLsi::pack(wrt);
+    boost::shared_ptr<AerosolOptical> aerosol = boost::dynamic_pointer_cast<AerosolOptical>(atm->aerosol_ptr());
+    BOOST_REQUIRE(aerosol);
+    int naer = wrt->number_aerosol_particles();
+    CHECK_THROW_EXCEPTION_CONTAINS(OpticalPropertiesLsi p(packed_data, test_wn, aerosol, wrt->number_gas_particles(), naer + 1),
+                                   "Packed properties have " + std::to_string(naer + 2) + " columns. Expected " + std::to_string(naer + 3));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -100,4 +100,20 @@ BOOST_AUTO_TEST_CASE(with_units_and_comparison)
   BOOST_CHECK_THROW(SpectralDomain a3(bad_units, si), Exception);
 }
 
+// Origin: plan FT9 step 4f, bug list rows 144 and 154
+BOOST_AUTO_TEST_CASE(padding_too_few_points)
+{
+  // Padding continues the spacing at both ends, which needs 2 points
+  Array<double, 1> w0(0), w1(1);
+  w1 = 1.0;
+  SpectralDomain d0(w0, units::micron), d1(w1, units::micron);
+  CHECK_THROW_EXCEPTION_CONTAINS(d0.add_padding(DoubleWithUnit(1, units::micron)),
+                                 "SpectralDomain with 0 points can not be padded");
+  CHECK_THROW_EXCEPTION_CONTAINS(d1.add_padding(DoubleWithUnit(1, units::micron)),
+                                 "SpectralDomain with 1 points can not be padded");
+  // Different sizes compare unequal
+  BOOST_CHECK(d0 != d1);
+  BOOST_CHECK(!(d1 == d0));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

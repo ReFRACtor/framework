@@ -45,6 +45,21 @@ BOOST_AUTO_TEST_CASE(explicit_inverse)
   BOOST_CHECK_MATRIX_CLOSE_TOL(m.inverse_basis_matrix(), inv, 1e-12);
 }
 
+// Origin: plan FT9 step 4f, bug list row 134
+BOOST_AUTO_TEST_CASE(explicit_inverse_wrong_shape)
+{
+  // The inverse of a 3 x 2 basis is 2 x 3
+  blitz::Array<double, 2> basis_matrix(3,2);
+  basis_matrix =
+    1., 0.,
+    0.5, 0.5,
+    0,1;
+  blitz::Array<double, 2> inv(3,2);
+  inv = 1, 0, 0, 0, 0, 1;
+  CHECK_THROW_EXCEPTION_CONTAINS(StateMappingBasisMatrix m(basis_matrix, inv),
+                                 "Inverse_basis_matrix is 3 x 2, but needs to be 2 x 3");
+}
+
 BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())

@@ -76,5 +76,5 @@ void AbsorberVmrScaled::calc_vmr() const
 
 void AbsorberVmrScaled::print(std::ostream& Os) const
 { 
-  Os << "AbosorberVmrScaled\n";
+  Os << "AbsorberVmrScaled";
 }

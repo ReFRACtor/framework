@@ -118,6 +118,29 @@ SpectralWindowRange::SpectralWindowRange(const ArrayWithUnit<double, 3>& Microwi
 }
 
 
+//-----------------------------------------------------------------------
+/// Replace the microwindow ranges. The same checks as the constructors
+/// make; a bad sample mask is per channel, so the number of channels
+/// can't change while there is one.
+//-----------------------------------------------------------------------
+
+void SpectralWindowRange::range_array(const ArrayWithUnit<double, 3>& Ran)
+{
+    if(Ran.value.depth() != 2) {
+        Exception err;
+        err << "Microwindow_ranges needs to have a depth of 2\n"
+            << "(for lower and upper bound). Found depth of " << Ran.value.depth();
+        throw err;
+    }
+    if(bad_sample_mask_.size() != 0 && (int) bad_sample_mask_.size() != Ran.rows()) {
+        Exception err;
+        err << "The bad sample mask has " << bad_sample_mask_.size()
+            << " channels, the new spectral window ranges " << Ran.rows();
+        throw err;
+    }
+    range_ = Ran;
+}
+
 // See base class for a description.
 SpectralBound SpectralWindowRange::spectral_bound() const
 {
@@ -185,7 +208,11 @@ SpectralWindowRange::grid_indexes(const SpectralDomain& Grid, int sensor_index) 
     else {
         g.reference(Grid.wavelength(range_.units));
     }
-    if(bad_sample_mask_.size() != 0 && g.rows() > bad_sample_mask(sensor_index).rows()) {
+    // A channel can be without a mask (an empty one, when the mask was
+    // set for other channels only): all its samples are then good.
+    bool have_mask = sensor_index < (int) bad_sample_mask_.size() &&
+      bad_sample_mask_[sensor_index].rows() > 0;
+    if(have_mask && g.rows() > bad_sample_mask(sensor_index).rows()) {
       Exception err;
       err << "Bad sample mask and input SpectralDomain have a size mismatch.\n"
 	  << "  sensor index:         " << sensor_index << "\n"
@@ -199,7 +226,7 @@ SpectralWindowRange::grid_indexes(const SpectralDomain& Grid, int sensor_index) 
 
         // Check if sample is bad first, if it is not then check if
         // it falls within the spectral ranges
-        if(bad_sample_mask_.size() == 0 || !bad_sample_mask_[sensor_index](samp_idx)) {
+        if(!have_mask || !bad_sample_mask_[sensor_index](samp_idx)) {
             for(int win_idx = 0; win_idx < range_.value.cols(); ++win_idx) {
                 if( g(samp_idx) >= range_.value(sensor_index, win_idx, 0) &&
                     g(samp_idx) <= range_.value(sensor_index, win_idx, 1)) {
