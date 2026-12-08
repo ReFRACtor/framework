@@ -81,6 +81,7 @@ set(TEST_SOURCES
     state_vector_test.cc
     unit_test.cc
     unit_test_support_test.cc
+    snapshot_test_support_test.cc
 )
 
 # Full path already included
