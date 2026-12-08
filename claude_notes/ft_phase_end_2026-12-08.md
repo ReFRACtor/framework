@@ -79,3 +79,19 @@ Test counts now (Debug build, full ABSCO tables): ctest 237 of 237; about 2,360 
 * Sub-agents' bug claims were spot-checked in the code by the lead (about 25 of the 102 rows FT added) and the
   probes rerun; none was wrong, but one was a known bug reported again (17) and one had its priority lowered
   (113, which refractor-muses already notes in a TODO). The rows not checked by the lead say so.
+
+## The maintainer's rulings (2026-12-08)
+
+1. Bug 37: agreed (`None` in the binding at F5; meanwhile the fixture script writes null pointers).
+2. Bug 87: a bug, but today's behaviour is kept and tested; a JPL issue for a scientist
+   (`issues_to_file_2026-12-08.md`); nothing waits for it; looked at after the plan. **A behaviour duplicated by the
+   modernization is "correct"**; the underlying question is answered later.
+3. `PCARt`'s Jacobian (now bug 156): as 2, with its own issue.
+4. The surface-pressure column (now bug 157): agreed, understand it in F0 step 9; it may be accepted.
+5. The two criteria met "as measured": look again after FT9.
+6. The relaxed print check: agreed, leave it.
+7. Bug 86: as 2, but on James McDuffie's list instead of an issue (item 7 there).
+8. Backports: agreed; **where it isn't too much work, real bug fixes are backported to `maintain_1.12`**. The
+   candidates (118, 111, 93, 36, and the list above) are checked against that branch in F0 step 9.
+9. Understood (FT9 covers it).
+

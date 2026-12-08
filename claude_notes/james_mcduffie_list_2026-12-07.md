@@ -58,3 +58,14 @@ His RT work of 2026-11-30 to 12-03 (multi-view, thermal) is merged into `develop
 6. `RamanSiorisEffect`'s check against MUSES Ring output lives in refractor-muses'
    `tests/unit/raman_effect_test.py` and is built on `omi/config`: is it worth rewriting on refractor-muses'
    own object creator? [yes, in the refractor-muses step after the framework work]
+
+## Added 2026-12-08 (FT3, the maintainer's ruling of the same day)
+
+7. **A sign error in `VlidortRt`'s aerosol Jacobian for the b1 element** (bug list row 86). FT3 compared it with
+   finite differences: Q and U with respect to an aerosol (kahn_2b, level 2) come out 1.35e-4 where the finite
+   difference is -9.9e-8, and I is off by 0.6 to 2%. By reading: `vlidort_rt_driver.cc:259` divides the signed
+   derivative `sign * num` by the unsigned element `pf_in` (`:244-247`), while the element stored is `sign * src`
+   (`:181`), so for b1 (sign -1) the relative derivative has the wrong sign. From his VLIDORT vector work of
+   2026-09-22 (`a9cd6e48` to `b2eb9bbe`). Does he agree, and does he want to fix it on `master` (it would then
+   come over with the next merge)? Until then the test `derivative_all_rt/vlidort_rt` holds today's numbers as
+   an expected failure. [fixed in F0 step 9 if he has no view]

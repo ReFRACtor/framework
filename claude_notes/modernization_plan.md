@@ -162,7 +162,7 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | Bugs 28 (creators that set attributes C++ never sees), 33 (`None` crashes) | F5 steps 5a and 5 |
 | Bugs 27, 29, 30 | FD4 (with Q38's documentation) or F0 step 9; FD3 (DR24's second step) |
 | ~~Bug 35 (three cases that check nothing), the never-built test files (A11, A12, B1)~~; `string_vector_to_char_test.cc` in the OSS variant | **Done 2026-12-08** (FT4); the OSS one is F0 step 2a |
-| **FT's phase-end review** (`ft_phase_end_2026-12-08.md`: bugs 37 and 87, `PCARt`'s Jacobian, the gas optical depth's d/dPs, two criteria met as measured, the relaxed print check, James's bug 86, the backport candidates, what FT left undone) | **Maintainer**, before F0 starts |
+| ~~**FT's phase-end review**~~ **Ruled 2026-12-08** (the note's last section; two JPL issues drafted in `issues_to_file_2026-12-08.md` for the maintainer to file; bug 86 on James's list; backport real fixes where cheap) (`ft_phase_end_2026-12-08.md`: bugs 37 and 87, `PCARt`'s Jacobian, the gas optical depth's d/dPs, two criteria met as measured, the relaxed print check, James's bug 86, the backport candidates, what FT left undone) | **Maintainer**, before F0 starts |
 | The bugs FT found (rows 40 to 124) | Their owners in the rows; F0 step 9's table to be extended from the list at the review |
 | The other suspicions of the review's §5 (eager handlers are DR24's first step; the rest) | FB's cheap steps after FT8, each as a probe |
 | The skeleton sample for the state mixin (DR25, Q36): framework's real virtual-base shape bound with nanobind, about a day | Before Phase FD (FD0) |
