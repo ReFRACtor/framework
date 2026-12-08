@@ -2072,6 +2072,23 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
 12c. **`run_rf_config.py` as an entry point** (2026-12-07, triage E, DR7): kept, with the executor and
     `output/`, in the `heritage` subpackage (step 2c), as a `[project.scripts]` entry whose `main()` lives in
     the package; FT5's end-to-end test runs a retrieval through it on an example configuration.
+12c. **Standard directory names** (added 2026-12-08, the maintainer: "at the end of the plan we should use the
+    standard name"; while so much else changes). After step 2b's deletions, one commit:
+    * **`python/test/` becomes `python/tests/`**, the common convention (pytest's and the packaging guides'
+      layout) and geocal's name (`python/tests/`). Change `test/CMakeLists.txt` (the `python_pytest` test),
+      `test/pytest_wrap.sh.in`, `pytest.ini`, `script/coverage.sh`, `AGENTS.md`, `env/README.md` and the notes
+      that give run commands; the tests' relative paths (`../../test/unit/...`) keep their depth. The package's own
+      `python/refractor/framework/test/` is deleted in step 2b, so nothing else is called `test` there.
+    * **`support/` is deleted**: after step 2b removes every file of `support/utils/`, it holds only the symlink
+      `support/refractor -> ../python/refractor`, which the top `CMakeLists.txt` uses to reach `version_util.py`
+      (line 274; point it at `python/refractor/framework/version_util.py`), and an `install(DIRECTORY
+      support/utils/ DESTINATION bin)` (line 311; removed).
+    * Already decided elsewhere: `conda_recipe/` removed (§0, step 2b), `swig_rules/` becomes `cxx_python_rules/`
+      (F5, geocal's name).
+    * **Kept as they are**, each an accepted convention and geocal's too, so the two projects match: `script/`
+      (developer tools) beside `bin/` (installed programs), `doc/`, `test/` for the C++ and full tests, and
+      `lib/`'s CamelCase directories (`Interface`, `Implementation`, ...; renaming them would touch every include
+      path and the generated RT interface for no gain).
 13. **Data found from the package, not from the environment** (§16.2). `input/` is installed inside the
     Python package (`refractor/framework/data/`, 87 MB) instead of `<prefix>/etc/refractor`, and one function
     in `refractor.framework.input.paths` returns its directory: `REFRACTOR_INPUT_PATH` if set (kept as an
