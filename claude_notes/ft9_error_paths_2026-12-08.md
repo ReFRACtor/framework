@@ -63,53 +63,53 @@ bug list. Each line: file, then the line numbers; ` — ok` or ` — bug NNN` ap
 - `lib/Implementation/stokes_coefficient_fraction.cc`: 36 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
 - `lib/Implementation/temperature_level.cc`: 51, 63 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
 - `lib/Implementation/xsec_table_temp_dep.cc`: 35, 44 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
-- `lib/Interface/absorber_vmr_imp_base.h`: 32
-- `lib/Interface/absorber_vmr_scaled.cc`: 55, 65
-- `lib/Interface/meteorology.cc`: 82
-- `lib/Interface/model_measure.cc`: 27, 29, 57, 68, 85
-- `lib/Interface/optical_properties_imp_base.cc`: 74, 91, 93, 100, 105, 109, 113, 386, 425, 500, 572, 619, 630
-- `lib/Interface/solar_model.cc`: 41
-- `lib/Interface/temperature_offset.cc`: 56, 66
-- `lib/Interface/xsec_table_imp_base.cc`: 34, 41
-- `lib/RadiativeTransfer/chapman_boa.cc`: 183
-- `lib/RadiativeTransfer/first_order_driver.cc`: 316, 370
-- `lib/RadiativeTransfer/first_order_rt.cc`: 36
-- `lib/RadiativeTransfer/l_rad_driver.cc`: 342, 346, 350, 354, 358, 363, 367, 371, 375, 379, 383, 425, 430, 532, 541
-- `lib/RadiativeTransfer/l_rad_rt.cc`: 279, 288, 310, 324
-- `lib/RadiativeTransfer/lsi_rt.cc`: 90, 94, 144, 298, 304, 358, 414
-- `lib/RadiativeTransfer/multiscatt_brdf_driver.cc`: 122, 124
-- `lib/RadiativeTransfer/multiscatt_rt_driver.cc`: 57, 67, 431, 433, 445, 540, 580, 594
-- `lib/RadiativeTransfer/optical_properties_lsi.cc`: 37, 135, 157
-- `lib/RadiativeTransfer/optical_properties_pca.cc`: 44, 48, 154, 176
-- `lib/RadiativeTransfer/pca_binning.cc`: 26, 37, 77, 88, 128
-- `lib/RadiativeTransfer/pca_eigensolver.cc`: 217, 296, 303, 420, 455
-- `lib/RadiativeTransfer/pca_rt.cc`: 51
-- `lib/RadiativeTransfer/pca_rt.h`: 86
-- `lib/RadiativeTransfer/raman_sioris.cc`: 71, 78, 85, 92, 151, 161, 214, 301, 351
-- `lib/RadiativeTransfer/spurr_brdf_driver.cc`: 77, 158, 252
-- `lib/RadiativeTransfer/spurr_rt.cc`: 82, 185, 342, 348, 365, 385, 416, 429
-- `lib/RadiativeTransfer/spurr_rt.h`: 55
-- `lib/RadiativeTransfer/spurr_rt_driver.cc`: 114, 116
-- `lib/RadiativeTransfer/twostream_driver.cc`: 152, 154, 162, 390, 443, 445, 594, 608, 636, 644
-- `lib/RadiativeTransfer/vlidort_rt_driver.cc`: 45, 88
+- `lib/Interface/absorber_vmr_imp_base.h`: 32 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Interface/absorber_vmr_scaled.cc`: 55, 65 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Interface/meteorology.cc`: 82 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Interface/model_measure.cc`: 27, 29, 57, 68, 85 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Interface/optical_properties_imp_base.cc`: 74, 91, 93, 100, 105, 109, 113, 386, 425, 500, 572, 619, 630 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Interface/solar_model.cc`: 41 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Interface/temperature_offset.cc`: 56, 66 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Interface/xsec_table_imp_base.cc`: 34, 41 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/chapman_boa.cc`: 183 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/first_order_driver.cc`: 316, 370 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/first_order_rt.cc`: 36 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/l_rad_driver.cc`: 342, 346, 350, 354, 358, 363, 367, 371, 375, 379, 383, 425, 430, 532, 541 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/l_rad_rt.cc`: 279, 288, 310, 324 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/lsi_rt.cc`: 90, 94, 144, 298, 304, 358, 414 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/multiscatt_brdf_driver.cc`: 122, 124 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/multiscatt_rt_driver.cc`: 57, 67, 431, 433, 445, 540, 580, 594 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/optical_properties_lsi.cc`: 37, 135, 157 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/optical_properties_pca.cc`: 44, 48, 154, 176 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/pca_binning.cc`: 26, 37, 77, 88, 128 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/pca_eigensolver.cc`: 217, 296, 303, 420, 455 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/pca_rt.cc`: 51 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/pca_rt.h`: 86 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/raman_sioris.cc`: 71, 78, 85, 92, 151, 161, 214, 301, 351 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/spurr_brdf_driver.cc`: 77, 158, 252 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/spurr_rt.cc`: 82, 185, 342, 348, 365, 385, 416, 429 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/spurr_rt.h`: 55 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/spurr_rt_driver.cc`: 114, 116 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/twostream_driver.cc`: 152, 154, 162, 390, 443, 445, 594, 608, 636, 644 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/RadiativeTransfer/vlidort_rt_driver.cc`: 45, 88 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
 - `lib/StateMapping/state_mapping.cc`: 47 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
 - `lib/StateMapping/state_mapping_at_indexes.cc`: 33, 65 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
 - `lib/StateMapping/state_mapping_basis_matrix.cc`: 32, 52, 69, 93 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
 - `lib/StateMapping/state_mapping_interpolate.h`: 52 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
-- `lib/Support/array_ad_cache.h`: 156
-- `lib/Support/auto_derivative.h`: 74, 585, 718, 746
-- `lib/Support/expandvars.cc`: 23
-- `lib/Support/fp_exception.h`: 90, 253
-- `lib/Support/hdf_file.cc`: 320, 434, 478, 507
-- `lib/Support/hdf_file.h`: 146, 225, 241, 278, 297, 319, 345, 359, 380, 396, 414, 427, 447, 491, 509, 549, 721, 745, 770, 799, 842, 893, 930, 968, 992, 1023
-- `lib/Support/hdf_file_generating.cc`: 18
-- `lib/Support/linear_algebra.cc`: 112, 172
-- `lib/Support/linear_interpolate.h`: 149, 181, 201
-- `lib/Support/linear_interpolate_ad.h`: 128, 147, 149, 164, 166, 168, 192, 208, 218, 232, 241
-- `lib/Support/logger.cc`: 74
-- `lib/Support/spectral_bound.cc`: 38, 42, 52, 55
-- `lib/Support/spectral_domain.cc`: 62, 82, 85, 102, 122, 125, 141, 160, 163, 212, 233, 273
-- `lib/Support/spectrum.cc`: 41
-- `lib/Support/stacked_radiance_mixin.cc`: 60, 72, 130
-- `lib/Support/state_vector_observer.h`: 31
-- `lib/Support/sub_state_vector_observer.cc`: 72, 76
+- `lib/Support/array_ad_cache.h`: 156 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/auto_derivative.h`: 74, 585, 718, 746 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/expandvars.cc`: 23 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/fp_exception.h`: 90, 253 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/hdf_file.cc`: 320, 434, 478, 507 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/hdf_file.h`: 146, 225, 241, 278, 297, 319, 345, 359, 380, 396, 414, 427, 447, 491, 509, 549, 721, 745, 770, 799, 842, 893, 930, 968, 992, 1023 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/hdf_file_generating.cc`: 18 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/linear_algebra.cc`: 112, 172 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/linear_interpolate.h`: 149, 181, 201 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/linear_interpolate_ad.h`: 128, 147, 149, 164, 166, 168, 192, 208, 218, 232, 241 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/logger.cc`: 74 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/spectral_bound.cc`: 38, 42, 52, 55 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/spectral_domain.cc`: 62, 82, 85, 102, 122, 125, 141, 160, 163, 212, 233, 273 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/spectrum.cc`: 41 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/stacked_radiance_mixin.cc`: 60, 72, 130 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/state_vector_observer.h`: 31 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
+- `lib/Support/sub_state_vector_observer.cc`: 72, 76 — read 2026-12-08: all ok except bugs 92 (cause), 141 to 153 (progress log names the lines)
