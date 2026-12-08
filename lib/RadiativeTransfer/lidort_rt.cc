@@ -107,6 +107,20 @@ LidortRt::LidortRt(const boost::shared_ptr<RtAtmosphere>& Atm,
   rt_driver_.reset(new LidortRtDriver(Number_streams, Number_moments, Do_multi_scatt_only, surface_type(), Zen, Pure_nadir, do_solar_sources, do_thermal_emission, do_thermal_scattering));
 }
 
+LidortRt::LidortRt(const boost::shared_ptr<RtAtmosphere>& Atm,
+                   const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+                   bool Pure_nadir,
+                   int Number_streams,
+                   int Number_moments,
+                   bool Do_multi_scatt_only,
+                   bool do_solar_sources,
+                   bool do_thermal_emission,
+                   bool do_thermal_scattering)
+: SpurrRt(Atm, Stokes_coef, do_solar_sources, do_thermal_emission)
+{   
+  rt_driver_.reset(new LidortRtDriver(Number_streams, Number_moments, Do_multi_scatt_only, surface_type(), zen, Pure_nadir, do_solar_sources, do_thermal_emission, do_thermal_scattering));
+}
+
 //-----------------------------------------------------------------------
 /// Print to a stream.
 //-----------------------------------------------------------------------

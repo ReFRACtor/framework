@@ -21,6 +21,14 @@ public:
               bool do_solar = true,
               bool do_thermal = false);
 
+  /// As above, without a default geometry: every call gives its geometry,
+  /// with stokes_single_wn_with_geometry.
+  TwostreamRt(const boost::shared_ptr<RtAtmosphere>& Atm,
+              const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+              bool do_fullquadrature = true,
+              bool do_solar = true,
+              bool do_thermal = false);
+
   /// Number of quadtature streams in the cosine half space
   virtual int number_stream() const { return 1; }
   
