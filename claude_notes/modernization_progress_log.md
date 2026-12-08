@@ -134,6 +134,7 @@ undecided, yes, no, not applicable.
 | 122 | `FluorescenceEffect` takes a `StateMapping` and never applies it: `apply_effect` and the accessors use the retrieval view (`fluorescence_effect.cc:70-71`, `.h:47,65`); with `StateMappingLog`, `fluorescence_at_reference()` is -20.42 where 1.35e-9 is expected. Sibling of bug 117 | `fluorescence_effect/log_mapping`, expected failures 2 | FT4 part 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9, with 117 and a search for other siblings) | | undecided |
 | 123 | `Observable::add_observer_do` (`observer.h`) pushes the observer before calling `notify_add`; when `notify_add` throws (a `SubStateVectorObserver` attached to a second state vector) it stays in the list, and that state vector's updates overwrite its state (x(0) 7 where 1 is expected) | `state_vector/failed_attach_leaves_observer`, expected failures 1 | FT4 part 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9 (with bug 111)) | | undecided |
 | 124 | `nonuniform_lsi_rt` (the never-built test, now built, A11): on the A band the nonuniform-grid reflectance differs from the uniform one by 3.3e-3 (tolerance 1e-3), many Jacobian columns by up to 3.4%; the other bands pass. The grids were made for ABSCO v3.1.0 in 2018: stale values or a changed `LsiRt`, not known. 21 minutes for both cases in Debug | both cases, behind `L2_FP_REALLY_LONG_CHECK` (they fail when run) | FT4 part 2, 2026-12-08 (an opus sub-agent) | open (F0 step 8a, as bugs 10 to 12 (triage D7)) | | undecided |
+| 125 | Test bug: the long case `l_rad_rt_coxmunk/jac_first_order` (`l_rad_rt_test.cc:715`) loops over state elements from 103, but the coxmunk fixture's state vector has 42: it checks nothing (read by the lead). Its quick version (FT9) does check | none (the quick case covers the path) | FT9 step 3, 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | not applicable (test) |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1329,4 +1330,27 @@ multiview; `expected_skips/`).
 
 **Not done in FT8**: the multiview build was not rebuilt and rerun after FT3 to FT7 (its environment is still on
 the old lock; FT0 ran it); the long and timing runs were not repeated beyond the really-long run after bug 15.
+
+## 2026-12-08: FT9 steps 1 to 3 (change-detection coverage)
+
+Plan step FT9, the maintainer's request after FT8; evaluation and handoff `ft9_coverage_extension_2026-12-08.md`.
+
+* **Step 1**: the multiview environment recreated on the current lock; `script/test_build.sh <build name>`
+  (build, install, `unit_test` with the variant's skip check, pytest) in `env/README.md`; multiview passes, and so
+  does Debug through the script. Fixed on the way: the expected-skip files may hold `? ` lines (absco_coeff's two
+  cases skip with the reduced tables, which made the skip check fail on every machine without the full ones);
+  `swig_array_test.py` assumed the default VLIDORT shapes.
+* **Step 2**: the snapshot helper, C++ (`lib/Support/snapshot_test_support.h`) and python
+  (`python/test/test_support/snapshot.py`), the same file format under `test/unit/data/expected/snapshot/`,
+  self-tested.
+* **Step 3** (an opus sub-agent): 19 `<case>_quick` cases beside the long ones (`atmosphere_standard_jac` 3,
+  `l_rad_rt_lambertian` and `_coxmunk` 2 each, `lsi_rt` 5, `nonuniform_lsi_rt` 2, `standard_forward_model` 3,
+  `connor_cost_function` 2), 3 to 10 s each in Debug, on samples both ABSCO table sets hold (4820 cm⁻¹, an exact
+  grid point of both; the A band 13141 to 13148 cm⁻¹); 46 snapshot files (720 KB) written with the reduced tables;
+  pass with both table sets in `build-debug`. Finite differences on a few elements where the long case had them;
+  snapshots named for bugs 10 to 12, 87, 124 where those bugs show. The `serialization_quick` cases use binary
+  archives (the long ones XML). Noticed: `SimpleFixedSpectrumSampling` ignores the pixels and extension it is
+  given (the long `nonuniform_lsi_rt` cases run 12927 to 13214 cm⁻¹ for that); asked outside the reduced tables,
+  `AbscoHdf` says "does not interpolate in wavenumber direction" rather than out of range; the phase function
+  moments' Jacobian (1000 x 19 x 6 x 47) is snapshotted as a slice.
 

@@ -2,6 +2,7 @@
 #include "l_rad_rt.h"
 #include "lsi_rt.h"
 #include "lidort_fixture.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -84,6 +85,73 @@ public:
   boost::shared_ptr<LRadRt> rt_lrad_only;
   boost::shared_ptr<LRadRt> rt_lrad_only_second;
 };
+
+// For the quick versions of the long jac_ cases (plan FT9 step 3): the
+// long cases' wavenumber, 4820 cm^-1 of the strong CO2 band, which is a
+// wavenumber of the reduced ABSCO tables (test/unit/data/in/absco) as well
+// as of the full ones, so both give the same values; the finite difference on
+// a few state elements instead of all of them; and snapshots of the
+// Stokes vector and its Jacobian.
+namespace {
+// The first state vector element whose name contains each string.
+std::vector<int> quick_sv_index(const StateVector& Sv,
+                                const std::vector<std::string>& Names)
+{
+  std::vector<int> res;
+  Array<std::string, 1> nm = Sv.state_vector_name();
+  for(const auto& n : Names) {
+    int found = -1;
+    for(int i = 0; i < nm.rows() && found < 0; ++i)
+      if(nm(i).find(n) != std::string::npos)
+        found = i;
+    BOOST_REQUIRE_MESSAGE(found >= 0, "no state vector element named " << n);
+    res.push_back(found);
+  }
+  return res;
+}
+
+// Each part of the atmosphere, and the ground of the band.
+const std::vector<std::string> lrad_quick_lambertian_names =
+  {"CO2 linear VMR at 541.640 hPa", "Surface Pressure", "Temperature Offset",
+   "Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2",
+   "Ground Lambertian SC-Band Albedo Parm 1"};
+const std::vector<std::string> lrad_quick_coxmunk_names =
+  {"CO2 linear VMR at 541.640 hPa", "Surface Pressure", "Temperature Offset",
+   "Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2",
+   "Ground Coxmunk Windspeed"};
+
+// The Jacobian of Rt's Stokes vector at Wn against a finite difference
+// on the elements Sv_index (with the long cases' test, the largest
+// absolute difference below Tol), and the snapshot Name of the Stokes
+// vector and its Jacobian.
+void lrad_quick_check(LRadRt& Rt, StateVector& Sv,
+                      const Array<double, 1>& Sv0,
+                      const Array<double, 1>& Epsilon,
+                      const std::vector<int>& Sv_index,
+                      const Array<double, 1>& Wn, int Spec_index, double Tol,
+                      const std::string& Name)
+{
+  Sv.update_state(Sv0);
+  ArrayAd<double, 2> stk = Rt.stokes_and_jacobian(Wn, Spec_index);
+  check_snapshot_ad(Name, stk);
+  Array<double, 2> stk0(stk.value().copy());
+  Array<double, 3> jac = stk.jacobian().copy();
+  for(int i : Sv_index) {
+    Array<double, 1> svn(Sv0.copy());
+    svn(i) += Epsilon(i);
+    Sv.update_state(svn);
+    Array<double, 2> jacfd(stk.shape());
+    jacfd = (Rt.stokes(Wn, Spec_index) - stk0) / Epsilon(i);
+    double diff = max(abs(jac(Range::all(), Range::all(), i) - jacfd));
+    BOOST_CHECK_MESSAGE(max(abs(jacfd)) > 0, Name << ": element " << i
+                        << " doesn't change the Stokes vector");
+    BOOST_CHECK_MESSAGE(diff < Tol, Name << ": element " << i
+                        << ": Jacobian differs from the finite difference by "
+                        << diff);
+  }
+  Sv.update_state(Sv0);
+}
+}
 
 // --------- lambertian ----------- //
 
@@ -369,6 +437,48 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
     }
     BOOST_CHECK(diff < 1e-4);
   }
+}
+
+BOOST_AUTO_TEST_CASE(jac_first_order_quick)
+{
+  // Origin: plan FT9 step 3, quick version of jac_first_order
+  StateVector& sv = *config_state_vector;
+  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  std::vector<int> idx = quick_sv_index(sv, lrad_quick_lambertian_names);
+  // Each calculation takes 0.6 s in Debug: the finite difference on
+  // one element in each mode (the CO2, an aerosol, the ground), the
+  // snapshot of the whole Jacobian in each.
+  std::vector<std::vector<int> > mode_idx = {{idx[0]}, {idx[3]}, {idx[4]}};
+  Array<double, 1> wn(1);
+  wn = 4820.0;
+  const char* mode_name[] = {"regular", "enhanced", "plane_parallel"};
+  for(int ps_idx = LRadDriver::REGULAR; ps_idx <= LRadDriver::PLANE_PARALLEL; ps_idx++) {
+    LRadDriver::PsMode ps_mode = static_cast<LRadDriver::PsMode>(ps_idx);
+    LRadRt lrad_ps(rt_lrad_only->stokes_coefficient(), config_atmosphere,
+                   config_spectral_window->spectral_bound(),
+                   sza, zen, azm, pure_nadir, rt_lrad_only->number_stokes(),
+                   false, 4, 0.01, ps_mode);
+    lrad_quick_check(lrad_ps, sv, sv0, epsilon, mode_idx[ps_idx], wn, 2, 1e-6,
+                     std::string("stokes_") + mode_name[ps_idx]);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(jac_second_order_quick)
+{
+  // Origin: plan FT9 step 3, quick version of jac_second_order
+  StateVector& sv = *config_state_vector;
+  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> wn(1);
+  wn = 4820.0;
+  // Each calculation takes 0.6 s in Debug: the finite difference on
+  // the surface pressure and the ground, the snapshot of the whole
+  // Jacobian. The snapshot holds bug 87 (L_rad's second-order derivative
+  // with respect to the optical depth differs from finite differences by
+  // about 0.26% in the regular and enhanced modes; this RT detects the
+  // enhanced mode): its fix is expected to change the Jacobian.
+  std::vector<int> idx = quick_sv_index(sv, lrad_quick_lambertian_names);
+  lrad_quick_check(*rt_lrad_only_second, sv, sv0, epsilon,
+                   {idx[1], idx[4]}, wn, 2, 1e-4, "stokes");
 }
 
 BOOST_AUTO_TEST_CASE(regular_ps)
@@ -668,6 +778,48 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
     }
     BOOST_CHECK(diff < 1e-4);
   }
+}
+
+BOOST_AUTO_TEST_CASE(jac_first_order_quick)
+{
+  // Origin: plan FT9 step 3, quick version of jac_first_order
+  StateVector& sv = *config_state_vector;
+  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  std::vector<int> idx = quick_sv_index(sv, lrad_quick_coxmunk_names);
+  // Each calculation takes 0.6 s in Debug: the finite difference on
+  // one element in each mode (the CO2, an aerosol, the ground), the
+  // snapshot of the whole Jacobian in each.
+  std::vector<std::vector<int> > mode_idx = {{idx[0]}, {idx[3]}, {idx[4]}};
+  Array<double, 1> wn(1);
+  wn = 4820.0;
+  const char* mode_name[] = {"regular", "enhanced", "plane_parallel"};
+  for(int ps_idx = LRadDriver::REGULAR; ps_idx <= LRadDriver::PLANE_PARALLEL; ps_idx++) {
+    LRadDriver::PsMode ps_mode = static_cast<LRadDriver::PsMode>(ps_idx);
+    LRadRt lrad_ps(rt_lrad_only->stokes_coefficient(), config_atmosphere,
+                   config_spectral_window->spectral_bound(),
+                   sza, zen, azm, pure_nadir, rt_lrad_only->number_stokes(),
+                   false, 4, 0.01, ps_mode);
+    lrad_quick_check(lrad_ps, sv, sv0, epsilon, mode_idx[ps_idx], wn, 2, 1e-6,
+                     std::string("stokes_") + mode_name[ps_idx]);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(jac_second_order_quick)
+{
+  // Origin: plan FT9 step 3, quick version of jac_second_order
+  StateVector& sv = *config_state_vector;
+  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> wn(1);
+  wn = 4820.0;
+  // Each calculation takes 0.6 s in Debug: the finite difference on
+  // the surface pressure and the ground, the snapshot of the whole
+  // Jacobian. The snapshot holds bug 87 (L_rad's second-order derivative
+  // with respect to the optical depth differs from finite differences by
+  // about 0.26% in the regular and enhanced modes; this RT detects the
+  // enhanced mode): its fix is expected to change the Jacobian.
+  std::vector<int> idx = quick_sv_index(sv, lrad_quick_coxmunk_names);
+  lrad_quick_check(*rt_lrad_only_second, sv, sv0, epsilon,
+                   {idx[1], idx[4]}, wn, 2, 1e-4, "stokes");
 }
 
 BOOST_AUTO_TEST_CASE(regular_ps)

@@ -53,7 +53,7 @@ the rest of the plan: commit, never push.
 | Plan step and this note | done |
 | 1. Multiview in the routine | **done** (`2124374b`): environment on the current lock; `script/test_build.sh <build name>` (build, install, unit_test with the variant's skip check, pytest), in `env/README.md`; multiview passes (C++ 236/236, skips as expected, pytest). Fixed on the way: the skip lists may hold `? ` lines (absco_coeff's two cases skip with the reduced tables); `swig_array_test.py` read the default VLIDORT shapes. Left for step 6: merge multiview into the coverage measurement |
 | 2. Snapshot helper | **done** (C++ `lib/Support/snapshot_test_support.h`, python `python/test/test_support/snapshot.py`, both self-tested and committed) |
-| 3. Quick versions of the long tests | running (an opus sub-agent, 2026-12-08, sole user of `build-debug`): a `<case>_quick` beside each long case, snapshot values made with the reduced tables, checked with both table sets. If interrupted: `git status` shows its uncommitted test files and snapshot files; check `ninja unit_test` passes before committing them |
+| 3. Quick versions of the long tests | **done**: 19 `<case>_quick` cases, 46 snapshot files; pass with both table sets (`build-debug`) and in the -O0 coverage build (progress log) |
 | 4. Functions no test calls | not started |
 | 5. Python | not started |
 | 6. Re-measure | not started |

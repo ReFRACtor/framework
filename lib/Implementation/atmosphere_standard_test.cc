@@ -7,6 +7,7 @@
 #include "atmosphere_legacy.h"
 #include "altitude.h"
 #include "fp_serialize_support.h"
+#include "snapshot_test_support.h"
 
 #include <blitz/array.h>
 
@@ -583,6 +584,153 @@ BOOST_AUTO_TEST_CASE(optical_depth_timing)
     if(++i % 1000 == 0)
       std::cerr << "Done with " << i << "\n"
                 << atm.timer_info() << "\n";
+  }
+}
+
+// Quick versions of the three _jac cases above (plan FT9 step 3): the
+// same wavenumber, 4820 cm^-1 of the strong CO2 band, which is a
+// wavenumber of the reduced ABSCO tables (test/unit/data/in/absco) as well
+// as of the full ones, so both give the same values; the finite difference on
+// a few state elements instead of all 47; and snapshots of the value and
+// the Jacobian at the fixture's state.
+namespace {
+// The first state vector element whose name contains each string.
+std::vector<int> quick_sv_index(const StateVector& Sv,
+                                const std::vector<std::string>& Names)
+{
+  std::vector<int> res;
+  Array<std::string, 1> nm = Sv.state_vector_name();
+  for(const auto& n : Names) {
+    int found = -1;
+    for(int i = 0; i < nm.rows() && found < 0; ++i)
+      if(nm(i).find(n) != std::string::npos)
+        found = i;
+    BOOST_REQUIRE_MESSAGE(found >= 0, "no state vector element named " << n);
+    res.push_back(found);
+  }
+  return res;
+}
+
+// A CO2 level, the H2O scaling, the surface pressure, the temperature
+// offset and an aerosol extinction: each part of the atmosphere.
+const std::vector<std::string> atm_quick_names =
+  {"CO2 linear VMR at 541.640 hPa", "H2O Scaling factor", "Surface Pressure",
+   "Temperature Offset", "Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2"};
+}
+
+BOOST_AUTO_TEST_CASE(optical_depth_jac_quick)
+{
+  // Origin: plan FT9 step 3, quick version of optical_depth_jac
+  RtAtmosphere& atm = *config_atmosphere;
+  IfstreamCs expected_data(test_data_dir() + 
+                           "expected/atmosphere_standard/rt_parameters_each_layer");
+  Array<double, 1> od_expect, ssa_expect;
+  Array<double, 2> scat_momsub_expect;
+  expected_data >> scat_momsub_expect;
+  expected_data >> od_expect;
+  expected_data >> ssa_expect;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(
+           atm.optical_depth_wrt_state_vector(12929.94, 0).value(), 
+           od_expect, 1e-6);
+  StateVector& sv = *config_state_vector;
+  Array<double, 1> sv0(sv.state().copy());
+  int spec_index = 2;
+  double wn = 4820.0;
+  ArrayAd<double, 1> od = 
+    atm.optical_depth_wrt_state_vector(wn, spec_index);
+  check_snapshot_ad("optical_depth", od);
+  Array<double, 1> od0(od.value().copy());
+  Array<double, 2> jac = od.jacobian().copy();
+  for(int i : quick_sv_index(sv, atm_quick_names)) {
+    Array<double, 1> svn(sv0.copy());
+    svn(i) += epsilon(i);
+    sv.update_state(svn);
+    Array<double, 1> jacfd(od0.shape());
+    jacfd = (atm.optical_depth_wrt_rt(wn,spec_index).value() - od0) 
+      / epsilon(i);
+    BOOST_CHECK(max(abs(jacfd)) > 0);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(jac(Range::all(), i), jacfd, 1e-6);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(ssa_jac_quick)
+{
+  // Origin: plan FT9 step 3, quick version of ssa_jac
+  RtAtmosphere& atm = *config_atmosphere;
+  IfstreamCs expected_data(test_data_dir() + 
+                           "expected/atmosphere_standard/rt_parameters_each_layer");
+  Array<double, 1> od_expect, ssa_expect;
+  Array<double, 2> scat_momsub_expect;
+  expected_data >> scat_momsub_expect;
+  expected_data >> od_expect;
+  expected_data >> ssa_expect;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(
+    atm.single_scattering_albedo_wrt_state_vector(12929.94, 0).value(), 
+    ssa_expect, 1e-6);
+  StateVector& sv = *config_state_vector;
+  Array<double, 1> sv0(sv.state().copy());
+  int spec_index = 2;
+  double wn = 4820.0;
+  ArrayAd<double, 1> ssa = 
+    atm.single_scattering_albedo_wrt_state_vector(wn, spec_index);
+  check_snapshot_ad("single_scattering_albedo", ssa);
+  Array<double, 1> ssa0(ssa.value().copy());
+  Array<double, 2> jac = ssa.jacobian().copy();
+  for(int i : quick_sv_index(sv, atm_quick_names)) {
+    Array<double, 1> svn(sv0.copy());
+    svn(i) += epsilon(i);
+    sv.update_state(svn);
+    Array<double, 1> jacfd(ssa0.shape());
+    jacfd = (atm.single_scattering_albedo_wrt_rt(wn,spec_index).value() - ssa0) 
+      / epsilon(i);
+    BOOST_CHECK(max(abs(jacfd)) > 0);
+    // The long case's test: small absolute or small relative difference
+    Array<double, 1> diff(jac(Range::all(), i) - jacfd);
+    BOOST_CHECK(max(abs(diff)) < 4e-6 || max(abs(where(jacfd == 0, 0, diff / jacfd))) < 5e-4);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(phase_function_moments_jac_quick)
+{
+  // Origin: plan FT9 step 3, quick version of phase_function_moments_jac
+  RtAtmosphere& atm = *config_atmosphere;
+  StateVector& sv = *config_state_vector;
+  Array<double, 1> sv0(sv.state().copy());
+  int spec_index = 2;
+  double wn = 4820.0;
+  ArrayAd<double, 3> sm = 
+    atm.phase_function_moments_wrt_state_vector(wn, spec_index);
+  // The scattering moments don't depend on the gases: the surface
+  // pressure (the Rayleigh optical depth) and two aerosols in the
+  // snapshot, the finite difference on one aerosol only (each
+  // calculation of the 1000 moments with their Jacobian takes 2 s in
+  // Debug).
+  std::vector<int> idx = quick_sv_index(sv, 
+    {"Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2",
+     "Surface Pressure", "Aerosol ice gaussian_log Aerosol Ext for Press Lvl 2"});
+  // The first 5 of 1000 moments (the whole array is 5 MB of text, with
+  // the Jacobian 47 times that), and the Jacobian with respect to the
+  // three elements.
+  Range r5(0, 4), ra = Range::all();
+  REFRACTOR_CHECK_SNAPSHOT("phase_function_moments_value", sm.value()(r5, ra, ra));
+  Array<double, 4> jac_sel(5, sm.value().extent(1), sm.value().extent(2),
+                           (int) idx.size());
+  for(int k = 0; k < (int) idx.size(); ++k)
+    jac_sel(ra, ra, ra, k) = sm.jacobian()(r5, ra, ra, idx[k]);
+  REFRACTOR_CHECK_SNAPSHOT("phase_function_moments_jacobian", jac_sel);
+  Array<double, 3> sm0(sm.value().copy());
+  Array<double, 4> jac = sm.jacobian().copy();
+  for(int i : {idx[0]}) {
+    Array<double, 1> svn(sv0.copy());
+    svn(i) += epsilon(i);
+    sv.update_state(svn);
+    Array<double, 3> jacfd(sm.shape());
+    jacfd = (atm.phase_function_moments_wrt_rt(wn,spec_index).value() - sm0) 
+      / epsilon(i);
+    BOOST_CHECK(max(abs(jacfd)) > 0);
+    Array<double, 3> diff(jac(Range::all(), Range::all(), Range::all(), i) - 
+                          jacfd);
+    BOOST_CHECK(all(abs(diff) < 4e-6 || abs(where(jacfd == 0, 0, diff / jacfd)) < 1e-4));
   }
 }
 

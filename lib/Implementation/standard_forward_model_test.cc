@@ -12,6 +12,8 @@
 #include "derivative_test_support.h"
 #include "serialized_configuration_fixture.h"
 #include "small_window_forward_model_fixture.h"
+#include "snapshot_test_support.h"
+#include "spectrum_sampling_fixed_spacing.h"
 #include <chrono>
 
 using namespace FullPhysics;
@@ -220,6 +222,120 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_MATRIX_CLOSE_TOL(rad, rad_expect, 1e-7);
 }
 
+
+
+// Quick versions of radiance, radiance_and_jacobian and serialization
+// (plan FT9 step 3): the same forward model (LsiRt, the solar model) on
+// the A band's pixels from 13143 to 13145.5 cm^-1 instead of 12950 to
+// 13190, a high resolution spacing of 0.05 cm^-1 instead of 0.01, with the ILS half width cut to 6e-5 um (about 1 cm^-1, as
+// python/test/executor_retrieval_test.py) so that the high resolution grid
+// stays inside the wavenumbers of the reduced ABSCO tables
+// (test/unit/data/in/absco, 13139.14 to 13149.13 cm^-1 in the A band) and
+// the reduced and the full tables give the same values. Snapshots of
+// today's code: bug 12 (the long case disagrees with its old expected
+// file) may change them when it is resolved.
+namespace {
+// The configuration's SpectrumSamplingFixedSpacing with 0.05 cm^-1
+// instead of 0.01 (as python/test/executor_retrieval_test.py): a fifth of
+// the RT calculations.
+boost::shared_ptr<SpectrumSampling> quick_spectrum_sampling()
+{
+  ArrayWithUnit<double, 1> spacing;
+  spacing.value.resize(3);
+  spacing.value = 0.05;
+  spacing.units = units::inv_cm;
+  return boost::make_shared<SpectrumSamplingFixedSpacing>(spacing);
+}
+
+boost::shared_ptr<StandardForwardModel>
+quick_lsi_forward_model(LidortLowHighLambertianFixture& F)
+{
+  ArrayWithUnit<double, 3> swind;
+  swind.units = units::inv_cm;
+  swind.value.resize(3,1,2);
+  swind.value = 
+    13143.0, 13145.5,
+    0, 0,
+    0, 0;
+  boost::shared_ptr<SpectralWindow> swin(new SpectralWindowRange(swind));
+  DoubleWithUnit ext(6e-5, units::micron);
+  F.config_instrument->high_res_extension(0, ext);
+  HdfFile cfg(F.test_data_dir() + "lua/example_static_input.h5");
+  boost::shared_ptr<RadiativeTransfer> rt(new LsiRt(F.low_rt, F.high_rt, cfg));
+  ptime t(date(2006, 9, 14), time_duration(12, 27, 22, 1000));
+  DoubleWithUnit lat(77.1828918457, units::deg);
+  DoubleWithUnit solar_zen(74.128288269, units::deg);
+  DoubleWithUnit solar_az(167.495071411, units::deg);
+  DoubleWithUnit elevation(416, units::m);
+  DefaultConstant constant;
+  boost::shared_ptr<SolarDopplerShift>
+    doppler(new SolarDopplerShiftPolynomial(t, lat, solar_zen, solar_az,
+                                            elevation, constant));
+  HdfFile hdf_static_input(F.test_data_dir() + "../../../input/common/input/l2_solar_model.h5");
+  boost::shared_ptr<SolarAbsorptionSpectrum> absorption(new SolarAbsorptionTable(hdf_static_input, "Solar/Absorption/Absorption_1"));
+  ArrayWithUnit<double, 1> param;
+  param.value.resize(6);
+  param.value(0) = 8.83596E21;
+  param.value(1) = -9.48206E20;
+  param.value(2) = -1.517E22;
+  param.value(3) = 1.74114E22 ;
+  param.value(4) = -7.73485E21;
+  param.value(5) = 1.2313E21;
+  param.units = ph / (s * m * m * micron);
+  boost::shared_ptr<SolarContinuumPolynomial>
+    continuum(new SolarContinuumPolynomial(param));
+  std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > > spec_effect;
+  for (int sidx = 0; sidx < swind.value.rows(); sidx++) {
+    std::vector<boost::shared_ptr<SpectrumEffect> > spec_sp_eff;
+    boost::shared_ptr<SpectrumEffect> solar_model(new SolarAbsorptionAndContinuum(doppler, absorption, continuum));
+    spec_sp_eff.push_back(solar_model);
+    spec_effect.push_back(spec_sp_eff);
+  }
+  auto fm = boost::make_shared<StandardForwardModel>
+    (F.config_instrument, swin, rt, quick_spectrum_sampling(), spec_effect);
+  fm->setup_grid();
+  // The high resolution grid inside the reduced tables
+  Array<double, 1> hres = fm->spectral_grid()->high_resolution_grid(0).wavenumber();
+  BOOST_CHECK(min(hres) > 13139.2);
+  BOOST_CHECK(max(hres) < 13149.1);
+  return fm;
+}
+}
+
+BOOST_AUTO_TEST_CASE(radiance_quick)
+{
+  // Origin: plan FT9 step 3, quick version of radiance
+  boost::shared_ptr<StandardForwardModel> fm = quick_lsi_forward_model(*this);
+  Spectrum rad = fm->radiance_all(true);
+  REFRACTOR_CHECK_SNAPSHOT("wavenumber", rad.spectral_domain().wavenumber());
+  REFRACTOR_CHECK_SNAPSHOT("radiance", rad.spectral_range().data());
+}
+
+BOOST_AUTO_TEST_CASE(radiance_and_jacobian_quick)
+{
+  // Origin: plan FT9 step 3, quick version of radiance_and_jacobian
+  boost::shared_ptr<StandardForwardModel> fm = quick_lsi_forward_model(*this);
+  ArrayAd<double, 1> rad(fm->radiance_all().spectral_range().data_ad());
+  check_snapshot_ad("radiance", rad);
+  // The same value as without the Jacobian
+  REFRACTOR_CHECK_SNAPSHOT("standard_forward_model/radiance_quick/radiance",
+                           rad.value());
+}
+
+BOOST_AUTO_TEST_CASE(serialization_quick)
+{
+  // Origin: plan FT9 step 3, quick version of serialization
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<StandardForwardModel> fm = quick_lsi_forward_model(*this);
+  std::string d = serialize_write_binary(fm);
+  boost::shared_ptr<StandardForwardModel> fmr =
+    boost::dynamic_pointer_cast<StandardForwardModel>(serialize_read_binary(d));
+  BOOST_REQUIRE(fmr);
+  Array<double, 1> rad(fmr->radiance_all(true).spectral_range().data());
+  REFRACTOR_CHECK_SNAPSHOT("standard_forward_model/radiance_quick/radiance",
+                           rad);
+}
 
 // Origin: plan FT4, triage A6. The forward model's own work (the high
 // resolution grid, the spectrum effects, the instrument model, the

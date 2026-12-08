@@ -3,6 +3,7 @@
 #include "lidort_fixture.h"
 #include "unit_test_support.h"
 #include "hdf_file.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -183,6 +184,115 @@ BOOST_AUTO_TEST_CASE(lsi_run_twice)
   ArrayAd<double, 1> refl = config_rt->reflectance(spec_domain,band).spectral_range().data_ad();
   ArrayAd<double, 1> refl2 = config_rt->reflectance(spec_domain,band).spectral_range().data_ad();
   BOOST_CHECK_MATRIX_CLOSE(refl.jacobian(), refl2.jacobian());
+}
+
+// Quick versions of the long cases above (plan FT9 step 3): the same
+// calculations on a few wavenumbers of the A band, 13141.1 to 13147.6
+// cm^-1, inside the wavenumbers of the reduced ABSCO tables
+// (test/unit/data/in/absco, 13139.14 to 13149.13 cm^-1 in the A band), so
+// they give the same values with the reduced and with the full tables.
+// The values are snapshots of today's code: bug 10 (the long cases
+// disagree with their old expected files) may change them when it is
+// resolved.
+namespace {
+// Wavenumbers Start, Start + Step, ... up to End.
+Array<double, 1> quick_wn(double Start, double End, double Step)
+{
+  int n = (int) std::round((End - Start) / Step) + 1;
+  Array<double, 1> wn(n);
+  for(int i = 0; i < n; ++i)
+    wn(i) = Start + i * Step;
+  return wn;
+}
+
+// 131 wavenumbers 0.05 cm^-1 apart (the long cases use 0.01)
+Array<double, 1> quick_a_band_wn()
+{
+  return quick_wn(13141.1, 13147.6, 0.05);
+}
+}
+
+BOOST_AUTO_TEST_CASE(err_est_quick)
+{
+  // Origin: plan FT9 step 3, quick version of err_est
+  HdfFile config(test_data_dir() + "lua/example_static_input.h5");
+  LsiRt rt(low_rt, high_rt, config);
+  ArrayAd<double, 2> err_est = rt.correction_only(quick_a_band_wn(), 0);
+  check_snapshot_ad("err_est", err_est);
+}
+
+BOOST_AUTO_TEST_CASE(err_est_jac_quick)
+{
+  // Origin: plan FT9 step 3, quick version of err_est_jac
+  HdfFile c(test_data_dir() + "lua/example_static_input.h5");
+  LsiRt rt(low_rt, high_rt, c);
+  StateVector& sv = *config_state_vector;
+  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  sv.update_state(sv0);
+  int spec_index = 0;
+  // 11 wavenumbers 0.01 cm^-1 apart, as the long case
+  Array<double, 1> wn_arr(quick_wn(13145.0, 13145.1, 0.01));
+  ArrayAd<double, 2> err_est = rt.correction_only(wn_arr, spec_index);
+  check_snapshot_ad("err_est", err_est);
+  Array<double, 2> e0(err_est.value().copy());
+  Array<double, 3> jac = err_est.jacobian().copy();
+  // A few state elements instead of all 47: the parts of the atmosphere
+  // the A band sees (not the CO2), and the A band's albedo.
+  Array<std::string, 1> nm = sv.state_vector_name();
+  std::vector<std::string> names =
+    {"H2O Scaling factor", "Surface Pressure", "Temperature Offset",
+     "Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2",
+     "Ground Lambertian A-Band Albedo Parm 1"};
+  for(const auto& n : names) {
+    int i = -1;
+    for(int j = 0; j < nm.rows() && i < 0; ++j)
+      if(nm(j).find(n) != std::string::npos)
+        i = j;
+    BOOST_REQUIRE_MESSAGE(i >= 0, "no state vector element named " << n);
+    Array<double, 1> svn(sv0.copy());
+    svn(i) += epsilon(i);
+    sv.update_state(svn);
+    Array<double, 2> jacfd(err_est.shape());
+    jacfd = (rt.correction_only(wn_arr, spec_index).value() - e0) / epsilon(i);
+    Array<double, 2> diff(jac(Range::all(), Range::all(), i) - jacfd);
+    BOOST_CHECK_MESSAGE(max(abs(diff)) < 3e-4, n << ": Jacobian differs from "
+                        "the finite difference by " << max(abs(diff)));
+  }
+  sv.update_state(sv0);
+}
+
+BOOST_AUTO_TEST_CASE(stokes_quick)
+{
+  // Origin: plan FT9 step 3, quick version of stokes
+  HdfFile config(test_data_dir() + "lua/example_static_input.h5");
+  LsiRt rt(low_rt, high_rt, config);
+  Array<double, 1> refl = rt.reflectance(quick_a_band_wn(), 0, true).spectral_range().data();
+  REFRACTOR_CHECK_SNAPSHOT("reflectance", refl);
+}
+
+BOOST_AUTO_TEST_CASE(stokes_and_jacobian_quick)
+{
+  // Origin: plan FT9 step 3, quick version of stokes_and_jacobian
+  HdfFile config(test_data_dir() + "lua/example_static_input.h5");
+  LsiRt rt(low_rt, high_rt, config);
+  ArrayAd<double, 1> refl = rt.reflectance(quick_a_band_wn(), 0).spectral_range().data_ad();
+  check_snapshot_ad("reflectance", refl);
+  // The same value as without the Jacobian
+  REFRACTOR_CHECK_SNAPSHOT("lsi_rt/stokes_quick/reflectance", refl.value());
+}
+
+BOOST_AUTO_TEST_CASE(lsi_run_twice_quick)
+{
+  // Origin: plan FT9 step 3, quick version of lsi_run_twice. 11
+  // wavenumbers of the A band, not the weak CO2 band's high resolution
+  // grid of the long case: the reduced ABSCO tables hold almost nothing
+  // there, and the configuration's RT takes 0.15 s a wavenumber.
+  SpectralDomain spec_domain(quick_wn(13145.0, 13145.1, 0.01), units::inv_cm);
+  ArrayAd<double, 1> refl = config_rt->reflectance(spec_domain, 0).spectral_range().data_ad();
+  ArrayAd<double, 1> refl2 = config_rt->reflectance(spec_domain, 0).spectral_range().data_ad();
+  BOOST_CHECK_MATRIX_CLOSE(refl.jacobian(), refl2.jacobian());
+  BOOST_CHECK_MATRIX_CLOSE(refl.value(), refl2.value());
+  check_snapshot_ad("reflectance", refl);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

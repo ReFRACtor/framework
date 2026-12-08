@@ -7,6 +7,11 @@
 #include "connor_solver.h"
 #include "connor_convergence.h"
 #include "model_measure_test_double.h"
+#include "observation_level_1b.h"
+#include "spectral_window_range.h"
+#include "standard_forward_model.h"
+#include "snapshot_test_support.h"
+#include "spectrum_sampling_fixed_spacing.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -75,6 +80,104 @@ BOOST_AUTO_TEST_CASE(serialization)
   boost::shared_ptr<ConnorCostFunction> fm_cost_func_read = serialize_read_string<ConnorCostFunction>(serial_str);
 
   check_cost_func(fm_cost_func_read, config_state_vector, test_data_dir());
+}
+
+
+// Quick versions of all_pixels and serialization (plan FT9 step 3): the
+// configuration's state vector, RT (LsiRt), instrument, spectrum
+// sampling, spectrum effects and Level 1b, on the A band's pixels from
+// 13144 to 13145.2 cm^-1 instead of all three bands, a high resolution
+// spacing of 0.1 cm^-1 instead of 0.01, with the ILS half
+// width cut to 6e-5 um (about 1 cm^-1, as
+// python/test/executor_retrieval_test.py) so that the high resolution grid
+// stays inside the wavenumbers of the reduced ABSCO tables
+// (test/unit/data/in/absco, 13139.14 to 13149.13 cm^-1 in the A band) and
+// the reduced and the full tables give the same values. Snapshots of
+// today's code: bug 11 (the long cases disagree with their old expected
+// file) may change them when it is resolved.
+namespace {
+// The configuration's SpectrumSamplingFixedSpacing with 0.1 cm^-1
+// instead of 0.01: a tenth of the RT calculations (the configuration's
+// RT takes 0.1 s a wavenumber in Debug).
+boost::shared_ptr<SpectrumSampling> quick_spectrum_sampling()
+{
+  ArrayWithUnit<double, 1> spacing;
+  spacing.value.resize(3);
+  spacing.value = 0.1;
+  spacing.units = units::inv_cm;
+  return boost::make_shared<SpectrumSamplingFixedSpacing>(spacing);
+}
+
+boost::shared_ptr<ConnorCostFunction>
+quick_cost_function(ConfigurationFixture& F)
+{
+  ArrayWithUnit<double, 3> swind;
+  swind.units = units::inv_cm;
+  swind.value.resize(3, 1, 2);
+  swind.value = 13144.0, 13145.2,
+                0, 0,
+                0, 0;
+  auto swin = boost::make_shared<SpectralWindowRange>(swind);
+  DoubleWithUnit ext(6e-5, units::micron);
+  F.config_instrument->high_res_extension(0, ext);
+  auto cfm = boost::dynamic_pointer_cast<StandardForwardModel>
+    (F.config_forward_model);
+  BOOST_REQUIRE(cfm);
+  auto fm = boost::make_shared<StandardForwardModel>
+    (F.config_instrument, swin, F.config_rt, quick_spectrum_sampling(),
+     cfm->spectrum_effect());
+  fm->setup_grid();
+  Array<double, 1> hres = fm->spectral_grid()->high_resolution_grid(0).wavenumber();
+  BOOST_CHECK(min(hres) > 13139.2);
+  BOOST_CHECK(max(hres) < 13149.1);
+  auto obs = boost::make_shared<ObservationLevel1b>
+    (F.config_level_1b, F.config_instrument, fm->spectral_grid());
+  return boost::make_shared<ConnorCostFunction>(F.config_state_vector, fm, obs);
+}
+
+// The cost function at the configuration's state against the snapshots
+// of Case. The residual is the difference of the model and the measured
+// radiance, so it keeps fewer digits than either: relative tolerance 1e-8
+// for it and the Jacobian.
+void check_quick_cost_func(const ConnorCostFunction& Cost_func,
+                           const StateVector& Sv, const std::string& Case)
+{
+  Array<double, 1> state_vec(Sv.state().copy());
+  Array<double, 1> residual;
+  Array<double, 1> se;
+  Array<double, 2> jacobian;
+  Cost_func.cost_function(state_vec, residual, se, jacobian);
+  BOOST_CHECK(residual.rows() >= 4);
+  REFRACTOR_CHECK_SNAPSHOT_TOL(Case + "/residual", residual, 1e-8);
+  REFRACTOR_CHECK_SNAPSHOT_TOL(Case + "/se", se, 1e-10);
+  REFRACTOR_CHECK_SNAPSHOT_TOL(Case + "/jacobian", jacobian, 1e-8);
+}
+}
+
+BOOST_AUTO_TEST_CASE(all_pixels_quick)
+{
+  // Origin: plan FT9 step 3, quick version of all_pixels
+  boost::shared_ptr<ConnorCostFunction> cf = quick_cost_function(*this);
+  check_quick_cost_func(*cf, *config_state_vector,
+                        "connor_cost_function/all_pixels_quick");
+}
+
+BOOST_AUTO_TEST_CASE(serialization_quick)
+{
+  // Origin: plan FT9 step 3, quick version of serialization
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<ConnorCostFunction> cf_orig = quick_cost_function(*this);
+  // Binary rather than the long case's XML: 4 s less in Debug, and the
+  // same serialize functions.
+  std::string serial_str = serialize_write_binary(cf_orig);
+  boost::shared_ptr<ConnorCostFunction> cf_read =
+    boost::dynamic_pointer_cast<ConnorCostFunction>(serialize_read_binary(serial_str));
+  BOOST_REQUIRE(cf_read);
+  // The read cost function updates its own copy of the state vector,
+  // to the values of the configuration's.
+  check_quick_cost_func(*cf_read, *config_state_vector,
+                        "connor_cost_function/all_pixels_quick");
 }
 
 // Origin: plan FT4, triage A10. ConnorCostFunction on a small linear
