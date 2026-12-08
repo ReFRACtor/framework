@@ -1068,6 +1068,15 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      sites (`ft9_error_paths_2026-12-08.md`), each checked for the condition (inverted, wrong bound, off by one),
      the message, the object's state after the throw, and siblings missing the check. Read, not tested; findings
      go to the bug list. Bug 118 was an inverted check of this kind.
+  4f. **The bugs 4e found, fixed now** (the maintainer, 2026-12-08: "my 'by inspection' was too trusting"; about
+     one real problem per twelve unreached sites): bugs 126 to 153 and bug 92's cause, brought forward from F0
+     step 9. One commit per bug or small group, each with a test beside the class's existing tests that failed
+     first (`CHECK_THROW_EXCEPTION` with the message; for a throw that left the object half-updated, a check
+     that it's still consistent after). Bug 153 (`range_check` rejects `Val == Max`) first looks at its callers;
+     bug 126 is in Fortran; bug 151 touches `Exception`. Backport column per row (most are small: yes).
+  4g. **Triggering tests for the error checks with real logic** (sizes compared between arguments, cache keys,
+     ranges from iterators): about 150 of the 4e sites, a line or two each in the class's existing test; the
+     plain `range_check(i, 0, n)` sites are covered by one thorough test of `range_check`.
   6. Re-measure (coverage, the multiview build included).
 
 ### Phase F0: baseline and safety net

@@ -56,6 +56,8 @@ the rest of the plan: commit, never push.
 | 3. Quick versions of the long tests | **done**: 19 `<case>_quick` cases, 46 snapshot files; pass with both table sets (`build-debug`) and in the -O0 coverage build (progress log) |
 | 4. Functions no test calls | worklist `ft9_uncalled_functions_2026-12-08.md` (655 functions with print and Heritage: Support 101, StateMapping 12, Example 7, Interface 205, Implementation 256, RadiativeTransfer 74). In parts, one sonnet sub-agent at a time on `build-debug`: **4a** Support + StateMapping + Example (**done**, 117 of 120), **4b** Interface (running), 4c Implementation (maybe two), 4d RadiativeTransfer. Each part: commit its tests and snapshots, tick its files in the worklist |
 | 4e. Error paths read | **done** 2026-12-08: all 345 sites read by two opus readers; bugs 126 to 153 and bug 92's cause (the lead checked the code of 7 of them); every worklist line marked |
+| 4f. Fix bugs 126-153, 92 (with failing-first tests) | added 2026-12-08 at the maintainer's word; starts after 4b |
+| 4g. Triggering tests for logic-bearing error checks | added 2026-12-08; with or after 4f |
 | 5. Python | not started |
 | 6. Re-measure | not started |
 
