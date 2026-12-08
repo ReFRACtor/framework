@@ -1,0 +1,66 @@
+#include "ils.h"
+#include "ils_function.h"
+#include "ils_imp_base.h"
+#include "sample_grid_spectral_domain.h"
+#include "serialize_all_instances.h"
+#include "unit_test_support.h"
+#include "snapshot_test_support.h"
+#include "observer_count_test_support.h"
+
+using namespace FullPhysics;
+using namespace blitz;
+
+namespace {
+const std::string lamb = "lambertian_example_config.bin.gz";
+}
+
+BOOST_FIXTURE_TEST_SUITE(ils, GlobalFixture)
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(ils_defaults)
+{
+  boost::shared_ptr<Ils> i = fixture_find<Ils>(lamb, "IlsGrating");
+  BOOST_CHECK_EQUAL(base_print<Ils>(*i), "Ils");
+  check_add_remove_observer<Ils>(*i);
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(ils_function_defaults)
+{
+  boost::shared_ptr<IlsFunction> f =
+    fixture_find<IlsFunction>(lamb, "IlsTableLinear");
+  BOOST_CHECK_EQUAL(base_print<IlsFunction>(*f), "IlsFunction");
+  BOOST_CHECK_EQUAL(f->IlsFunction::hdf_band_name(), f->band_name());
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(ils_imp_base)
+{
+  Array<double, 1> w(5);
+  w = 0.76, 0.761, 0.762, 0.763, 0.764;
+  boost::shared_ptr<SampleGridSpectralDomain> sg =
+    boost::make_shared<SampleGridSpectralDomain>
+    (SpectralDomain(w, units::micron), "ABO2");
+  IdentityIls ils(sg);
+  BOOST_CHECK_EQUAL(ils.band_name(), "");
+  BOOST_CHECK_EQUAL(ils.hdf_band_name(), "");
+  BOOST_CHECK_CLOSE(ils.high_res_extension().value, 0.0, 1e-12);
+  ils.high_res_extension(DoubleWithUnit(2.5, units::inv_cm));
+  BOOST_CHECK_CLOSE(ils.high_res_extension().value, 2.5, 1e-12);
+  BOOST_CHECK_EQUAL(ils.high_res_extension().units.name(),
+                    units::inv_cm.name());
+  Array<double, 1> wn(3);
+  wn = 13000.0, 13001.0, 13002.0;
+  Array<double, 1> rad(3);
+  rad = 1.0, 2.0, 3.0;
+  std::vector<int> pix;
+  Array<double, 1> r = ils.apply_ils(wn, rad, pix);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(r, rad, 1e-12);
+  ArrayAd<double, 1> rad_ad(rad.copy(), Array<double, 2>(3, 1));
+  rad_ad.jacobian() = 1.0, 2.0, 3.0;
+  ArrayAd<double, 1> r_ad = ils.apply_ils(wn, rad_ad, pix);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(r_ad.value(), rad, 1e-12);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(r_ad.jacobian(), rad_ad.jacobian(), 1e-12);
+}
+
+BOOST_AUTO_TEST_SUITE_END()

@@ -87,6 +87,18 @@ set(TEST_SOURCES
     composite_initial_guess_test.cc
     forward_model_spectral_grid_test.cc
     generic_state_test.cc
+    absorber_test.cc
+    aerosol_test.cc
+    pressure_test.cc
+    ground_test.cc
+    ils_test.cc
+    instrument_test.cc
+    cost_func_test.cc
+    level_1b_test.cc
+    optical_properties_test.cc
+    rayleigh_test.cc
+    solar_model_test.cc
+    observation_test.cc
     output_test.cc
 )
 

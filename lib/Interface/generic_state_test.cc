@@ -1,5 +1,7 @@
 #include "generic_state.h"
 #include "state_mapping_log.h"
+#include "generic_object_with_cloud_handling.h"
+#include "observer_count_test_support.h"
 #include "unit_test_support.h"
 
 using namespace FullPhysics;
@@ -78,6 +80,28 @@ BOOST_AUTO_TEST_CASE(serialization)
   auto r = serialize_read_string<GenericStateImpBase>(serialize_write_string(g));
   BOOST_CHECK_MATRIX_CLOSE(r->coefficient().value(), g->coefficient().value());
   BOOST_CHECK_EQUAL(r->state_mapping()->name(), "log");
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(generic_state_defaults)
+{
+  GenericStateImpBase g;
+  BOOST_CHECK_EQUAL(base_print<GenericState>(g), "GenericState");
+  check_add_remove_observer<GenericState>(g);
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(generic_object_with_cloud_handling)
+{
+  GenericObjectWithCloudHandling c;
+  BOOST_CHECK(!c.do_cloud());
+  BOOST_CHECK_EQUAL(c.print_to_string(), "GenericObjectWithCloudHandling");
+  // The default notification does nothing
+  c.notify_do_cloud_update();
+  c.do_cloud(true);
+  BOOST_CHECK(c.do_cloud());
+  GenericObjectWithCloudHandling c2(true);
+  BOOST_CHECK(c2.do_cloud());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

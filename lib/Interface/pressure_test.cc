@@ -1,0 +1,157 @@
+#include "altitude.h"
+#include "pressure.h"
+#include "pressure_imp_base.h"
+#include "temperature.h"
+#include "temperature_imp_base.h"
+#include "temperature_offset.h"
+#include "surface_temperature.h"
+#include "surface_temperature_direct.h"
+#include "serialize_all_instances.h"
+#include "state_vector.h"
+#include "unit_test_support.h"
+#include "snapshot_test_support.h"
+#include "observer_count_test_support.h"
+
+using namespace FullPhysics;
+using namespace blitz;
+
+namespace {
+const std::string lamb = "lambertian_example_config.bin.gz";
+
+// Smallest concrete PressureImpBase: three levels at fixed fractions
+// of the surface pressure, which is the one coefficient.
+class TestPressure : public PressureImpBase {
+public:
+  TestPressure(const Array<double, 1>& C,
+               Pressure::TypePreference T = Pressure::PREFER_INCREASING_PRESSURE)
+    : PressureImpBase(C, T) {}
+  virtual ~TestPressure() {}
+  virtual boost::shared_ptr<Pressure> clone() const
+  { return boost::make_shared<TestPressure>(coeff.value(), type_preference_); }
+protected:
+  virtual void calc_pressure_grid() const
+  {
+    cache.pgrid.units = units::Pa;
+    cache.pgrid.value.resize(3, coeff.number_variable());
+    cache.pgrid.value(0) = coefficient()(0) * 0.1;
+    cache.pgrid.value(1) = coefficient()(0) * 0.5;
+    cache.pgrid.value(2) = coefficient()(0);
+  }
+};
+
+// Smallest concrete TemperatureImpBase: a constant temperature, the
+// coefficient.
+class TestTemperature : public TemperatureImpBase {
+public:
+  TestTemperature(const Array<double, 1>& C,
+                  const boost::shared_ptr<Pressure>& P)
+    : TemperatureImpBase(C, P) {}
+  virtual ~TestTemperature() {}
+  virtual boost::shared_ptr<Temperature> clone() const
+  { return boost::make_shared<TestTemperature>(coeff.value(), press); }
+protected:
+  virtual void calc_temperature_grid() const
+  {
+    AutoDerivative<double> t = coefficient()(0);
+    cache.tgrid = [t](AutoDerivative<double>) { return t; };
+  }
+};
+}
+
+BOOST_FIXTURE_TEST_SUITE(pressure, GlobalFixture)
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(altitude_defaults)
+{
+  boost::shared_ptr<Altitude> a =
+    fixture_find<Altitude>(lamb, "AltitudeHydrostatic");
+  BOOST_CHECK_EQUAL(base_print<Altitude>(*a), "Altitude");
+  check_add_remove_observer<Altitude>(*a);
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(pressure_defaults)
+{
+  boost::shared_ptr<Pressure> p = fixture_object<Pressure>(lamb, "pressure");
+  BOOST_CHECK_EQUAL(base_print<Pressure>(*p), "Pressure");
+  check_add_remove_observer<Pressure>(*p);
+  BOOST_CHECK_EQUAL(p->Pressure::max_number_level(), p->number_level());
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(pressure_imp_base)
+{
+  Array<double, 1> c(1);
+  c = 1e5;
+  TestPressure p(c);
+  BOOST_CHECK_EQUAL(base_print<PressureImpBase>(p), "PressureImpBase");
+  BOOST_CHECK_EQUAL(p.type_preference(), Pressure::PREFER_INCREASING_PRESSURE);
+  BOOST_CHECK_EQUAL(p.number_level(), 3);
+  BOOST_CHECK_EQUAL(p.max_number_level(), 3);
+  TestPressure q(c, Pressure::PREFER_DECREASING_PRESSURE);
+  BOOST_CHECK_EQUAL(q.type_preference(), Pressure::PREFER_DECREASING_PRESSURE);
+  BOOST_CHECK_CLOSE(p.pressure_grid().value.value()(1), 5e4, 1e-8);
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(temperature_defaults)
+{
+  boost::shared_ptr<Temperature> t =
+    fixture_find<Temperature>(lamb, "TemperatureMet");
+  BOOST_CHECK_EQUAL(base_print<Temperature>(*t), "Temperature");
+  check_add_remove_observer<Temperature>(*t);
+  // The default of the base class, not the override
+  ArrayWithUnit<double, 1> pl = t->Temperature::important_pressure_level();
+  BOOST_CHECK_EQUAL(pl.value.rows(), 0);
+  BOOST_CHECK_EQUAL(pl.units.name(), units::Pa.name());
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(temperature_imp_base)
+{
+  boost::shared_ptr<Pressure> p = fixture_object<Pressure>(lamb, "pressure");
+  Array<double, 1> c(1);
+  c = 270.0;
+  TestTemperature t(c, p);
+  BOOST_CHECK_EQUAL(base_print<TemperatureImpBase>(t), "TemperatureImpBase");
+  AutoDerivativeWithUnit<double> pr(5e4, units::Pa);
+  BOOST_CHECK_CLOSE(t.temperature(pr).value.value(), 270.0, 1e-10);
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(temperature_offset)
+{
+  boost::shared_ptr<TemperatureOffset> t0 =
+    fixture_find<TemperatureOffset>(lamb, "TemperatureMet");
+  // bug 158: the text ends with a newline
+  REFRACTOR_CHECK_SNAPSHOT("print", base_print<TemperatureOffset>(*t0));
+  boost::shared_ptr<TemperatureOffset> t =
+    boost::dynamic_pointer_cast<TemperatureOffset>(t0->clone());
+  BOOST_REQUIRE(t);
+  BOOST_CHECK_EQUAL(t->TemperatureOffset::sub_state_identifier(),
+                    "temperature_offset");
+  BOOST_CHECK_EQUAL(t->temperature_offset_uncertainty(), 0.0);
+  StateVector sv;
+  sv.add_observer(*t);
+  Array<double, 1> x(1);
+  x = 0.5;
+  Array<double, 2> cov(1, 1);
+  cov = 4.0;
+  sv.update_state(x, cov);
+  BOOST_CHECK_CLOSE(t->temperature_offset_uncertainty(), 2.0, 1e-8);
+  cov = -1.0;
+  sv.update_state(x, cov);
+  BOOST_CHECK_EQUAL(t->temperature_offset_uncertainty(), 0.0);
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(surface_temperature_defaults)
+{
+  Array<double, 1> v(1);
+  v = 288.0;
+  ArrayWithUnit<double, 1> val(v, units::K);
+  SurfaceTemperatureDirect s(val);
+  BOOST_CHECK_EQUAL(base_print<SurfaceTemperature>(s), "SurfaceTemperature");
+}
+
+BOOST_AUTO_TEST_SUITE_END()

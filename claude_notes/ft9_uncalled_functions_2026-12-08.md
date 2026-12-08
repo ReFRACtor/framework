@@ -516,399 +516,399 @@ before writing a test for one (step 6). The untaken branches inside called funct
 - 25 (3): `XSecTableTempDep::XSecTableTempDep`
 
 ## `lib/Interface/absorber.h`
-- 35 (2): `Absorber::remove_observer`
-- 42 (2): `Absorber::number_species`
-- 116 (3): `Absorber::subobject_list`
-- 120 (2): `Absorber::print`
+- 35 (2): `Absorber::remove_observer` — done
+- 42 (2): `Absorber::number_species` — done
+- 116 (3): `Absorber::subobject_list` — done
+- 120 (2): `Absorber::print` — done
 
 ## `lib/Interface/absorber_vmr.h`
-- 24 (2): `AbsorberVmr::remove_observer`
-- 63 (2): `AbsorberVmr::print`
+- 24 (2): `AbsorberVmr::remove_observer` — done
+- 63 (2): `AbsorberVmr::print` — done
 
 ## `lib/Interface/absorber_vmr_imp_base.h`
-- 28 (1): `AbsorberVmrImpBase::print`
-- 30 (10): `AbsorberVmrImpBase::state_used`
-- 87 (4): `AbsorberVmrImpBase::AbsorberVmrImpBase`
+- 28 (1): `AbsorberVmrImpBase::print` — done
+- 30 (10): `AbsorberVmrImpBase::state_used` — done
+- 87 (4): `AbsorberVmrImpBase::AbsorberVmrImpBase` — done
 
 ## `lib/Interface/absorber_vmr_scaled.cc`
-- 77 (3): `AbsorberVmrScaled::print`
+- 77 (3): `AbsorberVmrScaled::print` — done
 
 ## `lib/Interface/absorber_vmr_scaled.h`
-- 22 (1): `AbsorberVmrScaled::sub_state_identifier[abi:cxx11]`
-- 39 (3): `AbsorberVmrScaled::scale_uncertainty`
+- 22 (1): `AbsorberVmrScaled::sub_state_identifier[abi:cxx11]` — done
+- 39 (3): `AbsorberVmrScaled::scale_uncertainty` — done
 
 ## `lib/Interface/aerosol.h`
-- 35 (2): `Aerosol::remove_observer`
-- 110 (3): `Aerosol::subobject_list`
-- 114 (2): `Aerosol::print`
+- 35 (2): `Aerosol::remove_observer` — done
+- 110 (3): `Aerosol::subobject_list` — done
+- 114 (2): `Aerosol::print` — done
 
 ## `lib/Interface/aerosol_extinction.h`
-- 28 (2): `AerosolExtinction::remove_observer`
-- 53 (2): `AerosolExtinction::print`
+- 28 (2): `AerosolExtinction::remove_observer` — done
+- 53 (2): `AerosolExtinction::print` — done
 
 ## `lib/Interface/aerosol_extinction_imp_base.h`
-- 34 (1): `AerosolExtinctionImpBase::print`
-- 41 (2): `AerosolExtinctionImpBase::aerosol_parameter`
-- 50 (6): `AerosolExtinctionImpBase::aerosol_parameter_uncertainty`
-- 80 (9): `AerosolExtinctionImpBase::total_aod`
-- 115 (4): `AerosolExtinctionImpBase::AerosolExtinctionImpBase`
+- 34 (1): `AerosolExtinctionImpBase::print` — done
+- 41 (2): `AerosolExtinctionImpBase::aerosol_parameter` — done
+- 50 (6): `AerosolExtinctionImpBase::aerosol_parameter_uncertainty` — done
+- 80 (9): `AerosolExtinctionImpBase::total_aod` — done
+- 115 (4): `AerosolExtinctionImpBase::AerosolExtinctionImpBase` — done
 
 ## `lib/Interface/aerosol_property.h`
-- 33 (2): `AerosolProperty::remove_observer`
-- 82 (2): `AerosolProperty::print`
+- 33 (2): `AerosolProperty::remove_observer` — done
+- 82 (2): `AerosolProperty::print` — done
 
 ## `lib/Interface/aerosol_property_imp_base.h`
-- 32 (1): `AerosolPropertyImpBase::sub_state_identifier[abi:cxx11]`
-- 34 (2): `AerosolPropertyImpBase::state_vector_name_i[abi:cxx11]`
-- 38 (2): `AerosolPropertyImpBase::print`
-- 46 (2): `AerosolPropertyImpBase::aerosol_parameter`
-- 55 (6): `AerosolPropertyImpBase::aerosol_parameter_uncertainty`
-- 72 (3): `AerosolPropertyImpBase::init`
-- 87 (4): `AerosolPropertyImpBase::AerosolPropertyImpBase`
+- 32 (1): `AerosolPropertyImpBase::sub_state_identifier[abi:cxx11]` — done
+- 34 (2): `AerosolPropertyImpBase::state_vector_name_i[abi:cxx11]` — done
+- 38 (2): `AerosolPropertyImpBase::print` — done
+- 46 (2): `AerosolPropertyImpBase::aerosol_parameter` — done
+- 55 (6): `AerosolPropertyImpBase::aerosol_parameter_uncertainty` — done
+- 72 (3): `AerosolPropertyImpBase::init` — done
+- 87 (4): `AerosolPropertyImpBase::AerosolPropertyImpBase` — done
 
 ## `lib/Interface/altitude.h`
-- 25 (2): `Altitude::remove_observer`
-- 46 (1): `Altitude::print`
+- 25 (2): `Altitude::remove_observer` — done
+- 46 (1): `Altitude::print` — done
 
 ## `lib/Interface/convergence_check.h`
-- 158 (2): `FitStatistic::residual_abs_rms`
-- 165 (3): `FitStatistic::residual_rel_rms`
-- 250 (1): `ConvergenceCheck::print`
+- 158 (2): `FitStatistic::residual_abs_rms` — done
+- 165 (3): `FitStatistic::residual_rel_rms` — done
+- 250 (1): `ConvergenceCheck::print` — done
 
 ## `lib/Interface/cost_func.cc`
-- 26 (5): `CostFunc::message_str`
+- 26 (5): `CostFunc::message_str` — done
 
 ## `lib/Interface/cost_func.h`
-- 107 (2): `CostFunc::zero_num_evaluations`
-- 156 (2): `CostFunc::print`
+- 107 (2): `CostFunc::zero_num_evaluations` — done
+- 156 (2): `CostFunc::print` — done
 
 ## `lib/Interface/cost_func_diff.cc`
-- 29 (4): `CostFuncDiff::cost_gradient`
+- 29 (4): `CostFuncDiff::cost_gradient` — done
 
 ## `lib/Interface/cost_func_diff.h`
-- 82 (2): `CostFuncDiff::gradient_x`
-- 128 (2): `CostFuncDiff::cost_gradient_x`
-- 147 (2): `CostFuncDiff::zero_num_evaluations`
-- 157 (2): `CostFuncDiff::gradient_size`
-- 165 (2): `CostFuncDiff::print`
-- 220 (2): `CostFuncDiff::set_num_der1_evaluations`
+- 82 (2): `CostFuncDiff::gradient_x` — done
+- 128 (2): `CostFuncDiff::cost_gradient_x` — done
+- 147 (2): `CostFuncDiff::zero_num_evaluations` — done
+- 157 (2): `CostFuncDiff::gradient_size` — done
+- 165 (2): `CostFuncDiff::print` — done
+- 220 (2): `CostFuncDiff::set_num_der1_evaluations` — done
 
 ## `lib/Interface/cost_func_diff_state.cc`
-- 9 (4): `void CostFuncDiffState::serialize<boost::archive::polymorphic_oarchive>`
-- 19 (4): `CostFuncDiffState::set`
+- 9 (4): `void CostFuncDiffState::serialize<boost::archive::polymorphic_oarchive>` — done
+- 19 (4): `CostFuncDiffState::set` — done
 
 ## `lib/Interface/cost_func_diff_state.h`
-- 28 (1): `CostFuncDiffState::CostFuncDiffState`
-- 43 (1): `CostFuncDiffState::~CostFuncDiffState`
-- 67 (2): `CostFuncDiffState::clear`
-- 75 (2): `CostFuncDiffState::print`
+- 28 (1): `CostFuncDiffState::CostFuncDiffState` — done
+- 43 (1): `CostFuncDiffState::~CostFuncDiffState` — done
+- 67 (2): `CostFuncDiffState::clear` — done
+- 75 (2): `CostFuncDiffState::print` — done
 
 ## `lib/Interface/cost_func_state.cc`
-- 9 (4): `void CostFuncState::serialize<boost::archive::polymorphic_oarchive>`
-- 19 (4): `CostFuncState::set`
+- 9 (4): `void CostFuncState::serialize<boost::archive::polymorphic_oarchive>` — done
+- 19 (4): `CostFuncState::set` — done
 
 ## `lib/Interface/cost_func_state.h`
-- 27 (1): `CostFuncState::CostFuncState`
-- 41 (1): `CostFuncState::~CostFuncState`
-- 65 (2): `CostFuncState::clear`
-- 73 (2): `CostFuncState::print`
+- 27 (1): `CostFuncState::CostFuncState` — done
+- 41 (1): `CostFuncState::~CostFuncState` — done
+- 65 (2): `CostFuncState::clear` — done
+- 73 (2): `CostFuncState::print` — done
 
 ## `lib/Interface/cost_function.h`
-- 37 (1): `CostFunction::print`
+- 37 (1): `CostFunction::print` — done
 
 ## `lib/Interface/cost_minimizer.h`
-- 59 (2): `CostMinimizer::print`
+- 59 (2): `CostMinimizer::print` — done
 
 ## `lib/Interface/forward_model.h`
-- 65 (3): `ForwardModel::subobject_list`
+- 65 (3): `ForwardModel::subobject_list` — done
 
 ## `lib/Interface/gas_absorption.h`
-- 33 (2): `GasAbsorption::number_broadener`
-- 82 (1): `GasAbsorption::print`
+- 33 (2): `GasAbsorption::number_broadener` — done
+- 82 (1): `GasAbsorption::print` — done
 
 ## `lib/Interface/generic_object_with_cloud_handling.h`
-- 36 (2): `GenericObjectWithCloudHandling::notify_do_cloud_update`
-- 39 (2): `GenericObjectWithCloudHandling::print`
+- 36 (2): `GenericObjectWithCloudHandling::notify_do_cloud_update` — done
+- 39 (2): `GenericObjectWithCloudHandling::print` — done
 
 ## `lib/Interface/generic_state.h`
-- 45 (2): `GenericState::print`
+- 45 (2): `GenericState::print` — done
 
 ## `lib/Interface/ground.h`
-- 29 (2): `Ground::remove_observer`
-- 36 (2): `Ground::spurr_brdf_type`
-- 59 (2): `Ground::print`
+- 29 (2): `Ground::remove_observer` — done
+- 36 (2): `Ground::spurr_brdf_type` — done
+- 59 (2): `Ground::print` — done
 
 ## `lib/Interface/ground_imp_base.h`
-- 23 (1): `GroundImpBase::print`
-- 24 (8): `GroundImpBase::state_used`
+- 23 (1): `GroundImpBase::print` — done
+- 24 (8): `GroundImpBase::state_used` — done
 
 ## `lib/Interface/ground_piecewise.cc`
-- 46 (2): `GroundPiecewise::spectral_points`
+- 46 (2): `GroundPiecewise::spectral_points` — done
 
 ## `lib/Interface/ground_piecewise.h`
-- 37 (1): `GroundPiecewise::print`
+- 37 (1): `GroundPiecewise::print` — done
 
 ## `lib/Interface/ils.h`
-- 21 (2): `Ils::remove_observer`
-- 94 (2): `Ils::print`
+- 21 (2): `Ils::remove_observer` — done
+- 94 (2): `Ils::print` — done
 
 ## `lib/Interface/ils_function.h`
-- 59 (1): `IlsFunction::hdf_band_name[abi:cxx11]`
-- 60 (1): `IlsFunction::print`
+- 59 (1): `IlsFunction::hdf_band_name[abi:cxx11]` — done
+- 60 (1): `IlsFunction::print` — done
 
 ## `lib/Interface/ils_imp_base.h`
-- 49 (2): `IlsImpBase::band_name[abi:cxx11]`
-- 53 (2): `IlsImpBase::hdf_band_name[abi:cxx11]`
-- 65 (3): `IlsImpBase::high_res_extension`
-- 102 (2): `IdentityIls::apply_ils`
+- 49 (2): `IlsImpBase::band_name[abi:cxx11]` — done
+- 53 (2): `IlsImpBase::hdf_band_name[abi:cxx11]` — done
+- 65 (3): `IlsImpBase::high_res_extension` — done
+- 102 (2): `IdentityIls::apply_ils` — done
 
 ## `lib/Interface/initial_guess.h` [H]
-- 38 (1): `InitialGuess::print`
+- 38 (1): `InitialGuess::print` — done
 
 ## `lib/Interface/instrument.h`
-- 23 (2): `Instrument::add_observer`
-- 25 (2): `Instrument::remove_observer`
-- 72 (1): `Instrument::print`
+- 23 (2): `Instrument::add_observer` — done
+- 25 (2): `Instrument::remove_observer` — done
+- 72 (1): `Instrument::print` — done
 
 ## `lib/Interface/instrument_correction.h`
-- 24 (2): `InstrumentCorrection::remove_observer`
-- 58 (2): `InstrumentCorrection::print`
+- 24 (2): `InstrumentCorrection::remove_observer` — done
+- 58 (2): `InstrumentCorrection::print` — done
 
 ## `lib/Interface/iterative_solver.cc`
-- 29 (8): `IterativeSolver::status_str`
+- 29 (8): `IterativeSolver::status_str` — done
 
 ## `lib/Interface/iterative_solver.h`
-- 84 (2): `IterativeSolver::add_observer`
-- 87 (2): `IterativeSolver::remove_observer`
-- 223 (2): `IterativeSolver::print`
+- 84 (2): `IterativeSolver::add_observer` — done
+- 87 (2): `IterativeSolver::remove_observer` — done
+- 223 (2): `IterativeSolver::print` — done
 
 ## `lib/Interface/iterative_solver_der.h`
-- 70 (2): `IterativeSolverDer::print`
+- 70 (2): `IterativeSolverDer::print` — done
 
 ## `lib/Interface/level_1b.cc`
-- 232 (18): `Level1b::signal`
+- 232 (18): `Level1b::signal` — done
 
 ## `lib/Interface/level_1b.h`
-- 133 (1): `Level1b::print`
+- 133 (1): `Level1b::print` — done
 
 ## `lib/Interface/level_1b_info.cc` [H]
-- 118 (6): `Level1bInfo::closest_obs`
+- 118 (6): `Level1bInfo::closest_obs` — done
 
 ## `lib/Interface/level_1b_info.h` [H]
-- 84 (1): `Level1bInfo::print`
+- 84 (1): `Level1bInfo::print` — skipped: private (known bug 78), it can't be called
 
 ## `lib/Interface/level_1b_sample_coefficient.h`
-- 68 (1): `Level1bSampleCoefficient::print`
+- 68 (1): `Level1bSampleCoefficient::print` — done
 
 ## `lib/Interface/max_a_posteriori.h`
-- 62 (2): `MaxAPosteriori::print`
+- 62 (2): `MaxAPosteriori::print` — done
 
 ## `lib/Interface/max_likelihood.h`
-- 36 (2): `MaxLikelihood::print`
+- 36 (2): `MaxLikelihood::print` — done
 
 ## `lib/Interface/meteorology.cc`
-- 53 (2): `Meteorology::specific_humidity`
-- 58 (2): `Meteorology::vmr`
-- 63 (2): `Meteorology::temperature`
-- 68 (2): `Meteorology::windspeed`
-- 94 (7): `Meteorology::interpolate_to_grid`
+- 53 (2): `Meteorology::specific_humidity` — done
+- 58 (2): `Meteorology::vmr` — done
+- 63 (2): `Meteorology::temperature` — done
+- 68 (2): `Meteorology::windspeed` — done
+- 94 (7): `Meteorology::interpolate_to_grid` — done
 
 ## `lib/Interface/model_measure.h`
-- 467 (2): `ModelMeasure::print`
+- 467 (2): `ModelMeasure::print` — done
 
 ## `lib/Interface/model_state.cc`
-- 19 (5): `ModelState::set`
+- 19 (5): `ModelState::set` — done
 
 ## `lib/Interface/model_state.h`
-- 92 (2): `ModelState::print`
+- 92 (2): `ModelState::print` — done
 
 ## `lib/Interface/nlls_problem.h`
-- 276 (2): `NLLSProblem::print`
+- 276 (2): `NLLSProblem::print` — done
 
 ## `lib/Interface/nlls_problem_state.cc`
-- 19 (5): `NLLSProblemState::set`
+- 19 (5): `NLLSProblemState::set` — done
 
 ## `lib/Interface/nlls_problem_state.h`
-- 104 (2): `NLLSProblemState::print`
+- 104 (2): `NLLSProblemState::print` — done
 
 ## `lib/Interface/nlls_solver.h`
-- 49 (1): `NLLSSolver::problem`
-- 58 (2): `NLLSSolver::print`
+- 49 (1): `NLLSSolver::problem` — done
+- 58 (2): `NLLSSolver::print` — done
 
 ## `lib/Interface/noise_model.cc`
-- 9 (5): `void NoiseModel::serialize<boost::archive::polymorphic_oarchive>`
+- 9 (5): `void NoiseModel::serialize<boost::archive::polymorphic_oarchive>` — skipped: no concrete NoiseModel of the C++ library is registered for serialization, only test doubles
 
 ## `lib/Interface/noise_model.h`
-- 27 (1): `NoiseModel::print`
+- 27 (1): `NoiseModel::print` — done
 
 ## `lib/Interface/observation.h`
-- 36 (2): `Observation::add_observer`
-- 38 (2): `Observation::remove_observer`
-- 54 (3): `Observation::print`
+- 36 (2): `Observation::add_observer` — done
+- 38 (2): `Observation::remove_observer` — done
+- 54 (3): `Observation::print` — done
 
 ## `lib/Interface/observation_sv.cc`
-- 9 (4): `void ObservationSv::serialize<boost::archive::polymorphic_oarchive>`
+- 9 (4): `void ObservationSv::serialize<boost::archive::polymorphic_oarchive>` — skipped: no concrete ObservationSv of the C++ library is registered for serialization (the subclasses are in refractor-muses)
 
 ## `lib/Interface/observation_sv.h`
-- 36 (1): `ObservationSv::~ObservationSv`
-- 48 (2): `ObservationSv::print`
-- 51 (1): `ObservationSv::ObservationSv`
+- 36 (1): `ObservationSv::~ObservationSv` — done
+- 48 (2): `ObservationSv::print` — done
+- 51 (1): `ObservationSv::ObservationSv` — done
 
 ## `lib/Interface/observation_sv_imp_base.cc`
-- 8 (1): `void SubStateVectorArray2<ObservationSv, Observation>::serialize<boost::archive::polymorph`
-- 11 (3): `void ObservationSvImpBase::serialize<boost::archive::polymorphic_oarchive>`
+- 8 (1): `void SubStateVectorArray2<ObservationSv, Observation>::serialize<boost::archive::polymorph` — skipped: no concrete ObservationSvImpBase in the C++ library is registered for serialization
+- 11 (3): `void ObservationSvImpBase::serialize<boost::archive::polymorphic_oarchive>` — skipped: no concrete ObservationSvImpBase in the C++ library is registered for serialization
 
 ## `lib/Interface/observation_sv_imp_base.h`
-- 18 (1): `ObservationSvImpBase::~ObservationSvImpBase`
-- 20 (2): `ObservationSvImpBase::update_sub_state_hook`
-- 24 (1): `ObservationSvImpBase::print`
-- 26 (8): `ObservationSvImpBase::state_used`
-- 42 (1): `ObservationSvImpBase::ObservationSvImpBase`
-- 49 (4): `ObservationSvImpBase::ObservationSvImpBase`
+- 18 (1): `ObservationSvImpBase::~ObservationSvImpBase` — done
+- 20 (2): `ObservationSvImpBase::update_sub_state_hook` — done
+- 24 (1): `ObservationSvImpBase::print` — done
+- 26 (8): `ObservationSvImpBase::state_used` — done
+- 42 (1): `ObservationSvImpBase::ObservationSvImpBase` — done
+- 49 (4): `ObservationSvImpBase::ObservationSvImpBase` — done
 
 ## `lib/Interface/optical_properties_imp_base.cc`
-- 25 (4): `void AerosolPhaseFunctionPassThruHelper::serialize<boost::archive::polymorphic_oarchive>`
-- 598 (33): `AerosolPhaseFunctionPassThruHelper::phase_function_moments_per_particle`
+- 25 (4): `void AerosolPhaseFunctionPassThruHelper::serialize<boost::archive::polymorphic_oarchive>` — done
+- 598 (33): `AerosolPhaseFunctionPassThruHelper::phase_function_moments_per_particle` — done
 
 ## `lib/Interface/optical_properties_imp_base.h`
-- 33 (2): `AerosolPhaseFunctionHelper::print`
-- 53 (2): `AerosolPhaseFunctionPassThruHelper::print`
-- 57 (1): `AerosolPhaseFunctionPassThruHelper::AerosolPhaseFunctionPassThruHelper`
-- 74 (2): `AerosolPhaseFunctionComputeHelper::print`
-- 177 (2): `OpticalPropertiesImpBase::aerosol_phase_function_helper`
+- 33 (2): `AerosolPhaseFunctionHelper::print` — done
+- 53 (2): `AerosolPhaseFunctionPassThruHelper::print` — done
+- 57 (1): `AerosolPhaseFunctionPassThruHelper::AerosolPhaseFunctionPassThruHelper` — done
+- 74 (2): `AerosolPhaseFunctionComputeHelper::print` — done
+- 177 (2): `OpticalPropertiesImpBase::aerosol_phase_function_helper` — done
 
 ## `lib/Interface/optical_properties_init_base.cc`
-- 25 (10): `OpticalPropertiesInitBase::initialize`
+- 25 (10): `OpticalPropertiesInitBase::initialize` — done
 
 ## `lib/Interface/output.cc` [H]
-- 10 (5): `void Output::serialize<boost::archive::polymorphic_oarchive>`
+- 10 (5): `void Output::serialize<boost::archive::polymorphic_oarchive>` — skipped: no Output subclass is serializable without an HDF file setup (needs a big setup)
 
 ## `lib/Interface/output.h` [H]
-- 105 (1): `Output::print`
-- 226 (1): `Output::end_because_of_error`
-- 286 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 288 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 290 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 293 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 299 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 302 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 311 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 314 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 320 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 323 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 326 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 329 (2): `OutputTemplate<OutputHdfIteration>::write_data`
-- 336 (1): `OutputDouble::OutputDouble`
-- 337 (1): `OutputDouble::~OutputDouble`
-- 343 (1): `OutputBlitz1d::OutputBlitz1d`
-- 344 (1): `OutputBlitz1d::~OutputBlitz1d`
-- 350 (1): `OutputBlitz2d::OutputBlitz2d`
-- 351 (1): `OutputBlitz2d::~OutputBlitz2d`
+- 105 (1): `Output::print` — done
+- 226 (1): `Output::end_because_of_error` — done
+- 286 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 288 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 290 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 293 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 299 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 302 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 311 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 314 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 320 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 323 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 326 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 329 (2): `OutputTemplate<OutputHdfIteration>::write_data` — done
+- 336 (1): `OutputDouble::OutputDouble` — done
+- 337 (1): `OutputDouble::~OutputDouble` — done
+- 343 (1): `OutputBlitz1d::OutputBlitz1d` — done
+- 344 (1): `OutputBlitz1d::~OutputBlitz1d` — done
+- 350 (1): `OutputBlitz2d::OutputBlitz2d` — done
+- 351 (1): `OutputBlitz2d::~OutputBlitz2d` — done
 
 ## `lib/Interface/pcloud.h`
-- 40 (2): `Pcloud::print`
+- 40 (2): `Pcloud::print` — done
 
 ## `lib/Interface/pressure.h`
-- 55 (2): `Pressure::remove_observer`
-- 109 (1): `Pressure::max_number_level`
-- 121 (2): `Pressure::print`
+- 55 (2): `Pressure::remove_observer` — done
+- 109 (1): `Pressure::max_number_level` — done
+- 121 (2): `Pressure::print` — done
 
 ## `lib/Interface/pressure_imp_base.h`
-- 52 (1): `PressureImpBase::print`
-- 77 (4): `PressureImpBase::PressureImpBase`
+- 52 (1): `PressureImpBase::print` — done
+- 77 (4): `PressureImpBase::PressureImpBase` — done
 
 ## `lib/Interface/problem_state.h`
-- 88 (2): `ProblemState::set`
-- 185 (2): `ProblemState::expected_parameter_size`
-- 216 (2): `ProblemState::print`
+- 88 (2): `ProblemState::set` — done
+- 185 (2): `ProblemState::expected_parameter_size` — done
+- 216 (2): `ProblemState::print` — done
 
 ## `lib/Interface/rayleigh.h`
-- 31 (3): `Rayleigh::print`
+- 31 (3): `Rayleigh::print` — done
 
 ## `lib/Interface/rayleigh_imp_base.h`
-- 43 (3): `RayleighImpBase::print`
+- 43 (3): `RayleighImpBase::print` — done
 
 ## `lib/Interface/rt_atmosphere.h`
-- 56 (3): `RtAtmosphere::remove_observer`
-- 246 (3): `RtAtmosphere::reset_timer`
-- 259 (3): `RtAtmosphere::subobject_list`
-- 263 (2): `RtAtmosphere::print`
+- 56 (3): `RtAtmosphere::remove_observer` — done
+- 246 (3): `RtAtmosphere::reset_timer` — done
+- 259 (3): `RtAtmosphere::subobject_list` — done
+- 263 (2): `RtAtmosphere::print` — done
 
 ## `lib/Interface/sample_grid.h`
-- 21 (2): `SampleGrid::remove_observer`
-- 51 (2): `SampleGrid::print`
+- 21 (2): `SampleGrid::remove_observer` — done
+- 51 (2): `SampleGrid::print` — done
 
 ## `lib/Interface/sample_grid_imp_base.h`
-- 23 (1): `SampleGridImpBase::print`
-- 39 (4): `SampleGridImpBase::SampleGridImpBase`
+- 23 (1): `SampleGridImpBase::print` — done
+- 39 (4): `SampleGridImpBase::SampleGridImpBase` — done
 
 ## `lib/Interface/scale_cloud.h`
-- 40 (2): `ScaleCloud::print`
+- 40 (2): `ScaleCloud::print` — done
 
 ## `lib/Interface/solar_absorption_spectrum.h`
-- 29 (1): `SolarAbsorptionSpectrum::print`
+- 29 (1): `SolarAbsorptionSpectrum::print` — done
 
 ## `lib/Interface/solar_continuum_spectrum.h`
-- 30 (1): `SolarContinuumSpectrum::print`
+- 30 (1): `SolarContinuumSpectrum::print` — done
 
 ## `lib/Interface/solar_doppler_shift.h`
-- 32 (1): `SolarDopplerShift::print`
+- 32 (1): `SolarDopplerShift::print` — done
 
 ## `lib/Interface/solar_model.h`
-- 34 (1): `SolarModel::print`
+- 34 (1): `SolarModel::print` — done
 
 ## `lib/Interface/spectral_window.cc`
-- 64 (26): `SpectralWindow::apply`
+- 64 (26): `SpectralWindow::apply` — done
 
 ## `lib/Interface/spectral_window.h`
-- 54 (1): `SpectralWindow::print`
+- 54 (1): `SpectralWindow::print` — done
 
 ## `lib/Interface/spectrum_effect.h`
-- 21 (2): `SpectrumEffect::add_observer`
-- 23 (2): `SpectrumEffect::remove_observer`
+- 21 (2): `SpectrumEffect::add_observer` — done
+- 23 (2): `SpectrumEffect::remove_observer` — done
 
 ## `lib/Interface/spectrum_effect_imp_base.h`
-- 44 (2): `SpectrumEffectImpBase::SpectrumEffectImpBase`
+- 44 (2): `SpectrumEffectImpBase::SpectrumEffectImpBase` — done
 
 ## `lib/Interface/spectrum_sampling.h`
-- 61 (1): `SpectrumSampling::print`
+- 61 (1): `SpectrumSampling::print` — done
 
 ## `lib/Interface/stokes_coefficient.h`
-- 17 (2): `StokesCoefficient::add_observer`
-- 19 (2): `StokesCoefficient::remove_observer`
-- 44 (2): `StokesCoefficient::print`
+- 17 (2): `StokesCoefficient::add_observer` — done
+- 19 (2): `StokesCoefficient::remove_observer` — done
+- 44 (2): `StokesCoefficient::print` — done
 
 ## `lib/Interface/stokes_coefficient_imp_base.cc`
-- 8 (1): `void SubStateVectorArray<StokesCoefficient>::serialize<boost::archive::polymorphic_oarchiv`
-- 12 (3): `void StokesCoefficientImpBase::serialize<boost::archive::polymorphic_oarchive>`
+- 8 (1): `void SubStateVectorArray<StokesCoefficient>::serialize<boost::archive::polymorphic_oarchiv` — done
+- 12 (3): `void StokesCoefficientImpBase::serialize<boost::archive::polymorphic_oarchive>` — done
 
 ## `lib/Interface/stokes_coefficient_imp_base.h`
-- 36 (2): `StokesCoefficientImpBase::print`
+- 36 (2): `StokesCoefficientImpBase::print` — done
 
 ## `lib/Interface/surface_temperature.h`
-- 48 (2): `SurfaceTemperature::print`
+- 48 (2): `SurfaceTemperature::print` — done
 
 ## `lib/Interface/temperature.h`
-- 29 (2): `Temperature::remove_observer`
-- 47 (4): `Temperature::important_pressure_level`
-- 75 (2): `Temperature::print`
+- 29 (2): `Temperature::remove_observer` — done
+- 47 (4): `Temperature::important_pressure_level` — done
+- 75 (2): `Temperature::print` — done
 
 ## `lib/Interface/temperature_imp_base.h`
-- 50 (2): `TemperatureImpBase::print`
-- 86 (4): `TemperatureImpBase::TemperatureImpBase`
+- 50 (2): `TemperatureImpBase::print` — done
+- 86 (4): `TemperatureImpBase::TemperatureImpBase` — done
 
 ## `lib/Interface/temperature_offset.cc`
-- 86 (5): `TemperatureOffset::temperature_offset_uncertainty`
-- 94 (3): `TemperatureOffset::print`
+- 86 (5): `TemperatureOffset::temperature_offset_uncertainty` — done
+- 94 (3): `TemperatureOffset::print` — done
 
 ## `lib/Interface/temperature_offset.h`
-- 20 (1): `TemperatureOffset::sub_state_identifier[abi:cxx11]`
+- 20 (1): `TemperatureOffset::sub_state_identifier[abi:cxx11]` — done
 
 ## `lib/Interface/xsec_table_imp_base.cc`
-- 26 (3): `XSecTableImpBase::XSecTableImpBase`
+- 26 (3): `XSecTableImpBase::XSecTableImpBase` — done
 
 ## `lib/Interface/xsec_table_imp_base.h`
-- 33 (2): `XSecTableImpBase::spectral_grid`
+- 33 (2): `XSecTableImpBase::spectral_grid` — done
 
 ## `lib/RadiativeTransfer/chapman_boa.cc`
 - 12 (5): `void ChapmanBOA::serialize<boost::archive::polymorphic_oarchive>`

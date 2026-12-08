@@ -1,5 +1,7 @@
 #include "unit_test_support.h"
 #include "output.h"
+#include "observer_count_test_support.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 
@@ -60,6 +62,67 @@ protected:
   { }
 };
 
+// An OutputTemplate whose write_data_t records what it was called with.
+class OutputRecord : public OutputTemplate<OutputRecord> {
+public:
+  std::vector<std::string> calls;
+  // Call each of the write_data overloads of OutputTemplate.
+  void call_all()
+  {
+    blitz::Array<int, 1> i1(2);
+    blitz::Array<std::string, 1> s1(2);
+    blitz::Array<const char*, 1> c1(2);
+    blitz::Array<double, 1> d1(2);
+    blitz::Array<int, 2> i2(2, 2);
+    blitz::Array<std::string, 2> s2(2, 2);
+    blitz::Array<const char*, 2> c2(2, 2);
+    blitz::Array<double, 2> d2(2, 2);
+    blitz::Array<int, 3> i3(2, 2, 2);
+    blitz::Array<std::string, 3> s3(2, 2, 2);
+    blitz::Array<const char*, 3> c3(2, 2, 2);
+    blitz::Array<double, 3> d3(2, 2, 2);
+    write_data("int", 1);
+    write_data("int64", int64_t(2));
+    write_data("double", 3.0);
+    write_data("string", std::string("a"));
+    write_data("cstring", "b");
+    write_data("int1", i1);
+    write_data("string1", s1);
+    write_data("cstring1", c1);
+    write_data("double1", d1);
+    write_data("int2", i2);
+    write_data("string2", s2);
+    write_data("cstring2", c2);
+    write_data("double2", d2);
+    write_data("int3", i3);
+    write_data("string3", s3);
+    write_data("cstring3", c3);
+    write_data("double3", d3);
+  }
+  template<class V> void write_data_t(const std::string& Name, const V&)
+  { calls.push_back(Name); }
+  void start_write() {}
+  void end_write() {}
+  void default_end_because_of_error() { Output::end_because_of_error(); }
+};
+
+class OutputDoubleTest : public OutputDouble {
+public:
+  virtual double f() const { return 2.5; }
+};
+
+class OutputBlitz1dTest : public OutputBlitz1d {
+public:
+  virtual blitz::Array<double, 1> f() const
+  { blitz::Array<double, 1> r(2); r = 1.0, 2.0; return r; }
+};
+
+class OutputBlitz2dTest : public OutputBlitz2d {
+public:
+  virtual blitz::Array<double, 2> f() const
+  { blitz::Array<double, 2> r(1, 2); r = 1.0, 2.0; return r; }
+};
+
 class CalcData {
 public:
   CalcData(int D) : d(D) {}
@@ -81,6 +144,32 @@ BOOST_AUTO_TEST_CASE(read)
   ot.write();
   BOOST_CHECK_EQUAL(ot.val["C1"], 1);
   BOOST_CHECK_EQUAL(ot.val["C2"], 2);
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(defaults)
+{
+  OutputRecord ot;
+  BOOST_CHECK_EQUAL(base_print<Output>(ot), "Output");
+  // Does nothing, and doesn't throw
+  ot.default_end_because_of_error();
+  BOOST_CHECK_EQUAL(ot.calls.size(), 0u);
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(output_template)
+{
+  OutputRecord o;
+  o.call_all();
+  BOOST_CHECK_EQUAL(o.calls.size(), 17u);
+  BOOST_CHECK_EQUAL(o.calls.front(), "int");
+  BOOST_CHECK_EQUAL(o.calls.back(), "double3");
+  OutputDoubleTest d;
+  BOOST_CHECK_CLOSE(d.f(), 2.5, 1e-12);
+  OutputBlitz1dTest b1;
+  BOOST_CHECK_EQUAL(b1.f().rows(), 2);
+  OutputBlitz2dTest b2;
+  BOOST_CHECK_EQUAL(b2.f().cols(), 2);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
