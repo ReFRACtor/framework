@@ -16,6 +16,7 @@ from refractor import framework as rf
 from test_support import *
 from test_support import swig_class_table as sct
 from test_support import swig_smoke_table as sst
+from test_support.crash_support import assert_crashed, skip_unless_c_asserts
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VECTORS = sorted(n for n in dir(rf) if n.startswith("vector_"))
@@ -403,7 +404,8 @@ def test_wrong_element_type_is_rejected(name):
 # SWIG_Python_ConvertPtrAndOwn asserts "badly formed typemap which will lead
 # to a memory leak" (own is null: the casting to the base needs new memory).
 # The assert is off in a Release build, which leaks. The list constructor and
-# an argument of a C++ function take the same instances.
+# an argument of a C++ function take the same instances. Changed 2026-12-08:
+# skips in a build with NDEBUG.
 # Origin: plan FT3(h)
 CHEAP_DERIVED = {
     "vector_absorber_vmr": "rf.AbsorberVmrLevel(p, np.full(p.number_level, 1e-6), 'CO2')",
@@ -415,6 +417,7 @@ CHEAP_DERIVED = {
 
 @pytest.mark.parametrize("name", sorted(CHEAP_DERIVED))
 def test_push_back_of_a_derived_instance_aborts(name):
+    skip_unless_c_asserts("SWIG's assert(own) is off, the push_back leaks")
     r = subprocess.run([sys.executable, "-c", textwrap.dedent(f"""
         import numpy as np
         import refractor.framework as rf
@@ -423,14 +426,14 @@ def test_push_back_of_a_derived_instance_aborts(name):
         v = rf.{name}()
         v.push_back(e)
         """)], capture_output=True, text=True)
-    assert r.returncode == -6  # SIGABRT
-    assert "Assertion `own' failed" in r.stderr
+    assert_crashed(r, "Assertion `own' failed")
 
 
 # bug 72: crash. vector_SpectralDomain and vector_SpectralRange hold
 # boost::shared_ptr (spectral_domain.i, spectral_range.i), so a vector of a
 # given size, or resize(), holds null pointers. Indexing returns a proxy of the
 # null pointer instead of None and a member access dereferences it: segfault.
+# Changed 2026-12-08: any crash (a sanitizer build reports it, status 1).
 # Origin: plan FT3(h)
 @pytest.mark.parametrize("name,attr", [("vector_SpectralDomain", "data"), ("vector_SpectralRange", "data")])
 def test_default_element_of_spectral_vectors_crashes(name, attr):
@@ -439,7 +442,7 @@ def test_default_element_of_spectral_vectors_crashes(name, attr):
         v = rf.{name}(2)
         v[0].{attr}
         """)], capture_output=True, text=True)
-    assert r.returncode == -11  # SIGSEGV
+    assert_crashed(r)
 
 
 # Passing to C++ and returning. Where each type goes in and out:

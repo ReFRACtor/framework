@@ -142,9 +142,13 @@ BOOST_AUTO_TEST_CASE(interpolation)
 
 // Origin: plan FT4, bug 35 (the case computed a value and checked
 // nothing). O2 has 2 broadeners and the table must be read with both.
-// The test table has no O2 absorption in 6200-6201 cm^-1 (every finite
-// value of its Cross_Section is 0, checked with h5py), so the value read
-// is 0, for any VMR of the second broadener.
+// Changed 2026-12-08: the case checked that the value read is 0, which
+// holds only for the O2 table of the full ABSCO tables (all its finite
+// values are 0); the reduced table of test/unit/data/in/absco, the
+// default abscodir, has values up to 1.2e-36. It now checks what holds
+// for both: the value is finite and not negative, and since the
+// interpolation is linear in the broadener VMR, the value at 0.21 is
+// the mean of the values at the grid points 0.19 and 0.23.
 BOOST_AUTO_TEST_CASE(read_o2)
 {
   AbscoAer f(absco_data_dir() + "/aer/O2_06200-06201_v0.0_init.nc");
@@ -161,13 +165,19 @@ BOOST_AUTO_TEST_CASE(read_o2)
   DoubleWithUnit temp(190, "K");
   blitz::Array<double, 1> bvalue(2);
   bvalue = 0, 0.21;
+  std::vector<double> v;
   for(double o2 : {0.19, 0.21, 0.23}) {
     bvalue(1) = o2;
     ArrayWithUnit<double,1> broadener(bvalue, "dimensionless");
     DoubleWithUnit t = f.absorption_cross_section(wn, press, temp, broadener);
     BOOST_CHECK(t.units == Unit("cm^2"));
-    BOOST_CHECK_EQUAL(t.value, 0.0);
+    BOOST_CHECK_MESSAGE(std::isfinite(t.value) && t.value >= 0,
+                        "O2 VMR " << o2 << ": " << t.value);
+    v.push_back(t.value);
   }
+  BOOST_CHECK_MESSAGE(std::abs(v[1] - (v[0] + v[2]) / 2) <=
+                      1e-10 * std::max(std::abs(v[0]), std::abs(v[2])),
+                      "values " << v[0] << " " << v[1] << " " << v[2]);
 }
 
 // Origin: plan FT4, bug 35 (the case was an immediate "return": the
@@ -303,6 +313,19 @@ BOOST_AUTO_TEST_CASE(two_broadeners)
   // temperature, broadener 1, broadener 2) for one wavenumber.
   HdfFile h(aer_file(absco_data_dir(), "O2"));
   Array<double, 5> xs = h.read_field<double, 5>("Cross_Section");
+  // The reader sets the values outside the table's valid_range to 0
+  // (the reduced O2 table has a few small negative ones, about -2e-42,
+  // at its last wavenumber; the full one has none). Changed 2026-12-08:
+  // the case compared with the raw file, which matches only the full
+  // tables.
+  if(h.has_attribute("Cross_Section/valid_range")) {
+    Array<double, 1> vr =
+      h.read_attribute<double, 1>("Cross_Section/valid_range");
+    BOOST_REQUIRE_EQUAL(vr.rows(), 2);
+    for(auto i = xs.begin(); i != xs.end(); ++i)
+      if(std::isless(*i, vr(0)) || std::isgreater(*i, vr(1)))
+        *i = 0;
+  }
   for(int wi : {0, 4, 10}) {
     Array<double, 4> r = f.read_double_2b(f.wavenumber_grid()(wi));
     BOOST_REQUIRE_EQUAL(r.extent(firstDim), xs.extent(thirdDim));

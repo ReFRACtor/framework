@@ -21,6 +21,7 @@ import pytest
 import refractor.framework as rf
 
 from test_support import *
+from test_support.crash_support import assert_crashed
 
 # ---------------------------------------------------------------------------
 # The names. How the lists were made (2026-12-07):
@@ -843,8 +844,7 @@ def test_cache_valid_of_a_plain_cache_invalidated_observer_aborts():
         import refractor.framework as rf
         rf.CacheInvalidatedObserver().cache_valid
         """)
-    assert r.returncode == -6   # SIGABRT
-    assert "'self' is not a director" in r.stderr
+    assert_crashed(r, "'self' is not a director")
 
 
 # Origin: plan FT6
@@ -1639,5 +1639,4 @@ def test_protected_apply_raman_effect_on_a_non_python_object_aborts():
         spec = rf.Spectrum(sd, rf.SpectralRange(np.ones(sd.rows), rf.Unit("sr^-1")))
         plain.apply_raman_effect(spec, np.full(a.pressure.number_layer, 250.0), 0.3)
         """ % HERE)
-    assert r.returncode == -6   # SIGABRT
-    assert "'self' is not a director" in r.stderr
+    assert_crashed(r, "'self' is not a director")

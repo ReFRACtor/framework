@@ -41,7 +41,7 @@ def test_column_optical_depth_spec_index_change():
 # ---------------------------------------------------------------------------
 # Failure paths (plan FT7): indexes and names outside what the atmosphere has.
 
-from test_support.crash_support import run_python
+from test_support.crash_support import run_python, assert_crashed, skip_unless_blitz_checks
 
 _FIXTURE_CODE = f"""
 import os
@@ -75,12 +75,14 @@ def test_nan_wavenumber_gives_nan(lambertian_objects):
 # atmosphere_standard.cc:461 indexes with it), and with a spectrometer index
 # outside the atmosphere's (optical_depth_each_layer of the absorber is not
 # range checked, the optical depth path above is): Blitz's slice assertion
-# in Debug (SIGABRT), a read outside the array in Release
+# in Debug (SIGABRT), a read outside the array in Release (which returned
+# without an error there). Changed 2026-12-08: skips in a build without Blitz's
+# range checks, and the message is checked rather than the signal.
 @pytest.mark.parametrize("call", ["a.column_optical_depth(13000.0, 0, 'XX')",
                                   "a.column_optical_depth(13000.0, 99, 'O2')"],
                          ids=["unknown_gas", "spec_99"])
 @require_serialize
 def test_column_optical_depth_bad_arguments_crash(call):
+    skip_unless_blitz_checks("an index outside the absorber's arrays")
     r = run_python(_FIXTURE_CODE + call + "\n")
-    assert r.returncode == -6  # SIGABRT
-    assert "Precondition failure" in r.stderr
+    assert_crashed(r, "Precondition failure")

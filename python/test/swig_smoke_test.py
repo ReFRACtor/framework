@@ -23,6 +23,7 @@ from refractor import framework as rf
 from test_support import *
 from test_support import swig_class_table as sct
 from test_support import swig_smoke_table as sst
+from test_support.crash_support import assert_crashed, skip_unless_blitz_checks
 
 CLASSES = sct.swig_classes()
 # a class template is wrapped through its %template instances (ArrayAd_*, ...)
@@ -288,16 +289,17 @@ def _run(code):
 # ObservationSvImpBase) indexes Range(-1, ...) when the object isn't attached
 # to a state vector: Blitz aborts in a Debug build, a write before the array
 # in Release. state_used() is deleted in F1 step 2b (DR5), the attribute is
-# not read by the tests above.
+# not read by the tests above. Changed 2026-12-08: skips in a build without
+# Blitz's range checks (the write before the array is undefined behaviour).
 # Origin: plan FT3(d)
 def test_state_used_unattached_crashes():
+    skip_unless_blitz_checks("Range(-1, ...)")
     r = _run(f"""
         import refractor.framework as rf
         m = rf.read_shelve({serialized_test_data_dir + "coxmunk_lambertian_example_config.bin.gz"!r})
         m["ground"].lambertian.state_used
         """)
-    assert r.returncode == -6  # SIGABRT
-    assert "Bad array slice" in r.stderr
+    assert_crashed(r, "Bad array slice")
 
 
 # bug 57: crash. aerosol_extinction_imp_base.i:57 declares the
@@ -315,17 +317,19 @@ def test_protected_attribute_total_aod_aborts():
         a = rf.AerosolExtinctionLevel(p, np.full(p.number_level, 1e-3), "Kahn_2b")
         a.total_aod
         """)
-    assert r.returncode == -6  # SIGABRT
-    assert "'self' is not a director" in r.stderr
+    assert_crashed(r, "'self' is not a director")
 
 
 # bug 59: crash. The attributes of MaxAPosteriori that use the current
 # parameters X (max_a_posteriori.h:94, X - Xa, and the ones built on it) abort
 # in a Debug build (a null read in Release) before the parameters have been
-# set once: X is an empty array.
+# set once: X is an empty array. Changed 2026-12-08: skips in a build without
+# Blitz's range checks (in a Release build three of the attributes raise a
+# RuntimeError on the size of X and two are a SIGSEGV).
 # Origin: plan FT3(d)
 @pytest.mark.parametrize("attr", sorted(a for c, a in sst.CRASH_ATTRIBUTE))
 def test_max_a_posteriori_attribute_before_update_aborts(attr):
+    skip_unless_blitz_checks("the empty X")
     r = _run("""
         import numpy as np
         import refractor.framework as rf
@@ -335,7 +339,7 @@ def test_max_a_posteriori_attribute_before_update_aborts(attr):
         mp = rf.MaxAPosterioriStandard([m["forward_model"]], [m["observation"]], sv, np.zeros(n), np.eye(n))
         mp.%s
         """ % (serialized_test_data_dir + "lambertian_example_config.bin.gz", attr))
-    assert r.returncode == -6  # SIGABRT
+    assert_crashed(r, "blitz")
 
 
 # bug 65: %python_attribute_derived (absorber_absco.i:48-49) declares

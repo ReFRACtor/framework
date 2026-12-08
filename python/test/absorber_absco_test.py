@@ -6,7 +6,7 @@ import pytest
 import refractor.framework as rf
 
 from test_support import *
-from test_support.crash_support import run_python
+from test_support.crash_support import run_python, assert_crashed, skip_unless_blitz_checks
 
 pytestmark = require_serialize
 
@@ -48,11 +48,18 @@ def test_gas_index_of_unknown_gas_is_minus_one(lambertian_objects):
 # optical_depth_each_layer(wn, -1 or 99) is Blitz's slice assertion (SIGABRT);
 # neither checks the index as AtmosphereStandard's optical_depth_wrt_rt does
 # (rayleigh_imp_base.cc:48 does)
-@pytest.mark.parametrize("call,code", [("a.gas_number_density_layer(99)", -11),
-                                       ("a.optical_depth_each_layer(13000.0, 99)", -6)])
-def test_spectrometer_index_out_of_range_crashes(call, code):
+# Changed 2026-12-08: any crash is accepted, not one signal (the vector index
+# is a SIGSEGV at -O2 and libstdc++'s assertion, SIGABRT, at -O0); the Blitz
+# case skips in a build without Blitz's range checks, where reading outside
+# the array is undefined behaviour and didn't crash in a Release build.
+@pytest.mark.parametrize("call,blitz", [("a.gas_number_density_layer(99)", False),
+                                        ("a.optical_depth_each_layer(13000.0, 99)", True)],
+                         ids=["gas_number_density_layer", "optical_depth_each_layer"])
+def test_spectrometer_index_out_of_range_crashes(call, blitz):
+    if blitz:
+        skip_unless_blitz_checks("a spectrometer index outside the absorber's")
     r = run_python(_FIXTURE_CODE + call + "\n")
-    assert r.returncode == code
+    assert_crashed(r)
 
 
 # Origin: plan FT7, bug 103: a NaN wavenumber gives an optical depth of

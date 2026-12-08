@@ -16,13 +16,20 @@ run_rf_config_py = os.path.join(os.path.dirname(__file__),
                                 "../../bin/run_rf_config.py")
 
 # A configuration file of the kind run_rf_config takes: the lambertian
-# example with a small spectral window (31 samples a channel, a high
-# resolution spacing of 0.05 cm^-1) so that the retrieval takes about a
-# minute and a half in a Debug build instead of hours, and the Connor
+# example with a small spectral window (24 samples of the A band, a high
+# resolution spacing of 0.05 cm^-1) so that the retrieval takes about half a
+# minute in a Debug build instead of hours, and the Connor
 # solver on the MAP problem (the example's solver, LegacyConnorSolver,
 # makes a ConnorSolver that is not an IterativeSolver, which the
 # executor's ConfigurationCreator does not capture: see
 # test_example_configuration_solver_is_captured).
+# The window is the A band's samples 174 to 197 (13141.1 to 13147.6 cm^-1),
+# with an ILS half width of 6e-5 um (about 1 cm^-1) instead of 4.09e-4 um
+# (about 7), and the other two bands are left out (a window that holds no
+# sample): the reduced ABSCO tables of test/unit/data/in/absco, the default
+# abscodir, have the A band only from 13139.14 to 13149.13 cm^-1 and almost
+# nothing of the other two, and the window with the ILS around it has to fit
+# in there. Both table sets give the same costs (19001 and 260).
 config_file = """
 import numpy as np
 from refractor import framework as rf
@@ -34,7 +41,9 @@ from refractor.framework.factory import creator
 def config(**kwargs):
     d = find_config_function(load_config_module("%(example)s"))()
     d["spec_win"]["window_ranges"]["value"] = np.array(
-        [[[90., 120.]], [[211., 241.]], [[100., 130.]]])
+        [[[174., 197.]], [[-2., -1.]], [[-2., -1.]]])
+    d["instrument"]["ils_half_width"]["value"] = np.array(
+        [0.00006, 0.00108, 0.0014])
     d["spectrum_sampling"]["high_res_spacing"] = rf.DoubleWithUnit(
         0.05, "cm^-1")
     d["retrieval"]["solver"] = {
@@ -58,7 +67,10 @@ def group_names(g, prefix=""):
 
 # Origin: plan FT5 (DR7). There is no pytest marker for long tests in the
 # repository (no conftest.py, and pytest.ini defines no markers): this
-# test takes about 90 seconds in a Debug build, 70 of them in the solver.
+# test takes about 30 seconds in a Debug build.
+# Changed 2026-12-08: the configuration (above) was three windows of 31
+# samples, outside the wavenumbers of the reduced ABSCO tables, so the test
+# passed only with the full tables; it is one window of 24 samples now.
 # It runs the program in its own interpreter: the costs are read from its
 # log, and a test run before it in the same process can change where the
 # logger writes (a logger turned on, logging configured).
@@ -79,7 +91,7 @@ def test_run_rf_config_retrieval_lowers_the_cost(tmp_path):
                                           stdout)]
     assert len(costs) >= 2
     assert costs[-1] < costs[0]
-    # a good deal lower: it was about 57000, then about 2700
+    # a good deal lower: it was about 19000, then about 260
     assert costs[-1] < 0.5 * costs[0]
     assert "Accepted iteration #1" in stdout
 
@@ -92,8 +104,8 @@ def test_run_rf_config_retrieval_lowers_the_cost(tmp_path):
     assert d["Retrieval"]["number_steps"][...] == 1
     assert "Retrieval/Step_1/Initial/Spectrum/Channel_1/Convolved" in names
     conv = d["Retrieval/Step_1/Initial/Spectrum/Channel_1/Convolved"]
-    assert conv["radiance"].shape == (31,)
-    assert conv["jacobian"].shape == (31, 47)
+    assert conv["radiance"].shape == (24,)
+    assert conv["jacobian"].shape == (24, 47)
     assert np.all(np.isfinite(conv["radiance"][:]))
     d.close()
 

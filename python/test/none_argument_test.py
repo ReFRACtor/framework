@@ -1,8 +1,11 @@
 # None for a pointer or reference argument. SWIG accepts None for every
 # boost::shared_ptr or reference argument, and C++ dereferences it: the
 # interpreter ends. A crash can't be held by an xfail, so each case runs in
-# its own subprocess and asserts how it ended (-6 SIGABRT from the Debug
-# build's assertion on the null shared_ptr, -11 SIGSEGV where nothing checks).
+# its own subprocess and asserts that it crashed: SIGABRT from boost's
+# assertion on the null shared_ptr in a build with C asserts, SIGSEGV where
+# nothing checks (a Release build gives SIGSEGV for every case), a sanitizer
+# report in a sanitizer build. Changed 2026-12-08: the cases named the Debug
+# build's signal; any crash is accepted now (crash_support.assert_crashed).
 # Fixed by F5 step 5's None rule (DR32).
 
 import pytest
@@ -12,41 +15,38 @@ import os
 import refractor.framework as rf
 
 from test_support import *
-from test_support.crash_support import run_python
-
-ABORT = -6
-SEGV = -11
+from test_support.crash_support import run_python, assert_crashed
 
 PS = "ps = rf.PressureSigma([0, 0], [0.5, 1.0], 1000.0)\n"
 
-# (id, code, how it ends)
+# (id, code)
 CASES = [
     # the two cases the plan names
-    ("absorber_vmr_level_pressure", "rf.AbsorberVmrLevel(None, np.array([1.0, 2.0]), 'O2')", ABORT),
-    ("state_vector_add_observer", "rf.StateVector().add_observer(None)", SEGV),
+    ("absorber_vmr_level_pressure", "rf.AbsorberVmrLevel(None, np.array([1.0, 2.0]), 'O2')"),
+    ("state_vector_add_observer", "rf.StateVector().add_observer(None)"),
     # more found by FT7
-    ("state_vector_remove_observer", "rf.StateVector().remove_observer(None)", SEGV),
-    ("pressure_add_observer", PS + "ps.add_observer(None)", SEGV),
-    ("pressure_remove_observer", PS + "ps.remove_observer(None)", SEGV),
-    ("absorber_vmr_level_mapping", PS + "rf.AbsorberVmrLevel(ps, np.array([1.0, 1.0]), 'O2', None)", ABORT),
-    ("absorber_absco", "rf.AbsorberAbsco([], None, None, [], [], None)", ABORT),
-    ("ils_grating", "rf.IlsGrating(None, None)", ABORT),
-    ("lidort_rt_atmosphere", "rf.LidortRt(None, None, np.zeros(1), np.zeros(1), np.zeros(1), False, 8, 16, False)", ABORT),
-    ("twostream_rt_atmosphere", "rf.TwostreamRt(None, None, np.zeros(1), np.zeros(1), np.zeros(1))", ABORT),
+    ("state_vector_remove_observer", "rf.StateVector().remove_observer(None)"),
+    ("pressure_add_observer", PS + "ps.add_observer(None)"),
+    ("pressure_remove_observer", PS + "ps.remove_observer(None)"),
+    ("absorber_vmr_level_mapping", PS + "rf.AbsorberVmrLevel(ps, np.array([1.0, 1.0]), 'O2', None)"),
+    ("absorber_absco", "rf.AbsorberAbsco([], None, None, [], [], None)"),
+    ("ils_grating", "rf.IlsGrating(None, None)"),
+    ("lidort_rt_atmosphere", "rf.LidortRt(None, None, np.zeros(1), np.zeros(1), np.zeros(1), False, 8, 16, False)"),
+    ("twostream_rt_atmosphere", "rf.TwostreamRt(None, None, np.zeros(1), np.zeros(1), np.zeros(1))"),
     # constructors that keep the None: the crash comes at first use
-    ("nlls_solver_gsl_solve", "rf.NLLSSolverGSL(None, 100).solve()", ABORT),
-    ("nlls_solver_lm_solve", "rf.NLLSSolverLM(None, 100).solve()", ABORT),
-    ("nlls_max_likelihood_residual", "rf.NLLSMaxLikelihood(None).residual", ABORT),
-    ("connor_cost_function_cost", "rf.ConnorCostFunction(None, None, None).cost_function(np.zeros(3))", ABORT),
-    ("connor_solver_solve", "rf.ConnorSolver(None, None).solve(np.zeros(3), np.zeros(3), np.eye(3))", ABORT),
+    ("nlls_solver_gsl_solve", "rf.NLLSSolverGSL(None, 100).solve()"),
+    ("nlls_solver_lm_solve", "rf.NLLSSolverLM(None, 100).solve()"),
+    ("nlls_max_likelihood_residual", "rf.NLLSMaxLikelihood(None).residual"),
+    ("connor_cost_function_cost", "rf.ConnorCostFunction(None, None, None).cost_function(np.zeros(3))"),
+    ("connor_solver_solve", "rf.ConnorSolver(None, None).solve(np.zeros(3), np.zeros(3), np.eye(3))"),
 ]
 
 
 # Origin: plan FT7, bug 33: crash, one process per case
-@pytest.mark.parametrize("code,expected", [c[1:] for c in CASES], ids=[c[0] for c in CASES])
-def test_none_argument_crashes(code, expected):
+@pytest.mark.parametrize("code", [c[1] for c in CASES], ids=[c[0] for c in CASES])
+def test_none_argument_crashes(code):
     r = run_python(code)
-    assert r.returncode == expected, r.stderr[-300:]
+    assert_crashed(r)
 
 
 # Origin: plan FT7, bug 33: Spectrum constructor, either argument
@@ -56,7 +56,7 @@ def test_none_argument_crashes(code, expected):
                          ids=["both", "range", "domain"])
 def test_spectrum_none_crashes(args):
     r = run_python(f"rf.Spectrum({args})")
-    assert r.returncode == SEGV
+    assert_crashed(r)
 
 
 # Origin: plan FT7, bug 33: ConnorSolver.solve(None, ...) of a solver from a
@@ -70,7 +70,7 @@ def test_connor_solver_solve_none_array_crashes():
         x = np.zeros(20)
         c.solver.solve(None, x, np.eye(20))
         """)
-    assert r.returncode == SEGV
+    assert_crashed(r)
 
 
 # Origin: plan FT7: the wrapper refuses None where it converts a value (a

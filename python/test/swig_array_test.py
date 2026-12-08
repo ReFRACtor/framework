@@ -27,6 +27,7 @@ import numpy as np
 import pytest
 from refractor import framework as rf
 from test_support import *
+from test_support.crash_support import assert_crashed, skip_unless_blitz_checks
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -235,17 +236,17 @@ def test_wrong_dtype_into_bool_is_nonzero():
 # shape (lidort_interface_types.h:1213, `bs_beam_szas_ = bs_beam_szas_in;`, the
 # same in vlidort_interface_types.h:1340 and for every array member): Blitz
 # aborts in a Debug build, and a smaller array is read past its end in a
-# Release build.
+# Release build. Changed 2026-12-08: skips in a build without Blitz's checks.
 # Origin: plan FT3(g)
 @pytest.mark.parametrize("n", [2, 7])
 def test_setter_with_the_wrong_shape_aborts(n):
+    skip_unless_blitz_checks("the shape mismatch")
     r = subprocess.run([sys.executable, "-c", textwrap.dedent(f"""
         import numpy as np
         import refractor.framework as rf
         rf.Brdf_Sup_Inputs().bs_beam_szas(np.arange({n}.0))
         """)], capture_output=True, text=True)
-    assert r.returncode == -6  # SIGABRT
-    assert "Shape check failed" in r.stderr
+    assert_crashed(r, "Shape check failed")
 
 
 # bug 68: crash. The arrays of the Fortran structures point to memory
@@ -254,6 +255,8 @@ def test_setter_with_the_wrong_shape_aborts(n):
 # calls the Fortran *_destroy), and the numpy array returned keeps only a
 # non-owning blitz::Array as its base. A numpy array that outlives its object
 # reads freed memory: for a block big enough to be unmapped it segfaults.
+# Changed 2026-12-08: any crash (an address sanitizer build reports the use
+# after free instead of the SIGSEGV).
 # Origin: plan FT3(g)
 def test_array_returned_from_a_fortran_structure_outlives_it_and_crashes():
     r = subprocess.run([sys.executable, "-c", textwrap.dedent("""
@@ -265,7 +268,7 @@ def test_array_returned_from_a_fortran_structure_outlives_it_and_crashes():
         gc.collect()
         a.sum()
         """)], capture_output=True, text=True)
-    assert r.returncode == -11  # SIGSEGV
+    assert_crashed(r)
 
 
 # Origin: plan FT3(g)
@@ -369,15 +372,17 @@ def test_array_ad_rank_4_has_no_numpy_object_array():
 
 
 # bug 16 (recorded): ArrayAd.__getitem__ doesn't check a negative index; here
-# it aborts the process in a Debug build
+# it aborts the process in a Debug build. Changed 2026-12-08: skips in a build
+# without Blitz's checks (a Release build returns garbage).
 # Origin: plan FT3(g)
 def test_array_ad_negative_index_aborts_bug_16():
+    skip_unless_blitz_checks("index -1")
     r = subprocess.run([sys.executable, "-c", textwrap.dedent("""
         import numpy as np
         import refractor.framework as rf
         rf.ArrayAd_double_1(np.arange(3.0), np.ones((3, 2)))[-1]
         """)], capture_output=True, text=True)
-    assert r.returncode == -6  # SIGABRT
+    assert_crashed(r, "Possible range for index")
 
 
 # Origin: plan FT3(g)

@@ -108,12 +108,24 @@ def test_nan_parameters_give_nan_cost_and_gsl_returns():
 
 # Origin: plan FT7, bug 101: NLLSSolverLM.solve() never returns when the
 # parameters are NaN or infinite, whatever the limit on the cost function
-# calls (1 here): a hang, so the case runs in a subprocess with a timeout
+# calls (1 here): a hang, so the case runs in a subprocess with a timeout.
+# Changed 2026-12-08: the timeout (8 s for the whole subprocess) counted the
+# import, which takes longer than that in a slow (-O0, sanitizer) build and
+# would have held the xfail after a fix; it now starts once the subprocess has
+# imported the package.
 @pytest.mark.xfail(strict=True, reason="bug 101: NLLSSolverLM.solve() loops forever on NaN parameters")
 def test_lm_solver_nan_parameters_terminates():
     import subprocess
     import sys
     code = ("import numpy as np, refractor.framework as rf\n"
+            "print('imported', flush=True)\n"
             "p = rf.BardNLLSProblem(); p.parameters = [float('nan')] * 3\n"
             "rf.NLLSSolverLM(p, 1).solve()\n")
-    subprocess.run([sys.executable, "-c", code], timeout=8)
+    proc = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
+    try:
+        assert proc.stdout.readline().strip() == "imported"
+        proc.wait(timeout=60)
+    finally:
+        proc.kill()
+        proc.wait()
+        proc.stdout.close()

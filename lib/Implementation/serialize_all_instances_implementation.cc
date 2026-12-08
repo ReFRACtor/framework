@@ -2,6 +2,7 @@
 // that aren't in the fixtures, built by hand (some on a fixture's
 // pressure, or a file of the test data).
 #include "serialize_all_instances.h"
+#include <boost/filesystem.hpp>
 #include "absco_aer.h"
 #include "absco_coeff.h"
 #include "absorber_absco.h"
@@ -480,15 +481,20 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
       BOOST_CHECK_CLOSE(A.latitude(0).value, B.latitude(0).value, 1e-12);
       BOOST_CHECK_MATRIX_CLOSE(A.radiance(0).data(), B.radiance(0).data());
     });
-  add_object<AbscoCoeff>(T, a, "AbscoCoeff",
-    [] {
-      GlobalFixture f;
-      return boost::make_shared<AbscoCoeff>(f.absco_data_dir() +
-                        "/coeff/NO2_19840-37879_v0.0_init_new.nc");
-    },
-    [](const AbscoCoeff& A, const AbscoCoeff& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.pressure_grid(), B.pressure_grid());
-    });
+  // The coeff tables are only in the full ABSCO tables, not in the
+  // reduced ones of test/unit/data/in/absco (the default abscodir), so
+  // the entry is there only when the file is (as in absco_coeff_test.cc).
+  if(boost::filesystem::exists(GlobalFixture().absco_data_dir() +
+                       "/coeff/NO2_19840-37879_v0.0_init_new.nc"))
+    add_object<AbscoCoeff>(T, a, "AbscoCoeff",
+      [] {
+        GlobalFixture f;
+        return boost::make_shared<AbscoCoeff>(f.absco_data_dir() +
+                          "/coeff/NO2_19840-37879_v0.0_init_new.nc");
+      },
+      [](const AbscoCoeff& A, const AbscoCoeff& B) {
+        BOOST_CHECK_MATRIX_CLOSE(A.pressure_grid(), B.pressure_grid());
+      });
 
   // Classes of the other configuration fixtures and of the UV and OMI
   // data (uv_atmosphere.bin.gz, omi_underlying_forward_model.xml), built

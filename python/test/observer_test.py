@@ -12,7 +12,6 @@
 # CacheInvalidatedObserver, which every Observable takes.
 import gc
 import pickle
-import signal
 import subprocess
 import sys
 import textwrap
@@ -24,6 +23,7 @@ from refractor import framework as rf
 from refractor.framework_swig import named_spectrum as _ns
 from test_support import *
 from test_support import swig_smoke_table as sst
+from test_support.crash_support import assert_crashed
 
 CONFIG = serialized_test_data_dir + "lambertian_example_config.bin.gz"
 SD = rf.SpectralDomain(np.linspace(12900.0, 13000.0, 11), rf.Unit("cm^-1"))
@@ -223,7 +223,8 @@ def test_destroyed_observable_leaves_observer():
 # Origin: plan FT3(f), bug 111: crash. Observable::notify_update_do
 # (observer.h:267) walks the std::list of observers with a range for while an
 # observer's notify_update removes itself from it (remove_observer_do erases the
-# element the loop is on): SIGSEGV. A subprocess, the code is -11.
+# element the loop is on): SIGSEGV. A subprocess. Changed 2026-12-08: any crash
+# is accepted, not only -11 (a sanitizer build reports the use after free).
 def test_observer_removes_itself_during_notification_crashes():
     code = textwrap.dedent("""
         import numpy as np
@@ -240,7 +241,7 @@ def test_observer_removes_itself_during_notification_crashes():
         print("survived")
     """)
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    assert r.returncode == -signal.SIGSEGV
+    assert_crashed(r)
     assert "survived" not in r.stdout
 
 
@@ -381,6 +382,13 @@ class SpectrumPtrObserver(rf.ObserverPtrNamedSpectrum):
         self.got.append(s)
 
 
+# The wavenumbers of the two DR9 tests below: on the grid of the reduced ABSCO
+# tables of test/unit/data/in/absco (one point every 10 cm^-1 here) as well as
+# the full ones. Changed 2026-12-08: both tests used 12950 to 13050 in steps of
+# 25, which only the full tables have.
+STOKES_SD = rf.SpectralDomain(np.arange(12950.0, 13000.0, 10.0), rf.Unit("cm^-1"))
+
+
 # Origin: plan FT3(f), DR9 (the vector notification kept on purpose). An
 # observer attached to the RT (RadiativeTransferFixedStokesCoefficient), a
 # run of reflectance(): it receives one NamedSpectrum for each Stokes
@@ -390,7 +398,7 @@ def test_stokes_vector_notification_matches_stokes():
     rt = rf.read_shelve(CONFIG).rt
     ob = SpectrumVectorObserver()
     rt.add_observer_and_keep_reference(ob)
-    sd = rf.SpectralDomain(np.linspace(12950.0, 13050.0, 5), rf.Unit("cm^-1"))
+    sd = STOKES_SD
     rt.reflectance(sd, 1)
     assert len(ob.got) == 1
     spectra = ob.got[0]
@@ -410,7 +418,7 @@ def test_stokes_vector_notification_matches_stokes():
 # observer gets its own copy.
 def test_stokes_vector_notification_registration():
     rt = rf.read_shelve(CONFIG).rt
-    sd = rf.SpectralDomain(np.linspace(12950.0, 13050.0, 5), rf.Unit("cm^-1"))
+    sd = STOKES_SD
     a, b = SpectrumVectorObserver(), SpectrumVectorObserver()
     rt.add_observer_and_keep_reference(a)
     rt.add_observer_and_keep_reference(b)

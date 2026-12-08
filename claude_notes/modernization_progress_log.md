@@ -1274,3 +1274,28 @@ check: 36 skipped cases as `default.txt` expects.
   solver's log on stdout and failed in a full run after a test that turns a logger on; it now runs
   `run_rf_config.py` in its own interpreter (the lead's change).
 
+## 2026-12-08: FT8, coverage measured; the new tests made independent of the ABSCO tables and the build
+
+Coverage (`ft8_coverage_2026-12-08.md`, `build-debug-coverage` on the current lock): hand-written C++ 80.3% by
+the C++ tests alone (FT1: 67.4%), 81.0% with python; generated RT interface 76.9% (57.5%); `lib/` Fortran 68.1%
+(42.1%); the python package 73.2% (43.7%), about 84% without the files F1 step 2b deletes.
+
+**The coverage build showed 8 new tests that passed only here**: `build-debug` is configured with the full
+ABSCO tables (`/data2/smythdata/Absco`), the coverage build (like every other machine and the recipe) with the
+reduced tables in the repository, and at -O0 a subprocess that loads a fixture takes 34 s. An opus sub-agent
+fixed them in the tests (no library change), checked with both table sets in `build-debug` and in the coverage
+build: wavenumbers on both grids (`observer_test`), the reduced tables' values and `valid_range`
+(`absco_aer/read_o2`, `two_broadeners`), `AbscoCoeff` in the serialization table only when its file exists, the
+end-to-end retrieval on the A-band samples both table sets hold (13141 to 13148 cm⁻¹; costs 19001 to 260 with
+either, 30 s). **Crash tests**: the signal differs by build (gcc 16 turns on `_GLIBCXX_ASSERTIONS` at -O0;
+Blitz checks only with `BZ_DEBUG`); in a Release build 27 of the subprocess crash tests failed (exit 0 with
+garbage, a `RuntimeError`, or another signal). `crash_support.py` now has `assert_crashed` (any signal or a
+sanitizer report), `skip_unless_blitz_checks` and `skip_unless_c_asserts` (decided from the installed
+`_swig_wrap.so`'s symbols, not from a bug still being there), and a 900 s default timeout; the cases that are
+undefined behaviour without checks skip with that reason. Bug 101's xfail had an 8 s timeout that included the
+package import (longer than 8 s at -O0): the clock now starts after the import. Release: the 19 crash tests
+give 28 passed, 16 skipped, 1 xfailed. **When writing a test, run it with the reduced tables too** (`abscodir`
+set after sourcing `setup_fp_env.sh`, which sets it unconditionally).
+
+`build-debug` afterwards: ctest 237 of 237.
+

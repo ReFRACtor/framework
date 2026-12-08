@@ -5,7 +5,7 @@ import pytest
 import refractor.framework as rf
 
 from test_support import *
-from test_support.crash_support import run_python
+from test_support.crash_support import run_python, assert_crashed, skip_unless_blitz_checks
 
 WN = 12929.94
 pars = rf.Lidort_Pars.instance()
@@ -68,15 +68,17 @@ def test_layers_out_of_range_refused(nlayers):
 
 # Origin: plan FT7, bug 98: crash. With more layers than the build
 # allows the first use of the driver, setup_height_grid, hits Blitz's slice
-# assertion (SIGABRT in Debug, a write past the array in Release)
+# assertion (SIGABRT in Debug, a write past the array in Release, which
+# returned without an error there). Changed 2026-12-08: skips in a build
+# without Blitz's checks.
 def test_layers_above_the_maximum_crash_at_first_use():
+    skip_unless_blitz_checks("the write past the array")
     r = run_python(f"""
         n = rf.Lidort_Pars.instance().maxlayers() + 1
         d = rf.TwostreamRtDriver(n, 1)
         d.setup_height_grid(np.linspace(100.0, 0.0, n + 1))
         """)
-    assert r.returncode == -6  # SIGABRT
-    assert "Bad array slice" in r.stderr
+    assert_crashed(r, "Bad array slice")
 
 
 # Origin: plan FT7: the grid must be the size the driver was made with
