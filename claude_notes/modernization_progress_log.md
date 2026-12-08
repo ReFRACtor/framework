@@ -160,9 +160,11 @@ undecided, yes, no, not applicable.
 | 148 | `HdfFile::create_attribute` (`hdf_file.cc:500-518`) doesn't turn an empty group name into "/" as `open_attribute` does: writing a root-level attribute ("/Name") likely fails while reading one works (not run) | none (read) | FT9 step 4e, 2026-12-08, an opus reader; the lead read the code of 141, 142 and of 92's cause | open (F0 step 9) | | undecided |
 | 149 | Messages naming the wrong thing: `raman_sioris.cc:76-78` prints the rows as the layer count while checking the columns; `optical_properties_imp_base.cc:563-572` calls a layer index a "moment index"; `linear_interpolate.h:181,201` and `linear_interpolate_ad.h:208,232` report the range's lower end as the second x; `multiscatt_rt_driver.cc:540,580,594` and `twostream_driver.cc:594,608` say LIDORT (and old configure options) for VLIDORT and 2stream too | none (read) | FT9 step 4e, 2026-12-08, an opus reader; the lead read the code of 141, 142 and of 92's cause | open (F0 step 9) | | undecided |
 | 150 | `AutoDerivativeRef::operator=` (`auto_derivative.h:68-74`) writes the value before the gradient-size check throws: the referenced value changes, its gradient doesn't | none (read) | FT9 step 4e, 2026-12-08, an opus reader; the lead read the code of 141, 142 and of 92's cause | open (F0 step 9) | | undecided |
-| 151 | `Exception::what()` (`fp_exception.h:90-108`) returns a null pointer if building the message throws; printing it, or SWIG's `PyErr_SetString`, dereferences null. A fallback string is needed | none (read) | FT9 step 4e, 2026-12-08, an opus reader; the lead read the code of 141, 142 and of 92's cause | open (F0 step 9) | | undecided |
+| 151 | `Exception::what()` (`fp_exception.h:90-108`) returns a null pointer if building the message throws; printing it, or SWIG's `PyErr_SetString`, dereferences null. A fallback string is needed (also the plan's ST.7 item, F1 step 6) | none (read) | FT9 step 4e, 2026-12-08, an opus reader; the lead read the code of 141, 142 and of 92's cause | open (F0 step 9) | | undecided |
 | 152 | `setup_linear_inputs` of `MultiScattRtDriver` and `TwostreamRtDriver` turn the linearization flags on (and set `layer_vary_number`) before their capacity checks: a throw leaves linearization on with stale inputs (low) | none (read) | FT9 step 4e, 2026-12-08, an opus reader; the lead read the code of 141, 142 and of 92's cause | open (F0 step 9) | | undecided |
 | 153 | `range_check` (`fp_exception.h:150-167`) rejects `Val == Max` while its message calls Max the maximum allowed: `range_check(sza, 0.0, 90.0)` rejects 90 and says 90 is allowed (seen outside the listed sites) | none (read) | FT9 step 4e, 2026-12-08, an opus reader; the lead read the code of 141, 142 and of 92's cause | open (F0 step 9) | | undecided |
+| 154 | `ArrayAd::operator==` (`array_ad.h` about line 413) compares values and Jacobians as Blitz expressions even when the shapes differ: two `ArrayAd`s with different numbers of variables abort in Debug (`bounds.h:94`) and read out of bounds in Release; it should return false | a comment in `array_ad_test.cc` (case `equality`); not called (a crash) | FT9 step 4a, 2026-12-08, a sonnet sub-agent | open (F0 step 9; 155 with F1 step 6) | | undecided |
+| 155 | `Printable::print_parent()` (`printable.h`) always returns "blah", the buffer's seed: the `OstreamPad` flushes only when destroyed, after `os.str()` is taken. The concrete effect of the plan's "blah seed" item (F1 step 6, ST.7), which had no row | snapshots `printable/print_parent/*` hold "blah" (labelled) | FT9 step 4a, 2026-12-08, a sonnet sub-agent | open (F0 step 9; 155 with F1 step 6) | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1381,4 +1383,17 @@ Plan step FT9, the maintainer's request after FT8; evaluation and handoff `ft9_c
   given (the long `nonuniform_lsi_rt` cases run 12927 to 13214 cm⁻¹ for that); asked outside the reduced tables,
   `AbscoHdf` says "does not interpolate in wavenumber direction" rather than out of range; the phase function
   moments' Jacobian (1000 x 19 x 6 x 47) is snapshotted as a slice.
+
+## 2026-12-08: FT9 step 4e (the error paths read) and step 4a (Support, StateMapping, Example)
+
+* **4e**: two opus readers, no build, read all 345 `throw` and range-check sites no test reaches
+  (`ft9_error_paths_2026-12-08.md`, every line marked): bugs 126 to 153 and the cause of bug 92 (`expandvars` on an
+  empty expansion). The lead read the code of 126, 127, 129, 130, 141, 142 and 92's cause. About one real problem
+  per twelve sites; the worst are conditions, not messages (141, 142, 127, 129, 130, 131).
+* **4a** (a sonnet sub-agent): 117 of the worklist's 120 functions in `lib/Support`, `lib/StateMapping`,
+  `lib/Example` called and checked (exact values, or snapshots made with the reduced tables); 3 skipped (two empty
+  or unreachable `serialize` bodies, `Observer<NamedSpectrum>::serialize`). 4 new StateMapping and 12 new Support
+  test files; `string_vector_to_char_test.cc` built (it was in `tests_not_built.txt`). Bugs 154, 155. `ninja
+  unit_test` 253 of 253, skips as expected. Noticed: `SubStateVectorObserver::state_vector_name` ignores `sv_name_`
+  (already noted in FT4 part 2).
 

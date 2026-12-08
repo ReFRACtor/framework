@@ -1,0 +1,28 @@
+#include "sub_state_vector_observer.h"
+#include "unit_test_support.h"
+
+using namespace FullPhysics;
+using namespace blitz;
+
+namespace {
+class TestSub : public SubStateVectorObserver {
+public:
+  TestSub() : SubStateVectorObserver(2) {}
+  virtual void update_sub_state(const ArrayAd<double, 1>& UNUSED(Sv_sub),
+                                const Array<double, 2>& UNUSED(Cov)) {}
+  virtual ArrayAd<double, 1> sub_state_vector_values() const
+  { return sv_sub; }
+  virtual void print(std::ostream& Os) const { Os << "TestSub"; }
+};
+}
+
+BOOST_FIXTURE_TEST_SUITE(sub_state_vector_observer, GlobalFixture)
+
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(identifier)
+{
+  TestSub t;
+  BOOST_CHECK_EQUAL(t.sub_state_identifier(), "unknown/not_set");
+}
+
+BOOST_AUTO_TEST_SUITE_END()

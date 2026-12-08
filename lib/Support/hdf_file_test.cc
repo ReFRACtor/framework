@@ -125,4 +125,29 @@ BOOST_AUTO_TEST_CASE(bad_data)
                     FullPhysics::Exception);
 }
 
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(write_scalars_and_int64)
+{
+  {
+    HdfFile h("hdf_file_write2.h5", HdfFile::CREATE);
+    add_file_to_cleanup("hdf_file_write2.h5");
+    BOOST_CHECK_EQUAL(h.mode(), HdfFile::CREATE);
+    h.write_field("/G/Str", std::string("a std string"));
+    h.write_field("/G/CStr", "a c string");
+    Array<int64_t, 1> l(3);
+    l = 10000000000LL, 2, 3;
+    h.write_field("/G/Long", l);
+    h.write_field("/G/LongScalar", (int64_t) 7);
+    h.close();
+  }
+  HdfFile hread("hdf_file_write2.h5");
+  BOOST_CHECK_EQUAL(hread.mode(), HdfFile::READ);
+  Array<int64_t, 1> lr = hread.read_field<int64_t, 1>("/G/Long");
+  BOOST_CHECK_EQUAL(lr(0), 10000000000LL);
+  BOOST_CHECK_EQUAL(lr(2), 3);
+  BOOST_CHECK_EQUAL(hread.read_field<int64_t>("/G/LongScalar"), 7);
+  BOOST_CHECK_EQUAL(hread.read_field<std::string>("/G/Str"), "a std string");
+  BOOST_CHECK_EQUAL(hread.read_field<std::string>("/G/CStr"), "a c string");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

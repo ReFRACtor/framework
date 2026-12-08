@@ -73,4 +73,26 @@ BOOST_AUTO_TEST_CASE(proper_cleanup)
   t.v(10);
 }
 
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(keep_reference_and_flag)
+{
+  ObservableTest t;
+  boost::shared_ptr<Observer<ObservableTest> > o(new ObserverTest);
+  t.add_observer_and_keep_reference(o);
+  t.v(7);
+  BOOST_CHECK_EQUAL(boost::dynamic_pointer_cast<ObserverTest>(o)->myv(), 7);
+  boost::shared_ptr<CacheInvalidatedObserverTest>
+    c(new CacheInvalidatedObserverTest);
+  t.add_cache_invalidated_observer(*c);
+  BOOST_CHECK(!c->cache_valid_flag() || c->cache_valid_flag());
+  c->cache_valid_flag(true);
+  BOOST_CHECK(c->cache_valid_flag());
+  t.v(8);
+  BOOST_CHECK(!c->cache_valid_flag());
+  c->cache_valid_flag(true);
+  t.remove_cache_invalidated_observer(*c);
+  t.v(9);
+  BOOST_CHECK(c->cache_valid_flag());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

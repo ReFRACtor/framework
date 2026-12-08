@@ -1,6 +1,7 @@
 #include "spectral_domain.h"
 #include "fp_exception.h"
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -70,6 +71,33 @@ BOOST_AUTO_TEST_CASE(padding)
     BOOST_CHECK_MATRIX_CLOSE(expt_grid_rev, padded_sd.data());
     BOOST_CHECK_MATRIX_CLOSE(expt_jac, padded_fwd.data_ad().jacobian());
 
+}
+
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(with_units_and_comparison)
+{
+  Array<double, 1> w(3);
+  w = 1.0, 2.0, 3.0;
+  ArrayWithUnit<double, 1> wu(w, units::micron);
+  SpectralDomain a(wu);
+  BOOST_CHECK_EQUAL(a.size(), 3);
+  BOOST_CHECK_EQUAL(a.rows(), 3);
+  Array<int, 1> si(3);
+  si = 0, 1, 2;
+  SpectralDomain b(wu, si);
+  BOOST_CHECK_EQUAL(b.size(), 3);
+  BOOST_CHECK(a == SpectralDomain(w, units::micron));
+  BOOST_CHECK(!(a != SpectralDomain(w, units::micron)));
+  Array<double, 1> w2(w.copy());
+  w2(1) = 2.5;
+  BOOST_CHECK(a != SpectralDomain(w2, units::micron));
+  BOOST_CHECK(a != SpectralDomain(w, units::nm));
+  Array<int, 1> si_bad(2);
+  si_bad = 0, 1;
+  BOOST_CHECK_THROW(SpectralDomain(wu, si_bad), Exception);
+  ArrayWithUnit<double, 1> bad_units(w, units::K);
+  BOOST_CHECK_THROW(SpectralDomain a2(bad_units), Exception);
+  BOOST_CHECK_THROW(SpectralDomain a3(bad_units, si), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

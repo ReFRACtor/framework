@@ -1,6 +1,7 @@
 #include "state_mapping_composite.h"
 #include "state_mapping_interpolate.h"
 #include "state_mapping_log.h"
+#include "state_mapping_at_indexes.h"
 
 #include "unit_test_support.h"
 #include "state_mapping_fixture.h"
@@ -39,6 +40,20 @@ BOOST_AUTO_TEST_CASE(interp_plus_log)
 
     BOOST_CHECK_MATRIX_CLOSE_TOL(init_vals.value(), expt_init, 1e-7);
     BOOST_CHECK_MATRIX_CLOSE_TOL(mapped_vals.value(), expt_mapped, 1e-7);
+}
+
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(name_index)
+{
+    Array<int, 1> idx(3);
+    idx = 1, 3, 5;
+    std::vector<boost::shared_ptr<StateMapping> > mappings;
+    mappings.push_back(boost::make_shared<StateMappingLog>());
+    mappings.push_back(boost::make_shared<StateMappingAtIndexes>(idx));
+    StateMappingComposite comp(mappings);
+    BOOST_CHECK_EQUAL(comp.state_vector_name_index(0), 1);
+    BOOST_CHECK_EQUAL(comp.state_vector_name_index(2), 5);
+    BOOST_CHECK_EQUAL(comp.name(), comp.clone()->name());
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

@@ -97,6 +97,18 @@ BOOST_AUTO_TEST_CASE(every_type_and_rank)
   BOOST_CHECK_EQUAL(adr(0, 1).gradient()(0), 1);
 }
 
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(auto_derivative_1d)
+{
+  Array<AutoDerivative<double>, 1> ad(2);
+  ad(0) = AutoDerivative<double>(1.5, 0, 2);
+  ad(1) = AutoDerivative<double>(2.5, 1, 2);
+  Array<AutoDerivative<double>, 1> r = round_trip(ad);
+  BOOST_REQUIRE_EQUAL(r.rows(), 2);
+  BOOST_CHECK_EQUAL(r(1).value(), 2.5);
+  BOOST_CHECK_EQUAL(r(1).gradient()(1), 1.0);
+}
+
 // What is written is the values in C order, so a column-major, strided
 // or offset array reads back as an ordinary C-order array with the same
 // values (and base 0).

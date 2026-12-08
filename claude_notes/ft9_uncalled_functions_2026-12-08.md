@@ -17,21 +17,21 @@ before writing a test for one (step 6). The untaken branches inside called funct
 | `lib/Support` | 101 | 392 |
 
 ## `lib/Example/example_level_1b.cc`
-- 41 (6): `ExampleLevel1b::ExampleLevel1b`
+- 41 (6): `ExampleLevel1b::ExampleLevel1b` — done
 
 ## `lib/Example/example_level_1b.h`
-- 72 (1): `ExampleLevel1b::input`
-- 74 (1): `ExampleLevel1b::data_index`
+- 72 (1): `ExampleLevel1b::input` — done
+- 74 (1): `ExampleLevel1b::data_index` — done
 
 ## `lib/Example/example_level_1b_info.cc` [H]
-- 20 (3): `ExampleLevel1bInfo::ExampleLevel1bInfo`
+- 20 (3): `ExampleLevel1bInfo::ExampleLevel1bInfo` — done
 
 ## `lib/Example/example_level_1b_info.h` [H]
-- 22 (1): `ExampleLevel1bInfo::input`
+- 22 (1): `ExampleLevel1bInfo::input` — done
 
 ## `lib/Example/example_met_file.h`
-- 45 (1): `ExampleMetFile::input`
-- 47 (1): `ExampleMetFile::data_index`
+- 45 (1): `ExampleMetFile::input` — done
+- 47 (1): `ExampleMetFile::data_index` — done
 
 ## `lib/Implementation/absco.cc`
 - 32 (8): `Absco::interpol`
@@ -1045,192 +1045,192 @@ before writing a test for one (step 6). The untaken branches inside called funct
 - 378 (30): `VLidortRtDriver::copy_multi_view_jacobians`
 
 ## `lib/StateMapping/state_mapping.h`
-- 27 (2): `StateMapping::mapped_state`
-- 37 (2): `StateMapping::retrieval_state`
-- 67 (1): `StateMapping::name[abi:cxx11]`
+- 27 (2): `StateMapping::mapped_state` — done
+- 37 (2): `StateMapping::retrieval_state` — done
+- 67 (1): `StateMapping::name[abi:cxx11]` — done
 
 ## `lib/StateMapping/state_mapping_basis_matrix.cc`
-- 45 (6): `StateMappingBasisMatrix::StateMappingBasisMatrix`
+- 45 (6): `StateMappingBasisMatrix::StateMappingBasisMatrix` — done
 
 ## `lib/StateMapping/state_mapping_composite.h`
-- 62 (6): `StateMappingComposite::state_vector_name_index`
+- 62 (6): `StateMappingComposite::state_vector_name_index` — done
 
 ## `lib/StateMapping/state_mapping_gaussian.h`
-- 38 (1): `StateMappingGaussian::min_desired`
-- 39 (1): `StateMappingGaussian::pressure`
+- 38 (1): `StateMappingGaussian::min_desired` — done
+- 39 (1): `StateMappingGaussian::pressure` — done
 
 ## `lib/StateMapping/state_mapping_offset.h`
-- 29 (1): `StateMappingOffset::initial_offset`
-- 30 (1): `StateMappingOffset::offsetee`
-- 39 (5): `StateMappingOffset::retrieval_state`
+- 29 (1): `StateMappingOffset::initial_offset` — done
+- 30 (1): `StateMappingOffset::offsetee` — done
+- 39 (5): `StateMappingOffset::retrieval_state` — done
 
 ## `lib/StateMapping/state_mapping_scale.h`
-- 27 (1): `StateMappingScale::initial_scale_factor`
-- 28 (1): `StateMappingScale::scalee`
+- 27 (1): `StateMappingScale::initial_scale_factor` — done
+- 28 (1): `StateMappingScale::scalee` — done
 
 ## `lib/Support/accumulated_timer.h`
-- 39 (1): `AccumulatedTimer::reset_elapsed`
+- 39 (1): `AccumulatedTimer::reset_elapsed` — done
 
 ## `lib/Support/array_ad.h`
-- 146 (6): `ArrayAd<double, 4>::ArrayAd`
-- 153 (6): `ArrayAd<double, 4>::ArrayAd`
-- 217 (7): `ArrayAd<double, 4>::resize`
-- 225 (7): `ArrayAd<double, 4>::resize`
-- 257 (5): `ArrayAd<double, 4>::operator`
-- 281 (5): `ArrayAd<double, 4>::operator`
-- 289 (5): `ArrayAd<double, 4>::operator`
-- 297 (5): `ArrayAd<double, 4>::operator`
-- 413 (7): `ArrayAd<double, 1>::operator==`
-- 425 (8): `ArrayAd<double, 4>::reverse`
+- 146 (6): `ArrayAd<double, 4>::ArrayAd` — done
+- 153 (6): `ArrayAd<double, 4>::ArrayAd` — done
+- 217 (7): `ArrayAd<double, 4>::resize` — done
+- 225 (7): `ArrayAd<double, 4>::resize` — done
+- 257 (5): `ArrayAd<double, 4>::operator` — done
+- 281 (5): `ArrayAd<double, 4>::operator` — done
+- 289 (5): `ArrayAd<double, 4>::operator` — done
+- 297 (5): `ArrayAd<double, 4>::operator` — done
+- 413 (7): `ArrayAd<double, 1>::operator==` — done
+- 425 (8): `ArrayAd<double, 4>::reverse` — done
 
 ## `lib/Support/array_ad_with_unit.h`
-- 21 (2): `ArrayAdWithUnit<double, 4>::ArrayAdWithUnit`
-- 29 (3): `ArrayAdWithUnit<double, 4>::operator=`
-- 53 (2): `ArrayAdWithUnit<double, 2>::operator`
-- 94 (1): `ArrayAdWithUnit<double, 4>::depth`
-- 95 (1): `ArrayAdWithUnit<double, 4>::is_constant`
+- 21 (2): `ArrayAdWithUnit<double, 4>::ArrayAdWithUnit` — done
+- 29 (3): `ArrayAdWithUnit<double, 4>::operator=` — done
+- 53 (2): `ArrayAdWithUnit<double, 2>::operator` — done
+- 94 (1): `ArrayAdWithUnit<double, 4>::depth` — done
+- 95 (1): `ArrayAdWithUnit<double, 4>::is_constant` — done
 
 ## `lib/Support/array_with_unit.h`
-- 40 (2): `ArrayWithUnit<float, 4>::operator/=`
-- 138 (1): `ArrayWithUnit<float, 4>::depth`
+- 40 (2): `ArrayWithUnit<float, 4>::operator/=` — done
+- 138 (1): `ArrayWithUnit<float, 4>::depth` — done
 
 ## `lib/Support/ascii_table_file.cc`
-- 69 (4): `AsciiTableFile::print`
+- 69 (4): `AsciiTableFile::print` — done
 
 ## `lib/Support/auto_derivative.h`
-- 159 (4): `AutoDerivativeRef<double>::print`
-- 320 (1): `AutoDerivative<double>::operator>`
-- 322 (1): `AutoDerivative<double>::operator==`
-- 323 (1): `AutoDerivative<double>::operator==`
-- 549 (17): `blitz::Array<double, 5> jacobian<double>`
-- 791 (5): `std::pow`
+- 159 (4): `AutoDerivativeRef<double>::print` — done
+- 320 (1): `AutoDerivative<double>::operator>` — done
+- 322 (1): `AutoDerivative<double>::operator==` — done
+- 323 (1): `AutoDerivative<double>::operator==` — done
+- 549 (17): `blitz::Array<double, 5> jacobian<double>` — done
+- 791 (5): `std::pow` — done
 
 ## `lib/Support/bin_map.h`
-- 41 (8): `BinMap<ArrayAd<double, 2> >::BinMap<__gnu_cxx::__normal_iterator<double const*, std::vecto`
-- 80 (7): `BinMap<int>::value`
+- 41 (8): `BinMap<ArrayAd<double, 2> >::BinMap<__gnu_cxx::__normal_iterator<double const*, std::vecto` — done
+- 80 (7): `BinMap<int>::value` — done
 
 ## `lib/Support/blitz_array_serialize_support.h`
-- 105 (1): `void boost::serialization::serialize<boost::archive::polymorphic_oarchive>`
+- 105 (1): `void boost::serialization::serialize<boost::archive::polymorphic_oarchive>` — done
 
 ## `lib/Support/boost/backtrace.cpp`
-- 111 (10): `boost::stack_trace::get_symbols[abi:cxx11]`
+- 111 (10): `boost::stack_trace::get_symbols[abi:cxx11]` — done
 
 ## `lib/Support/director_example.h`
-- 33 (1): `DirectorExample::value_to_add`
-- 34 (1): `DirectorExample::value_to_add`
-- 67 (1): `DirectorExampleWeakPtr::a`
-- 69 (1): `DirectorExampleWeakPtr::use_count`
-- 94 (1): `DirectorExampleUser::value_vec`
-- 95 (2): `DirectorExampleUser::set_vec`
-- 98 (1): `DirectorExampleUser::value_vec_vec`
-- 99 (2): `DirectorExampleUser::set_vec_vec`
-- 106 (1): `DirectorExampleUser::value_vec_vec_int`
-- 107 (2): `DirectorExampleUser::set_vec_vec_int`
-- 110 (1): `DirectorExampleUser::value`
-- 114 (1): `DirectorExampleUser::apply_func`
-- 115 (1): `DirectorExampleUser::apply_func`
+- 33 (1): `DirectorExample::value_to_add` — done
+- 34 (1): `DirectorExample::value_to_add` — done
+- 67 (1): `DirectorExampleWeakPtr::a` — done
+- 69 (1): `DirectorExampleWeakPtr::use_count` — done
+- 94 (1): `DirectorExampleUser::value_vec` — done
+- 95 (2): `DirectorExampleUser::set_vec` — done
+- 98 (1): `DirectorExampleUser::value_vec_vec` — done
+- 99 (2): `DirectorExampleUser::set_vec_vec` — done
+- 106 (1): `DirectorExampleUser::value_vec_vec_int` — done
+- 107 (2): `DirectorExampleUser::set_vec_vec_int` — done
+- 110 (1): `DirectorExampleUser::value` — done
+- 114 (1): `DirectorExampleUser::apply_func` — done
+- 115 (1): `DirectorExampleUser::apply_func` — done
 
 ## `lib/Support/fp_exception.h`
-- 74 (6): `Exception::print`
-- 234 (3): `no_gsl_abort`
+- 74 (6): `Exception::print` — done
+- 234 (3): `no_gsl_abort` — done
 
 ## `lib/Support/generic_object.cc`
-- 8 (2): `void GenericObject::serialize<boost::archive::polymorphic_oarchive>`
+- 8 (2): `void GenericObject::serialize<boost::archive::polymorphic_oarchive>` — skipped: GenericObject::serialize is never called by a round trip of a derived class (void_cast / FP_GENERIC_BASE only); no test reaches it without a purpose-built class
 
 ## `lib/Support/generic_object_map.h`
-- 60 (2): `GenericObjectMap::set_generic`
+- 60 (2): `GenericObjectMap::set_generic` — done
 
 ## `lib/Support/hdf_file.h`
-- 118 (1): `HdfFile::mode`
-- 195 (2): `H5::PredType HdfFile::pred_arr<long>`
-- 203 (2): `H5::PredType HdfFile::pred_data<long>`
-- 949 (16): `HdfFile::write_field`
-- 972 (15): `HdfFile::write_field`
+- 118 (1): `HdfFile::mode` — done
+- 195 (2): `H5::PredType HdfFile::pred_arr<long>` — done
+- 203 (2): `H5::PredType HdfFile::pred_data<long>` — done
+- 949 (16): `HdfFile::write_field` — done
+- 972 (15): `HdfFile::write_field` — done
 
 ## `lib/Support/hdf_file_generating.cc`
-- 55 (3): `HdfFileGenerating::print`
+- 55 (3): `HdfFileGenerating::print` — done
 
 ## `lib/Support/linear_algebra.cc`
-- 236 (2): `multifit_test_gradient`
-- 241 (4): `multifit_test_delta`
+- 236 (2): `multifit_test_gradient` — done
+- 241 (4): `multifit_test_delta` — done
 
 ## `lib/Support/linear_interpolate.cc`
-- 7 (2): `void InterpolatePoint<double, double>::serialize<boost::archive::polymorphic_oarchive>`
-- 14 (4): `void Return1Point<double, double>::serialize<boost::archive::polymorphic_oarchive>`
+- 7 (2): `void InterpolatePoint<double, double>::serialize<boost::archive::polymorphic_oarchive>` — skipped: InterpolatePoint::serialize has an empty body that no round trip calls (the derived classes register a void cast instead)
+- 14 (4): `void Return1Point<double, double>::serialize<boost::archive::polymorphic_oarchive>` — done
 
 ## `lib/Support/linear_interpolate.h`
-- 53 (1): `Return1Point<double, double>::Return1Point`
+- 53 (1): `Return1Point<double, double>::Return1Point` — done
 
 ## `lib/Support/linear_interpolate_ad.h`
-- 25 (3): `Return1Point<AutoDerivative<double>, AutoDerivative<double> >::Return1Point`
-- 28 (1): `Return1Point<AutoDerivative<double>, AutoDerivative<double> >::x_min`
-- 29 (1): `Return1Point<AutoDerivative<double>, AutoDerivative<double> >::x_max`
-- 30 (2): `Return1Point<AutoDerivative<double>, AutoDerivative<double> >::interpolate`
-- 58 (1): `LinearInterpolate2Point<AutoDerivative<double>, AutoDerivative<double> >::x_max`
+- 25 (3): `Return1Point<AutoDerivative<double>, AutoDerivative<double> >::Return1Point` — done
+- 28 (1): `Return1Point<AutoDerivative<double>, AutoDerivative<double> >::x_min` — done
+- 29 (1): `Return1Point<AutoDerivative<double>, AutoDerivative<double> >::x_max` — done
+- 30 (2): `Return1Point<AutoDerivative<double>, AutoDerivative<double> >::interpolate` — done
+- 58 (1): `LinearInterpolate2Point<AutoDerivative<double>, AutoDerivative<double> >::x_max` — done
 
 ## `lib/Support/logger.cc`
-- 47 (3): `Logger::create_timer`
-- 67 (5): `lg_write_log_wrap`
+- 47 (3): `Logger::create_timer` — done
+- 67 (5): `lg_write_log_wrap` — done
 
 ## `lib/Support/named_spectrum.cc`
-- 15 (1): `void Observer<NamedSpectrum>::serialize<boost::archive::polymorphic_oarchive>`
+- 15 (1): `void Observer<NamedSpectrum>::serialize<boost::archive::polymorphic_oarchive>` — skipped: Observer<NamedSpectrum>::serialize needs a whole forward model with a NamedSpectrum observer serialized (big setup)
 
 ## `lib/Support/observer.h`
-- 109 (1): `CacheInvalidatedObserver::cache_valid_flag`
-- 110 (1): `CacheInvalidatedObserver::cache_valid_flag`
-- 207 (4): `Observable<std::vector<boost::shared_ptr<NamedSpectrum>, std::allocator<boost::shared_ptr<`
-- 218 (2): `Observable<std::vector<boost::shared_ptr<NamedSpectrum>, std::allocator<boost::shared_ptr<`
+- 109 (1): `CacheInvalidatedObserver::cache_valid_flag` — done
+- 110 (1): `CacheInvalidatedObserver::cache_valid_flag` — done
+- 207 (4): `Observable<std::vector<boost::shared_ptr<NamedSpectrum>, std::allocator<boost::shared_ptr<` — done
+- 218 (2): `Observable<std::vector<boost::shared_ptr<NamedSpectrum>, std::allocator<boost::shared_ptr<` — done
 
 ## `lib/Support/printable.h`
-- 56 (8): `Printable<XSecTable>::print_parent[abi:cxx11]`
+- 56 (8): `Printable<XSecTable>::print_parent[abi:cxx11]` — done
 
 ## `lib/Support/spectral_domain.cc`
-- 132 (10): `SpectralDomain::SpectralDomain`
-- 149 (13): `SpectralDomain::SpectralDomain`
+- 132 (10): `SpectralDomain::SpectralDomain` — done
+- 149 (13): `SpectralDomain::SpectralDomain` — done
 
 ## `lib/Support/spectral_domain.h`
-- 101 (1): `SpectralDomain::size`
-- 125 (2): `SpectralDomain::operator==`
-- 127 (2): `SpectralDomain::operator!=`
+- 101 (1): `SpectralDomain::size` — done
+- 125 (2): `SpectralDomain::operator==` — done
+- 127 (2): `SpectralDomain::operator!=` — done
 
 ## `lib/Support/spectral_range.h`
-- 36 (2): `SpectralRange::SpectralRange`
-- 100 (1): `SpectralRange::data_ad`
+- 36 (2): `SpectralRange::SpectralRange` — done
+- 100 (1): `SpectralRange::data_ad` — done
 
 ## `lib/Support/stacked_radiance_mixin.cc`
-- 115 (21): `StackedRadianceMixin::spectral_domain_all`
+- 115 (21): `StackedRadianceMixin::spectral_domain_all` — done
 
 ## `lib/Support/stacked_radiance_mixin.h`
-- 68 (1): `StackedRadianceMixin::print`
+- 68 (1): `StackedRadianceMixin::print` — done
 
 ## `lib/Support/state_vector_observer.h`
-- 42 (1): `StateVectorObserver::sv_name[abi:cxx11]`
-- 43 (2): `StateVectorObserver::sv_name`
+- 42 (1): `StateVectorObserver::sv_name[abi:cxx11]` — done
+- 43 (2): `StateVectorObserver::sv_name` — done
 
 ## `lib/Support/string_vector_to_char.cc`
-- 7 (5): `StringVectorToChar::StringVectorToChar`
-- 12 (6): `StringVectorToChar::max_substrlen`
-- 22 (7): `StringVectorToChar::str_vec_to_c_str`
+- 7 (5): `StringVectorToChar::StringVectorToChar` — done
+- 12 (6): `StringVectorToChar::max_substrlen` — done
+- 22 (7): `StringVectorToChar::str_vec_to_c_str` — done
 
 ## `lib/Support/sub_state_vector_array.h`
-- 78 (2): `SubStateVectorArray<Temperature>::state_vector_name_i[abi:cxx11]`
-- 142 (2): `SubStateVectorArray<Temperature>::statevector_covariance`
-- 197 (5): `SubStateVectorArray2<ObservationSv, Observation>::SubStateVectorArray2`
-- 204 (6): `SubStateVectorArray2<ObservationSv, Observation>::init`
-- 219 (6): `SubStateVectorArray2<ObservationSv, Observation>::init`
-- 228 (1): `SubStateVectorArray2<ObservationSv, Observation>::~SubStateVectorArray2`
-- 234 (2): `SubStateVectorArray2<ObservationSv, Observation>::state_vector_name_i[abi:cxx11]`
-- 239 (4): `SubStateVectorArray2<ObservationSv, Observation>::state_vector_name_sub`
-- 246 (11): `SubStateVectorArray2<ObservationSv, Observation>::update_sub_state`
-- 268 (2): `SubStateVectorArray2<ObservationSv, Observation>::update_sub_state_hook`
-- 276 (2): `SubStateVectorArray2<ObservationSv, Observation>::coefficient`
-- 285 (2): `SubStateVectorArray2<ObservationSv, Observation>::mapped_state`
-- 288 (2): `SubStateVectorArray2<ObservationSv, Observation>::sub_state_vector_values`
-- 293 (2): `SubStateVectorArray2<ObservationSv, Observation>::state_mapping`
-- 298 (2): `SubStateVectorArray2<ObservationSv, Observation>::statevector_covariance`
+- 78 (2): `SubStateVectorArray<Temperature>::state_vector_name_i[abi:cxx11]` — done
+- 142 (2): `SubStateVectorArray<Temperature>::statevector_covariance` — done
+- 197 (5): `SubStateVectorArray2<ObservationSv, Observation>::SubStateVectorArray2` — done
+- 204 (6): `SubStateVectorArray2<ObservationSv, Observation>::init` — done
+- 219 (6): `SubStateVectorArray2<ObservationSv, Observation>::init` — done
+- 228 (1): `SubStateVectorArray2<ObservationSv, Observation>::~SubStateVectorArray2` — done
+- 234 (2): `SubStateVectorArray2<ObservationSv, Observation>::state_vector_name_i[abi:cxx11]` — done
+- 239 (4): `SubStateVectorArray2<ObservationSv, Observation>::state_vector_name_sub` — done
+- 246 (11): `SubStateVectorArray2<ObservationSv, Observation>::update_sub_state` — done
+- 268 (2): `SubStateVectorArray2<ObservationSv, Observation>::update_sub_state_hook` — done
+- 276 (2): `SubStateVectorArray2<ObservationSv, Observation>::coefficient` — done
+- 285 (2): `SubStateVectorArray2<ObservationSv, Observation>::mapped_state` — done
+- 288 (2): `SubStateVectorArray2<ObservationSv, Observation>::sub_state_vector_values` — done
+- 293 (2): `SubStateVectorArray2<ObservationSv, Observation>::state_mapping` — done
+- 298 (2): `SubStateVectorArray2<ObservationSv, Observation>::statevector_covariance` — done
 
 ## `lib/Support/sub_state_vector_observer.h`
-- 109 (2): `SubStateVectorObserver::sub_state_identifier[abi:cxx11]`
+- 109 (2): `SubStateVectorObserver::sub_state_identifier[abi:cxx11]` — done
 
 ## `lib/Support/sub_state_vector_proxy.cc`
-- 73 (18): `SubStateVectorProxy::sub_state_vector_values`
+- 73 (18): `SubStateVectorProxy::sub_state_vector_values` — done

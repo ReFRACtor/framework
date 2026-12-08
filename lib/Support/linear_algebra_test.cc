@@ -239,4 +239,20 @@ BOOST_AUTO_TEST_CASE(multifit_covar_test)
 }
 
 
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(multifit_tests)
+{
+  Array<double, 1> g(2);
+  g = 1e-8, 1e-9;
+  BOOST_CHECK(multifit_test_gradient(g, 1e-6));
+  g = 1e-3, 1e-9;
+  BOOST_CHECK(!multifit_test_gradient(g, 1e-6));
+  Array<double, 1> dx(2), x(2);
+  dx = 1e-9, 1e-9;
+  x = 1.0, 2.0;
+  BOOST_CHECK(multifit_test_delta(dx, x, 1e-6, 1e-6));
+  dx = 1.0, 1.0;
+  BOOST_CHECK(!multifit_test_delta(dx, x, 1e-6, 1e-6));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

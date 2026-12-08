@@ -1,7 +1,9 @@
+#include "array_ad.h"
 #include "unit_test_support.h"
 #include "linear_interpolate.h"
 #include <blitz/array.h>
 #include "auto_derivative.h"
+#include "linear_interpolate_ad.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -116,6 +118,42 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_CLOSE((*interp)(1), (*interpr)(1), 1e-8);
   BOOST_CHECK_CLOSE((*interp)(4), (*interpr)(4), 1e-8);
   BOOST_CHECK_CLOSE((*interp)(7), (*interpr)(7), 1e-8);
+}
+
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(return_1_point_and_serialize)
+{
+  Return1Point<double, double> r(2.0, 5.0);
+  BOOST_CHECK_EQUAL(r.x_min(), 2.0);
+  BOOST_CHECK_EQUAL(r.x_max(), 2.0);
+  BOOST_CHECK_EQUAL(r(10.0), 5.0);
+  BOOST_CHECK_EQUAL(r.print_to_string(), "Return1Point");
+  Array<double, 1> x(1), y(1);
+  x = 1;
+  y = 4;
+  boost::shared_ptr<LinearInterpolate<double, double> > interp =
+    boost::make_shared<LinearInterpolate<double, double> >
+    (x.begin(), x.end(), y.begin());
+  std::string d = serialize_write_string(interp);
+  boost::shared_ptr<LinearInterpolate<double, double> > interpr =
+    serialize_read_string<LinearInterpolate<double, double> >(d);
+  BOOST_CHECK_EQUAL((*interpr)(3), 4.0);
+}
+
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(auto_derivative_points)
+{
+  typedef AutoDerivative<double> AD;
+  Return1Point<AD, AD> r(AD(2.0, 0, 2), AD(5.0, 1, 2));
+  BOOST_CHECK_EQUAL(r.x_min().value(), 2.0);
+  BOOST_CHECK_EQUAL(r.x_max().value(), 2.0);
+  ArrayAd<double, 1> res(1, 2);
+  r.interpolate(AD(9.0), res(0));
+  BOOST_CHECK_EQUAL(res.value()(0), 5.0);
+  BOOST_CHECK_EQUAL(res.jacobian()(0, 1), 1.0);
+  LinearInterpolate2Point<AD, AD> p(AD(1.0, 0, 2), AD(3.0), AD(4.0), AD(9.0));
+  BOOST_CHECK_EQUAL(p.x_max().value(), 4.0);
+  BOOST_CHECK_EQUAL(p.x_min().value(), 1.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

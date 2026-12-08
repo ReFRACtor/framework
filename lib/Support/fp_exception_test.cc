@@ -109,4 +109,17 @@ BOOST_AUTO_TEST_CASE(range)
   }
 }
 
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(print_and_backtrace)
+{
+  Exception e("print me");
+  std::string s = e.print_to_string();
+  BOOST_CHECK(s.find("Full Physics Exception") != std::string::npos);
+  BOOST_CHECK(s.find("print me") != std::string::npos);
+  boost::backtrace bt(8);
+  BOOST_CHECK(bt.stack_size() > 0);
+  BOOST_CHECK(!bt.trace().empty());
+  no_gsl_abort();
+}
+
 BOOST_AUTO_TEST_SUITE_END()

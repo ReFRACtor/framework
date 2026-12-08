@@ -11,4 +11,3 @@ lib/Lua/lua_state_test.cc HAVE_LUA Lua support (Luabind) only; Lua is compile-on
 lib/Lua/lua_test.cc HAVE_LUA Lua support (Luabind) only; Lua is compile-only (plan section 0)
 lib/Implementation/oss_forward_model_test.cc OSS_FOUND AER OSS only; the suite is disabled()
 lib/Implementation/oss_interface_test.cc OSS_FOUND AER OSS only; the suite is disabled()
-lib/Support/string_vector_to_char_test.cc never not in TEST_SOURCES; FT2 decides

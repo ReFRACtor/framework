@@ -1,3 +1,4 @@
+#include "array_ad.h"
 #include "auto_derivative.h"
 #include "unit_test_support.h"
 
@@ -135,6 +136,41 @@ BOOST_AUTO_TEST_CASE(array_assignment)
   a = 2;
   a = a + b;
   a = cast<AutoDerivative<double> >(b);
+}
+
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(comparison_pow_and_ref_print)
+{
+  AutoDerivative<double> x(2.0, 0, 2);
+  AutoDerivative<double> y(3.0, 1, 2);
+  BOOST_CHECK(y > x);
+  BOOST_CHECK(y > 2.5);
+  BOOST_CHECK(!(x > y));
+  BOOST_CHECK(x == AutoDerivative<double>(2.0));
+  BOOST_CHECK(x == 2.0);
+  BOOST_CHECK(!(x == y));
+  AutoDerivative<double> p = pow(2.0, y);
+  BOOST_CHECK_CLOSE(p.value(), 8.0, 1e-10);
+  BOOST_CHECK_CLOSE(p.gradient()(1), 8.0 * log(2.0), 1e-10);
+  BOOST_CHECK_EQUAL(p.gradient()(0), 0.0);
+  AutoDerivative<double> p2 = pow(y, 2.0);
+  BOOST_CHECK_CLOSE(p2.gradient()(1), 6.0, 1e-10);
+  ArrayAd<double, 1> a(2, 2);
+  a.value() = 1.5, 2.5;
+  a.jacobian() = 1, 0, 0, 1;
+  std::string s = a(1).print_to_string();
+  BOOST_CHECK(s.find("AutoDerivativeRef") != std::string::npos);
+  Array<AutoDerivative<double>, 4> ad4(1, 2, 1, 2);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 2; ++j)
+      ad4(0, i, 0, j) = AutoDerivative<double>(i + 2 * j, 0, 2);
+  Array<double, 5> j5 = jacobian(ad4);
+  BOOST_CHECK_EQUAL(j5.extent(fourthDim), 2);
+  BOOST_CHECK_EQUAL(j5.extent(fifthDim), 2);
+  BOOST_CHECK_EQUAL(j5(0, 1, 0, 1, 0), 1.0);
+  BOOST_CHECK_EQUAL(j5(0, 1, 0, 1, 1), 0.0);
+  ad4(0, 0, 0, 0) = 5.0;
+  BOOST_CHECK_EQUAL(jacobian(ad4)(0, 0, 0, 0, 0), 0.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

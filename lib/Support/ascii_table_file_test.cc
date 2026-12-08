@@ -53,4 +53,13 @@ BOOST_AUTO_TEST_CASE(comments)
     BOOST_CHECK_CLOSE(data(data.rows()-1, 3), 0, 1e-8);
 }
 
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(print)
+{
+    AsciiTableFile ascii_file(input_dir() + "cross_sections/no2r_97.nm");
+    std::string s = ascii_file.print_to_string();
+    BOOST_CHECK(s.find("AsciiTableFile") != std::string::npos);
+    BOOST_CHECK(s.find("21485 x 2") != std::string::npos);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

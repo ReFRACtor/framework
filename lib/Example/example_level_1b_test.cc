@@ -1,6 +1,7 @@
 #include <boost/make_shared.hpp>
 
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 #include "hdf_file.h"
 #include "example_level_1b.h"
 
@@ -58,6 +59,20 @@ BOOST_AUTO_TEST_CASE(load_file)
         BOOST_CHECK_MATRIX_CLOSE_TOL(l1b_file.radiance(spec_idx).data(), radiance_read, 1e2);
         BOOST_CHECK_MATRIX_CLOSE_TOL(l1b_file.radiance(spec_idx).uncertainty(), uncertainty_read, 1e2);
     }
+}
+
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(accessors)
+{
+    std::string fname = test_data_dir() + "in/common/l1b_example_data.h5";
+    ExampleLevel1b l1b_name(fname, "2014090915251774");
+    boost::shared_ptr<HdfFile> h_file = boost::make_shared<HdfFile>(fname);
+    ExampleLevel1b l1b_file(h_file, "2014090915251774");
+    BOOST_CHECK_EQUAL(l1b_name.number_spectrometer(), 3);
+    BOOST_CHECK_EQUAL(l1b_name.data_index(), l1b_file.data_index());
+    BOOST_CHECK(l1b_file.input() == h_file);
+    REFRACTOR_CHECK_SNAPSHOT("data_index", (double) l1b_file.data_index());
+    REFRACTOR_CHECK_SNAPSHOT("latitude", l1b_name.latitude(0).value);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

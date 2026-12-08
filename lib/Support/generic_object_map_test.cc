@@ -1,0 +1,22 @@
+#include "generic_object_map.h"
+#include "generic_object.h"
+#include "unit_test_support.h"
+
+using namespace FullPhysics;
+
+BOOST_FIXTURE_TEST_SUITE(generic_object_map, GlobalFixture)
+
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(set_and_get)
+{
+  GenericObjectMap m;
+  boost::shared_ptr<GenericObject> g(new GenericObject);
+  m.set_generic("a", g);
+  BOOST_CHECK(m.get_generic("a") == g);
+  BOOST_CHECK(!m.get_generic("missing"));
+  BOOST_CHECK_EQUAL(m.keys().size(), 1u);
+  BOOST_CHECK_EQUAL(m.keys()[0], "a");
+  BOOST_CHECK_EQUAL(m.print_to_string(), "GenericObjectMap");
+}
+
+BOOST_AUTO_TEST_SUITE_END()

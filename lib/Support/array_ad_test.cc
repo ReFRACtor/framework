@@ -112,4 +112,66 @@ BOOST_AUTO_TEST_CASE(shallow_copy)
   BOOST_CHECK_EQUAL(a.value()(0), 40);
 }
 
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(higher_dimensions)
+{
+  ArrayAd<double, 4> a4(2, 1, 3, 2, 3);
+  BOOST_CHECK_EQUAL(a4.rows(), 2);
+  BOOST_CHECK_EQUAL(a4.number_variable(), 3);
+  a4.value() = 1.5;
+  a4.jacobian() = 0.25;
+  a4(1, 0, 2, 1) = AutoDerivative<double>(7.0, 1, 3);
+  const ArrayAd<double, 4>& ca4 = a4;
+  BOOST_CHECK_EQUAL(ca4(1, 0, 2, 1).value(), 7.0);
+  BOOST_CHECK_EQUAL(ca4(1, 0, 2, 1).gradient()(1), 1.0);
+  ArrayAd<double, 5> a5(2, 1, 1, 2, 1, 2);
+  BOOST_CHECK_EQUAL(a5.number_variable(), 2);
+  a5.value() = 3.0;
+  BOOST_CHECK_EQUAL(a5(1, 0, 0, 1, 0).value(), 3.0);
+  a5.resize(1, 2, 1, 1, 1, 0);
+  BOOST_CHECK(a5.is_constant());
+  BOOST_CHECK_EQUAL(a5.cols(), 2);
+  a5.resize(2, 2, 1, 1, 1, 4);
+  BOOST_CHECK_EQUAL(a5.number_variable(), 4);
+  a4.resize(1, 2, 1, 2, 2);
+  BOOST_CHECK_EQUAL(a4.cols(), 2);
+  BOOST_CHECK_EQUAL(a4.number_variable(), 2);
+  a4.resize(1, 2, 1, 2, 0);
+  BOOST_CHECK(a4.is_constant());
+  ArrayAd<double, 4> r4(2, 1, 1, 3, 1);
+  r4.value() = 0, 1, 2, 3, 4, 5;
+  r4.jacobian() = 0, 1, 2, 3, 4, 5;
+  ArrayAd<double, 4> rr = r4.reverse(3);
+  BOOST_CHECK_EQUAL(rr.value()(0, 0, 0, 0), 2.0);
+  BOOST_CHECK_EQUAL(rr.jacobian()(1, 0, 0, 2, 0), 3.0);
+  ArrayAd<double, 4> r4c(2, 1, 1, 3, 0);
+  r4c.value() = r4.value();
+  BOOST_CHECK_EQUAL(r4c.reverse(3).value()(0, 0, 0, 0), 2.0);
+  Array<double, 2> v2(2, 3);
+  v2 = 1, 2, 3, 4, 5, 6;
+  ArrayAd<double, 2> a2(v2);
+  BOOST_CHECK_EQUAL(a2(1, 2).value(), 6.0);
+  ArrayAd<double, 3> a3(2, 2, 2, 1);
+  a3.value() = 9.0;
+  const ArrayAd<double, 3>& ca3 = a3;
+  BOOST_CHECK_EQUAL(ca3(1, 1, 1).value(), 9.0);
+}
+
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(equality)
+{
+  Array<double, 1> v(3);
+  v = 1, 2, 3;
+  ArrayAd<double, 1> a(v), b(v.copy());
+  BOOST_CHECK(a == b);
+  BOOST_CHECK(!(a != b));
+  b.value()(1) = 5;
+  BOOST_CHECK(a != b);
+  // bug 154: operator== of two ArrayAd whose value or Jacobian
+  // shapes differ (a different size, or a different number of variables)
+  // compares them as blitz expressions of different shapes, which aborts
+  // under BZ_DEBUG (and reads out of bounds otherwise), instead of
+  // returning false. Not called here: ArrayAd<double, 1>(3, 2) == a.
+}
+
 BOOST_AUTO_TEST_SUITE_END()

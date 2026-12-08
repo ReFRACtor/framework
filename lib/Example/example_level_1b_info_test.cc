@@ -124,4 +124,14 @@ BOOST_AUTO_TEST_CASE(closest_obs_n_time)
 }
 
 
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(accessors)
+{
+    std::string input_filename(test_data_dir() + "in/common/l1b_example_data.h5");
+    boost::shared_ptr<HdfFile> h_file = boost::make_shared<HdfFile>(input_filename);
+    ExampleLevel1bInfo info(h_file);
+    BOOST_CHECK(info.input() == h_file);
+    BOOST_CHECK_EQUAL((int) info.level1b_list().size(), 5);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

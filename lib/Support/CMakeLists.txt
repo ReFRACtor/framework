@@ -50,7 +50,10 @@ set(DIR_SOURCES
 )
 
 set(TEST_SOURCES
+    accumulated_timer_test.cc
     angle_util_test.cc
+    array_ad_with_unit_test.cc
+    array_with_unit_test.cc
     array_ad_cache_test.cc
     array_ad_test.cc
     ascii_table_file_test.cc
@@ -58,6 +61,7 @@ set(TEST_SOURCES
     bin_map_test.cc
     blitz_array_serialize_support_test.cc
     closest_point_test.cc
+    director_example_test.cc
     expandvars_test.cc
     fp_exception_test.cc
     fp_gsl_integrate_test.cc
@@ -65,6 +69,8 @@ set(TEST_SOURCES
     fp_time_test.cc
     fstream_compress_test.cc
     global_fixture.cc
+    generic_object_map_test.cc
+    hdf_file_generating_test.cc
     hdf_file_test.cc
     ifstream_cs_test.cc
     linear_algebra_test.cc
@@ -77,8 +83,15 @@ set(TEST_SOURCES
     printable_test.cc
     rayleigh_greek_moment_test.cc
     spectral_bound_test.cc
+    stacked_radiance_mixin_test.cc
+    state_vector_observer_test.cc
+    sub_state_vector_array_test.cc
+    sub_state_vector_observer_test.cc
+    sub_state_vector_proxy_test.cc
     spectral_domain_test.cc
+    spectral_range_test.cc
     state_vector_test.cc
+    string_vector_to_char_test.cc
     unit_test.cc
     unit_test_support_test.cc
     snapshot_test_support_test.cc

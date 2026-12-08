@@ -17,6 +17,10 @@ set(TEST_SOURCES
     state_mapping_basis_matrix_test.cc
     state_mapping_interpolate_test.cc
     state_mapping_composite_test.cc
+    state_mapping_gaussian_test.cc
+    state_mapping_offset_test.cc
+    state_mapping_scale_test.cc
+    state_mapping_test.cc
 )
 
 # Full path already included

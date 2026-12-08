@@ -30,6 +30,21 @@ BOOST_AUTO_TEST_CASE(basic)
 			       1e-7);
 }
 
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(explicit_inverse)
+{
+  blitz::Array<double, 2> basis_matrix(3,2);
+  basis_matrix =
+    1., 0.,
+    0.5, 0.5,
+    0,1;
+  blitz::Array<double, 2> inv(2,3);
+  inv = 1, 0, 0, 0, 0, 1;
+  StateMappingBasisMatrix m(basis_matrix, inv);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(m.basis_matrix(), basis_matrix, 1e-12);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(m.inverse_basis_matrix(), inv, 1e-12);
+}
+
 BOOST_AUTO_TEST_CASE(serialize)
 {
   if(!have_serialize_supported())
