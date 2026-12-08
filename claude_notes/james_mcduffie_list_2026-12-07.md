@@ -69,3 +69,12 @@ His RT work of 2026-11-30 to 12-03 (multi-view, thermal) is merged into `develop
    2026-09-22 (`a9cd6e48` to `b2eb9bbe`). Does he agree, and does he want to fix it on `master` (it would then
    come over with the next merge)? Until then the test `derivative_all_rt/vlidort_rt` holds today's numbers as
    an expected failure. Filed as JPL issue #130 (2026-12-08). [fixed in F0 step 9 if he has no view]
+
+## Added 2026-12-08 (the old JPL issues, the maintainer's ruling)
+
+8. **JPL #59**: the Rayleigh "Avogadro" constant `a0 = 6.02297e26` in `rayleigh_imp_base.cc:82` (per kmol; an
+   old value, 1.4e-4 relative from today's; `RayleighBodhaine` uses 6.0221367e23). Should it change? Changing it
+   changes results; today's value is kept until he says.
+9. **JPL #33**: 2stream's `stream_value` (`twostream_driver.cc:326-329`): `do_fullquadrature` gives sqrt(1/3),
+   otherwise 0.5; the documentation in the issue says the reverse for scattering and thermal. Which do the
+   retrievals want?

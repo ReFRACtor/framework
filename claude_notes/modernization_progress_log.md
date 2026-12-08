@@ -1483,3 +1483,8 @@ issue number, so it can be closed on GitHub. The likeliest are #63 (FD1, derivat
 nine questions for the maintainer, four possible bugs (rows 165 to 168). Record: `github_issues_review_2026-12-08.md`.
 The steps that close issues are noted in the plan's open-items table.
 
+The maintainer accepted the review's nine recommendations (2026-12-08): carried into F1 step 2b (#11, #10), FD1
+(#63), FD4 (#83, #39), the open-items table (#47 and #9 to close, #34's test), James McDuffie's list (#59, #33).
+New plan §17: a session on `rifle` files, updates and closes the JPL issues from what the plan's sessions record;
+the actions waiting for it are in `github_issue_actions.md`.
+

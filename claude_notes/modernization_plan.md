@@ -163,7 +163,7 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | Bugs 27, 29, 30 | FD4 (with Q38's documentation) or F0 step 9; FD3 (DR24's second step) |
 | ~~Bug 35 (three cases that check nothing), the never-built test files (A11, A12, B1)~~; `string_vector_to_char_test.cc` in the OSS variant | **Done 2026-12-08** (FT4); the OSS one is F0 step 2a |
 | ~~**FT's phase-end review**~~ **Ruled 2026-12-08** (the note's last section; two JPL issues drafted in `issues_to_file_2026-12-08.md` for the maintainer to file; bug 86 on James's list; backport real fixes where cheap) (`ft_phase_end_2026-12-08.md`: bugs 37 and 87, `PCARt`'s Jacobian, the gas optical depth's d/dPs, two criteria met as measured, the relaxed print check, James's bug 86, the backport candidates, what FT left undone) | **Maintainer**, before F0 starts |
-| **The old JPL issues** (`github_issues_open_2026-12-08.md`; reviewed in `github_issues_review_2026-12-08.md`): steps that close one say so when done, with the check. **F0 step 9 closes #130** (bug 86; `derivative_all_rt/vlidort_rt` to 0 expected failures). **FD1 adds a test for #63** (state vector shrinking between steps, a holder left unattached; bug 165) and partly answers #70 (`blocks()`). **F1 step 2b** removes the `Dispersion` alias (#10, closed without a rename unless FD8 takes it) and `IlsImpBase`'s `hdf_band_name` (#11 only partly). An `AbscoHdf` NaN-padded test may close #34. Nine questions for the maintainer in the review | Maintainer (the questions); each step's session (the closing check) |
+| **The old JPL issues** (`github_issues_open_2026-12-08.md`; reviewed in `github_issues_review_2026-12-08.md`; **the reviewer's nine recommendations accepted by the maintainer 2026-12-08**): to close now, on rifle: #47 (`number_stream()` stays: `FirstOrderRt`'s driver and `LRadRt` use it) and #9 (the Doppler object is needed for the solar distance). #59 and #33 go to James McDuffie's list. Steps that close one say so when done, with the check; F1 step 2b, FD1, FD4 carry the rulings. **F0 step 9 closes #130** (bug 86; `derivative_all_rt/vlidort_rt` to 0 expected failures). **FD1 adds a test for #63** (state vector shrinking between steps, a holder left unattached; bug 165) and partly answers #70 (`blocks()`). **F1 step 2b** removes the `Dispersion` alias (#10, closed without a rename unless FD8 takes it) and `IlsImpBase`'s `hdf_band_name` (#11 only partly). An `AbscoHdf` test with a NaN-padded Temperature grid (F0 step 9, or FT9 if cheap) closes #34 if it passes. Nine questions for the maintainer in the review | Maintainer (the questions); each step's session (the closing check) |
 | The bugs FT found (rows 40 to 124) | Their owners in the rows; F0 step 9's table to be extended from the list at the review |
 | The other suspicions of the review's §5 (eager handlers are DR24's first step; the rest) | FB's cheap steps after FT8, each as a probe |
 | The skeleton sample for the state mixin (DR25, Q36): framework's real virtual-base shape bound with nanobind, about a day | Before Phase FD (FD0) |
@@ -1703,6 +1703,11 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    as a function of its own; the check is that a search for `clone() const` in `lib/` finds only the three
    value types, and the same search is repeated after every later merge of `jpl_master`; (6) the comments that promise a "frozen" object (`pressure.h` and the
    others copied from it); (7) the release note and §9's row.
+   **Also (the old JPL issues, ruled 2026-12-08):** delete `hdf_band_name` everywhere, not only `IlsImpBase`'s
+   pair: `IlsFunction::hdf_band_name` (`ils_function.h:59`, its `.i`, Lua), and the copies in `IlsTable`,
+   `IlsGaussian`, `IlsFastApply`, with the creators, `config_common.lua` and the test configurations that pass it
+   (the fixtures are regenerated here anyway); search refractor-muses' source on the day. Closes JPL #11. Removing
+   the `Dispersion` alias closes #10 (no rename of `dispersion()`).
 2c. **The `Heritage` directories** (§0, 2026-12-07; after step 2b, before step 3 formats anything). `lib/Heritage/`
    with its `CMakeLists.txt` (sources and tests listed as in the other directories) and a `README` with one
    line per item: what it is, why it is kept. Python: `python/refractor/framework/heritage/`. **Before the
@@ -2244,6 +2249,10 @@ values in place of output arguments (F5 step 12, which needs tuples and structs 
   refractor-muses' Python forward models or the observations. ~~Named blocks with release on remove; the setter
   gone; the check at the cost function~~: not taken (the proposal of that morning). DR23 is mechanical: 5
   files, not 2; the Python name and the archive key stay.
+  **Also for FD1 (JPL #63, ruled 2026-12-08):** a test of a state vector that shrinks between retrieval steps:
+  radiance and Jacobian with N elements, `update_state` with fewer, the column count and a finite difference
+  checked, again with one holder left unattached or its state vector destroyed (bug 165). Closes #63 if it
+  passes. `blocks()` partly answers #70.
 * **FD2. `StateMapping` (DR22, the smaller version).** Ruled 2026-12-07, round 4. **`retrieval_size(n)`**,
   used by `MaxAPosterioriSqrtConstraint`'s constructor in place of `retrieval_state(zeros)`;
   **`StateMappingAtIndexes::mapped_state` returns a copy** (it is the one mapping of nine that keeps state
@@ -2297,6 +2306,10 @@ values in place of output arguments (F5 step 12, which needs tuples and structs 
     changes. `IlsFastApply` is **not** derived from `IlsImpBase` (four trivial members saved, and it would add
     the observer edge DR24 looks at, FD3).
   * Not here: DR12 (F0 step 9); `spectral_domain_type_preference` (F1 step 2b).
+  **Also for FD4 (the old JPL issues, ruled 2026-12-08):** pass `Skip_jacobian` through to the spectrum effects
+  and the instrument, so a call that asks for no Jacobian carries none past the RT (JPL #83, bug 166); rule this
+  before bug 31 is fixed. Decide with bug 27 whether the mixed solar and thermal case is refused or documented;
+  JPL #39 stays open as physics.
 * **FD5. The atmosphere (DR15, DR16, DR17's FD part, DR18; DR20 left).** Ruled 2026-12-07, round 3. The timing
   baseline is compared here: the per wavenumber path is the hottest in the library. `jpl_master` taken first.
   * **DR15, moving, not deleting:** the interface keeps `number_layer`, `number_spectrometer`, `altitude`,
@@ -4909,3 +4922,22 @@ library code reads any of it (in `lib/` only `*_test.cc` files do); access at ru
 Decided (§0): the first three rows stay in the package. The last three are to be considered for removal from
 the install near the end of the plan (F8): they would stay in the source tree for the tests, or move to
 the test data, and a user who wants them passes a path, as for ABSCO.
+
+## 17. Keeping the JPL issues current
+
+Added 2026-12-08 (maintainer). Work on this plan finds bugs and settles old questions, and the JPL repository
+(`github.jpl.nasa.gov/refractor/framework`) should show that. frenchpeas can't reach it, so **a session on the
+`rifle` branch (rifle can reach JPL) files, updates and closes the GitHub issues**, from what is recorded here:
+
+* **A bug that outlives the plan**, or needs a scientist or another person, gets an issue (as #130 to #132 did
+  on 2026-12-08); its bug-list row names the issue number.
+* **A step that closes an issue** writes "closes #N" and the check that shows it in its progress-log entry
+  (`github_issues_open_2026-12-08.md` lists the open ones and which step closes each); the rifle session closes
+  the issue with a comment pointing at the commit.
+* **A decision that answers an issue** (as the 2026-12-08 rulings on #9, #47) is recorded the same way, and the
+  issue closed with the reason.
+* Issues inform the plan, they don't decide it: a change an issue suggests is a new row for the maintainer.
+
+A session running the plan keeps a list of what the rifle session should do with the issues in
+`claude_notes/github_issue_actions.md` (issue number, action, reason, commit); the rifle session marks each done.
+
