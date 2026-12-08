@@ -51,12 +51,12 @@ the rest of the plan: commit, never push.
 | Step | State |
 |---|---|
 | Plan step and this note | done |
-| 1. Multiview in the routine | running: environment recreated on the current lock, build and tests (script in the session's scratchpad `ft9/multiview_run.sh`, logs `../framework-build/logs/ft9_multiview/`) |
-| 2. Snapshot helper | python half done and committed (`python/test/test_support/snapshot.py`, fixture `snapshot`; test `snapshot_support_test.py`); C++ half written, not yet built (`lib/Support/snapshot_test_support.h`, `snapshot_test_support_test.cc`, in `TEST_SOURCES`): build `test_all`, run with `REFRACTOR_UPDATE_SNAPSHOTS=1` once to write its snapshots, then normally |
+| 1. Multiview in the routine | **done** (`2124374b`): environment on the current lock; `script/test_build.sh <build name>` (build, install, unit_test with the variant's skip check, pytest), in `env/README.md`; multiview passes (C++ 236/236, skips as expected, pytest). Fixed on the way: the skip lists may hold `? ` lines (absco_coeff's two cases skip with the reduced tables); `swig_array_test.py` read the default VLIDORT shapes. Left for step 6: merge multiview into the coverage measurement |
+| 2. Snapshot helper | **done** (C++ `lib/Support/snapshot_test_support.h`, python `python/test/test_support/snapshot.py`, both self-tested and committed) |
 | 3. Quick versions of the long tests | not started |
 | 4. Functions no test calls | not started |
 | 5. Python | not started |
 | 6. Re-measure | not started |
 
 Builds: `build-debug` (full ABSCO tables, current lock), `build-debug-coverage` and `build-debug-asan` (reduced
-tables, current lock since 2026-12-08), `build-debug-multiview` (old 3.13 lock until step 1), `build-release` (old lock).
+tables, current lock since 2026-12-08), `build-debug-multiview` (current lock, reduced tables), `build-release` (old lock).
