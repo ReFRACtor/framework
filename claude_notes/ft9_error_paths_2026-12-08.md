@@ -6,63 +6,63 @@ excluded): 345 sites. They are checked by reading, not tested (plan FT9). For ea
 object left consistent when it throws, and do the siblings that need the same check have it. Findings go to the
 bug list. Each line: file, then the line numbers; ` — ok` or ` — bug NNN` appended when read.
 
-- `lib/Example/example_observation_id.cc`: 23
-- `lib/Implementation/absco.cc`: 192, 272, 443
-- `lib/Implementation/absco.h`: 175, 177
-- `lib/Implementation/absco_aer.cc`: 150, 185, 281, 532
-- `lib/Implementation/absco_coeff.cc`: 122, 128, 163, 235, 245, 320
-- `lib/Implementation/absco_coeff.h`: 47, 52
-- `lib/Implementation/absco_hdf.cc`: 139, 145, 200, 248, 315
-- `lib/Implementation/absorber_absco.cc`: 100, 445, 482, 655, 675, 945, 965, 981, 997
-- `lib/Implementation/absorber_vmr_level.cc`: 79, 117
-- `lib/Implementation/absorber_vmr_met.cc`: 51
-- `lib/Implementation/absorber_xsec.cc`: 35, 39, 46, 102, 120, 233, 244
-- `lib/Implementation/aerosol_optical.cc`: 71, 279, 314, 328
-- `lib/Implementation/aerosol_optical.h`: 102, 117
-- `lib/Implementation/aerosol_property_rh_hdf.cc`: 40
-- `lib/Implementation/atmosphere_standard.cc`: 238, 242, 245, 250, 491
-- `lib/Implementation/chisq_convergence.cc`: 64
-- `lib/Implementation/cost_minimizer_gsl.cc`: 80
-- `lib/Implementation/dispersion_fit.cc`: 96
-- `lib/Implementation/fluorescence_effect.cc`: 106
-- `lib/Implementation/fm_nlls_problem.cc`: 35, 38
-- `lib/Implementation/fp_logger.cc`: 45
-- `lib/Implementation/ground_brdf.cc`: 161, 170, 176, 228, 235, 285
-- `lib/Implementation/ground_coxmunk.cc`: 80
-- `lib/Implementation/ground_emissivity_polynomial.cc`: 45, 94
-- `lib/Implementation/ground_lambertian.cc`: 53, 62, 94, 103, 162
-- `lib/Implementation/ground_ross_li.cc`: 56, 63
-- `lib/Implementation/ils_fast_apply.cc`: 104, 119
-- `lib/Implementation/ils_grating.cc`: 44, 83, 152, 201
-- `lib/Implementation/ils_instrument.cc`: 44
-- `lib/Implementation/ils_instrument.h`: 41, 67
-- `lib/Implementation/ils_table.cc`: 127
-- `lib/Implementation/level_1b_average.cc`: 155, 165
-- `lib/Implementation/log_timing.cc`: 38, 83
-- `lib/Implementation/max_a_posteriori_sqrt_constraint.cc`: 114
-- `lib/Implementation/model_measure_standard.cc`: 37
-- `lib/Implementation/nlls_problem_scaled.cc`: 53
-- `lib/Implementation/optical_properties_wrt_rt.cc`: 75, 210
-- `lib/Implementation/output_hdf.cc`: 55
-- `lib/Implementation/planck.cc`: 29, 54
-- `lib/Implementation/pressure_sigma.cc`: 41, 124, 140
-- `lib/Implementation/pressure_with_cloud_handling.cc`: 109
-- `lib/Implementation/refractive_index.cc`: 16, 55, 253
-- `lib/Implementation/scattering_moment_interpolator.h`: 91
-- `lib/Implementation/serialize_all_instances.cc`: 85, 110, 121, 142
-- `lib/Implementation/serialize_all_instances.h`: 101, 127, 131
-- `lib/Implementation/solar_absorption_and_continuum.cc`: 58
-- `lib/Implementation/solar_absorption_table.cc`: 68, 70
-- `lib/Implementation/solar_continuum_table.cc`: 51, 53
-- `lib/Implementation/solar_reference_spectrum.cc`: 33
-- `lib/Implementation/solver_iteration_log.cc`: 12
-- `lib/Implementation/spectral_window_range.cc`: 57, 77, 84, 109, 116, 194
-- `lib/Implementation/spectral_window_range.h`: 73, 87, 98
-- `lib/Implementation/spectrum_sampling_fixed_spacing.cc`: 49
-- `lib/Implementation/stokes_coefficient_constant.h`: 23
-- `lib/Implementation/stokes_coefficient_fraction.cc`: 36
-- `lib/Implementation/temperature_level.cc`: 51, 63
-- `lib/Implementation/xsec_table_temp_dep.cc`: 35, 44
+- `lib/Example/example_observation_id.cc`: 23 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/absco.cc`: 192, 272, 443 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/absco.h`: 175, 177 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/absco_aer.cc`: 150, 185, 281, 532 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/absco_coeff.cc`: 122, 128, 163, 235, 245, 320 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/absco_coeff.h`: 47, 52 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/absco_hdf.cc`: 139, 145, 200, 248, 315 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/absorber_absco.cc`: 100, 445, 482, 655, 675, 945, 965, 981, 997 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/absorber_vmr_level.cc`: 79, 117 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/absorber_vmr_met.cc`: 51 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/absorber_xsec.cc`: 35, 39, 46, 102, 120, 233, 244 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/aerosol_optical.cc`: 71, 279, 314, 328 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/aerosol_optical.h`: 102, 117 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/aerosol_property_rh_hdf.cc`: 40 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/atmosphere_standard.cc`: 238, 242, 245, 250, 491 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/chisq_convergence.cc`: 64 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/cost_minimizer_gsl.cc`: 80 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/dispersion_fit.cc`: 96 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/fluorescence_effect.cc`: 106 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/fm_nlls_problem.cc`: 35, 38 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/fp_logger.cc`: 45 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/ground_brdf.cc`: 161, 170, 176, 228, 235, 285 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/ground_coxmunk.cc`: 80 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/ground_emissivity_polynomial.cc`: 45, 94 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/ground_lambertian.cc`: 53, 62, 94, 103, 162 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/ground_ross_li.cc`: 56, 63 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/ils_fast_apply.cc`: 104, 119 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/ils_grating.cc`: 44, 83, 152, 201 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/ils_instrument.cc`: 44 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/ils_instrument.h`: 41, 67 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/ils_table.cc`: 127 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/level_1b_average.cc`: 155, 165 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/log_timing.cc`: 38, 83 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/max_a_posteriori_sqrt_constraint.cc`: 114 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/model_measure_standard.cc`: 37 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/nlls_problem_scaled.cc`: 53 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/optical_properties_wrt_rt.cc`: 75, 210 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/output_hdf.cc`: 55 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/planck.cc`: 29, 54 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/pressure_sigma.cc`: 41, 124, 140 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/pressure_with_cloud_handling.cc`: 109 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/refractive_index.cc`: 16, 55, 253 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/scattering_moment_interpolator.h`: 91 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/serialize_all_instances.cc`: 85, 110, 121, 142 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/serialize_all_instances.h`: 101, 127, 131 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/solar_absorption_and_continuum.cc`: 58 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/solar_absorption_table.cc`: 68, 70 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/solar_continuum_table.cc`: 51, 53 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/solar_reference_spectrum.cc`: 33 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/solver_iteration_log.cc`: 12 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/spectral_window_range.cc`: 57, 77, 84, 109, 116, 194 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/spectral_window_range.h`: 73, 87, 98 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/spectrum_sampling_fixed_spacing.cc`: 49 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/stokes_coefficient_constant.h`: 23 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/stokes_coefficient_fraction.cc`: 36 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/temperature_level.cc`: 51, 63 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/Implementation/xsec_table_temp_dep.cc`: 35, 44 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
 - `lib/Interface/absorber_vmr_imp_base.h`: 32
 - `lib/Interface/absorber_vmr_scaled.cc`: 55, 65
 - `lib/Interface/meteorology.cc`: 82
@@ -92,10 +92,10 @@ bug list. Each line: file, then the line numbers; ` — ok` or ` — bug NNN` ap
 - `lib/RadiativeTransfer/spurr_rt_driver.cc`: 114, 116
 - `lib/RadiativeTransfer/twostream_driver.cc`: 152, 154, 162, 390, 443, 445, 594, 608, 636, 644
 - `lib/RadiativeTransfer/vlidort_rt_driver.cc`: 45, 88
-- `lib/StateMapping/state_mapping.cc`: 47
-- `lib/StateMapping/state_mapping_at_indexes.cc`: 33, 65
-- `lib/StateMapping/state_mapping_basis_matrix.cc`: 32, 52, 69, 93
-- `lib/StateMapping/state_mapping_interpolate.h`: 52
+- `lib/StateMapping/state_mapping.cc`: 47 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/StateMapping/state_mapping_at_indexes.cc`: 33, 65 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/StateMapping/state_mapping_basis_matrix.cc`: 32, 52, 69, 93 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
+- `lib/StateMapping/state_mapping_interpolate.h`: 52 — read 2026-12-08: all ok except bugs 126 to 140 (progress log names the lines)
 - `lib/Support/array_ad_cache.h`: 156
 - `lib/Support/auto_derivative.h`: 74, 585, 718, 746
 - `lib/Support/expandvars.cc`: 23
