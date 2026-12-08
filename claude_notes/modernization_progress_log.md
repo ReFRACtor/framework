@@ -97,6 +97,10 @@ undecided, yes, no, not applicable.
 | 85 | **A wrong Jacobian**: `TemperatureLevel` and `TemperatureLevelOffset` build their interpolation from the level pressures without derivatives (`pressure_profile()` uses `.value.value()`, `temperature_level.h:45`, `temperature_level_offset.h:26`; read by the lead): the value doesn't depend on the surface pressure but the Jacobian does (dT(level 1)/dPs = 1.36e-4 K/Pa where the finite difference is 0; every level of both classes). Separate from bug 30 | `derivative_all_hand_built/temperature_level`, expected failures 12 | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9) | | undecided |
 | 86 | **A wrong Jacobian**: `VlidortRt`'s derivative with respect to the aerosol: Q and U d/d(kahn_2b level 2) is 1.35e-4 where the finite difference is -9.9e-8; I is off by 0.6 to 2%. Cause, read by the lead: `vlidort_rt_driver.cc:259` divides the signed derivative `sign * num` by the unsigned element `pf_in` (`:244-247`), while the element stored is `sign * src` (`:181`), so for b1 (sign -1) the relative derivative has the wrong sign. From the VLIDORT vector work of 2026-09-22 (`a9cd6e48` to `b2eb9bbe`) | `derivative_all_rt/vlidort_rt`, expected failures 11 | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (F0 step 9; **to James McDuffie's list** (his code)) | | undecided |
 | 87 | `LRadRt`'s Jacobian with respect to the Lambertian albedo is off by 4% wrapping Twostream (0.04677 against 0.04883) and 1.6% wrapping LIDORT; Q with respect to the ice aerosol by 1 to 2%. The wrapped RTs agree to 2e-4. May be an approximation L_rad makes on purpose: **for the maintainer** | `derivative_all_rt/l_rad_rt`, expected failures 6 | FT3(a-c), 2026-12-07 (an opus sub-agent) | open (the maintainer: approximation or bug) | | undecided |
+| 88 | `copy.deepcopy` or pickle of a Python subclass of `SpectralWindowRange` returns a plain `SpectralWindowRange`: the class isn't a director and `%pickle_serialization()` (`spectral_window_range.i:31`) rebuilds the C++ class, losing the subclass, its attributes and overrides. refractor-muses copies a plain one (`muses_spectral_window.py:171`), which works | strict xfail `downstream_contract_test.py::test_spectral_window_range_python_subclass_deepcopy_keeps_subclass` | FT6, 2026-12-07 (a sonnet sub-agent) | open (F5 (DR10's trampoline list)) | | undecided |
+| 89 | Calling the protected `apply_raman_effect` (`raman_sioris.i:73`) on a plain C++ `RamanSiorisEffect` aborts ("'self' is not a director"); the mechanism of bug 57. refractor-muses calls it only from its own subclass | subprocess `test_protected_apply_raman_effect_on_a_non_python_object_aborts` | FT6, 2026-12-07 (a sonnet sub-agent) | open (F5) | | undecided |
+| 90 | Reading `.cache_valid` on a plain `rf.CacheInvalidatedObserver()` aborts the same way (`observer.i:33`, a `%python_attribute_with_set_virtual` over a protected virtual). refractor-muses holds such an object (`muses_altitude_pge.py:56`) and never reads it | subprocess `test_cache_valid_of_a_plain_cache_invalidated_observer_aborts` | FT6, 2026-12-07 (a sonnet sub-agent) | open (F5) | | undecided |
+| 91 | `apply_raman_effect` given a temperature array of the wrong length (20 levels for 19 layers) aborts on a Blitz shape check in Debug, so it reads out of bounds in Release: no size check | none yet (seen by the FT6 sub-agent; FT7's territory) | FT6, 2026-12-07 (a sonnet sub-agent) | open (F0 step 9) | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1099,4 +1103,26 @@ and `serialize_all_instances*.cc` (the table, geocal's design), `serialize_all_t
   older `expected_failures` cases in the library don't have it yet (FT4).
 * Run time: about 63 s for the seven suites in series in Debug (over the minute aimed at); split so ctest runs
   them side by side.
+
+## 2026-12-07: FT6, the downstream contract suite
+
+A sonnet sub-agent; `python/test/downstream_contract_test.py`, 86 passed, 2 xfailed, 22 s (rerun by the lead); it
+never imports `refractor.muses`. Bug rows 88 to 91.
+
+* **Names**: refractor-muses' `python/` uses 116 distinct `rf.` names, its `tests/` 20 more: 112 + 20 exist, 2
+  removed on purpose (`MusesUipSimConfig`, `strategy_list`; and `creator`, `refractor_config` imported by
+  name), 2 appear only in comments (the plan's "119" counted them). The lists are in the test file with the
+  grep commands that made them. `refractor.framework.test` imports as a submodule but `rf.test` isn't an
+  attribute of `rf`.
+* **20 subclassed bases**, each with a muses-shaped subclass (a Python mixin first and second, `ABCMeta`,
+  `_v_` overrides), called from C++ where a C++ caller exists, deep-copied and pickled. Every contract of FT6's
+  list is there, including `observer_claimed_size` as refractor-muses really uses it (size set, `update_state`,
+  then each object attached at its offset: attaching pushes no values and seeds no Jacobian until the next
+  `update_state(sv.state)`). The four patterns that go away on purpose (DR21's counter setter, DR22's
+  monkeypatch, DR13's `setup_grid`, DR4's `IdentityIls` setter) are tested as they behave today, each saying
+  so; their replacements get tests when FD makes them. Bug 34 is a strict xfail;
+  `sub_state_identifier` under its plain name is callable from Python but C++ sees the base default (DR33:
+  left that way, asserted).
+* Not reproducible without refractor-muses: its real object creator, readers, OSS/VLIDORT calls. The reported
+  segfault at exit with `PythonFpLogger` on didn't reproduce (three clean exits).
 
