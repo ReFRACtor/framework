@@ -1036,6 +1036,36 @@ package ≥ 80%.
 
 FT can stop at any checkpoint with the gain kept, and can be split by area across sessions as geocal did.
 
+**FT9. Change-detection coverage** (added 2026-12-08 at the maintainer's request, after FT8 met its criteria: "I
+am concerned about silent breakage as we modify code"). Goal: every line that stays in 2.0 and isn't an error
+path is run by some test in the normal run, and a change to what it computes is noticed. The tests are "did
+this change" tests: **the expected values are made from today's code**, assumed right, not checked against an
+independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.md`.
+
+* **Excluded**: code F1 step 2b deletes, `AtmosphereLegacy` (end of FD), the component `clone()`; error paths
+  that aren't run (the `throw`s and their messages) are checked by inspection instead (does the exception make
+  sense), not tested.
+* **Rules for a snapshot test**: values written by a helper to a committed data file and compared with a
+  relative tolerance (builds differ in the last digits: Debug, Release, -O0, sanitizers, compilers), never
+  exactly; made with the **reduced ABSCO tables** (FT8's lesson), so they pass on every machine; an update switch
+  rewrites the files so an intended change is a reviewed git diff; a value that is wrong today because of a
+  bug in the list names the bug beside it, so its fix is expected to change the value.
+* Steps, cheapest first, each committed on its own:
+  1. **The multiview build in the routine**: its environment on the current lock, built and tested (C++ and
+     python), its expected skips checked; a script that runs Debug and multiview together; coverage of the two
+     merged. Not the default: `VLIDORT_MAX_USER_VZANGLES`/`RELAZMS` size VLIDORT's arrays and must match the
+     VLIDORT library framework links, and the conda `vlidort` package refractor-muses uses is built with 1.
+  2. **The snapshot helper** (C++ and python) and its conventions.
+  3. **Quick versions of the long tests**: the same setups on a few samples (on the reduced tables' A-band,
+     13141 to 13148 cm⁻¹), a few state elements, a few pixels, seconds each, snapshot values; the long cases stay.
+  4. **The functions no test calls** (481, about 2,100 lines): a call and a snapshot check added to the class's
+     existing test, or through FT3's serialization table for the classes it builds; the `print`s never run;
+     the `Heritage` classes; the untaken non-error branches (about 500 lines).
+  5. **Python**: the package's kept code is at 84.9%; `output/` (through the end-to-end retrieval's output),
+     `version_util.py` (a temporary git repository), `strategy_executor.py`; the OSS creator stays with F0 step
+     2a.
+  6. Re-measure (coverage, the multiview build included).
+
 ### Phase F0: baseline and safety net
 
 1. **Maintenance branch and housekeeping that waits for nothing.**

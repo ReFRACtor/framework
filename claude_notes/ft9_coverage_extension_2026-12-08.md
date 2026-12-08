@@ -1,0 +1,62 @@
+# FT9: extending coverage for change detection (evaluation 2026-12-08, and the handoff while it runs)
+
+The maintainer, 2026-12-08: FT8 met the 80% criterion, but "I am concerned about silent breakage as we modify
+code". Exclude code that will be removed and error paths checkable by inspection; cover the really-long-only
+code, the multi-view paths and the functions no test calls; expected values may be made from today's code ("did
+this change" tests). Python likewise, less urgent. The plan's step is FT9 (after FT8).
+
+## Evaluation (from FT8's coverage data, `build-debug-coverage/coverage/`)
+
+Of 24,244 hand-written C++ lines, 4,777 are not run by the C++ tests:
+
+| Part | Lines | Handling |
+|---|---|---|
+| Code deleted in 2.0 (F1 step 2b list, `AtmosphereLegacy`, component `clone()`) | ~590 | excluded |
+| Error lines (`throw`, messages) in functions that run | ~950 | inspection |
+| Functions never called (not deleted, not print): 481 functions, 276 of 1-2 lines, 179 of 3-10, 39 over 10; about 2/3 of the lines in classes that have a `_test.cc` | ~2,100 | step 4 |
+| `print` functions never called | ~250 | step 4 |
+| `Heritage` classes (kept) | ~220 | step 4 |
+| Untaken non-error branches in functions that run | ~510 | step 4 |
+| Only run by the long tests (mostly `LsiRt`) | ~190+ | step 3 |
+| Multi-view paths (and 12 C++ cases) | ~60 | step 1 |
+
+Expected result: 90-93% of all hand-written lines, over 95% of what stays and isn't error handling (estimate).
+
+Long cases (FT0's really-long run, Debug): `connor_cost_function/all_pixels` 634 s, `/serialization` 562 s;
+`standard_forward_model/radiance` 324 s, `/radiance_and_jacobian` 295 s, `/serialization` 252 s; `lsi_rt/stokes_and_jacobian`
+287 s, `/err_est` 283 s, `/stokes` 250 s, `/lsi_run_twice` 143 s, `/err_est_jac` 26 s; `l_rad_rt_lambertian/jac_first_order`
+203 s, `/jac_second_order` 55 s; `l_rad_rt_coxmunk/jac_second_order` 79 s, `/jac_first_order`; `atmosphere_standard_jac` (3,
+about 1 minute); `nonuniform_lsi_rt` (2, about 10 minutes each). They run whole windows and need the full ABSCO
+tables, so they can't pass on another machine.
+
+**The multiview build** (`VARIANT=multiview`): `VLIDORT_MAX_USER_VZANGLES=5`, `VLIDORT_MAX_USER_RELAZMS=5`, compile-time
+Fortran array dimensions in `thirdparty/vlidort-2.8/vlidort_def/vlidort_pars.f90.in`, which also size
+`MAX_USER_STREAMS` and `MAX_GEOMETRIES`. It adds capability and changes no result (FT0). Not the default: the
+dimensions must match the VLIDORT library framework links, the conda `vlidort` package
+(`../refractor-build-supplement/muses-package/vlidort/recipe.yaml`) is built with the default 1 and refractor-muses
+uses it, and the larger work arrays cost memory and probably time in every run (not measured). It needs its own
+environment: with `BUILD_THIRDPARTY_RT` the build installs its `libvlidort` into the environment (one
+environment, one installed build).
+
+Python: without the files F1 step 2b deletes, 84.9% (3,547 statements, 537 not run, about 34 of them error
+handling). The rest: `output/` about 220 (Heritage), `version_util.py` about 100 (configure time), `strategy_executor.py`
+about 50, the OSS forward-model creator about 50 (needs OSS data: F0 step 2a).
+
+## Handoff: where FT9 stands (kept current; read this first when resuming)
+
+The maintainer's instruction (2026-12-08): start with the cheap parts, commit as each is done, and wrap up
+before the week's usage limit (the session can't see the meter: the maintainer says when). Commit rule as for
+the rest of the plan: commit, never push.
+
+| Step | State |
+|---|---|
+| Plan step and this note | done |
+| 1. Multiview in the routine | not started |
+| 2. Snapshot helper | not started |
+| 3. Quick versions of the long tests | not started |
+| 4. Functions no test calls | not started |
+| 5. Python | not started |
+| 6. Re-measure | not started |
+
+Builds: `build-debug` (full ABSCO tables, current lock), `build-debug-coverage` and `build-debug-asan` (reduced
+tables, current lock since 2026-12-08), `build-debug-multiview` (old 3.13 lock until step 1), `build-release` (old lock).
