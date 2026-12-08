@@ -8,8 +8,12 @@
 #include <boost/test/tools/floating_point_comparison.hpp>
 #include <boost/make_shared.hpp>
 #include <blitz/array.h>
+#include <cmath>
+#include <complex>
 #include <cstdlib>
+#include <sstream>
 #include <string>
+#include <type_traits>
 
 // ***********************************************************************
 // This is some common routines used in unit tests.
@@ -18,19 +22,198 @@
 // some useful functions available everywhere.
 // ***********************************************************************
 
-//-----------------------------------------------------------------------
-/// Check for two matrixes being equal
-//-----------------------------------------------------------------------
-
-#define BOOST_CHECK_MATRIX_CLOSE_TOL( A, B, tol ) BOOST_CHECK_LT(max(abs(A - (B))), tol)
-#define BOOST_CHECK_MATRIX_CLOSE( A, B ) BOOST_CHECK_MATRIX_CLOSE_TOL(A, B, 1e-8)
+namespace FullPhysics {
+namespace UnitTestDetail {
 
 //-----------------------------------------------------------------------
-/// Check for two ArrayAd being equal
+/// The argument of BOOST_CHECK_MATRIX_CLOSE as an array: an array as it
+/// is, a blitz expression (data / 2, where(...)) evaluated into one.
 //-----------------------------------------------------------------------
 
-#define BOOST_CHECK_ARRAYAD_CLOSE_TOL( A, B, tol ) BOOST_CHECK_MATRIX_CLOSE_TOL(A.value(), B.value(), tol); BOOST_CHECK_MATRIX_CLOSE_TOL(A.jacobian(), B.jacobian(), tol)
-#define BOOST_CHECK_ARRAYAD_CLOSE( A, B ) BOOST_CHECK_MATRIX_CLOSE(A.value(), B.value()); BOOST_CHECK_MATRIX_CLOSE(A.jacobian(), B.jacobian())
+template<class T, int N>
+inline blitz::Array<T, N> as_array(const blitz::Array<T, N>& A)
+{
+  return A; // a blitz copy refers to the same data
+}
+
+template<class E>
+inline blitz::Array<typename blitz::_bz_ArrayExpr<E>::T_numtype,
+                    blitz::_bz_ArrayExpr<E>::rank_>
+as_array(const blitz::_bz_ArrayExpr<E>& A)
+{
+  return blitz::Array<typename blitz::_bz_ArrayExpr<E>::T_numtype,
+                      blitz::_bz_ArrayExpr<E>::rank_>(A);
+}
+
+template<class T>
+inline typename std::enable_if<std::is_floating_point<T>::value, bool>::type
+is_finite_value(const T& V)
+{
+  return std::isfinite(V);
+}
+
+template<class T>
+inline typename std::enable_if<std::is_integral<T>::value, bool>::type
+is_finite_value(const T&)
+{
+  return true;
+}
+
+template<class T>
+inline bool is_finite_value(const std::complex<T>& V)
+{
+  return std::isfinite(V.real()) && std::isfinite(V.imag());
+}
+
+template<class TA, class TB>
+inline typename std::enable_if<std::is_arithmetic<TA>::value &&
+                               std::is_arithmetic<TB>::value, double>::type
+abs_difference(const TA& A, const TB& B)
+{
+  return std::abs(static_cast<double>(A) - static_cast<double>(B));
+}
+
+template<class TA, class TB>
+inline typename std::enable_if<!(std::is_arithmetic<TA>::value &&
+                                 std::is_arithmetic<TB>::value), double>::type
+abs_difference(const TA& A, const TB& B)
+{
+  return std::abs(A - B);
+}
+
+template<class T, int N>
+inline std::string shape_string(const blitz::Array<T, N>& A)
+{
+  std::ostringstream os;
+  os << "(";
+  for(int i = 0; i < N; ++i)
+    os << (i > 0 ? ", " : "") << A.lbound(i) << ".." << A.ubound(i);
+  os << ")";
+  return os.str();
+}
+
+// Index of the first non-finite value of A; false if there is none.
+template<class T, int N>
+inline bool first_non_finite(const blitz::Array<T, N>& A,
+                             blitz::TinyVector<int, N>& Index)
+{
+  for(auto i = A.begin(); i != A.end(); ++i)
+    if(!is_finite_value(*i)) {
+      Index = i.position();
+      return true;
+    }
+  return false;
+}
+
+//-----------------------------------------------------------------------
+/// What BOOST_CHECK_MATRIX_CLOSE_TOL checks. Fails, saying why, if the
+/// two arrays differ in shape or base, if both are empty (a comparison of
+/// nothing), if either has a NaN or infinite value, or if the largest
+/// absolute difference isn't below Tol.
+///
+/// It was BOOST_CHECK_LT(max(abs(A - B)), Tol), which passes for NaN
+/// (every comparison with NaN is false, so blitz's max skips it), for
+/// two empty arrays, and without BZ_DEBUG for arrays of different
+/// shapes, of which it compares only the overlap. Taken from geocal's
+/// matrix_close (C++14 here).
+//-----------------------------------------------------------------------
+
+template<class TA, class TB, int NA, int NB>
+inline boost::test_tools::assertion_result
+matrix_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
+             double Tol)
+{
+  static_assert(NA == NB, "comparing arrays of different rank");
+  boost::test_tools::assertion_result res(false);
+  for(int i = 0; i < NA; ++i)
+    if(A.lbound(i) != B.lbound(i) || A.extent(i) != B.extent(i)) {
+      res.message() << "the arrays have different shapes, " << shape_string(A)
+                    << " and " << shape_string(B);
+      return res;
+    }
+  if(A.size() == 0) {
+    res.message() << "both arrays are empty " << shape_string(A)
+                  << ", so nothing is compared";
+    return res;
+  }
+  blitz::TinyVector<int, NA> ibad;
+  if(first_non_finite(A, ibad)) {
+    res.message() << "the first array has " << A(ibad) << " at " << ibad;
+    return res;
+  }
+  if(first_non_finite(B, ibad)) {
+    res.message() << "the second array has " << B(ibad) << " at " << ibad;
+    return res;
+  }
+  double dmax = -1;
+  blitz::TinyVector<int, NA> imax(0);
+  for(auto i = A.begin(); i != A.end(); ++i) {
+    double d = abs_difference(*i, B(i.position()));
+    if(d > dmax) {
+      dmax = d;
+      imax = i.position();
+    }
+  }
+  if(!(dmax < Tol)) {
+    res.message() << "largest difference " << dmax << " is at " << imax << " ("
+                  << A(imax) << " and " << B(imax) << "), tolerance " << Tol;
+    return res;
+  }
+  return boost::test_tools::assertion_result(true);
+}
+
+} // namespace UnitTestDetail
+} // namespace FullPhysics
+
+//-----------------------------------------------------------------------
+/// Check that two arrays (or blitz expressions) have the same shape,
+/// hold only finite values, and differ by less than tol everywhere
+/// (BOOST_CHECK_MATRIX_CLOSE: 1e-8). Two empty arrays fail: a test
+/// that expects an empty result checks its size instead.
+//-----------------------------------------------------------------------
+
+#define BOOST_CHECK_MATRIX_CLOSE_TOL(A, B, tol)                         \
+  BOOST_CHECK(FullPhysics::UnitTestDetail::matrix_close(                \
+      FullPhysics::UnitTestDetail::as_array(A),                         \
+      FullPhysics::UnitTestDetail::as_array(B), tol))
+#define BOOST_CHECK_MATRIX_CLOSE(A, B) BOOST_CHECK_MATRIX_CLOSE_TOL(A, B, 1e-8)
+
+//-----------------------------------------------------------------------
+/// Check for two ArrayAd being equal.
+/// The values are compared as BOOST_CHECK_MATRIX_CLOSE does. The
+/// Jacobians are too, except that two Jacobians with no columns (no
+/// derivative) of the same shape are equal.
+//-----------------------------------------------------------------------
+
+namespace FullPhysics {
+namespace UnitTestDetail {
+template<class TA, class TB, int NA, int NB>
+inline boost::test_tools::assertion_result
+jacobian_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
+               double Tol)
+{
+  if(A.size() == 0 && B.size() == 0) {
+    for(int i = 0; i < NA; ++i)
+      if(A.extent(i) != B.extent(i)) {
+        boost::test_tools::assertion_result res(false);
+        res.message() << "the Jacobians have different shapes, "
+                      << shape_string(A) << " and " << shape_string(B);
+        return res;
+      }
+    return boost::test_tools::assertion_result(true);
+  }
+  return matrix_close(A, B, Tol);
+}
+} // namespace UnitTestDetail
+} // namespace FullPhysics
+
+#define BOOST_CHECK_ARRAYAD_CLOSE_TOL(A, B, tol)                         \
+  do {                                                                  \
+    BOOST_CHECK_MATRIX_CLOSE_TOL((A).value(), (B).value(), tol);        \
+    BOOST_CHECK(FullPhysics::UnitTestDetail::jacobian_close(            \
+        (A).jacobian(), (B).jacobian(), tol));                          \
+  } while(false)
+#define BOOST_CHECK_ARRAYAD_CLOSE(A, B) BOOST_CHECK_ARRAYAD_CLOSE_TOL(A, B, 1e-8)
 
 //-----------------------------------------------------------------------
 /// Throw Exception, with string the given value.

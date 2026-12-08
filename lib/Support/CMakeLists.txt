@@ -78,6 +78,7 @@ set(TEST_SOURCES
     spectral_bound_test.cc
     spectral_domain_test.cc
     unit_test.cc
+    unit_test_support_test.cc
 )
 
 # Full path already included
