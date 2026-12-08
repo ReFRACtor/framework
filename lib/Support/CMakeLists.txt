@@ -56,6 +56,7 @@ set(TEST_SOURCES
     ascii_table_file_test.cc
     auto_derivative_test.cc
     bin_map_test.cc
+    blitz_array_serialize_support_test.cc
     closest_point_test.cc
     expandvars_test.cc
     fp_exception_test.cc
@@ -77,6 +78,7 @@ set(TEST_SOURCES
     rayleigh_greek_moment_test.cc
     spectral_bound_test.cc
     spectral_domain_test.cc
+    state_vector_test.cc
     unit_test.cc
     unit_test_support_test.cc
 )

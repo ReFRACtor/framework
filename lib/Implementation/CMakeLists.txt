@@ -125,6 +125,7 @@ set(DIR_SOURCES
     solar_reference_spectrum.cc
     solver_iteration_log.cc
     spectral_window_range.cc
+    spectrally_resolved_noise.cc
     spectrum_sampling_fixed_spacing.cc
     standard_forward_model.cc
     stokes_coefficient_constant.cc
@@ -154,6 +155,7 @@ set(TEST_SOURCES
     aerosol_property_rh_hdf_test.cc
     aerosol_shape_gaussian_test.cc
     altitude_hydrostatic_test.cc
+    apply_instrument_units_test.cc
     atmosphere_fixture.cc
     atmosphere_standard_test.cc
     bad_sample_noise_model_test.cc
@@ -170,6 +172,7 @@ set(TEST_SOURCES
     dispersion_polynomial_test.cc
     empirical_orthogonal_function_test.cc
     error_analysis_test.cc
+    fd_forward_model_test.cc
     fluorescence_effect_test.cc
     forward_model_with_cloud_handling_test.cc
     fp_logger_test.cc
@@ -253,6 +256,7 @@ set(TEST_SOURCES
     solar_doppler_shift_polynomial_test.cc
     solver_finished_fixture.cc
     spectral_window_range_test.cc
+    spectrally_resolved_noise_test.cc
     spectrum_sampling_fixed_spacing_test.cc
     standard_forward_model_test.cc
     stokes_coefficient_constant_test.cc

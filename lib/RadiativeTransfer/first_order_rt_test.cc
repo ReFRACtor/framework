@@ -2,6 +2,7 @@
 #include "atmosphere_standard.h"
 #include "lidort_fixture.h"
 #include "unit_test_support.h"
+#include <sstream>
 #include "fe_disable_exception.h"
 
 #include "altitude.h"
@@ -169,7 +170,9 @@ BOOST_AUTO_TEST_CASE(plane_parallel_no_deltam)
 
 BOOST_AUTO_TEST_CASE(psuedo_spherical_no_deltam)
 { 
-  compare_lidort_fo(config_atmosphere, stokes_coefs, config_state_vector, sza, zen, azm, wn_arr, 0, false, do_debug_output);
+  // Origin: plan FT4, triage A14. Was sphericity mode 0 (plane
+  // parallel), a copy of the case above; the coxmunk suites use 1.
+  compare_lidort_fo(config_atmosphere, stokes_coefs, config_state_vector, sza, zen, azm, wn_arr, 1, false, do_debug_output);
 }
 
 BOOST_AUTO_TEST_CASE(line_of_sight_no_deltam)
@@ -213,6 +216,30 @@ BOOST_AUTO_TEST_CASE(no_aerosol)
                                           src_atm->constant_ptr()));
   
   compare_lidort_fo(atm_no_aerosol, stokes_coefs, config_state_vector, sza, zen, azm, wn_arr, 2, true, do_debug_output);
+}
+
+// Origin: plan FT4, triage A14. What FT3's round trip and Jacobian
+// cases don't reach: the accessors and print. (The driver's solar and
+// thermal paths are checked against LIDORT in first_order_driver_test.cc.)
+BOOST_AUTO_TEST_CASE(accessors_and_print)
+{
+  FirstOrderRt fo(config_atmosphere, stokes_coefs, sza, zen, azm, 8, 16);
+  BOOST_CHECK_EQUAL(fo.number_stream(), 8);
+  BOOST_CHECK_EQUAL(fo.number_moment(), 16);
+  BOOST_CHECK_EQUAL(fo.number_stokes(), stokes_coefs->stokes_coefficient().cols());
+  BOOST_CHECK_EQUAL(fo.number_spectrometer(), sza.rows());
+  BOOST_REQUIRE(fo.rt_driver());
+  BOOST_CHECK(fo.brdf_driver());
+  BOOST_CHECK_EQUAL(fo.rt_driver()->number_stream(), 8);
+  std::ostringstream os;
+  fo.print(os);
+  BOOST_CHECK(os.str().find("FirstOrderRt") != std::string::npos);
+  BOOST_CHECK(os.str().find("Number stream: 8") != std::string::npos);
+  BOOST_CHECK(os.str().find("Number moments: 16") != std::string::npos);
+  // Every stream count the driver accepts is one the RT reports
+  FirstOrderRt fo4(config_atmosphere, stokes_coefs, sza, zen, azm, 4, 8);
+  BOOST_CHECK_EQUAL(fo4.number_stream(), 4);
+  BOOST_CHECK_EQUAL(fo4.number_moment(), 8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

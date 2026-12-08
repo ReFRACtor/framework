@@ -25,4 +25,26 @@ BOOST_AUTO_TEST_CASE(basic)
   }
 }
 
+// Origin: plan FT4, triage A13. The scale factor through the state
+// vector: the VMR scales with it, its name, and the Jacobian.
+BOOST_AUTO_TEST_CASE(scale_factor_and_name)
+{
+  Array<double, 1> vmr(pressure->number_level());
+  vmr = 1e-4;
+  AbsorberVmrLevelScaled avmr(pressure, vmr, 1.5, "CO2");
+  BOOST_CHECK_CLOSE(avmr.scale_factor(), 1.5, 1e-10);
+  AutoDerivativeWithUnit<double> p = pressure->pressure_grid()(3);
+  BOOST_CHECK_CLOSE(avmr.volume_mixing_ratio(p.value).value(), 1.5e-4, 1e-8);
+  StateVector sv;
+  sv.add_observer(avmr);
+  Array<double, 1> x(1);
+  x = 2.0;
+  sv.update_state(x);
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "CO2 Scaled VMR");
+  BOOST_CHECK_CLOSE(avmr.scale_factor(), 2.0, 1e-10);
+  AutoDerivative<double> v = avmr.volume_mixing_ratio(p.value);
+  BOOST_CHECK_CLOSE(v.value(), 2e-4, 1e-8);
+  BOOST_CHECK_CLOSE(v.gradient()(0), 1e-4, 1e-8);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

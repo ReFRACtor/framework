@@ -1,24 +1,78 @@
 #include "unit_test_support.h"
 #include "fp_logger.h"
+#include <sstream>
 
 using namespace FullPhysics;
 
 BOOST_FIXTURE_TEST_SUITE(fp_logger, GlobalFixture)
 
+namespace {
+// Sends std::cout and std::cerr to strings while it exists, and turns the
+// logger off again at the end (the GlobalFixture's state: no logger).
+class CaptureOutput {
+public:
+  CaptureOutput()
+    : old_out(std::cout.rdbuf(out.rdbuf())), old_err(std::cerr.rdbuf(err.rdbuf()))
+  {}
+  ~CaptureOutput() { stop(); }
+  // Restore the streams (before any BOOST_CHECK: Boost's report goes to
+  // std::cout)
+  void stop()
+  {
+    if(!old_out)
+      return;
+    std::cout.rdbuf(old_out);
+    std::cerr.rdbuf(old_err);
+    old_out = old_err = 0;
+    Logger::set_implementation(0);
+  }
+  std::ostringstream out, err;
+  std::streambuf* old_out;
+  std::streambuf* old_err;
+};
+}
+
+// Origin: plan FT4, bug 35. The case used to be "if(false) { ... }"
+// because the logger writes to stdout and stderr; the output is now
+// captured and checked. FpLogger writes DEBUG, INFO and WARNING to
+// stdout and ERROR and FATAL to stderr, each with its label, and drops
+// the levels above its verbosity.
 BOOST_AUTO_TEST_CASE(basic)
 {
-  // Don't normally run this, because this writes to stdout and stderr
-  // and interferes with other tests. The actual logger interface is
-  // tested in the logger_test.
-  if(false) {
+  {
+    CaptureOutput c;
     Logger::set_implementation(new FpLogger);
     Logger::debug() << "Hi there: " << 5 << "\n";
+    Logger::info() << "Info\n";
+    Logger::warning() << "Warn\n";
     Logger::error() << "Hi again\n";
+    Logger::fatal() << "Fatal\n";
+    c.stop();
+    BOOST_CHECK_EQUAL(c.out.str(),
+                      "DEBUG:   Hi there: 5\nINFO:    Info\nWARNING: Warn\n");
+    BOOST_CHECK_EQUAL(c.err.str(), "ERROR:   Hi again\nFATAL:   Fatal\n");
+  }
+  {
+    CaptureOutput c;
     Logger::set_implementation(new FpLogger(LogImp::ERROR));
     Logger::debug() << "Hi there: " << 5 << "\n";
+    Logger::warning() << "Warn\n";
     Logger::error() << "Hi again\n";
+    c.stop();
+    BOOST_CHECK_EQUAL(c.out.str(), "");
+    BOOST_CHECK_EQUAL(c.err.str(), "ERROR:   Hi again\n");
+  }
+  {
+    // A message is written when its "\n" comes, not before
+    CaptureOutput c;
+    Logger::set_implementation(new FpLogger(LogImp::INFO));
+    Logger::info() << "part one, ";
+    std::string before_newline = c.out.str();
+    Logger::info() << "part two\n";
+    c.stop();
+    BOOST_CHECK_EQUAL(before_newline, "");
+    BOOST_CHECK_EQUAL(c.out.str(), "INFO:    part one, part two\n");
   }
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-

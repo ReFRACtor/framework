@@ -140,42 +140,67 @@ BOOST_AUTO_TEST_CASE(interpolation)
   BOOST_CHECK(fabs(t1-t2) > 1e-29);
 }
 
+// Origin: plan FT4, bug 35 (the case computed a value and checked
+// nothing). O2 has 2 broadeners and the table must be read with both.
+// The test table has no O2 absorption in 6200-6201 cm^-1 (every finite
+// value of its Cross_Section is 0, checked with h5py), so the value read
+// is 0, for any VMR of the second broadener.
 BOOST_AUTO_TEST_CASE(read_o2)
 {
-  // O2 has 2 broadners. Want to make sure we can read this.
   AbscoAer f(absco_data_dir() + "/aer/O2_06200-06201_v0.0_init.nc");
-  // For the given table, we determined a wavenumber that is not on
-  // the grid, and the closest point on the grid.
+  BOOST_CHECK_EQUAL(f.number_broadener(), 2);
+  BOOST_CHECK_EQUAL(f.broadener_name(0), "h2o");
+  BOOST_CHECK_EQUAL(f.broadener_name(1), "o2");
+  Array<double, 1> o2vmr(f.broadener_vmr_grid(1));
+  BOOST_REQUIRE_EQUAL(o2vmr.rows(), 2);
+  // The file has ppmv (190000, 230000); the reader gives a fraction
+  BOOST_CHECK_CLOSE(o2vmr(0), 0.19, 1e-8);
+  BOOST_CHECK_CLOSE(o2vmr(1), 0.23, 1e-8);
   double wn = 6200;
   DoubleWithUnit press(12250, "Pa");
   DoubleWithUnit temp(190, "K");
-  blitz::Array<double, 1> bvalue(1);
-  bvalue(0) = 0;
-  ArrayWithUnit<double,1> broadener(bvalue, "dimensionless");
-  double t = f.absorption_cross_section(wn, press, temp,
-					 broadener).value;
-  if(false)
-    std::cerr << t << "\n";
+  blitz::Array<double, 1> bvalue(2);
+  bvalue = 0, 0.21;
+  for(double o2 : {0.19, 0.21, 0.23}) {
+    bvalue(1) = o2;
+    ArrayWithUnit<double,1> broadener(bvalue, "dimensionless");
+    DoubleWithUnit t = f.absorption_cross_section(wn, press, temp, broadener);
+    BOOST_CHECK(t.units == Unit("cm^2"));
+    BOOST_CHECK_EQUAL(t.value, 0.0);
+  }
 }
 
+// Origin: plan FT4, bug 35 (the case was an immediate "return": the
+// table it read, CO2_04760-06300, isn't in the test data). Rewritten on
+// the H2O table (the CO2 one is all zero): every point of its wavenumber
+// grid gives a finite, positive cross section, and the
+// interpolation in wavenumber gives the same value as the grid point
+// (the last point left out: bug 118 reads past the cache there).
 BOOST_AUTO_TEST_CASE(full_wn_range)
 {
-  // Don't have the test data to check this, and since we've already
-  // had this working this test isn't needed.
-  return;
-  // Read through the full wn range.
-  AbscoAer a(absco_data_dir() + "/aer/CO2_04760-06300_v0.0_init.nc");
+  AbscoAer a(absco_data_dir() + "/aer/H2O_06200-06201_v0.0_init.nc");
+  AbscoAer ai(absco_data_dir() + "/aer/H2O_06200-06201_v0.0_init.nc", 1.0,
+              5000, AbscoAer::INTERPOLATE_WN);
   DoubleWithUnit press(12250, "Pa");
   DoubleWithUnit temp(190, "K");
-  blitz::Array<double, 1> bvalue(1);
-  bvalue(0) = 0;
+  blitz::Array<double, 1> bvalue(a.number_broadener());
+  bvalue = 0;
   ArrayWithUnit<double,1> broadener(bvalue, "dimensionless");
-  int asize = a.wavenumber_grid().shape()[0];
-  int aspace = (int) ceil(asize / 1000.0);
-  std::vector<double> res;
-  for(int i = 0; i < asize; i += aspace)
-    res.push_back(a.absorption_cross_section(a.wavenumber_grid()(i), press,
-					     temp, broadener).value);
+  Array<double, 1> wn(a.wavenumber_grid());
+  BOOST_REQUIRE(wn.rows() > 2);
+  int npos = 0;
+  for(int i = 0; i < wn.rows(); ++i) {
+    double v = a.absorption_cross_section(wn(i), press, temp, broadener).value;
+    BOOST_CHECK_MESSAGE(std::isfinite(v) && v > 0,
+                        "point " << i << " (" << wn(i) << "): " << v);
+    if(v > 0)
+      ++npos;
+    if(i < wn.rows() - 1) {
+      double vi = ai.absorption_cross_section(wn(i), press, temp, broadener).value;
+      BOOST_CHECK_CLOSE(vi, v, 1e-8);
+    }
+  }
+  BOOST_CHECK_EQUAL(npos, wn.rows());
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

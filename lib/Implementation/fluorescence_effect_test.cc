@@ -1,5 +1,8 @@
 #include "fluorescence_effect.h"
 #include "unit_test_support.h"
+#include "expected_failure_support.h"
+#include "state_mapping_log.h"
+#include "state_mapping_linear.h"
 #include "serialized_configuration_fixture.h"
 #include <boost/shared_ptr.hpp>
 #include "simple_fixed_spectrum_sampling.h"
@@ -133,6 +136,116 @@ BOOST_AUTO_TEST_CASE(timing)
   }
   std::cerr << tm << "\n";
 
+}
+
+namespace {
+// small_range's setup, for the cases below
+class FluorSetup {
+public:
+  FluorSetup(const FluorescenceFixture& F)
+  {
+    spec_samp.reset(new SimpleFixedSpectrumSampling(12930.15, 12931.14, 0.01,
+                                                    12930.15, 12931.14, 0.01,
+                                                    12930.15, 12931.14, 0.01));
+    fg.reset(new ForwardModelSpectralGrid(F.config_instrument,
+                                          F.config_spectral_window, spec_samp));
+    sd = spec_samp->spectral_domain(0, F.lowres_grid(0), F.high_res_extension(0));
+    Array<double, 2> stokes_coeff_v(3, 4);
+    stokes_coeff_v = 1, 0, 0, 0,
+                     1, 0, 0, 0,
+                     1, 0, 0, 0;
+    stokes_coeff.reset(new StokesCoefficientConstant(stokes_coeff_v));
+    atm = boost::dynamic_pointer_cast<AtmosphereStandard>(F.config_atmosphere)->clone();
+  }
+  boost::shared_ptr<FluorescenceEffect> create(const Array<double, 1>& Coeff,
+     const boost::shared_ptr<StateMapping>& Map = boost::make_shared<StateMappingLinear>())
+  {
+    return boost::make_shared<FluorescenceEffect>
+      (Coeff, atm, stokes_coeff, DoubleWithUnit(0, units::deg), 0,
+       DoubleWithUnit(13245.0, units::inv_cm), Unit("W / cm^2 / sr / cm^-1"),
+       Map);
+  }
+  // The effect applied to a zero spectrum with N Jacobian columns
+  Spectrum apply(const FluorescenceEffect& F, int N)
+  {
+    ArrayAd<double, 1> r(sd.data().rows(), N);
+    r.value() = 0;
+    r.jacobian() = 0;
+    Spectrum spec(sd, SpectralRange(r, Unit("ph / s / m^2 / micron W / (cm^-1) / (ph / (s) / (micron)) sr^-1")));
+    F.apply_effect(spec, *fg);
+    return spec;
+  }
+  boost::shared_ptr<SpectrumSampling> spec_samp;
+  boost::shared_ptr<ForwardModelSpectralGrid> fg;
+  SpectralDomain sd;
+  boost::shared_ptr<StokesCoefficient> stokes_coeff;
+  boost::shared_ptr<RtAtmosphere> atm;
+};
+}
+
+// Origin: plan FT4, triage A13. Names, identifier, the accessors and
+// their uncertainties.
+BOOST_AUTO_TEST_CASE(names_and_accessors)
+{
+  FluorSetup s(*this);
+  Array<double, 1> coeff(2);
+  coeff = -1.35039e-09, 0.0016;
+  boost::shared_ptr<FluorescenceEffect> f = s.create(coeff);
+  BOOST_CHECK_EQUAL(f->sub_state_identifier(), "fluorescence");
+  BOOST_CHECK_EQUAL(f->name(), "fluorescence_effect");
+  BOOST_CHECK_EQUAL(f->fluorescence_at_reference(), coeff(0));
+  BOOST_CHECK_EQUAL(f->fluorescence_slope(), coeff(1));
+  // Not attached: no uncertainty
+  BOOST_CHECK_EQUAL(f->fluorescence_at_reference_uncertainty(), 0);
+  BOOST_CHECK_EQUAL(f->fluorescence_slope_uncertainty(), 0);
+  StateVector sv;
+  sv.add_observer(*f);
+  Array<double, 1> x(2);
+  x = -2e-9, 0.002;
+  Array<double, 2> cov(2, 2);
+  cov = 4e-20, 0,
+        0, 9e-8;
+  sv.update_state(x, cov);
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "Fluorescence Surface Coefficient 1");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(1), "Fluorescence Surface Coefficient 2");
+  BOOST_CHECK_EQUAL(f->fluorescence_at_reference(), -2e-9);
+  BOOST_CHECK_EQUAL(f->fluorescence_slope(), 0.002);
+  BOOST_CHECK_CLOSE(f->fluorescence_at_reference_uncertainty(), 2e-10, 1e-10);
+  BOOST_CHECK_CLOSE(f->fluorescence_slope_uncertainty(), 3e-4, 1e-10);
+  // The contribution is fs_ref * (1 + slope * (wn - ref)) times the O2
+  // transmission: doubling fs_ref doubles it
+  Array<double, 1> c1(s.apply(*f, 2).spectral_range().data().copy());
+  BOOST_CHECK(max(abs(c1)) > 0);
+  x(0) *= 2;
+  sv.update_state(x, cov);
+  Array<double, 1> c2(s.apply(*f, 2).spectral_range().data().copy());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(c2, (Array<double, 1>(2.0 * c1)), 1e-12 * max(abs(c2)));
+}
+
+// bug 122: FluorescenceEffect takes a StateMapping
+// (fluorescence_effect.h:27) and never applies it: apply_effect uses
+// coefficient() (fluorescence_effect.cc:70-71) and the accessors return
+// coeff (fluorescence_effect.h:47,65), the retrieval view, where
+// mapped_state() is meant (bug 117's sibling). With StateMappingLog the
+// fluorescence added is log(F) and the accessor gives log(F). Shown
+// with a positive F (the log needs one): the effect with the log mapping
+// should equal the one with the linear mapping for the same F.
+BOOST_AUTO_TEST_CASE(log_mapping, *boost::unit_test::expected_failures(2))
+{
+  FluorSetup s(*this);
+  Array<double, 1> coeff(2);
+  coeff = 1.35039e-09, 0.0016;
+  boost::shared_ptr<FluorescenceEffect> flin = s.create(coeff);
+  boost::shared_ptr<FluorescenceEffect> flog =
+    s.create(coeff, boost::make_shared<StateMappingLog>());
+  // The retrieval view is the log, as the mapping says
+  BOOST_CHECK_CLOSE(flog->coefficient().value()(0), log(coeff(0)), 1e-10);
+  BOOST_CHECK_CLOSE(flog->fluorescence_at_reference(), coeff(0), 1e-8);
+  Array<double, 1> clin(s.apply(*flin, 0).spectral_range().data().copy());
+  Array<double, 1> clog(s.apply(*flog, 0).spectral_range().data().copy());
+  BOOST_CHECK(max(abs(clin)) > 0);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(clog, clin, 1e-8 * max(abs(clin)));
+  check_expected_failures(2);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

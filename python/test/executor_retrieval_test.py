@@ -1,7 +1,7 @@
 # End to end: a whole retrieval driven from Python through the executor,
 # the way bin/run_rf_config.py does (plan FT5, DR7).
-import importlib.util
 import re
+import subprocess
 import sys
 
 from netCDF4 import Dataset
@@ -46,12 +46,6 @@ def config(**kwargs):
 """
 
 
-def load_run_rf_config():
-    spec = importlib.util.spec_from_file_location("run_rf_config_script",
-                                                  run_rf_config_py)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
 
 
 def group_names(g, prefix=""):
@@ -65,17 +59,20 @@ def group_names(g, prefix=""):
 # Origin: plan FT5 (DR7). There is no pytest marker for long tests in the
 # repository (no conftest.py, and pytest.ini defines no markers): this
 # test takes about 90 seconds in a Debug build, 70 of them in the solver.
-def test_run_rf_config_retrieval_lowers_the_cost(tmp_path, capfd,
-                                                 monkeypatch):
+# It runs the program in its own interpreter: the costs are read from its
+# log, and a test run before it in the same process can change where the
+# logger writes (a logger turned on, logging configured).
+def test_run_rf_config_retrieval_lowers_the_cost(tmp_path):
     cfg = tmp_path / "small_retrieval_config.py"
     cfg.write_text(config_file % {"example": os.path.realpath(os.path.join(
         os.path.dirname(__file__),
         "../../test/unit/config/lambertian_example_config.py"))})
     out = tmp_path / "retrieval_output.nc"
-    monkeypatch.setattr(sys, "argv", ["run_rf_config.py", str(cfg),
-                                      "-o", str(out)])
-    load_run_rf_config().main()
-    stdout = capfd.readouterr().out
+    r = subprocess.run([sys.executable, run_rf_config_py, str(cfg),
+                        "-o", str(out)], capture_output=True, text=True,
+                       timeout=900, cwd=tmp_path)
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    stdout = r.stdout + r.stderr
 
     # the solver's log: the cost at the start and after the iteration
     costs = [float(x) for x in re.findall(r"Cost function value: (\S+)",

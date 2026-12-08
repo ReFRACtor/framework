@@ -91,4 +91,33 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_MATRIX_CLOSE(radiance.data(), rad_expect);
 }
 
+// Origin: plan FT4, triage A13. The identifier, the state vector names,
+// the coefficients and their uncertainty through the state vector.
+BOOST_AUTO_TEST_CASE(names_and_uncertainty)
+{
+  blitz::Array<double, 1> coeff(3);
+  coeff = 1.0, 0.1, 0.01;
+  RadianceScalingSvFit rs(coeff, DoubleWithUnit(13000, "cm^-1"), "ABand");
+  BOOST_CHECK_EQUAL(rs.sub_state_identifier(), "radiance_scaling_sv_fit");
+  // Not attached: an uncertainty of one 0
+  BOOST_CHECK_EQUAL(rs.radiance_scaling_coeff_uncertainty().rows(), 1);
+  StateVector sv;
+  sv.add_observer(rs);
+  blitz::Array<double, 1> x(3);
+  x = 0.9, 0.2, 0.03;
+  blitz::Array<double, 2> cov(3, 3);
+  cov = 0.01, 0, 0,
+        0, 0.04, 0,
+        0, 0, 0.09;
+  sv.update_state(x, cov);
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "Radiance Scaling ABand Scale");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(1), "Radiance Scaling ABand Slope, Ref: 13000 cm^-1");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(2), "Radiance Scaling ABand Coefficient 3");
+  BOOST_CHECK_MATRIX_CLOSE(rs.radiance_scaling_coeff(), x);
+  blitz::Array<double, 1> unc(3);
+  unc = 0.1, 0.2, 0.3;
+  BOOST_CHECK_MATRIX_CLOSE(rs.radiance_scaling_coeff_uncertainty(), unc);
+  BOOST_CHECK_EQUAL(rs.radiance_offset(), 0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

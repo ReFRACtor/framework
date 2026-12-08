@@ -1,5 +1,6 @@
 #include "composite_initial_guess.h"
 #include "unit_test_support.h"
+#include <sstream>
 
 using namespace FullPhysics;
 
@@ -64,6 +65,52 @@ BOOST_AUTO_TEST_CASE(basic)
     0,0,9,0,
     0,0,0,10;
   BOOST_CHECK_MATRIX_CLOSE(ci.apriori_covariance(), expect2);
+}
+
+// Origin: plan FT4, triage D4. A composite nested in another (a
+// CompositeInitialGuess is also a builder), a builder with no element,
+// attach_notify, print.
+namespace {
+class NotifiedBuilder : public InitialGuessBuilderTest {
+public:
+  NotifiedBuilder(int start, int num) : InitialGuessBuilderTest(start, num) {}
+  virtual void attach_notify(CompositeInitialGuess& Comp_ig)
+  { attached_to = &Comp_ig; }
+  CompositeInitialGuess* attached_to = 0;
+};
+}
+
+BOOST_AUTO_TEST_CASE(nested)
+{
+  boost::shared_ptr<CompositeInitialGuess> inner(new CompositeInitialGuess);
+  boost::shared_ptr<NotifiedBuilder> i1(new NotifiedBuilder(0, 2));
+  boost::shared_ptr<InitialGuessBuilder> i0(new InitialGuessBuilderTest(100, 0));
+  inner->add_builder(i1);
+  inner->add_builder(i0);
+  BOOST_CHECK(i1->attached_to == inner.get());
+  CompositeInitialGuess outer;
+  boost::shared_ptr<InitialGuessBuilder> i2(new InitialGuessBuilderTest(7, 1));
+  outer.add_builder(i2);
+  outer.add_builder(inner);
+  boost::shared_ptr<CompositeInitialGuess> empty(new CompositeInitialGuess);
+  outer.add_builder(empty);
+  BOOST_CHECK_EQUAL(outer.number_element(), 3);
+  blitz::Array<double, 1> expect(3);
+  expect = 7, 0, 1;
+  BOOST_CHECK_MATRIX_CLOSE(outer.initial_guess(), expect);
+  expect = 7, 0, 2;
+  BOOST_CHECK_MATRIX_CLOSE(outer.apriori(), expect);
+  blitz::Array<double, 2> expect2(3, 3);
+  expect2 = 7, 0, 0,
+            0, 0, 0,
+            0, 0, 1;
+  BOOST_CHECK_MATRIX_CLOSE(outer.apriori_covariance(), expect2);
+  std::ostringstream os;
+  outer.print(os);
+  BOOST_CHECK_EQUAL(os.str(), "Composite Initial Guess");
+  std::ostringstream os2;
+  os2 << *i2;
+  BOOST_CHECK_EQUAL(os2.str(), "InitialGuessBuilder");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

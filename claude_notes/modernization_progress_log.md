@@ -122,12 +122,18 @@ undecided, yes, no, not applicable.
 | 110 | `observation.i:38` has `%pickle_serialization` but no `%fp_director_serialization`: pickling a Python `Observation` subclass, or anything holding one (`NLLSMaxAPosteriori`), raises "unregistered class" | strict xfails, the `Observation` and `NLLSMaxAPosteriori` pickle tests | FT3(e,f), 2026-12-07 (a sonnet sub-agent) | open (F5) | | undecided |
 | 111 | **A crash in the observer core**: `Observable::notify_update_do` (`observer.h:264-270`; read by the lead) walks `olist` with a range-for while an observer's `notify_update` may call `remove_observer` on itself, which erases the element the loop is on: two self-removing observers on a `StateVector` segfault every time | subprocess `observer_test.py::test_observer_removes_itself_during_notification_crashes` | FT3(e,f), 2026-12-07 (a sonnet sub-agent) | open (F0 step 9 (iterate over a copy of the list)) | | undecided |
 | 112 | `averaging_kernel()` uses K only while `a_posteriori_covariance()` uses K - K_meas (`model_measure.cc`, `uncert_weighted_jac_inner_product`): with a state-dependent measurement AK isn't I - S_post Sa⁻¹ (AK(0,1) 0.363 against 0.066) | `max_a_posteriori_standard/averaging_kernel_measurement_depends_on_state`, expected failures 1 | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
-| 113 | **In refractor-muses' path**: `MaxAPosterioriSqrtConstraint::set_state` doesn't restore Se, and `measurement_eval` returns early once the measurement is set, so the residual after `set_state` (refractor-muses' `get_state`/`set_state` flow) divides by an empty array; Debug aborts on a Blitz shape check (4 against 0) | `max_a_posteriori_sqrt_constraint/set_state_measurement_error_cov`, expected failures 1; `script/bug_hunt/sqrt_constraint_set_state_probe.cc` | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9, **early** (check how refractor-muses calls it; backport candidate)) | | undecided |
+| 113 | **In refractor-muses' path**: `MaxAPosterioriSqrtConstraint::set_state` doesn't restore Se, and `measurement_eval` returns early once the measurement is set, so the residual after `set_state` (refractor-muses' `get_state`/`set_state` flow) divides by an empty array; Debug aborts on a Blitz shape check (4 against 0) | `max_a_posteriori_sqrt_constraint/set_state_measurement_error_cov`, expected failures 1; `script/bug_hunt/sqrt_constraint_set_state_probe.cc` | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9. refractor-muses knows it: a TODO in its `cost_function.py:161-170` describes the same gap and says nothing reads `Se` after `set_state` today (it uses its own unit-test replay), so not urgent) | | undecided |
 | 114 | An out-of-bounds write in L_rad for nstokes = 1 on Cox-Munk and land BRDF surfaces: `l_rad_fortran/l_surface.F90:328,611,629,915,1313` write `R1(2)`/`Ls_R1(2,:)` whatever nstokes (read by the lead); L_rad's first order on those surfaces writes past `R1`, a Fortran bounds error in Debug. Reachable from `LRadRt` wrapping a scalar RT | `script/bug_hunt/l_rad_nstokes1_surface_probe.cc` (six cases); the tests use the Lambertian surface for nstokes 1 | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
 | 115 | `pca_eigensolver_aer_alb` and `_aer_alb_qbb` declare their `fail` argument as default `LOGICAL` (4 bytes) where the others use `logical(c_bool)` (`pca_eigensolvers.f90:592,852`): a caller passing `bool*` gets 3 bytes overwritten. No current C++ caller. The same two hard-code 5 aerosol aggregates (not probed) | `script/bug_hunt/pca_eigensolver_fail_flag_probe.cc` | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
 | 116 | `EmpiricalOrthogonalFunction`'s waveform constructor leaves `spec_index_`, `eof_scale_uncertainty_`, `scale_to_stddev_` uninitialized: `sub_state_identifier()` is `eof_1_1` or `eof_1_2139062144` depending on memory | `empirical_orthogonal_function/waveform_constructor_initializes_members`, expected failures 1 | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
 | 117 | `CloudFractionFromState::cloud_fraction()` returns the retrieval view `coeff(0)`, not the mapped value: with `StateMappingLog` it is log(cf) (-0.916 for 0.4), and the gradient is with respect to the log | `forward_model_with_cloud_handling/cloud_fraction_log_mapping`, expected failures 2 | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
 | 118 | `AbscoAer` with `INTERPOLATE_WN` reads past its cache: the test before reading line wi+1 is inverted (`absco_aer.cc:380-388`, read by the lead; also `read_float`, `_2b` forms): when wi is the last line of a cache block it reads one row past, Debug aborts. Also `read_float_2b` uses the double cache's bounds, so a float two-broadener table is reread on every call | `script/bug_hunt/absco_aer_interpolate_cache_probe.cc`; documented in `absco_aer_test.cc` | FT4 (triage A), 2026-12-08 (an opus sub-agent) | open (F0 step 9 (refractor-muses constructs `AbscoAer`: backport candidate)) | | undecided |
+| 119 | `SpectrallyResolvedNoise::uncertainty` scales the base model's result in place (`spectrally_resolved_noise.cc:35-37`): a base model returning its stored array (a Blitz copy shares data) is multiplied on every call (300 where 30 is expected on the second call; the base model's own value went from 3 to 300) | `spectrally_resolved_noise/base_model_not_changed`, expected failures 2 | FT4 part 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9) | | undecided |
+| 120 | `MerraAerosol::aerosol()` builds and caches the `AerosolOptical` once; an aerosol added after it goes into the initial guess but not the aerosol (2 particles where 3 are expected) | `merra_aerosol/add_aerosol_after_aerosol`, expected failures 1 | FT4 part 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9 (Heritage, F1 step 2c)) | | undecided |
+| 121 | **Wrong finite differences**: `FdForwardModel::radiance` takes `Array<double,1> initial_sv(statev->state())`, which shares the state vector's storage, and `update_state` writes each perturbed state into it: the perturbations accumulate (column k is (R(x+e1+...+ek) - R(x))/ek; the second albedo column 7.7% off) and the state isn't restored (element 35 left 1e-6 off) | `fd_forward_model/two_elements_perturbed`, expected failures 2 | FT4 part 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9 (the class is kept, B6)) | | undecided |
+| 122 | `FluorescenceEffect` takes a `StateMapping` and never applies it: `apply_effect` and the accessors use the retrieval view (`fluorescence_effect.cc:70-71`, `.h:47,65`); with `StateMappingLog`, `fluorescence_at_reference()` is -20.42 where 1.35e-9 is expected. Sibling of bug 117 | `fluorescence_effect/log_mapping`, expected failures 2 | FT4 part 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9, with 117 and a search for other siblings) | | undecided |
+| 123 | `Observable::add_observer_do` (`observer.h`) pushes the observer before calling `notify_add`; when `notify_add` throws (a `SubStateVectorObserver` attached to a second state vector) it stays in the list, and that state vector's updates overwrite its state (x(0) 7 where 1 is expected) | `state_vector/failed_attach_leaves_observer`, expected failures 1 | FT4 part 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9 (with bug 111)) | | undecided |
+| 124 | `nonuniform_lsi_rt` (the never-built test, now built, A11): on the A band the nonuniform-grid reflectance differs from the uniform one by 3.3e-3 (tolerance 1e-3), many Jacobian columns by up to 3.4%; the other bands pass. The grids were made for ABSCO v3.1.0 in 2018: stale values or a changed `LsiRt`, not known. 21 minutes for both cases in Debug | both cases, behind `L2_FP_REALLY_LONG_CHECK` (they fail when run) | FT4 part 2, 2026-12-08 (an opus sub-agent) | open (F0 step 8a, as bugs 10 to 12 (triage D7)) | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1225,4 +1231,46 @@ code of 113, and ran the whole C++ set (228 of 228). Skip check: 34 skipped case
   order, not the slice (no such use found in `lib`); `IlsTable` extrapolates linearly outside its range on
   purpose (negative responses possible); `IlsFastApply` holds raw GSL pointers with an implicit copy
   constructor (a double free if copied; not probed).
+
+## 2026-12-08: FT4 part 2: the never-built tests, the kept classes, the design rulings, tests that checked nothing
+
+An opus sub-agent, sole user of `build-debug` (this time with `ninja all` and `ninja install`, for the one
+library-side change). Bug rows 119 to 124. The lead reran everything: **ctest 237 of 237 (C++ and pytest)**; skip
+check: 36 skipped cases as `default.txt` expects.
+
+* **Never-built files** (triage F): `state_vector_test.cc` and `nonuniform_lsi_rt_test.cc` are in
+  `TEST_SOURCES` (the first needed its test class to implement `sub_state_vector_values`; the second's cases,
+  behind the really-long switch, fail: bug 124; listed in `expected_skips`); `SpectrallyResolvedNoise` is built
+  with a `.i` (B1, DR4: the one library-side change), its test rewritten around small base models. Three
+  entries left `test/unit/tests_not_built.txt`.
+* **Kept classes**: `SolarAbsorptionGfitFile` (the disabled `basic` stays; `no_fortran` covers constructor,
+  print, serialization; `absorption_real_path` checks the conditions of the Fortran `STOP` before calling it and
+  passes at 2e-3, the 1e-4 check is the expected failure of bug 24); `Level1bCache`; `Level1bScaleRadiance`;
+  the initial guess classes; `MerraAerosol`; `FdForwardModel` (against the analytic Jacobian of the A-band small
+  window, `small_window_forward_model_fixture.h`); `ApplyInstrumentUnits`.
+* **Design rulings**: DR4's empty band comes back in cm⁻¹ where the instrument works in micron (expected failure);
+  DR24's "one input changed" test is bug 30, confirmed: `TemperatureLevel` reads 287.5 and 325 K where 225 and
+  250 K are expected after the pressure alone changes (expected failure; the control with both attached
+  passes); DR26's shallow copy documented (`array_ad/shallow_copy`).
+* **Bug 35 closed**: `fp_logger/basic` checks the labels, verbosity filter and flush; `absco_aer/read_o2` (the
+  O2 test table is all zeros) checks the broadeners and VMR grid; `absco_aer/full_wn_range` runs on the H2O
+  table (the CO2 one isn't in the test data).
+* Every older `expected_failures` case already ends with `check_expected_failures`.
+* A13 (most of the small state-vector classes; `TemperatureLevelOffset` not done), A14 (`FirstOrderRt`'s
+  accessors and print). Two test bugs fixed: `nonuniform_lsi_rt/stokes` used band 0 for every band;
+  `first_order_rt_lambertian/psuedo_spherical_no_deltam` ran plane-parallel.
+* FT4's general list, partly: C++ `StateVector` and observer cases; `blitz_array_serialize_support_test.cc`
+  (every declared type at ranks 1 to 5, strings, `AutoDerivative` arrays, layouts, `boost::rational`,
+  `optional`, `boost::array`). **Not done**: `Exception`, `Printable`, `weak_ptr` serialization, `HdfFile` and
+  the output classes, `fp_gsl_matrix` and the solver wrappers, the RT drivers' argument passing (FT8 decides
+  from the coverage numbers).
+* Noticed, no row: `blitz_array_serialize_support.h` declares float, unsigned, short array types but never makes
+  them `SPLIT_FREE`; the include guard of `boost_rational_serialize_support.h` is misspelt
+  (`BOOST_RATIOANL_`); `operator<<` on `ApplyInstrumentUnits` and `CompositeInitialGuess` is ambiguous (two
+  `Printable` bases); `Level1bScaleRadiance` and `ApplyInstrumentUnits` scale the radiance but not its
+  uncertainty; `StandardForwardModel::radiance(i, true)` still returns a 47-column Jacobian;
+  `SubStateVectorObserver` ignores `sv_name`.
+* **A test that depended on what ran before it**: the end-to-end retrieval (FT5) read the costs from the
+  solver's log on stdout and failed in a full run after a test that turns a logger on; it now runs
+  `run_rf_config.py` in its own interpreter (the lead's change).
 

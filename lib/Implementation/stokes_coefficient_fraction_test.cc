@@ -34,5 +34,37 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_MATRIX_CLOSE(s.stokes_coefficient().value(), coeff_expect);
 }
 
+// Origin: plan FT4, triage A13. The identifier, the state vector names,
+// the uncertainty of the fraction, and the Jacobian of the coefficients
+// with respect to it.
+BOOST_AUTO_TEST_CASE(names_and_uncertainty)
+{
+  Array<double, 2> coeff(2, 4);
+  coeff = 1, 2, 3, 4,
+          5, 6, 7, 8;
+  Array<double, 1> f(2);
+  f = 0.1, 0.2;
+  StokesCoefficientFraction s(coeff, f);
+  BOOST_CHECK_EQUAL(s.sub_state_identifier(), "parallel_polarization_fraction");
+  // Not attached: no uncertainty
+  BOOST_CHECK_EQUAL(s.f_uncertainty(1), 0);
+  StateVector sv;
+  sv.add_observer(s);
+  Array<double, 2> cov(2, 2);
+  cov = 0.04, 0,
+        0, 0.09;
+  sv.update_state(f, cov);
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "Parallel Polarization Band 1");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(1), "Parallel Polarization Band 2");
+  BOOST_CHECK_CLOSE(s.f_uncertainty(0), 0.2, 1e-10);
+  BOOST_CHECK_CLOSE(s.f_uncertainty(1), 0.3, 1e-10);
+  // d coeff(1, 1) / d f(1) = -2 * 6; band 0 doesn't depend on f(1)
+  ArrayAd<double, 2> sc = s.stokes_coefficient();
+  BOOST_CHECK_CLOSE(sc.jacobian()(1, 1, 1), -12.0, 1e-10);
+  BOOST_CHECK_CLOSE(sc.jacobian()(1, 2, 1), -14.0, 1e-10);
+  BOOST_CHECK_EQUAL(sc.jacobian()(0, 1, 1), 0);
+  BOOST_CHECK_EQUAL(sc.jacobian()(1, 0, 1), 0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

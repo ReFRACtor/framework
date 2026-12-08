@@ -1,0 +1,147 @@
+// Origin: plan FT4, FT4's general list (serialization support: Blitz
+// arrays of every order, boost::rational, optional, boost::array). The
+// classes' own round trips are in serialize_all_test.cc (FT3); these
+// are the free functions they rely on, through the polymorphic archive
+// the library writes with (blitz_array_serialize_support.cc instantiates
+// them for polymorphic_oarchive and polymorphic_iarchive only).
+#include "unit_test_support.h"
+#include "blitz_array_serialize_support.h"
+#include "boost_rational_serialize_support.h"
+#include <boost/archive/polymorphic_text_iarchive.hpp>
+#include <boost/archive/polymorphic_text_oarchive.hpp>
+#include <boost/serialization/boost_array.hpp>
+#include <boost/serialization/optional.hpp>
+#include <sstream>
+
+using namespace FullPhysics;
+using namespace blitz;
+
+BOOST_FIXTURE_TEST_SUITE(blitz_array_serialize_support, GlobalFixture)
+
+namespace {
+template<class T> T round_trip(const T& V)
+{
+  std::ostringstream os;
+  {
+    boost::archive::polymorphic_text_oarchive oa(os);
+    boost::archive::polymorphic_oarchive& poa = oa;
+    poa << boost::serialization::make_nvp("v", V);
+  }
+  T res;
+  std::istringstream is(os.str());
+  boost::archive::polymorphic_text_iarchive ia(is);
+  boost::archive::polymorphic_iarchive& pia = ia;
+  pia >> boost::serialization::make_nvp("v", res);
+  return res;
+}
+
+// An array with every element different, in C order
+template<class T, int N> Array<T, N> filled(const TinyVector<int, N>& Shape)
+{
+  Array<T, N> a(Shape);
+  int k = 0;
+  for(auto i = a.begin(); i != a.end(); ++i, ++k)
+    *i = static_cast<T>((k % 7) + (k / 7) % 3 + 1);
+  return a;
+}
+
+template<class T, int N> void check_type_rank(const TinyVector<int, N>& Shape)
+{
+  Array<T, N> a = filled<T, N>(Shape);
+  Array<T, N> r = round_trip(a);
+  BOOST_CHECK(all(r.shape() == a.shape()));
+  BOOST_CHECK_MESSAGE(all(r == a), "rank " << N << " type " << typeid(T).name());
+  // Empty array
+  Array<T, N> e;
+  Array<T, N> er = round_trip(e);
+  BOOST_CHECK_EQUAL(er.size(), 0);
+}
+
+template<class T> void check_type()
+{
+  check_type_rank<T, 1>(TinyVector<int, 1>(5));
+  check_type_rank<T, 2>(TinyVector<int, 2>(2, 3));
+  check_type_rank<T, 3>(TinyVector<int, 3>(2, 3, 4));
+  check_type_rank<T, 4>(TinyVector<int, 4>(2, 1, 3, 2));
+  check_type_rank<T, 5>(TinyVector<int, 5>(1, 2, 3, 2, 2));
+}
+}
+
+// Every element type and rank blitz_array_serialize_support.h declares
+// serializable (BOOST_SERIALIZATION_SPLIT_FREE). float, unsigned int,
+// short and unsigned short are instantiated in the .cc but not declared
+// split in the header, so they don't compile here and aren't tested.
+BOOST_AUTO_TEST_CASE(every_type_and_rank)
+{
+  check_type<double>();
+  check_type<int>();
+  check_type<char>();
+  check_type<bool>();
+  Array<std::string, 1> s1(3);
+  s1 = "a", "", "with space";
+  Array<std::string, 1> r1 = round_trip(s1);
+  BOOST_REQUIRE_EQUAL(r1.rows(), 3);
+  BOOST_CHECK(all(r1 == s1));
+  Array<std::string, 2> s2(2, 2);
+  s2 = "a", "b", "c", "d";
+  Array<std::string, 2> r2 = round_trip(s2);
+  BOOST_CHECK(all(r2 == s2));
+  Array<AutoDerivative<double>, 2> ad(2, 2);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 2; ++j)
+      ad(i, j) = AutoDerivative<double>(i + 2 * j, i, 2);
+  Array<AutoDerivative<double>, 2> adr = round_trip(ad);
+  BOOST_REQUIRE_EQUAL(adr.rows(), 2);
+  BOOST_CHECK_EQUAL(adr(1, 1).value(), 3);
+  BOOST_CHECK_EQUAL(adr(1, 1).gradient()(1), 1);
+  BOOST_CHECK_EQUAL(adr(0, 1).gradient()(0), 1);
+}
+
+// What is written is the values in C order, so a column-major, strided
+// or offset array reads back as an ordinary C-order array with the same
+// values (and base 0).
+BOOST_AUTO_TEST_CASE(layouts)
+{
+  Array<double, 2> cm(2, 3, ColumnMajorArray<2>());
+  cm = 1, 2, 3,
+       4, 5, 6;
+  Array<double, 2> r = round_trip(cm);
+  BOOST_CHECK_MATRIX_CLOSE(r, cm);
+  BOOST_CHECK(r.isStorageContiguous());
+
+  Array<double, 2> big(4, 6);
+  big = 0;
+  for(int i = 0; i < 4; ++i)
+    for(int j = 0; j < 6; ++j)
+      big(i, j) = 10 * i + j;
+  Array<double, 2> strided(big(Range(0, 2, 2), Range(1, 5, 2)));
+  Array<double, 2> rs = round_trip(strided);
+  BOOST_CHECK_MATRIX_CLOSE(rs, strided);
+
+  Array<double, 1> transposed_row(big(2, Range::all()));
+  Array<double, 1> rt = round_trip(transposed_row);
+  BOOST_CHECK_MATRIX_CLOSE(rt, transposed_row);
+
+  Array<double, 1> offset(Range(3, 5));
+  offset = 7, 8, 9;
+  Array<double, 1> ro = round_trip(offset);
+  BOOST_CHECK_EQUAL(ro.rows(), 3);
+  BOOST_CHECK_EQUAL(ro.lbound(0), 0);
+  BOOST_CHECK_EQUAL(ro(2), 9);
+}
+
+BOOST_AUTO_TEST_CASE(rational_optional_array)
+{
+  boost::rational<int> q(-3, 7);
+  BOOST_CHECK(round_trip(q) == q);
+  BOOST_CHECK(round_trip(boost::rational<int>(0)) == boost::rational<int>(0));
+
+  boost::optional<double> o(2.5), none;
+  BOOST_CHECK(round_trip(o) == o);
+  BOOST_CHECK(!round_trip(none));
+
+  boost::array<double, 7> a = {{1, 2, 3, 4, 5, 6, 7}};
+  BOOST_CHECK(round_trip(a) == a);
+}
+
+BOOST_AUTO_TEST_SUITE_END()

@@ -1,5 +1,6 @@
 #include "ground_emissivity_piecewise.h"
 #include "unit_test_support.h"
+#include <sstream>
 #include "state_vector.h"
 
 using namespace FullPhysics;
@@ -28,6 +29,36 @@ BOOST_AUTO_TEST_CASE(basic)
 
         BOOST_CHECK_CLOSE(expt_value, emiss.value_at_point(DoubleWithUnit(tst_wn, units::inv_cm)).value(), 1e-10);
     }
+}
+
+// Origin: plan FT4, triage A13. The BRDF type, the identifier, the
+// state vector names (one per grid point, with its wavenumber), and the
+// value after a state vector update.
+BOOST_AUTO_TEST_CASE(names_and_update)
+{
+    Array<double, 1> wn(3), v(3);
+    wn = 1000, 1100, 1200;
+    v = 0.1, 0.2, 0.4;
+    GroundEmissivityPiecewise g(ArrayWithUnit<double, 1>(wn, units::inv_cm), v);
+    BOOST_CHECK(g.spurr_brdf_type() == SpurrBrdfType::EMISSIVITY);
+    BOOST_CHECK_EQUAL(g.sub_state_identifier(), "ground/emissivity_piecewise");
+    StateVector sv;
+    sv.add_observer(g);
+    Array<double, 1> x(3);
+    x = 0.3, 0.5, 0.7;
+    sv.update_state(x);
+    BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "Ground Emissivity Piecewise at 1000 cm^-1");
+    BOOST_CHECK_EQUAL(sv.state_vector_name()(2), "Ground Emissivity Piecewise at 1200 cm^-1");
+    BOOST_CHECK_CLOSE(g.value_at_point(DoubleWithUnit(1050, units::inv_cm)).value(), 0.4, 1e-10);
+    BOOST_CHECK_CLOSE(g.value_at_point(DoubleWithUnit(1200, units::inv_cm)).value(), 0.7, 1e-10);
+    // d value / d x at the midpoint of the first interval is 1/2, 1/2, 0
+    AutoDerivative<double> a = g.value_at_point(DoubleWithUnit(1050, units::inv_cm));
+    BOOST_CHECK_CLOSE(a.gradient()(0), 0.5, 1e-10);
+    BOOST_CHECK_CLOSE(a.gradient()(1), 0.5, 1e-10);
+    BOOST_CHECK_SMALL(a.gradient()(2), 1e-15);
+    std::ostringstream os;
+    os << g;
+    BOOST_CHECK(!os.str().empty());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -1,5 +1,7 @@
 #include "ground_emissivity_polynomial.h"
 #include "unit_test_support.h"
+#include "fp_exception.h"
+#include <sstream>
 #include "state_vector.h"
 
 using namespace FullPhysics;
@@ -38,6 +40,46 @@ BOOST_AUTO_TEST_CASE(basic)
     // Slope jacobian should just be input_wn - ref_wn
     BOOST_CHECK_CLOSE(surf_param.jacobian()(0, 0), 1, 1e-8);
     BOOST_CHECK_CLOSE(surf_param.jacobian()(0, 1), 1090-900, 1e-6);
+}
+
+// Origin: plan FT4, triage A13. Two channels: the accessors, the BRDF
+// type, the state vector names, the identifier, and a size mismatch.
+BOOST_AUTO_TEST_CASE(accessors_and_names)
+{
+    Array<double, 2> spec_coeffs(2, 3);
+    spec_coeffs = 0.95, 1e-4, 0,
+                  0.90, 2e-4, 1e-7;
+    Array<double, 1> ref_point_values(2);
+    ref_point_values = 900, 1000;
+    ArrayWithUnit<double, 1> ref_points(ref_point_values, Unit("cm^-1"));
+    std::vector<std::string> band_names = { "Channel_1", "Channel_2" };
+    GroundEmissivityPolynomial emiss(spec_coeffs, ref_points, band_names);
+    BOOST_CHECK_EQUAL(emiss.number_spectrometer(), 2);
+    BOOST_CHECK_EQUAL(emiss.number_params(), 3);
+    BOOST_CHECK_EQUAL(emiss.reference_point(1).value, 1000);
+    BOOST_CHECK(emiss.reference_point(1).units == units::inv_cm);
+    BOOST_CHECK(emiss.spurr_brdf_type() == SpurrBrdfType::EMISSIVITY);
+    BOOST_CHECK_EQUAL(emiss.sub_state_identifier(), "ground/emissivity_polynomial");
+    // Second channel: 0.90 + 2e-4 dx + 1e-7 dx^2 at dx = 100
+    BOOST_CHECK_CLOSE(emiss.emissivity(DoubleWithUnit(1100, units::inv_cm), 1).value(),
+                      0.90 + 2e-2 + 1e-3, 1e-8);
+    StateVector sv;
+    sv.add_observer(emiss);
+    Array<double, 1> x(6);
+    x = 0.95, 1e-4, 0, 0.90, 2e-4, 1e-7;
+    sv.update_state(x);
+    Array<std::string, 1> nm = sv.state_vector_name();
+    BOOST_CHECK(nm(0).find("Channel_1") != std::string::npos);
+    BOOST_CHECK(nm(3).find("Channel_2") != std::string::npos);
+    BOOST_CHECK(nm(0) != nm(1));
+    std::ostringstream os;
+    os << emiss;
+    BOOST_CHECK(!os.str().empty());
+
+    Array<double, 1> one_ref(1);
+    one_ref = 900;
+    BOOST_CHECK_THROW(GroundEmissivityPolynomial(spec_coeffs,
+       ArrayWithUnit<double, 1>(one_ref, Unit("cm^-1")), band_names), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
