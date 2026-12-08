@@ -186,11 +186,23 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
 - One build directory has one user at a time. Two builds started in the same directory race and look like a compile failure; a second session gets its own build directory or waits.
 - One heavy job at a time on a machine (a build, a full test run, a fuzz or sanitizer run). A sub-agent doesn't start its own build beside the lead's; the lead says which builds exist and who may use them.
 - Sub-agents that read code for bugs or judge results use the stronger model, routine reruns the cheaper one (geocal's maintainer, 2026-11-29). A sub-agent may not be able to write its report file: ask for the report in its reply and save it yourself.
-- Programs that reproduce a finding go into the repository (`script/bug_hunt/` once it exists), not a scratch directory under `/tmp`.
+- Programs that reproduce a finding go into the repository (`script/bug_hunt/`, which exists since 2026-12-07), not a scratch directory under `/tmp`.
+- A reviewer's claim is not a fact until it is checked: reproduce the crash or the number, repeat the grep, look on `maintain_1.12`, search the plan for an earlier decision (geocal's fresh review, 2026-12-06: of ten findings rated high two stayed high, and about thirty claims were wrong). A review has a verifier pass by sessions that didn't write the reports, and "no caller" is checked again on the day a deletion is made (plan §1 rule 14).
+- A fix covers the siblings: the other overloads, the classes that copied the pattern, the wrapper, the deprecated twin, each with its test (plan §1 rule 15).
+- Comments in library code give the reason, not a finding or step number; `Origin:` comments belong in tests (plan §1 rule 17).
 - A new test goes beside what it tests (`<class or module>_test.py`, or the class's `foo_test.cc`), never in a file named after the step or session that found it, with an `# Origin:` (or `// Origin:`) comment naming the plan step and bug-list row (geocal, 2026-12-06: it spent a day moving 36% of its Python test code out of session-named files).
 - A sub-agent adding a package to an environment may do so only if no existing package changes: compare `pixi list` before and after, and restore and report otherwise (geocal's code quality follow-up). A planned environment update (new versions) is a step of its own and follows `claude_notes/env_update_third_party_checks.md`.
 - When work stops before a phase ends, write a handoff note in `claude_notes/` (where things stand, the queue in order, numbered open questions for the maintainer); the next session resumes from it.
 - A lesson learned (a preference of the maintainer, a tooling trap, a design finding) goes into `claude_notes/modernization_plan.md` or this file, not only into Claude's memory: sessions of the other projects read these files and can't see the memory.
+
+From the FT2 sitting (2026-12-07, the progress log has the detail):
+
+- Before the maintainer is asked to rule on a row of a review's table, its facts are checked by a session that didn't write the row: each "no user" claim by a search of framework's C++, its Python, the creators, Lua and refractor-muses' *source* (`../refractor-muses`, not the copy installed in `muses-env`). Of the rows checked that day about a third had a wrong or overstated claim, and the lead's own bug 14 was false.
+- "Kept" means built, working and tested (maintainer). Code kept for history or compatibility goes to `Heritage` (`lib/Heritage`, the `heritage` Python subpackage) when the maintainer names it (plan §0, F1 step 2c); other kept code that nothing uses yet stays in the active code; `lib/Lua` is the one special case.
+- The maintainer rules on a deletion item by item and wants, per item: what it is and what it was for, its git history when the purpose isn't plain, who uses it, what deleting touches, and the case for keeping as well as for deleting. A proposal that reaches further than its evidence is offered in a smaller version too.
+- A function nothing calls may still be an extension point (an observer hook, a trampoline, an `ImpBase`): ask what a user would lose, not only who calls it today.
+- Lookups, greps and experiments during such a sitting go to sub-agents, the cheaper model for routine ones and the stronger for a design check, to keep the lead session small (maintainer). A sub-agent's report exists only in the lead's session: what a later step needs from it is written into the progress log the same day.
+- A sub-agent's brief says not to search from `/` or over all of `/data2`. When sub-agents have finished, the lead looks for processes they left running (by PID, not `pgrep -f`).
 
 ## Common Development Tasks
 

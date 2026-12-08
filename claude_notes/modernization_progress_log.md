@@ -23,7 +23,28 @@ undecided, yes, no, not applicable.
 | 11 | The long cases of `connor_cost_function` (`all_pixels`, `serialization`) fail: residual off by 1.2e14 against a tolerance of 1e12 (about 1e-4 relative; `connor_cost_function_test.cc:44`), jacobian 2.6e21 against 1e20 (line 48). Same question as 10 | `L2_FP_LONG_CHECK=1 ctest -R unit/connor_cost_function` | FT0, the first long run | open | | undecided |
 | 12 | The long case `standard_forward_model/radiance_and_jacobian` fails: jacobian off by 0.062 against 1e-5 (`standard_forward_model_test.cc:146`). Same question as 10 | `L2_FP_LONG_CHECK=1 ctest -R unit/standard_forward_model` | FT0, the first long run | open | | undecided |
 | 13 | Test robustness: `expandvars_test/basic` builds a `std::string` from `getenv("abs_top_srcdir")`, so without that variable it fails with "basic_string: construction from null is not valid" instead of skipping by name (it passes under ctest, which sets it) | `test_all --run_test=expandvars_test` without `abs_top_srcdir` | FT0, the files-written run | open | | not applicable (test) |
-| 14 | A test that can't fail: `error_analysis/basic` (`error_analysis_test.cc:12`) wraps its whole body in `if (false) {`, so it only builds the fixture (5 s) and checks nothing. Last change 2022-01-26 ("Relax some unit test tolerance ...") | read the test | FT0, reading the long run's logs | open (FT2: fix or delete) | | not applicable (test) |
+| 14 | **NOT A BUG (closed 2026-12-07; the row was wrong).** The `if (false) {` at line 12 closes at line 31 and holds only the prints that regenerate the expected values; lines 33 to 68 run 19 `BOOST_CHECK_CLOSE` calls, and the per-case junit of 2026-12-06 records `assertions="19"`. Read by a sonnet sub-agent and by the lead. Original text: A test that can't fail: `error_analysis/basic` (`error_analysis_test.cc:12`) wraps its whole body in `if (false) {`, so it only builds the fixture (5 s) and checks nothing. Last change 2022-01-26 ("Relax some unit test tolerance ...") | read the test | FT0, reading the long run's logs | **closed, not a bug** (2026-12-07) | | not applicable (test) |
+| 15 | Test support: `BOOST_CHECK_MATRIX_CLOSE_TOL` (`lib/Support/unit_test_support.h:25`; 942 uses in the C++ tests, the `ARRAYAD` forms included) is `BOOST_CHECK_LT(max(abs(A - (B))), tol)`. It passes when an array holds NaN (Blitz's `max` skips them; all NaN gives `-DBL_MAX`), when both arrays are empty, and, in a build without `BZ_DEBUG`, when the shapes differ (3 against 5 and 5 against 3 both pass; 3 against empty is a segmentation fault). The Debug build aborts on a shape mismatch, so only NaN and empty arrays pass there. Which of the 942 sites compare empty or NaN arrays is not known yet (geocal: 5 of 232, three of them Jacobian tests) | `script/bug_hunt/matrix_close_probe.cc` | Plan review, 2026-12-07 (geocal's TS1) | open (FT, before FT3: a checking function, then every site that newly fails is looked at) | | not applicable (test support) |
+| 16 | `ArrayAd.__getitem__` (`lib/Support/array_ad.i:112-125`) checks only the upper bound for rank 1 and nothing for rank 2 and up: `a[-1]` and `a2[5, 5]` on a 2x2 read outside the array and return what is there. `__setitem__` hands its index to `write` unchecked (read, not run: it would write outside the array) | `script/bug_hunt/value_type_probe.py` | Plan review, 2026-12-07 | open (F0 step 9, by the ruling on DR27: the index check goes in the binding, since `read`, `write` and `__getitem__` are `%extend` functions of `array_ad.i`, not C++; F5 step 5a writes it again in the nanobind binding) | | undecided |
+| 17 | `ArrayAd(value, jacobian)` (`array_ad.h:88`) doesn't check that the jacobian's leading shape is the value's: 3 values with a 5x2 jacobian are accepted | `value_type_probe.py` | Plan review, 2026-12-07 | open (F0 step 9) | | undecided |
+| 18 | Python `SpectralRange.copy()` (`spectral_range.i:44-45`) rebuilds from the data and units only, so the copy has no uncertainty (shape `(2,)` becomes `(0,)`); `SpectralDomain.copy()` (`spectral_domain.i:65-66`) loses `sample_index` the same way (read, and run by the reviewer) | `value_type_probe.py` | Plan review, 2026-12-07 | open (F0 step 9: `copy()` calls the C++ `clone()`) | | undecided |
+| 19 | `SpectralRange(data, units, uncertainty)` (`spectral_range.h:44-53`) accepts an uncertainty of another size | `value_type_probe.py` | Plan review, 2026-12-07 | open (F0 step 9) | | undecided |
+| 20 | `python/refractor/framework/factory/creator/mapping.py:57,65,73,81` call `rf.StateMappingInerpolate*`; the classes are `StateMappingInterpolate*` (`state_mapping_interpolate.i:40-43`), so the four interpolating mapping creators raise `AttributeError` when used. No test, no user found | `value_type_probe.py` (`hasattr`) | Plan review, 2026-12-07 | open (F0 step 9: the creators are kept, by the ruling on DR7's second half, so the four names are corrected, each with a test that the creator builds its object) | | undecided |
+| 21 | Component `clone()` gives a wrong copy. Five classes pass the retrieval-view coefficients to a constructor that applies `retrieval_state` to them again (`temperature_level.cc:83`, `aerosol_extinction_level.cc:25`, `pcloud_direct.cc:38`, `scale_cloud_direct.cc:34`, `surface_temperature_direct.cc:38`): right only for the linear mapping. `AtmosphereStandard::clone` (`atmosphere_standard.cc:517-548`) drops the surface temperature, dereferences `rh` unchecked, and gives every child its own clone of the pressure the original shares. `StateMappingGaussian::clone` drops `min_desired` (`state_mapping_gaussian.h:30`). Read, not run (`TemperatureLevel` traced through `init`). No production caller of a component `clone()` was found (tests only) | None yet | Plan review, 2026-12-07 (two reviewers, independently) | open; **the maintainer decided on 2026-12-07 to remove `clone()`** (plan §0, DR1), so this row closes as "code deleted" at F1 step 2b and the defects are not fixed first | | undecided (the deletion is an API break and doesn't go back; whether the wrong copies are worth fixing on `maintain_1.12`, where `clone()` stays, is the maintainer's call, and its callers there were not looked for) |
+| 22 | `ForwardModelSpectralGrid` is a SWIG director (`forward_model_spectral_grid.i:22`) but its grid functions are not virtual (`forward_model_spectral_grid.h:44-70`). The python subclass `OSSForwardModelSpectralGrid` (`director/oss_forward_model_spectral_grid.py:16`, reached by refractor-muses' tropomi through `rf.director.OSSForwardModel`) overrides `high_resolution_grid`, which C++ callers of the base (`fluorescence_effect.cc:77`, `ObservationLevel1b`) never see. Read, not run | None yet | Plan review, 2026-12-07 | open (F0 step 9: make the five grid functions virtual, with a test from Python; design review item DR12) | | undecided |
+| 23 | The `LidortRt` creator can't build its object: `python/refractor/framework/factory/creator/rt.py:161` passes `lidort_pars.maxmoments_input`, which is a method (`lidort_interface_types.i:127`), where an integer is wanted, so `rf.LidortRt(...)` raises `TypeError`. Run by a sub-agent (`process_config` on `test/unit/config/lambertian_example_config.py`, Debug environment); the two lines read by the lead | None (no test builds a `LidortRt` through the creator) | The sitting's look at `create_solar_tables.py`, 2026-12-07 | open. **More than one creator** (second sub-agent, 2026-12-07): `test/unit/config/example_base_config.py:375` uses `LsiRt`, whose creator builds the `LidortRt`, so every example configuration fails in `process_config` in this environment (`bin/run_rf_config.py --simulation` on the lambertian example: run, fails there). **Not checked: whether `test/unit/serialization/serialize_config_fixtures.py` fails the same way; if it does, the `.bin.gz` fixtures can't be regenerated today**, which F1 step 2b and Phase FD rely on. So: checked and fixed in F0, before the first regeneration, with a test that builds each example configuration | | undecided |
+| 24 | `SolarAbsorptionGfitFile`'s test would not pass with its path fixed (bug 4 is the path and the `stop`): against `expected/solar_absorption_gfit_file/absorption` the largest relative difference is 1.0e-3, and the test's tolerance is 1e-4. Run by a sub-agent through the Python wrapper, not through the test; stale expected values or a changed line list, not known which | The disabled case | The same, 2026-12-07 | open (with bug 4: the class is kept, 2026-12-07, so it needs a working test; find the cause as for bugs 10 to 12, F0 step 8a: `maintain_1.12` is today's code, so build the commit that made the expected file and bisect forward, before regenerating) | | undecided |
+| 25 | Reverse division fails from Python: `2.0 / rf.Unit(...)` and `1.0 / rf.AutoDerivativeDouble(...)` raise `TypeError`. The `.i` files define the Python 2 names `__div__` and `__rdiv__` (`unit.i:46,51`, `auto_derivative.i:76,78,85`, `double_with_unit.i:39`, `scalar_with_unit.i:39`) and `__truediv__`, but no `__rtruediv__` anywhere. Run by a sub-agent in the Debug environment; not repeated by the lead | None | The sitting's check of DR6, 2026-12-07 | open (**F0 step 9**, by the ruling on DR31: `__rtruediv__` in the three `.i` files now; the other operators and the Python 2 names at F5 step 5a) | | undecided |
+| 26 | `python/refractor/framework/factory/creator/atmosphere.py:244` calls `rf.array_ad.np_to_array_ad(...)`; there is no `rf.array_ad` (the function is `rf.np_to_array_ad`), so the `alt_grid` closure of `AtmosphereDictCreator` raises `AttributeError` if reached. Nothing calls the closure or uses the creator. Read and run (`hasattr`) by a sub-agent | None | The same, 2026-12-07 | open (F0 step 9: the creator is kept, DR7; the call goes to the `ArrayAd` factory when `np_to_array_ad` is folded into it, DR31) | | undecided |
+| 27 | The unit label of what an RT returns is wrong for thermal and for Chapman: `RadiativeTransferFixedStokesCoefficient::reflectance` always labels its result `sr^-1` (`.cc:69`), also with thermal emission on, where the blackbody input is in W/m²/sr/cm⁻¹ (`planck.cc:13`, `atmosphere_standard.cc:468-497`); `ChapmanBoaRT::reflectance` returns a transmittance labelled `sr^-1` (`chapman_boa_rt.cc:149,166`). Read by an opus sub-agent, not run, not read by the lead | None | The sitting's check of DR11 and Q38, 2026-12-07 | open (probe first: run a thermal case and look at the units through the forward model; then F0 step 9 or FD4 with Q38) | | undecided |
+| 28 | Two creators set an attribute on a C++ object that has none, so the assignment stays in the Python proxy and C++ never sees it: `creator/forward_model.py:500` (`spectral_grid` on an `OssForwardModel`) and `creator/cloud.py:92`. Read by the same sub-agent; not run | None | The same, 2026-12-07 | open (the creators are kept, DR7; setting an attribute on a SWIG object works today, so this breaks at F5: fixed there, with the creator's test) | | undecided |
+| 29 | `RamanSiorisEffect` recomputes `temperature_layers_` only when the pressure notifies (`raman_sioris.cc:322-332`) and never observes the temperature. With the pressure attached before the temperature (the Lua order) the layer temperatures lag one update; with the pressure not attached they are never refreshed. Read by an opus sub-agent, not run; refractor-muses' default `MusesRaman` uses `ray_info.tbar()` and is not affected | None | The sitting's check of DR24, 2026-12-07 | open (probe first: change the temperature alone and read the effect; then the fix with DR24's first steps, FD3) | | undecided |
+| 30 | A missing dependency edge, latent: `TemperatureLevel`'s cache depends on the pressure grid (`temperature_level.cc:42`) but is invalidated only by its own state update (`temperature_imp_base.h:48`). Harmless while the temperature is attached whenever the pressure is. Read by the same sub-agent, not run | None | The same, 2026-12-07 | open (FD3, with a test that changes one input and checks a value downstream: no test does that today) | | undecided |
+| 31 | A derivative may be dropped in two spectrum effects: `raman_sioris.cc:293` and `instrument_doppler.cc:75` work on a by-value `ArrayAd` copy of the spectrum (which shares storage) and call `resize_number_variable` on it; when the incoming spectrum or grid has no Jacobian this allocates a new Jacobian in the local copy only, so the values reach `Spec` and the derivative computed there doesn't. Read by an opus sub-agent, not run, not read by the lead | None | The sitting's check of DR26, 2026-12-07 | open (probe first: an effect with a state element applied to a spectrum without a Jacobian; then F0 step 9) | | undecided |
+| 32 | More copies from Python that lose data or aren't copies (siblings of bug 18): `Spectrum.copy()` and `NamedSpectrum.copy()` lose the uncertainty (`spectrum.i:41`, `named_spectrum.i:58`), `SpectralDomain.copy()` loses `sample_index`; `copy.copy(AutoDerivativeDouble)` returns a proxy of the same C++ object and `copy.deepcopy` raises `TypeError`. Run by the same sub-agent (Debug environment). Also: `script/bug_hunt/value_type_probe.py` aborts the interpreter in a Debug build (`a[-1]` trips `BZ_DEBUG`), its recorded results are the Release build's | None | The same, 2026-12-07 | open (with bug 18: DR26, F0 step 9 for the `copy()` of the four classes) | | undecided |
+| 33 | `None` for a pointer argument crashes the interpreter: SWIG accepts `None` for every `shared_ptr` or reference, and C++ dereferences it. `rf.AbsorberVmrLevel(None, ...)` aborts on the assertion `px != 0` (exit 134); `rf.StateVector().add_observer(None)` is a segmentation fault (exit 139). Run by an opus sub-agent on the Debug build; the probes are in the session's scratchpad and belong in `script/bug_hunt/` | None | The sitting's check of DR32, 2026-12-07 | open (F5 step 5: `None` accepted only where C++ accepts null, which is this fix; geocal's §10 adds `None` inside a list argument, to check in the shared caster) | | undecided |
+| 34 | `python/refractor/framework/director/spectrum_effect_none.py:17` defines `name()` where `SpectrumEffect` binds `_v_name`: `SpectrumEffectNone().name` is a bound method, not a string, and the C++ `name()` ends in `RecursionError`. Run by the same sub-agent. The general case: a Python override written under the property's name is never called (loud for a pure virtual, silent for a defaulted one such as `PressureImpBase.type_preference`) | None | The sitting's check of DR33, 2026-12-07 | open (F0 step 9: rename to `_v_name`, with a test; DR33's check then catches the pattern) | | undecided |
+| 35 | Tests that check nothing (the real instances, found while bug 14 was shown false): `fp_logger_test.cc:8` (`basic`: its whole body is `if(false) {`); `absco_aer_test.cc:143` (`read_o2`: computes a value and prints it only under `if(false)`); `absco_aer_test.cc:161` (`full_wn_range`: an immediate `return`). By a scan for cases with no check outside an `if(false)` block (a sonnet sub-agent); the `serialization` cases of the three driver tests were flagged too and probably check through helpers: not examined | None | The sitting's check of triage D8, 2026-12-07 | open (FT, with the audit of tests that can't fail: give each a check or delete it) | | not applicable |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -402,3 +423,473 @@ From the junit files already recorded (no new run).
   `test_uncompress.txt` (`fstream_compress`): now `add_file_to_cleanup`, checked (nothing left). No two suites write
   the same name, so per case run directories (geocal's) aren't needed. One suite failed only in this form: bug 13.
 * Bug 14 (a test that can't fail) found reading these logs.
+
+## 2026-12-07: review of the plan, the architecture and the API (plan §13.10; no library code changed)
+
+Asked by the maintainer: review the plan; what did geocal miss and find later; is the architecture sound, are
+there fat interfaces; how did geocal change its API; how does refractor-muses use framework; update the plan.
+
+* **How:** eight read-only sub-agents on the stronger model, one area each, with written briefs (two on
+  geocal's notes, four on framework's design by area, one on the Python package, one on refractor-muses'
+  source at `maap_work` `7ea4414f`). No build was run by any of them. Their reports are saved unedited in
+  `claude_notes/design_review_2026_12/` (taken from the sub-agents' transcripts, since a sub-agent's report
+  comes back as a message). The lead then checked the key fact of each recommendation: the review note's §2
+  lists what was run, what was read and what is one reviewer's claim. There was no separate verifier pass.
+* **Result:** `claude_notes/architecture_review_2026-12-07.md`. The architecture is sound. 37 design items
+  (DR1 to DR37) as proposals for the FT2 sitting; the plan got Phase FD and the changes listed in its §13.10.
+* **Run by the lead** (the Debug environment `pixi-env-debug` for the C++ probe, the Release SWIG build
+  `pixi-env-release`, python 3.13, for the Python one; both programs now in `script/bug_hunt/`):
+  * `matrix_close_probe.cc`: `max(abs(A - B)) < tol`, which is `BOOST_CHECK_MATRIX_CLOSE_TOL`. Without
+    `BZ_DEBUG` (`-O2`): a NaN in B passes (max 0), all NaN passes (max `-1.79769e+308`), two empty arrays
+    pass, 3 elements against 5 and 5 against 3 pass (max 0), 3 against empty is a segmentation fault. With
+    `-Og -DBZ_DEBUG`: the first three pass, a shape mismatch aborts in `blitz/bounds.h:94`. Bug 15.
+  * `value_type_probe.py`: 877 names in `refractor.framework`; `str(DoubleWithUnit(1, "m"))` is `'1 mh'`;
+    `DoubleWithUnit == DoubleWithUnit` is `False`; `DoubleWithUnit * 2` a `TypeError`; `ArrayAd[-1]` returns
+    `1.5e-323` and `ArrayAd_double_2[5, 5]` on a 2x2 returns `0.0` (reads outside the array); `ArrayAd[3]` on 3
+    elements raises `IndexError` (the one check there is); a 3 value with a 5x2 Jacobian is accepted;
+    `SpectralRange.copy()` has an uncertainty of shape `(0,)` where the original has `(2,)`; a 4 element
+    uncertainty for 2 data points is accepted; `rf.Pressure.DECREASING_PRESSURE` is an `int`; the name
+    `StateMappingInerpolateLinearLinear` that `creator/mapping.py` calls doesn't exist; `rf.np`, `rf.os` and
+    `rf.plt` do. Bugs 16 to 20.
+* **Read by the lead:** every non-test `clone()` call in `lib/` (all inside other `clone()` bodies, apart from
+  the value types'), the seven wrong `clone()` bodies (bug 21), `ForwardModelSpectralGrid` and its Python
+  subclass (bug 22), `AtmosphereStandard`'s caches (the order in `optical_depth_wrt_rt`: a suspicion for FB,
+  not a row), the refractor-muses lines the plan's §3.3 and §9 now cite.
+* **Counts repeated by the lead on refractor-muses' source:** 187 `.py` files and 79.1k lines under `python/`;
+  `import refractor.framework as rf` in 80 files (101 with `tests/`); 116 distinct `rf.` names (136); 34
+  direct subclassings of an `rf.` class under `python/`, 8 in `tests/`; framework's factory and config layer
+  used only by `omi/config/` (13 files) and its two tests (`tests/unit/raman_effect_test.py`, `config_test.py`).
+* **Not done:** nothing fixed (bug 15 is the next work item, before FT3); the plan's changes are staged, not
+  committed, for the maintainer's reading; the reviewers' scratch scripts for the counts were not kept.
+* **`clone()`, looked at again the same day at the maintainer's question, and decided: removed in 2.0** (plan
+  §0; the review's §3.2a). Counted by the lead: 40 pure virtual declarations; 123 implementations (52 in
+  `.cc` files, 71 inline in headers); 106 lines in 101 `.i` files; in `lib/` outside tests 44 calls, each
+  inside another `clone()` body (plus four value-type `.clone()` calls); 47 calls in seven C++ test files
+  (`atmosphere_standard_test.cc` 29, `pca_rt_test.cc` 7, `first_order_rt_test.cc` 7, one each in
+  `ground_ross_li_test.cc`, `fluorescence_effect_test.cc`, `altitude_hydrostatic_test.cc`,
+  `atmosphere_fixture.cc`); no Lua registration and no `.lua` file names it; one call in framework's Python
+  tests; none in refractor-muses, which has nine `def clone`. History: in the first commit (`807d312e`, the
+  2015 import); its consumer in OCO's `level_2` of 2015 (`../Level2`, read for this) was
+  `lib/RegisterOutput/*_output.cc` (`pfreeze = p->clone()` for the a priori values in the output file), which
+  left framework in `31c2c55b` and `f0636cae` (2019-05-20). Found while checking the replacement:
+  `SubStateVectorObserver` serializes `pstart` and `notify_add` throws unless it is -1, so a serialization
+  copy of an attached object can't be attached to a second state vector (F1 step 2b says what the tests do
+  instead). When it is done was not chosen, so it stays at F1 step 2b. Nothing deleted today.
+
+## 2026-12-07: the FT2 sitting, by round (plan "Current state"; no library code changed)
+
+The maintainer asked to be taken through the open questions of the plan (§12) and of the review (§4 of
+`architecture_review_2026-12-07.md`). They are taken in seven rounds (the plan's "Current state" has the
+table); each round's rulings go to the plan's §0 and §12, to the step they change, and to the tables' last
+columns. Staged, not committed.
+
+* **Round 1, how the work is organized.** Q35: yes, Phase FD after review pass 1 and before F2, with a review
+  of its changes at its end. Q33: yes to both, Phase FR as written and its readers also read refractor-muses'
+  usage. Q32: (b), every public function in the installed headers whose non-const arguments are results.
+  Q25: a last commit in the old `rt_interface_generation` repository pointing to framework, **at the end**:
+  the old repository is maintained until all the 2.0 changes are merged to `master`; the step is outside the
+  plan and follows it (a reminder at the end of the plan's §5, in "Current state" and in §0). Added by the
+  session as a consequence, not ruled on: until then a commit made in the old repository is brought into
+  framework's copy with `git subtree pull` (F1 step 2a), and Q32's list is counted again after F1 step 2b's
+  deletions.
+* **Checked before round 2** (grep on refractor-muses' source and on framework, for the delete candidates):
+  no reference in refractor-muses to the Connor classes, the GSL solvers, `MaxLikelihood`, `xgas` and the
+  other `AbsorberAbsco` reporting methods, the C++ OSS classes, `AsciiTableFile`, `GenericObjectMap`,
+  `FdForwardModel`, `AtmosphereLegacy`, framework's executor and output modules. Three corrections recorded:
+  the `Ils` setter `high_res_extension` has one caller there (`tests/refwrapper_lite/simulation.py:396`; the
+  review's DR4 row had none); `connor_solver_map` has a `.i` and a Python creator (the triage table's B7 said
+  no `.i`); refractor-muses' live code uses no framework solver at all, `NLLSSolverLM` being in its
+  `omi/config` only (the triage table's D2).
+* **From geocal's session, the same afternoon:** its review of its own plan is committed (geocal `48ffc157f`);
+  what applies to framework is §10 of its `code_quality_followup_lessons_for_framework.md`. Not read yet; a
+  row in the plan's "Current state" says what it is said to hold and that it is read before round 5.
+* **Round 2, as far as ruled on 2026-12-07** (item by item; the tables' last columns have each):
+  `h5diff_git_wrap` and `compare_hdf` deleted, a `textconv` summary driver in their place (tried in a scratch
+  repository by a sonnet sub-agent, the key diff repeated by the lead); `create_solar_tables.py` replaced by a
+  program that takes band ranges, with an entry point and a test (tried on a scratch copy by a sonnet
+  sub-agent: five patches, 6.8 s; bugs 23 and 24 found); `SolarAbsorptionGfitFile`, `Level1bCache`,
+  `Level1bScaleRadiance`, `MerraAerosol`, the four initial guess classes, `AbsorberAbsco`'s reporting methods
+  kept; **the Connor solver, the GSL solvers and the whole solver framework kept** (DR2, DR3, DR19: leave);
+  **a `Heritage` directory** for kept-but-unused code (`lib/Heritage`, the `heritage` Python subpackage,
+  `rf.heritage` under nanobind; `lib/Lua` stays): plan §0, F1 step 2c, F5 step 5a. Open in round 2: the C++
+  OSS classes (the maintainer is reading them), and the block (DR4, the first part of DR5, DR6, the first
+  half of DR7, DR9, `atmosphere_legacy`, B6, the rest of B9, the dead `support/utils` scripts).
+* **The maintainer, the same day:** use sub-agents to keep the main session's token use down, sonnet or opus
+  as fits.
+* **Round 2, continued (2026-12-07):** the C++ OSS classes kept and to be made testable against
+  refractor-muses' `liboss` (triage D1 has the comparison and the F0 step); DR4 item by item, each described
+  and checked by a sonnet sub-agent: `spectral_domain_type_preference` deleted with a fix (an empty band's
+  `SpectralDomain` gets the instrument's unit), the `Dispersion` alias deleted, both `high_res_extension`
+  setters deleted with a units argument on `IdentityIls`. Open in DR4: `band_name`, `NoiseModel`,
+  `Level1bInfo`, `LRadRtFixedStokesCoefficient`, `rt_driver_compare`/`_scenario`.
+* **Round 2, the checks of DR5, DR6, DR9 and triage B5, B6, B9, E** (two sonnet sub-agents, 2026-12-07; each
+  item described, its users searched in framework, its Lua and Python, and refractor-muses). Confirmed without
+  a user: `state_used()`, `reset_timer`, `AtmosphereStandard`'s `rh` and `constant`, the `Ils`/`Instrument`
+  observer chain (and nothing is stale when the dispersion changes: no class caches the grid), the
+  `NamedSpectrum` vector notification, `fp_type_index.h` (its twin in `swig_rules/lib` is the one used),
+  `fd_forward_model`, `Perturbation`. Tests only: `OpticalPropertiesWrtInput`, `AtmosphereLegacy` (four test
+  files, not three), `fstream_compress`, `closest_point.h`, `ascii_table_file` (the three xsec tests read
+  their expected data with it). **Not as claimed:** `generic_object_map` holds the eight `.bin.gz` fixtures
+  (`SerializedConfigurationFixture` reads a `GenericObjectMap`; about 36 test files) and can't go; the two
+  unused `*_wrt_state_vector` functions are the subject of two long finite-difference tests; `rh` and
+  `constant` are constructor arguments at 8 test sites, the creator, 4 active Lua calls and 2 refractor-muses
+  sites; `np_to_array_ad` has a second, broken user (bug 26); `apply_instrument_units` has an unreferenced
+  creator; `hdf_constant` is a stub that returns -1 for every value; `BadSampleNoiseModel` has nothing to do
+  with `Perturbation`. Bugs 25 and 26 found. The four dead `support/utils` scripts are installed
+  (`CMakeLists.txt:311`) and fail at import: deleted by the maintainer's ruling.
+* **Round 2, the check of DR7** (a sonnet sub-agent, 2026-12-07). The executor stack, `output/`, `plot.py`,
+  `safe_matplotlib_import.py` and the three `bin/` programs have no user in refractor-muses, the tests or the
+  supplement (confirmed). **Not as the review said:** all of them load on `import refractor.framework`
+  (`__init__.py:22-24` star-imports `executor` and `output`, whose `__init__` files glob their directories), so
+  matplotlib, pyplot and netCDF4 are imported and the matplotlib backend is switched at package import;
+  `from refractor.framework import creator` works only because `configuration_interface.py` imports it;
+  `write_optical_properties.py` is broken too (`progressbar`, the old import path); `executor/config.py` is
+  live (the fixture generators use it). Creators: 139 classes (134 concrete); the fixtures and example
+  configurations need 74 with base classes (the review: 63), refractor-muses' `omi/config` 56, 20 of them
+  only it; 46 referenced by nothing (the list is in the sub-agent's report, kept in this session only: redo
+  the count with a script in `script/` when the row is carried out). Seven `rf.` names in the creators don't
+  exist (bug 20's four, bug 26, and `rf.OssRetrievalFlags`, `rf.OssForwardModel` without an OSS build).
+* **Round 2 closed (2026-12-07).** The last rulings: DR9 (the Stokes vector notification kept with a test; the
+  `Ils`/`Instrument` chain decided with DR24); DR5 (`state_used`, `reset_timer` deleted; `rh`, `constant` kept;
+  two items deferred to DR15 and DR16; `AtmosphereLegacy` deleted at the end of FD, as the oracle until then);
+  DR7's first half (the executor, `configuration_interface.py`, `output/` and `run_rf_config.py` kept in
+  `heritage` with an end-to-end test; `testing.py`, `plot.py`, `safe_matplotlib_import.py`,
+  `construct_config_diagram.py`, `write_optical_properties.py` deleted; nothing of it loaded at package
+  import); `FdForwardModel` kept with a test, the `Perturbation` family deleted; `hdf_constant` deleted (a
+  stub), `ApplyInstrumentUnits` kept with a test; DR6 (three deletions, `closest_point.h` kept,
+  `ascii_table_file` to test support, `generic_object_map` stays); **all Ruby leftovers go** (the list is in
+  the review's DR6 row). Each ruling is in the last column of the review's table or of the triage table. Not
+  yet carried into the plan's steps (F1 step 2b's list, FT's test list, F0's OSS step): done when the sitting
+  ends, from the two tables.
+
+## 2026-12-07: the FT2 sitting, round 3 (interfaces): the checks before the rulings
+
+Two opus sub-agents, read-only, one for DR11 to DR14 and Q38, one for DR15 to DR18 and DR20. Their reports
+are in the session only; what a later step needs is here.
+
+* **DR15 to DR18, DR20 (atmosphere), checked 2026-12-07:**
+  * `RtAtmosphere`: 11 pure and 7 defaulted virtuals, no director (a Python atmosphere is impossible today),
+    implementers `AtmosphereStandard` and `AtmosphereLegacy` only. Through the base: `spurr_rt.cc`,
+    `l_rad_rt.cc`, `radiant_driver.cc` call the three `*_wrt_rt` functions and `intermediate_jacobian`; nobody
+    calls `optical_properties` or `column_optical_depth` through the base (LSI, PCA, Raman, Fluorescence,
+    Chapman hold or cast to `AtmosphereStandard`). In `AtmosphereStandard` the `*_wrt_rt` route calls
+    `fill_cache` and then the same `OpticalPropertiesWrtRt` object, so it constructs the same thing and costs
+    three more map lookups and one deep copy into `total_od_cache` per new wavenumber. So DR15 adds no cost per
+    wavenumber (read, not timed). The one refractor-muses call
+    (`old_py_retrieve_wrapper/muses_py_forward_model.py:1026`) is on an `AtmosphereStandard`: no change there
+    if the functions move to that class and are not deleted. `RtAtmosphere` and `AtmosphereStandard` archives
+    don't change.
+  * **The stale-cache suspicion of the review's §5 is real by reading, not reproduced:**
+    `optical_depth_wrt_rt` returns a `total_od_cache` hit without `fill_cache`, the only place that notices a
+    change of sensor, and `SpurrRt` asks for the optical depth first (`spurr_rt.cc:146,209`);
+    `column_od_cache` has the same flaw and ignores `spec_index`. A bug fix that doesn't need DR15.
+  * `OpticalProperties`: seven classes, every step virtual inheritance; `Lsi` and `Pca` differ in 81 of 335
+    lines; three members of `ImpBase` are serialized and never set; eight accessors have no caller outside
+    the family. The "four copies of the chain rule" (`spurr_rt.cc:302-306`, `l_rad_rt.cc:431-434`,
+    `radiant_driver.cc:218-224`, `rt_atmosphere.cc:57-148`) index the Jacobian three different ways, so one
+    helper needs a layout argument. **No stored archive holds an `OpticalProperties`** (the review's "archives
+    change" is wrong).
+  * `Absorber`: `total_air_number_density_layer` has one C++ caller (`raman_sioris.cc:266`) and refractor-muses'
+    legacy subclass overrides it for that; `gas_number_density_layer` is used by `output/atmosphere.py` and by
+    refractor-muses (`muses_optical_depth.py:78,98,135`). Every `AbsorberAbsco` construction passes `Absco`
+    objects; the typed vector needs a new SWIG vector template and Lua registration.
+  * `AtmosphereStandard`: six C++ constructors, four Lua, six creator branches; the full constructor already
+    accepts null aerosol, ground and surface temperature (`initialize()` checks only absorber, pressure,
+    temperature, altitudes). Both refractor-muses calls use the 8-positional form, whose order differs from
+    the full one. Not checked: whether luabind passes `nil` as a null pointer.
+  * `Aerosol`: of the four casts the review listed, the new function removes only the LSI and PCA ones; the
+    other two are in `attach_children_to_sv` (test callers only) and need other accessors.
+* **DR11 to DR14, Q38 (forward model, RT, instrument), checked 2026-12-07:**
+  * `RadiativeTransfer`: 5 pure virtuals, no director. Through a base pointer, non-test code calls only
+    `reflectance` (`standard_forward_model.cc:75`, `director/oss_forward_model.py:59`, refractor-muses
+    `irk_forward_model.py:341`); every `stokes*` and `number_stokes` call is on a more derived type.
+    refractor-muses' two Python RTs raise `NotImplementedError` in `stokes` and `stokes_and_jacobian`
+    (`muses_radiative_transfer_vlidort.py:246-260`, `_oss.py:233-245`) and define neither count; neither is
+    attached to a state vector. `reflectance_ptr` exists because SWIG can't return a `Spectrum` by value
+    from a director, so **it can't go before F5**. The change is about 12 files and 5 `.i` (the review: 6
+    and 2). Every Lua `*_create` returns a `shared_ptr<RadiativeTransfer>`, so OCO-style C++ that wants
+    Stokes from it would cast (OCO not checked).
+  * What `reflectance()` returns: sr^-1 reflectance for the solar RTs; the same label with thermal emission on
+    (bug 27); a transmittance from `ChapmanBoaRT`; a radiance in W/(cm^2 sr cm^-1) from refractor-muses' OSS
+    RT, whose docstring says so. A rename touches about 60 lines in framework (45 of them in 7 test files)
+    and 3 in refractor-muses.
+  * `ForwardModelSpectralGrid` (bug 22): **latent, not live**. No C++ code receives the Python grid (the one
+    hand-off, `apply_spectrum_corrections`, is commented out of `OSSForwardModel.radiance`), so "it fixes
+    tropomi's OSS grid" doesn't hold. Going virtual changes internal dispatch too (`high_resolution_grid`
+    calls `low_resolution_grid`; `interpolate_spectrum` calls `high_resolution_interpolated_grid`).
+  * `setup_grid()`: from 2015, when the grid was cached and could depend on the state vector; since
+    `637b1cb8` (2015) the grid is recomputed on every call, so the reason is gone. Called from Lua
+    (`config_common.lua:327`), two creators, six tests and the OMI fixture script; refractor-muses has 8
+    calls and 5 Python definitions. A constructor-built grid goes stale only through the three pointer
+    setters of `StandardForwardModel`, which nothing calls. The Python `OSSForwardModel` loads its training
+    data in `setup_grid`.
+  * `SampleGrid`: `sample_grid()` has no caller but is the function implementers override
+    (`SampleGridSpectralDomain`, the Python `SpectralFitSampleGrid._v_sample_grid`); the cheapest form makes
+    `pixel_grid` the pure one (2 C++ and 1 Python implementer, 4 `.i`, no call site). `IlsFastApply` from
+    `IlsImpBase` saves four trivial members and would add the observer edge DR24 looks at.
+  * `jpl_master` is fully merged; James McDuffie's work of 2026-11-30 to 12-03 (multi-view, thermal) is inside
+    `SpurrRt` and the drivers and touches none of these base classes.
+  * Bugs 27 and 28 found.
+* **Round 3 ruled (2026-12-07):** "yes to all your recommendations", after both checks. The rulings are in
+  the review's table, rows DR11 to DR18 and DR20 (DR19 was ruled with DR2), and Q38 in the plan's §12. In
+  short: DR11, DR12, DR13 (with a no-op `setup_grid()` for one release), DR14 (the name only), DR15 (moving
+  the functions to `AtmosphereStandard`), DR16 (the smaller version), DR18: do; DR17: two parts in FD, two at
+  F5; DR20: leave; `reflectance` keeps its name. Phase FD's steps FD4 and FD5 are rewritten from these when
+  the sitting ends.
+
+## 2026-12-07: the FT2 sitting, round 4 (state vector): the checks before the rulings
+
+* **DR21 to DR23, checked 2026-12-07** (an opus sub-agent, read-only; its report is in the session only):
+  * Layout today: `notify_add` sets `pstart = Sv.observer_claimed_size()` and advances the counter by `plen`
+    (`sub_state_vector_observer.h:59-65`); the counter has a public setter bound to Python
+    (`state_vector.h:129`, `state_vector.i:42`). A component never attached keeps its constructor values with
+    no derivative and nothing notices. Attaching pushes nothing: derivatives arrive with the next
+    `update_state`, which also overwrites the values. `remove_observer` doesn't lower the counter; its
+    `keep_state_when_removed_` flag is sticky and has no user.
+  * refractor-muses places each object by saving the counter, writing `pstart` into it, attaching, and
+    restoring it (`muses/current_state.py:664-670`; a second copy in
+    `muses_py_fm/current_state_uip.py:561,610-616`), and sets the total size first
+    (`current_state.py:700-701`): **the total can include elements no object consumes, so an explicit size
+    stays**. `add_fm_state_vector_if_needed` has 27 call sites. The five `update_state(state)` lines:
+    `cost_function_creator.py:156`, `refractor_fm_object_creator.py:1064`,
+    `muses_oss_fm_object_creator.py:482,650,743`. `fm_sv.add_observer(atm)` attaches the atmosphere, which
+    holds no state but turns on its cross-channel cache in `notify_add`.
+  * Framework's creators attach in sorted dictionary order and build the initial guess and covariance in the
+    same order; the Lua full tests' expected layout comes from attach order.
+  * `blocks()` can be computed from the observers (each has `pstart`, `plen`), with no registry and no
+    archive change.
+  * The "everything reachable is attached or fixed" check: `subobject_list()` is on about 37 classes and has
+    holes (the ILS and dispersion aren't reachable, refractor-muses' Python forward models don't implement
+    it, observations aren't under the forward models); refractor-muses leaves holders unattached every step
+    on purpose (elements not retrieved in that step), so do framework's excluded components and the
+    children of `SubStateVectorProxy`. Both would fail the check today unless they mark such objects.
+  * `StateMapping`: of nine implementations only `StateMappingAtIndexes` keeps state between calls
+    (`mutable full_state`; `mapped_state` writes into it and returns an alias). A hazard, no live bug: the
+    one path that would go wrong (`MaxAPosterioriSqrtConstraint`'s constructor calling
+    `retrieval_state(zeros)` on one) has no user. The full change (an `x0` member in `SubStateVectorArray`)
+    changes the archive of every state-holding class, not one. refractor-muses: one subclass
+    (`state_mapping_update_array.py`), eight wrappings in `retrieval_array.py`, three classmethods patched
+    onto `StateMappingBasisMatrix` (`:186,207,234`), the mapping kind tested by name in six places.
+  * `SubStateVectorArray2`: differs from `SubStateVectorArray` in the observable base only; one
+    instantiation (`ObservationSvImpBase`); the merge is 5 files, the Python name and archive key can stay.
+* **DR24, DR25 and Q36, checked 2026-12-07** (an opus sub-agent, read-only; its report is in the session only):
+  * Notification: `notify_update_do` calls the typed observers and then the cache-invalidation list
+    (`observer.h:264-277`), and `AtmosphereStandard::invalidate_cache()` re-notifies its own observers, so a
+    cache edge can run code too. About 25 of 40 `notify_update` overrides ignore their argument.
+    **Duplicate edges, all in `AtmosphereStandard`:** absorber (`.cc:239` and `:240`), aerosol (`:255`,
+    `:256`), and pressure (`:258`, `:243`; the review missed it); the RT observers are notified twice per
+    change. Hand-written stale flags: seven, not four (also `AbsorberAbsco::cache_tau_gas_stale`,
+    `AerosolOptical::cache_is_stale`, the `*_spec_index_cache = -1` of `SpurrRt`, `LRadRt`, `RadiantDriver`).
+  * Eager handlers: `twostream_driver.cc:673`, `first_order_driver.cc:43`, the multi-scatter driver (`:99`)
+    and `pca_rt.cc:83` read `number_layer()` and `ground()->spurr_brdf_type()` inside the notification, and
+    the atmosphere is attached before its children in the fixtures and in Lua, so they read a pressure not
+    yet updated. No wrong number found: the pressure's own notification repairs it afterwards, **and with
+    `AbsorberXSec` only the duplicate cache edge does, so the duplicates can't be dropped before the eager
+    reads move.** Bugs 29 and 30 found.
+  * The `SampleGrid` to `Ils` to `Instrument` chain: only forwards, nothing caches at its end, no Python
+    observer. `Observable<Ils>` and `Observable<Instrument>` can go; `Observable<SampleGrid>` and
+    `Observable<InstrumentCorrection>` stay while the mixin stays (`SubStateVectorArray` calls
+    `Observable<Base>::notify_update_do`).
+  * Observable with no observer anywhere: `Instrument`, `StokesCoefficient`, `Pcloud`, `ScaleCloud`,
+    `SurfaceTemperature`, `SpectrumEffect`, `Observation`, `GenericState`, `RadiativeTransferRetrievable`,
+    `CloudFraction`. refractor-muses has no typed component observer and already uses the cache channel
+    (`muses_refractive_index.py:22-25`, `muses_altitude_pge.py:59-61`).
+  * The mixin, counted: 20 direct derivations of `SubStateVectorArray<...>`, **53 C++ classes** transitively,
+    17 instantiations, `init()` in 33 files (the review: about 40); C++ constructors are real and call
+    `init()`, so the two phases show mainly to Python subclasses. **refractor-muses has 9 direct Python
+    subclasses, not 6** (`CloudExtState`, `EmisState`, `MusesObservation`, the two RTs, `MusesRaman`, three in
+    `old_py_retrieve_wrapper`) and about 16 indirect ones. The interfaces are `StateVectorObserver`s for
+    `sv.add_observer(*pressure)` through the interface (13 Lua overloads), not because of the mixin.
+  * The nanobind risk: the rules library says never to declare a virtual base as a nanobind base
+    (`cxx_python_rules/nanobind/README.md:106-108`), and its diamond sample binds with no base, so
+    `PressureSigma`, virtual at every level, would get no Python base and `isinstance(..., rf.Pressure)`
+    would be false. **Not sampled anywhere:** the skeleton's `SubStateLike<Base> : public Base` is
+    non-virtual (`sub_state_sample.h:66`), so it shows the template director, not framework's shape.
+  * FD0 needs `std::shared_ptr` across `Pressure`'s closure (state vector, mappings, observers, `ArrayAd`)
+    and a nanobind target in framework: scaffolding that F5 reuses and that is most of the work. A cheaper
+    first look: a skeleton sample with framework's real `virtual public Base, virtual public Observer`
+    shape, about a day.
+* **Round 4 ruled (2026-12-07):** DR24 in three steps with the `Ils`/`Instrument` chain kept and tested (the
+  maintainer: the forwarding is there so a registered class can be told the instrument changed; the check
+  had found it harmless); then "yes to your recommendations" for DR21, DR22, DR23 and DR25/Q36. In the
+  review's table and the plan's §12.
+
+## 2026-12-07: the FT2 sitting, rounds 5 to 7: the checks before the rulings
+
+Reports in the session only; what later steps need is here.
+
+* **DR26 to DR31, Q39, Q40 (an opus sub-agent; probes run on the Debug SWIG build):**
+  * Copies today: `ArrayAd` copy construction shares storage, assignment copies; `ArrayAdWithUnit` shallow
+    both; `ArrayWithUnit` deep both; `SpectralDomain` deep but `sindex_` shared; `SpectralRange` and
+    `Spectrum` copy construction shallow (defaulted), assignment deep. **Code depends on `ArrayAd`'s shallow
+    copy**: three `apply_effect` bodies write into the spectrum through a by-value copy
+    (`raman_sioris.cc:293`, `cloud_3d_effect.cc:41`, `instrument_doppler.cc:75`), and caches return `ArrayAd`
+    by value per wavenumber (`atmosphere_standard.cc:436`). So a "deep copy" rule can't include `ArrayAd`.
+    Bugs 31 and 32.
+  * `ArrayAd`'s Python `read`, `write` and `__getitem__` are `%extend` functions in `array_ad.i`, so an index
+    check there costs nothing in C++; the bug list's "in the C++ read/write" is wrong on where they are.
+  * Enums: 19 `enum` lines, one a constant (`number_base_unit`), two pairs of duplicates; `ParamIndex` values
+    are array indexes; **three of the "18 `int surface_type` signatures" take LRad's own `BrdfType`, where
+    COXMUNK is 2, not `SpurrBrdfType`, where it is 9** (`l_rad_rt.cc:307-325`). refractor-muses: 28 lines in
+    13 files.
+  * Names: `int spec_index` 107 and `int Spec_index` 110 declarations in 53 headers (113 virtual) against 35
+    `int sensor_index`; none in Lua, `thirdparty/` or the generated interface files; two serialized members
+    carry the name (`empirical_orthogonal_function.cc:14`, `fluorescence_effect.cc:16`), so a scripted rename
+    pins their archive names. **SWIG already exposes keyword names** for functions that aren't overloaded
+    (4,927 named against 3,149 `*args` in the proxies; `u.is_commensurate(Units=...)` works), against the
+    plan's line 1481; no caller in framework or refractor-muses uses one, so they are still free to change.
+    About 44% of C++ parameter names are capitalized. `num_channels`: 9 declarations, 122 lines in
+    refractor-muses with 12 `_v_num_channels` overrides; an alias can't redirect a virtual call to a Python
+    override under the other name.
+  * Exceptions: one class; 463 `throw` statements and 186 `range_check` calls; Python gets a `RuntimeError`
+    whose message is 28 to 36 lines with the backtrace. **refractor-muses catches no framework exception.**
+    The backtrace out of the message is already planned (F1 step 6 takes the skeleton's `Exception`); only
+    the subclasses and their mapping are open. geocal's §10: its review recommends reopening its exception
+    and keyword-name decisions "before either library freezes its API", with classes that derive from
+    `RuntimeError`; the mapping is `register_exceptions` in `cxx_python_rules_nb.h`.
+  * Operators today (run): `Unit / 2.0`, `2.0 / Unit`, `Unit ** 0.5`, `DoubleWithUnit * 2`, `-d`, `abs`, `<`,
+    `float`, `2.0 / AutoDerivativeDouble` fail; `DoubleWithUnit == ` is identity though C++ has `operator==`;
+    `AutoDerivativeDouble ==` compares the value only. `np_to_array_ad` converts an object array of
+    `AutoDerivative`, a different job from an `ArrayAd(value, jacobian)` factory (refractor-muses' 37 calls
+    are the latter form).
+* **Round 6, the items that depend on James McDuffie (an opus sub-agent):**
+  * Multi-view: finished for its scope (LIDORT, VLIDORT, 2stream; tested at driver, RT and Python level;
+    `doc/vlidort_multi_view.md`); single view and multi-view are two parallel sets of driver functions and
+    two pairs of `SpurrRt` bodies; thermal emission throws in a multi-view call (doublet mode). **The
+    review's reason for DR37 is wrong: refractor-muses never calls multi-view; its IRK runs on its Python
+    OSS RT**, which is thermal, so multi-view wouldn't serve it.
+  * Of the rulings, DR15 touches his newest code (`spurr_rt.cc:394-398, 441-446`) and DR1 his
+    `GroundRossLi::clone` (`ground_ross_li.h:97`, `.cc:126-131`, tests `ground_ross_li_test.cc:68-78`,
+    `python/test/ground_ross_li_test.py:62-63`); the others don't touch files he changed since October.
+  * `omi/config` in refractor-muses: 13 files, nothing imports it, every commit there is the maintainer's
+    (it arrived by a repository merge, 2024-01-04); two unmarked tests use it, and
+    `tests/unit/raman_effect_test.py` is a real check of `RamanSiorisEffect` against MUSES Ring output.
+    refractor-muses has its own `osp_reader.py` and `gmao_reader.py`; the plan's note on a `QV` slice bug
+    there is stale (`gmao_reader.py:87`).
+  * Creators, recounted: 149 classes, 4 of them helpers; 82 used by framework's configurations and tests, 57
+    by `omi/config`, 15 only by it; **44 unreferenced, and every one wraps a C++ class that exists and was
+    kept**. `GroundRossLi`'s creator is used (a direct import in its Python test). Six need a fix (the four
+    misspelt mapping names, `LsiRt`, `AtmosphereDictCreator`).
+  * `rt_driver_compare`/`_scenario` would not compile (four errors by reading) and are superseded by
+    `thermal_jacobian_check.h` and the consistency and multi-view tests of 2026-10 and 2026-11.
+* **DR10, DR32 to DR36, Q37 (an opus sub-agent; probes run on the Debug SWIG build):**
+  * Directors: **51** in 46 `.i` files. By an AST scan of Python subclasses (chains followed): 19 used by
+    refractor-muses, 4 only by framework's Python (`ForwardModelSpectralGrid`, `SampleGridImpBase`,
+    `SpectrumEffectImpBase`, `Observer<IterativeSolver>`), 5 only by framework's tests or examples
+    (`DirectorExample`, `LuaCallback`, `Observation`, `PressureImpBase`, `IlsImpBase`), **23 by nobody**
+    (`Absorber`, `AbsorberVmrImpBase`, `AerosolExtinctionImpBase`, `AerosolPropertyImpBase`, `GasAbsorption`,
+    `Pressure`, `TemperatureImpBase`, `XSecTable`, `XSecTableImpBase`, `GenericObjectWithCloudHandling`,
+    `Ils`, `IlsFunction`, `Instrument`, `InstrumentCorrection`, `SubStateVectorArray<InstrumentCorrection>`,
+    `Level1b`, `SampleGrid`, `StateVectorObserver`, `Observer<NamedSpectrum>`, the vector `NamedSpectrum`
+    observer, `OutputDouble`, `OutputBlitz1d`, `OutputBlitz2d`). Wrong in the review: `StokesCoefficientImpBase`
+    is not a director; `Absco` is subclassed (refractor-muses' test support). `Ground`, `Rayleigh` and
+    `SolarModel` are not directors today. The three hard binding shapes are all used by refractor-muses, so
+    they are built whatever the rule. One trampoline is about 4 lines per virtual plus a test (geocal has 9;
+    its §10 asks for a minimal Python subclass of each, printed and pickled).
+  * Constructors: no keyword argument works today on a constructor; defaults work by position; bug 33. The
+    options struct would break 3 refractor-muses call sites (`refractor_fm_object_creator.py:939-940,
+    990-992`, `tests/refwrapper_lite/simulation.py:344-345`), not 5. The flag names differ per class
+    (`do_solar_sources`, `do_solar`).
+  * Properties: 1,364 `%python_attribute*` uses in 178 `.i` files. `spectral_fit.py:13-14` is a correct
+    comment, not an instance; the live instance is bug 34. The check must cover only trampoline-dispatched
+    `_v_` names (`director/oss_forward_model.py:50` defines a non-virtual property under the plain name, and
+    tropomi uses that class). `sub_state_identifier`: refractor-muses defines it under the plain name in two
+    classes and a test; SWIG doesn't dispatch it at all today, so how nanobind binds it decides whether the
+    check breaks them.
+  * Namespace: 887 names on the Debug build, no `__all__`, no `__version__`; import takes 0.76 s and loads
+    1,318 modules (matplotlib, scipy, netCDF4, PIL, jsonpickle, sqlite3). refractor-muses reaches, beyond
+    the bound classes: `rf.cross_section_filenames`, `rf.cross_section_file_conversion_factors`, `rf.director`
+    (live code); `rf.write_shelve`, `rf.load_config_module`, `find_config_function`, `process_config`,
+    `refractor.framework.test` (tests); `creator`, `refractor_config`, `read_shelve`, `strategy_list`,
+    `MusesUipSimConfig` (`omi/config`). `__all__` alone breaks nothing; dropping the star imports removes
+    these unless re-exported.
+  * Stubs: refractor-muses' stub package is 347 files made by `stubgen` and hand-fixed on 2026-10-01, already
+    stale (14 modules missing, 2 that no longer exist). geocal generates its stubs at build time.
+  * Shelves: the sqlite path is used only by `swig_shelve_test.py`, the json path by nobody, and no
+    `extra_python_init.py` exists in either repository. geocal's §10: ECOSTRESS and EMIT rely on that file,
+    so it is decided per library.
+  * geocal's §10 also lists defects in the shared rules library, none checked in framework's copy: `None`
+    inside a list argument, a member returned by value reaching Python as a view, a writable view from a
+    `const vector<shared_ptr>&` getter, an unbound trampoline override name, an `int*`/`double*` output
+    buffer bound directly, a Blitz member shared between copies. For F5's rehearsal.
+* **Round 7, the triage rows not yet ruled (a sonnet sub-agent; nothing built or run):** the corrections are
+  in the triage table's section H (B3, B4, B10, A4, A8, A9, A11 to A14, C6, C11, D7, D8). Confirmed as they
+  stand: B2 (`RadiantDriver` is constructed nowhere), A1 to A3, A5 to A7, A10, A17, D5, C1 to C3, C7 to C9,
+  section F (175 test files on disk; four never built, four built on a condition). **Bug 14 closed as not a
+  bug**; bug 35 holds the three cases that really check nothing. The unnumbered questions: no typemap for
+  `blitz::Array<std::string, N>` (11 bound declarations, ten of them the output argument of
+  `state_vector_name_sub`; Python gets an opaque object) and none for `Array<AutoDerivative<double>, N>`
+  (rank 1 a proxy class; ranks 1 to 4 only as arguments of four `ArrayAd` constructors); 53 classes with
+  more than one base in the `.i` files (the plan: 52); `sizeof(AutoDerivative<double>)` is 72 bytes, 8 of
+  them the vtable pointer and 56 the Blitz gradient (by `gdb ptype` on the library), and no timing baseline
+  says what share of a run is `AutoDerivative` arithmetic.
+* **How geocal uses `mkinit`, looked at for DR34 at the maintainer's request (a sonnet sub-agent, 2026-12-07):**
+  geocal's `python/geocal/__init__.py` has a hand-written head (`__private__`, `__ignore__`, then
+  `from geocal_cxx import *` first so Python modules can replace C++ names), the generated block between
+  `# <AUTOGEN_INIT>` and `# </AUTOGEN_INIT>` (explicit `from .module import (names)` lists taken from each
+  module's `__all__`; no `__all__` of its own), and a hand-written tail (modules with an empty `__all__`,
+  star imports of the modules whose `__all__` grows with an optional package, one function re-imported
+  because a module of the same name hides it). Command (`python/Makefile:27-43`):
+  `mkinit . --nomods --relative --noall -w`, then `ruff format`; `--noall` because the compiled module's star
+  import sits beside the block. Run by hand (`make update-init`), the file committed; `make init-check`
+  (`mkinit --dry | ruff format - | diff`) is a step of `check_all.sh`, and `python/tests/unit/init_test.py`
+  has six tests (up to date, every module imported, every `__all__` name exported, a C++ function not
+  hidden, no module or standard-library name in a star import). `mkinit` is on PyPI only
+  (`[pypi-dependencies]`, with `ubelt`). 71 of geocal's modules have `__all__`. **geocal did not fix import
+  cost** (`import geocal` still loads matplotlib; its review of 2026-12-07 lists it as open). refractor-muses
+  runs `mkinit . -w --black --nomods --relative` per package directory, with a generated `__all__`, no
+  check and no test. **Framework: 58 `.py` files, 2 with `__all__`**; nine `__init__.py`, three of them the
+  same glob-and-`exec` loop (top level, `executor/`, `output/`).
+* **How geocal handled shelves, looked at for DR36 at the maintainer's request (an opus sub-agent,
+  2026-12-07):** geocal's `python/geocal/cxx_shelve.py` (202 lines) handles `.xml`, `.bin`, their `.gz`
+  forms and `.json`; any other name is a `ValueError` (`.xml.gz` used to be misread as a sqlite name).
+  **sqlite: removed** (deprecated `0d8974c71`, removed `0533d810b`, 2026-11-17), a `file:key` name raises with
+  how to convert. **json: kept and hardened** (`keys=True`, list-like bound classes that were written empty,
+  atomic write). **`extra_python_init.py`: kept, always run**, now in the current directory; its review
+  finding PY23 is open (`exec` inside a function uses the wrong namespace and runs on every read).
+  **`chdir`: gone** (`a9d7d06e6`): a per-thread archive base directory set by `read_file`
+  (`serialize_function.cc:487-489`) and a write directory with `archive_save_path`; classes that reopen a
+  file on load hold an `ArchivePath`; a pickle made with no write directory stores absolute names. Writes
+  go through a temporary file and a rename; a missing or damaged file gets one message; the XML end tag is
+  checked first (a missing one used to end the process). Directors in archives keep the class name
+  `SwigDirector_<Name>`, and `serialize_shared_ptr.h` keeps `boost::shared_ptr`'s archive format, so old
+  archives load. The maintainer ruled for geocal (2026-11-29) that archives are trusted input: no checks in
+  `load`. **The skeleton is behind geocal** (last synced 2026-11-21: the write directory, the end-tag check
+  and a NUL padding fix are in geocal only), and the shared `cxx_shelve.py.sample` still has the sqlite
+  shelf and a `chdir`. Framework today: `swig_shelve.py` has `os.chdir` and the C++ side has `DirChange`
+  (`swig_rules/lib/serialize_function.cc:150-175,374,395`); `HdfFile`, `AbscoHdf`, `AbscoAer` and
+  `SolarAbsorptionTable` reopen files on load, and the fixtures store names with `${abscodir}` and
+  `${abs_top_srcdir}`, not names relative to the archive; refractor-muses uses `read_shelve` once and
+  `write_shelve` once.
+* **Round 5 ruled (2026-12-07):** the first half "yes to your recommendations" (DR26 to DR31, Q39, Q40); then
+  item by item: DR10 (the maintainer asked how else a Python class is told of a state vector change and how
+  else an `ImpBase` family could be extended: for `Temperature`, `AerosolExtinction` and `AerosolProperty`
+  not at all, so the rule became "every `ImpBase`", with three new ones; `Observer<NamedSpectrum>` deleted),
+  DR34 (`mkinit` as geocal, `__all__` in every module, nothing heavy at import), DR32, DR36 (eight answers:
+  the init file opt-in as an extension route, the path class copied from geocal, the skeleton to be brought
+  up to geocal later), DR35, DR33. Each is in the review's table.
+* **Round 6 ruled (2026-12-07):** DR37 left; DR8: the MUSES files deleted from framework **and `omi/config`
+  removed from refractor-muses** (the maintainer's ruling; the session's recommendation had been to move
+  them there as test support); the creators kept under one rule; `rt_driver_compare` and `rt_driver_scenario`
+  deleted. The list for James McDuffie is `james_mcduffie_list_2026-12-07.md` (twelve things to tell, six to
+  ask), written for the maintainer to send. A consequence noted there and in the review's DR8 row:
+  refractor-muses' Raman check against MUSES Ring output is built on `omi/config`.
+* **Round 7 ruled (2026-12-07):** "yes to all the recommendations"; in the triage table's last column. B4
+  had no recommendation, was asked again, and is deleted (the triage table). With that the sitting's seven rounds are through. **Not done
+  yet: carrying the rulings from the two tables into the plan's steps** (§0's row, F0's bug and OSS steps,
+  FT's test list, F1 steps 2b and 2c, Phase FD's steps, F5 step 5a, §9, §12's Q34, Q41 and Q5).
+
+* **The rulings carried into the plan's steps, and checked (2026-12-07).** An opus sub-agent rewrote the
+  steps from the two tables (about 85 edits; the plan went from 4,176 to about 4,850 lines; only the plan was
+  touched), and reported where the sources disagreed. A second opus sub-agent, which wrote none of it,
+  checked about 90 rulings against the plan and read the whole diff: no ruling reversed; F1 step 2b's list
+  matches the deletions exactly; Phase FD and F5 match the rulings. It found a rule stated more widely than
+  the maintainer had put it ("unused but kept goes to `Heritage`": narrowed to what he named), a count (13
+  classes get no trampoline; the lead had said 12 of a list of 13), a ruling's alternative dropped (DR18's
+  argument order), two places that disagreed on when the Python 2 operator names go (F1 step 2b), names
+  listed as contract names though `omi/config` is removed, and stale sentences from before the sitting; all
+  corrected by the lead the same day, with the status of bugs 14, 16, 20, 24, 25, 26 and 28 brought in line
+  with the rulings. **The last rulings, after the pass:** `MerraAerosol`, the old Connor solver's creator,
+  and the four initial guess classes with `L2FpConfiguration` move to `Heritage`; for the last the test
+  fixtures first store the initial guess, a priori and covariance as plain arrays (F1 step 2c). The
+  handoff to the session that continues FT is `ft_handoff_2026-12-07.md`.
