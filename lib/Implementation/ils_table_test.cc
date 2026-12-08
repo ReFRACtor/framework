@@ -1,5 +1,6 @@
 #include "ils_table.h"
 #include "unit_test_support.h"
+#include "derivative_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -110,4 +111,113 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_MATRIX_CLOSE(response.jacobian()(Range::all(), 1),
                            (response2.value() - response.value()) / epsilon * 0.1);
 }
+// Origin: plan FT4, triage D5 (refractor-muses constructs IlsTable).
+// The table given as arrays, with and without interpolation in
+// wavenumber, against values worked out from the table, and the
+// derivative with respect to the center against finite differences.
+namespace {
+// Two table wavenumbers, 1000 and 1010. At each, a triangle of
+// half width 1 (1000) or 2 (1010) in delta lambda, peak 1.
+template<class T> T triangle_table(bool Interp)
+{
+  Array<double, 1> wn(2);
+  Array<double, 2> dl(2, 5), resp(2, 5);
+  wn = 1000, 1010;
+  dl = -1, -0.5, 0, 0.5, 1,
+       -2, -1, 0, 1, 2;
+  resp = 0, 0.5, 1, 0.5, 0,
+         0, 0.5, 1, 0.5, 0;
+  return T(wn, dl, resp, "Band 1", "b1", Interp);
+}
+
+double tri(double X, double Half)
+{ return std::max(0.0, 1 - std::abs(X) / Half); }
+}
+
+BOOST_AUTO_TEST_CASE(arrays)
+{
+  IlsTableLinear ils = triangle_table<IlsTableLinear>(false);
+  BOOST_CHECK_EQUAL(ils.band_name(), "Band 1");
+  BOOST_CHECK_EQUAL(ils.hdf_band_name(), "b1");
+  BOOST_CHECK_EQUAL(ils.wavenumber().rows(), 2);
+  BOOST_CHECK_EQUAL(ils.delta_lambda().cols(), 5);
+  BOOST_CHECK_CLOSE(ils.response()(1, 3), 0.5, 1e-12);
+  BOOST_CHECK(ils.print_to_string().find("Interpolate wavenumber: false") !=
+              std::string::npos);
+  BOOST_CHECK(ils.print_to_string().find("Hdf file") == std::string::npos);
+  // A center of 1005 uses the table at 1000 (the last at or below it).
+  // (Outside its delta lambda range a table is extrapolated linearly,
+  // OUT_OF_RANGE_EXTRAPOLATE, so the points stay inside it.)
+  Array<double, 1> off(5);
+  off = -0.8, -0.4, 0.0, 0.3, 0.9;
+  for(double c : {1005.0, 999.0, 1012.0}) {
+    ArrayAd<double, 1> r;
+    Array<double, 1> wn(off + c);
+    ils.ils(AutoDerivative<double>(c), wn, r);
+    // Below the first table wavenumber the first table is used too.
+    double half = (c >= 1010 ? 2 : 1);
+    for(int i = 0; i < wn.rows(); ++i)
+      BOOST_CHECK_CLOSE(r.value()(i) + 1, tri(wn(i) - c, half) + 1, 1e-10);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(interpolate_wavenumber)
+{
+  IlsTableLinear ils = triangle_table<IlsTableLinear>(true);
+  BOOST_CHECK(ils.print_to_string().find("Interpolate wavenumber: true") !=
+              std::string::npos);
+  Array<double, 1> wn(4);
+  wn = 1006.7, 1007.2, 1007.5, 1008.3;
+  // At 1007.5, 75% of the way from 1000 to 1010.
+  double c = 1007.5;
+  ArrayAd<double, 1> r;
+  ils.ils(AutoDerivative<double>(c), wn, r);
+  for(int i = 0; i < wn.rows(); ++i)
+    BOOST_CHECK_CLOSE(r.value()(i) + 1, 0.25 * tri(wn(i) - c, 1) +
+                      0.75 * tri(wn(i) - c, 2) + 1, 1e-10);
+  // Past the last table wavenumber there is nothing to interpolate to.
+  Array<double, 1> wn2(wn + 3.5);
+  ils.ils(AutoDerivative<double>(1011.0), wn2, r);
+  for(int i = 0; i < wn2.rows(); ++i)
+    BOOST_CHECK_CLOSE(r.value()(i) + 1, tri(wn2(i) - 1011.0, 2) + 1, 1e-10);
+  // The derivative with respect to the center, through both the shift
+  // and the interpolation weight, at points away from the corners.
+  for(int i = 0; i < wn.rows(); ++i)
+    check_derivative([&](const std::vector<AutoDerivative<double> >& X) {
+        ArrayAd<double, 1> rr;
+        ils.ils(X[0], wn, rr);
+        // A copy: rr(i) refers into rr, gone when the lambda returns.
+        return AutoDerivative<double>(rr(i)); }, {1007.45}, 1e-6, 1e-6,
+      "IlsTable, interpolated");
+}
+
+BOOST_AUTO_TEST_CASE(arrays_serialization)
+{
+  if(!have_serialize_supported())
+    return;
+  auto ils = boost::make_shared<IlsTableLinear>
+    (triangle_table<IlsTableLinear>(true));
+  auto r = serialize_read_string<IlsTableLinear>(serialize_write_string(ils));
+  BOOST_CHECK_MATRIX_CLOSE(r->response(), ils->response());
+  BOOST_CHECK_MATRIX_CLOSE(r->delta_lambda(), ils->delta_lambda());
+  Array<double, 1> wn(2);
+  wn = 1006.6, 1007.8;
+  ArrayAd<double, 1> a, b;
+  ils->ils(AutoDerivative<double>(1007.5), wn, a);
+  r->ils(AutoDerivative<double>(1007.5), wn, b);
+  BOOST_CHECK_MATRIX_CLOSE(a.value(), b.value());
+  BOOST_CHECK(r->print_to_string().find("Interpolate wavenumber: true") !=
+              std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(hdf_print)
+{
+  HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
+  IlsTableLinear ils(hf, 0, "A-Band", "o2");
+  BOOST_CHECK(ils.print_to_string().find("ils_linear_table.h5") !=
+              std::string::npos);
+  BOOST_CHECK(ils.print_to_string().find("Instrument/ILS") !=
+              std::string::npos);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -4,6 +4,9 @@
 #include "serialized_configuration_fixture.h"
 
 #include "connor_cost_function.h"
+#include "connor_solver.h"
+#include "connor_convergence.h"
+#include "model_measure_test_double.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -72,6 +75,97 @@ BOOST_AUTO_TEST_CASE(serialization)
   boost::shared_ptr<ConnorCostFunction> fm_cost_func_read = serialize_read_string<ConnorCostFunction>(serial_str);
 
   check_cost_func(fm_cost_func_read, config_state_vector, test_data_dir());
+}
+
+// Origin: plan FT4, triage A10. ConnorCostFunction on a small linear
+// problem (the test doubles of model_measure_test_double.h), fast, so
+// it runs without the long switch the configuration cases need:
+//   y = A x + b, A = [1 2; 0 1; 3 -1], b = [0.5 -1 2],
+//   measured [5 1.5 2] with uncertainty [0.5 1 2].
+namespace {
+class ConnorSmallProblem {
+public:
+  ConnorSmallProblem()
+    : sv(boost::make_shared<StateVector>()),
+      state(boost::make_shared<TestModelState>(2)),
+      a(3, 2), b(3), q(3), wn(3), y(3), unc(3)
+  {
+    sv->add_observer(*state);
+    a = 1, 2,
+        0, 1,
+        3, -1;
+    b = 0.5, -1, 2;
+    q = 0;
+    wn = 1000, 1001, 1002;
+    y = 5, 1.5, 2;
+    unc = 0.5, 1, 2;
+    // The model in W/m^2/sr/cm^-1, the measurement in W/cm^2/sr/cm^-1:
+    // the cost function converts.
+    Array<double, 2> am(a * 1e4);
+    Array<double, 1> bm(b * 1e4);
+    fm = boost::make_shared<TestLinearForwardModel>
+      (state, am, bm, q, wn, Unit("W / m^2 / sr / cm^-1"));
+    obs = boost::make_shared<TestObservation>(y, unc, wn);
+  }
+  boost::shared_ptr<StateVector> sv;
+  boost::shared_ptr<TestModelState> state;
+  Array<double, 2> a;
+  Array<double, 1> b, q, wn, y, unc;
+  boost::shared_ptr<TestLinearForwardModel> fm;
+  boost::shared_ptr<TestObservation> obs;
+};
+}
+
+BOOST_FIXTURE_TEST_CASE(small_linear_problem, GlobalFixture)
+{
+  ConnorSmallProblem p;
+  ConnorCostFunction cf(p.sv, p.fm, p.obs);
+  BOOST_CHECK(cf.observation() == p.obs);
+  BOOST_CHECK_EQUAL(cf.print_to_string(), "ConnorCostFunction");
+  Array<double, 1> x(2), r, se;
+  Array<double, 2> k;
+  x = 1, 2;
+  cf.cost_function(x, r, se, k);
+  // The state vector was updated.
+  BOOST_CHECK_MATRIX_CLOSE(p.sv->state(), x);
+  Array<double, 1> rexpect(3), seexpect(3);
+  rexpect = 0.5, -0.5, 1;
+  seexpect = 0.25, 1, 4;
+  BOOST_CHECK_MATRIX_CLOSE(r, rexpect);
+  BOOST_CHECK_MATRIX_CLOSE(se, seexpect);
+  BOOST_CHECK_MATRIX_CLOSE(k, p.a);
+}
+
+BOOST_FIXTURE_TEST_CASE(small_linear_problem_solved, GlobalFixture)
+{
+  // ConnorSolver with ConnorCostFunction gives the maximum a posteriori
+  // solution (closed form, numpy; see connor_solver_test.cc).
+  ConnorSmallProblem p;
+  auto cf = boost::make_shared<ConnorCostFunction>(p.sv, p.fm, p.obs);
+  ConnorSolver cs(cf, boost::make_shared<ConnorConvergence>(p.fm, 1e-6, 10,
+                                                            4, 1.0));
+  Array<double, 1> xa(2);
+  Array<double, 2> sa(2, 2);
+  xa = 0.5, 1.5;
+  sa = 4, 2,
+       2, 5;
+  BOOST_CHECK(cs.solve(xa, xa, sa));
+  Array<double, 1> xexpect(2);
+  xexpect = 0.5916849548890516, 1.976956839795172;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cs.x_solution(), xexpect, 1e-10);
+  BOOST_CHECK_EQUAL(cs.outcome_flag(), (int) FitStatistic::CONVERGE_ALL_BAND_OK);
+}
+
+BOOST_FIXTURE_TEST_CASE(no_uncertainty, GlobalFixture)
+{
+  ConnorSmallProblem p;
+  auto obs = boost::make_shared<TestObservation>(p.y, Array<double, 1>(),
+                                                 p.wn);
+  ConnorCostFunction cf(p.sv, p.fm, obs);
+  Array<double, 1> x(2), r, se;
+  Array<double, 2> k;
+  x = 1, 2;
+  BOOST_CHECK_THROW(cf.cost_function(x, r, se, k), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

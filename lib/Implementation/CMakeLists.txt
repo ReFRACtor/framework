@@ -194,8 +194,11 @@ set(TEST_SOURCES
     level_1b_average_test.cc
     level_1b_cache_test.cc
     level_1b_scale_radiance_test.cc
+    max_a_posteriori_sqrt_constraint_test.cc
+    max_a_posteriori_standard_test.cc
     merra_aerosol_test.cc
     met_data_fixture.cc
+    model_measure_standard_test.cc
     nlls_max_a_posteriori_test.cc
     nlls_max_likelihood_test.cc
     nlls_solver_gsl_sm_bard_test.cc
@@ -215,6 +218,7 @@ set(TEST_SOURCES
     optical_properties_test.cc
     output_hdf_iteration_test.cc
     output_hdf_test.cc
+    pcloud_direct_test.cc
     planck_test.cc
     pressure_sigma_test.cc
     pressure_with_cloud_handling_test.cc
@@ -228,6 +232,7 @@ set(TEST_SOURCES
     refractive_index_test.cc
     relative_humidity_test.cc
     sample_grid_spectral_domain_test.cc
+    scale_cloud_direct_test.cc
     serialize_all_instances.cc
     serialize_all_instances_fixture.cc
     serialize_all_instances_implementation.cc
@@ -252,6 +257,7 @@ set(TEST_SOURCES
     standard_forward_model_test.cc
     stokes_coefficient_constant_test.cc
     stokes_coefficient_fraction_test.cc
+    surface_temperature_direct_test.cc
     temperature_level_offset_test.cc
     temperature_level_test.cc
     temperature_met_test.cc

@@ -1,6 +1,9 @@
 #include "connor_solver.h"
 #include "chisq_convergence.h"
+#include "connor_convergence.h"
+#include "model_measure_test_double.h"
 #include "unit_test_support.h"
+#include <cstdio>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -235,6 +238,333 @@ BOOST_AUTO_TEST_CASE(nondiagonal_cov)
                        "expected/connor_solver/connor_nondiagonal_cov.txt", dx, 
                        kt_se_m1_k);
   BOOST_CHECK_CLOSE(dx(10), 1.80693604E-05, 1e-2);
+}
+
+// Origin: plan FT4, triage A10. The cases below use small problems
+// with known answers, so the solution, its covariance and the
+// convergence and divergence paths of solve() are checked against
+// values that don't come from the solver.
+
+namespace {
+// Linear: residual A x + b - y, with
+//   A = [1 2; 0 1; 3 -1], b = [0.5 -1 2], y = [5 1.5 2],
+//   Se = [0.25 1 4], xa = [0.5 1.5], Sa = [4 2; 2 5].
+// The maximum a posteriori solution is (numpy, closed form)
+//   x = xa + (A^T Se^-1 A + Sa^-1)^-1 A^T Se^-1 (y - b - A xa)
+//     = [0.5916849548890516 1.976956839795172],
+// its covariance [17.5 -7.125; -7.125 6.5625] / 64.078125 (worked by
+// hand in max_a_posteriori_standard_test.cc).
+class LinearCost : public CostFunction {
+public:
+  LinearCost() : a(3, 2), b(3), y(3), se(3)
+  {
+    a = 1, 2,
+        0, 1,
+        3, -1;
+    b = 0.5, -1, 2;
+    y = 5, 1.5, 2;
+    se = 0.25, 1, 4;
+  }
+  virtual void cost_function(const Array<double, 1>& X,
+                             Array<double, 1>& Residual,
+                             Array<double, 1>& Se,
+                             Array<double, 2>& Jacobian) const
+  {
+    firstIndex i1; secondIndex i2;
+    ++ncall;
+    Residual.resize(3);
+    Residual = sum(a(i1, i2) * X(i2), i2) + b - y;
+    Se.resize(3);
+    Se = se;
+    Jacobian.resize(3, 2);
+    Jacobian = a;
+  }
+  virtual void print(std::ostream& Os) const { Os << "LinearCost"; }
+  Array<double, 2> a;
+  Array<double, 1> b, y, se;
+  mutable int ncall = 0;
+};
+
+// Strongly nonlinear in one variable: residual
+// [exp(x) - 1, 2 (exp(x) - 1)], Se = [0.01 0.01]. A Gauss-Newton step
+// from x = -3 goes to x = 16, where the cost is far larger, so the
+// solver has to throw steps away and raise gamma.
+class ExpCost : public CostFunction {
+public:
+  virtual void cost_function(const Array<double, 1>& X,
+                             Array<double, 1>& Residual,
+                             Array<double, 1>& Se,
+                             Array<double, 2>& Jacobian) const
+  {
+    double e = exp(X(0));
+    Residual.resize(2);
+    Residual = e - 1, 2 * (e - 1);
+    Se.resize(2);
+    Se = 0.01;
+    Jacobian.resize(2, 1);
+    Jacobian = e, 2 * e;
+  }
+  virtual void print(std::ostream& Os) const { Os << "ExpCost"; }
+};
+
+class CountIteration : public Observer<ConnorSolver> {
+public:
+  virtual void notify_update(const ConnorSolver&) { ++n; }
+  int n = 0;
+};
+
+// ConnorConvergence needs a forward model only for the band layout of
+// the residual in evaluate_quality.
+boost::shared_ptr<ConvergenceCheck> connor_conv(int Npix, double Threshold,
+                                                int Max_iteration,
+                                                int Max_divergence,
+                                                double Max_chisq)
+{
+  Array<double, 2> a(Npix, 1);
+  Array<double, 1> b(Npix), wn(Npix);
+  a = 0;
+  b = 0;
+  wn = tensor::i + 1.0;
+  auto fm = boost::make_shared<TestLinearForwardModel>
+    (boost::make_shared<TestModelState>(1), a, b, b, wn);
+  return boost::make_shared<ConnorConvergence>(fm, Threshold, Max_iteration,
+                                               Max_divergence, Max_chisq);
+}
+
+void linear_apriori(Array<double, 1>& Xa, Array<double, 2>& Sa)
+{
+  Xa.resize(2);
+  Sa.resize(2, 2);
+  Xa = 0.5, 1.5;
+  Sa = 4, 2,
+       2, 5;
+}
+}
+
+BOOST_AUTO_TEST_CASE(linear_known_answer)
+{
+  auto cf = boost::make_shared<LinearCost>();
+  ConnorSolver cs(cf, connor_conv(3, 1e-6, 10, 4, 1.0));
+  CountIteration cnt;
+  cs.add_observer(cnt);
+  Array<double, 1> xa, ig(2);
+  Array<double, 2> sa;
+  linear_apriori(xa, sa);
+  ig = -3, 7;
+  BOOST_CHECK(cs.solve(ig, xa, sa));
+  Array<double, 1> xexpect(2);
+  xexpect = 0.5916849548890516, 1.976956839795172;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cs.x_solution(), xexpect, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cs.x_solution_zero_unused(), xexpect, 1e-10);
+  BOOST_CHECK_EQUAL(cs.x_solution_size(), 2);
+  // One Gauss-Newton step solves a linear problem; the next sees a step
+  // of 0 and stops.
+  BOOST_CHECK_EQUAL(cs.number_iteration(), 2);
+  BOOST_CHECK_EQUAL(cs.number_divergent(), 0);
+  BOOST_CHECK_EQUAL(cnt.n, 2);
+  BOOST_CHECK_EQUAL(cf->ncall, 2);
+  BOOST_CHECK(cs.fit_statistic().fit_succeeded);
+  BOOST_CHECK_EQUAL(cs.outcome_flag(), (int) FitStatistic::CONVERGE_ALL_BAND_OK);
+  Array<double, 2> spost(2, 2);
+  spost = 17.5, -7.125,
+          -7.125, 6.5625;
+  spost /= 64.078125;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cs.aposteriori_covariance(), spost, 1e-12);
+  Array<double, 1> unc(2);
+  unc = sqrt(spost(0, 0)), sqrt(spost(1, 1));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cs.x_solution_uncertainty(), unc, 1e-12);
+  // Averaging kernel S_post K^T Se^-1 K (numpy).
+  Array<double, 2> ak(2, 2);
+  ak = 0.9007559131919046, 0.06193611314313624,
+       0.0475493782004389, 0.960497439648866;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cs.averaging_kernel(), ak, 1e-12);
+  BOOST_CHECK_MATRIX_CLOSE(cs.x_apriori(), xa);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cs.apriori_covariance(), sa, 1e-12);
+  Array<double, 1> sig(2);
+  sig = 2, sqrt(5.0);
+  BOOST_CHECK_MATRIX_CLOSE(cs.x_apriori_uncertainty(), sig);
+  // Scaled by sigma_ap: Sa / (sigma sigma^T), inverted.
+  Array<double, 2> sas(2, 2);
+  sas = 1, 2 / (2 * sqrt(5.0)),
+        2 / (2 * sqrt(5.0)), 1;
+  double det = 1 - sas(0, 1) * sas(0, 1);
+  Array<double, 2> sas_inv(2, 2);
+  sas_inv = 1 / det, -sas(0, 1) / det,
+            -sas(0, 1) / det, 1 / det;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cs.apriori_covariance_inv_norm(), sas_inv,
+                               1e-12);
+  BOOST_CHECK_MATRIX_CLOSE(cs.jacobian(), cf->a);
+  BOOST_CHECK_MATRIX_CLOSE(cs.residual_covariance_diagonal(), cf->se);
+  Array<double, 1> rexpect(3);
+  rexpect = 0.5916849548890516 + 2 * 1.976956839795172 + 0.5 - 5,
+            1.976956839795172 - 1 - 1.5,
+            3 * 0.5916849548890516 - 1.976956839795172 + 2 - 2;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cs.residual(), rexpect, 1e-10);
+  // The last step was (nearly) 0.
+  BOOST_CHECK(max(abs(cs.x_update())) < 1e-10);
+  BOOST_CHECK(cs.cost_function() == cf);
+  BOOST_CHECK_EQUAL(cs.print_to_string(), "ConnorSolver");
+  cs.remove_observer(cnt);
+}
+
+BOOST_AUTO_TEST_CASE(band_not_ok)
+{
+  // The chisq per band at the solution is 0.0974 (numpy): with a
+  // maximum of 0.05 the fit converges but the band isn't OK.
+  ConnorSolver cs(boost::make_shared<LinearCost>(),
+                  connor_conv(3, 1e-6, 10, 4, 0.05));
+  Array<double, 1> xa, ig(2);
+  Array<double, 2> sa;
+  linear_apriori(xa, sa);
+  ig = xa;
+  BOOST_CHECK(cs.solve(ig, xa, sa));
+  BOOST_CHECK_EQUAL(cs.outcome_flag(),
+                    (int) FitStatistic::CONVERGE_NOT_ALL_BAND_OK);
+}
+
+BOOST_AUTO_TEST_CASE(exceed_max_iteration)
+{
+  // A threshold of 0 is never reached. (A third iteration would see no
+  // decrease of the cost at the solution and count divergent steps.)
+  ConnorSolver cs(boost::make_shared<LinearCost>(),
+                  connor_conv(3, 0.0, 2, 4, 1.0));
+  Array<double, 1> xa, ig(2);
+  Array<double, 2> sa;
+  linear_apriori(xa, sa);
+  ig = -3, 7;
+  BOOST_CHECK(!cs.solve(ig, xa, sa));
+  BOOST_CHECK_EQUAL(cs.number_iteration(), 2);
+  BOOST_CHECK(!cs.fit_statistic().fit_succeeded);
+  BOOST_CHECK_EQUAL(cs.outcome_flag(), (int) FitStatistic::EXCEED_MAX_ITERATION);
+  // evaluate_quality refuses a fit that didn't succeed.
+  FitStatistic fs = cs.fit_statistic();
+  BOOST_CHECK_THROW(cs.convergence_check()->evaluate_quality
+                    (fs, cs.residual(), cs.residual_covariance_diagonal()),
+                    Exception);
+}
+
+BOOST_AUTO_TEST_CASE(divergent_steps)
+{
+  ConnorSolver cs(boost::make_shared<ExpCost>(),
+                  connor_conv(2, 1e-8, 50, 20, 1.0));
+  CountIteration cnt;
+  cs.add_observer(cnt);
+  Array<double, 1> xa(1), ig(1);
+  Array<double, 2> sa(1, 1);
+  xa = 0.5;
+  sa = 100;
+  ig = -3;
+  BOOST_CHECK(cs.solve(ig, xa, sa));
+  BOOST_TEST_MESSAGE("iterations " << cs.number_iteration() << ", divergent "
+                     << cs.number_divergent() << ", gamma "
+                     << cs.gamma_last_step());
+  BOOST_CHECK(cs.number_divergent() > 0);
+  // Each step, accepted or not, notifies.
+  BOOST_CHECK_EQUAL(cnt.n, cs.number_iteration() + cs.number_divergent());
+  // At the solution the gradient of the cost
+  //   K^T Se^-1 r(x) + Sa^-1 (x - xa)
+  // is 0.
+  double x = cs.x_solution()(0);
+  double e = exp(x);
+  double grad = (e * (e - 1) + 2 * e * 2 * (e - 1)) / 0.01 + (x - xa(0)) / 100;
+  BOOST_CHECK_SMALL(grad, 1e-3);
+  BOOST_CHECK_SMALL(x, 1e-3);
+  BOOST_CHECK(x > 0);
+  cs.remove_observer(cnt);
+}
+
+BOOST_AUTO_TEST_CASE(exceed_max_divergent)
+{
+  ConnorSolver cs(boost::make_shared<ExpCost>(),
+                  connor_conv(2, 1e-8, 50, 1, 1.0));
+  Array<double, 1> xa(1), ig(1);
+  Array<double, 2> sa(1, 1);
+  xa = 0.5;
+  sa = 100;
+  ig = -3;
+  BOOST_CHECK(!cs.solve(ig, xa, sa));
+  BOOST_CHECK_EQUAL(cs.outcome_flag(), (int) FitStatistic::EXCEED_MAX_DIVERGENT);
+  BOOST_CHECK(!cs.fit_statistic().fit_succeeded);
+}
+
+BOOST_AUTO_TEST_CASE(gamma_initial)
+{
+  // A large initial gamma takes shorter steps, so more iterations, to
+  // the same answer.
+  ConnorSolver cs(boost::make_shared<LinearCost>(),
+                  connor_conv(3, 1e-10, 50, 4, 1.0), 100.0);
+  Array<double, 1> xa, ig(2);
+  Array<double, 2> sa;
+  linear_apriori(xa, sa);
+  ig = -3, 7;
+  BOOST_CHECK(cs.solve(ig, xa, sa));
+  BOOST_CHECK(cs.number_iteration() > 2);
+  Array<double, 1> xexpect(2);
+  xexpect = 0.5916849548890516, 1.976956839795172;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(cs.x_solution(), xexpect, 1e-4);
+}
+
+BOOST_AUTO_TEST_CASE(bad_size)
+{
+  ConnorSolver cs(boost::make_shared<LinearCost>(),
+                  connor_conv(3, 1e-6, 10, 4, 1.0));
+  Array<double, 1> xa, ig(3);
+  Array<double, 2> sa, sa3(3, 3);
+  linear_apriori(xa, sa);
+  ig = 0;
+  sa3 = 0;
+  BOOST_CHECK_THROW(cs.solve(ig, xa, sa), Exception);
+  BOOST_CHECK_THROW(cs.solve(xa, xa, sa3), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(state_round_trip)
+{
+  ConnorSolver cs(boost::make_shared<LinearCost>(),
+                  connor_conv(3, 1e-6, 10, 4, 1.0));
+  Array<double, 1> xa, ig(2);
+  Array<double, 2> sa;
+  linear_apriori(xa, sa);
+  ig = -3, 7;
+  cs.solve(ig, xa, sa);
+  ConnorSolver cs2(boost::make_shared<LinearCost>(),
+                   connor_conv(3, 1e-6, 10, 4, 1.0));
+  cs2.state(cs.state());
+  BOOST_CHECK_EQUAL(cs.state()->print_to_string(), "ConnorSolverState");
+  BOOST_CHECK_MATRIX_CLOSE(cs2.x_solution(), cs.x_solution());
+  BOOST_CHECK_MATRIX_CLOSE(cs2.aposteriori_covariance(),
+                           cs.aposteriori_covariance());
+  BOOST_CHECK_MATRIX_CLOSE(cs2.averaging_kernel(), cs.averaging_kernel());
+  BOOST_CHECK_EQUAL(cs2.number_iteration(), cs.number_iteration());
+  BOOST_CHECK_EQUAL(cs2.gamma_last_step(), cs.gamma_last_step());
+}
+
+BOOST_AUTO_TEST_CASE(save_test_data)
+{
+  // save_test_data writes the state at the first iteration, which
+  // test_do_inversion reads back to repeat the first step.
+  std::string fname = "connor_solver_save_test_data.txt";
+  ConnorSolver cs(boost::make_shared<LinearCost>(),
+                  connor_conv(3, 1e-6, 10, 4, 1.0));
+  cs.save_test_data(fname);
+  Array<double, 1> xa, ig(2);
+  Array<double, 2> sa;
+  linear_apriori(xa, sa);
+  ig = xa;
+  BOOST_CHECK(cs.solve(ig, xa, sa));
+  ConnorSolver cs2(boost::make_shared<LinearCost>(),
+                   connor_conv(3, 1e-6, 10, 4, 1.0));
+  Array<double, 1> dx;
+  Array<double, 2> ktk;
+  cs2.test_do_inversion(fname, dx, ktk);
+  // The first step from the a priori goes to the solution.
+  Array<double, 1> dxexpect(2);
+  dxexpect = 0.5916849548890516 - 0.5, 1.976956839795172 - 1.5;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(dx, dxexpect, 1e-9);
+  Array<double, 2> ktkexpect(2, 2);
+  ktkexpect = 6.25, 7.25,
+              7.25, 17.25;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(ktk, ktkexpect, 1e-9);
+  std::remove(fname.c_str());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

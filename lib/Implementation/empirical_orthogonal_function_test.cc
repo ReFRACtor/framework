@@ -7,6 +7,10 @@
 #include "unit_test_support.h"
 #include "serialized_configuration_fixture.h"
 #include "accumulated_timer.h"
+#include "sample_grid_spectral_domain.h"
+#include "expected_failure_support.h"
+#include <cstring>
+#include <new>
 #include <iostream>
 using namespace FullPhysics;
 using namespace blitz;
@@ -121,6 +125,225 @@ BOOST_AUTO_TEST_CASE(basic)
   jacd(Range::all(), 4) = (v3 - v0) / epsilon;
   BOOST_CHECK_MATRIX_CLOSE(jac, jacd);
 }
+// Origin: plan FT4, triage A5. The constructors other than the
+// SampleGrid one, apply_correction's units and Jacobian, the a priori
+// uncertainty scaling and the error paths. Small HDF files are written
+// here, since the test data has only the 2D table form.
+namespace {
+// A name without a comma, for the arguments of the check macros.
+typedef Array<double, 1> A1;
+const Unit rad_unit("W / cm^2 / sr / cm^-1");
+
+ArrayWithUnit<double, 1> test_waveform()
+{
+  Array<double, 1> v(6);
+  v = 1.0, -2.0, 0.5, 3.0, -1.5, 0.25;
+  return ArrayWithUnit<double, 1>(v, rad_unit);
+}
+
+// Two soundings of 6 pixels and a single waveform, as the constructors
+// that read the waveform directly expect, and two tables of
+// (wavenumber or wavelength, value) for the SampleGrid one: a 2D table in
+// nm and a 3D one (sounding, row, column) without wave units (cm^-1).
+std::string write_eof_file()
+{
+  std::string fname = "empirical_orthogonal_function_test.h5";
+  HdfFile f(fname, HdfFile::CREATE);
+  Array<double, 2> by_sounding(2, 6);
+  by_sounding(0, Range::all()) = test_waveform().value;
+  by_sounding(1, Range::all()) = test_waveform().value * 2;
+  f.write_field("Eof/EOF_1_waveform_1", by_sounding);
+  f.write_attribute("Eof/EOF_1_waveform_1/Units", "W / cm^2 / sr / cm^-1");
+  f.write_field("Eof/EOF_2_waveform_1", test_waveform().value);
+  f.write_attribute("Eof/EOF_2_waveform_1/Units", "W / cm^2 / sr / cm^-1");
+  Array<double, 2> table(3, 2);
+  // Wavelengths of 1000 to 1002 cm^-1 in nm, decreasing wavenumber.
+  table = 1e7 / 1002.0, 30,
+          1e7 / 1001.0, 20,
+          1e7 / 1000.0, 10;
+  f.write_field("Grid/EOF_1_waveform_1", table);
+  f.write_attribute("Grid/EOF_1_waveform_1/Units", "W / cm^2 / sr / cm^-1");
+  f.write_attribute("Grid/EOF_1_waveform_1/WaveUnits", "nm");
+  Array<double, 3> table3(2, 3, 2);
+  for(int i = 0; i < 3; ++i) {
+    table3(0, i, 0) = table3(1, i, 0) = 1000 + i;
+    table3(0, i, 1) = 1 + i;
+    table3(1, i, 1) = 4 + i;
+  }
+  f.write_field("Grid3/EOF_1_waveform_2", table3);
+  f.write_attribute("Grid3/EOF_1_waveform_2/Units", "W / cm^2 / sr / cm^-1");
+  return fname;
+}
+}
+
+BOOST_AUTO_TEST_CASE(apply_correction_and_jacobian)
+{
+  EmpiricalOrthogonalFunction eof(0.5, test_waveform(), 1, "Band A");
+  BOOST_CHECK_EQUAL(eof.order(), 1);
+  BOOST_CHECK_CLOSE(eof.scale(), 0.5, 1e-12);
+  BOOST_CHECK_EQUAL(eof.hdf_group_name(), "N/A");
+  BOOST_CHECK_EQUAL(eof.state_vector_name_i(0), "EOF order 1 scale factor Band A");
+  BOOST_CHECK_MATRIX_CLOSE(eof.eof().value,
+                           A1(test_waveform().value * 0.5));
+  // No state vector yet: no uncertainty.
+  BOOST_CHECK_EQUAL(eof.scale_uncertainty(), 0.0);
+  std::vector<int> plist = {1, 3, 4};
+  Array<double, 1> wn(3), rad(3);
+  wn = 1, 2, 3;
+  rad = 10, 20, 30;
+  SpectralDomain sd(wn, units::inv_cm);
+  // The radiance in W/m^2/sr/cm^-1, the waveform in W/cm^2/sr/cm^-1.
+  // (A SpectralRange shares the array it is given, so each gets a copy.)
+  SpectralRange sr(rad.copy(), Unit("W / m^2 / sr / cm^-1"));
+  eof.apply_correction(sd, plist, sr);
+  Array<double, 1> expect(3);
+  expect = 10 + 0.5 * -2.0e4, 20 + 0.5 * 3.0e4, 30 + 0.5 * -1.5e4;
+  BOOST_CHECK_MATRIX_CLOSE(sr.data(), expect);
+  // With a state vector: d/d scale is the waveform; the radiance's own
+  // Jacobian passes through.
+  StateVector sv;
+  sv.add_observer(eof);
+  Array<double, 1> x(1);
+  Array<double, 2> cov(1, 1);
+  x = 2.0;
+  cov = 0.09;
+  sv.update_state(x, cov);
+  BOOST_CHECK_CLOSE(eof.scale_uncertainty(), 0.3, 1e-10);
+  ArrayAd<double, 1> radad(rad.copy(), 1);
+  radad.jacobian() = 1.0;
+  SpectralRange sr2(radad, rad_unit);
+  eof.apply_correction(sd, plist, sr2);
+  expect = 10 + 2 * -2.0, 20 + 2 * 3.0, 30 + 2 * -1.5;
+  BOOST_CHECK_MATRIX_CLOSE(sr2.data(), expect);
+  Array<double, 2> jexpect(3, 1);
+  jexpect = 1 - 2.0, 1 + 3.0, 1 - 1.5;
+  BOOST_CHECK_MATRIX_CLOSE(sr2.data_ad().jacobian(), jexpect);
+  // A pixel past the waveform.
+  std::vector<int> bad = {1, 3, 6};
+  SpectralRange sr3(rad.copy(), rad_unit);
+  BOOST_CHECK_THROW(eof.apply_correction(sd, bad, sr3), Exception);
+  BOOST_CHECK(eof.print_to_string().find("Band A") != std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(read_waveform)
+{
+  std::string fname = write_eof_file();
+  HdfFile f(fname);
+  // Sounding dependent (2D field): the row for the sounding.
+  EmpiricalOrthogonalFunction e1(1.0, f, 0, 1, 1, "B1", "Eof");
+  BOOST_CHECK_MATRIX_CLOSE(e1.eof().value,
+                           A1(test_waveform().value * 2));
+  BOOST_CHECK_EQUAL(e1.sub_state_identifier(), "eof_1_1");
+  BOOST_CHECK(e1.print_to_string().find("Depend on sounding number: yes") !=
+              std::string::npos);
+  BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, f, 0, 2, 1, "B1", "Eof"),
+                    Exception);
+  BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, f, 0, -1, 1, "B1", "Eof"),
+                    Exception);
+  // One waveform for all soundings (1D field).
+  EmpiricalOrthogonalFunction e2(1.0, f, 0, 5, 2, "B1", "Eof");
+  BOOST_CHECK_MATRIX_CLOSE(e2.eof().value, test_waveform().value);
+  BOOST_CHECK_EQUAL(e2.eof().units.name(), rad_unit.name());
+  BOOST_CHECK(e2.print_to_string().find("Depend on sounding number: no") !=
+              std::string::npos);
+}
+
+BOOST_AUTO_TEST_CASE(scale_by_uncertainty)
+{
+  std::string fname = write_eof_file();
+  HdfFile f(fname);
+  Array<double, 1> u(6);
+  u = 1, 2, 3, 4, 5, 6;
+  ArrayWithUnit<double, 1> unc(u, rad_unit);
+  double stddev = 2.5;
+  EmpiricalOrthogonalFunction e(1.0, f, unc, 0, 0, 1, "B1", "Eof", stddev);
+  // waveform * uncertainty, scaled so its sample standard deviation is
+  // stddev.
+  Array<double, 1> w(test_waveform().value * u);
+  double sd = sqrt(sum(sqr(w - mean(w))) / (w.rows() - 1));
+  BOOST_CHECK_MATRIX_CLOSE(e.eof().value, A1(w * stddev / sd));
+  Array<double, 1> ev(e.eof().value);
+  BOOST_CHECK_CLOSE(sqrt(sum(sqr(ev - mean(ev))) / (ev.rows() - 1)), stddev,
+                    1e-10);
+  BOOST_CHECK(e.print_to_string().find("Scale to stddev") != std::string::npos);
+  // The 1D form.
+  EmpiricalOrthogonalFunction e2(1.0, f, unc, 0, 0, 2, "B1", "Eof", stddev);
+  BOOST_CHECK_MATRIX_CLOSE(e2.eof().value, A1(w * stddev / sd));
+  // Uncertainty of another size.
+  ArrayWithUnit<double, 1> unc5(Array<double, 1>(u(Range(0, 4)).copy()),
+                                rad_unit);
+  BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, f, unc5, 0, 0, 1, "B1",
+                                                "Eof", stddev), Exception);
+  BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, f, unc, 0, 3, 1, "B1",
+                                                "Eof", stddev), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(interpolate_to_sample_grid)
+{
+  std::string fname = write_eof_file();
+  HdfFile f(fname);
+  Array<double, 1> pix(4);
+  pix = 999.0, 1000.5, 1001.25, 1003.0;
+  SampleGridSpectralDomain grid(SpectralDomain(pix, units::inv_cm), "B1");
+  // Table in nm: 10, 20, 30 at 1000, 1001, 1002 cm^-1; interpolated
+  // linearly in nm, clipped outside.
+  EmpiricalOrthogonalFunction e(1.0, grid, f, 0, 0, 1, "B1", "Grid");
+  Array<double, 1> tnm(3), tv(3), expect(4);
+  tnm = 1e7 / 1002.0, 1e7 / 1001.0, 1e7 / 1000.0;
+  tv = 30, 20, 10;
+  for(int i = 0; i < 4; ++i) {
+    double x = 1e7 / pix(i);
+    if(x <= tnm(0))
+      expect(i) = tv(0);
+    else if(x >= tnm(2))
+      expect(i) = tv(2);
+    else {
+      int k = (x < tnm(1) ? 0 : 1);
+      expect(i) = tv(k) + (tv(k + 1) - tv(k)) * (x - tnm(k)) /
+        (tnm(k + 1) - tnm(k));
+    }
+  }
+  BOOST_CHECK_MATRIX_CLOSE_TOL(e.eof().value, expect, 1e-9);
+  BOOST_CHECK(e.print_to_string().find("Depend on sounding number: no") !=
+              std::string::npos);
+  // 3D table: the sounding's table, wavenumbers in cm^-1 by default.
+  EmpiricalOrthogonalFunction e3(1.0, grid, f, 1, 1, 1, "B2", "Grid3");
+  expect = 4, 4.5, 5.25, 6;
+  BOOST_CHECK_MATRIX_CLOSE(e3.eof().value, expect);
+  BOOST_CHECK_EQUAL(e3.sub_state_identifier(), "eof_1_2");
+  BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, grid, f, 1, 2, 1, "B2",
+                                                "Grid3"), Exception);
+  // No such field.
+  BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, grid, f, 4, 0, 1, "B2",
+                                                "Grid"), Exception);
+}
+
+// bug 116: the constructor from a waveform
+// (empirical_orthogonal_function.h, the first one, also what clone()
+// uses) leaves spec_index_, eof_scale_uncertainty_ and scale_to_stddev_
+// uninitialized, so sub_state_identifier() ("eof_<order>_<spec_index+1>")
+// and print() read indeterminate values, and serialization writes them.
+// Shown by building the object over memory filled with two different
+// byte patterns: the identifier follows the pattern.
+BOOST_AUTO_TEST_CASE(waveform_constructor_initializes_members,
+                     * boost::unit_test::expected_failures(1))
+{
+  std::string id[2];
+  unsigned char fill[2] = {0x00, 0x7f};
+  for(int k = 0; k < 2; ++k) {
+    alignas(EmpiricalOrthogonalFunction) unsigned char
+      buf[sizeof(EmpiricalOrthogonalFunction)];
+    std::memset(buf, fill[k], sizeof(buf));
+    auto* e = new(buf) EmpiricalOrthogonalFunction(1.0, test_waveform(), 1,
+                                                   "B1");
+    id[k] = e->sub_state_identifier();
+    e->~EmpiricalOrthogonalFunction();
+  }
+  BOOST_TEST_MESSAGE("identifiers " << id[0] << " and " << id[1]);
+  BOOST_CHECK_EQUAL(id[0], id[1]);
+  check_expected_failures(1);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 

@@ -1,5 +1,6 @@
 #include "connor_convergence.h"
 #include "serialized_configuration_fixture.h"
+#include "model_measure_test_double.h"
 #include "unit_test_support.h"
 
 using namespace FullPhysics;
@@ -132,6 +133,115 @@ BOOST_AUTO_TEST_CASE(serialization)
   boost::shared_ptr<ConnorConvergence> conv_read = serialize_read_string<ConnorConvergence>(serial_str);
 
   check_conv(conv_read);
+}
+
+// Origin: plan FT4, triage A10. The branches check_conv doesn't reach,
+// with a small forward model (only its band layout is used) so the
+// cases don't need the configuration fixture.
+using namespace blitz;
+namespace {
+boost::shared_ptr<ForwardModel> two_band_layout()
+{
+  // A forward model of 3 pixels; ConnorConvergence uses it only to
+  // split the residual into bands (stacked_pixel_range).
+  Array<double, 2> a(3, 1);
+  Array<double, 1> b(3), wn(3);
+  a = 0;
+  b = 0;
+  wn = 1, 2, 3;
+  return boost::make_shared<TestLinearForwardModel>
+    (boost::make_shared<TestModelState>(1), a, b, b, wn);
+}
+}
+
+BOOST_FIXTURE_TEST_CASE(branches, GlobalFixture)
+{
+  ConnorConvergence conv(two_band_layout(), 0.1, 3, 2, 1.4);
+  BOOST_CHECK(conv.print_to_string().find("ConnorConvergence") !=
+              std::string::npos);
+  FitStatistic fs_last, fs;
+  bool has_converged, convergence_failed, step_diverged;
+  double gamma = 0;
+  // A cost increase with gamma 0: gamma becomes 1 (not 0 * 10) and the
+  // step is thrown away.
+  fs_last.chisq_measured = 1.0;
+  fs_last.chisq_measured_fc = 0.5;
+  fs.chisq_measured = 2.0;
+  fs.number_iteration = 2;
+  fs.d_sigma_sq_scaled = 1.0;
+  conv.convergence_check(fs_last, fs, has_converged, convergence_failed,
+                         gamma, step_diverged);
+  BOOST_CHECK_EQUAL(gamma, 1.0);
+  BOOST_CHECK(step_diverged);
+  BOOST_CHECK(!convergence_failed);
+  BOOST_CHECK(!has_converged);
+  // Past the maximum number of divergent steps it gives up.
+  fs.number_divergent = 2;
+  conv.convergence_check(fs_last, fs, has_converged, convergence_failed,
+                         gamma, step_diverged);
+  BOOST_CHECK(step_diverged);
+  BOOST_CHECK(convergence_failed);
+  BOOST_CHECK_EQUAL(fs.outcome, FitStatistic::EXCEED_MAX_DIVERGENT);
+  // A decrease where none was forecast (r2 = 0) is counted as a perfect
+  // forecast (ratio 1), so gamma halves.
+  FitStatistic fs2;
+  fs_last.chisq_measured_fc = 1.0;
+  fs2.chisq_measured = 0.5;
+  fs2.number_iteration = 2;
+  fs2.d_sigma_sq_scaled = 1.0;
+  gamma = 4.0;
+  conv.convergence_check(fs_last, fs2, has_converged, convergence_failed,
+                         gamma, step_diverged);
+  BOOST_CHECK_EQUAL(gamma, 2.0);
+  BOOST_CHECK(!step_diverged);
+  BOOST_CHECK(!has_converged);
+  BOOST_CHECK(!convergence_failed);
+  // At the maximum number of iterations without converging it gives up.
+  fs2.number_iteration = 3;
+  conv.convergence_check(fs_last, fs2, has_converged, convergence_failed,
+                         gamma, step_diverged);
+  BOOST_CHECK(convergence_failed);
+  BOOST_CHECK_EQUAL(fs2.outcome, FitStatistic::EXCEED_MAX_ITERATION);
+  // A ratio between 0.25 and 0.75 leaves gamma alone.
+  FitStatistic fs3;
+  fs_last.chisq_measured_fc = 0.0;
+  fs3.chisq_measured = 0.5;    // r1 = -0.5, r2 = -1, ratio 0.5
+  fs3.number_iteration = 2;
+  fs3.d_sigma_sq_scaled = 0.01;
+  gamma = 4.0;
+  conv.convergence_check(fs_last, fs3, has_converged, convergence_failed,
+                         gamma, step_diverged);
+  BOOST_CHECK_EQUAL(gamma, 4.0);
+  BOOST_CHECK(has_converged);
+}
+
+BOOST_FIXTURE_TEST_CASE(evaluate_quality, GlobalFixture)
+{
+  ConnorConvergence conv(two_band_layout(), 0.1, 3, 2, 1.4);
+  FitStatistic fs;
+  Array<double, 1> res(3), se(3);
+  res = 1, 1, 1;
+  se = 1, 1, 1;
+  BOOST_CHECK_THROW(conv.evaluate_quality(fs, res, se), Exception);
+  fs.fit_succeeded = true;
+  // chisq per pixel 1 < 1.4
+  conv.evaluate_quality(fs, res, se);
+  BOOST_CHECK_EQUAL(fs.outcome, FitStatistic::CONVERGE_ALL_BAND_OK);
+  res = 2, 1, 1;               // (4 + 1 + 1) / 3 = 2 > 1.4
+  conv.evaluate_quality(fs, res, se);
+  BOOST_CHECK_EQUAL(fs.outcome, FitStatistic::CONVERGE_NOT_ALL_BAND_OK);
+}
+
+BOOST_FIXTURE_TEST_CASE(bad_arguments, GlobalFixture)
+{
+  BOOST_CHECK_THROW(ConnorConvergence(two_band_layout(), -0.1, 3, 2, 1.4),
+                    Exception);
+  BOOST_CHECK_THROW(ConnorConvergence(two_band_layout(), 0.1, 0, 2, 1.4),
+                    Exception);
+  BOOST_CHECK_THROW(ConnorConvergence(two_band_layout(), 0.1, 3, 0, 1.4),
+                    Exception);
+  BOOST_CHECK_THROW(ConnorConvergence(two_band_layout(), 0.1, 3, 2, -1),
+                    Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

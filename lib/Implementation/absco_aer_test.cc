@@ -222,4 +222,151 @@ BOOST_AUTO_TEST_CASE(serialization)
   }
 }
 
+// Origin: plan FT4, triage A8 (refractor-muses constructs AbscoAer).
+// The two broadener table, the read cache when it has to be reloaded,
+// the per spectrometer scale and the error paths.
+namespace {
+std::string aer_file(const std::string& Dir, const std::string& Gas)
+{ return Dir + "/aer/" + Gas + "_06200-06201_v0.0_init.nc"; }
+
+// The tables hold NaN for the pressure and temperature pairs they don't
+// cover: equal means NaN in the same places and the other values within
+// Rel of the largest.
+template<int D> boost::test_tools::assertion_result
+same_table(const Array<double, D>& A, const Array<double, D>& B,
+           double Rel = 1e-12)
+{
+  boost::test_tools::assertion_result res(false);
+  if(A.size() != B.size() || A.size() == 0) {
+    res.message() << "sizes " << A.size() << " and " << B.size();
+    return res;
+  }
+  Array<double, D> a(A.shape()), b(B.shape());
+  a = A;
+  b = B;
+  double scale = 0, diff = 0;
+  int nnan = 0;
+  for(auto i = a.begin(), j = b.begin(); i != a.end(); ++i, ++j) {
+    if(std::isnan(*i) != std::isnan(*j)) {
+      res.message() << "NaN in one and not the other at " << i.position();
+      return res;
+    }
+    if(std::isnan(*i)) {
+      ++nnan;
+      continue;
+    }
+    scale = std::max(scale, std::abs(*j));
+    diff = std::max(diff, std::abs(*i - *j));
+  }
+  if(nnan == (int) a.size() || diff > Rel * scale) {
+    res.message() << "largest difference " << diff << " of " << scale
+                  << ", " << nnan << " NaN";
+    return res;
+  }
+  return boost::test_tools::assertion_result(true);
+}
+}
+
+BOOST_AUTO_TEST_CASE(two_broadeners)
+{
+  AbscoAer f(aer_file(absco_data_dir(), "O2"));
+  BOOST_CHECK_EQUAL(f.number_broadener(), 2);
+  BOOST_CHECK_EQUAL(f.broadener_vmr_grid(1).rows(), 2);
+  BOOST_CHECK(!f.is_float());
+  // The table as stored is (wavenumber, temperature, pressure,
+  // broadener 1, broadener 2); read_double_2b gives (pressure,
+  // temperature, broadener 1, broadener 2) for one wavenumber.
+  HdfFile h(aer_file(absco_data_dir(), "O2"));
+  Array<double, 5> xs = h.read_field<double, 5>("Cross_Section");
+  for(int wi : {0, 4, 10}) {
+    Array<double, 4> r = f.read_double_2b(f.wavenumber_grid()(wi));
+    BOOST_REQUIRE_EQUAL(r.extent(firstDim), xs.extent(thirdDim));
+    BOOST_REQUIRE_EQUAL(r.extent(secondDim), xs.extent(secondDim));
+    Array<double, 4> e(xs(wi, Range::all(), Range::all(), Range::all(),
+                          Range::all()).transpose(secondDim, firstDim,
+                                                  thirdDim, fourthDim));
+    BOOST_CHECK(same_table(r, e));
+  }
+  BOOST_CHECK_THROW(f.broadener_name(2), Exception);
+}
+
+BOOST_AUTO_TEST_CASE(small_cache)
+{
+  // A cache of 2 lines is reloaded as the wavenumbers move around; the
+  // values are those of the default cache.
+  AbscoAer big(aer_file(absco_data_dir(), "H2O"));
+  AbscoAer small(aer_file(absco_data_dir(), "H2O"), 1.0, 2);
+  AbscoAer big2(aer_file(absco_data_dir(), "O2"));
+  AbscoAer small2(aer_file(absco_data_dir(), "O2"), 1.0, 2);
+  for(int wi : {0, 5, 1, 10, 9, 3}) {
+    double wn = big.wavenumber_grid()(wi);
+    BOOST_CHECK(same_table(small.read_double(wn), big.read_double(wn)));
+    BOOST_CHECK(same_table(small2.read_double_2b(wn),
+                                 big2.read_double_2b(wn)));
+  }
+  // Interpolating in wavenumber, between lines in the same cache block
+  // (the case at the end of a block is bug 118, below).
+  big.interpolation_type(AbscoAer::INTERPOLATE_WN);
+  small.interpolation_type(AbscoAer::INTERPOLATE_WN);
+  big2.interpolation_type(AbscoAer::INTERPOLATE_WN);
+  small2.interpolation_type(AbscoAer::INTERPOLATE_WN);
+  Array<double, 1> g = big.wavenumber_grid();
+  for(int wi : {0, 4, 8}) {
+    double wn = 0.3 * g(wi) + 0.7 * g(wi + 1);
+    Array<double, 3> e(0.3 * big.read_double(g(wi)) +
+                       0.7 * big.read_double(g(wi + 1)));
+    BOOST_CHECK(same_table(big.read_double(wn), e));
+    BOOST_CHECK(same_table(small.read_double(wn), e));
+    BOOST_CHECK(same_table(small2.read_double_2b(wn),
+                                 big2.read_double_2b(wn)));
+  }
+}
+
+// bug 118: with INTERPOLATE_WN, read_double, read_float,
+// read_double_2b and read_float_2b test the wrong case before reading
+// line wi+1 (absco_aer.cc, "if(wi+1 < cache_..._lbound || wi+1 >=
+// cache_..._ubound)"): when wi+1 is outside the cache they take r1 without
+// a copy and don't reload, then read line wi+1 - lbound, one past the
+// cache; when it is inside they copy and reload for nothing. A
+// wavenumber between the last line of a cache block and the next reads
+// past the cache (with the default 5000 lines, between lines 4999 and
+// 5000 of a table): a Debug build aborts on a Blitz bounds check, an
+// optimized one reads outside the array. Left out here;
+// script/bug_hunt/absco_aer_interpolate_cache_probe.cc shows it. Also
+// read_float_2b tests the double cache's bounds
+// (cache_double_lbound/ubound) to decide whether to reload the float
+// cache, so a float two broadener table is reread on every call.
+
+BOOST_AUTO_TEST_CASE(spectral_bound_scale)
+{
+  // A table scale for each of two spectrometers.
+  std::vector<DoubleWithUnit> lb = {DoubleWithUnit(6000, units::inv_cm),
+                                    DoubleWithUnit(6200.05, units::inv_cm)};
+  std::vector<DoubleWithUnit> ub = {DoubleWithUnit(6200.05, units::inv_cm),
+                                    DoubleWithUnit(6300, units::inv_cm)};
+  SpectralBound sb(lb, ub);
+  std::vector<double> scale = {1.5, 2.0};
+  AbscoAer f(aer_file(absco_data_dir(), "H2O"), sb, scale);
+  AbscoAer f1(aer_file(absco_data_dir(), "H2O"));
+  Array<double, 1> g = f.wavenumber_grid();
+  BOOST_CHECK_CLOSE(f.table_scale(g(0)), 1.5, 1e-12);
+  BOOST_CHECK_CLOSE(f.table_scale(g(10)), 2.0, 1e-12);
+  BOOST_CHECK(f.print_to_string().find("[1.5, 2]") != std::string::npos);
+  BOOST_CHECK(f1.print_to_string().find("Scale factor: 1") != std::string::npos);
+  BOOST_CHECK_EQUAL(f.file_name(), aer_file(absco_data_dir(), "H2O"));
+  BOOST_CHECK(f.have_data(g(3)));
+  BOOST_CHECK(!f.have_data(7000));
+  // A scale for each spectrometer is needed.
+  std::vector<double> scale1 = {1.5};
+  BOOST_CHECK_THROW(AbscoAer(aer_file(absco_data_dir(), "H2O"), sb, scale1), Exception);
+  // load_file again keeps the scale.
+  f.load_file(aer_file(absco_data_dir(), "CO2"));
+  BOOST_CHECK_EQUAL(f.file_name(), aer_file(absco_data_dir(), "CO2"));
+  BOOST_CHECK_CLOSE(f.table_scale(g(10)), 2.0, 1e-12);
+  double x, y;
+  f.wn_extent(g(3), x, y);
+  BOOST_CHECK(x <= g(3) && g(3) <= y);
+  BOOST_CHECK_THROW(f.wn_extent(7000.0, x, y), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

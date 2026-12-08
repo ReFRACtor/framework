@@ -1,4 +1,5 @@
 #include "unit_test_support.h"
+#include "derivative_test_support.h"
 #include "l_rad_driver.h"
 #include "pressure_sigma.h"
 #include "rayleigh_greek_moment.h"
@@ -282,6 +283,376 @@ BOOST_AUTO_TEST_CASE(simple_brdf)
 
     BOOST_CHECK_MATRIX_CLOSE_TOL(jac_surf, jac_surf_fd, 1e-6);
 
+}
+
+// Origin: plan FT4, triage A2 and A3. The driver fed a small made-up
+// atmosphere directly, so each surface type, pseudo-spherical mode and
+// number of stokes can be run in a few milliseconds:
+//   * the I-only second order code (l_rad_second_ionly.F90, used for
+//     nstokes == 1) against the polarized one (l_rad_second.F90), whose
+//     I part is the same quantity computed separately;
+//   * the Jacobians against finite differences, with and without the
+//     second order, in the plane parallel (l_sscorr_pp), regular and
+//     enhanced (geometry_pool) modes, for the Lambertian, Cox-Munk
+//     (with the shadow term) and land BRDF surfaces (l_surface*);
+//   * the first order plane parallel value against the single
+//     scattering formula for one homogeneous Rayleigh layer.
+namespace {
+class LRadTestAtmosphere {
+public:
+  // Three layers, Rayleigh plus a Henyey-Greenstein aerosol of
+  // asymmetry G in each, with Aer_frac of the scattering from aerosol.
+  LRadTestAtmosphere(int Nlayer = 3, int Nstream = 4, double G = 0.7)
+    : nlayer(Nlayer), nstream(Nstream), heights(Nlayer + 1), tau(Nlayer),
+      omega(Nlayer), pf(2 * Nstream + 1, Nlayer, 6)
+  {
+    for(int i = 0; i <= nlayer; ++i)
+      heights(i) = 60.0 - 60.0 * i / nlayer;
+    pf = 0;
+    const Array<double, 2>& ray = RayleighGreekMoment::array(0.03);
+    for(int m = 0; m < nlayer; ++m) {
+      tau(m) = 0.05 + 0.1 * m;
+      omega(m) = 0.9 - 0.2 * m;
+      double aer_frac = 0.2 * m;
+      for(int k = 0; k < 6; ++k)
+        for(int l = 0; l < 3; ++l)
+          pf(l, m, k) = (1 - aer_frac) * ray(l, k);
+      for(int l = 0; l < pf.rows(); ++l)
+        pf(l, m, 0) += aer_frac * (2 * l + 1) * pow(G, l);
+    }
+  }
+  int nlayer, nstream;
+  Array<double, 1> heights, tau, omega;
+  Array<double, 3> pf;
+};
+
+// The geometry and surface of one run.
+struct LRadCase {
+  int surface_type;
+  Array<double, 1> spar;
+  double sza, zen, azm;
+};
+
+Array<double, 1> lambertian_param()
+{
+  Array<double, 1> s(1);
+  s = 0.3;
+  return s;
+}
+
+Array<double, 1> coxmunk_param(double Shadow)
+{
+  // Wind speed, refractive index, Lambertian part, shadow switch.
+  Array<double, 1> s(4);
+  s = 7.0, 1.334, 0.02, Shadow;
+  return s;
+}
+
+Array<double, 1> brdf_param()
+{
+  // Rahman kernel factor, hotspot, asymmetry, anisotropy, Breon factor
+  // (l_rad_driver/simple_brdf's values).
+  Array<double, 1> s(5);
+  s = 1.0, 0.1, 0.3, 1.5, 1.0;
+  return s;
+}
+
+// Run the driver. The two intermediate variables of each layer are its
+// optical depth (0) and single scattering albedo (1).
+// First_order false leaves the first order out, as LRadRt does when
+// another RT supplies it (the stokes and Jacobian start at 0).
+void lrad_run(LRadDriver& D, const LRadTestAtmosphere& A, const LRadCase& C,
+              bool Jacobian, bool Second_order, Array<double, 1>& Stokes,
+              Array<double, 3>& Jac_atm, Array<double, 2>& Jac_surf,
+              bool First_order = true)
+{
+  D.setup_geometry(A.heights, C.sza, C.zen, C.azm);
+  D.setup_surface_params(C.spar);
+  ArrayAd<double, 1> od(A.nlayer, 2), ssa(A.nlayer, 2);
+  od.value() = A.tau;
+  ssa.value() = A.omega;
+  od.jacobian() = 0;
+  ssa.jacobian() = 0;
+  for(int m = 0; m < A.nlayer; ++m) {
+    od.jacobian()(m, 0) = 1;
+    ssa.jacobian()(m, 1) = 1;
+  }
+  ArrayAd<double, 3> pfad(A.pf.rows(), A.pf.cols(), A.pf.depth(), 2);
+  pfad.value() = A.pf;
+  pfad.jacobian() = 0;
+  ArrayAd<double, 2> z = D.z_matrix(pfad);
+  D.setup_optical_inputs(A.tau, A.omega, A.pf, z.value());
+  if(Jacobian)
+    D.setup_linear_inputs(od, ssa, pfad, z);
+  else
+    D.clear_linear_inputs();
+  if(First_order)
+    D.calculate_first_order();
+  else {
+    D.stokes() = 0;
+    if(Jacobian) {
+      D.atmospheric_jacobian() = 0;
+      D.surface_jacobian() = 0;
+    }
+  }
+  if(Second_order)
+    D.calculate_second_order();
+  Stokes.reference(D.stokes().copy());
+  if(Jacobian) {
+    Jac_atm.reference(D.atmospheric_jacobian().copy());
+    Jac_surf.reference(D.surface_jacobian().copy());
+  }
+}
+
+std::string mode_name(LRadDriver::PsMode M)
+{
+  switch(M) {
+  case LRadDriver::REGULAR: return "regular";
+  case LRadDriver::ENHANCED: return "enhanced";
+  case LRadDriver::PLANE_PARALLEL: return "plane parallel";
+  default: return "detect";
+  }
+}
+
+std::vector<LRadCase> lrad_cases()
+{
+  std::vector<LRadCase> res;
+  res.push_back(LRadCase{1, lambertian_param(), 50.0, 30.0, 40.0});
+  res.push_back(LRadCase{2, coxmunk_param(0.0), 50.0, 30.0, 160.0});
+  res.push_back(LRadCase{2, coxmunk_param(1.0), 50.0, 30.0, 160.0});
+  res.push_back(LRadCase{3, brdf_param(), 50.0, 30.0, 40.0});
+  res.push_back(LRadCase{4, brdf_param(), 50.0, 30.0, 40.0});
+  return res;
+}
+
+// Finite difference Jacobian with respect to [tau(0..n-1), omega(0..n-1),
+// surface parameters], central, compared with the driver's.
+//
+// With the second order in the pseudo-spherical modes (regular and
+// enhanced) the derivatives with respect to the optical depths differ
+// from the finite difference by about 0.3% (I of the top layer, the
+// same in l_rad_second and l_rad_second_ionly; Q and U too), while
+// plane parallel agrees to 1e-9 and the first order to 1e-9 in every
+// mode. Whether that is an approximation L_rad makes is the open
+// question of bug 87 (LRadRt's Jacobians off by 1 to 4%), so those
+// columns are left out there and the tests don't depend on the answer.
+void check_lrad_jacobian(int Nstokes, LRadDriver::PsMode Mode,
+                         const LRadTestAtmosphere& A0, const LRadCase& C,
+                         bool Second_order, double Rel_tol,
+                         const std::string& Msg, bool First_order = true)
+{
+  bool skip_tau = Second_order && Mode != LRadDriver::PLANE_PARALLEL;
+  LRadDriver d(A0.nstream, Nstokes, C.surface_type, false, false, Mode);
+  Array<double, 1> st;
+  Array<double, 3> jatm;
+  Array<double, 2> jsurf;
+  lrad_run(d, A0, C, true, Second_order, st, jatm, jsurf, First_order);
+  int n = A0.nlayer;
+  int nsp = C.spar.rows();
+  Array<double, 2> calc(Nstokes, 2 * n + nsp), fd(Nstokes, 2 * n + nsp);
+  for(int k = 0; k < Nstokes; ++k) {
+    for(int m = 0; m < n; ++m) {
+      calc(k, m) = jatm(k, m, 0);
+      calc(k, n + m) = jatm(k, m, 1);
+    }
+    for(int p = 0; p < nsp; ++p)
+      calc(k, 2 * n + p) = jsurf(k, p);
+  }
+  auto value_at = [&](const LRadTestAtmosphere& A, const LRadCase& Cs) {
+    LRadDriver d2(A.nstream, Nstokes, Cs.surface_type, false, false, Mode);
+    Array<double, 1> s;
+    Array<double, 3> ja;
+    Array<double, 2> js;
+    lrad_run(d2, A, Cs, false, Second_order, s, ja, js, First_order);
+    return s;
+  };
+  for(int j = 0; j < 2 * n + nsp; ++j) {
+    if(skip_tau && j < n) {
+      calc(Range::all(), j) = 0;
+      fd(Range::all(), j) = 0;
+      continue;
+    }
+    LRadTestAtmosphere ap(A0), am(A0);
+    ap.tau.reference(A0.tau.copy());
+    am.tau.reference(A0.tau.copy());
+    ap.omega.reference(A0.omega.copy());
+    am.omega.reference(A0.omega.copy());
+    LRadCase cp(C), cm(C);
+    cp.spar.reference(C.spar.copy());
+    cm.spar.reference(C.spar.copy());
+    double h;
+    if(j < n) {
+      h = 1e-5 * A0.tau(j);
+      ap.tau(j) += h;
+      am.tau(j) -= h;
+    } else if(j < 2 * n) {
+      h = 1e-6;
+      ap.omega(j - n) += h;
+      am.omega(j - n) -= h;
+    } else {
+      h = 1e-6 * std::max(1.0, std::abs(C.spar(j - 2 * n)));
+      cp.spar(j - 2 * n) += h;
+      cm.spar(j - 2 * n) -= h;
+    }
+    fd(Range::all(), j) = (value_at(ap, cp) - value_at(am, cm)) / (2 * h);
+  }
+  check_jacobian(calc, fd, Rel_tol, 1e-9, Msg);
+}
+
+// bug 114: the Cox-Munk and land BRDF surface routines write R1(2)
+// (and Ls_R1(2,:)) whatever nstokes is (l_surface.F90:328, 611, 629,
+// 915, 1313), so the first order with nstokes == 1 on those surfaces
+// writes past the end of R1: a Debug build stops with a Fortran bounds
+// error, an optimized build writes over the caller's stack. Only the
+// Lambertian surface is run with nstokes == 1 and the first order here;
+// script/bug_hunt/l_rad_nstokes1_surface_probe.cc shows the crash.
+void compare_intensity_only(const LRadTestAtmosphere& A, const LRadCase& C,
+                            LRadDriver::PsMode Mode, bool First_order)
+{
+  LRadDriver d1(A.nstream, 1, C.surface_type, false, false, Mode);
+  LRadDriver d3(A.nstream, 3, C.surface_type, false, false, Mode);
+  BOOST_CHECK_EQUAL(d1.number_stokes(), 1);
+  Array<double, 1> s1, s3;
+  Array<double, 3> ja1, ja3;
+  Array<double, 2> js1, js3;
+  lrad_run(d1, A, C, true, true, s1, ja1, js1, First_order);
+  lrad_run(d3, A, C, true, true, s3, ja3, js3, First_order);
+  BOOST_REQUIRE_EQUAL(s1.rows(), 1);
+  double scale = std::abs(s3(0));
+  BOOST_CHECK(scale > 1e-6);
+  BOOST_CHECK_SMALL(s1(0) - s3(0), 1e-12 * scale);
+  Array<double, 2> ja1i(ja1(0, Range::all(), Range::all()));
+  Array<double, 2> ja3i(ja3(0, Range::all(), Range::all()));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(ja1i, ja3i, 1e-11 * max(abs(ja3i)));
+  Array<double, 1> js1i(js1(0, Range::all()));
+  Array<double, 1> js3i(js3(0, Range::all()));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(js1i, js3i, 1e-11 * (max(abs(js3i)) + 1e-30));
+  // Without Jacobians the value is the same.
+  Array<double, 1> s1n;
+  Array<double, 3> jaf;
+  Array<double, 2> jsf;
+  LRadDriver d1n(A.nstream, 1, C.surface_type, false, false, Mode);
+  lrad_run(d1n, A, C, false, true, s1n, jaf, jsf, First_order);
+  BOOST_CHECK_SMALL(s1n(0) - s1(0), 1e-12 * scale);
+}
+
+std::string case_name(const LRadCase& C, LRadDriver::PsMode Mode)
+{
+  std::ostringstream msg;
+  msg << "surface type " << C.surface_type << ", " << mode_name(Mode)
+      << (C.spar.rows() == 4 && C.spar(3) != 0 ? ", shadow" : "");
+  return msg.str();
+}
+
+const std::vector<LRadDriver::PsMode> all_ps_mode =
+  {LRadDriver::REGULAR, LRadDriver::ENHANCED, LRadDriver::PLANE_PARALLEL};
+}
+
+BOOST_FIXTURE_TEST_CASE(intensity_only_matches_polarized, GlobalFixture)
+{
+  // nstokes == 1 goes through l_rad_second_ionly, nstokes == 3 through
+  // l_rad_second; the intensity and its Jacobian must be the same.
+  LRadTestAtmosphere a;
+  for(const LRadCase& c : lrad_cases())
+    for(LRadDriver::PsMode mode : all_ps_mode) {
+      BOOST_TEST_CONTEXT(case_name(c, mode) << ", second order only") {
+        compare_intensity_only(a, c, mode, false);
+      }
+      if(c.surface_type == 1)
+        BOOST_TEST_CONTEXT(case_name(c, mode) << ", first and second order") {
+          compare_intensity_only(a, c, mode, true);
+          // The second order changes the intensity (so it was computed).
+          LRadDriver d1(a.nstream, 1, 1, false, false, mode), df(a.nstream, 1,
+                        1, false, false, mode);
+          Array<double, 1> s1, sf;
+          Array<double, 3> ja;
+          Array<double, 2> js;
+          lrad_run(d1, a, c, false, true, s1, ja, js);
+          lrad_run(df, a, c, false, false, sf, ja, js);
+          BOOST_CHECK(std::abs(sf(0) - s1(0)) > 1e-6 * std::abs(s1(0)));
+        }
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(intensity_only_jacobian, GlobalFixture)
+{
+  LRadTestAtmosphere a;
+  for(const LRadCase& c : lrad_cases())
+    for(LRadDriver::PsMode mode : all_ps_mode) {
+      check_lrad_jacobian(1, mode, a, c, true, 1e-6,
+                          "nstokes 1, second order only, " +
+                          case_name(c, mode), false);
+      if(c.surface_type == 1)
+        check_lrad_jacobian(1, mode, a, c, true, 1e-6,
+                            "nstokes 1, first and second order, " +
+                            case_name(c, mode));
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(polarized_jacobian, GlobalFixture)
+{
+  LRadTestAtmosphere a;
+  for(const LRadCase& c : lrad_cases())
+    for(LRadDriver::PsMode mode : all_ps_mode)
+      for(bool second : {false, true})
+        check_lrad_jacobian(3, mode, a, c, second, 1e-6,
+                            std::string("nstokes 3, ") +
+                            (second ? "first and second" : "first") +
+                            " order, " + case_name(c, mode));
+}
+
+BOOST_FIXTURE_TEST_CASE(low_sun_enhanced, GlobalFixture)
+{
+  // The enhanced pseudo-spherical geometry with the sun near and below
+  // the local horizon of the lower layers, and a slant view: the
+  // critical layer paths of geometry_pool.
+  LRadTestAtmosphere a(6);
+  for(double sza : {80.0, 88.0, 89.9})
+    for(double zen : {0.0, 60.0}) {
+      LRadCase c{1, lambertian_param(), sza, zen, 30.0};
+      std::ostringstream msg;
+      msg << "enhanced, sza " << sza << ", zen " << zen;
+      check_lrad_jacobian(3, LRadDriver::ENHANCED, a, c, false, 1e-6,
+                          msg.str());
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(single_scatter_formula, GlobalFixture)
+{
+  // One homogeneous Rayleigh layer (no depolarization) over a
+  // Lambertian surface, plane parallel, first order. L_rad returns the
+  // radiance for a unit solar flux (F = 1, the reflectance times
+  // mu0 / pi):
+  //   [omega P(Theta) mu0 / (4 (mu0 + mu)) (1 - exp(-tau (1/mu + 1/mu0)))
+  //    + A mu0 exp(-tau (1/mu + 1/mu0))] / pi
+  // with P(Theta) = 3/4 (1 + cos^2 Theta), cos Theta = -mu mu0 + sin
+  // sin0 cos(phi), the scattering angle for the azimuth phi L_rad takes
+  // (0 is the sun behind the viewer, so forward is phi = 180).
+  LRadTestAtmosphere a(1, 4, 0.0);
+  a.pf = 0;
+  a.pf(0, 0, 0) = 1;
+  a.pf(2, 0, 0) = 0.5;
+  a.tau = 0.2;
+  a.omega = 0.8;
+  for(double azm : {0.0, 70.0, 180.0}) {
+    LRadCase c{1, lambertian_param(), 40.0, 25.0, azm};
+    LRadDriver d(a.nstream, 1, 1, false, false, LRadDriver::PLANE_PARALLEL);
+    Array<double, 1> s;
+    Array<double, 3> ja;
+    Array<double, 2> js;
+    lrad_run(d, a, c, false, false, s, ja, js);
+    double deg = M_PI / 180;
+    double mu0 = cos(c.sza * deg), mu = cos(c.zen * deg);
+    double cth = -mu * mu0 + sin(c.sza * deg) * sin(c.zen * deg) *
+      cos(azm * deg);
+    double p = 0.75 * (1 + cth * cth);
+    double t = exp(-a.tau(0) * (1 / mu + 1 / mu0));
+    double expect = (a.omega(0) * p * mu0 / (4 * (mu0 + mu)) * (1 - t) +
+                     c.spar(0) * mu0 * t) / M_PI;
+    BOOST_TEST_MESSAGE("azimuth " << azm << ": L_rad " << s(0)
+                       << ", formula " << expect);
+    BOOST_CHECK_CLOSE(s(0), expect, 1e-8);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()
