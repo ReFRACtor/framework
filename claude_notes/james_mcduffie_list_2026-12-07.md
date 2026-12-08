@@ -68,4 +68,4 @@ His RT work of 2026-11-30 to 12-03 (multi-view, thermal) is merged into `develop
    (`:181`), so for b1 (sign -1) the relative derivative has the wrong sign. From his VLIDORT vector work of
    2026-09-22 (`a9cd6e48` to `b2eb9bbe`). Does he agree, and does he want to fix it on `master` (it would then
    come over with the next merge)? Until then the test `derivative_all_rt/vlidort_rt` holds today's numbers as
-   an expected failure. [fixed in F0 step 9 if he has no view]
+   an expected failure. Filed as JPL issue #130 (2026-12-08). [fixed in F0 step 9 if he has no view]
