@@ -29,18 +29,20 @@ class AlbedoFromSignalLevel(Creator):
 
         albedo_val = np.zeros((self.num_channels(), self.polynomial_degree() + 1))
 
-        # Convert solar distance in meters to AU
+        # 1 AU in meters. The solar distance is converted through its
+        # units, since SolarDistanceFromL1b gives AU and other sources meters
         m_to_au = 149597870691
 
         for chan_idx in range(self.num_channels()):
-            try:
-                chan_solar_distance = solar_distance[chan_idx].value
-            except:
-                chan_solar_distance = solar_distance.value
+            if isinstance(solar_distance, rf.DoubleWithUnit):
+                chan_solar_distance = solar_distance
+            else:
+                chan_solar_distance = solar_distance[chan_idx]
+            chan_solar_distance_au = \
+                chan_solar_distance.convert(rf.Unit("m")).value / m_to_au
 
-            # Account for solar distance Fsun = Fsun0 / (solar_distance_meters/AU)^2
-            # Create SolarDopplerShiftPolynomial so we can compute solar distance
-            chan_solar_strength = solar_strength[chan_idx] / (chan_solar_distance / m_to_au)**2
+            # Account for solar distance Fsun = Fsun0 / (solar_distance/AU)^2
+            chan_solar_strength = solar_strength[chan_idx] / chan_solar_distance_au**2
          
             # Account for stokes element for I
             chan_solar_strength = chan_solar_strength * stokes_I[chan_idx]

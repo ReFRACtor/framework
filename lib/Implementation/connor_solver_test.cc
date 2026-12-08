@@ -118,6 +118,18 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_CLOSE(cs.x_solution()(4), 5.0, 1e-2);
 }
 
+// Origin: plan F0 step 6a, bug list row 38. gamma and gamma_last_step
+// were left uninitialized until solve(), so a solver serialized before
+// it ran (as the configuration fixtures are) wrote whatever was in
+// memory.
+BOOST_AUTO_TEST_CASE(gamma_before_solve)
+{
+  auto cs = boost::make_shared<ConnorSolver>
+    (boost::shared_ptr<CostFunction>(new CostFunctionTest),
+     boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence), 10.0);
+  BOOST_CHECK_EQUAL(cs->gamma_last_step(), 0.0);
+}
+
 BOOST_AUTO_TEST_CASE(rank_deficient)
 {
   ConnorSolver cs(boost::shared_ptr<CostFunction>(new 

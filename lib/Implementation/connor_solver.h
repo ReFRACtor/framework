@@ -70,6 +70,7 @@ public:
                double Gamma_initial = 0.0,
                const std::string& Save_test_data = "")
     : save_test_data_(Save_test_data), 
+      gamma(Gamma_initial), gamma_last_step_(0),
       cost_function_(Cf), convergence_check_(Conv), gamma_initial(Gamma_initial)
   { }
   virtual ~ConnorSolver() {}
