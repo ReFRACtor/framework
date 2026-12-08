@@ -1449,3 +1449,14 @@ lambdas behind known bugs or the full tables, two constructors only `clone()` ca
 4f); 7 can't be reached (an earlier check fires first, a value that can't be negative, a type that can't hold
 the bad shape). Bug 164. `ninja unit_test` 277 of 277, skips as expected; touched suites pass with both tables.
 
+## 2026-12-08: merges of `rifle` (notes) and `jpl_master` (PR #129)
+
+* `rifle` `838330a6`: the maintainer's notes that the JPL issues were filed: #130 (bug 86), #131 (bug 87), #132
+  (bug 156). Merged (`ed7c9d51`).
+* `jpl_master` at `87ebc1d9`: James McDuffie's PR #129, geometry given in the call to the Spurr RTs (LIDORT,
+  2stream, VLIDORT), RT objects without a default geometry, the spectrometer index of the calls without angles
+  checked; `doc/vlidort_multi_view.md` renamed `rt_multi_view.md`. Merged (`dd37c5f5`) without conflicts
+  (`vlidort_rt.cc` and its test auto-merged with FT's changes); `script/test_build.sh` on Debug and multiview ok
+  (C++ 280 of 280, skips as expected, pytest). `maintain_1.12` fast-forwarded to `87ebc1d9`. Bug 86 (his VLIDORT
+  b1 sign) is untouched by it.
+
