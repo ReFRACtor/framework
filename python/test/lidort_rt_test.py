@@ -1,0 +1,136 @@
+# Bad input to LidortRt and LidortRtDriver, and LIDORT given parameters
+# outside what it was built for. The limits are the build's (Lidort_Pars).
+
+import numpy as np
+import pytest
+import refractor.framework as rf
+
+from test_support import *
+from test_support.crash_support import run_python
+
+pars = rf.Lidort_Pars.instance()
+WN = 12929.94
+
+
+def make_rt(objs, nstream=8, nmoment=16, sza=None, zen=None, azm=None):
+    atm = objs.atmosphere
+    stokes = objs.rt.low_stream_radiative_transfer.stokes_coefficient
+    n = atm.number_spectrometer
+    return rf.LidortRt(atm, stokes,
+                       np.full(n, 45.0) if sza is None else sza,
+                       np.full(n, 20.0) if zen is None else zen,
+                       np.full(n, 30.0) if azm is None else azm,
+                       False, nstream, nmoment, False)
+
+
+# Origin: plan FT7: streams and moments outside 1..maxstreams and
+# 2..maxmoments_input are refused by the constructor, with the range in the message
+@require_serialize
+@pytest.mark.parametrize("ns,nm", [(0, 16), (-1, 16), (pars.maxstreams() + 1, 16), (100000, 16),
+                                   (8, 1), (8, 0), (8, -4), (8, pars.maxmoments_input() + 1), (8, 10**6)])
+def test_streams_and_moments_out_of_range(lambertian_objects, ns, nm):
+    with pytest.raises(RuntimeError, match="Out of range error"):
+        make_rt(lambertian_objects, ns, nm)
+    with pytest.raises(RuntimeError, match="Out of range error"):
+        rf.LidortRtDriver(ns, nm, False, 1, np.array([30.0]), False)
+
+
+# Origin: plan FT7: the largest numbers the build allows work
+@require_serialize
+def test_streams_and_moments_at_the_maxima(lambertian_objects):
+    rt = make_rt(lambertian_objects, pars.maxstreams(), pars.maxmoments_input())
+    assert rt.stokes_single_wn(WN, 0, None)[0] > 0
+
+
+# Origin: plan FT7: surface types that don't exist
+@pytest.mark.parametrize("surface", [99, -1])
+def test_unknown_surface_type(surface):
+    with pytest.raises(RuntimeError, match="Unhandled BRDF type index"):
+        rf.LidortRtDriver(8, 16, False, surface, np.array([30.0]), False)
+
+
+# Origin: plan FT7: angles and spectrometer arrays of another size than the
+# atmosphere's number of spectrometers
+@require_serialize
+def test_geometry_of_the_wrong_size(lambertian_objects):
+    for kw in ({"sza": np.array([45.0])}, {"zen": np.zeros(0), "sza": np.zeros(0), "azm": np.zeros(0)}):
+        with pytest.raises(RuntimeError, match="all need to be size number_spectrometer"):
+            make_rt(lambertian_objects, **kw)
+
+
+# Origin: plan FT7: angles outside 0..90 (or NaN) are refused when the RT is
+# made or run, naming the value; a spectrometer index outside the atmosphere's
+@require_serialize
+@pytest.mark.parametrize("kw", [{"sza": 100.0}, {"sza": 90.0}, {"sza": -45.0}, {"sza": np.nan}, {"zen": 200.0}])
+def test_angle_out_of_range(lambertian_objects, kw):
+    n = lambertian_objects.atmosphere.number_spectrometer
+    arg = {k: np.full(n, v) for k, v in kw.items()}
+    with pytest.raises(RuntimeError, match="Out of range error"):
+        make_rt(lambertian_objects, **arg).stokes_single_wn(WN, 0, None)
+
+
+# Origin: plan FT7
+@require_serialize
+@pytest.mark.parametrize("spec", [-1, 99])
+def test_spectrometer_index_out_of_range(lambertian_objects, spec):
+    rt = make_rt(lambertian_objects)
+    with pytest.raises(RuntimeError, match="Out of range error"):
+        rt.stokes_single_wn(WN, spec, None)
+
+
+# Origin: plan FT7: multi view calls with more geometries than the build
+# allows, with Zen and Azm of different sizes, with none
+@require_serialize
+def test_multi_view_bad_geometries(lambertian_objects):
+    rt = make_rt(lambertian_objects)
+    sza = np.array([45.0])
+    with pytest.raises(RuntimeError, match="compiled to allow at most"):
+        rt.stokes_multi_view_single_wn(WN, 0, sza, np.full(pars.max_user_streams() + 1, 20.0),
+                                       np.full(pars.max_user_streams() + 1, 30.0), None)
+    with pytest.raises(RuntimeError, match="Zen and Azm need to be the same size"):
+        rt.stokes_multi_view_single_wn(WN, 0, sza, np.full(2, 20.0), np.full(3, 30.0), None)
+    with pytest.raises(RuntimeError, match="at least one solar and one viewing"):
+        rt.stokes_multi_view_single_wn(WN, 0, sza, np.zeros(0), np.zeros(0), None)
+
+
+# Origin: plan FT7: a wavenumber that is NaN or negative: LIDORT fails and
+# the exception is raised (its reason is not in the message, bug 96)
+@require_serialize
+@pytest.mark.parametrize("wn", [float("nan"), -5.0])
+def test_bad_wavenumber_raises(lambertian_objects, wn):
+    rt = make_rt(lambertian_objects)
+    with pytest.raises(RuntimeError, match="LIDORT Error"):
+        rt.stokes_single_wn(wn, 0, None)
+
+
+# Origin: plan FT7, bug 96: when LIDORT fails, the exception says
+# only "LIDORT Error at <file>:<line>"; the reason ("Bad input: Fewer than 2N
+# Expansion coefficients with delta-M") goes to stderr only
+# (lidort_interface_masters.h:1699, the same in the VLIDORT interface)
+@require_serialize
+@pytest.mark.xfail(strict=True, reason="bug 96: the LIDORT exception carries the location, not the reason, which goes to stderr")
+def test_lidort_failure_message_has_the_reason(lambertian_objects):
+    rt = make_rt(lambertian_objects, 8, 10)
+    with pytest.raises(RuntimeError) as e:
+        rt.stokes_single_wn(WN, 0, None)
+    assert "Bad input" in str(e.value)
+
+
+# Origin: plan FT7, bug 97: LIDORT needs at least 2N moments for N
+# streams; the constructor takes 8 streams with 10, 8 or 3 moments and the
+# first calculation fails ("LIDORT Error"), instead of the constructor
+# refusing the pair (lidort_rt_driver.cc:63-64 checks each number on its own)
+@require_serialize
+@pytest.mark.xfail(strict=True, reason="bug 97: LidortRt accepts fewer moments than 2 * streams, the first calculation fails")
+@pytest.mark.parametrize("nm", [10, 8, 3])
+def test_fewer_moments_than_twice_the_streams_refused_at_construction(lambertian_objects, nm):
+    with pytest.raises(RuntimeError):
+        make_rt(lambertian_objects, 8, nm)
+
+
+# Origin: plan FT7: LidortBrdfDriver doesn't check the numbers it is given
+# either (0, a negative number and a huge one are taken), the checks are in
+# LidortRtDriver
+def test_brdf_driver_takes_any_number_of_streams():
+    for ns in (0, -1, 100000):
+        rf.LidortBrdfDriver(ns, 16)

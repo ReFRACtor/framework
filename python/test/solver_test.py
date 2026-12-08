@@ -1,4 +1,6 @@
 from test_support import *
+import numpy as np
+import pytest
 
 def test_gsl_bard():
     '''Use GSL solver to find solution solve bard problem.'''
@@ -45,3 +47,73 @@ def test_to_list():
     t = a.to_list()
     assert t[0].value == a[0].value
     
+
+
+# ---------------------------------------------------------------------------
+# Failure paths (plan FT7). None for the problem (bug 33) is in
+# none_argument_test.py.
+
+def _bard(parameters=(1.0, 1.0, 1.0)):
+    p = rf.BardNLLSProblem()
+    if parameters is not None:
+        p.parameters = list(parameters)
+    return p
+
+
+# Origin: plan FT7: parameters of the wrong size are refused naming the sizes
+@pytest.mark.parametrize("params", [[1.0, 1.0], [1.0] * 4, []])
+def test_problem_parameters_of_the_wrong_size(params):
+    p = rf.BardNLLSProblem()
+    with pytest.raises(RuntimeError, match="does not have the expected size"):
+        p.parameters = params
+
+
+# Origin: plan FT7: a problem solved before its parameters are set; a rank 2
+# array for the parameters
+def test_solve_without_parameters_and_with_a_matrix():
+    with pytest.raises(RuntimeError, match="Expected size 3 Got size 0"):
+        rf.NLLSSolverGSL(_bard(None), 100).solve()
+    with pytest.raises(TypeError):
+        _bard(None).parameters = np.zeros((3, 3))
+
+
+# Origin: plan FT7: limits that make no sense are accepted without an error
+# (a limit of zero or fewer evaluations, a negative tolerance) and the solver
+# returns early, not converged (the converged cost is 0.0041)
+@pytest.mark.parametrize("args", [(0,), (-5,), (100, -1e-5, -1e-5, -1.0)])
+def test_gsl_solver_with_meaningless_limits_does_nothing(args):
+    p = _bard()
+    start = p.cost
+    rf.NLLSSolverGSL(p, *args).solve()
+    assert p.cost < start and p.cost > 0.1
+
+
+# Origin: plan FT7: the same for the LM solver with 0 or fewer evaluations
+@pytest.mark.parametrize("n", [0, -3])
+def test_lm_solver_with_no_evaluations_does_nothing(n):
+    p = _bard()
+    start = p.cost
+    rf.NLLSSolverLM(p, n).solve()
+    assert p.cost < start and p.cost > 0.1
+
+
+# Origin: plan FT7: NaN parameters: the cost is NaN and the GSL solver
+# returns with the NaN (no error)
+def test_nan_parameters_give_nan_cost_and_gsl_returns():
+    p = _bard([np.nan] * 3)
+    assert np.isnan(p.cost)
+    rf.NLLSSolverGSL(p, 20).solve()
+    assert np.isnan(p.cost)
+
+
+# Origin: plan FT7, bug 101: NLLSSolverLM.solve() never returns when the
+# parameters are NaN or infinite, whatever the limit on the cost function
+# calls (1 here): a hang, so the case runs in a subprocess with a timeout
+@pytest.mark.xfail(strict=True, reason="bug 101: NLLSSolverLM.solve() loops forever on NaN parameters")
+def test_lm_solver_nan_parameters_terminates():
+    import subprocess
+    import sys
+    code = ("import numpy as np, refractor.framework as rf\n"
+            "p = rf.BardNLLSProblem(); p.parameters = [float('nan')] * 3\n"
+            "rf.NLLSSolverLM(p, 1).solve()\n")
+    subprocess.run([sys.executable, "-c", code], timeout=8)
