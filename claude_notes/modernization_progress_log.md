@@ -114,6 +114,13 @@ undecided, yes, no, not applicable.
 | 102 | `PressureSigma` accepts NaN for the surface pressure or a coefficient; the increasing-grid check uses `<`, false for NaN | strict xfail `pressure_sigma_test.py::test_nan_is_refused` (2) | FT7, 2026-12-07 (a sonnet sub-agent) | open (F0 step 9) | | undecided |
 | 103 | `AbsorberAbsco.optical_depth_each_layer(NaN, 0)` is all zeros (the atmosphere gives NaN for the same input) | strict xfail `absorber_absco_test.py::test_nan_wavenumber_is_not_zero` | FT7, 2026-12-07 (a sonnet sub-agent) | open (F0 step 9) | | undecided |
 | 104 | `SQLiteShelf.__del__` after a failed constructor raises "no attribute _database" (`swig_shelve.py:249`), shown as an unraisable-exception warning | none (the sqlite shelve is deleted, DR36) | FT7, 2026-12-07 (a sonnet sub-agent) | open (code deleted (DR36, F1 step 2b)) | | undecided |
+| 105 | `named_spectrum.i:72`'s `%python_export` lists `ObserverNamedSpectrum` twice and not `ObserverNamedSpectrumVector`, so `rf.ObserverNamedSpectrumVector` is missing (it is in `refractor.framework_swig.named_spectrum`). Read by the lead | strict xfail `swig_director_test.py::test_vector_observer_exported` | FT3(e,f), 2026-12-07 (a sonnet sub-agent) | open (F0 step 9 (one word) or F5) | | undecided |
+| 106 | The director of `SubStateVectorArray<InstrumentCorrection>` (`instrument_correction.i:53`) has no `%sub_state_virtual_func`: a Python subclass added to a `StateVector` ends in `RecursionError` in `notify_add`; the template isn't registered for serialization | strict xfails, the `SubStateVectorArrayInstrumentCorrection` scenario | FT3(e,f), 2026-12-07 (a sonnet sub-agent) | open (F5 (DR10)) | | undecided |
+| 107 | `vmr_grid` is virtual in `AbsorberVmr` but not declared in `AbsorberVmrImpBase`'s `.i` (`absorber_vmr_imp_base.i:37`): `vmr_grid` on a Python subclass, and `AbsorberXSec.optical_depth_each_layer` using one (`absorber_xsec.cc:127`), end in `RecursionError` | strict xfails, the `AbsorberVmrImpBase` scenario | FT3(e,f), 2026-12-07 (a sonnet sub-agent) | open (F5 (DR10); refractor-muses subclasses this base) | | undecided |
+| 108 | `ils_grating.i:21` declares a constructor with `double Ils_half_width` that `ils_grating.h:24` doesn't have: `IlsGrating(disp, fn, 20.0)` gets a half width without a unit and `apply_ils` raises "not commensurate" | strict xfail `test_ils_grating_half_width_as_number` | FT3(e,f), 2026-12-07 (a sonnet sub-agent) | open (F5) | | undecided |
+| 109 | `Observer<Instrument>`, `Observer<Ils>`, `Observer<SampleGrid>` aren't directors (`instrument.i:23`, `ils.i:21`, `sample_grid.i:27`): a Python subclass's `notify_update` is silently never called, so the kept chain (DR9, DR24) is reachable from Python only through a cache observer | strict xfails `observer_test.py::test_python_typed_observer_of_the_chain_is_called` (3) | FT3(e,f), 2026-12-07 (a sonnet sub-agent) | open (F5 (DR10's list: decide whether these get trampolines)) | | undecided |
+| 110 | `observation.i:38` has `%pickle_serialization` but no `%fp_director_serialization`: pickling a Python `Observation` subclass, or anything holding one (`NLLSMaxAPosteriori`), raises "unregistered class" | strict xfails, the `Observation` and `NLLSMaxAPosteriori` pickle tests | FT3(e,f), 2026-12-07 (a sonnet sub-agent) | open (F5) | | undecided |
+| 111 | **A crash in the observer core**: `Observable::notify_update_do` (`observer.h:264-270`; read by the lead) walks `olist` with a range-for while an observer's `notify_update` may call `remove_observer` on itself, which erases the element the loop is on: two self-removing observers on a `StateVector` segfault every time | subprocess `observer_test.py::test_observer_removes_itself_during_notification_crashes` | FT3(e,f), 2026-12-07 (a sonnet sub-agent) | open (F0 step 9 (iterate over a copy of the list)) | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1157,4 +1164,28 @@ components), an update longer than the state (the state grows), a negative sampl
 covariance, `ConnorSolver` with a negative or NaN gamma, GSL and LM with 0 or negative call limits or
 tolerances (they return unconverged), a `.bin.gz` missing its last 1 to 4 bytes (the gzip trailer) still loads,
 `LidortBrdfDriver` with 0 or negative streams.
+
+## 2026-12-07: FT3 (e), (f): every kept director, the observers
+
+A sonnet sub-agent; `python/test/swig_director_test.py`, `observer_test.py`,
+`test_support/swig_director_table.py` (parses `%feature("director")` at test time; the DR10 lists; a committed
+coverage table). 183 passed, 19 xfailed, 47 s (rerun by the lead). Bug rows 105 to 111.
+
+* **(e)** 51 directors in the `.i` files; 14 lose their trampoline under DR10 (the 13 named and
+  `ObserverNamedSpectrum`), 37 keep it; the 19 refractor-muses subclasses (found by a scan of its source) come
+  first. 36 of the 37 have a scenario: a Python subclass called from a real C++ caller (a small linear
+  retrieval through `MaxAPosterioriSqrtConstraint` and `NLLSSolverLM`; a `StandardForwardModel` on an 11-point
+  identity-ILS instrument; fixture pieces), with four generic tests each: every override called from C++, a
+  Python exception coming back through C++ as itself, pickle (28 round-trip with class and attributes; the 5
+  `Observer*` directors raise `TypeError`), kept alive by C++ after Python drops it. `GasAbsorption` has none:
+  its only C++ user, `AbsorberAbsco`, refuses anything but `Absco`.
+* **(f)** registration from Python, in constructors, in `load()` after a pickle; removal on destruction (no
+  crash); the serialized observer lists (written with its observer the link survives; a state vector written
+  alone keeps its claimed size but no observer). The two chains kept on purpose: the `NamedSpectrum` vector
+  (an observer on the fixture's `LsiRt` receives `stokes_I`, `_Q`, `_U` equal to `stokes()` and their
+  Jacobians), and `SampleGrid` to `Ils` to `Instrument` (a dispersion offset changed through the state vector
+  reaches cache observers innermost first).
+* Noticed, no test: `IlsGrating.apply_ils` with a constant `ArrayAd` aborts on a Blitz precondition; a Python
+  `IlsFunction.ils` must fill the `out` argument (returning a value aborts); after an exception from an
+  override mid-solve, rerunning the same solver gives a Jacobian shape error (not a crash).
 
