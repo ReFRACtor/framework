@@ -37,3 +37,5 @@ vlidort_rt_multi_view/plane_parallel: VLIDORT built with fewer than 5 viewing ge
 vlidort_rt_multi_view/pseudo_spherical: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
 vlidort_rt_multi_view_vector/plane_parallel: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
 vlidort_rt_multi_view_vector/pseudo_spherical: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
+? absco_coeff/basic: coeff/NO2_19840-37879_v0.0_init_new.nc not found under abscodir (the full ABSCO tables)
+? absco_coeff/serialization: coeff/NO2_19840-37879_v0.0_init_new.nc not found under abscodir (the full ABSCO tables)

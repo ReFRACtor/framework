@@ -44,6 +44,10 @@ REPS = [
     ("double", 5, rf.Lidort_Linatmos, "ts_flux_diffuse_profwf", (7, 70, 5, 4, 2)),
     ("double", 6, rf.VLidort_Linprof, "ts_profilewf", (7, 70, 2, 8, 4, 2)),
 ]
+# The shapes above are the default build's; some depend on the RT codes'
+# compile-time maxima (the multiview build has ts_vza_offsets (8, 5)), so the
+# tests use the shape the object reports in this build.
+REPS = [(t, d, c, n, tuple(getattr(c(), n)().shape)) for t, d, c, n, _ in REPS]
 DTYPE = {"bool": np.bool_, "int": np.int32, "double": np.float64}
 UNUSED = ["float(1-4) other than ArrayWithUnit_float_N", "short", "ushort", "uint", "char", "uchar", "rank 7", "rank 8"]
 IDS = [f"{t}{d}" for t, d, _, _, _ in REPS]

@@ -30,6 +30,14 @@ sets `REFRACTOR_TEST_VARIANT=multiview`, so the skip check of `ninja unit_test` 
 cases and 2 python tests that use 5 views run instead of skipping (needs the RT built from `thirdparty/`; its
 expected skips are `test/unit/expected_skips/multiview.txt`, `test_suites.py skips --config multiview`).
 
+**Testing a build: `script/test_build.sh <build name>`** (e.g. `debug`, `debug-multiview`) runs `ninja all`,
+`ninja install`, `ninja unit_test` (the C++ tests and the expected-skips check for the build's variant) and the
+python tests in a clean environment, one line per step, logs in `../framework-build/logs/test_build-<name>/`. Before
+a phase ends run it for `debug` and then `debug-multiview` (one heavy job at a time), so the multi-view paths are
+tested as routinely as the rest (plan FT9). The multiview build stays a variant, not the default: its VLIDORT
+dimensions have to match the VLIDORT library framework links, and the conda `vlidort` package refractor-muses
+uses is built with 1 view.
+
 Put local settings in `env/Makefile.local` (not committed), for instance the full size ABSCO tables the tests
 need: `ABSCO_DIR=/bigdata/smyth/absco` (default: `$MUSES_ABSCO_DIR`; empty uses the reduced tables in
 `test/unit/data/in/absco`). Other settings: `BUILD_AREA`, `ENV_DIR`, `BUILD_DIR`, `CONDA_PACKAGE_DIR`,

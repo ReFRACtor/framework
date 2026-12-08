@@ -25,3 +25,5 @@ nonuniform_lsi_rt/stokes_and_jacobian: really long test, runs with L2_FP_REALLY_
 standard_forward_model/radiance: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
 standard_forward_model/radiance_and_jacobian: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
 standard_forward_model/serialization: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
+? absco_coeff/basic: coeff/NO2_19840-37879_v0.0_init_new.nc not found under abscodir (the full ABSCO tables)
+? absco_coeff/serialization: coeff/NO2_19840-37879_v0.0_init_new.nc not found under abscodir (the full ABSCO tables)

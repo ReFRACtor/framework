@@ -25,9 +25,12 @@ order of the list above joined with "+"), accepted only if its expected file
 test/unit/expected_skips/<that name>.txt exists (write it with --write). A
 variant and variables are named the same way ("multiview+L2_FP_TIMING_CHECK").
 
-The expected files assume the full ABSCO tables (/data2/smythdata/Absco here,
-not the reduced tables of test/unit/data/in/absco) and the default RT
-dimensions (VLIDORT 1 view) except multiview*, which are built with 5.
+The expected files assume the default RT dimensions (VLIDORT 1 view) except
+multiview*, which are built with 5. A line starting with "? " is a case that
+may skip or not: one whose skip depends on the data, not the configuration
+(the full ABSCO tables, /data2/smythdata/Absco here, against the reduced
+tables of test/unit/data/in/absco that other machines use). --write keeps
+those lines.
 
   test_suites.py skips [--build DIR] [--config NAME]
       Exit 1 if the skips differ from the expected file (each difference
@@ -138,14 +141,14 @@ def collect(
     return sorted(set(skips)), missing, wrong
 
 
-def read_expected(fname: pathlib.Path) -> list[str]:
+def read_expected(fname: pathlib.Path) -> tuple[list[str], list[str]]:
+    """The cases that must skip, and those that may ("? " lines)."""
     if not fname.exists():
         raise SystemExit(f"{fname} doesn't exist (write it with --write)")
-    return sorted(
-        ln.rstrip("\n")
-        for ln in fname.read_text().splitlines()
-        if ln.strip() and not ln.startswith("#")
-    )
+    lines = [ln.rstrip("\n") for ln in fname.read_text().splitlines()
+             if ln.strip() and not ln.startswith("#")]
+    return (sorted(ln for ln in lines if not ln.startswith("? ")),
+            sorted(ln[2:] for ln in lines if ln.startswith("? ")))
 
 
 def main() -> int:
@@ -182,12 +185,15 @@ def main() -> int:
               + " ".join(missing))
         return 1
     if args.write:
+        optional = read_expected(fname)[1] if fname.exists() else []
         fname.parent.mkdir(parents=True, exist_ok=True)
-        fname.write_text(HEADER.format(config=config) + "".join(f"{s}\n" for s in got))
+        fname.write_text(HEADER.format(config=config)
+                         + "".join(f"{s}\n" for s in got if s not in optional)
+                         + "".join(f"? {s}\n" for s in optional))
         print(f"Wrote {fname}: {len(got)} skipped test cases in {len(names)} suites")
         return 0
-    want = read_expected(fname)
-    extra = sorted(set(got) - set(want))
+    want, optional = read_expected(fname)
+    extra = sorted(set(got) - set(want) - set(optional))
     gone = sorted(set(want) - set(got))
     for s in extra:
         print(f"skipped, not expected: {s}")
