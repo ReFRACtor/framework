@@ -367,6 +367,14 @@ ArrayAd<double, 1> SpurrRt::state_vector_jacobian
   ArrayAd<double, 1> rad_jac(number_stokes(), jac_iv.depth());
   rad_jac = 0;
 
+  // jacobian() of a const ArrayAd returns a copy, so take it once here
+  // rather than in the loops below. Local references to the arrays (no
+  // data copy) also let the compiler keep their strides in registers.
+  Array<double, 3> jac_atm_l(jac_atm), jac_iv_l(jac_iv);
+  Array<double, 2> surface_jac(lidort_surface.jacobian());
+  Array<double, 2> atmos_bb_jac(atmos_bb.jacobian());
+  int n_surf = min(jac_surf_param.rows(), surface_jac.rows());
+
   for (int stokes_idx = 0; stokes_idx < rad_driver.rows(); stokes_idx++) {
 
       Array<double, 1> jac(jac_iv.depth());
@@ -376,9 +384,9 @@ ArrayAd<double, 1> SpurrRt::state_vector_jacobian
         // dimensions swapped on jac_iv and jac_atm
         // jac_atm is njac x nlayer 
         // jac_iv  is nlayer x njac
-        for(int lay_idx = 0; lay_idx < jac_iv.rows(); ++lay_idx) {
-          for(int var_idx = 0; var_idx < jac_iv.cols(); ++var_idx) {
-            val += jac_atm(var_idx, lay_idx, stokes_idx) * jac_iv(lay_idx, var_idx, st_idx);
+        for(int lay_idx = 0; lay_idx < jac_iv_l.rows(); ++lay_idx) {
+          for(int var_idx = 0; var_idx < jac_iv_l.cols(); ++var_idx) {
+            val += jac_atm_l(var_idx, lay_idx, stokes_idx) * jac_iv_l(lay_idx, var_idx, st_idx);
           }
         }
 
@@ -386,7 +394,7 @@ ArrayAd<double, 1> SpurrRt::state_vector_jacobian
         // layers above dropped the surface-level atmospheric emission term.
         if(do_thermal_emission and !atmos_bb.is_constant()) {
           for(int lev_idx = 0; lev_idx < atmos_bb.rows(); ++lev_idx)
-            val += jac_atm_temp(lev_idx, stokes_idx) * atmos_bb.jacobian()(lev_idx, st_idx);
+            val += jac_atm_temp(lev_idx, stokes_idx) * atmos_bb_jac(lev_idx, st_idx);
         }
 
         if(do_surface_pd) {
@@ -397,8 +405,8 @@ ArrayAd<double, 1> SpurrRt::state_vector_jacobian
           // 2stream has a jac_surf_param smaller than lidort_surface because due to the way
           // it is set up no parameter index is available for shadowing when using
           // coxmunk mode
-          for(int m = 0; m < min(jac_surf_param.rows(), lidort_surface.jacobian().rows()); ++m) {
-            val += jac_surf_param(m, stokes_idx) * lidort_surface.jacobian()(m, st_idx);
+          for(int m = 0; m < n_surf; ++m) {
+            val += jac_surf_param(m, stokes_idx) * surface_jac(m, st_idx);
           }
         }
 
