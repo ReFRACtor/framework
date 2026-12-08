@@ -1,0 +1,212 @@
+from test_support import *
+from test_support.creator_support import *
+
+sigma_a = np.array([0.0, 0.0, 0.0, 0.0])
+sigma_b = np.array([0.0, 0.3, 0.6, 1.0])
+
+
+# Origin: plan FT5 (A15)
+def test_pressure_sigma():
+    p = build(creator.atmosphere.PressureSigma, surface_pressure=1000.0,
+              a_coeff=sigma_a, b_coeff=sigma_b)
+    assert isinstance(p, rf.PressureSigma)
+    assert p.surface_pressure_value == approx(1000.0)
+    assert p.number_level == 4
+
+
+# Origin: plan FT5 (A15, A16): surface_pressure must be a float
+def test_pressure_sigma_bad_input():
+    with pytest.raises(param.ParamError):
+        build(creator.atmosphere.PressureSigma, surface_pressure=1000,
+              a_coeff=sigma_a, b_coeff=sigma_b)
+    with pytest.raises(param.ParamError):
+        build(creator.atmosphere.PressureSigma, surface_pressure=1000.0,
+              a_coeff=np.zeros((2, 2)), b_coeff=sigma_b)
+
+
+# Origin: plan FT5 (A15)
+def test_pressure_grid():
+    p = build(creator.atmosphere.PressureGrid, surface_pressure=1000.0,
+              pressure_levels=np.array([100.0, 500.0, 1000.0]))
+    assert isinstance(p, rf.Pressure)
+    assert p.surface_pressure_value == approx(1000.0)
+    assert p.pressure_grid().value.value[1] == approx(500.0)
+
+
+# Origin: plan FT5 (A15)
+def test_temperature_met(lam):
+    t = build(creator.atmosphere.TemperatureMet, met=lam["met"],
+              pressure=lam["pressure"], offset=1.5)
+    assert isinstance(t, rf.TemperatureMet)
+    assert t.temperature_offset == approx(1.5)
+
+
+# Origin: plan FT5 (A15)
+def test_temperature_level(lam):
+    prof = np.linspace(220.0, 290.0, lam["pressure"].max_number_level)
+    t = build(creator.atmosphere.TemperatureLevel,
+              temperature_profile=prof, pressure=lam["pressure"])
+    assert isinstance(t, rf.TemperatureLevel)
+    assert t.temperature_grid(lam["pressure"]).value.value[0] == approx(220.0)
+
+
+# Origin: plan FT5 (A15)
+def test_temperature_level_offset(lam):
+    prof = np.linspace(220.0, 290.0, lam["pressure"].max_number_level)
+    t = build(creator.atmosphere.TemperatureLevelOffset,
+              temperature_profile=prof, pressure=lam["pressure"],
+              offset=2.0)
+    assert isinstance(t, rf.TemperatureLevelOffset)
+    assert t.temperature_offset == approx(2.0)
+
+
+# Origin: plan FT5 (A15)
+def test_surface_temperature():
+    st = build(creator.atmosphere.SurfaceTemperature,
+               surface_temperature=rf.ArrayWithUnit_double_1(
+                   np.array([300.0, 301.0]), "K"))
+    assert isinstance(st, rf.SurfaceTemperatureDirect)
+    assert isinstance(st, rf.SurfaceTemperature)
+
+
+# Origin: plan FT5 (A15)
+def test_altitude_hydrostatic(lam):
+    a = build(creator.atmosphere.AltitudeHydrostatic, store=lam,
+              latitude=lam["latitude"], surface_height=lam["surface_height"],
+              pressure=lam["pressure"], temperature=lam["temperature"])
+    assert len(a) == 3
+    assert isinstance(a[0], rf.AltitudeHydrostatic)
+    alt = a[0].altitude(rf.AutoDerivativeWithUnitDouble(
+        rf.AutoDerivativeDouble(lam["pressure"].surface_pressure_value),
+        "Pa"))
+    # the lowest level is at the surface height
+    assert alt.value.value == approx(lam["surface_height"].value[0], abs=1)
+
+
+# Origin: plan FT5 (A15): one altitude per channel
+def test_altitude_hydrostatic_channel_count(lam):
+    a = build(creator.atmosphere.AltitudeHydrostatic, store=lam,
+              latitude=lam["latitude"], surface_height=lam["surface_height"],
+              pressure=lam["pressure"], temperature=lam["temperature"],
+              num_channels=2)
+    assert len(a) == 2
+
+
+# Origin: plan FT5 (A15)
+def test_constant_for_all_levels(lam):
+    v = build(creator.atmosphere.ConstantForAllLevels,
+              pressure=lam["pressure"], value=0.21)
+    assert v.shape == (lam["pressure"].max_number_level,)
+    assert v == approx(0.21)
+
+
+# Origin: plan FT5 (A15)
+def test_relative_humidity(lam):
+    r = build(creator.atmosphere.RelativeHumidity, pressure=lam["pressure"],
+              temperature=lam["temperature"], absorber=lam["absorber"])
+    assert isinstance(r, rf.RelativeHumidity)
+
+
+# Origin: plan FT5 (A15)
+def test_atmosphere_creator_components(lam):
+    # Every component given
+    c = make(creator.atmosphere.AtmosphereCreator, store=lam,
+             pressure=lam["pressure"], temperature=lam["temperature"],
+             altitude=lam["altitude"], absorber=lam["absorber"],
+             relative_humidity=lam["relative_humidity"],
+             ground=lam["ground"], aerosol=lam["aerosol"],
+             rayleigh=rf.RayleighBodhaine(lam["pressure"], lam["altitude"],
+                                          lam["constants"]),
+             constants=lam["constants"])
+    a = c.create()
+    assert isinstance(a, rf.AtmosphereStandard)
+    assert a.ground is not None
+    assert a.aerosol is not None
+    assert isinstance(a.rayleigh, rf.RayleighBodhaine)
+    # and it saved them into the common store
+    assert c.common_store["ground"] is lam["ground"]
+
+
+# Origin: plan FT5 (A15, A16): without ground or aerosol, with the
+# backwards compatible Rayleigh
+@pytest.mark.parametrize("have_ground,have_aerosol",
+                         [(False, False), (True, False), (False, True)])
+def test_atmosphere_creator_optional_parts(lam, have_ground, have_aerosol):
+    cfg = dict(pressure=lam["pressure"], temperature=lam["temperature"],
+               altitude=lam["altitude"], absorber=lam["absorber"],
+               relative_humidity=lam["relative_humidity"],
+               constants=lam["constants"])
+    if have_ground:
+        cfg["ground"] = lam["ground"]
+    if have_aerosol:
+        cfg["aerosol"] = lam["aerosol"]
+    with pytest.warns(UserWarning, match="RayleighYoung"):
+        a = build(creator.atmosphere.AtmosphereCreator, **cfg)
+    assert isinstance(a, rf.AtmosphereStandard)
+    assert isinstance(a.rayleigh, rf.RayleighYoung)
+    assert (a.ground is not None) == have_ground
+    assert (a.aerosol is not None) == have_aerosol
+
+
+# Origin: plan FT5 (A15, A16): ground and surface temperature together
+def test_atmosphere_creator_surface_temperature(lam):
+    st = rf.SurfaceTemperatureDirect(rf.ArrayWithUnit_double_1(
+        np.array([300.0] * 3), "K"))
+    cfg = dict(pressure=lam["pressure"], temperature=lam["temperature"],
+               altitude=lam["altitude"], absorber=lam["absorber"],
+               relative_humidity=lam["relative_humidity"],
+               constants=lam["constants"], surface_temperature=st)
+    with pytest.raises(creator.base.CreatorError):
+        build(creator.atmosphere.AtmosphereCreator, **cfg)
+    a = build(creator.atmosphere.AtmosphereCreator, ground=lam["ground"],
+              **cfg)
+    assert a.find_subobject_of_type(rf.SurfaceTemperature) is not None
+    a = build(creator.atmosphere.AtmosphereCreator, ground=lam["ground"],
+              aerosol=lam["aerosol"], **cfg)
+    assert a.find_subobject_of_type(rf.SurfaceTemperature) is not None
+    assert a.aerosol is not None
+
+
+# Origin: plan FT5 (A15)
+def test_surface_pressure_from_altitude(lam):
+    levels = np.array([100.0, 300.0, 500.0, 700.0, 900.0, 1000.0]) * 100
+    temps = np.linspace(220.0, 290.0, 6)
+    # Surface height 0 m: the pressure is about the bottom level's;
+    # higher up it is lower
+    p0 = build(creator.atmosphere.SurfacePressureFromAltitude,
+               pressure=levels, temperature_profile=temps,
+               surface_height=rf.DoubleWithUnit(0.0, "m"),
+               latitude=rf.DoubleWithUnit(30.0, "deg"))
+    p1 = build(creator.atmosphere.SurfacePressureFromAltitude,
+               pressure=levels, temperature_profile=temps,
+               surface_height=rf.ArrayWithUnit_double_1(np.array([1000.0]),
+                                                        "m"),
+               latitude=rf.ArrayWithUnit_double_1(np.array([30.0]), "deg"))
+    assert levels[-1] * 0.95 < p0 <= levels[-1] * 1.0001
+    assert p1 < p0
+
+
+# Origin: plan FT5 (A15). Bug 26: atmosphere.py:244 calls
+# rf.array_ad.np_to_array_ad, which does not exist. The creator builds
+# (the altitude grid is made when the function it returns is called).
+def test_atmosphere_dict_creator_builds(lam):
+    d = build(creator.atmosphere.AtmosphereDictCreator, store=lam,
+              pressure=lam["pressure"], temperature=lam["temperature"],
+              absorber=[], altitude=lam["altitude"],
+              ground=lam["ground"], aerosol=lam["aerosol"])
+    assert isinstance(d, creator.base.ConfigDict)
+    assert d["pressure"] is lam["pressure"]
+    assert d["ground"] is lam["ground"]
+    assert d["surface_temperature"] is None
+    assert callable(d["alt_grid"])
+
+
+# Origin: plan FT5 (A15). Bug 26 (the alt_grid function)
+@pytest.mark.xfail(strict=True, raises=AttributeError,
+                   reason="bug 26: rf.array_ad.np_to_array_ad does not exist")
+def test_atmosphere_dict_creator_alt_grid(lam):
+    d = build(creator.atmosphere.AtmosphereDictCreator, store=lam,
+              pressure=lam["pressure"], temperature=lam["temperature"],
+              absorber=[], altitude=lam["altitude"])
+    g = d["alt_grid"](0)
+    assert g.value.shape[0] == lam["pressure"].max_number_level
