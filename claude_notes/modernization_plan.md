@@ -5,8 +5,8 @@
 FT2 sitting, seven rounds): every row of both tables is ruled, in each table's last column
 (`architecture_review_2026-12-07.md` §4, DR1 to DR37; `ft2_triage_table_2026-12-06.md`), and the plan's steps
 now say what was ruled (§0's rows of 2026-12-07, F1 steps 2b and 2c, Phase FD, F5 step 5a, §9). Bug 15 and the
-fixture check (bug 23) were done the same evening; bug 37 (the fluorescence fixture) is for the maintainer. Next:
-the "probe first" bugs, then FT3 to FT7 ("Current state", below). The library code changed so far is
+fixture check (bug 23) were done the same evening; bug 37 (the fluorescence fixture) is for the maintainer. The "probe first" bugs were
+confirmed (27, 29, 31, 39) and are held by strict `xfail` tests. Next: FT3 to FT7 ("Current state", below). The library code changed so far is
 FT0's (the test wiring, bugs 1 to 3 and 6, `Exception`'s `operator<<`; progress log).
 **Reviewed on 2026-12-07 at the maintainer's request** (the plan itself, the architecture and the API, what
 geocal found after its plan ended, refractor-muses read from its source repository): the record is
@@ -151,7 +151,7 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | ~~Bug 15 (the comparison macro)~~ | **Done 2026-12-07**: geocal's `matrix_close`; no test site newly failed (progress log) |
 | ~~Bug 23 (the `LidortRt` creator; whether the `.bin.gz` fixtures can be regenerated)~~ | **Done 2026-12-07**: fixed; seven of the eight configuration fixtures and `uv_atmosphere` regenerate and load in `test_all`. Found on the way: bugs 36 (the albedo initial guess, fixed) and 38 (`ConnorSolver`'s uninitialized `gamma`, fixed) |
 | **Bug 37: the fluorescence fixture can't be regenerated** (the creator's Python `SpectrumEffectNone` placeholder is serialized as a SWIG director, which C++ can't load; `None` in its place crashes the binding) | **Maintainer**: a C++ pass-through effect, or `None` made to work in the binding. Blocks only that fixture's regeneration (F1 step 2b, FD), not FT |
-| The "probe first" rows (the stale optical-depth cache of the review's §5, bugs 27, 29, 31) | F0 step 8b, brought forward with bug 23; each fix then has the owner its row names |
+| ~~The "probe first" rows (the stale optical-depth cache of the review's §5, bugs 27, 29, 31)~~ | **Done 2026-12-07**: all four confirmed by probes (the cache is bug 39), each held by a strict `xfail` test; the fixes have the owners their rows name |
 | Bugs 10 to 12: are the long cases' expected values stale, or the code wrong? | F0 step 8a (triage D7: build the commit that made each expected file, bisect forward) |
 | Bugs 4, 5, 7, 8, 9, 13, 16 to 20, 22, 24 to 26, 31, 32, 34: open, each with its row | F0 step 9 (its table of owners; backport column per row; part of 32 at F5 step 5a) |
 | Bug 21 (seven wrong `clone()` bodies) | Closes as "code deleted" with DR1, F1 step 2b; not fixed before |
