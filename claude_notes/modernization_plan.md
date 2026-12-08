@@ -1,7 +1,11 @@
 # ReFRACtor framework: modernization plan
 
-**Date:** 2026-11-10, last revised 2026-12-07. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
-**Status (2026-12-07):** Phase FT is under way: FT0 and FT1 are done, and **FT2 was held on 2026-12-07** (the
+**Date:** 2026-11-10, last revised 2026-12-08. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
+**Status (2026-12-08): Phase FT is done and waits for the maintainer's phase-end review**
+(`ft_phase_end_2026-12-08.md`: what FT did, FT8's exit criteria, nine items for the maintainer). FT3 to FT8 ran
+on 2026-12-07 and 08: C++ tests alone 80.3% of the hand-written library (67.4% at FT1), the python package 73.2%
+(about 84% of what stays), the sanitizer run clean but for known bugs, the bug list at 124 rows. Nothing of F0
+starts before the review. **The record of 2026-12-07, kept:** Phase FT was under way: FT0 and FT1 are done, and **FT2 was held on 2026-12-07** (the
 FT2 sitting, seven rounds): every row of both tables is ruled, in each table's last column
 (`architecture_review_2026-12-07.md` §4, DR1 to DR37; `ft2_triage_table_2026-12-06.md`), and the plan's steps
 now say what was ruled (§0's rows of 2026-12-07, F1 steps 2b and 2c, Phase FD, F5 step 5a, §9). Bug 15 and the
@@ -157,7 +161,9 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | Bug 21 (seven wrong `clone()` bodies) | Closes as "code deleted" with DR1, F1 step 2b; not fixed before |
 | Bugs 28 (creators that set attributes C++ never sees), 33 (`None` crashes) | F5 steps 5a and 5 |
 | Bugs 27, 29, 30 | FD4 (with Q38's documentation) or F0 step 9; FD3 (DR24's second step) |
-| Bug 35 (three cases that check nothing), the never-built test files (A11, A12, B1; `string_vector_to_char_test.cc` in the OSS variant) | FT ("A test asserts something"; FT4) and F0 step 2a |
+| ~~Bug 35 (three cases that check nothing), the never-built test files (A11, A12, B1)~~; `string_vector_to_char_test.cc` in the OSS variant | **Done 2026-12-08** (FT4); the OSS one is F0 step 2a |
+| **FT's phase-end review** (`ft_phase_end_2026-12-08.md`: bugs 37 and 87, `PCARt`'s Jacobian, the gas optical depth's d/dPs, two criteria met as measured, the relaxed print check, James's bug 86, the backport candidates, what FT left undone) | **Maintainer**, before F0 starts |
+| The bugs FT found (rows 40 to 124) | Their owners in the rows; F0 step 9's table to be extended from the list at the review |
 | The other suspicions of the review's §5 (eager handlers are DR24's first step; the rest) | FB's cheap steps after FT8, each as a probe |
 | The skeleton sample for the state mixin (DR25, Q36): framework's real virtual-base shape bound with nanobind, about a day | Before Phase FD (FD0) |
 | geocal's design groups (its `CODE_QUALITY_ANALYSIS_2.0.md` §10, groups 2 to 6) have no answer yet; its exception and keyword-name decisions (DR29, DR30 here are joint decisions) are with the maintainer for geocal | Read at the next sync (§13 table, the FD row) |
