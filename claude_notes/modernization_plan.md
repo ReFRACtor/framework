@@ -1064,6 +1064,10 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
   5. **Python**: the package's kept code is at 84.9%; `output/` (through the end-to-end retrieval's output),
      `version_util.py` (a temporary git repository), `strategy_executor.py`; the OSS creator stays with F0 step
      2a.
+  4e. **The error paths no test runs, read** (added 2026-12-08 at the maintainer's word): 345 `throw` and range-check
+     sites (`ft9_error_paths_2026-12-08.md`), each checked for the condition (inverted, wrong bound, off by one),
+     the message, the object's state after the throw, and siblings missing the check. Read, not tested; findings
+     go to the bug list. Bug 118 was an inverted check of this kind.
   6. Re-measure (coverage, the multiview build included).
 
 ### Phase F0: baseline and safety net

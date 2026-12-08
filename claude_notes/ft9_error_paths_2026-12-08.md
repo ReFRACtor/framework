@@ -1,0 +1,115 @@
+# FT9 step 4e worklist: error paths no test runs (2026-12-08)
+
+The `throw` and range-check lines the C++ tests never reach (FT8's coverage run, C++ tests alone; code 2.0 deletes
+excluded): 345 sites. They are checked by reading, not tested (plan FT9). For each site: is the condition right
+(not inverted, the right bound, no off-by-one), does the message name what is wrong with the values, is the
+object left consistent when it throws, and do the siblings that need the same check have it. Findings go to the
+bug list. Each line: file, then the line numbers; ` — ok` or ` — bug NNN` appended when read.
+
+- `lib/Example/example_observation_id.cc`: 23
+- `lib/Implementation/absco.cc`: 192, 272, 443
+- `lib/Implementation/absco.h`: 175, 177
+- `lib/Implementation/absco_aer.cc`: 150, 185, 281, 532
+- `lib/Implementation/absco_coeff.cc`: 122, 128, 163, 235, 245, 320
+- `lib/Implementation/absco_coeff.h`: 47, 52
+- `lib/Implementation/absco_hdf.cc`: 139, 145, 200, 248, 315
+- `lib/Implementation/absorber_absco.cc`: 100, 445, 482, 655, 675, 945, 965, 981, 997
+- `lib/Implementation/absorber_vmr_level.cc`: 79, 117
+- `lib/Implementation/absorber_vmr_met.cc`: 51
+- `lib/Implementation/absorber_xsec.cc`: 35, 39, 46, 102, 120, 233, 244
+- `lib/Implementation/aerosol_optical.cc`: 71, 279, 314, 328
+- `lib/Implementation/aerosol_optical.h`: 102, 117
+- `lib/Implementation/aerosol_property_rh_hdf.cc`: 40
+- `lib/Implementation/atmosphere_standard.cc`: 238, 242, 245, 250, 491
+- `lib/Implementation/chisq_convergence.cc`: 64
+- `lib/Implementation/cost_minimizer_gsl.cc`: 80
+- `lib/Implementation/dispersion_fit.cc`: 96
+- `lib/Implementation/fluorescence_effect.cc`: 106
+- `lib/Implementation/fm_nlls_problem.cc`: 35, 38
+- `lib/Implementation/fp_logger.cc`: 45
+- `lib/Implementation/ground_brdf.cc`: 161, 170, 176, 228, 235, 285
+- `lib/Implementation/ground_coxmunk.cc`: 80
+- `lib/Implementation/ground_emissivity_polynomial.cc`: 45, 94
+- `lib/Implementation/ground_lambertian.cc`: 53, 62, 94, 103, 162
+- `lib/Implementation/ground_ross_li.cc`: 56, 63
+- `lib/Implementation/ils_fast_apply.cc`: 104, 119
+- `lib/Implementation/ils_grating.cc`: 44, 83, 152, 201
+- `lib/Implementation/ils_instrument.cc`: 44
+- `lib/Implementation/ils_instrument.h`: 41, 67
+- `lib/Implementation/ils_table.cc`: 127
+- `lib/Implementation/level_1b_average.cc`: 155, 165
+- `lib/Implementation/log_timing.cc`: 38, 83
+- `lib/Implementation/max_a_posteriori_sqrt_constraint.cc`: 114
+- `lib/Implementation/model_measure_standard.cc`: 37
+- `lib/Implementation/nlls_problem_scaled.cc`: 53
+- `lib/Implementation/optical_properties_wrt_rt.cc`: 75, 210
+- `lib/Implementation/output_hdf.cc`: 55
+- `lib/Implementation/planck.cc`: 29, 54
+- `lib/Implementation/pressure_sigma.cc`: 41, 124, 140
+- `lib/Implementation/pressure_with_cloud_handling.cc`: 109
+- `lib/Implementation/refractive_index.cc`: 16, 55, 253
+- `lib/Implementation/scattering_moment_interpolator.h`: 91
+- `lib/Implementation/serialize_all_instances.cc`: 85, 110, 121, 142
+- `lib/Implementation/serialize_all_instances.h`: 101, 127, 131
+- `lib/Implementation/solar_absorption_and_continuum.cc`: 58
+- `lib/Implementation/solar_absorption_table.cc`: 68, 70
+- `lib/Implementation/solar_continuum_table.cc`: 51, 53
+- `lib/Implementation/solar_reference_spectrum.cc`: 33
+- `lib/Implementation/solver_iteration_log.cc`: 12
+- `lib/Implementation/spectral_window_range.cc`: 57, 77, 84, 109, 116, 194
+- `lib/Implementation/spectral_window_range.h`: 73, 87, 98
+- `lib/Implementation/spectrum_sampling_fixed_spacing.cc`: 49
+- `lib/Implementation/stokes_coefficient_constant.h`: 23
+- `lib/Implementation/stokes_coefficient_fraction.cc`: 36
+- `lib/Implementation/temperature_level.cc`: 51, 63
+- `lib/Implementation/xsec_table_temp_dep.cc`: 35, 44
+- `lib/Interface/absorber_vmr_imp_base.h`: 32
+- `lib/Interface/absorber_vmr_scaled.cc`: 55, 65
+- `lib/Interface/meteorology.cc`: 82
+- `lib/Interface/model_measure.cc`: 27, 29, 57, 68, 85
+- `lib/Interface/optical_properties_imp_base.cc`: 74, 91, 93, 100, 105, 109, 113, 386, 425, 500, 572, 619, 630
+- `lib/Interface/solar_model.cc`: 41
+- `lib/Interface/temperature_offset.cc`: 56, 66
+- `lib/Interface/xsec_table_imp_base.cc`: 34, 41
+- `lib/RadiativeTransfer/chapman_boa.cc`: 183
+- `lib/RadiativeTransfer/first_order_driver.cc`: 316, 370
+- `lib/RadiativeTransfer/first_order_rt.cc`: 36
+- `lib/RadiativeTransfer/l_rad_driver.cc`: 342, 346, 350, 354, 358, 363, 367, 371, 375, 379, 383, 425, 430, 532, 541
+- `lib/RadiativeTransfer/l_rad_rt.cc`: 279, 288, 310, 324
+- `lib/RadiativeTransfer/lsi_rt.cc`: 90, 94, 144, 298, 304, 358, 414
+- `lib/RadiativeTransfer/multiscatt_brdf_driver.cc`: 122, 124
+- `lib/RadiativeTransfer/multiscatt_rt_driver.cc`: 57, 67, 431, 433, 445, 540, 580, 594
+- `lib/RadiativeTransfer/optical_properties_lsi.cc`: 37, 135, 157
+- `lib/RadiativeTransfer/optical_properties_pca.cc`: 44, 48, 154, 176
+- `lib/RadiativeTransfer/pca_binning.cc`: 26, 37, 77, 88, 128
+- `lib/RadiativeTransfer/pca_eigensolver.cc`: 217, 296, 303, 420, 455
+- `lib/RadiativeTransfer/pca_rt.cc`: 51
+- `lib/RadiativeTransfer/pca_rt.h`: 86
+- `lib/RadiativeTransfer/raman_sioris.cc`: 71, 78, 85, 92, 151, 161, 214, 301, 351
+- `lib/RadiativeTransfer/spurr_brdf_driver.cc`: 77, 158, 252
+- `lib/RadiativeTransfer/spurr_rt.cc`: 82, 185, 342, 348, 365, 385, 416, 429
+- `lib/RadiativeTransfer/spurr_rt.h`: 55
+- `lib/RadiativeTransfer/spurr_rt_driver.cc`: 114, 116
+- `lib/RadiativeTransfer/twostream_driver.cc`: 152, 154, 162, 390, 443, 445, 594, 608, 636, 644
+- `lib/RadiativeTransfer/vlidort_rt_driver.cc`: 45, 88
+- `lib/StateMapping/state_mapping.cc`: 47
+- `lib/StateMapping/state_mapping_at_indexes.cc`: 33, 65
+- `lib/StateMapping/state_mapping_basis_matrix.cc`: 32, 52, 69, 93
+- `lib/StateMapping/state_mapping_interpolate.h`: 52
+- `lib/Support/array_ad_cache.h`: 156
+- `lib/Support/auto_derivative.h`: 74, 585, 718, 746
+- `lib/Support/expandvars.cc`: 23
+- `lib/Support/fp_exception.h`: 90, 253
+- `lib/Support/hdf_file.cc`: 320, 434, 478, 507
+- `lib/Support/hdf_file.h`: 146, 225, 241, 278, 297, 319, 345, 359, 380, 396, 414, 427, 447, 491, 509, 549, 721, 745, 770, 799, 842, 893, 930, 968, 992, 1023
+- `lib/Support/hdf_file_generating.cc`: 18
+- `lib/Support/linear_algebra.cc`: 112, 172
+- `lib/Support/linear_interpolate.h`: 149, 181, 201
+- `lib/Support/linear_interpolate_ad.h`: 128, 147, 149, 164, 166, 168, 192, 208, 218, 232, 241
+- `lib/Support/logger.cc`: 74
+- `lib/Support/spectral_bound.cc`: 38, 42, 52, 55
+- `lib/Support/spectral_domain.cc`: 62, 82, 85, 102, 122, 125, 141, 160, 163, 212, 233, 273
+- `lib/Support/spectrum.cc`: 41
+- `lib/Support/stacked_radiance_mixin.cc`: 60, 72, 130
+- `lib/Support/state_vector_observer.h`: 31
+- `lib/Support/sub_state_vector_observer.cc`: 72, 76
