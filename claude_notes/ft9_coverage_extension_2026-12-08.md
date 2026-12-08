@@ -51,8 +51,8 @@ the rest of the plan: commit, never push.
 | Step | State |
 |---|---|
 | Plan step and this note | done |
-| 1. Multiview in the routine | not started |
-| 2. Snapshot helper | not started |
+| 1. Multiview in the routine | running: environment recreated on the current lock, build and tests (script in the session's scratchpad `ft9/multiview_run.sh`, logs `../framework-build/logs/ft9_multiview/`) |
+| 2. Snapshot helper | python half done and committed (`python/test/test_support/snapshot.py`, fixture `snapshot`; test `snapshot_support_test.py`); C++ half written, not yet built (`lib/Support/snapshot_test_support.h`, `snapshot_test_support_test.cc`, in `TEST_SOURCES`): build `test_all`, run with `REFRACTOR_UPDATE_SNAPSHOTS=1` once to write its snapshots, then normally |
 | 3. Quick versions of the long tests | not started |
 | 4. Functions no test calls | not started |
 | 5. Python | not started |
