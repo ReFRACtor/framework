@@ -110,6 +110,14 @@ public:
   static int add_file_and_line(lua_State *ls);
   static void register_lua(lua_State *ls);
 };
+
+// luabind takes a member function through Boost.FunctionTypes, which can't
+// take one that is noexcept (part of the function's type since C++17), as
+// std::vector's size() and pop_back() are. Register these instead.
+template<class V> typename V::size_type lua_vector_size(const V& Vec)
+{ return Vec.size(); }
+template<class V> void lua_vector_pop_back(V& Vec)
+{ Vec.pop_back(); }
 }
 
 #define REGISTER_LUA_LIST(X) \

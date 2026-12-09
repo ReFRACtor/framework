@@ -33,7 +33,7 @@ typedef void(std::vector<boost::shared_ptr<AerosolExtinction> >::*pbt1)(
 
 REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<AerosolExtinction> >, VectorAerosolExtinction)
 .def(luabind::constructor<>())
-.def("size", &std::vector<boost::shared_ptr<AerosolExtinction> >::size)
+.def("size", &lua_vector_size<std::vector<boost::shared_ptr<AerosolExtinction> > >)
 .def("push_back", ((pbt1) &std::vector<boost::shared_ptr<AerosolExtinction> >::push_back))
 .def("value", ((vaevt) &std::vector<boost::shared_ptr<AerosolExtinction> >::operator[]))
 REGISTER_LUA_END()

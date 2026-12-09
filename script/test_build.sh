@@ -33,7 +33,10 @@ run() {
     echo "$name $label: FAILED (see $out/$label.log)"; status=1
   fi
 }
-run build "ninja all && ninja install && ninja test_all" || true
+# 8 compiles at a time (the maintainer, 2026-12-09: ninja's default of cores + 2
+# made the 12-core machine sluggish); NINJA_JOBS overrides.
+jobs=${NINJA_JOBS:-8}
+run build "ninja -j $jobs all && ninja -j $jobs install && ninja -j $jobs test_all" || true
 [ $status -eq 0 ] || exit $status
 run unit_test "CTEST_PARALLEL_LEVEL=\${CTEST_PARALLEL_LEVEL:-16} ninja unit_test"
 run python "cd test && bash ctest_wrap.sh -R python_pytest --output-on-failure"

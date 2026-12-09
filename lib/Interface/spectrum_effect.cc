@@ -30,7 +30,7 @@ typedef void(std::vector<boost::shared_ptr<SpectrumEffect> >::*pbt1)(
 
 REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<SpectrumEffect> >, VectorSpectrumEffect)
 .def(luabind::constructor<>())
-.def("size", &std::vector<boost::shared_ptr<SpectrumEffect> >::size)
+.def("size", &lua_vector_size<std::vector<boost::shared_ptr<SpectrumEffect> > >)
 .def("push_back", ((pbt1) &std::vector<boost::shared_ptr<SpectrumEffect> >::push_back))
 .def("value", ((vsevt) &std::vector<boost::shared_ptr<SpectrumEffect> >::operator[]))
 REGISTER_LUA_END()
@@ -43,7 +43,7 @@ typedef void(std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >::*pbt
 
 REGISTER_LUA_CLASS_NAME(std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >, VectorVectorSpectrumEffect)
 .def(luabind::constructor<>())
-.def("size", &std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >::size)
+.def("size", &lua_vector_size<std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > > >)
 .def("push_back", ((pbt2) &std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >::push_back))
 .def("value", ((vvsevt) &std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >::operator[]))
 REGISTER_LUA_END()

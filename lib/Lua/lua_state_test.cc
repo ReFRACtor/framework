@@ -71,4 +71,39 @@ BOOST_AUTO_TEST_CASE(array)
   BOOST_CHECK_MATRIX_CLOSE(tres, t);
 }
 
+// Origin: F0 step 3 (C++23). size and pop_back of the vector classes
+// registered with luabind (registered through lua_vector_size and
+// lua_vector_pop_back since std::vector's are noexcept).
+BOOST_AUTO_TEST_CASE(vector_size_and_pop_back)
+{
+  boost::shared_ptr<LuaState> ls =
+    LuaState::load_file(test_data_dir() + "/lua/lua_file_test.lua");
+  LuabindObject lf = ls->globals();
+  ls->run("vs = VectorString()\n"
+          "vs:push_back('a')\n"
+          "vs:push_back('b')\n"
+          "ns1 = vs:size()\n"
+          "vs:pop_back()\n"
+          "ns2 = vs:size()\n"
+          "vd = VectorDouble()\n"
+          "vd:push_back(1.5)\n"
+          "vd:pop_back()\n"
+          "nd = vd:size()\n"
+          "vi = VectorInt()\n"
+          "vi:push_back(3)\n"
+          "ni = vi:size()\n"
+          "na = VectorAltitude():size()\n"
+          "nae = VectorAerosolExtinction():size()\n"
+          "nse = VectorSpectrumEffect():size()\n"
+          "nvse = VectorVectorSpectrumEffect():size()\n");
+  BOOST_CHECK_EQUAL(lf["ns1"].value<int>(), 2);
+  BOOST_CHECK_EQUAL(lf["ns2"].value<int>(), 1);
+  BOOST_CHECK_EQUAL(lf["nd"].value<int>(), 0);
+  BOOST_CHECK_EQUAL(lf["ni"].value<int>(), 1);
+  BOOST_CHECK_EQUAL(lf["na"].value<int>(), 0);
+  BOOST_CHECK_EQUAL(lf["nae"].value<int>(), 0);
+  BOOST_CHECK_EQUAL(lf["nse"].value<int>(), 0);
+  BOOST_CHECK_EQUAL(lf["nvse"].value<int>(), 0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

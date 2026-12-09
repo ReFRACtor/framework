@@ -191,6 +191,9 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
 - Don't edit sources while a build or check runs on them, and never edit a bash script that is running (bash reads it as it goes).
 - One environment prefix has one installed build: each build directory has its own `pixi-env-<build>` (`env/README.md`), because the tests load the installed library, not the build directory's.
 - One build directory has one user at a time. Two builds started in the same directory race and look like a compile failure; a second session gets its own build directory or waits.
+- Builds use `ninja -j 8` (the maintainer, 2026-12-09, frenchpeas has 12 cores: ninja's default of cores + 2 put
+  the load at 34 and left the machine sluggish). `script/test_build.sh` passes it (`NINJA_JOBS` overrides);
+  give it by hand to any other `ninja` that compiles.
 - One heavy job at a time on a machine (a build, a full test run, a fuzz or sanitizer run). A sub-agent doesn't start its own build beside the lead's; the lead says which builds exist and who may use them.
 - Sub-agents that read code for bugs or judge results use the stronger model, routine reruns the cheaper one (geocal's maintainer, 2026-11-29). A sub-agent may not be able to write its report file: ask for the report in its reply and save it yourself.
 - Programs that reproduce a finding go into the repository (`script/bug_hunt/`, which exists since 2026-12-07), not a scratch directory under `/tmp`.
