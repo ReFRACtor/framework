@@ -47,7 +47,7 @@ calling shell doesn't leak its flags into the build.
 **An environment is never deleted by `configure`.** It is made when missing; `configure` stops when its
 manifest or lock differs from the committed one (`check-env`), and says to run `update-env` (in place) or
 `recreate-env`, which deletes the environment *and its build directory* (objects built against the old packages)
-and makes the environment again. `VARIANT` takes `asan`, `coverage` or `multiview`, which set their own CMake options; other
+and makes the environment again. `VARIANT` takes `asan`, `coverage`, `multiview` or `lua` (which has its own environment, below), which set their own CMake options; other
 options go in `CMAKE_EXTRA`.
 
 To move to newer packages: `make -C env update-env PIXI_LOCKED=no` (Debug's environment by default; this
@@ -62,10 +62,54 @@ channel `fake-muses-conda-channel`; the Makefile replaces it with the real path.
 
 `linux/` is the default. Others go in their own directory here, named with `ENV_NAME` (the environment is then
 `framework-build/pixi-env-<type>-<name>` and the build `build-<type>-<name>`). A directory without a `pixi.lock` is
-always solved for the newest packages (a canary). Planned (`claude_notes/modernization_plan.md`, F0 step 2):
-`newest/` (the canary) and `lua/` (the Lua compile check).
+solved for the newest packages when its environment is made (a canary), and `check-env` then compares only the
+manifest. A variant that needs packages the other builds must not have has its own directory too, chosen by the
+variant (`VARIANT=lua` uses `lua/`); `ENV_NAME` can't be given with it.
 
 | Directory | Purpose | Locked |
 |---|---|---|
 | `linux/` | Default: gcc 16, Boost 1.92, python 3.13 (the minimums), SWIG, the RT packages, gcovr, clang-tools 22 | yes |
 | `minimums/` | The oldest versions framework supports: python 3.13, gcc 16, Boost 1.92 (copied from `linux/` on 2026-12-06, before `linux/` moved to python 3.14). `make -C env configure ENV_NAME=minimums` | yes |
+| `newest/` | The canary (plan F0 step 2): `linux/`'s packages with no lock and no `exclude-newer`, python, clang and the compilers (floor 16) left free, so it is solved for conda-forge's newest packages. Reported, not blocking. `make -C env configure ENV_NAME=newest`, then `script/test_build.sh debug-newest`; `make -C env recreate-env ENV_NAME=newest` solves it again (an existing environment is not solved again by `configure`). First run 2026-12-08 (python 3.15.2, clang 23, gsl 2.9, otherwise as `linux/`): everything passes, C++ 283 of 283 (36 expected skips), python 2425 passed, 6 skipped, 184 xfailed; new are about 300 warnings `'_POSIX_C_SOURCE' redefined` (python 3.15's `pyconfig.h` has 202405L, HDF5's CMake target 200809L) | no |
+| `lua/` | The Lua compile check (plan F0 step 2, §15.6): `linux/`'s lock plus `lua` (conda-forge, 5.5) and `luabind` (0.92, the supplement's channel, `muses-package/luabind`). `make -C env configure VARIANT=lua` | yes |
+
+### The Lua compile check
+
+Framework compiled with `HAVE_LUA` (`lib/Lua`, the `REGISTER_LUA_*` blocks), so the Lua code doesn't rot
+unnoticed; only compiling is required (plan §15.6), linking and the Lua tests are a bonus.
+
+    make -C env configure BUILD_TYPE=Debug VARIANT=lua   # pixi-env-debug-lua (from lua/pixi.lock), build-debug-lua
+    cd ../framework-build/build-debug-lua
+    pixi run --manifest-path ../pixi-env-debug-lua ninja all
+
+`VARIANT=lua` points CMake at the environment's `lua` and `luabind` (`LUABIND_ROOT_DIR`, `LUA_INCLUDE_DIR`,
+`LUA_LIBRARY`), so a system Lua (e.g. `/usr/lib64/liblua5.4.so`) isn't taken. `luabind` and `lua` are kept out of
+`linux/` on purpose: any build that finds luabind turns `HAVE_LUA` on. `lua/pixi.lock` was made from `linux/`'s
+lock with a `pixi install` (not `--frozen`) after adding the two packages, so every other package is the same
+as `linux/`'s; when `linux/` is updated, do the same here (copy `linux/pixi.lock` into the environment, `pixi
+install`, compare `pixi list` with `pixi-env-debug`'s, `make -C env update-lock VARIANT=lua`). luabind 0.92 is built
+against Lua 5.5 and Boost 1.92, so it ties this environment to Boost 1.92 until the package is rebuilt.
+
+Result on frenchpeas, 2026-12-08 (`script/test_build.sh debug-lua`, python bindings on): `ninja all` compiles and
+links the library with `HAVE_LUA` (604 compile lines with `-DHAVE_LUA`), `vlidort_rt.cc` included (its registered
+constructor was cut to 9 arguments on 2026-11-12, under luabind's arity limit), and installs. The C++ tests pass
+(285 of 285, the `lua`, `lua_state` and Lua configuration fixture suites among them; 36 skipped cases as
+`default.txt` expects). Python: 2426 passed, 3 failed, all Lua from Python, which §15.6 doesn't require:
+`lua_test.py::test_config` (surface pressure 102911.6 against the expected 96716.6249), `lua_test.py::test_callback`
+(`lib/Lua/lua_callback.i` calls `inspect.getargspec`, gone since Python 3.11), and
+`swig_smoke_test.py::test_every_class_accounted_for` (its `NOT_IN_MODULE` lists the five Lua classes, which a
+Lua build does have).
+
+## A clean build in an empty directory
+
+Checked 2026-12-08: a new build directory against an existing environment configures and builds (`ninja all`,
+`ninja test_all`). To do it without touching the environment's installed build, give the build directory and an
+install prefix of its own (the RT libraries built from `thirdparty/` are installed into the prefix during the
+build):
+
+    make -C env configure BUILD_DIR=$PWD/../framework-build/build-debug-scratch \
+      CMAKE_EXTRA=-DCMAKE_INSTALL_PREFIX=$PWD/../framework-build/build-debug-scratch/prefix
+
+With `BUILD_THIRDPARTY_RT=no` the Fortran interface code also compiles in a fresh directory, from the RT packages'
+`.mod` files (the old "`vlidort_pars_m.mod` missing" problem is gone), but those are older than `thirdparty/`
+(`thirdparty/README.md`).

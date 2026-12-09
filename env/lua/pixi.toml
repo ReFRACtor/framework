@@ -1,0 +1,85 @@
+# The Lua compile check (modernization_plan.md F0 step 2 and section 15.6):
+# env/linux/'s packages, locked to the same versions, plus lua and luabind,
+# so framework is configured with HAVE_LUA. luabind (0.92, the Oberon00 fork
+# with framework's patch) is refractor-build-supplement's
+# muses-package/luabind, in its channel; lua is conda-forge's. They are kept
+# out of linux/ on purpose: a build that finds luabind turns HAVE_LUA on.
+# Used with "make -C env configure VARIANT=lua" (pixi-env-debug-lua,
+# build-debug-lua). The lock was made from linux/'s with "pixi install" (not
+# frozen) after adding the two packages, so no other package differs from
+# linux/'s lock; when linux/ is updated, do the same here.
+[workspace]
+authors = ["Mike Smyth <Mike.M.Smyth@jpl.nasa.gov>"]
+# conda-forge packages published in the last week are left out (supply chain
+# caution); move the date forward when the environment is updated. Not for
+# the supplement's own channel, whose packages we build.
+channels = [{ channel = "conda-forge", exclude-newer = "2026-11-29" }, "fake-muses-conda-channel"]
+name = "framework-env-lua"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+# The compilers and the build tools.
+gcc_linux-64 = "16.*"
+gxx_linux-64 = "16.*"
+gfortran_linux-64 = "16.*"
+cmake = "*"
+ninja = "*"
+make = "*"
+pkg-config = "*"
+gdb = "*"
+doxygen = "*"
+# The python bindings are SWIG until Phase F5 (nanobind) of
+# claude_notes/modernization_plan.md.
+swig = "*"
+# The libraries framework builds against.
+libboost-devel = "*"
+libblitz = "*"
+gsl = "*"
+eigen = "*"
+hdf5 = "*"
+libblas = { version = "*", build = "*openblas" }
+# The RT codes, from refractor-build-supplement's channel (muses-conda-channel).
+# first_order is still built from thirdparty/.
+lidort = "*"
+lidort-twostream = "*"
+vlidort = "*"
+# Python and what framework's python code and tests use.
+python = "3.14.*"
+pip = "*"
+# setup.py installs the python package, with pip's --no-build-isolation,
+# so the environment's setuptools is the build backend (until F1 step 12
+# replaces setup.py).
+setuptools = "*"
+wheel = "*"
+numpy = "*"
+scipy = "*"
+netcdf4 = "*"
+h5py = "*"
+matplotlib = "*"
+jsonpickle = "*"
+filelock = "*"
+statsmodels = "*"
+pytz = "*"
+# (Pinned below 8.2 until FT0 group A2, 2026-12-06, took the private pytest
+# import out of python/test/test_support/approx.py.)
+pytest = "*"
+pytest-xdist = "*"
+pytest-cov = "*"
+ipython = "*"
+ptpython = "*"
+ruff = "*"
+mypy = "*"
+# Coverage (Phase FT, FT0/FT1).
+gcovr = "*"
+# Formatting, lint and clangd (Phase F1; clangd for code navigation now,
+# AGENTS.md). Pinned: clang-format output differs between versions. clang-22
+# gives clang's builtin headers, which clang-tidy and clangd need.
+clang-tools = "22.*"
+clang-22 = "22.*"
+# Lua, for the Lua compile check (this environment's reason to exist).
+# luabind 0.92 is built against Lua 5.5 and Boost 1.92.
+lua = "*"
+luabind = "*"

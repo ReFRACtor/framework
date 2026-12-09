@@ -1,0 +1,81 @@
+# The canary environment (modernization_plan.md F0 step 2): env/linux/'s
+# packages with no lock and no exclude-newer date, and the versions left
+# free where linux/ pins them, so env/Makefile solves it again every time it
+# is made and gets the newest packages conda-forge has. A failure here is
+# reported, not blocking: it says what the next environment update will
+# meet. Made with "make -C env configure ENV_NAME=newest"
+# (pixi-env-debug-newest, build-debug-newest); "make -C env recreate-env
+# ENV_NAME=newest" solves it again. gcc/gfortran have the floor of 16 (the
+# Fortran .mod files of the supplement's lidort and vlidort packages need the
+# gfortran major version they were built with, but the build makes its own
+# from thirdparty/ while BUILD_THIRDPARTY_RT=yes).
+[workspace]
+authors = ["Mike Smyth <Mike.M.Smyth@jpl.nasa.gov>"]
+# No exclude-newer: the canary takes conda-forge's newest packages.
+channels = ["conda-forge", "fake-muses-conda-channel"]
+name = "framework-env-newest"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+# The compilers and the build tools.
+gcc_linux-64 = ">=16"
+gxx_linux-64 = ">=16"
+gfortran_linux-64 = ">=16"
+cmake = "*"
+ninja = "*"
+make = "*"
+pkg-config = "*"
+gdb = "*"
+doxygen = "*"
+# The python bindings are SWIG until Phase F5 (nanobind) of
+# claude_notes/modernization_plan.md.
+swig = "*"
+# The libraries framework builds against.
+libboost-devel = "*"
+libblitz = "*"
+gsl = "*"
+eigen = "*"
+hdf5 = "*"
+libblas = { version = "*", build = "*openblas" }
+# The RT codes, from refractor-build-supplement's channel (muses-conda-channel).
+# first_order is still built from thirdparty/.
+lidort = "*"
+lidort-twostream = "*"
+vlidort = "*"
+# Python and what framework's python code and tests use.
+python = ">=3.14"
+pip = "*"
+# setup.py installs the python package, with pip's --no-build-isolation,
+# so the environment's setuptools is the build backend (until F1 step 12
+# replaces setup.py).
+setuptools = "*"
+wheel = "*"
+numpy = "*"
+scipy = "*"
+netcdf4 = "*"
+h5py = "*"
+matplotlib = "*"
+jsonpickle = "*"
+filelock = "*"
+statsmodels = "*"
+pytz = "*"
+# (Pinned below 8.2 until FT0 group A2, 2026-12-06, took the private pytest
+# import out of python/test/test_support/approx.py.)
+pytest = "*"
+pytest-xdist = "*"
+pytest-cov = "*"
+ipython = "*"
+ptpython = "*"
+ruff = "*"
+mypy = "*"
+# Coverage (Phase FT, FT0/FT1).
+gcovr = "*"
+# Formatting, lint and clangd (Phase F1; clangd for code navigation now,
+# AGENTS.md). Not pinned here (linux/ pins 22: clang-format output differs
+# between versions). clang gives clang's builtin headers, which clang-tidy
+# and clangd need.
+clang-tools = "*"
+clang = "*"

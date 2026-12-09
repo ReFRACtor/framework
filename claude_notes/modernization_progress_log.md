@@ -184,6 +184,8 @@ undecided, yes, no, not applicable.
 | 172 | `output/solver.py:82-85` (read by the lead) checks for `num_accepted` but creates `iteration_index`, so a second notification for the same iteration fails (variable exists) | strict xfail `output_test.py::test_solver_iteration_output_twice_for_one_iteration` | FT9 step 5, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9; Heritage) | | undecided |
 | 173 | `SpectralFitSampleGrid.clone()` (`director/spectral_fit.py:58`) calls the constructor without `sensor_name`: `TypeError` (may go with DR1) | strict xfail `spectral_fit_sample_grid_test.py::test_spectral_fit_sample_grid_clone` | FT9 step 5, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9; Heritage) | | undecided |
 | 174 | The `LegacyConnorSolver` creator's solve wrapper (`creator/retrieval.py:340-341`) calls `orig_solve_func()` with no arguments when given three, which the C++ `solve` refuses; the no-argument branch passes the creator's values: inverted or dropped arguments (the right call form is the sub-agent's guess) | strict xfail `factory_creator_retrieval_test.py::test_legacy_connor_solver_solve_wrapper_passes_given_arguments` | FT9 step 5, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9; Heritage) | | undecided |
+| 175 | `lib/Lua/lua_callback.i:39` calls `inspect.getargspec`, removed in Python 3.11: a Lua callback defined in Python fails in every Lua build (the fix is `getfullargspec`) | `lua_test.py::test_callback` fails in the `debug-lua` build | F0 step 2, 2026-12-08 (an opus sub-agent; the line checked by the lead) | open (F0 step 9) | | undecided |
+| 176 | `lua_test.py::test_config` gets a surface pressure of 102911.6 where it expects 96716.6249: a stale expected value or a change in the Lua configuration, not yet looked at | `lua_test.py::test_config` fails in the `debug-lua` build | F0 step 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9a, triage) | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1535,3 +1537,24 @@ with each `jpl_master` merge). The `.db` (sqlite shelf) uses: framework's `pytho
 (evaluation §4.1): **nothing to do** (the maintainer, 2026-12-08: JPL's CI is managed by someone else and its tokens
 expire regularly, so the exposed one has already lapsed).
 
+
+**Step 2** (an opus sub-agent; nothing in the library changed):
+- **Canary** `env/newest/pixi.toml`: linux's manifest without a lock or `exclude-newer` (gcc ≥16, python ≥3.14).
+  Solved 2026-12-08: 33 packages differ from `pixi-env-debug` (python 3.15.2, clang 23, gsl 2.9; gcc 16 and Boost
+  1.92 the same). `script/test_build.sh debug-newest`: C++ 283 of 283, python 2425 passed. New: about 300
+  `_POSIX_C_SOURCE redefined` warnings (python 3.15's `pyconfig.h` against HDF5's CMake target). The canary is
+  solved when its environment is made: `make -C env recreate-env ENV_NAME=newest` to look again.
+- **Lua compile check** `VARIANT=lua` with its own manifest and lock `env/lua/` (linux's plus lua 5.5.0 and the
+  supplement's luabind 0.92; nothing else changed). The library builds with `HAVE_LUA` (`vlidort_rt.cc` included);
+  C++ 285 of 285 including the Lua suites; python 3 failures, all Lua from python: bugs 175 and 176, and
+  `swig_smoke_test.py`'s `NOT_IN_MODULE` lists the five Lua classes a Lua build has (a test fix, F0 step 9). §15.6
+  asks only for the compile. The luabind package pins Boost 1.92.
+- **`thirdparty/README.md`**: each vendored piece, its version and the matching conda package. The RT libraries
+  differ from their packages (7, 11, 6 files since v1.12.0); blitz 1.0.3 against conda-forge's 1.0.2; lua 5.2.2
+  against 5.5. Fixed: luabind under CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`) and its install prefix; lua, luabind and
+  blitz declare `BUILD_BYPRODUCTS` (Ninja's "no known rule"). Recorded, not fixed: `lua.cmake` uses the system
+  libtool and gcc and gives a wrong soname; `FindFirst_order.cmake` is unused.
+- **Clean build in an empty directory** works. With `BUILD_THIRDPARTY_RT=no` the Fortran compiles from the
+  packages' `.mod` files, but those have `MAXBRDF_IDX` 16 and 19 against kernels 20 and 21 in
+  `spurr_brdf_types.h`: the stale packages again (the supplement's rebuild, outside the repo).
+- Not done: hooking the canary and the Lua check into `ci_local.sh` (step 5 writes `check_all.sh`).

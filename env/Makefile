@@ -42,8 +42,9 @@ CONDA_PACKAGE_DIR=$(abspath $(mkfile_dir)../../refractor-build-supplement/muses-
 # ---------------------------------------------------------------------------
 BUILD_TYPE=Debug
 # A variant of a build type, with its own CMake options: empty, asan
-# (AddressSanitizer and UndefinedBehaviorSanitizer) or coverage. Other options
-# go in CMAKE_EXTRA.
+# (AddressSanitizer and UndefinedBehaviorSanitizer), coverage, multiview or
+# lua (the Lua compile check, which has its own environment, lua/). Other
+# options go in CMAKE_EXTRA.
 VARIANT=
 BUILD_NAME=$(shell echo $(BUILD_TYPE) | tr A-Z a-z)$(if $(VARIANT),-$(VARIANT))$(if $(ENV_NAME),-$(ENV_NAME))
 BUILD_DIR=$(BUILD_AREA)/build-$(BUILD_NAME)
@@ -67,13 +68,26 @@ BUILD_THIRDPARTY_RT=yes
 # Past this point are the rules, shouldn't need to modify these
 # ---------------------------------------------------------------------------
 
+# A variant that needs packages the other builds must not have names its own
+# environment directory here (lua/: a build that finds luabind turns
+# HAVE_LUA on).
+VARIANT_ENV_lua=lua
+VARIANT_ENV:=$(VARIANT_ENV_$(VARIANT))
+
 ifneq '$(ENV_NAME)' ''
+  ifneq '$(VARIANT_ENV)' ''
+    $(error VARIANT=$(VARIANT) has its own environment ($(VARIANT_ENV)/): don't give ENV_NAME with it)
+  endif
   PIXI_LOCK_DIR:=$(mkfile_dir)$(ENV_NAME)
+else ifneq '$(VARIANT_ENV)' ''
+  PIXI_LOCK_DIR:=$(mkfile_dir)$(VARIANT_ENV)
 else
   PIXI_LOCK_DIR:=$(mkfile_dir)linux
 endif
 
-# A manifest without a lock file is solved every time (a canary).
+# A manifest without a lock file is solved for the newest packages when its
+# environment is made (a canary, newest/); check-env then compares only the
+# manifest.
 ifeq '$(wildcard $(PIXI_LOCK_DIR)/pixi.lock)' ''
   PIXI_LOCKED=no
 endif
@@ -106,9 +120,12 @@ VARIANT_OPTIONS_coverage=-DREFRACTOR_COVERAGE=ON
 # VLIDORT with 5 viewing zenith angles and 5 relative azimuths, the least that runs every multi-view test
 # (multi_view_built() in the C++ tests, require_multi_view in python); test/unit/expected_skips/multiview.txt
 VARIANT_OPTIONS_multiview=-DVLIDORT_MAX_USER_VZANGLES=5 -DVLIDORT_MAX_USER_RELAZMS=5 -DREFRACTOR_TEST_VARIANT=multiview
-ifeq '$(filter $(VARIANT),asan coverage multiview)$(VARIANT)' '$(VARIANT)'
+# The Lua compile check (plan F0 step 2, section 15.6): lua/'s environment has
+# lua and luabind, and these make sure CMake takes them, not a system Lua.
+VARIANT_OPTIONS_lua=-DLUABIND_ROOT_DIR=$$CONDA_PREFIX -DLUA_INCLUDE_DIR=$$CONDA_PREFIX/include -DLUA_LIBRARY=$$CONDA_PREFIX/lib/liblua.so
+ifeq '$(filter $(VARIANT),asan coverage multiview lua)$(VARIANT)' '$(VARIANT)'
   ifneq '$(VARIANT)' ''
-    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage, multiview or nothing)
+    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage, multiview, lua or nothing)
   endif
 endif
 
