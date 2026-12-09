@@ -1,7 +1,10 @@
 # ReFRACtor framework: modernization plan
 
 **Date:** 2026-11-10, last revised 2026-12-08. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
-**Status (2026-12-08): Phase FT is done and waits for the maintainer's phase-end review**
+**Status (2026-12-08, evening): FT9 (change-detection coverage, the maintainer's extension of FT) is done and
+waits for the maintainer's review**: hand-written C++ 92.3% by the C++ tests alone, the python package 82.6%;
+the error paths read and 31 bugs they and the new tests found fixed (`ft9_coverage_extension_2026-12-08.md`). The
+FT phase-end review was ruled the same day. Before FT9: **Phase FT was done and waited for the maintainer's phase-end review**
 (`ft_phase_end_2026-12-08.md`: what FT did, FT8's exit criteria, nine items for the maintainer). FT3 to FT8 ran
 on 2026-12-07 and 08: C++ tests alone 80.3% of the hand-written library (67.4% at FT1), the python package 73.2%
 (about 84% of what stays), the sanitizer run clean but for known bugs, the bug list at 124 rows. Nothing of F0

@@ -59,7 +59,7 @@ the rest of the plan: commit, never push.
 | 4f. Fix bugs 126-153, 92 (with failing-first tests) | **done** 2026-12-08: 92, 126-154, 158-160 fixed with failing-first tests; Debug and multiview pass `test_build.sh`; all backport candidates (same code on `maintain_1.12`) |
 | 4g. Triggering tests for logic-bearing error checks | **done** with 4c and 4d: about 250 sites tested, one thorough `range_check` test; the rest skipped with reasons in `ft9_error_paths_2026-12-08.md` |
 | 5. Python | **done** 2026-12-08: version_util, output/, executor, spectral_fit covered; bugs 170-174; pytest 2425 passed |
-| 6. Re-measure | running: `build-debug-coverage` reconfigured with the multiview VLIDORT dimensions too, then `script/coverage.sh` |
+| 6. Re-measure | **done** 2026-12-08 (below) |
 
 Builds: `build-debug` (full ABSCO tables, current lock), `build-debug-coverage` and `build-debug-asan` (reduced
 tables, current lock since 2026-12-08), `build-debug-multiview` (current lock, reduced tables), `build-release` (old lock).
@@ -68,4 +68,29 @@ Side task (2026-12-08): the maintainer merged rifle's list of old open JPL issue
 `92f6ca19`). `refractor-framework-ac` was asked to check it against the plan (read only) and reply: which steps
 close which issue (to note "closes #N" in those steps), questions for the maintainer, possible bugs. Issues
 inform, they don't decide. Its reply is to be recorded in the plan and the log by this session.
+
+## Result (step 6, 2026-12-08)
+
+`script/coverage.sh` on `build-debug-coverage`, rebuilt with the multiview VLIDORT dimensions so the multi-view
+paths count too (reduced ABSCO tables, -O0). Every test passed (C++ 32 minutes; pytest 2419 passed, 12 skipped,
+184 xfailed, 42 minutes).
+
+| | FT1 | FT8 | **FT9** |
+|---|---|---|---|
+| Hand-written C++, C++ tests alone | 67.4% | 80.3% | **92.3%** (93.7% without the code 2.0 deletes) |
+| Python package | 43.7% | 73.2% | **82.6%** (96.7% without the files F1 step 2b deletes) |
+| Generated RT interface | 57.5% | 76.9% | 76.9% |
+| `lib/` Fortran | 42.1% | 68.1% | 68.1% |
+
+By directory (C++ alone): Interface 97.2%, Implementation 90.9%, RadiativeTransfer 92.2%, StateMapping 92.9%,
+Support 93.0%, Example 96.8%. The largest gaps left: `AtmosphereLegacy` (deleted at the end of Phase FD),
+`AbscoCoeff` (0% with the reduced tables: its tests run only with the full ones), `HdfFile`'s unused template
+instances, `RadiantDriver` (deleted), `AbscoAer`'s float paths (no float test file),
+`snapshot_test_support.h`'s own error branches. **FT8's two criteria that were met only as measured are now met
+plainly** (C++ alone over 80%; the python package over 80% counting everything).
+
+What FT9 added besides coverage: 46 bugs (rows 125 to 174, of which 31 fixed in step 4f with failing-first
+tests), the error-path reading (one real problem per twelve unreached sites), the multiview build in the routine
+(`script/test_build.sh`), the snapshot helpers, quick versions of the 19 long cases, and about 1,100 change
+detection checks.
 

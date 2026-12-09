@@ -1518,3 +1518,11 @@ not called bugs: dimension names use the 0-based step for the atmosphere and 1-b
 solver; `set_string_variable` rewritten with a narrower string keeps stale characters. Whole suite: 2425 passed,
 6 skipped, 184 xfailed.
 
+## 2026-12-08: FT9 step 6, re-measured; FT9 done
+
+Hand-written C++ 92.3% by the C++ tests alone (FT8 80.3%), 93.7% without the code 2.0 deletes; the python
+package 82.6% (73.2%), 96.7% without the files F1 step 2b deletes; the generated RT interface and `lib/`'s Fortran
+unchanged (76.9%, 68.1%: FT9 targeted the hand-written C++). Measured with the multiview dimensions in the coverage
+build. Details and the remaining gaps: `ft9_coverage_extension_2026-12-08.md`. FT8's two criteria met only as
+measured (the maintainer: "look at this again after FT9") are now met plainly.
+
