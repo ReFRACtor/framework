@@ -13,7 +13,7 @@ The framework is normally built by the sibling deployment repo `../refractor-bui
 `env/` has framework's development environment, separate from the supplement's `muses-env`: `env/linux/pixi.toml` and its lock, made by `env/Makefile` (see `env/README.md`). It holds the toolchain (gcc/g++/gfortran 16, cmake, ninja, swig, gdb), the libraries, the RT packages from the supplement's channel (`../refractor-build-supplement/muses-conda-channel`), and the test and lint tools (pytest, gcovr, clang-tools 22), but nothing from the MUSES stack, so there is no conda `refractor-framework` package for a `pixi install` to put back over `ninja install`.
 
 ```bash
-make -C env configure BUILD_TYPE=Debug    # ../framework-build/pixi-env-debug and build-debug (also Release, ReleaseFast)
+make -C env configure BUILD_TYPE=Debug    # ../framework-build/pixi-env-debug and build-debug (also Release)
 cd ../framework-build/build-debug
 pixi run --manifest-path ../pixi-env-debug bash -c "ninja all && ninja install && ninja test_all"
 ```
@@ -66,7 +66,7 @@ pixi run --manifest-path ../../muses-env bash -c \
 # Reconfigure only if needed: source build_conda_debug.txt (runs cmake)
 ```
 
-Build types: `Release` (default), `Debug` (adds `-DBZ_DEBUG` Blitz++ range checking), `ReleaseFast` (`-Ofast -march=native`). LIDORT, VLIDORT and 2stream are optimized even in a Debug build (`-DTHIRDPARTY_DEBUG=ON` builds them with debug flags). A full rebuild takes ~10 minutes. To remove an install: `rm $(cat install_manifest.txt)`.
+Build types: `Release` (default), `Debug` (adds `-DBZ_DEBUG` Blitz++ range checking). LIDORT, VLIDORT and 2stream are optimized even in a Debug build (`-DTHIRDPARTY_DEBUG=ON` builds them with debug flags). A full rebuild takes ~10 minutes. To remove an install: `rm $(cat install_manifest.txt)`.
 
 ### Testing
 
@@ -185,7 +185,7 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
   processes runs past the estimate for its kind or stops using CPU. Then look at once: what it is, whether its
   output still moves, whether the same thing takes seconds in another build. Over the estimate isn't a reason to
   kill, only to check; start the watcher again after looking. framework's F0: twelve LIDORT/VLIDORT suites spun
-  for 11 hours in a `ReleaseFast` build before anyone looked.
+  for 11 hours in a `ReleaseFast` build (since deleted) before anyone looked.
 - Run another project's build through `env -i` (as `env/Makefile` does): a shell with one project's pixi environment active leaks its flags into the other's build.
 - `cp` is aliased to `cp -i` on the maintainer's machines, so scripts use `/bin/cp -f`.
 - Don't edit sources while a build or check runs on them, and never edit a bash script that is running (bash reads it as it goes).

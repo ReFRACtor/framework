@@ -16,7 +16,7 @@ golden archives see what is serialized, this sees what is computed.
 
 Run it with the installed package of the build being measured, after sourcing that
 environment's setup_fp_env.sh (abs_top_srcdir and abscodir set as for the tests).
-The full fixture windows are slow in a Debug build: use a Release or ReleaseFast one.
+The full fixture windows are slow in a Debug build: use a Release one.
 The values depend on the ABSCO tables: record and compare with the same ones.
 """
 import argparse

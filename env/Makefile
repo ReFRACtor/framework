@@ -36,7 +36,7 @@ BUILD_AREA=$(abspath $(mkfile_dir)../../framework-build)
 # ---------------------------------------------------------------------------
 CONDA_PACKAGE_DIR=$(abspath $(mkfile_dir)../../refractor-build-supplement/muses-conda-channel)
 
-# For "make configure": the build type (Debug, Release or ReleaseFast), its
+# For "make configure": the build type (Debug or Release), its
 # build directory, and the full size ABSCO tables the tests need (empty uses
 # the reduced tables in test/unit/data/in/absco).
 # ---------------------------------------------------------------------------

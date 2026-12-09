@@ -1592,3 +1592,10 @@ expire regularly, so the exposed one has already lapsed).
   - Question for the maintainer (below the step's end): what ReleaseFast should be.
 - **Lessons** (AGENTS.md): watch long jobs against an estimate (`script/watch_jobs.py`, the maintainer); ctest
   timeouts (1 hour per C++ suite, 4 hours python); keep frenchpeas' load near 12 (`ninja -j 11`, ctest 11).
+- **ReleaseFast deleted** (the maintainer, 2026-12-09: "treat this as an unmaintained experiment", option 1 of
+  three; documented in `RELEASE_NOTES_2.0.md`). History: Sebastian Val, PR #109 (April 2022), with `-fno-stack-arrays`
+  added two weeks later; no user now (the supplement, refractor-muses and the CI don't mention it). In 2022 the RT
+  libraries were built at `-Ofast` too and presumably worked, so the hang is new (gcc 16 or the RT code since; from
+  late 2022 to 2026-11-23 the RT libraries came from conda at normal flags, which would have hidden it). Not
+  investigated further. The CMake block, `thirdparty/CMakeLists.txt`'s case, and the mentions in AGENTS.md,
+  `env/Makefile` and the plan removed; `../framework-build/{build,pixi-env}-releasefast` deleted.

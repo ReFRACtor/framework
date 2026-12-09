@@ -7,6 +7,14 @@ from the plan's table when the bindings change.
 ## Build
 
 * C++23 is required (C++14 before), and Boost's `regex` library is no longer used.
+* **The `ReleaseFast` build type is gone.** It was added in 2022 (`-Ofast -march=native` for the C++, C and
+  Fortran, LIDORT, VLIDORT and 2stream included) as a performance experiment and has had no user since. In 2026 it
+  no longer worked: with gcc 16 and the current RT code twelve LIDORT/VLIDORT test suites never finished; with the
+  RT libraries at the normal flags, `-ffast-math` removed framework's NaN checks (seven python tests), tripped the
+  tests' floating-point traps (seven C++ suites), put one BRDF kernel 1.3e-6 off its reference and made LIDORT
+  reject one test configuration, and it was not measurably faster than `Release`. It is treated as an unmaintained
+  experiment and removed; `Release` is the optimized build. `CMAKE_BUILD_TYPE=ReleaseFast` now gets no flags of its
+  own.
 
 ## API changes
 

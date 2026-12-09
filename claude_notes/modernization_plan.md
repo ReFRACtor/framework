@@ -1237,7 +1237,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    builds").
 3. **C++23.** `CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_EXTENSIONS OFF`.
    * **First, before the switch:** record step 8's numerical baseline (radiances and Jacobians of each
-     configuration fixture) in the Release and `ReleaseFast` builds, so there is a "before" to compare.
+     configuration fixture) in the Release build, so there is a "before" to compare (**done 2026-12-09**; `ReleaseFast` was deleted the same day, the maintainer: "an unmaintained experiment", see the progress log).
    * Fix `output_hdf_iteration.cc:52` (the one file that fails). Then a full build including the SWIG
      wrappers, and all tests. Compare the numerical baseline after the switch; record the reason if the last
      digits move. (An earlier version of this step said ISO mode turns floating-point contraction off. That
