@@ -179,6 +179,13 @@ State elements push updates when `StateVector` changes; use `observer_ptr` (non-
 From geocal's and the skeleton's sessions, where each was hit at least once (modernization plan §13.7):
 
 - Wait for a long command by its completion, a file it writes or its PID, never with `pgrep -f` (see CLAUDE.md).
+- **Watch a long job against an estimate, don't only wait for it** (the maintainer, 2026-12-09; geocal's sessions
+  hit it several times, each found only when the maintainer asked). While a build or test run is going, keep
+  `script/watch_jobs.py` running in the background: it exits, which notifies you, when one of your build or test
+  processes runs past the estimate for its kind or stops using CPU. Then look at once: what it is, whether its
+  output still moves, whether the same thing takes seconds in another build. Over the estimate isn't a reason to
+  kill, only to check; start the watcher again after looking. framework's F0: twelve LIDORT/VLIDORT suites spun
+  for 11 hours in a `ReleaseFast` build before anyone looked.
 - Run another project's build through `env -i` (as `env/Makefile` does): a shell with one project's pixi environment active leaks its flags into the other's build.
 - `cp` is aliased to `cp -i` on the maintainer's machines, so scripts use `/bin/cp -f`.
 - Don't edit sources while a build or check runs on them, and never edit a bash script that is running (bash reads it as it goes).

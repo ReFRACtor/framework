@@ -324,10 +324,16 @@ BOOST_AUTO_TEST_CASE(interpolate_to_sample_grid)
 // uninitialized, so sub_state_identifier() ("eof_<order>_<spec_index+1>")
 // and print() read indeterminate values, and serialization writes them.
 // Shown by building the object over memory filled with two different
-// byte patterns: the identifier follows the pattern.
+// byte patterns: the identifier follows the pattern. An optimized build
+// drops the fill (the storage is dead until the constructor starts,
+// gcc's lifetime dead store elimination), so the probe shows nothing
+// there and is skipped.
 BOOST_AUTO_TEST_CASE(waveform_constructor_initializes_members,
                      * boost::unit_test::expected_failures(1))
 {
+#ifdef __OPTIMIZE__
+  REFRACTOR_SKIP_UNLESS(false, "an optimized build removes the memory fill this probe needs");
+#endif
   std::string id[2];
   unsigned char fill[2] = {0x00, 0x7f};
   for(int k = 0; k < 2; ++k) {
