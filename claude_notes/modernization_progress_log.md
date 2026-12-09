@@ -1558,3 +1558,37 @@ expire regularly, so the exposed one has already lapsed).
   packages' `.mod` files, but those have `MAXBRDF_IDX` 16 and 19 against kernels 20 and 21 in
   `spurr_brdf_types.h`: the stale packages again (the supplement's rebuild, outside the repo).
 - Not done: hooking the canary and the Lua check into `ci_local.sh` (step 5 writes `check_all.sh`).
+
+**Step 3, C++23** (2026-12-09):
+- **Numerical baseline** `script/numerical_baseline.py`: radiances, Jacobians and wavenumbers of each of the 8
+  configuration fixtures, recorded in Release (C++14) in `../framework-build/numerical_baseline/release-cxx14`
+  (reduced ABSCO tables). A second run of the same build: difference 0. **The C++23 build: difference 0** (bit
+  identical). Release took 491 s for the 8.
+- **The switch**: `CMAKE_CXX_STANDARD 23`, extensions off, the global `-Wno-deprecated-declarations` removed (no
+  warning without it: Release 0 warnings, Debug the same 10,394 as the C++14 builds, all `-Wextra` kinds for F1).
+  Fixed: `output_hdf_iteration.cc:52` (fill `T()`, not 0); `AutoDerivative`'s `operator>` ambiguous under C++20's
+  rewritten comparisons (`<=`, `>=` members, `totally_ordered<AutoDerivative>` dropped, tested); **the Lua build**
+  (luabind can't take a `noexcept` member function: `std::vector`'s `size` and `pop_back` through two helpers, seven
+  sites, a Lua test).
+- **`boost::regex` gone**: `std::regex` in `log_timing.cc` and `output_hdf.cc`; `ends_with(".gz")` in
+  `fstream_compress.cc` and **`swig_rules/lib/serialize_function.cc`** (the plan's count of 4 files missed it; the
+  skeleton's rules already do this); `IfstreamCs` with a line filter, its comment start plain text (a test that
+  failed first, `RELEASE_NOTES_2.0.md` started). Boost's `regex` component dropped; no `boost::re_detail` in
+  `librefractor.so`.
+- **Import-order test** `python/test/import_order_test.py`: numpy, scipy, h5py, netCDF4 each before and after
+  framework, pass; onnxruntime and `py_retrieve.pyoss` skip (not in framework's environment; they are in
+  `muses-env`).
+- Results: Release, Debug and the Lua build pass (Lua: python's 3 known failures, bugs 175, 176 and the smoke test's
+  list). Bug 116's probe skips in optimized builds (the compiler drops the memory fill it needs).
+- **ReleaseFast (`-Ofast -march=native` for C++, C and Fortran) is broken, before and after C++23**:
+  - with the vendored LIDORT, VLIDORT and 2stream at `-Ofast`, **12 RT suites spin forever** (11 hours before they
+    were seen) and the python suite hangs. With the RT libraries at the normal flags (as Debug gives them; now in
+    `thirdparty/CMakeLists.txt`) nothing hangs;
+  - then 8 C++ suites fail: 7 with SIGFPE in code that handles NaN on purpose (the global fixture traps invalid
+    operations; `-ffast-math` speculates them), and `ross_li_lidort`'s Lyapustin kernel 1.3e-6 off the paper's
+    formulas (tolerance 1e-9); 7 python tests fail, all NaN checks the compiler removed (`-ffinite-math-only`);
+  - the numerical baseline: 7 fixtures within 2.5e-9 of Release, `two_broadener` a LIDORT error; **no faster than
+    Release** (7 fixtures 474 s against 453 s).
+  - Question for the maintainer (below the step's end): what ReleaseFast should be.
+- **Lessons** (AGENTS.md): watch long jobs against an estimate (`script/watch_jobs.py`, the maintainer); ctest
+  timeouts (1 hour per C++ suite, 4 hours python); keep frenchpeas' load near 12 (`ninja -j 11`, ctest 11).

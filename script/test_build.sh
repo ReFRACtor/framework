@@ -27,17 +27,20 @@ status=0
 run() {
   local label=$1; shift
   if env -i HOME="$HOME" USER="$USER" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
+       ${REFRACTOR_TEST_TIMEOUT:+REFRACTOR_TEST_TIMEOUT=$REFRACTOR_TEST_TIMEOUT} \
        pixi run --manifest-path "$envdir" bash -c "cd '$build' && $*" > "$out/$label.log" 2>&1; then
     echo "$name $label: ok"
   else
     echo "$name $label: FAILED (see $out/$label.log)"; status=1
   fi
 }
-# 8 compiles at a time (the maintainer, 2026-12-09: ninja's default of cores + 2
-# made the 12-core machine sluggish); NINJA_JOBS overrides.
-jobs=${NINJA_JOBS:-8}
+# 11 compiles or test suites at a time, for a load near 12 (the maintainer,
+# 2026-12-09: on the 12-core machine much above 14 or 15 is sluggish, and
+# ninja's default of cores + 2 put it at 34); NINJA_JOBS and
+# CTEST_PARALLEL_LEVEL override.
+jobs=${NINJA_JOBS:-11}
 run build "ninja -j $jobs all && ninja -j $jobs install && ninja -j $jobs test_all" || true
 [ $status -eq 0 ] || exit $status
-run unit_test "CTEST_PARALLEL_LEVEL=\${CTEST_PARALLEL_LEVEL:-16} ninja unit_test"
+run unit_test "CTEST_PARALLEL_LEVEL=${CTEST_PARALLEL_LEVEL:-11} ninja unit_test"
 run python "cd test && bash ctest_wrap.sh -R python_pytest --output-on-failure"
 exit $status
