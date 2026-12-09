@@ -43,6 +43,10 @@ KINDS = [
 ]
 
 
+# These wait on a child that does the work: idle is normal for them.
+WRAPPERS = {"ctest", "ninja", "cmake", "pixi install"}
+
+
 def processes():
     out = subprocess.run(["ps", "-u", str(os.getuid()), "-o", "pid=,etimes=,times=,stat=,args="],
                          capture_output=True, text=True).stdout
@@ -103,7 +107,7 @@ def main():
             why = None
             if etimes / 60 > est:
                 why = f"running {etimes / 60:.0f} min, estimate {est} min"
-            elif idle > a.idle and not stat.startswith("R"):
+            elif idle > a.idle and not stat.startswith("R") and name not in WRAPPERS:
                 why = f"no CPU time for {idle:.0f} min"
             if why and key not in reported:
                 reported.add(key)

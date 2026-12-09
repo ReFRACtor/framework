@@ -79,6 +79,17 @@ if(_rf_error)
   string(REPLACE "'" "" _rf_error "${_rf_error}")
   add_test(unit/test_all_list /bin/sh -c "echo '${_rf_error}'; exit 1")
 else()
+  # A suite that runs past this is stopped and fails: a hang must not run
+  # for hours unseen (a ReleaseFast build spun 11 hours, 2026-12-09). The
+  # slowest suites take minutes in Debug. REFRACTOR_TEST_TIMEOUT (seconds)
+  # overrides it; the really long tests have no limit.
+  if(DEFINED ENV{REFRACTOR_TEST_TIMEOUT})
+    set(_rf_timeout TIMEOUT "$ENV{REFRACTOR_TEST_TIMEOUT}")
+  elseif(DEFINED ENV{L2_FP_REALLY_LONG_CHECK})
+    set(_rf_timeout "")
+  else()
+    set(_rf_timeout TIMEOUT 3600)
+  endif()
   foreach(_rf_suite IN LISTS _rf_suites)
     # A suite whose test cases are all disabled gets no test
     if(_rf_n_${_rf_suite} GREATER 0)
@@ -86,6 +97,7 @@ else()
         ${_rf_suite} ${_rf_off_${_rf_suite}})
       set_tests_properties(unit/${_rf_suite} PROPERTIES
         SKIP_RETURN_CODE 77
+        ${_rf_timeout}
         FIXTURES_REQUIRED refractor_library)
     endif()
   endforeach()

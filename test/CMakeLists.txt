@@ -156,6 +156,9 @@ if(BUILD_PYTHON_BINDING)
     add_test(NAME python_pytest 
         COMMAND ${PYTEST_WRAP} ${PROJECT_SOURCE_DIR}/python/test
         WORKING_DIRECTORY ${PYTEST_TEST_RUN_DIR})
+    # The whole python suite takes 5 to 30 minutes; past this it is stopped
+    # (a hang must not run for hours unseen)
+    set_tests_properties(python_pytest PROPERTIES TIMEOUT 14400)
 
     add_custom_target(python_test
         COMMAND ${CTEST_WRAP} -R python_pytest
