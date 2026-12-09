@@ -7,6 +7,13 @@ U.S. Government sponsorship acknowledged.
 
 (NPO 52201-CP)
 
+## Versions and branches
+
+* `master` (and `maintain_1.12`): release 1.12, C++14 and the current dependencies. `maintain_1.12` takes bug
+  fixes only (releases 1.12.x).
+* `develop_2_0`: ReFRACtor 2.0, under development. It changes the C++ standard, the Python bindings and the
+  API; see `claude_notes/modernization_plan.md`. Not for production use until it is released.
+
 The Reusable Framework for Retrieval of Atmospheric Composition (ReFRACtor) software transforms radiance data from multiple co-located instruments into physical quantities such as ozone volume mixing ratio using an optimal estimation-based retrieval process. It provides an extensible multiple instrument Earth science atmospheric composition radiative transfer and retrieval software framework that enables software reuse while enabling data fusion.
 
 ReFRACtor is designed to connect components through abstract interfaces that make the fewest possible implementation assumptions. The isolation of details behind abstract interfaces allows the interchange of different component implementations without needing to modify existing tested code. The core framework software repository contains generic algorithms that are reusable by multiple instrument adaptation implementations. Adaptations are located in separate software repositories that contain instrument specific configuration, data and algorithms.

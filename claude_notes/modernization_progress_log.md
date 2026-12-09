@@ -1526,3 +1526,11 @@ unchanged (76.9%, 68.1%: FT9 targeted the hand-written C++). Measured with the m
 build. Details and the remaining gaps: `ft9_coverage_extension_2026-12-08.md`. FT8's two criteria met only as
 measured (the maintainer: "look at this again after FT9") are now met plainly.
 
+## 2026-12-08: F0 starts (the maintainer: "go ahead and start F0")
+
+**Step 1**: `REFRACTOR_MAJOR_VERSION` is 2.0.0 on `develop_2_0` (the only other mention of 1.12.0 is a comment in
+`ground_ross_li.h`); the README says which branch serves what. `maintain_1.12` exists (cut 2026-11-22, fast-forwarded
+with each `jpl_master` merge). The `.db` (sqlite shelf) uses: framework's `python/test/swig_shelve_test.py` and
+`shelve_xml_bin_test.py`; none in refractor-muses' source. **Left for the maintainer**: rotate the `DOWNSTREAM_PAT`
+token (evaluation §4.1).
+
