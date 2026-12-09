@@ -1531,6 +1531,7 @@ measured (the maintainer: "look at this again after FT9") are now met plainly.
 **Step 1**: `REFRACTOR_MAJOR_VERSION` is 2.0.0 on `develop_2_0` (the only other mention of 1.12.0 is a comment in
 `ground_ross_li.h`); the README says which branch serves what. `maintain_1.12` exists (cut 2026-11-22, fast-forwarded
 with each `jpl_master` merge). The `.db` (sqlite shelf) uses: framework's `python/test/swig_shelve_test.py` and
-`shelve_xml_bin_test.py`; none in refractor-muses' source. **Left for the maintainer**: rotate the `DOWNSTREAM_PAT`
-token (evaluation §4.1).
+`shelve_xml_bin_test.py`; none in refractor-muses' source. The `DOWNSTREAM_PAT` token
+(evaluation §4.1): **nothing to do** (the maintainer, 2026-12-08: JPL's CI is managed by someone else and its tokens
+expire regularly, so the exposed one has already lapsed).
 
