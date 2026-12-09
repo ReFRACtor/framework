@@ -179,6 +179,11 @@ undecided, yes, no, not applicable.
 | 167 | `Time::time_pgs` adds a constant to a TAI93 count (`fp_time.h:57`), so a time is off by the leap seconds since 1993 if the value is meant as UTC; `time_iet` (:63-64) is a sibling (JPL #40; the review's §5 suspicion, FB) | none (FB probe) | The review of the old JPL issues, 2026-12-08 (refractor-framework-ac, read only) | open (165 with FD1; 166 a question for the maintainer; 167 FB; 168 F0 step 9) | | undecided |
 | 168 | `creator/aerosol.py:25` declares `reference_wn = param.Scalar(int, default=1e4 / 0.755)` (checked by the lead): a float set in a configuration raises `ParamError` (`param.py:99-100`), while the float default is never checked. No configuration sets it today | none | The review of the old JPL issues, 2026-12-08 (refractor-framework-ac, read only) | open (165 with FD1; 166 a question for the maintainer; 167 FB; 168 F0 step 9) | | undecided |
 | 169 | `PCARt` truncates the wavenumber to an int in its four per-bin loops (`pca_rt.cc` about lines 290, 313, 391, 426: `int dom_wn = wavenumbers(grid_idx)`). Latent: with the test configuration (optical properties passed in, an albedo without slope) the exact and truncated wavenumbers agree to 12 digits; a wavenumber-dependent ground or solar term would show it | none (checked by the sub-agent, not a failing result) | FT9 step 4d, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9) | | undecided |
+| 170 | `StrategyExecutor` (`executor/strategy_executor.py:120`, read by the lead): `if not hasattr(solver, "problem") and not hasattr(solver.problem, ...)` should be `or`: a solver without `problem` raises `AttributeError` instead of logging and returning | strict xfail `executor_retrieval_test.py::test_strategy_executor_update_covariance_solver_without_problem` | FT9 step 5, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9; Heritage) | | undecided |
+| 171 | A simulation of a configuration that has a solver writes its atmosphere and state vector under `Simulation/Step_1` but its spectra under `Retrieval/Step_1/Initial/Spectrum`: `ForwardModelRadianceOutput` gets the solver whatever `simulation` is (`configuration_interface.py:190`, `output/radiance.py:39-45`) | strict xfail `test_simulation_spectra_are_written_under_simulation`; the snapshot `test_simulation_output_file_contents` holds today's layout | FT9 step 5, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9; Heritage) | | undecided |
+| 172 | `output/solver.py:82-85` (read by the lead) checks for `num_accepted` but creates `iteration_index`, so a second notification for the same iteration fails (variable exists) | strict xfail `output_test.py::test_solver_iteration_output_twice_for_one_iteration` | FT9 step 5, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9; Heritage) | | undecided |
+| 173 | `SpectralFitSampleGrid.clone()` (`director/spectral_fit.py:58`) calls the constructor without `sensor_name`: `TypeError` (may go with DR1) | strict xfail `spectral_fit_sample_grid_test.py::test_spectral_fit_sample_grid_clone` | FT9 step 5, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9; Heritage) | | undecided |
+| 174 | The `LegacyConnorSolver` creator's solve wrapper (`creator/retrieval.py:340-341`) calls `orig_solve_func()` with no arguments when given three, which the C++ `solve` refuses; the no-argument branch passes the creator's values: inverted or dropped arguments (the right call form is the sub-agent's guess) | strict xfail `factory_creator_retrieval_test.py::test_legacy_connor_solver_solve_wrapper_passes_given_arguments` | FT9 step 5, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9; Heritage) | | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1500,4 +1505,16 @@ can't be reached (multi-view calls refuse thermal). 3 new test files. **4g**: 14
 failures, NaN from a driver, sites that need a class of their own, unreachable ones. Bug 169 (latent). Message
 typos pinned, not changed: "preserver" (`OpticalPropertiesLsi`/`Pca`), "need  to" (`linear_interpolate_ad.h`).
 `ninja unit_test` 283 of 283, skips as expected; touched suites pass with both tables. **Step 4 is done.**
+
+## 2026-12-08: FT9 step 5, the python package
+
+A sonnet sub-agent on the installed Debug package. New: `version_util_test.py` (git and a fake svn in tmp_path:
+14 of 125 lines left, python 2 fallbacks and OS errors), `output_test.py` (each output class driven with small
+fakes), `executor_configuration_interface_test.py` (all lines), `spectral_fit_sample_grid_test.py`; additions to
+the retrieval, shelve and creator tests; the end-to-end retrieval is a module fixture shared by the log test and
+a new check of its output file (snapshot of every variable); an in-process simulation file snapshotted. Left:
+the OSS creator (F0 step 2a), raise-only lines, a few creator remainders. Bugs 170 to 174 (strict xfails). Noted,
+not called bugs: dimension names use the 0-based step for the atmosphere and 1-based for the state vector and
+solver; `set_string_variable` rewritten with a narrower string keeps stale characters. Whole suite: 2425 passed,
+6 skipped, 184 xfailed.
 

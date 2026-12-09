@@ -210,3 +210,18 @@ def test_atmosphere_dict_creator_alt_grid(lam):
               absorber=[], altitude=lam["altitude"])
     g = d["alt_grid"](0)
     assert g.value.shape[0] == lam["pressure"].max_number_level
+
+
+# Origin: plan FT9 step 5: the pressure given as a Pressure object, not as
+# levels, gives the same surface pressure
+def test_surface_pressure_from_altitude_with_a_pressure_object(lam):
+    levels = np.array([100.0, 300.0, 500.0, 700.0, 900.0, 1000.0]) * 100
+    temps = np.linspace(220.0, 290.0, 6)
+    kw = dict(temperature_profile=temps,
+              surface_height=rf.DoubleWithUnit(500.0, "m"),
+              latitude=rf.DoubleWithUnit(30.0, "deg"))
+    from_levels = build(creator.atmosphere.SurfacePressureFromAltitude,
+                        pressure=levels, **kw)
+    from_object = build(creator.atmosphere.SurfacePressureFromAltitude,
+                        pressure=rf.PressureSigma(levels, levels[-1]), **kw)
+    assert from_object == approx(from_levels)

@@ -58,8 +58,8 @@ the rest of the plan: commit, never push.
 | 4e. Error paths read | **done** 2026-12-08: all 345 sites read by two opus readers; bugs 126 to 153 and bug 92's cause (the lead checked the code of 7 of them); every worklist line marked |
 | 4f. Fix bugs 126-153, 92 (with failing-first tests) | **done** 2026-12-08: 92, 126-154, 158-160 fixed with failing-first tests; Debug and multiview pass `test_build.sh`; all backport candidates (same code on `maintain_1.12`) |
 | 4g. Triggering tests for logic-bearing error checks | **done** with 4c and 4d: about 250 sites tested, one thorough `range_check` test; the rest skipped with reasons in `ft9_error_paths_2026-12-08.md` |
-| 5. Python | running (a sonnet sub-agent on the installed Debug package; output/, version_util.py, strategy_executor.py, the rest per py.json) |
-| 6. Re-measure | not started |
+| 5. Python | **done** 2026-12-08: version_util, output/, executor, spectral_fit covered; bugs 170-174; pytest 2425 passed |
+| 6. Re-measure | running: `build-debug-coverage` reconfigured with the multiview VLIDORT dimensions too, then `script/coverage.sh` |
 
 Builds: `build-debug` (full ABSCO tables, current lock), `build-debug-coverage` and `build-debug-asan` (reduced
 tables, current lock since 2026-12-08), `build-debug-multiview` (current lock, reduced tables), `build-release` (old lock).

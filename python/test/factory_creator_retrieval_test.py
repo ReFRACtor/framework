@@ -305,3 +305,41 @@ def test_nlls_solver_lm(fresh):
               max_iteration=3, min_W=1e-3, tr_rad_tol=1e-3, tr_rad=2.0,
               cr_ratio_tol=0.5, verbose=False, **solver_cfg(fresh))
     assert isinstance(s, rf.NLLSSolverLM)
+
+
+def legacy_solver_with_recorded_solve(fresh):
+    s = build(creator.retrieval.LegacyConnorSolver, max_iteration=2,
+              max_divergence=1, max_chisq=1.4, threshold=2.0,
+              gamma_initial=10.0, **solver_cfg(fresh))
+    calls = []
+    cells = dict(zip(s.solve.__code__.co_freevars, s.solve.__closure__))
+    cells["orig_solve_func"].cell_contents = \
+        lambda *args: calls.append(args) or True
+    return s, calls
+
+
+# Origin: plan FT9 step 5. With no arguments the wrapper passes the
+# creator's initial guess, a priori and covariance to the solver's solve (the
+# solver's own solve is replaced by a recorder here: a real one is a whole
+# retrieval).
+def test_legacy_connor_solver_solve_wrapper_passes_the_creators_values(fresh):
+    s, calls = legacy_solver_with_recorded_solve(fresh)
+    assert s.solve() is True
+    assert len(calls) == 1 and len(calls[0]) == 3
+    np.testing.assert_array_equal(calls[0][0], fresh["initial_guess"])
+    np.testing.assert_array_equal(calls[0][1], fresh["a_priori"])
+    np.testing.assert_array_equal(calls[0][2], fresh["covariance"])
+
+
+# Origin: plan FT9 step 5. bug 174: the wrapper (retrieval.py:340-341)
+# calls the solver's solve with NO arguments when it is given three, which
+# the C++ solve (three required arguments) refuses with a TypeError; the
+# values given should be passed on.
+@pytest.mark.xfail(strict=True,
+                   reason="bug 174: LegacyConnorSolver's solve wrapper "
+                   "drops the three arguments it is given")
+def test_legacy_connor_solver_solve_wrapper_passes_given_arguments(fresh):
+    s, calls = legacy_solver_with_recorded_solve(fresh)
+    s.solve(initial_guess=np.ones(2), a_priori=np.ones(2),
+            covariance=np.eye(2))
+    assert len(calls) == 1 and len(calls[0]) == 3

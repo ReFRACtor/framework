@@ -1,0 +1,41 @@
+string
+/Observation/Channel_1/grid float64 (1016,) units=micron
+/Observation/Channel_1/radiance float64 (1016,) units=Ph sec^{-1} m^{-2} sr^{-1} um^{-1}
+/Observation/Channel_1/uncertainty float64 (1016,) units=
+/Observation/Channel_2/grid float64 (1016,) units=micron
+/Observation/Channel_2/radiance float64 (1016,) units=Ph sec^{-1} m^{-2} sr^{-1} um^{-1}
+/Observation/Channel_2/uncertainty float64 (1016,) units=
+/Observation/Channel_3/grid float64 (1016,) units=micron
+/Observation/Channel_3/radiance float64 (1016,) units=Ph sec^{-1} m^{-2} sr^{-1} um^{-1}
+/Observation/Channel_3/uncertainty float64 (1016,) units=
+/Retrieval/Step_1/Initial/Spectrum/Channel_1/Convolved/grid float64 (24,) units=
+/Retrieval/Step_1/Initial/Spectrum/Channel_1/Convolved/jacobian float64 (24, 47) units=
+/Retrieval/Step_1/Initial/Spectrum/Channel_1/Convolved/radiance float64 (24,) units=ph / s / m^2 / micron sr^-1
+/Retrieval/Step_1/Initial/Spectrum/Channel_1/Monochromatic/grid float64 (175,) units=
+/Retrieval/Step_1/Initial/Spectrum/Channel_1/Monochromatic/jacobian float64 (175, 47) units=
+/Retrieval/Step_1/Initial/Spectrum/Channel_1/Monochromatic/radiance float64 (175,) units=sr^-1
+/Simulation/Step_1/Atmosphere/pressure_levels float64 (20,) units=Pa
+/Simulation/Step_1/Atmosphere/temperature_levels float64 (20,) units=K
+/Simulation/Step_1/Atmosphere/Absorber/gas_names |S1 (3, 3) units=
+/Simulation/Step_1/Atmosphere/Absorber/gas_number_density_layer float64 (3, 19) units=m^-2
+/Simulation/Step_1/Atmosphere/Absorber/total_dry_air_number_density_layer float64 (19,) units=m^-2
+/Simulation/Step_1/Atmosphere/Absorber/vmr float64 (3, 20) units=
+/Simulation/Step_1/Atmosphere/Aerosol/aerosol_names |S1 (4, 7) units=
+/Simulation/Step_1/Atmosphere/Aerosol/extinction float64 (4, 20) units=
+/Simulation/Step_1/StateVector/covariance_a_priori float64 (47, 47) units=
+/Simulation/Step_1/StateVector/names |S1 (47, 56) units=
+/Simulation/Step_1/StateVector/values float64 (47,) units=
+dimension aer_string_s0 7
+dimension gas_string_s0 3
+dimension instrument_grid_s1c1 24
+dimension jacobian_s1 47
+dimension monochromatic_grid_s1c1 175
+dimension num_aerosol_s0 4
+dimension num_gas_s0 3
+dimension num_layer_s0 19
+dimension num_level_s0 20
+dimension observation_grid_s1c1 1016
+dimension observation_grid_s1c2 1016
+dimension observation_grid_s1c3 1016
+dimension state_vector_s1 47
+dimension sv_string_s1 56

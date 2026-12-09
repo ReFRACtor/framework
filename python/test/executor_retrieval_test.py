@@ -4,11 +4,11 @@ import re
 import subprocess
 import sys
 
-from netCDF4 import Dataset
+from netCDF4 import Dataset, chartostring
 
 from test_support import *
 from test_support.creator_support import example_config
-from refractor.framework import StrategyExecutor
+from refractor.framework import StrategyExecutor, StateMappingAtIndexes
 from refractor.framework.executor.configuration_interface import \
     ConfigurationCreator
 
@@ -65,26 +65,37 @@ def group_names(g, prefix=""):
     return names
 
 
-# Origin: plan FT5 (DR7). There is no pytest marker for long tests in the
-# repository (no conftest.py, and pytest.ini defines no markers): this
-# test takes about 30 seconds in a Debug build.
+example_config_file = os.path.realpath(os.path.join(
+    os.path.dirname(__file__),
+    "../../test/unit/config/lambertian_example_config.py"))
+
+
+# Origin: plan FT5 (DR7), made a module fixture for plan FT9 step 5, so the
+# one retrieval of about 30 seconds in a Debug build serves the test of its
+# log and the tests of its output file. There is no pytest marker for long
+# tests in the repository (no conftest.py, and pytest.ini defines no markers).
 # Changed 2026-12-08: the configuration (above) was three windows of 31
 # samples, outside the wavenumbers of the reduced ABSCO tables, so the test
 # passed only with the full tables; it is one window of 24 samples now.
 # It runs the program in its own interpreter: the costs are read from its
 # log, and a test run before it in the same process can change where the
 # logger writes (a logger turned on, logging configured).
-def test_run_rf_config_retrieval_lowers_the_cost(tmp_path):
+@pytest.fixture(scope="module")
+def retrieval_run(tmp_path_factory):
+    tmp_path = tmp_path_factory.mktemp("retrieval_run")
     cfg = tmp_path / "small_retrieval_config.py"
-    cfg.write_text(config_file % {"example": os.path.realpath(os.path.join(
-        os.path.dirname(__file__),
-        "../../test/unit/config/lambertian_example_config.py"))})
+    cfg.write_text(config_file % {"example": example_config_file})
     out = tmp_path / "retrieval_output.nc"
     r = subprocess.run([sys.executable, run_rf_config_py, str(cfg),
                         "-o", str(out)], capture_output=True, text=True,
                        timeout=900, cwd=tmp_path)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
-    stdout = r.stdout + r.stderr
+    return r.stdout + r.stderr, out
+
+
+# Origin: plan FT5 (DR7).
+def test_run_rf_config_retrieval_lowers_the_cost(retrieval_run):
+    stdout, out = retrieval_run
 
     # the solver's log: the cost at the start and after the iteration
     costs = [float(x) for x in re.findall(r"Cost function value: (\S+)",
@@ -155,3 +166,302 @@ def test_strategy_executor_strategy_file_and_output(tmp_path):
     e.output.close()
     with pytest.raises(Exception, match="Invalid step index: 3"):
         e.execute_retrieval([3])
+
+
+# Origin: plan FT9 step 5. A configuration made of plain python objects,
+# enough for the executor's own logic (the order of its calls, the covariance
+# bookkeeping) without a retrieval behind it.
+class FakeStateVector:
+    def __init__(self, calls):
+        self.calls = calls
+        self.state = np.array([1.0, 2.0, 3.0])
+
+    def update_state(self, state, cov=None):
+        self.calls.append(("sv.update_state", np.array(state), cov))
+
+    def clear_observers(self):
+        self.calls.append(("sv.clear_observers",))
+
+    def __str__(self):
+        return "fake state vector"
+
+
+class FakeMaxAPosteriori:
+    a_posteriori_covariance = np.eye(3) * 5.0
+
+
+class FakeProblem:
+    max_a_posteriori = FakeMaxAPosteriori()
+
+
+class FakeSolver:
+    def __init__(self, calls):
+        self.calls = calls
+        self.problem = FakeProblem()
+
+    def solve(self):
+        self.calls.append(("solve",))
+
+
+class FakeComponent:
+    def __init__(self, mapping, cov):
+        self.state_mapping = mapping
+        self.statevector_covariance = cov
+
+
+class FakeConfig:
+    def __init__(self, solver=True, state_vector=True, components=None):
+        self.calls = []
+        self.state_vector = FakeStateVector(self.calls) if state_vector else None
+        self.solver = FakeSolver(self.calls) if solver else None
+        self.retrieval_components = components
+
+    def attach_logging(self):
+        self.calls.append(("attach_logging",))
+
+    def attach_output(self, output, step_index, simulation):
+        self.calls.append(("attach_output", output, step_index, simulation))
+
+    def set_initial_guess(self):
+        self.calls.append(("set_initial_guess",))
+
+    def radiance_all(self):
+        self.calls.append(("radiance_all",))
+
+    def retrieval_step_completed(self, step_index):
+        self.calls.append(("step_completed", step_index))
+
+    def retrieval_completed(self):
+        self.calls.append(("completed",))
+
+
+def names(calls):
+    return [c[0] for c in calls]
+
+
+# Origin: plan FT9 step 5
+def test_strategy_executor_single_step_retrieval_calls():
+    cfg = FakeConfig()
+    e = StrategyExecutor(config_inst=cfg)
+    e.execute_retrieval()
+    assert names(cfg.calls) == ["attach_logging", "attach_output", "solve",
+                                "step_completed", "completed",
+                                "sv.clear_observers"]
+    assert cfg.calls[1] == ("attach_output", None, 0, False)
+    # one step needs no covariance bookkeeping
+    assert "covariance_storage" not in e.strategy_list[0]
+
+
+# Origin: plan FT9 step 5. Two steps: the covariances are updated after each,
+# retrieval_completed comes after the last step only, and the step keywords
+# get the shared covariance storage.
+def test_strategy_executor_two_step_retrieval_updates_covariances():
+    comps = {"a": FakeComponent(object(), np.full((2, 2), 7.0)),
+             "b": FakeComponent(StateMappingAtIndexes(np.array([0, 2])),
+                                np.array([[1.0, 2.0], [3.0, 4.0]]))}
+    cfg = FakeConfig(components=comps)
+    e = StrategyExecutor(config_inst=cfg, strategy_list=[{}, {"k": 1}])
+    e.covariance_storage = {"a": np.zeros((2, 2)), "b": np.zeros((3, 3))}
+    e.execute_retrieval()
+    n = names(cfg.calls)
+    assert n.count("solve") == 2
+    assert n.count("completed") == 1
+    assert n.index("completed") > n.index("step_completed", n.index(
+        "step_completed") + 1)
+    assert n.count("sv.update_state") == 2
+    upd = [c for c in cfg.calls if c[0] == "sv.update_state"][0]
+    np.testing.assert_array_equal(upd[1], [1.0, 2.0, 3.0])
+    np.testing.assert_array_equal(upd[2], np.eye(3) * 5.0)
+    assert e.strategy_list[0]["covariance_storage"] is e.covariance_storage
+    assert e.strategy_list[1]["k"] == 1
+    np.testing.assert_array_equal(e.covariance_storage["a"], np.full((2, 2), 7.0))
+    np.testing.assert_array_equal(e.covariance_storage["b"],
+                       [[1, 0, 2], [0, 0, 0], [3, 0, 4]])
+    # only the requested steps run
+    cfg.calls.clear()
+    e.execute_retrieval([1])
+    assert names(cfg.calls).count("solve") == 1
+    assert names(cfg.calls).count("completed") == 1
+    cfg.calls.clear()
+    e.execute_retrieval([0])
+    assert names(cfg.calls).count("completed") == 0
+
+
+# Origin: plan FT9 step 5
+def test_strategy_executor_retrieval_indexes():
+    e = StrategyExecutor(config_inst=object())
+    rc = FakeComponent(StateMappingAtIndexes(np.array([1, 3])), None)
+    np.testing.assert_array_equal(e.retrieval_indexes(rc), [1, 3])
+    assert e.retrieval_indexes(FakeComponent(object(), None)) is None
+
+
+# Origin: plan FT9 step 5. The update refuses, with a log line, when what it
+# needs isn't there.
+@pytest.mark.parametrize("kwargs,storage,message", [
+    (dict(components=None), {"a": 1}, "retrieval_components not captured"),
+    (dict(components={}, solver=False), {"a": 1},
+     "solver or state_vector not defined"),
+    (dict(components={}, state_vector=False), {"a": 1},
+     "solver or state_vector not defined"),
+    (dict(components={}), {}, "No covariances were saved"),
+])
+def test_strategy_executor_update_covariance_refusals(kwargs, storage, message,
+                                                      caplog):
+    cfg = FakeConfig(**kwargs)
+    e = StrategyExecutor(config_inst=cfg)
+    e.covariance_storage = storage
+    with caplog.at_level("ERROR"):
+        e.update_covariance(cfg)
+    assert message in caplog.text
+    assert storage is e.covariance_storage
+
+
+# Origin: plan FT9 step 5: a component with no stored covariance is an error
+def test_strategy_executor_update_covariance_unknown_component():
+    cfg = FakeConfig(components={"x": FakeComponent(object(), np.eye(2))})
+    e = StrategyExecutor(config_inst=cfg)
+    e.covariance_storage = {"y": np.eye(2)}
+    with pytest.raises(Exception, match="Cannot find covariance for retrieval "
+                       "component x"):
+        e.update_covariance(cfg)
+
+
+# Origin: plan FT9 step 5. bug 170: update_covariance checks
+# `not hasattr(solver, "problem") and not hasattr(solver.problem,
+# "max_a_posteriori")` (strategy_executor.py:120): with `and` a solver that
+# has no problem at all raises AttributeError from `solver.problem` instead of
+# logging "Solver is not using MaxAPosteriori problem" and returning, as
+# intended (and as the same method does for the other missing pieces).
+@pytest.mark.xfail(strict=True, raises=AttributeError,
+                   reason="bug 170: update_covariance tests for a "
+                   "missing solver.problem with 'and' instead of 'or'")
+def test_strategy_executor_update_covariance_solver_without_problem(caplog):
+    cfg = FakeConfig(components={})
+    del cfg.solver.problem
+    e = StrategyExecutor(config_inst=cfg)
+    e.covariance_storage = {"a": np.eye(2)}
+    with caplog.at_level("ERROR"):
+        e.update_covariance(cfg)
+    assert "Solver is not using MaxAPosteriori problem" in caplog.text
+
+
+# Origin: plan FT9 step 5
+def test_strategy_executor_simulation_calls_and_missing_pieces(tmp_path):
+    cfg = FakeConfig()
+    out = tmp_path / "sim.nc"
+    e = StrategyExecutor(config_inst=cfg, output_filename=str(out),
+                         strategy_list=[{}, {}])
+    e.execute_simulation([1])
+    assert names(cfg.calls) == ["set_initial_guess", "attach_logging",
+                                "attach_output", "radiance_all"]
+    assert cfg.calls[2][1] is e.output and cfg.calls[2][2:] == (1, True)
+    e.output.close()
+    # the solver and state vector are checked before a retrieval starts
+    e = StrategyExecutor(config_inst=FakeConfig(solver=False))
+    with pytest.raises(Exception, match="Solver object was not defined"):
+        e.execute_retrieval()
+    e = StrategyExecutor(config_inst=FakeConfig(state_vector=False))
+    with pytest.raises(Exception, match="StateVector object was not defined"):
+        e.execute_retrieval()
+
+
+# Origin: plan FT9 step 5. The contents of a netCDF output file, group by
+# group, as snapshots: the numbers with a relative tolerance, the text exactly,
+# and the variables, their units and the dimensions' sizes as one text.
+# (The Monochromatic Jacobian, 175 x 47, is kept as its column sums.)
+def snapshot_group(snapshot, d, tol, prefix=""):
+    for name, var in d.variables.items():
+        key = (prefix + "/" + name).strip("/").replace("/", "__")
+        if var.dtype == np.dtype("S1"):
+            value = "\n".join(str(s).strip() for s in
+                              chartostring(var[:]).reshape(-1)) + "\n"
+        else:
+            value = np.ma.filled(var[:].astype(float), np.nan)
+            if key.endswith("Monochromatic__jacobian"):
+                value = value.sum(axis=0)
+        snapshot(key, value, tol=tol)
+    for name, g in d.groups.items():
+        snapshot_group(snapshot, g, tol, prefix + "/" + name)
+
+
+def describe_file(d):
+    lines = []
+
+    def walk(g, path):
+        for name, var in sorted(g.variables.items()):
+            lines.append("%s/%s %s %s units=%s" % (
+                path, name, var.dtype, var.shape, getattr(var, "units", "")))
+        for name, c in sorted(g.groups.items()):
+            walk(c, path + "/" + name)
+    walk(d, "")
+    lines += ["dimension %s %d" % (k, len(v)) for k, v in
+              sorted(d.dimensions.items())]
+    return "\n".join(lines) + "\n"
+
+
+# Origin: plan FT9 step 5. What the executor's retrieval writes for its one
+# step: the Observation, the Initial state and the first iteration, each with
+# solver, state vector, atmosphere and spectra (the output classes of
+# python/refractor/framework/output/). Values assumed right as of today.
+def test_retrieval_output_file_contents(retrieval_run, snapshot):
+    stdout, out = retrieval_run
+    d = Dataset(str(out))
+    snapshot("structure", describe_file(d))
+    snapshot_group(snapshot, d, tol=1e-6)
+    r = d["Retrieval/Step_1"]
+    assert r["number_iterations"][...] == 1
+    assert d["Retrieval"]["number_steps"][...] == 1
+    # the stored costs are the ones the solver logged
+    costs = [float(x) for x in re.findall(r"Cost function value: (\S+)",
+                                          stdout)]
+    assert r["Initial/Solver/cost_function"][...] == pytest.approx(
+        costs[0], rel=1e-4)
+    assert r["Iteration_1/Solver/cost_function"][...] == pytest.approx(
+        costs[-1], rel=1e-4)
+    # the state vector at the iteration is what the solver accepted
+    assert not np.allclose(r["Initial/StateVector/values"][:],
+                           r["Iteration_1/StateVector/values"][:])
+    d.close()
+
+
+# Origin: plan FT9 step 5. The simulation: the executor runs only the forward
+# model, set to the initial guess, and the output classes make their
+# Simulation groups (the example configuration has a solver, so the spectra
+# are another matter, see the xfail below).
+@pytest.fixture(scope="module")
+def simulation_run(tmp_path_factory):
+    tmp_path = tmp_path_factory.mktemp("simulation_run")
+    cfg = tmp_path / "small_simulation_config.py"
+    cfg.write_text(config_file % {"example": example_config_file})
+    e = StrategyExecutor(str(cfg), output_filename=str(tmp_path / "sim.nc"))
+    e.execute_simulation()
+    e.output.close()
+    return tmp_path / "sim.nc"
+
+
+# Origin: plan FT9 step 5
+def test_simulation_output_file_contents(simulation_run, snapshot):
+    d = Dataset(str(simulation_run))
+    assert d.groups.keys() >= {"Observation", "Simulation"}
+    snapshot("structure", describe_file(d))
+    snapshot_group(snapshot, d["Simulation"], tol=1e-8, prefix="Simulation")
+    snapshot_group(snapshot, d["Retrieval"], tol=1e-8, prefix="Retrieval")
+    d.close()
+
+
+# Origin: plan FT9 step 5. bug 171: ConfigurationCreator.attach_output
+# (executor/configuration_interface.py:190) gives the spectrum output the
+# solver whatever `simulation` is, and ForwardModelRadianceOutput names its
+# group "Retrieval/..." when it has a solver (output/radiance.py:39-45), so a
+# simulation of a configuration that has a solver writes its atmosphere and
+# state vector under Simulation/Step_1 and its spectra under
+# Retrieval/Step_1/Initial/Spectrum, in a file with no Retrieval/number_steps.
+@pytest.mark.xfail(strict=True,
+                   reason="bug 171: a simulation of a configuration "
+                   "with a solver writes its spectra under Retrieval/")
+def test_simulation_spectra_are_written_under_simulation(simulation_run):
+    d = Dataset(str(simulation_run))
+    names = group_names(d)
+    assert "Simulation/Step_1/Spectrum/Channel_1/Convolved" in names
+    assert "Retrieval" not in d.groups
+    d.close()

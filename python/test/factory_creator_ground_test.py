@@ -308,3 +308,28 @@ def test_ground_piecewise_wavelength_windows(lam):
     c = make(creator.ground.GroundLambertianPiecewise, grid=grid,
              spec_win=win, albedo=np.full(40, 0.2))
     assert len(c.retrieved_indexes(np.full(40, 0.2))) > 0
+
+
+# Origin: plan FT9 step 5. Windows in sample indexes: an empty one (the same
+# index at both ends) adds no point, and a window whose two ends come out in
+# the other order in the grid's units (the instrument grid is in
+# wavenumbers, the piecewise grid in microns) gets the same points as the
+# window of its two ends the right way round.
+def test_ground_piecewise_empty_and_reversed_windows(lam):
+    grid = rf.ArrayWithUnit_double_1(np.linspace(0.7, 2.1, 40), "micron")
+
+    def indexes(ranges):
+        win = rf.SpectralWindowRange(rf.ArrayWithUnit_double_3(
+            np.array(ranges), "sample_index"))
+        win.dispersion = lam["dispersion"]
+        c = make(creator.ground.GroundLambertianPiecewise, grid=grid,
+                 spec_win=win, albedo=np.full(40, 0.2))
+        return c.retrieved_indexes(np.full(40, 0.2))
+
+    both = indexes([[[100.0, 200.0]], [[100.0, 200.0]], [[100.0, 200.0]]])
+    with_empty = indexes([[[100.0, 200.0]], [[100.0, 200.0]],
+                          [[100.0, 100.0]]])
+    flipped = indexes([[[200.0, 100.0]], [[200.0, 100.0]], [[200.0, 100.0]]])
+    assert len(both) > 0
+    assert set(with_empty) <= set(both)
+    np.testing.assert_array_equal(flipped, both)

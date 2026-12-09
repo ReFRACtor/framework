@@ -1,3 +1,4 @@
+import re
 import time
 from test_support import *
 import pickle
@@ -104,3 +105,65 @@ def test_generic_object_map(isolated_dir, sample_aerosol):
     assert p3.surface_pressure.value == approx(100)
     assert a3.pressure.surface_pressure == approx(p3.surface_pressure)
     
+
+
+# Origin: plan FT9 step 5. The "extra_python_init.py" file next to a .xml,
+# .bin or .json file is run before the file is read, from that directory
+# (read_shelve changes to it for the read and back afterwards).
+@require_serialize
+@pytest.mark.parametrize("ext", ["xml", "bin", "json"])
+def test_read_shelve_runs_extra_python_init(isolated_dir, ext):
+    import os
+    psigma = rf.PressureSigma([0, 0, 0], [0.3, 0.6, 1.0], 10)
+    os.mkdir("sub")
+    write_shelve("sub/psigma." + ext, psigma)
+    with open("sub/extra_python_init.py", "w") as f:
+        f.write("open('init_ran.txt', 'a').write('x')\n")
+    cwd = os.getcwd()
+    p2 = read_shelve("sub/psigma." + ext)
+    assert os.getcwd() == cwd
+    assert open("sub/init_ran.txt").read() == "x"
+    assert p2.b == approx(psigma.b)
+
+
+# Origin: plan FT9 step 5. A sqlite shelf can hold the code to run first
+# under the key _extra_python_init; the update time of a key comes back as
+# text, and as unix time.
+def test_read_shelve_runs_extra_python_init_key(isolated_dir):
+    import os
+    write_shelve("data.db:_extra_python_init",
+                 "open('init_ran.txt', 'a').write('y')\n")
+    write_shelve("data.db:value", [1, 2])
+    assert read_shelve("data.db:value") == [1, 2]
+    assert open("init_ran.txt").read() == "y"
+    d = SQLiteShelf("data.db", "r")
+    assert sorted(d.keys()) == ["_extra_python_init", "value"]
+    assert re.match(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}$",
+                    d.update_time("value"))
+    assert abs(d.update_time_unix("value") - time.time()) < 3600 * 24 * 1.01
+    with pytest.raises(KeyError):
+        d.update_time("missing")
+    with pytest.raises(KeyError):
+        d.update_time_julian("missing")
+    d.close()
+
+
+# Origin: plan FT9 step 5. shelve_time_after against files, keys, and one
+# that doesn't exist yet.
+def test_shelve_time_after_files_and_keys(isolated_dir):
+    import os
+    write_shelve("data.db:old", 1)
+    time.sleep(0.05)
+    with open("plain.txt", "w") as f:
+        f.write("x")
+    time.sleep(0.05)
+    write_shelve("data.db:new", 2)
+    assert not shelve_time_after("missing.txt", "plain.txt")
+    assert not shelve_time_after("data.db:missing", "plain.txt")
+    assert shelve_time_after("plain.txt", "data.db:old")
+    assert not shelve_time_after("plain.txt", "data.db:new")
+    assert shelve_time_after("data.db:new", "plain.txt")
+    assert not shelve_time_after("data.db:old", "plain.txt")
+    assert shelve_time_after("data.db:new", "data.db:old")
+    os.utime("plain.txt", (1.0, 1.0))
+    assert shelve_time_after("data.db:old", "plain.txt")

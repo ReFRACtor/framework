@@ -320,3 +320,13 @@ def test_oss_forward_model_creator_checks_inputs(lam):
     with pytest.raises(KeyError):
         build(creator.forward_model.OssForwardModel,
               absorber=[], pressure=lam["pressure"])
+
+
+# Origin: plan FT9 step 5: the microwindows with a mask of bad samples
+def test_micro_window_ranges_with_bad_sample_mask():
+    full = rf.ArrayWithUnit_double_2(
+        np.array([[0.75, 0.78], [1.59, 1.63], [2.03, 2.08]]), "micron")
+    w = build(creator.forward_model.MicroWindowRanges, full_ranges=full,
+              bad_sample_mask=np.zeros((3, 10), dtype=bool))
+    assert isinstance(w, rf.SpectralWindowRange)
+    assert w.range_array.value.shape == (3, 1, 2)

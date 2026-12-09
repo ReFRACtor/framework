@@ -1,0 +1,48 @@
+string
+CO2 linear VMR at 0.103 hPa
+CO2 linear VMR at 54.163 hPa
+CO2 linear VMR at 108.327 hPa
+CO2 linear VMR at 162.490 hPa
+CO2 linear VMR at 216.653 hPa
+CO2 linear VMR at 270.817 hPa
+CO2 linear VMR at 324.980 hPa
+CO2 linear VMR at 379.143 hPa
+CO2 linear VMR at 433.307 hPa
+CO2 linear VMR at 487.470 hPa
+CO2 linear VMR at 541.633 hPa
+CO2 linear VMR at 595.797 hPa
+CO2 linear VMR at 649.960 hPa
+CO2 linear VMR at 704.123 hPa
+CO2 linear VMR at 758.287 hPa
+CO2 linear VMR at 812.450 hPa
+CO2 linear VMR at 866.613 hPa
+CO2 linear VMR at 920.777 hPa
+CO2 linear VMR at 974.940 hPa
+CO2 linear VMR at 1029.103 hPa
+H2O Scaling factor
+Surface Pressure (Pascals)
+Temperature Offset (Kelvin)
+Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 1
+Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2
+Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 3
+Aerosol kahn_3b gaussian_log Aerosol Ext for Press Lvl 1
+Aerosol kahn_3b gaussian_log Aerosol Ext for Press Lvl 2
+Aerosol kahn_3b gaussian_log Aerosol Ext for Press Lvl 3
+Aerosol water gaussian_log Aerosol Ext for Press Lvl 1
+Aerosol water gaussian_log Aerosol Ext for Press Lvl 2
+Aerosol water gaussian_log Aerosol Ext for Press Lvl 3
+Aerosol ice gaussian_log Aerosol Ext for Press Lvl 1
+Aerosol ice gaussian_log Aerosol Ext for Press Lvl 2
+Aerosol ice gaussian_log Aerosol Ext for Press Lvl 3
+Ground Lambertian A-Band Albedo Parm 1
+Ground Lambertian A-Band Albedo Parm 2
+Ground Lambertian WC-Band Albedo Parm 1
+Ground Lambertian WC-Band Albedo Parm 2
+Ground Lambertian SC-Band Albedo Parm 1
+Ground Lambertian SC-Band Albedo Parm 2
+Instrument Dispersion A-Band Offset
+Instrument Dispersion A-Band Scale
+Instrument Dispersion WC-Band Offset
+Instrument Dispersion WC-Band Scale
+Instrument Dispersion SC-Band Offset
+Instrument Dispersion SC-Band Scale

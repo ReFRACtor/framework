@@ -1,0 +1,4 @@
+string
+CO2
+H2O
+O2
