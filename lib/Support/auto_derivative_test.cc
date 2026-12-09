@@ -146,6 +146,11 @@ BOOST_AUTO_TEST_CASE(comparison_pow_and_ref_print)
   BOOST_CHECK(y > x);
   BOOST_CHECK(y > 2.5);
   BOOST_CHECK(!(x > y));
+  // Origin: F0 step 3 (C++23: these are members, no longer from Boost)
+  BOOST_CHECK(x <= y && x <= x && !(y <= x));
+  BOOST_CHECK(y >= x && x >= x && !(x >= y));
+  BOOST_CHECK(x != y && !(x != x));
+  BOOST_CHECK(2.5 < y && 2.5 > x && 2.0 <= x && 3.0 >= y && 2.5 != x);
   BOOST_CHECK(x == AutoDerivative<double>(2.0));
   BOOST_CHECK(x == 2.0);
   BOOST_CHECK(!(x == y));

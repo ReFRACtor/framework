@@ -49,7 +49,7 @@ public:
 
       // This subdomain use WILL die for string types
       // but hopefully unlikely they chagne size during execution lifetime
-      subset(data) = 0; // set all entries to 0
+      subset(data) = T(); // set all entries to 0 (or "")
       subset(data)(dt_subdomain) = dt;
     } else {
       subset(data) = dt;

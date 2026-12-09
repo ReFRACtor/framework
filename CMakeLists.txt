@@ -18,8 +18,9 @@ set(CMAKE_C_COMPILER_ID GNU CACHE STRING "")
 set(CMAKE_CXX_COMPILER_ID GNU CACHE STRING "")
 
 # Global setting: Use C++14
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Always write compile_commands.json in the build directory. clangd and the
 # other clang tools read it (see script/make_compile_commands.py).
@@ -101,10 +102,6 @@ endif()
 if(NOT APPLE)
   add_link_options(-Wl,--build-id)
 endif()
-
-# Disable deprecation warning because luabind uses auto_ptr, enabling C++11 
-# causes the warning to be output
-add_definitions("-Wno-deprecated-declarations")
 
 # Sanitizers: -DREFRACTOR_SANITIZERS=ON for AddressSanitizer and
 # UndefinedBehaviorSanitizer, or a comma separated list (e.g. address).

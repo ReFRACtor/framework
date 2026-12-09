@@ -1,6 +1,6 @@
 #include "output_hdf.h"
 #include "fp_exception.h"
-#include <boost/regex.hpp>
+#include <regex>
 #include <cstdio>
 
 using namespace FullPhysics;
@@ -148,9 +148,9 @@ template<class T> void OutputHdf::write_data_t(
 			      "Retrieval_Level_Array");
   // We can't depend on num_aerosol and num_band being different, so
   // we hardcode the few fields we have that depend on band.
-  else if(boost::regex_match(Dataset_name, 
-			     boost::regex(".*/num_colors_per_band")) ||
-	  boost::regex_match(Dataset_name, boost::regex(".*/Absco.*Scale")))
+  else if(std::regex_match(Dataset_name, 
+			     std::regex(".*/num_colors_per_band")) ||
+	  std::regex_match(Dataset_name, std::regex(".*/Absco.*Scale")))
     h->hdf_file().write_attribute(Dataset_name + "/Shape", 
 				  "Retrieval_Band_Array");
   else if(Val.rows() == num_aerosol)

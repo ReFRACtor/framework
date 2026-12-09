@@ -1,5 +1,4 @@
 #include "fstream_compress.h"
-#include <boost/regex.hpp>
 #include <boost/iostreams/filter/gzip.hpp>
 
 using namespace FullPhysics;
@@ -13,7 +12,7 @@ using namespace FullPhysics;
 OstreamCompress::OstreamCompress(const std::string& Fname)
   : FilteringOstream(Fname)
 {
-  if(boost::regex_search(Fname, boost::regex("\\.gz$")))
+  if(Fname.ends_with(".gz"))
     sb.push(boost::iostreams::gzip_compressor());
   sb.push(f);
 }
@@ -30,7 +29,7 @@ OstreamCompress::OstreamCompress(const std::string& Fname)
 IstreamCompress::IstreamCompress(const std::string& Fname)
 : FilteringIstream(Fname)
 {
-  if(boost::regex_search(Fname, boost::regex("\\.gz$")))
+  if(Fname.ends_with(".gz"))
     sb.push(boost::iostreams::gzip_decompressor());
   sb.push(f);
 }

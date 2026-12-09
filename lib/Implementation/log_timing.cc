@@ -1,7 +1,7 @@
 #include "log_timing.h"
 #include "logger.h"
 #include "fp_exception.h"
-#include <boost/regex.hpp>
+#include <regex>
 #include <sys/resource.h>
 #include <boost/lexical_cast.hpp>
 #include <unistd.h>
@@ -48,14 +48,14 @@ LogTiming::LogTiming()
       proc.exceptions(std::ifstream::badbit | std::ifstream::failbit | 
 		      std::ifstream::eofbit);
       std::string ln = "";
-      boost::smatch m;
-      while(!boost::regex_match(ln, m, 
-				boost::regex("model name\\s*:\\s*(.*)")))
+      std::smatch m;
+      while(!std::regex_match(ln, m, 
+				std::regex("model name\\s*:\\s*(.*)")))
 	getline(proc, ln);
-      cpu_model = m[1];
-      while(!boost::regex_match(ln, m, boost::regex("cpu MHz\\s*:\\s*(.*)")))
+      cpu_model = m[1].str();
+      while(!std::regex_match(ln, m, std::regex("cpu MHz\\s*:\\s*(.*)")))
 	getline(proc, ln);
-      speed_mhz = boost::lexical_cast<double>(m[1]);
+      speed_mhz = boost::lexical_cast<double>(m[1].str());
     }
   } catch(const std::ifstream::failure& e) {
     // Clear any partial initialization.
@@ -106,26 +106,26 @@ void LogTiming::write_to_log(const std::string& Prefix) const
       proc.exceptions(std::ifstream::badbit | std::ifstream::failbit | 
 		      std::ifstream::eofbit);
       std::string ln = "";
-      boost::smatch m;
-      while(!boost::regex_match(ln, m,
-				boost::regex("VmPeak:\\s*(\\d+)\\s*kB")))
+      std::smatch m;
+      while(!std::regex_match(ln, m,
+				std::regex("VmPeak:\\s*(\\d+)\\s*kB")))
 	getline(proc, ln);
-      double t = boost::lexical_cast<double>(m[1]);
+      double t = boost::lexical_cast<double>(m[1].str());
       log << "Virtual memory maximum:  " << (t / 1024) << " MB\n";
-      while(!boost::regex_match(ln, m,
-				boost::regex("VmSize:\\s*(\\d+)\\s*kB")))
+      while(!std::regex_match(ln, m,
+				std::regex("VmSize:\\s*(\\d+)\\s*kB")))
 	getline(proc, ln);
-      t = boost::lexical_cast<double>(m[1]);
+      t = boost::lexical_cast<double>(m[1].str());
       log << "Virtual memory current:  " << (t / 1024) << " MB\n";
-      while(!boost::regex_match(ln, m,
-				boost::regex("VmHWM:\\s*(\\d+)\\s*kB")))
+      while(!std::regex_match(ln, m,
+				std::regex("VmHWM:\\s*(\\d+)\\s*kB")))
 	getline(proc, ln);
-      t = boost::lexical_cast<double>(m[1]);
+      t = boost::lexical_cast<double>(m[1].str());
       log << "Resident memory maximum: " << (t / 1024) << " MB\n";
-      while(!boost::regex_match(ln, m,
-				boost::regex("VmRSS:\\s*(\\d+)\\s*kB")))
+      while(!std::regex_match(ln, m,
+				std::regex("VmRSS:\\s*(\\d+)\\s*kB")))
 	getline(proc, ln);
-      t = boost::lexical_cast<double>(m[1]);
+      t = boost::lexical_cast<double>(m[1].str());
       log << "Resident memory current: " << (t / 1024) << " MB\n";
   } catch(const std::ifstream::failure& e) {
     log << "Memory usage information isn't available on this platform\n"

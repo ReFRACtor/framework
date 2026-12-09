@@ -2,7 +2,6 @@
 #include "serialize_function.h"
 #include "serialize_shared_ptr.h"
 #include "weak_ptr_serialize_support.h"
-#include <boost/regex.hpp>
 #include <boost/iostreams/filtering_stream.hpp>
 #include <boost/iostreams/filter/gzip.hpp>
 #include <stdexcept>
@@ -106,7 +105,7 @@ public:
   OstreamCompress(const std::string& Fname)
     : FilteringOstream(Fname)
   {
-    if(boost::regex_search(Fname, boost::regex("\\.gz$")))
+    if(Fname.ends_with(".gz"))
       sb.push(boost::iostreams::gzip_compressor());
     sb.push(f);
   }    
@@ -135,7 +134,7 @@ public:
   IstreamCompress(const std::string& Fname)
     : FilteringIstream(Fname)
   {
-    if(boost::regex_search(Fname, boost::regex("\\.gz$")))
+    if(Fname.ends_with(".gz"))
       sb.push(boost::iostreams::gzip_decompressor());
     sb.push(f);
   }

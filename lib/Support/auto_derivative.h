@@ -207,7 +207,6 @@ private:
 *******************************************************************/
 template<class T> class AutoDerivative: 
 public Printable<AutoDerivative<T> >,
-boost::totally_ordered<class AutoDerivative<T> >,
 boost::totally_ordered<class AutoDerivative<T>, T>
 {
 public:
@@ -320,6 +319,10 @@ public:
   bool operator<(const AutoDerivative<T>& V) const {return val < V.val;}
   bool operator<(const T& V) const {return val < V;}
   bool operator>(const AutoDerivative<T>& V) const {return val > V.val;}
+  // (Not from boost::totally_ordered<AutoDerivative<T> >: with the members
+  // above, C++20's rewritten comparisons make its operator> ambiguous.)
+  bool operator<=(const AutoDerivative<T>& V) const {return val <= V.val;}
+  bool operator>=(const AutoDerivative<T>& V) const {return val >= V.val;}
   bool operator>(const T& V) const {return val > V;}
   bool operator==(const AutoDerivative<T>& V) const {return val == V.val;}
   bool operator==(const T& V) const {return val == V;}
