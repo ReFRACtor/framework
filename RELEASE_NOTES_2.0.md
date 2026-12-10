@@ -76,6 +76,10 @@ from the plan's table when the bindings change.
   only with a nonlinear mapping (e.g. `StateMappingLog`); with the default linear mapping they are the same.
 * `MerraAerosol.add_aerosol` raises once `aerosol()` has been called: the aerosol is made once, and an aerosol added
   later went into the state vector but not into the aerosol. Add every aerosol first.
+* `TwostreamRtDriver` and `FirstOrderDriver` refuse a number of layers outside 1 to the maximum LIDORT was built
+  with (`Lidort_Pars.maxlayers()`), and the `setup_height_grid` of the LIDORT, VLIDORT and first order drivers a
+  height grid with no layers or more than that maximum, with a `RuntimeError` naming the number. These used to be
+  taken, and the first use aborted (Debug) or wrote past the RT's arrays (an optimized build).
 
 ## Changed results
 

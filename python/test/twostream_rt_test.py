@@ -5,7 +5,6 @@ import pytest
 import refractor.framework as rf
 
 from test_support import *
-from test_support.crash_support import run_python, assert_crashed, skip_unless_blitz_checks
 
 WN = 12929.94
 pars = rf.Lidort_Pars.instance()
@@ -55,30 +54,17 @@ def test_unknown_surface_type():
         rf.TwostreamRtDriver(10, 99)
 
 
-# Origin: plan FT7, bug 98: TwostreamRtDriver doesn't check the number
+# Origin: plan FT7, bug 98: TwostreamRtDriver didn't check the number
 # of layers against what 2stream was built for (Lidort_Pars.maxlayers(), 70
-# here): 71, 500, 0 and -3 are taken (twostream_driver.cc:286, the
-# LIDORT driver does check, lidort_rt_driver.cc:63)
-@pytest.mark.xfail(strict=True, reason="bug 98: TwostreamRtDriver takes a number of layers outside 1..maxlayers")
+# here): 71, 500, 0 and -3 were taken, and with more than the maximum the
+# first use, setup_height_grid, hit Blitz's slice assertion (SIGABRT in
+# Debug, a write past the array in Release). Changed F0 step 9 (fixed): a
+# strict xfail and a subprocess crash test before.
 @pytest.mark.parametrize("nlayers", [pars.maxlayers() + 1, 500, 0, -3])
 def test_layers_out_of_range_refused(nlayers):
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match=f"number of layers {nlayers} is outside 1 to {pars.maxlayers()}"):
         rf.TwostreamRtDriver(nlayers, 1)
-
-
-# Origin: plan FT7, bug 98: crash. With more layers than the build
-# allows the first use of the driver, setup_height_grid, hits Blitz's slice
-# assertion (SIGABRT in Debug, a write past the array in Release, which
-# returned without an error there). Changed 2026-12-08: skips in a build
-# without Blitz's checks.
-def test_layers_above_the_maximum_crash_at_first_use():
-    skip_unless_blitz_checks("the write past the array")
-    r = run_python(f"""
-        n = rf.Lidort_Pars.instance().maxlayers() + 1
-        d = rf.TwostreamRtDriver(n, 1)
-        d.setup_height_grid(np.linspace(100.0, 0.0, n + 1))
-        """)
-    assert_crashed(r, "Bad array slice")
+    rf.TwostreamRtDriver(pars.maxlayers(), 1)
 
 
 # Origin: plan FT7: the grid must be the size the driver was made with

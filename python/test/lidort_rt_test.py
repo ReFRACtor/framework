@@ -128,6 +128,20 @@ def test_fewer_moments_than_twice_the_streams_refused_at_construction(lambertian
         make_rt(lambertian_objects, 8, nm)
 
 
+# Origin: F0 step 9, bug 98: a height grid with more layers than LIDORT
+# and VLIDORT were built for hit Blitz's slice assertion (SIGABRT in Debug, a
+# write past the array in Release)
+@pytest.mark.parametrize("driver", ["LidortRtDriver", "VLidortRtDriver"])
+def test_height_grid_with_too_many_layers_refused(driver):
+    d = getattr(rf, driver)(4, 16, False, 1, np.array([30.0]), False)
+    n = getattr(rf, "Lidort_Pars" if driver == "LidortRtDriver" else "VLidort_Pars").instance().maxlayers()
+    with pytest.raises(RuntimeError, match=f"number of layers {n + 1} is outside 1 to {n}"):
+        d.setup_height_grid(np.linspace(100.0, 0.0, n + 2))
+    with pytest.raises(RuntimeError, match="number of layers 0 is outside"):
+        d.setup_height_grid(np.array([0.0]))
+    d.setup_height_grid(np.linspace(100.0, 0.0, n + 1))
+
+
 # Origin: plan FT7: LidortBrdfDriver doesn't check the numbers it is given
 # either (0, a negative number and a huge one are taken), the checks are in
 # LidortRtDriver
