@@ -46,6 +46,7 @@ public:
   double cloud_pressure_level() const { return cloud_pressure_level_; }
   void cloud_pressure_level(double P)
   {
+    check_cloud_pressure_level(P);
     cloud_pressure_level_ = P;
     cache.invalidate_cache();
     Observable<Pressure>::notify_update_do(*this);
@@ -69,6 +70,7 @@ public:
 protected:
   virtual void calc_pressure_grid() const;
 private:
+  static void check_cloud_pressure_level(double P);
   boost::shared_ptr<Pressure> pressure_clear_;
   double cloud_pressure_level_;
 

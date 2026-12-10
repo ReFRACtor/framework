@@ -121,5 +121,22 @@ BOOST_AUTO_TEST_CASE(cloud_level_too_low)
                                  "Cloud pressure level too low: 0.0001 . Pressure grid would be empty.");
 }
 
+// Origin: F0 step 9, bug 102
+BOOST_AUTO_TEST_CASE(nan_cloud_level_refused)
+{
+  // A NaN cloud pressure level used to keep every level, as if there
+  // were no cloud
+  Array<double, 1> a(3), b(3);
+  a = 0; b = 0.3, 0.6, 1.0;
+  auto psigma = boost::make_shared<PressureSigma>(a, b, 10.0);
+  double nan = std::numeric_limits<double>::quiet_NaN();
+  CHECK_THROW_EXCEPTION_CONTAINS(PressureWithCloudHandling(psigma, nan),
+                                 "Cloud pressure level nan is not a number");
+  PressureWithCloudHandling p(psigma, 7);
+  CHECK_THROW_EXCEPTION_CONTAINS(p.cloud_pressure_level(nan),
+                                 "Cloud pressure level nan is not a number");
+  BOOST_CHECK_EQUAL(p.cloud_pressure_level(), 7);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

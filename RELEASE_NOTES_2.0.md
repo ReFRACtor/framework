@@ -90,6 +90,10 @@ from the plan's table when the bindings change.
 * `NLLSSolverLM.solve()` stops with the status `ERROR` when the residual or the Jacobian isn't finite (NaN or
   infinite parameters, or a model that gives NaN), as it does when the problem reports an error. It used to loop
   forever.
+* `PressureSigma` raises a `RuntimeError` when a level's pressure isn't finite (a NaN or infinite surface
+  pressure, from the constructor or the state vector, or a NaN coefficient), naming the level; the grid used to be
+  NaN. `PressureWithCloudHandling` refuses a NaN cloud pressure level (constructor and setter), which used to keep
+  every level as if there were no cloud.
 
 ## Changed results
 

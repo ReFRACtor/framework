@@ -2,6 +2,7 @@
 #include "fp_exception.h"
 #include "ostream_pad.h"
 #include "fp_serialize_support.h"
+#include <cmath>
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -99,6 +100,16 @@ void PressureSigma::calc_pressure_grid() const
   cache.pgrid.value.resize(b_.rows(), coeff.number_variable());
   for(int i = 0; i < b_.rows(); ++i) {
     cache.pgrid.value(i) = b_(i) * coeff(0) + a_(i);
+
+    // A NaN would pass the ordering checks below, which compare with
+    // "<" and ">"
+    if(!std::isfinite(cache.pgrid.value(i).value())) {
+      Exception err;
+      err << "Pressure at level " << i << " is not finite: "
+          << "(" << b_(i) << " * " << coeff(0).value() << " + " << a_(i)
+          << ") = " << cache.pgrid.value(i).value();
+      throw err;
+    }
 
     // Ensure that the pressure grid calculated in increasing order if
     // that is what we said
