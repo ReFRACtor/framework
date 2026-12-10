@@ -224,7 +224,7 @@ class AbscoCreator(Creator):
                 raise param.ParamError("No ABSCO filename found using glob: %s" % absco_filename)
             else:
                 absco_filename = filename_matches[0]
-                check_filenmae = absco_filename
+                check_filename = absco_filename
 
         # Error if filename still not found
         if not os.path.exists(check_filename):

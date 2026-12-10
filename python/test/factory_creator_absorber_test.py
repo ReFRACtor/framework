@@ -185,18 +185,15 @@ def test_abscocreator_filename_errors(lam):
               **absco_cfg(lam, filename="{absco_base_path}/legacy/h2o_zz*"))
 
 
-# Origin: plan FT5 (A15). bug 41: absorber.py AbscoCreator.create
-# sets "check_filenmae" (misspelled) after a glob finds exactly one file,
-# so check_filename still names the pattern and the creator then raises
+# Origin: plan FT5 (A15). F0 step 9, bug 41: absorber.py AbscoCreator.create
+# set "check_filenmae" (misspelled) after a glob found exactly one file,
+# so check_filename still named the pattern and the creator then raised
 # "HDF ABSCO filename does not exist" for a glob that matched.
-@pytest.mark.xfail(strict=True, raises=param.ParamError,
-                   reason="bug 41: absorber.py AbscoCreator.create "
-                   "sets check_filenmae, so a glob that matches one file "
-                   "is still reported as not existing")
 def test_abscocreator_filename_glob(lam):
     a = build(creator.absorber.AbscoLegacy,
               **absco_cfg(lam, filename="{absco_base_path}/legacy/h2o_hitran1?.h5"))
     assert isinstance(a, rf.AbscoHdf)
+    assert os.path.basename(a.file_name) == "h2o_hitran12.h5"
 
 
 # Origin: plan FT5 (A15, A16): the interpolation method and the table scale
