@@ -119,8 +119,12 @@ blitz::Array<double, 2> MaxAPosterioriSqrtConstraint::model_measure_diff_jacobia
 
 void MaxAPosterioriSqrtConstraint::measurement_eval()
 {
-  if(msrmnt.size() > 0)
+  if(msrmnt.size() > 0) {
+    // set_state sets the measurement but not Se.
+    if(Se.rows() != msrmnt.rows())
+      measurement_error_cov_eval();
     return;
+  }
   blitz::Array<double, 1> z = parameters();
   ModelMeasureStandard::measurement_eval();
   if(!msrmnt_is_const) {

@@ -4,7 +4,6 @@
 #include "state_mapping_linear.h"
 #include "model_measure_test_double.h"
 #include "derivative_test_support.h"
-#include "expected_failure_support.h"
 #include "unit_test_support.h"
 
 using namespace FullPhysics;
@@ -311,18 +310,12 @@ BOOST_AUTO_TEST_CASE(get_state_set_state)
   BOOST_CHECK_EQUAL(fm->ncall, ncall);
 }
 
-// bug 113: set_state leaves the measurement error covariance Se
-// empty (max_a_posteriori_sqrt_constraint.cc set_state sets msrmnt but
-// not Se, and measurement_eval returns early once msrmnt is set), so
-// after refractor-muses' CostFunction.set_state the residual divides by
-// an empty array (uncert_weighted_model_measure_diff, res /= sqrt(Se)):
-// a Debug build aborts on the Blitz shape check, an optimized build
-// reads past the array. refractor-muses' docstring of get_state notes
-// Se is lost but says nothing reads it; the residual does. The residual
-// itself is left out here (it aborts); script/bug_hunt/
-// sqrt_constraint_set_state_probe.cc shows it.
-BOOST_AUTO_TEST_CASE(set_state_measurement_error_cov,
-                     * boost::unit_test::expected_failures(1))
+// Origin: FT4 (triage A); F0 step 9, bug 113. set_state (refractor-muses'
+// CostFunction.set_state) left the measurement error covariance Se empty,
+// since measurement_eval returned once the measurement was set, so the
+// residual divided by an empty array (a Debug abort on the Blitz shape
+// check; script/bug_hunt/sqrt_constraint_set_state_probe.cc).
+BOOST_AUTO_TEST_CASE(set_state_measurement_error_cov)
 {
   auto m = map();
   m->parameters(z);
@@ -335,7 +328,10 @@ BOOST_AUTO_TEST_CASE(set_state_measurement_error_cov,
   m2->parameters(z);
   m2->set_state(is_const, mv, kv, msv, mjv, kxv, mjxv);
   BOOST_CHECK_EQUAL(m2->measurement_error_cov().rows(), se.rows());
-  check_expected_failures(1);
+  BOOST_CHECK_MATRIX_CLOSE(m2->measurement_error_cov(), se);
+  BOOST_CHECK_MATRIX_CLOSE(m2->uncert_weighted_model_measure_diff(),
+                           m->uncert_weighted_model_measure_diff());
+  BOOST_CHECK_MATRIX_CLOSE(m2->measurement(), msv);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
