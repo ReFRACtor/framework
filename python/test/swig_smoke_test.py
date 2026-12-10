@@ -30,21 +30,28 @@ CLASSES = sct.swig_classes()
 TEMPLATES = sorted(n for n, e in CLASSES.items() if e["template"])
 # classes defined in the .i files that this build doesn't have, with the reason
 NOT_IN_MODULE = {
-    "OssForwardModel": "OSS is not built here",
-    "OssModifiedOutputs": "OSS is not built here",
-    "OssFixedOutputs": "OSS is not built here",
-    "OssFixedInputs": "OSS is not built here",
-    "OssModifiedInputs": "OSS is not built here",
-    "OssMasters": "OSS is not built here",
-    "OssRetrievalFlags": "OSS is not built here",
-    "L2FpConfigurationLua": "Lua is not built in this build",
-    "LuaCallback": "Lua is not built in this build",
-    "LuaState": "Lua is not built in this build",
-    "LuabindIterator": "Lua is not built in this build",
-    "LuabindObject": "Lua is not built in this build",
     # bug 58: the generated module has __all__ = ["PressureImpBase"]
     "PressureImpBaseCache": "bug 58: not exported by refractor.framework (the class is in refractor.framework_swig.pressure_imp_base)",
 }
+# classes of an optional part of the build: not in the module when the part
+# isn't built; when it is, in the module but not smoke tested (no
+# serialization; their own tests cover them)
+OSS_CLASSES = ["OssForwardModel", "OssModifiedOutputs", "OssFixedOutputs", "OssFixedInputs",
+               "OssModifiedInputs", "OssMasters", "OssRetrievalFlags"]
+LUA_CLASSES = ["L2FpConfigurationLua", "LuaCallback", "LuaState", "LuabindIterator", "LuabindObject"]
+NOT_SMOKE_TESTED = {}
+# Origin: F0 step 9a, a new bug row: the Lua classes were always listed as
+# not built, so in a Lua build test_every_class_accounted_for failed
+for _names, _flag, _absent, _present in [
+        (OSS_CLASSES, "OssMasters", "OSS is not built here",
+         "an OSS class: tested in the OSS variant (F0 step 2a), not by the smoke test"),
+        (LUA_CLASSES, "LuaState", "Lua is not built in this build",
+         "a Lua class: tested by lua_test.py and lib/Lua's C++ tests, not by the smoke test")]:
+    for _n in _names:
+        if hasattr(rf, _flag):
+            NOT_SMOKE_TESTED[_n] = _present
+        else:
+            NOT_IN_MODULE[_n] = _absent
 # Pickling a class that has %pickle_serialization but whose str() holds an
 # address, or that compares in another way: compared by type only
 PICKLE_BY_TYPE = {}
@@ -70,7 +77,8 @@ def instance(name):
     return _instances[name]
 
 
-MODULE_CLASSES = sorted(n for n, e in CLASSES.items() if not e["template"] and n not in NOT_IN_MODULE)
+MODULE_CLASSES = sorted(n for n, e in CLASSES.items()
+                        if not e["template"] and n not in NOT_IN_MODULE and n not in NOT_SMOKE_TESTED)
 BUILT_NAMES = [n for n in MODULE_CLASSES if n not in sst.EXCEPTION]
 
 
@@ -126,6 +134,8 @@ def test_every_class_accounted_for():
     assert not missing, f"classes in the .i files but not in the module, add them to NOT_IN_MODULE: {missing}"
     stale = sorted(n for n in NOT_IN_MODULE if n not in CLASSES or (hasattr(rf, n) and not NOT_IN_MODULE[n].startswith("bug")))
     assert not stale, f"NOT_IN_MODULE entries that are in the module or not in the .i files: {stale}"
+    absent = sorted(n for n in NOT_SMOKE_TESTED if n not in CLASSES or not hasattr(rf, n))
+    assert not absent, f"NOT_SMOKE_TESTED entries that are not in the module or not in the .i files: {absent}"
     # every EXCEPTION is a class of the .i files and has a reason
     bad = sorted(n for n in sst.EXCEPTION if n not in CLASSES)
     assert not bad, f"EXCEPTION entries that are not classes of the .i files: {bad}"
@@ -263,7 +273,7 @@ def test_every_attribute_is_read():
     unread = set()
     total = read = 0
     for name, e in CLASSES.items():
-        if e["template"] or name in NOT_IN_MODULE:
+        if e["template"] or name in NOT_IN_MODULE or name in NOT_SMOKE_TESTED:
             continue
         for a in e["attributes"]:
             total += 1
