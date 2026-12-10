@@ -106,6 +106,9 @@ from the plan's table when the bindings change.
   `AtmosphereStandard.optical_depth_wrt_rt` and the RTs. `AbsorberAbsco` gave an optical depth of 0 for NaN (no
   table has data there, which reads as no absorption), the atmosphere NaN, `AbsorberXSec` NaN, or a finite value
   extrapolated from its tables for an infinity.
+* A Python function passed to Lua (`LuaCallbackWrap`, a Lua build) failed with `AttributeError` from Python 3.11
+  on (`inspect.getargspec`); it works again, including functions of 6 and 10 arguments, which had typos. More than
+  10 arguments raise `ValueError` (it raised a `TypeError` about raising a string).
 
 ## Changed results
 
