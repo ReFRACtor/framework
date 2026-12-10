@@ -121,17 +121,30 @@ def test_bad_wavenumber_raises(lambertian_objects, wn, msg):
         rt.stokes_single_wn(wn, 0, None)
 
 
-# Origin: plan FT7, bug 96: when LIDORT fails, the exception says
+# Origin: plan FT7, bug 96: when LIDORT failed, the exception said
 # only "LIDORT Error at <file>:<line>"; the reason ("Bad input: Fewer than 2N
-# Expansion coefficients with delta-M") goes to stderr only
-# (lidort_interface_masters.h:1699, the same in the VLIDORT interface)
+# Expansion coefficients with delta-M") went to stderr only (a strict xfail
+# until F0 step 9a)
 @require_serialize
-@pytest.mark.xfail(strict=True, reason="bug 96: the LIDORT exception carries the location, not the reason, which goes to stderr")
 def test_lidort_failure_message_has_the_reason(lambertian_objects):
     rt = make_rt(lambertian_objects, 8, 10)
     with pytest.raises(RuntimeError) as e:
         rt.stokes_single_wn(WN, 0, None)
     assert "Bad input" in str(e.value)
+
+
+# Origin: F0 step 9a, bug 96 (its siblings): each of the six LIDORT and
+# VLIDORT masters puts the reason in its exception. A master with its
+# default inputs fails LIDORT's input check (no source, no direction).
+@pytest.mark.parametrize("master", ["Lidort_Masters", "Lidort_Lcs_Masters", "Lidort_Lps_Masters",
+                                    "VLidort_Masters", "VLidort_Lcs_Masters", "VLidort_Lps_Masters"])
+def test_every_master_failure_message_has_the_reason(master):
+    m = getattr(rf, master)()
+    with pytest.raises(RuntimeError) as e:
+        m.run(False)
+    assert "Error at" in str(e.value)
+    assert "Bad input: DO_SOLAR_SOURCES,DO_THERMAL_EMISSION both not set" in str(e.value)
+    assert "ts_status_inputcheck: 4" in str(e.value)
 
 
 # Origin: plan FT7, bug 97: LIDORT needs at least 2N moments for N

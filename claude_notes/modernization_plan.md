@@ -3704,6 +3704,7 @@ scratch directories.
   | `lidort_interface_masters.h` | 58 | Eight `print_to_string()` methods removed by hand (and a final newline) |
   | `lidort_interface_masters.i` | 25 | `be8a954d` (`print_parent` added), `c3952edf` (`%fp_shared_ptr` → `%shared_ptr`) |
   | `lidort_interface_types.i` | 4 | `c3952edf` |
+  | `lidort_interface_masters.h`, `vlidort_interface_masters.h` | 3 places each (added 2026-12-10, after the count above; makes VLIDORT masters differ too) | F0 step 9a, bug 96: the three `run()` of each put `*_out().status()` into the exception's message and no longer print it to stderr; carried into `templates/lidort_masters.h` and `templates/vlidort_masters.h` at F1 step 2a |
 
   Two things this shows about framework's files: the LIDORT `.i` files got SWIG cleanups that the matching
   VLIDORT `.i` files did not (VLIDORT still has `%fp_shared_ptr` and no `print_parent`), and

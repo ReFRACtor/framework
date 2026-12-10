@@ -148,6 +148,9 @@ from the plan's table when the bindings change.
   when the file is missing, its size isn't a multiple of the record length, the record length in its name isn't
   108 (or isn't a number), or fewer than two spectral points are asked for. The Fortran reader used to end the
   whole process (with status 0, after printing a line) in each of these cases.
+* A LIDORT or VLIDORT failure (`LidortRt`, `VlidortRt`, their drivers, and the `*_Masters` classes' `run`) raises
+  an exception whose message has LIDORT's reason: its check messages and actions, or the calculation's message and
+  trace. The message had only the file and line, and the reason was printed to stderr; it no longer is.
 
 ## Changed results
 
