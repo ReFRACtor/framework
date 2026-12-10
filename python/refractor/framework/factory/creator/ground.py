@@ -186,8 +186,8 @@ class GroundPiecewise(Creator):
                     win_val_1 = rf.DoubleWithUnit(disp.pixel_grid.data[win_idx_1], disp.pixel_grid.units)
                     win_val_2 = rf.DoubleWithUnit(disp.pixel_grid.data[win_idx_2], disp.pixel_grid.units)
                 else:
-                    win_val_1 = win_range[0].convert_wave(grid.units).value
-                    win_val_2 = win_range[1].convert_wave(grid.units).value
+                    win_val_1 = win_range[0]
+                    win_val_2 = win_range[1]
 
                 # Convert to grid units
                 win_val_1 = win_val_1.convert_wave(grid.units).value

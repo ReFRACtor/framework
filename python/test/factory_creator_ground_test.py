@@ -295,21 +295,25 @@ def test_ground_piecewise_grid_too_short(lam):
 
 
 # Origin: plan FT5 (A15). A spectral window given in a wavelength unit
-# instead of sample indexes. bug 44: ground.py retrieved_indexes
-# converts win_val_1 and win_val_2 (already floats after the first
+# instead of sample indexes. F0 step 9, bug 44: ground.py retrieved_indexes
+# converted win_val_1 and win_val_2 (already floats after the first
 # ".convert_wave(...).value") a second time, so AttributeError.
-@pytest.mark.xfail(strict=True, raises=AttributeError,
-                   reason="bug 44: GroundPiecewise.retrieved_indexes "
-                   "calls convert_wave on a float for windows that are not "
-                   "in sample_index units")
-def test_ground_piecewise_wavelength_windows(lam):
+# The grid's points are 0.7 + i * 1.4 / 39 microns: each window gets the
+# points inside it and the one below it, {1}, {25} and {37, 38}. The same
+# windows in wavenumbers (the two ends in the other order once converted)
+# get the same points.
+@pytest.mark.parametrize("ranges,units", [
+    ([[[0.76, 0.77]], [[1.6, 1.62]], [[2.04, 2.07]]], "micron"),
+    ([[[1e4 / 0.76, 1e4 / 0.77]], [[1e4 / 1.6, 1e4 / 1.62]],
+      [[1e4 / 2.04, 1e4 / 2.07]]], "cm^-1")])
+def test_ground_piecewise_wavelength_windows(lam, ranges, units):
     win = rf.SpectralWindowRange(rf.ArrayWithUnit_double_3(
-        np.array([[[0.76, 0.77]], [[1.6, 1.62]], [[2.04, 2.07]]]), "micron"))
+        np.array(ranges), units))
     win.dispersion = lam["dispersion"]
     grid = rf.ArrayWithUnit_double_1(np.linspace(0.7, 2.1, 40), "micron")
     c = make(creator.ground.GroundLambertianPiecewise, grid=grid,
              spec_win=win, albedo=np.full(40, 0.2))
-    assert len(c.retrieved_indexes(np.full(40, 0.2))) > 0
+    assert sorted(c.retrieved_indexes(np.full(40, 0.2))) == [1, 25, 37, 38]
 
 
 # Origin: plan FT9 step 5. Windows in sample indexes: an empty one (the same
