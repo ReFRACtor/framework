@@ -134,6 +134,8 @@ from the plan's table when the bindings change.
 * `SpectralRange(data, units, uncertainty)` raises a `RuntimeError` when the uncertainty is neither empty nor as long
   as the data, and so does setting `data_ad` to data of another length when there is an uncertainty. Both were
   taken.
+* `copy()` of `SpectralRange`, `SpectralDomain`, `Spectrum` and `NamedSpectrum` in Python keeps the uncertainty and
+  the sample index (it dropped both). It returns the C++ class, not a Python subclass of it.
 
 ## Changed results
 

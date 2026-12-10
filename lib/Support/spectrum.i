@@ -37,10 +37,11 @@ def value(self):
 def units(self):
     return self.spectral_range.units
 
-
-def copy(self):
-    return self.__class__(self.spectral_domain.copy(), self.spectral_range.copy())
 }
+  // A deep copy of everything, the uncertainty and sample index too
+  %extend {
+    Spectrum copy() const { return $self->clone(); }
+  }
 
 };
 }
