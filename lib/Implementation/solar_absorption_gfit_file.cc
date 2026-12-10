@@ -24,7 +24,7 @@ REGISTER_LUA_END()
 #endif
 
 extern "C" {
-  void solar_pts(const int *lunr, const char* filename, const int* filename_len, const double *fzero, const double *grid, const double *frac, double *spts, const int *ncp);
+  void solar_pts(const int *lunr, const char* filename, const int* filename_len, const double *fzero, const double *grid, const double *frac, double *spts, const int *ncp, int *status);
 }
 
 //-----------------------------------------------------------------------
@@ -61,6 +61,13 @@ Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum( const SpectralDomai
   // Grid used inside of routine is computed as:
   //  V(i) = fzero + i * grid       i = 1,NCP
   Array<double, 1> wavenumbers = spec_domain.wavenumber();
+  // The grid spacing needs two points
+  if(wavenumbers.rows() < 2) {
+    Exception e;
+    e << "SolarAbsorptionGfitFile needs at least 2 spectral points, got "
+      << wavenumbers.rows();
+    throw e;
+  }
 
   Array<double, 1> wn_1 = wavenumbers(Range(1, wavenumbers.rows()-1));
   Array<double, 1> wn_0 = wavenumbers(Range(0, wavenumbers.rows()-2));
@@ -77,7 +84,40 @@ Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum( const SpectralDomai
   // then at fzero + (i-1) * grid, which matches spts_grid below.
   double fzero_fortran = fzero - grid;
   Array<double, 1> spts_calc(ncp); // output array
-  solar_pts(&lunr, line_list_file_.c_str(), &file_len, &fzero_fortran, &grid, &fraction_solar_diameter_, spts_calc.dataFirst(), &ncp);
+  int status = 0;
+  solar_pts(&lunr, line_list_file_.c_str(), &file_len, &fzero_fortran, &grid, &fraction_solar_diameter_, spts_calc.dataFirst(), &ncp, &status);
+  if(status != 0) {
+    // The Fortran returns a status rather than stopping the process;
+    // the numbers are listed in solar_pts.
+    Exception e;
+    e << "SolarAbsorptionGfitFile can't read the solar line list "
+      << line_list_file_ << ": ";
+    switch(status) {
+    case 1:
+      e << "no spectral points were asked for";
+      break;
+    case 2:
+      e << "the last three characters of its name must be the record length";
+      break;
+    case 3:
+      e << "the file can't be found";
+      break;
+    case 4:
+      e << "its size is not divisible by the record length "
+        << line_list_file_.substr(line_list_file_.size() - 3);
+      break;
+    case 5:
+      e << "the record length " << line_list_file_.substr(line_list_file_.size() - 3)
+        << " in its name is not 108";
+      break;
+    case 6:
+      e << "the file can't be opened";
+      break;
+    default:
+      e << "status " << status;
+    }
+    throw e;
+  }
 
   // Interpolate back to input grid
   Array<double, 1> spts_grid(ncp);

@@ -2,17 +2,18 @@
 #include "unit_test_support.h"
 #include "fp_exception.h"
 #include <fstream>
+#include <functional>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <iostream>
 using namespace FullPhysics;
 using namespace blitz;
 
 namespace {
-// The Fortran reader (solar_absorption_gfit_file_f.F90:206-230) ends the
-// whole process with STOP when the file is missing or its size is not a
-// multiple of the record length in the last three characters of its
-// name (bug 4), and a non-numeric name ending is a Fortran read error.
-// This checks those conditions first, so a wrong path fails the case
-// instead of ending test_all.
+// Checks the line list before the Fortran reads it, so a wrong path
+// fails the case with the file's name. (Until F0 step 9a, bug 4, the
+// Fortran ended the whole process with STOP instead of returning an
+// error.)
 bool safe_to_call_fortran(const std::string& Fname, int Ncp)
 {
   std::ifstream in(Fname, std::ios::binary | std::ios::ate);
@@ -38,32 +39,6 @@ const std::string line_list = "../../../input/common/input/solar_merged.108";
 }
 
 BOOST_FIXTURE_TEST_SUITE(solar_absorption_gfit_file, GlobalFixture)
-
-// Disabled because it crashes in subroutine solar_pts in the Fortran implementation
-BOOST_AUTO_TEST_CASE(basic, * boost::unit_test::disabled())
-{
-  double frac = 1.00;
-  SolarAbsorptionGfitFile sol_abs_file(test_data_dir() + "/../input/common/input/solar/solar_merged.108", frac);
-
-  blitz::Array<double, 1> wn;
-  blitz::Array<double, 1> sabs_expt;
-
-  IfstreamCs abs_expected_file(test_data_dir() + "/expected/solar_absorption_gfit_file/absorption");
-  abs_expected_file >> wn >> sabs_expt;
-
-  blitz::Array<double, 1> res(sol_abs_file.solar_absorption_spectrum(wn).spectral_range().data());
-
-  // Write out if we need to for debugging or to update expected results.
-  if(false) {
-    std::cerr << std::setprecision(20) << std::scientific
-	      << "#  Wave number to calculate at\n"
-	      << wn << "\n"
-	      << "# Expected absorption value\n"
-	      << res << "\n";
-  }
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(sabs_expt, res, 1e-4);
-}
 
 // Origin: plan FT4, triage B9. What can be checked without the Fortran:
 // the constructor, the accessor, print and serialization.
@@ -115,6 +90,87 @@ BOOST_AUTO_TEST_CASE(absorption_real_path)
   Spectrum s2 = sol_abs_file.solar_absorption_spectrum
     (SpectralDomain(um, units::micron));
   BOOST_CHECK_MATRIX_CLOSE_TOL(s2.spectral_range().data(), res, 1e-6);
+}
+
+namespace {
+// Runs F in a child process: 0 if it threw an Exception whose message
+// has Msg, 1 if it threw another, 2 if it returned. A Fortran STOP ends
+// the child (status 0, or a signal), which the caller sees too.
+int status_in_child(const std::function<void()>& F, const std::string& Msg)
+{
+  std::cout.flush();
+  std::cerr.flush();
+  pid_t pid = fork();
+  if(pid == 0) {
+    int res = 2;
+    try {
+      F();
+    } catch(const Exception& e) {
+      res = (std::string(e.what()).find(Msg) != std::string::npos ? 0 : 1);
+    } catch(...) {
+      res = 1;
+    }
+    _exit(10 + res);
+  }
+  int wstatus;
+  waitpid(pid, &wstatus, 0);
+  if(WIFEXITED(wstatus))
+    return WEXITSTATUS(wstatus);
+  return -WTERMSIG(wstatus);
+}
+}
+
+// Origin: F0 step 9a, bug 4. The Fortran reader ended the process with
+// STOP (status 0) on a missing line list, a size that isn't a multiple
+// of the record length, a record length other than 108, or no points;
+// each is now an Exception. Run in a child process, since before the
+// fix each one ended test_all.
+BOOST_AUTO_TEST_CASE(bad_line_list_is_an_exception)
+{
+  Array<double, 1> wn(3);
+  wn = 5000.0, 5000.01, 5000.02;
+  SpectralDomain sd(wn, units::inv_cm);
+  std::string missing = test_data_dir() + "in/no_such_solar_list.108";
+  BOOST_CHECK_EQUAL(status_in_child([&] {
+    SolarAbsorptionGfitFile(missing, 1.0).solar_absorption_spectrum(sd); },
+      "no_such_solar_list.108"), 10);
+  // A file whose size isn't a multiple of 108
+  std::string bad_size = "solar_absorption_gfit_bad_size.108";
+  {
+    std::ofstream out(bad_size);
+    out << "not a line list\n";
+  }
+  add_file_to_cleanup(bad_size);
+  BOOST_CHECK_EQUAL(status_in_child([&] {
+    SolarAbsorptionGfitFile(bad_size, 1.0).solar_absorption_spectrum(sd); },
+      "not divisible by the record length 108"), 10);
+  // A record length other than 108 in the name
+  std::string bad_reclen = "solar_absorption_gfit_bad_reclen.100";
+  {
+    std::ofstream out(bad_reclen);
+    out << std::string(200, ' ');
+  }
+  add_file_to_cleanup(bad_reclen);
+  BOOST_CHECK_EQUAL(status_in_child([&] {
+    SolarAbsorptionGfitFile(bad_reclen, 1.0).solar_absorption_spectrum(sd); },
+      "record length 100"), 10);
+  // A name that doesn't end in the record length
+  std::string no_reclen = "solar_absorption_gfit_no_reclen.txt";
+  {
+    std::ofstream out(no_reclen);
+    out << std::string(216, ' ');
+  }
+  add_file_to_cleanup(no_reclen);
+  BOOST_CHECK_EQUAL(status_in_child([&] {
+    SolarAbsorptionGfitFile(no_reclen, 1.0).solar_absorption_spectrum(sd); },
+      "record length"), 10);
+  // Fewer than two points: no grid spacing
+  Array<double, 1> wn1(1);
+  wn1 = 5000.0;
+  SpectralDomain sd1(wn1, units::inv_cm);
+  BOOST_CHECK_EQUAL(status_in_child([&] {
+    SolarAbsorptionGfitFile(missing, 1.0).solar_absorption_spectrum(sd1); },
+      "at least 2 spectral points"), 10);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

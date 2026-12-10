@@ -144,6 +144,10 @@ from the plan's table when the bindings change.
   so a Python subclass's version is used by C++ (the forward model, the spectrum effects, and the base class's own
   functions that call each other). Before, C++ always used the base class's. `OSSForwardModelSpectralGrid`'s
   `high_resolution_grid` now reaches C++ code given that grid; no C++ code in framework is given it today.
+* `SolarAbsorptionGfitFile.solar_absorption_spectrum` raises a `RuntimeError` naming the line list and the reason
+  when the file is missing, its size isn't a multiple of the record length, the record length in its name isn't
+  108 (or isn't a number), or fewer than two spectral points are asked for. The Fortran reader used to end the
+  whole process (with status 0, after printing a line) in each of these cases.
 
 ## Changed results
 
