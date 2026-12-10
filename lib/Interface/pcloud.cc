@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Pcloud::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -15,4 +14,3 @@ void Pcloud::serialize(Archive& ar,
 
 FP_IMPLEMENT(Pcloud);
 FP_OBSERVER_SERIALIZE(Pcloud);
-#endif

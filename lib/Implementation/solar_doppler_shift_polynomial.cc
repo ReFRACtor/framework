@@ -12,7 +12,6 @@ using namespace boost::gregorian;
 using namespace units;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SolarDopplerShiftPolynomial::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -24,7 +23,6 @@ void SolarDopplerShiftPolynomial::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(SolarDopplerShiftPolynomial);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

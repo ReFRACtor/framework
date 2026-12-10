@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void TwostreamRt::serialize(Archive & ar,
 			const unsigned int version)
@@ -42,7 +41,6 @@ void TwostreamRt::load(Archive &ar,
 }
 
 FP_IMPLEMENT(TwostreamRt);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

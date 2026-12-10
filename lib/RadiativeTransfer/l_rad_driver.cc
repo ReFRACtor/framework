@@ -54,7 +54,6 @@ extern "C" {
                 const double* l_dcoef, double* zmat, double* l_zmat);
 }
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void LRadDriver::serialize(Archive & ar,
 			const unsigned int version)
@@ -82,7 +81,6 @@ void LRadDriver::load(Archive & UNUSED(ar),
 }
 
 FP_IMPLEMENT(LRadDriver);
-#endif
 
 LRadDriver::LRadDriver(int Number_stream, int Number_stokes,
                        int Surface_type,

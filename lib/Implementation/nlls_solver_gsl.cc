@@ -7,7 +7,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void NLLSSolverGSL::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -18,7 +17,6 @@ void NLLSSolverGSL::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(NLLSSolverGSL);
-#endif
 
 
 

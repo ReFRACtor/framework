@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void RayleighImpBase::serialize(Archive & ar,
@@ -17,7 +16,6 @@ void RayleighImpBase::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(RayleighImpBase);
-#endif
 
 //-----------------------------------------------------------------------
 /// Constructor.

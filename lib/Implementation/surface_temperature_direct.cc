@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(SurfaceTemperature,
 				 SubStateVectorArraySurfaceTemperature);
@@ -17,7 +16,6 @@ void SurfaceTemperatureDirect::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(SurfaceTemperatureDirect);
-#endif
 
 
 SurfaceTemperatureDirect::SurfaceTemperatureDirect(const ArrayWithUnit<double, 1>& surf_temp, boost::shared_ptr<StateMapping> in_map)

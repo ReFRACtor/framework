@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void SpurrRtDriver::serialize(Archive & ar,
@@ -19,7 +18,6 @@ void SpurrRtDriver::serialize(Archive & ar,
 
 FP_IMPLEMENT(SpurrRtDriver);
 
-#endif
 
 //-----------------------------------------------------------------------
 /// Calculates intensity value with the given inputs

@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void StateVectorObserver::serialize(Archive & ar,
 				    const unsigned int UNUSED(version))
@@ -12,5 +11,4 @@ void StateVectorObserver::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(StateVectorObserver);
-#endif
 

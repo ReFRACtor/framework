@@ -46,7 +46,6 @@ namespace {
   }
 }
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void VLidortRtDriver::serialize(Archive & ar, const unsigned int version)
@@ -71,7 +70,6 @@ void VLidortRtDriver::load(Archive & UNUSED(ar), const unsigned int UNUSED(versi
 
 FP_IMPLEMENT(VLidortRtDriver);
 
-#endif
 
 //=======================================================================
 // VLidortRtDriver

@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ModelMeasure::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -18,7 +17,6 @@ void ModelMeasure::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(ModelMeasure);
-#endif
 
 void ModelMeasure::set_measurement( const blitz::Array<double, 1>& measurement, 
                                     const blitz::Array<double, 1>& measurement_error_cov )

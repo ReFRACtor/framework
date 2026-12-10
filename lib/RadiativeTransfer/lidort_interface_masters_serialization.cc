@@ -21,7 +21,6 @@ public:
 };
 }
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 ////////
 // Serialization functions of Brdf_Lin_Sup_Masters
@@ -312,4 +311,3 @@ FP_IMPLEMENT(Lidort_Lcs_Masters);
 FP_IMPLEMENT(Lidort_Lps_Masters);
 FP_IMPLEMENT(Lidort_Brdf_Sup_Accessories);
 
-#endif

@@ -1742,3 +1742,17 @@ asan and coverage by hand).
      `thirdparty/`; a configuration once the packages are rebuilt from `develop_2_0`?
   4. `THIRDPARTY_DEBUG` and the LIDORT/VLIDORT dimension cache variables: a configuration each, or a line;
   5. OSS (step 2a, now possible with `muses-oss` `_3`) and Gperftools (no package in the environment).
+
+## 2026-12-10: F0 step 7, the serialization guards removed
+
+`script/remove_serialization_guards.py` deletes each `#ifdef FP_HAVE_BOOST_SERIALIZATION` and its `#endif`,
+keeping the guarded code, and drops an `#else` branch with its body. Run over `lib/`: 253 guards in 253 files,
+512 lines deleted, including `lib/Support/generic_object.h`'s `#else` no-op serialization macros.
+`fp_config.h` still defines the macro (with a comment why: code outside framework, and the shared rules files
+the skeleton and geocal keep guarded, may still test it). Release note added.
+- `check_all.sh --no-style debug` (incremental, 846 of 898 files compiled): 0 new warnings (the 124 baseline
+  places not seen are in Fortran files that weren't recompiled, and 5 in the SWIG runtime wrapper), `unit_test`
+  ok, 2438 python tests passed, golden archives passed and unchanged (`git status test/unit/data/expected`
+  empty).
+- `test_build.sh debug-lua`: builds, `unit_test` ok, python only its 3 known failures (`lua_test.py`
+  `test_config`, `test_callback`; `swig_smoke_test.py` `test_every_class_accounted_for`).

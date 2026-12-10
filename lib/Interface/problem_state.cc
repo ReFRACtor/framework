@@ -6,7 +6,6 @@ using namespace FullPhysics;
 using namespace blitz;
 
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ProblemState::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -16,7 +15,6 @@ void ProblemState::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(ProblemState);
-#endif
 
 bool ProblemState::parameters_different(const Array<double, 1>& x) const
 {

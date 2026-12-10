@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Perturbation::serialize(Archive & ar,
 			     const unsigned int UNUSED(version))
@@ -20,5 +19,4 @@ void Perturbation::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(Perturbation);
-#endif
 

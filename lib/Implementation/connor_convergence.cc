@@ -13,7 +13,6 @@ REGISTER_LUA_DERIVED_CLASS(ConnorConvergence, ConvergenceCheck)
 REGISTER_LUA_END()
 #endif
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ConnorConvergence::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
@@ -23,7 +22,6 @@ void ConnorConvergence::serialize(Archive& ar, const unsigned int UNUSED(version
 }
 
 FP_IMPLEMENT(ConnorConvergence);
-#endif
 
 //-----------------------------------------------------------------------
 /// Constructor.

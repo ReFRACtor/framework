@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void SampleGridSpectralDomain::serialize(Archive & ar,
@@ -15,7 +14,6 @@ void SampleGridSpectralDomain::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(SampleGridSpectralDomain);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

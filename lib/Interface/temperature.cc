@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Temperature::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -15,7 +14,6 @@ void Temperature::serialize(Archive& ar,
 
 FP_IMPLEMENT(Temperature);
 FP_OBSERVER_SERIALIZE(Temperature);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

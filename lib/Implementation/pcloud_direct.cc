@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(Pcloud,
 				 SubStateVectorArrayPcloud);
@@ -17,7 +16,6 @@ void PcloudDirect::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(PcloudDirect);
-#endif
 
 
 PcloudDirect::PcloudDirect(const ArrayWithUnit<double, 1>& pcloud, boost::shared_ptr<StateMapping> in_map)

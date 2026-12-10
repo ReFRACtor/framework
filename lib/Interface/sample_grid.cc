@@ -3,7 +3,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void SampleGrid::serialize(Archive& ar,
@@ -16,7 +15,6 @@ void SampleGrid::serialize(Archive& ar,
 
 FP_IMPLEMENT(SampleGrid);
 FP_OBSERVER_SERIALIZE(SampleGrid);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

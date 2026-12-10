@@ -4,7 +4,6 @@
 using namespace blitz;
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void OpticalPropertiesInitBase::serialize(Archive & ar,
 					 const unsigned int UNUSED(version))
@@ -13,7 +12,6 @@ void OpticalPropertiesInitBase::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(OpticalPropertiesInitBase);
-#endif
 
 //-----------------------------------------------------------------------
 /// Initializes a aerosol free OpticalProperties object using precomputed values:

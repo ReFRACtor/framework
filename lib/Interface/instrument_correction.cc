@@ -2,7 +2,6 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(InstrumentCorrection, SubStateVectorArrayInstrumentCorrection);
 
 template<class Archive>
@@ -16,7 +15,6 @@ void InstrumentCorrection::serialize(Archive& ar,
 
 FP_IMPLEMENT(InstrumentCorrection);
 FP_OBSERVER_SERIALIZE(InstrumentCorrection);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

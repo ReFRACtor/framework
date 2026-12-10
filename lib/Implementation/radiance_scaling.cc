@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void RadianceScaling::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -17,7 +16,6 @@ void RadianceScaling::serialize(Archive& ar,
 }
 
 FP_IMPLEMENT(RadianceScaling);
-#endif
 
 void RadianceScaling::apply_scaling(const SpectralDomain& Grid, SpectralRange& Radiance) const
 {

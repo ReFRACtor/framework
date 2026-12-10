@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Cloud3dEffect::serialize(Archive & ar, const unsigned int UNUSED(version))
 {
@@ -14,7 +13,6 @@ void Cloud3dEffect::serialize(Archive & ar, const unsigned int UNUSED(version))
 }
 
 FP_IMPLEMENT(Cloud3dEffect);
-#endif
 
 Cloud3dEffect::Cloud3dEffect(const double Offset, const double Slope, const std::string& Band_name, boost::shared_ptr<StateMapping> Mapping)
 : band_name(Band_name)

@@ -7,7 +7,6 @@
 // serialization (as opposed to *using*  the serialization)
 #include "fp_config.h"
 // This adds serialization of blitz::Array.
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 // We can extend the size and types supported as needed.
 #include <boost/serialization/split_free.hpp>
@@ -120,6 +119,5 @@ BOOST_SERIALIZATION_SPLIT_FREE(blitz_bool_array_3d);
 BOOST_SERIALIZATION_SPLIT_FREE(blitz_bool_array_4d);
 BOOST_SERIALIZATION_SPLIT_FREE(blitz_bool_array_5d);
 
-#endif
 
 #endif

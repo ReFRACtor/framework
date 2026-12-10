@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void CostFuncDiff::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -16,7 +15,6 @@ void CostFuncDiff::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(CostFuncDiff);
-#endif
 
 
 #ifdef HAVE_LUA

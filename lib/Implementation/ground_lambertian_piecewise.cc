@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void GroundLambertianPiecewise::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -15,7 +14,6 @@ void GroundLambertianPiecewise::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(GroundLambertianPiecewise);
-#endif
 
 GroundLambertianPiecewise::GroundLambertianPiecewise(const ArrayWithUnit<double, 1>& spectral_points,
                                                      const blitz::Array<double, 1>& lambertian_values,

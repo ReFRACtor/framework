@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void GenericObjectWithCloudHandling::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -15,4 +14,3 @@ void GenericObjectWithCloudHandling::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(GenericObjectWithCloudHandling);
-#endif

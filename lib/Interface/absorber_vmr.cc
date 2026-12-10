@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AbsorberVmr::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void AbsorberVmr::serialize(Archive& ar,
 
 FP_IMPLEMENT(AbsorberVmr);
 FP_OBSERVER_SERIALIZE(AbsorberVmr);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

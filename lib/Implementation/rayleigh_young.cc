@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 using namespace blitz;
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void RayleighYoung::serialize(Archive & ar,
@@ -13,7 +12,6 @@ void RayleighYoung::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(RayleighYoung);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

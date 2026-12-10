@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SpectralDomain::serialize(Archive& ar,
 			      const unsigned int UNUSED(version))
@@ -15,7 +14,6 @@ void SpectralDomain::serialize(Archive& ar,
 }
 
 FP_IMPLEMENT(SpectralDomain);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

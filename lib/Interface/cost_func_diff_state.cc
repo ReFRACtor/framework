@@ -4,7 +4,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void CostFuncDiffState::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void CostFuncDiffState::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(CostFuncDiffState);
-#endif
 
 void CostFuncDiffState::set(const CostFuncDiffState& s)
 {

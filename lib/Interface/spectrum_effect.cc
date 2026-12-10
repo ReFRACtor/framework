@@ -2,7 +2,6 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SpectrumEffect::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void SpectrumEffect::serialize(Archive& ar,
 
 FP_IMPLEMENT(SpectrumEffect);
 FP_OBSERVER_SERIALIZE(SpectrumEffect);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void MeyerNLLSProblem::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void MeyerNLLSProblem::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(MeyerNLLSProblem);
-#endif
 
 // See base class for description.
 Array<double, 1> MeyerNLLSProblem::residual()

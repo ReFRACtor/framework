@@ -7,7 +7,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AerosolExtinctionLevel::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -16,7 +15,6 @@ void AerosolExtinctionLevel::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(AerosolExtinctionLevel);
-#endif
 
 // See base class for description
 boost::shared_ptr<AerosolExtinction> AerosolExtinctionLevel::clone() const

@@ -9,7 +9,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SolarReferenceSpectrum::serialize(Archive & ar,
 				       const unsigned int UNUSED(version))
@@ -20,7 +19,6 @@ void SolarReferenceSpectrum::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(SolarReferenceSpectrum);
-#endif
 
 SolarReferenceSpectrum::SolarReferenceSpectrum(const boost::shared_ptr<Spectrum>& ref_spectrum_in,
                                                const boost::shared_ptr<SolarDopplerShift>& doppler_shift_in) 

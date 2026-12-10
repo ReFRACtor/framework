@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class T, int D> template<class Archive>
 void ArrayAd<T, D>::serialize(Archive & ar,
 			      const unsigned int UNUSED(version))
@@ -17,4 +16,3 @@ FP_IMPLEMENT(ArrayAd_double_1);
 FP_IMPLEMENT(ArrayAd_double_2);
 FP_IMPLEMENT(ArrayAd_double_3);
 FP_IMPLEMENT(ArrayAd_double_4);
-#endif

@@ -5,7 +5,6 @@
 using namespace blitz;
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AerosolPhaseFunctionHelper::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -58,7 +57,6 @@ FP_IMPLEMENT(AerosolPhaseFunctionHelper);
 FP_IMPLEMENT(AerosolPhaseFunctionPassThruHelper);
 FP_IMPLEMENT(AerosolPhaseFunctionComputeHelper);
 FP_IMPLEMENT(OpticalPropertiesImpBase);
-#endif
 
 //-----------------------------------------------------------------------
 /// Protected method that throws an exception if the class has not yet

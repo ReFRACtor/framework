@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void HresWrapper::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -13,7 +12,6 @@ void HresWrapper::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(HresWrapper);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

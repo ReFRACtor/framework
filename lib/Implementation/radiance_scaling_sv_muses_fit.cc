@@ -7,7 +7,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void RadianceScalingSvMusesFit::serialize(Archive & ar, const unsigned int UNUSED(version))
 {
@@ -16,7 +15,6 @@ void RadianceScalingSvMusesFit::serialize(Archive & ar, const unsigned int UNUSE
 }
 
 FP_IMPLEMENT(RadianceScalingSvMusesFit);
-#endif
 
 void RadianceScalingSvMusesFit::apply_correction
 (const SpectralDomain& Pixel_grid,

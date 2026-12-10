@@ -5,7 +5,6 @@ using namespace FullPhysics;
 
 AccumulatedTimer RadiativeTransfer::timer("RT");
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void RadiativeTransfer::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -22,7 +21,6 @@ void RadiativeTransfer::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(RadiativeTransfer);
-#endif
 
 using namespace FullPhysics;
 #ifdef HAVE_LUA

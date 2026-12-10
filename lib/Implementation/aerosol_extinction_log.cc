@@ -8,7 +8,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AerosolExtinctionLog::serialize(Archive & ar, const unsigned int UNUSED(version))
 {
@@ -16,7 +15,6 @@ void AerosolExtinctionLog::serialize(Archive & ar, const unsigned int UNUSED(ver
 }
 
 FP_IMPLEMENT(AerosolExtinctionLog);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

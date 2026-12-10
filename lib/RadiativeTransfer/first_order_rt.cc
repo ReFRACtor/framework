@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void FirstOrderRt::serialize(Archive & ar,
 			const unsigned int version)
@@ -46,7 +45,6 @@ void FirstOrderRt::load(Archive &ar,
 }
 
 FP_IMPLEMENT(FirstOrderRt);
-#endif
 
 //-----------------------------------------------------------------------
 /// Constructor.

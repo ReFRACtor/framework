@@ -1,7 +1,6 @@
 #include "fp_serialize_support.h"
 #include "boost_rational_serialize_support.h"
 #include "generic_object.h"
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive, class T>
 void boost::serialization::save(Archive& ar, const boost::rational<T>& R, 
@@ -26,4 +25,3 @@ template void boost::serialization::load(polymorphic_iarchive& ar,
 template void boost::serialization::save(polymorphic_oarchive& ar, 
 					 const boost::rational<int>& R, 
 					 const unsigned int version);
-#endif

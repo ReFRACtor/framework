@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Aerosol::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -15,7 +14,6 @@ void Aerosol::serialize(Archive& ar,
 
 FP_IMPLEMENT(Aerosol);
 FP_OBSERVER_SERIALIZE(Aerosol);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Level1bSampleCoefficient::serialize(Archive & ar,
 					 const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void Level1bSampleCoefficient::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(Level1bSampleCoefficient);
-#endif
 
 #ifdef HAVE_LUA
 

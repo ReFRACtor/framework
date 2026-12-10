@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Altitude::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -13,7 +12,6 @@ void Altitude::serialize(Archive& ar,
 
 FP_IMPLEMENT(Altitude);
 FP_OBSERVER_SERIALIZE(Altitude);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

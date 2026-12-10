@@ -9,7 +9,6 @@ using namespace FullPhysics;
 using namespace blitz;
 using namespace boost::placeholders;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AbsorberVmrLevel::serialize(Archive & ar,
 				 const unsigned int UNUSED(version))
@@ -19,7 +18,6 @@ void AbsorberVmrLevel::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(AbsorberVmrLevel);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

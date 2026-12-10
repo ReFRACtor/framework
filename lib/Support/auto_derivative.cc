@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class T> template<class Archive>
 void AutoDerivative<T>::serialize(Archive & ar,
 			      const unsigned int UNUSED(version))
@@ -14,5 +13,4 @@ void AutoDerivative<T>::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(AutoDerivativeDouble);
-#endif
 

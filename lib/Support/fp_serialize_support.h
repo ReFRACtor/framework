@@ -4,7 +4,6 @@
 // serialization (as opposed to *using*  the serialization
 #include "refractor_config.h"
 #include "weak_ptr_serialize_support.h"
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 #include <boost/serialization/access.hpp>
 #include <boost/serialization/nvp.hpp>
 #include "serialize_shared_ptr.h"
@@ -47,7 +46,6 @@ template void NAME::load(boost::archive::polymorphic_iarchive& ar, \
 using boost::archive::polymorphic_iarchive;
 using boost::archive::polymorphic_oarchive;
 
-#endif
 
 #include "blitz_array_serialize_support.h"
 #include "observer_serialize_support.h"

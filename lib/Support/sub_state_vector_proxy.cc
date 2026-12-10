@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SubStateVectorProxy::serialize(Archive & ar,
 				       const unsigned int UNUSED(version))
@@ -15,7 +14,6 @@ void SubStateVectorProxy::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(SubStateVectorProxy);
-#endif
 
 //-----------------------------------------------------------------------
 /// Registers the classes that will be proxied. Must be called from

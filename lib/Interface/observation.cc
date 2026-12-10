@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Observation::serialize(Archive & ar,
 			const unsigned int version)
@@ -19,7 +18,6 @@ void Observation::serialize(Archive & ar,
 
 FP_IMPLEMENT(Observation);
 FP_OBSERVER_SERIALIZE(Observation);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

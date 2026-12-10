@@ -2,7 +2,6 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void NamedSpectrum::serialize(Archive& ar,
 			      const unsigned int UNUSED(version))
@@ -15,5 +14,4 @@ FP_IMPLEMENT(NamedSpectrum);
 FP_OBSERVER_SERIALIZE(NamedSpectrum);
 FP_OBSERVER_SERIALIZE(NamedSpectrumPtr);
 FP_OBSERVER_SERIALIZE(NamedSpectrumPtrVec);
-#endif
 

@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(Temperature, SubStateVectorArrayTemperature);
 
@@ -25,7 +24,6 @@ void TemperatureImpBase::serialize(Archive & ar,
 
 FP_IMPLEMENT(TemperatureImpBase);
 FP_IMPLEMENT(TemperatureImpBaseCache);
-#endif
 
 void TemperatureImpBaseCache::fill_cache(const TemperatureImpBase& T)
 {

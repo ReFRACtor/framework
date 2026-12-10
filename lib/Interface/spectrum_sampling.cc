@@ -2,7 +2,6 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SpectrumSampling::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -20,7 +19,6 @@ void IdentitySpectrumSampling::serialize(Archive & ar,
 
 FP_IMPLEMENT(SpectrumSampling);
 FP_IMPLEMENT(IdentitySpectrumSampling);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

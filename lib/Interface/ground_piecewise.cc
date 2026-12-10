@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void GroundPiecewise::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -31,7 +30,6 @@ void GroundPiecewise::load(Archive & UNUSED(ar),
 
 
 FP_IMPLEMENT(GroundPiecewise);
-#endif
 
 GroundPiecewise::GroundPiecewise(const ArrayWithUnit<double, 1>& spectral_points,
                                  const blitz::Array<double, 1>& point_values,

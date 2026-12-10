@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void GroundBrdf::serialize(Archive & ar,
                            const unsigned int UNUSED(version))
@@ -33,7 +32,6 @@ void GroundBrdfSoil::serialize(Archive & ar,
 FP_IMPLEMENT(GroundBrdf);
 FP_IMPLEMENT(GroundBrdfVeg);
 FP_IMPLEMENT(GroundBrdfSoil);
-#endif
 
 // Number of parameters in spars for the RT
 #define NUM_BRDF_PARAMS 5

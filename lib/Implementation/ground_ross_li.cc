@@ -12,7 +12,6 @@ using namespace blitz;
 // library had an undefined symbol without this (bug 6).
 const int GroundRossLi::NUMBER_PARAMS;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void GroundRossLi::serialize(Archive & ar,
                              const unsigned int version)
@@ -25,7 +24,6 @@ void GroundRossLi::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(GroundRossLi);
-#endif
 
 //-----------------------------------------------------------------------
 /// Constructor.

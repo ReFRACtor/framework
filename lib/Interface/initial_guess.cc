@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void InitialGuess::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -20,7 +19,6 @@ void InitialGuess::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(InitialGuess);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

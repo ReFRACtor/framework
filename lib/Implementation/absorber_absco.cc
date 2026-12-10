@@ -14,7 +14,6 @@ using namespace boost::placeholders;
 
 inline double sqr(double x) {return x * x;}
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AbsorberAbsco::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -30,7 +29,6 @@ void AbsorberAbsco::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(AbsorberAbsco);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

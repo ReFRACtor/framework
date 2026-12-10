@@ -10,7 +10,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Level1bInfo::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -27,7 +26,6 @@ void Level1bInfo::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(Level1bInfo);
-#endif
 
 
 DoubleWithUnit Level1bInfo::obs_distance(boost::shared_ptr<Level1b> level1b_ptr, double lat, double lon, int spec_index) {

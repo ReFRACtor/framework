@@ -4,7 +4,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ModelState::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void ModelState::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(ModelState);
-#endif
 
 void ModelState::set(const ModelState& s)
 {

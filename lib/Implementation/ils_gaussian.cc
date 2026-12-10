@@ -3,7 +3,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void IlsGaussian::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -13,7 +12,6 @@ void IlsGaussian::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(IlsGaussian);
-#endif
 
 void IlsGaussian::ils
 (const AutoDerivative<double>& wn_center,

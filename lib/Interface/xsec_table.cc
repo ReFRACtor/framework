@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void XSecTable::serialize(Archive & ar, const unsigned int UNUSED(version))
 {
@@ -19,4 +18,3 @@ void XSecTable::serialize(Archive & ar, const unsigned int UNUSED(version))
 }
 
 FP_IMPLEMENT(XSecTable);
-#endif

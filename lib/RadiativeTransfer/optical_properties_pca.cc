@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void OpticalPropertiesPca::serialize(Archive & ar,
 				     const unsigned int UNUSED(version))
@@ -13,7 +12,6 @@ void OpticalPropertiesPca::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(OpticalPropertiesPca);
-#endif
 
 //-----------------------------------------------------------------------
 /// Reconstruct a OpticalProperties object from packed optical properties

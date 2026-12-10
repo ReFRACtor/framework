@@ -16,7 +16,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AtmosphereStandard::serialize(Archive & ar,
 				   const unsigned int version)
@@ -44,7 +43,6 @@ void AtmosphereStandard::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(AtmosphereStandard);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

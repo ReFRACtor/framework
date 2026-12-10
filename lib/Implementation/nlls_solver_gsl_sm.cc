@@ -8,7 +8,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void NLLSSolverGSLSM::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -24,7 +23,6 @@ void NLLSSolverGSLSM::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(NLLSSolverGSLSM);
-#endif
 
 void print_state( uint32_t iter,  gsl_multifit_nlinear_workspace* s, int status )
 {

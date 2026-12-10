@@ -9,7 +9,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ConnorSolverMAP::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -20,7 +19,6 @@ void ConnorSolverMAP::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(ConnorSolverMAP);
-#endif
 
 
 boost::shared_ptr<IterativeSolver> connor_solver_map_create(

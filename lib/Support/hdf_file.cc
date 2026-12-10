@@ -6,7 +6,6 @@ using namespace FullPhysics;
 using namespace blitz;
 using namespace H5;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void HdfFile::serialize(Archive & ar,
 			const unsigned int version)
@@ -30,7 +29,6 @@ void HdfFile::load(Archive & UNUSED(ar),
 }
 
 FP_IMPLEMENT(HdfFile);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

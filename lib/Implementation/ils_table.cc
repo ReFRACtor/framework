@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template <class Lint> template<class Archive>
 void IlsTable<Lint>::serialize(Archive & ar,
 			const unsigned int version)
@@ -44,7 +43,6 @@ void IlsTable<Lint>::load(Archive &ar,
 
 FP_IMPLEMENT(IlsTableLinear);
 FP_IMPLEMENT(IlsTableLog);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

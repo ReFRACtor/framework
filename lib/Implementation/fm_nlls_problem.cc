@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void FmNLLSProblem::serialize(Archive & ar,
 			      const unsigned int UNUSED(version))
@@ -16,7 +15,6 @@ void FmNLLSProblem::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(FmNLLSProblem);
-#endif
 
 //-----------------------------------------------------------------------
 /// Constructor.

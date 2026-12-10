@@ -4,7 +4,6 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ObservationLevel1b::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
@@ -13,7 +12,6 @@ void ObservationLevel1b::serialize(Archive& ar, const unsigned int UNUSED(versio
 }
 
 FP_IMPLEMENT(ObservationLevel1b);
-#endif
 
 using namespace FullPhysics;
 using namespace blitz;

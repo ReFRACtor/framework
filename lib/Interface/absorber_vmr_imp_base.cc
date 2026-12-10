@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(AbsorberVmr, SubStateVectorArrayAbsorberVmr);
 
@@ -17,4 +16,3 @@ void AbsorberVmrImpBase::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(AbsorberVmrImpBase);
-#endif

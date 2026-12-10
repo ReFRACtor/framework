@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SpurrRt::serialize(Archive & ar,
 			const unsigned int version)
@@ -41,7 +40,6 @@ void SpurrRt::load(Archive &ar,
 }
 
 FP_IMPLEMENT(SpurrRt);
-#endif
 
 // For debugging purposes, it can be useful to dump out the input
 // used by this class. We'll leave this code in place, in case we

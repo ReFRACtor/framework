@@ -4,7 +4,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void StateMappingBasisMatrix::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
@@ -13,7 +12,6 @@ void StateMappingBasisMatrix::serialize(Archive& ar, const unsigned int UNUSED(v
 }
 
 FP_IMPLEMENT(StateMappingBasisMatrix);
-#endif
 
 //-----------------------------------------------------------------------
 /// Constructor. This takes a matrix that maps from the retrieval grid

@@ -11,7 +11,6 @@ using namespace blitz;
 static const double LISPARSE_HB = 2.0;
 static const double LISPARSE_BR = 1.0;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void SpurrBrdfDriver::serialize(Archive & ar,
@@ -34,7 +33,6 @@ void SpurrBrdfDriver::serialize(Archive & ar,
 
 FP_IMPLEMENT(SpurrBrdfDriver);
 
-#endif
 
 //-----------------------------------------------------------------------
 /// Initializes the BRDF kernels for the given Ground surface type 

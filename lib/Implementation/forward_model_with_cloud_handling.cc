@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(CloudFraction, SubStateVectorArrayCloudFraction);
 
 template<class Archive>
@@ -37,7 +36,6 @@ FP_IMPLEMENT(CloudFraction);
 FP_IMPLEMENT(CloudFractionFromState);
 FP_OBSERVER_SERIALIZE(CloudFraction);
 FP_IMPLEMENT(ForwardModelWithCloudHandling);
-#endif
 
 //-----------------------------------------------------------------------
 /// Constructor

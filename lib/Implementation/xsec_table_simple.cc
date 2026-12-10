@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void XSecTableSimple::serialize(Archive & ar, const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void XSecTableSimple::serialize(Archive & ar, const unsigned int UNUSED(version)
 
 FP_IMPLEMENT(XSecTableSimple);
 
-#endif
 
 XSecTableSimple::XSecTableSimple(const ArrayWithUnit<double, 1>& Spectral_grid, const ArrayWithUnit<double, 2>& XSec_values, double Conversion_factor)
 : XSecTableImpBase(Spectral_grid, XSec_values, Conversion_factor)

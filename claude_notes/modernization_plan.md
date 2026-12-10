@@ -1419,7 +1419,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    fixtures as step 6 says (as XML). This is step 6's "Run the fixture scripts now", done first and on its own;
    nothing that regenerates a fixture starts before it passes. A failure that can't be repaired quickly goes to
    the maintainer before FT3, since it changes the order of F1 step 2b and Phase FD.
-7. **No build without serialization** (§0). Delete framework's `FP_HAVE_BOOST_SERIALIZATION` guards (253
+7. **No build without serialization** (§0). *Done 2026-12-10* (`script/remove_serialization_guards.py`). Delete framework's `FP_HAVE_BOOST_SERIALIZATION` guards (253
    lines in `lib/` name the macro) by script, keeping the guarded code; one commit, golden archives unchanged.
    The shared rules files keep their own guard, since the skeleton and geocal still support the build without
    serialization; framework always defines it.

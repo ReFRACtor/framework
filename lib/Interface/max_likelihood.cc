@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void MaxLikelihood::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -12,7 +11,6 @@ void MaxLikelihood::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(MaxLikelihood);
-#endif
 
 
 #ifdef HAVE_LUA

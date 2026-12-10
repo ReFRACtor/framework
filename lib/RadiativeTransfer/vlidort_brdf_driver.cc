@@ -9,7 +9,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void VLidortBrdfDriver::serialize(Archive & ar,
@@ -36,7 +35,6 @@ void VLidortBrdfDriver::load(Archive & UNUSED(ar), const unsigned int UNUSED(ver
 
 FP_IMPLEMENT(VLidortBrdfDriver);
 
-#endif
 
 //-----------------------------------------------------------------------
 /// Initialize VLIDORT BRDF interface

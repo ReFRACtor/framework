@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Output::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -25,7 +24,6 @@ void Output::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(Output);
-#endif
 
 //-----------------------------------------------------------------------
 /// Handle a single type, this is a helper for pass_to_write.

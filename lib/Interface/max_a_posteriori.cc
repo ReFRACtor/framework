@@ -7,7 +7,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void MaxAPosteriori::serialize(Archive & ar,
 			       const unsigned int UNUSED(version))
@@ -17,7 +16,6 @@ void MaxAPosteriori::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(MaxAPosteriori);
-#endif
 
 
 #ifdef HAVE_LUA

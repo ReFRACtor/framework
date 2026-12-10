@@ -8,7 +8,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void LidortRtDriver::serialize(Archive & ar, const unsigned int version)
@@ -33,7 +32,6 @@ void LidortRtDriver::load(Archive & UNUSED(ar), const unsigned int UNUSED(versio
 
 FP_IMPLEMENT(LidortRtDriver);
 
-#endif
 
 //=======================================================================
 // LidortRtDriver

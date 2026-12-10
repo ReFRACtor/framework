@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void MaxAPosterioriSqrtConstraint::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -18,7 +17,6 @@ void MaxAPosterioriSqrtConstraint::serialize(Archive & ar,
 
 FP_IMPLEMENT(MaxAPosterioriSqrtConstraint);
 FP_OBSERVER_SERIALIZE(MaxAPosterioriSqrtConstraint);
-#endif
 
 //-----------------------------------------------------------------------
 /// Constructor

@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(StokesCoefficient,
 				 SubStateVectorArrayStokesCoefficient);
@@ -16,4 +15,3 @@ void StokesCoefficientImpBase::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(StokesCoefficientImpBase);
-#endif

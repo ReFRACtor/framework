@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void GroundEmissivityPiecewise::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -15,7 +14,6 @@ void GroundEmissivityPiecewise::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(GroundEmissivityPiecewise);
-#endif
 
 GroundEmissivityPiecewise::GroundEmissivityPiecewise(const ArrayWithUnit<double, 1>& spectral_points,
                                                      const blitz::Array<double, 1>& emissivity_values,

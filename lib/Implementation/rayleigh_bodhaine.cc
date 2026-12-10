@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void RayleighBodhaine::serialize(Archive & ar,
@@ -16,7 +15,6 @@ void RayleighBodhaine::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(RayleighBodhaine);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void StateMappingGaussian::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void StateMappingGaussian::serialize(Archive& ar,
 }
 
 FP_IMPLEMENT(StateMappingGaussian);
-#endif
 
   
 //-----------------------------------------------------------------------

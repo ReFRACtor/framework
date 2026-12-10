@@ -8,7 +8,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void PCARt::serialize(Archive & ar, const unsigned int UNUSED(version))
 {
@@ -24,7 +23,6 @@ void PCARt::serialize(Archive & ar, const unsigned int UNUSED(version))
 }
 
 FP_IMPLEMENT(PCARt);
-#endif
 
 PCARt::PCARt(const boost::shared_ptr<AtmosphereStandard>& Atm,
              const std::string Primary_absorber,

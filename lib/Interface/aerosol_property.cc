@@ -5,7 +5,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AerosolProperty::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -17,7 +16,6 @@ void AerosolProperty::serialize(Archive& ar,
 
 FP_IMPLEMENT(AerosolProperty);
 FP_OBSERVER_SERIALIZE(AerosolProperty);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

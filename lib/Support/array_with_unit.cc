@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class T, int D> template<class Archive>
 void ArrayWithUnit<T, D>::serialize(Archive & ar,
 			      const unsigned int UNUSED(version))
@@ -17,7 +16,6 @@ FP_IMPLEMENT(ArrayWithUnit_double_1);
 FP_IMPLEMENT(ArrayWithUnit_double_2);
 FP_IMPLEMENT(ArrayWithUnit_double_3);
 FP_IMPLEMENT(ArrayWithUnit_double_4);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

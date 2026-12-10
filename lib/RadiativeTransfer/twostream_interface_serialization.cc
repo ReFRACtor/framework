@@ -7,7 +7,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Twostream_Ls_Brdf_Supplement::serialize(Archive& ar,
 					     const unsigned int version)
@@ -237,4 +236,3 @@ void Twostream_Lps_Master::load(Archive & UNUSED(ar),
 
 FP_IMPLEMENT(Twostream_Ls_Brdf_Supplement);
 FP_IMPLEMENT(Twostream_Lps_Master);
-#endif

@@ -11,7 +11,6 @@ REGISTER_LUA_DERIVED_CLASS(ConnorCostFunction, CostFunction)
 REGISTER_LUA_END()
 #endif
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ConnorCostFunction::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
@@ -20,4 +19,3 @@ void ConnorCostFunction::serialize(Archive& ar, const unsigned int UNUSED(versio
 }
 
 FP_IMPLEMENT(ConnorCostFunction);
-#endif

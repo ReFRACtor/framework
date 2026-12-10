@@ -10,7 +10,6 @@ using namespace FullPhysics;
 using namespace blitz;
 using namespace boost::placeholders;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void TemperatureLevel::serialize(Archive & ar, const unsigned int UNUSED(version))
@@ -20,7 +19,6 @@ void TemperatureLevel::serialize(Archive & ar, const unsigned int UNUSED(version
 
 FP_IMPLEMENT(TemperatureLevel);
 
-#endif
 
 //-----------------------------------------------------------------------
 /// Set up Temperature

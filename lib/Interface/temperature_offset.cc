@@ -7,7 +7,6 @@ using namespace FullPhysics;
 using namespace blitz;
 using namespace boost::placeholders;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void TemperatureOffset::serialize(Archive& ar,
                                   const unsigned int UNUSED(version))
@@ -16,7 +15,6 @@ void TemperatureOffset::serialize(Archive& ar,
 }
 
 FP_IMPLEMENT(TemperatureOffset);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

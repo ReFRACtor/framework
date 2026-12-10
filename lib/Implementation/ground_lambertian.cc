@@ -7,7 +7,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void GroundLambertian::serialize(Archive & ar,
 			const unsigned int version)
@@ -21,7 +20,6 @@ void GroundLambertian::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(GroundLambertian);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

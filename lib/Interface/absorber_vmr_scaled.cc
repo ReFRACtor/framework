@@ -7,7 +7,6 @@ using namespace FullPhysics;
 using namespace blitz;
 using namespace boost::placeholders;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void AbsorberVmrScaled::serialize(Archive & ar,
@@ -17,7 +16,6 @@ void AbsorberVmrScaled::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(AbsorberVmrScaled);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

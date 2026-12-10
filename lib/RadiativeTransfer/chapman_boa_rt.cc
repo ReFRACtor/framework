@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ChapmanBoaRTCache::serialize(Archive & ar,
 				  const unsigned int UNUSED(version))
@@ -39,7 +38,6 @@ void ChapmanBoaRT::load(Archive &UNUSED(ar),
 
 FP_IMPLEMENT(ChapmanBoaRTCache);
 FP_IMPLEMENT(ChapmanBoaRT);
-#endif
 
 boost::shared_ptr<RadiativeTransfer> chapman_boa_rt_create
 (const boost::shared_ptr<RtAtmosphere>& Atm,

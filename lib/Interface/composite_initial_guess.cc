@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void InitialGuessBuilder::serialize(Archive & ar,
 				    const unsigned int UNUSED(version))
@@ -32,7 +31,6 @@ void CompositeInitialGuess::serialize(Archive & ar,
 
 FP_IMPLEMENT(InitialGuessBuilder);
 FP_IMPLEMENT(CompositeInitialGuess)
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

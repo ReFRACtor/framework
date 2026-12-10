@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void StateMapping::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
@@ -19,7 +18,6 @@ void StateMapping::serialize(Archive& ar, const unsigned int UNUSED(version))
 }
 
 FP_IMPLEMENT(StateMapping);
-#endif
 
 blitz::Array<double, 2> StateMapping::jacobian_retrieval
   (const blitz::Array<double, 1>& retrieval_vector,

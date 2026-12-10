@@ -4,7 +4,6 @@
 #include "linear_algebra.h"
 
 using namespace FullPhysics;
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 #include <boost/serialization/array.hpp>
 
 template<class Archive, class T>
@@ -460,4 +459,3 @@ template void boost::serialization::save(polymorphic_oarchive& ar,
 					 const blitz::Array<unsigned short int, 5>& A, 
 					 const unsigned version);
 
-#endif

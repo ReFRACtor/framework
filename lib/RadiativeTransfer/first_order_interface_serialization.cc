@@ -4,7 +4,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 ////////
 // Serialization functions of Fo_Dtwpgeometry_Master
@@ -927,4 +926,3 @@ FP_IMPLEMENT(Fo_Scalarss_Spherfuncs);
 FP_IMPLEMENT(Fo_Thermal_Rtcalcs_I);
 FP_IMPLEMENT(Fo_Thermal_Rtcalcs_Ilps);
 
-#endif

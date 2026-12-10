@@ -6,7 +6,6 @@ using namespace FullPhysics;
 using namespace boost::posix_time;
 using namespace boost::gregorian;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void Time::serialize(Archive & ar, const unsigned int UNUSED(version))
@@ -16,7 +15,6 @@ void Time::serialize(Archive & ar, const unsigned int UNUSED(version))
 }
 
 FP_IMPLEMENT(Time);
-#endif
 
 //-----------------------------------------------------------------------
 /// Create from a boost posix time.

@@ -7,7 +7,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void StateVector::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -20,7 +19,6 @@ void StateVector::serialize(Archive& ar,
 
 FP_IMPLEMENT(StateVector);
 FP_OBSERVER_SERIALIZE(StateVector);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

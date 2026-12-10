@@ -5,7 +5,6 @@
 
 using namespace FullPhysics;
 using namespace blitz;
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SolarAbsorptionGfitFile::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -15,7 +14,6 @@ void SolarAbsorptionGfitFile::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(SolarAbsorptionGfitFile);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

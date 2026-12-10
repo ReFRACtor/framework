@@ -10,7 +10,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void MultiScattBrdfDriver::serialize(Archive & ar, const unsigned int version)
@@ -33,7 +32,6 @@ void MultiScattBrdfDriver::load(Archive & UNUSED(ar), const unsigned int UNUSED(
 
 FP_IMPLEMENT(MultiScattBrdfDriver);
 
-#endif
 
 //=======================================================================
 // MultiScattBrdfInterface

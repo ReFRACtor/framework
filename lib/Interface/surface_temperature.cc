@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SurfaceTemperature::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -15,4 +14,3 @@ void SurfaceTemperature::serialize(Archive& ar,
 
 FP_IMPLEMENT(SurfaceTemperature);
 FP_OBSERVER_SERIALIZE(SurfaceTemperature);
-#endif

@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void IterativeSolver::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -15,7 +14,6 @@ void IterativeSolver::serialize(Archive& ar,
 
 FP_IMPLEMENT(IterativeSolver);
 FP_OBSERVER_SERIALIZE(IterativeSolver);
-#endif
 
 
 #ifdef HAVE_LUA

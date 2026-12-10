@@ -9,7 +9,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ExampleLevel1b::serialize(Archive & ar,
 			       const unsigned int UNUSED(version))
@@ -19,7 +18,6 @@ void ExampleLevel1b::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(ExampleLevel1b);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

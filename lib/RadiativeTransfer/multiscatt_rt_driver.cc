@@ -17,7 +17,6 @@ namespace {
 const double SSA_LIMIT = 0.9999999;
 }
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void MultiScattRtDriver::serialize(Archive & ar, const unsigned int version)
@@ -43,7 +42,6 @@ void MultiScattRtDriver::load(Archive & UNUSED(ar), const unsigned int UNUSED(ve
 
 FP_IMPLEMENT(MultiScattRtDriver);
 
-#endif
 
 //=======================================================================
 // MultiScattRtDriver

@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<template<class TX, class TY> class Interp> template<class Archive>
 void StateMappingInterpolate<Interp>::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
@@ -15,4 +14,3 @@ FP_IMPLEMENT(StateMappingInterpolateLinearLinear);
 FP_IMPLEMENT(StateMappingInterpolateLogLinear);
 FP_IMPLEMENT(StateMappingInterpolateLogLog);
 FP_IMPLEMENT(StateMappingInterpolateLinearLog);
-#endif

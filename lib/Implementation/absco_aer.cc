@@ -7,7 +7,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AbscoAer::serialize(Archive & ar,
 			const unsigned int version)
@@ -32,7 +31,6 @@ void AbscoAer::load(Archive & UNUSED(ar),
 }
 
 FP_IMPLEMENT(AbscoAer);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

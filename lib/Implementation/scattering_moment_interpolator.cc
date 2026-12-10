@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ScatteringMomentInterpolate2Point::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -24,4 +23,3 @@ void ScatteringMomentInterpolate::serialize(Archive & ar,
 
 FP_IMPLEMENT(ScatteringMomentInterpolate2Point);
 FP_IMPLEMENT(ScatteringMomentInterpolate);
-#endif

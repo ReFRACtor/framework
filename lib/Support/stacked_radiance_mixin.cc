@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void StackedRadianceMixin::serialize(Archive & ar,
 				     const unsigned int UNUSED(version))
@@ -21,7 +20,6 @@ void StackedRadianceMixin::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(StackedRadianceMixin);
-#endif
 
 boost::optional<Range> StackedRadianceMixin::stacked_pixel_range(int sensor_index) const
 {

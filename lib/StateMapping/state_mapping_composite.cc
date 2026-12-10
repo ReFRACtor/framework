@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void StateMappingComposite::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
@@ -12,5 +11,4 @@ void StateMappingComposite::serialize(Archive& ar, const unsigned int UNUSED(ver
 }
 
 FP_IMPLEMENT(StateMappingComposite);
-#endif
 

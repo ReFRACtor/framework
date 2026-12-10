@@ -7,7 +7,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void Meteorology::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -24,7 +23,6 @@ void Meteorology::serialize(Archive& ar,
 }
 
 FP_IMPLEMENT(Meteorology);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

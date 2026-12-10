@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void StateMappingOffset::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
@@ -12,5 +11,4 @@ void StateMappingOffset::serialize(Archive& ar, const unsigned int UNUSED(versio
 }
 
 FP_IMPLEMENT(StateMappingOffset);
-#endif
 

@@ -4,7 +4,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void NLLSSolverGSLLMDER::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -13,7 +12,6 @@ void NLLSSolverGSLLMDER::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(NLLSSolverGSLLMDER);
-#endif
 
 
 boost::shared_ptr<IterativeSolver> nlls_solver_gsl_lmder_create(

@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(AerosolProperty,
 				 SubStateVectorArrayAerosolProperty);
@@ -16,4 +15,3 @@ void AerosolPropertyImpBase::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(AerosolPropertyImpBase);
-#endif

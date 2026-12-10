@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(Ground, SubStateVectorArrayGround);
 
@@ -15,4 +14,3 @@ void GroundImpBase::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(GroundImpBase);
-#endif

@@ -15,7 +15,6 @@ namespace {
 const double SSA_LIMIT = 0.9999999;
 }
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void TwostreamBrdfDriver::serialize(Archive & ar,
 				 const unsigned int version)
@@ -75,7 +74,6 @@ void TwostreamRtDriver::load(Archive & UNUSED(ar),
 
 FP_IMPLEMENT(TwostreamBrdfDriver);
 FP_IMPLEMENT(TwostreamRtDriver);
-#endif
 
 
 //-----------------------------------------------------------------------

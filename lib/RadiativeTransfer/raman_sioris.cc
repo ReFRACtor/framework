@@ -14,7 +14,6 @@ using namespace FullPhysics;
 // The "edge" we need to the desired range of the Raman calculation
 const double RamanSiorisEffect::raman_edge_wavenumber = 218;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void RamanSiorisEffect::serialize(Archive & ar,
 			const unsigned int version)
@@ -44,7 +43,6 @@ void RamanSiorisEffect::load(Archive &UNUSED(ar),
 }
 
 FP_IMPLEMENT(RamanSiorisEffect);
-#endif
 
 
 extern "C" {

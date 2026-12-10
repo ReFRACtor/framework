@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void RadianceScalingSvFit::serialize(Archive & ar, const unsigned int UNUSED(version))
 {
@@ -15,7 +14,6 @@ void RadianceScalingSvFit::serialize(Archive & ar, const unsigned int UNUSED(ver
 }
 
 FP_IMPLEMENT(RadianceScalingSvFit);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(ScaleCloud,
 				 SubStateVectorArrayScaleCloud);
@@ -16,7 +15,6 @@ void ScaleCloudDirect::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(ScaleCloudDirect);
-#endif
 
 
 ScaleCloudDirect::ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud, boost::shared_ptr<StateMapping> in_map)

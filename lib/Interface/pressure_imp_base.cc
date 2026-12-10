@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(Pressure, SubStateVectorArrayPressure);
 
@@ -28,7 +27,6 @@ void PressureImpBase::serialize(Archive & ar,
 
 FP_IMPLEMENT(PressureImpBase);
 FP_IMPLEMENT(PressureImpBaseCache);
-#endif
 
 ArrayAdWithUnit<double, 1> PressureImpBase::pressure_grid
 (Pressure::PressureGridType Gtype) const

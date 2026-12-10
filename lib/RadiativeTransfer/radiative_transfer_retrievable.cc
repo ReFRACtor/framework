@@ -2,7 +2,6 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void RadiativeTransferRetrievable::serialize(Archive & ar,
@@ -15,4 +14,3 @@ void RadiativeTransferRetrievable::serialize(Archive & ar,
 
 FP_IMPLEMENT(RadiativeTransferRetrievable);
 FP_OBSERVER_SERIALIZE(RadiativeTransferRetrievable);
-#endif

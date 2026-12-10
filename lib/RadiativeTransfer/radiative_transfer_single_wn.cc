@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void RadiativeTransferSingleWn::serialize(Archive & ar,
 					  const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void RadiativeTransferSingleWn::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(RadiativeTransferSingleWn);
-#endif
 
 Array<double, 2> 
 RadiativeTransferSingleWn::stokes(const SpectralDomain& Spec_domain,

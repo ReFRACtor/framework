@@ -2,7 +2,6 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SpectralBound::serialize(Archive& ar,
 			      const unsigned int UNUSED(version))
@@ -12,7 +11,6 @@ void SpectralBound::serialize(Archive& ar,
 }
 
 FP_IMPLEMENT(SpectralBound);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

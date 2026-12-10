@@ -6,7 +6,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AbsorberXSecCache::serialize(Archive & ar, const unsigned int UNUSED(version))
 {
@@ -22,7 +21,6 @@ void AbsorberXSec::serialize(Archive & ar, const unsigned int UNUSED(version))
 
 FP_IMPLEMENT(AbsorberXSecCache);
 FP_IMPLEMENT(AbsorberXSec);
-#endif
 
 AbsorberXSec::AbsorberXSec(const std::vector<boost::shared_ptr<AbsorberVmr> > Vmr,
                            const boost::shared_ptr<Pressure>& Press,

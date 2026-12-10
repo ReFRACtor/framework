@@ -10,7 +10,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void FirstOrderDriver::serialize(Archive & ar,
                                  const unsigned int UNUSED(version))
@@ -26,7 +25,6 @@ void FirstOrderDriver::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(FirstOrderDriver);
-#endif
 
 //-----------------------------------------------------------------------
 /// Construct FirstOrderDriver

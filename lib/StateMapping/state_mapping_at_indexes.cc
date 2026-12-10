@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void StateMappingAtIndexes::serialize(Archive& ar, const unsigned int UNUSED(version))
 {
@@ -84,5 +83,4 @@ int StateMappingAtIndexes::state_vector_name_index(const int retrieval_state_ind
     return retrieval_indexes_(retrieval_state_index);
 }
 
-#endif
 

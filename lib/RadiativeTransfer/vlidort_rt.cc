@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void VlidortRt::serialize(Archive & ar,
 			const unsigned int version)
@@ -53,7 +52,6 @@ void VlidortRt::load(Archive &ar,
 }
 
 FP_IMPLEMENT(VlidortRt);
-#endif
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

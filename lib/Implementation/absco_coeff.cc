@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void AbscoCoeff::serialize(Archive & ar,
 			const unsigned int version)
@@ -30,7 +29,6 @@ void AbscoCoeff::load(Archive & UNUSED(ar),
 }
 
 FP_IMPLEMENT(AbscoCoeff);
-#endif
 
 //-----------------------------------------------------------------------
 /// Read the given Absco file. You can optionally set the number of

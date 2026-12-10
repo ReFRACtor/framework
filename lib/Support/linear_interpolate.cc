@@ -2,7 +2,6 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class TX, class TY> template<class Archive>
 void InterpolatePoint<TX, TY>::serialize(Archive & UNUSED(ar),
 					 const unsigned int UNUSED(version))
@@ -49,4 +48,3 @@ FP_IMPLEMENT(LinearInterpolate_double_double);
 // FP_IMPLEMENT(LinearInterpolate2Point_double_auto_derivative_double);
 // FP_IMPLEMENT(LinearInterpolate_double_auto_derivative_double);
 
-#endif

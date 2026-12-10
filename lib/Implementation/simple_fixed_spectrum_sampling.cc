@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SimpleFixedSpectrumSampling::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void SimpleFixedSpectrumSampling::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(SimpleFixedSpectrumSampling);
-#endif
 
 //-----------------------------------------------------------------------
 /// Constructor. This creates a fixed spacing grid. wn_end may be

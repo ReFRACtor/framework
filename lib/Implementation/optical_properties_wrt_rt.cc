@@ -4,7 +4,6 @@
 using namespace blitz;
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void OpticalPropertiesWrtRt::serialize(Archive & ar,
                                        const unsigned int UNUSED(version))
@@ -13,7 +12,6 @@ void OpticalPropertiesWrtRt::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(OpticalPropertiesWrtRt);
-#endif
 
 // Index of parameters in jacobians for OpticalPropertiesWrtRt
 // Order is due to heritage

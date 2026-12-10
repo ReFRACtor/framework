@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY2_SERIALIZE(ObservationSv, Observation, SubStateVectorArrayObservationSv);
 
@@ -15,4 +14,3 @@ void ObservationSvImpBase::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(ObservationSvImpBase);
-#endif

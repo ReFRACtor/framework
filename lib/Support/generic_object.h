@@ -8,7 +8,6 @@ namespace boost {
   }
 }
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 #include <boost/serialization/export.hpp>
 #include <boost/serialization/tracking.hpp>
 #include <boost/serialization/split_member.hpp>
@@ -18,13 +17,6 @@ namespace boost {
 #define FP_SPLIT_MEMBER() BOOST_SERIALIZATION_SPLIT_MEMBER()
 #define FP_DONT_TRACK(NAME) BOOST_CLASS_TRACKING(FullPhysics::NAME, boost::serialization::track_never)
 #define FP_CLASS_VERSION(NAME, N) BOOST_CLASS_VERSION(FullPhysics::NAME, N)
-#else
-#define FP_EXPORT_KEY(NAME) /* Noop */
-#define FP_EXPORT_KEY2(NAME,KEY) /* Noop */
-#define FP_SPLIT_MEMBER() /* Noop */
-#define FP_DONT_TRACK(NAME) /* Noop */
-#define FP_CLASS_VERSION(NAME, N) /* Noop */
-#endif
 
 // Mark a function or variable as unused. This isn't usually all that
 // important, but it can be useful to silence these warnings so we get

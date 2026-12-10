@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void NLLSSolverGSLLMSDER::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -12,7 +11,6 @@ void NLLSSolverGSLLMSDER::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(NLLSSolverGSLLMSDER);
-#endif
 
 
 

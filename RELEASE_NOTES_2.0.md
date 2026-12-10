@@ -8,6 +8,9 @@ from the plan's table when the bindings change.
 
 * C++23 is required (C++14 before), and Boost's `regex` library is no longer used.
 * CMake 3.27 or newer is required (3.13 before).
+* Boost.Serialization is required: framework's code no longer has `#ifdef FP_HAVE_BOOST_SERIALIZATION` guards
+  (there was no way to build without it already: `fp_config.h` always defined the macro). `fp_config.h` still
+  defines it, for code outside framework that tests it.
 * framework's own C++ is compiled with `-Wall -Wextra` in every build type (before, only conda's Debug flags had
   them); `-DREFRACTOR_WERROR=ON` makes these warnings errors. Every build type defines `_GLIBCXX_ASSERTIONS`
   (libstdc++'s precondition checks, e.g. an index out of range in `std::vector::operator[]` aborts); measured in

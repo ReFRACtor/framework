@@ -4,7 +4,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void SubStateVectorObserver::serialize(Archive & ar,
 				       const unsigned int version)
@@ -34,7 +33,6 @@ void SubStateVectorObserver::load(Archive & , const unsigned int)
 }
 
 FP_IMPLEMENT(SubStateVectorObserver);
-#endif
 
 void SubStateVectorObserver::notify_update(const StateVector& Sv)
 {

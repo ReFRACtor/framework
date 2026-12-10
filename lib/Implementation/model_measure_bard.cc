@@ -5,7 +5,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void ModelMeasureBard::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -14,7 +13,6 @@ void ModelMeasureBard::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(ModelMeasureBard);
-#endif
 
 
 void ModelMeasureBard::model_eval()

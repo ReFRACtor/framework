@@ -21,7 +21,6 @@ public:
 };
 }
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 ////////
 // Serialization functions of VBrdf_Linsup_Masters
@@ -312,4 +311,3 @@ FP_IMPLEMENT(VLidort_Lcs_Masters);
 FP_IMPLEMENT(VLidort_Lps_Masters);
 FP_IMPLEMENT(VLidort_Vbrdf_Sup_Accessories);
 
-#endif

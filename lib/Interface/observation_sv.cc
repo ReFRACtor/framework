@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void ObservationSv::serialize(Archive& ar,
@@ -14,5 +13,4 @@ void ObservationSv::serialize(Archive& ar,
 }
 
 FP_IMPLEMENT(ObservationSv);
-#endif
 

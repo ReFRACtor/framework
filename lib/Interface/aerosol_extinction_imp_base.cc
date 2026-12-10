@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(AerosolExtinction,
                                  SubStateVectorArrayAerosolExtinction);
@@ -18,7 +17,6 @@ void AerosolExtinctionImpBase::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(AerosolExtinctionImpBase);
-#endif
 
 ArrayAd<double, 1> AerosolExtinctionImpBase::aerosol_extinction
 (Pressure::PressureGridType Gtype) const

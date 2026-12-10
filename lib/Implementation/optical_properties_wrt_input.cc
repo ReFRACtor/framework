@@ -4,7 +4,6 @@
 using namespace blitz;
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void OpticalPropertiesWrtInput::serialize(Archive & ar,
 			const unsigned int UNUSED(version))
@@ -13,7 +12,6 @@ void OpticalPropertiesWrtInput::serialize(Archive & ar,
 }
 
 FP_IMPLEMENT(OpticalPropertiesWrtInput);
-#endif
 
 //-----------------------------------------------------------------------
 /// Initialize internal variables along with jacobians.

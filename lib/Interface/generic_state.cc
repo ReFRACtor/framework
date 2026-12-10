@@ -3,7 +3,6 @@
 
 using namespace FullPhysics;
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void GenericState::serialize(Archive& ar,
 			 const unsigned int UNUSED(version))
@@ -26,7 +25,6 @@ void GenericStateImpBase::serialize(Archive & ar,
 FP_IMPLEMENT(GenericStateImpBase);
 FP_IMPLEMENT(GenericState);
 FP_OBSERVER_SERIALIZE(GenericState);
-#endif
 
 std::string GenericStateImpBase::state_vector_name_i(int i) const
 {

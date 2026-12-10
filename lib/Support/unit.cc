@@ -9,7 +9,6 @@ using namespace FullPhysics;
 #include <boost/phoenix/operator.hpp>
 #include <boost/phoenix/bind.hpp>
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 
 template<class Archive>
 void Unit::serialize(Archive & ar, const unsigned int UNUSED(version))
@@ -20,7 +19,6 @@ void Unit::serialize(Archive & ar, const unsigned int UNUSED(version))
 }
 
 FP_IMPLEMENT(Unit);
-#endif
 
 //-----------------------------------------------------------------------
 /// Create a unit. This takes string giving the name (e.g., "m",
