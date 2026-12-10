@@ -26,7 +26,7 @@ pixi_dir=$(dirname "$(command -v pixi)")
 status=0
 run() {
   local label=$1; shift
-  if env -i HOME="$HOME" USER="$USER" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
+  if env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
        ${REFRACTOR_TEST_TIMEOUT:+REFRACTOR_TEST_TIMEOUT=$REFRACTOR_TEST_TIMEOUT} \
        pixi run --manifest-path "$envdir" bash -c "cd '$build' && $*" > "$out/$label.log" 2>&1; then
     echo "$name $label: ok"

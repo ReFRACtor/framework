@@ -117,7 +117,7 @@ add_summary() {
 run_env() {
   local name=$1 log=$2
   shift 2
-  env -i HOME="$HOME" USER="$USER" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
+  env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
     ${REFRACTOR_TEST_TIMEOUT:+REFRACTOR_TEST_TIMEOUT=$REFRACTOR_TEST_TIMEOUT} \
     pixi run --manifest-path "$area/pixi-env-$name" bash -c "cd '$area/build-$name' && $*" \
     > "$log" 2>&1
@@ -287,7 +287,7 @@ if [ "$style" = yes ] && [ -n "$first" ]; then
   t0=$(date +%s)
   # ruff exits 1 when it finds something (compared with the baseline
   # below) and 2 when it couldn't run.
-  env -i HOME="$HOME" USER="$USER" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
+  env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
     pixi run --manifest-path "$area/pixi-env-$name" bash -c \
     "cd '$srcdir' && mapfile -t files < '$list' && ruff check --no-cache --output-format=concise \"\${files[@]}\"" > "$log" 2>&1
   rc=$?
