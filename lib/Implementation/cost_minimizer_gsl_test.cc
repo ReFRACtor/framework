@@ -10,6 +10,7 @@
 #include <unit_test_support.h>
 #include <fp_exception.h>
 #include <cost_minimizer_gsl.h>
+#include <malloc.h>
 
 #include <bard_ml_problem.h>
 #include <meyer_ml_problem.h>
@@ -704,6 +705,29 @@ BOOST_AUTO_TEST_CASE(initial_step_size)
                                  "Initial-step-size: 3");
   Array<double, 1> step2(2); step2 = 0.1, 0.1;
   CostMinimizerGSL ok(nlls, 1000, size_tol, step2);
+}
+
+// Origin: F0 step 9, bug 7
+BOOST_AUTO_TEST_CASE(solve_frees_its_memory)
+{
+  // Solving and destroying the solver many times leaves the heap as it
+  // was. mallinfo counts glibc's heap only; under the address sanitizer,
+  // which replaces malloc, it reads zero and LeakSanitizer does the check.
+  auto one_solve = []() {
+    Array<double, 1> x0(2); x0 = 1.0, 1.0;
+    boost::shared_ptr<BrownNLLSProblem> nlls(new BrownNLLSProblem);
+    nlls->parameters(x0);
+    CostMinimizerGSL solver(nlls, 1000, size_tol, Array<double,1>(), false);
+    solver.solve();
+  };
+  one_solve();
+  int before = mallinfo().uordblks;
+  for(int i = 0; i < 200; ++i)
+    one_solve();
+  int growth = mallinfo().uordblks - before;
+  // A leak of the minimizer is several hundred bytes a solve
+  BOOST_CHECK_MESSAGE(growth < 2000, "heap grew by " << growth
+                      << " bytes over 200 solves");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
