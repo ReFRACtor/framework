@@ -438,6 +438,10 @@ class OssForwardModel(Creator):
 
         ground = self.ground()
 
+        # A ground that is not retrieved has no flags
+        emiss_flags = np.zeros(0, dtype=int)
+        refl_flags = np.zeros(0, dtype=int)
+
         if ground in retrieval_components:
             if isinstance(ground, rf.GroundEmissivityPiecewise):
                 # TODO: New way to lookup

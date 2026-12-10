@@ -295,21 +295,23 @@ def test_oss_forward_model_creator_retrieval_order(lam):
         c.check_retrieval_order([lam["ground"]])
 
 
-# Origin: plan FT5 (A15, A17). bug 50: forward_model.py
-# OssForwardModel.ground_flags assigns emiss_flags and refl_flags only
-# inside "if ground in retrieval_components", and returns them
-# unconditionally, so a ground that is not retrieved is an
+# Origin: plan FT5 (A15, A17). F0 step 9, bug 50: forward_model.py
+# OssForwardModel.ground_flags assigned emiss_flags and refl_flags only
+# inside "if ground in retrieval_components", and returned them
+# unconditionally, so a ground that is not retrieved was an
 # UnboundLocalError (OSS does allow a fixed ground).
-@pytest.mark.xfail(strict=True, raises=UnboundLocalError,
-                   reason="bug 50: OssForwardModel.ground_flags "
-                   "returns unset variables when the ground is not retrieved")
 def test_oss_forward_model_creator_ground_flags_not_retrieved(lam):
     gp = rf.GroundLambertianPiecewise(
         rf.ArrayWithUnit_double_1(np.linspace(0.7, 2.1, 5), "micron"),
         np.full(5, 0.2), rf.StateMappingLinear())
     c = make(creator.forward_model.OssForwardModel, ground=gp)
     emiss, refl = c.ground_flags([])
+    assert emiss.dtype == int and refl.dtype == int
     assert len(emiss) == 0 and len(refl) == 0
+    # retrieved: a flag for each of the reflectance's points
+    emiss, refl = c.ground_flags([gp])
+    assert len(emiss) == 0
+    assert list(refl) == [1] * 5
 
 
 # Origin: plan FT5 (A15, A17): the OSS inputs are checked before any file
