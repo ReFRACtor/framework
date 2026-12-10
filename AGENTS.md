@@ -195,6 +195,9 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
   sluggish"). Builds use `ninja -j 11` and ctest `CTEST_PARALLEL_LEVEL=11`: ninja's default of cores + 2 put the
   load at 34. `script/test_build.sh` does both (`NINJA_JOBS`, `CTEST_PARALLEL_LEVEL` override); give `-j 11` by
   hand to any other `ninja` that compiles, and count a sub-agent's job in the same budget.
+- Memory is the other limit (frenchpeas has 31 GB): the python tests that build the example configurations take
+  2 to 3.6 GB a process, so `pytest -n 11` by hand ran the machine into 51 GB of swap and stalled for 15 minutes
+  (2026-12-10). The build's `python_test` runs pytest serially; by hand use at most `-n 4` and watch `free -g`.
 - One heavy job at a time on a machine (a build, a full test run, a fuzz or sanitizer run). A sub-agent doesn't start its own build beside the lead's; the lead says which builds exist and who may use them.
 - Sub-agents that read code for bugs or judge results use the stronger model, routine reruns the cheaper one (geocal's maintainer, 2026-11-29). A sub-agent may not be able to write its report file: ask for the report in its reply and save it yourself.
 - Programs that reproduce a finding go into the repository (`script/bug_hunt/`, which exists since 2026-12-07), not a scratch directory under `/tmp`.
