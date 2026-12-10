@@ -1,4 +1,8 @@
+import gzip
+import os
+import platform
 import re
+import sys
 import time
 from test_support import *
 import pickle
@@ -178,10 +182,6 @@ def test_shelve_time_after_files_and_keys(isolated_dir):
 # A difference isn't an error by itself (nothing has to stay loadable), but
 # look at why; regenerate the files in the same commit if the change is
 # intended.
-import gzip
-import os
-import platform
-import sys
 golden_shelve_dir = unit_test_data + "expected/golden_archive/python/"
 golden_shelve_names = ["director_example_user.bin.gz", "pressure_sigma.json"]
 # The shelves holding a pickle of a Python object, whose bytes depend on the
@@ -206,7 +206,7 @@ def _skip_unless_reference_python(name):
         return
     with open(golden_shelve_dir + "PYTHON_VERSION") as fh:
         ref = fh.read().strip()
-    now = "%d.%d" % sys.version_info[:2]
+    now = f"{sys.version_info.major}.{sys.version_info.minor}"
     if now != ref:
         pytest.skip(f"{name} holds a pickle, compared byte for byte only "
                     f"under python {ref} (this is {now})")

@@ -37,12 +37,8 @@ SRC = os.path.realpath(os.path.join(os.path.dirname(__file__), "../.."))
 AREA = os.path.realpath(os.path.join(SRC, "../framework-build"))
 BASELINE = os.path.join(AREA, "numerical_baseline/release-cxx14")
 FIXTURES = ["lambertian_example_config", "coxmunk_example_config"]
-TIMING_TESTS = ":".join([
-    "ils_instrument_timing/timing",
-    "atmosphere_standard_jac/optical_depth_timing",
-    "absco_hdf/timing",
-    "l_rad_rt_lambertian/l_rad_timing",
-])
+TIMING_TESTS = ("ils_instrument_timing/timing:atmosphere_standard_jac/optical_depth_timing:"
+                "absco_hdf/timing:l_rad_rt_lambertian/l_rad_timing")
 
 
 def pixi():
@@ -75,7 +71,7 @@ def command(name, workload):
 
 
 def run_one(name, workload, logdir):
-    build, cmd = command(name, workload)
+    _, cmd = command(name, workload)
     env_dir = os.path.join(AREA, f"pixi-env-release-{name}")
     p = pixi()
     full = ["env", "-i", f"HOME={os.environ['HOME']}", f"USER={os.environ.get('USER', '')}",
@@ -90,7 +86,8 @@ def run_one(name, workload, logdir):
     rec = {"build": name, "workload": workload, "seconds": round(wall, 2), "rc": rc,
            "load_before": round(load, 2)}
     if workload == "fixtures":
-        m = re.search(r"largest relative difference over all: (\S+)", open(log).read())
+        with open(log) as f:
+            m = re.search(r"largest relative difference over all: (\S+)", f.read())
         rec["max_rel_diff"] = float(m.group(1)) if m else None
     return rec
 
@@ -117,7 +114,8 @@ def run(a):
 
 
 def summary(a):
-    recs = [json.loads(l) for l in open(a.out) if l.strip()]
+    with open(a.out) as f:
+        recs = [json.loads(l) for l in f if l.strip()]
     builds = list(dict.fromkeys(r["build"] for r in recs))
     workloads = list(dict.fromkeys(r["workload"] for r in recs))
     status = 0

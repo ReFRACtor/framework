@@ -1303,7 +1303,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      the flag into `CMakeLists.txt` (a cache option so it can be turned off), a release note. An abort from an
      assertion in any test is a bug-list row. Run it after the C++23 switch (step 3), so the code measured is
      the code that ships.
-5. **Checking tools**, adapted from the skeleton and geocal:
+5. **Checking tools**, adapted from the skeleton and geocal. **Done 2026-12-10 but the clang configuration** (progress log): `check_all.sh` with its baselines, `api_snapshot.py`, `run_clang_tidy.sh`, `ci_local.sh`, `compare_findings.py`, `compare_pytest.py`; the clang build and its lint configuration are still to set up (below), and the option table's questions are with the maintainer:
    * `script/check_all.sh`: build, warnings against a recorded baseline, tests, golden check, format check,
      lint; one summary. It starts from a baseline of warnings and lint findings and fails only on new ones;
      each flag and check leaves the baseline when F1 makes the code clean for it. Break a test on purpose

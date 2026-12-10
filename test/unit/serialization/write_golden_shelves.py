@@ -21,8 +21,8 @@ top = os.path.realpath(os.path.join(here, "../../.."))
 # Python subclass names the module the tests import
 sys.path.insert(0, os.path.join(top, "python", "test"))
 
-from refractor.framework import write_shelve, have_jsonpickle  # noqa: E402
-from test_support.golden_director import golden_shelve_objects  # noqa: E402
+from refractor.framework import have_jsonpickle, write_shelve
+from test_support.golden_director import golden_shelve_objects
 
 
 def main():
@@ -41,7 +41,7 @@ def main():
     # under this one.
     f = os.path.join(outdir, "PYTHON_VERSION")
     with open(f, "w") as fh:
-        print("%d.%d" % sys.version_info[:2], file=fh)
+        print(f"{sys.version_info.major}.{sys.version_info.minor}", file=fh)
     print(f"Wrote {f}")
     return 0
 

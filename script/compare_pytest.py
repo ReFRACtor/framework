@@ -13,10 +13,13 @@ check). A change for the better (skipped to passed, a new test that
 passes) is reported, not counted as bad.
 
 Exits 1 if there are bad changes, 0 otherwise. It also prints how many of
-the baseline's passes pass now: the progress measure for Phase 6 of
-claude_notes/cpp_modernization_and_library_plan.md, with
-geocal-build/phase5_baseline/pytest.xml (the SWIG package) as the baseline,
-and at the end its acceptance check.
+the baseline's passes pass now: the progress measure for the change of
+binding generator (plan F4 and F5, whose target is per test results, not
+counts), with a junit file of the SWIG package as the baseline.
+script/check_all.sh writes the python tests' junit file as
+check_all_pytest.xml in each build directory (pytest's --junitxml, through
+PYTEST_ADDOPTS); the C++ suites write test/junit/<suite>.xml
+(test/run_suite.sh), which script/merge_boost_junit.py merges into one.
 
 The expected differences file has one entry per line:
 

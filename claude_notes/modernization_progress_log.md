@@ -1711,3 +1711,34 @@ binary"), built, run and fixed by the lead.
   shelves now record the Python version they were written with (`python/PYTHON_VERSION`), and a shelf holding a
   pickle is compared byte for byte only under it (skipped in minimums, which still loads it and checks the
   values). Lua and minimums locks updated.
+
+## 2026-12-10: F0 step 5, the checking tools
+
+Scripts written by a sonnet sub-agent from the skeleton's and geocal's, run and fixed by the lead:
+`script/check_all.sh` (build, install, warnings against a baseline, `unit_test`, python with a junit file, golden,
+then once: format and clang-tidy placeholders that fail when their configuration file appears, ruff),
+`script/compare_findings.py`, `script/compare_pytest.py`, `script/api_snapshot.py` (`--names`: 16,166 lines),
+`script/run_clang_tidy.sh`, `script/ci_local.sh` (default, release, multiview, minimums, lua, style, newest;
+asan and coverage by hand).
+- **First run, `--clean --update-baseline debug release`:** both pass everything (Debug 2438 python tests passed,
+  194 skipped; Release 2422 and 210). Baselines in `script/check_all_baseline/`: Debug 94 kinds of warning in
+  466 places, Release 30 in 355 (a "place" is a file and message, line numbers left out, a header's warning
+  counted once), ruff 526 kinds in 827 places over 196 files (the programs without `.py` included).
+- **Broken on purpose** (`fp_gsl_matrix_test.cc`: an unused variable and `BOOST_CHECK_EQUAL(1, 2)`), incremental
+  run: the warnings step failed with 1 new, `unit_test` failed, everything else ok; the file restored.
+- **Fixed in the scripts:** the golden step (now: both `unit/golden_archive*` suites passed in `unit_test`); ruff run
+  through `xargs`, whose exit 123 for "findings" read as "ruff didn't run"; **`compare_findings.py` stripped the
+  source directory's basename anywhere in a path**: run as `/data2/smythdata/framework/...` (the symlink), it
+  made `python/refractor/framework/__init__.py` into `__init__.py`, so the ruff keys depended on the directory it
+  ran from (now only a whole leading directory; same keys from three directories; the warning baselines were
+  not affected); an incremental run's "N in the baseline are gone" now says "not seen (gone, or in files this
+  run didn't compile)". The ruff findings in this session's new files were fixed rather than baselined.
+- Not done: the clang configuration (step 5's clang items); `ci_local.sh`'s multiview and newest configurations
+  not run this time.
+- **Questions for the maintainer from the option table** (each CMake option gets a configuration or a reason):
+  1. a configuration without the Python bindings (`BUILD_PYTHON_BINDING=OFF`): add one, or say why not;
+  2. `PIP_DEVELOP_MODE`: no configuration uses it; keep it, or delete it;
+  3. `BUILD_THIRDPARTY_RT=no` (the conda RT packages): today they come from framework's `v1.12.0` and differ from
+     `thirdparty/`; a configuration once the packages are rebuilt from `develop_2_0`?
+  4. `THIRDPARTY_DEBUG` and the LIDORT/VLIDORT dimension cache variables: a configuration each, or a line;
+  5. OSS (step 2a, now possible with `muses-oss` `_3`) and Gperftools (no package in the environment).

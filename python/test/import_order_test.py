@@ -31,7 +31,8 @@ assert rf.ArrayWithUnit_double_1(numpy.array([1.0, 2.0]), "m").value[1] == 2.0
 
 
 def importable(name):
-    r = subprocess.run([sys.executable, "-c", f"import {name}"], capture_output=True)
+    r = subprocess.run([sys.executable, "-c", f"import {name}"], capture_output=True,
+                       check=False)
     return r.returncode == 0
 
 
@@ -45,5 +46,5 @@ def test_import_order(module, first):
     # The calls run again after both imports, whichever came first
     code += MODULES[module] + "\n" + RF_CALL
     r = subprocess.run([sys.executable, "-c", textwrap.dedent(code)],
-                       capture_output=True, text=True, timeout=300)
+                       capture_output=True, text=True, timeout=300, check=False)
     assert r.returncode == 0, r.stderr[-2000:]
