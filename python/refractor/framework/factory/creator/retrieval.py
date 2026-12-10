@@ -334,15 +334,18 @@ class LegacyConnorSolver(Creator):
         def create_solve_wrapper(conn_solver, conn_creator):
             orig_solve_func = conn_solver.solve
 
-            def solve_wrapper(**vargs):
+            arg_names = ("initial_guess", "a_priori", "covariance")
+
+            def solve_wrapper(*args, **kwargs):
                 "Automatically pass initial guess, apriori and covariance to solve routine if no arguments supplied"
 
-                if len(vargs) == 3:
-                    return orig_solve_func()
-                elif len(vargs) == 0:
+                if len(args) == 0 and len(kwargs) == 0:
                     return orig_solve_func(conn_creator.initial_guess(), conn_creator.a_priori(), conn_creator.covariance())
-                else:
-                    raise Exception("Wrong number of arguments to ConnorSolver::solve. Expected 0 or 3 arguments.")
+
+                # The C++ solve takes the three by position, in this order
+                if len(args) + len(kwargs) != 3 or set(kwargs) != set(arg_names[len(args):]):
+                    raise TypeError("Wrong number of arguments to ConnorSolver::solve. Expected 0 or 3 arguments (initial_guess, a_priori, covariance).")
+                return orig_solve_func(*args, *(kwargs[n] for n in arg_names[len(args):]))
 
             return solve_wrapper
 

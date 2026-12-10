@@ -331,15 +331,22 @@ def test_legacy_connor_solver_solve_wrapper_passes_the_creators_values(fresh):
     np.testing.assert_array_equal(calls[0][2], fresh["covariance"])
 
 
-# Origin: plan FT9 step 5. bug 174: the wrapper (retrieval.py:340-341)
-# calls the solver's solve with NO arguments when it is given three, which
-# the C++ solve (three required arguments) refuses with a TypeError; the
-# values given should be passed on.
-@pytest.mark.xfail(strict=True,
-                   reason="bug 174: LegacyConnorSolver's solve wrapper "
-                   "drops the three arguments it is given")
+# Origin: plan FT9 step 5. F0 step 9, bug 174: the wrapper
+# (retrieval.py:340-341) called the solver's solve with NO arguments when it
+# was given three, which the C++ solve (three required arguments) refuses
+# with a TypeError; the values given are passed on, in the C++ order
+# (initial guess, a priori, covariance), given by keyword or by position.
 def test_legacy_connor_solver_solve_wrapper_passes_given_arguments(fresh):
     s, calls = legacy_solver_with_recorded_solve(fresh)
-    s.solve(initial_guess=np.ones(2), a_priori=np.ones(2),
-            covariance=np.eye(2))
-    assert len(calls) == 1 and len(calls[0]) == 3
+    x, xa, cov = np.full(2, 3.0), np.full(2, 4.0), 5 * np.eye(2)
+    assert s.solve(covariance=cov, initial_guess=x, a_priori=xa) is True
+    assert s.solve(x, xa, cov) is True
+    assert s.solve(x, xa, covariance=cov) is True
+    assert len(calls) == 3
+    for c in calls:
+        assert len(c) == 3
+        assert c[0] is x and c[1] is xa and c[2] is cov
+    with pytest.raises(TypeError):
+        s.solve(x, xa)
+    with pytest.raises(TypeError):
+        s.solve(x, xa, cov, initial_guess=x)
