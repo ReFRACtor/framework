@@ -36,6 +36,13 @@ def main():
         f = os.path.join(outdir, name)
         write_shelve(f, obj)
         print(f"Wrote {f}")
+    # The director shelf holds a pickle of the Python subclass, whose bytes
+    # depend on the Python version: the tests compare it byte for byte only
+    # under this one.
+    f = os.path.join(outdir, "PYTHON_VERSION")
+    with open(f, "w") as fh:
+        print("%d.%d" % sys.version_info[:2], file=fh)
+    print(f"Wrote {f}")
     return 0
 
 

@@ -13,9 +13,9 @@ environments:
     - url: file://fake-muses-conda-channel/
     packages:
       linux-64:
-      - conda: fake-muses-conda-channel/linux-64/lidort-3.8-hd085216_4.conda
-      - conda: fake-muses-conda-channel/linux-64/lidort-twostream-2.4.1-hd085216_3.conda
-      - conda: fake-muses-conda-channel/linux-64/vlidort-2.8.3-hd085216_1.conda
+      - conda: fake-muses-conda-channel/linux-64/lidort-3.8-hd085216_5.conda
+      - conda: fake-muses-conda-channel/linux-64/lidort-twostream-2.4.1-hd085216_4.conda
+      - conda: fake-muses-conda-channel/linux-64/vlidort-2.8.3-hd085216_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/alsa-lib-1.2.16.1-h7cc23a3_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ast-serialize-0.13.1-py311hf77984d_0.conda
@@ -288,56 +288,48 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/wheel-0.48.0-pyhd8ed1ab_0.conda
 packages:
-- conda: fake-muses-conda-channel/linux-64/lidort-3.8-hd085216_4.conda
+- conda: fake-muses-conda-channel/linux-64/lidort-3.8-hd085216_5.conda
   subdir: linux-64
-  sha256: 52ec94855383acf880f5b82914ed8512edc547c4dada2225a6a4da8d79b11dca
-  md5: fad836b953ad3b1574f6101f88dc23c0
+  sha256: 6b7e03f89e83a62023d300fbe99bf1b78c3c4643a27b4fb615db189528b424e9
+  md5: faab040aa77884273de899e3c5433d76
   depends:
-  - libgcc-ng
-  - libgcc >=16
   - libstdcxx >=16
   - libgcc >=16
   - libgfortran5 >=16.2.0
   - libgfortran
   - libgcc >=16
-  - libgcc
   channel: file://fake-muses-conda-channel
   license: GPL-3.0-only
-  size: 1324183
-  timestamp: 1795380656926
-- conda: fake-muses-conda-channel/linux-64/lidort-twostream-2.4.1-hd085216_3.conda
+  size: 1324182
+  timestamp: 1796864769127
+- conda: fake-muses-conda-channel/linux-64/lidort-twostream-2.4.1-hd085216_4.conda
   subdir: linux-64
-  sha256: 38846214b653a8cb7859b0e3dd2587eacc6f427ffb6f3dc846320f0dcff9d302
-  md5: ecc11f4fa0d34854a216da000e990ede
+  sha256: f5df47c436ccf652e365f03e26a0d3b978fc00552bf9b7d7e6fed8260a774e84
+  md5: 42e3acfa23338311d369505b24d873ea
   depends:
-  - libgcc-ng
   - libstdcxx >=16
   - libgcc >=16
   - libgfortran5 >=16.2.0
   - libgfortran
   - libgcc >=16
-  - libgcc
   channel: file://fake-muses-conda-channel
   license: GPL-3.0-only
-  size: 337944
-  timestamp: 1793835198587
-- conda: fake-muses-conda-channel/linux-64/vlidort-2.8.3-hd085216_1.conda
+  size: 337933
+  timestamp: 1796864948190
+- conda: fake-muses-conda-channel/linux-64/vlidort-2.8.3-hd085216_2.conda
   subdir: linux-64
-  sha256: f17f3caca4059586db29f9e8060f778730defd8e8bef291327c2daa020deeb40
-  md5: 835572cc64cbb9101892d10ff0457729
+  sha256: 73cc13942d5d1aa9f86eda9e4d4afb320d906319dcbc310bbb2c38b95503bd00
+  md5: 05ea68e840072662dff205e226cf8e77
   depends:
-  - libgcc-ng
-  - libgcc >=16
-  - libstdcxx >=16
-  - libgcc >=16
   - libgfortran5 >=16.2.0
   - libgfortran
   - libgcc >=16
-  - libgcc
+  - libstdcxx >=16
+  - libgcc >=16
   channel: file://fake-muses-conda-channel
   license: GPL-3.0-only
-  size: 1920862
-  timestamp: 1795380691960
+  size: 1920891
+  timestamp: 1796864902990
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
   build_number: 20
   sha256: 1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9

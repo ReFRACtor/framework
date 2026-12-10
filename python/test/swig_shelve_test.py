@@ -184,6 +184,11 @@ import platform
 import sys
 golden_shelve_dir = unit_test_data + "expected/golden_archive/python/"
 golden_shelve_names = ["director_example_user.bin.gz", "pressure_sigma.json"]
+# The shelves holding a pickle of a Python object, whose bytes depend on the
+# Python version (the director shelf differs between 3.13 and 3.14): compared
+# byte for byte only under the version they were written with, recorded in
+# PYTHON_VERSION. test_golden_shelve_director_values reads them under any.
+golden_shelve_python_dependent = ["director_example_user.bin.gz"]
 
 
 def _golden_shelve(name):
@@ -194,6 +199,17 @@ def _golden_shelve(name):
     if name.endswith(".json") and not have_jsonpickle:
         pytest.skip("jsonpickle isn't installed")
     return f
+
+
+def _skip_unless_reference_python(name):
+    if name not in golden_shelve_python_dependent:
+        return
+    with open(golden_shelve_dir + "PYTHON_VERSION") as fh:
+        ref = fh.read().strip()
+    now = "%d.%d" % sys.version_info[:2]
+    if now != ref:
+        pytest.skip(f"{name} holds a pickle, compared byte for byte only "
+                    f"under python {ref} (this is {now})")
 
 
 def _content(f):
@@ -212,6 +228,7 @@ def _content(f):
 def test_golden_shelve_fresh_write(isolated_dir, name):
     from test_support.golden_director import golden_shelve_objects
     f = _golden_shelve(name)
+    _skip_unless_reference_python(name)
     write_shelve(name, golden_shelve_objects()[name])
     assert _content(name) == _content(f)
 
@@ -221,6 +238,7 @@ def test_golden_shelve_fresh_write(isolated_dir, name):
 @pytest.mark.parametrize("name", golden_shelve_names)
 def test_golden_shelve_rewrite_identical(isolated_dir, name):
     f = _golden_shelve(name)
+    _skip_unless_reference_python(name)
     write_shelve(name, read_shelve(f))
     assert _content(name) == _content(f)
 

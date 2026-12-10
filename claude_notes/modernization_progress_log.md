@@ -1705,3 +1705,9 @@ binary"), built, run and fixed by the lead.
   limit (archive loading allocates a lot, and each allocation unwinds the whole stack); with the default fast
   unwinding it takes 10 minutes. Run by hand that way; for step 5's asan configuration.
 - Debug built and every C++ and python test passes with the golden suites in.
+- (2026-12-10) The Lua and minimums builds on their updated environments: C++ passes in both; python has the Lua
+  build's 3 known failures (bugs 175, 176, the smoke test's list), and in minimums **the director golden shelf
+  differed**: it holds a pickle of a Python subclass, and minimums has Python 3.13 (the default 3.14). The
+  shelves now record the Python version they were written with (`python/PYTHON_VERSION`), and a shelf holding a
+  pickle is compared byte for byte only under it (skipped in minimums, which still loads it and checks the
+  values). Lua and minimums locks updated.
