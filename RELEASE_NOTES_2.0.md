@@ -84,6 +84,10 @@ from the plan's table when the bindings change.
 * `ScatteringMomentInterpolate` and `ScatteringMomentInterpolate2Point`: asking for as many moments as the table
   holds, or one more, read past the table (a Debug build aborted); the moments past the table are now zero, as
   they already were from two more on.
+* `AtmosphereStandard.optical_depth_wrt_rt` and `column_optical_depth`, with a state vector attached: asked for one
+  sensor right after another at the same wavenumber, they returned the first sensor's values (and an RT using
+  them, e.g. `LidortRt`, was off by about 4e-8 relative in the test configuration). Only configurations whose bands
+  share wavenumbers can see a difference. `AtmosphereLegacy.column_optical_depth` the same, when its cache is set.
 
 ## Porting refractor-muses
 

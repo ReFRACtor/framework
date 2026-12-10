@@ -332,6 +332,7 @@ private:
   bool can_cache_channel;
 
   void initialize();
+  void check_cache_sensor(int spec_index) const;
   bool fill_cache(double wn, int spec_index) const;
   void invalidate_local_cache() const;
   AtmosphereStandard();

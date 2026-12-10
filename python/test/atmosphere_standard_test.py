@@ -14,10 +14,9 @@ def fresh_atmosphere():
                                        "lambertian_example_config.bin.gz"))["atmosphere"]
 
 
-# Origin: plan F0 step 8b (probe first), bug list row 39.
+# Origin: plan F0 step 8b (probe first), bug list row 39; a strict xfail until fixed in F0 step 9.
 # optical_depth_wrt_rt returns the cache hit for the previous spec_index at the same wavenumber.
 @require_serialize
-@pytest.mark.xfail(strict=True, reason="bug 39: optical_depth_wrt_rt returns the previous spec_index's cached value")
 def test_optical_depth_wrt_rt_spec_index_change():
     a = fresh_atmosphere()
     a.optical_depth_wrt_rt(WN, 0)
@@ -26,10 +25,9 @@ def test_optical_depth_wrt_rt_spec_index_change():
     assert np.array_equal(od_after, od_fresh)
 
 
-# Origin: plan F0 step 8b (probe first), bug list row 39.
+# Origin: plan F0 step 8b (probe first), bug list row 39; a strict xfail until fixed in F0 step 9.
 # column_optical_depth returns the cache hit for the previous spec_index at the same wavenumber.
 @require_serialize
-@pytest.mark.xfail(strict=True, reason="bug 39: column_optical_depth returns the previous spec_index's cached value")
 def test_column_optical_depth_spec_index_change():
     a = fresh_atmosphere()
     a.column_optical_depth(WN, 0, "O2")

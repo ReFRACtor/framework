@@ -117,7 +117,10 @@ public:
   column_optical_depth(double wn, int spec_index, const std::string& Gas_name) const
   {
     if (totaltaug_cache) {
-      if (not totaltaug_cache->is_valid(wn))
+      // The cache holds one sensor's values: fill_cache empties it for
+      // another sensor.
+      if (spec_index != spec_index_tau_cache ||
+          not totaltaug_cache->is_valid(wn))
         fill_cache(wn, spec_index);
 
       return (*totaltaug_cache)[wn](absorber->gas_index(Gas_name));
