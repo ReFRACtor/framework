@@ -12,7 +12,12 @@ def lua_state():
 def test_config(lua_state):
     '''Test reading a config file'''
     lua_state.do_file(unit_test_data + "/lua/config.lua")
-    assert lua_state.globals.config.atmosphere.pressure.surface_pressure.value.value == 96716.6249
+    # Origin: F0 step 9a, bug 176. The surface pressure is the met file's
+    # for the configuration's sounding (in/common/met_example_data.h5,
+    # /Meteorology/surface_pressure, sounding 2014090915251774). The test
+    # expected 96716.6249, the surface pressure of the OCO-2 test
+    # configuration that 7bad7fc5 (2017) replaced with the example data.
+    assert lua_state.globals.config.atmosphere.pressure.surface_pressure.value.value == pytest.approx(102911.609375, rel=1e-12)
 
 @skipif(not hasattr(rf, "LuaState"), reason="Lua support not compiled in")
 def test_callback_object(lua_state):
