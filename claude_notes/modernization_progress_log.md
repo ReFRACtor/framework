@@ -106,7 +106,7 @@ undecided, yes, no, not applicable.
 | 94 | A corrupt xml archive that exists is reported as "input stream error-No such file or directory" (a stale errno); a garbage `.bin` as `std::bad_alloc` | `shelve_xml_bin_test.py::test_read_corrupt_file_message` (xml and bin; was the strict xfail `test_read_corrupt_xml_message`). Failed first: "input stream error-No such file or directory" and "std::bad_alloc", neither naming the file | FT7, 2026-12-07 (a sonnet sub-agent) | fixed (F0 step 9: the file reads, as the skeleton's R3.3: `Trouble reading file <f>: <why> (the file isn't an archive of the kind its name says, or it is damaged or incomplete)` for Boost's stream error (with errno's text only if the read set it), an invalid signature, a gzip error or `std::bad_alloc`; `Trouble reading file <f>: <what>` for other archive errors (an unregistered class); the open error says `for reading: <reason>`. Exceptions from a class's own load code pass through) | F0 step 9 | candidate (the same code on `maintain_1.12`) |
 | 95 | `swig_shelve.py` on bad names: `write_shelve("p", obj)` gives "not enough values to unpack", `read_shelve(None)` an `AttributeError`, `read_shelve("dir/")` an `IndexError` | `shelve_xml_bin_test.py::test_bad_shelve_names` (4: the three of the strict xfail and `write_shelve(None, ...)`), now checking the message; new `test_path_shelve_names`. Failed first: "not enough values to unpack", `AttributeError` on `split`, `IndexError`, a `TypeError` from `os.path`, and SWIG's `TypeError` for a `Path` | FT7, 2026-12-07 (a sonnet sub-agent) | fixed (F0 step 9: `_shelve_name` checks the name first: not a str or path is a `TypeError` ("the shelve name must be a str"), a name that is neither an archive file nor `file:key` a `ValueError` ("... is not a shelve name, expected ..."); a `pathlib.Path` is accepted. Also `ext not in (".gz")`, a substring test, is `ext != ".gz"`) | F0 step 9 | candidate (the same code on `maintain_1.12`) |
 | 96 | A LIDORT failure's exception says only "LIDORT Error at lidort_interface_masters.h:1699"; the reason goes to stderr (`lidort_interface_masters.h:1699-1710`) | strict xfail `lidort_rt_test.py::test_lidort_failure_message_has_the_reason` | FT7, 2026-12-07 (a sonnet sub-agent) | open (F2/F3) | | undecided |
-| 97 | `LidortRt` accepts fewer moments than twice the streams (each checked alone, `lidort_rt_driver.cc:63-64`); the first calculation then fails | strict xfail `test_fewer_moments_than_twice_the_streams_refused_at_construction` (3) | FT7, 2026-12-07 (a sonnet sub-agent) | open (F0 step 9) | | undecided |
+| 97 | `LidortRt` accepts fewer moments than twice the streams (each checked alone, `lidort_rt_driver.cc:63-64`); the first calculation then fails | strict xfail `test_fewer_moments_than_twice_the_streams_refused_at_construction` (3) | FT7, 2026-12-07 (a sonnet sub-agent) | open (F0 step 9 looked, no code: refractor-muses builds `LidortRt` with 4 streams and 2 moments and then sets Rayleigh-only, and `PCARt` with 4 streams and 3 moments and then turns delta-M off (`refractor_fm_object_creator.py`); LIDORT accepts both with those flags (its check, `lidort_inputs.f90:3083-3101`, depends on delta-M, the first order correction and Rayleigh-only, set after construction), so a constructor check of moments >= 2 x streams would break refractor-muses. Question for the maintainer: leave the check to LIDORT (and make its message carry the reason, bug 96), or check at calculation time from the flags then set. The strict xfail stays) |  | undecided |
 | 98 | `TwostreamRtDriver` doesn't check the layer count (`twostream_driver.cc:286-309`; LIDORT's does): 71 (max 70), 500, 0, -3 accepted; the first use aborts on a Blitz slice in Debug, writes past the array in Release | `twostream_rt_test.py::test_layers_out_of_range_refused` (no longer a strict xfail; the subprocess crash test is gone, its case is now refused at construction); siblings `lidort_rt_test.py::test_height_grid_with_too_many_layers_refused` (LIDORT and VLIDORT drivers) and `first_order_driver/layers_out_of_range`. Failed first: "DID NOT RAISE" for 71, 500, 0, -3; Blitz SIGABRT ("Bad array slice: Range(0, 71, 1)") in the LIDORT driver's and the first order driver's height grid; the first order constructor took 71, 0 and -3 | FT7, 2026-12-07 (a sonnet sub-agent) | fixed (F0 step 9: `TwostreamRtDriver` checks the number of layers against `Lidort_Pars.maxlayers()`. The row's "LIDORT's does" was wrong: `MultiScattRtDriver::setup_height_grid` (LIDORT, VLIDORT) and `FirstOrderDriver` (constructor, `notify_update`, `setup_height_grid`) didn't check either, and now do; a grid of 0 layers is refused too) | F0 step 9 | candidate |
 | 99 | `AtmosphereStandard.column_optical_depth` aborts for an unknown gas (indexes with `gas_index` = -1, `atmosphere_standard.cc:461`) and for a sensor index out of range (`optical_depth_wrt_rt` checks it, this one doesn't) | `atmosphere_standard_test.py::test_column_optical_depth_bad_arguments` (was the subprocess crash test) and `atmosphere_standard/column_optical_depth_bad_arguments` (C++, both atmospheres). Failed first: Blitz SIGABRT ("Slice is out of range") in both | FT7, 2026-12-07 (a sonnet sub-agent) | fixed (F0 step 9: `column_optical_depth` range-checks the sensor index and refuses a gas `gas_index` doesn't find, naming it; sibling: `AtmosphereLegacy::column_optical_depth`, whose sensor index `fill_cache` already checked, the same gas check. Batch 4a's bug 39 fix didn't cover this) | F0 step 9 | candidate |
 | 100 | `AbsorberAbsco` doesn't range-check the sensor index (`absorber_absco.h` checks only the species): `optical_depth_each_layer(wn, 99)` aborts, `gas_number_density_layer(99)` segfaults | `absorber_absco_test.py::test_spectrometer_index_out_of_range` (was the subprocess crash test; 99 and -1, four functions); `absorber_absco/spectrometer_index_out_of_range` and `absorber_xsec/spectrometer_index_out_of_range` (C++). Failed first: libstdc++'s vector assertion (SIGABRT) in `total_air_number_density_layer` (AbsorberAbsco, Python) and in AbsorberXSec's density functions (C++). The AbsorberAbsco C++ case, which adds `optical_depth_each_layer_nder` (not bound in Python), was written after the fix and not seen failing | FT7, 2026-12-07 (a sonnet sub-agent) | fixed (F0 step 9: `tau_gas_der`, `tau_gas_nder` and `total_air_number_density_layer` range-check the index, which covers every public function taking one; sibling: `AbsorberXSec`'s `total_air_number_density_layer` and `gas_number_density_layer` (its optical depth already checked)) | F0 step 9 | candidate |
@@ -2174,3 +2174,74 @@ to 12 and the PCA snapshot of bug 169, nothing else.
 4. **Bug 86**: close JPL issue #130 (the plan says F0 step 9 closes it)?
 5. Bugs 10 to 12 are backport candidates only as test data: `maintain_1.12` has the same SSA limit and the same
    four expected files, so its long cases presumably fail the same way (not run there).
+
+## 2026-12-10: F0 step 9, batch 4b (input checks)
+
+A sub-agent (opus) on build `build-debug` (`pixi-env-debug`, the full ABSCO tables). Bug rows 7, 8, 9, 98, 99, 100,
+101, 102, 103, 161, 162, 163, 164 fixed, one commit each (`e9111604` to `c98c76a6`); 97 left for the maintainer.
+Every fix's test failed first: the C++ tests were built and run before the fixes were applied, the Python ones
+against the installed unfixed library (crashes run in-process, so the failure was pytest's abort); how is in each
+row. Two exceptions: bug 9 (a test bug only UBSan sees; no sanitizer build was used) and `absorber_absco/
+spectrometer_index_out_of_range` (C++, added after bug 100's fix for the `_nder` form, which Python doesn't bind).
+No new rows. A follow-up commit (`6866a4a0`) for bug 102, found by `check_all`: an FT7 test pinned a NaN
+`update_state` going through without an error; it now raises (question 3).
+
+- **7** (`e9111604`): the GSL minimizer and step vector held by `unique_ptr`s; the last line called
+  `gsl_multimin_fminimizer_name` where `_free` was meant. Heap growth test (`mallinfo`): 225 kB over 200 solves
+  before, under 2 kB after. Siblings (`NLLSSolverGSL`, `NLLSSolverGSLSM`) already free theirs.
+- **8** (`b69d156d`), **9** (`5b97eca5`): test bugs. 8: valgrind showed 5 invalid writes before, 0 after; the test
+  now checks all five indexes (it checked two). 9: the whole flag array set.
+- **98** (`2a028ac6`): `TwostreamRtDriver` checks the number of layers. The row's "LIDORT's does" was wrong: the
+  LIDORT/VLIDORT `setup_height_grid` and `FirstOrderDriver` (constructor, `notify_update`, height grid) aborted the
+  same way; all check now. The subprocess crash test is gone (its case is refused at construction).
+- **99** (`7ec0dda0`): `column_optical_depth` refuses an unknown gas (named) and range-checks the sensor; sibling
+  `AtmosphereLegacy` (gas). Batch 4a's bug 39 fix hadn't covered it.
+- **100** (`fe2f7343`): `AbsorberAbsco` range-checks the sensor in the three functions every public one goes
+  through; sibling `AbsorberXSec`'s two density functions.
+- **101** (`4297aa06`): `NLLSSolverLM::iterate` returns `ERROR` on a residual or Jacobian that isn't finite
+  (`std::isfinite`; Eigen's `allFinite` computes x - x and traps on inf). Siblings probed with NaN and inf: the four
+  GSL solvers and `CostMinimizerGSL` return; `ConnorSolverMAP` read only.
+- **102** (`b2519246`): `PressureSigma` refuses a level that isn't finite (constructor or state vector); sibling
+  `PressureWithCloudHandling` refuses a NaN cloud level (infinities kept: they mean all or no levels).
+- **103** (`c98c76a6`): the absorbers refuse a wavenumber that isn't finite (an error rather than NaN out); sibling
+  `AbsorberXSec`, which extrapolated for inf. Two FT7 tests that pinned NaN results now expect the error.
+- **161** (`dc71d14f`): `IlsGrating::integrate` and `AerosolOptical::pf_mom` don't slice an absent Jacobian.
+- **162** (`036a259d`): the aerosol portion and the total have their own cache sizes, set after a successful
+  computation; `clear_phase_function_caches()` used by the subclasses' initializers.
+- **163** (`8eeebad7`): new `range_check_inclusive` (NaN refused with `!=`, no floating point trap); taken now:
+  interpolation value 1, latitude +-90, solar zenith 90 and azimuth 360 in the Doppler shift, dropf 1, the RTs'
+  azimuth 360. Kept: the RTs' solar zenith < 90 (LIDORT refuses 90), viewing zenith < 90 (question 2).
+- **164** (`98a7a292`): `RectDomain(lower, dt.shape() - 1)`.
+- **97** left (no code): refractor-muses builds `LidortRt` with 4 streams and 2 moments (then sets Rayleigh-only)
+  and `PCARt` with 4 streams and 3 moments (then turns delta-M off) (`refractor_fm_object_creator.py`), which
+  LIDORT accepts with those flags; a constructor check of moments >= 2 x streams would break both. LIDORT's own
+  check depends on flags set after construction. Row updated; question 1.
+
+All of these are backport candidates (the same code on `maintain_1.12`) except the test bugs 8 and 9.
+Release notes: a line each for 98 to 103, 161 to 164.
+
+**Forward model numbers expected to move**: none. 162 changes only a stale cache hit that the RTs (which ask for the
+total with fixed sizes) don't meet; 163 only takes values that were refused; the others refuse input that crashed,
+hung or gave a wrong constant.
+
+**Results** (Debug, `check_all --no-style -j 11 debug`, after the last fix): build ok, `unit_test` ok (golden
+archives ok), python 2529 passed and 138 skipped or xfailed (batch 4a: 2512 and 146; the eight strict xfails of bugs
+98, 101, 102 and 103 now pass, and new tests). The first `check_all` run had one failure, the FT7 state vector test
+above. Warnings: none new (the incremental run compiled nothing; the builds before it gave none on a line this
+batch wrote). ruff on the changed Python: nothing new (one ISC004 in bug 102's new test fixed; the import-order
+findings were there before). Expected-value files and golden archives: unchanged.
+
+**Questions for the maintainer:**
+1. **Bug 97**: refractor-muses relies on constructing `LidortRt`/`PCARt` with fewer moments than twice the streams and
+   then changing LIDORT's flags. Leave the check to LIDORT (with bug 96 putting its reason in the exception), or
+   check at calculation time from the flags then set?
+2. **Bug 163**: the RTs refuse a viewing zenith of 90 (LIDORT and VLIDORT accept [0, 90]). Left: framework code
+   (first order, LRad) may divide by its cosine; allow it only after a test at 90?
+3. **Bug 102's consequence**: `StateVector.update_state` with NaN now raises from inside the notification (an
+   observer makes the pressure grid), after some observers have been told and before others. A finite update
+   afterwards restores everything (tested). Acceptable, or should the state vector refuse a non-finite state before
+   notifying anyone?
+4. **Bug 103**: an error for a wavenumber that isn't finite, chosen over NaN out; the same in `AbsorberXSec`, which
+   gave NaN. Agree?
+5. **Bug 101**: `NLLSSolverLM` returns `ERROR` (no exception) for a non-finite residual or Jacobian, as for a problem
+   error, and as the GSL solvers return. Agree, or throw?
