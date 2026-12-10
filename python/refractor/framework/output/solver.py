@@ -79,8 +79,8 @@ class SolverIterationOutput(rf.ObserverIterativeSolver, OutputBase):
         status_len = len(self.solver.status_str)
         status[:] = stringtochar(np.array(self.solver.status_str, f"S{status_len}"))
 
-        if "num_accepted" in solver_group.variables:
-            num_accepted = solver_group["num_accepted"]
+        if "iteration_index" in solver_group.variables:
+            num_accepted = solver_group["iteration_index"]
         else:
             num_accepted = solver_group.createVariable("iteration_index", int)
         num_accepted[...] = self.solver.num_accepted_steps

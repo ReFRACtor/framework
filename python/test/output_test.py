@@ -118,17 +118,22 @@ def test_solver_iteration_output_plain_solver(nc):
     assert nc["Retrieval"]["number_steps"][...] == 3
 
 
-# Origin: plan FT9 step 5. bug 172: SolverIterationOutput looks for
-# "num_accepted" in the group's variables but creates "iteration_index"
+# Origin: plan FT9 step 5. F0 step 9, bug 172: SolverIterationOutput looked
+# for "num_accepted" in the group's variables but created "iteration_index"
 # (output/solver.py:82-85), so a second notification for the same iteration
-# (the other variables are all reused) fails creating the variable twice.
-@pytest.mark.xfail(strict=True, raises=RuntimeError,
-                   reason="bug 172: SolverIterationOutput checks for "
-                   "'num_accepted' but creates 'iteration_index'")
+# (the other variables are all reused) failed creating the variable twice.
+# The second one overwrites the first in place.
 def test_solver_iteration_output_twice_for_one_iteration(nc):
-    out = SolverIterationOutput(nc, FakeSolver(), 0)
+    solver = FakeSolver()
+    out = SolverIterationOutput(nc, solver, 0)
     out.notify_update(None)
+    solver.cost_at_accepted_points = [7.0]
     out.notify_update(None)
+    g = nc["Retrieval/Step_1/Initial/Solver"]
+    assert set(g.variables) == {"cost_function", "status", "iteration_index",
+                                "covariance_a_posteriori"}
+    assert g["iteration_index"][...] == 0
+    assert g["cost_function"][...] == 7.0
 
 
 class FakeStateVector:
