@@ -33,6 +33,8 @@ from the plan's table when the bindings change.
 * A simulation of a configuration that has a solver writes its spectra under `Simulation/Step_N/Spectrum`, beside
   its atmosphere and state vector, no longer under `Retrieval/Step_N/Initial/Spectrum`. The values are the same; a
   reader of the old path must use the new one.
+* `.json` shelves (`write_shelve`/`read_shelve` with jsonpickle) keep dictionary keys that aren't strings
+  (`{3: "x"}` used to read back as `{"3": "x"}`). Existing `.json` files still read.
 
 ## Porting refractor-muses
 

@@ -108,7 +108,22 @@ def test_generic_object_map(isolated_dir, sample_aerosol):
     p3.surface_pressure = AutoDerivativeDouble(100)
     assert p3.surface_pressure.value == approx(100)
     assert a3.pressure.surface_pressure == approx(p3.surface_pressure)
-    
+
+
+# Origin: F0 step 9, bug 182: a .json shelf keeps dictionary keys that
+# aren't strings (they came back as strings), and is still json text.
+def test_json_shelve_non_string_keys(isolated_dir):
+    if not have_jsonpickle:
+        pytest.skip("jsonpickle isn't installed")
+    val = {"a": [1, 2], 3: "int key", (1, 2): "tuple key", 2.5: "float key"}
+    write_shelve("t.json", val)
+    assert read_shelve("t.json") == val
+    assert '"a": [' in open("t.json").read()
+    # A shelf written before (keys stored as plain strings) still reads
+    with open("old.json", "w") as fh:
+        fh.write('{"3": "int key", "a": [1, 2]}')
+    assert read_shelve("old.json") == {"3": "int key", "a": [1, 2]}
+
 
 
 # Origin: plan FT9 step 5. The "extra_python_init.py" file next to a .xml,
