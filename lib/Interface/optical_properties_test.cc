@@ -65,7 +65,7 @@ class ExposedWrtInput : public OpticalPropertiesWrtInput {
 public:
   using OpticalPropertiesWrtInput::initialize_with_jacobians;
   void check_sizes() const { assert_sizes(); }
-  void finish_initialize() { initialized = true; cached_num_moments = -1; cached_num_scattering = -1; }
+  void finish_initialize() { initialized = true; clear_phase_function_caches(); }
 };
 
 // A phase function helper that returns one array for each given number
@@ -175,6 +175,25 @@ BOOST_AUTO_TEST_CASE(aerosol_portion_cache)
   // normalized, and the message names the layer (it said "moment index")
   CHECK_THROW_EXCEPTION_CONTAINS(o.total_phase_function_moments(3, 3),
                                  "Instead the value at layer index 0 is");
+}
+
+// Origin: F0 step 9, bug 162
+BOOST_AUTO_TEST_CASE(phase_function_caches_kept_apart)
+{
+  // Asking for the moments per particle with other sizes doesn't make
+  // the aerosol portion or the total look up to date for those sizes.
+  std::vector<ArrayAd<double, 3> > m = moments();
+  for(auto& p : m)
+    p.value()(0, Range::all(), 0) = 1.0;
+  OpticalPropertiesWrtInput o;
+  o.initialize(rayleigh(), per_layer(2, 0.01), per_layer(2, 0.02),
+               per_layer(2, 0.015), m, 2);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_portion(3, 3).rows(), 3);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_per_particle(5, 3)[0].rows(), 5);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_portion(5, 3).rows(), 5);
+  BOOST_CHECK_EQUAL(o.total_phase_function_moments(3, 3).rows(), 3);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_per_particle(4, 3)[0].rows(), 4);
+  BOOST_CHECK_EQUAL(o.total_phase_function_moments(4, 3).rows(), 4);
 }
 
 namespace {

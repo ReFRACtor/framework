@@ -407,9 +407,8 @@ ArrayAd<double, 3> OpticalPropertiesImpBase::aerosol_phase_function_moments_port
 
     if(number_aerosol_particles() > 0 &&
        (aerosol_phase_function_moments_portion_.rows() == 0 ||
-	cached_num_moments != num_moments ||
-	(cached_num_scattering != num_scattering &&
-	 aerosol_phase_function_helper_))) {
+	portion_num_moments != num_moments ||
+	portion_num_scattering != num_scattering)) {
         std::vector<ArrayAd<double, 3> > aer_pf_per_pert = aerosol_phase_function_moments_per_particle(num_moments, num_scattering);
 
         // Gather the maximum number of moments and scattering dimensions
@@ -466,6 +465,9 @@ ArrayAd<double, 3> OpticalPropertiesImpBase::aerosol_phase_function_moments_port
 
         }
 
+        // Set last, so a computation that throws isn't taken as done
+        portion_num_moments = num_moments;
+        portion_num_scattering = num_scattering;
     }
 
     return aerosol_phase_function_moments_portion_;
@@ -514,7 +516,7 @@ ArrayAd<double, 3> OpticalPropertiesImpBase::rayleigh_phase_function_moments_por
 
 ArrayAd<double, 3> OpticalPropertiesImpBase::total_phase_function_moments(int num_moments, int num_scattering) const
 {
-    if(total_phase_function_moments_.rows() == 0 || cached_num_moments != num_moments || cached_num_scattering != num_scattering) {
+    if(total_phase_function_moments_.rows() == 0 || total_num_moments != num_moments || total_num_scattering != num_scattering) {
         ArrayAd<double, 3> pf_ray(rayleigh_phase_function_moments_portion(num_scattering));
         ArrayAd<double, 3> pf_aer(aerosol_phase_function_moments_portion(num_moments, num_scattering));
 
@@ -570,6 +572,9 @@ ArrayAd<double, 3> OpticalPropertiesImpBase::total_phase_function_moments(int nu
             throw err;
         }
         total_phase_function_moments_(0, ra, 0) = 1;
+        // Set last, so a computation that throws isn't taken as done
+        total_num_moments = num_moments;
+        total_num_scattering = num_scattering;
     }
 
     return total_phase_function_moments_;

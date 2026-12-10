@@ -129,6 +129,11 @@ from the plan's table when the bindings change.
 * `IlsGrating.apply_ils` (the `ArrayAd` form) with no variables at all (a dispersion without a state vector and a
   radiance without a Jacobian), and `AerosolOptical.pf_mom` with fractions that have no Jacobian, aborted in a Debug
   build; they now give the values of the plain array forms.
+* `OpticalProperties` (the `OpticalPropertiesImpBase` classes): calling `aerosol_phase_function_moments_per_particle`
+  with a number of moments or scattering elements, and then `aerosol_phase_function_moments_portion` or
+  `total_phase_function_moments` with the same numbers, returned the portion or total computed earlier for other
+  numbers. Each cache now keeps the sizes it was computed for. The RT classes ask only for the total, with fixed
+  sizes, so their results are unchanged.
 
 ## Porting refractor-muses
 
