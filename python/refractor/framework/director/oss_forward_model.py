@@ -10,10 +10,6 @@ import refractor.framework as rf
 class OSSForwardModel(rf.StandardForwardModel):
     """Applies the OSS algorithm to model radiances."""
 
-    def __init__(self):
-        print("OSS python default const")
-        super().__init__()
-
     def __init__(self, inst, swin, rt, spectrum_sampling, spectrum_effect, train_fname, jacobian_ids = []):
         print("OSS python full constr")
         # Made by setup_grid

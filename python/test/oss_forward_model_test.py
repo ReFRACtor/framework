@@ -265,3 +265,16 @@ def test_oss_director_radiance_and_observers(oss_fm):
     spec2 = oss_fm.radiance(0, skip_jacobian=True)
     assert spec2.spectral_range.data == approx(spec.spectral_range.data)
     assert spec2.spectral_range.data_ad.number_variable == 0
+
+
+# Origin: F0 step 9a, a new bug row (batch 1's ruff F811): the class defined
+# __init__ twice; the first (no arguments) was replaced by the second, so it
+# was dead code. Each class of the module defines a method once.
+def test_oss_forward_model_defines_each_method_once():
+    import ast
+    import inspect
+    import refractor.framework.director.oss_forward_model as m
+    tree = ast.parse(inspect.getsource(m))
+    for cls in [n for n in tree.body if isinstance(n, ast.ClassDef)]:
+        names = [f.name for f in cls.body if isinstance(f, ast.FunctionDef)]
+        assert len(names) == len(set(names)), f"{cls.name} defines a method twice: {names}"
