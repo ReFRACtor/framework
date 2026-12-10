@@ -173,5 +173,22 @@ BOOST_AUTO_TEST_CASE(error_checks)
      "Number of AbsorberVmr objects: 1 does not match the number of XSecTable objects: 2");
 }
 
+// Origin: F0 step 9, bug 100
+BOOST_AUTO_TEST_CASE(spectrometer_index_out_of_range)
+{
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
+    serialize_read_binary<AtmosphereStandard>(test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz");
+  boost::shared_ptr<AbsorberXSec> a =
+    boost::dynamic_pointer_cast<AbsorberXSec>(uv_atmosphere->absorber_ptr());
+  for(int spec : {-1, a->number_spectrometer()}) {
+    std::string v = "Value:           " + std::to_string(spec);
+    CHECK_THROW_EXCEPTION_CONTAINS(a->total_air_number_density_layer(spec), v);
+    CHECK_THROW_EXCEPTION_CONTAINS(a->gas_number_density_layer(spec), v);
+    CHECK_THROW_EXCEPTION_CONTAINS(a->optical_depth_each_layer(30000.0, spec), v);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

@@ -494,6 +494,7 @@ ArrayAdWithUnit<double, 2> AbsorberAbsco::subset_broadener
 Array<double, 2> 
 AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
 {
+  range_check(spec_index, 0, number_spectrometer());
   firstIndex i1; secondIndex i2; thirdIndex i3;
   Range ra(Range::all());
   fill_tau_gas_cache();		// Calculate part independent of wn if
@@ -541,6 +542,7 @@ AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
 ArrayAd<double, 2> 
 AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
 {
+  range_check(spec_index, 0, number_spectrometer());
   firstIndex i1; secondIndex i2; thirdIndex i3;
   Range ra(Range::all());
   fill_tau_gas_cache();		// Calculate part independent of wn if
@@ -741,6 +743,7 @@ ArrayAdWithUnit<double, 1> AbsorberAbsco::specific_humidity_layer() const
 
 ArrayAdWithUnit<double, 1> AbsorberAbsco::total_air_number_density_layer(int spec_index) const
 {
+  range_check(spec_index, 0, number_spectrometer());
   ArrayAdWithUnit<double, 1> pgrid(press->pressure_grid());
   ArrayAdWithUnit<double, 1> mol_dens;
   mol_dens.units = Unit("m^-2");

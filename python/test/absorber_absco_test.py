@@ -6,18 +6,10 @@ import pytest
 import refractor.framework as rf
 
 from test_support import *
-from test_support.crash_support import run_python, assert_crashed, skip_unless_blitz_checks
 
 pytestmark = require_serialize
 
 WN = 13000.0
-
-_FIXTURE_CODE = f"""
-import os
-os.environ.setdefault("abs_top_srcdir", {os.environ['abs_top_srcdir']!r})
-c = rf.read_shelve({serialized_test_data_dir + "lambertian_example_config.bin.gz"!r})
-a = c.absorber
-"""
 
 
 # Origin: plan FT7: a species index outside the absorber's, and a gas name it
@@ -43,23 +35,21 @@ def test_gas_index_of_unknown_gas_is_minus_one(lambertian_objects):
     assert lambertian_objects.absorber.gas_index("XX") == -1
 
 
-# Origin: plan FT7, bug 100: crash. A spectrometer index outside the
-# absorber's: gas_number_density_layer(-1 or 99) is a segmentation fault,
-# optical_depth_each_layer(wn, -1 or 99) is Blitz's slice assertion (SIGABRT);
-# neither checks the index as AtmosphereStandard's optical_depth_wrt_rt does
-# (rayleigh_imp_base.cc:48 does)
-# Changed 2026-12-08: any crash is accepted, not one signal (the vector index
-# is a SIGSEGV at -O2 and libstdc++'s assertion, SIGABRT, at -O0); the Blitz
-# case skips in a build without Blitz's range checks, where reading outside
-# the array is undefined behaviour and didn't crash in a Release build.
-@pytest.mark.parametrize("call,blitz", [("a.gas_number_density_layer(99)", False),
-                                        ("a.optical_depth_each_layer(13000.0, 99)", True)],
-                         ids=["gas_number_density_layer", "optical_depth_each_layer"])
-def test_spectrometer_index_out_of_range_crashes(call, blitz):
-    if blitz:
-        skip_unless_blitz_checks("a spectrometer index outside the absorber's")
-    r = run_python(_FIXTURE_CODE + call + "\n")
-    assert_crashed(r)
+# Origin: plan FT7, bug 100: a spectrometer index outside the absorber's
+# crashed: gas_number_density_layer(-1 or 99) was a segmentation fault (or
+# libstdc++'s assertion at -O0), optical_depth_each_layer(wn, -1 or 99)
+# Blitz's slice assertion. Changed F0 step 9 (fixed): a subprocess crash
+# test before.
+@require_serialize
+@pytest.mark.parametrize("spec", [99, -1])
+def test_spectrometer_index_out_of_range(lambertian_objects, spec):
+    a = lambertian_objects.absorber
+    for call in (lambda: a.gas_number_density_layer(spec),
+                 lambda: a.total_air_number_density_layer(spec),
+                 lambda: a.optical_depth_each_layer(13000.0, spec),
+                 lambda: a.xgas(spec, "O2")):
+        with pytest.raises(RuntimeError, match="Out of range error"):
+            call()
 
 
 # Origin: plan FT7, bug 103: a NaN wavenumber gives an optical depth of

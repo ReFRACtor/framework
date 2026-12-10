@@ -83,6 +83,10 @@ from the plan's table when the bindings change.
 * `AtmosphereStandard.column_optical_depth` and `AtmosphereLegacy.column_optical_depth` raise a `RuntimeError` for
   a gas the absorber doesn't have ("Gas named XX is not in the absorber") and for a spectrometer index out of range;
   both crashed (a Debug build aborted, an optimized one read outside the array).
+* `AbsorberAbsco` and `AbsorberXSec` range-check the spectrometer index of `optical_depth_each_layer` (and
+  `_nder`), `total_air_number_density_layer`, `gas_number_density_layer` and the functions built on them (`xgas`,
+  the column thicknesses, the pressure weighting function): an index out of range raises a `RuntimeError`; it
+  crashed (a segmentation fault or an abort).
 
 ## Changed results
 

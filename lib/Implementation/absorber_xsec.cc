@@ -147,6 +147,7 @@ ArrayAdWithUnit<double, 2> AbsorberXSec::gas_number_density_level() const
 
 ArrayAdWithUnit<double, 1> AbsorberXSec::total_air_number_density_layer(int spec_index) const
 {
+    range_check(spec_index, 0, number_spectrometer());
     cache.fill_cache_if_needed(*this);
 
     // Ensure consistency of units of items to be integraded
@@ -165,6 +166,7 @@ ArrayAdWithUnit<double, 1> AbsorberXSec::total_air_number_density_layer(int spec
 
 ArrayAdWithUnit<double, 2> AbsorberXSec::gas_number_density_layer(int spec_index) const
 {
+    range_check(spec_index, 0, number_spectrometer());
     cache.fill_cache_if_needed(*this);
 
     // Ensure consistency of units of items to be integraded

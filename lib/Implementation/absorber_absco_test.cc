@@ -229,6 +229,19 @@ BOOST_AUTO_TEST_CASE(error_checks)
                                  "AbsorberAbsco requires Absco");
 }
 
+// Origin: F0 step 9, bug 100
+BOOST_AUTO_TEST_CASE(spectrometer_index_out_of_range)
+{
+  AbsorberAbsco& a = dynamic_cast<AbsorberAbsco&>(*config_absorber);
+  for(int spec : {-1, a.number_spectrometer()}) {
+    std::string v = "Value:           " + std::to_string(spec);
+    CHECK_THROW_EXCEPTION_CONTAINS(a.optical_depth_each_layer(13000.0, spec), v);
+    CHECK_THROW_EXCEPTION_CONTAINS(a.optical_depth_each_layer_nder(13000.0, spec), v);
+    CHECK_THROW_EXCEPTION_CONTAINS(a.total_air_number_density_layer(spec), v);
+    CHECK_THROW_EXCEPTION_CONTAINS(a.gas_number_density_layer(spec), v);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   secondIndex i2;
