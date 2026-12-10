@@ -61,6 +61,9 @@ from the plan's table when the bindings change.
   it). The archive format is unchanged. A project adds its own element types in `fp_blitz_serialize_types.h`.
 * An observer may now remove itself (or another observer) from an `Observable` in its `notify_update` or
   `invalidate_cache`; this crashed. An observer whose `notify_add` throws is no longer left registered.
+* `ModelMeasure.uncert_weighted_jac_inner_product` and `MaxAPosteriori.averaging_kernel`: with a measurement that
+  depends on the state, both now use the residual's Jacobian (model Jacobian less the measurement Jacobian), as
+  `a_posteriori_covariance` does; they used the model Jacobian alone. Unchanged for a constant measurement.
 
 ## Porting refractor-muses
 

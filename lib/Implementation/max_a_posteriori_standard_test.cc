@@ -2,7 +2,6 @@
 #include "nlls_max_a_posteriori.h"
 #include "model_measure_test_double.h"
 #include "derivative_test_support.h"
-#include "expected_failure_support.h"
 #include "unit_test_support.h"
 
 using namespace FullPhysics;
@@ -188,15 +187,13 @@ BOOST_AUTO_TEST_CASE(a_posteriori_measurement_depends_on_state)
   BOOST_CHECK_MATRIX_CLOSE_TOL(m->a_posteriori_covariance(), spost, 1e-12);
 }
 
-// bug 112: with a measurement that depends on the state,
-// averaging_kernel() uses uncert_weighted_jac_inner_product(), which is
-// built from jacobian() (K) alone, while a_posteriori_covariance() uses
-// the residual's Jacobian K - K_meas (model_measure.cc,
-// uncert_weighted_jac_inner_product against uncert_weighted_jacobian).
-// So the averaging kernel isn't I - S_post Sa^-1, the identity it has
-// for a constant measurement (checked in averaging_kernel_identity).
-BOOST_AUTO_TEST_CASE(averaging_kernel_measurement_depends_on_state,
-                     * boost::unit_test::expected_failures(1))
+// Origin: FT4 (triage A); F0 step 9, bug 112. With a measurement that
+// depends on the state, the averaging kernel and
+// uncert_weighted_jac_inner_product() used the model's Jacobian K alone
+// while the a posteriori covariance used the residual's, K - K_meas. The
+// expected kernel is computed with numpy from the matrices above, and is
+// I - S_post Sa^-1 as for a constant measurement.
+BOOST_AUTO_TEST_CASE(averaging_kernel_measurement_depends_on_state)
 {
   auto m = map(false, true);
   m->parameters(x);
@@ -204,7 +201,22 @@ BOOST_AUTO_TEST_CASE(averaging_kernel_measurement_depends_on_state,
   ak = 0.8890144446871991, 0.06634957360773422,
        0.04633725282321458, 0.962213873060103;
   BOOST_CHECK_MATRIX_CLOSE_TOL(m->averaging_kernel(), ak, 1e-10);
-  check_expected_failures(1);
+  firstIndex i1; secondIndex i2; thirdIndex i3;
+  Array<double, 2> sainv(2, 2);
+  sainv = 0.3125, -0.125,
+          -0.125, 0.25;
+  Array<double, 2> spost = m->a_posteriori_covariance();
+  Array<double, 2> expect(2, 2);
+  expect = -sum(spost(i1, i3) * sainv(i3, i2), i3);
+  expect(0, 0) += 1;
+  expect(1, 1) += 1;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(m->averaging_kernel(), expect, 1e-12);
+  // The inner product is that of uncert_weighted_jacobian() by itself.
+  Array<double, 2> w = m->uncert_weighted_jacobian();
+  Array<double, 2> wtw(2, 2);
+  wtw = sum(w(i3, i1) * w(i3, i2), i3);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(m->uncert_weighted_jac_inner_product(), wtw,
+                               1e-12);
 }
 
 BOOST_AUTO_TEST_CASE(averaging_kernel_identity)

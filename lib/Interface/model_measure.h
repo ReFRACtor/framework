@@ -598,15 +598,17 @@ public:
 /// \brief Returns the inner product of the matrix returned by
 ///        the method uncert_weighted_jacobian() by itself.
 ///
-/// Let the following be the computed model Jacobian and
-/// the measurement error covariance matrix respectively:
+/// Let the following be the computed model Jacobian, measurement
+/// Jacobian and the measurement error covariance matrix respectively:
 ///   - K
+///   - M_K
 ///   - Se
 ///
 /// Then this method returns
 /// \f[
-///     K^TS_e^{-1}K
+///     (K - M_K)^TS_e^{-1}(K - M_K)
 /// \f]
+/// (M_K is zero for a measurement that doesn't depend on the state).
 ///
 /// \return The inner product of the matrix returned by
 ///         the method uncert_weighted_jacobian() by itself.
