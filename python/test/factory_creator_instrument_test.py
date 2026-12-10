@@ -239,20 +239,20 @@ def test_empirical_orthogonal_function_errors(lam):
               create_args=args, scale_to_stddev=1.0, **cfg)
 
 
-# Origin: plan FT5 (A15). bug 46: instrument.py
-# EmpiricalOrthogonalFunction.create builds the object in the
-# scale_uncertainty=False branch into "eof_obj" and never returns it, so
-# the creator returns None.
-@pytest.mark.xfail(strict=True,
-                   reason="bug 46: EmpiricalOrthogonalFunction "
-                   "creator returns None when scale_uncertainty is False")
+# Origin: plan FT5 (A15). F0 step 9, bug 46: instrument.py
+# EmpiricalOrthogonalFunction.create built the object in the
+# scale_uncertainty=False branch into "eof_obj" and never returned it, so
+# the creator returned None.
 def test_empirical_orthogonal_function(lam):
     e = build(creator.instrument.EmpiricalOrthogonalFunction,
-              scale_factors=np.array([1.0, 1.0, 1.0]), eof_file=eof_file,
+              scale_factors=np.array([1.0, 2.0, 3.0]), eof_file=eof_file,
               hdf_group="Instrument/EmpiricalOrthogonalFunction",
               sounding_number=0, order=1,
-              create_args={"sensor_index": 0, "channel_name": "A-Band"})
+              create_args={"sensor_index": 1, "channel_name": "WC-Band"})
     assert isinstance(e, rf.EmpiricalOrthogonalFunction)
+    assert e.scale == 2.0
+    assert e.order == 1
+    assert e.hdf_group_name == "Instrument/EmpiricalOrthogonalFunction"
 
 
 # Origin: plan FT5 (A15). bug 47: instrument.py RadianceScaling.create

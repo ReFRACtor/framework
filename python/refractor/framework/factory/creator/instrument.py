@@ -300,7 +300,7 @@ class EmpiricalOrthogonalFunction(Creator):
             return rf.EmpiricalOrthogonalFunction(scale_factors[sensor_index], eof_hdf, uncertainty[sensor_index],
                     sensor_index, sounding_number, order, channel_name, hdf_group, scale_to_stddev)
         else:
-            eof_obj = rf.EmpiricalOrthogonalFunction(scale_factors[sensor_index], 
+            return rf.EmpiricalOrthogonalFunction(scale_factors[sensor_index],
                 eof_hdf, sensor_index, sounding_number, order, channel_name, hdf_group)
 
 class RadianceScaling(Creator):
