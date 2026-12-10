@@ -123,6 +123,9 @@ from the plan's table when the bindings change.
   includes their parameters; they printed "SpectrumEffectImpBase" or "SpectrumEffect". So does a `StandardForwardModel`
   holding them. Their `print` takes the base class's optional `Short_form` argument.
 * `ForwardModelWithCloudHandling` prints "ForwardModelWithCloudHandling" (it was misspelt "Foward...").
+* `ArrayAd(value, jacobian)` (C++, and `ArrayAd_double_N(value, jacobian)` in Python) raises a `RuntimeError` when
+  the jacobian's first extents aren't the value's shape (an empty jacobian, no variables, is still taken). It was
+  accepted, and the object read or wrote outside the jacobian later.
 
 ## Changed results
 

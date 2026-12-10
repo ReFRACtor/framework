@@ -197,4 +197,27 @@ BOOST_AUTO_TEST_CASE(assign_wrong_number_variable)
   BOOST_CHECK_EQUAL(a.value()(1), 2.0);
 }
 
+// The jacobian's first axes must be the value's shape; an empty jacobian
+// (no variables) is taken for any value.
+// Origin: F0 step 9, bug 17
+BOOST_AUTO_TEST_CASE(jacobian_shape_checked)
+{
+  Array<double, 1> v(3);
+  v = 1, 2, 3;
+  BOOST_CHECK_THROW((ArrayAd<double, 1>(v, Array<double, 2>(4, 2))), Exception);
+  Array<double, 2> v2(2, 3);
+  v2 = 0;
+  BOOST_CHECK_THROW((ArrayAd<double, 2>(v2, Array<double, 3>(2, 4, 1))), Exception);
+  BOOST_CHECK_THROW((ArrayAd<double, 2>(v2, Array<double, 3>(3, 2, 1))), Exception);
+  ArrayAd<double, 1> a(v, Array<double, 2>(3, 0));
+  BOOST_CHECK(a.is_constant());
+  ArrayAd<double, 1> b(v, Array<double, 2>());
+  BOOST_CHECK(b.is_constant());
+  BOOST_CHECK_EQUAL(b.rows(), 3);
+  Array<double, 3> j(2, 3, 2);
+  j = 1;
+  ArrayAd<double, 2> c(v2, j);
+  BOOST_CHECK_EQUAL(c.number_variable(), 2);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

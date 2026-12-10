@@ -360,14 +360,22 @@ def test_array_ad_value_and_jacobian_roundtrip(dim):
         AD[dim](np.array(1.0))
 
 
-# bug 17: ArrayAd(value, jacobian) doesn't check that the first axes
-# of the jacobian are the shape of the value (array_ad.h:88-99): the object is
-# made with a jacobian of 4 rows for a value of 3.
-# Origin: plan FT3(g)
-@pytest.mark.xfail(strict=True, reason="bug 17: ArrayAd(value, jacobian) accepts a jacobian of another shape")
+# The first axes of the jacobian must be the shape of the value; an empty
+# jacobian (no variables) is accepted whatever its leading shape.
+# Origin: plan FT3(g), F0 step 9, bug 17
 def test_array_ad_jacobian_of_the_wrong_shape_is_rejected():
-    with pytest.raises((TypeError, ValueError, RuntimeError)):
+    with pytest.raises(RuntimeError, match="Jacobian"):
         rf.ArrayAd_double_1(np.arange(3.0), np.zeros((4, 2)))
+    with pytest.raises(RuntimeError, match="Jacobian"):
+        rf.ArrayAd_double_2(np.zeros((2, 3)), np.zeros((2, 4, 1)))
+    with pytest.raises(RuntimeError, match="Jacobian"):
+        rf.ArrayAd_double_3(np.zeros((2, 3, 4)), np.zeros((2, 3, 5, 1)))
+    a = rf.ArrayAd_double_1(np.arange(3.0), np.zeros((3, 0)))
+    assert a.is_constant and a.number_variable == 0
+    a = rf.ArrayAd_double_1(np.arange(3.0), np.zeros((0, 0)))
+    assert a.is_constant and list(a.value) == [0.0, 1.0, 2.0]
+    a = rf.ArrayAd_double_2(np.zeros((2, 3)), np.ones((2, 3, 2)))
+    assert a.number_variable == 2
 
 
 # bug 67: ArrayAd.__array__ uses np.object, removed from numpy
