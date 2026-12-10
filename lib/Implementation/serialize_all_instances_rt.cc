@@ -97,16 +97,16 @@ void FullPhysics::add_serialize_instances_rt(SerializeInstanceTable& T)
     [] { return boost::make_shared<FirstOrderRt>(atm(), stokes(), angle(30),
                        angle(10), angle(20), 8, 16); },
     check_rt_single_wn);
-  // Each load of a ChapmanBoaRT adds its cache observers to the
-  // atmosphere again, as copies that expire at once (init(),
-  // chapman_boa_rt.cc: BOOST_FOREACH(auto i, cache)), so the atmosphere's
-  // cache observer list in the archive grows by 3 null entries per round
-  // trip. F0 step 9's rows "Copying an Observer ... chapman_boa_rt.cc"
-  // and "Observer registered in load() is added twice". Shown by
-  // serialize_all/round_trip_chapman_boa_rt.
+  // bug 189: ChapmanBoaRT's caches aren't serialized, so the
+  // atmosphere's weak pointers to them are written as null entries and
+  // read back as such; each load then registers new caches (init()), so
+  // the atmosphere's cache observer list in the archive grows by 3 null
+  // entries per round trip. (Not the observer copies or the double
+  // registration of F0 step 9, both fixed, which left this as it was.)
+  // Shown by serialize_all/round_trip_chapman_boa_rt.
   add_object<ChapmanBoaRT>(T, a, "ChapmanBoaRT",
     [] { return boost::make_shared<ChapmanBoaRT>(atm(), angle(30)); })
-    .known_round_trip_bug = "F0 step 9, observer copies in chapman_boa_rt.cc";
+    .known_round_trip_bug = "189";
   add_object<PCARt>(T, a, "PCARt",
     [] { return boost::make_shared<PCARt>(atm(), "CO2",
                        PCABinning::Method::UVVSWIR_V4, 11, 4, stokes(),

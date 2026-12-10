@@ -207,9 +207,10 @@ BOOST_AUTO_TEST_CASE(round_trip_stokes_coefficient_fraction)
   round_trip(serialize_instance("StokesCoefficientFraction"));
 }
 
-// The archive of a ChapmanBoaRT written again after reading has 3 more
-// (null) cache observers in the atmosphere (F0 step 9's rows on observer
-// copies in chapman_boa_rt.cc and observers added again in load()).
+// bug 189: the archive of a ChapmanBoaRT written again after reading has 3
+// more (null) cache observers in the atmosphere: the caches aren't
+// serialized, so their entries are written as null and kept on reading,
+// and load() registers new ones.
 // Origin: plan FT3(a)
 BOOST_AUTO_TEST_CASE(round_trip_chapman_boa_rt,
                      *boost::unit_test::expected_failures(1))
