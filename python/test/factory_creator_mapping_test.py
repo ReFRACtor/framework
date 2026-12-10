@@ -48,15 +48,14 @@ def test_composite_mapping():
         build(creator.mapping.Composite, mappings=[1, 2])
 
 
-# Origin: plan FT5 (A15). bug 20: mapping.py:57,65,73,81 call
+# Origin: plan FT5 (A15). F0 step 9, bug 20: mapping.py called
 # rf.StateMappingInerpolate*, which is misspelled, so the four
-# interpolate mapping creators raise AttributeError.
-@pytest.mark.parametrize("cls", [creator.mapping.InterpolateLinearLinear,
-                                 creator.mapping.InterpolateLogLinear,
-                                 creator.mapping.InterpolateLogLog,
-                                 creator.mapping.InterpolateLinearLog])
-@pytest.mark.xfail(strict=True, raises=AttributeError,
-                   reason="bug 20: the creator calls rf.StateMappingInerpolate*")
-def test_interpolate_mappings(lam, cls):
+# interpolate mapping creators raised AttributeError.
+@pytest.mark.parametrize("cls,rf_cls", [
+    (creator.mapping.InterpolateLinearLinear, rf.StateMappingInterpolateLinearLinear),
+    (creator.mapping.InterpolateLogLinear, rf.StateMappingInterpolateLogLinear),
+    (creator.mapping.InterpolateLogLog, rf.StateMappingInterpolateLogLog),
+    (creator.mapping.InterpolateLinearLog, rf.StateMappingInterpolateLinearLog)])
+def test_interpolate_mappings(lam, cls, rf_cls):
     m = build(cls, pressure_to=lam["pressure"], pressure_from=lam["pressure"])
-    assert isinstance(m, rf.StateMapping)
+    assert type(m) is rf_cls

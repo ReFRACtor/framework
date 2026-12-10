@@ -49,36 +49,36 @@ class Gaussian(Creator):
 
 
 class InterpolateLinearLinear(Creator):
-    '''Creator for Gaussian mapping'''
+    '''Creator for the StateMappingInterpolateLinearLinear mapping, from pressure_from to pressure_to'''
     pressure_to = param.InstanceOf(rf.Pressure)
     pressure_from = param.InstanceOf(rf.Pressure)
 
     def create(self, **kwargs):
-        return rf.StateMappingInerpolateLinearLinear(self.pressure_to(), self.pressure_from())
+        return rf.StateMappingInterpolateLinearLinear(self.pressure_to(), self.pressure_from())
 
 class InterpolateLogLinear(Creator):
-    '''Creator for Gaussian mapping'''
+    '''Creator for the StateMappingInterpolateLogLinear mapping, from pressure_from to pressure_to'''
     pressure_to = param.InstanceOf(rf.Pressure)
     pressure_from = param.InstanceOf(rf.Pressure)
 
     def create(self, **kwargs):
-        return rf.StateMappingInerpolateLogLinear(self.pressure_to(), self.pressure_from())
+        return rf.StateMappingInterpolateLogLinear(self.pressure_to(), self.pressure_from())
 
 class InterpolateLogLog(Creator):
-    '''Creator for Gaussian mapping'''
+    '''Creator for the StateMappingInterpolateLogLog mapping, from pressure_from to pressure_to'''
     pressure_to = param.InstanceOf(rf.Pressure)
     pressure_from = param.InstanceOf(rf.Pressure)
 
     def create(self, **kwargs):
-        return rf.StateMappingInerpolateLogLog(self.pressure_to(), self.pressure_from())
+        return rf.StateMappingInterpolateLogLog(self.pressure_to(), self.pressure_from())
 
 class InterpolateLinearLog(Creator):
-    '''Creator for Gaussian mapping'''
+    '''Creator for the StateMappingInterpolateLinearLog mapping, from pressure_from to pressure_to'''
     pressure_to = param.InstanceOf(rf.Pressure)
     pressure_from = param.InstanceOf(rf.Pressure)
 
     def create(self, **kwargs):
-        return rf.StateMappingInerpolateLinearLog(self.pressure_to(), self.pressure_from())
+        return rf.StateMappingInterpolateLinearLog(self.pressure_to(), self.pressure_from())
 
 class Composite(Creator):
     '''Creator for Gaussian mapping'''
