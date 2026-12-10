@@ -1,5 +1,5 @@
 #ifndef BOOST_RATIONAL_SERIALIZE_SUPPORT_H
-#define BOOST_RATIOANL_SERIALIZE_SUPPORT_H
+#define BOOST_RATIONAL_SERIALIZE_SUPPORT_H
 #include "fp_serialize_support.h"
 
 // boost::rational doesn't already have a serialization defined, so

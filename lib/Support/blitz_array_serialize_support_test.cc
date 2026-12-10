@@ -7,6 +7,10 @@
 #include "unit_test_support.h"
 #include "blitz_array_serialize_support.h"
 #include "boost_rational_serialize_support.h"
+// Origin: F0 step 9, bug 178: a second inclusion checks the include
+// guard (it tested one macro and defined another, so this redefined the
+// header's templates)
+#include "boost_rational_serialize_support.h"
 #include <boost/archive/polymorphic_text_iarchive.hpp>
 #include <boost/archive/polymorphic_text_oarchive.hpp>
 #include <boost/serialization/boost_array.hpp>
