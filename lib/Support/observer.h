@@ -358,6 +358,36 @@ protected:
   std::list<boost::weak_ptr<Observer<T> > > olist;
   std::list<boost::weak_ptr<CacheInvalidatedObserver> > colist;
   std::vector<boost::shared_ptr<Observer<T> > > ref_list;
+
+//-----------------------------------------------------------------------
+/// Used when loading (see observer_serialize_support.h). An observer
+/// that registers itself in its load() can be loaded while our list is
+/// being loaded (it is first reached through the list), so it adds
+/// itself to olist before its entry from the archive is read. Keep the
+/// archive's order (so writing again gives the same archive) and add the
+/// ones registered during the load that aren't already there.
+//-----------------------------------------------------------------------
+
+  template<class W, class Eq>
+  static void merge_loaded(std::list<W>& Lst, std::list<W>& Loaded, Eq Make_eq)
+  {
+    for(auto& w : Lst) {
+      auto p = w.lock();
+      if(!p || std::find_if(Loaded.begin(), Loaded.end(), Make_eq(p.get())) ==
+         Loaded.end())
+        Loaded.push_back(w);
+    }
+    Lst.swap(Loaded);
+  }
+  void merge_loaded
+  (std::list<boost::weak_ptr<Observer<T> > >& Loaded_olist,
+   std::list<boost::weak_ptr<CacheInvalidatedObserver> >& Loaded_colist)
+  {
+    merge_loaded(olist, Loaded_olist,
+                 [](Observer<T>* p) { return PointerEqual(p); });
+    merge_loaded(colist, Loaded_colist,
+                 [](CacheInvalidatedObserver* p) { return CPointerEqual(p); });
+  }
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive & ar, const unsigned int version);

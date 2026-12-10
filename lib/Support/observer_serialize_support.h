@@ -24,10 +24,24 @@ void Observer ## NAME::load(Archive & , const unsigned int)	\
 } \
 template<> template<class Archive> \
 void Observable ## NAME::serialize(Archive& ar, \
-			      const unsigned int) \
+			      const unsigned int version) \
 { \
   FP_GENERIC_BASE(Observable ##NAME); \
-  ar & FP_NVP(olist) & FP_NVP(colist) & FP_NVP(ref_list);	\
+  boost::serialization::split_member(ar, *this, version); \
+} \
+template<> template<class Archive> \
+void Observable ## NAME::save(Archive& ar, const unsigned int) const \
+{ \
+  ar << FP_NVP(olist) << FP_NVP(colist) << FP_NVP(ref_list); \
+} \
+template<> template<class Archive> \
+void Observable ## NAME::load(Archive& ar, const unsigned int) \
+{ \
+  decltype(olist) loaded_olist; \
+  decltype(colist) loaded_colist; \
+  ar >> FP_NVP2("olist", loaded_olist) >> FP_NVP2("colist", loaded_colist) \
+     >> FP_NVP(ref_list); \
+  merge_loaded(loaded_olist, loaded_colist); \
 } \
 FP_IMPLEMENT(Observer ## NAME); \
 FP_IMPLEMENT(Observable ## NAME);

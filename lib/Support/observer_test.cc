@@ -1,6 +1,7 @@
 #include "observer.h"
 #include "unit_test_support.h"
 #include "fp_serialize_support.h"
+#include "observer_serialize_support.h"
 #include "generic_object_map.h"
 #include "pressure_sigma.h"
 #include "state_vector.h"
@@ -73,6 +74,64 @@ private:
 }
 FP_EXPORT_KEY(NestedWriterTest);
 BOOST_CLASS_EXPORT_IMPLEMENT(FullPhysics::NestedWriterTest);
+
+// An Observable and an Observer that registers itself in its constructor
+// and again in its load(), with serialization, as framework's classes
+// that register in load() do.
+namespace FullPhysics {
+class ObservableLoadTest : public Observable<ObservableLoadTest> {
+public:
+  ObservableLoadTest(int V = 0) : v_(V) {}
+  virtual ~ObservableLoadTest() {}
+  int v() const { return v_; }
+  void v(int newv) { v_ = newv; notify_update_do(*this); }
+  virtual void add_observer(Observer<ObservableLoadTest>& Obs)
+  { add_observer_do(Obs, *this); }
+  virtual void remove_observer(Observer<ObservableLoadTest>& Obs)
+  { remove_observer_do(Obs, *this); }
+private:
+  int v_;
+  friend class boost::serialization::access;
+  template<class Archive> void serialize(Archive& ar, const unsigned int)
+  {
+    ar & boost::serialization::make_nvp("Observable", boost::serialization::base_object<Observable<ObservableLoadTest> >(*this))
+      & FP_NVP_(v);
+  }
+};
+}
+FP_EXPORT_KEY(ObservableLoadTest);
+FP_EXPORT_OBSERVER_KEY(ObservableLoadTest);
+
+namespace FullPhysics {
+class ObserverLoadTest : public Observer<ObservableLoadTest> {
+public:
+  ObserverLoadTest() {}
+  ObserverLoadTest(const boost::shared_ptr<ObservableLoadTest>& O)
+    : observed(O) { observed->add_observer(*this); }
+  virtual ~ObserverLoadTest() {}
+  virtual void notify_update(const ObservableLoadTest&) { ++count; }
+  int count = 0;
+  boost::shared_ptr<ObservableLoadTest> observed;
+private:
+  friend class boost::serialization::access;
+  template<class Archive> void save(Archive& ar, const unsigned int) const
+  {
+    ar << boost::serialization::make_nvp("Observer", boost::serialization::base_object<Observer<ObservableLoadTest> >(*this))
+       << FP_NVP(observed);
+  }
+  template<class Archive> void load(Archive& ar, const unsigned int)
+  {
+    ar >> boost::serialization::make_nvp("Observer", boost::serialization::base_object<Observer<ObservableLoadTest> >(*this))
+       >> FP_NVP(observed);
+    observed->add_observer(*this);
+  }
+  FP_SPLIT_MEMBER();
+};
+}
+FP_EXPORT_KEY(ObserverLoadTest);
+FP_OBSERVER_SERIALIZE(ObservableLoadTest);
+BOOST_CLASS_EXPORT_IMPLEMENT(FullPhysics::ObservableLoadTest);
+BOOST_CLASS_EXPORT_IMPLEMENT(FullPhysics::ObserverLoadTest);
 
 namespace {
 // "b" a state vector and "c" a pressure registered with it, written
@@ -212,6 +271,30 @@ BOOST_AUTO_TEST_CASE(concurrent_writes_keep_observer_lists)
   }
   BOOST_CHECK_EQUAL(bad[0], 0);
   BOOST_CHECK_EQUAL(bad[1], 0);
+}
+
+// Origin: F0 step 9, bug 186: an observer that registers itself in its
+// load(), read from inside its Observable's observer list (the Observable
+// is read first), registered before its entry of the list was read, so it
+// was in the list twice and notified twice
+BOOST_AUTO_TEST_CASE(observer_registered_in_load_once)
+{
+  auto o = boost::make_shared<ObservableLoadTest>(2);
+  auto obs = boost::make_shared<ObserverLoadTest>(o);
+  auto m = boost::make_shared<GenericObjectMap>();
+  m->set_generic("a", o);
+  m->set_generic("b", obs);
+  std::string d = serialize_write_string(m);
+  auto mr = serialize_read_string<GenericObjectMap>(d);
+  BOOST_REQUIRE(mr);
+  auto o2 = mr->get<ObservableLoadTest>("a");
+  auto obs2 = mr->get<ObserverLoadTest>("b");
+  BOOST_REQUIRE(o2 && obs2);
+  BOOST_CHECK(obs2->observed == o2);
+  // Writing it again gives the same archive
+  BOOST_CHECK(serialize_write_string(mr) == d);
+  o2->v(3);
+  BOOST_CHECK_EQUAL(obs2->count, 1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
