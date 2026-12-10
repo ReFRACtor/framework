@@ -198,6 +198,10 @@ from the plan's table when the bindings change.
   sizes, so their results are unchanged.
 * `OutputHdfIteration`: an iteration whose array was smaller than an earlier one's in some dimension aborted (Debug)
   or was written over the wrong elements; it is now stored in the corner of the iteration's slot, the rest zero.
+* `DispersionPolynomial` constructed with a `Unit` and a state mapping used no mapping (every coefficient retrieved);
+  it now uses the one given, as the other two constructors did. No caller in framework passes one. `print` of a
+  `DispersionPolynomial` whose mapping retrieves fewer coefficients than the polynomial has showed a wrong last
+  coefficient.
 
 ## Porting refractor-muses
 

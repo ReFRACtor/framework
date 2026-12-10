@@ -59,13 +59,13 @@ DispersionPolynomial::DispersionPolynomial(const blitz::Array<double, 1>& Coeff,
                                            const Unit& Coeff_unit,
                                            const blitz::Array<double, 1>& Var_values,
                                            const std::string& Band_name,
-                                           boost::shared_ptr<StateMapping> UNUSED(Mapping))
+                                           boost::shared_ptr<StateMapping> Mapping)
 : coeff_unit(Coeff_unit),
   band_name_(Band_name),
   variable_values_(Var_values),
   spectral_index(Var_values.rows())
 {
-  SubStateVectorArray<SampleGrid>::init(Coeff);
+  SubStateVectorArray<SampleGrid>::init(Coeff, Mapping);
   initialize();
 }
 
@@ -152,5 +152,5 @@ void DispersionPolynomial::print(std::ostream& Os) const
   ArrayAd<double, 1> poly_vals = mapping->mapped_state(coeff);
   for(int i = 0; i < poly_vals.rows() - 1; ++i)
     Os << poly_vals.value()(i) << ", ";
-  Os << poly_vals.value()(coeff.rows() - 1) << ")\n";
+  Os << poly_vals.value()(poly_vals.rows() - 1) << ")\n";
 }
