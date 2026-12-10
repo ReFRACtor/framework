@@ -134,6 +134,8 @@ from the plan's table when the bindings change.
   `total_phase_function_moments` with the same numbers, returned the portion or total computed earlier for other
   numbers. Each cache now keeps the sizes it was computed for. The RT classes ask only for the total, with fixed
   sizes, so their results are unchanged.
+* `OutputHdfIteration`: an iteration whose array was smaller than an earlier one's in some dimension aborted (Debug)
+  or was written over the wrong elements; it is now stored in the corner of the iteration's slot, the rest zero.
 
 ## Porting refractor-muses
 
