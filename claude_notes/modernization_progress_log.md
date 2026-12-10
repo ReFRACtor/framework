@@ -2324,3 +2324,20 @@ the bug. All fixes are backport candidates (the same code on `maintain_1.12`).
 5. **The director warnings left** (`SpectrumEffectImpBase`, `RadiativeTransferImpBase` and
    `CacheInvalidatedObserver` directors): make `%sub_state_virtual_func` declare the two-argument `print` for the
    classes whose base has it (as `raman_sioris.i` now does), or leave them to F5's nanobind binding?
+
+## 2026-12-10: F0 step 9 closed, the lead's checks
+
+- Five batches by opus sub-agents, one at a time in `build-debug`, each reviewed by the lead (library diffs read,
+  refractor-muses' source searched for each API it could notice). The commit column of each fixed row now has
+  its hashes (`e068b093`).
+- Release `check_all` after the batches found two failures the Debug checks couldn't (`936dbcdf`): `test_all`
+  didn't link (an inline `ConnorSolverMAP::print`, devirtualized at `-O3` to a virtual thunk that
+  `-fvisibility-inlines-hidden` hides), and `observer_test`'s nested-write case wrote into a `test_out` it didn't
+  make. Then: build ok, `unit_test` ok, 2551 passed and 136 skipped, golden unchanged. **Lesson: a batch that
+  changes a header used everywhere is checked in Release too, not only Debug.**
+- Numerical baseline after batch 4a (Release, full ABSCO tables): the 8 fixtures' radiances and Jacobians
+  unchanged (largest relative difference 0).
+- `debug-lua`: build and `unit_test` ok; python 2 failures, `lua_test.py::test_config` (bug 176) and
+  `swig_smoke_test.py::test_every_class_accounted_for` (no row yet); `test_callback` passes since bug 175.
+- Batch 1's full `pytest -n 11` ran frenchpeas out of memory (AGENTS.md now says so).
+

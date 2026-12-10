@@ -1467,7 +1467,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      before the temperature, and with the pressure not attached);
    * **bug 31**: a spectrum effect with a state element (`RamanSiorisEffect`, `InstrumentDoppler`) applied to
      a spectrum without a Jacobian, the derivative looked for in the result.
-9. **Fix the known bugs**, one commit each, each with a test that failed first. **Done after step 10**: several
+9. **Fix the known bugs**, one commit each, each with a test that failed first. *Done 2026-12-10* (five batches, progress log; rows 4, 5 and 13 missed, in 9a's fix-now list). **Done after step 10**: several
    of the fixes arrive with the rules copy, and the rest are ported onto it. The table below is what was known
    before FT; the bugs FT finds (the bug list, each with its test where it has one) are fixed here too, so this step's
    size is known only after FT. geocal did every row of its table on 2026-11-10 (its log, Phase 0 step 9, has
@@ -1565,7 +1565,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    | 34 (`spectrum_effect_none.py:17` defines `name()`) | This step (DR33): rename to `_v_name`, with a test |
    | 35 (cases that check nothing) | FT ("A test asserts something") |
    | The stale optical-depth caches (not a row yet) | Step 8b probes; a row and its fix here if confirmed |
-9a. **Triage what is left** (added 2026-11-12 from geocal's "Before Phase 2" step). When step 9 ends, a table
+9a. **Triage what is left** *Table done 2026-12-10* (`claude_notes/bug_triage_2026-12.md`; the fix-now rows and the maintainer's rulings follow). (added 2026-11-12 from geocal's "Before Phase 2" step). When step 9 ends, a table
     with one row per bug still recorded, and a proposed outcome for the maintainer: fix now; fix with the
     phase that rewrites that code (name it, and keep the `xfail` as the reminder); accept (document the limit
     in the class comment and turn the `xfail` into a test of the documented behavior); or delete the code.
