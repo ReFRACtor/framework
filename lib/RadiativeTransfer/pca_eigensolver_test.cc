@@ -11,16 +11,10 @@ using namespace blitz;
 extern "C" {
     // The other eigensolvers of pca_eigensolvers.f90 (bind(C), not used by
     // the C++ code).
-    // bug 115: pca_eigensolver_aer_alb and pca_eigensolver_aer_alb_qbb
-    // declare fail as a default LOGICAL (4 bytes, pca_eigensolvers.f90:592,
-    // 852) where the other bind(C) eigensolvers have logical(c_bool), so a
-    // caller passing a bool, as pca_eigensolver.cc does for the others,
-    // gets 4 bytes written over 1 (this test aborted on a corrupted Blitz
-    // array that way). They are declared here with int to match.
     void pca_eigensolver_alb(int *Max_Eofs, int *maxpoints, int *maxlayers, int *maxlayers21, int *n_Eofs, int *npoints, int *nlayers, int *nlayers2, int *nlayers21, double *taudp, double *omega, double *albedo, double *Atmosmean, double *Albmean, double *Eofs, double *PrinComps, bool *fail, int *message_len, char *message, int *trace_len, char *trace);
     void pca_eigensolver_aer(int *Max_Eofs, int *maxpoints, int *maxlayers, int *maxlayers2pa, int *maxaggregates, int *n_Eofs, int *npoints, int *nlayers, int *nlayers2pa, int *naggregates, double *taudp, double *omega, double *aod, double *Atmosmean, double *aodmean, double *Eofs, double *PrinComps, bool *fail, int *message_len, char *message, int *trace_len, char *trace);
-    void pca_eigensolver_aer_alb(int *Max_Eofs, int *maxpoints, int *maxlayers, int *maxlayers2pa, int *maxaggregates, int *n_Eofs, int *npoints, int *nlayers, int *nlayers2pa, int *naggregates, double *taudp, double *omega, double *aod, double *albedo, double *Atmosmean, double *aodmean, double *Albmean, double *Eofs, double *PrinComps, int *fail, int *message_len, char *message, int *trace_len, char *trace);
-    void pca_eigensolver_aer_alb_qbb(int *Max_Eofs, int *maxpoints, int *maxlayers, int *maxlayers2pa, int *maxaggregates, int *n_Eofs, int *npoints, int *nlayers, int *nlayers2pa, int *naggregates, double *taudp, double *omega, double *aod, double *albedo, double *surfbb, double *Atmosmean, double *aodmean, double *Albmean, double *Qbbmean, double *Eofs, double *PrinComps, int *fail, int *message_len, char *message, int *trace_len, char *trace);
+    void pca_eigensolver_aer_alb(int *Max_Eofs, int *maxpoints, int *maxlayers, int *maxlayers2pa, int *maxaggregates, int *n_Eofs, int *npoints, int *nlayers, int *nlayers2pa, int *naggregates, double *taudp, double *omega, double *aod, double *albedo, double *Atmosmean, double *aodmean, double *Albmean, double *Eofs, double *PrinComps, bool *fail, int *message_len, char *message, int *trace_len, char *trace);
+    void pca_eigensolver_aer_alb_qbb(int *Max_Eofs, int *maxpoints, int *maxlayers, int *maxlayers2pa, int *maxaggregates, int *n_Eofs, int *npoints, int *nlayers, int *nlayers2pa, int *naggregates, double *taudp, double *omega, double *aod, double *albedo, double *surfbb, double *Atmosmean, double *aodmean, double *Albmean, double *Qbbmean, double *Eofs, double *PrinComps, bool *fail, int *message_len, char *message, int *trace_len, char *trace);
     void pca_eigensolver_continuum_alb(int *Max_Eofs, int *maxpoints, int *maxlayers, int *maxlayers1, int *n_Eofs, int *npoints, int *nlayers, int *nlayers1, double *taudp, double *albedo, double *Atmosmean, double *Albmean, double *Eofs, double *PrinComps, bool *fail, int *message_len, char *message, int *trace_len, char *trace);
 
     // pca_correction_plus.f90 (test only, module procedures without
@@ -285,52 +279,74 @@ BOOST_AUTO_TEST_CASE(eigensolver_variants)
     check_eigen(g, eofs, pc, "pca_eigensolver_aer");
     BOOST_CHECK_MATRIX_CLOSE_TOL(aodmean, g.data_mean()[2], 1e-8);
   }
-  {
-    // These two assume 5 aggregates (the albedo mean is read from
-    // column 2 nlayers + 6, maxlayers2pa = maxlayers2 + 6 in their
-    // comments), so 5 it is.
-    int nl2pa = 2 * nlay + nagg + 1;
-    Array<double, 2> amean(nlay, 2, ColumnMajorArray<2>());
-    Array<double, 1> aodmean(nagg);
-    Array<double, 2> eofs(num_eofs, nl2pa, ColumnMajorArray<2>());
-    double albmean;
-    int ifail = 1;
-    pca_eigensolver_aer_alb(&num_eofs, &npts, &nlay, &nl2pa, &nagg,
-                            &num_eofs, &npts, &nlay, &nl2pa, &nagg,
-                            od.dataFirst(), ssa.dataFirst(), aod.dataFirst(),
-                            alb.dataFirst(), amean.dataFirst(),
-                            aodmean.dataFirst(), &albmean, eofs.dataFirst(),
-                            pc.dataFirst(), &ifail, &mlen, msg.dataFirst(),
-                            &tlen, trace.dataFirst());
-    BOOST_CHECK_EQUAL(ifail, 0);
-    std::vector<Array<double, 2> > d = {od, ssa, aod, one_var(alb)[0]};
-    PCAEigenSolverGeneric g(d, num_eofs);
-    check_eigen(g, eofs, pc, "pca_eigensolver_aer_alb");
-    BOOST_CHECK_CLOSE(albmean, g.data_mean()[3](0), 1e-10);
-  }
-  {
-    int nl2pa = 2 * nlay + nagg + 2;
-    Array<double, 2> amean(nlay, 2, ColumnMajorArray<2>());
-    Array<double, 1> aodmean(nagg);
-    Array<double, 2> eofs(num_eofs, nl2pa, ColumnMajorArray<2>());
-    double albmean, qbbmean;
-    int ifail = 1;
-    pca_eigensolver_aer_alb_qbb(&num_eofs, &npts, &nlay, &nl2pa, &nagg,
-                                &num_eofs, &npts, &nlay, &nl2pa, &nagg,
+  // Origin: F0 step 9, bug 115. pca_eigensolver_aer_alb and
+  // pca_eigensolver_aer_alb_qbb wrote 4 bytes over the 1 byte bool of
+  // their fail flag (the guard bytes after it), and read the albedo and
+  // black body means from the columns of 5 aerosol aggregates whatever
+  // their number (3 here).
+  struct GuardedFlag {
+    unsigned char before;
+    bool fail;
+    unsigned char after[3];
+  };
+  for(int nagg2 : {5, 3}) {
+    BOOST_TEST_CONTEXT("aggregates " << nagg2) {
+      Array<double, 2> aod2(aod(Range(0, nagg2 - 1), Range::all()).copy());
+      Array<double, 2> aod2c(nagg2, npts, ColumnMajorArray<2>());
+      aod2c = aod2;
+      {
+        int nl2pa = 2 * nlay + nagg2 + 1;
+        Array<double, 2> amean(nlay, 2, ColumnMajorArray<2>());
+        Array<double, 1> aodmean(nagg2);
+        Array<double, 2> eofs(num_eofs, nl2pa, ColumnMajorArray<2>());
+        double albmean;
+        GuardedFlag f = {0xAA, true, {0xBB, 0xBB, 0xBB}};
+        pca_eigensolver_aer_alb(&num_eofs, &npts, &nlay, &nl2pa, &nagg2,
+                                &num_eofs, &npts, &nlay, &nl2pa, &nagg2,
                                 od.dataFirst(), ssa.dataFirst(),
-                                aod.dataFirst(), alb.dataFirst(),
-                                bb.dataFirst(), amean.dataFirst(),
-                                aodmean.dataFirst(), &albmean, &qbbmean,
-                                eofs.dataFirst(), pc.dataFirst(), &ifail,
-                                &mlen, msg.dataFirst(), &tlen,
+                                aod2c.dataFirst(), alb.dataFirst(),
+                                amean.dataFirst(), aodmean.dataFirst(),
+                                &albmean, eofs.dataFirst(), pc.dataFirst(),
+                                &f.fail, &mlen, msg.dataFirst(), &tlen,
                                 trace.dataFirst());
-    BOOST_CHECK_EQUAL(ifail, 0);
-    std::vector<Array<double, 2> > d = {od, ssa, aod, one_var(alb)[0],
-                                        one_var(bb)[0]};
-    PCAEigenSolverGeneric g(d, num_eofs);
-    check_eigen(g, eofs, pc, "pca_eigensolver_aer_alb_qbb");
-    BOOST_CHECK_CLOSE(albmean, g.data_mean()[3](0), 1e-10);
-    BOOST_CHECK_CLOSE(qbbmean, g.data_mean()[4](0), 1e-10);
+        BOOST_CHECK(!f.fail);
+        BOOST_CHECK_EQUAL((int) f.before, 0xAA);
+        for(int i = 0; i < 3; ++i)
+          BOOST_CHECK_EQUAL((int) f.after[i], 0xBB);
+        std::vector<Array<double, 2> > d = {od, ssa, aod2c, one_var(alb)[0]};
+        PCAEigenSolverGeneric g(d, num_eofs);
+        check_eigen(g, eofs, pc, "pca_eigensolver_aer_alb");
+        BOOST_CHECK_CLOSE(albmean, g.data_mean()[3](0), 1e-10);
+        BOOST_CHECK_MATRIX_CLOSE_TOL(aodmean, g.data_mean()[2], 1e-8);
+      }
+      {
+        int nl2pa = 2 * nlay + nagg2 + 2;
+        Array<double, 2> amean(nlay, 2, ColumnMajorArray<2>());
+        Array<double, 1> aodmean(nagg2);
+        Array<double, 2> eofs(num_eofs, nl2pa, ColumnMajorArray<2>());
+        double albmean, qbbmean;
+        GuardedFlag f = {0xAA, true, {0xBB, 0xBB, 0xBB}};
+        pca_eigensolver_aer_alb_qbb(&num_eofs, &npts, &nlay, &nl2pa, &nagg2,
+                                    &num_eofs, &npts, &nlay, &nl2pa, &nagg2,
+                                    od.dataFirst(), ssa.dataFirst(),
+                                    aod2c.dataFirst(), alb.dataFirst(),
+                                    bb.dataFirst(), amean.dataFirst(),
+                                    aodmean.dataFirst(), &albmean, &qbbmean,
+                                    eofs.dataFirst(), pc.dataFirst(), &f.fail,
+                                    &mlen, msg.dataFirst(), &tlen,
+                                    trace.dataFirst());
+        BOOST_CHECK(!f.fail);
+        BOOST_CHECK_EQUAL((int) f.before, 0xAA);
+        for(int i = 0; i < 3; ++i)
+          BOOST_CHECK_EQUAL((int) f.after[i], 0xBB);
+        std::vector<Array<double, 2> > d = {od, ssa, aod2c, one_var(alb)[0],
+                                            one_var(bb)[0]};
+        PCAEigenSolverGeneric g(d, num_eofs);
+        check_eigen(g, eofs, pc, "pca_eigensolver_aer_alb_qbb");
+        BOOST_CHECK_CLOSE(albmean, g.data_mean()[3](0), 1e-10);
+        BOOST_CHECK_CLOSE(qbbmean, g.data_mean()[4](0), 1e-10);
+      }
+    }
   }
 }
 
