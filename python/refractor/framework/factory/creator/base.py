@@ -123,7 +123,7 @@ class Creator(object):
     def register_parameter(self, param_name, param_def):
 
         if param_name in RESERVED_PARAM_NAMES:
-            raise ParamError(f"Can not use '{attr_name}' as a parameter name in the {self.__class__.__name__} creator class as it is a reserved name used internally")
+            raise ParamError(f"Can not use '{param_name}' as a parameter name in the {self.__class__.__name__} creator class as it is a reserved name used internally")
 
         param_proxy = ParameterAccessor(param_name, param_def, self)
         self.parameters[param_name] = param_proxy

@@ -51,15 +51,12 @@ def test_reserved_parameter_names():
         Bad2({})
 
 
-# Origin: plan FT5 (A16). bug 51: base.py Creator.register_parameter
-# builds its error message with "attr_name", which is not defined there
-# (it is param_name), so registering a reserved name raises NameError
-# instead of the ParamError.
-@pytest.mark.xfail(strict=True, raises=NameError,
-                   reason="bug 51: register_parameter's reserved "
-                   "name error uses an undefined name")
+# Origin: plan FT5 (A16). F0 step 9, bug 51: base.py
+# Creator.register_parameter built its error message with "attr_name",
+# which is not defined there (it is param_name), so registering a reserved
+# name raised NameError instead of the ParamError.
 def test_register_reserved_parameter_name():
-    with pytest.raises(param.ParamError, match="reserved"):
+    with pytest.raises(param.ParamError, match="'create' as a parameter name in the Sum"):
         Sum({}).register_parameter("create", param.Scalar())
 
 
