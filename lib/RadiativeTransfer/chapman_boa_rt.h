@@ -5,6 +5,7 @@
 #include "chapman_boa.h"
 #include "spectral_bound.h"
 #include "calculation_cache.h"
+#include <memory>
 
 namespace FullPhysics {
 class ChapmanBoaRT;
@@ -63,7 +64,10 @@ public:
   }
 private:
   friend ChapmanBoaRTCache;
-  mutable std::vector<ChapmanBoaRTCache> cache;
+  // The caches can't be copied (CacheInvalidatedObserver), so they are
+  // held by pointer: the vector doesn't move them, and the atmosphere's
+  // weak_ptr to each stays valid.
+  mutable std::vector<std::unique_ptr<ChapmanBoaRTCache> > cache;
 
   /// Window range for use when picking refraction method
   SpectralBound spec_bound;
@@ -72,6 +76,7 @@ private:
   boost::shared_ptr<AtmosphereStandard> atm;
 
   void init();
+  void init_cache(int N);
   /// Solar zenith angles per spectrometer
   blitz::Array<double, 1> sza;
   ChapmanBoaRT() {}

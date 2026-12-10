@@ -54,7 +54,11 @@ public:
   std::string print_parent() const;
   %pickle_serialization();
 protected:
+  // The cache can't be copied (an observer registered with what it
+  // observes), so it has no Python setter.
+  %immutable;
   mutable TemperatureImpBaseCache cache;
+  %mutable;
   virtual void calc_temperature_grid() const = 0;
   void init(const blitz::Array<double, 1>& Coeff, 
             const boost::shared_ptr<Pressure>& Press,

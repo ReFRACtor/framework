@@ -50,6 +50,10 @@ from the plan's table when the bindings change.
   that is neither an archive file (`.xml`, `.bin`, optionally `.gz`, `.json`) nor `file.db:key` a `ValueError`
   saying so (these were `AttributeError`, `IndexError` or "not enough values to unpack"). A `pathlib.Path` is
   accepted.
+* `Observer<T>`, `CacheInvalidatedObserver` and `Observable<T>` can't be copied or moved (a copy registered the
+  original, or notified observers that never registered with it), so neither can a class derived from them unless
+  it writes its own copy constructor (which then decides whether the copy registers). In Python, the `cache`
+  attribute of `PressureImpBase` and `TemperatureImpBase` subclasses is read-only.
 
 ## Porting refractor-muses
 

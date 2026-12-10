@@ -6,6 +6,7 @@
 #include "pressure_sigma.h"
 #include "state_vector.h"
 #include <thread>
+#include <type_traits>
 #include <vector>
 
 using namespace FullPhysics;
@@ -44,6 +45,22 @@ public:
 private:
   int myv_;
 };
+
+// Origin: F0 step 9, bug 188: copying an observer copied its this_obj, so
+// registering the copy registered the original; copying an Observable
+// copied its observer list. Copying (and moving) is a compile error.
+static_assert(!std::is_copy_constructible<ObserverTest>::value &&
+              !std::is_move_constructible<ObserverTest>::value &&
+              !std::is_copy_assignable<ObserverTest>::value,
+              "Observer can't be copied");
+static_assert(!std::is_copy_constructible<CacheInvalidatedObserverTest>::value &&
+              !std::is_move_constructible<CacheInvalidatedObserverTest>::value &&
+              !std::is_copy_assignable<CacheInvalidatedObserverTest>::value,
+              "CacheInvalidatedObserver can't be copied");
+static_assert(!std::is_copy_constructible<ObservableTest>::value &&
+              !std::is_move_constructible<ObservableTest>::value &&
+              !std::is_copy_assignable<ObservableTest>::value,
+              "Observable can't be copied");
 
 // Writes its member as an archive of its own in the middle of the
 // enclosing write, as pickling a Python object that holds a C++ object

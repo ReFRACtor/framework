@@ -67,9 +67,16 @@ ChapmanBoaRT::ChapmanBoaRT(const boost::shared_ptr<AtmosphereStandard>& Atm,
 
 void ChapmanBoaRT::init()
 {
-  cache.resize(sza.rows());
-  BOOST_FOREACH(auto i, cache)
-    atm->add_cache_invalidated_observer(i);
+  init_cache(sza.rows());
+}
+
+void ChapmanBoaRT::init_cache(int N)
+{
+  cache.clear();
+  for(int i = 0; i < N; ++i) {
+    cache.push_back(std::make_unique<ChapmanBoaRTCache>());
+    atm->add_cache_invalidated_observer(*cache.back());
+  }
 }
 
 ChapmanBoaRT::ChapmanBoaRT(const boost::shared_ptr<AtmosphereStandard>& Atm,
@@ -77,9 +84,7 @@ ChapmanBoaRT::ChapmanBoaRT(const boost::shared_ptr<AtmosphereStandard>& Atm,
 			   const SpectralBound& Spec_bound) 
   : spec_bound(Spec_bound), atm(Atm), sza(Sza)
 {
-  cache.resize(spec_bound.number_spectrometer());
-  BOOST_FOREACH(auto i, cache)
-    atm->add_cache_invalidated_observer(i);
+  init_cache(spec_bound.number_spectrometer());
 }
 
 void ChapmanBoaRTCache::fill_cache(const ChapmanBoaRT& C, int Spec_index)
@@ -154,14 +159,14 @@ blitz::Array<double, 2> ChapmanBoaRT::stokes(const SpectralDomain& Spec_domain, 
   /// fails to return the jacobian part and it is computed unncecessarily
 
   // Compute chapman factors if needed
-  cache[Spec_index].fill_cache_if_needed(*this, Spec_index);
+  cache[Spec_index]->fill_cache_if_needed(*this, Spec_index);
 
   Array<double, 1> wn(Spec_domain.wavenumber());
   Array<double, 2> trans(wn.extent(firstDim), number_stokes());
   boost::shared_ptr<boost::timer::progress_display> disp = progress_display(wn);
 
   for(int i = 0; i < wn.rows(); ++i) {
-    trans(i, 0) = value( cache[Spec_index].chapman_boa->transmittance(atm->optical_depth_wrt_state_vector(wn(i), Spec_index).to_array(), 0) );
+    trans(i, 0) = value( cache[Spec_index]->chapman_boa->transmittance(atm->optical_depth_wrt_state_vector(wn(i), Spec_index).to_array(), 0) );
     if(disp) *disp += 1;
   }
 
@@ -173,14 +178,14 @@ ArrayAd<double, 2> ChapmanBoaRT::stokes_and_jacobian(const SpectralDomain& Spec_
   FunctionTimer ft(timer.function_timer(true));
 
   // Compute chapman factors if needed
-  cache[Spec_index].fill_cache_if_needed(*this, Spec_index);
+  cache[Spec_index]->fill_cache_if_needed(*this, Spec_index);
 
   Array<double, 1> wn(Spec_domain.wavenumber());
   ArrayAd<double, 2> trans_jac(wn.extent(firstDim), number_stokes(), 1);
   boost::shared_ptr<boost::timer::progress_display> disp = progress_display(wn);
 
   for(int i = 0; i < wn.extent(firstDim); ++i) {
-    AutoDerivative<double> trans_wn = cache[Spec_index].chapman_boa->transmittance(atm->optical_depth_wrt_state_vector(wn(i), Spec_index).to_array(), 0);
+    AutoDerivative<double> trans_wn = cache[Spec_index]->chapman_boa->transmittance(atm->optical_depth_wrt_state_vector(wn(i), Spec_index).to_array(), 0);
     trans_jac.resize_number_variable(trans_wn.number_variable());
     trans_jac(i, 0) = trans_wn;
     if(disp) *disp += 1;
