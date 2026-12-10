@@ -1,6 +1,5 @@
 // Origin: plan FT4, triage B6 (the class had no test)
 #include "fd_forward_model.h"
-#include "expected_failure_support.h"
 #include "fp_exception.h"
 #include "serialized_configuration_fixture.h"
 #include "small_window_forward_model_fixture.h"
@@ -98,17 +97,13 @@ BOOST_AUTO_TEST_CASE(jacobian_against_analytic)
   BOOST_CHECK_EQUAL(os.str(), "FdForwardModel");
 }
 
-// bug 121: FdForwardModel::radiance (fd_forward_model.cc) saves the
-// state as "Array<double, 1> initial_sv(statev->state())", a blitz copy
-// that shares the StateVector's storage; update_state writes each
-// perturbed state into that storage (same size, no reallocation). So
-// (a) the perturbations accumulate: column k is
-// (R(x + e_1 + ... + e_k) - R(x)) / e_k, not (R(x + e_k) - R(x)) / e_k,
-// and (b) the state "put back" at the end is the last perturbed one.
-// With two albedo elements perturbed the second column is off by
-// J_1 e_1 / e_2 (7.7% here) and the state is left off by e_2.
-BOOST_AUTO_TEST_CASE(two_elements_perturbed,
-                     *boost::unit_test::expected_failures(2))
+// Origin: FT4 part 2; F0 step 9, bug 121. radiance() saved the state in an
+// array that shared the StateVector's storage, which update_state
+// overwrites: the perturbations accumulated (column k was
+// (R(x + e_1 + ... + e_k) - R(x)) / e_k, the second albedo column 7.7%
+// off the analytic Jacobian) and the state put back was the last
+// perturbed one.
+BOOST_AUTO_TEST_CASE(two_elements_perturbed)
 {
   SmallWindowFm s(*this);
   int ia1 = sv_index(*config_state_vector, "Ground Lambertian A-Band Albedo Parm 1");
@@ -128,7 +123,6 @@ BOOST_AUTO_TEST_CASE(two_elements_perturbed,
   Array<double, 1> ca2(ja(Range::all(), ia2)), cf2(jf(Range::all(), ia2));
   BOOST_CHECK_MATRIX_CLOSE_TOL(cf2, ca2, 1e-6 * max(abs(ca2)));
   config_state_vector->update_state(x0);
-  check_expected_failures(2);
 }
 
 // A perturbation array that isn't the state vector's size is refused,

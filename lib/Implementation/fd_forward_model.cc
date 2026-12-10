@@ -33,8 +33,10 @@ Spectrum FdForwardModel::radiance(int Spec_index, bool Skip_jacobian) const
   if(Skip_jacobian)
     return real_fm->radiance(Spec_index, Skip_jacobian);
 
-  // Save initial state of statevector to set back at end of jacobian looping
-  Array<double, 1> initial_sv( statev->state() );
+  // Save initial state of statevector to set back at end of jacobian
+  // looping. A copy: state() is the StateVector's storage, which
+  // update_state overwrites.
+  Array<double, 1> initial_sv( statev->state().copy() );
 
   // Retrieve unperturbed radiance value
   Logger::info() << "Finite Difference FM: Unperturbed radiances\n";
