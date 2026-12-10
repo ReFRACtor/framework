@@ -190,7 +190,6 @@ def test_str(name):
 
 # Classes that declare %pickle_serialization but don't pickle
 PICKLE_BUGS = {
-    "TemperatureImpBaseCache": "bug 63: 'unregistered void cast TemperatureImpBaseCache<-GenericObject' (not a GenericObject, temperature_imp_base.h:10)",
     "FmNLLSProblem": "bug 64: fm_nlls_problem.i:23 %pickle_serialization on a class that is not a GenericObject, TypeError in serialize_write_binary",
 }
 # What is compared after the round trip, when str() isn't the whole value

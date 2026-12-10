@@ -10,6 +10,11 @@ template<class Archive>
 void PressureImpBaseCache::serialize(Archive & ar,
 				     const unsigned int UNUSED(version))
 {
+  // CalculationCache has no serialize() of its own (it uses
+  // CacheInvalidatedObserver's), so naming it as the base registers no
+  // cast to GenericObject: register ours, for writing through a
+  // GenericObject pointer.
+  FP_GENERIC_BASE(PressureImpBaseCache);
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalculationCache);
 }
 
