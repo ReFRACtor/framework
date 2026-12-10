@@ -42,9 +42,10 @@ CONDA_PACKAGE_DIR=$(abspath $(mkfile_dir)../../refractor-build-supplement/muses-
 # ---------------------------------------------------------------------------
 BUILD_TYPE=Debug
 # A variant of a build type, with its own CMake options: empty, asan
-# (AddressSanitizer and UndefinedBehaviorSanitizer), coverage, multiview or
-# lua (the Lua compile check, which has its own environment, lua/). Other
-# options go in CMAKE_EXTRA.
+# (AddressSanitizer and UndefinedBehaviorSanitizer), coverage, multiview,
+# lua (the Lua compile check, which has its own environment, lua/) or clang16
+# (the C and C++ built with clang 22 against gcc 16's libstdc++, its own
+# environment clang16/). Other options go in CMAKE_EXTRA.
 VARIANT=
 BUILD_NAME=$(shell echo $(BUILD_TYPE) | tr A-Z a-z)$(if $(VARIANT),-$(VARIANT))$(if $(ENV_NAME),-$(ENV_NAME))
 BUILD_DIR=$(BUILD_AREA)/build-$(BUILD_NAME)
@@ -72,6 +73,7 @@ BUILD_THIRDPARTY_RT=yes
 # environment directory here (lua/: a build that finds luabind turns
 # HAVE_LUA on).
 VARIANT_ENV_lua=lua
+VARIANT_ENV_clang16=clang16
 VARIANT_ENV:=$(VARIANT_ENV_$(VARIANT))
 
 ifneq '$(ENV_NAME)' ''
@@ -123,9 +125,18 @@ VARIANT_OPTIONS_multiview=-DVLIDORT_MAX_USER_VZANGLES=5 -DVLIDORT_MAX_USER_RELAZ
 # The Lua compile check (plan F0 step 2, section 15.6): lua/'s environment has
 # lua and luabind, and these make sure CMake takes them, not a system Lua.
 VARIANT_OPTIONS_lua=-DLUABIND_ROOT_DIR=$$CONDA_PREFIX -DLUA_INCLUDE_DIR=$$CONDA_PREFIX/include -DLUA_LIBRARY=$$CONDA_PREFIX/lib/liblua.so
-ifeq '$(filter $(VARIANT),asan coverage multiview lua)$(VARIANT)' '$(VARIANT)'
+# The clang configuration (plan F0 step 5): conda-forge's clang drivers named
+# for the target (x86_64-conda-linux-gnu-clang++) read a config file next to
+# them that gives the environment's sysroot, include directory and rpath, and
+# they find conda's gcc 16 (libstdc++) beside them, so they need no wrapper
+# script. Only CMake is given them: CC and CXX stay conda's gcc, because
+# conda's pkg-config wrapper runs "$$CC -print-sysroot", which clang doesn't
+# know, and would then add the system's .pc files. The Fortran stays
+# gfortran.
+VARIANT_OPTIONS_clang16=-DCMAKE_C_COMPILER=$$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-clang -DCMAKE_CXX_COMPILER=$$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-clang++
+ifeq '$(filter $(VARIANT),asan coverage multiview lua clang16)$(VARIANT)' '$(VARIANT)'
   ifneq '$(VARIANT)' ''
-    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage, multiview, lua or nothing)
+    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage, multiview, lua, clang16 or nothing)
   endif
 endif
 

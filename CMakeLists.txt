@@ -36,6 +36,15 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
   if(DEBUG_CFLAGS)
     set(CMAKE_C_FLAGS "${DEBUG_CFLAGS}")
   endif(DEBUG_CFLAGS)
+  # Conda's DEBUG_CXXFLAGS and DEBUG_CFLAGS are written for its gcc; clang
+  # (the clang configuration, env/clang16) stops on the one gcc-only option
+  # in them.
+  foreach(_rf_lang C CXX)
+    if(CMAKE_${_rf_lang}_COMPILER_ID MATCHES "Clang")
+      string(REPLACE "-fvar-tracking-assignments" "" CMAKE_${_rf_lang}_FLAGS
+        "${CMAKE_${_rf_lang}_FLAGS}")
+    endif()
+  endforeach()
   if(DEBUG_FFLAGS)
     # Suppress warning about comparing reals. This is often a bad thing
     # to do, but the fortran code we have does this the "right" way, e.g.
@@ -296,6 +305,21 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/modules)
  
 # Add thirdparty packages to build
 add_subdirectory(thirdparty)
+
+# Blitz's bzconfig.h includes blitz/llvm/bzconfig.h under clang, which
+# conda-forge's libblitz doesn't install (its build only made the gnu one).
+# The gnu configuration describes clang as well, so a header in the build
+# directory forwards to it. Only for this build: the installed
+# RefractorConfig.cmake doesn't name it.
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND BLITZ_INCLUDE_DIR
+   AND NOT EXISTS "${BLITZ_INCLUDE_DIR}/blitz/llvm/bzconfig.h"
+   AND EXISTS "${BLITZ_INCLUDE_DIR}/blitz/gnu/bzconfig.h")
+  set(_rf_blitz_shim "${CMAKE_BINARY_DIR}/blitz_clang_shim")
+  file(WRITE "${_rf_blitz_shim}/blitz/llvm/bzconfig.h"
+    "// Written by CMake: conda-forge's libblitz has no clang configuration\n#include <blitz/gnu/bzconfig.h>\n")
+  include_directories(SYSTEM "${_rf_blitz_shim}")
+  message(STATUS "Blitz has no blitz/llvm/bzconfig.h: clang uses its gnu one (${_rf_blitz_shim})")
+endif()
 
 # Set up the refractor library
 add_subdirectory(lib)
