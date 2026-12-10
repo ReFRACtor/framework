@@ -35,15 +35,12 @@ def test_value_from_level1b_bad_input(lam):
         build(creator.l1b.ValueFromLevel1b, l1b=lam["l1b"])
 
 
-# Origin: plan FT5 (A15). bug 40: l1b.py ValueFromLevel1b.create
-# does "return param.ParamError(...)" for a field that does not exist,
-# so the caller gets an exception object as the value instead of an
+# Origin: plan FT5 (A15). F0 step 9, bug 40: l1b.py ValueFromLevel1b.create
+# did "return param.ParamError(...)" for a field that does not exist,
+# so the caller got an exception object as the value instead of an
 # error.
-@pytest.mark.xfail(strict=True,
-                   reason="bug 40: ValueFromLevel1b returns the "
-                   "ParamError for a missing field instead of raising it")
 def test_value_from_level1b_missing_field(lam):
-    with pytest.raises(param.ParamError):
+    with pytest.raises(param.ParamError, match="no_such_field"):
         build(creator.l1b.ValueFromLevel1b, l1b=lam["l1b"],
               field="no_such_field")
 
