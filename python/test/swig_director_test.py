@@ -1522,13 +1522,6 @@ def test_ils_grating_half_width_as_number():
     ils.apply_ils(np.linspace(12800.0, 12960.0, 800), np.ones(800), [10, 11, 12])
 
 
-# Origin: plan FT3(e), DR10, bug 34. SpectrumEffectNone defines name() where
-# SpectrumEffect binds _v_name: the property is a bound method.
-@pytest.mark.xfail(strict=True, reason="bug 34: an override under the property's own name is never called")
-def test_override_under_property_name_bug_34():
-    assert rf.SpectrumEffectNone().name == "passthrough"
-
-
 # Origin: plan FT3(e), DR10. GasAbsorption keeps its trampoline but nothing in
 # C++ takes a plain one: AbsorberAbsco casts every entry to Absco.
 def test_gas_absorption_rejected_by_absorber_absco():

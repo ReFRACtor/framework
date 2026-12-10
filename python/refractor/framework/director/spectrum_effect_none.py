@@ -14,7 +14,9 @@ class SpectrumEffectNone(SpectrumEffectImpBase):
     def apply_effect(self, spec, forward_model_grid):
         pass
 
-    def name(self):
+    # name is a property bound to _v_name in SpectrumEffect, so the override
+    # goes under that name, or C++ never calls it
+    def _v_name(self):
         return "passthrough"
 
     def clone(self):
