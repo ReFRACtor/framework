@@ -187,7 +187,9 @@ class ConfigurationCreator(ConfigurationInterface):
         if output is None:
             return
 
-        rad_out = ForwardModelRadianceOutput(output, step_index, self.solver)
+        # Without a solver the spectra are written as a simulation's
+        rad_out = ForwardModelRadianceOutput(output, step_index,
+                                             None if simulation else self.solver)
         self.forward_model.add_observer_and_keep_reference(rad_out)
 
         if self.l1b is not None and self.solver is not None:

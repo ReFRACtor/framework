@@ -429,8 +429,8 @@ def test_retrieval_output_file_contents(retrieval_run, snapshot):
 
 # Origin: plan FT9 step 5. The simulation: the executor runs only the forward
 # model, set to the initial guess, and the output classes make their
-# Simulation groups (the example configuration has a solver, so the spectra
-# are another matter, see the xfail below).
+# Simulation groups (the configuration has a solver, which a simulation
+# doesn't use: see test_simulation_spectra_are_written_under_simulation).
 @pytest.fixture(scope="module")
 def simulation_run(tmp_path_factory):
     tmp_path = tmp_path_factory.mktemp("simulation_run")
@@ -448,23 +448,22 @@ def test_simulation_output_file_contents(simulation_run, snapshot):
     assert d.groups.keys() >= {"Observation", "Simulation"}
     snapshot("structure", describe_file(d))
     snapshot_group(snapshot, d["Simulation"], tol=1e-8, prefix="Simulation")
-    snapshot_group(snapshot, d["Retrieval"], tol=1e-8, prefix="Retrieval")
     d.close()
 
 
-# Origin: plan FT9 step 5. bug 171: ConfigurationCreator.attach_output
-# (executor/configuration_interface.py:190) gives the spectrum output the
-# solver whatever `simulation` is, and ForwardModelRadianceOutput names its
+# Origin: plan FT9 step 5. F0 step 9, bug 171: ConfigurationCreator.attach_output
+# (executor/configuration_interface.py:190) gave the spectrum output the
+# solver whatever `simulation` was, and ForwardModelRadianceOutput names its
 # group "Retrieval/..." when it has a solver (output/radiance.py:39-45), so a
-# simulation of a configuration that has a solver writes its atmosphere and
+# simulation of a configuration that has a solver wrote its atmosphere and
 # state vector under Simulation/Step_1 and its spectra under
 # Retrieval/Step_1/Initial/Spectrum, in a file with no Retrieval/number_steps.
-@pytest.mark.xfail(strict=True,
-                   reason="bug 171: a simulation of a configuration "
-                   "with a solver writes its spectra under Retrieval/")
 def test_simulation_spectra_are_written_under_simulation(simulation_run):
     d = Dataset(str(simulation_run))
     names = group_names(d)
     assert "Simulation/Step_1/Spectrum/Channel_1/Convolved" in names
     assert "Retrieval" not in d.groups
+    conv = d["Simulation/Step_1/Spectrum/Channel_1/Convolved"]
+    assert conv["radiance"].shape == (24,)
+    assert np.all(np.isfinite(conv["radiance"][:]))
     d.close()

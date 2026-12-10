@@ -8,12 +8,6 @@ string
 /Observation/Channel_3/grid float64 (1016,) units=micron
 /Observation/Channel_3/radiance float64 (1016,) units=Ph sec^{-1} m^{-2} sr^{-1} um^{-1}
 /Observation/Channel_3/uncertainty float64 (1016,) units=
-/Retrieval/Step_1/Initial/Spectrum/Channel_1/Convolved/grid float64 (24,) units=
-/Retrieval/Step_1/Initial/Spectrum/Channel_1/Convolved/jacobian float64 (24, 47) units=
-/Retrieval/Step_1/Initial/Spectrum/Channel_1/Convolved/radiance float64 (24,) units=ph / s / m^2 / micron sr^-1
-/Retrieval/Step_1/Initial/Spectrum/Channel_1/Monochromatic/grid float64 (175,) units=
-/Retrieval/Step_1/Initial/Spectrum/Channel_1/Monochromatic/jacobian float64 (175, 47) units=
-/Retrieval/Step_1/Initial/Spectrum/Channel_1/Monochromatic/radiance float64 (175,) units=sr^-1
 /Simulation/Step_1/Atmosphere/pressure_levels float64 (20,) units=Pa
 /Simulation/Step_1/Atmosphere/temperature_levels float64 (20,) units=K
 /Simulation/Step_1/Atmosphere/Absorber/gas_names |S1 (3, 3) units=
@@ -22,6 +16,12 @@ string
 /Simulation/Step_1/Atmosphere/Absorber/vmr float64 (3, 20) units=
 /Simulation/Step_1/Atmosphere/Aerosol/aerosol_names |S1 (4, 7) units=
 /Simulation/Step_1/Atmosphere/Aerosol/extinction float64 (4, 20) units=
+/Simulation/Step_1/Spectrum/Channel_1/Convolved/grid float64 (24,) units=
+/Simulation/Step_1/Spectrum/Channel_1/Convolved/jacobian float64 (24, 47) units=
+/Simulation/Step_1/Spectrum/Channel_1/Convolved/radiance float64 (24,) units=ph / s / m^2 / micron sr^-1
+/Simulation/Step_1/Spectrum/Channel_1/Monochromatic/grid float64 (175,) units=
+/Simulation/Step_1/Spectrum/Channel_1/Monochromatic/jacobian float64 (175, 47) units=
+/Simulation/Step_1/Spectrum/Channel_1/Monochromatic/radiance float64 (175,) units=sr^-1
 /Simulation/Step_1/StateVector/covariance_a_priori float64 (47, 47) units=
 /Simulation/Step_1/StateVector/names |S1 (47, 56) units=
 /Simulation/Step_1/StateVector/values float64 (47,) units=
