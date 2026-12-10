@@ -43,6 +43,8 @@ public:
   %python_attribute(gas_name, std::string)
   virtual AutoDerivative<double> 
   volume_mixing_ratio(const AutoDerivative<double>& P) const;
+  virtual ArrayAd<double, 1> vmr_grid(const Pressure& P,
+      Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
   %python_attribute(state_used, blitz::Array<bool, 1>)
 
   %sub_state_virtual_func(AbsorberVmr);

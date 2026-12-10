@@ -151,6 +151,8 @@ from the plan's table when the bindings change.
 * A LIDORT or VLIDORT failure (`LidortRt`, `VlidortRt`, their drivers, and the `*_Masters` classes' `run`) raises
   an exception whose message has LIDORT's reason: its check messages and actions, or the calculation's message and
   trace. The message had only the file and line, and the reason was printed to stderr; it no longer is.
+* A Python subclass of `AbsorberVmrImpBase` can be used by C++ code that calls `vmr_grid` (`AbsorberXSec`), and can
+  override `vmr_grid`. It ended in `RecursionError`.
 
 ## Changed results
 

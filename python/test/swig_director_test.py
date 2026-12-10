@@ -1287,9 +1287,6 @@ def _obs_spectrum_vector():
 # scenarios that a strict xfail holds: name -> (reason, whether the pickle
 # test is held too). Each has its own test of the bug below.
 XFAIL_SCENARIO = {
-    "AbsorberVmrImpBase": (
-        "bug 107: vmr_grid is a virtual of AbsorberVmr that AbsorberVmrImpBase.i does not declare, so C++ "
-        "(AbsorberXSec) calling it on a Python subclass ends in RecursionError", False),
     "SubStateVectorArrayInstrumentCorrection": (
         "bug 106: the director of SubStateVectorArray<InstrumentCorrection> declares none of the state "
         "functions (no %sub_state_virtual_func), so state_vector.add_observer(python subclass) ends in RecursionError", True),
@@ -1518,6 +1515,30 @@ def test_vector_observer_exported():
 def test_ils_grating_half_width_as_number():
     ils = rf.IlsGrating(sst.disp(), sst.ils_linear_table(), 20.0)
     ils.apply_ils(np.linspace(12800.0, 12960.0, 800), np.ones(800), [10, 11, 12])
+
+
+# Origin: F0 step 9a, bug 107. AbsorberVmrImpBase.i didn't declare
+# vmr_grid, so C++ (AbsorberXSec) calling it on a Python subclass ended in
+# RecursionError (the AbsorberVmrImpBase scenario was a strict xfail). Now
+# the base's vmr_grid works through the director, and an override of it is
+# the one C++ calls.
+def test_absorber_vmr_imp_base_vmr_grid_override():
+    c = cfg()
+
+    class PyVmrGrid(PyVmr):
+        def vmr_grid(self, p, gtype=rf.Pressure.INCREASING_PRESSURE):
+            hit("vmr_grid")
+            return self.base.vmr_grid(p, gtype)
+
+    plain = PyVmr(rf.AbsorberVmrLevel(c.pressure, np.full(c.pressure.number_level, 1e-6), "CO2"), c.pressure)
+    assert plain.vmr_grid(c.pressure).value == pytest.approx(np.full(c.pressure.number_level, 1e-6))
+    v = PyVmrGrid(rf.AbsorberVmrLevel(c.pressure, np.full(c.pressure.number_level, 1e-6), "CO2"), c.pressure)
+    table = rf.XSecTableSimple(sst.awu1([1.0, 2.0], "cm^-1"), rf.ArrayWithUnit_double_2(np.ones((2, 2)), "cm^2"), 1.0)
+    ab = rf.AbsorberXSec([v], c.pressure, c.temperature, [c.atmosphere.altitude_obj[0]], [table])
+    CALLS.clear()
+    od = ab.optical_depth_each_layer(1.5, 0)
+    assert "vmr_grid" in CALLS
+    assert np.all(np.isfinite(od.value))
 
 
 # Origin: plan FT3(e), DR10. GasAbsorption keeps its trampoline but nothing in
