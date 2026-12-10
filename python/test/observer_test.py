@@ -23,7 +23,6 @@ from refractor import framework as rf
 from refractor.framework_swig import named_spectrum as _ns
 from test_support import *
 from test_support import swig_smoke_table as sst
-from test_support.crash_support import assert_crashed
 
 CONFIG = serialized_test_data_dir + "lambertian_example_config.bin.gz"
 SD = rf.SpectralDomain(np.linspace(12900.0, 13000.0, 11), rf.Unit("cm^-1"))
@@ -220,17 +219,20 @@ def test_destroyed_observable_leaves_observer():
     assert log.kinds() == ["add", "add", "update"]
 
 
-# Origin: plan FT3(f), bug 111: crash. Observable::notify_update_do
-# (observer.h:267) walks the std::list of observers with a range for while an
-# observer's notify_update removes itself from it (remove_observer_do erases the
-# element the loop is on): SIGSEGV. A subprocess. Changed 2026-12-08: any crash
-# is accepted, not only -11 (a sanitizer build reports the use after free).
-def test_observer_removes_itself_during_notification_crashes():
+# Origin: plan FT3(f); F0 step 9, bug 111. An observer that removes itself
+# from the observable in its notify_update: the observable walked its list
+# while remove_observer erased the element it was on (SIGSEGV). A subprocess,
+# so a regression shows as a crash, not as a dead test run.
+def test_observer_removes_itself_during_notification():
     code = textwrap.dedent("""
         import numpy as np
         from refractor import framework as rf
         class SelfRemoving(rf.ObserverStateVector):
+            def __init__(self):
+                super().__init__()
+                self.n = 0
             def notify_update(self, sv):
+                self.n += 1
                 sv.remove_observer(self)
         sv = rf.StateVector()
         a, b = SelfRemoving(), SelfRemoving()
@@ -238,11 +240,11 @@ def test_observer_removes_itself_during_notification_crashes():
         sv.add_observer(b)
         sv.update_state(np.array([]))
         sv.update_state(np.array([]))
-        print("survived")
+        print("survived", a.n, b.n)
     """)
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    assert_crashed(r)
-    assert "survived" not in r.stdout
+    assert r.returncode == 0, r.stderr
+    assert "survived 1 1" in r.stdout
 
 
 # --------------------------------------------------------------------------

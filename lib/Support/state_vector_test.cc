@@ -31,6 +31,21 @@ public:
   virtual void print(std::ostream& Os) const { Os << "StateVectorTest"; }
 };
 
+// Removes itself from the state vector when asked for its names.
+class SelfRemovingNameObserver : public StateVectorObserver {
+public:
+  SelfRemovingNameObserver() : n(0) {}
+  virtual void state_vector_name(const StateVector& Sv,
+                                 blitz::Array<std::string, 1>& UNUSED(Sv_name)) const
+  {
+    ++n;
+    const_cast<StateVector&>(Sv).remove_observer
+      (const_cast<SelfRemovingNameObserver&>(*this));
+  }
+  virtual void print(std::ostream& Os) const { Os << "SelfRemovingNameObserver"; }
+  mutable int n;
+};
+
 BOOST_AUTO_TEST_CASE(basic)
 {
   StateVector sv;
@@ -209,14 +224,11 @@ BOOST_AUTO_TEST_CASE(attach_errors)
   BOOST_CHECK_THROW(t2.notify_update(sv3), Exception);
 }
 
-// bug 123: Observable::add_observer_do (observer.h) puts the
-// observer in its list before calling notify_add; when notify_add throws
-// (SubStateVectorObserver attached to a second state vector,
-// sub_state_vector_observer.h notify_add) the observer stays in the
-// second state vector's list. That state vector's updates then reach it,
-// at the offset it has in the first one, and overwrite its state.
-BOOST_AUTO_TEST_CASE(failed_attach_leaves_observer,
-                     *boost::unit_test::expected_failures(1))
+// Origin: FT4 part 2; F0 step 9, bug 123. A failed attach (notify_add
+// throws: a SubStateVectorObserver attached to a second state vector)
+// left the observer in the second state vector's list, whose updates
+// then overwrote its state.
+BOOST_AUTO_TEST_CASE(failed_attach_leaves_observer)
 {
   StateVector sv, sv2;
   StateVectorTest t1;
@@ -229,7 +241,20 @@ BOOST_AUTO_TEST_CASE(failed_attach_leaves_observer,
   y = 7, 8, 9;
   sv2.update_state(y);
   BOOST_CHECK_EQUAL(t1.x(0), 1);
-  check_expected_failures(1);
+}
+
+// Origin: F0 step 9, bug 111 (a sibling): state_vector_name() walked the
+// observer list while an observer could remove itself from it.
+BOOST_AUTO_TEST_CASE(observer_removes_itself_in_state_vector_name)
+{
+  StateVector sv;
+  SelfRemovingNameObserver o1, o2;
+  sv.add_observer(o1);
+  sv.add_observer(o2);
+  sv.state_vector_name();
+  sv.state_vector_name();
+  BOOST_CHECK_EQUAL(o1.n, 1);
+  BOOST_CHECK_EQUAL(o2.n, 1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

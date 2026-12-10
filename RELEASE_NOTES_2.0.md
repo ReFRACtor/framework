@@ -59,6 +59,8 @@ from the plan's table when the bindings change.
   `auto_derivative.h`. float, unsigned int, short and unsigned short arrays and rank 5 `AutoDerivative<double>`
   arrays can now be serialized; a loaded array is always row-major (loading into a column-major array scrambled
   it). The archive format is unchanged. A project adds its own element types in `fp_blitz_serialize_types.h`.
+* An observer may now remove itself (or another observer) from an `Observable` in its `notify_update` or
+  `invalidate_cache`; this crashed. An observer whose `notify_add` throws is no longer left registered.
 
 ## Porting refractor-muses
 
