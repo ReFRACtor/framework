@@ -92,6 +92,9 @@ from the plan's table when the bindings change.
   pressure (and anything else that moves the pressure levels) was wrong: each level's temperature had a derivative
   of the profile's slope times the level's movement, where its value doesn't change. Now 0, as the value. Only a
   retrieval of the surface pressure together with one of these temperatures sees it.
+* `VlidortRt` (and the VLIDORT driver) with nstokes 3 or 4: the Jacobian with respect to the aerosol was wrong
+  (Q and U by up to a factor of 100 and of the wrong sign, I by 0.6 to 2%): the derivative of the b1 element was
+  given VLIDORT with the wrong sign. Radiances are unchanged.
 
 ## Porting refractor-muses
 

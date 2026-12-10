@@ -237,7 +237,6 @@ void VLidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
     int rk = derooij_elem[k];
     if(rk >= n_avail)
       continue;
-    double sign = (rk == 4) ? -1.0 : 1.0;
 
     Array<double, 2> pf_val( pf.value()(rall, rall, rk) );
     // Floor the (1,1) element consistently with setup_phase_function so the
@@ -247,14 +246,15 @@ void VLidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
 
     // l_greekmat and pf carry jacobian data in different dimensions, so loop
     // over the jacobian index. VLIDORT stores the linearization as the
-    // relative derivative (dGreek/dx)/Greek. Where a greek element is zero
+    // relative derivative (dGreek/dx)/Greek. The sign setup_phase_function
+    // gives the b1 element cancels in that ratio. Where a greek element is zero
     // (common for the higher scattering-matrix elements at many moments) the
     // relative derivative is taken to be zero to avoid a 0/0 -> NaN.
     Array<double, 3> pf_jac( pf.jacobian()(rall, rall, rk, rall) );
     for (int jidx = 0; jidx < natm_jac; ++jidx) {
       Array<double, 2> num( pf_jac(rmom, rlay, jidx) );
       l_greekmat(jidx, rmom, rlay, gk) =
-        where(abs(pf_in) > 1e-11, sign * num / pf_in, 0.0);
+        where(abs(pf_in) > 1e-11, num / pf_in, 0.0);
     }
   }
 }

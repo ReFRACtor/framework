@@ -347,16 +347,12 @@ BOOST_AUTO_TEST_CASE(rt)
             sample_columns(epsilon), tab);
 }
 
-// bug 86: VlidortRt's Jacobian with respect to the aerosol is
-// wrong: for Q and U by a factor of up to 100 (and of the wrong sign), for
-// I by 0.6 to 2%. setup_linear_phase_function (vlidort_rt_driver.cc:259)
-// gives VLIDORT the relative derivative sign * num / pf_in of the greek
-// matrix elements, but the element itself was stored as sign * src
-// (:181), so for the b1 element (sign -1) the relative derivative has the
-// wrong sign (the sign cancels in d(sign*src)/(sign*src)). Each column
-// with more than 10 bad elements is reported as 10 errors and a count.
 // Origin: plan FT3(c)
-BOOST_AUTO_TEST_CASE(vlidort_rt, *boost::unit_test::expected_failures(11))
+// Origin: F0 step 9, bug 86. The derivative with respect to the aerosol
+// was wrong (Q and U by a factor of up to 100 and of the wrong sign, I by
+// 0.6 to 2%): 11 expected failures, the b1 element's relative derivative
+// given VLIDORT with the wrong sign.
+BOOST_AUTO_TEST_CASE(vlidort_rt)
 {
   auto atm = boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
   BOOST_REQUIRE(atm);
@@ -374,7 +370,6 @@ BOOST_AUTO_TEST_CASE(vlidort_rt, *boost::unit_test::expected_failures(11))
   run_table(*config_state_vector, config_state_vector->state().copy(), step, {
       {"VlidortRt", [&] { return ad_rt(*vl); }, 1e-3, 2e-9,
        [&] { return rt_value(*vl); }}});
-  check_expected_failures(11);
 }
 
 // bug 87: LRadRt's Jacobian with respect to the Lambertian albedo
