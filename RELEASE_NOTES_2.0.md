@@ -115,6 +115,9 @@ from the plan's table when the bindings change.
   was written.
 * `Level1bInfo` and `ExampleLevel1bInfo` can be printed (`<<` in C++, `print_to_string()` in Python); neither
   compiled before.
+* `RamanSiorisEffect.apply_raman_effect` (used by a Python subclass, e.g. refractor-muses' `MusesRaman`) raises a
+  `RuntimeError` when the temperatures aren't one per atmosphere layer; it aborted (Debug) or read outside the
+  array (an optimized build).
 
 ## Changed results
 
