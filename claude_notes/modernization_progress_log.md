@@ -2089,3 +2089,88 @@ compares and `observer.h`'s hidden `cache_valid_flag`, are older). ruff on the c
 5. **Bug 120**: `add_aerosol` after `aerosol()` now throws. The alternative, dropping the kept `AerosolOptical` so the
    next `aerosol()` builds a new one, would leave holders of the old one (the atmosphere) behind silently; throwing
    was chosen. Agree?
+
+## 2026-12-10: F0 step 9, batch 4a (RT and Jacobians)
+
+A sub-agent (opus) on build `build-debug` (`pixi-env-debug`, the full ABSCO tables). Bug rows 10, 11, 12, 24, 31,
+39, 83, 85, 86, 114, 115, 118, 125, 169 fixed; 157 understood and left for the maintainer to accept; 27 left for FD4.
+Every fix's test failed first against the unfixed library (the C++ tests built with the fixes held back as
+patches; the Python ones were strict xfails); how is in each row. Twelve commits, `a1aa9e44` to `a4992447`
+(10 to 12 share one: one cause, four expected files). New row: **193**.
+
+- **24** (`a1aa9e44`): `solar_pts` numbers its points from 1, so it is given the point one grid step below the
+  first wavenumber. The expected file kept (step 8a); `absorption_real_path` at 1e-10, no longer an expected failure
+  (failed first: 9.9e-4).
+- **125** (`10c8f530`): the coxmunk loop starts at 0 (126 checks, all pass); both `jac_first_order` cases reset the
+  state before each mode (sibling: the Lambertian one).
+- **10, 11, 12** (`58e24942`): step 8a's cause confirmed (the failures reproduced in Debug with the bug list's
+  numbers); the four expected files regenerated with HEAD's code, written back in the files' old layout (Blitz's
+  print format has changed since, which would have rewritten every line). Sizes: `lsi_expected` 1.0e-5 relative,
+  `lsi_rt/stokes` 9.4e-6, `connor_cost_function/all_pixels` residual 8.8e-5 and Jacobian 4.1e-6 of the largest
+  element (Se unchanged), `standard_forward_model/radiance_and_jacobian` radiance 2.2e-5, Jacobian 4.4e-5. After all
+  of this batch's fixes the long cases pass (`lsi_rt/err_est`, `stokes`, `stokes_and_jacobian`,
+  `connor_cost_function/all_pixels`, `serialization`, `standard_forward_model/radiance`, `radiance_and_jacobian`,
+  `serialization`): none of the fixes moved them. `maintain_1.12` has the same limit and the same files (backport
+  candidate). There is no `lsi_all_stokes` case (the brief's name).
+- **83** (`374ac345`): `nummom + 1 > rows`. Failed first: Blitz SIGABRT at nummom 3 of 3 rows.
+- **39** (`a4aa11a9`): `check_cache_sensor` called by both getters and `fill_cache`. Sibling: `AtmosphereLegacy`'s
+  column optical depth with a cache set. Failed first: sensor 0's values for sensor 1 (3.1e-9, column 4.7e-8
+  relative).
+- **85** (`fa891686`): the interpolation's pressures carry their derivatives (`TemperatureLevel`;
+  `TemperatureOffset` through a protected virtual `pressure_profile_ad()`, overridden by `TemperatureLevelOffset`;
+  `TemperatureMet` keeps fixed levels). Against finite differences; failed first with the 12 errors.
+- **86** (`6cae650c`): `num / pf_in`, as ruled (no view from James McDuffie recorded). Against finite differences;
+  failed first with the 11 errors. JPL issue #130 can be closed (not done: no push from here). The sibling search
+  found **193**: for nstokes 4 the b2 element goes into both greek slots with the same sign, where VLIDORT's own
+  F-matrix supplement documents -b2 in GREEKMAT 12; read only, convention not checked.
+- **114** (`4825a305`): five Fortran writes under `nstokes > 1`. The `l_rad_driver` tests now run every surface with
+  nstokes 1; failed first with the Fortran bounds error at `l_surface.F90:611`.
+- **115** (`12acc0c9`): `logical(c_bool)`; and the hard-coded 5 aggregates (the same row): the albedo and black
+  body means read from their own columns. Failed first: guard bytes overwritten; with 3 aggregates a bounds error.
+- **118** (`d3c91a24`): the cache test the right way round in the four functions; `read_float_2b` uses the float
+  bounds. Failed first: Blitz SIGABRT at a block end. The float forms are tested with floating point traps off
+  (HDF5's double to float conversion of the double test tables raises them); `full_wn_range`'s last point, left
+  out for this bug, passed before the fix too.
+- **169** (`9cc137d7`): `double dom_wn`. Failed first with 2.3e-4 (value) and 0.023 (Jacobian) with an albedo slope.
+  The snapshot `pca_rt/full_calculation_and_accessors/stokes_and_jacobian_jacobian` recorded the bug: only its
+  column 36 (the A band albedo slope) moved, by up to 0.0225 of 6.65, at the 11 non-integer wavenumbers.
+- **31** (`a4992447`): Raman works on a reference to the spectrum's data; Doppler assigns a new `SpectralDomain`.
+  The first version of the Doppler fix passed the empty sample index to the constructor that requires one of the
+  data's size, and `check_all` caught it (six C++ suites, four Python tests and four errors: "Data and Sindex must
+  be the same size"); corrected before the commit. Siblings looked for: the other `resize_number_variable` callers
+  in spectrum effects (`FluorescenceEffect` already holds a reference; the others resize their own arrays).
+- **157** (no commit of code; probe `script/bug_hunt/surface_pressure_fd_probe.py`): not the step (forward and
+  central differences agree from 1 Pa to 0.01 Pa and the difference stays: 4.8e-4, 7.7e-4, 1.0e-4 in the three
+  bands). `AbsorberAbsco::tau_gas_der` differentiates the exact layer integral (Leibniz at the layer edges), the
+  finite difference Simpson's rule on sublayer points that move with the surface pressure; more sublayers shrink
+  the difference (160: 1.2e-4, 2.4e-4, 1.5e-5), slowly, as kinks of the tables' pressure interpolation inside
+  sublayers would. A property of the discretization, not a coding error. Row left open for the maintainer to accept.
+- **27** left for FD4 (row updated): needs every RT's source switches and two decisions (below).
+
+**Forward model numbers expected to move** (for the numerical baseline): none of the normal configurations' radiances
+or Jacobians should move. The long cases, which run the Lambertian configuration's full forward model with its
+Jacobian, are unchanged by every fix (they pass at their tolerances after it). Possible movers: 85 (only with a
+`TemperatureLevel`/`TemperatureLevelOffset` and the pressure levels in the state; the fixture uses `TemperatureMet`),
+86 (`VlidortRt` aerosol Jacobian, Q/U by up to 100x, I 0.6 to 2%; no baseline configuration uses `VlidortRt`, to my
+knowledge), 169 (`PCARt` albedo-slope Jacobian up to 0.3%), 39 (only configurations whose bands share wavenumbers),
+31 (a Jacobian that was missing, not a changed one), 114 and 118 (results that read past arrays). 24 changes
+`SolarAbsorptionGfitFile` (up to 1e-3), which no configuration uses.
+
+**Results** (Debug, `check_all --no-style -j 10 debug`): build ok, `unit_test` ok (golden archives ok), python
+2512 passed and 146 skipped or xfailed (batch 3: 2508 and 150; the four strict xfails of bugs 31 and 39 now pass).
+C++ expected failures 41 to 18 (bugs 85 and 86). Warnings: `check_all`'s run was incremental (nothing to compile);
+the builds before it gave no warning on a line this batch wrote. ruff on the changed Python: nothing new (the three
+test files have the same findings as before; the new probe none). Expected-value files changed: the four of bugs 10
+to 12 and the PCA snapshot of bug 169, nothing else.
+
+**Questions for the maintainer:**
+1. **Bug 157**: accept the 5e-4 surface pressure mismatch as understood (the derivative of the exact integral, not of
+   the quadrature)? If the Jacobian should be the derivative of what is computed, the edge terms would need the
+   Simpson weights' dependence on the edges; a design choice, not done.
+2. **Bug 27** (for FD4): (a) the mixed solar and thermal result, refuse or document? (b) `ChapmanBoaRT` labelled as a
+   transmittance (dimensionless) is refused by `SolarModel::apply_solar_model`, which accepts only sr^-1: let the
+   solar model take a transmittance too, or keep sr^-1 for Chapman and document it?
+3. **Bug 193**: the b2 sign for nstokes 4, for James McDuffie with item 7, or a benchmark run?
+4. **Bug 86**: close JPL issue #130 (the plan says F0 step 9 closes it)?
+5. Bugs 10 to 12 are backport candidates only as test data: `maintain_1.12` has the same SSA limit and the same
+   four expected files, so its long cases presumably fail the same way (not run there).
