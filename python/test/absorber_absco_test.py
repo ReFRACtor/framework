@@ -52,17 +52,16 @@ def test_spectrometer_index_out_of_range(lambertian_objects, spec):
             call()
 
 
-# Origin: plan FT7, bug 103: a NaN wavenumber gives an optical depth of
-# zero in every layer (AtmosphereStandard.optical_depth_wrt_rt, which sums
-# these, gives NaN for the same wavenumber)
-@pytest.mark.xfail(strict=True, reason="bug 103: AbsorberAbsco.optical_depth_each_layer(NaN) is 0, not NaN or an error")
-def test_nan_wavenumber_is_not_zero(lambertian_objects):
+# Origin: plan FT7, bug 103: a NaN wavenumber gave an optical depth of
+# zero in every layer (each gas's table said it had no data there, which
+# means no absorption). Changed F0 step 9 (fixed): a strict xfail before;
+# infinities added; the form without derivatives (not in Python) is
+# in absorber_absco_test.cc.
+@pytest.mark.parametrize("wn", [float("nan"), float("inf"), float("-inf")])
+def test_nan_wavenumber_is_refused(lambertian_objects, wn):
     a = lambertian_objects.absorber
-    try:
-        od = a.optical_depth_each_layer(float("nan"), 0).value
-    except RuntimeError:
-        return
-    assert np.all(np.isnan(od))
+    with pytest.raises(RuntimeError, match="is not finite"):
+        a.optical_depth_each_layer(wn, 0)
 
 
 # Origin: plan FT7: AbsorberVmrLevel with a profile of the wrong size names

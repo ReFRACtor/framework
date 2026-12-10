@@ -6,6 +6,7 @@
 #include "atmosphere_standard.h"
 #include "ascii_table_file.h"
 #include "snapshot_test_support.h"
+#include "fe_disable_exception.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -188,6 +189,23 @@ BOOST_AUTO_TEST_CASE(spectrometer_index_out_of_range)
     CHECK_THROW_EXCEPTION_CONTAINS(a->gas_number_density_layer(spec), v);
     CHECK_THROW_EXCEPTION_CONTAINS(a->optical_depth_each_layer(30000.0, spec), v);
   }
+}
+
+// Origin: F0 step 9, bug 103
+BOOST_AUTO_TEST_CASE(wavenumber_not_finite)
+{
+  // A NaN wavenumber gave NaN, an infinite one a finite optical depth
+  // extrapolated from the tables
+  if(!have_serialize_supported())
+    return;
+  FeDisableException disable_fp;
+  boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
+    serialize_read_binary<AtmosphereStandard>(test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz");
+  boost::shared_ptr<AbsorberXSec> a =
+    boost::dynamic_pointer_cast<AbsorberXSec>(uv_atmosphere->absorber_ptr());
+  for(double wn : {std::numeric_limits<double>::quiet_NaN(),
+        std::numeric_limits<double>::infinity()})
+    CHECK_THROW_EXCEPTION_CONTAINS(a->optical_depth_each_layer(wn, 0), "is not finite");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

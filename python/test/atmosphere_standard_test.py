@@ -52,11 +52,12 @@ def test_spectrometer_index_out_of_range(lambertian_objects, spec):
         a.single_scattering_albedo_wrt_rt(WN, spec)
 
 
-# Origin: plan FT7: NaN wavenumber gives NaN optical depth (no error)
+# Origin: plan FT7: NaN wavenumber gave NaN optical depth (no error).
+# Changed F0 step 9 (bug 103): the absorber refuses it
 @require_serialize
-def test_nan_wavenumber_gives_nan(lambertian_objects):
-    od = lambertian_objects.atmosphere.optical_depth_wrt_rt(float("nan"), 0).value
-    assert np.all(np.isnan(od))
+def test_nan_wavenumber_refused(lambertian_objects):
+    with pytest.raises(RuntimeError, match="is not finite"):
+        lambertian_objects.atmosphere.optical_depth_wrt_rt(float("nan"), 0)
 
 
 # Origin: plan FT7, bug 99: column_optical_depth with a gas that isn't in

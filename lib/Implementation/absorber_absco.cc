@@ -1,4 +1,5 @@
 #include "absorber_absco.h"
+#include <cmath>
 #include "fp_serialize_support.h"
 #include "fp_exception.h"
 #include "linear_algebra.h"
@@ -495,6 +496,13 @@ Array<double, 2>
 AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
 {
   range_check(spec_index, 0, number_spectrometer());
+  // A wavenumber that isn't finite is outside every table, which would
+  // read as no absorption
+  if(!std::isfinite(wn)) {
+    Exception e;
+    e << "AbsorberAbsco: the wavenumber " << wn << " is not finite";
+    throw e;
+  }
   firstIndex i1; secondIndex i2; thirdIndex i3;
   Range ra(Range::all());
   fill_tau_gas_cache();		// Calculate part independent of wn if
@@ -543,6 +551,13 @@ ArrayAd<double, 2>
 AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
 {
   range_check(spec_index, 0, number_spectrometer());
+  // A wavenumber that isn't finite is outside every table, which would
+  // read as no absorption
+  if(!std::isfinite(wn)) {
+    Exception e;
+    e << "AbsorberAbsco: the wavenumber " << wn << " is not finite";
+    throw e;
+  }
   firstIndex i1; secondIndex i2; thirdIndex i3;
   Range ra(Range::all());
   fill_tau_gas_cache();		// Calculate part independent of wn if

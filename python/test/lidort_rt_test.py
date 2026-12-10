@@ -111,12 +111,13 @@ def test_multi_view_bad_geometries(lambertian_objects):
 
 
 # Origin: plan FT7: a wavenumber that is NaN or negative: LIDORT fails and
-# the exception is raised (its reason is not in the message, bug 96)
+# the exception is raised (its reason is not in the message, bug 96).
+# Changed F0 step 9 (bug 103): a NaN is refused by the absorber first
 @require_serialize
-@pytest.mark.parametrize("wn", [float("nan"), -5.0])
-def test_bad_wavenumber_raises(lambertian_objects, wn):
+@pytest.mark.parametrize("wn,msg", [(float("nan"), "is not finite"), (-5.0, "LIDORT Error")])
+def test_bad_wavenumber_raises(lambertian_objects, wn, msg):
     rt = make_rt(lambertian_objects)
-    with pytest.raises(RuntimeError, match="LIDORT Error"):
+    with pytest.raises(RuntimeError, match=msg):
         rt.stokes_single_wn(wn, 0, None)
 
 

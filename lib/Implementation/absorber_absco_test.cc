@@ -242,6 +242,18 @@ BOOST_AUTO_TEST_CASE(spectrometer_index_out_of_range)
   }
 }
 
+// Origin: F0 step 9, bug 103
+BOOST_AUTO_TEST_CASE(wavenumber_not_finite)
+{
+  // A NaN wavenumber gave zero optical depth: no table has data there
+  AbsorberAbsco& a = dynamic_cast<AbsorberAbsco&>(*config_absorber);
+  for(double wn : {std::numeric_limits<double>::quiet_NaN(),
+        std::numeric_limits<double>::infinity()}) {
+    CHECK_THROW_EXCEPTION_CONTAINS(a.optical_depth_each_layer(wn, 0), "is not finite");
+    CHECK_THROW_EXCEPTION_CONTAINS(a.optical_depth_each_layer_nder(wn, 0), "is not finite");
+  }
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   secondIndex i2;

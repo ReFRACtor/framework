@@ -101,6 +101,11 @@ from the plan's table when the bindings change.
   was already taken); a relative azimuth of 360 degrees in the LIDORT, VLIDORT and 2stream RTs (`SpurrRt`) and
   `LRadRt` (LIDORT and VLIDORT take [0, 360]). The solar zenith (LIDORT refuses 90) and viewing zenith checks of
   the RTs are unchanged. A NaN is still refused by each. New: `range_check_inclusive` in `fp_exception.h`.
+* `AbsorberAbsco.optical_depth_each_layer` (and `_nder`) and `AbsorberXSec.optical_depth_each_layer` raise a
+  `RuntimeError` for a wavenumber that isn't finite, and so does everything that asks the absorber, e.g.
+  `AtmosphereStandard.optical_depth_wrt_rt` and the RTs. `AbsorberAbsco` gave an optical depth of 0 for NaN (no
+  table has data there, which reads as no absorption), the atmosphere NaN, `AbsorberXSec` NaN, or a finite value
+  extrapolated from its tables for an infinity.
 
 ## Changed results
 
