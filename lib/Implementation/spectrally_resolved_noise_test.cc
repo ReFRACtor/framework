@@ -1,5 +1,4 @@
 #include "unit_test_support.h"
-#include "expected_failure_support.h"
 #include "spectrally_resolved_noise.h"
 #include <sstream>
 
@@ -93,15 +92,11 @@ BOOST_AUTO_TEST_CASE(base)
   BOOST_CHECK(os.str().find("[2]: 3") != std::string::npos);
 }
 
-// bug 119: SpectrallyResolvedNoise::uncertainty
-// (spectrally_resolved_noise.cc:35-37) scales the base model's result in
-// place. A base model that returns its stored array (a blitz Array
-// returned by value shares the data) gets its own values multiplied, so
-// each call scales again: the second call gives the uncertainty times the
-// coefficients squared, and the base model's uncertainty has changed.
-// BadSampleNoiseModel writes into a new array instead.
-BOOST_AUTO_TEST_CASE(base_model_not_changed,
-                     *boost::unit_test::expected_failures(2))
+// Origin: FT4 part 2; F0 step 9, bug 119. uncertainty() scaled the base
+// model's result in place; a base model returning its stored array (a
+// blitz Array returned by value shares the data) had its own values
+// multiplied, so each call scaled again.
+BOOST_AUTO_TEST_CASE(base_model_not_changed)
 {
   Array<double, 1> u0(3);
   u0 = 1, 2, 3;
@@ -116,11 +111,10 @@ BOOST_AUTO_TEST_CASE(base_model_not_changed,
   Array<double, 1> expect(u0 * 10.0);
   Array<double, 1> first(spec_noise.uncertainty(0, rad).copy());
   Array<double, 1> second(spec_noise.uncertainty(0, rad).copy());
-  // The first call is right; the second and the base model are not.
+  // Each call gives the same, and the base model is unchanged.
   BOOST_CHECK_MATRIX_CLOSE_TOL(first, expect, 1e-14);
   BOOST_CHECK_MATRIX_CLOSE_TOL(second, expect, 1e-14);
   BOOST_CHECK_MATRIX_CLOSE_TOL(base_noise->uncertainty(0, rad), u0, 1e-14);
-  check_expected_failures(2);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

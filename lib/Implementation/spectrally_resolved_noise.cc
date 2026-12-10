@@ -34,9 +34,9 @@ blitz::Array<double, 1> SpectrallyResolvedNoise::uncertainty(int Spec_index, con
   if (band_noise_coeffs_.size() <= Spec_index or band_noise_coeffs_[Spec_index].rows() == 0)
     return uncert;
 
-  Range all = Range::all(); 
-  uncert(all) = uncert(all) * band_noise_coeffs_[Spec_index](all);
-  return uncert;
+  // A new array: the base model's result may share its stored data.
+  Array<double, 1> res(uncert * band_noise_coeffs_[Spec_index]);
+  return res;
 }
 
 void SpectrallyResolvedNoise::print(std::ostream& Os) const
