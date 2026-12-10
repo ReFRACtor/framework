@@ -156,6 +156,8 @@ std::string write_eof_file()
   f.write_attribute("Eof/EOF_1_waveform_1/Units", "W / cm^2 / sr / cm^-1");
   f.write_field("Eof/EOF_2_waveform_1", test_waveform().value);
   f.write_attribute("Eof/EOF_2_waveform_1/Units", "W / cm^2 / sr / cm^-1");
+  f.write_field("Eof/EOF_2_waveform_2", test_waveform().value);
+  f.write_attribute("Eof/EOF_2_waveform_2/Units", "W / cm^2 / sr / cm^-1");
   Array<double, 2> table(3, 2);
   // Wavelengths of 1000 to 1002 cm^-1 in nm, decreasing wavenumber.
   table = 1e7 / 1002.0, 30,
@@ -318,18 +320,18 @@ BOOST_AUTO_TEST_CASE(interpolate_to_sample_grid)
                                                 "Grid"), Exception);
 }
 
-// bug 116: the constructor from a waveform
-// (empirical_orthogonal_function.h, the first one, also what clone()
-// uses) leaves spec_index_, eof_scale_uncertainty_ and scale_to_stddev_
-// uninitialized, so sub_state_identifier() ("eof_<order>_<spec_index+1>")
-// and print() read indeterminate values, and serialization writes them.
+// Origin: F0 step 6 (golden archives), bug 116. The constructor from a
+// waveform (empirical_orthogonal_function.h, the first one, also what
+// clone() used) left spec_index_, eof_scale_uncertainty_ and
+// scale_to_stddev_ uninitialized, so sub_state_identifier()
+// ("eof_<order>_<spec_index+1>") and print() read indeterminate values,
+// and serialization wrote them (the golden archive differed run to run).
 // Shown by building the object over memory filled with two different
-// byte patterns: the identifier follows the pattern. An optimized build
+// byte patterns: the identifier followed the pattern. An optimized build
 // drops the fill (the storage is dead until the constructor starts,
 // gcc's lifetime dead store elimination), so the probe shows nothing
 // there and is skipped.
-BOOST_AUTO_TEST_CASE(waveform_constructor_initializes_members,
-                     * boost::unit_test::expected_failures(1))
+BOOST_AUTO_TEST_CASE(waveform_constructor_initializes_members)
 {
 #ifdef __OPTIMIZE__
   REFRACTOR_SKIP_UNLESS(false, "an optimized build removes the memory fill this probe needs");
@@ -345,9 +347,28 @@ BOOST_AUTO_TEST_CASE(waveform_constructor_initializes_members,
     id[k] = e->sub_state_identifier();
     e->~EmpiricalOrthogonalFunction();
   }
-  BOOST_TEST_MESSAGE("identifiers " << id[0] << " and " << id[1]);
-  BOOST_CHECK_EQUAL(id[0], id[1]);
-  check_expected_failures(1);
+  BOOST_CHECK_EQUAL(id[0], "eof_1_1");
+  BOOST_CHECK_EQUAL(id[1], "eof_1_1");
+}
+
+// Origin: F0 step 6, bug 116 (the sibling). clone() went through the
+// waveform constructor, so the clone of an EOF for another spectral index
+// had another sub_state_identifier(), and lost the scale to stddev.
+BOOST_AUTO_TEST_CASE(clone_keeps_members)
+{
+  std::string fname = write_eof_file();
+  HdfFile f(fname);
+  Array<double, 1> u(6);
+  u = 1, 2, 3, 4, 5, 6;
+  ArrayWithUnit<double, 1> unc(u, rad_unit);
+  EmpiricalOrthogonalFunction e(1.0, f, unc, 1, 0, 2, "B2", "Eof", 2.5);
+  BOOST_CHECK_EQUAL(e.sub_state_identifier(), "eof_2_2");
+  boost::shared_ptr<InstrumentCorrection> c = e.clone();
+  auto ce = boost::dynamic_pointer_cast<EmpiricalOrthogonalFunction>(c);
+  BOOST_REQUIRE(ce);
+  BOOST_CHECK_EQUAL(ce->sub_state_identifier(), "eof_2_2");
+  BOOST_CHECK_EQUAL(ce->print_to_string(), e.print_to_string());
+  BOOST_CHECK_MATRIX_CLOSE(ce->eof().value, e.eof().value);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
