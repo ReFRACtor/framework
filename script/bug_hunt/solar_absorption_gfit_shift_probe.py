@@ -4,8 +4,10 @@
 # solar_pts, which computes V(i) = fzero + i*grid for i = 1..NCP, while the
 # C++ interpolates as if spts_calc(i) were at fzero + i*grid for i = 0..NCP-1,
 # so the result is shifted by one grid step: res(i) = true value at wn(i+1).
-# Usage: python bug24_shift.py <framework source dir>
-import sys, re
+# Usage: python solar_absorption_gfit_shift_probe.py <framework source dir>
+import re
+import sys
+
 import numpy as np
 import refractor.framework as rf
 
@@ -15,7 +17,8 @@ def read_blitz(txt):
     for m in re.finditer(r"\(0,(\d+)\)\s*\[([^\]]*)\]", txt):
         arrs.append(np.array([float(v) for v in m.group(2).split()]))
     return arrs
-txt = open(src + "/test/unit/data/expected/solar_absorption_gfit_file/absorption").read()
+with open(src + "/test/unit/data/expected/solar_absorption_gfit_file/absorption") as f:
+    txt = f.read()
 wn, expt = read_blitz(txt)
 fname = src + "/input/common/input/solar_merged.108"
 s = rf.SolarAbsorptionGfitFile(fname, 1.0)

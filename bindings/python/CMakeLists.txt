@@ -86,6 +86,12 @@ set_source_files_properties(${BUILD_USED_SWIG_FILES} PROPERTIES CPLUSPLUS ON)
 file(MAKE_DIRECTORY ${CMAKE_SWIG_OUTDIR})
 execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/swig_rules/create_python_init.py ${CMAKE_SOURCE_DIR}/swig_rules/swig_wrap.tmpl ${CMAKE_SWIG_OUTDIR}/swig_wrap.cc swig refractor ${SWIG_MODULE_NAMES})
 
+# Without this a wrapper depends only on its own .i file, so a change to a
+# file it includes (the swig_rules typemaps, fp_common.i, another module's
+# .i) leaves the old wrappers in place. SWIG then writes the list of files
+# each wrapper read, as it does for C++ headers.
+set(SWIG_USE_SWIG_DEPENDENCIES TRUE)
+
 # Create refractor SWIG library
 swig_add_library(swig_wrap TYPE SHARED LANGUAGE python SOURCES ${BUILD_USED_SWIG_FILES} ${CMAKE_SWIG_OUTDIR}/swig_wrap.cc)
 

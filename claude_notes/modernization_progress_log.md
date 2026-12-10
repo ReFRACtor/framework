@@ -188,6 +188,9 @@ undecided, yes, no, not applicable.
 | 176 | `lua_test.py::test_config` gets a surface pressure of 102911.6 where it expects 96716.6249: a stale expected value or a change in the Lua configuration, not yet looked at | `lua_test.py::test_config` fails in the `debug-lua` build | F0 step 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9a, triage) | | undecided |
 | 177 | `lib/Support/blitz_array_serialize_support.h:62` typedefs `blitz_auto_derivative_array_5d` as `Array<AutoDerivative<double>, 15>`, so line 109's `BOOST_SERIALIZATION_SPLIT_FREE` registers rank 15 and a rank 5 `AutoDerivative` array has no serialization (latent: nothing serializes one today) | none (a compile check would be a golden `member/` entry of rank 5) | F0 step 6, 2026-12-09 (the golden archive sub-agent; read again by the lead) | open (F0 step 9) | | yes (small) |
 | 178 | `lib/Support/boost_rational_serialize_support.h`: the include guard tests `BOOST_RATIONAL_SERIALIZE_SUPPORT_H` but defines `BOOST_RATIOANL_SERIALIZE_SUPPORT_H`, so the header isn't guarded (latent: a second inclusion in one translation unit redefines its templates) | none | F0 step 6, 2026-12-09 (the golden archive sub-agent; read again by the lead) | open (F0 step 9) | | yes (small) |
+| 179 | The SWIG wrappers depended only on their own `.i` file: a change to a file one includes (the `swig_rules` typemaps, `fp_common.i`, another module's `.i`) left every old wrapper in place, so a typemap fix reached only the `swig_array` module itself (seen when the copied typemaps still crashed) | after touching `swig_rules/include/swig_array_inc.i`, `ninja -n swig_wrap` schedules every module (was 1, now 299) | F0 step 10, 2026-12-10 | **fixed** (2026-12-10): `SWIG_USE_SWIG_DEPENDENCIES` (CMake's UseSWIG takes SWIG's own list of included files) | this commit | undecided |
+| 180 | The by-value and director-return `blitz::Array` typemaps set a `TypeError` on bad input and went on: a null numpy object (segmentation fault) or `to_blitz_array`'s `std::runtime_error` with no handler (`terminate`), e.g. `StateMappingScale(1.0, np.zeros((2, 2)))` | `swig_array_test.py::test_wrong_input_to_an_array_by_value_is_a_type_error`, `swig_director_test.py::test_override_returning_a_bad_array_is_a_type_error` | the skeleton's ST.3; reached here in F0 step 10, 2026-12-10 | **fixed** (2026-12-10): the skeleton's typemaps (`277b657`) return or throw `PythonException` | this commit | undecided |
+| 181 | `skip_weak_ptr_handling(true)` left the marks of the previous archive in place (stale marks) | none in framework (nothing calls it; the skeleton's test needs its sample classes) | the skeleton's ST.5 | **fixed** (2026-12-10) with the skeleton's `serialize_function.cc` (`277b657`) | this commit | undecided |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1820,3 +1823,46 @@ grid in `solar_absorption_gfit_file.cc:62-81`).
   stream only, or the same bins for both calls (`script/bug_hunt/nonuniform_lsi_rt_grid_probe.patch`, `.log`).
 - Left on disk: `../framework-build/bisect/` holds only logs and the scripts copied here; the worktree, build and
   environment were removed, nothing left running.
+
+## 2026-12-10: F0 step 10, the rules from the skeleton's `277b657`
+
+An opus sub-agent compared file by file and edited; the lead built and tested. framework's `swig_rules/` was the
+skeleton's `0bb6df8` (the commit before ST.1) plus the `.gz` fix `277b657` also has, so nothing framework-only
+lived in it (the CMake files, `SWIG_TYPE_TABLE=refractor`, `SWIG_MAPPER_NAMESPACE` and `fp_common.i` are outside it
+and unchanged).
+- **Taken:** every `include/*.i` (ST.3: the by-value and director-return array typemaps stop after a bad input
+  instead of going on with a null object, bug 180; `boost::optional` bad input a `TypeError`; the `std::array` and
+  `std::optional` typemaps; `import_array1(-1)` for SWIG 4.4), `serialize_function.{h,cc}` (ST.5's stale marks,
+  bug 181; `std::filesystem`), `serialize_shared_ptr.h` (Boost #319 workaround, its body under
+  `SWIG_HAVE_BOOST_SERIALIZATION`), the type mapper, `swig_to_python.h`, the weak pointer and python helpers
+  (`override`, `nullptr`, `<=>` for `boost::totally_ordered`), the `.sample` files, `swig_rules.am`, `py.typed`.
+- **Merged into framework's own files:** `fp_config.h` now defines `SWIG_HAVE_BOOST_SERIALIZATION` (it was only on
+  the library's and the wrapper's compile lines, so the newly guarded header would have been empty in `test_all`
+  and in code outside framework); `fp_serialize_support.h` always includes `boost/serialization/array.hpp`;
+  `generic_object_map.h`'s `keys()` with `std::views::keys` (test `generic_object_map/keys_in_order`).
+- **Kept framework's:** `doxy2swig.py` (the new one drops the C++ signature line from every docstring: two tests read
+  it, and every line of step 8's `api_full.txt` would change; F5 replaces the docstrings anyway, so it waits for
+  F5), `doxygen_single.cfg` but its obsolete `DOT_MULTI_TARGETS`, `printable.h` (the `"blah"` fix is step 9's
+  ST.7 row; the skeleton's `PrintableObject`/`std::formatter` is a feature, not taken), the Blitz serialization
+  (the rank-generic fix came after `277b657`: step 9's Blitz row), `generic_object*`, `fp_common.i`.
+- **Found while testing, bug 179:** the wrappers didn't depend on the `.i` files they include, so the first build
+  regenerated only `swig_array`'s wrapper, and the new tests still crashed. `SWIG_USE_SWIG_DEPENDENCIES` in
+  `bindings/python/CMakeLists.txt`; after it, touching `swig_rules/include/swig_array_inc.i` schedules 297
+  modules (was 1). Every build directory made before this commit holds wrappers from older rules until it is
+  reconfigured.
+- **Tests:** `swig_array_test.py::test_wrong_input_to_an_array_by_value_is_a_type_error` crashed the old build (run
+  against the installed one, before the rebuild). `swig_director_test.py::test_override_returning_a_bad_array_is_a_type_error`
+  was written calling `nlls.cost()`, a property, so its `TypeError` came from calling a float; the lead made it read
+  the property and match the typemap's message (the old typemap, read in `HEAD`, went on to `to_blitz_array` after
+  setting the error). Not ported: the skeleton's sample-class tests and its `skip_weak_ptr` test (framework has
+  no such classes, and nothing calls `skip_weak_ptr_handling`).
+- **Results:** Debug `check_all`: 0 new warnings, `unit_test` ok, 2442 python tests pass (the 3 new ones
+  included), golden archives unchanged. Release `check_all`: 0 new warnings, `unit_test` ok, 2426 passed and 210
+  skipped (the baseline's 2422 plus the 4 new cases), golden unchanged. `debug-lua`: build and `unit_test` ok,
+  python only its 3 known failures (`lua_test.py` `test_config`, `test_callback`;
+  `swig_smoke_test.py::test_every_class_accounted_for`).
+- **Settled here, the sub-agent's questions** (none changes behavior; for the maintainer to overrule): the new
+  `doxy2swig.py` at F5, not now; no `std::formatter` in `Printable` now; geocal's `swig_boost_array.i` (a
+  `RuntimeError` on a wrong length) not needed, framework wraps no `std::array` member; no
+  `-Wno-cast-function-type` for `swig_wrap` (its five warnings are in the baseline, F1 step 3); the now redundant
+  `SWIG_HAVE_BOOST_SERIALIZATION` compile definitions stay until F1's CMake targets step.

@@ -9,7 +9,7 @@
 
 namespace SWIG_MAPPER_NAMESPACE {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This is the implementation of SwigTypeMapperBase.
 
   Important - you can only include this header file if you have
@@ -17,69 +17,67 @@ namespace SWIG_MAPPER_NAMESPACE {
   this in swig code. For geocal, this just gets included by
   geocal_shared_ptr.i. If you try to include this in normal C++ you
   will likely get an error since things like SWIG_TypeQuery aren't
-  defined. 
+  defined.
 *******************************************************************/
 
 template<class T> class SwigTypeMapper : public SwigTypeMapperBase {
 public:
-  SwigTypeMapper(const char* Typename)
-  {
-    sinfo = SWIG_TypeQuery(Typename);
-  }
+  SwigTypeMapper(const char* Typename) { sinfo = SWIG_TypeQuery(Typename); }
   // We have the definition of this function in shared_ptr_type_mapper.i
-  virtual bool
-  is_python_director_check(const boost::shared_ptr<GenericObject>& V) const
+  bool is_python_director_check(
+      const boost::shared_ptr<GenericObject>& V) const override
   {
     boost::shared_ptr<Swig::Director> v2 =
-      boost::dynamic_pointer_cast<Swig::Director>(V);
+        boost::dynamic_pointer_cast<Swig::Director>(V);
     if(v2)
       return true;
     return false;
   }
-  virtual boost::shared_ptr<GenericObject> do_swig_python_director_setup
-  (const boost::shared_ptr<GenericObject>& V) const
+  boost::shared_ptr<GenericObject> do_swig_python_director_setup(
+      const boost::shared_ptr<GenericObject>& V) const override
   {
     boost::shared_ptr<Swig::Director> v2 =
-      boost::dynamic_pointer_cast<Swig::Director>(V);
+        boost::dynamic_pointer_cast<Swig::Director>(V);
     if(!v2)
       return V;
     PyObject* pobj = v2->swig_get_self();
     // Transfer ownership of pobj to r.
     boost::shared_ptr<GenericObject> r(V.get(), PythonRefPtrCleanup(pobj));
     Py_DECREF(pobj);
-#ifdef PTR_DEBUG    
+#ifdef PTR_DEBUG
     std::cerr << "in do_swig_python_director_setup\n";
-    std::cerr << "pobj refcnt: " << pobj->ob_refcnt << " address " << pobj->ob_type << "\n";
+    std::cerr << "pobj refcnt: " << pobj->ob_refcnt << " address "
+              << pobj->ob_type << "\n";
 #endif
     return r;
   }
-  virtual void* to_python(const boost::shared_ptr<GenericObject>& V) const
+  void* to_python(const boost::shared_ptr<GenericObject>& V) const override
   {
     boost::shared_ptr<T> v2 = boost::dynamic_pointer_cast<T>(V);
-    boost::shared_ptr<T> *v3 = v2 ? new boost::shared_ptr<T>(v2) : 0;
-    return SWIG_NewPointerObj(SWIG_as_voidptr(v3), sinfo, 
-			      SWIG_POINTER_OWN);
+    boost::shared_ptr<T>* v3 = v2 ? new boost::shared_ptr<T>(v2) : nullptr;
+    return SWIG_NewPointerObj(SWIG_as_voidptr(v3), sinfo, SWIG_POINTER_OWN);
   }
-  virtual ~SwigTypeMapper() {}
+  ~SwigTypeMapper() override = default;
 private:
   swig_type_info* sinfo;
   inline PyObject* cpickle_module() const
   {
-    static PyObject* mod = 0;
+    static PyObject* mod = nullptr;
     if(!mod)
       mod = PyImport_ImportModule("pickle");
     return mod;
   }
   inline std::string cpickle_dumps(PyObject* obj) const
   {
-    static PyObject* dumps_name = 0;
+    static PyObject* dumps_name = nullptr;
     if(!dumps_name)
       dumps_name = PyUnicode_FromString("dumps");
-    PyObject* res = PyObject_CallMethodObjArgs(cpickle_module(), dumps_name, obj, NULL);
+    PyObject* res =
+        PyObject_CallMethodObjArgs(cpickle_module(), dumps_name, obj, NULL);
     if(PyErr_Occurred()) {
       throw PythonException();
     }
-    char *buf;
+    char* buf;
     Py_ssize_t len;
     PyBytes_AsStringAndSize(res, &buf, &len);
     std::string result(buf, len);
@@ -88,11 +86,12 @@ private:
   }
   inline PyObject* cpickle_loads(const std::string& S) const
   {
-    static PyObject* loads_name = 0;
+    static PyObject* loads_name = nullptr;
     if(!loads_name)
       loads_name = PyUnicode_FromString("loads");
     PyObject* data = PyBytes_FromStringAndSize(S.c_str(), S.size());
-    PyObject* res = PyObject_CallMethodObjArgs(cpickle_module(), loads_name, data, NULL);
+    PyObject* res =
+        PyObject_CallMethodObjArgs(cpickle_module(), loads_name, data, NULL);
     Py_DECREF(data);
     if(PyErr_Occurred()) {
       throw PythonException();

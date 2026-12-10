@@ -179,6 +179,19 @@ def test_wrong_rank_is_a_type_error(rep):
     assert getattr(o, name)().shape == shape
 
 
+# An array passed by value has its own typemap, which set the TypeError but
+# then went on with a null numpy object (a crash for input numpy can't
+# convert). StateMappingScale's constructor has no overload, so no typecheck
+# runs before the typemap.
+# Origin: plan F0 step 10
+def test_wrong_input_to_an_array_by_value_is_a_type_error():
+    for bad in ("not an array", [1.0, "x"], np.zeros((2, 2)), np.array(1.0), object()):
+        with pytest.raises(TypeError, match="expecting type  Array<double,1>"):
+            rf.StateMappingScale(1.0, bad)
+    # and the next call works
+    assert np.array_equal(rf.StateMappingScale(1.0, [2.0, 3.0]).scalee, [2.0, 3.0])
+
+
 # What happens today for the wrong dtype. The input is converted by
 # np.asarray(obj, dtype), without checks of the value: an int or float array
 # for a double is exact, but a complex loses its imaginary part with a

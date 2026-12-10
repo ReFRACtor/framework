@@ -1539,3 +1539,24 @@ def test_gas_absorption_rejected_by_absorber_absco():
         ab.optical_depth_each_layer(13000.0, 0)
     # the C++ asked the Python object how many broadeners it has before it refused
     assert CALLS == ["_v_number_broadener"]
+
+
+# A Python override that returns something that isn't an array of the right
+# rank, called from C++ (NLLSProblem::cost calls residual()): the directorout
+# typemap set the TypeError but went on with a null numpy object, a crash.
+# Now the TypeError comes back to the caller, and the next call works.
+# Origin: plan F0 step 10
+@pytest.mark.parametrize("bad", ["not an array", np.zeros((5, 1)), np.array(1.0)], ids=["str", "rank2", "rank0"])
+def test_override_returning_a_bad_array_is_a_type_error(bad):
+    class PyResidual(rf.NLLSMaxAPosteriori):
+        result = bad
+
+        def _v_residual(self):
+            return self.result
+
+    _solver, mp, _sv = harness()
+    nlls = PyResidual(mp)
+    with pytest.raises(TypeError, match="expecting type  Array<double,1>"):
+        nlls.cost  # noqa: B018 (the property calls residual() from C++)
+    nlls.result = np.ones(5)
+    assert nlls.cost == pytest.approx(2.5)

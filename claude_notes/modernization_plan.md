@@ -1587,7 +1587,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
     nobody had reported. Functions added in a port are `static`, not in an anonymous namespace (the old
     doxygen settings put those into SWIG docstrings SWIG couldn't parse). A fix on `develop_2_0` gets its
     line in the bug list's backport column in the same commit.
-10. **Copy the rules from the skeleton's last SWIG state** (commit `277b657`, as geocal's step 4a), after step 3
+10. **Copy the rules from the skeleton's last SWIG state** (commit `277b657`, as geocal's step 4a), *Done 2026-12-10* (progress log; bugs 179 to 181), after step 3
     (it needs C++20) and **before step 9**. framework's `swig_rules/` is older than geocal's. Diff file by file; framework-only content
     (the CMake files, `SWIG_TYPE_TABLE=refractor`, `fp_common.i`'s macros) must survive. Regenerating wrappers is
     automatic here (they aren't committed). Step 9 then ports by hand the later fixes that were made to files

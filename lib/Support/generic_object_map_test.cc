@@ -19,4 +19,17 @@ BOOST_AUTO_TEST_CASE(set_and_get)
   BOOST_CHECK_EQUAL(m.print_to_string(), "GenericObjectMap");
 }
 
+// Origin: plan F0 step 10 (keys() moved from boost::range to std::ranges)
+BOOST_AUTO_TEST_CASE(keys_in_order)
+{
+  GenericObjectMap m;
+  BOOST_CHECK(m.keys().empty());
+  boost::shared_ptr<GenericObject> g(new GenericObject);
+  m.set_generic("c", g);
+  m.set_generic("a", g);
+  m.set_generic("b", g);
+  std::vector<std::string> expect = {"a", "b", "c"};
+  BOOST_CHECK(m.keys() == expect);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -12,13 +12,14 @@
 #include <boost/serialization/string.hpp>
 #include <boost/serialization/vector.hpp>
 #include <boost/serialization/map.hpp>
+#include <boost/serialization/list.hpp>
 // At boost 1.64, the header file to include for boost::array changed
-// names. Pretty annoying, but select the right file to include
+// names. Pretty annoying, but select the right file to include. array.hpp
+// is always needed too: it has the std::array serializer.
 #ifdef HAVE_BOOST_SERIALIZATION_BOOST_ARRAY_HPP
 #include <boost/serialization/boost_array.hpp>
-#else
-#include <boost/serialization/array.hpp>
 #endif
+#include <boost/serialization/array.hpp>
 #include <boost/archive/polymorphic_iarchive.hpp>
 #include <boost/archive/polymorphic_oarchive.hpp>
 
@@ -29,15 +30,15 @@
 #define GEOCAL_IMPLEMENT(NAME) \
 BOOST_CLASS_EXPORT_IMPLEMENT(GeoCal::NAME); \
 template void NAME::serialize(boost::archive::polymorphic_oarchive& ar, \
-				    const unsigned int version); \
+                                    const unsigned int version); \
 template void NAME::serialize(boost::archive::polymorphic_iarchive& ar, \
-				    const unsigned int version);
+                                    const unsigned int version);
 #define GEOCAL_SPLIT_IMPLEMENT(NAME) \
 BOOST_CLASS_EXPORT_IMPLEMENT(GeoCal::NAME); \
 template void NAME::save(boost::archive::polymorphic_oarchive& ar, \
-				    const unsigned int version) const; \
+                                    const unsigned int version) const; \
 template void NAME::load(boost::archive::polymorphic_iarchive& ar, \
-				    const unsigned int version);
+                                    const unsigned int version);
 
 #define GEOCAL_BASE(NAME,BASE) boost::serialization::void_cast_register<GeoCal::NAME, GeoCal::BASE>();
 #define GEOCAL_GENERIC_BASE(NAME) GEOCAL_BASE(NAME, GenericObject);
