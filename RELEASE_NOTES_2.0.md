@@ -128,6 +128,9 @@ from the plan's table when the bindings change.
   accepted, and the object read or wrote outside the jacobian later.
 * `np.asarray(a)` of an `ArrayAd_double_1` to `_3` gives the object array of `AutoDerivativeDouble` again; it raised
   `AttributeError` (`np.object` is gone from numpy).
+* `ArrayAd_double_N` (and `ArrayAdWithUnit_double_N`) element access from Python, `a[i, j]`, `a[i, j] = x`, `read`
+  and `write`, raises `IndexError` for an index outside the array, negative ones included, or the wrong number of
+  indexes; it read or wrote outside the array (a Debug build aborted). A negative index isn't counted from the end.
 
 ## Changed results
 

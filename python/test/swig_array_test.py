@@ -395,18 +395,47 @@ def test_array_ad_rank_4_has_no_numpy_object_array():
         np.asarray(a)
 
 
-# bug 16 (recorded): ArrayAd.__getitem__ doesn't check a negative index; here
-# it aborts the process in a Debug build. Changed 2026-12-08: skips in a build
-# without Blitz's checks (a Release build returns garbage).
-# Origin: plan FT3(g)
-def test_array_ad_negative_index_aborts_bug_16():
-    skip_unless_blitz_checks("index -1")
+# An index outside the array, negative or too large, raises IndexError
+# for each rank, when reading and when writing. In a subprocess: before the
+# check a Debug build aborted on Blitz's range check.
+# Origin: plan FT3(g), F0 step 9, bug 16
+def test_array_ad_index_out_of_range_raises():
     r = subprocess.run([sys.executable, "-c", textwrap.dedent("""
         import numpy as np
         import refractor.framework as rf
-        rf.ArrayAd_double_1(np.arange(3.0), np.ones((3, 2)))[-1]
+        ad = rf.AutoDerivativeDouble(1.0)
+        res = []
+        for dim in (1, 2, 3, 4):
+            a = getattr(rf, f"ArrayAd_double_{dim}")(np.zeros((2,) * dim), np.ones((2,) * dim + (1,)))
+            for bad in (-1, 2):
+                for k in range(dim):
+                    idx = [0] * dim
+                    idx[k] = bad
+                    for what in ("read", "write"):
+                        try:
+                            if what == "read":
+                                a.read(*idx)
+                            else:
+                                a.write(*idx, ad)
+                            res.append(f"{dim} {idx} {what}: no error")
+                        except IndexError:
+                            pass
+            # through [] as well
+            for bad in (-1, 2):
+                try:
+                    a[(bad,) + (0,) * (dim - 1) if dim > 1 else bad]
+                    res.append(f"{dim} [{bad}]: no error")
+                except IndexError:
+                    pass
+        # the last valid index works
+        a = rf.ArrayAd_double_2(np.arange(4.0).reshape(2, 2), np.ones((2, 2, 1)))
+        assert a[1, 1].value == 3.0
+        a[1, 1] = ad
+        assert a[1, 1].value == 1.0
+        print("|".join(res) if res else "ok")
         """)], capture_output=True, text=True)
-    assert_crashed(r, "Possible range for index")
+    assert r.returncode == 0, r.stderr[-2000:]
+    assert r.stdout.strip() == "ok"
 
 
 # Origin: plan FT3(g)

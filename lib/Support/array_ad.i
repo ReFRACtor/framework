@@ -3,6 +3,28 @@
 
 %{
 #include "array_ad.h"
+#include "python_exception.h"
+
+// Element access from Python checks its indexes here, in the binding, so
+// the C++ operator() pays nothing; out of range is Python's IndexError.
+template<class T, int D> inline void array_ad_index_check
+(const FullPhysics::ArrayAd<T, D>& A, std::initializer_list<int> Ind)
+{
+  if((int) Ind.size() != D) {
+    PyErr_Format(PyExc_IndexError, "%d indexes given to an ArrayAd of rank %d",
+                 (int) Ind.size(), D);
+    throw PythonException();
+  }
+  int k = 0;
+  for(int i : Ind) {
+    if(i < 0 || i >= A.value().extent(k)) {
+      PyErr_Format(PyExc_IndexError, "Index %d out of range for dimension %d of size %d",
+                   i, k, A.value().extent(k));
+      throw PythonException();
+    }
+    ++k;
+  }
+}
 %}
 
 %import "auto_derivative.i"
@@ -114,8 +136,6 @@ def __getitem__(self, index):
     if type(index) is slice:
       return self.slice_data(index)
     else:
-      if index >= self.rows:
-        raise IndexError("Index out of range: %d. Length: %d" % (index, self.rows))
       return self.read(index)
   else:
     if any(type(x) is slice for x in index):
@@ -148,20 +168,23 @@ def to_list(self):
 
 %}
   %extend {
-    AutoDerivative<TYPE> read(int i1) const { return (*$self)(i1); }
-    AutoDerivative<TYPE> read(int i1, int i2) const { return (*$self)(i1, i2); }
-    AutoDerivative<TYPE> read(int i1, int i2, int i3) const { return (*$self)(i1, i2, i3); }
+    AutoDerivative<TYPE> read(int i1) const
+    { array_ad_index_check(*$self, {i1}); return (*$self)(i1); }
+    AutoDerivative<TYPE> read(int i1, int i2) const
+    { array_ad_index_check(*$self, {i1, i2}); return (*$self)(i1, i2); }
+    AutoDerivative<TYPE> read(int i1, int i2, int i3) const
+    { array_ad_index_check(*$self, {i1, i2, i3}); return (*$self)(i1, i2, i3); }
     AutoDerivative<TYPE> read(int i1, int i2, int i3, int i4) const 
-    { return (*$self)(i1, i2, i3, i4); }
+    { array_ad_index_check(*$self, {i1, i2, i3, i4}); return (*$self)(i1, i2, i3, i4); }
 
     void write(int i1, const AutoDerivative<TYPE>& V) 
-    { (*$self)(i1) = V; }
+    { array_ad_index_check(*$self, {i1}); (*$self)(i1) = V; }
     void write(int i1, int i2, const AutoDerivative<TYPE>& V) 
-    { (*$self)(i1, i2) = V; }
+    { array_ad_index_check(*$self, {i1, i2}); (*$self)(i1, i2) = V; }
     void write(int i1, int i2, int i3, const AutoDerivative<TYPE>& V) 
-    { (*$self)(i1, i2, i3) = V; }
+    { array_ad_index_check(*$self, {i1, i2, i3}); (*$self)(i1, i2, i3) = V; }
     void write(int i1, int i2, int i3, int i4, const AutoDerivative<TYPE>& V)
-    { (*$self)(i1, i2, i3, i4) = V; }
+    { array_ad_index_check(*$self, {i1, i2, i3, i4}); (*$self)(i1, i2, i3, i4) = V; }
   }
   std::string print_to_string() const;
   %pickle_serialization();
