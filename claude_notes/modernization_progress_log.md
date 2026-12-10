@@ -2247,3 +2247,80 @@ findings were there before). Expected-value files and golden archives: unchanged
    gave NaN. Agree?
 5. **Bug 101**: `NLLSSolverLM` returns `ERROR` (no exception) for a non-finite residual or Jacobian, as for a problem
    error, and as the GSL solvers return. Agree, or throw?
+
+## 2026-12-10: F0 step 9, batch 5 (bindings and small items)
+
+The last batch: bug rows 16, 17, 18, 19, 22, 25, 32, 67, 78, 79, 80, 91, 105, 155, 167, 175, and the plan's step 9
+rows "`print` overrides that don't override" (new row 195) and "`blah` seed" (new row 194). F0 step 10 had done none
+of these. Each test failed first (how, in its row).
+
+- **175** (`6022268a`): `LuaCallbackWrap` uses `inspect.getfullargspec`; the same block's 6-argument call (`oj6`),
+  10-argument call (`obj9.cast_type().` then `obj10`) and two `raise "string"` fixed. `lua_callback_test.py` runs
+  the `%pythoncode` block with stand-ins, so it runs without Lua; not run in the `debug-lua` build.
+- **155, 194** (`74339e62`): plain `std::ostringstream` in `print_to_string`, `print_parent` (the pad destroyed
+  before the string is taken) and `Exception`. The row's other two parts were already right (the copy constructor
+  streams the message in, now tested; `what()` since FT9 step 4f). The `printable/print_parent` snapshots held
+  "blah" (labelled): they now hold the padded text, the bug being fixed.
+- **78** (`28c55690`): `Level1bInfo : Printable<Level1bInfo>`, `print` public, `ExampleLevel1bInfo` prints its
+  name. The test failed first by not compiling.
+- **91** (`75f9d52f`, test `5a30a02c`): `apply_raman_effect` checks the temperatures against the atmosphere's
+  layers. The test aborted first.
+- **79, 195** (`22c26b96`, `6d4d9b23`): `print(std::ostream&, bool) const override` in `InstrumentDoppler`,
+  `FluorescenceEffect`, `RamanSiorisEffect`, `Cloud3dEffect`, `SolarModel`, `SolarAbsorptionAndContinuum`,
+  `SolarReferenceSpectrum` (and their `.i` files); `raman_sioris.i` declares it too so its director doesn't hide it.
+  The 6 expected failures of `serialize_all` are plain checks.
+- **80** (`1486e149`): the spelling.
+- **17** (`217c9367`, `943e5efa`): `ArrayAd(value, jacobian)` throws when the jacobian's first extents aren't the
+  value's, unless it has no variables. `optical_properties_pca/aerosol_object_needed` built such an `ArrayAd` on
+  purpose to reach `OpticalPropertiesPca`'s own check: it now checks `ArrayAd`'s refusal (the class's check is
+  unreachable through `ArrayAd`, kept).
+- **67** (`d8f0856e`): `object` for `np.object`.
+- **16** (`51cb6e7a`): by DR27, the `%extend` `read`/`write` check each index and the count, `IndexError`. A
+  negative index is refused (question 1).
+- **19** (`e52abafe`): the two constructors with an uncertainty and the setter `data_ad`.
+- **18, 32** (`9ea7c77c`): `copy()` of the four spectral types is a `%extend` calling `clone()`; it returns the C++
+  class (no Python subclass of these exists in framework or refractor-muses). 32's `copy.copy`/`deepcopy` of
+  `AutoDerivativeDouble` stays for F5 step 5a (the ruling); row 32 "partly fixed".
+- **25** (`419af90c`): `__rtruediv__` in `unit.i` and `auto_derivative.i` (the two with `__rdiv__`); C++ has no
+  number / `DoubleWithUnit` or `ScalarWithUnit`, so nothing to add there.
+- **105** (`3f8b51ac`): the name in `%python_export`.
+- **22** (`f9cb835c`): the five grid functions and `number_spectrometer` virtual (header and `.i`).
+  `forward_model_spectral_grid_test.py` checks DR12's pairs. The `swig_director_test` scenario (a strict xfail)
+  could not have passed: its run called `setup_grid()`, which replaces the grid with a new C++ one, and the grid had
+  no parts; corrected. New `script/director_virtual_check.py`: the other leads it lists are not overrides
+  (`init`, accessors, `SpectralWindow::apply`, `StandardForwardModel::notify_spectrum_update`,
+  `RamanSiorisEffect::apply_raman_effect`, which refractor-muses' `MusesRaman` calls, not overrides).
+- **167** left: its status gives it to FB (only 168 of that group was this step's, done earlier).
+
+**The other `-Woverloaded-virtual` sites**, left: `ModelState::set` and its siblings (`CostFuncState`,
+`ProblemState`, `NLLSProblemState`) overload on purpose; the SWIG directors of `SpectrumEffectImpBase` and
+`RadiativeTransferImpBase` (`%sub_state_virtual_func` declares `print(std::ostream&)`) and of
+`CacheInvalidatedObserver` (`cache_valid_flag`) are warnings in generated code that no print reaches. Removed: every note naming
+`SolarModel`, `FluorescenceEffect`, `RamanSiorisEffect`, `InstrumentDoppler` or `Cloud3dEffect`, and the baseline kind
+"`SpectrumEffect::print` was hidden"; the clean build's `-Woverloaded-virtual` notes now name only the `set` family.
+
+**refractor-muses would notice**: `str()`/`print_parent()` text of the six spectrum effects and anything holding
+them; `apply_raman_effect` (`MusesRaman`) now raises if `ray_info.tbar()` isn't one temperature per layer; an
+`ArrayAd`, `SpectralRange` uncertainty or `data_ad` of a mismatched size now raises (read, not run: each use found
+passes matching sizes); `copy()` of the spectral types returns the C++ class.
+
+**Results** (Debug, `check_all --clean --no-style -j 11 debug`, after the last fix): build ok, warnings 0 new (4
+baseline kinds gone: the `SpectrumEffect::print` one, and three from earlier steps), `unit_test` ok (golden archives
+ok), python 2557 passed and 130 skipped or xfailed (batch 4b: 2529 and 138: the strict xfails of 17, 67, 105 and the
+director scenario of 22 pass, and new tests). The incremental run before it failed only
+`optical_properties_pca/aerosol_object_needed` (bug 17's consequence, above). ruff on the changed Python: nothing new.
+Expected-value files and golden archives: unchanged, except the two `printable/print_parent` snapshots, which held
+the bug. All fixes are backport candidates (the same code on `maintain_1.12`).
+
+**Questions for the maintainer:**
+1. **Bug 16**: a negative index into an `ArrayAd` from Python raises `IndexError`. Count it from the end instead, as
+   Python and numpy do (slices of an `ArrayAd` already do, through numpy)?
+2. **Bug 18/32**: `copy()` of the spectral types returns the C++ class, as the ruling's `clone()` gives; the old
+   Python `copy()` kept a Python subclass (`self.__class__`). None exists today; acceptable?
+3. **Bug 175**: fixed and tested without Lua only; rerun `lua_test.py::test_callback` in the `debug-lua` build.
+4. **Bug 22**: `OSSForwardModelSpectralGrid.high_resolution_grid` now reaches any C++ code given that grid. refractor-muses'
+   tropomi path uses `rf.director.OSSForwardModel`, which builds its own grid; check its results are unchanged when
+   refractor-muses is next run.
+5. **The director warnings left** (`SpectrumEffectImpBase`, `RadiativeTransferImpBase` and
+   `CacheInvalidatedObserver` directors): make `%sub_state_virtual_func` declare the two-argument `print` for the
+   classes whose base has it (as `raman_sioris.i` now does), or leave them to F5's nanobind binding?
