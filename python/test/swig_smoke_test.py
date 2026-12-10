@@ -114,7 +114,7 @@ def _attribute_names(name):
         for a in e.get("attributes", ()):
             # a protected one aborts the process, bug 57 below
             if (a not in [x for _, x in names] and a not in sst.SKIP_ATTRIBUTE_NAMES and a not in e["protected"]
-                    and (k.__name__, a) not in sst.CRASH_ATTRIBUTE):
+                    and (k.__name__, a) not in sst.UPDATE_FIRST_ATTRIBUTE):
                 names.append((k.__name__, a))
     return names
 
@@ -267,7 +267,7 @@ def test_every_attribute_is_read():
             continue
         for a in e["attributes"]:
             total += 1
-            if a in sst.SKIP_ATTRIBUTE_NAMES or a in e["protected"] or (name, a) in sst.CRASH_ATTRIBUTE:
+            if a in sst.SKIP_ATTRIBUTE_NAMES or a in e["protected"] or (name, a) in sst.UPDATE_FIRST_ATTRIBUTE:
                 continue
             if (name, a) in RAISES:
                 continue
@@ -320,16 +320,13 @@ def test_protected_attribute_total_aod_aborts():
     assert_crashed(r, "'self' is not a director")
 
 
-# bug 59: crash. The attributes of MaxAPosteriori that use the current
-# parameters X (max_a_posteriori.h:94, X - Xa, and the ones built on it) abort
-# in a Debug build (a null read in Release) before the parameters have been
-# set once: X is an empty array. Changed 2026-12-08: skips in a build without
-# Blitz's range checks (in a Release build three of the attributes raise a
-# RuntimeError on the size of X and two are a SIGSEGV).
-# Origin: plan FT3(d)
-@pytest.mark.parametrize("attr", sorted(a for c, a in sst.CRASH_ATTRIBUTE))
-def test_max_a_posteriori_attribute_before_update_aborts(attr):
-    skip_unless_blitz_checks("the empty X")
+# Origin: plan FT3(d); F0 step 9, bug 59. The attributes of MaxAPosteriori
+# that use the current parameters X (X - Xa, and the ones built on it)
+# aborted in a Debug build (a null read or a RuntimeError on the size in
+# Release) before the parameters had been set once: X was empty. Now each
+# raises. A subprocess, so a regression shows as a crash.
+@pytest.mark.parametrize("attr", sorted(a for c, a in sst.UPDATE_FIRST_ATTRIBUTE))
+def test_max_a_posteriori_attribute_before_update_raises(attr):
     r = _run("""
         import numpy as np
         import refractor.framework as rf
@@ -337,9 +334,13 @@ def test_max_a_posteriori_attribute_before_update_aborts(attr):
         sv = m["state_vector"]
         n = sv.observer_claimed_size
         mp = rf.MaxAPosterioriStandard([m["forward_model"]], [m["observation"]], sv, np.zeros(n), np.eye(n))
-        mp.%s
+        try:
+            mp.%s
+        except RuntimeError as e:
+            print("raised:", e)
         """ % (serialized_test_data_dir + "lambertian_example_config.bin.gz", attr))
-    assert_crashed(r, "blitz")
+    assert r.returncode == 0, r.stderr
+    assert "raised:" in r.stdout and "parameters" in r.stdout
 
 
 # bug 65: %python_attribute_derived (absorber_absco.i:48-49) declares

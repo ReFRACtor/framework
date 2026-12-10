@@ -64,6 +64,11 @@ from the plan's table when the bindings change.
 * `ModelMeasure.uncert_weighted_jac_inner_product` and `MaxAPosteriori.averaging_kernel`: with a measurement that
   depends on the state, both now use the residual's Jacobian (model Jacobian less the measurement Jacobian), as
   `a_posteriori_covariance` does; they used the model Jacobian alone. Unchanged for a constant measurement.
+* `MaxAPosteriori`'s functions that use the current parameters (`parameter_a_priori_diff`,
+  `cov_weighted_parameter_a_priori_diff`, `model_measure_diff_aug`, `weighted_model_measure_diff_aug`,
+  `weighted_jacobian_aug`, `a_posteriori_covariance`, `averaging_kernel`, `param_a_posteriori_uncertainty`) raise an
+  exception (`RuntimeError` in Python) when called before the parameters are set, instead of aborting (Debug) or
+  reading past an empty array.
 
 ## Porting refractor-muses
 

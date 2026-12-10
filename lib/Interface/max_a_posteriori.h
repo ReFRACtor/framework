@@ -92,7 +92,7 @@ public:
 //-----------------------------------------------------------------------
 
   virtual blitz::Array<double, 1> parameter_a_priori_diff() const
-  { return blitz::Array<double, 1>(X-Xa); }
+  { assert_parameter_set(); return blitz::Array<double, 1>(X-Xa); }
 
 
 //-----------------------------------------------------------------------
@@ -443,6 +443,14 @@ public:
 
 
 protected:
+//-----------------------------------------------------------------------
+/// Throw if the parameters haven't been set yet. Before the first
+/// call to parameters(x) X is empty, and the functions that use it
+/// would read past it.
+//-----------------------------------------------------------------------
+
+  void assert_parameter_set() const;
+
 
   blitz::Array<double, 1> Xa;
   blitz::Array<double, 2> Sa;

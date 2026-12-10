@@ -219,6 +219,26 @@ BOOST_AUTO_TEST_CASE(averaging_kernel_measurement_depends_on_state)
                                1e-12);
 }
 
+// Origin: FT3(d); F0 step 9, bug 59. Before the parameters are set
+// once, the functions that use them aborted on the empty X (Debug) or
+// read past it; they throw.
+BOOST_AUTO_TEST_CASE(before_parameters_set)
+{
+  auto m = map();
+  BOOST_CHECK_THROW(m->parameter_a_priori_diff(), Exception);
+  BOOST_CHECK_THROW(m->cov_weighted_parameter_a_priori_diff(), Exception);
+  BOOST_CHECK_THROW(m->model_measure_diff_aug(), Exception);
+  BOOST_CHECK_THROW(m->weighted_model_measure_diff_aug(), Exception);
+  BOOST_CHECK_THROW(m->weighted_jacobian_aug(), Exception);
+  BOOST_CHECK_THROW(m->a_posteriori_covariance(), Exception);
+  BOOST_CHECK_THROW(m->averaging_kernel(), Exception);
+  BOOST_CHECK_THROW(m->param_a_posteriori_uncertainty(), Exception);
+  // A priori quantities don't need them
+  BOOST_CHECK_EQUAL(m->param_a_priori_uncertainty().rows(), 2);
+  m->parameters(x);
+  BOOST_CHECK_EQUAL(m->parameter_a_priori_diff().rows(), 2);
+}
+
 BOOST_AUTO_TEST_CASE(averaging_kernel_identity)
 {
   auto m = map(true);

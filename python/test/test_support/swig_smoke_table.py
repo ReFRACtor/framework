@@ -361,11 +361,12 @@ BAD_ATTRIBUTE.update(_raises("bug 65: %python_attribute_derived makes no propert
 # Attributes not read for any class: state_used() is deleted in F1 step 2b
 # (DR5) and aborts for an unattached GroundImpBase (bug 56).
 SKIP_ATTRIBUTE_NAMES = {"state_used"}
-# (declaring class, attribute) -> reason, attributes that abort the process
-# for an object that has not been used yet. Each has a test in a subprocess in
-# swig_smoke_test.py.
-CRASH_ATTRIBUTE = {
-    (c, a): "bug 59: X is empty before the first update of the parameters"
+# (declaring class, attribute) -> reason, attributes not read in the walk:
+# they raise for an object whose parameters haven't been set (they aborted
+# the process before, bug 59), and they run the forward model after.
+# swig_smoke_test.py tests each before the first update.
+UPDATE_FIRST_ATTRIBUTE = {
+    (c, a): "needs the parameters set (bug 59)"
     for c, a in [
         ("MaxAPosteriori", "parameter_a_priori_diff"),
         ("MaxAPosteriori", "cov_weighted_parameter_a_priori_diff"),
@@ -409,7 +410,7 @@ def walk_fixture_instances(classes, fixture_files):
             e = classes.get(k.__name__, {})
             for a in e.get("attributes", ()):
                 if (a not in names and a not in SKIP_ATTRIBUTE_NAMES and a not in e["protected"]
-                        and (k.__name__, a) not in CRASH_ATTRIBUTE):
+                        and (k.__name__, a) not in UPDATE_FIRST_ATTRIBUTE):
                     names.append(a)
         return names
 
