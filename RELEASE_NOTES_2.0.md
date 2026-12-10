@@ -138,6 +138,7 @@ from the plan's table when the bindings change.
   the sample index (it dropped both). It returns the C++ class, not a Python subclass of it.
 * A number divided by a `Unit` or an `AutoDerivativeDouble` in Python (`2.0 / rf.Unit("m")`, `1 / x`) works; it
   raised `TypeError`.
+* `rf.ObserverNamedSpectrumVector` exists (it was only in `refractor.framework_swig.named_spectrum`).
 
 ## Changed results
 

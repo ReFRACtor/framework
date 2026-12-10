@@ -1502,12 +1502,10 @@ def test_pickling_director_is_registered(name):
     assert name in _registered()
 
 
-# Origin: plan FT3(e), DR10, bug 105. The generated module lists what
-# `import *` exports in %python_export; the vector observer is in the .i file
-# at named_spectrum.i:72 as "ObserverNamedSpectrum" twice, so it is missing
-# from refractor.framework (it is in refractor.framework_swig.named_spectrum).
-@pytest.mark.xfail(strict=True, reason="bug 105: ObserverNamedSpectrumVector is not exported "
-                   "(named_spectrum.i:72 lists ObserverNamedSpectrum twice)")
+# The generated module lists what `import *` exports in %python_export;
+# named_spectrum.i listed "ObserverNamedSpectrum" twice and not the vector
+# observer (a strict xfail until fixed).
+# Origin: plan FT3(e), DR10, F0 step 9, bug 105
 def test_vector_observer_exported():
     assert hasattr(rf, "ObserverNamedSpectrumVector")
 

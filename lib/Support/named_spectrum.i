@@ -68,4 +68,4 @@ public:
 %fp_director_serialization(named_spectrum, ObserverNamedSpectrumVector)
 
 // List of things "import *" will include
-%python_export("ObservableNamedSpectrum", "ObserverNamedSpectrum", "ObservablePtrNamedSpectrum", "ObserverPtrNamedSpectrum", "vector_named_spectrum", "ObservableNamedSpectrumVector", "ObserverNamedSpectrum", "NamedSpectrum");
+%python_export("ObservableNamedSpectrum", "ObserverNamedSpectrum", "ObservablePtrNamedSpectrum", "ObserverPtrNamedSpectrum", "vector_named_spectrum", "ObservableNamedSpectrumVector", "ObserverNamedSpectrumVector", "NamedSpectrum");
