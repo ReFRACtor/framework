@@ -23,9 +23,9 @@ Fix now is about two days in all.
 
 | Bug | Short description | Proposed outcome | Phase/owner | Behavior change | Effort | Notes |
 |---|---|---|---|---|---|---|
-| 4 | `SolarAbsorptionGfitFile`: disabled case `basic` has a wrong path; the Fortran `stop` ends the process (status 0) on a missing file | Fix now | F0 (step 9's table: "this step") | No (an exception in place of process exit) | M | Still there: `solar_absorption_gfit_file_f.F90:223-230` (`inquire`, `stop`, and two more `stop`s at :206 and :230, siblings). FT4's `absorption_real_path` covers the real file, so `basic` can be deleted; its comment ("crashes in solar_pts") is stale |
-| 5 | `fluorescence_effect/timing` fails "Units not commensurate" | Fix now | F0 (step 9's table) | Not known until the cause is found | M | Cause not looked at. Its unit string is the same as the passing `apply_effect` case's (`fluorescence_effect_test.cc:64,133`), so the error is elsewhere. Only runs with `L2_FP_TIMING_CHECK` (about 50 s); its skip reason doesn't name the bug |
-| 13 | `expandvars_test/basic` builds a `std::string` from a null `getenv("abs_top_srcdir")` | Fix now | F0 (step 9's table) | No (test) | S | Still at `expandvars_test.cc:13`; `REFRACTOR_SKIP_UNLESS` is the pattern |
+| 4 | `SolarAbsorptionGfitFile`: disabled case `basic` has a wrong path; the Fortran `stop` ends the process (status 0) on a missing file | Done (`57a9d692`) | F0 (step 9's table: "this step") | No (an exception in place of process exit) | M | Still there: `solar_absorption_gfit_file_f.F90:223-230` (`inquire`, `stop`, and two more `stop`s at :206 and :230, siblings). FT4's `absorption_real_path` covers the real file, so `basic` can be deleted; its comment ("crashes in solar_pts") is stale |
+| 5 | `fluorescence_effect/timing` fails "Units not commensurate" | Done (`73dc66a9`) | F0 (step 9's table) | Not known until the cause is found | M | Cause not looked at. Its unit string is the same as the passing `apply_effect` case's (`fluorescence_effect_test.cc:64,133`), so the error is elsewhere. Only runs with `L2_FP_TIMING_CHECK` (about 50 s); its skip reason doesn't name the bug |
+| 13 | `expandvars_test/basic` builds a `std::string` from a null `getenv("abs_top_srcdir")` | Done (`015a3487`) | F0 (step 9's table) | No (test) | S | Still at `expandvars_test.cc:13`; `REFRACTOR_SKIP_UNLESS` is the pattern |
 | 21 | Component `clone()` gives wrong copies (maps twice, drops members) | Delete | F1 step 2b (DR1) | No | in F1 | Plan's 2b list has DR1 and its steps |
 | 27 | Unit label of thermal and Chapman RT results is `sr^-1` | Phase, with a question | FD4 (Q38) | Yes (labels; Chapman's result refused by `SolarModel` if relabelled) | L | Strict xfail `thermal_rt_test.py:108`. Questions 15a/b |
 | 28 | Two creators set attributes C++ never sees | Phase | F5 step 5a (DR7) | No | S | Still there, lines moved: `creator/forward_model.py:504`, `creator/cloud.py:109` |
@@ -33,7 +33,7 @@ Fix now is about two days in all.
 | 30 | `TemperatureLevel` cache not invalidated by a pressure change | Phase | FD3 item 2 ("looked at") | Yes if fixed (only when pressure changes alone) | M | Expected failure `temperature_level/pressure_changed_alone` (2) |
 | 32 | `copy.copy`/`deepcopy` of `AutoDerivativeDouble` (rest of the row) | Phase | F5 step 5a (DR31) | No | S | The spectral `copy()` half fixed in `9ea7c77c` |
 | 33 | `None` for a pointer argument crashes | Phase | F5 step 5 (DR32) | No | L | 20 subprocess tests in `none_argument_test.py` pin the crash |
-| 35 | Three C++ cases that checked nothing | Close (fixed) | done in FT4 `6f24c7fa` | No | none | Row not updated: `fp_logger_test.cc` and `absco_aer_test.cc` (`read_o2`, `full_wn_range`) now check values, with `Origin: plan FT4, bug 35`. The driver `serialization` cases check through `run_test` |
+| 35 | Three C++ cases that checked nothing | Done (row closed, `67383145`) | done in FT4 `6f24c7fa` | No | none | Row not updated: `fp_logger_test.cc` and `absco_aer_test.cc` (`read_o2`, `full_wn_range`) now check values, with `Origin: plan FT4, bug 35`. The driver `serialization` cases check through `run_test` |
 | 37 | Fluorescence fixture: a Python `SpectrumEffectNone` C++ can't load | Phase | F5 step 5 (DR32, ruled 2026-12-08) | No | S | Fixture script writes null pointers meanwhile; strict xfail `factory_creator_forward_model_test.py:137` |
 | 55 | `ConfigurationCreator` captures no solver for the example configurations | Question | (a)/(b)/(c), see question 1 | (a) changes the example configurations' runs | S to L | Strict xfail `executor_retrieval_test.py:130` |
 | 56 | `state_used` aborts on an unattached `GroundImpBase`/`ObservationSvImpBase` | Delete | F1 step 2b (DR5) | No | in F1 | Subprocess crash test in `swig_smoke_test.py:295` goes with it |
@@ -55,12 +55,12 @@ Fix now is about two days in all.
 | 88 | `deepcopy`/pickle of a Python `SpectralWindowRange` subclass loses the subclass | Phase | F5 step 4 (DR10 trampolines) | No | S | Strict xfail `downstream_contract_test.py:460` |
 | 89 | Protected `apply_raman_effect` aborts on a non-director | Phase | F5 | No | S | Subprocess crash test |
 | 90 | `cache_valid_flag` on a plain `CacheInvalidatedObserver` aborts | Phase | F5 | No | S | Subprocess crash test |
-| 96 | A LIDORT failure's exception has the location, not the reason | Fix now | F0; the hand edit carried into the template at F1 step 2a | No (message text) | S to M | One line at `lidort_interface_masters.h:1699-1706` (stream `status()` into the message, not only to stderr), and the VLIDORT twin. Hand edits before 2a are allowed: 2a carries them back. Makes the answer to question 4 (bug 97) cheap |
+| 96 | A LIDORT failure's exception has the location, not the reason | Done (`483f07b4`) | F0; the hand edit carried into the template at F1 step 2a | No (message text) | S to M | One line at `lidort_interface_masters.h:1699-1706` (stream `status()` into the message, not only to stderr), and the VLIDORT twin. Hand edits before 2a are allowed: 2a carries them back. Makes the answer to question 4 (bug 97) cheap |
 | 97 | `LidortRt` accepts fewer moments than twice the streams | Question | question 4 | No | S to M | refractor-muses relies on it (`refractor_fm_object_creator.py`) |
 | 104 | `SQLiteShelf.__del__` after a failed constructor | Delete | F5 step 8 (DR36: sqlite dropped), not "F1 step 2b" | No | in F5 | Row's owner is wrong: the plan drops sqlite in F5 step 8 |
 | 106 | `SubStateVectorArray<InstrumentCorrection>` director lacks `%sub_state_virtual_func` | Phase | F5 step 4 (DR10) | No | S | Strict xfails (director scenario) |
-| 107 | `vmr_grid` not declared in `absorber_vmr_imp_base.i` (`RecursionError`) | Fix now | F0 | No | S | One `.i` line. refractor-muses subclasses this base, and F5's converter reads the `.i` files, so the fix carries. Strict xfail in `swig_director_test.py` |
-| 108 | `ils_grating.i` declares a `double` half-width constructor the header lacks | Fix now | F0 | No | S | Delete `ils_grating.i:19-21`; strict xfail `swig_director_test.py:1517` becomes a `TypeError` test. Same reason as 107 |
+| 107 | `vmr_grid` not declared in `absorber_vmr_imp_base.i` (`RecursionError`) | Done (`66127b7a`) | F0 | No | S | One `.i` line. refractor-muses subclasses this base, and F5's converter reads the `.i` files, so the fix carries. Strict xfail in `swig_director_test.py` |
+| 108 | `ils_grating.i` declares a `double` half-width constructor the header lacks | Done (`56897e35`) | F0 | No | S | Delete `ils_grating.i:19-21`; strict xfail `swig_director_test.py:1517` becomes a `TypeError` test. Same reason as 107 |
 | 109 | `Observer<Instrument/Ils/SampleGrid>` not directors | Phase | F5 step 4 (DR10's list) | No | S | Strict xfails `observer_test.py:567` |
 | 110 | `observation.i` lacks `%fp_director_serialization` | Phase | F5 step 8 | No | S | Strict xfails (pickle) |
 | 124 | `nonuniform_lsi_rt` asks for more than LSI gives | Question | question 5 | No (test only) | S once ruled | Fails when `L2_FP_REALLY_LONG_CHECK` is set; its skip reason doesn't name the bug |
@@ -69,12 +69,12 @@ Fix now is about two days in all.
 | 165 | Jacobian widths can mix (JPL #63) | Phase | FD1 (its #63 test, ruled 2026-12-08) | Maybe | M | |
 | 166 | `Skip_jacobian` reaches only the RT (JPL #83) | Phase | FD4 (ruled 2026-12-08, plan FD4 "Also for FD4") | No (cost only) | M | Row's status still says "a question for the maintainer": stale |
 | 167 | `Time::time_pgs` may be off by the leap seconds | Phase | FB (item on `time_pgs`'s offset) | Yes if wrong | M | |
-| 176 | `lua_test.py::test_config` surface pressure 102911.6, expected 96716.6249 | Fix now | F0 | No (test value, if stale) | M | Needs the `debug-lua` build. Do with the build's two other failures: `test_callback` (bug 175, fixed but not run there) and `swig_smoke_test.py::test_every_class_accounted_for` (no row: its `NOT_IN_MODULE` lists the five Lua classes as "not built", so in a Lua build they are stale) |
+| 176 | `lua_test.py::test_config` surface pressure 102911.6, expected 96716.6249 | Done (`7ea58c56`) | F0 | No (test value, if stale) | M | Needs the `debug-lua` build. Do with the build's two other failures: `test_callback` (bug 175, fixed but not run there) and `swig_smoke_test.py::test_every_class_accounted_for` (no row: its `NOT_IN_MODULE` lists the five Lua classes as "not built", so in a Lua build they are stale) |
 | 184 | ~20 classes under a serialized interface have no serialization | Question | question 7 | No | S each | |
 | 189 | `ChapmanBoaRT` round trip gains 3 null cache observers per trip | Question | question 8 | Options change the archive format | M | Expected failure `serialize_all/round_trip_chapman_boa_rt` (1) |
 | 190 | Ten more `clone()`s that map twice or drop the mapping | Delete | F1 step 2b (DR1, with 21) | No | in F1 | |
-| 191 | `DispersionPolynomial`: a constructor ignores its mapping; the output accessors use the retrieval view | Fix now (the constructor); question (the accessors) | F0; question 11 | Constructor: only for a caller passing a mapping (none found) | S | `dispersion_polynomial.cc:62` `UNUSED(Mapping)`, `init(Coeff)` confirmed. The creator (`creator/instrument.py:97`) uses the `ArrayWithUnit` constructor, which honours it |
-| 192 | `GroundPiecewise` loops by the retrieval size | Fix now | F0 | No for today's configurations | S | `ground_piecewise.cc:71` confirmed: loop over `mapped_state_coeff.rows()` and check it against `spectral_points_`; test with an `AtIndexes` mapping |
+| 191 | `DispersionPolynomial`: a constructor ignores its mapping; the output accessors use the retrieval view | Done (the constructor, `2f88b61e`); question (the accessors) | F0; question 11 | Constructor: only for a caller passing a mapping (none found) | S | `dispersion_polynomial.cc:62` `UNUSED(Mapping)`, `init(Coeff)` confirmed. The creator (`creator/instrument.py:97`) uses the `ArrayWithUnit` constructor, which honours it |
+| 192 | `GroundPiecewise` loops by the retrieval size | Done (`7a996827`) | F0 | No for today's configurations | S | `ground_piecewise.cc:71` confirmed: loop over `mapped_state_coeff.rows()` and check it against `spectral_points_`; test with an `AtIndexes` mapping |
 | 193 | VLIDORT b2 sign for nstokes 4 may be wrong | Question | question 16 | Yes if wrong (V and U for aerosols, nstokes 4) | M | Read only |
 
 ### Bugs found with no row (proposed new rows)
@@ -83,13 +83,13 @@ From batch 1's question 3 (ruff F821), each still in the tree today:
 
 | Where | What | Proposed outcome |
 |---|---|---|
-| `config/muses_simulation.py:227` | `atmosphere_column` undefined (`NameError`) | Delete, F1 step 2b (DR8 removes the file) |
-| `muses_osp.py:456` | `cbase_dir` undefined in an error message | Delete, F1 step 2b (DR8) |
-| `plot.py:41` | `uncert` undefined (`show_residual=True`) | Delete, F1 step 2b (DR7 removes `plot.py`) |
-| `swig_shelve.py:44,52` | `buffer`, a Python 2 branch of the sqlite code | Delete, F5 step 8 (sqlite dropped) |
-| `director/oss_forward_model.py:13` | first `__init__` replaced by the second, dead | Fix now (S), or with F0 step 2a's OSS work |
-| `factory/param.py:7` | `ParamError` derives from `BaseException` | Question 3 |
-| `swig_smoke_test.py::test_every_class_accounted_for` | fails in a Lua build (row 176 above) | Fix now, with 176 |
+| `config/muses_simulation.py:227` | `atmosphere_column` undefined (`NameError`) | Delete, F1 step 2b (DR8 removes the file); row 200 |
+| `muses_osp.py:456` | `cbase_dir` undefined in an error message | Done (row 198, `adebaea3`); the file still goes at F1 step 2b (DR8) |
+| `plot.py:41` | `uncert` undefined (`show_residual=True`) | Done (row 199, `1a98d3a4`); the file still goes at F1 step 2b (DR7) |
+| `swig_shelve.py:44,52` | `buffer`, a Python 2 branch of the sqlite code | Delete, F5 step 8 (sqlite dropped); row 201 |
+| `director/oss_forward_model.py:13` | first `__init__` replaced by the second, dead | Done (row 196, `3711a1fa`) |
+| `factory/param.py:7` | `ParamError` derives from `BaseException` | Question 3; row 202 |
+| `swig_smoke_test.py::test_every_class_accounted_for` | fails in a Lua build (row 176 above) | Done (row 197, `14211ad0`) |
 
 ### Row statuses or owners that are stale
 
@@ -98,6 +98,10 @@ From batch 1's question 3 (ruff F821), each still in the tree today:
 step 9's owner table gives 4, 5 and 13 to step 9, which didn't do them (hence fix now). F5 names few rows
 explicitly (25, 26, 28, 32, 33, 34); its acceptance (step 11) would be easier to check against a list of the F5
 rows (57, 58, 65, 68 to 74, 76, 88 to 90, 106, 109, 110), as geocal's Phase 6 step 7 had.
+
+**Done 2026-12-10 (F0 step 9a, the fix-now rows):** the rows marked "Done" above, and the factual cleanups: row 35
+closed, the owners of 66, 84, 104, 166 corrected (`67383145`); the comments and reasons below that named a stale
+state, and `xfail_strict = true` (`f3c02cbb`). The progress log's "F0 step 9a, the fix-now rows" has the detail.
 
 ## Strict xfails and expected failures
 

@@ -11,7 +11,7 @@ import refractor.framework as rf
 def test_missing_osp_directories_are_reported(tmp_path):
     osp = rf.SpeciesOSP("O3", str(tmp_path), 0.0, 0.0, dt.datetime(2020, 1, 1))
     with pytest.raises(Exception, match=r"Covariance/Covariance base directory does not exist: .* for species: O3") as e:
-        osp.covariance_filename
+        _ = osp.covariance_filename
     assert type(e.value) is Exception
     with pytest.raises(Exception, match=r"No climatology species directory found: .*Climatology/O3 for species: O3"):
-        osp.climatology_base_dir
+        _ = osp.climatology_base_dir

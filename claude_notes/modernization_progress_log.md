@@ -2349,3 +2349,74 @@ the bug. All fixes are backport candidates (the same code on `maintain_1.12`).
   `swig_smoke_test.py::test_every_class_accounted_for` (no row yet); `test_callback` passes since bug 175.
 - Batch 1's full `pytest -n 11` ran frenchpeas out of memory (AGENTS.md now says so).
 
+
+## 2026-12-10: F0 step 9a, the fix-now rows
+
+The triage's (`bug_triage_2026-12.md`) fix-now rows 4, 5, 13, 96, 107, 108, 176, 191 (the constructor), 192, the
+dead `OSSForwardModel.__init__` (new row 196) and the Lua build's smoke-test failure (new row 197), and its factual
+cleanups. One commit per bug; each test failed first (how, in its row). The rows' commit column says "F0 step 9a";
+the hashes are below.
+
+- **4** (`57a9d692`): `solar_pts` returns a status in place of its three `stop`s; the C++ throws with the file and
+  the reason, and refuses fewer than 2 points. The test runs each bad line list in a child process (`fork`): before
+  the fix the child exited 0 after the Fortran's message, or on a Fortran runtime error, or a Blitz assertion. The
+  disabled `basic` case deleted (`absorption_real_path` has the real file). Left: a malformed record inside a
+  well-sized file still ends in a Fortran runtime error (`posnall`, the main `read`).
+- **5** (`73dc66a9`): a test bug, twice: the timing case's spectrum had a W-based unit while the configuration
+  retrieves in `ph / s / m^2 / micron sr^-1`, and a fixed Jacobian width of 114. Runs in about 50 s (Debug).
+- **13** (`015a3487`): the case sets its own variables. It could not fail under `test_all` as run today (the
+  global fixture sets `abs_top_srcdir`); shown failing by unsetting it in the process.
+- **96** (`483f07b4`): the six `run()` of the LIDORT and VLIDORT masters put the status into the exception (no
+  more stderr). **A hand edit of generated files**, recorded in plan §6.6's table: F1 step 2a carries it into
+  `templates/lidort_masters.h` and `templates/vlidort_masters.h`. Tested for all six masters. 2stream already did
+  this. Found beside it: the BRDF supplement masters never read their status (new row 203, open).
+- **107** (`66127b7a`): `absorber_vmr_imp_base.i` declares `vmr_grid`; the scenario's strict xfail gone, a test
+  overrides `vmr_grid`. Sibling scan (every director class against the virtuals of its header chain, a script
+  run once, not committed): leads of the same kind in `TemperatureImpBase`, `PressureImpBase`, `Absco`,
+  `Observation`, `StandardForwardModel`, `RadiativeTransferImpBase`, `Level1bSampleCoefficient` (row 107 lists
+  the names); not run (question 2).
+- **108** (`56897e35`): the `double` constructor gone from `ils_grating.i`; a number is a `TypeError`.
+  refractor-muses' one call passes a `DoubleWithUnit`.
+- **176** (`7ea58c56`): a stale expected value since `7bad7fc5` (2017): the test Lua configuration's surface
+  pressure is the example met file's, 102911.609375; 96716.6249 was the old OCO-2 test configuration's.
+- **197** (`14211ad0`): the Lua (and OSS) classes are "not built" only when they aren't; otherwise
+  `NOT_SMOKE_TESTED`. `lua_test.py` and `swig_smoke_test.py` pass in `debug-lua` (1257 passed, 2 xfailed, with
+  `lua_callback_test.py`; `test_callback`, bug 175, passes).
+- **191** (`2f88b61e`): the `Unit` constructor passes its mapping; `print` ends with the mapped array's last
+  element. No other constructor drops its mapping. The accessors stay question 11 of the triage.
+- **192** (`7a996827`): `GroundPiecewise` loops over the mapped values and refuses a mapping of the wrong size;
+  tested for both piecewise classes. No other ground class pairs by the retrieval size.
+- **196** (`3711a1fa`): the dead `__init__` deleted; an `ast` test that each class defines a method once.
+- **198, 199** (`adebaea3`, `1a98d3a4`): batch 1's ruff findings that were one-line: `cbase_dir` (and the
+  climatology message's missing species), `uncert`. The files still go at F1 step 2b (DR7, DR8).
+- **Cleanups** (`67383145`, `f3c02cbb`): row 35 closed (FT4, `6f24c7fa`); the owners of 66, 84 (F1 step 2a),
+  104 (F5 step 8), 166 (FD4); new rows 200 (`muses_simulation.py`'s `atmosphere_column`: also a wrong argument
+  count, not one line; DR8 deletes it), 201 (`swig_shelve.py`'s `buffer`, dead; F5 step 8), 202 (`ParamError`,
+  question), 203 (BRDF status); the comments of `derivative_all/l_rad_rt` (the ruling, JPL #131) and
+  `temperature_level/pressure_changed_alone` (FD3); `nonuniform_lsi_rt`'s skip reason says it fails when run
+  (bug 124; the expected skips files follow); `downstream_contract_test`'s xfail names DR33 and F5 step 5a;
+  `xfail_strict = true` in `pytest.ini` (no xfail passed in the full runs below).
+- Not done, as asked: the triage's "accept" and "delete" outcomes; row 87's and 156's status ("accepted") is the
+  maintainer's to set.
+
+**Expected-value files and golden archives:** unchanged. The one expected value changed is `lua_test.py`'s, which
+recorded the bug (176).
+
+**refractor-muses would notice:** a LIDORT/VLIDORT failure's message is longer and nothing goes to stderr;
+`IlsGrating(grid, fn, number)` is a `TypeError` (its call passes a `DoubleWithUnit`); its `AbsorberVmrImpBase`
+subclasses can now be reached through `vmr_grid`.
+
+**Results:** `check_all --no-style -j 11 debug` (incremental): build, install, warnings (0 new), `unit_test` (golden ok) ok; python 2572 passed, 125 skipped or xfailed (before: 2557 and 130). `check_all --no-style -j 11 release`: all ok, 2566 passed, 131 skipped or xfailed (before: 2551 and 136). `test_build.sh debug-lua`: build, `unit_test`, python ok: 2576 passed, 6 skipped, 115 xfailed, no failure (before: `test_config`, bug 176, and `test_every_class_accounted_for`, 197). `fluorescence_effect/timing` with `L2_FP_TIMING_CHECK` passes (Debug). No xfail passed under `xfail_strict`. ruff on the changed Python: nothing new (three findings of the new tests fixed in the last commit).
+
+**Questions for the maintainer:**
+1. **Bug 191's accessors** (the triage's question 11): `dispersion_offset()`/`dispersion_spacing()` and their
+   uncertainties give the retrieval view; the same kind of indexing in `GroundLambertian::albedo_covariance` and
+   `GroundEmissivityPolynomial`'s covariance (mapped offsets into the retrieval covariance). Report the full
+   polynomial (mapped values, covariance mapped through the Jacobian)?
+2. **Bug 107's siblings**: the director classes whose `.i` doesn't declare a computed virtual of their interface
+   (row 107 lists them). Probe and fix them now, or leave them to F5 step 4's trampolines?
+3. **Bug 203**: the BRDF supplement masters' status is never read. Check it in the template at F1 step 2a, or in
+   the drivers now (and is there an input framework gives that makes them fail)?
+4. **Bug 202** (`ParamError` derives from `BaseException`, the triage's question 3): intended, or `Exception`?
+5. **Bug 96's message** streams the whole status print (blank entries left out): about 15 lines plus the
+   backtrace. Shorter (the messages only), or as it is?

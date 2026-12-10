@@ -273,6 +273,7 @@ def test_oss_director_radiance_and_observers(oss_fm):
 def test_oss_forward_model_defines_each_method_once():
     import ast
     import inspect
+
     import refractor.framework.director.oss_forward_model as m
     tree = ast.parse(inspect.getsource(m))
     for cls in [n for n in tree.body if isinstance(n, ast.ClassDef)]:

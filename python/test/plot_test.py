@@ -3,9 +3,8 @@ import pytest
 
 matplotlib = pytest.importorskip("matplotlib")
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-
-import refractor.framework as rf  # noqa: E402
+import matplotlib.pyplot as plt
+import refractor.framework as rf
 
 
 # Origin: F0 step 9a, a new bug row (batch 1's ruff F821): with
