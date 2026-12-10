@@ -375,8 +375,10 @@ Array<double, 3> AbscoAer::read_double(double Wn_in) const
     return read_cache<double>()(wi - cache_double_lbound, Range::all(),
 	Range::all(), Range::all(), 0).transpose(secondDim, firstDim, thirdDim);
   Array<double, 3> r1;
-  if(wi+1 < cache_double_lbound ||
-     wi+1 >= cache_double_ubound)
+  // Line wi+1 may be in the next block of the cache: then keep a copy
+  // of line wi before the cache is reloaded.
+  if(wi+1 >= cache_double_lbound &&
+     wi+1 < cache_double_ubound)
     r1.reference(read_cache<double>()(wi - cache_double_lbound, Range::all(),
       Range::all(), Range::all(), 0).transpose(secondDim, firstDim, thirdDim));
   else {
@@ -413,8 +415,10 @@ Array<float, 3> AbscoAer::read_float(double Wn_in) const
     return read_cache<float>()(wi - cache_float_lbound, Range::all(),
        Range::all(), Range::all(), 0).transpose(secondDim, firstDim, thirdDim);
   Array<float, 3> r1;
-  if(wi+1 < cache_float_lbound ||
-     wi+1 >= cache_float_ubound)
+  // Line wi+1 may be in the next block of the cache: then keep a copy
+  // of line wi before the cache is reloaded.
+  if(wi+1 >= cache_float_lbound &&
+     wi+1 < cache_float_ubound)
     r1.reference(read_cache<float>()(wi - cache_float_lbound, Range::all(),
      Range::all(), Range::all(), 0).transpose(secondDim, firstDim, thirdDim));
   else {
@@ -451,8 +455,10 @@ Array<double, 4> AbscoAer::read_double_2b(double Wn_in) const
     return read_cache<double>()(wi - cache_double_lbound, Range::all(),
 	Range::all(), Range::all(), Range::all()).transpose(secondDim, firstDim, thirdDim, fourthDim);
   Array<double, 4> r1;
-  if(wi+1 < cache_double_lbound ||
-     wi+1 >= cache_double_ubound)
+  // Line wi+1 may be in the next block of the cache: then keep a copy
+  // of line wi before the cache is reloaded.
+  if(wi+1 >= cache_double_lbound &&
+     wi+1 < cache_double_ubound)
     r1.reference(read_cache<double>()(wi - cache_double_lbound, Range::all(),
        Range::all(), Range::all(), Range::all()).transpose(secondDim, firstDim, thirdDim, fourthDim));
   else {
@@ -479,8 +485,8 @@ Array<float, 4> AbscoAer::read_float_2b(double Wn_in) const
     wi = wn_index(Wn_in, f);
   else
     wi = wn_index(Wn_in);
-  if(wi < cache_double_lbound ||
-     wi >= cache_double_ubound)
+  if(wi < cache_float_lbound ||
+     wi >= cache_float_ubound)
     swap<float>(wi);
   // The Aer data is in temperature x pressure x broadner order. The
   // base class expects this to be pressure x temperature x broadner,
@@ -489,8 +495,10 @@ Array<float, 4> AbscoAer::read_float_2b(double Wn_in) const
     return read_cache<float>()(wi - cache_float_lbound, Range::all(),
 	Range::all(), Range::all(), Range::all()).transpose(secondDim, firstDim, thirdDim, fourthDim);
   Array<float, 4> r1;
-  if(wi+1 < cache_float_lbound ||
-     wi+1 >= cache_float_ubound)
+  // Line wi+1 may be in the next block of the cache: then keep a copy
+  // of line wi before the cache is reloaded.
+  if(wi+1 >= cache_float_lbound &&
+     wi+1 < cache_float_ubound)
     r1.reference(read_cache<float>()(wi - cache_float_lbound, Range::all(),
        Range::all(), Range::all(), Range::all()).transpose(secondDim, firstDim, thirdDim, fourthDim));
   else {

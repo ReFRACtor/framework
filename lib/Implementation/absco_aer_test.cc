@@ -1,4 +1,5 @@
 #include "absco_aer.h"
+#include "fe_disable_exception.h"
 #include "unit_test_support.h"
 #include "ifstream_cs.h"
 #include "spectral_bound.h"
@@ -214,8 +215,7 @@ BOOST_AUTO_TEST_CASE(read_o2)
 // table it read, CO2_04760-06300, isn't in the test data). Rewritten on
 // the H2O table (the CO2 one is all zero): every point of its wavenumber
 // grid gives a finite, positive cross section, and the
-// interpolation in wavenumber gives the same value as the grid point
-// (the last point left out: bug 118 reads past the cache there).
+// interpolation in wavenumber gives the same value as the grid point.
 BOOST_AUTO_TEST_CASE(full_wn_range)
 {
   AbscoAer a(absco_data_dir() + "/aer/H2O_06200-06201_v0.0_init.nc");
@@ -235,10 +235,8 @@ BOOST_AUTO_TEST_CASE(full_wn_range)
                         "point " << i << " (" << wn(i) << "): " << v);
     if(v > 0)
       ++npos;
-    if(i < wn.rows() - 1) {
-      double vi = ai.absorption_cross_section(wn(i), press, temp, broadener).value;
-      BOOST_CHECK_CLOSE(vi, v, 1e-8);
-    }
+    double vi = ai.absorption_cross_section(wn(i), press, temp, broadener).value;
+    BOOST_CHECK_CLOSE(vi, v, 1e-8);
   }
   BOOST_CHECK_EQUAL(npos, wn.rows());
 }
@@ -383,7 +381,7 @@ BOOST_AUTO_TEST_CASE(small_cache)
                                  big2.read_double_2b(wn)));
   }
   // Interpolating in wavenumber, between lines in the same cache block
-  // (the case at the end of a block is bug 118, below).
+  // (across blocks: interpolate_across_cache_blocks).
   big.interpolation_type(AbscoAer::INTERPOLATE_WN);
   small.interpolation_type(AbscoAer::INTERPOLATE_WN);
   big2.interpolation_type(AbscoAer::INTERPOLATE_WN);
@@ -400,20 +398,42 @@ BOOST_AUTO_TEST_CASE(small_cache)
   }
 }
 
-// bug 118: with INTERPOLATE_WN, read_double, read_float,
-// read_double_2b and read_float_2b test the wrong case before reading
-// line wi+1 (absco_aer.cc, "if(wi+1 < cache_..._lbound || wi+1 >=
-// cache_..._ubound)"): when wi+1 is outside the cache they take r1 without
-// a copy and don't reload, then read line wi+1 - lbound, one past the
-// cache; when it is inside they copy and reload for nothing. A
-// wavenumber between the last line of a cache block and the next reads
-// past the cache (with the default 5000 lines, between lines 4999 and
-// 5000 of a table): a Debug build aborts on a Blitz bounds check, an
-// optimized one reads outside the array. Left out here;
-// script/bug_hunt/absco_aer_interpolate_cache_probe.cc shows it. Also
-// read_float_2b tests the double cache's bounds
-// (cache_double_lbound/ubound) to decide whether to reload the float
-// cache, so a float two broadener table is reread on every call.
+// Origin: F0 step 9, bug 118. With INTERPOLATE_WN a wavenumber between
+// the last line of a cache block and the first of the next read one line
+// past the cache (a Debug build aborts on a Blitz bounds check). A cache
+// of 2 lines puts a block end after every odd line.
+BOOST_AUTO_TEST_CASE(interpolate_across_cache_blocks)
+{
+  AbscoAer big(aer_file(absco_data_dir(), "H2O"));
+  AbscoAer small(aer_file(absco_data_dir(), "H2O"), 1.0, 2,
+                 AbscoAer::INTERPOLATE_WN);
+  AbscoAer big2(aer_file(absco_data_dir(), "O2"));
+  AbscoAer small2(aer_file(absco_data_dir(), "O2"), 1.0, 2,
+                  AbscoAer::INTERPOLATE_WN);
+  Array<double, 1> g = big.wavenumber_grid();
+  Array<double, 1> g2 = big2.wavenumber_grid();
+  for(int wi : {1, 3, 0, 9, 5}) {
+    BOOST_TEST_CONTEXT("line " << wi) {
+      double wn = 0.3 * g(wi) + 0.7 * g(wi + 1);
+      Array<double, 3> e(0.3 * big.read_double(g(wi)) +
+                         0.7 * big.read_double(g(wi + 1)));
+      // f comes from the wavenumber: equal to rounding, not exactly 0.7
+      BOOST_CHECK(same_table(small.read_double(wn), e, 1e-10));
+      double wn2 = 0.3 * g2(wi) + 0.7 * g2(wi + 1);
+      Array<double, 4> e2(0.3 * big2.read_double_2b(g2(wi)) +
+                          0.7 * big2.read_double_2b(g2(wi + 1)));
+      BOOST_CHECK(same_table(small2.read_double_2b(wn2), e2, 1e-10));
+      // The tables are double: HDF5 converting them to float raises
+      // floating point exceptions (their NaN and out of range values),
+      // which the test traps.
+      FeDisableException disable_fp;
+      Array<double, 3> rf(cast<double>(small.read_float(wn)));
+      BOOST_CHECK(same_table(rf, e, 1e-6));
+      Array<double, 4> rf2(cast<double>(small2.read_float_2b(wn2)));
+      BOOST_CHECK(same_table(rf2, e2, 1e-6));
+    }
+  }
+}
 
 BOOST_AUTO_TEST_CASE(spectral_bound_scale)
 {

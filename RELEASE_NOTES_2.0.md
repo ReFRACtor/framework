@@ -98,6 +98,9 @@ from the plan's table when the bindings change.
 * `LRadRt` and `LRadDriver` with one Stokes element (e.g. wrapping a scalar RT) on a Cox-Munk or land BRDF surface:
   the first order wrote one element past its arrays (a bounds error in a Debug build, memory overwritten in an
   optimized one). Any result that depended on the overwritten memory may change.
+* `AbscoAer` with `INTERPOLATE_WN`: a wavenumber between the last line of a cache block and the next (every 5000
+  lines with the default cache) read one line past the cache (a Debug build aborted; an optimized one used whatever
+  was there). It now interpolates between the right lines.
 
 ## Porting refractor-muses
 
