@@ -203,7 +203,9 @@ BOOST_AUTO_TEST_CASE(twostream_l_master)
 
   do_solar_sources          = true;
   do_shadow_effect          = true;
-  lambertian_kernel_flag(0) = false;
+  // Every element is copied to 2stream, the unused ones too (F0 step 9,
+  // bug 9: they were left uninitialized)
+  lambertian_kernel_flag    = false;
   do_kernel_factor_wfs      = false;
   do_kernel_params_wfs      = false;
   do_kernel_params_wfs(0,0) = true;
