@@ -1,5 +1,6 @@
 #include "ground_piecewise.h"
 #include "fp_serialize_support.h"
+#include "fp_exception.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -65,11 +66,21 @@ const AutoDerivative<double> GroundPiecewise::value_at_point(const DoubleWithUni
 
 void GroundPiecewise::update_sub_state_hook()
 {
+  // The spectral points pair with the mapped coefficients, which a
+  // mapping (StateMappingAtIndexes, a basis matrix) may make a different
+  // size from the retrieved ones.
   ArrayAd<double, 1> mapped_state_coeff = mapping->mapped_state(coeff);
+  if(mapped_state_coeff.rows() != spectral_points_.rows()) {
+    Exception e;
+    e << "GroundPiecewise has " << spectral_points_.rows()
+      << " spectral points but the mapping gives "
+      << mapped_state_coeff.rows() << " values";
+    throw e;
+  }
 
   std::vector<AutoDerivative<double> > points_list;
   std::vector<AutoDerivative<double> > coeff_list;
-  for(int idx = 0; idx < coefficient().rows(); idx++) {
+  for(int idx = 0; idx < mapped_state_coeff.rows(); idx++) {
     points_list.push_back(spectral_points_.value(idx));
     coeff_list.push_back(mapped_state_coeff(idx));
   }

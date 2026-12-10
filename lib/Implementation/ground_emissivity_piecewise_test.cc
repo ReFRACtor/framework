@@ -2,6 +2,7 @@
 #include "unit_test_support.h"
 #include <sstream>
 #include "state_vector.h"
+#include "state_mapping_at_indexes.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -59,6 +60,23 @@ BOOST_AUTO_TEST_CASE(names_and_update)
     std::ostringstream os;
     os << g;
     BOOST_CHECK(!os.str().empty());
+}
+
+// Origin: F0 step 9a, bug 192 (GroundPiecewise, shared with
+// GroundLambertianPiecewise): the interpolation uses every spectral
+// point when the mapping retrieves fewer values than there are points.
+BOOST_AUTO_TEST_CASE(mapping_changes_size)
+{
+    Array<double, 1> wn(3), v(3);
+    wn = 1000, 1100, 1200;
+    v = 0.9, 0.8, 0.6;
+    Array<bool, 1> flag(3);
+    flag = false, true, true;
+    GroundEmissivityPiecewise g(ArrayWithUnit<double, 1>(wn, units::inv_cm), v,
+                                boost::make_shared<StateMappingAtIndexes>(flag));
+    BOOST_CHECK_EQUAL(g.coefficient().rows(), 2);
+    BOOST_CHECK_CLOSE(g.value_at_point(DoubleWithUnit(1050, units::inv_cm)).value(), 0.85, 1e-10);
+    BOOST_CHECK_CLOSE(g.value_at_point(DoubleWithUnit(1150, units::inv_cm)).value(), 0.7, 1e-10);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

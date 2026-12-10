@@ -202,6 +202,11 @@ from the plan's table when the bindings change.
   it now uses the one given, as the other two constructors did. No caller in framework passes one. `print` of a
   `DispersionPolynomial` whose mapping retrieves fewer coefficients than the polynomial has showed a wrong last
   coefficient.
+* `GroundLambertianPiecewise` and `GroundEmissivityPiecewise` with a state mapping that retrieves fewer values than
+  there are spectral points (`StateMappingAtIndexes`) interpolated over the first points only (as many as were
+  retrieved), with the wrong values; they now interpolate over every point. A mapping that gives a number of values
+  other than the number of points raises a `RuntimeError` (it read past an array). No configuration in framework
+  uses such a mapping.
 
 ## Porting refractor-muses
 
