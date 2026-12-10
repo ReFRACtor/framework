@@ -187,19 +187,19 @@ def test_oss_director_setup_grid(oss_fm):
         assert oss_fm.spectral_domain(i).data.shape[0] > 0
 
 
-# Origin: plan FT5 (A17). bug 54: oss_forward_model.py
+# Origin: plan FT5 (A17). F0 step 9, bug 54: oss_forward_model.py
 # spectral_domain, radiance and apply_spectrum_corrections test
 # "if not self.oss_spectral_grid" to raise "setup_grid needs to be called",
-# but the attribute is only made in setup_grid, so before it they raise
+# but the attribute was only made in setup_grid, so before it they raised
 # AttributeError.
-@pytest.mark.xfail(strict=True, raises=AttributeError,
-                   reason="bug 54: OSSForwardModel checks an "
-                   "attribute that setup_grid has not made yet")
-@pytest.mark.parametrize("call", ["spectral_domain", "radiance"])
+@pytest.mark.parametrize("call,args", [
+    ("spectral_domain", (0,)), ("radiance", (0,)),
+    ("apply_spectrum_corrections", (None, 0))])
 @require_serialize
-def test_oss_director_needs_setup_grid(oss_fm, call):
-    with pytest.raises(RuntimeError, match="setup_grid needs to be called"):
-        getattr(oss_fm, call)(0)
+def test_oss_director_needs_setup_grid(oss_fm, call, args):
+    assert oss_fm.oss_spectral_grid is None
+    with pytest.raises(RuntimeError, match=f"setup_grid needs to be called before calling {call}"):
+        getattr(oss_fm, call)(*args)
 
 
 # Origin: plan FT5 (A17): the sensor index is checked
