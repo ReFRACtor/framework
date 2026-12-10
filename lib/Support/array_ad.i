@@ -80,16 +80,16 @@ public:
 %pythoncode %{
 def __array__(self):
     if(DIM == 1):
-        res = np.empty([self.rows], np.object)
+        res = np.empty([self.rows], object)
         for i1 in range(self.rows):
             res[i1] = self[i1]
     elif(DIM ==2):
-        res = np.empty([self.rows, self.cols], np.object)
+        res = np.empty([self.rows, self.cols], object)
         for i1 in range(self.rows):
             for i2 in range(self.cols):
                 res[i1,i2] = self[i1, i2]
     elif(DIM ==3):
-        res = np.empty([self.rows, self.cols, self.depth], np.object)
+        res = np.empty([self.rows, self.cols, self.depth], object)
         for i1 in range(self.rows):
             for i2 in range(self.cols):
                 for i3 in range(self.depth):

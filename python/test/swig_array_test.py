@@ -378,16 +378,14 @@ def test_array_ad_jacobian_of_the_wrong_shape_is_rejected():
     assert a.number_variable == 2
 
 
-# bug 67: ArrayAd.__array__ uses np.object, removed from numpy
-# (array_ad.i:81 and following), so np.asarray(a) is an AttributeError and
-# not the object array of AutoDerivative that it should be.
-# Origin: plan FT3(g)
-@pytest.mark.xfail(strict=True, reason="bug 67: np.asarray(ArrayAd) fails, np.object no longer exists")
+# np.asarray(a) is the object array of AutoDerivative.
+# Origin: plan FT3(g), F0 step 9, bug 67
 @pytest.mark.parametrize("dim", [1, 2, 3])
 def test_array_ad_as_numpy_object_array(dim):
     a = AD[dim](np.arange(2.0 ** dim).reshape((2,) * dim), np.ones((2,) * dim + (1,)))
     arr = np.asarray(a)
     assert arr.dtype == object and arr.shape == (2,) * dim
+    assert arr.flat[-1].value == 2.0 ** dim - 1
 
 
 # Origin: plan FT3(g)
