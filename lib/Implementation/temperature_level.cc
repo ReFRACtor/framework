@@ -37,7 +37,12 @@ TemperatureLevel::TemperatureLevel(const blitz::Array<double, 1> Temp,
 
 void TemperatureLevel::calc_temperature_grid() const
 {
-  blitz::Array<double, 1> press_profile( pressure_profile() );
+  // The temperatures are at the pressure levels, which move with the
+  // state (e.g. the surface pressure): the interpolation's pressures carry
+  // their derivatives, so a level's temperature doesn't depend on where
+  // the level is.
+  ArrayAd<double, 1> press_profile
+    (press->pressure_grid(Pressure::NATIVE_ORDER).value);
   ArrayAd<double, 1> mapped_state_coeff = mapping->mapped_state(coeff);
 
   if (press_profile.rows() != mapped_state_coeff.rows()) {

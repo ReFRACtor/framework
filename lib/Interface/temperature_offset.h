@@ -44,6 +44,16 @@ public:
   }
 protected:
   void calc_temperature_grid() const;
+
+  //-----------------------------------------------------------------------
+  /// The pressures of temperature_profile(), with their derivatives
+  /// with respect to the state. The default has none: the levels don't
+  /// move with the state (e.g. a meteorology file's levels). A class
+  /// whose levels are the pressure grid's overrides this, so the
+  /// temperature of a level keeps its value when the levels move.
+  //-----------------------------------------------------------------------
+  virtual ArrayAd<double, 1> pressure_profile_ad() const
+  { return ArrayAd<double, 1>(pressure_profile()); }
   TemperatureOffset() {}
 private:
   friend class boost::serialization::access;

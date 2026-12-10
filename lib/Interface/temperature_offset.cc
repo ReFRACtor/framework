@@ -41,7 +41,7 @@ TemperatureOffset::TemperatureOffset(const boost::shared_ptr<Pressure>& Press,
 void TemperatureOffset::calc_temperature_grid() const
 {
   blitz::Array<double, 1> temp_profile( temperature_profile() );
-  blitz::Array<double, 1> press_profile( pressure_profile() );
+  ArrayAd<double, 1> press_profile( pressure_profile_ad() );
 
   std::vector<AutoDerivative<double> > plist;
   std::vector<AutoDerivative<double> > tlist;

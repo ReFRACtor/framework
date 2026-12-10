@@ -88,6 +88,10 @@ from the plan's table when the bindings change.
   sensor right after another at the same wavenumber, they returned the first sensor's values (and an RT using
   them, e.g. `LidortRt`, was off by about 4e-8 relative in the test configuration). Only configurations whose bands
   share wavenumbers can see a difference. `AtmosphereLegacy.column_optical_depth` the same, when its cache is set.
+* `TemperatureLevel` and `TemperatureLevelOffset`: the Jacobian of the temperature with respect to the surface
+  pressure (and anything else that moves the pressure levels) was wrong: each level's temperature had a derivative
+  of the profile's slope times the level's movement, where its value doesn't change. Now 0, as the value. Only a
+  retrieval of the surface pressure together with one of these temperatures sees it.
 
 ## Porting refractor-muses
 

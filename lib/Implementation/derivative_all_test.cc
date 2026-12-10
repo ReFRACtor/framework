@@ -593,17 +593,12 @@ BOOST_AUTO_TEST_CASE(atmosphere_parts)
   });
 }
 
-// bug 85: TemperatureLevel and TemperatureLevelOffset interpolate
-// their temperatures from a table at the pressure levels taken without
-// their derivatives (pressure_profile(), temperature_level.h:45 and
-// temperature_level_offset.h:26, .value.value()), and evaluate it at
-// pressures that carry them. The value is the same at every surface
-// pressure (the table moves with the levels), the Jacobian isn't: the
-// temperature of each level gets a derivative with respect to the
-// surface pressure of slope * dp/dPs (1.02e-4 K/Pa at level 1 here)
-// where the finite difference gives 0. The 6 levels of each fail.
 // Origin: plan FT3(c)
-BOOST_AUTO_TEST_CASE(temperature_level, *boost::unit_test::expected_failures(12))
+// Origin: F0 step 9, bug 85. The temperature of each level got a
+// derivative with respect to the surface pressure (slope * dp/dPs,
+// 1.02e-4 K/Pa at level 1 here) where the finite difference gives 0: the
+// interpolation's pressures had no derivatives. 12 expected failures.
+BOOST_AUTO_TEST_CASE(temperature_level)
 {
   StateVector sv;
   auto p = hand_pressure();
@@ -616,7 +611,6 @@ BOOST_AUTO_TEST_CASE(temperature_level, *boost::unit_test::expected_failures(12)
       {"TemperatureLevel", [t, p] { return ad_temperature(*t, *p); }, 1e-6, 1e-8},
       {"TemperatureLevelOffset", [toff, p] { return ad_temperature(*toff, *p); },
        1e-6, 1e-8}});
-  check_expected_failures(12);
 }
 
 // Origin: plan FT3(c)
