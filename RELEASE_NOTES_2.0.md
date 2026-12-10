@@ -156,6 +156,8 @@ from the plan's table when the bindings change.
 * `IlsGrating(sample_grid, ils_function, half_width)` takes the half width as a `DoubleWithUnit` only; a plain number
   raises `TypeError`. The wrapper had a constructor for a number that the C++ class doesn't have: the number became
   a half width without a unit and `apply_ils` failed converting it.
+* `SpeciesOSP`: a missing covariance or constraint directory raises its message (it raised `NameError`), and a
+  missing climatology directory's message names the species.
 
 ## Changed results
 
