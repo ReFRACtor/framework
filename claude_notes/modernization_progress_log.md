@@ -1962,3 +1962,62 @@ any fix, each failing with the error the row names (the one listed for each bull
    derives from `BaseException`, so `except Exception` doesn't catch it (by design or not?).
 
 **Full python run** (Debug, `ninja python_test`, serial, after the last fix): 2476 passed, 10 skipped, 156 xfailed, none failed (the baseline 2442 passed, plus the 32 cases of the strict xfails fixed here and the new tests). ruff on the changed files: no new finding. A first try with `pytest -n 11` ran the machine out of memory (11 workers of 2 to 3.5 GB resident each, 51 GB of swap, workers in I/O wait for 15 minutes) and was killed; run alone, the batch's new and changed tests stay under 230 MB, and the largest file, `factory_creator_test.py`, peaks at 3.6 GB because it builds the eight example configurations, as before this batch. So `-n 11` on this 31 GB machine is at the edge whatever the batch; the serial run kept swap flat.
+
+## 2026-12-10: F0 step 9, batch 2 (serialization)
+
+A sub-agent (opus) on build `build-debug` (`pixi-env-debug`). Bug rows 60 to 64, 77, 81, 82, 93 to 95, 177, 178 and the
+plan's serialization rows of step 9's table (new rows 182, 183, 185 to 188; 184 and 189 are open rows found on the
+way). One commit each (`fc7336ac` to `e42ec579`; the Blitz row and bug 177 share one, as the plan's Blitz row ties
+them), each row updated in its commit. Every test failed first, against the unfixed install or a test build without
+the fix; how is in each row. Port sources: geocal's Phase 0 step 9 commits (`84414fa0e`, `6ad2566d5`/`fbfdf5bca`,
+`9132d908a`, `a89754093`, `4dcd20a60`, `8980d3dc5`), which apply almost unchanged to framework's `swig_rules` (step
+10 made them the same `277b657` code), and the skeleton's `277b657` (S5) and `b3b9802` (P2).
+
+- **182** jsonpickle `keys=True` (`fc7336ac`). jsonpickle here does warn (`DeprecationWarning`, default changes in
+  5.0.0). The golden `pressure_sigma.json` is unchanged; a shelf in the old form still reads.
+- **178** the rational header's guard (`ccc4b23a`); **183** `serialize_shared_ptr.h` `#pragma once` (`6c275ea8`).
+  Sibling scan of every header: three test fixtures without a guard, fixed and tested the same way; no other
+  mismatched guard.
+- **93** archive writes (`5c96e422`): T2 (`CheckedSink`, `close()` after the archive) and R3.3's open check. Before:
+  the opens "succeeded", small archives on `/dev/full` "succeeded", large `.gz` ones hung until the test's 300 s
+  timeout. Tests: the FT7 strict xfails, 8 `/dev/full` cases in subprocesses, two C++ cases.
+- **60** `Time.__reduce__` reads `pgs_time` (`e7119844`). **61** `FdForwardModel` serialize (`24220045`). **62**
+  `SolarDopplerShiftDistanceVelocity` serialize and `%pickle_serialization` (`7bbb6d50`); the sibling scan found
+  about twenty more classes with no serialization under a serialized interface: **bug 184**, open.
+- **63** (`220700a2`): the row's claim was wrong, `TemperatureImpBaseCache` *is* a `GenericObject`; its
+  `serialize()` names `CalculationCache` as the base, which has no `serialize()` of its own, so no cast to
+  `GenericObject` was registered. Sibling `PressureImpBaseCache` (not exported to Python, bug 58: C++ test).
+- **64** (`0ca0f534`): `FmNLLSProblem`'s `.i` declared no base; it now derives from `NLLSProblem` in Python
+  (`%feature("notabstract")`). API change, release notes.
+- **77** (`daf226fb`), **82** (`18bb68c3`): the entries lose their `known_round_trip_bug`, so they get golden files:
+  three **new** golden files (`class/Return1Point_double_double`, `LinearInterpolate2Point_double_double`,
+  `StokesCoefficientFraction`), written with `REFRACTOR_GOLDEN_FILTER`; no existing golden file changed. **81**
+  (`80aeec92`) `split_member`; the two entries now have a value check.
+- **185** nested writes, F1.1 (`4c151a5a`): reproduced from Python first (a `GenericStateImpBase` subclass holding
+  a `PressureSigma`, written before a state vector and its observer: the observer link was lost in bin, xml and
+  string), then in C++ with a test-only nested writer; the two-thread test (no mutex now) passes.
+- **94** read errors (`fc030a0c`) and **95** shelve names (`6e509f39`): as the skeleton's R3.3 messages; a
+  `pathlib.Path` is now a shelve name. Release notes for both.
+- **186** S5 (`696c96a5`): latent in framework's classes, test-only classes in `observer_test.cc`. **188** R1.2
+  (`5ad6cf49`): the trial build found only `ChapmanBoaRT` (caches now `unique_ptr`, registered one by one) and the
+  SWIG setters of the two `cache` members (`%immutable`). No class needed a copy constructor of its own.
+- **187 and 177** Blitz (`25007226`): the skeleton's sample with `FP_` names and `fp_blitz_serialize_types.h`; all
+  golden archives byte for byte the same. The nonzero-base throw was **not** taken (question 1).
+- **189** (`e42ec579`): the `ChapmanBoaRT` expected failure is not the copies or the double registration (both
+  fixed, it is unchanged) but null entries of unserialized caches plus re-registration in `load()`; open.
+
+**Results** (Debug, `check_all --no-style`): build ok, `unit_test` ok (golden archives ok), python 2508 passed and
+150 skipped or xfailed (batch 1's 2476 passed and 166 skipped or xfailed: the 16 strict xfails fixed here now pass,
+and 16 new cases). Warnings (`check_all --clean --no-python`, 897 files): 0 new, one in the baseline gone; `unit_test` ok again. ruff on the changed Python: no finding new against the
+batch's start. Not done: the clang build the plan suggests after taking the Blitz file.
+
+**Questions for the maintainer:**
+1. **Nonzero-base Blitz arrays.** The skeleton (and geocal) throw when saving one, since the base isn't in the
+   archive. framework's golden `member/blitz_double_1d_base_3` is written today (base lost), so the throw would
+   change behavior and that golden entry; kept as today. Take the throw (and drop the entry)?
+2. **Bug 184**: which of the ~20 classes with no serialization under a serialized interface should be serializable
+   (`ApplyInstrumentUnits`, `SpectrallyResolvedNoise`, `Level1bAverage`, `Level1bScaleRadiance`, `IlsFastApply`,
+   `AerosolPropertyRhHdf`, `ChisqConvergence`, `RadiantDriver`, ... the NLLS test problems, the OSS classes)?
+3. **Bug 189**: serialize `ChapmanBoaRT`'s caches (its archive format changes), drop null entries when an
+   Observable is written (every archive with an unserialized observer changes), or accept?
+4. Bug 95 now accepts a `pathlib.Path` as a shelve name (it reached SWIG and failed before); keep?
