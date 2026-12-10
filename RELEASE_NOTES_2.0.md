@@ -69,6 +69,11 @@ from the plan's table when the bindings change.
   `weighted_jacobian_aug`, `a_posteriori_covariance`, `averaging_kernel`, `param_a_posteriori_uncertainty`) raise an
   exception (`RuntimeError` in Python) when called before the parameters are set, instead of aborting (Debug) or
   reading past an empty array.
+* State elements that take a `StateMapping` now give the physical value with any mapping, not the retrieval (state
+  vector) value: `CloudFractionFromState.cloud_fraction` (and its setter), `FluorescenceEffect`
+  (`fluorescence_at_reference`, `fluorescence_slope` and the effect), `GroundCoxmunk.windspeed` (and the surface
+  parameter given to the RT), `RamanSiorisEffect`'s scale factor, `Cloud3dEffect.offset` and `slope`. Results differ
+  only with a nonlinear mapping (e.g. `StateMappingLog`); with the default linear mapping they are the same.
 
 ## Porting refractor-muses
 

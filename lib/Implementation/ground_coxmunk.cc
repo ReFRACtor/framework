@@ -46,7 +46,7 @@ ArrayAd<double, 1> GroundCoxmunk::surface_parameter(double UNUSED(wn), int spec_
 
 const AutoDerivative<double> GroundCoxmunk::windspeed() const 
 { 
-    return coefficient()(0); 
+    return mapped_state()(0); 
 }
 
 double GroundCoxmunk::refractive_index(const int Spec_idx) const 

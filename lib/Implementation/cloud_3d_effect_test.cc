@@ -1,4 +1,5 @@
 #include "cloud_3d_effect.h"
+#include "state_mapping_log.h"
 #include "snapshot_test_support.h"
 #include "unit_test_support.h"
 #include "global_fixture.h"
@@ -51,6 +52,18 @@ BOOST_AUTO_TEST_CASE(apply)
     cloud_3d->apply_effect(spec, ignored);
 
     BOOST_CHECK_MATRIX_CLOSE(expt_vals, spec.spectral_range().data());
+}
+
+// Origin: F0 step 9, bug 122 (a sibling): offset() and slope() returned
+// the retrieval view (apply_effect used the mapped one): with
+// StateMappingLog, log(offset) and log(slope).
+BOOST_AUTO_TEST_CASE(log_mapping)
+{
+    Cloud3dEffect c(initial_offset, initial_slope, band_name,
+                    boost::make_shared<StateMappingLog>());
+    BOOST_CHECK_CLOSE(c.offset().value(), initial_offset, 1e-10);
+    BOOST_CHECK_CLOSE(c.slope().value(), initial_slope, 1e-10);
+    BOOST_CHECK_CLOSE(c.coefficient().value()(0), log(initial_offset), 1e-10);
 }
 
 // Origin: plan FT9 step 4c

@@ -11,6 +11,7 @@
 #include "ground_lambertian.h"
 #include "default_constant.h"
 #include "absorber_absco.h"
+#include "state_mapping_log.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -180,6 +181,35 @@ BOOST_AUTO_TEST_CASE(effect)
     raman.print(os);
     BOOST_CHECK(os.str().find("RamanSiorisEffect") != std::string::npos);
     BOOST_CHECK(check_snapshot("print", os.str()));
+
+    // Origin: F0 step 9, bug 122 (a sibling): apply_effect used the
+    // retrieval view of the scale factor; with StateMappingLog it scaled
+    // by log(scale factor), with a Jacobian with respect to the log. The
+    // effect must be the linear one's, and the Jacobian the linear one's
+    // times the scale factor (d s / d log(s) = s).
+    {
+      RamanSiorisEffect raman_log(padded_grid, scale_factor, channel_idx,
+                                  solar_zenith, observation_zenith,
+                                  relative_azimuth, atm_rayleigh, solar_model,
+                                  boost::make_shared<StateMappingLog>());
+      StateVector sv_log;
+      sv_log.add_observer(raman_log);
+      Array<double, 1> xl(num_jac);
+      xl = 0;
+      xl(0) = log(scale_factor);
+      sv_log.update_state(xl);
+      ArrayAd<double, 1> spec_range_log(sd.data().rows(), num_jac);
+      spec_range_log.value() = 1.0;
+      spec_range_log.jacobian() = 0.0;
+      Spectrum spec_log(sd, SpectralRange(spec_range_log, rad_units));
+      raman_log.apply_effect(spec_log, fm_spec_grid);
+      BOOST_CHECK_MATRIX_CLOSE_TOL(spec_log.spectral_range().data(),
+                                   applied_effect, 1e-10);
+      Array<double, 1> jlin(calc_jac(Range::all(), 0) * scale_factor);
+      Array<double, 1> jlog(spec_log.spectral_range().data_ad().jacobian()
+                            (Range::all(), 0));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(jlog, jlin, 1e-10);
+    }
 
     // Origin: plan FT9 step 4g
     // The Jacobian of the spectrum has the variables of the scale factor

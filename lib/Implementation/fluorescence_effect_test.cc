@@ -2,7 +2,6 @@
 #include <sstream>
 #include "snapshot_test_support.h"
 #include "unit_test_support.h"
-#include "expected_failure_support.h"
 #include "state_mapping_log.h"
 #include "state_mapping_linear.h"
 #include "serialized_configuration_fixture.h"
@@ -227,15 +226,12 @@ BOOST_AUTO_TEST_CASE(names_and_accessors)
   BOOST_CHECK_MATRIX_CLOSE_TOL(c2, (Array<double, 1>(2.0 * c1)), 1e-12 * max(abs(c2)));
 }
 
-// bug 122: FluorescenceEffect takes a StateMapping
-// (fluorescence_effect.h:27) and never applies it: apply_effect uses
-// coefficient() (fluorescence_effect.cc:70-71) and the accessors return
-// coeff (fluorescence_effect.h:47,65), the retrieval view, where
-// mapped_state() is meant (bug 117's sibling). With StateMappingLog the
-// fluorescence added is log(F) and the accessor gives log(F). Shown
-// with a positive F (the log needs one): the effect with the log mapping
-// should equal the one with the linear mapping for the same F.
-BOOST_AUTO_TEST_CASE(log_mapping, *boost::unit_test::expected_failures(2))
+// Origin: FT4 part 2; F0 step 9, bug 122. FluorescenceEffect took a
+// StateMapping and never applied it: apply_effect and the accessors used
+// the retrieval view, so with StateMappingLog the fluorescence added was
+// log(F). Shown with a positive F (the log needs one): the effect with
+// the log mapping equals the one with the linear mapping for the same F.
+BOOST_AUTO_TEST_CASE(log_mapping)
 {
   FluorSetup s(*this);
   Array<double, 1> coeff(2);
@@ -246,11 +242,11 @@ BOOST_AUTO_TEST_CASE(log_mapping, *boost::unit_test::expected_failures(2))
   // The retrieval view is the log, as the mapping says
   BOOST_CHECK_CLOSE(flog->coefficient().value()(0), log(coeff(0)), 1e-10);
   BOOST_CHECK_CLOSE(flog->fluorescence_at_reference(), coeff(0), 1e-8);
+  BOOST_CHECK_CLOSE(flog->fluorescence_slope(), coeff(1), 1e-8);
   Array<double, 1> clin(s.apply(*flin, 0).spectral_range().data().copy());
   Array<double, 1> clog(s.apply(*flog, 0).spectral_range().data().copy());
   BOOST_CHECK(max(abs(clin)) > 0);
   BOOST_CHECK_MATRIX_CLOSE_TOL(clog, clin, 1e-8 * max(abs(clin)));
-  check_expected_failures(2);
 }
 
 // Origin: plan FT9 step 4c

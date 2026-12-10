@@ -285,7 +285,7 @@ void RamanSiorisEffect::apply_raman_effect(Spectrum& Spec, const blitz::Array<do
 			 Spec.spectral_domain(), solar_spectrum, total_optical_depth);
   
   // Load scale factor
-  AutoDerivative<double> scale_factor = coefficient()(0);
+  AutoDerivative<double> scale_factor = mapped_state()(0);
   
   // Apply raman scattering scaling.
   ArrayAd<double, 1> spec_rad = Spec.spectral_range().data_ad();
@@ -377,7 +377,7 @@ boost::shared_ptr<SpectrumEffect> RamanSiorisEffect::clone() const
 void RamanSiorisEffect::print(std::ostream& Os) const
 {
   Os << "RamanSiorisEffect" << std::endl
-     << "  Scale Factor:           " << coefficient().value()(0) << "\n"
+     << "  Scale Factor:           " << mapped_state().value()(0) << "\n"
      << "  Solar zenith angle:     " << solar_zenith_ << "\n"
      << "  Observation angle:      " << obs_zenith_ << "\n"
      << "  Relative azimuth angle: " << relative_azimuth_ << "\n"

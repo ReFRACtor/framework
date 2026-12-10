@@ -8,7 +8,6 @@
 #include "lidort_rt.h"
 #include "model_measure_test_double.h"
 #include "derivative_test_support.h"
-#include "expected_failure_support.h"
 #include "state_mapping_log.h"
 #include "observer_count_test_support.h"
 
@@ -235,14 +234,11 @@ BOOST_AUTO_TEST_CASE(cloud_fraction_from_state)
   BOOST_CHECK_CLOSE(cf.cloud_fraction().value(), 0.2, 1e-12);
 }
 
-// bug 117: CloudFractionFromState::cloud_fraction() returns
-// coeff(0), the retrieval view of the coefficient
-// (forward_model_with_cloud_handling.h), where the other state elements
-// return the mapped state (PcloudDirect, ScaleCloudDirect use
-// mapped_state()). With a StateMappingLog the cloud fraction returned is
-// log(cloud fraction), and the Jacobian is with respect to the log.
-BOOST_AUTO_TEST_CASE(cloud_fraction_log_mapping,
-                     * boost::unit_test::expected_failures(2))
+// Origin: FT4 (triage A); F0 step 9, bug 117. cloud_fraction() returned
+// coeff(0), the retrieval view: with StateMappingLog log(cloud fraction),
+// and a Jacobian with respect to the log. The setter wrote a cloud
+// fraction into the retrieval view.
+BOOST_AUTO_TEST_CASE(cloud_fraction_log_mapping)
 {
   CloudFractionFromState cf(0.4, boost::make_shared<StateMappingLog>());
   BOOST_CHECK_CLOSE(cf.cloud_fraction().value(), 0.4, 1e-10);
@@ -253,7 +249,9 @@ BOOST_AUTO_TEST_CASE(cloud_fraction_log_mapping,
   sv.update_state(x);
   // d cf / d log(cf) = cf.
   BOOST_CHECK_CLOSE(cf.cloud_fraction().gradient()(0), 0.5, 1e-10);
-  check_expected_failures(2);
+  cf.cloud_fraction(AutoDerivative<double>(0.3));
+  BOOST_CHECK_CLOSE(cf.cloud_fraction().value(), 0.3, 1e-10);
+  BOOST_CHECK_CLOSE(cf.coefficient().value()(0), log(0.3), 1e-10);
 }
 
 // Origin: plan FT9 step 4c
