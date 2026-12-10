@@ -20,16 +20,17 @@ def test_extended_formatter():
     assert f.format("{a}{b}", a=1, b="x") == "1x"
 
 
-# Origin: plan FT5 (A15). bug 53: util.py ExtendedFormatter.convert_field
-# calls super().convert_field(...) for the standard conversions but throws
-# the result away and returns value, so !s, !r and !a do nothing.
-@pytest.mark.xfail(strict=True,
-                   reason="bug 53: ExtendedFormatter ignores the "
-                   "standard conversions !s, !r and !a")
+# Origin: plan FT5 (A15). F0 step 9, bug 53: util.py
+# ExtendedFormatter.convert_field called super().convert_field(...) for the
+# standard conversions but threw the result away and returned value, so !s,
+# !r and !a did nothing.
 def test_extended_formatter_standard_conversions():
     f = creator.util.ExtendedFormatter()
     assert f.format("{x!r}", x="a") == "'a'"
-    assert f.format("{x!s}", x=5) == "5"
+    assert f.format("{x!s:.2}", x=1.5) == "1."
+    assert f.format("{x!a}", x="\u00e9") == "'\\xe9'"
+    with pytest.raises(ValueError, match="conversion"):
+        f.format("{x!q}", x="a")
 
 
 # Origin: plan FT5 (A15): ObjectCapture makes a creator that returns the

@@ -39,11 +39,9 @@ class ExtendedFormatter(Formatter):
             return str(value).upper()
         elif conversion == "l":
             return str(value).lower()
-        # Do the default conversion or raise error if no matching conversion found
-        super(ExtendedFormatter, self).convert_field(value, conversion)
-
-        # return for None case
-        return value
+        # Do the default conversion (None returns value as it is) or raise
+        # error if no matching conversion found
+        return super().convert_field(value, conversion)
 
 def ObjectCapture(capture_class):
     "Generate a Creator that watches for an object to be emitted elsewhere then stores it internally to use as its return object"
