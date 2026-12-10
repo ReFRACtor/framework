@@ -1,3 +1,4 @@
+#pragma once
 #include "fluorescence_effect.h"
 #include "serialized_configuration_fixture.h"
 #include <boost/shared_ptr.hpp>

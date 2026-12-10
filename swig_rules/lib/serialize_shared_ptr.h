@@ -1,5 +1,6 @@
-#include <iostream>
+#pragma once
 #include "swig_type_mapper_base.h"
+#ifdef SWIG_HAVE_BOOST_SERIALIZATION
 // Workaround for a Boost.Serialization bug (boostorg/serialization issue
 // #319, still in Boost 1.90): shared_ptr_helper.hpp declares, at namespace
 // scope,
@@ -22,12 +23,9 @@
 #undef BOOST_NO_MEMBER_TEMPLATE_FRIENDS
 #undef SWIG_RULES_UNDEF_NO_MEMBER_TEMPLATE_FRIENDS
 #endif
-#ifdef SWIG_HAVE_BOOST_SERIALIZATION
 #include <boost/archive/polymorphic_iarchive.hpp>
 #include <boost/archive/polymorphic_oarchive.hpp>
-#endif
 
-#ifdef SWIG_HAVE_BOOST_SERIALIZATION
 //-----------------------------------------------------------------------
 /// This is largely a duplicate of boost/serialization/shared_ptr.hpp.
 /// We need to have our own copy to add support for handling SWIG

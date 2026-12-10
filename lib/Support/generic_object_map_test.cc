@@ -1,6 +1,10 @@
 #include "generic_object_map.h"
 #include "generic_object.h"
 #include "unit_test_support.h"
+// Origin: F0 step 9, bug 183: serialize_shared_ptr.h a second time
+// (fp_serialize_support.h includes it too) checks its include guard
+#include "fp_serialize_support.h"
+#include "serialize_shared_ptr.h"
 
 using namespace FullPhysics;
 

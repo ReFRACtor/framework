@@ -1,5 +1,8 @@
 #include "unit_test_support.h"
 #include "pca_fixture.h"
+// Origin: F0 step 9, bug 183 (a sibling): a second inclusion checks the
+// include guard
+#include "pca_fixture.h"
 
 #include "hdf_file.h"
 

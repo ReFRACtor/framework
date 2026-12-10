@@ -1,3 +1,4 @@
+#pragma once
 #include "ground_lambertian.h"
 #include "ground_coxmunk.h"
 #include "ground_brdf.h"

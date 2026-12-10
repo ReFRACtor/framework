@@ -3,8 +3,10 @@
 #include "generic_object.h"
 #include <boost/shared_ptr.hpp>
 #include <boost/weak_ptr.hpp>
+#ifdef SWIG_HAVE_BOOST_SERIALIZATION
 #include <boost/serialization/nvp.hpp>
 #include <boost/serialization/split_free.hpp>
+#endif
 
 /****************************************************************/ /**
   There is a complication in serializing a boost::weak_ptr. Normally
@@ -92,6 +94,7 @@ public:
 };
 }
 
+#ifdef SWIG_HAVE_BOOST_SERIALIZATION
 namespace boost {
 namespace serialization {
 
@@ -129,4 +132,5 @@ inline void serialize(Archive& ar, boost::weak_ptr<T>& t,
 }
 }
 
+#endif
 #endif

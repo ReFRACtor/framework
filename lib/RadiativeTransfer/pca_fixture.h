@@ -1,3 +1,4 @@
+#pragma once
 #include "global_fixture.h"
 #include "hdf_file.h"
 #include "unit_test_support.h"

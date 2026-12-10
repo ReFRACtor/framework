@@ -9,6 +9,9 @@
 #include <boost/shared_ptr.hpp>
 #include "simple_fixed_spectrum_sampling.h"
 #include "fluorescence_fixture.h"
+// Origin: F0 step 9, bug 183 (a sibling): a second inclusion checks the
+// include guard
+#include "fluorescence_fixture.h"
 #include "forward_model_spectral_grid.h"
 #include "stokes_coefficient_constant.h"
 using namespace FullPhysics;

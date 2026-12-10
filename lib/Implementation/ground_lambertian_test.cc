@@ -1,6 +1,9 @@
 #include "serialized_configuration_fixture.h"
 #include "snapshot_test_support.h"
 #include "ground_fixture.h"
+// Origin: F0 step 9, bug 183 (a sibling): a second inclusion checks the
+// include guard
+#include "ground_fixture.h"
 #include "unit_test_support.h"
 #include "state_vector.h"
 
