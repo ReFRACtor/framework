@@ -360,6 +360,47 @@ def test_serialized_observer_lists(tmp_path):
     assert list(grid.coefficient.value) == list(sst.disp().coefficient.value)
 
 
+class HoldsCxx(rf.GenericStateImpBase):
+    """A Python subclass holding a C++ object: writing it into an archive
+    pickles it, and pickling the C++ object writes a second archive in the
+    middle of the first"""
+
+    def __init__(self, extra=None):
+        super().__init__()
+        self.extra = extra
+        self.init(np.array([1.0, 2.0]), rf.StateMappingLinear())
+
+    def clone(self):
+        return HoldsCxx(self.extra)
+
+    def state_vector_name_i(self, i):
+        return f"holds {i}"
+
+
+# Origin: F0 step 9, bug 185: the observable and its observer are written
+# after an object whose pickle writes an archive of its own ("a" is written
+# first, the map is sorted). That nested write cleared the marks of the
+# enclosing write, so the state vector's observer list came back empty.
+@pytest.mark.parametrize("how", ["bin", "xml", "string"])
+def test_serialized_observer_lists_after_a_nested_write(tmp_path, how):
+    sv = rf.StateVector()
+    grid = sst.disp()
+    sv.add_observer(grid)
+    m = rf.GenericObjectMap()
+    m["a"] = HoldsCxx(rf.PressureSigma([0, 0, 0], [0.3, 0.6, 1.0], 10))
+    m["b"] = sv
+    m["c"] = grid
+    if how == "string":
+        back = rf.serialize_read_binary(rf.serialize_write_binary(m))
+    else:
+        path = str(tmp_path / f"m.{how}")
+        rf.write_shelve(path, m)
+        back = rf.read_shelve(path)
+    assert back["a"].extra.surface_pressure.value.value == 10.0
+    back["b"].update_state(np.array([12880.0, 0.3]))
+    assert list(back["c"].coefficient.value) == [12880.0, 0.3]
+
+
 # --------------------------------------------------------------------------
 # The NamedSpectrum notifications (DR9)
 # --------------------------------------------------------------------------

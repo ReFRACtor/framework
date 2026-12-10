@@ -314,10 +314,8 @@ void SWIG_MAPPER_NAMESPACE::skip_weak_ptr_handling(bool Skip)
 mark_pointer([[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  // Clear even when skipping the first pass, otherwise the marks left
-  // by the previous write are used (stale pointers, possibly to
-  // unrelated objects at a reused address).
-  clear_ptr_serialized_reference();
+  // The scope's marks start empty, so skipping the first pass means no
+  // weak_ptr to a GenericObject is kept.
   if(skip_weak_ptr_handling())
     return;
   std::ostringstream os_first_pass;
@@ -369,7 +367,9 @@ void SWIG_MAPPER_NAMESPACE::serialize_write(
     [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  PtrSerializeLock lock;
+  // Marks of our own for the mark pass and the write, so a write nested
+  // in this one doesn't disturb them (weak_ptr_serialize_support.h).
+  PtrSerializeScope scope;
   mark_pointer(Obj);
   write_file<boost::archive::polymorphic_xml_oarchive>(Fname, Obj);
 #else
@@ -383,7 +383,9 @@ void SWIG_MAPPER_NAMESPACE::serialize_write_binary(
     [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  PtrSerializeLock lock;
+  // Marks of our own for the mark pass and the write, so a write nested
+  // in this one doesn't disturb them (weak_ptr_serialize_support.h).
+  PtrSerializeScope scope;
   mark_pointer(Obj);
   write_file<boost::archive::polymorphic_binary_oarchive>(Fname, Obj);
 #else
@@ -400,7 +402,9 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_string(
     [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  PtrSerializeLock lock;
+  // Marks of our own for the mark pass and the write, so a write nested
+  // in this one doesn't disturb them (weak_ptr_serialize_support.h).
+  PtrSerializeScope scope;
   mark_pointer(Obj);
   std::ostringstream os;
   {
@@ -423,7 +427,9 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_binary(
     [[maybe_unused]] const boost::shared_ptr<GenericObject>& Obj)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  PtrSerializeLock lock;
+  // Marks of our own for the mark pass and the write, so a write nested
+  // in this one doesn't disturb them (weak_ptr_serialize_support.h).
+  PtrSerializeScope scope;
   mark_pointer(Obj);
   std::ostringstream os;
   {
