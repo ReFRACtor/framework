@@ -1,0 +1,127 @@
+{
+ "build": "/data2/smythdata/framework-build/build-release",
+ "date": "2026-12-10",
+ "runs": 5,
+ "python_calls_iterations": 200000,
+ "workloads": {
+  "cxx:ils_instrument_timing/timing": {
+   "seconds": [
+    4.655,
+    4.188,
+    4.18,
+    4.137,
+    4.172
+   ],
+   "load_before": [
+    2.81,
+    2.8,
+    3.08,
+    2.54,
+    2.96
+   ],
+   "best": 4.137
+  },
+  "cxx:atmosphere_standard_jac/optical_depth_timing": {
+   "seconds": [
+    5.917,
+    5.776,
+    6.021,
+    5.97,
+    5.948
+   ],
+   "load_before": [
+    3.06,
+    2.73,
+    3.08,
+    2.54,
+    2.88
+   ],
+   "best": 5.776
+  },
+  "cxx:absco_hdf/timing": {
+   "seconds": [
+    0.495,
+    0.495,
+    0.487,
+    0.496,
+    0.544
+   ],
+   "load_before": [
+    3.22,
+    2.67,
+    3.14,
+    2.46,
+    2.89
+   ],
+   "best": 0.487
+  },
+  "cxx:l_rad_rt_lambertian/l_rad_timing": {
+   "seconds": [
+    9.005,
+    9.255,
+    9.201,
+    9.246,
+    9.105
+   ],
+   "load_before": [
+    3.22,
+    2.67,
+    3.14,
+    2.46,
+    2.89
+   ],
+   "best": 9.005
+  },
+  "cxx:standard_forward_model_timing/timing": {
+   "seconds": [
+    42.355,
+    42.243,
+    42.622,
+    42.943,
+    43.809
+   ],
+   "load_before": [
+    3.03,
+    2.8,
+    2.97,
+    2.42,
+    3.06
+   ],
+   "best": 42.243
+  },
+  "python_fm": {
+   "seconds": [
+    41.158,
+    42.222,
+    41.562,
+    41.292,
+    41.235
+   ],
+   "load_before": [
+    2.62,
+    3.18,
+    2.66,
+    3.17,
+    2.82
+   ],
+   "best": 41.158
+  },
+  "python_calls": {
+   "seconds": [
+    1.847,
+    1.894,
+    1.875,
+    1.829,
+    1.893
+   ],
+   "load_before": [
+    2.87,
+    3.17,
+    2.59,
+    2.96,
+    2.63
+   ],
+   "best": 1.829
+  }
+ }
+}

@@ -14,6 +14,7 @@
 #include "small_window_forward_model_fixture.h"
 #include "snapshot_test_support.h"
 #include "spectrum_sampling_fixed_spacing.h"
+#include "accumulated_timer.h"
 #include <chrono>
 
 using namespace FullPhysics;
@@ -485,6 +486,27 @@ BOOST_FIXTURE_TEST_CASE(small_window_behaviour, LambertianConfigurationFixture)
   BOOST_CHECK_THROW(StandardForwardModel(config_instrument, s.swin, s.rt,
                                          config_spectrum_sampling, se),
                     Exception);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+// Origin: plan F0 step 8, the timing baseline. A whole configuration's
+// forward model, radiance and Jacobian of every channel, the same work
+// script/numerical_baseline.py and script/timing_baseline.py do from Python,
+// so the cost of the bindings is the difference of the two.
+BOOST_FIXTURE_TEST_SUITE(standard_forward_model_timing,
+                         LambertianConfigurationFixture)
+
+BOOST_AUTO_TEST_CASE(timing)
+{
+  REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
+  AccumulatedTimer tm("Forward model, every channel, with Jacobian");
+  for(int i = 0; i < config_forward_model->num_channels(); ++i) {
+    FunctionTimer ft = tm.function_timer();
+    Spectrum s = config_forward_model->radiance(i, false);
+    BOOST_CHECK(s.spectral_range().data_ad().number_variable() > 0);
+  }
+  std::cout << tm << "\n";
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -1756,3 +1756,38 @@ the skeleton and geocal keep guarded, may still test it). Release note added.
   empty).
 - `test_build.sh debug-lua`: builds, `unit_test` ok, python only its 3 known failures (`lua_test.py`
   `test_config`, `test_callback`; `swig_smoke_test.py` `test_every_class_accounted_for`).
+
+## 2026-12-10: F0 step 8, the SWIG-era results recorded
+
+In `script/check_all_baseline/swig_era/` (its README says what each file is and how to compare), from
+`develop_2_0` after step 7, Release and Debug (`env/linux`), both `check_all.sh` clean (0 new warnings):
+- **Per test:** the python junit files of Release (2422 passed, 210 skipped) and Debug (2438, 194); the C++
+  suites merged into one junit (1170 cases, 39 skipped; the 20 cases marked as expected failures, known bugs,
+  are "failed" in Boost's junit while their suites pass, and compare the same each run).
+- **API:** `api_snapshot.py --names` (16,166 lines) and the full snapshot (25,511), from the Release install;
+  the same on a second run.
+- **Tests of SWIG itself:** `swig_only_tests.md`, 37 tests that won't carry over (`swig_vector_test.py`'s
+  container tests, `swig_smoke_test.py`'s `.i` tables, the director-count tests, the typemap messages, two
+  `'self' is not a director` aborts) and 49 with a SWIG-specific part (`rf.vector_*`, `_v_*` names,
+  `framework_swig` modules, typemap behavior). A sonnet sub-agent's reading, spot-checked by the lead.
+- **Numbers:** `numerical_baseline.py` over the 8 configuration fixtures matches the C++14 record exactly
+  (largest relative difference 0) after C++23, `_GLIBCXX_ASSERTIONS` and step 7; recorded again as
+  `numbers/*.npz` (6.7 MB, LFS).
+- **Timing:** new `script/timing_baseline.py` and a C++ timing case, `standard_forward_model_timing/timing`
+  (the lambertian fixture's forward model, radiance and Jacobian of every channel; added to the four
+  expected-skip lists). Best of 5, Release, load average about 3 (not quite idle):
+
+  | workload | best | spread |
+  |---|---|---|
+  | `ils_instrument_timing/timing` | 4.14 s | 4.14–4.66 |
+  | `atmosphere_standard_jac/optical_depth_timing` | 5.78 s | 5.78–6.02 |
+  | `absco_hdf/timing` | 0.49 s | 0.49–0.54 |
+  | `l_rad_rt_lambertian/l_rad_timing` | 9.01 s | 9.01–9.26 |
+  | `standard_forward_model_timing/timing` (C++, process wall time) | 42.24 s | 42.24–43.81 |
+  | `python_fm` (the same from Python, from `read_shelve`, import left out) | 41.16 s | 41.16–42.22 |
+  | `python_calls` (200,000 rounds of three cheap calls) | 1.83 s | 1.83–1.89 |
+
+  The C++ forward model's time includes starting `test_all` and its fixture, so it isn't faster than Python's
+  here; the two are compared with themselves later, not with each other.
+- **Left for before F4** (the plan says so): the local tag `swig-final` on the last SWIG commit and a build of it
+  kept in its own prefix.

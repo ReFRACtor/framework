@@ -6,6 +6,7 @@ atmosphere_standard_jac/optical_depth_timing: timing test, runs with L2_FP_TIMIN
 fluorescence_effect/timing: timing test, runs with L2_FP_TIMING_CHECK set
 ils_instrument_timing/timing: timing test, runs with L2_FP_TIMING_CHECK set
 l_rad_rt_lambertian/l_rad_timing: timing test, runs with L2_FP_TIMING_CHECK set
+standard_forward_model_timing/timing: timing test, runs with L2_FP_TIMING_CHECK set
 vlidort_driver_multi_view/coxmunk_pseudo_spherical: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
 vlidort_driver_multi_view/line_of_sight: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
 vlidort_driver_multi_view/plane_parallel: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)

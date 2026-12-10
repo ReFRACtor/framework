@@ -1423,7 +1423,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    lines in `lib/` name the macro) by script, keeping the guarded code; one commit, golden archives unchanged.
    The shared rules files keep their own guard, since the skeleton and geocal still support the build without
    serialization; framework always defines it.
-8. **Record the SWIG-era Python results** (API snapshot, FT3(d) to (h), FT6): the F5 acceptance target. Two
+8. **Record the SWIG-era Python results** (API snapshot, FT3(d) to (h), FT6): the F5 acceptance target. *Done 2026-12-10 but the tag and the kept build, which come before F4* (records in `script/check_all_baseline/swig_era/`, progress log). Two
    more baselines are recorded here, both compared at the end of every later phase:
    * **Timing.** The existing timing tests (`L2_FP_TIMING_CHECK`), plus one forward model with Jacobians from
      a serialized configuration fixture run from C++, the same from Python, and a loop of cheap Python calls

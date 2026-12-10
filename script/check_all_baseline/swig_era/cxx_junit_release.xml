@@ -1,0 +1,2689 @@
+<testsuite name="unit"><testcase assertions="4" classname="chapman_boa_rt" name="check_jacobians" time="1.86413">
+</testcase>
+<testcase assertions="0" classname="chapman_boa_rt" name="generate_finite_diff_jac" time="1.46563">
+</testcase>
+<testcase assertions="2" classname="chapman_boa_rt" name="serialization" time="2.15185">
+</testcase>
+<testcase assertions="9" classname="chapman_boa_rt" name="create_and_accessors" time="1.96186">
+</testcase>
+<testcase assertions="21" classname="chapman_boa" name="tester" time="0.017675">
+</testcase>
+<testcase assertions="5" classname="chapman_boa" name="print_and_serialize" time="0.00066">
+</testcase>
+<testcase assertions="1" classname="chapman_boa" name="refractive_index_count" time="0.001331">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="surface_only" time="0.742989">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="ross_li" time="0.793021">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="rayleigh_only" time="0.818631">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="gas_surface" time="0.679655">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="gas_surface_aerosol" time="0.763271">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="thermal_surface_only" time="0.609429">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="thermal_gas_surface" time="0.575703">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="thermal_gas_surface_aerosol" time="0.574599">
+</testcase>
+<testcase assertions="6" classname="first_order_driver" name="thermal_coxmunk_emissivity" time="0.131429">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="thermal_coxmunk" time="0.598679">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="thermal_gas_surface_downwelling" time="0.442933">
+</testcase>
+<testcase assertions="30" classname="first_order_driver" name="thermal_gas_surface_aerosol_downwelling" time="0.500762">
+</testcase>
+<testcase assertions="128" classname="first_order_driver" name="thermal_jacobian_matrix_fd" time="1.3143">
+</testcase>
+<testcase assertions="3" classname="first_order_driver" name="downwelling_requires_thermal_only" time="0.043189">
+</testcase>
+<testcase assertions="2" classname="first_order_driver" name="too_many_layers_leaves_linearization" time="0.014205">
+</testcase>
+<testcase assertions="4" classname="first_order_driver" name="interfaces" time="0.015291">
+</testcase>
+<testcase assertions="1" classname="first_order_driver" name="geometry_failure" time="0.014762">
+</testcase>
+<testcase assertions="48" classname="first_order_rt_lambertian" name="plane_parallel_no_deltam" time="10.4938">
+</testcase>
+<testcase assertions="48" classname="first_order_rt_lambertian" name="psuedo_spherical_no_deltam" time="9.26684">
+</testcase>
+<testcase assertions="48" classname="first_order_rt_lambertian" name="line_of_sight_no_deltam" time="9.89781">
+</testcase>
+<testcase assertions="48" classname="first_order_rt_lambertian" name="plane_parallel_with_deltam" time="10.7018">
+</testcase>
+<testcase assertions="48" classname="first_order_rt_lambertian" name="psuedo_spherical_with_deltam" time="10.5798">
+</testcase>
+<testcase assertions="48" classname="first_order_rt_lambertian" name="line_of_sight_with_deltam" time="10.3171">
+</testcase>
+<testcase assertions="48" classname="first_order_rt_lambertian" name="no_aerosol" time="2.98858">
+</testcase>
+<testcase assertions="12" classname="first_order_rt_lambertian" name="accessors_and_print" time="1.3824">
+</testcase>
+<testcase assertions="43" classname="first_order_rt_coxmunk" name="plane_parallel_no_deltam" time="10.522">
+</testcase>
+<testcase assertions="43" classname="first_order_rt_coxmunk" name="psuedo_spherical_no_deltam" time="8.58886">
+</testcase>
+<testcase assertions="43" classname="first_order_rt_coxmunk" name="line_of_sight_no_deltam" time="8.83713">
+</testcase>
+<testcase assertions="49" classname="first_order_rt_coxmunk_plus_lambertian" name="plane_parallel_no_deltam" time="11.7759">
+</testcase>
+<testcase assertions="49" classname="first_order_rt_coxmunk_plus_lambertian" name="psuedo_spherical_no_deltam" time="9.70835">
+</testcase>
+<testcase assertions="49" classname="first_order_rt_coxmunk_plus_lambertian" name="line_of_sight_no_deltam" time="10.2444">
+</testcase>
+<testcase assertions="12" classname="hres_wrapper" name="forwards_to_the_wrapped_rt" time="2.43379">
+</testcase>
+<testcase assertions="1" classname="l_rad_driver" name="lambertian_first_order" time="1.89258">
+</testcase>
+<testcase assertions="2" classname="l_rad_driver" name="simple_brdf" time="1.24439">
+</testcase>
+<testcase assertions="129" classname="l_rad_driver" name="intensity_only_matches_polarized" time="0.025576">
+</testcase>
+<testcase assertions="18" classname="l_rad_driver" name="intensity_only_jacobian" time="0.086508">
+</testcase>
+<testcase assertions="30" classname="l_rad_driver" name="polarized_jacobian" time="0.078903">
+</testcase>
+<testcase assertions="6" classname="l_rad_driver" name="low_sun_enhanced" time="0.005554">
+</testcase>
+<testcase assertions="3" classname="l_rad_driver" name="single_scatter_formula" time="0.00068">
+</testcase>
+<testcase assertions="2" classname="l_rad_driver" name="surface_type_accessor" time="1.22261">
+</testcase>
+<testcase assertions="2" classname="l_rad_driver" name="jacobians_before_linear_inputs" time="1.12136">
+</testcase>
+<testcase assertions="8" classname="l_rad_rt_lambertian" name="reflectance_first_order" time="4.41857">
+</testcase>
+<testcase assertions="9" classname="l_rad_rt_lambertian" name="accessors_and_z_matrix" time="2.72604">
+</testcase>
+<testcase assertions="5" classname="l_rad_rt_lambertian" name="constructor_checks" time="1.29836">
+</testcase>
+<testcase assertions="8" classname="l_rad_rt_lambertian" name="reflectance_first_order_serialization" time="4.05827">
+</testcase>
+<testcase assertions="2" classname="l_rad_rt_lambertian" name="reflectance_lrad_only" time="2.08871">
+</testcase>
+<testcase assertions="4" classname="l_rad_rt_lambertian" name="reflectance_second_order" time="2.18183">
+</testcase>
+<testcase assertions="2" classname="l_rad_rt_lambertian" name="reflectance_lrad_only_serialization" time="2.33324">
+</testcase>
+<testcase assertions="4" classname="l_rad_rt_lambertian" name="reflectance_second_order_serialization" time="2.79285">
+</testcase>
+<testcase assertions="0" classname="l_rad_rt_lambertian" name="l_rad_timing" time="1.16944">
+<skipped message="timing test, runs with L2_FP_TIMING_CHECK set" /></testcase>
+<testcase assertions="0" classname="l_rad_rt_lambertian" name="jac_first_order" time="1.23473">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="l_rad_rt_lambertian" name="jac_second_order" time="1.21104">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="17" classname="l_rad_rt_lambertian" name="jac_first_order_quick" time="6.24771">
+</testcase>
+<testcase assertions="11" classname="l_rad_rt_lambertian" name="jac_second_order_quick" time="3.6603">
+</testcase>
+<testcase assertions="1" classname="l_rad_rt_lambertian" name="regular_ps" time="2.37916">
+</testcase>
+<testcase assertions="1" classname="l_rad_rt_lambertian" name="regular_ps_serialization" time="2.79538">
+</testcase>
+<testcase assertions="1" classname="l_rad_rt_lambertian" name="plane_parallel_ps" time="2.77571">
+</testcase>
+<testcase assertions="1" classname="l_rad_rt_lambertian" name="plane_parallel_ps_serialization" time="2.81068">
+</testcase>
+<testcase assertions="4" classname="l_rad_rt_coxmunk" name="reflectance_first_order" time="4.33817">
+</testcase>
+<testcase assertions="4" classname="l_rad_rt_coxmunk" name="reflectance_first_order_serialization" time="2.81568">
+</testcase>
+<testcase assertions="4" classname="l_rad_rt_coxmunk" name="reflectance_second_order" time="2.49287">
+</testcase>
+<testcase assertions="4" classname="l_rad_rt_coxmunk" name="reflectance_second_order_serialization" time="2.93535">
+</testcase>
+<testcase assertions="0" classname="l_rad_rt_coxmunk" name="jac_first_order" time="1.24648">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="l_rad_rt_coxmunk" name="jac_second_order" time="1.17683">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="17" classname="l_rad_rt_coxmunk" name="jac_first_order_quick" time="10.5497">
+</testcase>
+<testcase assertions="11" classname="l_rad_rt_coxmunk" name="jac_second_order_quick" time="3.7354">
+</testcase>
+<testcase assertions="1" classname="l_rad_rt_coxmunk" name="regular_ps" time="2.22484">
+</testcase>
+<testcase assertions="1" classname="l_rad_rt_coxmunk" name="regular_ps_serialization" time="2.47641">
+</testcase>
+<testcase assertions="1" classname="l_rad_rt_coxmunk" name="plane_parallel_ps" time="2.4543">
+</testcase>
+<testcase assertions="1" classname="l_rad_rt_coxmunk" name="plane_parallel_ps_serialization" time="2.6661">
+</testcase>
+<testcase assertions="3" classname="lidort_driver_lambertian_solar" name="solar_sources" time="0.027307">
+</testcase>
+<testcase assertions="3" classname="lidort_driver_lambertian_solar" name="serialization" time="0.55494">
+</testcase>
+<testcase assertions="3" classname="lidort_driver_lambertian_thermal" name="thermal_emission" time="0.027993">
+</testcase>
+<testcase assertions="3" classname="lidort_driver_lambertian_thermal" name="blackbody_jacobian_fd" time="0.025391">
+</testcase>
+<testcase assertions="3" classname="lidort_driver_lambertian_thermal" name="serialization" time="0.552202">
+</testcase>
+<testcase assertions="14" classname="lidort_driver_lambertian_thermal" name="thermal_downwelling" time="0.467809">
+</testcase>
+<testcase assertions="216" classname="lidort_driver_lambertian_thermal" name="thermal_jacobian_matrix_fd" time="0.070074">
+</testcase>
+<testcase assertions="72" classname="lidort_driver_lambertian_thermal" name="thermal_coxmunk_jacobian_fd" time="0.16278">
+</testcase>
+<testcase assertions="2" classname="lidort_driver_coxmunk_simple" name="simple" time="0.026442">
+</testcase>
+<testcase assertions="4" classname="lidort_driver_coxmunk_simple" name="brdf_flags" time="0.022366">
+</testcase>
+<testcase assertions="2" classname="lidort_driver_coxmunk_simple" name="serialization" time="0.582897">
+</testcase>
+<testcase assertions="7" classname="lidort_driver_coxmunk_plus_lamb_simple" name="simple" time="0.157024">
+</testcase>
+<testcase assertions="7" classname="lidort_driver_coxmunk_plus_lamb_simple" name="serialization" time="0.55567">
+</testcase>
+<testcase assertions="2" classname="lidort_driver_brdf_veg" name="simple" time="0.033329">
+</testcase>
+<testcase assertions="2" classname="lidort_driver_brdf_veg" name="serialization" time="0.585184">
+</testcase>
+<testcase assertions="2" classname="lidort_driver_ssa_limit" name="jacobian_follows_the_limited_albedo" time="0.019825">
+</testcase>
+<testcase assertions="24" classname="lidort_driver_multi_view" name="plane_parallel" time="0.039198">
+</testcase>
+<testcase assertions="24" classname="lidort_driver_multi_view" name="pseudo_spherical" time="0.061601">
+</testcase>
+<testcase assertions="24" classname="lidort_driver_multi_view" name="line_of_sight" time="0.049514">
+</testcase>
+<testcase assertions="24" classname="lidort_driver_multi_view" name="coxmunk_pseudo_spherical" time="0.045203">
+</testcase>
+<testcase assertions="3" classname="lidort_driver_multi_view" name="single_geometry_after_multi_view" time="0.032721">
+</testcase>
+<testcase assertions="7" classname="lidort_driver_multi_view" name="two_solar_angles" time="0.038698">
+</testcase>
+<testcase assertions="1" classname="lidort_driver_multi_view" name="thermal_not_allowed" time="0.010696">
+</testcase>
+<testcase assertions="1" classname="lidort_driver_multi_view" name="too_many_views" time="0.010519">
+</testcase>
+<testcase assertions="4" classname="lidort_driver_multi_view" name="too_many_layers_leaves_linearization" time="0.010597">
+</testcase>
+<testcase assertions="5" classname="lidort_driver_multi_view" name="multi_view_argument_checks" time="0.013837">
+</testcase>
+<testcase assertions="1" classname="lidort_driver_multi_view" name="too_many_jacobians" time="0.010765">
+</testcase>
+<testcase assertions="2" classname="lidort_driver_multi_view" name="unhandled_brdf_types" time="0.001624">
+</testcase>
+<testcase assertions="6" classname="lidort_interface_masters" name="lidort_brdf_master" time="0.004895">
+</testcase>
+<testcase assertions="6" classname="lidort_interface_masters" name="lidort_ls_brdf_master" time="0.02598">
+</testcase>
+<testcase assertions="13" classname="lidort_interface_masters" name="lidort_lps_master" time="0.680143">
+</testcase>
+<testcase assertions="91" classname="lidort_interface_types" name="lidort_pars" time="0.000576">
+</testcase>
+<testcase assertions="13" classname="lidort_interface_types" name="brdf_linsup_inputs" time="0.000317">
+</testcase>
+<testcase assertions="31" classname="lidort_interface_types" name="brdf_linsup_outputs" time="0.004425">
+</testcase>
+<testcase assertions="58" classname="lidort_interface_types" name="brdf_sup_inputs" time="0.000581">
+</testcase>
+<testcase assertions="30" classname="lidort_interface_types" name="brdf_sup_outputs" time="0.000691">
+</testcase>
+<testcase assertions="2" classname="lidort_interface_types" name="brdf_input_exception_handling" time="0.000292">
+</testcase>
+<testcase assertions="2" classname="lidort_interface_types" name="brdf_output_exception_handling" time="0.000285">
+</testcase>
+<testcase assertions="49" classname="lidort_interface_types" name="sleave_sup_inputs" time="0.000421">
+</testcase>
+<testcase assertions="7" classname="lidort_interface_types" name="lidort_fixed_lincontrol" time="0.000302">
+</testcase>
+<testcase assertions="18" classname="lidort_interface_types" name="lidort_fixed_linoptical" time="0.005517">
+</testcase>
+<testcase assertions="0" classname="lidort_interface_types" name="lidort_fixed_lininputs" time="0.001692">
+</testcase>
+<testcase assertions="9" classname="lidort_interface_types" name="lidort_modified_lincontrol" time="0.000341">
+</testcase>
+<testcase assertions="0" classname="lidort_interface_types" name="lidort_modified_lininputs" time="0.000279">
+</testcase>
+<testcase assertions="132" classname="lidort_interface_types" name="lidort_linatmos" time="0.023056">
+</testcase>
+<testcase assertions="30" classname="lidort_interface_types" name="lidort_linsurf" time="0.000547">
+</testcase>
+<testcase assertions="0" classname="lidort_interface_types" name="lidort_linoutputs" time="0.007205">
+</testcase>
+<testcase assertions="31" classname="lidort_interface_types" name="lidort_linsup_brdf" time="0.003182">
+</testcase>
+<testcase assertions="18" classname="lidort_interface_types" name="lidort_linsup_sleave" time="0.000459">
+</testcase>
+<testcase assertions="20" classname="lidort_interface_types" name="lidort_linsup_ss_atmos" time="0.0151">
+</testcase>
+<testcase assertions="4" classname="lidort_interface_types" name="lidort_linsup_ss_surf" time="0.000381">
+</testcase>
+<testcase assertions="0" classname="lidort_interface_types" name="lidort_linsup_ss" time="0.003863">
+</testcase>
+<testcase assertions="0" classname="lidort_interface_types" name="lidort_linsup_inout" time="0.007944">
+</testcase>
+<testcase assertions="53" classname="lidort_interface_types" name="lidort_main_outputs" time="0.000532">
+</testcase>
+<testcase assertions="14" classname="lidort_interface_types" name="lidort_wladjusted_outputs" time="0.000293">
+</testcase>
+<testcase assertions="3" classname="lidort_interface_types" name="lidort_exception_handling" time="0.000199">
+</testcase>
+<testcase assertions="2" classname="lidort_interface_types" name="lidort_input_exception_handling" time="0.000199">
+</testcase>
+<testcase assertions="0" classname="lidort_interface_types" name="lidort_outputs" time="0.000243">
+</testcase>
+<testcase assertions="24" classname="lidort_interface_types" name="lidort_sup_brdf" time="0.000418">
+</testcase>
+<testcase assertions="14" classname="lidort_interface_types" name="lidort_sup_sleave" time="0.000249">
+</testcase>
+<testcase assertions="10" classname="lidort_interface_types" name="lidort_sup_ss" time="0.000253">
+</testcase>
+<testcase assertions="0" classname="lidort_interface_types" name="lidort_sup_inout" time="0.000321">
+</testcase>
+<testcase assertions="20" classname="lidort_interface_types" name="lidort_fixed_boolean" time="0.000222">
+</testcase>
+<testcase assertions="11" classname="lidort_interface_types" name="lidort_fixed_control" time="0.00022">
+</testcase>
+<testcase assertions="1" classname="lidort_interface_types" name="lidort_fixed_sunrays" time="0.000195">
+</testcase>
+<testcase assertions="1" classname="lidort_interface_types" name="lidort_fixed_uservalues" time="0.000194">
+</testcase>
+<testcase assertions="9" classname="lidort_interface_types" name="lidort_fixed_chapman" time="0.000213">
+</testcase>
+<testcase assertions="16" classname="lidort_interface_types" name="lidort_fixed_optical" time="0.000424">
+</testcase>
+<testcase assertions="5" classname="lidort_interface_types" name="lidort_fixed_write" time="0.0002">
+</testcase>
+<testcase assertions="0" classname="lidort_interface_types" name="lidort_fixed_inputs" time="0.000307">
+</testcase>
+<testcase assertions="24" classname="lidort_interface_types" name="lidort_modified_boolean" time="0.000222">
+</testcase>
+<testcase assertions="1" classname="lidort_interface_types" name="lidort_modified_control" time="0.000221">
+</testcase>
+<testcase assertions="3" classname="lidort_interface_types" name="lidort_modified_sunrays" time="0.000196">
+</testcase>
+<testcase assertions="17" classname="lidort_interface_types" name="lidort_modified_uservalues" time="0.000222">
+</testcase>
+<testcase assertions="1" classname="lidort_interface_types" name="lidort_modified_chapman" time="0.000194">
+</testcase>
+<testcase assertions="2" classname="lidort_interface_types" name="lidort_modified_optical" time="0.000194">
+</testcase>
+<testcase assertions="0" classname="lidort_interface_types" name="lidort_modified_inputs" time="0.000194">
+</testcase>
+<testcase assertions="9" classname="lidort_rt_lambertian_compare" name="compare_sphericity" time="2.13747">
+</testcase>
+<testcase assertions="2" classname="lidort_rt_sphericity" name="check_los" time="3.8878">
+</testcase>
+<testcase assertions="2" classname="lidort_rt_sphericity" name="check_ps" time="2.83025">
+</testcase>
+<testcase assertions="9" classname="lidort_rt_coxmunk_compare" name="compare_sphericity" time="2.07354">
+</testcase>
+<testcase assertions="7" classname="lidort_rt_coxmunk_plus_lamb_compare" name="compare_sphericity" time="2.22849">
+</testcase>
+<testcase assertions="25" classname="lidort_rt_multi_view" name="plane_parallel" time="2.45205">
+</testcase>
+<testcase assertions="25" classname="lidort_rt_multi_view" name="pseudo_spherical" time="2.09198">
+</testcase>
+<testcase assertions="34" classname="lidort_rt_call_geometry" name="call_geometry" time="2.89092">
+</testcase>
+<testcase assertions="0" classname="lsi_rt" name="err_est" time="1.60561">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="lsi_rt" name="err_est_jac" time="0.97206">
+<skipped message="really long test, runs with L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="lsi_rt" name="stokes" time="0.949706">
+<skipped message="really long test, runs with L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="lsi_rt" name="stokes_and_jacobian" time="1.22545">
+<skipped message="really long test, runs with L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="lsi_rt" name="lsi_run_twice" time="1.2913">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="2" classname="lsi_rt" name="err_est_quick" time="2.1091">
+</testcase>
+<testcase assertions="12" classname="lsi_rt" name="err_est_jac_quick" time="2.52208">
+</testcase>
+<testcase assertions="1" classname="lsi_rt" name="stokes_quick" time="2.07933">
+</testcase>
+<testcase assertions="3" classname="lsi_rt" name="stokes_and_jacobian_quick" time="2.23242">
+</testcase>
+<testcase assertions="4" classname="lsi_rt" name="lsi_run_twice_quick" time="3.00525">
+</testcase>
+<testcase assertions="6" classname="lsi_rt" name="text_configuration" time="1.64646">
+</testcase>
+<testcase assertions="2" classname="lsi_rt" name="short_configuration" time="1.23181">
+</testcase>
+<testcase assertions="4" classname="lsi_rt" name="configuration_checks" time="1.33074">
+</testcase>
+<testcase assertions="2" classname="lsi_rt" name="aerosol_needs_to_be_optical" time="1.2872">
+</testcase>
+<testcase assertions="0" classname="nonuniform_lsi_rt" name="stokes" time="1.74989">
+<skipped message="really long test, runs with L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="nonuniform_lsi_rt" name="stokes_and_jacobian" time="1.35729">
+<skipped message="really long test, runs with L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="9" classname="nonuniform_lsi_rt" name="stokes_quick" time="2.99266">
+</testcase>
+<testcase assertions="32" classname="nonuniform_lsi_rt" name="stokes_and_jacobian_quick" time="4.10344">
+</testcase>
+<testcase assertions="7" classname="optical_properties_lsi" name="pack" time="2.55948">
+</testcase>
+<testcase assertions="20" classname="optical_properties_lsi" name="unpack" time="1.79851">
+</testcase>
+<testcase assertions="2" classname="optical_properties_lsi" name="intermediate_variable" time="1.99187">
+</testcase>
+<testcase assertions="2" classname="optical_properties_lsi" name="gas_optical_depth_per_particle_not_kept" time="1.76722">
+</testcase>
+<testcase assertions="3" classname="optical_properties_lsi" name="aerosol_object_needed" time="1.80875">
+</testcase>
+<testcase assertions="2" classname="optical_properties_lsi" name="too_many_aerosols" time="1.70686">
+</testcase>
+<testcase assertions="7" classname="optical_properties_pca" name="pack" time="2.53484">
+</testcase>
+<testcase assertions="20" classname="optical_properties_pca" name="unpack" time="1.78203">
+</testcase>
+<testcase assertions="2" classname="optical_properties_pca" name="intermediate_variable" time="1.66091">
+</testcase>
+<testcase assertions="4" classname="optical_properties_pca" name="gas_optical_depth_per_particle_not_kept" time="2.10353">
+</testcase>
+<testcase assertions="4" classname="optical_properties_pca" name="aerosol_object_needed" time="1.66423">
+</testcase>
+<testcase assertions="2" classname="optical_properties_pca" name="too_many_aerosols" time="1.59163">
+</testcase>
+<testcase assertions="2014" classname="pca_binning" name="compare_with_offline" time="0.244921">
+</testcase>
+<testcase assertions="2006" classname="pca_binning" name="argument_checks" time="0.105416">
+</testcase>
+<testcase assertions="2009" classname="pca_eigensolver" name="compare_with_fortran" time="1.12122">
+</testcase>
+<testcase assertions="2011" classname="pca_eigensolver" name="one_point" time="0.114152">
+</testcase>
+<testcase assertions="2004" classname="pca_eigensolver" name="correction" time="0.466792">
+</testcase>
+<testcase assertions="2041" classname="pca_eigensolver" name="eigensolver_variants" time="0.597967">
+</testcase>
+<testcase assertions="6" classname="pca_eigensolver" name="correction_jacobian_column" time="0.00312">
+</testcase>
+<testcase assertions="10" classname="pca_eigensolver" name="correction_jacobian_profile_and_surface" time="0.00053">
+</testcase>
+<testcase assertions="11" classname="pca_eigensolver" name="correction_errors" time="0.000652">
+</testcase>
+<testcase assertions="2004" classname="pca_eigensolver" name="solver_argument_checks" time="0.209484">
+</testcase>
+<testcase assertions="50" classname="pca_rt" name="with_aerosol" time="38.6973">
+</testcase>
+<testcase assertions="50" classname="pca_rt" name="no_aerosol" time="30.4319">
+</testcase>
+<testcase assertions="17" classname="pca_rt" name="full_calculation_and_accessors" time="1.9252">
+</testcase>
+<testcase assertions="2" classname="radiative_transfer" name="base_defaults" time="1.59309">
+</testcase>
+<testcase assertions="2" classname="radiative_transfer" name="fixed_stokes_coefficient_observers" time="1.84345">
+</testcase>
+<testcase assertions="13" classname="radiative_transfer" name="imp_base_and_retrievable" time="1.0773">
+</testcase>
+<testcase assertions="2" classname="raman_sioris" name="offline_data" time="1.73982">
+</testcase>
+<testcase assertions="12" classname="raman_sioris" name="effect" time="1.27073">
+</testcase>
+<testcase assertions="4" classname="raman_sioris" name="compute_raman_sioris_checks" time="1.17924">
+</testcase>
+<testcase assertions="1" classname="ross_li_lidort" name="reduces_to_lambertian" time="0.047758">
+</testcase>
+<testcase assertions="16" classname="ross_li_lidort" name="kernel_values" time="0.182816">
+</testcase>
+<testcase assertions="26" classname="ross_li_lidort" name="scaled_kernel_values" time="0.602466">
+</testcase>
+<testcase assertions="3" classname="ross_li_lidort" name="lyapustin_2023_kernel_against_paper_formulas" time="0.002276">
+</testcase>
+<testcase assertions="14" classname="ross_li_lidort" name="scaled_kernel_values_lyapustin_2023" time="0.327812">
+</testcase>
+<testcase assertions="3" classname="ross_li_lidort" name="scaled_equals_standard_li_sparse_below_60_degrees" time="0.070229">
+</testcase>
+<testcase assertions="1" classname="ross_li_lidort" name="scaled_ross_thick_differs_from_standard" time="0.067666">
+</testcase>
+<testcase assertions="3" classname="ross_li_lidort" name="scaled_surface_jacobian_fd" time="0.046738">
+</testcase>
+<testcase assertions="4" classname="ross_li_lidort" name="surface_jacobian_fd" time="0.023637">
+</testcase>
+<testcase assertions="1" classname="ross_li_lidort" name="agrees_with_vlidort_scalar" time="0.08652">
+</testcase>
+<testcase assertions="2" classname="ross_li_lidort" name="scaled_agrees_with_vlidort" time="0.124991">
+</testcase>
+<testcase assertions="1" classname="ross_li_vlidort" name="reduces_to_lambertian" time="0.139433">
+</testcase>
+<testcase assertions="4" classname="ross_li_vlidort" name="surface_jacobian_fd" time="0.084576">
+</testcase>
+<testcase assertions="3" classname="ross_li_vlidort" name="intensity_unchanged_with_stokes_3" time="0.115529">
+</testcase>
+<testcase assertions="20" classname="spurr_rt_driver" name="default_multi_view" time="1.51093">
+</testcase>
+<testcase assertions="4" classname="spurr_rt_driver" name="default_multi_view_checks" time="1.166">
+</testcase>
+<testcase assertions="20" classname="twostream_driver" name="lambertian_solar" time="0.125595">
+</testcase>
+<testcase assertions="3" classname="twostream_driver" name="brdf_flags" time="0.008395">
+</testcase>
+<testcase assertions="20" classname="twostream_driver" name="lambertian_solar_serialization" time="7.50438">
+</testcase>
+<testcase assertions="20" classname="twostream_driver" name="lambertian_thermal" time="0.08373">
+</testcase>
+<testcase assertions="20" classname="twostream_driver" name="lambertian_thermal_serialization" time="7.01807">
+</testcase>
+<testcase assertions="5" classname="twostream_driver" name="coxmunk" time="0.024867">
+</testcase>
+<testcase assertions="5" classname="twostream_driver" name="coxmunk_serialization" time="6.31396">
+</testcase>
+<testcase assertions="5" classname="twostream_driver" name="brdf" time="0.024414">
+</testcase>
+<testcase assertions="24" classname="twostream_driver" name="ross_li" time="0.02969">
+</testcase>
+<testcase assertions="24" classname="twostream_driver" name="ross_li_scaled" time="0.026554">
+</testcase>
+<testcase assertions="10" classname="twostream_driver" name="ross_li_jacobian" time="0.049599">
+</testcase>
+<testcase assertions="2" classname="twostream_driver" name="jacobian_follows_the_limited_albedo" time="0.013077">
+</testcase>
+<testcase assertions="5" classname="twostream_driver" name="brdf_serialization" time="7.39275">
+</testcase>
+<testcase assertions="0" classname="twostream_driver" name="valgrind_problem" time="0.036923">
+</testcase>
+<testcase assertions="23" classname="twostream_driver_multi_view" name="plane_parallel" time="0.025879">
+</testcase>
+<testcase assertions="23" classname="twostream_driver_multi_view" name="pseudo_spherical" time="0.021583">
+</testcase>
+<testcase assertions="23" classname="twostream_driver_multi_view" name="coxmunk" time="0.013639">
+</testcase>
+<testcase assertions="16" classname="twostream_driver_multi_view" name="two_solar_angles" time="0.01177">
+</testcase>
+<testcase assertions="6" classname="twostream_driver_multi_view" name="single_geometry_after_multi_view" time="0.011281">
+</testcase>
+<testcase assertions="1" classname="twostream_driver_multi_view" name="thermal_not_allowed" time="0.010062">
+</testcase>
+<testcase assertions="1" classname="twostream_driver_multi_view" name="too_many_views" time="0.003417">
+</testcase>
+<testcase assertions="4" classname="twostream_driver_multi_view" name="too_many_layers_leaves_linearization" time="0.004076">
+</testcase>
+<testcase assertions="5" classname="twostream_driver_multi_view" name="multi_view_argument_checks" time="0.006048">
+</testcase>
+<testcase assertions="2" classname="twostream_driver_multi_view" name="height_grid_and_jacobian_count" time="0.004416">
+</testcase>
+<testcase assertions="66" classname="twostream_interface" name="twostream_l_master" time="0.014602">
+</testcase>
+<testcase assertions="96" classname="twostream_rt_lambertian" name="comparison" time="2.26524">
+</testcase>
+<testcase assertions="86" classname="twostream_rt_coxmunk" name="comparison" time="2.18633">
+</testcase>
+<testcase assertions="98" classname="twostream_rt_coxmunk_plus_lambertian" name="comparison" time="2.16468">
+</testcase>
+<testcase assertions="24" classname="twostream_rt_multi_view" name="plane_parallel" time="2.22764">
+</testcase>
+<testcase assertions="24" classname="twostream_rt_multi_view" name="pseudo_spherical" time="1.60251">
+</testcase>
+<testcase assertions="34" classname="twostream_rt_call_geometry" name="call_geometry" time="2.54875">
+</testcase>
+<testcase assertions="3" classname="twostream_rt_call_geometry" name="number_stream_and_snapshot" time="2.32343">
+</testcase>
+<testcase assertions="6" classname="twostream_rt_call_geometry" name="argument_checks" time="2.06487">
+</testcase>
+<testcase assertions="2" classname="twostream_rt_call_geometry" name="no_ground" time="1.43402">
+</testcase>
+<testcase assertions="3" classname="vlidort_driver_lambertian_solar" name="solar_sources" time="0.083743">
+</testcase>
+<testcase assertions="1" classname="vlidort_driver_lambertian_solar" name="unsupported_number_of_stokes" time="0.001693">
+</testcase>
+<testcase assertions="3" classname="vlidort_driver_lambertian_solar" name="serialization" time="2.10162">
+</testcase>
+<testcase assertions="3" classname="vlidort_driver_lambertian_thermal" name="thermal_emission" time="0.088068">
+</testcase>
+<testcase assertions="3" classname="vlidort_driver_lambertian_thermal" name="blackbody_jacobian_fd" time="0.074152">
+</testcase>
+<testcase assertions="3" classname="vlidort_driver_lambertian_thermal" name="lidort_consistency" time="0.078697">
+</testcase>
+<testcase assertions="3" classname="vlidort_driver_lambertian_thermal" name="serialization" time="2.06858">
+</testcase>
+<testcase assertions="7" classname="vlidort_driver_lambertian_thermal" name="thermal_downwelling" time="0.075165">
+</testcase>
+<testcase assertions="216" classname="vlidort_driver_lambertian_thermal" name="thermal_jacobian_matrix_fd" time="0.812669">
+</testcase>
+<testcase assertions="76" classname="vlidort_driver_lambertian_thermal" name="thermal_coxmunk_jacobian_fd" time="0.865948">
+</testcase>
+<testcase assertions="12" classname="vlidort_driver_vector_thermal" name="thermal_emission_iqu" time="0.075807">
+</testcase>
+<testcase assertions="12" classname="vlidort_driver_vector_thermal" name="serialization" time="2.10152">
+</testcase>
+<testcase assertions="9" classname="vlidort_driver_vector_thermal" name="thermal_downwelling_iqu" time="0.041259">
+</testcase>
+<testcase assertions="216" classname="vlidort_driver_vector_thermal" name="thermal_jacobian_matrix_fd" time="0.769701">
+</testcase>
+<testcase assertions="2" classname="vlidort_driver_vector" name="plane_parallel_nstokes_1" time="0.071767">
+</testcase>
+<testcase assertions="2" classname="vlidort_driver_vector" name="plane_parallel_nstokes_3" time="0.071955">
+</testcase>
+<testcase assertions="2" classname="vlidort_driver_vector" name="plane_parallel_nstokes_4" time="0.067664">
+</testcase>
+<testcase assertions="2" classname="vlidort_driver_vector" name="pseudo_spherical_nstokes_1" time="0.072031">
+</testcase>
+<testcase assertions="2" classname="vlidort_driver_vector" name="pseudo_spherical_nstokes_3" time="0.046094">
+</testcase>
+<testcase assertions="2" classname="vlidort_driver_vector" name="line_of_sight_nstokes_1" time="0.045446">
+</testcase>
+<testcase assertions="2" classname="vlidort_driver_vector" name="line_of_sight_nstokes_3" time="0.042154">
+</testcase>
+<testcase assertions="2" classname="vlidort_driver_vector" name="eigensolver_converges_for_absorbing_layer" time="0.043042">
+</testcase>
+<testcase assertions="3" classname="vlidort_driver_vector_jacobian" name="atmospheric_jacobian_fd" time="0.070815">
+</testcase>
+<testcase assertions="3" classname="vlidort_driver_vector_jacobian" name="surface_jacobian_fd" time="0.048446">
+</testcase>
+<testcase assertions="2" classname="vlidort_driver_ssa_limit" name="jacobian_follows_the_limited_albedo" time="0.066026">
+</testcase>
+<testcase assertions="0" classname="vlidort_driver_multi_view" name="plane_parallel" time="0.000262">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="0" classname="vlidort_driver_multi_view" name="pseudo_spherical" time="0.000213">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="0" classname="vlidort_driver_multi_view" name="line_of_sight" time="0.000205">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="0" classname="vlidort_driver_multi_view" name="coxmunk_pseudo_spherical" time="0.000211">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="4" classname="vlidort_driver_multi_view" name="single_geometry_after_multi_view" time="0.0749">
+</testcase>
+<testcase assertions="3" classname="vlidort_driver_multi_view" name="two_solar_angles" time="0.058813">
+</testcase>
+<testcase assertions="1" classname="vlidort_driver_multi_view" name="thermal_not_allowed" time="0.055136">
+</testcase>
+<testcase assertions="1" classname="vlidort_driver_multi_view" name="too_many_views" time="0.04212">
+</testcase>
+<testcase assertions="0" classname="vlidort_driver_multi_view_vector" name="plane_parallel" time="0.000281">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="0" classname="vlidort_driver_multi_view_vector" name="pseudo_spherical" time="0.000246">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="0" classname="vlidort_driver_multi_view_vector" name="line_of_sight" time="0.000234">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="0" classname="vlidort_driver_multi_view_vector" name="coxmunk_pseudo_spherical" time="0.000236">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="1" classname="vlidort_rt_lambertian" name="scalar_parity_with_lidort" time="2.21238">
+</testcase>
+<testcase assertions="2" classname="vlidort_rt_lambertian" name="serialization" time="1.63658">
+</testcase>
+<testcase assertions="5" classname="vlidort_rt_lambertian_vector" name="vector_runs_and_matches_intensity" time="2.42163">
+</testcase>
+<testcase assertions="0" classname="vlidort_rt_multi_view" name="plane_parallel" time="1.09789">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="0" classname="vlidort_rt_multi_view" name="pseudo_spherical" time="0.724392">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="0" classname="vlidort_rt_multi_view_vector" name="plane_parallel" time="1.06324">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="0" classname="vlidort_rt_multi_view_vector" name="pseudo_spherical" time="0.730193">
+<skipped message="VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS &lt; 5)" /></testcase>
+<testcase assertions="36" classname="vlidort_rt_call_geometry" name="call_geometry" time="4.88949">
+</testcase>
+<testcase assertions="4" classname="vlidort_rt_call_geometry" name="single_view_multi_view_jacobians" time="1.89218">
+</testcase>
+<testcase assertions="110" classname="vlidort_interface_types" name="vlidort_pars" time="0.000624">
+</testcase>
+<testcase assertions="13" classname="vlidort_interface_types" name="vbrdf_linsup_inputs" time="0.000393">
+</testcase>
+<testcase assertions="38" classname="vlidort_interface_types" name="vbrdf_linsup_outputs" time="0.025431">
+</testcase>
+<testcase assertions="60" classname="vlidort_interface_types" name="vbrdf_sup_inputs" time="0.000657">
+</testcase>
+<testcase assertions="37" classname="vlidort_interface_types" name="vbrdf_sup_outputs" time="0.003021">
+</testcase>
+<testcase assertions="2" classname="vlidort_interface_types" name="vbrdf_input_exception_handling" time="0.000298">
+</testcase>
+<testcase assertions="2" classname="vlidort_interface_types" name="vbrdf_output_exception_handling" time="0.00028">
+</testcase>
+<testcase assertions="50" classname="vlidort_interface_types" name="vsleave_sup_inputs" time="0.000414">
+</testcase>
+<testcase assertions="8" classname="vlidort_interface_types" name="vlidort_fixed_lincontrol" time="0.000301">
+</testcase>
+<testcase assertions="21" classname="vlidort_interface_types" name="vlidort_fixed_linoptical" time="0.189936">
+</testcase>
+<testcase assertions="0" classname="vlidort_interface_types" name="vlidort_fixed_lininputs" time="0.023184">
+</testcase>
+<testcase assertions="9" classname="vlidort_interface_types" name="vlidort_modified_lincontrol" time="0.000418">
+</testcase>
+<testcase assertions="0" classname="vlidort_interface_types" name="vlidort_modified_lininputs" time="0.000245">
+</testcase>
+<testcase assertions="67" classname="vlidort_interface_types" name="vlidort_lincol" time="0.001072">
+</testcase>
+<testcase assertions="81" classname="vlidort_interface_types" name="vlidort_linprof" time="0.065037">
+</testcase>
+<testcase assertions="12" classname="vlidort_interface_types" name="vlidort_linatmos" time="0.000705">
+</testcase>
+<testcase assertions="37" classname="vlidort_interface_types" name="vlidort_linsurf" time="0.000806">
+</testcase>
+<testcase assertions="0" classname="vlidort_interface_types" name="vlidort_linoutputs" time="0.014786">
+</testcase>
+<testcase assertions="38" classname="vlidort_interface_types" name="vlidort_linsup_brdf" time="0.017418">
+</testcase>
+<testcase assertions="22" classname="vlidort_interface_types" name="vlidort_linsup_sleave" time="0.000693">
+</testcase>
+<testcase assertions="11" classname="vlidort_interface_types" name="vlidort_linsup_ss_col" time="0.000293">
+</testcase>
+<testcase assertions="13" classname="vlidort_interface_types" name="vlidort_linsup_ss_prof" time="0.003268">
+</testcase>
+<testcase assertions="5" classname="vlidort_interface_types" name="vlidort_linsup_ss_surf" time="0.000373">
+</testcase>
+<testcase assertions="0" classname="vlidort_interface_types" name="vlidort_linsup_ss" time="0.00114">
+</testcase>
+<testcase assertions="0" classname="vlidort_interface_types" name="vlidort_linsup_inout" time="0.006845">
+</testcase>
+<testcase assertions="68" classname="vlidort_interface_types" name="vlidort_main_outputs" time="0.000627">
+</testcase>
+<testcase assertions="18" classname="vlidort_interface_types" name="vlidort_wladjusted_outputs" time="0.000463">
+</testcase>
+<testcase assertions="3" classname="vlidort_interface_types" name="vlidort_exception_handling" time="0.000222">
+</testcase>
+<testcase assertions="2" classname="vlidort_interface_types" name="vlidort_input_exception_handling" time="0.000222">
+</testcase>
+<testcase assertions="0" classname="vlidort_interface_types" name="vlidort_outputs" time="0.000374">
+</testcase>
+<testcase assertions="31" classname="vlidort_interface_types" name="vlidort_sup_brdf" time="0.002112">
+</testcase>
+<testcase assertions="18" classname="vlidort_interface_types" name="vlidort_sup_sleave" time="0.000463">
+</testcase>
+<testcase assertions="13" classname="vlidort_interface_types" name="vlidort_sup_ss" time="0.000304">
+</testcase>
+<testcase assertions="0" classname="vlidort_interface_types" name="vlidort_sup_inout" time="0.000939">
+</testcase>
+<testcase assertions="24" classname="vlidort_interface_types" name="vlidort_fixed_boolean" time="0.000293">
+</testcase>
+<testcase assertions="14" classname="vlidort_interface_types" name="vlidort_fixed_control" time="0.000276">
+</testcase>
+<testcase assertions="1" classname="vlidort_interface_types" name="vlidort_fixed_sunrays" time="0.000239">
+</testcase>
+<testcase assertions="1" classname="vlidort_interface_types" name="vlidort_fixed_uservalues" time="0.000252">
+</testcase>
+<testcase assertions="9" classname="vlidort_interface_types" name="vlidort_fixed_chapman" time="0.000265">
+</testcase>
+<testcase assertions="19" classname="vlidort_interface_types" name="vlidort_fixed_optical" time="0.00604">
+</testcase>
+<testcase assertions="5" classname="vlidort_interface_types" name="vlidort_fixed_write" time="0.000455">
+</testcase>
+<testcase assertions="0" classname="vlidort_interface_types" name="vlidort_fixed_inputs" time="0.005038">
+</testcase>
+<testcase assertions="22" classname="vlidort_interface_types" name="vlidort_modified_boolean" time="0.000585">
+</testcase>
+<testcase assertions="1" classname="vlidort_interface_types" name="vlidort_modified_control" time="0.000216">
+</testcase>
+<testcase assertions="3" classname="vlidort_interface_types" name="vlidort_modified_sunrays" time="0.000232">
+</testcase>
+<testcase assertions="17" classname="vlidort_interface_types" name="vlidort_modified_uservalues" time="0.000266">
+</testcase>
+<testcase assertions="1" classname="vlidort_interface_types" name="vlidort_modified_chapman" time="0.000224">
+</testcase>
+<testcase assertions="2" classname="vlidort_interface_types" name="vlidort_modified_optical" time="0.000234">
+</testcase>
+<testcase assertions="0" classname="vlidort_interface_types" name="vlidort_modified_inputs" time="0.000219">
+</testcase>
+<testcase assertions="21" classname="absco_aer" name="basic" time="0.121722">
+</testcase>
+<testcase assertions="5" classname="absco_aer" name="interpolation" time="0.006889">
+</testcase>
+<testcase assertions="3" classname="absco_aer" name="error_checks" time="0.00672">
+</testcase>
+<testcase assertions="13" classname="absco_aer" name="read_o2" time="0.00895">
+</testcase>
+<testcase assertions="23" classname="absco_aer" name="full_wn_range" time="0.025312">
+</testcase>
+<testcase assertions="8" classname="absco_aer" name="serialization" time="0.006234">
+</testcase>
+<testcase assertions="14" classname="absco_aer" name="two_broadeners" time="0.009018">
+</testcase>
+<testcase assertions="21" classname="absco_aer" name="small_cache" time="0.079785">
+</testcase>
+<testcase assertions="12" classname="absco_aer" name="spectral_bound_scale" time="0.104085">
+</testcase>
+<testcase assertions="23" classname="absco_coeff" name="basic" time="1.84962">
+</testcase>
+<testcase assertions="4" classname="absco_coeff" name="serialization" time="0.085269">
+</testcase>
+<testcase assertions="18" classname="absco_hdf" name="basic" time="0.624486">
+</testcase>
+<testcase assertions="3" classname="absco_hdf" name="interpolator_broadener_count" time="0.003465">
+</testcase>
+<testcase assertions="12" classname="absco_hdf" name="accessors" time="0.002447">
+</testcase>
+<testcase assertions="4" classname="absco_hdf" name="error_checks" time="0.008426">
+</testcase>
+<testcase assertions="1" classname="absco_hdf" name="interpolator_print" time="0.000988">
+</testcase>
+<testcase assertions="2" classname="absco_hdf" name="scale_specindex" time="0.472861">
+</testcase>
+<testcase assertions="14" classname="absco_hdf" name="absco_4d" time="0.382284">
+</testcase>
+<testcase assertions="0" classname="absco_hdf" name="timing" time="0.000416">
+<skipped message="timing test, runs with L2_FP_TIMING_CHECK set" /></testcase>
+<testcase assertions="1" classname="absco_hdf" name="cache_boundary" time="0.275756">
+</testcase>
+<testcase assertions="8" classname="absco_hdf" name="serialization" time="0.275402">
+</testcase>
+<testcase assertions="2" classname="absorber_absco" name="optical_depth_each_layer" time="2.64724">
+</testcase>
+<testcase assertions="2" classname="absorber_absco" name="optical_depth_each_layer_direct_integrate" time="2.00997">
+</testcase>
+<testcase assertions="3" classname="absorber_absco" name="press_wf" time="1.20407">
+</testcase>
+<testcase assertions="2" classname="absorber_absco" name="gas_column_thickness" time="1.35136">
+</testcase>
+<testcase assertions="47" classname="absorber_absco" name="jacobian" time="8.81017">
+</testcase>
+<testcase assertions="27" classname="absorber_absco" name="column_and_sublayer_diagnostics" time="1.29353">
+</testcase>
+<testcase assertions="6" classname="absorber_absco" name="error_checks" time="2.46333">
+</testcase>
+<testcase assertions="14" classname="absorber_absco" name="serialization" time="4.18703">
+</testcase>
+<testcase assertions="0" classname="absorber_absco_aer" name="two_broadener_optical_depth_each_layer" time="3.83378">
+</testcase>
+<testcase assertions="38" classname="absorber_vmr_level_scaled" name="basic" time="0.001517">
+</testcase>
+<testcase assertions="6" classname="absorber_vmr_level_scaled" name="scale_factor_and_name" time="0.00086">
+</testcase>
+<testcase assertions="76" classname="absorber_vmr_level" name="basic" time="0.002974">
+</testcase>
+<testcase assertions="6" classname="absorber_vmr_level" name="profiles" time="0.000938">
+</testcase>
+<testcase assertions="2" classname="absorber_vmr_level" name="error_checks" time="0.002424">
+</testcase>
+<testcase assertions="38" classname="absorber_vmr_met" name="basic" time="0.001561">
+</testcase>
+<testcase assertions="2" classname="absorber_vmr_met" name="specific_humidity" time="0.000717">
+</testcase>
+<testcase assertions="1" classname="absorber_vmr_met" name="error_checks" time="0.001068">
+</testcase>
+<testcase assertions="600" classname="absorber_xsec" name="optical_depth" time="1.58298">
+</testcase>
+<testcase assertions="2" classname="absorber_xsec" name="density" time="1.37402">
+</testcase>
+<testcase assertions="9" classname="absorber_xsec" name="layer_density_and_lookup" time="1.31089">
+</testcase>
+<testcase assertions="5" classname="absorber_xsec" name="error_checks" time="1.25228">
+</testcase>
+<testcase assertions="5" classname="aerosol_extinction_level" name="names" time="0.023087">
+</testcase>
+<testcase assertions="7" classname="aerosol_extinction_linear" name="basic" time="0.001101">
+</testcase>
+<testcase assertions="21" classname="aerosol_extinction_log" name="basic" time="0.001348">
+</testcase>
+<testcase assertions="5" classname="aerosol_optical" name="config_file" time="1.78105">
+</testcase>
+<testcase assertions="2" classname="aerosol_optical" name="layer_parameters" time="1.34243">
+</testcase>
+<testcase assertions="4" classname="aerosol_optical" name="pf_mom_fresh_object" time="1.24191">
+</testcase>
+<testcase assertions="1" classname="aerosol_optical" name="constructor_size_message" time="1.23702">
+</testcase>
+<testcase assertions="2" classname="aerosol_optical" name="setter_observes_new_part" time="1.20696">
+</testcase>
+<testcase assertions="9" classname="aerosol_optical" name="names_and_parts" time="1.17828">
+</testcase>
+<testcase assertions="3" classname="aerosol_optical" name="frac_aer_size" time="1.24514">
+</testcase>
+<testcase assertions="47" classname="aerosol_jac" name="optical_depth_jac" time="1.53156">
+</testcase>
+<testcase assertions="47" classname="aerosol_jac" name="sca_od_jac" time="1.15253">
+</testcase>
+<testcase assertions="3" classname="aerosol_property_hdf" name="basic" time="0.03153">
+</testcase>
+<testcase assertions="5" classname="aerosol_property_rh_hdf" name="basic" time="1.708">
+</testcase>
+<testcase assertions="9" classname="aerosol_property_rh_hdf" name="not_used_versions_and_print" time="1.10046">
+</testcase>
+<testcase assertions="6" classname="aerosol_shape_gaussian" name="basic" time="0.102131">
+</testcase>
+<testcase assertions="76" classname="altitude_hydrostatic" name="basic" time="1.55607">
+</testcase>
+<testcase assertions="94" classname="altitude_hydrostatic" name="jacobian" time="1.34524">
+</testcase>
+<testcase assertions="5" classname="apply_instrument_units" name="with_jacobian" time="0.000383">
+</testcase>
+<testcase assertions="8" classname="apply_instrument_units" name="no_jacobian" time="0.000379">
+</testcase>
+<testcase assertions="10" classname="atmosphere_standard" name="basic" time="2.04059">
+</testcase>
+<testcase assertions="16" classname="atmosphere_standard" name="rayleigh_atmosphere" time="1.99715">
+</testcase>
+<testcase assertions="10" classname="atmosphere_standard" name="uplooking_atmosphere" time="1.94098">
+</testcase>
+<testcase assertions="0" classname="atmosphere_standard" name="no_aerosols" time="1.19673">
+</testcase>
+<testcase assertions="19" classname="atmosphere_standard" name="constructor_variants" time="1.72086">
+</testcase>
+<testcase assertions="3" classname="atmosphere_standard" name="set_aerosol_and_timer" time="1.75407">
+</testcase>
+<testcase assertions="5" classname="atmosphere_standard" name="error_checks" time="1.43916">
+</testcase>
+<testcase assertions="18" classname="atmosphere_standard" name="legacy" time="2.8556">
+</testcase>
+<testcase assertions="9" classname="atmosphere_standard" name="serialization" time="2.77345">
+</testcase>
+<testcase assertions="0" classname="atmosphere_standard_jac" name="optical_depth_jac" time="1.84169">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="atmosphere_standard_jac" name="ssa_jac" time="1.31977">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="atmosphere_standard_jac" name="phase_function_moments_jac" time="1.22689">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="atmosphere_standard_jac" name="optical_depth_timing" time="1.28718">
+<skipped message="timing test, runs with L2_FP_TIMING_CHECK set" /></testcase>
+<testcase assertions="18" classname="atmosphere_standard_jac" name="optical_depth_jac_quick" time="3.06858">
+</testcase>
+<testcase assertions="18" classname="atmosphere_standard_jac" name="ssa_jac_quick" time="2.86053">
+</testcase>
+<testcase assertions="7" classname="atmosphere_standard_jac" name="phase_function_moments_jac_quick" time="2.08725">
+</testcase>
+<testcase assertions="1" classname="bad_sample_noise_model" name="basic" time="0.002141">
+</testcase>
+<testcase assertions="9" classname="bad_sample_noise_model" name="accessors_and_print" time="0.000282">
+</testcase>
+<testcase assertions="24" classname="chisq_convergence" name="basic" time="0.00032">
+</testcase>
+<testcase assertions="1" classname="chisq_convergence" name="print" time="0.000253">
+</testcase>
+<testcase assertions="3" classname="chisq_convergence" name="evaluate_quality" time="0.000952">
+</testcase>
+<testcase assertions="2" classname="cloud_3d_effect" name="init" time="0.000488">
+</testcase>
+<testcase assertions="1" classname="cloud_3d_effect" name="apply" time="0.000278">
+</testcase>
+<testcase assertions="3" classname="cloud_3d_effect" name="names" time="0.000311">
+</testcase>
+<testcase assertions="3" classname="composite_initial_guess_full_guess" name="full_initial_guess" time="1.53339">
+</testcase>
+<testcase assertions="2" classname="composite_perturbation" name="basic" time="0.000323">
+</testcase>
+<testcase assertions="17" classname="connor_convergence" name="basic" time="1.78233">
+</testcase>
+<testcase assertions="17" classname="connor_convergence" name="serialization" time="6.66154">
+</testcase>
+<testcase assertions="16" classname="connor_convergence" name="branches" time="0.000846">
+</testcase>
+<testcase assertions="3" classname="connor_convergence" name="evaluate_quality" time="0.000567">
+</testcase>
+<testcase assertions="4" classname="connor_convergence" name="bad_arguments" time="0.000423">
+</testcase>
+<testcase assertions="2" classname="connor_convergence" name="maximum_number_iteration" time="1.45709">
+</testcase>
+<testcase assertions="0" classname="connor_cost_function" name="all_pixels" time="1.7138">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="connor_cost_function" name="serialization" time="1.13258">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="7" classname="connor_cost_function" name="all_pixels_quick" time="4.40833">
+</testcase>
+<testcase assertions="8" classname="connor_cost_function" name="serialization_quick" time="5.4655">
+</testcase>
+<testcase assertions="6" classname="connor_cost_function" name="small_linear_problem" time="0.00101">
+</testcase>
+<testcase assertions="3" classname="connor_cost_function" name="small_linear_problem_solved" time="0.00061">
+</testcase>
+<testcase assertions="1" classname="connor_cost_function" name="no_uncertainty" time="0.000446">
+</testcase>
+<testcase assertions="2" classname="connor_iteration_log" name="log_and_observe" time="1.67094">
+</testcase>
+<testcase assertions="18" classname="connor_solver_map" name="solve" time="0.00081">
+</testcase>
+<testcase assertions="3" classname="connor_solver_map" name="create" time="0.000369">
+</testcase>
+<testcase assertions="5" classname="connor_solver" name="basic" time="0.000667">
+</testcase>
+<testcase assertions="1" classname="connor_solver" name="gamma_before_solve" time="0.00026">
+</testcase>
+<testcase assertions="6" classname="connor_solver" name="rank_deficient" time="0.000346">
+</testcase>
+<testcase assertions="15" classname="connor_solver" name="do_inversion_test" time="0.689466">
+</testcase>
+<testcase assertions="4" classname="connor_solver" name="averaging_kernel_test" time="0.034142">
+</testcase>
+<testcase assertions="1" classname="connor_solver" name="nondiagonal_cov" time="0.572302">
+</testcase>
+<testcase assertions="23" classname="connor_solver" name="linear_known_answer" time="0.000486">
+</testcase>
+<testcase assertions="2" classname="connor_solver" name="band_not_ok" time="0.000319">
+</testcase>
+<testcase assertions="5" classname="connor_solver" name="exceed_max_iteration" time="0.000503">
+</testcase>
+<testcase assertions="6" classname="connor_solver" name="divergent_steps" time="0.000401">
+</testcase>
+<testcase assertions="3" classname="connor_solver" name="exceed_max_divergent" time="0.000317">
+</testcase>
+<testcase assertions="3" classname="connor_solver" name="gamma_initial" time="0.00039">
+</testcase>
+<testcase assertions="2" classname="connor_solver" name="bad_size" time="0.000338">
+</testcase>
+<testcase assertions="6" classname="connor_solver" name="state_round_trip" time="0.000368">
+</testcase>
+<testcase assertions="3" classname="connor_solver" name="save_test_data" time="0.000537">
+</testcase>
+<testcase assertions="12" classname="cost_minimizer_gsl" name="bard" time="0.118358">
+</testcase>
+<testcase assertions="11" classname="cost_minimizer_gsl" name="brown" time="0.000626">
+</testcase>
+<testcase assertions="11" classname="cost_minimizer_gsl" name="freudenstein_roth__a" time="0.000381">
+</testcase>
+<testcase assertions="11" classname="cost_minimizer_gsl" name="freudenstein_roth__b" time="0.000357">
+</testcase>
+<testcase assertions="12" classname="cost_minimizer_gsl" name="helical_valley" time="0.000539">
+</testcase>
+<testcase assertions="11" classname="cost_minimizer_gsl" name="jennrich_sampson" time="0.000475">
+</testcase>
+<testcase assertions="12" classname="cost_minimizer_gsl" name="meyer" time="0.004091">
+</testcase>
+<testcase assertions="11" classname="cost_minimizer_gsl" name="powell" time="0.000948">
+</testcase>
+<testcase assertions="13" classname="cost_minimizer_gsl" name="powell_singular" time="0.001328">
+</testcase>
+<testcase assertions="11" classname="cost_minimizer_gsl" name="rosenbrock2" time="0.000482">
+</testcase>
+<testcase assertions="21" classname="cost_minimizer_gsl" name="powell_singular_multiple" time="0.001333">
+</testcase>
+<testcase assertions="12" classname="cost_minimizer_gsl" name="bard_ml" time="0.000651">
+</testcase>
+<testcase assertions="12" classname="cost_minimizer_gsl" name="meyer_ml" time="0.005617">
+</testcase>
+<testcase assertions="3" classname="cost_minimizer_gsl" name="create" time="0.000519">
+</testcase>
+<testcase assertions="1" classname="cost_minimizer_gsl" name="initial_step_size" time="0.001368">
+</testcase>
+<testcase assertions="17" classname="derivative_all" name="atmosphere" time="3.7737">
+</testcase>
+<testcase assertions="11" classname="derivative_all_rt" name="rt" time="5.99218">
+</testcase>
+<testcase assertions="15" classname="derivative_all_rt" name="vlidort_rt" time="3.77048">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: VlidortRt: d f(0) / d x(23) is 0.00020436156836196428, finite difference gives 0.00020313343021549635 (column scale 0.00020313343021549635), x(j) is Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 1
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: VlidortRt: d f(1) / d x(23) is -6.3777685585396555e-05, finite difference gives -7.7935704764775515e-07 (column scale 0.00020313343021549635), x(j) is Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 1
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: VlidortRt: d f(2) / d x(23) is -3.8546003272641144e-05, finite difference gives -4.7314853857810535e-07 (column scale 0.00020313343021549635), x(j) is Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 1
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: VlidortRt: d f(0) / d x(24) is -0.00020014795483355979, finite difference gives -0.00019671556050759875 (column scale 0.00019671556050759875), x(j) is Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: VlidortRt: d f(1) / d x(24) is 0.00013458128994357362, finite difference gives -9.8816896505760088e-08 (column scale 0.00019671556050759875), x(j) is Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: VlidortRt: d f(2) / d x(24) is 8.1313693507628371e-05, finite difference gives -5.2049835795597854e-08 (column scale 0.00019671556050759875), x(j) is Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: VlidortRt: d f(0) / d x(25) is 0.00045317342751408801, finite difference gives 0.00044403699467343571 (column scale 0.00044403699467343571), x(j) is Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 3
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: VlidortRt: d f(1) / d x(25) is -0.00033066713993156117, finite difference gives 3.1017668902094675e-07 (column scale 0.00044403699467343571), x(j) is Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 3
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: VlidortRt: d f(2) / d x(25) is -0.00019977971543043405, finite difference gives 1.7061005386231898e-07 (column scale 0.00044403699467343571), x(j) is Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 3
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: VlidortRt: d f(0) / d x(26) is 3.2727422704587303e-05, finite difference gives 3.1787593390841806e-05 (column scale 3.1787593390841806e-05), x(j) is Aerosol kahn_3b gaussian_log Aerosol Ext for Press Lvl 1
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 83
+- message: VlidortRt: 18 elements of the Jacobian differ from the finite difference (the first 10 shown)
+
+</failure></testcase>
+<testcase assertions="14" classname="derivative_all_rt" name="l_rad_rt" time="7.49876">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: LRadRt (low streams): d f(0) / d x(34) is -3.0365630653846543e-05, finite difference gives -3.0411437257349405e-05 (column scale 3.0411437257349405e-05), x(j) is Aerosol ice gaussian_log Aerosol Ext for Press Lvl 3
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: LRadRt (low streams): d f(1) / d x(34) is 4.0416634352234357e-06, finite difference gives 4.0939365612835399e-06 (column scale 3.0411437257349405e-05), x(j) is Aerosol ice gaussian_log Aerosol Ext for Press Lvl 3
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: LRadRt (low streams): d f(0) / d x(35) is 0.046769423612108924, finite difference gives 0.048829695157518588 (column scale 0.048829695157518588), x(j) is Ground Lambertian A-Band Albedo Parm 1
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: LRadRt (high streams): d f(0) / d x(34) is -4.0816563985236846e-05, finite difference gives -4.0861324740459892e-05 (column scale 4.0861324740459892e-05), x(j) is Aerosol ice gaussian_log Aerosol Ext for Press Lvl 3
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: LRadRt (high streams): d f(1) / d x(34) is 2.3150087486090995e-06, finite difference gives 2.3679083867300665e-06 (column scale 4.0861324740459892e-05), x(j) is Aerosol ice gaussian_log Aerosol Ext for Press Lvl 3
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: LRadRt (high streams): d f(0) / d x(35) is 0.047631806575245607, finite difference gives 0.048383108756846344 (column scale 0.048383108756846344), x(j) is Ground Lambertian A-Band Albedo Parm 1
+
+</failure></testcase>
+<testcase assertions="8" classname="derivative_all_instrument" name="instrument" time="1.54586">
+</testcase>
+<testcase assertions="2" classname="derivative_all_fluorescence" name="fluorescence_effect" time="2.85879">
+</testcase>
+<testcase assertions="27" classname="derivative_all_hand_built" name="ground" time="0.001678">
+</testcase>
+<testcase assertions="5" classname="derivative_all_hand_built" name="atmosphere_parts" time="0.000668">
+</testcase>
+<testcase assertions="15" classname="derivative_all_hand_built" name="temperature_level" time="0.000726">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevel: d f(0) / d x(0) is 3.401360544217687e-05, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevel: d f(1) / d x(0) is 0.00013605442176870748, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevel: d f(2) / d x(0) is 0.00030612244897959182, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevel: d f(3) / d x(0) is 0.00045918367346938773, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevel: d f(4) / d x(0) is 0.00061224489795918364, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevel: d f(5) / d x(0) is 0.00076530612244897955, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevelOffset: d f(0) / d x(0) is 3.401360544217687e-05, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevelOffset: d f(1) / d x(0) is 0.00013605442176870748, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevelOffset: d f(2) / d x(0) is 0.00030612244897959182, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevelOffset: d f(3) / d x(0) is 0.00045918367346938773, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevelOffset: d f(4) / d x(0) is 0.00061224489795918364, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : derivative_test_support.h
+- line   : 73
+- message: TemperatureLevelOffset: d f(5) / d x(0) is 0.00076530612244897955, finite difference gives 0 (column scale 0), x(j) is Surface Pressure (Pascals)
+
+</failure></testcase>
+<testcase assertions="10" classname="derivative_all_hand_built" name="other_state_elements" time="0.003138">
+</testcase>
+<testcase assertions="48" classname="derivative_all_hand_built" name="state_mapping" time="0.000908">
+</testcase>
+<testcase assertions="1" classname="dispersion_fit" name="basic" time="1.66056">
+</testcase>
+<testcase assertions="2" classname="dispersion_fit" name="empty_search_window" time="1.19641">
+</testcase>
+<testcase assertions="1" classname="dispersion_fit" name="print" time="1.04593">
+</testcase>
+<testcase assertions="0" classname="dispersion_polynomial" name="basic" time="0.000328">
+</testcase>
+<testcase assertions="3" classname="dispersion_polynomial" name="gosat" time="0.008673">
+</testcase>
+<testcase assertions="4" classname="dispersion_polynomial" name="constructors_and_identifier" time="0.000353">
+</testcase>
+<testcase assertions="3" classname="empirical_orthogonal_function" name="basic" time="0.447524">
+</testcase>
+<testcase assertions="12" classname="empirical_orthogonal_function" name="apply_correction_and_jacobian" time="0.000609">
+</testcase>
+<testcase assertions="8" classname="empirical_orthogonal_function" name="read_waveform" time="0.001409">
+</testcase>
+<testcase assertions="6" classname="empirical_orthogonal_function" name="scale_by_uncertainty" time="0.004179">
+</testcase>
+<testcase assertions="6" classname="empirical_orthogonal_function" name="interpolate_to_sample_grid" time="0.001083">
+</testcase>
+<testcase assertions="0" classname="empirical_orthogonal_function" name="waveform_constructor_initializes_members" time="0.000207">
+<skipped message="an optimized build removes the memory fill this probe needs" /></testcase>
+<testcase assertions="5" classname="empirical_orthogonal_function" name="clone_keeps_members" time="0.000763">
+</testcase>
+<testcase assertions="19" classname="error_analysis" name="basic" time="1.99766">
+</testcase>
+<testcase assertions="9" classname="error_analysis" name="solver_accessors" time="1.31514">
+</testcase>
+<testcase assertions="3" classname="error_analysis" name="max_a_posteriori_constructor" time="1.32743">
+</testcase>
+<testcase assertions="170" classname="fd_forward_model" name="jacobian_against_analytic" time="2.59561">
+</testcase>
+<testcase assertions="4" classname="fd_forward_model" name="two_elements_perturbed" time="1.62492">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : fd_forward_model_test.cc
+- line   : 126
+- message: check FullPhysics::UnitTestDetail::matrix_close( FullPhysics::UnitTestDetail::as_array(config_state_vector-&gt;state()), FullPhysics::UnitTestDetail::as_array(x0), 1e-20) has failed. largest difference 1e-06 is at (35) (0.113685 and 0.113684), tolerance 1e-20
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : fd_forward_model_test.cc
+- line   : 129
+- message: check FullPhysics::UnitTestDetail::matrix_close( FullPhysics::UnitTestDetail::as_array(cf2), FullPhysics::UnitTestDetail::as_array(ca2), 1e-6 * max(abs(ca2))) has failed. largest difference 4.30846e+21 is at (12) (6.042e+22 and 5.61115e+22), tolerance 6.63348e+16
+
+</failure></testcase>
+<testcase assertions="3" classname="fd_forward_model" name="wrong_size" time="1.20149">
+</testcase>
+<testcase assertions="1" classname="fluorescence_effect" name="creation" time="1.95157">
+</testcase>
+<testcase assertions="3" classname="fluorescence_effect" name="small_range" time="1.90884">
+</testcase>
+<testcase assertions="0" classname="fluorescence_effect" name="timing" time="1.23586">
+<skipped message="timing test, runs with L2_FP_TIMING_CHECK set" /></testcase>
+<testcase assertions="14" classname="fluorescence_effect" name="names_and_accessors" time="1.89509">
+</testcase>
+<testcase assertions="4" classname="fluorescence_effect" name="log_mapping" time="1.65283">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : fluorescence_effect_test.cc
+- line   : 245
+- message: difference{1.51237e+10} between flog-&gt;fluorescence_at_reference(){-20.422872397327545} and coeff(0){1.3503899999999999e-09} exceeds 1e-08%
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : fluorescence_effect_test.cc
+- line   : 249
+- message: check FullPhysics::UnitTestDetail::matrix_close( FullPhysics::UnitTestDetail::as_array(clog), FullPhysics::UnitTestDetail::as_array(clin), 1e-8 * max(abs(clin))) has failed. largest difference 4.14082e+08 is at (0) (-4.14082e+08 and 6.69991e-06), tolerance 6.72116e-14
+
+</failure></testcase>
+<testcase assertions="5" classname="fluorescence_effect" name="print_and_subobjects" time="1.23209">
+</testcase>
+<testcase assertions="2" classname="fm_nlls_problem" name="size_mismatch_message" time="0.00204">
+</testcase>
+<testcase assertions="10" classname="fm_nlls_problem_config" name="residual_and_jacobian" time="2.15676">
+</testcase>
+<testcase assertions="0" classname="forward_model_with_cloud_handling" name="basic" time="2.19445">
+</testcase>
+<testcase assertions="0" classname="forward_model_with_cloud_handling" name="serialization" time="0.000583">
+</testcase>
+<testcase assertions="12" classname="forward_model_with_cloud_handling" name="clear_and_cloudy" time="0.00078">
+</testcase>
+<testcase assertions="11" classname="forward_model_with_cloud_handling" name="delegation" time="0.000322">
+</testcase>
+<testcase assertions="9" classname="forward_model_with_cloud_handling" name="cloud_fraction_from_state" time="0.000283">
+</testcase>
+<testcase assertions="2" classname="forward_model_with_cloud_handling" name="cloud_fraction_log_mapping" time="0.000279">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : forward_model_with_cloud_handling_test.cc
+- line   : 248
+- message: difference{3.29073} between cf.cloud_fraction().value(){-0.916290731874155} and 0.4{0.40000000000000002} exceeds 1e-10%
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : forward_model_with_cloud_handling_test.cc
+- line   : 255
+- message: difference{1} between cf.cloud_fraction().gradient()(0){1} and 0.5{0.5} exceeds 1e-10%
+
+</failure></testcase>
+<testcase assertions="6" classname="forward_model_with_cloud_handling" name="cloud_fraction_base" time="0.000251">
+</testcase>
+<testcase assertions="6" classname="fp_logger" name="basic" time="0.000367">
+</testcase>
+<testcase assertions="10" classname="gas_vmr_apriori" name="apriori_calc" time="0.100591">
+</testcase>
+<testcase assertions="6" classname="gas_vmr_apriori" name="arrays_constructor_and_pressure_grid" time="0.006667">
+</testcase>
+<testcase assertions="186" classname="golden_archive" name="fresh_write" time="65.1146">
+</testcase>
+<testcase assertions="208" classname="golden_archive" name="rewrite_identical" time="10.451">
+</testcase>
+<testcase assertions="207" classname="golden_archive" name="no_orphan_files" time="0.057045">
+</testcase>
+<testcase assertions="10" classname="golden_archive_fixture" name="rewrite_same_content" time="68.2633">
+</testcase>
+<testcase assertions="66" classname="ground_brdf" name="basic" time="0.000729">
+</testcase>
+<testcase assertions="2" classname="ground_brdf" name="black_sky_albedo" time="0.000508">
+</testcase>
+<testcase assertions="2" classname="ground_brdf" name="albedo" time="0.000204">
+</testcase>
+<testcase assertions="4" classname="ground_brdf" name="bad_spec_index" time="0.00477">
+</testcase>
+<testcase assertions="19" classname="ground_brdf" name="parameters_and_covariance" time="0.000534">
+</testcase>
+<testcase assertions="3" classname="ground_brdf" name="constructor_checks" time="0.002792">
+</testcase>
+<testcase assertions="15" classname="ground_brdf_veg_config" name="load_from_config" time="1.53354">
+</testcase>
+<testcase assertions="1" classname="ground_brdf_veg_config" name="kernel_value" time="1.20611">
+</testcase>
+<testcase assertions="15" classname="ground_brdf_soil_config" name="load_from_config" time="1.51116">
+</testcase>
+<testcase assertions="1" classname="ground_brdf_soil_config" name="kernel_value" time="1.16798">
+</testcase>
+<testcase assertions="12" classname="ground_coxmunk_plus_lamb" name="basic" time="0.00053">
+</testcase>
+<testcase assertions="3" classname="ground_coxmunk_plus_lamb" name="parts_and_identifier" time="0.000272">
+</testcase>
+<testcase assertions="8" classname="ground_coxmunk_plus_lamb_config" name="jacobian" time="1.67616">
+</testcase>
+<testcase assertions="16" classname="ground_coxmunk" name="basic" time="0.000502">
+</testcase>
+<testcase assertions="4" classname="ground_coxmunk" name="negative_windspeed" time="0.002016">
+</testcase>
+<testcase assertions="1" classname="ground_coxmunk" name="identifier" time="0.000278">
+</testcase>
+<testcase assertions="6" classname="ground_coxmunk_config" name="jacobian" time="1.62331">
+</testcase>
+<testcase assertions="120" classname="ground_emissivity_piecewise" name="basic" time="0.014532">
+</testcase>
+<testcase assertions="10" classname="ground_emissivity_piecewise" name="names_and_update" time="0.000493">
+</testcase>
+<testcase assertions="7" classname="ground_emissivity_polynomial" name="basic" time="0.000395">
+</testcase>
+<testcase assertions="12" classname="ground_emissivity_polynomial" name="accessors_and_names" time="0.000461">
+</testcase>
+<testcase assertions="2" classname="ground_emissivity_polynomial" name="bad_spec_index" time="0.001277">
+</testcase>
+<testcase assertions="5" classname="ground_emissivity_polynomial" name="covariance" time="0.000306">
+</testcase>
+<testcase assertions="2" classname="ground_emissivity_polynomial" name="constructor_checks" time="0.001479">
+</testcase>
+<testcase assertions="120" classname="ground_lambertian_piecewise" name="basic" time="0.008873">
+</testcase>
+<testcase assertions="10" classname="ground_lambertian_piecewise" name="names_and_update" time="0.000455">
+</testcase>
+<testcase assertions="6" classname="ground_lambertian" name="albedo" time="0.000506">
+</testcase>
+<testcase assertions="3" classname="ground_lambertian" name="bad_spec_index" time="0.003845">
+</testcase>
+<testcase assertions="14" classname="ground_lambertian" name="accessors_and_unit_constructor" time="0.000452">
+</testcase>
+<testcase assertions="4" classname="ground_lambertian" name="constructor_checks" time="0.003299">
+</testcase>
+<testcase assertions="4" classname="ground_lambertian_config" name="jacobian" time="1.68673">
+</testcase>
+<testcase assertions="13" classname="ground_ross_li" name="type_and_parameters" time="0.000521">
+</testcase>
+<testcase assertions="19" classname="ground_ross_li" name="jacobian_is_identity_in_the_state_vector" time="0.000366">
+</testcase>
+<testcase assertions="5" classname="ground_ross_li" name="names_and_clone" time="0.000287">
+</testcase>
+<testcase assertions="1" classname="ground_ross_li" name="wrong_shape_is_refused" time="0.000463">
+</testcase>
+<testcase assertions="1" classname="ground_ross_li" name="serialization" time="0.001018">
+</testcase>
+<testcase assertions="1" classname="ground_ross_li" name="bad_spec_index" time="0.001493">
+</testcase>
+<testcase assertions="6" classname="ground_ross_li" name="scaled_and_reference_point" time="0.000317">
+</testcase>
+<testcase assertions="2" classname="ground_ross_li" name="constructor_size_checks" time="0.002143">
+</testcase>
+<testcase assertions="8" classname="ground_with_cloud_handling" name="basic" time="0.000498">
+</testcase>
+<testcase assertions="8" classname="ground_with_cloud_handling" name="serialization" time="0.001326">
+</testcase>
+<testcase assertions="0" classname="hdf_constant" name="basic" time="0.000244">
+</testcase>
+<testcase assertions="5" classname="ils_gaussian" name="basic" time="0.061504">
+</testcase>
+<testcase assertions="3" classname="ils_grating" name="basic" time="0.121452">
+</testcase>
+<testcase assertions="6" classname="ils_grating" name="two_point_window" time="0.016734">
+</testcase>
+<testcase assertions="2" classname="ils_grating" name="size_mismatch_message" time="0.014099">
+</testcase>
+<testcase assertions="3" classname="ils_instrument" name="basic" time="0.175753">
+</testcase>
+<testcase assertions="1" classname="ils_instrument" name="size_mismatch_message" time="0.001182">
+</testcase>
+<testcase assertions="1" classname="ils_instrument_static" name="basic_static_test" time="2.17149">
+</testcase>
+<testcase assertions="7" classname="ils_instrument_static" name="extension_setter_notify_and_corrections" time="1.01821">
+</testcase>
+<testcase assertions="1" classname="ils_instrument_diff_static" name="basic_static_different_units_test" time="1.75928">
+</testcase>
+<testcase assertions="0" classname="ils_instrument_timing" name="timing" time="1.06684">
+<skipped message="timing test, runs with L2_FP_TIMING_CHECK set" /></testcase>
+<testcase assertions="3" classname="ils_fast_apply" name="omi_muses_case" time="0.128035">
+</testcase>
+<testcase assertions="13" classname="ils_fast_apply" name="direct_convolution" time="0.000641">
+</testcase>
+<testcase assertions="5" classname="ils_fast_apply" name="bad_input" time="0.000623">
+</testcase>
+<testcase assertions="5" classname="ils_table" name="table" time="0.077528">
+</testcase>
+<testcase assertions="5" classname="ils_table" name="interpol" time="0.126254">
+</testcase>
+<testcase assertions="3" classname="ils_table" name="log_table" time="0.581332">
+</testcase>
+<testcase assertions="5" classname="ils_table" name="serialization" time="0.043892">
+</testcase>
+<testcase assertions="22" classname="ils_table" name="arrays" time="0.000543">
+</testcase>
+<testcase assertions="21" classname="ils_table" name="interpolate_wavenumber" time="0.000382">
+</testcase>
+<testcase assertions="4" classname="ils_table" name="arrays_serialization" time="0.000654">
+</testcase>
+<testcase assertions="2" classname="ils_table" name="hdf_print" time="0.017081">
+</testcase>
+<testcase assertions="9" classname="initial_guess_value" name="basic" time="0.00033">
+</testcase>
+<testcase assertions="8" classname="initial_guess_value" name="subset" time="0.000497">
+</testcase>
+<testcase assertions="7" classname="initial_guess_value" name="build_checks" time="0.000321">
+</testcase>
+<testcase assertions="6" classname="initial_guess_value" name="print_and_serialize" time="0.000691">
+</testcase>
+<testcase assertions="1" classname="instrument_doppler" name="wavenumber" time="1.58692">
+</testcase>
+<testcase assertions="1" classname="instrument_doppler" name="wavelength" time="1.18118">
+</testcase>
+<testcase assertions="5" classname="instrument_doppler" name="string_constructor_and_names" time="1.0748">
+</testcase>
+<testcase assertions="26" classname="level_1b_average" name="basic" time="0.026462">
+</testcase>
+<testcase assertions="6" classname="level_1b_average" name="sample_grid_longitude_print" time="0.007543">
+</testcase>
+<testcase assertions="45" classname="level_1b_cache" name="basic" time="0.008217">
+</testcase>
+<testcase assertions="45" classname="level_1b_cache" name="serialization" time="0.030006">
+</testcase>
+<testcase assertions="38" classname="level_1b_cache" name="array_constructor" time="0.000509">
+</testcase>
+<testcase assertions="19" classname="level_1b_cache" name="setters" time="0.000385">
+</testcase>
+<testcase assertions="8" classname="level_1b_cache" name="index_checked" time="0.000336">
+</testcase>
+<testcase assertions="9" classname="level_1b_scale_radiance" name="basic" time="1.5943">
+</testcase>
+<testcase assertions="38" classname="level_1b_scale_radiance" name="pass_through" time="1.15226">
+</testcase>
+<testcase assertions="4" classname="log_timing" name="log_and_print" time="1.64444">
+</testcase>
+<testcase assertions="18" classname="max_a_posteriori_sqrt_constraint" name="basis_matrix_mapping" time="0.000809">
+</testcase>
+<testcase assertions="6" classname="max_a_posteriori_sqrt_constraint" name="a_priori_and_a_posteriori" time="0.000434">
+</testcase>
+<testcase assertions="2" classname="max_a_posteriori_sqrt_constraint" name="jacobian_against_finite_difference" time="0.000818">
+</testcase>
+<testcase assertions="6" classname="max_a_posteriori_sqrt_constraint" name="linear_mapping" time="0.000458">
+</testcase>
+<testcase assertions="9" classname="max_a_posteriori_sqrt_constraint" name="errors" time="0.000745">
+</testcase>
+<testcase assertions="10" classname="max_a_posteriori_sqrt_constraint" name="get_state_set_state" time="0.000467">
+</testcase>
+<testcase assertions="1" classname="max_a_posteriori_sqrt_constraint" name="set_state_measurement_error_cov" time="0.000421">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : max_a_posteriori_sqrt_constraint_test.cc
+- line   : 337
+- message: check m2-&gt;measurement_error_cov().rows() == se.rows() has failed [0 != 4]
+
+</failure></testcase>
+<testcase assertions="6" classname="max_a_posteriori_standard" name="a_priori" time="0.000435">
+</testcase>
+<testcase assertions="8" classname="max_a_posteriori_standard" name="hand_computed" time="0.000412">
+</testcase>
+<testcase assertions="7" classname="max_a_posteriori_standard" name="nlls_residual_and_jacobian" time="0.00048">
+</testcase>
+<testcase assertions="1" classname="max_a_posteriori_standard" name="measurement_depends_on_state" time="0.000414">
+</testcase>
+<testcase assertions="1" classname="max_a_posteriori_standard" name="a_posteriori_measurement_depends_on_state" time="0.000275">
+</testcase>
+<testcase assertions="1" classname="max_a_posteriori_standard" name="averaging_kernel_measurement_depends_on_state" time="0.000337">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : max_a_posteriori_standard_test.cc
+- line   : 206
+- message: check FullPhysics::UnitTestDetail::matrix_close( FullPhysics::UnitTestDetail::as_array(m-&gt;averaging_kernel()), FullPhysics::UnitTestDetail::as_array(ak), 1e-10) has failed. largest difference 0.296514 is at (0,1) (0.362863 and 0.0663496), tolerance 1e-10
+
+</failure></testcase>
+<testcase assertions="1" classname="max_a_posteriori_standard" name="averaging_kernel_identity" time="0.000332">
+</testcase>
+<testcase assertions="6" classname="max_a_posteriori_standard" name="errors" time="0.000643">
+</testcase>
+<testcase assertions="5" classname="merra_aerosol" name="basic" time="0.122755">
+</testcase>
+<testcase assertions="3" classname="merra_aerosol" name="dateline" time="0.071087">
+</testcase>
+<testcase assertions="3" classname="merra_aerosol" name="dateline2" time="0.006987">
+</testcase>
+<testcase assertions="12" classname="merra_aerosol" name="dejian_example" time="0.175459">
+</testcase>
+<testcase assertions="15" classname="merra_aerosol" name="options" time="0.030064">
+</testcase>
+<testcase assertions="6" classname="merra_aerosol" name="add_aerosol" time="0.003181">
+</testcase>
+<testcase assertions="3" classname="merra_aerosol" name="add_aerosol_after_aerosol" time="0.002908">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : merra_aerosol_test.cc
+- line   : 284
+- message: check boost::dynamic_pointer_cast&lt;AerosolOptical&gt; (m-&gt;aerosol())-&gt;number_particle() == 3 has failed [2 != 3]
+
+</failure></testcase>
+<testcase assertions="10" classname="model_measure_bard" name="model_jacobian" time="0.000345">
+</testcase>
+<testcase assertions="10" classname="model_measure_meyer" name="model_jacobian" time="0.000485">
+</testcase>
+<testcase assertions="24" classname="model_measure_standard" name="one_forward_model" time="0.000557">
+</testcase>
+<testcase assertions="9" classname="model_measure_standard" name="forward_model_called_once_per_state" time="0.000425">
+</testcase>
+<testcase assertions="5" classname="model_measure_standard" name="two_forward_models" time="0.000382">
+</testcase>
+<testcase assertions="5" classname="model_measure_standard" name="forward_model_without_jacobian" time="0.000756">
+</testcase>
+<testcase assertions="12" classname="model_measure_standard" name="measurement_depends_on_state" time="0.000685">
+</testcase>
+<testcase assertions="2" classname="model_measure_standard" name="measurement_recomputed_when_state_changes" time="0.00031">
+</testcase>
+<testcase assertions="4" classname="model_measure_standard" name="errors" time="0.000448">
+</testcase>
+<testcase assertions="1" classname="model_measure_standard" name="print" time="0.000283">
+</testcase>
+<testcase assertions="5" classname="model_measure_standard" name="test_double_accessors" time="0.000285">
+</testcase>
+<testcase assertions="59" classname="nlls_max_a_posteriori" name="residual_jacobian" time="0.000514">
+</testcase>
+<testcase assertions="59" classname="nlls_max_likelihood" name="residual_jacobian" time="0.000389">
+</testcase>
+<testcase assertions="2" classname="nlls_max_likelihood" name="accessors" time="0.000205">
+</testcase>
+<testcase assertions="13" classname="nlls_problem_scaled" name="residual_jacobian" time="0.000473">
+</testcase>
+<testcase assertions="1" classname="nlls_problem_scaled" name="size_check" time="0.001372">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_bard" name="bard_gsl_sm__default" time="0.000476">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_bard" name="bard_gsl_sm__lm_more_svd" time="0.000289">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_bard" name="bard_gsl_sm__lmaccel_more_svd" time="0.000282">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_bard" name="bard_gsl_sm__subspace2D_more_svd" time="0.000414">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_bard" name="bard_gsl_sm__ddogleg_more_svd" time="0.000278">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_brown" name="brown_gsl_sm__default" time="0.000497">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_brown" name="brown_gsl_sm__lm_more_svd" time="0.000333">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_brown" name="brown_gsl_sm__lmaccel_more_svd" time="0.000305">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_brown" name="brown_gsl_sm__subspace2D_more_svd" time="0.000392">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_brown" name="brown_gsl_sm__ddogleg_more_svd" time="0.00028">
+</testcase>
+<testcase assertions="1" classname="nlls_solver_gsl_sm_brown" name="print" time="0.000199">
+</testcase>
+<testcase assertions="2" classname="nlls_solver_gsl_sm_brown" name="verbose_print_state" time="0.000579">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_freudenstein_roth_a" name="freudenstein_roth_a_gsl_sm__default" time="0.000603">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_freudenstein_roth_a" name="freudenstein_roth_a_gsl_sm__lm_more_svd" time="0.000381">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_freudenstein_roth_a" name="freudenstein_roth_a_gsl_sm__lmaccel_more_svd" time="0.000372">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_freudenstein_roth_a" name="freudenstein_roth_a_gsl_sm__subspace2D_more_svd" time="0.000616">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_freudenstein_roth_a" name="freudenstein_roth_a_gsl_sm__ddogleg_more_svd" time="0.000406">
+</testcase>
+<testcase assertions="1" classname="nlls_solver_gsl_sm_freudenstein_roth_a" name="print" time="0.000259">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_freudenstein_roth_b" name="freudenstein_roth_b_gsl_sm__default" time="0.000562">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_freudenstein_roth_b" name="freudenstein_roth_b_gsl_sm__lm_more_svd" time="0.00036">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_freudenstein_roth_b" name="freudenstein_roth_b_gsl_sm__lmaccel_more_svd" time="0.000354">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_freudenstein_roth_b" name="freudenstein_roth_b_gsl_sm__subspace2D_more_svd" time="0.000385">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_freudenstein_roth_b" name="freudenstein_roth_b_gsl_sm__ddogleg_more_svd" time="0.000325">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_helical_valley" name="helical_valley_gsl_sm__default" time="0.000634">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_helical_valley" name="helical_valley_gsl_sm__lm_more_svd" time="0.000387">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_helical_valley" name="helical_valley_gsl_sm__lmaccel_more_svd" time="0.000411">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_helical_valley" name="helical_valley_gsl_sm__subspace2D_more_svd" time="0.000472">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_helical_valley" name="helical_valley_gsl_sm__ddogleg_more_svd" time="0.000369">
+</testcase>
+<testcase assertions="1" classname="nlls_solver_gsl_sm_helical_valley" name="print" time="0.000261">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_jennrich_sampson" name="jennrich_sampson_gsl_sm__default" time="0.000629">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_jennrich_sampson" name="jennrich_sampson_gsl_sm__lm_more_svd" time="0.000409">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_jennrich_sampson" name="jennrich_sampson_gsl_sm__lmaccel_more_svd" time="0.000389">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_jennrich_sampson" name="jennrich_sampson_gsl_sm__subspace2D_more_svd" time="0.000659">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_jennrich_sampson" name="jennrich_sampson_gsl_sm__ddogleg_more_svd" time="0.000433">
+</testcase>
+<testcase assertions="1" classname="nlls_solver_gsl_sm_jennrich_sampson" name="print" time="0.000256">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_meyer" name="meyer_gsl_sm__default" time="0.00102">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_meyer" name="meyer_gsl_sm__lm_more_svd" time="0.000877">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_meyer" name="meyer_gsl_sm__lmaccel_more_svd" time="0.000459">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_meyer" name="meyer_gsl_sm__subspace2D_more_svd" time="0.000386">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl_sm_meyer" name="meyer_gsl_sm__ddogleg_more_svd" time="0.000304">
+</testcase>
+<testcase assertions="15" classname="nlls_solver_gsl_sm_powell_singular" name="powell_singular_gsl_sm__default" time="0.000742">
+</testcase>
+<testcase assertions="15" classname="nlls_solver_gsl_sm_powell_singular" name="powell_singular_gsl_sm__lm_more_svd" time="0.000552">
+</testcase>
+<testcase assertions="15" classname="nlls_solver_gsl_sm_powell_singular" name="powell_singular_gsl_sm__lmaccel_more_svd" time="0.000588">
+</testcase>
+<testcase assertions="15" classname="nlls_solver_gsl_sm_powell_singular" name="powell_singular_gsl_sm__subspace2D_more_svd" time="0.000607">
+</testcase>
+<testcase assertions="15" classname="nlls_solver_gsl_sm_powell_singular" name="powell_singular_gsl_sm__ddogleg_more_svd" time="0.000514">
+</testcase>
+<testcase assertions="1" classname="nlls_solver_gsl_sm_powell_singular" name="print" time="0.000281">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_powell" name="powell_gsl_sm__default" time="0.00081">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_powell" name="powell_gsl_sm__lm_more_svd" time="0.000563">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_powell" name="powell_gsl_sm__lmaccel_more_svd" time="0.000435">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_powell" name="powell_gsl_sm__subspace2D_more_svd" time="0.000457">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_powell" name="powell_gsl_sm__ddogleg_more_svd" time="0.000346">
+</testcase>
+<testcase assertions="1" classname="nlls_solver_gsl_sm_powell" name="print" time="0.000255">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_rosenbrock2" name="rosenbrock2_gsl_sm__default" time="0.000598">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_rosenbrock2" name="rosenbrock2_gsl_sm__lm_more_svd" time="0.000389">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_rosenbrock2" name="rosenbrock2_gsl_sm__lmaccel_more_svd" time="0.000365">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_rosenbrock2" name="rosenbrock2_gsl_sm__subspace2D_more_svd" time="0.000484">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl_sm_rosenbrock2" name="rosenbrock2_gsl_sm__ddogleg_more_svd" time="0.000358">
+</testcase>
+<testcase assertions="1" classname="nlls_solver_gsl_sm_rosenbrock2" name="print" time="0.000249">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl" name="bard" time="0.000614">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl" name="brown" time="0.000412">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl" name="freudenstein_roth__a" time="0.000364">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl" name="freudenstein_roth__b" time="0.000342">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl" name="helical_valley" time="0.000353">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl" name="jennrich_sampson" time="0.000418">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl" name="meyer" time="0.000961">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl" name="powell" time="0.000406">
+</testcase>
+<testcase assertions="15" classname="nlls_solver_gsl" name="powell_singular" time="0.000413">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_gsl" name="rosenbrock2" time="0.000381">
+</testcase>
+<testcase assertions="28" classname="nlls_solver_gsl" name="powell_singular_multiple" time="0.000467">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl" name="bard_ml" time="0.000415">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_gsl" name="meyer_ml" time="0.001113">
+</testcase>
+<testcase assertions="10" classname="nlls_solver_gsl" name="gsl_lsp_fdf" time="0.000335">
+</testcase>
+<testcase assertions="15" classname="nlls_solver_gsl" name="create_functions" time="0.000532">
+</testcase>
+<testcase assertions="3" classname="nlls_solver_gsl" name="verbose_print_state" time="0.000718">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_lm" name="bard" time="0.000516">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_lm" name="brown" time="0.000431">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_lm" name="freudenstein_roth__a" time="0.000414">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_lm" name="freudenstein_roth__b" time="0.000362">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_lm" name="helical_valley" time="0.000385">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_lm" name="jennrich_sampson" time="0.000461">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_lm" name="meyer" time="0.001314">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_lm" name="powell" time="0.000635">
+</testcase>
+<testcase assertions="15" classname="nlls_solver_lm" name="powell_singular" time="0.000461">
+</testcase>
+<testcase assertions="13" classname="nlls_solver_lm" name="rosenbrock2" time="0.000421">
+</testcase>
+<testcase assertions="28" classname="nlls_solver_lm" name="powell_singular_multiple" time="0.000529">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_lm" name="bard_ml" time="0.000363">
+</testcase>
+<testcase assertions="14" classname="nlls_solver_lm" name="meyer_ml" time="0.001092">
+</testcase>
+<testcase assertions="7" classname="nlls_solver_lm" name="state_printing" time="0.000313">
+</testcase>
+<testcase assertions="7" classname="nonuniform_spectrum_sampling" name="basic_test" time="0.001061">
+</testcase>
+<testcase assertions="2" classname="nonuniform_spectrum_sampling" name="subobjects" time="0.000272">
+</testcase>
+<testcase assertions="2" classname="observation_level_1b" name="basic" time="1.77579">
+</testcase>
+<testcase assertions="2" classname="observation_level_1b" name="serialization" time="4.74128">
+</testcase>
+<testcase assertions="10" classname="optical_properties" name="sv_basis_jacobian" time="3.04869">
+</testcase>
+<testcase assertions="11" classname="optical_properties" name="rt_basis_jacobian" time="2.07922">
+</testcase>
+<testcase assertions="2" classname="optical_properties" name="rt_basis_checks" time="1.67013">
+</testcase>
+<testcase assertions="6" classname="optical_properties" name="init_without_aerosol" time="0.000982">
+</testcase>
+<testcase assertions="22" classname="optical_properties" name="aerosol_phase_function_helpers" time="0.932267">
+</testcase>
+<testcase assertions="4" classname="optical_properties" name="aerosol_portion_cache" time="0.002017">
+</testcase>
+<testcase assertions="2" classname="optical_properties" name="gas_per_layer_size_check" time="0.001168">
+</testcase>
+<testcase assertions="6" classname="optical_properties" name="size_checks" time="0.006759">
+</testcase>
+<testcase assertions="2" classname="optical_properties" name="helper_sizes" time="0.002434">
+</testcase>
+<testcase assertions="2" classname="output_hdf_iteration" name="basic" time="0.00237">
+</testcase>
+<testcase assertions="6" classname="output_hdf_iteration" name="bigger_iterations" time="0.001329">
+</testcase>
+<testcase assertions="2" classname="output_hdf_iteration" name="error_abandons_file" time="0.000486">
+</testcase>
+<testcase assertions="1" classname="output_hdf_iteration_solver" name="observe_solver" time="1.55443">
+</testcase>
+<testcase assertions="11" classname="output_hdf" name="basic" time="0.005029">
+</testcase>
+<testcase assertions="5" classname="output_hdf" name="test_error" time="0.002588">
+</testcase>
+<testcase assertions="6" classname="output_hdf" name="file_name_constructor_and_rank_3" time="0.001747">
+</testcase>
+<testcase assertions="3" classname="output_hdf" name="dimension_checks" time="0.004034">
+</testcase>
+<testcase assertions="10" classname="pcloud_direct" name="linear" time="0.000506">
+</testcase>
+<testcase assertions="5" classname="pcloud_direct" name="log_mapping" time="0.000357">
+</testcase>
+<testcase assertions="3" classname="pcloud_direct" name="serialization" time="0.000902">
+</testcase>
+<testcase assertions="1" classname="planck_function" name="basic" time="0.000356">
+</testcase>
+<testcase assertions="2" classname="planck_function" name="jacobian" time="0.000296">
+</testcase>
+<testcase assertions="2" classname="planck_function" name="bad_input_message" time="0.002093">
+</testcase>
+<testcase assertions="12" classname="pressure_sigma" name="basic" time="0.000522">
+</testcase>
+<testcase assertions="4" classname="pressure_sigma" name="serialization" time="0.000951">
+</testcase>
+<testcase assertions="3" classname="pressure_sigma" name="serialization2" time="0.000986">
+</testcase>
+<testcase assertions="4" classname="pressure_sigma" name="serialization3" time="0.000658">
+</testcase>
+<testcase assertions="5" classname="pressure_sigma" name="accessors" time="0.000334">
+</testcase>
+<testcase assertions="3" classname="pressure_sigma" name="grid_checks" time="0.003945">
+</testcase>
+<testcase assertions="12" classname="pressure_with_cloud_handling" name="basic" time="0.000811">
+</testcase>
+<testcase assertions="2" classname="pressure_with_cloud_handling" name="serialization" time="0.001012">
+</testcase>
+<testcase assertions="7" classname="pressure_with_cloud_handling" name="accessors" time="0.000347">
+</testcase>
+<testcase assertions="2" classname="pressure_with_cloud_handling" name="cloud_level_too_low" time="0.002482">
+</testcase>
+<testcase assertions="4" classname="radiance_scaling_linear_fit" name="basic" time="1.58105">
+</testcase>
+<testcase assertions="4" classname="radiance_scaling_linear_fit" name="serialization" time="1.1762">
+</testcase>
+<testcase assertions="2" classname="radiance_scaling_linear_fit" name="uncertainty" time="1.06713">
+</testcase>
+<testcase assertions="2034" classname="radiance_scaling_sv_fit" name="basic" time="1.67011">
+</testcase>
+<testcase assertions="1" classname="radiance_scaling_sv_fit" name="serialization" time="1.1247">
+</testcase>
+<testcase assertions="8" classname="radiance_scaling_sv_fit" name="names_and_uncertainty" time="1.15379">
+</testcase>
+<testcase assertions="3049" classname="radiance_scaling_sv_muses_fit" name="basic" time="1.59012">
+</testcase>
+<testcase assertions="1" classname="radiance_scaling_sv_muses_fit" name="serialization" time="1.09343">
+</testcase>
+<testcase assertions="7" classname="radiance_scaling_sv_muses_fit" name="uncertainty" time="1.17654">
+</testcase>
+<testcase assertions="152" classname="rayleigh_bodhaine" name="cross_section" time="1.61407">
+</testcase>
+<testcase assertions="2" classname="rayleigh_bodhaine" name="follows_the_temperature" time="1.17262">
+</testcase>
+<testcase assertions="2" classname="rayleigh_only" name="radiance_and_jacobian" time="4.4456">
+</testcase>
+<testcase assertions="1" classname="rayleigh_young" name="cross_section" time="1.59301">
+</testcase>
+<testcase assertions="1" classname="rayleigh_young" name="basic" time="1.13957">
+</testcase>
+<testcase assertions="47" classname="rayleigh_young" name="jacobian" time="1.75536">
+</testcase>
+<testcase assertions="368" classname="reference_vmr_apriori" name="apriori_calc" time="0.151839">
+</testcase>
+<testcase assertions="1" classname="refractive_index_free_funcs" name="simple_method" time="0.000353">
+</testcase>
+<testcase assertions="176" classname="refractive_index_free_funcs" name="oco_method" time="0.019162">
+</testcase>
+<testcase assertions="1" classname="refractive_index_free_funcs" name="outside_bands_message" time="0.001511">
+</testcase>
+<testcase assertions="2" classname="refractive_index_classes" name="simple_method" time="1.65846">
+</testcase>
+<testcase assertions="2" classname="refractive_index_classes" name="oco_method" time="1.29893">
+</testcase>
+<testcase assertions="19" classname="refractive_index_classes" name="layer_midpoint" time="1.22314">
+</testcase>
+<testcase assertions="2" classname="refractive_index_classes" name="size_checks" time="1.11851">
+</testcase>
+<testcase assertions="2" classname="relative_humidity" name="basic" time="1.47408">
+</testcase>
+<testcase assertions="0" classname="sample_grid_spectral_domain" name="basic" time="0.000287">
+</testcase>
+<testcase assertions="2" classname="sample_grid_spectral_domain" name="identifier" time="0.00025">
+</testcase>
+<testcase assertions="3" classname="scattering_moment_interpolator" name="sorted_check" time="0.000805">
+</testcase>
+<testcase assertions="8" classname="scale_cloud_direct" name="linear" time="0.000427">
+</testcase>
+<testcase assertions="4" classname="scale_cloud_direct" name="log_mapping" time="0.000346">
+</testcase>
+<testcase assertions="1" classname="scale_cloud_direct" name="serialization" time="0.000734">
+</testcase>
+<testcase assertions="215" classname="serialize_all" name="table_sanity" time="0.001535">
+</testcase>
+<testcase assertions="176" classname="serialize_all" name="round_trip_support" time="0.006031">
+</testcase>
+<testcase assertions="84" classname="serialize_all" name="round_trip_state_mapping" time="0.004074">
+</testcase>
+<testcase assertions="151" classname="serialize_all" name="round_trip_fixture" time="8.42614">
+</testcase>
+<testcase assertions="236" classname="serialize_all" name="round_trip_implementation" time="1.9214">
+</testcase>
+<testcase assertions="73" classname="serialize_all" name="round_trip_solver" time="1.48483">
+</testcase>
+<testcase assertions="37" classname="serialize_all" name="round_trip_rt" time="1.22132">
+</testcase>
+<testcase assertions="65" classname="serialize_all" name="print_support" time="0.002188">
+</testcase>
+<testcase assertions="25" classname="serialize_all" name="print_state_mapping" time="0.000924">
+</testcase>
+<testcase assertions="85" classname="serialize_all" name="print_fixture" time="0.003463">
+</testcase>
+<testcase assertions="89" classname="serialize_all" name="print_implementation" time="0.038594">
+</testcase>
+<testcase assertions="39" classname="serialize_all" name="print_solver" time="0.133645">
+</testcase>
+<testcase assertions="17" classname="serialize_all" name="print_rt" time="0.112521">
+</testcase>
+<testcase assertions="402" classname="serialize_all" name="fixture_classes_in_table" time="3.67211">
+</testcase>
+<testcase assertions="1" classname="serialize_all" name="classes_in_archives" time="0.02243">
+</testcase>
+<testcase assertions="2" classname="serialize_all" name="round_trip_interpolate_point" time="0.000815">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_test.cc
+- line   : 25
+- message: Round trip of Return1Point_double_double threw: unregistered void cast N11FullPhysics12Return1PointIddEE&lt;-N11FullPhysics13GenericObjectE
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_test.cc
+- line   : 25
+- message: Round trip of LinearInterpolate2Point_double_double threw: unregistered void cast N11FullPhysics23LinearInterpolate2PointIddEE&lt;-N11FullPhysics13GenericObjectE
+
+</failure></testcase>
+<testcase assertions="4" classname="serialize_all" name="round_trip_chapman_boa_rt" time="0.078318">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_instances.h
+- line   : 245
+- message: Archive of ChapmanBoaRT written again after reading differs from the first one at byte 284 of 1141486 and 1141492
+
+</failure></testcase>
+<testcase assertions="8" classname="serialize_all" name="print_spectrum_effect_overrides" time="0.000827">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_test.cc
+- line   : 40
+- message: Print of InstrumentDoppler doesn't contain "InstrumentDoppler": SpectrumEffectImpBase
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_test.cc
+- line   : 40
+- message: Print of FluorescenceEffect doesn't contain "FluorescenceEffect": SpectrumEffectImpBase
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_test.cc
+- line   : 40
+- message: Print of RamanSiorisEffect doesn't contain "RamanSiorisEffect": SpectrumEffectImpBase
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_test.cc
+- line   : 40
+- message: Print of Cloud3dEffect doesn't contain "Cloud3dEffect": SpectrumEffectImpBase
+
+</failure></testcase>
+<testcase assertions="4" classname="serialize_all" name="print_solar_model" time="0.000341">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_test.cc
+- line   : 40
+- message: Print of SolarAbsorptionAndContinuum doesn't contain "SolarAbsorptionAndContinuum": SpectrumEffect
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_test.cc
+- line   : 40
+- message: Print of SolarReferenceSpectrum doesn't contain "SolarReferenceSpectrum": SpectrumEffect
+
+</failure></testcase>
+<testcase assertions="2" classname="serialize_all" name="print_forward_model_with_cloud_handling" time="0.000778">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_test.cc
+- line   : 40
+- message: Print of ForwardModelWithCloudHandling doesn't contain "ForwardModelWithCloudHandling": FowardModelWithCloudHandling:
+  cloud fraction:    AutoDerivative
+  Value: 0.35
+  Gradient:
+(0,-1)
+[ ]
+
+ 
+  underlying forward model: 
+  StandardForwardModel:
+    Spectral Window:
+      SpectralWindow
+
+</failure></testcase>
+<testcase assertions="1" classname="serialize_all" name="print_short_text" time="0.000271">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : serialize_all_test.cc
+- line   : 254
+- message: check PrintOneChar().print_to_string() == std::string("x") has failed [xlah != x]
+
+</failure></testcase>
+<testcase assertions="113" classname="serialize_all_rt_interface" name="round_trip" time="20.6443">
+</testcase>
+<testcase assertions="57" classname="serialize_all_rt_interface" name="print" time="5.5671">
+</testcase>
+<testcase assertions="6" classname="serialize_all_rt_interface" name="lookup_errors" time="0.013765">
+</testcase>
+<testcase assertions="16" classname="lambertian_configuration_fixture" name="valid_objects" time="1.58265">
+</testcase>
+<testcase assertions="1" classname="lambertian_configuration_fixture" name="epsilon_check" time="1.2397">
+</testcase>
+<testcase assertions="48" classname="lambertian_configuration_fixture" name="state_check" time="1.16753">
+</testcase>
+<testcase assertions="16" classname="coxmunk_configuration_fixture" name="valid_objects" time="1.49591">
+</testcase>
+<testcase assertions="1" classname="coxmunk_configuration_fixture" name="epsilon_check" time="1.21858">
+</testcase>
+<testcase assertions="43" classname="coxmunk_configuration_fixture" name="state_check" time="1.16618">
+</testcase>
+<testcase assertions="16" classname="coxmunk_lambertian_configuration_fixture" name="valid_objects" time="1.64813">
+</testcase>
+<testcase assertions="1" classname="coxmunk_lambertian_configuration_fixture" name="epsilon_check" time="1.2064">
+</testcase>
+<testcase assertions="49" classname="coxmunk_lambertian_configuration_fixture" name="state_check" time="1.01541">
+</testcase>
+<testcase assertions="16" classname="brdf_veg_configuration_fixture" name="valid_objects" time="1.66592">
+</testcase>
+<testcase assertions="1" classname="brdf_veg_configuration_fixture" name="epsilon_check" time="1.23099">
+</testcase>
+<testcase assertions="48" classname="brdf_veg_configuration_fixture" name="state_check" time="1.15796">
+</testcase>
+<testcase assertions="16" classname="brdf_soil_configuration_fixture" name="valid_objects" time="1.55324">
+</testcase>
+<testcase assertions="1" classname="brdf_soil_configuration_fixture" name="epsilon_check" time="1.15844">
+</testcase>
+<testcase assertions="48" classname="brdf_soil_configuration_fixture" name="state_check" time="1.1798">
+</testcase>
+<testcase assertions="16" classname="two_broadener_configuration_fixture" name="valid_objects" time="1.59892">
+</testcase>
+<testcase assertions="1" classname="two_broadener_configuration_fixture" name="epsilon_check" time="1.1921">
+</testcase>
+<testcase assertions="48" classname="two_broadener_configuration_fixture" name="state_check" time="1.16575">
+</testcase>
+<testcase assertions="2" classname="simple_fixed_spectrum_sampling" name="basic" time="0.000371">
+</testcase>
+<testcase assertions="4" classname="simple_fixed_spectrum_sampling" name="threespect" time="0.000281">
+</testcase>
+<testcase assertions="6" classname="solar_absorption_and_continuum" name="solspec_comparison" time="0.312364">
+</testcase>
+<testcase assertions="9" classname="solar_absorption_and_continuum" name="accessors_print_and_spectrum" time="0.00041">
+</testcase>
+<testcase assertions="1" classname="solar_absorption_and_continuum" name="absorption_units" time="0.001029">
+</testcase>
+<testcase assertions="0" classname="solar_absorption_gfit_file" name="basic" time="0">
+<skipped />
+</testcase>
+<testcase assertions="6" classname="solar_absorption_gfit_file" name="no_fortran" time="0.00061">
+</testcase>
+<testcase assertions="5" classname="solar_absorption_gfit_file" name="absorption_real_path" time="0.037349">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : solar_absorption_gfit_file_test.cc
+- line   : 116
+- message: check FullPhysics::UnitTestDetail::matrix_close( FullPhysics::UnitTestDetail::as_array(sabs_expt), FullPhysics::UnitTestDetail::as_array(res), 1e-4) has failed. largest difference 0.000993798 is at (27) (0.991167 and 0.990173), tolerance 0.0001
+
+</failure></testcase>
+<testcase assertions="5" classname="solar_absorption_table" name="basic" time="0.2875">
+</testcase>
+<testcase assertions="2" classname="solar_absorption_table" name="table_checks" time="0.003018">
+</testcase>
+<testcase assertions="6" classname="solar_continuum_polynomial" name="basic" time="0.000328">
+</testcase>
+<testcase assertions="1" classname="solar_continuum_polynomial" name="bad_param" time="0.000364">
+</testcase>
+<testcase assertions="6" classname="solar_continuum_table" name="basic" time="0.001508">
+</testcase>
+<testcase assertions="2" classname="solar_continuum_table" name="table_checks" time="0.002736">
+</testcase>
+<testcase assertions="7" classname="solar_doppler_shift_distance_velocity" name="basic" time="0.000438">
+</testcase>
+<testcase assertions="7" classname="solar_doppler_shift_distance_velocity" name="accessors_and_print" time="0.000366">
+</testcase>
+<testcase assertions="7" classname="solar_doppler_shift_polyomial" name="basic" time="0.000437">
+</testcase>
+<testcase assertions="2" classname="solar_doppler_shift_polyomial" name="wavelength" time="0.000321">
+</testcase>
+<testcase assertions="2" classname="solar_doppler_shift_polyomial" name="check_edge_cases" time="0.0003">
+</testcase>
+<testcase assertions="6" classname="solar_doppler_shift_polyomial" name="out_of_range" time="0.00058">
+</testcase>
+<testcase assertions="4" classname="solar_doppler_shift_polyomial" name="compare_horizons" time="0.084346">
+</testcase>
+<testcase assertions="5" classname="solar_doppler_shift_polyomial" name="supplied_doppler_shift" time="0.000419">
+</testcase>
+<testcase assertions="9" classname="solar_reference_spectrum" name="basic" time="0.000501">
+</testcase>
+<testcase assertions="4" classname="solver_iteration_log" name="log_and_observe" time="1.57159">
+</testcase>
+<testcase assertions="9" classname="spectral_window_range" name="grid_indexes" time="1.74402">
+</testcase>
+<testcase assertions="2" classname="spectral_window_range" name="apply" time="1.36706">
+</testcase>
+<testcase assertions="9" classname="spectral_window_range" name="apply_multi" time="1.18607">
+</testcase>
+<testcase assertions="12" classname="spectral_window_range" name="wavelength_file" time="1.20974">
+</testcase>
+<testcase assertions="9" classname="spectral_window_range" name="hdf_read" time="1.24047">
+</testcase>
+<testcase assertions="6" classname="spectral_window_range" name="bounds_ordering" time="1.24827">
+</testcase>
+<testcase assertions="2919" classname="spectral_window_range" name="bad_sample_mask_constructor_1" time="1.20699">
+</testcase>
+<testcase assertions="2919" classname="spectral_window_range" name="bad_sample_mask_constructor_2" time="1.26119">
+</testcase>
+<testcase assertions="6" classname="spectral_window_range" name="empty_spectral_bounds" time="1.50174">
+</testcase>
+<testcase assertions="3" classname="spectral_window_range" name="bad_sample_mask_one_channel" time="1.45441">
+</testcase>
+<testcase assertions="5" classname="spectral_window_range" name="range_array_setter" time="1.32358">
+</testcase>
+<testcase assertions="8" classname="spectral_window_range" name="dispersion_and_masks" time="1.22142">
+</testcase>
+<testcase assertions="9" classname="spectral_window_range" name="constructor_and_mask_checks" time="1.19995">
+</testcase>
+<testcase assertions="12" classname="spectrally_resolved_noise" name="base" time="0.000431">
+</testcase>
+<testcase assertions="3" classname="spectrally_resolved_noise" name="base_model_not_changed" time="0.000343">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : spectrally_resolved_noise_test.cc
+- line   : 121
+- message: check FullPhysics::UnitTestDetail::matrix_close( FullPhysics::UnitTestDetail::as_array(second), FullPhysics::UnitTestDetail::as_array(expect), 1e-14) has failed. largest difference 270 is at (2) (300 and 30), tolerance 1e-14
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : spectrally_resolved_noise_test.cc
+- line   : 122
+- message: check FullPhysics::UnitTestDetail::matrix_close( FullPhysics::UnitTestDetail::as_array(base_noise-&gt;uncertainty(0, rad)), FullPhysics::UnitTestDetail::as_array(u0), 1e-14) has failed. largest difference 297 is at (2) (300 and 3), tolerance 1e-14
+
+</failure></testcase>
+<testcase assertions="3" classname="spectrum_sampling_fixed_spacing" name="basic" time="1.54388">
+</testcase>
+<testcase assertions="1" classname="spectrum_sampling_fixed_spacing" name="unit_check" time="1.24009">
+</testcase>
+<testcase assertions="0" classname="standard_forward_model" name="radiance" time="1.7511">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="standard_forward_model" name="radiance_and_jacobian" time="1.35962">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="0" classname="standard_forward_model" name="serialization" time="1.2866">
+<skipped message="long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set" /></testcase>
+<testcase assertions="4" classname="standard_forward_model" name="radiance_quick" time="2.68776">
+</testcase>
+<testcase assertions="5" classname="standard_forward_model" name="radiance_and_jacobian_quick" time="2.80604">
+</testcase>
+<testcase assertions="4" classname="standard_forward_model" name="serialization_quick" time="3.74844">
+</testcase>
+<testcase assertions="12" classname="standard_forward_model" name="small_window_jacobian" time="1.95061">
+</testcase>
+<testcase assertions="33" classname="standard_forward_model" name="small_window_behaviour" time="1.72391">
+</testcase>
+<testcase assertions="0" classname="standard_forward_model_timing" name="timing" time="1.05791">
+<skipped message="timing test, runs with L2_FP_TIMING_CHECK set" /></testcase>
+<testcase assertions="1" classname="stokes_coefficient_constant" name="basic" time="0.000313">
+</testcase>
+<testcase assertions="1" classname="stokes_coefficient_constant" name="set_coefficient" time="0.000249">
+</testcase>
+<testcase assertions="3" classname="stokes_coefficient_constant" name="set_coefficient_size" time="0.000976">
+</testcase>
+<testcase assertions="2" classname="stokes_coefficient_fraction" name="basic" time="0.000333">
+</testcase>
+<testcase assertions="10" classname="stokes_coefficient_fraction" name="names_and_uncertainty" time="0.000285">
+</testcase>
+<testcase assertions="1" classname="stokes_coefficient_fraction" name="too_few_columns" time="0.00102">
+</testcase>
+<testcase assertions="2" classname="stokes_coefficient_fraction" name="serialize_write" time="0.000473">
+</testcase>
+<testcase assertions="1" classname="stokes_coefficient_fraction" name="row_check" time="0.000844">
+</testcase>
+<testcase assertions="9" classname="surface_temperature_direct" name="linear" time="0.000409">
+</testcase>
+<testcase assertions="3" classname="surface_temperature_direct" name="log_mapping" time="0.000262">
+</testcase>
+<testcase assertions="2" classname="surface_temperature_direct" name="serialization" time="0.000802">
+</testcase>
+<testcase assertions="19" classname="temperature_level_offset" name="basic" time="0.001459">
+</testcase>
+<testcase assertions="19" classname="temperature_level_offset" name="reversed" time="0.00085">
+</testcase>
+<testcase assertions="36" classname="temperature_level" name="basic" time="0.001933">
+</testcase>
+<testcase assertions="36" classname="temperature_level" name="reversed" time="0.001276">
+</testcase>
+<testcase assertions="18" classname="temperature_level" name="serialization" time="0.001533">
+</testcase>
+<testcase assertions="4" classname="temperature_level" name="pressure_changed_alone" time="0.000591">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : temperature_level_test.cc
+- line   : 111
+- message: difference{0.277778} between tl.temperature(AutoDerivativeWithUnit&lt;double&gt;(900, units::Pa)).value.value(){287.5} and 225.0{225} exceeds 1e-10%
+
+</failure><failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : temperature_level_test.cc
+- line   : 112
+- message: difference{0.3} between tl.temperature(AutoDerivativeWithUnit&lt;double&gt;(1200, units::Pa)).value.value(){325} and 250.0{250} exceeds 1e-10%
+
+</failure></testcase>
+<testcase assertions="3" classname="temperature_level" name="pressure_and_temperature_updated_together" time="0.000535">
+</testcase>
+<testcase assertions="6" classname="temperature_level" name="profiles_and_identifier" time="0.00053">
+</testcase>
+<testcase assertions="2" classname="temperature_level" name="grid_checks" time="0.002255">
+</testcase>
+<testcase assertions="19" classname="temperature_met" name="basic" time="0.001778">
+</testcase>
+<testcase assertions="2" classname="uniform_spectrum_sampling" name="basic" time="0.000378">
+</testcase>
+<testcase assertions="1001" classname="xsec_table_simple" name="basic" time="0.087855">
+</testcase>
+<testcase assertions="1001" classname="xsec_table_simple" name="serialization" time="0.654577">
+</testcase>
+<testcase assertions="1001" classname="xsec_table_temp_dep" name="basic" time="0.211124">
+</testcase>
+<testcase assertions="1001" classname="xsec_table_temp_dep" name="serialization" time="3.74088">
+</testcase>
+<testcase assertions="2" classname="xsec_table_temp_dep" name="od_checks" time="0.002829">
+</testcase>
+<testcase assertions="6" classname="composite_initial_guess" name="basic" time="0.000344">
+</testcase>
+<testcase assertions="7" classname="composite_initial_guess" name="nested" time="0.000301">
+</testcase>
+<testcase assertions="3" classname="forward_model_spectral_grid" name="low_resolution_grid" time="1.82473">
+</testcase>
+<testcase assertions="3" classname="forward_model_spectral_grid" name="high_resolution_grid" time="1.4923">
+</testcase>
+<testcase assertions="3" classname="forward_model_spectral_grid" name="high_resolution_interpolated_grid" time="1.50093">
+</testcase>
+<testcase assertions="2301" classname="forward_model_spectral_grid" name="pixel_grid" time="1.60619">
+</testcase>
+<testcase assertions="6" classname="forward_model_spectral_grid" name="interpolate_spectrum" time="1.60264">
+</testcase>
+<testcase assertions="5" classname="forward_model_spectral_grid" name="empty_band_unit" time="1.5624">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : forward_model_spectral_grid_test.cc
+- line   : 243
+- message: empty band's domain is in cm^-1, the instrument's in micron
+
+</failure></testcase>
+<testcase assertions="11" classname="generic_state" name="basic" time="0.000449">
+</testcase>
+<testcase assertions="5" classname="generic_state" name="log_mapping" time="0.000395">
+</testcase>
+<testcase assertions="2" classname="generic_state" name="serialization" time="0.000767">
+</testcase>
+<testcase assertions="5" classname="generic_state" name="generic_state_defaults" time="0.000273">
+</testcase>
+<testcase assertions="4" classname="generic_state" name="generic_object_with_cloud_handling" time="0.000273">
+</testcase>
+<testcase assertions="8" classname="absorber" name="absorber_defaults" time="1.2051">
+</testcase>
+<testcase assertions="5" classname="absorber" name="absorber_vmr_defaults" time="0.000488">
+</testcase>
+<testcase assertions="8" classname="absorber" name="absorber_vmr_imp_base" time="0.00083">
+</testcase>
+<testcase assertions="5" classname="absorber" name="absorber_vmr_scaled" time="0.000336">
+</testcase>
+<testcase assertions="2" classname="absorber" name="absorber_vmr_scaled_profile_checks" time="0.002178">
+</testcase>
+<testcase assertions="6" classname="aerosol" name="aerosol_defaults" time="1.15158">
+</testcase>
+<testcase assertions="5" classname="aerosol" name="aerosol_property_defaults" time="0.000286">
+</testcase>
+<testcase assertions="9" classname="aerosol" name="aerosol_property_imp_base" time="0.00037">
+</testcase>
+<testcase assertions="5" classname="aerosol" name="aerosol_extinction" time="0.000267">
+</testcase>
+<testcase assertions="6" classname="aerosol" name="aerosol_extinction_imp_base" time="0.000407">
+</testcase>
+<testcase assertions="5" classname="pressure" name="altitude_defaults" time="1.22425">
+</testcase>
+<testcase assertions="6" classname="pressure" name="pressure_defaults" time="0.000395">
+</testcase>
+<testcase assertions="6" classname="pressure" name="pressure_imp_base" time="0.000329">
+</testcase>
+<testcase assertions="7" classname="pressure" name="temperature_defaults" time="0.000257">
+</testcase>
+<testcase assertions="2" classname="pressure" name="temperature_imp_base" time="0.000276">
+</testcase>
+<testcase assertions="7" classname="pressure" name="temperature_offset" time="0.000334">
+</testcase>
+<testcase assertions="1" classname="pressure" name="surface_temperature_defaults" time="0.000284">
+</testcase>
+<testcase assertions="2" classname="pressure" name="temperature_offset_profile_checks" time="0.002232">
+</testcase>
+<testcase assertions="6" classname="ground" name="ground_defaults" time="1.16887">
+</testcase>
+<testcase assertions="8" classname="ground" name="ground_imp_base_and_piecewise" time="0.000411">
+</testcase>
+<testcase assertions="5" classname="ils" name="ils_defaults" time="1.1883">
+</testcase>
+<testcase assertions="2" classname="ils" name="ils_function_defaults" time="0.000325">
+</testcase>
+<testcase assertions="8" classname="ils" name="ils_imp_base" time="0.0003">
+</testcase>
+<testcase assertions="5" classname="instrument" name="instrument_defaults" time="1.14906">
+</testcase>
+<testcase assertions="5" classname="instrument" name="instrument_correction_defaults" time="0.000571">
+</testcase>
+<testcase assertions="7" classname="instrument" name="spectrum_effect" time="1.12568">
+</testcase>
+<testcase assertions="8" classname="instrument" name="stokes_coefficient" time="0.000779">
+</testcase>
+<testcase assertions="7" classname="instrument" name="sample_grid" time="0.000299">
+</testcase>
+<testcase assertions="5" classname="cost_func" name="problem_state" time="0.000395">
+</testcase>
+<testcase assertions="16" classname="cost_func" name="cost_func_states" time="0.000687">
+</testcase>
+<testcase assertions="8" classname="cost_func" name="model_and_nlls_states" time="0.000285">
+</testcase>
+<testcase assertions="17" classname="cost_func" name="cost_func_and_diff" time="0.000327">
+</testcase>
+<testcase assertions="14" classname="cost_func" name="nlls_problem_and_solvers" time="0.000313">
+</testcase>
+<testcase assertions="6" classname="cost_func" name="iterative_solver_status" time="0.000269">
+</testcase>
+<testcase assertions="10" classname="cost_func" name="model_measure_prints" time="0.000506">
+</testcase>
+<testcase assertions="4" classname="cost_func" name="convergence_and_cost_function" time="1.31068">
+</testcase>
+<testcase assertions="6" classname="cost_func" name="model_measure_checks" time="0.005041">
+</testcase>
+<testcase assertions="6" classname="level_1b" name="level_1b_signal_and_print" time="1.15125">
+</testcase>
+<testcase assertions="3" classname="level_1b" name="level_1b_info" time="0.00211">
+</testcase>
+<testcase assertions="15" classname="level_1b" name="meteorology" time="0.00335">
+</testcase>
+<testcase assertions="14" classname="level_1b" name="spectral_window_apply" time="0.00137">
+</testcase>
+<testcase assertions="2" classname="rayleigh" name="rayleigh_prints" time="1.35092">
+</testcase>
+<testcase assertions="2" classname="rayleigh" name="gas_absorption_defaults" time="0.000477">
+</testcase>
+<testcase assertions="3" classname="rayleigh" name="cloud_and_initial_guess_prints" time="0.000285">
+</testcase>
+<testcase assertions="6" classname="rayleigh" name="rt_atmosphere_defaults" time="0.000258">
+</testcase>
+<testcase assertions="4" classname="rayleigh" name="xsec_table_imp_base" time="0.000328">
+</testcase>
+<testcase assertions="2" classname="rayleigh" name="xsec_table_value_checks" time="0.003367">
+</testcase>
+<testcase assertions="4" classname="solar_model" name="solar_prints" time="1.14912">
+</testcase>
+<testcase assertions="1" classname="solar_model" name="spectrum_sampling_print" time="0.000434">
+</testcase>
+<testcase assertions="1" classname="solar_model" name="apply_solar_model_units" time="0.001479">
+</testcase>
+<testcase assertions="12" classname="observation" name="observation_sv_imp_base" time="0.000443">
+</testcase>
+<testcase assertions="1" classname="observation" name="noise_model" time="0.000272">
+</testcase>
+<testcase assertions="2" classname="output" name="read" time="0.000372">
+</testcase>
+<testcase assertions="2" classname="output" name="defaults" time="0.000288">
+</testcase>
+<testcase assertions="6" classname="output" name="output_template" time="0.000336">
+</testcase>
+<testcase assertions="4" classname="accumulated_timer" name="reset" time="0.003485">
+</testcase>
+<testcase assertions="1" classname="angle_util" name="basic" time="0.000354">
+</testcase>
+<testcase assertions="5" classname="array_ad_with_unit" name="four_d" time="0.000367">
+</testcase>
+<testcase assertions="4" classname="array_ad_with_unit" name="slice_2d" time="0.000276">
+</testcase>
+<testcase assertions="5" classname="array_with_unit" name="float_4d" time="0.000368">
+</testcase>
+<testcase assertions="15" classname="array_ad_cache" name="map_cache" time="0.000666">
+</testcase>
+<testcase assertions="30" classname="array_ad_cache" name="vector_cache" time="0.000399">
+</testcase>
+<testcase assertions="4" classname="array_ad_cache" name="erase_missing_key" time="0.000871">
+</testcase>
+<testcase assertions="4" classname="array_ad" name="basic_test" time="0.000419">
+</testcase>
+<testcase assertions="2" classname="array_ad" name="io_test" time="0.00047">
+</testcase>
+<testcase assertions="17" classname="array_ad" name="shallow_copy" time="0.000592">
+</testcase>
+<testcase assertions="17" classname="array_ad" name="higher_dimensions" time="0.000361">
+</testcase>
+<testcase assertions="7" classname="array_ad" name="equality" time="0.000326">
+</testcase>
+<testcase assertions="3" classname="array_ad" name="assign_wrong_number_variable" time="0.000643">
+</testcase>
+<testcase assertions="6" classname="ascii_table_file" name="simple" time="0.031438">
+</testcase>
+<testcase assertions="14" classname="ascii_table_file" name="comments" time="0.08791">
+</testcase>
+<testcase assertions="2" classname="ascii_table_file" name="print" time="0.024809">
+</testcase>
+<testcase assertions="6" classname="auto_derivative" name="basic_test" time="0.000352">
+</testcase>
+<testcase assertions="24" classname="auto_derivative" name="math_function" time="0.000411">
+</testcase>
+<testcase assertions="4" classname="auto_derivative" name="func" time="0.000256">
+</testcase>
+<testcase assertions="7" classname="auto_derivative" name="array" time="0.000284">
+</testcase>
+<testcase assertions="0" classname="auto_derivative" name="array_assignment" time="0.000236">
+</testcase>
+<testcase assertions="20" classname="auto_derivative" name="comparison_pow_and_ref_print" time="0.000302">
+</testcase>
+<testcase assertions="4" classname="auto_derivative" name="ref_assign_wrong_gradient_size" time="0.000656">
+</testcase>
+<testcase assertions="7" classname="auto_derivative" name="argument_checks" time="0.001661">
+</testcase>
+<testcase assertions="2" classname="bin_map" name="basic" time="0.000324">
+</testcase>
+<testcase assertions="6" classname="bin_map" name="creator_and_values" time="0.000264">
+</testcase>
+<testcase assertions="67" classname="blitz_array_serialize_support" name="every_type_and_rank" time="0.001079">
+</testcase>
+<testcase assertions="3" classname="blitz_array_serialize_support" name="auto_derivative_1d" time="0.000308">
+</testcase>
+<testcase assertions="7" classname="blitz_array_serialize_support" name="layouts" time="0.000317">
+</testcase>
+<testcase assertions="5" classname="blitz_array_serialize_support" name="rational_optional_array" time="0.000318">
+</testcase>
+<testcase assertions="18" classname="closest_point__free" name="basic_test" time="0.000355">
+</testcase>
+<testcase assertions="10" classname="director_example" name="accessors" time="0.000343">
+</testcase>
+<testcase assertions="9" classname="director_example" name="user" time="0.000289">
+</testcase>
+<testcase assertions="1" classname="expandvars_test" name="basic" time="0.004585">
+</testcase>
+<testcase assertions="3" classname="expandvars_test" name="no_words" time="0.001164">
+</testcase>
+<testcase assertions="2" classname="fp_exception" name="basic_test" time="0.000947">
+</testcase>
+<testcase assertions="2" classname="fp_exception" name="long_chain" time="0.000774">
+</testcase>
+<testcase assertions="4" classname="fp_exception" name="derived_chain" time="0.000819">
+</testcase>
+<testcase assertions="4" classname="fp_exception" name="range" time="0.00038">
+</testcase>
+<testcase assertions="4" classname="fp_exception" name="print_and_backtrace" time="0.000643">
+</testcase>
+<testcase assertions="3" classname="fp_exception" name="range_message" time="0.001121">
+</testcase>
+<testcase assertions="19" classname="fp_exception" name="range_checks_bounds" time="0.004569">
+</testcase>
+<testcase assertions="2" classname="fp_exception" name="gsl_check" time="0.000902">
+</testcase>
+<testcase assertions="1" classname="fp_gsl_integrate" name="basic_test" time="0.000362">
+</testcase>
+<testcase assertions="19" classname="fp_gsl_matrix" name="basic_test" time="0.000427">
+</testcase>
+<testcase assertions="18" classname="fp_gsl_matrix" name="fortran_order" time="0.000338">
+</testcase>
+<testcase assertions="11" classname="fp_gsl_matrix" name="fp_gsl_vector" time="0.000296">
+</testcase>
+<testcase assertions="11" classname="fp_time" name="basic_test" time="0.000405">
+</testcase>
+<testcase assertions="1" classname="fp_time" name="serialization" time="0.000452">
+</testcase>
+<testcase assertions="8" classname="fstream_compress" name="basic_test" time="0.000615">
+</testcase>
+<testcase assertions="5" classname="generic_object_map" name="set_and_get" time="0.000328">
+</testcase>
+<testcase assertions="2" classname="hdf_file_generating" name="print" time="0.000994">
+</testcase>
+<testcase assertions="1" classname="hdf_file_generating" name="rename_failure" time="0.001452">
+</testcase>
+<testcase assertions="11" classname="hdf_file" name="read" time="0.002105">
+</testcase>
+<testcase assertions="22" classname="hdf_file" name="write" time="0.002413">
+</testcase>
+<testcase assertions="1" classname="hdf_file" name="bad_data" time="2.14561">
+</testcase>
+<testcase assertions="7" classname="hdf_file" name="write_scalars_and_int64" time="0.001953">
+</testcase>
+<testcase assertions="2" classname="hdf_file" name="root_attribute" time="0.000566">
+</testcase>
+<testcase assertions="1" classname="hdf_file" name="empty_name" time="0.001426">
+</testcase>
+<testcase assertions="9" classname="hdf_file" name="rank_and_name_checks" time="0.005082">
+</testcase>
+<testcase assertions="2" classname="hdf_file" name="old_unit_names" time="0.001693">
+</testcase>
+<testcase assertions="2" classname="ifstream_cs" name="basic_test" time="0.000733">
+</testcase>
+<testcase assertions="2" classname="ifstream_cs" name="compressed_test" time="0.014145">
+</testcase>
+<testcase assertions="6" classname="ifstream_cs" name="comment_start_is_plain_text" time="0.003285">
+</testcase>
+<testcase assertions="3" classname="linear_algebra" name="to_fortran_test" time="0.000268">
+</testcase>
+<testcase assertions="3" classname="linear_algebra" name="to_c_order_test" time="0.000216">
+</testcase>
+<testcase assertions="2" classname="linear_algebra" name="solve_least_squares_test" time="0.000276">
+</testcase>
+<testcase assertions="4" classname="linear_algebra" name="svd_test" time="0.000233">
+</testcase>
+<testcase assertions="1" classname="linear_algebra" name="cholesky_test" time="0.000227">
+</testcase>
+<testcase assertions="1" classname="linear_algebra" name="generalized_inverse_fortran_order_test" time="0.000236">
+</testcase>
+<testcase assertions="1" classname="linear_algebra" name="cholesky_fortran_order_test" time="0.000252">
+</testcase>
+<testcase assertions="3" classname="linear_algebra" name="gsl_test_examples" time="0.232559">
+</testcase>
+<testcase assertions="1" classname="linear_algebra" name="multifit_covar_test" time="0.000312">
+</testcase>
+<testcase assertions="4" classname="linear_algebra" name="multifit_tests" time="0.000271">
+</testcase>
+<testcase assertions="2" classname="linear_algebra" name="argument_checks" time="0.001936">
+</testcase>
+<testcase assertions="1" classname="linear_interpolate" name="linear_interpolate_2_point" time="0.000285">
+</testcase>
+<testcase assertions="3" classname="linear_interpolate" name="linear_interpolate" time="0.000226">
+</testcase>
+<testcase assertions="6" classname="linear_interpolate" name="out_of_range" time="0.000436">
+</testcase>
+<testcase assertions="1" classname="linear_interpolate" name="no_value" time="0.000233">
+</testcase>
+<testcase assertions="7" classname="linear_interpolate" name="one_value" time="0.000277">
+</testcase>
+<testcase assertions="3" classname="linear_interpolate" name="serialize" time="0.000522">
+</testcase>
+<testcase assertions="5" classname="linear_interpolate" name="return_1_point_and_serialize" time="0.000356">
+</testcase>
+<testcase assertions="6" classname="linear_interpolate" name="auto_derivative_points" time="0.000235">
+</testcase>
+<testcase assertions="3" classname="linear_interpolate" name="auto_derivative_constant_first_point" time="0.000538">
+</testcase>
+<testcase assertions="4" classname="linear_interpolate" name="out_of_range_message" time="0.001299">
+</testcase>
+<testcase assertions="3" classname="linear_interpolate" name="argument_checks" time="0.001004">
+</testcase>
+<testcase assertions="8" classname="linear_interpolate" name="auto_derivative_argument_checks" time="0.002458">
+</testcase>
+<testcase assertions="2" classname="log_interpolate" name="log_linear_interpolate" time="0.000327">
+</testcase>
+<testcase assertions="2" classname="log_interpolate" name="log_log_interpolate" time="0.000291">
+</testcase>
+<testcase assertions="3" classname="logger_test" name="basic_test" time="0.000314">
+</testcase>
+<testcase assertions="2" classname="logger_test" name="timer_and_fortran_wrapper" time="0.001383">
+</testcase>
+<testcase assertions="4" classname="observer" name="basic" time="0.000349">
+</testcase>
+<testcase assertions="4" classname="observer" name="proper_cleanup" time="0.000259">
+</testcase>
+<testcase assertions="5" classname="observer" name="keep_reference_and_flag" time="0.000263">
+</testcase>
+<testcase assertions="1" classname="ostream_pad" name="basic" time="0.000355">
+</testcase>
+<testcase assertions="5" classname="poly1d" name="decreasing_order" time="0.000413">
+</testcase>
+<testcase assertions="5" classname="poly1d" name="increasing_order" time="0.000318">
+</testcase>
+<testcase assertions="2" classname="printable" name="basic_test" time="0.000327">
+</testcase>
+<testcase assertions="2" classname="printable" name="print_parent" time="0.000349">
+</testcase>
+<testcase assertions="1" classname="rayleigh_greek_moment" name="basic" time="0.000295">
+</testcase>
+<testcase assertions="7" classname="spectral_bound" name="basic_test" time="0.000408">
+</testcase>
+<testcase assertions="4" classname="spectral_bound" name="argument_checks" time="0.003337">
+</testcase>
+<testcase assertions="4" classname="stacked_radiance_mixin" name="stacked" time="0.000422">
+</testcase>
+<testcase assertions="3" classname="stacked_radiance_mixin" name="argument_checks" time="0.002903">
+</testcase>
+<testcase assertions="6" classname="state_vector_observer" name="sv_name" time="0.000864">
+</testcase>
+<testcase assertions="6" classname="sub_state_vector_array" name="array_of_temperature" time="0.000487">
+</testcase>
+<testcase assertions="13" classname="sub_state_vector_array" name="array2_of_observation" time="0.000365">
+</testcase>
+<testcase assertions="1" classname="sub_state_vector_observer" name="identifier" time="0.000302">
+</testcase>
+<testcase assertions="2" classname="sub_state_vector_observer" name="state_vector_name_checks" time="0.002076">
+</testcase>
+<testcase assertions="7" classname="sub_state_vector_proxy" name="proxy" time="0.000527">
+</testcase>
+<testcase assertions="14" classname="spectral_domain" name="basic_test" time="0.000386">
+</testcase>
+<testcase assertions="4" classname="spectral_domain" name="padding" time="0.000319">
+</testcase>
+<testcase assertions="10" classname="spectral_domain" name="with_units_and_comparison" time="0.000547">
+</testcase>
+<testcase assertions="4" classname="spectral_domain" name="padding_too_few_points" time="0.002026">
+</testcase>
+<testcase assertions="11" classname="spectral_domain" name="argument_checks" time="0.009419">
+</testcase>
+<testcase assertions="6" classname="spectral_range" name="constructors_and_data_ad" time="0.000379">
+</testcase>
+<testcase assertions="1" classname="spectral_range" name="spectrum_size_check" time="0.001393">
+</testcase>
+<testcase assertions="9" classname="state_vector" name="basic" time="0.000403">
+</testcase>
+<testcase assertions="1" classname="state_vector" name="bad_data" time="0.000486">
+</testcase>
+<testcase assertions="12" classname="state_vector" name="covariance_and_jacobian" time="0.000334">
+</testcase>
+<testcase assertions="8" classname="state_vector" name="names_and_print" time="0.000315">
+</testcase>
+<testcase assertions="7" classname="state_vector" name="remove_observer" time="0.000279">
+</testcase>
+<testcase assertions="3" classname="state_vector" name="attach_errors" time="0.0003">
+</testcase>
+<testcase assertions="2" classname="state_vector" name="failed_attach_leaves_observer" time="0.000294">
+<failure message="failure" type="assertion error">
+ASSERTION FAILURE:
+- file   : state_vector_test.cc
+- line   : 231
+- message: check t1.x(0) == 1 has failed [7 != 1]
+
+</failure></testcase>
+<testcase assertions="3" classname="string_vector_to_char" name="basic" time="0.000323">
+</testcase>
+<testcase assertions="3" classname="unit" name="basic_test" time="0.000586">
+</testcase>
+<testcase assertions="13" classname="unit" name="parser" time="0.000433">
+</testcase>
+<testcase assertions="3" classname="unit" name="equality_test" time="0.000293">
+</testcase>
+<testcase assertions="1" classname="unit" name="serialization" time="0.0005">
+</testcase>
+<testcase assertions="16" classname="unit_test_support" name="matrix_close_detects_errors" time="0.000444">
+</testcase>
+<testcase assertions="5" classname="unit_test_support" name="jacobian_close_no_derivative" time="0.000319">
+</testcase>
+<testcase assertions="7" classname="snapshot_test_support" name="matches" time="0.000498">
+</testcase>
+<testcase assertions="7" classname="snapshot_test_support" name="detects_changes" time="0.000414">
+</testcase>
+<testcase assertions="3" classname="state_mapping_at_indexes" name="basic" time="0.000836">
+</testcase>
+<testcase assertions="1" classname="state_mapping_at_indexes" name="flags" time="0.00026">
+</testcase>
+<testcase assertions="3" classname="state_mapping_at_indexes" name="bad_size_leaves_state" time="0.002197">
+</testcase>
+<testcase assertions="1" classname="state_mapping_at_indexes" name="full_state_not_set" time="0.001099">
+</testcase>
+<testcase assertions="4" classname="state_mapping_basis_matrix" name="basic" time="0.000483">
+</testcase>
+<testcase assertions="2" classname="state_mapping_basis_matrix" name="explicit_inverse" time="0.00026">
+</testcase>
+<testcase assertions="1" classname="state_mapping_basis_matrix" name="explicit_inverse_wrong_shape" time="0.001404">
+</testcase>
+<testcase assertions="2" classname="state_mapping_basis_matrix" name="serialize" time="0.000677">
+</testcase>
+<testcase assertions="4" classname="state_mapping_basis_matrix" name="size_checks" time="0.003797">
+</testcase>
+<testcase assertions="1" classname="state_mapping_interpolate" name="linear_linear" time="0.000468">
+</testcase>
+<testcase assertions="1" classname="state_mapping_interpolate" name="size_message" time="0.000787">
+</testcase>
+<testcase assertions="1" classname="state_mapping_interpolate" name="linear_log" time="0.000283">
+</testcase>
+<testcase assertions="1" classname="state_mapping_interpolate" name="log_log" time="0.000267">
+</testcase>
+<testcase assertions="1" classname="state_mapping_interpolate" name="log_linear" time="0.000267">
+</testcase>
+<testcase assertions="1" classname="state_mapping_interpolate" name="serialize" time="0.00116">
+</testcase>
+<testcase assertions="2" classname="state_mapping_composite" name="interp_plus_log" time="0.000511">
+</testcase>
+<testcase assertions="3" classname="state_mapping_composite" name="name_index" time="0.000286">
+</testcase>
+<testcase assertions="1" classname="state_mapping_composite" name="serialize" time="0.001222">
+</testcase>
+<testcase assertions="6" classname="state_mapping_gaussian" name="accessors" time="0.000392">
+</testcase>
+<testcase assertions="7" classname="state_mapping_offset" name="basic" time="0.000398">
+</testcase>
+<testcase assertions="5" classname="state_mapping_scale" name="basic" time="0.000403">
+</testcase>
+<testcase assertions="5" classname="state_mapping" name="defaults" time="0.000351">
+</testcase>
+<testcase assertions="2" classname="state_mapping" name="jacobian_retrieval_shape" time="0.001419">
+</testcase>
+<testcase assertions="37" classname="example_level_1b" name="load_file" time="0.014134">
+</testcase>
+<testcase assertions="5" classname="example_level_1b" name="accessors" time="0.001317">
+</testcase>
+<testcase assertions="5" classname="example_level_1b_info" name="level1b_list" time="0.00223">
+</testcase>
+<testcase assertions="1" classname="example_level_1b_info" name="obs_distance" time="0.001028">
+</testcase>
+<testcase assertions="1" classname="example_level_1b_info" name="close_obs_distance" time="0.002021">
+</testcase>
+<testcase assertions="5" classname="example_level_1b_info" name="closest_obs_n_distance" time="0.006625">
+</testcase>
+<testcase assertions="1" classname="example_level_1b_info" name="closest_obs_distance" time="0.006068">
+</testcase>
+<testcase assertions="1" classname="example_level_1b_info" name="close_obs_time" time="0.000762">
+</testcase>
+<testcase assertions="5" classname="example_level_1b_info" name="closest_obs_n_time" time="0.00118">
+</testcase>
+<testcase assertions="2" classname="example_level_1b_info" name="accessors" time="0.000464">
+</testcase>
+<testcase assertions="6" classname="example_met_file" name="load_file" time="0.001749">
+</testcase>
+</testsuite>
