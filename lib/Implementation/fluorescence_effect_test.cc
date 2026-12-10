@@ -124,13 +124,21 @@ BOOST_AUTO_TEST_CASE(timing)
                 << atm.timer_info() << "\n";
   }
 
-  int num_jac = 114;
+  // As many Jacobian columns as the configuration's state vector (the
+  // fixed 114 of an older configuration no longer matched: a Blitz shape
+  // check failed when the fluorescence's Jacobian was added)
+  int num_jac = config_state_vector->state().rows();
   ArrayAd<double, 1> spec_range(wn_arr.rows(), num_jac);
   spec_range.value() = 0.0;
   spec_range.jacobian() = 0.0;
 
-  // Units as they weould be after solar model SpectrumEffect has run before FluorescenceEffect
-  Unit conv_unit("ph / s / m^2 / micron W / (cm^-1) / (ph / (s) / (micron)) sr^-1");
+  // Origin: F0 step 9a, bug 5. Units as they are in this configuration
+  // after its solar model has run (its fluorescence is retrieved in
+  // "ph / s / m^2 / micron sr^-1", fluorescence_example_config.py). The
+  // case had small_range's units, those of a solar model in W: not
+  // commensurate with this configuration's retrieval unit, so
+  // apply_effect threw "Units that are not commensurate".
+  Unit conv_unit("ph / s / m^2 / micron sr^-1");
   Spectrum spec(SpectralDomain(wn_arr), SpectralRange(spec_range, conv_unit));
  
   AccumulatedTimer tm("FluorescenceEffect");
@@ -139,6 +147,8 @@ BOOST_AUTO_TEST_CASE(timing)
     config_fluor->apply_effect(spec, fg);
   }
   std::cerr << tm << "\n";
+  // The fluorescence was added to the zero spectrum
+  BOOST_CHECK(max(abs(spec.spectral_range().data())) > 0);
 
 }
 
