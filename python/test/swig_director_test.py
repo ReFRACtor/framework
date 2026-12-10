@@ -1507,14 +1507,18 @@ def test_vector_observer_exported():
     assert hasattr(rf, "ObserverNamedSpectrumVector")
 
 
-# Origin: plan FT3(e), DR10, bug 108. ils_grating.i:21 declares a
-# constructor with a plain number for the half width that ils_grating.h does
-# not have: SWIG converts the number to a DoubleWithUnit without a unit and
-# apply_ils then fails converting it to cm^-1.
-@pytest.mark.xfail(strict=True, reason="bug 108: IlsGrating(grid, function, 20.0) gets a half width without a unit")
+# Origin: plan FT3(e), DR10, bug 108. ils_grating.i declared a constructor
+# with a plain number for the half width that ils_grating.h does not have:
+# SWIG converted the number to a DoubleWithUnit without a unit and apply_ils
+# then failed converting it to cm^-1 (a strict xfail until F0 step 9a). The
+# constructor is gone: a plain number is refused, a half width with a unit
+# works.
 def test_ils_grating_half_width_as_number():
-    ils = rf.IlsGrating(sst.disp(), sst.ils_linear_table(), 20.0)
-    ils.apply_ils(np.linspace(12800.0, 12960.0, 800), np.ones(800), [10, 11, 12])
+    with pytest.raises(TypeError):
+        rf.IlsGrating(sst.disp(), sst.ils_linear_table(), 20.0)
+    ils = rf.IlsGrating(sst.disp(), sst.ils_linear_table(), rf.DoubleWithUnit(20.0, "cm^-1"))
+    r = ils.apply_ils(np.linspace(12800.0, 12960.0, 800), np.ones(800), [10, 11, 12])
+    assert r.shape == (3,)
 
 
 # Origin: F0 step 9a, bug 107. AbsorberVmrImpBase.i didn't declare

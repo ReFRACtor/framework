@@ -16,9 +16,6 @@ public:
   IlsGrating(const boost::shared_ptr<SampleGrid>& Disp,
 	     const boost::shared_ptr<IlsFunction>& Ils_func,
 	     const DoubleWithUnit& Ils_half_width = DoubleWithUnit(20, units::inv_cm));
-  IlsGrating(const boost::shared_ptr<SampleGrid>& Disp,
-	     const boost::shared_ptr<IlsFunction>& Ils_func,
-	     double Ils_half_width);
   virtual blitz::Array<double, 1> apply_ils
   (const blitz::Array<double, 1>& High_resolution_wave_number,
    const blitz::Array<double, 1>& High_resolution_radiance,

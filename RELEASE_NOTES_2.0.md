@@ -153,6 +153,9 @@ from the plan's table when the bindings change.
   trace. The message had only the file and line, and the reason was printed to stderr; it no longer is.
 * A Python subclass of `AbsorberVmrImpBase` can be used by C++ code that calls `vmr_grid` (`AbsorberXSec`), and can
   override `vmr_grid`. It ended in `RecursionError`.
+* `IlsGrating(sample_grid, ils_function, half_width)` takes the half width as a `DoubleWithUnit` only; a plain number
+  raises `TypeError`. The wrapper had a constructor for a number that the C++ class doesn't have: the number became
+  a half width without a unit and `apply_ils` failed converting it.
 
 ## Changed results
 
