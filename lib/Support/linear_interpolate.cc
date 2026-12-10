@@ -15,6 +15,11 @@ void Return1Point<TX, TY>::serialize(Archive & ar,
 {
   boost::serialization::void_cast_register<Return1Point<TX, TY>,
 					   InterpolatePoint<TX, TY> >();
+  // InterpolatePoint isn't a GenericObject, so the cast above doesn't
+  // lead there: register it too, for writing through a GenericObject
+  // pointer.
+  boost::serialization::void_cast_register<Return1Point<TX, TY>,
+					   GenericObject>();
   ar & FP_NVP_(x0) & FP_NVP_(y0);
 }
 
@@ -24,6 +29,11 @@ void LinearInterpolate2Point<TX, TY>::serialize(Archive & ar,
 {
   boost::serialization::void_cast_register<LinearInterpolate2Point<TX, TY>,
 					   InterpolatePoint<TX, TY> >();
+  // InterpolatePoint isn't a GenericObject, so the cast above doesn't
+  // lead there: register it too, for writing through a GenericObject
+  // pointer.
+  boost::serialization::void_cast_register<LinearInterpolate2Point<TX, TY>,
+					   GenericObject>();
   ar & FP_NVP_(x0) & FP_NVP_(x1) & FP_NVP_(y0) & FP_NVP_(delta_y0);
 }
 

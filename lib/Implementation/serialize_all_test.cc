@@ -178,16 +178,14 @@ BOOST_AUTO_TEST_CASE(classes_in_archives)
 // the case).
 //-----------------------------------------------------------------------
 
-// bug 77: Return1Point and LinearInterpolate2Point can't be
-// written through a GenericObject pointer ("unregistered void cast"; see
-// serialize_all_instances_support.cc).
-// Origin: plan FT3(a)
-BOOST_AUTO_TEST_CASE(round_trip_interpolate_point,
-                     *boost::unit_test::expected_failures(2))
+// Origin: plan FT3(a), F0 step 9, bug 77: Return1Point and
+// LinearInterpolate2Point registered their void cast to InterpolatePoint
+// only, so writing one through a GenericObject pointer (serialize_write*,
+// the path pickling takes) threw "unregistered void cast"
+BOOST_AUTO_TEST_CASE(round_trip_interpolate_point)
 {
   round_trip(serialize_instance("Return1Point_double_double"));
   round_trip(serialize_instance("LinearInterpolate2Point_double_double"));
-  check_expected_failures(2);
 }
 
 // The archive of a ChapmanBoaRT written again after reading has 3 more

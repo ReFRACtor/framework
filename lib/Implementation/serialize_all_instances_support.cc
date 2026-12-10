@@ -187,12 +187,6 @@ void FullPhysics::add_serialize_instances_support(SerializeInstanceTable& T)
       BOOST_CHECK_CLOSE(A(4), B(4), 1e-12);
       BOOST_CHECK_CLOSE(A(7), B(7), 1e-12);
     }).print_name = "LinearInterpolate";
-  // bug 77: Return1Point and LinearInterpolate2Point register
-  // their void cast to InterpolatePoint only (linear_interpolate.cc:17,
-  // 26), not to GenericObject as LinearInterpolate does (:35), so writing
-  // one through a boost::shared_ptr<GenericObject> (serialize_write*, the
-  // path the Python pickling takes) throws "unregistered void cast". Shown
-  // by serialize_all/round_trip_interpolate_point.
   add_object<LinearInterpolate2Point<double, double> >(T, "support",
                                      "LinearInterpolate2Point_double_double",
     [] { return boost::make_shared<LinearInterpolate2Point<double, double> >
@@ -202,7 +196,6 @@ void FullPhysics::add_serialize_instances_support(SerializeInstanceTable& T)
       BOOST_CHECK_CLOSE(A(2.5), B(2.5), 1e-12);
     });
   T.back().print_name = "LinearInterpolate2Point";
-  T.back().known_round_trip_bug = "77";
   add_object<Return1Point<double, double> >(T, "support",
                                             "Return1Point_double_double",
     [] { return boost::make_shared<Return1Point<double, double> >(1, 2); },
@@ -211,7 +204,6 @@ void FullPhysics::add_serialize_instances_support(SerializeInstanceTable& T)
       BOOST_CHECK_CLOSE(A(2.5), B(2.5), 1e-12);
     });
   T.back().print_name = "Return1Point";
-  T.back().known_round_trip_bug = "77";
   add_object<HdfFile>(T, "support", "HdfFile",
     [] { return boost::make_shared<HdfFile>(serialize_test_data_dir() +
                                     "lua/example_static_input.h5"); },
