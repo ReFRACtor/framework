@@ -33,7 +33,7 @@ IGNORE = {
 
 
 def strip_comments(s):
-    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
+    s = re.sub(r"/\*.*?\*/", "", s, flags=re.DOTALL)
     return re.sub(r"//[^\n]*", "", s)
 
 
@@ -58,7 +58,7 @@ def class_body(text, name):
 def drop_nested_bodies(body):
     """Remove inline function bodies and %pythoncode blocks, so only
     declarations are left at the top level"""
-    body = re.sub(r"%pythoncode\s*%?\{.*?%?\}", "", body, flags=re.S)
+    body = re.sub(r"%pythoncode\s*%?\{.*?%?\}", "", body, flags=re.DOTALL)
     out = []
     depth = 0
     for c in body:
