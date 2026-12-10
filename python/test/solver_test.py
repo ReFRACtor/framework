@@ -106,25 +106,28 @@ def test_nan_parameters_give_nan_cost_and_gsl_returns():
     assert np.isnan(p.cost)
 
 
-# Origin: plan FT7, bug 101: NLLSSolverLM.solve() never returns when the
-# parameters are NaN or infinite, whatever the limit on the cost function
-# calls (1 here): a hang, so the case runs in a subprocess with a timeout.
-# Changed 2026-12-08: the timeout (8 s for the whole subprocess) counted the
-# import, which takes longer than that in a slow (-O0, sanitizer) build and
-# would have held the xfail after a fix; it now starts once the subprocess has
-# imported the package.
-@pytest.mark.xfail(strict=True, reason="bug 101: NLLSSolverLM.solve() loops forever on NaN parameters")
-def test_lm_solver_nan_parameters_terminates():
+# Origin: plan FT7, bug 101: NLLSSolverLM.solve() never returned when the
+# parameters were NaN or infinite, whatever the limit on the cost function
+# calls (1 here): a hang, so the case runs in a subprocess with a timeout,
+# which starts once the subprocess has imported the package (the import is
+# slow in a -O0 or sanitizer build). Changed F0 step 9 (fixed): a strict
+# xfail before; the solver now stops with the status ERROR, as it does when
+# the problem reports an error.
+@pytest.mark.parametrize("bad", ["nan", "inf"])
+def test_lm_solver_nan_parameters_terminates(bad):
     import subprocess
     import sys
     code = ("import numpy as np, refractor.framework as rf\n"
             "print('imported', flush=True)\n"
-            "p = rf.BardNLLSProblem(); p.parameters = [float('nan')] * 3\n"
-            "rf.NLLSSolverLM(p, 1).solve()\n")
+            f"p = rf.BardNLLSProblem(); p.parameters = [float('{bad}')] * 3\n"
+            "s = rf.NLLSSolverLM(p, 1); s.solve()\n"
+            "print(s.status_str, flush=True)\n")
     proc = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
     try:
         assert proc.stdout.readline().strip() == "imported"
         proc.wait(timeout=60)
+        assert proc.returncode == 0
+        assert proc.stdout.readline().strip() == "ERROR"
     finally:
         proc.kill()
         proc.wait()

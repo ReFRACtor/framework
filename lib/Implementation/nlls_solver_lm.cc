@@ -2,6 +2,7 @@
 #include<algorithm>
 #include<cassert>
 #include<iomanip>
+#include<cmath>
 
 
 using namespace FullPhysics;
@@ -43,6 +44,26 @@ void givens(double val1, double val2, double &c, double &s)
       s = c * tempDbl;
     }
   }
+}
+
+
+// std::isfinite rather than Eigen's allFinite, which computes x - x and
+// so raises a floating point exception for an infinity.
+static bool all_finite(const blitz::Array<double, 1>& a)
+{
+  for(int i = 0; i < a.rows(); ++i)
+    if(!std::isfinite(a(i)))
+      return false;
+  return true;
+}
+
+static bool all_finite(const blitz::Array<double, 2>& a)
+{
+  for(int i = 0; i < a.rows(); ++i)
+    for(int j = 0; j < a.cols(); ++j)
+      if(!std::isfinite(a(i, j)))
+        return false;
+  return true;
 }
 
 
@@ -287,6 +308,14 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
   //  Dx (step) will get populated if a SUCCESSful step is computed.
   //
   Dx.resize(0);
+
+  //  A residual or Jacobian that isn't finite (NaN or infinite
+  //  parameters, or a model that gives NaN) leaves no step to compute:
+  //  the trust region loop below never ends on NaN, since every
+  //  comparison with it is false.
+  //
+  if(!all_finite(P->residual()) || !all_finite(P->jacobian()))
+    return ERROR;
 
   //  Perform the rank reveling QR decomposition on the Jacobian.
   //

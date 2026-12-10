@@ -87,6 +87,9 @@ from the plan's table when the bindings change.
   `_nder`), `total_air_number_density_layer`, `gas_number_density_layer` and the functions built on them (`xgas`,
   the column thicknesses, the pressure weighting function): an index out of range raises a `RuntimeError`; it
   crashed (a segmentation fault or an abort).
+* `NLLSSolverLM.solve()` stops with the status `ERROR` when the residual or the Jacobian isn't finite (NaN or
+  infinite parameters, or a model that gives NaN), as it does when the problem reports an error. It used to loop
+  forever.
 
 ## Changed results
 
