@@ -169,7 +169,7 @@ else()
          PATTERN \"__pycache__\" EXCLUDE PATTERN \"*.egg-info\" EXCLUDE)
   ")
 endif()
-install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${_pip_src_dir})")
+install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${_pip_src_dir} COMMAND_ERROR_IS_FATAL ANY)")
 
 # Create version.py file by evaluating cmake variables
 configure_file (
@@ -196,7 +196,7 @@ install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink _swig_w
                               WORKING_DIRECTORY ${PYTHON_SWIG_DIR})")
 
 # Install swig python
-install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${CMAKE_CURRENT_BINARY_DIR})")
+install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${CMAKE_CURRENT_BINARY_DIR} COMMAND_ERROR_IS_FATAL ANY)")
 
 # Expose Python install path and interpreter to parent scope
 set(PYTHON_INSTALL_DIR ${PYTHON_INSTALL_DIR} PARENT_SCOPE)

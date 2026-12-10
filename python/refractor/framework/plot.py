@@ -1,8 +1,11 @@
 import numpy as np
-import matplotlib.pyplot as plt
+
+# matplotlib is imported in the functions that plot, so importing
+# refractor.framework (which imports this module) doesn't need it.
 
 def plot_absorbers(atm):
     "Plot all absorbers from an atmosphere class"
+    import matplotlib.pyplot as plt
 
     alt_grid = atm.altitude(0).value.value
     for sidx in range(atm.absorber.number_species):
@@ -29,6 +32,7 @@ def mw_ranges(domain, grid_jump_tol=1):
     return zip(wbeg, wend)
 
 def plot_microwindows(meas_grid, meas_rad, mod_grid, mod_rad, grid_units=None, rad_units=None, meas_uncert=None, show_residual=False, title_prefix=""):
+    import matplotlib.pyplot as plt
 
     for beg_idx, end_idx in mw_ranges(meas_grid):
         plt.figure()

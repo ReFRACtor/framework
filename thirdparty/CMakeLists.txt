@@ -125,10 +125,11 @@ list(APPEND THIRDPARTY_LIBRARIES ${HDF5_LIBRARIES})
 # Set up Boost
 
 # We want to use the Conda version if it is available, and the user hasn't
-# otherwise specified a different version
-if(NOT BOOST_ROOT AND DEFINED ENV{CONDA_PREFIX})
-  set(BOOST_ROOT $ENV{CONDA_PREFIX})
-endif(NOT BOOST_ROOT AND DEFINED ENV{CONDA_PREFIX})
+# otherwise specified a different version (REFRACTOR_CONDA_PREFIX: the host
+# environment in a conda package build)
+if(NOT BOOST_ROOT AND REFRACTOR_CONDA_PREFIX)
+  set(BOOST_ROOT ${REFRACTOR_CONDA_PREFIX})
+endif()
 # CMake >= 3.27 (CMP0144 NEW) only honors the mixed-case Boost_ROOT hint
 # variable, not the legacy upper-case BOOST_ROOT set above. Mirror it so
 # Boost is found the same way on old and new CMake.

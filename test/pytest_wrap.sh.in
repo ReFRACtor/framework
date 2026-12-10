@@ -18,4 +18,8 @@ export OMP_NUM_THREADS="$(printenv OMP_NUM_THREADS || echo 1)"
 # options, only in a build with -DREFRACTOR_SANITIZERS. Set here, after the
 # Build ID checks, so only python gets the preload.
 @REFRACTOR_SANITIZER_PYTHON_ENV_SH@
+# No __pycache__ written: pytest's assertion rewriting would otherwise put
+# .pyc files for its plugins (anyio, xdist, ...) into the installed
+# site-packages, which a conda build then packages as its own files.
+export PYTHONDONTWRITEBYTECODE=1
 @Python3_EXECUTABLE@ -m pytest -p no:cacheprovider "$@"

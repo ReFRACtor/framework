@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.12)
 enable_language (Fortran)
 
-project(twostream)
+project(twostream LANGUAGES Fortran)
 
 # Anaconda enables the -fopenmp flag for fortran with its standard compiler
 # flags. This causes problems with lidort (which was fairly hard to track

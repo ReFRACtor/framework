@@ -239,14 +239,24 @@ else()
     message(STATUS "Using install prefix: " ${CMAKE_INSTALL_PREFIX})
 endif()
 
+# The conda environment the libraries come from: in a conda package build
+# (conda-build and rattler-build set CONDA_BUILD) that is the host
+# environment, PREFIX; CONDA_PREFIX is then the build environment, with the
+# compilers. Otherwise the active environment, CONDA_PREFIX.
+if(DEFINED ENV{CONDA_BUILD} AND DEFINED ENV{PREFIX})
+  set(REFRACTOR_CONDA_PREFIX "$ENV{PREFIX}")
+elseif(DEFINED ENV{CONDA_PREFIX})
+  set(REFRACTOR_CONDA_PREFIX "$ENV{CONDA_PREFIX}")
+endif()
+
 SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
 # For some reason on the Mac we don't automatically figure out that CONDA
 # should be on the rpath. So add that. This seems like a bug, the reading of
 # CMAKE_INSTALL_RPATH_USE_LINK_PATH seems to indicate it should do this 
 # automatically. But it doesn't, so go ahead and set this
-if(DEFINED ENV{CONDA_PREFIX})
-  list(APPEND CMAKE_INSTALL_RPATH "$ENV{CONDA_PREFIX}/lib")
-endif(DEFINED ENV{CONDA_PREFIX})
+if(REFRACTOR_CONDA_PREFIX)
+  list(APPEND CMAKE_INSTALL_RPATH "${REFRACTOR_CONDA_PREFIX}/lib")
+endif()
 
 # add the automatically determined parts of the RPATH
 # which point to directories outside the build tree to the install RPATH

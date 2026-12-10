@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.12)
 enable_language (Fortran)
 
-project(vlidort)
+project(vlidort LANGUAGES Fortran)
 set(DIST_VERSION 2.8)
 
 # Anaconda enables the -fopenmp flag for fortran with its standard compiler

@@ -22,15 +22,14 @@ setup(
     packages=find_namespace_packages(include=["refractor.*"],
                                      where="python"),
     package_dir={"": "python"},
+    # What the package imports. matplotlib only for plot.py's functions.
     install_requires=[
-        "filelock",
-        "h5py",
         "jsonpickle",
         "matplotlib",
         "netcdf4",
         "numpy",
-        "pytest",
         "scipy",
-        "setuptools",
     ],
+    # What the tests import besides.
+    extras_require={"test": ["filelock", "h5py", "pytest"]},
 )
