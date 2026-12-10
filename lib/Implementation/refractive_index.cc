@@ -27,7 +27,7 @@ AutoDerivative<double> SimpleRefractiveIndex::at_level(int level_index) const
 AutoDerivative<double> SimpleRefractiveIndex::at_layer(int layer_index, const AutoDerivative<double>& interp_val) const
 {
   range_check(layer_index, 0, number_layer());
-  range_check(value(interp_val), 0.0, 1.0);
+  range_check_inclusive(value(interp_val), 0.0, 1.0);
   
   AutoDerivative<double> fp = exp( interp_val * log(press_(layer_index)) + (1 - interp_val) * log(press_(layer_index+1)) );
   AutoDerivative<double> ft = interp_val * temp_(layer_index) + (1 - interp_val) * temp_(layer_index+1);
@@ -66,7 +66,7 @@ AutoDerivative<double> OcoRefractiveIndex::at_level(int level_index) const
 AutoDerivative<double> OcoRefractiveIndex::at_layer(int layer_index, const AutoDerivative<double>& interp_val) const
 {
   range_check(layer_index, 0, number_layer());
-  range_check(value(interp_val), 0.0, 1.0);
+  range_check_inclusive(value(interp_val), 0.0, 1.0);
 
   AutoDerivative<double> fp = exp( interp_val * log(press_(layer_index)) + (1 - interp_val) * log(press_(layer_index+1)) );
   AutoDerivative<double> ft = interp_val * temp_(layer_index) + (1 - interp_val) * temp_(layer_index+1);

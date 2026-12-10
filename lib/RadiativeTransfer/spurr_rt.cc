@@ -80,7 +80,7 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
     throw Exception("Sza, Zen, and Atm all need to be size number_spectrometer()");
   for(int i = 0; i < number_spectrometer(); ++i) {
     range_check(sza(i), 0.0, 90.0);
-    range_check(azm(i), 0.0, 360.0);
+    range_check_inclusive(azm(i), 0.0, 360.0);
     range_check(zen(i), 0.0, 90.0);
   }
 
@@ -146,7 +146,7 @@ void SpurrRt::update_altitude(int spec_index) const
 void SpurrRt::check_geometry(double Sza, double Zen, double Azm)
 {
   range_check(Sza, 0.0, 90.0);
-  range_check(Azm, 0.0, 360.0);
+  range_check_inclusive(Azm, 0.0, 360.0);
   range_check(Zen, 0.0, 90.0);
 }
 
@@ -453,7 +453,7 @@ void SpurrRt::update_multi_view_geometry(const Array<double, 1>& Sza,
     range_check(Sza(i), 0.0, 90.0);
   for(int i = 0; i < Zen.rows(); ++i) {
     range_check(Zen(i), 0.0, 90.0);
-    range_check(Azm(i), 0.0, 360.0);
+    range_check_inclusive(Azm(i), 0.0, 360.0);
   }
   geo_valid = false;
   rt_driver_->setup_multi_view_geometry(Sza, Azm, Zen);

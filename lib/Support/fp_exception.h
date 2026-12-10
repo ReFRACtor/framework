@@ -177,6 +177,33 @@ int                Line
       FullPhysics::range_check_template(V, Min, Max, __FILE__, __LINE__)
 
 //-----------------------------------------------------------------------
+/// Range check with both ends allowed, for a range whose maximum is a
+/// valid value (a latitude of 90 degrees). A NaN is refused; it is
+/// tested with !=, which unlike < raises no floating point exception.
+//-----------------------------------------------------------------------
+
+template <class T> inline void range_check_inclusive_template(
+const T&           Val,                // Value to be checked.
+const T&           Min,                // Minimum allowed value.
+const T&           Max,                // Maximum allowed value.
+const char*        File,
+int                Line
+)
+{
+  if(Val != Val || Val < Min || Val > Max) {
+    Exception e;
+    e << "Out of range error in file " << File << " at line " << Line << "\n"
+      << "Value:           " << Val << "\n"
+      << "Minimum allowed: " << Min << "\n"
+      << "Maximum allowed: " << Max;
+    throw e;
+  }
+}
+
+#define range_check_inclusive(V, Min, Max) \
+      FullPhysics::range_check_inclusive_template(V, Min, Max, __FILE__, __LINE__)
+
+//-----------------------------------------------------------------------
 /// Range check
 //-----------------------------------------------------------------------
 

@@ -278,7 +278,7 @@ void LRadRtBase::initialize
 
   for(int i = 0; i < atm_->number_spectrometer(); ++i) {
     range_check(sza(i), 0.0, 90.0);
-    range_check(azm(i), 0.0, 360.0);
+    range_check_inclusive(azm(i), 0.0, 360.0);
     range_check(zen(i), 0.0, 90.0);
   }
 

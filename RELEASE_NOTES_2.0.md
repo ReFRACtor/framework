@@ -94,6 +94,13 @@ from the plan's table when the bindings change.
   pressure, from the constructor or the state vector, or a NaN coefficient), naming the level; the grid used to be
   NaN. `PressureWithCloudHandling` refuses a NaN cloud pressure level (constructor and setter), which used to keep
   every level as if there were no cloud.
+* Range checks that refused a valid end of their range now take it: the layer interpolation value 1 of
+  `SimpleRefractiveIndex` and `OcoRefractiveIndex.at_layer` (the level above the layer; 0, the level below, was
+  already taken); a latitude of +-90, a solar zenith of 90 and a solar azimuth of 360 degrees in
+  `SolarDopplerShiftPolynomial`; a drop factor of 1 in `ChisqConvergence` (gamma not reduced; a boost factor of 1
+  was already taken); a relative azimuth of 360 degrees in the LIDORT, VLIDORT and 2stream RTs (`SpurrRt`) and
+  `LRadRt` (LIDORT and VLIDORT take [0, 360]). The solar zenith (LIDORT refuses 90) and viewing zenith checks of
+  the RTs are unchanged. A NaN is still refused by each. New: `range_check_inclusive` in `fp_exception.h`.
 
 ## Changed results
 

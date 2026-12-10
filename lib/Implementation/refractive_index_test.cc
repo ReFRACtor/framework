@@ -155,4 +155,28 @@ BOOST_AUTO_TEST_CASE(size_checks)
      "Number of pressure layers 3 and number of temperature layers 2 and number of CO2 layers 3 and number of H2O layers 3 must all be the same size.");
 }
 
+// Origin: F0 step 9, bug 163
+BOOST_AUTO_TEST_CASE(layer_ends)
+{
+  // The interpolation value runs from 0 (the level below the layer) to
+  // 1 (the level above it), both ends included.
+  Array<AutoDerivative<double>, 1> p(3), t(3), c(3), h(3);
+  p = 1e5, 5e4, 1e4;
+  t = 280, 270, 250;
+  c = 380e-6;
+  h = 1e-3;
+  SimpleRefractiveIndex s(0.000288, p, t);
+  OcoRefractiveIndex o(0.757, p, t, c, h);
+  for(int i = 0; i < 2; ++i) {
+    BOOST_CHECK_CLOSE(s.at_layer(i, 1.0).value(), s.at_level(i).value(), 1e-12);
+    BOOST_CHECK_CLOSE(s.at_layer(i, 0.0).value(), s.at_level(i + 1).value(), 1e-12);
+    BOOST_CHECK_CLOSE(o.at_layer(i, 1.0).value(), o.at_level(i).value(), 1e-12);
+    BOOST_CHECK_CLOSE(o.at_layer(i, 0.0).value(), o.at_level(i + 1).value(), 1e-12);
+  }
+  CHECK_THROW_EXCEPTION_CONTAINS(s.at_layer(0, 1.001), "Value:           1.001");
+  CHECK_THROW_EXCEPTION_CONTAINS(o.at_layer(0, -0.001), "Value:           -0.001");
+  BOOST_CHECK_THROW(s.at_layer(0, std::numeric_limits<double>::quiet_NaN()), Exception);
+  BOOST_CHECK_THROW(o.at_layer(0, std::numeric_limits<double>::quiet_NaN()), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

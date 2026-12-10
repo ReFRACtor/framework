@@ -69,6 +69,23 @@ def test_angle_out_of_range(lambertian_objects, kw):
         make_rt(lambertian_objects, **arg).stokes_single_wn(WN, 0, None)
 
 
+# Origin: F0 step 9, bug 163: an azimuth of 360 degrees is the same as 0
+# (LIDORT and VLIDORT take [0, 360]); the solar and viewing zenith checks are
+# unchanged (LIDORT refuses a solar zenith of 90)
+@require_serialize
+def test_azimuth_360(lambertian_objects):
+    n = lambertian_objects.atmosphere.number_spectrometer
+    s0 = make_rt(lambertian_objects, azm=np.full(n, 0.0)).stokes_single_wn(WN, 0, None)
+    s360 = make_rt(lambertian_objects, azm=np.full(n, 360.0)).stokes_single_wn(WN, 0, None)
+    assert np.allclose(s360, s0, rtol=1e-10, atol=0)
+    rt = make_rt(lambertian_objects)
+    s0m = rt.stokes_multi_view_single_wn(WN, 0, np.array([45.0]), np.array([20.0]), np.array([0.0]), None)
+    s360m = rt.stokes_multi_view_single_wn(WN, 0, np.array([45.0]), np.array([20.0]), np.array([360.0]), None)
+    assert np.allclose(s360m, s0m, rtol=1e-10, atol=0)
+    with pytest.raises(RuntimeError, match="Value:           360.5"):
+        make_rt(lambertian_objects, azm=np.full(n, 360.5)).stokes_single_wn(WN, 0, None)
+
+
 # Origin: plan FT7
 @require_serialize
 @pytest.mark.parametrize("spec", [-1, 99])

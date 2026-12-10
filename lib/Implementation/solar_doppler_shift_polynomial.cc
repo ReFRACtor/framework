@@ -122,9 +122,9 @@ SolarDopplerShiftPolynomial::SolarDopplerShiftPolynomial
   : apply_doppler_shift_(apply_doppler_shift),
     calculated_doppler_shift(true)
 {
-  range_check(lat.convert(deg).value, -90.0, 90.0);
-  range_check(sol_az.convert(deg).value, 0.0, 360.0);
-  range_check(sol_zen.convert(deg).value, -90.0, 90.0);
+  range_check_inclusive(lat.convert(deg).value, -90.0, 90.0);
+  range_check_inclusive(sol_az.convert(deg).value, 0.0, 360.0);
+  range_check_inclusive(sol_zen.convert(deg).value, -90.0, 90.0);
   calc_solar_distance(constant, t);
 
   // The "1" here refers to the "1st" derivative.

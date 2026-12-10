@@ -16,7 +16,7 @@ ChisqConvergence::ChisqConvergence(double stopping_criteria,
 {
   range_min_check(stopping_criteria, 0.0);
   range_min_check(boostf, 1.0);
-  range_check(dropf, 0.0, 1.0);
+  range_check_inclusive(dropf, 0.0, 1.0);
   range_min_check(max_iteration, 1);
 }
 

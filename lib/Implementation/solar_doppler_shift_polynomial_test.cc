@@ -187,4 +187,32 @@ BOOST_AUTO_TEST_CASE(supplied_doppler_shift)
   REFRACTOR_CHECK_SNAPSHOT("stretched", res);
 }
 
+// Origin: F0 step 9, bug 163
+BOOST_AUTO_TEST_CASE(range_ends)
+{
+  // The poles, the sun on the horizon and an azimuth of 360 degrees
+  // (the same as 0) are valid geometry.
+  Time t = Time::parse_time("2006-09-14T12:27:22.001Z");
+  DoubleWithUnit lat(77.1828918457, units::deg);
+  DoubleWithUnit solar_zen(74.128288269, units::deg);
+  DoubleWithUnit elevation(416, units::m);
+  DefaultConstant constant;
+  for(double l : {90.0, -90.0})
+    BOOST_CHECK_NO_THROW(SolarDopplerShiftPolynomial
+                         (t, DoubleWithUnit(l, units::deg), solar_zen,
+                          DoubleWithUnit(30, units::deg), elevation, constant));
+  BOOST_CHECK_NO_THROW(SolarDopplerShiftPolynomial
+                       (t, lat, DoubleWithUnit(90, units::deg),
+                        DoubleWithUnit(30, units::deg), elevation, constant));
+  SolarDopplerShiftPolynomial p0(t, lat, solar_zen, DoubleWithUnit(0, units::deg),
+                                 elevation, constant);
+  SolarDopplerShiftPolynomial p360(t, lat, solar_zen, DoubleWithUnit(360, units::deg),
+                                   elevation, constant);
+  BOOST_CHECK_CLOSE(p360.doppler_shift(), p0.doppler_shift(), 1e-8);
+  BOOST_CHECK_THROW(SolarDopplerShiftPolynomial
+                    (t, DoubleWithUnit(std::numeric_limits<double>::quiet_NaN(), units::deg),
+                     solar_zen, DoubleWithUnit(30, units::deg), elevation, constant),
+                    Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

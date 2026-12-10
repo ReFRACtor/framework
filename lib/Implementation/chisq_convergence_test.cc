@@ -90,4 +90,17 @@ BOOST_AUTO_TEST_CASE(evaluate_quality)
   BOOST_CHECK_EQUAL((int) fs.outcome, (int) FitStatistic::CONVERGE_NOT_ALL_BAND_OK);
 }
 
+// Origin: F0 step 9, bug 163
+BOOST_AUTO_TEST_CASE(drop_factor_range)
+{
+  // A drop factor of 1 (gamma never reduced) is allowed, as a boost
+  // factor of 1 is; outside 0 to 1, or NaN, is refused.
+  BOOST_CHECK_NO_THROW(ChisqConvergence(0.001, 1.0, 10));
+  BOOST_CHECK_NO_THROW(ChisqConvergence(0.001, 0.0, 10));
+  CHECK_THROW_EXCEPTION_CONTAINS(ChisqConvergence(0.001, 1.5, 10), "1.5");
+  CHECK_THROW_EXCEPTION_CONTAINS(ChisqConvergence(0.001, -0.5, 10), "-0.5");
+  BOOST_CHECK_THROW(ChisqConvergence(0.001, std::numeric_limits<double>::quiet_NaN(), 10),
+                    Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -261,6 +261,29 @@ BOOST_AUTO_TEST_CASE(constructor_checks)
      "Unrecognized SpurrBrdfType");
 }
 
+// Origin: F0 step 9, bug 163
+BOOST_AUTO_TEST_CASE(azimuth_360)
+{
+  // An azimuth of 360 degrees is the same as 0
+  Array<double, 1> a0(azm.shape()), a360(azm.shape());
+  a0 = 0;
+  a360 = 360;
+  LRadRt r0(lidort_rt->stokes_coefficient(), config_atmosphere,
+            config_spectral_window->spectral_bound(), sza, zen, a0, pure_nadir,
+            lidort_rt->number_stokes());
+  LRadRt r360(lidort_rt->stokes_coefficient(), config_atmosphere,
+              config_spectral_window->spectral_bound(), sza, zen, a360, pure_nadir,
+              lidort_rt->number_stokes());
+  Array<double, 1> wn(1);
+  wn = 12929.94;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(r360.stokes(wn, 0), r0.stokes(wn, 0), 1e-12);
+  a360 = 360.5;
+  CHECK_THROW_EXCEPTION_CONTAINS
+    (LRadRt(lidort_rt->stokes_coefficient(), config_atmosphere,
+            config_spectral_window->spectral_bound(), sza, zen, a360, pure_nadir,
+            lidort_rt->number_stokes()), "Value:           360.5");
+}
+
 BOOST_AUTO_TEST_CASE(reflectance_first_order_serialization)
 {
   if(!have_serialize_supported())
