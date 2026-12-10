@@ -87,17 +87,24 @@ def test_array():
     assert str(param.Array(dims=1)) == "Array(dims=1)"
 
 
-# Origin: plan FT5 (A16). bug 52: param.py Array.check_type (and
-# ArrayWithUnit.check_type) test "isinstance(value.dtype, self.dtype)", a
-# numpy dtype instance against a type such as np.float64 or float, which
-# is never true, so the dtype argument refuses every array.
-@pytest.mark.xfail(strict=True, raises=param.ParamError,
-                   reason="bug 52: Array(dtype=...) refuses every "
-                   "array: isinstance(value.dtype, dtype)")
+# Origin: plan FT5 (A16). F0 step 9, bug 52: param.py Array.check_type
+# (and ArrayWithUnit.check_type) tested "isinstance(value.dtype,
+# self.dtype)", a numpy dtype instance against a type such as np.float64 or
+# float, which is never true, so the dtype argument refused every array.
 def test_array_dtype():
-    param.Array(dtype=np.float64).check_type(np.zeros(3))
-    param.ArrayWithUnit(dtype=np.float64).check_type(
-        rf.ArrayWithUnit_double_1(np.zeros(3), "m"))
+    awu = rf.ArrayWithUnit_double_1(np.zeros(3), "m")
+    for dtype in (np.float64, float, np.floating):
+        param.Array(dtype=dtype).check_type(np.zeros(3))
+        param.ArrayWithUnit(dtype=dtype).check_type(awu)
+    param.Array(dtype=np.integer).check_type(np.zeros(3, dtype=np.int32))
+    param.Array(dtype=bool).check_type(np.zeros(3, dtype=bool))
+    # and an array of another type is still refused
+    with pytest.raises(param.ParamError, match="does not match"):
+        param.Array(dtype=np.float64).check_type(np.zeros(3, dtype=int))
+    with pytest.raises(param.ParamError, match="does not match"):
+        param.Array(dtype=np.integer).check_type(np.zeros(3))
+    with pytest.raises(param.ParamError, match="does not match"):
+        param.ArrayWithUnit(dtype=np.integer).check_type(awu)
 
 
 # Origin: plan FT5 (A16)
