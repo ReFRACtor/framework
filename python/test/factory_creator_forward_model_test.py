@@ -163,14 +163,12 @@ def test_fluorescence_effect(lam):
     assert f[1] is None and f[2] is None
 
 
-# Origin: plan FT5 (A15). bug 48: forward_model.py FluorescenceEffect.create
-# raises "ParamError", which is not imported in forward_model.py (it is
-# param.ParamError), so a channel index beyond num_channels is a NameError.
-@pytest.mark.xfail(strict=True, raises=NameError,
-                   reason="bug 48: FluorescenceEffect.create uses "
-                   "ParamError, which forward_model.py does not import")
+# Origin: plan FT5 (A15). F0 step 9, bug 48: forward_model.py
+# FluorescenceEffect.create raised "ParamError", which is not imported in
+# forward_model.py (it is param.ParamError), so a channel index beyond
+# num_channels was a NameError.
 def test_fluorescence_effect_channel_out_of_range(lam):
-    with pytest.raises(param.ParamError):
+    with pytest.raises(param.ParamError, match="Channel index 5 exceeds"):
         build(creator.forward_model.FluorescenceEffect,
               coefficients=np.array([1e-3, 0.0]),
               reference_point=lam["band_reference"],

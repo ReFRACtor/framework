@@ -212,7 +212,7 @@ class FluorescenceEffect(Creator):
               chan_idx = int(chan_idx)
 
               if chan_idx >= num_channels:
-                  raise ParamError("Channel index {} exceeds number of channels {}".format(chan_idx, num_channels))
+                  raise param.ParamError("Channel index {} exceeds number of channels {}".format(chan_idx, num_channels))
 
               fluoresence[chan_idx] = rf.FluorescenceEffect(coeff, atm, stokes_coeff, lza[chan_idx], chan_idx, ref_point, cov_unit)
 
