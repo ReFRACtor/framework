@@ -185,17 +185,22 @@ def test_read_corrupt_file(tmp_path, name, content):
         read_shelve(str(tmp_path / name))
 
 
-# Origin: plan FT7, bug 94: the boost archive's "input stream error"
-# is made from errno, which is stale: a corrupt xml file that is there is
-# reported as "No such file or directory" (swig_rules/lib/serialize_function.cc,
-# serialize_read_generic)
-@pytest.mark.xfail(strict=True, reason="bug 94: a corrupt xml file is reported as 'No such file or directory'")
-def test_read_corrupt_xml_message(tmp_path):
-    f = tmp_path / "g.xml"
-    f.write_text("hello world")
+# Origin: plan FT7, bug 94: a corrupt xml file that is there was reported
+# as "input stream error-No such file or directory" (the text of a stale
+# errno), a garbage .bin as "std::bad_alloc": neither named the file
+@pytest.mark.parametrize("name,content", [("g.xml", b"hello world"),
+                                          ("g.bin", b"hello world" * 10)])
+def test_read_corrupt_file_message(tmp_path, name, content):
+    if name == "g.bin" and running_under_asan():
+        pytest.skip("under AddressSanitizer an impossible allocation ends the "
+                    "process instead of throwing std::bad_alloc")
+    f = tmp_path / name
+    f.write_bytes(content)
     with pytest.raises(RuntimeError) as e:
         read_shelve(str(f))
     assert "No such file" not in str(e.value)
+    assert f"Trouble reading file {name}" in str(e.value)
+    assert "damaged or incomplete" in str(e.value)
 
 
 # Origin: plan FT7: a copy of the fixture archive cut short. Cut anywhere

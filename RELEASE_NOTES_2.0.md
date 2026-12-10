@@ -42,6 +42,10 @@ from the plan's table when the bindings change.
 * `FmNLLSProblem` is a subclass of `NLLSProblem` in Python, as it is in C++ (its `.i` declared it with no base), so
   it has `NLLSProblem`'s functions and properties (`cost`, `residual_x`, ...) and can be pickled; pickling used to
   raise a `TypeError`.
+* Reading an archive file that isn't one, or is damaged (`serialize_read_generic`, `serialize_read_binary_generic`,
+  `read_shelve`), raises a `RuntimeError` that names the file ("Trouble reading file ..."), in place of Boost's
+  "input stream error" (followed by an unrelated system error text) or `std::bad_alloc`. A file that can't be opened
+  says "Trouble opening file ... for reading: <reason>".
 
 ## Porting refractor-muses
 

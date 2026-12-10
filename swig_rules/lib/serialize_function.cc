@@ -351,6 +351,67 @@ static void write_file(const std::string& Fname,
 }
 #endif
 
+#ifdef SWIG_HAVE_BOOST_SERIALIZATION
+//-----------------------------------------------------------------------
+/// Read an object from the file Fname with the archive IArchive.
+/// Relative names in the archive are relative to its directory, so we
+/// change to that directory while reading.
+///
+/// A file that isn't an archive of this kind, or is damaged or cut
+/// short, makes boost (or the gzip filter) throw an error that doesn't
+/// name the file: "input stream error" with the text of whatever errno
+/// was left by earlier, unrelated calls (a corrupt xml file came out as
+/// "No such file or directory"), or std::bad_alloc for a binary archive
+/// that asks for an absurd length. Throw one that names the file
+/// instead. An exception from the code of the class being loaded is
+/// passed on as it is.
+//-----------------------------------------------------------------------
+
+template<class IArchive>
+static boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
+{
+  errno = 0;
+  IstreamCompress is(Fname.c_str());
+  if(!is)
+    throw std::runtime_error("Trouble opening file " + Fname + " for reading" +
+                             (errno != 0 ? ": " +
+                              std::generic_category().message(errno) :
+                              std::string()));
+  auto fail = [&](const std::string& Why) {
+    return std::runtime_error("Trouble reading file " + Fname + ": " + Why +
+                              " (the file isn't an archive of the kind its "
+                              "name says, or it is damaged or incomplete)");
+  };
+  std::filesystem::path p(Fname);
+  std::string dir = p.parent_path().string();
+  if(dir == "")
+    dir = ".";
+  boost::shared_ptr<GenericObject> obj;
+  try {
+    errno = 0;
+    IArchive ia(is);
+    DirChange d(dir);
+    ia >> boost::serialization::make_nvp("geocal_object", obj);
+  } catch(const boost::archive::archive_exception& e) {
+    if(e.code == boost::archive::archive_exception::input_stream_error)
+      throw fail(std::string("input stream error") +
+                 (errno != 0 ? ": " + std::generic_category().message(errno) :
+                  std::string()));
+    if(e.code == boost::archive::archive_exception::invalid_signature)
+      throw fail(e.what());
+    // E.g. "unregistered class": the file is an archive, of something
+    // this program can't make
+    throw std::runtime_error("Trouble reading file " + Fname + ": " +
+                             e.what());
+  } catch(const std::ios_base::failure& e) {
+    throw fail(e.what());
+  } catch(const std::bad_alloc&) {
+    throw fail("out of memory");
+  }
+  return obj;
+}
+#endif
+
 //-----------------------------------------------------------------------
 /// Simple function that wraps around writing a boost::serialization
 /// to a xml archive. We abstract this
@@ -485,18 +546,7 @@ boost::shared_ptr<GenericObject> SWIG_MAPPER_NAMESPACE::serialize_read_generic(
     [[maybe_unused]] const std::string& Fname)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  IstreamCompress is(Fname.c_str());
-  if(!is)
-    throw std::runtime_error("Trouble opening file " + Fname);
-  boost::archive::polymorphic_xml_iarchive ia(is);
-  std::filesystem::path p(Fname);
-  std::string dir = p.parent_path().string();
-  if(dir == "")
-    dir = ".";
-  DirChange d(dir);
-  boost::shared_ptr<GenericObject> obj;
-  ia >> boost::serialization::make_nvp("geocal_object", obj);
-  return obj;
+  return read_file<boost::archive::polymorphic_xml_iarchive>(Fname);
 #else
   throw std::runtime_error(
       "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
@@ -508,18 +558,7 @@ SWIG_MAPPER_NAMESPACE::serialize_read_binary_generic(
     [[maybe_unused]] const std::string& Fname)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  IstreamCompress is(Fname.c_str());
-  if(!is)
-    throw std::runtime_error("Trouble opening file " + Fname);
-  boost::archive::polymorphic_binary_iarchive ia(is);
-  std::filesystem::path p(Fname);
-  std::string dir = p.parent_path().string();
-  if(dir == "")
-    dir = ".";
-  DirChange d(dir);
-  boost::shared_ptr<GenericObject> obj;
-  ia >> boost::serialization::make_nvp("geocal_object", obj);
-  return obj;
+  return read_file<boost::archive::polymorphic_binary_iarchive>(Fname);
 #else
   throw std::runtime_error(
       "SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
