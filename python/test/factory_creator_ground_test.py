@@ -278,17 +278,15 @@ def test_ground_piecewise(lam, cls, name, rf_cls):
     assert 0 < sv.observer_claimed_size <= 40
 
 
-# Origin: plan FT5 (A16). bug 45: ground.py GroundPiecewise.retrieved_indexes
-# raises its "grid is insufficient" ParamError only when both bisected
-# indexes are 0, which is not the case for a grid that lies wholly below
-# or above a window (the indexes are then len(grid)-1 or -1), so the
-# creator silently returns indexes of the wrong points (or none).
-@pytest.mark.xfail(strict=True,
-                   reason="bug 45: the insufficient grid check of "
-                   "GroundPiecewise.retrieved_indexes does not catch a grid "
-                   "outside the window")
-def test_ground_piecewise_grid_too_short(lam):
-    grid = rf.ArrayWithUnit_double_1(np.linspace(0.1, 0.2, 5), "micron")
+# Origin: plan FT5 (A16). F0 step 9, bug 45: ground.py
+# GroundPiecewise.retrieved_indexes raised its "grid is insufficient"
+# ParamError only when both bisected indexes were 0, which is not the case
+# for a grid that lies wholly below or above a window (the indexes are then
+# len(grid)-1 or -1), so the creator silently returned indexes of the wrong
+# points (or none).
+@pytest.mark.parametrize("lo,hi", [(0.1, 0.2), (3.0, 4.0)])
+def test_ground_piecewise_grid_too_short(lam, lo, hi):
+    grid = rf.ArrayWithUnit_double_1(np.linspace(lo, hi, 5), "micron")
     with pytest.raises(param.ParamError, match="insufficient"):
         build(creator.ground.GroundLambertianPiecewise, grid=grid,
               spec_win=lam["spec_win"], albedo=np.full(5, 0.2))

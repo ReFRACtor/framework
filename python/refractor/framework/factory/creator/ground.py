@@ -206,9 +206,11 @@ class GroundPiecewise(Creator):
                     index_beg = bisect.bisect_left(grid.value, win_val_2)
                     index_end = bisect.bisect_right(grid.value, win_val_1)-1
 
-                # If index beg and end equal zero then there are no grid points found for the window
-                # This means the input grid is insufficient
-                if(index_beg == 0 and index_end == 0):
+                # The input grid is insufficient when it lies wholly above the window
+                # (index_end is -1) or wholly below it (index_beg is past the end),
+                # or when only its first point is in the window
+                if (index_end < 0 or index_beg >= len(grid.value) or
+                    (index_beg == 0 and index_end == 0)):
                     raise param.ParamError("Input piecewise grid is insufficient to cover the microwindow range of {} to {} {}".format(win_val_1, win_val_2, grid.units))
 
                 # Extend out matches one below the bisected indexes to ensure coverage
