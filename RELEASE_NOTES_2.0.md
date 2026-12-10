@@ -54,6 +54,11 @@ from the plan's table when the bindings change.
   original, or notified observers that never registered with it), so neither can a class derived from them unless
   it writes its own copy constructor (which then decides whether the copy registers). In Python, the `cache`
   attribute of `PressureImpBase` and `TemperatureImpBase` subclasses is read-only.
+* Blitz array serialization (`blitz_array_serialize_support.h`) is one template for every rank: the typedefs
+  `blitz_double_array_1d` ... `blitz_short_array_5d` are gone, and the header no longer includes
+  `auto_derivative.h`. float, unsigned int, short and unsigned short arrays and rank 5 `AutoDerivative<double>`
+  arrays can now be serialized; a loaded array is always row-major (loading into a column-major array scrambled
+  it). The archive format is unchanged. A project adds its own element types in `fp_blitz_serialize_types.h`.
 
 ## Porting refractor-muses
 

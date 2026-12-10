@@ -1,6 +1,7 @@
 #include "golden_archive.h"
 #include "serialize_all_instances.h"
 #include "blitz_array_serialize_support.h"
+#include "auto_derivative.h"
 #include "boost_rational_serialize_support.h"
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/archive/polymorphic_binary_iarchive.hpp>

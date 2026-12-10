@@ -1,461 +1,117 @@
 #include "blitz_array_serialize_support.h"
 #include "fp_serialize_support.h"
-#include "fp_exception.h"
-#include "linear_algebra.h"
-
-using namespace FullPhysics;
 #include <boost/serialization/array.hpp>
+#include <array>
+#include <string>
+// The project's element types (FP_BLITZ_SERIALIZE_PROJECT_TYPES).
+#ifdef FP_BLITZ_SERIALIZE_PROJECT_INCLUDE
+#include FP_BLITZ_SERIALIZE_PROJECT_INCLUDE
+#endif
 
-template<class Archive, class T>
-void boost::serialization::save(Archive& ar, const blitz::Array<T, 1>& A, 
-				const unsigned UNUSED(version))
+namespace {
+//-----------------------------------------------------------------------
+// Names of the shape elements in the archive, which differ by rank (the
+// format of the one function per rank this replaced).
+//-----------------------------------------------------------------------
+
+template<int N>
+constexpr std::array<const char*, static_cast<std::size_t>(N)> shape_names()
 {
-  using boost::serialization::make_array;
-  int size = A.rows();
-  ar << FP_NVP(size);
-  if(A.size() > 0) {
-    blitz::Array<T, 1> d = to_c_order(A);
-    ar << FP_NVP2("data", make_array(d.data(), d.size()));
+  if constexpr(N == 1)
+    return {"size"};
+  else if constexpr(N == 2)
+    return {"rows", "cols"};
+  else if constexpr(N == 3)
+    return {"rows", "cols", "depth"};
+  else if constexpr(N == 4)
+    return {"shp0", "shp1", "shp2", "shp3"};
+  else {
+    static_assert(N == 5, "blitz serialization supports ranks 1 to 5");
+    return {"shp0", "shp1", "shp2", "shp3", "shp4"};
   }
 }
 
-template<typename Archive, class T>
-void boost::serialization::load(Archive& ar, blitz::Array<T, 1>& A, 
-				const unsigned UNUSED(version))
+//-----------------------------------------------------------------------
+// The archive holds the shape and then the values in row-major order.
+// Return A itself if it is already stored that way (row-major,
+// ascending, contiguous), otherwise a row-major copy. The base isn't in
+// the archive: an array with a nonzero base is written as its values
+// (a view of it with base 0).
+//-----------------------------------------------------------------------
+
+template<class T, int N>
+blitz::Array<T, N> row_major(const blitz::Array<T, N>& A)
 {
-  using boost::serialization::make_array;
-  int size;
-  ar >> FP_NVP(size);
-  A.resize(size);
-  if(A.size() > 0)
-    ar >> FP_NVP2("data", make_array(A.data(), A.size()));
+  blitz::Array<T, N> a(A);
+  a.reindexSelf(blitz::TinyVector<int, N>(0));
+  bool direct = a.isStorageContiguous();
+  for(int i = 0; i < N && direct; ++i)
+    direct = a.isRankStoredAscending(i) && a.ordering(i) == N - 1 - i;
+  if(direct)
+    return a;
+  blitz::Array<T, N> res(a.shape());
+  res = a;
+  return res;
+}
 }
 
-template<class Archive, class T>
-void boost::serialization::save(Archive& ar, const blitz::Array<T, 2>& A, 
-				const unsigned UNUSED(version))
+template<class Archive, class T, int N>
+void boost::serialization::save(Archive& ar, const blitz::Array<T, N>& A,
+                                const unsigned /* version */)
 {
-  using boost::serialization::make_array;
-  int rows = A.rows();
-  int cols = A.cols();
-  ar << FP_NVP(rows) << FP_NVP(cols);
-  if(A.size() > 0) {
-    blitz::Array<T, 2> d = to_c_order(A);
-    ar << FP_NVP2("data", make_array(d.data(), d.size()));
+  const blitz::Array<T, N> a = row_major(A);
+  constexpr auto names = shape_names<N>();
+  for(int i = 0; i < N; ++i) {
+    int extent = a.extent(i);
+    ar << FP_NVP2(names[static_cast<std::size_t>(i)], extent);
   }
+  if(a.size() > 0)
+    ar << FP_NVP2("data", boost::serialization::make_array(a.data(), a.size()));
 }
 
-template<typename Archive, class T>
-void boost::serialization::load(Archive& ar, blitz::Array<T, 2>& A, 
-				const unsigned UNUSED(version)) 
+//-----------------------------------------------------------------------
+// Read the values into a new row-major array with base 0 and make A
+// refer to it. Resizing A instead would keep A's storage order and base,
+// so loading into a column-major array scrambled the values (and for a
+// reversed target the read ran past the end of the memory). A class with
+// a column-major member gets a row-major array here and converts it in
+// its own load().
+//-----------------------------------------------------------------------
+
+template<class Archive, class T, int N>
+void boost::serialization::load(Archive& ar, blitz::Array<T, N>& A,
+                                const unsigned /* version */)
 {
-  using boost::serialization::make_array;
-  int rows, cols;
-  ar >> FP_NVP(rows) >> FP_NVP(cols);
-  A.resize(rows, cols);
-  if(A.size() > 0)
-    ar >> FP_NVP2("data", make_array(A.data(), A.size()));
+  constexpr auto names = shape_names<N>();
+  blitz::TinyVector<int, N> shape;
+  for(int i = 0; i < N; ++i)
+    ar >> FP_NVP2(names[static_cast<std::size_t>(i)],
+                  shape(static_cast<unsigned>(i)));
+  blitz::Array<T, N> res(shape);
+  if(res.size() > 0)
+    ar >> FP_NVP2("data",
+                  boost::serialization::make_array(res.data(), res.size()));
+  A.reference(res);
 }
 
-template<class Archive, class T>
-void boost::serialization::save(Archive& ar, const blitz::Array<T, 3>& A, 
-			      const unsigned UNUSED(version)) 
-{
-  using boost::serialization::make_array;
-  int rows = A.rows();
-  int cols = A.cols();
-  int depth = A.depth();
-  ar << FP_NVP(rows) << FP_NVP(cols) << FP_NVP(depth);
-  if(A.size() > 0) {
-    blitz::Array<T, 3> d = to_c_order(A);
-    ar << FP_NVP2("data", make_array(d.data(), d.size()));
-  }
-}
+#define FP_BLITZ_SERIALIZE_INSTANTIATE(T, N)                                   \
+  template void boost::serialization::save(                                    \
+      boost::archive::polymorphic_oarchive& ar, const blitz::Array<T, N>& A,   \
+      const unsigned version);                                                 \
+  template void boost::serialization::load(                                    \
+      boost::archive::polymorphic_iarchive& ar, blitz::Array<T, N>& A,         \
+      const unsigned version);
+// Ranks 1 to R, for R = 2 or 5 (FP_BLITZ_SERIALIZE_TYPES).
+#define FP_BLITZ_SERIALIZE_INSTANTIATE_2(T)                                    \
+  FP_BLITZ_SERIALIZE_INSTANTIATE(T, 1)                                         \
+  FP_BLITZ_SERIALIZE_INSTANTIATE(T, 2)
+#define FP_BLITZ_SERIALIZE_INSTANTIATE_5(T)                                    \
+  FP_BLITZ_SERIALIZE_INSTANTIATE_2(T)                                          \
+  FP_BLITZ_SERIALIZE_INSTANTIATE(T, 3)                                         \
+  FP_BLITZ_SERIALIZE_INSTANTIATE(T, 4)                                         \
+  FP_BLITZ_SERIALIZE_INSTANTIATE(T, 5)
+#define FP_BLITZ_SERIALIZE_INSTANTIATE_TYPE(T, R)                              \
+  FP_BLITZ_SERIALIZE_INSTANTIATE_##R(T)
 
-template<typename Archive, class T>
-void boost::serialization::load(Archive& ar, blitz::Array<T, 3>& A, 
-				const unsigned UNUSED(version)) 
-{
-  using boost::serialization::make_array;
-  int rows, cols, depth;
-  ar >> FP_NVP(rows) >> FP_NVP(cols) >> FP_NVP(depth);
-  A.resize(rows, cols, depth);
-  if(A.size() > 0)
-    ar >> FP_NVP2("data", make_array(A.data(), A.size()));
-}
-
-template<class Archive, class T>
-void boost::serialization::save(Archive& ar, const blitz::Array<T, 4>& A, 
-			      const unsigned UNUSED(version)) 
-{
-  using boost::serialization::make_array;
-  int shp0 = A.shape()(0);
-  int shp1 = A.shape()(1);
-  int shp2 = A.shape()(2);
-  int shp3 = A.shape()(3);
-  ar << FP_NVP(shp0) << FP_NVP(shp1) << FP_NVP(shp2)
-     << FP_NVP(shp3);
-  if(A.size() > 0) {
-    blitz::Array<T, 4> d = to_c_order(A);
-    ar << FP_NVP2("data", make_array(d.data(), d.size()));
-  }
-}
-
-template<typename Archive, class T>
-void boost::serialization::load(Archive& ar, blitz::Array<T, 4>& A, 
-				const unsigned UNUSED(version)) 
-{
-  using boost::serialization::make_array;
-  blitz::TinyVector<int, 4> shp;
-  ar >> FP_NVP2("shp0", shp(0)) 
-     >> FP_NVP2("shp1", shp(1)) 
-     >> FP_NVP2("shp2", shp(2)) 
-     >> FP_NVP2("shp3", shp(3));
-  A.resize(shp);
-  if(A.size() > 0)
-    ar >> FP_NVP2("data", make_array(A.data(), A.size()));
-}
-
-template<class Archive, class T>
-void boost::serialization::save(Archive& ar, const blitz::Array<T, 5>& A, 
-			      const unsigned UNUSED(version)) 
-{
-  using boost::serialization::make_array;
-  int shp0 = A.shape()(0);
-  int shp1 = A.shape()(1);
-  int shp2 = A.shape()(2);
-  int shp3 = A.shape()(3);
-  int shp4 = A.shape()(4);
-  ar << FP_NVP(shp0) << FP_NVP(shp1) << FP_NVP(shp2)
-     << FP_NVP(shp3) << FP_NVP(shp4);
-  if(A.size() > 0) {
-    blitz::Array<T, 5> d = to_c_order(A);
-    ar << FP_NVP2("data", make_array(d.data(), d.size()));
-  }
-}
-
-template<typename Archive, class T>
-void boost::serialization::load(Archive& ar, blitz::Array<T, 5>& A, 
-				const unsigned UNUSED(version)) 
-{
-  using boost::serialization::make_array;
-  blitz::TinyVector<int, 5> shp;
-  ar >> FP_NVP2("shp0", shp(0)) 
-     >> FP_NVP2("shp1", shp(1)) 
-     >> FP_NVP2("shp2", shp(2)) 
-     >> FP_NVP2("shp3", shp(3))
-     >> FP_NVP2("shp4", shp(4));
-  A.resize(shp);
-  if(A.size() > 0)
-    ar >> FP_NVP2("data", make_array(A.data(), A.size()));
-}
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<double, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<double, 1>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<double, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<double, 2>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<double, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<double, 3>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<double, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<double, 4>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<double, 5>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<double, 5>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<char, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<char, 1>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<char, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<char, 2>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<char, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<char, 3>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<char, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<char, 4>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<char, 5>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<char, 5>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<FullPhysics::AutoDerivative<double>, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<FullPhysics::AutoDerivative<double>, 1>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<FullPhysics::AutoDerivative<double>, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<FullPhysics::AutoDerivative<double>, 2>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<FullPhysics::AutoDerivative<double>, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<FullPhysics::AutoDerivative<double>, 3>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<FullPhysics::AutoDerivative<double>, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<FullPhysics::AutoDerivative<double>, 4>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<FullPhysics::AutoDerivative<double>, 5>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<FullPhysics::AutoDerivative<double>, 5>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<float, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<float, 1>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<float, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<float, 2>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<float, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<float, 3>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<float, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<float, 4>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<float, 5>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<float, 5>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<std::string, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<std::string, 1>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<std::string, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<std::string, 2>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<int, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<int, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<int, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<int, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<int, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<int, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<int, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<int, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<int, 5>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<int, 5>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<bool, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<bool, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<bool, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<bool, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<bool, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<bool, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<bool, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<bool, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<bool, 5>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<bool, 5>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<unsigned int, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<unsigned int, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<unsigned int, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<unsigned int, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<unsigned int, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<unsigned int, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<unsigned int, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<unsigned int, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<unsigned int, 5>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<unsigned int, 5>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<short int, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<short int, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<short int, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<short int, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<short int, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<short int, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<short int, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<short int, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<short int, 5>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<short int, 5>& A, 
-					 const unsigned version);
-
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<unsigned short int, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<unsigned short int, 1>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<unsigned short int, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<unsigned short int, 2>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<unsigned short int, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<unsigned short int, 3>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<unsigned short int, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<unsigned short int, 4>& A, 
-					 const unsigned version);
-template void boost::serialization::load(polymorphic_iarchive& ar, 
-					 blitz::Array<unsigned short int, 5>& A, 
-					 const unsigned version);
-template void boost::serialization::save(polymorphic_oarchive& ar, 
-					 const blitz::Array<unsigned short int, 5>& A, 
-					 const unsigned version);
-
+FP_BLITZ_SERIALIZE_TYPES(FP_BLITZ_SERIALIZE_INSTANTIATE_TYPE)
+FP_BLITZ_SERIALIZE_PROJECT_TYPES(FP_BLITZ_SERIALIZE_INSTANTIATE_TYPE)

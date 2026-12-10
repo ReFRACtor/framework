@@ -1,123 +1,89 @@
-#ifndef BLITZ_ARRAY_SERIALIZE_SUPPORT_H
-#define BLITZ_ARRAY_SERIALIZE_SUPPORT_H
+#pragma once
 #include <blitz/array.h>
-#include "auto_derivative.h"
 
-// This contains various support routines for *implementing* the boost
-// serialization (as opposed to *using*  the serialization)
+// Boost serialization of blitz::Array<T, N>, for *implementing* the
+// serialization of classes with blitz arrays (as opposed to *using* the
+// serialization).
 #include "fp_config.h"
-// This adds serialization of blitz::Array.
-
-// We can extend the size and types supported as needed.
 #include <boost/serialization/split_free.hpp>
-namespace boost {
-  namespace serialization {
-    template<class Archive, class T>
-    void save(Archive& ar, const blitz::Array<T, 1>& A, 
-	      const unsigned version);
-    template<typename Archive, class T>
-    void load(Archive& ar, blitz::Array<T, 1>& A, 
-	      const unsigned version);
-    template<class Archive, class T>
-    void save(Archive& ar, const blitz::Array<T, 2>& A, 
-	      const unsigned version);
-    template<typename Archive, class T>
-    void load(Archive& ar, blitz::Array<T, 2>& A, 
-	      const unsigned version);
-    template<class Archive, class T>
-    void save(Archive& ar, const blitz::Array<T, 3>& A, 
-	      const unsigned version);
-    template<typename Archive, class T>
-    void load(Archive& ar, blitz::Array<T, 3>& A, 
-	      const unsigned version);
-    template<class Archive, class T>
-    void save(Archive& ar, const blitz::Array<T, 4>& A, 
-	      const unsigned version);
-    template<typename Archive, class T>
-    void load(Archive& ar, blitz::Array<T, 4>& A, 
-	      const unsigned version);
-    template<class Archive, class T>
-    void save(Archive& ar, const blitz::Array<T, 5>& A, 
-	      const unsigned version);
-    template<typename Archive, class T>
-    void load(Archive& ar, blitz::Array<T, 5>& A, 
-	      const unsigned version);
-  }
-}
-typedef blitz::Array<double, 1> blitz_double_array_1d;
-typedef blitz::Array<double, 2> blitz_double_array_2d;
-typedef blitz::Array<double, 3> blitz_double_array_3d;
-typedef blitz::Array<double, 4> blitz_double_array_4d;
-typedef blitz::Array<double, 5> blitz_double_array_5d;
-typedef blitz::Array<char, 1> blitz_char_array_1d;
-typedef blitz::Array<char, 2> blitz_char_array_2d;
-typedef blitz::Array<char, 3> blitz_char_array_3d;
-typedef blitz::Array<char, 4> blitz_char_array_4d;
-typedef blitz::Array<char, 5> blitz_char_array_5d;
-typedef blitz::Array<FullPhysics::AutoDerivative<double>, 1> blitz_auto_derivative_array_1d;
-typedef blitz::Array<FullPhysics::AutoDerivative<double>, 2> blitz_auto_derivative_array_2d;
-typedef blitz::Array<FullPhysics::AutoDerivative<double>, 3> blitz_auto_derivative_array_3d;
-typedef blitz::Array<FullPhysics::AutoDerivative<double>, 4> blitz_auto_derivative_array_4d;
-typedef blitz::Array<FullPhysics::AutoDerivative<double>, 15> blitz_auto_derivative_array_5d;
-typedef blitz::Array<float, 1> blitz_float_array_1d;
-typedef blitz::Array<float, 2> blitz_float_array_2d;
-typedef blitz::Array<float, 3> blitz_float_array_3d;
-typedef blitz::Array<float, 4> blitz_float_array_4d;
-typedef blitz::Array<float, 5> blitz_float_array_5d;
-typedef blitz::Array<int, 1> blitz_int_array_1d;
-typedef blitz::Array<int, 2> blitz_int_array_2d;
-typedef blitz::Array<int, 3> blitz_int_array_3d;
-typedef blitz::Array<int, 4> blitz_int_array_4d;
-typedef blitz::Array<int, 5> blitz_int_array_5d;
-typedef blitz::Array<bool, 1> blitz_bool_array_1d;
-typedef blitz::Array<bool, 2> blitz_bool_array_2d;
-typedef blitz::Array<bool, 3> blitz_bool_array_3d;
-typedef blitz::Array<bool, 4> blitz_bool_array_4d;
-typedef blitz::Array<bool, 5> blitz_bool_array_5d;
-typedef blitz::Array<unsigned int, 1> blitz_uint_array_1d;
-typedef blitz::Array<unsigned int, 2> blitz_uint_array_2d;
-typedef blitz::Array<unsigned int, 3> blitz_uint_array_3d;
-typedef blitz::Array<unsigned int, 4> blitz_uint_array_4d;
-typedef blitz::Array<unsigned int, 5> blitz_uint_array_5d;
-typedef blitz::Array<unsigned short int, 1> blitz_ushort_array_1d;
-typedef blitz::Array<unsigned short int, 2> blitz_ushort_array_2d;
-typedef blitz::Array<unsigned short int, 3> blitz_ushort_array_3d;
-typedef blitz::Array<unsigned short int, 4> blitz_ushort_array_4d;
-typedef blitz::Array<unsigned short int, 5> blitz_ushort_array_5d;
-typedef blitz::Array<short int, 1> blitz_short_array_1d;
-typedef blitz::Array<short int, 2> blitz_short_array_2d;
-typedef blitz::Array<short int, 3> blitz_short_array_3d;
-typedef blitz::Array<short int, 4> blitz_short_array_4d;
-typedef blitz::Array<short int, 5> blitz_short_array_5d;
-typedef blitz::Array<std::string, 1> blitz_string_array_1d;
-typedef blitz::Array<std::string, 2> blitz_string_array_2d;
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_double_array_1d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_double_array_2d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_double_array_3d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_double_array_4d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_double_array_5d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_char_array_1d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_char_array_2d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_char_array_3d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_char_array_4d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_char_array_5d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_auto_derivative_array_1d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_auto_derivative_array_2d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_auto_derivative_array_3d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_auto_derivative_array_4d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_auto_derivative_array_5d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_string_array_1d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_string_array_2d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_int_array_1d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_int_array_2d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_int_array_3d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_int_array_4d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_int_array_5d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_bool_array_1d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_bool_array_2d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_bool_array_3d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_bool_array_4d);
-BOOST_SERIALIZATION_SPLIT_FREE(blitz_bool_array_5d);
+#include <string>
 
+//-----------------------------------------------------------------------
+/// The element types blitz::Array serialization supports, each with the
+/// highest rank supported (ranks 1 to that). X(T, R) for each; R is 2 or
+/// 5. blitz_array_serialize_support.cc instantiates save and load for
+/// these, and serialize() below rejects anything else at compile time
+/// (instead of a link error). To support another type of the standard
+/// library or the language, add it here.
+///
+/// The project's own element types (a class, e.g. an AutoDerivative)
+/// aren't listed here, so this file stays the same in every project.
+/// They are in the project's fp_blitz_serialize_types.h, if it has one,
+/// which defines FP_BLITZ_SERIALIZE_PROJECT_TYPES(X) the same way
+/// (declaring the classes is enough there) and
+/// FP_BLITZ_SERIALIZE_PROJECT_INCLUDE, the header that defines them, for
+/// blitz_array_serialize_support.cc. A class element is written element
+/// by element with its own serialize(), as std::string is.
+//-----------------------------------------------------------------------
 
+#define FP_BLITZ_SERIALIZE_TYPES(X)                                            \
+  X(double, 5)                                                                 \
+  X(float, 5)                                                                  \
+  X(int, 5)                                                                    \
+  X(unsigned int, 5)                                                           \
+  X(short int, 5)                                                              \
+  X(unsigned short int, 5)                                                     \
+  X(bool, 5)                                                                   \
+  X(char, 5)                                                                   \
+  X(std::string, 2)
+
+#if __has_include("fp_blitz_serialize_types.h")
+#include "fp_blitz_serialize_types.h"
 #endif
+#ifndef FP_BLITZ_SERIALIZE_PROJECT_TYPES
+#define FP_BLITZ_SERIALIZE_PROJECT_TYPES(X)
+#endif
+
+namespace FullPhysics::detail {
+template<class T> inline constexpr int blitz_serialize_max_rank = 0;
+#define FP_BLITZ_SERIALIZE_MAX_RANK(T, R)                                      \
+  template<> inline constexpr int blitz_serialize_max_rank<T> = R;
+FP_BLITZ_SERIALIZE_TYPES(FP_BLITZ_SERIALIZE_MAX_RANK)
+FP_BLITZ_SERIALIZE_PROJECT_TYPES(FP_BLITZ_SERIALIZE_MAX_RANK)
+#undef FP_BLITZ_SERIALIZE_MAX_RANK
+}
+
+namespace boost::serialization {
+//-----------------------------------------------------------------------
+/// Save and load a blitz::Array. The archive has the shape and the
+/// values in row-major order: any storage order, stride or direction is
+/// written that way, and a loaded array is always row-major with base 0.
+/// The base isn't recorded: an array with a nonzero base is written as
+/// its values and reads back with base 0. Defined in
+/// blitz_array_serialize_support.cc for the element types and ranks in
+/// FP_BLITZ_SERIALIZE_TYPES and FP_BLITZ_SERIALIZE_PROJECT_TYPES.
+///
+/// A class with a column-major (Fortran order) member converts it in its
+/// own load(): the loaded array is row-major.
+//-----------------------------------------------------------------------
+
+template<class Archive, class T, int N>
+void save(Archive& ar, const blitz::Array<T, N>& A, const unsigned version);
+template<class Archive, class T, int N>
+void load(Archive& ar, blitz::Array<T, N>& A, const unsigned version);
+
+// What BOOST_SERIALIZATION_SPLIT_FREE does, for every T and N at once
+// (the macro can't take a type with a comma in it, which is why there
+// used to be a typedef and a macro line for each type and rank).
+template<class Archive, class T, int N>
+void serialize(Archive& ar, blitz::Array<T, N>& A, const unsigned version)
+{
+  static_assert(N >= 1 && N <= FullPhysics::detail::blitz_serialize_max_rank<T>,
+                "blitz::Array serialization: this element type and rank "
+                "aren't in FP_BLITZ_SERIALIZE_TYPES "
+                "(blitz_array_serialize_support.h) or "
+                "FP_BLITZ_SERIALIZE_PROJECT_TYPES "
+                "(fp_blitz_serialize_types.h)");
+  split_free(ar, A, version);
+}
+}

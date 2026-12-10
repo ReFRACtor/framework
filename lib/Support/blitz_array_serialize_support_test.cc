@@ -6,6 +6,7 @@
 // them for polymorphic_oarchive and polymorphic_iarchive only).
 #include "unit_test_support.h"
 #include "blitz_array_serialize_support.h"
+#include "auto_derivative.h"
 #include "boost_rational_serialize_support.h"
 // Origin: F0 step 9, bug 178: a second inclusion checks the include
 // guard (it tested one macro and defined another, so this redefined the
@@ -72,9 +73,7 @@ template<class T> void check_type()
 }
 
 // Every element type and rank blitz_array_serialize_support.h declares
-// serializable (BOOST_SERIALIZATION_SPLIT_FREE). float, unsigned int,
-// short and unsigned short are instantiated in the .cc but not declared
-// split in the header, so they don't compile here and aren't tested.
+// serializable (the others are in more_element_types).
 BOOST_AUTO_TEST_CASE(every_type_and_rank)
 {
   check_type<double>();
@@ -158,6 +157,95 @@ BOOST_AUTO_TEST_CASE(rational_optional_array)
 
   boost::array<double, 7> a = {{1, 2, 3, 4, 5, 6, 7}};
   BOOST_CHECK(round_trip(a) == a);
+}
+
+namespace {
+// Write A and read it into Res, which keeps whatever storage and shape it
+// had before the read.
+template<class T, int N> void save_load(const Array<T, N>& A, Array<T, N>& Res)
+{
+  std::ostringstream os;
+  {
+    boost::archive::polymorphic_text_oarchive oa(os);
+    boost::archive::polymorphic_oarchive& poa = oa;
+    poa << boost::serialization::make_nvp("v", A);
+  }
+  std::istringstream is(os.str());
+  boost::archive::polymorphic_text_iarchive ia(is);
+  boost::archive::polymorphic_iarchive& pia = ia;
+  pia >> boost::serialization::make_nvp("v", Res);
+}
+}
+
+// Origin: F0 step 9, bug 187: loading into a column-major (or reversed)
+// array kept its storage order and read the values in memory order, so
+// they came back scrambled. A loaded array is now always a new row-major
+// array with base 0.
+BOOST_AUTO_TEST_CASE(load_into_existing_storage)
+{
+  Array<double, 2> a(2, 3);
+  a = 0, 1, 2,
+      10, 11, 12;
+  Array<double, 2> cm(1, 1, ColumnMajorArray<2>());
+  save_load(a, cm);
+  BOOST_CHECK_MATRIX_CLOSE(cm, a);
+  Array<int, 3> a3(2, 3, 4);
+  for(int i = 0; i < 2; ++i)
+    for(int j = 0; j < 3; ++j)
+      for(int k = 0; k < 4; ++k)
+        a3(i, j, k) = 100 * i + 10 * j + k;
+  Array<int, 3> cm3(2, 3, 4, ColumnMajorArray<3>());
+  save_load(a3, cm3);
+  BOOST_CHECK(all(cm3 == a3));
+  Array<double, 1> v(3);
+  v = 1, 2, 3;
+  Array<double, 1> rev_target(3);
+  rev_target = 0;
+  rev_target.reverseSelf(0);
+  save_load(v, rev_target);
+  BOOST_CHECK_MATRIX_CLOSE(rev_target, v);
+  // A reversed array is written in its logical order
+  Array<double, 1> r;
+  save_load(Array<double, 1>(v.reverse(0)), r);
+  BOOST_CHECK_EQUAL(r(0), 3);
+  BOOST_CHECK_EQUAL(r(2), 1);
+}
+
+// Origin: F0 step 9, bug 187: float, unsigned int, short and unsigned
+// short arrays had instantiations but no serialize() (no
+// BOOST_SERIALIZATION_SPLIT_FREE line), so they didn't compile as members
+BOOST_AUTO_TEST_CASE(more_element_types)
+{
+  check_type<float>();
+  check_type<unsigned int>();
+  check_type<short int>();
+  check_type<unsigned short int>();
+}
+
+// Origin: F0 step 9, bug 177: the typedef for rank 5 AutoDerivative arrays
+// said rank 15, so a rank 5 one had no serialize()
+BOOST_AUTO_TEST_CASE(auto_derivative_every_rank)
+{
+  auto ad = [](int k) { return AutoDerivative<double>(k + 0.5, k % 2, 2); };
+  auto check = [](const auto& a, const auto& r) {
+    BOOST_REQUIRE(all(r.shape() == a.shape()));
+    auto i = a.begin();
+    auto j = r.begin();
+    for(; i != a.end(); ++i, ++j) {
+      BOOST_CHECK_EQUAL(j->value(), i->value());
+      BOOST_CHECK_MATRIX_CLOSE(j->gradient(), i->gradient());
+    }
+  };
+  Array<AutoDerivative<double>, 3> a3(2, 1, 2);
+  Array<AutoDerivative<double>, 4> a4(2, 1, 2, 1);
+  Array<AutoDerivative<double>, 5> a5(1, 2, 1, 2, 2);
+  int k = 0;
+  for(auto& x : a3) x = ad(k++);
+  for(auto& x : a4) x = ad(k++);
+  for(auto& x : a5) x = ad(k++);
+  check(a3, round_trip(a3));
+  check(a4, round_trip(a4));
+  check(a5, round_trip(a5));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
