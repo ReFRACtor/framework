@@ -186,6 +186,8 @@ undecided, yes, no, not applicable.
 | 174 | The `LegacyConnorSolver` creator's solve wrapper (`creator/retrieval.py:340-341`) calls `orig_solve_func()` with no arguments when given three, which the C++ `solve` refuses; the no-argument branch passes the creator's values: inverted or dropped arguments (the right call form is the sub-agent's guess) | strict xfail `factory_creator_retrieval_test.py::test_legacy_connor_solver_solve_wrapper_passes_given_arguments` | FT9 step 5, 2026-12-08 (a sonnet sub-agent) | open (F0 step 9; Heritage) | | undecided |
 | 175 | `lib/Lua/lua_callback.i:39` calls `inspect.getargspec`, removed in Python 3.11: a Lua callback defined in Python fails in every Lua build (the fix is `getfullargspec`) | `lua_test.py::test_callback` fails in the `debug-lua` build | F0 step 2, 2026-12-08 (an opus sub-agent; the line checked by the lead) | open (F0 step 9) | | undecided |
 | 176 | `lua_test.py::test_config` gets a surface pressure of 102911.6 where it expects 96716.6249: a stale expected value or a change in the Lua configuration, not yet looked at | `lua_test.py::test_config` fails in the `debug-lua` build | F0 step 2, 2026-12-08 (an opus sub-agent) | open (F0 step 9a, triage) | | undecided |
+| 177 | `lib/Support/blitz_array_serialize_support.h:62` typedefs `blitz_auto_derivative_array_5d` as `Array<AutoDerivative<double>, 15>`, so line 109's `BOOST_SERIALIZATION_SPLIT_FREE` registers rank 15 and a rank 5 `AutoDerivative` array has no serialization (latent: nothing serializes one today) | none (a compile check would be a golden `member/` entry of rank 5) | F0 step 6, 2026-12-09 (the golden archive sub-agent; read again by the lead) | open (F0 step 9) | | yes (small) |
+| 178 | `lib/Support/boost_rational_serialize_support.h`: the include guard tests `BOOST_RATIONAL_SERIALIZE_SUPPORT_H` but defines `BOOST_RATIOANL_SERIALIZE_SUPPORT_H`, so the header isn't guarded (latent: a second inclusion in one translation unit redefines its templates) | none | F0 step 6, 2026-12-09 (the golden archive sub-agent; read again by the lead) | open (F0 step 9) | | yes (small) |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -1648,3 +1650,21 @@ expire regularly, so the exposed one has already lapsed).
   `hardrest` neither (+2.2% on the unit suites). Release note updated.
 - Open for the maintainer: `_FORTIFY_SOURCE=2` in Release (conda means it to be there; `-fhardened`'s cost includes
   it, so alone it costs less). Not measured on its own.
+
+## 2026-12-09: environments to the supplement's rebuilt RT packages
+
+The supplement's channel (`0417036`, 2026-12-09: the recipes' `libgcc-ng` dependencies dropped) replaced every
+package build framework's locks named: lidort 3.8 `_4` → `_5`, lidort-twostream 2.4.1 `_3` → `_4`, vlidort 2.8.3
+`_1` → `_2`, luabind 0.92 `_0` → `_1` (the old files are gone, so the locks couldn't be installed from scratch).
+Done as `env_update_third_party_checks.md` says, with conda-forge's `exclude-newer` kept at 2026-11-29:
+- old locks and `pixi list` of each environment kept in `../framework-build/env_update_2026-12-09/`;
+- `update-env PIXI_LOCKED=no` for Debug (`env/linux`), the Lua variant and `env/minimums`: **only those
+  packages changed** (`pixi list` diffs); the locks differ in them and their dependency lists only;
+- the recipes build the RT libraries from framework's `v1.12.0` tag, whose `thirdparty/` LIDORT, VLIDORT and
+  2stream differ from `develop_2_0`'s by about 990 lines (24 files: new BRDF kernels, the linearized setups),
+  though the exported symbols are the same. framework's builds build the three from `thirdparty/`
+  (`BUILD_THIRDPARTY_RT=yes`), so the packages reach no test today; the trial with the packages
+  (`BUILD_THIRDPARTY_RT=no`) is queued;
+- Debug built and tested: every C++ and python test passes. `env/linux/pixi.lock` updated; the Lua and minimums
+  locks follow their builds' test runs.
+- The supplement now also has `muses-oss-1.05` `_3` without python, which unblocks F0 step 2a (the OSS variant).
