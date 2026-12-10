@@ -173,13 +173,15 @@ BOOST_AUTO_TEST_CASE(aerosol_object_needed)
     boost::shared_ptr<AerosolOptical> no_aerosol;
     CHECK_THROW_EXCEPTION_CONTAINS(OpticalPropertiesPca p(packed_data, test_wn, no_aerosol, wrt->number_gas_particles(), naer),
                                    "Number of aerosols is non zero but aerosol object is null");
-    // The Jacobian has a column for each packed property too
+    // The Jacobian has a column for each packed property too. Such packed
+    // data can't be made: ArrayAd's constructor refuses a Jacobian whose
+    // first extents aren't the value's (F0 step 9, bug 17), before
+    // OpticalPropertiesPca's own check of it is reached
     {
         Array<double, 3> bad_jac(packed_data.rows(), packed_data.cols() - 1, 2);
         bad_jac = 0.0;
-        ArrayAd<double, 2> bad(packed_data.value().copy(), bad_jac);
-        CHECK_THROW_EXCEPTION_CONTAINS(OpticalPropertiesPca p(bad, test_wn, aerosol, wrt->number_gas_particles(), naer),
-                                       "Packed properties jacobian size is incorrect with " + std::to_string(naer + 1) + " variables. Expected " + std::to_string(naer + 2) + " variables.");
+        CHECK_THROW_EXCEPTION_CONTAINS((ArrayAd<double, 2>(packed_data.value().copy(), bad_jac)),
+                                       "Jacobian of shape");
     }
 }
 
