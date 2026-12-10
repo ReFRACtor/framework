@@ -1562,7 +1562,7 @@ expire regularly, so the exposed one has already lapsed).
 **Step 3, C++23** (2026-12-09):
 - **Numerical baseline** `script/numerical_baseline.py`: radiances, Jacobians and wavenumbers of each of the 8
   configuration fixtures, recorded in Release (C++14) in `../framework-build/numerical_baseline/release-cxx14`
-  (reduced ABSCO tables). A second run of the same build: difference 0. **The C++23 build: difference 0** (bit
+  (the full ABSCO tables, `setup_fp_env.sh`'s `abscodir`; "reduced" here before 2026-12-09 was wrong). A second run of the same build: difference 0. **The C++23 build: difference 0** (bit
   identical). Release took 491 s for the 8.
 - **The switch**: `CMAKE_CXX_STANDARD 23`, extensions off, the global `-Wno-deprecated-declarations` removed (no
   warning without it: Release 0 warnings, Debug the same 10,394 as the C++14 builds, all `-Wextra` kinds for F1).
@@ -1623,3 +1623,28 @@ expire regularly, so the exposed one has already lapsed).
   known failures (bugs 175, 176, the smoke test's list).
 - Release note: CMake 3.27, the warnings and `REFRACTOR_WERROR`, `_GLIBCXX_ASSERTIONS` in Debug.
 
+
+## 2026-12-09: F0 step 4a, the hardening flags measured
+
+- Four Release builds by `script/flag_cost/configure_builds.sh` (`../framework-build/{build,pixi-env}-release-<name>`),
+  flags on C and C++ only (the Fortran unchanged): `base` (`-O3 -DNDEBUG` after conda's `CXXFLAGS`, which have
+  `-fstack-protector-strong`; no `_FORTIFY_SOURCE`, see step 4), `assert` (`-D_GLIBCXX_ASSERTIONS`), `hardened`
+  (`-fhardened`) and `hardrest` (`-ftrivial-auto-var-init=zero -fstack-clash-protection -fcf-protection=full`).
+  All four build without new warnings (the counts differ only in repeats of the same Blitz and Boost header sites)
+  and pass every test; no assertion fired.
+- Measured by `script/flag_cost/measure.py`, round robin with the order rotating, load about 1.5 before each run.
+  Medians against `base` (fewer rounds than the plan's 10: the spread was already small):
+
+  | workload | rounds | base | assert | hardened | hardrest |
+  |---|---|---|---|---|---|
+  | C++ unit suites, serial | 3 | 480.7 s (sd 0.3%) | −0.60% | +1.07% | +2.19% |
+  | timing tests (4 cases, not bug 5's) | 5 | 17.0 s (sd 0.7%) | +0.76% | +1.59% | +1.59% |
+  | 2 configuration fixtures, radiances and Jacobians | 5 | 85.3 s (sd 0.6%) | −0.83% | +0.71% | −0.22% |
+
+  The fixtures matched the C++14 numerical baseline exactly (largest relative difference 0) in every run of every
+  build. The variant runs' spread reached 5% in two cells (single slow runs).
+- **Decided by the plan's rule:** `_GLIBCXX_ASSERTIONS` in every build type (within the noise; geocal +0.3%), as the
+  cache option `REFRACTOR_GLIBCXX_ASSERTIONS` (on); `-fhardened` not taken (+0.7 to +1.6%, geocal 1 to 1.5%),
+  `hardrest` neither (+2.2% on the unit suites). Release note updated.
+- Open for the maintainer: `_FORTIFY_SOURCE=2` in Release (conda means it to be there; `-fhardened`'s cost includes
+  it, so alone it costs less). Not measured on its own.

@@ -52,8 +52,12 @@ if(CMAKE_CXX_FLAGS MATCHES "(^| )-O[1-3s]( |$)")
 endif()
 
 # libstdc++'s checks of preconditions (operator[] in range, front() of a
-# non-empty container, ...) in a debug build.
-add_compile_definitions($<$<AND:$<CONFIG:Debug>,$<COMPILE_LANGUAGE:CXX>>:_GLIBCXX_ASSERTIONS>)
+# non-empty container, ...), in every build type: measured in Release
+# their cost is within the run-to-run noise.
+option(REFRACTOR_GLIBCXX_ASSERTIONS "Compile framework's C++ with libstdc++'s precondition checks (_GLIBCXX_ASSERTIONS)" ON)
+if(REFRACTOR_GLIBCXX_ASSERTIONS)
+  add_compile_definitions($<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX_ASSERTIONS>)
+endif()
 
 # Warnings for framework's own C++ (the library and test_all, not the SWIG
 # wrapper or the third party code), in every build type: before 2.0 they

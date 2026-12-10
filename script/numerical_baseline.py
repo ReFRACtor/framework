@@ -8,7 +8,7 @@ standard, the compiler flags or the bindings that moves the numbers is seen: the
 golden archives see what is serialized, this sees what is computed.
 
   numerical_baseline.py record <dir>         write <dir>/<fixture>.npz
-  numerical_baseline.py compare <dir> [--rtol R]
+  numerical_baseline.py compare <dir> [--rtol R] [--only FIXTURE ...]
                                              compare with <dir>, report the largest
                                              relative difference per fixture and
                                              channel; exit 1 if any exceeds R
@@ -45,8 +45,12 @@ def compute(fname):
     return out
 
 
+ONLY = []
+
+
 def fixtures():
-    return sorted(glob.glob(os.path.join(FIXTURES, "*.bin.gz")))
+    return sorted(f for f in glob.glob(os.path.join(FIXTURES, "*.bin.gz"))
+                  if not ONLY or name(f) in ONLY)
 
 
 def name(fname):
@@ -91,7 +95,10 @@ def main():
     p.add_argument("action", choices=["record", "compare"])
     p.add_argument("dir")
     p.add_argument("--rtol", type=float, default=1e-12)
+    p.add_argument("--only", action="append", default=[], metavar="FIXTURE",
+                   help="only this fixture (e.g. lambertian_example_config); repeatable")
     a = p.parse_args()
+    ONLY.extend(a.only)
     if a.action == "record":
         record(a.dir)
         return 0
