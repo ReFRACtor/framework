@@ -5,6 +5,8 @@
 // (fp_serialize_support.h includes it too) checks its include guard
 #include "fp_serialize_support.h"
 #include "serialize_shared_ptr.h"
+#include "serialize_function.h"
+#include <filesystem>
 
 using namespace FullPhysics;
 
@@ -34,6 +36,61 @@ BOOST_AUTO_TEST_CASE(keys_in_order)
   m.set_generic("b", g);
   std::vector<std::string> expect = {"a", "b", "c"};
   BOOST_CHECK(m.keys() == expect);
+}
+
+// Origin: F0 step 9, bug 93: /dev/full accepts open and fails every write
+// with "No space left on device". Every write must throw, naming the
+// file: a small archive (written only when the file is closed) and a
+// large one (written during the archive), plain and .gz. Small archives
+// "succeeded", and a gzip write error hung at 100% CPU.
+BOOST_AUTO_TEST_CASE(write_full_disk)
+{
+  if(!std::filesystem::exists("/dev/full")) {
+    BOOST_TEST_MESSAGE("no /dev/full, skipped");
+    return;
+  }
+  boost::shared_ptr<GenericObjectMap> small(new GenericObjectMap);
+  small->set_generic("a", boost::make_shared<GenericObject>());
+  boost::shared_ptr<GenericObjectMap> large(new GenericObjectMap);
+  for(int i = 0; i < 20000; ++i)
+    large->set_generic("a" + std::to_string(i),
+                       boost::make_shared<GenericObject>());
+  std::filesystem::create_directories("test_out");
+  for(std::string f : {"test_out/full.xml", "test_out/full.xml.gz",
+                       "test_out/full.bin", "test_out/full.bin.gz"}) {
+    std::filesystem::remove(f);
+    std::filesystem::create_symlink("/dev/full", f);
+    const bool xml = (f.find(".xml") != std::string::npos);
+    for(int i = 0; i < 2; ++i) {
+      boost::shared_ptr<GenericObject> obj = (i == 0 ? small : large);
+      BOOST_TEST_CONTEXT(f << (i == 0 ? " small" : " large"))
+      {
+        BOOST_CHECK_EXCEPTION(
+            xml ? serialize_write(f, obj) : serialize_write_binary(f, obj),
+            std::runtime_error, [&](const std::runtime_error& e) {
+              const std::string w = e.what();
+              return w.find("Trouble writing file " + f + ": No space left on device")
+                != std::string::npos;
+            });
+      }
+    }
+  }
+}
+
+// Origin: F0 step 9, bug 93: a file in a directory that doesn't exist
+// can't be opened. This "succeeded", writing nothing.
+BOOST_AUTO_TEST_CASE(write_unopenable_file)
+{
+  boost::shared_ptr<GenericObject> obj(new GenericObject);
+  const std::string f = "test_out/no_such_dir/t.xml";
+  BOOST_CHECK_EXCEPTION(serialize_write(f, obj), std::runtime_error,
+                        [&](const std::runtime_error& e) {
+                          const std::string w = e.what();
+                          return w.find("Trouble opening file " + f +
+                                        " for writing: No such file or "
+                                        "directory") != std::string::npos;
+                        });
+  BOOST_CHECK(!std::filesystem::exists("test_out/no_such_dir"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

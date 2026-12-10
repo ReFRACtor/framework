@@ -240,38 +240,81 @@ def test_unregistered_class(tmp_path):
 
 
 # Origin: plan FT7, bug 93: write_shelve to a directory that isn't
-# there, can't be written or is a directory returns without an error and
-# writes nothing: OstreamCompress is never checked in serialize_write and
-# serialize_write_binary (swig_rules/lib/serialize_function.cc:260,272;
-# serialize_read_* check theirs, lines 366, 388)
-@pytest.mark.xfail(strict=True, reason="bug 93: write_shelve to a path that can't be opened silently writes nothing")
+# there, can't be written or is a directory returned without an error and
+# wrote nothing (the file opened for the archive was never checked)
 @pytest.mark.parametrize("name", ["nodir/p.xml", "nodir/p.bin", "nodir/p.bin.gz", "nodir/p.xml.gz"])
 def test_write_to_missing_directory_is_an_error(tmp_path, name):
-    with pytest.raises(Exception):
-        write_shelve(str(tmp_path / name), psigma())
+    f = str(tmp_path / name)
+    with pytest.raises(RuntimeError) as e:
+        write_shelve(f, psigma())
+    assert f"Trouble opening file {f} for writing: No such file or directory" in str(e.value)
+    assert not (tmp_path / "nodir").exists()
 
 
 # Origin: plan FT7, bug 93: the same for a directory without
 # permission and for a directory in the place of the file
-@pytest.mark.xfail(strict=True, reason="bug 93: write_shelve to a path that can't be opened silently writes nothing")
 @pytest.mark.skipif(os.geteuid() == 0, reason="root ignores directory permissions")
 def test_write_to_unwritable_directory_is_an_error(tmp_path):
     d = tmp_path / "ro"
     d.mkdir()
     d.chmod(0o500)
     try:
-        with pytest.raises(Exception):
+        with pytest.raises(RuntimeError, match="Trouble opening file .* for writing: Permission denied"):
             write_shelve(str(d / "p.xml"), psigma())
     finally:
         d.chmod(0o700)
 
 
 # Origin: plan FT7, bug 93
-@pytest.mark.xfail(strict=True, reason="bug 93: write_shelve to a path that can't be opened silently writes nothing")
 def test_write_over_a_directory_is_an_error(tmp_path):
     (tmp_path / "d.xml").mkdir()
-    with pytest.raises(Exception):
+    with pytest.raises(RuntimeError, match="Trouble opening file .* for writing: Is a directory"):
         write_shelve(str(tmp_path / "d.xml"), psigma())
+
+
+# Origin: F0 step 9, bug 93: a write that fails (here /dev/full, which takes
+# the open and fails every write with "No space left on device") raises an
+# error naming the file. A small archive is written only when the file is
+# closed, and "succeeded"; a large .gz one hung at 100% CPU (the gzip filter
+# retried the write forever), so each case runs in its own process with a
+# timeout. The name is a symlink to /dev/full, so it can end in ".gz".
+_FULL_DISK_SCRIPT = """
+import sys
+fname, size, fmt = sys.argv[1], sys.argv[2], sys.argv[3]
+if size == "small":
+    obj = rf.PressureSigma([0, 0, 0], [0.3, 0.6, 1.0], 10)
+else:
+    obj = rf.GenericObjectMap()
+    for i in range(5000):
+        obj[f"a{i}"] = rf.PressureSigma([0, 0, 0], [0.3, 0.6, 1.0], i)
+write = rf.serialize_write if fmt == "xml" else rf.serialize_write_binary
+try:
+    write(fname, obj)
+except RuntimeError as e:
+    print("RuntimeError:", e)
+    sys.exit(3)
+sys.exit(0)
+"""
+
+
+@pytest.mark.skipif(not os.path.exists("/dev/full"), reason="needs /dev/full")
+@pytest.mark.parametrize("size", ["small", "large"])
+@pytest.mark.parametrize("fmt", ["xml", "bin"])
+@pytest.mark.parametrize("ext", ["", ".gz"])
+def test_write_full_disk_is_an_error(tmp_path, size, fmt, ext):
+    import subprocess
+    import sys
+    from test_support.crash_support import PREAMBLE
+    fname = tmp_path / f"full.{fmt}{ext}"
+    fname.symlink_to("/dev/full")
+    try:
+        r = subprocess.run([sys.executable, "-c", PREAMBLE + _FULL_DISK_SCRIPT,
+                            str(fname), size, fmt],
+                           capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        pytest.fail("the write hung")
+    assert r.returncode == 3, r.stdout + r.stderr[-2000:]
+    assert f"Trouble writing file {fname}: No space left on device" in r.stdout
 
 
 # Origin: plan FT7: a shelf (sqlite) file in a directory without permission

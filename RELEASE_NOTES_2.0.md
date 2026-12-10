@@ -35,6 +35,10 @@ from the plan's table when the bindings change.
   reader of the old path must use the new one.
 * `.json` shelves (`write_shelve`/`read_shelve` with jsonpickle) keep dictionary keys that aren't strings
   (`{3: "x"}` used to read back as `{"3": "x"}`). Existing `.json` files still read.
+* Writing an archive (`serialize_write`, `serialize_write_binary`, `write_shelve` to `.xml`/`.bin` and their `.gz`
+  forms) raises a `RuntimeError` naming the file and the reason when the file can't be opened (a directory that
+  doesn't exist, no permission, a directory of that name) or a write fails (a full disk). These used to return
+  without an error and without writing the file, or for a large `.gz` file hang at 100% CPU.
 
 ## Porting refractor-muses
 
