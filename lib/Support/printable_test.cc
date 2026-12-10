@@ -25,18 +25,34 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(t.print_to_string(), "Test");
 }
 
-// Origin: plan FT9 step 4a
+// Origin: plan FT9 step 4a, F0 step 9, bug 155
 BOOST_AUTO_TEST_CASE(print_parent)
 {
+  // print_parent() gives print() indented by four spaces, with or
+  // without a trailing newline.
   Test t;
-  // bug 155: print_parent() returns "blah", the initial string of
-  // its buffer, whatever print() writes, with or without a trailing
-  // newline: the OstreamPad (a boost filtering stream) is flushed only
-  // when it is destroyed, after os.str() is taken (printable.h,
-  // print_parent). The snapshots keep today's value.
+  BOOST_CHECK_EQUAL(t.print_parent(), "    Test");
   REFRACTOR_CHECK_SNAPSHOT("print_parent", t.print_parent());
   TestNewline tn;
+  BOOST_CHECK_EQUAL(tn.print_parent(), "    Test\n");
   REFRACTOR_CHECK_SNAPSHOT("print_parent_newline", tn.print_parent());
+}
+
+namespace {
+// Prints one character.
+class PrintOneChar : public Printable<PrintOneChar> {
+public:
+  void print(std::ostream& Os) const { Os << "x"; }
+};
+}
+
+// A print shorter than four characters comes out whole, with nothing
+// after it.
+// Origin: plan FT3(b), F0 step 9, bug 194
+BOOST_AUTO_TEST_CASE(print_short_text)
+{
+  BOOST_CHECK_EQUAL(PrintOneChar().print_to_string(), std::string("x"));
+  BOOST_CHECK_EQUAL(PrintOneChar().print_parent(), std::string("    x"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -255,24 +255,6 @@ BOOST_AUTO_TEST_CASE(print_forward_model_with_cloud_handling,
   check_expected_failures(1);
 }
 
-namespace {
-// Prints one character.
-class PrintOneChar : public Printable<PrintOneChar> {
-public:
-  void print(std::ostream& Os) const { Os << "x"; }
-};
-}
-
-// print_to_string starts from a stream seeded with "blah", so a print
-// shorter than 4 characters keeps the rest of the seed: "x" comes out as
-// "xlah" (F0 step 9's row on the "blah" seed in Printable).
-// Origin: plan FT3(b)
-BOOST_AUTO_TEST_CASE(print_short_text, *boost::unit_test::expected_failures(1))
-{
-  BOOST_CHECK_EQUAL(PrintOneChar().print_to_string(), std::string("x"));
-  check_expected_failures(1);
-}
-
 BOOST_AUTO_TEST_SUITE_END()
 
 // The RT drivers and the Fortran interface classes: a suite of its own,

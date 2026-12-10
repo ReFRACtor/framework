@@ -109,6 +109,10 @@ from the plan's table when the bindings change.
 * A Python function passed to Lua (`LuaCallbackWrap`, a Lua build) failed with `AttributeError` from Python 3.11
   on (`inspect.getargspec`); it works again, including functions of 6 and 10 arguments, which had typos. More than
   10 arguments raise `ValueError` (it raised a `TypeError` about raising a string).
+* `print_parent()` (Python and C++) returned "blah" whatever the object printed; it now returns the object's print,
+  indented by four spaces. A print (`print_to_string()`, `str()` in Python) or an exception message shorter than 4
+  characters came out with the rest of "blah" after it ("x" as "xlah", an empty message as "blah"); it is now what
+  was written.
 
 ## Changed results
 

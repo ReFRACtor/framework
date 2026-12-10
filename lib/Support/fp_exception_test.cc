@@ -187,4 +187,23 @@ BOOST_AUTO_TEST_CASE(gsl_check)
                                  "GSL error: input domain error");
 }
 
+// An exception's message is what was written to it, however short.
+// Origin: F0 step 9, bug 194
+BOOST_AUTO_TEST_CASE(short_message)
+{
+  std::string bt = "\n\nBacktrace:";
+  Exception e("ab");
+  BOOST_CHECK_EQUAL(std::string(e.what()).substr(0, 2 + bt.size()), "ab" + bt);
+  Exception e2;
+  e2 << "x";
+  BOOST_CHECK_EQUAL(std::string(e2.what()).substr(0, 1 + bt.size()), "x" + bt);
+  Exception e3;
+  BOOST_CHECK_EQUAL(std::string(e3.what()).substr(0, bt.size()), bt);
+  // A copy keeps the message, and what is written to it afterwards
+  // follows it.
+  Exception e4(e2);
+  e4 << "yz";
+  BOOST_CHECK_EQUAL(std::string(e4.what()).substr(0, 3 + bt.size()), "xyz" + bt);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
