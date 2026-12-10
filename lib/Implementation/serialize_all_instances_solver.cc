@@ -229,6 +229,10 @@ void FullPhysics::add_serialize_instances_solver(SerializeInstanceTable& T)
       BOOST_REQUIRE(ma && mb);
       BOOST_CHECK_MATRIX_CLOSE(ma->a_priori_params(), mb->a_priori_params());
     }).print_name = "GenericObjectMap";
+  // MaxAPosteriori keeps the Cholesky factor of the a priori covariance
+  // and its inverse, FmNLLSProblem the generalized inverse of the factor
+  // (LAPACK results, which depend on the BLAS and its thread count).
+  T.back().fresh_write_machine_dependent = "LAPACK factorizations";
   add_object<MaxAPosterioriStandard>(T, a, "MaxAPosterioriStandard",
     [] { return map_standard(); }).round_trip_in = grp;
   add_object<MaxAPosterioriSqrtConstraint>(T, a,

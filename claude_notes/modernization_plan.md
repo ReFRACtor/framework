@@ -1366,7 +1366,11 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      change of generator: in geocal every line of it changed. Both are written from F0 on.
    * **`script/compare_pytest.py`** (geocal's Phase 6 "Before starting"): compares two junit files test by
      test, with a file of expected differences. The F5 target is per test results, not counts.
-6. **Golden archives, as a change detector.** Nothing has to stay loadable (§0), so this is not a compatibility
+6. **Golden archives, as a change detector.** **Done 2026-12-09** (progress log; open: the XML copies of the
+   fixtures, below). **Binary, not XML** (the maintainer, 2026-12-09: "rework it as binary", for the size): the
+   golden files are `.bin.gz` binary archives (18 MB for 206 files, in LFS), compared byte for byte on Linux
+   x86_64; on a difference the test writes both as XML to `$TMPDIR/refractor_golden_archive/` and names the
+   first differing line. Nothing has to stay loadable (§0), so this is not a compatibility
    gate. Its job is to make sure an archive never changes *unnoticed*: an unintended change in what is written
    is usually a bug (a member dropped, an order changed, a tracking change), and the round-trip tests alone
    don't see one that is symmetric. When the comparison differs, look at why; if the change is intended or

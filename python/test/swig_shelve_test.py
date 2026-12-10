@@ -167,3 +167,71 @@ def test_shelve_time_after_files_and_keys(isolated_dir):
     assert shelve_time_after("data.db:new", "data.db:old")
     os.utime("plain.txt", (1.0, 1.0))
     assert shelve_time_after("data.db:old", "plain.txt")
+
+
+# The golden shelves (test/unit/data/expected/golden_archive/python, written
+# by test/unit/serialization/write_golden_shelves.py; the C++ side of the
+# golden archives is lib/Implementation/golden_archive.h): a shelf written
+# now is the committed one byte for byte (on Linux x86_64 only, where they
+# are written: the archives are binary), and a committed one read and
+# written again gives the same bytes. A .gz file is compared uncompressed.
+# A difference isn't an error by itself (nothing has to stay loadable), but
+# look at why; regenerate the files in the same commit if the change is
+# intended.
+import gzip
+import os
+import platform
+import sys
+golden_shelve_dir = unit_test_data + "expected/golden_archive/python/"
+golden_shelve_names = ["director_example_user.bin.gz", "pressure_sigma.json"]
+
+
+def _golden_shelve(name):
+    f = golden_shelve_dir + name
+    if not os.path.exists(f):
+        pytest.fail(f"{f} is missing: run "
+                    "test/unit/serialization/write_golden_shelves.py")
+    if name.endswith(".json") and not have_jsonpickle:
+        pytest.skip("jsonpickle isn't installed")
+    return f
+
+
+def _content(f):
+    with open(f, "rb") as fh:
+        d = fh.read()
+    return gzip.decompress(d) if f.endswith(".gz") else d
+
+
+# Origin: plan F0 step 6
+@require_serialize
+@pytest.mark.skipif(not (sys.platform.startswith("linux") and
+                         platform.machine() == "x86_64"),
+                    reason="binary golden shelves are compared on Linux "
+                    "x86_64 only")
+@pytest.mark.parametrize("name", golden_shelve_names)
+def test_golden_shelve_fresh_write(isolated_dir, name):
+    from test_support.golden_director import golden_shelve_objects
+    f = _golden_shelve(name)
+    write_shelve(name, golden_shelve_objects()[name])
+    assert _content(name) == _content(f)
+
+
+# Origin: plan F0 step 6
+@require_serialize
+@pytest.mark.parametrize("name", golden_shelve_names)
+def test_golden_shelve_rewrite_identical(isolated_dir, name):
+    f = _golden_shelve(name)
+    write_shelve(name, read_shelve(f))
+    assert _content(name) == _content(f)
+
+
+# Origin: plan F0 step 6. The Python subclass objects come back as
+# themselves, with their Python state.
+@require_serialize
+def test_golden_shelve_director_values():
+    from test_support.golden_director import GoldenDirectorExample
+    u = read_shelve(_golden_shelve("director_example_user.bin.gz"))
+    assert isinstance(u.value(), GoldenDirectorExample)
+    assert u.apply_func(10) == 5 + 10 + 2 * 6
+    assert u.apply_func(10, 0) == 5 + 10
+    assert u.apply_func(10, 1) == 10 + 10 + 2 * 7

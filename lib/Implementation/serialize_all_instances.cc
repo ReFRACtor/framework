@@ -91,12 +91,33 @@ std::string FullPhysics::serialize_test_data_dir()
   return f.test_data_dir();
 }
 
+namespace {
+// The caches of fixture_root and fixture_classes, at namespace scope so
+// clear_fixture_cache can empty them.
+std::mutex root_cache_mutex;
+std::map<std::string, boost::shared_ptr<GenericObject> > root_cache;
+std::mutex classes_cache_mutex;
+std::map<std::string, std::map<std::string,
+                               boost::shared_ptr<GenericObject> > >
+classes_cache;
+}
+
+void FullPhysics::clear_fixture_cache()
+{
+  {
+    std::lock_guard<std::mutex> lk(root_cache_mutex);
+    root_cache.clear();
+  }
+  std::lock_guard<std::mutex> lk(classes_cache_mutex);
+  classes_cache.clear();
+}
+
 boost::shared_ptr<GenericObject>
 FullPhysics::fixture_root(const std::string& Relpath)
 {
-  static std::map<std::string, boost::shared_ptr<GenericObject> > cache;
-  static std::mutex m;
-  std::lock_guard<std::mutex> lk(m);
+  std::map<std::string, boost::shared_ptr<GenericObject> >& cache =
+    root_cache;
+  std::lock_guard<std::mutex> lk(root_cache_mutex);
   auto i = cache.find(Relpath);
   if(i != cache.end())
     return i->second;
@@ -285,14 +306,13 @@ void walk(const boost::shared_ptr<GenericObject>& P,
 const std::map<std::string, boost::shared_ptr<GenericObject> >&
 FullPhysics::fixture_classes(const std::string& Fname)
 {
-  static std::map<std::string, std::map<std::string,
-                  boost::shared_ptr<GenericObject> > > cache;
-  static std::mutex m;
+  std::map<std::string, std::map<std::string,
+           boost::shared_ptr<GenericObject> > >& cache = classes_cache;
   // fixture_root takes its own lock, so call it first.
   boost::shared_ptr<GenericObject> root =
     fixture_root(Fname.find('/') == std::string::npos ?
                  "configuration_fixture/" + Fname : Fname);
-  std::lock_guard<std::mutex> lk(m);
+  std::lock_guard<std::mutex> lk(classes_cache_mutex);
   auto i = cache.find(Fname);
   if(i != cache.end())
     return i->second;

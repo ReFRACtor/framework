@@ -135,6 +135,15 @@ void FullPhysics::add_serialize_instances_rt(SerializeInstanceTable& T)
          boost::dynamic_pointer_cast<AerosolOptical>(atm()->aerosol_ptr()),
          o->number_gas_particles(), o->number_aerosol_particles());
     }, check_opt_prop).print_name = "OpticalProperties";
+  // The optical properties are computed at construction (absorption
+  // table interpolation, Rayleigh and aerosol optical depths), and the
+  // last bits of such results can differ between machines.
+  for(auto& e : T)
+    if(e.name == "OpticalPropertiesWrtRt" ||
+       e.name == "OpticalPropertiesWrtInput" ||
+       e.name == "OpticalPropertiesLsi")
+      e.fresh_write_machine_dependent =
+        "optical properties computed at construction";
 
   // The drivers, and the Fortran interface classes, which are serialized
   // only as members of a driver (through a pointer of their own type, so
@@ -232,4 +241,17 @@ void FullPhysics::add_serialize_instances_rt(SerializeInstanceTable& T)
   add_object<Fo_Thermal_Rtcalcs_Ilps>(T, fi, "Fo_Thermal_Rtcalcs_Ilps",
     [=] { return boost::make_shared<Fo_Thermal_Rtcalcs_Ilps>(geo, lay, part,
                 fine, ulev, wfs, geo, lay, ulev, 0, 1, 1); });
+
+  // The LIDORT and VLIDORT interface classes are written as the bytes of
+  // a Fortran unformatted file (lidort_interface_masters_serialization.cc):
+  // the compiler's record layout, in the machine's byte order, and
+  // components the Fortran never sets can hold whatever was in memory.
+  // The drivers hold one of them.
+  for(auto& e : T)
+    if(e.area == fi &&
+       (e.name.rfind("Lidort_", 0) == 0 || e.name.rfind("VLidort_", 0) == 0 ||
+        e.name.rfind("Brdf_", 0) == 0 || e.name.rfind("VBrdf_", 0) == 0 ||
+        e.name == "VLidortRtDriver" || e.name == "VLidortBrdfDriver" ||
+        e.name == "LidortBrdfDriver"))
+      e.fresh_write_machine_dependent = "Fortran unformatted record image";
 }

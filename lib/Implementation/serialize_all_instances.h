@@ -66,6 +66,12 @@ struct SerializeInstance {
   std::string known_round_trip_bug;
   /// Same for the print check.
   std::string known_print_bug;
+  /// Not empty: why the archive of a fresh instance depends on the
+  /// machine (it holds the result of a LAPACK factorization, of an
+  /// optical property calculation, or a Fortran record image). The
+  /// golden archive test then only reads and rewrites the committed
+  /// file, it doesn't compare a fresh write with it.
+  std::string fresh_write_machine_dependent;
 };
 
 typedef std::vector<SerializeInstance> SerializeInstanceTable;
@@ -89,6 +95,17 @@ std::string serialize_test_data_dir();
 /// "lambertian_example_config.bin.gz"), read once and shared. Don't
 /// change them.
 const GenericObjectMap& fixture_map(const std::string& Fname);
+
+/// Forget the fixture objects read so far (fixture_root, fixture_map,
+/// fixture_classes), so the next use reads the file again. An instance
+/// built on a fixture object registers observers with it, and the
+/// expired ones stay in its observer list and are written with it, so
+/// what a fixture object's archive holds depends on the entries made
+/// before. The golden archives clear the cache before each entry, so a
+/// golden file doesn't depend on the entries before it in the table.
+/// References and pointers handed out earlier stay valid (the objects
+/// are shared), they just aren't returned again.
+void clear_fixture_cache();
 
 /// One object of a fixture file, cast to T (throws if it is missing or
 /// of another type).

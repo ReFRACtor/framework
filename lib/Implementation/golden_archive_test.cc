@@ -1,0 +1,200 @@
+// The golden archive tests (golden_archive.h has what the corpus holds and
+// why a difference is something to look at, not necessarily an error):
+//   fresh_write        each entry written now is byte for byte its
+//                      committed .bin.gz (uncompressed bytes compared);
+//   rewrite_identical  each committed file read and written again gives
+//                      the same bytes.
+// The configuration fixtures (golden_archive_fixture) are their own golden
+// files and only have the rewrite check.
+//
+// The golden files are binary archives (for size), written on Linux x86_64
+// (the generator records it in golden_archive/PLATFORM). Binary archives
+// depend on the platform, so fresh_write compares only there and is
+// skipped elsewhere; rewrite_identical runs everywhere.
+//
+// On a difference, the committed archive and the new one are each loaded
+// and written as XML into a temporary directory (both paths are in the
+// failure message, with the first differing XML line and the class being
+// written there); script/golden_numeric_diff.py compares the two files
+// number by number. If the committed one no longer loads, that is said
+// and only the new one's XML is written.
+//
+// When a change of an archive is intended (or harmless), regenerate the
+// golden files in the same commit and say so in its message:
+//   ninja golden_archive_generator && ninja golden_archive_generate
+// (REFRACTOR_GOLDEN_FILTER='<regex on the path>' regenerates only those).
+//
+// Entries marked machine dependent (SerializeInstance::
+// fresh_write_machine_dependent: LAPACK factorizations, optical properties
+// computed at construction, Fortran record images) skip the fresh write
+// comparison; their committed file is still read and rewritten.
+#include "golden_archive.h"
+#include "unit_test_support.h"
+#include "expected_failure_support.h"
+#include <filesystem>
+#include <set>
+
+using namespace FullPhysics;
+
+namespace {
+void check_fresh_write(const std::string& Group)
+{
+  int n = 0, nskip = 0;
+  for(const auto& e : golden_entries(Group)) {
+    BOOST_TEST_CHECKPOINT("golden fresh write " << e.path);
+    std::string golden;
+    if(!golden_read(e.file, golden)) {
+      if(e.needs_optional_data)
+        BOOST_TEST_MESSAGE("No golden archive for " << e.path
+                           << " (needs data not every machine has; "
+                           "generate it where the data is)");
+      else
+        BOOST_ERROR("No golden archive " << e.file
+                    << ". For a new entry, run " << golden_generate_command());
+      continue;
+    }
+    if(!e.machine_dependent.empty()) {
+      ++nskip;
+      continue;
+    }
+    try {
+      std::string a = e.write();
+      bool same = (a == golden);
+      BOOST_CHECK_MESSAGE(same, "Archive of " << e.path << " differs from "
+                          << e.file << ":\n"
+                          << (same ? std::string() : golden_explain(e, golden, a))
+                          << "\nIf the change is intended, run "
+                          << golden_generate_command()
+                          << " and say so in the commit message.");
+      ++n;
+    } catch(const std::exception& ex) {
+      BOOST_ERROR("Writing " << e.path << " threw: " << ex.what());
+    }
+  }
+  BOOST_TEST_MESSAGE(Group << ": " << n << " compared, " << nskip
+                     << " machine dependent");
+  BOOST_CHECK(n > 0);
+}
+
+void check_rewrite(const std::string& Group)
+{
+  int n = 0;
+  for(const auto& e : golden_entries(Group)) {
+    BOOST_TEST_CHECKPOINT("golden rewrite " << e.path);
+    std::string golden;
+    // A missing file is fresh_write's error
+    if(!golden_read(e.file, golden))
+      continue;
+    try {
+      std::string a = e.rewrite(golden);
+      bool same = (a == golden);
+      BOOST_CHECK_MESSAGE(same, "Reading and writing " << e.file
+                          << " again gives other bytes:\n"
+                          << (same ? std::string() : golden_explain(e, golden, a)));
+      ++n;
+    } catch(const std::exception& ex) {
+      BOOST_ERROR("Rewriting " << e.file << " threw: " << ex.what());
+    }
+  }
+  BOOST_CHECK(n > 0);
+}
+}
+
+BOOST_FIXTURE_TEST_SUITE(golden_archive, GlobalFixture)
+
+// Origin: plan F0 step 6
+BOOST_AUTO_TEST_CASE(fresh_write)
+{
+  REFRACTOR_SKIP_UNLESS(golden_platform_is_reference(),
+    "binary golden archives are compared on Linux x86_64 only");
+  check_fresh_write("member");
+  check_fresh_write("class");
+}
+
+// Origin: plan F0 step 6
+BOOST_AUTO_TEST_CASE(rewrite_identical)
+{
+  check_rewrite("member");
+  check_rewrite("class");
+}
+
+// Golden files that no entry writes (a class removed or renamed, an entry
+// that got a known_round_trip_bug or a round_trip_in): delete them, or
+// they are never checked again.
+// Origin: plan F0 step 6
+BOOST_AUTO_TEST_CASE(no_orphan_files)
+{
+  std::set<std::string> files;
+  for(const auto& g : golden_generated_groups())
+    for(const auto& e : golden_entries(g))
+      files.insert(e.file);
+  for(const auto& p : golden_optional_paths())
+    files.insert(golden_archive_dir() + p + ".bin.gz");
+  int n = 0;
+  for(const auto& g : golden_generated_groups()) {
+    std::filesystem::path dir = golden_archive_dir() + g;
+    if(!std::filesystem::exists(dir))
+      continue;
+    for(const auto& f : std::filesystem::directory_iterator(dir)) {
+      std::string name = golden_archive_dir() + g + "/" +
+        f.path().filename().string();
+      BOOST_CHECK_MESSAGE(files.count(name),
+                          "Golden archive " << name << " has no entry "
+                          "(golden_archive.cc, serialize_all_instances*.cc)");
+      ++n;
+    }
+  }
+  BOOST_CHECK(n > 0);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+// The configuration fixtures, each read and written again: a suite of its
+// own, since each is 11 MB of archive and ctest runs the suites in
+// parallel.
+BOOST_FIXTURE_TEST_SUITE(golden_archive_fixture, GlobalFixture)
+
+// The committed fixtures were written in 2022 by an older Boost (archive
+// version 18; 20 now), which numbered classes and objects differently, so
+// none of the 8 rewrites byte for byte (checked 2026-12-09). What they
+// hold is the same: the committed archive and its rewrite give the same
+// XML, which is checked here for each. The byte comparison counts the
+// fixtures that differ and expects all 8: once the fixtures are
+// regenerated (F1 step 2b; plan F0 step 6a found the generator scripts
+// work) they rewrite byte for byte, and this test fails until
+// known_byte_differences is set to 0.
+// Origin: plan F0 step 6
+BOOST_AUTO_TEST_CASE(rewrite_same_content)
+{
+  const int known_byte_differences = 8;
+  int n = 0, byte_differences = 0;
+  for(const auto& e : golden_entries("configuration_fixture")) {
+    BOOST_TEST_CHECKPOINT("golden rewrite " << e.path);
+    std::string golden;
+    if(!golden_read(e.file, golden)) {
+      BOOST_ERROR("Configuration fixture " << e.file << " is missing");
+      continue;
+    }
+    try {
+      std::string a = e.rewrite(golden);
+      ++n;
+      if(a == golden)
+        continue;
+      ++byte_differences;
+      std::string d = golden_difference(e.to_xml(golden), e.to_xml(a));
+      BOOST_CHECK_MESSAGE(d.empty(), "Reading and writing " << e.file
+                          << " again changes what it holds:\n"
+                          << (d.empty() ? std::string() : golden_explain(e, golden, a)));
+    } catch(const std::exception& ex) {
+      BOOST_ERROR("Rewriting " << e.file << " threw: " << ex.what());
+    }
+  }
+  BOOST_CHECK_EQUAL(n, 8);
+  BOOST_CHECK_MESSAGE(byte_differences == known_byte_differences,
+                      byte_differences << " configuration fixtures rewrite to "
+                      "other bytes, " << known_byte_differences << " expected "
+                      "(the ones written by the older Boost): update "
+                      "known_byte_differences");
+}
+
+BOOST_AUTO_TEST_SUITE_END()

@@ -1668,3 +1668,40 @@ Done as `env_update_third_party_checks.md` says, with conda-forge's `exclude-new
 - Debug built and tested: every C++ and python test passes. `env/linux/pixi.lock` updated; the Lua and minimums
   locks follow their builds' test runs.
 - The supplement now also has `muses-oss-1.05` `_3` without python, which unblocks F0 step 2a (the OSS variant).
+
+## 2026-12-09: F0 step 6, the golden archives
+
+Written by an opus sub-agent (XML first, then reworked as binary at the maintainer's request: "yes, rework it as
+binary"), built, run and fixed by the lead.
+- **Layout:** `test/unit/data/expected/golden_archive/`: `member/` (39 archives: each Blitz element type, rank and
+  storage order serialized, column-major included, `boost::optional`, strings, vectors), `class/` (167: an entry
+  of the `serialize_instances` table each, but those whose archive is inside another entry's or that have a
+  recorded round trip bug), `python/` (a director shelf of a Python subclass, written with the SWIG bindings by
+  `test/unit/serialization/write_golden_shelves.py`, and one `.json` shelf of a C++ object), and a `PLATFORM`
+  file. **18 MB, `.bin.gz` in LFS.** The 8 configuration fixtures are their own golden files.
+- **Tests** (`lib/Implementation/golden_archive_test.cc`): `golden_archive/fresh_write` (a fresh instance written
+  byte for byte equal to the committed file; Linux x86_64 only; 22 class entries skip it as machine dependent:
+  a LAPACK result, an optical property calculation, a Fortran record image, and keep the rewrite test),
+  `rewrite_identical`, `no_orphan_files`, and `golden_archive_fixture/rewrite_same_content`. On a difference both
+  archives are written as XML to `$TMPDIR/refractor_golden_archive/` and the first differing line named.
+  `ninja golden_archive_check` runs them; `ninja golden_archive_generate` (with `REFRACTOR_GOLDEN_FILTER`) writes
+  the files; the Python side is in `swig_shelve_test.py` (15 pass). `script/golden_numeric_diff.py` compares two
+  XML archives numerically.
+- **Found on the first run: bug 116** (`EmpiricalOrthogonalFunction`'s archive differed run to run: uninitialized
+  members), fixed in its own commit with the sibling in `clone()`. Bugs 177 and 178 (latent, found by the
+  sub-agent): rows above.
+- **The committed fixtures don't rewrite byte for byte, all 8, and that is harmless:** the committed archive and
+  its rewrite give the same XML (75 MB each, identical). The fixtures were written in 2022 by an older Boost
+  (archive version 18, now 20), which numbered classes and objects differently from about byte 40,000. The test
+  checks the content (XML) of each and expects exactly 8 byte differences; it fails, to be updated, when F1 step
+  2b regenerates the fixtures (F0 step 6a found the generator scripts work).
+- **XML copies of the fixtures** (step 6 asks for them, so the 2022 binaries can be inspected after SWIG is gone):
+  about 9.8 MB each gzipped, 78 MB for the 8. Not committed (the size); written to
+  `../framework-build/golden_fixture_xml_2026-12-09/` for now. Question for the maintainer.
+- **Under the sanitizer build** (`build-debug-asan`, ASan and UBSan): every archive is the committed one (no
+  uninitialized memory left), no sanitizer report. That build uses the reduced ABSCO tables, so the `AbscoCoeff`
+  entry (needs the full tables) isn't in its table: 144 class entries compared there, 145 in Debug. **Found:**
+  under `run_suite.sh`'s `ASAN_OPTIONS=fast_unwind_on_malloc=0` the `golden_archive` suite took over ctest's 1 hour
+  limit (archive loading allocates a lot, and each allocation unwinds the whole stack); with the default fast
+  unwinding it takes 10 minutes. Run by hand that way; for step 5's asan configuration.
+- Debug built and every C++ and python test passes with the golden suites in.

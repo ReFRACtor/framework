@@ -181,6 +181,8 @@ set(TEST_SOURCES
     forward_model_with_cloud_handling_test.cc
     fp_logger_test.cc
     gas_vmr_apriori_test.cc
+    golden_archive.cc
+    golden_archive_test.cc
     ground_brdf_test.cc
     ground_coxmunk_plus_lambertian_test.cc
     ground_coxmunk_test.cc

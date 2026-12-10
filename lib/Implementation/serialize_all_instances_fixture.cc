@@ -257,8 +257,14 @@ void FullPhysics::add_serialize_instances_fixture(SerializeInstanceTable& T)
   add_fx<InstrumentDoppler>(T, lamb, "InstrumentDoppler").known_print_bug =
     "F0 step 9, print overrides that don't override";
   add_fx<LRadDriver>(T, lamb, "LRadDriver");
-  add_fx<LidortRtDriver>(T, lamb, "LidortRtDriver").print_name =
-    "SpurrRtDriver";
+  {
+    auto& e = add_fx<LidortRtDriver>(T, lamb, "LidortRtDriver");
+    e.print_name = "SpurrRtDriver";
+    // Holds a Lidort_Lps_Masters, written as the bytes of a Fortran
+    // unformatted file (see the interface entries in
+    // serialize_all_instances_rt.cc).
+    e.fresh_write_machine_dependent = "Fortran unformatted record image";
+  }
   add_fx<HresWrapper>(T, lamb, "HresWrapper").print_name =
     "StokesCoefficientConstant";
   add_fx<CompositeInitialGuess>(T, lamb, "CompositeInitialGuess",

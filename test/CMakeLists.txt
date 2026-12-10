@@ -47,25 +47,58 @@ endif()
 #####
 # conda's LDFLAGS put -Wl,-rpath,<env>/lib on every link, ahead of CMake's
 # rpath, so test_all would load the *installed* librefractor.so instead of
-# the build directory's. Take it out for test_all (the only program linked
-# in this directory), so the build tree comes first; INSTALL_RPATH below
-# still has the prefix for the RT and other libraries.
+# the build directory's. Take it out for the programs linked in this
+# directory (test_all and golden_archive_generator), so the build tree comes
+# first; INSTALL_RPATH below still has the prefix for the RT and other
+# libraries.
 if(CMAKE_EXE_LINKER_FLAGS)
     string(REPLACE "-Wl,-rpath,${CMAKE_INSTALL_PREFIX}/lib" "" CMAKE_EXE_LINKER_FLAGS
            "${CMAKE_EXE_LINKER_FLAGS}")
 endif()
 
 #####
+# The test sources, compiled once into an object library that test_all and
+# golden_archive_generator both link (the generator uses the
+# serialize_instances table and the fixture helpers, which are test code).
+# Neither is in the all target.
+add_library(refractor_test_objects OBJECT ${FP_TEST_FILES})
+set_target_properties(refractor_test_objects PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_link_libraries(refractor_test_objects PUBLIC refractor ${FP_LIBRARIES} ${THIRDPARTY_LIBRARIES})
+target_include_directories(refractor_test_objects PUBLIC ${SWIG_INCLUDE_DIR})
+target_compile_options(refractor_test_objects PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${REFRACTOR_WARNINGS}>)
+
+function(refractor_test_program name main_source)
+  add_executable(${name} EXCLUDE_FROM_ALL ${main_source})
+  # Linking an object library directly puts its objects in the program
+  target_link_libraries(${name} refractor_test_objects)
+  target_compile_options(${name} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${REFRACTOR_WARNINGS}>)
+  set_target_properties(${name} PROPERTIES INSTALL_RPATH "${PROJECT_BINARY_DIR}/lib;${CMAKE_INSTALL_PREFIX}/lib")
+  if(REFRACTOR_CONDA_PREFIX)
+    set_property(TARGET ${name} APPEND PROPERTY INSTALL_RPATH "${REFRACTOR_CONDA_PREFIX}/lib")
+  endif()
+  set_target_properties(${name} PROPERTIES BUILD_WITH_INSTALL_RPATH TRUE)
+endfunction()
+
 # Create unit test binary, do not include it in the make all target
-add_executable(test_all EXCLUDE_FROM_ALL ${FP_TEST_FILES} unit/test_all.cc)
-target_link_libraries(test_all refractor ${FP_LIBRARIES} ${THIRDPARTY_LIBRARIES})
-target_include_directories(test_all PRIVATE ${SWIG_INCLUDE_DIR})
-target_compile_options(test_all PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${REFRACTOR_WARNINGS}>)
-set_target_properties(test_all PROPERTIES INSTALL_RPATH "${PROJECT_BINARY_DIR}/lib;${CMAKE_INSTALL_PREFIX}/lib")
-if(DEFINED ENV{CONDA_PREFIX})
-  set_property(TARGET test_all APPEND PROPERTY INSTALL_RPATH "$ENV{CONDA_PREFIX}/lib")
-endif(DEFINED ENV{CONDA_PREFIX})
-set_target_properties(test_all PROPERTIES BUILD_WITH_INSTALL_RPATH TRUE)
+refractor_test_program(test_all unit/test_all.cc)
+
+#####
+# The golden archives (lib/Implementation/golden_archive.h). The tests are
+# the unit/golden_archive and unit/golden_archive_fixture suites;
+# golden_archive_check runs just those. golden_archive_generate writes the
+# golden files into the source tree, for an intended change of an archive
+# (REFRACTOR_GOLDEN_FILTER=<regex on the path> limits it to some entries).
+refractor_test_program(golden_archive_generator unit/golden_archive_generator.cc)
+add_custom_target(golden_archive_generate
+  COMMAND ${CMAKE_COMMAND} -E env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+    $<TARGET_FILE:golden_archive_generator>
+    ${PROJECT_SOURCE_DIR}/test/unit/data/expected/golden_archive
+  DEPENDS golden_archive_generator
+  USES_TERMINAL VERBATIM)
+add_custom_target(golden_archive_check
+  COMMAND ${CTEST_WRAP} -R "^unit/golden_archive"
+  DEPENDS test_all
+  USES_TERMINAL VERBATIM)
 #####
 # Define unit tests. The unit/<suite> tests are made when ctest starts, from
 # test_all --list_content (unit_tests.cmake, in this directory's
