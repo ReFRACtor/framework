@@ -2024,3 +2024,67 @@ batch's start. Not done: the clang build the plan suggests after taking the Blit
 3. **Bug 189**: serialize `ChapmanBoaRT`'s caches (its archive format changes), drop null entries when an
    Observable is written (every archive with an unserialized observer changes), or accept?
 4. Bug 95 now accepts a `pathlib.Path` as a shelve name (it reached SWIG and failed before); keep?
+
+## 2026-12-10: F0 step 9, batch 3 (observers and state)
+
+A sub-agent (opus) on build `build-debug` (`pixi-env-debug`). Bug rows 59, 111, 112, 113, 117, 119 to 123; 165 and 166
+left (below). Every test failed first against the unfixed library (the converted expected failures with their marker
+taken off, run on a test build before the fix; the Python ones against the unfixed install); how is in each row. Seven
+commits, `06866f14` to `39641f66`: 111 and 123 share one (123's row said "with bug 111"; both are `add_observer_do`/
+`notify_update_do` in `observer.h`), 117 and 122 share one with 122's siblings (122's row said "with 117"). Neither
+geocal nor the skeleton had fixed 123 (the skeleton's `add_observer_do` still pushes before `notify_add`); 111 is the
+skeleton's `277b657` copy.
+
+- **111** (`06866f14`): `notify_update_do` walks copies of `olist` and `colist`. Sibling: `StateVector::state_vector_name()`
+  had the same loop. Tests: the Python subprocess test (failed first SIGSEGV), two C++ cases (memory access violation).
+  A side effect of the copy, as in the skeleton: an observer removed by another one during the same notification still
+  gets that notification.
+- **123** (`06866f14`): both `add_observer_do` overloads take a refused observer out again and rethrow; every
+  `add_observer` override goes through them. Failed first: x(0) 7 for 1; three refused observers notified.
+- **112** (`c8bf1e6d`): the cause is `uncert_weighted_jac_inner_product()`, built from K while its own documentation
+  says the inner product of `uncert_weighted_jacobian()` (K - K_meas); fixed there, so `averaging_kernel()` follows.
+  Known value from numpy and the identity I - S_post Sa⁻¹. Behavior change for a state-dependent measurement (release
+  notes); no other caller in framework or refractor-muses' source (its averaging kernel is its own Python).
+- **59** (`6c0df53d`): `assert_parameter_set()` in each of the eight `MaxAPosteriori` functions that use X. Failed
+  first: abort -6 (Blitz assertions) in the subprocess test, SIGABRT in C++. The smoke table `CRASH_ATTRIBUTE` is now
+  `UPDATE_FIRST_ATTRIBUTE` (still kept out of the attribute walk: after an update they run the forward model).
+- **113** (`dc132dbf`): `measurement_eval` fills Se from the observations when the measurement is set without it
+  (`ModelMeasureStandard::measurement_error_cov_eval()`). No signature changes, nothing for refractor-muses to change;
+  its `cost_function.py` TODO about Se now describes a gap that is closed (question 2).
+- **117, 122** (`7a96a266`): `mapped_state()` in `CloudFractionFromState` (and the setter through `retrieval_state`) and
+  `FluorescenceEffect`. The sibling search (an opus sub-agent, the three calculation claims checked by the lead in the
+  code) found `GroundCoxmunk::windspeed()` (the RT's surface parameter, so a wrong radiance with a log mapping),
+  `RamanSiorisEffect`'s scale factor and `Cloud3dEffect::offset()/slope()`: fixed, each with a log-mapping test (the
+  Raman one against the linear effect and its Jacobian times the scale factor). New open rows: **190** (ten more
+  `clone()`s that map twice or drop the mapping; with bug 21, deleted at F1 step 2b), **191** (`DispersionPolynomial`:
+  a constructor ignores its mapping, and the output accessors use the retrieval view, wrong with the Lua `AtIndexes`
+  mapping), **192** (`GroundPiecewise`'s loop by retrieval size). The sub-agent also flagged
+  `AerosolExtinctionImpBase::aerosol_parameter()` (returns the retrieval view, as does its uncertainty; its doc is
+  ambiguous): left, question 3. Linear-mapping results are unchanged.
+- **119** (`c7032668`): a new array for the scaled uncertainty. **121** (`39641f66`): `initial_sv` is a copy; no other
+  library code keeps `state()` across an update. **120** (`2987f94b`): `add_aerosol` throws once `aerosol()` has been
+  made (the Lua caller adds first); release notes.
+- **Left:** 165 (its status: with FD1) and 166 (its status: a question for the maintainer). Not touched.
+- Backport: every fixed row is `candidate`, the same code is on `maintain_1.12`.
+
+**Results** (Debug, `check_all --no-style -j 11 debug`): build ok, `unit_test` ok (golden archives ok), python 2508
+passed and 150 skipped or xfailed, the same as batch 2 (the converted tests were C++ expected failures or Python tests
+that asserted a crash, so the counts don't move). No expected-value file or golden archive changed. Warnings: 0 new,
+but `check_all` saw only the 24 files compiled in its incremental run; the full rebuild before it (`observer.h`
+changed) gave no warning on a line this batch wrote (the four in its files, `spectrally_resolved_noise.cc`'s sign
+compares and `observer.h`'s hidden `cache_valid_flag`, are older). ruff on the changed Python: no new finding.
+
+**Questions for the maintainer:**
+1. **Bug 166** (`Skip_jacobian` passed only to the RT; JPL #83) and **bug 165** (Jacobian widths, with FD1): left as
+   their rows say.
+2. **Bug 113**: refractor-muses' `CostFunction.get_state` docstring (`cost_function.py:161-170`) has a TODO describing
+   the Se gap, which is now closed in framework without a change there. Remove the TODO in refractor-muses (not
+   touched here)?
+3. `AerosolExtinctionImpBase::aerosol_parameter()` returns the retrieval view (its uncertainty too, from the retrieval
+   covariance); its doc says "the coefficients used to generate the aerosol extinction". For the log subclass that is
+   log(AOD). Intended (the state vector's view, documented so) or the same bug as 117 (left as it is)?
+4. **Bug 191** (`DispersionPolynomial`): should `dispersion_offset()`/`spacing()` and their uncertainties report the full
+   polynomial (mapped values, and a covariance mapped through the Jacobian), as the output expects?
+5. **Bug 120**: `add_aerosol` after `aerosol()` now throws. The alternative, dropping the kept `AerosolOptical` so the
+   next `aerosol()` builds a new one, would leave holders of the old one (the atmosphere) behind silently; throwing
+   was chosen. Agree?
