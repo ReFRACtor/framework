@@ -87,6 +87,22 @@ BOOST_AUTO_TEST_CASE(pf_mom_fresh_object)
   BOOST_CHECK_MATRIX_CLOSE(pf_ad.value(), a->pf_mom(wn, frac_ad).value());
 }
 
+// Origin: F0 step 9, bug 161
+BOOST_AUTO_TEST_CASE(pf_mom_constant_fractions)
+{
+  // Fractions without a Jacobian give the moments of the plain array
+  // form, with the Jacobian of the moments alone.
+  boost::shared_ptr<AerosolOptical> a =
+    boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
+  double wn = 12930.30;
+  Array<double, 2> frac(a->pressure()->number_layer(), a->number_particle());
+  frac = 0.25;
+  ArrayAd<double, 2> frac_ad(frac);
+  BOOST_CHECK(frac_ad.is_constant());
+  ArrayAd<double, 3> pf = a->pf_mom(wn, frac_ad);
+  BOOST_CHECK_MATRIX_CLOSE(pf.value(), a->pf_mom(wn, frac));
+}
+
 // Origin: plan FT9 step 4f, bug list row 140
 BOOST_AUTO_TEST_CASE(constructor_size_message)
 {

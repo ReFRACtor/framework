@@ -126,6 +126,9 @@ from the plan's table when the bindings change.
 * `RamanSiorisEffect` and `InstrumentDoppler` applied to a spectrum without a Jacobian (in `InstrumentDoppler`'s
   case, a spectral domain without one) changed the values but returned no Jacobian, dropping the derivative with
   respect to their own parameters (the Raman scale factor, the relative velocity). The Jacobian is now there.
+* `IlsGrating.apply_ils` (the `ArrayAd` form) with no variables at all (a dispersion without a state vector and a
+  radiance without a Jacobian), and `AerosolOptical.pf_mom` with fractions that have no Jacobian, aborted in a Debug
+  build; they now give the values of the plain array forms.
 
 ## Porting refractor-muses
 

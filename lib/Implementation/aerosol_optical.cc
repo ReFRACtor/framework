@@ -343,7 +343,10 @@ ArrayAd<double, 3> AerosolOptical::pf_mom(double wn,
     Array<double, 3> rv(res.value()(r1,ra,r2));
     Array<double, 4> rjac(res.jacobian()(r1,ra,r2,ra));
     Array<double, 1> fv(frac_aer.value()(ra,j));
-    Array<double, 2> fjac(frac_aer.jacobian()(ra,j, ra));
+    // A constant frac_aer may have an empty Jacobian, which can't be sliced
+    Array<double, 2> fjac;
+    if(!frac_aer.is_constant())
+      fjac.reference(frac_aer.jacobian()(ra,j, ra));
     Array<double, 3> pv(pf[j].value());
     Array<double, 4> pjac(pf[j].jacobian());
     rv += fv(i2) * pv(i1, i2, i3);
