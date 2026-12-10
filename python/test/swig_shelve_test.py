@@ -118,7 +118,8 @@ def test_json_shelve_non_string_keys(isolated_dir):
     val = {"a": [1, 2], 3: "int key", (1, 2): "tuple key", 2.5: "float key"}
     write_shelve("t.json", val)
     assert read_shelve("t.json") == val
-    assert '"a": [' in open("t.json").read()
+    with open("t.json") as fh:
+        assert '"a": [' in fh.read()
     # A shelf written before (keys stored as plain strings) still reads
     with open("old.json", "w") as fh:
         fh.write('{"3": "int key", "a": [1, 2]}')

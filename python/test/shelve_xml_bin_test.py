@@ -1,8 +1,10 @@
 import gzip
 import os
+import subprocess
+import sys
 
 from test_support import *
-from test_support.crash_support import running_under_asan
+from test_support.crash_support import PREAMBLE, running_under_asan
 from refractor.framework import read_shelve, write_shelve, GenericObjectMap
 
 pytestmark = require_serialize
@@ -307,15 +309,12 @@ sys.exit(0)
 @pytest.mark.parametrize("fmt", ["xml", "bin"])
 @pytest.mark.parametrize("ext", ["", ".gz"])
 def test_write_full_disk_is_an_error(tmp_path, size, fmt, ext):
-    import subprocess
-    import sys
-    from test_support.crash_support import PREAMBLE
     fname = tmp_path / f"full.{fmt}{ext}"
     fname.symlink_to("/dev/full")
     try:
         r = subprocess.run([sys.executable, "-c", PREAMBLE + _FULL_DISK_SCRIPT,
                             str(fname), size, fmt],
-                           capture_output=True, text=True, timeout=300)
+                           capture_output=True, text=True, timeout=300, check=False)
     except subprocess.TimeoutExpired:
         pytest.fail("the write hung")
     assert r.returncode == 3, r.stdout + r.stderr[-2000:]
@@ -349,20 +348,30 @@ def test_write_unserializable_and_none(tmp_path):
     assert read_shelve(str(tmp_path / "n.xml")) is None
 
 
-# Origin: plan FT7, bug 95: names that aren't shelve names fail with
+# Origin: plan FT7, bug 95: names that aren't shelve names failed with
 # the wrong kind of error or a message about something else:
-# write_shelve("p") (no extension, no ":key") is "not enough values to unpack",
-# read_shelve(None) an AttributeError on split, read_shelve("dir/") an
-# IndexError (swig_shelve.py, read_shelve and write_shelve)
-@pytest.mark.xfail(strict=True, reason="bug 95: read_shelve/write_shelve of a bad name raise ValueError/AttributeError/IndexError about their own code")
-@pytest.mark.parametrize("call", ["write_noext", "read_none", "read_dir"])
+# write_shelve("p") (no extension, no ":key") was "not enough values to
+# unpack", read_shelve(None) an AttributeError on split, read_shelve("dir/")
+# an IndexError
+@pytest.mark.parametrize("call", ["write_noext", "read_none", "read_dir", "write_none"])
 def test_bad_shelve_names(tmp_path, call):
-    with pytest.raises(TypeError if call == "read_none" else (ValueError, OSError)) as e:
+    with pytest.raises(TypeError if call.endswith("none") else ValueError) as e:
         if call == "write_noext":
             write_shelve(str(tmp_path / "p"), psigma())
         elif call == "read_none":
             read_shelve(None)
+        elif call == "write_none":
+            write_shelve(None, psigma())
         else:
             read_shelve(str(tmp_path) + "/")
-    if call != "read_none":
-        assert "unpack" not in str(e.value) and "index" not in str(e.value)
+    if call.endswith("none"):
+        assert "shelve name must be a str" in str(e.value)
+    else:
+        assert "is not a shelve name" in str(e.value)
+    assert not (tmp_path / "p").exists()
+
+
+# Origin: F0 step 9, bug 95: a pathlib.Path is a shelve name too
+def test_path_shelve_names(tmp_path):
+    write_shelve(tmp_path / "p.xml", psigma())
+    same(read_shelve(tmp_path / "p.xml"), psigma())

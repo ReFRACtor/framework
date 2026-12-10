@@ -53,6 +53,31 @@ def from_db_type(value):
             return pickle.loads(value)
     return value
 
+_SHELVE_NAMES = ("file.xml, file.bin (each optionally with .gz), file.json "
+                 "or file.db:key")
+
+
+def _shelve_name(f, func):
+    """Check f is a shelve name: a str (or a path) that is an archive file
+    name or file:key. Return it as a str and the file:key parts (None for
+    an archive file)."""
+    if not isinstance(f, (str, os.PathLike)):
+        raise TypeError(f"{func}: the shelve name must be a str, not "
+                        f"{type(f).__name__}")
+    f = os.fspath(f)
+    f2, ext = os.path.splitext(f)
+    if ext != ".gz":
+        f2 = f
+    if os.path.splitext(f2)[1] in (".xml", ".bin") or \
+       os.path.splitext(f)[1] == ".json":
+        return f, None
+    fname, sep, key = f.partition(':')
+    if not sep or not fname or not key:
+        raise ValueError(f"{func}: {f!r} is not a shelve name, expected "
+                         + _SHELVE_NAMES)
+    return f, (fname, key)
+
+
 def read_shelve(f):
     '''This handles reading a value from a shelve file. The string f should
     be of the form file_name:key, file_name.xml, file_name.xml.gz,
@@ -84,14 +109,15 @@ def read_shelve(f):
     one). We change back to the current directory when done.
 
     '''
-    fname = f.split(':')[0]
+    f, db_key = _shelve_name(f, "read_shelve")
+    fname = db_key[0] if db_key else f
     dirn, fb = os.path.split(fname)
     curdir = os.getcwd()
     try:
         if(dirn):
             os.chdir(dirn)
         f2, ext = os.path.splitext(f)
-        if(ext not in (".gz")):
+        if(ext != ".gz"):
             f2 = f
         if(os.path.splitext(f2)[1] == ".xml"):
             if(os.path.exists("extra_python_init.py")):
@@ -111,8 +137,7 @@ def read_shelve(f):
         t = SQLiteShelf(fb, "r")
         if("_extra_python_init" in list(t.keys())):
             exec(t["_extra_python_init"])
-        key = f.split(':')[1]
-        return t[key]
+        return t[db_key[1]]
     finally:
         os.chdir(curdir)
 
@@ -154,9 +179,10 @@ def write_shelve(f, val):
     is something like "foo.xml" we write that rather than a shelve file. You
     can add a ".gz" to use gzip compression on the file.
     '''
+    f, db_key = _shelve_name(f, "write_shelve")
     # Strip off any compression part, when determining file type
     f2, ext = os.path.splitext(f)
-    if(ext not in (".gz")):
+    if(ext != ".gz"):
         f2 = f
     if(os.path.splitext(f2)[1] == ".xml"):
         rf.serialize_write(f, val)
@@ -171,7 +197,7 @@ def write_shelve(f, val):
             return 
         else:
             raise RuntimeError("Use of .json file requires jsonpickle package to be installed")
-    fname, key = f.split(':')
+    fname, key = db_key
     d = SQLiteShelf(fname)
     d[key] = val
     d.close()
