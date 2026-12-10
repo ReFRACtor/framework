@@ -48,7 +48,13 @@ private:
   DoubleWithUnit solar_relative_velocity_;
   double doppler_shift_;         ///< Doppler shift factor.
   bool apply_doppler_shift_;         ///< If true, apply doppler shift.
+  SolarDopplerShiftDistanceVelocity() {}
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version);
 };
 
 }
+
+FP_EXPORT_KEY(SolarDopplerShiftDistanceVelocity);
 #endif

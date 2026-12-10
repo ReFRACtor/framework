@@ -1,7 +1,19 @@
 #include "solar_doppler_shift_distance_velocity.h"
+#include "fp_serialize_support.h"
 #include "old_constant.h"
 using namespace FullPhysics;
 using namespace blitz;
+
+template<class Archive>
+void SolarDopplerShiftDistanceVelocity::serialize(Archive & ar,
+			const unsigned int UNUSED(version))
+{
+  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarDopplerShift)
+    & FP_NVP_(solar_distance) & FP_NVP_(solar_relative_velocity)
+    & FP_NVP_(doppler_shift) & FP_NVP_(apply_doppler_shift);
+}
+
+FP_IMPLEMENT(SolarDopplerShiftDistanceVelocity);
 #ifdef HAVE_LUA
 #include "register_lua.h"
 REGISTER_LUA_DERIVED_CLASS(SolarDopplerShiftDistanceVelocity, SolarDopplerShift)

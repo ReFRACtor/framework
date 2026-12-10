@@ -190,9 +190,6 @@ def test_str(name):
 
 # Classes that declare %pickle_serialization but don't pickle
 PICKLE_BUGS = {
-    "SolarDopplerShiftDistanceVelocity": "bug 62: no serialize()/FP_EXPORT in solar_doppler_shift_distance_velocity.h, 'unregistered class'",
-    "SolarAbsorptionAndContinuum": "bug 62: its SolarDopplerShiftDistanceVelocity member has no serialization",
-    "RamanSiorisEffect": "bug 62: its SolarAbsorptionAndContinuum member has a SolarDopplerShiftDistanceVelocity, which has no serialization",
     "TemperatureImpBaseCache": "bug 63: 'unregistered void cast TemperatureImpBaseCache<-GenericObject' (not a GenericObject, temperature_imp_base.h:10)",
     "FmNLLSProblem": "bug 64: fm_nlls_problem.i:23 %pickle_serialization on a class that is not a GenericObject, TypeError in serialize_write_binary",
 }
