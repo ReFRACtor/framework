@@ -379,8 +379,10 @@ BOOST_AUTO_TEST_CASE(vlidort_rt)
 // (the high stream one wrapping LidortRt: 0.04763 against 0.04838), and
 // that of Q with respect to the aerosol by 1 to 2% (the ice aerosol: 4.042e-6
 // against 4.094e-6), while the RT each wraps agrees to 2e-4
-// (derivative_all_rt/rt). Possibly an approximation LRad makes on
-// purpose; the maintainer decides. 3 elements fail in each.
+// (derivative_all_rt/rt). The maintainer ruled on 2026-12-08 that
+// today's behaviour is the one to keep for the modernization (this case
+// keeps it from changing); whether L_rad should do better is JPL issue
+// #131, for after the plan. 3 elements fail in each.
 // Origin: plan FT3(c)
 BOOST_AUTO_TEST_CASE(l_rad_rt, *boost::unit_test::expected_failures(6))
 {

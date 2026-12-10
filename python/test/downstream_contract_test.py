@@ -940,9 +940,10 @@ def test_state_mapping_subclass_is_called_from_cpp_by_a_state_object():
 
 # Origin: plan FT6, DR33, bug 34
 # A Python override written under the property's name (`name`, where the base binds `_v_name`) is never called
-# from C++ and shadows the property in Python: `.name` is a bound method, not a string.
-@pytest.mark.xfail(strict=True, reason="bug 34: an override under the plain name `name` is not dispatched; "
-                   "`.name` is a bound method")
+# from C++ and shadows the property in Python: `.name` is a bound method, not a string. Bug 34 (fixed) was one
+# instance (SpectrumEffectNone); the general case is DR33's, F5 step 5a.
+@pytest.mark.xfail(strict=True, reason="DR33 (F5 step 5a): an override under the plain name `name` is not "
+                   "dispatched; `.name` is a bound method")
 def test_state_mapping_plain_name_override_is_called():
     class Plain(rf.StateMapping):
         def name(self):

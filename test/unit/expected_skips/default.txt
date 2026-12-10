@@ -20,8 +20,8 @@ lsi_rt/err_est_jac: really long test, runs with L2_FP_REALLY_LONG_CHECK set
 lsi_rt/lsi_run_twice: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
 lsi_rt/stokes: really long test, runs with L2_FP_REALLY_LONG_CHECK set
 lsi_rt/stokes_and_jacobian: really long test, runs with L2_FP_REALLY_LONG_CHECK set
-nonuniform_lsi_rt/stokes: really long test, runs with L2_FP_REALLY_LONG_CHECK set
-nonuniform_lsi_rt/stokes_and_jacobian: really long test, runs with L2_FP_REALLY_LONG_CHECK set
+nonuniform_lsi_rt/stokes: really long test, runs with L2_FP_REALLY_LONG_CHECK set; fails when run (bug 124: LSI's correction depends on the grid it is given)
+nonuniform_lsi_rt/stokes_and_jacobian: really long test, runs with L2_FP_REALLY_LONG_CHECK set; fails when run (bug 124: LSI's correction depends on the grid it is given)
 standard_forward_model/radiance: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
 standard_forward_model/radiance_and_jacobian: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set
 standard_forward_model/serialization: long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set

@@ -72,13 +72,22 @@ void jac_compare(
 // reflectance on the nonuniform grid differs from the uniform one by
 // 3.3e-3 (tolerance 1e-3; the other two bands 6.5e-4 and 5.1e-4), and
 // many Jacobian columns by up to 3.4%. The nonuniform grids were made for
-// ABSCO v3.1.0 (their file names) and the case was last built in 2018:
-// stale grids against today's tables, or a change in LsiRt, not known
-// which (as bugs 10 to 12; triage D7's way: build the commit that last
-// built it before changing a value). Left failing behind the switch.
+// ABSCO v3.1.0 (their file names) and the case was last built in 2018.
+// The cause (F0 step 8a, 2026-12-10): no regression; LSI's correction at
+// a wavenumber depends on the set of wavenumbers it is given, so the
+// nonuniform grid can't match the uniform one to 1e-3. The test asks for
+// more than LSI gives; how to change it is a question for the maintainer
+// (a tolerance LSI meets, the low stream only, or the same LSI bins for
+// both calls). Left failing behind the switch, which its skip reason
+// says.
+namespace {
+const std::string nonuniform_skip_reason =
+  std::string(really_long_test_skip_reason) +
+  "; fails when run (bug 124: LSI's correction depends on the grid it is given)";
+}
 BOOST_AUTO_TEST_CASE(stokes)
 {
-  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), nonuniform_skip_reason);
   turn_on_logger();             // Have log output show up.
 
   IfstreamCs grid_in1(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
@@ -121,7 +130,7 @@ BOOST_AUTO_TEST_CASE(stokes)
 
 BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
 {
-  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), nonuniform_skip_reason);
   turn_on_logger();             // Have log output show up.
 
   IfstreamCs grid_in1(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");

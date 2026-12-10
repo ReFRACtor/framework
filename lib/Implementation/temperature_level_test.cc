@@ -91,7 +91,8 @@ BOOST_AUTO_TEST_CASE(serialization)
 // update invalidates the cache (temperature_imp_base.h,
 // update_sub_state_hook); it doesn't observe the pressure. So after the
 // surface pressure alone changes it still interpolates on the old grid
-// (bug 30, latent while the temperature is updated with the pressure).
+// (bug 30, latent while the temperature is updated with the pressure;
+// Phase FD3 item 2, with DR24's dependency edges, decides it).
 BOOST_AUTO_TEST_CASE(pressure_changed_alone,
                      *boost::unit_test::expected_failures(2))
 {
