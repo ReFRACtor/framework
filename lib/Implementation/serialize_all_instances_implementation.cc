@@ -245,14 +245,6 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
       BOOST_CHECK_MATRIX_CLOSE(A.temperature_grid(*fx_press()).value.value(),
                                B.temperature_grid(*fx_press()).value.value());
     });
-  // bug 81: GroundPiecewise::serialize (ground_piecewise.cc:9)
-  // doesn't call split_member, so its load(), which rebuilds
-  // ground_interp, never runs: a GroundLambertianPiecewise or
-  // GroundEmissivityPiecewise read back from an archive (or a pickle)
-  // has a null ground_interp, and surface_parameter aborts on the
-  // assertion px != 0. A crash can't be an expected failure: these two
-  // entries have no value check. Shown by
-  //   python script/bug_hunt/ground_piecewise_round_trip_probe.py
   add_object<GroundLambertianPiecewise>(T, a, "GroundLambertianPiecewise",
     [] {
       Array<double, 1> v(3);
@@ -262,7 +254,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
       p.value = 12900, 13000, 13100;
       p.units = units::inv_cm;
       return boost::make_shared<GroundLambertianPiecewise>(p, v);
-    });
+    }, check_ground);
   add_object<GroundEmissivityPiecewise>(T, a, "GroundEmissivityPiecewise",
     [] {
       Array<double, 1> v(3);
@@ -272,7 +264,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
       p.value = 12900, 13000, 13100;
       p.units = units::inv_cm;
       return boost::make_shared<GroundEmissivityPiecewise>(p, v);
-    });
+    }, check_ground);
   add_object<GroundEmissivityPolynomial>(T, a, "GroundEmissivityPolynomial",
     [] {
       Array<double, 2> c(3, 2);

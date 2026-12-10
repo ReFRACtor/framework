@@ -188,6 +188,16 @@ BOOST_AUTO_TEST_CASE(round_trip_interpolate_point)
   round_trip(serialize_instance("LinearInterpolate2Point_double_double"));
 }
 
+// Origin: plan FT3(a), F0 step 9, bug 81: GroundPiecewise::serialize
+// didn't call split_member, so its load(), which rebuilds ground_interp,
+// never ran: surface_parameter of a copy read back aborted on a null
+// pointer
+BOOST_AUTO_TEST_CASE(round_trip_ground_piecewise)
+{
+  round_trip(serialize_instance("GroundLambertianPiecewise"));
+  round_trip(serialize_instance("GroundEmissivityPiecewise"));
+}
+
 // The archive of a ChapmanBoaRT written again after reading has 3 more
 // (null) cache observers in the atmosphere (F0 step 9's rows on observer
 // copies in chapman_boa_rt.cc and observers added again in load()).
