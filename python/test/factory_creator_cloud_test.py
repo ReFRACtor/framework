@@ -26,18 +26,29 @@ def test_pressure_with_cloud_handling(lam):
               pressure_clear=lam["pressure"], cloud_pressure_level=500)
 
 
-# Origin: plan FT5 (A15). bug 49: cloud.py GroundWithCloudHandling.create
-# passes the cloud albedo (a float) where the C++ constructor takes the
-# cloud ground (Ground_clear, Ground_cloud, Do_cloud), so the creator, and
-# AtmosphereWithCloudHandling, which uses it, raise TypeError.
-@pytest.mark.xfail(strict=True, raises=TypeError,
-                   reason="bug 49: GroundWithCloudHandling creator "
-                   "passes a float where C++ wants a Ground")
+# Origin: plan FT5 (A15). F0 step 9, bug 49: cloud.py
+# GroundWithCloudHandling.create passed the cloud albedo (a float) where the
+# C++ constructor takes the cloud ground (Ground_clear, Ground_cloud,
+# Do_cloud), so the creator, and AtmosphereWithCloudHandling, which uses it,
+# raised TypeError. The cloud ground is a Lambertian surface of the fixed
+# albedo in each channel, not retrieved.
 def test_ground_with_cloud_handling(lam):
-    g = build(creator.cloud.GroundWithCloudHandling,
+    g = build(creator.cloud.GroundWithCloudHandling, store=lam,
               ground_clear=lam["ground"], cloud_albedo=0.8)
     assert isinstance(g, rf.GroundWithCloudHandling)
     assert isinstance(g, rf.Ground)
+    assert g.ground_clear is not None and not g.do_cloud
+    for chan in range(3):
+        wn = 1e4 / lam["band_reference"].value[chan]
+        clear = lam["ground"].surface_parameter(wn, chan).value
+        assert g.surface_parameter(wn, chan).value == approx(clear)
+        g.do_cloud = True
+        assert g.surface_parameter(wn, chan).value == approx([0.8])
+        g.do_cloud = False
+    # the cloud albedo is not a state vector element
+    sv = rf.StateVector()
+    sv.add_observer(g.ground_cloud)
+    assert sv.observer_claimed_size == 0
 
 
 # Origin: plan FT5 (A16)
@@ -49,9 +60,6 @@ def test_ground_with_cloud_handling_bad_input(lam):
 
 # Origin: plan FT5 (A15): the atmosphere creator that wraps the pressure and
 # the ground. bug 49 (the ground part)
-@pytest.mark.xfail(strict=True, raises=TypeError,
-                   reason="bug 49: GroundWithCloudHandling creator "
-                   "passes a float where C++ wants a Ground")
 def test_atmosphere_with_cloud_handling(lam):
     a = build(creator.cloud.AtmosphereWithCloudHandling, store=lam,
               pressure=lam["pressure"], temperature=lam["temperature"],
