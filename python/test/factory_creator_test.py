@@ -95,3 +95,34 @@ def test_example_config_albedo_initial_guess():
     assert g[[35, 37, 39]] == approx([1.13683910228556451e-01,
                                       1.01678920635929579e-01,
                                       8.09000890617851548e-02], rel=1e-12)
+
+
+# Origin: F0 step 9, bug 168. AerosolOptical declared reference_wn as
+# Scalar(int) with a float default, so a configuration that set the
+# wavenumber got a ParamError while the default was never checked. Every
+# default of every creator in the package passes its parameter's own check.
+def test_creator_defaults_pass_their_check():
+    import importlib
+    import inspect
+    import pkgutil
+    from refractor.framework import factory
+    from refractor.framework.factory import creator, param
+    bad = []
+    count = 0
+    for m in pkgutil.walk_packages(factory.__path__,
+                                   "refractor.framework.factory."):
+        mod = importlib.import_module(m.name)
+        for _, cls in inspect.getmembers(mod, inspect.isclass):
+            if (not issubclass(cls, creator.base.Creator) or
+                cls.__module__ != mod.__name__):
+                continue
+            for a in dir(cls):
+                v = getattr(cls, a)
+                if isinstance(v, param.ConfigParam) and v.default is not None:
+                    count += 1
+                    try:
+                        v.check_type(v.default)
+                    except param.ParamError as e:
+                        bad.append(f"{cls.__name__}.{a}: {e}")
+    assert count > 50
+    assert bad == []

@@ -303,7 +303,7 @@ class CrossSectionTableAscii(Creator):
     """
 
     filename = param.Scalar(str)
-    conversion_factor = param.Scalar(float, default=1)
+    conversion_factor = param.Scalar(float, default=1.0)
     spectral_unit = param.Scalar(str, default="nm")
     cross_section_unit = param.Scalar(str, default="cm^2")
 
