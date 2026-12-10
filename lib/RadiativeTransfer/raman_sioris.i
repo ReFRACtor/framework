@@ -63,6 +63,9 @@ public:
   %python_attribute(name, std::string);
   %python_attribute(subobject_list, std::vector<boost::shared_ptr<GenericObject> >);
 
+  // The base's print, so the director doesn't take the
+  // print(std::ostream&) that spectrum_effect_imp_base.i declares
+  virtual void print(std::ostream& Os, bool Short_form = false) const;
   virtual std::string desc() const;
   std::string print_to_string() const;
   std::string print_parent() const;
