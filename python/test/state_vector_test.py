@@ -51,9 +51,18 @@ def test_update_too_short(lambertian_objects):
 
 
 # Origin: plan FT7: NaN in an update goes to the components (here the
-# surface pressure becomes NaN) with no error
+# surface pressure becomes NaN). Changed F0 step 9 (bug 102): no longer
+# without an error: an observer that makes the pressure grid during the
+# notification raises (PressureSigma refuses a level that isn't finite), so
+# update_state raises, as does asking for the pressure; a finite update
+# afterwards puts things right
 @require_serialize
 def test_update_with_nan_reaches_the_components(lambertian_objects):
     sv = lambertian_objects.state_vector
-    sv.update_state(np.full(len(sv.state), np.nan))
-    assert np.isnan(lambertian_objects.pressure.surface_pressure_value)
+    old = np.array(sv.state)
+    with pytest.raises(RuntimeError, match="Pressure at level 0 is not finite"):
+        sv.update_state(np.full(len(sv.state), np.nan))
+    with pytest.raises(RuntimeError, match="Pressure at level 0 is not finite"):
+        _ = lambertian_objects.pressure.surface_pressure_value
+    sv.update_state(old)
+    assert np.all(np.isfinite(lambertian_objects.pressure.pressure_grid().value.value))

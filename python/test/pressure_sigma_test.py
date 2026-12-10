@@ -42,8 +42,8 @@ def test_degenerate_grids_accepted():
                                   "rf.PressureSigma([np.nan, 0], [0.5, 1.0], 10.0).pressure_grid()",
                                   "rf.PressureSigma([0, 0], [0.5, 1.0], float('inf')).pressure_grid()",
                                   "rf.PressureSigma([0], [1.0], float('nan')).pressure_grid()",
-                                  "rf.PressureSigma([0, 0], [1.0, 0.5], float('nan'), "
-                                  "rf.Pressure.PREFER_DECREASING_PRESSURE).pressure_grid()"])
+                                  ("rf.PressureSigma([0, 0], [1.0, 0.5], float('nan'), "
+                                   "rf.Pressure.PREFER_DECREASING_PRESSURE).pressure_grid()")])
 def test_nan_is_refused(ctor):
     with pytest.raises(RuntimeError, match="is not finite"):
         eval(ctor, {"rf": rf, "np": np})
