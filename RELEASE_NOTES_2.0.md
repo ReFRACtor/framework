@@ -74,6 +74,8 @@ from the plan's table when the bindings change.
   (`fluorescence_at_reference`, `fluorescence_slope` and the effect), `GroundCoxmunk.windspeed` (and the surface
   parameter given to the RT), `RamanSiorisEffect`'s scale factor, `Cloud3dEffect.offset` and `slope`. Results differ
   only with a nonlinear mapping (e.g. `StateMappingLog`); with the default linear mapping they are the same.
+* `MerraAerosol.add_aerosol` raises once `aerosol()` has been called: the aerosol is made once, and an aerosol added
+  later went into the state vector but not into the aerosol. Add every aerosol first.
 
 ## Porting refractor-muses
 

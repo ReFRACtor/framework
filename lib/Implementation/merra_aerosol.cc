@@ -175,7 +175,11 @@ boost::shared_ptr<Aerosol> MerraAerosol::aerosol() const
 
 //-----------------------------------------------------------------------
 /// Add in an aerosol that comes from some source other than Dijian's
-/// files (e.g., hardcoded aerosols to include at all times)
+/// files (e.g., hardcoded aerosols to include at all times).
+///
+/// Call this before aerosol(): the aerosol is made once, on the first
+/// call, and an aerosol added after that would be in the initial guess
+/// (so in the state vector) but not in the aerosol, so it is refused.
 //-----------------------------------------------------------------------
 
 void MerraAerosol::add_aerosol
@@ -183,6 +187,8 @@ void MerraAerosol::add_aerosol
  const boost::shared_ptr<AerosolProperty>& Aprop,
  const boost::shared_ptr<InitialGuessBuilder>& Ig)
 {
+  if(aerosol_)
+    throw Exception("MerraAerosol::add_aerosol called after aerosol(): add every aerosol before the aerosol is made");
   aext.push_back(Aext);
   aprop.push_back(Aprop);
   ig->add_builder(Ig);

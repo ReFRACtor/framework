@@ -2,7 +2,6 @@
 #include "aerosol_optical.h"
 #include "pressure_sigma.h"
 #include "unit_test_support.h"
-#include "expected_failure_support.h"
 #include "aerosol_shape_gaussian.h"
 #include "aerosol_property_hdf.h"
 #include "initial_guess_value.h"
@@ -260,30 +259,29 @@ BOOST_AUTO_TEST_CASE(add_aerosol)
   BOOST_CHECK(m->aerosol() == m->aerosol());
 }
 
-// bug 120: MerraAerosol::aerosol() (merra_aerosol.cc, aerosol())
-// builds the AerosolOptical on the first call and keeps it; add_aerosol
-// then adds to aext and aprop and the initial guess but not to the kept
-// object, so an aerosol added after the first aerosol() call is in the
-// initial guess (and so in the state vector) and not in the atmosphere.
-BOOST_AUTO_TEST_CASE(add_aerosol_after_aerosol,
-                     *boost::unit_test::expected_failures(1))
+// Origin: FT4 part 2; F0 step 9, bug 120. aerosol() builds the
+// AerosolOptical once; an aerosol added after that went into the initial
+// guess (so the state vector) and not into the aerosol. add_aerosol now
+// refuses, and changes nothing.
+BOOST_AUTO_TEST_CASE(add_aerosol_after_aerosol)
 {
   MerraSetup s(test_data_dir());
   boost::shared_ptr<MerraAerosol> m = s.create();
   BOOST_CHECK_EQUAL(boost::dynamic_pointer_cast<AerosolOptical>
                     (m->aerosol())->number_particle(), 2);
+  int nig = ig_of(*m).rows();
   Array<double, 1> coeff(3);
   coeff = -3.0, 0.5, 0.1;
-  boost::shared_ptr<InitialGuessValue> nig(new InitialGuessValue);
-  nig->apriori(coeff);
-  nig->apriori_covariance(s.cov);
-  m->add_aerosol(boost::make_shared<AerosolShapeGaussian>(s.p, coeff, "Extra", false),
-                 boost::make_shared<AerosolPropertyHdf>(s.aprop, "SO/Properties", s.p),
-                 nig);
-  BOOST_CHECK_EQUAL(ig_of(*m).rows(), 9);
+  boost::shared_ptr<InitialGuessValue> ig(new InitialGuessValue);
+  ig->apriori(coeff);
+  ig->apriori_covariance(s.cov);
+  BOOST_CHECK_THROW
+    (m->add_aerosol(boost::make_shared<AerosolShapeGaussian>(s.p, coeff, "Extra", false),
+                    boost::make_shared<AerosolPropertyHdf>(s.aprop, "SO/Properties", s.p),
+                    ig), Exception);
+  BOOST_CHECK_EQUAL(ig_of(*m).rows(), nig);
   BOOST_CHECK_EQUAL(boost::dynamic_pointer_cast<AerosolOptical>
-                    (m->aerosol())->number_particle(), 3);
-  check_expected_failures(1);
+                    (m->aerosol())->number_particle(), 2);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
