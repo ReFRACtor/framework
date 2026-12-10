@@ -413,13 +413,6 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
         (SpectralDomain(g), boost::make_shared<SimpleFixedSpectrumSampling>
          (12950, 13000, 0.1));
     });
-  // bug 83: operator()(wn, nummom) tests nummom - 1 > rows
-  // where nummom + 1 > rows is meant (scattering_moment_interpolator.h:49
-  // and :62), so nummom equal to the number of moments stored (or one
-  // more) slices one row past pf0: a Debug build aborts, an optimized one
-  // reads past the array. A crash can't be an expected failure: the value
-  // check uses nummom = 2 of 3 rows. Shown by
-  //   script/bug_hunt/serialize_round_trip_probe.cc (./probe moment)
   add_object<ScatteringMomentInterpolate2Point>(T, a,
                                        "ScatteringMomentInterpolate2Point",
     [] {
@@ -431,6 +424,8 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
     [](const ScatteringMomentInterpolate2Point& A,
        const ScatteringMomentInterpolate2Point& B) {
       BOOST_CHECK_MATRIX_CLOSE(A(13000, 2, 6), B(13000, 2, 6));
+      // Origin: F0 step 9, bug 83 (as many moments as stored, or more)
+      BOOST_CHECK_MATRIX_CLOSE(A(13000, 3, 6), B(13000, 3, 6));
     });
   add_object<InitialGuessValue>(T, a, "InitialGuessValue",
     [] {

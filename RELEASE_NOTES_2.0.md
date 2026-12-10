@@ -81,6 +81,9 @@ from the plan's table when the bindings change.
 
 * `SolarAbsorptionGfitFile`: each value was the solar absorption of the next grid point (one grid step higher in
   wavenumber; up to 1e-3 different near a solar line). It is now the value at the wavenumber asked for.
+* `ScatteringMomentInterpolate` and `ScatteringMomentInterpolate2Point`: asking for as many moments as the table
+  holds, or one more, read past the table (a Debug build aborted); the moments past the table are now zero, as
+  they already were from two more on.
 
 ## Porting refractor-muses
 
