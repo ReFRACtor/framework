@@ -105,6 +105,7 @@ def test_creator_defaults_pass_their_check():
     import importlib
     import inspect
     import pkgutil
+
     from refractor.framework import factory
     from refractor.framework.factory import creator, param
     bad = []

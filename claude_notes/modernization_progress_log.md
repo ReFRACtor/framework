@@ -64,7 +64,7 @@ undecided, yes, no, not applicable.
 | 52 | `param.Array`/`ArrayWithUnit.check_type` (`factory/param.py:125`): `isinstance(value.dtype, self.dtype)` tests a dtype instance against a type, so a `dtype=` refuses every array | `factory_param_test.py::test_array_dtype` (now concrete and abstract types accepted, and arrays of another type still refused, for both; failed first: `ParamError` for a float64 array with `dtype=np.float64`) | FT5, 2026-12-07 (a sonnet sub-agent; spot-checked by the lead in the code) | fixed (F0 step 9: `np.issubdtype` in both `check_type`s; nothing in framework or refractor-muses passes a `dtype` to them today) | F0 step 9 | candidate (the same code on `maintain_1.12`) |
 | 53 | `ExtendedFormatter.convert_field` (`creator/util.py`) discards `super().convert_field`'s result: `!s`, `!r`, `!a` do nothing | `factory_creator_util_test.py::test_extended_formatter_standard_conversions` (now `!r`, `!s` with a format spec, `!a`, and an unknown conversion; failed first: `!r` did nothing) | FT5, 2026-12-07 (a sonnet sub-agent; spot-checked by the lead in the code) | fixed (F0 step 9: the base's result is returned) | F0 step 9 | candidate (the same code on `maintain_1.12`) |
 | 54 | The `OSSForwardModel` director (`director/oss_forward_model.py`): `spectral_domain`, `radiance`, `apply_spectrum_corrections` test `if not self.oss_spectral_grid` to say "setup_grid needs to be called", but the attribute exists only after `setup_grid`: `AttributeError` | `oss_forward_model_test.py::test_oss_director_needs_setup_grid` (now the three functions, and the attribute `None` before `setup_grid`; each failed first with the `AttributeError`) | FT5, 2026-12-07 (a sonnet sub-agent; spot-checked by the lead in the code) | fixed (F0 step 9: the constructor sets `oss_spectral_grid` to `None` and the three checks test `is None`. The other director classes set every attribute they read in their constructor. Not fixed here: the class defines `__init__` twice, so the first (no arguments) is dead code (ruff F811), a question in the batch 1 entry) | F0 step 9 | candidate (the same code on `maintain_1.12`) |
-| 55 | `ConfigurationCreator` (`executor/configuration_interface.py:115`) captures the solver with `ObjectCapture(IterativeSolver)`; the example configurations' `LegacyConnorSolver` makes a `ConnorSolver`, which isn't one, so `config.solver` is `None` and `run_rf_config.py` on an unmodified example stops with "Solver object was not defined in configuration" (run) | strict xfail `executor_retrieval_test.py::test_example_configuration_solver_is_captured` | FT5, 2026-12-07 (a sonnet sub-agent; spot-checked by the lead in the code) | open (F0 step 9; the creators are kept and fixed, DR7) | | undecided |
+| 55 | `ConfigurationCreator` (`executor/configuration_interface.py:115`) captures the solver with `ObjectCapture(IterativeSolver)`; the example configurations' `LegacyConnorSolver` makes a `ConnorSolver`, which isn't one, so `config.solver` is `None` and `run_rf_config.py` on an unmodified example stops with "Solver object was not defined in configuration" (run) | strict xfail `executor_retrieval_test.py::test_example_configuration_solver_is_captured` | FT5, 2026-12-07 (a sonnet sub-agent; spot-checked by the lead in the code) | open (F0 step 9; the creators are kept and fixed, DR7. **Question for the maintainer** (batch 1, 2026-12-10): the fix is a choice, see the batch 1 entry) | | undecided |
 | 56 | `state_used` aborts ("Bad array slice: Range(-1,...)") on an unattached `GroundImpBase` or `ObservationSvImpBase`; `AbsorberVmrImpBase` has the guard (`ground_imp_base.h:24-31`, `observation_sv_imp_base.h:26-33`, `absorber_vmr_imp_base.h:30`). `state_used` is in F1 step 2b's deletion list (DR5) | subprocess `swig_smoke_test.py::test_state_used_unattached_crashes` | FT3(d,g,h), 2026-12-07 (a sonnet sub-agent; the lead checked P5, P10, P12 in the code) | open (code deleted with DR5 (F1 step 2b) unless kept) | | undecided |
 | 57 | The protected `AerosolExtinctionImpBase::total_aod` is a `%python_attribute` (`aerosol_extinction_imp_base.i:57`); reading it on a non-director object aborts ("'self' is not a director") | subprocess `test_protected_attribute_total_aod_aborts` | FT3(d,g,h), 2026-12-07 (a sonnet sub-agent; the lead checked P5, P10, P12 in the code) | open (F5 (binding)) | | undecided |
 | 58 | `PressureImpBaseCache` and six `vector_*` types (`vector_ils`, `vector_instrument_correction`, `vector_vector_instrument_correction`, `vector_state_mapping`, `vector_aerosol_extinction_imp_base`, `vector_generic_object_with_cloud_handling`) are in `refractor.framework_swig.<module>` but not exported to `refractor.framework` (each generated module's `__all__` lists only its class) | xfail `test_pressure_imp_base_cache_exported`, `test_every_template_of_the_i_files_is_exported` | FT3(d,g,h), 2026-12-07 (a sonnet sub-agent; the lead checked P5, P10, P12 in the code) | open (F5 (binding; DR34's `__all__`)) | | undecided |
@@ -1866,3 +1866,91 @@ and unchanged).
   `RuntimeError` on a wrong length) not needed, framework wraps no `std::array` member; no
   `-Wno-cast-function-type` for `swig_wrap` (its five warnings are in the baseline, F1 step 3); the now redundant
   `SWIG_HAVE_BOOST_SERIALIZATION` compile definitions stay until F1's CMake targets step.
+
+## 2026-12-10: F0 step 9, batch 1 (the Python creators)
+
+A sub-agent (opus) on build `build-debug` (`pixi-env-debug`). Rows 20, 26, 34, 40 to 54, 168, 170 to 174: one
+commit each (`1e140a06` to `5682e1bb`), each row updated in its commit (status `fixed (F0 step 9...)`, backport
+`candidate`: every one of these is the same code on `maintain_1.12`). Row 55 is a question (below). Every test
+failed first: the strict xfails' markers were taken off and all 32 cases run against the unfixed install before
+any fix, each failing with the error the row names (the one listed for each bullet). Where a test only checked
+"no exception" it now checks a value.
+
+- **20** (`1e140a06`) `rf.StateMappingInerpolate*` misspelt in the four interpolating mapping creators. Fixed
+  name and docstrings. Test: each builds its own class (failed: `AttributeError`). Sibling scan: every `rf.X`
+  attribute in the package exists (the OSS ones only with OSS).
+- **26** (`8c123e08`) `rf.array_ad.np_to_array_ad` -> `rf.np_to_array_ad` (failed: `AttributeError`). Fixing it
+  showed a sibling in the same closure: the grid was cached once whatever the sensor, so every sensor got the
+  first one's grid (new test `test_atmosphere_dict_creator_alt_grid_per_sensor` failed with 5e-8 relative); the
+  cache is a dict by sensor. The call still moves to the `ArrayAd` factory at F5 (DR31).
+- **34** (`9469e4d6`) `SpectrumEffectNone.name` -> `_v_name`. Test moved from `swig_director_test.py` (strict xfail)
+  to `spectral_fit_sample_grid_test.py::test_spectrum_effect_none_name` (failed: `.name` a bound method). The
+  general case keeps its xfail in `downstream_contract_test.py` for DR33. Sibling scan of every package class
+  deriving from a SWIG class: one more method under a `_v_` property's name, `OSSForwardModel.spectral_grid`
+  (question 2).
+- **40** (`a94a2147`) `return param.ParamError(...)` -> `raise` (failed: DID NOT RAISE). No other returned
+  exception (grep).
+- **41** (`59df6123`) `check_filenmae` -> `check_filename` (failed: "HDF ABSCO filename does not exist" for the
+  matched file). The test also checks the file read is the one matched.
+- **42** (`ca1f2c5a`) the base `absco_object` takes the subclasses' arguments (failed: `TypeError` on
+  `cache_size`); the test covers the per-channel table scale path too.
+- **43** (`39958685`) `BrdfIndexes.weight_indexes` makes a `BrdfIndexes` of the type (failed: `NameError`).
+  ruff F821 over the package: this, 48, 51 and three outside the batch (question 3).
+- **44** (`0b9c93b4`) a window not in sample indexes was converted twice (failed: `AttributeError`). Test in
+  microns and in wavenumbers, with the expected grid points {1, 25, 37, 38}.
+- **45** (`9246666b`) the "grid insufficient" check also catches a grid wholly below or above a window (failed:
+  DID NOT RAISE below; a numpy `ValueError` from the empty index list above). The old condition is kept, so
+  nothing refused before is accepted now.
+- **46** (`ef612e9d`) the `scale_uncertainty=False` branch returns its object (failed: `None`).
+- **47** (`4b213a32`) the unused `self.desc_band_name()` line deleted (failed: `AttributeError`).
+- **48** (`f6aa218e`) `ParamError` -> `param.ParamError` (failed: `NameError`).
+- **49** (`1d7a0f5c`) the creator makes the cloud ground the C++ takes since `bc9a5d8b` (2023): a not retrieved
+  `GroundLambertian` of the fixed albedo in each channel, as `serialize_omi_forward_model.py` does; it now reads
+  `num_channels`, `band_reference`, `desc_band_name` (the example configurations' common store). Tests: the surface
+  parameters with and without the cloud in each channel, no state vector element; the atmosphere creator (both
+  failed: `TypeError`).
+- **50** (`5605dd5c`) the OSS creator's ground flags start empty (failed: `UnboundLocalError`); the creator's
+  other three flag functions are right.
+- **51** (`67175e65`) `attr_name` -> `param_name` (failed: `NameError`).
+- **52** (`5a6fa244`) `np.issubdtype` in `Array` and `ArrayWithUnit` (failed: `ParamError` for a float64 array
+  with `dtype=np.float64`); the test checks other types are still refused. No user passes a dtype today.
+- **53** (`d465b062`) `ExtendedFormatter` returns the base's conversion (failed: `!r` did nothing).
+- **54** (`aa550f50`) the OSS director sets `oss_spectral_grid = None` in its constructor and tests `is None`
+  (failed: `AttributeError`, all three functions).
+- **168** (`10bc926c`) `reference_wn` is `Scalar(float)` (failed: `ParamError` for a float set). New
+  `factory_creator_test.py::test_creator_defaults_pass_their_check` (every default of every creator against its
+  own check) failed on it and a sibling, `CrossSectionTableAscii.conversion_factor` (`Scalar(float, default=1)`),
+  now `1.0`.
+- **170** (`3f841efd`) `and` -> `or` (failed: `AttributeError`); also a problem that isn't MAP.
+- **171** (`c8dbfb5f`) a simulation gives the spectrum output no solver (failed: no `Simulation/Step_1/Spectrum`).
+  **Output layout change** (release notes): the snapshot's six spectrum files moved from
+  `Retrieval/Step_1/Initial/Spectrum` to `Simulation/Step_1/Spectrum`, byte for byte the same values.
+- **172** (`2991cf20`) the check uses `iteration_index`, the name created (failed: NetCDF "name in use"). Layout
+  unchanged; every other check-then-create pair in `output/` uses one name.
+- **173** (`530f13d6`) `clone()` passes `sensor_name` (failed: `TypeError`).
+- **174** (`5682e1bb`) the `LegacyConnorSolver` solve wrapper passes its three arguments on, by position or keyword
+  (failed: `TypeError`, the wrapper took keywords only and passed none); a wrong count is a `TypeError` with the
+  old message.
+
+**Questions for the maintainer:**
+1. **Bug 55** (not fixed; its strict xfail stays). Probed: the lambertian example's `LegacyConnorSolver` makes a
+   `ConnorSolver`, not an `IterativeSolver`, so `ConfigurationCreator` captures `None`; and capturing it would not
+   be enough: the output classes are `Observer<IterativeSolver>` (attaching one to a `ConnorSolver` is a SWIG
+   `TypeError`), and `ConnorSolver` has no `problem` or `num_accepted_steps`, which `initial_guess`, `a_priori`
+   and the outputs read. Options: (a) the example configurations use `ConnorSolverMAP`, as the executor test's
+   configuration does (touches every test built on them); (b) `ConfigurationCreator` refuses a `ConnorSolver`
+   with a message that says to use `ConnorSolverMAP`; (c) make the executor and outputs take a `ConnorSolver`
+   (the most work; `LegacyConnorSolver` is the legacy path).
+2. `OSSForwardModel.spectral_grid` (`director/oss_forward_model.py:52`) is a method where `StandardForwardModel`
+   has the property `spectral_grid` (`_v_spectral_grid`): on this class `fm.spectral_grid` is a method, on the
+   others a value. Not a dispatch bug (the C++ `spectral_grid()` isn't virtual, so C++ never sees the OSS grid:
+   bug 22). Renaming would change what `fm.spectral_grid()` means for its callers (the class's own `radiance`,
+   the tests; none found in refractor-muses' source); left for DR33 and DR12.
+3. ruff F821/F811 found, outside this batch (no row yet): `config/muses_simulation.py:227` `atmosphere_column`
+   undefined (a `NameError` on that path); `muses_osp.py:456` `cbase_dir` undefined in an error message (the
+   `NameError` hides the intended exception); `plot.py:41` `uncert` undefined (`show_residual=True` is a
+   `NameError`); `swig_shelve.py:44,52` `buffer` (a Python 2 branch); `director/oss_forward_model.py:13` a first
+   `__init__` (no arguments) that the second one replaces, dead code. Also `factory/param.py:7`: `ParamError`
+   derives from `BaseException`, so `except Exception` doesn't catch it (by design or not?).
+
+**Full python run** (Debug, `ninja python_test`, serial, after the last fix): 2476 passed, 10 skipped, 156 xfailed, none failed (the baseline 2442 passed, plus the 32 cases of the strict xfails fixed here and the new tests). ruff on the changed files: no new finding. A first try with `pytest -n 11` ran the machine out of memory (11 workers of 2 to 3.5 GB resident each, 51 GB of swap, workers in I/O wait for 15 minutes) and was killed; run alone, the batch's new and changed tests stay under 230 MB, and the largest file, `factory_creator_test.py`, peaks at 3.6 GB because it builds the eight example configurations, as before this batch. So `-n 11` on this 31 GB machine is at the edge whatever the batch; the serial run kept swap flat.
