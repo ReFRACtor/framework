@@ -131,6 +131,9 @@ from the plan's table when the bindings change.
 * `ArrayAd_double_N` (and `ArrayAdWithUnit_double_N`) element access from Python, `a[i, j]`, `a[i, j] = x`, `read`
   and `write`, raises `IndexError` for an index outside the array, negative ones included, or the wrong number of
   indexes; it read or wrote outside the array (a Debug build aborted). A negative index isn't counted from the end.
+* `SpectralRange(data, units, uncertainty)` raises a `RuntimeError` when the uncertainty is neither empty nor as long
+  as the data, and so does setting `data_ad` to data of another length when there is an uncertainty. Both were
+  taken.
 
 ## Changed results
 
