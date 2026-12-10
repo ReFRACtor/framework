@@ -197,7 +197,7 @@ class AbscoCreator(Creator):
     interp_method = param.Choice(param.Scalar(int), param.InstanceOf(AbscoInterpolationOption), default=0)
     cache_size = param.Scalar(int, default=5000)
 
-    def absco_object(self, absco_filename, table_scale):
+    def absco_object(self, absco_filename, table_scale, spectral_bound=None, cache_size=5000, interp_method=0):
         raise NotImplementedError("Do not use AbscoCreator directly, instead use an inherited creator that defines the type of ABSCO file reader to use")
 
     def create(self, gas_name=None, **kwargs):

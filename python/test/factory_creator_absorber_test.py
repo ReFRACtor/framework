@@ -222,17 +222,17 @@ def test_abscocreator_table_scale_per_channel(lam):
               **absco_cfg(lam, table_scale=5))
 
 
-# Origin: plan FT5 (A15). bug 42: absorber.py AbscoCreator.absco_object
-# (the base class's, which should raise NotImplementedError) takes only
-# (absco_filename, table_scale), but create() calls it with cache_size and
-# interp_method, so the base class raises a TypeError instead.
-@pytest.mark.xfail(strict=True,
-                   reason="bug 42: AbscoCreator.absco_object has no "
-                   "cache_size and interp_method arguments, so the "
-                   "NotImplementedError is a TypeError")
+# Origin: plan FT5 (A15). F0 step 9, bug 42: absorber.py
+# AbscoCreator.absco_object (the base class's, which should raise
+# NotImplementedError) took only (absco_filename, table_scale), but create()
+# calls it with cache_size and interp_method (and a spectral bound for a
+# table scale per channel), so the base class raised a TypeError instead.
 def test_absco_creator_base_is_abstract(lam):
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(NotImplementedError, match="inherited creator"):
         build(creator.absorber.AbscoCreator, **absco_cfg(lam))
+    with pytest.raises(NotImplementedError, match="inherited creator"):
+        build(creator.absorber.AbscoCreator,
+              **absco_cfg(lam, table_scale=[1.0, 1.0, 1.004]))
 
 
 # Origin: plan FT5 (A15)
