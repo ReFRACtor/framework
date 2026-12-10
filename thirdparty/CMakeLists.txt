@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.27)
 enable_language(Fortran)
 
 include(ExternalProject)
@@ -202,10 +202,12 @@ else()
     set(BLITZ_INCLUDE_DIR ${THIRDPARTY_INCLUDE_DIR} CACHE PATH "Location of blitz includes" FORCE)
 endif()
 
+# A Lua found here is used only if Lua support is on (luabind found or
+# built, below): otherwise the system's Lua headers, found outside the
+# environment, would be on every compile line.
 find_package(Lua 5.2)
 if(LUA_FOUND AND (NOT BUILD_LUA))
-    list(APPEND THIRDPARTY_INCLUDES ${LUA_INCLUDE_DIR})
-    list(APPEND THIRDPARTY_LIBRARIES ${LUA_LIBRARIES})
+    set(_rf_found_lua TRUE)
 elseif(BUILD_LUA)
     message(STATUS "Building Lua from source")
     include(lua/lua.cmake)
@@ -220,6 +222,10 @@ else()
 endif()
 
 find_package(Luabind)
+if(_rf_found_lua AND (LUABIND_FOUND OR BUILD_LUABIND))
+    list(APPEND THIRDPARTY_INCLUDES ${LUA_INCLUDE_DIR})
+    list(APPEND THIRDPARTY_LIBRARIES ${LUA_LIBRARIES})
+endif()
 if(LUABIND_FOUND AND (NOT BUILD_LUABIND))
     list(APPEND THIRDPARTY_INCLUDES ${LUABIND_INCLUDE_DIRS}) 
     list(APPEND THIRDPARTY_LIBRARIES ${LUABIND_LIBRARIES})

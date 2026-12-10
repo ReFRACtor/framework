@@ -1,5 +1,7 @@
-# Cmake will complain unless this is before project
-cmake_minimum_required(VERSION 3.13)
+# Cmake will complain unless this is before project. 3.27 as the skeleton;
+# its policies make FindPython3 take the first python on the path (the
+# environment's) rather than the newest one on the system.
+cmake_minimum_required(VERSION 3.27)
 
 # This must be called before project() since it sets this variable as empty into the cache
 set(CMAKE_BUILD_TYPE Release CACHE STRING "Type of build to create, Release (optimized) by default")
@@ -13,11 +15,6 @@ set(REFRACTOR_MAJOR_VERSION "2.0.0")
 # Mark that we are using
 enable_language(Fortran)
 
-# Force the compiler ID detection early, so it will already know to load GNU.cmake in an effort to detect use of --sysroot under Conda
-set(CMAKE_C_COMPILER_ID GNU CACHE STRING "")
-set(CMAKE_CXX_COMPILER_ID GNU CACHE STRING "")
-
-# Global setting: Use C++14
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -46,6 +43,27 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     set(CMAKE_Fortran_FLAGS "${DEBUG_FFLAGS}  -Wno-compare-reals")
   endif(DEBUG_FFLAGS)
 endif(CMAKE_BUILD_TYPE STREQUAL "Debug")
+
+# A debug build without conda's DEBUG_CXXFLAGS: CMake starts CMAKE_CXX_FLAGS
+# from CXXFLAGS, which in a conda environment have -O2, and adds only -g for
+# Debug. Use -Og then, as DEBUG_CXXFLAGS do.
+if(CMAKE_CXX_FLAGS MATCHES "(^| )-O[1-3s]( |$)")
+  add_compile_options($<$<AND:$<CONFIG:Debug>,$<COMPILE_LANGUAGE:C,CXX>>:-Og>)
+endif()
+
+# libstdc++'s checks of preconditions (operator[] in range, front() of a
+# non-empty container, ...) in a debug build.
+add_compile_definitions($<$<AND:$<CONFIG:Debug>,$<COMPILE_LANGUAGE:CXX>>:_GLIBCXX_ASSERTIONS>)
+
+# Warnings for framework's own C++ (the library and test_all, not the SWIG
+# wrapper or the third party code), in every build type: before 2.0 they
+# came only from conda's DEBUG_CXXFLAGS. -DREFRACTOR_WERROR=ON makes them
+# errors.
+set(REFRACTOR_WARNINGS -Wall -Wextra)
+option(REFRACTOR_WERROR "Treat warnings in framework's own C++ as errors" OFF)
+if(REFRACTOR_WERROR)
+  list(APPEND REFRACTOR_WARNINGS -Werror)
+endif()
 
 # Anaconda enables the -fopenmp flag for fortran with its standard compiler
 # flags. This causes problems with lidort (which was fairly hard to track
@@ -204,14 +222,6 @@ endif()
 # Blitz wants pthreads
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 
-# We want to use full paths for all the libraries, otherwise we
-# get weird behavior in conda where system libraries get picked out
-# instead of the conda library
-cmake_policy(SET CMP0060 NEW)
-
-if(POLICY CMP0068)
-  cmake_policy(SET CMP0068 NEW)
-endif()
 
 # use, i.e. don't skip the full RPATH for the build tree
 SET(CMAKE_SKIP_BUILD_RPATH  FALSE)

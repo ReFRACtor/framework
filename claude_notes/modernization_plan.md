@@ -1263,7 +1263,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      nothing else exports a `boost::` symbol, so the test is expected to pass before and after the regex
      change; it is there for the C++ standard switch as a whole.
    * The Lua compile check is C++23 too (luabind itself compiles as C++23 with gcc 16, §15).
-4. **CMake baseline.** Raise `cmake_minimum_required` (the skeleton uses 3.27), export
+4. **CMake baseline.** **Done 2026-12-09** (progress log): 3.27, no forced compiler IDs, `REFRACTOR_WERROR`, `-Wall -Wextra` on the library and `test_all` in every build type, `_GLIBCXX_ASSERTIONS` in Debug (no test aborts), `-Og` fallback, no `-DNDEBUG` in Debug (checked), the system Lua's headers kept out of builds without Lua. Raise `cmake_minimum_required` (the skeleton uses 3.27), export
    `compile_commands.json`, drop the forced compiler IDs, and add options: `REFRACTOR_SANITIZERS`
    and `REFRACTOR_COVERAGE` (both already added before FT, FT0; for the sanitizers, ASan and UBSan, with
    `-DBZ_DEBUG` dropped under UBSan as the skeleton does), `REFRACTOR_WERROR`, and `-D_GLIBCXX_ASSERTIONS` in Debug (in Release too if step 4a says so). Check what a

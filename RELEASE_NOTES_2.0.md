@@ -7,6 +7,10 @@ from the plan's table when the bindings change.
 ## Build
 
 * C++23 is required (C++14 before), and Boost's `regex` library is no longer used.
+* CMake 3.27 or newer is required (3.13 before).
+* framework's own C++ is compiled with `-Wall -Wextra` in every build type (before, only conda's Debug flags had
+  them); `-DREFRACTOR_WERROR=ON` makes these warnings errors. A Debug build defines `_GLIBCXX_ASSERTIONS`
+  (libstdc++'s precondition checks, e.g. an index out of range in `std::vector::operator[]` aborts).
 * **The `ReleaseFast` build type is gone.** It was added in 2022 (`-Ofast -march=native` for the C++, C and
   Fortran, LIDORT, VLIDORT and 2stream included) as a performance experiment and has had no user since. In 2026 it
   no longer worked: with gcc 16 and the current RT code twelve LIDORT/VLIDORT test suites never finished; with the

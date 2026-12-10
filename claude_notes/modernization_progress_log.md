@@ -1599,3 +1599,27 @@ expire regularly, so the exposed one has already lapsed).
   late 2022 to 2026-11-23 the RT libraries came from conda at normal flags, which would have hidden it). Not
   investigated further. The CMake block, `thirdparty/CMakeLists.txt`'s case, and the mentions in AGENTS.md,
   `env/Makefile` and the plan removed; `../framework-build/{build,pixi-env}-releasefast` deleted.
+
+## 2026-12-09: F0 step 4, the CMake baseline
+
+- `cmake_minimum_required(3.27)` (top and `thirdparty/`, which reset the policies to 3.12 in its scope); the explicit
+  CMP0060/CMP0068 settings dropped (3.27's defaults). The forced `CMAKE_C(XX)_COMPILER_ID GNU` dropped.
+  `compile_commands.json` was already exported.
+- **Warnings:** `REFRACTOR_WARNINGS` (`-Wall -Wextra`) on `refractor` and `test_all`, C++ only, in every build type;
+  before they came only from conda's `DEBUG_CXXFLAGS`, so Release had none. `REFRACTOR_WERROR` (off) adds
+  `-Werror`; it fails today (Debug 10,699 warnings, 10,159 of them `-Wignored-qualifiers`; Release 7,990, 9 of
+  them `-Wmaybe-uninitialized`), the step 5 baseline and F1 take them down.
+- **Debug:** `_GLIBCXX_ASSERTIONS` (C++ only); every C++ and python test passes with it, no assertion fired. The
+  Debug compile line has no `-DNDEBUG` (its flags are conda's `DEBUG_CXXFLAGS`: `-Og -g -Wall -Wextra`), and
+  `-DBZ_DEBUG`. The skeleton's `-Og` fallback for a Debug build whose flags carry `-O2` is copied (it does nothing
+  under conda, whose `DEBUG_CXXFLAGS` have `-Og`). Blitz comes through `FindBlitz.cmake`, not pkg-config, so
+  `blitz.pc`'s `-DNDEBUG -O2` don't reach the compile lines (checked).
+- **Found: the system Lua on every compile line.** `find_package(Lua)` found `/usr/include/lua5.4` in builds
+  without Lua support (no luabind), and its include directory went onto every compile line as `-isystem`. The
+  library didn't link it (not `NEEDED`). Now the Lua paths are added only when luabind is found or built.
+- **Found for step 4a:** framework's Release has no `_FORTIFY_SOURCE`: conda puts it in `CPPFLAGS`, which CMake
+  doesn't read (geocal's autotools does). Release has `-fstack-protector-strong` and `-z relro -z now`.
+- Results, each configured from clean: Debug, Release pass everything; the Lua build passes C++ and has python's 3
+  known failures (bugs 175, 176, the smoke test's list).
+- Release note: CMake 3.27, the warnings and `REFRACTOR_WERROR`, `_GLIBCXX_ASSERTIONS` in Debug.
+
