@@ -190,7 +190,6 @@ def test_str(name):
 
 # Classes that declare %pickle_serialization but don't pickle
 PICKLE_BUGS = {
-    "Time": "bug 60: Time.__reduce__ calls self.pgs() (fp_time.i:249), there is only pgs_time",
     "FdForwardModel": "bug 61: serialize() declared (fd_forward_model.h:48) but never defined or FP_IMPLEMENTed, 'unregistered class'",
     "SolarDopplerShiftDistanceVelocity": "bug 62: no serialize()/FP_EXPORT in solar_doppler_shift_distance_velocity.h, 'unregistered class'",
     "SolarAbsorptionAndContinuum": "bug 62: its SolarDopplerShiftDistanceVelocity member has no serialization",
