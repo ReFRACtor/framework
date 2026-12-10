@@ -139,6 +139,11 @@ from the plan's table when the bindings change.
 * A number divided by a `Unit` or an `AutoDerivativeDouble` in Python (`2.0 / rf.Unit("m")`, `1 / x`) works; it
   raised `TypeError`.
 * `rf.ObserverNamedSpectrumVector` exists (it was only in `refractor.framework_swig.named_spectrum`).
+* `ForwardModelSpectralGrid`'s grid functions (`low_resolution_grid`, `high_resolution_grid`,
+  `high_resolution_interpolated_grid`, `interpolate_spectrum`, `pixel_list`) and `number_spectrometer` are virtual,
+  so a Python subclass's version is used by C++ (the forward model, the spectrum effects, and the base class's own
+  functions that call each other). Before, C++ always used the base class's. `OSSForwardModelSpectralGrid`'s
+  `high_resolution_grid` now reaches C++ code given that grid; no C++ code in framework is given it today.
 
 ## Changed results
 

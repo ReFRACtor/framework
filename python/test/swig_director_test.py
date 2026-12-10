@@ -814,7 +814,7 @@ class PySubStateCorrection(rf.SubStateVectorArrayInstrumentCorrection):
 
 
 class PySpectralGrid(rf.ForwardModelSpectralGrid):
-    """Overrides the grid functions: they are not virtual (bug 22)"""
+    """Overrides the grid functions (not virtual before F0 step 9, bug 22)"""
 
     def high_resolution_grid(self, i):
         hit("high_resolution_grid")
@@ -1256,9 +1256,11 @@ def _sub_state_correction():
 @scenario("ForwardModelSpectralGrid")
 def _spectral_grid():
     fm = mini_model()
-    grid = PySpectralGrid()
+    # with the model's parts, and no setup_grid() in run(): setup_grid
+    # replaces the grid with a new C++ one
+    grid = PySpectralGrid(fm.instrument, fm.spectral_window, fm.spectrum_sampling)
     fm.spectral_grid = grid
-    return Case(grid, fm, lambda: (fm.setup_grid(), fm.radiance(0)), {"high_resolution_grid"}, "high_resolution_grid")
+    return Case(grid, fm, lambda: fm.radiance(0), {"high_resolution_grid"}, "high_resolution_grid")
 
 
 @scenario("ObserverPtrNamedSpectrum")
@@ -1291,8 +1293,6 @@ XFAIL_SCENARIO = {
     "SubStateVectorArrayInstrumentCorrection": (
         "bug 106: the director of SubStateVectorArray<InstrumentCorrection> declares none of the state "
         "functions (no %sub_state_virtual_func), so state_vector.add_observer(python subclass) ends in RecursionError", True),
-    "ForwardModelSpectralGrid": (
-        "bug 22: ForwardModelSpectralGrid's grid functions are not virtual, a Python override is never called", False),
 }
 
 # What pickling the Python subclass does, where it is not a round trip

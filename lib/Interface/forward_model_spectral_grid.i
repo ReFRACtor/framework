@@ -31,11 +31,11 @@ public:
   std::string print_to_string() const;
   std::string print_parent() const;
   %python_attribute(number_spectrometer, virtual int);
-  SpectralDomain low_resolution_grid(int Spec_index) const;
-  SpectralDomain high_resolution_grid(int Spec_index) const;
-  SpectralDomain high_resolution_interpolated_grid(int Spec_index) const;
-  Spectrum interpolate_spectrum(const Spectrum& Spec_in, int Spec_index) const;
-  const std::vector<int> pixel_list(int Spec_index) const;
+  virtual SpectralDomain low_resolution_grid(int Spec_index) const;
+  virtual SpectralDomain high_resolution_grid(int Spec_index) const;
+  virtual SpectralDomain high_resolution_interpolated_grid(int Spec_index) const;
+  virtual Spectrum interpolate_spectrum(const Spectrum& Spec_in, int Spec_index) const;
+  virtual std::vector<int> pixel_list(int Spec_index) const;
   %python_attribute(subobject_list, std::vector<boost::shared_ptr<GenericObject> >);
   %pickle_serialization();
 };

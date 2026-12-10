@@ -36,38 +36,41 @@ public:
 
   ForwardModelSpectralGrid() {}
   virtual ~ForwardModelSpectralGrid() {}
+  // The grid functions are virtual so a Python subclass (a SWIG
+  // director) can change them for the C++ code that uses the grid,
+  // including the functions here that call each other.
   virtual void print(std::ostream& Os) const {Os << "ForwardModelSpectralGrid";}
 
   //-----------------------------------------------------------------------
   /// Number of spectrometer.
   //-----------------------------------------------------------------------
 
-  int number_spectrometer() const { return spectral_window->number_spectrometer(); }
+  virtual int number_spectrometer() const { return spectral_window->number_spectrometer(); }
 
   //-----------------------------------------------------------------------
   /// The low resolution grid.
   //-----------------------------------------------------------------------
 
-  SpectralDomain low_resolution_grid(int Spec_index) const;
+  virtual SpectralDomain low_resolution_grid(int Spec_index) const;
 
   //-----------------------------------------------------------------------
   /// The high resolution grid, possibly nonuniform
   //-----------------------------------------------------------------------
 
-  SpectralDomain high_resolution_grid(int Spec_index) const;
+  virtual SpectralDomain high_resolution_grid(int Spec_index) const;
 
   //-----------------------------------------------------------------------
   /// The high resolution grid, interpolated to be uniform.
   //-----------------------------------------------------------------------
 
-  SpectralDomain high_resolution_interpolated_grid(int Spec_index) const;
+  virtual SpectralDomain high_resolution_interpolated_grid(int Spec_index) const;
 
-  Spectrum interpolate_spectrum(const Spectrum& Spec_in, int Spec_index) const;
+  virtual Spectrum interpolate_spectrum(const Spectrum& Spec_in, int Spec_index) const;
 
   //-----------------------------------------------------------------------
   /// Pixel indexes to use for low resolution grid.
   //-----------------------------------------------------------------------
-  std::vector<int> pixel_list(int Spec_index) const;
+  virtual std::vector<int> pixel_list(int Spec_index) const;
   virtual std::vector<boost::shared_ptr<GenericObject> >
   subobject_list() const
   { std::vector<boost::shared_ptr<GenericObject> > res;
