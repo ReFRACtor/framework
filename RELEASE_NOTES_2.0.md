@@ -101,6 +101,10 @@ from the plan's table when the bindings change.
 * `AbscoAer` with `INTERPOLATE_WN`: a wavenumber between the last line of a cache block and the next (every 5000
   lines with the default cache) read one line past the cache (a Debug build aborted; an optimized one used whatever
   was there). It now interpolates between the right lines.
+* `PCARt`: the per-point RT calculations used the wavenumber truncated to an integer, so whatever depends on the
+  wavenumber outside the optical properties (a surface albedo slope, its Jacobian) was taken at the wrong
+  wavenumber, up to 1 cm^-1 off. In the test configuration the Jacobian with respect to the albedo slope changed by
+  up to 0.3% of its largest value.
 
 ## Porting refractor-muses
 
