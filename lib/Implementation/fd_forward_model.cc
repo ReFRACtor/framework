@@ -1,6 +1,17 @@
 #include "fd_forward_model.h"
+#include "fp_serialize_support.h"
 using namespace FullPhysics;
 using namespace blitz;
+
+template<class Archive>
+void FdForwardModel::serialize(Archive & ar,
+			       const unsigned int UNUSED(version))
+{
+  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ForwardModel)
+    & FP_NVP(real_fm) & FP_NVP(statev) & FP_NVP(perturb);
+}
+
+FP_IMPLEMENT(FdForwardModel);
 
 #include "logger.h"
 
