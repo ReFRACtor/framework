@@ -282,14 +282,6 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
           0.3, 0.05, 0.02;
       return boost::make_shared<GroundRossLi>(c, ref_points(), band_names());
     }, check_ground);
-  // bug 82: StokesCoefficientImpBase's cached stokes_coeff isn't
-  // serialized and only StokesCoefficientFraction's constructor gives it
-  // its shape (stokes_coefficient_fraction.cc:34), so on a copy read
-  // back calc_stokes_coeff (:69) assigns the parallel coefficients to a
-  // 0 x 0 array: a Debug build aborts on Blitz's shape check, an
-  // optimized one returns an empty array. A crash can't be an expected
-  // failure: the entry is printed but not round tripped. Shown by
-  //   script/bug_hunt/serialize_round_trip_probe.cc (./probe stokes)
   add_object<StokesCoefficientFraction>(T, a, "StokesCoefficientFraction",
     [] {
       Array<double, 2> s(3, 4);
@@ -303,7 +295,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
     [](const StokesCoefficient& A, const StokesCoefficient& B) {
       BOOST_CHECK_MATRIX_CLOSE(A.stokes_coefficient().value(),
                                B.stokes_coefficient().value());
-    }).known_round_trip_bug = "82";
+    });
   add_object<SurfaceTemperatureDirect>(T, a, "SurfaceTemperatureDirect",
     [] {
       ArrayWithUnit<double, 1> t;

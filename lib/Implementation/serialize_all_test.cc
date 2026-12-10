@@ -198,6 +198,15 @@ BOOST_AUTO_TEST_CASE(round_trip_ground_piecewise)
   round_trip(serialize_instance("GroundEmissivityPiecewise"));
 }
 
+// Origin: plan FT3(a), F0 step 9, bug 82: StokesCoefficientFraction read
+// back computed into the empty cached array its base class doesn't
+// serialize (a Debug build aborted on Blitz's shape check, an optimized
+// one returned an empty array)
+BOOST_AUTO_TEST_CASE(round_trip_stokes_coefficient_fraction)
+{
+  round_trip(serialize_instance("StokesCoefficientFraction"));
+}
+
 // The archive of a ChapmanBoaRT written again after reading has 3 more
 // (null) cache observers in the atmosphere (F0 step 9's rows on observer
 // copies in chapman_boa_rt.cc and observers added again in load()).
