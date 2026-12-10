@@ -39,6 +39,9 @@ from the plan's table when the bindings change.
   forms) raises a `RuntimeError` naming the file and the reason when the file can't be opened (a directory that
   doesn't exist, no permission, a directory of that name) or a write fails (a full disk). These used to return
   without an error and without writing the file, or for a large `.gz` file hang at 100% CPU.
+* `FmNLLSProblem` is a subclass of `NLLSProblem` in Python, as it is in C++ (its `.i` declared it with no base), so
+  it has `NLLSProblem`'s functions and properties (`cost`, `residual_x`, ...) and can be pickled; pickling used to
+  raise a `TypeError`.
 
 ## Porting refractor-muses
 

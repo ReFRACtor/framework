@@ -190,7 +190,6 @@ def test_str(name):
 
 # Classes that declare %pickle_serialization but don't pickle
 PICKLE_BUGS = {
-    "FmNLLSProblem": "bug 64: fm_nlls_problem.i:23 %pickle_serialization on a class that is not a GenericObject, TypeError in serialize_write_binary",
 }
 # What is compared after the round trip, when str() isn't the whole value
 PICKLE_COMPARE = {
@@ -200,6 +199,9 @@ PICKLE_COMPARE = {
     "FdForwardModel": lambda a, b: (a.num_channels == b.num_channels and
                                     list(a.state_vector.state) == list(b.state_vector.state) and
                                     list(a.spectral_domain(0).data) == list(b.spectral_domain(0).data)),
+    # Origin: F0 step 9, bug 64
+    "FmNLLSProblem": lambda a, b: (a.parameter_size == b.parameter_size and
+                                   a.residual_size == b.residual_size),
 }
 
 
