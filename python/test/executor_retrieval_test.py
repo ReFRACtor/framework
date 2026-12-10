@@ -326,20 +326,23 @@ def test_strategy_executor_update_covariance_unknown_component():
         e.update_covariance(cfg)
 
 
-# Origin: plan FT9 step 5. bug 170: update_covariance checks
+# Origin: plan FT9 step 5. F0 step 9, bug 170: update_covariance checked
 # `not hasattr(solver, "problem") and not hasattr(solver.problem,
 # "max_a_posteriori")` (strategy_executor.py:120): with `and` a solver that
-# has no problem at all raises AttributeError from `solver.problem` instead of
+# has no problem at all raised AttributeError from `solver.problem` instead of
 # logging "Solver is not using MaxAPosteriori problem" and returning, as
-# intended (and as the same method does for the other missing pieces).
-@pytest.mark.xfail(strict=True, raises=AttributeError,
-                   reason="bug 170: update_covariance tests for a "
-                   "missing solver.problem with 'and' instead of 'or'")
+# intended (and as the same method does for the other missing pieces). A
+# problem that is not a MAP one gets the same message.
 def test_strategy_executor_update_covariance_solver_without_problem(caplog):
     cfg = FakeConfig(components={})
     del cfg.solver.problem
     e = StrategyExecutor(config_inst=cfg)
     e.covariance_storage = {"a": np.eye(2)}
+    with caplog.at_level("ERROR"):
+        e.update_covariance(cfg)
+    assert "Solver is not using MaxAPosteriori problem" in caplog.text
+    caplog.clear()
+    cfg.solver.problem = object()
     with caplog.at_level("ERROR"):
         e.update_covariance(cfg)
     assert "Solver is not using MaxAPosteriori problem" in caplog.text
