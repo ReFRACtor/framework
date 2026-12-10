@@ -1,0 +1,76 @@
+diff --git a/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc b/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc
+index d09808f5..ad48901a 100644
+--- a/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc
++++ b/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc
+@@ -256,3 +256,71 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian_quick)
+ }
+ 
+ BOOST_AUTO_TEST_SUITE_END()
++
++// Probe for bug 124 (F0 step 8a): is the uniform/nonuniform difference in
++// the A band LSI's dependence on the set of wavenumbers it is given?
++BOOST_AUTO_TEST_SUITE(nonuniform_lsi_rt_bug124_probe)
++namespace {
++double max_rel_at_common(const Array<double, 1>& g1, const Array<double, 1>& v1,
++                         const Array<double, 1>& g2, const Array<double, 1>& v2)
++{
++  Array<int, 1> ci = closest_point(g1, g2);
++  double r = 0;
++  for(int i = 0; i < ci.rows(); ++i) {
++    if(g1(ci(i)) != g2(i))
++      BOOST_ERROR("grid point not in uniform grid");
++    double d = std::abs(v2(i) - v1(ci(i))) / (std::abs(v2(i) + v1(ci(i))) / 2.0);
++    if(std::isfinite(d)) r = std::max(r, d);
++  }
++  return r;
++}
++}
++BOOST_FIXTURE_TEST_CASE(probe, LidortLowHighLambertianFixture)
++{
++  IfstreamCs grid_in1(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
++  IfstreamCs grid_in2(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_wco2_oco__absco_v3.1.0__wn");
++  IfstreamCs grid_in3(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_sco2_oco__absco_v3.1.0__wn");
++  Array<double, 1> grid_data1, grid_data2, grid_data3;
++  grid_in1 >> grid_data1;
++  grid_in2 >> grid_data2;
++  grid_in3 >> grid_data3;
++  boost::shared_ptr<SimpleFixedSpectrumSampling>
++    unif_rt_grid(new SimpleFixedSpectrumSampling(12928.0-1, 13213.0+1, 0.01,
++                                             6145.0-1,  6307.0+1, 0.01,
++                                             4790.0-1,  4917.0+1, 0.01));
++  NonuniformSpectrumSampling nonunif_rt_grid(SpectralDomain(grid_data1, units::inv_cm),
++     SpectralDomain(grid_data2, units::inv_cm), SpectralDomain(grid_data3, units::inv_cm), unif_rt_grid);
++  HdfFile config(test_data_dir() + "lua/example_static_input.h5");
++  LsiRt rt(low_rt, high_rt, config);
++  int i = 0;
++  SpectralDomain sd1 = unif_rt_grid->spectral_domain(i, lowres_grid(i), high_res_extension(i));
++  SpectralDomain sd2 = nonunif_rt_grid.spectral_domain(i, lowres_grid(i), high_res_extension(i));
++  Array<double, 1> g1 = sd1.wavenumber(), g2 = sd2.wavenumber();
++  std::cout << "bug124: uniform points " << g1.rows() << ", nonuniform points " << g2.rows() << "\n";
++  // 1. LSI reflectance, as the long case
++  Array<double, 1> r1 = rt.reflectance(sd1, i, true).spectral_range().data();
++  Array<double, 1> r2 = rt.reflectance(sd2, i, true).spectral_range().data();
++  std::cout << "bug124: LSI reflectance max rel diff " << max_rel_at_common(g1, r1, g2, r2) << "\n";
++  // 2. Low stream alone (each wavenumber independent)
++  Array<double, 1> l1 = low_rt->reflectance(sd1, i, true).spectral_range().data();
++  Array<double, 1> l2 = low_rt->reflectance(sd2, i, true).spectral_range().data();
++  std::cout << "bug124: low stream max rel diff " << max_rel_at_common(g1, l1, g2, l2) << "\n";
++  // 3. The LSI correction alone
++  Array<double, 1> c1 = rt.correction_only(sd1, i).value()(Range::all(), 0);
++  Array<double, 1> c2 = rt.correction_only(sd2, i).value()(Range::all(), 0);
++  Array<int, 1> ci = closest_point(g1, g2);
++  double cd = 0;
++  for(int k = 0; k < ci.rows(); ++k) cd = std::max(cd, std::abs(c2(k) - c1(ci(k))));
++  std::cout << "bug124: correction max abs diff " << cd << "\n";
++  // 4. Control: a uniform subset of the uniform grid with as many points as
++  //    the nonuniform grid, no relation to line positions
++  int step = g1.rows() / g2.rows();
++  int n3 = (g1.rows() - 1) / step + 1;
++  Array<double, 1> g3(n3);
++  for(int k = 0; k < n3; ++k) g3(k) = g1(k * step);
++  SpectralDomain sd3(g3, units::inv_cm);
++  Array<double, 1> r3 = rt.reflectance(sd3, i, true).spectral_range().data();
++  std::cout << "bug124: every " << step << "th uniform point (" << n3 << " points) LSI max rel diff "
++            << max_rel_at_common(g1, r1, g3, r3) << "\n";
++}
++BOOST_AUTO_TEST_SUITE_END()

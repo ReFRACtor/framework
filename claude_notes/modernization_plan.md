@@ -1440,7 +1440,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    (its container library, proxy source, `__module__`, `.this`). Before F4: tag the last SWIG commit
    (`swig-final`, local) and keep a build of it in its own prefix, so the SWIG results can be made again
    after the environment has moved on.
-8a. **The three long tests that fail the first time they run** (bugs 10 to 12; added 2026-12-07, triage D7):
+8a. **The three long tests that fail the first time they run** (bugs 10 to 12; added 2026-12-07, triage D7): *Done 2026-12-10* (progress log: the causes found, the fixes go to step 9; bug 124's test needs a ruling).
    `lsi_rt` (`err_est` 2.4e-6 against 1e-7), `connor_cost_function` (about 1e-4 relative) and
    `standard_forward_model/radiance_and_jacobian` (jacobian 0.06 against 1e-5). **Ruled: find the cause before
    regenerating anything.** Build the commit that made each expected file (`54e64712` for bugs 11 and 12, the

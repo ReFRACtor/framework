@@ -1,0 +1,9 @@
+Running 1 test case...
+bug124: uniform points 28701, nonuniform points 10072
+bug124: LSI reflectance max rel diff 0.00327687
+bug124: low stream max rel diff 0
+bug124: correction max abs diff 0.00252166
+bug124: every 2th uniform point (14351 points) LSI max rel diff 0.00540747
+
+[1;32;49m*** No errors detected
+[0;39;49m
