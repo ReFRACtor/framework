@@ -255,15 +255,15 @@ def test_empirical_orthogonal_function(lam):
     assert e.hdf_group_name == "Instrument/EmpiricalOrthogonalFunction"
 
 
-# Origin: plan FT5 (A15). bug 47: instrument.py RadianceScaling.create
-# calls self.desc_band_name(), which is not a parameter of the creator, so
-# every call raises AttributeError (and band_name is not used after).
-@pytest.mark.xfail(strict=True, raises=AttributeError,
-                   reason="bug 47: RadianceScaling.create calls "
-                   "self.desc_band_name, which is not defined")
+# Origin: plan FT5 (A15). F0 step 9, bug 47: instrument.py
+# RadianceScaling.create called self.desc_band_name(), which is not a
+# parameter of the creator, so every call raised AttributeError (and
+# band_name was not used after).
 def test_radiance_scaling(lam):
     r = build(creator.instrument.RadianceScaling,
-              scaling_params=np.array([[1.0, 0.0]] * 3),
+              scaling_params=np.array([[1.0, 0.0], [1.1, 0.2], [1.2, 0.3]]),
               band_reference=lam["band_reference"],
-              create_args={"sensor_index": 0, "channel_name": "A-Band"})
+              create_args={"sensor_index": 1, "channel_name": "WC-Band"})
     assert isinstance(r, rf.RadianceScalingSvFit)
+    assert r.radiance_scaling_coeff == approx([1.1, 0.2])
+    assert r.state_vector_name_i(0).startswith("Radiance Scaling WC-Band")

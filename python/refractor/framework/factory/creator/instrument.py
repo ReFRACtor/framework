@@ -312,7 +312,6 @@ class RadianceScaling(Creator):
 
         params = self.scaling_params()
         band_ref = self.band_reference()
-        band_name = self.desc_band_name()
 
         return rf.RadianceScalingSvFit(params[sensor_index, :], band_ref[sensor_index], channel_name)
 
