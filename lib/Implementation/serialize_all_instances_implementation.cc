@@ -604,5 +604,5 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
       return boost::make_shared<ForwardModelWithCloudHandling>
         (fixture_object<ForwardModel>(lamb, "forward_model"),
          boost::make_shared<CloudFractionFromState>(0.35), v);
-    }).known_print_bug = "80";
+    });
 }

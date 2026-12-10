@@ -87,7 +87,7 @@ Spectrum ForwardModelWithCloudHandling::radiance
 void ForwardModelWithCloudHandling::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "  ");
-  Os << "FowardModelWithCloudHandling:\n"
+  Os << "ForwardModelWithCloudHandling:\n"
      << "  cloud fraction:    " << cfrac_->cloud_fraction() << " \n"
      << "  underlying forward model: \n";
   opad << *fmodel_ << "\n";

@@ -232,14 +232,12 @@ BOOST_AUTO_TEST_CASE(print_spectrum_effect_overrides)
     print_names_class(serialize_instance(n));
 }
 
-// bug 80: ForwardModelWithCloudHandling prints its name misspelt,
-// "FowardModelWithCloudHandling" (forward_model_with_cloud_handling.cc:92).
-// Origin: plan FT3(b)
-BOOST_AUTO_TEST_CASE(print_forward_model_with_cloud_handling,
-                     *boost::unit_test::expected_failures(1))
+// ForwardModelWithCloudHandling printed its name misspelt,
+// "FowardModelWithCloudHandling" (an expected failure until fixed).
+// Origin: plan FT3(b), F0 step 9, bug 80
+BOOST_AUTO_TEST_CASE(print_forward_model_with_cloud_handling)
 {
   print_names_class(serialize_instance("ForwardModelWithCloudHandling"));
-  check_expected_failures(1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

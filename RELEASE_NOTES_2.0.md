@@ -122,6 +122,7 @@ from the plan's table when the bindings change.
   `SolarReferenceSpectrum` print their own description (`<<`, `print_to_string()`, `str()` in Python), which
   includes their parameters; they printed "SpectrumEffectImpBase" or "SpectrumEffect". So does a `StandardForwardModel`
   holding them. Their `print` takes the base class's optional `Short_form` argument.
+* `ForwardModelWithCloudHandling` prints "ForwardModelWithCloudHandling" (it was misspelt "Foward...").
 
 ## Changed results
 
