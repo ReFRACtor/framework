@@ -499,13 +499,6 @@ void check_lrad_jacobian(int Nstokes, LRadDriver::PsMode Mode,
   check_jacobian(calc, fd, Rel_tol, 1e-9, Msg);
 }
 
-// bug 114: the Cox-Munk and land BRDF surface routines write R1(2)
-// (and Ls_R1(2,:)) whatever nstokes is (l_surface.F90:328, 611, 629,
-// 915, 1313), so the first order with nstokes == 1 on those surfaces
-// writes past the end of R1: a Debug build stops with a Fortran bounds
-// error, an optimized build writes over the caller's stack. Only the
-// Lambertian surface is run with nstokes == 1 and the first order here;
-// script/bug_hunt/l_rad_nstokes1_surface_probe.cc shows the crash.
 void compare_intensity_only(const LRadTestAtmosphere& A, const LRadCase& C,
                             LRadDriver::PsMode Mode, bool First_order)
 {
@@ -558,9 +551,14 @@ BOOST_FIXTURE_TEST_CASE(intensity_only_matches_polarized, GlobalFixture)
       BOOST_TEST_CONTEXT(case_name(c, mode) << ", second order only") {
         compare_intensity_only(a, c, mode, false);
       }
+      // Origin: F0 step 9, bug 114. The first order with nstokes == 1
+      // on the Cox-Munk and land BRDF surfaces wrote past the end of
+      // its one element arrays (a Fortran bounds error in Debug).
+      BOOST_TEST_CONTEXT(case_name(c, mode) << ", first and second order") {
+        compare_intensity_only(a, c, mode, true);
+      }
       if(c.surface_type == 1)
-        BOOST_TEST_CONTEXT(case_name(c, mode) << ", first and second order") {
-          compare_intensity_only(a, c, mode, true);
+        BOOST_TEST_CONTEXT(case_name(c, mode) << ", the second order is computed") {
           // The second order changes the intensity (so it was computed).
           LRadDriver d1(a.nstream, 1, 1, false, false, mode), df(a.nstream, 1,
                         1, false, false, mode);
@@ -582,10 +580,10 @@ BOOST_FIXTURE_TEST_CASE(intensity_only_jacobian, GlobalFixture)
       check_lrad_jacobian(1, mode, a, c, true, 1e-6,
                           "nstokes 1, second order only, " +
                           case_name(c, mode), false);
-      if(c.surface_type == 1)
-        check_lrad_jacobian(1, mode, a, c, true, 1e-6,
-                            "nstokes 1, first and second order, " +
-                            case_name(c, mode));
+      // Origin: F0 step 9, bug 114 (every surface, not only Lambertian)
+      check_lrad_jacobian(1, mode, a, c, true, 1e-6,
+                          "nstokes 1, first and second order, " +
+                          case_name(c, mode));
     }
 }
 

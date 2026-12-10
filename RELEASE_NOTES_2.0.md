@@ -95,6 +95,9 @@ from the plan's table when the bindings change.
 * `VlidortRt` (and the VLIDORT driver) with nstokes 3 or 4: the Jacobian with respect to the aerosol was wrong
   (Q and U by up to a factor of 100 and of the wrong sign, I by 0.6 to 2%): the derivative of the b1 element was
   given VLIDORT with the wrong sign. Radiances are unchanged.
+* `LRadRt` and `LRadDriver` with one Stokes element (e.g. wrapping a scalar RT) on a Cox-Munk or land BRDF surface:
+  the first order wrote one element past its arrays (a bounds error in a Debug build, memory overwritten in an
+  optimized one). Any result that depended on the overwritten memory may change.
 
 ## Porting refractor-muses
 
