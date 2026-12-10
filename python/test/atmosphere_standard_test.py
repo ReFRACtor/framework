@@ -39,15 +39,6 @@ def test_column_optical_depth_spec_index_change():
 # ---------------------------------------------------------------------------
 # Failure paths (plan FT7): indexes and names outside what the atmosphere has.
 
-from test_support.crash_support import run_python, assert_crashed, skip_unless_blitz_checks
-
-_FIXTURE_CODE = f"""
-import os
-os.environ.setdefault("abs_top_srcdir", {os.environ['abs_top_srcdir']!r})
-c = rf.read_shelve({serialized_test_data_dir + "lambertian_example_config.bin.gz"!r})
-a = c.atmosphere
-"""
-
 
 # Origin: plan FT7: a spectrometer index outside 0..number_spectrometer-1 is a
 # range error for the optical depth and the single scattering albedo
@@ -68,19 +59,16 @@ def test_nan_wavenumber_gives_nan(lambertian_objects):
     assert np.all(np.isnan(od))
 
 
-# Origin: plan FT7, bug 99: crash. column_optical_depth with a gas that
-# isn't in the absorber (absorber->gas_index gives -1 and
-# atmosphere_standard.cc:461 indexes with it), and with a spectrometer index
-# outside the atmosphere's (optical_depth_each_layer of the absorber is not
-# range checked, the optical depth path above is): Blitz's slice assertion
-# in Debug (SIGABRT), a read outside the array in Release (which returned
-# without an error there). Changed 2026-12-08: skips in a build without Blitz's
-# range checks, and the message is checked rather than the signal.
-@pytest.mark.parametrize("call", ["a.column_optical_depth(13000.0, 0, 'XX')",
-                                  "a.column_optical_depth(13000.0, 99, 'O2')"],
-                         ids=["unknown_gas", "spec_99"])
+# Origin: plan FT7, bug 99: column_optical_depth with a gas that isn't in
+# the absorber (absorber->gas_index gave -1 and it was used as an index) and
+# with a spectrometer index outside the atmosphere's crashed: Blitz's slice
+# assertion in Debug (SIGABRT), a read outside the array in Release. Changed
+# F0 step 9 (fixed): a subprocess crash test before.
 @require_serialize
-def test_column_optical_depth_bad_arguments_crash(call):
-    skip_unless_blitz_checks("an index outside the absorber's arrays")
-    r = run_python(_FIXTURE_CODE + call + "\n")
-    assert_crashed(r, "Precondition failure")
+def test_column_optical_depth_bad_arguments(lambertian_objects):
+    a = lambertian_objects.atmosphere
+    with pytest.raises(RuntimeError, match="Gas named XX is not in the absorber"):
+        a.column_optical_depth(13000.0, 0, 'XX')
+    for spec in (99, -1):
+        with pytest.raises(RuntimeError, match="Out of range error"):
+            a.column_optical_depth(13000.0, spec, 'O2')

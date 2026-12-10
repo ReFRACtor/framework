@@ -483,6 +483,26 @@ BOOST_AUTO_TEST_CASE(legacy)
 
 }
 
+// Origin: F0 step 9, bug 99
+BOOST_AUTO_TEST_CASE(column_optical_depth_bad_arguments)
+{
+  // A gas the absorber doesn't have and a sensor outside the
+  // atmosphere's are refused, naming them
+  boost::shared_ptr<AtmosphereLegacy> atm_legacy
+    (new AtmosphereLegacy(atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(), atm->rayleigh_ptr(),
+                          atm->aerosol_ptr(), atm->relative_humidity_ptr(), atm->ground(), 
+                          atm->altitude_ptr(), atm->constant_ptr()));
+  for(RtAtmosphere* a : {(RtAtmosphere*) atm.get(), (RtAtmosphere*) atm_legacy.get()}) {
+    CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, 0, "XX"),
+                                   "Gas named XX is not in the absorber");
+    CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, 99, "O2"),
+                                   "Value:           99");
+    CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, -1, "O2"),
+                                   "Value:           -1");
+    BOOST_CHECK(a->column_optical_depth(13179.0, 0, "O2").value() > 0);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())

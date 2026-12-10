@@ -80,6 +80,9 @@ from the plan's table when the bindings change.
   with (`Lidort_Pars.maxlayers()`), and the `setup_height_grid` of the LIDORT, VLIDORT and first order drivers a
   height grid with no layers or more than that maximum, with a `RuntimeError` naming the number. These used to be
   taken, and the first use aborted (Debug) or wrote past the RT's arrays (an optimized build).
+* `AtmosphereStandard.column_optical_depth` and `AtmosphereLegacy.column_optical_depth` raise a `RuntimeError` for
+  a gas the absorber doesn't have ("Gas named XX is not in the absorber") and for a spectrometer index out of range;
+  both crashed (a Debug build aborted, an optimized one read outside the array).
 
 ## Changed results
 

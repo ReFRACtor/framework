@@ -116,6 +116,12 @@ public:
   virtual AutoDerivative<double> 
   column_optical_depth(double wn, int spec_index, const std::string& Gas_name) const
   {
+    int gas_index = absorber->gas_index(Gas_name);
+    if(gas_index < 0) {
+      Exception e;
+      e << "Gas named " << Gas_name << " is not in the absorber";
+      throw e;
+    }
     if (totaltaug_cache) {
       // The cache holds one sensor's values: fill_cache empties it for
       // another sensor.
@@ -123,10 +129,10 @@ public:
           not totaltaug_cache->is_valid(wn))
         fill_cache(wn, spec_index);
 
-      return (*totaltaug_cache)[wn](absorber->gas_index(Gas_name));
+      return (*totaltaug_cache)[wn](gas_index);
     } else {
       fill_cache(wn, spec_index);
-      return totaltaug(absorber->gas_index(Gas_name));
+      return totaltaug(gas_index);
     }
   }
   virtual boost::shared_ptr<ArrayAdCache<double, double, 1> >& column_optical_depth_cache()
