@@ -65,23 +65,6 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-// bug 78: Level1bInfo derives from Printable<GenericObject>
-// instead of Printable<Level1bInfo> (level_1b_info.h:14) and its print()
-// is private (level_1b_info.h:84), so neither it nor ExampleLevel1bInfo
-// can be printed: print_to_string() and operator<< don't compile
-// (Printable casts this to GenericObject, which has no print_wrapper), and
-// print() can't be called. A compile error can't be an expected failure:
-// the entry prints a placeholder, is marked known_print_bug, and the
-// failure is shown by compiling
-//   std::cout << ExampleLevel1bInfo(test_data_dir() + "in/common/l1b_example_data.h5");
-namespace FullPhysics {
-template<> std::string
-serialize_instance_print<ExampleLevel1bInfo>(const ExampleLevel1bInfo&)
-{
-  return "(ExampleLevel1bInfo can't be printed, 78)";
-}
-}
-
 namespace {
 const std::string lamb = "lambertian_example_config.bin.gz";
 const double wn = 13000.0;
@@ -451,8 +434,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
     }).print_name = "Meteorology";
   add_object<ExampleLevel1bInfo>(T, a, "ExampleLevel1bInfo",
     [] { return boost::make_shared<ExampleLevel1bInfo>
-        (serialize_test_data_dir() + "in/common/l1b_example_data.h5"); })
-    .known_print_bug = "78";
+        (serialize_test_data_dir() + "in/common/l1b_example_data.h5"); });
   add_object<Level1bCache>(T, a, "Level1bCache",
     [] { return boost::make_shared<Level1bCache>
         (*fixture_object<Level1b>(lamb, "level_1b")); },

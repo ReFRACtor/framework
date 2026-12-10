@@ -31,6 +31,7 @@ public:
   (Time search_time, int spec_index=0);
   static DoubleWithUnit obs_distance
   (boost::shared_ptr<Level1b>, double lat, double lon, int spec_index=0);
+  std::string print_to_string() const;
   %pickle_serialization();
 };
 }

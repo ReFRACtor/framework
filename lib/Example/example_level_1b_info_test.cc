@@ -134,4 +134,14 @@ BOOST_AUTO_TEST_CASE(accessors)
     BOOST_CHECK_EQUAL((int) info.level1b_list().size(), 5);
 }
 
+// Origin: F0 step 9, bug 78
+BOOST_AUTO_TEST_CASE(print)
+{
+  ExampleLevel1bInfo l1b_info(test_data_dir() + "in/common/l1b_example_data.h5");
+  std::ostringstream os;
+  os << l1b_info;
+  BOOST_CHECK_EQUAL(os.str(), "ExampleLevel1bInfo");
+  BOOST_CHECK_EQUAL(l1b_info.print_to_string(), "ExampleLevel1bInfo");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

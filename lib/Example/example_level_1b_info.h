@@ -20,6 +20,7 @@ public:
     
   std::vector<boost::shared_ptr<Level1b>> level1b_list();
   const boost::shared_ptr<HdfFile>& input() const { return input_;}
+  virtual void print(std::ostream& Os) const { Os << "ExampleLevel1bInfo"; }
     
 private:
   boost::shared_ptr<HdfFile> input_;

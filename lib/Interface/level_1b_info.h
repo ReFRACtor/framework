@@ -11,7 +11,7 @@ namespace FullPhysics {
   Used to get observation information from L1B readers
 *******************************************************************/
 
-class Level1bInfo : public Printable<GenericObject> {
+class Level1bInfo : public Printable<Level1bInfo> {
 public:
 
 //-----------------------------------------------------------------------
@@ -76,7 +76,7 @@ private:
 /// Internal comparator for use in sorting level1b observations by time
 //-----------------------------------------------------------------------
     static bool compare_level1b_time(const boost::shared_ptr<Level1b>& level1b_1, const boost::shared_ptr<Level1b>& level1b_2, Time search_time, int spec_index=0);
-
+public:
 //-----------------------------------------------------------------------
 /// Print description of object.
 //-----------------------------------------------------------------------

@@ -113,6 +113,8 @@ from the plan's table when the bindings change.
   indented by four spaces. A print (`print_to_string()`, `str()` in Python) or an exception message shorter than 4
   characters came out with the rest of "blah" after it ("x" as "xlah", an empty message as "blah"); it is now what
   was written.
+* `Level1bInfo` and `ExampleLevel1bInfo` can be printed (`<<` in C++, `print_to_string()` in Python); neither
+  compiled before.
 
 ## Changed results
 
