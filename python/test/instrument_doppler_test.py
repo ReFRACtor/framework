@@ -7,11 +7,10 @@ import refractor.framework as rf
 from test_support import *
 
 
-# Origin: plan F0 step 8b (probe first), bug list row 31.
+# Origin: plan F0 step 8b (probe first), bug list row 31; a strict xfail until fixed in F0 step 9.
 # apply_effect on a spectral domain without a jacobian drops the derivative (a by-value ArrayAd copy
 # gets the new variables, so the caller's domain stays constant).
 @require_serialize
-@pytest.mark.xfail(strict=True, reason="bug 31: InstrumentDoppler drops the jacobian on a domain without one")
 def test_doppler_jacobian_without_input_jacobian(lambertian_objects):
     fm = lambertian_objects.forward_model
     fm_grid = rf.ForwardModelSpectralGrid(lambertian_objects.instrument,

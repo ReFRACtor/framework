@@ -78,11 +78,10 @@ def test_raman_temperature_update_pressure_not_attached(lambertian_objects):
     assert r == pytest.approx(fresh, rel=1e-12, abs=0)
 
 
-# Origin: plan F0 step 8b (probe first), bug list row 31.
+# Origin: plan F0 step 8b (probe first), bug list row 31; a strict xfail until fixed in F0 step 9.
 # apply_effect on a spectral range without a jacobian drops the derivative with respect to the
 # effect's own parameter (a by-value ArrayAd copy gets the new variables).
 @require_serialize
-@pytest.mark.xfail(strict=True, reason="bug 31: RamanSiorisEffect drops the jacobian on a range without one")
 def test_raman_jacobian_without_input_jacobian(lambertian_objects):
     o = lambertian_objects
     atm, make_effect, apply = raman_setup(o)

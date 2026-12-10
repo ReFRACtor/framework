@@ -11,10 +11,11 @@
 //
 // Not here, for bugs already recorded: RamanSiorisEffect (bug 29, it
 // doesn't follow the temperature, so its finite difference with respect
-// to the temperature would be 0); a spectrum without a Jacobian into
-// RamanSiorisEffect or InstrumentDoppler (bug 31: every spectrum here has
-// one); a second spectral index on the same atmosphere (bug 39: every
-// entry uses spec_index 0).
+// to the temperature would be 0). A spectrum without a Jacobian into
+// RamanSiorisEffect or InstrumentDoppler (bug 31) and a second spectral
+// index on the same atmosphere (bug 39) have tests of their own
+// (raman_sioris_test.py, instrument_doppler_test.py,
+// atmosphere_standard/caches_follow_the_sensor).
 #include "derivative_test_support.h"
 #include "expected_failure_support.h"
 #include "serialized_configuration_fixture.h"
@@ -126,7 +127,7 @@ ArrayAd<double, 1> ad_scalar(const AutoDerivative<double>& V)
 }
 
 // A sample spectrum of 5 points in band 0, with a Jacobian of Nvar
-// columns (zero), so an effect's derivative isn't dropped (bug 31).
+// columns (zero).
 Spectrum sample_spectrum(int Nvar, const Unit& U)
 {
   Array<double, 1> g(5);

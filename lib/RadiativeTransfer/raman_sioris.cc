@@ -287,8 +287,10 @@ void RamanSiorisEffect::apply_raman_effect(Spectrum& Spec, const blitz::Array<do
   // Load scale factor
   AutoDerivative<double> scale_factor = mapped_state()(0);
   
-  // Apply raman scattering scaling.
-  ArrayAd<double, 1> spec_rad = Spec.spectral_range().data_ad();
+  // Apply raman scattering scaling. A reference to the spectrum's own
+  // data: resize_number_variable below may give it a new Jacobian, which
+  // a copy would keep to itself.
+  ArrayAd<double, 1>& spec_rad = Spec.spectral_range().data_ad();
   
   // Chain rule for derivatives. We could just convert to and from
   // auto_derivative to do this automatically, but it isn't too hard
