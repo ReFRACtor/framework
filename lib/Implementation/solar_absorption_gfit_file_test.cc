@@ -1,7 +1,6 @@
 #include "solar_absorption_gfit_file.h"
 #include "unit_test_support.h"
 #include "fp_exception.h"
-#include "expected_failure_support.h"
 #include <fstream>
 #include <iostream>
 using namespace FullPhysics;
@@ -92,13 +91,10 @@ BOOST_AUTO_TEST_CASE(no_fortran)
 // Origin: plan FT4, triage B9, bugs 4 and 24. The disabled case "basic"
 // with the line list's real path (input/common/input/, bug 4's path
 // fixed), the preconditions of the Fortran STOP checked first.
-// bug 24: the values differ from expected/solar_absorption_gfit_file/
-// absorption by up to 1.0e-3 (relative and absolute: the values are
-// about 1), against the case's tolerance of 1e-4; stale expected values
-// or a changed line list, not known which. Checked here at both
-// tolerances, the 1e-4 one an expected failure.
-BOOST_AUTO_TEST_CASE(absorption_real_path,
-                     *boost::unit_test::expected_failures(1))
+// Origin: F0 step 9, bug 24. The values were those of the next grid
+// point (1.0e-3 from the expected file); with the grid fixed they agree
+// to about 2e-12.
+BOOST_AUTO_TEST_CASE(absorption_real_path)
 {
   Array<double, 1> wn, sabs_expt;
   IfstreamCs abs_expected_file(test_data_dir() + "/expected/solar_absorption_gfit_file/absorption");
@@ -112,15 +108,13 @@ BOOST_AUTO_TEST_CASE(absorption_real_path,
   BOOST_CHECK(s.spectral_range().units() == units::dimensionless);
   BOOST_CHECK_MATRIX_CLOSE(s.spectral_domain().data(), wn);
   Array<double, 1> res(s.spectral_range().data());
-  BOOST_CHECK_MATRIX_CLOSE_TOL(sabs_expt, res, 2e-3);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(sabs_expt, res, 1e-4);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(sabs_expt, res, 1e-10);
   // The same grid in micron gives the same spectrum: the reader converts
   // to wavenumber
   Array<double, 1> um(1e4 / wn);
   Spectrum s2 = sol_abs_file.solar_absorption_spectrum
     (SpectralDomain(um, units::micron));
   BOOST_CHECK_MATRIX_CLOSE_TOL(s2.spectral_range().data(), res, 1e-6);
-  check_expected_failures(1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

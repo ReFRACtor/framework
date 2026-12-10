@@ -77,6 +77,11 @@ from the plan's table when the bindings change.
 * `MerraAerosol.add_aerosol` raises once `aerosol()` has been called: the aerosol is made once, and an aerosol added
   later went into the state vector but not into the aerosol. Add every aerosol first.
 
+## Changed results
+
+* `SolarAbsorptionGfitFile`: each value was the solar absorption of the next grid point (one grid step higher in
+  wavenumber; up to 1e-3 different near a solar line). It is now the value at the wavenumber asked for.
+
 ## Porting refractor-muses
 
 Nothing yet.

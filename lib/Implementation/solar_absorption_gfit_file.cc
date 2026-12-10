@@ -72,8 +72,12 @@ Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum( const SpectralDomai
   int lunr = 99;
   int file_len = line_list_file_.length();
 
+  // solar_pts numbers its points from 1, so it is given the point one
+  // grid step below the first one we want: its point i (1-based) is
+  // then at fzero + (i-1) * grid, which matches spts_grid below.
+  double fzero_fortran = fzero - grid;
   Array<double, 1> spts_calc(ncp); // output array
-  solar_pts(&lunr, line_list_file_.c_str(), &file_len, &fzero, &grid, &fraction_solar_diameter_, spts_calc.dataFirst(), &ncp);
+  solar_pts(&lunr, line_list_file_.c_str(), &file_len, &fzero_fortran, &grid, &fraction_solar_diameter_, spts_calc.dataFirst(), &ncp);
 
   // Interpolate back to input grid
   Array<double, 1> spts_grid(ncp);
