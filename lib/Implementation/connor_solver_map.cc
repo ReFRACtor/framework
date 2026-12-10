@@ -234,3 +234,8 @@ void ConnorSolverMAP::do_inversion()
   fstat.chisq_apriori_fc = sum(temp*temp);
   fstat.chisq_measured_fc = sum(residual_fc * residual_fc / map->measurement_error_cov());
 }
+
+void ConnorSolverMAP::print(std::ostream& Os) const
+{
+  Os << "ConnorSolverMAP";
+}

@@ -5,6 +5,7 @@
 #include "generic_object_map.h"
 #include "pressure_sigma.h"
 #include "state_vector.h"
+#include <filesystem>
 #include <thread>
 #include <type_traits>
 #include <vector>
@@ -354,6 +355,8 @@ BOOST_AUTO_TEST_CASE(observer_list_after_nested_write)
   mr = serialize_read_binary_string<GenericObjectMap>(serialize_write_binary(m));
   BOOST_REQUIRE(mr);
   BOOST_CHECK(observer_kept(*mr));
+  // The suite may run before any other test made test_out
+  std::filesystem::create_directories("test_out");
   serialize_write("test_out/observer_nested.xml", m);
   mr = serialize_read<GenericObjectMap>("test_out/observer_nested.xml");
   BOOST_REQUIRE(mr);
