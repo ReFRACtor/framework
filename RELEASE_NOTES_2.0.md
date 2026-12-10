@@ -30,6 +30,10 @@ from the plan's table when the bindings change.
   cut at the first occurrence of it. A comment start that was meant as a pattern (none is known: framework passes
   only the default `"#"`) must be replaced by the literal text.
 
+* A simulation of a configuration that has a solver writes its spectra under `Simulation/Step_N/Spectrum`, beside
+  its atmosphere and state vector, no longer under `Retrieval/Step_N/Initial/Spectrum`. The values are the same; a
+  reader of the old path must use the new one.
+
 ## Porting refractor-muses
 
 Nothing yet.
