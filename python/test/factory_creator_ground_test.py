@@ -118,15 +118,17 @@ def test_brdf_indexes():
         creator.ground.BrdfIndexes(5)
 
 
-# Origin: plan FT5 (A15). bug 43: ground.py BrdfIndexes.weight_indexes
-# is a classmethod (cls, brdf_type) whose body uses "self", so any call
-# raises NameError.
-@pytest.mark.xfail(strict=True, raises=NameError,
-                   reason="bug 43: BrdfIndexes.weight_indexes is a "
-                   "classmethod that uses self")
+# Origin: plan FT5 (A15). F0 step 9, bug 43: ground.py
+# BrdfIndexes.weight_indexes was a classmethod (cls, brdf_type) whose body
+# used "self", so any call raised NameError.
 def test_brdf_indexes_weight_indexes():
-    idx = creator.ground.BrdfIndexes.weight_indexes(0)
-    assert len(idx) == 2
+    for brdf_type, cls in ((0, rf.GroundBrdfSoil),
+                           (creator.ground.BrdfTypeOption.vegetation,
+                            rf.GroundBrdfVeg)):
+        assert creator.ground.BrdfIndexes.weight_indexes(brdf_type) == \
+            (cls.BRDF_WEIGHT_INTERCEPT_INDEX, cls.BRDF_WEIGHT_SLOPE_INDEX)
+    with pytest.raises(param.ParamError, match="Unknown BRDF"):
+        creator.ground.BrdfIndexes.weight_indexes(5)
 
 
 # Origin: plan FT5 (A15)

@@ -282,7 +282,8 @@ class BrdfIndexes(object):
 
     @classmethod
     def weight_indexes(cls, brdf_type):
-        return (self.weight_offset_index, self.weight_slope_index)
+        indexes = cls(brdf_type)
+        return (indexes.weight_offset_index, indexes.weight_slope_index)
 
 class GroundBrdf(Creator):
 
