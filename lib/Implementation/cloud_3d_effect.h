@@ -47,7 +47,7 @@ public:
   virtual std::string sub_state_identifier() const { return "cloud_3d/" + band_name; }
 
   virtual std::string state_vector_name_i(int i) const;
-  virtual void print(std::ostream& Os) const;
+  virtual void print(std::ostream& Os, bool Short_form = false) const override;
 
   virtual std::string name() const { return "cloud_3d"; }
 

@@ -219,30 +219,17 @@ BOOST_AUTO_TEST_CASE(round_trip_chapman_boa_rt,
   check_expected_failures(1);
 }
 
-// The four spectrum effects whose print(std::ostream&) doesn't override
-// SpectrumEffect's print(std::ostream&, bool), so they print
-// "SpectrumEffectImpBase" (F0 step 9's row "print overrides that don't
-// override").
-// Origin: plan FT3(b)
-BOOST_AUTO_TEST_CASE(print_spectrum_effect_overrides,
-                     *boost::unit_test::expected_failures(4))
+// The four spectrum effects and the two solar models print their own
+// names (their print(std::ostream&) hid SpectrumEffect's
+// print(std::ostream&, bool), so they printed "SpectrumEffectImpBase" or
+// "SpectrumEffect"; expected failures until fixed).
+// Origin: plan FT3(b), F0 step 9 (print overrides) and bug 79
+BOOST_AUTO_TEST_CASE(print_spectrum_effect_overrides)
 {
   for(auto n : {"InstrumentDoppler", "FluorescenceEffect",
-        "RamanSiorisEffect", "Cloud3dEffect"})
+        "RamanSiorisEffect", "Cloud3dEffect", "SolarAbsorptionAndContinuum",
+        "SolarReferenceSpectrum"})
     print_names_class(serialize_instance(n));
-  check_expected_failures(4);
-}
-
-// bug 79: SolarModel::print(std::ostream&) hides
-// SpectrumEffect::print(std::ostream&, bool), so the two solar models
-// print "SpectrumEffect".
-// Origin: plan FT3(b)
-BOOST_AUTO_TEST_CASE(print_solar_model,
-                     *boost::unit_test::expected_failures(2))
-{
-  print_names_class(serialize_instance("SolarAbsorptionAndContinuum"));
-  print_names_class(serialize_instance("SolarReferenceSpectrum"));
-  check_expected_failures(2);
 }
 
 // bug 80: ForwardModelWithCloudHandling prints its name misspelt,

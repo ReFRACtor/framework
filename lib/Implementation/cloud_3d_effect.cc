@@ -65,7 +65,7 @@ std::string Cloud3dEffect::state_vector_name_i(int i) const
     }
 }
 
-void Cloud3dEffect::print(std::ostream& Os) const
+void Cloud3dEffect::print(std::ostream& Os, bool UNUSED(Short_form)) const
 {
     Os << "Cloud3dEffect" << std::endl;
 }

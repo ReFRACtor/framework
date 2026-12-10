@@ -31,7 +31,8 @@ public:
 //-----------------------------------------------------------------------
 
   virtual Spectrum solar_spectrum(const SpectralDomain& Spec_domain) const = 0;
-  virtual void print(std::ostream& Os) const {Os << "SolarModel";}
+  virtual void print(std::ostream& Os, bool UNUSED(Short_form) = false) const override
+  {Os << "SolarModel";}
 
   virtual void apply_effect(Spectrum& Spec, 
        const ForwardModelSpectralGrid& UNUSED(Forward_model_grid)) const {

@@ -56,7 +56,7 @@ Spectrum SolarReferenceSpectrum::solar_spectrum(const SpectralDomain& spec_domai
     return Spectrum(spec_domain, SpectralRange(result.value, result.units));
 }
 
-void SolarReferenceSpectrum::print(std::ostream& Os) const
+void SolarReferenceSpectrum::print(std::ostream& Os, bool UNUSED(Short_form)) const
 {
     Os << "SolarReferenceSpectrum\n";
 }

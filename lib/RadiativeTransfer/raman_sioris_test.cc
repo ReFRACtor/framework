@@ -184,13 +184,16 @@ BOOST_AUTO_TEST_CASE(effect)
     BOOST_CHECK_EQUAL(sub.size(), 2u);
     BOOST_CHECK(sub[0] == atm_rayleigh);
     BOOST_CHECK(sub[1] == solar_model);
-    // The class's own print: the generic one (os << raman) gives
-    // "SpectrumEffectImpBase", the known print that doesn't override
-    // (F0 step 9; serialize_all marks it known_print_bug)
+    // The class's own print, also through the generic one (os << raman),
+    // which gave "SpectrumEffectImpBase" until the print override matched
+    // the base's signature (F0 step 9)
     std::ostringstream os;
     raman.print(os);
     BOOST_CHECK(os.str().find("RamanSiorisEffect") != std::string::npos);
     BOOST_CHECK(check_snapshot("print", os.str()));
+    std::ostringstream os2;
+    os2 << raman;
+    BOOST_CHECK_EQUAL(os2.str(), os.str());
 
     // Origin: F0 step 9, bug 122 (a sibling): apply_effect used the
     // retrieval view of the scale factor; with StateMappingLog it scaled

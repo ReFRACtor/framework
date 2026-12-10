@@ -27,7 +27,7 @@ public:
   %python_attribute(contribution, ArrayAd<double, 1>)
   virtual boost::shared_ptr<SpectrumEffect> clone() const;
   virtual std::string state_vector_name_i(int i) const;
-  virtual void print(std::ostream& Os) const;
+  virtual void print(std::ostream& Os, bool Short_form = false) const;
   %python_attribute(name, std::string)
   %python_attribute(fluorescence_at_reference, double)
   %python_attribute(fluorescence_at_reference_uncertainty, double)

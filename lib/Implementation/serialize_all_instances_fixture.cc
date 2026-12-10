@@ -240,13 +240,7 @@ void FullPhysics::add_serialize_instances_fixture(SerializeInstanceTable& T)
       BOOST_CHECK_MATRIX_CLOSE(A.stokes_coefficient().value(),
                                B.stokes_coefficient().value());
     });
-  // bug 79: SolarModel declares print(std::ostream&)
-  // (solar_model.h:34), which hides SpectrumEffect::print(std::ostream&,
-  // bool) (spectrum_effect.h:65) instead of overriding it, so
-  // SolarAbsorptionAndContinuum and SolarReferenceSpectrum print
-  // "SpectrumEffect". Shown by serialize_all/print_solar_model.
-  add_fx<SolarAbsorptionAndContinuum>(T, lamb, "SolarAbsorptionAndContinuum")
-    .known_print_bug = "79";
+  add_fx<SolarAbsorptionAndContinuum>(T, lamb, "SolarAbsorptionAndContinuum");
   add_fx<SolarAbsorptionTable>(T, lamb, "SolarAbsorptionTable");
   add_fx<SolarContinuumTable>(T, lamb, "SolarContinuumTable");
   add_fx<SolarDopplerShiftPolynomial>(T, lamb, "SolarDopplerShiftPolynomial",
@@ -254,8 +248,7 @@ void FullPhysics::add_serialize_instances_fixture(SerializeInstanceTable& T)
       BOOST_CHECK_CLOSE(A.solar_distance().value, B.solar_distance().value,
                         1e-12);
     });
-  add_fx<InstrumentDoppler>(T, lamb, "InstrumentDoppler").known_print_bug =
-    "F0 step 9, print overrides that don't override";
+  add_fx<InstrumentDoppler>(T, lamb, "InstrumentDoppler");
   add_fx<LRadDriver>(T, lamb, "LRadDriver");
   {
     auto& e = add_fx<LidortRtDriver>(T, lamb, "LidortRtDriver");

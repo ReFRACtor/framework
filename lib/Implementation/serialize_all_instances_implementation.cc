@@ -321,8 +321,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
     }).print_name = "Cloud Fraction";
   add_object<Cloud3dEffect>(T, a, "Cloud3dEffect",
     [] { return boost::make_shared<Cloud3dEffect>(0.01, 1e-4, "ABO2"); },
-    check_spectrum_effect).known_print_bug =
-    "F0 step 9, print overrides that don't override";
+    check_spectrum_effect);
   add_object<RadianceScalingLinearFit>(T, a, "RadianceScalingLinearFit",
     [] { return boost::make_shared<RadianceScalingLinearFit>
         (sample_range(5), DoubleWithUnit(0.77, units::micron), "ABO2"); },
@@ -506,7 +505,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
          DoubleWithUnit(30, units::deg), 0,
          DoubleWithUnit(0.757, units::micron),
          Unit("W / m^2 / sr / micron"));
-    }).known_print_bug = "F0 step 9, print overrides that don't override";
+    });
   add_object<AbscoAer>(T, a, "AbscoAer",
     [] {
       GlobalFixture f;
@@ -566,7 +565,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
     [] { return boost::make_shared<SolarReferenceSpectrum>
         (boost::make_shared<Spectrum>(sample_spectrum(20)),
          fixture_find<SolarDopplerShift>(lamb, "SolarDopplerShiftPolynomial"));
-    }).known_print_bug = "79";
+    });
   add_object<RamanSiorisEffect>(T, a, "RamanSiorisEffect",
     [] {
       // A Rayleigh only atmosphere, as raman_sioris_test makes.
@@ -589,7 +588,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
          DoubleWithUnit(30, units::deg), DoubleWithUnit(10, units::deg),
          DoubleWithUnit(20, units::deg), atm_r,
          fixture_find<SolarModel>(lamb, "SolarAbsorptionAndContinuum"));
-    }).known_print_bug = "F0 step 9, print overrides that don't override";
+    });
   // Holds the lambertian forward model, so its archive is the size of
   // the fixture's.
   add_object<ForwardModelWithCloudHandling>(T, a,

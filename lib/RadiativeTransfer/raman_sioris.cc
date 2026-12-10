@@ -384,7 +384,7 @@ boost::shared_ptr<SpectrumEffect> RamanSiorisEffect::clone() const
 /// Output a textual representation of the class
 //-----------------------------------------------------------------------
 
-void RamanSiorisEffect::print(std::ostream& Os) const
+void RamanSiorisEffect::print(std::ostream& Os, bool UNUSED(Short_form)) const
 {
   Os << "RamanSiorisEffect" << std::endl
      << "  Scale Factor:           " << mapped_state().value()(0) << "\n"

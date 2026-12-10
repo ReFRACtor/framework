@@ -91,7 +91,7 @@ public:
   virtual std::string state_vector_name_i(int UNUSED(i)) const
   { return "Raman Sioris Scale Factor, Channel #" + boost::lexical_cast<std::string>(sensor_index_ + 1); }
 
-  virtual void print(std::ostream& Os) const;
+  virtual void print(std::ostream& Os, bool Short_form = false) const override;
 
   virtual std::string name() const { return "raman_sioris"; }
   virtual std::vector<boost::shared_ptr<GenericObject> >

@@ -29,7 +29,7 @@ public:
 
   virtual std::string state_vector_name_i(int i) const
   { return "Instrument Doppler Correction " + boost::lexical_cast<std::string>(i + 1); }
-  virtual void print(std::ostream& Os) const;
+  virtual void print(std::ostream& Os, bool Short_form = false) const override;
 
   virtual std::string name() const { return "instrument_doppler"; }
 

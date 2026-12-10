@@ -118,6 +118,10 @@ from the plan's table when the bindings change.
 * `RamanSiorisEffect.apply_raman_effect` (used by a Python subclass, e.g. refractor-muses' `MusesRaman`) raises a
   `RuntimeError` when the temperatures aren't one per atmosphere layer; it aborted (Debug) or read outside the
   array (an optimized build).
+* `InstrumentDoppler`, `FluorescenceEffect`, `RamanSiorisEffect`, `Cloud3dEffect`, `SolarAbsorptionAndContinuum` and
+  `SolarReferenceSpectrum` print their own description (`<<`, `print_to_string()`, `str()` in Python), which
+  includes their parameters; they printed "SpectrumEffectImpBase" or "SpectrumEffect". So does a `StandardForwardModel`
+  holding them. Their `print` takes the base class's optional `Short_form` argument.
 
 ## Changed results
 

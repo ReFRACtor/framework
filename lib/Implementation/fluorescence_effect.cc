@@ -125,7 +125,7 @@ boost::shared_ptr<SpectrumEffect> FluorescenceEffect::clone() const
                                            reference, retrieval_unit));
 }
 
-void FluorescenceEffect::print(std::ostream& Os) const
+void FluorescenceEffect::print(std::ostream& Os, bool UNUSED(Short_form)) const
 {
   OstreamPad opad(Os, "  ");
   Os << "FluorescenceEffect" << std::endl

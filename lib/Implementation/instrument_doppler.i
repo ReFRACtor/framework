@@ -25,7 +25,7 @@ public:
   %python_attribute(sub_state_identifier, std::string);
 
   virtual std::string state_vector_name_i(int i) const;
-  virtual void print(std::ostream& Os) const;
+  virtual void print(std::ostream& Os, bool Short_form = false) const;
 
   virtual std::string name() const;
   %pickle_serialization();

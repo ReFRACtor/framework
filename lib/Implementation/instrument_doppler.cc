@@ -98,7 +98,7 @@ boost::shared_ptr<SpectrumEffect> InstrumentDoppler::clone() const
   return boost::shared_ptr<SpectrumEffect>(new InstrumentDoppler(DoubleWithUnit(doppler_val(0).value(), vel_units)));
 }
 
-void InstrumentDoppler::print(std::ostream& Os) const
+void InstrumentDoppler::print(std::ostream& Os, bool UNUSED(Short_form)) const
 {
   Os << "InstrumentDoppler" << std::endl
      << "   Relative velocity: " << coefficient().value() << " " << vel_units << std::endl;

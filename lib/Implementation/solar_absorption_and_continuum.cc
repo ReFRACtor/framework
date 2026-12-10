@@ -31,7 +31,7 @@ REGISTER_LUA_END()
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-void SolarAbsorptionAndContinuum::print(std::ostream& Os) const
+void SolarAbsorptionAndContinuum::print(std::ostream& Os, bool UNUSED(Short_form)) const
 {
   Os << "SolarAbsorptionAndContinuum:\n";
   OstreamPad opad(Os, "  ");

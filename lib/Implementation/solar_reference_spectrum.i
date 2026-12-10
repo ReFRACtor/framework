@@ -25,7 +25,7 @@ public:
 
   virtual const boost::shared_ptr<SolarDopplerShift>& doppler_shift() const;
 
-  virtual void print(std::ostream& Os) const;
+  virtual void print(std::ostream& Os, bool Short_form = false) const;
   virtual Spectrum solar_spectrum(const SpectralDomain& spec_domain) const;
   %pickle_serialization();
 };
