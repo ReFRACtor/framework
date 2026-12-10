@@ -158,6 +158,8 @@ from the plan's table when the bindings change.
   a half width without a unit and `apply_ils` failed converting it.
 * `SpeciesOSP`: a missing covariance or constraint directory raises its message (it raised `NameError`), and a
   missing climatology directory's message names the species.
+* `plot_microwindows(..., meas_uncert=..., show_residual=True)` plots the residual divided by the uncertainty (it
+  raised `NameError`).
 
 ## Changed results
 

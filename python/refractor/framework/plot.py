@@ -38,7 +38,7 @@ def plot_microwindows(meas_grid, meas_rad, mod_grid, mod_rad, grid_units=None, r
         plt.figure()
         if show_residual:
             plt.plot(meas_grid[beg_idx:end_idx+1], 
-                (mod_rad[beg_idx:end_idx+1] - meas_rad[beg_idx:end_idx+1]) / uncert[beg_idx:end_idx+1] )
+                (mod_rad[beg_idx:end_idx+1] - meas_rad[beg_idx:end_idx+1]) / meas_uncert[beg_idx:end_idx+1] )
         else:
             plt.plot(meas_grid[beg_idx:end_idx+1], meas_rad[beg_idx:end_idx+1])
             plt.plot(mod_grid[beg_idx:end_idx+1], mod_rad[beg_idx:end_idx+1])
