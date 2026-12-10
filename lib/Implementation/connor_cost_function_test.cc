@@ -93,8 +93,8 @@ BOOST_AUTO_TEST_CASE(serialization)
 // stays inside the wavenumbers of the reduced ABSCO tables
 // (test/unit/data/in/absco, 13139.14 to 13149.13 cm^-1 in the A band) and
 // the reduced and the full tables give the same values. Snapshots of
-// today's code: bug 11 (the long cases disagree with their old expected
-// file) may change them when it is resolved.
+// today's code (bug 11, the long cases' expected file predating
+// 48356a2d, didn't change them).
 namespace {
 // The configuration's SpectrumSamplingFixedSpacing with 0.1 cm^-1
 // instead of 0.01: a tenth of the RT calculations (the configuration's

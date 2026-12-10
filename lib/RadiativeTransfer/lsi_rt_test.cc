@@ -193,9 +193,8 @@ BOOST_AUTO_TEST_CASE(lsi_run_twice)
 // cm^-1, inside the wavenumbers of the reduced ABSCO tables
 // (test/unit/data/in/absco, 13139.14 to 13149.13 cm^-1 in the A band), so
 // they give the same values with the reduced and with the full tables.
-// The values are snapshots of today's code: bug 10 (the long cases
-// disagree with their old expected files) may change them when it is
-// resolved.
+// The values are snapshots of today's code (bug 10, the long cases'
+// expected files predating 48356a2d, didn't change them).
 namespace {
 // Wavenumbers Start, Start + Step, ... up to End.
 Array<double, 1> quick_wn(double Start, double End, double Step)
