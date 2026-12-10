@@ -423,6 +423,8 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
   // Test jacobians for all three l_rad_first pseudo spherical modes
   for(int ps_idx = LRadDriver::REGULAR; ps_idx <= LRadDriver::PLANE_PARALLEL; ps_idx++) {
     LRadDriver::PsMode ps_mode = static_cast<LRadDriver::PsMode>(ps_idx);
+    // The previous mode's loop left the last element perturbed
+    sv.update_state(sv0);
     boost::shared_ptr<LRadRt> lrad_ps(new LRadRt(rt_lrad_only->stokes_coefficient(),
                                                          config_atmosphere,
                                                          config_spectral_window->spectral_bound(),
@@ -765,6 +767,8 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
   // Test jacobians for all three l_rad_first pseudo spherical modes
   for(int ps_idx = LRadDriver::REGULAR; ps_idx <= LRadDriver::PLANE_PARALLEL; ps_idx++) {
     LRadDriver::PsMode ps_mode = static_cast<LRadDriver::PsMode>(ps_idx);
+    // The previous mode's loop left the last element perturbed
+    sv.update_state(sv0);
     boost::shared_ptr<LRadRt> lrad_ps(new LRadRt(rt_lrad_only->stokes_coefficient(),
                                                          config_atmosphere,
                                                          config_spectral_window->spectral_bound(),
@@ -778,8 +782,9 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
     Array<double, 2> stk0(stk.shape());
     stk0 = stk.value();
     Array<double, 3> jac = stk.jacobian().copy();
-    for(int i = 103; i < sv.state().rows(); ++i) {
-    //  for(int i = 0; i < sv.state().rows(); ++i) {
+    // Origin: F0 step 9, bug 125: the loop started at 103, past the
+    // fixture's 42 elements, so it checked nothing.
+    for(int i = 0; i < sv.state().rows(); ++i) {
       Array<double, 1> svn(sv0.copy());
       svn(i) += epsilon(i);
       sv.update_state(svn);
