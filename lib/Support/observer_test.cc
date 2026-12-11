@@ -242,6 +242,42 @@ bool observer_kept(const GenericObjectMap& M)
 }
 }
 
+namespace {
+// An ObservableLoadTest with value 2 and three observers that are not in
+// the map: an ObserverLoadTest, a cache observer, and a cache observer
+// that has been destroyed. The observers are returned so they stay alive.
+struct OutsideObservers {
+  boost::shared_ptr<GenericObjectMap> m;
+  boost::shared_ptr<ObservableLoadTest> o;
+  boost::shared_ptr<ObserverLoadTest> obs;
+  boost::shared_ptr<CacheInvalidatedObserverTest> cobs;
+};
+
+OutsideObservers outside_observers()
+{
+  OutsideObservers r;
+  r.o = boost::make_shared<ObservableLoadTest>(2);
+  r.obs = boost::make_shared<ObserverLoadTest>(r.o);
+  r.cobs = boost::make_shared<CacheInvalidatedObserverTest>();
+  r.o->add_cache_invalidated_observer(*r.cobs);
+  {
+    auto dead = boost::make_shared<CacheInvalidatedObserverTest>();
+    r.o->add_cache_invalidated_observer(*dead);
+  }
+  r.m = boost::make_shared<GenericObjectMap>();
+  r.m->set_generic("a", r.o);
+  return r;
+}
+
+// The same map with an ObservableLoadTest that has no observers
+boost::shared_ptr<GenericObjectMap> no_observers()
+{
+  auto m = boost::make_shared<GenericObjectMap>();
+  m->set_generic("a", boost::make_shared<ObservableLoadTest>(2));
+  return m;
+}
+}
+
 BOOST_FIXTURE_TEST_SUITE(observer, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
@@ -411,6 +447,53 @@ BOOST_AUTO_TEST_CASE(observer_registered_in_load_once)
   BOOST_CHECK(serialize_write_string(mr) == d);
   o2->v(3);
   BOOST_CHECK_EQUAL(obs2->count, 1);
+}
+
+// Origin: F0 step 9a, bug 189 (ruling (e), 2026-12-11): an observer that
+// isn't in the archive was written as a null entry of the observer list
+// (and an expired one too). The entries were read back as null and kept,
+// so a class whose load() registers new observers (ChapmanBoaRT's caches)
+// wrote more null entries with each round trip. Now such entries aren't
+// written at all.
+BOOST_AUTO_TEST_CASE(observers_outside_archive_not_written)
+{
+  auto r = outside_observers();
+  auto m0 = no_observers();
+  BOOST_CHECK(serialize_write_string(r.m) == serialize_write_string(m0));
+  BOOST_CHECK(serialize_write_binary(r.m) == serialize_write_binary(m0));
+  // An observer that is in the archive is still written, and the
+  // archive read back writes the same bytes
+  r.m->set_generic("b", r.obs);
+  std::string d = serialize_write_string(r.m);
+  auto mr = serialize_read_string<GenericObjectMap>(d);
+  BOOST_REQUIRE(mr);
+  BOOST_CHECK(serialize_write_string(mr) == d);
+  auto o2 = mr->get<ObservableLoadTest>("a");
+  auto obs2 = mr->get<ObserverLoadTest>("b");
+  BOOST_REQUIRE(o2 && obs2);
+  o2->v(3);
+  BOOST_CHECK_EQUAL(obs2->count, 1);
+}
+
+// Origin: F0 step 9a, bug 189 (ruling (e), 2026-12-11): an archive
+// written before (in/observer/observable_null_entries.xml, the map of
+// outside_observers() written by the code of 2026-12-11) has null entries
+// in the observer lists. It still reads, the null entries are dropped,
+// so writing it again gives the archive of an observable with no
+// observers.
+BOOST_AUTO_TEST_CASE(null_entries_dropped_on_load)
+{
+  std::string fname = test_data_dir() + "in/observer/observable_null_entries.xml";
+  auto m0 = no_observers();
+  auto mr = serialize_read<GenericObjectMap>(fname);
+  BOOST_REQUIRE(mr);
+  BOOST_CHECK(serialize_write_string(mr) == serialize_write_string(m0));
+  BOOST_CHECK(serialize_write_binary(mr) == serialize_write_binary(m0));
+  auto o2 = mr->get<ObservableLoadTest>("a");
+  BOOST_REQUIRE(o2);
+  BOOST_CHECK_EQUAL(o2->v(), 2);
+  o2->v(3);
+  BOOST_CHECK_EQUAL(o2->v(), 3);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

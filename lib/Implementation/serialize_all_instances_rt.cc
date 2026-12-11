@@ -97,16 +97,10 @@ void FullPhysics::add_serialize_instances_rt(SerializeInstanceTable& T)
     [] { return boost::make_shared<FirstOrderRt>(atm(), stokes(), angle(30),
                        angle(10), angle(20), 8, 16); },
     check_rt_single_wn);
-  // bug 189: ChapmanBoaRT's caches aren't serialized, so the
-  // atmosphere's weak pointers to them are written as null entries and
-  // read back as such; each load then registers new caches (init()), so
-  // the atmosphere's cache observer list in the archive grows by 3 null
-  // entries per round trip. (Not the observer copies or the double
-  // registration of F0 step 9, both fixed, which left this as it was.)
-  // Shown by serialize_all/round_trip_chapman_boa_rt.
+  // Its caches aren't serialized, so the atmosphere's entries for them
+  // aren't written; load() registers new ones.
   add_object<ChapmanBoaRT>(T, a, "ChapmanBoaRT",
-    [] { return boost::make_shared<ChapmanBoaRT>(atm(), angle(30)); })
-    .known_round_trip_bug = "189";
+    [] { return boost::make_shared<ChapmanBoaRT>(atm(), angle(30)); });
   add_object<PCARt>(T, a, "PCARt",
     [] { return boost::make_shared<PCARt>(atm(), "CO2",
                        PCABinning::Method::UVVSWIR_V4, 11, 4, stokes(),

@@ -87,6 +87,13 @@ from the plan's table when the bindings change.
   `ConnorSolver`) used to fail with "unregistered class". In Python, `Level1bAverage` (from a list of `Level1b`)
   and `Level1bScaleRadiance` can now be constructed: the wrapper had taken them for abstract ("No constructor
   defined").
+* Archive format: an `Observable`'s observer lists now hold only the observers written in the same archive. An
+  observer outside the archive (e.g. the caches of the objects that use a pressure, when the pressure is written
+  alone), or one that no longer exists, used to be written as a null entry, read back as one and kept, so an
+  object read and written again could grow (a `ChapmanBoaRT` gained 3 entries per round trip). Archives written
+  before still read: their null entries are dropped when read, so writing such an object again gives what a fresh
+  write gives (smaller than the old file). Archives from 2.0 hold no null entries, so their bytes differ from the
+  ones the earlier code wrote for the same object.
 * An observer may now remove itself (or another observer) from an `Observable` in its `notify_update` or
   `invalidate_cache`; this crashed. An observer whose `notify_add` throws is no longer left registered.
 * `ModelMeasure.uncert_weighted_jac_inner_product` and `MaxAPosteriori.averaging_kernel`: with a measurement that

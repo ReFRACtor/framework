@@ -414,11 +414,17 @@ protected:
 /// itself to olist before its entry from the archive is read. Keep the
 /// archive's order (so writing again gives the same archive) and add the
 /// ones registered during the load that aren't already there.
+///
+/// Archives written before observers outside the archive were left out
+/// (observer_serialize_support.h) have null entries for them. Those are
+/// dropped, so such an archive written again is what a fresh write of
+/// the same object gives.
 //-----------------------------------------------------------------------
 
   template<class W, class Eq>
   static void merge_loaded(std::list<W>& Lst, std::list<W>& Loaded, Eq Make_eq)
   {
+    Loaded.remove_if([](const W& w) { return w.expired(); });
     for(auto& w : Lst) {
       auto p = w.lock();
       if(!p || std::find_if(Loaded.begin(), Loaded.end(), Make_eq(p.get())) ==

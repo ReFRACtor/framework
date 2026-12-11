@@ -147,6 +147,34 @@ BOOST_AUTO_TEST_CASE(no_orphan_files)
   BOOST_CHECK(n > 0);
 }
 
+// Origin: F0 step 9a, bug 189 (ruling (e), 2026-12-11): archives written
+// before then have a null entry in an observer list for each observer
+// that wasn't in the archive; these entries are no longer written.
+// in/serialization/pressure_sigma_null_observer_entries.bin.gz is the
+// golden file class/PressureSigma as it was committed before: it still
+// reads, and written again it is the golden file of now.
+BOOST_AUTO_TEST_CASE(archive_with_null_observer_entries_reads)
+{
+  std::string old;
+  BOOST_REQUIRE(golden_read(test_data_dir() +
+     "in/serialization/pressure_sigma_null_observer_entries.bin.gz", old));
+  int n = 0;
+  for(const auto& e : golden_entries("class")) {
+    if(e.path != "class/PressureSigma")
+      continue;
+    ++n;
+    std::string golden;
+    BOOST_REQUIRE(golden_read(e.file, golden));
+    BOOST_CHECK(old != golden);
+    BOOST_CHECK(old.size() > golden.size());
+    std::string a = e.rewrite(old);
+    BOOST_CHECK_MESSAGE(a == golden, "The old archive written again differs from "
+                        << e.file << ":\n"
+                        << (a == golden ? std::string() : golden_explain(e, golden, a)));
+  }
+  BOOST_CHECK_EQUAL(n, 1);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 // The configuration fixtures, each read and written again: a suite of its

@@ -1,7 +1,6 @@
 // Generic serialization round trip and printing tests, for every class in
 // the table in serialize_all_instances.h (plan FT3 (a) and (b)).
 #include "serialize_all_instances.h"
-#include "expected_failure_support.h"
 #include "pressure.h"
 #include <chrono>
 #include <iostream>
@@ -207,16 +206,15 @@ BOOST_AUTO_TEST_CASE(round_trip_stokes_coefficient_fraction)
   round_trip(serialize_instance("StokesCoefficientFraction"));
 }
 
-// bug 189: the archive of a ChapmanBoaRT written again after reading has 3
-// more (null) cache observers in the atmosphere: the caches aren't
-// serialized, so their entries are written as null and kept on reading,
-// and load() registers new ones.
-// Origin: plan FT3(a)
-BOOST_AUTO_TEST_CASE(round_trip_chapman_boa_rt,
-                     *boost::unit_test::expected_failures(1))
+// Origin: plan FT3(a); F0 step 9a, bug 189 (ruling (e), 2026-12-11): the
+// archive of a ChapmanBoaRT written again after reading had 3 more (null)
+// cache observers in the atmosphere: the caches aren't serialized, so
+// their entries were written as null and kept on reading, and load()
+// registers new ones. Entries whose observer isn't in the archive are no
+// longer written (an expected failure until then).
+BOOST_AUTO_TEST_CASE(round_trip_chapman_boa_rt)
 {
   round_trip(serialize_instance("ChapmanBoaRT"));
-  check_expected_failures(1);
 }
 
 // The four spectrum effects and the two solar models print their own
