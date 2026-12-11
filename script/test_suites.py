@@ -14,6 +14,8 @@ expected-skips file of the configuration, test/unit/expected_skips/<config>.txt:
     L2_FP_TIMING_CHECK       the timing tests run
     multiview                a build variant (env/Makefile VARIANT=multiview,
                              VLIDORT with 5 views), no L2_FP_* variable set
+    oss                      a build variant (env/Makefile VARIANT=oss, the
+                             AER OSS classes built), no L2_FP_* variable set
 
 Each log starts with the line "L2_FP_STATE LONG=.. REALLY_LONG=.. TIMING=.."
 that test/run_suite.sh wrote, which of the three variables the suite ran with.
@@ -59,7 +61,7 @@ import subprocess
 import sys
 
 VARS = ("L2_FP_LONG_CHECK", "L2_FP_REALLY_LONG_CHECK", "L2_FP_TIMING_CHECK")
-VARIANTS = ("multiview",)
+VARIANTS = ("multiview", "oss")
 STATE_RE = re.compile(r"^L2_FP_STATE LONG=(\w+) REALLY_LONG=(\w+) TIMING=(\w+)\s*$")
 SKIP_RE = re.compile(r"SKIPPED: (\S+): (.*)$")
 SRC = pathlib.Path(__file__).resolve().parent.parent

@@ -137,7 +137,7 @@ add_test(NAME unit_test_files_built
 
 # The build variant (env/Makefile VARIANT=multiview sets it), which selects the
 # expected-skips file; empty for the default build
-set(REFRACTOR_TEST_VARIANT "" CACHE STRING "Build variant for the expected skips file (multiview or empty)")
+set(REFRACTOR_TEST_VARIANT "" CACHE STRING "Build variant for the expected skips file (multiview, oss or empty)")
 # After the unit tests: the test cases that skipped are the expected ones
 # (script/test_suites.py skips; not run when RUN_TESTS limits the tests)
 configure_file(skip_check.sh.in ${CMAKE_CURRENT_BINARY_DIR}/skip_check.sh @ONLY)

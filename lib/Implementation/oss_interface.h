@@ -83,7 +83,7 @@ public:
 
     int num_chan; ///< Number of channels available in OSS RTM
     ArrayWithUnit<float, 1> full_spectral_point; //< Full central spectral points across sensors (cm−1)
-    std::vector<ArrayWithUnit<float, 1>> sensor_spectral_point; //< Per sensor spectral points  (cm−1)
+    std::vector<ArrayWithUnit<float, 1>> sensor_spectral_point; //< Per sensor spectral points, when channel domains are given (cm−1)
 };
 
 /****************************************************************//**
@@ -99,13 +99,14 @@ public:
             std::vector<boost::shared_ptr<SpectralDomain>> Channel_domains =
                     std::vector<boost::shared_ptr<SpectralDomain>>(),
             int Max_chans = 20000) :
-            gas_names(Gas_names), gas_jacobian_names(Gas_jacobian_names),
-			sel_file(Sel_file), od_file(Od_file), sol_file(Sol_file), fix_file(Fix_file),
-			ch_sel_file(Ch_sel_file),num_vert_lev(Num_vert_lev), num_surf_points(Num_surf_points),
-			min_extinct_cld(Min_extinct_cld, Unit("km^-1")), max_chans(Max_chans),
-			oss_gas_names(boost::make_shared<StringVectorToChar>(Gas_names)),
-			oss_gas_jacobian_names(boost::make_shared<StringVectorToChar>(Gas_jacobian_names)),
-			channel_domains(Channel_domains) {
+            channel_domains(Channel_domains), max_chans(Max_chans),
+            gas_names(Gas_names),
+            oss_gas_names(boost::make_shared<StringVectorToChar>(Gas_names)),
+            gas_jacobian_names(Gas_jacobian_names),
+            oss_gas_jacobian_names(boost::make_shared<StringVectorToChar>(Gas_jacobian_names)),
+            sel_file(Sel_file), od_file(Od_file), sol_file(Sol_file), fix_file(Fix_file),
+            ch_sel_file(Ch_sel_file), num_vert_lev(Num_vert_lev), num_surf_points(Num_surf_points),
+            min_extinct_cld(Min_extinct_cld, Unit("km^-1")) {
     }
 
     std::vector<boost::shared_ptr<SpectralDomain>> channel_domains;
@@ -120,7 +121,7 @@ public:
     std::string fix_file; ///< File name of default profiles for variable gases
     std::string ch_sel_file; ///< File name of list(s) of channel subsets (or "NULL")
     int num_vert_lev; ///< Number of vertical levels of state vector
-    int num_surf_points; ///< Number of surface grid points
+    int num_surf_points; ///< Number of surface grid points, given to the initialization
     FloatWithUnit min_extinct_cld; ///< Threshold of extinction for including cloud in RT (km−1)
 };
 

@@ -25,7 +25,7 @@ namespace FullPhysics {
 
 class OssForwardModel: public ForwardModel, public Observable<boost::shared_ptr<NamedSpectrum> >  {
 public:
-    OssForwardModel(std::vector<boost::shared_ptr<AbsorberVmr>>& Vmr,
+    OssForwardModel(const std::vector<boost::shared_ptr<AbsorberVmr>>& Vmr,
             const boost::shared_ptr<Pressure>& Pressure_,
             const boost::shared_ptr<Temperature>& Temperature_,
             const boost::shared_ptr<SurfaceTemperature>& Skin_temperature,

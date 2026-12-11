@@ -1,4 +1,3 @@
-from bisect import bisect
 
 import numpy as np
 
@@ -299,6 +298,13 @@ class ForwardModel(Creator):
 
         return fm
 
+def fm_level_index(fm_press, press):
+    """The index of the forward model's pressure level nearest press: a
+    retrieved profile's levels are the forward model's own, and a level's
+    pressure may differ from the grid's by round off."""
+    return int(np.argmin(np.abs(np.asarray(fm_press) - press)))
+
+
 class OssForwardModel(Creator):
     absorber = param.Iterable(rf.AbsorberVmr)
     pressure = param.InstanceOf(rf.Pressure)
@@ -386,7 +392,7 @@ class OssForwardModel(Creator):
             for ret_idx, press in enumerate(temp_press):
                 # TODO: New way to lookup
                 # if temperature.used_flag_value[ret_idx]:
-                    temp_ret_levels.append(bisect(fm_press, press))
+                    temp_ret_levels.append(fm_level_index(fm_press, press))
 
             return np.array(temp_ret_levels, dtype=int)
         else:
@@ -419,7 +425,7 @@ class OssForwardModel(Creator):
                 vmr_levels = []
                 for ret_idx, press in enumerate(vmr_press):
                     if vmr_obj.used_flag_value[ret_idx]:
-                        vmr_levels.append( bisect(fm_press, press) )
+                        vmr_levels.append(fm_level_index(fm_press, press))
 
                 gas_ret_levels.append( np.array(vmr_levels, dtype=int) )
             else:
@@ -428,7 +434,7 @@ class OssForwardModel(Creator):
             if vmr_obj in retrieval_components:
                 vmr_levels = []
                 for ret_idx, press in enumerate(vmr_press):
-                    vmr_levels.append( bisect(fm_press, press) )
+                    vmr_levels.append(fm_level_index(fm_press, press))
                 gas_ret_levels.append( np.array(vmr_levels, dtype=int) )
             else:
                 gas_ret_levels.append( np.zeros(0, dtype=int) )
@@ -446,14 +452,15 @@ class OssForwardModel(Creator):
             if isinstance(ground, rf.GroundEmissivityPiecewise):
                 # TODO: New way to lookup
                 # emiss_flags = np.where(ground.used_flag_value)[0]
-                emiss_flags = np.ones(ground.spectral_points().rows, dtype=int)
+                # OssRetrievalFlags takes the indexes of the points retrieved
+                emiss_flags = np.arange(ground.spectral_points().rows, dtype=int)
             else:
                 emiss_flags = np.zeros(0, dtype=int)
 
             if isinstance(ground, rf.GroundLambertianPiecewise):
                 # TODO: New way to lookup
                 # refl_flags = np.where(ground.used_flag_value)[0]
-                refl_flags = np.ones(ground.spectral_points().rows, dtype=int)
+                refl_flags = np.arange(ground.spectral_points().rows, dtype=int)
             else:
                 refl_flags = np.zeros(0, dtype=int)
 

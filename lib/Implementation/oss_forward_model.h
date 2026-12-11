@@ -20,7 +20,7 @@ namespace FullPhysics {
 
 class OssForwardModel : public ForwardModel, public Observable<boost::shared_ptr<NamedSpectrum> > {
 public:
-    OssForwardModel(std::vector<boost::shared_ptr<AbsorberVmr>>& Vmr,
+    OssForwardModel(const std::vector<boost::shared_ptr<AbsorberVmr>>& Vmr,
             const boost::shared_ptr<Pressure>& Pressure_,
             const boost::shared_ptr<Temperature>& Temperature_,
             const boost::shared_ptr<SurfaceTemperature>& Skin_temperature,
@@ -35,11 +35,12 @@ public:
     virtual ~OssForwardModel() {}
     virtual void setup_grid();
 
-    virtual int num_channels() const { return 1; }
+    /// One sensor per channel domain given to the constructor, or one
+    /// with every OSS channel.
+    virtual int num_channels() const
+    { return channel_domains.empty() ? 1 : (int) channel_domains.size(); }
 
-    virtual SpectralDomain spectral_domain(int Spec_index) const {
-        return SpectralDomain(center_spectral_point);
-    }
+    virtual SpectralDomain spectral_domain(int Spec_index) const;
     virtual SpectralDomain::TypePreference spectral_domain_type_preference() const {
         return SpectralDomain::PREFER_WAVENUMBER;
     }

@@ -6,6 +6,38 @@
 using namespace FullPhysics;
 using namespace blitz;
 
+namespace {
+// liboss's results after the first cppinitwrapper call of a process differ
+// slightly from those after any later call (1e-5 in the radiance, 1e-2 in
+// the cloud Jacobians; MUSESCI-1240). refractor-muses initializes twice the
+// first time, so framework does the same and both give the same numbers.
+bool oss_initialized_in_process = false;
+
+// The arrays go to Fortran by their data pointer, so they must be
+// contiguous and in C order (what blitz makes by default).
+template<class T, int D>
+blitz::Array<T, D> contiguous(const blitz::Array<T, D>& A)
+{
+  if(A.isStorageContiguous() && A.ordering(0) == D - 1 &&
+     all(A.stride() > 0))
+    return A;
+  blitz::Array<T, D> res(A.shape());
+  res = A;
+  return res;
+}
+
+void check_rows(const std::string& Name, int Rows, int Expected,
+                const std::string& Expected_name)
+{
+  if(Rows != Expected) {
+    Exception e;
+    e << "OssMasters::run_fwd_model: " << Name << " has " << Rows
+      << " rows, but " << Expected_name << " is " << Expected;
+    throw e;
+  }
+}
+}
+
 void OssMasters::init(double spec_domain_tolerance) {
     int num_gases = fixed_inputs->gas_names.size();
     boost::shared_ptr<StringVectorToChar> oss_gases = fixed_inputs->oss_gas_names;
@@ -33,7 +65,11 @@ void OssMasters::init(double spec_domain_tolerance) {
 
     // Note std::string guaranteed to be contiguous since C++11 per 21.4.1.5 in ISO C++11 std.
     // This allows &(std::string())[0] to give you a non-const char * reference in contrast to c_str()
-    cppinitwrapper(num_gases, len_gas_substr, &oss_gas_str[0],
+    // cppdestrwrapper releases an earlier initialization (another
+    // OssMasters'), and does nothing if there is none.
+    for(int i = 0; i < (oss_initialized_in_process ? 1 : 2); ++i) {
+      cppdestrwrapper();
+      cppinitwrapper(num_gases, len_gas_substr, &oss_gas_str[0],
             num_jacob, len_jacob_substr, &oss_gas_jacob_str[0],
             fixed_inputs->sel_file.c_str(), sel_file_sz,
             fixed_inputs->od_file.c_str(), od_file_sz,
@@ -43,10 +79,13 @@ void OssMasters::init(double spec_domain_tolerance) {
             num_vert_lev, num_surf_points,
             min_extinct_cld, num_chan,
             full_spectral_point.value.data(), fixed_inputs->max_chans);
+    }
+    oss_initialized_in_process = true;
 
     full_spectral_point.value.resizeAndPreserve(num_chan);
 
     std::vector<std::vector<int>> spec_pt_idxs;
+    std::vector<ArrayWithUnit<float, 1>> sensor_spectral_point;
     if (fixed_inputs->channel_domains.size()) {
         for (int sensor_num = 0; sensor_num < fixed_inputs->channel_domains.size(); sensor_num++) {
             std::vector<int> sensor_spec_pt_idx;
@@ -68,6 +107,10 @@ void OssMasters::init(double spec_domain_tolerance) {
                 }
             }
             spec_pt_idxs.push_back(sensor_spec_pt_idx);
+            blitz::Array<float, 1> sensor_point(int(sensor_spec_pt_idx.size()));
+            for(int i = 0; i < sensor_point.rows(); ++i)
+              sensor_point(i) = full_spectral_point.value(sensor_spec_pt_idx[i] - 1);
+            sensor_spectral_point.push_back(ArrayWithUnit<float, 1>(sensor_point, full_spectral_point.units));
             int oss_chan_idx;
             int num_sensor_spec_pt = sensor_spec_pt_idx.size();
             cpploadchanselect(num_sensor_spec_pt, sensor_spec_pt_idx.data(), oss_chan_idx);
@@ -83,13 +126,13 @@ void OssMasters::init(double spec_domain_tolerance) {
     }
 
     fixed_outputs = boost::make_shared<OssFixedOutputs>(num_chan, full_spectral_point);
+    fixed_outputs->sensor_spectral_point = sensor_spectral_point;
 
 }
 
 boost::shared_ptr<OssModifiedOutputs> OssMasters::run_fwd_model(int Channel_index,
         boost::shared_ptr<OssModifiedInputs> Modified_inputs) {
     int num_vert_lev = fixed_inputs->num_vert_lev;
-    int num_surf_points = fixed_inputs->num_surf_points;
     int num_gas = fixed_inputs->gas_names.size();
     float skin_temp = Modified_inputs->skin_temp.convert(units::K).value;
     int num_surf_grid = Modified_inputs->surf_grid.rows();
@@ -108,25 +151,37 @@ boost::shared_ptr<OssModifiedOutputs> OssMasters::run_fwd_model(int Channel_inde
     int num_chan;
     cppgetcountchannel(Channel_index, num_chan);
 
-    /* Outputs */
+    /* Converted inputs */
+    blitz::Array<float, 1> pressure = contiguous(Modified_inputs->pressure.convert(units::mbar).value);
+    blitz::Array<float, 1> temp = contiguous(Modified_inputs->temp.convert(units::K).value);
+    blitz::Array<float, 2> vmr_gas = contiguous(Modified_inputs->vmr_gas.convert(units::dimensionless).value);
+    blitz::Array<float, 1> emis = contiguous(Modified_inputs->emis.convert(units::dimensionless).value);
+    blitz::Array<float, 1> refl = contiguous(Modified_inputs->refl.convert(units::dimensionless).value);
+    blitz::Array<float, 1> ext_cld = contiguous(Modified_inputs->ext_cld.convert(Unit("km^-1")).value);
+    blitz::Array<float, 1> surf_grid = contiguous(Modified_inputs->surf_grid.convert(units::inv_cm).value);
+    blitz::Array<float, 1> cld_grid = contiguous(Modified_inputs->cld_grid.convert(units::inv_cm).value);
+
+    // The Fortran takes each array's size from these numbers, and reads
+    // or writes past the end of a shorter one.
+    check_rows("pressure", pressure.rows(), num_vert_lev, "the number of levels");
+    check_rows("temp", temp.rows(), num_vert_lev, "the number of levels");
+    check_rows("vmr_gas", vmr_gas.rows(), num_gas, "the number of gases");
+    check_rows("vmr_gas's columns", vmr_gas.cols(), num_vert_lev, "the number of levels");
+    check_rows("emis", emis.rows(), num_surf_grid, "the surface grid's length");
+    check_rows("refl", refl.rows(), num_surf_grid, "the surface grid's length");
+    check_rows("ext_cld", ext_cld.rows(), num_cld, "the cloud grid's length");
+
+    /* Outputs. The Fortran sizes the emissivity and reflectivity
+       Jacobians by the surface grid passed here, which needn't have the
+       fixed inputs' num_surf_points. */
     blitz::Array<float, 1> y = blitz::Array<float, 1>(num_chan);
     blitz::Array<float, 2> xk_temp = blitz::Array<float, 2>(num_chan, num_vert_lev);
     blitz::Array<float, 1> xk_tskin = blitz::Array<float, 1>(num_chan);
     blitz::Array<float, 3> xk_out_gas = blitz::Array<float, 3>(num_gas_jacob, num_chan, num_vert_lev);
-    blitz::Array<float, 2> xk_em = blitz::Array<float, 2>(num_chan, num_surf_points);
-    blitz::Array<float, 2> xk_rf = blitz::Array<float, 2>(num_chan, num_surf_points);
+    blitz::Array<float, 2> xk_em = blitz::Array<float, 2>(num_chan, num_surf_grid);
+    blitz::Array<float, 2> xk_rf = blitz::Array<float, 2>(num_chan, num_surf_grid);
     blitz::Array<float, 1> xk_cldln_pres = blitz::Array<float, 1>(num_chan);
     blitz::Array<float, 2> xk_cldln_ext = blitz::Array<float, 2>(num_chan, num_cld);
-
-    /* Converted inputs */
-    blitz::Array<float, 1> pressure = Modified_inputs->pressure.convert(units::mbar).value;
-    blitz::Array<float, 1> temp = Modified_inputs->temp.convert(units::K).value;
-    blitz::Array<float, 2> vmr_gas = Modified_inputs->vmr_gas.convert(units::dimensionless).value;
-    blitz::Array<float, 1> emis = Modified_inputs->emis.convert(units::dimensionless).value;
-    blitz::Array<float, 1> refl = Modified_inputs->refl.convert(units::dimensionless).value;
-    blitz::Array<float, 1> ext_cld = Modified_inputs->ext_cld.convert(Unit("km^-1")).value;
-    blitz::Array<float, 1> surf_grid = Modified_inputs->surf_grid.convert(units::inv_cm).value;
-    blitz::Array<float, 1> cld_grid = Modified_inputs->cld_grid.convert(units::inv_cm).value;
 
     cppfwdwrapper(num_vert_lev, num_gas, pressure.data(),
             temp.data(), skin_temp, vmr_gas.data(), num_surf_grid, emis.data(), refl.data(),

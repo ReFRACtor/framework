@@ -1,79 +1,82 @@
 #include "oss_forward_model.h"
-#include "unit_test_support.h"
 #include "oss_configuration_fixture.h"
-#include <boost/filesystem.hpp>
+#include "unit_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
 
-BOOST_FIXTURE_TEST_SUITE(oss_forward_model, OssConfigurationFixture, * boost::unit_test::disabled())
+// Origin: plan F0 step 2a. Replaces the TES case (files no machine here
+// has): OssForwardModel on the AIRS files of refractor_test_data, from
+// framework objects holding the input of the OssMasters tests, compared
+// with refractor-muses' MusesOssHandle for the same input without the
+// cloud (OssForwardModel has none).
 
+BOOST_FIXTURE_TEST_SUITE(oss_forward_model, OssConfigurationFixture)
+
+// Origin: plan F0 step 2a, bug 206. The VMR went to OSS from the top of
+// the atmosphere down while pressure and temperature went from the
+// surface up, and the Jacobian columns were taken at OSS's level index,
+// not framework's.
 BOOST_AUTO_TEST_CASE(radiance)
 {
-  std::string sel_file = oss_data_dir() + "aura-tes-B1B2-unapod-loc-clear-23V-M12.4-v1.0.train.sel";
-  std::string od_file = oss_data_dir() + "aura-tes-B1B2-unapod-loc-clear-23V-M12.4-v1.0.train.lut";
-  std::string sol_file = oss_data_dir() + "newkur.dat";
-  std::string fix_file = oss_data_dir() + "default.dat";
-  std::string ch_sel_file = "NULL";
-  if ( !boost::filesystem::exists(sel_file) ) {
-    std::cout << "Test Skipped.\n";
-    return;
-  }
-  
-  OssForwardModel fm(config_vmr, config_pressure, config_temperature, config_skin_temperature,
-          config_ground, config_obs_zen_ang, config_sol_zen_ang, config_lat, config_surf_alt,
-          config_lambertian, sel_file, od_file, sol_file, fix_file, ch_sel_file);
-
-  boost::shared_ptr<OssRetrievalFlags> retrieval_flags = boost::make_shared<OssRetrievalFlags>(retrieval_temperature_levels,
-          retrieval_skin_temperature_flag, retrieval_gas_levels, retrieval_emissivity_flags,
-          retrieval_reflectivity_flags);
-  fm.setup_retrieval(retrieval_flags);
-
+  REFRACTOR_SKIP_UNLESS(have_oss_data, no_oss_data_reason);
+  OssForwardModel fm(config_vmr, config_pressure, config_temperature,
+		     config_skin_temperature, config_ground,
+		     config_obs_zen_ang, config_sol_zen_ang, config_lat,
+		     config_surf_alt, config_lambertian, sel_file, od_file,
+		     sol_file, fix_file, "NULL", {sensor_domains[0]});
+  // Framework's level indexes, top of the atmosphere first
+  Array<int, 1> temp_levels(3);
+  temp_levels = 0, 10, num_level - 1;
+  Array<bool, 1> skin_temp(1);
+  skin_temp = true;
+  std::vector<Array<int, 1>> gas_levels(gas_names.size());
+  gas_levels[0].resize(num_level);    // H2O, every level
+  gas_levels[0] = tensor::i;
+  gas_levels[2].resize(2);            // O3
+  gas_levels[2] = 20, 30;
+  Array<int, 1> emis(1), refl(1);
+  emis = 5;
+  refl = 10;
+  fm.setup_retrieval(boost::make_shared<OssRetrievalFlags>
+		     (temp_levels, skin_temp, gas_levels, emis, refl));
   fm.setup_grid();
-  SpectralDomain oss_spec_domain = fm.spectral_domain(0);
-  Array<double,1> oss_wavenumbers = oss_spec_domain.wavenumber();
-  float expected_start_wavelength = 923.0;
-  float expected_wavelength_step = 0.06;
-  int expected_number_wavelength = 3951;
-  BOOST_CHECK_EQUAL(oss_wavenumbers.rows(), expected_number_wavelength);
-  for (int i = 0; i < expected_number_wavelength; i++) {
-      BOOST_CHECK_CLOSE(oss_wavenumbers(i), expected_start_wavelength + (i * expected_wavelength_step), 1e-5);
-  }
-  Spectrum radiance = fm.radiance(0);
-  IfstreamCs expected(test_data_dir() + "expected/oss_interface/radiance_and_jacobian");
+  Array<double, 1> wn = reference->read_field<double, 1>("/clear/wavenumber");
+  BOOST_CHECK_MATRIX_CLOSE_TOL(fm.spectral_domain(0).wavenumber(), wn, 1e-3);
 
-  Array<double, 1> rad_expect;
-  expected >> rad_expect;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(radiance.spectral_range().data(), rad_expect, 1e-5);
+  Spectrum rad = fm.radiance(0);
+  check_outputs(*fm.cached_outputs, "clear");
+  Array<double, 1> y = reference->read_field<double, 1>("/clear/y");
+  BOOST_CHECK_MATRIX_CLOSE_TOL(rad.spectral_range().data(), y, 1e-6 * max(y));
 
-  Array<double, 2> xk_temp_expect;
-  expected >> xk_temp_expect;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(fm.cached_outputs->xk_temp.value, xk_temp_expect, 1e-5);
-
-  Array<double, 1> xk_tskin_expect;
-  expected >> xk_tskin_expect;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(fm.cached_outputs->xk_tskin.value, xk_tskin_expect, 1e-5);
-
-  Array<double, 3> xk_out_gas_expect;
-  expected >> xk_out_gas_expect;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(fm.cached_outputs->xk_out_gas.value, xk_out_gas_expect, 1e-5);
-
-  Array<double, 2> xk_em_expect;
-  expected >> xk_em_expect;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(fm.cached_outputs->xk_em.value, xk_em_expect, 1e-5);
-
-  Array<double, 2> xk_rf_expect;
-  expected >> xk_rf_expect;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(fm.cached_outputs->xk_rf.value, xk_rf_expect, 1e-5);
-
-  Array<double, 1> xk_cldln_pres_expect;
-  expected >> xk_cldln_pres_expect;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(fm.cached_outputs->xk_cldln_pres.value, xk_cldln_pres_expect, 1e-5);
-
-  Array<double, 2> xk_cldln_ext_expect;
-  expected >> xk_cldln_ext_expect;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(fm.cached_outputs->xk_cldln_ext.value, xk_cldln_ext_expect, 1e-5);
-
+  // The Jacobian columns, in the order of the flags: OSS's arrays go
+  // from the surface up
+  Array<double, 2> jac = rad.spectral_range().data_ad().jacobian();
+  BOOST_REQUIRE_EQUAL(jac.cols(), 3 + 1 + num_level + 2 + 1 + 1);
+  auto osslev = [&](int i) { return num_level - 1 - i; };
+  Array<double, 2> xk_temp = reference->read_field<double, 2>("/clear/xk_temp");
+  Array<double, 1> xk_tskin = reference->read_field<double, 1>("/clear/xk_tskin");
+  Array<double, 3> xk_gas = reference->read_field<double, 3>("/clear/xk_out_gas");
+  Array<double, 2> xk_em = reference->read_field<double, 2>("/clear/xk_em");
+  Array<double, 2> xk_rf = reference->read_field<double, 2>("/clear/xk_rf");
+  double tol_t = 1e-6 * max(abs(xk_temp));
+  double tol_g = 1e-6 * max(abs(xk_gas));
+  int c = 0;
+  for(int l : {0, 10, num_level - 1})
+    BOOST_CHECK_MATRIX_CLOSE_TOL(jac(Range::all(), c++),
+				 xk_temp(Range::all(), osslev(l)), tol_t);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(jac(Range::all(), c++), xk_tskin,
+			       1e-6 * max(abs(xk_tskin)));
+  for(int l = 0; l < num_level; ++l)
+    BOOST_CHECK_MATRIX_CLOSE_TOL(jac(Range::all(), c++),
+				 xk_gas(0, Range::all(), osslev(l)), tol_g);
+  for(int l : {20, 30})
+    BOOST_CHECK_MATRIX_CLOSE_TOL(jac(Range::all(), c++),
+				 xk_gas(1, Range::all(), osslev(l)), tol_g);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(jac(Range::all(), c++), xk_em(Range::all(), 5),
+			       1e-6 * max(abs(xk_em)));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(jac(Range::all(), c++), xk_rf(Range::all(), 10),
+			       1e-12);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

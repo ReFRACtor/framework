@@ -308,10 +308,98 @@ def test_oss_forward_model_creator_ground_flags_not_retrieved(lam):
     emiss, refl = c.ground_flags([])
     assert emiss.dtype == int and refl.dtype == int
     assert len(emiss) == 0 and len(refl) == 0
-    # retrieved: a flag for each of the reflectance's points
+    # retrieved: the index of each of the reflectance's points (bug 208:
+    # was 1 for each)
     emiss, refl = c.ground_flags([gp])
     assert len(emiss) == 0
-    assert list(refl) == [1] * 5
+    assert list(refl) == list(range(5))
+    ge = rf.GroundEmissivityPiecewise(
+        rf.ArrayWithUnit_double_1(np.linspace(700, 2500, 4), "cm^-1"),
+        np.full(4, 0.98))
+    c = make(creator.forward_model.OssForwardModel, ground=ge)
+    emiss, refl = c.ground_flags([ge])
+    assert list(emiss) == list(range(4))
+    assert len(refl) == 0
+
+
+# The OSS variant (env/Makefile VARIANT=oss) builds rf.OssForwardModel and
+# its test data: the AIRS OSS files under $oss_data_dir, and the input and
+# refractor-muses' reference of the C++ OSS tests
+# (script/make_oss_reference.py)
+oss_airs_dir = os.path.join(os.environ.get("oss_data_dir", ""), "AIRS/2017-07")
+require_oss = pytest.mark.skipif(
+    not hasattr(rf, "OssMasters")
+    or not os.path.exists(os.path.join(oss_airs_dir, "default.dat")),
+    reason="needs the OSS build variant (rf.OssMasters) and the AIRS OSS files in $oss_data_dir")
+
+
+def oss_creator(lam):
+    import h5py
+    inp = h5py.File(os.path.join(unit_test_dir, "in/oss/oss_airs_input.h5"), "r")
+    # framework's order: top of the atmosphere first
+    p = inp["pressure"][:][::-1].astype(float) * 100
+    pressure = rf.PressureSigma(p, p[-1])
+    temp = rf.TemperatureLevel(inp["temperature"][:][::-1].astype(float), pressure)
+    absorber = [rf.AbsorberVmrLevel(pressure, inp["vmr_gas"][i, :][::-1].astype(float), g)
+                for i, g in enumerate(["H2O", "CO2", "O3", "N2O", "CO", "CH4"])]
+    st = rf.SurfaceTemperatureDirect(rf.ArrayWithUnit_double_1(
+        np.array([float(inp["skin_temperature"][()])]), "K"))
+    ground = rf.GroundEmissivityPiecewise(
+        rf.ArrayWithUnit_double_1(inp["surface_grid"][:].astype(float), "cm^-1"),
+        inp["emissivity"][:].astype(float))
+
+    def one(name, units):
+        return rf.ArrayWithUnit_double_1(np.array([float(inp[name][()])]), units)
+
+    base = "aqua-airs-B1B2B3-unapod-loc-clear-23V-M12.4-v1.0.train"
+    c = make(creator.forward_model.OssForwardModel,
+             absorber=absorber, pressure=pressure, temperature=temp,
+             surface_temperature=st, ground=ground,
+             observation_zenith=one("observation_zenith", "deg"),
+             solar_zenith=one("solar_zenith", "deg"),
+             latitude=one("latitude", "deg"),
+             altitude=one("surface_altitude", "m"), lambertian=True,
+             sel_file=os.path.join(oss_airs_dir, base + ".sel"),
+             od_file=os.path.join(oss_airs_dir, base + ".lut"),
+             sol_file=os.path.join(oss_airs_dir, "newkur.dat"),
+             fix_file=os.path.join(oss_airs_dir, "default.dat"),
+             ch_sel_file="NULL", instrument=lam["instrument"],
+             spec_win=lam["spec_win"], spectrum_sampling=lam["spectrum_sampling"])
+    return c, temp, absorber, st, ground
+
+
+# Origin: plan F0 step 2a (DR7), bug 207: OssForwardModel's creator builds
+# its object, and the retrieval components it receives become the forward
+# model's Jacobian columns: framework's level indexes, each level of a
+# retrieved profile once
+@require_oss
+def test_oss_forward_model_creator_builds(lam):
+    import h5py
+    ref = h5py.File(os.path.join(unit_test_dir,
+                                 "expected/oss_interface/oss_airs_reference.h5"), "r")
+    c, temp, absorber, st, ground = oss_creator(lam)
+    fm = c.create()
+    assert isinstance(fm, rf.OssForwardModel)
+    nlev = temp.pressure_profile().shape[0]
+    # the retrieval components arrive after the creation, and set up the grid
+    c.receive({"temperature": temp, "H2O": absorber[0]})
+    flags = fm.retrieval_flags
+    assert list(flags.temp_levels) == list(range(nlev))
+    assert list(flags.gas_levels[0]) == list(range(nlev))
+    assert all(len(g) == 0 for g in flags.gas_levels[1:])
+    s = fm.radiance(0)
+    # every OSS channel, in the order of the reference's freq_oss; the
+    # reference's clear sky case has every 20th
+    rad = s.spectral_range.data_ad
+    y = ref["clear/y"][:]
+    assert rad.value[0::20] == approx(y, rel=1e-6)
+    assert rad.jacobian.shape == (len(ref["freq_oss"]), 2 * nlev)
+    xk_temp = ref["clear/xk_temp"][:]
+    xk_gas = ref["clear/xk_out_gas"][:]
+    for lev in (0, nlev // 2, nlev - 1):
+        oss_lev = nlev - 1 - lev
+        assert rad.jacobian[0::20, lev] == approx(xk_temp[:, oss_lev], rel=1e-5, abs=1e-12)
+        assert rad.jacobian[0::20, nlev + lev] == approx(xk_gas[0, :, oss_lev], rel=1e-5, abs=1e-12)
 
 
 # Origin: plan FT5 (A15, A17): the OSS inputs are checked before any file

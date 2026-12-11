@@ -9,5 +9,5 @@
 # longer exists or is now built when its condition is off.
 lib/Lua/lua_state_test.cc HAVE_LUA Lua support (Luabind) only; Lua is compile-only (plan section 0)
 lib/Lua/lua_test.cc HAVE_LUA Lua support (Luabind) only; Lua is compile-only (plan section 0)
-lib/Implementation/oss_forward_model_test.cc OSS_FOUND AER OSS only; the suite is disabled()
-lib/Implementation/oss_interface_test.cc OSS_FOUND AER OSS only; the suite is disabled()
+lib/Implementation/oss_forward_model_test.cc OSS_FOUND AER OSS only (REFRACTOR_OSS, env/Makefile VARIANT=oss)
+lib/Implementation/oss_interface_test.cc OSS_FOUND AER OSS only (REFRACTOR_OSS, env/Makefile VARIANT=oss)

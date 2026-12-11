@@ -5,7 +5,7 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-OssForwardModel::OssForwardModel(std::vector<boost::shared_ptr<AbsorberVmr>>& Vmr,
+OssForwardModel::OssForwardModel(const std::vector<boost::shared_ptr<AbsorberVmr>>& Vmr,
         const boost::shared_ptr<Pressure>& Pressure_,
         const boost::shared_ptr<Temperature>& Temperature_,
         const boost::shared_ptr<SurfaceTemperature>& Skin_temperature,
@@ -55,30 +55,38 @@ void OssForwardModel::setup_grid() {
 
 }
 
+SpectralDomain OssForwardModel::spectral_domain(int Spec_index) const
+{
+    range_check(Spec_index, 0, num_channels());
+    if (!is_setup || channel_domains.empty())
+        return SpectralDomain(center_spectral_point);
+    // The channels of this sensor, which are what radiance returns
+    const ArrayWithUnit<float, 1>& p =
+      oss_master->fixed_outputs->sensor_spectral_point[Spec_index];
+    Array<double, 1> wn(cast<double>(p.value));
+    return SpectralDomain(ArrayWithUnit<double, 1>(wn, p.units));
+}
+
 Spectrum OssForwardModel::radiance(int sensor_index, bool skip_jacobian) const {
     if (!is_setup) {
         throw Exception("Call setup_grid() to initialize before asking for radiances.");
     }
-    ArrayAdWithUnit<double, 1> pressure_grid = pressure->pressure_grid().convert(units::mbar);
-    Array<float, 1> oss_pressure(pressure_grid.value.rows());
-    for (int i = 0; i < oss_pressure.rows(); i++) {
-        int level_index = (pressure_grid.rows() - 1) - i;
-        oss_pressure(i) = static_cast<float>(pressure_grid.value.value()(level_index));
-    }
+    // OSS takes its profiles from the surface up; the Jacobians it returns
+    // are in that order too (oss_level below).
+    ArrayAdWithUnit<double, 1> pressure_grid =
+      pressure->pressure_grid(Pressure::DECREASING_PRESSURE).convert(units::mbar);
+    Array<float, 1> oss_pressure(cast<float>(pressure_grid.value.value()));
 
     ArrayAdWithUnit<double, 1> temperature_grid =
-            temperature->temperature_grid(*pressure.get()).convert(units::K);
-    Array<float, 1> oss_temperature(temperature_grid.value.rows());
-    for (int i = 0; i < oss_temperature.rows(); i++) {
-        int level_index = (temperature_grid.rows() - 1) - i;
-        oss_temperature(i) = static_cast<float>(temperature_grid.value.value()(level_index));
-    }
+      temperature->temperature_grid(*pressure, Pressure::DECREASING_PRESSURE).convert(units::K);
+    Array<float, 1> oss_temperature(cast<float>(temperature_grid.value.value()));
 
     float oss_skin_temp = skin_temperature->surface_temperature(sensor_index).convert(units::K).value.value();
 
     Array<float, 2> vmr_gas(vmr.size(), pressure->number_level());
     for (int gas_index = 0; gas_index < vmr.size(); gas_index++) {
-        vmr_gas(gas_index, Range::all()) = cast<float>(vmr[gas_index]->vmr_grid(*pressure.get()).value());
+        vmr_gas(gas_index, Range::all()) =
+          cast<float>(vmr[gas_index]->vmr_grid(*pressure, Pressure::DECREASING_PRESSURE).value());
     }
 
     ArrayWithUnit<double, 1> surface_grid = ground->spectral_points().convert(units::inv_cm);
@@ -119,10 +127,17 @@ Spectrum OssForwardModel::radiance(int sensor_index, bool skip_jacobian) const {
 
         res.resize(rad.rows(), num_state_variables);
         /* Fill in jacobians according to retrieval flags */
+        // The flags give framework's level indexes (top of the atmosphere
+        // first), OSS's Jacobians go from the surface up.
+        int num_level = pressure->number_level();
+        auto oss_level = [&](int level) {
+          range_check(level, 0, num_level);
+          return num_level - 1 - level;
+        };
         int sv_idx = 0;
         for (const int& temp_level : retrieval_flags->temp_levels()) {
             // std::cout << "Retrieving temp level " << temp_level << "\n";
-            res.jacobian()(Range::all(), sv_idx) = modified_outputs->xk_temp.value(Range::all(), temp_level);
+            res.jacobian()(Range::all(), sv_idx) = modified_outputs->xk_temp.value(Range::all(), oss_level(temp_level));
             sv_idx++;
         }
 
@@ -147,19 +162,22 @@ Spectrum OssForwardModel::radiance(int sensor_index, bool skip_jacobian) const {
                 for (const int& gas_level : gas_levels_for_gas) {
                     // std::cout << "Retrieving level " << gas_level << " of gas jacobian " << gas_jacob_index << "\n";
                     res.jacobian()(Range::all(), sv_idx) = modified_outputs->xk_out_gas.value(gas_jacob_index,
-                            Range::all(), gas_level);
+                            Range::all(), oss_level(gas_level));
                     sv_idx++;
                 }
                 gas_jacob_index++;
             }
         }
 
+        int num_surf_grid = modified_outputs->xk_em.value.cols();
         for (const int& surf_point : retrieval_flags->emissivity_flags()) {
+            range_check(surf_point, 0, num_surf_grid);
             // std::cout << "Retrieving emissivity surface point " << surf_point << "\n";
             res.jacobian()(Range::all(), sv_idx) = modified_outputs->xk_em.value(Range::all(), surf_point);
             sv_idx++;
         }
         for (const int& surf_point : retrieval_flags->reflectivity_flags()) {
+            range_check(surf_point, 0, num_surf_grid);
             // std::cout << "Retrieving reflectivity surface point " << surf_point << "\n";
             res.jacobian()(Range::all(), sv_idx) = modified_outputs->xk_rf.value(Range::all(), surf_point);
             sv_idx++;
