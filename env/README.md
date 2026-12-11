@@ -47,7 +47,7 @@ calling shell doesn't leak its flags into the build.
 **An environment is never deleted by `configure`.** It is made when missing; `configure` stops when its
 manifest or lock differs from the committed one (`check-env`), and says to run `update-env` (in place) or
 `recreate-env`, which deletes the environment *and its build directory* (objects built against the old packages)
-and makes the environment again. `VARIANT` takes `asan`, `coverage`, `multiview` or `lua` (which has its own environment, below), which set their own CMake options; other
+and makes the environment again. `VARIANT` takes `asan`, `coverage`, `multiview`, `lua` or `clang16` (the last two have their own environments, below), which set their own CMake options; other
 options go in `CMAKE_EXTRA`.
 
 To move to newer packages: `make -C env update-env PIXI_LOCKED=no` (Debug's environment by default; this
@@ -71,6 +71,7 @@ variant (`VARIANT=lua` uses `lua/`); `ENV_NAME` can't be given with it.
 | `linux/` | Default: gcc 16, Boost 1.92, python 3.13 (the minimums), SWIG, the RT packages, gcovr, clang-tools 22 | yes |
 | `minimums/` | The oldest versions framework supports: python 3.13, gcc 16, Boost 1.92 (copied from `linux/` on 2026-12-06, before `linux/` moved to python 3.14). `make -C env configure ENV_NAME=minimums` | yes |
 | `newest/` | The canary (plan F0 step 2): `linux/`'s packages with no lock and no `exclude-newer`, python, clang and the compilers (floor 16) left free, so it is solved for conda-forge's newest packages. Reported, not blocking. `make -C env configure ENV_NAME=newest`, then `script/test_build.sh debug-newest`; `make -C env recreate-env ENV_NAME=newest` solves it again (an existing environment is not solved again by `configure`). First run 2026-12-08 (python 3.15.2, clang 23, gsl 2.9, otherwise as `linux/`): everything passes, C++ 283 of 283 (36 expected skips), python 2425 passed, 6 skipped, 184 xfailed; new are about 300 warnings `'_POSIX_C_SOURCE' redefined` (python 3.15's `pyconfig.h` has 202405L, HDF5's CMake target 200809L) | no |
+| `clang16/` | The clang configuration (plan F0 step 5): `linux/`'s lock plus conda-forge's `clang` and `clangxx` 22 (nine packages added, none changed). `make -C env configure VARIANT=clang16` | yes |
 | `lua/` | The Lua compile check (plan F0 step 2, §15.6): `linux/`'s lock plus `lua` (conda-forge, 5.5) and `luabind` (0.92, the supplement's channel, `muses-package/luabind`). `make -C env configure VARIANT=lua` | yes |
 
 ### The Lua compile check
@@ -99,6 +100,30 @@ constructor was cut to 9 arguments on 2026-11-12, under luabind's arity limit), 
 (`lib/Lua/lua_callback.i` calls `inspect.getargspec`, gone since Python 3.11), and
 `swig_smoke_test.py::test_every_class_accounted_for` (its `NOT_IN_MODULE` lists the five Lua classes, which a
 Lua build does have).
+
+### The clang configuration
+
+Framework's C and C++ built with clang 22 against conda gcc 16's libstdc++, C++23 as the gcc builds; the
+Fortran (lib/'s and the RT codes from `thirdparty/`) stays gfortran 16. Run by hand at the end of a phase and
+before a review pass, not in `ci_local.sh`'s default set (`script/ci_local.sh clang16`).
+
+    make -C env configure BUILD_TYPE=Debug VARIANT=clang16   # pixi-env-debug-clang16 (from clang16/pixi.lock), build-debug-clang16
+    script/check_all.sh --no-style debug-clang16             # or script/test_build.sh debug-clang16
+
+- CMake is given conda-forge's clang drivers named for the target, `x86_64-conda-linux-gnu-clang` and
+  `-clang++`. Each reads a config file beside it (`x86_64-conda-linux-gnu-clang++.cfg`: the environment's
+  sysroot, `-isystem <env>/include`, its `lib/` as `-L` and rpath) and finds conda's gcc 16 beside it
+  (`lib/gcc/x86_64-conda-linux-gnu/16.2.0`, so its libstdc++ and conda's `ld`), so no wrapper script with
+  `--gcc-install-dir` and `--sysroot` is needed, as it was for the skeleton and geocal.
+- `CC` and `CXX` stay conda's gcc. Conda's `pkg-config` wrapper runs `basename $CC`, and for a name with a target
+  triplet runs `$CC -print-sysroot`, which clang doesn't know: with `CC` set to the clang driver the wrapper would
+  add the system's `.pc` files. CMake finds HDF5 through its `hdf5-config.cmake` and GSL through `GSL_ROOT_DIR`,
+  both the environment's (check `HDF5_DIR`, `GSL_LIBRARY` in `CMakeCache.txt` after a change).
+- Conda's `DEBUG_CXXFLAGS` and `DEBUG_CFLAGS` have gcc's `-fvar-tracking-assignments`, which clang refuses;
+  `CMakeLists.txt` drops it when the compiler is clang.
+- Blitz's `bzconfig.h` includes `blitz/llvm/bzconfig.h` under clang, and conda-forge's `libblitz` has only the gnu
+  one: `CMakeLists.txt` writes a forwarding header into `<build>/blitz_clang_shim` (only when the package has
+  none, and not named in the installed `RefractorConfig.cmake`).
 
 ## A clean build in an empty directory
 

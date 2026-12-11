@@ -34,14 +34,14 @@
 # passed: "newest" is the canary, reported but not blocking (a failure there
 # is a finding to look at and record: compiler or library news).
 #
-# The sanitizer and coverage builds (asan, coverage) run only when named:
-# the plan has them run by hand at the end of each phase and before a review
-# pass (geocal's sanitizer test run took 24 minutes against 20 seconds).
+# The sanitizer, coverage and clang builds (asan, coverage, clang16) run only
+# when named: the plan has them run by hand at the end of each phase and
+# before a review pass (geocal's sanitizer test run took 24 minutes against
+# 20 seconds).
 # In asan, unit/golden_archive runs past ctest's 1 hour limit under
 # run_suite.sh's ASAN_OPTIONS=fast_unwind_on_malloc=0 (archive loading
 # allocates a lot); with ASAN_OPTIONS= it takes 10 minutes (2026-12-09).
-# A clang build and a -Werror build are not here yet (plan F0 step 5 and F1
-# step 3).
+# A -Werror build is not here yet (plan F1 step 3).
 set -u
 
 #=======================================================================
@@ -52,7 +52,7 @@ SRC=$(cd "$(dirname "$0")/.." && pwd)
 AREA=${FRAMEWORK_BUILD_AREA:-$(cd "$SRC/.." && pwd)/framework-build}
 
 ALL_CONFIGS="default release multiview minimums lua style newest"
-OPTIONAL_CONFIGS="asan coverage"
+OPTIONAL_CONFIGS="asan coverage clang16"
 CANARY_CONFIGS="newest"
 
 # config -> the env/Makefile arguments that name its build
@@ -66,6 +66,7 @@ config_make_args() {
     lua) echo "BUILD_TYPE=Debug VARIANT=lua" ;;
     asan) echo "BUILD_TYPE=Debug VARIANT=asan" ;;
     coverage) echo "BUILD_TYPE=Debug VARIANT=coverage" ;;
+    clang16) echo "BUILD_TYPE=Debug VARIANT=clang16" ;;
   esac
 }
 
@@ -80,6 +81,7 @@ config_build() {
     lua) echo debug-lua ;;
     asan) echo debug-asan ;;
     coverage) echo debug-coverage ;;
+    clang16) echo debug-clang16 ;;
   esac
 }
 
@@ -108,6 +110,7 @@ config_doc() {
     style) echo "format (not yet), ruff against its baseline, clang-tidy (not yet); in debug's environment" ;;
     asan) echo "by hand: Debug, REFRACTOR_SANITIZERS=address,undefined: build and tests" ;;
     coverage) echo "by hand: Debug, REFRACTOR_COVERAGE: build and tests (script/coverage.sh for the report)" ;;
+    clang16) echo "by hand: Debug, env/clang16: C and C++ with clang 22 on gcc 16's libstdc++: build, warnings, tests" ;;
   esac
 }
 

@@ -1303,7 +1303,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      the flag into `CMakeLists.txt` (a cache option so it can be turned off), a release note. An abort from an
      assertion in any test is a bug-list row. Run it after the C++23 switch (step 3), so the code measured is
      the code that ships.
-5. **Checking tools**, adapted from the skeleton and geocal. **Done 2026-12-10 but the clang configuration** (progress log): `check_all.sh` with its baselines, `api_snapshot.py`, `run_clang_tidy.sh`, `ci_local.sh`, `compare_findings.py`, `compare_pytest.py`; the clang build and its lint configuration are still to set up (below), and the option table's questions are with the maintainer:
+5. **Checking tools**, adapted from the skeleton and geocal. **Done 2026-12-10** (progress log): `check_all.sh` with its baselines, `api_snapshot.py`, `run_clang_tidy.sh`, `ci_local.sh`, `compare_findings.py`, `compare_pytest.py`; the clang configuration (`env/clang16`, `VARIANT=clang16`, `ci_local.sh clang16` by hand; progress log "F0 step 5, the clang configuration": builds, all tests pass); lint stays on the gcc build's converted compile commands (`run_clang_tidy.sh`). The option table's questions are with the maintainer:
    * `script/check_all.sh`: build, warnings against a recorded baseline, tests, golden check, format check,
      lint; one summary. It starts from a baseline of warnings and lint findings and fails only on new ones;
      each flag and check leaves the baseline when F1 makes the code clean for it. Break a test on purpose
@@ -1329,7 +1329,9 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      after an unchecked stage failed three ways).
    * **The sanitizer and clang builds are run by hand** (§0, tenth round), in their own build directories, at
      the end of each phase and before a review pass, not on every `ci_local.sh` run (geocal's sanitizer test
-     run takes 24 minutes against 20 seconds). clang 22 needs `-Wno-c2y-extensions` for the Boost.Test files.
+     run takes 24 minutes against 20 seconds). clang 22 needs `-Wno-c2y-extensions` for the Boost.Test files
+     when it lints them (`run_clang_tidy.sh` passes it); framework's clang build (`-Wall -Wextra`, no `-pedantic`)
+     gave none.
    * **Check clang first, on one file.** The skeleton and geocal run clang and clang-tidy against gcc 14's
      libstdc++; framework's floor is gcc 16, where nobody has tried a whole build (one data point,
      2026-11-12: clang++ 22.1.8 parsed `<mdspan>` from gcc 16.2's libstdc++ in C++23 mode). If the
@@ -1347,6 +1349,13 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      either a forwarding header in the clang build directory or the patched package in the supplement.
      Don't lint from a `-Werror` build: clang then turns gcc-only warning flags and Boost.Test's
      `__COUNTER__` into errors.
+     **How framework did it (2026-12-10):** no wrapper script. conda-forge's `clang`/`clangxx` packages install
+     drivers named for the target (`x86_64-conda-linux-gnu-clang++`) with a config file beside them (sysroot,
+     `-isystem <env>/include`, `-L`/rpath of `<env>/lib`), and they find conda's gcc 16 beside them, so CMake is
+     given those and nothing else. `CC`/`CXX` stay conda's gcc, because the pkg-config wrapper runs `$CC
+     -print-sysroot` for a triplet name, which clang refuses. HDF5 (`hdf5-config.cmake`) and GSL came from the
+     environment. `CMakeLists.txt` drops conda's gcc-only `-fvar-tracking-assignments` (a hard error in clang,
+     which failed `FindThreads` inside HDF5's config) and writes the Blitz forwarding header in the build directory.
    * **Plan the full check's time from the start** (geocal, 2026-11-24, §13.7). By its Phase 8 geocal's full
      check (seven builds, install, the python tests) took about 2.5 hours, 105 minutes of it clean rebuilds,
      which only catch build-system staleness. So: list framework's builds and time each step of

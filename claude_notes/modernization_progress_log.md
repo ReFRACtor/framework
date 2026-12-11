@@ -1768,6 +1768,61 @@ asan and coverage by hand).
   4. `THIRDPARTY_DEBUG` and the LIDORT/VLIDORT dimension cache variables: a configuration each, or a line;
   5. OSS (step 2a, now possible with `muses-oss` `_3`) and Gperftools (no package in the environment).
 
+## 2026-12-10: F0 step 5, the clang configuration
+
+The last open part of step 5 (opus sub-agent). Copied from the skeleton's `env/clang16` and its `clang16`
+configuration: the idea (clang 22 on conda gcc 16's libstdc++, C++23, Blitz's llvm header forwarded to the gnu
+one, `CC`/`CXX` kept away from conda's pkg-config wrapper); changed: no wrapper scripts and no `PKG_CONFIG_LIBDIR`.
+- **`env/clang16/`**: `linux/`'s manifest plus `clang` and `clangxx` 22; the lock made from `linux/`'s with a
+  non-frozen `pixi install`. `pixi list` against `pixi-env-debug`: 9 packages added (`clang`, `clangxx`,
+  `clang_impl_linux-64`, `clangxx_impl_linux-64`, `compiler-rt`, `compiler-rt_linux-64`, `libcompiler-rt`,
+  `llvm-openmp` 23.1.6, `binutils` 2.46.1 (the metapackage; `binutils_impl` was already there)), none changed or
+  removed. `make -C env configure VARIANT=clang16` (`VARIANT_ENV_clang16`, like `lua`): `pixi-env-debug-clang16`,
+  `build-debug-clang16`.
+- **No wrapper script.** The `clang`/`clangxx` packages install `x86_64-conda-linux-gnu-clang(++)`, which read a
+  `.cfg` beside them (sysroot, `-isystem <env>/include`, `-L` and rpath of `<env>/lib`) and select
+  `<env>/lib/gcc/x86_64-conda-linux-gnu/16.2.0` (checked with `-v`: gcc 16.2's libstdc++ headers, conda's `ld`);
+  a one-word name, so CMake takes them as `CMAKE_C_COMPILER`/`CMAKE_CXX_COMPILER`. `CC`/`CXX` stay conda's gcc:
+  for a triplet name the pkg-config wrapper runs `$CC -print-sysroot`, which clang refuses ("unknown argument"),
+  and would then add the system's `.pc` directories.
+- **HDF5 and GSL are the environment's** (`CMakeCache.txt`):
+  `HDF5_DIR:PATH=<env>/lib/cmake/hdf5`, `FIND_PACKAGE_MESSAGE_DETAILS_HDF5:INTERNAL=[hdf5-shared;hdf5_cpp-shared][<env>/include][found components: C CXX ][v2.2.0()]`,
+  `GSL_LIBRARY:FILEPATH=<env>/lib/libgsl.so`, `GSL_CBLAS_LIBRARY:FILEPATH=<env>/lib/libgslcblas.so`,
+  `GSL_INCLUDE_DIR:PATH=<env>/include` (`<env>` = `pixi-env-debug-clang16/.pixi/envs/default`), as in
+  `build-debug`. `build.ninja` names no `/usr/lib` or `/usr/include` outside the conda sysroot; `ldd` of the
+  installed `librefractor.so`: libhdf5, libhdf5_cpp, libgsl, libblitz, libstdc++ all from the environment;
+  its `.comment` says clang 22.1.8. (Lua is found in `/usr` as in the gcc builds, unused without luabind.)
+- **Traps met:** (1) conda's `DEBUG_CFLAGS`/`DEBUG_CXXFLAGS` have gcc's `-fvar-tracking-assignments`, an *error*
+  for clang: `FindThreads` (called from HDF5's `hdf5-config.cmake`) failed every try-compile and configure
+  stopped. `CMakeLists.txt` now drops that flag when the compiler is clang. (2) `blitz/llvm/bzconfig.h` missing
+  (conda-forge `libblitz` 1.0.2 `_3`): `CMakeLists.txt` writes `<build>/blitz_clang_shim/blitz/llvm/bzconfig.h`
+  (`#include <blitz/gnu/bzconfig.h>`) when the compiler is clang and the package has none, as a system include
+  of this build only (not in the installed `RefractorConfig.cmake`); chosen over patching the package in the
+  supplement because it needs nothing outside framework and switches itself off when a package has the header.
+  (3) `-Wno-c2y-extensions`: not needed here: 0 `c2y` warnings in the whole build (`-Wall -Wextra`, no
+  `-pedantic`); `run_clang_tidy.sh` keeps passing it for the lint. (4) No `-Werror` build, no lint from it.
+- **One file first:** `lib/Support/linear_algebra.cc` and `linear_algebra_test.cc` with their compile lines: the
+  Blitz header error, then with the shim both clean (no warnings, 9 s).
+- **`check_all.sh --clean --update-baseline --no-style debug-clang16`** (27 min in all): build 1150 s (897 files,
+  the RT Fortran from `thirdparty/` with gfortran included), install 19 s, `unit_test` 136 s: 286 of 286 ctest
+  tests, 38 skipped cases as `default.txt` expects, golden archives pass; python 341 s: 2572 passed, 125 skipped,
+  0 failed. Baseline `script/check_all_baseline/debug-clang16_warnings.txt`: 155 kinds in 523 places.
+- **Warnings by flag (places: file and message, a header once)**, C and C++ from clang: `-Winconsistent-missing-override`
+  32 (raw 636 lines), `-Woverloaded-virtual` 19 (raw 253; gcc 6), `-Wsometimes-uninitialized` 13 (all in SWIG
+  wrappers: `result` "uninitialized" after `Swig::DirectorPureVirtualException::raise`, which throws but isn't
+  marked `[[noreturn]]`: false positives), `-Wunused-variable` 6 (an unused `blitz::Range ra = Range::all()` in five
+  files, one test variable; gcc doesn't warn on a variable with a non-trivial constructor), `-Wcast-function-type-mismatch` 5 (SWIG runtime; gcc's `-Wcast-function-type` 5),
+  `-Wignored-qualifiers` 3 (raw 10,159: `const bool` return types in the generated `lidort/vlidort_interface_types.h`,
+  repeated in every file that includes them; gcc 3 too), `-Wsign-compare` 3, `-Wdelete-non-abstract-non-virtual-dtor`
+  2 (`Lidort_Pars` and `VLidort_Pars` have virtual functions and a non-virtual destructor and are deleted
+  through `boost::shared_ptr` of their own type: not a bug today, an F1 item), `-Wmissing-field-initializers` 1
+  (`derivative_all_test.cc`, 36 places in one file), `-Wunused-parameter` 1. The Fortran (gfortran) warnings are
+  the gcc build's. New to clang: the override, overloaded-virtual and sometimes-uninitialized groups; no new
+  bug rows (none of the findings is a wrong result).
+- **`script/ci_local.sh clang16`**: in `OPTIONAL_CONFIGS` (by hand, with asan and coverage), `--no-style`.
+- Not done: lint from this build's own (native clang) `compile_commands.json`; `run_clang_tidy.sh` still lints from
+  the gcc build's converted commands.
+
 ## 2026-12-10: F0 step 7, the serialization guards removed
 
 `script/remove_serialization_guards.py` deletes each `#ifdef FP_HAVE_BOOST_SERIALIZATION` and its `#endif`,
