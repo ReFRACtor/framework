@@ -38,7 +38,9 @@ namespace FullPhysics {
 
 class HdfFile : public Printable<HdfFile> {
 public:
-  enum Mode {READ, CREATE, READ_WRITE};
+  // A fixed underlying type makes any int (one from Python, say) a valid
+  // value, so the check for a value that is none of these is defined.
+  enum Mode : int {READ, CREATE, READ_WRITE};
   HdfFile(const std::string& Fname, Mode M = READ);
   virtual ~HdfFile() {}
 
@@ -253,6 +255,44 @@ HdfFile::read_attribute(const std::string& Aname) const
 }
 
 //-----------------------------------------------------------------------
+// The buffer of a read of variable length strings. HDF5 allocates each
+// string it reads and leaves it to the caller, so this frees them
+// (H5Treclaim) when it goes out of scope, also when copying them throws.
+//-----------------------------------------------------------------------
+/// @cond
+class HdfVlenStrings {
+public:
+  explicit HdfVlenStrings(std::size_t N)
+    : ptr(N, nullptr), type(H5::PredType::C_S1, H5T_VARIABLE) {}
+  ~HdfVlenStrings()
+  {
+    hsize_t n = ptr.size();
+    if(n == 0)
+      return;
+    // The C interface: a destructor can't let the C++ one's exceptions out
+    hid_t space = H5Screate_simple(1, &n, NULL);
+    if(space >= 0) {
+      H5Treclaim(type.getId(), space, H5P_DEFAULT, ptr.data());
+      H5Sclose(space);
+    }
+  }
+  HdfVlenStrings(const HdfVlenStrings&) = delete;
+  HdfVlenStrings& operator=(const HdfVlenStrings&) = delete;
+  /// The buffer to read into
+  char** data() { return ptr.data(); }
+  /// The memory type to read with
+  const H5::StrType& mem_type() const { return type; }
+  /// String I. An element never written reads as a null pointer, taken as
+  /// an empty string.
+  std::string str(std::size_t I) const
+  { return ptr[I] ? std::string(ptr[I]) : std::string(); }
+private:
+  std::vector<char*> ptr;
+  H5::StrType type;
+};
+/// @endcond
+
+//-----------------------------------------------------------------------
 /// Read the given attribute attached to a group or dataset.
 //-----------------------------------------------------------------------
 
@@ -299,11 +339,24 @@ HdfFile::read_attribute<std::vector<std::string> >(const
   hsize_t dims[1];
   ds.getSimpleExtentDims(dims, NULL);
   int nelem = (int) dims[0];
-  std::vector<char*> ptr(nelem);
-  a.read(a.getStrType(),&(*ptr.begin()));
   std::vector<std::string> res(nelem);
+  StrType ftype = a.getStrType();
+  if(ftype.isVariableStr()) {
+    HdfVlenStrings buf(nelem);
+    a.read(buf.mem_type(), buf.data());
+    for(int i = 0; i < nelem; ++i)
+      res[i] = buf.str(i);
+  } else {
+    // Fixed length strings, each ending at its first '\0' if it has one
+    size_t sz = ftype.getSize();
+    std::vector<char> raw(nelem * sz);
+    a.read(ftype, raw.data());
+    for(int i = 0; i < nelem; ++i) {
+      std::string s(raw.data() + i * sz, sz);
+      res[i] = s.c_str();
+    }
+  }
   for(int i = 0; i < nelem; ++i) {
-    res[i] = std::string(ptr[i]);
     // Fixed length strings may have trailing spaces. Truncate them.
     size_t t = res[i].find_last_not_of(" ");
     if(t != std::string::npos)
@@ -455,14 +508,12 @@ blitz::Array<std::string, D> read_field(const HdfFile& hf,
   DataType dt = d.getDataType();
   blitz::Array<std::string, D> result_data(dims2);
   if(dt.isVariableStr()) {
-    blitz::Array<const char*, D> read_data(result_data.shape());
-    StrType st(PredType::C_S1, H5T_VARIABLE);
-    d.read(read_data.dataFirst(), st);
-    
-    typename blitz::Array<const char*, D>::const_iterator i1;
-    typename blitz::Array<std::string, D>::iterator i2 = result_data.begin();
-    for(i1 = read_data.begin(); i1 != read_data.end(); ++i1, ++i2)
-      *i2 = std::string(*i1);
+    HdfVlenStrings buf(result_data.size());
+    d.read(buf.data(), buf.mem_type());
+    std::size_t k = 0;
+    typename blitz::Array<std::string, D>::iterator i2;
+    for(i2 = result_data.begin(); i2 != result_data.end(); ++i2, ++k)
+      *i2 = buf.str(k);
   } else {
     int flat_size = 1;
     for(int i = 0; i < D; i++)
@@ -513,14 +564,12 @@ blitz::Array<std::string, D> read_field(const HdfFile& hf,
   DataType dt = d.getDataType();
   blitz::Array<std::string, D> result_data(Size);
   if(dt.isVariableStr()) {
-    blitz::Array<const char*, D> read_data(result_data.shape());
-    StrType st(PredType::C_S1, H5T_VARIABLE);
-    d.read(read_data.dataFirst(), st, ms, ds);
-    
-    typename blitz::Array<const char*, D>::const_iterator i1;
-    typename blitz::Array<std::string, D>::iterator i2 = result_data.begin();
-    for(i1 = read_data.begin(); i1 != read_data.end(); ++i1, ++i2)
-      *i2 = std::string(*i1);
+    HdfVlenStrings buf(result_data.size());
+    d.read(buf.data(), buf.mem_type(), ms, ds);
+    std::size_t k = 0;
+    typename blitz::Array<std::string, D>::iterator i2;
+    for(i2 = result_data.begin(); i2 != result_data.end(); ++i2, ++k)
+      *i2 = buf.str(k);
   } else {
     int flat_size = 1;
     for(int i = 0; i < D; i++)

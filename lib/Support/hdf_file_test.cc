@@ -1,9 +1,30 @@
 #include "unit_test_support.h"
 #include "hdf_file.h"
 #include "fp_exception.h"
+#if defined(__GLIBC__)
+#include <malloc.h>
+#endif
 
 using namespace FullPhysics;
 using namespace blitz;
+
+namespace {
+// The bytes in use in malloc's main arena, or -1 where that can't be
+// measured: without glibc, and under AddressSanitizer (whose malloc
+// mallinfo doesn't see; LeakSanitizer checks for leaks there).
+long heap_in_use()
+{
+#if defined(__GLIBC__) && !defined(__SANITIZE_ADDRESS__)
+#if __GLIBC_PREREQ(2, 33)
+  return (long) mallinfo2().uordblks;
+#else
+  return (long) mallinfo().uordblks;
+#endif
+#else
+  return -1;
+#endif
+}
+}
 
 BOOST_FIXTURE_TEST_SUITE(hdf_file, GlobalFixture)
 
@@ -236,6 +257,118 @@ BOOST_AUTO_TEST_CASE(old_unit_names)
   BOOST_CHECK(r.read_units("/Dist") == units::m);
   CHECK_THROW_EXCEPTION_CONTAINS(r.read_units("/Odd"),
                                  "Unrecognized unit 'Furlongs found for attribute /Odd/Unit");
+}
+
+// Origin: F0's sanitizer run (2026-12-10), bug list row 213. Each read of
+// variable length strings (a dataset of any rank, whole or a hyperslab, and
+// a vector attribute) leaked HDF5's copy of every string. LeakSanitizer
+// reported it only when later test cases had run (it is conservative, and
+// stale copies of the pointers kept the strings "reachable"), so the heap
+// is measured too: a leak grows it by about 15 MB here.
+BOOST_AUTO_TEST_CASE(variable_length_strings_freed)
+{
+  const int n = 100;
+  Array<std::string, 1> s1(n);
+  Array<std::string, 2> s2(10, 10);
+  std::vector<std::string> sv(n);
+  for(int i = 0; i < n; ++i) {
+    s1(i) = std::string(200, 'a' + i % 26) + std::to_string(i);
+    s2(i / 10, i % 10) = "s2 " + s1(i);
+    sv[i] = "att " + s1(i);
+  }
+  {
+    HdfFile h("hdf_file_vlen.h5", HdfFile::CREATE);
+    add_file_to_cleanup("hdf_file_vlen.h5");
+    h.write_field("/S1", s1);
+    h.write_field("/S2", s2);
+    h.write_attribute("/S1/Att", sv);
+    h.close();
+  }
+  HdfFile r("hdf_file_vlen.h5");
+  TinyVector<int, 1> start(10), size(50);
+  auto read_all = [&](bool Check) {
+    Array<std::string, 1> r1 = r.read_field<std::string, 1>("/S1");
+    Array<std::string, 2> r2 = r.read_field<std::string, 2>("/S2");
+    Array<std::string, 1> rh = r.read_field<std::string, 1>("/S1", start, size);
+    std::vector<std::string> rv =
+      r.read_attribute<std::vector<std::string> >("/S1/Att");
+    if(Check) {
+      BOOST_CHECK(all(r1 == s1));
+      BOOST_CHECK(all(r2 == s2));
+      BOOST_CHECK(all(rh == s1(Range(10, 59))));
+      BOOST_CHECK(rv == sv);
+    }
+  };
+  // The first read fills HDF5's caches
+  read_all(true);
+  long before = heap_in_use();
+  for(int i = 0; i < 200; ++i)
+    read_all(false);
+  long after = heap_in_use();
+  if(before >= 0)
+    BOOST_CHECK_LT(after - before, 1000000L);
+}
+
+// Origin: F0's sanitizer run (2026-12-10), bug list row 213. A variable
+// length string never written reads from HDF5 as a null pointer, which
+// is an empty string (std::string of a null pointer is undefined).
+BOOST_AUTO_TEST_CASE(variable_length_string_never_written)
+{
+  {
+    H5::H5File f("hdf_file_vlen_empty.h5", H5F_ACC_TRUNC);
+    add_file_to_cleanup("hdf_file_vlen_empty.h5");
+    hsize_t dim[1] = {2};
+    H5::DataSpace ds(1, dim);
+    H5::StrType st(H5::PredType::C_S1, H5T_VARIABLE);
+    f.createDataSet("/S", st, ds);
+  }
+  HdfFile r("hdf_file_vlen_empty.h5");
+  Array<std::string, 1> v = r.read_field<std::string, 1>("/S");
+  BOOST_CHECK_EQUAL(v.rows(), 2);
+  BOOST_CHECK_EQUAL(v(0), "");
+  BOOST_CHECK_EQUAL(v(1), "");
+}
+
+// Origin: F0's sanitizer run (2026-12-10), bug list row 214.
+// read_attribute<std::vector<std::string> > read a fixed length string
+// attribute into an array of char*, so the characters were taken as
+// pointers (and a string longer than a pointer wrote past the array).
+// Each string ends at its first NUL and loses its trailing spaces, as the
+// other string reads do.
+BOOST_AUTO_TEST_CASE(fixed_length_string_vector_attribute)
+{
+  {
+    H5::H5File f("hdf_file_fixed_att.h5", H5F_ACC_TRUNC);
+    add_file_to_cleanup("hdf_file_fixed_att.h5");
+    hsize_t dim[1] = {3};
+    H5::DataSpace ds(1, dim);
+    H5::StrType st(H5::PredType::C_S1, 16);
+    H5::Attribute a = f.openGroup("/").createAttribute("Att", st, ds);
+    char data[3][16];
+    memset(data, 0, sizeof(data));
+    strcpy(data[0], "first string");
+    strcpy(data[1], "second");
+    memcpy(data[2], "space padded    ", 16);
+    a.write(st, data);
+  }
+  HdfFile r("hdf_file_fixed_att.h5");
+  std::vector<std::string> v =
+    r.read_attribute<std::vector<std::string> >("/Att");
+  BOOST_CHECK_EQUAL((int) v.size(), 3);
+  if(v.size() == 3) {
+    BOOST_CHECK_EQUAL(v[0], "first string");
+    BOOST_CHECK_EQUAL(v[1], "second");
+    BOOST_CHECK_EQUAL(v[2], "space padded");
+  }
+}
+
+// Origin: F0's sanitizer run (2026-12-10), bug list row 212. A mode that
+// isn't one of the enum's (an int from Python) is an error; it was
+// undefined behavior before the enum had a fixed underlying type.
+BOOST_AUTO_TEST_CASE(unknown_mode)
+{
+  CHECK_THROW_EXCEPTION_CONTAINS(HdfFile h("hdf_file_mode.h5", static_cast<HdfFile::Mode>(99)),
+                                 "Unknown HdfFile mode 99");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
