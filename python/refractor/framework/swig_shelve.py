@@ -145,7 +145,10 @@ def shelve_time_after(f1, f2):
     '''Compare the update time on 2 shelve objects, return if f1 update time
     >= f2 update time. Note that either f1 or f2 can be files, in which case
     we use the file modify time instead.
-    It is ok if f1 doesn't exist, in that case always return False. '''
+    It is ok if f1 doesn't exist, in that case always return False.
+    Either may be a str or a path. '''
+    f1 = os.fspath(f1)
+    f2 = os.fspath(f2)
     if(':' in f1):
         fname, key = f1.split(':')
         t = SQLiteShelf(fname, "r")

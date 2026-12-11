@@ -2,11 +2,14 @@ from test_support import *
 from test_support.creator_support import creator, param, rf, np, pytest
 
 
-# Origin: plan FT5 (A16): ParamError is a BaseException, not an Exception,
-# so "except Exception" does not catch a parameter error
-def test_param_error_is_a_base_exception():
-    assert issubclass(param.ParamError, BaseException)
-    assert not issubclass(param.ParamError, Exception)
+# Origin: plan FT5 (A16), then F0 step 9a (bug 202, the maintainer's ruling
+# 2026-12-10): ParamError was a BaseException, so "except Exception" missed it.
+# It is an Exception now, and an ordinary handler catches a parameter error.
+def test_param_error_is_an_exception():
+    assert issubclass(param.ParamError, Exception)
+    with pytest.raises(Exception) as e:
+        param.Scalar().evaluate(None)
+    assert isinstance(e.value, param.ParamError)
 
 
 # Origin: plan FT5 (A16): required, default and None

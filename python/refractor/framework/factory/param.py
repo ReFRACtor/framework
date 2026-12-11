@@ -4,7 +4,7 @@ import numpy as np
 
 from refractor import framework as rf
 
-class ParamError(BaseException):
+class ParamError(Exception):
     pass
 
 class ConfigParam(object):

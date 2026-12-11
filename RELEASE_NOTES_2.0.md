@@ -54,8 +54,13 @@ from the plan's table when the bindings change.
   says "Trouble opening file ... for reading: <reason>".
 * `read_shelve` and `write_shelve` check the name first: a name that isn't a str or a path is a `TypeError`, one
   that is neither an archive file (`.xml`, `.bin`, optionally `.gz`, `.json`) nor `file.db:key` a `ValueError`
-  saying so (these were `AttributeError`, `IndexError` or "not enough values to unpack"). A `pathlib.Path` is
-  accepted.
+  saying so (these were `AttributeError`, `IndexError` or "not enough values to unpack"). `read_shelve`,
+  `write_shelve` and `shelve_time_after` all accept a `pathlib.Path` (`shelve_time_after` raised a `TypeError` for
+  one).
+* `refractor.framework.factory.param.ParamError` derives from `Exception`, no longer from `BaseException`, so
+  `except Exception` catches a configuration parameter error. Code that relied on it passing through an
+  `except Exception` (none is known) must catch it first; a type stub that declares it a `BaseException`
+  (refractor-muses' `param.pyi`) is still valid, only less exact.
 * `Observer<T>`, `CacheInvalidatedObserver` and `Observable<T>` can't be copied or moved (a copy registered the
   original, or notified observers that never registered with it), so neither can a class derived from them unless
   it writes its own copy constructor (which then decides whether the copy registers). In Python, the `cache`

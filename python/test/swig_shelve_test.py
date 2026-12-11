@@ -189,6 +189,24 @@ def test_shelve_time_after_files_and_keys(isolated_dir):
     assert shelve_time_after("data.db:old", "plain.txt")
 
 
+# Origin: plan F0 step 9a (bug 95, the maintainer's ruling 2026-12-10):
+# read_shelve and write_shelve take a path, but shelve_time_after raised a
+# TypeError for one (it looked for ":" in it).
+def test_shelve_time_after_paths(isolated_dir):
+    from pathlib import Path
+    write_shelve("data.db:old", 1)
+    time.sleep(0.05)
+    with open("plain.txt", "w") as f:
+        f.write("x")
+    assert shelve_time_after(Path("plain.txt"), Path("data.db:old"))
+    assert not shelve_time_after(Path("data.db:old"), Path("plain.txt"))
+    assert not shelve_time_after(Path("missing.txt"), Path("plain.txt"))
+    time.sleep(0.05)
+    write_shelve(Path("data.db:new"), 2)
+    assert shelve_time_after(Path("data.db:new"), Path("data.db:old"))
+    assert shelve_time_after(Path("data.db:new"), "plain.txt")
+
+
 # The golden shelves (test/unit/data/expected/golden_archive/python, written
 # by test/unit/serialization/write_golden_shelves.py; the C++ side of the
 # golden archives is lib/Implementation/golden_archive.h): a shelf written
