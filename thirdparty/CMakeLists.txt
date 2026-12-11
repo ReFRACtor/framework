@@ -164,8 +164,16 @@ endif()
 find_package(Eigen REQUIRED)
 list(APPEND THIRDPARTY_INCLUDES ${EIGEN_INCLUDE_DIRS})
 
-# Set up AER OSS if available
-find_package(OSS)
+# AER OSS (the muses-oss conda package's liboss), only when asked for: the
+# supplement's environments have the package for refractor-muses, and a build
+# there that found it would compile and test code its users don't call
+# (env/Makefile VARIANT=oss turns it on)
+option(REFRACTOR_OSS "Build the AER OSS forward model classes (needs liboss)" OFF)
+if(REFRACTOR_OSS)
+    find_package(OSS REQUIRED)
+else()
+    set(OSS_FOUND FALSE)
+endif()
 if(OSS_FOUND)
     message(STATUS "AER OSS FM will be built.")
     list(APPEND THIRDPARTY_INCLUDES ${OSS_INCLUDE_DIRS})

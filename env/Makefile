@@ -45,12 +45,16 @@ BUILD_TYPE=Debug
 # (AddressSanitizer and UndefinedBehaviorSanitizer), coverage, multiview,
 # lua (the Lua compile check, which has its own environment, lua/) or clang16
 # (the C and C++ built with clang 22 against gcc 16's libstdc++, its own
-# environment clang16/). Other options go in CMAKE_EXTRA.
+# environment clang16/) or oss (the AER OSS classes, with the muses-oss
+# package, its own environment oss/). Other options go in CMAKE_EXTRA.
 VARIANT=
 BUILD_NAME=$(shell echo $(BUILD_TYPE) | tr A-Z a-z)$(if $(VARIANT),-$(VARIANT))$(if $(ENV_NAME),-$(ENV_NAME))
 BUILD_DIR=$(BUILD_AREA)/build-$(BUILD_NAME)
 ENV_DIR=$(BUILD_AREA)/pixi-env-$(BUILD_NAME)
 ABSCO_DIR=$(MUSES_ABSCO_DIR)
+# For VARIANT=oss: the OSS data files its tests read (refractor_test_data,
+# beside this repository as refractor-muses' tests expect it)
+OSS_DATA_DIR=$(abspath $(mkfile_dir)../../refractor_test_data/OSP/OSS_FM)
 CMAKE_EXTRA=
 
 # Build LIDORT, VLIDORT and 2stream from thirdparty/ (yes), or use the
@@ -74,6 +78,7 @@ BUILD_THIRDPARTY_RT=yes
 # HAVE_LUA on).
 VARIANT_ENV_lua=lua
 VARIANT_ENV_clang16=clang16
+VARIANT_ENV_oss=oss
 VARIANT_ENV:=$(VARIANT_ENV_$(VARIANT))
 
 ifneq '$(ENV_NAME)' ''
@@ -134,9 +139,12 @@ VARIANT_OPTIONS_lua=-DLUABIND_ROOT_DIR=$$CONDA_PREFIX -DLUA_INCLUDE_DIR=$$CONDA_
 # know, and would then add the system's .pc files. The Fortran stays
 # gfortran.
 VARIANT_OPTIONS_clang16=-DCMAKE_C_COMPILER=$$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-clang -DCMAKE_CXX_COMPILER=$$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-clang++
-ifeq '$(filter $(VARIANT),asan coverage multiview lua clang16)$(VARIANT)' '$(VARIANT)'
+# The AER OSS classes (plan F0 step 2a): oss/'s environment has the muses-oss
+# package (liboss.so and its Fortran modules), which FindOSS.cmake finds there.
+VARIANT_OPTIONS_oss=-DREFRACTOR_OSS=ON -DOSS_DIR=$$CONDA_PREFIX -DOSS_DATA_DIR=$(OSS_DATA_DIR) -DREFRACTOR_TEST_VARIANT=oss
+ifeq '$(filter $(VARIANT),asan coverage multiview lua clang16 oss)$(VARIANT)' '$(VARIANT)'
   ifneq '$(VARIANT)' ''
-    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage, multiview, lua, clang16 or nothing)
+    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage, multiview, lua, clang16, oss or nothing)
   endif
 endif
 

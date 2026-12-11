@@ -51,7 +51,7 @@ set -u
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 AREA=${FRAMEWORK_BUILD_AREA:-$(cd "$SRC/.." && pwd)/framework-build}
 
-ALL_CONFIGS="default release multiview minimums lua style newest"
+ALL_CONFIGS="default release multiview minimums lua oss style newest"
 OPTIONAL_CONFIGS="asan coverage clang16"
 CANARY_CONFIGS="newest"
 
@@ -67,6 +67,7 @@ config_make_args() {
     asan) echo "BUILD_TYPE=Debug VARIANT=asan" ;;
     coverage) echo "BUILD_TYPE=Debug VARIANT=coverage" ;;
     clang16) echo "BUILD_TYPE=Debug VARIANT=clang16" ;;
+    oss) echo "BUILD_TYPE=Debug VARIANT=oss" ;;
   esac
 }
 
@@ -82,6 +83,7 @@ config_build() {
     asan) echo debug-asan ;;
     coverage) echo debug-coverage ;;
     clang16) echo debug-clang16 ;;
+    oss) echo debug-oss ;;
   esac
 }
 
@@ -111,6 +113,7 @@ config_doc() {
     asan) echo "by hand: Debug, REFRACTOR_SANITIZERS=address,undefined: build and tests" ;;
     coverage) echo "by hand: Debug, REFRACTOR_COVERAGE: build and tests (script/coverage.sh for the report)" ;;
     clang16) echo "by hand: Debug, env/clang16: C and C++ with clang 22 on gcc 16's libstdc++: build, warnings, tests" ;;
+    oss) echo "Debug, env/oss (muses-oss; REFRACTOR_OSS): the AER OSS classes built, C++ and python tests against refractor_test_data/OSP/OSS_FM" ;;
   esac
 }
 

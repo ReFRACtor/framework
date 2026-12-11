@@ -290,6 +290,10 @@ if(ABSCO_DIR STREQUAL DEFAULT_ABSCO_DIR)
     message(WARNING "ABSCO_DIR option not supplied, using internal path with reduced size ABSCO files. Standard unit tests should all pass. Long unit tests using L2_FP_LONG_CHECK will fail without full sized ABSCO files (distributed separately).")
 endif()
 
+# The OSS data files (sel, lut, solar and default profile files) the OSS tests
+# read, refractor_test_data/OSP/OSS_FM; only used when REFRACTOR_OSS is on
+set(OSS_DATA_DIR "" CACHE PATH "Directory of the OSS data files (refractor_test_data/OSP/OSS_FM), for the OSS tests")
+
 # Obtain the CM version of the source code
 execute_process(COMMAND python ${PROJECT_SOURCE_DIR}/support/refractor/framework/version_util.py ${PROJECT_SOURCE_DIR}
     OUTPUT_VARIABLE REFRACTOR_CM_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE

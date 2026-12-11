@@ -47,7 +47,7 @@ calling shell doesn't leak its flags into the build.
 **An environment is never deleted by `configure`.** It is made when missing; `configure` stops when its
 manifest or lock differs from the committed one (`check-env`), and says to run `update-env` (in place) or
 `recreate-env`, which deletes the environment *and its build directory* (objects built against the old packages)
-and makes the environment again. `VARIANT` takes `asan`, `coverage`, `multiview`, `lua` or `clang16` (the last two have their own environments, below), which set their own CMake options; other
+and makes the environment again. `VARIANT` takes `asan`, `coverage`, `multiview`, `lua`, `clang16` or `oss` (the last three have their own environments, below), which set their own CMake options; other
 options go in `CMAKE_EXTRA`.
 
 To move to newer packages: `make -C env update-env PIXI_LOCKED=no` (Debug's environment by default; this
@@ -72,6 +72,7 @@ variant (`VARIANT=lua` uses `lua/`); `ENV_NAME` can't be given with it.
 | `minimums/` | The oldest versions framework supports: python 3.13, gcc 16, Boost 1.92 (copied from `linux/` on 2026-12-06, before `linux/` moved to python 3.14). `make -C env configure ENV_NAME=minimums` | yes |
 | `newest/` | The canary (plan F0 step 2): `linux/`'s packages with no lock and no `exclude-newer`, python, clang and the compilers (floor 16) left free, so it is solved for conda-forge's newest packages. Reported, not blocking. `make -C env configure ENV_NAME=newest`, then `script/test_build.sh debug-newest`; `make -C env recreate-env ENV_NAME=newest` solves it again (an existing environment is not solved again by `configure`). First run 2026-12-08 (python 3.15.2, clang 23, gsl 2.9, otherwise as `linux/`): everything passes, C++ 283 of 283 (36 expected skips), python 2425 passed, 6 skipped, 184 xfailed; new are about 300 warnings `'_POSIX_C_SOURCE' redefined` (python 3.15's `pyconfig.h` has 202405L, HDF5's CMake target 200809L) | no |
 | `clang16/` | The clang configuration (plan F0 step 5): `linux/`'s lock plus conda-forge's `clang` and `clangxx` 22 (nine packages added, none changed). `make -C env configure VARIANT=clang16` | yes |
+| `oss/` | The AER OSS classes (plan F0 step 2a): `linux/`'s lock plus `muses-oss` (1.05 build 3, the supplement's channel, `muses-package/muses-oss`) and its dependency `netcdf-fortran` (two packages added, none changed). `make -C env configure VARIANT=oss` | yes |
 | `lua/` | The Lua compile check (plan F0 step 2, §15.6): `linux/`'s lock plus `lua` (conda-forge, 5.5) and `luabind` (0.92, the supplement's channel, `muses-package/luabind`). `make -C env configure VARIANT=lua` | yes |
 
 ### The Lua compile check
@@ -124,6 +125,24 @@ before a review pass, not in `ci_local.sh`'s default set (`script/ci_local.sh cl
 - Blitz's `bzconfig.h` includes `blitz/llvm/bzconfig.h` under clang, and conda-forge's `libblitz` has only the gnu
   one: `CMakeLists.txt` writes a forwarding header into `<build>/blitz_clang_shim` (only when the package has
   none, and not named in the installed `RefractorConfig.cmake`).
+
+### The OSS configuration
+
+`REFRACTOR_OSS=ON` compiles the C++ AER OSS classes (`lib/Implementation/oss_*`: `OssMasters`, the fixed and
+modified inputs and outputs, `OssForwardModel`, `OssRetrievalFlags`), their SWIG wrappers and their tests, linked
+with `liboss.so` from the `muses-oss` package; without it (every other build) none of that is compiled.
+`FindOSS.cmake` looks for `liboss` and `oss_ir_module.mod` under `OSS_DIR`.
+
+    make -C env configure BUILD_TYPE=Debug VARIANT=oss   # pixi-env-debug-oss (from oss/pixi.lock), build-debug-oss
+    script/check_all.sh --no-style debug-oss             # or script/test_build.sh debug-oss
+
+- The tests read the AIRS OSS files of `refractor_test_data/OSP/OSS_FM` (`OSS_DATA_DIR`, by default
+  `../refractor_test_data/OSP/OSS_FM` beside this repository; set it in `Makefile.local` elsewhere), and compare
+  with what refractor-muses' `MusesOssHandle` gives for the same input
+  (`test/unit/data/expected/oss_interface/oss_airs_reference.h5`, written by `script/make_oss_reference.py` in
+  the supplement's `muses-env`, which has the same `liboss.so`).
+- `muses-oss` build 2 was made for python 3.13 only; build 3 (2026-12-09) has no python dependency, and is what
+  this environment takes.
 
 ## A clean build in an empty directory
 
