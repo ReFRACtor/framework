@@ -3492,6 +3492,12 @@ from its source repository rather than the copy installed in `muses-env` that th
   dependency once framework ships stubs (DR35); **move off the deprecated `setup_grid()` calls and the
   `observer_claimed_size` setter** before the release after 2.0 removes them (DR13, DR21: `attach(obs,
   start)` in place of the counter dance, the five `update_state(state)` lines gone).
+* **Update the Se TODO in `cost_function.py`** (the maintainer, 2026-12-10; bug 113): the docstring TODO of
+  `get_state`/`set_state` (`python/refractor/muses/cost_function.py:161-170` on 2026-12-10) says Se is left
+  empty after `set_state`. Framework fixed that in `dc132dbf` (`measurement_eval` fills Se from the
+  observations' uncertainties), on `develop_2_0` only. Once refractor-muses runs on a framework with the fix
+  (2.0, or a 1.12.x if bug 113 is backported), remove the TODO, or reword it if part of it still applies. A
+  minor item, but a comment that describes a gap that no longer exists misleads the next reader.
 * Repeat the searches that were made on installed packages only (GMAO imports, F7; the `input/` data,
   §16.6) on its source, if they were not repeated earlier.
 * Then decide what of this plan's approach (tests first, lint, typing) is worth carrying over to it: a plan
