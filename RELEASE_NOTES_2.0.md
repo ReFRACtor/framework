@@ -23,6 +23,12 @@ from the plan's table when the bindings change.
   reject one test configuration, and it was not measurably faster than `Release`. It is treated as an unmaintained
   experiment and removed; `Release` is the optimized build. `CMAKE_BUILD_TYPE=ReleaseFast` now gets no flags of its
   own.
+* **The AER OSS classes are built only with `-DREFRACTOR_OSS=ON`** (`OssMasters` and its inputs and outputs,
+  `OssForwardModel`, `OssRetrievalFlags`, their SWIG wrappers and tests). Before, they were built when CMake found
+  `liboss`, `libfoss` and `libcoss`; the `muses-oss` conda package has only `liboss.so`, so they were never built.
+  `FindOSS.cmake` now needs only `liboss` and `oss_ir_module.mod` (under `OSS_DIR`). `OSS_DATA_DIR` names the
+  directory of the OSS data files the tests read (`refractor_test_data/OSP/OSS_FM`). `env/oss` and
+  `make -C env configure VARIANT=oss` give a build with them.
 
 ## API changes
 
@@ -160,6 +166,14 @@ from the plan's table when the bindings change.
   missing climatology directory's message names the species.
 * `plot_microwindows(..., meas_uncert=..., show_residual=True)` plots the residual divided by the uncertainty (it
   raised `NameError`).
+* The AER OSS classes (built with `REFRACTOR_OSS`, above): `OssForwardModel` takes the absorbers as a `const`
+  vector (a python list can now be passed); its `num_channels` is the number of channel domains given (one if
+  none), and `spectral_domain(i)` is sensor `i`'s channels (it was every OSS channel, while `radiance(i)` returned
+  only the sensor's). `OssMasters::run_fwd_model` returns `xk_em` and `xk_rf` with a column per point of the
+  surface grid passed to it (it used the initialization's `num_surf_points`, while liboss writes one per grid
+  point), and raises an exception when an input array's size doesn't match the number of levels, gases, surface
+  or cloud grid points it passes to liboss. `OssFixedOutputs::sensor_spectral_point` is filled in (one entry per
+  channel domain).
 
 ## Changed results
 
@@ -211,6 +225,14 @@ from the plan's table when the bindings change.
   retrieved), with the wrong values; they now interpolate over every point. A mapping that gives a number of values
   other than the number of points raises a `RuntimeError` (it read past an array). No configuration in framework
   uses such a mapping.
+* The AER OSS classes (built with `REFRACTOR_OSS`; none could be built before, so no user has seen these): the
+  first `OssMasters::init` of a process now initializes liboss twice, as refractor-muses' `MusesOssHandle` does
+  (MUSESCI-1240), so the results agree with refractor-muses' (one initialization put the radiance 1e-5 and the
+  cloud pressure Jacobian 1e-2 off). `OssForwardModel` passed the VMR profiles to OSS from the top of the atmosphere
+  down while the pressure and temperature went from the surface up (the radiance was far off), and took the
+  Jacobian columns of the retrieved levels at OSS's level index, not framework's. The creator
+  `OssForwardModel` gave each retrieved level the index of the level below it, and a retrieved ground the index 1
+  for every point.
 
 ## Porting refractor-muses
 

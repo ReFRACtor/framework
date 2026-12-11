@@ -164,7 +164,7 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | Bug 21 (seven wrong `clone()` bodies) | Closes as "code deleted" with DR1, F1 step 2b; not fixed before |
 | Bugs 28 (creators that set attributes C++ never sees), 33 (`None` crashes) | F5 steps 5a and 5 |
 | Bugs 27, 29, 30 | FD4 (with Q38's documentation) or F0 step 9; FD3 (DR24's second step) |
-| ~~Bug 35 (three cases that check nothing), the never-built test files (A11, A12, B1)~~; `string_vector_to_char_test.cc` in the OSS variant | **Done 2026-12-08** (FT4); the OSS one is F0 step 2a |
+| ~~Bug 35 (three cases that check nothing), the never-built test files (A11, A12, B1)~~; ~~`string_vector_to_char_test.cc` in the OSS variant~~ | **Done 2026-12-08** (FT4); the OSS one is F0 step 2a, **done 2026-12-10** (`string_vector_to_char_test.cc` was already built everywhere since FT9 step 4a; the OSS suites run in `VARIANT=oss`) |
 | ~~**FT's phase-end review**~~ **Ruled 2026-12-08** (the note's last section; two JPL issues drafted in `issues_to_file_2026-12-08.md` for the maintainer to file; bug 86 on James's list; backport real fixes where cheap) (`ft_phase_end_2026-12-08.md`: bugs 37 and 87, `PCARt`'s Jacobian, the gas optical depth's d/dPs, two criteria met as measured, the relaxed print check, James's bug 86, the backport candidates, what FT left undone) | **Maintainer**, before F0 starts |
 | **The old JPL issues** (`github_issues_open_2026-12-08.md`; reviewed in `github_issues_review_2026-12-08.md`; **the reviewer's nine recommendations accepted by the maintainer 2026-12-08**): to close now, on rifle: #47 (`number_stream()` stays: `FirstOrderRt`'s driver and `LRadRt` use it) and #9 (the Doppler object is needed for the solar distance). #59 and #33 go to James McDuffie's list. Steps that close one say so when done, with the check; F1 step 2b, FD1, FD4 carry the rulings. **F0 step 9 closes #130** (bug 86; `derivative_all_rt/vlidort_rt` to 0 expected failures). **FD1 adds a test for #63** (state vector shrinking between steps, a holder left unattached; bug 165) and partly answers #70 (`blocks()`). **F1 step 2b** removes the `Dispersion` alias (#10, closed without a rename unless FD8 takes it) and `IlsImpBase`'s `hdf_band_name` (#11 only partly). An `AbscoHdf` test with a NaN-padded Temperature grid (F0 step 9, or FT9 if cheap) closes #34 if it passes. Nine questions for the maintainer in the review | Maintainer (the questions); each step's session (the closing check) |
 | The bugs FT found (rows 40 to 124) | Their owners in the rows; F0 step 9's table to be extended from the list at the review |
@@ -1212,7 +1212,13 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      same day: `make configure` passes `-DBUILD_LIDORT=ON -DBUILD_VLIDORT=ON -DBUILD_TWOSTREAM=ON` (built
      and tested in `env/` on frenchpeas the same day, progress log; an existing build directory needs `make -C env configure` again). Set it
      back to `no` when the `BUILD_*` flags come out of the supplement.
-2a. **The OSS build variant** (2026-12-07, the FT2 sitting; triage D1). The C++ AER OSS classes
+2a. **The OSS build variant** (2026-12-07, the FT2 sitting; triage D1). **Done 2026-12-10** (progress log "F0 step
+   2a, the OSS build variant"): `REFRACTOR_OSS`, `FindOSS.cmake` fixed, `env/oss` (`muses-oss` build 3, which has
+   no python pin, and `netcdf-fortran` added; nothing changed), `VARIANT=oss` in `ci_local.sh`'s default set; new
+   C++ and python tests against refractor-muses' `MusesOssHandle` output for the AIRS files
+   (`script/make_oss_reference.py`); the three checks: bugs 204 (one initialization, MUSESCI-1240) and 205
+   (`xk_em`/`xk_rf`) fixed, the gas name padding no bug; bugs 206 to 210 found and fixed, 211 open (the maintainer).
+   Left: the progress log's questions 1 to 5. What the step asked: the C++ AER OSS classes
    (`oss_forward_model`, `oss_interface`, `oss_retrieval_flags`, `oss_configuration_fixture`,
    `string_vector_to_char`, their two disabled test suites, `FindOSS.cmake`; about 1,570 lines) are **kept and
    made testable** ("it could be useful": OSS is reached from Python in refractor-muses today, but may be wanted

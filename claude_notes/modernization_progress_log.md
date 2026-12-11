@@ -213,6 +213,14 @@ undecided, yes, no, not applicable.
 | 201 | `swig_shelve.py:44,52`: `to_db_type`/`from_db_type` have a Python 2 branch using `buffer` (undefined in Python 3; ruff F821, batch 1's question 3). Dead code behind `sys.version_info > (3,)` | none (unreachable) | F0 step 9 batch 1 (ruff), triage 2026-12-10 | open (code deleted: the sqlite shelf code goes at F5 step 8 (DR36)) |  | not applicable (dead code) |
 | 202 | `factory/param.py:7`: `ParamError` derives from `BaseException`, so `except Exception` doesn't catch it (batch 1's question 3; a behavior change to fix) | none | F0 step 9 batch 1, triage 2026-12-10 (question 3) | open (**a question for the maintainer**: intended, or derive from `Exception` (or `ValueError`)?) |  | undecided |
 | 203 | The BRDF supplement masters never check their status: `Lidort_Brdf_Sup_Masters::run` and its VLIDORT twin call the Fortran and return without reading `brdf_sup_outputstatus` (`lidort_interface_masters.h:190`, `vlidort_interface_masters.h`), and `MultiScattBrdfDriver::setup_brdf_inputs` and `TwostreamBrdfDriver::calculate_brdf` don't either, so a BRDF supplement failure would go on with whatever the outputs hold. Read, not run: whether the BRDF masters can fail for inputs framework gives them wasn't checked | none | F0 step 9a, bug 96's sibling search (read by the session) | open (F1 step 2a, the generator's templates, with 96's check; **for the maintainer**: check the status there, or in the drivers now) |  | undecided |
+| 204 | `OssMasters::init` called `cppinitwrapper` once. liboss's results after the first initialization in a process differ from those after any later one (MUSESCI-1240): against refractor-muses' `MusesOssHandle`, which initializes twice the first time, the radiance was 1.2e-5 off (relative to its largest value), the temperature Jacobian 2e-4, the cloud pressure Jacobian 1.4e-2; reproduced with `MusesOssHandle` itself (`script/make_oss_reference.py --single-init`) | `oss_interface/matches_refractor_muses` (the suite's first case) | F0 step 2a (the step's check 2) | fixed (`init` calls `cppdestrwrapper` and `cppinitwrapper` twice the first time in a process, once after; the reference is then matched to float round off) | a2997ed5 | candidate (the same code on `maintain_1.12`, not built there either) |
+| 205 | `OssMasters::run_fwd_model` sized `xk_em` and `xk_rf` by the initialization's `num_surf_points`, but liboss declares them `(n_sfgrd, n_channel)` with `n_sfgrd` the surface grid passed to the call (read from `cppwrapper.mod`): a longer grid wrote past the arrays, a shorter one gave the columns at the wrong stride. `OssForwardModel` passes the same number both times, so only a direct user of `OssMasters` saw it. Siblings: no input array's size was checked against the counts given to the Fortran (levels, gases, surface and cloud grids), and arrays went by data pointer whatever their layout | `oss_interface/surface_grid_size` (52 columns where 42 were written), `oss_interface/input_sizes_checked` | F0 step 2a (the step's check 1) | fixed (sized by the grid passed; the sizes checked, an `Exception` otherwise; contiguous copies when needed) | a2997ed5 | candidate (the same code on `maintain_1.12`, not built there either) |
+| 206 | `OssForwardModel::radiance` reversed the pressure and temperature profiles for OSS (surface first) but not the VMR profiles, so each gas went in upside down (the radiance 1e16 off in the test); and it took the Jacobian columns of the retrieved levels at OSS's level index, while `OssRetrievalFlags` holds framework's (top first; the creator computes them from framework's pressure grid) | `oss_forward_model/radiance` (63 failed checks with the VMR order and level index put back, the other fixes kept) | F0 step 2a | fixed (every profile asked for in `DECREASING_PRESSURE` order; the level index mapped to OSS's, with a range check, and the ground flags range-checked too) | a2997ed5 | candidate (the same code on `maintain_1.12`, not built there either) |
+| 207 | The creator `OssForwardModel` (`factory/creator/forward_model.py`) found each retrieved level with `bisect(fm_press, press)`, which for a level on the grid gives the index after it: every temperature and gas level one too high, the surface level past the end | `factory_creator_forward_model_test.py::test_oss_forward_model_creator_builds` (OSS variant) | F0 step 2a | fixed (the nearest level, `fm_level_index`) | a2997ed5 | candidate (the same code on `maintain_1.12`, not built there either) |
+| 208 | The same creator's `ground_flags` gave a retrieved ground's flags as `np.ones(n)`, the index 1 for every point, where `OssRetrievalFlags` takes the indexes of the points retrieved (the commented-out line it stands for is `np.where(used_flag)[0]`). Bug 50's test had taken the ones as the expected value | `test_oss_forward_model_creator_ground_flags_not_retrieved` (every build; failed first against the installed creator) | F0 step 2a | fixed (`np.arange(n)`) | a2997ed5 | candidate (the same code on `maintain_1.12`, not built there either) |
+| 209 | `OssForwardModel` with channel domains: `spectral_domain(i)` returned every OSS channel and `num_channels()` was 1, while `radiance(i)` returns sensor `i`'s channels, so `radiance` threw ("Spectral domain and range aren't the same size"). `OssFixedOutputs::sensor_spectral_point` was declared and never filled | `oss_forward_model/radiance` | F0 step 2a | fixed (`init` fills `sensor_spectral_point`; `spectral_domain(i)` is it, `num_channels()` the number of domains) | a2997ed5 | candidate (the same code on `maintain_1.12`, not built there either) |
+| 210 | `OssForwardModel`'s constructor took the absorbers as `std::vector<...>&` (non-const), which SWIG binds only to a `vector_absorber_vmr`, so its creator, which passes a list, could never build the object (`TypeError`) | `test_oss_forward_model_creator_builds` (OSS variant) | F0 step 2a (DR7's creator test) | fixed (`const&`, in `.h`, `.cc`, `.i`) | a2997ed5 | candidate (the same code on `maintain_1.12`, not built there either) |
+| 211 | `OssForwardModel`'s gas Jacobian columns are OSS's `xkOutGas`, derivatives with respect to the log of the VMR, put into the Jacobian of whatever state the absorber has (`AbsorberVmrLevel` with the default linear mapping wants the derivative with respect to the VMR: a factor 1/VMR off). refractor-muses converts (`dlog_vmr_dvmr` in `muses_radiative_transfer_oss.py`) | none yet | F0 step 2a (read, not run) | open (owner: the maintainer, with the decision whether `OssForwardModel` is to be used in a retrieval; the fix is the chain rule through the absorber's `vmr_grid` Jacobian) |  | candidate (the same code on `maintain_1.12`, not built there either) |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -2475,3 +2483,100 @@ subclasses can now be reached through `vmr_grid`.
 4. **Bug 202** (`ParamError` derives from `BaseException`, the triage's question 3): intended, or `Exception`?
 5. **Bug 96's message** streams the whole status print (blank entries left out): about 15 lines plus the
    backtrace. Shorter (the messages only), or as it is?
+
+## 2026-12-10: F0 step 2a, the OSS build variant
+
+A sub-agent session (opus), the lead's brief; commits `c6b1d18c`, `a2997ed5`, `42fe84e6` and the record.
+
+**The build.** `FindOSS.cmake` needs only `liboss` and `oss_ir_module.mod`; `libfoss`, `libcoss` (older OSS
+distributions) and `libgfortran` are added when found, and line 38's missing `$` is fixed. The OSS classes are
+looked for only with the new option `REFRACTOR_OSS` (OFF): `thirdparty/CMakeLists.txt` did call
+`find_package(OSS)` in every build (the 2026-12-08 note said nothing did; it was there, but could never succeed),
+and with the libraries optional it would have found `liboss.so` in the supplement's `muses-env` and started
+building the OSS code there. `OSS_DATA_DIR` (a cache path) goes to `global_fixture_default.cc`, `ctest_wrap.sh` and
+`setup_fp_env.sh`. `string_vector_to_char_test.cc` was already built and run in every build (FT9 step 4a,
+`11a7a826`), so nothing was left to do for it here.
+
+**The environment.** `muses-oss` 1.05 **build 3** (`hef52022_3`, 2026-12-09, in the supplement's channel) has no
+python dependency (the recipe dropped `python` and `mpi4py`); its `liboss.so` is byte-identical to build 2's in
+`muses-env` (same md5). `env/oss` is `env/linux`'s manifest plus `muses-oss = ">=1.05"`, its lock made from
+`linux/`'s by `pixi install` (not frozen): `pixi list` against `pixi-env-debug` (which matches `linux/pixi.lock`)
+shows two packages added, `muses-oss 1.05 hef52022_3` and `netcdf-fortran 4.6.4 nompi_h52816da_102`, and none
+changed; the lock's diff is 36 added lines. `make -C env configure VARIANT=oss` gives `build-debug-oss` with
+`-DREFRACTOR_OSS=ON -DOSS_DIR=$CONDA_PREFIX -DOSS_DATA_DIR=... -DREFRACTOR_TEST_VARIANT=oss`
+(`OSS_DATA_DIR` defaults to `../refractor_test_data/OSP/OSS_FM`); `ci_local.sh` runs `oss` in its default set
+(a question below); `test_suites.py` knows the variant; `test/unit/expected_skips/oss.txt` is `default.txt`'s.
+The old OSS code compiled without change (gcc 16, C++23); one `-Wreorder` in `oss_interface.h` was fixed.
+
+**The tests.** The reference is refractor-muses' own code: `script/make_oss_reference.py` runs in `muses-env` with
+`../refractor-muses/python` first on the path and calls `MusesOssHandle.oss_init`, `oss_channel_select` and
+`oss_forward_model` on a plain mid-latitude atmosphere (50 levels, six gases, Jacobians for H2O and O3, a
+42-point emissivity grid, a four-point cloud) with the AIRS files of `refractor_test_data/OSP/OSS_FM`
+(`AIRS/2017-07`, 215 MB lut, the smallest of the three instruments). It writes the input
+(`test/unit/data/in/oss/oss_airs_input.h5`, 13 kB) and the reference
+(`test/unit/data/expected/oss_interface/oss_airs_reference.h5`, 254 kB): every OSS channel's wavenumber (2378),
+and for two "sensors" (every 20th channel, 119 each, the second offset by 10) all eight outputs, plus a clear-sky
+case with the cloud input `OssForwardModel` passes. Two runs give identical files. The TES cases and their two
+expected files (72 MB, input on no machine here) are deleted.
+* `oss_interface` (C++, `OssMasters`): `matches_refractor_muses` (both sensors, all eight arrays, tolerance 1e-6
+  of each array's largest value), `surface_grid_size`, `gas_name_padding`, `reinitialize`, `input_sizes_checked`.
+* `oss_forward_model` (C++): `radiance`, `OssForwardModel` from framework objects (top first, as framework's
+  configurations hold them) with retrieval flags for three temperature levels, the skin temperature, every H2O
+  level, two O3 levels, one emissivity and one reflectivity point; the outputs against the clear-sky reference
+  and each Jacobian column against the reference's column at the matching level.
+* python (DR7): `test_oss_forward_model_creator_builds` builds the creator's object, sends it the retrieval
+  components and compares the radiance (every 20th channel) and Jacobian columns with the reference; skipped
+  without `rf.OssMasters` and the OSS files (one more skip in every other build).
+
+**The three checks of the step.**
+1. `xk_em`/`xk_rf`: a bug, **205**. `cppwrapper.mod` (gfortran's module file, readable with `zcat`) declares
+   `c_xkem(n_sfgrd, n_channel)`, `n_sfgrd` being the forward call's surface grid; framework allocated
+   `(num_chan, num_surf_points)` from the initialization. The test failed first (52 columns where 42 were
+   written).
+2. One `cppinitwrapper` call: a bug, **204**. Reproduced with refractor-muses itself first
+   (`--single-init`): one initialization against two differs by 1.2e-5 in the radiance (relative to the largest
+   value), 2e-4 in the temperature Jacobian, 1.6e-3 and 1.4e-2 in the cloud Jacobians. The C++ case failed first
+   on seven of the eight arrays; with two initializations the first time in a process (as refractor-muses) every
+   array matches.
+3. Gas name padding: **not a bug**. framework pads to the longest name (3 here), refractor-muses to 6 (liboss's
+   `lenMol`); liboss trims the names, and the outputs with either padding are the same (`gas_name_padding`).
+   A name longer than 6 would be cut by refractor-muses and not by framework; no OSS name is longer.
+
+**Found on the way** (each test failed first; the VMR one by putting the old order and level index back in a
+build that had the other fixes: 63 failed checks, a radiance 1e16 off): **206** `OssForwardModel` passed the VMR
+upside down and took the Jacobian columns at OSS's level index; **207** the creator's `bisect` put each retrieved
+level one too high; **208** the creator gave a retrieved ground the index 1 for every point (bug 50's test had it
+as the expected value, now `range(n)`); **209** with channel domains `spectral_domain` gave every channel and
+`radiance` threw; **210** the constructor's non-const vector made the creator unable to build anything. Open:
+**211** the gas Jacobian columns are derivatives with respect to log VMR whatever the absorber's state is (owner:
+the maintainer, with the question whether `OssForwardModel` is to be used in a retrieval). Every row is a
+backport candidate: the code is the same on `maintain_1.12`.
+
+**Results.**
+* `check_all.sh --clean --update-baseline --no-style -j 11 debug-oss` (16:54 to 17:21, 27 minutes): build 966 s,
+  install 28 s, warnings baseline written (`script/check_all_baseline/debug-oss_warnings.txt`, 97 kinds, 500
+  places, 906 files compiled), C++ 288 of 288 ctest tests (286 suites, the two OSS suites among them; 40 skipped
+  cases as expected) in 203 s, python 447 s, golden ok. That configure had no `ABSCO_DIR` (`env -i` drops the
+  shell's `MUSES_ABSCO_DIR`, and there is no `env/Makefile.local` here), so seven python tests of `AbscoCoeff`
+  skipped; configured again with `ABSCO_DIR=/data2/smythdata/Absco`, `script/test_build.sh debug-oss`: C++ 288 of
+  288 (38 expected skips), python **2573 passed, 10 skipped, 115 xfailed** (the Debug baseline's 2572 and 125,
+  plus the creator test).
+* The default build, `check_all.sh --clean --no-style -j 11 debug` (the top CMake files changed; 17:33 to 18:01,
+  27 minutes): build 972 s, install 29 s, warnings ok (462 findings, **0 new**; 4 baseline places not seen, none in
+  a file of this step: `spectrum_effect.h` `-Woverloaded-virtual`, two `pca_eigensolvers.f90` `-Wc-binding-type`,
+  `swig_to_python.h` `-Wsign-compare`), C++ 286 of 286 ctest tests (284 suites, 38 expected skips) in 182 s, python
+  **2572 passed, 126 skipped/xfailed** (the baseline's 125 plus `test_oss_forward_model_creator_builds`, skipped
+  without OSS) in 456 s, golden ok.
+
+**Questions for the maintainer.**
+1. `oss` is in `ci_local.sh`'s default set (a full Debug build and test run, about 27 minutes), as `lua` is. Or
+   by hand, as `clang16`?
+2. The TES expected files (`radiance_and_jacobian`, `multi_sensor_radiance_and_jacobian`, 72 MB) are deleted with
+   the cases they belonged to; their input was on no machine here. Keep them (in `Heritage`?) instead?
+3. Bug 211: convert the gas Jacobian (chain rule through the absorber's VMR Jacobian), or is `OssForwardModel` not
+   meant for retrievals (refractor-muses uses its own `MusesRadiativeTransferOss`)?
+4. `GlobalFixture::oss_run_dir()` and the `ossdir` variable (`OSS_DIR`) were for the TES `tape5_nc4.nc`; nothing
+   reads them now. Delete at F1 step 2b?
+5. The reference comes from refractor-muses' source at the time of writing; when refractor-muses' OSS handling
+   changes, rerun `script/make_oss_reference.py` (in `muses-env`) and compare. Is a check against a newer
+   refractor-muses wanted somewhere (FR?), or is the committed reference enough?
