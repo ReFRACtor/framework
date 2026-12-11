@@ -13,10 +13,11 @@ using namespace blitz;
 
 BOOST_FIXTURE_TEST_SUITE(oss_forward_model, OssConfigurationFixture)
 
-// Origin: plan F0 step 2a, bug 206. The VMR went to OSS from the top of
+// Origin: plan F0 step 2a, bugs 206 and 209. The VMR went to OSS from the top of
 // the atmosphere down while pressure and temperature went from the
 // surface up, and the Jacobian columns were taken at OSS's level index,
-// not framework's.
+// not framework's (206); with channel domains, spectral_domain gave every
+// OSS channel while radiance has the sensor's (209).
 BOOST_AUTO_TEST_CASE(radiance)
 {
   REFRACTOR_SKIP_UNLESS(have_oss_data, no_oss_data_reason);

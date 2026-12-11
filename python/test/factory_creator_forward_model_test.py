@@ -271,7 +271,8 @@ def test_raman_sioris_effect(lam):
 # (sel, od, sol, fix and ch_sel files) that the framework's repository
 # does not have, so only the part of the creator that does not read them
 # is tested: its checks of the retrieval components (a creator's config
-# dict is not evaluated until used)
+# dict is not evaluated until used). The OSS build variant builds the
+# object too (test_oss_forward_model_creator_builds, F0 step 2a).
 def test_oss_forward_model_creator_retrieval_order(lam):
     c = make(creator.forward_model.OssForwardModel)
     # registers to receive the retrieval components for good
@@ -368,10 +369,11 @@ def oss_creator(lam):
     return c, temp, absorber, st, ground
 
 
-# Origin: plan F0 step 2a (DR7), bug 207: OssForwardModel's creator builds
-# its object, and the retrieval components it receives become the forward
-# model's Jacobian columns: framework's level indexes, each level of a
-# retrieved profile once
+# Origin: plan F0 step 2a (DR7), bugs 207 and 210: OssForwardModel's
+# creator builds its object (210: the C++ constructor took the absorbers by
+# non-const reference, which a python list can't bind to), and the
+# retrieval components it receives become the forward model's Jacobian
+# columns at framework's level indexes (207: one too high)
 @require_oss
 def test_oss_forward_model_creator_builds(lam):
     import h5py
