@@ -1,0 +1,119 @@
+diff --git a/lib/Implementation/serialize_all_instances_rt.cc b/lib/Implementation/serialize_all_instances_rt.cc
+index de7da746..8969ac76 100644
+--- a/lib/Implementation/serialize_all_instances_rt.cc
++++ b/lib/Implementation/serialize_all_instances_rt.cc
+@@ -97,16 +97,11 @@ void FullPhysics::add_serialize_instances_rt(SerializeInstanceTable& T)
+     [] { return boost::make_shared<FirstOrderRt>(atm(), stokes(), angle(30),
+                        angle(10), angle(20), 8, 16); },
+     check_rt_single_wn);
+-  // bug 189: ChapmanBoaRT's caches aren't serialized, so the
+-  // atmosphere's weak pointers to them are written as null entries and
+-  // read back as such; each load then registers new caches (init()), so
+-  // the atmosphere's cache observer list in the archive grows by 3 null
+-  // entries per round trip. (Not the observer copies or the double
+-  // registration of F0 step 9, both fixed, which left this as it was.)
+-  // Shown by serialize_all/round_trip_chapman_boa_rt.
++  // Its caches aren't serialized: the atmosphere's entries for them are
++  // written as null and dropped on loading, and load() registers new
++  // ones.
+   add_object<ChapmanBoaRT>(T, a, "ChapmanBoaRT",
+-    [] { return boost::make_shared<ChapmanBoaRT>(atm(), angle(30)); })
+-    .known_round_trip_bug = "189";
++    [] { return boost::make_shared<ChapmanBoaRT>(atm(), angle(30)); });
+   add_object<PCARt>(T, a, "PCARt",
+     [] { return boost::make_shared<PCARt>(atm(), "CO2",
+                        PCABinning::Method::UVVSWIR_V4, 11, 4, stokes(),
+diff --git a/lib/Implementation/serialize_all_test.cc b/lib/Implementation/serialize_all_test.cc
+index d3643fd9..0f9a49eb 100644
+--- a/lib/Implementation/serialize_all_test.cc
++++ b/lib/Implementation/serialize_all_test.cc
+@@ -207,16 +207,14 @@ BOOST_AUTO_TEST_CASE(round_trip_stokes_coefficient_fraction)
+   round_trip(serialize_instance("StokesCoefficientFraction"));
+ }
+ 
+-// bug 189: the archive of a ChapmanBoaRT written again after reading has 3
+-// more (null) cache observers in the atmosphere: the caches aren't
+-// serialized, so their entries are written as null and kept on reading,
+-// and load() registers new ones.
+-// Origin: plan FT3(a)
+-BOOST_AUTO_TEST_CASE(round_trip_chapman_boa_rt,
+-                     *boost::unit_test::expected_failures(1))
++// Origin: plan FT3(a), F0 step 9a, bug 189: the archive of a ChapmanBoaRT
++// written again after reading had 3 more (null) cache observers in the
++// atmosphere: the caches aren't serialized, so their entries were written
++// as null and kept on reading, and load() registers new ones. (An
++// expected failure until an Observable dropped null entries on loading.)
++BOOST_AUTO_TEST_CASE(round_trip_chapman_boa_rt)
+ {
+   round_trip(serialize_instance("ChapmanBoaRT"));
+-  check_expected_failures(1);
+ }
+ 
+ // The four spectrum effects and the two solar models print their own
+diff --git a/lib/Support/observer.h b/lib/Support/observer.h
+index 7d05cb3b..a46acfd4 100644
+--- a/lib/Support/observer.h
++++ b/lib/Support/observer.h
+@@ -414,11 +414,17 @@ protected:
+ /// itself to olist before its entry from the archive is read. Keep the
+ /// archive's order (so writing again gives the same archive) and add the
+ /// ones registered during the load that aren't already there.
++///
++/// An observer that wasn't in the archive is written as a null entry.
++/// Those are dropped here: kept, they were written again on the next
++/// save, so a class whose load() registers new observers (caches that
++/// aren't serialized) gained null entries with each round trip.
+ //-----------------------------------------------------------------------
+ 
+   template<class W, class Eq>
+   static void merge_loaded(std::list<W>& Lst, std::list<W>& Loaded, Eq Make_eq)
+   {
++    Loaded.remove_if([](const W& w) { return w.expired(); });
+     for(auto& w : Lst) {
+       auto p = w.lock();
+       if(!p || std::find_if(Loaded.begin(), Loaded.end(), Make_eq(p.get())) ==
+diff --git a/lib/Support/observer_test.cc b/lib/Support/observer_test.cc
+index e2c3f8c2..3e25f195 100644
+--- a/lib/Support/observer_test.cc
++++ b/lib/Support/observer_test.cc
+@@ -413,4 +413,40 @@ BOOST_AUTO_TEST_CASE(observer_registered_in_load_once)
+   BOOST_CHECK_EQUAL(obs2->count, 1);
+ }
+ 
++// Origin: F0 step 9a, bug 189 (ruling 8, 2026-12-10): an observer that
++// isn't in the archive (here an ObserverLoadTest and a cache observer not
++// written) is written as a null entry of the observer list. The entries
++// were read back as null and kept, so a class whose load() registers new
++// observers (ChapmanBoaRT's caches) wrote one more null entry per round
++// trip. Loading now drops them; what is written is unchanged.
++BOOST_AUTO_TEST_CASE(null_entries_dropped_on_load)
++{
++  auto o = boost::make_shared<ObservableLoadTest>(2);
++  auto obs = boost::make_shared<ObserverLoadTest>(o);
++  auto cobs = boost::make_shared<CacheInvalidatedObserverTest>();
++  o->add_cache_invalidated_observer(*cobs);
++  auto m = boost::make_shared<GenericObjectMap>();
++  m->set_generic("a", o);
++  // The archive of the same observable with no observers
++  auto m0 = boost::make_shared<GenericObjectMap>();
++  m0->set_generic("a", boost::make_shared<ObservableLoadTest>(2));
++  std::string d0 = serialize_write_string(m0);
++  std::string d = serialize_write_string(m);
++  // The format is unchanged: the two observers are there, as null entries
++  BOOST_CHECK(d != d0);
++  auto mr = serialize_read_string<GenericObjectMap>(d);
++  BOOST_REQUIRE(mr);
++  BOOST_CHECK(serialize_write_string(mr) == d0);
++  std::string b0 = serialize_write_binary(m0);
++  auto mrb = serialize_read_binary_string<GenericObjectMap>
++    (serialize_write_binary(m));
++  BOOST_REQUIRE(mrb);
++  BOOST_CHECK(serialize_write_binary(mrb) == b0);
++  // The observable read back still works
++  auto o2 = mr->get<ObservableLoadTest>("a");
++  BOOST_REQUIRE(o2);
++  o2->v(3);
++  BOOST_CHECK_EQUAL(o2->v(), 3);
++}
++
+ BOOST_AUTO_TEST_SUITE_END()

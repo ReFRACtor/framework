@@ -1,0 +1,77 @@
+# bug 189, ruling 8 (d) tried, F0 step 9a, 2026-12-11, Debug build with observer_drop_null_on_load.patch applied
+# observer/null_entries_dropped_on_load: failed before the change (both checks), passed after
+# ctest: unit/observer passed; unit/serialize_all and unit/golden_archive failed:
+"serialize_all/round_trip_fixture": Archive of AtmosphereStandard written again after reading differs from the first one at byte 141 of 1141236 and 1141218
+"serialize_all/round_trip_fixture": Archive of PressureSigma written again after reading differs from the first one at byte 35923 of 36854 and 36818
+"serialize_all/round_trip_fixture": Archive of TemperatureMet written again after reading differs from the first one at byte 35929 of 73400 and 73344
+"serialize_all/round_trip_fixture": Archive of AbsorberAbsco written again after reading differs from the first one at byte 153 of 160100 and 160076
+"serialize_all/round_trip_fixture": Archive of AbsorberVmrLevel written again after reading differs from the first one at byte 35926 of 83704 and 83656
+"serialize_all/round_trip_fixture": Archive of AbsorberVmrMet written again after reading differs from the first one at byte 35929 of 73376 and 73328
+"serialize_all/round_trip_fixture": Archive of AerosolOptical written again after reading differs from the first one at byte 137 of 1101854 and 1101818
+"serialize_all/round_trip_fixture": Archive of AerosolShapeGaussian written again after reading differs from the first one at byte 35939 of 74140 and 74092
+"serialize_all/round_trip_fixture": Archive of AerosolPropertyHdf written again after reading differs from the first one at byte 208 of 138332 and 138284
+"serialize_all/round_trip_fixture": Archive of AltitudeHydrostatic written again after reading differs from the first one at byte 111 of 73873 and 73815
+"serialize_all/round_trip_fixture": Archive of RayleighYoung written again after reading differs from the first one at byte 36110 of 74872 and 74838
+"serialize_all/round_trip_fixture": Archive of RelativeHumidity written again after reading differs from the first one at byte 206 of 160173 and 160149
+"serialize_all/round_trip_fixture": Archive of DispersionPolynomial written again after reading differs from the first one at byte 35925 of 49365 and 49353
+"serialize_all/round_trip_fixture": Archive of SpectralWindowRange written again after reading differs from the first one at byte 36250 of 150139 and 150123
+"serialize_all/round_trip_fixture": Archive of HresWrapper written again after reading differs from the first one at byte 644 of 1142301 and 1142297
+"serialize_all/round_trip_implementation": Archive of AbsorberVmrLevelScaled written again after reading differs from the first one at byte 36418 of 37351 and 37315
+"serialize_all/round_trip_implementation": Archive of AerosolExtinctionLevel written again after reading differs from the first one at byte 36529 of 37416 and 37380
+"serialize_all/round_trip_implementation": Archive of AerosolExtinctionLinear written again after reading differs from the first one at byte 36539 of 37426 and 37390
+"serialize_all/round_trip_implementation": Archive of AerosolExtinctionLog written again after reading differs from the first one at byte 36533 of 37464 and 37428
+"serialize_all/round_trip_implementation": Archive of TemperatureLevelOffset written again after reading differs from the first one at byte 36257 of 37293 and 37257
+"serialize_all/round_trip_implementation": Archive of PressureWithCloudHandling written again after reading differs from the first one at byte 36084 of 37019 and 36993
+"serialize_all/round_trip_implementation": Archive of FluorescenceEffect written again after reading differs from the first one at byte 879 of 1142245 and 1142223
+"serialize_all/round_trip_implementation": Archive of AbsorberXSec written again after reading differs from the first one at byte 36054 of 76512 and 76434
+"serialize_all/round_trip_implementation": Archive of RayleighBodhaine written again after reading differs from the first one at byte 36113 of 74907 and 74841
+"serialize_all/round_trip_implementation": Archive of TemperatureLevel written again after reading differs from the first one at byte 36550 of 37434 and 37386
+"serialize_all/round_trip_implementation": Archive of RamanSiorisEffect written again after reading differs from the first one at byte 37585 of 202906 and 202850
+"serialize_all/round_trip_implementation": Archive of ForwardModelWithCloudHandling written again after reading differs from the first one at byte 36190 of 11088878 and 11088790
+"serialize_all/round_trip_solver": Archive of GenericObjectMap_retrieval written again after reading differs from the first one at byte 10020839 of 11393655 and 11393563
+"serialize_all/round_trip_rt": Archive of VlidortRt written again after reading differs from the first one at byte 647 of 1141960 and 1141860
+"serialize_all/round_trip_rt": Archive of FirstOrderRt written again after reading differs from the first one at byte 650 of 1141964 and 1141860
+"serialize_all/round_trip_rt": Archive of ChapmanBoaRT written again after reading differs from the first one at byte 207 of 1141426 and 1141308
+"serialize_all/round_trip_rt": Archive of PCARt written again after reading differs from the first one at byte 616 of 1142586 and 1142466
+"serialize_all/round_trip_rt": Archive of LRadRtFixedStokesCoefficient written again after reading differs from the first one at byte 237 of 1142661 and 1142529
+"serialize_all/round_trip_rt": Archive of OpticalPropertiesWrtRt written again after reading differs from the first one at byte 10930 of 1156736 and 1156608
+"serialize_all/round_trip_rt": Archive of OpticalPropertiesWrtInput written again after reading differs from the first one at byte 87997 of 1525643 and 1525515
+"serialize_all/round_trip_rt": Archive of OpticalPropertiesLsi written again after reading differs from the first one at byte 10011 of 1155817 and 1155689
+"serialize_all/round_trip_chapman_boa_rt": Archive of ChapmanBoaRT written again after reading differs from the first one at byte 207 of 1141524 and 1141308
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AtmosphereStandard.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/PressureSigma.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/TemperatureMet.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AbsorberAbsco.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AbsorberVmrLevel.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AbsorberVmrMet.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AerosolOptical.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AerosolShapeGaussian.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AerosolPropertyHdf.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AltitudeHydrostatic.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/RayleighYoung.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/RelativeHumidity.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/DispersionPolynomial.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/SpectralWindowRange.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/HresWrapper.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AbsorberVmrLevelScaled.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AerosolExtinctionLevel.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AerosolExtinctionLinear.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AerosolExtinctionLog.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/TemperatureLevelOffset.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/PressureWithCloudHandling.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/FluorescenceEffect.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/AbsorberXSec.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/RayleighBodhaine.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/TemperatureLevel.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/RamanSiorisEffect.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/VlidortRt.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/FirstOrderRt.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/PCARt.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/LRadRtFixedStokesCoefficient.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/OpticalPropertiesWrtRt.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/OpticalPropertiesWrtInput.bin.gz
+"golden_archive/rewrite_identical": Reading and writing /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/OpticalPropertiesLsi.bin.gz
+"golden_archive/fresh_write": No golden archive /data2/smythdata/refractor-framework/test/unit/data/expected/golden_archive/class/ChapmanBoaRT.bin.gz
+# script/bug_hunt/observer_null_entries_probe.py with the change installed:
+atmosphere: sizes [1141236, 1141218, 1141218, 1141218], each write equal to the one before: [False, True, True]
+forward_model: sizes [11080715, 11080715, 11080715, 11080715], each write equal to the one before: [True, True, True]
