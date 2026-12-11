@@ -163,6 +163,19 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
   (the skeleton and geocal still have it).
 * 10, bug 113: a note in the plan's "After the framework work" (`6f772713`).
 
+**Ruled 2026-12-11** (the maintainer, after the rulings above were tried):
+
+* 1, bug 55: the committed configuration fixtures keep a `ConnorSolver`: `serialize_config_fixtures.py` sets the
+  solver back to `LegacyConnorSolver` itself, because `ErrorAnalysis` and the fixture tests take a `ConnorSolver`;
+  moving them to the MAP solver is FD's.
+* 8, bug 189: (d) alone broke the rewrite checks (37 round trips, 33 golden rewrites: an object written alone has
+  null entries for observers outside the archive in its first write and none after). Ruled (e): when writing,
+  leave out an observer entry whose observer isn't in the same archive; loading still drops nulls, so old archives
+  read. The golden files are regenerated once; the checks stay strict. Now, before F0 ends.
+* 5, bug 124: `stokes` meets 6e-3, but `stokes_and_jacobian`'s Jacobian differs by up to 3.4e-2. Measure first:
+  one run comparing the Jacobian on two uniform grids (how much it moves between grids without LSI), then a
+  tolerance above that and above LSI's.
+
 1. **Bug 55** (batch 1): the example configurations' `LegacyConnorSolver` makes a `ConnorSolver`, which the
    executor can't capture or drive. (a) the examples use `ConnorSolverMAP`; (b) `ConfigurationCreator` refuses a
    `ConnorSolver` with a message; (c) the executor and outputs take a `ConnorSolver`?
