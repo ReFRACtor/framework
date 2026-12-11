@@ -32,6 +32,11 @@ public:
   virtual void print(std::ostream& Os) const;
 private:
   double stopping_criteria_, dropf_, boostf_, min_chisq_, max_iteration_;
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version);
 };
 }
+
+FP_EXPORT_KEY(ChisqConvergence);
 #endif

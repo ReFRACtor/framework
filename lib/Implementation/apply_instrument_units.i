@@ -19,5 +19,6 @@ public:
     virtual void apply_correction(const SpectralDomain& Pixel_grid, const std::vector<int>& Pixel_list, SpectralRange& Radiance) const;
 
     virtual void print(std::ostream& Os) const;
+  %pickle_serialization();
 };
 }

@@ -22,5 +22,6 @@ public:
   virtual void evaluate_quality(FitStatistic& fit_stat,
 		const blitz::Array<double, 1>& Residual,
 		const blitz::Array<double, 1>& Residual_cov_diag);
+  %pickle_serialization();
 };
 }

@@ -13,5 +13,6 @@ public:
   SpectrallyResolvedNoise(boost::shared_ptr<NoiseModel> Base_model);
   virtual blitz::Array<double, 1> uncertainty(int Spec_index, const blitz::Array<double, 1>& Radiance) const;
   virtual void set_noise_coefficients(int Spec_index, const blitz::Array<double, 1> Noise_coeff);
+  %pickle_serialization();
 };
 }

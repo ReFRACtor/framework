@@ -1,8 +1,19 @@
 #include "spectrally_resolved_noise.h"
 #include "ostream_pad.h"
+#include "fp_serialize_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
+
+template<class Archive>
+void SpectrallyResolvedNoise::serialize(Archive & ar,
+                                        const unsigned int UNUSED(version))
+{
+  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NoiseModel)
+    & FP_NVP_(base_model) & FP_NVP_(band_noise_coeffs);
+}
+
+FP_IMPLEMENT(SpectrallyResolvedNoise);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

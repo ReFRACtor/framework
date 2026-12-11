@@ -1,7 +1,17 @@
 #include "level_1b_average.h"
+#include "fp_serialize_support.h"
 #include <boost/foreach.hpp>
 using namespace FullPhysics;
 using namespace blitz;
+
+template<class Archive>
+void Level1bAverage::serialize(Archive & ar,
+                               const unsigned int UNUSED(version))
+{
+  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b) & FP_NVP(l1b);
+}
+
+FP_IMPLEMENT(Level1bAverage);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

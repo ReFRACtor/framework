@@ -1,9 +1,21 @@
 #include "bad_sample_noise_model.h"
 #include "ostream_pad.h"
 #include "fp_exception.h"
+#include "fp_serialize_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
+
+template<class Archive>
+void BadSampleNoiseModel::serialize(Archive & ar,
+                                    const unsigned int UNUSED(version))
+{
+  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NoiseModel)
+    & FP_NVP_(underlying_noise_model) & FP_NVP_(bad_sample_mask)
+    & FP_NVP_(bad_sample_uncer);
+}
+
+FP_IMPLEMENT(BadSampleNoiseModel);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

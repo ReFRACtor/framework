@@ -127,6 +127,17 @@ private:
     int fft_size;
     gsl_fft_complex_wavetable *fft_wavetable;
     gsl_fft_complex_workspace *fft_workspace;
+    void init_fft();
+    IlsFastApply() : fft_size(0), fft_wavetable(0), fft_workspace(0) {}
+    friend class boost::serialization::access;
+    template<class Archive>
+    void serialize(Archive & ar, const unsigned int version);
+    template<class Archive>
+    void save(Archive & ar, const unsigned int version) const;
+    template<class Archive>
+    void load(Archive & ar, const unsigned int version);
 };
 }
+
+FP_EXPORT_KEY(IlsFastApply);
 #endif

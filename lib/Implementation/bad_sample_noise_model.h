@@ -41,8 +41,14 @@ private:
   boost::shared_ptr<NoiseModel> underlying_noise_model_;
   blitz::Array<bool, 2> bad_sample_mask_;
   double bad_sample_uncer_;
+  BadSampleNoiseModel() : bad_sample_uncer_(0) {}
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version);
 };
 }
+
+FP_EXPORT_KEY(BadSampleNoiseModel);
 #endif
 
 

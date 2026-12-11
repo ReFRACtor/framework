@@ -42,6 +42,12 @@ private:
   template <typename T>
   void assert_field_equal(T && check_field, const char* Name, int arg1) const;
   std::vector<boost::shared_ptr<Level1b> > l1b;
+  Level1bAverage() {}
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version);
 };
 }
+
+FP_EXPORT_KEY(Level1bAverage);
 #endif

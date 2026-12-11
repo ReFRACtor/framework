@@ -1,6 +1,17 @@
 #include "apply_instrument_units.h"
+#include "fp_serialize_support.h"
 
 using namespace FullPhysics;
+
+template<class Archive>
+void ApplyInstrumentUnits::serialize(Archive & ar,
+                                     const unsigned int UNUSED(version))
+{
+  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(InstrumentCorrection)
+    & FP_NVP(spectral_units) & FP_NVP(scaling);
+}
+
+FP_IMPLEMENT(ApplyInstrumentUnits);
 
 boost::shared_ptr<InstrumentCorrection> ApplyInstrumentUnits::clone() const
 {

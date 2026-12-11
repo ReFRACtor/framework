@@ -53,6 +53,12 @@ private:
   std::vector<boost::shared_ptr<LinearInterpolate<double, double> > > qscat;
   std::vector<boost::shared_ptr<ScatteringMomentInterpolate> > pf;
   std::string hdf_file, hdf_group;
+  AerosolPropertyRhHdf() {}
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version);
 };
 }
+
+FP_EXPORT_KEY(AerosolPropertyRhHdf);
 #endif

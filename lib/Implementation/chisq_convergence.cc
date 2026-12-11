@@ -1,7 +1,19 @@
 #include "chisq_convergence.h"
 #include "fp_exception.h"
+#include "fp_serialize_support.h"
 
 using namespace FullPhysics;
+
+template<class Archive>
+void ChisqConvergence::serialize(Archive & ar,
+                                 const unsigned int UNUSED(version))
+{
+  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ConvergenceCheck)
+    & FP_NVP_(stopping_criteria) & FP_NVP_(dropf) & FP_NVP_(boostf)
+    & FP_NVP_(min_chisq) & FP_NVP_(max_iteration);
+}
+
+FP_IMPLEMENT(ChisqConvergence);
 
 //-----------------------------------------------------------------------
 /// Constructor.

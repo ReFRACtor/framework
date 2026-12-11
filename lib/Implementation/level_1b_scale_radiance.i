@@ -13,6 +13,7 @@ namespace FullPhysics {
 class Level1bScaleRadiance: public Level1b {
 public:
     Level1bScaleRadiance(const boost::shared_ptr<Level1b>& L1b, const blitz::Array<double, 1>& Scaling);
+    virtual int number_spectrometer() const;
     virtual DoubleWithUnit latitude(int i) const;
     virtual DoubleWithUnit longitude(int i) const;
     virtual DoubleWithUnit sounding_zenith(int i) const;
@@ -25,5 +26,6 @@ public:
     virtual Time time(int i) const;
     virtual SpectralRange radiance(int Spec_index) const;
     virtual SpectralDomain sample_grid(int Spec_index) const;
+    %pickle_serialization();
 };
 }

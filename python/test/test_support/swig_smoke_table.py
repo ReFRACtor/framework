@@ -121,6 +121,10 @@ FACTORY = {
     "IlsTableLog": lambda c: rf.IlsTableLog(rf.HdfFile(_DATA + "in/ils/ils_log_table.h5"), 0, "A-Band", "o2"),
     "InstrumentDoppler": lambda c: rf.InstrumentDoppler(rf.DoubleWithUnit(0.0, "m/s")),
     "Level1bCache": lambda c: rf.Level1bCache(l1b()),
+    # Origin: F0 step 9a, bug 184: abstract in the wrapper until their .i
+    # declared number_spectrometer
+    "Level1bAverage": lambda c: rf.Level1bAverage([l1b(), l1b()]),
+    "Level1bScaleRadiance": lambda c: rf.Level1bScaleRadiance(l1b(), d1(1.1, 0.9, 1.05)),
     "NamedSpectrum": lambda c: rf.NamedSpectrum(spectrum(), "name", 0),
     "PcloudDirect": lambda c: rf.PcloudDirect(awu1([500.0], "Pa")),
     "Poly1d": lambda c: rf.Poly1d(rf.ArrayAd_double_1(d1(1.0, 2.0, 3.0))),

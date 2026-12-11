@@ -81,6 +81,12 @@ from the plan's table when the bindings change.
   Saving an array whose base isn't 0 (e.g. one made with `blitz::fortranArray`, base 1) now throws, with the
   rank and the base in the message: the archive doesn't record the base, so such an array was read back with
   base 0. No framework class saves one; a class that does reindexes the array (or copies it) before saving.
+* `ApplyInstrumentUnits`, `SpectrallyResolvedNoise`, `BadSampleNoiseModel`, `Level1bAverage`,
+  `Level1bScaleRadiance`, `IlsFastApply`, `AerosolPropertyRhHdf` and `ChisqConvergence` can be serialized
+  (`serialize_write`, `write_shelve`) and pickled; an object holding one (an instrument, a forward model, a
+  `ConnorSolver`) used to fail with "unregistered class". In Python, `Level1bAverage` (from a list of `Level1b`)
+  and `Level1bScaleRadiance` can now be constructed: the wrapper had taken them for abstract ("No constructor
+  defined").
 * An observer may now remove itself (or another observer) from an `Observable` in its `notify_update` or
   `invalidate_cache`; this crashed. An observer whose `notify_add` throws is no longer left registered.
 * `ModelMeasure.uncert_weighted_jac_inner_product` and `MaxAPosteriori.averaging_kernel`: with a measurement that

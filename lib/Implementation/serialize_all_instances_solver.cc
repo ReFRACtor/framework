@@ -4,6 +4,7 @@
 #include "serialize_all_instances.h"
 #include "bard_ml_problem.h"
 #include "bard_nlls_problem.h"
+#include "chisq_convergence.h"
 #include "composite_initial_guess.h"
 #include "connor_convergence.h"
 #include "connor_solver.h"
@@ -195,6 +196,27 @@ void FullPhysics::add_serialize_instances_solver(SerializeInstanceTable& T)
     [](const FitStatistic& A, const FitStatistic& B) {
       BOOST_CHECK_EQUAL(A.number_iteration, B.number_iteration);
       BOOST_CHECK_CLOSE(A.chisq_measured, B.chisq_measured, 1e-12);
+    });
+  // Origin: F0 step 9a, bug 184 (ruling 7): a ConvergenceCheck that a
+  // ConnorSolver or ConnorSolverMAP can hold, with no serialization
+  add_object<ChisqConvergence>(T, a, "ChisqConvergence",
+    [] { return boost::make_shared<ChisqConvergence>(0.002, 0.2, 5, 0.02,
+                                                     30); },
+    [](ChisqConvergence& A, ChisqConvergence& B) {
+      // A diverged step (gamma boosted), then a better one (dropped)
+      for(double chisq : {3.0, 1.0}) {
+        FitStatistic last, cur;
+        last.chisq_measured = 2.0;
+        cur.chisq_measured = chisq;
+        cur.number_iteration = 2;
+        bool conv_a, fail_a, div_a, conv_b, fail_b, div_b;
+        double gamma_a = 1.0, gamma_b = 1.0;
+        A.convergence_check(last, cur, conv_a, fail_a, gamma_a, div_a);
+        B.convergence_check(last, cur, conv_b, fail_b, gamma_b, div_b);
+        BOOST_CHECK_CLOSE(gamma_a, gamma_b, 1e-12);
+        BOOST_CHECK_EQUAL(div_a, div_b);
+        BOOST_CHECK_EQUAL(conv_a, conv_b);
+      }
     });
   add_object<ConnorSolverState>(T, a, "ConnorSolverState",
     [] {

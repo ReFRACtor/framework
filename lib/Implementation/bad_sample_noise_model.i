@@ -20,5 +20,6 @@ public:
 		    const boost::shared_ptr<NoiseModel>&);
   %python_attribute(bad_sample_mask, 
 		    const blitz::Array<double, 2>&);
+  %pickle_serialization();
 };
 }

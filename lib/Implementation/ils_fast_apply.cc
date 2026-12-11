@@ -1,8 +1,47 @@
 #include "ils_fast_apply.h"
 #include "ostream_pad.h"
+#include "fp_serialize_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
+
+// The complex FFT of the singular vectors is written as its real and
+// imaginary parts (Blitz arrays of complex aren't serialized), and the
+// GSL FFT tables are made again after reading.
+template<class Archive>
+void IlsFastApply::serialize(Archive & ar, const unsigned int version)
+{
+  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Ils)
+    & FP_NVP(scaled_uh_isrf) & FP_NVP(extract_indices)
+    & FP_NVP(sample_grid) & FP_NVP_(high_res_extension)
+    & FP_NVP_(band_name) & FP_NVP_(hdf_band_name);
+  boost::serialization::split_member(ar, *this, version);
+}
+
+template<class Archive>
+void IlsFastApply::save(Archive & ar,
+                        const unsigned int UNUSED(version)) const
+{
+  Array<double, 2> svh_isrf_fft_real(svh_isrf_fft.shape());
+  Array<double, 2> svh_isrf_fft_imag(svh_isrf_fft.shape());
+  svh_isrf_fft_real = real(svh_isrf_fft);
+  svh_isrf_fft_imag = imag(svh_isrf_fft);
+  ar & FP_NVP(svh_isrf_fft_real) & FP_NVP(svh_isrf_fft_imag);
+}
+
+template<class Archive>
+void IlsFastApply::load(Archive & ar,
+                        const unsigned int UNUSED(version))
+{
+  Array<double, 2> svh_isrf_fft_real, svh_isrf_fft_imag;
+  ar & FP_NVP(svh_isrf_fft_real) & FP_NVP(svh_isrf_fft_imag);
+  svh_isrf_fft.resize(svh_isrf_fft_real.shape());
+  real(svh_isrf_fft) = svh_isrf_fft_real;
+  imag(svh_isrf_fft) = svh_isrf_fft_imag;
+  init_fft();
+}
+
+FP_SPLIT_IMPLEMENT(IlsFastApply);
 
 //-----------------------------------------------------------------------
 // scaled_uh_isrf: M x N
@@ -57,6 +96,17 @@ IlsFastApply::IlsFastApply(const blitz::Array<double, 2>& Scaled_uh_isrf,
 
     extract_indices.reference(Extract_indices);
 
+    fft_wavetable = 0;
+    fft_workspace = 0;
+    init_fft();
+}
+
+//-----------------------------------------------------------------------
+/// Make the GSL FFT tables for the size of svh_isrf_fft.
+//-----------------------------------------------------------------------
+
+void IlsFastApply::init_fft()
+{
     fft_size = svh_isrf_fft.rows();
     fft_wavetable = gsl_fft_complex_wavetable_alloc(fft_size);
     fft_workspace = gsl_fft_complex_workspace_alloc(fft_size);
@@ -64,8 +114,10 @@ IlsFastApply::IlsFastApply(const blitz::Array<double, 2>& Scaled_uh_isrf,
 
 IlsFastApply::~IlsFastApply()
 {
-    gsl_fft_complex_wavetable_free(fft_wavetable);
-    gsl_fft_complex_workspace_free(fft_workspace);
+    if(fft_wavetable)
+        gsl_fft_complex_wavetable_free(fft_wavetable);
+    if(fft_workspace)
+        gsl_fft_complex_workspace_free(fft_workspace);
 }
 
 //-----------------------------------------------------------------------

@@ -1,7 +1,18 @@
 #include "level_1b_scale_radiance.h"
 #include "fp_exception.h"
+#include "fp_serialize_support.h"
 using namespace FullPhysics;
 using namespace blitz;
+
+template<class Archive>
+void Level1bScaleRadiance::serialize(Archive & ar,
+                                     const unsigned int UNUSED(version))
+{
+  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b)
+    & FP_NVP(l1b) & FP_NVP(scaling);
+}
+
+FP_IMPLEMENT(Level1bScaleRadiance);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

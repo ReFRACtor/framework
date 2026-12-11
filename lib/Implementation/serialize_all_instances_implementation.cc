@@ -61,9 +61,50 @@
 #include "surface_temperature_direct.h"
 #include "temperature_level_offset.h"
 #include "uniform_spectrum_sampling.h"
+#include "aerosol_property_rh_hdf.h"
+#include "apply_instrument_units.h"
+#include "bad_sample_noise_model.h"
+#include "ils_fast_apply.h"
+#include "level_1b_average.h"
+#include "level_1b_scale_radiance.h"
+#include "relative_humidity.h"
+#include "spectrally_resolved_noise.h"
+#include "fp_serialize_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
+
+// Origin: F0 step 9a, bug 184. framework has no NoiseModel of its own
+// that isn't a wrapper of another one (SpectrallyResolvedNoise,
+// BadSampleNoiseModel; the instruments supply the real ones), so the
+// wrappers are round tripped around this one: an uncertainty of
+// Scale * sqrt(radiance), serialized.
+namespace FullPhysics {
+class SqrtNoiseModelTest : public NoiseModel {
+public:
+  SqrtNoiseModelTest(double Scale) : scale(Scale) {}
+  virtual Array<double, 1> uncertainty(int UNUSED(Spec_index),
+                                       const Array<double, 1>& Radiance) const
+  {
+    Array<double, 1> r(Radiance.shape());
+    r = scale * sqrt(Radiance);
+    return r;
+  }
+  virtual void print(std::ostream& Os) const
+  { Os << "SqrtNoiseModelTest " << scale; }
+private:
+  double scale;
+  SqrtNoiseModelTest() {}
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive& ar, const unsigned int UNUSED(version))
+  {
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NoiseModel) & FP_NVP(scale);
+  }
+};
+}
+FP_EXPORT_KEY(SqrtNoiseModelTest);
+FP_IMPLEMENT(SqrtNoiseModelTest);
 
 namespace {
 const std::string lamb = "lambertian_example_config.bin.gz";
@@ -173,6 +214,29 @@ Spectrum sample_spectrum(int N)
   for(int i = 0; i < N; ++i)
     g(i) = 12950 + 0.5 * i;
   return Spectrum(SpectralDomain(g, units::inv_cm), sample_range(N));
+}
+
+Array<double, 1> scale3()
+{
+  Array<double, 1> r(3);
+  r = 1.1, 0.9, 1.05;
+  return r;
+}
+
+void check_noise(const NoiseModel& A, const NoiseModel& B)
+{
+  Array<double, 1> rad(5);
+  rad = 1, 4, 9, 16, 25;
+  for(int i = 0; i < 2; ++i)
+    BOOST_CHECK_MATRIX_CLOSE(A.uncertainty(i, rad), B.uncertainty(i, rad));
+}
+
+void check_l1b(const Level1b& A, const Level1b& B)
+{
+  BOOST_CHECK_EQUAL(A.number_spectrometer(), B.number_spectrometer());
+  BOOST_CHECK_CLOSE(A.latitude(0).value, B.latitude(0).value, 1e-12);
+  for(int i = 0; i < A.number_spectrometer(); ++i)
+    BOOST_CHECK_MATRIX_CLOSE(A.radiance(i).data(), B.radiance(i).data());
 }
 
 // The correction an InstrumentCorrection or SpectrumEffect makes to a
@@ -440,6 +504,90 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
     [](const Level1b& A, const Level1b& B) {
       BOOST_CHECK_CLOSE(A.latitude(0).value, B.latitude(0).value, 1e-12);
       BOOST_CHECK_MATRIX_CLOSE(A.radiance(0).data(), B.radiance(0).data());
+    });
+  // Origin: F0 step 9a, bug 184 (ruling 7, group 1): classes under a
+  // serialized interface that had no serialization of their own, so an
+  // object holding one couldn't be written ("unregistered class").
+  add_object<ApplyInstrumentUnits>(T, a, "ApplyInstrumentUnits",
+    [] { return boost::make_shared<ApplyInstrumentUnits>
+        (Unit("W / cm^2 / sr / cm^-1"), 2.5); }, check_inst_corr);
+  add_object<SpectrallyResolvedNoise>(T, a, "SpectrallyResolvedNoise",
+    [] {
+      auto r = boost::make_shared<SpectrallyResolvedNoise>
+        (boost::make_shared<SqrtNoiseModelTest>(0.1));
+      Array<double, 1> c(5);
+      c = 1.0, 1.5, 2.0, 2.5, 3.0;
+      r->set_noise_coefficients(1, c);
+      return r;
+    }, check_noise).print_name = "Spectrally Resolved Noise";
+  // A sibling of SpectrallyResolvedNoise, not in the bug's list
+  add_object<BadSampleNoiseModel>(T, a, "BadSampleNoiseModel",
+    [] {
+      Array<bool, 2> m(2, 5);
+      m = false;
+      m(1, 2) = true;
+      return boost::make_shared<BadSampleNoiseModel>
+        (boost::make_shared<SqrtNoiseModelTest>(0.1), m, 1e20);
+    }, check_noise);
+  add_object<Level1bAverage>(T, a, "Level1bAverage",
+    [] {
+      std::vector<boost::shared_ptr<Level1b> > v;
+      v.push_back(fixture_object<Level1b>(lamb, "level_1b"));
+      v.push_back(boost::make_shared<Level1bScaleRadiance>
+                  (fixture_object<Level1b>(lamb, "level_1b"), scale3()));
+      return boost::make_shared<Level1bAverage>(v);
+    }, check_l1b);
+  add_object<Level1bScaleRadiance>(T, a, "Level1bScaleRadiance",
+    [] { return boost::make_shared<Level1bScaleRadiance>
+        (fixture_object<Level1b>(lamb, "level_1b"), scale3()); },
+    check_l1b);
+  add_object<IlsFastApply>(T, a, "IlsFastApply",
+    [] {
+      Array<double, 2> uh(2, 2), re(8, 2), im(8, 2);
+      uh = 1.0, 0.5,
+           0.8, 0.2;
+      for(int i = 0; i < 8; ++i)
+        for(int j = 0; j < 2; ++j) {
+          re(i, j) = 1.0 / (1 + i + j);
+          im(i, j) = 0.1 * (i - j);
+        }
+      Array<int, 1> ind(2);
+      ind = 1, 3;
+      return boost::make_shared<IlsFastApply>
+        (uh, re, im, ind, boost::make_shared<SampleGridSpectralDomain>
+         (sample_spectrum(2).spectral_domain(), "ABO2"),
+         DoubleWithUnit(0.5, units::inv_cm), "ABO2", "o2");
+    },
+    [](const IlsFastApply& A, const IlsFastApply& B) {
+      Array<double, 1> wn(6), rad(6);
+      for(int i = 0; i < 6; ++i) {
+        wn(i) = 12950 + 0.1 * i;
+        rad(i) = 1.0 + 0.2 * i;
+      }
+      std::vector<int> pl = {0, 1};
+      BOOST_CHECK_MATRIX_CLOSE(A.apply_ils(wn, rad, pl),
+                               B.apply_ils(wn, rad, pl));
+      BOOST_CHECK_CLOSE(A.high_res_extension().value,
+                        B.high_res_extension().value, 1e-12);
+      BOOST_CHECK_EQUAL(A.hdf_band_name(), B.hdf_band_name());
+    });
+  add_object<AerosolPropertyRhHdf>(T, a, "AerosolPropertyRhHdf",
+    [] {
+      HdfFile h(serialize_test_data_dir() + "in/aerosol/l2_merra_aerosol_RH.h5");
+      return boost::make_shared<AerosolPropertyRhHdf>
+        (h, "SS/Properties", fx_press(),
+         fixture_find<RelativeHumidity>(lamb, "RelativeHumidity"));
+    },
+    [](const AerosolProperty& A, const AerosolProperty& B) {
+      BOOST_CHECK_MATRIX_CLOSE
+        (A.extinction_coefficient_each_layer(wn).value(),
+         B.extinction_coefficient_each_layer(wn).value());
+      BOOST_CHECK_MATRIX_CLOSE
+        (A.scattering_coefficient_each_layer(wn).value(),
+         B.scattering_coefficient_each_layer(wn).value());
+      BOOST_CHECK_MATRIX_CLOSE
+        (A.phase_function_moment_each_layer(wn, 4).value(),
+         B.phase_function_moment_each_layer(wn, 4).value());
     });
   // The coeff tables are only in the full ABSCO tables, not in the
   // reduced ones of test/unit/data/in/absco (the default abscodir), so
