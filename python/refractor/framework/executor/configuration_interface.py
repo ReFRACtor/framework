@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from refractor.framework_swig.all import (SolverIterationLog, RtAtmosphere,
                                           ForwardModel, IterativeSolver,
+                                          ConnorSolver,
                                           StateVector, Level1b)
 
 from .config import load_config_module, find_config_function
@@ -119,7 +120,22 @@ class ConfigurationCreator(ConfigurationInterface):
         }
         config_def.update(captured_objects)
         config_def['order'] += list(captured_objects.keys())
+        # A ConnorSolver (made by creator.retrieval.LegacyConnorSolver) is
+        # not an IterativeSolver: it has no problem and can't take the
+        # output observers, so the executor can't drive it. Watched for
+        # here, not refused by its creator, because other users of the
+        # creator need one (the configuration fixtures keep a ConnorSolver
+        # for ErrorAnalysis and the C++ fixture tests).
+        config_def['connor_solver'] = creator.util.ObjectCapture(ConnorSolver)
+        config_def['order'].append('connor_solver')
         self.config_inst = process_config(config_def)
+        if self.config_inst.connor_solver is not None:
+            raise TypeError(
+                "ConfigurationCreator: the configuration's solver is a "
+                "ConnorSolver (creator.retrieval.LegacyConnorSolver), which "
+                "the executor can't drive since it is not an "
+                "IterativeSolver. Use creator.retrieval.ConnorSolverMAP, "
+                "the Connor solver on the MAP problem, instead.")
 
     @property
     def file_config(self):

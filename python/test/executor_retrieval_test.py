@@ -18,11 +18,8 @@ run_rf_config_py = os.path.join(os.path.dirname(__file__),
 # A configuration file of the kind run_rf_config takes: the lambertian
 # example with a small spectral window (24 samples of the A band, a high
 # resolution spacing of 0.05 cm^-1) so that the retrieval takes about half a
-# minute in a Debug build instead of hours, and the Connor
-# solver on the MAP problem (the example's solver, LegacyConnorSolver,
-# makes a ConnorSolver that is not an IterativeSolver, which the
-# executor's ConfigurationCreator does not capture: see
-# test_example_configuration_solver_is_captured).
+# minute in a Debug build instead of hours, and the example's Connor
+# solver on the MAP problem with 2 iterations instead of 7.
 # The window is the A band's samples 174 to 197 (13141.1 to 13147.6 cm^-1),
 # with an ILS half width of 6e-5 um (about 1 cm^-1) instead of 4.09e-4 um
 # (about 7), and the other two bands are left out (a window that holds no
@@ -121,19 +118,19 @@ def test_run_rf_config_retrieval_lowers_the_cost(retrieval_run):
     d.close()
 
 
-# Origin: plan FT5 (DR7). bug 55: the example configurations cannot
-# be run by the executor as they are. ConfigurationCreator captures the
-# solver with ObjectCapture(IterativeSolver), but LegacyConnorSolver
-# (their solver) makes a ConnorSolver, which is not an IterativeSolver, so
-# config.solver is None and StrategyExecutor.run_solver raises "Solver
-# object was not defined in configuration".
-@pytest.mark.xfail(strict=True,
-                   reason="bug 55: the solver of the example "
-                   "configurations is not captured by ConfigurationCreator")
+# Origin: plan FT5 (DR7); F0 step 9a, bug 55 (ruling 1a). The example
+# configurations could not be run by the executor as they were.
+# ConfigurationCreator captures the solver with ObjectCapture(IterativeSolver),
+# but LegacyConnorSolver (their solver then) makes a ConnorSolver, which is
+# not an IterativeSolver, so config.solver was None and
+# StrategyExecutor.run_solver raised "Solver object was not defined in
+# configuration". The examples now use ConnorSolverMAP.
 def test_example_configuration_solver_is_captured():
     c = ConfigurationCreator(config_dict=example_config("lambertian"))
-    assert c.solver is not None
+    assert isinstance(c.solver, rf.ConnorSolverMAP)
+    assert isinstance(c.solver, rf.IterativeSolver)
     assert c.state_vector is not None
+    assert c.initial_guess.shape == c.a_priori.shape
 
 
 # Origin: plan FT5 (DR7): the executor's argument checks (they come before

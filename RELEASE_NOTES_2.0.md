@@ -61,6 +61,14 @@ from the plan's table when the bindings change.
   `except Exception` catches a configuration parameter error. Code that relied on it passing through an
   `except Exception` (none is known) must catch it first; a type stub that declares it a `BaseException`
   (refractor-muses' `param.pyi`) is still valid, only less exact.
+* The executor's `ConfigurationCreator` (what `StrategyExecutor` and `run_rf_config.py` make from a configuration
+  function) raises a `TypeError` naming `ConnorSolverMAP` when the configuration's solver is a `ConnorSolver`
+  (made by `creator.retrieval.LegacyConnorSolver`). Such a solver isn't an `IterativeSolver`, so it was never
+  captured (`config.solver` was `None` and a retrieval stopped with "Solver object was not defined in
+  configuration"). A configuration for the executor uses `creator.retrieval.ConnorSolverMAP` (the same Connor
+  steps on the MAP problem, with one more parameter, `max_cost_function_calls`). The example configurations
+  (`test/unit/config/*_example_config.py`) now use it; `LegacyConnorSolver` itself is unchanged, and the
+  configuration fixtures written from the examples still hold a `ConnorSolver`.
 * `Observer<T>`, `CacheInvalidatedObserver` and `Observable<T>` can't be copied or moved (a copy registered the
   original, or notified observers that never registered with it), so neither can a class derived from them unless
   it writes its own copy constructor (which then decides whether the copy registers). In Python, the `cache`

@@ -134,6 +134,23 @@ def test_configuration_creator_set_initial_guess(creator_config):
                                c.file_config.retrieval.initial_guess)
 
 
+# Origin: F0 step 9a, bug 55 (ruling 1b). A ConnorSolver (what
+# LegacyConnorSolver makes, the examples' solver until then) is not an
+# IterativeSolver: the executor neither captured nor could drive it, and
+# config.solver was None. ConfigurationCreator now refuses one and names
+# ConnorSolverMAP; the creator itself still makes it (the fixture writer
+# and factory_creator_retrieval_test use it).
+def test_configuration_creator_refuses_connor_solver():
+    from test_support.creator_support import example_config
+    d = example_config("lambertian")
+    d["retrieval"]["solver"] = {
+        "creator": creator.retrieval.LegacyConnorSolver,
+        "max_iteration": 7, "max_divergence": 2, "max_chisq": 1.4,
+        "threshold": 2.0, "gamma_initial": 10.0}
+    with pytest.raises(TypeError, match="ConnorSolverMAP"):
+        ConfigurationCreator(config_dict=d)
+
+
 class FakeObservable:
     def __init__(self):
         self.observers = []

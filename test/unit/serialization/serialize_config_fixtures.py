@@ -13,6 +13,11 @@ logging.basicConfig(level=logging.INFO)
 
 config_dir = os.path.realpath(os.path.join(os.path.dirname(__file__), "../config"))
 input_dir = os.path.realpath(os.path.join(os.path.dirname(__file__), "../data/in"))
+# The fixtures are written to configuration_fixture/ under the test data, or
+# to the directory given as the first argument (to compare with the
+# committed ones without writing over them)
+output_dir = (os.path.realpath(sys.argv[1]) if len(sys.argv) > 1 else
+              os.path.join(input_dir, "configuration_fixture"))
 
 # Define this environment variable so that it can be used within configuration to set paths that get expended out during unit testing execution
 os.environ['abs_top_srcdir'] = os.path.realpath(os.path.join(os.path.dirname(__file__), "../../.."))
@@ -36,6 +41,22 @@ class SerializeConfigObjects(object):
         config_func = find_config_function(config_module)
 
         self.config_def = config_func()
+
+        # The example configurations use ConnorSolverMAP (an IterativeSolver
+        # the executor can drive), but the fixtures keep the ConnorSolver of
+        # LegacyConnorSolver, with the examples' old parameters: ErrorAnalysis
+        # and the C++ fixture tests (serialized_configuration_fixture.cc,
+        # configuration_fixture.h, solver_finished_fixture.cc) and the python
+        # tests that read the fixture's solver take a ConnorSolver, and the
+        # observation is taken from its cost function below.
+        self.config_def["retrieval"]["solver"] = {
+            'creator': creator.retrieval.LegacyConnorSolver,
+            'max_iteration': 7,
+            'max_divergence': 2,
+            'max_chisq': 1.4,
+            'threshold': 2.0,
+            'gamma_initial': 10.0,
+        }
 
     def _instantiate_config(self):
         """Loads config definition and processes it into an instantiated config"""
@@ -134,25 +155,25 @@ def serialize_fluor_config(config_fn, serialized_fn):
     ser.dump(serialized_fn)
 
 serialize_config(os.path.join(config_dir, "lambertian_example_config.py"),
-                 os.path.join(input_dir, "configuration_fixture/lambertian_example_config.bin.gz"))
+                 os.path.join(output_dir, "lambertian_example_config.bin.gz"))
 
 serialize_config(os.path.join(config_dir, "coxmunk_example_config.py"),
-                 os.path.join(input_dir, "configuration_fixture/coxmunk_example_config.bin.gz"))
+                 os.path.join(output_dir, "coxmunk_example_config.bin.gz"))
 
 serialize_config(os.path.join(config_dir, "coxmunk_lambertian_example_config.py"),
-                 os.path.join(input_dir, "configuration_fixture/coxmunk_lambertian_example_config.bin.gz"))
+                 os.path.join(output_dir, "coxmunk_lambertian_example_config.bin.gz"))
 
 serialize_config(os.path.join(config_dir, "brdf_veg_example_config.py"),
-                 os.path.join(input_dir, "configuration_fixture/brdf_veg_example_config.bin.gz"))
+                 os.path.join(output_dir, "brdf_veg_example_config.bin.gz"))
 
 serialize_config(os.path.join(config_dir, "brdf_soil_example_config.py"),
-                 os.path.join(input_dir, "configuration_fixture/brdf_soil_example_config.bin.gz"))
+                 os.path.join(output_dir, "brdf_soil_example_config.bin.gz"))
 
 serialize_config(os.path.join(config_dir, "two_broadener_example_config.py"),
-                 os.path.join(input_dir, "configuration_fixture/two_broadener_example_config.bin.gz"))
+                 os.path.join(output_dir, "two_broadener_example_config.bin.gz"))
 
 serialize_fluor_config(os.path.join(config_dir, "fluorescence_example_config.py"),
-                       os.path.join(input_dir, "configuration_fixture/fluorescence_example_config.bin.gz"))
+                       os.path.join(output_dir, "fluorescence_example_config.bin.gz"))
 
 serialize_fluor_config(os.path.join(config_dir, "rayleigh_only_example_config.py"),
-                       os.path.join(input_dir, "configuration_fixture/rayleigh_only_example_config.bin.gz"))
+                       os.path.join(output_dir, "rayleigh_only_example_config.bin.gz"))
