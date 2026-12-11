@@ -379,7 +379,7 @@ def test_oss_forward_model_creator_builds(lam):
     import h5py
     ref = h5py.File(os.path.join(unit_test_dir,
                                  "expected/oss_interface/oss_airs_reference.h5"), "r")
-    c, temp, absorber, st, ground = oss_creator(lam)
+    c, temp, absorber, _, _ = oss_creator(lam)
     fm = c.create()
     assert isinstance(fm, rf.OssForwardModel)
     nlev = temp.pressure_profile().shape[0]

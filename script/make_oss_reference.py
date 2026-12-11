@@ -76,24 +76,24 @@ def make_input() -> dict:
     emis = 0.97 + 0.02 * np.sin(surf_grid / 300.0)
     cld_grid = np.array([600.0, 1200.0, 2000.0, 3000.0])
     ext_cld = np.array([1e-3, 1.2e-3, 1.5e-3, 1.1e-3])
-    return dict(
-        pressure=pressure.astype(np.float32),
-        temperature=temp.astype(np.float32),
-        vmr_gas=vmr_gas.astype(np.float32),
-        surface_grid=surf_grid.astype(np.float32),
-        emissivity=emis.astype(np.float32),
-        cloud_grid=cld_grid.astype(np.float32),
-        cloud_extinction=ext_cld.astype(np.float32),
-        skin_temperature=np.float32(295.0),
-        scale_cloud=np.float32(0.1),
-        pressure_cloud=np.float32(500.0),
-        observation_zenith=np.float32(10.0),
-        solar_zenith=np.float32(90.0),
-        latitude=np.float32(34.2),
-        surface_altitude=np.float32(100.0),
-        lambertian=np.int32(1),
-        min_extinction_cloud=np.float32(1e-7),
-    )
+    return {
+        "pressure": pressure.astype(np.float32),
+        "temperature": temp.astype(np.float32),
+        "vmr_gas": vmr_gas.astype(np.float32),
+        "surface_grid": surf_grid.astype(np.float32),
+        "emissivity": emis.astype(np.float32),
+        "cloud_grid": cld_grid.astype(np.float32),
+        "cloud_extinction": ext_cld.astype(np.float32),
+        "skin_temperature": np.float32(295.0),
+        "scale_cloud": np.float32(0.1),
+        "pressure_cloud": np.float32(500.0),
+        "observation_zenith": np.float32(10.0),
+        "solar_zenith": np.float32(90.0),
+        "latitude": np.float32(34.2),
+        "surface_altitude": np.float32(100.0),
+        "lambertian": np.int32(1),
+        "min_extinction_cloud": np.float32(1e-7),
+    }
 
 
 class FileHelper:
