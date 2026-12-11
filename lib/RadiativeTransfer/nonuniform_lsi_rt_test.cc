@@ -82,13 +82,19 @@ void jac_compare(
 // The Jacobian of stokes_and_jacobian doesn't meet 6e-3 (2026-12-11,
 // Debug: 20 columns over it, up to 3.4e-2 in the A band, 2.9e-2 and
 // 2.4e-2 in the other two; the low stream part and the reflectance
-// pass), so that case still fails when run; its tolerance is for the
-// maintainer.
+// pass), so that case still fails when run. A looser tolerance isn't
+// justified by how much the Jacobian moves between grids on its own: the
+// uniform grid against every second point of it differs by at most
+// 9.7e-4, 2.1e-3 and 3.2e-3 in the three bands (no column over 6e-3),
+// 10 to 35 times less than the nonuniform grid, although that grid's
+// reflectance differs more (5.4e-3, 1.1e-2, 2.5e-2;
+// script/bug_hunt/nonuniform_lsi_rt_jacobian_grid_probe.log). The
+// tolerance is for the maintainer.
 namespace {
 const double lsi_grid_tol = 6e-3;
 const std::string jacobian_skip_reason =
   std::string(really_long_test_skip_reason) +
-  "; fails when run (bug 124: the LSI Jacobian differs between the grids by up to 3.4e-2, tolerance 6e-3)";
+  "; fails when run (bug 124: the LSI Jacobian differs between the grids by up to 3.4e-2, tolerance 6e-3; between two uniform grids by up to 3.2e-3)";
 
 // The low stream result at the nonuniform grid's points is the uniform
 // grid's at the same points, exactly

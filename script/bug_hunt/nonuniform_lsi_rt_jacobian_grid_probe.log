@@ -1,0 +1,155 @@
+# bug 124, ruling 5's measurement (F0 step 9a), 2026-12-11: script/bug_hunt/nonuniform_lsi_rt_jacobian_grid_probe.patch applied,
+# BUG124_PROBE=1 test_all --run_test=nonuniform_lsi_rt_bug124_jacobian_probe, Debug, full ABSCO tables (/data2/smythdata/Absco), 08:41 to 08:53 (11 m 44 s)
+# per band and Jacobian column, jac_compare's measure (relative L1 of the column difference at the common points);
+# 'nonuniform': uniform 0.01 cm^-1 grid against the nonuniform one (what stokes_and_jacobian checks); 'every second': against every second point of the uniform grid
+bug124: band 0: uniform 28701 points, nonuniform 10072, every second uniform 14351
+bug124: band 0 reflectance: nonuniform 0.003277, every second 0.005407
+bug124: band 0 column 0: nonuniform -1 every second -1
+bug124: band 0 column 1: nonuniform -1 every second -1
+bug124: band 0 column 2: nonuniform -1 every second -1
+bug124: band 0 column 3: nonuniform -1 every second -1
+bug124: band 0 column 4: nonuniform -1 every second -1
+bug124: band 0 column 5: nonuniform -1 every second -1
+bug124: band 0 column 6: nonuniform -1 every second -1
+bug124: band 0 column 7: nonuniform -1 every second -1
+bug124: band 0 column 8: nonuniform -1 every second -1
+bug124: band 0 column 9: nonuniform -1 every second -1
+bug124: band 0 column 10: nonuniform -1 every second -1
+bug124: band 0 column 11: nonuniform -1 every second -1
+bug124: band 0 column 12: nonuniform -1 every second -1
+bug124: band 0 column 13: nonuniform -1 every second -1
+bug124: band 0 column 14: nonuniform -1 every second -1
+bug124: band 0 column 15: nonuniform -1 every second -1
+bug124: band 0 column 16: nonuniform -1 every second -1
+bug124: band 0 column 17: nonuniform -1 every second -1
+bug124: band 0 column 18: nonuniform -1 every second -1
+bug124: band 0 column 19: nonuniform -1 every second -1
+bug124: band 0 column 20: nonuniform 0.03395 every second 0.0009728
+bug124: band 0 column 21: nonuniform 0.002078 every second 3.087e-05
+bug124: band 0 column 22: nonuniform 0.006456 every second 0.0003056
+bug124: band 0 column 23: nonuniform 0.001294 every second 4.172e-06
+bug124: band 0 column 24: nonuniform 0.002794 every second 0.0001099
+bug124: band 0 column 25: nonuniform 0.003126 every second 0.0001231
+bug124: band 0 column 26: nonuniform 0.0002759 every second 2.689e-06
+bug124: band 0 column 27: nonuniform 0.002911 every second 0.0001134
+bug124: band 0 column 28: nonuniform 0.003139 every second 0.0001235
+bug124: band 0 column 29: nonuniform 0.001186 every second 2.94e-06
+bug124: band 0 column 30: nonuniform 0.003144 every second 0.0001084
+bug124: band 0 column 31: nonuniform 0.008778 every second 0.0002812
+bug124: band 0 column 32: nonuniform 0.001327 every second 1.763e-05
+bug124: band 0 column 33: nonuniform 0.00665 every second 0.0002679
+bug124: band 0 column 34: nonuniform 0.01476 every second 0.0006729
+bug124: band 0 column 35: nonuniform 0.00113 every second 2.655e-06
+bug124: band 0 column 36: nonuniform 0.0007853 every second 3.148e-06
+bug124: band 0 column 37: nonuniform -1 every second -1
+bug124: band 0 column 38: nonuniform -1 every second -1
+bug124: band 0 column 39: nonuniform -1 every second -1
+bug124: band 0 column 40: nonuniform -1 every second -1
+bug124: band 0 column 41: nonuniform -1 every second -1
+bug124: band 0 column 42: nonuniform -1 every second -1
+bug124: band 0 column 43: nonuniform -1 every second -1
+bug124: band 0 column 44: nonuniform -1 every second -1
+bug124: band 0 column 45: nonuniform -1 every second -1
+bug124: band 0 column 46: nonuniform -1 every second -1
+bug124: band 0 Jacobian max: nonuniform 0.03395 every second 0.0009728; columns over 6e-3: nonuniform 5 every second 0; columns where nonuniform > every second: 17 of 47
+bug124: band 1: uniform 16401 points, nonuniform 5614, every second uniform 8201
+bug124: band 1 reflectance: nonuniform 0.0006513, every second 0.0105
+bug124: band 1 column 0: nonuniform 0.02158 every second 0.002118
+bug124: band 1 column 1: nonuniform 0.01157 every second 0.0009344
+bug124: band 1 column 2: nonuniform 0.005685 every second 0.0003974
+bug124: band 1 column 3: nonuniform 0.003337 every second 0.0002163
+bug124: band 1 column 4: nonuniform 0.001612 every second 0.0001254
+bug124: band 1 column 5: nonuniform 0.0006797 every second 8.464e-05
+bug124: band 1 column 6: nonuniform 0.0005794 every second 8.208e-05
+bug124: band 1 column 7: nonuniform 0.0007046 every second 8.607e-05
+bug124: band 1 column 8: nonuniform 0.0007821 every second 9.161e-05
+bug124: band 1 column 9: nonuniform 0.0008437 every second 9.394e-05
+bug124: band 1 column 10: nonuniform 0.0009083 every second 9.536e-05
+bug124: band 1 column 11: nonuniform 0.000971 every second 9.658e-05
+bug124: band 1 column 12: nonuniform 0.001003 every second 9.834e-05
+bug124: band 1 column 13: nonuniform 0.000992 every second 0.0001019
+bug124: band 1 column 14: nonuniform 0.001008 every second 0.0001088
+bug124: band 1 column 15: nonuniform 0.001024 every second 0.0001184
+bug124: band 1 column 16: nonuniform 0.001356 every second 0.0001259
+bug124: band 1 column 17: nonuniform 0.001666 every second 0.0001387
+bug124: band 1 column 18: nonuniform 0.001874 every second 0.0001497
+bug124: band 1 column 19: nonuniform 0.001976 every second 0.0001534
+bug124: band 1 column 20: nonuniform 0.00259 every second 0.000173
+bug124: band 1 column 21: nonuniform 0.001211 every second 0.0001148
+bug124: band 1 column 22: nonuniform 0.005976 every second 0.0003583
+bug124: band 1 column 23: nonuniform 0.0001282 every second 3.388e-06
+bug124: band 1 column 24: nonuniform 0.01942 every second 0.002054
+bug124: band 1 column 25: nonuniform 0.0167 every second 0.002028
+bug124: band 1 column 26: nonuniform 0.0001797 every second 5.169e-06
+bug124: band 1 column 27: nonuniform 0.009119 every second 0.0008301
+bug124: band 1 column 28: nonuniform 0.007447 every second 0.0007251
+bug124: band 1 column 29: nonuniform 0.0001367 every second 3.366e-06
+bug124: band 1 column 30: nonuniform 0.01313 every second 0.0007182
+bug124: band 1 column 31: nonuniform 0.02893 every second 0.001503
+bug124: band 1 column 32: nonuniform 0.0001554 every second 6.881e-06
+bug124: band 1 column 33: nonuniform 0.01869 every second 0.00131
+bug124: band 1 column 34: nonuniform 0.01354 every second 0.001834
+bug124: band 1 column 35: nonuniform -1 every second -1
+bug124: band 1 column 36: nonuniform -1 every second -1
+bug124: band 1 column 37: nonuniform 0.0001493 every second 4.446e-06
+bug124: band 1 column 38: nonuniform 0.0001506 every second 4.504e-06
+bug124: band 1 column 39: nonuniform -1 every second -1
+bug124: band 1 column 40: nonuniform -1 every second -1
+bug124: band 1 column 41: nonuniform -1 every second -1
+bug124: band 1 column 42: nonuniform -1 every second -1
+bug124: band 1 column 43: nonuniform -1 every second -1
+bug124: band 1 column 44: nonuniform -1 every second -1
+bug124: band 1 column 45: nonuniform -1 every second -1
+bug124: band 1 column 46: nonuniform -1 every second -1
+bug124: band 1 Jacobian max: nonuniform 0.02893 every second 0.002118; columns over 6e-3: nonuniform 10 every second 0; columns where nonuniform > every second: 37 of 47
+bug124: band 2: uniform 12901 points, nonuniform 10102, every second uniform 6451
+bug124: band 2 reflectance: nonuniform 0.0005123, every second 0.02534
+bug124: band 2 column 0: nonuniform 0.003819 every second 0.001239
+bug124: band 2 column 1: nonuniform 0.002547 every second 0.000374
+bug124: band 2 column 2: nonuniform 0.001689 every second 0.0001771
+bug124: band 2 column 3: nonuniform 0.001184 every second 0.0001173
+bug124: band 2 column 4: nonuniform 0.0007577 every second 7.784e-05
+bug124: band 2 column 5: nonuniform 0.0004874 every second 6.165e-05
+bug124: band 2 column 6: nonuniform 0.0003164 every second 5.232e-05
+bug124: band 2 column 7: nonuniform 0.0002647 every second 2.739e-05
+bug124: band 2 column 8: nonuniform 0.0003177 every second 3.125e-05
+bug124: band 2 column 9: nonuniform 0.0003322 every second 3.262e-05
+bug124: band 2 column 10: nonuniform 0.0003442 every second 3.259e-05
+bug124: band 2 column 11: nonuniform 0.0003582 every second 3.248e-05
+bug124: band 2 column 12: nonuniform 0.0003586 every second 3.395e-05
+bug124: band 2 column 13: nonuniform 0.0003365 every second 3.999e-05
+bug124: band 2 column 14: nonuniform 0.0003082 every second 5.178e-05
+bug124: band 2 column 15: nonuniform 0.0002767 every second 6.6e-05
+bug124: band 2 column 16: nonuniform 0.0002837 every second 7.988e-05
+bug124: band 2 column 17: nonuniform 0.0004202 every second 9.516e-05
+bug124: band 2 column 18: nonuniform 0.0007488 every second 0.0001153
+bug124: band 2 column 19: nonuniform 0.00102 every second 0.0001283
+bug124: band 2 column 20: nonuniform 0.0008055 every second 0.0001192
+bug124: band 2 column 21: nonuniform 0.0003735 every second 5.519e-05
+bug124: band 2 column 22: nonuniform 0.0006149 every second 0.0002063
+bug124: band 2 column 23: nonuniform 0.0001655 every second 2.014e-05
+bug124: band 2 column 24: nonuniform 0.008313 every second 0.00142
+bug124: band 2 column 25: nonuniform 0.006769 every second 0.001386
+bug124: band 2 column 26: nonuniform 8.57e-05 every second 2.436e-05
+bug124: band 2 column 27: nonuniform 0.005493 every second 0.001351
+bug124: band 2 column 28: nonuniform 0.004734 every second 0.00133
+bug124: band 2 column 29: nonuniform 0.000145 every second 1.991e-05
+bug124: band 2 column 30: nonuniform 0.00599 every second 0.001502
+bug124: band 2 column 31: nonuniform 0.02384 every second 0.003187
+bug124: band 2 column 32: nonuniform 0.0001439 every second 2.671e-05
+bug124: band 2 column 33: nonuniform 0.01264 every second 0.00295
+bug124: band 2 column 34: nonuniform 0.006528 every second 0.002183
+bug124: band 2 column 35: nonuniform -1 every second -1
+bug124: band 2 column 36: nonuniform -1 every second -1
+bug124: band 2 column 37: nonuniform -1 every second -1
+bug124: band 2 column 38: nonuniform -1 every second -1
+bug124: band 2 column 39: nonuniform 8.928e-05 every second 2.235e-05
+bug124: band 2 column 40: nonuniform 0.0001312 every second 1.813e-05
+bug124: band 2 column 41: nonuniform -1 every second -1
+bug124: band 2 column 42: nonuniform -1 every second -1
+bug124: band 2 column 43: nonuniform -1 every second -1
+bug124: band 2 column 44: nonuniform -1 every second -1
+bug124: band 2 column 45: nonuniform -1 every second -1
+bug124: band 2 column 46: nonuniform -1 every second -1
+bug124: band 2 Jacobian max: nonuniform 0.02384 every second 0.003187; columns over 6e-3: nonuniform 5 every second 0; columns where nonuniform > every second: 37 of 47
+[1;32;49m*** No errors detected

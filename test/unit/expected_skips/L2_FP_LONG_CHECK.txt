@@ -10,7 +10,7 @@ lsi_rt/err_est_jac: really long test, runs with L2_FP_REALLY_LONG_CHECK set
 lsi_rt/stokes: really long test, runs with L2_FP_REALLY_LONG_CHECK set
 lsi_rt/stokes_and_jacobian: really long test, runs with L2_FP_REALLY_LONG_CHECK set
 nonuniform_lsi_rt/stokes: really long test, runs with L2_FP_REALLY_LONG_CHECK set
-nonuniform_lsi_rt/stokes_and_jacobian: really long test, runs with L2_FP_REALLY_LONG_CHECK set; fails when run (bug 124: the LSI Jacobian differs between the grids by up to 3.4e-2, tolerance 6e-3)
+nonuniform_lsi_rt/stokes_and_jacobian: really long test, runs with L2_FP_REALLY_LONG_CHECK set; fails when run (bug 124: the LSI Jacobian differs between the grids by up to 3.4e-2, tolerance 6e-3; between two uniform grids by up to 3.2e-3)
 standard_forward_model_timing/timing: timing test, runs with L2_FP_TIMING_CHECK set
 vlidort_driver_multi_view/coxmunk_pseudo_spherical: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)
 vlidort_driver_multi_view/line_of_sight: VLIDORT built with fewer than 5 viewing geometries (VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)

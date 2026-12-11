@@ -1,0 +1,110 @@
+diff --git a/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc b/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc
+index 329f134f..e4b76612 100644
+--- a/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc
++++ b/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc
+@@ -8,6 +8,8 @@
+ #include "unit_test_support.h"
+ #include "hdf_file.h"
+ #include "snapshot_test_support.h"
++#include <iomanip>
++#include <cstdlib>
+ 
+ //#include <fstream>
+ 
+@@ -304,3 +306,96 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian_quick)
+ }
+ 
+ BOOST_AUTO_TEST_SUITE_END()
++
++// Probe for bug 124, ruling 5 (F0 step 9a, 2026-12-11): how much does the
++// LSI Jacobian move between two uniform grids, for reasons that have
++// nothing to do with the nonuniform grid? Compares, per band and per
++// Jacobian column, with jac_compare's measure (relative L1 norm of the
++// column difference at the common points): the uniform 0.01 cm^-1 grid
++// against every second point of it (a uniform 0.02 cm^-1 grid), and the
++// uniform grid against the nonuniform one (what stokes_and_jacobian
++// checks). Runs only with BUG124_PROBE set.
++BOOST_AUTO_TEST_SUITE(nonuniform_lsi_rt_bug124_jacobian_probe)
++namespace {
++Array<double, 1> col_rel_l1(const Array<double, 1>& g1, const Array<double, 2>& j1,
++                            const Array<double, 1>& g2, const Array<double, 2>& j2)
++{
++  Array<int, 1> ci = closest_point(g1, g2);
++  Array<double, 1> res(j2.cols());
++  res = -1;
++  for(int c = 0; c < j2.cols(); ++c) {
++    double dn = 0, n = 0;
++    for(int i = 0; i < ci.rows(); ++i) {
++      if(g1(ci(i)) != g2(i))
++        BOOST_ERROR("grid point not in the uniform grid");
++      dn += std::abs(j1(ci(i), c) - j2(i, c));
++      n += std::abs(j1(ci(i), c) + j2(i, c)) / 2.0;
++    }
++    if(n != 0)
++      res(c) = dn / n;
++  }
++  return res;
++}
++double max_rel(const Array<double, 1>& g1, const Array<double, 1>& v1,
++               const Array<double, 1>& g2, const Array<double, 1>& v2)
++{
++  Array<int, 1> ci = closest_point(g1, g2);
++  double r = 0;
++  for(int i = 0; i < ci.rows(); ++i)
++    r = std::max(r, std::abs(v2(i) - v1(ci(i))) / (std::abs(v2(i) + v1(ci(i))) / 2.0));
++  return r;
++}
++}
++BOOST_FIXTURE_TEST_CASE(probe, LidortLowHighLambertianFixture)
++{
++  if(!getenv("BUG124_PROBE")) return;
++  IfstreamCs grid_in1(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
++  IfstreamCs grid_in2(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_wco2_oco__absco_v3.1.0__wn");
++  IfstreamCs grid_in3(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_sco2_oco__absco_v3.1.0__wn");
++  Array<double, 1> grid_data1, grid_data2, grid_data3;
++  grid_in1 >> grid_data1;
++  grid_in2 >> grid_data2;
++  grid_in3 >> grid_data3;
++  boost::shared_ptr<SimpleFixedSpectrumSampling>
++    unif_rt_grid(new SimpleFixedSpectrumSampling(12928.0-1, 13213.0+1, 0.01,
++                                             6145.0-1,  6307.0+1, 0.01,
++                                             4790.0-1,  4917.0+1, 0.01));
++  NonuniformSpectrumSampling nonunif_rt_grid(SpectralDomain(grid_data1, units::inv_cm),
++     SpectralDomain(grid_data2, units::inv_cm), SpectralDomain(grid_data3, units::inv_cm), unif_rt_grid);
++  HdfFile config(test_data_dir() + "lua/example_static_input.h5");
++  LsiRt rt(low_rt, high_rt, config);
++  std::cout << std::setprecision(4);
++  for(int i = 0; i < 3; ++i) {
++    SpectralDomain sd1 = unif_rt_grid->spectral_domain(i, lowres_grid(i), high_res_extension(i));
++    SpectralDomain sd2 = nonunif_rt_grid.spectral_domain(i, lowres_grid(i), high_res_extension(i));
++    Array<double, 1> g1 = sd1.wavenumber(), g2 = sd2.wavenumber();
++    int n3 = (g1.rows() - 1) / 2 + 1;
++    Array<double, 1> g3(n3);
++    for(int k = 0; k < n3; ++k) g3(k) = g1(2 * k);
++    SpectralDomain sd3(g3, units::inv_cm);
++    std::cout << "bug124: band " << i << ": uniform " << g1.rows() << " points, nonuniform "
++              << g2.rows() << ", every second uniform " << g3.rows() << "\n";
++    ArrayAd<double, 1> r1 = rt.reflectance(sd1, i).spectral_range().data_ad();
++    ArrayAd<double, 1> r2 = rt.reflectance(sd2, i).spectral_range().data_ad();
++    ArrayAd<double, 1> r3 = rt.reflectance(sd3, i).spectral_range().data_ad();
++    std::cout << "bug124: band " << i << " reflectance: nonuniform " << max_rel(g1, r1.value(), g2, r2.value())
++              << ", every second " << max_rel(g1, r1.value(), g3, r3.value()) << "\n";
++    Array<double, 1> cn = col_rel_l1(g1, r1.jacobian(), g2, r2.jacobian());
++    Array<double, 1> c3 = col_rel_l1(g1, r1.jacobian(), g3, r3.jacobian());
++    double mn = 0, m3 = 0;
++    int nover_n = 0, nover_3 = 0, nlsi_gt_grid = 0;
++    for(int c = 0; c < cn.rows(); ++c) {
++      std::cout << "bug124: band " << i << " column " << c << ": nonuniform " << cn(c)
++                << " every second " << c3(c) << "\n";
++      mn = std::max(mn, cn(c));
++      m3 = std::max(m3, c3(c));
++      if(cn(c) > 6e-3) ++nover_n;
++      if(c3(c) > 6e-3) ++nover_3;
++      if(cn(c) > c3(c)) ++nlsi_gt_grid;
++    }
++    std::cout << "bug124: band " << i << " Jacobian max: nonuniform " << mn << " every second " << m3
++              << "; columns over 6e-3: nonuniform " << nover_n << " every second " << nover_3
++              << "; columns where nonuniform > every second: " << nlsi_gt_grid << " of " << cn.rows() << "\n";
++  }
++}
++BOOST_AUTO_TEST_SUITE_END()
