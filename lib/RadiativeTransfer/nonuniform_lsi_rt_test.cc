@@ -67,27 +67,54 @@ void jac_compare(
 }
 
 
-// bug 124: both cases fail when run (L2_FP_REALLY_LONG_CHECK,
-// 2026-12-08, about 9 and 10 minutes each in Debug): the A band's
-// reflectance on the nonuniform grid differs from the uniform one by
-// 3.3e-3 (tolerance 1e-3; the other two bands 6.5e-4 and 5.1e-4), and
-// many Jacobian columns by up to 3.4%. The nonuniform grids were made for
-// ABSCO v3.1.0 (their file names) and the case was last built in 2018.
-// The cause (F0 step 8a, 2026-12-10): no regression; LSI's correction at
-// a wavenumber depends on the set of wavenumbers it is given, so the
-// nonuniform grid can't match the uniform one to 1e-3. The test asks for
-// more than LSI gives; how to change it is a question for the maintainer
-// (a tolerance LSI meets, the low stream only, or the same LSI bins for
-// both calls). Left failing behind the switch, which its skip reason
-// says.
+// Origin: plan FT4, F0 step 9a, bug 124 (ruling 5, 2026-12-10). The two
+// cases compared the nonuniform grid's LSI result with the uniform one's
+// at 1e-3 and failed: 3.3e-3 in the A band's reflectance (the other two
+// bands 6.5e-4 and 5.1e-4). LSI's correction at a wavenumber depends on
+// the set of wavenumbers it is given (its bins are made from the optical
+// depths of the whole set), so no other grid gives the same correction:
+// every second point of the uniform grid differs from all of them by
+// 5.4e-3, more than the nonuniform grid (F0 step 8a,
+// script/bug_hunt/nonuniform_lsi_rt_grid_probe.log). So the low stream
+// part, which is computed at each wavenumber on its own, is checked
+// exactly, and the full LSI result at 6e-3, what LSI gives between two
+// grids.
+// The Jacobian of stokes_and_jacobian doesn't meet 6e-3 (2026-12-11,
+// Debug: 20 columns over it, up to 3.4e-2 in the A band, 2.9e-2 and
+// 2.4e-2 in the other two; the low stream part and the reflectance
+// pass), so that case still fails when run; its tolerance is for the
+// maintainer.
 namespace {
-const std::string nonuniform_skip_reason =
+const double lsi_grid_tol = 6e-3;
+const std::string jacobian_skip_reason =
   std::string(really_long_test_skip_reason) +
-  "; fails when run (bug 124: LSI's correction depends on the grid it is given)";
+  "; fails when run (bug 124: the LSI Jacobian differs between the grids by up to 3.4e-2, tolerance 6e-3)";
+
+// The low stream result at the nonuniform grid's points is the uniform
+// grid's at the same points, exactly
+void low_stream_exact(const Array<double, 1>& grid_1, const ArrayAd<double, 1>& r_1,
+                      const Array<double, 1>& grid_2, const ArrayAd<double, 1>& r_2,
+                      bool Check_jacobian)
+{
+  BOOST_REQUIRE_EQUAL(grid_1.rows(), r_1.rows());
+  BOOST_REQUIRE_EQUAL(grid_2.rows(), r_2.rows());
+  Array<int, 1> ci = closest_point(grid_1, grid_2);
+  int nbad = 0;
+  for(int i = 0; i < ci.rows(); ++i) {
+    BOOST_REQUIRE_EQUAL(grid_1(ci(i)), grid_2(i));
+    if(r_1.value()(ci(i)) != r_2.value()(i))
+      ++nbad;
+    if(Check_jacobian &&
+       any(r_1.jacobian()(ci(i), Range::all()) != r_2.jacobian()(i, Range::all())))
+      ++nbad;
+  }
+  BOOST_CHECK_EQUAL(nbad, 0);
 }
+}
+
 BOOST_AUTO_TEST_CASE(stokes)
 {
-  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), nonuniform_skip_reason);
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
   turn_on_logger();             // Have log output show up.
 
   IfstreamCs grid_in1(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
@@ -123,14 +150,19 @@ BOOST_AUTO_TEST_CASE(stokes)
     // was added back to the build, plan FT4)
     Array<double, 1> refl_nonunif_1 = 
       rt.reflectance(sd2, i, true).spectral_range().data();
+    low_stream_exact(sd1.wavenumber(),
+                     low_rt->reflectance(sd1, i, true).spectral_range().data_ad(),
+                     sd2.wavenumber(),
+                     low_rt->reflectance(sd2, i, true).spectral_range().data_ad(),
+                     false);
     refl_compare(sd1.wavenumber(), refl_unif_1,
-                 sd2.wavenumber(), refl_nonunif_1, "stokes");
+                 sd2.wavenumber(), refl_nonunif_1, "stokes", lsi_grid_tol);
   }
 }
 
 BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
 {
-  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), nonuniform_skip_reason);
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), jacobian_skip_reason);
   turn_on_logger();             // Have log output show up.
 
   IfstreamCs grid_in1(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
@@ -171,10 +203,17 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
       rt.reflectance(sd1, i).spectral_range().data_ad();
     ArrayAd<double, 1> refl_nonunif_1 = 
       rt.reflectance(sd2, i).spectral_range().data_ad();
+    low_stream_exact(sd1.wavenumber(),
+                     low_rt->reflectance(sd1, i).spectral_range().data_ad(),
+                     sd2.wavenumber(),
+                     low_rt->reflectance(sd2, i).spectral_range().data_ad(),
+                     true);
     refl_compare(sd1.wavenumber(), refl_unif_1.value(),
-                 sd2.wavenumber(), refl_nonunif_1.value(), "stokes_and_jacobian");
+                 sd2.wavenumber(), refl_nonunif_1.value(), "stokes_and_jacobian",
+                 lsi_grid_tol);
     jac_compare(sd1.wavenumber(), refl_unif_1.jacobian(),
-                sd2.wavenumber(), refl_nonunif_1.jacobian(), "stokes_and_jacobian");
+                sd2.wavenumber(), refl_nonunif_1.jacobian(), "stokes_and_jacobian",
+                lsi_grid_tol);
   }
 }
 

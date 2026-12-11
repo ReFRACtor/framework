@@ -1,0 +1,126 @@
+# bug 124, ruling 5 (F0 step 9a), 2026-12-11: L2_FP_REALLY_LONG_CHECK=1 test_all --run_test=nonuniform_lsi_rt/stokes,stokes_and_jacobian, Debug, full ABSCO tables
+# low stream checked exactly (no failure at low_stream_exact), LSI reflectance and Jacobian at 6e-3
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(107): Entering test case "stokes"
+stokes: Checking if the following true: 0.00327687 < 0.006
+stokes: Checking if the following true: 0.000651262 < 0.006
+stokes: Checking if the following true: 0.00051229 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(107): Leaving test case "stokes"; testing time: 551063879us
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(155): Entering test case "stokes_and_jacobian"
+stokes_and_jacobian: Checking if the following true: 0.00327687 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 20: 0.0339537 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 21: 0.00207806 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 22: 0.00645566 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 23: 0.00129399 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 24: 0.00279375 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 25: 0.00312607 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 26: 0.000275874 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 27: 0.00291119 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 28: 0.00313854 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 29: 0.00118623 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 30: 0.00314432 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 31: 0.0087775 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 32: 0.00132723 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 33: 0.00665002 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 34: 0.0147638 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 35: 0.00112958 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 36: 0.000785276 < 0.006
+stokes_and_jacobian: Checking if the following true: 0.000651262 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 0: 0.0215826 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 1: 0.0115714 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 2: 0.0056852 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 3: 0.00333667 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 4: 0.00161175 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 5: 0.000679672 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 6: 0.000579437 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 7: 0.00070456 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 8: 0.000782063 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 9: 0.000843655 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 10: 0.00090832 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 11: 0.000970992 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 12: 0.00100309 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 13: 0.000992007 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 14: 0.00100842 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 15: 0.00102365 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 16: 0.00135611 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 17: 0.00166558 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 18: 0.0018738 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 19: 0.0019762 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 20: 0.00259024 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 21: 0.00121058 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 22: 0.00597571 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 23: 0.000128233 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 24: 0.0194158 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 25: 0.0167003 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 26: 0.000179699 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 27: 0.00911893 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 28: 0.00744665 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 29: 0.000136675 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 30: 0.0131339 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 31: 0.0289262 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 32: 0.000155359 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 33: 0.0186915 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 34: 0.0135434 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 37: 0.000149274 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 38: 0.000150633 < 0.006
+stokes_and_jacobian: Checking if the following true: 0.00051229 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 0: 0.0038193 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 1: 0.00254677 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 2: 0.0016892 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 3: 0.00118449 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 4: 0.000757713 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 5: 0.000487428 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 6: 0.000316424 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 7: 0.000264734 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 8: 0.000317713 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 9: 0.000332187 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 10: 0.000344165 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 11: 0.000358162 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 12: 0.000358575 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 13: 0.000336514 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 14: 0.000308246 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 15: 0.000276671 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 16: 0.00028365 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 17: 0.00042017 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 18: 0.000748784 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 19: 0.00102016 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 20: 0.000805476 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 21: 0.000373548 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 22: 0.000614853 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 23: 0.000165465 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 24: 0.00831342 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 25: 0.00676865 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 26: 8.57001e-05 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 27: 0.00549262 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 28: 0.00473352 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 29: 0.000145018 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 30: 0.00598959 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 31: 0.023844 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 32: 0.000143907 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 33: 0.0126447 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 34: 0.00652829 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(64): error: in "nonuniform_lsi_rt/stokes_and_jacobian": check temp < tol has failed
+stokes_and_jacobianChecking if the following true for column indexed 39: 8.92825e-05 < 0.006
+stokes_and_jacobianChecking if the following true for column indexed 40: 0.000131192 < 0.006
+/data2/smythdata/refractor-framework/lib/RadiativeTransfer/nonuniform_lsi_rt_test.cc(155): Leaving test case "stokes_and_jacobian"; testing time: 697363403us
+/data2/smythdata/refractor-framework/lib/Implementation/error_analysis_test.cc(27): Test suite "error_analysis" is skipped because disabled
+*** 20 failures are detected (10 failures are expected) in the test module "Full Physics Unit Tests"
+real	20m48.847s
