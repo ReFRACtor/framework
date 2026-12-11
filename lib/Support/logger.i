@@ -10,7 +10,7 @@ namespace FullPhysics {
 class LogImp {
 public:
   virtual ~LogImp();
-  enum log_level {DEBUG = 4, INFO=3, WARNING=2, ERROR=1, FATAL=0};
+  enum log_level : int {DEBUG = 4, INFO=3, WARNING=2, ERROR=1, FATAL=0};
   void write(log_level l, const std::string& v);
   virtual void flush(log_level l) = 0;
 };

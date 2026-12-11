@@ -24,7 +24,9 @@ namespace FullPhysics {
 class LRadDriver : public Printable<LRadDriver>, public boost::noncopyable {
 
 public:
-  enum PsMode {REGULAR, ENHANCED, PLANE_PARALLEL, DETECT};
+  // A fixed underlying type makes any int (one from Python, say) a valid
+  // value, so the check for a value that is none of these is defined.
+  enum PsMode : int {REGULAR, ENHANCED, PLANE_PARALLEL, DETECT};
 
   LRadDriver(int Number_stream, int Number_stokes,
 	     int surface_type,

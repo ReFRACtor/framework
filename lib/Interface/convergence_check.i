@@ -12,7 +12,7 @@ namespace FullPhysics {
 
 class FitStatistic : public GenericObject {
 public:
-  enum OUTCOME {NOT_SET = 0, CONVERGE_ALL_BAND_OK = 1, 
+  enum OUTCOME : int {NOT_SET = 0, CONVERGE_ALL_BAND_OK = 1, 
 		CONVERGE_NOT_ALL_BAND_OK = 2,
 		EXCEED_MAX_ITERATION = 3, EXCEED_MAX_DIVERGENT = 4};
   FitStatistic();

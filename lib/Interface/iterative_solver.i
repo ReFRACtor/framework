@@ -20,7 +20,7 @@
 namespace FullPhysics {
 class IterativeSolver : public Observable<IterativeSolver> {
 public:
-  enum status_t {SUCCESS, CONTINUE, STALLED, ERROR, UNTRIED};
+  enum status_t : int {SUCCESS, CONTINUE, STALLED, ERROR, UNTRIED};
   IterativeSolver(int max_cost_function_calls, bool vrbs);
   virtual ~IterativeSolver();
   virtual void add_observer(Observer<IterativeSolver>& Obs);

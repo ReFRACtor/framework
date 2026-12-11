@@ -11,7 +11,7 @@
 namespace FullPhysics {
 class HdfFile : public GenericObject {
 public:
-    enum Mode {READ, CREATE, READ_WRITE};
+    enum Mode : int {READ, CREATE, READ_WRITE};
     
     HdfFile(const std::string& Fname, Mode M = READ);
     void close();

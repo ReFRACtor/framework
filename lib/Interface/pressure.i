@@ -27,9 +27,9 @@ namespace FullPhysics {
 class Pressure : virtual public StateVectorObserver, 
 		 public Observable<Pressure> {
 public:
-  enum TypePreference {PREFER_INCREASING_PRESSURE=0,
+  enum TypePreference : int {PREFER_INCREASING_PRESSURE=0,
     PREFER_DECREASING_PRESSURE=1};
-  enum PressureGridType { INCREASING_PRESSURE=0,
+  enum PressureGridType : int { INCREASING_PRESSURE=0,
     DECREASING_PRESSURE=1, NATIVE_ORDER=2};
   virtual ~Pressure();
   virtual void add_observer(Observer<Pressure>& Obs);

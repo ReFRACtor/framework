@@ -9,7 +9,7 @@
 namespace FullPhysics {
 class CostFunc : virtual public ProblemState {
 public:
-  enum message_t {NONE, SOLVED, ERROR};
+  enum message_t : int {NONE, SOLVED, ERROR};
   CostFunc();
   virtual double cost() = 0;
   double cost_x(const blitz::Array<double, 1>& x);

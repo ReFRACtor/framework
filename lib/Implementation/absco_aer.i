@@ -13,7 +13,7 @@ namespace FullPhysics {
 
 class AbscoAer : public Absco {
 public:
-  enum InterpolationType {THROW_ERROR_IF_NOT_ON_WN_GRID=0,
+  enum InterpolationType : int {THROW_ERROR_IF_NOT_ON_WN_GRID=0,
 			  NEAREST_NEIGHBOR_WN=1,
 			  INTERPOLATE_WN=2};
   AbscoAer(const std::string& Fname, double Table_scale = 1.0, 

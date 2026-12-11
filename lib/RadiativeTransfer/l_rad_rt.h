@@ -20,7 +20,7 @@ class LRadRtBase : public Observer<RtAtmosphere>,
 		   public boost::noncopyable {
 public:
   // These match numbers used internal to the Fortran code for LRad
-  enum BrdfType {
+  enum BrdfType : int {
 		 LAMBERTIAN  = 1,
 		 COXMUNK     = 2,
 		 BPDFVEGN    = 3,

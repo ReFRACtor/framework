@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "fp_logger.h"
+#include "fp_exception.h"
 #include <sstream>
 
 using namespace FullPhysics;
@@ -73,6 +74,20 @@ BOOST_AUTO_TEST_CASE(basic)
     BOOST_CHECK_EQUAL(before_newline, "");
     BOOST_CHECK_EQUAL(c.out.str(), "INFO:    part one, part two\n");
   }
+}
+
+// Origin: F0's sanitizer run (2026-12-10), bug list row 212. A level that
+// isn't one of the enum's (an int from Python) is an error when the
+// verbosity lets it through, and dropped when it doesn't.
+BOOST_AUTO_TEST_CASE(unknown_level)
+{
+  FpLogger all(100);
+  CHECK_THROW_EXCEPTION_CONTAINS(all.flush(static_cast<LogImp::log_level>(99)),
+                                 "Unknown log level");
+  CHECK_THROW_EXCEPTION_CONTAINS(all.flush(static_cast<LogImp::log_level>(-1)),
+                                 "Unknown log level");
+  FpLogger quiet(LogImp::DEBUG);
+  BOOST_CHECK_NO_THROW(quiet.flush(static_cast<LogImp::log_level>(99)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

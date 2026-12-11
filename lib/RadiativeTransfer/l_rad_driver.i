@@ -10,7 +10,7 @@
 namespace FullPhysics {
 class LRadDriver : public GenericObject {
 public:
-  enum PsMode {REGULAR, ENHANCED, PLANE_PARALLEL, DETECT};
+  enum PsMode : int {REGULAR, ENHANCED, PLANE_PARALLEL, DETECT};
 
   LRadDriver(int Number_stream, int Number_stokes,
 	     int surface_type,

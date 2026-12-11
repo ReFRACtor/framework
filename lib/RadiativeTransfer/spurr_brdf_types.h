@@ -4,7 +4,7 @@
 namespace FullPhysics {
 
     /// These match numbers used internal to the Fortran code for Spurr based RTs
-    enum SpurrBrdfType {
+    enum SpurrBrdfType : int {
         LAMBERTIAN  = 1,
         ROSSTHIN    = 2,
         ROSSTHICK   = 3,

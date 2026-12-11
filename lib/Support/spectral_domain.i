@@ -21,7 +21,7 @@
 namespace FullPhysics {
 class SpectralDomain : public GenericObject {
 public:
-    enum TypePreference {PREFER_WAVENUMBER, PREFER_WAVELENGTH};
+    enum TypePreference : int {PREFER_WAVENUMBER, PREFER_WAVELENGTH};
     SpectralDomain(const SpectralDomain& sd);
     SpectralDomain(const ArrayAd<double, 1>& Data, 
                    const Unit& U);

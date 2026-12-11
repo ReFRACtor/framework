@@ -673,4 +673,26 @@ BOOST_AUTO_TEST_CASE(jacobians_before_linear_inputs)
         "Surface jacobians array has not yet been allocated. Set up linear inputs first.");
 }
 
+// Origin: F0's sanitizer run (2026-12-10), bug list row 212. A
+// pseudo-spherical mode that isn't one of the enum's (an int from Python)
+// is taken as DETECT, which off nadir is ENHANCED; it was undefined
+// behavior before the enum had a fixed underlying type.
+BOOST_AUTO_TEST_CASE(unknown_ps_mode_is_detect)
+{
+  LRadTestAtmosphere a;
+  LRadCase c{1, lambertian_param(), 50.0, 30.0, 40.0};
+  LRadDriver dbad(a.nstream, 3, 1, false, false, static_cast<LRadDriver::PsMode>(99));
+  LRadDriver denh(a.nstream, 3, 1, false, false, LRadDriver::ENHANCED);
+  LRadDriver dpp(a.nstream, 3, 1, false, false, LRadDriver::PLANE_PARALLEL);
+  Array<double, 1> sbad, senh, spp;
+  Array<double, 3> ja;
+  Array<double, 2> js;
+  lrad_run(dbad, a, c, false, true, sbad, ja, js);
+  lrad_run(denh, a, c, false, true, senh, ja, js);
+  lrad_run(dpp, a, c, false, true, spp, ja, js);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(sbad, senh, 1e-14);
+  // (and the mode matters here)
+  BOOST_CHECK(std::abs(spp(0) - senh(0)) > 1e-8 * std::abs(senh(0)));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

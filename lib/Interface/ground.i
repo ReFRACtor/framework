@@ -20,7 +20,7 @@ namespace FullPhysics {
 %template(ObservableGround) FullPhysics::Observable<FullPhysics::Ground>;
 %template(ObserverGround) FullPhysics::Observer<FullPhysics::Ground>;
 
-enum SpurrBrdfType {
+enum SpurrBrdfType : int {
   LAMBERTIAN  = 1,
   ROSSTHIN    = 2,
   ROSSTHICK   = 3,

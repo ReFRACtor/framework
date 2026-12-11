@@ -30,7 +30,7 @@ namespace FullPhysics {
 *******************************************************************/
 class SpectralDomain: public Printable<SpectralDomain> {
 public:
-  enum TypePreference {PREFER_WAVENUMBER, PREFER_WAVELENGTH};
+  enum TypePreference : int {PREFER_WAVENUMBER, PREFER_WAVELENGTH};
 
   SpectralDomain(const SpectralDomain& sd) 
   : data_(sd.data_ad().copy()), sindex_(sd.sample_index()), units_(sd.units()) {}

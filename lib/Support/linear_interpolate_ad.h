@@ -91,7 +91,9 @@ template<> class LinearInterpolate<AutoDerivative<double>,
     public Printable<LinearInterpolate<AutoDerivative<double>, 
 				       AutoDerivative<double> > > {
 public:
-  enum BehaviorOutOfRange 
+  // A fixed underlying type makes any int (one from Python, say) a valid
+  // value, so the check for a value that is none of these is defined.
+  enum BehaviorOutOfRange : int 
     {OUT_OF_RANGE_EXTRAPOLATE = 0, OUT_OF_RANGE_CLIP, OUT_OF_RANGE_ERROR};
   LinearInterpolate() {}
 

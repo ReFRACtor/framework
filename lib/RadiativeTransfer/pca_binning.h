@@ -15,7 +15,9 @@ namespace FullPhysics {
 class PCABinning : public virtual GenericObject {
 public:
     // Defined here so it doesn't end up in the global namespace for SWIG
-    enum Method {
+    // A fixed underlying type makes any int (one from Python, say) a valid
+    // value, so the check for a value that is none of these is defined.
+    enum Method : int {
         UVVSWIR_V3 = 3,
         UVVSWIR_V4 = 4,
         UVVSWIR_V5 = 5,

@@ -47,7 +47,9 @@ public:
 /// \brief Enum type for the status of the iterative solver
 //-----------------------------------------------------------------------
 
-  enum status_t {
+  // A fixed underlying type makes any int (one from Python, say) a valid
+  // value, so the check for a value that is none of these is defined.
+  enum status_t : int {
     SUCCESS,  ///< solve method called and a solution found
     CONTINUE, ///< solve method called but did not converge to a solution
     STALLED,  ///< solve method was called but stalled

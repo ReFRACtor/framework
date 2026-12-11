@@ -220,6 +220,10 @@ BOOST_AUTO_TEST_CASE(cost_func_and_diff)
   BOOST_CHECK_EQUAL(q.message_str(), "SOLVED");
   q.set_message(CostFunc::ERROR);
   BOOST_CHECK_EQUAL(q.message_str(), "ERROR");
+  // Origin: F0's sanitizer run (2026-12-10), bug list row 212: a value
+  // that isn't one of the enum's (an int from Python) reads as "NONE"
+  q.set_message(static_cast<CostFunc::message_t>(99));
+  BOOST_CHECK_EQUAL(q.message_str(), "NONE");
   BOOST_CHECK_EQUAL(q.gradient_size(), 2);
   // gradient_x, cost_gradient_x and cost_gradient
   Array<double, 1> g = q.gradient_x(vec(3.0, 4.0));
