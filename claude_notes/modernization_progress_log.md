@@ -221,6 +221,9 @@ undecided, yes, no, not applicable.
 | 209 | `OssForwardModel` with channel domains: `spectral_domain(i)` returned every OSS channel and `num_channels()` was 1, while `radiance(i)` returns sensor `i`'s channels, so `radiance` threw ("Spectral domain and range aren't the same size"). `OssFixedOutputs::sensor_spectral_point` was declared and never filled | `oss_forward_model/radiance` | F0 step 2a | fixed (`init` fills `sensor_spectral_point`; `spectral_domain(i)` is it, `num_channels()` the number of domains) | a2997ed5 | candidate (the same code on `maintain_1.12`, not built there either) |
 | 210 | `OssForwardModel`'s constructor took the absorbers as `std::vector<...>&` (non-const), which SWIG binds only to a `vector_absorber_vmr`, so its creator, which passes a list, could never build the object (`TypeError`) | `test_oss_forward_model_creator_builds` (OSS variant) | F0 step 2a (DR7's creator test) | fixed (`const&`, in `.h`, `.cc`, `.i`) | a2997ed5 | candidate (the same code on `maintain_1.12`, not built there either) |
 | 211 | `OssForwardModel`'s gas Jacobian columns are OSS's `xkOutGas`, derivatives with respect to the log of the VMR, put into the Jacobian of whatever state the absorber has (`AbsorberVmrLevel` with the default linear mapping wants the derivative with respect to the VMR: a factor 1/VMR off). refractor-muses converts (`dlog_vmr_dvmr` in `muses_radiative_transfer_oss.py`) | none yet | F0 step 2a (read, not run) | open (owner: the maintainer, with the decision whether `OssForwardModel` is to be used in a retrieval; the fix is the chain rule through the absorber's `vmr_grid` Jacobian) |  | candidate (the same code on `maintain_1.12`, not built there either) |
+| 212 | Enums without a fixed underlying type took values that are none of theirs: an int from Python (SWIG casts it unchecked) or a cast outside the enum's range is undefined behavior, so the defensive "unknown value" branches (`PCABinning`'s method, `LinearInterpolate`'s and `LinearInterpolateAd`'s out-of-range behavior, `IterativeSolver::status_str`, `CostFunc::message_str`, `LRadDriver`'s pseudo-spherical mode, `FpLogger::flush`'s level, `HdfFile`'s mode) were undefined too; UBSan stopped three suites ("load of value 99, which is not a valid value for type ...") | `pca_binning`, `linear_interpolate/argument_checks` and `auto_derivative_argument_checks`, `cost_func/iterative_solver_status` (FT9's tests, failing under UBSan); `cost_func/cost_func_and_diff`, `hdf_file/unknown_mode`, `l_rad_driver/unknown_ps_mode_is_detect` (new, failed under UBSan; `unknown_mode` also on its message), `fp_logger/unknown_level` (new; passed before: UBSan checks only an enum loaded from memory) | F0's sanitizer run (2026-12-10) | fixed (the 16 public enums given `: int`, in the headers and the `.i` files that repeat them; `HdfFile`'s unknown mode error says which) |  | undecided (the same enums on `maintain_1.12`; a bad value comes only from a wrong int, and gcc compiles the branches as meant) |
+| 213 | `HdfFile` leaked HDF5's copy of every variable length string it read: `read_field<std::string, D>` (each rank, whole and hyperslab) and `read_attribute<std::vector<std::string> >` read into `char*` arrays and never reclaimed the strings (HDF5 leaves them to the caller). `LsiRt` reads its tables this way (the `lsi_rt` leak). LeakSanitizer is conservative and saw it only when later test cases had run (stale copies of the pointers hid it: `hdf_file/write` alone reports nothing, followed by `write_scalars_and_int64`, added in FT9 step 4a after FT8's sanitizer run, it does) | `hdf_file/variable_length_strings_freed` (heap measured with `mallinfo`: 15.7 MB grown before the fix in Debug; LeakSanitizer 14 MB) | F0's sanitizer run (2026-12-10) | fixed (`HdfVlenStrings`, a buffer that reclaims the strings with `H5Treclaim` when it goes out of scope, also when the copy throws; an element never written, a null pointer, reads as an empty string instead of undefined behavior) |  | candidate (the same code on `maintain_1.12`) |
+| 214 | `HdfFile::read_attribute<std::vector<std::string> >` on a fixed length string attribute read it into an array of `char*`: the characters were taken as pointers (a crash or garbage), and strings longer than a pointer wrote past the array | `hdf_file/fixed_length_string_vector_attribute` (heap-buffer-overflow under ASan, "corrupted size vs. prev_size" in Debug) | F0's sanitizer run (2026-12-10), the sibling read paths of bug 213 | fixed (fixed length strings read into a character buffer, each ending at its first NUL, trailing spaces removed as the other string reads do) |  | candidate (the same code on `maintain_1.12`) |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -2580,3 +2583,58 @@ backport candidate: the code is the same on `maintain_1.12`.
 5. The reference comes from refractor-muses' source at the time of writing; when refractor-muses' OSS handling
    changes, rerun `script/make_oss_reference.py` (in `muses-env`) and compare. Is a check against a newer
    refractor-muses wanted somewhere (FR?), or is the committed reference enough?
+
+## 2026-12-10: F0 ends, the sanitizer run's findings
+
+**The run** (`script/ci_local.sh -j 6 asan`, `build-debug-asan` with `pixi-env-debug-asan` brought to the lock
+that day, reduced ABSCO tables): python 2558 passed; C++ 279 of 286 suites passed. The seven that failed:
+
+* **UBSan, "load of value 99, which is not a valid value for type ..."** in `pca_binning`, `linear_interpolate` and
+  `cost_func`: FT9's tests cast 99 to an enum to reach the "unknown value" branch, undefined behavior for an enum
+  without a fixed underlying type. The branches are reachable from Python (SWIG casts an int unchecked). **Bug 212.**
+  Fix: the 16 public enums get `: int` (headers and the `.i` files that repeat them): `HdfFile::Mode`,
+  `LogImp::log_level`, `Pressure::TypePreference` and `PressureGridType`, `SpectralDomain::TypePreference`,
+  `IterativeSolver::status_t`, `CostFunc::message_t`, `FitStatistic::OUTCOME`, both `InterpolationType`s, both
+  `BehaviorOutOfRange`s, `PCABinning::Method`, `LRadDriver::PsMode`, `LRadRtBase::BrdfType`, `SpurrBrdfType`.
+  Left as they are: `GroundBrdf`/`GroundRossLi::ParamIndex` (index constants, never a parameter), `Unit`'s
+  anonymous enum (a constant), a test's local enum. Sibling scan: no other test casts a number to an enum, and no
+  python test passes an out-of-range int to an enum parameter. The other defensive branches got tests:
+  `cost_func/cost_func_and_diff` (message), `hdf_file/unknown_mode`, `l_rad_driver/unknown_ps_mode_is_detect`
+  (failed under UBSan first), `fp_logger/unknown_level` (passed before too: UBSan checks only an enum loaded from
+  memory, and the level arrives in a register). `HdfFile`'s unknown mode error now names the mode. The enums with
+  no such branch have no test: there is no defined behavior for a bad value to check, only the absence of
+  undefined behavior. Serialization writes an enum as an int either way; the golden archive suites pass
+  (Debug, Release, ASan), so the archives are unchanged.
+* **LeakSanitizer** in `hdf_file` (31 bytes) and `lsi_rt` (3 bytes): `HdfFile` never freed HDF5's copy of the
+  variable length strings it read. **Bug 213.** Every read path had it: `read_field<std::string, D>` whole and
+  by hyperslab, and `read_attribute<std::vector<std::string> >`; `read_attribute<std::string>` goes through
+  HDF5's C++ `std::string` overload, which frees. Fix: `HdfVlenStrings` (in `hdf_file.h`), a buffer that
+  reclaims the strings with `H5Treclaim` in its destructor (so also when copying throws), and reads a null
+  pointer (an element never written) as an empty string. The sibling, **bug 214**: the vector attribute read put a
+  *fixed length* string attribute into an array of `char*` (a heap overflow under ASan, a crash in Debug); it is now
+  read into a character buffer. Tests: `hdf_file/variable_length_strings_freed` measures the heap with
+  `mallinfo` around 200 reads (glibc builds without ASan; ASan's LeakSanitizer otherwise): **15.7 MB grown before
+  the fix in Debug**, 14 MB of leaks reported under ASan; `fixed_length_string_vector_attribute` (crashed before);
+  `variable_length_string_never_written` (added after the fix, not run against the old code; libstdc++ throws
+  `logic_error` for a `std::string` from a null pointer). **Why it showed now**: LeakSanitizer is conservative;
+  `hdf_file/write` alone (or with `read` and `bad_data`, the suite of 2026-12-06 and of FT8's run on 2026-12-08)
+  reports nothing, while `write` followed by `write_scalars_and_int64` (FT9 step 4a, after FT8's run) reports
+  the 18 bytes: stale copies of the pointers left in memory hid them before. HDF5 was 2.2.0 in all three runs
+  (build 102 on 2026-12-06, 103 since). `maintain_1.12` has the same code (backport candidates).
+* **Timeouts**: `first_order_rt_lambertian` (6229 s on 2026-12-06) and `golden_archive` passed ctest's one hour.
+  Fix: a suite's limit is `REFRACTOR_UNIT_TEST_TIMEOUT` (top `CMakeLists.txt`), 3600 s, 14400 s with sanitizers
+  (first_order_rt_lambertian runs 40 times its Debug time); the golden archive suites run with ASan's fast
+  unwinder (`test/run_suite.sh.in`; the full one, for leak stacks to match `lsan.supp`, made them pass the hour).
+  Debug and Release keep 3600 s and their options.
+* **ci_local.sh's asan configuration** defaults to `-j 6` unless `-j` is given (11 suites used 30 of 31 GB and
+  swapped); AGENTS.md's memory bullet says so. **The asan warning baseline** didn't exist: the 18:10 clean build's
+  log had been overwritten by a later incremental build (`check_all_build.log` holds only the last build), so it
+  was made by `ci_local.sh --clean --update-baseline asan`: `script/check_all_baseline/debug-asan_warnings.txt`,
+  90 kinds, 462 places, 897 files compiled.
+
+**Verification.** Under ASan, before the fix, the new and FT9 tests failed as described (UBSan in five, the
+leak, the heap overflow). Debug (`check_all.sh --no-style -j 11 debug`): 286 C++ suites ok, python 2572 passed
+126 skipped, golden ok, warnings 0 new (incremental, 639 of 898 files). Release: 286 ok, python 2566 passed 132
+skipped, golden ok, 0 new warnings. **ASan, clean** (`ci_local.sh --clean --update-baseline asan`, -j 6): build
+2195 s, **286 of 286 C++ suites passed** in 8975 s (`first_order_rt_lambertian` 4307 s, `golden_archive` 613 s,
+`golden_archive_fixture` 491 s, `lsi_rt` 1471 s, `hdf_file` 8 s); python 2558 passed, 140 skipped (2161 s), golden ok; whole run 13391 s (3 h 43 min), all ok.

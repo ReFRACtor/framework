@@ -175,6 +175,15 @@ from the plan's table when the bindings change.
   or cloud grid points it passes to liboss. `OssFixedOutputs::sensor_spectral_point` is filled in (one entry per
   channel domain).
 
+* The public enums (`HdfFile::Mode`, `LogImp::log_level`, `Pressure::TypePreference` and `PressureGridType`,
+  `SpectralDomain::TypePreference`, `IterativeSolver::status_t`, `CostFunc::message_t`, `FitStatistic::OUTCOME`,
+  `AbscoHdf` and `AbscoAer`'s `InterpolationType`, `LinearInterpolate`'s `BehaviorOutOfRange`,
+  `PCABinning::Method`, `LRadDriver::PsMode`, `LRadRtBase::BrdfType`, `SpurrBrdfType`) have the fixed underlying
+  type `int`. Their values and size are unchanged; an int that is none of an enum's values (from Python, or a cast)
+  is now a defined value, which the classes that check for one report as before (an exception, "NONE",
+  "UNKNOWN", or `DETECT` for `LRadDriver`), where it used to be undefined behavior. `HdfFile` with an unknown mode
+  says "Unknown HdfFile mode N" (it said "This shouldn't happen").
+
 ## Changed results
 
 * `SolarAbsorptionGfitFile`: each value was the solar absorption of the next grid point (one grid step higher in
@@ -233,6 +242,11 @@ from the plan's table when the bindings change.
   Jacobian columns of the retrieved levels at OSS's level index, not framework's. The creator
   `OssForwardModel` gave each retrieved level the index of the level below it, and a retrieved ground the index 1
   for every point.
+* `HdfFile` no longer leaks memory reading variable length strings (`read_field` of strings, every rank, and
+  `read_attribute` of a vector of strings): each string HDF5 allocated was left behind, e.g. by every `LsiRt`
+  constructed. A variable length string element that was never written reads as an empty string (it was undefined
+  behavior). `read_attribute` of a vector of strings now reads a fixed length string attribute (it took the
+  characters as pointers: a crash or garbage); each string ends at its first NUL, without trailing spaces.
 
 ## Porting refractor-muses
 
