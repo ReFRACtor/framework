@@ -147,16 +147,22 @@ def test_every_master_failure_message_has_the_reason(master):
     assert "ts_status_inputcheck: 4" in str(e.value)
 
 
-# Origin: plan FT7, bug 97: LIDORT needs at least 2N moments for N
-# streams; the constructor takes 8 streams with 10, 8 or 3 moments and the
-# first calculation fails ("LIDORT Error"), instead of the constructor
-# refusing the pair (lidort_rt_driver.cc:63-64 checks each number on its own)
+# Origin: plan FT7, F0 step 9a, bug 97 (ruling 4, 2026-12-10): LIDORT
+# needs at least 2N moments for N streams with delta-M (2N - 1 without),
+# but whether that applies depends on flags set after construction
+# (refractor-muses builds LidortRt with 4 streams and 2 moments and then
+# sets Rayleigh-only), so the constructor takes the pair and LIDORT
+# refuses it at the first calculation, with its reason in the exception
+# (bug 96). Was a strict xfail asking for a refusal at construction.
 @require_serialize
-@pytest.mark.xfail(strict=True, reason="bug 97: LidortRt accepts fewer moments than 2 * streams, the first calculation fails")
 @pytest.mark.parametrize("nm", [10, 8, 3])
-def test_fewer_moments_than_twice_the_streams_refused_at_construction(lambertian_objects, nm):
-    with pytest.raises(RuntimeError):
-        make_rt(lambertian_objects, 8, nm)
+def test_fewer_moments_than_twice_the_streams_refused_by_lidort_at_first_calculation(lambertian_objects, nm):
+    rt = make_rt(lambertian_objects, 8, nm)
+    with pytest.raises(RuntimeError) as e:
+        rt.stokes_single_wn(WN, 0, None)
+    assert "LIDORT Error" in str(e.value)
+    assert "Bad input: Fewer than 2N" in str(e.value)
+    assert "Expansion coefficients" in str(e.value)
 
 
 # Origin: F0 step 9, bug 98: a height grid with more layers than LIDORT
