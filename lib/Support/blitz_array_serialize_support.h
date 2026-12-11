@@ -58,8 +58,8 @@ namespace boost::serialization {
 /// Save and load a blitz::Array. The archive has the shape and the
 /// values in row-major order: any storage order, stride or direction is
 /// written that way, and a loaded array is always row-major with base 0.
-/// The base isn't recorded: an array with a nonzero base is written as
-/// its values and reads back with base 0. Defined in
+/// The base isn't recorded, so saving an array with a nonzero base
+/// throws (a Fortran-ordered array has base 1). Defined in
 /// blitz_array_serialize_support.cc for the element types and ranks in
 /// FP_BLITZ_SERIALIZE_TYPES and FP_BLITZ_SERIALIZE_PROJECT_TYPES.
 ///

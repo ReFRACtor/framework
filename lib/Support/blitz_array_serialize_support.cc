@@ -1,5 +1,6 @@
 #include "blitz_array_serialize_support.h"
 #include "fp_serialize_support.h"
+#include "fp_exception.h"
 #include <boost/serialization/array.hpp>
 #include <array>
 #include <string>
@@ -35,15 +36,22 @@ constexpr std::array<const char*, static_cast<std::size_t>(N)> shape_names()
 // The archive holds the shape and then the values in row-major order.
 // Return A itself if it is already stored that way (row-major,
 // ascending, contiguous), otherwise a row-major copy. The base isn't in
-// the archive: an array with a nonzero base is written as its values
-// (a view of it with base 0).
+// the archive, so an array with a nonzero base is an error rather than
+// silently read back with base 0.
 //-----------------------------------------------------------------------
 
 template<class T, int N>
 blitz::Array<T, N> row_major(const blitz::Array<T, N>& A)
 {
+  for(int i = 0; i < N; ++i)
+    if(A.lbound(i) != 0) {
+      FullPhysics::Exception e;
+      e << "Can't serialize a blitz::Array with a nonzero base (lbound("
+        << i << ") = " << A.lbound(i)
+        << "): the archive format doesn't record the base";
+      throw e;
+    }
   blitz::Array<T, N> a(A);
-  a.reindexSelf(blitz::TinyVector<int, N>(0));
   bool direct = a.isStorageContiguous();
   for(int i = 0; i < N && direct; ++i)
     direct = a.isRankStoredAscending(i) && a.ordering(i) == N - 1 - i;

@@ -112,9 +112,9 @@ BOOST_AUTO_TEST_CASE(auto_derivative_1d)
   BOOST_CHECK_EQUAL(r(1).gradient()(1), 1.0);
 }
 
-// What is written is the values in C order, so a column-major, strided
-// or offset array reads back as an ordinary C-order array with the same
-// values (and base 0).
+// What is written is the values in C order, so a column-major or
+// strided array reads back as an ordinary C-order array with the same
+// values. (An array with a nonzero base is refused: nonzero_base.)
 BOOST_AUTO_TEST_CASE(layouts)
 {
   Array<double, 2> cm(2, 3, ColumnMajorArray<2>());
@@ -136,13 +136,44 @@ BOOST_AUTO_TEST_CASE(layouts)
   Array<double, 1> transposed_row(big(2, Range::all()));
   Array<double, 1> rt = round_trip(transposed_row);
   BOOST_CHECK_MATRIX_CLOSE(rt, transposed_row);
+}
 
-  Array<double, 1> offset(Range(3, 5));
-  offset = 7, 8, 9;
-  Array<double, 1> ro = round_trip(offset);
-  BOOST_CHECK_EQUAL(ro.rows(), 3);
-  BOOST_CHECK_EQUAL(ro.lbound(0), 0);
-  BOOST_CHECK_EQUAL(ro(2), 9);
+// Origin: F0 step 9a, bug 187's follow-up (ruling 6, 2026-12-10): the
+// archive doesn't record the base, so an array with a nonzero base was
+// written as its values and read back with base 0. Saving one now
+// throws, and the message names the rank and the base. (The golden entry
+// member/blitz_double_1d_base_3 recorded the old behaviour.)
+BOOST_AUTO_TEST_CASE(nonzero_base)
+{
+  auto check_refused = [](const auto& A, const std::string& Msg) {
+    try {
+      round_trip(A);
+      BOOST_ERROR("No exception saving an array with base " << A.base());
+    } catch(const Exception& e) {
+      BOOST_CHECK_MESSAGE(std::string(e.what()).find(Msg) != std::string::npos,
+                          "\"" << Msg << "\" not in: " << e.what());
+    }
+  };
+  Array<double, 1> a(Range(3, 5));
+  a = 7, 8, 9;
+  check_refused(a, "lbound(0) = 3");
+  // The base of the second rank only
+  Array<int, 2> b(Range(0, 1), Range(-2, 0));
+  b = 1;
+  check_refused(b, "lbound(1) = -2");
+  // A Fortran-ordered array has base 1
+  Array<double, 2> f(2, 3, fortranArray);
+  f = 1;
+  check_refused(f, "lbound(0) = 1");
+  Array<AutoDerivative<double>, 1> ad(Range(1, 2));
+  ad = AutoDerivative<double>(1.0);
+  check_refused(ad, "lbound(0) = 1");
+  // A view of an array with base 0 keeps base 0, and is fine
+  Array<double, 1> v(5);
+  v = 1, 2, 3, 4, 5;
+  Array<double, 1> rv = round_trip(Array<double, 1>(v(Range(2, 4))));
+  BOOST_CHECK_EQUAL(rv.lbound(0), 0);
+  BOOST_CHECK_EQUAL(rv(0), 3);
 }
 
 BOOST_AUTO_TEST_CASE(rational_optional_array)

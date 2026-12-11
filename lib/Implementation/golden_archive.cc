@@ -243,12 +243,8 @@ std::vector<GoldenEntry> member_entries()
       Array<double, 2> a(big(Range(0, 2, 2), Range(1, 5, 2)));
       return a;
     }));
-  res.push_back(member_entry<Array<double, 1> >("blitz_double_1d_base_3",
-    [] {
-      Array<double, 1> a(Range(3, 5));
-      a = 7, 8, 9;
-      return a;
-    }));
+  // An array with a nonzero base can't be saved (the archive has no
+  // base): blitz_array_serialize_support/nonzero_base.
   res.push_back(member_entry<Array<double, 2> >("blitz_double_2d_empty",
     [] { return Array<double, 2>(); }));
   res.push_back(member_entry<Array<AutoDerivative<double>, 1> >

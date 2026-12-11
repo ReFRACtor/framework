@@ -70,6 +70,9 @@ from the plan's table when the bindings change.
   `auto_derivative.h`. float, unsigned int, short and unsigned short arrays and rank 5 `AutoDerivative<double>`
   arrays can now be serialized; a loaded array is always row-major (loading into a column-major array scrambled
   it). The archive format is unchanged. A project adds its own element types in `fp_blitz_serialize_types.h`.
+  Saving an array whose base isn't 0 (e.g. one made with `blitz::fortranArray`, base 1) now throws, with the
+  rank and the base in the message: the archive doesn't record the base, so such an array was read back with
+  base 0. No framework class saves one; a class that does reindexes the array (or copies it) before saving.
 * An observer may now remove itself (or another observer) from an `Observable` in its `notify_update` or
   `invalidate_cache`; this crashed. An observer whose `notify_add` throws is no longer left registered.
 * `ModelMeasure.uncert_weighted_jac_inner_product` and `MaxAPosteriori.averaging_kernel`: with a measurement that
