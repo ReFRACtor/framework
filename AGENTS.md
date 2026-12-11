@@ -198,6 +198,9 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
 - Memory is the other limit (frenchpeas has 31 GB): the python tests that build the example configurations take
   2 to 3.6 GB a process, so `pytest -n 11` by hand ran the machine into 51 GB of swap and stalled for 15 minutes
   (2026-12-10). The build's `python_test` runs pytest serially; by hand use at most `-n 4` and watch `free -g`.
+  The sanitizer suites take 2 to 3.3 GB each, so the asan configuration runs 6 at a time (`ninja -j 6`, ctest 6;
+  `script/ci_local.sh asan`'s default; 11 used 30 GB and swapped, 2026-12-10), and another user's test job on
+  the machine counts against the same memory.
 - One heavy job at a time on a machine (a build, a full test run, a fuzz or sanitizer run). A sub-agent doesn't start its own build beside the lead's; the lead says which builds exist and who may use them.
 - Sub-agents that read code for bugs or judge results use the stronger model, routine reruns the cheaper one (geocal's maintainer, 2026-11-29). A sub-agent may not be able to write its report file: ask for the report in its reply and save it yourself.
 - Programs that reproduce a finding go into the repository (`script/bug_hunt/`, which exists since 2026-12-07), not a scratch directory under `/tmp`.

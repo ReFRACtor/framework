@@ -212,6 +212,17 @@ if(REFRACTOR_SANITIZERS)
     "set(ENV{UBSAN_OPTIONS} \"${_rf_ubsan}\")\nset(ENV{LSAN_OPTIONS} \"${_rf_lsan}\")\nset(ENV{ASAN_OPTIONS} \"fast_unwind_on_malloc=0\")\n")
 endif()
 
+# The time limit of a C++ test suite (test/unit_tests.cmake), past which it
+# is stopped and fails. The slowest suites take a few minutes in Debug, but
+# up to 40 times that with the sanitizers (first_order_rt_lambertian: 156 s
+# in Debug, 6229 s under ASan and UBSan, 2026-12-06), so their builds get
+# four times the limit.
+if(REFRACTOR_SANITIZERS)
+  set(REFRACTOR_UNIT_TEST_TIMEOUT 14400)
+else()
+  set(REFRACTOR_UNIT_TEST_TIMEOUT 3600)
+endif()
+
 # Test coverage: -DREFRACTOR_COVERAGE=ON builds the code built here (C, C++
 # and lib/'s Fortran, not the RT libraries thirdparty/ builds) with -O0 -g
 # --coverage, after the build type's flags so -O0 wins. As for the

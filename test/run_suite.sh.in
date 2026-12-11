@@ -41,6 +41,18 @@ export OPENBLAS_NUM_THREADS OMP_NUM_THREADS
 # The sanitizer options (UBSAN_OPTIONS, LSAN_OPTIONS with script/*.supp,
 # ASAN_OPTIONS), only in a build with -DREFRACTOR_SANITIZERS
 @REFRACTOR_SANITIZER_CXX_ENV_SH@
+# The golden archive suites load every archive, which allocates a great
+# deal: with ASan's full unwinder on each malloc (fast_unwind_on_malloc=0,
+# for complete leak stacks to match script/lsan.supp against) they took over
+# an hour, with the fast one about 10 minutes (2026-12-09). A leak there is
+# still reported, its stack perhaps cut short in a library built without
+# frame pointers.
+if [ -n "${ASAN_OPTIONS+set}" ]; then
+    case $suite in
+        golden_archive | golden_archive_fixture)
+            ASAN_OPTIONS="fast_unwind_on_malloc=1" ;;
+    esac
+fi
 REFRACTOR_TEST_ALL_SKIPPED_STATUS=77
 export REFRACTOR_TEST_ALL_SKIPPED_STATUS
 

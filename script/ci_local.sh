@@ -10,7 +10,9 @@
 #                      to a CMakeLists.txt, a .cmake file, env/ or the
 #                      scripts, at the end of a phase step, before a handoff)
 #   --update-baseline  passed to check_all.sh (with --clean for warnings)
-#   -j N               passed to check_all.sh (default 11)
+#   -j N               passed to check_all.sh (default 11, and 6 for asan:
+#                      an ASan suite takes 2 to 3.3 GB, and 11 at once used
+#                      30 of frenchpeas' 31 GB and swapped, 2026-12-10)
 #   --update-canary    solve the canary's environment again first ("make -C
 #                      env recreate-env ENV_NAME=newest", which deletes
 #                      build-debug-newest too, so it is a full build)
@@ -38,9 +40,10 @@
 # when named: the plan has them run by hand at the end of each phase and
 # before a review pass (geocal's sanitizer test run took 24 minutes against
 # 20 seconds).
-# In asan, unit/golden_archive runs past ctest's 1 hour limit under
-# run_suite.sh's ASAN_OPTIONS=fast_unwind_on_malloc=0 (archive loading
-# allocates a lot); with ASAN_OPTIONS= it takes 10 minutes (2026-12-09).
+# In asan a suite's time limit is four hours (one elsewhere; the top
+# CMakeLists.txt), and the golden archive suites run with ASan's fast
+# unwinder (test/run_suite.sh.in): with the full one unit/golden_archive
+# passed the hour.
 # A -Werror build is not here yet (plan F1 step 3).
 set -u
 
@@ -100,6 +103,14 @@ config_check_args() {
   esac
 }
 
+# config -> its -j when none is given (empty: check_all.sh's default). Memory
+# sets the sanitizer build's: each ASan suite takes 2 to 3.3 GB.
+config_default_jobs() {
+  case $1 in
+    asan) echo 6 ;;
+  esac
+}
+
 # config -> one line of description, for --list
 config_doc() {
   case $1 in
@@ -122,13 +133,14 @@ config_doc() {
 #=======================================================================
 
 check_args=()
+jobs_given=
 update_canary=
 configs=()
 usage() { sed -n '2,/^set -u/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; }
 while [ $# -gt 0 ]; do
   case $1 in
     --clean | --update-baseline) check_args+=("$1"); shift ;;
-    -j) check_args+=(-j "$2"); shift 2 ;;
+    -j) check_args+=(-j "$2"); jobs_given=1; shift 2 ;;
     --update-canary) update_canary=1; shift ;;
     --list)
       for c in $ALL_CONFIGS $OPTIONAL_CONFIGS; do
@@ -177,8 +189,11 @@ for c in "${configs[@]}"; do
   start=$(date +%s)
   echo "ci_local: $c ($(config_doc "$c"))"
   if prepare "$c" "$log"; then
+    jobs_args=()
+    dj=$(config_default_jobs "$c")
+    [ -z "$jobs_given" ] && [ -n "$dj" ] && jobs_args=(-j "$dj")
     # shellcheck disable=SC2046
-    bash "$SRC/script/check_all.sh" "${check_args[@]}" $(config_check_args "$c") \
+    bash "$SRC/script/check_all.sh" "${check_args[@]}" "${jobs_args[@]}" $(config_check_args "$c") \
       "$(config_build "$c")" 2>&1 | tee -a "$log"
     rc=${PIPESTATUS[0]}
   else
