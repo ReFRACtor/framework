@@ -269,6 +269,10 @@ from the plan's table when the bindings change.
   constructed. A variable length string element that was never written reads as an empty string (it was undefined
   behavior). `read_attribute` of a vector of strings now reads a fixed length string attribute (it took the
   characters as pointers: a crash or garbage); each string ends at its first NUL, without trailing spaces.
+* `Level1bAverage.radiance` added the other `Level1b`s' radiances into the first one's array. When the first
+  `Level1b` hands out its own storage (a `Level1bCache`), each call changed that `Level1b`'s radiance, and the
+  average drifted call by call (the first call was right). It now leaves the first `Level1b` alone and gives the
+  same average every call.
 
 ## Porting refractor-muses
 

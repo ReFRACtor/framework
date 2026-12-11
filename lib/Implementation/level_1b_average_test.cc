@@ -1,5 +1,6 @@
 #include "unit_test_support.h"
 #include "level_1b_average.h"
+#include "level_1b_cache.h"
 #include "example_level_1b.h"
 #include "fp_exception.h"
 #include "snapshot_test_support.h"
@@ -74,6 +75,33 @@ BOOST_AUTO_TEST_CASE(sample_grid_longitude_print)
     BOOST_CHECK(h.longitude(0).units == l1b_1->longitude(0).units);
     REFRACTOR_CHECK_SNAPSHOT("longitude_0", h.longitude(0).value);
     BOOST_CHECK_EQUAL(h.print_to_string(), "Level1bAverage");
+}
+
+// Origin: F0 step 9a, bug 215. The average was accumulated into the
+// first Level1b's radiance array, which a Level1bCache hands out as its
+// own storage: each call changed the cache and the average drifted.
+BOOST_AUTO_TEST_CASE(first_level_1b_not_changed)
+{
+    boost::shared_ptr<HdfFile> hf(new HdfFile(test_data_dir() + "in/common/l1b_example_data.h5"));
+    boost::shared_ptr<Level1b> l1b_1(new ExampleLevel1b(hf, "2014090915251774"));
+    boost::shared_ptr<Level1b> l1b_2(new ExampleLevel1b(hf, "2014120112331638"));
+    boost::shared_ptr<Level1b> cache(new Level1bCache(*l1b_1));
+    std::vector<boost::shared_ptr<Level1b> > l1b;
+    l1b.push_back(cache);
+    l1b.push_back(l1b_2);
+    Level1bAverage h(l1b);
+    for(int i = 0; i < h.number_spectrometer(); ++i) {
+      Array<double, 1> cache_before(cache->radiance(i).data().copy());
+      Array<double, 1> unc_before(cache->radiance(i).uncertainty().copy());
+      Array<double, 1> expect(0.5 * (l1b_1->radiance(i).data() +
+                                     l1b_2->radiance(i).data()));
+      Array<double, 1> first(h.radiance(i).data().copy());
+      Array<double, 1> second(h.radiance(i).data().copy());
+      BOOST_CHECK(all(cache->radiance(i).data() == cache_before));
+      BOOST_CHECK(all(cache->radiance(i).uncertainty() == unc_before));
+      BOOST_CHECK(all(first == second));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(first, expect, 1e-6 * max(abs(expect)));
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()
