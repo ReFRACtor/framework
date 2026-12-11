@@ -2638,3 +2638,54 @@ leak, the heap overflow). Debug (`check_all.sh --no-style -j 11 debug`): 286 C++
 skipped, golden ok, 0 new warnings. **ASan, clean** (`ci_local.sh --clean --update-baseline asan`, -j 6): build
 2195 s, **286 of 286 C++ suites passed** in 8975 s (`first_order_rt_lambertian` 4307 s, `golden_archive` 613 s,
 `golden_archive_fixture` 491 s, `lsi_rt` 1471 s, `hdf_file` 8 s); python 2558 passed, 140 skipped (2161 s), golden ok; whole run 13391 s (3 h 43 min), all ok.
+
+## 2026-12-10: F0 ends, rulings 4 to 8
+
+The maintainer's rulings of 2026-12-10 on bugs 97, 124, 187 and 189 (`bug_triage_2026-12.md`, "Ruled 2026-12-10";
+ruling 7, bug 184, is not in this step). Carried out 2026-12-11 (F0 step 9a) by a sub-agent in `build-debug`.
+
+* **Bug 187's follow-up (ruling 6), done** (`2deebc4b`). Saving a Blitz array with a nonzero base throws, the
+  message naming the rank and base ("lbound(1) = -2"), as the skeleton's and geocal's `row_major` do; the
+  `reindexSelf` that wrote such an array as its values is gone. The test `blitz_array_serialize_support/nonzero_base`
+  **failed first** (no exception for base 3, (0,-2), a `fortranArray` (1,1) and an `AutoDerivative` array with base
+  1; a view of a base 0 array keeps base 0 and still saves), and the offset part of `layouts` moved into it. The
+  golden entry `member/blitz_double_1d_base_3` is removed with its file (`no_orphan_files` would otherwise flag
+  it). **No real class trips the throw**: `golden_archive`, `golden_archive_fixture`, `serialize_all`,
+  `serialize_all_rt_interface` pass, and the python tests matching shelve/pickle/serial (325 passed, 3 xfailed).
+  Release note.
+* **Bug 97 (ruling 4), closed** (`32bda504`, test only). The strict xfail became
+  `test_fewer_moments_than_twice_the_streams_refused_by_lidort_at_first_calculation` (8 streams with 10, 8, 3
+  moments): the constructor takes them, the first `stokes_single_wn` raises with "LIDORT Error" and "Bad input:
+  Fewer than 2N ... Expansion coefficients" in the message. It passed as written (bug 96 already did the work); the
+  old form xfailed as recorded. `lidort_rt_test.py` 37 passed.
+* **Bug 189 (ruling 8), tried and not committed; back to the maintainer** (`5a60935d`, the record). Dropping null
+  entries in `Observable::merge_loaded` (every Observable, via `FP_OBSERVER_SERIALIZE`'s load) does what it says:
+  `observer/null_entries_dropped_on_load` **failed first** (both the text and the binary rewrite still had the two
+  null entries) and passed. But it breaks the invariant the round trip checks rest on, "written again after reading
+  equals the first write": an object written alone whose observers are outside the archive (an atmosphere, a
+  pressure, an absorber) has null entries in its first write and none after, so 37 `serialize_all` round trips
+  (`round_trip_chapman_boa_rt` itself: 1141524 bytes then 1141308; it grew by 6 before) and 33 golden
+  `rewrite_identical` checks failed; regenerating can't help, since a fresh write has the null entries.
+  `script/bug_hunt/observer_null_entries_probe.py`: the atmosphere alone 1141236, 1141218, 1141218, 1141218 bytes
+  over three round trips (stable after the first); the forward model, which holds its observers, unchanged. The
+  change and the test are in `script/bug_hunt/observer_drop_null_on_load.patch`, the failures in `.log`.
+  Choices for the maintainer: (e) also leave out, when writing, an entry whose observer isn't marked as written
+  (`is_ptr_serialized`), so no null entry is written at all (archive bytes change, the golden files are
+  regenerated; old archives still load, their null entries dropped); (f) keep (d) and compare the second and third
+  writes in the round trip and rewrite checks (weaker); (g) accept. The expected failure stays.
+* **Bug 124 (ruling 5), done as ruled; the Jacobian tolerance back to the maintainer** (`61e5a310`, test only).
+  `nonuniform_lsi_rt`'s long cases check the low stream part exactly (`low_stream_exact`: values, and in
+  `stokes_and_jacobian` the Jacobian rows, at every point of the nonuniform grid against the same wavenumber of
+  the uniform one) and the LSI result at 6e-3, with a comment giving the reason; still behind
+  `L2_FP_REALLY_LONG_CHECK`. Run once (Debug, full ABSCO tables, 20 m 49 s): the low stream exactly equal in all
+  three bands; the reflectance 3.28e-3, 6.5e-4, 5.1e-4, so `stokes` **passes**; in `stokes_and_jacobian` 20 Jacobian
+  columns are over 6e-3 (up to 3.4e-2 in the A band, 2.9e-2 and 2.4e-2 in the others), so it **still fails** and its
+  skip reason says so. The 6e-3 came from the reflectance (the uniform control of F0 step 8a measured no Jacobian).
+  Numbers in `script/bug_hunt/nonuniform_lsi_rt_ruling5.log`. Before: both cases failed at 1e-3.
+
+Checks after the four commits (`check_all.sh --no-style -j 11`): Debug: build, install ok, warnings 0 new
+(incremental: the changed files were compiled by the step's own builds; their logs show no warning in a touched
+file beyond the baseline's `serialize_all_instances_support.cc` one), unit_test ok, python 2576 passed 123 skipped,
+golden ok. Release: build (617 files), install ok, warnings 0 new, unit_test ok, python 2570 passed 129 skipped,
+golden ok. Ruff: no new finding in a touched python file (`lidort_rt_test.py` 2 before and after; the new probe
+script none).

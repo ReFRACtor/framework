@@ -2,16 +2,17 @@
 # entries of its observer list on loading, what happens to archives
 # written again after reading? Writes some objects of the lambertian
 # configuration fixture, reads them back and writes again, three times,
-# and prints the archive sizes. Run with the installed refractor.
+# and prints the archive sizes. Run with the installed refractor and
+# abs_top_srcdir set to the source tree (the fixture names its files so).
 import os
 import sys
+
 import refractor.framework as rf
 
 src = os.path.dirname(os.path.abspath(__file__)) + "/../.."
 objs = rf.read_shelve(src + "/test/unit/data/in/configuration_fixture/lambertian_example_config.bin.gz")
 for name in ("atmosphere", "forward_model"):
     o = getattr(objs, name)
-    sizes = []
     a = rf.serialize_write_binary(o)
     archives = [a]
     for i in range(3):
