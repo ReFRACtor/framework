@@ -141,6 +141,28 @@ tables). Two cases skipped by default **fail when they run**, with nothing sayin
 
 From step 8a, step 10 and the five batches of step 9, and from this triage. Each with its bug.
 
+**Ruled 2026-12-10** (the maintainer, in the F0-end session, questions 1 to 10; each also in its bug row):
+
+* 1, bug 55: (a) and (b): the examples use `ConnorSolverMAP`; `ConfigurationCreator` refuses a `ConnorSolver`
+  with a message naming `ConnorSolverMAP`. First check whether the golden fixtures and tests are built from the
+  examples, and report before regenerating anything.
+* 2, bug 34's sibling: agreed, left to DR33 and DR12.
+* 3, `ParamError` (bug 202): derive from `Exception` (done, `74aa1a13`).
+* 4, bug 97: (a), no check of ours: LIDORT's reason in the exception at the first calculation; the strict xfail
+  becomes a test of that.
+* 5, bug 124: the low-stream part checked exactly and the full result at about 6e-3, with a comment saying why;
+  stays behind `L2_FP_REALLY_LONG_CHECK`.
+* 6, bug 187's follow-up: throw, with the base in the message ("all the arrays we need start with 0"; come back
+  to it if a real class trips it). The golden entry `member/blitz_double_1d_base_3` becomes an expects-throw test.
+* 7, bug 184: group 1 (`ApplyInstrumentUnits`, `SpectrallyResolvedNoise`, `Level1bAverage`,
+  `Level1bScaleRadiance`, `IlsFastApply`, `AerosolPropertyRhHdf`; `ChisqConvergence` and `RadiantDriver` if a
+  serialized object holds one) get serialization; groups 2 to 4 stay without, with the reason recorded.
+* 8, bug 189: (d), an `Observable` drops null entries when it loads its observer list; the written format is
+  unchanged.
+* 9, bug 95: keep `Path`, and close the gap in `shelve_time_after` (done, `74aa1a13`). `shelve_time_after` stays
+  (the skeleton and geocal still have it).
+* 10, bug 113: a note in the plan's "After the framework work" (`6f772713`).
+
 1. **Bug 55** (batch 1): the example configurations' `LegacyConnorSolver` makes a `ConnorSolver`, which the
    executor can't capture or drive. (a) the examples use `ConnorSolverMAP`; (b) `ConfigurationCreator` refuses a
    `ConnorSolver` with a message; (c) the executor and outputs take a `ConnorSolver`?
