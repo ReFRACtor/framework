@@ -1,5 +1,6 @@
 #include "state_mapping_gaussian.h"
 #include "pressure_sigma.h"
+#include "state_vector.h"
 #include "unit_test_support.h"
 #include "snapshot_test_support.h"
 
@@ -23,6 +24,39 @@ BOOST_AUTO_TEST_CASE(accessors)
   StateMappingGaussian mlog(press, false);
   BOOST_CHECK_EQUAL(mlog.min_desired(), 1e-9);
   BOOST_CHECK_EQUAL(mlog.name(), "gaussian_log");
+}
+
+// Origin: F0 step 9a, bug 217. The mapped state was sized for the
+// derivatives of the coefficients alone, so a pressure with derivatives
+// (attached to a state vector) and coefficients without (an aerosol not
+// retrieved) threw "Size of gradient in AutoDerivative doesn't match".
+BOOST_AUTO_TEST_CASE(pressure_with_derivatives)
+{
+  Array<double, 1> a(3), b(3);
+  a = 0;
+  b = 0.1, 0.5, 1.0;
+  boost::shared_ptr<PressureSigma> press(new PressureSigma(a, b, 1000.0));
+  StateMappingGaussian m(press, true);
+  ArrayAd<double, 1> coeff(3, 0);
+  coeff.value() = 0.1, 0.5, 0.2;
+  Array<double, 1> expect = m.mapped_state(coeff).value().copy();
+  StateVector sv;
+  sv.add_observer(*press);
+  Array<double, 1> x(1);
+  x = 1000.0;
+  sv.update_state(x);
+  BOOST_CHECK_EQUAL(press->surface_pressure().value.number_variable(), 1);
+  ArrayAd<double, 1> res = m.mapped_state(coeff);
+  BOOST_CHECK_EQUAL(res.number_variable(), 1);
+  BOOST_CHECK_MATRIX_CLOSE(res.value(), expect);
+  // Both with derivatives (a retrieval), as before
+  ArrayAd<double, 1> coeff1(3, 1);
+  coeff1.value() = coeff.value();
+  coeff1.jacobian() = 0;
+  coeff1.jacobian()(0, 0) = 1;
+  res.reference(m.mapped_state(coeff1));
+  BOOST_CHECK_EQUAL(res.number_variable(), 1);
+  BOOST_CHECK_MATRIX_CLOSE(res.value(), expect);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

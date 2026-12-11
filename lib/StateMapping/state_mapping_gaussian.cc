@@ -60,7 +60,15 @@ AutoDerivative<double> StateMappingGaussian::total_optical_depth
 ArrayAd<double, 1> StateMappingGaussian::mapped_state
 (const ArrayAd<double, 1>& updated_coeff) const
 {
-  ArrayAd<double, 1> component(press->number_level(), updated_coeff.number_variable());
+  ArrayAd<double, 1> pressure_grid = press->pressure_grid().value;
+  AutoDerivative<double> surface_press = press->surface_pressure().value;
+  // The pressure may have derivatives when the coefficients have none
+  // (an aerosol not retrieved, its pressure attached to a state
+  // vector), or the other way round: take the larger count.
+  int nvar = std::max(updated_coeff.number_variable(),
+                      std::max(pressure_grid.number_variable(),
+                               surface_press.number_variable()));
+  ArrayAd<double, 1> component(press->number_level(), nvar);
   AutoDerivative<double> desired_val;
   
   if (linear_total)
@@ -76,11 +84,8 @@ ArrayAd<double, 1> StateMappingGaussian::mapped_state
   
   int ngaussians = int((updated_coeff.rows() - 1) / 2);
   
-  ArrayAd<double, 1> pressure_grid = press->pressure_grid().value;
-  AutoDerivative<double> surface_press = press->surface_pressure().value;
-  
-  component.resize(press->number_level(), updated_coeff.number_variable());
-  component.resize_number_variable(updated_coeff.number_variable());
+  component.resize(press->number_level(), nvar);
+  component.resize_number_variable(nvar);
   component.jacobian() = 0;
   
   for(int g_idx = 0; g_idx < ngaussians; g_idx++) {
