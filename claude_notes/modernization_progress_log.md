@@ -2750,3 +2750,69 @@ the fixture writer is now used; `swig_smoke_table.py` unchanged; the new probe n
 row 184's rescan (`HdfConstant`, a stub; `AtmosphereLegacy`; `PCAEigenSolver`; the `Output` templates); bug 37's
 ruling (the fixture writer to write null pointers for the fluorescence fixture) isn't in the script; ruling 8 of
 2026-12-11 (bug 189 (e)) and ruling 5's measurement (bug 124) were not part of this step.
+
+## 2026-12-11: F0 ends, bugs 215, 189 (e) and 124
+
+Bug 215 (fix now), the maintainer's ruling (e) of 2026-12-11 on bug 189, and ruling 5's measurement for bug 124
+(`bug_triage_2026-12.md`, "Ruled 2026-12-11"). Carried out 2026-12-11 (F0 step 9a) by a sub-agent in `build-debug`,
+then checked in `build-release`.
+
+* **Bug 215, fixed** (`bb51180c`). `Level1bAverage::radiance` summed into the first `Level1b`'s array; the sum now
+  starts from a copy. `level_1b_average/first_level_1b_not_changed` (a `Level1bCache` first, the average asked
+  twice in each band) **failed first** in all three bands: the cache's radiance changed and the two calls
+  differed (the first call matched the mean). Siblings: `Level1bScaleRadiance` makes a new array (it passes the
+  uncertainty through unscaled, as its test expects); no other `Level1b` wraps another; the callers of
+  `Level1b::radiance` (C++ and Python) only read it; `Level1bCache` still hands out its storage. Release note
+  (changed results).
+* **Bug 189, fixed by ruling (e)** (`56707b5f`). `FP_OBSERVER_SERIALIZE`'s save (every Observable) writes only the
+  observer list entries whose observer is written in the same archive (`observer_entries_to_write` in
+  `observer_serialize_support.h`: the same `is_ptr_serialized` test the `weak_ptr` save makes; an expired entry is
+  left out too). `Observable::merge_loaded` drops null entries, so old archives still read. Tests that **failed
+  first**: `observer/observers_outside_archive_not_written` (an observable with an outside observer, an outside
+  and an expired cache observer writes the archive of one with none, text and binary) and
+  `observer/null_entries_dropped_on_load` (reads `test/unit/data/in/observer/observable_null_entries.xml`, written
+  by the code before the change with 3 null entries; written again it equals the archive of no observers), and
+  `golden_archive/archive_with_null_observer_entries_reads` (the committed `class/PressureSigma` from before, kept
+  as `test/unit/data/in/serialization/pressure_sigma_null_observer_entries.bin.gz`, reads and rewrites to the new
+  golden file; failed before the regeneration). `serialize_all/round_trip_chapman_boa_rt` passes without its
+  expected failure, and `ChapmanBoaRT` joined the `round_trip_rt` table and has a golden file.
+  `observer_null_entries_probe.py`: the atmosphere 1141218 bytes on every write. Release note (archive format).
+  **The golden diff.** The generator, run into a scratch directory, changed 34 files and added `ChapmanBoaRT`; the
+  other 182 were byte for byte the same. Each changed file was decoded to XML (`script/bug_hunt/golden_xml_decode.py`:
+  the committed one with `build-release`, still the old code, which keeps the null entries when reading; the new
+  one with `build-debug`) and compared (`script/bug_hunt/golden_observer_xml_compare.py`: remove the null `olist`
+  and `colist` items from the old, fix the counts, ignore class numbering). 32 differ only by the null entries
+  (from 1 in `DispersionPolynomial` to 22 in `AbsorberXSec`, 275 in all); the new files have none. Two more,
+  `OpticalPropertiesWrtRt` and `OpticalPropertiesWrtInput` (machine dependent entries), also differed in
+  `surface_blackbody`, an uninitialized member (new **bug 218**: 4.65e-310 and 6.01e-154 committed, 12700.7 and
+  0.989 fresh): for these two the new golden file is the committed one read and written again
+  (`script/bug_hunt/golden_rewrite_committed.py`), and then they too differ only by 13 null entries each (301 in
+  all). The configuration fixtures were not regenerated and still read (`golden_archive_fixture`, still 8 byte
+  differences, the same XML); the python shelves are unchanged.
+* **Bug 124, measured; no tolerance picked** (`d01822e4`, test comment and skip reason only). A probe
+  (`script/bug_hunt/nonuniform_lsi_rt_jacobian_grid_probe.patch`, Debug, full ABSCO tables, 11 m 44 s) compared the
+  LSI Jacobian on the uniform 0.01 cm^-1 grid with every second point of it (a uniform 0.02 cm^-1 grid) using
+  `jac_compare`'s measure:
+
+  | band | Jacobian, every second point | Jacobian, nonuniform | reflectance, every second point | reflectance, nonuniform |
+  |---|---|---|---|---|
+  | A (0) | 9.7e-4 (0 columns over 6e-3) | 3.4e-2 (5) | 5.4e-3 | 3.3e-3 |
+  | 1 | 2.1e-3 (0) | 2.9e-2 (10) | 1.05e-2 | 6.5e-4 |
+  | 2 | 3.2e-3 (0) | 2.4e-2 (5) | 2.5e-2 | 5.1e-4 |
+
+  The Jacobian moves 10 to 35 times less between two uniform grids than between the uniform and the nonuniform
+  grid, although the reflectance moves more. So grid noise doesn't justify a tolerance that covers the nonuniform
+  grid's Jacobian: as the brief said for this case, `stokes_and_jacobian` keeps its skip, and its reason (test and
+  `expected_skips/*.txt`) and the test's comment give the numbers. Log:
+  `script/bug_hunt/nonuniform_lsi_rt_jacobian_grid_probe.log`.
+
+Checks after the three commits (`check_all.sh --no-style -j 11`): **Debug**: build, install ok, warnings 0 new
+(incremental, 1 file; the step's own full build of 467 steps after the observer header change, compared with
+`compare_findings.py`, 0 new), unit_test ok, python 2588 passed 122 skipped, golden ok. **Release**: build (624
+files), install ok, warnings 0 new, unit_test ok, python 2582 passed 128 skipped, golden ok. Ruff: the three new
+`script/bug_hunt` python scripts have no findings; no other python file touched.
+
+**For the maintainer:** bug 124's tolerance (the measurement above: grid noise is about 3e-3, the nonuniform
+grid's Jacobian 3.4e-2); bug 218 (`surface_blackbody_` uninitialized and serialized: set it or stop writing it,
+either changes two golden files); `Level1bScaleRadiance` scales the radiance but not its uncertainty (by its test's
+design; whether that is intended wasn't checked).
