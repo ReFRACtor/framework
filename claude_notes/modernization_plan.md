@@ -185,9 +185,12 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 **Reminders** (things to push or pull elsewhere, kept as geocal's §12 is; §13.7): **geocal's rules library
 batch (its code quality follow-up step 2) is in the skeleton, committed and not pushed** (2026-12-12; first noted
 here that day by another framework session, then synced, §13.11): `/data2/smythdata/cxx-python-skeleton` branch
-`modernize`, `a65cc4a`, `d75aa3e`, `17ae028`. The maintainer pushes the skeleton, then `cxx-python-rules`, before
-F5 step 0 (geocal's §12; but `cxx-python-rules` has had no commit since 2026-11-05 and holds only the SWIG-era
-files: question 58). The skeleton's `cxx_python_rules` equals geocal-repo's file by file except `__init__.py`
+`modernize`, `a65cc4a`, `d75aa3e`, `17ae028`. The maintainer pushes the skeleton before F5 step 0. **Where the
+rules library lives (maintainer, 2026-12-12, question 58):** `cxx-python-rules` is meant to be the source and, in
+the end, the authority; while the plans run this is inverted on purpose, and updates are made in the skeleton (and
+the projects), closer to where they are used. Bringing everything back into `cxx-python-rules` and making it the
+authority waits until after this plan (and geocal's); until then it stays as it is (no commit since 2026-11-05,
+SWIG-era files only), and framework takes the rules from the skeleton. The skeleton's `cxx_python_rules` equals geocal-repo's file by file except `__init__.py`
 (`diff -rq`, 2026-12-12), so F5 step 1 copies from the skeleton at `17ae028` or later; §13.11 lists what the copy
 brings and what framework does with each. **Done by that batch, so struck:** ~~geocal's two fixes that framework
 depends on are in geocal's tree only~~ (`FORCE_COPY` on constructors and `override_arg` are in the skeleton since
@@ -3666,6 +3669,15 @@ is kept and maintained while `master` is still 1.x. **Once all of the 2.0 change
 * remind the maintainer of this when the 2.0 merge to `master` is being prepared: the last phase's handoff
   note names it.
 
+### After the framework work: the rules library back into `cxx-python-rules`
+
+**A reminder, not a step of this plan** (maintainer, 2026-12-12, question 58). `cxx-python-rules` is meant to be
+the source of the rules library and, in the end, its authority. During the plans this is inverted on purpose:
+changes are made in the skeleton (and in framework and geocal), closer to where they are used, and framework
+takes the rules from the skeleton (F5 step 1). After this plan (and geocal's): bring the skeleton's rules, and
+any framework or geocal changes not yet in the skeleton, into `cxx-python-rules`, check the three copies agree,
+and from then on make changes there first. The last phase's handoff note names it.
+
 ---
 
 ## 6. SWIG to nanobind: the design for framework
@@ -4873,7 +4885,7 @@ rows); §13.10's closing paragraph; §14. Outside the plan: `AGENTS.md` (two wor
 | §1 rule 12, F5/FR | **geocal's lessons §10**: (a) a new test is run against the code without the fix, not judged by reading; (b) what the SWIG-era plan left out "because SWIG sees it" (`std::filesystem::path`, more `enum class`, `[[nodiscard]]`, defaulted `==`) looked at again after SWIG; (c) "fewer virtual functions, not more classes" | (a) rule 12 says so now; (b) a line before F5 step 12, for FR; (c) **confirmed**: it is already framework's method (DR11 to DR20, Phase FD narrows by moving and deleting virtuals) | — |
 | F7 | **Header-only licences in the wheel** (geocal `63c6fd29e`: `repair_wheel.py`'s `HEADER_ONLY`) | F7's licence paragraph | geocal's list also has the Boost headers; Eigen is not used here |
 | Small rows | (a) geocal's `test_suites.py check --src` (every suite has a fixture; `afb2883a5`). (b) "Compare against a twin asked the same questions" (geocal's log, for an object whose answers depend on what it was asked before). (c) A release candidate tag with the API snapshot and stubs as the freeze before the downstream ports (geocal's 9.1, answered 2026-12-11) | (a) framework has 289 `BOOST_FIXTURE_TEST_SUITE` and no `BOOST_AUTO_TEST_SUITE` in `lib/`, and its `test_suites.py` has only `skips`: the check added to it with F1's `check_all.sh` work (owner F1 step 9). (b) For FB's cache probes (bug 39 was such a cache). (c) Question 60 | (b) is about hidden state in general, not only caches |
-| Reminders | `/data2/smythdata/cxx-python-rules` has had no commit since 2026-11-05 and holds only SWIG-era files, while geocal's §12 says "push the skeleton, then `cxx-python-rules`" | A question, not a fact: question 58 | — |
+| Reminders | `/data2/smythdata/cxx-python-rules` has had no commit since 2026-11-05 and holds only SWIG-era files, while geocal's §12 says "push the skeleton, then `cxx-python-rules`" | Answered (maintainer, 2026-12-12): `cxx-python-rules` is the eventual source and authority; during the plans the skeleton is, on purpose; synced back after the plans (Reminders) | — |
 
 **Where framework is ahead, for geocal to take** (checked): the hang watcher `script/watch_jobs.py` (framework
 `4741015e`, 2026-12-09; geocal's is a copy of 2026-12-11 with machine checks added, now taken back here); the
@@ -4883,7 +4895,7 @@ here it is a plan requirement for review pass 3, not yet built) and the `swig_ru
 three copies).
 
 **Questions for the maintainer from this sync** (handoff, 56 on): 56 (`UNUSED()` or `[[maybe_unused]]`), 57 (bug
-107's scan as a `check_all.sh` script until F5), 58 (`cxx-python-rules`), 59 (which forms FD0's sample tries), 60
+107's scan as a `check_all.sh` script until F5), 58 (`cxx-python-rules`; answered 2026-12-12, Reminders), 59 (which forms FD0's sample tries), 60
 (an RC tag as the freeze).
 
 ## 14. Changes to this plan
