@@ -3576,6 +3576,13 @@ its fix phase; the review then found about 60 items its phases had missed, one o
 6. **A handoff note whenever work stops** (geocal's `code_quality_followup_handoff.md`): where things stand,
    the queue in order, open questions for the maintainer numbered until answered, the standing rules. The
    session after the pause resumed from it alone. (This applies to every phase; FR is where geocal learned it.)
+7. **The API freeze: a release candidate tag** (the maintainer, 2026-12-13, F0 handoff question 60; geocal's 9.1,
+   answered there 2026-12-11). When FR's fixes are in, before the refractor-muses port starts: tag `v2.0.0-rc1`
+   (locally; the maintainer pushes it), commit the output of `script/api_snapshot.py --names` and the stubs as the
+   contract, and have `check_all.sh` compare against them from then on. After the tag an API change needs the
+   maintainer's ruling, a line in `RELEASE_NOTES_2.0.md`'s porting section, and the next `-rcN`; tags are never
+   moved. The reason (geocal's ECOSTRESS bindings, ported once and then three more times): a downstream port
+   made before the API stops moving is made again.
 
 ### Phase F8: later and optional
 
@@ -4931,7 +4938,7 @@ rows); §13.10's closing paragraph; §14. Outside the plan: `AGENTS.md` (two wor
 | F5 step 4, FB, handoff Q30 | **geocal's `check_trampoline_overrides.py`** (`92d0364b3`, in its `check_all.sh`: every virtual overridden or listed with a reason; stale entries and a too-small parse fail) | Taken for F5 step 4; **proposal**: bug 107's SWIG scan as a committed `check_all.sh` script until then (question 57) | The scan behind bug 107 and Q30 is not a committed script; `script/director_virtual_check.py` checks the other direction and isn't in `check_all.sh` |
 | §1 rule 12, F5/FR | **geocal's lessons §10**: (a) a new test is run against the code without the fix, not judged by reading; (b) what the SWIG-era plan left out "because SWIG sees it" (`std::filesystem::path`, more `enum class`, `[[nodiscard]]`, defaulted `==`) looked at again after SWIG; (c) "fewer virtual functions, not more classes" | (a) rule 12 says so now; (b) a line before F5 step 12, for FR; (c) **confirmed**: it is already framework's method (DR11 to DR20, Phase FD narrows by moving and deleting virtuals) | — |
 | F7 | **Header-only licences in the wheel** (geocal `63c6fd29e`: `repair_wheel.py`'s `HEADER_ONLY`) | F7's licence paragraph | geocal's list also has the Boost headers; Eigen is used here too (`nlls_solver_lm.h`, corrected 2026-12-13) |
-| Small rows | (a) geocal's `test_suites.py check --src` (every suite has a fixture; `afb2883a5`). (b) "Compare against a twin asked the same questions" (geocal's log, for an object whose answers depend on what it was asked before). (c) A release candidate tag with the API snapshot and stubs as the freeze before the downstream ports (geocal's 9.1, answered 2026-12-11) | (a) framework has 289 `BOOST_FIXTURE_TEST_SUITE` and no `BOOST_AUTO_TEST_SUITE` in `lib/`, and its `test_suites.py` has only `skips`: the check added to it with F1's `check_all.sh` work (owner F1 step 9). (b) For FB's cache probes (bug 39 was such a cache). (c) Question 60 | (b) is about hidden state in general, not only caches |
+| Small rows | (a) geocal's `test_suites.py check --src` (every suite has a fixture; `afb2883a5`). (b) "Compare against a twin asked the same questions" (geocal's log, for an object whose answers depend on what it was asked before). (c) A release candidate tag with the API snapshot and stubs as the freeze before the downstream ports (geocal's 9.1, answered 2026-12-11) | (a) framework has 289 `BOOST_FIXTURE_TEST_SUITE` and no `BOOST_AUTO_TEST_SUITE` in `lib/`, and its `test_suites.py` has only `skips`: the check added to it with F1's `check_all.sh` work (owner F1 step 9). (b) For FB's cache probes (bug 39 was such a cache). (c) **Yes** (question 60, 2026-12-13): FR item 7 | (b) is about hidden state in general, not only caches |
 | Reminders | `/data2/smythdata/cxx-python-rules` has had no commit since 2026-11-05 and holds only SWIG-era files, while geocal's §12 says "push the skeleton, then `cxx-python-rules`" | Answered (maintainer, 2026-12-12): `cxx-python-rules` is the eventual source and authority; during the plans the skeleton is, on purpose; synced back after the plans (Reminders) | — |
 
 **Where framework is ahead, for geocal to take** (checked): the hang watcher `script/watch_jobs.py` (framework
