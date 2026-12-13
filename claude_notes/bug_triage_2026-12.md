@@ -240,6 +240,9 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     is there and the four expected files are the old ones), the four files regenerated from 1.12's own build (not
     copied: 2.0's values carry other fixes), the cases run again.
 19. **Bug 163** (batch 4b): the RTs refuse a viewing zenith of 90 (LIDORT accepts it); allow it after a test at 90?
+    **Ruled 2026-12-13: keep refusing 90** (kept on purpose): the check's message and a comment give the reason (a
+    horizontal view has no plane-parallel solution; `FluorescenceEffect` divides by its cosine); the test that 90
+    is refused stays. F1.
 20. **Bug 102** (batch 4b): `update_state` with NaN raises from inside the notification, after some observers have
     been told. Acceptable, or refuse a non-finite state before notifying anyone?
 21. **Bug 103** (batch 4b): an error for a non-finite wavenumber (rather than NaN out), also in `AbsorberXSec`. Agree?
