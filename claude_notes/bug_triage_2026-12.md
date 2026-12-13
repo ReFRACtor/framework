@@ -250,6 +250,7 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     the state vector and every observer keep the previous state (a test that fails first checks that). On the day:
     confirm no observer expects an infinite state element. F1.
 21. **Bug 103** (batch 4b): an error for a non-finite wavenumber (rather than NaN out), also in `AbsorberXSec`. Agree?
+    **Ruled 2026-12-13: agreed** (as done in `c98c76a6`).
 22. **Bug 101** (batch 4b): `NLLSSolverLM` returns `ERROR` (no exception) for a non-finite residual or Jacobian, as
     the GSL solvers do. Agree, or throw?
 23. **Bug 16** (batch 5): a negative `ArrayAd` index from Python raises `IndexError`; count from the end instead?
