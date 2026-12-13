@@ -1925,7 +1925,8 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      definition left out); SWIG 4.5.1 parses `[[maybe_unused]]` on a parameter and keeps its name as the
      keyword (a scratch interface, nothing of framework's built); and **the keyword names don't depend on it**:
      the converter strips `UNUSED(x)` to `x` (`i_to_nanobind.py:454-455`, `:1255`), so the keyword is `x`
-     either way. A parameter literally named `UNUSED_x` would become `unused_x`. Keep or convert: question 56.
+     either way. A parameter literally named `UNUSED_x` would become `unused_x`. **Question 56 answered 2026-12-13: convert by
+     script** (the macros deleted).
      **Keywords under the rule of 2026-12-12 (DR29 (b)):** they are derived from the C++ parameter names by
      the shared `keyword_names.py` (lower snake case; a Python keyword gets a trailing `_`; a table entry,
      `--keyword-table`, only for an exception), so a rename for `-Wshadow` is safe for case but not for words:
