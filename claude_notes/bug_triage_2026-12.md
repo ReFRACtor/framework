@@ -206,6 +206,10 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     `StateMappingLog` and `StateMappingAtIndexes` that fails first. F1 fix-now work.
 12. **Bugs 117/122's sibling** (batch 3): `AerosolExtinctionImpBase::aerosol_parameter()` returns the retrieval view
     (log(AOD) for the log class). Intended and documented so, or the same bug as 117?
+    **Ruled 2026-12-13: intended** (accepted): `aerosol_parameter()` and its uncertainty are the retrieval view in
+    both `AerosolExtinctionImpBase` and `AerosolPropertyImpBase`, value and uncertainty in the same space; both
+    headers say so and point to the physical accessors, and a test under `AerosolExtinctionLog` checks the value is
+    log(extinction). F1.
 13. **Bug 120** (batch 3): `add_aerosol` after `aerosol()` now throws (rather than silently dropping the kept
     object). Agree?
 14. **Bug 157** (batch 4a): accept the 5e-4 surface pressure mismatch as the derivative of the exact integral?
