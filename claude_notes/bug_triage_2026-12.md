@@ -245,6 +245,10 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     is refused stays. F1.
 20. **Bug 102** (batch 4b): `update_state` with NaN raises from inside the notification, after some observers have
     been told. Acceptable, or refuse a non-finite state before notifying anyone?
+    **Ruled 2026-12-13: refuse before notifying**: both `update_state` overloads check `x` and the covariance's
+    diagonal are finite before storing anything, and throw naming the first bad index and its state vector name;
+    the state vector and every observer keep the previous state (a test that fails first checks that). On the day:
+    confirm no observer expects an infinite state element. F1.
 21. **Bug 103** (batch 4b): an error for a non-finite wavenumber (rather than NaN out), also in `AbsorberXSec`. Agree?
 22. **Bug 101** (batch 4b): `NLLSSolverLM` returns `ERROR` (no exception) for a non-finite residual or Jacobian, as
     the GSL solvers do. Agree, or throw?
