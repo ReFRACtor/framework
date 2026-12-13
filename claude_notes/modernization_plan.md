@@ -1,8 +1,14 @@
 # ReFRACtor framework: modernization plan
 
-**Date:** 2026-11-10, last revised 2026-12-08. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
-**Status (2026-12-08, evening): FT9 (change-detection coverage, the maintainer's extension of FT) is done and
-waits for the maintainer's review**: hand-written C++ 92.3% by the C++ tests alone, the python package 82.6%;
+**Date:** 2026-11-10, last revised 2026-12-12. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
+**Status (2026-12-12): Phase F0 ended on 2026-12-11 and waits for the maintainer's review**; F1 starts after it
+(the handoff note `f0_handoff_2026-12-10.md`: where things stand, the queue, questions 29 to 55 and, from the
+phase-end plan review and the sync of 2026-12-12 (§13.11), 56 on). Every F0 step is done but two parts left on
+purpose (step 8's tag and kept SWIG build, before F4; bug 124's tolerance, a question). The bug list has 218 rows,
+170 fixed. The phase-end plan review (§4) was made on 2026-12-12: "Current state", the F0 status lines, F1's
+"Before starting" (the phase-end clang and sanitizer runs on the final tree are still to do, waiting for a free
+machine) and §14. **Earlier status (2026-12-08, evening), kept:** FT9 (change-detection coverage, the maintainer's
+extension of FT) was done and waited for the maintainer's review: hand-written C++ 92.3% by the C++ tests alone, the python package 82.6%;
 the error paths read and 31 bugs they and the new tests found fixed (`ft9_coverage_extension_2026-12-08.md`). The
 FT phase-end review was ruled the same day. Before FT9: **Phase FT was done and waited for the maintainer's phase-end review**
 (`ft_phase_end_2026-12-08.md`: what FT did, FT8's exit criteria, nine items for the maintainer). FT3 to FT8 ran
@@ -83,53 +89,49 @@ Companion documents:
   path that isn't in its `claude_notes/` is there. Its `claude_notes/README.md` is the index. Its Phase 10
   tools (`script/bug_hunt/`) left its tree on 2026-12-05, at tag `bug-hunt-final` (local).
 
-## Current state and open items (2026-12-07)
+## Current state and open items (2026-12-12, end of F0)
 
-**Phase FT is under way** (started 2026-12-06 at the maintainer's word). **FT0 is done** and **FT1 is done**
-except two numbers that come with FT3 (round-tripped serializable classes, python calls of wrapped methods).
-**FT2 is done (2026-12-07, the FT2 sitting):** one sitting with two tables, the triage table
-(`ft2_triage_table_2026-12-06.md`: test, delete, accept) and the design decisions
-(`architecture_review_2026-12-07.md` §4, DR1 to DR37: do, consider, leave), every row ruled in its last
-column; each row's claims were checked by sub-agents before its ruling (the progress log's 2026-12-07 entries
-have what each check found). The rulings are carried into the steps below (§0, FT3 to FT7, F0, F1 steps 2b,
-2c and 14, Phase FD, F5 steps 5a, 7 and 8, §9). The record of each step is the progress log (2026-12-06 and
-2026-12-07 entries); in short:
+**Phase F0 ended on 2026-12-11 and waits for the maintainer's review** (plan review of 2026-12-12, §4; the
+handoff note is `f0_handoff_2026-12-10.md`). Phases FT (FT0 to FT9) and F0 (steps 1 to 10, with 2a, 4a, 6a, 8a,
+8b and 9a) are done; the progress log has a dated section for each step. Two parts are left on purpose: step 8's
+`swig-final` tag and kept SWIG-era build (just before F4), and bug 124's tolerance (handoff question 47). In short:
 
-* One environment per build directory (`env/Makefile`); `env/linux` on the newest packages (python 3.14),
-  `env/minimums` locked at python 3.13; builds `build-debug`, `build-release` (old lock), `build-debug-minimums`,
-  and the variants `build-debug-multiview`, `-asan`, `-coverage`.
-* The C++ tests are found at ctest time, a suite passes only with Boost's "No errors detected", skips print their
-  reason and are checked against `test/unit/expected_skips/` (default, multiview, long, really long, timing), a
-  Build ID guard, a check that every `*_test.cc` is built or listed. Per case junit on every run;
-  `script/compare_pytest.py` compares runs test by test.
-* Baselines: Debug 644 cases pass and 34 skip with reasons (676 cases before the two new ones); python 120 passed,
-  17 skipped; every built test runs in some configuration except the Lua ones and bug 4's disabled case. Timing,
-  warnings (5,411 lines in Debug, 93% in three generated headers), a sanitizer run, files written: recorded.
-* **Coverage (FT1): hand-written C++ 67.4% from the C++ tests alone, 70.3% with python; the python package 43.7%**
-  (`ft1_coverage_2026-12-06.md`).
-* **The bug list has 35 rows**: 1 to 3 and 6 fixed; 14 closed as not a bug (2026-12-07); open: 4 (a Fortran
-  `stop` in a disabled case), 5 and 10 to 12 (long and timing cases that fail the first time they run), 7 (a GSL
-  minimizer never freed), 8, 9, 13 (test bugs), and from the 2026-12-07 review 15 (**the test comparison macro
-  passes on NaN and on empty arrays**), 16 to 19 (`ArrayAd` and `SpectralRange` from Python: reads outside the
-  array, sizes not checked, a copy that loses the uncertainty), 20 (four creators call classes that don't
-  exist), 21 (seven wrong `clone()` bodies), 22 (a director class with no virtual function to override); from
-  the sitting 23 (**the `LidortRt` creator can't build its object, so every example configuration fails, and
-  the fixture scripts may too**), 24 (`SolarAbsorptionGfitFile`'s expected values), 25 (reverse division from
-  Python), 26 to 28 (creators), 29 and 30 (missing observer edges), 31 (a derivative dropped in two spectrum
-  effects), 32 (more `copy()`s that lose data), 33 (`None` for a pointer crashes), 34 (an override under the
-  property's name), 35 (three test cases that check nothing). Where each is fixed: F0 step 9's table of
-  owners.
+* **Builds** (`../framework-build/`, one environment per build directory, `env/Makefile`): `debug`, `release`,
+  and the variants `debug-lua`, `-minimums`, `-clang16` (F0 step 5), `-oss` (step 2a), `-asan`, `-coverage`,
+  `-multiview` and the canary `-newest`. `check_all.sh` and `ci_local.sh` with their baselines (warnings, ruff,
+  the names-level API snapshot) and the golden archives exist since steps 5 and 6; the SWIG-era results are
+  recorded (step 8, `script/check_all_baseline/swig_era/`); the numerical and timing baselines likewise.
+* **Last results** (the handoff's table): Debug and Release `check_all.sh --no-style` after the last ruling
+  (2026-12-11): every C++ suite, python 2588 passed and 122 skipped (Debug), 2582 and 128 (Release), golden
+  archives unchanged, no new warning, the numerical baseline 0 difference. ASan (`-j 6`) on 2026-12-11 before the
+  rulings: 286 of 286, 2558 passed. `debug-clang16` last at step 5, `debug-oss` at step 2a, `debug-lua` after 9a.
+* **What F0 changed** besides the bug fixes: C++23 (bit-identical numerical baseline), CMake 3.27 and the warning
+  options, `_GLIBCXX_ASSERTIONS` in every build type (step 4a), the serialization guards gone (step 7), the
+  skeleton's last SWIG-era rules copied (step 10), the OSS variant (step 2a), ReleaseFast deleted (2026-12-09).
+* **Coverage** (FT9, 2026-12-08): hand-written C++ 92.3% by the C++ tests alone, the python package 82.6%. Not
+  measured since: there is no F0-end baseline yet (F1, "Before starting").
+* **The bug list has 218 rows** (counted 2026-12-12 from the table): 170 fixed, 41 open, 2 closed (14, 97), 2
+  ruled as today's behaviour (87, 156), 2 partly fixed (32, 191) and 1 confirmed and owned by FD3 (29). Every
+  open row names its owner (an F1 step, FD, F5, FB or the maintainer). Every fix has a test that failed first and,
+  where a user could see it, a line in `RELEASE_NOTES_2.0.md` ("Changed results" included).
+* The maintainer's rulings of 2026-12-10 and 11 on the triage (`bug_triage_2026-12.md`) are carried out, except
+  bug 124's tolerance (question 47).
 
-**Next, in this order** (2026-12-07, after the sitting; the notes of the review and the sitting were committed
-that day at the maintainer's word; the order of (2) is this session's, told to the maintainer with the handoff): (1) **bug 15 first** (FT, "From the 2026-12-07
-review"): the macro becomes a checking function and every test site that newly fails is looked at, before any
-new test is written on it; (2) **the probes of the new bugs that may block later work**, first **bug 23: whether
-the `.bin.gz` fixtures can still be regenerated** (F0 step 6a, brought forward: F1 step 2b, Phase FD and FT5's
-end-to-end test depend on it), then the "probe first" rows (F0 step 8b: the stale optical-depth cache, bugs
-27, 29, 31), which decide whether a fix is needed before FT writes tests on that code; (3) FT3 to FT7, from the
-lists the sitting left (FT2: what is tested, what is not because it is deleted; DR10's trampoline list for
-FT3(e); the names refractor-muses reaches for FT6). The maintainer sends `james_mcduffie_list_2026-12-07.md`
-when he chooses; nothing waits for James McDuffie.
+**Next** (read from §4's order): the maintainer's review of F0 and his rulings on the questions (the triage's
+T1 to T28; the handoff's 29 to 55, and 56 on from this review and the sync of 2026-12-12, §13.11); the triage's
+accept and delete rows closed; the backports if wanted (T28, cheapest before F1 step 2b); then **Phase F1**,
+from its "Before starting" list (the phase-end checks F0 left, the rulings that block step 2b), through its
+steps; then review pass 1 and Phase FD, then F2.
+
+**The record of FT (2026-12-07 and 08), kept.** FT0 and FT1 were done on 2026-12-06 and **FT2 on 2026-12-07
+(the FT2 sitting):** one sitting with two tables, the triage table (`ft2_triage_table_2026-12-06.md`: test,
+delete, accept) and the design decisions (`architecture_review_2026-12-07.md` §4, DR1 to DR37: do, consider,
+leave), every row ruled in its last column; each row's claims were checked by sub-agents before its ruling (the
+progress log's 2026-12-07 entries have what each check found). The rulings are carried into the steps below (§0,
+FT3 to FT7, F0, F1 steps 2b, 2c and 14, Phase FD, F5 steps 5a, 7 and 8, §9). FT3 to FT8 ran on 2026-12-07 and 08,
+FT9 on 2026-12-08. At the sitting the bug list had 35 rows; FT's "next" list of that day (bug 15, bug 23's
+fixture check, the "probe first" bugs, FT3 to FT7) was done by 2026-12-08. FT1's coverage, for comparison: 67.4%
+of the hand-written C++ from the C++ tests alone, the python package 43.7% (`ft1_coverage_2026-12-06.md`).
 
 **The sitting, by round** (started 2026-12-07, ahead of bug 15, which it doesn't depend on; rulings in §0
 and in the tables' last columns):
@@ -157,22 +159,26 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | Telling James McDuffie what the sitting decided that touches his work (`clone()` going, his `GroundRossLi::clone` included; DR11, DR15, DR16, DR18, DR13, DR29; `rt_driver_compare`/`_scenario` deleted; DR37 not taken) and asking him six questions, each with the default taken if he has no view: `james_mcduffie_list_2026-12-07.md` | Maintainer; nothing waits for his answer |
 | ~~Bug 15 (the comparison macro)~~ | **Done 2026-12-07**: geocal's `matrix_close`; no test site newly failed (progress log) |
 | ~~Bug 23 (the `LidortRt` creator; whether the `.bin.gz` fixtures can be regenerated)~~ | **Done 2026-12-07**: fixed; seven of the eight configuration fixtures and `uv_atmosphere` regenerate and load in `test_all`. Found on the way: bugs 36 (the albedo initial guess, fixed) and 38 (`ConnorSolver`'s uninitialized `gamma`, fixed) |
-| **Bug 37: the fluorescence fixture can't be regenerated** (the creator's Python `SpectrumEffectNone` placeholder is serialized as a SWIG director, which C++ can't load; `None` in its place crashes the binding) | **Maintainer**: a C++ pass-through effect, or `None` made to work in the binding. Blocks only that fixture's regeneration (F1 step 2b, FD), not FT |
+| **Bug 37: the fluorescence fixture can't be regenerated** (the creator's Python `SpectrumEffectNone` placeholder is serialized as a SWIG director, which C++ can't load; `None` in its place crashes the binding) | ~~Maintainer~~ **Ruled 2026-12-08** (FT phase-end review): `None` made to work in the binding at F5 step 5 (DR32); until then the fixture script writes null pointers, as the committed fixture holds. **Not yet in the fixture writer** (handoff question 52): F1 "Before starting", before step 2b regenerates the fixtures |
 | ~~The "probe first" rows (the stale optical-depth cache of the review's §5, bugs 27, 29, 31)~~ | **Done 2026-12-07**: all four confirmed by probes (the cache is bug 39), each held by a strict `xfail` test; the fixes have the owners their rows name |
-| Bugs 10 to 12: are the long cases' expected values stale, or the code wrong? | F0 step 8a (triage D7: build the commit that made each expected file, bisect forward) |
-| Bugs 4, 5, 7, 8, 9, 13, 16 to 20, 22, 24 to 26, 31, 32, 34: open, each with its row | F0 step 9 (its table of owners; backport column per row; part of 32 at F5 step 5a) |
+| ~~Bugs 10 to 12: are the long cases' expected values stale, or the code wrong?~~ | **Done 2026-12-10** (F0 step 8a found the cause, step 9 fixed: the expected files predated `48356a2d`, regenerated; no code change) |
+| ~~Bugs 4, 5, 7, 8, 9, 13, 16 to 20, 22, 24 to 26, 31, 32, 34: open, each with its row~~ | **Done 2026-12-10** (F0 steps 9 and 9a): all fixed but 32, partly fixed; its rest (`copy.copy` and `copy.deepcopy` of `AutoDerivativeDouble`) is F5 step 5a with DR31 |
 | Bug 21 (seven wrong `clone()` bodies) | Closes as "code deleted" with DR1, F1 step 2b; not fixed before |
 | Bugs 28 (creators that set attributes C++ never sees), 33 (`None` crashes) | F5 steps 5a and 5 |
-| Bugs 27, 29, 30 | FD4 (with Q38's documentation) or F0 step 9; FD3 (DR24's second step) |
+| Bugs 27, 29, 30 | 27: FD4 (with Q38's documentation; left there by F0 step 9 on 2026-12-10); 29 and 30: FD3 (DR24's second step) |
 | ~~Bug 35 (three cases that check nothing), the never-built test files (A11, A12, B1)~~; ~~`string_vector_to_char_test.cc` in the OSS variant~~ | **Done 2026-12-08** (FT4); the OSS one is F0 step 2a, **done 2026-12-10** (`string_vector_to_char_test.cc` was already built everywhere since FT9 step 4a; the OSS suites run in `VARIANT=oss`) |
-| ~~**FT's phase-end review**~~ **Ruled 2026-12-08** (the note's last section; two JPL issues drafted in `issues_to_file_2026-12-08.md` for the maintainer to file; bug 86 on James's list; backport real fixes where cheap) (`ft_phase_end_2026-12-08.md`: bugs 37 and 87, `PCARt`'s Jacobian, the gas optical depth's d/dPs, two criteria met as measured, the relaxed print check, James's bug 86, the backport candidates, what FT left undone) | **Maintainer**, before F0 starts |
+| ~~**FT's phase-end review**~~ **Ruled 2026-12-08** (the note's last section; two JPL issues drafted in `issues_to_file_2026-12-08.md` for the maintainer to file; bug 86 on James's list; backport real fixes where cheap) (`ft_phase_end_2026-12-08.md`: bugs 37 and 87, `PCARt`'s Jacobian, the gas optical depth's d/dPs, two criteria met as measured, the relaxed print check, James's bug 86, the backport candidates, what FT left undone) | ~~Maintainer, before F0 starts~~ **Done 2026-12-08** |
 | **The old JPL issues** (`github_issues_open_2026-12-08.md`; reviewed in `github_issues_review_2026-12-08.md`; **the reviewer's nine recommendations accepted by the maintainer 2026-12-08**): to close now, on rifle: #47 (`number_stream()` stays: `FirstOrderRt`'s driver and `LRadRt` use it) and #9 (the Doppler object is needed for the solar distance). #59 and #33 go to James McDuffie's list. Steps that close one say so when done, with the check; F1 step 2b, FD1, FD4 carry the rulings. **F0 step 9 closes #130** (bug 86; `derivative_all_rt/vlidort_rt` to 0 expected failures). **FD1 adds a test for #63** (state vector shrinking between steps, a holder left unattached; bug 165) and partly answers #70 (`blocks()`). **F1 step 2b** removes the `Dispersion` alias (#10, closed without a rename unless FD8 takes it) and `IlsImpBase`'s `hdf_band_name` (#11 only partly). An `AbscoHdf` test with a NaN-padded Temperature grid (F0 step 9, or FT9 if cheap) closes #34 if it passes. Nine questions for the maintainer in the review | Maintainer (the questions); each step's session (the closing check) |
-| The bugs FT found (rows 40 to 124) | Their owners in the rows; F0 step 9's table to be extended from the list at the review |
+| ~~The bugs FT found (rows 40 to 124)~~; the bugs F0 found (125 to 218) | **Triaged 2026-12-10** (F0 step 9a, `bug_triage_2026-12.md`): each open row names its owner in the bug list's status column; the triage's accept and delete rows wait for the maintainer (handoff, queue item 2) |
 | The other suspicions of the review's §5 (eager handlers are DR24's first step; the rest) | FB's cheap steps after FT8, each as a probe |
 | The skeleton sample for the state mixin (DR25, Q36): framework's real virtual-base shape bound with nanobind, about a day | Before Phase FD (FD0) |
 | geocal's design groups (its `CODE_QUALITY_ANALYSIS_2.0.md` §10, groups 2 to 6) have no answer yet; its exception and keyword-name decisions (DR29, DR30 here are joint decisions) are with the maintainer for geocal | Read at the next sync (§13 table, the FD row) |
 | geocal's review of its own plan (geocal `48ffc157f`, 2026-12-07): §10 of its `code_quality_followup_lessons_for_framework.md` **was read** by the sub-agents of rounds 5 and 6 for the rows DR29, DR30 and DR36 (progress log, 2026-12-07). The rules-library defects it lists (`None` inside a list argument, a member returned by value reaching Python as a view, a writable view from a `const vector<shared_ptr>&` getter, an unbound trampoline override name, an `int*`/`double*` output buffer bound directly, a Blitz member shared between copies) are not checked in framework's copy | F5 step 0's rehearsal (its list); the rest at the next sync (§13) |
-| `pixi-env-release`, `-asan`, `-coverage`, `-multiview` are still on the python 3.13 lock | Recreated when next used (`make recreate-env BUILD_TYPE=... VARIANT=...`) |
+| ~~`pixi-env-release`, `-asan`, `-coverage`, `-multiview` are still on the python 3.13 lock~~ The environments against their locks (checked 2026-12-12, package lists of each `pixi-env-*/pixi.lock` against `env/*/pixi.lock`): `debug`, `release`, `debug-asan`, `-minimums`, `-lua`, `-clang16` and `-oss` are at the lock; **`debug-coverage` and `debug-multiview` are not** (the RT package builds before 2026-12-09); the four measurement builds `release-{base,assert,hardened,hardrest}` (F0 step 4a) are stale too | coverage and multiview: brought to the lock (`make -C env update-env BUILD_TYPE=Debug VARIANT=...`) by F1's "Before starting" before their phase-end runs (handoff question 54); the four measurement builds: the maintainer (question 46: delete) |
+| The phase-end checks F0 didn't make on its final tree: clang (last at step 5), ASan (before bugs 189 (e), 215, 217 and 55's changes), and minimums, multiview, newest and coverage (not since before step 9, so no F0-end coverage baseline) | F1, "Before starting" (first item); heavy, so each when the machine is free (a geocal session is live, 2026-12-12) |
+| F0 step 6's "count the coverage of the corpus by member type": no record of it (the `member/` archives cover the Blitz element types, ranks and storage orders, `optional`, strings and vectors, but nobody counted the serialized members by type) | F3, "Before starting" (where geocal found its gaps) |
+| F0 step 6's XML copies of the configuration fixtures: 78 MB, outside the repository (`../framework-build/golden_fixture_xml_2026-12-09/`) | Maintainer (handoff question 44): commit, keep outside, or drop |
+| `BUILD_THIRDPARTY_RT=no` (F0 step 2): back to the conda RT packages once they are rebuilt from `develop_2_0`; no step owns it | Maintainer (handoff question 45); proposed owner: F1 step 9 (CMake), with the supplement's package rebuild |
 | The supplement's `build_conda*.txt` and `muses-env` are no longer framework's development path; the supplement still builds framework that way for MUSES (`BUILD_FRAMEWORK=yes`) | Nothing to do now; F0 step 2 says what changes there |
 | A `jpl_master` push from the maintainer | Merged into `develop_2_0` as its own step when it comes (§1) |
 
@@ -1085,7 +1091,9 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
 
 ### Phase F0: baseline and safety net
 
-1. **Maintenance branch and housekeeping that waits for nothing.**
+1. **Maintenance branch and housekeeping that waits for nothing.** **Done 2026-12-08** (progress log "F0 starts"):
+   `REFRACTOR_MAJOR_VERSION` 2.0.0, the README says which branch serves what, `maintain_1.12` exists (cut 2026-11-22);
+   the `.db` uses listed; the `DOWNSTREAM_PAT` rotation not needed (the maintainer, 2026-12-08: JPL's CI tokens expire).
    * Versions and branches (§0). Cut **`maintain_1.12`** from `master` at the `v1.12.0` tag; it keeps 1.12.0
      (bug fix releases 1.12.x). On **`develop_2_0`** set `REFRACTOR_MAJOR_VERSION` to `2.0.0` in
      `CMakeLists.txt`, already the single source of the version on `master` (both `setup.py` files read it; the
@@ -1099,7 +1107,11 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      uses (`python/test/swig_shelve_test.py` is the only one found so far). **Not needed any more (2026-12-07,
      DR36):** the sqlite shelf is dropped with no deprecation release, in F5 step 8; only the list of uses is
      made here.
-2. **Environment.** (The package additions and the VLIDORT fix are done before FT, see FT0.) framework's own
+2. **Environment.** **Done 2026-12-08** (progress log "F0 starts", step 2): the canary `env/newest`, the Lua check
+   `VARIANT=lua` (`env/lua`), `thirdparty/README.md`, a clean build in an empty directory; both checks joined
+   `ci_local.sh` in step 5. Left: `BUILD_THIRDPARTY_RT=no` once the RT packages are rebuilt from `develop_2_0`
+   (with it the `BUILD_*` flags out of the supplement's `build_conda*.txt`): no step owns it yet ("Current state";
+   handoff question 45). (The package additions and the VLIDORT fix are done before FT, see FT0.) framework's own
    environment, `env/linux` (§0, 2026-11-24), is where packages are added: `nanobind` in F5 (no `mdspan`
    package: `std::mdspan`, §7), `fparser` in F1, `scikit-build-core` in F5 step 6a. Keep SWIG and doxygen until
    F5. The supplement's `refractor-development-tools` recipe and lock change only where the conda
@@ -1241,7 +1253,10 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      `cppinitwrapper` call where refractor-muses makes two (MUSESCI-1240); gas names padded differently.
    The OSS code is then compiled at least once per phase that touches it (§4, "the configurations nobody
    builds").
-3. **C++23.** `CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_EXTENSIONS OFF`.
+3. **C++23.** `CMAKE_CXX_STANDARD 23`, `CMAKE_CXX_EXTENSIONS OFF`. **Done 2026-12-09** (progress log "F0 starts", step 3):
+   the numerical baseline bit-identical before and after, `output_hdf_iteration.cc` and `AutoDerivative`'s `operator>`
+   fixed, the Lua build's `noexcept` helpers, `boost::regex` gone (five files, `serialize_function.cc` included),
+   `IfstreamCs` with a line filter, the import-order test; ReleaseFast deleted.
    * **First, before the switch:** record step 8's numerical baseline (radiances and Jacobians of each
      configuration fixture) in the Release build, so there is a "before" to compare (**done 2026-12-09**; `ReleaseFast` was deleted the same day, the maintainer: "an unmaintained experiment", see the progress log).
    * Fix `output_hdf_iteration.cc:52` (the one file that fails). Then a full build including the SWIG
@@ -1422,7 +1437,10 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
 
    No archives from MUSES runs: none need to be kept (§0).
 6a. **The fixture check (bug 23; added 2026-12-07, the FT2 sitting). Brought forward: done right after bug 15,
-   before FT3**, since F1 step 2b, every Phase FD step that changes a serialized layout, FT5's end-to-end test and
+   before FT3.** **Done 2026-12-07** (progress log "bug 15 and the fixture check"): the `LidortRt` creator fixed;
+   seven of the eight configuration fixtures and `uv_atmosphere` regenerate and load; the eighth is bug 37.
+   Since then the writer has drifted from the committed fixtures (handoff question 52, F1 "Before starting").
+   It was brought forward since F1 step 2b, every Phase FD step that changes a serialized layout, FT5's end-to-end test and
    F5 step 9 all depend on regenerating the eight `.bin.gz` fixtures. Found at the sitting: the `LidortRt`
    creator can't build its object (`factory/creator/rt.py:161` passes `lidort_pars.maxmoments_input`, a method,
    where an integer is wanted), and `test/unit/config/example_base_config.py:375` uses `LsiRt`, whose creator
@@ -1469,7 +1487,9 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    its own build directory and environment (`AGENTS.md`: one heavy job at a time). Bug 24
    (`SolarAbsorptionGfitFile`'s expected values, 1e-3 against 1e-4) is settled the same way.
 8b. **Probes of the suspected bugs** (added 2026-12-07; brought forward with step 6a, before FT3, since a
-   confirmed one changes what FT tests on that code). Each a small program in `script/bug_hunt/`, run once;
+   confirmed one changes what FT tests on that code). **Done 2026-12-07** (progress log "the 'probe first' bugs"):
+   all four confirmed (the cache is bug 39), each held by a strict `xfail` until its fix (39 and 31 fixed in step 9;
+   27 FD4; 29 FD3). Each a small program in `script/bug_hunt/`, run once;
    a confirmed one gets a bug-list row (or its row is updated) and its fix the owner below:
    * **the stale optical-depth caches first** (the review's §5, confirmed by reading at the sitting's DR15
      check, not reproduced): `AtmosphereStandard::optical_depth_wrt_rt` returns a `total_od_cache` hit
@@ -1580,7 +1600,10 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    | 34 (`spectrum_effect_none.py:17` defines `name()`) | This step (DR33): rename to `_v_name`, with a test |
    | 35 (cases that check nothing) | FT ("A test asserts something") |
    | The stale optical-depth caches (not a row yet) | Step 8b probes; a row and its fix here if confirmed |
-9a. **Triage what is left** *Table done 2026-12-10* (`claude_notes/bug_triage_2026-12.md`; the fix-now rows and the maintainer's rulings follow). (added 2026-11-12 from geocal's "Before Phase 2" step). When step 9 ends, a table
+9a. **Triage what is left** *Table done 2026-12-10* (`claude_notes/bug_triage_2026-12.md`). **The fix-now rows done
+    2026-12-10, the maintainer's rulings carried out 2026-12-10 and 11** (progress log "F0 step 9a, the fix-now rows",
+    "F0 ends, rulings 4 to 8", "rulings 1 and 7", "bugs 215, 189 (e) and 124"), **except bug 124's tolerance**
+    (handoff question 47). The accept, delete and maintainer rows wait for the F0 review (T1 to T28). (added 2026-11-12 from geocal's "Before Phase 2" step). When step 9 ends, a table
     with one row per bug still recorded, and a proposed outcome for the maintainer: fix now; fix with the
     phase that rewrites that code (name it, and keep the `xfail` as the reminder); accept (document the limit
     in the class comment and turn the `xfail` into a test of the documented behavior); or delete the code.
@@ -1612,9 +1635,39 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
 
 **From the 2026-11-24 sync:** the §13.6 rows marked F1 apply to this phase.
 
-1. **Lua stays, compile only** (§0, §15.6). What F1 does for it: make `vlidort_rt.cc` compile with Lua on (the
-   one file that doesn't), by fixing its registration if that is quick and by commenting the constructor out of
-   the registration with a dated note if not; keep the `REGISTER_LUA` blocks through clang-format (check the
+**Before starting** (§4; written at F0's phase-end plan review, 2026-12-12). In this order:
+
+1. **The phase-end checks F0 left undone**, each on the tree after the last ruling, as F1's baseline (§4, "How
+   each phase runs"): the clang build (`ci_local.sh clang16`; last at F0 step 5) and the ASan build (`ci_local.sh
+   asan`, `-j 6`, about four hours; last before the changes of bugs 55, 189 (e), 215 and 217); `minimums`,
+   `multiview`, `newest` and `coverage`, none run since before F0 step 9 (coverage and multiview first brought to
+   the lock, handoff question 54), so **the F0-end coverage baseline** comes from this run. All are heavy: one at a
+   time, when the machine is free (a geocal session was live on frenchpeas on 2026-12-12).
+2. **The maintainer's rulings that block step 2b:**
+   * question 52: the configuration fixture writer must reproduce the committed `configuration_fixture/*.bin.gz`
+     (as XML, step 6's test) before steps 2b and 2c regenerate them; bug 37's ruling (null pointers until F5) is
+     not in the writer yet;
+   * T28, the backports to `maintain_1.12`: cheapest before step 2b and Phase FD reshape the classes (F0 step 9a);
+   * the triage's accept and delete rows closed (`bug_triage_2026-12.md`);
+   * questions 39 (the TES expected files: delete, or `Heritage`) and 41 (`GlobalFixture::oss_run_dir()` and
+     `OSS_DIR`), which change step 2b's and 2c's lists.
+   Already settled, nothing to ask: question 49 (`RadiantDriver`) by FT2's B2, deleted in step 2b; question 50's
+   `HdfConstant` part by B9, deleted in step 2b (`AtmosphereLegacy` goes at the end of FD; `PCAEigenSolver` and the
+   `Output` templates are still open).
+3. **Rulings that block later steps** (not step 2b): questions 31 (bug 203), 32 (bug 96's message) and 35
+   (`Lidort_Pars`' destructor) before step 2a's templates; 33, 34 and 36 (the clang build's lint source, its
+   override and overloaded-virtual places, the SWIG false positives) for steps 3 and 5; 43 (`_FORTIFY_SOURCE`)
+   and 45 (the option table) for step 9.
+4. **Tools F1 adds to `env/linux`**, under `AGENTS.md`'s rule for packages (`pixi list` before and after):
+   `fparser` for step 2a (with `jinja2`, in the lock today only as another package's dependency: named in the
+   manifest); `mkinit` and `ubelt` (`[pypi-dependencies]`) for step 14.
+5. **`check_all.sh`'s format step is a placeholder** (`script/check_all.sh:274`, it fails once a `.clang-format`
+   appears): step 4 makes it a real step (`format-check`) in the same commit that adds the file.
+
+1. **Lua stays, compile only** (§0, §15.6). **`vlidort_rt.cc` already compiles with Lua on** (checked 2026-12-12:
+   its registration uses a `vlidort_rt_create` function with the default `nstokes`, the maintainer's `d0224607` of
+   2026-11-12; the Lua build of F0 step 2 compiled the whole library, progress log "F0 starts"), so what is left
+   for F1 is: keep the `REGISTER_LUA` blocks through clang-format (check the
    macro blocks format sensibly, or fence them with `// clang-format off`). `LuaCallback`, `LuaState` and
    `LuabindObject` leave the Python bindings in F5. The vendored Lua and luabind tarballs are
    left in place (§0: `thirdparty/` stays).
@@ -4737,6 +4790,20 @@ and was read later that day for one question, where `clone()` came from: the rev
 | 2026-12-07 | The first design item ruled on: `clone()` | The maintainer asked whether the component `clone()` has any consumer left and whether it should go; checked again by the lead (the review's §3.2a: its consumer, OCO's `RegisterOutput` classes, left in 2019). **Decided: removed in 2.0**, the value types' `clone()` kept. §0 (new row), "Current state", FT (no test of `clone()`), F1 step 2b (the order of the work, and the `pstart` trap in the replacement), FB item 3, §6.9, §9, §12; the bug list's row 21. The other 36 design items are still proposals |
 | 2026-12-07 | The FT2 sitting, round 1 (how the work is organized) | Q35: Phase FD after review pass 1 and before F2, with a review at its end. Q33: Phase FR confirmed, its readers also reading refractor-muses' usage. Q32: return values at scope (b), every public function whose non-const arguments are results. Q25: the old `rt_interface_generation` repository is kept and maintained until 2.0 is merged to `master`, then gets a last commit pointing to framework, outside this plan. Header, "Current state" (the sitting's rounds, a row, a reminder), §0, F1 step 2a, Phase FD, F5 step 12, Phase FR, end of §5 (the reminder), §12 |
 | 2026-12-07 | The FT2 sitting's rulings carried into the steps (after round 7) | Every ruling of the two tables' last columns (DR1 to DR37; the triage rows, with section H's corrections) and of the progress log's bug list (rows 4 to 35) put into the step that carries it out; nothing ruled was changed and nothing unruled added. Header and "Current state" (the sitting done; next: bug 15, the fixture check, the probes, FT3 to FT7; the open table with owners for bugs 23 to 35); §0 (seven rows: what is deleted, what is kept and why, the working rule "kept means built, working and tested", interfaces, state vector, the Python surface, James McDuffie; the `Heritage` row's members); §3.3 (two rows); FT2 (held, what it left), FT3(a), (e), (f), FT4, FT5, FT6, FT7 (the tests the rulings call for); F0 steps 1, 2a (the OSS variant, new), 6a (the fixture check, new), 8a (the three long tests, new), 8b (the probes, new), 9 (DR27's index check in the binding; a table of owners for every open bug); F1 steps 2, 2b (the list of what was ruled deleted, with conditions; the fixtures regenerated once), 2c (the complete member list), 6, 9 (the test problems stay), 12, 12a to 12c (new: the HDF5 diff driver, the solar tables program, `run_rf_config.py`), 14 (DR34's specification, the whole `mkinit` mechanism); review pass 1; Phase FD (every step rewritten to its ruling, FD6 struck); F5 steps 0, 4, 5, 5a (rewritten to the rulings), 6, 7, 8, 12; F6; F7 (`mkinit` rerun only; the GMAO item moved to F1 step 2b); FB's waiting probes; "After the framework work"; §6.3, §6.4, §6.9; §9 (the design rows to the rulings, new rows); §10 (three rows new, two updated); §12 (Q34, Q41, Q5 answered). Disagreements found between the sources are listed in the session's report, not resolved here unless a last column settles them |
+| 2026-12-08 | Phase FT done; its phase-end review ruled; FT9 added | FT stopped for review (`ft_phase_end_2026-12-08.md`), ruled the same day (bug 37 to F5, DR32; two JPL issues; bug 86 to James's list; backports where cheap). **FT9, change-detection coverage** (the maintainer's extension): C++ 92.3% by the C++ tests alone, python 82.6%. Header, "Current state", FT |
+| 2026-12-08 | The old JPL issues | Reviewed against the plan, the reviewer's nine recommendations accepted: F0 step 9 closes #130, FD1 tests #63, F1 step 2b closes #10 and #11 (all of `hdf_band_name`), FD4 passes `Skip_jacobian`; §17 (rifle keeps the issues current). "Current state", F1 step 2b, FD1, FD4, §17 |
+| 2026-12-08 | Standard directory names | F1 step 12c (new): `python/test` → `python/tests`, `support/` deleted; the other names kept, with reasons |
+| 2026-12-09 | ReleaseFast deleted | The maintainer: "an unmaintained experiment". It hung 12 RT suites for 11 hours and was no faster than Release (F0 step 3). The RT libraries are built at the normal flags whatever the build type. `RELEASE_NOTES_2.0.md`; F0 step 3; `AGENTS.md` |
+| 2026-12-09 | Hardening decided (§0, Q27) | Measured in F0 step 4a: `_GLIBCXX_ASSERTIONS` in every build type (cache option `REFRACTOR_GLIBCXX_ASSERTIONS`, on), `-fhardened` not taken (+0.7 to +1.6%); `_FORTIFY_SOURCE=2` in Release left for the maintainer (handoff question 43). §0, F0 step 4a |
+| 2026-12-09 | Golden archives binary | The maintainer: "rework it as binary" (size): `.bin.gz` in LFS, compared byte for byte, XML only on a difference; the fixtures' XML copies outside the repository (question 44). F0 step 6 |
+| 2026-12-09 | Working practices from F0 | Watch long jobs against an estimate (`script/watch_jobs.py`, the maintainer); keep frenchpeas' load near 12 (`ninja -j 11`, ctest 11); ctest limits (one hour per C++ suite, four hours python). `AGENTS.md` |
+| 2026-12-10 | The clang configuration (F0 step 5) | `env/clang16` and `VARIANT=clang16`, by hand in `ci_local.sh` (as asan and coverage); no wrapper script; the Blitz forwarding header written by `CMakeLists.txt`; lint stays on the gcc build's converted compile commands. Questions 33 to 37 |
+| 2026-12-10 | The OSS variant (F0 step 2a) | `REFRACTOR_OSS`, `env/oss`, `VARIANT=oss` in `ci_local.sh`'s default set; tests against refractor-muses' output in place of the TES cases. Questions 38 to 42 |
+| 2026-12-10 | Memory on frenchpeas | pytest at most `-n 4` by hand (2 to 3.6 GB a process); the asan configuration at 6 jobs (`ninja -j 6`, ctest 6). `AGENTS.md` |
+| 2026-12-10 | After the framework work | Update refractor-muses' Se TODO in `cost_function.py` (the maintainer; bug 113). End of §5 |
+| 2026-12-11 | Sanitizer limits | A suite's limit is four hours with sanitizers (one hour elsewhere); the golden suites run with fast unwinding under ASan (`40c73cd7`). F0's sanitizer run, `ci_local.sh` |
+| 2026-12-11 | F0 ends | Every step done but step 8's tag and kept build (before F4) and bug 124's tolerance; the rulings of 2026-12-10 and 11 carried out; handoff `f0_handoff_2026-12-10.md` with questions 29 to 55 |
+| 2026-12-12 | F0's phase-end plan review (§4) | Header and "Current state" rewritten for the end of F0; the open table's owners (bug 37 ruled, 10 to 12 and F0 step 9's rows done, the environments against their locks, new rows for the phase-end checks, the corpus count, the XML copies and `BUILD_THIRDPARTY_RT=no`); status lines for F0 steps 1, 2, 3, 6a, 8b, 9a; F1 step 1 (`vlidort_rt.cc` already compiles with Lua); F1's "Before starting" (new); this table's F0 rows. Memory index read (§1 rule 10) |
 
 ## 15. Lua: what keeping it costs
 
