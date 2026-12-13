@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Watch this user's build and test processes for ones that may be hung.
+"""Watch this user's build and test processes, and the machine's load and memory.
 
 A process is reported when it has run longer than the estimate for its kind
 (below), or when its CPU time hasn't moved for --idle minutes (waiting on
-something that never comes). Reported doesn't mean killed: the session that
-started the job looks at it (what it is, whether its output still moves) and
-decides. Each process is reported once (the state file remembers it).
+something that never comes). The machine is reported when its 5-minute load
+average is above --max-load, when available memory is below --min-avail GB, or
+when swap use has grown by more than --swap-growth GB since the watcher
+started, with the top processes of every user (another project's session may
+share the machine). Reported doesn't mean killed: the session that started the
+job looks at it (what it is, whether its output still moves) and decides. Each
+process is reported once (the state file remembers it); the load and memory
+reports are repeated at most every --machine-repeat minutes.
 
-  watch_jobs.py [--state FILE] [--interval S] [--idle MIN] [--once]
+  watch_jobs.py [--state FILE] [--interval S] [--idle MIN] [--max-load L]
+                [--min-avail GB] [--swap-growth GB] [--machine-repeat MIN] [--once]
 
 It runs until something new is reported, prints it and exits, so it can be a
 background command whose completion is the notification; start it again after
@@ -16,6 +22,10 @@ looking. --once checks one time and exits 0 whether or not it found anything.
 Lesson from geocal (2026-12) and framework's F0 (2026-12-09: twelve
 LIDORT/VLIDORT suites spun for 11 hours in a ReleaseFast build before anyone
 looked): a long job is watched against an estimate, not only waited for.
+The load and memory checks were added by geocal to its copy (2026-12-11) and
+taken back here (2026-12-12): frenchpeas (12 threads, 31 GB) is sluggish above
+a load of about 14, and pytest -n 11 once stalled it for 15 minutes in swap.
+Give each coordinating session its own --state.
 """
 import argparse
 import json
@@ -36,15 +46,21 @@ KINDS = [
     ("pytest", r"pytest|python3?(\.\d+)?", r"(^|[ /])pytest\b|-m pytest", 60),
     ("ctest", r"ctest", None, 120),
     ("ninja", r"ninja", None, 60),
-    ("compiler", r"cc1plus|cc1|f951", None, 15),
+    ("compiler", r"cc1plus|cc1|f951|clang(\+\+)?(-\d+)?", None, 15),
+    ("linker", r"ld|ld\.gold|ld\.lld|collect2", None, 15),
     ("swig", r"swig", None, 15),
     ("cmake", r"cmake", None, 20),
     ("pixi install", r"pixi", r"\b(install|update)\b", 30),
+    # The scripts, by name (bash runs them): a --clean check_all.sh of two
+    # builds takes about two hours, ci_local.sh asan about four.
+    ("check_all.sh", r"bash|sh", r"check_all\.sh", 240),
+    ("ci_local.sh", r"bash|sh", r"ci_local\.sh", 480),
+    ("test_build.sh", r"bash|sh", r"test_build\.sh", 180),
 ]
 
 
 # These wait on a child that does the work: idle is normal for them.
-WRAPPERS = {"ctest", "ninja", "cmake", "pixi install"}
+WRAPPERS = {"ctest", "ninja", "cmake", "pixi install", "check_all.sh", "ci_local.sh", "test_build.sh"}
 
 
 def processes():
@@ -69,11 +85,31 @@ def start_ticks(pid):
 def kind_of(args):
     if "watch_jobs.py" in args:
         return None
-    prog = os.path.basename(args.split()[0])
+    words = args.split()
+    prog = os.path.basename(words[0])
+    # For a shell, look at its arguments only (the script's name), so that a
+    # shell whose command line merely mentions a script isn't taken for it.
+    target = " ".join(words[1:]) if prog in ("bash", "sh") else args
     for name, exe, pat, est in KINDS:
-        if re.fullmatch(exe, prog) and (pat is None or re.search(pat, args)):
+        if re.fullmatch(exe, prog) and (pat is None or re.search(pat, target)):
             return name, est
     return None
+
+
+def meminfo():
+    """Available memory and swap used, in GB."""
+    v = {}
+    with open("/proc/meminfo") as f:
+        for line in f:
+            key, val = line.split(":", 1)
+            v[key] = int(val.split()[0]) / 1024 / 1024
+    return v["MemAvailable"], v["SwapTotal"] - v["SwapFree"]
+
+
+def top_processes(n=5):
+    out = subprocess.run(["ps", "-e", "-o", "pid=,pcpu=,rss=,user=,args=", "--sort=-pcpu"],
+                         capture_output=True, text=True).stdout.splitlines()[:n]
+    return ["    " + line.strip()[:160] for line in out]
 
 
 def main():
@@ -82,13 +118,21 @@ def main():
     p.add_argument("--state", default=os.path.expanduser("~/.cache/watch_jobs_state.json"))
     p.add_argument("--interval", type=int, default=60)
     p.add_argument("--idle", type=float, default=15, help="minutes without CPU time")
+    p.add_argument("--max-load", type=float, default=15.0, help="5-minute load average")
+    p.add_argument("--min-avail", type=float, default=3.0, help="GB of available memory")
+    p.add_argument("--swap-growth", type=float, default=2.0, help="GB of swap growth")
+    p.add_argument("--machine-repeat", type=float, default=30,
+                   help="minutes between machine reports")
     p.add_argument("--once", action="store_true")
     a = p.parse_args()
     try:
-        reported = set(json.load(open(a.state)))
-    except (OSError, ValueError):
-        reported = set()
-    last_cpu = {}  # pid -> (cpu seconds, time it last changed)
+        state = json.load(open(a.state))
+        reported = set(state.get("reported", []))
+        last_machine = float(state.get("last_machine", 0))
+    except (OSError, ValueError, AttributeError):  # AttributeError: the old list form
+        reported, last_machine = set(), 0.0
+    swap_start = meminfo()[1]
+    last_cpu = {}  # key -> (cpu seconds, time it last changed)
     while True:
         now = time.time()
         found = []
@@ -114,8 +158,21 @@ def main():
                 found.append(f"{name} pid {pid} ({why}; cpu {cpu / 60:.0f} min, state {stat}): "
                              f"{args[:200]}")
         reported &= live
+        load5 = os.getloadavg()[1]
+        avail, swap = meminfo()
+        machine = []
+        if load5 > a.max_load:
+            machine.append(f"load average (5 min) {load5:.1f} > {a.max_load}")
+        if avail < a.min_avail:
+            machine.append(f"available memory {avail:.1f} GB < {a.min_avail} GB")
+        if swap - swap_start > a.swap_growth:
+            machine.append(f"swap grew {swap - swap_start:.1f} GB (now {swap:.1f} GB)")
+        if machine and (now - last_machine) / 60 > a.machine_repeat:
+            last_machine = now
+            found.append("machine: " + "; ".join(machine) + "; top processes:")
+            found.extend(top_processes())
         os.makedirs(os.path.dirname(a.state), exist_ok=True)
-        json.dump(sorted(reported), open(a.state, "w"))
+        json.dump({"reported": sorted(reported), "last_machine": last_machine}, open(a.state, "w"))
         for f in found:
             print(f, flush=True)
         if found or a.once:
