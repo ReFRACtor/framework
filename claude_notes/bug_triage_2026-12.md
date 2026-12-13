@@ -228,6 +228,10 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     `SWIG_HAVE_BOOST_SERIALIZATION` definitions stay until F1's CMake targets step.
 28. **Backports** (plan 9a: handed over now): 93 rows are "candidate" and 34 "yes" in the bug list's backport
     column; which go to `maintain_1.12`, and when (the plan: cheapest before F1 step 2b and FD)?
+    **Ruled 2026-12-13: one batch before F1 step 2b**: the 34 "yes" rows and the "candidate" rows under the
+    default (crashes, errors, leaks); the candidates that change a result for valid input listed for the
+    maintainer to name one by one. Each a C++14 rewrite whose test fails first on the unfixed 1.12 library, on
+    top of today's `maintain_1.12`; the batch reviewed on that branch. Heavy: waits for a free machine.
 
 Not a question, an action: bug 175's fix is to be run in the `debug-lua` build (`lua_test.py::test_callback`), with
 row 176.
