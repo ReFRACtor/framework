@@ -3661,6 +3661,11 @@ from its source repository rather than the copy installed in `muses-env` that th
   dependency once framework ships stubs (DR35); **move off the deprecated `setup_grid()` calls and the
   `observer_claimed_size` setter** before the release after 2.0 removes them (DR13, DR21: `attach(obs,
   start)` in place of the counter dance, the five `update_state(state)` lines gone).
+* **`ParamError`'s base in refractor-muses' stub** (2026-12-13, handoff question 55): the hand-maintained
+  `stubs/refractor-framework-type-stubs/refractor-stubs/framework/factory/param.pyi` says
+  `ParamError(BaseException)`; framework's is `Exception` since bug 202 (`74aa1a13`). Change the line when
+  refractor-muses moves to a framework with the fix (2.0, or a 1.12.x if the T28 batch takes bug 202), unless
+  the stub package is deleted for framework's own stubs by then (DR35, above).
 * **OSS TROPOMI skips the spectrum effects** (2026-12-13, triage T25): with `use_oss=True`,
   `rf.director.OSSForwardModel.radiance` doesn't call `apply_spectrum_corrections` (commented out, with a TODO),
   so Raman (on by default) and any other spectrum effect is not applied. Unfinished work of Sebastian Val's, not a
