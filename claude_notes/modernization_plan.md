@@ -3652,6 +3652,12 @@ from its source repository rather than the copy installed in `muses-env` that th
   dependency once framework ships stubs (DR35); **move off the deprecated `setup_grid()` calls and the
   `observer_claimed_size` setter** before the release after 2.0 removes them (DR13, DR21: `attach(obs,
   start)` in place of the counter dance, the five `update_state(state)` lines gone).
+* **OSS TROPOMI skips the spectrum effects** (2026-12-13, triage T25): with `use_oss=True`,
+  `rf.director.OSSForwardModel.radiance` doesn't call `apply_spectrum_corrections` (commented out, with a TODO),
+  so Raman (on by default) and any other spectrum effect is not applied. Unfinished work of Sebastian Val's, not a
+  framework fix; tell whoever runs OSS TROPOMI. If the call is restored, bug 22's fix (the grid functions
+  virtual, `f9cb835c`) starts to matter there: compare a `use_oss=True` run
+  (`tropomi_fm_object_creator_test.py::test_fm_run`) before and after.
 * **Update the Se TODO in `cost_function.py`** (the maintainer, 2026-12-10; bug 113): the docstring TODO of
   `get_state`/`set_state` (`python/refractor/muses/cost_function.py:161-170` on 2026-12-10) says Se is left
   empty after `set_state`. Framework fixed that in `dc132dbf` (`measurement_eval` fills Se from the

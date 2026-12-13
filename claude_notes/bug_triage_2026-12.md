@@ -265,6 +265,11 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     subclass's type, if ever wanted, comes with F5's pickling-based copy).
 25. **Bug 22** (batch 5): `OSSForwardModelSpectralGrid.high_resolution_grid` now reaches C++ callers; check
     refractor-muses' tropomi results are unchanged at its next run.
+    **Closed 2026-12-13 by reading** (the maintainer agreed): with `use_oss=True` TROPOMI's results can't change.
+    `OSSForwardModel.radiance` (Python) replaces `StandardForwardModel::radiance`, and the one route that would hand
+    the OSS grid to C++ (`apply_spectrum_corrections`, the spectrum effects) is commented out of it. A real
+    comparison waits for refractor-muses on 2.0 (plan, "look at refractor-muses"). F1: the debugging `print`s of
+    the OSS classes deleted ("OSS python full constr", "OSS setup_grid", "OSS spectral grid python").
 26. **Batch 5, the director warnings left** (`SpectrumEffectImpBase`, `RadiativeTransferImpBase`,
     `CacheInvalidatedObserver`): declare the two-argument `print` in `%sub_state_virtual_func` now, or leave to F5?
 27. **Step 10's settled choices**, to overrule if wanted: the new `doxy2swig.py` at F5; no `std::formatter` in
