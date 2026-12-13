@@ -3546,6 +3546,9 @@ its fix phase; the review then found about 60 items its phases had missed, one o
    the design questions were asked on 2026-12-07 and again at review pass 1, so what FR finds should be what
    those missed, and a design finding at FR that needs an API change after the bindings are written is a
    2.1 item unless the maintainer says otherwise.
+   **The OSS reference against refractor-muses' current source** (the maintainer, 2026-12-13, F0 handoff question
+   42): rerun `script/make_oss_reference.py` in a `muses-env` with refractor-muses' source first on the path and
+   compare with the committed `oss_airs_reference.h5`; a difference means the two OSS wrappers drifted apart.
 2. **A decision per item with the maintainer, in one sitting**: fix now, before release, lower priority, or
    leave and say why. The decisions, not the findings, are what later sessions need.
 3. **The fixes**, one sub-agent per group with a written brief (what to read, the scope, what not to touch,

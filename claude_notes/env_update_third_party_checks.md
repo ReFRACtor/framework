@@ -34,3 +34,9 @@ the radiative transfer codes built from source: a threaded BLAS or OpenMP reachi
 changed HDF5 defaults, and numeric changes from a new compiler or library. The two env comparison here is of
 retrieval and radiative transfer outputs, compared numerically. It belongs in framework's bug finding phase (the
 maintainer asked on 2026-11-19 for one modeled on geocal's Phase 10).
+
+**The OSS reference** (the maintainer, 2026-12-13, F0 handoff question 42): when `muses-oss` changes version,
+rerun `script/make_oss_reference.py` in a supplement `muses-env` with that version (its header says how) and
+explain any difference from the committed `test/unit/data/expected/oss_interface/oss_airs_reference.h5` before
+taking the new one. Both sides call the same `liboss`; the test checks framework's wrapper against
+refractor-muses' `MusesOssHandle`.
