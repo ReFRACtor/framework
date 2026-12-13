@@ -261,6 +261,8 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     that step); SWIG keeps refusing until then.
 24. **Bugs 18/32** (batch 5): `copy()` of the spectral types returns the C++ class (the old Python one kept a
     Python subclass; none exists). Acceptable?
+    **Ruled 2026-12-13: accepted** (no Python subclass of the four in framework or refractor-muses' source; keeping a
+    subclass's type, if ever wanted, comes with F5's pickling-based copy).
 25. **Bug 22** (batch 5): `OSSForwardModelSpectralGrid.high_resolution_grid` now reaches C++ callers; check
     refractor-muses' tropomi results are unchanged at its next run.
 26. **Batch 5, the director warnings left** (`SpectrumEffectImpBase`, `RadiativeTransferImpBase`,
