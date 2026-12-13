@@ -215,6 +215,9 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     **Ruled 2026-12-13: agreed** (throwing is the fix; a rebuild would leave holders of the first `AerosolOptical`
     stale).
 14. **Bug 157** (batch 4a): accept the 5e-4 surface pressure mismatch as the derivative of the exact integral?
+    **Ruled 2026-12-13: accepted.** The wider tolerance on that column stays, with the reason and the probe named in
+    `derivative_all`'s comment, and a note by `AbsorberAbsco::tau_gas_der` (the exact integral's derivative, not the
+    quadrature's). Row 157 closes as accepted.
 15. **Bug 27** (batch 4a, for FD4): (a) the mixed solar and thermal result: refuse or document? (b) `ChapmanBoaRT`
     as a transmittance is refused by `SolarModel::apply_solar_model`: let the solar model take a transmittance,
     or keep `sr^-1` for Chapman and document it?
