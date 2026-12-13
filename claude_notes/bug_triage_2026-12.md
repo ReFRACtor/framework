@@ -105,8 +105,8 @@ state, and `xfail_strict = true` (`f3c02cbb`). The progress log's "F0 step 9a, t
 
 ## Strict xfails and expected failures
 
-**pytest:** `pytest.ini` has no `xfail_strict`; every xfail in `python/test` is written `strict=True` (no
-non-strict one found). Suggest `xfail_strict = true` in `pytest.ini` so a later one can't slip in.
+**pytest:** every xfail in `python/test` is written `strict=True` (no non-strict one found), and `pytest.ini` has
+`xfail_strict = true`, so a later one can't slip in.
 
 Every Python xfail names a bug row, directly or through a table (`swig_vector_test.py` `KNOWN`,
 `swig_director_test.py` `XFAIL_SCENARIO` and `PICKLE_XFAIL`, `swig_smoke_test.py` `PICKLE_BUGS`, now empty):
@@ -120,7 +120,7 @@ DR33's (F5 step 5a). The reason should name DR33 and F5 step 5a, or a new row, n
 | Case | N | Names | State |
 |---|---|---|---|
 | `derivative_all/l_rad_rt` | 6 | bug 87 | Row ruled "correct"; comment stale ("the maintainer decides"); becomes the accepted behavior (row 87) |
-| `serialize_all/round_trip_chapman_boa_rt` | 1 | bug 189 | Open, question 8 |
+| `serialize_all/round_trip_chapman_boa_rt` | 1 | bug 189 | Gone: bug 189 fixed by ruling (e), 2026-12-11 (`56707b5f`) |
 | `temperature_level/pressure_changed_alone` | 2 | bug 30, DR24 | Open, FD3 (the comment doesn't name FD3) |
 | `forward_model_spectral_grid/empty_band_unit` | 1 | DR4, F1 step 2b | No bug row, but phase and reason given: fine |
 

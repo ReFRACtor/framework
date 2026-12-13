@@ -215,6 +215,9 @@ from the plan's table when the bindings change.
 
 ## Changed results
 
+* `StateMappingGaussian` (the Gaussian aerosol shape) raised "Size of gradient in AutoDerivative doesn't match"
+  when the pressure carried derivatives (attached to a state vector) and the shape's coefficients did not (the
+  shape not retrieved). It now returns the profile with the pressure's derivatives.
 * `SolarAbsorptionGfitFile`: each value was the solar absorption of the next grid point (one grid step higher in
   wavenumber; up to 1e-3 different near a solar line). It is now the value at the wavenumber asked for.
 * `ScatteringMomentInterpolate` and `ScatteringMomentInterpolate2Point`: asking for as many moments as the table
