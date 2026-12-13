@@ -88,3 +88,9 @@ His RT work of 2026-11-30 to 12-03 (multi-view, thermal) is merged into `develop
     through VLIDORT's `vfzmat` and through framework's driver and compares them slot by slot. If the sign is wrong
     it is fixed on `develop_2_0` only (not backported; he works on `master`), with the probe as its test. Does he
     agree with the result? `master` and 2.0 are brought to agree after he has verified it.
+
+11. **`Level1bScaleRadiance` passes the uncertainty through unscaled** (handoff question 51, 2026-12-13).
+    `radiance()` multiplies the radiance by the band's factor and returns the wrapped `Level1b`'s uncertainty
+    unchanged (`level_1b_scale_radiance.cc:28`), as his original test of 2016 (`394ff049`) checks. Intended (the
+    scaling corrects a bias, not the noise), or should the uncertainty scale by |factor|? [documented as intended
+    if he has no view]
