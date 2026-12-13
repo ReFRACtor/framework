@@ -198,6 +198,12 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     framework?
 11. **Bug 191** (batch 3): should `dispersion_offset()`/`spacing()` and their uncertainties report the full
     polynomial (mapped values, covariance mapped through the Jacobian)?
+    **Ruled 2026-12-13 (with handoff question 29):** the four `DispersionPolynomial` accessors
+    (`dispersion_offset`, `dispersion_spacing` and their uncertainties) are deleted: their only user,
+    `DispersionPolynomialOutput`, no longer exists (no caller in framework or refractor-muses; checked again on
+    the day). `GroundLambertian::albedo_covariance` and `GroundEmissivityPolynomial::emiss_covariance` report the
+    mapped view (covariance J C J^T, zero variance for a coefficient not retrieved), each with a test under
+    `StateMappingLog` and `StateMappingAtIndexes` that fails first. F1 fix-now work.
 12. **Bugs 117/122's sibling** (batch 3): `AerosolExtinctionImpBase::aerosol_parameter()` returns the retrieval view
     (log(AOD) for the log class). Intended and documented so, or the same bug as 117?
 13. **Bug 120** (batch 3): `add_aerosol` after `aerosol()` now throws (rather than silently dropping the kept
