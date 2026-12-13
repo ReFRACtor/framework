@@ -93,6 +93,12 @@ README): the main reason to stay with the GitHub source is to pick up future upd
 a while, and patches against the source can be included if they prove useful. geocal's evaluation lists the same option, so one package for
 both is better than two. Deferred with the rest.
 
+(2026-12-13, F0 handoff question 37) Until threading is taken up, framework stays on conda-forge's `libblitz`
+and covers the missing clang header with a forwarding header in the build (`env/README.md`, "Blitz:
+conda-forge's package, on purpose", has the reasons). If threading is taken up, the atomic count makes the
+switch to one patched Blitz for framework, geocal and refractor-muses part of that work; the afids package's
+llvm header then comes with it. The first step stays §6's experiment (1 to 2 days).
+
 ## 3. Framework's own code
 
 The hot loop is `RadiativeTransferSingleWn::stokes_and_jacobian` (`radiative_transfer_single_wn.cc:60`): one RT call

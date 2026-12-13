@@ -3693,6 +3693,13 @@ whenever a `jpl_master` merge brings in RT changes; the last phase's handoff not
 |---|---|---|---|
 | #130 (`VlidortRt`'s aerosol Jacobian, b1 sign) | 86 | `6cae650c` (F0 step 9) | James McDuffie's list item 7 asks whether he fixes it on `master` |
 
+### When conda-forge's `libblitz` has the clang header
+
+**A reminder** (maintainer, 2026-12-13, handoff question 37): delete the forwarding header `CMakeLists.txt` writes
+for `blitz/llvm/bzconfig.h` (and `run_clang_tidy.sh`'s note on it) once conda-forge's `libblitz` installs the
+header (geocal's change, if sent upstream). If threading is taken up first, its patched Blitz brings the header
+(`env/README.md`, "Blitz: conda-forge's package, on purpose").
+
 ### After the framework work: the rules library back into `cxx-python-rules`
 
 **A reminder, not a step of this plan** (maintainer, 2026-12-12, question 58). `cxx-python-rules` is meant to be

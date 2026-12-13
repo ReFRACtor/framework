@@ -144,6 +144,27 @@ with `liboss.so` from the `muses-oss` package; without it (every other build) no
 - `muses-oss` build 2 was made for python 3.13 only; build 3 (2026-12-09) has no python dependency, and is what
   this environment takes.
 
+## Blitz: conda-forge's package, on purpose
+
+framework's environments take conda-forge's `libblitz` (1.0.2), not the patched one geocal uses from the afids
+channel (`../afids-conda-package/libblitz`, builds 1000 and up). That is a decision (the maintainer, 2026-12-13,
+F0 handoff question 37), not an oversight. The afids package is conda-forge's feedstock with four changes: the
+llvm `bzconfig.h` (a second configure with clang), a patch for gcc warnings inside Blitz's headers, configure told
+`--with-boost=no` (a build host's system Boost had turned Blitz's serialization on), and recipe tests that the
+package is thread safe, has no Boost serialization and compiles with clang. framework needs none of them today:
+the clang header is covered by the forwarding header above, which switches itself off when the package has the
+real one; Blitz's headers come in as `-isystem`, so its warnings never show (none in either warning baseline);
+the Boost problem only arises when building the package itself; and conda-forge's package is built thread safe
+(`BZ_THREADSAFE`). Taking the afids package would add a channel to the environment for one package, while the
+MUSES stack (the supplement) keeps conda-forge's. Like the skeleton, framework builds against unpatched Blitz.
+
+What would change this: **threading.** If threading is taken up (deferred, plan §0;
+`claude_notes/threading_evaluation_2026-11-13.md` §2.1), the planned Blitz change is an atomic reference count in
+place of the per-block mutex. That changes the layout of `MemoryBlock`, so the patched Blitz has to be the only
+Blitz in every environment that loads framework (framework, geocal, refractor-muses): one package for all of
+them, which would also bring the llvm header and retire the forwarding header. Also when conda-forge's
+`libblitz` gets the llvm header (geocal plans to send its change upstream), delete the forwarding header.
+
 ## A clean build in an empty directory
 
 Checked 2026-12-08: a new build directory against an existing environment configures and builds (`ninja all`,
