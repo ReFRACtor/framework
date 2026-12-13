@@ -2974,6 +2974,10 @@ Details of the design are in §6. Steps:
      (`spectral_grid` on an `OssForwardModel`) and `creator/cloud.py:92`, fixed against the new bindings.
    * ~~**Constructors with long runs of flags (DR32),** if the options struct is taken: bound as a small
      class with keyword-only fields.~~ Not taken (2026-12-07): one flag name per meaning instead (above).
+   * **Indexing follows Python** (the maintainer, 2026-12-13, triage T23, bug 16): `ArrayAd` (and through it
+     `ArrayAdWithUnit`) counts a negative index from the end, as numpy and `ArrayWithUnit` do; an index outside
+     -n to n-1, or the wrong number of indexes, raises `IndexError`. Tests for every rank, both ends, read and
+     write. Until this step the SWIG `read`/`write` refuse a negative index (safe, `51cb6e7a`).
 6. **Module and names.** One extension module, `refractor.framework_cxx._bindings`, built with
    `nanobind_add_module`; the binding files compiled **without** `-fvisibility=hidden` (director serialization
    needs it; nanobind's own source keeps it); one `init_<name>` per header, called base classes first, declared

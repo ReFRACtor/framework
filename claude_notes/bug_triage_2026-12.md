@@ -257,6 +257,8 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     the Jacobian and returns `ERROR` at once (not its iteration limit, nor a throw from `update_state` after T20),
     with a test that fails first. F1.
 23. **Bug 16** (batch 5): a negative `ArrayAd` index from Python raises `IndexError`; count from the end instead?
+    **Ruled 2026-12-13: count from the end, at F5 step 5a** (the nanobind indexing; the rule and its tests are in
+    that step); SWIG keeps refusing until then.
 24. **Bugs 18/32** (batch 5): `copy()` of the spectral types returns the C++ class (the old Python one kept a
     Python subclass; none exists). Acceptable?
 25. **Bug 22** (batch 5): `OSSForwardModelSpectralGrid.high_resolution_grid` now reaches C++ callers; check
