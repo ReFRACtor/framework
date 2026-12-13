@@ -226,6 +226,11 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     `ChapmanBoaRT` labelled dimensionless (a transmittance), and `SolarModel::apply_solar_model` also takes a
     dimensionless input (the result in the solar spectrum's unit), tested through the Lua creator.
 16. **Bug 193** (batch 4a): the b2 sign for nstokes 4: to James McDuffie with item 7, or a benchmark run?
+    **Ruled 2026-12-13: both.** A probe now (`script/bug_hunt/`: one aerosol's greek coefficients through VLIDORT's
+    `vfzmat` and through the driver, slot by slot); if the sign is wrong, fixed on `develop_2_0` with the probe as
+    the test that fails first, **not backported** (James works on `master`). James already knows of the problem;
+    the probe is item 10 of his list. `master` and 2.0 are brought to agree once he has verified it (row 193's
+    backport column: no, until then).
 17. **Bug 86** (batch 4a): close JPL issue #130 (not done from here: no push)?
 18. **Bugs 10 to 12** (batch 4a): backport candidates only as test data (`maintain_1.12` has the same SSA limit
     and expected files, its long cases presumably fail); wanted?

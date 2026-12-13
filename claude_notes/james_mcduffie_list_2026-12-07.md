@@ -78,3 +78,13 @@ His RT work of 2026-11-30 to 12-03 (multi-view, thermal) is merged into `develop
 9. **JPL #33**: 2stream's `stream_value` (`twostream_driver.cc:326-329`): `do_fullquadrature` gives sqrt(1/3),
    otherwise 0.5; the documentation in the issue says the reverse for scattering and thermal. Which do the
    retrievals want?
+
+## Added 2026-12-13 (the maintainer's ruling on triage T16)
+
+10. **Bug 193, the b2 sign for nstokes 4: a probe is being run.** (He already knows of the problem itself.)
+    `VLidortRtDriver` puts b2 into both greek slots it fills with sign +1 (`greek_slot` 11 and 14, `derooij_elem`
+    5), where VLIDORT's F-matrix supplement documents GREEKMAT(L,N,12) = -b2 and (L,N,15) = +b2
+    (`vfzmat_Master.f90:148-157`). A probe in `script/bug_hunt/` makes the greek coefficients of one aerosol both
+    through VLIDORT's `vfzmat` and through framework's driver and compares them slot by slot. If the sign is wrong
+    it is fixed on `develop_2_0` only (not backported; he works on `master`), with the probe as its test. Does he
+    agree with the result? `master` and 2.0 are brought to agree after he has verified it.
