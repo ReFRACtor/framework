@@ -253,6 +253,9 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     **Ruled 2026-12-13: agreed** (as done in `c98c76a6`).
 22. **Bug 101** (batch 4b): `NLLSSolverLM` returns `ERROR` (no exception) for a non-finite residual or Jacobian, as
     the GSL solvers do. Agree, or throw?
+    **Ruled 2026-12-13: `ERROR`, agreed**; sibling: `ConnorSolverMAP` gets the same finite check of the residual and
+    the Jacobian and returns `ERROR` at once (not its iteration limit, nor a throw from `update_state` after T20),
+    with a test that fails first. F1.
 23. **Bug 16** (batch 5): a negative `ArrayAd` index from Python raises `IndexError`; count from the end instead?
 24. **Bugs 18/32** (batch 5): `copy()` of the spectral types returns the C++ class (the old Python one kept a
     Python subclass; none exists). Acceptable?
