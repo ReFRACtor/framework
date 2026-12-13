@@ -202,6 +202,16 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
   `script/ci_local.sh asan`'s default; 11 used 30 GB and swapped, 2026-12-10), and another user's test job on
   the machine counts against the same memory.
 - One heavy job at a time on a machine (a build, a full test run, a fuzz or sanitizer run). A sub-agent doesn't start its own build beside the lead's; the lead says which builds exist and who may use them.
+- Two projects share frenchpeas (a geocal session may be building or testing): check `uptime` before a heavy job; a
+  side agent (a study, an experiment) builds at `-j 2` or not at all; a reviewing session never builds or tests
+  while a batch runs; each brief names the one build directory the agent owns; commits stage named paths, never
+  `git add -A`. (Written by geocal's session on 2026-12-11 from these practices and an overload, a `-j 12` check
+  beside a side agent's build at load 23: its `code_quality_followup_handoff.md`, "Working practices for the
+  batches".)
+- Exception tests use `BOOST_CHECK_EXCEPTION(expr, Type, predicate)` with a predicate on the message, or
+  `BOOST_CHECK_THROW(expr, Type)` when the type alone tells the cases apart; never a try/catch with
+  `BOOST_CHECK(true)`, which passes for any exception of the type (taken from geocal's rule, its `CLAUDE.md` test
+  pattern 4, the maintainer, 2026-12-12).
 - Sub-agents that read code for bugs or judge results use the stronger model, routine reruns the cheaper one (geocal's maintainer, 2026-11-29). A sub-agent may not be able to write its report file: ask for the report in its reply and save it yourself.
 - Programs that reproduce a finding go into the repository (`script/bug_hunt/`, which exists since 2026-12-07), not a scratch directory under `/tmp`.
 - A reviewer's claim is not a fact until it is checked: reproduce the crash or the number, repeat the grep, look on `maintain_1.12`, search the plan for an earlier decision (geocal's fresh review, 2026-12-06: of ten findings rated high two stayed high, and about thirty claims were wrong). A review has a verifier pass by sessions that didn't write the reports, and "no caller" is checked again on the day a deletion is made (plan §1 rule 14).
