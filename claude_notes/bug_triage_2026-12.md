@@ -221,6 +221,10 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
 15. **Bug 27** (batch 4a, for FD4): (a) the mixed solar and thermal result: refuse or document? (b) `ChapmanBoaRT`
     as a transmittance is refused by `SolarModel::apply_solar_model`: let the solar model take a transmittance,
     or keep `sr^-1` for Chapman and document it?
+    **Ruled 2026-12-13 (FD4):** (a) refuse solar and thermal sources together (construction raises; nobody uses the
+    combination: refractor-muses' framework RTs have thermal off, no framework configuration has both); (b)
+    `ChapmanBoaRT` labelled dimensionless (a transmittance), and `SolarModel::apply_solar_model` also takes a
+    dimensionless input (the result in the solar spectrum's unit), tested through the Lua creator.
 16. **Bug 193** (batch 4a): the b2 sign for nstokes 4: to James McDuffie with item 7, or a benchmark run?
 17. **Bug 86** (batch 4a): close JPL issue #130 (not done from here: no push)?
 18. **Bugs 10 to 12** (batch 4a): backport candidates only as test data (`maintain_1.12` has the same SSA limit
