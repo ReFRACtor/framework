@@ -3343,6 +3343,12 @@ findings in its cheap steps, 2 of them regressions.
 * **How:** finding only; a fix plan after it (geocal's `bug_hunt_fix_plan_1.md`) with the findings first as
   strict `xfail` tests, and backports chosen from it. Run by a session that didn't write the code. Each finding
   gets a row in the bug list.
+* **Known bugs handed to FB** (rows in the bug list, each ruled for FB): **bug 124** (the maintainer,
+  2026-12-13, handoff question 47): `nonuniform_lsi_rt/stokes_and_jacobian`'s Jacobian on OCO's nonuniform grid
+  differs from the uniform one 8 to 35 times more than grid noise (the control: the uniform grid against every
+  second point of it) while the value doesn't. Find and fix the underlying problem, time-boxed at about a day
+  (`script/bug_hunt/nonuniform_lsi_rt_jacobian_grid_probe.patch` and `.log` are the start); if it can't be fixed,
+  record it: the nonuniform grid is OCO-specific, made from OCO's code. No tolerance is picked to cover it.
 * **Probes already waiting (2026-12-07):** the review's "seen, not confirmed" list
   (`architecture_review_2026-12-07.md` §5) goes into the cheap steps after FT8, each as a small program
   (**after the sitting, the first and third moved to F0 step 8b, before FT3, and the second is DR24's first
