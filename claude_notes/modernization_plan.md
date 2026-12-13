@@ -1662,8 +1662,8 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      not in the writer yet;
    * T28, the backports to `maintain_1.12`: cheapest before step 2b and Phase FD reshape the classes (F0 step 9a);
    * the triage's accept and delete rows closed (`bug_triage_2026-12.md`);
-   * ~~question 39~~ (the TES expected files: **deleted**, the maintainer 2026-12-13; in git before `a2997ed5`) and 41 (`GlobalFixture::oss_run_dir()` and
-     `OSS_DIR`), which change step 2b's and 2c's lists.
+   * ~~question 39~~ (the TES expected files: **deleted**, the maintainer 2026-12-13; in git before `a2997ed5`) and ~~41~~ (**delete** `GlobalFixture::oss_run_dir()` and the
+     test's `ossdir` variable at step 2b, keep CMake's `OSS_DIR` for `FindOSS.cmake`; the maintainer 2026-12-13).
    Already settled, nothing to ask: question 49 (`RadiantDriver`) by FT2's B2, deleted in step 2b; question 50's
    `HdfConstant` part by B9, deleted in step 2b (`AtmosphereLegacy` goes at the end of FD; `PCAEigenSolver` and the
    `Output` templates are still open).
