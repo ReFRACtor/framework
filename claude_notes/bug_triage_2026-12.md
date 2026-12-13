@@ -277,6 +277,9 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
 27. **Step 10's settled choices**, to overrule if wanted: the new `doxy2swig.py` at F5; no `std::formatter` in
     `Printable`; no `swig_boost_array.i`; no `-Wno-cast-function-type` for `swig_wrap`; the redundant
     `SWIG_HAVE_BOOST_SERIALIZATION` definitions stay until F1's CMake targets step.
+    **Ruled 2026-12-13:** 1, 2, 3 and 5 kept as settled; **4 changed** to match handoff question 36: the
+    cast-function-type warning (`-Wcast-function-type`, clang's `-Wcast-function-type-mismatch`) silenced on
+    `swig_wrap` only, both compilers, at F1 step 3, with the reason (SWIG's runtime; gone at F5).
 28. **Backports** (plan 9a: handed over now): 93 rows are "candidate" and 34 "yes" in the bug list's backport
     column; which go to `maintain_1.12`, and when (the plan: cheapest before F1 step 2b and FD)?
     **Ruled 2026-12-13: one batch before F1 step 2b**: the 34 "yes" rows and the "candidate" rows under the
