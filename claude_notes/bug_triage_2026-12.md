@@ -232,6 +232,8 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     the probe is item 10 of his list. `master` and 2.0 are brought to agree once he has verified it (row 193's
     backport column: no, until then).
 17. **Bug 86** (batch 4a): close JPL issue #130 (not done from here: no push)?
+    **Ruled 2026-12-13: when the fix reaches `master`**, not before. Kept in the plan's reminder "When a fix
+    reaches `master`: JPL issues to close" (§5, after the framework work).
 18. **Bugs 10 to 12** (batch 4a): backport candidates only as test data (`maintain_1.12` has the same SSA limit
     and expected files, its long cases presumably fail); wanted?
 19. **Bug 163** (batch 4b): the RTs refuse a viewing zenith of 90 (LIDORT accepts it); allow it after a test at 90?
