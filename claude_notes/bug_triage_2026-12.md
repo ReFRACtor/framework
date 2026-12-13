@@ -272,6 +272,8 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     the OSS classes deleted ("OSS python full constr", "OSS setup_grid", "OSS spectral grid python").
 26. **Batch 5, the director warnings left** (`SpectrumEffectImpBase`, `RadiativeTransferImpBase`,
     `CacheInvalidatedObserver`): declare the two-argument `print` in `%sub_state_virtual_func` now, or leave to F5?
+    **Ruled 2026-12-13: left to F5** (step 4's trampolines replace the macro); the warnings are silenced for the
+    `swig_wrap` target by handoff question 36's ruling (F1 step 3); no caller reaches the hidden `print`.
 27. **Step 10's settled choices**, to overrule if wanted: the new `doxy2swig.py` at F5; no `std::formatter` in
     `Printable`; no `swig_boost_array.i`; no `-Wno-cast-function-type` for `swig_wrap`; the redundant
     `SWIG_HAVE_BOOST_SERIALIZATION` definitions stay until F1's CMake targets step.
