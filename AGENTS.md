@@ -264,14 +264,15 @@ Use clangd for C++ questions (who calls this, what overrides this virtual, where
 - clangd finds `compile_commands.json` at the top of the source tree. That is a link (in `.gitignore`) to a file made from a build directory by `script/make_compile_commands.py`:
 
   ```bash
-  cd ../framework-build/build_conda_debug
-  pixi run --manifest-path ../../muses-env python ../../framework/script/make_compile_commands.py
+  cd ../framework-build/build-debug
+  env -i HOME=$HOME USER=$USER PATH=$HOME/.pixi/bin:/usr/bin:/bin \
+    pixi run --manifest-path ../pixi-env-debug python ../../refractor-framework/script/make_compile_commands.py
   ```
 
-  The script takes CMake's `compile_commands.json` (always written, `CMAKE_EXPORT_COMPILE_COMMANDS` is set in the top `CMakeLists.txt`) and changes the conda gcc command lines into ones clang accepts, the same way geocal's script does. Rerun it when source files are added or build flags change.
+  The script takes CMake's `compile_commands.json` (always written, `CMAKE_EXPORT_COMPILE_COMMANDS` is set in the top `CMakeLists.txt`) and changes the conda gcc command lines into ones clang accepts, the same way geocal's script does. Rerun it when source files are added or build flags change, and when the build directory it points at is deleted (the link pointed at the supplement's `build_conda_debug` until 2026-12-12, long after that stopped being the development build).
 - The link points at one build directory, so clangd sees that build's flags (the Debug one normally, without `HAVE_LUA`).
 - `clangd --check=<file>` parses one file from the command line, a quick test that the setup works.
-- clangd 22 is in `env/linux` (`clang-tools`, with `clang-22` for the builtin headers); it is not in `muses-env`, where the system one (`/usr/lib/llvm/22/bin/clangd`) works.
+- clangd 22 is in `env/linux` (`clang-tools`, with `clang-22` for the builtin headers): `../framework-build/pixi-env-debug/.pixi/envs/default/bin/clangd`. It is not in `muses-env`, where the system one (`/usr/lib/llvm/22/bin/clangd`) works.
 
 ## Notes
 
