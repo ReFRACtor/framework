@@ -212,6 +212,8 @@ From step 8a, step 10 and the five batches of step 9, and from this triage. Each
     log(extinction). F1.
 13. **Bug 120** (batch 3): `add_aerosol` after `aerosol()` now throws (rather than silently dropping the kept
     object). Agree?
+    **Ruled 2026-12-13: agreed** (throwing is the fix; a rebuild would leave holders of the first `AerosolOptical`
+    stale).
 14. **Bug 157** (batch 4a): accept the 5e-4 surface pressure mismatch as the derivative of the exact integral?
 15. **Bug 27** (batch 4a, for FD4): (a) the mixed solar and thermal result: refuse or document? (b) `ChapmanBoaRT`
     as a transmittance is refused by `SolarModel::apply_solar_model`: let the solar model take a transmittance,
