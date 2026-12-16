@@ -70,8 +70,34 @@ f. No objection to the geocal batch or to the rules library sync.
 into the rules library before the sync: the registry's copy function goes through `value_copy`, the caster takes
 the entry of the dynamic type, and a `static_assert` covers only plain hierarchies. (c) and the "applies now"
 correction (section 3, item 6) go into its design note, (d) into the README. The batch runs after geocal's 10c
-batch; geocal will name the skeleton commits when the changes are in. Until then they are promised, not made: check
-them in the skeleton at F5 step 1.
+batch; geocal will name the skeleton commits when the changes are in.
+
+**Made (geocal's message later on 2026-12-15):** geocal's move is its `92670c644`; the rules library changes are
+the skeleton's `4764374` and `3bbb269` (`modernize`, not pushed). Read in the skeleton's source, nothing built or
+run:
+
+- (a) `value_copy_rule_allowed_v<T>` is `!is_polymorphic_v<T> || is_final_v<T> || is_base_of_v<GenericObject, T>`,
+  asserted in `value_type_copy<T>` only when `T` has a specialized rule (`value_type.h:122-140`).
+- (b) `register_type`'s copy function is `value_type_copy(dynamic_cast<const B&>(g))`, and null for a class marked
+  `is_not_value_type` (`type_registry.h:207-211`). The caster of a polymorphic, not final `GenericObject` class
+  **with a rule** copies an object whose `typeid` isn't `T` through the registry entry of the dynamic type
+  (`copy_as_dynamic_type`; a `TypeError` naming both types when there is no entry or no copy), and a throwing rule
+  keeps its message (`cxx_python_rules_nb.h:783-812`, `.cc:111-134`).
+- (d) The README names the constrained partial specialization ("framework's components") and says marks and rules
+  aren't inherited (`nanobind/README.md`, "The three traits").
+- **One case left, told to geocal:** the dynamic route is taken only when the *static* type has a rule. A concrete,
+  copyable base with the default rule and a derived class with a rule, given to python as `const Base&`: the
+  caster falls through to nanobind, which copies with the dynamic type's copy constructor (`nb_type_put`, the
+  `cpp_type_p` lookup), so the derived class's rule is passed by and the copy is shallow. The sample has only a
+  base with a rule (`ToyGenericArray`) or an abstract one (`ToyArrayBase`). No framework case: `ArrayAdWithUnit`
+  is not a value and in no hierarchy, `Spectrum` / `NamedSpectrum` have the default rule after FD7. Look again at
+  F5 step 1.
+- **The pre-move check moved** out of `T::serialize` (a misread binary preamble could skip `serialize`) into the
+  input archives of the rules library's `serialize_function.cc` (`load_object`, `load_pointer`). geocal's note
+  that a reader with its own archive classes needs the same hook doesn't touch framework: nothing in framework
+  reads a geocal archive (no use of geocal in `lib/`, `python/` or the CMake files), no framework type moves
+  (section 4 item 1), and framework's own `GenericObjectMap` keeps its version. It would matter only on the day
+  framework takes the rules library's `GenericObjectMap` and moves a type.
 
 ## 3. For framework, when it gets there (F5 steps 0 and 1; FD7)
 
