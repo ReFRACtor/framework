@@ -92,6 +92,15 @@ run:
   base with a rule (`ToyGenericArray`) or an abstract one (`ToyArrayBase`). No framework case: `ArrayAdWithUnit`
   is not a value and in no hierarchy, `Spectrum` / `NamedSpectrum` have the default rule after FD7. Look again at
   F5 step 1.
+  **geocal's answer (the same day, promised, not yet made):** geocal has no such pair (no specialized `value_copy`,
+  no `is_not_value_type`). Its reviewer (geocal-repo-6a) found the mirror case: a base with a rule and a derived
+  class without one, whose implicit copy constructor calls the base's copy constructor, not its rule. The fix is
+  a check, not a caster change: `register_type` records whether a class has a rule, `check_value_types.py` fails
+  when a value class with a rule has a bound value class base or subclass without one, and the README says so. So
+  for framework at F5: in a hierarchy of value classes, a rule on one class means a rule on each. Also coming:
+  `ValueStandIn` declared in every build (`--without-boost-serialization` compiles again), and a note that the
+  pre-move mark is one-shot, so a later batch of moves (a framework type, if one ever moves) needs a mark per
+  type. geocal will name the skeleton commit.
 - **The pre-move check moved** out of `T::serialize` (a misread binary preamble could skip `serialize`) into the
   input archives of the rules library's `serialize_function.cc` (`load_object`, `load_pointer`). geocal's note
   that a reader with its own archive classes needs the same hook doesn't touch framework: nothing in framework
