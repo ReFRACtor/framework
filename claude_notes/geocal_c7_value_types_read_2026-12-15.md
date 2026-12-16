@@ -130,6 +130,19 @@ run:
 7. Lua (`luabind_object.h:507`) takes a `GenericObject`: a value type off the base crosses luabind as a value or
    through a stand-in. Not looked at.
 
+8. **`printable()` gives a `__repr__` since the skeleton's `a75abcb`** (2026-12-16, geocal's sync of the rules
+   library: `finish_module`, `printable_repr` / `printable_repr_def`, `value_equality`, `unpackable`; `d4048b4`
+   before it; the skeleton's and geocal's `cxx_python_rules/` trees are the same now, no rules version change).
+   The repr is `<Name: text>` with `text` what `str()` gives, all its lines (`cxx_python_rules_nb.h`, the comment
+   above `printable_repr`). Under SWIG framework's classes have python's default repr (no `__repr__` in a `.i`
+   file or in `python/refractor`). Many framework prints are nested and long (53 files in `lib/` use `OstreamPad`;
+   a forward model prints its whole configuration), and a repr is taken without being asked for: a debugger's
+   variable view, pytest's failure report, a list of objects at the prompt. So F5 decides (step 5a, with DR31's
+   `__repr__` for the value types) between the library's repr as it is, a short one for the component classes
+   (the first line, or the class name), or none; `printable`'s three `def` lines are separable
+   (`printable_repr_def` is the repr alone), so framework's own helper is possible without a library change.
+   Whether any framework `print` computes something expensive wasn't checked. Not raised with geocal.
+
 ## 4. For the maintainer (1 and 2 ruled 2026-12-15)
 
 1. ~~Whether framework moves any of its own types~~ **Ruled 2026-12-15: no framework type moves in 2.0** (plan §0,
