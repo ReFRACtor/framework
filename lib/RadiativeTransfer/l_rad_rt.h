@@ -119,6 +119,13 @@ protected:
   correction to scalar intensity and jacobians. This can also be used
   on its own to provide a single scatter approximation to the
   RadiativeTransfer (i.e., without also running LIDORT).
+
+  The Jacobian agrees with finite differences only to a few percent
+  for some parameters (1.6 to 4% for the Lambertian albedo, 1 to 2%
+  for Q with respect to an aerosol), while the RT this class wraps
+  agrees to 2e-4. L_rad's second order derivative with respect to the
+  optical depth is the likely cause. This is today's behaviour, kept
+  on purpose; whether L_rad should do better is JPL issue #131.
 *******************************************************************/
 
 class LRadRt : public RadiativeTransferSingleWn,

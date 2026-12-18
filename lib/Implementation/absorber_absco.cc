@@ -545,6 +545,14 @@ AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
 /// independent of wn and spec_index, and only changes when the
 /// Pressure, Temperature, or Altitude changes. This version includes the
 /// calculation of derivatives.
+///
+/// The derivative with respect to the surface pressure is that of the
+/// exact layer integral (the integrand at the layer edges times the
+/// edges' derivatives), not of the quadrature on the sublayer points,
+/// which move with the surface pressure. The two differ by the
+/// derivative of the quadrature error, so a finite difference of
+/// tau_gas agrees with this column only to about 5e-4 of its size (the
+/// other columns to 1e-6). This is accepted, not a bug.
 //----------------------------------------------------------------
 
 ArrayAd<double, 2> 

@@ -280,7 +280,12 @@ BOOST_AUTO_TEST_CASE(atmosphere)
     {"AltitudeHydrostatic", [&] { return ad_altitude(*atm->altitude_ptr()[0], *p); },
      1e-5, 1e-6},
     // The surface pressure column of the optical depths agrees to about
-    // 5e-4 (the others to 1e-6), hence 1e-3 here and below.
+    // 5e-4 (the others to 1e-6), hence 1e-3 here and below. Bug 157,
+    // accepted by the maintainer 2026-12-13: AbsorberAbsco::tau_gas_der
+    // differentiates the exact layer integral, the finite difference the
+    // quadrature on sublayer points that move with the surface pressure
+    // (script/bug_hunt/surface_pressure_fd_probe.py shows the gap shrink
+    // with more sublayers).
     {"AbsorberAbsco", [&] { return ad_absorber(*abs); }, 1e-3, 1e-10},
     {"AerosolOptical extinction", [&] { return ad_aerosol_extinction(*aer); },
      1e-4, 1e-10},

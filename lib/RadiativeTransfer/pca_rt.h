@@ -37,8 +37,13 @@ struct PCABinOpticalProperties {
  correction  factor is determined how to combine the binned 
  computations with low accuracy RT computation.
 
- This class uses LIDORT, 2steam and First Order together to 
+ This class uses LIDORT, 2steam and First Order together to
  speed up multiple scattering RT computations.
+
+ The Jacobian is the correction factor times the Jacobian of the low
+ accuracy computations: it leaves out the derivative of the correction
+ factor itself, which the PCA routines provide. This is today's
+ behaviour, kept on purpose; whether to add that term is JPL issue #132.
 *******************************************************************/
 
 class PCARt : public RadiativeTransferFixedStokesCoefficient,

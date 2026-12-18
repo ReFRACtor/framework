@@ -103,6 +103,12 @@ rows (57, 58, 65, 68 to 74, 76, 88 to 90, 106, 109, 110), as geocal's Phase 6 st
 closed, the owners of 66, 84, 104, 166 corrected (`67383145`); the comments and reasons below that named a stale
 state, and `xfail_strict = true` (`f3c02cbb`). The progress log's "F0 step 9a, the fix-now rows" has the detail.
 
+**The accept and delete rows closed 2026-12-18** (F1 "Before starting", item 2): 87, 156 and 157 read
+"accepted" in the bug list, and the reason is in `LRadRt`'s and `PCARt`'s class comments (with JPL #131 and
+#132), by `AbsorberAbsco::tau_gas_der` and beside `derivative_all`'s tolerance. 75 stays open for FD7 (DR26: the
+xfail becomes a test of the documented sharing there). The delete rows have their owners in their status: 21, 56
+and 190 at F1 step 2b (DR1, DR5), 104 at F5 step 8 (DR36). Comments only, no build run for them.
+
 ## Strict xfails and expected failures
 
 **pytest:** every xfail in `python/test` is written `strict=True` (no non-strict one found), and `pytest.ini` has
