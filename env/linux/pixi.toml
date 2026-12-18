@@ -80,3 +80,14 @@ gcovr = "*"
 # gives clang's builtin headers, which clang-tidy and clangd need.
 clang-tools = "22.*"
 clang-22 = "22.*"
+# The RT interface generator (F1 step 2a, from the rt_interface_generation
+# repository) reads the Fortran sources with fparser and writes the C++ and
+# Fortran with jinja2 templates.
+fparser = "*"
+jinja2 = "*"
+# mkinit writes the python package's __init__.py files (F1 step 14); ubelt
+# is what it imports. mkinit isn't on conda-forge, so it comes from PyPI.
+ubelt = "*"
+
+[pypi-dependencies]
+mkinit = "*"
