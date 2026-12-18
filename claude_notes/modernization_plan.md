@@ -1667,11 +1667,10 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    the lock, handoff question 54), so **the F0-end coverage baseline** comes from this run. All are heavy: one at a
    time, when the machine is free (a geocal session was live on frenchpeas on 2026-12-12).
 2. **The maintainer's rulings that block step 2b:**
-   * question 52: the configuration fixture writer must reproduce the committed `configuration_fixture/*.bin.gz`
-     (as XML, step 6's test) before steps 2b and 2c regenerate them; bug 37's ruling (null pointers until F5) is
-     not in the writer yet;
+   * ~~question 52~~ (**done 2026-12-18**: the writer leaves the empty effect channels null (bug 37), the eight
+     fixtures are regenerated and rewrite byte for byte; progress log "2026-12-18: F1 before starting");
    * T28, the backports to `maintain_1.12`: cheapest before step 2b and Phase FD reshape the classes (F0 step 9a);
-   * the triage's accept and delete rows closed (`bug_triage_2026-12.md`);
+   * ~~the triage's accept and delete rows closed~~ (**done 2026-12-18**, `bug_triage_2026-12.md`);
    * ~~question 39~~ (the TES expected files: **deleted**, the maintainer 2026-12-13; in git before `a2997ed5`) and ~~41~~ (**delete** `GlobalFixture::oss_run_dir()` and the
      test's `ossdir` variable at step 2b, keep CMake's `OSS_DIR` for `FindOSS.cmake`; the maintainer 2026-12-13).
    Already settled, nothing to ask: question 49 (`RadiantDriver`) by FT2's B2, deleted in step 2b; question 50's
@@ -1681,7 +1680,8 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    (`Lidort_Pars`' destructor) before step 2a's templates; 33, 34 and 36 (the clang build's lint source, its
    override and overloaded-virtual places, the SWIG false positives) for steps 3 and 5; 43 (`_FORTIFY_SOURCE`)
    and 45 (the option table) for step 9.
-4. **Tools F1 adds to `env/linux`**, under `AGENTS.md`'s rule for packages (`pixi list` before and after):
+4. ~~**Tools F1 adds to `env/linux`**~~ (**done 2026-12-18**: in the lock, `pixi-env-debug` updated; the other
+   builds' environments take it at their next `update-env`), under `AGENTS.md`'s rule for packages (`pixi list` before and after):
    `fparser` for step 2a (with `jinja2`, in the lock today only as another package's dependency: named in the
    manifest); `mkinit` and `ubelt` (`[pypi-dependencies]`) for step 14.
 5. **`check_all.sh`'s format step is a placeholder** (`script/check_all.sh:274`, it fails once a `.clang-format`

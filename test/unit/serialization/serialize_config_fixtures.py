@@ -22,6 +22,29 @@ output_dir = (os.path.realpath(sys.argv[1]) if len(sys.argv) > 1 else
 # Define this environment variable so that it can be used within configuration to set paths that get expended out during unit testing execution
 os.environ['abs_top_srcdir'] = os.path.realpath(os.path.join(os.path.dirname(__file__), "../../.."))
 
+class SpectrumEffectListWithNull(creator.forward_model.SpectrumEffectList):
+    """SpectrumEffectList, but a channel without an effect holds a null
+    pointer, as the committed fixtures do, not the Python SpectrumEffectNone
+    the creator puts there: that is serialized as a SWIG director holding a
+    pickle, which C++ can't load (bug 37). None can't be passed through SWIG
+    until F5 (DR32), and assigning an element hits SWIG's "own" assertion (bug
+    73), so each channel's vector is made from its real effects and resize()
+    adds the null entries, which must come last (the fluorescence effect is
+    the last effect in these configurations). Never print one of these
+    vectors: a null element crashes its print (bug 33)."""
+
+    def create(self, **kwargs):
+        res = []
+        for chan_index, chan_eff in enumerate(super().create(**kwargs)):
+            is_none = [isinstance(eff, rf.SpectrumEffectNone) for eff in chan_eff]
+            nreal = is_none.index(True) if True in is_none else len(chan_eff)
+            if not all(is_none[nreal:]):
+                raise RuntimeError(f"Channel {chan_index}: an effect follows an empty one")
+            v = rf.vector_spectrum_effect(list(chan_eff[:nreal]))
+            v.resize(len(chan_eff))
+            res.append(v)
+        return res
+
 class SerializeConfigObjects(object):
 
     def __init__(self, config_fn):
@@ -57,6 +80,8 @@ class SerializeConfigObjects(object):
             'threshold': 2.0,
             'gamma_initial': 10.0,
         }
+        self.config_def["forward_model"]["spectrum_effect"]["creator"] = \
+            SpectrumEffectListWithNull
 
     def _instantiate_config(self):
         """Loads config definition and processes it into an instantiated config"""
