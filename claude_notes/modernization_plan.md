@@ -94,7 +94,9 @@ Companion documents:
 **Phase F0 ended on 2026-12-11 and waits for the maintainer's review** (plan review of 2026-12-12, §4; the
 handoff note is `f0_handoff_2026-12-10.md`). Phases FT (FT0 to FT9) and F0 (steps 1 to 10, with 2a, 4a, 6a, 8a,
 8b and 9a) are done; the progress log has a dated section for each step. Two parts are left on purpose: step 8's
-`swig-final` tag and kept SWIG-era build (just before F4), and bug 124's tolerance (handoff question 47). In short:
+`swig-final` tag and kept SWIG-era build (just before F4), and bug 124's tolerance (handoff question 47). **Since then:** the
+value type rulings of 2026-12-15 (§0) and the sync with geocal of 2026-12-18 (§13.12), which leaves handoff
+questions 61 to 65 open (none blocks the review or F1's start). In short:
 
 * **Builds** (`../framework-build/`, one environment per build directory, `env/Makefile`): `debug`, `release`,
   and the variants `debug-lua`, `-minimums`, `-clang16` (F0 step 5), `-oss` (step 2a), `-asan`, `-coverage`,
@@ -192,7 +194,10 @@ the projects), closer to where they are used. Bringing everything back into `cxx
 authority waits until after this plan (and geocal's); until then it stays as it is (no commit since 2026-11-05,
 SWIG-era files only), and framework takes the rules from the skeleton. The skeleton's `cxx_python_rules` equals geocal-repo's file by file except `__init__.py`
 (`diff -rq`, 2026-12-12), so F5 step 1 copies from the skeleton at `17ae028` or later; §13.11 lists what the copy
-brings and what framework does with each. **Done by that batch, so struck:** ~~geocal's two fixes that framework
+brings and what framework does with each. **Since then (2026-12-18, §13.12):** nine more skeleton commits to `65e5413`, the value types and geocal's
+step 8 helpers among them (the rules library is the same in both trees again, its version still 2), so the
+copy is from `a75abcb` or later; the skeleton's `modernize` is 69 commits ahead of its remote (the push before
+F5 step 0, above). **Done by that batch, so struck:** ~~geocal's two fixes that framework
 depends on are in geocal's tree only~~ (`FORCE_COPY` on constructors and `override_arg` are in the skeleton since
 `a65cc4a`); ~~the skeleton is behind geocal for the serialization code~~ (`serialize_function.{h,cc}` are the same
 in both, with the write directory and the XML end check). **Still for the skeleton (maintainer, 2026-12-07,
@@ -577,6 +582,9 @@ step touches pointer handling in the bindings.
   that touches it, with a stand-in configuration header if need be; geocal found a bug that way.
 * **No second machine** (maintainer, 2026-11-16). geocal needed one because some of its libraries (MSP,
   ISIS) are only on one machine; framework has no library like that, so one machine runs everything.
+  geocal's lesson of 2026-12-17 (§13.12): eleven days of steps run on one machine left the other a list that
+  grew faster than one session cleared it, with twelve items that had no session. The part that applies here:
+  a step that couldn't run one of the configurations of the bullet above says in its record what is waiting.
 
 ---
 
@@ -2789,6 +2797,22 @@ Details of the design are in §6. Steps:
    initializer runs once per process (the statics are `STB_GNU_UNIQUE`), so per-module work goes in
    `init_statics()`, and a second module without `init_module` calls it. The registry's key has the project's
    namespace, so the check is among one project's modules and those built downstream of it.
+   **From the sync of 2026-12-18 (§13.12):** copy from the skeleton at `a75abcb` or later (geocal's and the
+   skeleton's trees are the same, the rules version is still 2). Since `17ae028` the copy also brings: **the
+   value type support** (`lib/value_type.h`, `nanobind/check_value_types.py`; step 0's survey gives the
+   `is_not_value_type` list, starting with `ArrayAd` and `ArrayAdWithUnit`, §0 and
+   `geocal_c7_value_types_read_2026-12-15.md`), with its rule that in a hierarchy of value classes all have a copy
+   rule or none (the sweep fails otherwise; give it every module at once, since it finds `_cxx_bases` names only
+   in the modules it is given), and **no help from the converter** (`i_to_nanobind.py` writes no
+   `register_value_type` or `register_not_value_type`; a to-do in geocal); `GenericObjectMap` version 1 in the
+   sample (framework keeps its own map: nothing to do while no type moves); **`finish_module(m, leak_warnings)`,
+   called last in the module**: it sets the module's `__all__` at run time (mypy doesn't follow `__all__ +=
+   module.__all__` in an `__init__.py`, which F1 step 14's explicit import block already avoids) and nanobind's
+   leak report, which is one switch for the whole process (`CXX_PYTHON_RULES_LEAK_WARNINGS=1` turns it on);
+   `printable`'s `__repr__`, `value_equality` and `unpackable` (step 5a); a read error that says an archive was
+   written by a newer library. **And a `rules-sync` step in `check_all.sh` from this step on**, as geocal's
+   (`diff -r -x __pycache__ -x .ruff_cache -x .mypy_cache` of its `cxx_python_rules` against the skeleton's,
+   skipped when the skeleton isn't on the machine), so the copies can't drift between syncs.
 2. **Extend the converter** (in the skeleton, with samples and tests there) for framework's vocabulary:
    `%fp_shared_ptr`, `%base_import`, `%fp_director_serialization`, the `_abstract`, `_derived`, `_nonconst` and
    `_derived_nonconst` attribute macros (all are `_v_<name>` virtuals plus a property),
@@ -2851,6 +2875,14 @@ Details of the design are in §6. Steps:
    implementation calls another virtual that Python may override alone gets the same contract test (FT6 now where
    the SWIG director allows it, otherwise here; listed when the suites are written). Until F5, bug 107's scan (SWIG-era virtuals not declared to
    SWIG) could be a committed script in `check_all.sh` instead of a one-off: question 57 (with handoff question 30).
+   **From the sync of 2026-12-18 (§13.12):** geocal's guard tells overloads apart by their parameter types (by
+   count it had merged two overloads of one name), puts the arguments into template bases (`Printable<T>`), and
+   its accepted list is strict (an entry the trampoline overrides fails); the header parse is its
+   `script/cxx_virtuals.py`. The conformance suites have a registry rule (a class whose table instance has
+   nothing to probe gets a hand-made instance, or a reason) and a strict expected-failure list. For a batch that
+   changes a class family's interface, geocal's `script/dump_python_interface.py` (every
+   public and `_v_` name of a class family with its signature lines, no doc text) is diffed by hand before and
+   after: it shows a lost method or an overload hidden by another. No check runs it there.
 5. **The `None` audit.** The converter adds no `.none()`. Add it by hand where C++ accepts null: the
    `shared_ptr` parameters that default to `NULL` or an empty pointer in the headers (`absorber_vmr_level.h`,
    `solar_reference_spectrum.h`, `hres_wrapper.h`, `l_rad_rt.h`, and more to be listed), and where framework's
@@ -2958,6 +2990,33 @@ Details of the design are in §6. Steps:
      stays undispatched**, as under SWIG, so refractor-muses' two classes that define it under the plain name
      need no change. `_v_<name>` stays as the override hook (21 overrides downstream). geocal's review takes the
      same check.
+   * **From the sync of 2026-12-18 (§13.12), for this step.**
+     **`__repr__`:** the rules library's `printable` now gives every printable class `<Name: text>`, `text` being
+     the whole of what `str()` gives. Under SWIG the classes have Python's default repr; many framework prints
+     are long and nested (53 files in `lib/` use `OstreamPad`), and a repr is taken unasked (a debugger, pytest's
+     failure report): **handoff question 61** decides which classes get which repr. A later `def` of `__repr__`
+     doesn't replace it (nanobind chains a second definition behind the first): assign the attribute, after
+     `printable`. A repr shows everything `==` compares (geocal's planet types printed alike while unequal).
+     **DR31's rule for `==` and hashing has its helpers:** `value_equality` (`__eq__` and `__ne__` from the C++
+     operator, `__hash__ = None`) and `unpackable` (`__len__`, `__iter__` and a one-line repr, deliberately no
+     `__getitem__`: numpy would take a list of such objects for a sequence of sequences). A type that becomes
+     unpackable lets old code run wrongly instead of failing (geocal: `ic, ok = f(...)` then unpacked the
+     coordinate): where a return changes shape (step 12), the upgrade guide's checklist greps for the old form.
+     **The class creation hook** (DR33's check), and any deprecation warning from Python, warns through
+     `warnings.warn(..., skip_file_prefixes=(<package dir>,))` (Python 3.12; the floor here is 3.13), not a fixed
+     `stacklevel`, which pointed into geocal's own file once two hooks were chained; the test asserts the
+     warning's file name. A hook that has to tell a bound class from a Python one can't go by `__module__`
+     (geocal's does, and takes a class bound by another nanobind module for a Python one); the rules library
+     sets no marker on every bound class (`_cxx_generic_object` only on `GenericObject` classes), so ask for
+     one in `register_type` if a framework hook needs the test.
+     **Enums (DR28), what `enum class` broke in geocal** (41 enums, its step 10c; the compiler found every
+     place): a value kept in an `int` array or field, a Blitz index, `os << value` (exception messages,
+     `BOOST_CHECK_EQUAL`: a template `operator<<` for scoped enums in the test support header), an
+     `nb::overload_cast` on a function that gained an overload, and `using enum` not allowed for a member enum of
+     a class template (`static constexpr` copies instead). `nb::enum_` with `nb::is_arithmetic()` keeps `==`
+     against integers. **A test that counts** (`len(names) == 14`) passes when a class is added: compare with
+     the names parsed from the binding files. **Deprecated Python names and the optional libraries' flags:**
+     handoff questions 62 and 63.
    * **Exceptions (DR30, Q40; ruled 2026-12-07, as a joint decision with geocal).** The subclasses F1 step 6
      adds (index, value, file) each derive from `RuntimeError` and from the matching Python class (`IndexError`,
      `ValueError`, `OSError`), registered with the rules library's **`exception_class<T>(m, "Name", doc, {bases...},
@@ -3063,6 +3122,12 @@ Details of the design are in §6. Steps:
    missing, 2 that no longer exist, 3,652 `Incomplete`, no `_v_` methods. refractor-muses' mypy run then checks
    against true signatures and may report mismatches the old stubs hid (a line in the upgrade guide). Not
    tested: which a type checker prefers when both are installed.
+   **From the sync of 2026-12-18 (§13.12):** an `nb::sig` belongs to one property definition, so a property
+   bound again in a subclass loses the base's `| None` and mypy stops finding the callers (geocal's two most
+   used raster classes): after a getter gains `| None`, grep every `def_prop_*` of that name and read the
+   generated stub of the subclasses. mypy doesn't read the body of a function without annotations: after a
+   getter gains `| None` or a method becomes a property (DR33), run `mypy --check-untyped-defs` over the Python
+   programs and `bin/` (geocal: five calls of a method turned property were a `TypeError` only at run time).
 8. **Serialization on the Python side**: `__reduce__` with the Boost binary blob (kept as `bytes`), the renamed
    in-memory functions (`serialize_write_binary_string`, `serialize_read_binary_generic_string`), the per-thread
    archive base directory instead of `chdir`, with a temporary `DirChange` in the read functions until every
@@ -3261,6 +3326,13 @@ searched). For James, noticed while reading: `GmaoReader.__init__` sets
 of F5 step 6a and gains from nanobind's stable ABI (one wheel for every Python version) and from the smaller
 bindings. If the test and example data is to leave the install (F8, §16.6), do that first: it takes 78 MB
 out of the wheel.
+**From the sync of 2026-12-18 (§13.12):** a stable ABI build that no regular check compiles is broken by the
+first change that can break it (geocal: one call outside the limited API in a binding header, and six checked
+batches went by). From F5 step 6a a `check_all.sh` step compiles a few binding files with
+`-DPy_LIMITED_API=0x030d0000 -fsyntax-only` (geocal's `script/check_limited_api.py`, from
+`compile_commands.json`, 17 s for three files), and the bindings have one code path for both builds (no `#ifdef
+Py_LIMITED_API`), so the regular tests run what the wheel runs. And what the wheel may link is checked by the
+wheel target, not stated in a sentence: geocal's would have bundled a newly optional library without a sound.
 
 1. `script/build_wheel.sh`, run in the pixi environment: `pip wheel --no-deps --no-build-isolation` with
    only the `python` install component (no SDK), then the repair: the closure of `librefractor.so` copied
@@ -3460,6 +3532,12 @@ the end, and 38 findings in the review of the fixes.
    bug 22 was under SWIG); a constructor that keeps the array it was given (the `FORCE_COPY` test of FT3(g),
    run for every bound constructor that takes an array). And each sweep fails on an empty tree and prints
    how many files it scanned.
+   **Added 2026-12-18 (§13.12): the zero-argument sweep** (geocal's `binding_smoke_test.py`,
+   `test_zero_arg_methods`): on a fresh object of every class of the instance table, every method that takes no
+   argument is called; an exception fails the test unless a table lists it for that method with its type (keyed
+   `Class.method`, so a new `TypeError` elsewhere fails), and what changes things outside the object (`close`,
+   `flush`) is skipped with a reason. Its first run in geocal found two bugs (a return type that wasn't bound,
+   a NaN cast to an integer). From F5 on, and in the OSS variant too, which binds more classes.
 8. **Wrappers that don't forward everything, and codes that collide** (geocal's review of its finished work,
    2026-12-06, §13.9; found after its bug phase, by a sweep the phase didn't have). `ImageGroundConnectionCopy`
    forwarded most virtuals and silently used the base default for two, so a copy gave different answers from
@@ -3584,6 +3662,23 @@ its fix phase; the review then found about 60 items its phases had missed, one o
    maintainer's ruling, a line in `RELEASE_NOTES_2.0.md`'s porting section, and the next `-rcN`; tags are never
    moved. The reason (geocal's ECOSTRESS bindings, ported once and then three more times): a downstream port
    made before the API stops moving is made again.
+8. **An omission audit before the tag** (added 2026-12-18, §13.12; geocal's `handoff_audit_2026_12_18.md`). A
+   session that looks for what was dropped, not for stale text: each "to do", "to run", "for the maintainer"
+   and "left for step N" in the reviews and notes, checked against the documents that carry work forward (the
+   handoff, this plan's open table, the progress log). geocal's readers went through 51 notes and found 14
+   missed items and 16 stale places, among them a standing rule that had lapsed unnoticed (no sanitizer or
+   clang build since 2026-12-01) and work "left for step N" that step N's brief never named. So **the tag's
+   criteria name the standing runs** with their dates at the tagged commit: `check_all.sh --clean`, and the
+   sanitizer and clang configurations of §4's phase-end rule.
+9. **The snapshot and the upgrade guide are checked by tool** (added 2026-12-18, §13.12). Before its output
+   becomes the contract, `api_snapshot.py`'s classifier is tried on known cases under nanobind: a static method
+   is a plain `nb_func` in the class dictionary, so the `isinstance(obj, staticmethod)` test
+   (`script/api_snapshot.py:79`) will list it as a method, as geocal's did. And a script compares the SWIG-era
+   names (`script/check_all_baseline/swig_era/`) with the 2.0 names and marks each name gone, or changed in
+   kind (a method become a property), that the upgrade guide doesn't mention (geocal's
+   `script/api_compare_1x.py`; the comparison found the `std::vector` methods of every vector class and a
+   removed class in neither document). The guide's rows describe what 1.12 accepted (geocal's had rows on
+   keywords its 1.x never took), and what it states about 1.12 is run on the `swig-final` build.
 
 ### Phase F8: later and optional
 
@@ -4293,7 +4388,7 @@ what the skeleton has today for each item below). Summary:
 | **P2** | Blitz serialization: a sample of framework's convention for column-major members (load row-major, the class converts), and the two element types framework serializes that the skeleton's type list rejects (`char`, a class type) | F0 step 9 | item 8 |
 | **P3** | `serialize_macros.py`: tests for the script and one decision (a base macro for template bases). **The dry run over framework is done** (the reviewer, 2026-11-12): 634 changes in 455 files, 11 lines left for hand work | F1 step 8 | new |
 | **P4** | The CMake reference build's options: coverage first, then sanitizers, `-Werror`, debug flags under conda, stubs | FT1 (coverage), F0 step 4 | item 9 |
-| **P5** | The converter. **It aborts on framework's files today** (10 of 302 raise, then an unknown base class stops the rest) and silently mis-converts `_derived` attributes and `%rename`. First make it survive and report per file, then tests (against its own frozen output), then framework's macros, with a specific rule for `%sub_state_virtual_func` (used in 13 files beyond its own); the RT interface `.i` files must convert with no hand work | F5 step 0 (step 1 as early as possible) | item 1 |
+| **P5** | The converter. **It aborts on framework's files today** (10 of 302 raise, then an unknown base class stops the rest) and silently mis-converts `_derived` attributes and `%rename`. First make it survive and report per file, then tests (against its own frozen output), then framework's macros, with a specific rule for `%sub_state_virtual_func` (used in 13 files beyond its own); ~~the RT interface `.i` files must convert with no hand work~~ (overtaken by the decision of 2026-11-19: they are generated and leave the converter's load at F5 steps 0 and 2a, §6.6; geocal's plan §12 had this row on its list, fixed 2026-12-18) | F5 step 0 (step 1 as early as possible) | item 1 |
 | **P6** | Director shapes: `Observer<shared_ptr<T>>` and `Observer<vector<shared_ptr<T>>>`, a class template with virtuals, a director deep in a virtual diamond, a pure virtual property, a pure or several-argument virtual whose override changes an argument in place, a class-scope enum, Python methods added to a bound class | F5 step 0 | items 2, 3, new |
 | **P7** | A class-template family over rank bound from one function template; a minimal auto-derivative type and the decision on `blitz::Array<AutoDerivative<double>, N>`; `blitz::Array<std::string, N>` | F5 step 0 | items 4, 5 |
 | **P8** | Python-side contracts under nanobind: the `ABCMeta` conflict pinned, a Python mixin as a second base with pickle and deep copy, `None` where C++ accepts null, `isinstance` | F5 step 11 (FT6 is written against SWIG and doesn't wait) | items 6, 7 |
@@ -4501,6 +4596,7 @@ geocal runs the same phases first. Re-read before each framework phase:
 | Every environment update | `third_party_testing_plan.md` §4 and §7 (here: `env_update_third_party_checks.md`) | The procedure: old environment kept, release notes read, both compared |
 | Always | The skeleton's "Notes for geocal (and framework)" table | New rows |
 | Always | geocal's plan §11.1 ("What geocal learned, for framework"), which geocal keeps current for this purpose (its standing rule of 2026-11-24) | New and extended rows; they include lessons that were only in its sessions' memory |
+| Always | geocal's `code_quality_followup_lessons_for_framework.md`, a section per step of its code quality follow-up (§1 to §11 read at §13.11, §12 to §23 at §13.12); its standing rule lapsed once, after its step 10d2, and its handoff audit caught it | New sections; each claim checked in the trees before it is used here |
 
 Each sync ends with a dated note here saying what changed in this plan.
 
@@ -4954,6 +5050,53 @@ three copies).
 107's scan as a `check_all.sh` script until F5), 58 (`cxx-python-rules`; answered 2026-12-12, Reminders), 59 (which forms FD0's sample tries), 60
 (an RC tag as the freeze).
 
+### 13.12 Sync of 2026-12-18 (geocal's code quality follow-up steps 4 to 13, C7, Embree, its handoff audit)
+
+Asked for by the maintainer. geocal on that day: `develop_2_0` at `b12953b44` (clean, 296 commits ahead of its
+remote), its follow-up at step 13 (the API snapshot and `UPGRADING_2.0.md`), only its question P1 open. The
+skeleton: `modernize` at `65e5413` (clean, 69 ahead). Read: geocal's lessons for framework §12 to §23 (new since
+§13.11), its `maintainer_decisions_2026_12_13.md` and `_14.md`, the `CLAUDE.md` and plan §12 changes since
+`c059233a3`, `catch2_vs_boost_test.md`, `handoff_audit_2026_12_18.md`; the skeleton's nine commits since `17ae028`
+(its "Notes for geocal (and framework)" table has no new row). **Each claim used below was checked in the trees**
+by four read-only sub-agents and the lead (§1 rule 14): the "Corrected" column has what didn't hold. C7 (the value
+types) was read on 2026-12-15 and 16 and has its own note, `geocal_c7_value_types_read_2026-12-15.md`.
+
+**Changed in this plan:** the Reminders; §4 (the second machine bullet); F5 steps 1, 4, 5a, 7; FB item 7; F7 (the
+wheel target); FR items 8 and 9; §11 (the P5 row); §13's table; §14. Outside the plan: handoff questions 61 to 65.
+**No library code changed.**
+
+| For | Finding (where) | What framework does | Corrected |
+|---|---|---|---|
+| Reminders, F5 step 1 | **The rules library since `17ae028`**: `e76a50b`, `ae54b9b`, `d6677cc`, `4764374`, `3bbb269`, `0101d27` (value types), `d4048b4`, `a75abcb` (the step 8 helpers and a read error for a newer archive); geocal's `rules-sync` diff of the two trees is empty; `CXX_PYTHON_RULES_VERSION` still 2 | Copy at `a75abcb` or later; step 1 lists what it brings; a `rules-sync` step in `check_all.sh` from F5 step 1 | `65e5413`, the skeleton's last commit, is only its `ci_local.sh` dropping an active environment from `PATH`: framework's `env/Makefile` and `test_build.sh` run under `env -i` already |
+| F5 steps 0 and 1, §0 | **C7, value types off `GenericObject`** (lessons §15; the note): the hierarchy rule (all classes have a copy rule or none, checked by `check_value_types.py` through `_cxx_copy_rule`); the tracking pin, the stand-in and the map's version only matter when a type moves | Ruled 2026-12-15: no framework type moves; `ArrayAd` and `ArrayAdWithUnit` not values. Step 1 has the rest | **The converter gives no help**: `i_to_nanobind.py` has no value type handling (geocal's handoff audit 1.10) |
+| F5 step 4, FD | **The trampoline guard by parameter types; the conformance suites' registry rule; the interface dump** (lessons §12; `check_trampoline_overrides.py`, `cxx_virtuals.py`, `dump_python_interface.py`) | Step 4 | The dump is run by hand, in no check. **The shim for a virtual turned pure** (the old Python name called for one release, a `FutureWarning` at class creation) has no case planned here: FD's changes to virtuals are rows of the upgrade guide; it is the tool if question 62 is answered with yes |
+| F5 step 5a, question 61 | **`printable` gives a `__repr__`** (lessons §13; `cxx_python_rules_nb.h`, `printable_repr`); assign, don't `def`, a second one | Question 61 | geocal's note says it changes "what framework's tests print in failure messages only": here the prints are long and nested, so it is a choice |
+| F5 step 5a (DR31) | **`value_equality` and `unpackable`**, the split by what each does; no `__getitem__`; old unpacking code that still runs, wrongly (lessons §13, §21) | DR31's written rule uses them; the guide's grep for the old form | — |
+| F5 step 5a (DR33, DR13, DR21) | **Warnings from class creation hooks by `skip_file_prefixes`** (`binding_extension.py:34-38`); "bound class" by module name is a guess (lessons §12) | Step 5a | The marker in each bound class's `__dict__` is geocal's proposal, not in the library: its hook still goes by `__module__`. framework's Python has four `warnings.warn` calls and none gives a `stacklevel` |
+| F5 step 5a (DR28), F2, the FR line before step 12 | **geocal did what §13.11's row (b) listed** (its step 10c, `2e5f31c7c`, `498546ee3`): 41 enums to `enum class` with `using enum`, `[[nodiscard]]` on 203 functions, file names as `std::filesystem::path` | DR28's list in step 5a. For FR's line: `[[nodiscard]]` goes on declarations, not on a result struct's `operator=`, and a dozen tests that call only to see a throw need `(void)`; a path has no `operator+`, `ostream << path` quotes it, `std::format("{}", path)` doesn't compile with this libstdc++, and an `nb::overload_cast` changes with the header | The scripts that made the `[[nodiscard]]` and enum changes were not committed (geocal's log: "in the batch's scratch"), so there is nothing to take but the rule. framework: 19 plain enums, no `enum class` (as this plan counted) |
+| F5 step 7 | **`\| None` in a stub is per property; `mypy --check-untyped-defs`** (lessons §14, §19) | Step 7 | — |
+| FB item 7 | **The zero-argument sweep** (lessons §13; `binding_smoke_test.py:141-182`) | FB item 7 | The table's keys are `Class.method` or a bare method name (`pop`, `read_all`), not all per class |
+| F7 | **A check of the limited API compile; the wheel target refuses what the wheel mustn't link** (lessons §14, §18; `check_limited_api.py`) | The wheel target's paragraph | Three files are compiled now (the commit message says two) |
+| FR items 8 and 9 | **The omission audit; the snapshot as a checked contract; the guide checked against the old names by tool; the classifier's static methods** (lessons §21, §23; `make api-check`, `api_compare_1x.py`, `doc/api/`) | FR items 8 and 9. "Decide public or private before freezing": F1 step 14 does it for Python (`__all__` in every module) | The audit gives no single count of items read (51 notes, three readers). FR item 7 already has the snapshot as the contract |
+| §4 | **The second machine after eleven days** (lessons §22) | The "No second machine" bullet: a step says what waits for a configuration it couldn't run | framework's decision stands (no library that exists on one machine only); `rifle` is used for the JPL issues (§17) |
+| §2, FT0 | **Boost.Test stays, for framework too** (maintainer, 2026-12-17; `catch2_vs_boost_test.md:3`): 232 test files here, no dependency removed | Nothing: §2 says so. The helper geocal plans (`GEOCAL_CHECK_THROW_MSG`, not written yet) exists here: `CHECK_THROW_EXCEPTION` and `CHECK_THROW_EXCEPTION_CONTAINS` (`unit_test_support.h:222, 236`). `BOOST_TEST(a == b)` in new tests where both values help (its section 4); no use in `lib/` today | Told to geocal |
+| Question 62 | **geocal's rename policy** (its step 10's question 1, `maintainer_decisions_2026_12_14.md`): a C++ rename is a hard break; a Python rename keeps the old name one release with the package's own warning class, an error in its own tests; a method that became a property can't be kept. Old module paths through a meta path finder (lessons §19, §20) | Question 62. Today: no general policy; old names go and are rows of the guide (§6.9), two items stay one release (DR13, DR21), the names that move to `rf.heritage` get no alias (F5 step 5a, §6.9) | The decision was geocal's own, not a joint one |
+| Question 63 | **One rule for optional libraries** (lessons §17; `doc/optional_dependencies.md`): always compiled and bound, throws naming the library, `have_x()` and a Python `have_x` flag | Question 63. Today: OSS sources are dropped without the library (`lib/Implementation/CMakeLists.txt:291-306`), Lua is `#ifdef HAVE_LUA` in about 150 files, the Python tests probe with `hasattr(rf, "LuaState")` and `hasattr(rf, "OssMasters")` | "Run each flag's other side" is met: the Lua and OSS variants are builds of their own ("Current state") |
+| F1 step 9a, question 64 | **One include directory** (RV25; `geocal.pc.in:30-40`): geocal's headers are `geocal/x.h` only, because a project using both libraries had same-named headers in two directories | Nothing has to change: framework exports one directory (`include/refractor`, bare names; `CMakeLists.txt:404-406`, `lib/CMakeLists.txt:18,28`) and has no `.pc`; geocal's change removes the clash from its side; step 9a's consumer test already builds with only what the package exports. Whether framework's headers get a prefix too: question 64 | The lessons say "framework should drop its own second `-I`": it has none. The "17 header names" are listed nowhere (six examples in geocal's RV25) |
+| F1 steps 2b, 12, 13 | **No site paths as defaults, checked at every place a variable is set** (lessons §17) | Found by the sweep made for this sync: `lib/fmodel_create.py:9,70` (`/home/smyth/Local/framework/`; question 65), and seven probes in `script/bug_hunt/` with `/data2/smythdata/refractor-framework` written in (reproduction scripts; one reads `srcdir` first). No `/groups/`, `/project/` or JPL path in `lib/`, `cmake/` or `python/` | — |
+| Small rows | (a) **Folding a class into its base** can keep the archive bytes (`using Old = Base;`, a placeholder type where the folded class wrote a base element; lessons §14). (b) A check that lists files with `git ls-files` misses the file just added: `--cached --others --exclude-standard`. (c) A test that mirrors the library's formula cancels its error; a finite difference in a variable that rounds divides by the step taken. (d) What a comparison's tolerance lets through is measured (geocal's projection test passed a DEM 5 m too high). (e) Two major versions of one C library in a process: `nm -D` both before choosing a package; a new class name is grepped in the downstream trees. (f) A go/no-go measurement goes before most of the work, against a baseline taken once. (g) A count constant in a test (`== 14`) | (a) Not needed for FD1's and FD6's folds: nothing has to stay loadable (§0), the golden files are regenerated. (b) For the "every golden and test file is in the source package" check of §13.8 when it is written (F1 step 9); `check_all.sh:281` lists only tracked files, for ruff. (c) The derivative tests seen perturb state elements; no finite difference in time was found in `lib/` (`Time` is one double of seconds, so it would round the same way). (d) Bug 124's tolerance (handoff question 47) is the open case. (e), (f) For F8's threading work and any new dependency. (g) Step 5a | (c) is a grep of the tests, not a proof |
+| Not for framework | The raster rules (lessons §14: reads in the image's own type, `writable()`), Embree itself, the JPL test data variables | — | — |
+| Downstream | geocal's scans of framework and refractor-muses for its removed names, keywords and `None` lists found nothing; its `doc/class_usage.md` has one column for both trees (framework at `ce1f9747`) | Nothing: neither tree uses geocal (no file of refractor-muses' source names it; framework's mentions are comments) | The column counts name matches (`ArrayAd` 362, `Printable` 110): framework's own classes of the same names, not uses of geocal |
+| §11 | The P5 row still said the RT interface `.i` files "must convert with no hand work" (on geocal's plan §12 list) | Struck: they are generated (2026-11-19) | — |
+
+**Where framework is ahead, for geocal to take:** the exception message helpers (above); `Gperftools_FOUND` is
+defined for the library and tested nowhere in `lib/` (`lib/CMakeLists.txt:56-58`; found by the sweep, an F1 step
+9 item, not geocal's).
+
+**Questions for the maintainer from this sync** (handoff, 61 on): 61 (which repr the component classes get), 62
+(deprecated Python names for one release, with a warning class), 63 (the optional library rule: flags only, or
+always compiled), 64 (a `refractor/` prefix for the installed headers), 65 (`lib/fmodel_create.py`).
+
 ## 14. Changes to this plan
 
 | Date | Step | Result |
@@ -5020,6 +5163,8 @@ three copies).
 | 2026-12-11 | F0 ends | Every step done but step 8's tag and kept build (before F4) and bug 124's tolerance; the rulings of 2026-12-10 and 11 carried out; handoff `f0_handoff_2026-12-10.md` with questions 29 to 55 |
 | 2026-12-12 | F0's phase-end plan review (§4) | Header and "Current state" rewritten for the end of F0; the open table's owners (bug 37 ruled, 10 to 12 and F0 step 9's rows done, the environments against their locks, new rows for the phase-end checks, the corpus count, the XML copies and `BUILD_THIRDPARTY_RT=no`); status lines for F0 steps 1, 2, 3, 6a, 8b, 9a; F1 step 1 (`vlidort_rt.cc` already compiles with Lua); F1's "Before starting" (new); this table's F0 rows. Memory index read (§1 rule 10) |
 | 2026-12-12 | Sync with geocal and the skeleton (§13.11) | geocal's code quality follow-up steps 1 to 4 and the rules library batch in the skeleton (`a65cc4a`, `d75aa3e`, `17ae028`): the exception classes, the keyword rule, FD0's second form, the copy from the skeleton at `17ae028`, the rules version downstream, the trampoline guard, director archive forms, the no-optional-packages run, wheel licences; reminders rewritten (the staged paragraph of another framework session folded in); questions 56 to 60. "Current state", F1 steps 3, 6, 7, 9a, 14, FD0, F5 steps 0, 1, 4, 5a, 8, F7, §1 rule 12, §6.1, §10, §13.10 |
+| 2026-12-15 | geocal's C7 value types read (§0, §13.10) | `geocal_c7_value_types_read_2026-12-15.md`. Ruled: no framework type moves off `GenericObject` in 2.0; `ArrayAdWithUnit` not a value at the Python boundary, as `ArrayAd`, arrays read only from Python |
+| 2026-12-18 | Sync with geocal and the skeleton (§13.12) | geocal's code quality follow-up steps 4 to 13, C7, Embree and its handoff audit; the skeleton to `65e5413`: the copy at `a75abcb` or later with a `rules-sync` check, the value type sweep, `finish_module`, `__repr__`, the zero-argument sweep, the limited API check, an omission audit and tool checks of the snapshot and the guide before the tag; the P5 row struck. Handoff questions 61 to 65 |
 
 ## 15. Lua: what keeping it costs
 
