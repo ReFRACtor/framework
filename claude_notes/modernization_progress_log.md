@@ -2887,5 +2887,26 @@ the warning baseline was missing as in the other two, written from this clean bu
 minimums kinds plus one, `'_POSIX_C_SOURCE' redefined` from python 3.15's `pyconfig.h` (a header include order
 to look at when the default environment moves to 3.15, not before).
 
-Left in "Before starting": item 1 (asan, coverage; heavy, one at a time) and
+**Item 1, the coverage check and F1's coverage baseline** (2026-12-19 00:48 to 05:24; environment first brought to
+the lock, question 54, the same changes as multiview's). `ci_local.sh --clean coverage`: build ok, python 2582
+passed and 128 skipped (95 minutes serially at -O0; the serial pytest process grew to 8.7 GB, worth a look for what
+holds memory across the session), but the C++ step registered no suite: `ninja clean` leaves a coverage build's
+`*.gcda`, libgcov's checksum warning about them went into `test_all --list_content`, and `unit/test_all_list`
+couldn't parse it. `script/coverage.sh` (which deletes the counters itself) then ran the C++ suites and stopped at
+its first gcovr call: gcovr 8.8 refuses a function placed on two lines by different translation units
+(`Printable<T>::desc`); `--merge-mode-functions=separate` added. The first report (88.9%) was wrong: 244 objects
+and their `.gcno` of an old test layout (`test/CMakeFiles/test_all.dir/__/lib/...`, 2026-12-08), which no target
+builds and `ninja clean` doesn't know, were read with their old line numbers, so comments in headers counted as
+unrun lines (`fp_exception.h` 56%, Support 82.6%). They were deleted (by mistake `test_all.cc.o` with them, rebuilt
+at once; the library untouched, same Build ID), the python half's report regenerated from its counters and the C++
+half run again. **`check_all.sh --clean` now deletes `*.gcda` and `*.gcno` after `ninja clean`.**
+
+**Result** (`coverage_f0_end_2026-12-19.md`, the summary): hand-written C++ **92.1%** by the C++ tests alone (92.7%
+with python; FT9 92.3%), the python package **84.0%** (FT9 82.6%; pytest under `-n 2`: 2582 passed, 17 skipped,
+111 xfailed), the generated RT interface 77.0%, `lib/` Fortran 68.1%, the SWIG wrapper 18.2%. By directory (C++
+alone): Interface 97.3%, Implementation 90.6%, RadiativeTransfer 91.8%, StateMapping 92.9%, Support 93.2%,
+Example 96.8%. C++ suites: 285 of 286, `golden_archive` ended by bug 219 (question 66). No warning baseline was
+written for the coverage build (its warnings were not compared).
+
+Left in "Before starting": item 1 (asan; heavy, one at a time) and
 T28 (the backport batch; heavy). Item 5 goes with step 4.

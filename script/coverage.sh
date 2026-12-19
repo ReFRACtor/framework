@@ -75,8 +75,12 @@ gcov=$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-gcov
 # Options shared by every gcovr call on lib/. gcovr's file names are relative
 # to the source tree. Tests and the files only the tests are built from
 # aren't counted. The build tree is searched too (the gcda files are there).
+# A function gcc places on two lines in different translation units (an
+# inline template member, e.g. Printable<T>::desc) is an error in gcovr 8's
+# default merge mode; "separate" keeps one entry per line.
+merge_opt=(--merge-mode-functions=separate)
 gcovr_opts=(-j "$jobs" -r "$srcdir" "$builddir" --gcov-executable "$gcov"
-            --gcov-ignore-parse-errors=all)
+            --gcov-ignore-parse-errors=all "${merge_opt[@]}")
 lib_filter=(--filter "$srcdir/lib/"
             --exclude '.*_test\.cc' --exclude '.*_fixture\..*'
             --exclude '.*/test_all\.cc' --exclude '.*/global_fixture.*')
@@ -139,17 +143,17 @@ EOF
     run_gcovr --json "$outdir/py_cpp.json"
     # The SWIG wrapper (generated, in the build tree), by its own gcovr call.
     gcovr -j "$jobs" -r "$builddir" "$builddir" --gcov-executable "$gcov" \
-        --gcov-ignore-parse-errors=all \
+        --gcov-ignore-parse-errors=all "${merge_opt[@]}" \
         --filter "$builddir/bindings/python/swig/" \
         --json "$outdir/bindings.json"
 fi
 
 if [ -e "$outdir/cpp_only.json" ] && [ -e "$outdir/py_cpp.json" ]; then
-    gcovr -r "$srcdir" "${lib_filter[@]}" --add-tracefile "$outdir/cpp_only.json" \
+    gcovr -r "$srcdir" "${lib_filter[@]}" "${merge_opt[@]}" --add-tracefile "$outdir/cpp_only.json" \
         --add-tracefile "$outdir/py_cpp.json" --json "$outdir/combined.json"
     rm -rf "$outdir/html" && mkdir -p "$outdir/html"
     # The HTML leaves out the generated RT interface (it would swamp the list).
-    gcovr -r "$srcdir" "${lib_filter[@]}" \
+    gcovr -r "$srcdir" "${lib_filter[@]}" "${merge_opt[@]}" \
         --exclude '.*/(lidort|vlidort|spurr|twostream|first_order)_interface(_|\.).*' \
         --add-tracefile "$outdir/combined.json" \
         --html-details "$outdir/html/index.html"

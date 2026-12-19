@@ -215,7 +215,14 @@ for name in "$@"; do
   (
     flock -n 9 || { add_summary "$name" setup "" "FAILED: another check_all.sh is using $build"; exit 1; }
     if [ "$clean" = yes ]; then
-      step "$name" clean "ninja clean" || exit "$status"
+      # ninja clean leaves a coverage build's counters (*.gcda): against
+      # the rebuilt objects libgcov reports a checksum mismatch on stderr
+      # at every run, which breaks unit/test_all_list's parsing of
+      # test_all --list_content, so no C++ suite is registered. It also
+      # leaves the notes (*.gcno) of objects no target builds any more (an
+      # old layout's), which gcovr reads with their old line numbers. The
+      # rebuild writes the notes of every object it compiles again.
+      step "$name" clean "ninja clean && find . \\( -name '*.gcda' -o -name '*.gcno' \\) -delete" || exit "$status"
     fi
     if ! step "$name" build "ninja -j $jobs all && ninja -j $jobs test_all"; then
       # The new warnings may say why; never a baseline from a failed build.
