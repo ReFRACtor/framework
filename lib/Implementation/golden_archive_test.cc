@@ -37,6 +37,22 @@
 using namespace FullPhysics;
 
 namespace {
+// In a build whose LIDORT or VLIDORT maxima aren't the golden archives'
+// (the multiview and coverage builds), an archive holding a Fortran
+// record image of those codes can't be read (handoff question 66,
+// option (a)): such an entry is skipped there, with a message. In the
+// reference build nothing is skipped this way.
+bool skip_other_rt_dimensions(const GoldenEntry& E, const std::string& Golden)
+{
+  if(golden_rt_dimensions_are_reference() ||
+     !golden_other_rt_dimensions(E, Golden))
+    return false;
+  BOOST_TEST_MESSAGE("Skipping " << E.path << ": it holds a LIDORT or VLIDORT "
+                     "record image written with the reference maxima, which "
+                     "this build's can't read");
+  return true;
+}
+
 void check_fresh_write(const std::string& Group)
 {
   int n = 0, nskip = 0;
@@ -57,6 +73,8 @@ void check_fresh_write(const std::string& Group)
       ++nskip;
       continue;
     }
+    if(skip_other_rt_dimensions(e, golden))
+      continue;
     try {
       std::string a = e.write();
       bool same = (a == golden);
@@ -84,6 +102,8 @@ void check_rewrite(const std::string& Group)
     std::string golden;
     // A missing file is fresh_write's error
     if(!golden_read(e.file, golden))
+      continue;
+    if(skip_other_rt_dimensions(e, golden))
       continue;
     try {
       std::string a = e.rewrite(golden);

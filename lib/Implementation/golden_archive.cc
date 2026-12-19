@@ -3,6 +3,8 @@
 #include "blitz_array_serialize_support.h"
 #include "auto_derivative.h"
 #include "boost_rational_serialize_support.h"
+#include "lidort_interface_types.h"
+#include "vlidort_interface_types.h"
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/archive/polymorphic_binary_iarchive.hpp>
 #include <boost/archive/polymorphic_binary_oarchive.hpp>
@@ -386,6 +388,28 @@ bool FullPhysics::golden_platform_is_reference()
 #else
   return false;
 #endif
+}
+
+// The CMake defaults (thirdparty/lidort-3.8, thirdparty/vlidort-2.8)
+// the golden archives were written with. The multiview variant builds
+// VLIDORT with 5 viewing zenith and 5 azimuth angles.
+bool FullPhysics::golden_rt_dimensions_are_reference()
+{
+  return Lidort_Pars::instance().max_user_relazms() == 3 &&
+    VLidort_Pars::instance().max_user_vzangles() == 1 &&
+    VLidort_Pars::instance().max_user_relazms() == 1;
+}
+
+bool FullPhysics::golden_other_rt_dimensions(const GoldenEntry& E,
+                                             const std::string& Archive)
+{
+  try {
+    E.rewrite(Archive);
+  } catch(const std::exception& ex) {
+    return std::string(ex.what()).find("written by a build with other") !=
+      std::string::npos;
+  }
+  return false;
 }
 
 std::string FullPhysics::golden_normalize(const std::string& Archive)

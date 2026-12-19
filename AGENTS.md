@@ -103,8 +103,9 @@ The user retains full control over commit messages and timing.
 **Exception: the modernization plan** (`claude_notes/modernization_plan.md` §0, "Commits", maintainer
 2026-11-10). Work that carries out that plan on `develop_2_0` is committed as it goes (several commits per phase
 as needed), **never pushed**, and **stops at the end of each phase** for the maintainer's review before the next
-phase starts. Merges of JPL's `master` (`jpl_master`) are their own commits. Everything else in the repository
-stays stage-only, as above.
+phase starts. Merges of JPL's `master` (`jpl_master`) are their own commits. The plan's backports to
+`maintain_1.12` (T28) are committed on that branch the same way, never pushed (maintainer 2026-12-19). Everything
+else in the repository stays stage-only, as above.
 
 ## Documentation Practices
 

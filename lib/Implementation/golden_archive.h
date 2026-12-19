@@ -97,6 +97,14 @@ std::string golden_archive_dir();
 /// otherwise a description of this one; and whether this is it.
 std::string golden_platform();
 bool golden_platform_is_reference();
+/// True when the LIDORT and VLIDORT maxima this build was configured with
+/// are the ones the golden archives were written with (the CMake defaults).
+/// An archive holding a LIDORT or VLIDORT interface class (a Fortran
+/// record image) can be read only with the same maxima.
+bool golden_rt_dimensions_are_reference();
+/// True when reading Archive throws because it holds a Fortran record
+/// image written with other RT maxima (check_fortran_record_image).
+bool golden_other_rt_dimensions(const GoldenEntry& E, const std::string& Archive);
 
 /// Replace the test data and ABSCO directories at the start of the
 /// strings of a binary archive by their tokens, and back.

@@ -3,6 +3,11 @@
 #include <cmath>
 #include "unit_test_support.h"
 #include "linear_algebra.h"
+#include "serialize_function.h"
+#include <boost/filesystem.hpp>
+#include <cstdint>
+#include <cstring>
+#include <fstream>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -474,6 +479,40 @@ BOOST_AUTO_TEST_CASE(lidort_lps_master)
   BOOST_CHECK_MATRIX_CLOSE_TOL( ts_surfacewf_calc(rsurfwfs,rulevs,rgeoms,rdirs), 
                                 ts_surfacewf_expt(rsurfwfs,rulevs,rgeoms,rdirs), 1e-6 );
 
+}
+
+// Origin: F1 before starting (the multiview check), bug 219. An archive
+// whose Fortran record image was written with other LIDORT maxima ended
+// the process (gfortran: "I/O past end of record on unformatted file").
+// A shorter image stands in for one from a build with smaller maxima: the
+// load now throws, naming the cause.
+BOOST_AUTO_TEST_CASE(record_image_of_other_dimensions_throws)
+{
+  auto m = boost::make_shared<Lidort_Lps_Masters>();
+  boost::filesystem::path f = boost::filesystem::unique_path();
+  m->write_fortran_file(f.string());
+  std::uint64_t sz = boost::filesystem::file_size(f);
+  std::string image(sz, '\0');
+  std::ifstream(f.string(), std::ios::binary).read(&image[0], sz);
+  boost::filesystem::remove(f);
+  std::string a = serialize_write_binary(m);
+  // The image is stored as its length (8 bytes) followed by its bytes
+  std::string len(reinterpret_cast<const char*>(&sz), sizeof(sz));
+  std::size_t pos = a.find(len + image.substr(0, 64));
+  BOOST_REQUIRE(pos != std::string::npos);
+  BOOST_REQUIRE(pos + 8 + sz <= a.size());
+  std::uint64_t shorter = sz - 8;
+  std::memcpy(&a[pos], &shorter, sizeof(shorter));
+  a.erase(pos + 8 + shorter, 8);
+  BOOST_CHECK_EXCEPTION(serialize_read_binary(a), Exception,
+    [&](const Exception& e) {
+      std::string w = e.what();
+      return w.find("Lidort_Lps_Masters") != std::string::npos &&
+        w.find("written by a build with other LIDORT dimensions") !=
+        std::string::npos;
+    });
+  // The unchanged archive still reads
+  BOOST_CHECK_NO_THROW(serialize_read_binary(serialize_write_binary(m)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
