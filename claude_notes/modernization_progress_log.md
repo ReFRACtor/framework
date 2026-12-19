@@ -2881,5 +2881,11 @@ coverage build uses the same dimensions, so its golden step will fail the same w
 by-hand rerun meant to run one suite started a whole ctest run, because `source ctest_wrap.sh` runs ctest; stopped
 after a few minutes, nothing left running.)
 
-Left in "Before starting": item 1 (asan, newest, coverage; heavy, one at a time) and
+**Item 1, the newest check** (the canary, `ci_local.sh --clean newest`, 2026-12-18 23:53 to 2026-12-19 00:21, its
+environment as solved before, not again): build, C++ (golden included) and python ok (2586 passed, 124 skipped);
+the warning baseline was missing as in the other two, written from this clean build: 91 kinds, 463 places, the
+minimums kinds plus one, `'_POSIX_C_SOURCE' redefined` from python 3.15's `pyconfig.h` (a header include order
+to look at when the default environment moves to 3.15, not before).
+
+Left in "Before starting": item 1 (asan, coverage; heavy, one at a time) and
 T28 (the backport batch; heavy). Item 5 goes with step 4.
