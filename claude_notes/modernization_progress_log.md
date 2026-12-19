@@ -2838,8 +2838,10 @@ time, so item 1 (the phase-end checks) and T28 (the backports) wait; the light i
   assertion (bug 73's kind); printing a vector with a null element segfaults (bug 33's kind), so the writer never
   prints one. The eight fixtures written into a scratch directory were compared with the committed ones as XML
   (both read and written by today's library, Boost's ids removed): the only differences are bug 38's `gamma`
-  and `gamma_last_step` (garbage before, 10 and 0 now), the observer bookkeeping at the top of each file (an
-  `olist`/`colist` entry moved, and one expired `weak_ptr` entry in a `colist`, which loading drops), and in
+  and `gamma_last_step` (garbage before, 10 and 0 now), the observer bookkeeping (an
+  `olist`/`colist` entry moved at the top of each file, and one new `colist` entry: the atmosphere registered as a
+  cache observer of its absorber, which the 2022 code didn't do; first misread here as an expired entry, because
+  the comparison's normalization also removed `object_id_reference`), and in
   `coxmunk` and `coxmunk_lambertian` the `StateMappingAtIndexes`' cached Jacobian (42 and 48 columns where the
   committed one was a constant). The pickled `SpectrumEffectNone` is gone: the fluorescence fixture's effect list
   is the committed one. Each new fixture reads and writes again **byte for byte**, so
@@ -2848,8 +2850,18 @@ time, so item 1 (the phase-end checks) and T28 (the backports) wait; the light i
   (fails with `unregistered class` on the writer before this change), `connor_solver`, `error_analysis` pass;
   the python tests that read the fixtures (`atmosphere_standard`, `downstream_contract`, `connor_solver`,
   `swig_director`, `shelve_xml_bin`, `observer`, `none_argument`, `swig_smoke`,
-  `factory_creator_forward_model`): 1655 passed, 1 skipped, 15 xfailed. The whole C++ and python runs come with
+  `factory_creator_forward_model`): 1655 passed, 1 skipped, 15 xfailed. **Missed by those checks** (found by the clang16 run
+  below): `unit/golden_archive` builds its fresh instances of nine classes from these fixtures, so their archives
+  gained the same `colist` entry (`AtmosphereStandard`, `ChapmanBoaRT`, `FirstOrderRt`, `FluorescenceEffect`,
+  `ForwardModelWithCloudHandling`, `HresWrapper`, `LRadRtFixedStokesCoefficient`, `PCARt`, `VlidortRt`); the nine
+  regenerated (`ninja golden_archive_generate` with a filter, Debug), each differing only by it (XML, ids kept).
+  `golden_archive` and `golden_archive_fixture` pass in Debug and clang16 after. The whole C++ and python runs come with
   item 1's phase-end checks, which run on this tree. FD regenerates again with its move to `ConnorSolverMAP`.
 
-Left in "Before starting": item 1 (clang16, asan, minimums, multiview, newest, coverage; heavy, one at a time) and
+**Item 1, the clang16 check** (`ci_local.sh --clean clang16`, 2026-12-18 20:21 to 20:45, the machine shared
+with geocal's session by turns, agreed between the sessions): build ok, 521 warning places, 0 new (2 of the
+baseline gone), python 2588 passed and 122 skipped, C++ 285 of 286: `unit/golden_archive` failed, the nine
+archives above, fixed by their regeneration (suite run again, passes). No clang-only failure.
+
+Left in "Before starting": item 1 (asan, minimums, multiview, newest, coverage; heavy, one at a time) and
 T28 (the backport batch; heavy). Item 5 goes with step 4.
