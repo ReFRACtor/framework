@@ -2863,5 +2863,11 @@ with geocal's session by turns, agreed between the sessions): build ok, 521 warn
 baseline gone), python 2588 passed and 122 skipped, C++ 285 of 286: `unit/golden_archive` failed, the nine
 archives above, fixed by their regeneration (suite run again, passes). No clang-only failure.
 
-Left in "Before starting": item 1 (asan, minimums, multiview, newest, coverage; heavy, one at a time) and
+**Item 1, the minimums check** (`ci_local.sh --clean minimums`, 22:03 to 22:31): build, C++ (golden included) and
+python ok (2586 passed, 124 skipped); the warning step failed only for want of a baseline (none had been written
+for this build). Written from this clean build's logs with `compare_findings.py extract`, as `--update-baseline`
+does: 90 kinds, 462 places, every kind also in Debug's baseline (Debug has 4 more: a hidden `print`, two
+`-Wc-binding-type` in `pca_eigensolvers.f90`, one sign comparison in `swig_to_python.h`).
+
+Left in "Before starting": item 1 (asan, multiview, newest, coverage; heavy, one at a time) and
 T28 (the backport batch; heavy). Item 5 goes with step 4.
