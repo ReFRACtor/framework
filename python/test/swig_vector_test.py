@@ -26,6 +26,14 @@ def ad(i):
     return rf.AutoDerivativeDouble(float(i), np.array([1.0, 0.0]))
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _release_shared_ctx():
+    """The fixtures' objects the shared Ctx holds (gigabytes) are dropped when
+    this module's tests are done, not at the end of the session"""
+    yield
+    sst.release_shared_ctx()
+
+
 def built(name):
     """a new instance of a class of the smoke test's table"""
     return lambda i: sst.shared_ctx().build(name)

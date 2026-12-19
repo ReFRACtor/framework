@@ -229,6 +229,7 @@ undecided, yes, no, not applicable.
 | 217 | `StateMappingGaussian::mapped_state` (`state_mapping_gaussian.cc`) sized its result for the coefficients' derivatives alone, so a pressure with derivatives (attached to a state vector) and coefficients without (an aerosol shape not retrieved) threw "Size of gradient in AutoDerivative doesn't match ... destination is 0 and size of source is 47". Shown by bug 55's change: `ConnorSolverMAP`'s creator sets the state vector (a priori and covariance), so the processed example's pressure now has 47 derivatives, and `factory_creator_aerosol_test.py::test_aerosol_optical_reference_wn` (a new `AerosolShapeGaussian` on that pressure) failed in `check_all` | that test (failed after `ac3d9c90`, passes); C++ `state_mapping_gaussian/pressure_with_derivatives` (failed first: the same exception; also both with derivatives) | F0 step 9a, 2026-12-11 (check_all after bug 55) | fixed (F0 step 9a: the result takes the larger count of the coefficients', the pressure grid's and the surface pressure's derivatives. Siblings: no other state mapping reads the pressure; the `ArrayAd` sized from one input elsewhere (`altitude_hydrostatic.cc`, `aerosol_property_hdf.cc`, ...) fill from that same input) | `fa4a2488` | candidate (the same code on `maintain_1.12`) |
 | 218 | `OpticalPropertiesImpBase::surface_blackbody_` (`optical_properties_imp_base.h`) is never set (nothing assigns it) and an `AutoDerivative<double>`'s default constructor leaves the value uninitialized, but it is serialized: the archives of `OpticalPropertiesWrtRt` and `OpticalPropertiesWrtInput` hold whatever was in memory (the committed golden files 4.65e-310 and 6.01e-154, a fresh write here 12700.7 and 0.989). One reason these two entries are marked machine dependent ("optical properties computed at construction") | none yet (seen comparing the golden XML for bug 189) | F0 step 9a, 2026-12-11 (bug 189's golden regeneration) | open; **ruled 2026-12-13 (handoff question 48): deleted at F1 step 2b with its siblings** `surface_reflective_parameters_` and `atmosphere_blackbody_` (serialized, never set or read), the serialization version raised so old archives still load | | undecided |
 | 219 | Reading an archive that holds a LIDORT or VLIDORT master object (here `VBrdf_Linsup_Masters`) in a build whose RT dimensions differ from the writer's **ends the process**: the masters are serialized as Fortran unformatted dumps (`*_interface_types_io.F90`, `read(UNIT=lun)` without `iostat`) whose record sizes follow the `*_pars` maxima, and gfortran's "I/O past end of record on unformatted file" calls `exit(2)` (no exception, no message naming the cause). Seen with the committed golden archives in the multiview build (5 geometries), `golden_archive/rewrite_identical` | `unit/golden_archive` in `build-debug-multiview` (gdb: `vbrdf_sup_inputs_f_read`, `vlidort_interface_types_io.F90:300`, from `VBrdf_Linsup_Masters::read_fortran_file`) | F1 before starting (multiview check), 2026-12-18 | **fixed** (2026-12-19): each master's `load()` compares the archived image's size with the size this build writes (`fortran_record_image.h`) and throws naming the class, both sizes and the RT code; tests `lidort_interface_masters/record_image_of_other_dimensions_throws` and its VLIDORT twin (new `vlidort_interface_masters_test.cc`), both failed first (the process ended). The two `*_interface_masters_serialization.cc` are generated: the hand edit goes into the generator's template at **F1 step 2a**. Golden suite: handoff question 66, (a). Release note | (this commit) | candidate (a crash) |
+| 220 | Test support: `swig_smoke_test.py` decided at collection which classes are abstract through `swig_smoke_table.shared_ctx()`, which reads all eight configuration fixtures and keeps every object of their graphs (4.6 GB) in a module global for the rest of the session. Every pytest process paid it while collecting, each pytest-xdist worker included, whether or not it ran a smoke test: much of the 2026-12-10 `-n 11` swap. A serial run grew to 9.4 GB in Debug, 8.7 GB in the coverage build (handoff question 69) | `script/bug_hunt/pytest_rss_plugin.py` (memory after collection and after each test): collection 4.9 GB before, 281 MB after; the serial run's end 9.4 GB before, 4.1 GB after (2.5 GB after `malloc_trim`) | handoff question 69, 2026-12-19 | **fixed**: a table `FIXTURE_ONLY` (the 24 LIDORT and Spurr interface classes that are reached only through the fixtures) replaces the fixture lookup at collection, kept honest by `test_construct` and `test_abstract_classes`; `swig_smoke_test.py` and `swig_vector_test.py` drop the shared context (and `malloc_trim`) at the end of their module. pytest: 2588 passed, as before | (this commit) | not applicable (test support) |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -2907,6 +2908,30 @@ with python; FT9 92.3%), the python package **84.0%** (FT9 82.6%; pytest under `
 alone): Interface 97.3%, Implementation 90.6%, RadiativeTransfer 91.8%, StateMapping 92.9%, Support 93.2%,
 Example 96.8%. C++ suites: 285 of 286, `golden_archive` ended by bug 219 (question 66). No warning baseline was
 written for the coverage build (its warnings were not compared).
+
+**Handoff question 69, the memory of a serial pytest run** (2026-12-19; probes in `script/bug_hunt/`:
+`pytest_rss_plugin.py`, `absco_aer_memory_probe.py`, `smoke_ctx_memory_probe.py`, `fixture_load_memory_probe.py`,
+`fixture_reload_memory_probe.py`). Not a coverage effect: Debug's serial run grew from 40 MB to 9.4 GB too. What
+it was, in order of size:
+* **Bug 220** (test support, fixed): the smoke test's shared context, 4.6 GB at collection, for the session, in
+  every process. After the fix collection takes 281 MB and the run ends at 4.1 GB.
+* **glibc keeps freed memory**: deleting the eight fixtures freed every object but the resident size stayed
+  (4.57 GB) until `malloc_trim(0)` (230 MB); reading the same fixture five times, deleting it each time, stays at
+  787 MB, so the freed memory is reused. Not a leak; it is why a process's size only goes down at a trim.
+* **What stays in use at the end** (2.5 GB after a trim): the session-scoped `lam` fixture of the creator tests
+  (the Lambertian configuration, about 585 MB, on purpose), and the frames of the last failing test, kept by
+  pytest's `sys.last_traceback` (a strict xfail such as `thermal_rt_test.py::test_lidort_thermal_only_units`
+  holds about 700 MB until the next failure); each file run alone gives back everything else. Bounded, left.
+* **No C++ leak found**: an `AbscoAer` built, queried and deleted three times, and a fixture read and deleted five
+  times, keep a flat size.
+* **The symptom worth a decision: `LinearInterpolate`'s storage.** One configuration fixture (5 MB gzipped, 75 MB
+  as XML) takes about 575 MB in memory, the test ABSCO tables only 29 MB. massif on one fixture read (peak about
+  510 MB of heap plus 82 MB of malloc bookkeeping): `IlsTable::create_delta_lambda_to_response`'s
+  `LinearInterpolate<AutoDerivative>` 182 MB, `SolarAbsorptionTable::init`'s `LinearInterpolate<double>` 77 MB
+  plus 38 MB of per-segment `shared_ptr<LinearInterpolate2Point>` and about 160 MB of `std::map` nodes. Each
+  interval of a `LinearInterpolate` is a heap object behind a `shared_ptr` in a `std::map`, every point is
+  serialized, and each `AutoDerivative` point carries its own gradient array. Every configuration a retrieval
+  builds pays it (memory, construction and archive size). Handoff question 70.
 
 Left in "Before starting": item 1 (asan; heavy, one at a time) and
 T28 (the backport batch; heavy). Item 5 goes with step 4.

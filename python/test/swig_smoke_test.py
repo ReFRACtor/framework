@@ -66,6 +66,15 @@ def get_ctx():
     return sst.shared_ctx()
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _release_instances():
+    """The instances hold the fixtures' objects (gigabytes): drop them when
+    this module's tests are done, not at the end of the session"""
+    yield
+    _instances.clear()
+    sst.release_shared_ctx()
+
+
 def instance(name):
     if name not in _instances:
         try:
@@ -83,11 +92,11 @@ BUILT_NAMES = [n for n in MODULE_CLASSES if n not in sst.EXCEPTION]
 
 
 def _static_abstract(name):
-    """Abstract without building anything from the fixtures: no factory, no instance in the
-    fixtures, and the wrapper refuses to construct it with no arguments and lists no
+    """Abstract without building anything from the fixtures: no factory, not one of the
+    classes the fixtures hold (sst.FIXTURE_ONLY), and the wrapper refuses to construct it with no arguments and lists no
     constructor with arguments in its docstring (test_abstract_classes
     checks the answer against the real build)."""
-    if name in sst.FACTORY or sst.shared_ctx().exact(name) is not None:
+    if name in sst.FACTORY or name in sst.FIXTURE_ONLY:
         return False
     cls = getattr(rf, name)
     try:

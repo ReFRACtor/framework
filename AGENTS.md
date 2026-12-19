@@ -198,6 +198,8 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
   hand to any other `ninja` that compiles, and count a sub-agent's job in the same budget.
 - Memory is the other limit (frenchpeas has 31 GB): the python tests that build the example configurations take
   2 to 3.6 GB a process, so `pytest -n 11` by hand ran the machine into 51 GB of swap and stalled for 15 minutes
+  (much of it, found 2026-12-19, was `swig_smoke_test.py` loading all eight configuration fixtures, 4.6 GB, at
+  collection in every worker; since fixed, the progress log's bug 220)
   (2026-12-10). The build's `python_test` runs pytest serially; by hand use at most `-n 4` and watch `free -g`.
   The sanitizer suites take 2 to 3.3 GB each, so the asan configuration runs 6 at a time (`ninja -j 6`, ctest 6;
   `script/ci_local.sh asan`'s default; 11 used 30 GB and swapped, 2026-12-10), and another user's test job on

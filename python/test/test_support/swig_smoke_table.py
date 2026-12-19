@@ -485,12 +485,49 @@ def _build(self, name):
 Ctx.build = _build
 
 
+# Classes that can't be constructed from Python but whose instances the
+# fixtures hold, reached as wrapped objects of exactly this type (SWIG hands
+# out the LIDORT and Spurr interface members by their declared type). The
+# smoke test decides at collection which classes are abstract, and loading
+# the fixtures for that took 4.6 GB in every pytest process (a pytest-xdist
+# worker included) for the whole session, so it reads this table instead.
+# Kept honest at run time: test_construct fails for a name here that the
+# fixtures no longer hold, test_abstract_classes for one missing here.
+FIXTURE_ONLY = {
+    "Lidort_Fixed_Inputs", "Lidort_Fixed_Lininputs", "Lidort_Linoutputs",
+    "Lidort_Linsup_Inout", "Lidort_Modified_Inputs", "Lidort_Modified_Lininputs",
+    "Lidort_Outputs", "Lidort_Sup_Inout",
+    "Spurr_Brdf_Input_Exception_Handling_Base", "Spurr_Brdf_Lin_Sup_Inputs_Base",
+    "Spurr_Brdf_Lin_Sup_Masters_Base", "Spurr_Brdf_Lin_Sup_Outputs_Base",
+    "Spurr_Brdf_Output_Exception_Handling_Base", "Spurr_Brdf_Sup_Inputs_Base",
+    "Spurr_Brdf_Sup_Outputs_Base", "Spurr_Fixed_Inputs_Base",
+    "Spurr_Fixed_Lininputs_Base", "Spurr_Lin_Sup_Inout_Base", "Spurr_Linoutputs_Base",
+    "Spurr_Lps_Masters_Base", "Spurr_Modified_Inputs_Base",
+    "Spurr_Modified_Lininputs_Base", "Spurr_Outputs_Base", "Spurr_Sup_Inout_Base",
+}
+
 _SHARED_CTX = []
+
+
+def release_shared_ctx():
+    """Drop the shared Ctx (about 4.6 GB: the eight configuration fixtures,
+    mostly their LinearInterpolate tables) and give the memory back to the
+    system; glibc keeps freed small blocks otherwise. For the end of a
+    module that used it."""
+    import ctypes
+    import gc
+
+    _SHARED_CTX.clear()
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
 
 
 def shared_ctx():
     """The Ctx over the instances in all of the configuration fixtures, made
-    once per process (it takes about ten seconds)"""
+    once per process (it takes about ten seconds); release_shared_ctx drops it"""
     import glob
 
     from test_support import sample_data, swig_class_table
