@@ -1671,6 +1671,8 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    * ~~question 52~~ (**done 2026-12-18**: the writer leaves the empty effect channels null (bug 37), the eight
      fixtures are regenerated and rewrite byte for byte; progress log "2026-12-18: F1 before starting");
    * T28, the backports to `maintain_1.12`: cheapest before step 2b and Phase FD reshape the classes (F0 step 9a);
+     the rows sorted 2026-12-19 in `backport_t28_2026-12-19.md` (A 108 by default, B 39 for the maintainer one by
+     one; handoff question 71); committed on `maintain_1.12`, never pushed;
    * ~~the triage's accept and delete rows closed~~ (**done 2026-12-18**, `bug_triage_2026-12.md`);
    * ~~question 39~~ (the TES expected files: **deleted**, the maintainer 2026-12-13; in git before `a2997ed5`) and ~~41~~ (**delete** `GlobalFixture::oss_run_dir()` and the
      test's `ossdir` variable at step 2b, keep CMake's `OSS_DIR` for `FindOSS.cmake`; the maintainer 2026-12-13).
