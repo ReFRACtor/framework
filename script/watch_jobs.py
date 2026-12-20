@@ -13,7 +13,7 @@ process is reported once (the state file remembers it); the load and memory
 reports are repeated at most every --machine-repeat minutes.
 
   watch_jobs.py [--state FILE] [--interval S] [--idle MIN] [--max-load L]
-                [--min-avail GB] [--swap-growth GB] [--machine-repeat MIN] [--once]
+                [--min-avail GB] [--swap-growth GB] [--machine-repeat MIN] [--scale F] [--once]
 
 It runs until something new is reported, prints it and exits, so it can be a
 background command whose completion is the notification; start it again after
@@ -123,6 +123,9 @@ def main():
     p.add_argument("--swap-growth", type=float, default=2.0, help="GB of swap growth")
     p.add_argument("--machine-repeat", type=float, default=30,
                    help="minutes between machine reports")
+    p.add_argument("--scale", type=float, default=1.0,
+                   help="multiply every estimate (a sanitizer or coverage build: 8; "
+                   "its suites take up to about 100 minutes)")
     p.add_argument("--once", action="store_true")
     a = p.parse_args()
     try:
@@ -142,6 +145,7 @@ def main():
             if k is None:
                 continue
             name, est = k
+            est = est * a.scale
             key = f"{pid}:{start_ticks(pid)}"  # pids get reused
             live.add(key)
             prev = last_cpu.get(key)
@@ -150,7 +154,7 @@ def main():
             idle = (now - last_cpu[key][1]) / 60
             why = None
             if etimes / 60 > est:
-                why = f"running {etimes / 60:.0f} min, estimate {est} min"
+                why = f"running {etimes / 60:.0f} min, estimate {est:.0f} min"
             elif idle > a.idle and not stat.startswith("R") and name not in WRAPPERS:
                 why = f"no CPU time for {idle:.0f} min"
             if why and key not in reported:

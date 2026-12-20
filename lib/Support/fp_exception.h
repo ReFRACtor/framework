@@ -53,6 +53,9 @@ public:
     template<class T> inline Exception& append(const T& V)
     {
       s_ << V;
+      // The message changed: what() builds its text again (a pointer it
+      // gave out before may be invalidated by this non-const call only)
+      scratch_.clear();
       return *this;
     }
 
@@ -82,8 +85,12 @@ public:
 //-----------------------------------------------------------------------
 // We can't just do *.str().c_str(), because the temporary variable
 // returned by str() disappears when we exit this function. Instead,
-// we use a scratch variable that has the lifetime of this object.
+// we use a scratch variable that has the lifetime of this object. It is
+// built once: what() is const, so the pointer one call returns must
+// stay valid through the next call (a caller may hold both).
 //-----------------------------------------------------------------------
+      if(!scratch_.empty())
+        return scratch_.c_str();
       try {
         std::ostringstream tmp_ss;
         tmp_ss << s_.str() << "\n\n"

@@ -3,8 +3,6 @@
 # leak, with the reason. Leaks in framework's own code are fixed, not
 # suppressed.
 #
-# None yet: framework hasn't been run under the sanitizers (FT0's first run).
-#
 # Known from the skeleton and geocal, for when a test hits it: loading a
 # Boost.Serialization archive that throws partway (truncated, or an object
 # whose load throws) leaks the object Boost allocated, since Boost
@@ -14,3 +12,11 @@
 # on Boost, so other load leaks are still reported. Needs
 # ASAN_OPTIONS=fast_unwind_on_malloc=0 for the full stack, which
 # run_suite.sh sets.
+
+# Bug 219's tests (2026-12-19): a LIDORT or VLIDORT master's load() throws
+# for a Fortran record image of other maxima, and the master Boost
+# allocated leaks with what its constructor allocated (the nested types,
+# the Fortran arrays: about 9 MB per failed load), the load error path
+# above. Before bug 219's fix such a load ended the process.
+leak:lidort_interface_masters::record_image_of_other_dimensions_throws
+leak:vlidort_interface_masters::record_image_of_other_dimensions_throws

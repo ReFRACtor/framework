@@ -17,7 +17,10 @@ namespace FullPhysics {
 /// the size this build writes for the same object and throws first.
 ///
 /// Obj is the object being loaded (default constructed, so its arrays
-/// have this build's sizes), Data the image read from the archive.
+/// have this build's sizes), Data the image read from the archive. When
+/// it throws, Boost.Serialization frees the object without running its
+/// destructor, so what its constructor allocated leaks (a few MB, once
+/// per failed load): Boost's load error path, accepted.
 //-----------------------------------------------------------------------
 
 template<class T>
