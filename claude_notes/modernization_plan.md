@@ -1672,6 +1672,14 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      fixtures are regenerated and rewrite byte for byte; progress log "2026-12-18: F1 before starting");
    * ~~T28, the backports to `maintain_1.12`~~ (**done 2026-12-25**, 119 rows, committed there and not pushed; progress
      log "2026-12-25: T28"; the rulings in `backport_t28_2026-12-19.md`);
+   * **The review of `maintain_1.12`** (the maintainer, 2026-12-25), before the branch is pushed or released: no other
+     review here covers it. It doesn't block step 2b. (1) Three or four readers on Fable who wrote none of it, one
+     area each, compare every 1.12 change since `87ebc1d9` with its 2.0 fix: pieces missed, conflicts resolved by
+     hand, C++14 rewrites, results changed without a release note. They read only (no build), and report as review
+     pass 1's readers do. (2) A checker, also a fresh session, reproduces each finding. (3) The runs T28 left out: a
+     Release build, ASan, and refractor-muses' tests against the branch in an environment of its own (not
+     `muses-env`). (4) The maintainer rules on the findings, and the chosen ones are fixed on `maintain_1.12` (and
+     here, where 2.0 has them too).
    * ~~the triage's accept and delete rows closed~~ (**done 2026-12-18**, `bug_triage_2026-12.md`);
    * ~~question 39~~ (the TES expected files: **deleted**, the maintainer 2026-12-13; in git before `a2997ed5`) and ~~41~~ (**delete** `GlobalFixture::oss_run_dir()` and the
      test's `ossdir` variable at step 2b, keep CMake's `OSS_DIR` for `FindOSS.cmake`; the maintainer 2026-12-13).
@@ -2539,6 +2547,12 @@ values in place of output arguments (F5 step 12, which needs tuples and structs 
     `SpurrBrdfType`: `LRadDriver`'s constructor and `surface_type()`, `LRadRtBase::surface_type()`), so each
     signature gets its own type. The `.i` files keep the integer constants until F5 binds every enum as a real
     enum with the values also on the class (F5 step 5a).
+  **Also for FD7: `LinearInterpolate`'s storage** (handoff question 70, the maintainer 2026-12-25: do). Each interval is a
+  heap object behind a `shared_ptr` in a `std::map` today, and one configuration fixture takes about 575 MB in memory
+  (5 MB gzipped), three quarters of it `LinearInterpolate`s. Sorted `x` and `y` arrays and a binary search instead; the
+  public interface stays (36 files use the class). The archive format changes: the class version is raised, old
+  archives still load, and the golden files and fixtures are regenerated with FD's others. Measured before and after:
+  memory, construction time, a forward model's run time.
 * **FD8. One name per thing (DR29 (a)).** Ruled 2026-12-07, round 5 (Q39). **`spec_index` to `sensor_index` by
   a script committed to the repository** (under `script/`), **run right after a merge of `jpl_master`**, as
   its own commit, last in the phase but for `AtmosphereLegacy`'s removal, so James McDuffie can run the same script on his branch before he merges.

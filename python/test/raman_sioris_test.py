@@ -56,10 +56,9 @@ def update_temperature_then_compare(o, make_effect, apply):
 
 
 # Origin: plan F0 step 8b (probe first), bug list row 29.
-# The layer temperatures are only recomputed in notify_update(Pressure); with the pressure element
-# before the temperature element in the state vector (the fixture's order) the effect lags one update.
+# The layer temperatures were only recomputed in notify_update(Pressure); with the pressure element
+# before the temperature element in the state vector (the fixture's order) the effect lagged one update.
 @require_serialize
-@pytest.mark.xfail(strict=True, reason="bug 29: RamanSiorisEffect layer temperatures lag one update (pressure attached first)")
 def test_raman_temperature_update_pressure_first(lambertian_objects):
     atm, make_effect, apply = raman_setup(lambertian_objects)
     r, fresh = update_temperature_then_compare(lambertian_objects, make_effect, apply)
@@ -68,9 +67,8 @@ def test_raman_temperature_update_pressure_first(lambertian_objects):
 
 # Origin: plan F0 step 8b (probe first), bug list row 29.
 # With the pressure not attached to the state vector there is no pressure notification and the
-# layer temperatures are never refreshed.
+# layer temperatures were never refreshed.
 @require_serialize
-@pytest.mark.xfail(strict=True, reason="bug 29: RamanSiorisEffect layer temperatures never refresh (pressure not attached)")
 def test_raman_temperature_update_pressure_not_attached(lambertian_objects):
     atm, make_effect, apply = raman_setup(lambertian_objects)
     lambertian_objects.state_vector.remove_observer(atm.pressure)

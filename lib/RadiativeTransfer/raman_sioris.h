@@ -109,7 +109,7 @@ protected:
 
 private:
 
-  void compute_temp_layers(const Pressure& pressure);
+  void compute_temp_layers(const Pressure& pressure) const;
   double evaluate_albedo(double wn, int cindex) const;
 
   SpectralDomain solar_and_odepth_spec_domain_;

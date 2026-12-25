@@ -248,6 +248,9 @@ from the plan's table when the bindings change.
   wavenumber outside the optical properties (a surface albedo slope, its Jacobian) was taken at the wrong
   wavenumber, up to 1 cm^-1 off. In the test configuration the Jacobian with respect to the albedo slope changed by
   up to 0.3% of its largest value.
+* `RamanSiorisEffect` uses the current temperature. When the temperature is retrieved it was one update behind, or
+  never updated if the pressure isn't in the state vector: 0.5% at 752 nm for 20 K. refractor-muses' `MusesRaman`
+  has its own temperatures and doesn't change.
 * `RamanSiorisEffect` and `InstrumentDoppler` applied to a spectrum without a Jacobian (in `InstrumentDoppler`'s
   case, a spectral domain without one) changed the values but returned no Jacobian, dropping the derivative with
   respect to their own parameters (the Raman scale factor, the relative velocity). The Jacobian is now there.
