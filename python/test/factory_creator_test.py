@@ -71,3 +71,41 @@ def test_example_config_builds(name):
     sv.update_state(c.retrieval.initial_guess)
     assert sv.state.shape[0] > 0
     assert sv.state.shape[0] == c.retrieval.initial_guess.shape[0]
+
+# Origin: plan F0 step 6a, found by regenerating the configuration
+# fixtures (bug list row 36). AlbedoFromSignalLevel took the solar
+# distance to be in meters (2022-07), but SolarDistanceFromL1b gives AU,
+# so the albedo initial guess came out as about 5e-24 instead of the
+# 0.11 the committed fixtures hold. The distance is now converted
+# through its units; meters and AU give the same albedo.
+def test_albedo_from_signal_level_solar_distance_units():
+    from refractor.framework.factory import creator
+    def albedo(dist):
+        t = creator.ground.AlbedoFromSignalLevel({
+            "signal_level": ArrayWithUnit_double_1([1e19, 1e19],
+                                                   "W / m^2"),
+            "solar_zenith": ArrayWithUnit_double_1([30.0, 30.0], "deg"),
+            "solar_strength": np.array([4.87e21, 2.096e21]),
+            "solar_distance": dist,
+            "stokes_coefficient": np.array([[1.0, 0, 0], [0.5, 0, 0]]),
+            "num_channels": 2})
+        return t.create()
+    au = 149597870691
+    a_au = albedo(ArrayWithUnit_double_1([1.0, 1.0], Unit("AU", au * Unit("m"))))
+    a_m = albedo(ArrayWithUnit_double_1([au, au], "m"))
+    a_scalar = albedo(DoubleWithUnit(au, "m"))
+    expected = np.pi * 1e19 / (np.cos(np.deg2rad(30.0)) *
+                               np.array([4.87e21, 0.5 * 2.096e21]))
+    assert a_au[:, 0] == approx(expected)
+    assert a_m[:, 0] == approx(expected)
+    assert a_scalar[:, 0] == approx(expected)
+
+# Origin: plan F0 step 6a, bug list row 36. The lambertian example's
+# albedo initial guess is what the committed fixture holds.
+def test_example_config_albedo_initial_guess():
+    from refractor.framework.factory import process_config
+    c = process_config(example_config("lambertian"))
+    g = c.retrieval.initial_guess
+    assert g[[35, 37, 39]] == approx([1.13683910228556451e-01,
+                                      1.01678920635929579e-01,
+                                      8.09000890617851548e-02], rel=1e-12)

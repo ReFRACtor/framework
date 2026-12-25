@@ -124,8 +124,8 @@ endif()
 # Ensure module has .so extension (required by python) on all platforms including OS X (where dylib would otherwise be the case)
 set_target_properties(swig_wrap PROPERTIES SUFFIX ".so")
 
-# Find where Python distribution libaries should be located by querying distutils
-execute_process(COMMAND ${Python3_EXECUTABLE} -c "import distutils.sysconfig; print(distutils.sysconfig.get_python_lib(True, False, ''))" OUTPUT_VARIABLE PYTHON_INSTALL_DIR OUTPUT_STRIP_TRAILING_WHITESPACE)
+# Find where Python distribution libaries should be located (relative to the prefix)
+execute_process(COMMAND ${Python3_EXECUTABLE} -c "import sysconfig; print(sysconfig.get_path('platlib', vars={'base': '', 'platbase': ''}).lstrip('/'))" OUTPUT_VARIABLE PYTHON_INSTALL_DIR OUTPUT_STRIP_TRAILING_WHITESPACE)
 set(PYTHON_SWIG_DIR "${CMAKE_CURRENT_BINARY_DIR}/refractor/framework_swig")
 
 if(PIP_DEVELOP_MODE)
@@ -136,6 +136,9 @@ endif()
 # Install in the supplied prefix, rather than into the system version
 # of the libraries
 set(_pip_args "--prefix ${CMAKE_INSTALL_PREFIX} ${_pip_args}")
+# Never go to the network: use the environment's setuptools, and leave the
+# dependencies to the environment
+set(_pip_args "--no-deps --no-build-isolation ${_pip_args}")
 
 # Install non SWIG Python code into refractor/
 install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${CMAKE_SOURCE_DIR})")

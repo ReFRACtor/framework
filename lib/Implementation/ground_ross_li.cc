@@ -6,6 +6,12 @@
 using namespace FullPhysics;
 using namespace blitz;
 
+// The definition the in-class initializer needs when the constant is
+// odr-used (bound to a const reference, as by Exception's operator<<).
+// Optimized builds inline it away; at -O0 (coverage) and under ASan the
+// library had an undefined symbol without this (bug 6).
+const int GroundRossLi::NUMBER_PARAMS;
+
 #ifdef FP_HAVE_BOOST_SERIALIZATION
 template<class Archive>
 void GroundRossLi::serialize(Archive & ar,

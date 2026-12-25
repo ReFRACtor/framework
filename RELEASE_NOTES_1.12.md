@@ -23,6 +23,9 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
   (39), the aerosol phase function moments for another number of moments (142, 162), and the average of
   `Level1bAverage` with a `Level1bCache` as its first input (215).
 * `SolarAbsorptionGfitFile`'s values were one grid point off (24).
+* The `AlbedoFromSignalLevel`, `BrdfWeightFromSignalVeg` and `BrdfWeightFromSignalSoil` creators convert the solar
+  distance through its units. They took it as meters, so with `SolarDistanceFromL1b`, which gives AU, the initial
+  albedo was about 5e-24 instead of 0.11 (36). A distance in meters gives the same values as before.
 
 ### Errors where there was none, or a crash
 
@@ -46,3 +49,12 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
 * `copy()` of the spectral types keeps the uncertainty and the sample index (18, 32).
 * `IlsGrating` takes its half width with a unit only; a plain number failed later (108).
 * The LsiRt creator can build its `LidortRt`, so the example configurations build (23).
+* A `ConnorSolver` saved before `solve()` ran has its initial `gamma`, not whatever was in memory (38).
+
+### Build and install
+
+* **`ninja install` no longer downloads anything**: `pip` runs with `--no-deps --no-build-isolation`, so
+  `setuptools` and the Python packages in `setup.py` have to be in the environment already (2).
+* The Python install directory is found without `distutils`, which Python 3.12 removed (1).
+* The library loads in an unoptimized build (`-O0`, or the address sanitizer); `GroundRossLi::NUMBER_PARAMS` had
+  no definition (6).
