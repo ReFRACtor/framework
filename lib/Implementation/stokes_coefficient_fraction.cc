@@ -77,6 +77,13 @@ boost::shared_ptr<StokesCoefficient> StokesCoefficientFraction::clone() const
 
 void StokesCoefficientFraction::calc_stokes_coeff() const
 {
+  // The cached array isn't serialized, so after a load it is empty: give
+  // it its shape here, not only in the constructor.
+  if(stokes_coeff.rows() != stokes_coeff_parallel.rows() ||
+     stokes_coeff.cols() != stokes_coeff_parallel.cols()) {
+    stokes_coeff.resize(stokes_coeff_parallel.shape(), coeff.number_variable());
+    stokes_coeff.jacobian() = 0;
+  }
   stokes_coeff.value() = stokes_coeff_parallel;
   for(int i = 0; i < stokes_coeff.rows(); ++i) {
     stokes_coeff(i, 1) = stokes_coeff(i, 1) * (1 - 2 * coeff(i));

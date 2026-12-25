@@ -1,6 +1,7 @@
 #include "fp_exception.h"
 #include "unit_test_support.h"
 #include <iostream>
+#include <cmath>
 
 using namespace FullPhysics;
 
@@ -70,6 +71,24 @@ BOOST_AUTO_TEST_CASE(range_message)
   BOOST_CHECK_EXCEPTION(range_max_check(5, 5), Exception,
                           MessageContains("Must be less than: 5"));
   range_check(1, 1, 3);
+}
+
+// Origin: F1 before starting (the ASan check), bug 221. Each what() built
+// its text again and freed the buffer the previous call returned, so
+// holding one what() while calling it again read freed memory (a
+// BOOST_CHECK_MESSAGE that called e.what() in its condition and its
+// message, blitz_array_serialize_support_test.cc). The text is built
+// once and changes only when the message does.
+BOOST_AUTO_TEST_CASE(what_stays_valid)
+{
+  Exception e("first");
+  const char* p1 = e.what();
+  const char* p2 = e.what();
+  BOOST_CHECK(p1 == p2);
+  BOOST_CHECK_EQUAL(std::string(p1).substr(0, 5), "first");
+  // Writing to the exception (a non-const call) gives the new text
+  e << " second";
+  BOOST_CHECK_EQUAL(std::string(e.what()).substr(0, 12), "first second");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

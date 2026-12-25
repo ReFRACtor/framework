@@ -46,5 +46,23 @@ BOOST_AUTO_TEST_CASE(too_few_columns)
                           MessageContains("Stokes_coeff_parallel has 2 columns, it needs at least 3"));
 }
 
+// Origin: bug 82. An object read back computed into an empty array.
+BOOST_AUTO_TEST_CASE(coefficient_after_round_trip)
+{
+  if(!have_serialize_supported())
+    return;
+  Array<double, 2> coeff(2, 4);
+  coeff = 1, 2, 3, 4,
+          5, 6, 7, 8;
+  Array<double, 1> f(2);
+  f = 0.1, 0.2;
+  boost::shared_ptr<StokesCoefficientFraction>
+    s(new StokesCoefficientFraction(coeff, f));
+  boost::shared_ptr<StokesCoefficientFraction> sr =
+    serialize_read_string<StokesCoefficientFraction>(serialize_write_string(s));
+  BOOST_CHECK_MATRIX_CLOSE(sr->stokes_coefficient().value(),
+                           s->stokes_coefficient().value());
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

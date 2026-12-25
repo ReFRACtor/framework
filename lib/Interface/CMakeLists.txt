@@ -90,6 +90,7 @@ set(TEST_SOURCES
     meteorology_test.cc
     optical_properties_imp_base_test.cc
     output_test.cc
+    pressure_imp_base_test.cc
 )
 
 # Full path already included

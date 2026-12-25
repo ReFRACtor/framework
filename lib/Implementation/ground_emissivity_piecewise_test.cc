@@ -49,4 +49,20 @@ BOOST_AUTO_TEST_CASE(mapping_changes_size)
     BOOST_CHECK_CLOSE(g.value_at_point(DoubleWithUnit(1150, units::inv_cm)).value(), 0.7, 1e-10);
 }
 
+// Origin: bug 81. The load() that rebuilds the interpolation never ran, so
+// surface_parameter of an object read back aborted on a null pointer.
+BOOST_AUTO_TEST_CASE(surface_parameter_after_round_trip)
+{
+    if(!have_serialize_supported())
+        return;
+    Array<double, 1> wn(3), v(3);
+    wn = 1000, 1100, 1200;
+    v = 0.1, 0.2, 0.4;
+    boost::shared_ptr<GroundEmissivityPiecewise> g(new GroundEmissivityPiecewise(ArrayWithUnit<double, 1>(wn, units::inv_cm), v));
+    boost::shared_ptr<GroundEmissivityPiecewise> gr =
+        serialize_read_string<GroundEmissivityPiecewise>(serialize_write_string(g));
+    BOOST_CHECK_MATRIX_CLOSE(gr->surface_parameter(1150, 0).value(),
+                             g->surface_parameter(1150, 0).value());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

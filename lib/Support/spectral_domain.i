@@ -61,9 +61,9 @@ public:
     std::string print_parent() const;
     %pickle_serialization();
 
-    %pythoncode {
-def copy(self):
-    return self.__class__(self.data_ad.copy(), self.units)
+    // A deep copy of everything, the sample index too
+    %extend {
+      SpectralDomain copy() const { return $self->clone(); }
     }
 
 };

@@ -175,4 +175,19 @@ BOOST_AUTO_TEST_CASE(out_of_range_message)
                           MessageContains("[1, 3]"));
 }
 
+// Origin: bug 77. Writing either through a GenericObject pointer, which is
+// what pickling does, threw "unregistered void cast".
+BOOST_AUTO_TEST_CASE(interpolate_point_as_generic_object)
+{
+  if(!have_serialize_supported())
+    return;
+  typedef Return1Point<double, double> R1;
+  typedef LinearInterpolate2Point<double, double> L2;
+  boost::shared_ptr<R1> r(new R1(1.0, 5.0));
+  boost::shared_ptr<L2> l(new L2(1.0, 5.0, 3.0, 9.0));
+  boost::shared_ptr<GenericObject> rg = r, lg = l;
+  BOOST_CHECK_CLOSE((*serialize_read_string<R1>(serialize_write_string(rg)))(1.0), 5.0, 1e-10);
+  BOOST_CHECK_CLOSE((*serialize_read_string<L2>(serialize_write_string(lg)))(2.0), 7.0, 1e-10);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

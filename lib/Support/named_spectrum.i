@@ -53,11 +53,10 @@ public:
   std::string print_to_string() const;
   std::string print_parent() const;
   %pickle_serialization();
-  %pythoncode {
-
-def copy(self):
-    return self.__class__(self.spectral_domain.copy(), self.spectral_range.copy(), self.name, self.index)
-
+  // A deep copy of everything, the uncertainty and sample index too
+  %extend {
+    NamedSpectrum copy() const
+    { return FullPhysics::NamedSpectrum($self->clone(), $self->name(), $self->index()); }
   }
 };
 }
@@ -69,4 +68,4 @@ def copy(self):
 %fp_director_serialization(named_spectrum, ObserverNamedSpectrumVector)
 
 // List of things "import *" will include
-%python_export("ObservableNamedSpectrum", "ObserverNamedSpectrum", "ObservablePtrNamedSpectrum", "ObserverPtrNamedSpectrum", "vector_named_spectrum", "ObservableNamedSpectrumVector", "ObserverNamedSpectrum", "NamedSpectrum");
+%python_export("ObservableNamedSpectrum", "ObserverNamedSpectrum", "ObservablePtrNamedSpectrum", "ObserverPtrNamedSpectrum", "vector_named_spectrum", "ObservableNamedSpectrumVector", "ObserverNamedSpectrumVector", "NamedSpectrum");

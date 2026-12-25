@@ -43,6 +43,7 @@ private:
   boost::shared_ptr<ForwardModel> real_fm;
   boost::shared_ptr<StateVector> statev;
   blitz::Array<double, 1> perturb;
+  FdForwardModel() {}
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive & ar, const unsigned int version);

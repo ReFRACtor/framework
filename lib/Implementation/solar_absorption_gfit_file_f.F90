@@ -85,7 +85,7 @@ integer function posnall(unit,fpos,nrec)
       return
 end function posnall
 
-subroutine solar_pts(lunr,filename,filename_len,fzero,grid,frac,spts,ncp) bind(C)
+subroutine solar_pts(lunr,filename,filename_len,fzero,grid,frac,spts,ncp,status) bind(C)
 !
 !  Calculates a pseudo-transmittance spectrum of the sun.
 !  The spectrum can be disk center or disk-integrated
@@ -101,6 +101,14 @@ subroutine solar_pts(lunr,filename,filename_len,fzero,grid,frac,spts,ncp) bind(C
 !
 ! OUTPUTS:
 !     SPTS(NCP) R*4   Solar Pseudo-Transmittance Spectrum
+!     STATUS    I*4   0 on success, else what went wrong (the caller
+!                     turns it into an exception rather than this
+!                     routine ending the process with STOP):
+!                     1 NCP < 1, 2 no record length in the last three
+!                     characters of the name, 3 the file can't be
+!                     found, 4 its size isn't a multiple of the record
+!                     length, 5 the record length isn't 108, 6 the
+!                     file can't be opened
 !
 !
 ! DESCRIPTION:
@@ -175,12 +183,13 @@ subroutine solar_pts(lunr,filename,filename_len,fzero,grid,frac,spts,ncp) bind(C
       real(kind=c_double), intent(inout) :: frac
       integer(c_int), intent(in) :: ncp
       real(kind=c_double), intent(inout) :: spts(ncp)
+      integer(c_int), intent(out) :: status
 
       character(kind=c_char, len=filename_len) :: solarll
       integer fn_index
 
       integer*4 mw,iline,kline1,kline2,kv1,kv2,iv,i,lr,mflag, &
-        nlines,reclen,fsib
+        nlines,reclen,fsib,ios
       real*4 zero,aa,rspf,stmin,sct,dd
       real*8 flinwid,srot,xx,x2,d4,y2,margin, &
         sdc,sdi,wdc,wdi,ddc,ddi, &
@@ -203,7 +212,11 @@ subroutine solar_pts(lunr,filename,filename_len,fzero,grid,frac,spts,ncp) bind(C
 
 !
 !      write(*,*)'SOLAR_SPEC',grid,fzero,ncp
-      if ( ncp .lt. 1 ) stop ' SOLARSPEC: NCP < 1   '
+      status=0
+      if ( ncp .lt. 1 ) then
+         status=1
+         return
+      endif
 !
       zero=0.0
       if(frac.gt.1.0) then
@@ -215,19 +228,33 @@ subroutine solar_pts(lunr,filename,filename_len,fzero,grid,frac,spts,ncp) bind(C
 !  Determine length of records in solar linelist (RECLEN).
 !  This is encoded into the last 3 characters of its name, e.g. 101
       lr=lnbc(solarll)
-      read(solarll(lr-2:lr),*)reclen
+      if(lr.lt.3) then
+         status=2
+         return
+      endif
+      read(solarll(lr-2:lr),*,iostat=ios)reclen
+      if(ios.ne.0 .or. reclen.le.0) then
+         status=2
+         return
+      endif
 
 !  Determine the total size of the solar linelist (FSIB)
 !  and divide this by RECLEN to find the number of lines (NLINES).
 !  Check that NLINES is an integer.
-      inquire(FILE=solarll, SIZE=fsib)
+      inquire(FILE=solarll, SIZE=fsib, iostat=ios)
+      if(ios.ne.0 .or. fsib.lt.0) then
+         status=3
+         return
+      endif
       nlines=fsib/reclen
       if ( nlines*reclen .ne. fsib ) then
-         write(*,*)'Linelist size not divisible by record length',reclen
-         write(*,*)solarll,fsib
-         stop
+         status=4
+         return
       endif
-      if( reclen.ne.108) stop 'using wrong solar linelist'
+      if( reclen.ne.108) then
+         status=5
+         return
+      endif
 
 !  Initialize array SPTS to zero
       do iv=1,ncp
@@ -236,7 +263,11 @@ subroutine solar_pts(lunr,filename,filename_len,fzero,grid,frac,spts,ncp) bind(C
 
 !  Open solar linelist and read lines between fzero and fzero+grid*nCP
       open(lunr,file=solarll,access='direct', &
-          form='formatted',status='old',recl=reclen)
+          form='formatted',status='old',recl=reclen,iostat=ios)
+      if(ios.ne.0) then
+         status=6
+         return
+      endif
       kline1=posnall(lunr,fzero-margin,nlines)
       kline2=posnall(lunr,fzero+grid*ncp+margin,nlines)
       do iline=kline1+1,kline2

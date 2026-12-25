@@ -2,12 +2,17 @@
 %{
 #include "fm_nlls_problem.h"
 %}
+%base_import(nlls_problem)
 %import "forward_model.i"
 %import "state_vector.i"
 %fp_shared_ptr(FullPhysics::FmNLLSProblem);
 
+// The C++ class is concrete; the .i doesn't list every function of its
+// bases' interface, so SWIG would take it for abstract.
+%feature("notabstract") FullPhysics::FmNLLSProblem;
+
 namespace FullPhysics {
-class FmNLLSProblem {
+class FmNLLSProblem : public NLLSProblem {
 public:
   FmNLLSProblem(const boost::shared_ptr<ForwardModel>& Fm,
    const boost::shared_ptr<StateVector>& Sv,

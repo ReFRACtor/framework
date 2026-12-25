@@ -246,7 +246,7 @@ public:
   }
   %pythoncode {
 def __reduce__(self):
-  return _new_time, (self.pgs(),)
+  return _new_time, (self.pgs_time,)
 
 def as_datetime(self):
   "Convert to a Python datetime object"

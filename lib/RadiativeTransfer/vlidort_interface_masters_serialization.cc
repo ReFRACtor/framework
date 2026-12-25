@@ -1,5 +1,6 @@
 #include "vlidort_interface_masters.h"
 #include "fp_serialize_support.h"
+#include "fortran_record_image.h"
 #include <fstream>
 #include <boost/filesystem.hpp>
 
@@ -52,6 +53,7 @@ void VBrdf_Linsup_Masters::load(Archive & ar, const unsigned int UNUSED(version)
   TemporaryFile tf;
   std::string data;
   ar & FP_NVP(data);
+  check_fortran_record_image(*this, data, "VBrdf_Linsup_Masters", "VLIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
   of.write(data.c_str(), data.size());
   of.close();
@@ -87,6 +89,7 @@ void VBrdf_Sup_Masters::load(Archive & ar, const unsigned int UNUSED(version))
   TemporaryFile tf;
   std::string data;
   ar & FP_NVP(data);
+  check_fortran_record_image(*this, data, "VBrdf_Sup_Masters", "VLIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
   of.write(data.c_str(), data.size());
   of.close();
@@ -122,6 +125,7 @@ void VLidort_Inputs::load(Archive & ar, const unsigned int UNUSED(version))
   TemporaryFile tf;
   std::string data;
   ar & FP_NVP(data);
+  check_fortran_record_image(*this, data, "VLidort_Inputs", "VLIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
   of.write(data.c_str(), data.size());
   of.close();
@@ -157,6 +161,7 @@ void VLidort_Masters::load(Archive & ar, const unsigned int UNUSED(version))
   TemporaryFile tf;
   std::string data;
   ar & FP_NVP(data);
+  check_fortran_record_image(*this, data, "VLidort_Masters", "VLIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
   of.write(data.c_str(), data.size());
   of.close();
@@ -192,6 +197,7 @@ void VLidort_L_Inputs::load(Archive & ar, const unsigned int UNUSED(version))
   TemporaryFile tf;
   std::string data;
   ar & FP_NVP(data);
+  check_fortran_record_image(*this, data, "VLidort_L_Inputs", "VLIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
   of.write(data.c_str(), data.size());
   of.close();
@@ -227,6 +233,7 @@ void VLidort_Lcs_Masters::load(Archive & ar, const unsigned int UNUSED(version))
   TemporaryFile tf;
   std::string data;
   ar & FP_NVP(data);
+  check_fortran_record_image(*this, data, "VLidort_Lcs_Masters", "VLIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
   of.write(data.c_str(), data.size());
   of.close();
@@ -262,6 +269,7 @@ void VLidort_Lps_Masters::load(Archive & ar, const unsigned int UNUSED(version))
   TemporaryFile tf;
   std::string data;
   ar & FP_NVP(data);
+  check_fortran_record_image(*this, data, "VLidort_Lps_Masters", "VLIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
   of.write(data.c_str(), data.size());
   of.close();
@@ -297,6 +305,7 @@ void VLidort_Vbrdf_Sup_Accessories::load(Archive & ar, const unsigned int UNUSED
   TemporaryFile tf;
   std::string data;
   ar & FP_NVP(data);
+  check_fortran_record_image(*this, data, "VLidort_Vbrdf_Sup_Accessories", "VLIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
   of.write(data.c_str(), data.size());
   of.close();

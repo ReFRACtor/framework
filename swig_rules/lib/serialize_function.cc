@@ -7,6 +7,8 @@
 #include <boost/iostreams/filter/gzip.hpp>
 #include <stdexcept>
 #include <fstream>
+#include <memory>
+#include <system_error>
 #include <sstream>
 #include <boost/filesystem.hpp>
 #include <string>
@@ -33,15 +35,13 @@ class FilteringOstream : public std::ostream {
 public:
   virtual ~FilteringOstream() {}
 protected:
+  //-----------------------------------------------------------------------
+  /// Constructor. This sets up the stream buffer, but nothing is placed
+  /// in the filter. The derived class opens the file and sets up the
+  /// streambuf.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Constructor. This opens the given file and sets up the stream
-/// buffer, but nothing is placed in the filter. The derived class should
-/// set up the streambuf.
-//-----------------------------------------------------------------------
-
-  FilteringOstream(const std::string& Fname) 
-    : std::ostream(&sb), f(Fname.c_str()) {}
+  FilteringOstream() : std::ostream(&sb) {}
 
 //-----------------------------------------------------------------------
 /// Underlying ofstream.
@@ -90,27 +90,109 @@ protected:
   boost::iostreams::filtering_istreambuf sb;
 };
 
+//-----------------------------------------------------------------------
+/// The end of OstreamCompress's filter chain: passes the data to the
+/// file's buffer, and throws on a short write. A std::ofstream at the
+/// end of the chain reports a short write only by the count it returns,
+/// and the gzip filter retries such a write forever (a full disk hung
+/// the program). Boost.Iostreams swallows a sink's exceptions while
+/// flushing and closing the chain, so the sink also records the error
+/// (shared, because the chain copies the sink), which
+/// OstreamCompress::close checks.
+//-----------------------------------------------------------------------
+
+class CheckedSink {
+public:
+  typedef char char_type;
+  typedef boost::iostreams::sink_tag category;
+  CheckedSink(std::ofstream& F, const std::shared_ptr<std::string>& Err)
+    : f(&F), err(Err)
+  {
+  }
+  std::streamsize write(const char* S, std::streamsize N)
+  {
+    if(err->empty()) {
+      errno = 0;
+      if(f->rdbuf()->sputn(S, N) == N)
+        return N;
+      *err = (errno != 0 ? std::generic_category().message(errno)
+                         : std::string("write failed"));
+    }
+    throw std::runtime_error(*err);
+  }
+private:
+  std::ofstream* f;
+  std::shared_ptr<std::string> err;
+};
+
 /****************************************************************//**
 /// This opens a file for writing, possibly with automatic
 /// compression. We look at the File name, and if ends if ".gz" then
 /// we automatically gzip the file.
+///
+/// Call close() after the archive is destroyed (its destructor writes
+/// the closing tag): it writes the rest of the data, and throws if any
+/// write failed. The destructor only cleans up after an error. The
+/// stream has no exception mask on purpose: a failed write in the
+/// archive's destructor would then call std::terminate. A write error
+/// sets badbit instead, and the recorded error or close() reports it.
 *******************************************************************/
 
 class OstreamCompress : public FilteringOstream {
 public:
-//-----------------------------------------------------------------------
-/// This opens a file for writing, possibly with automatic
-/// compression. We look at the File name, and if ends if ".gz" then
-/// we automatically gzip the file.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// This opens a file for writing, possibly with automatic
+  /// compression. We look at the File name, and if ends if ".gz" then
+  /// we automatically gzip the file. Throws if the file can't be
+  /// opened, naming the file and the reason.
+  //-----------------------------------------------------------------------
   OstreamCompress(const std::string& Fname)
-    : FilteringOstream(Fname)
+    : fname(Fname), err(std::make_shared<std::string>())
   {
+    errno = 0;
+    f.open(Fname.c_str());
+    if(!f)
+      throw std::runtime_error("Trouble opening file " + Fname +
+                               " for writing" + errno_text());
     if(boost::regex_search(Fname, boost::regex("\\.gz$")))
       sb.push(boost::iostreams::gzip_compressor());
-    sb.push(f);
-  }    
-  virtual ~OstreamCompress() {}
+    sb.push(CheckedSink(f, err));
+  }
+  ~OstreamCompress() override = default;
+
+  //-----------------------------------------------------------------------
+  /// Write the rest of the data and close the file. Throws if any write
+  /// failed.
+  //-----------------------------------------------------------------------
+  void close()
+  {
+    flush();
+    sb.reset(); // Closes the filter chain: writes the gzip trailer
+    errno = 0;
+    f.close();
+    throw_if_error();
+    if(f.fail() || bad())
+      throw std::runtime_error("Trouble writing file " + fname + errno_text());
+  }
+
+  //-----------------------------------------------------------------------
+  /// If a write failed, throw an exception naming the file and the
+  /// reason.
+  //-----------------------------------------------------------------------
+  void throw_if_error() const
+  {
+    if(!err->empty())
+      throw std::runtime_error("Trouble writing file " + fname + ": " + *err);
+  }
+private:
+  static std::string errno_text()
+  {
+    if(errno == 0)
+      return "";
+    return ": " + std::generic_category().message(errno);
+  }
+  std::string fname;
+  std::shared_ptr<std::string> err;
 };
 
 /****************************************************************//**
@@ -240,6 +322,90 @@ static void mark_pointer(const boost::shared_ptr<GenericObject>& Obj)
 #endif
 }
 
+#ifdef SWIG_HAVE_BOOST_SERIALIZATION
+//-----------------------------------------------------------------------
+/// Write Obj to a file with the archive OArchive. If the archive throws
+/// because a write failed (boost reports "output stream error"), throw
+/// the recorded error instead, which names the file and the reason.
+//-----------------------------------------------------------------------
+
+template<class OArchive>
+static void write_file(const std::string& Fname,
+                       const boost::shared_ptr<GenericObject>& Obj)
+{
+  OstreamCompress os(Fname);
+  try {
+    OArchive oa(os);
+    oa << boost::serialization::make_nvp("geocal_object", Obj);
+  } catch(...) {
+    os.throw_if_error();
+    throw;
+  }
+  os.close();
+}
+#endif
+
+#ifdef SWIG_HAVE_BOOST_SERIALIZATION
+//-----------------------------------------------------------------------
+/// Read an object from the file Fname with the archive IArchive.
+/// Relative names in the archive are relative to its directory, so we
+/// change to that directory while reading.
+///
+/// A file that isn't an archive of this kind, or is damaged or cut
+/// short, makes boost (or the gzip filter) throw an error that doesn't
+/// name the file: "input stream error" with the text of whatever errno
+/// was left by earlier, unrelated calls (a corrupt xml file came out as
+/// "No such file or directory"), or std::bad_alloc for a binary archive
+/// that asks for an absurd length. Throw one that names the file
+/// instead. An exception from the code of the class being loaded is
+/// passed on as it is.
+//-----------------------------------------------------------------------
+
+template<class IArchive>
+static boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
+{
+  errno = 0;
+  IstreamCompress is(Fname.c_str());
+  if(!is)
+    throw std::runtime_error("Trouble opening file " + Fname + " for reading" +
+                             (errno != 0 ? ": " +
+                              std::generic_category().message(errno) :
+                              std::string()));
+  auto fail = [&](const std::string& Why) {
+    return std::runtime_error("Trouble reading file " + Fname + ": " + Why +
+                              " (the file isn't an archive of the kind its "
+                              "name says, or it is damaged or incomplete)");
+  };
+  boost::filesystem::path p(Fname);
+  std::string dir = p.parent_path().string();
+  if(dir == "")
+    dir = ".";
+  boost::shared_ptr<GenericObject> obj;
+  try {
+    errno = 0;
+    IArchive ia(is);
+    DirChange d(dir);
+    ia >> boost::serialization::make_nvp("geocal_object", obj);
+  } catch(const boost::archive::archive_exception& e) {
+    if(e.code == boost::archive::archive_exception::input_stream_error)
+      throw fail(std::string("input stream error") +
+                 (errno != 0 ? ": " + std::generic_category().message(errno) :
+                  std::string()));
+    if(e.code == boost::archive::archive_exception::invalid_signature)
+      throw fail(e.what());
+    // E.g. "unregistered class": the file is an archive, of something
+    // this program can't make
+    throw std::runtime_error("Trouble reading file " + Fname + ": " +
+                             e.what());
+  } catch(const std::ios_base::failure& e) {
+    throw fail(e.what());
+  } catch(const std::bad_alloc&) {
+    throw fail("out of memory");
+  }
+  return obj;
+}
+#endif
+
 //-----------------------------------------------------------------------
 /// Simple function that wraps around writing a boost::serialization
 /// to a xml archive. We abstract this
@@ -257,9 +423,7 @@ void SWIG_MAPPER_NAMESPACE::serialize_write(const std::string& Fname,
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   PtrSerializeLock lock;
   mark_pointer(Obj);
-  OstreamCompress os(Fname.c_str());
-  boost::archive::polymorphic_xml_oarchive oa(os);
-  oa << boost::serialization::make_nvp("geocal_object", Obj);
+  write_file<boost::archive::polymorphic_xml_oarchive>(Fname, Obj);
 #else
   throw std::runtime_error("SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
 #endif
@@ -271,9 +435,7 @@ void SWIG_MAPPER_NAMESPACE::serialize_write_binary(const std::string& Fname,
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   PtrSerializeLock lock;
   mark_pointer(Obj);
-  OstreamCompress os(Fname.c_str());
-  boost::archive::polymorphic_binary_oarchive oa(os);
-  oa << boost::serialization::make_nvp("geocal_object", Obj);
+  write_file<boost::archive::polymorphic_binary_oarchive>(Fname, Obj);
 #else
   throw std::runtime_error("SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
 #endif
@@ -363,18 +525,7 @@ boost::shared_ptr<GenericObject>
 SWIG_MAPPER_NAMESPACE::serialize_read_generic(const std::string& Fname)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  IstreamCompress is(Fname.c_str());
-  if(!is)
-    throw std::runtime_error("Trouble opening file " + Fname);
-  boost::archive::polymorphic_xml_iarchive ia(is);
-  boost::filesystem::path p(Fname);
-  std::string dir = p.parent_path().string();
-  if(dir == "")
-    dir = ".";
-  DirChange d(dir);
-  boost::shared_ptr<GenericObject> obj;
-  ia >> boost::serialization::make_nvp("geocal_object", obj);
-  return obj;
+  return read_file<boost::archive::polymorphic_xml_iarchive>(Fname);
 #else
   throw std::runtime_error("SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
 #endif
@@ -384,18 +535,7 @@ boost::shared_ptr<GenericObject>
 SWIG_MAPPER_NAMESPACE::serialize_read_binary_generic(const std::string& Fname)
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
-  IstreamCompress is(Fname.c_str());
-  if(!is)
-    throw std::runtime_error("Trouble opening file " + Fname);
-  boost::archive::polymorphic_binary_iarchive ia(is);
-  boost::filesystem::path p(Fname);
-  std::string dir = p.parent_path().string();
-  if(dir == "")
-    dir = ".";
-  DirChange d(dir);
-  boost::shared_ptr<GenericObject> obj;
-  ia >> boost::serialization::make_nvp("geocal_object", obj);
-  return obj;
+  return read_file<boost::archive::polymorphic_binary_iarchive>(Fname);
 #else
   throw std::runtime_error("SWIG_MAPPER_NAMESPACE was not built with boost::serialization support");
 #endif

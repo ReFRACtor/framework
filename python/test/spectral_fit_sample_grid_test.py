@@ -26,3 +26,25 @@ def test_spectral_fit_sample_grid_clone():
     assert c.coefficient.value == approx([0.002, 1.5])
     np.testing.assert_allclose(c.sample_grid.data, 0.002 + 1.5 * wvl,
                                rtol=1e-14)
+
+
+# Origin: plan FT9 step 5. The effect that does nothing: it leaves the
+# spectrum as it is.
+def test_spectrum_effect_none_applies_nothing():
+    e = rf.SpectrumEffectNone()
+    spec = rf.Spectrum(rf.SpectralDomain(wvl, rf.Unit("micron")),
+                       rf.SpectralRange(np.arange(5.0), rf.Unit("W")))
+    assert e.apply_effect(spec, rf.SpectralDomain(wvl, rf.Unit("micron"))) is None
+    np.testing.assert_array_equal(spec.spectral_range.data, np.arange(5.0))
+    assert isinstance(e.clone(), rf.SpectrumEffectNone)
+
+
+# Origin: plan FT3(e), DR10; F0 step 9, bug 34 (moved here from
+# swig_director_test.py). SpectrumEffectNone defined name() where
+# SpectrumEffect binds _v_name, so the property was a bound method and the
+# C++ name() ended in RecursionError. The property goes through the C++
+# name(), which calls the Python override.
+def test_spectrum_effect_none_name():
+    e = rf.SpectrumEffectNone()
+    assert e.name == "passthrough"
+    assert e.clone().name == "passthrough"
