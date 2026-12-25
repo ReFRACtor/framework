@@ -3,6 +3,9 @@
 #include "lidort_fixture.h"
 #include "old_constant.h"
 #include "fe_disable_exception.h"
+#include "atmosphere_standard.h"
+#include "stokes_coefficient_constant.h"
+#include "serialized_configuration_fixture.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -280,6 +283,50 @@ BOOST_AUTO_TEST_CASE(call_geometry)
   BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, 45.0, 19.0, 400.0), Exception);
   BOOST_CHECK_THROW(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, -1.0, 82.5), Exception);
   BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+// Origin: bug 86. The derivatives with respect to the aerosol were wrong: Q
+// and U by a factor of up to 100 and of the wrong sign, I by 0.6 to 2%.
+BOOST_FIXTURE_TEST_SUITE(vlidort_rt_aerosol_jacobian, LambertianConfigurationFixture)
+
+BOOST_AUTO_TEST_CASE(against_finite_difference)
+{
+  Array<double, 1> sza(3), zen(3), azm(3);
+  sza = 30;
+  zen = 10;
+  azm = 20;
+  Array<double, 2> stokes(3, 3);
+  stokes = 1, 0, 0,
+           1, 0, 0,
+           1, 0, 0;
+  boost::shared_ptr<StokesCoefficientConstant>
+    sc(new StokesCoefficientConstant(stokes));
+  VlidortRt rt(boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere),
+               sc, sza, zen, azm, false, 4, 8, false);
+  double wn = 13000.0;
+  Array<double, 1> x0(config_state_vector->state().copy());
+  ArrayAd<double, 1> r0(rt.stokes_and_jacobian_single_wn(wn, 0).copy());
+  BOOST_REQUIRE_EQUAL(r0.rows(), 3);
+  // The state elements of two aerosol types. The absolute tolerance is for
+  // the small derivatives of Q: they differ from the finite difference by
+  // up to 4e-9 (1% of the smallest) at every step size, which isn't
+  // explained yet.
+  for(int j = 23; j < 29; ++j) {
+    Array<double, 1> x(x0.copy());
+    x(j) += epsilon(j);
+    config_state_vector->update_state(x);
+    Array<double, 1> r(rt.stokes_single_wn(wn, 0));
+    for(int i = 0; i < 3; ++i) {
+      double fd = (r(i) - r0.value()(i)) / epsilon(j);
+      double jac = r0.jacobian()(i, j);
+      BOOST_CHECK_MESSAGE(fabs(jac - fd) <= std::max(1e-3 * fabs(fd), 5e-9),
+                          config_state_vector->state_vector_name()(j)
+                          << ", stokes " << i << ": Jacobian " << jac
+                          << ", finite difference " << fd);
+    }
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

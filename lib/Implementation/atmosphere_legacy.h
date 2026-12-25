@@ -123,7 +123,10 @@ public:
       throw e;
     }
     if (totaltaug_cache) {
-      if (not totaltaug_cache->is_valid(wn))
+      // The cache holds one sensor's values: fill_cache empties it for
+      // another sensor.
+      if (spec_index != spec_index_tau_cache ||
+          not totaltaug_cache->is_valid(wn))
         fill_cache(wn, spec_index);
 
       return (*totaltaug_cache)[wn](gas_index);

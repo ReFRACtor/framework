@@ -92,7 +92,9 @@ private:
 class OpticalPropertiesImpBase : public virtual OpticalProperties {
 public:
   OpticalPropertiesImpBase() : initialized(false), cached_num_moments(-1),
-			       cached_num_scattering(-1) {}
+			       cached_num_scattering(-1),
+			       portion_num_moments(-1), portion_num_scattering(-1),
+			       total_num_moments(-1), total_num_scattering(-1) {}
 
 //-----------------------------------------------------------------------
 /// Deconstructor
@@ -202,6 +204,22 @@ protected:
   void assert_init() const;
   void assert_sizes() const;
 
+  //-----------------------------------------------------------------------
+  /// Forget the phase function moments computed so far (the moments per
+  /// particle, the Rayleigh and aerosol portions and the total), for a
+  /// subclass that (re)initializes its inputs.
+  //-----------------------------------------------------------------------
+  void clear_phase_function_caches() const
+  {
+    cached_num_moments = cached_num_scattering = -1;
+    portion_num_moments = portion_num_scattering = -1;
+    total_num_moments = total_num_scattering = -1;
+    aerosol_phase_function_moments_per_particle_.clear();
+    rayleigh_phase_function_moments_portion_.resize(0, 0, 0, 0);
+    aerosol_phase_function_moments_portion_.resize(0, 0, 0, 0);
+    total_phase_function_moments_.resize(0, 0, 0, 0);
+  }
+
   // Dim: num_layers x num_gases
   ArrayAd<double, 2> gas_optical_depth_per_particle_;
 
@@ -213,8 +231,15 @@ protected:
   ArrayAd<double, 2> aerosol_scattering_optical_depth_per_particle_;
 
   // Dim: num_moments x num_layers x num_scattering
+  // The sizes each phase function cache was computed for: the moments
+  // per particle, the aerosol portion and the total each have their own,
+  // since any of them can be asked for directly with other sizes.
   mutable int cached_num_moments;
   mutable int cached_num_scattering;
+  mutable int portion_num_moments;
+  mutable int portion_num_scattering;
+  mutable int total_num_moments;
+  mutable int total_num_scattering;
   boost::shared_ptr<AerosolPhaseFunctionHelper> aerosol_phase_function_helper_;
   mutable std::vector<ArrayAd<double, 3> >
   aerosol_phase_function_moments_per_particle_;

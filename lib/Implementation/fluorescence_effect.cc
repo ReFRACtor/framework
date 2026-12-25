@@ -67,8 +67,9 @@ void FluorescenceEffect::apply_effect(Spectrum& Spec,
 
     // Access fluoresence retireved values in the correct units
     double conv_factor = FullPhysics::conversion(retrieval_unit, Spec.spectral_range().units());
-    AutoDerivative<double> fs_ref = coefficient()(0) * conv_factor;
-    AutoDerivative<double> slope = coefficient()(1);
+    ArrayAd<double, 1> fcoeff = mapped_state();
+    AutoDerivative<double> fs_ref = fcoeff(0) * conv_factor;
+    AutoDerivative<double> slope = fcoeff(1);
 
     // Grid to calculate on and Spectrum class to save into for use in interpolation
     // Must use same grid as used in RT and interpolated later (if needed) so that points

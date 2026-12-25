@@ -349,13 +349,23 @@ void AtmosphereStandard::notify_update(const Aerosol& UNUSED(A))
 /// Returns true if cache is filled, otherwise returns false
 //-----------------------------------------------------------------------
 
-bool AtmosphereStandard::fill_cache(double wn, int spec_index) const
+//-----------------------------------------------------------------------
+/// The caches hold one sensor's values, keyed on the wavenumber: empty
+/// them when another sensor is asked for. Every function that reads a
+/// cache calls this first.
+//-----------------------------------------------------------------------
+
+void AtmosphereStandard::check_cache_sensor(int spec_index) const
 {
-    // If spectrometer changes then reset caches 
     if(spec_index != spec_index_tau_cache) {
         invalidate_local_cache();
         spec_index_tau_cache = spec_index;
     }
+}
+
+bool AtmosphereStandard::fill_cache(double wn, int spec_index) const
+{
+    check_cache_sensor(spec_index);
 
     n_cache_calls += 1;
 
@@ -427,6 +437,7 @@ ArrayAdWithUnit<double, 1> AtmosphereStandard::altitude(int spec_index) const
 
 ArrayAd<double, 1> AtmosphereStandard::optical_depth_wrt_rt(double wn, int spec_index) const
 {
+    check_cache_sensor(spec_index);
     if (!can_cache_channel || !total_od_cache->is_valid(wn)) {
         fill_cache(wn, spec_index);
 
@@ -445,6 +456,7 @@ AutoDerivative<double> AtmosphereStandard::column_optical_depth(double wn, int s
         e << "Gas named " << Gas_name << " is not in the absorber";
         throw e;
     }
+    check_cache_sensor(spec_index);
 
     if (!can_cache_channel || !column_od_cache->is_valid(wn)) {
         firstIndex i1; secondIndex i2; thirdIndex i3; fourthIndex i4;

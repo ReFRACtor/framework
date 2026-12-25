@@ -362,7 +362,8 @@ public:
 /// compute the averaging kernel.
 ///
 /// Assume the following:
-///   - K (computed model Jacobian)
+///   - K (computed model Jacobian, less the measurement Jacobian when
+///     the measurement depends on the state)
 ///   - Se (measurement error covariance matrix)
 ///   - Sa (a priori covariance matrix)
 ///

@@ -105,7 +105,9 @@ DoubleWithUnit Level1bAverage::altitude(int i) const
 SpectralRange Level1bAverage::radiance(int Spec_index) const
 {
   SpectralRange t = l1b[0]->radiance(Spec_index);
-  Array<double, 1> rad(t.data());
+  // A copy: a Level1b may hand out its own storage (Level1bCache does),
+  // which the sum below would otherwise change.
+  Array<double, 1> rad(t.data().copy());
   Array<double, 1> sum(rad.shape());
   sum = 0;
   bool have_uncertainty = (t.uncertainty().rows() > 0);

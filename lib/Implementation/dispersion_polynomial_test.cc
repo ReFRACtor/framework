@@ -1,5 +1,7 @@
 #include "dispersion_polynomial.h"
 #include "unit_test_support.h"
+#include <sstream>
+#include "state_mapping_at_indexes.h"
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -54,5 +56,41 @@ BOOST_AUTO_TEST_CASE(gosat)
     BOOST_CHECK_MATRIX_CLOSE_TOL(jacfd, jac(Range::all(), i), 1e-6);
   }
 }  
+
+// Origin: F0 step 9a, bug 191. Each constructor honours the mapping it
+// is given: the constructor with a Unit dropped it (UNUSED(Mapping)) and
+// retrieved every coefficient. With StateMappingAtIndexes only the
+// flagged coefficients are retrieved, the pixel grid is that of all
+// three, and print shows all three.
+BOOST_AUTO_TEST_CASE(constructor_mapping)
+{
+  Array<double, 1> coeff(3);
+  coeff = 1, 2, 3;
+  Array<double, 1> var(10);
+  firstIndex i1;
+  var = i1 + 1;
+  Array<bool, 1> flag(3);
+  flag = true, false, true;
+  DispersionPolynomial dref(coeff, units::inv_cm, var, "Test band");
+  std::vector<boost::shared_ptr<DispersionPolynomial> > dl = {
+    boost::make_shared<DispersionPolynomial>
+    (coeff, units::inv_cm, var, "Test band",
+     boost::make_shared<StateMappingAtIndexes>(flag)),
+    boost::make_shared<DispersionPolynomial>
+    (coeff, "cm^-1", var, "Test band",
+     boost::make_shared<StateMappingAtIndexes>(flag)),
+    boost::make_shared<DispersionPolynomial>
+    (ArrayWithUnit<double, 1>(coeff, units::inv_cm), var, "Test band",
+     boost::make_shared<StateMappingAtIndexes>(flag))};
+  for(auto& d : dl) {
+    BOOST_CHECK_EQUAL(d->state_mapping()->name(), "at_indexes");
+    BOOST_CHECK_EQUAL(d->coefficient().rows(), 2);
+    BOOST_CHECK_CLOSE(d->coefficient().value()(1), 3.0, 1e-12);
+    BOOST_CHECK_MATRIX_CLOSE(d->pixel_grid().data(), dref.pixel_grid().data());
+    std::ostringstream os;
+    os << *d;
+    BOOST_CHECK(os.str().find("(1, 2, 3)") != std::string::npos);
+  }
+}
 
 BOOST_AUTO_TEST_SUITE_END()

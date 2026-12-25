@@ -35,8 +35,7 @@ void OpticalPropertiesInitBase::initialize(const ArrayAd<double, 1>& rayleigh_od
 
     assert_sizes();
 
-    cached_num_moments = 0;
-    cached_num_scattering = 0;
+    clear_phase_function_caches();
 
     initialized = true;
 }
@@ -63,8 +62,7 @@ void OpticalPropertiesInitBase::initialize(const ArrayAd<double, 1>& rayleigh_od
 
     assert_sizes();
 
-    cached_num_moments = -1;
-    cached_num_scattering = -1;
+    clear_phase_function_caches();
 
     initialized = true;
 }
@@ -105,8 +103,7 @@ void OpticalPropertiesInitBase::initialize(const DoubleWithUnit spectral_point,
 
     assert_sizes();
 
-    cached_num_moments = -1;
-    cached_num_scattering = -1;
+    clear_phase_function_caches();
 
     initialized = true;
 }

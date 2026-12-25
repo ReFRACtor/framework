@@ -2,6 +2,7 @@
 #include "serialized_configuration_fixture.h"
 #include "unit_test_support.h"
 #include "state_vector.h"
+#include "state_mapping_log.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -46,6 +47,26 @@ BOOST_AUTO_TEST_CASE(negative_windspeed)
                           MessageContains("Windspeed has gone negative: -1"));
     BOOST_CHECK_CLOSE(coxmunk->windspeed().value(), 5.0, 1e-8);
     BOOST_CHECK_CLOSE(coxmunk->surface_parameter(13000, 0)(0).value(), 5.0, 1e-8);
+}
+
+// Origin: F0 step 9, bug 122 (a sibling of bugs 117 and 122): windspeed(),
+// and so the surface parameter the RT gets, was the retrieval view: with
+// StateMappingLog log(windspeed), and a Jacobian with respect to the log.
+BOOST_AUTO_TEST_CASE(log_mapping)
+{
+    Array<double, 1> refr_index(3);
+    refr_index = 1.331, 1.332, 1.334;
+    GroundCoxmunk g(7.1, refr_index, boost::make_shared<StateMappingLog>());
+    BOOST_CHECK_CLOSE(g.windspeed().value(), 7.1, 1e-8);
+    BOOST_CHECK_CLOSE(g.surface_parameter(13000, 0)(0).value(), 7.1, 1e-8);
+    StateVector sv;
+    sv.add_observer(g);
+    Array<double, 1> x(1);
+    x = log(5.0);
+    sv.update_state(x);
+    BOOST_CHECK_CLOSE(g.windspeed().value(), 5.0, 1e-8);
+    // d windspeed / d log(windspeed) = windspeed
+    BOOST_CHECK_CLOSE(g.surface_parameter(13000, 0)(0).gradient()(0), 5.0, 1e-8);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

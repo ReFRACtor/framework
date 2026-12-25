@@ -159,4 +159,62 @@ BOOST_AUTO_TEST_CASE(no_aerosol)
  
 }
 
+// Origin: F0 step 9, bug 169. The full calculation of each point is
+// LIDORT plus the first order at that point's wavenumber; it was done at
+// the wavenumber truncated to an integer, which shows when the surface
+// depends on the wavenumber (an albedo slope here).
+BOOST_AUTO_TEST_CASE(full_calculation_exact_wavenumber)
+{
+  int num_streams = 8;
+  int num_moments = 2 * num_streams;
+  blitz::Array<double, 2> stokes_coef_v(3, 3);
+  stokes_coef_v =
+    1,0,0,
+    1,0,0,
+    1,0,0;
+  boost::shared_ptr<StokesCoefficientConstant> stokes_coefs(new StokesCoefficientConstant(stokes_coef_v));
+  blitz::Array<double, 1> sza(3), zen(3), azm(3);
+  sza = 0.001;
+  zen = 0.001;
+  azm = 0.0;
+  // An albedo slope for the first band
+  blitz::Array<double, 1> x(statev->state().copy());
+  int islope = -1;
+  for(int i = 0; i < x.rows() && islope < 0; ++i)
+    if(statev->state_vector_name()(i).find("Albedo Parm 2") != std::string::npos)
+      islope = i;
+  BOOST_REQUIRE(islope >= 0);
+  x(islope) = 0.01;
+  statev->update_state(x);
+  PCARt pca_rt(atm, "CO2", PCABinning::Method::UVVSWIR_V4, 11, 6,
+               stokes_coefs, sza, zen, azm, num_streams, num_moments);
+  blitz::Array<double, 1> wn(12);
+  for(int i = 0; i < wn.rows(); ++i)
+    wn(i) = 13145.0 + 0.05 * i;
+  SpectralDomain grid(wn, units::inv_cm);
+  blitz::Array<double, 2> st = pca_rt.stokes(grid, 0);
+  std::vector<boost::shared_ptr<OpticalProperties> > opt =
+    pca_rt.optical_properties();
+  BOOST_REQUIRE_EQUAL((int) opt.size(), wn.rows());
+  blitz::Array<double, 2> expect(st.shape());
+  for(int i = 0; i < wn.rows(); ++i)
+    expect(i, Range::all()) =
+      pca_rt.lidort()->stokes_single_wn(wn(i), 0, opt[i]) +
+      pca_rt.first_order()->stokes_single_wn(wn(i), 0, opt[i]);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(st, expect, 1e-12 * max(abs(expect)));
+  ArrayAd<double, 2> stj = pca_rt.stokes_and_jacobian(grid, 0);
+  opt = pca_rt.optical_properties();
+  ArrayAd<double, 2> expectj(stj.rows(), stj.cols(), stj.number_variable());
+  for(int i = 0; i < wn.rows(); ++i) {
+    ArrayAd<double, 1> l = pca_rt.lidort()->stokes_and_jacobian_single_wn(wn(i), 0, opt[i]);
+    ArrayAd<double, 1> f = pca_rt.first_order()->stokes_and_jacobian_single_wn(wn(i), 0, opt[i]);
+    expectj.value()(i, Range::all()) = l.value() + f.value();
+    expectj.jacobian()(i, Range::all(), Range::all()) = l.jacobian() + f.jacobian();
+  }
+  BOOST_CHECK_MATRIX_CLOSE_TOL(stj.value(), expectj.value(),
+                               1e-12 * max(abs(expectj.value())));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(stj.jacobian(), expectj.jacobian(),
+                               1e-12 * max(abs(expectj.jacobian())));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

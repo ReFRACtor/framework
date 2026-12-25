@@ -6,6 +6,9 @@
 #include "fluorescence_fixture.h"
 #include "forward_model_spectral_grid.h"
 #include "stokes_coefficient_constant.h"
+#include "state_mapping_linear.h"
+#include "state_mapping_log.h"
+#include <sstream>
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -133,6 +136,74 @@ BOOST_AUTO_TEST_CASE(timing)
   }
   std::cerr << tm << "\n";
 
+}
+
+namespace {
+// small_range's setup, for log_mapping
+class FluorSetup {
+public:
+  FluorSetup(const FluorescenceFixture& F)
+  {
+    spec_samp.reset(new SimpleFixedSpectrumSampling(12930.15, 12931.14, 0.01,
+                                                    12930.15, 12931.14, 0.01,
+                                                    12930.15, 12931.14, 0.01));
+    fg.reset(new ForwardModelSpectralGrid(F.config_instrument,
+                                          F.config_spectral_window, spec_samp));
+    sd = spec_samp->spectral_domain(0, F.lowres_grid(0), F.high_res_extension(0));
+    Array<double, 2> stokes_coeff_v(3, 4);
+    stokes_coeff_v = 1, 0, 0, 0,
+                     1, 0, 0, 0,
+                     1, 0, 0, 0;
+    stokes_coeff.reset(new StokesCoefficientConstant(stokes_coeff_v));
+    atm = boost::dynamic_pointer_cast<AtmosphereStandard>(F.config_atmosphere)->clone();
+  }
+  boost::shared_ptr<FluorescenceEffect> create(const Array<double, 1>& Coeff,
+     const boost::shared_ptr<StateMapping>& Map = boost::make_shared<StateMappingLinear>())
+  {
+    return boost::make_shared<FluorescenceEffect>
+      (Coeff, atm, stokes_coeff, DoubleWithUnit(0, units::deg), 0,
+       DoubleWithUnit(13245.0, units::inv_cm), Unit("W / cm^2 / sr / cm^-1"),
+       Map);
+  }
+  // The effect applied to a zero spectrum with N Jacobian columns
+  Spectrum apply(const FluorescenceEffect& F, int N)
+  {
+    ArrayAd<double, 1> r(sd.data().rows(), N);
+    r.value() = 0;
+    r.jacobian() = 0;
+    Spectrum spec(sd, SpectralRange(r, Unit("ph / s / m^2 / micron W / (cm^-1) / (ph / (s) / (micron)) sr^-1")));
+    F.apply_effect(spec, *fg);
+    return spec;
+  }
+  boost::shared_ptr<SpectrumSampling> spec_samp;
+  boost::shared_ptr<ForwardModelSpectralGrid> fg;
+  SpectralDomain sd;
+  boost::shared_ptr<StokesCoefficient> stokes_coeff;
+  boost::shared_ptr<RtAtmosphere> atm;
+};
+}
+
+// Origin: FT4 part 2; F0 step 9, bug 122. FluorescenceEffect took a
+// StateMapping and never applied it: apply_effect and the accessors used
+// the retrieval view, so with StateMappingLog the fluorescence added was
+// log(F). Shown with a positive F (the log needs one): the effect with
+// the log mapping equals the one with the linear mapping for the same F.
+BOOST_AUTO_TEST_CASE(log_mapping)
+{
+  FluorSetup s(*this);
+  Array<double, 1> coeff(2);
+  coeff = 1.35039e-09, 0.0016;
+  boost::shared_ptr<FluorescenceEffect> flin = s.create(coeff);
+  boost::shared_ptr<FluorescenceEffect> flog =
+    s.create(coeff, boost::make_shared<StateMappingLog>());
+  // The retrieval view is the log, as the mapping says
+  BOOST_CHECK_CLOSE(flog->coefficient().value()(0), log(coeff(0)), 1e-10);
+  BOOST_CHECK_CLOSE(flog->fluorescence_at_reference(), coeff(0), 1e-8);
+  BOOST_CHECK_CLOSE(flog->fluorescence_slope(), coeff(1), 1e-8);
+  Array<double, 1> clin(s.apply(*flin, 0).spectral_range().data().copy());
+  Array<double, 1> clog(s.apply(*flog, 0).spectral_range().data().copy());
+  BOOST_CHECK(max(abs(clin)) > 0);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(clog, clin, 1e-8 * max(abs(clin)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

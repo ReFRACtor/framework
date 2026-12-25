@@ -82,8 +82,16 @@ public:
   { return "cloud_fraction"; }
   virtual std::string state_vector_name_i(int UNUSED(i)) const
   { return "Cloud Fraction"; }
-  virtual AutoDerivative<double> cloud_fraction() const { return coeff(0);}
-  virtual void cloud_fraction(const AutoDerivative<double>& Cf) { coeff(0) = Cf;}
+  virtual AutoDerivative<double> cloud_fraction() const
+  { return mapped_state()(0); }
+  virtual void cloud_fraction(const AutoDerivative<double>& Cf)
+  {
+    // Cf is the cloud fraction; coeff holds the retrieval view.
+    ArrayAd<double, 1> cf(1, Cf.number_variable());
+    cf(0) = Cf;
+    AutoDerivative<double> r = mapping->retrieval_state(cf)(0);
+    coeff(0) = r;
+  }
   virtual void print(std::ostream& Os) const
   {
     Os << "Cloud Fraction State Vector: " << cloud_fraction();

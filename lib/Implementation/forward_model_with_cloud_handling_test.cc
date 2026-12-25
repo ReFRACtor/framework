@@ -6,6 +6,9 @@
 #include "unit_test_support.h"
 #include "fp_serialize_support.h"
 #include "lidort_rt.h"
+#include "state_mapping_log.h"
+#include "derivative_test_support.h"
+#include "model_measure_test_double.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -57,6 +60,26 @@ BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
+}
+
+// Origin: FT4 (triage A); F0 step 9, bug 117. cloud_fraction() returned
+// coeff(0), the retrieval view: with StateMappingLog log(cloud fraction),
+// and a Jacobian with respect to the log. The setter wrote a cloud
+// fraction into the retrieval view.
+BOOST_AUTO_TEST_CASE(cloud_fraction_log_mapping)
+{
+  CloudFractionFromState cf(0.4, boost::make_shared<StateMappingLog>());
+  BOOST_CHECK_CLOSE(cf.cloud_fraction().value(), 0.4, 1e-10);
+  StateVector sv;
+  sv.add_observer(cf);
+  Array<double, 1> x(1);
+  x = log(0.5);
+  sv.update_state(x);
+  // d cf / d log(cf) = cf.
+  BOOST_CHECK_CLOSE(cf.cloud_fraction().gradient()(0), 0.5, 1e-10);
+  cf.cloud_fraction(AutoDerivative<double>(0.3));
+  BOOST_CHECK_CLOSE(cf.cloud_fraction().value(), 0.3, 1e-10);
+  BOOST_CHECK_CLOSE(cf.coefficient().value()(0), log(0.3), 1e-10);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

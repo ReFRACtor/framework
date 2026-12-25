@@ -93,9 +93,11 @@ Array<double, 2> ModelMeasure::uncert_weighted_jacobian()
 
 Array<double, 2> ModelMeasure::uncert_weighted_jac_inner_product()
 {
+  // From uncert_weighted_jacobian(), so a measurement that depends on
+  // the state is included (K - K_meas), as in the a posteriori covariance.
   firstIndex i1; secondIndex i2; thirdIndex i3;
-  Array<double, 2> K(jacobian());
-  Array<double, 2> result(K.cols(), K.cols());
-  result = sum(K(i3,i1) / Se(i3) * K(i3, i2), i3);
+  Array<double, 2> W(uncert_weighted_jacobian());
+  Array<double, 2> result(W.cols(), W.cols());
+  result = sum(W(i3,i1) * W(i3, i2), i3);
   return result;
 }

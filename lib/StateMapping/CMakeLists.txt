@@ -15,6 +15,7 @@ set(DIR_SOURCES
 set(TEST_SOURCES
     state_mapping_at_indexes_test.cc
     state_mapping_basis_matrix_test.cc
+    state_mapping_gaussian_test.cc
     state_mapping_interpolate_test.cc
     state_mapping_composite_test.cc
 )

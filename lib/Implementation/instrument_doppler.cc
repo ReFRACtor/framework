@@ -72,20 +72,26 @@ void InstrumentDoppler::apply_effect(Spectrum& Spec, const ForwardModelSpectralG
   //
   //    a) Wavelengths: wl_spacecraft = wl_earth_rest_frame / (1.d0 + v_ei/c)
   //    b) Wavenumbers: wn_spacecraft = wn_earth_rest_frame * (1.d0 + v_ei/c)
-  ArrayAd<double, 1> spec_dom_ad(Spec.spectral_domain().data_ad());
+  // A new domain rather than a change of the old one's values: the
+  // domain may have no Jacobian, and data_ad() is const.
+  const SpectralDomain& sd = Spec.spectral_domain();
   ArrayAd<double, 1> doppler_val = mapping->mapped_state(coefficient());
-  if (spec_dom_ad.number_variable() == 0) {
-    spec_dom_ad.resize_number_variable(doppler_val.number_variable());
-    spec_dom_ad.jacobian() = 0;
-  }
-  for(int w_idx = 0; w_idx < Spec.spectral_domain().data().rows(); w_idx++) {
-    if (Spec.spectral_domain().type_preference() == SpectralDomain::PREFER_WAVELENGTH)
-      spec_dom_ad(w_idx) = spec_dom_ad(w_idx) 
-        / (1.0 + doppler_val(0) / OldConstant::speed_of_light.value);
+  AutoDerivative<double> factor =
+    1.0 + doppler_val(0) / OldConstant::speed_of_light.value;
+  Array<AutoDerivative<double>, 1> shifted(sd.data().rows());
+  for(int w_idx = 0; w_idx < shifted.rows(); w_idx++) {
+    if (sd.type_preference() == SpectralDomain::PREFER_WAVELENGTH)
+      shifted(w_idx) = sd.data_ad()(w_idx) / factor;
     else
-      spec_dom_ad(w_idx) = spec_dom_ad(w_idx) 
-        * (1.0 + doppler_val(0) / OldConstant::speed_of_light.value);
+      shifted(w_idx) = sd.data_ad()(w_idx) * factor;
   }
+  if(sd.sample_index().rows() > 0)
+    Spec.spectral_domain() = SpectralDomain(ArrayAd<double, 1>(shifted),
+                                            sd.sample_index().copy(),
+                                            sd.units());
+  else
+    Spec.spectral_domain() = SpectralDomain(ArrayAd<double, 1>(shifted),
+                                            sd.units());
 }
 
 boost::shared_ptr<SpectrumEffect> InstrumentDoppler::clone() const

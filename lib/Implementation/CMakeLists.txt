@@ -169,6 +169,7 @@ set(TEST_SOURCES
     dispersion_polynomial_test.cc
     empirical_orthogonal_function_test.cc
     error_analysis_test.cc
+    fd_forward_model_test.cc
     fluorescence_effect_test.cc
     fm_nlls_problem_test.cc
     forward_model_with_cloud_handling_test.cc
@@ -231,6 +232,7 @@ set(TEST_SOURCES
     relative_humidity_test.cc
     sample_grid_spectral_domain_test.cc
     serialized_configuration_fixture.cc
+    scattering_moment_interpolator_test.cc
     serialized_configuration_fixture_test.cc
     simple_fixed_spectrum_sampling_test.cc
     solar_absorption_and_continuum_test.cc

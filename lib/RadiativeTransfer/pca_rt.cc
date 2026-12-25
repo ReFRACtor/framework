@@ -288,7 +288,7 @@ void PCARt::compute_bin_pca_stokes(const int bin_idx, const int spec_index, cons
     // Compute 2stream and first order for all points in the bin and use correction to get final values
     for(int dom_idx = 0; dom_idx < num_bin_points; dom_idx++) {
         int grid_idx = bin_wn_indexes(dom_idx);
-        int dom_wn = wavenumbers(grid_idx);
+        double dom_wn = wavenumbers(grid_idx);
 
         Array<double, 1> twostream_full(twostream_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
         Array<double, 1> first_order_full(first_order_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
@@ -311,7 +311,7 @@ void PCARt::compute_bin_full_stokes(const int bin_idx, const int spec_index, con
 
     for(int dom_idx = 0; dom_idx < num_bin_points; dom_idx++) {
         int grid_idx = bin_wn_indexes(dom_idx);
-        int dom_wn = wavenumbers(grid_idx);
+        double dom_wn = wavenumbers(grid_idx);
 
         Array<double, 1> lidort_full(lidort_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
         Array<double, 1> first_order_full(first_order_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
@@ -386,7 +386,7 @@ void PCARt::compute_bin_pca_stokes_and_jac(const int bin_idx, const int spec_ind
     // Compute 2stream and first order for all points in the bin and use correction to get final values
     for(int dom_idx = 0; dom_idx < num_bin_points; dom_idx++) {
         int grid_idx = bin_wn_indexes(dom_idx);
-        int dom_wn = wavenumbers(grid_idx);
+        double dom_wn = wavenumbers(grid_idx);
 
         ArrayAd<double, 1> twostream_full(twostream_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
         ArrayAd<double, 1> first_order_full(first_order_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
@@ -424,7 +424,7 @@ void PCARt::compute_bin_full_stokes_and_jac(const int bin_idx, const int spec_in
 
     for(int dom_idx = 0; dom_idx < num_bin_points; dom_idx++) {
         int grid_idx = bin_wn_indexes(dom_idx);
-        int dom_wn = wavenumbers(grid_idx);
+        double dom_wn = wavenumbers(grid_idx);
 
         ArrayAd<double, 1> lidort_full(lidort_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
         ArrayAd<double, 1> first_order_full(first_order_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));

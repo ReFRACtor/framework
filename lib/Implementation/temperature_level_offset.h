@@ -25,6 +25,9 @@ public:
   blitz::Array<double, 1> pressure_profile() const
   { return press->pressure_grid(Pressure::NATIVE_ORDER).value.value(); }
 
+protected:
+  virtual ArrayAd<double, 1> pressure_profile_ad() const
+  { return press->pressure_grid(Pressure::NATIVE_ORDER).value; }
 private:
   blitz::Array<double, 1> temp_levels;
   TemperatureLevelOffset() {}

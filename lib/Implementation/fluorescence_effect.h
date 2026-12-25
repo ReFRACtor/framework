@@ -44,7 +44,8 @@ public:
   /// Fluorescence value at reference point 
   //-----------------------------------------------------------------------
 
-  double fluorescence_at_reference() const { return coeff.value()(0); }
+  double fluorescence_at_reference() const
+  { return mapped_state().value()(0); }
 
   //-----------------------------------------------------------------------
   /// Assumed uncertainty of fluorescence at reference point 
@@ -62,7 +63,7 @@ public:
   /// Fluorescence slope across band 
   //-----------------------------------------------------------------------
 
-  double fluorescence_slope() const { return coeff.value()(1); }
+  double fluorescence_slope() const { return mapped_state().value()(1); }
 
   //-----------------------------------------------------------------------
   /// Assumed uncertainty of fluorescence slope 

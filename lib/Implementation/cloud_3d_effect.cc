@@ -28,12 +28,12 @@ Cloud3dEffect::Cloud3dEffect(const double Offset, const double Slope, const std:
 
 const AutoDerivative<double> Cloud3dEffect::offset() const
 {
-    return coefficient()(0);
+    return mapped_state()(0);
 }
 
 const AutoDerivative<double> Cloud3dEffect::slope() const
 {
-    return coefficient()(1);
+    return mapped_state()(1);
 }
 
 void Cloud3dEffect::apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& UNUSED(Forward_model_grid)) const

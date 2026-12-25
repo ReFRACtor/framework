@@ -14,6 +14,17 @@
 
 using namespace FullPhysics;
 using namespace blitz;
+
+namespace {
+// The column optical depth of a gas computed from the absorber
+double column_od_reference(const Absorber& A, double Wn, int Spec_index,
+                           const std::string& Gas)
+{
+  Array<double, 2> t(A.optical_depth_each_layer(Wn, Spec_index).value());
+  return sum(t(Range::all(), A.gas_index(Gas)));
+}
+}
+
 BOOST_FIXTURE_TEST_SUITE(atmosphere_standard, AtmosphereFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
@@ -455,6 +466,58 @@ BOOST_AUTO_TEST_CASE(column_optical_depth_bad_arguments)
     BOOST_CHECK_EXCEPTION(a->column_optical_depth(13179.0, -1, "O2"), Exception,
                           MessageContains("Value:           -1"));
     BOOST_CHECK(a->column_optical_depth(13179.0, 0, "O2").value() > 0);
+  }
+}
+
+// Origin: F0 step 9, bug 39. The total and column optical depth caches
+// were keyed on the wavenumber alone: asked for one sensor right after
+// another at the same wavenumber, they returned the first sensor's
+// values. The sensors differ here through the gravity at each band's
+// latitude.
+BOOST_AUTO_TEST_CASE(caches_follow_the_sensor)
+{
+  double wn = 13000.0;
+  int nspec = atm->number_spectrometer();
+  BOOST_REQUIRE(nspec >= 2);
+  // Each sensor's values: optical_properties starts again for a new
+  // sensor, and the absorber has no cache across sensors.
+  std::vector<ArrayAd<double, 1> > od_ref;
+  std::vector<double> col_ref;
+  for(int s = 0; s < nspec; ++s) {
+    od_ref.push_back(atm->optical_properties(wn, s)->total_optical_depth().copy());
+    col_ref.push_back(column_od_reference(*atm->absorber_ptr(), wn, s, "O2"));
+  }
+  // The test means something only if the sensors differ
+  BOOST_REQUIRE(any(od_ref[0].value() != od_ref[1].value()));
+  BOOST_REQUIRE(col_ref[0] != col_ref[1]);
+  for(int s : {0, 1, 1, 0, 2, 0}) {
+    if(s >= nspec)
+      continue;
+    BOOST_TEST_CONTEXT("sensor " << s) {
+      ArrayAd<double, 1> od = atm->optical_depth_wrt_rt(wn, s);
+      BOOST_CHECK_MATRIX_CLOSE_TOL(od.value(), od_ref[s].value(),
+                                   1e-14 * max(abs(od_ref[s].value())));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(od.jacobian(), od_ref[s].jacobian(),
+                                   1e-14 * max(abs(od_ref[s].jacobian())));
+      BOOST_CHECK_CLOSE(atm->column_optical_depth(wn, s, "O2").value(),
+                        col_ref[s], 1e-12);
+    }
+  }
+  // The same in AtmosphereLegacy, whose column optical depth cache is
+  // used when one is set.
+  boost::shared_ptr<AtmosphereLegacy> atm_legacy
+    (new AtmosphereLegacy(atm->absorber_ptr(), atm->pressure_ptr(),
+                          atm->temperature_ptr(), atm->rayleigh_ptr(),
+                          atm->aerosol_ptr(), atm->relative_humidity_ptr(),
+                          atm->ground(), atm->altitude_ptr(),
+                          atm->constant_ptr()));
+  atm_legacy->column_optical_depth_cache() =
+    boost::make_shared<ArrayAdMapCache<double, double, 1> >();
+  for(int s : {0, 1, 1, 0}) {
+    BOOST_TEST_CONTEXT("AtmosphereLegacy, sensor " << s) {
+      BOOST_CHECK_CLOSE(atm_legacy->column_optical_depth(wn, s, "O2").value(),
+                        col_ref[s], 1e-12);
+    }
   }
 }
 

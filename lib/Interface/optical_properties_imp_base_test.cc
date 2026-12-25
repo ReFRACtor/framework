@@ -123,4 +123,23 @@ BOOST_AUTO_TEST_CASE(gas_per_layer_size_check)
                           MessageContains("Gas optical depth per layer value has inconsistent number of layers"));
 }
 
+// Origin: F0 step 9, bug 162
+BOOST_AUTO_TEST_CASE(phase_function_caches_kept_apart)
+{
+  // Asking for the moments per particle with other sizes doesn't make
+  // the aerosol portion or the total look up to date for those sizes.
+  std::vector<ArrayAd<double, 3> > m = moments();
+  for(auto& p : m)
+    p.value()(0, Range::all(), 0) = 1.0;
+  OpticalPropertiesWrtInput o;
+  o.initialize(rayleigh(), per_layer(2, 0.01), per_layer(2, 0.02),
+               per_layer(2, 0.015), m, 2);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_portion(3, 3).rows(), 3);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_per_particle(5, 3)[0].rows(), 5);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_portion(5, 3).rows(), 5);
+  BOOST_CHECK_EQUAL(o.total_phase_function_moments(3, 3).rows(), 3);
+  BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_per_particle(4, 3)[0].rows(), 4);
+  BOOST_CHECK_EQUAL(o.total_phase_function_moments(4, 3).rows(), 4);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

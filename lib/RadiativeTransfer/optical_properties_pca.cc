@@ -95,8 +95,7 @@ OpticalPropertiesPca::OpticalPropertiesPca
 
     assert_sizes();
 
-    cached_num_moments = -1;
-    cached_num_scattering = -1;
+    clear_phase_function_caches();
 
     initialized = true;
 

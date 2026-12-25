@@ -46,7 +46,7 @@ public:
     Range r1, r2;
     Range ra(Range::all());
     int s2;
-    if(nummom == -1 || nummom - 1> pf0.rows())
+    if(nummom == -1 || nummom + 1 > pf0.rows())
       r1 = Range(0, pf0.rows() - 1);
     else
       r1 = Range(0, nummom);
@@ -59,7 +59,7 @@ public:
     }
     int s1 = (nummom == -1 ? pf0.rows() : nummom + 1);
     Array<double, 2> res(s1, s2);
-    if(nummom - 1 > pf0.rows())
+    if(nummom + 1 > pf0.rows())
       res = 0;
     res(r1, ra) = pf0(r1, r2) + delta_pf0(r1, r2) * (wn - wn0);
     return res;

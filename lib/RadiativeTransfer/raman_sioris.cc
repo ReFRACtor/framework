@@ -295,10 +295,12 @@ void RamanSiorisEffect::apply_raman_effect(Spectrum& Spec, const blitz::Array<do
 			 Spec.spectral_domain(), solar_spectrum, total_optical_depth);
   
   // Load scale factor
-  AutoDerivative<double> scale_factor = coefficient()(0);
+  AutoDerivative<double> scale_factor = mapped_state()(0);
   
-  // Apply raman scattering scaling.
-  ArrayAd<double, 1> spec_rad = Spec.spectral_range().data_ad();
+  // Apply raman scattering scaling. A reference to the spectrum's own
+  // data: resize_number_variable below may give it a new Jacobian, which
+  // a copy would keep to itself.
+  ArrayAd<double, 1>& spec_rad = Spec.spectral_range().data_ad();
   
   // Chain rule for derivatives. We could just convert to and from
   // auto_derivative to do this automatically, but it isn't too hard
@@ -387,7 +389,7 @@ boost::shared_ptr<SpectrumEffect> RamanSiorisEffect::clone() const
 void RamanSiorisEffect::print(std::ostream& Os) const
 {
   Os << "RamanSiorisEffect" << std::endl
-     << "  Scale Factor:           " << coefficient().value()(0) << "\n"
+     << "  Scale Factor:           " << mapped_state().value()(0) << "\n"
      << "  Solar zenith angle:     " << solar_zenith_ << "\n"
      << "  Observation angle:      " << obs_zenith_ << "\n"
      << "  Relative azimuth angle: " << relative_azimuth_ << "\n"
