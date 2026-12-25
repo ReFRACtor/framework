@@ -248,6 +248,10 @@ void RamanSiorisEffect::apply_effect(Spectrum& Spec, const ForwardModelSpectralG
   double wn_middle = (solar_and_odepth_wn_grid_(0) + solar_and_odepth_wn_grid_(solar_and_odepth_wn_grid_.rows() - 1)) / 2;
   double albedo = evaluate_albedo(wn_middle, sensor_index_);
 
+  // The layer temperatures depend on the temperature as well as the
+  // pressure, and we are only told about a change of the pressure (which
+  // can come before the temperature's own update). So calculate them here.
+  compute_temp_layers(*atmosphere_->pressure_ptr());
   apply_raman_effect(Spec, temperature_layers_, albedo);
 }
 
@@ -329,7 +333,7 @@ void RamanSiorisEffect::apply_raman_effect(Spectrum& Spec, const blitz::Array<do
 /// consisting of average pressure values per layer.
 //-----------------------------------------------------------------------
 
-void RamanSiorisEffect::compute_temp_layers(const Pressure& pressure)
+void RamanSiorisEffect::compute_temp_layers(const Pressure& pressure) const
 {
   ArrayAd<double, 1> pgrid_lev = pressure.pressure_grid().value;
 

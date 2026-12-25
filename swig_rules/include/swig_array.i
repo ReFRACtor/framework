@@ -363,11 +363,10 @@ public:
 %typemap(in) blitz::Array<TYPE, DIM> (PythonObject numpy) 
 {
   numpy.obj = to_numpy<TYPE >($input);
-  if(!numpy.obj) {
+  // Setting the error isn't enough, we need to stop here.
+  if(!numpy.obj || PyArray_NDIM((PyArrayObject*)numpy.obj) !=DIM) {
     SWIG_Error(SWIG_TypeError, "in method '$symname', expecting type  Array<TYPE,DIM>");
-  }
-  if(PyArray_NDIM((PyArrayObject*)numpy.obj) !=DIM) {
-    SWIG_Error(SWIG_TypeError, "in method '$symname', expecting type  Array<TYPE,DIM>");
+    return NULL;
   }
   $1 = to_blitz_array<TYPE, DIM>(numpy);
 }
@@ -379,11 +378,12 @@ public:
 %typemap(directorout) blitz::Array<TYPE, DIM> (PythonObject numpy) 
 {
   PythonObject t(to_numpy<TYPE >($input));
-  if(!t.obj) {
+  // Setting the error isn't enough, we need to stop here. We are in C++
+  // called from C++, so throw PythonException, which swig_exception.i
+  // turns back into the python error.
+  if(!t.obj || PyArray_NDIM((PyArrayObject*)t.obj) !=DIM) {
     SWIG_Error(SWIG_TypeError, "in method '$symname', expecting type  Array<TYPE,DIM>");
-  }
-  if(PyArray_NDIM((PyArrayObject*)t.obj) !=DIM) {
-    SWIG_Error(SWIG_TypeError, "in method '$symname', expecting type  Array<TYPE,DIM>");
+    throw PythonException();
   }
   $result.reference(to_blitz_array<TYPE, DIM>(t).copy());
 }

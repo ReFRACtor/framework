@@ -102,3 +102,16 @@ def test_array_ad_jacobian_of_the_wrong_shape_is_rejected():
     assert a.is_constant and list(a.value) == [0.0, 1.0, 2.0]
     a = rf.ArrayAd_double_2(np.zeros((2, 3)), np.ones((2, 3, 2)))
     assert a.number_variable == 2
+
+
+# An array passed by value has its own typemap, which set the TypeError but
+# then went on with a null numpy object (a crash for input numpy can't
+# convert). StateMappingScale's constructor has no overload, so no typecheck
+# runs before the typemap.
+# Origin: plan F0 step 10
+def test_wrong_input_to_an_array_by_value_is_a_type_error():
+    for bad in ("not an array", [1.0, "x"], np.zeros((2, 2)), np.array(1.0), object()):
+        with pytest.raises(TypeError, match="expecting type  Array<double,1>"):
+            rf.StateMappingScale(1.0, bad)
+    # and the next call works
+    assert np.array_equal(rf.StateMappingScale(1.0, [2.0, 3.0]).scalee, [2.0, 3.0])

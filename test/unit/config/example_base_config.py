@@ -461,8 +461,14 @@ def base_config(**kwargs):
                     'filename': covariance_file,
                 }
             },
+            # The Connor solver on the MAP problem, an IterativeSolver, which
+            # the executor (ConfigurationCreator) can capture and drive.
+            # ConnorSolverMAP stops on its convergence check alone, so
+            # max_cost_function_calls is only an upper bound: 10 covers the
+            # 7 iterations, 2 divergent steps and the first evaluation.
             'solver': {
-                'creator': creator.retrieval.LegacyConnorSolver,
+                'creator': creator.retrieval.ConnorSolverMAP,
+                'max_cost_function_calls': 10,
                 'max_iteration': 7,
                 'max_divergence': 2,
                 'max_chisq': 1.4,

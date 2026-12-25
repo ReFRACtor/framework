@@ -3,6 +3,8 @@ import numpy as np
 import pytest
 from refractor import framework as rf
 from test_support import *
+from test_support.creator_support import example_config
+from refractor.framework.factory import process_config
 
 
 # The generated module lists what `import *` exports in %python_export;
@@ -94,3 +96,24 @@ def test_ils_grating_half_width_as_number():
     ils = rf.IlsGrating(disp, table, rf.DoubleWithUnit(20.0, "cm^-1"))
     r = ils.apply_ils(np.linspace(12800.0, 12960.0, 800), np.ones(800), [10, 11, 12])
     assert r.shape == (3,)
+
+
+# A Python override that returns something that isn't an array of the right
+# rank, called from C++ (NLLSProblem::cost calls residual()): the directorout
+# typemap set the TypeError but went on with a null numpy object, a crash.
+# Now the TypeError comes back to the caller, and the next call works.
+# Origin: plan F0 step 10, bug 180
+@pytest.mark.parametrize("bad", ["not an array", np.zeros((5, 1)), np.array(1.0)], ids=["str", "rank2", "rank0"])
+def test_override_returning_a_bad_array_is_a_type_error(bad):
+    class PyResidual(rf.NLLSMaxAPosteriori):
+        result = bad
+
+        def _v_residual(self):
+            return self.result
+
+    config = process_config(example_config("lambertian"))
+    nlls = PyResidual(config.retrieval.solver.problem.max_a_posteriori)
+    with pytest.raises(TypeError, match="expecting type  Array<double,1>"):
+        nlls.cost  # noqa: B018 (the property calls residual() from C++)
+    nlls.result = np.ones(5)
+    assert nlls.cost == pytest.approx(2.5)

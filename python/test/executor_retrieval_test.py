@@ -94,3 +94,18 @@ def test_strategy_executor_update_covariance_solver_without_problem(caplog):
     with caplog.at_level("ERROR"):
         e.update_covariance(cfg)
     assert "Solver is not using MaxAPosteriori problem" in caplog.text
+
+
+# Origin: plan FT5 (DR7); F0 step 9a, bug 55. The example configurations
+# could not be run by the executor as they were. ConfigurationCreator
+# captures the solver with ObjectCapture(IterativeSolver), but
+# LegacyConnorSolver (their solver then) makes a ConnorSolver, which is not
+# an IterativeSolver, so config.solver was None and
+# StrategyExecutor.run_solver raised "Solver object was not defined in
+# configuration". The examples now use ConnorSolverMAP.
+def test_example_configuration_solver_is_captured():
+    c = ConfigurationCreator(config_dict=example_config("lambertian"))
+    assert isinstance(c.solver, rf.ConnorSolverMAP)
+    assert isinstance(c.solver, rf.IterativeSolver)
+    assert c.state_vector is not None
+    assert c.initial_guess.shape == c.a_priori.shape

@@ -6,6 +6,8 @@ import refractor.framework as rf
 
 from test_support import *
 
+DT = 20.0  # kelvin added to the temperature offset
+
 
 def raman_setup(o):
     '''A Rayleigh only atmosphere (the reduced test ABSCO tables don't cover
@@ -33,6 +35,45 @@ def raman_setup(o):
         return np.array(spec.spectral_range.data)
 
     return atm, make_effect, apply
+
+
+def temperature_index(sv):
+    return [i for i, n in enumerate(sv.state_vector_name) if n.startswith("Temperature Offset")][0]
+
+
+def update_temperature_then_compare(o, make_effect, apply):
+    '''Change only the temperature offset; return the existing effect's
+    result and that of a freshly built effect.'''
+    sv = o.state_vector
+    x0 = np.array(sv.state)
+    sv.update_state(x0)
+    eff = make_effect()
+    apply(eff)
+    x1 = x0.copy()
+    x1[temperature_index(sv)] += DT
+    sv.update_state(x1)
+    return apply(eff), apply(make_effect())
+
+
+# Origin: plan F0 step 8b (probe first), bug list row 29.
+# The layer temperatures were only recomputed in notify_update(Pressure); with the pressure element
+# before the temperature element in the state vector (the fixture's order) the effect lagged one update.
+@require_serialize
+def test_raman_temperature_update_pressure_first(lambertian_objects):
+    atm, make_effect, apply = raman_setup(lambertian_objects)
+    r, fresh = update_temperature_then_compare(lambertian_objects, make_effect, apply)
+    assert r == pytest.approx(fresh, rel=1e-12, abs=0)
+
+
+# Origin: plan F0 step 8b (probe first), bug list row 29.
+# With the pressure not attached to the state vector there is no pressure notification and the
+# layer temperatures were never refreshed.
+@require_serialize
+def test_raman_temperature_update_pressure_not_attached(lambertian_objects):
+    atm, make_effect, apply = raman_setup(lambertian_objects)
+    lambertian_objects.state_vector.remove_observer(atm.pressure)
+    r, fresh = update_temperature_then_compare(lambertian_objects, make_effect, apply)
+    assert r == pytest.approx(fresh, rel=1e-12, abs=0)
 
 
 # Origin: plan F0 step 8b (probe first), bug list row 31; a strict xfail until fixed in F0 step 9.
