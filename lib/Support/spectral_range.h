@@ -45,12 +45,12 @@ public:
 		const Unit& U,
 		const blitz::Array<double, 1>& Uncertainty)
     : data_(Data), units_(U), 
-      uncertainty_(Uncertainty) {}
+      uncertainty_(Uncertainty) { check_uncertainty_size(data_.rows()); }
   SpectralRange(const ArrayAd<double, 1>& Data, 
 		const Unit& U,
 		const blitz::Array<double, 1>& Uncertainty)
     : data_(Data), units_(U), 
-      uncertainty_(Uncertainty) {}
+      uncertainty_(Uncertainty) { check_uncertainty_size(data_.rows()); }
 
   SpectralRange(const SpectralRange&) = default;
   
@@ -97,7 +97,11 @@ public:
 /// Set underlying data with Jacobian (overloaded setter for Python)
 //-----------------------------------------------------------------------
 
-  void data_ad(const ArrayAd<double, 1>& V) { data_.reference(V.copy()); }
+  void data_ad(const ArrayAd<double, 1>& V)
+  {
+    check_uncertainty_size(V.rows());
+    data_.reference(V.copy());
+  }
 
 //-----------------------------------------------------------------------
 /// Uncertainty. May be size 0 if we don't have an associated
@@ -123,6 +127,16 @@ public:
   SpectralRange() {}
 
 private:
+  // The uncertainty is empty or has a value for each point of the data
+  void check_uncertainty_size(int Data_size) const
+  {
+    if(uncertainty_.rows() != 0 && uncertainty_.rows() != Data_size) {
+      Exception e;
+      e << "SpectralRange: the uncertainty has " << uncertainty_.rows()
+        << " values, the data " << Data_size;
+      throw e;
+    }
+  }
   ArrayAd<double, 1> data_;
   Unit units_;
   blitz::Array<double, 1> uncertainty_;

@@ -66,4 +66,32 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_MATRIX_CLOSE(jac, jacd);
 }
 
+// Origin: F0 step 9, bug 161
+BOOST_AUTO_TEST_CASE(no_variables)
+{
+  // With no state vector the dispersion has no variables, and a
+  // radiance without a Jacobian gives a result without one, equal to
+  // the plain array form.
+  Array<double, 1> coeff(2);
+  coeff = 1.28695614e+04, 1.99492886e-01;
+  Array<double, 1> var(1805);
+  firstIndex i1;
+  var = i1 + 1;
+  boost::shared_ptr<DispersionPolynomial>
+    d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
+  HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
+  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band", "o2"));
+  IlsGrating ils(d, ils_func);
+  std::vector<int> plist;
+  for(int i = 403; i <= 414; ++i)
+    plist.push_back(i);
+  IfstreamCs expected(test_data_dir() + "expected/ils_grating/basic");
+  Array<double, 1> wn_in, rad_hres_in;
+  expected >> wn_in >> rad_hres_in;
+  BOOST_CHECK(d->pixel_grid().data_ad().is_constant());
+  ArrayAd<double, 1> res = ils.apply_ils(wn_in, ArrayAd<double, 1>(rad_hres_in), plist);
+  BOOST_CHECK(res.is_constant());
+  BOOST_CHECK_MATRIX_CLOSE(res.value(), ils.apply_ils(wn_in, rad_hres_in, plist));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

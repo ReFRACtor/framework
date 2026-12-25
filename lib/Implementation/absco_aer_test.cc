@@ -2,9 +2,52 @@
 #include "unit_test_support.h"
 #include "ifstream_cs.h"
 #include "spectral_bound.h"
+#include "fe_disable_exception.h"
 
 using namespace FullPhysics;
 using namespace blitz;
+
+namespace {
+std::string aer_file(const std::string& Dir, const std::string& Gas)
+{ return Dir + "/aer/" + Gas + "_06200-06201_v0.0_init.nc"; }
+
+// The tables hold NaN for the pressure and temperature pairs they don't
+// cover: equal means NaN in the same places and the other values within
+// Rel of the largest.
+template<int D> boost::test_tools::assertion_result
+same_table(const Array<double, D>& A, const Array<double, D>& B,
+           double Rel = 1e-12)
+{
+  boost::test_tools::assertion_result res(false);
+  if(A.size() != B.size() || A.size() == 0) {
+    res.message() << "sizes " << A.size() << " and " << B.size();
+    return res;
+  }
+  Array<double, D> a(A.shape()), b(B.shape());
+  a = A;
+  b = B;
+  double scale = 0, diff = 0;
+  int nnan = 0;
+  for(auto i = a.begin(), j = b.begin(); i != a.end(); ++i, ++j) {
+    if(std::isnan(*i) != std::isnan(*j)) {
+      res.message() << "NaN in one and not the other at " << i.position();
+      return res;
+    }
+    if(std::isnan(*i)) {
+      ++nnan;
+      continue;
+    }
+    scale = std::max(scale, std::abs(*j));
+    diff = std::max(diff, std::abs(*i - *j));
+  }
+  if(nnan == (int) a.size() || diff > Rel * scale) {
+    res.message() << "largest difference " << diff << " of " << scale
+                  << ", " << nnan << " NaN";
+    return res;
+  }
+  return boost::test_tools::assertion_result(true);
+}
+}
 
 BOOST_FIXTURE_TEST_SUITE(absco_aer, GlobalFixture)
 
@@ -158,24 +201,34 @@ BOOST_AUTO_TEST_CASE(read_o2)
     std::cerr << t << "\n";
 }
 
+// Origin: plan FT4, bug 35 (the case was an immediate "return": the
+// table it read, CO2_04760-06300, isn't in the test data). Rewritten on
+// the H2O table (the CO2 one is all zero): every point of its wavenumber
+// grid gives a finite, positive cross section, and the
+// interpolation in wavenumber gives the same value as the grid point.
 BOOST_AUTO_TEST_CASE(full_wn_range)
 {
-  // Don't have the test data to check this, and since we've already
-  // had this working this test isn't needed.
-  return;
-  // Read through the full wn range.
-  AbscoAer a(absco_data_dir() + "/aer/CO2_04760-06300_v0.0_init.nc");
+  AbscoAer a(absco_data_dir() + "/aer/H2O_06200-06201_v0.0_init.nc");
+  AbscoAer ai(absco_data_dir() + "/aer/H2O_06200-06201_v0.0_init.nc", 1.0,
+              5000, AbscoAer::INTERPOLATE_WN);
   DoubleWithUnit press(12250, "Pa");
   DoubleWithUnit temp(190, "K");
-  blitz::Array<double, 1> bvalue(1);
-  bvalue(0) = 0;
+  blitz::Array<double, 1> bvalue(a.number_broadener());
+  bvalue = 0;
   ArrayWithUnit<double,1> broadener(bvalue, "dimensionless");
-  int asize = a.wavenumber_grid().shape()[0];
-  int aspace = (int) ceil(asize / 1000.0);
-  std::vector<double> res;
-  for(int i = 0; i < asize; i += aspace)
-    res.push_back(a.absorption_cross_section(a.wavenumber_grid()(i), press,
-					     temp, broadener).value);
+  Array<double, 1> wn(a.wavenumber_grid());
+  BOOST_REQUIRE(wn.rows() > 2);
+  int npos = 0;
+  for(int i = 0; i < wn.rows(); ++i) {
+    double v = a.absorption_cross_section(wn(i), press, temp, broadener).value;
+    BOOST_CHECK_MESSAGE(std::isfinite(v) && v > 0,
+                        "point " << i << " (" << wn(i) << "): " << v);
+    if(v > 0)
+      ++npos;
+    double vi = ai.absorption_cross_section(wn(i), press, temp, broadener).value;
+    BOOST_CHECK_CLOSE(vi, v, 1e-8);
+  }
+  BOOST_CHECK_EQUAL(npos, wn.rows());
 }
 
 BOOST_AUTO_TEST_CASE(serialization)
@@ -219,6 +272,75 @@ BOOST_AUTO_TEST_CASE(serialization)
 		      (6200.1, pv(i), tv(i), bva).value,
 		      ar->absorption_cross_section
 		      (6200.1, pv(i), tv(i), bva).value, 1e-4);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(small_cache)
+{
+  // A cache of 2 lines is reloaded as the wavenumbers move around; the
+  // values are those of the default cache.
+  AbscoAer big(aer_file(absco_data_dir(), "H2O"));
+  AbscoAer small(aer_file(absco_data_dir(), "H2O"), 1.0, 2);
+  AbscoAer big2(aer_file(absco_data_dir(), "O2"));
+  AbscoAer small2(aer_file(absco_data_dir(), "O2"), 1.0, 2);
+  for(int wi : {0, 5, 1, 10, 9, 3}) {
+    double wn = big.wavenumber_grid()(wi);
+    BOOST_CHECK(same_table(small.read_double(wn), big.read_double(wn)));
+    BOOST_CHECK(same_table(small2.read_double_2b(wn),
+                                 big2.read_double_2b(wn)));
+  }
+  // Interpolating in wavenumber, between lines in the same cache block
+  // (across blocks: interpolate_across_cache_blocks).
+  big.interpolation_type(AbscoAer::INTERPOLATE_WN);
+  small.interpolation_type(AbscoAer::INTERPOLATE_WN);
+  big2.interpolation_type(AbscoAer::INTERPOLATE_WN);
+  small2.interpolation_type(AbscoAer::INTERPOLATE_WN);
+  Array<double, 1> g = big.wavenumber_grid();
+  for(int wi : {0, 4, 8}) {
+    double wn = 0.3 * g(wi) + 0.7 * g(wi + 1);
+    Array<double, 3> e(0.3 * big.read_double(g(wi)) +
+                       0.7 * big.read_double(g(wi + 1)));
+    BOOST_CHECK(same_table(big.read_double(wn), e));
+    BOOST_CHECK(same_table(small.read_double(wn), e));
+    BOOST_CHECK(same_table(small2.read_double_2b(wn),
+                                 big2.read_double_2b(wn)));
+  }
+}
+
+// Origin: F0 step 9, bug 118. With INTERPOLATE_WN a wavenumber between
+// the last line of a cache block and the first of the next read one line
+// past the cache (a Debug build aborts on a Blitz bounds check). A cache
+// of 2 lines puts a block end after every odd line.
+BOOST_AUTO_TEST_CASE(interpolate_across_cache_blocks)
+{
+  AbscoAer big(aer_file(absco_data_dir(), "H2O"));
+  AbscoAer small(aer_file(absco_data_dir(), "H2O"), 1.0, 2,
+                 AbscoAer::INTERPOLATE_WN);
+  AbscoAer big2(aer_file(absco_data_dir(), "O2"));
+  AbscoAer small2(aer_file(absco_data_dir(), "O2"), 1.0, 2,
+                  AbscoAer::INTERPOLATE_WN);
+  Array<double, 1> g = big.wavenumber_grid();
+  Array<double, 1> g2 = big2.wavenumber_grid();
+  for(int wi : {1, 3, 0, 9, 5}) {
+    BOOST_TEST_CONTEXT("line " << wi) {
+      double wn = 0.3 * g(wi) + 0.7 * g(wi + 1);
+      Array<double, 3> e(0.3 * big.read_double(g(wi)) +
+                         0.7 * big.read_double(g(wi + 1)));
+      // f comes from the wavenumber: equal to rounding, not exactly 0.7
+      BOOST_CHECK(same_table(small.read_double(wn), e, 1e-10));
+      double wn2 = 0.3 * g2(wi) + 0.7 * g2(wi + 1);
+      Array<double, 4> e2(0.3 * big2.read_double_2b(g2(wi)) +
+                          0.7 * big2.read_double_2b(g2(wi + 1)));
+      BOOST_CHECK(same_table(small2.read_double_2b(wn2), e2, 1e-10));
+      // The tables are double: HDF5 converting them to float raises
+      // floating point exceptions (their NaN and out of range values),
+      // which the test traps.
+      FeDisableException disable_fp;
+      Array<double, 3> rf(cast<double>(small.read_float(wn)));
+      BOOST_CHECK(same_table(rf, e, 1e-6));
+      Array<double, 4> rf2(cast<double>(small2.read_float_2b(wn2)));
+      BOOST_CHECK(same_table(rf2, e2, 1e-6));
+    }
   }
 }
 

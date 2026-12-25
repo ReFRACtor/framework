@@ -264,6 +264,14 @@ void RamanSiorisEffect::apply_raman_effect(Spectrum& Spec, const blitz::Array<do
 
   // Convert dry air number density to the necessary units of molecules/cm^2
   Array<double, 1> dry_air_density = atmosphere_->absorber_ptr()->total_air_number_density_layer(sensor_index_).convert(Unit("cm^-2")).value.value();
+  // Checked here, before the optical depth array is sized by it
+  if(temp_layers.rows() != dry_air_density.rows()) {
+    Exception err;
+    err << "Number of temperature layers: " << temp_layers.rows()
+        << " does not match the number of atmosphere layers: "
+        << dry_air_density.rows();
+    throw err;
+  }
   
   // Compute total optical depth
   Array<double, 2> total_optical_depth(solar_and_odepth_wn_grid_.rows(), temp_layers.rows());

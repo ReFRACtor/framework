@@ -264,12 +264,16 @@ protected:
   void notify_update_do(const T& Self) const
   {
     const_cast<Observable<T>*>(this)->clean_dead_ptr();
-    for(auto t : olist) {
+    // Walk copies: an observer may add or remove observers (itself
+    // included) when notified, which changes the lists.
+    auto ol = olist;
+    for(auto& t : ol) {
       boost::shared_ptr<Observer<T> > t2 = t.lock();
       if(t2)
         t2->notify_update(Self);
     }
-    for(auto t : colist) {
+    auto cl = colist;
+    for(auto& t : cl) {
       boost::shared_ptr<CacheInvalidatedObserver> t2 = t.lock();
       if(t2)
         t2->invalidate_cache();
@@ -306,8 +310,14 @@ protected:
     bool already_added = std::find_if(olist.begin(), olist.end(), p) != olist.end();
     if (!already_added) {
       olist.push_back(boost::weak_ptr<Observer<T> >(Obs.this_obj));
-      Obs.notify_add(t);
-      Obs.notify_add();
+      // An observer that refuses (notify_add throws) isn't added.
+      try {
+        Obs.notify_add(t);
+        Obs.notify_add();
+      } catch(...) {
+        olist.remove_if(p);
+        throw;
+      }
     }
   }
 
@@ -317,7 +327,12 @@ protected:
     bool already_added = std::find_if(olist.begin(), olist.end(), p) != olist.end();
     if (!already_added) {
       olist.push_back(boost::weak_ptr<Observer<T> >(Obs.this_obj));
-      Obs.notify_add();
+      try {
+        Obs.notify_add();
+      } catch(...) {
+        olist.remove_if(p);
+        throw;
+      }
     }
   }
 

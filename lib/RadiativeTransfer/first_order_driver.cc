@@ -67,6 +67,14 @@ void FirstOrderDriver::init_interfaces(int nlayers, int surface_type)
   int max_surfacewfs = lid_pars.max_surfacewfs();
   int max_sleavewfs = lid_pars.max_sleavewfs();
 
+  // The interfaces' arrays are sized for the maximum LIDORT was built with
+  if(nlayers < 1 || nlayers > max_layers) {
+    Exception e;
+    e << "FirstOrderDriver: the number of layers " << nlayers << " is outside 1 to "
+      << max_layers << " (the maximum LIDORT was built with)";
+    throw e;
+  }
+
   // Store the surface type being used, this value is only used for the surface_type() accessor
   surface_type_ = surface_type;
 
@@ -276,6 +284,13 @@ void FirstOrderDriver::copy_geometry_flags()
 void FirstOrderDriver::setup_height_grid(const blitz::Array<double, 1>& height_grid)
 {
   int nlayers = height_grid.rows() - 1;
+  int max_layers = geometry->heights().rows() - 1;
+  if(nlayers < 1 || nlayers > max_layers) {
+    Exception e;
+    e << "FirstOrderDriver: the height grid's number of layers " << nlayers
+      << " is outside 1 to " << max_layers << " (the maximum LIDORT was built with)";
+    throw e;
+  }
 
   geometry->heights()(Range(0, nlayers)) = height_grid;
 

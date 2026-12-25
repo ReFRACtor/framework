@@ -1,3 +1,5 @@
+import pytest
+import numpy as np
 from test_support import *
 
 def test_gsl_bard():
@@ -45,3 +47,31 @@ def test_to_list():
     t = a.to_list()
     assert t[0].value == a[0].value
     
+
+
+# Origin: plan FT7, bug 101: NLLSSolverLM.solve() never returned when the
+# parameters were NaN or infinite, whatever the limit on the cost function
+# calls (1 here): a hang, so the case runs in a subprocess with a timeout,
+# which starts once the subprocess has imported the package (the import is
+# slow in a -O0 or sanitizer build). Changed F0 step 9 (fixed): a strict
+# xfail before; the solver now stops with the status ERROR, as it does when
+# the problem reports an error.
+@pytest.mark.parametrize("bad", ["nan", "inf"])
+def test_lm_solver_nan_parameters_terminates(bad):
+    import subprocess
+    import sys
+    code = ("import numpy as np, refractor.framework as rf\n"
+            "print('imported', flush=True)\n"
+            f"p = rf.BardNLLSProblem(); p.parameters = [float('{bad}')] * 3\n"
+            "s = rf.NLLSSolverLM(p, 1); s.solve()\n"
+            "print(s.status_str, flush=True)\n")
+    proc = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
+    try:
+        assert proc.stdout.readline().strip() == "imported"
+        proc.wait(timeout=60)
+        assert proc.returncode == 0
+        assert proc.stdout.readline().strip() == "ERROR"
+    finally:
+        proc.kill()
+        proc.wait()
+        proc.stdout.close()

@@ -288,6 +288,14 @@ TwostreamRtDriver::TwostreamRtDriver(int nlayers, int surface_type, bool do_full
   : SpurrRtDriver(do_solar, do_thermal),
     surface_type_(surface_type), do_fullquadrature_(do_fullquadrature)
 {
+  // 2stream's arrays are sized for the maximum it was built with
+  int max_layer = Lidort_Pars::instance().maxlayers();
+  if(nlayers < 1 || nlayers > max_layer) {
+    Exception e;
+    e << "TwostreamRtDriver: the number of layers " << nlayers << " is outside 1 to "
+      << max_layer << " (the maximum 2stream was built with)";
+    throw e;
+  }
   brdf_driver_.reset( new TwostreamBrdfDriver(surface_type_) );
 
   int nbeams          = 1;

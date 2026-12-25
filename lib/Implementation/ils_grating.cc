@@ -126,11 +126,14 @@ AutoDerivative<double> IlsGrating::integrate(const blitz::Array<double, 1>& x,
     Array<double, 1> resgrad(y.number_variable());
     resgrad = 0;
 
+    // A constant y may have an empty Jacobian, which can't be sliced
+    bool have_jac = !y.is_constant();
     for(int i = 1; i < x.rows(); ++i) {
         double t = x(i) - x(i - 1);
         resv +=  t * (y.value()(i) + y.value()(i - 1));
-        resgrad += t * (y.jacobian()(i, Range::all()) +
-                        y.jacobian()(i - 1, Range::all()));
+        if(have_jac)
+            resgrad += t * (y.jacobian()(i, Range::all()) +
+                            y.jacobian()(i - 1, Range::all()));
     }
 
     resv /= 2.0;

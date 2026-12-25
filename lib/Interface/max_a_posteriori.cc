@@ -45,8 +45,19 @@ MaxAPosteriori::MaxAPosteriori(const blitz::Array<double, 1>& a_priori_params,
 }
 
 
+void MaxAPosteriori::assert_parameter_set() const
+{
+  if(X.rows() != Xa.rows()) {
+    Exception e;
+    e << "The parameters haven't been set (size " << X.rows()
+      << ", expected " << Xa.rows() << "): call parameters(x) first";
+    throw e;
+  }
+}
+
 Array<double, 1> MaxAPosteriori::cov_weighted_parameter_a_priori_diff() const
-{ 
+{
+  assert_parameter_set();
   firstIndex i1; secondIndex i2;
   return blitz::Array<double, 1>(sum(Sa_chol_inv(i1, i2) * parameter_a_priori_diff()(i2), i2));
 }
@@ -54,6 +65,7 @@ Array<double, 1> MaxAPosteriori::cov_weighted_parameter_a_priori_diff() const
 
 Array<double, 1> MaxAPosteriori::model_measure_diff_aug()
 {
+  assert_parameter_set();
   Array<double, 1> temp(measurement_size()+parameter_size());
   Range r1(0, measurement_size()-1);
   Range r2(measurement_size(), temp.rows()-1);
@@ -65,6 +77,7 @@ Array<double, 1> MaxAPosteriori::model_measure_diff_aug()
 
 Array<double, 1> MaxAPosteriori::weighted_model_measure_diff_aug()
 {
+  assert_parameter_set();
   Array<double, 1> temp(measurement_size()+parameter_size());
   Range r1(0, measurement_size()-1);
   Range r2(measurement_size(), temp.rows()-1);
@@ -76,6 +89,7 @@ Array<double, 1> MaxAPosteriori::weighted_model_measure_diff_aug()
 
 Array<double, 2> MaxAPosteriori::weighted_jacobian_aug()
 {
+  assert_parameter_set();
   Array<double, 2> temp(measurement_size()+parameter_size(), parameter_size());
   Range r1(0, measurement_size()-1);
   Range r2(measurement_size(), temp.rows()-1);
@@ -87,6 +101,7 @@ Array<double, 2> MaxAPosteriori::weighted_jacobian_aug()
 
 Array<double, 2> MaxAPosteriori::a_posteriori_covariance()
 {
+  assert_parameter_set();
   //  Two ways to compute the returned value.
   //  The first one is commented out.
   //  The second one is a numerically more stable 
@@ -102,6 +117,7 @@ Array<double, 2> MaxAPosteriori::a_posteriori_covariance()
 
 Array<double, 2> MaxAPosteriori::averaging_kernel()
 {
+  assert_parameter_set();
   firstIndex i1; secondIndex i2; thirdIndex i3;
   return Array<double, 2>(sum(a_posteriori_covariance()(i1,i3)*uncert_weighted_jac_inner_product()(i3,i2), i3));
 }
@@ -116,6 +132,7 @@ Array<double, 1> MaxAPosteriori::param_a_priori_uncertainty() const
 
 Array<double, 1> MaxAPosteriori::param_a_posteriori_uncertainty()
 {
+  assert_parameter_set();
   firstIndex i1;
   return Array<double, 1>(sqrt(a_posteriori_covariance()(i1,i1)));
 }

@@ -81,5 +81,22 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_MATRIX_CLOSE(pr->pressure_grid().value.value(), press_grid_expect2);
 }
 
+// Origin: F0 step 9, bug 102
+BOOST_AUTO_TEST_CASE(nan_cloud_level_refused)
+{
+  // A NaN cloud pressure level used to keep every level, as if there
+  // were no cloud
+  Array<double, 1> a(3), b(3);
+  a = 0; b = 0.3, 0.6, 1.0;
+  auto psigma = boost::make_shared<PressureSigma>(a, b, 10.0);
+  double nan = std::numeric_limits<double>::quiet_NaN();
+  BOOST_CHECK_EXCEPTION(PressureWithCloudHandling(psigma, nan), Exception,
+                          MessageContains("Cloud pressure level nan is not a number"));
+  PressureWithCloudHandling p(psigma, 7);
+  BOOST_CHECK_EXCEPTION(p.cloud_pressure_level(nan), Exception,
+                          MessageContains("Cloud pressure level nan is not a number"));
+  BOOST_CHECK_EQUAL(p.cloud_pressure_level(), 7);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

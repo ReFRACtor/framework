@@ -84,6 +84,8 @@ public:
     { return *$self / Y; }
      AutoDerivative<T> __rdiv__(const T& X) 
     { return X / *$self;}
+    AutoDerivative<T> __rtruediv__(const T& X) 
+    { return X / *$self;}
     AutoDerivative<T> __pow__(const T& X) 
     { return std::pow(*$self,  X);}
     AutoDerivative<T> __rpow__(const T& X) 

@@ -69,8 +69,13 @@ ModelMeasureStandard::ModelMeasureStandard
 
 void ModelMeasureStandard::measurement_eval()
 {
-  if(msrmnt.size() > 0)
+  if(msrmnt.size() > 0) {
+    // The measurement can be set without Se (MaxAPosterioriSqrtConstraint
+    // set_state); Se depends only on the observations, so fill it in.
+    if(Se.rows() != msrmnt.rows())
+      measurement_error_cov_eval();
     return;
+  }
   Range rall = Range::all();
   SpectralRange s0 = obs[0]->radiance_all().spectral_range();
   msrmnt.reference(s0.data());
@@ -105,6 +110,27 @@ void ModelMeasureStandard::measurement_eval()
     Array<double, 1> a3(sqr(s1.uncertainty()));
     append_array(Se, a3);
   }
+}
+
+//-----------------------------------------------------------------------
+/// Set Se from the observations' uncertainties, as measurement_eval
+/// does, without touching the measurement.
+//-----------------------------------------------------------------------
+
+void ModelMeasureStandard::measurement_error_cov_eval()
+{
+  Array<double, 1> se(sqr(obs[0]->radiance_all().spectral_range().uncertainty()));
+  for(int i = 1; i < (int) obs.size(); ++i) {
+    Array<double, 1> a(sqr(obs[i]->radiance_all().spectral_range().uncertainty()));
+    append_array(se, a);
+  }
+  if(se.rows() != msrmnt.rows()) {
+    Exception e;
+    e << "The observations' uncertainty has size " << se.rows()
+      << ", the measurement " << msrmnt.rows();
+    throw e;
+  }
+  Se.reference(se);
 }
 
 void ModelMeasureStandard::measurement_jacobian_eval()

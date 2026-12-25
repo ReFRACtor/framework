@@ -747,4 +747,22 @@ BOOST_AUTO_TEST_CASE(downwelling_requires_thermal_only)
   BOOST_CHECK(thermal_driver.downwelling());
 }
 
+// Origin: F0 step 9, bug 98
+BOOST_AUTO_TEST_CASE(layers_out_of_range)
+{
+  // The number of layers must be 1 to the maxlayers LIDORT was built
+  // with, at construction and when an atmosphere changes it
+  int maxlayers = Lidort_Pars::instance().maxlayers();
+  for(int n : {maxlayers + 1, 0, -3})
+    BOOST_CHECK_EXCEPTION(FirstOrderDriver(n, LAMBERTIAN, 1, 2), Exception,
+                          MessageContains("number of layers " + std::to_string(n) +
+                                   " is outside 1 to " + std::to_string(maxlayers)));
+  FirstOrderDriver d(maxlayers, LAMBERTIAN, 1, 2);
+  BOOST_CHECK_EQUAL(d.number_layers(), maxlayers);
+  Array<double, 1> heights(maxlayers + 2);
+  heights = 1;
+  BOOST_CHECK_EXCEPTION(d.setup_height_grid(heights), Exception,
+                          MessageContains("number of layers " + std::to_string(maxlayers + 1)));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

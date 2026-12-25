@@ -230,7 +230,9 @@ Array<std::string, 1> StateVector::state_vector_name() const
         }
     }
 
-    BOOST_FOREACH(const boost::weak_ptr<Observer<StateVector> >& t, olist) {
+    // A copy, an observer may remove itself when asked.
+    auto ol = olist;
+    for(const auto& t : ol) {
         boost::shared_ptr<StateVectorObserver> t2 =
             boost::dynamic_pointer_cast<StateVectorObserver>(t.lock());
 

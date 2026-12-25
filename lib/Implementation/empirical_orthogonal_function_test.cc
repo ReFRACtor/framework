@@ -8,8 +8,60 @@
 #include "serialized_configuration_fixture.h"
 #include "accumulated_timer.h"
 #include <iostream>
+#include <new>
+#include <cstring>
+#include "sample_grid_spectral_domain.h"
 using namespace FullPhysics;
 using namespace blitz;
+
+namespace {
+// A name without a comma, for the arguments of the check macros.
+typedef Array<double, 1> A1;
+const Unit rad_unit("W / cm^2 / sr / cm^-1");
+
+ArrayWithUnit<double, 1> test_waveform()
+{
+  Array<double, 1> v(6);
+  v = 1.0, -2.0, 0.5, 3.0, -1.5, 0.25;
+  return ArrayWithUnit<double, 1>(v, rad_unit);
+}
+
+// Two soundings of 6 pixels and a single waveform, as the constructors
+// that read the waveform directly expect, and two tables of
+// (wavenumber or wavelength, value) for the SampleGrid one: a 2D table in
+// nm and a 3D one (sounding, row, column) without wave units (cm^-1).
+std::string write_eof_file()
+{
+  std::string fname = "empirical_orthogonal_function_test.h5";
+  HdfFile f(fname, HdfFile::CREATE);
+  Array<double, 2> by_sounding(2, 6);
+  by_sounding(0, Range::all()) = test_waveform().value;
+  by_sounding(1, Range::all()) = test_waveform().value * 2;
+  f.write_field("Eof/EOF_1_waveform_1", by_sounding);
+  f.write_attribute("Eof/EOF_1_waveform_1/Units", "W / cm^2 / sr / cm^-1");
+  f.write_field("Eof/EOF_2_waveform_1", test_waveform().value);
+  f.write_attribute("Eof/EOF_2_waveform_1/Units", "W / cm^2 / sr / cm^-1");
+  f.write_field("Eof/EOF_2_waveform_2", test_waveform().value);
+  f.write_attribute("Eof/EOF_2_waveform_2/Units", "W / cm^2 / sr / cm^-1");
+  Array<double, 2> table(3, 2);
+  // Wavelengths of 1000 to 1002 cm^-1 in nm, decreasing wavenumber.
+  table = 1e7 / 1002.0, 30,
+          1e7 / 1001.0, 20,
+          1e7 / 1000.0, 10;
+  f.write_field("Grid/EOF_1_waveform_1", table);
+  f.write_attribute("Grid/EOF_1_waveform_1/Units", "W / cm^2 / sr / cm^-1");
+  f.write_attribute("Grid/EOF_1_waveform_1/WaveUnits", "nm");
+  Array<double, 3> table3(2, 3, 2);
+  for(int i = 0; i < 3; ++i) {
+    table3(0, i, 0) = table3(1, i, 0) = 1000 + i;
+    table3(0, i, 1) = 1 + i;
+    table3(1, i, 1) = 4 + i;
+  }
+  f.write_field("Grid3/EOF_1_waveform_2", table3);
+  f.write_attribute("Grid3/EOF_1_waveform_2/Units", "W / cm^2 / sr / cm^-1");
+  return fname;
+}
+}
 
 BOOST_FIXTURE_TEST_SUITE(empirical_orthogonal_function, GlobalFixture)
 
@@ -121,6 +173,58 @@ BOOST_AUTO_TEST_CASE(basic)
   jacd(Range::all(), 4) = (v3 - v0) / epsilon;
   BOOST_CHECK_MATRIX_CLOSE(jac, jacd);
 }
+
+// Origin: F0 step 6 (golden archives), bug 116. The constructor from a
+// waveform (empirical_orthogonal_function.h, the first one, also what
+// clone() used) left spec_index_, eof_scale_uncertainty_ and
+// scale_to_stddev_ uninitialized, so sub_state_identifier()
+// ("eof_<order>_<spec_index+1>") and print() read indeterminate values,
+// and serialization wrote them (the golden archive differed run to run).
+// Shown by building the object over memory filled with two different
+// byte patterns: the identifier followed the pattern. An optimized build
+// drops the fill (the storage is dead until the constructor starts,
+// gcc's lifetime dead store elimination), so the probe shows nothing
+// there and is skipped.
+BOOST_AUTO_TEST_CASE(waveform_constructor_initializes_members)
+{
+#ifdef __OPTIMIZE__
+  return; // an optimized build removes the memory fill this probe needs
+#endif
+  std::string id[2];
+  unsigned char fill[2] = {0x00, 0x7f};
+  for(int k = 0; k < 2; ++k) {
+    alignas(EmpiricalOrthogonalFunction) unsigned char
+      buf[sizeof(EmpiricalOrthogonalFunction)];
+    std::memset(buf, fill[k], sizeof(buf));
+    auto* e = new(buf) EmpiricalOrthogonalFunction(1.0, test_waveform(), 1,
+                                                   "B1");
+    id[k] = e->sub_state_identifier();
+    e->~EmpiricalOrthogonalFunction();
+  }
+  BOOST_CHECK_EQUAL(id[0], "eof_1_1");
+  BOOST_CHECK_EQUAL(id[1], "eof_1_1");
+}
+
+// Origin: F0 step 6, bug 116 (the sibling). clone() went through the
+// waveform constructor, so the clone of an EOF for another spectral index
+// had another sub_state_identifier(), and lost the scale to stddev.
+BOOST_AUTO_TEST_CASE(clone_keeps_members)
+{
+  std::string fname = write_eof_file();
+  HdfFile f(fname);
+  Array<double, 1> u(6);
+  u = 1, 2, 3, 4, 5, 6;
+  ArrayWithUnit<double, 1> unc(u, rad_unit);
+  EmpiricalOrthogonalFunction e(1.0, f, unc, 1, 0, 2, "B2", "Eof", 2.5);
+  BOOST_CHECK_EQUAL(e.sub_state_identifier(), "eof_2_2");
+  boost::shared_ptr<InstrumentCorrection> c = e.clone();
+  auto ce = boost::dynamic_pointer_cast<EmpiricalOrthogonalFunction>(c);
+  BOOST_REQUIRE(ce);
+  BOOST_CHECK_EQUAL(ce->sub_state_identifier(), "eof_2_2");
+  BOOST_CHECK_EQUAL(ce->print_to_string(), e.print_to_string());
+  BOOST_CHECK_MATRIX_CLOSE(ce->eof().value, e.eof().value);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 

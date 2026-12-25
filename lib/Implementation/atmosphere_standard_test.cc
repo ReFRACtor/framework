@@ -9,6 +9,8 @@
 #include "fp_serialize_support.h"
 
 #include <blitz/array.h>
+#include "state_vector.h"
+#include "surface_temperature_direct.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -434,6 +436,26 @@ BOOST_AUTO_TEST_CASE(serialization)
 		    1e-4);
   boost::shared_ptr<StateVector> statevr =
     mr->get<StateVector>("statev");
+}
+
+// Origin: F0 step 9, bug 99
+BOOST_AUTO_TEST_CASE(column_optical_depth_bad_arguments)
+{
+  // A gas the absorber doesn't have and a sensor outside the
+  // atmosphere's are refused, naming them
+  boost::shared_ptr<AtmosphereLegacy> atm_legacy
+    (new AtmosphereLegacy(atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(), atm->rayleigh_ptr(),
+                          atm->aerosol_ptr(), atm->relative_humidity_ptr(), atm->ground(), 
+                          atm->altitude_ptr(), atm->constant_ptr()));
+  for(RtAtmosphere* a : {(RtAtmosphere*) atm.get(), (RtAtmosphere*) atm_legacy.get()}) {
+    BOOST_CHECK_EXCEPTION(a->column_optical_depth(13179.0, 0, "XX"), Exception,
+                          MessageContains("Gas named XX is not in the absorber"));
+    BOOST_CHECK_EXCEPTION(a->column_optical_depth(13179.0, 99, "O2"), Exception,
+                          MessageContains("Value:           99"));
+    BOOST_CHECK_EXCEPTION(a->column_optical_depth(13179.0, -1, "O2"), Exception,
+                          MessageContains("Value:           -1"));
+    BOOST_CHECK(a->column_optical_depth(13179.0, 0, "O2").value() > 0);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

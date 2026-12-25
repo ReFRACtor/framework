@@ -50,6 +50,8 @@ public:
     { return *$self / Y; }
     Unit __rdiv__(double X) 
     { return X / *$self;}
+    Unit __rtruediv__(double X) 
+    { return X / *$self;}
     Unit __pow__(int X) 
     { return FullPhysics::pow(*$self,  X);}
   }

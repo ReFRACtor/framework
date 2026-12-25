@@ -10,9 +10,20 @@
 #include "ground_lambertian.h"
 #include "default_constant.h"
 #include "absorber_absco.h"
+#include "state_mapping_log.h"
 
 using namespace FullPhysics;
 using namespace blitz;
+
+namespace {
+// Gives the test the protected apply_raman_effect, as a Python subclass
+// (refractor-muses' MusesRaman) has it.
+class RamanSiorisEffectOpen : public RamanSiorisEffect {
+public:
+  using RamanSiorisEffect::RamanSiorisEffect;
+  using RamanSiorisEffect::apply_raman_effect;
+};
+}
 
 BOOST_FIXTURE_TEST_SUITE(raman_sioris, LambertianConfigurationFixture)
 
@@ -159,6 +170,56 @@ BOOST_AUTO_TEST_CASE(effect)
     Array<double, 1> expt_jac( (pert_effect - applied_effect) / perturbation );
     BOOST_CHECK_MATRIX_CLOSE_TOL(expt_jac, calc_jac(Range::all(), 0), 1e-10);
 
+}
+
+// apply_raman_effect takes a temperature for each layer: one more or one
+// fewer is refused (a Debug build aborted on Blitz's shape check, an
+// optimized one read outside the array).
+// Origin: F0 step 9, bug 91
+BOOST_AUTO_TEST_CASE(apply_raman_effect_temperature_size)
+{
+  boost::shared_ptr<StandardForwardModel> fm =
+    boost::dynamic_pointer_cast<StandardForwardModel>(config_forward_model);
+  boost::shared_ptr<SolarModel> solar_model =
+    boost::dynamic_pointer_cast<SolarModel>(fm->spectrum_effect()[0][0]);
+  boost::shared_ptr<AtmosphereStandard> atm =
+    boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
+  boost::shared_ptr<Constant> constant(new DefaultConstant());
+  boost::shared_ptr<AbsorberAbsco> absorber(
+    new AbsorberAbsco(std::vector<boost::shared_ptr<AbsorberVmr> >(),
+                      atm->pressure_ptr(), atm->temperature_ptr(), atm->altitude_ptr(),
+                      std::vector<boost::shared_ptr<GasAbsorption> >(), constant));
+  boost::shared_ptr<AtmosphereStandard> atm_rayleigh(
+    new AtmosphereStandard(absorber, atm->pressure_ptr(), atm->temperature_ptr(), atm->rayleigh_ptr(),
+                           atm->relative_humidity_ptr(), atm->ground(), atm->altitude_ptr(), constant));
+  Array<double, 1> grid_vals(30);
+  for(int i = 0; i < grid_vals.rows(); ++i)
+    grid_vals(i) = 740 + i;
+  SpectralDomain sd(grid_vals, units::nm);
+  SpectralDomain padded_grid = sd.add_padding(DoubleWithUnit(2.9, units::nm));
+  RamanSiorisEffectOpen raman(padded_grid, 1.9, 0, config_level_1b->solar_zenith(0),
+                              config_level_1b->sounding_zenith(0),
+                              config_level_1b->relative_azimuth(0),
+                              atm_rayleigh, solar_model);
+  Array<double, 1> ones(sd.rows());
+  ones = 1.0;
+  int nlay = atm->pressure_ptr()->number_layer();
+  for(int n : {nlay + 1, nlay - 1}) {
+    Spectrum spec(sd, SpectralRange(ones.copy(), Unit("sr^-1")));
+    Array<double, 1> t(n);
+    t = 250;
+    BOOST_CHECK_EXCEPTION(raman.apply_raman_effect(spec, t, 0.5), Exception,
+                          MessageContains("Number of temperature layers: " + std::to_string(n) +
+      " does not match the number of atmosphere layers: " + std::to_string(nlay)));
+  }
+  Spectrum spec(sd, SpectralRange(ones.copy(), Unit("sr^-1")));
+  Array<double, 1> t(nlay);
+  t = 250;
+  raman.apply_raman_effect(spec, t, 0.5);
+  // The right number is taken and gives a finite effect
+  for(int i = 0; i < spec.spectral_range().data().rows(); ++i)
+    BOOST_CHECK(std::isfinite(spec.spectral_range().data()(i)));
+  BOOST_CHECK(blitz::any(spec.spectral_range().data() != 1.0));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -44,8 +44,9 @@ public:
     if (incoming_smaller) {
       // Match data portion that is only as
       // big as incoming data
+      // A RectDomain's upper bound is included
       TinyVector<int, D-1> lower(0);
-      RectDomain<D-1> dt_subdomain(lower, dt.shape());
+      RectDomain<D-1> dt_subdomain(lower, dt.shape() - 1);
 
       // This subdomain use WILL die for string types
       // but hopefully unlikely they chagne size during execution lifetime

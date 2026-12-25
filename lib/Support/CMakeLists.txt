@@ -77,6 +77,8 @@ set(TEST_SOURCES
     rayleigh_greek_moment_test.cc
     spectral_bound_test.cc
     spectral_domain_test.cc
+    spectral_range_test.cc
+    state_vector_test.cc
     unit_test.cc
 )
 

@@ -438,6 +438,13 @@ ArrayAd<double, 1> AtmosphereStandard::optical_depth_wrt_rt(double wn, int spec_
 
 AutoDerivative<double> AtmosphereStandard::column_optical_depth(double wn, int spec_index, const std::string& Gas_name) const
 {
+    range_check(spec_index, 0, number_spectrometer());
+    int gas_index = absorber->gas_index(Gas_name);
+    if(gas_index < 0) {
+        Exception e;
+        e << "Gas named " << Gas_name << " is not in the absorber";
+        throw e;
+    }
 
     if (!can_cache_channel || !column_od_cache->is_valid(wn)) {
         firstIndex i1; secondIndex i2; thirdIndex i3; fourthIndex i4;
@@ -458,7 +465,7 @@ AutoDerivative<double> AtmosphereStandard::column_optical_depth(double wn, int s
         column_od_cache->insert(wn, totaltaug);
     }
 
-    return (*column_od_cache)[wn](absorber->gas_index(Gas_name));
+    return (*column_od_cache)[wn](gas_index);
 }
 
 //-----------------------------------------------------------------------

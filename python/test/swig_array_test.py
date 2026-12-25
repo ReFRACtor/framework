@@ -41,3 +41,64 @@ def test_array_ad_as_numpy_object_array(dim):
     arr = np.asarray(a)
     assert arr.dtype == object and arr.shape == (2,) * dim
     assert arr.flat[-1].value == 2.0 ** dim - 1
+
+
+# An index outside the array, negative or too large, raises IndexError
+# for each rank, when reading and when writing. In a subprocess: before the
+# check a Debug build aborted on Blitz's range check.
+# Origin: plan FT3(g), F0 step 9, bug 16
+def test_array_ad_index_out_of_range_raises():
+    r = subprocess.run([sys.executable, "-c", textwrap.dedent("""
+        import numpy as np
+        import refractor.framework as rf
+        ad = rf.AutoDerivativeDouble(1.0)
+        res = []
+        for dim in (1, 2, 3, 4):
+            a = getattr(rf, f"ArrayAd_double_{dim}")(np.zeros((2,) * dim), np.ones((2,) * dim + (1,)))
+            for bad in (-1, 2):
+                for k in range(dim):
+                    idx = [0] * dim
+                    idx[k] = bad
+                    for what in ("read", "write"):
+                        try:
+                            if what == "read":
+                                a.read(*idx)
+                            else:
+                                a.write(*idx, ad)
+                            res.append(f"{dim} {idx} {what}: no error")
+                        except IndexError:
+                            pass
+            # through [] as well
+            for bad in (-1, 2):
+                try:
+                    a[(bad,) + (0,) * (dim - 1) if dim > 1 else bad]
+                    res.append(f"{dim} [{bad}]: no error")
+                except IndexError:
+                    pass
+        # the last valid index works
+        a = rf.ArrayAd_double_2(np.arange(4.0).reshape(2, 2), np.ones((2, 2, 1)))
+        assert a[1, 1].value == 3.0
+        a[1, 1] = ad
+        assert a[1, 1].value == 1.0
+        print("|".join(res) if res else "ok")
+        """)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    assert r.stdout.strip() == "ok"
+
+
+# The first axes of the jacobian must be the shape of the value; an empty
+# jacobian (no variables) is accepted whatever its leading shape.
+# Origin: plan FT3(g), F0 step 9, bug 17
+def test_array_ad_jacobian_of_the_wrong_shape_is_rejected():
+    with pytest.raises(RuntimeError, match="Jacobian"):
+        rf.ArrayAd_double_1(np.arange(3.0), np.zeros((4, 2)))
+    with pytest.raises(RuntimeError, match="Jacobian"):
+        rf.ArrayAd_double_2(np.zeros((2, 3)), np.zeros((2, 4, 1)))
+    with pytest.raises(RuntimeError, match="Jacobian"):
+        rf.ArrayAd_double_3(np.zeros((2, 3, 4)), np.zeros((2, 3, 5, 1)))
+    a = rf.ArrayAd_double_1(np.arange(3.0), np.zeros((3, 0)))
+    assert a.is_constant and a.number_variable == 0
+    a = rf.ArrayAd_double_1(np.arange(3.0), np.zeros((0, 0)))
+    assert a.is_constant and list(a.value) == [0.0, 1.0, 2.0]
+    a = rf.ArrayAd_double_2(np.zeros((2, 3)), np.ones((2, 3, 2)))
+    assert a.number_variable == 2

@@ -81,6 +81,7 @@ public:
   virtual void measurement_eval();
   virtual void measurement_jacobian_eval();
 protected:
+  void measurement_error_cov_eval();
 
 //-----------------------------------------------------------------------
 /// Constructor

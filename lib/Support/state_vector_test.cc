@@ -1,8 +1,10 @@
+// Origin: plan FT4, triage A12 (the file was left out of TEST_SOURCES in 833e695f)
 #include "state_vector.h"
 #include "sub_state_vector_observer.h"
 #include "fp_exception.h"
 #include "unit_test_support.h"
 #include <iostream>
+#include <sstream>
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -21,8 +23,26 @@ public:
   {
     x.reference(Sv_sub.value());
   }
+  // Pure virtual since the file was last built
+  virtual ArrayAd<double, 1> sub_state_vector_values() const
+  { return sv_sub; }
   blitz::Array<double, 1> x;
   virtual void print(std::ostream& Os) const { Os << "StateVectorTest"; }
+};
+
+// Removes itself from the state vector when asked for its names.
+class SelfRemovingNameObserver : public StateVectorObserver {
+public:
+  SelfRemovingNameObserver() : n(0) {}
+  virtual void state_vector_name(const StateVector& Sv,
+                                 blitz::Array<std::string, 1>& UNUSED(Sv_name)) const
+  {
+    ++n;
+    const_cast<StateVector&>(Sv).remove_observer
+      (const_cast<SelfRemovingNameObserver&>(*this));
+  }
+  virtual void print(std::ostream& Os) const { Os << "SelfRemovingNameObserver"; }
+  mutable int n;
 };
 
 BOOST_AUTO_TEST_CASE(basic)
@@ -61,6 +81,179 @@ BOOST_AUTO_TEST_CASE(bad_data)
   blitz::Array<double, 1> x(7);
   x = 1, 2, 3, 4, 5, 6, 7;
   sv.update_state(x);
+}
+
+// Origin: plan FT4, FT4's general list (Observer and StateVector, the
+// C++ side; python/test/observer_test.py has the Python side). The
+// covariance, the Jacobian of the state, the claimed size and names.
+BOOST_AUTO_TEST_CASE(covariance_and_jacobian)
+{
+  StateVector sv;
+  StateVectorTest t1;
+  sv.add_observer(t1);
+  BOOST_CHECK_EQUAL(sv.observer_claimed_size(), 3);
+  BOOST_CHECK_EQUAL(t1.state_vector_start_index(), 0);
+  BOOST_CHECK_EQUAL(t1.sub_vector_size(), 3);
+  blitz::Array<double, 1> x(3);
+  x = 1, 2, 3;
+  // No covariance given: identity, and the Jacobian is the identity
+  sv.update_state(x);
+  blitz::Array<double, 2> ident(3, 3);
+  ident = 1, 0, 0,
+          0, 1, 0,
+          0, 0, 1;
+  BOOST_CHECK_MATRIX_CLOSE(sv.state_covariance(), ident);
+  BOOST_CHECK_MATRIX_CLOSE(sv.state_with_derivative().jacobian(), ident);
+  // A covariance given is copied, and kept by a later update without one
+  blitz::Array<double, 2> cov(3, 3);
+  cov = 4, 1, 0,
+        1, 5, 0,
+        0, 0, 6;
+  sv.update_state(x, cov);
+  cov(0, 0) = 99;
+  BOOST_CHECK_EQUAL(sv.state_covariance()(0, 0), 4);
+  sv.update_state(x);
+  BOOST_CHECK_EQUAL(sv.state_covariance()(1, 1), 5);
+  // The wrong size
+  blitz::Array<double, 2> cov2(2, 2);
+  cov2 = 1;
+  BOOST_CHECK_THROW(sv.update_state(x, cov2), Exception);
+  ArrayAd<double, 1> xad(3, 2);
+  xad.value() = 7, 8, 9;
+  xad.jacobian() = 1, 0,
+                   0, 1,
+                   1, 1;
+  BOOST_CHECK_THROW(sv.update_state(xad, cov2), Exception);
+  // An ArrayAd state keeps its Jacobian, copied
+  sv.update_state(xad, ident);
+  xad.jacobian()(2, 0) = 50;
+  BOOST_CHECK_EQUAL(sv.state_with_derivative().number_variable(), 2);
+  BOOST_CHECK_EQUAL(sv.state_with_derivative().jacobian()(2, 0), 1);
+  BOOST_CHECK_EQUAL(t1.x(2), 9);
+}
+
+BOOST_AUTO_TEST_CASE(names_and_print)
+{
+  StateVector sv;
+  StateVectorTest t1;
+  sv.add_observer(t1);
+  // Names before any state: as many as the observers claim
+  BOOST_CHECK_EQUAL(sv.state_vector_name().rows(), 3);
+  sv.default_state_vector_name({"first", "second"});
+  BOOST_CHECK_EQUAL(sv.default_state_vector_name().size(), 2u);
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "first");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(1), "second");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(2), "State vector 3");
+  blitz::Array<double, 1> x(4);
+  x = 1.5, 2, 3, 4;
+  sv.update_state(x);
+  BOOST_CHECK_EQUAL(sv.state_vector_name().rows(), 4);
+  std::ostringstream os;
+  os << sv;
+  BOOST_CHECK(os.str().find("1.5  first") != std::string::npos);
+  BOOST_CHECK(os.str().find("State vector 4") != std::string::npos);
+}
+
+// Detaching: by default the observer gets an empty state; with
+// Keep_state_when_removed it keeps its state (refractor-muses reattaches
+// to the next step's state vector).
+BOOST_AUTO_TEST_CASE(remove_observer)
+{
+  blitz::Array<double, 1> x(3);
+  x = 1, 2, 3;
+  {
+    StateVector sv;
+    StateVectorTest t1;
+    sv.add_observer(t1);
+    sv.update_state(x);
+    sv.remove_observer(t1);
+    BOOST_CHECK_EQUAL(t1.x.rows(), 0);
+    BOOST_CHECK_EQUAL(t1.state_vector_start_index(), -1);
+    // Updates no longer reach it
+    sv.update_state(x);
+    BOOST_CHECK_EQUAL(t1.x.rows(), 0);
+  }
+  {
+    StateVector sv;
+    StateVectorTest t1;
+    sv.add_observer(t1);
+    sv.update_state(x);
+    sv.remove_observer(t1, true);
+    BOOST_CHECK_EQUAL(t1.x.rows(), 3);
+    BOOST_CHECK_EQUAL(t1.x(2), 3);
+    // ... and attaches to another state vector
+    StateVector sv2;
+    sv2.add_observer(t1);
+    blitz::Array<double, 1> y(3);
+    y = 4, 5, 6;
+    sv2.update_state(y);
+    BOOST_CHECK_EQUAL(t1.x(0), 4);
+  }
+  {
+    StateVector sv;
+    StateVectorTest t1, t2;
+    sv.add_observer(t1);
+    sv.add_observer(t2);
+    blitz::Array<double, 1> x6(6);
+    x6 = 1, 2, 3, 4, 5, 6;
+    sv.update_state(x6);
+    sv.clear_observers(true);
+    BOOST_CHECK_EQUAL(t2.x(0), 4);
+    sv.update_state(x6);
+    sv.clear_observers();
+  }
+}
+
+BOOST_AUTO_TEST_CASE(attach_errors)
+{
+  StateVector sv, sv2;
+  StateVectorTest t1;
+  sv.add_observer(t1);
+  // One state vector only
+  BOOST_CHECK_THROW(sv2.add_observer(t1), Exception);
+  // Adding twice to the same one is ignored
+  sv.add_observer(t1);
+  BOOST_CHECK_EQUAL(sv.observer_claimed_size(), 3);
+  // An observer that isn't attached can't be updated
+  StateVectorTest t2;
+  blitz::Array<double, 1> x(3);
+  x = 1;
+  StateVector sv3;
+  sv3.update_state(x);
+  BOOST_CHECK_THROW(t2.notify_update(sv3), Exception);
+}
+
+// Origin: FT4 part 2; F0 step 9, bug 123. A failed attach (notify_add
+// throws: a SubStateVectorObserver attached to a second state vector)
+// left the observer in the second state vector's list, whose updates
+// then overwrote its state.
+BOOST_AUTO_TEST_CASE(failed_attach_leaves_observer)
+{
+  StateVector sv, sv2;
+  StateVectorTest t1;
+  sv.add_observer(t1);
+  blitz::Array<double, 1> x(3);
+  x = 1, 2, 3;
+  sv.update_state(x);
+  BOOST_CHECK_THROW(sv2.add_observer(t1), Exception);
+  blitz::Array<double, 1> y(3);
+  y = 7, 8, 9;
+  sv2.update_state(y);
+  BOOST_CHECK_EQUAL(t1.x(0), 1);
+}
+
+// Origin: F0 step 9, bug 111 (a sibling): state_vector_name() walked the
+// observer list while an observer could remove itself from it.
+BOOST_AUTO_TEST_CASE(observer_removes_itself_in_state_vector_name)
+{
+  StateVector sv;
+  SelfRemovingNameObserver o1, o2;
+  sv.add_observer(o1);
+  sv.add_observer(o2);
+  sv.state_vector_name();
+  sv.state_vector_name();
+  BOOST_CHECK_EQUAL(o1.n, 1);
+  BOOST_CHECK_EQUAL(o2.n, 1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

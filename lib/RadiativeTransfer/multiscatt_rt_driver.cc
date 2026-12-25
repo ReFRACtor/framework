@@ -364,6 +364,14 @@ void MultiScattRtDriver::setup_height_grid(const blitz::Array<double, 1>& in_hei
 
   Array<double, 1> rt_height_grid( fchapman_inputs.ts_height_grid() );
   int nlayer = in_height_grid.extent(firstDim) - 1;
+  // The RT's arrays are sized for the maximum it was built with
+  int max_layer = rt_height_grid.rows() - 1;
+  if(nlayer < 1 || nlayer > max_layer) {
+    Exception e;
+    e << "The height grid's number of layers " << nlayer << " is outside 1 to "
+      << max_layer << " (the maximum the RT was built with)";
+    throw e;
+  }
   Range lay_range = Range(0,nlayer);
   rt_height_grid(lay_range) = in_height_grid;
 

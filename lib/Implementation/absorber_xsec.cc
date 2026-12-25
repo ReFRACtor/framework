@@ -1,3 +1,4 @@
+#include <cmath>
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
 
@@ -149,6 +150,7 @@ ArrayAdWithUnit<double, 2> AbsorberXSec::gas_number_density_level() const
 
 ArrayAdWithUnit<double, 1> AbsorberXSec::total_air_number_density_layer(int spec_index) const
 {
+    range_check(spec_index, 0, number_spectrometer());
     cache.fill_cache_if_needed(*this);
 
     // Ensure consistency of units of items to be integraded
@@ -167,6 +169,7 @@ ArrayAdWithUnit<double, 1> AbsorberXSec::total_air_number_density_layer(int spec
 
 ArrayAdWithUnit<double, 2> AbsorberXSec::gas_number_density_layer(int spec_index) const
 {
+    range_check(spec_index, 0, number_spectrometer());
     cache.fill_cache_if_needed(*this);
 
     // Ensure consistency of units of items to be integraded
@@ -189,6 +192,12 @@ ArrayAd<double, 2> AbsorberXSec::optical_depth_each_layer(double wn, int spec_in
     cache.fill_cache_if_needed(*this);
 
     range_check(spec_index, 0, number_spectrometer());
+    // The tables would extrapolate to an infinite wavenumber
+    if(!std::isfinite(wn)) {
+        Exception e;
+        e << "AbsorberXSec: the wavenumber " << wn << " is not finite";
+        throw e;
+    }
 
     DoubleWithUnit spectral_point(wn, units::inv_cm);
 

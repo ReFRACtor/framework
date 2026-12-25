@@ -325,7 +325,7 @@ contains
 !       Formerly, R1(3) = + ( CTTPT+CTPPP ) * DCOEFF , Now R1(3) = - ( CTTPT+CTPPP ) * DCOEFF
 
       R1(1)=(AF11+AF12+AF21+AF22)*AF
-      R1(2)=(AF11-AF22+AF12-AF21)*AF
+      IF (NSTOKES .GT. 1) R1(2)=(AF11-AF22+AF12-AF21)*AF
       IF (NSTOKES .EQ. 3) THEN
         CTTPT = CF11*CF21
         CTPPP = CF12*CF22
@@ -608,7 +608,7 @@ contains
 !       Formerly, R1(3) = + ( CTTPT+CTPPP ) * DCOEFF , Now R1(3) = - ( CTTPT+CTPPP ) * DCOEFF
 
       R1(1)=(AF11+AF12+AF21+AF22)*AF   ! CN2
-      R1(2)=(AF11-AF22+AF12-AF21)*AF   ! CN2
+      IF (NSTOKES .GT. 1) R1(2)=(AF11-AF22+AF12-AF21)*AF   ! CN2
       IF (NSTOKES .EQ. 3) THEN
         CTTPT = CF11*CF21             ! CN2
         CTPPP = CF12*CF22             ! CN2
@@ -626,7 +626,7 @@ contains
 
       !derivs wrt ri
       Ls_R1(1,2) = (L_AF11+L_AF12+L_AF21+L_AF22)*AF
-      Ls_R1(2,2) = (L_AF11-L_AF22+L_AF12-L_AF21)*AF
+      IF (NSTOKES .GT. 1) Ls_R1(2,2) = (L_AF11-L_AF22+L_AF12-L_AF21)*AF
       IF (NSTOKES .EQ. 3) &
 
 !         Ls_R1(NSTOKES,2) = -(L_CF11*CF21+CF11*L_CF21+L_CF12*CF22+CF12*L_CF22)*AF
@@ -912,7 +912,7 @@ contains
 !  Corrected R1(2). This should equal the (2,1) entry in the 4x4 reflection matrix. V. Natraj, 9/9/21
 
 !      R1(2) = (AF11-AF12+AF21-AF22) * FACTOR ! this is the (1,2) entry
-      R1(2) = (AF11-AF22+AF12-AF21) * FACTOR
+      IF (NSTOKES .GT. 1) R1(2) = (AF11-AF22+AF12-AF21) * FACTOR
 
 !  Setting (3,1) component
 !  -----------------------
@@ -1310,7 +1310,7 @@ contains
 !  Corrected R1(2). This should equal the (2,1) entry in the 4x4 reflection matrix. V. Natraj, 9/9/21
 
 !      R1(2) = (AF11-AF12+AF21-AF22) * FACTOR ! this is the (1,2) entry
-      R1(2) = (AF11-AF22+AF12-AF21) * FACTOR
+      IF (NSTOKES .GT. 1) R1(2) = (AF11-AF22+AF12-AF21) * FACTOR
 
 !  Setting (3,1) component
 !  -----------------------

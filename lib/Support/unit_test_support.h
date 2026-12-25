@@ -1,5 +1,6 @@
 #ifndef UNIT_TEST_SUPPORT_H
 #define UNIT_TEST_SUPPORT_H
+#include "fp_exception.h"
 #include "global_fixture.h"
 #define SWIG_MAPPER_NAMESPACE FullPhysics
 #include "serialize_function.h"
@@ -167,5 +168,16 @@ inline void compare_item_by_item(const blitz::Array<T, 4>& A, const blitz::Array
     BOOST_WARN_MESSAGE(false, "Skipping timing test. To run, make timing_check"); \
     return; \
   }
+
+/// Predicate for BOOST_CHECK_EXCEPTION, true when an Exception's message has
+/// the given text.
+class MessageContains {
+public:
+  MessageContains(const std::string& Text) : text(Text) {}
+  bool operator()(const FullPhysics::Exception& E) const
+  { return std::string(E.what()).find(text) != std::string::npos; }
+private:
+  std::string text;
+};
 
 #endif

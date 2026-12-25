@@ -91,6 +91,15 @@ public:
       jac(Force_copy ? Jac.copy() : Jac), is_const(Is_const) 
   {
     ARRAY_AD_DIAGNOSTIC_MSG;
+    // An empty Jacobian means no variables, whatever its other extents
+    if(jac.extent(D) != 0)
+      for(int i = 0; i < D; ++i)
+        if(jac.extent(i) != val.extent(i)) {
+          Exception e;
+          e << "Jacobian of shape " << jac.shape() << " doesn't go with a value of shape "
+            << val.shape() << ": its first " << D << " extents must be the value's";
+          throw e;
+        }
     if(jac.extent(D) == 0) {
       is_const = true;
       blitz::TinyVector<int, D + 1> s2;

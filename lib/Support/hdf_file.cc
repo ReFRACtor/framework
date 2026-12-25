@@ -317,7 +317,11 @@ void HdfFile::init()
     flag = H5F_ACC_TRUNC;
     break;
   default:
-    throw Exception("This shouldn't happen");
+    {
+      Exception e;
+      e << "Unknown HdfFile mode " << static_cast<int>(mode_);
+      throw e;
+    }
   }
   H5::Exception::dontPrint();        // We'll report exceptions ourself,
                                 // don't have HDF library print

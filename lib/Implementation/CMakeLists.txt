@@ -195,6 +195,8 @@ set(TEST_SOURCES
     level_1b_scale_radiance_test.cc
     merra_aerosol_test.cc
     met_data_fixture.cc
+    max_a_posteriori_sqrt_constraint_test.cc
+    max_a_posteriori_standard_test.cc
     nlls_max_a_posteriori_test.cc
     nlls_max_likelihood_test.cc
     nlls_solver_gsl_sm_bard_test.cc

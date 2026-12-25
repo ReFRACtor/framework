@@ -4,6 +4,7 @@
 #include <gsl_mdm.h>
 #include <cost_minimizer_gsl.h>
 #include<cmath>
+#include <memory>
 
 
 using namespace FullPhysics;
@@ -94,11 +95,17 @@ void CostMinimizerGSL::solve()
   int gsl_status = GSL_FAILURE;
   int gsl_status_s = GSL_CONTINUE;
 
-  gsl_multimin_fminimizer *s = gsl_multimin_fminimizer_alloc(T, f.n);
+  // Owned here so they are freed however solve() ends, an exception
+  // from the cost function included.
+  std::unique_ptr<gsl_multimin_fminimizer, void (*)(gsl_multimin_fminimizer*)>
+    s_owner(gsl_multimin_fminimizer_alloc(T, f.n), gsl_multimin_fminimizer_free);
+  gsl_multimin_fminimizer *s = s_owner.get();
 
   blitz::Array<double, 1> X(P->parameters());
 
-  gsl_vector *ss = gsl_vector_alloc(f.n);
+  std::unique_ptr<gsl_vector, void (*)(gsl_vector*)>
+    ss_owner(gsl_vector_alloc(f.n), gsl_vector_free);
+  gsl_vector *ss = ss_owner.get();
   bool ss_initialized = false;
   //
   if( ss ) {
@@ -172,6 +179,4 @@ void CostMinimizerGSL::solve()
   if( verbose && (stat != CONTINUE) )
     print_state( num_step, s, ((stat == ERROR)?gsl_status:gsl_status_s) );
 
-  if( ss ) gsl_vector_free(ss);
-  if( s ) gsl_multimin_fminimizer_name(s);
 }

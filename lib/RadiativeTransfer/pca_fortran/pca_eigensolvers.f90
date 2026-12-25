@@ -589,7 +589,7 @@ subroutine pca_eigensolver_aer_alb &
 
 !  Exception handling and status
 
-   logical, intent(out)       :: fail
+   logical(c_bool), intent(out)       :: fail
    integer(c_int), intent(in) :: message_len, trace_len
    character(kind=c_char), intent(out) :: message(message_len)
    character(kind=c_char), intent(out) :: trace(trace_len)
@@ -666,7 +666,7 @@ subroutine pca_eigensolver_aer_alb &
    do i = 1,naggregates
       aodmean(i) = sum(o3data(:,nlayers2+i))*ddim
    enddo
-   albmean = sum(o3data(:,nlayers2+6))*ddim
+   albmean = sum(o3data(:,nlayers2pa))*ddim
 
 !  Transpose
 
@@ -849,7 +849,7 @@ subroutine pca_eigensolver_aer_alb_qbb &
 
 !  Exception handling and status
 
-   logical, intent(out)       :: fail
+   logical(c_bool), intent(out)       :: fail
    integer(c_int), intent(in) :: message_len, trace_len
    character(kind=c_char), intent(out) :: message(message_len)
    character(kind=c_char), intent(out) :: trace(trace_len)
@@ -927,8 +927,8 @@ subroutine pca_eigensolver_aer_alb_qbb &
    do i = 1,naggregates
       aodmean(i) = sum(o3data(:,nlayers2+i))*ddim
    enddo
-   albmean = sum(o3data(:,nlayers2+6))*ddim
-   qbbmean = sum(o3data(:,nlayers2+7))*ddim
+   albmean = sum(o3data(:,nlayers2pa-1))*ddim
+   qbbmean = sum(o3data(:,nlayers2pa))*ddim
 
 !  Transpose
 

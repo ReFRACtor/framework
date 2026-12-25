@@ -3,6 +3,9 @@
 #include "unit_test_support.h"
 #include "atmosphere_fixture.h"
 #include <cstdlib>
+#include "altitude.h"
+#include "default_constant.h"
+#include "absco_hdf.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -169,6 +172,38 @@ BOOST_AUTO_TEST_CASE(serialization)
   ArrayAd<double, 2> od_2 = ar->optical_depth_each_layer(wn, spec_index);
   BOOST_CHECK_MATRIX_CLOSE(od_1.jacobian(), od_2.jacobian());
 }
+
+// Origin: F0 step 9, bug 103
+BOOST_AUTO_TEST_CASE(wavenumber_not_finite)
+{
+  // A NaN wavenumber gave zero optical depth: no table has data there
+  AbsorberAbsco& a = dynamic_cast<AbsorberAbsco&>(*config_absorber);
+  for(double wn : {std::numeric_limits<double>::quiet_NaN(),
+        std::numeric_limits<double>::infinity()}) {
+    BOOST_CHECK_EXCEPTION(a.optical_depth_each_layer(wn, 0), Exception,
+                          MessageContains("is not finite"));
+    BOOST_CHECK_EXCEPTION(a.optical_depth_each_layer_nder(wn, 0), Exception,
+                          MessageContains("is not finite"));
+  }
+}
+
+// Origin: F0 step 9, bug 100
+BOOST_AUTO_TEST_CASE(spectrometer_index_out_of_range)
+{
+  AbsorberAbsco& a = dynamic_cast<AbsorberAbsco&>(*config_absorber);
+  for(int spec : {-1, a.number_spectrometer()}) {
+    std::string v = "Value:           " + std::to_string(spec);
+    BOOST_CHECK_EXCEPTION(a.optical_depth_each_layer(13000.0, spec), Exception,
+                          MessageContains(v));
+    BOOST_CHECK_EXCEPTION(a.optical_depth_each_layer_nder(13000.0, spec), Exception,
+                          MessageContains(v));
+    BOOST_CHECK_EXCEPTION(a.total_air_number_density_layer(spec), Exception,
+                          MessageContains(v));
+    BOOST_CHECK_EXCEPTION(a.gas_number_density_layer(spec), Exception,
+                          MessageContains(v));
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(absorber_absco_aer, TwoBroadenerConfigurationFixture)
