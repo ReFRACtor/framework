@@ -122,6 +122,10 @@ void ModelMeasureStandard::measurement_error_cov_eval()
     Array<double, 1> a(sqr(obs[i]->radiance_all().spectral_range().uncertainty()));
     append_array(se, a);
   }
+  // No observation has an uncertainty: leave Se empty, as measurement_eval
+  // does
+  if(se.rows() == 0)
+    return;
   if(se.rows() != msrmnt.rows()) {
     Exception e;
     e << "The observations' uncertainty has size " << se.rows()

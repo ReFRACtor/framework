@@ -290,6 +290,22 @@ BOOST_AUTO_TEST_CASE(measurement_recomputed_when_state_changes)
              (Array<double, 1>(y1 + sum(c1(i1, i2) * x2(i2), i2))));
 }
 
+// Origin: the review of maintain_1.12 (V9), bug 226: with observations that
+// have no uncertainty the first measurement() worked and every later one
+// threw "The observations' uncertainty has size 0, the measurement 3".
+BOOST_AUTO_TEST_CASE(observation_without_uncertainty)
+{
+  Array<double, 1> none;
+  ModelMeasureStandardForTest mm
+    (fm1(), boost::make_shared<TestObservation>(y1, none, wn1), sv);
+  mm.parameters(x);
+  for(int i = 0; i < 2; ++i) {
+    BOOST_CHECK_MATRIX_CLOSE(mm.measurement(), y1);
+    BOOST_CHECK_EQUAL(mm.measurement_size(), 3);
+    BOOST_CHECK_EQUAL(mm.measurement_error_cov().rows(), 0);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(errors)
 {
   std::vector<boost::shared_ptr<ForwardModel> > none;

@@ -65,6 +65,9 @@ protected:
 class FilteringIstream : public std::istream {
 public:
   ~FilteringIstream() override = default;
+  /// True if the file was opened. The stream's own state doesn't say: it
+  /// is that of the filtering buffer.
+  bool is_open() const { return f.is_open(); }
 protected:
   //-----------------------------------------------------------------------
   /// Constructor. This opens the given file and sets up the stream
@@ -167,7 +170,12 @@ public:
   void close()
   {
     flush();
-    sb.reset(); // Closes the filter chain: writes the gzip trailer
+    try {
+      sb.reset(); // Closes the filter chain: writes the gzip trailer
+    } catch(...) {
+      throw_if_error();
+      throw;
+    }
     errno = 0;
     f.close();
     throw_if_error();
@@ -372,7 +380,7 @@ static boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
 {
   errno = 0;
   IstreamCompress is(Fname.c_str());
-  if(!is)
+  if(!is.is_open())
     throw std::runtime_error("Trouble opening file " + Fname + " for reading" +
                              (errno != 0 ? ": " +
                               std::generic_category().message(errno) :
@@ -407,6 +415,9 @@ static boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
     throw fail(e.what());
   } catch(const std::bad_alloc&) {
     throw fail("out of memory");
+  } catch(const std::length_error&) {
+    // A binary archive that asks for a longer string than there can be
+    throw fail("a length that isn't possible");
   }
   return obj;
 }

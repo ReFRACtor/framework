@@ -52,6 +52,9 @@ from the plan's table when the bindings change.
   `read_shelve`), raises a `RuntimeError` that names the file ("Trouble reading file ..."), in place of Boost's
   "input stream error" (followed by an unrelated system error text) or `std::bad_alloc`. A file that can't be opened
   says "Trouble opening file ... for reading: <reason>".
+* Saving, loading or pickling an object that holds a LIDORT or VLIDORT master makes its temporary file in the system's
+  temporary directory (`TMPDIR`). It was made in the current directory, or the archive's for a load, and ended the
+  process when that wasn't writable.
 * `read_shelve` and `write_shelve` check the name first: a name that isn't a str or a path is a `TypeError`, one
   that is neither an archive file (`.xml`, `.bin`, optionally `.gz`, `.json`) nor `file.db:key` a `ValueError`
   saying so (these were `AttributeError`, `IndexError` or "not enough values to unpack"). `read_shelve`,
