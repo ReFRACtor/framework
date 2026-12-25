@@ -35,6 +35,18 @@ def test_sqlite_shelf(isolated_dir):
     d = SQLiteShelf("sqlite_shelf.db", "r")
     assert d.update_time_julian("value1") > d.update_time_julian("value2")
 
+# Origin: the review of maintain_1.12 (V10): read_shelve and write_shelve take
+# a path, but shelve_time_after raised a TypeError for one
+def test_shelve_time_after_paths(isolated_dir):
+    from pathlib import Path
+    write_shelve("data.db:old", 1)
+    time.sleep(0.05)
+    with open("plain.txt", "w") as f:
+        f.write("x")
+    assert shelve_time_after(Path("plain.txt"), Path("data.db:old"))
+    assert not shelve_time_after(Path("data.db:old"), Path("plain.txt"))
+    assert not shelve_time_after(Path("missing.txt"), Path("plain.txt"))
+
 def test_read_write_shelf(isolated_dir):
     write_shelve("sqlite_shelf.db:value1", 1)
     write_shelve("sqlite_shelf.db:value1", 3)

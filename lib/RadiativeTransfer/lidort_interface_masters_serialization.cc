@@ -13,7 +13,10 @@ namespace FullPhysics {
 class TemporaryFile{
 public:
   TemporaryFile() {
-    file_name = boost::filesystem::unique_path();
+    // Not the current directory, which may not be writable: the Fortran
+    // open ends the process when it fails
+    file_name = boost::filesystem::temp_directory_path() /
+      boost::filesystem::unique_path();
   }
   ~TemporaryFile() {
     boost::filesystem::remove(file_name);

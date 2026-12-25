@@ -116,4 +116,19 @@ BOOST_AUTO_TEST_CASE(set_state_measurement_error_cov)
   BOOST_CHECK_MATRIX_CLOSE(m2->measurement(), msv);
 }
 
+// Origin: the review of maintain_1.12 (V9), bug 226: with observations that
+// have no uncertainty the first measurement() worked and every later one
+// threw "The observations' uncertainty has size 0, the measurement 4".
+BOOST_AUTO_TEST_CASE(observation_without_uncertainty)
+{
+  obs = boost::make_shared<TestObservation>(y, Array<double, 1>(), wn);
+  auto m = map();
+  m->parameters(z);
+  for(int i = 0; i < 2; ++i) {
+    BOOST_CHECK_MATRIX_CLOSE(m->measurement(), y);
+    BOOST_CHECK_EQUAL(m->measurement_size(), 4);
+    BOOST_CHECK_EQUAL(m->measurement_error_cov().rows(), 0);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

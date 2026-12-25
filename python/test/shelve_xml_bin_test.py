@@ -60,7 +60,7 @@ if size == "small":
     obj = rf.PressureSigma([0, 0, 0], [0.3, 0.6, 1.0], 10)
 else:
     obj = rf.GenericObjectMap()
-    for i in range(5000):
+    for i in range(5000 if size == "large" else 300):
         obj[f"a{i}"] = rf.PressureSigma([0, 0, 0], [0.3, 0.6, 1.0], i)
 write = rf.serialize_write if fmt == "xml" else rf.serialize_write_binary
 try:
@@ -73,7 +73,9 @@ sys.exit(0)
 
 
 @pytest.mark.skipif(not os.path.exists("/dev/full"), reason="needs /dev/full")
-@pytest.mark.parametrize("size", ["small", "large"])
+# Origin of "medium": the review of maintain_1.12 (V11), bug 227: a .gz of a
+# few hundred objects failed while the filters were closed, without the name.
+@pytest.mark.parametrize("size", ["small", "medium", "large"])
 @pytest.mark.parametrize("fmt", ["xml", "bin"])
 @pytest.mark.parametrize("ext", ["", ".gz"])
 def test_write_full_disk_is_an_error(tmp_path, size, fmt, ext):
@@ -89,11 +91,63 @@ def test_write_full_disk_is_an_error(tmp_path, size, fmt, ext):
     assert f"Trouble writing file {fname}: No space left on device" in r.stdout
 
 
+# Origin: the review of maintain_1.12 (V1), bug 223: a file that isn't there
+# was reported as "input stream error (the file isn't an archive ...)"
+@pytest.mark.parametrize("name", ["nofile.xml", "nofile.bin", "nofile.xml.gz", "nofile.bin.gz"])
+def test_read_missing_file_message(tmp_path, name):
+    f = str(tmp_path / name)
+    for read in (rf.serialize_read_generic, rf.serialize_read_binary_generic):
+        with pytest.raises(RuntimeError) as e:
+            read(f)
+        assert f"Trouble opening file {f} for reading: No such file or directory" in str(e.value)
+        assert "damaged" not in str(e.value)
+
+
+# Origin: the review of maintain_1.12 (V3), bug 224: the LIDORT and VLIDORT
+# master classes are written and read through a temporary Fortran file. It
+# was made in the current directory (for a read, the archive's), and when
+# that isn't writable the Fortran open ended the process. In a process of
+# its own for that.
+_READ_ONLY_DIR_SCRIPT = """
+import os
+import pickle
+import sys
+d = sys.argv[1]
+drv = (rf.LidortRtDriver(4, 6, False, 1, np.array([30.0]), False),
+       rf.VLidortRtDriver(4, 6, False, 1, np.array([30.0]), False, 1))[int(sys.argv[2])]
+os.chdir(d)
+os.chmod(d, 0o700)
+rf.serialize_write_binary(d + "/a.bin", drv)
+os.chmod(d, 0o500)
+assert type(pickle.loads(pickle.dumps(drv))) is type(drv)
+assert type(rf.serialize_read_binary_generic(d + "/a.bin")) is type(drv)
+assert os.listdir(d) == ["a.bin"]
+print("done")
+"""
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root ignores directory permissions")
+@pytest.mark.parametrize("which", [0, 1], ids=["lidort", "vlidort"])
+def test_rt_masters_with_read_only_directory(tmp_path, which):
+    d = tmp_path / "ro"
+    d.mkdir()
+    try:
+        r = subprocess.run([sys.executable, "-c", PREAMBLE + _READ_ONLY_DIR_SCRIPT, str(d), str(which)],
+                           capture_output=True, text=True, timeout=300, check=False)
+    finally:
+        d.chmod(0o700)
+    assert r.returncode == 0, r.stdout + r.stderr[-2000:]
+    assert "done" in r.stdout
+
+
 # Origin: plan FT7, bug 94: a corrupt xml file that is there was reported
 # as "input stream error-No such file or directory" (the text of a stale
 # errno), a garbage .bin as "std::bad_alloc": neither named the file
+# Origin of h.bin: the review of maintain_1.12 (V12), bug 227: a length that
+# std::string refuses is a std::length_error, "basic_string::_M_replace_aux"
 @pytest.mark.parametrize("name,content", [("g.xml", b"hello world"),
-                                          ("g.bin", b"hello world" * 10)])
+                                          ("g.bin", b"hello world" * 10),
+                                          ("h.bin", b"\xff" * 100)])
 def test_read_corrupt_file_message(tmp_path, name, content):
     f = tmp_path / name
     f.write_bytes(content)

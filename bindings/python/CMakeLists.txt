@@ -147,7 +147,10 @@ set(_pip_args "--prefix ${CMAKE_INSTALL_PREFIX} ${_pip_args}")
 set(_pip_args "--no-deps --no-build-isolation ${_pip_args}")
 
 # Install non SWIG Python code into refractor/
-install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${CMAKE_SOURCE_DIR})")
+install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${CMAKE_SOURCE_DIR} RESULT_VARIABLE _pip_result)
+if(NOT _pip_result EQUAL 0)
+  message(FATAL_ERROR \"pip install of ${CMAKE_SOURCE_DIR} failed (\${_pip_result}). It needs setuptools in the environment.\")
+endif()")
 
 # Create version.py file by evaluating cmake variables
 configure_file (
@@ -174,7 +177,10 @@ install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink _swig_w
                               WORKING_DIRECTORY ${PYTHON_SWIG_DIR})")
 
 # Install swig python
-install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${CMAKE_CURRENT_BINARY_DIR})")
+install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${CMAKE_CURRENT_BINARY_DIR} RESULT_VARIABLE _pip_result)
+if(NOT _pip_result EQUAL 0)
+  message(FATAL_ERROR \"pip install of ${CMAKE_CURRENT_BINARY_DIR} failed (\${_pip_result}). It needs setuptools in the environment.\")
+endif()")
 
 # Expose Python install path and interpreter to parent scope
 set(PYTHON_INSTALL_DIR ${PYTHON_INSTALL_DIR} PARENT_SCOPE)

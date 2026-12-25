@@ -122,13 +122,16 @@ BOOST_AUTO_TEST_CASE(basic)
 // were left uninitialized until solve(), so a solver serialized before
 // it ran (as the configuration fixtures are) wrote whatever was in
 // memory. The solver is made in memory that isn't zero, since fresh
-// memory often is and would hide this.
+// memory often is and would hide this (volatile, so that an optimized
+// build doesn't leave the fill out).
 BOOST_AUTO_TEST_CASE(gamma_before_solve)
 {
   boost::shared_ptr<CostFunction> cf(new CostFunctionTest);
   boost::shared_ptr<ConvergenceCheck> conv(new ChisqConvergence);
   alignas(ConnorSolver) unsigned char buf[sizeof(ConnorSolver)];
-  std::fill(buf, buf + sizeof(buf), (unsigned char) 0x5a);
+  volatile unsigned char* p = buf;
+  for(std::size_t i = 0; i < sizeof(buf); ++i)
+    p[i] = 0x5a;
   ConnorSolver* cs = new(buf) ConnorSolver(cf, conv, 10.0);
   double gamma_last_step = cs->gamma_last_step();
   cs->~ConnorSolver();

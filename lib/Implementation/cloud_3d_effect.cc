@@ -38,10 +38,15 @@ const AutoDerivative<double> Cloud3dEffect::slope() const
 
 void Cloud3dEffect::apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& UNUSED(Forward_model_grid)) const
 {
-    ArrayAd<double, 1> spec_range_ad(Spec.spectral_range().data_ad());
+    // A reference to the spectrum's own data: resize_number_variable below
+    // may give it a new Jacobian, which a copy would keep to itself.
+    ArrayAd<double, 1>& spec_range_ad = Spec.spectral_range().data_ad();
     ArrayAd<double, 1> mapped_coeffs = mapping->mapped_state(coefficient());
     AutoDerivative<double> offset(mapped_coeffs(0));
     AutoDerivative<double> slope(mapped_coeffs(1));
+
+    if(spec_range_ad.is_constant())
+        spec_range_ad.resize_number_variable(mapped_coeffs.number_variable());
 
     for(int w_idx = 0; w_idx < spec_range_ad.rows(); w_idx++) { 
         spec_range_ad(w_idx) = spec_range_ad(w_idx) * (1 + offset + slope * spec_range_ad(w_idx));

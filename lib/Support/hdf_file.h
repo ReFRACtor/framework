@@ -257,7 +257,8 @@ HdfFile::read_attribute(const std::string& Aname) const
 //-----------------------------------------------------------------------
 // The buffer of a read of variable length strings. HDF5 allocates each
 // string it reads and leaves it to the caller, so this frees them
-// (H5Treclaim) when it goes out of scope, also when copying them throws.
+// (H5Treclaim, or H5Dvlen_reclaim before HDF5 1.12) when it goes out of
+// scope, also when copying them throws.
 //-----------------------------------------------------------------------
 /// @cond
 class HdfVlenStrings {
@@ -272,7 +273,11 @@ public:
     // The C interface: a destructor can't let the C++ one's exceptions out
     hid_t space = H5Screate_simple(1, &n, NULL);
     if(space >= 0) {
+#if H5_VERSION_GE(1,12,0)
       H5Treclaim(type.getId(), space, H5P_DEFAULT, ptr.data());
+#else
+      H5Dvlen_reclaim(type.getId(), space, H5P_DEFAULT, ptr.data());
+#endif
       H5Sclose(space);
     }
   }

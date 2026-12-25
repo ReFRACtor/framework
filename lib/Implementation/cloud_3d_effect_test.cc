@@ -5,6 +5,7 @@
 #include "forward_model_spectral_grid.h"
 #include <sstream>
 #include "state_mapping_log.h"
+#include "state_vector.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -63,6 +64,34 @@ BOOST_AUTO_TEST_CASE(log_mapping)
     BOOST_CHECK_CLOSE(c.offset().value(), initial_offset, 1e-10);
     BOOST_CHECK_CLOSE(c.slope().value(), initial_slope, 1e-10);
     BOOST_CHECK_CLOSE(c.coefficient().value()(0), log(initial_offset), 1e-10);
+}
+
+// Origin: the review of maintain_1.12 (V13), bug 228: with the effect in a
+// state vector, a spectrum that has no Jacobian yet threw "Size of gradient
+// in AutoDerivative doesn't match". It gets the coefficients' Jacobian.
+BOOST_AUTO_TEST_CASE(spectrum_without_jacobian)
+{
+    Array<double, 1> vals(4);
+    vals = 1, 2, 3, 4;
+    StateVector sv;
+    sv.add_observer(*cloud_3d);
+    Array<double, 1> x(2);
+    x = initial_offset, initial_slope;
+    sv.update_state(x);
+
+    Spectrum spec(SpectralDomain(vals.copy(), units::inv_cm), SpectralRange(vals.copy(), units::dimensionless));
+    ForwardModelSpectralGrid ignored;
+    cloud_3d->apply_effect(spec, ignored);
+
+    // r (1 + offset + slope r): the derivatives are r and r^2
+    Array<double, 1> expt_vals(4);
+    expt_vals = vals * (1 + initial_offset + initial_slope * vals);
+    Array<double, 2> expt_jac(4, 2);
+    expt_jac(Range::all(), 0) = vals;
+    expt_jac(Range::all(), 1) = vals * vals;
+    BOOST_CHECK_MATRIX_CLOSE(expt_vals, spec.spectral_range().data());
+    BOOST_REQUIRE_EQUAL(spec.spectral_range().data_ad().number_variable(), 2);
+    BOOST_CHECK_MATRIX_CLOSE(expt_jac, spec.spectral_range().data_ad().jacobian());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

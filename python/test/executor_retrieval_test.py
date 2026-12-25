@@ -1,14 +1,7 @@
-# End to end: a whole retrieval driven from Python through the executor,
-# the way bin/run_rf_config.py does (plan FT5, DR7).
-import re
-import subprocess
-import sys
-
-from netCDF4 import Dataset, chartostring
-
+# The executor and the solver of the example configurations.
 from test_support import *
 from test_support.creator_support import example_config
-from refractor.framework import StrategyExecutor, StateMappingAtIndexes
+from refractor.framework import StrategyExecutor
 from refractor.framework.executor.configuration_interface import \
     ConfigurationCreator
 

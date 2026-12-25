@@ -35,7 +35,7 @@ def test_read_and_write(lua_state):
     for l_key, l_val in list(test_dict.items()):
         assert lua_state.globals.test_var.test_dict[l_key] == test_dict[l_key]
 
-@skip
+@skipif(not hasattr(rf, "LuaState"), reason="Lua support not compiled in")
 def test_config(lua_state):
     '''Test reading a config file'''
     lua_state.do_file(unit_test_data + "/lua/config.lua")
