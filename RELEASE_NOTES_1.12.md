@@ -1,0 +1,48 @@
+# ReFRACtor framework 1.12: release notes
+
+## After 1.12.0 (not released yet)
+
+Fixes brought back from the development of 2.0. The numbers in parentheses are rows of the bug list there
+(`claude_notes/modernization_progress_log.md` on `develop_2_0`).
+
+### Results that change
+
+* **`DispersionFit`**: the search window was off by one point, so every fit can change (127).
+* **`PCARt`** computes each point at its own wavenumber; it used the wavenumber cut to an integer. Results change
+  where the optical properties or the ground vary with wavenumber, for example an albedo with a slope (169).
+  refractor-muses uses `PCARt` by default for OMI and TROPOMI.
+* Jacobians that were wrong: `VlidortRt` with respect to the aerosol (86), `TemperatureLevel` and
+  `TemperatureLevelOffset` with respect to the surface pressure (85), the Raman and Doppler effects for a spectrum
+  that has no Jacobian yet (31), and `FdForwardModel` with more than one element perturbed (121).
+* A `StateMapping` other than the linear one was ignored by the cloud fraction, the 3D cloud effect, the
+  fluorescence, the Coxmunk ground and the Raman scale factor (117, 122), and by `DispersionPolynomial`'s
+  constructor with a `Unit` (191). `GroundPiecewise` left out points with a mapping that changes the size (192).
+* The averaging kernel is consistent with the a posteriori covariance when the measurement depends on the state
+  (112).
+* Stale values: `AtmosphereStandard`'s optical depths for one sensor right after another at the same wavenumber
+  (39), the aerosol phase function moments for another number of moments (142, 162), and the average of
+  `Level1bAverage` with a `Level1bCache` as its first input (215).
+* `SolarAbsorptionGfitFile`'s values were one grid point off (24).
+
+### Errors where there was none, or a crash
+
+* **`AbscoInterpolator` throws if it isn't given one broadener VMR for each broadener of the table**; it read past
+  the end of the array (131).
+* `write_shelve` and the `serialize_write` functions throw when the file can't be written; they said nothing, or
+  never returned for a `.gz` file on a full disk (93). Read errors name the file (94).
+* Sizes, indexes and wavenumbers that aren't valid throw, with the values in the message, where they read or wrote
+  out of bounds or ended the process (4, 16, 17, 19, 91, 98 to 100, 103, 114, 115, 118, 134, 137, 139, 143, 146,
+  164, 219 and others).
+* `NLLSSolverLM` stops on a cost that isn't finite; it never returned (101).
+* A LIDORT or VLIDORT failure's exception has the reason (96).
+
+### Python
+
+* The creators, directors and output classes that failed with an `AttributeError`, `NameError` or `TypeError` work
+  (20, 26, 34, 40 to 52, 54, 67, 168, 170, 172 to 174, 198, 199). The `GroundWithCloudHandling` creator (49) has three new required
+  parameters; it failed on every call before.
+* `Time`, `FdForwardModel`, `SolarDopplerShiftDistanceVelocity` and `FmNLLSProblem` can be pickled (60 to 64), and
+  a pickled `GroundPiecewise` or `StokesCoefficientFraction` works when read back (81, 82).
+* `copy()` of the spectral types keeps the uncertainty and the sample index (18, 32).
+* `IlsGrating` takes its half width with a unit only; a plain number failed later (108).
+* The LsiRt creator can build its `LidortRt`, so the example configurations build (23).
