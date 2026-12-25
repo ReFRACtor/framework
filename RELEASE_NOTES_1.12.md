@@ -104,3 +104,6 @@ Leaks, messages, and errors that need an unusual input or call: 7, 25, 77, 83, 9
   or lose it, and `AtmosphereStandard::clone` loses the surface temperature (21, 190). The framework itself makes only
   one such copy, `Level1bCache`'s sample grid: its values are right, its mapping is lost.
 * The Doppler effect's Jacobian doesn't reach the radiance: the column for a retrieved velocity is 0 (229).
+* `VlidortRt` with 3 or 4 Stokes parameters: the Jacobian is slightly off when a layer has two nearly equal eigenvalues
+  (closer than 1e-4), whose derivatives VLIDORT then takes as 0. For the aerosol in the example configuration, up to
+  2.6e-4 relative for I and about 1% for the smallest derivatives of Q. Radiances are right (222).
