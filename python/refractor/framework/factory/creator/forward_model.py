@@ -212,7 +212,7 @@ class FluorescenceEffect(Creator):
               chan_idx = int(chan_idx)
 
               if chan_idx >= num_channels:
-                  raise ParamError("Channel index {} exceeds number of channels {}".format(chan_idx, num_channels))
+                  raise param.ParamError("Channel index {} exceeds number of channels {}".format(chan_idx, num_channels))
 
               fluoresence[chan_idx] = rf.FluorescenceEffect(coeff, atm, stokes_coeff, lza[chan_idx], chan_idx, ref_point, cov_unit)
 
@@ -437,6 +437,10 @@ class OssForwardModel(Creator):
     def ground_flags(self, retrieval_components):
 
         ground = self.ground()
+
+        # A ground that is not retrieved has no flags
+        emiss_flags = np.zeros(0, dtype=int)
+        refl_flags = np.zeros(0, dtype=int)
 
         if ground in retrieval_components:
             if isinstance(ground, rf.GroundEmissivityPiecewise):

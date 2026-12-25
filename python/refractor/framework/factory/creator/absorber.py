@@ -197,7 +197,7 @@ class AbscoCreator(Creator):
     interp_method = param.Choice(param.Scalar(int), param.InstanceOf(AbscoInterpolationOption), default=0)
     cache_size = param.Scalar(int, default=5000)
 
-    def absco_object(self, absco_filename, table_scale):
+    def absco_object(self, absco_filename, table_scale, spectral_bound=None, cache_size=5000, interp_method=0):
         raise NotImplementedError("Do not use AbscoCreator directly, instead use an inherited creator that defines the type of ABSCO file reader to use")
 
     def create(self, gas_name=None, **kwargs):
@@ -224,7 +224,7 @@ class AbscoCreator(Creator):
                 raise param.ParamError("No ABSCO filename found using glob: %s" % absco_filename)
             else:
                 absco_filename = filename_matches[0]
-                check_filenmae = absco_filename
+                check_filename = absco_filename
 
         # Error if filename still not found
         if not os.path.exists(check_filename):
@@ -303,7 +303,7 @@ class CrossSectionTableAscii(Creator):
     """
 
     filename = param.Scalar(str)
-    conversion_factor = param.Scalar(float, default=1)
+    conversion_factor = param.Scalar(float, default=1.0)
     spectral_unit = param.Scalar(str, default="nm")
     cross_section_unit = param.Scalar(str, default="cm^2")
 

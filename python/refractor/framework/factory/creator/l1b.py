@@ -77,7 +77,7 @@ class ValueFromLevel1b(Creator):
         field_val = getattr(self.l1b(), self.field(), None)
 
         if field_val is None:
-            return param.ParamError("Field does not exist in Level1b interface: %s" % self.field())
+            raise param.ParamError("Field does not exist in Level1b interface: %s" % self.field())
 
         if np.isscalar(field_val):
             return np.full(1, field_val)

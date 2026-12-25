@@ -15,6 +15,37 @@ def test_scenerio_from_l1b():
     assert s["longitude"] == approx(expected)
 
 
+# Origin: F0 step 9, bug 168. AerosolOptical declared reference_wn as
+# Scalar(int) with a float default, so a configuration that set the
+# wavenumber got a ParamError while the default was never checked. Every
+# default of every creator in the package passes its parameter's own check.
+def test_creator_defaults_pass_their_check():
+    import importlib
+    import inspect
+    import pkgutil
+    from refractor.framework import factory
+    from refractor.framework.factory import creator, param
+    bad = []
+    count = 0
+    for m in pkgutil.walk_packages(factory.__path__,
+                                   "refractor.framework.factory."):
+        mod = importlib.import_module(m.name)
+        for _, cls in inspect.getmembers(mod, inspect.isclass):
+            if (not issubclass(cls, creator.base.Creator) or
+                cls.__module__ != mod.__name__):
+                continue
+            for a in dir(cls):
+                v = getattr(cls, a)
+                if isinstance(v, param.ConfigParam) and v.default is not None:
+                    count += 1
+                    try:
+                        v.check_type(v.default)
+                    except param.ParamError as e:
+                        bad.append(f"{cls.__name__}.{a}: {e}")
+    assert count > 50
+    assert bad == []
+
+
 example_config_names = ["lambertian", "coxmunk", "coxmunk_lambertian",
                         "brdf_veg", "brdf_soil", "two_broadener",
                         "fluorescence", "rayleigh_only"]

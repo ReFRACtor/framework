@@ -122,7 +122,9 @@ class Array(ConfigParam):
         if self.dims is not None and len(value.shape) != self.dims:
             raise ParamError("Number of dimensions %d do not match the expected number %s for value: %s" % (len(value.shape), self.dims, value))
 
-        if self.dtype is not None and not isinstance(value.dtype, self.dtype):
+        # dtype is a type (np.float64, float, np.floating, ...), value.dtype a
+        # numpy dtype instance, so isinstance can't compare them
+        if self.dtype is not None and not np.issubdtype(value.dtype, self.dtype):
             raise ParamError("Type of parameter %s does not match expected %s for value: %s" % (value.dtype, self.dtype, value))
 
     def __str__(self):
@@ -208,7 +210,7 @@ class ArrayWithUnit(ConfigParam):
         if self.dims is not None and len(value.value.shape) != self.dims:
             raise ParamError("Number of dimensions %d do not match the expected number %s for ArrayWithUnit value: %s" % (len(value.value.shape), self.dims, value))
 
-        if self.dtype is not None and not isinstance(value.value.dtype, self.dtype):
+        if self.dtype is not None and not np.issubdtype(value.value.dtype, self.dtype):
             raise ParamError("Type of parameter %s does not match expected %s for ArrayWithUnit value: %s" % (value.value.dtype, self.dtype, value))
 
     def __str__(self):

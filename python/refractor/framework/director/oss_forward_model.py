@@ -16,6 +16,8 @@ class OSSForwardModel(rf.StandardForwardModel):
 
     def __init__(self, inst, swin, rt, spectrum_sampling, spectrum_effect, train_fname, jacobian_ids = []):
         print("OSS python full constr")
+        # Made by setup_grid
+        self.oss_spectral_grid = None
         self.train_fname = train_fname
         self.jacobian_ids = jacobian_ids
         super().__init__(inst, swin, rt, spectrum_sampling, spectrum_effect)
@@ -43,7 +45,7 @@ class OSSForwardModel(rf.StandardForwardModel):
         super().setup_grid()
 
     def spectral_domain(self, sensor_index):
-        if not self.oss_spectral_grid:
+        if self.oss_spectral_grid is None:
             raise RuntimeError("setup_grid needs to be called before calling spectral_domain")
         return self.oss_spectral_grid.low_resolution_grid(sensor_index)
 
@@ -51,7 +53,7 @@ class OSSForwardModel(rf.StandardForwardModel):
         return self.oss_spectral_grid
 
     def radiance(self, sensor_index, skip_jacobian=False):
-        if not self.oss_spectral_grid:
+        if self.oss_spectral_grid is None:
             raise RuntimeError("setup_grid needs to be called before calling radiance")
         if not (0 <= sensor_index < self.num_channels):
             raise RuntimeError(f"Sensor index not in range [0, {self.num_channels})")
@@ -116,7 +118,7 @@ class OSSForwardModel(rf.StandardForwardModel):
         return convolved_spec
 
     def apply_spectrum_corrections(self, highres_spec, sensor_index):
-        if not self.oss_spectral_grid:
+        if self.oss_spectral_grid is None:
             raise RuntimeError("setup_grid needs to be called before calling apply_spectrum_corrections")
 
         # highres_spec_intepolated = self.oss_spectral_grid.interpolate_spectrum(highres_spec, sensor_index)

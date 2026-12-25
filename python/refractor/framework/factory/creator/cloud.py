@@ -1,4 +1,7 @@
+import numpy as np
+
 from .base import Creator
+from .util import as_vector_string
 from .. import param
 
 from .atmosphere import AtmosphereCreator
@@ -26,9 +29,23 @@ class GroundWithCloudHandling(Creator):
     ground_clear = param.InstanceOf(rf.Ground)
     cloud_albedo = param.Scalar(float)
 
+    # The cloud ground is a Lambertian surface of the fixed cloud albedo in
+    # every channel, so it needs the channels' names and reference points
+    num_channels = param.Scalar(int)
+    band_reference = param.ArrayWithUnit(dims=1)
+    desc_band_name = param.Iterable()
+
     def create(self, **kwargs):
 
-        return rf.GroundWithCloudHandling(self.ground_clear(), self.cloud_albedo())
+        ground_clear = self.ground_clear()
+        num_channels = self.num_channels()
+        albedo = np.full((num_channels, 1), self.cloud_albedo())
+        not_retrieved = rf.StateMappingAtIndexes(np.zeros(num_channels, dtype=bool))
+        ground_cloud = rf.GroundLambertian(albedo, self.band_reference(),
+                                           as_vector_string(self.desc_band_name()),
+                                           not_retrieved)
+
+        return rf.GroundWithCloudHandling(ground_clear, ground_cloud)
 
 class AtmosphereWithCloudHandling(AtmosphereCreator):
 

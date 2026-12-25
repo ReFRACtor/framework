@@ -173,7 +173,7 @@ class SpeciesOSP(PressureOSP):
     def climatology_base_dir(self):
         clim_base_dir = os.path.join(self.base_dir, "Climatology", self.species)
         if not os.path.exists(clim_base_dir):
-            raise Exception("No climatology species directory found: {} for species".format(clim_base_dir, self.species))
+            raise Exception("No climatology species directory found: {} for species: {}".format(clim_base_dir, self.species))
         return clim_base_dir
 
     @property
@@ -453,7 +453,7 @@ class SpeciesOSP(PressureOSP):
         cov_base_dir = os.path.join(self.base_dir, co_dir_suffix)
 
         if not os.path.exists(cov_base_dir):
-            raise Exception("{} base directory does not exist: {} for species: {}".format(co_dir_suffix, cbase_dir, self.species))
+            raise Exception("{} base directory does not exist: {} for species: {}".format(co_dir_suffix, cov_base_dir, self.species))
 
         if constraint:
             glob_pattern = "Constraint_Matrix_{species}_*"

@@ -184,8 +184,8 @@ class GroundPiecewise(Creator):
                     win_val_1 = rf.DoubleWithUnit(disp.pixel_grid.data[win_idx_1], disp.pixel_grid.units)
                     win_val_2 = rf.DoubleWithUnit(disp.pixel_grid.data[win_idx_2], disp.pixel_grid.units)
                 else:
-                    win_val_1 = win_range[0].convert_wave(grid.units).value
-                    win_val_2 = win_range[1].convert_wave(grid.units).value
+                    win_val_1 = win_range[0]
+                    win_val_2 = win_range[1]
 
                 # Convert to grid units
                 win_val_1 = win_val_1.convert_wave(grid.units).value
@@ -204,9 +204,11 @@ class GroundPiecewise(Creator):
                     index_beg = bisect.bisect_left(grid.value, win_val_2)
                     index_end = bisect.bisect_right(grid.value, win_val_1)-1
 
-                # If index beg and end equal zero then there are no grid points found for the window
-                # This means the input grid is insufficient
-                if(index_beg == 0 and index_end == 0):
+                # The input grid is insufficient when it lies wholly above the window
+                # (index_end is -1) or wholly below it (index_beg is past the end),
+                # or when only its first point is in the window
+                if (index_end < 0 or index_beg >= len(grid.value) or
+                    (index_beg == 0 and index_end == 0)):
                     raise param.ParamError("Input piecewise grid is insufficient to cover the microwindow range of {} to {} {}".format(win_val_1, win_val_2, grid.units))
 
                 # Extend out matches one below the bisected indexes to ensure coverage
@@ -280,7 +282,8 @@ class BrdfIndexes(object):
 
     @classmethod
     def weight_indexes(cls, brdf_type):
-        return (self.weight_offset_index, self.weight_slope_index)
+        indexes = cls(brdf_type)
+        return (indexes.weight_offset_index, indexes.weight_slope_index)
 
 class GroundBrdf(Creator):
 

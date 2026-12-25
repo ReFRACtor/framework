@@ -117,7 +117,7 @@ class StrategyExecutor(object):
         solver = config_inst.solver
         state_vector = config_inst.state_vector
 
-        if not hasattr(solver, "problem") and not hasattr(solver.problem, "max_a_posteriori"):
+        if not hasattr(solver, "problem") or not hasattr(solver.problem, "max_a_posteriori"):
             logger.error("Cannot update covariances: Solver is not using MaxAPosteriori problem")
             return
 

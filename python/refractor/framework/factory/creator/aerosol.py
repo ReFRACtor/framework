@@ -22,7 +22,7 @@ class AerosolOptical(Creator):
     aerosols = param.Iterable()
     pressure = param.InstanceOf(rf.Pressure)
     relative_humidity = param.InstanceOf(rf.RelativeHumidity)
-    reference_wn = param.Scalar(int, default=1e4 / 0.755)
+    reference_wn = param.Scalar(float, default=1e4 / 0.755)
 
     def create(self, **kwargs):
 
