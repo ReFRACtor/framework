@@ -158,7 +158,7 @@ class LsiRt(Creator):
             self.solar_zenith().convert("deg").value, 
             self.observation_zenith().convert("deg").value, 
             self.relative_azimuth().convert("deg").value, 
-            self.pure_nadir(), self.num_high_streams(), lidort_pars.maxmoments_input, do_multiple_scattering_only)
+            self.pure_nadir(), self.num_high_streams(), lidort_pars.maxmoments_input(), do_multiple_scattering_only)
 
         spectral_bound = self.spec_win().spectral_bound
 
