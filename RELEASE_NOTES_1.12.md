@@ -87,6 +87,8 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
 * The Python install directory is found without `distutils`, which Python 3.12 removed (1).
 * The library loads in an unoptimized build (`-O0`, or the address sanitizer); `GroundRossLi::NUMBER_PARAMS` had no
   definition (6).
+* The build with Lua (luabind) compiles again. `VlidortRt`'s constructor takes `LidortRt`'s nine arguments from Lua,
+  and `VlidortRt.create(...)` the number of Stokes parameters as well.
 * A change to an included SWIG file regenerates the wrappers that read it, with CMake 3.20 or later (179).
 
 ### Also fixed

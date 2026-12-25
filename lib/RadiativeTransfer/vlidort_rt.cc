@@ -57,13 +57,39 @@ FP_IMPLEMENT(VlidortRt);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// A constructor taking nstokes as well has 10 arguments, which with
+// the object itself is one more than luabind handles
+// (LUABIND_MAX_ARITY). So the constructor uses the default nstokes,
+// like LidortRt, and "create" is used to pass nstokes.
+boost::shared_ptr<RadiativeTransfer>
+vlidort_rt_create(const boost::shared_ptr<RtAtmosphere>& Atm,
+                  const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+                  const blitz::Array<double, 1>& Sza,
+                  const blitz::Array<double, 1>& Zen,
+                  const blitz::Array<double, 1>& Azm,
+                  bool Pure_nadir,
+                  int Number_streams,
+                  int Number_moments,
+                  bool Do_multi_scatt_only,
+                  int nstokes)
+{
+  return boost::make_shared<VlidortRt>(Atm, Stokes_coef, Sza, Zen, Azm,
+                                       Pure_nadir, Number_streams,
+                                       Number_moments, Do_multi_scatt_only,
+                                       nstokes);
+}
+
 REGISTER_LUA_DERIVED_CLASS(VlidortRt, RadiativeTransfer)
 .def(luabind::constructor<const boost::shared_ptr<RtAtmosphere>&,
                           const boost::shared_ptr<StokesCoefficient>&,
                           const blitz::Array<double, 1>&,
                           const blitz::Array<double, 1>&,
                           const blitz::Array<double, 1>&,
-                          bool, int, int, bool, int>())
+                          bool, int, int, bool>())
+.scope
+[
+    luabind::def("create", &vlidort_rt_create)
+]
 .enum_("constants")
 [
     luabind::value("maxmoments_input", VLidort_Pars::instance().maxmoments_input())

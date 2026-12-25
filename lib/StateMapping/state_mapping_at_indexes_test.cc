@@ -52,9 +52,12 @@ BOOST_AUTO_TEST_CASE(basic)
 
 }
 
+// Origin: bug 8. The flags array had 5 elements for the 10 values given
+// it (a heap overflow in Blitz's list initializer), so the test checked
+// only the first two indexes
 BOOST_AUTO_TEST_CASE(flags)
 {
-    Array<bool, 1> retrieval_flags(5);
+    Array<bool, 1> retrieval_flags(10);
     retrieval_flags = false, true, false, true, false, true, false, true, false, true;
 
     ArrayAd<double, 1> initial_state(10, 0);
@@ -63,8 +66,8 @@ BOOST_AUTO_TEST_CASE(flags)
     boost::shared_ptr<StateMappingAtIndexes> at_indexes = 
         boost::make_shared<StateMappingAtIndexes>(retrieval_flags);
 
-    Array<double, 1> subset_expt(2);
-    subset_expt = 11, 13;
+    Array<double, 1> subset_expt(5);
+    subset_expt = 11, 13, 15, 17, 19;
 
     ArrayAd<double, 1> subset_calc = at_indexes->retrieval_state(initial_state);
 
