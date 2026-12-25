@@ -998,4 +998,33 @@ BOOST_AUTO_TEST_CASE(too_many_views)
                         [](const Exception& e) { return message_has(e, "compiled to allow"); });
 }
 
+// Origin: plan FT9 step 4f, bug list rows 152 and 149
+BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
+{
+  // More layers than LIDORT was built for is refused before the
+  // linearization is turned on
+  Array<double, 1> zen0(1);
+  zen0 = 35.0;
+  LidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false);
+  Spurr_Modified_Lincontrol_Base& mlin =
+    d.rt_interface()->modified_lininputs_base().modified_lincontrol_base();
+  Spurr_Fixed_Lincontrol_Base& lin =
+    d.rt_interface()->fixed_lininputs_base().fixed_lincontrol_base();
+  bool profile0 = mlin.ts_do_profile_linearization();
+  bool surface0 = mlin.ts_do_surface_linearization();
+  Array<int, 1> vary0(lin.ts_layer_vary_number().copy());
+  int nlay = Lidort_Pars::instance().maxlayers() + 1;
+  ArrayAd<double, 1> od(nlay, 1), ssa(nlay, 1);
+  od = 0.1;
+  ssa = 0.5;
+  ArrayAd<double, 3> pf(9, nlay, 1, 1);
+  pf = 0;
+  BOOST_CHECK_EXCEPTION(d.setup_linear_inputs(od, ssa, pf, !surface0), Exception,
+                          MessageContains("The number of layers requested, " + std::to_string(nlay) + ", exceeds the maximum "
+     + std::to_string(nlay - 1)));
+  BOOST_CHECK_EQUAL(mlin.ts_do_profile_linearization(), profile0);
+  BOOST_CHECK_EQUAL(mlin.ts_do_surface_linearization(), surface0);
+  BOOST_CHECK(all(lin.ts_layer_vary_number() == vary0));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

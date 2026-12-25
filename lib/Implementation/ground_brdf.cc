@@ -216,6 +216,8 @@ ArrayAd<double, 1> GroundBrdf::surface_parameter(double wn, int spec_index) cons
 
 const AutoDerivative<double> GroundBrdf::weight(const double wn, const int spec_index) const
 {
+    // Check the index before reading the reference point with it
+    range_check(spec_index, 0, reference_points.rows());
     double ref_wn = reference_points(spec_index).convert_wave(units::inv_cm).value;
     ArrayAd<double, 1> weight_params(weight_parameters(spec_index));
     Poly1d weight_poly(weight_params, false);
@@ -312,6 +314,7 @@ const blitz::Array<double, 2> GroundBrdf::brdf_covariance(int spec_index) const
 // Helper function
 blitz::Array<double, 1> GroundBrdf::black_sky_params(const int Spec_index)
 {
+    range_check(Spec_index, 0, reference_points.rows());
     double ref_wn = reference_points(Spec_index).convert_wave(units::inv_cm).value;
     double w = weight(ref_wn, Spec_index).value();
 

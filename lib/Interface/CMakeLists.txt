@@ -84,8 +84,11 @@ set(DIR_SOURCES
 )
 
 set(TEST_SOURCES
+    aerosol_test.cc
     composite_initial_guess_test.cc
     forward_model_spectral_grid_test.cc
+    meteorology_test.cc
+    optical_properties_imp_base_test.cc
     output_test.cc
 )
 

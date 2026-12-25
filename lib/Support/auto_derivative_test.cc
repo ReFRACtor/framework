@@ -1,5 +1,6 @@
 #include "auto_derivative.h"
 #include "unit_test_support.h"
+#include "array_ad.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -135,6 +136,21 @@ BOOST_AUTO_TEST_CASE(array_assignment)
   a = 2;
   a = a + b;
   a = cast<AutoDerivative<double> >(b);
+}
+
+// Origin: plan FT9 step 4f, bug list row 150
+BOOST_AUTO_TEST_CASE(ref_assign_wrong_gradient_size)
+{
+  // A gradient of the wrong size is refused before anything is written
+  double v = 1.0;
+  Array<double, 1> g(2);
+  g = 3, 4;
+  AutoDerivativeRef<double> r(v, g);
+  BOOST_CHECK_EXCEPTION(r = AutoDerivative<double>(5.0, 0, 3), Exception,
+                          MessageContains("Size of destination is 2 and size of source is 3"));
+  BOOST_CHECK_EQUAL(v, 1.0);
+  BOOST_CHECK_EQUAL(g(0), 3.0);
+  BOOST_CHECK_EQUAL(g(1), 4.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

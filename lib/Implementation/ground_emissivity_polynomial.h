@@ -41,6 +41,7 @@ public:
   /// Center wavelength that spectrally dependent parameter is referenced to
   virtual const DoubleWithUnit reference_point(const int spec_index) const
   {
+    range_check(spec_index, 0, reference_points.rows());
     return reference_points(spec_index);
   }
 

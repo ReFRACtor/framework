@@ -41,7 +41,10 @@ blitz::Array<double, 1> IlsGrating::apply_ils
  const std::vector<int>& Pixel_list) const
 {
     if(Hres_wn.rows() != Hres_rad.rows()) {
-        throw Exception("wave_number and radiance need to be the same size");
+        Exception err;
+        err << "wave_number and radiance need to be the same size, they have sizes "
+            << Hres_wn.rows() << " and " << Hres_rad.rows();
+        throw err;
     }
 
     Array<double, 1> disp_wn(sample_grid()->pixel_grid().data());
@@ -72,9 +75,11 @@ blitz::Array<double, 1> IlsGrating::apply_ils
         int jmin = (itmin == Hres_wn.end() ? Hres_wn.rows() - 1 : itmin.position()(0));
         int jmax = (itmax == Hres_wn.end() ? Hres_wn.rows() - 1 : itmax.position()(0));
 
-        if (jmax - jmin <= 1) {
+        // Range(jmin, jmax) holds jmax - jmin + 1 points, and the
+        // trapezoid integration needs 2.
+        if (jmax - jmin < 1) {
             Exception err;
-            err << "Only " << (jmax - jmin) << " high resolution grid points available "
+            err << "Only " << (jmax - jmin + 1) << " high resolution grid points available "
                 << "from high resolution grid range: ["
                 << Hres_wn.data()[0] << ", " << Hres_wn.data()[Hres_wn.rows() - 1] << "] "
                 << "for sample grid index: " << i << " using ILS center range: ["
@@ -152,7 +157,10 @@ ArrayAd<double, 1> IlsGrating::apply_ils
     secondIndex i2;
 
     if(Hres_wn.rows() != Hres_rad.rows()) {
-        throw Exception("wave_number and radiance need to be the same size");
+        Exception err;
+        err << "wave_number and radiance need to be the same size, they have sizes "
+            << Hres_wn.rows() << " and " << Hres_rad.rows();
+        throw err;
     }
 
     ArrayAd<double, 1> disp_wn(sample_grid()->pixel_grid().data_ad());
@@ -193,9 +201,11 @@ ArrayAd<double, 1> IlsGrating::apply_ils
         int jmin = (itmin == Hres_wn.end() ? Hres_wn.rows() - 1 : itmin.position()(0));
         int jmax = (itmax == Hres_wn.end() ? Hres_wn.rows() - 1 : itmax.position()(0));
 
-        if (jmax - jmin <= 1) {
+        // Range(jmin, jmax) holds jmax - jmin + 1 points, and the
+        // trapezoid integration needs 2.
+        if (jmax - jmin < 1) {
             Exception err;
-            err << "Only " << (jmax - jmin) << " high resolution grid points available "
+            err << "Only " << (jmax - jmin + 1) << " high resolution grid points available "
                 << "from high resolution grid range: ["
                 << Hres_wn.data()[0] << ", " << Hres_wn.data()[Hres_wn.rows() - 1] << "] "
                 << "for sample grid index: " << i << " using ILS center range: [" 

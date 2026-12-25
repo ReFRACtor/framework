@@ -2,6 +2,8 @@
 #include "linear_interpolate.h"
 #include <blitz/array.h>
 #include "auto_derivative.h"
+#include "linear_interpolate_ad.h"
+#include "array_ad.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -116,6 +118,61 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_CLOSE((*interp)(1), (*interpr)(1), 1e-8);
   BOOST_CHECK_CLOSE((*interp)(4), (*interpr)(4), 1e-8);
   BOOST_CHECK_CLOSE((*interp)(7), (*interpr)(7), 1e-8);
+}
+
+// Origin: plan FT9 step 4f, bug list row 145
+BOOST_AUTO_TEST_CASE(auto_derivative_constant_first_point)
+{
+  // A constant point is padded to the number of variables of the
+  // others, wherever it is
+  typedef AutoDerivative<double> AD;
+  std::vector<AD> x, y;
+  x.push_back(AD(1.0));
+  x.push_back(AD(2.0, 0, 2));
+  x.push_back(AD(3.0, 1, 2));
+  y.push_back(AD(10.0));
+  y.push_back(AD(20.0, 0, 2));
+  y.push_back(AD(30.0));
+  LinearInterpolate<AD, AD> li(x.begin(), x.end(), y.begin());
+  AD r = li(AD(1.5));
+  BOOST_CHECK_CLOSE(r.value(), 15.0, 1e-10);
+  BOOST_CHECK_EQUAL(r.number_variable(), 2);
+  // Two points with different numbers of variables still can't mix
+  std::vector<AD> x2, y2;
+  x2.push_back(AD(1.0, 0, 2));
+  x2.push_back(AD(2.0, 0, 3));
+  y2.push_back(AD(1.0));
+  y2.push_back(AD(2.0));
+  BOOST_CHECK_EXCEPTION((LinearInterpolate<AD, AD>(x2.begin(), x2.end(), y2.begin())), Exception,
+                          MessageContains("All X and Y need to have the same number of variables"));
+}
+
+// Origin: plan FT9 step 4f, bug list row 149
+BOOST_AUTO_TEST_CASE(out_of_range_message)
+{
+  // The range reported is the whole of x, from its first point
+  Array<double, 1> x(3), y(3);
+  x = 1, 2, 3;
+  y = 1, 2, 3;
+  LinearInterpolate<double, double>
+    i1(x.begin(), x.end(), y.begin(),
+       LinearInterpolate<double, double>::OUT_OF_RANGE_ERROR);
+  BOOST_CHECK_EXCEPTION(i1(0), Exception,
+                          MessageContains("[1, 3]"));
+  BOOST_CHECK_EXCEPTION(i1(4), Exception,
+                          MessageContains("[1, 3]"));
+  typedef AutoDerivative<double> AD;
+  std::vector<AD> xa, ya;
+  for(int i = 1; i <= 3; ++i) {
+    xa.push_back(AD(i));
+    ya.push_back(AD(i));
+  }
+  LinearInterpolate<AD, AD> i2(xa.begin(), xa.end(), ya.begin(),
+                               LinearInterpolate<AD, AD>::OUT_OF_RANGE_ERROR);
+  BOOST_CHECK_EXCEPTION(i2(AD(0.0)), Exception,
+                          MessageContains("[1, 3]"));
+  BOOST_CHECK_EXCEPTION(i2(AD(4.0)), Exception,
+                          MessageContains("[1, 3]"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -49,7 +49,10 @@ public:
 
   blitz::Array<double, 1> aerosol_parameter_uncertainty() const
   {
+    // 0 for the coefficients without a covariance (all of them before
+    // one is set)
     blitz::Array<double, 1> uncert(coefficient().rows());
+    uncert = 0.0;
     for(int i = 0; i < sv_cov_sub.rows(); i++)
       uncert(i) = (sv_cov_sub(i,i) > 0 ? sqrt(sv_cov_sub(i, i)) : 0.0);
     return uncert;

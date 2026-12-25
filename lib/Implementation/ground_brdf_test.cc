@@ -127,6 +127,20 @@ BOOST_AUTO_TEST_CASE(albedo)
     BOOST_CHECK_CLOSE(alb_soil, -0.12104239120264813, 1e-8);
 }
 
+// Origin: plan FT9 step 4f, bug list row 137
+BOOST_AUTO_TEST_CASE(bad_spec_index)
+{
+    // The index is checked before the reference point is read
+    BOOST_CHECK_EXCEPTION(brdf_soil->weight(12987, 3), Exception,
+                          MessageContains("Value:           3"));
+    BOOST_CHECK_EXCEPTION(brdf_soil->reference_point(3), Exception,
+                          MessageContains("Value:           3"));
+    BOOST_CHECK_EXCEPTION(brdf_veg->black_sky_albedo(3, 0.1), Exception,
+                          MessageContains("Value:           3"));
+    BOOST_CHECK_EXCEPTION(brdf_soil->black_sky_albedo(-1, 0.1), Exception,
+                          MessageContains("Value:           -1"));
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 

@@ -67,8 +67,12 @@ AerosolOptical::AerosolOptical
   nlay(-1),
   nvar(-1)
 {
-  if((int) aprop.size() != number_particle())
-    throw Exception("aprop needs to be size of number_particle()");
+  if((int) aprop.size() != number_particle()) {
+    Exception err;
+    err << "Aerosol_prop has " << aprop.size() << " entries, but there are "
+        << number_particle() << " particles (the size of Aext)";
+    throw err;
+  }
   for(int i = 0; i < number_particle(); ++i) {
     aprop[i]->add_observer(*this);
     aext[i]->add_observer(*this);
@@ -268,6 +272,9 @@ blitz::Array<double, 3> AerosolOptical::pf_mom(double wn,
   FunctionTimer ft(timer.function_timer());
   firstIndex i1; secondIndex i2; thirdIndex i3;
   Range ra = Range::all();
+  // nlay is set by fill_cache, which a new or invalidated object hasn't
+  // run yet.
+  fill_cache();
   if(frac_aer.rows() != nlay ||
      frac_aer.cols() != number_particle()) {
     std::stringstream err_msg;
@@ -303,6 +310,9 @@ ArrayAd<double, 3> AerosolOptical::pf_mom(double wn,
   FunctionTimer ft(timer.function_timer());
   firstIndex i1; secondIndex i2; thirdIndex i3; fourthIndex i4;
   Range ra = Range::all();
+  // nlay is set by fill_cache, which a new or invalidated object hasn't
+  // run yet.
+  fill_cache();
   if(frac_aer.rows() != nlay ||
      frac_aer.cols() != number_particle()) {
     std::stringstream err_msg;
@@ -335,7 +345,10 @@ ArrayAd<double, 3> AerosolOptical::pf_mom(double wn,
     Array<double, 3> rv(res.value()(r1,ra,r2));
     Array<double, 4> rjac(res.jacobian()(r1,ra,r2,ra));
     Array<double, 1> fv(frac_aer.value()(ra,j));
-    Array<double, 2> fjac(frac_aer.jacobian()(ra,j, ra));
+    // A constant frac_aer may have an empty Jacobian, which can't be sliced
+    Array<double, 2> fjac;
+    if(!frac_aer.is_constant())
+      fjac.reference(frac_aer.jacobian()(ra,j, ra));
     Array<double, 3> pv(pf[j].value());
     Array<double, 4> pjac(pf[j].jacobian());
     rv += fv(i2) * pv(i1, i2, i3);

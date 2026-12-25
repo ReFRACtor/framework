@@ -38,9 +38,9 @@ private:
   template <typename T>
   bool check_field_equal(T && check_field, int arg1) const;
   template <typename T>
-  void assert_field_equal(T && check_field) const;
+  void assert_field_equal(T && check_field, const char* Name) const;
   template <typename T>
-  void assert_field_equal(T && check_field, int arg1) const;
+  void assert_field_equal(T && check_field, const char* Name, int arg1) const;
   std::vector<boost::shared_ptr<Level1b> > l1b;
 };
 }

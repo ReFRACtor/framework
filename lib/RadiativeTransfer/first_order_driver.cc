@@ -534,6 +534,23 @@ void FirstOrderDriver::setup_linear_inputs
     int natm_jac = od.number_variable();
     int nlay = od.rows();
 
+    // Check that we fit within the first order code's arrays, before any
+    // input is changed, so a throw leaves the linearization as it was
+    if(solar_interface_->l_deltaus().rows() < nlay) {
+        Exception e;
+        e << "The number of layers requested, " << nlay
+          << ", exceeds the maximum " << solar_interface_->l_deltaus().rows()
+          << " of the first order code.\n";
+        throw e;
+    }
+    if(solar_interface_->l_deltaus().cols() < natm_jac) {
+        Exception e;
+        e << "The number of jacobians requested, " << natm_jac
+          << ", exceeds the maximum " << solar_interface_->l_deltaus().cols()
+          << " of this build of the first order code.\n";
+        throw e;
+    }
+
     Range r_all = Range::all();
     Range r_jac = Range(0, natm_jac-1);
     Range r_lay = Range(0, nlay-1);

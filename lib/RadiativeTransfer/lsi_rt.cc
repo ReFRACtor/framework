@@ -95,12 +95,21 @@ LsiRt::LsiRt(const boost::shared_ptr<RadiativeTransferSingleWn>& Low_stream_rt,
   in.exceptions(std::ifstream::badbit);
   for(int i = 0; i < number_spectrometer(); ++i) {
     std::string main_gas_in;
-    int nbound;
+    int nbound = -1;
     in >> main_gas_in >> nbound;
-    main_gas.push_back(main_gas_in);
-    std::vector<double> t(nbound);
-    for(int j = 0; j < nbound; ++j)
+    // Only badbit throws, so a short or malformed file has to be
+    // caught here, or it would give no boundaries silently.
+    std::vector<double> t(std::max(nbound, 0));
+    for(int j = 0; in && j < nbound; ++j)
       in >> t[j];
+    if(!in || nbound < 0) {
+      Exception err;
+      err << "Trouble reading LSI file " << Lsi_fname << ": the data for spectrometer "
+          << i << " is missing or malformed (" << number_spectrometer()
+          << " spectrometers expected)";
+      throw err;
+    }
+    main_gas.push_back(main_gas_in);
     optical_depth_boundary.push_back(t);
   }
 }
@@ -144,6 +153,12 @@ LsiRt::LsiRt(const boost::shared_ptr<RadiativeTransferSingleWn>& Low_stream_rt,
     throw Exception("Low stream and high stream need to have the same number of stokes parameters");
 
   Array<std::string, 1> mg = Config_file.read_field<std::string, 1>(Lsi_group + "/main_gas");
+  if(mg.rows() < number_spectrometer()) {
+    Exception err;
+    err << "LSI configuration " << Lsi_group << "/main_gas has " << mg.rows()
+        << " entries, but there are " << number_spectrometer() << " spectrometers";
+    throw err;
+  }
   for(int i = 0; i < number_spectrometer(); ++i) {
     Array<double, 1> d = Config_file.read_field<double, 1>
       (Lsi_group + "/optical_depth_boundary_" + 

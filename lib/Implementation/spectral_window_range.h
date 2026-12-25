@@ -59,10 +59,7 @@ public:
     return range_;
   }
 
-  void range_array(const ArrayWithUnit<double, 3>& Ran)
-  {
-    range_ = Ran;
-  }
+  void range_array(const ArrayWithUnit<double, 3>& Ran);
 
   const blitz::Array<bool, 1>& bad_sample_mask(int sensor_index) const
   {
@@ -82,7 +79,7 @@ public:
     if (bad_sample_mask_.size() == 0) {
       if (sensor_index < 0 || sensor_index >= (int) range_.rows()) {
 	Exception err;
-	err << "Bad sensor index " << sensor_index << ", out of range of bad sample mask size: "
+	err << "Bad sensor index " << sensor_index << ", out of range of the number of spectrometers: "
 	    << range_.rows();
 	throw err;
       }

@@ -99,4 +99,12 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_CLOSE(gr->kgeo(1).value(), 0.05, 1e-10);
 }
 
+// Origin: plan FT9 step 4f, bug list row 137
+BOOST_AUTO_TEST_CASE(bad_spec_index)
+{
+  boost::shared_ptr<GroundRossLi> g = make_ground();
+  BOOST_CHECK_EXCEPTION(g->reference_point(2), Exception,
+                          MessageContains("Value:           2"));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

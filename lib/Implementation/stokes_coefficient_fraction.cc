@@ -32,8 +32,19 @@ StokesCoefficientFraction::StokesCoefficientFraction
  const blitz::Array<double, 1>& Coeffs)
 : stokes_coeff_parallel(Stokes_coeff_parallel.copy())
 {
-  if(stokes_coeff_parallel.rows() != Coeffs.rows())
-    throw Exception("Stokes_coeff_parallel and Coeff need to have the same number of rows");
+  if(stokes_coeff_parallel.rows() != Coeffs.rows()) {
+    Exception err;
+    err << "Stokes_coeff_parallel and Coeff need to have the same number of rows, they have "
+        << stokes_coeff_parallel.rows() << " and " << Coeffs.rows();
+    throw err;
+  }
+  // Columns 1 and 2 (Q and U) are scaled by the fraction
+  if(stokes_coeff_parallel.cols() < 3) {
+    Exception err;
+    err << "Stokes_coeff_parallel has " << stokes_coeff_parallel.cols()
+        << " columns, it needs at least 3";
+    throw err;
+  }
   stokes_coeff.resize(stokes_coeff_parallel.shape(), 0);
   stokes_coeff.value() = stokes_coeff_parallel;
   for(int i = 0; i < stokes_coeff.rows(); ++i) {

@@ -25,7 +25,7 @@ double FullPhysics::planck(double wn, double temperature)
 
     if (fail) {
         Exception err;
-        err << "plankfunction_plus failed with error message: " << message;
+        err << "planckfunction failed with error message: " << message;
         throw err;
     }
 
@@ -50,7 +50,7 @@ AutoDerivative<double> FullPhysics::planck(double wn, double temperature, Array<
 
     if (fail) {
         Exception err;
-        err << "plankfunction_plus failed with error message: " << message;
+        err << "planckfunction_plus failed with error message: " << message;
         throw err;
     }
 

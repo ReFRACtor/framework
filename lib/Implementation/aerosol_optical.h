@@ -5,6 +5,7 @@
 #include "aerosol_extinction.h"
 #include <limits>
 #include <vector>
+#include <algorithm>
 
 namespace FullPhysics {
 /****************************************************************//**
@@ -99,7 +100,13 @@ public:
 //-----------------------------------------------------------------------
 
   void aerosol_extinction(int i, const boost::shared_ptr<AerosolExtinction>& V)
-  { range_check(i, 0, number_particle()); aext[i] = V; 
+  { range_check(i, 0, number_particle());
+    // Observe the new part as the constructor does, so its changes
+    // invalidate the cache.
+    if(std::count(aext.begin(), aext.end(), aext[i]) == 1)
+      aext[i]->remove_observer(*this);
+    aext[i] = V;
+    aext[i]->add_observer(*this);
     cache_is_stale = true; notify_update_do(*this); }
 
 //-----------------------------------------------------------------------
@@ -114,7 +121,12 @@ public:
 //-----------------------------------------------------------------------
 
   void aerosol_property(int i, const boost::shared_ptr<AerosolProperty>& V)
-  { range_check(i, 0, number_particle()); aprop[i] = V; 
+  { range_check(i, 0, number_particle());
+    // Observe the new part as the constructor does
+    if(std::count(aprop.begin(), aprop.end(), aprop[i]) == 1)
+      aprop[i]->remove_observer(*this);
+    aprop[i] = V;
+    aprop[i]->add_observer(*this);
     cache_is_stale = true; notify_update_do(*this); }
 
 //-----------------------------------------------------------------------

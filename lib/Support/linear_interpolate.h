@@ -169,7 +169,7 @@ public:
 	  std::stringstream err_msg;
 	  err_msg << "Linear interpolation point "
 		  << x << " is past the end of interpolation range: "
-		  << "[" << inter.begin()->first
+		  << "[" << inter.begin()->second->x_min()
 		  << ", " << inter.rbegin()->first << "]";
 	  throw Exception(err_msg.str());
 	}
@@ -189,7 +189,7 @@ public:
 	  std::stringstream err_msg;
 	  err_msg << "Linear interpolation point "
 		  << x << " is outside of interpolation range: "
-		  << "[" << inter.begin()->first
+		  << "[" << inter.begin()->second->x_min()
 		  << ", " << inter.rbegin()->first << "]";
 	  throw Exception(err_msg.str());
 	}

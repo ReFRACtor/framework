@@ -61,4 +61,45 @@ BOOST_AUTO_TEST_CASE(jacobian_shape_checked)
   BOOST_CHECK_EQUAL(c.number_variable(), 2);
 }
 
+// Origin: plan FT9 step 4a
+BOOST_AUTO_TEST_CASE(equality)
+{
+  Array<double, 1> v(3);
+  v = 1, 2, 3;
+  ArrayAd<double, 1> a(v), b(v.copy());
+  BOOST_CHECK(a == b);
+  BOOST_CHECK(!(a != b));
+  b.value()(1) = 5;
+  BOOST_CHECK(a != b);
+  // Origin: plan FT9 step 4f, bug list row 154: different shapes (a
+  // different size, or a different number of variables) are unequal;
+  // comparing them element by element aborted in Debug
+  ArrayAd<double, 1> c(3, 2);
+  c.value() = v;
+  c.jacobian() = 0;
+  BOOST_CHECK(!(c == a));
+  BOOST_CHECK(c != a);
+  ArrayAd<double, 1> d(4, 0);
+  d.value() = 1;
+  BOOST_CHECK(!(d == a));
+  BOOST_CHECK(a != d);
+}
+
+// Origin: plan FT9 step 4f, bug list row 150 (the sibling of
+// AutoDerivativeRef::operator=)
+BOOST_AUTO_TEST_CASE(assign_wrong_number_variable)
+{
+  // A Jacobian of the wrong size is refused before the values are written
+  ArrayAd<double, 1> a(2, 2);
+  a.value() = 1, 2;
+  a.jacobian() = 0;
+  ArrayAd<double, 1> b(2, 3);
+  b.value() = 5, 6;
+  b.jacobian() = 1;
+  BOOST_CHECK_EXCEPTION(a = b, Exception,
+                          MessageContains("Trying to assign Jacobian with 3 variables to size 2"));
+  BOOST_CHECK_EQUAL(a.value()(0), 1.0);
+  BOOST_CHECK_EQUAL(a.value()(1), 2.0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

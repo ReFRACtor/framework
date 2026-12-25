@@ -73,4 +73,15 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_MATRIX_CLOSE_TOL(vals_restore.value(), vals_expt.value(), 1e-7);
 }
 
+// Origin: plan FT9 step 4f, bug list row 133
+BOOST_AUTO_TEST_CASE(size_message)
+{
+    // The coefficients are on the source grid, press_from
+    StateMappingInterpolateLinearLinear map_interp(press_to, press_from);
+    ArrayAd<double, 1> short_vals(vals_from_ad.rows() - 1, 0);
+    short_vals = 1.0;
+    BOOST_CHECK_EXCEPTION(map_interp.mapped_state(short_vals), Exception,
+                          MessageContains("Source pressure grid size: "));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

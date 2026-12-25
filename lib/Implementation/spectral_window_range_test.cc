@@ -252,4 +252,65 @@ BOOST_AUTO_TEST_CASE(empty_spectral_bounds)
 
 }
 
+// Origin: plan FT9 step 4f, bug list row 128
+BOOST_AUTO_TEST_CASE(bad_sample_mask_one_channel)
+{
+  // A mask set for one channel only leaves the other channels without
+  // one; they have to be used as if no mask were given at all.
+  Array<double, 3> win_ranges(3, 1, 2);
+  win_ranges =
+    0.755, 0.785,
+    1.58, 1.65,
+    2.03, 2.09;
+  SpectralWindowRange swin(ArrayWithUnit<double, 3>(win_ranges, Unit("um")));
+  SpectralWindowRange swin_nomask(ArrayWithUnit<double, 3>(win_ranges, Unit("um")));
+  Array<bool, 1> mask(1016);
+  mask = false;
+  mask(Range(0, 100)) = true;
+  swin.bad_sample_mask(mask, 0);
+  BOOST_CHECK_EQUAL((int) swin.grid_indexes(config_instrument->pixel_spectral_domain(0), 0).size(),
+                    1016 - 101);
+  std::vector<int> pix1 = swin.grid_indexes(config_instrument->pixel_spectral_domain(1), 1);
+  std::vector<int> pix1_expect = swin_nomask.grid_indexes(config_instrument->pixel_spectral_domain(1), 1);
+  BOOST_CHECK(pix1 == pix1_expect);
+  // Origin: plan FT9 step 4f, bug list row 140
+  SpectralWindowRange swin2(ArrayWithUnit<double, 3>(win_ranges, Unit("um")));
+  BOOST_CHECK_EXCEPTION(swin2.bad_sample_mask(mask, 5), Exception,
+                          MessageContains("Bad sensor index 5, out of range of the number of spectrometers: 3"));
+}
+
+// Origin: plan FT9 step 4f, bug list row 135
+BOOST_AUTO_TEST_CASE(range_array_setter)
+{
+  Array<double, 3> win_ranges(3, 1, 2);
+  win_ranges =
+    0.755, 0.785,
+    1.58, 1.65,
+    2.03, 2.09;
+  SpectralWindowRange swin(ArrayWithUnit<double, 3>(win_ranges, Unit("um")));
+  // Depth 1 (no upper bound) is refused as the constructors do, and
+  // the object keeps its ranges.
+  Array<double, 3> bad(3, 1, 1);
+  bad = 0.755, 1.58, 2.03;
+  BOOST_CHECK_EXCEPTION(swin.range_array(ArrayWithUnit<double, 3>(bad, Unit("um"))), Exception,
+                          MessageContains("Found depth of 1"));
+  BOOST_CHECK_EQUAL(swin.range_array().value.depth(), 2);
+  // A bad sample mask is per channel, so a new number of channels
+  // can't keep it.
+  Array<bool, 2> mask(3, 1016);
+  mask = false;
+  SpectralWindowRange swin_mask(ArrayWithUnit<double, 3>(win_ranges, Unit("um")), mask);
+  Array<double, 3> two(2, 1, 2);
+  two = 0.755, 0.785,
+        1.58, 1.65;
+  BOOST_CHECK_EXCEPTION(swin_mask.range_array(ArrayWithUnit<double, 3>(two, Unit("um"))), Exception,
+                          MessageContains("bad sample mask has 3 channels"));
+  BOOST_CHECK_EQUAL(swin_mask.number_spectrometer(), 3);
+  // Same number of channels is fine
+  Array<double, 3> narrower(win_ranges.copy());
+  narrower(0, 0, 1) = 0.77;
+  swin_mask.range_array(ArrayWithUnit<double, 3>(narrower, Unit("um")));
+  BOOST_CHECK_CLOSE(swin_mask.range_array().value(0, 0, 1), 0.77, 1e-12);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -138,6 +138,8 @@ ArrayAd<double, 1> GroundLambertian::surface_parameter
 const AutoDerivative<double> GroundLambertian::albedo
 (const DoubleWithUnit Wave_point, const int spec_index) const
 {
+  // Check the index before reading the reference point with it
+  range_check(spec_index, 0, reference_points.rows());
   // Evaluate in terms of wavenumber
   AutoDerivative<double> wn(Wave_point.convert_wave(polynomial_unit_).value);
   double ref_wn = reference_points(spec_index).convert_wave(polynomial_unit_).value;

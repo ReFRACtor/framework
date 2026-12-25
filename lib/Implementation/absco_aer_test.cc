@@ -183,22 +183,44 @@ BOOST_AUTO_TEST_CASE(interpolation)
   BOOST_CHECK(fabs(t1-t2) > 1e-29);
 }
 
+// Origin: plan FT4, bug 35 (the case computed a value and checked
+// nothing). O2 has 2 broadeners and the table must be read with both.
+// Changed 2026-12-08: the case checked that the value read is 0, which
+// holds only for the O2 table of the full ABSCO tables (all its finite
+// values are 0); the reduced table of test/unit/data/in/absco, the
+// default abscodir, has values up to 1.2e-36. It now checks what holds
+// for both: the value is finite and not negative, and since the
+// interpolation is linear in the broadener VMR, the value at 0.21 is
+// the mean of the values at the grid points 0.19 and 0.23.
 BOOST_AUTO_TEST_CASE(read_o2)
 {
-  // O2 has 2 broadners. Want to make sure we can read this.
   AbscoAer f(absco_data_dir() + "/aer/O2_06200-06201_v0.0_init.nc");
-  // For the given table, we determined a wavenumber that is not on
-  // the grid, and the closest point on the grid.
+  BOOST_CHECK_EQUAL(f.number_broadener(), 2);
+  BOOST_CHECK_EQUAL(f.broadener_name(0), "h2o");
+  BOOST_CHECK_EQUAL(f.broadener_name(1), "o2");
+  Array<double, 1> o2vmr(f.broadener_vmr_grid(1));
+  BOOST_REQUIRE_EQUAL(o2vmr.rows(), 2);
+  // The file has ppmv (190000, 230000); the reader gives a fraction
+  BOOST_CHECK_CLOSE(o2vmr(0), 0.19, 1e-8);
+  BOOST_CHECK_CLOSE(o2vmr(1), 0.23, 1e-8);
   double wn = 6200;
   DoubleWithUnit press(12250, "Pa");
   DoubleWithUnit temp(190, "K");
-  blitz::Array<double, 1> bvalue(1);
-  bvalue(0) = 0;
-  ArrayWithUnit<double,1> broadener(bvalue, "dimensionless");
-  double t = f.absorption_cross_section(wn, press, temp,
-					 broadener).value;
-  if(false)
-    std::cerr << t << "\n";
+  blitz::Array<double, 1> bvalue(2);
+  bvalue = 0, 0.21;
+  std::vector<double> v;
+  for(double o2 : {0.19, 0.21, 0.23}) {
+    bvalue(1) = o2;
+    ArrayWithUnit<double,1> broadener(bvalue, "dimensionless");
+    DoubleWithUnit t = f.absorption_cross_section(wn, press, temp, broadener);
+    BOOST_CHECK(t.units == Unit("cm^2"));
+    BOOST_CHECK_MESSAGE(std::isfinite(t.value) && t.value >= 0,
+                        "O2 VMR " << o2 << ": " << t.value);
+    v.push_back(t.value);
+  }
+  BOOST_CHECK_MESSAGE(std::abs(v[1] - (v[0] + v[2]) / 2) <=
+                      1e-10 * std::max(std::abs(v[0]), std::abs(v[2])),
+                      "values " << v[0] << " " << v[1] << " " << v[2]);
 }
 
 // Origin: plan FT4, bug 35 (the case was an immediate "return": the

@@ -570,6 +570,28 @@ void TwostreamRtDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
 {
   // Number of profile weighting functions in layer n
   int natm_jac = od.number_variable();
+
+  // Check that we fit within the 2stream setup, before any input is
+  // changed, so a throw leaves the linearization as it was
+  if(twostream_interface_->l_deltau_input().rows() < od.rows()) {
+    Exception e;
+    e << "The number of layers requested, " << od.rows()
+      << ", exceeds the maximum " << twostream_interface_->l_deltau_input().rows()
+      << " this 2stream driver was set up for.\n";
+    throw e;
+  }
+  if(twostream_interface_->l_deltau_input().cols() < natm_jac) {
+    Exception e;
+    e << "The number of jacobians requested, " << natm_jac
+      << ", exceeds the maximum " << twostream_interface_->l_deltau_input().cols()
+      << " of this build of 2stream.\n"
+      << "This number of jacobians is a function of the number of aerosols\n"
+      << "in your state vector, so you can reduce the number of aerosols\n"
+      << "(or increase its maximum number of atmosphere weighting functions\n"
+      << "and rebuild).\n";
+    throw e;
+  }
+
   Array<int, 1> layer_jac_number( twostream_interface_->layer_vary_number() );
   layer_jac_number = natm_jac;
 
@@ -588,33 +610,6 @@ void TwostreamRtDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
   // Flag for output of surface Jacobians
   // Certainly wouldn't need this if not retrieving ground
   twostream_interface_->do_surface_wfs(do_surface_linearization);
-
-  // Check that we fit within the LIDORT configuration
-  if(twostream_interface_->l_deltau_input().rows() < od.rows()) {
-    Exception e;
-    e << "The number of layers you are using exceeds the maximum allowed by\n"
-      << "the current build of Lidort. The number requested is "
-      << od.rows() << "\nand the maximum allowed is "
-      << twostream_interface_->l_deltau_input().rows() << "\n"
-      << "\n"
-      << "You might try rebuilding with a larger value given to the configure\n"
-      << "option --with-lidort-maxlayer=value set to a larger value.\n";
-    throw e;
-  }
-  if(twostream_interface_->l_deltau_input().cols() < natm_jac) {
-    Exception e;
-    e << "The number of jacobians you are using exceeds the maximum allowed by\n"
-      << "the current build of Lidort. The number requested is "
-      << natm_jac << "\nand the maximum allowed is "
-      << twostream_interface_->l_deltau_input().cols() << "\n"
-      << "\n"
-      << "This number of jacobians is a function of the number of aerosols\n"
-      << "in your state vector, so you can reduce the number of aerosols\n"
-      << "\n"
-      << "You might also try rebuilding with a larger value given to the configure\n"
-      << "option --with-lidort-maxatmoswfs=value set to a larger value.\n";
-    throw e;
-  }
 
   // Setup optical linear inputs
   Array<double, 2> l_deltau( twostream_interface_->l_deltau_input()(rlay,rjac) );

@@ -58,6 +58,15 @@ BOOST_AUTO_TEST_CASE(oco_method)
 
 }
 
+// Origin: plan FT9 step 4f, bug list row 140
+BOOST_AUTO_TEST_CASE(outside_bands_message)
+{
+  AutoDerivative<double> pressure(100000.0), temperature(298.0),
+    vmr_co2(380.0e-6), vmr_h2o(2.427e-6);
+  BOOST_CHECK_EXCEPTION(refr_index_vn(1.0, pressure, temperature, vmr_co2, vmr_h2o), Exception,
+                          MessageContains("at wavelength 1 micron"));
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(refractive_index_classes, AtmosphereFixture)

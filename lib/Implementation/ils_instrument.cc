@@ -40,8 +40,12 @@ IlsInstrument::IlsInstrument(const std::vector<boost::shared_ptr<Ils> >& Ils_lis
 {
   if(inst_corr.size() == 0)
     inst_corr.resize(ils_.size());
-  if(ils_.size() != inst_corr.size())
-    throw Exception("Ils and Instrument_correction need to be the same size");
+  if(ils_.size() != inst_corr.size()) {
+    Exception err;
+    err << "Ils and Instrument_correction need to be the same size. Ils has "
+        << ils_.size() << " entries and Instrument_correction " << inst_corr.size();
+    throw err;
+  }
   BOOST_FOREACH(boost::shared_ptr<Ils> i, ils_)
     i->add_observer(*this);
   BOOST_FOREACH(std::vector<boost::shared_ptr<InstrumentCorrection> >& i, 

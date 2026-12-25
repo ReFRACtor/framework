@@ -93,7 +93,10 @@ blitz::Array<double, 1> Meteorology::h2o_vmr() const
 
 Array<double, 1> Meteorology::interpolate_to_grid(const Array<double, 1>& Profile, const Array<double, 1>& Dest_pressure_levels) const
 {
-    LogLogInterpolate<double, double> prof_interp(pressure_levels().begin(), pressure_levels().end(), Profile.begin());
+    // One array for both iterators: pressure_levels() may return a new
+    // array on each call (ExampleMetFile does).
+    Array<double, 1> plev(pressure_levels());
+    LogLogInterpolate<double, double> prof_interp(plev.begin(), plev.end(), Profile.begin());
     Array<double, 1> prof_res(Dest_pressure_levels.shape());
     for(int i = 0; i < Dest_pressure_levels.rows(); ++i) {
         prof_res(i) = prof_interp(Dest_pressure_levels(i));

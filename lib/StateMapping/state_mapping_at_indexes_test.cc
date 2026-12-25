@@ -71,4 +71,31 @@ BOOST_AUTO_TEST_CASE(flags)
     BOOST_CHECK_MATRIX_CLOSE_TOL(subset_calc.value(), subset_expt, 1e-10);
 }
 
+// Origin: plan FT9 step 4f, bug list row 132
+BOOST_AUTO_TEST_CASE(bad_size_leaves_state)
+{
+    Array<int, 1> retrieval_indexes(5);
+    retrieval_indexes = 1, 3, 5, 7, 9;
+    StateMappingAtIndexes m(retrieval_indexes);
+    ArrayAd<double, 1> initial_state(10, 0);
+    initial_state.value() = 10, 11, 12, 13, 14, 15, 16, 17, 18, 19;
+    ArrayAd<double, 1> subset = m.retrieval_state(initial_state);
+
+    // A full state too short for the indexes is refused, and the
+    // mapping keeps the full state it had.
+    ArrayAd<double, 1> short_state(5, 0);
+    short_state.value() = 0, 1, 2, 3, 4;
+    BOOST_CHECK_EXCEPTION(m.retrieval_state(short_state), Exception,
+                          MessageContains("out of bounds for initial values of size: 5"));
+    Array<double, 1> mapped_expt(10);
+    mapped_expt = 10, 11, 12, 13, 14, 15, 16, 17, 18, 19;
+    BOOST_CHECK_MATRIX_CLOSE_TOL(m.mapped_state(subset).value(), mapped_expt, 1e-10);
+
+    // The retrieval values have to be one per index
+    ArrayAd<double, 1> wrong(4, 0);
+    wrong.value() = 1, 2, 3, 4;
+    BOOST_CHECK_EXCEPTION(m.mapped_state(wrong), Exception,
+                          MessageContains("has 4 values, but there are 5 retrieval indexes"));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

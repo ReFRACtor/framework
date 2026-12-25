@@ -94,4 +94,69 @@ BOOST_AUTO_TEST_CASE(no_variables)
   BOOST_CHECK_MATRIX_CLOSE(res.value(), ils.apply_ils(wn_in, rad_hres_in, plist));
 }
 
+// Origin: plan FT9 step 4f, bug list row 129
+BOOST_AUTO_TEST_CASE(two_point_window)
+{
+  // The trapezoid integration needs two high resolution points in the
+  // ILS window; two are enough, one is not, and the message counts the
+  // points.
+  Array<double, 1> coeff(2);
+  coeff = 1.28695614e+04, 1.99492886e-01;
+  Array<double, 1> var(1805);
+  firstIndex i1;
+  var = i1 + 1;
+  boost::shared_ptr<DispersionPolynomial>
+    d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
+  HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
+  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band", "o2"));
+  double ext = 0.1;
+  IlsGrating ils(d, ils_func, DoubleWithUnit(ext, units::inv_cm));
+  std::vector<int> plist;
+  plist.push_back(403);
+  double c = d->pixel_grid().data()(403);
+  Array<double, 1> wn(2), rad(2);
+  wn = c - ext, c + ext;
+  rad = 2.0, 2.0;
+  // With a Jacobian: with no variables at all, integrate() aborts in
+  // Debug on slicing the empty Jacobian, a separate problem
+  Array<double, 2> rad_jac(2, 1);
+  rad_jac = 0;
+  ArrayAd<double, 1> rad_ad(rad, rad_jac);
+  Array<double, 1> r;
+  BOOST_CHECK_NO_THROW(r.reference(ils.apply_ils(wn, rad, plist)));
+  BOOST_CHECK_CLOSE(r(0), 2.0, 1e-8);
+  BOOST_CHECK_NO_THROW(r.reference(ils.apply_ils(wn, rad_ad, plist).value()));
+  BOOST_CHECK_CLOSE(r(0), 2.0, 1e-8);
+  // Both points left of the window: one point (the last) in it
+  Array<double, 1> wn1(2);
+  wn1 = c - 3 * ext, c - 2 * ext;
+  BOOST_CHECK_EXCEPTION(ils.apply_ils(wn1, rad, plist), Exception,
+                          MessageContains("Only 1 high resolution grid points available"));
+  BOOST_CHECK_EXCEPTION(ils.apply_ils(wn1, rad_ad, plist), Exception,
+                          MessageContains("Only 1 high resolution grid points available"));
+}
+
+// Origin: plan FT9 step 4f, bug list row 140
+BOOST_AUTO_TEST_CASE(size_mismatch_message)
+{
+  Array<double, 1> coeff(2);
+  coeff = 1.28695614e+04, 1.99492886e-01;
+  Array<double, 1> var(1805);
+  firstIndex i1;
+  var = i1 + 1;
+  boost::shared_ptr<DispersionPolynomial>
+    d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
+  HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
+  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band", "o2"));
+  IlsGrating ils(d, ils_func);
+  std::vector<int> plist(1, 403);
+  Array<double, 1> wn(3), rad(2);
+  wn = 1, 2, 3;
+  rad = 1, 1;
+  BOOST_CHECK_EXCEPTION(ils.apply_ils(wn, rad, plist), Exception,
+                          MessageContains("sizes 3 and 2"));
+  BOOST_CHECK_EXCEPTION(ils.apply_ils(wn, ArrayAd<double, 1>(rad), plist), Exception,
+                          MessageContains("sizes 3 and 2"));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

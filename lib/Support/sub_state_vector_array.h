@@ -89,6 +89,10 @@ public:
   
   virtual void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov)
   {
+    // Kept so a hook that rejects the new values (e.g. a negative
+    // windspeed) leaves the object as it was, not half updated.
+    ArrayAd<double, 1> coeff_old(coeff.copy());
+    blitz::Array<double, 2> cov_old(cov);
     if (Sv_sub.rows() > 0) {
       cov.reference(Cov.copy());
       coeff.resize_number_variable(Sv_sub.number_variable());
@@ -101,7 +105,16 @@ public:
       coeff.resize_number_variable(0);
     }
     
-    update_sub_state_hook();
+    try {
+      update_sub_state_hook();
+    } catch(...) {
+      // Restored in place, since the value array may be shared
+      coeff.resize_number_variable(coeff_old.number_variable());
+      coeff.value() = coeff_old.value();
+      coeff.jacobian() = coeff_old.jacobian();
+      cov.reference(cov_old);
+      throw;
+    }
     Observable<Base>::notify_update_do(*this);
   }
 
@@ -245,6 +258,10 @@ public:
   
   virtual void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov)
   {
+    // Kept so a hook that rejects the new values (e.g. a negative
+    // windspeed) leaves the object as it was, not half updated.
+    ArrayAd<double, 1> coeff_old(coeff.copy());
+    blitz::Array<double, 2> cov_old(cov);
     if (Sv_sub.rows() > 0) {
       cov.reference(Cov.copy());
       coeff.resize_number_variable(Sv_sub.number_variable());
@@ -257,7 +274,16 @@ public:
       coeff.resize_number_variable(0);
     }
     
-    update_sub_state_hook();
+    try {
+      update_sub_state_hook();
+    } catch(...) {
+      // Restored in place, since the value array may be shared
+      coeff.resize_number_variable(coeff_old.number_variable());
+      coeff.value() = coeff_old.value();
+      coeff.jacobian() = coeff_old.jacobian();
+      cov.reference(cov_old);
+      throw;
+    }
     Observable<ObservableBase>::notify_update_do(*this);
   }
 
