@@ -385,7 +385,6 @@ BOOST_AUTO_TEST_CASE(set_aerosol_and_timer)
   atm->set_aerosol(ae, *statev);
   BOOST_CHECK(atm->aerosol_ptr() == ae);
   BOOST_CHECK_MATRIX_CLOSE(atm->optical_depth_wrt_rt(wn, 0).value(), od);
-  atm->reset_timer();
   BOOST_CHECK(!atm->timer_info().empty());
 }
 

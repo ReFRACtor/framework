@@ -324,13 +324,6 @@ AtmosphereLegacy::scattering_moment_common(double wn, int nummom, int numscat) c
   } // End handling of atmosphere with aerosol.
 }
 
-void AtmosphereLegacy::reset_timer()
-{ 
-  RtAtmosphere::reset_timer(); 
-  Aerosol::timer.reset_elapsed();
-  Absorber::timer.reset_elapsed();
-}
-
 std::string AtmosphereLegacy::timer_info() const
 {
   std::ostringstream os;

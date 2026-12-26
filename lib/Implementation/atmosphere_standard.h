@@ -208,7 +208,6 @@ public:
     // Notify objects when *something* changed in AtmosphereStandard
     notify_update_do(*this);
   }
-  virtual void reset_timer();
   virtual std::string timer_info() const;
 
   const boost::shared_ptr<Pressure>& pressure_ptr() const

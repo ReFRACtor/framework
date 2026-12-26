@@ -239,15 +239,6 @@ public:
   
   virtual const boost::shared_ptr<Ground> ground() const = 0;
   
-  //-----------------------------------------------------------------------
-  /// Reset timer
-  //-----------------------------------------------------------------------
-  
-  virtual void reset_timer()
-  {
-    timer.reset_elapsed();
-  }
-
 //-----------------------------------------------------------------------
 /// We have some fairly nested object hierarchies. It can be useful to
 /// be able to search this for things (e.g., which Pressure object is

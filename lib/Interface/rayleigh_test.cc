@@ -71,8 +71,6 @@ BOOST_AUTO_TEST_CASE(rt_atmosphere_defaults)
   BOOST_CHECK_EQUAL(base_print<RtAtmosphere>(*a), "RtAtmosphere");
   BOOST_CHECK_EQUAL(a->RtAtmosphere::subobject_list().size(), 0u);
   check_add_remove_observer<RtAtmosphere>(*a);
-  // Starts the timer again; nothing to see without reading the time
-  a->RtAtmosphere::reset_timer();
 }
 
 // Origin: plan FT9 step 4b

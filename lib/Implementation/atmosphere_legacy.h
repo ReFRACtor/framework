@@ -220,7 +220,6 @@ public:
   virtual void notify_update(const Pressure& UNUSED(P))
   { nlay = -1; }
 
-  virtual void reset_timer();
   virtual std::string timer_info() const;
 
   const boost::shared_ptr<Pressure>& pressure_ptr() const {return pressure;}

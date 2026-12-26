@@ -312,13 +312,6 @@ void AtmosphereStandard::set_aerosol(boost::shared_ptr<Aerosol>& new_aerosol, St
     invalidate_local_cache();
 }
 
-void AtmosphereStandard::reset_timer()
-{
-    RtAtmosphere::reset_timer();
-    Aerosol::timer.reset_elapsed();
-    Absorber::timer.reset_elapsed();
-}
-
 std::string AtmosphereStandard::timer_info() const
 {
     std::ostringstream os;

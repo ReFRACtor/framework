@@ -48,7 +48,6 @@ public:
   virtual boost::shared_ptr<OpticalProperties> optical_properties(double wn, int spec_index) const = 0;
   virtual blitz::Array<double, 3> intermediate_jacobian(double wn, int spec_index) const;
   %python_attribute_abstract(ground, boost::shared_ptr<Ground>)
-  virtual void reset_timer();
   std::string print_to_string() const;
   std::string print_parent() const;
   %python_attribute(subobject_list, std::vector<boost::shared_ptr<GenericObject> >);

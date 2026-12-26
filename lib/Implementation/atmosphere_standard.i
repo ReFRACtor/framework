@@ -111,7 +111,6 @@ public:
   virtual boost::shared_ptr<OpticalProperties> optical_properties(double wn, int spec_index) const;
   virtual blitz::Array<double, 3> intermediate_jacobian(double wn, int spec_index) const;
   %python_attribute_derived(ground, boost::shared_ptr<Ground>)
-  virtual void reset_timer();
   %python_attribute_derived(timer_info, std::string)
   %python_attribute2(pressure, pressure_ptr, boost::shared_ptr<Pressure>)
   %python_attribute2(absorber, absorber_ptr, boost::shared_ptr<Absorber>)
