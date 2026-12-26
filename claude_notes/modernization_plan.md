@@ -1672,7 +1672,8 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      fixtures are regenerated and rewrite byte for byte; progress log "2026-12-18: F1 before starting");
    * ~~T28, the backports to `maintain_1.12`~~ (**done 2026-12-25**, 119 rows, committed there and not pushed; progress
      log "2026-12-25: T28"; the rulings in `backport_t28_2026-12-19.md`);
-   * **The review of `maintain_1.12`** (the maintainer, 2026-12-25), before the branch is pushed or released: no other
+   * **The review of `maintain_1.12`** (**done 2026-12-25**: `claude_notes/review_1.12_2026_12/`, the results in the
+     progress log; the branch's head is `0c39f813`, not pushed) (the maintainer, 2026-12-25), before the branch is pushed or released: no other
      review here covers it. It doesn't block step 2b. (1) Three or four readers on Fable who wrote none of it, one
      area each, compare every 1.12 change since `87ebc1d9` with its 2.0 fix: pieces missed, conflicts resolved by
      hand, C++14 rewrites, results changed without a release note. They read only (no build), and report as review
