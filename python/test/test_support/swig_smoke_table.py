@@ -470,8 +470,8 @@ def documents_constructor_with_arguments(cls, name):
     """Whether the docstring of `cls` has a constructor with arguments. The
     copy constructor doesn't count: an abstract class may have one."""
     doc = (cls.__init__.__doc__ or "").replace("\n", " ")
-    copy = r"(?:const\s+)?(?:\w+::)*%s\s*(?:const\s*)?&+\s*\w*\s*\)" % name
-    return re.search(r"::%s\(\s*(?!%s)[^)\s]" % (name, copy), doc) is not None
+    copy = rf"(?:const\s+)?(?:\w+::)*{name}\s*(?:const\s*)?&+\s*\w*\s*\)"
+    return re.search(rf"::{name}\(\s*(?!{copy})[^)\s]", doc) is not None
 
 
 def _build(self, name):

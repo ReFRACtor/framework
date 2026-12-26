@@ -311,7 +311,7 @@
 1	python/test/swig_smoke_test.py: B017 Do not assert blind exception: `Exception`
 2	python/test/swig_smoke_test.py: BLE001 Do not catch blind exception: `Exception`
 1	python/test/swig_smoke_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-2	python/test/swig_smoke_test.py: UP031 Use format specifiers instead of percent format
+1	python/test/swig_smoke_test.py: UP031 Use format specifiers instead of percent format
 2	python/test/swig_vector_test.py: PLW1510 `subprocess.run` without explicit `check` argument
 1	python/test/swig_vector_test.py: RUF059 Unpacked variable `els` is never used
 2	python/test/swig_vector_test.py: RUF059 Unpacked variable `kind` is never used
@@ -341,7 +341,6 @@
 1	python/test/test_support/swig_smoke_table.py: S110 `try`-`except`-`pass` detected, consider logging the exception
 1	python/test/test_support/swig_smoke_table.py: S112 `try`-`except`-`continue` detected, consider logging the exception
 1	python/test/test_support/swig_smoke_table.py: SIM118 Use `key in dict` instead of `key in dict.keys()`
-1	python/test/test_support/swig_smoke_table.py: UP031 Use format specifiers instead of percent format
 1	python/test/test_support/test_support.py: F401 [*] `numpy` imported but unused
 1	python/test/test_support/test_support.py: F401 [*] `subprocess` imported but unused
 1	python/test/test_support/test_support.py: F401 [*] `sys` imported but unused
