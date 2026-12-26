@@ -1,6 +1,7 @@
 #include <boost/make_shared.hpp>
 
 #include "unit_test_support.h"
+#include "snapshot_test_support.h"
 #include "hdf_file.h"
 #include "fp_time.h"
 #include "example_level_1b_info.h"
@@ -142,6 +143,18 @@ BOOST_AUTO_TEST_CASE(print)
   os << l1b_info;
   BOOST_CHECK_EQUAL(os.str(), "ExampleLevel1bInfo");
   BOOST_CHECK_EQUAL(l1b_info.print_to_string(), "ExampleLevel1bInfo");
+}
+
+// Origin: plan FT9 step 4b
+BOOST_AUTO_TEST_CASE(level_1b_info_closest_obs)
+{
+  ExampleLevel1bInfo info(test_data_dir() + "in/common/l1b_example_data.h5");
+  // Level1bInfo::print is private (bug 78), it can't be called
+  boost::shared_ptr<Level1b> c =
+    info.Level1bInfo::closest_obs(Time::parse_time("2014-09-09T15:30:25.645049Z"), 0);
+  BOOST_REQUIRE(c);
+  REFRACTOR_CHECK_SNAPSHOT("closest_latitude", c->latitude(0).value);
+  REFRACTOR_CHECK_SNAPSHOT("closest_longitude", c->longitude(0).value);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -27,10 +27,6 @@ set(DIR_SOURCES
     chisq_convergence.cc
     cloud_3d_effect.cc
     connor_convergence.cc
-    connor_cost_function.cc
-    connor_error_analysis.cc
-    connor_iteration_log.cc
-    connor_solver.cc
     connor_solver_map.cc
     cost_minimizer_gsl.cc
     dispersion_fit.cc
@@ -62,16 +58,13 @@ set(DIR_SOURCES
     ils_instrument.cc
     ils_fast_apply.cc
     ils_table.cc
-    initial_guess_value.cc
     instrument_doppler.cc
     jennrich_sampson_nlls_problem.cc
     level_1b_average.cc
     level_1b_cache.cc
     level_1b_scale_radiance.cc
-    log_timing.cc
     max_a_posteriori_sqrt_constraint.cc
     max_a_posteriori_standard.cc
-    merra_aerosol.cc
     meyer_ml_problem.cc
     meyer_nlls_problem.cc
     model_measure_bard.cc
@@ -90,7 +83,6 @@ set(DIR_SOURCES
     optical_properties_wrt_input.cc
     optical_properties_wrt_rt.cc
     output_hdf.cc
-    output_hdf_iteration.cc
     pcloud_direct.cc
     planck.F90
     planck.cc
@@ -162,11 +154,7 @@ set(TEST_SOURCES
     chisq_convergence_test.cc
     cloud_3d_effect_test.cc
     connor_convergence_test.cc
-    connor_cost_function_test.cc
-    connor_error_analysis_test.cc
-    connor_iteration_log_test.cc
     connor_solver_map_test.cc
-    connor_solver_test.cc
     cost_minimizer_gsl_test.cc
     derivative_all_test.cc
     dispersion_fit_test.cc
@@ -195,15 +183,12 @@ set(TEST_SOURCES
     ils_instrument_test.cc
     ils_fast_apply_test.cc
     ils_table_test.cc
-    initial_guess_value_test.cc
     instrument_doppler_test.cc
     level_1b_average_test.cc
     level_1b_cache_test.cc
     level_1b_scale_radiance_test.cc
-    log_timing_test.cc
     max_a_posteriori_sqrt_constraint_test.cc
     max_a_posteriori_standard_test.cc
-    merra_aerosol_test.cc
     met_data_fixture.cc
     model_measure_bard_test.cc
     model_measure_meyer_test.cc
@@ -226,7 +211,6 @@ set(TEST_SOURCES
     nonuniform_spectrum_sampling_test.cc
     observation_level_1b_test.cc
     optical_properties_test.cc
-    output_hdf_iteration_test.cc
     output_hdf_test.cc
     pcloud_direct_test.cc
     planck_test.cc
@@ -246,7 +230,6 @@ set(TEST_SOURCES
     scale_cloud_direct_test.cc
     serialize_all_instances.cc
     serialize_all_instances_fixture.cc
-    serialize_all_instances_heritage.cc
     serialize_all_instances_implementation.cc
     serialize_all_instances_rt.cc
     serialize_all_instances_solver.cc
@@ -264,7 +247,6 @@ set(TEST_SOURCES
     solar_doppler_shift_distance_velocity_test.cc
     solar_doppler_shift_polynomial_test.cc
     solar_reference_spectrum_test.cc
-    solver_finished_fixture.cc
     solver_iteration_log_test.cc
     spectral_window_range_test.cc
     spectrally_resolved_noise_test.cc

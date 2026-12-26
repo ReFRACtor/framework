@@ -35,6 +35,8 @@
 # Then once, in the environment of the first NAME (left out with
 # --no-style; --style-only runs only these, with no build):
 #   format    not yet: no .clang-format (F1 step 4) or ruff format (F7)
+#   heritage  active code uses nothing of lib/Heritage or the Python heritage
+#             subpackage (script/check_heritage_includes.py)
 #   ruff      ruff check of every tracked python file outside thirdparty/,
 #             the programs without a .py suffix included, against
 #             script/check_all_baseline/ruff_findings.txt
@@ -279,6 +281,14 @@ done
 if [ "$style" = yes ] && [ -n "$first" ]; then
   name=$first
   placeholder "$name" format .clang-format "no .clang-format (F1 step 4); ruff format waits for F7"
+  t0=$(date +%s)
+  if res=$("$srcdir/script/check_heritage_includes.py" "$srcdir" 2>&1); then
+    add_summary "$name" heritage "$(($(date +%s) - t0))" "$res"
+  else
+    echo "$res"
+    add_summary "$name" heritage "$(($(date +%s) - t0))" "FAILED: active code uses heritage code (script/check_heritage_includes.py)"
+    status=1
+  fi
   # Every tracked python file outside thirdparty/, and the programs without
   # a .py suffix (geocal's lint missed 46 of them): tracked files whose
   # first line runs python.

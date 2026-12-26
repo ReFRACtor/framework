@@ -26,6 +26,7 @@ AREAS = [
     "lib/Support",
     "lib/Lua",
     "lib/Example",
+    "lib/Heritage",
 ]
 
 # The files made by the RT interface generator (plan section 6.6): LIDORT,

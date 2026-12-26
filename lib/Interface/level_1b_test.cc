@@ -1,11 +1,9 @@
 #include "level_1b.h"
-#include "level_1b_info.h"
 #include "level_1b_sample_coefficient.h"
 #include "meteorology.h"
 #include "log_interpolate.h"
 #include "spectral_window.h"
 #include "example_level_1b.h"
-#include "example_level_1b_info.h"
 #include "example_met_file.h"
 #include "fp_time.h"
 #include "serialize_all_instances.h"
@@ -68,18 +66,6 @@ BOOST_AUTO_TEST_CASE(level_1b_signal_and_print)
     fixture_find<ExampleLevel1b>(lamb, "ExampleLevel1b");
   BOOST_CHECK_EQUAL(base_print<Level1bSampleCoefficient>(*e),
                     "Level1bSampleCoefficient");
-}
-
-// Origin: plan FT9 step 4b
-BOOST_AUTO_TEST_CASE(level_1b_info)
-{
-  ExampleLevel1bInfo info(test_data_dir() + "in/common/l1b_example_data.h5");
-  // Level1bInfo::print is private (bug 78), it can't be called
-  boost::shared_ptr<Level1b> c =
-    info.Level1bInfo::closest_obs(Time::parse_time("2014-09-09T15:30:25.645049Z"), 0);
-  BOOST_REQUIRE(c);
-  REFRACTOR_CHECK_SNAPSHOT("closest_latitude", c->latitude(0).value);
-  REFRACTOR_CHECK_SNAPSHOT("closest_longitude", c->longitude(0).value);
 }
 
 // Origin: plan FT9 step 4b

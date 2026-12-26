@@ -1,0 +1,29 @@
+Code that framework's active code doesn't use, kept for history or
+compatibility. It is maintained like the rest: built, tested, wrapped.
+Active code never includes a header from here
+(script/check_heritage_includes.py checks it, in script/check_all.sh);
+lib/Lua is the exception, the Lua configuration builds the old solver.
+The Python part is python/refractor/framework/heritage.
+
+ConnorSolver, ConnorSolverState
+    The OCO Level 2 solver Brian Connor wrote. Kept for compatibility with
+    OCO and the Lua configuration; ConnorSolverMAP is the active version.
+CostFunction, ConnorCostFunction
+    The problem ConnorSolver solves.
+ConnorErrorAnalysis
+    ErrorAnalysis of a ConnorSolver.
+ConnorIterationLog, LogTiming, OutputHdfIteration
+    Observers of a ConnorSolver: log each iteration, log the time taken,
+    write each iteration to the output file.
+InitialGuess, InitialGuessBuilder, CompositeInitialGuess, InitialGuessValue
+    Initial guess, a priori and covariance put together from the parts of
+    the state vector, as the Lua configuration does. The Python
+    configuration uses plain arrays.
+L2FpConfiguration
+    Interface of a Level 2 configuration; the Lua one is the only one.
+MerraAerosol
+    Selects and builds the aerosols from a MERRA composite file. Only the
+    Lua configuration uses it.
+Level1bInfo, ExampleLevel1bInfo
+    Finds the Level 1b soundings nearest a time or place (Sebastian Val,
+    2019). Kept in case that work is taken up again.

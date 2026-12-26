@@ -1,3 +1,4 @@
+%include <std_vector.i>
 %include "fp_common.i"
 %{
 #include "level_1b.h"
@@ -10,6 +11,7 @@
 %import "spectral_range.i"
 %import "spectral_domain.i"
 %fp_shared_ptr(FullPhysics::Level1b);
+%template(vector_level1b) std::vector<boost::shared_ptr<FullPhysics::Level1b>>;
 
 namespace FullPhysics {
 
@@ -46,4 +48,4 @@ public:
 %fp_director_serialization(level_1b, Level1b)
 
 // List of things "import *" will include
-%python_export("Level1b");
+%python_export("Level1b", "vector_level1b");

@@ -10,13 +10,11 @@ set(DIR_SOURCES
     aerosol_property.cc
     aerosol_property_imp_base.cc
     altitude.cc
-    composite_initial_guess.cc
     convergence_check.cc
     cost_func.cc
     cost_func_diff.cc
     cost_func_diff_state.cc
     cost_func_state.cc
-    cost_function.cc
     cost_minimizer.cc
     forward_model.cc
     forward_model_spectral_grid.cc
@@ -29,13 +27,11 @@ set(DIR_SOURCES
     ils.cc
     ils_function.cc
     ils_imp_base.cc
-    initial_guess.cc
     instrument.cc
     instrument_correction.cc
     iterative_solver.cc
     iterative_solver_der.cc
     level_1b.cc
-    level_1b_info.cc
     level_1b_sample_coefficient.cc
     max_a_posteriori.cc
     max_likelihood.cc
@@ -82,7 +78,6 @@ set(DIR_SOURCES
 )
 
 set(TEST_SOURCES
-    composite_initial_guess_test.cc
     forward_model_spectral_grid_test.cc
     generic_state_test.cc
     absorber_test.cc
