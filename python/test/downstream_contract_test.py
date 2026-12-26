@@ -182,15 +182,6 @@ def test_module_level_names_exist(name):
     assert hasattr(rf, name)
 
 
-# Origin: plan FT6, DR34
-# muses: tests/unit/*: `from refractor.framework.test import check_config_loading, dummy_env_var`
-def test_refractor_framework_test_module():
-    import refractor.framework.test as t
-    from refractor.framework.test import check_config_loading, dummy_env_var
-    assert callable(check_config_loading)
-    assert t.dummy_env_var is dummy_env_var
-
-
 # Origin: plan FT6
 # muses: python/refractor/muses/refractor_retrieve.py:159 (`from refractor.framework import FpLogger, PythonFpLogger`)
 def test_logger_names_import_from_package():

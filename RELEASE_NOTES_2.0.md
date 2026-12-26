@@ -232,6 +232,7 @@ Nothing in framework or refractor-muses used these.
 * `refractor.framework.plot` (`plot_microwindows`, `plot_absorbers`, `plot_fm`), `safe_matplotlib_import`, `executor.testing` (`CaptureRadiance`, `ComparisonExecutor`) and the program `construct_config_diagram.py`. The package no longer needs matplotlib.
 * The program `write_optical_properties.py`, its template file and the environment variable `REFRACTOR_TEMPLATE_PATH`.
 * The old MUSES and GMAO support: `muses_osp`, `MusesSimConfig` and its subclasses, `GMAOFinder`, `GMAOReader`, `GMAOSupplier`, and the creators `PressureGridMUSES`, `TemperatureMUSES`, `SurfaceTemperatureMUSES`, `AbsorberVmrMUSES`, `CovarianceMUSES`, `PressureGMAO` and `TemperatureProfileGMAO`. Only refractor-muses' `omi/config` and its tests use any of it; they are to be removed with it.
+* `refractor.framework.test` (`check_config_loading`, `dummy_env_var`). Its one user is refractor-muses' test of `omi/config`.
 
 ## Changed results
 

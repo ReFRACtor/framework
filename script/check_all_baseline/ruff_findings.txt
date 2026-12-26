@@ -164,14 +164,6 @@
 4	python/refractor/framework/swig_shelve.py: S102 Use of `exec` detected
 3	python/refractor/framework/swig_shelve.py: SIM115 Use a context manager for opening files
 2	python/refractor/framework/swig_shelve.py: UP036 Version block is outdated for minimum Python version
-1	python/refractor/framework/test/__init__.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/test/__init__.py: S102 Use of `exec` detected
-1	python/refractor/framework/test/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
-1	python/refractor/framework/test/__init__.py: SIM201 Use `mname != "ipython"` instead of `not mname == "ipython"`
-1	python/refractor/framework/test/__init__.py: UP031 Use format specifiers instead of percent format
-1	python/refractor/framework/test/test_support.py: F841 Local variable `config_def` is assigned to but never used
-1	python/refractor/framework/test/test_support.py: F841 [*] Local variable `exc` is assigned to but never used
-1	python/refractor/framework/test/test_support.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/version_util.py: BLE001 Do not catch blind exception: `Exception`
 2	python/refractor/framework/version_util.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/version_util.py: PYI006 Use `<` or `>=` for `sys.version_info` comparisons
