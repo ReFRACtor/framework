@@ -18,7 +18,6 @@ set(DIR_SOURCES
     cost_func_state.cc
     cost_function.cc
     cost_minimizer.cc
-    dispersion.cc
     forward_model.cc
     forward_model_spectral_grid.cc
     gas_absorption.cc

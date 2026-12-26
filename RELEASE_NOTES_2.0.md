@@ -236,6 +236,7 @@ Nothing in framework or refractor-muses used these, unless noted.
 * The programs `l2_fp.py`, `l2_fp_fm_errors.py`, `offline_ils.py`, `compare_hdf`, `timing_summary` and `h5diff_git_wrap`. The package no longer needs scipy either.
 * `state_used` of `AbsorberVmr`, `GroundImpBase` and `ObservationSvImpBase` (it aborted, or wrote before an array, for an object not attached to a state vector). `state_vector_start_index` and `sub_vector_size` say which elements an object uses.
 * `RtAtmosphere.reset_timer`. `timer_info` stays; it counts from the start of the process.
+* The C++ alias `Dispersion` and `dispersion.h`. Use `SampleGrid`.
 
 ## Changed results
 
