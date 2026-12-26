@@ -222,7 +222,7 @@ from the plan's table when the bindings change.
 
 ### Removed
 
-Nothing in framework or refractor-muses used these.
+Nothing in framework or refractor-muses used these, unless noted.
 
 * C++ `RadiantDriver` and the RADIANT 2.8 Fortran (it was never in the Python interface). Use `LidortRt` or `VlidortRt`.
 * `HdfConstant`, a stub that read nothing from its file. Use `DefaultConstant`.
@@ -233,6 +233,7 @@ Nothing in framework or refractor-muses used these.
 * The program `write_optical_properties.py`, its template file and the environment variable `REFRACTOR_TEMPLATE_PATH`.
 * The old MUSES and GMAO support: `muses_osp`, `MusesSimConfig` and its subclasses, `GMAOFinder`, `GMAOReader`, `GMAOSupplier`, and the creators `PressureGridMUSES`, `TemperatureMUSES`, `SurfaceTemperatureMUSES`, `AbsorberVmrMUSES`, `CovarianceMUSES`, `PressureGMAO` and `TemperatureProfileGMAO`. Only refractor-muses' `omi/config` and its tests use any of it; they are to be removed with it.
 * `refractor.framework.test` (`check_config_loading`, `dummy_env_var`). Its one user is refractor-muses' test of `omi/config`.
+* The programs `l2_fp.py`, `l2_fp_fm_errors.py`, `offline_ils.py`, `compare_hdf`, `timing_summary` and `h5diff_git_wrap`. The package no longer needs scipy either.
 
 ## Changed results
 

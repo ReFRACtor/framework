@@ -27,7 +27,6 @@ setup(
         "jsonpickle",
         "netcdf4",
         "numpy",
-        "scipy",
     ],
     # What the tests import besides.
     extras_require={"test": ["filelock", "h5py", "pytest"]},
