@@ -8,7 +8,7 @@ from netCDF4 import Dataset
 
 from refractor.framework import StateMappingAtIndexes
 
-from .config import load_config_module, find_strategy_function
+from ..executor.config import load_config_module, find_strategy_function
 from .configuration_interface import ConfigurationInterface
 
 logger = logging.getLogger(__name__)

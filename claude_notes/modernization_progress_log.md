@@ -3094,3 +3094,18 @@ that read the solution (residual, the two covariances, averaging kernel, reduced
 snapshots moved with it unchanged. Only the constructor of the `MaxAPosteriori` side had been tested, so every value of
 it is now checked on a problem done by hand. Found on the way: `config_common.lua` called `ErrorAnalysis` with three
 arguments of four when a configuration has an `iter_solver`; fixed, not tested (no configuration here takes that branch).
+
+**(c) `lib/Heritage`.** The classes of the plan's list with their tests and `.i` files, `ConnorErrorAnalysis`,
+`SolverFinishedFixture` and the serialization entries; `ConnorConvergence` stays active (`ConnorSolverMAP` uses it).
+Nothing outside the plan's list had to move. The `vector_level1b` template went from `level_1b_info.i` to `level_1b.i` (`Level1bAverage`
+needs it). The check that
+active code uses nothing of it is `script/check_heritage_includes.py`, a row of `check_all.sh`; it was seen to fail on
+a planted `#include`, `%base_import` and Python import.
+
+**(d) `refractor.framework.heritage`.** The strategy executor, `configuration_interface`, `output/` and the
+`LegacyConnorSolver` creator; their tests are `python/test/heritage_*_test.py` (names and snapshots moved, contents
+unchanged). `heritage_test.py` checks the package doesn't import it. `rf.creator` and `rf.process_config` had been public only because
+the executor imported them; refractor-muses uses both, so `framework/__init__.py` imports them itself until step 14 (DR8).
+
+**Missed at step 2b:** Gperftools (question 45, item 5) is deleted now: `FindGperftools.cmake`, the find and the unused
+`Gperftools_FOUND` definitions. No environment had it, so no build changes.

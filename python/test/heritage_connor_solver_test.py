@@ -5,7 +5,6 @@
 import numpy as np
 import pytest
 import refractor.framework as rf
-
 from test_support import *
 from test_support.connor_support import connor_solver
 

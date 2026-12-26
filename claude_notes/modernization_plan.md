@@ -1825,7 +1825,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    that builds a forward model by hand beside the Lua one, with `/home/smyth/Local/framework/` written in. Nothing
    names it and it isn't installed (checked 2026-12-18; again on the day). With it go its two lines of the ruff
    baseline and its name in §16.6's row for `l2_aerosol_combined.h5`.
-2c. **The `Heritage` directories** (§0, 2026-12-07; after step 2b, before step 3 formats anything). `lib/Heritage/`
+2c. **DONE 2026-12-26** (progress log of that day). **The `Heritage` directories** (§0, 2026-12-07; after step 2b, before step 3 formats anything). `lib/Heritage/`
    with its `CMakeLists.txt` (sources and tests listed as in the other directories) and a `README` with one
    line per item: what it is, why it is kept. Python: `python/refractor/framework/heritage/`. **Before the
    move, size it**: five active headers include a Connor header today (`error_analysis.h`,

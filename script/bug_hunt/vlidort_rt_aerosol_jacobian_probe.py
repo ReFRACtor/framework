@@ -6,6 +6,7 @@
 # Run with the installed package: python vlidort_rt_aerosol_jacobian_probe.py [case ...]
 import os
 import sys
+
 import numpy as np
 import refractor.framework as rf
 

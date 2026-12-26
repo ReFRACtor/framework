@@ -17,7 +17,6 @@
 1	python/refractor/framework/director/__init__.py: SIM201 Use `mname != "ipython"` instead of `not mname == "ipython"`
 1	python/refractor/framework/director/__init__.py: UP031 Use format specifiers instead of percent format
 1	python/refractor/framework/director/oss_forward_model.py: B006 Do not use mutable data structures for argument defaults
-1	python/refractor/framework/director/oss_forward_model.py: F811 Redefinition of unused `__init__` from line 13: `__init__` redefined here
 1	python/refractor/framework/director/oss_forward_model.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/director/oss_forward_model_spectral_grid.py: F401 [*] `numpy` imported but unused
 1	python/refractor/framework/director/oss_forward_model_spectral_grid.py: I001 [*] Import block is un-sorted or un-formatted
@@ -31,15 +30,6 @@
 1	python/refractor/framework/executor/__init__.py: UP031 Use format specifiers instead of percent format
 1	python/refractor/framework/executor/config.py: I001 [*] Import block is un-sorted or un-formatted
 2	python/refractor/framework/executor/config.py: UP032 [*] Use f-string instead of `format` call
-1	python/refractor/framework/executor/configuration_interface.py: F401 [*] `.config.load_config_module` imported but unused
-1	python/refractor/framework/executor/configuration_interface.py: I001 [*] Import block is un-sorted or un-formatted
-7	python/refractor/framework/executor/configuration_interface.py: PIE790 [*] Unnecessary `pass` statement
-1	python/refractor/framework/executor/strategy_executor.py: F401 [*] `os` imported but unused
-1	python/refractor/framework/executor/strategy_executor.py: F401 [*] `sys` imported but unused
-1	python/refractor/framework/executor/strategy_executor.py: I001 [*] Import block is un-sorted or un-formatted
-5	python/refractor/framework/executor/strategy_executor.py: TRY002 Create your own exception
-1	python/refractor/framework/executor/strategy_executor.py: UP004 [*] Class `StrategyExecutor` inherits from `object`
-10	python/refractor/framework/executor/strategy_executor.py: UP032 [*] Use f-string instead of `format` call
 1	python/refractor/framework/factory/__init__.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/__init__.py: S102 Use of `exec` detected
 1	python/refractor/framework/factory/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
@@ -50,7 +40,6 @@
 1	python/refractor/framework/factory/creator/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
 1	python/refractor/framework/factory/creator/__init__.py: SIM201 Use `mname != "ipython"` instead of `not mname == "ipython"`
 1	python/refractor/framework/factory/creator/__init__.py: UP031 Use format specifiers instead of percent format
-1	python/refractor/framework/factory/creator/absorber.py: F841 Local variable `check_filenmae` is assigned to but never used
 1	python/refractor/framework/factory/creator/absorber.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/absorber.py: PIE794 Class field `reference_atm_file` is defined multiple times
 1	python/refractor/framework/factory/creator/absorber.py: UP004 [*] Class `ReferenceAtmFileMixin` inherits from `object`
@@ -64,7 +53,6 @@
 1	python/refractor/framework/factory/creator/atmosphere.py: F401 [*] `os` imported but unused
 1	python/refractor/framework/factory/creator/atmosphere.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/base.py: F401 [*] `..param.InstanceOf` imported but unused
-1	python/refractor/framework/factory/creator/base.py: F821 Undefined name `attr_name`
 1	python/refractor/framework/factory/creator/base.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/base.py: PIE790 [*] Unnecessary `pass` statement
 1	python/refractor/framework/factory/creator/base.py: SIM118 Use `key in dict` instead of `key in dict.keys()`
@@ -74,7 +62,6 @@
 1	python/refractor/framework/factory/creator/cloud.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/common.py: F401 [*] `..param` imported but unused
 1	python/refractor/framework/factory/creator/common.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/factory/creator/forward_model.py: F821 Undefined name `ParamError`
 1	python/refractor/framework/factory/creator/forward_model.py: F841 Local variable `absorber` is assigned to but never used
 1	python/refractor/framework/factory/creator/forward_model.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/forward_model.py: PERF402 Use `list` or `list.copy` to create a copy of a list
@@ -82,12 +69,9 @@
 1	python/refractor/framework/factory/creator/forward_model.py: UP004 [*] Class `PerChannelMixin` inherits from `object`
 3	python/refractor/framework/factory/creator/forward_model.py: UP031 Use format specifiers instead of percent format
 2	python/refractor/framework/factory/creator/forward_model.py: UP032 [*] Use f-string instead of `format` call
-2	python/refractor/framework/factory/creator/ground.py: F821 Undefined name `self`
 1	python/refractor/framework/factory/creator/ground.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/ground.py: UP004 [*] Class `BrdfIndexes` inherits from `object`
 4	python/refractor/framework/factory/creator/ground.py: UP032 [*] Use f-string instead of `format` call
-1	python/refractor/framework/factory/creator/instrument.py: F841 Local variable `band_name` is assigned to but never used
-1	python/refractor/framework/factory/creator/instrument.py: F841 Local variable `eof_obj` is assigned to but never used
 1	python/refractor/framework/factory/creator/instrument.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/instrument.py: PERF402 Use `list` or `list.copy` to create a copy of a list
 1	python/refractor/framework/factory/creator/l1b.py: I001 [*] Import block is un-sorted or un-formatted
@@ -105,7 +89,6 @@
 1	python/refractor/framework/factory/creator/retrieval.py: F541 [*] f-string without any placeholders
 1	python/refractor/framework/factory/creator/retrieval.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/retrieval.py: RUF012 Mutable default value for class attribute
-1	python/refractor/framework/factory/creator/retrieval.py: TRY002 Create your own exception
 5	python/refractor/framework/factory/creator/retrieval.py: UP031 Use format specifiers instead of percent format
 1	python/refractor/framework/factory/creator/retrieval.py: UP032 [*] Use f-string instead of `format` call
 1	python/refractor/framework/factory/creator/rt.py: F401 [*] `enum.Enum` imported but unused
@@ -117,7 +100,6 @@
 2	python/refractor/framework/factory/creator/solar_model.py: UP031 Use format specifiers instead of percent format
 1	python/refractor/framework/factory/creator/types.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/util.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/factory/creator/util.py: UP008 [*] Use `super()` instead of `super(__class__, self)`
 1	python/refractor/framework/factory/creator/util.py: UP031 Use format specifiers instead of percent format
 1	python/refractor/framework/factory/creator/value.py: F401 [*] `numpy` imported but unused
 1	python/refractor/framework/factory/creator/value.py: I001 [*] Import block is un-sorted or un-formatted
@@ -131,32 +113,41 @@
 1	python/refractor/framework/factory/process_config.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/generic_object_extend.py: C408 Unnecessary `list()` call (rewrite as a literal)
 1	python/refractor/framework/generic_object_extend.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/refractor/framework/heritage/configuration_interface.py: F401 [*] `..executor.config.load_config_module` imported but unused
+1	python/refractor/framework/heritage/configuration_interface.py: I001 [*] Import block is un-sorted or un-formatted
+7	python/refractor/framework/heritage/configuration_interface.py: PIE790 [*] Unnecessary `pass` statement
+1	python/refractor/framework/heritage/output/__init__.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/refractor/framework/heritage/output/__init__.py: S102 Use of `exec` detected
+1	python/refractor/framework/heritage/output/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
+1	python/refractor/framework/heritage/output/__init__.py: SIM201 Use `mname != "ipython"` instead of `not mname == "ipython"`
+1	python/refractor/framework/heritage/output/__init__.py: UP031 Use format specifiers instead of percent format
+1	python/refractor/framework/heritage/output/atmosphere.py: F401 [*] `numpy` imported but unused
+2	python/refractor/framework/heritage/output/atmosphere.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/refractor/framework/heritage/output/atmosphere.py: RUF059 Unpacked variable `exc_type` is never used
+1	python/refractor/framework/heritage/output/atmosphere.py: RUF059 Unpacked variable `exc_value` is never used
+1	python/refractor/framework/heritage/output/atmosphere.py: TRY201 Use `raise` without specifying exception name
+1	python/refractor/framework/heritage/output/base.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/refractor/framework/heritage/output/base.py: SIM201 Use `prefix[-1] != "/"` instead of `not prefix[-1] == "/"`
+1	python/refractor/framework/heritage/output/base.py: UP004 [*] Class `OutputBase` inherits from `object`
+4	python/refractor/framework/heritage/output/base.py: UP032 [*] Use f-string instead of `format` call
+1	python/refractor/framework/heritage/output/radiance.py: I001 [*] Import block is un-sorted or un-formatted
+2	python/refractor/framework/heritage/output/radiance.py: RUF012 Mutable default value for class attribute
+8	python/refractor/framework/heritage/output/radiance.py: UP032 [*] Use f-string instead of `format` call
+1	python/refractor/framework/heritage/output/solver.py: I001 [*] Import block is un-sorted or un-formatted
+4	python/refractor/framework/heritage/output/solver.py: UP032 [*] Use f-string instead of `format` call
+1	python/refractor/framework/heritage/output/state_vector.py: I001 [*] Import block is un-sorted or un-formatted
+4	python/refractor/framework/heritage/output/state_vector.py: UP032 [*] Use f-string instead of `format` call
+1	python/refractor/framework/heritage/strategy_executor.py: F401 [*] `os` imported but unused
+1	python/refractor/framework/heritage/strategy_executor.py: F401 [*] `sys` imported but unused
+1	python/refractor/framework/heritage/strategy_executor.py: I001 [*] Import block is un-sorted or un-formatted
+5	python/refractor/framework/heritage/strategy_executor.py: TRY002 Create your own exception
+1	python/refractor/framework/heritage/strategy_executor.py: UP004 [*] Class `StrategyExecutor` inherits from `object`
+10	python/refractor/framework/heritage/strategy_executor.py: UP032 [*] Use f-string instead of `format` call
 1	python/refractor/framework/input/__init__.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/input/__init__.py: S102 Use of `exec` detected
 1	python/refractor/framework/input/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
 1	python/refractor/framework/input/__init__.py: SIM201 Use `mname != "ipython"` instead of `not mname == "ipython"`
 1	python/refractor/framework/input/__init__.py: UP031 Use format specifiers instead of percent format
-1	python/refractor/framework/output/__init__.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/output/__init__.py: S102 Use of `exec` detected
-1	python/refractor/framework/output/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
-1	python/refractor/framework/output/__init__.py: SIM201 Use `mname != "ipython"` instead of `not mname == "ipython"`
-1	python/refractor/framework/output/__init__.py: UP031 Use format specifiers instead of percent format
-1	python/refractor/framework/output/atmosphere.py: F401 [*] `numpy` imported but unused
-2	python/refractor/framework/output/atmosphere.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/output/atmosphere.py: RUF059 Unpacked variable `exc_type` is never used
-1	python/refractor/framework/output/atmosphere.py: RUF059 Unpacked variable `exc_value` is never used
-1	python/refractor/framework/output/atmosphere.py: TRY201 Use `raise` without specifying exception name
-1	python/refractor/framework/output/base.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/output/base.py: SIM201 Use `prefix[-1] != "/"` instead of `not prefix[-1] == "/"`
-1	python/refractor/framework/output/base.py: UP004 [*] Class `OutputBase` inherits from `object`
-4	python/refractor/framework/output/base.py: UP032 [*] Use f-string instead of `format` call
-1	python/refractor/framework/output/radiance.py: I001 [*] Import block is un-sorted or un-formatted
-2	python/refractor/framework/output/radiance.py: RUF012 Mutable default value for class attribute
-8	python/refractor/framework/output/radiance.py: UP032 [*] Use f-string instead of `format` call
-1	python/refractor/framework/output/solver.py: I001 [*] Import block is un-sorted or un-formatted
-4	python/refractor/framework/output/solver.py: UP032 [*] Use f-string instead of `format` call
-1	python/refractor/framework/output/state_vector.py: I001 [*] Import block is un-sorted or un-formatted
-4	python/refractor/framework/output/state_vector.py: UP032 [*] Use f-string instead of `format` call
 2	python/refractor/framework/swig_shelve.py: F821 Undefined name `buffer`
 1	python/refractor/framework/swig_shelve.py: I001 [*] Import block is un-sorted or un-formatted
 2	python/refractor/framework/swig_shelve.py: PYI006 Use `<` or `>=` for `sys.version_info` comparisons
@@ -180,9 +171,8 @@
 1	python/test/absco_coeff_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/absco_hdf_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/absorber_absco_test.py: I001 [*] Import block is un-sorted or un-formatted
-2	python/test/atmosphere_standard_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/test/atmosphere_standard_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/compare_with_none_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	python/test/connor_solver_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/director_example_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/director_example_test.py: RUF012 Mutable default value for class attribute
 6	python/test/director_example_test.py: SIM115 Use a context manager for opening files
@@ -195,13 +185,6 @@
 1	python/test/downstream_contract_test.py: UP031 Use format specifiers instead of percent format
 1	python/test/exception_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/executor_config_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/executor_configuration_interface_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-2	python/test/executor_configuration_interface_test.py: I001 [*] Import block is un-sorted or un-formatted
-4	python/test/executor_retrieval_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-1	python/test/executor_retrieval_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/executor_retrieval_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	python/test/executor_retrieval_test.py: RUF015 Prefer `next(c for c in cfg.calls if c[0] == "sv.update_state")` over single element slice
-2	python/test/executor_retrieval_test.py: UP031 Use format specifiers instead of percent format
 6	python/test/factory_creator_absorber_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
 1	python/test/factory_creator_absorber_test.py: F841 Local variable `n` is assigned to but never used
 3	python/test/factory_creator_atmosphere_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
@@ -229,6 +212,15 @@
 1	python/test/hdf_file_test.py: F401 [*] `shutil` imported but unused
 1	python/test/hdf_file_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/hdf_file_test.py: SIM115 Use a context manager for opening files
+1	python/test/heritage_configuration_interface_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+2	python/test/heritage_configuration_interface_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/test/heritage_output_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/test/heritage_output_test.py: RUF012 Mutable default value for class attribute
+4	python/test/heritage_strategy_executor_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+1	python/test/heritage_strategy_executor_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/test/heritage_strategy_executor_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+1	python/test/heritage_strategy_executor_test.py: RUF015 Prefer `next(c for c in cfg.calls if c[0] == "sv.update_state")` over single element slice
+2	python/test/heritage_strategy_executor_test.py: UP031 Use format specifiers instead of percent format
 1	python/test/input_paths_test.py: PERF102 When using only the values of a dict use the `values()` method
 1	python/test/instrument_doppler_test.py: F841 Local variable `fm` is assigned to but never used
 1	python/test/instrument_doppler_test.py: I001 [*] Import block is un-sorted or un-formatted
@@ -248,8 +240,6 @@
 1	python/test/observer_test.py: PLW1510 `subprocess.run` without explicit `check` argument
 1	python/test/oss_forward_model_spectral_grid_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/oss_forward_model_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/output_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/output_test.py: RUF012 Mutable default value for class attribute
 4	python/test/pca_eigensolver_test.py: F841 Local variable `pca_solver` is assigned to but never used
 1	python/test/pca_eigensolver_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/pressure_sigma_test.py: I001 [*] Import block is un-sorted or un-formatted
@@ -303,7 +293,7 @@
 1	python/test/swig_cast_test.py: UP031 Use format specifiers instead of percent format
 2	python/test/swig_director_test.py: B018 Found useless expression. Either assign it to a variable or remove it.
 1	python/test/swig_director_test.py: BLE001 Do not catch blind exception: `BaseException`
-2	python/test/swig_director_test.py: ISC004 Unparenthesized implicit string concatenation in collection
+1	python/test/swig_director_test.py: ISC004 Unparenthesized implicit string concatenation in collection
 4	python/test/swig_director_test.py: RUF059 Unpacked variable `mp` is never used
 5	python/test/swig_director_test.py: RUF059 Unpacked variable `sv` is never used
 1	python/test/swig_interface_test.py: F401 [*] `os` imported but unused
@@ -359,17 +349,24 @@
 1	python/test/thermal_rt_test.py: RUF059 Unpacked variable `x0` is never used
 1	python/test/twostream_multi_view_test.py: B017 Do not assert blind exception: `Exception`
 1	python/test/twostream_multi_view_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/twostream_rt_test.py: F541 [*] f-string without any placeholders
 1	python/test/twostream_rt_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/version_util_test.py: I001 [*] Import block is un-sorted or un-formatted
 2	python/test/version_util_test.py: PLW1510 `subprocess.run` without explicit `check` argument
 1	python/test/version_util_test.py: UP031 Use format specifiers instead of percent format
 1	python/test/vlidort_multi_view_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/bug_hunt/absco_aer_memory_probe.py: SIM115 Use a context manager for opening files
+1	script/bug_hunt/fixture_load_memory_probe.py: SIM115 Use a context manager for opening files
+1	script/bug_hunt/fixture_reload_memory_probe.py: SIM115 Use a context manager for opening files
 1	script/bug_hunt/ground_piecewise_round_trip_probe.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/bug_hunt/pytest_rss_plugin.py: SIM115 Use a context manager for opening files
 2	script/bug_hunt/raman_sioris_temperature_probe.py: RUF015 Prefer `next(...)` over single element slice
+1	script/bug_hunt/smoke_ctx_memory_probe.py: SIM115 Use a context manager for opening files
 1	script/bug_hunt/thermal_rt_units_probe.py: I001 [*] Import block is un-sorted or un-formatted
 1	script/bug_hunt/value_type_probe.py: BLE001 Do not catch blind exception: `Exception`
 1	script/bug_hunt/value_type_probe.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/bug_hunt/vlidort_rt_aerosol_jacobian_probe.py: BLE001 Do not catch blind exception: `Exception`
+12	script/bug_hunt/vlidort_rt_aerosol_jacobian_probe.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+3	script/bug_hunt/vlidort_rt_aerosol_jacobian_probe.py: UP031 Use format specifiers instead of percent format
 2	script/coverage_summary.py: ISC004 Unparenthesized implicit string concatenation in collection
 1	script/coverage_summary.py: RUF059 Unpacked variable `srcdir` is never used
 1	script/list_creators.py: EXE001 Shebang is present but file is not executable
@@ -380,7 +377,7 @@
 1	script/merge_boost_junit.py: RUF100 [*] Unused `noqa` directive (non-enabled: `E402`)
 1	script/usercustomize.py: B018 Found useless expression. Either assign it to a variable or remove it.
 1	script/usercustomize.py: I001 [*] Import block is un-sorted or un-formatted
-1	script/watch_jobs.py: PLW1510 `subprocess.run` without explicit `check` argument
+2	script/watch_jobs.py: PLW1510 `subprocess.run` without explicit `check` argument
 2	script/watch_jobs.py: SIM115 Use a context manager for opening files
 1	setup.py: I001 [*] Import block is un-sorted or un-formatted
 1	support/utils/create_solar_tables.py: F401 [*] `sys` imported but unused
@@ -428,7 +425,6 @@
 1	test/unit/config/uv_atmosphere.py: I001 [*] Import block is un-sorted or un-formatted
 1	test/unit/config/uv_atmosphere.py: UP004 [*] Class `ProfileReader` inherits from `object`
 2	test/unit/config/uv_atmosphere.py: W605 [*] Invalid escape sequence: `\s`
-1	test/unit/serialization/serialize_config_fixtures.py: F401 [*] `sys` imported but unused
 1	test/unit/serialization/serialize_config_fixtures.py: F541 [*] f-string without any placeholders
 1	test/unit/serialization/serialize_config_fixtures.py: I001 [*] Import block is un-sorted or un-formatted
 4	test/unit/serialization/serialize_config_fixtures.py: LOG015 `info()` call on root logger

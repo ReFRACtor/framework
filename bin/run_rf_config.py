@@ -3,7 +3,7 @@
 import sys
 import logging
 
-from refractor.framework import StrategyExecutor
+from refractor.framework.heritage import StrategyExecutor
 
 def main():
 

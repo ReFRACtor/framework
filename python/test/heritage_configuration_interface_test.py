@@ -1,4 +1,4 @@
-# Tests of refractor.framework.executor.configuration_interface: the
+# Tests of refractor.framework.heritage.configuration_interface: the
 # interface's defaults, the choice of a configuration class or function, and
 # ConfigurationCreator's properties and output attachment. Plan FT9 step 5.
 from types import SimpleNamespace as NS
@@ -7,14 +7,14 @@ import numpy as np
 import pytest
 
 import refractor.framework as rf
-from refractor.framework import StrategyExecutor
-from refractor.framework.executor.configuration_interface import (
+from refractor.framework.heritage import LegacyConnorSolver, StrategyExecutor
+from refractor.framework.heritage.configuration_interface import (
     ConfigurationInterface, ConfigurationCreator)
 from netCDF4 import Dataset
 from refractor.framework.factory import creator
 
 from test_support import *
-from executor_retrieval_test import config_file, example_config_file
+from heritage_strategy_executor_test import config_file, example_config_file
 
 
 class Minimal(ConfigurationInterface):
@@ -68,7 +68,7 @@ def test_create_configuration_instance_class_and_function(tmp_path, monkeypatch)
     f = tmp_path / "class_config.py"
     f.write_text(
         "from refractor.framework.config import refractor_config\n"
-        "from refractor.framework.executor.configuration_interface import "
+        "from refractor.framework.heritage.configuration_interface import "
         "ConfigurationInterface\n"
         "@refractor_config\n"
         "class Config:\n"
@@ -80,7 +80,7 @@ def test_create_configuration_instance_class_and_function(tmp_path, monkeypatch)
 
     made = []
     monkeypatch.setattr(
-        "refractor.framework.executor.configuration_interface."
+        "refractor.framework.heritage.configuration_interface."
         "ConfigurationCreator",
         lambda func, **kw: made.append((func, kw)) or "creator")
     f2 = tmp_path / "func_config.py"
@@ -144,7 +144,7 @@ def test_configuration_creator_refuses_connor_solver():
     from test_support.creator_support import example_config
     d = example_config("lambertian")
     d["retrieval"]["solver"] = {
-        "creator": creator.retrieval.LegacyConnorSolver,
+        "creator": LegacyConnorSolver,
         "max_iteration": 7, "max_divergence": 2, "max_chisq": 1.4,
         "threshold": 2.0, "gamma_initial": 10.0}
     with pytest.raises(TypeError, match="ConnorSolverMAP"):
@@ -202,7 +202,7 @@ def test_configuration_creator_attach_output_branches(tmp_path):
     (True, False, None, 3)])
 def test_configuration_creator_attach_output_atmosphere_and_state_vector(
         tmp_path, solver, simulation, group, observers):
-    from output_test import fake_atmosphere, FakeStateVector
+    from heritage_output_test import fake_atmosphere, FakeStateVector
     s = FakeObservable() if solver else None
     c = creator_with(atmosphere=fake_atmosphere(None), solver=s,
                      state_vector=FakeStateVector())

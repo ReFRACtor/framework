@@ -20,8 +20,8 @@ for _i in _glob.glob(_os.path.dirname(__file__) + "/*.py"):
 from .config import *
 from .director import *
 from .executor import *
+from .factory import creator, process_config  # noqa: F401  (public names, used by refractor-muses)
 from .input import *
-from .output import *
         
 del _i
 del _re

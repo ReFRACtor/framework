@@ -5,13 +5,13 @@ from refractor.framework_swig.all import (SolverIterationLog, RtAtmosphere,
                                           ConnorSolver,
                                           StateVector, Level1b)
 
-from .config import load_config_module, find_config_function
+from ..executor.config import load_config_module, find_config_function
 from ..factory import creator, process_config
 
-from ..output.atmosphere import AtmosphereOutputRetrieval, AtmosphereOutputSimulation
-from ..output.radiance import ForwardModelRadianceOutput, ObservationRadianceOutput
-from ..output.solver import SolverIterationOutput
-from ..output.state_vector import StateVectorOutputRetrieval, StateVectorOutputSimulation
+from .output.atmosphere import AtmosphereOutputRetrieval, AtmosphereOutputSimulation
+from .output.radiance import ForwardModelRadianceOutput, ObservationRadianceOutput
+from .output.solver import SolverIterationOutput
+from .output.state_vector import StateVectorOutputRetrieval, StateVectorOutputSimulation
 
 
 class ConfigurationInterface(ABC):
@@ -120,19 +120,17 @@ class ConfigurationCreator(ConfigurationInterface):
         }
         config_def.update(captured_objects)
         config_def['order'] += list(captured_objects.keys())
-        # A ConnorSolver (made by creator.retrieval.LegacyConnorSolver) is
+        # A ConnorSolver (made by heritage.LegacyConnorSolver) is
         # not an IterativeSolver: it has no problem and can't take the
         # output observers, so the executor can't drive it. Watched for
-        # here, not refused by its creator, because other users of the
-        # creator need one (the configuration fixtures keep a ConnorSolver
-        # for ErrorAnalysis and the C++ fixture tests).
+        # here, not refused by its creator, which is there to make one.
         config_def['connor_solver'] = creator.util.ObjectCapture(ConnorSolver)
         config_def['order'].append('connor_solver')
         self.config_inst = process_config(config_def)
         if self.config_inst.connor_solver is not None:
             raise TypeError(
                 "ConfigurationCreator: the configuration's solver is a "
-                "ConnorSolver (creator.retrieval.LegacyConnorSolver), which "
+                "ConnorSolver (heritage.LegacyConnorSolver), which "
                 "the executor can't drive since it is not an "
                 "IterativeSolver. Use creator.retrieval.ConnorSolverMAP, "
                 "the Connor solver on the MAP problem, instead.")

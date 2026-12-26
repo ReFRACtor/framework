@@ -1,6 +1,6 @@
-# Tests of the netCDF output classes of refractor.framework.output, driven
+# Tests of the netCDF output classes of refractor.framework.heritage.output, driven
 # directly with small stand-in objects (the end-to-end retrieval's output
-# file is checked in executor_retrieval_test.py). Plan FT9 step 5.
+# file is checked in heritage_strategy_executor_test.py). Plan FT9 step 5.
 from types import SimpleNamespace as NS
 
 import numpy as np
@@ -8,13 +8,13 @@ import pytest
 from netCDF4 import Dataset, chartostring
 
 from test_support import *
-from refractor.framework.output.base import OutputBase
-from refractor.framework.output.atmosphere import (AtmosphereOutputSimulation,
+from refractor.framework.heritage.output.base import OutputBase
+from refractor.framework.heritage.output.atmosphere import (AtmosphereOutputSimulation,
                                                     AtmosphereOutputRetrieval)
-from refractor.framework.output.radiance import (ForwardModelRadianceOutput,
+from refractor.framework.heritage.output.radiance import (ForwardModelRadianceOutput,
                                                   ObservationRadianceOutput)
-from refractor.framework.output.solver import SolverIterationOutput
-from refractor.framework.output.state_vector import (
+from refractor.framework.heritage.output.solver import SolverIterationOutput
+from refractor.framework.heritage.output.state_vector import (
     StateVectorOutputRetrieval, StateVectorOutputSimulation)
 
 

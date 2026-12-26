@@ -64,9 +64,17 @@ from the plan's table when the bindings change.
   `except Exception` catches a configuration parameter error. Code that relied on it passing through an
   `except Exception` (none is known) must catch it first; a type stub that declares it a `BaseException`
   (refractor-muses' `param.pyi`) is still valid, only less exact.
+* **Code kept for history or compatibility moved to `Heritage`** (`lib/Heritage/README` lists it). In C++ and under
+  `rf.` nothing changes: the headers are installed where they were, and `rf.ConnorSolver` and the others keep their
+  names. In Python these moved to `refractor.framework.heritage`, which is not imported with the package:
+  `StrategyExecutor`, `ConfigurationInterface` and `ConfigurationCreator` (`from refractor.framework.heritage import
+  StrategyExecutor`; the modules are `heritage.strategy_executor` and `heritage.configuration_interface`), the output
+  classes (`refractor.framework.output` is `refractor.framework.heritage.output`), and the creator
+  `creator.retrieval.LegacyConnorSolver` (`heritage.LegacyConnorSolver`). `load_config_module` and the rest of
+  `executor/config.py` stay.
 * The executor's `ConfigurationCreator` (what `StrategyExecutor` and `run_rf_config.py` make from a configuration
   function) raises a `TypeError` naming `ConnorSolverMAP` when the configuration's solver is a `ConnorSolver`
-  (made by `creator.retrieval.LegacyConnorSolver`). Such a solver isn't an `IterativeSolver`, so it was never
+  (made by `LegacyConnorSolver`). Such a solver isn't an `IterativeSolver`, so it was never
   captured (`config.solver` was `None` and a retrieval stopped with "Solver object was not defined in
   configuration"). A configuration for the executor uses `creator.retrieval.ConnorSolverMAP` (the same Connor
   steps on the MAP problem, with one more parameter, `max_cost_function_calls`). The example configurations

@@ -8,8 +8,9 @@ from netCDF4 import Dataset, chartostring
 
 from test_support import *
 from test_support.creator_support import example_config
-from refractor.framework import StrategyExecutor, StateMappingAtIndexes
-from refractor.framework.executor.configuration_interface import \
+from refractor.framework import StateMappingAtIndexes
+from refractor.framework.heritage import StrategyExecutor
+from refractor.framework.heritage.configuration_interface import \
     ConfigurationCreator
 
 run_rf_config_py = os.path.join(os.path.dirname(__file__),
