@@ -155,6 +155,7 @@ DoubleWithUnit l1b_signal_no_indexes(const boost::shared_ptr<Level1b>& l1b, int 
 }
 
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(Level1b)
 .def("number_spectrometer", &Level1b::number_spectrometer)
 .def("latitude", &Level1b::latitude)
@@ -197,6 +198,7 @@ REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<Level1b> >,
 .def(luabind::constructor<>())
 .def("push_back", ((pbt1) &std::vector<boost::shared_ptr<Level1b> >::push_back))
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 // Azimuth is modified because the convention used by the OCO L1B file is to

@@ -723,6 +723,7 @@ typedef Array<bool, 3> ab3;
 typedef Array<int, 1> ai1;
 typedef Array<int, 2> ai2;
 typedef Array<int, 3> ai3;
+// clang-format off
 REGISTER_LUA_CLASS_NAME(ad1, Blitz_double_array_1d)
 .def(luabind::constructor<int>())
 .def("rows", &Array<double, 1>::rows)
@@ -1131,3 +1132,4 @@ REGISTER_LUA_CLASS_NAME(Range, Range)
  luabind::value("toEnd", (int) blitz::toEnd)
 ]
 REGISTER_LUA_END()
+// clang-format on

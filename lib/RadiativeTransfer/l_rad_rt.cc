@@ -77,12 +77,14 @@ l_rad_rt_create(const boost::shared_ptr<RadiativeTransfer>& Rt,
 				      Do_second_order);
 }
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(LRadRt, RadiativeTransfer)
 .scope
 [
     luabind::def("create", &l_rad_rt_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

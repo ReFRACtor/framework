@@ -20,9 +20,11 @@ FP_IMPLEMENT(SolarContinuumPolynomial);
 #ifdef HAVE_LUA
 #include "register_lua.h"
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(SolarContinuumPolynomial, SolarContinuumSpectrum)
 .def(luabind::constructor<ArrayWithUnit<double, 1>, bool>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

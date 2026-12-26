@@ -16,8 +16,10 @@ FP_IMPLEMENT(ForwardModelSpectralGrid);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(ForwardModelSpectralGrid)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

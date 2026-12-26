@@ -18,11 +18,13 @@ FP_IMPLEMENT(TemperatureLevelOffset);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(TemperatureLevelOffset, Temperature)
 .def(luabind::constructor<const boost::shared_ptr<Pressure>&,
                           const blitz::Array<double, 1>&,
                           double>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

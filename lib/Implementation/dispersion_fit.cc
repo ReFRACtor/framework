@@ -9,11 +9,13 @@ using namespace blitz;
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(DispersionFit)
 .def(luabind::constructor<const boost::shared_ptr<Level1bSampleCoefficient>&>())
 .def("fit", &DispersionFit::fit)
 .def("shift", &DispersionFit::shift)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 // Old hard coded values:

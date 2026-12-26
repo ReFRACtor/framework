@@ -27,6 +27,7 @@ void double_with_unit_unit_set(DoubleWithUnit& V, std::string& Unit_name)
   V.units = Unit(Unit_name);
 }
 
+// clang-format off
 REGISTER_LUA_CLASS(DoubleWithUnit)
 .def(luabind::constructor<double, const std::string&>())
 .def_readwrite("value", &DoubleWithUnit::value)
@@ -34,6 +35,7 @@ REGISTER_LUA_CLASS(DoubleWithUnit)
           &double_with_unit_unit_get,
           &double_with_unit_unit_set)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

@@ -19,6 +19,7 @@ FP_OBSERVER_SERIALIZE(AerosolProperty);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(AerosolProperty)
 REGISTER_LUA_END()
 
@@ -30,5 +31,6 @@ REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<AerosolProperty> >, Vector
 .def(luabind::constructor<>())
 .def("push_back", ((pbt1) &std::vector<boost::shared_ptr<AerosolProperty> >::push_back))
 REGISTER_LUA_END()
+// clang-format on
 
 #endif

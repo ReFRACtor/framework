@@ -19,11 +19,13 @@ FP_IMPLEMENT(NLLSMaxAPosteriori);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(NLLSMaxAPosteriori, CostFunc)
 .def(luabind::constructor< const boost::shared_ptr<MaxAPosteriori>& >())
 .def("parameters", (void( NLLSMaxAPosteriori::*)(const blitz::Array<double, 1>&))&NLLSMaxAPosteriori::parameters)
 .def("max_a_posteriori", &NLLSMaxAPosteriori::max_a_posteriori)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

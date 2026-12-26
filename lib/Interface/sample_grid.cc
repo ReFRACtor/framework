@@ -19,6 +19,7 @@ FP_OBSERVER_SERIALIZE(SampleGrid);
 #ifdef HAVE_LUA
 #include "register_lua.h"
 
+// clang-format off
 REGISTER_LUA_CLASS(SampleGrid)
 .def("sample_grid", &SampleGrid::sample_grid)
 .def("pixel_grid", &SampleGrid::pixel_grid)
@@ -32,6 +33,7 @@ REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<SampleGrid> >, VectorSampl
 .def(luabind::constructor<>())
 .def("push_back", ((pbt1) &std::vector<boost::shared_ptr<SampleGrid> >::push_back))
 REGISTER_LUA_END()
+// clang-format on
 
 #endif
 

@@ -19,6 +19,7 @@ FP_IMPLEMENT(RadianceScalingLinearFit);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(RadianceScalingLinearFit, InstrumentCorrection)
 .def(luabind::constructor<const SpectralRange&, 
                           const DoubleWithUnit&,
@@ -28,6 +29,7 @@ REGISTER_LUA_DERIVED_CLASS(RadianceScalingLinearFit, InstrumentCorrection)
                           const std::string&,
                           const bool>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 void RadianceScalingLinearFit::apply_correction

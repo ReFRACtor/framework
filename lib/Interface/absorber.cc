@@ -18,12 +18,14 @@ FP_OBSERVER_SERIALIZE(Absorber);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(Absorber)
 .def("gas_index", &Absorber::gas_index)
 .def("number_species", &Absorber::number_species)
 .def("gas_name", &Absorber::gas_name)
 .def("absorber_vmr", &Absorber::absorber_vmr)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

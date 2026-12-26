@@ -18,11 +18,13 @@ FP_IMPLEMENT(TemperatureMet);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(TemperatureMet, Temperature)
 .def(luabind::constructor<const boost::shared_ptr<Meteorology>&,
 			  const boost::shared_ptr<Pressure>&,
 			  double>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

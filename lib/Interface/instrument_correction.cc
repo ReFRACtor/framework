@@ -18,6 +18,7 @@ FP_OBSERVER_SERIALIZE(InstrumentCorrection);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(InstrumentCorrection)
 REGISTER_LUA_END()
 
@@ -36,4 +37,5 @@ REGISTER_LUA_CLASS_NAME(std::vector<std::vector<boost::shared_ptr<InstrumentCorr
 .def(luabind::constructor<>())
 .def("push_back", ((pbt2) &std::vector<std::vector<boost::shared_ptr<InstrumentCorrection> > >::push_back))
 REGISTER_LUA_END()
+// clang-format on
 #endif

@@ -6,12 +6,14 @@ using namespace blitz;
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(ErrorAnalysis)
 .def(luabind::constructor<const boost::shared_ptr<MaxAPosteriori>&,
      const boost::shared_ptr<RtAtmosphere>&,
      const boost::shared_ptr<ForwardModel>&,
      const boost::shared_ptr<Observation>&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

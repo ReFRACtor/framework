@@ -30,6 +30,7 @@ const blitz::Array<double, 1>& val)
 		      static_cast<int>(val(5)) == 1,
 		      static_cast<int>(val(6)) == 1));
 }
+// clang-format off
 REGISTER_LUA_CLASS(MerraAerosol)
 .def("aerosol", &MerraAerosol::aerosol)
 .def("initial_guess", &MerraAerosol::initial_guess)
@@ -40,6 +41,7 @@ REGISTER_LUA_CLASS(MerraAerosol)
  luabind::def("create", &merra_aerosol_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

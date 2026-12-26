@@ -37,6 +37,7 @@ boost::shared_ptr<SampleGrid> disp_poly_flagged_create(const blitz::Array<double
     return disp_poly;
 }
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(DispersionPolynomial, SampleGrid)
 .def(luabind::constructor<const blitz::Array<double, 1>&, 
                           const std::string&,
@@ -47,6 +48,7 @@ REGISTER_LUA_DERIVED_CLASS(DispersionPolynomial, SampleGrid)
  luabind::def("create", &disp_poly_flagged_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

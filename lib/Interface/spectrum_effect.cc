@@ -16,6 +16,7 @@ FP_OBSERVER_SERIALIZE(SpectrumEffect);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(SpectrumEffect)
 REGISTER_LUA_END()
 
@@ -45,5 +46,6 @@ REGISTER_LUA_CLASS_NAME(std::vector<std::vector<boost::shared_ptr<SpectrumEffect
 .def("push_back", ((pbt2) &std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >::push_back))
 .def("value", ((vvsevt) &std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >::operator[]))
 REGISTER_LUA_END()
+// clang-format on
 
 #endif

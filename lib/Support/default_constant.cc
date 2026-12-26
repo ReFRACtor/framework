@@ -17,7 +17,9 @@ FP_IMPLEMENT(DefaultConstant);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(DefaultConstant, Constant)
 .def(luabind::constructor<>())
 REGISTER_LUA_END()
+// clang-format on
 #endif

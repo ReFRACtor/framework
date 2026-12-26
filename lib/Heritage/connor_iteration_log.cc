@@ -9,10 +9,12 @@ void iter_log_add_as_observer(ConnorIterationLog& iter_log, ConnorSolver& solver
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(ConnorIterationLog)
 .def(luabind::constructor<const boost::shared_ptr<StateVector>&>())
 .def("add_as_observer", &iter_log_add_as_observer)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 void ConnorIterationLog::notify_update(const ConnorSolver& solver)

@@ -28,6 +28,7 @@ typedef const boost::shared_ptr<AerosolExtinction>& (AerosolOptical::*a1)(int) c
 
 typedef const boost::shared_ptr<AerosolProperty>& (AerosolOptical::*a2)(int) const;
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(AerosolOptical, Aerosol)
 .def(luabind::constructor<const std::vector<boost::shared_ptr<AerosolExtinction> >&,
      const std::vector<boost::shared_ptr<AerosolProperty> >&,
@@ -37,6 +38,7 @@ REGISTER_LUA_DERIVED_CLASS(AerosolOptical, Aerosol)
 .def("aerosol_extinction", ((a1) &AerosolOptical::aerosol_extinction))
 .def("aerosol_property", ((a2) &AerosolOptical::aerosol_property))
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

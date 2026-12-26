@@ -18,9 +18,11 @@ FP_IMPLEMENT(SampleGridSpectralDomain);
 #ifdef HAVE_LUA
 #include "register_lua.h"
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(SampleGridSpectralDomain, SampleGrid)
 .def(luabind::constructor<const SpectralDomain&, const std::string&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

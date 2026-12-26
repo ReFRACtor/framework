@@ -34,7 +34,8 @@
 #             them)
 # Then once, in the environment of the first NAME (left out with
 # --no-style; --style-only runs only these, with no build):
-#   format    not yet: no .clang-format (F1 step 4) or ruff format (F7)
+#   format    the C++ of lib/ and test/ is formatted (script/format.sh
+#             --check); ruff format of the python waits for F7
 #   rt-files  the RT interface files are the output of
 #             script/rt_interface_generation (script/check_rt_interface.sh)
 #   heritage  active code uses nothing of lib/Heritage or the Python heritage
@@ -282,7 +283,15 @@ done
 
 if [ "$style" = yes ] && [ -n "$first" ]; then
   name=$first
-  placeholder "$name" format .clang-format "no .clang-format (F1 step 4); ruff format waits for F7"
+  t0=$(date +%s)
+  if res=$(env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
+    pixi run --manifest-path "$area/pixi-env-$name" "$srcdir/script/format.sh" --check "$srcdir" 2>&1); then
+    add_summary "$name" format "$(($(date +%s) - t0))" "$(tail -n 1 <<< "$res")"
+  else
+    echo "$res"
+    add_summary "$name" format "$(($(date +%s) - t0))" "$(tail -n 1 <<< "$res")"
+    status=1
+  fi
   t0=$(date +%s)
   if res=$("$srcdir/script/check_heritage_includes.py" "$srcdir" 2>&1); then
     add_summary "$name" heritage "$(($(date +%s) - t0))" "$res"

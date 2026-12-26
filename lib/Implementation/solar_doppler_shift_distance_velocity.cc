@@ -16,9 +16,11 @@ void SolarDopplerShiftDistanceVelocity::serialize(Archive & ar,
 FP_IMPLEMENT(SolarDopplerShiftDistanceVelocity);
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(SolarDopplerShiftDistanceVelocity, SolarDopplerShift)
 .def(luabind::constructor<const DoubleWithUnit&, const DoubleWithUnit&,bool>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

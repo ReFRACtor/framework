@@ -26,6 +26,7 @@ boost::shared_ptr<CostFunc> create_nlls_problem_scaled
   return boost::shared_ptr<CostFunc>(new NLLSProblemScaled(S, p));
 }
 			   
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(NLLSProblemScaled, CostFunc)
 .def(luabind::constructor< const Array<double, 1>&, const boost::shared_ptr<NLLSProblem>& >())
 .def("parameters", (void( NLLSProblemScaled::*)(const blitz::Array<double, 1>&))&NLLSProblemScaled::parameters)
@@ -35,6 +36,7 @@ REGISTER_LUA_DERIVED_CLASS(NLLSProblemScaled, CostFunc)
  luabind::def("create", &create_nlls_problem_scaled)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

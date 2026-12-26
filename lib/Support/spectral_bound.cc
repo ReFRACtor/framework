@@ -15,11 +15,13 @@ FP_IMPLEMENT(SpectralBound);
 #ifdef HAVE_LUA
 #include "register_lua.h"
 typedef DoubleWithUnit (SpectralBound::*bfunc)(int) const;
+// clang-format off
 REGISTER_LUA_CLASS(SpectralBound)
 .def("number_spectrometer", &SpectralBound::number_spectrometer)
 .def("lower_bound", ((bfunc) &SpectralBound::lower_bound))
 .def("upper_bound", ((bfunc) &SpectralBound::upper_bound))
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

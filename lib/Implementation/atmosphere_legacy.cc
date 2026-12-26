@@ -17,6 +17,7 @@ using namespace blitz;
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(AtmosphereLegacy, RtAtmosphere)
 .def(luabind::constructor<const boost::shared_ptr<Absorber>&,
 	     const boost::shared_ptr<Pressure>&,
@@ -54,6 +55,7 @@ REGISTER_LUA_DERIVED_CLASS(AtmosphereLegacy, RtAtmosphere)
 .def("temperature", &AtmosphereLegacy::temperature_ptr)
 .def("ground", &AtmosphereLegacy::ground)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

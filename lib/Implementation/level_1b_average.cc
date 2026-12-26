@@ -15,9 +15,11 @@ FP_IMPLEMENT(Level1bAverage);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(Level1bAverage, Level1b)
 .def(luabind::constructor<const std::vector<boost::shared_ptr<Level1b> > &>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

@@ -33,6 +33,7 @@ typedef Array<double, 1> (Meteorology::*f_interp)(const Array<double, 1>&) const
 typedef Array<double, 1> (Meteorology::*f_vmr)(const std::string&) const;
 typedef Array<double, 1> (Meteorology::*f_vmr_interp)(const std::string&, const Array<double, 1>&) const;
 
+// clang-format off
 REGISTER_LUA_CLASS(Meteorology)
 .def("pressure_levels", &Meteorology::pressure_levels)
 .def("specific_humidity", ((f_val) &Meteorology::specific_humidity))
@@ -46,6 +47,7 @@ REGISTER_LUA_CLASS(Meteorology)
 .def("windspeed_u", &Meteorology::windspeed_u)
 .def("windspeed_v", &Meteorology::windspeed_v)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 Array<double, 1> Meteorology::specific_humidity(const Array<double, 1>& Pressure_level) const

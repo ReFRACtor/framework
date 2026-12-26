@@ -35,6 +35,7 @@ boost::shared_ptr<SpectrumEffect> instrument_doppler_create(const double Relativ
     return inst_doppl;
 }
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(InstrumentDoppler, SpectrumEffect)
 .def(luabind::constructor<const DoubleWithUnit&>())
 .def(luabind::constructor<const double, const std::string&>())
@@ -43,6 +44,7 @@ REGISTER_LUA_DERIVED_CLASS(InstrumentDoppler, SpectrumEffect)
  luabind::def("create", &instrument_doppler_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
  
 InstrumentDoppler::InstrumentDoppler(const DoubleWithUnit& Relative_velocity, boost::shared_ptr<StateMapping> Mapping)

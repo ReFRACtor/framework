@@ -17,10 +17,12 @@ FP_OBSERVER_SERIALIZE(Pressure);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(Pressure)
 .def("max_number_level", &Pressure::max_number_level)
 .def("pressure_grid", &Pressure::pressure_grid)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

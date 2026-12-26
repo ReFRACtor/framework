@@ -44,6 +44,7 @@ FP_IMPLEMENT(TwostreamRt);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(TwostreamRt, RadiativeTransfer)
 .def(luabind::constructor<const boost::shared_ptr<RtAtmosphere>&,
                           const boost::shared_ptr<StokesCoefficient>&,
@@ -57,6 +58,7 @@ REGISTER_LUA_DERIVED_CLASS(TwostreamRt, RadiativeTransfer)
                           const blitz::Array<double, 1>&,
                           bool>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 // For debugging purposes, it can be useful to dump out the input

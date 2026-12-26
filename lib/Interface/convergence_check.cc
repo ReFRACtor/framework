@@ -35,8 +35,10 @@ FP_IMPLEMENT(FitStatistic)
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(ConvergenceCheck)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

@@ -39,12 +39,14 @@ boost::shared_ptr<SolarDopplerShift> create_from_l1b(const Level1b& l1b, int spe
                                          do_doppler_shift));
 }
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(SolarDopplerShiftPolynomial, SolarDopplerShift)
 .scope
 [
  luabind::def("create_from_l1b", &create_from_l1b)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

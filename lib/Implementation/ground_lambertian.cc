@@ -23,11 +23,13 @@ FP_IMPLEMENT(GroundLambertian);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(GroundLambertian, Ground)
 .def(luabind::constructor<const blitz::Array<double, 2>&,
                           const ArrayWithUnit<double, 1>&,
                           const std::vector<std::string>&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

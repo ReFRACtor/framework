@@ -28,11 +28,13 @@ FP_IMPLEMENT(AltitudeHydrostatic);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(AltitudeHydrostatic, Altitude)
 .def(luabind::constructor<const boost::shared_ptr<Pressure>&,
      const boost::shared_ptr<Temperature>&,
      DoubleWithUnit, DoubleWithUnit>())
 REGISTER_LUA_END()
+// clang-format on
 
 #endif
 

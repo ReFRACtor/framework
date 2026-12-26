@@ -8,6 +8,7 @@ using namespace FullPhysics;
 using namespace FullPhysics;
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(LogImp)
 .enum_("log_level")
 [
@@ -27,6 +28,7 @@ REGISTER_LUA_CLASS(Logger)
  luabind::def("set_implementation", ((f1) &Logger::set_implementation))
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

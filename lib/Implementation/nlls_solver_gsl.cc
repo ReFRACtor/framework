@@ -32,12 +32,14 @@ boost::shared_ptr<IterativeSolver> nlls_solver_gsl_create(
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(NLLSSolverGSL, IterativeSolver)
 .scope
 [
  luabind::def("create", &nlls_solver_gsl_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

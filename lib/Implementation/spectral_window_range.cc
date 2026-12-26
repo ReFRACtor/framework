@@ -22,12 +22,14 @@ FP_IMPLEMENT(SpectralWindowRange);
 #include "register_lua.h"
 typedef void (SpectralWindowRange::*cfunc)(const std::vector<boost::shared_ptr<SampleGrid> >&);
 typedef const ArrayWithUnit<double, 3>& (SpectralWindowRange::*a1)(void) const;
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(SpectralWindowRange, SpectralWindow)
 .def(luabind::constructor<const ArrayWithUnit<double, 3>&>())
 .def(luabind::constructor<const ArrayWithUnit<double, 3>&, const Array<bool, 2>&>())
 .def("range_array", ((a1) &SpectralWindowRange::range_array))
 .def("dispersion", ((cfunc) &SpectralWindowRange::dispersion))
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

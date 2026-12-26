@@ -7,7 +7,7 @@
 # Runs script/rt_interface_generation on the Fortran of thirdparty/ into a
 # temporary directory and compares with the files in the tree. Exits with 1 if
 # any differ. --write puts the new files in the tree instead. Needs python with
-# fparser and jinja2 (env/linux has them): run it inside the environment.
+# fparser and jinja2, and clang-format (env/linux has them): run it inside the environment.
 #
 # These files are never edited: change the templates or the scripts, and run
 # this with --write (or `ninja rt_interface`).
@@ -48,6 +48,8 @@ done
 [ "$failed" = no ] || { echo "FAILED: the generator doesn't run"; exit 1; }
 # Needs the headers of all of them
 python "$gen/mark_overrides.py" "$out/new" || { echo "FAILED: mark_overrides.py"; exit 1; }
+# Formatted like the rest of framework (script/format.sh)
+clang-format -i "--style=file:$top/.clang-format" "$out"/new/*.h "$out"/new/*.cc || { echo "FAILED: clang-format"; exit 1; }
 
 n=0
 bad=0

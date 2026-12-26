@@ -21,9 +21,11 @@ FP_IMPLEMENT(ExampleLevel1b);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(ExampleLevel1b, Level1bSampleCoefficient)
 .def(luabind::constructor<const boost::shared_ptr<HdfFile>&, const std::string&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 ExampleLevel1b::ExampleLevel1b

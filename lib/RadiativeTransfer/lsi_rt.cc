@@ -40,12 +40,14 @@ lsi_rt_create(const boost::shared_ptr<RadiativeTransfer>& Rt_low,
   (new LsiRt(rt_lows, rt_highs, Config_file, Lsi_group));
 }
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(LsiRt, RadiativeTransfer)
 .scope
 [
  luabind::def("create", &lsi_rt_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 // Threshold for switching from log linear to linear interpolation.

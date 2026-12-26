@@ -20,9 +20,11 @@ FP_IMPLEMENT(MaxAPosteriori);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(MaxAPosteriori)
 .def("param_a_priori_uncertainty", &MaxAPosteriori::param_a_priori_uncertainty)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

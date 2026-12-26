@@ -23,6 +23,7 @@ FP_IMPLEMENT(StandardForwardModel);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(StandardForwardModel, ForwardModel)
 .def(luabind::constructor <
      const boost::shared_ptr<Instrument>&,
@@ -33,6 +34,7 @@ REGISTER_LUA_DERIVED_CLASS(StandardForwardModel, ForwardModel)
 .def("spectral_grid", (const boost::shared_ptr<ForwardModelSpectralGrid>& (StandardForwardModel::*)() const)&StandardForwardModel::spectral_grid)
 .def("spectral_grid", (void (StandardForwardModel::*)(const boost::shared_ptr<ForwardModelSpectralGrid>&))&StandardForwardModel::spectral_grid)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

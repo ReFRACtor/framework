@@ -53,6 +53,7 @@ typedef void(std::vector<std::string>::*pbt1)(const std::vector<std::string>::va
 typedef void(std::vector<double>::*pbt2)(const std::vector<double>::value_type&);
 typedef void(std::vector<int>::*pbt3)(const std::vector<int>::value_type&);
 
+// clang-format off
 REGISTER_LUA_CLASS_NAME(std::vector<std::string>, VectorString)
 .def(luabind::constructor<>())
 .def("size", &lua_vector_size<std::vector<std::string> >)
@@ -93,6 +94,7 @@ REGISTER_LUA_CLASS(Unit)
 .def("conversion_to_si", &Unit::conversion_to_si)
 .def("is_commensurate", &Unit::is_commensurate)
 REGISTER_LUA_END()
+// clang-format on
 
 //-----------------------------------------------------------------------
 /// Place all the classes that have registered with Lua into the given

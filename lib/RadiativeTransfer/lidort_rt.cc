@@ -53,6 +53,7 @@ FP_IMPLEMENT(LidortRt);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(LidortRt, RadiativeTransfer)
 .def(luabind::constructor<const boost::shared_ptr<RtAtmosphere>&,
                           const boost::shared_ptr<StokesCoefficient>&,
@@ -65,6 +66,7 @@ REGISTER_LUA_DERIVED_CLASS(LidortRt, RadiativeTransfer)
     luabind::value("maxmoments_input", Lidort_Pars::instance().maxmoments_input())
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

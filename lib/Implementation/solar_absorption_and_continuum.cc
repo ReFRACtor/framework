@@ -20,11 +20,13 @@ FP_IMPLEMENT(SolarAbsorptionAndContinuum);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(SolarAbsorptionAndContinuum, SpectrumEffect)
 .def(luabind::constructor<const boost::shared_ptr<SolarDopplerShift>&,
      const boost::shared_ptr<SolarAbsorptionSpectrum>&,
      const boost::shared_ptr<SolarContinuumSpectrum>&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

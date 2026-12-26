@@ -15,6 +15,7 @@ FP_OBSERVER_SERIALIZE(Altitude);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(Altitude)
 REGISTER_LUA_END()
 
@@ -32,6 +33,7 @@ REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<Altitude> >, VectorAltitud
 .def("size", &lua_vector_size<std::vector<boost::shared_ptr<Altitude> > >)
 .def("value", ((vt1) &std::vector<boost::shared_ptr<Altitude> >::operator[]))
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

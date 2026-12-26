@@ -33,12 +33,14 @@ boost::shared_ptr<IterativeSolver> connor_solver_map_create(
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(ConnorSolverMAP, IterativeSolver)
 .scope
 [
  luabind::def("create", &connor_solver_map_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

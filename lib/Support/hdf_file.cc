@@ -246,6 +246,7 @@ Array<double, 2> hdf_file_covariance3(const HdfFile& h,
                                                         Range::all());
 }
 
+// clang-format off
 REGISTER_LUA_CLASS(HdfFile)
 .def(luabind::constructor<std::string>())
 .def("read_string", &hdf_file_read_string)
@@ -278,6 +279,7 @@ REGISTER_LUA_CLASS(HdfFile)
 .def("covariance", &hdf_file_covariance3)
 .def("has_object", &HdfFile::has_object)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

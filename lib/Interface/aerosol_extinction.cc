@@ -19,6 +19,7 @@ FP_OBSERVER_SERIALIZE(AerosolExtinction);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(AerosolExtinction)
 REGISTER_LUA_END()
 
@@ -35,4 +36,5 @@ REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<AerosolExtinction> >, Vect
 .def("push_back", ((pbt1) &std::vector<boost::shared_ptr<AerosolExtinction> >::push_back))
 .def("value", ((vaevt) &std::vector<boost::shared_ptr<AerosolExtinction> >::operator[]))
 REGISTER_LUA_END()
+// clang-format on
 #endif

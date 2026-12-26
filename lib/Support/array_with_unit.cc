@@ -51,6 +51,7 @@ void array_with_unit_unit_set(A& V, std::string& Unit_name)
 typedef ArrayWithUnit<double, 1> awud1;
 typedef ArrayWithUnit<double, 2> awud2;
 typedef ArrayWithUnit<double, 3> awud3;
+// clang-format off
 REGISTER_LUA_CLASS_NAME(awud1, ArrayWithUnit_1d)
 .def(luabind::constructor<const blitz::Array<double, 1>&, 
 			  const std::string&>())
@@ -83,5 +84,6 @@ REGISTER_LUA_CLASS_NAME(awud3, ArrayWithUnit_3d)
 .def("__call", &awu_double_3d_read)
 .def("__tostring", &array_with_unit_tostring<awud3>)
 REGISTER_LUA_END()
+// clang-format on
 
 #endif

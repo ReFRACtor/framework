@@ -23,12 +23,14 @@ hres_wrapper_create(const boost::shared_ptr<RadiativeTransfer>& Rt)
   return boost::shared_ptr<RadiativeTransfer>
   (new HresWrapper(rt));
 }
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(HresWrapper, RadiativeTransfer)
 .scope
 [
  luabind::def("create", &hres_wrapper_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 // See base class for description

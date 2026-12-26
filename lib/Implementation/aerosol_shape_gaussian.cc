@@ -16,12 +16,14 @@ FP_IMPLEMENT(AerosolShapeGaussian);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(AerosolShapeGaussian, AerosolExtinction)
 .def(luabind::constructor<const boost::shared_ptr<Pressure>&,
      const blitz::Array<double, 1>&,
      const std::string&,
      const bool&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 // See base class for description

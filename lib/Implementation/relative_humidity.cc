@@ -16,11 +16,13 @@ FP_IMPLEMENT(RelativeHumidity);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(RelativeHumidity)
 .def(luabind::constructor<const boost::shared_ptr<Absorber>&, 
      const boost::shared_ptr<Temperature>&,
      const boost::shared_ptr<Pressure>&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

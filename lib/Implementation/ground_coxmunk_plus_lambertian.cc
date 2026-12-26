@@ -27,6 +27,7 @@ boost::shared_ptr<Ground> ground_cm_plus_lamb_output_create(boost::shared_ptr<Gr
 }
 
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(GroundCoxmunkPlusLambertian, Ground)
 .def(luabind::constructor<boost::shared_ptr<GroundCoxmunk>&, boost::shared_ptr<GroundLambertian>&>())
 .scope
@@ -34,6 +35,7 @@ REGISTER_LUA_DERIVED_CLASS(GroundCoxmunkPlusLambertian, Ground)
     luabind::def("create", &ground_cm_plus_lamb_output_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

@@ -77,6 +77,7 @@ vlidort_rt_create(const boost::shared_ptr<RtAtmosphere>& Atm,
                                        nstokes);
 }
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(VlidortRt, RadiativeTransfer)
 .def(luabind::constructor<const boost::shared_ptr<RtAtmosphere>&,
                           const boost::shared_ptr<StokesCoefficient>&,
@@ -93,6 +94,7 @@ REGISTER_LUA_DERIVED_CLASS(VlidortRt, RadiativeTransfer)
     luabind::value("maxmoments_input", VLidort_Pars::instance().maxmoments_input())
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

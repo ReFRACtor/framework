@@ -427,3 +427,13 @@ install(EXPORT RefractorTargets DESTINATION  "${INSTALL_CMAKE_DIR}")
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/bin/ DESTINATION bin
     USE_SOURCE_PERMISSIONS
     FILES_MATCHING PATTERN "*.py")
+
+# "ninja format" formats framework's C++ in the source tree, "ninja
+# format-check" fails if a file isn't formatted. They need the clang-format of
+# env/linux.
+add_custom_target(format
+  COMMAND ${PROJECT_SOURCE_DIR}/script/format.sh ${PROJECT_SOURCE_DIR}
+  VERBATIM USES_TERMINAL)
+add_custom_target(format-check
+  COMMAND ${PROJECT_SOURCE_DIR}/script/format.sh --check ${PROJECT_SOURCE_DIR}
+  VERBATIM USES_TERMINAL)

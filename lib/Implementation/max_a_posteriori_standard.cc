@@ -16,6 +16,7 @@ FP_IMPLEMENT(MaxAPosterioriStandard);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(MaxAPosterioriStandard, MaxAPosteriori)
 .def(luabind::constructor< const boost::shared_ptr<ForwardModel>&,
                            const boost::shared_ptr<Observation>&, 
@@ -23,6 +24,7 @@ REGISTER_LUA_DERIVED_CLASS(MaxAPosterioriStandard, MaxAPosteriori)
                            const Array<double, 1>,
                            const Array<double, 2> >())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

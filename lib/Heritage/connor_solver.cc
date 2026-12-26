@@ -62,6 +62,7 @@ FP_IMPLEMENT(ConnorSolverState);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(ConnorSolver)
 .def(luabind::constructor<const boost::shared_ptr<CostFunction>&,
                           const boost::shared_ptr<ConvergenceCheck>&,
@@ -70,6 +71,7 @@ REGISTER_LUA_CLASS(ConnorSolver)
                           const boost::shared_ptr<ConvergenceCheck>&,
                           double, std::string>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 // Note that we have the various equations here in Latex. This is

@@ -38,6 +38,7 @@ boost::shared_ptr<AbsorberVmr> absorber_vmr_level_create
   return abs_vmr;
 }
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(AbsorberVmrLevel, AbsorberVmr)
 .def(luabind::constructor<const boost::shared_ptr<Pressure>&,
      const blitz::Array<double, 1>&,
@@ -47,6 +48,7 @@ REGISTER_LUA_DERIVED_CLASS(AbsorberVmrLevel, AbsorberVmr)
  luabind::def("create", &absorber_vmr_level_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

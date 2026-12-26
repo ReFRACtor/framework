@@ -33,6 +33,7 @@ FP_IMPLEMENT(AbsorberAbsco);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(AbsorberAbsco, Absorber)
 .def(luabind::constructor<const std::vector<boost::shared_ptr<AbsorberVmr> >,
 			  const boost::shared_ptr<Pressure>&,	   
@@ -48,6 +49,7 @@ REGISTER_LUA_DERIVED_CLASS(AbsorberAbsco, Absorber)
                           const boost::shared_ptr<Constant>&,
 			  int>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //----------------------------------------------------------------

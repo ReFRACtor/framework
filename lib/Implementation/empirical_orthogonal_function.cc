@@ -34,6 +34,7 @@ const blitz::Array<double, 1>& Val)
      static_cast<int>(Val(3)),
      Band_name, Hdf_group, Val(4));
 }
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(EmpiricalOrthogonalFunction, InstrumentCorrection)
 .def(luabind::constructor<double, const SampleGrid&, const HdfFile&,
      int, int, int, const std::string&, const std::string&>())
@@ -44,6 +45,7 @@ REGISTER_LUA_DERIVED_CLASS(EmpiricalOrthogonalFunction, InstrumentCorrection)
  luabind::def("create", &eof_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

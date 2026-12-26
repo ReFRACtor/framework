@@ -17,6 +17,7 @@ FP_IMPLEMENT(PressureSigma);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(PressureSigma, Pressure)
 .def(luabind::constructor<const blitz::Array<double, 1>&,
                           const blitz::Array<double, 1>&,
@@ -24,6 +25,7 @@ REGISTER_LUA_DERIVED_CLASS(PressureSigma, Pressure)
 .def(luabind::constructor<const blitz::Array<double, 1>&,
                           double>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

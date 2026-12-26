@@ -19,10 +19,12 @@ FP_IMPLEMENT(BadSampleNoiseModel);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(BadSampleNoiseModel, NoiseModel)
 .def(luabind::constructor<const boost::shared_ptr<NoiseModel>&,const blitz::Array<double, 2>&, double>())
 .def(luabind::constructor<const boost::shared_ptr<NoiseModel>&,const blitz::Array<bool, 2>&, double>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

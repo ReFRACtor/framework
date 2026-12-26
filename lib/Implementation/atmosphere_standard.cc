@@ -46,6 +46,7 @@ FP_IMPLEMENT(AtmosphereStandard);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(AtmosphereStandard, RtAtmosphere)
 .def(luabind::constructor<const boost::shared_ptr<Absorber>&,
      const boost::shared_ptr<Pressure>&,
@@ -83,6 +84,7 @@ REGISTER_LUA_DERIVED_CLASS(AtmosphereStandard, RtAtmosphere)
 .def("temperature", &AtmosphereStandard::temperature_ptr)
 .def("ground", &AtmosphereStandard::ground)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

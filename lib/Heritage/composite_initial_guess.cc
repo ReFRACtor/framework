@@ -48,6 +48,7 @@ void composite_initial_guess_add_builder2(CompositeInitialGuess& Ig,
   Ig.add_builder(boost::dynamic_pointer_cast<CompositeInitialGuess>(V));
 }
 
+// clang-format off
 REGISTER_LUA_CLASS(InitialGuessBuilder)
 REGISTER_LUA_END()
 REGISTER_LUA_DERIVED_CLASS(CompositeInitialGuess, InitialGuess)
@@ -57,6 +58,7 @@ REGISTER_LUA_DERIVED_CLASS(CompositeInitialGuess, InitialGuess)
 .def("add_builder", &composite_initial_guess_add_builder2) 
 .def("number_element", &CompositeInitialGuess::number_element)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

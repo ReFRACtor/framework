@@ -17,10 +17,12 @@ FP_IMPLEMENT(SpectralRange);
 #ifdef HAVE_LUA
 #include "register_lua.h"
 typedef const blitz::Array<double, 1>& (SpectralRange::*ftype)() const;
+// clang-format off
 REGISTER_LUA_CLASS(SpectralRange)
 .def("data", (ftype) &SpectralRange::data)
 .def("units", &SpectralRange::units)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

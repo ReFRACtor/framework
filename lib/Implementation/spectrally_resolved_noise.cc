@@ -17,10 +17,12 @@ FP_IMPLEMENT(SpectrallyResolvedNoise);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(SpectrallyResolvedNoise, NoiseModel)
 .def(luabind::constructor<boost::shared_ptr<NoiseModel> &>())
 .def("set_noise_coefficients", &SpectrallyResolvedNoise::set_noise_coefficients)
 REGISTER_LUA_END()
+// clang-format on
 #endif
   
 //-----------------------------------------------------------------------

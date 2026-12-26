@@ -58,6 +58,7 @@ typedef luabind::object (LuaCallback::*f10)(const luabind::object&,
 					   const luabind::object&, 
 					   const luabind::object&, 
 					   const luabind::object&);
+// clang-format off
 REGISTER_LUA_CLASS(LuaCallback)
 .def("__call", (f0) &LuaCallback::__call)
 .def("__call", (f1) &LuaCallback::__call)
@@ -71,5 +72,6 @@ REGISTER_LUA_CLASS(LuaCallback)
 .def("__call", (f9) &LuaCallback::__call)
 .def("__call", (f10) &LuaCallback::__call)
 REGISTER_LUA_END()
+// clang-format on
 
 #endif

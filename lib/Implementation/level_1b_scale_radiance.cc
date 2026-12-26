@@ -16,9 +16,11 @@ FP_IMPLEMENT(Level1bScaleRadiance);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(Level1bScaleRadiance, Level1b)
 .def(luabind::constructor<const boost::shared_ptr<Level1b> &, const blitz::Array<double, 1>&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 SpectralRange Level1bScaleRadiance::radiance(int Spec_index) const

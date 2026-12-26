@@ -21,6 +21,7 @@ FP_IMPLEMENT(GasAbsorption);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(GasAbsorption)
 REGISTER_LUA_END()
 
@@ -32,4 +33,5 @@ REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<GasAbsorption> >, VectorGa
 .def(luabind::constructor<>())
 .def("push_back", ((pbt1) &std::vector<boost::shared_ptr<GasAbsorption> >::push_back))
 REGISTER_LUA_END()
+// clang-format on
 #endif

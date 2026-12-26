@@ -31,6 +31,7 @@ boost::shared_ptr<IterativeSolver> cost_minimizer_gsl_create(
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(CostMinimizerGSL, IterativeSolver)
 .def(luabind::constructor< const boost::shared_ptr<CostFunc>&, int, double, const Array<double,1>&, bool >())
 .def(luabind::constructor< const boost::shared_ptr<CostFunc>&, int, double, const Array<double,1>& >())
@@ -41,6 +42,7 @@ REGISTER_LUA_DERIVED_CLASS(CostMinimizerGSL, IterativeSolver)
  luabind::def("create", &cost_minimizer_gsl_create)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 

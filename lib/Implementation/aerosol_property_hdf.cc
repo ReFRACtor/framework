@@ -18,10 +18,12 @@ FP_IMPLEMENT(AerosolPropertyHdf);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(AerosolPropertyHdf, AerosolProperty)
 .def(luabind::constructor<const HdfFile&, const std::string&, 
      const boost::shared_ptr<Pressure>&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

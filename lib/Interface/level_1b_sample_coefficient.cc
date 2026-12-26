@@ -38,6 +38,7 @@ ArrayWithUnit<double, 2> level_1b_s_coeffs_with_unit(const Level1bSampleCoeffici
 
 
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(Level1bSampleCoefficient, Level1b)
 .def("spectral_coefficient", &level_1b_s_coeffs)
 .def("spectral_coefficient_with_unit", &Level1bSampleCoefficient::spectral_coefficient)
@@ -53,6 +54,7 @@ REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<Level1bSampleCoefficient> 
 .def(luabind::constructor<>())
 .def("push_back", ((pbt1) &std::vector<boost::shared_ptr<Level1bSampleCoefficient> >::push_back))
 REGISTER_LUA_END()
+// clang-format on
 
 #endif
 

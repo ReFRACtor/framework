@@ -28,6 +28,7 @@ std::string spec_domain_type_preference(const SpectralDomain& dom)
     return "UNKNOWN";
 }
 
+// clang-format off
 REGISTER_LUA_CLASS(SpectralDomain)
 .def("data", &SpectralDomain::data)
 .def("units", &SpectralDomain::units)
@@ -41,6 +42,7 @@ REGISTER_LUA_CLASS(SpectralDomain)
 .def(luabind::constructor<const Array<double, 1>&, const blitz::Array<int, 1>&, const Unit&>())
 .def(luabind::constructor<const ArrayWithUnit<double, 1>&, const blitz::Array<int, 1>&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

@@ -48,6 +48,7 @@ void initial_guess_value_apriori_cov_double_set(InitialGuessValue& ig,
   ig.apriori_covariance(v);
 }
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(InitialGuessValue, InitialGuessBuilder)
 .def(luabind::constructor<>())
 .property("apriori", 
@@ -74,6 +75,7 @@ REGISTER_LUA_DERIVED_CLASS(InitialGuessValue, InitialGuessBuilder)
 	  &initial_guess_value_apriori_cov_double_set)
 .def("number_element", &InitialGuessValue::number_element)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

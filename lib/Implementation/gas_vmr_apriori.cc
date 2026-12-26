@@ -8,6 +8,7 @@ using namespace blitz;
 #ifdef HAVE_LUA
 #include "register_lua.h"
 
+// clang-format off
 REGISTER_LUA_CLASS(GasVmrApriori)
 .def(luabind::constructor<const boost::shared_ptr<Meteorology>&,
                           const boost::shared_ptr<Level1b>&,
@@ -39,6 +40,7 @@ REGISTER_LUA_CLASS(GasVmrApriori)
 .def("apriori_vmr", (const blitz::Array<double, 1>(GasVmrApriori::*)(const Pressure&) const) &GasVmrApriori::apriori_vmr)
 .def("tropopause_pressure", &GasVmrApriori::tropopause_pressure)
 REGISTER_LUA_END()
+// clang-format on
 #endif
     
 // temp_avg_window is the number of points before and after the current temperature value

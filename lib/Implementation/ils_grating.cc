@@ -19,10 +19,12 @@ FP_IMPLEMENT(IlsGrating);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(IlsGrating, Ils)
 .def(luabind::constructor<const boost::shared_ptr<SampleGrid>&, const boost::shared_ptr<IlsFunction>&>())
 .def(luabind::constructor<const boost::shared_ptr<SampleGrid>&, const boost::shared_ptr<IlsFunction>&, DoubleWithUnit&>())
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 IlsGrating::IlsGrating(const boost::shared_ptr<SampleGrid>& Sample_grid,

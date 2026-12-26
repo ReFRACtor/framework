@@ -14,9 +14,11 @@ FP_IMPLEMENT(SolarModel);
 #ifdef HAVE_LUA
 #include "register_lua.h"
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(SolarModel, SpectrumEffect)
 .def("solar_spectrum", &SolarModel::solar_spectrum)
 REGISTER_LUA_END()
+// clang-format on
 
 #endif
 

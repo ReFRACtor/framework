@@ -23,11 +23,13 @@ FP_IMPLEMENT(SpectralWindow);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+// clang-format off
 REGISTER_LUA_CLASS(SpectralWindow)
 .def("number_spectrometer", &SpectralWindow::number_spectrometer)
 .def("spectral_bound", &SpectralWindow::spectral_bound)
 .def("grid_indexes", &SpectralWindow::grid_indexes)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------

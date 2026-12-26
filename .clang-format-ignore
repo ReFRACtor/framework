@@ -1,0 +1,6 @@
+# Never formatted: third party code, generated bindings, and copies of
+# upstream code or of the shared rules, kept diffable against their source
+thirdparty/**
+bindings/**
+swig_rules/**
+lib/Support/boost/**

@@ -99,6 +99,7 @@ double exact_brdf_value_simple_soil(const blitz::Array<double, 1>& params, doubl
     return exact_brdf_value_soil_f(params.dataFirst(), &sza, &vza, &azm);
 }
 
+// clang-format off
 REGISTER_LUA_DERIVED_CLASS(GroundBrdfVeg, Ground)
 .def(luabind::constructor<const blitz::Array<double, 2>&, const ArrayWithUnit<double, 1>&, const std::vector<std::string>&>())
 .scope
@@ -130,6 +131,7 @@ REGISTER_LUA_DERIVED_CLASS(GroundBrdfSoil, Ground)
     luabind::def("kernel_value", &exact_brdf_value_simple_soil)
 ]
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 /****************************************************************//**

@@ -117,6 +117,7 @@ int state_vector_observer_claimed_size(StateVector& Sv)
 
 typedef void (StateVector::*us1)(const blitz::Array<double, 1>&);
 typedef void (StateVector::*us2)(const blitz::Array<double, 1>&, const blitz::Array<double, 2>&);
+// clang-format off
 REGISTER_LUA_CLASS(StateVector)
 .def(luabind::constructor<>())
 .def("add_observer", &state_vector_add_observer_instrument)
@@ -139,6 +140,7 @@ REGISTER_LUA_CLASS(StateVector)
 .def("state_covariance", &StateVector::state_covariance)
 .def("observer_claimed_size", &state_vector_observer_claimed_size)
 REGISTER_LUA_END()
+// clang-format on
 #endif
 
 //-----------------------------------------------------------------------
