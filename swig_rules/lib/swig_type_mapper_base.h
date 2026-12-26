@@ -37,7 +37,7 @@ public:
   /// Constructor
   //-----------------------------------------------------------------------
 
-  type_index(std::type_info const& id) : id(&id) {}
+  type_index(std::type_info const& Id) : id(&Id) {}
 
   //-----------------------------------------------------------------------
   /// Comparison operator
