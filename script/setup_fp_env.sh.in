@@ -2,7 +2,6 @@ export REFRACTOR_INSTALL_PATH=@CMAKE_INSTALL_PREFIX@
 
 refr_etc_path=$REFRACTOR_INSTALL_PATH/etc/refractor
 export REFRACTOR_INPUT_PATH=$refr_etc_path/input
-export REFRACTOR_TEMPLATE_PATH=$refr_etc_path/template
 
 export abscodir=@ABSCO_DIR@
 # Empty unless built with REFRACTOR_OSS (the OSS tests read it)

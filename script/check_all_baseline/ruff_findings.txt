@@ -1,7 +1,4 @@
 1	bin/run_rf_config.py: I001 [*] Import block is un-sorted or un-formatted
-1	bin/write_optical_properties.py: F811 [*] Redefinition of unused `logging` from line 5: `logging` redefined here
-1	bin/write_optical_properties.py: I001 [*] Import block is un-sorted or un-formatted
-1	bin/write_optical_properties.py: LOG002 Use `__name__` with `logging.getLogger()`
 1	bindings/python/setup.py: I001 [*] Import block is un-sorted or un-formatted
 1	bindings/python/setup.py: S102 Use of `exec` detected
 2	python/refractor/framework/__init__.py: I001 [*] Import block is un-sorted or un-formatted
