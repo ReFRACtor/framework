@@ -3185,3 +3185,15 @@ library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583
 * **Done**: an incremental build of all of framework's files (904 steps over three builds) has no warning in framework's own code; the
   three `-Woverloaded-virtual` notes left are in SWIG's director code. 288 of 288 C++ suites, Python 2610 passed, 11
   skipped, 109 xfailed, no names lost. The warnings baselines are refreshed with step 4's build, which compiles everything.
+
+## 2026-12-26: F1 step 4, clang-format
+
+* The skeleton's `.clang-format` unchanged; `.clang-format-ignore` for `thirdparty/`, `bindings/`, `swig_rules/` (the
+  shared rules' copy) and `lib/Support/boost/`. 918 of 937 files changed (72,000 lines), under a second to run.
+* Checked that it is layout only: white space removed, every file is as before, except that clang-format sorts
+  adjacent `using` declarations (two tests). `git diff --stat -- thirdparty` empty.
+* The Lua registrations (145 files, one group each) are inside `// clang-format off`: formatted, `REGISTER_LUA_END()`
+  ended up behind the last `]` and the next class was indented under it.
+* `script/format.sh [--check]`, `ninja format`, `ninja format-check`, a real `format` row in `check_all.sh`; the RT
+  interface generator formats its output, so `rt-files` still compares byte for byte.
+* `.git-blame-ignore-revs` names the formatting commit (`git config blame.ignoreRevsFile .git-blame-ignore-revs`).
