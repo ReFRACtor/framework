@@ -32,7 +32,6 @@ public:
                                          const std::vector<int>& pixel_list) const;
     virtual SpectralDomain pixel_grid() const;
     virtual DoubleWithUnit high_res_extension() const;
-    virtual void high_res_extension(const DoubleWithUnit& extension);
     virtual boost::shared_ptr<Ils> clone() const;
     %pickle_serialization();
 };

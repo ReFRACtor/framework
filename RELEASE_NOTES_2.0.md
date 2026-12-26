@@ -238,6 +238,7 @@ Nothing in framework or refractor-muses used these, unless noted.
 * `RtAtmosphere.reset_timer`. `timer_info` stays; it counts from the start of the process.
 * The C++ alias `Dispersion` and `dispersion.h`. Use `SampleGrid`.
 * `ForwardModel.spectral_domain_type_preference`. Every `SpectralDomain` has `type_preference`. A band with no sample in the spectral window now gives an empty domain in the unit of the instrument (it was cm^-1 whatever the instrument used).
+* The setters `Ils.high_res_extension(extension)` and `Instrument.high_res_extension(i, extension)`; the getters stay. `IdentityIls` takes the unit of its (zero) extension as a second argument: `IdentityIls(sample_grid, Unit("cm^-1"))`, nm by default. The other `Ils` classes take the extension in their constructor.
 
 ## Changed results
 

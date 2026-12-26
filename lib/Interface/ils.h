@@ -86,11 +86,6 @@ public:
 
   virtual DoubleWithUnit high_res_extension() const = 0;
 
-//-----------------------------------------------------------------------
-/// Set the high resolution extension amount
-//-----------------------------------------------------------------------
-
-  virtual void high_res_extension(const DoubleWithUnit& extension) = 0;
   virtual void print(std::ostream& Os) const
   { Os << "Ils";}
 private:

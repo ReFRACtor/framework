@@ -153,17 +153,12 @@ BOOST_AUTO_TEST_CASE(basic_static_test)
 }
 
 // Origin: plan FT9 step 4c
-BOOST_AUTO_TEST_CASE(extension_setter_notify_and_corrections)
+BOOST_AUTO_TEST_CASE(extension_notify_and_corrections)
 {
   boost::shared_ptr<IlsInstrument> inst =
     boost::dynamic_pointer_cast<IlsInstrument>(config_instrument);
   BOOST_REQUIRE(inst);
   DoubleWithUnit ext = inst->high_res_extension(0);
-  DoubleWithUnit ext_new(ext.value * 2, ext.units);
-  inst->high_res_extension(0, ext_new);
-  BOOST_CHECK_CLOSE(inst->high_res_extension(0).value, ext_new.value, 1e-10);
-  inst->high_res_extension(0, ext);
-  BOOST_CHECK_CLOSE(inst->high_res_extension(0).value, ext.value, 1e-10);
   REFRACTOR_CHECK_SNAPSHOT("high_res_extension_0", ext.value);
   // The corrections of each spectrometer, and the notification when an
   // Ils or a correction changes

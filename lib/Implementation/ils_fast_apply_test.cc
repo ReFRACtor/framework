@@ -162,8 +162,6 @@ BOOST_AUTO_TEST_CASE(direct_convolution)
   BOOST_CHECK_EQUAL(ils->hdf_band_name(), "b1");
   BOOST_CHECK_MATRIX_CLOSE(ils->pixel_grid().data(), c.grid->pixel_grid().data());
   BOOST_CHECK_CLOSE(ils->high_res_extension().value, 0.3, 1e-12);
-  ils->high_res_extension(DoubleWithUnit(0.5, units::nm));
-  BOOST_CHECK_CLOSE(ils->high_res_extension().value, 0.5, 1e-12);
   boost::shared_ptr<Ils> cl = ils->clone();
   BOOST_CHECK_MATRIX_CLOSE_TOL(cl->apply_ils(wn, c.rad, plist), expect, 1e-12);
   BOOST_CHECK(ils->print_to_string().find("IlsFastApply") == 0);

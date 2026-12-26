@@ -119,7 +119,7 @@ quick_cost_function(ConfigurationFixture& F)
                 0, 0;
   auto swin = boost::make_shared<SpectralWindowRange>(swind);
   DoubleWithUnit ext(6e-5, units::micron);
-  F.config_instrument->high_res_extension(0, ext);
+  F.config_instrument = F.instrument_with_extension(0, ext);
   auto cfm = boost::dynamic_pointer_cast<StandardForwardModel>
     (F.config_forward_model);
   BOOST_REQUIRE(cfm);

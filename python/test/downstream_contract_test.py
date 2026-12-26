@@ -1500,18 +1500,19 @@ def test_class_level_enum_constants_compare_with_int():
     assert inc[0] < inc[-1]
 
 
-# Origin: plan FT6, DR4 (the setter goes: IdentityIls takes the extension's units in its constructor, F1 step 2b)
+# Origin: plan FT6, DR4 (the setter went: IdentityIls takes the extension's units in its constructor)
 # muses: tests/refwrapper_lite/simulation.py:396 (`ils.high_res_extension(rf.DoubleWithUnit(0, grid_units))`)
-def test_ils_setter_high_res_extension_on_identity_ils():
+def test_identity_ils_extension_units():
     sg = rf.SampleGridSpectralDomain(rf.SpectralDomain(np.arange(1.0, 5.0), rf.Unit("nm")), "BAND1")
-    ils = rf.IdentityIls(sg)
-    before = ils.high_res_extension()                 # the getter is the overload without arguments
-    assert before.value == 0.0
-    assert before.units.name == "nm"                  # "By default this sets units in nm"
-    ils.high_res_extension(rf.DoubleWithUnit(0, "cm^-1"))
-    after = ils.high_res_extension()
-    assert after.value == 0.0
-    assert after.units.name == "cm^-1"
+    ext = rf.IdentityIls(sg).high_res_extension()
+    assert ext.value == 0.0
+    assert ext.units.name == "nm"
+    ils = rf.IdentityIls(sg, rf.Unit("cm^-1"))
+    ext = ils.high_res_extension()
+    assert ext.value == 0.0
+    assert ext.units.name == "cm^-1"
+    with pytest.raises(TypeError):
+        ils.high_res_extension(rf.DoubleWithUnit(0, "nm"))
     inst = rf.IlsInstrument([ils])
     assert inst.number_spectrometer() == 1
 

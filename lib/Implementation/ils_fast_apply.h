@@ -111,9 +111,6 @@ public:
     virtual DoubleWithUnit high_res_extension() const
     {return high_res_extension_;}
   
-    virtual void high_res_extension(const DoubleWithUnit& half_width) 
-    { high_res_extension_ = half_width; }
-  
     virtual boost::shared_ptr<Ils> clone() const;
   
 private:

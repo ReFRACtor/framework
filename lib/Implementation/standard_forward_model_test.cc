@@ -260,7 +260,7 @@ quick_lsi_forward_model(LidortLowHighLambertianFixture& F)
     0, 0;
   boost::shared_ptr<SpectralWindow> swin(new SpectralWindowRange(swind));
   DoubleWithUnit ext(6e-5, units::micron);
-  F.config_instrument->high_res_extension(0, ext);
+  F.config_instrument = F.instrument_with_extension(0, ext);
   HdfFile cfg(F.test_data_dir() + "lua/example_static_input.h5");
   boost::shared_ptr<RadiativeTransfer> rt(new LsiRt(F.low_rt, F.high_rt, cfg));
   ptime t(date(2006, 9, 14), time_duration(12, 27, 22, 1000));

@@ -10,6 +10,7 @@
 %import "spectral_domain.i"
 %import "double_with_unit.i"
 %import "state_vector.i"
+%import "unit.i"
 
 %base_import(ils)
 %base_import(observer)
@@ -39,7 +40,6 @@ public:
   virtual std::string hdf_band_name() const;
   virtual SpectralDomain pixel_grid() const;
   virtual DoubleWithUnit high_res_extension() const;
-  virtual void high_res_extension(const DoubleWithUnit& extension);
   boost::shared_ptr<SampleGrid> sample_grid() const;
   virtual boost::shared_ptr<Ils> clone() const = 0;
   virtual std::string desc() const;
@@ -52,7 +52,8 @@ protected:
 
 class IdentityIls: public IlsImpBase {
 public:
-  IdentityIls(const boost::shared_ptr<SampleGrid>& Sample_grid);
+  IdentityIls(const boost::shared_ptr<SampleGrid>& Sample_grid,
+              const Unit& Extension_unit = FullPhysics::units::nm);
   virtual blitz::Array<double, 1> apply_ils
     (const blitz::Array<double, 1>& High_resolution_wave_number,
      const blitz::Array<double, 1>& High_resolution_radiance,

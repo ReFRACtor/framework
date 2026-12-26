@@ -45,9 +45,11 @@ BOOST_AUTO_TEST_CASE(ils_imp_base)
   BOOST_CHECK_EQUAL(ils.band_name(), "");
   BOOST_CHECK_EQUAL(ils.hdf_band_name(), "");
   BOOST_CHECK_CLOSE(ils.high_res_extension().value, 0.0, 1e-12);
-  ils.high_res_extension(DoubleWithUnit(2.5, units::inv_cm));
-  BOOST_CHECK_CLOSE(ils.high_res_extension().value, 2.5, 1e-12);
   BOOST_CHECK_EQUAL(ils.high_res_extension().units.name(),
+                    units::nm.name());
+  IdentityIls ils_wn(sg, units::inv_cm);
+  BOOST_CHECK_CLOSE(ils_wn.high_res_extension().value, 0.0, 1e-12);
+  BOOST_CHECK_EQUAL(ils_wn.high_res_extension().units.name(),
                     units::inv_cm.name());
   Array<double, 1> wn(3);
   wn = 13000.0, 13001.0, 13002.0;

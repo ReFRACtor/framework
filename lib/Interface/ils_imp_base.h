@@ -62,10 +62,6 @@ public:
   {
     return high_res_extension_;
   }
-  virtual void high_res_extension(const DoubleWithUnit& extension)
-  {
-    high_res_extension_ = extension;
-  }
 
   //-----------------------------------------------------------------------
   /// Underlying SampleGrid object
@@ -92,8 +88,12 @@ private:
   
 class IdentityIls: public IlsImpBase {
 public:
-  IdentityIls(const boost::shared_ptr<SampleGrid>& Sample_grid)
-    : IlsImpBase(Sample_grid, DoubleWithUnit(0, units::nm)) {}
+  //-----------------------------------------------------------------------
+  /// Constructor. The high resolution extension is 0, in the given unit.
+  //-----------------------------------------------------------------------
+  IdentityIls(const boost::shared_ptr<SampleGrid>& Sample_grid,
+              const Unit& Extension_unit = units::nm)
+    : IlsImpBase(Sample_grid, DoubleWithUnit(0, Extension_unit)) {}
   virtual blitz::Array<double, 1> apply_ils
   (const blitz::Array<double, 1>& UNUSED(High_resolution_wave_number),
    const blitz::Array<double, 1>& High_resolution_radiance,
@@ -105,7 +105,7 @@ public:
    const std::vector<int>& UNUSED(Pixel_list)) const
   { return High_resolution_radiance; }
   virtual boost::shared_ptr<Ils> clone() const
-  { return boost::make_shared<IdentityIls>(sample_grid()); }
+  { return boost::make_shared<IdentityIls>(sample_grid(), high_res_extension().units); }
 private:
   IdentityIls() {}
   friend class boost::serialization::access;

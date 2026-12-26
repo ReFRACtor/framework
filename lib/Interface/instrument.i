@@ -44,7 +44,6 @@ public:
   virtual int number_spectrometer() const = 0;
   virtual SpectralDomain pixel_spectral_domain(int Spec_index) const = 0;
   virtual DoubleWithUnit high_res_extension(int Spec_index) const = 0;
-  virtual void high_res_extension(int Spec_index, DoubleWithUnit& extension) = 0;
   %pickle_serialization();
 };
 }

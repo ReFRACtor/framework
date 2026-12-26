@@ -36,11 +36,6 @@ public:
     range_check(Spec_index, 0, number_spectrometer());
     return ils_[Spec_index]->high_res_extension();
   }
-  virtual void high_res_extension(int Spec_index, DoubleWithUnit& extension)
-  {
-    range_check(Spec_index, 0, number_spectrometer());
-    return ils_[Spec_index]->high_res_extension(extension);
-  }
   virtual void print(std::ostream& Os) const;
   virtual void notify_update(const Ils& UNUSED(D))
   { notify_update_do(*this); }
