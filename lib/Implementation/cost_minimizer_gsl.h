@@ -27,7 +27,7 @@ public:
       const blitz::Array<double, 1>& init_step_size = blitz::Array<double, 1>(),
       bool vrbs = false);
 
-  virtual ~CostMinimizerGSL() {}
+  ~CostMinimizerGSL() override = default;
 
   void solve() override;
 
@@ -43,9 +43,9 @@ protected:
     return gsl_multimin_fminimizer_nmsimplex2; /*default*/
   }
 
-  double Size_tol;
+  double Size_tol = 0.0;
   blitz::Array<double, 1> Initial_step_size;
-  CostMinimizerGSL() {}
+  CostMinimizerGSL() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

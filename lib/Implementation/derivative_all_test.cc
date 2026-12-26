@@ -199,7 +199,7 @@ ArrayAd<double, 1> ad_instrument_correction(const InstrumentCorrection& C,
 // absolute floor for a column that is about 0).
 //-----------------------------------------------------------------------
 
-typedef StateVectorJacobianCheck DerivativeEntry;
+using DerivativeEntry = StateVectorJacobianCheck;
 
 void run_table(StateVector& Sv, const Array<double, 1>& X,
                const Array<double, 1>& Step,
@@ -495,7 +495,7 @@ BOOST_AUTO_TEST_CASE(instrument)
   };
   // The band's spectrum effects (solar model, instrument Doppler), applied
   // to a sample spectrum with a Jacobian.
-  for(auto e : fm->spectrum_effect()[0])
+  for(const auto& e : fm->spectrum_effect()[0])
     tab.push_back({e->name(),
                    [e, nvar, &g] {
                      return ad_spectrum_effect(*e, nvar, g, Unit("sr^-1"));

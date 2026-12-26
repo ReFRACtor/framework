@@ -13,7 +13,7 @@ namespace FullPhysics {
 class TestObserver : public Observer<Pressure> {
 public:
   TestObserver() : data(0) {}
-  virtual ~TestObserver() {}
+  ~TestObserver() override = default;
   void notify_update(const Pressure& P) override
   {
     data = static_cast<int>(P.surface_pressure_value());

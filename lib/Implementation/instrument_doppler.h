@@ -15,9 +15,9 @@ namespace FullPhysics {
 *******************************************************************/
 class InstrumentDoppler : virtual public SpectrumEffectImpBase {
 public:
-  InstrumentDoppler(const DoubleWithUnit& Relative_velocity,
-                    boost::shared_ptr<StateMapping> Mapping =
-                        boost::make_shared<StateMappingLinear>());
+  explicit InstrumentDoppler(const DoubleWithUnit& Relative_velocity,
+                             boost::shared_ptr<StateMapping> Mapping =
+                                 boost::make_shared<StateMappingLinear>());
   InstrumentDoppler(const double Relative_velocity_value,
                     const std::string& Relative_velocity_units,
                     boost::shared_ptr<StateMapping> Mapping =
@@ -43,7 +43,7 @@ public:
 
 private:
   Unit vel_units;
-  InstrumentDoppler() {}
+  InstrumentDoppler() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

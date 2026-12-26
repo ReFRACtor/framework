@@ -51,7 +51,7 @@ BOOST_AUTO_TEST_CASE(apply_multi)
   std::vector<int> pix =
       swin.grid_indexes(config_instrument->pixel_spectral_domain(0), 0);
 
-  std::cerr << std::endl << *config_instrument << std::endl;
+  std::cerr << '\n' << *config_instrument << '\n';
   BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 880);
   BOOST_CHECK_EQUAL(pix.front(), 29);
   BOOST_CHECK_EQUAL(pix.back(), 984);

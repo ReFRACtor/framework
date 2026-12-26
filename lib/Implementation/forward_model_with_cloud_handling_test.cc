@@ -16,7 +16,7 @@ using namespace blitz;
 
 class PrintSpectrum : public Observer<boost::shared_ptr<NamedSpectrum>> {
 public:
-  virtual ~PrintSpectrum() {}
+  ~PrintSpectrum() override = default;
   void notify_update(const boost::shared_ptr<NamedSpectrum>& S) override
   {
     std::cerr << S->name() << ": " << S->spectral_range().data() << "\n";
@@ -214,7 +214,7 @@ BOOST_AUTO_TEST_CASE(delegation)
   BOOST_CHECK(c.sw->do_cloud() && sw2->do_cloud());
   fm.set_do_cloud(false);
   BOOST_CHECK_EQUAL(static_cast<int>(fm.subobject_list().size()), 2);
-  BOOST_CHECK(fm.print_to_string().find("cloud fraction") != std::string::npos);
+  BOOST_CHECK(fm.print_to_string().contains("cloud fraction"));
 }
 
 BOOST_AUTO_TEST_CASE(cloud_fraction_from_state)

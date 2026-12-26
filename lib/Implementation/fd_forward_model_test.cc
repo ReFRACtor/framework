@@ -17,7 +17,7 @@ int sv_index(const StateVector& Sv, const std::string& N)
 {
   Array<std::string, 1> nm = Sv.state_vector_name();
   for(int i = 0; i < nm.rows(); ++i)
-    if(nm(i).find(N) != std::string::npos)
+    if(nm(i).contains(N))
       return i;
   BOOST_FAIL("no state vector element named " << N);
   return -1;

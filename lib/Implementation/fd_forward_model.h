@@ -20,7 +20,7 @@ public:
   FdForwardModel(const boost::shared_ptr<ForwardModel>& Real_Forward_model,
                  const boost::shared_ptr<StateVector>& Sv,
                  const blitz::Array<double, 1>& Perturbation);
-  virtual ~FdForwardModel() {}
+  ~FdForwardModel() override = default;
   virtual boost::shared_ptr<StateVector> state_vector() const { return statev; }
   void print(std::ostream& Os) const override { Os << "FdForwardModel"; }
   Spectrum radiance(int Spec_index, bool Skip_jacobian = false) const override;
@@ -41,7 +41,7 @@ private:
   boost::shared_ptr<ForwardModel> real_fm;
   boost::shared_ptr<StateVector> statev;
   blitz::Array<double, 1> perturb;
-  FdForwardModel() {}
+  FdForwardModel() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

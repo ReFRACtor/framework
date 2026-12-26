@@ -991,13 +991,12 @@ BOOST_AUTO_TEST_CASE(state_printing)
   BOOST_CHECK(solver.num_accepted_steps() > 0);
   std::ostringstream after;
   solver.print_state(after);
-  BOOST_CHECK(after.str().find("after taking") != std::string::npos);
-  BOOST_CHECK(after.str().find("status:") != std::string::npos);
+  BOOST_CHECK(after.str().contains("after taking"));
+  BOOST_CHECK(after.str().contains("status:"));
   std::ostringstream lin;
   solver.linearity(lin);
-  BOOST_CHECK(lin.str().find("step linearity params") != std::string::npos);
-  BOOST_CHECK(lin.str().find("rho (actual to predicted):") !=
-              std::string::npos);
+  BOOST_CHECK(lin.str().contains("step linearity params"));
+  BOOST_CHECK(lin.str().contains("rho (actual to predicted):"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

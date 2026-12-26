@@ -18,7 +18,7 @@
 namespace FullPhysics {
 class AlbedoRt : public RadiativeTransfer {
 public:
-  AlbedoRt(const boost::shared_ptr<Ground>& G) : ground(G) {}
+  explicit AlbedoRt(const boost::shared_ptr<Ground>& G) : ground(G) {}
   int number_stokes() const override { return 1; }
   int number_spectrometer() const override { return 3; }
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,
@@ -59,7 +59,7 @@ public:
 
 class SmallWindowFm {
 public:
-  SmallWindowFm(const ConfigurationFixture& F)
+  explicit SmallWindowFm(const ConfigurationFixture& F)
   {
     ArrayWithUnit<double, 3> swind;
     swind.units = units::inv_cm;

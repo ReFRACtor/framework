@@ -137,7 +137,7 @@ GroundEmissivityPolynomial::emiss_covariance(const int spec_index) const
 
 std::string GroundEmissivityPolynomial::state_vector_name_i(int i) const
 {
-  int b_idx = int(i / number_params());
+  int b_idx = (i / number_params());
   int c_idx = i - number_params() * b_idx;
   return "Ground Emissivity Polynomial " +
          desc_band_names[static_cast<std::size_t>(b_idx)] + " Parm " +
@@ -147,13 +147,12 @@ std::string GroundEmissivityPolynomial::state_vector_name_i(int i) const
 void GroundEmissivityPolynomial::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
-  Os << "GroundEmissivityPolynomial:" << std::endl;
+  Os << "GroundEmissivityPolynomial:" << '\n';
 
   for(int b_idx = 0; b_idx < number_spectrometer(); b_idx++) {
-    opad << "Band: " << desc_band_names[static_cast<std::size_t>(b_idx)]
-         << std::endl
-         << "Coefficient: " << emiss_coefficients(b_idx).value() << std::endl
-         << "Reference Point: " << reference_points(b_idx) << std::endl;
+    opad << "Band: " << desc_band_names[static_cast<std::size_t>(b_idx)] << '\n'
+         << "Coefficient: " << emiss_coefficients(b_idx).value() << '\n'
+         << "Reference Point: " << reference_points(b_idx) << '\n';
   }
 
   opad.strict_sync();

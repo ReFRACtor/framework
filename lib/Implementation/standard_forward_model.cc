@@ -47,7 +47,7 @@ REGISTER_LUA_END()
   : spec_effect(Spectrum_effect),
 inst(Inst), swin(Spectral_window), rt(Rt), spectrum_sampling_(Spectrum_sampling)
 {
-  if(spec_effect.size() == 0) {
+  if(spec_effect.empty()) {
     spec_effect.resize(static_cast<std::size_t>(num_channels()));
   }
 
@@ -119,7 +119,7 @@ void StandardForwardModel::notify_spectrum_update(const Spectrum& updated_spec,
                                                   const std::string& spec_name,
                                                   int sensor_index) const
 {
-  if(olist.size() > 0)
+  if(!olist.empty())
     notify_update_do(boost::make_shared<NamedSpectrum>(updated_spec, spec_name,
                                                        sensor_index));
 }

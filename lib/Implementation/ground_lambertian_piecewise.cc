@@ -38,12 +38,12 @@ std::string GroundLambertianPiecewise::state_vector_name_i(int i) const
 void GroundLambertianPiecewise::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
-  Os << "GroundLambertianPiecewise:" << std::endl;
+  Os << "GroundLambertianPiecewise:" << '\n';
 
   Array<double, 1> point_vals = spectral_points_.value;
   opad << point_vals.rows() << " lambertian coefficients (" << point_vals(0)
        << "-" << point_vals(point_vals.rows() - 1) << " "
-       << spectral_points_.units.name() << ")" << std::endl;
+       << spectral_points_.units.name() << ")" << '\n';
 
   opad.strict_sync();
 }

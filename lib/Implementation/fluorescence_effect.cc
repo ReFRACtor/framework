@@ -133,7 +133,7 @@ void FluorescenceEffect::print(std::ostream& Os,
                                [[maybe_unused]] bool Short_form) const
 {
   OstreamPad opad(Os, "  ");
-  Os << "FluorescenceEffect" << std::endl
+  Os << "FluorescenceEffect" << '\n'
      << "  Coefficient:     " << coefficient().value() << "\n"
      << "  Zenith angle:    " << lza << "\n"
      << "  Reference point: " << reference << "\n";

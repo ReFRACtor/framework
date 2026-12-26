@@ -52,16 +52,16 @@ BOOST_AUTO_TEST_CASE(basic)
   // Turn on for debugging
   if(false) {
     std::cerr << setprecision(20);
-    std::cerr << "Altitude: " << expect.rows() << std::endl;
+    std::cerr << "Altitude: " << expect.rows() << '\n';
     for(int i = 0; i < expect.rows(); ++i) {
       std::cerr << a.altitude(p->pressure_grid()(i)).value.value() << ", ";
     }
-    std::cerr << std::endl;
-    std::cerr << "Gravity: " << expect.rows() << std::endl;
+    std::cerr << '\n';
+    std::cerr << "Gravity: " << expect.rows() << '\n';
     for(int i = 0; i < expect.rows(); ++i) {
       std::cerr << a.gravity(p->pressure_grid()(i)).value.value() << ", ";
     }
-    std::cerr << std::endl;
+    std::cerr << '\n';
   }
 }
 

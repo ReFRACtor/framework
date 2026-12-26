@@ -280,8 +280,8 @@ void FullPhysics::add_serialize_instances_rt(SerializeInstanceTable& T)
   // The drivers hold one of them.
   for(auto& e : T)
     if(e.area == fi &&
-       (e.name.rfind("Lidort_", 0) == 0 || e.name.rfind("VLidort_", 0) == 0 ||
-        e.name.rfind("Brdf_", 0) == 0 || e.name.rfind("VBrdf_", 0) == 0 ||
+       (e.name.starts_with("Lidort_") || e.name.starts_with("VLidort_") ||
+        e.name.starts_with("Brdf_") || e.name.starts_with("VBrdf_") ||
         e.name == "VLidortRtDriver" || e.name == "VLidortBrdfDriver" ||
         e.name == "LidortBrdfDriver"))
       e.fresh_write_machine_dependent = "Fortran unformatted record image";

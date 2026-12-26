@@ -59,8 +59,8 @@ BOOST_AUTO_TEST_CASE(no_jacobian)
 
   std::ostringstream os;
   a.print(os);
-  BOOST_CHECK(os.str().find("ApplyInstrumentUnits") != std::string::npos);
-  BOOST_CHECK(os.str().find("scale_factor: 1000") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ApplyInstrumentUnits"));
+  BOOST_CHECK(os.str().contains("scale_factor: 1000"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

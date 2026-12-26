@@ -24,7 +24,7 @@ public:
   PressureWithCloudHandling(const boost::shared_ptr<Pressure> Press_clear,
                             double Cloud_pressure_level, bool do_cloud = false);
 
-  virtual ~PressureWithCloudHandling() = default;
+  ~PressureWithCloudHandling() override = default;
 
   void notify_do_cloud_update() override
   {
@@ -73,10 +73,10 @@ protected:
 private:
   static void check_cloud_pressure_level(double P);
   boost::shared_ptr<Pressure> pressure_clear_;
-  double cloud_pressure_level_;
+  double cloud_pressure_level_ = 0.0;
 
   // Serialization
-  PressureWithCloudHandling() {}
+  PressureWithCloudHandling() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

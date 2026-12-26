@@ -100,8 +100,8 @@ IlsFastApply::IlsFastApply(const blitz::Array<double, 2>& Scaled_uh_isrf,
 
   extract_indices.reference(Extract_indices);
 
-  fft_wavetable = 0;
-  fft_workspace = 0;
+  fft_wavetable = nullptr;
+  fft_workspace = nullptr;
   init_fft();
 }
 

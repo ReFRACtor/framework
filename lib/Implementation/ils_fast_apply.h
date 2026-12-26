@@ -71,7 +71,7 @@ public:
                const DoubleWithUnit& High_res_extension,
                const std::string& Band_name);
 
-  virtual ~IlsFastApply();
+  ~IlsFastApply() override;
 
   //-----------------------------------------------------------------------
   /// Apply the ILS using offline computed FFT transformed singular
@@ -122,11 +122,13 @@ private:
   DoubleWithUnit high_res_extension_;
   std::string band_name_;
 
-  int fft_size;
+  int fft_size = 0;
   gsl_fft_complex_wavetable* fft_wavetable;
   gsl_fft_complex_workspace* fft_workspace;
   void init_fft();
-  IlsFastApply() : fft_size(0), fft_wavetable(0), fft_workspace(0) {}
+  IlsFastApply() : fft_size(0), fft_wavetable(nullptr), fft_workspace(nullptr)
+  {
+  }
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

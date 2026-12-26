@@ -220,7 +220,7 @@ void AbsorberAbsco::create_sublayer() const
   int npoint = nsub / 2; // We'll double this when we add
   // midpoints for Simpsons rule.
   Array<double, 1> sublay_fac(npoint);
-  sublay_fac = (i1 + 1.0) / (npoint);
+  sublay_fac = (i1 + 1.0) / npoint;
 
   // "Important" pressure levels that should be included in the
   // integral.
@@ -242,7 +242,7 @@ void AbsorberAbsco::create_sublayer() const
   psub_vec.push_back(pgrid.value.value()(0));
   // Drop all "important" pressure point that come before the first
   // pressure level.
-  while(pimp.size() > 0 && pimp.front() <= psub_vec.front())
+  while(!pimp.empty() && pimp.front() <= psub_vec.front())
     pimp.pop_front();
 
   // The logic here is a little complicated. In words we do the
@@ -266,7 +266,7 @@ void AbsorberAbsco::create_sublayer() const
     for(int j = 0; j < sublay_fac.rows(); ++j) {
       double pv = pgrid.value.value()(i) * (1 - sublay_fac(j)) +
                   pgrid.value.value()(i + 1) * sublay_fac(j);
-      while(pimp.size() > 0 && pimp.front() < pv) {
+      while(!pimp.empty() && pimp.front() < pv) {
         double midpoint = (psub_vec.back() + pimp.front()) / 2.0;
         psub_vec.push_back(midpoint);
         psub_vec.push_back(pimp.front());
@@ -274,7 +274,7 @@ void AbsorberAbsco::create_sublayer() const
       }
       // Unlikely, but possible case where a important pressure is
       // exactly the same as pv. Drop the point if this is the case.
-      while(pimp.size() > 0 && pimp.front() == pv)
+      while(!pimp.empty() && pimp.front() == pv)
         pimp.pop_front();
       // Add midpoint, and then the point
       double midpoint = (psub_vec.back() + pv) / 2.0;

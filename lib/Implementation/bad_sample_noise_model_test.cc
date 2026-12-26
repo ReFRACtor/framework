@@ -10,7 +10,7 @@ using namespace blitz;
 
 class PassThroughNoiseModel : public NoiseModel {
 public:
-  PassThroughNoiseModel(const blitz::Array<double, 1> uncert_in)
+  explicit PassThroughNoiseModel(const blitz::Array<double, 1> uncert_in)
     : uncert(uncert_in)
   {
   }
@@ -59,9 +59,9 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   BOOST_CHECK(bnm.bad_sample_mask()(1, 3));
   BOOST_CHECK(!bnm.bad_sample_mask()(0, 3));
   std::string p = bnm.print_to_string();
-  BOOST_CHECK(p.find("BadSampleNoiseModel") != std::string::npos);
-  BOOST_CHECK(p.find("Bad sample uncertainty") != std::string::npos);
-  BOOST_CHECK(p.find("Underlying noise model") != std::string::npos);
+  BOOST_CHECK(p.contains("BadSampleNoiseModel"));
+  BOOST_CHECK(p.contains("Bad sample uncertainty"));
+  BOOST_CHECK(p.contains("Underlying noise model"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

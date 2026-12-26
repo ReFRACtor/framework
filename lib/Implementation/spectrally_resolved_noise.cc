@@ -34,7 +34,7 @@ REGISTER_LUA_END()
         int Spec_index, const blitz::Array<double, 1> Noise_coeff)
 {
   if(static_cast<int>(band_noise_coeffs_.size()) <= Spec_index)
-    band_noise_coeffs_.resize(static_cast<std::size_t>(Spec_index + 1));
+    band_noise_coeffs_.resize(static_cast<std::size_t>(Spec_index) + 1);
   band_noise_coeffs_[static_cast<std::size_t>(Spec_index)].reference(
       Noise_coeff);
 }
@@ -61,12 +61,12 @@ blitz::Array<double, 1> SpectrallyResolvedNoise::uncertainty(
 
 void SpectrallyResolvedNoise::print(std::ostream& Os) const
 {
-  Os << "Spectrally Resolved Noise Modification:" << std::endl;
+  Os << "Spectrally Resolved Noise Modification:" << '\n';
   OstreamPad opad(Os, "    ");
-  opad << "Coefficient sizes:" << std::endl;
+  opad << "Coefficient sizes:" << '\n';
   for(std::size_t spec_idx = 0; spec_idx < band_noise_coeffs_.size();
       spec_idx++)
     opad << "  [" << spec_idx << "]: " << band_noise_coeffs_[spec_idx].rows()
-         << std::endl;
+         << '\n';
   opad.strict_sync();
 }

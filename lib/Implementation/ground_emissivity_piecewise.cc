@@ -38,12 +38,12 @@ std::string GroundEmissivityPiecewise::state_vector_name_i(int i) const
 void GroundEmissivityPiecewise::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
-  Os << "GroundEmissivityPiecewise:" << std::endl;
+  Os << "GroundEmissivityPiecewise:" << '\n';
 
   Array<double, 1> point_vals = spectral_points_.value;
   opad << point_vals.rows() << " emissivity coefficients (" << point_vals(0)
        << "-" << point_vals(point_vals.rows() - 1) << " "
-       << spectral_points_.units.name() << ")" << std::endl;
+       << spectral_points_.units.name() << ")" << '\n';
 
   opad.strict_sync();
 }

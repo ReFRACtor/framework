@@ -24,7 +24,7 @@ public:
       const blitz::Array<double, 1> a_priori_params,
       const blitz::Array<double, 2> a_priori_cov);
 
-  virtual ~MaxAPosterioriStandard() {}
+  ~MaxAPosterioriStandard() override = default;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -36,7 +36,7 @@ public:
   }
 
 private:
-  MaxAPosterioriStandard() {}
+  MaxAPosterioriStandard() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

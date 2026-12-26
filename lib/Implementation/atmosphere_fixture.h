@@ -21,7 +21,7 @@ namespace FullPhysics {
 class AtmosphereFixture : public LambertianConfigurationFixture {
 public:
   AtmosphereFixture();
-  virtual ~AtmosphereFixture() { statev->remove_observer(*atm); }
+  ~AtmosphereFixture() override { statev->remove_observer(*atm); }
 
   /// Atmosphere read from LuaConfigurationFixture
   boost::shared_ptr<AtmosphereStandard> atm;

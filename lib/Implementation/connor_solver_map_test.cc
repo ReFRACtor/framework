@@ -25,7 +25,7 @@ public:
     : ModelMeasure(Msrmnt, Cov), MaxAPosteriori(Apriori, Apriori_cov)
   {
   }
-  virtual ~MapProblem() {}
+  ~MapProblem() override = default;
   int expected_parameter_size() const override { return 5; }
   void model_eval() override
   {
@@ -117,6 +117,25 @@ BOOST_AUTO_TEST_CASE(create)
   BOOST_CHECK_EQUAL(static_cast<int>(s->status()),
                     static_cast<int>(IterativeSolver::SUCCESS));
   BOOST_CHECK_CLOSE(nlls->parameters()(0), 1.0, 1e-2);
+}
+
+// The initial gamma went to the constructor's argument before it, vrbs, so
+// the solver started from 0.
+// Origin: F1 step 5, bug 232
+BOOST_AUTO_TEST_CASE(create_gamma_initial)
+{
+  auto gamma_after_one_step = [](double Gamma_initial) {
+    boost::shared_ptr<IterativeSolver> s = connor_solver_map_create(
+        make_problem(), boost::make_shared<ChisqConvergence>(), 1,
+        Gamma_initial);
+    s->solve();
+    return boost::dynamic_pointer_cast<ConnorSolverMAP>(s)->gamma_last_step();
+  };
+  ConnorSolverMAP direct(make_problem(), boost::make_shared<ChisqConvergence>(),
+                         1, false, 10.0);
+  direct.solve();
+  BOOST_CHECK_EQUAL(gamma_after_one_step(10.0), direct.gamma_last_step());
+  BOOST_CHECK(gamma_after_one_step(10.0) != gamma_after_one_step(0.0));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

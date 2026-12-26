@@ -35,7 +35,7 @@ public:
   {
     init(Aerosol_name, Aext, Press, in_map);
   }
-  virtual ~AerosolExtinctionLevel() {}
+  ~AerosolExtinctionLevel() override = default;
 
   std::string sub_state_identifier() const override
   {
@@ -56,7 +56,7 @@ public:
   void print(std::ostream& Os) const override;
 protected:
   void calc_aerosol_extinction() const override;
-  AerosolExtinctionLevel() {}
+  AerosolExtinctionLevel() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

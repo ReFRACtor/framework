@@ -35,6 +35,6 @@ void ApplyInstrumentUnits::apply_correction(
 void ApplyInstrumentUnits::print(std::ostream& Os) const
 {
   Os << "ApplyInstrumentUnits"
-     << "\tunits: " << spectral_units << std::endl
-     << "\tscale_factor: " << scaling << std::endl;
+     << "\tunits: " << spectral_units << '\n'
+     << "\tscale_factor: " << scaling << '\n';
 }

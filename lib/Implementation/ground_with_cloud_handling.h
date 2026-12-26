@@ -18,7 +18,7 @@ public:
   GroundWithCloudHandling(const boost::shared_ptr<Ground>& Ground_clear,
                           const boost::shared_ptr<Ground>& Ground_cloud,
                           bool Do_cloud = false);
-  virtual ~GroundWithCloudHandling() {}
+  ~GroundWithCloudHandling() override = default;
 
   void notify_do_cloud_update() override
   {
@@ -56,7 +56,7 @@ public:
 private:
   boost::shared_ptr<Ground> ground_clear_;
   boost::shared_ptr<Ground> ground_cloud_;
-  GroundWithCloudHandling() {}
+  GroundWithCloudHandling() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

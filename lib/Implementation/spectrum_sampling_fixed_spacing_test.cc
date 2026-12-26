@@ -27,7 +27,7 @@ BOOST_AUTO_TEST_CASE(basic)
           ssamp.spectral_domain(i, lowres_grid(i), high_res_extension(i))
               .wavenumber());
       std::cerr << std::setprecision(8) << wn(wn.rows() - 1) << ", " << wn(0)
-                << std::endl;
+                << '\n';
     }
   }
   for(int i = 0; i < 3; ++i) {

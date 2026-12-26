@@ -18,8 +18,7 @@ BOOST_AUTO_TEST_CASE(names)
   BOOST_CHECK(check_snapshot("model_short_name", a.model_short_name()));
   BOOST_CHECK(check_snapshot("state_vector_name_0", a.state_vector_name_i(0)));
   BOOST_CHECK_EQUAL(a.aerosol_name(), "Kahn_2b");
-  BOOST_CHECK(a.print_to_string().find("AerosolExtinctionLevel") !=
-              std::string::npos);
+  BOOST_CHECK(a.print_to_string().contains("AerosolExtinctionLevel"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

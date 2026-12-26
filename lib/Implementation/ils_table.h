@@ -60,7 +60,7 @@ public:
            const std::string& Band_name,
            const std::string& Hdf_group = "Instrument/ILS");
 
-  virtual ~IlsTable() {}
+  ~IlsTable() override = default;
   void ils(const AutoDerivative<double>& wn_center,
            const blitz::Array<double, 1>& wn,
            ArrayAd<double, 1>& res) const override;
@@ -82,9 +82,9 @@ public:
 private:
   void init_from_file(const HdfFile& Hdf_static_input);
   // Save some typing by giving these typedefs
-  typedef ArrayAd<double, 1> arrad;
-  typedef AutoDerivative<double> ad;
-  typedef typename std::map<double, Lint>::const_iterator it;
+  using arrad = ArrayAd<double, 1>;
+  using ad = AutoDerivative<double>;
+  using it = typename std::map<double, Lint>::const_iterator;
 
   /// This is indexed by wavenumber, and returns a interpolator that
   /// goes from delta_lambda to the response.
@@ -98,13 +98,13 @@ private:
   blitz::Array<double, 2> response_;
 
   std::string band_name_;
-  bool interpolate_wavenumber;
+  bool interpolate_wavenumber = false;
 
   // Stash some information for print out with print
-  bool from_hdf_file;
+  bool from_hdf_file = false;
   std::string hdf_file_name;
   std::string hdf_group;
-  IlsTable() {}
+  IlsTable() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -113,12 +113,10 @@ private:
   template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 
-typedef IlsTable<
-    LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>>
-    IlsTableLinear;
-typedef IlsTable<
-    LinearLogInterpolate<AutoDerivative<double>, AutoDerivative<double>>>
-    IlsTableLog;
+using IlsTableLinear =
+    IlsTable<LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>>;
+using IlsTableLog = IlsTable<
+    LinearLogInterpolate<AutoDerivative<double>, AutoDerivative<double>>>;
 
 }
 

@@ -37,7 +37,7 @@ public:
                 const boost::shared_ptr<RtAtmosphere>& Atm,
                 const boost::shared_ptr<ForwardModel>& Fm,
                 const boost::shared_ptr<Observation>& inst_meas);
-  virtual ~ErrorAnalysis() {}
+  ~ErrorAnalysis() override = default;
 
   int num_channels() const;
 

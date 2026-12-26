@@ -17,7 +17,8 @@ namespace FullPhysics {
 *******************************************************************/
 class DispersionFit : public Printable<DispersionFit> {
 public:
-  DispersionFit(const boost::shared_ptr<Level1bSampleCoefficient>& Level1b);
+  explicit DispersionFit(
+      const boost::shared_ptr<Level1bSampleCoefficient>& Level1b);
   blitz::Array<double, 2>
   fit(const blitz::Array<double, 2> disp_initial,
       const DoubleWithUnit& aband_solar_line_location,

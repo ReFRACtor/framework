@@ -13,7 +13,7 @@ public:
   TemperatureLevelOffset(const boost::shared_ptr<Pressure>& Press,
                          const blitz::Array<double, 1>& Temp_levels,
                          double Temp_offset);
-  virtual ~TemperatureLevelOffset() {}
+  ~TemperatureLevelOffset() override = default;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -35,7 +35,7 @@ protected:
   }
 private:
   blitz::Array<double, 1> temp_levels;
-  TemperatureLevelOffset() {}
+  TemperatureLevelOffset() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

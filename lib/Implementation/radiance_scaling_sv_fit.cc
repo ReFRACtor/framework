@@ -58,7 +58,7 @@ std::string RadianceScalingSvFit::state_vector_name_i(int i) const
 
 void RadianceScalingSvFit::print(std::ostream& Os) const
 {
-  Os << "RadianceScalingSvFit:" << std::endl;
+  Os << "RadianceScalingSvFit:" << '\n';
   OstreamPad opad(Os, "    ");
   RadianceScaling::print(opad);
   opad.strict_sync();

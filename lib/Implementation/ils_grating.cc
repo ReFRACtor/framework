@@ -3,6 +3,7 @@
 #include "hdf_file.h"
 #include "ostream_pad.h"
 #include "fp_logger.h"
+#include <algorithm>
 #include <boost/lexical_cast.hpp>
 using namespace FullPhysics;
 using namespace blitz;
@@ -75,9 +76,9 @@ IlsGrating::apply_ils(const blitz::Array<double, 1>& Hres_wn,
     }
 
     Array<double, 1>::const_iterator itmin =
-        std::lower_bound(Hres_wn.begin(), Hres_wn.end(), wn_center_left);
+        std::ranges::lower_bound(Hres_wn, wn_center_left);
     Array<double, 1>::const_iterator itmax =
-        std::lower_bound(Hres_wn.begin(), Hres_wn.end(), wn_center_right);
+        std::ranges::lower_bound(Hres_wn, wn_center_right);
     int jmin =
         (itmin == Hres_wn.end() ? Hres_wn.rows() - 1 : itmin.position()(0));
     int jmax =
@@ -211,9 +212,9 @@ IlsGrating::apply_ils(const blitz::Array<double, 1>& Hres_wn,
     }
 
     Array<double, 1>::const_iterator itmin =
-        std::lower_bound(Hres_wn.begin(), Hres_wn.end(), wn_center_left);
+        std::ranges::lower_bound(Hres_wn, wn_center_left);
     Array<double, 1>::const_iterator itmax =
-        std::lower_bound(Hres_wn.begin(), Hres_wn.end(), wn_center_right);
+        std::ranges::lower_bound(Hres_wn, wn_center_right);
 
     int jmin =
         (itmin == Hres_wn.end() ? Hres_wn.rows() - 1 : itmin.position()(0));

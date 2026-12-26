@@ -10,8 +10,9 @@ namespace FullPhysics {
 *******************************************************************/
 class StokesCoefficientConstant : public StokesCoefficient {
 public:
-  StokesCoefficientConstant(const blitz::Array<double, 2>& Stokes_coeff);
-  virtual ~StokesCoefficientConstant() {}
+  explicit StokesCoefficientConstant(
+      const blitz::Array<double, 2>& Stokes_coeff);
+  ~StokesCoefficientConstant() override = default;
   void print(std::ostream& Os) const override;
   ArrayAd<double, 2> stokes_coefficient() const override
   {
@@ -28,7 +29,7 @@ public:
 protected:
   ArrayAd<double, 2> stokes_coeff;
 private:
-  StokesCoefficientConstant() {}
+  StokesCoefficientConstant() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

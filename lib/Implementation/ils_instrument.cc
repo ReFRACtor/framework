@@ -40,7 +40,7 @@ REGISTER_LUA_END()
   : ils_(Ils_list),
 inst_corr(Instrument_correction)
 {
-  if(inst_corr.size() == 0)
+  if(inst_corr.empty())
     inst_corr.resize(ils_.size());
   if(ils_.size() != inst_corr.size()) {
     Exception err;

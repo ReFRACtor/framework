@@ -17,7 +17,7 @@ public:
                    boost::shared_ptr<StateMapping> Map =
                        boost::make_shared<StateMappingLinear>());
 
-  virtual ~TemperatureLevel() = default;
+  ~TemperatureLevel() override = default;
 
   void print(std::ostream& Os) const override;
 

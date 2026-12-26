@@ -79,8 +79,9 @@ void NLLSSolverGSL::solve()
 
   int num_step = 0;
   stat = UNTRIED;
-  if(s)
-    if(!(gsl_status = gsl_multifit_fdfsolver_set(s, &f, GslVector(X).gsl()))) {
+  if(s) {
+    gsl_status = gsl_multifit_fdfsolver_set(s, &f, GslVector(X).gsl());
+    if(gsl_status == GSL_SUCCESS) {
       stat = CONTINUE;
       do {
         num_step++;
@@ -135,6 +136,7 @@ void NLLSSolverGSL::solve()
       } while(gsl_status_conv == GSL_CONTINUE &&
               P->num_cost_evaluations() < max_cost_f_calls);
     }
+  }
 
   // The following three lines are only for recording purpose.
   //

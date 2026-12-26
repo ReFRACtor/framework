@@ -26,8 +26,8 @@ public:
       return;
     std::cout.rdbuf(old_out);
     std::cerr.rdbuf(old_err);
-    old_out = old_err = 0;
-    Logger::set_implementation(0);
+    old_out = old_err = nullptr;
+    Logger::set_implementation(nullptr);
   }
   std::ostringstream out, err;
   std::streambuf* old_out;

@@ -9,7 +9,7 @@ class JennrichSampsonNLLSProblem : virtual public NLLSProblem,
                                    virtual public NLLSProblemState {
 public:
   JennrichSampsonNLLSProblem() : NLLSProblem() {}
-  virtual ~JennrichSampsonNLLSProblem() {}
+  ~JennrichSampsonNLLSProblem() override = default;
   int residual_size() const override { return 10; }
   int expected_parameter_size() const override { return 2; }
   blitz::Array<double, 1> residual() override;

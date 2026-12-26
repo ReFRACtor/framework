@@ -27,11 +27,11 @@ public:
   /// along with an optional SolarDopplerShift object
   //-----------------------------------------------------------------------
 
-  SolarReferenceSpectrum(
+  explicit SolarReferenceSpectrum(
       const boost::shared_ptr<Spectrum>& reference_spectrum,
-      const boost::shared_ptr<SolarDopplerShift>& doppler_shift = NULL);
+      const boost::shared_ptr<SolarDopplerShift>& doppler_shift = nullptr);
 
-  virtual ~SolarReferenceSpectrum() = default;
+  ~SolarReferenceSpectrum() override = default;
 
   //-----------------------------------------------------------------------
   /// The SolarDopplerShift object used by this class.
@@ -60,7 +60,7 @@ private:
   boost::shared_ptr<Spectrum> ref_spec_orig; // Stored for cloning
   LinearInterpolate<double, double> ref_spec_interp;
   boost::shared_ptr<SolarDopplerShift> doppler_shift_;
-  SolarReferenceSpectrum() {}
+  SolarReferenceSpectrum() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

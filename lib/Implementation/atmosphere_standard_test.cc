@@ -82,8 +82,8 @@ BOOST_AUTO_TEST_CASE(rayleigh_atmosphere)
   sv.update_state(config_initial_guess);
   blitz::Array<double, 1> sv_value = sv.state();
   for(int i = 0; i < sv.state_vector_name().rows(); ++i) {
-    std::cerr << sv.state_vector_name()(i) << std::endl;
-    if(sv.state_vector_name()(i).find("Aerosol Ext") != std::string::npos)
+    std::cerr << sv.state_vector_name()(i) << '\n';
+    if(sv.state_vector_name()(i).contains("Aerosol Ext"))
       sv_value(i) = 1e-20;
   }
   sv.update_state(sv_value);
@@ -126,11 +126,11 @@ BOOST_AUTO_TEST_CASE(rayleigh_atmosphere)
 
   add_file_to_cleanup("atm_rayleigh.new");
   std::ofstream of_rayleigh("atm_rayleigh.new");
-  of_rayleigh << *atm_rayleigh << std::endl;
+  of_rayleigh << *atm_rayleigh << '\n';
 
   add_file_to_cleanup("atm_zeroext.new");
   std::ofstream of_zeroext("atm_zeroext.new");
-  of_zeroext << *atm_zeroext << std::endl;
+  of_zeroext << *atm_zeroext << '\n';
 
   BOOST_CHECK_MATRIX_CLOSE(
       atm_rayleigh->optical_depth_wrt_rt(12929.94, 0).value(),
@@ -773,7 +773,7 @@ std::vector<int> quick_sv_index(const StateVector& Sv,
   for(const auto& n : Names) {
     int found = -1;
     for(int i = 0; i < nm.rows() && found < 0; ++i)
-      if(nm(i).find(n) != std::string::npos)
+      if(nm(i).contains(n))
         found = i;
     BOOST_REQUIRE_MESSAGE(found >= 0, "no state vector element named " << n);
     res.push_back(found);

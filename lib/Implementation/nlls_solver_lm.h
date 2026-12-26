@@ -137,7 +137,7 @@ public:
   ///  \brief Destructor
   //-----------------------------------------------------------------------
 
-  virtual ~NLLSSolverLM() {}
+  ~NLLSSolverLM() override = default;
 
   //-----------------------------------------------------------------------
   ///  \brief The method that solves the optimization problem.

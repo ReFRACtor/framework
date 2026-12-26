@@ -15,7 +15,7 @@ public:
   StokesCoefficientFraction(
       const blitz::Array<double, 2>& Stokes_coeff_parallel,
       const blitz::Array<double, 1>& Coeffs);
-  virtual ~StokesCoefficientFraction() {}
+  ~StokesCoefficientFraction() override = default;
   void print(std::ostream& Os) const override;
   std::string sub_state_identifier() const override
   {
@@ -44,7 +44,7 @@ protected:
   void calc_stokes_coeff() const override;
 private:
   blitz::Array<double, 2> stokes_coeff_parallel;
-  StokesCoefficientFraction() {}
+  StokesCoefficientFraction() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

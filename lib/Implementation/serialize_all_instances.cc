@@ -104,10 +104,10 @@ std::map<std::string, std::map<std::string, boost::shared_ptr<GenericObject>>>
 void FullPhysics::clear_fixture_cache()
 {
   {
-    std::lock_guard<std::mutex> lk(root_cache_mutex);
+    std::scoped_lock lk(root_cache_mutex);
     root_cache.clear();
   }
-  std::lock_guard<std::mutex> lk(classes_cache_mutex);
+  std::scoped_lock lk(classes_cache_mutex);
   classes_cache.clear();
 }
 
@@ -115,7 +115,7 @@ boost::shared_ptr<GenericObject>
 FullPhysics::fixture_root(const std::string& Relpath)
 {
   std::map<std::string, boost::shared_ptr<GenericObject>>& cache = root_cache;
-  std::lock_guard<std::mutex> lk(root_cache_mutex);
+  std::scoped_lock lk(root_cache_mutex);
   auto i = cache.find(Relpath);
   if(i != cache.end())
     return i->second;
@@ -181,14 +181,14 @@ long FullPhysics::first_difference(const std::string& A, const std::string& B)
 }
 
 namespace {
-typedef std::vector<boost::shared_ptr<GenericObject>> ObjList;
+using ObjList = std::vector<boost::shared_ptr<GenericObject>>;
 
 template<class I>
 void add_subobjects(const boost::shared_ptr<GenericObject>& P, ObjList& Res)
 {
   boost::shared_ptr<I> i = boost::dynamic_pointer_cast<I>(P);
   if(i)
-    for(auto c : i->subobject_list())
+    for(const auto& c : i->subobject_list())
       Res.push_back(c);
 }
 
@@ -291,9 +291,9 @@ void walk(const boost::shared_ptr<GenericObject>& P,
   if(!P || !Seen.insert(P.get()).second)
     return;
   std::string n = class_name(*P);
-  if(Res.find(n) == Res.end())
+  if(!Res.contains(n))
     Res[n] = P;
-  for(auto c : children(P))
+  for(const auto& c : children(P))
     walk(c, Seen, Res);
 }
 }
@@ -306,9 +306,8 @@ FullPhysics::fixture_classes(const std::string& Fname)
       classes_cache;
   // fixture_root takes its own lock, so call it first.
   boost::shared_ptr<GenericObject> root = fixture_root(
-      Fname.find('/') == std::string::npos ? "configuration_fixture/" + Fname
-                                           : Fname);
-  std::lock_guard<std::mutex> lk(classes_cache_mutex);
+      !Fname.contains('/') ? "configuration_fixture/" + Fname : Fname);
+  std::scoped_lock lk(classes_cache_mutex);
   auto i = cache.find(Fname);
   if(i != cache.end())
     return i->second;

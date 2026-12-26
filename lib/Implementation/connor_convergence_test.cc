@@ -157,8 +157,7 @@ boost::shared_ptr<ForwardModel> two_band_layout()
 BOOST_FIXTURE_TEST_CASE(branches, GlobalFixture)
 {
   ConnorConvergence conv(two_band_layout(), 0.1, 3, 2, 1.4);
-  BOOST_CHECK(conv.print_to_string().find("ConnorConvergence") !=
-              std::string::npos);
+  BOOST_CHECK(conv.print_to_string().contains("ConnorConvergence"));
   FitStatistic fs_last, fs;
   bool has_converged, convergence_failed, step_diverged;
   double gamma = 0;

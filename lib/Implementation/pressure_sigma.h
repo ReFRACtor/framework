@@ -22,7 +22,7 @@ public:
       const blitz::Array<double, 1>& Pressure_grid, double Surface_pressure,
       Pressure::TypePreference Tpref = Pressure::PREFER_INCREASING_PRESSURE);
 
-  virtual ~PressureSigma() {}
+  ~PressureSigma() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the current surface pressure uncertainty. This is in Pascals.
@@ -62,7 +62,7 @@ protected:
   void calc_pressure_grid() const override;
 private:
   blitz::Array<double, 1> a_, b_;
-  PressureSigma() {}
+  PressureSigma() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

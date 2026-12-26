@@ -57,8 +57,8 @@ BOOST_AUTO_TEST_CASE(not_used_versions_and_print)
   BOOST_CHECK_EQUAL(ext.rows(), atm->pressure_ptr()->number_layer());
   BOOST_CHECK_EQUAL(sca.rows(), atm->pressure_ptr()->number_layer());
   std::string p = a.print_to_string();
-  BOOST_CHECK(p.find("AerosolPropertyRhHdf") != std::string::npos);
-  BOOST_CHECK(p.find("SS/Properties") != std::string::npos);
+  BOOST_CHECK(p.contains("AerosolPropertyRhHdf"));
+  BOOST_CHECK(p.contains("SS/Properties"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

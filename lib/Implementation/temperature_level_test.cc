@@ -11,7 +11,7 @@ using namespace blitz;
 // Consolidate reused test setup and checking
 class TemperatureLevelTest {
 public:
-  TemperatureLevelTest(const boost::shared_ptr<Pressure>& press_in)
+  explicit TemperatureLevelTest(const boost::shared_ptr<Pressure>& press_in)
     : pressure(press_in)
   {
     test_temp.resize(19);

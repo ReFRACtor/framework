@@ -80,7 +80,7 @@ using namespace blitz;
 namespace FullPhysics {
 class SqrtNoiseModelTest : public NoiseModel {
 public:
-  SqrtNoiseModelTest(double Scale) : scale(Scale) {}
+  explicit SqrtNoiseModelTest(double Scale) : scale(Scale) {}
   Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
                                const Array<double, 1>& Radiance) const override
   {
@@ -93,8 +93,8 @@ public:
     Os << "SqrtNoiseModelTest " << scale;
   }
 private:
-  double scale;
-  SqrtNoiseModelTest() {}
+  double scale = 0.0;
+  SqrtNoiseModelTest() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, [[maybe_unused]] const unsigned int version)

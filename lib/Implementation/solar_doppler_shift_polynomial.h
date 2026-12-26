@@ -26,7 +26,7 @@ public:
                               const Constant& constant = DefaultConstant(),
                               bool apply_doppler_shift = true);
 
-  virtual ~SolarDopplerShiftPolynomial() {}
+  ~SolarDopplerShiftPolynomial() override = default;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -60,11 +60,11 @@ private:
   DoubleWithUnit solar_distance_; ///< Earth-Sun distance
   DoubleWithUnit solar_velocity_;
   DoubleWithUnit doppler_rot_earth_sun_;
-  double doppler_shift_;     ///< Doppler shift factor.
-  bool apply_doppler_shift_; ///< If true, apply doppler shift.
-  bool calculated_doppler_shift;
+  double doppler_shift_ = 0.0;       ///< Doppler shift factor.
+  bool apply_doppler_shift_ = false; ///< If true, apply doppler shift.
+  bool calculated_doppler_shift = false;
   void calc_solar_distance(const Constant& constant, const Time& t);
-  SolarDopplerShiftPolynomial() {}
+  SolarDopplerShiftPolynomial() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

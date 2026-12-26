@@ -54,8 +54,9 @@ BOOST_AUTO_TEST_CASE(layer_parameters)
   BOOST_CHECK_MATRIX_CLOSE(sca_od_calc, sca_od_expect);
 }
 
+namespace {
 // A new AerosolOptical made from the parts of A, so its cache is unfilled.
-static boost::shared_ptr<AerosolOptical> fresh_copy(const AerosolOptical& A)
+boost::shared_ptr<AerosolOptical> fresh_copy(const AerosolOptical& A)
 {
   std::vector<boost::shared_ptr<AerosolExtinction>> aext;
   std::vector<boost::shared_ptr<AerosolProperty>> aprop;
@@ -66,6 +67,7 @@ static boost::shared_ptr<AerosolOptical> fresh_copy(const AerosolOptical& A)
   boost::shared_ptr<RelativeHumidity> rh =
       boost::dynamic_pointer_cast<RelativeHumidity>(A.subobject_list().back());
   return boost::make_shared<AerosolOptical>(aext, aprop, A.pressure(), rh);
+}
 }
 
 // Origin: plan FT9 step 4f, bug list row 130

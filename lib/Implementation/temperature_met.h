@@ -13,7 +13,7 @@ class TemperatureMet : virtual public TemperatureOffset {
 public:
   TemperatureMet(const boost::shared_ptr<Meteorology>& Met_file,
                  const boost::shared_ptr<Pressure>& Press, double Temp_offset);
-  virtual ~TemperatureMet() {}
+  ~TemperatureMet() override = default;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -37,7 +37,7 @@ public:
 
 private:
   boost::shared_ptr<Meteorology> met;
-  TemperatureMet() {}
+  TemperatureMet() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

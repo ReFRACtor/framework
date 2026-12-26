@@ -352,8 +352,7 @@ bool AtmosphereStandard::fill_cache(double wn, int spec_index) const
 
   n_cache_calls += 1;
 
-  typename std::map<double,
-                    boost::shared_ptr<OpticalPropertiesWrtRt>>::const_iterator
+  std::map<double, boost::shared_ptr<OpticalPropertiesWrtRt>>::const_iterator
       value_it;
   value_it = opt_prop_cache.find(wn);
   if(value_it != opt_prop_cache.end()) {

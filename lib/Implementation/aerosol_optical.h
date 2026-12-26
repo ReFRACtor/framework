@@ -23,7 +23,7 @@ public:
       const boost::shared_ptr<Pressure>& Press,
       const boost::shared_ptr<RelativeHumidity>& Rh,
       double Reference_wn = 1e4 / 0.755);
-  virtual ~AerosolOptical() {}
+  ~AerosolOptical() override = default;
   void notify_update(const StateVector& Sv) override
   {
     nvar = Sv.state_with_derivative().number_variable();
@@ -159,7 +159,7 @@ private:
   std::vector<boost::shared_ptr<AerosolProperty>> aprop;
   boost::shared_ptr<Pressure> press;
   boost::shared_ptr<RelativeHumidity> rh;
-  double reference_wn_;
+  double reference_wn_ = 0.0;
   // We cache to part of extinction_optical_depth_each_layer calculation that
   // independent of wn.
   mutable bool cache_is_stale;

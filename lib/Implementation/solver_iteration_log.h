@@ -20,7 +20,8 @@ class SolverIterationLog : public Printable<SolverIterationLog>,
 public:
   static const int SV_PRINT_WIDTH = 17;
 
-  SolverIterationLog(const boost::shared_ptr<StateVector>& Sv) : sv_obj(Sv) {};
+  explicit SolverIterationLog(const boost::shared_ptr<StateVector>& Sv)
+    : sv_obj(Sv) {};
 
   void notify_update(const IterativeSolver& solver) override;
 

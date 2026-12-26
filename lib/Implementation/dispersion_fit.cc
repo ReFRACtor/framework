@@ -168,18 +168,18 @@ DispersionFit::fit(const blitz::Array<double, 2> disp_initial,
   double aband_shift = fit(1);
 
   if(0) {
-    std::cerr << "#sig2 = " << std::endl
-              << sig2 << std::endl
-              << "# x = " << std::endl
-              << x << std::endl
-              << "# y = " << std::endl
-              << y << std::endl
-              << "# fit = " << std::endl
-              << fit << std::endl
-              << "# offset_scaling = " << std::endl
-              << offset_scaling.value << std::endl
-              << "# aband_shift = " << std::endl
-              << aband_shift << std::endl;
+    std::cerr << "#sig2 = " << '\n'
+              << sig2 << '\n'
+              << "# x = " << '\n'
+              << x << '\n'
+              << "# y = " << '\n'
+              << y << '\n'
+              << "# fit = " << '\n'
+              << fit << '\n'
+              << "# offset_scaling = " << '\n'
+              << offset_scaling.value << '\n'
+              << "# aband_shift = " << '\n'
+              << aband_shift << '\n';
     // Output to plot stuff like so:
     // pyplot.plot(x, y) # measured data
     // yfit = fit[0]* numpy.exp(-(x+fit[1])**2/ (2.0*sig2))

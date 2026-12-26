@@ -17,8 +17,8 @@ class CloudFraction : public Printable<CloudFraction>,
                       virtual public StateVectorObserver,
                       public Observable<CloudFraction> {
 public:
-  CloudFraction() {}
-  virtual ~CloudFraction() {}
+  CloudFraction() = default;
+  ~CloudFraction() override = default;
   void add_observer(Observer<CloudFraction>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -56,18 +56,18 @@ private:
   void serialize(Archive& ar, const unsigned int version);
 };
 
-typedef SubStateVectorArray<CloudFraction> SubStateVectorArrayCloudFraction;
+using SubStateVectorArrayCloudFraction = SubStateVectorArray<CloudFraction>;
 
 class CloudFractionFromState
   : virtual public SubStateVectorArray<CloudFraction> {
 public:
-  CloudFractionFromState(double Cfrac,
-                         const boost::shared_ptr<StateMapping> Mapping =
-                             boost::make_shared<StateMappingLinear>())
+  explicit CloudFractionFromState(
+      double Cfrac, const boost::shared_ptr<StateMapping> Mapping =
+                        boost::make_shared<StateMappingLinear>())
   {
     init(Cfrac, Mapping);
   }
-  virtual ~CloudFractionFromState() {}
+  ~CloudFractionFromState() override = default;
   std::string sub_state_identifier() const override { return "cloud_fraction"; }
   std::string state_vector_name_i([[maybe_unused]] int i) const override
   {
@@ -90,7 +90,7 @@ public:
     Os << "Cloud Fraction State Vector: " << cloud_fraction();
   }
 private:
-  CloudFractionFromState() {}
+  CloudFractionFromState() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -127,7 +127,7 @@ public:
   {
     cloud_handling_vector_.push_back(Obj);
   }
-  virtual ~ForwardModelWithCloudHandling() {}
+  ~ForwardModelWithCloudHandling() override = default;
   void setup_grid() override { fmodel_->setup_grid(); }
   int num_channels() const override { return fmodel_->num_channels(); }
   SpectralDomain spectral_domain(int sensor_index) const override
@@ -200,7 +200,7 @@ private:
   boost::shared_ptr<CloudFraction> cfrac_;
   std::vector<boost::shared_ptr<GenericObjectWithCloudHandling>>
       cloud_handling_vector_;
-  ForwardModelWithCloudHandling() {}
+  ForwardModelWithCloudHandling() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

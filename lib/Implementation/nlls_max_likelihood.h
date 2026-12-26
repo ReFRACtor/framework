@@ -18,12 +18,12 @@ public:
   /// Constructor
   //-----------------------------------------------------------------------
 
-  NLLSMaxLikelihood(const boost::shared_ptr<MaxLikelihood>& ml)
+  explicit NLLSMaxLikelihood(const boost::shared_ptr<MaxLikelihood>& ml)
     : NLLSProblem(), NLLSProblemState(), ML(ml)
   {
   }
 
-  virtual ~NLLSMaxLikelihood() {}
+  ~NLLSMaxLikelihood() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the residual of the NLLS problem
@@ -91,7 +91,7 @@ public:
 
 protected:
   boost::shared_ptr<MaxLikelihood> ML;
-  NLLSMaxLikelihood() {}
+  NLLSMaxLikelihood() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

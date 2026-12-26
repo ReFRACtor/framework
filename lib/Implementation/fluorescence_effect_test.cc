@@ -159,7 +159,7 @@ namespace {
 // small_range's setup, for the cases below
 class FluorSetup {
 public:
-  FluorSetup(const FluorescenceFixture& F)
+  explicit FluorSetup(const FluorescenceFixture& F)
   {
     spec_samp.reset(new SimpleFixedSpectrumSampling(12930.15, 12931.14, 0.01,
                                                     12930.15, 12931.14, 0.01,
@@ -276,7 +276,7 @@ BOOST_AUTO_TEST_CASE(print_and_subobjects)
   std::ostringstream os;
   config_fluor->FluorescenceEffect::print(os);
   BOOST_CHECK(os.str().find("FluorescenceEffect") == 0);
-  BOOST_CHECK(os.str().find("Zenith angle") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Zenith angle"));
   BOOST_CHECK(check_snapshot("print", os.str()));
   std::vector<boost::shared_ptr<GenericObject>> sub =
       config_fluor->subobject_list();

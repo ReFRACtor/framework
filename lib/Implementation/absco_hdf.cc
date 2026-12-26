@@ -164,6 +164,7 @@ void AbscoHdf::load_file()
   // This may have a "\0" in it, so we create a string twice, the
   // second one ends at the first "\0".
   std::string t = hfile->read_field<std::string>("Gas_Index");
+  // NOLINTNEXTLINE(readability-redundant-string-cstr)
   field_name = std::string("Gas_") + t.c_str() + "_Absorption";
   // Determine if data is float or double. We use this to optimize the
   // read.
@@ -172,15 +173,17 @@ void AbscoHdf::load_file()
     is_float_ = true;
   else
     is_float_ = false;
-  std::string bindex = "";
+  std::string bindex;
   try {
     bindex = hfile->read_field<std::string>("Broadener_Index");
-    bindex = std::string(bindex.c_str()); // In case this ends in "\0"
+    // In case this ends in "\0"
+    // NOLINTNEXTLINE(readability-redundant-string-cstr)
+    bindex = std::string(bindex.c_str());
   } catch(const Exception& E) {
     // It is ok if we don't have a broadener, this just means that we
     // are reading a 3D file.
   }
-  if(bindex == "")
+  if(bindex.empty())
     ; // Nothing to do
   else if(bindex == "01")
     // This is HITRAN index 01, which is H2O. This is documented in
@@ -195,7 +198,7 @@ void AbscoHdf::load_file()
     throw e;
   }
 
-  if(bname.size() > 0)
+  if(!bname.empty())
     bvmr.push_back(
         hfile->read_field<double, 1>("Broadener_" + bindex + "_VMR").copy());
 }

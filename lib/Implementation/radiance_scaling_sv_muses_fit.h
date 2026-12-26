@@ -36,7 +36,7 @@ public:
     SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   }
 
-  virtual ~RadianceScalingSvMusesFit() {}
+  ~RadianceScalingSvMusesFit() override = default;
 
   std::string sub_state_identifier() const override
   {
@@ -80,7 +80,7 @@ public:
     return res;
   }
 private:
-  RadianceScalingSvMusesFit() {}
+  RadianceScalingSvMusesFit() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

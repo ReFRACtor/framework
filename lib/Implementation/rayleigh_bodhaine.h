@@ -35,7 +35,7 @@ public:
   void print(std::ostream& Os) const override { Os << "RayleighBodhaine"; }
 
 private:
-  RayleighBodhaine() {}
+  RayleighBodhaine() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

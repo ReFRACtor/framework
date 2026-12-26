@@ -222,8 +222,8 @@ void AbscoAer::load_file()
   }
   // The VMR in the AbscoAer file is in ppmv, while we expect just a
   // straight vmr. So multiple 1e-6 to get to the write units.
-  for(std::size_t i = 0; i < bvmr.size(); ++i)
-    bvmr[i] *= 1e-6;
+  for(auto& i : bvmr)
+    i *= 1e-6;
 }
 
 //-----------------------------------------------------------------------

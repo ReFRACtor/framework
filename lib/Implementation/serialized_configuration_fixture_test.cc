@@ -55,8 +55,7 @@ void check_epsilon(const ConfigurationFixture& fixture)
 
       std::cerr << sv_idx << ": " << sv_name
                 << ", epsilon = " << fixture.epsilon(sv_idx)
-                << ", epsilon_expected = " << epsilon_expected(sv_idx)
-                << std::endl;
+                << ", epsilon_expected = " << epsilon_expected(sv_idx) << '\n';
     }
   }
 
@@ -73,9 +72,9 @@ void compare_state_vector(const Array<double, 1>& sv_expt,
   for(int sv_idx = 0; sv_idx < sv_test.rows(); sv_idx++) {
     if(DEBUG) {
       std::cerr << sv_idx << " Lua:    " << names_expt(sv_idx) << " = "
-                << sv_expt(sv_idx) << std::endl
+                << sv_expt(sv_idx) << '\n'
                 << sv_idx << " Serial: " << names_test(sv_idx) << " = "
-                << sv_test(sv_idx) << std::endl;
+                << sv_test(sv_idx) << '\n';
     }
     BOOST_CHECK_CLOSE(sv_expt(sv_idx), sv_test(sv_idx), 1e-8);
   }

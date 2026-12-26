@@ -12,7 +12,7 @@ namespace FullPhysics {
 *******************************************************************/
 class Level1bCache : public Level1b {
 public:
-  Level1bCache(const Level1b& L1_in);
+  explicit Level1bCache(const Level1b& L1_in);
   Level1bCache(const blitz::Array<double, 1>& Lat,
                const blitz::Array<double, 1>& Lon,
                const blitz::Array<double, 1>& Sounding_zenith,
@@ -25,7 +25,7 @@ public:
                const std::vector<boost::shared_ptr<SpectralDomain>>& Samp_grid,
                const std::vector<boost::shared_ptr<Time>>& Tm,
                const std::vector<boost::shared_ptr<SpectralRange>>& Rad);
-  virtual ~Level1bCache() {}
+  ~Level1bCache() override = default;
   void print(std::ostream& Os) const override { Os << "Level1bCache"; }
   int number_spectrometer() const override
   {
@@ -242,7 +242,7 @@ private:
   std::vector<SpectralDomain> samp_grid;
   std::vector<Time> tm;
   std::vector<SpectralRange> rad;
-  Level1bCache() {}
+  Level1bCache() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

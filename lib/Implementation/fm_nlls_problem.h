@@ -18,7 +18,7 @@ public:
                 const blitz::Array<double, 1>& Rad_uncer,
                 const blitz::Array<double, 1> X_apriori,
                 const blitz::Array<double, 2> Apriori_cov);
-  virtual ~FmNLLSProblem() {}
+  ~FmNLLSProblem() override = default;
   int residual_size() const override { return rad.rows() + x_a.rows(); }
   int expected_parameter_size() const override { return x_a.rows(); }
   blitz::Array<double, 1> residual() override;
@@ -31,7 +31,7 @@ private:
   blitz::Array<double, 1> x_a;
   blitz::Array<double, 1> se_sqrt_inv;
   blitz::Array<double, 2> sa_sqrt_inv;
-  FmNLLSProblem() {}
+  FmNLLSProblem() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

@@ -102,7 +102,7 @@ void InstrumentDoppler::apply_effect(
 void InstrumentDoppler::print(std::ostream& Os,
                               [[maybe_unused]] bool Short_form) const
 {
-  Os << "InstrumentDoppler" << std::endl
+  Os << "InstrumentDoppler" << '\n'
      << "   Relative velocity: " << coefficient().value() << " " << vel_units
-     << std::endl;
+     << '\n';
 }

@@ -7,7 +7,7 @@ using namespace blitz;
 
 class CalcData {
 public:
-  CalcData(int D) : d(D) {}
+  explicit CalcData(int D) : d(D) {}
   int d_val() const { return d; }
   int d_val_fake_error() const { throw Exception("fake error"); }
 private:
@@ -116,7 +116,7 @@ BOOST_AUTO_TEST_CASE(test_error)
   hf1->close();
   hf2->close();
   // Normal file should not exist
-  BOOST_CHECK(fopen("output_hdf.h5", "r") == 0);
+  BOOST_CHECK(fopen("output_hdf.h5", "r") == nullptr);
   BOOST_CHECK_EQUAL(errno, ENOENT);
   // Error file should have C2, but not C1
   HdfFile hread("output_hdf.h5.error");

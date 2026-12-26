@@ -70,7 +70,7 @@ public:
       int Sounding_number, int Order, const std::string& Band_name,
       const std::string& Hdf_group = "Instrument/EmpiricalOrthogonalFunction",
       double Scale_to_stddev = 1e19);
-  virtual ~EmpiricalOrthogonalFunction() {}
+  ~EmpiricalOrthogonalFunction() override = default;
 
   std::string sub_state_identifier() const override
   {
@@ -134,14 +134,14 @@ public:
 private:
   std::string band_name;
   std::string hdf_group;
-  int order_;
-  int sounding_number_;
-  int spec_index_;
-  bool eof_depend_on_sounding_number_;
-  bool eof_scale_uncertainty_;
-  double scale_to_stddev_;
+  int order_ = 0;
+  int sounding_number_ = 0;
+  int spec_index_ = 0;
+  bool eof_depend_on_sounding_number_ = false;
+  bool eof_scale_uncertainty_ = false;
+  double scale_to_stddev_ = 0.0;
   ArrayWithUnit<double, 1> eof_;
-  EmpiricalOrthogonalFunction() {}
+  EmpiricalOrthogonalFunction() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

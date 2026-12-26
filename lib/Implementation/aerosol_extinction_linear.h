@@ -27,10 +27,10 @@ public:
                           const blitz::Array<double, 1>& Aext,
                           const std::string& Aerosol_name);
 
-  virtual ~AerosolExtinctionLinear() = default;
+  ~AerosolExtinctionLinear() override = default;
 
 protected:
-  AerosolExtinctionLinear() {}
+  AerosolExtinctionLinear() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

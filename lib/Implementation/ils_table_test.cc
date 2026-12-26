@@ -145,9 +145,8 @@ BOOST_AUTO_TEST_CASE(arrays)
   BOOST_CHECK_EQUAL(ils.wavenumber().rows(), 2);
   BOOST_CHECK_EQUAL(ils.delta_lambda().cols(), 5);
   BOOST_CHECK_CLOSE(ils.response()(1, 3), 0.5, 1e-12);
-  BOOST_CHECK(ils.print_to_string().find("Interpolate wavenumber: false") !=
-              std::string::npos);
-  BOOST_CHECK(ils.print_to_string().find("Hdf file") == std::string::npos);
+  BOOST_CHECK(ils.print_to_string().contains("Interpolate wavenumber: false"));
+  BOOST_CHECK(!ils.print_to_string().contains("Hdf file"));
   // A center of 1005 uses the table at 1000 (the last at or below it).
   // (Outside its delta lambda range a table is extrapolated linearly,
   // OUT_OF_RANGE_EXTRAPOLATE, so the points stay inside it.)
@@ -167,8 +166,7 @@ BOOST_AUTO_TEST_CASE(arrays)
 BOOST_AUTO_TEST_CASE(interpolate_wavenumber)
 {
   IlsTableLinear ils = triangle_table<IlsTableLinear>(true);
-  BOOST_CHECK(ils.print_to_string().find("Interpolate wavenumber: true") !=
-              std::string::npos);
+  BOOST_CHECK(ils.print_to_string().contains("Interpolate wavenumber: true"));
   Array<double, 1> wn(4);
   wn = 1006.7, 1007.2, 1007.5, 1008.3;
   // At 1007.5, 75% of the way from 1000 to 1010.
@@ -212,18 +210,15 @@ BOOST_AUTO_TEST_CASE(arrays_serialization)
   ils->ils(AutoDerivative<double>(1007.5), wn, a);
   r->ils(AutoDerivative<double>(1007.5), wn, b);
   BOOST_CHECK_MATRIX_CLOSE(a.value(), b.value());
-  BOOST_CHECK(r->print_to_string().find("Interpolate wavenumber: true") !=
-              std::string::npos);
+  BOOST_CHECK(r->print_to_string().contains("Interpolate wavenumber: true"));
 }
 
 BOOST_AUTO_TEST_CASE(hdf_print)
 {
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
   IlsTableLinear ils(hf, 0, "A-Band");
-  BOOST_CHECK(ils.print_to_string().find("ils_linear_table.h5") !=
-              std::string::npos);
-  BOOST_CHECK(ils.print_to_string().find("Instrument/ILS") !=
-              std::string::npos);
+  BOOST_CHECK(ils.print_to_string().contains("ils_linear_table.h5"));
+  BOOST_CHECK(ils.print_to_string().contains("Instrument/ILS"));
 }
 
 // Archives written before hdf_band_name was deleted (class version 0)

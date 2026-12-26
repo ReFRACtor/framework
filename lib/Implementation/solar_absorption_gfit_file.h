@@ -80,9 +80,9 @@ namespace FullPhysics {
 
 class SolarAbsorptionGfitFile : public SolarAbsorptionSpectrum {
 public:
-  SolarAbsorptionGfitFile(const std::string& Line_list_file,
-                          double Fraction_solar_diameter = 1.0);
-  virtual ~SolarAbsorptionGfitFile() {}
+  explicit SolarAbsorptionGfitFile(const std::string& Line_list_file,
+                                   double Fraction_solar_diameter = 1.0);
+  ~SolarAbsorptionGfitFile() override = default;
   void print(std::ostream& Os) const override;
   Spectrum
   solar_absorption_spectrum(const SpectralDomain& spec_domain) const override;
@@ -94,8 +94,8 @@ public:
 
 private:
   std::string line_list_file_;
-  double fraction_solar_diameter_;
-  SolarAbsorptionGfitFile() {}
+  double fraction_solar_diameter_ = 0.0;
+  SolarAbsorptionGfitFile() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

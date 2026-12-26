@@ -97,7 +97,7 @@ public:
       const boost::shared_ptr<StateMapping>& in_map =
           boost::make_shared<StateMappingLinear>());
 
-  virtual ~MaxAPosterioriSqrtConstraint() {}
+  ~MaxAPosterioriSqrtConstraint() override = default;
 
   void add_observer(Observer<MaxAPosterioriSqrtConstraint>& Obs) override
   {
@@ -179,7 +179,7 @@ private:
   blitz::Array<double, 2> K_x;
   blitz::Array<double, 2> msrmnt_jacobian_x;
   boost::shared_ptr<StateMapping> mapping_;
-  MaxAPosterioriSqrtConstraint() {}
+  MaxAPosterioriSqrtConstraint() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

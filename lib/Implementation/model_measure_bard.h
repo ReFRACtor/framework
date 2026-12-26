@@ -11,7 +11,7 @@ namespace FullPhysics {
 class ModelMeasureBard : virtual public ModelMeasure {
 
 public:
-  virtual ~ModelMeasureBard() {}
+  ~ModelMeasureBard() override = default;
 
   void model_eval() override;
 
@@ -33,7 +33,7 @@ protected:
   /// Constructor
   //-----------------------------------------------------------------------
 
-  ModelMeasureBard() {}
+  ModelMeasureBard() = default;
 
 private:
   friend class boost::serialization::access;

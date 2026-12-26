@@ -18,7 +18,8 @@ class ApplyInstrumentUnits : virtual public InstrumentCorrection,
                              public Printable<ApplyInstrumentUnits> {
 
 public:
-  ApplyInstrumentUnits(const Unit& units, const double scale_factor = 1.0)
+  explicit ApplyInstrumentUnits(const Unit& units,
+                                const double scale_factor = 1.0)
     : spectral_units(units), scaling(scale_factor) {};
 
   void apply_correction(const SpectralDomain& Pixel_grid,

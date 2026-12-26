@@ -14,10 +14,11 @@ namespace FullPhysics {
 class SurfaceTemperatureDirect
   : virtual public SubStateVectorArray<SurfaceTemperature> {
 public:
-  SurfaceTemperatureDirect(const ArrayWithUnit<double, 1>& surf_temp,
-                           boost::shared_ptr<StateMapping> in_map =
-                               boost::make_shared<StateMappingLinear>());
-  virtual ~SurfaceTemperatureDirect() {}
+  explicit SurfaceTemperatureDirect(
+      const ArrayWithUnit<double, 1>& surf_temp,
+      boost::shared_ptr<StateMapping> in_map =
+          boost::make_shared<StateMappingLinear>());
+  ~SurfaceTemperatureDirect() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the temperature of the surface. This is different than the
@@ -40,13 +41,13 @@ public:
   }
 private:
   Unit units;
-  SurfaceTemperatureDirect() {}
+  SurfaceTemperatureDirect() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<SurfaceTemperature>
-    SubStateVectorArraySurfaceTemperature;
+using SubStateVectorArraySurfaceTemperature =
+    SubStateVectorArray<SurfaceTemperature>;
 }
 
 FP_EXPORT_KEY(SurfaceTemperatureDirect)

@@ -58,16 +58,16 @@ void SerializedConfigurationFixture::init_epsilon()
       sv_idx++) {
     std::string sv_name = config_state_vector->state_vector_name()(sv_idx);
 
-    if(sv_name.find("CO2") == 0) {
+    if(sv_name.starts_with("CO2")) {
       // CO2 VMR
       epsilon(sv_idx) = 1e-7;
-    } else if(sv_name.find("Surface Pressure") == 0) {
+    } else if(sv_name.starts_with("Surface Pressure")) {
       // Surface Pressure
       epsilon(sv_idx) = 1e-3;
-    } else if(sv_name.find("Temperature") == 0) {
+    } else if(sv_name.starts_with("Temperature")) {
       // Temperature
       epsilon(sv_idx) = 1e-4;
-    } else if(sv_name.find("Aerosol") == 0) {
+    } else if(sv_name.starts_with("Aerosol")) {
       // Aerosol
       epsilon(sv_idx) = 1e-8;
     }

@@ -22,7 +22,7 @@ public:
 
     cloud_3d.reset(new Cloud3dEffect(initial_offset, initial_slope, band_name));
   }
-  virtual ~Cloud3dFixture() = default;
+  ~Cloud3dFixture() override = default;
 
   double initial_offset;
   double initial_slope;

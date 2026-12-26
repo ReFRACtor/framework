@@ -107,7 +107,7 @@ public:
                      const std::vector<boost::shared_ptr<Altitude>>& altv,
                      const boost::shared_ptr<Constant>& C);
 
-  virtual ~AtmosphereStandard() {}
+  ~AtmosphereStandard() override = default;
 
   ArrayAdWithUnit<double, 1> altitude(int spec_index) const override;
 
@@ -167,16 +167,14 @@ public:
   // state vector size used internally to allocated intermediate variables
   void notify_add(StateVector& Sv) override
   {
-    sv_jac_size =
-        static_cast<int>(Sv.state_with_derivative().number_variable());
+    sv_jac_size = Sv.state_with_derivative().number_variable();
 
     // Can handle invalidation of across channel caches when SV changes
     can_cache_channel = true;
   }
   void notify_remove(StateVector& Sv) override
   {
-    sv_jac_size =
-        static_cast<int>(Sv.state_with_derivative().number_variable());
+    sv_jac_size = Sv.state_with_derivative().number_variable();
 
     // Can no longer handle invalidation of across channel caches when
     // SV changes
@@ -185,8 +183,7 @@ public:
   void notify_update(const StateVector& Sv) override
   {
     notify_update_do(*this);
-    sv_jac_size =
-        static_cast<int>(Sv.state_with_derivative().number_variable());
+    sv_jac_size = Sv.state_with_derivative().number_variable();
 
     // Invalidate caches since changes have been made to the atmosphere classes
     invalidate_local_cache();
@@ -289,16 +286,16 @@ private:
   // locations and this location enters into the hydrostatic equations
   // that determine the gravity and altitude constants.
   std::vector<boost::shared_ptr<Altitude>> alt;
-  int sv_jac_size;
+  int sv_jac_size = 0;
 
   // We cache the last calculation of these values
   // Keeping these around to reuse helps since
   // its almost certain each subsequent calculation
   // will have the same size, meaning the .resize operation
   // has no work to do and no new memory has to be allocated
-  mutable int spec_index_tau_cache;
+  mutable int spec_index_tau_cache = 0;
   mutable boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop;
-  mutable int nlay;
+  mutable int nlay = 0;
 
   // Items that might need to be cached for access
   // outside of say the radiative transfer loop, without
@@ -307,15 +304,15 @@ private:
   boost::shared_ptr<ArrayAdCache<double, double, 1>> total_od_cache;
   mutable std::map<double, boost::shared_ptr<OpticalPropertiesWrtRt>>
       opt_prop_cache;
-  mutable int n_cache_calls;
-  mutable int n_cache_hits;
-  mutable int n_cache_miss;
+  mutable int n_cache_calls = 0;
+  mutable int n_cache_hits = 0;
+  mutable int n_cache_miss = 0;
 
   // Only allow the column_od and total_od caches if the state vector
   // gets attached, otherwise the cache could become inconsistent with
   // the underlying sources of optical property information if values
   // are changed through an update through the state vector
-  bool can_cache_channel;
+  bool can_cache_channel = false;
 
   void initialize();
   void check_cache_sensor(int spec_index) const;

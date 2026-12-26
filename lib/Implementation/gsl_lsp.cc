@@ -1,4 +1,4 @@
-#include <stdlib.h>
+#include <cstdlib>
 #include <fp_gsl_matrix.h>
 #include <gsl/gsl_vector.h>
 #include <gsl/gsl_matrix.h>

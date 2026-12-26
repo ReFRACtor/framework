@@ -10,10 +10,10 @@ class MeyerMLProblem : virtual public MaxLikelihood,
 public:
   MeyerMLProblem(const blitz::Array<double, 1>& measurement,
                  const blitz::Array<double, 1>& measurement_error_cov);
-  virtual ~MeyerMLProblem() {}
+  ~MeyerMLProblem() override = default;
   void print(std::ostream& Os) const override { Os << "MeyerMLProblem"; }
 private:
-  MeyerMLProblem() {}
+  MeyerMLProblem() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

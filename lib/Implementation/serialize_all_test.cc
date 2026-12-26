@@ -39,7 +39,7 @@ void print_names_class(const SerializeInstance& E)
     std::string nm = E.print_name.empty() ? E.name : E.print_name;
     BOOST_CHECK_MESSAGE(!s.empty(), "Empty print for " << E.name);
     // "*": a value type, whose print is the value (12.5 km)
-    BOOST_CHECK_MESSAGE(nm == "*" || s.find(nm) != std::string::npos,
+    BOOST_CHECK_MESSAGE(nm == "*" || s.contains(nm),
                         "Print of " << E.name << " doesn't contain \"" << nm
                                     << "\": " << s.substr(0, 200));
   } catch(const std::exception& ex) {
@@ -213,7 +213,7 @@ BOOST_AUTO_TEST_CASE(classes_in_archives)
     os2 << e.name << " ";
   BOOST_TEST_MESSAGE("Table entries (" << serialize_instances().size()
                                        << "): " << os2.str());
-  BOOST_CHECK(serialize_classes_seen().size() > 0);
+  BOOST_CHECK(!serialize_classes_seen().empty());
 }
 
 //-----------------------------------------------------------------------

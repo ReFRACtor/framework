@@ -18,7 +18,7 @@ public:
   {
   }
 
-  virtual ~Level1bScaleRadiance() {}
+  ~Level1bScaleRadiance() override = default;
 
   int number_spectrometer() const override
   {
@@ -74,7 +74,7 @@ public:
 private:
   boost::shared_ptr<Level1b> l1b;
   blitz::Array<double, 1> scaling;
-  Level1bScaleRadiance() {}
+  Level1bScaleRadiance() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

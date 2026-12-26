@@ -53,7 +53,7 @@ Spectrum FdForwardModel::radiance(int Spec_index, bool Skip_jacobian) const
     Exception err;
     err << "Statevector size does not match size of perturbation array, can "
            "not do FD jacobian calculations";
-    throw(err);
+    throw err;
   }
 
   // Loop over statevector perturbing each item in turn, saving value into jacobian array

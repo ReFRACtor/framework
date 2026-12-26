@@ -23,8 +23,8 @@ namespace FullPhysics {
 
 class TestModelState : public SubStateVectorObserver {
 public:
-  TestModelState(int N) : SubStateVectorObserver(N) {}
-  virtual ~TestModelState() {}
+  explicit TestModelState(int N) : SubStateVectorObserver(N) {}
+  ~TestModelState() override = default;
   void
   update_sub_state(const ArrayAd<double, 1>& Sv_sub,
                    [[maybe_unused]] const blitz::Array<double, 2>& Cov) override
@@ -56,7 +56,7 @@ public:
       units(Units), constant_radiance(Constant_radiance)
   {
   }
-  virtual ~TestLinearForwardModel() {}
+  ~TestLinearForwardModel() override = default;
   void setup_grid() override {}
   int num_channels() const override { return 1; }
   SpectralDomain
@@ -114,7 +114,7 @@ public:
       c(C.copy())
   {
   }
-  virtual ~TestObservation() {}
+  ~TestObservation() override = default;
   int num_channels() const override { return 1; }
   SpectralDomain
   spectral_domain([[maybe_unused]] int Sensor_index) const override

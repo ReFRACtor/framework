@@ -16,7 +16,7 @@ public:
   RelativeHumidity(const boost::shared_ptr<Absorber>& Abs,
                    const boost::shared_ptr<Temperature>& Temp,
                    const boost::shared_ptr<Pressure>& Press);
-  virtual ~RelativeHumidity() {}
+  ~RelativeHumidity() override = default;
   void print(std::ostream& Os) const;
   ArrayAd<double, 1> relative_humidity_grid() const;
   ArrayAd<double, 1> relative_humidity_layer() const;
@@ -25,8 +25,8 @@ private:
   boost::shared_ptr<Absorber> absorber;
   boost::shared_ptr<Temperature> temp;
   boost::shared_ptr<Pressure> press;
-  double c;
-  RelativeHumidity() {}
+  double c = 0.0;
+  RelativeHumidity() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

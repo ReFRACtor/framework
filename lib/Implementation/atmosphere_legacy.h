@@ -104,7 +104,7 @@ public:
                    const std::vector<boost::shared_ptr<Altitude>>& altv,
                    const boost::shared_ptr<Constant>& C);
 
-  virtual ~AtmosphereLegacy() {}
+  ~AtmosphereLegacy() override = default;
   ArrayAdWithUnit<double, 1> altitude(int spec_index) const override;
   int number_spectrometer() const override
   {
@@ -215,19 +215,16 @@ public:
   // state vector size used internally to allocated intermediate variables
   void notify_add(StateVector& Sv) override
   {
-    sv_jac_size =
-        static_cast<int>(Sv.state_with_derivative().number_variable());
+    sv_jac_size = Sv.state_with_derivative().number_variable();
   }
   void notify_remove(StateVector& Sv) override
   {
-    sv_jac_size =
-        static_cast<int>(Sv.state_with_derivative().number_variable());
+    sv_jac_size = Sv.state_with_derivative().number_variable();
   }
   void notify_update(const StateVector& Sv) override
   {
     notify_update_do(*this);
-    sv_jac_size =
-        static_cast<int>(Sv.state_with_derivative().number_variable());
+    sv_jac_size = Sv.state_with_derivative().number_variable();
   }
 
   void print(std::ostream& Os) const override;

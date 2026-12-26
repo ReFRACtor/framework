@@ -16,7 +16,7 @@ namespace {
 // A table that reports a broadener AbsorberAbsco doesn't support.
 class OtherBroadenerAbsco : public AbscoHdf {
 public:
-  OtherBroadenerAbsco(const std::string& Fname) : AbscoHdf(Fname) {}
+  explicit OtherBroadenerAbsco(const std::string& Fname) : AbscoHdf(Fname) {}
   std::string broadener_name(int) const override { return "n2"; }
 };
 
@@ -75,10 +75,10 @@ BOOST_AUTO_TEST_CASE(optical_depth_each_layer)
   BOOST_CHECK_MATRIX_CLOSE_TOL(od_calc_2, od_expect, 1e-10);
   if(false) {
     std::cerr << setprecision(20) << std::scientific << "# od_expect 12929.94"
-              << std::endl
-              << od_calc_1 << std::endl
-              << "# od_expect 12930.30" << std::endl
-              << od_calc_2 << std::endl;
+              << '\n'
+              << od_calc_1 << '\n'
+              << "# od_expect 12930.30" << '\n'
+              << od_calc_2 << '\n';
   }
 }
 
@@ -113,12 +113,10 @@ BOOST_AUTO_TEST_CASE(press_wf)
   BOOST_CHECK_CLOSE(a.xgas(0, "CO2").value(), 0.00039670981755915669, 1e-4);
   if(false) {
     std::cerr << setprecision(20) << std::scientific
-              << "# Expected pressure weighting function for layers."
-              << std::endl
-              << a.pressure_weighting_function_layer(0).value() << std::endl
-              << "# Expected pressure weighting function for levels"
-              << std::endl
-              << a.pressure_weighting_function_grid(0).value() << std::endl;
+              << "# Expected pressure weighting function for layers." << '\n'
+              << a.pressure_weighting_function_layer(0).value() << '\n'
+              << "# Expected pressure weighting function for levels" << '\n'
+              << a.pressure_weighting_function_grid(0).value() << '\n';
   }
 }
 

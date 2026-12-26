@@ -27,7 +27,7 @@ public:
   std::string state_vector_name_i(int i) const override;
   void print(std::ostream& Os) const override;
 private:
-  GroundLambertianPiecewise() {}
+  GroundLambertianPiecewise() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

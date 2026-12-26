@@ -59,8 +59,9 @@ void NLLSSolverGSLSM::solve()
 
   uint32_t num_step = 0;
   stat = UNTRIED;
-  if(s)
-    if(!(gsl_status = gsl_multifit_nlinear_init(GslVector(X).gsl(), &f, s))) {
+  if(s) {
+    gsl_status = gsl_multifit_nlinear_init(GslVector(X).gsl(), &f, s);
+    if(gsl_status == GSL_SUCCESS) {
       stat = CONTINUE;
       do {
         num_step++;
@@ -131,6 +132,7 @@ void NLLSSolverGSLSM::solve()
               (P->num_cost_evaluations() < max_cost_f_calls) &&
               (P->message() == NLLSProblem::NONE));
     }
+  }
 
   //  The following three lines are only for recording purpose.
   //

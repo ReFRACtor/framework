@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_CASE(serialize_write)
   f = 0.1, 0.2;
   boost::shared_ptr<StokesCoefficientFraction> sp =
       boost::make_shared<StokesCoefficientFraction>(coeff, f);
-  BOOST_CHECK(serialize_write_string(sp).size() > 0);
+  BOOST_CHECK(!serialize_write_string(sp).empty());
   StokesCoefficientFraction& s = *sp;
   BOOST_CHECK_EQUAL(s.state_vector_name_i(0), "Parallel Polarization Band 1");
 }

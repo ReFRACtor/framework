@@ -27,7 +27,7 @@ public:
   AerosolPropertyRhHdf(const HdfFile& F, const std::string& Group_name,
                        const boost::shared_ptr<Pressure>& Press,
                        const boost::shared_ptr<RelativeHumidity>& Rh);
-  virtual ~AerosolPropertyRhHdf() {}
+  ~AerosolPropertyRhHdf() override = default;
   ArrayAd<double, 1>
   extinction_coefficient_each_layer(double wn) const override;
   virtual ArrayAd<double, 1>
@@ -52,7 +52,7 @@ private:
   std::vector<boost::shared_ptr<LinearInterpolate<double, double>>> qscat;
   std::vector<boost::shared_ptr<ScatteringMomentInterpolate>> pf;
   std::string hdf_file, hdf_group;
-  AerosolPropertyRhHdf() {}
+  AerosolPropertyRhHdf() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

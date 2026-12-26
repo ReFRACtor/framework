@@ -108,8 +108,8 @@ SpectralDomain NonuniformSpectrumSampling::spectral_domain(
     return ispec;
   // Find all points in ispec that are closest to one of the grid points.
   std::map<double, bool> res;
-  typedef std::map<double, bool>::iterator it_type;
-  typedef std::map<double, bool>::value_type val_type;
+  using it_type = std::map<double, bool>::iterator;
+  using val_type = std::map<double, bool>::value_type;
   BOOST_FOREACH(double x, ispec.data())
     res[x] = false;
   BOOST_FOREACH(double x,

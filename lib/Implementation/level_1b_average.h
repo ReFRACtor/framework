@@ -13,11 +13,11 @@ namespace FullPhysics {
 *******************************************************************/
 class Level1bAverage : public Level1b {
 public:
-  Level1bAverage(const std::vector<boost::shared_ptr<Level1b>>& Data)
+  explicit Level1bAverage(const std::vector<boost::shared_ptr<Level1b>>& Data)
     : l1b(Data)
   {
   }
-  virtual ~Level1bAverage() {}
+  ~Level1bAverage() override = default;
   int number_spectrometer() const override;
   DoubleWithUnit relative_velocity(int Spec_index) const override;
   Time time(int Spec_index) const override;
@@ -42,7 +42,7 @@ private:
   template<typename T>
   void assert_field_equal(T&& check_field, const char* Name, int arg1) const;
   std::vector<boost::shared_ptr<Level1b>> l1b;
-  Level1bAverage() {}
+  Level1bAverage() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

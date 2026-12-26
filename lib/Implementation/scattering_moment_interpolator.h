@@ -70,10 +70,10 @@ public:
     Os << "ScatteringMomentInterpolate2Point";
   }
 private:
-  double wn0;
+  double wn0 = 0.0;
   blitz::Array<double, 2> pf0;
   blitz::Array<double, 2> delta_pf0;
-  ScatteringMomentInterpolate2Point() {}
+  ScatteringMomentInterpolate2Point() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -101,9 +101,9 @@ public:
   blitz::Array<double, 2> operator()(double x, int nummom = -1,
                                      int nscatt = -1) const
   {
-    typedef std::map<double,
-                     boost::shared_ptr<ScatteringMomentInterpolate2Point>>::
-        const_iterator Itype;
+    using Itype =
+        std::map<double, boost::shared_ptr<ScatteringMomentInterpolate2Point>>::
+            const_iterator;
     Itype i = inter.lower_bound(x);
     if(i == inter.end()) // If we are past the upper end,
                          // then extrapolate
@@ -114,7 +114,7 @@ public:
   void print(std::ostream& Os) const { Os << "ScatteringMomentInterpolate"; }
 private:
   std::map<double, boost::shared_ptr<ScatteringMomentInterpolate2Point>> inter;
-  ScatteringMomentInterpolate() {}
+  ScatteringMomentInterpolate() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

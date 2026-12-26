@@ -74,7 +74,7 @@ struct SerializeInstance {
   std::string fresh_write_machine_dependent;
 };
 
-typedef std::vector<SerializeInstance> SerializeInstanceTable;
+using SerializeInstanceTable = std::vector<SerializeInstance>;
 
 /// All instances.
 const SerializeInstanceTable& serialize_instances();

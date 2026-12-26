@@ -138,7 +138,7 @@ void SpectralWindowRange::range_array(const ArrayWithUnit<double, 3>& Ran)
         << "(for lower and upper bound). Found depth of " << Ran.value.depth();
     throw err;
   }
-  if(bad_sample_mask_.size() != 0 &&
+  if(!bad_sample_mask_.empty() &&
      static_cast<int>(bad_sample_mask_.size()) != Ran.rows()) {
     Exception err;
     err << "The bad sample mask has " << bad_sample_mask_.size()
@@ -158,7 +158,7 @@ SpectralBound SpectralWindowRange::spectral_bound() const
     DoubleWithUnit lv(min(range_.value(i, ra, ra)), range_.units);
     DoubleWithUnit uv(max(range_.value(i, ra, ra)), range_.units);
 
-    if(range_.units.is_commensurate(units::sample_index) && disp_.size() > 0) {
+    if(range_.units.is_commensurate(units::sample_index) && !disp_.empty()) {
       SpectralDomain pgrid = disp_[static_cast<std::size_t>(i)]->pixel_grid();
 
       // Special handling for SampleIndex, so it isn't out of range

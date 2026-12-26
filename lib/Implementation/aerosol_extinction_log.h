@@ -28,10 +28,10 @@ public:
                        const blitz::Array<double, 1>& Aext,
                        const std::string& Aerosol_name);
 
-  virtual ~AerosolExtinctionLog() = default;
+  ~AerosolExtinctionLog() override = default;
 
 protected:
-  AerosolExtinctionLog() {}
+  AerosolExtinctionLog() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

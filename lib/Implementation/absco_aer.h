@@ -47,9 +47,9 @@ public:
     NEAREST_NEIGHBOR_WN = 1,
     INTERPOLATE_WN = 2
   };
-  AbscoAer(const std::string& Fname, double Table_scale = 1.0,
-           int Cache_nline = 5000,
-           InterpolationType Itype = THROW_ERROR_IF_NOT_ON_WN_GRID);
+  explicit AbscoAer(const std::string& Fname, double Table_scale = 1.0,
+                    int Cache_nline = 5000,
+                    InterpolationType Itype = THROW_ERROR_IF_NOT_ON_WN_GRID);
   AbscoAer(const std::string& Fname, const SpectralBound& Spectral_bound,
            const std::vector<double>& Table_scale, int Cache_nline = 5000,
            InterpolationType Itype = THROW_ERROR_IF_NOT_ON_WN_GRID);
@@ -59,7 +59,7 @@ public:
   void load_file(const std::string& Fname, const SpectralBound& Spectral_bound,
                  const std::vector<double>& Table_scale,
                  int Cache_nline = 5000);
-  virtual ~AbscoAer() {}
+  ~AbscoAer() override = default;
   int number_broadener() const override
   {
     return static_cast<int>(bname.size());
@@ -121,15 +121,15 @@ public:
   blitz::Array<float, 4> read_float_2b(double wn) const override;
 private:
   void load_file();
-  bool is_float_;
-  int cache_nline;
-  InterpolationType itype_;
+  bool is_float_ = false;
+  int cache_nline = 0;
+  InterpolationType itype_{};
   std::vector<blitz::Array<double, 1>> bvmr;
   boost::shared_ptr<HdfFile> hfile;
-  mutable int cache_double_lbound;
-  mutable int cache_double_ubound;
-  mutable int cache_float_lbound;
-  mutable int cache_float_ubound;
+  mutable int cache_double_lbound = 0;
+  mutable int cache_double_ubound = 0;
+  mutable int cache_float_lbound = 0;
+  mutable int cache_float_ubound = 0;
   template<class T> void bound_set(int lbound, int sz) const;
   mutable blitz::Array<double, 5> read_cache_double;
   mutable blitz::Array<float, 5> read_cache_float;
@@ -137,7 +137,8 @@ private:
   template<class T> void swap(int i) const;
   std::string field_name;
   // valid_range attribute of the table, values outside it are read as 0
-  double valid_min, valid_max;
+  double valid_min = 0.0;
+  double valid_max = 0.0;
   std::vector<std::string> bname;
   blitz::Array<double, 1> pgrid;
   blitz::Array<double, 2> tgrid;
@@ -148,8 +149,8 @@ private:
   blitz::Array<int, 2> extent_index;
   // This just points to front of wn. We store this here so
   // don't need to keep calculating this.
-  double* wnfront;
-  AbscoAer() {}
+  double* wnfront = nullptr;
+  AbscoAer() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

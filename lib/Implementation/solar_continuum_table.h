@@ -17,17 +17,17 @@ class SolarContinuumTable : public SolarContinuumSpectrum {
 public:
   SolarContinuumTable(const HdfFile& F, const std::string& Hdf_group,
                       bool Convert_from_photon = true);
-  virtual ~SolarContinuumTable() {}
+  ~SolarContinuumTable() override = default;
   void print(std::ostream& Os) const override;
   Spectrum
   solar_continuum_spectrum(const SpectralDomain& spec_domain) const override;
 private:
   Unit domain_unit, range_unit;
   LinearInterpolate<double, double> table;
-  bool convert_from_photon;
+  bool convert_from_photon = false;
   std::string hdf_file_name;
   std::string hdf_group;
-  SolarContinuumTable() {}
+  SolarContinuumTable() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

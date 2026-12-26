@@ -33,11 +33,11 @@ AbsorberXSec::AbsorberXSec(
     const std::vector<boost::shared_ptr<XSecTable>>& XSec_tables)
   : press(Press), temp(Temp), alt(Alt), vmr(Vmr), xsec_tables(XSec_tables)
 {
-  if(vmr.size() == 0) {
+  if(vmr.empty()) {
     throw Exception("No vmr objects passed");
   }
 
-  if(xsec_tables.size() == 0) {
+  if(xsec_tables.empty()) {
     throw Exception("No cross section tables passed");
   }
 

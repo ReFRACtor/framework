@@ -14,9 +14,9 @@ namespace FullPhysics {
 *******************************************************************/
 class SerializedConfigurationFixture : public ConfigurationFixture {
 public:
-  SerializedConfigurationFixture(const std::string& Serialized_file);
+  explicit SerializedConfigurationFixture(const std::string& Serialized_file);
 
-  virtual ~SerializedConfigurationFixture() = default;
+  ~SerializedConfigurationFixture() override = default;
 
 protected:
   void init_variables() override;

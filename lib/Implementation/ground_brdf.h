@@ -97,7 +97,7 @@ protected:
              const std::vector<std::string>& Desc_band_names,
              boost::shared_ptr<StateMapping> Mapping);
 
-  GroundBrdf() {}
+  GroundBrdf() = default;
 
   virtual ArrayAd<double, 1> brdf_parameters_flat() const;
 
@@ -108,8 +108,8 @@ protected:
   blitz::Array<double, 1> black_sky_params(int Spec_index);
   blitz::Array<double, 1> kernel_value_params(int Spec_index);
 
-  int num_weight_params;
-  int num_coeff;
+  int num_weight_params = 0;
+  int num_coeff = 0;
 
 private:
   friend class boost::serialization::access;
@@ -149,7 +149,7 @@ private:
     : GroundBrdf(Spec_coeffs, Ref_points, Desc_band_names, Mapping)
   {
   }
-  GroundBrdfVeg() {}
+  GroundBrdfVeg() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -187,7 +187,7 @@ private:
     : GroundBrdf(Spec_coeffs, Ref_points, Desc_band_names, Mapping)
   {
   }
-  GroundBrdfSoil() {}
+  GroundBrdfSoil() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

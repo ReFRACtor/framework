@@ -43,11 +43,11 @@ void RadianceScaling::apply_scaling(const SpectralDomain& Grid,
 void RadianceScaling::print(std::ostream& Os) const
 {
   Poly1d scaling_poly(scaling_coeff.value(), false);
-  Os << "RadianceScaling:" << std::endl;
+  Os << "RadianceScaling:" << '\n';
   OstreamPad opad(Os, "    ");
-  opad << "Band: " << band_name << std::endl
-       << "Scaling polynomial:" << std::endl
-       << "    " << scaling_poly << std::endl
-       << "Offset: " << offset.value() << std::endl;
+  opad << "Band: " << band_name << '\n'
+       << "Scaling polynomial:" << '\n'
+       << "    " << scaling_poly << '\n'
+       << "Offset: " << offset.value() << '\n';
   opad.strict_sync();
 }

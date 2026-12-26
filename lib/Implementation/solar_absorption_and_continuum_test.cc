@@ -23,7 +23,7 @@ namespace {
 // Constant spectra with the units given
 class ConstantAbsorption : public SolarAbsorptionSpectrum {
 public:
-  ConstantAbsorption(const Unit& U) : units(U) {}
+  explicit ConstantAbsorption(const Unit& U) : units(U) {}
   Spectrum solar_absorption_spectrum(const SpectralDomain& D) const override
   {
     Array<double, 1> v(D.data().rows());
@@ -145,10 +145,9 @@ BOOST_AUTO_TEST_CASE(accessors_print_and_spectrum)
   sol_mod.SolarAbsorptionAndContinuum::print(os);
   std::string pr = os.str();
   BOOST_CHECK(pr.find("SolarAbsorptionAndContinuum:") == 0);
-  BOOST_CHECK(pr.find("SolarDopplerShiftDistanceVelocity") !=
-              std::string::npos);
-  BOOST_CHECK(pr.find("SolarAbsorptionSpectrum") != std::string::npos);
-  BOOST_CHECK(pr.find("SolarContinuumSpectrum") != std::string::npos);
+  BOOST_CHECK(pr.contains("SolarDopplerShiftDistanceVelocity"));
+  BOOST_CHECK(pr.contains("SolarAbsorptionSpectrum"));
+  BOOST_CHECK(pr.contains("SolarContinuumSpectrum"));
   BOOST_CHECK(check_snapshot("print", pr));
   // 0.5 * 4 / 2^2 for the solar distance of 2 AU
   Array<double, 1> wn(2);

@@ -16,7 +16,7 @@ namespace FullPhysics {
 class ModelMeasureStandard : virtual public ModelMeasure {
 
 public:
-  virtual ~ModelMeasureStandard() {}
+  ~ModelMeasureStandard() override = default;
 
   void model_eval() override;
 
@@ -96,7 +96,7 @@ protected:
       const std::vector<boost::shared_ptr<Observation>>& observation,
       const boost::shared_ptr<StateVector>& state_vector);
 
-  ModelMeasureStandard() {}
+  ModelMeasureStandard() = default;
 
   virtual void radiance_from_fm(bool skip_check = false);
 

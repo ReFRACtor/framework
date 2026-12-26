@@ -1,4 +1,6 @@
 #include "uniform_spectrum_sampling.h"
+
+#include <algorithm>
 #include "fp_serialize_support.h"
 
 using namespace FullPhysics;
@@ -34,7 +36,7 @@ SpectralDomain UniformSpectrumSampling::spectral_domain(
     lowres_conv.push_back(
         DoubleWithUnit(v, Lowres_grid.units()).convert_wave(u_grid).value);
   }
-  std::sort(lowres_conv.begin(), lowres_conv.end());
+  std::ranges::sort(lowres_conv);
 
   // Determine an integral amount of spacing units to add to the beginning and end of the grid
   DoubleWithUnit offset =
@@ -55,11 +57,11 @@ SpectralDomain UniformSpectrumSampling::spectral_domain(
 
   // Make sure the computed grid points are
   // in sorted order
-  std::sort(highres_points.begin(), highres_points.end());
+  std::ranges::sort(highres_points);
 
   // Create result object
   Array<double, 1> uniform_vals(static_cast<int>(highres_points.size()));
-  std::copy(highres_points.begin(), highres_points.end(), uniform_vals.begin());
+  std::ranges::copy(highres_points, uniform_vals.begin());
   SpectralDomain uniform_grid = SpectralDomain(uniform_vals, u_out);
 
   return uniform_grid;

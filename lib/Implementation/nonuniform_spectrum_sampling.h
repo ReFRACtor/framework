@@ -38,7 +38,7 @@ public:
       const SpectralDomain& Grid3,
       const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling);
 
-  virtual ~NonuniformSpectrumSampling() {}
+  ~NonuniformSpectrumSampling() override = default;
 
   SpectralDomain spectral_domain_interpolated(
       int Spec_index, const SpectralDomain& Lowres_grid,
@@ -68,7 +68,7 @@ private:
   SpectralDomain sort_sd(const SpectralDomain& In) const;
   boost::shared_ptr<SpectrumSampling> interpolated_sampling;
   std::vector<SpectralDomain> spec_domain;
-  NonuniformSpectrumSampling() {}
+  NonuniformSpectrumSampling() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

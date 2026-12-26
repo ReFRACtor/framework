@@ -56,7 +56,7 @@ ModelMeasureStandard::ModelMeasureStandard(
     const boost::shared_ptr<StateVector>& state_vector)
   : fm(forward_model), obs(observation), sv(state_vector)
 {
-  if(forward_model.size() < 1)
+  if(forward_model.empty())
     throw Exception("Need to have at least one forward model.");
   if(forward_model.size() != observation.size())
     throw Exception(

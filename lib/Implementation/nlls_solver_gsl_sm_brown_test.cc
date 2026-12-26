@@ -414,9 +414,9 @@ BOOST_AUTO_TEST_CASE(verbose_print_state)
   NLLSSolverGSLSM solver(nlls, 100, gsl_multifit_nlinear_default_parameters(),
                          1.0e-6, 6.0555e-06, 0.0, true);
   std::string out = capture_stdout([&]() { solver.solve(); });
-  BOOST_CHECK(out.find("Solver 'trust-region/levenberg-marquardt';  iter =") !=
-              std::string::npos);
-  BOOST_CHECK(out.find("Where x is") != std::string::npos);
+  BOOST_CHECK(
+      out.contains("Solver 'trust-region/levenberg-marquardt';  iter ="));
+  BOOST_CHECK(out.contains("Where x is"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

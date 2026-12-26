@@ -49,7 +49,7 @@ public:
   {
   }
 
-  virtual ~RadianceScaling() {};
+  ~RadianceScaling() override = default;
 
   void print(std::ostream& Os) const override;
 

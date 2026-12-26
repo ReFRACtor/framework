@@ -19,7 +19,7 @@ public:
   NLLSProblemScaled(const blitz::Array<double, 1>& s,
                     const boost::shared_ptr<NLLSProblem>& p);
 
-  virtual ~NLLSProblemScaled() {}
+  ~NLLSProblemScaled() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the residual of the scaled NLLS problem
@@ -109,7 +109,7 @@ protected:
   blitz::Array<double, 1> S;
   boost::shared_ptr<NLLSProblem> P;
 private:
-  NLLSProblemScaled() {}
+  NLLSProblemScaled() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

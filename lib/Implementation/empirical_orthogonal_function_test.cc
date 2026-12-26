@@ -142,7 +142,7 @@ BOOST_AUTO_TEST_CASE(basic)
 // here, since the test data has only the 2D table form.
 namespace {
 // A name without a comma, for the arguments of the check macros.
-typedef Array<double, 1> A1;
+using A1 = Array<double, 1>;
 const Unit rad_unit("W / cm^2 / sr / cm^-1");
 
 ArrayWithUnit<double, 1> test_waveform()
@@ -233,7 +233,7 @@ BOOST_AUTO_TEST_CASE(apply_correction_and_jacobian)
   std::vector<int> bad = {1, 3, 6};
   SpectralRange sr3(rad.copy(), rad_unit);
   BOOST_CHECK_THROW(eof.apply_correction(sd, bad, sr3), Exception);
-  BOOST_CHECK(eof.print_to_string().find("Band A") != std::string::npos);
+  BOOST_CHECK(eof.print_to_string().contains("Band A"));
 }
 
 BOOST_AUTO_TEST_CASE(read_waveform)
@@ -244,8 +244,7 @@ BOOST_AUTO_TEST_CASE(read_waveform)
   EmpiricalOrthogonalFunction e1(1.0, f, 0, 1, 1, "B1", "Eof");
   BOOST_CHECK_MATRIX_CLOSE(e1.eof().value, A1(test_waveform().value * 2));
   BOOST_CHECK_EQUAL(e1.sub_state_identifier(), "eof_1_1");
-  BOOST_CHECK(e1.print_to_string().find("Depend on sounding number: yes") !=
-              std::string::npos);
+  BOOST_CHECK(e1.print_to_string().contains("Depend on sounding number: yes"));
   BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, f, 0, 2, 1, "B1", "Eof"),
                     Exception);
   BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, f, 0, -1, 1, "B1", "Eof"),
@@ -254,8 +253,7 @@ BOOST_AUTO_TEST_CASE(read_waveform)
   EmpiricalOrthogonalFunction e2(1.0, f, 0, 5, 2, "B1", "Eof");
   BOOST_CHECK_MATRIX_CLOSE(e2.eof().value, test_waveform().value);
   BOOST_CHECK_EQUAL(e2.eof().units.name(), rad_unit.name());
-  BOOST_CHECK(e2.print_to_string().find("Depend on sounding number: no") !=
-              std::string::npos);
+  BOOST_CHECK(e2.print_to_string().contains("Depend on sounding number: no"));
 }
 
 BOOST_AUTO_TEST_CASE(scale_by_uncertainty)
@@ -275,7 +273,7 @@ BOOST_AUTO_TEST_CASE(scale_by_uncertainty)
   Array<double, 1> ev(e.eof().value);
   BOOST_CHECK_CLOSE(sqrt(sum(sqr(ev - mean(ev))) / (ev.rows() - 1)), stddev,
                     1e-10);
-  BOOST_CHECK(e.print_to_string().find("Scale to stddev") != std::string::npos);
+  BOOST_CHECK(e.print_to_string().contains("Scale to stddev"));
   // The 1D form.
   EmpiricalOrthogonalFunction e2(1.0, f, unc, 0, 0, 2, "B1", "Eof", stddev);
   BOOST_CHECK_MATRIX_CLOSE(e2.eof().value, A1(w * stddev / sd));
@@ -316,8 +314,7 @@ BOOST_AUTO_TEST_CASE(interpolate_to_sample_grid)
     }
   }
   BOOST_CHECK_MATRIX_CLOSE_TOL(e.eof().value, expect, 1e-9);
-  BOOST_CHECK(e.print_to_string().find("Depend on sounding number: no") !=
-              std::string::npos);
+  BOOST_CHECK(e.print_to_string().contains("Depend on sounding number: no"));
   // 3D table: the sounding's table, wavenumbers in cm^-1 by default.
   EmpiricalOrthogonalFunction e3(1.0, grid, f, 1, 1, 1, "B2", "Grid3");
   expect = 4, 4.5, 5.25, 6;

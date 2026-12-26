@@ -49,8 +49,7 @@ REGISTER_LUA_END()
 {
   printf("Solver '%s';  iter = %3u;  c(x) = %g;  gsl status = %s\n",
          gsl_multimin_fminimizer_name(s), iter,
-         gsl_multimin_fminimizer_minimum(s),
-         gsl_strerror(static_cast<int>(status)));
+         gsl_multimin_fminimizer_minimum(s), gsl_strerror(status));
 
   printf("Where x is\n");
   (void)gsl_vector_fprintf(stdout, gsl_multimin_fminimizer_x(s), "%25.14lf");
@@ -131,9 +130,9 @@ void CostMinimizerGSL::solve()
 
   int num_step = 0;
   stat = UNTRIED;
-  if(s && ss_initialized)
-    if(!(gsl_status =
-             gsl_multimin_fminimizer_set(s, &f, GslVector(X).gsl(), ss))) {
+  if(s && ss_initialized) {
+    gsl_status = gsl_multimin_fminimizer_set(s, &f, GslVector(X).gsl(), ss);
+    if(gsl_status == GSL_SUCCESS) {
       stat = CONTINUE;
       do {
         num_step++;
@@ -174,6 +173,7 @@ void CostMinimizerGSL::solve()
       } while(gsl_status_s == GSL_CONTINUE &&
               P->num_cost_evaluations() < max_cost_f_calls);
     }
+  }
 
   // The following two lines are only for recording purpose.
   //

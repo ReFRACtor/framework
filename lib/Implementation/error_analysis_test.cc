@@ -20,7 +20,7 @@ public:
     : ModelMeasure(Msrmnt, Cov), MaxAPosteriori(Apriori, Apriori_cov)
   {
   }
-  virtual ~LinearMap() {}
+  ~LinearMap() override = default;
   int expected_parameter_size() const override { return 2; }
   void model_eval() override
   {

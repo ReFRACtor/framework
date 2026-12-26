@@ -12,14 +12,14 @@ class AltitudeHydrostatic;
 class AltitudeHydrostaticCache : public CalculationCache<AltitudeHydrostatic> {
 public:
   AltitudeHydrostaticCache() : owner(0) {}
-  virtual ~AltitudeHydrostaticCache() {}
+  ~AltitudeHydrostaticCache() override = default;
   void fill_cache(const AltitudeHydrostatic& A) override;
   // The pressure or temperature changed: the altitude and gravity values are stale, and so is
   // anything that depends on them, so tell the observers of the altitude.
   void invalidate_cache() override;
   void set_owner(const AltitudeHydrostatic* Owner) { owner = Owner; }
-  typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>
-      lin_type;
+  using lin_type =
+      LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>;
   boost::shared_ptr<lin_type> alt;
   boost::shared_ptr<lin_type> grav;
 private:
@@ -47,7 +47,7 @@ public:
                       const DoubleWithUnit& Latitude,
                       const DoubleWithUnit& Surface_height,
                       const int Num_sublayer = 10);
-  virtual ~AltitudeHydrostatic() {};
+  ~AltitudeHydrostatic() override = default;
   AutoDerivativeWithUnit<double>
   altitude(const AutoDerivativeWithUnit<double>& P) const override
   {
@@ -73,12 +73,12 @@ private:
   mutable boost::shared_ptr<AltitudeHydrostaticCache> cache;
   boost::shared_ptr<Pressure> p;
   boost::shared_ptr<Temperature> t;
-  int num_sublayer;
+  int num_sublayer = 0;
   AutoDerivative<double> gravity_calc(double gdlat,
                                       AutoDerivative<double> altit) const;
   void altitude_calc(const ArrayAdWithUnit<double, 1>& press_grid,
                      const ArrayAdWithUnit<double, 1>& temp_grid) const;
-  AltitudeHydrostatic() {}
+  AltitudeHydrostatic() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

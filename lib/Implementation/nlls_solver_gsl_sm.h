@@ -52,7 +52,7 @@ public:
   {
   }
 
-  virtual ~NLLSSolverGSLSM() {}
+  ~NLLSSolverGSLSM() override = default;
 
   void solve() override;
 
@@ -64,9 +64,9 @@ public:
 
 
 protected:
-  double X_tol;
-  double G_tol;
-  double F_tol;
+  double X_tol = 0.0;
+  double G_tol = 0.0;
+  double F_tol = 0.0;
 
   gsl_multifit_nlinear_parameters FDF_params;
 

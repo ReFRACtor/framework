@@ -29,10 +29,8 @@ BOOST_AUTO_TEST_CASE(radiance_and_jacobian)
     // Regenerate expected values
     std::ofstream out(test_data_dir() + "expected/rayleigh_only/reflectance");
     out << std::setprecision(20) << std::scientific;
-    out << "# reflectance value" << std::endl
-        << refl_rayleigh.value() << std::endl;
-    out << "# reflectance jacobian" << std::endl
-        << refl_rayleigh.jacobian() << std::endl;
+    out << "# reflectance value" << '\n' << refl_rayleigh.value() << '\n';
+    out << "# reflectance jacobian" << '\n' << refl_rayleigh.jacobian() << '\n';
   }
 
   IfstreamCs expt_data(test_data_dir() + "expected/rayleigh_only/reflectance");

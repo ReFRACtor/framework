@@ -18,12 +18,12 @@ public:
   /// Constructor
   //-----------------------------------------------------------------------
 
-  NLLSMaxAPosteriori(const boost::shared_ptr<MaxAPosteriori>& map)
+  explicit NLLSMaxAPosteriori(const boost::shared_ptr<MaxAPosteriori>& map)
     : NLLSProblem(), NLLSProblemState(), MAP(map)
   {
   }
 
-  virtual ~NLLSMaxAPosteriori() {}
+  ~NLLSMaxAPosteriori() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the residual of the NLLS problem
@@ -94,7 +94,7 @@ public:
 
 protected:
   boost::shared_ptr<MaxAPosteriori> MAP;
-  NLLSMaxAPosteriori() {}
+  NLLSMaxAPosteriori() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

@@ -75,7 +75,7 @@ void ConnorConvergence::convergence_check(const FitStatistic& fs_last,
   if(r1 >= 0.0)
     ratio = 0.0;
   //
-  else if(fabs(r2) < (-r1 * (1e-20)))
+  else if(fabs(r2) < (-r1 * 1e-20))
     ratio = 1.0;
   else
     ratio = r1 / r2;

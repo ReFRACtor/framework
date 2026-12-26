@@ -35,7 +35,7 @@ public:
                        const std::string& Band_name,
                        boost::shared_ptr<StateMapping> Mapping =
                            boost::make_shared<StateMappingLinear>());
-  virtual ~DispersionPolynomial() {}
+  ~DispersionPolynomial() override = default;
 
   //-----------------------------------------------------------------------
   /// Dispersion offset. This is just coeff(0), but we wrap this for use
@@ -96,7 +96,7 @@ private:
   blitz::Array<double, 1> variable_values_;
   // Very similar to index_array, but always 1 based.
   blitz::Array<int, 1> spectral_index;
-  DispersionPolynomial() {}
+  DispersionPolynomial() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

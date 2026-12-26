@@ -15,11 +15,11 @@ public:
   AbsorberVmrLevelScaled(const boost::shared_ptr<Pressure>& Press,
                          const blitz::Array<double, 1>& Vmr_profile,
                          double Scale, const std::string& Gas_name);
-  virtual ~AbsorberVmrLevelScaled() {}
+  ~AbsorberVmrLevelScaled() override = default;
   virtual double scale_factor() const;
   std::string state_vector_name_i(int coeff_idx) const override;
 protected:
-  AbsorberVmrLevelScaled() {}
+  AbsorberVmrLevelScaled() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

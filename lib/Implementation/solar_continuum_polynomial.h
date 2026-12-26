@@ -14,16 +14,16 @@ namespace FullPhysics {
 
 class SolarContinuumPolynomial : public SolarContinuumSpectrum {
 public:
-  SolarContinuumPolynomial(const ArrayWithUnit<double, 1>& Param,
-                           bool Convert_from_photon = true);
-  virtual ~SolarContinuumPolynomial() {}
+  explicit SolarContinuumPolynomial(const ArrayWithUnit<double, 1>& Param,
+                                    bool Convert_from_photon = true);
+  ~SolarContinuumPolynomial() override = default;
   void print(std::ostream& Os) const override;
   Spectrum
   solar_continuum_spectrum(const SpectralDomain& spec_domain) const override;
 private:
   ArrayWithUnit<double, 1> param;
-  bool convert_from_photon;
-  SolarContinuumPolynomial() {}
+  bool convert_from_photon = false;
+  SolarContinuumPolynomial() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

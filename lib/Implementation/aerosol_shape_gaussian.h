@@ -30,10 +30,10 @@ public:
                        const blitz::Array<double, 1>& Coeffs,
                        const std::string& Aerosol_name, const bool Linear_AOD);
 
-  virtual ~AerosolShapeGaussian() {}
+  ~AerosolShapeGaussian() override = default;
 
 private:
-  AerosolShapeGaussian() {}
+  AerosolShapeGaussian() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

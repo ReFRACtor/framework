@@ -188,7 +188,7 @@ BOOST_AUTO_TEST_CASE(direct_convolution)
   boost::shared_ptr<Ils> cl = deep_copy(ils);
   BOOST_CHECK_MATRIX_CLOSE_TOL(cl->apply_ils(wn, c.rad, plist), expect, 1e-12);
   BOOST_CHECK(ils->print_to_string().find("IlsFastApply") == 0);
-  BOOST_CHECK(ils->print_to_string().find("Band_1") != std::string::npos);
+  BOOST_CHECK(ils->print_to_string().contains("Band_1"));
 }
 
 BOOST_AUTO_TEST_CASE(bad_input)

@@ -16,12 +16,12 @@ class IlsInstrument : virtual public Instrument,
                       public Observer<Ils>,
                       public Observer<InstrumentCorrection> {
 public:
-  IlsInstrument(
+  explicit IlsInstrument(
       const std::vector<boost::shared_ptr<Ils>>& Ils_list,
       const std::vector<std::vector<boost::shared_ptr<InstrumentCorrection>>>&
           Instrument_correction = std::vector<
               std::vector<boost::shared_ptr<InstrumentCorrection>>>());
-  virtual ~IlsInstrument() {}
+  ~IlsInstrument() override = default;
   int number_spectrometer() const override
   {
     return static_cast<int>(ils_.size());
@@ -71,7 +71,7 @@ public:
 private:
   std::vector<boost::shared_ptr<Ils>> ils_;
   std::vector<std::vector<boost::shared_ptr<InstrumentCorrection>>> inst_corr;
-  IlsInstrument() {}
+  IlsInstrument() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

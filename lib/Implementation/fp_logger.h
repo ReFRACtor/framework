@@ -15,11 +15,11 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  FpLogger(int Verbosity_level = LogImp::DEBUG)
+  explicit FpLogger(int Verbosity_level = LogImp::DEBUG)
     : verbosity_level_(Verbosity_level)
   {
   }
-  virtual ~FpLogger() {}
+  ~FpLogger() override = default;
   void flush(log_level l) override;
   std::ostream* stream() override { return &std::cout; }
 private:

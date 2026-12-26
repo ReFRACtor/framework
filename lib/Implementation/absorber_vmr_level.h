@@ -18,9 +18,9 @@ public:
                    const std::string& Gas_name,
                    boost::shared_ptr<StateMapping> in_map =
                        boost::make_shared<StateMappingLinear>(),
-                   const boost::shared_ptr<Pressure>& Coeff_Press = NULL);
+                   const boost::shared_ptr<Pressure>& Coeff_Press = nullptr);
 
-  virtual ~AbsorberVmrLevel() {}
+  ~AbsorberVmrLevel() override = default;
   void print(std::ostream& Os) const override;
   std::string sub_state_identifier() const override
   {
@@ -46,7 +46,7 @@ public:
 
 protected:
   void calc_vmr() const override;
-  AbsorberVmrLevel() {}
+  AbsorberVmrLevel() = default;
 private:
   boost::shared_ptr<Pressure> coeff_pressure;
 

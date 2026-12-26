@@ -39,7 +39,7 @@ public:
   {
   }
 
-  virtual ~SolarAbsorptionAndContinuum() {}
+  ~SolarAbsorptionAndContinuum() override = default;
 
   //-----------------------------------------------------------------------
   /// The SolarDopplerShift object used by this class.
@@ -108,7 +108,7 @@ private:
   boost::shared_ptr<SolarDopplerShift> doppler_shift_;
   boost::shared_ptr<SolarAbsorptionSpectrum> absorption_spectrum_;
   boost::shared_ptr<SolarContinuumSpectrum> continuum_spectrum_;
-  SolarAbsorptionAndContinuum() {}
+  SolarAbsorptionAndContinuum() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

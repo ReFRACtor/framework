@@ -31,7 +31,7 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK(f.wavenumber_grid().rows() > 1);
   BOOST_CHECK_EQUAL(f.pressure_grid().rows(), f.number_layer());
   BOOST_CHECK_EQUAL(f.temperature_grid().cols(), f.number_temperature());
-  BOOST_CHECK(f.print_to_string().find("AbscoCoeff") != std::string::npos);
+  BOOST_CHECK(f.print_to_string().contains("AbscoCoeff"));
   if(false) {
     std::cerr << setprecision(20) << std::scientific
               << "# This is the expected pressure grid.\n"

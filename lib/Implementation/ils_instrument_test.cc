@@ -183,7 +183,7 @@ BOOST_AUTO_TEST_CASE(extension_notify_and_corrections)
   inst->add_observer(c);
   inst->notify_update(*inst->ils(0));
   BOOST_CHECK_EQUAL(c.n_update, 1);
-  if(inst->instrument_correction(0).size() > 0)
+  if(!inst->instrument_correction(0).empty())
     inst->notify_update(*inst->instrument_correction(0)[0]);
   else
     inst->notify_update(*inst->ils(1));

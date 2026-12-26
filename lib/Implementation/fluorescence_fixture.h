@@ -18,6 +18,6 @@ public:
     }
   }
 
-  virtual ~FluorescenceFixture() {}
+  ~FluorescenceFixture() override = default;
   boost::shared_ptr<FluorescenceEffect> config_fluor;
 };

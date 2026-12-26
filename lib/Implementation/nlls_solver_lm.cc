@@ -11,12 +11,13 @@ using namespace Eigen;
 
 #define MAP_BRM_ERM(BMatrix)                                                   \
   Map<const Matrix<double, Dynamic, Dynamic, RowMajor>>(                       \
-      BMatrix.data(), BMatrix.rows(), BMatrix.cols())
+      (BMatrix).data(), (BMatrix).rows(), (BMatrix).cols())
 #define MAP_BV_ECV(BVector)                                                    \
-  Map<const VectorXd>(BVector.data(), static_cast<Eigen::Index>(BVector.size()))
+  Map<const VectorXd>((BVector).data(),                                        \
+                      static_cast<Eigen::Index>((BVector).size()))
 #define MAP_ECV_BV(EVector)                                                    \
-  blitz::Array<double, 1>(EVector.data(),                                      \
-                          shape(static_cast<int>(EVector.size())),             \
+  blitz::Array<double, 1>((EVector).data(),                                    \
+                          shape(static_cast<int>((EVector).size())),           \
                           neverDeleteData)
 
 //  Given val1 and val2, this function computes the cos (c)
@@ -33,7 +34,7 @@ void givens(double val1, double val2, double& c, double& s)
 {
   double tempDbl;
 
-  if(!val2) {
+  if(val2 == 0) {
     c = 1.0;
     s = 0.0;
   } else {
@@ -49,9 +50,10 @@ void givens(double val1, double val2, double& c, double& s)
   }
 }
 
+namespace {
 // std::isfinite rather than Eigen's allFinite, which computes x - x and
 // so raises a floating point exception for an infinity.
-static bool all_finite(const blitz::Array<double, 1>& a)
+bool all_finite(const blitz::Array<double, 1>& a)
 {
   for(int i = 0; i < a.rows(); ++i)
     if(!std::isfinite(a(i)))
@@ -59,13 +61,14 @@ static bool all_finite(const blitz::Array<double, 1>& a)
   return true;
 }
 
-static bool all_finite(const blitz::Array<double, 2>& a)
+bool all_finite(const blitz::Array<double, 2>& a)
 {
   for(int i = 0; i < a.rows(); ++i)
     for(int j = 0; j < a.cols(); ++j)
       if(!std::isfinite(a(i, j)))
         return false;
   return true;
+}
 }
 
 NLLSSolverLM::NLLSSolverLM(const boost::shared_ptr<NLLSProblem>& p,
@@ -260,37 +263,38 @@ void NLLSSolverLM::print_state(ostream& ostr)
   oldState.copyfmt(ostr);
 
   if(num_accepted_steps() <= 0)
-    ostr << "========== Solver hm_lmder: at current point ==========" << endl;
+    ostr << "========== Solver hm_lmder: at current point ==========" << '\n';
   else
     ostr << "========== Solver hm_lmder: after taking " << num_accepted_steps()
-         << " step(s) ==========" << endl;
-  ostr << "C(x) = (|f(x)|^2)/2:        " << P->cost() << endl
-       << "status:                     " << status_str() << endl
-       << endl;
+         << " step(s) ==========" << '\n';
+  ostr << "C(x) = (|f(x)|^2)/2:        " << P->cost() << '\n'
+       << "status:                     " << status_str() << '\n'
+       << '\n';
 
   (void)ostr.precision(10);
 
   const uint16_t cw = 20;
   ostr << setw(cw) << "x" << setw(cw) << "gradient" << setw(cw) << "diag(W)"
-       << endl
+       << '\n'
        << setw(cw) << "----------------" << setw(cw) << "----------------"
-       << setw(cw) << "----------------" << endl;
+       << setw(cw) << "----------------" << '\n';
   for(int32_t i = 0; i < P->parameter_size(); i++)
     ostr << setw(cw) << P->parameters()(i) << setw(cw) << P->gradient()(i)
-         << setw(cw) << W(i) << endl;
-  ostr << endl;
+         << setw(cw) << W(i) << '\n';
+  ostr << '\n' << flush;
 
   ostr.copyfmt(oldState);
 }
 
 void NLLSSolverLM::print_state_linearity(ostream& ostr)
 {
-  ostr << "========== Solver hm_lmder: step linearity params ==========" << endl
-       << "rho (actual to predicted):  " << Ap.cr_ratio << endl
-       << "lambda:                     " << Ap.lambda << endl
-       << "t.r. radius:                " << Ap.tr_rad << endl
-       << "scaled step norm:           " << Ap.scaled_step_norm << endl
-       << endl;
+  ostr << "========== Solver hm_lmder: step linearity params ==========" << '\n'
+       << "rho (actual to predicted):  " << Ap.cr_ratio << '\n'
+       << "lambda:                     " << Ap.lambda << '\n'
+       << "t.r. radius:                " << Ap.tr_rad << '\n'
+       << "scaled step norm:           " << Ap.scaled_step_norm << '\n'
+       << '\n'
+       << flush;
 }
 
 NLLSSolver::status_t NLLSSolverLM::iterate()

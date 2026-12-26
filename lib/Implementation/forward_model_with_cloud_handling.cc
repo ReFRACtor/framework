@@ -1,4 +1,6 @@
 #include "forward_model_with_cloud_handling.h"
+
+#include <algorithm>
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
 #include "logger.h"
@@ -71,9 +73,8 @@ Spectrum ForwardModelWithCloudHandling::radiance(int sensor_index,
 
   ArrayAd<double, 1> dcfrac(
       dclear.rows(),
-      std::max(std::max(cfrac_->cloud_fraction().number_variable(),
-                        dclear.number_variable()),
-               dcloud.number_variable()));
+      std::max({cfrac_->cloud_fraction().number_variable(),
+                dclear.number_variable(), dcloud.number_variable()}));
 
   for(int i = 0; i < dcfrac.rows(); ++i)
     dcfrac(i) = dcloud(i) * cfrac_->cloud_fraction() +
@@ -98,7 +99,7 @@ void ForwardModelWithCloudHandling::print(std::ostream& Os) const
 
 void ForwardModelWithCloudHandling::set_do_cloud(bool do_cloud) const
 {
-  for(auto f : cloud_handling_vector_)
+  for(const auto& f : cloud_handling_vector_)
     f->do_cloud(do_cloud);
 }
 
@@ -106,7 +107,7 @@ void ForwardModelWithCloudHandling::notify_spectrum_update(
     const Spectrum& updated_spec, const std::string& spec_name,
     int sensor_index) const
 {
-  if(olist.size() > 0)
+  if(!olist.empty())
     notify_update_do(boost::make_shared<NamedSpectrum>(updated_spec, spec_name,
                                                        sensor_index));
 }

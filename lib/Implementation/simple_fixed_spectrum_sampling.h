@@ -22,7 +22,7 @@ public:
                               double wn_start3, double wn_end3,
                               double wn_step3);
 
-  virtual ~SimpleFixedSpectrumSampling() {}
+  ~SimpleFixedSpectrumSampling() override = default;
 
   //-----------------------------------------------------------------------
   /// Wave numbers to use for the given spectrometer.
@@ -38,7 +38,7 @@ public:
   void print(std::ostream& Os) const override;
 private:
   std::vector<SpectralDomain> spec_domain;
-  SimpleFixedSpectrumSampling() {}
+  SimpleFixedSpectrumSampling() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

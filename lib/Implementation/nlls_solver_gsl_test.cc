@@ -1029,7 +1029,7 @@ BOOST_AUTO_TEST_CASE(create_functions)
 {
   // The three flavours of GSL solver, made the way the Lua registration
   // does, all find the Brown minimum
-  typedef boost::shared_ptr<IterativeSolver> (*creator)(
+  using creator = boost::shared_ptr<IterativeSolver> (*)(
       const boost::shared_ptr<CostFunc>&, int, double, double, double, bool);
   creator c[3] = {nlls_solver_gsl_create, nlls_solver_gsl_lmder_create,
                   nlls_solver_gsl_lmsder_create};
@@ -1061,9 +1061,9 @@ BOOST_AUTO_TEST_CASE(verbose_print_state)
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, true);
   std::string out = capture_stdout([&]() { solver.solve(); });
-  BOOST_CHECK(out.find("Solver 'lmsder';  iter =") != std::string::npos);
-  BOOST_CHECK(out.find("Where x is") != std::string::npos);
-  BOOST_CHECK(out.find("The gradient g(x) is") != std::string::npos);
+  BOOST_CHECK(out.contains("Solver 'lmsder';  iter ="));
+  BOOST_CHECK(out.contains("Where x is"));
+  BOOST_CHECK(out.contains("The gradient g(x) is"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

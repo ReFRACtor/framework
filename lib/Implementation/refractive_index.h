@@ -35,7 +35,7 @@ AutoDerivative<double> calc_rho(const AutoDerivative<double>& p,
 class AtmRefractiveIndex {
 
 public:
-  virtual ~AtmRefractiveIndex() {}
+  virtual ~AtmRefractiveIndex() = default;
   //-----------------------------------------------------------------------
   /// Number of levels of atmospheric data represented
   //-----------------------------------------------------------------------
@@ -111,7 +111,7 @@ public:
 class SimpleRefractiveIndex : public AtmRefractiveIndex {
 
 public:
-  virtual ~SimpleRefractiveIndex() {}
+  ~SimpleRefractiveIndex() override = default;
   SimpleRefractiveIndex(double bwpar,
                         const blitz::Array<AutoDerivative<double>, 1>& press,
                         const blitz::Array<AutoDerivative<double>, 1>& temp);
@@ -150,7 +150,7 @@ public:
                      const blitz::Array<AutoDerivative<double>, 1>& temp,
                      const blitz::Array<AutoDerivative<double>, 1>& co2_vmr,
                      const blitz::Array<AutoDerivative<double>, 1>& h2o_vmr);
-  virtual ~OcoRefractiveIndex() {}
+  ~OcoRefractiveIndex() override = default;
   int number_level() const override { return press_.rows(); }
   AutoDerivative<double> at_level(int level_index) const override;
   AutoDerivative<double>

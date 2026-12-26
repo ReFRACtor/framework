@@ -13,9 +13,9 @@ public:
   //-----------------------------------------------------------------------
   IlsGaussian(double a, const std::string& Band_name) : band_name_(Band_name)
   {
-    gamma = a / sqrt(2);
+    gamma = a / std::numbers::sqrt2;
   }
-  virtual ~IlsGaussian() {}
+  ~IlsGaussian() override = default;
 
   void ils(const AutoDerivative<double>& wn_center,
            const blitz::Array<double, 1>& wn,
@@ -23,9 +23,9 @@ public:
   void print(std::ostream& os) const override { os << "IlsGaussian"; }
   std::string band_name() const override { return band_name_; }
 private:
-  double gamma;
+  double gamma = 0.0;
   std::string band_name_;
-  IlsGaussian() {}
+  IlsGaussian() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -67,7 +67,7 @@ void ils_coefs(double wn_center, Array<double,1> wn,
   double b;
   Array<double,1> L1(wn_length);
   Array<double,1> L2(wn_length);
-  double gamma;
+  double gamma = 0.0;
   int i;
 
     // init

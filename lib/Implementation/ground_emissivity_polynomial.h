@@ -65,7 +65,7 @@ protected:
                              const std::vector<std::string>& Desc_band_names,
                              boost::shared_ptr<StateMapping> Mapping);
 
-  GroundEmissivityPolynomial() {}
+  GroundEmissivityPolynomial() = default;
 private:
   ArrayWithUnit<double, 1> reference_points;
   std::vector<std::string> desc_band_names;

@@ -89,7 +89,7 @@ private:
   DoubleWithUnit lza;
   DoubleWithUnit reference;
   Unit retrieval_unit;
-  int spec_index;
+  int spec_index = 0;
 
   // Fluorescence contribution
   mutable ArrayAd<double, 1> f_contrib_ad;
@@ -101,7 +101,7 @@ private:
   // scaled by the stokes value
   boost::shared_ptr<StokesCoefficient> stokes_coef;
 
-  FluorescenceEffect() {}
+  FluorescenceEffect() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

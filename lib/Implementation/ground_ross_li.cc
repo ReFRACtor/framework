@@ -135,14 +135,13 @@ void GroundRossLi::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
   Os << "GroundRossLi (" << (scaled_ ? "scaled RTLS" : "standard RTLS")
-     << "):" << std::endl;
+     << "):" << '\n';
   for(int b_idx = 0; b_idx < number_spectrometer(); b_idx++)
-    opad << "Band: " << desc_band_names[static_cast<std::size_t>(b_idx)]
-         << std::endl
-         << "Kiso: " << kiso(b_idx).value() << std::endl
-         << "Kvol: " << kvol(b_idx).value() << std::endl
-         << "Kgeo: " << kgeo(b_idx).value() << std::endl
-         << "Reference Point: " << reference_points(b_idx) << std::endl
-         << std::endl;
+    opad << "Band: " << desc_band_names[static_cast<std::size_t>(b_idx)] << '\n'
+         << "Kiso: " << kiso(b_idx).value() << '\n'
+         << "Kvol: " << kvol(b_idx).value() << '\n'
+         << "Kgeo: " << kgeo(b_idx).value() << '\n'
+         << "Reference Point: " << reference_points(b_idx) << '\n'
+         << '\n';
   opad.strict_sync();
 }

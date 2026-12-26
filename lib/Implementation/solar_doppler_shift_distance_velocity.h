@@ -21,7 +21,7 @@ public:
       const DoubleWithUnit& Solar_relative_velocity,
       bool Apply_doppler_shift = true);
 
-  virtual ~SolarDopplerShiftDistanceVelocity() {}
+  ~SolarDopplerShiftDistanceVelocity() override = default;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -49,9 +49,9 @@ public:
 private:
   DoubleWithUnit solar_distance_; ///< Earth-Sun distance
   DoubleWithUnit solar_relative_velocity_;
-  double doppler_shift_;     ///< Doppler shift factor.
-  bool apply_doppler_shift_; ///< If true, apply doppler shift.
-  SolarDopplerShiftDistanceVelocity() {}
+  double doppler_shift_ = 0.0;       ///< Doppler shift factor.
+  bool apply_doppler_shift_ = false; ///< If true, apply doppler shift.
+  SolarDopplerShiftDistanceVelocity() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

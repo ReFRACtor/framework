@@ -100,7 +100,7 @@ NLLSProblemScaled::scale_parameters(const Array<double, 1>& x) const
 {
   Array<double, 1> _x_(x.copy());
   for(int i = 0; i < _x_.rows(); i++)
-    if(S(i))
+    if(S(i) != 0)
       _x_(i) /= S(i);
   return _x_;
 }
@@ -110,7 +110,7 @@ NLLSProblemScaled::unscale_parameters(const Array<double, 1>& x) const
 {
   Array<double, 1> _x_(x.copy());
   for(int i = 0; i < _x_.rows(); i++)
-    if(S(i))
+    if(S(i) != 0)
       _x_(i) *= S(i);
   return _x_;
 }

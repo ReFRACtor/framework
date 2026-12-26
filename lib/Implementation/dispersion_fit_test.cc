@@ -43,9 +43,9 @@ BOOST_AUTO_TEST_CASE(basic)
     Array<double, 1> diff(disp_sol(Range::all(), 0) -
                           disp_expt(Range::all(), 0));
     std::cout << std::setprecision(10) << std::scientific
-              << "Dispersion solution: " << std::endl
-              << disp_sol << std::endl
-              << "Diff: " << diff << std::endl;
+              << "Dispersion solution: " << '\n'
+              << disp_sol << '\n'
+              << "Diff: " << diff << '\n';
   }
 }
 

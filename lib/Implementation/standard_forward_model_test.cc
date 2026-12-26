@@ -146,11 +146,10 @@ BOOST_AUTO_TEST_CASE(radiance_and_jacobian)
     std::ofstream expt_out(
         test_data_dir() +
         "expected/standard_forward_model/radiance_and_jacobian");
-    expt_out << std::setprecision(20) << std::scientific << "# Radiance"
-             << std::endl
-             << rad.value() << std::endl
-             << "# Jacobian" << std::endl
-             << rad.jacobian() << std::endl;
+    expt_out << std::setprecision(20) << std::scientific << "# Radiance" << '\n'
+             << rad.value() << '\n'
+             << "# Jacobian" << '\n'
+             << rad.jacobian() << '\n';
   }
   Array<double, 1> rad_expect;
   Array<double, 2> jac_expect;
@@ -374,7 +373,7 @@ Array<double, 1> step_for(const StateVector& Sv, const Array<double, 1>& Eps,
   for(const auto& n : Names) {
     bool found = false;
     for(int i = 0; i < nm.rows() && !found; ++i)
-      if(nm(i).find(n) != std::string::npos) {
+      if(nm(i).contains(n)) {
         step(i) = Eps(i);
         found = true;
       }

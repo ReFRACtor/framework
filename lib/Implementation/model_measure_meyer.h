@@ -11,7 +11,7 @@ namespace FullPhysics {
 class ModelMeasureMeyer : virtual public ModelMeasure {
 
 public:
-  virtual ~ModelMeasureMeyer() {}
+  ~ModelMeasureMeyer() override = default;
 
   void model_eval() override;
 
@@ -33,7 +33,7 @@ protected:
   /// Constructor
   //-----------------------------------------------------------------------
 
-  ModelMeasureMeyer() {}
+  ModelMeasureMeyer() = default;
 
 private:
   friend class boost::serialization::access;

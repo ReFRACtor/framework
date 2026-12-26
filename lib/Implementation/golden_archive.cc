@@ -5,6 +5,7 @@
 #include "boost_rational_serialize_support.h"
 #include "lidort_interface_types.h"
 #include "vlidort_interface_types.h"
+#include <algorithm>
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/archive/polymorphic_binary_iarchive.hpp>
 #include <boost/archive/polymorphic_binary_oarchive.hpp>
@@ -103,7 +104,7 @@ template<class T> std::string binary_write_value(const T& V)
 
 template<class T> T binary_read_value(const std::string& S)
 {
-  T res;
+  T res{};
   std::istringstream is(S);
   boost::archive::polymorphic_binary_iarchive ia(is);
   boost::archive::polymorphic_iarchive& pia = ia;
@@ -319,8 +320,7 @@ std::vector<GoldenEntry> class_entries()
     };
     e.machine_dependent = se.fresh_write_machine_dependent;
     const auto& opt = golden_optional_paths();
-    e.needs_optional_data =
-        std::find(opt.begin(), opt.end(), e.path) != opt.end();
+    e.needs_optional_data = std::ranges::find(opt, e.path) != opt.end();
     res.push_back(e);
   }
   return res;
@@ -416,8 +416,7 @@ bool FullPhysics::golden_other_rt_dimensions(const GoldenEntry& E,
   try {
     E.rewrite(Archive);
   } catch(const std::exception& ex) {
-    return std::string(ex.what()).find("written by a build with other") !=
-           std::string::npos;
+    return std::string(ex.what()).contains("written by a build with other");
   }
   return false;
 }

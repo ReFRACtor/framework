@@ -179,7 +179,7 @@ GroundLambertian::albedo_covariance(const int spec_index) const
 
 std::string GroundLambertian::state_vector_name_i(int i) const
 {
-  int b_idx = int(i / number_params());
+  int b_idx = (i / number_params());
   int c_idx = i - number_params() * b_idx;
   return "Ground Lambertian " +
          desc_band_names[static_cast<std::size_t>(b_idx)] + " Albedo Parm " +
@@ -189,12 +189,11 @@ std::string GroundLambertian::state_vector_name_i(int i) const
 void GroundLambertian::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
-  Os << "GroundLambertian:" << std::endl;
+  Os << "GroundLambertian:" << '\n';
   for(int b_idx = 0; b_idx < number_spectrometer(); b_idx++)
-    opad << "Band: " << desc_band_names[static_cast<std::size_t>(b_idx)]
-         << std::endl
-         << "Coefficient: " << albedo_coefficients(b_idx).value() << std::endl
-         << std::endl
-         << "Reference Point: " << reference_points(b_idx) << std::endl;
+    opad << "Band: " << desc_band_names[static_cast<std::size_t>(b_idx)] << '\n'
+         << "Coefficient: " << albedo_coefficients(b_idx).value() << '\n'
+         << '\n'
+         << "Reference Point: " << reference_points(b_idx) << '\n';
   opad.strict_sync();
 }

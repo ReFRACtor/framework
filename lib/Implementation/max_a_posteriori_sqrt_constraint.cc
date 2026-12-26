@@ -107,6 +107,9 @@ void MaxAPosterioriSqrtConstraint::parameters(const blitz::Array<double, 1>& z)
 {
   if(!parameters_different(z))
     return;
+  // Not ModelMeasureStandard's, which puts the parameters in the state
+  // vector as they are: here they are mapped first
+  // NOLINTNEXTLINE(bugprone-parent-virtual-call)
   ModelMeasure::parameters(z);
   blitz::Array<double, 1> x = mapping_->mapped_state(z).value();
   sv->update_state(x);

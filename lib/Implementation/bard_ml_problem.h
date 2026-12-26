@@ -10,10 +10,10 @@ class BardMLProblem : virtual public MaxLikelihood,
 public:
   BardMLProblem(const blitz::Array<double, 1>& measurement,
                 const blitz::Array<double, 1>& measurement_error_cov);
-  virtual ~BardMLProblem() {}
+  ~BardMLProblem() override = default;
   void print(std::ostream& Os) const override { Os << "BardMLProblem"; }
 private:
-  BardMLProblem() {}
+  BardMLProblem() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

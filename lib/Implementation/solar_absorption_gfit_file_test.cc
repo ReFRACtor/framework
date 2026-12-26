@@ -49,9 +49,8 @@ BOOST_AUTO_TEST_CASE(no_fortran)
   BOOST_CHECK_EQUAL(s.fraction_solar_diameter(), 0.5);
   std::ostringstream os;
   os << s;
-  BOOST_CHECK(os.str().find("Solar Absorption GFIT File") != std::string::npos);
-  BOOST_CHECK(os.str().find("Fraction solar diameter: 0.5") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("Solar Absorption GFIT File"));
+  BOOST_CHECK(os.str().contains("Fraction solar diameter: 0.5"));
   SolarAbsorptionGfitFile sdef(test_data_dir() + line_list);
   BOOST_CHECK_EQUAL(sdef.fraction_solar_diameter(), 1.0);
   if(!have_serialize_supported())
@@ -110,7 +109,7 @@ int status_in_child(const std::function<void()>& F, const std::string& Msg)
     try {
       F();
     } catch(const Exception& e) {
-      res = (std::string(e.what()).find(Msg) != std::string::npos ? 0 : 1);
+      res = (std::string(e.what()).contains(Msg) ? 0 : 1);
     } catch(...) {
       res = 1;
     }

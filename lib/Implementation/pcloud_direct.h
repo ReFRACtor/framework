@@ -13,10 +13,10 @@ namespace FullPhysics {
 *******************************************************************/
 class PcloudDirect : virtual public SubStateVectorArray<Pcloud> {
 public:
-  PcloudDirect(const ArrayWithUnit<double, 1>& pcloud,
-               boost::shared_ptr<StateMapping> in_map =
-                   boost::make_shared<StateMappingLinear>());
-  virtual ~PcloudDirect() {}
+  explicit PcloudDirect(const ArrayWithUnit<double, 1>& pcloud,
+                        boost::shared_ptr<StateMapping> in_map =
+                            boost::make_shared<StateMappingLinear>());
+  ~PcloudDirect() override = default;
 
   AutoDerivativeWithUnit<double>
   pressure_cloud(int sensor_index) const override;
@@ -28,12 +28,12 @@ public:
 
 private:
   Unit units;
-  PcloudDirect() {}
+  PcloudDirect() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<Pcloud> SubStateVectorArrayPcloud;
+using SubStateVectorArrayPcloud = SubStateVectorArray<Pcloud>;
 }
 
 FP_EXPORT_KEY(PcloudDirect)

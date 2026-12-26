@@ -1,5 +1,6 @@
 #include "error_analysis.h"
 #include "absorber_absco.h"
+#include <algorithm>
 #include <new> // std::bad_alloc
 using namespace FullPhysics;
 using namespace blitz;
@@ -148,7 +149,7 @@ double ErrorAnalysis::noise_level(int band) const
     dr.push_back(DataRow(i, rad.data()(i)));
   }
 
-  std::sort(dr.begin(), dr.end(), DataRowCompare()); // Max to min value
+  std::ranges::sort(dr, DataRowCompare()); // Max to min value
   double sum_noise = 0;
 
   for(int i = 0; i < nrad; ++i) {
@@ -260,7 +261,7 @@ double ErrorAnalysis::relative_residual_mean_sq(int Band) const
   }
 
   double result = residual_mean_sq(Band);
-  return result ? (result / signal_level(Band)) : 0;
+  return result != 0 ? (result / signal_level(Band)) : 0;
 }
 
 //-----------------------------------------------------------------------

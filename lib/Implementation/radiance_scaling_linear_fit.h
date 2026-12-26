@@ -34,7 +34,7 @@ public:
   {
   }
 
-  virtual ~RadianceScalingLinearFit() {}
+  ~RadianceScalingLinearFit() override = default;
 
   void apply_correction(const SpectralDomain& Pixel_grid,
                         const std::vector<int>& Pixel_list,
@@ -54,8 +54,8 @@ public:
   }
 private:
   SpectralRange measured_radiance;
-  bool do_offset;
-  RadianceScalingLinearFit() {}
+  bool do_offset = false;
+  RadianceScalingLinearFit() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

@@ -12,10 +12,10 @@ namespace FullPhysics {
 *******************************************************************/
 class ScaleCloudDirect : virtual public SubStateVectorArray<ScaleCloud> {
 public:
-  ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud,
-                   boost::shared_ptr<StateMapping> in_map =
-                       boost::make_shared<StateMappingLinear>());
-  virtual ~ScaleCloudDirect() {}
+  explicit ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud,
+                            boost::shared_ptr<StateMapping> in_map =
+                                boost::make_shared<StateMappingLinear>());
+  ~ScaleCloudDirect() override = default;
 
   AutoDerivative<double> scale_cloud(int sensor_index) const override;
 
@@ -25,12 +25,12 @@ public:
 
   void print(std::ostream& Os) const override { Os << "ScaleCloudDirect"; }
 private:
-  ScaleCloudDirect() {}
+  ScaleCloudDirect() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<ScaleCloud> SubStateVectorArrayScaleCloud;
+using SubStateVectorArrayScaleCloud = SubStateVectorArray<ScaleCloud>;
 }
 
 FP_EXPORT_KEY(ScaleCloudDirect)

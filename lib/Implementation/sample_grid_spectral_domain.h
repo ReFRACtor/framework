@@ -21,7 +21,7 @@ public:
   SampleGridSpectralDomain(const SpectralDomain& Spec_domain,
                            const std::string& Band_name);
 
-  virtual ~SampleGridSpectralDomain() = default;
+  ~SampleGridSpectralDomain() override = default;
 
   std::string sub_state_identifier() const override
   {
@@ -33,7 +33,7 @@ public:
 private:
   SpectralDomain spec_domain;
   std::string band_name_;
-  SampleGridSpectralDomain() {}
+  SampleGridSpectralDomain() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

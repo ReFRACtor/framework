@@ -20,7 +20,7 @@ class AbsorberXSec;
 class AbsorberXSecCache : public CalculationCache<AbsorberXSec> {
 public:
   AbsorberXSecCache() = default;
-  ~AbsorberXSecCache() = default;
+  ~AbsorberXSecCache() override = default;
 
   void fill_cache(const AbsorberXSec& absorber) override;
 
@@ -61,7 +61,7 @@ public:
                const std::vector<boost::shared_ptr<Altitude>>& Alt,
                const std::vector<boost::shared_ptr<XSecTable>>& XSec_tables);
 
-  virtual ~AbsorberXSec() = default;
+  ~AbsorberXSec() override = default;
 
   int number_species() const override { return static_cast<int>(vmr.size()); }
   virtual int number_spectrometer() const

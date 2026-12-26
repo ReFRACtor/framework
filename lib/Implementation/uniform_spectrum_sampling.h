@@ -38,12 +38,12 @@ namespace FullPhysics {
 *******************************************************************/
 class UniformSpectrumSampling : public SpectrumSampling {
 public:
-  UniformSpectrumSampling(const ArrayWithUnit<double, 1>& Spec_spacing)
+  explicit UniformSpectrumSampling(const ArrayWithUnit<double, 1>& Spec_spacing)
     : SpectrumSampling(Spec_spacing.rows()), spec_spacing(Spec_spacing)
   {
   }
 
-  virtual ~UniformSpectrumSampling() {}
+  ~UniformSpectrumSampling() override = default;
 
   SpectralDomain
   spectral_domain(int spec_index, const SpectralDomain& Lowres_grid,
@@ -53,7 +53,7 @@ public:
 
 private:
   ArrayWithUnit<double, 1> spec_spacing;
-  UniformSpectrumSampling() {}
+  UniformSpectrumSampling() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

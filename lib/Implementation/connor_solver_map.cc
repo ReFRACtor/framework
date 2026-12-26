@@ -27,8 +27,9 @@ boost::shared_ptr<IterativeSolver> connor_solver_map_create(
 {
   const boost::shared_ptr<NLLSMaxAPosteriori> nlls_map(
       boost::dynamic_pointer_cast<NLLSMaxAPosteriori>(NLLS_MAP));
-  return boost::shared_ptr<IterativeSolver>(new ConnorSolverMAP(
-      nlls_map, Convergence_check, max_cost_function_calls, Gamma_initial));
+  return boost::shared_ptr<IterativeSolver>(
+      new ConnorSolverMAP(nlls_map, Convergence_check, max_cost_function_calls,
+                          false, Gamma_initial));
 }
 
 #ifdef HAVE_LUA
@@ -136,7 +137,7 @@ void ConnorSolverMAP::solve()
   fstat.fit_succeeded = true;
   convergence_check()->evaluate_quality(fstat, map->model_measure_diff(),
                                         map->measurement_error_cov());
-  return; // true;
+  // true;
 }
 
 /****************************************************************/ /**

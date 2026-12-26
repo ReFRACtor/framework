@@ -117,7 +117,7 @@ void OutputHdf::write_data_t(const std::string& Dataset_name, T Val)
 {
   h->hdf_file().write_field(Dataset_name, Val);
   // Metadata fields are scalars, all others are indexed by Retrieval.
-  if(Dataset_name.find("/Metadata/") == std::string::npos)
+  if(!Dataset_name.contains("/Metadata/"))
     h->hdf_file().write_attribute(Dataset_name + "/Shape", "Retrieval_Array");
   else
     h->hdf_file().write_attribute(Dataset_name + "/Shape", "Scalar");

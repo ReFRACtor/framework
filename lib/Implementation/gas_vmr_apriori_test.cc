@@ -23,7 +23,7 @@ BOOST_AUTO_TEST_CASE(apriori_calc)
   IfstreamCs expt_trop_press_input(
       test_data_dir() + "expected/gas_vmr_apriori/tropopause_pressure");
 
-  for(auto curr_sid : test_sounding_id) {
+  for(const auto& curr_sid : test_sounding_id) {
     // Match setup used in TcconApriori test
     boost::shared_ptr<HdfFile> l1b_file(
         new HdfFile(test_data_dir() + "in/common/l1b_example_data.h5"));

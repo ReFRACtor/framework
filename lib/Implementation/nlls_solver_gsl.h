@@ -32,7 +32,7 @@ public:
   {
   }
 
-  virtual ~NLLSSolverGSL() {}
+  ~NLLSSolverGSL() override = default;
 
   void solve() override;
 
@@ -43,9 +43,9 @@ public:
   void print(std::ostream& Os) const override { Os << "NLLSSolverGSL"; }
 
 protected:
-  double Dx_tol_abs;
-  double Dx_tol_rel;
-  double G_tol;
+  double Dx_tol_abs = 0.0;
+  double Dx_tol_rel = 0.0;
+  double G_tol = 0.0;
 
   void init(const boost::shared_ptr<NLLSProblem>& p,
             int max_cost_function_calls, double dx_tol_abs = 0.000001,
@@ -65,7 +65,7 @@ protected:
     return gsl_multifit_fdfsolver_lmsder; /*default*/
   }
 
-  NLLSSolverGSL() {}
+  NLLSSolverGSL() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

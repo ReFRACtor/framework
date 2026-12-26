@@ -1,4 +1,4 @@
-#include <stdlib.h>
+#include <cstdlib>
 #include <fp_gsl_matrix.h>
 #include <gsl_sm_lsp.h>
 
@@ -31,7 +31,7 @@ gsl_multifit_nlinear_fdf gsl_sm_get_lsp_fdf(const FullPhysics::NLLSProblem* lsp)
   gsl_multifit_nlinear_fdf fdf;
   fdf.f = gsl_sm_lsp_f;
   fdf.df = gsl_sm_lsp_j; /* set to NULL for finite-difference Jacobian */
-  fdf.fvv = NULL;        /* no geodesic acceleration */
+  fdf.fvv = nullptr;     /* no geodesic acceleration */
   fdf.n = static_cast<std::size_t>(lsp->residual_size());
   fdf.p = static_cast<std::size_t>(lsp->expected_parameter_size());
   fdf.params = const_cast<FullPhysics::NLLSProblem*>(lsp);

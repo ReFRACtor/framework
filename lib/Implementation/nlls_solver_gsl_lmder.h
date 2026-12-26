@@ -32,7 +32,7 @@ public:
     init(p, max_cost_function_calls, dx_tol_abs, dx_tol_rel, g_tol, vrbs);
   }
 
-  virtual ~NLLSSolverGSLLMDER() {}
+  ~NLLSSolverGSLLMDER() override = default;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -45,7 +45,7 @@ protected:
   {
     return gsl_multifit_fdfsolver_lmder;
   }
-  NLLSSolverGSLLMDER() {}
+  NLLSSolverGSLLMDER() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

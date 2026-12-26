@@ -32,8 +32,7 @@ double Absco::interpol(double X, const std::vector<double>& Xv, int& i,
                        double& df_dx) const
 {
   // Find index number of largest Xv that is < X.
-  i = static_cast<int>(std::lower_bound(Xv.begin(), Xv.end(), X) - Xv.begin()) -
-      1;
+  i = static_cast<int>(std::ranges::lower_bound(Xv, X) - Xv.begin()) - 1;
   if(i < 0)
     i = 0;
   if(i > static_cast<int>(Xv.size()) - 2)
@@ -54,13 +53,11 @@ double AbscoInterpolator::interpol(double X, bool is_reversed,
   // Find index number of largest Xv that is < X.
   if(is_reversed)
     i = static_cast<int>(
-            std::lower_bound(Xv.begin(), Xv.end(), X, std::greater<double>()) -
+            std::ranges::lower_bound(Xv, X, std::greater<double>()) -
             Xv.begin()) -
         1;
   else
-    i = static_cast<int>(std::lower_bound(Xv.begin(), Xv.end(), X) -
-                         Xv.begin()) -
-        1;
+    i = static_cast<int>(std::ranges::lower_bound(Xv, X) - Xv.begin()) - 1;
   if(i < 0)
     i = 0;
   if(i > static_cast<int>(Xv.size()) - 2)
@@ -80,7 +77,7 @@ double AbscoInterpolator::interpol(double X, bool is_reversed,
 void Absco::fill_pgrid_tgrid_and_bgrid() const
 {
   // Store grid in a form that is easier to search.
-  if(pgrid.size() == 0) {
+  if(pgrid.empty()) {
     Array<double, 1> pgridg(pressure_grid());
     Array<double, 2> tg(temperature_grid());
     pgrid.resize(static_cast<std::size_t>(pgridg.rows()));
@@ -237,9 +234,9 @@ AbscoInterpolator::AbscoInterpolator(
                        dftp1_dt(i));
     itp1(i) += absco->tstart_offset[static_cast<std::size_t>(ip(i))];
     ftp2(i) = interpol(t.value()(i), false,
-                       absco->tgrid[static_cast<std::size_t>(ip(i) + 1)],
+                       absco->tgrid[static_cast<std::size_t>(ip(i)) + 1],
                        itp2(i), dftp2_dt(i));
-    itp2(i) += absco->tstart_offset[static_cast<std::size_t>(ip(i) + 1)];
+    itp2(i) += absco->tstart_offset[static_cast<std::size_t>(ip(i)) + 1];
   }
 }
 

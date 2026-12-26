@@ -26,25 +26,25 @@ void SolverIterationLog::notify_update(const IterativeSolver& solver)
   }
 
   std::stringstream header_log;
-  header_log << std::endl;
+  header_log << '\n';
   if(iter_index > 0) {
-    header_log << "Accepted iteration #" << iter_index << std::endl;
+    header_log << "Accepted iteration #" << iter_index << '\n';
   } else {
-    header_log << "Initial retrieval state" << std::endl;
+    header_log << "Initial retrieval state" << '\n';
   }
-  header_log << "Solver status: " << solver.status_str() << std::endl;
+  header_log << "Solver status: " << solver.status_str() << '\n';
   header_log << "Cost function value: "
              << solver.cost_at_accepted_points().at(
                     static_cast<std::size_t>(iter_index))
-             << std::endl;
+             << '\n';
   Logger::info() << header_log.str();
 
   std::stringstream sv_log;
-  sv_log << std::endl << std::setw(SV_PRINT_WIDTH) << "State Vector";
+  sv_log << '\n' << std::setw(SV_PRINT_WIDTH) << "State Vector";
   if(iter_index > 0) {
     sv_log << std::setw(SV_PRINT_WIDTH) << "Dx";
   }
-  sv_log << "  Name" << std::endl;
+  sv_log << "  Name" << '\n';
   for(int sv_idx = 0; sv_idx < curr_sv.rows(); sv_idx++) {
     sv_log << std::setprecision(
                   SV_PRINT_WIDTH -
@@ -53,7 +53,7 @@ void SolverIterationLog::notify_update(const IterativeSolver& solver)
     if(iter_index > 0) {
       sv_log << std::setw(SV_PRINT_WIDTH) << dx(sv_idx);
     }
-    sv_log << "  " << sv_names(sv_idx) << std::endl;
+    sv_log << "  " << sv_names(sv_idx) << '\n';
   }
   Logger::info() << sv_log.str();
 }

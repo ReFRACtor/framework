@@ -451,9 +451,8 @@ BOOST_AUTO_TEST_CASE(spectral_bound_scale)
   Array<double, 1> g = f.wavenumber_grid();
   BOOST_CHECK_CLOSE(f.table_scale(g(0)), 1.5, 1e-12);
   BOOST_CHECK_CLOSE(f.table_scale(g(10)), 2.0, 1e-12);
-  BOOST_CHECK(f.print_to_string().find("[1.5, 2]") != std::string::npos);
-  BOOST_CHECK(f1.print_to_string().find("Scale factor: 1") !=
-              std::string::npos);
+  BOOST_CHECK(f.print_to_string().contains("[1.5, 2]"));
+  BOOST_CHECK(f1.print_to_string().contains("Scale factor: 1"));
   BOOST_CHECK_EQUAL(f.file_name(), aer_file(absco_data_dir(), "H2O"));
   BOOST_CHECK(f.have_data(g(3)));
   BOOST_CHECK(!f.have_data(7000));

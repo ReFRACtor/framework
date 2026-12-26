@@ -23,7 +23,7 @@ public:
       const boost::shared_ptr<IlsFunction>& Ils_func,
       const DoubleWithUnit& Ils_half_width = DoubleWithUnit(20, units::inv_cm));
 
-  virtual ~IlsGrating() = default;
+  ~IlsGrating() override = default;
 
   blitz::Array<double, 1>
   apply_ils(const blitz::Array<double, 1>& High_resolution_wave_number,
@@ -47,7 +47,7 @@ private:
                    const blitz::Array<double, 1>& y) const;
   AutoDerivative<double> integrate(const blitz::Array<double, 1>& x,
                                    const ArrayAd<double, 1>& y) const;
-  IlsGrating() {}
+  IlsGrating() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

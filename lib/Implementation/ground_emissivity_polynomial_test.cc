@@ -77,8 +77,8 @@ BOOST_AUTO_TEST_CASE(accessors_and_names)
   x = 0.95, 1e-4, 0, 0.90, 2e-4, 1e-7;
   sv.update_state(x);
   Array<std::string, 1> nm = sv.state_vector_name();
-  BOOST_CHECK(nm(0).find("Channel_1") != std::string::npos);
-  BOOST_CHECK(nm(3).find("Channel_2") != std::string::npos);
+  BOOST_CHECK(nm(0).contains("Channel_1"));
+  BOOST_CHECK(nm(3).contains("Channel_2"));
   BOOST_CHECK(nm(0) != nm(1));
   std::ostringstream os;
   os << emiss;

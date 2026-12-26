@@ -89,21 +89,21 @@ REGISTER_LUA_END()
   if(false) {
     std::ofstream debug_out(
         ("radiance_scaling_linear_fit_debug_" + band_name + ".txt").c_str());
-    debug_out << "# scale_offset: " << std::endl << scale_offset << std::endl;
-    debug_out << "# inst_corr conv_factor = " << conv_factor << std::endl
+    debug_out << "# scale_offset: " << '\n' << scale_offset << '\n';
+    debug_out << "# inst_corr conv_factor = " << conv_factor << '\n'
               << "# measured_radiance: " << measured_radiance.units().name()
-              << std::endl
-              << measured_radiance.data() << std::endl
-              << "# ---" << std::endl
+              << '\n'
+              << measured_radiance.data() << '\n'
+              << "# ---" << '\n'
               << "# measured_radiance converted = " << meas_conv.units().name()
-              << std::endl
-              << meas_conv.data() << std::endl
-              << "# ---" << std::endl
-              << "# Radiance: " << Radiance.units().name() << std::endl
-              << Radiance.data() << std::endl
-              << "# ---" << std::endl
-              << "# wrefd: " << std::endl
-              << wrefd << std::endl;
+              << '\n'
+              << meas_conv.data() << '\n'
+              << "# ---" << '\n'
+              << "# Radiance: " << Radiance.units().name() << '\n'
+              << Radiance.data() << '\n'
+              << "# ---" << '\n'
+              << "# wrefd: " << '\n'
+              << wrefd << '\n';
     debug_out.close();
   }
 
@@ -112,9 +112,9 @@ REGISTER_LUA_END()
 
 void RadianceScalingLinearFit::print(std::ostream& Os) const
 {
-  Os << "RadianceScalingLinearFit:" << std::endl;
+  Os << "RadianceScalingLinearFit:" << '\n';
   OstreamPad opad(Os, "    ");
   RadianceScaling::print(opad);
-  opad << "Use offset: " << (do_offset ? "True" : "False") << std::endl;
+  opad << "Use offset: " << (do_offset ? "True" : "False") << '\n';
   opad.strict_sync();
 }

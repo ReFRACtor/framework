@@ -116,8 +116,8 @@ void AbsorberVmrLevel::calc_vmr() const
         mapped_pressure->pressure_grid(Pressure::NATIVE_ORDER)(i).value);
   }
 
-  typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>
-      lin_type;
+  using lin_type =
+      LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>;
   if(mapped_pressure->type_preference() ==
      Pressure::PREFER_INCREASING_PRESSURE) {
     boost::shared_ptr<lin_type> lin(

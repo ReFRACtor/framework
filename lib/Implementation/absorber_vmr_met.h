@@ -16,7 +16,7 @@ public:
   AbsorberVmrMet(const boost::shared_ptr<Meteorology>& Met_file,
                  const boost::shared_ptr<Pressure>& Press, double Scale,
                  const std::string& Gas_name);
-  virtual ~AbsorberVmrMet() {}
+  ~AbsorberVmrMet() override = default;
 
   void print(std::ostream& Os) const override;
 
@@ -37,7 +37,7 @@ public:
   blitz::Array<double, 1> pressure_profile() const override;
 
 protected:
-  AbsorberVmrMet() {}
+  AbsorberVmrMet() = default;
 private:
   boost::shared_ptr<Meteorology> met;
   friend class boost::serialization::access;

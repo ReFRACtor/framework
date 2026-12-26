@@ -48,9 +48,8 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
                     1e-8);
   REFRACTOR_CHECK_SNAPSHOT("doppler_shift", p.doppler_shift());
   std::string pr = p.print_to_string();
-  BOOST_CHECK(pr.find("SolarDopplerShiftDistanceVelocity") !=
-              std::string::npos);
-  BOOST_CHECK(pr.find("Apply Doppler:  true") != std::string::npos);
+  BOOST_CHECK(pr.contains("SolarDopplerShiftDistanceVelocity"));
+  BOOST_CHECK(pr.contains("Apply Doppler:  true"));
   BOOST_CHECK(check_snapshot("print", pr));
   // Wavelengths get divided by the correction
   Array<double, 1> wl(2);

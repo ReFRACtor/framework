@@ -110,7 +110,7 @@ BOOST_AUTO_TEST_CASE(constructor_mapping)
     BOOST_CHECK_MATRIX_CLOSE(d->pixel_grid().data(), dref.pixel_grid().data());
     std::ostringstream os;
     os << *d;
-    BOOST_CHECK(os.str().find("(1, 2, 3)") != std::string::npos);
+    BOOST_CHECK(os.str().contains("(1, 2, 3)"));
   }
 }
 

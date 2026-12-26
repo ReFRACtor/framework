@@ -67,7 +67,7 @@ public:
       map(NLLS_MAP->max_a_posteriori()) // for convenience
   {
   }
-  virtual ~ConnorSolverMAP() {}
+  ~ConnorSolverMAP() override = default;
 
   void solve() override;
 
@@ -139,13 +139,13 @@ protected:
   ///
   /// This gets updated in each iteration in "solve"
   //-----------------------------------------------------------------------
-  double gamma;
+  double gamma = 0.0;
 
   //-----------------------------------------------------------------------
   /// Stash gamma from last step we processed.
   //-----------------------------------------------------------------------
 
-  double gamma_last_step_;
+  double gamma_last_step_ = 0.0;
 
   //-----------------------------------------------------------------------
   /// Results from last fit step.
@@ -171,13 +171,13 @@ protected:
   //-----------------------------------------------------------------------
   /// Initial value of gamma.
   //-----------------------------------------------------------------------
-  double gamma_initial;
+  double gamma_initial = 0.0;
 
   static double rcond;
 
   const boost::shared_ptr<MaxAPosteriori> map;
   boost::shared_ptr<NLLSProblemScaled> scaled_p;
-  ConnorSolverMAP() {}
+  ConnorSolverMAP() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

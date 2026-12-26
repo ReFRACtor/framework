@@ -32,7 +32,7 @@ public:
       const std::vector<boost::shared_ptr<Altitude>>& Alt,
       const std::vector<boost::shared_ptr<GasAbsorption>>& Gas_absorption,
       const boost::shared_ptr<Constant>& C, int Nsub = 10);
-  virtual ~AbsorberAbsco() {}
+  ~AbsorberAbsco() override = default;
   // We use attach_notify to directly attach the various object that
   // AbsorberAbsco contains. This means we don't need to do anything with
   // changes to the StateVector in this class, it is already handled
@@ -185,17 +185,17 @@ private:
   GslIntegrate intg;
 
   // The species index that corresponds to water.
-  int h2o_index;
+  int h2o_index = 0;
 
   // The species index that corresponds to O2.
-  int o2_index;
+  int o2_index = 0;
 
   // Constants used to get things like avogadro_constant and
   // molar_weight_water.
   boost::shared_ptr<Constant> c;
 
   // Number of sub layers to use in gas calculation.
-  int nsub;
+  int nsub = 0;
 
   // Cache a good portion of the tau_gas calculation, everything that
   // is not dependent on wn.

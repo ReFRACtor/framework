@@ -23,7 +23,7 @@ public:
                     const ArrayWithUnit<double, 1>& Press,
                     const ArrayAdWithUnit<double, 1>& Temp,
                     const ArrayAdWithUnit<double, 2>& Broadener_vmr);
-  virtual ~AbscoInterpolator() {}
+  ~AbscoInterpolator() override = default;
   virtual void print(std::ostream& Os) const { Os << "AbscoInterpolator"; }
 
   blitz::Array<double, 1> absorption_cross_section_noderiv(double wn) const;
@@ -68,7 +68,7 @@ private:
 *******************************************************************/
 class Absco : public GasAbsorption {
 public:
-  virtual ~Absco() {}
+  ~Absco() override = default;
 
   //-----------------------------------------------------------------------
   /// Scale to apply to underlying ABSCO data to get the
@@ -223,7 +223,7 @@ template<> inline blitz::Array<float, 4> Absco::read<float, 4>(double wn) const
 // needs to be defined before we can use it.
 inline bool AbscoInterpolator::have_no_broadner() const
 {
-  return absco->bgrid.size() == 0;
+  return absco->bgrid.empty();
 }
 
 }

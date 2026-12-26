@@ -15,7 +15,7 @@ namespace {
 // would; BadSampleNoiseModel's test does the same).
 class FixedNoiseModel : public NoiseModel {
 public:
-  FixedNoiseModel(const std::vector<Array<double, 1>>& U) : u(U) {}
+  explicit FixedNoiseModel(const std::vector<Array<double, 1>>& U) : u(U) {}
   Array<double, 1>
   uncertainty(int Spec_index,
               [[maybe_unused]] const Array<double, 1>& Radiance) const override
@@ -100,8 +100,8 @@ BOOST_AUTO_TEST_CASE(base)
 
   std::ostringstream os;
   os << spec_noise;
-  BOOST_CHECK(os.str().find("Spectrally Resolved Noise") != std::string::npos);
-  BOOST_CHECK(os.str().find("[2]: 3") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Spectrally Resolved Noise"));
+  BOOST_CHECK(os.str().contains("[2]: 3"));
 }
 
 // Origin: FT4 part 2; F0 step 9, bug 119. uncertainty() scaled the base

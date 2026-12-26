@@ -11,8 +11,9 @@ using namespace blitz;
 
 BOOST_FIXTURE_TEST_SUITE(ground_ross_li, GlobalFixture)
 
+namespace {
 // Two bands, weights in the order Kiso, Kvol, Kgeo
-static boost::shared_ptr<GroundRossLi> make_ground()
+boost::shared_ptr<GroundRossLi> make_ground()
 {
   Array<double, 2> coeffs(2, 3);
   coeffs = 0.04, 0.02, 0.01, 0.30, 0.15, 0.05;
@@ -23,6 +24,7 @@ static boost::shared_ptr<GroundRossLi> make_ground()
   names.push_back("B2");
   return boost::make_shared<GroundRossLi>(
       coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names);
+}
 }
 
 BOOST_AUTO_TEST_CASE(type_and_parameters)

@@ -1,5 +1,6 @@
 #include "spectrum_sampling_fixed_spacing.h"
 #include "fp_serialize_support.h"
+#include <algorithm>
 #include <fstream>
 using namespace FullPhysics;
 using namespace blitz;
@@ -41,9 +42,9 @@ REGISTER_LUA_END()
   // Make sure low res grid and ils half width have commensurate units
   if(!u_orig.is_commensurate(Edge_extension.units)) {
     std::stringstream err_msg;
-    err_msg << "Low res grid units:" << std::endl
-            << u_orig << std::endl
-            << "are not commensurate with ils half width units:" << std::endl
+    err_msg << "Low res grid units:" << '\n'
+            << u_orig << '\n'
+            << "are not commensurate with ils half width units:" << '\n'
             << Edge_extension.units;
     throw Exception(err_msg.str());
   }
@@ -53,7 +54,7 @@ REGISTER_LUA_END()
   std::vector<DoubleWithUnit> lres_conv;
   BOOST_FOREACH(double v, Lowres_grid.data())
     lres_conv.push_back(DoubleWithUnit(v, u_orig).convert_wave(u_comp));
-  std::sort(lres_conv.begin(), lres_conv.end());
+  std::ranges::sort(lres_conv);
 
   // Fill in points so that we cover +=Edge_extension for each value listed in
   // low resolution spectral domain. By convention, we have the points
@@ -66,7 +67,7 @@ REGISTER_LUA_END()
   // forth to make sure things are applied appropriately
 
   std::vector<double> hres;
-  if(lres_conv.size() > 0) {
+  if(!lres_conv.empty()) {
     // Pick the smaller point of +/- since due to conversion
     // to the original units and units not being commensurate
     // one or the other could be the larger value
@@ -107,11 +108,11 @@ REGISTER_LUA_END()
   }
   // Make sure the computed grid points are
   // in sorted order
-  std::sort(hres.begin(), hres.end());
+  std::ranges::sort(hres);
 
   // Create result object
   Array<double, 1> dv(static_cast<int>(hres.size()));
-  std::copy(hres.begin(), hres.end(), dv.begin());
+  std::ranges::copy(hres, dv.begin());
   SpectralDomain fixed_grid = SpectralDomain(dv, u_orig);
 
   return fixed_grid;

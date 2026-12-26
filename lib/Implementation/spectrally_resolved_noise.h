@@ -21,7 +21,7 @@ public:
   /// The noise coefficents for each band must be set individually since
   /// they might vary in size
   //-----------------------------------------------------------------------
-  SpectrallyResolvedNoise(boost::shared_ptr<NoiseModel> Base_model)
+  explicit SpectrallyResolvedNoise(boost::shared_ptr<NoiseModel> Base_model)
     : base_model_(Base_model) {};
 
   blitz::Array<double, 1>
@@ -36,7 +36,7 @@ public:
 private:
   boost::shared_ptr<NoiseModel> base_model_;
   mutable std::vector<blitz::Array<double, 1>> band_noise_coeffs_;
-  SpectrallyResolvedNoise() {}
+  SpectrallyResolvedNoise() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

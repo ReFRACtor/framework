@@ -33,7 +33,7 @@ public:
           Spectrum_effect =
               std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>>());
 
-  virtual ~StandardForwardModel() {}
+  ~StandardForwardModel() override = default;
 
   void setup_grid() override
   {
@@ -124,7 +124,7 @@ public:
 
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override;
 protected:
-  StandardForwardModel() {}
+  StandardForwardModel() = default;
 private:
   std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>> spec_effect;
   boost::shared_ptr<Instrument> inst;

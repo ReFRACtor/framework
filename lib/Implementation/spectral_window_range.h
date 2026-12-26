@@ -19,7 +19,8 @@ namespace FullPhysics {
 
 class SpectralWindowRange : public SpectralWindow {
 public:
-  SpectralWindowRange(const ArrayWithUnit<double, 3>& Microwindow_ranges);
+  explicit SpectralWindowRange(
+      const ArrayWithUnit<double, 3>& Microwindow_ranges);
 
   SpectralWindowRange(const ArrayWithUnit<double, 3>& Microwindow_ranges,
                       const blitz::Array<bool, 2>& Bad_sample_mask);
@@ -28,7 +29,7 @@ public:
       const ArrayWithUnit<double, 3>& Microwindow_ranges,
       const std::vector<blitz::Array<bool, 1>>& Bad_sample_mask);
 
-  virtual ~SpectralWindowRange() {}
+  ~SpectralWindowRange() override = default;
 
   //-----------------------------------------------------------------------
   /// The Dispersion is optional. If supplied, we can convert from
@@ -74,8 +75,8 @@ public:
   void bad_sample_mask(const blitz::Array<bool, 1>& M, int sensor_index)
   {
     // Populate with empty arrays for all channels
-    if(bad_sample_mask_.size() == 0) {
-      if(sensor_index < 0 || sensor_index >= static_cast<int>(range_.rows())) {
+    if(bad_sample_mask_.empty()) {
+      if(sensor_index < 0 || sensor_index >= range_.rows()) {
         Exception err;
         err << "Bad sensor index " << sensor_index
             << ", out of range of the number of spectrometers: "
@@ -107,7 +108,7 @@ private:
   std::vector<blitz::Array<bool, 1>> bad_sample_mask_;
 
   std::vector<boost::shared_ptr<SampleGrid>> disp_;
-  SpectralWindowRange() {}
+  SpectralWindowRange() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

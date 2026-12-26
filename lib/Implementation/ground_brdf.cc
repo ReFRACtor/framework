@@ -453,22 +453,21 @@ void GroundBrdf::print(std::ostream& Os) const
   Os << "GroundBrdf:\n";
   for(int spec_idx = 0; spec_idx < number_spectrometer(); spec_idx++) {
     Os << "    " << desc_band_names[static_cast<std::size_t>(spec_idx)] << ":"
-       << std::endl;
+       << '\n';
     OstreamPad opad(Os, "        ");
-    opad << "Rahman Factor: " << rahman_factor(spec_idx).value() << std::endl
-         << "Hotspot Parameter: " << hotspot_parameter(spec_idx).value()
-         << std::endl
+    opad << "Rahman Factor: " << rahman_factor(spec_idx).value() << '\n'
+         << "Hotspot Parameter: " << hotspot_parameter(spec_idx).value() << '\n'
          << "Asymmetry Parameter: " << asymmetry_parameter(spec_idx).value()
-         << std::endl
+         << '\n'
          << "Anisotropy Parameter: " << anisotropy_parameter(spec_idx).value()
-         << std::endl
-         << "Breon Factor: " << breon_factor(spec_idx).value() << std::endl;
+         << '\n'
+         << "Breon Factor: " << breon_factor(spec_idx).value() << '\n';
 
     ArrayAd<double, 1> weight_params(weight_parameters(spec_idx));
 
     for(int i = 0; i < num_weight_params; i++)
       opad << "BRDF Weight Coefficient " << i << ": "
-           << weight_params(i).value() << std::endl;
+           << weight_params(i).value() << '\n';
 
     opad.strict_sync();
   }
