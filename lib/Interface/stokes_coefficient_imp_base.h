@@ -26,7 +26,7 @@ namespace FullPhysics {
 class StokesCoefficientImpBase
   : virtual public SubStateVectorArray<StokesCoefficient> {
 public:
-  virtual ~StokesCoefficientImpBase() {}
+  ~StokesCoefficientImpBase() override = default;
   ArrayAd<double, 2> stokes_coefficient() const override
   {
     fill_cache();
@@ -67,7 +67,7 @@ protected:
   //-----------------------------------------------------------------------
   /// Constructor that sets the coefficient() values.
   //-----------------------------------------------------------------------
-  StokesCoefficientImpBase(const blitz::Array<double, 1>& Coeff)
+  explicit StokesCoefficientImpBase(const blitz::Array<double, 1>& Coeff)
     : cache_stale(true)
   {
     init(Coeff);
@@ -86,8 +86,8 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<StokesCoefficient>
-    SubStateVectorArrayStokesCoefficient;
+using SubStateVectorArrayStokesCoefficient =
+    SubStateVectorArray<StokesCoefficient>;
 }
 
 FP_EXPORT_KEY(StokesCoefficientImpBase);

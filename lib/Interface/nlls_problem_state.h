@@ -52,7 +52,7 @@ public:
   /// \brief Default constructor
   //-----------------------------------------------------------------------
 
-  NLLSProblemState() {}
+  NLLSProblemState() = default;
 
   //-----------------------------------------------------------------------
   /// \brief Copy constructor
@@ -63,7 +63,7 @@ public:
 
   NLLSProblemState(const NLLSProblemState& s) : ProblemState(s) { set(s); }
 
-  virtual ~NLLSProblemState() {}
+  ~NLLSProblemState() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Makes self a copy of the input state

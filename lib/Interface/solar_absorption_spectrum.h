@@ -10,7 +10,7 @@ namespace FullPhysics {
 
 class SolarAbsorptionSpectrum : public Printable<SolarAbsorptionSpectrum> {
 public:
-  virtual ~SolarAbsorptionSpectrum() {}
+  ~SolarAbsorptionSpectrum() override = default;
 
   //-----------------------------------------------------------------------
   /// This calculates the solar absorption spectrum.

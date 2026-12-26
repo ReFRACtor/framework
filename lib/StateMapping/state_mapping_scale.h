@@ -25,7 +25,7 @@ public:
   {
   }
 
-  virtual ~StateMappingScale() {}
+  ~StateMappingScale() override = default;
   double initial_scale_factor() const { return initial_scale_factor_; }
   const blitz::Array<double, 1>& scalee() const { return scalee_; }
 
@@ -50,9 +50,9 @@ public:
 
 private:
   std::string map_name;
-  double initial_scale_factor_;
+  double initial_scale_factor_ = 0.0;
   blitz::Array<double, 1> scalee_; // values being scaled by scale factor
-  StateMappingScale() {}
+  StateMappingScale() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

@@ -22,7 +22,7 @@ namespace FullPhysics {
 template<template<class TX, class TY> class Interp>
 class StateMappingInterpolate : public StateMapping {
 public:
-  virtual ~StateMappingInterpolate() {}
+  ~StateMappingInterpolate() override = default;
 
   //-----------------------------------------------------------------------
   /// Default Constructor.
@@ -102,14 +102,14 @@ private:
   void serialize(Archive& ar, const unsigned int version);
 };
 
-typedef StateMappingInterpolate<LinearInterpolate>
-    StateMappingInterpolateLinearLinear;
-typedef StateMappingInterpolate<LogLinearInterpolate>
-    StateMappingInterpolateLogLinear;
-typedef StateMappingInterpolate<LogLogInterpolate>
-    StateMappingInterpolateLogLog;
-typedef StateMappingInterpolate<LinearLogInterpolate>
-    StateMappingInterpolateLinearLog;
+using StateMappingInterpolateLinearLinear =
+    StateMappingInterpolate<LinearInterpolate>;
+using StateMappingInterpolateLogLinear =
+    StateMappingInterpolate<LogLinearInterpolate>;
+using StateMappingInterpolateLogLog =
+    StateMappingInterpolate<LogLogInterpolate>;
+using StateMappingInterpolateLinearLog =
+    StateMappingInterpolate<LinearLogInterpolate>;
 
 }
 

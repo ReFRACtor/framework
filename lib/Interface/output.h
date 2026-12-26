@@ -103,7 +103,7 @@ private:
 
 class Output : public Printable<Output> {
 public:
-  virtual ~Output() {};
+  ~Output() override = default;
   virtual void print(std::ostream& Os) const { Os << "Output"; }
 
   //-----------------------------------------------------------------------
@@ -277,7 +277,7 @@ private:
 *******************************************************************/
 template<class T> class OutputTemplate : public Output {
 public:
-  virtual ~OutputTemplate() {}
+  ~OutputTemplate() override = default;
 protected:
   void write_data(const std::string& Dataset_name, int Val) override
   {
@@ -364,22 +364,22 @@ protected:
 
 class OutputDouble : public GenericObject {
 public:
-  OutputDouble() {}
-  virtual ~OutputDouble() {}
+  OutputDouble() = default;
+  ~OutputDouble() override = default;
   virtual double f() const = 0;
 };
 
 class OutputBlitz1d : public GenericObject {
 public:
-  OutputBlitz1d() {}
-  virtual ~OutputBlitz1d() {}
+  OutputBlitz1d() = default;
+  ~OutputBlitz1d() override = default;
   virtual blitz::Array<double, 1> f() const = 0;
 };
 
 class OutputBlitz2d : public GenericObject {
 public:
-  OutputBlitz2d() {}
-  virtual ~OutputBlitz2d() {}
+  OutputBlitz2d() = default;
+  ~OutputBlitz2d() override = default;
   virtual blitz::Array<double, 2> f() const = 0;
 };
 }

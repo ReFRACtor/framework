@@ -14,7 +14,7 @@ class Ils : public Printable<Ils>,
             virtual public StateVectorObserver,
             public Observable<Ils> {
 public:
-  virtual ~Ils() {}
+  ~Ils() override = default;
 
   void add_observer(Observer<Ils>& Obs) override
   {

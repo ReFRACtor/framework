@@ -18,13 +18,13 @@ namespace FullPhysics {
 *******************************************************************/
 class StateMappingComposite : public StateMapping {
 public:
-  virtual ~StateMappingComposite() {}
+  ~StateMappingComposite() override = default;
 
   //-----------------------------------------------------------------------
   /// Default Constructor.
   //-----------------------------------------------------------------------
 
-  StateMappingComposite(
+  explicit StateMappingComposite(
       const std::vector<boost::shared_ptr<StateMapping>>& Mappings)
     : mappings(Mappings)
   {
@@ -38,7 +38,7 @@ public:
   mapped_state(const ArrayAd<double, 1>& retrieval_values) const override
   {
     ArrayAd<double, 1> mapped_values = retrieval_values.copy();
-    for(auto map : mappings)
+    for(const auto& map : mappings)
       mapped_values.reference(map->mapped_state(mapped_values));
     return mapped_values;
   }
@@ -52,7 +52,7 @@ public:
   retrieval_state(const ArrayAd<double, 1>& initial_values) const override
   {
     ArrayAd<double, 1> init_values = initial_values.copy();
-    for(auto map : boost::adaptors::reverse(mappings))
+    for(const auto& map : boost::adaptors::reverse(mappings))
       init_values.reference(map->retrieval_state(init_values));
     return init_values;
   }
@@ -77,7 +77,7 @@ public:
 
   std::string name() const override
   {
-    std::string map_name = "";
+    std::string map_name;
     for(std::size_t map_idx = 0; map_idx < mappings.size(); map_idx++) {
       map_name += mappings[map_idx]->name();
       if(map_idx != mappings.size() - 1) {

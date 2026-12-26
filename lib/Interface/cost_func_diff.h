@@ -28,7 +28,7 @@ public:
 
   CostFuncDiff() : CostFunc(), d_count(0) {}
 
-  virtual ~CostFuncDiff() {}
+  ~CostFuncDiff() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief The gradient of the cost function

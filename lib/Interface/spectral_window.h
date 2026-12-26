@@ -26,7 +26,7 @@ namespace FullPhysics {
 *******************************************************************/
 class SpectralWindow : public Printable<SpectralWindow> {
 public:
-  virtual ~SpectralWindow() {}
+  ~SpectralWindow() override = default;
 
   SpectralDomain apply(const SpectralDomain& Grid, int Spec_index) const;
   Spectrum apply(const Spectrum& Spec, int Spec_index) const;

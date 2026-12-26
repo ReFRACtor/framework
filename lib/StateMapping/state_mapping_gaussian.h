@@ -22,7 +22,7 @@ class StateMappingGaussian : public StateMapping {
 public:
   StateMappingGaussian(const boost::shared_ptr<Pressure>& in_press,
                        bool Linear_Total, double Min_Desired = 1e-9);
-  virtual ~StateMappingGaussian() {};
+  ~StateMappingGaussian() override = default;
 
   //-----------------------------------------------------------------------
   /// Whether this mapping uses a linear total parameter (alternative is log)
@@ -47,8 +47,8 @@ public:
   std::string name() const override { return map_name; }
 private:
   std::string map_name;
-  double min_desired_;
-  bool linear_total;
+  double min_desired_ = 0.0;
+  bool linear_total = false;
 
   //-----------------------------------------------------------------------
   /// Pressure portion of the state
@@ -56,7 +56,7 @@ private:
   /// calculation may vary as we do a retrieval.
   //-----------------------------------------------------------------------
   boost::shared_ptr<Pressure> press;
-  StateMappingGaussian() {}
+  StateMappingGaussian() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

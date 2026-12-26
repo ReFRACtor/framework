@@ -71,7 +71,7 @@ public:
   {
   }
 
-  virtual ~IterativeSolver() {}
+  ~IterativeSolver() override = default;
 
   //-----------------------------------------------------------------------
   // Observers can be be registered to get notified for each accepted
@@ -224,9 +224,9 @@ public:
 
 
 protected:
-  int max_cost_f_calls;
+  int max_cost_f_calls = 0;
 
-  bool verbose;
+  bool verbose = false;
   status_t stat;
 
   //-----------------------------------------------------------------------

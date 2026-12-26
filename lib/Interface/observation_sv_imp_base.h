@@ -16,7 +16,7 @@ namespace FullPhysics {
 class ObservationSvImpBase
   : virtual public SubStateVectorArray2<ObservationSv, Observation> {
 public:
-  virtual ~ObservationSvImpBase() {}
+  ~ObservationSvImpBase() override = default;
   void update_sub_state_hook() override
   { // Nothing to do
   }
@@ -29,16 +29,16 @@ protected:
   /// constructor.
   //-----------------------------------------------------------------------
 
-  ObservationSvImpBase() {}
+  ObservationSvImpBase() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that sets the coefficient() values.
   /// See SubStateVectorArray for a discussion of Mark_according_to_press and
   /// Pdep_start.
   //-----------------------------------------------------------------------
-  ObservationSvImpBase(const blitz::Array<double, 1>& Coeff,
-                       boost::shared_ptr<StateMapping> in_map =
-                           boost::make_shared<StateMappingLinear>())
+  explicit ObservationSvImpBase(const blitz::Array<double, 1>& Coeff,
+                                boost::shared_ptr<StateMapping> in_map =
+                                    boost::make_shared<StateMappingLinear>())
   {
     init(Coeff, in_map);
   }
@@ -47,8 +47,8 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray2<ObservationSv, Observation>
-    SubStateVectorArrayObservationSv;
+using SubStateVectorArrayObservationSv =
+    SubStateVectorArray2<ObservationSv, Observation>;
 }
 
 FP_EXPORT_KEY(ObservationSvImpBase);

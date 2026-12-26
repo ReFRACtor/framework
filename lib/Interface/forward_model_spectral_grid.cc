@@ -33,7 +33,7 @@ ForwardModelSpectralGrid::low_resolution_grid(int Spec_index) const
   range_check(Spec_index, 0, number_spectrometer());
 
   std::vector<int> plist = pixel_list(Spec_index);
-  if(plist.size() > 0) {
+  if(!plist.empty()) {
     return spectral_window->apply(inst->pixel_spectral_domain(Spec_index),
                                   Spec_index);
   } else {
@@ -52,7 +52,7 @@ ForwardModelSpectralGrid::high_resolution_grid(int Spec_index) const
   range_check(Spec_index, 0, number_spectrometer());
 
   std::vector<int> plist = pixel_list(Spec_index);
-  if(plist.size() > 0) {
+  if(!plist.empty()) {
     return spectrum_sampling->spectral_domain(
         Spec_index, low_resolution_grid(Spec_index),
         inst->high_res_extension(Spec_index));
@@ -72,7 +72,7 @@ SpectralDomain ForwardModelSpectralGrid::high_resolution_interpolated_grid(
   range_check(Spec_index, 0, number_spectrometer());
 
   std::vector<int> plist = pixel_list(Spec_index);
-  if(plist.size() > 0) {
+  if(!plist.empty()) {
     return spectrum_sampling->spectral_domain_interpolated(
         Spec_index, low_resolution_grid(Spec_index),
         inst->high_res_extension(Spec_index));

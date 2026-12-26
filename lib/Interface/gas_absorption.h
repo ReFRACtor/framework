@@ -15,7 +15,7 @@ namespace FullPhysics {
 *******************************************************************/
 class GasAbsorption : public Printable<GasAbsorption> {
 public:
-  virtual ~GasAbsorption() {}
+  ~GasAbsorption() override = default;
 
   //-----------------------------------------------------------------------
   /// Return true if we have data for the given wave number. A

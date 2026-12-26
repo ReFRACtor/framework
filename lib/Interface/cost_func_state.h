@@ -21,7 +21,7 @@ public:
   /// \brief Default constructor
   //-----------------------------------------------------------------------
 
-  CostFuncState() {}
+  CostFuncState() = default;
 
   //-----------------------------------------------------------------------
   /// \brief Copy constructor
@@ -32,7 +32,7 @@ public:
 
   CostFuncState(const CostFuncState& s) : ProblemState(s) { set(s); }
 
-  virtual ~CostFuncState() {}
+  ~CostFuncState() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Makes self a copy of the input state

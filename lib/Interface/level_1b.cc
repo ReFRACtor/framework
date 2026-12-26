@@ -251,7 +251,7 @@ DoubleWithUnit Level1b::signal(int Spec_index,
   // Copy either the whole data if no sample index list is used
   // or only selected samples indexes listed in Sample_indexes
   Array<double, 1> used_rad;
-  if(Sample_indexes.size() == 0) {
+  if(Sample_indexes.empty()) {
     used_rad.resize(rad.data().rows());
     used_rad = rad.data();
   } else {

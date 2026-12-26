@@ -60,7 +60,7 @@ public:
 
   NLLSProblem() : CostFuncDiff() {}
 
-  virtual ~NLLSProblem() {}
+  ~NLLSProblem() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Read comments on CostFunc::cost()

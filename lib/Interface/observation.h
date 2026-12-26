@@ -31,7 +31,7 @@ namespace FullPhysics {
 class Observation : public StackedRadianceMixin,
                     public Observable<Observation> {
 public:
-  virtual ~Observation() {}
+  ~Observation() override = default;
 
   void add_observer(Observer<Observation>& Obs) override
   {

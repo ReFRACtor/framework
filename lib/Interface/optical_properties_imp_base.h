@@ -21,8 +21,8 @@ namespace FullPhysics {
 class AerosolPhaseFunctionHelper
   : public Printable<AerosolPhaseFunctionHelper> {
 public:
-  AerosolPhaseFunctionHelper() {}
-  virtual ~AerosolPhaseFunctionHelper() {}
+  AerosolPhaseFunctionHelper() = default;
+  ~AerosolPhaseFunctionHelper() override = default;
   virtual const std::vector<ArrayAd<double, 3>>
   phase_function_moments_per_particle(int num_moments = -1,
                                       int num_scattering = -1) const = 0;
@@ -47,7 +47,7 @@ private:
 
 class AerosolPhaseFunctionPassThruHelper : public AerosolPhaseFunctionHelper {
 public:
-  AerosolPhaseFunctionPassThruHelper(
+  explicit AerosolPhaseFunctionPassThruHelper(
       const std::vector<ArrayAd<double, 3>>& aerosol_pf_moments);
   const std::vector<ArrayAd<double, 3>>
   phase_function_moments_per_particle(int num_moments = -1,
@@ -58,7 +58,7 @@ public:
   }
 private:
   std::vector<ArrayAd<double, 3>> aerosol_pf_moments_in;
-  AerosolPhaseFunctionPassThruHelper() {}
+  AerosolPhaseFunctionPassThruHelper() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -80,9 +80,9 @@ public:
     Os << "AerosolPhaseFunctionComputeHelper";
   }
 private:
-  double wn;
+  double wn = 0.0;
   boost::shared_ptr<Aerosol> aerosol_;
-  AerosolPhaseFunctionComputeHelper() {}
+  AerosolPhaseFunctionComputeHelper() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -108,7 +108,7 @@ public:
   /// Deconstructor
   //-----------------------------------------------------------------------
 
-  virtual ~OpticalPropertiesImpBase() = default;
+  ~OpticalPropertiesImpBase() override = default;
 
   //-----------------------------------------------------------------------
   /// Sizes of types of information stored

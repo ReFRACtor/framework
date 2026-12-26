@@ -31,7 +31,7 @@ FP_IMPLEMENT(Output);
 template<class T>
 void Output::pass_to_write_t(const std::string& Dataset_name, boost::any* D)
 {
-  typedef typename boost::function<T()> T2;
+  using T2 = typename boost::function<T()>;
   if(boost::any_cast<T2>(D)) {
     T2* t = boost::any_cast<T2>(D);
     write_data(Dataset_name, (*t)());
@@ -83,7 +83,7 @@ void Output::write()
 {
   try {
     start_write();
-    typedef std::map<std::string, boost::any>::value_type vtype;
+    using vtype = std::map<std::string, boost::any>::value_type;
     BOOST_FOREACH(vtype& p, func)
       pass_to_write(p.first, &p.second);
     end_write();
@@ -107,7 +107,7 @@ void Output::write_best_attempt()
 {
   try {
     start_write();
-    typedef std::map<std::string, boost::any>::value_type vtype;
+    using vtype = std::map<std::string, boost::any>::value_type;
     BOOST_FOREACH(vtype& p, func)
       try {
         pass_to_write(p.first, &p.second);

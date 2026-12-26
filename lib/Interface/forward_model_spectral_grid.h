@@ -35,8 +35,8 @@ public:
     : inst(Inst), spectral_window(Spectral_window),
       spectrum_sampling(Spectrum_sampling) {};
 
-  ForwardModelSpectralGrid() {}
-  virtual ~ForwardModelSpectralGrid() {}
+  ForwardModelSpectralGrid() = default;
+  ~ForwardModelSpectralGrid() override = default;
   // The grid functions are virtual so a Python subclass (a SWIG
   // director) can change them for the C++ code that uses the grid,
   // including the functions here that call each other.

@@ -35,7 +35,7 @@ public:
   {
   }
 
-  virtual ~IterativeSolverDer() {}
+  ~IterativeSolverDer() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Returns a vector (std) of gradients evaluated
@@ -90,7 +90,7 @@ protected:
     Gradient_at_accepted_points.push_back(gradient);
   }
 
-  IterativeSolverDer() {}
+  IterativeSolverDer() = default;
 private:
   std::vector<blitz::Array<double, 1>> Gradient_at_accepted_points;
   friend class boost::serialization::access;

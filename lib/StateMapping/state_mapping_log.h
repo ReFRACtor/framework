@@ -20,8 +20,8 @@ public:
   /// Default Constructor.
   //-----------------------------------------------------------------------
 
-  StateMappingLog() {};
-  virtual ~StateMappingLog() {}
+  StateMappingLog() = default;
+  ~StateMappingLog() override = default;
 
   ArrayAd<double, 1>
   mapped_state(const ArrayAd<double, 1>& retrieval_values) const override

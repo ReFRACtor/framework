@@ -16,7 +16,7 @@ class SpectrumEffect : public Printable<SpectrumEffect>,
                        virtual public StateVectorObserver,
                        public Observable<SpectrumEffect> {
 public:
-  virtual ~SpectrumEffect() {}
+  ~SpectrumEffect() override = default;
 
   void add_observer(Observer<SpectrumEffect>& Obs) override
   {

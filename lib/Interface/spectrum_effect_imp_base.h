@@ -16,7 +16,7 @@ namespace FullPhysics {
 class SpectrumEffectImpBase
   : virtual public SubStateVectorArray<SpectrumEffect> {
 public:
-  virtual ~SpectrumEffectImpBase() {}
+  ~SpectrumEffectImpBase() override = default;
 
   void print(std::ostream& Os,
              [[maybe_unused]] bool Short_form = false) const override
@@ -28,7 +28,7 @@ protected:
   /// Default constructor, derived class should call init if they use this
   /// constructor.
   //-----------------------------------------------------------------------
-  SpectrumEffectImpBase() {}
+  SpectrumEffectImpBase() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that sets the coefficient() values.
@@ -52,7 +52,7 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<SpectrumEffect> SubStateVectorArraySpectrumEffect;
+using SubStateVectorArraySpectrumEffect = SubStateVectorArray<SpectrumEffect>;
 }
 
 FP_EXPORT_KEY(SpectrumEffectImpBase);

@@ -25,7 +25,7 @@ public:
     sample_grid_->add_observer(*this);
   }
 
-  virtual ~IlsImpBase() = default;
+  ~IlsImpBase() override = default;
 
   void notify_update([[maybe_unused]] const SampleGrid& D) override
   {
@@ -59,7 +59,7 @@ public:
   boost::shared_ptr<SampleGrid> sample_grid() const { return sample_grid_; }
 
 protected:
-  IlsImpBase() {}
+  IlsImpBase() = default;
 private:
   boost::shared_ptr<SampleGrid> sample_grid_;
   DoubleWithUnit high_res_extension_;
@@ -78,8 +78,8 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor. The high resolution extension is 0, in the given unit.
   //-----------------------------------------------------------------------
-  IdentityIls(const boost::shared_ptr<SampleGrid>& Sample_grid,
-              const Unit& Extension_unit = units::nm)
+  explicit IdentityIls(const boost::shared_ptr<SampleGrid>& Sample_grid,
+                       const Unit& Extension_unit = units::nm)
     : IlsImpBase(Sample_grid, DoubleWithUnit(0, Extension_unit))
   {
   }
@@ -100,7 +100,7 @@ public:
     return High_resolution_radiance;
   }
 private:
-  IdentityIls() {}
+  IdentityIls() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

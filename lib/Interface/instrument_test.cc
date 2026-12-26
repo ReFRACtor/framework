@@ -25,11 +25,11 @@ const std::string fluor = "fluorescence_example_config.bin.gz";
 // constructor.
 class TestEffect : public SpectrumEffectImpBase {
 public:
-  TestEffect(double C)
+  explicit TestEffect(double C)
     : SpectrumEffectImpBase(C, boost::make_shared<StateMappingLinear>())
   {
   }
-  virtual ~TestEffect() {}
+  ~TestEffect() override = default;
   void apply_effect(Spectrum&, const ForwardModelSpectralGrid&) const override
   {
   }
@@ -40,8 +40,8 @@ public:
 // Smallest concrete SampleGridImpBase, made with the array constructor.
 class TestGrid : public SampleGridImpBase {
 public:
-  TestGrid(const Array<double, 1>& C) : SampleGridImpBase(C) {}
-  virtual ~TestGrid() {}
+  explicit TestGrid(const Array<double, 1>& C) : SampleGridImpBase(C) {}
+  ~TestGrid() override = default;
   SpectralDomain sample_grid() const override
   {
     return SpectralDomain(coeff.value(), units::micron);

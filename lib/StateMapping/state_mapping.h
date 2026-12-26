@@ -18,10 +18,10 @@ namespace FullPhysics {
 *******************************************************************/
 class StateMapping : public Printable<StateMapping> {
 public:
-  StateMapping() {}
+  StateMapping() = default;
   // Pure, so this stays an abstract class: Boost serialization writes a
   // pointer to an abstract class differently, and archives depend on it.
-  virtual ~StateMapping() = 0;
+  ~StateMapping() override = 0;
 
   //-----------------------------------------------------------------------
   /// Calculation of forward model view of coeffs with mapping applied
@@ -81,9 +81,7 @@ private:
   void serialize(Archive& ar, const unsigned int version);
 };
 
-inline StateMapping::~StateMapping()
-{
-}
+inline StateMapping::~StateMapping() = default;
 }
 
 FP_EXPORT_KEY(StateMapping);

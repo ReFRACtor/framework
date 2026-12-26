@@ -22,7 +22,7 @@ public:
   /// \brief Default constructor
   //-----------------------------------------------------------------------
 
-  CostFuncDiffState() {}
+  CostFuncDiffState() = default;
 
   //-----------------------------------------------------------------------
   /// \brief Copy constructor
@@ -37,7 +37,7 @@ public:
     set(s);
   }
 
-  virtual ~CostFuncDiffState() {}
+  ~CostFuncDiffState() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Makes self a copy of the input state

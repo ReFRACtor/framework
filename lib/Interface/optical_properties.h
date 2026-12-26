@@ -165,7 +165,7 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "OpticalProperties"; }
 protected:
-  OpticalProperties() {}
+  OpticalProperties() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

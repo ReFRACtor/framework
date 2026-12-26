@@ -24,7 +24,7 @@ namespace FullPhysics {
 class Level1bSampleCoefficient : public Level1b {
 
 public:
-  virtual ~Level1bSampleCoefficient() = default;
+  ~Level1bSampleCoefficient() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of samples of data corresponding to the sample_grid size for

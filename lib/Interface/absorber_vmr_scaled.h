@@ -15,7 +15,7 @@ public:
   AbsorberVmrScaled(const boost::shared_ptr<Pressure>& Press, double Scale,
                     const std::string& Gas_name);
 
-  virtual ~AbsorberVmrScaled() {}
+  ~AbsorberVmrScaled() override = default;
   void print(std::ostream& Os) const override;
 
   std::string sub_state_identifier() const override
@@ -59,7 +59,7 @@ public:
 
 protected:
   void calc_vmr() const override;
-  AbsorberVmrScaled() {}
+  AbsorberVmrScaled() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

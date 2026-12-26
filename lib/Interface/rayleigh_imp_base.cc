@@ -67,10 +67,9 @@ void RayleighImpBase::fill_cache() const
 
   int alt_nvar = 0;
 
-  for(std::size_t i = 0; i < alt.size(); ++i) {
+  for(const auto& i : alt) {
     alt_nvar = std::max(
-        alt_nvar,
-        alt[i]->gravity(pres->pressure_grid()(0)).value.number_variable());
+        alt_nvar, i->gravity(pres->pressure_grid()(0)).value.number_variable());
   }
 
   if(!cache_is_stale && local_nvar == alt_nvar) {

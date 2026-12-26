@@ -9,7 +9,7 @@ namespace FullPhysics {
 *******************************************************************/
 class SolarContinuumSpectrum : public Printable<SolarContinuumSpectrum> {
 public:
-  virtual ~SolarContinuumSpectrum() {}
+  ~SolarContinuumSpectrum() override = default;
 
   //-----------------------------------------------------------------------
   /// This calculate the solar continuum spectrum. This calculates this

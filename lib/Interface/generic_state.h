@@ -26,7 +26,7 @@ class GenericState : public Printable<GenericState>,
 public:
   // Pure, so this stays an abstract class: Boost serialization writes a
   // pointer to an abstract class differently, and archives depend on it.
-  virtual ~GenericState() = 0;
+  ~GenericState() override = 0;
 
   void add_observer(Observer<GenericState>& Obs) override
   {
@@ -45,14 +45,12 @@ private:
   void serialize(Archive& ar, const unsigned int version);
 };
 
-inline GenericState::~GenericState()
-{
-}
+inline GenericState::~GenericState() = default;
 
 class GenericStateImpBase : virtual public SubStateVectorArray<GenericState> {
 public:
-  GenericStateImpBase() {}
-  virtual ~GenericStateImpBase() {}
+  GenericStateImpBase() = default;
+  ~GenericStateImpBase() override = default;
 
   std::string sub_state_identifier() const override { return "generic_state"; }
   std::string state_vector_name_i(int i) const override;
@@ -63,7 +61,7 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<GenericState> SubStateVectorArrayGenericState;
+using SubStateVectorArrayGenericState = SubStateVectorArray<GenericState>;
 }
 
 FP_EXPORT_KEY(GenericState);

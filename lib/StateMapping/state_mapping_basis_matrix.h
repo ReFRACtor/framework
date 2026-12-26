@@ -20,10 +20,10 @@ namespace FullPhysics {
 *******************************************************************/
 class StateMappingBasisMatrix : public StateMapping {
 public:
-  StateMappingBasisMatrix(const blitz::Array<double, 2> Basis_matrix);
+  explicit StateMappingBasisMatrix(const blitz::Array<double, 2> Basis_matrix);
   StateMappingBasisMatrix(const blitz::Array<double, 2> Basis_matrix,
                           const blitz::Array<double, 2>& Inverse_basis_matrix);
-  virtual ~StateMappingBasisMatrix() {}
+  ~StateMappingBasisMatrix() override = default;
 
   ArrayAd<double, 1>
   mapped_state(const ArrayAd<double, 1>& retrieval_values) const override;
@@ -53,7 +53,7 @@ public:
 private:
   blitz::Array<double, 2> basis_matrix_, inverse_basis_matrix_;
   friend class boost::serialization::access;
-  StateMappingBasisMatrix() {}
+  StateMappingBasisMatrix() = default;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };

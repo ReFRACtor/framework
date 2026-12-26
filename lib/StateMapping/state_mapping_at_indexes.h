@@ -16,14 +16,14 @@ namespace FullPhysics {
 *******************************************************************/
 class StateMappingAtIndexes : public StateMapping {
 public:
-  virtual ~StateMappingAtIndexes() {}
+  ~StateMappingAtIndexes() override = default;
 
   //-----------------------------------------------------------------------
   /// Create using an array of indexes into the full state of those locations
   /// that should be included in the retrieval state
   //-----------------------------------------------------------------------
 
-  StateMappingAtIndexes(const blitz::Array<int, 1>& indexes)
+  explicit StateMappingAtIndexes(const blitz::Array<int, 1>& indexes)
     : retrieval_indexes_(indexes)
   {
   }
@@ -33,7 +33,7 @@ public:
   /// included in the retrieval state
   //-----------------------------------------------------------------------
 
-  StateMappingAtIndexes(const blitz::Array<bool, 1>& flags);
+  explicit StateMappingAtIndexes(const blitz::Array<bool, 1>& flags);
 
   //-----------------------------------------------------------------------
   /// Calculation of forward model view of coeffs with mapping applied
@@ -73,7 +73,7 @@ public:
 
 private:
   // For serialization
-  StateMappingAtIndexes() {}
+  StateMappingAtIndexes() = default;
 
   StateMappingAtIndexes(const blitz::Array<int, 1>& indexes,
                         const ArrayAd<double, 1> internal_state)

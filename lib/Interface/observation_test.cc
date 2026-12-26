@@ -15,14 +15,14 @@ namespace {
 // constructor and then init, or with the constructor with coefficients.
 class TestObs : public ObservationSvImpBase {
 public:
-  TestObs() {}
-  TestObs(const Array<double, 1>& C) : ObservationSvImpBase(C) {}
+  TestObs() = default;
+  explicit TestObs(const Array<double, 1>& C) : ObservationSvImpBase(C) {}
   TestObs(const Array<double, 1>& C, boost::shared_ptr<StateMapping> M)
     : ObservationSvImpBase(C, M)
   {
   }
   void do_init(const Array<double, 1>& C) { init(C); }
-  virtual ~TestObs() {}
+  ~TestObs() override = default;
   int num_channels() const override { return 1; }
   SpectralDomain spectral_domain(int) const override
   {

@@ -12,7 +12,7 @@ namespace FullPhysics {
 *******************************************************************/
 class SolarDopplerShift : public Printable<SolarDopplerShift> {
 public:
-  virtual ~SolarDopplerShift() {}
+  ~SolarDopplerShift() override = default;
 
   //-----------------------------------------------------------------------
   /// Return Earth-Sun distance.

@@ -86,8 +86,8 @@ void GroundPiecewise::update_sub_state_hook()
     coeff_list.push_back(mapped_state_coeff(idx));
   }
 
-  typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>
-      interp_type;
+  using interp_type =
+      LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>;
   ground_interp.reset(new interp_type(points_list.begin(), points_list.end(),
                                       coeff_list.begin()));
 }

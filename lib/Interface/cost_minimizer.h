@@ -44,7 +44,7 @@ public:
   {
   }
 
-  virtual ~CostMinimizer() {}
+  ~CostMinimizer() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Prints description of object.
@@ -55,7 +55,7 @@ public:
 
 protected:
   boost::shared_ptr<CostFunc> P;
-  CostMinimizer() {}
+  CostMinimizer() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

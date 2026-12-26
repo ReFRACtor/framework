@@ -61,7 +61,7 @@ protected:
 
   ArrayWithUnit<double, 1> spectral_grid_values;
 
-  double conversion_factor;
+  double conversion_factor = 0.0;
   Unit xsec_units;
 
   std::vector<boost::shared_ptr<LinearInterpolate<double, double>>> data_interp;

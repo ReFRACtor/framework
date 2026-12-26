@@ -13,13 +13,13 @@ namespace FullPhysics {
 *******************************************************************/
 class StateMappingLinear : public StateMapping {
 public:
-  virtual ~StateMappingLinear() {}
+  ~StateMappingLinear() override = default;
 
   //-----------------------------------------------------------------------
   /// Default Constructor.
   //-----------------------------------------------------------------------
 
-  StateMappingLinear() {}
+  StateMappingLinear() = default;
 
   //-----------------------------------------------------------------------
   /// Calculation of forward model view of coeffs with mapping applied

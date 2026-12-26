@@ -27,7 +27,7 @@ class AerosolProperty : public Printable<AerosolProperty>,
                         virtual public StateVectorObserver,
                         public Observable<AerosolProperty> {
 public:
-  virtual ~AerosolProperty() {}
+  ~AerosolProperty() override = default;
   void add_observer(Observer<AerosolProperty>& Obs) override
   {
     add_observer_do(Obs, *this);

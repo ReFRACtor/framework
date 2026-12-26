@@ -23,7 +23,7 @@ class Temperature : public Printable<Temperature>,
                     virtual public StateVectorObserver,
                     public Observable<Temperature> {
 public:
-  virtual ~Temperature() {}
+  ~Temperature() override = default;
   void add_observer(Observer<Temperature>& Obs) override
   {
     add_observer_do(Obs, *this);

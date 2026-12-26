@@ -18,7 +18,7 @@ class OpticalPropertiesInitBase : public virtual OpticalPropertiesImpBase {
 public:
   OpticalPropertiesInitBase() : OpticalPropertiesImpBase() {}
 
-  virtual ~OpticalPropertiesInitBase() = default;
+  ~OpticalPropertiesInitBase() override = default;
 
   virtual void initialize(const ArrayAd<double, 1>& rayleigh_od,
                           const ArrayAd<double, 2>& gas_od,

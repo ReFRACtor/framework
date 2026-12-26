@@ -17,7 +17,7 @@ namespace FullPhysics {
 *******************************************************************/
 class AbsorberVmrImpBase : virtual public SubStateVectorArray<AbsorberVmr> {
 public:
-  virtual ~AbsorberVmrImpBase() {}
+  ~AbsorberVmrImpBase() override = default;
   std::string gas_name() const override { return gas_name_; }
   AutoDerivative<double>
   volume_mixing_ratio(const AutoDerivative<double>& P) const override
@@ -32,7 +32,7 @@ protected:
   /// If this is true, the recalculate the vmr the next time we
   /// need it.
   //-----------------------------------------------------------------------
-  mutable bool cache_stale;
+  mutable bool cache_stale = false;
 
   //-----------------------------------------------------------------------
   /// The cached volumn mixing ration. This should be filled in by
@@ -93,7 +93,7 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<AbsorberVmr> SubStateVectorArrayAbsorberVmr;
+using SubStateVectorArrayAbsorberVmr = SubStateVectorArray<AbsorberVmr>;
 }
 
 FP_EXPORT_KEY(AbsorberVmrImpBase);

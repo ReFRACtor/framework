@@ -23,13 +23,13 @@ const std::string lamb = "lambertian_example_config.bin.gz";
 // of the surface pressure, which is the one coefficient.
 class TestPressure : public PressureImpBase {
 public:
-  TestPressure(
+  explicit TestPressure(
       const Array<double, 1>& C,
       Pressure::TypePreference T = Pressure::PREFER_INCREASING_PRESSURE)
     : PressureImpBase(C, T)
   {
   }
-  virtual ~TestPressure() {}
+  ~TestPressure() override = default;
 protected:
   void calc_pressure_grid() const override
   {
@@ -50,7 +50,7 @@ public:
     : TemperatureImpBase(C, P)
   {
   }
-  virtual ~TestTemperature() {}
+  ~TestTemperature() override = default;
 protected:
   void calc_temperature_grid() const override
   {
@@ -68,7 +68,7 @@ public:
     : TemperatureOffset(P, 0.0), npress(Npress), ntemp(Ntemp)
   {
   }
-  virtual ~TestTemperatureOffsetSized() {}
+  ~TestTemperatureOffsetSized() override = default;
   Array<double, 1> temperature_profile() const override
   {
     Array<double, 1> r(ntemp);

@@ -14,7 +14,7 @@ namespace FullPhysics {
 *******************************************************************/
 class Level1b : public Printable<Level1b> {
 public:
-  virtual ~Level1b() {};
+  ~Level1b() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of spectrometers.

@@ -18,7 +18,7 @@ class AbsorberVmr : public Printable<AbsorberVmr>,
                     virtual public StateVectorObserver,
                     public Observable<AbsorberVmr> {
 public:
-  virtual ~AbsorberVmr() {}
+  ~AbsorberVmr() override = default;
   void add_observer(Observer<AbsorberVmr>& Obs) override
   {
     add_observer_do(Obs, *this);

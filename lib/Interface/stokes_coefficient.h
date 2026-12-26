@@ -13,7 +13,7 @@ class StokesCoefficient : public Printable<StokesCoefficient>,
                           virtual public StateVectorObserver,
                           public Observable<StokesCoefficient> {
 public:
-  virtual ~StokesCoefficient() {}
+  ~StokesCoefficient() override = default;
   void add_observer(Observer<StokesCoefficient>& Obs) override
   {
     add_observer_do(Obs, *this);

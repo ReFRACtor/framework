@@ -13,7 +13,7 @@ class ScaleCloud : public Printable<ScaleCloud>,
                    virtual public StateVectorObserver,
                    public Observable<ScaleCloud> {
 public:
-  virtual ~ScaleCloud() {}
+  ~ScaleCloud() override = default;
 
   void add_observer(Observer<ScaleCloud>& Obs) override
   {

@@ -17,7 +17,7 @@ namespace FullPhysics {
 *******************************************************************/
 class SpectrumSampling : public Printable<SpectrumSampling> {
 public:
-  virtual ~SpectrumSampling() {}
+  ~SpectrumSampling() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of spectrometers we have.
@@ -82,14 +82,17 @@ protected:
   //-----------------------------------------------------------------------
   /// Constructor.
   //-----------------------------------------------------------------------
-  SpectrumSampling(int num_spectrometer) : nspectrometer(num_spectrometer) {}
+  explicit SpectrumSampling(int num_spectrometer)
+    : nspectrometer(num_spectrometer)
+  {
+  }
 
   //-----------------------------------------------------------------------
   /// Default constructor, derived classes should set nspectrometer.
   //-----------------------------------------------------------------------
-  SpectrumSampling() {}
+  SpectrumSampling() = default;
 
-  int nspectrometer; //< Derived classes should set this.
+  int nspectrometer = 0; //< Derived classes should set this.
 private:
   friend class boost::serialization::access;
   template<class Archive>
@@ -103,8 +106,8 @@ private:
 
 class IdentitySpectrumSampling : public SpectrumSampling {
 public:
-  IdentitySpectrumSampling(int nspec) : SpectrumSampling(nspec) {}
-  virtual ~IdentitySpectrumSampling() {}
+  explicit IdentitySpectrumSampling(int nspec) : SpectrumSampling(nspec) {}
+  ~IdentitySpectrumSampling() override = default;
   SpectralDomain spectral_domain(
       [[maybe_unused]] int spec_index, const SpectralDomain& Lowres_grid,
       [[maybe_unused]] const DoubleWithUnit& Edge_extension) const override
@@ -116,7 +119,7 @@ public:
     Os << "IdentitySpectrumSampling";
   }
 private:
-  IdentitySpectrumSampling() {}
+  IdentitySpectrumSampling() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

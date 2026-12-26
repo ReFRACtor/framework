@@ -15,7 +15,7 @@ namespace FullPhysics {
 *******************************************************************/
 class GroundImpBase : virtual public SubStateVectorArray<Ground> {
 public:
-  virtual ~GroundImpBase() {}
+  ~GroundImpBase() override = default;
   void update_sub_state_hook() override
   { // Nothing to do
   }
@@ -27,16 +27,16 @@ protected:
   /// constructor.
   //-----------------------------------------------------------------------
 
-  GroundImpBase() {}
+  GroundImpBase() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that sets the coefficient() values.
   /// See SubStateVectorArray for a discussion of Mark_according_to_press and
   /// Pdep_start.
   //-----------------------------------------------------------------------
-  GroundImpBase(const blitz::Array<double, 1>& Coeff,
-                boost::shared_ptr<StateMapping> in_map =
-                    boost::make_shared<StateMappingLinear>())
+  explicit GroundImpBase(const blitz::Array<double, 1>& Coeff,
+                         boost::shared_ptr<StateMapping> in_map =
+                             boost::make_shared<StateMappingLinear>())
   {
     init(Coeff, in_map);
   }
@@ -45,7 +45,7 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<Ground> SubStateVectorArrayGround;
+using SubStateVectorArrayGround = SubStateVectorArray<Ground>;
 }
 
 FP_EXPORT_KEY(GroundImpBase);

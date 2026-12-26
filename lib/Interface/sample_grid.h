@@ -15,7 +15,7 @@ class SampleGrid : public Printable<SampleGrid>,
                    virtual public StateVectorObserver,
                    public Observable<SampleGrid> {
 public:
-  virtual ~SampleGrid() {}
+  ~SampleGrid() override = default;
   void add_observer(Observer<SampleGrid>& Obs) override
   {
     add_observer_do(Obs, *this);

@@ -12,7 +12,7 @@ class TemperatureOffset : virtual public TemperatureImpBase {
 public:
   TemperatureOffset(const boost::shared_ptr<Pressure>& Press,
                     double Temp_offset);
-  virtual ~TemperatureOffset() {}
+  ~TemperatureOffset() override = default;
   void print(std::ostream& Os) const override;
 
   std::string sub_state_identifier() const override
@@ -57,7 +57,7 @@ protected:
   {
     return ArrayAd<double, 1>(pressure_profile());
   }
-  TemperatureOffset() {}
+  TemperatureOffset() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

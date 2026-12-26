@@ -54,7 +54,7 @@ public:
     DECREASING_PRESSURE = 1,
     NATIVE_ORDER = 2
   };
-  virtual ~Pressure() {}
+  ~Pressure() override = default;
   void add_observer(Observer<Pressure>& Obs) override
   {
     add_observer_do(Obs, *this);

@@ -45,7 +45,7 @@ public:
 
   virtual const boost::shared_ptr<NLLSProblem> problem() const { return P; };
 
-  virtual ~NLLSSolver() {}
+  ~NLLSSolver() override = default;
 
   //-----------------------------------------------------------------------
   /// Prints description of object.
@@ -56,7 +56,7 @@ public:
 
 protected:
   boost::shared_ptr<NLLSProblem> P;
-  NLLSSolver() {}
+  NLLSSolver() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

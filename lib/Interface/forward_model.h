@@ -13,7 +13,7 @@ specific effects to it.
 *******************************************************************/
 class ForwardModel : public StackedRadianceMixin {
 public:
-  virtual ~ForwardModel() {}
+  ~ForwardModel() override = default;
 
   //-----------------------------------------------------------------------
   /// This notifies the forward model that it should setup the grid

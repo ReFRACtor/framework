@@ -12,8 +12,8 @@ class PressureImpBase;
 *******************************************************************/
 class PressureImpBaseCache : public CalculationCache<PressureImpBase> {
 public:
-  PressureImpBaseCache() {}
-  virtual ~PressureImpBaseCache() {}
+  PressureImpBaseCache() = default;
+  ~PressureImpBaseCache() override = default;
   void fill_cache(const PressureImpBase& P) override;
   ArrayAdWithUnit<double, 1> pgrid;
 private:
@@ -43,7 +43,7 @@ private:
 *******************************************************************/
 class PressureImpBase : virtual public SubStateVectorArray<Pressure> {
 public:
-  virtual ~PressureImpBase() {}
+  ~PressureImpBase() override = default;
   ArrayAdWithUnit<double, 1>
   pressure_grid(Pressure::PressureGridType Gtype =
                     Pressure::INCREASING_PRESSURE) const override;
@@ -69,7 +69,10 @@ protected:
   /// constructor.
   //-----------------------------------------------------------------------
 
-  PressureImpBase() : type_preference_(Pressure::PREFER_INCREASING_PRESSURE) {}
+  explicit PressureImpBase()
+    : type_preference_(Pressure::PREFER_INCREASING_PRESSURE)
+  {
+  }
 
   //-----------------------------------------------------------------------
   /// Constructor that sets the coefficient() values.
@@ -87,7 +90,7 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<Pressure> SubStateVectorArrayPressure;
+using SubStateVectorArrayPressure = SubStateVectorArray<Pressure>;
 }
 
 FP_EXPORT_KEY(PressureImpBaseCache);

@@ -24,7 +24,7 @@ public:
   StateMappingOffset(double Offset, blitz::Array<double, 1> Offsetee)
     : map_name("offset"), initial_offset_(Offset), offsetee_(Offsetee) {};
 
-  virtual ~StateMappingOffset() {};
+  ~StateMappingOffset() override = default;
 
   double initial_offset() const { return initial_offset_; }
   const blitz::Array<double, 1>& offsetee() const { return offsetee_; }
@@ -49,9 +49,9 @@ public:
 
 private:
   std::string map_name;
-  double initial_offset_;
+  double initial_offset_ = 0.0;
   blitz::Array<double, 1> offsetee_; // values being offset
-  StateMappingOffset() {}
+  StateMappingOffset() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

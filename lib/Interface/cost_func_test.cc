@@ -45,8 +45,8 @@ Array<double, 1> vec(double A, double B)
 // cost = (x0^2 + x1^2) / 2, gradient = x, two parameters.
 class TestQuad : public CostFuncDiff {
 public:
-  TestQuad() {}
-  virtual ~TestQuad() {}
+  TestQuad() = default;
+  ~TestQuad() override = default;
   int expected_parameter_size() const override { return 2; }
   double cost() override
   {
@@ -113,8 +113,8 @@ public:
 // An IterativeSolver whose status can be set.
 class TestSolver : public IterativeSolver {
 public:
-  TestSolver() {}
-  virtual ~TestSolver() {}
+  TestSolver() = default;
+  ~TestSolver() override = default;
   void solve() override {}
   void set_status(status_t S) { stat = S; }
 };

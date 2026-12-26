@@ -39,7 +39,7 @@ public:
   GroundPiecewise(const GroundPiecewise& V) = default;
 protected:
   ArrayWithUnit<double, 1> spectral_points_;
-  GroundPiecewise() {};
+  GroundPiecewise() = default;
 private:
   // Interpolation object is update for each state vector update
   boost::shared_ptr<

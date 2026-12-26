@@ -191,8 +191,8 @@ inline std::istream& operator>>(std::istream& Is, FitStatistic& Fstat)
 *******************************************************************/
 class ConvergenceCheck : public Printable<ConvergenceCheck> {
 public:
-  ConvergenceCheck() {}
-  virtual ~ConvergenceCheck() {}
+  ConvergenceCheck() = default;
+  ~ConvergenceCheck() override = default;
 
   //-----------------------------------------------------------------------
   /// Check for the convergence of a Solver, or if we have taken a

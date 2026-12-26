@@ -13,7 +13,7 @@ namespace FullPhysics {
 
 class Meteorology : public Printable<Meteorology> {
 public:
-  virtual ~Meteorology() {}
+  ~Meteorology() override = default;
 
   //-----------------------------------------------------------------------
   /// Pressure levels in Pascals used for provided meteorological data

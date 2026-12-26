@@ -24,7 +24,7 @@ public:
     : AerosolExtinctionImpBase("Test", C, P)
   {
   }
-  virtual ~TestAext() {}
+  ~TestAext() override = default;
   std::string model_short_name() const override { return "test"; }
   std::string sub_state_identifier() const override { return "test_aext"; }
   AutoDerivative<double> tot_aod() const
@@ -41,11 +41,11 @@ private:
 // Smallest concrete AerosolPropertyImpBase.
 class TestAprop : public AerosolPropertyImpBase {
 public:
-  TestAprop(const Array<double, 1>& C) : AerosolPropertyImpBase(C) {}
+  explicit TestAprop(const Array<double, 1>& C) : AerosolPropertyImpBase(C) {}
   // The default constructor, then init
-  TestAprop() {}
+  TestAprop() = default;
   void do_init(const Array<double, 1>& C) { init(C); }
-  virtual ~TestAprop() {}
+  ~TestAprop() override = default;
   ArrayAd<double, 1> extinction_coefficient_each_layer(double) const override
   {
     return ArrayAd<double, 1>();

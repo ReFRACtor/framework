@@ -14,7 +14,7 @@ namespace FullPhysics {
 
 class SolarModel : public SpectrumEffect {
 public:
-  virtual ~SolarModel() {}
+  ~SolarModel() override = default;
   virtual Spectrum apply_solar_model(const Spectrum& Spec) const;
 
   //-----------------------------------------------------------------------
@@ -31,8 +31,8 @@ public:
   //-----------------------------------------------------------------------
 
   virtual Spectrum solar_spectrum(const SpectralDomain& Spec_domain) const = 0;
-  virtual void print(std::ostream& Os,
-                     [[maybe_unused]] bool Short_form = false) const override
+  void print(std::ostream& Os,
+             [[maybe_unused]] bool Short_form = false) const override
   {
     Os << "SolarModel";
   }

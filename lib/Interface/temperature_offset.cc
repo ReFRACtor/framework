@@ -58,8 +58,8 @@ void TemperatureOffset::calc_temperature_grid() const
     tlist.push_back(t2);
     plist.push_back(press_profile(i));
   }
-  typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>
-      lin_type;
+  using lin_type =
+      LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>;
   if(plist.size() < 2)
     throw Exception("Must have at least 2 pressure level");
   if(plist[1].value() > plist[0].value()) {

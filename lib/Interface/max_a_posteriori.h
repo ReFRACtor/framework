@@ -28,7 +28,7 @@ public:
   MaxAPosteriori(const blitz::Array<double, 1>& a_priori_params,
                  const blitz::Array<double, 2>& a_priori_cov);
 
-  virtual ~MaxAPosteriori() {}
+  ~MaxAPosteriori() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Returns the a priori values (knowledge) of the parameters.
@@ -439,7 +439,7 @@ protected:
   // For convenience
   blitz::Array<double, 2> Sa_chol;
   blitz::Array<double, 2> Sa_chol_inv;
-  MaxAPosteriori() {}
+  MaxAPosteriori() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

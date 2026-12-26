@@ -160,7 +160,7 @@ public:
 
 class CalcData {
 public:
-  CalcData(int D) : d(D) {}
+  explicit CalcData(int D) : d(D) {}
   int d_val() const { return d; }
 private:
   int d;

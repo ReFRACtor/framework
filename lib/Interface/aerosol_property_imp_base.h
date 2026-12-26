@@ -18,7 +18,7 @@ namespace FullPhysics {
 class AerosolPropertyImpBase
   : virtual public SubStateVectorArray<AerosolProperty> {
 public:
-  virtual ~AerosolPropertyImpBase() {}
+  ~AerosolPropertyImpBase() override = default;
   ArrayAd<double, 1>
   extinction_coefficient_each_layer(double wn) const override = 0;
   ArrayAd<double, 1>
@@ -85,12 +85,12 @@ protected:
   /// constructor.
   //-----------------------------------------------------------------------
 
-  AerosolPropertyImpBase() {}
+  AerosolPropertyImpBase() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that sets the coefficient() values.
   //-----------------------------------------------------------------------
-  AerosolPropertyImpBase(const blitz::Array<double, 1>& Coeff)
+  explicit AerosolPropertyImpBase(const blitz::Array<double, 1>& Coeff)
   {
     SubStateVectorArray<AerosolProperty>::init(Coeff);
   }
@@ -99,7 +99,7 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<AerosolProperty> SubStateVectorArrayAerosolProperty;
+using SubStateVectorArrayAerosolProperty = SubStateVectorArray<AerosolProperty>;
 }
 
 FP_EXPORT_KEY(AerosolPropertyImpBase);

@@ -25,7 +25,7 @@ BOOST_AUTO_TEST_CASE(defaults)
   BOOST_CHECK_MATRIX_CLOSE_TOL(m.retrieval_state(a).value(), v, 1e-12);
   BOOST_CHECK_EQUAL(m.name(), "state mapping");
   BOOST_CHECK_EQUAL(m.state_vector_name_index(2), 2);
-  BOOST_CHECK(m.print_to_string().find("StateMapping") != std::string::npos);
+  BOOST_CHECK(m.print_to_string().contains("StateMapping"));
 }
 
 // Origin: plan FT9 step 4g

@@ -1,4 +1,6 @@
 #include "state_mapping_gaussian.h"
+
+#include <algorithm>
 #include "fp_serialize_support.h"
 
 using namespace FullPhysics;
@@ -62,9 +64,9 @@ ArrayAd<double, 1> StateMappingGaussian::mapped_state(
   // The pressure may have derivatives when the coefficients have none
   // (an aerosol not retrieved, its pressure attached to a state
   // vector), or the other way round: take the larger count.
-  int nvar = std::max(updated_coeff.number_variable(),
-                      std::max(pressure_grid.number_variable(),
-                               surface_press.number_variable()));
+  int nvar = std::max({updated_coeff.number_variable(),
+                       pressure_grid.number_variable(),
+                       surface_press.number_variable()});
   ArrayAd<double, 1> component(press->number_level(), nvar);
   AutoDerivative<double> desired_val;
 
@@ -79,7 +81,7 @@ ArrayAd<double, 1> StateMappingGaussian::mapped_state(
   if(desired_val < min_desired_)
     desired_val = min_desired_;
 
-  int ngaussians = int((updated_coeff.rows() - 1) / 2);
+  int ngaussians = ((updated_coeff.rows() - 1) / 2);
 
   component.resize(press->number_level(), nvar);
   component.resize_number_variable(nvar);

@@ -20,21 +20,20 @@ void print_grid(std::ostream& out, std::vector<SpectralDomain>& grid)
 {
   out << std::setprecision(20);
   for(int spec_idx = 0; spec_idx < static_cast<int>(grid.size()); spec_idx++) {
-    out << "# Spectrometer: " << spec_idx << std::endl
-        << grid[static_cast<std::size_t>(spec_idx)].data() << std::endl;
+    out << "# Spectrometer: " << spec_idx << '\n'
+        << grid[static_cast<std::size_t>(spec_idx)].data() << '\n';
   }
 }
 
 void print_pixel_list(std::ostream& out, std::vector<std::vector<int>>& plist)
 {
   for(int spec_idx = 0; spec_idx < static_cast<int>(plist.size()); spec_idx++) {
-    out << "# Spectrometer: " << spec_idx << std::endl
-        << plist[static_cast<std::size_t>(spec_idx)].size() << std::endl;
-    for(std::size_t pix = 0;
-        pix < plist[static_cast<std::size_t>(spec_idx)].size(); pix++) {
-      out << plist[static_cast<std::size_t>(spec_idx)][pix] << " ";
+    out << "# Spectrometer: " << spec_idx << '\n'
+        << plist[static_cast<std::size_t>(spec_idx)].size() << '\n';
+    for(int pix : plist[static_cast<std::size_t>(spec_idx)]) {
+      out << pix << " ";
     }
-    out << std::endl;
+    out << '\n';
   }
 }
 
@@ -43,11 +42,11 @@ void check_expected_grid(std::string filename,
 {
   IfstreamCs expected_inputs(filename);
 
-  for(std::size_t spec_idx = 0; spec_idx < calc_grids.size(); spec_idx++) {
+  for(const auto& calc_grid : calc_grids) {
     blitz::Array<double, 1> expt_grid;
     expected_inputs >> expt_grid;
 
-    BOOST_CHECK_MATRIX_CLOSE(expt_grid, calc_grids[spec_idx].data());
+    BOOST_CHECK_MATRIX_CLOSE(expt_grid, calc_grid.data());
   }
 }
 
@@ -56,7 +55,7 @@ void check_expected_pixel_list(std::string filename,
 {
   IfstreamCs expected_inputs(filename);
 
-  for(std::size_t spec_idx = 0; spec_idx < calc_lists.size(); spec_idx++) {
+  for(auto& calc_list : calc_lists) {
     int num_pix;
     expected_inputs >> num_pix;
 
@@ -65,8 +64,7 @@ void check_expected_pixel_list(std::string filename,
       int pix_value;
       expected_inputs >> pix_value;
 
-      BOOST_CHECK_EQUAL(pix_value,
-                        calc_lists[spec_idx][static_cast<std::size_t>(pix)]);
+      BOOST_CHECK_EQUAL(pix_value, calc_list[static_cast<std::size_t>(pix)]);
     }
   }
 }
@@ -228,10 +226,10 @@ BOOST_AUTO_TEST_CASE(interpolate_spectrum)
 
     if(OUTPUT_EXPECTED) {
       save << std::setprecision(20);
-      save << "# Spectrometer: " << spec_idx << ", SpectralDomain" << std::endl;
-      save << spec_out.spectral_domain().data() << std::endl;
-      save << "# Spectrometer: " << spec_idx << ", SpectralRange" << std::endl;
-      save << spec_out.spectral_range().data() << std::endl;
+      save << "# Spectrometer: " << spec_idx << ", SpectralDomain" << '\n';
+      save << spec_out.spectral_domain().data() << '\n';
+      save << "# Spectrometer: " << spec_idx << ", SpectralRange" << '\n';
+      save << spec_out.spectral_range().data() << '\n';
     } else {
       Array<double, 1> expected_spec_domain, expected_spec_range;
       expected_inputs >> expected_spec_domain >> expected_spec_range;

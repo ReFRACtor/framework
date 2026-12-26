@@ -24,7 +24,7 @@ class Ground : public Printable<Ground>,
                virtual public StateVectorObserver,
                public Observable<Ground> {
 public:
-  virtual ~Ground() {}
+  ~Ground() override = default;
   void add_observer(Observer<Ground>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -55,7 +55,7 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "Ground"; }
 protected:
-  Ground() {}
+  Ground() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

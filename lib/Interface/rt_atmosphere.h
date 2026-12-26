@@ -47,7 +47,7 @@ class RtAtmosphere : public Printable<RtAtmosphere>,
                      virtual public StateVectorObserver,
                      public Observable<RtAtmosphere> {
 public:
-  virtual ~RtAtmosphere() {}
+  ~RtAtmosphere() override = default;
   static AccumulatedTimer timer;
   void add_observer(Observer<RtAtmosphere>& Obs) override
   {

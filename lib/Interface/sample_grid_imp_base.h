@@ -15,7 +15,7 @@ namespace FullPhysics {
 *******************************************************************/
 class SampleGridImpBase : virtual public SubStateVectorArray<SampleGrid> {
 public:
-  virtual ~SampleGridImpBase() = default;
+  ~SampleGridImpBase() override = default;
   void update_sub_state_hook() override
   { // Nothing to do
   }
@@ -27,16 +27,16 @@ protected:
   /// constructor.
   //-----------------------------------------------------------------------
 
-  SampleGridImpBase() {}
+  SampleGridImpBase() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that sets the coefficient() values.
   /// See SubStateVectorArray for a discussion of Mark_according_to_press and
   /// Pdep_start.
   //-----------------------------------------------------------------------
-  SampleGridImpBase(const blitz::Array<double, 1>& Coeff,
-                    boost::shared_ptr<StateMapping> in_map =
-                        boost::make_shared<StateMappingLinear>())
+  explicit SampleGridImpBase(const blitz::Array<double, 1>& Coeff,
+                             boost::shared_ptr<StateMapping> in_map =
+                                 boost::make_shared<StateMappingLinear>())
   {
     init(Coeff, in_map);
   }
@@ -46,7 +46,7 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<SampleGrid> SubStateVectorArraySampleGrid;
+using SubStateVectorArraySampleGrid = SubStateVectorArray<SampleGrid>;
 }
 
 FP_EXPORT_KEY(SampleGridImpBase);

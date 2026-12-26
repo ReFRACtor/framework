@@ -9,8 +9,8 @@ namespace FullPhysics {
 class TemperatureImpBase;
 class TemperatureImpBaseCache : public CalculationCache<TemperatureImpBase> {
 public:
-  TemperatureImpBaseCache() {}
-  virtual ~TemperatureImpBaseCache() {}
+  TemperatureImpBaseCache() = default;
+  ~TemperatureImpBaseCache() override = default;
   void fill_cache(const TemperatureImpBase& T) override;
 
   //-----------------------------------------------------------------------
@@ -36,7 +36,7 @@ private:
 *******************************************************************/
 class TemperatureImpBase : virtual public SubStateVectorArray<Temperature> {
 public:
-  virtual ~TemperatureImpBase() {}
+  ~TemperatureImpBase() override = default;
   AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const override
   {
@@ -77,7 +77,7 @@ protected:
   /// constructor.
   //-----------------------------------------------------------------------
 
-  TemperatureImpBase() {}
+  TemperatureImpBase() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that sets the coefficient() values.
@@ -96,7 +96,7 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<Temperature> SubStateVectorArrayTemperature;
+using SubStateVectorArrayTemperature = SubStateVectorArray<Temperature>;
 }
 FP_EXPORT_KEY(TemperatureImpBase);
 FP_EXPORT_KEY(TemperatureImpBaseCache);

@@ -13,7 +13,7 @@ class Pcloud : public Printable<Pcloud>,
                virtual public StateVectorObserver,
                public Observable<Pcloud> {
 public:
-  virtual ~Pcloud() {}
+  ~Pcloud() override = default;
 
   void add_observer(Observer<Pcloud>& Obs) override
   {

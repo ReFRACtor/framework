@@ -10,8 +10,8 @@ namespace FullPhysics {
 
 template<class T> class CalculationCache : public CacheInvalidatedObserver {
 public:
-  CalculationCache() {}
-  virtual ~CalculationCache() {}
+  CalculationCache() = default;
+  ~CalculationCache() override = default;
   void fill_cache_if_needed(const T& Owner_Obj)
   {
     if(cache_valid)
@@ -33,8 +33,8 @@ private:
 template<class T>
 class CalculationCacheIndexed : public CacheInvalidatedObserver {
 public:
-  CalculationCacheIndexed() {}
-  virtual ~CalculationCacheIndexed() {}
+  CalculationCacheIndexed() = default;
+  ~CalculationCacheIndexed() override = default;
   void fill_cache_if_needed(const T& Owner_Obj, int Index)
   {
     if(cache_valid)

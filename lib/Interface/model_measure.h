@@ -69,7 +69,7 @@ public:
 
   ModelMeasure() : msrmnt_does_not_change(true), msrmnt_is_const(true) {}
 
-  virtual ~ModelMeasure() {}
+  ~ModelMeasure() override = default;
 
   void clear() override
   {

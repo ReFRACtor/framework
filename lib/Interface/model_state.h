@@ -40,7 +40,7 @@ public:
   /// \brief Default constructor
   //-----------------------------------------------------------------------
 
-  ModelState() {}
+  ModelState() = default;
 
   //-----------------------------------------------------------------------
   /// \brief Copy constructor
@@ -51,7 +51,7 @@ public:
 
   ModelState(const ModelState& s) : ProblemState(s) { set(s); }
 
-  virtual ~ModelState() {}
+  ~ModelState() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Makes self a copy of the input state

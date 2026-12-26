@@ -410,7 +410,7 @@ OpticalPropertiesImpBase::aerosol_phase_function_moments_per_particle(
   assert_init();
 
   if(aerosol_phase_function_helper_ &&
-     (aerosol_phase_function_moments_per_particle_.size() == 0 ||
+     (aerosol_phase_function_moments_per_particle_.empty() ||
       cached_num_moments != num_moments ||
       cached_num_scattering != num_scattering)) {
     aerosol_phase_function_moments_per_particle_.clear();
@@ -464,18 +464,15 @@ OpticalPropertiesImpBase::aerosol_phase_function_moments_portion(
     int max_num_moms = 0;
     int max_num_scatt = 0;
     int num_var = 0;
-    for(std::size_t part_idx = 0; part_idx < aer_pf_per_pert.size();
-        part_idx++) {
-      max_num_moms = std::max(max_num_moms, aer_pf_per_pert[part_idx].rows());
-      max_num_scatt =
-          std::max(max_num_scatt, aer_pf_per_pert[part_idx].depth());
+    for(const auto& part_idx : aer_pf_per_pert) {
+      max_num_moms = std::max(max_num_moms, part_idx.rows());
+      max_num_scatt = std::max(max_num_scatt, part_idx.depth());
 
-      if(num_var > 0 &&
-         num_var != aer_pf_per_pert[part_idx].number_variable()) {
+      if(num_var > 0 && num_var != part_idx.number_variable()) {
         throw Exception("Phase function moments per particle have inconsistent "
                         "number of jacobians");
       }
-      num_var = aer_pf_per_pert[part_idx].number_variable();
+      num_var = part_idx.number_variable();
     }
 
     ArrayAd<double, 2> frac_aer(aerosol_fraction());

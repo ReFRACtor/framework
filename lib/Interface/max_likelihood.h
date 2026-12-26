@@ -19,9 +19,9 @@ public:
   /// \brief Default Constructor
   //-----------------------------------------------------------------------
 
-  MaxLikelihood() {}
+  MaxLikelihood() = default;
 
-  virtual ~MaxLikelihood() {}
+  ~MaxLikelihood() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Prints description of object.

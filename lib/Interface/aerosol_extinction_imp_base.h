@@ -17,7 +17,7 @@ namespace FullPhysics {
 class AerosolExtinctionImpBase
   : virtual public SubStateVectorArray<AerosolExtinction> {
 public:
-  virtual ~AerosolExtinctionImpBase() {}
+  ~AerosolExtinctionImpBase() override = default;
   std::string aerosol_name() const override { return aerosol_name_; }
   virtual ArrayAd<double, 1> aerosol_extinction(
       Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
@@ -144,8 +144,8 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<AerosolExtinction>
-    SubStateVectorArrayAerosolExtinction;
+using SubStateVectorArrayAerosolExtinction =
+    SubStateVectorArray<AerosolExtinction>;
 }
 
 FP_EXPORT_KEY(AerosolExtinctionImpBase);

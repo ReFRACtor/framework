@@ -12,7 +12,7 @@ namespace FullPhysics {
 *******************************************************************/
 class NoiseModel : public Printable<NoiseModel> {
 public:
-  virtual ~NoiseModel() {}
+  ~NoiseModel() override = default;
 
   //-----------------------------------------------------------------------
   /// Uncertainty on radiance, for given spectral band.
@@ -27,7 +27,7 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "NoiseModel"; }
 protected:
-  NoiseModel() {}
+  NoiseModel() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

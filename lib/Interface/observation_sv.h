@@ -33,11 +33,11 @@ namespace FullPhysics {
 class ObservationSv : virtual public Observation,
                       virtual public StateVectorObserver {
 public:
-  virtual ~ObservationSv() {}
+  ~ObservationSv() override = default;
 
   void print(std::ostream& Os) const override { Os << "ObservationSv"; }
 protected:
-  ObservationSv() {}
+  ObservationSv() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

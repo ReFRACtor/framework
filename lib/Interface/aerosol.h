@@ -25,7 +25,7 @@ class Aerosol : public Printable<Aerosol>,
                 virtual public StateVectorObserver,
                 public Observable<Aerosol> {
 public:
-  virtual ~Aerosol() {}
+  ~Aerosol() override = default;
   // Used as a convenience to collect timing information to report in
   // logging
   static AccumulatedTimer timer;

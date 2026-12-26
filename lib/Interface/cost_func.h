@@ -46,7 +46,7 @@ public:
 
   CostFunc() : mssg(NONE), c_count(0) {}
 
-  virtual ~CostFunc() {}
+  ~CostFunc() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief The cost function

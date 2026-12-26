@@ -28,7 +28,7 @@ class Absorber : public Printable<Absorber>,
                  virtual public StateVectorObserver,
                  public Observable<Absorber> {
 public:
-  virtual ~Absorber() {}
+  ~Absorber() override = default;
   static AccumulatedTimer timer;
   void add_observer(Observer<Absorber>& Obs) override
   {

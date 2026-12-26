@@ -13,8 +13,11 @@ namespace FullPhysics {
 class GenericObjectWithCloudHandling
   : public Printable<GenericObjectWithCloudHandling> {
 public:
-  GenericObjectWithCloudHandling(bool Do_cloud = false) : do_cloud_(Do_cloud) {}
-  virtual ~GenericObjectWithCloudHandling() {}
+  explicit GenericObjectWithCloudHandling(bool Do_cloud = false)
+    : do_cloud_(Do_cloud)
+  {
+  }
+  ~GenericObjectWithCloudHandling() override = default;
 
   //-----------------------------------------------------------------------
   /// If true, then do cloud retrieval, otherwise do clear.

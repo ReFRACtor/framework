@@ -18,7 +18,7 @@ class Instrument : public Printable<Instrument>,
                    virtual public StateVectorObserver,
                    public Observable<Instrument> {
 public:
-  virtual ~Instrument() {}
+  ~Instrument() override = default;
 
   void add_observer(Observer<Instrument>& Obs) override
   {

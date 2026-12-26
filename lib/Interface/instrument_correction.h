@@ -17,7 +17,7 @@ class InstrumentCorrection : public Printable<InstrumentCorrection>,
                              virtual public StateVectorObserver,
                              public Observable<InstrumentCorrection> {
 public:
-  virtual ~InstrumentCorrection() {}
+  ~InstrumentCorrection() override = default;
 
   void add_observer(Observer<InstrumentCorrection>& Obs) override
   {
@@ -54,8 +54,8 @@ private:
   void serialize(Archive& ar, const unsigned int version);
 };
 
-typedef SubStateVectorArray<InstrumentCorrection>
-    SubStateVectorArrayInstrumentCorrection;
+using SubStateVectorArrayInstrumentCorrection =
+    SubStateVectorArray<InstrumentCorrection>;
 }
 
 FP_EXPORT_KEY(InstrumentCorrection);

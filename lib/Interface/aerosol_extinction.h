@@ -22,7 +22,7 @@ class AerosolExtinction : public Printable<AerosolExtinction>,
                           virtual public StateVectorObserver,
                           public Observable<AerosolExtinction> {
 public:
-  virtual ~AerosolExtinction() {}
+  ~AerosolExtinction() override = default;
   void add_observer(Observer<AerosolExtinction>& Obs) override
   {
     add_observer_do(Obs, *this);

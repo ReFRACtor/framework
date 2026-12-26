@@ -50,7 +50,7 @@ void XSecTableImpBase::init_interpolation(
 
   xsec_units = xsec_values.units;
 
-  typedef LinearInterpolate<double, double> lin_interp_type;
+  using lin_interp_type = LinearInterpolate<double, double>;
 
   for(int xsec_values_col = 0; xsec_values_col < xsec_values.cols();
       xsec_values_col++) {

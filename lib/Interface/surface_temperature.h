@@ -19,7 +19,7 @@ class SurfaceTemperature : public Printable<SurfaceTemperature>,
                            virtual public StateVectorObserver,
                            public Observable<SurfaceTemperature> {
 public:
-  virtual ~SurfaceTemperature() {}
+  ~SurfaceTemperature() override = default;
 
   void add_observer(Observer<SurfaceTemperature>& Obs) override
   {
