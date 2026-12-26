@@ -23,7 +23,7 @@ from refractor import framework as rf
 from test_support import *
 from test_support import swig_class_table as sct
 from test_support import swig_smoke_table as sst
-from test_support.crash_support import assert_crashed, skip_unless_blitz_checks
+from test_support.crash_support import assert_crashed
 
 CLASSES = sct.swig_classes()
 # a class template is wrapped through its %template instances (ArrayAd_*, ...)
@@ -130,7 +130,7 @@ def _attribute_names(name):
         e = CLASSES.get(k.__name__, {})
         for a in e.get("attributes", ()):
             # a protected one aborts the process, bug 57 below
-            if (a not in [x for _, x in names] and a not in sst.SKIP_ATTRIBUTE_NAMES and a not in e["protected"]
+            if (a not in [x for _, x in names] and a not in e["protected"]
                     and (k.__name__, a) not in sst.UPDATE_FIRST_ATTRIBUTE):
                 names.append((k.__name__, a))
     return names
@@ -286,7 +286,7 @@ def test_every_attribute_is_read():
             continue
         for a in e["attributes"]:
             total += 1
-            if a in sst.SKIP_ATTRIBUTE_NAMES or a in e["protected"] or (name, a) in sst.UPDATE_FIRST_ATTRIBUTE:
+            if a in e["protected"] or (name, a) in sst.UPDATE_FIRST_ATTRIBUTE:
                 continue
             if (name, a) in RAISES:
                 continue
@@ -302,23 +302,6 @@ def test_every_attribute_is_read():
 
 def _run(code):
     return subprocess.run([sys.executable, "-c", textwrap.dedent(code)], capture_output=True, text=True)
-
-
-# bug 56: crash. GroundImpBase::state_used() (and the same function of
-# ObservationSvImpBase) indexes Range(-1, ...) when the object isn't attached
-# to a state vector: Blitz aborts in a Debug build, a write before the array
-# in Release. state_used() is deleted in F1 step 2b (DR5), the attribute is
-# not read by the tests above. Changed 2026-12-08: skips in a build without
-# Blitz's range checks (the write before the array is undefined behaviour).
-# Origin: plan FT3(d)
-def test_state_used_unattached_crashes():
-    skip_unless_blitz_checks("Range(-1, ...)")
-    r = _run(f"""
-        import refractor.framework as rf
-        m = rf.read_shelve({serialized_test_data_dir + "coxmunk_lambertian_example_config.bin.gz"!r})
-        m["ground"].lambertian.state_used
-        """)
-    assert_crashed(r, "Bad array slice")
 
 
 # bug 57: crash. aerosol_extinction_imp_base.i:57 declares the

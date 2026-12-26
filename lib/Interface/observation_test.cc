@@ -62,12 +62,8 @@ BOOST_AUTO_TEST_CASE(observation_sv_imp_base)
   Array<double, 1> x(4);
   x = 1.0, 2.0, 3.0, 4.0;
   sv.update_state(x);
-  Array<bool, 1> ua = a.state_used();
-  Array<bool, 1> ub = b.state_used();
-  BOOST_CHECK_EQUAL(ua.rows(), 4);
-  BOOST_CHECK_EQUAL(sum(where(ua, 1, 0)), 2);
-  BOOST_CHECK_EQUAL(sum(where(ub, 1, 0)), 2);
-  BOOST_CHECK_EQUAL(sum(where(ua && ub, 1, 0)), 0);
+  BOOST_CHECK_EQUAL(b.state_vector_start_index(), 0);
+  BOOST_CHECK_EQUAL(a.state_vector_start_index(), 2);
 }
 
 // Origin: plan FT9 step 4b

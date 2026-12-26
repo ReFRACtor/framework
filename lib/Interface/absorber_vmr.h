@@ -54,12 +54,6 @@ public:
   virtual ArrayAd<double, 1> vmr_grid(const Pressure& P,
       Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
 
-//-----------------------------------------------------------------------
-/// Indicate what portion of the state vector is used to calculate the
-/// VMR. 
-//-----------------------------------------------------------------------
-
-  virtual blitz::Array<bool, 1> state_used() const = 0;
   virtual void print(std::ostream& Os) const
   { Os << "AbsorberVmr";}
 private:

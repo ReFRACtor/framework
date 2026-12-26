@@ -21,15 +21,6 @@ public:
   { // Nothing to do
   }
   virtual void print(std::ostream& Os) const { Os << "GroundImpBase"; }
-  virtual blitz::Array<bool, 1> state_used() const
-  {
-    blitz::Array<bool, 1> res(sv_full.rows());
-    res = false;
-    if(state_vector_start_index() < res.rows())
-      res(blitz::Range(state_vector_start_index(), 
-           state_vector_start_index() + sub_vector_size() - 1)) = true;
-    return res;
-  }
   GroundImpBase(const GroundImpBase& V) = default;
 protected:
 //-----------------------------------------------------------------------

@@ -357,9 +357,6 @@ BAD_ATTRIBUTE.update(_raises("raises until an initialize method has been called"
 # bug 65: %python_attribute_derived defines no property
 BAD_ATTRIBUTE.update(_raises("bug 65: %python_attribute_derived makes no property, AttributeError", [
     ("AbsorberAbsco", "number_spectrometer"), ("AbsorberAbsco", "number_layer")]))
-# Attributes not read for any class: state_used() is deleted in F1 step 2b
-# (DR5) and aborts for an unattached GroundImpBase (bug 56).
-SKIP_ATTRIBUTE_NAMES = {"state_used"}
 # (declaring class, attribute) -> reason, attributes not read in the walk:
 # they raise for an object whose parameters haven't been set (they aborted
 # the process before, bug 59), and they run the forward model after.
@@ -408,7 +405,7 @@ def walk_fixture_instances(classes, fixture_files):
         for k in type(o).__mro__:
             e = classes.get(k.__name__, {})
             for a in e.get("attributes", ()):
-                if (a not in names and a not in SKIP_ATTRIBUTE_NAMES and a not in e["protected"]
+                if (a not in names and a not in e["protected"]
                         and (k.__name__, a) not in UPDATE_FIRST_ATTRIBUTE):
                     names.append(a)
         return names

@@ -26,19 +26,6 @@ public:
   virtual void update_sub_state_hook() 
   { cache_stale = true; }
   virtual void print(std::ostream& Os) const { Os << "AbsorberVmrImpBase"; }
-
-  virtual blitz::Array<bool, 1> state_used() const  {
-    if (state_vector_start_index() == -1) {
-      throw Exception("Must attach SubStateVectorObserver to state vector before checking used state.");
-    }
-
-    blitz::Array<bool, 1> res(sv_full.rows());
-    res = false;
-    if(state_vector_start_index() < res.rows())
-      res(blitz::Range(state_vector_start_index(), 
-           state_vector_start_index() + sub_vector_size() - 1)) = true;
-    return res;
-  }
 protected:
 //-----------------------------------------------------------------------
 /// If this is true, the recalculate the vmr the next time we

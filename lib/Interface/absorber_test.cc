@@ -95,9 +95,6 @@ BOOST_AUTO_TEST_CASE(absorber_vmr_imp_base)
   TestVmr v(c, p);
   BOOST_CHECK_EQUAL(base_print<AbsorberVmrImpBase>(v), "AbsorberVmrImpBase");
   BOOST_CHECK_EQUAL(v.gas_name(), "CO2");
-  // Not attached to a state vector yet
-  CHECK_THROW_EXCEPTION_CONTAINS(v.state_used(),
-     "Must attach SubStateVectorObserver to state vector before checking used state.");
   StateVector sv;
   boost::shared_ptr<TestVmr> other = boost::make_shared<TestVmr>(c, p);
   sv.add_observer(*other);
@@ -105,12 +102,8 @@ BOOST_AUTO_TEST_CASE(absorber_vmr_imp_base)
   Array<double, 1> x(2);
   x = 1.0e-4, 3.0e-4;
   sv.update_state(x);
-  Array<bool, 1> used = v.state_used();
-  BOOST_CHECK_EQUAL(used.rows(), 2);
-  BOOST_CHECK_EQUAL(sum(where(used, 1, 0)), 1);
-  Array<bool, 1> used2 = other->state_used();
-  BOOST_CHECK_EQUAL(sum(where(used2, 1, 0)), 1);
-  BOOST_CHECK(used(0) != used2(0));
+  BOOST_CHECK_EQUAL(other->state_vector_start_index(), 0);
+  BOOST_CHECK_EQUAL(v.state_vector_start_index(), 1);
   BOOST_CHECK_CLOSE(v.volume_mixing_ratio(1e5).value(),
                     v.coefficient()(0).value(), 1e-10);
 }

@@ -57,12 +57,8 @@ BOOST_AUTO_TEST_CASE(ground_imp_base_and_piecewise)
   Array<double, 1> x(6);
   x = 0.1, 0.2, 0.3, 0.4, 0.5, 0.6;
   sv.update_state(x);
-  Array<bool, 1> used = g->state_used();
-  Array<bool, 1> used2 = other->state_used();
-  BOOST_CHECK_EQUAL(used.rows(), 6);
-  BOOST_CHECK_EQUAL(sum(where(used, 1, 0)), 3);
-  BOOST_CHECK_EQUAL(sum(where(used2, 1, 0)), 3);
-  BOOST_CHECK_EQUAL(sum(where(used && used2, 1, 0)), 0);
+  BOOST_CHECK_EQUAL(other->state_vector_start_index(), 0);
+  BOOST_CHECK_EQUAL(g->state_vector_start_index(), 3);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

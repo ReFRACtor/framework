@@ -234,6 +234,7 @@ Nothing in framework or refractor-muses used these, unless noted.
 * The old MUSES and GMAO support: `muses_osp`, `MusesSimConfig` and its subclasses, `GMAOFinder`, `GMAOReader`, `GMAOSupplier`, and the creators `PressureGridMUSES`, `TemperatureMUSES`, `SurfaceTemperatureMUSES`, `AbsorberVmrMUSES`, `CovarianceMUSES`, `PressureGMAO` and `TemperatureProfileGMAO`. Only refractor-muses' `omi/config` and its tests use any of it; they are to be removed with it.
 * `refractor.framework.test` (`check_config_loading`, `dummy_env_var`). Its one user is refractor-muses' test of `omi/config`.
 * The programs `l2_fp.py`, `l2_fp_fm_errors.py`, `offline_ils.py`, `compare_hdf`, `timing_summary` and `h5diff_git_wrap`. The package no longer needs scipy either.
+* `state_used` of `AbsorberVmr`, `GroundImpBase` and `ObservationSvImpBase` (it aborted, or wrote before an array, for an object not attached to a state vector). `state_vector_start_index` and `sub_vector_size` say which elements an object uses.
 
 ## Changed results
 
