@@ -14,17 +14,17 @@ public:
                          const blitz::Array<double, 1>& Temp_levels,
                          double Temp_offset);
   virtual ~TemperatureLevelOffset() {}
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Temperature from profile, used to write to output file
   //-----------------------------------------------------------------------
-  blitz::Array<double, 1> temperature_profile() const { return temp_levels; }
-  blitz::Array<double, 1> pressure_profile() const
+  blitz::Array<double, 1> temperature_profile() const override { return temp_levels; }
+  blitz::Array<double, 1> pressure_profile() const override
   { return press->pressure_grid(Pressure::NATIVE_ORDER).value.value(); }
 
 protected:
-  virtual ArrayAd<double, 1> pressure_profile_ad() const
+  ArrayAd<double, 1> pressure_profile_ad() const override
   { return press->pressure_grid(Pressure::NATIVE_ORDER).value; }
 private:
   blitz::Array<double, 1> temp_levels;

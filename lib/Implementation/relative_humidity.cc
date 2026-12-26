@@ -40,7 +40,7 @@ RelativeHumidity::RelativeHumidity
 //-----------------------------------------------------------------------
 /// Print to a string.
 //-----------------------------------------------------------------------
-void RelativeHumidity::print(std::ostream& Os)
+void RelativeHumidity::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
   Os << "RelativeHumidity:\n";

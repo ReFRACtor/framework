@@ -15,10 +15,10 @@ class Pcloud : public Printable<Pcloud>,
 public:
   virtual ~Pcloud() {}
 
-  virtual void add_observer(Observer<Pcloud>& Obs) 
+  void add_observer(Observer<Pcloud>& Obs) override 
   { add_observer_do(Obs, *this);}
 
-  virtual void remove_observer(Observer<Pcloud>& Obs) 
+  void remove_observer(Observer<Pcloud>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
   //-----------------------------------------------------------------------

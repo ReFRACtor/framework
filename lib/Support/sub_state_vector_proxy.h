@@ -17,9 +17,9 @@ class SubStateVectorProxy : virtual public SubStateVectorObserver {
 
 public:
   virtual ~SubStateVectorProxy() {}
-  virtual void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov_sub);
-  virtual void state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const;
-  virtual ArrayAd<double, 1> sub_state_vector_values() const;
+  void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov_sub) override;
+  void state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const override;
+  ArrayAd<double, 1> sub_state_vector_values() const override;
  
 protected:
   // Ensure that class can only be inherited

@@ -17,9 +17,9 @@ public:
   SolarContinuumPolynomial(const ArrayWithUnit<double, 1>& Param,
 			   bool Convert_from_photon = true);
   virtual ~SolarContinuumPolynomial() {}
-  virtual void print(std::ostream& Os) const;
-  virtual Spectrum solar_continuum_spectrum(
-     const SpectralDomain& spec_domain) const;
+  void print(std::ostream& Os) const override;
+  Spectrum solar_continuum_spectrum(
+     const SpectralDomain& spec_domain) const override;
 private:
   ArrayWithUnit<double, 1> param;
   bool convert_from_photon;

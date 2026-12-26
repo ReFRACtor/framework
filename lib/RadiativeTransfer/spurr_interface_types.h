@@ -29,6 +29,9 @@ public:
   Spurr_Type_Structure() : fortran_type_c(0), owns_pointer(true) {}
   Spurr_Type_Structure(void* allocated_f_type_c) : fortran_type_c(allocated_f_type_c), owns_pointer(false) {}
   virtual ~Spurr_Type_Structure() = default;
+  // A copy would free the Fortran type a second time
+  Spurr_Type_Structure(const Spurr_Type_Structure&) = delete;
+  Spurr_Type_Structure& operator=(const Spurr_Type_Structure&) = delete;
   void* fortran_type_ptr() { return fortran_type_c; }
 
   virtual void print(std::ostream &output_stream) const = 0;
@@ -165,7 +168,7 @@ public:
   virtual const int& bs_n_surface_wfs() const = 0;
   virtual void bs_n_surface_wfs(const int& bs_n_surface_wfs_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -180,7 +183,7 @@ public:
 
   virtual ~Spurr_Brdf_Lin_Sup_Outputs_Base() = default;
 
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -341,7 +344,7 @@ public:
   virtual const double& bs_wsa_value() const = 0;
   virtual void bs_wsa_value(const double& bs_wsa_value_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -368,7 +371,7 @@ public:
   virtual const blitz::Array<double, 1>& bs_wsa_kernels() const = 0;
   virtual void bs_wsa_kernels(const blitz::Array<double, 1>& bs_wsa_kernels_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -405,7 +408,7 @@ public:
   virtual const int& bs_status_inputread() const = 0;
   virtual void bs_status_inputread(const int& bs_status_inputread_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -428,7 +431,7 @@ public:
   virtual const int& bs_status_output() const = 0;
   virtual void bs_status_output(const int& bs_status_output_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -557,7 +560,7 @@ public:
   virtual const double& sl_windspeed() const = 0;
   virtual void sl_windspeed(const double& sl_windspeed_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -591,7 +594,7 @@ public:
   
   virtual std::vector< std::string > ts_profilewf_names() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -612,7 +615,7 @@ public:
   virtual const blitz::Array<double, 2>& ts_l_omega_total_input() const = 0;
   virtual void ts_l_omega_total_input(const blitz::Array<double, 2>& ts_l_omega_total_input_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -639,7 +642,7 @@ public:
   virtual Spurr_Fixed_Linoptical_Base& fixed_linoptical_base() = 0;
   virtual const Spurr_Fixed_Linoptical_Base& fixed_linoptical_base() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -681,7 +684,7 @@ public:
   virtual bool ts_do_surface_linearization() const = 0;
   virtual void ts_do_surface_linearization(const bool& ts_do_surface_linearization_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -699,7 +702,7 @@ public:
   virtual Spurr_Modified_Lincontrol_Base& modified_lincontrol_base() = 0;
   virtual const Spurr_Modified_Lincontrol_Base& modified_lincontrol_base() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -714,7 +717,7 @@ public:
 
   virtual ~Spurr_Linatmos_Base() = default;
 
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -736,7 +739,7 @@ public:
 
   virtual ~Spurr_Linsurf_Base() = default;
 
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -768,7 +771,7 @@ public:
   virtual Spurr_Linsurf_Base& linsurf_base() = 0;
   virtual const Spurr_Linsurf_Base& linsurf_base() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -783,7 +786,7 @@ public:
 
   virtual ~Spurr_Lin_Sup_Brdf_Base() = default;
 
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -810,7 +813,7 @@ public:
 
   virtual ~Spurr_Lin_Sup_Sleave_Base() = default;
 
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -834,7 +837,7 @@ public:
 
   virtual ~Spurr_Lin_Sup_Ss_Surf_Base() = default;
 
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -858,7 +861,7 @@ public:
   virtual Spurr_Lin_Sup_Ss_Surf_Base& linsup_ss_surf_base() = 0;
   virtual const Spurr_Lin_Sup_Ss_Surf_Base& linsup_ss_surf_base() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -882,7 +885,7 @@ public:
   virtual Spurr_Lin_Sup_Ss_Base& linsup_ss_base() = 0;
   virtual const Spurr_Lin_Sup_Ss_Base& linsup_ss_base() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -915,7 +918,7 @@ public:
   virtual const blitz::Array<double, 1>& ts_solarbeam_boatrans() const = 0;
   virtual void ts_solarbeam_boatrans(const blitz::Array<double, 1>& ts_solarbeam_boatrans_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -945,7 +948,7 @@ public:
 
   virtual ~Spurr_Wladjusted_Outputs_Base() = default;
 
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -990,7 +993,7 @@ public:
   
   virtual std::string ts_trace_3() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1015,7 +1018,7 @@ public:
   virtual const int& ts_status_inputread() const = 0;
   virtual void ts_status_inputread(const int& ts_status_inputread_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1039,7 +1042,7 @@ public:
   virtual Spurr_Wladjusted_Outputs_Base& wladjusted_outputs_base() = 0;
   virtual const Spurr_Wladjusted_Outputs_Base& wladjusted_outputs_base() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1054,7 +1057,7 @@ public:
 
   virtual ~Spurr_Sup_Brdf_Base() = default;
 
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1081,7 +1084,7 @@ public:
 
   virtual ~Spurr_Sup_Sleave_Base() = default;
 
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1105,7 +1108,7 @@ public:
 
   virtual ~Spurr_Sup_Ss_Base() = default;
 
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1135,7 +1138,7 @@ public:
   virtual Spurr_Sup_Ss_Base& sup_ss_base() = 0;
   virtual const Spurr_Sup_Ss_Base& sup_ss_base() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1204,7 +1207,7 @@ public:
   virtual bool ts_do_wladjusted_output() const = 0;
   virtual void ts_do_wladjusted_output(const bool& ts_do_wladjusted_output_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1252,7 +1255,7 @@ public:
   virtual const double& ts_toa_illumination() const = 0;
   virtual void ts_toa_illumination(const double& ts_toa_illumination_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1270,7 +1273,7 @@ public:
   virtual const double& ts_flux_factor() const = 0;
   virtual void ts_flux_factor(const double& ts_flux_factor_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1288,7 +1291,7 @@ public:
   virtual const int& ts_n_user_levels() const = 0;
   virtual void ts_n_user_levels(const int& ts_n_user_levels_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1318,7 +1321,7 @@ public:
   virtual const blitz::Array<double, 1>& ts_temperature_grid() const = 0;
   virtual void ts_temperature_grid(const blitz::Array<double, 1>& ts_temperature_grid_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1348,7 +1351,7 @@ public:
   virtual const blitz::Array<double, 1>& ts_thermal_bb_input() const = 0;
   virtual void ts_thermal_bb_input(const blitz::Array<double, 1>& ts_thermal_bb_input_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1392,7 +1395,7 @@ public:
   
   virtual std::string ts_scenario_write_filename() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1428,7 +1431,7 @@ public:
   virtual Spurr_Fixed_Write_Base& fixed_write_base() = 0;
   virtual const Spurr_Fixed_Write_Base& fixed_write_base() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1503,7 +1506,7 @@ public:
   virtual bool ts_do_user_streams() const = 0;
   virtual void ts_do_user_streams(const bool& ts_do_user_streams_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1521,7 +1524,7 @@ public:
   virtual const int& ts_nmoments_input() const = 0;
   virtual void ts_nmoments_input(const int& ts_nmoments_input_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1542,7 +1545,7 @@ public:
   virtual const int& ts_nbeams() const = 0;
   virtual void ts_nbeams(const int& ts_nbeams_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1587,7 +1590,7 @@ public:
   virtual const blitz::Array<double, 1>& ts_user_relazms() const = 0;
   virtual void ts_user_relazms(const blitz::Array<double, 1>& ts_user_relazms_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1605,7 +1608,7 @@ public:
   virtual const double& ts_earth_radius() const = 0;
   virtual void ts_earth_radius(const double& ts_earth_radius_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1623,7 +1626,7 @@ public:
   virtual const blitz::Array<double, 1>& ts_omega_total_input() const = 0;
   virtual void ts_omega_total_input(const blitz::Array<double, 1>& ts_omega_total_input_in) = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   
@@ -1656,7 +1659,7 @@ public:
   virtual Spurr_Modified_Uservalues_Base& modified_uservalues_base() = 0;
   virtual const Spurr_Modified_Uservalues_Base& modified_uservalues_base() const = 0;
   
-  virtual void print(std::ostream &output_stream) const = 0;
+  void print(std::ostream &output_stream) const override = 0;
 
   virtual void check_byte_sizes() = 0;
   

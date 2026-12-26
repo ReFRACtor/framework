@@ -20,13 +20,13 @@ public:
 
   virtual ~ModelMeasureStandard() {}
 
-  virtual void model_eval();
+  void model_eval() override;
 
-  virtual void jacobian_eval();
+  void jacobian_eval() override;
 
-  virtual void model_jacobian_eval();
+  void model_jacobian_eval() override;
 
-  virtual int expected_parameter_size() const;
+  int expected_parameter_size() const override;
 
 
 //-----------------------------------------------------------------------
@@ -35,7 +35,7 @@ public:
 /// \param x Input value
 //-----------------------------------------------------------------------
 
-  virtual void parameters(const blitz::Array<double, 1>& x);
+  void parameters(const blitz::Array<double, 1>& x) override;
 
 
 //-----------------------------------------------------------------------
@@ -47,7 +47,7 @@ public:
 /// \return Current parameter values
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> parameters() const
+  blitz::Array<double, 1> parameters() const override
   { return ModelMeasure::parameters(); }
 
 
@@ -55,7 +55,7 @@ public:
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "ModelMeasureStandard"; }
 
 //-----------------------------------------------------------------------
@@ -78,8 +78,8 @@ public:
 
   const boost::shared_ptr<StateVector>& state_vector() const { return sv; };
 
-  virtual void measurement_eval();
-  virtual void measurement_jacobian_eval();
+  void measurement_eval() override;
+  void measurement_jacobian_eval() override;
 protected:
   void measurement_error_cov_eval();
 

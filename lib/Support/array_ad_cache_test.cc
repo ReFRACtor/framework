@@ -33,40 +33,40 @@ BOOST_FIXTURE_TEST_SUITE(array_ad_cache, ArrayAdCacheFixture)
 
 BOOST_AUTO_TEST_CASE(map_cache)
 {
-  ArrayAdMapCache<double, double, 1> map_cache;
+  ArrayAdMapCache<double, double, 1> cache;
   // Insert value
   for(int tst_idx = 0; tst_idx < (int) test_values.size(); tst_idx++)
   {
-    map_cache.insert(test_keys[tst_idx], *test_values[tst_idx]);
+    cache.insert(test_keys[tst_idx], *test_values[tst_idx]);
   }
   // Test retrieving them
   for(int tst_idx = 0; tst_idx < (int) test_values.size(); tst_idx++)
   {
-    BOOST_CHECK_EQUAL(map_cache.is_valid(test_keys[tst_idx]), true); 
-    BOOST_CHECK_CLOSE(test_values[tst_idx]->value()(0), map_cache[test_keys[tst_idx]].value()(0), 1e-15);
+    BOOST_CHECK_EQUAL(cache.is_valid(test_keys[tst_idx]), true); 
+    BOOST_CHECK_CLOSE(test_values[tst_idx]->value()(0), cache[test_keys[tst_idx]].value()(0), 1e-15);
   }
   // Check we error when cache is cleared
-  map_cache.clear();
+  cache.clear();
   try {
-    map_cache[test_keys[0]];
+    cache[test_keys[0]];
     BOOST_ERROR("Should have thrown exception");
   } catch (const Exception& e) {
     BOOST_CHECK(true);
   }
   // Check that we don't just return some random value
-  map_cache.insert(test_keys[0], *test_values[0]);
-  BOOST_CHECK_EQUAL(map_cache.is_valid(test_keys[1]), false); 
+  cache.insert(test_keys[0], *test_values[0]);
+  BOOST_CHECK_EQUAL(cache.is_valid(test_keys[1]), false); 
   try {
-    map_cache[test_keys[1]];
+    cache[test_keys[1]];
     BOOST_ERROR("Should have thrown exception");
   } catch (const Exception& e) {
     BOOST_CHECK(true);
   }
   // Check that erase works
-  map_cache.insert(test_keys[1], *test_values[1]);
-  map_cache.erase(test_keys[0]);
-  BOOST_CHECK_EQUAL(map_cache.is_valid(test_keys[0]), false); 
-  BOOST_CHECK_EQUAL(map_cache.is_valid(test_keys[1]), true); 
+  cache.insert(test_keys[1], *test_values[1]);
+  cache.erase(test_keys[0]);
+  BOOST_CHECK_EQUAL(cache.is_valid(test_keys[0]), false); 
+  BOOST_CHECK_EQUAL(cache.is_valid(test_keys[1]), true); 
 
 }
 

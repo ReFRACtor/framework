@@ -27,12 +27,12 @@ public:
 /// Wave numbers to use for the given spectrometer. 
 //-----------------------------------------------------------------------
 
-  virtual SpectralDomain spectral_domain(int spec_index,
+  SpectralDomain spectral_domain(int spec_index,
 		 [[maybe_unused]] const SpectralDomain& Lowres_grid, 
-		 [[maybe_unused]] const DoubleWithUnit& Edge_extension) const
+		 [[maybe_unused]] const DoubleWithUnit& Edge_extension) const override
   { range_check(spec_index, 0, number_spectrometer()); 
     return spec_domain[spec_index];}
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 private:
   std::vector<SpectralDomain> spec_domain;
   SimpleFixedSpectrumSampling() {}

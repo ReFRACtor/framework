@@ -53,9 +53,9 @@ public:
     
     PCAEigenSolverGeneric(const std::vector<blitz::Array<double, 2> >& gridded_data, int num_eofs);
 
-    virtual std::vector<blitz::Array<double, 1> > data_mean() const { return atmos_mean_; }
-    virtual std::vector<blitz::Array<double, 2> > eof_properties() const { return eofs_; }
-    virtual blitz::Array<double, 2> principal_components() const { return prin_comps_; };
+    std::vector<blitz::Array<double, 1> > data_mean() const override { return atmos_mean_; }
+    std::vector<blitz::Array<double, 2> > eof_properties() const override { return eofs_; }
+    blitz::Array<double, 2> principal_components() const override { return prin_comps_; };
 
 private:
 
@@ -73,9 +73,9 @@ public:
  
     PCAEigenSolverFortran(const blitz::Array<double, 3>& gridded_data, int num_eofs);
 
-    virtual std::vector<blitz::Array<double, 1> > data_mean() const;
-    virtual std::vector<blitz::Array<double, 2> > eof_properties() const;
-    virtual blitz::Array<double, 2> principal_components() const { return prin_comps_; };
+    std::vector<blitz::Array<double, 1> > data_mean() const override;
+    std::vector<blitz::Array<double, 2> > eof_properties() const override;
+    blitz::Array<double, 2> principal_components() const override { return prin_comps_; };
 
 private:
 

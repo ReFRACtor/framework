@@ -15,12 +15,12 @@ class InitialGuessValue : public InitialGuessBuilder {
 public:
   InitialGuessValue() {}
   virtual ~InitialGuessValue() {}
-  virtual int number_element() const { return apriori_.rows(); }
-  virtual void build_initial_value(blitz::Array<double, 1>& v, int index) 
-    const;
-  virtual void build_apriori(blitz::Array<double, 1>& v, int index) const;
-  virtual void build_apriori_covariance(blitz::Array<double, 2>& m, 
-					int index) const;
+  int number_element() const override { return apriori_.rows(); }
+  void build_initial_value(blitz::Array<double, 1>& v, int index) 
+    const override;
+  void build_apriori(blitz::Array<double, 1>& v, int index) const override;
+  void build_apriori_covariance(blitz::Array<double, 2>& m, 
+					int index) const override;
 
 //-----------------------------------------------------------------------
 /// Apriori value
@@ -74,7 +74,7 @@ public:
   void initial_guess(const blitz::Array<double, 1>& v) 
   {initial_guess_.reference(v.copy());}
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
 private:
   blitz::Array<double, 1> apriori_, initial_guess_;

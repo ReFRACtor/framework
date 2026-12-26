@@ -19,9 +19,9 @@ class AbsorberVmr : public Printable<AbsorberVmr>,
 	            public Observable<AbsorberVmr> {
 public:
   virtual ~AbsorberVmr() {}
-  virtual void add_observer(Observer<AbsorberVmr>& Obs) 
+  void add_observer(Observer<AbsorberVmr>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<AbsorberVmr>& Obs) 
+  void remove_observer(Observer<AbsorberVmr>& Obs) override 
   { remove_observer_do(Obs, *this);}
   
 

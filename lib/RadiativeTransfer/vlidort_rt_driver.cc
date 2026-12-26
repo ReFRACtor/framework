@@ -78,8 +78,8 @@ FP_IMPLEMENT(VLidortRtDriver);
 VLidortRtDriver::VLidortRtDriver(int nstream, int nmoment, bool do_multi_scatt_only,
                                  int surface_type, const blitz::Array<double, 1>& zen, bool pure_nadir,
                                  int nstokes,
-                                 bool do_solar_sources, bool do_thermal_emission, bool do_thermal_scattering)
-  : MultiScattRtDriver(do_solar_sources, do_thermal_emission), nstokes_(nstokes)
+                                 bool Do_solar_sources, bool Do_thermal_emission, bool Do_thermal_scattering)
+  : MultiScattRtDriver(Do_solar_sources, Do_thermal_emission), nstokes_(nstokes)
 {
   range_check(nstokes, 1, 5);
   if(nstokes == 2)
@@ -87,7 +87,7 @@ VLidortRtDriver::VLidortRtDriver(int nstream, int nmoment, bool do_multi_scatt_o
 
   initialize_interface(nstream, nmoment);
   initialize_brdf(surface_type);
-  initialize_rt(nstream, nmoment, do_solar_sources, do_thermal_emission, do_thermal_scattering);
+  initialize_rt(nstream, nmoment, Do_solar_sources, Do_thermal_emission, Do_thermal_scattering);
 
   // Set up scatting mode based on viewing zenith angle
   setup_sphericity(zen, do_multi_scatt_only, pure_nadir);
@@ -104,9 +104,9 @@ void VLidortRtDriver::initialize_interface(int nstream, int nmoment)
   range_check(nmoment, 2, rt_pars_->maxmoments_input()+1);
 }
 
-void VLidortRtDriver::initialize_rt(int nstream, int nmoment, bool do_solar_sources, bool do_thermal_emission, bool do_thermal_scattering)
+void VLidortRtDriver::initialize_rt(int nstream, int nmoment, bool Do_solar_sources, bool Do_thermal_emission, bool Do_thermal_scattering)
 {
-  MultiScattRtDriver::initialize_rt(nstream, nmoment, do_solar_sources, do_thermal_emission, do_thermal_scattering);
+  MultiScattRtDriver::initialize_rt(nstream, nmoment, Do_solar_sources, Do_thermal_emission, Do_thermal_scattering);
 
   // VLIDORT specific
   VLidort_Fixed_Control& fcontrol_inputs = vlidort_interface_->vlidort_fixin().cont();
@@ -139,7 +139,7 @@ void VLidortRtDriver::initialize_rt(int nstream, int nmoment, bool do_solar_sour
   // ("Greens function solution cannot be used for thermal emission"), so the
   // classical solution must be used in either case.
   VLidort_Modified_Boolean& mboolean_inputs = vlidort_interface_->vlidort_modin().mbool();
-  mboolean_inputs.ts_do_classical_solution(nstokes_ == 4 || do_thermal_emission);
+  mboolean_inputs.ts_do_classical_solution(nstokes_ == 4 || Do_thermal_emission);
 }
 
 void VLidortRtDriver::setup_phase_function(const blitz::Array<double, 3>& pf)

@@ -76,14 +76,14 @@ public:
                boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>(),
                bool Scaled = false);
 
-  virtual SpurrBrdfType spurr_brdf_type() const
+  SpurrBrdfType spurr_brdf_type() const override
   { return scaled_ ? SpurrBrdfType::ROSSLI_SCALED : SpurrBrdfType::ROSSLI; }
 
   /// True if the scaled RTLS (sRTLS) kernels are used, false for the standard RTLS
   bool scaled() const { return scaled_; }
 
-  virtual ArrayAd<double, 1> surface_parameter(const double wn,
-                                               const int spec_index) const;
+  ArrayAd<double, 1> surface_parameter(const double wn,
+                                               const int spec_index) const override;
 
   virtual int number_spectrometer() const { return desc_band_names.size(); }
 
@@ -95,11 +95,11 @@ public:
   virtual const DoubleWithUnit reference_point(const int spec_index) const
   { range_check(spec_index, 0, reference_points.rows()); return reference_points(spec_index); }
 
-  virtual std::string sub_state_identifier() const { return "ground/ross_li"; }
+  std::string sub_state_identifier() const override { return "ground/ross_li"; }
 
-  virtual std::string state_vector_name_i(int i) const;
+  std::string state_vector_name_i(int i) const override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 protected:
   GroundRossLi(const blitz::Array<double, 1>& Spec_coeffs,
                const ArrayWithUnit<double, 1>& Ref_points,

@@ -28,9 +28,9 @@ public:
   TestEffect(double C)
     : SpectrumEffectImpBase(C, boost::make_shared<StateMappingLinear>()) {}
   virtual ~TestEffect() {}
-  virtual void apply_effect(Spectrum&, const ForwardModelSpectralGrid&) const {}
-  virtual std::string name() const { return "test_effect"; }
-  virtual std::string sub_state_identifier() const { return "test_effect"; }
+  void apply_effect(Spectrum&, const ForwardModelSpectralGrid&) const override {}
+  std::string name() const override { return "test_effect"; }
+  std::string sub_state_identifier() const override { return "test_effect"; }
 };
 
 // Smallest concrete SampleGridImpBase, made with the array constructor.
@@ -38,9 +38,9 @@ class TestGrid : public SampleGridImpBase {
 public:
   TestGrid(const Array<double, 1>& C) : SampleGridImpBase(C) {}
   virtual ~TestGrid() {}
-  virtual SpectralDomain sample_grid() const
+  SpectralDomain sample_grid() const override
   { return SpectralDomain(coeff.value(), units::micron); }
-  virtual std::string sub_state_identifier() const { return "test_grid"; }
+  std::string sub_state_identifier() const override { return "test_grid"; }
 };
 
 boost::shared_ptr<StokesCoefficientFraction> fraction()

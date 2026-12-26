@@ -18,16 +18,16 @@ public:
   RadiativeTransferRetrievable() {}
   virtual ~RadiativeTransferRetrievable() {}
 
-  virtual void add_observer(Observer<RadiativeTransferRetrievable>& Obs) 
+  void add_observer(Observer<RadiativeTransferRetrievable>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<RadiativeTransferRetrievable>& Obs) 
+  void remove_observer(Observer<RadiativeTransferRetrievable>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------
 /// Print to stream.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const 
+  void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const override 
   { Os << "RadiativeTransferRetrievable";}
 private:
   friend class boost::serialization::access;

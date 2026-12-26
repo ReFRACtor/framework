@@ -9,56 +9,56 @@ class OutputTest : public Output {
 public:
   std::map<std::string, int> val;
 protected:
-  void start_write()
+  void start_write() override
   { }
-  void end_write() { }
-  void write_data(const std::string& Dataset_name, int Val)
+  void end_write() override { }
+  void write_data(const std::string& Dataset_name, int Val) override
   { val[Dataset_name] = Val;}
   void write_data([[maybe_unused]] const std::string& Dataset_name,
-		  [[maybe_unused]] const std::string& Val)
+		  [[maybe_unused]] const std::string& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name,
-		  [[maybe_unused]] const char* Val)
+		  [[maybe_unused]] const char* Val) override
   { }
-  void write_data([[maybe_unused]] const std::string& Dataset_name, [[maybe_unused]] int64_t Val)
+  void write_data([[maybe_unused]] const std::string& Dataset_name, [[maybe_unused]] int64_t Val) override
   { }
-  void write_data([[maybe_unused]] const std::string& Dataset_name, [[maybe_unused]] double Val)
-  { }
-  void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<int, 1>& Val)
+  void write_data([[maybe_unused]] const std::string& Dataset_name, [[maybe_unused]] double Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<std::string, 1>& Val)
+		  [[maybe_unused]] const blitz::Array<int, 1>& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<const char*, 1>& Val)
+		  [[maybe_unused]] const blitz::Array<std::string, 1>& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<double, 1>& Val)
+		  [[maybe_unused]] const blitz::Array<const char*, 1>& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<int, 2>& Val)
+		  [[maybe_unused]] const blitz::Array<double, 1>& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<std::string, 2>& Val)
+		  [[maybe_unused]] const blitz::Array<int, 2>& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<const char*, 2>& Val)
+		  [[maybe_unused]] const blitz::Array<std::string, 2>& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<double, 2>& Val)
+		  [[maybe_unused]] const blitz::Array<const char*, 2>& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<int, 3>& Val)
+		  [[maybe_unused]] const blitz::Array<double, 2>& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<std::string, 3>& Val)
+		  [[maybe_unused]] const blitz::Array<int, 3>& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<const char*, 3>& Val)
+		  [[maybe_unused]] const blitz::Array<std::string, 3>& Val) override
   { }
   void write_data([[maybe_unused]] const std::string& Dataset_name, 
-		  [[maybe_unused]] const blitz::Array<double, 3>& Val)
+		  [[maybe_unused]] const blitz::Array<const char*, 3>& Val) override
+  { }
+  void write_data([[maybe_unused]] const std::string& Dataset_name, 
+		  [[maybe_unused]] const blitz::Array<double, 3>& Val) override
   { }
 };
 
@@ -101,25 +101,25 @@ public:
   }
   template<class V> void write_data_t(const std::string& Name, const V&)
   { calls.push_back(Name); }
-  void start_write() {}
-  void end_write() {}
+  void start_write() override {}
+  void end_write() override {}
   void default_end_because_of_error() { Output::end_because_of_error(); }
 };
 
 class OutputDoubleTest : public OutputDouble {
 public:
-  virtual double f() const { return 2.5; }
+  double f() const override { return 2.5; }
 };
 
 class OutputBlitz1dTest : public OutputBlitz1d {
 public:
-  virtual blitz::Array<double, 1> f() const
+  blitz::Array<double, 1> f() const override
   { blitz::Array<double, 1> r(2); r = 1.0, 2.0; return r; }
 };
 
 class OutputBlitz2dTest : public OutputBlitz2d {
 public:
-  virtual blitz::Array<double, 2> f() const
+  blitz::Array<double, 2> f() const override
   { blitz::Array<double, 2> r(1, 2); r = 1.0, 2.0; return r; }
 };
 

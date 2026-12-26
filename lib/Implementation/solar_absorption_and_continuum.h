@@ -81,10 +81,10 @@ public:
 
   const boost::shared_ptr<SolarContinuumSpectrum>& continuum_spectrum_ptr() 
     const {return continuum_spectrum_;}
-  virtual void print(std::ostream& Os, bool Short_form = false) const override;
-  virtual Spectrum solar_spectrum(const SpectralDomain& Spec_domain) const;
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  void print(std::ostream& Os, bool Short_form = false) const override;
+  Spectrum solar_spectrum(const SpectralDomain& Spec_domain) const override;
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     res.push_back(doppler_shift_);
     res.push_back(absorption_spectrum_);

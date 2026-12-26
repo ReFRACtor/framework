@@ -43,16 +43,16 @@ public:
     disp_ = D;
   }
 
-  virtual int number_spectrometer() const
+  int number_spectrometer() const override
   {
     return range_.value.rows();
   }
 
-  virtual SpectralBound spectral_bound() const;
+  SpectralBound spectral_bound() const override;
 
-  virtual std::vector<int> grid_indexes(const SpectralDomain& Grid, int sensor_index) const;
+  std::vector<int> grid_indexes(const SpectralDomain& Grid, int sensor_index) const override;
 
-  void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   const ArrayWithUnit<double, 3>& range_array() const
   {

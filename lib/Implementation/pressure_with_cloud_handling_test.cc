@@ -11,7 +11,7 @@ class PrintNotify: public Observer<Pressure> {
 public:
   PrintNotify() {}
   virtual ~PrintNotify() {}
-  virtual void notify_update(const Pressure& P)
+  void notify_update(const Pressure& P) override
   {
     std::cerr << "Notify_update: " << P << "\n";
   }

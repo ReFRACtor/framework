@@ -139,47 +139,47 @@ struct vlidort_pars_m {
 class VLidort_Pars : public Spurr_Pars_Base {
 public:
 
-  const double& bigexp() const {
+  const double& bigexp() const override {
     return transfer_struct_c.bigexp;
   }
 
-  const int& bpdfndvi_idx() const {
+  const int& bpdfndvi_idx() const override {
     return transfer_struct_c.bpdfndvi_idx;
   }
 
-  const int& bpdfsoil_idx() const {
+  const int& bpdfsoil_idx() const override {
     return transfer_struct_c.bpdfsoil_idx;
   }
 
-  const int& bpdfvegn_idx() const {
+  const int& bpdfvegn_idx() const override {
     return transfer_struct_c.bpdfvegn_idx;
   }
 
-  const int& coxmunk_idx() const {
+  const int& coxmunk_idx() const override {
     return transfer_struct_c.coxmunk_idx;
   }
 
-  const double& deg_to_rad() const {
+  const double& deg_to_rad() const override {
     return transfer_struct_c.deg_to_rad;
   }
 
-  const int& dnidx() const {
+  const int& dnidx() const override {
     return transfer_struct_c.dnidx;
   }
 
-  const double& eps3() const {
+  const double& eps3() const override {
     return transfer_struct_c.eps3;
   }
 
-  const double& eps4() const {
+  const double& eps4() const override {
     return transfer_struct_c.eps4;
   }
 
-  const double& eps5() const {
+  const double& eps5() const override {
     return transfer_struct_c.eps5;
   }
 
-  const double& four() const {
+  const double& four() const override {
     return transfer_struct_c.four;
   }
 
@@ -191,75 +191,75 @@ public:
     return transfer_struct_c.gisscoxmunk_idx;
   }
 
-  const double& half() const {
+  const double& half() const override {
     return transfer_struct_c.half;
   }
 
-  const int& hapke_idx() const {
+  const int& hapke_idx() const override {
     return transfer_struct_c.hapke_idx;
   }
 
-  const double& hopital_tolerance() const {
+  const double& hopital_tolerance() const override {
     return transfer_struct_c.hopital_tolerance;
   }
 
-  const int& lambertian_idx() const {
+  const int& lambertian_idx() const override {
     return transfer_struct_c.lambertian_idx;
   }
 
-  const int& lidense_idx() const {
+  const int& lidense_idx() const override {
     return transfer_struct_c.lidense_idx;
   }
 
-  const int& lisparse_idx() const {
+  const int& lisparse_idx() const override {
     return transfer_struct_c.lisparse_idx;
   }
 
-  const int& lisparse_scaled_idx() const {
+  const int& lisparse_scaled_idx() const override {
     return transfer_struct_c.lisparse_scaled_idx;
   }
 
-  const int& max_allstrms() const {
+  const int& max_allstrms() const override {
     return transfer_struct_c.max_allstrms;
   }
 
-  const int& max_allstrms_p1() const {
+  const int& max_allstrms_p1() const override {
     return transfer_struct_c.max_allstrms_p1;
   }
 
-  const int& max_atmoswfs() const {
+  const int& max_atmoswfs() const override {
     return transfer_struct_c.max_atmoswfs;
   }
 
-  const int& max_brdf_kernels() const {
+  const int& max_brdf_kernels() const override {
     return transfer_struct_c.max_brdf_kernels;
   }
 
-  const int& max_brdf_parameters() const {
+  const int& max_brdf_parameters() const override {
     return transfer_struct_c.max_brdf_parameters;
   }
 
-  const int& max_directions() const {
+  const int& max_directions() const override {
     return transfer_struct_c.max_directions;
   }
 
-  const int& max_geometries() const {
+  const int& max_geometries() const override {
     return transfer_struct_c.max_geometries;
   }
 
-  const int& max_messages() const {
+  const int& max_messages() const override {
     return transfer_struct_c.max_messages;
   }
 
-  const int& max_msrs_muquad() const {
+  const int& max_msrs_muquad() const override {
     return transfer_struct_c.max_msrs_muquad;
   }
 
-  const int& max_msrs_phiquad() const {
+  const int& max_msrs_phiquad() const override {
     return transfer_struct_c.max_msrs_phiquad;
   }
 
-  const int& max_partlayers() const {
+  const int& max_partlayers() const override {
     return transfer_struct_c.max_partlayers;
   }
 
@@ -271,11 +271,11 @@ public:
     return transfer_struct_c.max_scatpsols;
   }
 
-  const int& max_sleavewfs() const {
+  const int& max_sleavewfs() const override {
     return transfer_struct_c.max_sleavewfs;
   }
 
-  const int& max_surfacewfs() const {
+  const int& max_surfacewfs() const override {
     return transfer_struct_c.max_surfacewfs;
   }
 
@@ -283,39 +283,39 @@ public:
     return transfer_struct_c.max_szangles;
   }
 
-  const double& max_tau_qpath() const {
+  const double& max_tau_qpath() const override {
     return transfer_struct_c.max_tau_qpath;
   }
 
-  const double& max_tau_spath() const {
+  const double& max_tau_spath() const override {
     return transfer_struct_c.max_tau_spath;
   }
 
-  const double& max_tau_upath() const {
+  const double& max_tau_upath() const override {
     return transfer_struct_c.max_tau_upath;
   }
 
-  const int& max_taylor_terms() const {
+  const int& max_taylor_terms() const override {
     return transfer_struct_c.max_taylor_terms;
   }
 
-  const int& max_thermal_coeffs() const {
+  const int& max_thermal_coeffs() const override {
     return transfer_struct_c.max_thermal_coeffs;
   }
 
-  const int& max_user_levels() const {
+  const int& max_user_levels() const override {
     return transfer_struct_c.max_user_levels;
   }
 
-  const int& max_user_obsgeoms() const {
+  const int& max_user_obsgeoms() const override {
     return transfer_struct_c.max_user_obsgeoms;
   }
 
-  const int& max_user_relazms() const {
+  const int& max_user_relazms() const override {
     return transfer_struct_c.max_user_relazms;
   }
 
-  const int& max_user_streams() const {
+  const int& max_user_streams() const override {
     return transfer_struct_c.max_user_streams;
   }
 
@@ -327,15 +327,15 @@ public:
     return transfer_struct_c.max_ustrmstks;
   }
 
-  const int& maxbandtotal() const {
+  const int& maxbandtotal() const override {
     return transfer_struct_c.maxbandtotal;
   }
 
-  const int& maxbeams() const {
+  const int& maxbeams() const override {
     return transfer_struct_c.maxbeams;
   }
 
-  const int& maxbrdf_idx() const {
+  const int& maxbrdf_idx() const override {
     return transfer_struct_c.maxbrdf_idx;
   }
 
@@ -343,27 +343,27 @@ public:
     return transfer_struct_c.maxevalues;
   }
 
-  const int& maxfinelayers() const {
+  const int& maxfinelayers() const override {
     return transfer_struct_c.maxfinelayers;
   }
 
-  const int& maxfourier() const {
+  const int& maxfourier() const override {
     return transfer_struct_c.maxfourier;
   }
 
-  const int& maxlayers() const {
+  const int& maxlayers() const override {
     return transfer_struct_c.maxlayers;
   }
 
-  const int& maxmoments() const {
+  const int& maxmoments() const override {
     return transfer_struct_c.maxmoments;
   }
 
-  const int& maxmoments_input() const {
+  const int& maxmoments_input() const override {
     return transfer_struct_c.maxmoments_input;
   }
 
-  const int& maxsthalf_brdf() const {
+  const int& maxsthalf_brdf() const override {
     return transfer_struct_c.maxsthalf_brdf;
   }
 
@@ -375,11 +375,11 @@ public:
     return transfer_struct_c.maxstokes_sq;
   }
 
-  const int& maxstreams() const {
+  const int& maxstreams() const override {
     return transfer_struct_c.maxstreams;
   }
 
-  const int& maxstreams_2() const {
+  const int& maxstreams_2() const override {
     return transfer_struct_c.maxstreams_2;
   }
 
@@ -387,11 +387,11 @@ public:
     return transfer_struct_c.maxstreams_21;
   }
 
-  const int& maxstreams_brdf() const {
+  const int& maxstreams_brdf() const override {
     return transfer_struct_c.maxstreams_brdf;
   }
 
-  const int& maxstreams_p1() const {
+  const int& maxstreams_p1() const override {
     return transfer_struct_c.maxstreams_p1;
   }
 
@@ -399,7 +399,7 @@ public:
     return transfer_struct_c.maxstreams_p2;
   }
 
-  const int& maxstreams_scaling() const {
+  const int& maxstreams_scaling() const override {
     return transfer_struct_c.maxstreams_scaling;
   }
 
@@ -427,23 +427,23 @@ public:
     return transfer_struct_c.maxstrmstks_p4;
   }
 
-  const int& maxtotal() const {
+  const int& maxtotal() const override {
     return transfer_struct_c.maxtotal;
   }
 
-  const double& minus_one() const {
+  const double& minus_one() const override {
     return transfer_struct_c.minus_one;
   }
 
-  const double& minus_two() const {
+  const double& minus_two() const override {
     return transfer_struct_c.minus_two;
   }
 
-  const int& modfresnel_idx() const {
+  const int& modfresnel_idx() const override {
     return transfer_struct_c.modfresnel_idx;
   }
 
-  const int& newcmglint_idx() const {
+  const int& newcmglint_idx() const override {
     return transfer_struct_c.newcmglint_idx;
   }
 
@@ -451,71 +451,71 @@ public:
     return transfer_struct_c.newgcmglint_idx;
   }
 
-  const double& omega_smallnum() const {
+  const double& omega_smallnum() const override {
     return transfer_struct_c.omega_smallnum;
   }
 
-  const double& one() const {
+  const double& one() const override {
     return transfer_struct_c.one;
   }
 
-  const double& onep5() const {
+  const double& onep5() const override {
     return transfer_struct_c.onep5;
   }
 
-  const double& pi2() const {
+  const double& pi2() const override {
     return transfer_struct_c.pi2;
   }
 
-  const double& pi4() const {
+  const double& pi4() const override {
     return transfer_struct_c.pi4;
   }
 
-  const double& pie() const {
+  const double& pie() const override {
     return transfer_struct_c.pie;
   }
 
-  const double& pio2() const {
+  const double& pio2() const override {
     return transfer_struct_c.pio2;
   }
 
-  const double& pio4() const {
+  const double& pio4() const override {
     return transfer_struct_c.pio4;
   }
 
-  const double& quarter() const {
+  const double& quarter() const override {
     return transfer_struct_c.quarter;
   }
 
-  const int& rahman_idx() const {
+  const int& rahman_idx() const override {
     return transfer_struct_c.rahman_idx;
   }
 
-  const int& rossthick_idx() const {
+  const int& rossthick_idx() const override {
     return transfer_struct_c.rossthick_idx;
   }
 
-  const int& rossthick_scaled_idx() const {
+  const int& rossthick_scaled_idx() const override {
     return transfer_struct_c.rossthick_scaled_idx;
   }
 
-  const int& rossthin_idx() const {
+  const int& rossthin_idx() const override {
     return transfer_struct_c.rossthin_idx;
   }
 
-  const int& roujean_idx() const {
+  const int& roujean_idx() const override {
     return transfer_struct_c.roujean_idx;
   }
 
-  const int& rtkhotspot_idx() const {
+  const int& rtkhotspot_idx() const override {
     return transfer_struct_c.rtkhotspot_idx;
   }
 
-  const double& smallnum() const {
+  const double& smallnum() const override {
     return transfer_struct_c.smallnum;
   }
 
-  const int& snowbrdf_idx() const {
+  const int& snowbrdf_idx() const override {
     return transfer_struct_c.snowbrdf_idx;
   }
 
@@ -523,19 +523,19 @@ public:
     return transfer_struct_c.taylor_large;
   }
 
-  const double& taylor_small() const {
+  const double& taylor_small() const override {
     return transfer_struct_c.taylor_small;
   }
 
-  const double& three() const {
+  const double& three() const override {
     return transfer_struct_c.three;
   }
 
-  const double& two() const {
+  const double& two() const override {
     return transfer_struct_c.two;
   }
 
-  const int& upidx() const {
+  const int& upidx() const override {
     return transfer_struct_c.upidx;
   }
 
@@ -583,7 +583,7 @@ public:
     return transfer_struct_c.vlidort_warning;
   }
 
-  const double& zero() const {
+  const double& zero() const override {
     return transfer_struct_c.zero;
   }
 
@@ -592,7 +592,7 @@ public:
     return obj;
   }
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Pars:" << std::endl
       << "                bigexp: " << bigexp()  << std::endl
       << "          bpdfndvi_idx: " << bpdfndvi_idx()  << std::endl
@@ -784,22 +784,22 @@ public:
       vbrdf_linsup_inputs_c_destroy(&fortran_type_c);
   }
 
-  bool bs_do_bsavalue_wf() const {
+  bool bs_do_bsavalue_wf() const override {
     return *transfer_struct_c.bs_do_bsavalue_wf_ != 0;
   }
 
-  void bs_do_bsavalue_wf(const bool& bs_do_bsavalue_wf_in) {
+  void bs_do_bsavalue_wf(const bool& bs_do_bsavalue_wf_in) override {
     *transfer_struct_c.bs_do_bsavalue_wf_ = bs_do_bsavalue_wf_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  blitz::Array<bool, 1> bs_do_kernel_factor_wfs() const {
+  blitz::Array<bool, 1> bs_do_kernel_factor_wfs() const override {
     blitz::Array<bool,1> as_bool(bs_do_kernel_factor_wfs_.shape());
     as_bool = blitz::where(bs_do_kernel_factor_wfs_ != 0, true, false);
     return as_bool;
   }
 
-  void bs_do_kernel_factor_wfs(const blitz::Array<bool, 1>& bs_do_kernel_factor_wfs_in) {
+  void bs_do_kernel_factor_wfs(const blitz::Array<bool, 1>& bs_do_kernel_factor_wfs_in) override {
     blitz::Array<int,1> as_int(bs_do_kernel_factor_wfs_in.shape());
     as_int = blitz::where(bs_do_kernel_factor_wfs_in == true, FORTRAN_TRUE_INT, 0);
     blitz::Range rdata(0,as_int.rows()-1);
@@ -807,26 +807,26 @@ public:
   }
 
   
-  blitz::Array<bool, 2> bs_do_kernel_params_wfs() const {
+  blitz::Array<bool, 2> bs_do_kernel_params_wfs() const override {
     blitz::Array<bool,2> as_bool(bs_do_kernel_params_wfs_.shape());
     as_bool = blitz::where(bs_do_kernel_params_wfs_ != 0, true, false);
     return as_bool;
   }
 
-  void bs_do_kernel_params_wfs(const blitz::Array<bool, 2>& bs_do_kernel_params_wfs_in) {
+  void bs_do_kernel_params_wfs(const blitz::Array<bool, 2>& bs_do_kernel_params_wfs_in) override {
     blitz::Array<int,2> as_int(bs_do_kernel_params_wfs_.shape());
     as_int = blitz::where(bs_do_kernel_params_wfs_in == true, FORTRAN_TRUE_INT, 0);
     bs_do_kernel_params_wfs_ = as_int;
   }
 
   
-  blitz::Array<bool, 1> bs_do_kparams_derivs() const {
+  blitz::Array<bool, 1> bs_do_kparams_derivs() const override {
     blitz::Array<bool,1> as_bool(bs_do_kparams_derivs_.shape());
     as_bool = blitz::where(bs_do_kparams_derivs_ != 0, true, false);
     return as_bool;
   }
 
-  void bs_do_kparams_derivs(const blitz::Array<bool, 1>& bs_do_kparams_derivs_in) {
+  void bs_do_kparams_derivs(const blitz::Array<bool, 1>& bs_do_kparams_derivs_in) override {
     blitz::Array<int,1> as_int(bs_do_kparams_derivs_in.shape());
     as_int = blitz::where(bs_do_kparams_derivs_in == true, FORTRAN_TRUE_INT, 0);
     blitz::Range rdata(0,as_int.rows()-1);
@@ -834,47 +834,47 @@ public:
   }
 
   
-  bool bs_do_windspeed_wf() const {
+  bool bs_do_windspeed_wf() const override {
     return *transfer_struct_c.bs_do_windspeed_wf_ != 0;
   }
 
-  void bs_do_windspeed_wf(const bool& bs_do_windspeed_wf_in) {
+  void bs_do_windspeed_wf(const bool& bs_do_windspeed_wf_in) override {
     *transfer_struct_c.bs_do_windspeed_wf_ = bs_do_windspeed_wf_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_wsavalue_wf() const {
+  bool bs_do_wsavalue_wf() const override {
     return *transfer_struct_c.bs_do_wsavalue_wf_ != 0;
   }
 
-  void bs_do_wsavalue_wf(const bool& bs_do_wsavalue_wf_in) {
+  void bs_do_wsavalue_wf(const bool& bs_do_wsavalue_wf_in) override {
     *transfer_struct_c.bs_do_wsavalue_wf_ = bs_do_wsavalue_wf_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  const int& bs_n_kernel_factor_wfs() const {
+  const int& bs_n_kernel_factor_wfs() const override {
     return *transfer_struct_c.bs_n_kernel_factor_wfs_;
   }
 
-  void bs_n_kernel_factor_wfs(const int& bs_n_kernel_factor_wfs_in) {
+  void bs_n_kernel_factor_wfs(const int& bs_n_kernel_factor_wfs_in) override {
     *transfer_struct_c.bs_n_kernel_factor_wfs_ = bs_n_kernel_factor_wfs_in;
   }
 
   
-  const int& bs_n_kernel_params_wfs() const {
+  const int& bs_n_kernel_params_wfs() const override {
     return *transfer_struct_c.bs_n_kernel_params_wfs_;
   }
 
-  void bs_n_kernel_params_wfs(const int& bs_n_kernel_params_wfs_in) {
+  void bs_n_kernel_params_wfs(const int& bs_n_kernel_params_wfs_in) override {
     *transfer_struct_c.bs_n_kernel_params_wfs_ = bs_n_kernel_params_wfs_in;
   }
 
   
-  const int& bs_n_surface_wfs() const {
+  const int& bs_n_surface_wfs() const override {
     return *transfer_struct_c.bs_n_surface_wfs_;
   }
 
-  void bs_n_surface_wfs(const int& bs_n_surface_wfs_in) {
+  void bs_n_surface_wfs(const int& bs_n_surface_wfs_in) override {
     *transfer_struct_c.bs_n_surface_wfs_ = bs_n_surface_wfs_in;
   }
 
@@ -882,7 +882,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VBrdf_Linsup_Inputs:" << std::endl
       << "      bs_do_bsavalue_wf: " << bs_do_bsavalue_wf()  << std::endl
       << "bs_do_kernel_factor_wfs: " << std::endl << bs_do_kernel_factor_wfs()  << std::endl
@@ -896,7 +896,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("bs_do_bsavalue_wf_",sizeof(*transfer_struct_c.bs_do_bsavalue_wf_),transfer_struct_c.bs_do_bsavalue_wf__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_kernel_factor_wfs_",sizeof(*transfer_struct_c.bs_do_kernel_factor_wfs_),transfer_struct_c.bs_do_kernel_factor_wfs__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_kernel_params_wfs_",sizeof(*transfer_struct_c.bs_do_kernel_params_wfs_),transfer_struct_c.bs_do_kernel_params_wfs__f_byte_size);
@@ -1066,7 +1066,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VBrdf_Linsup_Outputs:" << std::endl
       << "         bs_ls_brdf_f: " << std::endl << bs_ls_brdf_f()  << std::endl
       << "       bs_ls_brdf_f_0: " << std::endl << bs_ls_brdf_f_0()  << std::endl
@@ -1078,7 +1078,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("bs_ls_brdf_f_",sizeof(*transfer_struct_c.bs_ls_brdf_f_),transfer_struct_c.bs_ls_brdf_f__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_ls_brdf_f_0_",sizeof(*transfer_struct_c.bs_ls_brdf_f_0_),transfer_struct_c.bs_ls_brdf_f_0__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_ls_dbounce_brdfunc_",sizeof(*transfer_struct_c.bs_ls_dbounce_brdfunc_),transfer_struct_c.bs_ls_dbounce_brdfunc__f_byte_size);
@@ -1345,25 +1345,25 @@ public:
       vbrdf_sup_inputs_c_destroy(&fortran_type_c);
   }
 
-  const blitz::Array<double, 1>& bs_beam_szas() const {
+  const blitz::Array<double, 1>& bs_beam_szas() const override {
     return bs_beam_szas_;
   }
 
-  void bs_beam_szas(const blitz::Array<double, 1>& bs_beam_szas_in) {
+  void bs_beam_szas(const blitz::Array<double, 1>& bs_beam_szas_in) override {
     bs_beam_szas_ = bs_beam_szas_in;
   }
 
   
-  const blitz::Array<double, 1>& bs_brdf_factors() const {
+  const blitz::Array<double, 1>& bs_brdf_factors() const override {
     return bs_brdf_factors_;
   }
 
-  void bs_brdf_factors(const blitz::Array<double, 1>& bs_brdf_factors_in) {
+  void bs_brdf_factors(const blitz::Array<double, 1>& bs_brdf_factors_in) override {
     bs_brdf_factors_ = bs_brdf_factors_in;
   }
 
   
-  std::vector< std::string > bs_brdf_names() const {
+  std::vector< std::string > bs_brdf_names() const override {
     std::vector< std::string > bs_brdf_names_ret;
     blitz::Array<char, 2> bs_brdf_names_lcl = blitz::Array<char, 2>(transfer_struct_c.bs_brdf_names__f_shapes[0], transfer_struct_c.bs_brdf_names__f_len+1, blitz::ColumnMajorArray<2>());
     vbrdf_sup_inputs_bs_brdf_names_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.bs_brdf_names__f_shapes[0], &transfer_struct_c.bs_brdf_names__f_len, bs_brdf_names_lcl.dataFirst());
@@ -1373,110 +1373,110 @@ public:
   }
 
   
-  const blitz::Array<double, 2>& bs_brdf_parameters() const {
+  const blitz::Array<double, 2>& bs_brdf_parameters() const override {
     return bs_brdf_parameters_;
   }
 
-  void bs_brdf_parameters(const blitz::Array<double, 2>& bs_brdf_parameters_in) {
+  void bs_brdf_parameters(const blitz::Array<double, 2>& bs_brdf_parameters_in) override {
     bs_brdf_parameters_ = bs_brdf_parameters_in;
   }
 
   
-  const double& bs_bsa_value() const {
+  const double& bs_bsa_value() const override {
     return *transfer_struct_c.bs_bsa_value_;
   }
 
-  void bs_bsa_value(const double& bs_bsa_value_in) {
+  void bs_bsa_value(const double& bs_bsa_value_in) override {
     *transfer_struct_c.bs_bsa_value_ = bs_bsa_value_in;
   }
 
   
-  bool bs_do_brdf_surface() const {
+  bool bs_do_brdf_surface() const override {
     return *transfer_struct_c.bs_do_brdf_surface_ != 0;
   }
 
-  void bs_do_brdf_surface(const bool& bs_do_brdf_surface_in) {
+  void bs_do_brdf_surface(const bool& bs_do_brdf_surface_in) override {
     *transfer_struct_c.bs_do_brdf_surface_ = bs_do_brdf_surface_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_bsa_scaling() const {
+  bool bs_do_bsa_scaling() const override {
     return *transfer_struct_c.bs_do_bsa_scaling_ != 0;
   }
 
-  void bs_do_bsa_scaling(const bool& bs_do_bsa_scaling_in) {
+  void bs_do_bsa_scaling(const bool& bs_do_bsa_scaling_in) override {
     *transfer_struct_c.bs_do_bsa_scaling_ = bs_do_bsa_scaling_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_directbounce_only() const {
+  bool bs_do_directbounce_only() const override {
     return *transfer_struct_c.bs_do_directbounce_only_ != 0;
   }
 
-  void bs_do_directbounce_only(const bool& bs_do_directbounce_only_in) {
+  void bs_do_directbounce_only(const bool& bs_do_directbounce_only_in) override {
     *transfer_struct_c.bs_do_directbounce_only_ = bs_do_directbounce_only_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_doublet_geometry() const {
+  bool bs_do_doublet_geometry() const override {
     return *transfer_struct_c.bs_do_doublet_geometry_ != 0;
   }
 
-  void bs_do_doublet_geometry(const bool& bs_do_doublet_geometry_in) {
+  void bs_do_doublet_geometry(const bool& bs_do_doublet_geometry_in) override {
     *transfer_struct_c.bs_do_doublet_geometry_ = bs_do_doublet_geometry_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_facetisotropy() const {
+  bool bs_do_facetisotropy() const override {
     return *transfer_struct_c.bs_do_facetisotropy_ != 0;
   }
 
-  void bs_do_facetisotropy(const bool& bs_do_facetisotropy_in) {
+  void bs_do_facetisotropy(const bool& bs_do_facetisotropy_in) override {
     *transfer_struct_c.bs_do_facetisotropy_ = bs_do_facetisotropy_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_foamoption() const {
+  bool bs_do_foamoption() const override {
     return *transfer_struct_c.bs_do_foamoption_ != 0;
   }
 
-  void bs_do_foamoption(const bool& bs_do_foamoption_in) {
+  void bs_do_foamoption(const bool& bs_do_foamoption_in) override {
     *transfer_struct_c.bs_do_foamoption_ = bs_do_foamoption_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_glintshadow() const {
+  bool bs_do_glintshadow() const override {
     return *transfer_struct_c.bs_do_glintshadow_ != 0;
   }
 
-  void bs_do_glintshadow(const bool& bs_do_glintshadow_in) {
+  void bs_do_glintshadow(const bool& bs_do_glintshadow_in) override {
     *transfer_struct_c.bs_do_glintshadow_ = bs_do_glintshadow_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_glitter_msrcorr() const {
+  bool bs_do_glitter_msrcorr() const override {
     return *transfer_struct_c.bs_do_glitter_msrcorr_ != 0;
   }
 
-  void bs_do_glitter_msrcorr(const bool& bs_do_glitter_msrcorr_in) {
+  void bs_do_glitter_msrcorr(const bool& bs_do_glitter_msrcorr_in) override {
     *transfer_struct_c.bs_do_glitter_msrcorr_ = bs_do_glitter_msrcorr_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_glitter_msrcorr_dbonly() const {
+  bool bs_do_glitter_msrcorr_dbonly() const override {
     return *transfer_struct_c.bs_do_glitter_msrcorr_dbonly_ != 0;
   }
 
-  void bs_do_glitter_msrcorr_dbonly(const bool& bs_do_glitter_msrcorr_dbonly_in) {
+  void bs_do_glitter_msrcorr_dbonly(const bool& bs_do_glitter_msrcorr_dbonly_in) override {
     *transfer_struct_c.bs_do_glitter_msrcorr_dbonly_ = bs_do_glitter_msrcorr_dbonly_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_newcmglint() const {
+  bool bs_do_newcmglint() const override {
     return *transfer_struct_c.bs_do_newcmglint_ != 0;
   }
 
-  void bs_do_newcmglint(const bool& bs_do_newcmglint_in) {
+  void bs_do_newcmglint(const bool& bs_do_newcmglint_in) override {
     *transfer_struct_c.bs_do_newcmglint_ = bs_do_newcmglint_in ? FORTRAN_TRUE_INT : 0;
   }
 
@@ -1490,103 +1490,103 @@ public:
   }
 
   
-  bool bs_do_shadow_effect() const {
+  bool bs_do_shadow_effect() const override {
     return *transfer_struct_c.bs_do_shadow_effect_ != 0;
   }
 
-  void bs_do_shadow_effect(const bool& bs_do_shadow_effect_in) {
+  void bs_do_shadow_effect(const bool& bs_do_shadow_effect_in) override {
     *transfer_struct_c.bs_do_shadow_effect_ = bs_do_shadow_effect_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_solar_sources() const {
+  bool bs_do_solar_sources() const override {
     return *transfer_struct_c.bs_do_solar_sources_ != 0;
   }
 
-  void bs_do_solar_sources(const bool& bs_do_solar_sources_in) {
+  void bs_do_solar_sources(const bool& bs_do_solar_sources_in) override {
     *transfer_struct_c.bs_do_solar_sources_ = bs_do_solar_sources_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_surface_emission() const {
+  bool bs_do_surface_emission() const override {
     return *transfer_struct_c.bs_do_surface_emission_ != 0;
   }
 
-  void bs_do_surface_emission(const bool& bs_do_surface_emission_in) {
+  void bs_do_surface_emission(const bool& bs_do_surface_emission_in) override {
     *transfer_struct_c.bs_do_surface_emission_ = bs_do_surface_emission_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_user_obsgeoms() const {
+  bool bs_do_user_obsgeoms() const override {
     return *transfer_struct_c.bs_do_user_obsgeoms_ != 0;
   }
 
-  void bs_do_user_obsgeoms(const bool& bs_do_user_obsgeoms_in) {
+  void bs_do_user_obsgeoms(const bool& bs_do_user_obsgeoms_in) override {
     *transfer_struct_c.bs_do_user_obsgeoms_ = bs_do_user_obsgeoms_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_user_streams() const {
+  bool bs_do_user_streams() const override {
     return *transfer_struct_c.bs_do_user_streams_ != 0;
   }
 
-  void bs_do_user_streams(const bool& bs_do_user_streams_in) {
+  void bs_do_user_streams(const bool& bs_do_user_streams_in) override {
     *transfer_struct_c.bs_do_user_streams_ = bs_do_user_streams_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_wsa_scaling() const {
+  bool bs_do_wsa_scaling() const override {
     return *transfer_struct_c.bs_do_wsa_scaling_ != 0;
   }
 
-  void bs_do_wsa_scaling(const bool& bs_do_wsa_scaling_in) {
+  void bs_do_wsa_scaling(const bool& bs_do_wsa_scaling_in) override {
     *transfer_struct_c.bs_do_wsa_scaling_ = bs_do_wsa_scaling_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool bs_do_wsabsa_output() const {
+  bool bs_do_wsabsa_output() const override {
     return *transfer_struct_c.bs_do_wsabsa_output_ != 0;
   }
 
-  void bs_do_wsabsa_output(const bool& bs_do_wsabsa_output_in) {
+  void bs_do_wsabsa_output(const bool& bs_do_wsabsa_output_in) override {
     *transfer_struct_c.bs_do_wsabsa_output_ = bs_do_wsabsa_output_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  const int& bs_glitter_msrcorr_nmuquad() const {
+  const int& bs_glitter_msrcorr_nmuquad() const override {
     return *transfer_struct_c.bs_glitter_msrcorr_nmuquad_;
   }
 
-  void bs_glitter_msrcorr_nmuquad(const int& bs_glitter_msrcorr_nmuquad_in) {
+  void bs_glitter_msrcorr_nmuquad(const int& bs_glitter_msrcorr_nmuquad_in) override {
     *transfer_struct_c.bs_glitter_msrcorr_nmuquad_ = bs_glitter_msrcorr_nmuquad_in;
   }
 
   
-  const int& bs_glitter_msrcorr_nphiquad() const {
+  const int& bs_glitter_msrcorr_nphiquad() const override {
     return *transfer_struct_c.bs_glitter_msrcorr_nphiquad_;
   }
 
-  void bs_glitter_msrcorr_nphiquad(const int& bs_glitter_msrcorr_nphiquad_in) {
+  void bs_glitter_msrcorr_nphiquad(const int& bs_glitter_msrcorr_nphiquad_in) override {
     *transfer_struct_c.bs_glitter_msrcorr_nphiquad_ = bs_glitter_msrcorr_nphiquad_in;
   }
 
   
-  const int& bs_glitter_msrcorr_order() const {
+  const int& bs_glitter_msrcorr_order() const override {
     return *transfer_struct_c.bs_glitter_msrcorr_order_;
   }
 
-  void bs_glitter_msrcorr_order(const int& bs_glitter_msrcorr_order_in) {
+  void bs_glitter_msrcorr_order(const int& bs_glitter_msrcorr_order_in) override {
     *transfer_struct_c.bs_glitter_msrcorr_order_ = bs_glitter_msrcorr_order_in;
   }
 
   
-  blitz::Array<bool, 1> bs_lambertian_kernel_flag() const {
+  blitz::Array<bool, 1> bs_lambertian_kernel_flag() const override {
     blitz::Array<bool,1> as_bool(bs_lambertian_kernel_flag_.shape());
     as_bool = blitz::where(bs_lambertian_kernel_flag_ != 0, true, false);
     return as_bool;
   }
 
-  void bs_lambertian_kernel_flag(const blitz::Array<bool, 1>& bs_lambertian_kernel_flag_in) {
+  void bs_lambertian_kernel_flag(const blitz::Array<bool, 1>& bs_lambertian_kernel_flag_in) override {
     blitz::Array<int,1> as_int(bs_lambertian_kernel_flag_in.shape());
     as_int = blitz::where(bs_lambertian_kernel_flag_in == true, FORTRAN_TRUE_INT, 0);
     blitz::Range rdata(0,as_int.rows()-1);
@@ -1594,65 +1594,65 @@ public:
   }
 
   
-  const int& bs_n_brdf_kernels() const {
+  const int& bs_n_brdf_kernels() const override {
     return *transfer_struct_c.bs_n_brdf_kernels_;
   }
 
-  void bs_n_brdf_kernels(const int& bs_n_brdf_kernels_in) {
+  void bs_n_brdf_kernels(const int& bs_n_brdf_kernels_in) override {
     *transfer_struct_c.bs_n_brdf_kernels_ = bs_n_brdf_kernels_in;
   }
 
   
-  const blitz::Array<int, 1>& bs_n_brdf_parameters() const {
+  const blitz::Array<int, 1>& bs_n_brdf_parameters() const override {
     return bs_n_brdf_parameters_;
   }
 
-  void bs_n_brdf_parameters(const blitz::Array<int, 1>& bs_n_brdf_parameters_in) {
+  void bs_n_brdf_parameters(const blitz::Array<int, 1>& bs_n_brdf_parameters_in) override {
     bs_n_brdf_parameters_ = bs_n_brdf_parameters_in;
   }
 
   
-  const int& bs_n_user_doublets() const {
+  const int& bs_n_user_doublets() const override {
     return *transfer_struct_c.bs_n_user_doublets_;
   }
 
-  void bs_n_user_doublets(const int& bs_n_user_doublets_in) {
+  void bs_n_user_doublets(const int& bs_n_user_doublets_in) override {
     *transfer_struct_c.bs_n_user_doublets_ = bs_n_user_doublets_in;
   }
 
   
-  const int& bs_n_user_obsgeoms() const {
+  const int& bs_n_user_obsgeoms() const override {
     return *transfer_struct_c.bs_n_user_obsgeoms_;
   }
 
-  void bs_n_user_obsgeoms(const int& bs_n_user_obsgeoms_in) {
+  void bs_n_user_obsgeoms(const int& bs_n_user_obsgeoms_in) override {
     *transfer_struct_c.bs_n_user_obsgeoms_ = bs_n_user_obsgeoms_in;
   }
 
   
-  const int& bs_n_user_relazms() const {
+  const int& bs_n_user_relazms() const override {
     return *transfer_struct_c.bs_n_user_relazms_;
   }
 
-  void bs_n_user_relazms(const int& bs_n_user_relazms_in) {
+  void bs_n_user_relazms(const int& bs_n_user_relazms_in) override {
     *transfer_struct_c.bs_n_user_relazms_ = bs_n_user_relazms_in;
   }
 
   
-  const int& bs_n_user_streams() const {
+  const int& bs_n_user_streams() const override {
     return *transfer_struct_c.bs_n_user_streams_;
   }
 
-  void bs_n_user_streams(const int& bs_n_user_streams_in) {
+  void bs_n_user_streams(const int& bs_n_user_streams_in) override {
     *transfer_struct_c.bs_n_user_streams_ = bs_n_user_streams_in;
   }
 
   
-  const int& bs_nbeams() const {
+  const int& bs_nbeams() const override {
     return *transfer_struct_c.bs_nbeams_;
   }
 
-  void bs_nbeams(const int& bs_nbeams_in) {
+  void bs_nbeams(const int& bs_nbeams_in) override {
     *transfer_struct_c.bs_nbeams_ = bs_nbeams_in;
   }
 
@@ -1666,110 +1666,110 @@ public:
   }
 
   
-  const int& bs_nstreams() const {
+  const int& bs_nstreams() const override {
     return *transfer_struct_c.bs_nstreams_;
   }
 
-  void bs_nstreams(const int& bs_nstreams_in) {
+  void bs_nstreams(const int& bs_nstreams_in) override {
     *transfer_struct_c.bs_nstreams_ = bs_nstreams_in;
   }
 
   
-  const int& bs_nstreams_brdf() const {
+  const int& bs_nstreams_brdf() const override {
     return *transfer_struct_c.bs_nstreams_brdf_;
   }
 
-  void bs_nstreams_brdf(const int& bs_nstreams_brdf_in) {
+  void bs_nstreams_brdf(const int& bs_nstreams_brdf_in) override {
     *transfer_struct_c.bs_nstreams_brdf_ = bs_nstreams_brdf_in;
   }
 
   
-  const double& bs_salinity() const {
+  const double& bs_salinity() const override {
     return *transfer_struct_c.bs_salinity_;
   }
 
-  void bs_salinity(const double& bs_salinity_in) {
+  void bs_salinity(const double& bs_salinity_in) override {
     *transfer_struct_c.bs_salinity_ = bs_salinity_in;
   }
 
   
-  const blitz::Array<double, 1>& bs_user_angles_input() const {
+  const blitz::Array<double, 1>& bs_user_angles_input() const override {
     return bs_user_angles_input_;
   }
 
-  void bs_user_angles_input(const blitz::Array<double, 1>& bs_user_angles_input_in) {
+  void bs_user_angles_input(const blitz::Array<double, 1>& bs_user_angles_input_in) override {
     bs_user_angles_input_ = bs_user_angles_input_in;
   }
 
   
-  const blitz::Array<double, 2>& bs_user_doublets() const {
+  const blitz::Array<double, 2>& bs_user_doublets() const override {
     return bs_user_doublets_;
   }
 
-  void bs_user_doublets(const blitz::Array<double, 2>& bs_user_doublets_in) {
+  void bs_user_doublets(const blitz::Array<double, 2>& bs_user_doublets_in) override {
     bs_user_doublets_ = bs_user_doublets_in;
   }
 
   
-  const blitz::Array<double, 2>& bs_user_obsgeoms() const {
+  const blitz::Array<double, 2>& bs_user_obsgeoms() const override {
     return bs_user_obsgeoms_;
   }
 
-  void bs_user_obsgeoms(const blitz::Array<double, 2>& bs_user_obsgeoms_in) {
+  void bs_user_obsgeoms(const blitz::Array<double, 2>& bs_user_obsgeoms_in) override {
     bs_user_obsgeoms_ = bs_user_obsgeoms_in;
   }
 
   
-  const blitz::Array<double, 1>& bs_user_relazms() const {
+  const blitz::Array<double, 1>& bs_user_relazms() const override {
     return bs_user_relazms_;
   }
 
-  void bs_user_relazms(const blitz::Array<double, 1>& bs_user_relazms_in) {
+  void bs_user_relazms(const blitz::Array<double, 1>& bs_user_relazms_in) override {
     bs_user_relazms_ = bs_user_relazms_in;
   }
 
   
-  const double& bs_wavelength() const {
+  const double& bs_wavelength() const override {
     return *transfer_struct_c.bs_wavelength_;
   }
 
-  void bs_wavelength(const double& bs_wavelength_in) {
+  void bs_wavelength(const double& bs_wavelength_in) override {
     *transfer_struct_c.bs_wavelength_ = bs_wavelength_in;
   }
 
   
-  const blitz::Array<int, 1>& bs_which_brdf() const {
+  const blitz::Array<int, 1>& bs_which_brdf() const override {
     return bs_which_brdf_;
   }
 
-  void bs_which_brdf(const blitz::Array<int, 1>& bs_which_brdf_in) {
+  void bs_which_brdf(const blitz::Array<int, 1>& bs_which_brdf_in) override {
     bs_which_brdf_ = bs_which_brdf_in;
   }
 
   
-  const blitz::Array<double, 1>& bs_winddir() const {
+  const blitz::Array<double, 1>& bs_winddir() const override {
     return bs_winddir_;
   }
 
-  void bs_winddir(const blitz::Array<double, 1>& bs_winddir_in) {
+  void bs_winddir(const blitz::Array<double, 1>& bs_winddir_in) override {
     bs_winddir_ = bs_winddir_in;
   }
 
   
-  const double& bs_windspeed() const {
+  const double& bs_windspeed() const override {
     return *transfer_struct_c.bs_windspeed_;
   }
 
-  void bs_windspeed(const double& bs_windspeed_in) {
+  void bs_windspeed(const double& bs_windspeed_in) override {
     *transfer_struct_c.bs_windspeed_ = bs_windspeed_in;
   }
 
   
-  const double& bs_wsa_value() const {
+  const double& bs_wsa_value() const override {
     return *transfer_struct_c.bs_wsa_value_;
   }
 
-  void bs_wsa_value(const double& bs_wsa_value_in) {
+  void bs_wsa_value(const double& bs_wsa_value_in) override {
     *transfer_struct_c.bs_wsa_value_ = bs_wsa_value_in;
   }
 
@@ -1777,7 +1777,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VBrdf_Sup_Inputs:" << std::endl
       << "                bs_beam_szas: " << std::endl << bs_beam_szas()  << std::endl
       << "             bs_brdf_factors: " << std::endl << bs_brdf_factors()  << std::endl
@@ -1834,7 +1834,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("bs_beam_szas_",sizeof(*transfer_struct_c.bs_beam_szas_),transfer_struct_c.bs_beam_szas__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_brdf_factors_",sizeof(*transfer_struct_c.bs_brdf_factors_),transfer_struct_c.bs_brdf_factors__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_brdf_parameters_",sizeof(*transfer_struct_c.bs_brdf_parameters_),transfer_struct_c.bs_brdf_parameters__f_byte_size);
@@ -2041,20 +2041,20 @@ public:
   }
 
   
-  const double& bs_bsa_calculated() const {
+  const double& bs_bsa_calculated() const override {
     return *transfer_struct_c.bs_bsa_calculated_;
   }
 
-  void bs_bsa_calculated(const double& bs_bsa_calculated_in) {
+  void bs_bsa_calculated(const double& bs_bsa_calculated_in) override {
     *transfer_struct_c.bs_bsa_calculated_ = bs_bsa_calculated_in;
   }
 
   
-  const blitz::Array<double, 1>& bs_bsa_kernels() const {
+  const blitz::Array<double, 1>& bs_bsa_kernels() const override {
     return bs_bsa_kernels_;
   }
 
-  void bs_bsa_kernels(const blitz::Array<double, 1>& bs_bsa_kernels_in) {
+  void bs_bsa_kernels(const blitz::Array<double, 1>& bs_bsa_kernels_in) override {
     bs_bsa_kernels_ = bs_bsa_kernels_in;
   }
 
@@ -2104,20 +2104,20 @@ public:
   }
 
   
-  const double& bs_wsa_calculated() const {
+  const double& bs_wsa_calculated() const override {
     return *transfer_struct_c.bs_wsa_calculated_;
   }
 
-  void bs_wsa_calculated(const double& bs_wsa_calculated_in) {
+  void bs_wsa_calculated(const double& bs_wsa_calculated_in) override {
     *transfer_struct_c.bs_wsa_calculated_ = bs_wsa_calculated_in;
   }
 
   
-  const blitz::Array<double, 1>& bs_wsa_kernels() const {
+  const blitz::Array<double, 1>& bs_wsa_kernels() const override {
     return bs_wsa_kernels_;
   }
 
-  void bs_wsa_kernels(const blitz::Array<double, 1>& bs_wsa_kernels_in) {
+  void bs_wsa_kernels(const blitz::Array<double, 1>& bs_wsa_kernels_in) override {
     bs_wsa_kernels_ = bs_wsa_kernels_in;
   }
 
@@ -2125,7 +2125,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VBrdf_Sup_Outputs:" << std::endl
       << "         bs_brdf_f: " << std::endl << bs_brdf_f()  << std::endl
       << "       bs_brdf_f_0: " << std::endl << bs_brdf_f_0()  << std::endl
@@ -2141,7 +2141,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("bs_brdf_f_",sizeof(*transfer_struct_c.bs_brdf_f_),transfer_struct_c.bs_brdf_f__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_brdf_f_0_",sizeof(*transfer_struct_c.bs_brdf_f_0_),transfer_struct_c.bs_brdf_f_0__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_bsa_calculated_",sizeof(*transfer_struct_c.bs_bsa_calculated_),transfer_struct_c.bs_bsa_calculated__f_byte_size);
@@ -2275,7 +2275,7 @@ public:
       vbrdf_input_exception_handling_c_destroy(&fortran_type_c);
   }
 
-  std::vector< std::string > bs_inputactions() const {
+  std::vector< std::string > bs_inputactions() const override {
     std::vector< std::string > bs_inputactions_ret;
     blitz::Array<char, 2> bs_inputactions_lcl = blitz::Array<char, 2>(transfer_struct_c.bs_inputactions__f_shapes[0], transfer_struct_c.bs_inputactions__f_len+1, blitz::ColumnMajorArray<2>());
     vbrdf_input_exception_handling_bs_inputactions_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.bs_inputactions__f_shapes[0], &transfer_struct_c.bs_inputactions__f_len, bs_inputactions_lcl.dataFirst());
@@ -2285,7 +2285,7 @@ public:
   }
 
   
-  std::vector< std::string > bs_inputmessages() const {
+  std::vector< std::string > bs_inputmessages() const override {
     std::vector< std::string > bs_inputmessages_ret;
     blitz::Array<char, 2> bs_inputmessages_lcl = blitz::Array<char, 2>(transfer_struct_c.bs_inputmessages__f_shapes[0], transfer_struct_c.bs_inputmessages__f_len+1, blitz::ColumnMajorArray<2>());
     vbrdf_input_exception_handling_bs_inputmessages_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.bs_inputmessages__f_shapes[0], &transfer_struct_c.bs_inputmessages__f_len, bs_inputmessages_lcl.dataFirst());
@@ -2295,20 +2295,20 @@ public:
   }
 
   
-  const int& bs_ninputmessages() const {
+  const int& bs_ninputmessages() const override {
     return *transfer_struct_c.bs_ninputmessages_;
   }
 
-  void bs_ninputmessages(const int& bs_ninputmessages_in) {
+  void bs_ninputmessages(const int& bs_ninputmessages_in) override {
     *transfer_struct_c.bs_ninputmessages_ = bs_ninputmessages_in;
   }
 
   
-  const int& bs_status_inputread() const {
+  const int& bs_status_inputread() const override {
     return *transfer_struct_c.bs_status_inputread_;
   }
 
-  void bs_status_inputread(const int& bs_status_inputread_in) {
+  void bs_status_inputread(const int& bs_status_inputread_in) override {
     *transfer_struct_c.bs_status_inputread_ = bs_status_inputread_in;
   }
 
@@ -2316,7 +2316,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VBrdf_Input_Exception_Handling:" << std::endl
       << "    bs_inputactions: " << std::endl;
     std::vector< std::string > bs_inputactions_lcl = bs_inputactions();
@@ -2335,7 +2335,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("bs_ninputmessages_",sizeof(*transfer_struct_c.bs_ninputmessages_),transfer_struct_c.bs_ninputmessages__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_status_inputread_",sizeof(*transfer_struct_c.bs_status_inputread_),transfer_struct_c.bs_status_inputread__f_byte_size);
     
@@ -2402,16 +2402,16 @@ public:
       vbrdf_output_exception_handling_c_destroy(&fortran_type_c);
   }
 
-  const int& bs_noutputmessages() const {
+  const int& bs_noutputmessages() const override {
     return *transfer_struct_c.bs_noutputmessages_;
   }
 
-  void bs_noutputmessages(const int& bs_noutputmessages_in) {
+  void bs_noutputmessages(const int& bs_noutputmessages_in) override {
     *transfer_struct_c.bs_noutputmessages_ = bs_noutputmessages_in;
   }
 
   
-  std::vector< std::string > bs_outputmessages() const {
+  std::vector< std::string > bs_outputmessages() const override {
     std::vector< std::string > bs_outputmessages_ret;
     blitz::Array<char, 2> bs_outputmessages_lcl = blitz::Array<char, 2>(transfer_struct_c.bs_outputmessages__f_shapes[0], transfer_struct_c.bs_outputmessages__f_len+1, blitz::ColumnMajorArray<2>());
     vbrdf_output_exception_handling_bs_outputmessages_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.bs_outputmessages__f_shapes[0], &transfer_struct_c.bs_outputmessages__f_len, bs_outputmessages_lcl.dataFirst());
@@ -2421,11 +2421,11 @@ public:
   }
 
   
-  const int& bs_status_output() const {
+  const int& bs_status_output() const override {
     return *transfer_struct_c.bs_status_output_;
   }
 
-  void bs_status_output(const int& bs_status_output_in) {
+  void bs_status_output(const int& bs_status_output_in) override {
     *transfer_struct_c.bs_status_output_ = bs_status_output_in;
   }
 
@@ -2433,7 +2433,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VBrdf_Output_Exception_Handling:" << std::endl
       << "bs_noutputmessages: " << bs_noutputmessages()  << std::endl
       << " bs_outputmessages: " << std::endl;
@@ -2446,7 +2446,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("bs_noutputmessages_",sizeof(*transfer_struct_c.bs_noutputmessages_),transfer_struct_c.bs_noutputmessages__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_status_output_",sizeof(*transfer_struct_c.bs_status_output_),transfer_struct_c.bs_status_output__f_byte_size);
     
@@ -2631,263 +2631,263 @@ public:
       vsleave_sup_inputs_c_destroy(&fortran_type_c);
   }
 
-  bool sl_azimuthdep() const {
+  bool sl_azimuthdep() const override {
     return *transfer_struct_c.sl_azimuthdep_ != 0;
   }
 
-  void sl_azimuthdep(const bool& sl_azimuthdep_in) {
+  void sl_azimuthdep(const bool& sl_azimuthdep_in) override {
     *transfer_struct_c.sl_azimuthdep_ = sl_azimuthdep_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  const blitz::Array<double, 1>& sl_beam_szas() const {
+  const blitz::Array<double, 1>& sl_beam_szas() const override {
     return sl_beam_szas_;
   }
 
-  void sl_beam_szas(const blitz::Array<double, 1>& sl_beam_szas_in) {
+  void sl_beam_szas(const blitz::Array<double, 1>& sl_beam_szas_in) override {
     sl_beam_szas_ = sl_beam_szas_in;
   }
 
   
-  const double& sl_chlorconc() const {
+  const double& sl_chlorconc() const override {
     return *transfer_struct_c.sl_chlorconc_;
   }
 
-  void sl_chlorconc(const double& sl_chlorconc_in) {
+  void sl_chlorconc(const double& sl_chlorconc_in) override {
     *transfer_struct_c.sl_chlorconc_ = sl_chlorconc_in;
   }
 
   
-  bool sl_do_doublet_geometry() const {
+  bool sl_do_doublet_geometry() const override {
     return *transfer_struct_c.sl_do_doublet_geometry_ != 0;
   }
 
-  void sl_do_doublet_geometry(const bool& sl_do_doublet_geometry_in) {
+  void sl_do_doublet_geometry(const bool& sl_do_doublet_geometry_in) override {
     *transfer_struct_c.sl_do_doublet_geometry_ = sl_do_doublet_geometry_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_exact() const {
+  bool sl_do_exact() const override {
     return *transfer_struct_c.sl_do_exact_ != 0;
   }
 
-  void sl_do_exact(const bool& sl_do_exact_in) {
+  void sl_do_exact(const bool& sl_do_exact_in) override {
     *transfer_struct_c.sl_do_exact_ = sl_do_exact_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_exactonly() const {
+  bool sl_do_exactonly() const override {
     return *transfer_struct_c.sl_do_exactonly_ != 0;
   }
 
-  void sl_do_exactonly(const bool& sl_do_exactonly_in) {
+  void sl_do_exactonly(const bool& sl_do_exactonly_in) override {
     *transfer_struct_c.sl_do_exactonly_ = sl_do_exactonly_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_facetisotropy() const {
+  bool sl_do_facetisotropy() const override {
     return *transfer_struct_c.sl_do_facetisotropy_ != 0;
   }
 
-  void sl_do_facetisotropy(const bool& sl_do_facetisotropy_in) {
+  void sl_do_facetisotropy(const bool& sl_do_facetisotropy_in) override {
     *transfer_struct_c.sl_do_facetisotropy_ = sl_do_facetisotropy_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_fluorescence() const {
+  bool sl_do_fluorescence() const override {
     return *transfer_struct_c.sl_do_fluorescence_ != 0;
   }
 
-  void sl_do_fluorescence(const bool& sl_do_fluorescence_in) {
+  void sl_do_fluorescence(const bool& sl_do_fluorescence_in) override {
     *transfer_struct_c.sl_do_fluorescence_ = sl_do_fluorescence_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_foamoption() const {
+  bool sl_do_foamoption() const override {
     return *transfer_struct_c.sl_do_foamoption_ != 0;
   }
 
-  void sl_do_foamoption(const bool& sl_do_foamoption_in) {
+  void sl_do_foamoption(const bool& sl_do_foamoption_in) override {
     *transfer_struct_c.sl_do_foamoption_ = sl_do_foamoption_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_fourier_output() const {
+  bool sl_do_fourier_output() const override {
     return *transfer_struct_c.sl_do_fourier_output_ != 0;
   }
 
-  void sl_do_fourier_output(const bool& sl_do_fourier_output_in) {
+  void sl_do_fourier_output(const bool& sl_do_fourier_output_in) override {
     *transfer_struct_c.sl_do_fourier_output_ = sl_do_fourier_output_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_glintshadow() const {
+  bool sl_do_glintshadow() const override {
     return *transfer_struct_c.sl_do_glintshadow_ != 0;
   }
 
-  void sl_do_glintshadow(const bool& sl_do_glintshadow_in) {
+  void sl_do_glintshadow(const bool& sl_do_glintshadow_in) override {
     *transfer_struct_c.sl_do_glintshadow_ = sl_do_glintshadow_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_isotropic() const {
+  bool sl_do_isotropic() const override {
     return *transfer_struct_c.sl_do_isotropic_ != 0;
   }
 
-  void sl_do_isotropic(const bool& sl_do_isotropic_in) {
+  void sl_do_isotropic(const bool& sl_do_isotropic_in) override {
     *transfer_struct_c.sl_do_isotropic_ = sl_do_isotropic_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_roughsurface() const {
+  bool sl_do_roughsurface() const override {
     return *transfer_struct_c.sl_do_roughsurface_ != 0;
   }
 
-  void sl_do_roughsurface(const bool& sl_do_roughsurface_in) {
+  void sl_do_roughsurface(const bool& sl_do_roughsurface_in) override {
     *transfer_struct_c.sl_do_roughsurface_ = sl_do_roughsurface_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_sleaving() const {
+  bool sl_do_sleaving() const override {
     return *transfer_struct_c.sl_do_sleaving_ != 0;
   }
 
-  void sl_do_sleaving(const bool& sl_do_sleaving_in) {
+  void sl_do_sleaving(const bool& sl_do_sleaving_in) override {
     *transfer_struct_c.sl_do_sleaving_ = sl_do_sleaving_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_solar_sources() const {
+  bool sl_do_solar_sources() const override {
     return *transfer_struct_c.sl_do_solar_sources_ != 0;
   }
 
-  void sl_do_solar_sources(const bool& sl_do_solar_sources_in) {
+  void sl_do_solar_sources(const bool& sl_do_solar_sources_in) override {
     *transfer_struct_c.sl_do_solar_sources_ = sl_do_solar_sources_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_user_obsgeoms() const {
+  bool sl_do_user_obsgeoms() const override {
     return *transfer_struct_c.sl_do_user_obsgeoms_ != 0;
   }
 
-  void sl_do_user_obsgeoms(const bool& sl_do_user_obsgeoms_in) {
+  void sl_do_user_obsgeoms(const bool& sl_do_user_obsgeoms_in) override {
     *transfer_struct_c.sl_do_user_obsgeoms_ = sl_do_user_obsgeoms_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool sl_do_user_streams() const {
+  bool sl_do_user_streams() const override {
     return *transfer_struct_c.sl_do_user_streams_ != 0;
   }
 
-  void sl_do_user_streams(const bool& sl_do_user_streams_in) {
+  void sl_do_user_streams(const bool& sl_do_user_streams_in) override {
     *transfer_struct_c.sl_do_user_streams_ = sl_do_user_streams_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  const double& sl_fl_amplitude755() const {
+  const double& sl_fl_amplitude755() const override {
     return *transfer_struct_c.sl_fl_amplitude755_;
   }
 
-  void sl_fl_amplitude755(const double& sl_fl_amplitude755_in) {
+  void sl_fl_amplitude755(const double& sl_fl_amplitude755_in) override {
     *transfer_struct_c.sl_fl_amplitude755_ = sl_fl_amplitude755_in;
   }
 
   
-  bool sl_fl_do_datagaussian() const {
+  bool sl_fl_do_datagaussian() const override {
     return *transfer_struct_c.sl_fl_do_datagaussian_ != 0;
   }
 
-  void sl_fl_do_datagaussian(const bool& sl_fl_do_datagaussian_in) {
+  void sl_fl_do_datagaussian(const bool& sl_fl_do_datagaussian_in) override {
     *transfer_struct_c.sl_fl_do_datagaussian_ = sl_fl_do_datagaussian_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  const blitz::Array<int, 1>& sl_fl_epoch() const {
+  const blitz::Array<int, 1>& sl_fl_epoch() const override {
     return sl_fl_epoch_;
   }
 
-  void sl_fl_epoch(const blitz::Array<int, 1>& sl_fl_epoch_in) {
+  void sl_fl_epoch(const blitz::Array<int, 1>& sl_fl_epoch_in) override {
     sl_fl_epoch_ = sl_fl_epoch_in;
   }
 
   
-  const blitz::Array<double, 2>& sl_fl_inputgaussians() const {
+  const blitz::Array<double, 2>& sl_fl_inputgaussians() const override {
     return sl_fl_inputgaussians_;
   }
 
-  void sl_fl_inputgaussians(const blitz::Array<double, 2>& sl_fl_inputgaussians_in) {
+  void sl_fl_inputgaussians(const blitz::Array<double, 2>& sl_fl_inputgaussians_in) override {
     sl_fl_inputgaussians_ = sl_fl_inputgaussians_in;
   }
 
   
-  const double& sl_fl_latitude() const {
+  const double& sl_fl_latitude() const override {
     return *transfer_struct_c.sl_fl_latitude_;
   }
 
-  void sl_fl_latitude(const double& sl_fl_latitude_in) {
+  void sl_fl_latitude(const double& sl_fl_latitude_in) override {
     *transfer_struct_c.sl_fl_latitude_ = sl_fl_latitude_in;
   }
 
   
-  const double& sl_fl_longitude() const {
+  const double& sl_fl_longitude() const override {
     return *transfer_struct_c.sl_fl_longitude_;
   }
 
-  void sl_fl_longitude(const double& sl_fl_longitude_in) {
+  void sl_fl_longitude(const double& sl_fl_longitude_in) override {
     *transfer_struct_c.sl_fl_longitude_ = sl_fl_longitude_in;
   }
 
   
-  const double& sl_fl_wavelength() const {
+  const double& sl_fl_wavelength() const override {
     return *transfer_struct_c.sl_fl_wavelength_;
   }
 
-  void sl_fl_wavelength(const double& sl_fl_wavelength_in) {
+  void sl_fl_wavelength(const double& sl_fl_wavelength_in) override {
     *transfer_struct_c.sl_fl_wavelength_ = sl_fl_wavelength_in;
   }
 
   
-  const int& sl_n_user_doublets() const {
+  const int& sl_n_user_doublets() const override {
     return *transfer_struct_c.sl_n_user_doublets_;
   }
 
-  void sl_n_user_doublets(const int& sl_n_user_doublets_in) {
+  void sl_n_user_doublets(const int& sl_n_user_doublets_in) override {
     *transfer_struct_c.sl_n_user_doublets_ = sl_n_user_doublets_in;
   }
 
   
-  const int& sl_n_user_obsgeoms() const {
+  const int& sl_n_user_obsgeoms() const override {
     return *transfer_struct_c.sl_n_user_obsgeoms_;
   }
 
-  void sl_n_user_obsgeoms(const int& sl_n_user_obsgeoms_in) {
+  void sl_n_user_obsgeoms(const int& sl_n_user_obsgeoms_in) override {
     *transfer_struct_c.sl_n_user_obsgeoms_ = sl_n_user_obsgeoms_in;
   }
 
   
-  const int& sl_n_user_relazms() const {
+  const int& sl_n_user_relazms() const override {
     return *transfer_struct_c.sl_n_user_relazms_;
   }
 
-  void sl_n_user_relazms(const int& sl_n_user_relazms_in) {
+  void sl_n_user_relazms(const int& sl_n_user_relazms_in) override {
     *transfer_struct_c.sl_n_user_relazms_ = sl_n_user_relazms_in;
   }
 
   
-  const int& sl_n_user_streams() const {
+  const int& sl_n_user_streams() const override {
     return *transfer_struct_c.sl_n_user_streams_;
   }
 
-  void sl_n_user_streams(const int& sl_n_user_streams_in) {
+  void sl_n_user_streams(const int& sl_n_user_streams_in) override {
     *transfer_struct_c.sl_n_user_streams_ = sl_n_user_streams_in;
   }
 
   
-  const int& sl_nbeams() const {
+  const int& sl_nbeams() const override {
     return *transfer_struct_c.sl_nbeams_;
   }
 
-  void sl_nbeams(const int& sl_nbeams_in) {
+  void sl_nbeams(const int& sl_nbeams_in) override {
     *transfer_struct_c.sl_nbeams_ = sl_nbeams_in;
   }
 
@@ -2901,56 +2901,56 @@ public:
   }
 
   
-  const int& sl_nstreams() const {
+  const int& sl_nstreams() const override {
     return *transfer_struct_c.sl_nstreams_;
   }
 
-  void sl_nstreams(const int& sl_nstreams_in) {
+  void sl_nstreams(const int& sl_nstreams_in) override {
     *transfer_struct_c.sl_nstreams_ = sl_nstreams_in;
   }
 
   
-  const double& sl_salinity() const {
+  const double& sl_salinity() const override {
     return *transfer_struct_c.sl_salinity_;
   }
 
-  void sl_salinity(const double& sl_salinity_in) {
+  void sl_salinity(const double& sl_salinity_in) override {
     *transfer_struct_c.sl_salinity_ = sl_salinity_in;
   }
 
   
-  const blitz::Array<double, 1>& sl_user_angles_input() const {
+  const blitz::Array<double, 1>& sl_user_angles_input() const override {
     return sl_user_angles_input_;
   }
 
-  void sl_user_angles_input(const blitz::Array<double, 1>& sl_user_angles_input_in) {
+  void sl_user_angles_input(const blitz::Array<double, 1>& sl_user_angles_input_in) override {
     sl_user_angles_input_ = sl_user_angles_input_in;
   }
 
   
-  const blitz::Array<double, 2>& sl_user_doublets() const {
+  const blitz::Array<double, 2>& sl_user_doublets() const override {
     return sl_user_doublets_;
   }
 
-  void sl_user_doublets(const blitz::Array<double, 2>& sl_user_doublets_in) {
+  void sl_user_doublets(const blitz::Array<double, 2>& sl_user_doublets_in) override {
     sl_user_doublets_ = sl_user_doublets_in;
   }
 
   
-  const blitz::Array<double, 2>& sl_user_obsgeoms() const {
+  const blitz::Array<double, 2>& sl_user_obsgeoms() const override {
     return sl_user_obsgeoms_;
   }
 
-  void sl_user_obsgeoms(const blitz::Array<double, 2>& sl_user_obsgeoms_in) {
+  void sl_user_obsgeoms(const blitz::Array<double, 2>& sl_user_obsgeoms_in) override {
     sl_user_obsgeoms_ = sl_user_obsgeoms_in;
   }
 
   
-  const blitz::Array<double, 1>& sl_user_relazms() const {
+  const blitz::Array<double, 1>& sl_user_relazms() const override {
     return sl_user_relazms_;
   }
 
-  void sl_user_relazms(const blitz::Array<double, 1>& sl_user_relazms_in) {
+  void sl_user_relazms(const blitz::Array<double, 1>& sl_user_relazms_in) override {
     sl_user_relazms_ = sl_user_relazms_in;
   }
 
@@ -2964,29 +2964,29 @@ public:
   }
 
   
-  const double& sl_wavelength() const {
+  const double& sl_wavelength() const override {
     return *transfer_struct_c.sl_wavelength_;
   }
 
-  void sl_wavelength(const double& sl_wavelength_in) {
+  void sl_wavelength(const double& sl_wavelength_in) override {
     *transfer_struct_c.sl_wavelength_ = sl_wavelength_in;
   }
 
   
-  const blitz::Array<double, 1>& sl_winddir() const {
+  const blitz::Array<double, 1>& sl_winddir() const override {
     return sl_winddir_;
   }
 
-  void sl_winddir(const blitz::Array<double, 1>& sl_winddir_in) {
+  void sl_winddir(const blitz::Array<double, 1>& sl_winddir_in) override {
     sl_winddir_ = sl_winddir_in;
   }
 
   
-  const double& sl_windspeed() const {
+  const double& sl_windspeed() const override {
     return *transfer_struct_c.sl_windspeed_;
   }
 
-  void sl_windspeed(const double& sl_windspeed_in) {
+  void sl_windspeed(const double& sl_windspeed_in) override {
     *transfer_struct_c.sl_windspeed_ = sl_windspeed_in;
   }
 
@@ -2994,7 +2994,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VSleave_Sup_Inputs:" << std::endl
       << "         sl_azimuthdep: " << sl_azimuthdep()  << std::endl
       << "          sl_beam_szas: " << std::endl << sl_beam_szas()  << std::endl
@@ -3039,7 +3039,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("sl_azimuthdep_",sizeof(*transfer_struct_c.sl_azimuthdep_),transfer_struct_c.sl_azimuthdep__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_beam_szas_",sizeof(*transfer_struct_c.sl_beam_szas_),transfer_struct_c.sl_beam_szas__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_chlorconc_",sizeof(*transfer_struct_c.sl_chlorconc_),transfer_struct_c.sl_chlorconc__f_byte_size);
@@ -3197,7 +3197,7 @@ public:
       vlidort_fixed_lincontrol_c_destroy(&fortran_type_c);
   }
 
-  std::vector< std::string > ts_columnwf_names() const {
+  std::vector< std::string > ts_columnwf_names() const override {
     std::vector< std::string > ts_columnwf_names_ret;
     blitz::Array<char, 2> ts_columnwf_names_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_columnwf_names__f_shapes[0], transfer_struct_c.ts_columnwf_names__f_len+1, blitz::ColumnMajorArray<2>());
     v_fixed_lincontrol_ts_columnwf_names_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_columnwf_names__f_shapes[0], &transfer_struct_c.ts_columnwf_names__f_len, ts_columnwf_names_lcl.dataFirst());
@@ -3207,13 +3207,13 @@ public:
   }
 
   
-  blitz::Array<bool, 1> ts_layer_vary_flag() const {
+  blitz::Array<bool, 1> ts_layer_vary_flag() const override {
     blitz::Array<bool,1> as_bool(ts_layer_vary_flag_.shape());
     as_bool = blitz::where(ts_layer_vary_flag_ != 0, true, false);
     return as_bool;
   }
 
-  void ts_layer_vary_flag(const blitz::Array<bool, 1>& ts_layer_vary_flag_in) {
+  void ts_layer_vary_flag(const blitz::Array<bool, 1>& ts_layer_vary_flag_in) override {
     blitz::Array<int,1> as_int(ts_layer_vary_flag_in.shape());
     as_int = blitz::where(ts_layer_vary_flag_in == true, FORTRAN_TRUE_INT, 0);
     blitz::Range rdata(0,as_int.rows()-1);
@@ -3221,38 +3221,38 @@ public:
   }
 
   
-  const blitz::Array<int, 1>& ts_layer_vary_number() const {
+  const blitz::Array<int, 1>& ts_layer_vary_number() const override {
     return ts_layer_vary_number_;
   }
 
-  void ts_layer_vary_number(const blitz::Array<int, 1>& ts_layer_vary_number_in) {
+  void ts_layer_vary_number(const blitz::Array<int, 1>& ts_layer_vary_number_in) override {
     ts_layer_vary_number_ = ts_layer_vary_number_in;
   }
 
   
-  const int& ts_n_sleave_wfs() const {
+  const int& ts_n_sleave_wfs() const override {
     return *transfer_struct_c.ts_n_sleave_wfs_;
   }
 
-  void ts_n_sleave_wfs(const int& ts_n_sleave_wfs_in) {
+  void ts_n_sleave_wfs(const int& ts_n_sleave_wfs_in) override {
     *transfer_struct_c.ts_n_sleave_wfs_ = ts_n_sleave_wfs_in;
   }
 
   
-  const int& ts_n_surface_wfs() const {
+  const int& ts_n_surface_wfs() const override {
     return *transfer_struct_c.ts_n_surface_wfs_;
   }
 
-  void ts_n_surface_wfs(const int& ts_n_surface_wfs_in) {
+  void ts_n_surface_wfs(const int& ts_n_surface_wfs_in) override {
     *transfer_struct_c.ts_n_surface_wfs_ = ts_n_surface_wfs_in;
   }
 
   
-  const int& ts_n_totalcolumn_wfs() const {
+  const int& ts_n_totalcolumn_wfs() const override {
     return *transfer_struct_c.ts_n_totalcolumn_wfs_;
   }
 
-  void ts_n_totalcolumn_wfs(const int& ts_n_totalcolumn_wfs_in) {
+  void ts_n_totalcolumn_wfs(const int& ts_n_totalcolumn_wfs_in) override {
     *transfer_struct_c.ts_n_totalcolumn_wfs_ = ts_n_totalcolumn_wfs_in;
   }
 
@@ -3266,7 +3266,7 @@ public:
   }
 
   
-  std::vector< std::string > ts_profilewf_names() const {
+  std::vector< std::string > ts_profilewf_names() const override {
     std::vector< std::string > ts_profilewf_names_ret;
     blitz::Array<char, 2> ts_profilewf_names_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_profilewf_names__f_shapes[0], transfer_struct_c.ts_profilewf_names__f_len+1, blitz::ColumnMajorArray<2>());
     v_fixed_lincontrol_ts_profilewf_names_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_profilewf_names__f_shapes[0], &transfer_struct_c.ts_profilewf_names__f_len, ts_profilewf_names_lcl.dataFirst());
@@ -3279,7 +3279,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Lincontrol:" << std::endl
       << "    ts_columnwf_names: " << std::endl;
     std::vector< std::string > ts_columnwf_names_lcl = ts_columnwf_names();
@@ -3300,7 +3300,7 @@ public:
         output_stream << "  [" << idx << "]: \"" << ts_profilewf_names_lcl[idx] << "\"" << std::endl;
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_layer_vary_flag_",sizeof(*transfer_struct_c.ts_layer_vary_flag_),transfer_struct_c.ts_layer_vary_flag__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_layer_vary_number_",sizeof(*transfer_struct_c.ts_layer_vary_number_),transfer_struct_c.ts_layer_vary_number__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_sleave_wfs_",sizeof(*transfer_struct_c.ts_n_sleave_wfs_),transfer_struct_c.ts_n_sleave_wfs__f_byte_size);
@@ -3388,11 +3388,11 @@ public:
       vlidort_fixed_linoptical_c_destroy(&fortran_type_c);
   }
 
-  const blitz::Array<double, 2>& ts_l_deltau_vert_input() const {
+  const blitz::Array<double, 2>& ts_l_deltau_vert_input() const override {
     return ts_l_deltau_vert_input_;
   }
 
-  void ts_l_deltau_vert_input(const blitz::Array<double, 2>& ts_l_deltau_vert_input_in) {
+  void ts_l_deltau_vert_input(const blitz::Array<double, 2>& ts_l_deltau_vert_input_in) override {
     ts_l_deltau_vert_input_ = ts_l_deltau_vert_input_in;
   }
 
@@ -3424,11 +3424,11 @@ public:
   }
 
   
-  const blitz::Array<double, 2>& ts_l_omega_total_input() const {
+  const blitz::Array<double, 2>& ts_l_omega_total_input() const override {
     return ts_l_omega_total_input_;
   }
 
-  void ts_l_omega_total_input(const blitz::Array<double, 2>& ts_l_omega_total_input_in) {
+  void ts_l_omega_total_input(const blitz::Array<double, 2>& ts_l_omega_total_input_in) override {
     ts_l_omega_total_input_ = ts_l_omega_total_input_in;
   }
 
@@ -3436,7 +3436,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Linoptical:" << std::endl
       << "   ts_l_deltau_vert_input: " << std::endl << ts_l_deltau_vert_input()  << std::endl
       << "          ts_l_fmatrix_dn: " << std::endl << ts_l_fmatrix_dn()  << std::endl
@@ -3446,7 +3446,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_l_deltau_vert_input_",sizeof(*transfer_struct_c.ts_l_deltau_vert_input_),transfer_struct_c.ts_l_deltau_vert_input__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_l_fmatrix_dn_",sizeof(*transfer_struct_c.ts_l_fmatrix_dn_),transfer_struct_c.ts_l_fmatrix_dn__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_l_fmatrix_up_",sizeof(*transfer_struct_c.ts_l_fmatrix_up_),transfer_struct_c.ts_l_fmatrix_up__f_byte_size);
@@ -3550,11 +3550,11 @@ public:
     return *cont_;
   }
 
-  Spurr_Fixed_Lincontrol_Base& fixed_lincontrol_base() {
+  Spurr_Fixed_Lincontrol_Base& fixed_lincontrol_base() override {
     return *cont_;
   }
 
-  const Spurr_Fixed_Lincontrol_Base& fixed_lincontrol_base() const {
+  const Spurr_Fixed_Lincontrol_Base& fixed_lincontrol_base() const override {
     return *cont_;
   }
 
@@ -3573,11 +3573,11 @@ public:
     return *optical_;
   }
 
-  Spurr_Fixed_Linoptical_Base& fixed_linoptical_base() {
+  Spurr_Fixed_Linoptical_Base& fixed_linoptical_base() override {
     return *optical_;
   }
 
-  const Spurr_Fixed_Linoptical_Base& fixed_linoptical_base() const {
+  const Spurr_Fixed_Linoptical_Base& fixed_linoptical_base() const override {
     return *optical_;
   }
 
@@ -3591,14 +3591,14 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Lininputs:" << std::endl
       << "   cont: " << cont()  << std::endl
       << "optical: " << optical()  << std::endl;
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     
   }
 
@@ -3683,83 +3683,83 @@ public:
       vlidort_modified_lincontrol_c_destroy(&fortran_type_c);
   }
 
-  bool ts_do_atmos_lbbf() const {
+  bool ts_do_atmos_lbbf() const override {
     return *transfer_struct_c.ts_do_atmos_lbbf_ != 0;
   }
 
-  void ts_do_atmos_lbbf(const bool& ts_do_atmos_lbbf_in) {
+  void ts_do_atmos_lbbf(const bool& ts_do_atmos_lbbf_in) override {
     *transfer_struct_c.ts_do_atmos_lbbf_ = ts_do_atmos_lbbf_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_atmos_linearization() const {
+  bool ts_do_atmos_linearization() const override {
     return *transfer_struct_c.ts_do_atmos_linearization_ != 0;
   }
 
-  void ts_do_atmos_linearization(const bool& ts_do_atmos_linearization_in) {
+  void ts_do_atmos_linearization(const bool& ts_do_atmos_linearization_in) override {
     *transfer_struct_c.ts_do_atmos_linearization_ = ts_do_atmos_linearization_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_column_linearization() const {
+  bool ts_do_column_linearization() const override {
     return *transfer_struct_c.ts_do_column_linearization_ != 0;
   }
 
-  void ts_do_column_linearization(const bool& ts_do_column_linearization_in) {
+  void ts_do_column_linearization(const bool& ts_do_column_linearization_in) override {
     *transfer_struct_c.ts_do_column_linearization_ = ts_do_column_linearization_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_linearization() const {
+  bool ts_do_linearization() const override {
     return *transfer_struct_c.ts_do_linearization_ != 0;
   }
 
-  void ts_do_linearization(const bool& ts_do_linearization_in) {
+  void ts_do_linearization(const bool& ts_do_linearization_in) override {
     *transfer_struct_c.ts_do_linearization_ = ts_do_linearization_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_profile_linearization() const {
+  bool ts_do_profile_linearization() const override {
     return *transfer_struct_c.ts_do_profile_linearization_ != 0;
   }
 
-  void ts_do_profile_linearization(const bool& ts_do_profile_linearization_in) {
+  void ts_do_profile_linearization(const bool& ts_do_profile_linearization_in) override {
     *transfer_struct_c.ts_do_profile_linearization_ = ts_do_profile_linearization_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_simulation_only() const {
+  bool ts_do_simulation_only() const override {
     return *transfer_struct_c.ts_do_simulation_only_ != 0;
   }
 
-  void ts_do_simulation_only(const bool& ts_do_simulation_only_in) {
+  void ts_do_simulation_only(const bool& ts_do_simulation_only_in) override {
     *transfer_struct_c.ts_do_simulation_only_ = ts_do_simulation_only_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_sleave_wfs() const {
+  bool ts_do_sleave_wfs() const override {
     return *transfer_struct_c.ts_do_sleave_wfs_ != 0;
   }
 
-  void ts_do_sleave_wfs(const bool& ts_do_sleave_wfs_in) {
+  void ts_do_sleave_wfs(const bool& ts_do_sleave_wfs_in) override {
     *transfer_struct_c.ts_do_sleave_wfs_ = ts_do_sleave_wfs_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_surface_lbbf() const {
+  bool ts_do_surface_lbbf() const override {
     return *transfer_struct_c.ts_do_surface_lbbf_ != 0;
   }
 
-  void ts_do_surface_lbbf(const bool& ts_do_surface_lbbf_in) {
+  void ts_do_surface_lbbf(const bool& ts_do_surface_lbbf_in) override {
     *transfer_struct_c.ts_do_surface_lbbf_ = ts_do_surface_lbbf_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_surface_linearization() const {
+  bool ts_do_surface_linearization() const override {
     return *transfer_struct_c.ts_do_surface_linearization_ != 0;
   }
 
-  void ts_do_surface_linearization(const bool& ts_do_surface_linearization_in) {
+  void ts_do_surface_linearization(const bool& ts_do_surface_linearization_in) override {
     *transfer_struct_c.ts_do_surface_linearization_ = ts_do_surface_linearization_in ? FORTRAN_TRUE_INT : 0;
   }
 
@@ -3767,7 +3767,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Modified_Lincontrol:" << std::endl
       << "           ts_do_atmos_lbbf: " << ts_do_atmos_lbbf()  << std::endl
       << "  ts_do_atmos_linearization: " << ts_do_atmos_linearization()  << std::endl
@@ -3781,7 +3781,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_do_atmos_lbbf_",sizeof(*transfer_struct_c.ts_do_atmos_lbbf_),transfer_struct_c.ts_do_atmos_lbbf__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_atmos_linearization_",sizeof(*transfer_struct_c.ts_do_atmos_linearization_),transfer_struct_c.ts_do_atmos_linearization__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_column_linearization_",sizeof(*transfer_struct_c.ts_do_column_linearization_),transfer_struct_c.ts_do_column_linearization__f_byte_size);
@@ -3855,11 +3855,11 @@ public:
     return *mcont_;
   }
 
-  Spurr_Modified_Lincontrol_Base& modified_lincontrol_base() {
+  Spurr_Modified_Lincontrol_Base& modified_lincontrol_base() override {
     return *mcont_;
   }
 
-  const Spurr_Modified_Lincontrol_Base& modified_lincontrol_base() const {
+  const Spurr_Modified_Lincontrol_Base& modified_lincontrol_base() const override {
     return *mcont_;
   }
 
@@ -3873,13 +3873,13 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Modified_Lininputs:" << std::endl
       << "mcont: " << mcont()  << std::endl;
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     
   }
 
@@ -4133,7 +4133,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Lincol:" << std::endl
       << "      ts_albmed_fluxes_colwf: " << std::endl << ts_albmed_fluxes_colwf()  << std::endl
       << "        ts_albmed_user_colwf: " << std::endl << ts_albmed_user_colwf()  << std::endl
@@ -4517,7 +4517,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linprof:" << std::endl
       << "      ts_albmed_fluxes_profwf: " << std::endl << ts_albmed_fluxes_profwf()  << std::endl
       << "        ts_albmed_user_profwf: " << std::endl << ts_albmed_user_profwf()  << std::endl
@@ -4746,14 +4746,14 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linatmos:" << std::endl
       << "   ts_abbwfs_fluxes: " << std::endl << ts_abbwfs_fluxes()  << std::endl
       << "ts_abbwfs_jacobians: " << std::endl << ts_abbwfs_jacobians()  << std::endl;
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_abbwfs_fluxes_",sizeof(*transfer_struct_c.ts_abbwfs_fluxes_),transfer_struct_c.ts_abbwfs_fluxes__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_abbwfs_jacobians_",sizeof(*transfer_struct_c.ts_abbwfs_jacobians_),transfer_struct_c.ts_abbwfs_jacobians__f_byte_size);
     
@@ -4919,7 +4919,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linsurf:" << std::endl
       << "  ts_flux_diffuse_surfwf: " << std::endl << ts_flux_diffuse_surfwf()  << std::endl
       << "       ts_ls_layer_mssts: " << std::endl << ts_ls_layer_mssts()  << std::endl
@@ -4931,7 +4931,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_flux_diffuse_surfwf_",sizeof(*transfer_struct_c.ts_flux_diffuse_surfwf_),transfer_struct_c.ts_flux_diffuse_surfwf__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_layer_mssts_",sizeof(*transfer_struct_c.ts_ls_layer_mssts_),transfer_struct_c.ts_ls_layer_mssts__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_surf_mssts_",sizeof(*transfer_struct_c.ts_ls_surf_mssts_),transfer_struct_c.ts_ls_surf_mssts__f_byte_size);
@@ -5063,11 +5063,11 @@ public:
     return *atmos_;
   }
 
-  Spurr_Linatmos_Base& linatmos_base() {
+  Spurr_Linatmos_Base& linatmos_base() override {
     return *atmos_;
   }
 
-  const Spurr_Linatmos_Base& linatmos_base() const {
+  const Spurr_Linatmos_Base& linatmos_base() const override {
     return *atmos_;
   }
 
@@ -5118,11 +5118,11 @@ public:
     return *surf_;
   }
 
-  Spurr_Linsurf_Base& linsurf_base() {
+  Spurr_Linsurf_Base& linsurf_base() override {
     return *surf_;
   }
 
-  const Spurr_Linsurf_Base& linsurf_base() const {
+  const Spurr_Linsurf_Base& linsurf_base() const override {
     return *surf_;
   }
 
@@ -5136,7 +5136,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linoutputs:" << std::endl
       << "atmos: " << atmos()  << std::endl
       << "  col: " << col()  << std::endl
@@ -5145,7 +5145,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     
   }
 
@@ -5301,7 +5301,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linsup_Brdf:" << std::endl
       << "         ts_ls_brdf_f: " << std::endl << ts_ls_brdf_f()  << std::endl
       << "       ts_ls_brdf_f_0: " << std::endl << ts_ls_brdf_f_0()  << std::endl
@@ -5313,7 +5313,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_ls_brdf_f_",sizeof(*transfer_struct_c.ts_ls_brdf_f_),transfer_struct_c.ts_ls_brdf_f__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_brdf_f_0_",sizeof(*transfer_struct_c.ts_ls_brdf_f_0_),transfer_struct_c.ts_ls_brdf_f_0__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_emissivity_",sizeof(*transfer_struct_c.ts_ls_emissivity_),transfer_struct_c.ts_ls_emissivity__f_byte_size);
@@ -5490,7 +5490,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linsup_Sleave:" << std::endl
       << "       ts_lssl_slterm_f_0: " << std::endl << ts_lssl_slterm_f_0()  << std::endl
       << " ts_lssl_slterm_isotropic: " << std::endl << ts_lssl_slterm_isotropic()  << std::endl
@@ -5499,7 +5499,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_lssl_slterm_f_0_",sizeof(*transfer_struct_c.ts_lssl_slterm_f_0_),transfer_struct_c.ts_lssl_slterm_f_0__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_lssl_slterm_isotropic_",sizeof(*transfer_struct_c.ts_lssl_slterm_isotropic_),transfer_struct_c.ts_lssl_slterm_isotropic__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_lssl_slterm_userangles_",sizeof(*transfer_struct_c.ts_lssl_slterm_userangles_),transfer_struct_c.ts_lssl_slterm_userangles__f_byte_size);
@@ -5616,7 +5616,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linsup_Ss_Col:" << std::endl
       << "ts_columnwf_db: " << std::endl << ts_columnwf_db()  << std::endl
       << "ts_columnwf_ss: " << std::endl << ts_columnwf_ss()  << std::endl;
@@ -5723,7 +5723,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linsup_Ss_Prof:" << std::endl
       << "ts_profilewf_db: " << std::endl << ts_profilewf_db()  << std::endl
       << "ts_profilewf_ss: " << std::endl << ts_profilewf_ss()  << std::endl;
@@ -5819,13 +5819,13 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linsup_Ss_Surf:" << std::endl
       << "ts_surfacewf_db: " << std::endl << ts_surfacewf_db()  << std::endl;
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_surfacewf_db_",sizeof(*transfer_struct_c.ts_surfacewf_db_),transfer_struct_c.ts_surfacewf_db__f_byte_size);
     
   }
@@ -5936,11 +5936,11 @@ public:
     return *surf_;
   }
 
-  Spurr_Lin_Sup_Ss_Surf_Base& linsup_ss_surf_base() {
+  Spurr_Lin_Sup_Ss_Surf_Base& linsup_ss_surf_base() override {
     return *surf_;
   }
 
-  const Spurr_Lin_Sup_Ss_Surf_Base& linsup_ss_surf_base() const {
+  const Spurr_Lin_Sup_Ss_Surf_Base& linsup_ss_surf_base() const override {
     return *surf_;
   }
 
@@ -5954,7 +5954,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linsup_Ss:" << std::endl
       << " col: " << col()  << std::endl
       << "prof: " << prof()  << std::endl
@@ -5962,7 +5962,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     
   }
 
@@ -6039,11 +6039,11 @@ public:
     return *brdf_;
   }
 
-  Spurr_Lin_Sup_Brdf_Base& linsup_brdf_base() {
+  Spurr_Lin_Sup_Brdf_Base& linsup_brdf_base() override {
     return *brdf_;
   }
 
-  const Spurr_Lin_Sup_Brdf_Base& linsup_brdf_base() const {
+  const Spurr_Lin_Sup_Brdf_Base& linsup_brdf_base() const override {
     return *brdf_;
   }
 
@@ -6062,11 +6062,11 @@ public:
     return *sleave_;
   }
 
-  Spurr_Lin_Sup_Sleave_Base& linsup_sleave_base() {
+  Spurr_Lin_Sup_Sleave_Base& linsup_sleave_base() override {
     return *sleave_;
   }
 
-  const Spurr_Lin_Sup_Sleave_Base& linsup_sleave_base() const {
+  const Spurr_Lin_Sup_Sleave_Base& linsup_sleave_base() const override {
     return *sleave_;
   }
 
@@ -6085,11 +6085,11 @@ public:
     return *ss_;
   }
 
-  Spurr_Lin_Sup_Ss_Base& linsup_ss_base() {
+  Spurr_Lin_Sup_Ss_Base& linsup_ss_base() override {
     return *ss_;
   }
 
-  const Spurr_Lin_Sup_Ss_Base& linsup_ss_base() const {
+  const Spurr_Lin_Sup_Ss_Base& linsup_ss_base() const override {
     return *ss_;
   }
 
@@ -6103,7 +6103,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Linsup_Inout:" << std::endl
       << "  brdf: " << brdf()  << std::endl
       << "sleave: " << sleave()  << std::endl
@@ -6111,7 +6111,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     
   }
 
@@ -6311,11 +6311,11 @@ public:
   }
 
   
-  const blitz::Array<int, 1>& ts_fourier_saved() const {
+  const blitz::Array<int, 1>& ts_fourier_saved() const override {
     return ts_fourier_saved_;
   }
 
-  void ts_fourier_saved(const blitz::Array<int, 1>& ts_fourier_saved_in) {
+  void ts_fourier_saved(const blitz::Array<int, 1>& ts_fourier_saved_in) override {
     ts_fourier_saved_ = ts_fourier_saved_in;
   }
 
@@ -6329,11 +6329,11 @@ public:
   }
 
   
-  const blitz::Array<double, 2>& ts_lostrans() const {
+  const blitz::Array<double, 2>& ts_lostrans() const override {
     return ts_lostrans_;
   }
 
-  void ts_lostrans(const blitz::Array<double, 2>& ts_lostrans_in) {
+  void ts_lostrans(const blitz::Array<double, 2>& ts_lostrans_in) override {
     ts_lostrans_ = ts_lostrans_in;
   }
 
@@ -6347,29 +6347,29 @@ public:
   }
 
   
-  const int& ts_n_geometries() const {
+  const int& ts_n_geometries() const override {
     return *transfer_struct_c.ts_n_geometries_;
   }
 
-  void ts_n_geometries(const int& ts_n_geometries_in) {
+  void ts_n_geometries(const int& ts_n_geometries_in) override {
     *transfer_struct_c.ts_n_geometries_ = ts_n_geometries_in;
   }
 
   
-  const blitz::Array<double, 2>& ts_pathgeoms() const {
+  const blitz::Array<double, 2>& ts_pathgeoms() const override {
     return ts_pathgeoms_;
   }
 
-  void ts_pathgeoms(const blitz::Array<double, 2>& ts_pathgeoms_in) {
+  void ts_pathgeoms(const blitz::Array<double, 2>& ts_pathgeoms_in) override {
     ts_pathgeoms_ = ts_pathgeoms_in;
   }
 
   
-  const double& ts_planetary_sbterm() const {
+  const double& ts_planetary_sbterm() const override {
     return *transfer_struct_c.ts_planetary_sbterm_;
   }
 
-  void ts_planetary_sbterm(const double& ts_planetary_sbterm_in) {
+  void ts_planetary_sbterm(const double& ts_planetary_sbterm_in) override {
     *transfer_struct_c.ts_planetary_sbterm_ = ts_planetary_sbterm_in;
   }
 
@@ -6383,11 +6383,11 @@ public:
   }
 
   
-  const blitz::Array<double, 1>& ts_solarbeam_boatrans() const {
+  const blitz::Array<double, 1>& ts_solarbeam_boatrans() const override {
     return ts_solarbeam_boatrans_;
   }
 
-  void ts_solarbeam_boatrans(const blitz::Array<double, 1>& ts_solarbeam_boatrans_in) {
+  void ts_solarbeam_boatrans(const blitz::Array<double, 1>& ts_solarbeam_boatrans_in) override {
     ts_solarbeam_boatrans_ = ts_solarbeam_boatrans_in;
   }
 
@@ -6458,7 +6458,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Main_Outputs:" << std::endl
       << "      ts_albmed_fluxes: " << std::endl << ts_albmed_fluxes()  << std::endl
       << "        ts_albmed_user: " << std::endl << ts_albmed_user()  << std::endl
@@ -6485,7 +6485,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_albmed_fluxes_",sizeof(*transfer_struct_c.ts_albmed_fluxes_),transfer_struct_c.ts_albmed_fluxes__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_albmed_user_",sizeof(*transfer_struct_c.ts_albmed_user_),transfer_struct_c.ts_albmed_user__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_contribs_",sizeof(*transfer_struct_c.ts_contribs_),transfer_struct_c.ts_contribs__f_byte_size);
@@ -6722,7 +6722,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Wladjusted_Outputs:" << std::endl
       << "   ts_wladjusted_direct: " << std::endl << ts_wladjusted_direct()  << std::endl
       << " ts_wladjusted_f_ords_0: " << std::endl << ts_wladjusted_f_ords_0()  << std::endl
@@ -6731,7 +6731,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_wladjusted_direct_",sizeof(*transfer_struct_c.ts_wladjusted_direct_),transfer_struct_c.ts_wladjusted_direct__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_wladjusted_f_ords_0_",sizeof(*transfer_struct_c.ts_wladjusted_f_ords_0_),transfer_struct_c.ts_wladjusted_f_ords_0__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_wladjusted_f_user_0_",sizeof(*transfer_struct_c.ts_wladjusted_f_user_0_),transfer_struct_c.ts_wladjusted_f_user_0__f_byte_size);
@@ -6850,7 +6850,7 @@ public:
       vlidort_exception_handling_c_destroy(&fortran_type_c);
   }
 
-  std::vector< std::string > ts_actions() const {
+  std::vector< std::string > ts_actions() const override {
     std::vector< std::string > ts_actions_ret;
     blitz::Array<char, 2> ts_actions_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_actions__f_shapes[0], transfer_struct_c.ts_actions__f_len+1, blitz::ColumnMajorArray<2>());
     v_exception_handling_ts_actions_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_actions__f_shapes[0], &transfer_struct_c.ts_actions__f_len, ts_actions_lcl.dataFirst());
@@ -6860,7 +6860,7 @@ public:
   }
 
   
-  std::vector< std::string > ts_checkmessages() const {
+  std::vector< std::string > ts_checkmessages() const override {
     std::vector< std::string > ts_checkmessages_ret;
     blitz::Array<char, 2> ts_checkmessages_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_checkmessages__f_shapes[0], transfer_struct_c.ts_checkmessages__f_len+1, blitz::ColumnMajorArray<2>());
     v_exception_handling_ts_checkmessages_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_checkmessages__f_shapes[0], &transfer_struct_c.ts_checkmessages__f_len, ts_checkmessages_lcl.dataFirst());
@@ -6870,7 +6870,7 @@ public:
   }
 
   
-  std::string ts_message() const {
+  std::string ts_message() const override {
     std::string ts_message_ret;
     blitz::Array<char, 1> ts_message_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_message__f_len+1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_message_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_message__f_len, ts_message_lcl.dataFirst());
@@ -6879,34 +6879,34 @@ public:
   }
 
   
-  const int& ts_ncheckmessages() const {
+  const int& ts_ncheckmessages() const override {
     return *transfer_struct_c.ts_ncheckmessages_;
   }
 
-  void ts_ncheckmessages(const int& ts_ncheckmessages_in) {
+  void ts_ncheckmessages(const int& ts_ncheckmessages_in) override {
     *transfer_struct_c.ts_ncheckmessages_ = ts_ncheckmessages_in;
   }
 
   
-  const int& ts_status_calculation() const {
+  const int& ts_status_calculation() const override {
     return *transfer_struct_c.ts_status_calculation_;
   }
 
-  void ts_status_calculation(const int& ts_status_calculation_in) {
+  void ts_status_calculation(const int& ts_status_calculation_in) override {
     *transfer_struct_c.ts_status_calculation_ = ts_status_calculation_in;
   }
 
   
-  const int& ts_status_inputcheck() const {
+  const int& ts_status_inputcheck() const override {
     return *transfer_struct_c.ts_status_inputcheck_;
   }
 
-  void ts_status_inputcheck(const int& ts_status_inputcheck_in) {
+  void ts_status_inputcheck(const int& ts_status_inputcheck_in) override {
     *transfer_struct_c.ts_status_inputcheck_ = ts_status_inputcheck_in;
   }
 
   
-  std::string ts_trace_1() const {
+  std::string ts_trace_1() const override {
     std::string ts_trace_1_ret;
     blitz::Array<char, 1> ts_trace_1_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_trace_1__f_len+1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_trace_1_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_trace_1__f_len, ts_trace_1_lcl.dataFirst());
@@ -6915,7 +6915,7 @@ public:
   }
 
   
-  std::string ts_trace_2() const {
+  std::string ts_trace_2() const override {
     std::string ts_trace_2_ret;
     blitz::Array<char, 1> ts_trace_2_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_trace_2__f_len+1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_trace_2_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_trace_2__f_len, ts_trace_2_lcl.dataFirst());
@@ -6924,7 +6924,7 @@ public:
   }
 
   
-  std::string ts_trace_3() const {
+  std::string ts_trace_3() const override {
     std::string ts_trace_3_ret;
     blitz::Array<char, 1> ts_trace_3_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_trace_3__f_len+1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_trace_3_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_trace_3__f_len, ts_trace_3_lcl.dataFirst());
@@ -6936,7 +6936,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Exception_Handling:" << std::endl
       << "           ts_actions: " << std::endl;
     std::vector< std::string > ts_actions_lcl = ts_actions();
@@ -6960,7 +6960,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_ncheckmessages_",sizeof(*transfer_struct_c.ts_ncheckmessages_),transfer_struct_c.ts_ncheckmessages__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_status_calculation_",sizeof(*transfer_struct_c.ts_status_calculation_),transfer_struct_c.ts_status_calculation__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_status_inputcheck_",sizeof(*transfer_struct_c.ts_status_inputcheck_),transfer_struct_c.ts_status_inputcheck__f_byte_size);
@@ -7033,7 +7033,7 @@ public:
       vlidort_input_exception_handling_c_destroy(&fortran_type_c);
   }
 
-  std::vector< std::string > ts_inputactions() const {
+  std::vector< std::string > ts_inputactions() const override {
     std::vector< std::string > ts_inputactions_ret;
     blitz::Array<char, 2> ts_inputactions_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_inputactions__f_shapes[0], transfer_struct_c.ts_inputactions__f_len+1, blitz::ColumnMajorArray<2>());
     v_input_exception_handling_ts_inputactions_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_inputactions__f_shapes[0], &transfer_struct_c.ts_inputactions__f_len, ts_inputactions_lcl.dataFirst());
@@ -7043,7 +7043,7 @@ public:
   }
 
   
-  std::vector< std::string > ts_inputmessages() const {
+  std::vector< std::string > ts_inputmessages() const override {
     std::vector< std::string > ts_inputmessages_ret;
     blitz::Array<char, 2> ts_inputmessages_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_inputmessages__f_shapes[0], transfer_struct_c.ts_inputmessages__f_len+1, blitz::ColumnMajorArray<2>());
     v_input_exception_handling_ts_inputmessages_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_inputmessages__f_shapes[0], &transfer_struct_c.ts_inputmessages__f_len, ts_inputmessages_lcl.dataFirst());
@@ -7053,20 +7053,20 @@ public:
   }
 
   
-  const int& ts_ninputmessages() const {
+  const int& ts_ninputmessages() const override {
     return *transfer_struct_c.ts_ninputmessages_;
   }
 
-  void ts_ninputmessages(const int& ts_ninputmessages_in) {
+  void ts_ninputmessages(const int& ts_ninputmessages_in) override {
     *transfer_struct_c.ts_ninputmessages_ = ts_ninputmessages_in;
   }
 
   
-  const int& ts_status_inputread() const {
+  const int& ts_status_inputread() const override {
     return *transfer_struct_c.ts_status_inputread_;
   }
 
-  void ts_status_inputread(const int& ts_status_inputread_in) {
+  void ts_status_inputread(const int& ts_status_inputread_in) override {
     *transfer_struct_c.ts_status_inputread_ = ts_status_inputread_in;
   }
 
@@ -7074,7 +7074,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Input_Exception_Handling:" << std::endl
       << "    ts_inputactions: " << std::endl;
     std::vector< std::string > ts_inputactions_lcl = ts_inputactions();
@@ -7093,7 +7093,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_ninputmessages_",sizeof(*transfer_struct_c.ts_ninputmessages_),transfer_struct_c.ts_ninputmessages__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_status_inputread_",sizeof(*transfer_struct_c.ts_status_inputread_),transfer_struct_c.ts_status_inputread__f_byte_size);
     
@@ -7166,11 +7166,11 @@ public:
     return *main_;
   }
 
-  Spurr_Main_Outputs_Base& main_outputs_base() {
+  Spurr_Main_Outputs_Base& main_outputs_base() override {
     return *main_;
   }
 
-  const Spurr_Main_Outputs_Base& main_outputs_base() const {
+  const Spurr_Main_Outputs_Base& main_outputs_base() const override {
     return *main_;
   }
 
@@ -7189,11 +7189,11 @@ public:
     return *status_;
   }
 
-  Spurr_Exception_Handling_Base& exception_handling_base() {
+  Spurr_Exception_Handling_Base& exception_handling_base() override {
     return *status_;
   }
 
-  const Spurr_Exception_Handling_Base& exception_handling_base() const {
+  const Spurr_Exception_Handling_Base& exception_handling_base() const override {
     return *status_;
   }
 
@@ -7212,11 +7212,11 @@ public:
     return *wlout_;
   }
 
-  Spurr_Wladjusted_Outputs_Base& wladjusted_outputs_base() {
+  Spurr_Wladjusted_Outputs_Base& wladjusted_outputs_base() override {
     return *wlout_;
   }
 
-  const Spurr_Wladjusted_Outputs_Base& wladjusted_outputs_base() const {
+  const Spurr_Wladjusted_Outputs_Base& wladjusted_outputs_base() const override {
     return *wlout_;
   }
 
@@ -7230,7 +7230,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Outputs:" << std::endl
       << "  main: " << main()  << std::endl
       << "status: " << status()  << std::endl
@@ -7238,7 +7238,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     
   }
 
@@ -7392,7 +7392,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Sup_Brdf:" << std::endl
       << "         ts_brdf_f: " << std::endl << ts_brdf_f()  << std::endl
       << "       ts_brdf_f_0: " << std::endl << ts_brdf_f_0()  << std::endl
@@ -7404,7 +7404,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_brdf_f_",sizeof(*transfer_struct_c.ts_brdf_f_),transfer_struct_c.ts_brdf_f__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_brdf_f_0_",sizeof(*transfer_struct_c.ts_brdf_f_0_),transfer_struct_c.ts_brdf_f_0__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_emissivity_",sizeof(*transfer_struct_c.ts_emissivity_),transfer_struct_c.ts_emissivity__f_byte_size);
@@ -7574,7 +7574,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Sup_Sleave:" << std::endl
       << "       ts_slterm_f_0: " << std::endl << ts_slterm_f_0()  << std::endl
       << " ts_slterm_isotropic: " << std::endl << ts_slterm_isotropic()  << std::endl
@@ -7583,7 +7583,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_slterm_f_0_",sizeof(*transfer_struct_c.ts_slterm_f_0_),transfer_struct_c.ts_slterm_f_0__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_slterm_isotropic_",sizeof(*transfer_struct_c.ts_slterm_isotropic_),transfer_struct_c.ts_slterm_isotropic__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_slterm_userangles_",sizeof(*transfer_struct_c.ts_slterm_userangles_),transfer_struct_c.ts_slterm_userangles__f_byte_size);
@@ -7709,7 +7709,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Sup_Ss:" << std::endl
       << "ts_contribs_ss: " << std::endl << ts_contribs_ss()  << std::endl
       << "  ts_stokes_db: " << std::endl << ts_stokes_db()  << std::endl
@@ -7717,7 +7717,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_contribs_ss_",sizeof(*transfer_struct_c.ts_contribs_ss_),transfer_struct_c.ts_contribs_ss__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_stokes_db_",sizeof(*transfer_struct_c.ts_stokes_db_),transfer_struct_c.ts_stokes_db__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_stokes_ss_",sizeof(*transfer_struct_c.ts_stokes_ss_),transfer_struct_c.ts_stokes_ss__f_byte_size);
@@ -7810,11 +7810,11 @@ public:
     return *brdf_;
   }
 
-  Spurr_Sup_Brdf_Base& sup_brdf_base() {
+  Spurr_Sup_Brdf_Base& sup_brdf_base() override {
     return *brdf_;
   }
 
-  const Spurr_Sup_Brdf_Base& sup_brdf_base() const {
+  const Spurr_Sup_Brdf_Base& sup_brdf_base() const override {
     return *brdf_;
   }
 
@@ -7833,11 +7833,11 @@ public:
     return *sleave_;
   }
 
-  Spurr_Sup_Sleave_Base& sup_sleave_base() {
+  Spurr_Sup_Sleave_Base& sup_sleave_base() override {
     return *sleave_;
   }
 
-  const Spurr_Sup_Sleave_Base& sup_sleave_base() const {
+  const Spurr_Sup_Sleave_Base& sup_sleave_base() const override {
     return *sleave_;
   }
 
@@ -7856,11 +7856,11 @@ public:
     return *ss_;
   }
 
-  Spurr_Sup_Ss_Base& sup_ss_base() {
+  Spurr_Sup_Ss_Base& sup_ss_base() override {
     return *ss_;
   }
 
-  const Spurr_Sup_Ss_Base& sup_ss_base() const {
+  const Spurr_Sup_Ss_Base& sup_ss_base() const override {
     return *ss_;
   }
 
@@ -7874,7 +7874,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Sup_Inout:" << std::endl
       << "  brdf: " << brdf()  << std::endl
       << "sleave: " << sleave()  << std::endl
@@ -7882,7 +7882,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     
   }
 
@@ -8012,13 +8012,13 @@ public:
       vlidort_fixed_boolean_c_destroy(&fortran_type_c);
   }
 
-  blitz::Array<bool, 1> ts_do_albtrn_media() const {
+  blitz::Array<bool, 1> ts_do_albtrn_media() const override {
     blitz::Array<bool,1> as_bool(ts_do_albtrn_media_.shape());
     as_bool = blitz::where(ts_do_albtrn_media_ != 0, true, false);
     return as_bool;
   }
 
-  void ts_do_albtrn_media(const blitz::Array<bool, 1>& ts_do_albtrn_media_in) {
+  void ts_do_albtrn_media(const blitz::Array<bool, 1>& ts_do_albtrn_media_in) override {
     blitz::Array<int,1> as_int(ts_do_albtrn_media_in.shape());
     as_int = blitz::where(ts_do_albtrn_media_in == true, FORTRAN_TRUE_INT, 0);
     blitz::Range rdata(0,as_int.rows()-1);
@@ -8026,29 +8026,29 @@ public:
   }
 
   
-  bool ts_do_boa_illumination() const {
+  bool ts_do_boa_illumination() const override {
     return *transfer_struct_c.ts_do_boa_illumination_ != 0;
   }
 
-  void ts_do_boa_illumination(const bool& ts_do_boa_illumination_in) {
+  void ts_do_boa_illumination(const bool& ts_do_boa_illumination_in) override {
     *transfer_struct_c.ts_do_boa_illumination_ = ts_do_boa_illumination_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_dnwelling() const {
+  bool ts_do_dnwelling() const override {
     return *transfer_struct_c.ts_do_dnwelling_ != 0;
   }
 
-  void ts_do_dnwelling(const bool& ts_do_dnwelling_in) {
+  void ts_do_dnwelling(const bool& ts_do_dnwelling_in) override {
     *transfer_struct_c.ts_do_dnwelling_ = ts_do_dnwelling_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_fluorescence() const {
+  bool ts_do_fluorescence() const override {
     return *transfer_struct_c.ts_do_fluorescence_ != 0;
   }
 
-  void ts_do_fluorescence(const bool& ts_do_fluorescence_in) {
+  void ts_do_fluorescence(const bool& ts_do_fluorescence_in) override {
     *transfer_struct_c.ts_do_fluorescence_ = ts_do_fluorescence_in ? FORTRAN_TRUE_INT : 0;
   }
 
@@ -8062,11 +8062,11 @@ public:
   }
 
   
-  bool ts_do_fullrad_mode() const {
+  bool ts_do_fullrad_mode() const override {
     return *transfer_struct_c.ts_do_fullrad_mode_ != 0;
   }
 
-  void ts_do_fullrad_mode(const bool& ts_do_fullrad_mode_in) {
+  void ts_do_fullrad_mode(const bool& ts_do_fullrad_mode_in) override {
     *transfer_struct_c.ts_do_fullrad_mode_ = ts_do_fullrad_mode_in ? FORTRAN_TRUE_INT : 0;
   }
 
@@ -8080,38 +8080,38 @@ public:
   }
 
   
-  bool ts_do_mssts() const {
+  bool ts_do_mssts() const override {
     return *transfer_struct_c.ts_do_mssts_ != 0;
   }
 
-  void ts_do_mssts(const bool& ts_do_mssts_in) {
+  void ts_do_mssts(const bool& ts_do_mssts_in) override {
     *transfer_struct_c.ts_do_mssts_ = ts_do_mssts_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_plane_parallel() const {
+  bool ts_do_plane_parallel() const override {
     return *transfer_struct_c.ts_do_plane_parallel_ != 0;
   }
 
-  void ts_do_plane_parallel(const bool& ts_do_plane_parallel_in) {
+  void ts_do_plane_parallel(const bool& ts_do_plane_parallel_in) override {
     *transfer_struct_c.ts_do_plane_parallel_ = ts_do_plane_parallel_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_planetary_problem() const {
+  bool ts_do_planetary_problem() const override {
     return *transfer_struct_c.ts_do_planetary_problem_ != 0;
   }
 
-  void ts_do_planetary_problem(const bool& ts_do_planetary_problem_in) {
+  void ts_do_planetary_problem(const bool& ts_do_planetary_problem_in) override {
     *transfer_struct_c.ts_do_planetary_problem_ = ts_do_planetary_problem_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_sl_isotropic() const {
+  bool ts_do_sl_isotropic() const override {
     return *transfer_struct_c.ts_do_sl_isotropic_ != 0;
   }
 
-  void ts_do_sl_isotropic(const bool& ts_do_sl_isotropic_in) {
+  void ts_do_sl_isotropic(const bool& ts_do_sl_isotropic_in) override {
     *transfer_struct_c.ts_do_sl_isotropic_ = ts_do_sl_isotropic_in ? FORTRAN_TRUE_INT : 0;
   }
 
@@ -8143,83 +8143,83 @@ public:
   }
 
   
-  bool ts_do_surface_emission() const {
+  bool ts_do_surface_emission() const override {
     return *transfer_struct_c.ts_do_surface_emission_ != 0;
   }
 
-  void ts_do_surface_emission(const bool& ts_do_surface_emission_in) {
+  void ts_do_surface_emission(const bool& ts_do_surface_emission_in) override {
     *transfer_struct_c.ts_do_surface_emission_ = ts_do_surface_emission_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_surface_leaving() const {
+  bool ts_do_surface_leaving() const override {
     return *transfer_struct_c.ts_do_surface_leaving_ != 0;
   }
 
-  void ts_do_surface_leaving(const bool& ts_do_surface_leaving_in) {
+  void ts_do_surface_leaving(const bool& ts_do_surface_leaving_in) override {
     *transfer_struct_c.ts_do_surface_leaving_ = ts_do_surface_leaving_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_tf_iteration() const {
+  bool ts_do_tf_iteration() const override {
     return *transfer_struct_c.ts_do_tf_iteration_ != 0;
   }
 
-  void ts_do_tf_iteration(const bool& ts_do_tf_iteration_in) {
+  void ts_do_tf_iteration(const bool& ts_do_tf_iteration_in) override {
     *transfer_struct_c.ts_do_tf_iteration_ = ts_do_tf_iteration_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_thermal_emission() const {
+  bool ts_do_thermal_emission() const override {
     return *transfer_struct_c.ts_do_thermal_emission_ != 0;
   }
 
-  void ts_do_thermal_emission(const bool& ts_do_thermal_emission_in) {
+  void ts_do_thermal_emission(const bool& ts_do_thermal_emission_in) override {
     *transfer_struct_c.ts_do_thermal_emission_ = ts_do_thermal_emission_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_toa_contribs() const {
+  bool ts_do_toa_contribs() const override {
     return *transfer_struct_c.ts_do_toa_contribs_ != 0;
   }
 
-  void ts_do_toa_contribs(const bool& ts_do_toa_contribs_in) {
+  void ts_do_toa_contribs(const bool& ts_do_toa_contribs_in) override {
     *transfer_struct_c.ts_do_toa_contribs_ = ts_do_toa_contribs_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_toa_illumination() const {
+  bool ts_do_toa_illumination() const override {
     return *transfer_struct_c.ts_do_toa_illumination_ != 0;
   }
 
-  void ts_do_toa_illumination(const bool& ts_do_toa_illumination_in) {
+  void ts_do_toa_illumination(const bool& ts_do_toa_illumination_in) override {
     *transfer_struct_c.ts_do_toa_illumination_ = ts_do_toa_illumination_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_upwelling() const {
+  bool ts_do_upwelling() const override {
     return *transfer_struct_c.ts_do_upwelling_ != 0;
   }
 
-  void ts_do_upwelling(const bool& ts_do_upwelling_in) {
+  void ts_do_upwelling(const bool& ts_do_upwelling_in) override {
     *transfer_struct_c.ts_do_upwelling_ = ts_do_upwelling_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_water_leaving() const {
+  bool ts_do_water_leaving() const override {
     return *transfer_struct_c.ts_do_water_leaving_ != 0;
   }
 
-  void ts_do_water_leaving(const bool& ts_do_water_leaving_in) {
+  void ts_do_water_leaving(const bool& ts_do_water_leaving_in) override {
     *transfer_struct_c.ts_do_water_leaving_ = ts_do_water_leaving_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_wladjusted_output() const {
+  bool ts_do_wladjusted_output() const override {
     return *transfer_struct_c.ts_do_wladjusted_output_ != 0;
   }
 
-  void ts_do_wladjusted_output(const bool& ts_do_wladjusted_output_in) {
+  void ts_do_wladjusted_output(const bool& ts_do_wladjusted_output_in) override {
     *transfer_struct_c.ts_do_wladjusted_output_ = ts_do_wladjusted_output_in ? FORTRAN_TRUE_INT : 0;
   }
 
@@ -8227,7 +8227,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Boolean:" << std::endl
       << "       ts_do_albtrn_media: " << std::endl << ts_do_albtrn_media()  << std::endl
       << "   ts_do_boa_illumination: " << ts_do_boa_illumination()  << std::endl
@@ -8255,7 +8255,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_do_albtrn_media_",sizeof(*transfer_struct_c.ts_do_albtrn_media_),transfer_struct_c.ts_do_albtrn_media__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_boa_illumination_",sizeof(*transfer_struct_c.ts_do_boa_illumination_),transfer_struct_c.ts_do_boa_illumination__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_dnwelling_",sizeof(*transfer_struct_c.ts_do_dnwelling_),transfer_struct_c.ts_do_dnwelling__f_byte_size);
@@ -8378,47 +8378,47 @@ public:
       vlidort_fixed_control_c_destroy(&fortran_type_c);
   }
 
-  const double& ts_asymtx_tolerance() const {
+  const double& ts_asymtx_tolerance() const override {
     return *transfer_struct_c.ts_asymtx_tolerance_;
   }
 
-  void ts_asymtx_tolerance(const double& ts_asymtx_tolerance_in) {
+  void ts_asymtx_tolerance(const double& ts_asymtx_tolerance_in) override {
     *transfer_struct_c.ts_asymtx_tolerance_ = ts_asymtx_tolerance_in;
   }
 
   
-  const double& ts_boa_illumination() const {
+  const double& ts_boa_illumination() const override {
     return *transfer_struct_c.ts_boa_illumination_;
   }
 
-  void ts_boa_illumination(const double& ts_boa_illumination_in) {
+  void ts_boa_illumination(const double& ts_boa_illumination_in) override {
     *transfer_struct_c.ts_boa_illumination_ = ts_boa_illumination_in;
   }
 
   
-  const int& ts_n_thermal_coeffs() const {
+  const int& ts_n_thermal_coeffs() const override {
     return *transfer_struct_c.ts_n_thermal_coeffs_;
   }
 
-  void ts_n_thermal_coeffs(const int& ts_n_thermal_coeffs_in) {
+  void ts_n_thermal_coeffs(const int& ts_n_thermal_coeffs_in) override {
     *transfer_struct_c.ts_n_thermal_coeffs_ = ts_n_thermal_coeffs_in;
   }
 
   
-  const int& ts_nfinelayers() const {
+  const int& ts_nfinelayers() const override {
     return *transfer_struct_c.ts_nfinelayers_;
   }
 
-  void ts_nfinelayers(const int& ts_nfinelayers_in) {
+  void ts_nfinelayers(const int& ts_nfinelayers_in) override {
     *transfer_struct_c.ts_nfinelayers_ = ts_nfinelayers_in;
   }
 
   
-  const int& ts_nlayers() const {
+  const int& ts_nlayers() const override {
     return *transfer_struct_c.ts_nlayers_;
   }
 
-  void ts_nlayers(const int& ts_nlayers_in) {
+  void ts_nlayers(const int& ts_nlayers_in) override {
     *transfer_struct_c.ts_nlayers_ = ts_nlayers_in;
   }
 
@@ -8450,56 +8450,56 @@ public:
   }
 
   
-  const int& ts_nstreams() const {
+  const int& ts_nstreams() const override {
     return *transfer_struct_c.ts_nstreams_;
   }
 
-  void ts_nstreams(const int& ts_nstreams_in) {
+  void ts_nstreams(const int& ts_nstreams_in) override {
     *transfer_struct_c.ts_nstreams_ = ts_nstreams_in;
   }
 
   
-  const int& ts_taylor_order() const {
+  const int& ts_taylor_order() const override {
     return *transfer_struct_c.ts_taylor_order_;
   }
 
-  void ts_taylor_order(const int& ts_taylor_order_in) {
+  void ts_taylor_order(const int& ts_taylor_order_in) override {
     *transfer_struct_c.ts_taylor_order_ = ts_taylor_order_in;
   }
 
   
-  const double& ts_tf_criterion() const {
+  const double& ts_tf_criterion() const override {
     return *transfer_struct_c.ts_tf_criterion_;
   }
 
-  void ts_tf_criterion(const double& ts_tf_criterion_in) {
+  void ts_tf_criterion(const double& ts_tf_criterion_in) override {
     *transfer_struct_c.ts_tf_criterion_ = ts_tf_criterion_in;
   }
 
   
-  const int& ts_tf_maxiter() const {
+  const int& ts_tf_maxiter() const override {
     return *transfer_struct_c.ts_tf_maxiter_;
   }
 
-  void ts_tf_maxiter(const int& ts_tf_maxiter_in) {
+  void ts_tf_maxiter(const int& ts_tf_maxiter_in) override {
     *transfer_struct_c.ts_tf_maxiter_ = ts_tf_maxiter_in;
   }
 
   
-  const double& ts_toa_illumination() const {
+  const double& ts_toa_illumination() const override {
     return *transfer_struct_c.ts_toa_illumination_;
   }
 
-  void ts_toa_illumination(const double& ts_toa_illumination_in) {
+  void ts_toa_illumination(const double& ts_toa_illumination_in) override {
     *transfer_struct_c.ts_toa_illumination_ = ts_toa_illumination_in;
   }
 
   
-  const double& ts_fourier_accuracy() const {
+  const double& ts_fourier_accuracy() const override {
     return *transfer_struct_c.ts_vlidort_accuracy_;
   }
 
-  void ts_fourier_accuracy(const double& ts_vlidort_accuracy_in) {
+  void ts_fourier_accuracy(const double& ts_vlidort_accuracy_in) override {
     *transfer_struct_c.ts_vlidort_accuracy_ = ts_vlidort_accuracy_in;
   }
 
@@ -8507,7 +8507,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Control:" << std::endl
       << "ts_asymtx_tolerance: " << ts_asymtx_tolerance()  << std::endl
       << "ts_boa_illumination: " << ts_boa_illumination()  << std::endl
@@ -8526,7 +8526,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_asymtx_tolerance_",sizeof(*transfer_struct_c.ts_asymtx_tolerance_),transfer_struct_c.ts_asymtx_tolerance__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_boa_illumination_",sizeof(*transfer_struct_c.ts_boa_illumination_),transfer_struct_c.ts_boa_illumination__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_thermal_coeffs_",sizeof(*transfer_struct_c.ts_n_thermal_coeffs_),transfer_struct_c.ts_n_thermal_coeffs__f_byte_size);
@@ -8597,11 +8597,11 @@ public:
       vlidort_fixed_sunrays_c_destroy(&fortran_type_c);
   }
 
-  const double& ts_flux_factor() const {
+  const double& ts_flux_factor() const override {
     return *transfer_struct_c.ts_flux_factor_;
   }
 
-  void ts_flux_factor(const double& ts_flux_factor_in) {
+  void ts_flux_factor(const double& ts_flux_factor_in) override {
     *transfer_struct_c.ts_flux_factor_ = ts_flux_factor_in;
   }
 
@@ -8609,13 +8609,13 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Sunrays:" << std::endl
       << "ts_flux_factor: " << ts_flux_factor()  << std::endl;
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_flux_factor_",sizeof(*transfer_struct_c.ts_flux_factor_),transfer_struct_c.ts_flux_factor__f_byte_size);
     
   }
@@ -8673,11 +8673,11 @@ public:
       vlidort_fixed_uservalues_c_destroy(&fortran_type_c);
   }
 
-  const int& ts_n_user_levels() const {
+  const int& ts_n_user_levels() const override {
     return *transfer_struct_c.ts_n_user_levels_;
   }
 
-  void ts_n_user_levels(const int& ts_n_user_levels_in) {
+  void ts_n_user_levels(const int& ts_n_user_levels_in) override {
     *transfer_struct_c.ts_n_user_levels_ = ts_n_user_levels_in;
   }
 
@@ -8685,13 +8685,13 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Uservalues:" << std::endl
       << "ts_n_user_levels: " << ts_n_user_levels()  << std::endl;
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_n_user_levels_",sizeof(*transfer_struct_c.ts_n_user_levels_),transfer_struct_c.ts_n_user_levels__f_byte_size);
     
   }
@@ -8765,47 +8765,47 @@ public:
       vlidort_fixed_chapman_c_destroy(&fortran_type_c);
   }
 
-  const blitz::Array<int, 1>& ts_finegrid() const {
+  const blitz::Array<int, 1>& ts_finegrid() const override {
     return ts_finegrid_;
   }
 
-  void ts_finegrid(const blitz::Array<int, 1>& ts_finegrid_in) {
+  void ts_finegrid(const blitz::Array<int, 1>& ts_finegrid_in) override {
     ts_finegrid_ = ts_finegrid_in;
   }
 
   
-  const blitz::Array<double, 1>& ts_height_grid() const {
+  const blitz::Array<double, 1>& ts_height_grid() const override {
     return ts_height_grid_;
   }
 
-  void ts_height_grid(const blitz::Array<double, 1>& ts_height_grid_in) {
+  void ts_height_grid(const blitz::Array<double, 1>& ts_height_grid_in) override {
     ts_height_grid_ = ts_height_grid_in;
   }
 
   
-  const blitz::Array<double, 1>& ts_pressure_grid() const {
+  const blitz::Array<double, 1>& ts_pressure_grid() const override {
     return ts_pressure_grid_;
   }
 
-  void ts_pressure_grid(const blitz::Array<double, 1>& ts_pressure_grid_in) {
+  void ts_pressure_grid(const blitz::Array<double, 1>& ts_pressure_grid_in) override {
     ts_pressure_grid_ = ts_pressure_grid_in;
   }
 
   
-  const double& ts_rfindex_parameter() const {
+  const double& ts_rfindex_parameter() const override {
     return *transfer_struct_c.ts_rfindex_parameter_;
   }
 
-  void ts_rfindex_parameter(const double& ts_rfindex_parameter_in) {
+  void ts_rfindex_parameter(const double& ts_rfindex_parameter_in) override {
     *transfer_struct_c.ts_rfindex_parameter_ = ts_rfindex_parameter_in;
   }
 
   
-  const blitz::Array<double, 1>& ts_temperature_grid() const {
+  const blitz::Array<double, 1>& ts_temperature_grid() const override {
     return ts_temperature_grid_;
   }
 
-  void ts_temperature_grid(const blitz::Array<double, 1>& ts_temperature_grid_in) {
+  void ts_temperature_grid(const blitz::Array<double, 1>& ts_temperature_grid_in) override {
     ts_temperature_grid_ = ts_temperature_grid_in;
   }
 
@@ -8813,7 +8813,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Chapman:" << std::endl
       << "         ts_finegrid: " << std::endl << ts_finegrid()  << std::endl
       << "      ts_height_grid: " << std::endl << ts_height_grid()  << std::endl
@@ -8823,7 +8823,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_finegrid_",sizeof(*transfer_struct_c.ts_finegrid_),transfer_struct_c.ts_finegrid__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_height_grid_",sizeof(*transfer_struct_c.ts_height_grid_),transfer_struct_c.ts_height_grid__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_pressure_grid_",sizeof(*transfer_struct_c.ts_pressure_grid_),transfer_struct_c.ts_pressure_grid__f_byte_size);
@@ -8927,20 +8927,20 @@ public:
       vlidort_fixed_optical_c_destroy(&fortran_type_c);
   }
 
-  const double& ts_atmos_wavelength() const {
+  const double& ts_atmos_wavelength() const override {
     return *transfer_struct_c.ts_atmos_wavelength_;
   }
 
-  void ts_atmos_wavelength(const double& ts_atmos_wavelength_in) {
+  void ts_atmos_wavelength(const double& ts_atmos_wavelength_in) override {
     *transfer_struct_c.ts_atmos_wavelength_ = ts_atmos_wavelength_in;
   }
 
   
-  const blitz::Array<double, 1>& ts_deltau_vert_input() const {
+  const blitz::Array<double, 1>& ts_deltau_vert_input() const override {
     return ts_deltau_vert_input_;
   }
 
-  void ts_deltau_vert_input(const blitz::Array<double, 1>& ts_deltau_vert_input_in) {
+  void ts_deltau_vert_input(const blitz::Array<double, 1>& ts_deltau_vert_input_in) override {
     ts_deltau_vert_input_ = ts_deltau_vert_input_in;
   }
 
@@ -8972,29 +8972,29 @@ public:
   }
 
   
-  const double& ts_lambertian_albedo() const {
+  const double& ts_lambertian_albedo() const override {
     return *transfer_struct_c.ts_lambertian_albedo_;
   }
 
-  void ts_lambertian_albedo(const double& ts_lambertian_albedo_in) {
+  void ts_lambertian_albedo(const double& ts_lambertian_albedo_in) override {
     *transfer_struct_c.ts_lambertian_albedo_ = ts_lambertian_albedo_in;
   }
 
   
-  const double& ts_surface_bb_input() const {
+  const double& ts_surface_bb_input() const override {
     return *transfer_struct_c.ts_surface_bb_input_;
   }
 
-  void ts_surface_bb_input(const double& ts_surface_bb_input_in) {
+  void ts_surface_bb_input(const double& ts_surface_bb_input_in) override {
     *transfer_struct_c.ts_surface_bb_input_ = ts_surface_bb_input_in;
   }
 
   
-  const blitz::Array<double, 1>& ts_thermal_bb_input() const {
+  const blitz::Array<double, 1>& ts_thermal_bb_input() const override {
     return ts_thermal_bb_input_;
   }
 
-  void ts_thermal_bb_input(const blitz::Array<double, 1>& ts_thermal_bb_input_in) {
+  void ts_thermal_bb_input(const blitz::Array<double, 1>& ts_thermal_bb_input_in) override {
     ts_thermal_bb_input_ = ts_thermal_bb_input_in;
   }
 
@@ -9002,7 +9002,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Optical:" << std::endl
       << "    ts_atmos_wavelength: " << ts_atmos_wavelength()  << std::endl
       << "   ts_deltau_vert_input: " << std::endl << ts_deltau_vert_input()  << std::endl
@@ -9015,7 +9015,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_atmos_wavelength_",sizeof(*transfer_struct_c.ts_atmos_wavelength_),transfer_struct_c.ts_atmos_wavelength__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_deltau_vert_input_",sizeof(*transfer_struct_c.ts_deltau_vert_input_),transfer_struct_c.ts_deltau_vert_input__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_fmatrix_dn_",sizeof(*transfer_struct_c.ts_fmatrix_dn_),transfer_struct_c.ts_fmatrix_dn__f_byte_size);
@@ -9134,52 +9134,52 @@ public:
       vlidort_fixed_write_c_destroy(&fortran_type_c);
   }
 
-  bool ts_do_debug_write() const {
+  bool ts_do_debug_write() const override {
     return *transfer_struct_c.ts_do_debug_write_ != 0;
   }
 
-  void ts_do_debug_write(const bool& ts_do_debug_write_in) {
+  void ts_do_debug_write(const bool& ts_do_debug_write_in) override {
     *transfer_struct_c.ts_do_debug_write_ = ts_do_debug_write_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_write_fourier() const {
+  bool ts_do_write_fourier() const override {
     return *transfer_struct_c.ts_do_write_fourier_ != 0;
   }
 
-  void ts_do_write_fourier(const bool& ts_do_write_fourier_in) {
+  void ts_do_write_fourier(const bool& ts_do_write_fourier_in) override {
     *transfer_struct_c.ts_do_write_fourier_ = ts_do_write_fourier_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_write_input() const {
+  bool ts_do_write_input() const override {
     return *transfer_struct_c.ts_do_write_input_ != 0;
   }
 
-  void ts_do_write_input(const bool& ts_do_write_input_in) {
+  void ts_do_write_input(const bool& ts_do_write_input_in) override {
     *transfer_struct_c.ts_do_write_input_ = ts_do_write_input_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_write_results() const {
+  bool ts_do_write_results() const override {
     return *transfer_struct_c.ts_do_write_results_ != 0;
   }
 
-  void ts_do_write_results(const bool& ts_do_write_results_in) {
+  void ts_do_write_results(const bool& ts_do_write_results_in) override {
     *transfer_struct_c.ts_do_write_results_ = ts_do_write_results_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_write_scenario() const {
+  bool ts_do_write_scenario() const override {
     return *transfer_struct_c.ts_do_write_scenario_ != 0;
   }
 
-  void ts_do_write_scenario(const bool& ts_do_write_scenario_in) {
+  void ts_do_write_scenario(const bool& ts_do_write_scenario_in) override {
     *transfer_struct_c.ts_do_write_scenario_ = ts_do_write_scenario_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  std::string ts_fourier_write_filename() const {
+  std::string ts_fourier_write_filename() const override {
     std::string ts_fourier_write_filename_ret;
     blitz::Array<char, 1> ts_fourier_write_filename_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_fourier_write_filename__f_len+1, blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_fourier_write_filename_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_fourier_write_filename__f_len, ts_fourier_write_filename_lcl.dataFirst());
@@ -9188,7 +9188,7 @@ public:
   }
 
   
-  std::string ts_input_write_filename() const {
+  std::string ts_input_write_filename() const override {
     std::string ts_input_write_filename_ret;
     blitz::Array<char, 1> ts_input_write_filename_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_input_write_filename__f_len+1, blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_input_write_filename_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_input_write_filename__f_len, ts_input_write_filename_lcl.dataFirst());
@@ -9197,7 +9197,7 @@ public:
   }
 
   
-  std::string ts_results_write_filename() const {
+  std::string ts_results_write_filename() const override {
     std::string ts_results_write_filename_ret;
     blitz::Array<char, 1> ts_results_write_filename_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_results_write_filename__f_len+1, blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_results_write_filename_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_results_write_filename__f_len, ts_results_write_filename_lcl.dataFirst());
@@ -9206,7 +9206,7 @@ public:
   }
 
   
-  std::string ts_scenario_write_filename() const {
+  std::string ts_scenario_write_filename() const override {
     std::string ts_scenario_write_filename_ret;
     blitz::Array<char, 1> ts_scenario_write_filename_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_scenario_write_filename__f_len+1, blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_scenario_write_filename_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_scenario_write_filename__f_len, ts_scenario_write_filename_lcl.dataFirst());
@@ -9218,7 +9218,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Write:" << std::endl
       << "         ts_do_debug_write: " << ts_do_debug_write()  << std::endl
       << "       ts_do_write_fourier: " << ts_do_write_fourier()  << std::endl
@@ -9232,7 +9232,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_do_debug_write_",sizeof(*transfer_struct_c.ts_do_debug_write_),transfer_struct_c.ts_do_debug_write__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_write_fourier_",sizeof(*transfer_struct_c.ts_do_write_fourier_),transfer_struct_c.ts_do_write_fourier__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_write_input_",sizeof(*transfer_struct_c.ts_do_write_input_),transfer_struct_c.ts_do_write_input__f_byte_size);
@@ -9320,11 +9320,11 @@ public:
     return *bool_;
   }
 
-  Spurr_Fixed_Boolean_Base& fixed_boolean_base() {
+  Spurr_Fixed_Boolean_Base& fixed_boolean_base() override {
     return *bool_;
   }
 
-  const Spurr_Fixed_Boolean_Base& fixed_boolean_base() const {
+  const Spurr_Fixed_Boolean_Base& fixed_boolean_base() const override {
     return *bool_;
   }
 
@@ -9343,11 +9343,11 @@ public:
     return *chapman_;
   }
 
-  Spurr_Fixed_Chapman_Base& fixed_chapman_base() {
+  Spurr_Fixed_Chapman_Base& fixed_chapman_base() override {
     return *chapman_;
   }
 
-  const Spurr_Fixed_Chapman_Base& fixed_chapman_base() const {
+  const Spurr_Fixed_Chapman_Base& fixed_chapman_base() const override {
     return *chapman_;
   }
 
@@ -9366,11 +9366,11 @@ public:
     return *cont_;
   }
 
-  Spurr_Fixed_Control_Base& fixed_control_base() {
+  Spurr_Fixed_Control_Base& fixed_control_base() override {
     return *cont_;
   }
 
-  const Spurr_Fixed_Control_Base& fixed_control_base() const {
+  const Spurr_Fixed_Control_Base& fixed_control_base() const override {
     return *cont_;
   }
 
@@ -9389,11 +9389,11 @@ public:
     return *optical_;
   }
 
-  Spurr_Fixed_Optical_Base& fixed_optical_base() {
+  Spurr_Fixed_Optical_Base& fixed_optical_base() override {
     return *optical_;
   }
 
-  const Spurr_Fixed_Optical_Base& fixed_optical_base() const {
+  const Spurr_Fixed_Optical_Base& fixed_optical_base() const override {
     return *optical_;
   }
 
@@ -9412,11 +9412,11 @@ public:
     return *sunrays_;
   }
 
-  Spurr_Fixed_Sunrays_Base& fixed_sunrays_base() {
+  Spurr_Fixed_Sunrays_Base& fixed_sunrays_base() override {
     return *sunrays_;
   }
 
-  const Spurr_Fixed_Sunrays_Base& fixed_sunrays_base() const {
+  const Spurr_Fixed_Sunrays_Base& fixed_sunrays_base() const override {
     return *sunrays_;
   }
 
@@ -9435,11 +9435,11 @@ public:
     return *userval_;
   }
 
-  Spurr_Fixed_Uservalues_Base& fixed_uservalues_base() {
+  Spurr_Fixed_Uservalues_Base& fixed_uservalues_base() override {
     return *userval_;
   }
 
-  const Spurr_Fixed_Uservalues_Base& fixed_uservalues_base() const {
+  const Spurr_Fixed_Uservalues_Base& fixed_uservalues_base() const override {
     return *userval_;
   }
 
@@ -9458,11 +9458,11 @@ public:
     return *write_;
   }
 
-  Spurr_Fixed_Write_Base& fixed_write_base() {
+  Spurr_Fixed_Write_Base& fixed_write_base() override {
     return *write_;
   }
 
-  const Spurr_Fixed_Write_Base& fixed_write_base() const {
+  const Spurr_Fixed_Write_Base& fixed_write_base() const override {
     return *write_;
   }
 
@@ -9476,7 +9476,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Fixed_Inputs:" << std::endl
       << "   bool: " << f_bool()  << std::endl
       << "chapman: " << chapman()  << std::endl
@@ -9488,7 +9488,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     
   }
 
@@ -9622,29 +9622,29 @@ public:
       vlidort_modified_boolean_c_destroy(&fortran_type_c);
   }
 
-  bool ts_do_additional_mvout() const {
+  bool ts_do_additional_mvout() const override {
     return *transfer_struct_c.ts_do_additional_mvout_ != 0;
   }
 
-  void ts_do_additional_mvout(const bool& ts_do_additional_mvout_in) {
+  void ts_do_additional_mvout(const bool& ts_do_additional_mvout_in) override {
     *transfer_struct_c.ts_do_additional_mvout_ = ts_do_additional_mvout_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_bvp_telescoping() const {
+  bool ts_do_bvp_telescoping() const override {
     return *transfer_struct_c.ts_do_bvp_telescoping_ != 0;
   }
 
-  void ts_do_bvp_telescoping(const bool& ts_do_bvp_telescoping_in) {
+  void ts_do_bvp_telescoping(const bool& ts_do_bvp_telescoping_in) override {
     *transfer_struct_c.ts_do_bvp_telescoping_ = ts_do_bvp_telescoping_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_chapman_function() const {
+  bool ts_do_chapman_function() const override {
     return *transfer_struct_c.ts_do_chapman_function_ != 0;
   }
 
-  void ts_do_chapman_function(const bool& ts_do_chapman_function_in) {
+  void ts_do_chapman_function(const bool& ts_do_chapman_function_in) override {
     *transfer_struct_c.ts_do_chapman_function_ = ts_do_chapman_function_in ? FORTRAN_TRUE_INT : 0;
   }
 
@@ -9658,137 +9658,137 @@ public:
   }
 
   
-  bool ts_do_deltam_scaling() const {
+  bool ts_do_deltam_scaling() const override {
     return *transfer_struct_c.ts_do_deltam_scaling_ != 0;
   }
 
-  void ts_do_deltam_scaling(const bool& ts_do_deltam_scaling_in) {
+  void ts_do_deltam_scaling(const bool& ts_do_deltam_scaling_in) override {
     *transfer_struct_c.ts_do_deltam_scaling_ = ts_do_deltam_scaling_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_double_convtest() const {
+  bool ts_do_double_convtest() const override {
     return *transfer_struct_c.ts_do_double_convtest_ != 0;
   }
 
-  void ts_do_double_convtest(const bool& ts_do_double_convtest_in) {
+  void ts_do_double_convtest(const bool& ts_do_double_convtest_in) override {
     *transfer_struct_c.ts_do_double_convtest_ = ts_do_double_convtest_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_doublet_geometry() const {
+  bool ts_do_doublet_geometry() const override {
     return *transfer_struct_c.ts_do_doublet_geometry_ != 0;
   }
 
-  void ts_do_doublet_geometry(const bool& ts_do_doublet_geometry_in) {
+  void ts_do_doublet_geometry(const bool& ts_do_doublet_geometry_in) override {
     *transfer_struct_c.ts_do_doublet_geometry_ = ts_do_doublet_geometry_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_external_wleave() const {
+  bool ts_do_external_wleave() const override {
     return *transfer_struct_c.ts_do_external_wleave_ != 0;
   }
 
-  void ts_do_external_wleave(const bool& ts_do_external_wleave_in) {
+  void ts_do_external_wleave(const bool& ts_do_external_wleave_in) override {
     *transfer_struct_c.ts_do_external_wleave_ = ts_do_external_wleave_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_focorr() const {
+  bool ts_do_focorr() const override {
     return *transfer_struct_c.ts_do_focorr_ != 0;
   }
 
-  void ts_do_focorr(const bool& ts_do_focorr_in) {
+  void ts_do_focorr(const bool& ts_do_focorr_in) override {
     *transfer_struct_c.ts_do_focorr_ = ts_do_focorr_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_focorr_external() const {
+  bool ts_do_focorr_external() const override {
     return *transfer_struct_c.ts_do_focorr_external_ != 0;
   }
 
-  void ts_do_focorr_external(const bool& ts_do_focorr_external_in) {
+  void ts_do_focorr_external(const bool& ts_do_focorr_external_in) override {
     *transfer_struct_c.ts_do_focorr_external_ = ts_do_focorr_external_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_focorr_nadir() const {
+  bool ts_do_focorr_nadir() const override {
     return *transfer_struct_c.ts_do_focorr_nadir_ != 0;
   }
 
-  void ts_do_focorr_nadir(const bool& ts_do_focorr_nadir_in) {
+  void ts_do_focorr_nadir(const bool& ts_do_focorr_nadir_in) override {
     *transfer_struct_c.ts_do_focorr_nadir_ = ts_do_focorr_nadir_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_focorr_outgoing() const {
+  bool ts_do_focorr_outgoing() const override {
     return *transfer_struct_c.ts_do_focorr_outgoing_ != 0;
   }
 
-  void ts_do_focorr_outgoing(const bool& ts_do_focorr_outgoing_in) {
+  void ts_do_focorr_outgoing(const bool& ts_do_focorr_outgoing_in) override {
     *transfer_struct_c.ts_do_focorr_outgoing_ = ts_do_focorr_outgoing_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_mvout_only() const {
+  bool ts_do_mvout_only() const override {
     return *transfer_struct_c.ts_do_mvout_only_ != 0;
   }
 
-  void ts_do_mvout_only(const bool& ts_do_mvout_only_in) {
+  void ts_do_mvout_only(const bool& ts_do_mvout_only_in) override {
     *transfer_struct_c.ts_do_mvout_only_ = ts_do_mvout_only_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_observation_geometry() const {
+  bool ts_do_observation_geometry() const override {
     return *transfer_struct_c.ts_do_observation_geometry_ != 0;
   }
 
-  void ts_do_observation_geometry(const bool& ts_do_observation_geometry_in) {
+  void ts_do_observation_geometry(const bool& ts_do_observation_geometry_in) override {
     *transfer_struct_c.ts_do_observation_geometry_ = ts_do_observation_geometry_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_rayleigh_only() const {
+  bool ts_do_rayleigh_only() const override {
     return *transfer_struct_c.ts_do_rayleigh_only_ != 0;
   }
 
-  void ts_do_rayleigh_only(const bool& ts_do_rayleigh_only_in) {
+  void ts_do_rayleigh_only(const bool& ts_do_rayleigh_only_in) override {
     *transfer_struct_c.ts_do_rayleigh_only_ = ts_do_rayleigh_only_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_refractive_geometry() const {
+  bool ts_do_refractive_geometry() const override {
     return *transfer_struct_c.ts_do_refractive_geometry_ != 0;
   }
 
-  void ts_do_refractive_geometry(const bool& ts_do_refractive_geometry_in) {
+  void ts_do_refractive_geometry(const bool& ts_do_refractive_geometry_in) override {
     *transfer_struct_c.ts_do_refractive_geometry_ = ts_do_refractive_geometry_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_solar_sources() const {
+  bool ts_do_solar_sources() const override {
     return *transfer_struct_c.ts_do_solar_sources_ != 0;
   }
 
-  void ts_do_solar_sources(const bool& ts_do_solar_sources_in) {
+  void ts_do_solar_sources(const bool& ts_do_solar_sources_in) override {
     *transfer_struct_c.ts_do_solar_sources_ = ts_do_solar_sources_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_solution_saving() const {
+  bool ts_do_solution_saving() const override {
     return *transfer_struct_c.ts_do_solution_saving_ != 0;
   }
 
-  void ts_do_solution_saving(const bool& ts_do_solution_saving_in) {
+  void ts_do_solution_saving(const bool& ts_do_solution_saving_in) override {
     *transfer_struct_c.ts_do_solution_saving_ = ts_do_solution_saving_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_sscorr_truncation() const {
+  bool ts_do_sscorr_truncation() const override {
     return *transfer_struct_c.ts_do_sscorr_truncation_ != 0;
   }
 
-  void ts_do_sscorr_truncation(const bool& ts_do_sscorr_truncation_in) {
+  void ts_do_sscorr_truncation(const bool& ts_do_sscorr_truncation_in) override {
     *transfer_struct_c.ts_do_sscorr_truncation_ = ts_do_sscorr_truncation_in ? FORTRAN_TRUE_INT : 0;
   }
 
@@ -9802,20 +9802,20 @@ public:
   }
 
   
-  bool ts_do_thermal_transonly() const {
+  bool ts_do_thermal_transonly() const override {
     return *transfer_struct_c.ts_do_thermal_transonly_ != 0;
   }
 
-  void ts_do_thermal_transonly(const bool& ts_do_thermal_transonly_in) {
+  void ts_do_thermal_transonly(const bool& ts_do_thermal_transonly_in) override {
     *transfer_struct_c.ts_do_thermal_transonly_ = ts_do_thermal_transonly_in ? FORTRAN_TRUE_INT : 0;
   }
 
   
-  bool ts_do_user_streams() const {
+  bool ts_do_user_streams() const override {
     return *transfer_struct_c.ts_do_user_vzangles_ != 0;
   }
 
-  void ts_do_user_streams(const bool& ts_do_user_vzangles_in) {
+  void ts_do_user_streams(const bool& ts_do_user_vzangles_in) override {
     *transfer_struct_c.ts_do_user_vzangles_ = ts_do_user_vzangles_in ? FORTRAN_TRUE_INT : 0;
   }
 
@@ -9823,7 +9823,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Modified_Boolean:" << std::endl
       << "    ts_do_additional_mvout: " << ts_do_additional_mvout()  << std::endl
       << "     ts_do_bvp_telescoping: " << ts_do_bvp_telescoping()  << std::endl
@@ -9850,7 +9850,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_do_additional_mvout_",sizeof(*transfer_struct_c.ts_do_additional_mvout_),transfer_struct_c.ts_do_additional_mvout__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_bvp_telescoping_",sizeof(*transfer_struct_c.ts_do_bvp_telescoping_),transfer_struct_c.ts_do_bvp_telescoping__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_chapman_function_",sizeof(*transfer_struct_c.ts_do_chapman_function_),transfer_struct_c.ts_do_chapman_function__f_byte_size);
@@ -9929,11 +9929,11 @@ public:
       vlidort_modified_control_c_destroy(&fortran_type_c);
   }
 
-  const int& ts_nmoments_input() const {
+  const int& ts_nmoments_input() const override {
     return *transfer_struct_c.ts_ngreek_moments_input_;
   }
 
-  void ts_nmoments_input(const int& ts_ngreek_moments_input_in) {
+  void ts_nmoments_input(const int& ts_ngreek_moments_input_in) override {
     *transfer_struct_c.ts_ngreek_moments_input_ = ts_ngreek_moments_input_in;
   }
 
@@ -9941,13 +9941,13 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Modified_Control:" << std::endl
       << "ts_ngreek_moments_input: " << ts_nmoments_input()  << std::endl;
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_ngreek_moments_input_",sizeof(*transfer_struct_c.ts_ngreek_moments_input_),transfer_struct_c.ts_ngreek_moments_input__f_byte_size);
     
   }
@@ -10009,20 +10009,20 @@ public:
       vlidort_modified_sunrays_c_destroy(&fortran_type_c);
   }
 
-  const int& ts_nbeams() const {
+  const int& ts_nbeams() const override {
     return *transfer_struct_c.ts_n_szangles_;
   }
 
-  void ts_nbeams(const int& ts_n_szangles_in) {
+  void ts_nbeams(const int& ts_n_szangles_in) override {
     *transfer_struct_c.ts_n_szangles_ = ts_n_szangles_in;
   }
 
   
-  const blitz::Array<double, 1>& ts_beam_szas() const {
+  const blitz::Array<double, 1>& ts_beam_szas() const override {
     return ts_szangles_;
   }
 
-  void ts_beam_szas(const blitz::Array<double, 1>& ts_szangles_in) {
+  void ts_beam_szas(const blitz::Array<double, 1>& ts_szangles_in) override {
     ts_szangles_ = ts_szangles_in;
   }
 
@@ -10030,14 +10030,14 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Modified_Sunrays:" << std::endl
       << "ts_n_szangles: " << ts_nbeams()  << std::endl
       << "  ts_szangles: " << std::endl << ts_beam_szas()  << std::endl;
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_n_szangles_",sizeof(*transfer_struct_c.ts_n_szangles_),transfer_struct_c.ts_n_szangles__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_szangles_",sizeof(*transfer_struct_c.ts_szangles_),transfer_struct_c.ts_szangles__f_byte_size);
     
@@ -10132,92 +10132,92 @@ public:
       vlidort_modified_uservalues_c_destroy(&fortran_type_c);
   }
 
-  const double& ts_geometry_specheight() const {
+  const double& ts_geometry_specheight() const override {
     return *transfer_struct_c.ts_geometry_specheight_;
   }
 
-  void ts_geometry_specheight(const double& ts_geometry_specheight_in) {
+  void ts_geometry_specheight(const double& ts_geometry_specheight_in) override {
     *transfer_struct_c.ts_geometry_specheight_ = ts_geometry_specheight_in;
   }
 
   
-  const int& ts_n_user_doublets() const {
+  const int& ts_n_user_doublets() const override {
     return *transfer_struct_c.ts_n_user_doublets_;
   }
 
-  void ts_n_user_doublets(const int& ts_n_user_doublets_in) {
+  void ts_n_user_doublets(const int& ts_n_user_doublets_in) override {
     *transfer_struct_c.ts_n_user_doublets_ = ts_n_user_doublets_in;
   }
 
   
-  const int& ts_n_user_obsgeoms() const {
+  const int& ts_n_user_obsgeoms() const override {
     return *transfer_struct_c.ts_n_user_obsgeoms_;
   }
 
-  void ts_n_user_obsgeoms(const int& ts_n_user_obsgeoms_in) {
+  void ts_n_user_obsgeoms(const int& ts_n_user_obsgeoms_in) override {
     *transfer_struct_c.ts_n_user_obsgeoms_ = ts_n_user_obsgeoms_in;
   }
 
   
-  const int& ts_n_user_relazms() const {
+  const int& ts_n_user_relazms() const override {
     return *transfer_struct_c.ts_n_user_relazms_;
   }
 
-  void ts_n_user_relazms(const int& ts_n_user_relazms_in) {
+  void ts_n_user_relazms(const int& ts_n_user_relazms_in) override {
     *transfer_struct_c.ts_n_user_relazms_ = ts_n_user_relazms_in;
   }
 
   
-  const int& ts_n_user_streams() const {
+  const int& ts_n_user_streams() const override {
     return *transfer_struct_c.ts_n_user_vzangles_;
   }
 
-  void ts_n_user_streams(const int& ts_n_user_vzangles_in) {
+  void ts_n_user_streams(const int& ts_n_user_vzangles_in) override {
     *transfer_struct_c.ts_n_user_vzangles_ = ts_n_user_vzangles_in;
   }
 
   
-  const blitz::Array<double, 2>& ts_user_doublets() const {
+  const blitz::Array<double, 2>& ts_user_doublets() const override {
     return ts_user_doublets_;
   }
 
-  void ts_user_doublets(const blitz::Array<double, 2>& ts_user_doublets_in) {
+  void ts_user_doublets(const blitz::Array<double, 2>& ts_user_doublets_in) override {
     ts_user_doublets_ = ts_user_doublets_in;
   }
 
   
-  const blitz::Array<double, 1>& ts_user_levels() const {
+  const blitz::Array<double, 1>& ts_user_levels() const override {
     return ts_user_levels_;
   }
 
-  void ts_user_levels(const blitz::Array<double, 1>& ts_user_levels_in) {
+  void ts_user_levels(const blitz::Array<double, 1>& ts_user_levels_in) override {
     ts_user_levels_ = ts_user_levels_in;
   }
 
   
-  const blitz::Array<double, 2>& ts_user_obsgeoms_input() const {
+  const blitz::Array<double, 2>& ts_user_obsgeoms_input() const override {
     return ts_user_obsgeoms_input_;
   }
 
-  void ts_user_obsgeoms_input(const blitz::Array<double, 2>& ts_user_obsgeoms_input_in) {
+  void ts_user_obsgeoms_input(const blitz::Array<double, 2>& ts_user_obsgeoms_input_in) override {
     ts_user_obsgeoms_input_ = ts_user_obsgeoms_input_in;
   }
 
   
-  const blitz::Array<double, 1>& ts_user_relazms() const {
+  const blitz::Array<double, 1>& ts_user_relazms() const override {
     return ts_user_relazms_;
   }
 
-  void ts_user_relazms(const blitz::Array<double, 1>& ts_user_relazms_in) {
+  void ts_user_relazms(const blitz::Array<double, 1>& ts_user_relazms_in) override {
     ts_user_relazms_ = ts_user_relazms_in;
   }
 
   
-  const blitz::Array<double, 1>& ts_user_angles_input() const {
+  const blitz::Array<double, 1>& ts_user_angles_input() const override {
     return ts_user_vzangles_input_;
   }
 
-  void ts_user_angles_input(const blitz::Array<double, 1>& ts_user_vzangles_input_in) {
+  void ts_user_angles_input(const blitz::Array<double, 1>& ts_user_vzangles_input_in) override {
     ts_user_vzangles_input_ = ts_user_vzangles_input_in;
   }
 
@@ -10225,7 +10225,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Modified_Uservalues:" << std::endl
       << "ts_geometry_specheight: " << ts_geometry_specheight()  << std::endl
       << "    ts_n_user_doublets: " << ts_n_user_doublets()  << std::endl
@@ -10240,7 +10240,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_geometry_specheight_",sizeof(*transfer_struct_c.ts_geometry_specheight_),transfer_struct_c.ts_geometry_specheight__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_user_doublets_",sizeof(*transfer_struct_c.ts_n_user_doublets_),transfer_struct_c.ts_n_user_doublets__f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_user_obsgeoms_",sizeof(*transfer_struct_c.ts_n_user_obsgeoms_),transfer_struct_c.ts_n_user_obsgeoms__f_byte_size);
@@ -10329,11 +10329,11 @@ public:
       vlidort_modified_chapman_c_destroy(&fortran_type_c);
   }
 
-  const double& ts_earth_radius() const {
+  const double& ts_earth_radius() const override {
     return *transfer_struct_c.ts_earth_radius_;
   }
 
-  void ts_earth_radius(const double& ts_earth_radius_in) {
+  void ts_earth_radius(const double& ts_earth_radius_in) override {
     *transfer_struct_c.ts_earth_radius_ = ts_earth_radius_in;
   }
 
@@ -10341,13 +10341,13 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Modified_Chapman:" << std::endl
       << "ts_earth_radius: " << ts_earth_radius()  << std::endl;
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_earth_radius_",sizeof(*transfer_struct_c.ts_earth_radius_),transfer_struct_c.ts_earth_radius__f_byte_size);
     
   }
@@ -10406,11 +10406,11 @@ public:
       vlidort_modified_optical_c_destroy(&fortran_type_c);
   }
 
-  const blitz::Array<double, 1>& ts_omega_total_input() const {
+  const blitz::Array<double, 1>& ts_omega_total_input() const override {
     return ts_omega_total_input_;
   }
 
-  void ts_omega_total_input(const blitz::Array<double, 1>& ts_omega_total_input_in) {
+  void ts_omega_total_input(const blitz::Array<double, 1>& ts_omega_total_input_in) override {
     ts_omega_total_input_ = ts_omega_total_input_in;
   }
 
@@ -10418,13 +10418,13 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Modified_Optical:" << std::endl
       << "ts_omega_total_input: " << std::endl << ts_omega_total_input()  << std::endl;
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     BYTE_SIZE_ERROR_CHECK("ts_omega_total_input_",sizeof(*transfer_struct_c.ts_omega_total_input_),transfer_struct_c.ts_omega_total_input__f_byte_size);
     
   }
@@ -10509,11 +10509,11 @@ public:
     return *mbool_;
   }
 
-  Spurr_Modified_Boolean_Base& modified_boolean_base() {
+  Spurr_Modified_Boolean_Base& modified_boolean_base() override {
     return *mbool_;
   }
 
-  const Spurr_Modified_Boolean_Base& modified_boolean_base() const {
+  const Spurr_Modified_Boolean_Base& modified_boolean_base() const override {
     return *mbool_;
   }
 
@@ -10532,11 +10532,11 @@ public:
     return *mchapman_;
   }
 
-  Spurr_Modified_Chapman_Base& modified_chapman_base() {
+  Spurr_Modified_Chapman_Base& modified_chapman_base() override {
     return *mchapman_;
   }
 
-  const Spurr_Modified_Chapman_Base& modified_chapman_base() const {
+  const Spurr_Modified_Chapman_Base& modified_chapman_base() const override {
     return *mchapman_;
   }
 
@@ -10555,11 +10555,11 @@ public:
     return *mcont_;
   }
 
-  Spurr_Modified_Control_Base& modified_control_base() {
+  Spurr_Modified_Control_Base& modified_control_base() override {
     return *mcont_;
   }
 
-  const Spurr_Modified_Control_Base& modified_control_base() const {
+  const Spurr_Modified_Control_Base& modified_control_base() const override {
     return *mcont_;
   }
 
@@ -10578,11 +10578,11 @@ public:
     return *moptical_;
   }
 
-  Spurr_Modified_Optical_Base& modified_optical_base() {
+  Spurr_Modified_Optical_Base& modified_optical_base() override {
     return *moptical_;
   }
 
-  const Spurr_Modified_Optical_Base& modified_optical_base() const {
+  const Spurr_Modified_Optical_Base& modified_optical_base() const override {
     return *moptical_;
   }
 
@@ -10601,11 +10601,11 @@ public:
     return *msunrays_;
   }
 
-  Spurr_Modified_Sunrays_Base& modified_sunrays_base() {
+  Spurr_Modified_Sunrays_Base& modified_sunrays_base() override {
     return *msunrays_;
   }
 
-  const Spurr_Modified_Sunrays_Base& modified_sunrays_base() const {
+  const Spurr_Modified_Sunrays_Base& modified_sunrays_base() const override {
     return *msunrays_;
   }
 
@@ -10624,11 +10624,11 @@ public:
     return *muserval_;
   }
 
-  Spurr_Modified_Uservalues_Base& modified_uservalues_base() {
+  Spurr_Modified_Uservalues_Base& modified_uservalues_base() override {
     return *muserval_;
   }
 
-  const Spurr_Modified_Uservalues_Base& modified_uservalues_base() const {
+  const Spurr_Modified_Uservalues_Base& modified_uservalues_base() const override {
     return *muserval_;
   }
 
@@ -10642,7 +10642,7 @@ public:
   
 
   
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Modified_Inputs:" << std::endl
       << "   mbool: " << mbool()  << std::endl
       << "mchapman: " << mchapman()  << std::endl
@@ -10653,7 +10653,7 @@ public:
 
   }
 
-  void check_byte_sizes() {
+  void check_byte_sizes() override {
     
   }
 

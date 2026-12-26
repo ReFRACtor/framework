@@ -25,11 +25,11 @@ void SubStateVectorProxy::initialize(const std::vector<boost::shared_ptr<SubStat
 {
     proxied_observers = Proxied;
 
-    int plen = 0;
+    int total_len = 0;
     BOOST_FOREACH(boost::shared_ptr<SubStateVectorObserver> curr_obs, proxied_observers) {
-        plen += curr_obs->sub_vector_size();
+        total_len += curr_obs->sub_vector_size();
     }
-    state_vector_observer_initialize(plen);
+    state_vector_observer_initialize(total_len);
 }
 
 //-----------------------------------------------------------------------

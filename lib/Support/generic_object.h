@@ -28,7 +28,10 @@ class GenericObject {
 public:
   // Have a virtual member function, which forces RTTI information to
   // be available.
-  virtual ~GenericObject() {}
+  GenericObject() = default;
+  virtual ~GenericObject() = default;
+  GenericObject(const GenericObject&) = default;
+  GenericObject& operator=(const GenericObject&) = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

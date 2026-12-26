@@ -84,28 +84,28 @@ public:
     /// 5. Extract only those values from the inverse FFT that correspond 
     ///    to the destination grid.
     //-----------------------------------------------------------------------
-    virtual blitz::Array<double, 1> apply_ils(const blitz::Array<double, 1>& high_resolution_wave_number,
+    blitz::Array<double, 1> apply_ils(const blitz::Array<double, 1>& high_resolution_wave_number,
                                               const blitz::Array<double, 1>& high_resolution_radiance,
-                                              const std::vector<int>& pixel_list) const;
+                                              const std::vector<int>& pixel_list) const override;
 
     //-----------------------------------------------------------------------
     /// Apply the ILS using offline computed FFT transformed singular
     /// value decomposition factors but also apply to jacobians as well as
     /// radiance values.
     //-----------------------------------------------------------------------
-    virtual ArrayAd<double, 1> apply_ils(const blitz::Array<double, 1>& high_resolution_wave_number,
+    ArrayAd<double, 1> apply_ils(const blitz::Array<double, 1>& high_resolution_wave_number,
                                          const ArrayAd<double, 1>& high_resolution_radiance,
-                                         const std::vector<int>& pixel_list) const;
+                                         const std::vector<int>& pixel_list) const override;
   
-    virtual void print(std::ostream& os) const;
+    void print(std::ostream& os) const override;
   
     virtual std::string band_name() const 
     { return band_name_; }
   
-    virtual SpectralDomain pixel_grid() const
+    SpectralDomain pixel_grid() const override
     { return sample_grid->pixel_grid(); }
   
-    virtual DoubleWithUnit high_res_extension() const
+    DoubleWithUnit high_res_extension() const override
     {return high_res_extension_;}
   
   

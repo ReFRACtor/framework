@@ -25,14 +25,14 @@ public:
   /// The number of spectral channels associated with forward model.
   //-----------------------------------------------------------------------
 
-  virtual int num_channels() const = 0;
+  int num_channels() const override = 0;
 
   //-----------------------------------------------------------------------
   /// Spectral domain for the given spectral band. Note that this may be
   /// empty.
   //-----------------------------------------------------------------------
 
-  virtual SpectralDomain spectral_domain(int sensor_index) const = 0;
+  SpectralDomain spectral_domain(int sensor_index) const override = 0;
 
   //-----------------------------------------------------------------------
   /// Spectrum for the given spectral band. Note that this may be empty.
@@ -43,9 +43,9 @@ public:
   /// \return The set of radiances, possibly empty.
   //-----------------------------------------------------------------------
 
-  virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false) const = 0;
+  Spectrum radiance(int sensor_index, bool skip_jacobian = false) const override = 0;
 
-  virtual void print(std::ostream& Os) const { Os << "ForwardModel"; }
+  void print(std::ostream& Os) const override { Os << "ForwardModel"; }
 
 //-----------------------------------------------------------------------
 /// We have some fairly nested object hierarchies. It can be useful to

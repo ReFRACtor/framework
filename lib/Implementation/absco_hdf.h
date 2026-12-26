@@ -36,34 +36,34 @@ public:
 		 const std::vector<double>& Table_scale,
 		 int Cache_nline = 5000);
   virtual ~AbscoHdf() {}
-  virtual int number_broadener() const
+  int number_broadener() const override
   {
     return (int) bname.size();
   }
-  virtual std::string broadener_name(int Broadener_index) const
+  std::string broadener_name(int Broadener_index) const override
   {
     range_check(Broadener_index, 0, number_broadener());
     return bname[Broadener_index];
   }
-  virtual blitz::Array<double, 1> broadener_vmr_grid(int Broadener_index) const
+  blitz::Array<double, 1> broadener_vmr_grid(int Broadener_index) const override
   {
     range_check(Broadener_index, 0, number_broadener());
     return bvmr[Broadener_index];
   }
   virtual const std::pair<double*, double*> wn_extent(double Wn_in) const;
   virtual void wn_extent(double Wn_in, double& X, double& Y) const;
-  virtual double table_scale(double wn) const;
-  virtual blitz::Array<double, 1> pressure_grid() const {return pgrid;}
-  virtual blitz::Array<double, 2> temperature_grid() const {return tgrid;}
+  double table_scale(double wn) const override;
+  blitz::Array<double, 1> pressure_grid() const override {return pgrid;}
+  blitz::Array<double, 2> temperature_grid() const override {return tgrid;}
   blitz::Array<double, 1> wavenumber_grid() const { return wngrid; }
-  virtual bool have_data(double wn) const;
+  bool have_data(double wn) const override;
   int wn_index(double Wn_in) const;
-  virtual bool is_float() const { return is_float_;}
+  bool is_float() const override { return is_float_;}
   virtual std::string file_name() const { return hfile->file_name(); } 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
-  virtual blitz::Array<double, 3> read_double(double wn) const;
-  virtual blitz::Array<float, 3> read_float(double wn) const;
+  blitz::Array<double, 3> read_double(double wn) const override;
+  blitz::Array<float, 3> read_float(double wn) const override;
 private:
   void load_file();
   bool is_float_;

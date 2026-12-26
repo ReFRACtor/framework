@@ -28,21 +28,21 @@ public:
 		       const boost::shared_ptr<Pressure>& Press,
 		       const boost::shared_ptr<RelativeHumidity>& Rh);
   virtual ~AerosolPropertyRhHdf() {}
-  virtual ArrayAd<double, 1> extinction_coefficient_each_layer(double wn) 
-    const;
+  ArrayAd<double, 1> extinction_coefficient_each_layer(double wn) 
+    const override;
   virtual ArrayAd<double, 1> extinction_coefficient_each_layer_not_used(double wn) 
     const;
-  virtual ArrayAd<double, 1> scattering_coefficient_each_layer(double wn)
-    const;
+  ArrayAd<double, 1> scattering_coefficient_each_layer(double wn)
+    const override;
   virtual ArrayAd<double, 1> scattering_coefficient_each_layer_not_used(double wn)
     const;
-  virtual ArrayAd<double, 3> 
+  ArrayAd<double, 3> 
   phase_function_moment_each_layer(double wn, int nmom = -1, 
-				   int nscatt = -1) const;
+				   int nscatt = -1) const override;
   ArrayAd<double, 3> 
   phase_function_moment_each_layer_not_used(double wn, int nmom = -1, 
 					    int nscatt = -1) const;
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 private:
   boost::shared_ptr<Pressure> press;
   boost::shared_ptr<RelativeHumidity> rh;

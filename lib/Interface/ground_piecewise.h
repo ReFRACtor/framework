@@ -23,16 +23,16 @@ public:
 
   virtual const ArrayWithUnit<double, 1>& spectral_points() const;
 
-  virtual ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const;
+  ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const override;
 
   virtual const AutoDerivative<double> value_at_point(const DoubleWithUnit wave_point) const;
 
-  virtual void update_sub_state_hook();
+  void update_sub_state_hook() override;
 
-  virtual std::string sub_state_identifier() const = 0;
-  virtual std::string state_vector_name_i(int i) const = 0;
+  std::string sub_state_identifier() const override = 0;
+  std::string state_vector_name_i(int i) const override = 0;
 
-  virtual void print(std::ostream& Os) const {Os << "GroundPiecewise";}
+  void print(std::ostream& Os) const override {Os << "GroundPiecewise";}
   GroundPiecewise(const GroundPiecewise& V) = default;
 protected:
   ArrayWithUnit<double, 1> spectral_points_;

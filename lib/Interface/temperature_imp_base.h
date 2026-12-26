@@ -11,7 +11,7 @@ class TemperatureImpBaseCache : public CalculationCache<TemperatureImpBase> {
 public:
   TemperatureImpBaseCache() {}
   virtual ~TemperatureImpBaseCache() {}
-  virtual void fill_cache(const TemperatureImpBase& T);
+  void fill_cache(const TemperatureImpBase& T) override;
   
 //-----------------------------------------------------------------------
 /// The cached temperature grid. This should be filled in by derived classes
@@ -37,16 +37,16 @@ private:
 class TemperatureImpBase: virtual public SubStateVectorArray<Temperature> {
 public:
   virtual ~TemperatureImpBase() {}
-  virtual AutoDerivativeWithUnit<double> 
-  temperature(const AutoDerivativeWithUnit<double>& Press) const
+  AutoDerivativeWithUnit<double> 
+  temperature(const AutoDerivativeWithUnit<double>& Press) const override
   { cache.fill_cache_if_needed(*this);
     return AutoDerivativeWithUnit<double>(cache.tgrid(Press.convert(units::Pa).value),
                                           units::K); 
   }
   
-  virtual void update_sub_state_hook() 
+  void update_sub_state_hook() override 
   { cache.invalidate_cache(); }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   { Os << "TemperatureImpBase"; }
 protected:
   friend TemperatureImpBaseCache;

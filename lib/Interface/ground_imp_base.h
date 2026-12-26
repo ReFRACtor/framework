@@ -16,10 +16,10 @@ namespace FullPhysics {
 class GroundImpBase: virtual public SubStateVectorArray<Ground> {
 public:
   virtual ~GroundImpBase() {}
-  virtual void update_sub_state_hook() 
+  void update_sub_state_hook() override 
   { // Nothing to do
   }
-  virtual void print(std::ostream& Os) const { Os << "GroundImpBase"; }
+  void print(std::ostream& Os) const override { Os << "GroundImpBase"; }
   GroundImpBase(const GroundImpBase& V) = default;
 protected:
 //-----------------------------------------------------------------------

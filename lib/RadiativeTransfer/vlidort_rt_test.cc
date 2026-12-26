@@ -237,9 +237,9 @@ BOOST_AUTO_TEST_CASE(call_geometry)
     bool is_a = (k == 0 || k == 2);
     Array<double, 1>& v = is_a ? v_a : v_b;
     ArrayAd<double, 1>& j = is_a ? j_a : j_b;
-    double sza = is_a ? 45.0 : 30.0, zen = is_a ? 19.0 : 40.0, azm = is_a ? 82.5 : 150.0;
-    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza, zen, azm) == v));
-    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, sza, zen, azm));
+    double sza_k = is_a ? 45.0 : 30.0, zen_k = is_a ? 19.0 : 40.0, azm_k = is_a ? 82.5 : 150.0;
+    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza_k, zen_k, azm_k) == v));
+    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, sza_k, zen_k, azm_k));
     BOOST_CHECK(all(jc.value() == j.value()));
     BOOST_CHECK(all(jc.jacobian() == j.jacobian()));
   }
@@ -302,11 +302,11 @@ BOOST_AUTO_TEST_CASE(single_view_multi_view_jacobians)
   // geometries run in the multiview build (vlidort_rt_multi_view).
   FeDisableException disable_fp;
   boost::shared_ptr<VlidortRt> rt = multi_view_rt(*this, 1, false, 45.0, 19.0, 82.5);
-  Array<double, 1> sza(1), zen(1), azm(1);
-  sza = 45.0; zen = 19.0; azm = 82.5;
+  Array<double, 1> sza_v(1), zen_v(1), azm_v(1);
+  sza_v = 45.0; zen_v = 19.0; azm_v = 82.5;
   // The A band, inside the reduced and the full ABSCO tables
   double wn = 13145.0;
-  ArrayAd<double, 2> j(rt->stokes_and_jacobian_multi_view_single_wn(wn, 0, sza, zen, azm));
+  ArrayAd<double, 2> j(rt->stokes_and_jacobian_multi_view_single_wn(wn, 0, sza_v, zen_v, azm_v));
   BOOST_CHECK_EQUAL(j.rows(), 1);
   // Same as the call with the geometry of the constructor
   ArrayAd<double, 1> j1(rt->stokes_and_jacobian_single_wn(wn, 0));

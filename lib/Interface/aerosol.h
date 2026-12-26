@@ -30,9 +30,9 @@ public:
   // logging
   static AccumulatedTimer timer;
 
-  virtual void add_observer(Observer<Aerosol>& Obs) 
+  void add_observer(Observer<Aerosol>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<Aerosol>& Obs)
+  void remove_observer(Observer<Aerosol>& Obs) override
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------

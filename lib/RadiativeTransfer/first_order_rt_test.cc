@@ -37,7 +37,7 @@ void compare_lidort_fo(boost::shared_ptr<RtAtmosphere>& atmosphere,
   auto lidort_interface = lidort_rt->rt_driver()->lidort_interface();
 
   // Configured delta-m scaling flag to match
-  auto mbool = lidort_interface->lidort_modin().mbool();
+  auto& mbool = lidort_interface->lidort_modin().mbool();
   mbool.ts_do_deltam_scaling(do_deltam_scaling);
 
   // Configure sphericity and phase function affecting options
@@ -61,7 +61,7 @@ void compare_lidort_fo(boost::shared_ptr<RtAtmosphere>& atmosphere,
 
   // Set up LIDORT to only perform single scattering calculations
   // Do this after sphericity mode since plane-parallel in LIDORT turns off do_focorr
-  auto fbool = lidort_interface->lidort_fixin().f_bool();
+  auto& fbool = lidort_interface->lidort_fixin().f_bool();
   fbool.ts_do_fullrad_mode(false);
   mbool.ts_do_focorr(true);
   mbool.ts_do_no_azimuth(false);

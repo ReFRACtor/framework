@@ -21,53 +21,53 @@ public:
 		 const std::string& observation_id);
   virtual ~ExampleLevel1b() {}
 
-  virtual int number_spectrometer() const;
-  virtual int number_sample(int i) const;
+  int number_spectrometer() const override;
+  int number_sample(int i) const override;
 
-  virtual DoubleWithUnit latitude(int i) const
+  DoubleWithUnit latitude(int i) const override
   { return read_scalar_with_unit(group_name + "/latitude", i, units::deg); }
 
-  virtual DoubleWithUnit longitude(int i) const
+  DoubleWithUnit longitude(int i) const override
   { return read_scalar_with_unit(group_name + "/longitude", i, units::deg); }
 
-  virtual DoubleWithUnit solar_zenith(int i) const
+  DoubleWithUnit solar_zenith(int i) const override
   { return read_scalar_with_unit(group_name + "/solar_zenith", i, units::deg); }
 
-  virtual DoubleWithUnit solar_azimuth(int i) const
+  DoubleWithUnit solar_azimuth(int i) const override
   { return read_scalar_with_unit(group_name + "/solar_azimuth", i,
 				 units::deg);
   }
 
-  virtual DoubleWithUnit altitude(int i) const
+  DoubleWithUnit altitude(int i) const override
   { return read_scalar_with_unit(group_name + "/altitude", i, units::deg); }
 
-  virtual DoubleWithUnit sounding_zenith(int i) const
+  DoubleWithUnit sounding_zenith(int i) const override
   { return read_scalar_with_unit(group_name + "/observation_zenith", i,
 				 units::deg); }
 
-  virtual DoubleWithUnit sounding_azimuth(int i) const
+  DoubleWithUnit sounding_azimuth(int i) const override
   { return read_scalar_with_unit(group_name + "/observation_azimuth", i,
 				 units::deg); }
 
-  virtual blitz::Array<double, 1> stokes_coefficient(int i) const
+  blitz::Array<double, 1> stokes_coefficient(int i) const override
   { return read_array(group_name + "/stokes_coefficient", i); }
 
-  virtual DoubleWithUnit relative_velocity(int i) const 
+  DoubleWithUnit relative_velocity(int i) const override 
   { return read_scalar_with_unit(group_name + "/relative_velocity", i,
 				 units::deg); }
 
-  virtual Time time(int i) const
+  Time time(int i) const override
   { return Time::time_pgs(read_scalar(group_name + "/time_tai93", i)); }
 
-  virtual ArrayWithUnit<double, 1> spectral_coefficient(int i) const
+  ArrayWithUnit<double, 1> spectral_coefficient(int i) const override
   { return read_array_with_unit(group_name + "/spectral_coefficient", i,
 				units::micron); }
 
-  virtual blitz::Array<double, 1> spectral_variable(int sensor_index) const;
+  blitz::Array<double, 1> spectral_variable(int sensor_index) const override;
 
-  virtual void print(std::ostream& Os) const { Os << "ExampleL1b"; };
+  void print(std::ostream& Os) const override { Os << "ExampleL1b"; };
 
-  virtual SpectralRange radiance(int Spec_index) const;
+  SpectralRange radiance(int Spec_index) const override;
 
   const boost::shared_ptr<HdfFile>& input() const { return input_;}
 

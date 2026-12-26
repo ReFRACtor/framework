@@ -27,12 +27,12 @@ public:
     tt = 220.0, 245.0, 265.0, 280.0, 290.0;
   }
   virtual ~TestMet() {}
-  virtual Array<double, 1> pressure_levels() const { return p; }
-  virtual Array<double, 1> specific_humidity() const { return sh; }
-  virtual Array<double, 1> temperature() const { return tt; }
-  virtual double surface_pressure() const { return 95000.0; }
-  virtual double windspeed_u() const { return 3.0; }
-  virtual double windspeed_v() const { return 4.0; }
+  Array<double, 1> pressure_levels() const override { return p; }
+  Array<double, 1> specific_humidity() const override { return sh; }
+  Array<double, 1> temperature() const override { return tt; }
+  double surface_pressure() const override { return 95000.0; }
+  double windspeed_u() const override { return 3.0; }
+  double windspeed_v() const override { return 4.0; }
   double pl(int i) const { return p(i); }
   double t(int i) const { return tt(i); }
   using Meteorology::specific_humidity;

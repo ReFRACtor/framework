@@ -23,15 +23,15 @@ public:
   virtual ~FdForwardModel() {}
   virtual boost::shared_ptr<StateVector> state_vector() const 
   { return statev; }
-  virtual void print(std::ostream& Os) const { Os << "FdForwardModel"; }
-  virtual Spectrum radiance(int Spec_index, bool Skip_jacobian = false) const;
-  virtual int num_channels() const 
+  void print(std::ostream& Os) const override { Os << "FdForwardModel"; }
+  Spectrum radiance(int Spec_index, bool Skip_jacobian = false) const override;
+  int num_channels() const override 
   {return real_fm->num_channels();}
-  virtual SpectralDomain spectral_domain(int Spec_index) const
+  SpectralDomain spectral_domain(int Spec_index) const override
   {return real_fm->spectral_domain(Spec_index);}
-  virtual void setup_grid() { real_fm->setup_grid(); }
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  void setup_grid() override { real_fm->setup_grid(); }
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     res.push_back(real_fm);
     res.push_back(statev);

@@ -13,11 +13,11 @@ public:
     : NLLSProblem()
   {}
   virtual ~PowellSingularNLLSProblem() {}
-  virtual int residual_size() const { return 4; }
-  virtual int expected_parameter_size() const { return 4; }
-  virtual blitz::Array<double, 1> residual();
-  virtual blitz::Array<double, 2> jacobian();
-  virtual void print(std::ostream& Os) const
+  int residual_size() const override { return 4; }
+  int expected_parameter_size() const override { return 4; }
+  blitz::Array<double, 1> residual() override;
+  blitz::Array<double, 2> jacobian() override;
+  void print(std::ostream& Os) const override
     { Os << "PowellSingularNLLSProblem"; }
 };
 }

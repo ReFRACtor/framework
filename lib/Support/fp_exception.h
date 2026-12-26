@@ -79,7 +79,7 @@ public:
 /// Description of what the error is.
 //-----------------------------------------------------------------------
 
-    virtual const char* what() const throw()
+    const char* what() const throw() override
     {
 
 //-----------------------------------------------------------------------

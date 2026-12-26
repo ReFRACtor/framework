@@ -21,23 +21,23 @@ public:
   TestRt() {}
   TestRt(const Array<double, 1>& C) : RadiativeTransferImpBase(C) {}
   virtual ~TestRt() {}
-  virtual int number_stokes() const { return 1; }
-  virtual int number_spectrometer() const { return 1; }
-  virtual boost::shared_ptr<Spectrum> reflectance_ptr(const SpectralDomain& D, int, bool) const
+  int number_stokes() const override { return 1; }
+  int number_spectrometer() const override { return 1; }
+  boost::shared_ptr<Spectrum> reflectance_ptr(const SpectralDomain& D, int, bool) const override
   {
     Array<double, 1> r(D.data().rows());
     r = coefficient().value()(0);
     return boost::make_shared<Spectrum>(D, SpectralRange(r, units::inv_sr));
   }
-  virtual Array<double, 2> stokes(const SpectralDomain& D, int) const
+  Array<double, 2> stokes(const SpectralDomain& D, int) const override
   {
     Array<double, 2> r(D.data().rows(), 1);
     r = coefficient().value()(0);
     return r;
   }
-  virtual ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& D, int) const
+  ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& D, int) const override
   { return ArrayAd<double, 2>(stokes(D, 0)); }
-  virtual std::string sub_state_identifier() const { return "test_rt"; }
+  std::string sub_state_identifier() const override { return "test_rt"; }
 };
 }
 

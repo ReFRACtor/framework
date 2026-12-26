@@ -8,20 +8,20 @@ using namespace blitz;
 class MaxAPosterioriTest : public MaxAPosteriori
 {
 public:
-  MaxAPosterioriTest(const Array<double, 1> msrmnt,
-                     const Array<double, 1> msrmnt_err_cov,
+  MaxAPosterioriTest(const Array<double, 1> Msrmnt,
+                     const Array<double, 1> Msrmnt_err_cov,
                      const Array<double, 1> a_priori_params,
                      const Array<double, 2> a_priori_cov,
                      const Array<double, 1> mdl,
                      const Array<double, 2> mdl_jac)
-    : ModelMeasure(msrmnt, msrmnt_err_cov), MaxAPosteriori(a_priori_params, a_priori_cov),
+    : ModelMeasure(Msrmnt, Msrmnt_err_cov), MaxAPosteriori(a_priori_params, a_priori_cov),
       Mdl(mdl.copy()), Mdl_jac(mdl_jac.copy())
   {}
 
   virtual ~MaxAPosterioriTest() {}
-  virtual void model_eval() {M.reference(Mdl);}
-  virtual void jacobian_eval() {K.reference(Mdl_jac);}
-  virtual int expected_parameter_size() const { return 3; }
+  void model_eval() override {M.reference(Mdl);}
+  void jacobian_eval() override {K.reference(Mdl_jac);}
+  int expected_parameter_size() const override { return 3; }
 private:
   Array<double, 1> Mdl;
   Array<double, 2> Mdl_jac;

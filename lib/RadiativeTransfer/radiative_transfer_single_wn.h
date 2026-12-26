@@ -34,9 +34,9 @@ public:
 //-----------------------------------------------------------------------
 
   virtual int number_stream() const = 0;
-  virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const;
-  virtual ArrayAd<double, 2> stokes_and_jacobian
-  (const SpectralDomain& Spec_domain, int Spec_index) const;
+  blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const override;
+  ArrayAd<double, 2> stokes_and_jacobian
+  (const SpectralDomain& Spec_domain, int Spec_index) const override;
 
 //-----------------------------------------------------------------------
 /// Calculate stokes vector for the given wavenumber. You can
@@ -71,13 +71,13 @@ public:
 
   virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn
   (double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const = 0;
-  virtual void print(std::ostream& Os, bool Short_form = false) const;
+  void print(std::ostream& Os, bool Short_form = false) const override;
 
   const boost::shared_ptr<RtAtmosphere>& atmosphere() const
   { return atm; }
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res =
       RadiativeTransferFixedStokesCoefficient::subobject_list();
     res.push_back(atm);

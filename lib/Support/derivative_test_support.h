@@ -195,7 +195,7 @@ struct StateVectorJacobianCheck {
   std::function<ArrayAd<double, 1>()> f;
   double rel_tol;
   double abs_tol;
-  std::function<blitz::Array<double, 1>()> value;
+  std::function<blitz::Array<double, 1>()> value = {};
 };
 
 //-----------------------------------------------------------------------

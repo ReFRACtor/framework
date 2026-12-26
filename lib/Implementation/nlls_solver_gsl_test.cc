@@ -817,9 +817,9 @@ BOOST_AUTO_TEST_CASE(gsl_lsp_fdf)
   BOOST_CHECK_EQUAL(f.fdf(gx, f.params, gf, gj), GSL_SUCCESS);
   Array<double, 1> res(p.residual_x(x));
   Array<double, 2> jac(p.jacobian_x(x));
-  for(int i = 0; i < f.n; ++i) {
+  for(int i = 0; i < res.rows(); ++i) {
     BOOST_CHECK_CLOSE(gsl_vector_get(gf, i), res(i), 1e-10);
-    for(int j = 0; j < f.p; ++j)
+    for(int j = 0; j < jac.cols(); ++j)
       BOOST_CHECK_CLOSE(gsl_matrix_get(gj, i, j), jac(i, j), 1e-10);
   }
   gsl_vector_free(gx);

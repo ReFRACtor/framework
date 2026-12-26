@@ -21,9 +21,9 @@ public:
 
     ApplyInstrumentUnits(const Unit& units, const double scale_factor = 1.0) : spectral_units(units), scaling(scale_factor) {};
 
-    virtual void apply_correction(const SpectralDomain& Pixel_grid, const std::vector<int>& Pixel_list, SpectralRange& Radiance) const;
+    void apply_correction(const SpectralDomain& Pixel_grid, const std::vector<int>& Pixel_list, SpectralRange& Radiance) const override;
 
-    virtual void print(std::ostream& Os) const;
+    void print(std::ostream& Os) const override;
 
 private:
     Unit spectral_units;

@@ -8,8 +8,8 @@ using namespace blitz;
 namespace {
 class TestStacked : public StackedRadianceMixin {
 public:
-  virtual int num_channels() const { return 2; }
-  virtual SpectralDomain spectral_domain(int i) const
+  int num_channels() const override { return 2; }
+  SpectralDomain spectral_domain(int i) const override
   {
     Array<double, 1> w(i == 0 ? 3 : 2);
     if(i == 0)
@@ -18,7 +18,7 @@ public:
       w = 4.0, 5.0;
     return SpectralDomain(w, units::micron);
   }
-  virtual Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const
+  Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const override
   {
     Array<double, 1> r(spectral_domain(i).rows());
     r = 10.0 * (i + 1);
@@ -28,10 +28,10 @@ public:
 // Channels without pixels
 class TestStackedEmpty : public StackedRadianceMixin {
 public:
-  virtual int num_channels() const { return 2; }
-  virtual SpectralDomain spectral_domain(int) const
+  int num_channels() const override { return 2; }
+  SpectralDomain spectral_domain(int) const override
   { return SpectralDomain(Array<double, 1>(0), units::micron); }
-  virtual Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const
+  Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const override
   {
     Array<double, 1> r(0);
     return Spectrum(spectral_domain(i), SpectralRange(r, units::dimensionless));
@@ -41,14 +41,14 @@ public:
 // Channels with Jacobians of a different number of variables
 class TestStackedJacobian : public StackedRadianceMixin {
 public:
-  virtual int num_channels() const { return 2; }
-  virtual SpectralDomain spectral_domain(int) const
+  int num_channels() const override { return 2; }
+  SpectralDomain spectral_domain(int) const override
   {
     Array<double, 1> w(2);
     w = 1.0, 2.0;
     return SpectralDomain(w, units::micron);
   }
-  virtual Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const
+  Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const override
   {
     ArrayAd<double, 1> r(2, 2 + i);
     r.value() = 1.0;

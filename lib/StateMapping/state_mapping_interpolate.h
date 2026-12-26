@@ -38,7 +38,7 @@ public:
     /// Calculation of forward model view of coeffs with mapping applied
     //-----------------------------------------------------------------------
 
-    virtual ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const
+    ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const override
     {
         blitz::Array<AutoDerivative<double>, 1> press_grid_from = press_from->pressure_grid().value.to_array();
         Unit from_unit = press_from->pressure_grid().units;
@@ -71,7 +71,7 @@ public:
     /// Calculation of initial retrieval view  of coeffs with mapping applied
     //-----------------------------------------------------------------------
 
-    virtual ArrayAd<double, 1> retrieval_state(const ArrayAd<double, 1>& initial_values) const
+    ArrayAd<double, 1> retrieval_state(const ArrayAd<double, 1>& initial_values) const override
     {
         return initial_values;
     }
@@ -80,7 +80,7 @@ public:
     /// Assigned mapping name
     //-----------------------------------------------------------------------
 
-    virtual std::string name() const
+    std::string name() const override
     {
         return Interp<AutoDerivative<double>, AutoDerivative<double> >::name() + " interpolate";
     }

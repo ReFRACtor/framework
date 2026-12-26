@@ -23,9 +23,9 @@ class AerosolExtinction : public Printable<AerosolExtinction>,
 			  public Observable<AerosolExtinction> {
 public:
   virtual ~AerosolExtinction() {}
-  virtual void add_observer(Observer<AerosolExtinction>& Obs) 
+  void add_observer(Observer<AerosolExtinction>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<AerosolExtinction>& Obs) 
+  void remove_observer(Observer<AerosolExtinction>& Obs) override 
   { remove_observer_do(Obs, *this);}
   
 

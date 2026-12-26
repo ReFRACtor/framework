@@ -168,12 +168,12 @@ const blitz::Array<double, 2> GroundLambertian::albedo_covariance
   int num_params = number_params();
   int offset = num_params * spec_index;
   
-  blitz::Array<double, 2> cov(num_params, num_params);
+  blitz::Array<double, 2> res(num_params, num_params);
   for (int param_a = 0; param_a < num_params; param_a++)
     for (int param_b = 0; param_b < num_params; param_b++)
-      cov(param_a, param_b) = statevector_covariance()(offset + param_a,
+      res(param_a, param_b) = statevector_covariance()(offset + param_a,
 						       offset + param_b);
-  return cov;
+  return res;
 }
 
 std::string GroundLambertian::state_vector_name_i(int i) const

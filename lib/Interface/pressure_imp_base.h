@@ -14,7 +14,7 @@ class PressureImpBaseCache : public CalculationCache<PressureImpBase> {
 public:
   PressureImpBaseCache() {}
   virtual ~PressureImpBaseCache() {}
-  virtual void fill_cache(const PressureImpBase& P);
+  void fill_cache(const PressureImpBase& P) override;
   ArrayAdWithUnit<double, 1> pgrid;
 private:
   friend class boost::serialization::access;
@@ -44,13 +44,13 @@ private:
 class PressureImpBase: virtual public SubStateVectorArray<Pressure> {
 public:
   virtual ~PressureImpBase() {}
-  virtual ArrayAdWithUnit<double, 1> pressure_grid(Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
-  virtual void update_sub_state_hook() 
+  ArrayAdWithUnit<double, 1> pressure_grid(Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const override;
+  void update_sub_state_hook() override 
   { cache.invalidate_cache(); }
 
-  virtual void print(std::ostream& Os) const { Os << "PressureImpBase"; }
+  void print(std::ostream& Os) const override { Os << "PressureImpBase"; }
 
-  virtual TypePreference type_preference() const {return type_preference_;}
+  TypePreference type_preference() const override {return type_preference_;}
   using SubStateVectorArray<Pressure>::update_sub_state;
   using SubStateVectorArray<Pressure>::state_vector_name_sub;
 protected:

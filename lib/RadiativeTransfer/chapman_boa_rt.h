@@ -15,7 +15,7 @@ class ChapmanBoaRTCache : public CalculationCacheIndexed<ChapmanBoaRT>
 public:
   ChapmanBoaRTCache() {}
   virtual ~ChapmanBoaRTCache() {}
-  void fill_cache(const ChapmanBoaRT& C, int Spec_index);
+  void fill_cache(const ChapmanBoaRT& C, int Spec_index) override;
   boost::shared_ptr<ChapmanBOA> chapman_boa;
 private:
   friend class boost::serialization::access;
@@ -37,9 +37,9 @@ public:
 
   virtual ~ChapmanBoaRT() {}
 
-  virtual int number_stokes() const { return 1; }
+  int number_stokes() const override { return 1; }
 
-  virtual int number_spectrometer() const
+  int number_spectrometer() const override
   { return sza.extent(blitz::firstDim);}
 
   //-----------------------------------------------------------------------
@@ -49,15 +49,15 @@ public:
   const boost::shared_ptr<AtmosphereStandard>& atmosphere_ptr() const {return atm;}
 
   // See description in base class
-  virtual Spectrum reflectance
+  Spectrum reflectance
   (const SpectralDomain& Spec_domain, int Spec_index, 
-   bool Skip_jacobian = false) const;
-  virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const;
-  virtual ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain, int Spec_index) const;
+   bool Skip_jacobian = false) const override;
+  blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const override;
+  ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain, int Spec_index) const override;
  
-  virtual void print(std::ostream& Os, bool Short_form = false) const;
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  void print(std::ostream& Os, bool Short_form = false) const override;
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     res.push_back(atm);
     return res;

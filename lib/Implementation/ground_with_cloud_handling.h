@@ -20,7 +20,7 @@ public:
 			  bool Do_cloud = false);
   virtual ~GroundWithCloudHandling() {}
 
-  virtual void notify_do_cloud_update()
+  void notify_do_cloud_update() override
   {
     Observable<Ground>::notify_update_do(*this);
   }
@@ -40,22 +40,22 @@ public:
   const boost::shared_ptr<Ground> ground_cloud() const
   { return ground_cloud_; }
 
-  virtual void notify_update([[maybe_unused]] const Ground& G )
+  void notify_update([[maybe_unused]] const Ground& G ) override
   {
     // Forward notification from ground_clear to anything
     // observing this object.
     Observable<Ground>::notify_update_do(*this);
   }
 
-  virtual SpurrBrdfType spurr_brdf_type() const
+  SpurrBrdfType spurr_brdf_type() const override
   {
     if(do_cloud())
       return ground_cloud_->spurr_brdf_type();
     return ground_clear_->spurr_brdf_type();
   }
-  virtual ArrayAd<double, 1> surface_parameter
-  (const double wn, const int spec_index) const;
-  virtual void print(std::ostream& Os) const;
+  ArrayAd<double, 1> surface_parameter
+  (const double wn, const int spec_index) const override;
+  void print(std::ostream& Os) const override;
 private:
   boost::shared_ptr<Ground> ground_clear_;
   boost::shared_ptr<Ground> ground_cloud_;

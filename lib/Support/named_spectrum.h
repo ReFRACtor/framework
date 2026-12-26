@@ -36,7 +36,7 @@ public:
 
   virtual int index() const {return index_;}
 
-  void print(std::ostream& Os) 
+  void print(std::ostream& Os) const
   { 
     Os << "NamedSpectrum:" << std::endl
        << "  name: " << name_ << std::endl

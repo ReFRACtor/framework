@@ -18,9 +18,9 @@ class SpectrumEffect : public Printable<SpectrumEffect>,
 public:
   virtual ~SpectrumEffect() {}
 
-  virtual void add_observer(Observer<SpectrumEffect>& Obs) 
+  void add_observer(Observer<SpectrumEffect>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<SpectrumEffect>& Obs) 
+  void remove_observer(Observer<SpectrumEffect>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------

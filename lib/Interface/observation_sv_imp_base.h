@@ -16,11 +16,11 @@ namespace FullPhysics {
 class ObservationSvImpBase: virtual public SubStateVectorArray2<ObservationSv, Observation> {
 public:
   virtual ~ObservationSvImpBase() {}
-  virtual void update_sub_state_hook() 
+  void update_sub_state_hook() override 
   { // Nothing to do
   }
   
-  virtual void print(std::ostream& Os) const { Os << "ObservationSvImpBase"; }
+  void print(std::ostream& Os) const override { Os << "ObservationSvImpBase"; }
   ObservationSvImpBase(const ObservationSvImpBase& V) = default;
 protected:
 //-----------------------------------------------------------------------

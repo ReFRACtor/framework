@@ -222,9 +222,9 @@ BOOST_AUTO_TEST_CASE(call_geometry)
     bool is_a = (k == 0 || k == 2);
     Array<double, 1>& v = is_a ? v_a : v_b;
     ArrayAd<double, 1>& j = is_a ? j_a : j_b;
-    double sza = is_a ? 45.0 : 30.0, zen = is_a ? 19.0 : 40.0, azm = is_a ? 82.5 : 150.0;
-    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza, zen, azm) == v));
-    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, sza, zen, azm));
+    double sza_k = is_a ? 45.0 : 30.0, zen_k = is_a ? 19.0 : 40.0, azm_k = is_a ? 82.5 : 150.0;
+    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza_k, zen_k, azm_k) == v));
+    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, sza_k, zen_k, azm_k));
     BOOST_CHECK(all(jc.value() == j.value()));
     BOOST_CHECK(all(jc.jacobian() == j.jacobian()));
   }
@@ -291,11 +291,11 @@ BOOST_AUTO_TEST_CASE(argument_checks)
      "Sza, Zen, and Atm all need to be size number_spectrometer()");
   // A multi-view call has as many azimuths as zeniths
   boost::shared_ptr<TwostreamRt> rt = twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
-  Array<double, 1> zen(2);
-  zen = 10.0, 20.0;
-  CHECK_THROW_EXCEPTION_CONTAINS(rt->stokes_multi_view_single_wn(13145.0, 0, one, zen, one),
+  Array<double, 1> two(2);
+  two = 10.0, 20.0;
+  CHECK_THROW_EXCEPTION_CONTAINS(rt->stokes_multi_view_single_wn(13145.0, 0, one, two, one),
                                  "Zen and Azm need to be the same size");
-  CHECK_THROW_EXCEPTION_CONTAINS(rt->stokes_and_jacobian_multi_view_single_wn(13145.0, 0, one, zen, one),
+  CHECK_THROW_EXCEPTION_CONTAINS(rt->stokes_and_jacobian_multi_view_single_wn(13145.0, 0, one, two, one),
                                  "Zen and Azm need to be the same size");
   // And none include thermal emission
   TwostreamRt rt_thermal(config_atmosphere, stokes_coefs, false, true, true);

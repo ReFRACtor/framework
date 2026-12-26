@@ -99,9 +99,9 @@ public:
 			const blitz::Array<AutoDerivative<double>, 1>& press, 
 			const blitz::Array<AutoDerivative<double>, 1>& temp);
   
-  virtual int number_level() const { return press_.rows(); }
-  virtual AutoDerivative<double> at_level(int level_index) const;
-  virtual AutoDerivative<double> at_layer(int layer_index, const AutoDerivative<double>& interp_val) const;
+  int number_level() const override { return press_.rows(); }
+  AutoDerivative<double> at_level(int level_index) const override;
+  AutoDerivative<double> at_layer(int layer_index, const AutoDerivative<double>& interp_val) const override;
 
 private:
   double bwpar_;
@@ -134,9 +134,9 @@ public:
 		     const blitz::Array<AutoDerivative<double>, 1>& co2_vmr,
 		     const blitz::Array<AutoDerivative<double>, 1>& h2o_vmr);
   virtual ~OcoRefractiveIndex() {}
-  virtual int number_level() const { return press_.rows(); }
-  virtual AutoDerivative<double> at_level(int level_index) const;
-  virtual AutoDerivative<double> at_layer(int layer_index, const AutoDerivative<double>& interp_val) const;
+  int number_level() const override { return press_.rows(); }
+  AutoDerivative<double> at_level(int level_index) const override;
+  AutoDerivative<double> at_layer(int layer_index, const AutoDerivative<double>& interp_val) const override;
 
   /// Determines if the passed wavelength value in microns is within the
   /// bounds of those accepted by the class

@@ -14,10 +14,10 @@ class AltitudeHydrostaticCache : public CalculationCache<AltitudeHydrostatic>
 public:
   AltitudeHydrostaticCache() : owner(0) {}
   virtual ~AltitudeHydrostaticCache() {}
-  virtual void fill_cache(const AltitudeHydrostatic& A);
+  void fill_cache(const AltitudeHydrostatic& A) override;
   // The pressure or temperature changed: the altitude and gravity values are stale, and so is
   // anything that depends on them, so tell the observers of the altitude.
-  virtual void invalidate_cache();
+  void invalidate_cache() override;
   void set_owner(const AltitudeHydrostatic* Owner) { owner = Owner; }
   typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double> >
     lin_type;
@@ -50,21 +50,21 @@ public:
                       const DoubleWithUnit& Surface_height,
                       const int Num_sublayer = 10);
   virtual ~AltitudeHydrostatic() {};
-  virtual AutoDerivativeWithUnit<double> altitude(const AutoDerivativeWithUnit<double>& P) const
+  AutoDerivativeWithUnit<double> altitude(const AutoDerivativeWithUnit<double>& P) const override
   {
     cache->fill_cache_if_needed(*this);
     AutoDerivativeWithUnit<double> p_pas = P.convert(units::Pa);
     return AutoDerivativeWithUnit<double>((*cache->alt)(p_pas.value), units::km); 
   }
 
-  virtual AutoDerivativeWithUnit<double> gravity(const AutoDerivativeWithUnit<double>& P) const
+  AutoDerivativeWithUnit<double> gravity(const AutoDerivativeWithUnit<double>& P) const override
   {
     cache->fill_cache_if_needed(*this);
     AutoDerivativeWithUnit<double> p_pas = P.convert(units::Pa);
     return AutoDerivativeWithUnit<double>((*cache->grav)(p_pas.value), "m/s^2"); 
   }
 
-  virtual void print(std::ostream& Os) const { Os << "AltitudeHydrostatic"; }
+  void print(std::ostream& Os) const override { Os << "AltitudeHydrostatic"; }
 private:
   DoubleWithUnit latitude, surface_height;
   friend AltitudeHydrostaticCache;

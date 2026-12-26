@@ -501,9 +501,9 @@ BOOST_AUTO_TEST_CASE(call_geometry)
     bool is_a = (k == 0 || k == 2);
     Array<double, 1>& v = is_a ? v_a : v_b;
     ArrayAd<double, 1>& j = is_a ? j_a : j_b;
-    double sza = is_a ? 45.0 : 30.0, zen = is_a ? 19.0 : 40.0, azm = is_a ? 82.5 : 150.0;
-    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza, zen, azm) == v));
-    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, sza, zen, azm));
+    double sza_k = is_a ? 45.0 : 30.0, zen_k = is_a ? 19.0 : 40.0, azm_k = is_a ? 82.5 : 150.0;
+    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza_k, zen_k, azm_k) == v));
+    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, sza_k, zen_k, azm_k));
     BOOST_CHECK(all(jc.value() == j.value()));
     BOOST_CHECK(all(jc.jacobian() == j.jacobian()));
   }

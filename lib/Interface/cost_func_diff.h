@@ -144,7 +144,7 @@ public:
 /// \brief Sets cost and gradient evaluation counters to zero.
 //-----------------------------------------------------------------------
 
-  virtual void zero_num_evaluations()
+  void zero_num_evaluations() override
   { CostFunc::zero_num_evaluations(); d_count = 0; }
 
 
@@ -162,7 +162,7 @@ public:
 /// \brief Prints description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "CostFuncDiff"; }
 
 

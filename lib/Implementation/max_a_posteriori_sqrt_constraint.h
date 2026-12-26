@@ -95,9 +95,9 @@ public:
   
   virtual ~MaxAPosterioriSqrtConstraint() {}
 
-  virtual void add_observer(Observer<MaxAPosterioriSqrtConstraint>& Obs) 
+  void add_observer(Observer<MaxAPosterioriSqrtConstraint>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<MaxAPosterioriSqrtConstraint>& Obs) 
+  void remove_observer(Observer<MaxAPosterioriSqrtConstraint>& Obs) override 
   { remove_observer_do(Obs, *this);}
   
 //-----------------------------------------------------------------------
@@ -127,11 +127,11 @@ public:
   const boost::shared_ptr<StateMapping>& mapping() const
   { return mapping_;}
 
-  virtual void parameters(const blitz::Array<double, 1>& x);
-  virtual blitz::Array<double, 1> parameters() const
+  void parameters(const blitz::Array<double, 1>& x) override;
+  blitz::Array<double, 1> parameters() const override
   { return ModelMeasureStandard::parameters(); }
   
-  virtual int expected_parameter_size() const { return Xa.rows(); }
+  int expected_parameter_size() const override { return Xa.rows(); }
 
   void get_state(bool& msrmnt_is_const_v,
 		 blitz::Array<double, 1>& M_v,
@@ -154,12 +154,12 @@ public:
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "MaxAPosterioriSqrtConstraint"; }
 
 protected:
-  virtual void radiance_from_fm(bool skip_check=false);
-  virtual void measurement_eval();
+  void radiance_from_fm(bool skip_check=false) override;
+  void measurement_eval() override;
 private:
   blitz::Array<double, 2> K_x;
   blitz::Array<double, 2> msrmnt_jacobian_x;

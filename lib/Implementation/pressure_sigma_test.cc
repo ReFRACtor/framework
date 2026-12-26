@@ -14,7 +14,7 @@ class TestObserver : public Observer<Pressure> {
 public:
   TestObserver() : data(0) {}
   virtual ~TestObserver() {}
-  virtual void notify_update(const Pressure& P)
+  void notify_update(const Pressure& P) override
   { data = P.surface_pressure_value(); };
   int data;
   template<class Archive>

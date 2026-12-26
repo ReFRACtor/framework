@@ -90,18 +90,18 @@ public:
 			      double Scale_to_stddev = 1e19);
   virtual ~EmpiricalOrthogonalFunction() {}
 
-  virtual std::string sub_state_identifier() const 
+  std::string sub_state_identifier() const override 
   { return "eof_" + boost::lexical_cast<std::string>(order_) + "_" + boost::lexical_cast<std::string>(spec_index_+1); }
 
-  virtual std::string state_vector_name_i([[maybe_unused]] int i) const
+  std::string state_vector_name_i([[maybe_unused]] int i) const override
   { return "EOF order " + boost::lexical_cast<std::string>(order_) +
       " scale factor " + band_name; }
 
-  virtual void apply_correction
+  void apply_correction
   (const SpectralDomain& Pixel_grid,
    const std::vector<int>& Pixel_list,
-   SpectralRange& Radiance) const;
-  virtual void print(std::ostream& Os) const;
+   SpectralRange& Radiance) const override;
+  void print(std::ostream& Os) const override;
 
 //-----------------------------------------------------------------------
 /// Current value of empirical orthogonal function, for each pixel number.

@@ -18,7 +18,7 @@ public:
   FirstOrderDriver(int number_layers, int surface_type, int number_streams, int number_moments,
                    bool do_solar = true, bool do_thermal = false); 
 
-  virtual void notify_update(const RtAtmosphere& atm);
+  void notify_update(const RtAtmosphere& atm) override;
 
   int number_moment() const { return num_moments_; }
   int number_stream() const { return num_streams_; }
@@ -29,24 +29,24 @@ public:
   void set_pseudo_spherical();
   void set_line_of_sight();
   
-  void setup_height_grid(const blitz::Array<double, 1>& height_grid);
-  void setup_geometry(double sza, double azm, double zen);
+  void setup_height_grid(const blitz::Array<double, 1>& height_grid) override;
+  void setup_geometry(double sza, double azm, double zen) override;
   
-  void setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1>& atmosphere_bb);
+  void setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1>& atmosphere_bb) override;
   
   void setup_optical_inputs(const blitz::Array<double, 1>& od, 
                             const blitz::Array<double, 1>& ssa,
-                            const blitz::Array<double, 3>& pf);
+                            const blitz::Array<double, 3>& pf) override;
   
-  void clear_linear_inputs();
+  void clear_linear_inputs() override;
   void setup_linear_inputs(const ArrayAd<double, 1>& od,
                            const ArrayAd<double, 1>& ssa,
                            const ArrayAd<double, 3>& pf,
-                           bool do_surface_linearization);
+                           bool do_surface_linearization) override;
   
-  void calculate_rt() const;
-  const blitz::Array<double, 1> get_intensity() const;
-  void copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param, blitz::Array<double, 1>& jac_surf_temp, blitz::Array<double, 2>& jac_atm_temp) const;
+  void calculate_rt() const override;
+  const blitz::Array<double, 1> get_intensity() const override;
+  void copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param, blitz::Array<double, 1>& jac_surf_temp, blitz::Array<double, 2>& jac_atm_temp) const override;
 
   const boost::shared_ptr<Fo_Sswpgeometry_Master> geometry_interface() const { return geometry; }
   const boost::shared_ptr<Fo_Scalarss_Rtcalcs_Ilps> solar_interface() const { return solar_interface_; }

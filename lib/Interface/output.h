@@ -281,53 +281,53 @@ template<class T> class OutputTemplate : public Output
 public:
   virtual ~OutputTemplate() {}
 protected:
-  virtual void write_data(const std::string& Dataset_name, int Val)
+  void write_data(const std::string& Dataset_name, int Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, int64_t Val)
+  void write_data(const std::string& Dataset_name, int64_t Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, double Val)
+  void write_data(const std::string& Dataset_name, double Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-			  const std::string& Val)
+  void write_data(const std::string& Dataset_name, 
+			  const std::string& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-			  const char* Val)
+  void write_data(const std::string& Dataset_name, 
+			  const char* Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<int, 1>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<int, 1>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<std::string, 1>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<std::string, 1>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<const char*, 1>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<const char*, 1>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<double, 1>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<double, 1>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<int, 2>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<int, 2>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<std::string, 2>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<std::string, 2>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<const char*, 2>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<const char*, 2>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<double, 2>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<double, 2>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<int, 3>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<int, 3>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<std::string, 3>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<std::string, 3>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<const char*, 3>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<const char*, 3>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
-  virtual void write_data(const std::string& Dataset_name, 
-		  const blitz::Array<double, 3>& Val)
+  void write_data(const std::string& Dataset_name, 
+		  const blitz::Array<double, 3>& Val) override
   { ((T*)this)->write_data_t(Dataset_name, Val); }
 };
 

@@ -15,13 +15,13 @@ public:
                  const boost::shared_ptr<Pressure>& Press,
                  double Temp_offset);
   virtual ~TemperatureMet() {}
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
 //-----------------------------------------------------------------------
 /// Temperature from MET, used to write to output file
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> temperature_profile() const
+  blitz::Array<double, 1> temperature_profile() const override
       { return met->temperature(); }
 
 //-----------------------------------------------------------------------
@@ -29,7 +29,7 @@ public:
 /// to output file 
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> pressure_profile() const
+  blitz::Array<double, 1> pressure_profile() const override
       { return met->pressure_levels(); } 
 
 private:

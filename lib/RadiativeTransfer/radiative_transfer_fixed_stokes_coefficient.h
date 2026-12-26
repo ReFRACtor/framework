@@ -28,24 +28,24 @@ public:
 /// Number of spectrometer we have.
 //-----------------------------------------------------------------------
 
-  virtual int number_spectrometer() const 
+  int number_spectrometer() const override 
   { return stokes_coef->stokes_coefficient().rows();}
-  virtual Spectrum reflectance
+  Spectrum reflectance
   (const SpectralDomain& Spec_domain, int Spec_index, 
-   bool Skip_jacobian = false) const;
-  virtual void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const 
+   bool Skip_jacobian = false) const override;
+  void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const override 
   {
     Os << *stokes_coef;
   }
 
   /// Required observable functions
-  virtual void add_observer(Observer<std::vector<boost::shared_ptr<NamedSpectrum> > > & Obs) 
+  void add_observer(Observer<std::vector<boost::shared_ptr<NamedSpectrum> > > & Obs) override 
   { add_observer_do(Obs); }
-  virtual void remove_observer(Observer<std::vector<boost::shared_ptr<NamedSpectrum> > >& Obs) 
+  void remove_observer(Observer<std::vector<boost::shared_ptr<NamedSpectrum> > >& Obs) override 
   { remove_observer_do(Obs); }
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     res.push_back(stokes_coef);
     return res;

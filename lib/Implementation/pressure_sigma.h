@@ -44,15 +44,15 @@ public:
   
   void set_levels_from_grid(const blitz::Array<double, 1>& Pressure_grid);
  
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
-  virtual std::string sub_state_identifier() const { return "surface_pressure"; } 
-  virtual std::string state_vector_name_i([[maybe_unused]] int i) const
+  std::string sub_state_identifier() const override { return "surface_pressure"; } 
+  std::string state_vector_name_i([[maybe_unused]] int i) const override
   { return "Surface Pressure (Pascals)"; }
   const blitz::Array<double, 1>& a() const {return a_;}
   const blitz::Array<double, 1>& b() const {return b_;}
 protected:
-  virtual void calc_pressure_grid() const;
+  void calc_pressure_grid() const override;
 private:
   blitz::Array<double, 1> a_, b_;
   PressureSigma() {}

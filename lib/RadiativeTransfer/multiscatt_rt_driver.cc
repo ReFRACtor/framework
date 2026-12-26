@@ -109,7 +109,7 @@ void MultiScattRtDriver::initialize_brdf(int surface_type)
   surface_type_ = surface_type;
 }
 
-void MultiScattRtDriver::initialize_rt(int nstream, int nmoment, bool do_solar_sources, bool do_thermal_emission, bool do_thermal_scattering) 
+void MultiScattRtDriver::initialize_rt(int nstream, int nmoment, bool Do_solar_sources, bool Do_thermal_emission, bool Do_thermal_scattering) 
 {
   // Set up these references for convienence
   Spurr_Fixed_Boolean_Base& fboolean_inputs = rt_interface()->fixed_inputs_base().fixed_boolean_base();
@@ -167,7 +167,7 @@ void MultiScattRtDriver::initialize_rt(int nstream, int nmoment, bool do_solar_s
   fbeam_inputs.ts_flux_factor(1.0);
 
   // Enable solar sources calculations
-  if (do_solar_sources) {
+  if (Do_solar_sources) {
       // Needed for atmospheric scattering of sunlight
       mboolean_inputs.ts_do_solar_sources(true);
 
@@ -180,7 +180,7 @@ void MultiScattRtDriver::initialize_rt(int nstream, int nmoment, bool do_solar_s
   }
 
   // Enable thermal emission calculation
-  if (do_thermal_emission) {
+  if (Do_thermal_emission) {
       fboolean_inputs.ts_do_thermal_emission(true);
       fboolean_inputs.ts_do_surface_emission(true);
 
@@ -195,7 +195,7 @@ void MultiScattRtDriver::initialize_rt(int nstream, int nmoment, bool do_solar_s
       // Set the transmittance-only flag explicitly for both cases. Only ever
       // setting it true (never false) left it at the interface default, which
       // could suppress thermal multiple scattering even when it was requested.
-      mboolean_inputs.ts_do_thermal_transonly(!do_thermal_scattering);
+      mboolean_inputs.ts_do_thermal_transonly(!Do_thermal_scattering);
   }
 
   // Number of solar beams

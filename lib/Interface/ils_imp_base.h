@@ -26,31 +26,31 @@ public:
 
   virtual ~IlsImpBase() = default;
 
-  virtual void notify_update([[maybe_unused]] const SampleGrid& D)
+  void notify_update([[maybe_unused]] const SampleGrid& D) override
   {
     notify_update_do(*this);
   }
 
-  virtual blitz::Array<double, 1> apply_ils
+  blitz::Array<double, 1> apply_ils
   (const blitz::Array<double, 1>& High_resolution_wave_number,
    const blitz::Array<double, 1>& High_resolution_radiance,
-   const std::vector<int>& Pixel_list) const = 0;
+   const std::vector<int>& Pixel_list) const override = 0;
 
-  virtual ArrayAd<double, 1> apply_ils
+  ArrayAd<double, 1> apply_ils
   (const blitz::Array<double, 1>& High_resolution_wave_number,
    const ArrayAd<double, 1>& High_resolution_radiance,
-   const std::vector<int>& Pixel_list) const = 0;
+   const std::vector<int>& Pixel_list) const override = 0;
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "IlsImpBase";
   }
 
-  virtual SpectralDomain pixel_grid() const
+  SpectralDomain pixel_grid() const override
   {
     return sample_grid_->pixel_grid();
   }
-  virtual DoubleWithUnit high_res_extension() const
+  DoubleWithUnit high_res_extension() const override
   {
     return high_res_extension_;
   }
@@ -83,15 +83,15 @@ public:
   IdentityIls(const boost::shared_ptr<SampleGrid>& Sample_grid,
               const Unit& Extension_unit = units::nm)
     : IlsImpBase(Sample_grid, DoubleWithUnit(0, Extension_unit)) {}
-  virtual blitz::Array<double, 1> apply_ils
+  blitz::Array<double, 1> apply_ils
   ([[maybe_unused]] const blitz::Array<double, 1>& High_resolution_wave_number,
    const blitz::Array<double, 1>& High_resolution_radiance,
-   [[maybe_unused]] const std::vector<int>& Pixel_list) const 
+   [[maybe_unused]] const std::vector<int>& Pixel_list) const override 
   { return High_resolution_radiance; }
-  virtual ArrayAd<double, 1> apply_ils
+  ArrayAd<double, 1> apply_ils
   ([[maybe_unused]] const blitz::Array<double, 1>& High_resolution_wave_number,
    const ArrayAd<double, 1>& High_resolution_radiance,
-   [[maybe_unused]] const std::vector<int>& Pixel_list) const
+   [[maybe_unused]] const std::vector<int>& Pixel_list) const override
   { return High_resolution_radiance; }
 private:
   IdentityIls() {}

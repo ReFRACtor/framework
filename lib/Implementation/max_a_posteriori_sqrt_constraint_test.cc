@@ -85,7 +85,7 @@ public:
 
 class CountUpdate : public Observer<MaxAPosterioriSqrtConstraint> {
 public:
-  virtual void notify_update(const MaxAPosterioriSqrtConstraint&)
+  void notify_update(const MaxAPosterioriSqrtConstraint&) override
   { ++n; }
   int n = 0;
 };

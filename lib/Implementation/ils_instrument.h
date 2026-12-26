@@ -20,26 +20,26 @@ public:
 		Instrument_correction = 
 		std::vector<std::vector<boost::shared_ptr<InstrumentCorrection> > >());
   virtual ~IlsInstrument() {}
-  virtual int number_spectrometer() const {return (int) ils_.size();}
-  virtual Spectrum apply_instrument_model(
+  int number_spectrometer() const override {return (int) ils_.size();}
+  Spectrum apply_instrument_model(
     const Spectrum& High_resolution_spectrum,
     const std::vector<int>& Pixel_list,
-    int Spec_index) const;
-  virtual SpectralDomain pixel_spectral_domain(int Spec_index) const
+    int Spec_index) const override;
+  SpectralDomain pixel_spectral_domain(int Spec_index) const override
   {
     range_check(Spec_index, 0, number_spectrometer());
     return ils_[Spec_index]->pixel_grid();
   }
-  virtual DoubleWithUnit
-  high_res_extension(int Spec_index) const 
+  DoubleWithUnit
+  high_res_extension(int Spec_index) const override 
   {
     range_check(Spec_index, 0, number_spectrometer());
     return ils_[Spec_index]->high_res_extension();
   }
-  virtual void print(std::ostream& Os) const;
-  virtual void notify_update([[maybe_unused]] const Ils& D)
+  void print(std::ostream& Os) const override;
+  void notify_update([[maybe_unused]] const Ils& D) override
   { notify_update_do(*this); }
-  virtual void notify_update([[maybe_unused]] const InstrumentCorrection& C)
+  void notify_update([[maybe_unused]] const InstrumentCorrection& C) override
   { notify_update_do(*this); }
 
 //-----------------------------------------------------------------------

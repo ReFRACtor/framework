@@ -24,23 +24,23 @@ public:
   StateMappingLog() {};
   virtual ~StateMappingLog() {}
   
-  virtual ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values)
-    const {
+  ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values)
+    const override {
     blitz::Array<AutoDerivative<double>, 1> res(retrieval_values.rows());
     for(int i = 0; i < res.rows(); ++i)
       res(i) = std::exp(retrieval_values(i));
     return ArrayAd<double, 1>(res);
   }
   
-  virtual ArrayAd<double, 1> retrieval_state
-  (const ArrayAd<double, 1>& initial_values) const {
+  ArrayAd<double, 1> retrieval_state
+  (const ArrayAd<double, 1>& initial_values) const override {
     blitz::Array<AutoDerivative<double>, 1> res(initial_values.rows());
     for(int i = 0; i < res.rows(); ++i)
       res(i) = std::log(initial_values(i));
     return ArrayAd<double, 1>(res);
   }
 
-  virtual std::string name() const { return "log"; }
+  std::string name() const override { return "log"; }
 
 private:
   friend class boost::serialization::access;

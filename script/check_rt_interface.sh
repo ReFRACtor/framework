@@ -46,6 +46,8 @@ for p in "${pids[@]}"; do
   wait "$p" || failed=yes
 done
 [ "$failed" = no ] || { echo "FAILED: the generator doesn't run"; exit 1; }
+# Needs the headers of all of them
+python "$gen/mark_overrides.py" "$out/new" || { echo "FAILED: mark_overrides.py"; exit 1; }
 
 n=0
 bad=0

@@ -17,9 +17,9 @@ public:
   SolarAbsorptionTable(const HdfFile& Hdf_static_input,
 			 const std::string& Hdf_group);
   virtual ~SolarAbsorptionTable() {}
-  virtual void print(std::ostream& Os) const;
-  virtual Spectrum solar_absorption_spectrum(
-     const SpectralDomain& spec_domain) const;
+  void print(std::ostream& Os) const override;
+  Spectrum solar_absorption_spectrum(
+     const SpectralDomain& spec_domain) const override;
 private:
   Unit domain_unit;
   LinearInterpolate<double, double> table;

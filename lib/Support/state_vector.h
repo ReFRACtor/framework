@@ -23,7 +23,7 @@ public:
   }
   virtual ~StateVector() { }
 
-  virtual void add_observer(Observer<StateVector>& Obs) 
+  void add_observer(Observer<StateVector>& Obs) override 
   { add_observer_do(Obs, *this);}
   virtual void remove_observer(Observer<StateVector>& Obs) override {
     remove_observer_do(Obs, *this);

@@ -15,8 +15,8 @@ class TestTemperature : public SubStateVectorArray<Temperature> {
 public:
   TestTemperature(const Array<double, 1>& Coeff) { init(Coeff); }
   virtual ~TestTemperature() {}
-  virtual AutoDerivativeWithUnit<double>
-  temperature(const AutoDerivativeWithUnit<double>& Press) const
+  AutoDerivativeWithUnit<double>
+  temperature(const AutoDerivativeWithUnit<double>& Press) const override
   { return AutoDerivativeWithUnit<double>(Press.value, units::K); }
 };
 
@@ -28,8 +28,8 @@ public:
                     boost::make_shared<StateMappingLinear>())
   { init(Coeff, M); }
   virtual ~TestObservationSv() {}
-  virtual int num_channels() const { return 2; }
-  virtual SpectralDomain spectral_domain(int i) const
+  int num_channels() const override { return 2; }
+  SpectralDomain spectral_domain(int i) const override
   {
     Array<double, 1> w(i == 0 ? 3 : 2);
     if(i == 0)
@@ -38,7 +38,7 @@ public:
       w = 4.0, 5.0;
     return SpectralDomain(w, units::micron);
   }
-  virtual Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const
+  Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const override
   {
     int n = spectral_domain(i).rows();
     ArrayAd<double, 1> r(n, 1);

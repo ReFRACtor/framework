@@ -27,20 +27,20 @@ public:
 		  const std::vector<boost::shared_ptr<Altitude> >& Alt,
 		  const boost::shared_ptr<Constant>& C);
 
-  virtual void notify_update([[maybe_unused]] const Pressure& P)
+  void notify_update([[maybe_unused]] const Pressure& P) override
   {
     cache_is_stale = true;
   }
-  virtual void notify_update([[maybe_unused]] const Altitude& A)
+  void notify_update([[maybe_unused]] const Altitude& A) override
   {
     cache_is_stale = true;
   }
 
-  virtual ArrayAd<double, 1> optical_depth_each_layer(double wn, int spec_index) const;
+  ArrayAd<double, 1> optical_depth_each_layer(double wn, int spec_index) const override;
 
   virtual DoubleWithUnit cross_section(const DoubleWithUnit& W) const = 0;
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "RayleighImpBase";
   }

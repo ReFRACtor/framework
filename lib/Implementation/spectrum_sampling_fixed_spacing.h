@@ -45,10 +45,10 @@ public:
     : SpectrumSampling(Spec_spacing.rows()), spec_spacing(Spec_spacing) { }
 
   virtual ~SpectrumSamplingFixedSpacing() {}
-  virtual SpectralDomain spectral_domain(int spec_index,
+  SpectralDomain spectral_domain(int spec_index,
 		 const SpectralDomain& Lowres_grid, 
-		 const DoubleWithUnit& Edge_extension) const;
-  virtual void print(std::ostream& Os) const 
+		 const DoubleWithUnit& Edge_extension) const override;
+  void print(std::ostream& Os) const override 
   { Os << "SpectrumSamplingFixedSpacing\n"
        << "  Spacing: " << spec_spacing << "\n";}
 private:

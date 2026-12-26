@@ -242,6 +242,10 @@ from the plan's table when the bindings change.
   `print_parent` in Python, as the LIDORT ones.
 * A BRDF supplement (LIDORT's, VLIDORT's, 2stream's) that refuses its input now throws, with the supplement's message.
   Before, `run()` returned and the calculation went on with whatever the outputs held.
+* C++: `print` of `Spectrum`, `NamedSpectrum`, `RelativeHumidity`, `Logger` and `LogImp` is `const`; `set` of the
+  problem state classes (`ProblemState`, `ModelState`, `CostFuncState`, ...) isn't virtual; the LIDORT and VLIDORT
+  type classes (`Lidort_Fixed_Boolean`, ...) can't be copied, take a reference; the macros `UNUSED` and
+  `UNUSED_FUNCTION` are gone, use `[[maybe_unused]]`.
 
 ### Removed
 

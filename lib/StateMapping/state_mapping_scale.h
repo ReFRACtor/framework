@@ -27,21 +27,21 @@ public:
   double initial_scale_factor() const { return initial_scale_factor_; }
   const blitz::Array<double, 1>& scalee() const { return scalee_;}
 
-  virtual ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values)
-    const {
+  ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values)
+    const override {
     blitz::Array<AutoDerivative<double>, 1> res(scalee_.rows());
     for(int i = 0; i < res.rows(); ++i)
       res(i) = scalee_(i) * retrieval_values(0);
     return ArrayAd<double,1>(res);
   }
 
-  virtual ArrayAd<double, 1> retrieval_state([[maybe_unused]] const ArrayAd<double, 1>& initial_values) const {
+  ArrayAd<double, 1> retrieval_state([[maybe_unused]] const ArrayAd<double, 1>& initial_values) const override {
     blitz::Array<AutoDerivative<double>, 1> val(1);
     val(0) = initial_scale_factor_;
     return ArrayAd<double, 1>(val);
   }
 
-  virtual std::string name() const { return map_name; }
+  std::string name() const override { return map_name; }
 
 private:
   std::string map_name;

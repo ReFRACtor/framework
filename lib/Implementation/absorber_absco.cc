@@ -127,14 +127,14 @@ double eps_abs, double eps_rel) const
   boost::function<double (double)> f;
   f = boost::bind(&AbsorberAbsco::integrand, this, wn, _1, Spec_index, 
 		  Species_index);
-  ArrayAdWithUnit<double, 1> pgrid(press->pressure_grid().convert(units::Pa));
+  ArrayAdWithUnit<double, 1> press_grid(press->pressure_grid().convert(units::Pa));
   std::vector<double> bp;
   Array<double, 1> imp = 
     temp->important_pressure_level(). convert(units::Pa).value;
   for(int i = 0; i < imp.rows(); ++i)
     bp.push_back(imp(i));
-  return intg.integrate(f, pgrid.value.value()(Layer_index),
-			pgrid.value.value()(Layer_index + 1),
+  return intg.integrate(f, press_grid.value.value()(Layer_index),
+			press_grid.value.value()(Layer_index + 1),
 			bp,
 			eps_abs, eps_rel);
 }
@@ -586,9 +586,6 @@ AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
   // profiling a l2_fp run).
   //----------------------------------------------------------------
 
-  // Temporary, if this works we can cache this
-  ArrayAdWithUnit<double, 1> pgrid(press->pressure_grid().convert(Unit("Pa")));
-
   for(int i = 0; i < taug.cols(); ++i)
     if(gas_absorption[i]->have_data(wn)) {
       ArrayAd<double, 1> abcsub = 
@@ -637,12 +634,12 @@ AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
 	// Note assumption here that ends of range are for p1 and
 	// p2. This is true for Simpsons rule, but if you change
 	// create_sublayer this may need to be modified.
-	int i1 = av.rows() - 1;
-	int i2 = 0;
+	int ilast = av.rows() - 1;
+	int ifirst = 0;
 	k = 0;
 	BOOST_FOREACH(int m, pressure_nonzero_column[j]) {
-	  jacv(m) += av.value()(i1) * piv(i1) * p1_grad[j](k) -
-	    av.value()(i2) * piv(i2) * p2_grad[j](k);
+	  jacv(m) += av.value()(ilast) * piv(ilast) * p1_grad[j](k) -
+	    av.value()(ifirst) * piv(ifirst) * p2_grad[j](k);
 	  ++k;
 	}
       }
@@ -721,14 +718,14 @@ AbsorberAbsco::optical_depth_each_layer_nder(double wn, int spec_index) const
 
 ArrayAdWithUnit<double, 1> AbsorberAbsco::specific_humidity_layer() const
 {
-  ArrayAdWithUnit<double, 1> pgrid(press->pressure_grid());
+  ArrayAdWithUnit<double, 1> press_grid(press->pressure_grid());
   ArrayAdWithUnit<double, 1> spec_hum;
   spec_hum.units = units::dimensionless;
-  Array<AutoDerivative<double>, 1> spec_hum_t(pgrid.rows() - 1);
+  Array<AutoDerivative<double>, 1> spec_hum_t(press_grid.rows() - 1);
   DoubleWithUnit epsilon = c->molar_weight_water() / c->molar_weight_dry_air();
   for(int i = 0; i < spec_hum_t.rows(); ++i) {
-    AutoDerivativeWithUnit<double> dp = pgrid(i + 1) - pgrid(i);
-    AutoDerivativeWithUnit<double> play = pgrid(i) + dp / 2;
+    AutoDerivativeWithUnit<double> dp = press_grid(i + 1) - press_grid(i);
+    AutoDerivativeWithUnit<double> play = press_grid(i) + dp / 2;
     AutoDerivativeWithUnit<double> h2o_lay
       ((h2o_index < 0 ? 0 : vmr[h2o_index]->volume_mixing_ratio(play.value)),
        units::dimensionless);
@@ -752,13 +749,13 @@ ArrayAdWithUnit<double, 1> AbsorberAbsco::specific_humidity_layer() const
 ArrayAdWithUnit<double, 1> AbsorberAbsco::total_air_number_density_layer(int spec_index) const
 {
   range_check(spec_index, 0, number_spectrometer());
-  ArrayAdWithUnit<double, 1> pgrid(press->pressure_grid());
+  ArrayAdWithUnit<double, 1> press_grid(press->pressure_grid());
   ArrayAdWithUnit<double, 1> mol_dens;
   mol_dens.units = Unit("m^-2");
-  Array<AutoDerivative<double>, 1> mol_dens_t(pgrid.rows() - 1);
+  Array<AutoDerivative<double>, 1> mol_dens_t(press_grid.rows() - 1);
   for(int i = 0; i < mol_dens_t.rows(); ++i) {
-    AutoDerivativeWithUnit<double> dp = pgrid(i + 1) - pgrid(i);
-    AutoDerivativeWithUnit<double> play(pgrid(i) + dp / 2);
+    AutoDerivativeWithUnit<double> dp = press_grid(i + 1) - press_grid(i);
+    AutoDerivativeWithUnit<double> play(press_grid(i) + dp / 2);
     AutoDerivativeWithUnit<double> grav_lay = alt[spec_index]->gravity(play);
     mol_dens_t(i) = (dp / (c->molar_weight_dry_air() * grav_lay) * 
 		     c->avogadro_constant()).convert(mol_dens.units).value;
@@ -851,14 +848,14 @@ ArrayAd<double, 1> AbsorberAbsco::pressure_weighting_function_grid(int spec_inde
 ArrayAdWithUnit<double, 1> 
 AbsorberAbsco::gas_column_thickness_layer(int spec_index, const std::string& Gas_name) const
 {
-  ArrayAdWithUnit<double, 1> pgrid(press->pressure_grid());
+  ArrayAdWithUnit<double, 1> press_grid(press->pressure_grid());
   ArrayAdWithUnit<double, 1> dry_am = dry_air_number_density_layer(spec_index);
   ArrayAdWithUnit<double, 1> gas_thickness;
   gas_thickness.units = dry_am.units;
   Array<AutoDerivative<double>, 1> gas_thickness_t(dry_am.rows());
   for(int i = 0; i < gas_thickness_t.rows(); ++i) {
-    AutoDerivativeWithUnit<double> dp = pgrid(i + 1) - pgrid(i);
-    AutoDerivativeWithUnit<double> play = pgrid(i) + dp / 2;
+    AutoDerivativeWithUnit<double> dp = press_grid(i + 1) - press_grid(i);
+    AutoDerivativeWithUnit<double> play = press_grid(i) + dp / 2;
     gas_thickness_t(i) = 
       (dry_am(i) * absorber_vmr(Gas_name)->volume_mixing_ratio(play.convert(units::Pa).value)).
       convert(gas_thickness.units).value;
@@ -906,11 +903,11 @@ ArrayAdWithUnit<double, 2> AbsorberAbsco::gas_number_density_layer(int spec_inde
 AutoDerivative<double> AbsorberAbsco::xgas(int spec_index, const std::string& Gas_name) const
 { 
   ArrayAd<double, 1> pwf(pressure_weighting_function_grid(spec_index));
-  ArrayAdWithUnit<double, 1> pgrid = press->pressure_grid();
+  ArrayAdWithUnit<double, 1> press_grid = press->pressure_grid();
   AutoDerivative<double> res;
-  res = pwf(0) * absorber_vmr(Gas_name)->volume_mixing_ratio(pgrid(0).convert(units::Pa).value);
+  res = pwf(0) * absorber_vmr(Gas_name)->volume_mixing_ratio(press_grid(0).convert(units::Pa).value);
   for(int i = 1; i < pwf.rows(); ++i)
-    res += pwf(i) * absorber_vmr(Gas_name)->volume_mixing_ratio(pgrid(i).convert(units::Pa).value);
+    res += pwf(i) * absorber_vmr(Gas_name)->volume_mixing_ratio(press_grid(i).convert(units::Pa).value);
   return res;
 }
 
@@ -921,10 +918,10 @@ AutoDerivative<double> AbsorberAbsco::xgas(int spec_index, const std::string& Ga
 
 AutoDerivative<double> AbsorberAbsco::average_vmr(const std::string& Gas_name) const
 {
-  ArrayAdWithUnit<double, 1> pgrid(press->pressure_grid());
-  AutoDerivative<double> avg_vmr = absorber_vmr(Gas_name)->volume_mixing_ratio(pgrid(0).convert(units::Pa).value);
+  ArrayAdWithUnit<double, 1> press_grid(press->pressure_grid());
+  AutoDerivative<double> avg_vmr = absorber_vmr(Gas_name)->volume_mixing_ratio(press_grid(0).convert(units::Pa).value);
   for(int i = 1; i < press->number_level(); ++i) {
-    avg_vmr += absorber_vmr(Gas_name)->volume_mixing_ratio(pgrid(i).convert(units::Pa).value);
+    avg_vmr += absorber_vmr(Gas_name)->volume_mixing_ratio(press_grid(i).convert(units::Pa).value);
   }
   return avg_vmr / press->number_level();
 }

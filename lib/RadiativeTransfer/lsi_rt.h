@@ -29,16 +29,16 @@ public:
         const std::string& Lsi_group = "LSI",
         double Water_vapor_fraction_threshold = 0.8);
   virtual ~LsiRt() {}
-  virtual int number_stokes() const
+  int number_stokes() const override
   { return high_stream_rt->number_stokes(); }
-  virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const;
-  virtual ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain, int Spec_index) const;
+  blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const override;
+  ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain, int Spec_index) const override;
   virtual ArrayAd<double, 2> correction_only(const SpectralDomain& Spec_domain, int Spec_index) const;
-  virtual void print(std::ostream& Os, bool Short_form = false) const;
+  void print(std::ostream& Os, bool Short_form = false) const override;
   boost::shared_ptr<RadiativeTransfer> low_stream_radiative_transfer() const { return low_stream_rt; }
   boost::shared_ptr<RadiativeTransfer> high_stream_radiative_transfer() const { return high_stream_rt; }
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res
       = RadiativeTransferFixedStokesCoefficient::subobject_list();
     res.push_back(low_stream_rt);

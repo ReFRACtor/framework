@@ -28,7 +28,7 @@ public:
     : PressureImpBase(C, T) {}
   virtual ~TestPressure() {}
 protected:
-  virtual void calc_pressure_grid() const
+  void calc_pressure_grid() const override
   {
     cache.pgrid.units = units::Pa;
     cache.pgrid.value.resize(3, coeff.number_variable());
@@ -47,7 +47,7 @@ public:
     : TemperatureImpBase(C, P) {}
   virtual ~TestTemperature() {}
 protected:
-  virtual void calc_temperature_grid() const
+  void calc_temperature_grid() const override
   {
     AutoDerivative<double> t = coefficient()(0);
     cache.tgrid = [t](AutoDerivative<double>) { return t; };
@@ -61,9 +61,9 @@ public:
   TestTemperatureOffsetSized(const boost::shared_ptr<Pressure>& P, int Npress, int Ntemp)
     : TemperatureOffset(P, 0.0), npress(Npress), ntemp(Ntemp) {}
   virtual ~TestTemperatureOffsetSized() {}
-  virtual Array<double, 1> temperature_profile() const
+  Array<double, 1> temperature_profile() const override
   { Array<double, 1> r(ntemp); r = 270.0; return r; }
-  virtual Array<double, 1> pressure_profile() const
+  Array<double, 1> pressure_profile() const override
   { Array<double, 1> r(npress); for(int i = 0; i < npress; ++i) r(i) = 1e4 * (i + 1); return r; }
 private:
   int npress, ntemp;

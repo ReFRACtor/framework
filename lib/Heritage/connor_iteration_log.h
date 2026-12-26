@@ -21,7 +21,7 @@ namespace FullPhysics {
     
     ConnorIterationLog(const boost::shared_ptr<StateVector>& Sv) : sv_obj(Sv) {};
 
-    void notify_update(const ConnorSolver& solver);
+    void notify_update(const ConnorSolver& solver) override;
 
     virtual void print(std::ostream& Os) const { Os << "ConnorIterationLog";}
   private:

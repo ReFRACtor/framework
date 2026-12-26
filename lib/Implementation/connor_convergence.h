@@ -17,16 +17,16 @@ public:
                     double Threshold, 
                     int Max_iteration, int Max_divergence, double Max_chisq);
   virtual ~ConnorConvergence() {}
-  virtual void convergence_check(const FitStatistic& fit_stat_last,
+  void convergence_check(const FitStatistic& fit_stat_last,
                                  FitStatistic& fit_stat,
                                  bool& has_converged,
                                  bool& convergence_failed,
                                  double& gamma,
-                                 bool& step_diverged);
-  virtual void evaluate_quality(FitStatistic& fit_stat,
+                                 bool& step_diverged) override;
+  void evaluate_quality(FitStatistic& fit_stat,
                                 const blitz::Array<double, 1>& Residual,
-                                const blitz::Array<double, 1>& Residual_cov_diag);
-  virtual void print(std::ostream& Os) const;
+                                const blitz::Array<double, 1>& Residual_cov_diag) override;
+  void print(std::ostream& Os) const override;
   // Maximum number of iterations.
   inline int maximum_number_iteration() const { return max_iteration; }
   inline void maximum_number_iteration(int Max_iter) { max_iteration = Max_iter; }

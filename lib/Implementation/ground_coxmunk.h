@@ -15,22 +15,22 @@ public:
                 const blitz::Array<double, 1>& Refr_index,
                 boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
 
-  virtual SpurrBrdfType spurr_brdf_type() const
+  SpurrBrdfType spurr_brdf_type() const override
   { return SpurrBrdfType::COXMUNK; }
-  virtual ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const;
+  ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const override;
 
   virtual const AutoDerivative<double> windspeed() const;
 
   virtual double refractive_index(const int Spec_idx) const;
   
 
-  virtual std::string sub_state_identifier() const { return "ground/coxmunk"; }
+  std::string sub_state_identifier() const override { return "ground/coxmunk"; }
 
-  virtual std::string state_vector_name_i(int i) const;
+  std::string state_vector_name_i(int i) const override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
   
-  virtual void update_sub_state_hook();
+  void update_sub_state_hook() override;
 
 private:
 

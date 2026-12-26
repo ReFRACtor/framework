@@ -33,7 +33,9 @@ public:
   SpectralBound(const std::vector<DoubleWithUnit>& Lower_bound,
 		const std::vector<DoubleWithUnit>& Upper_bound);
   SpectralBound(const ArrayWithUnit<double, 2>& Bound);
-  virtual ~SpectralBound() {}
+  virtual ~SpectralBound() = default;
+  SpectralBound(const SpectralBound&) = default;
+  SpectralBound& operator=(const SpectralBound&) = default;
 
 //-----------------------------------------------------------------------
 /// Number of spectrometers.

@@ -99,13 +99,13 @@ class IdentitySpectrumSampling: public SpectrumSampling {
 public:
   IdentitySpectrumSampling(int nspec) : SpectrumSampling(nspec) {}
   virtual ~IdentitySpectrumSampling() {}
-  virtual SpectralDomain spectral_domain([[maybe_unused]] int spec_index, 
+  SpectralDomain spectral_domain([[maybe_unused]] int spec_index, 
 		 const SpectralDomain& Lowres_grid, 
-		 [[maybe_unused]] const DoubleWithUnit& Edge_extension) const
+		 [[maybe_unused]] const DoubleWithUnit& Edge_extension) const override
   {
     return Lowres_grid;
   }
-  virtual void print(std::ostream& Os) const {Os << "IdentitySpectrumSampling";}
+  void print(std::ostream& Os) const override {Os << "IdentitySpectrumSampling";}
 private:
   IdentitySpectrumSampling() {}
   friend class boost::serialization::access;

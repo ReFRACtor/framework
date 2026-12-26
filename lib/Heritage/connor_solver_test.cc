@@ -14,10 +14,10 @@ BOOST_FIXTURE_TEST_SUITE(connor_solver, GlobalFixture)
 // 4, 5.
 class CostFunctionTest : public CostFunction {
 public:
-  virtual void cost_function(const blitz::Array<double, 1>& x,
+  void cost_function(const blitz::Array<double, 1>& x,
                         blitz::Array<double, 1>& Residual,
                         blitz::Array<double, 1>& Se,
-                        blitz::Array<double, 2>& Jacobian) const
+                        blitz::Array<double, 2>& Jacobian) const override
   {
     Jacobian.resize(10, 5);
     Jacobian = 0;
@@ -50,7 +50,7 @@ public:
     Se.resize(10);
     Se = 1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6;
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   { Os << "CostFunctionTest"; }
 };
 
@@ -58,10 +58,10 @@ public:
 // should go to the apriori and stick there.
 class CostFunctionRankDegenerate : public CostFunction {
 public:
-  virtual void cost_function(const blitz::Array<double, 1>& x,
+  void cost_function(const blitz::Array<double, 1>& x,
                         blitz::Array<double, 1>& Residual,
                         blitz::Array<double, 1>& Se,
-                        blitz::Array<double, 2>& Jacobian) const
+                        blitz::Array<double, 2>& Jacobian) const override
   {
     Jacobian.resize(10, 6);
     Jacobian = 0;
@@ -94,7 +94,7 @@ public:
     Se.resize(10);
     Se = 1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6;
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   { Os << "CostFunctionTest"; }
 };
 
@@ -265,10 +265,10 @@ public:
     y = 5, 1.5, 2;
     se = 0.25, 1, 4;
   }
-  virtual void cost_function(const Array<double, 1>& X,
+  void cost_function(const Array<double, 1>& X,
                              Array<double, 1>& Residual,
                              Array<double, 1>& Se,
-                             Array<double, 2>& Jacobian) const
+                             Array<double, 2>& Jacobian) const override
   {
     firstIndex i1; secondIndex i2;
     ++ncall;
@@ -279,7 +279,7 @@ public:
     Jacobian.resize(3, 2);
     Jacobian = a;
   }
-  virtual void print(std::ostream& Os) const { Os << "LinearCost"; }
+  void print(std::ostream& Os) const override { Os << "LinearCost"; }
   Array<double, 2> a;
   Array<double, 1> b, y, se;
   mutable int ncall = 0;
@@ -291,10 +291,10 @@ public:
 // solver has to throw steps away and raise gamma.
 class ExpCost : public CostFunction {
 public:
-  virtual void cost_function(const Array<double, 1>& X,
+  void cost_function(const Array<double, 1>& X,
                              Array<double, 1>& Residual,
                              Array<double, 1>& Se,
-                             Array<double, 2>& Jacobian) const
+                             Array<double, 2>& Jacobian) const override
   {
     double e = exp(X(0));
     Residual.resize(2);
@@ -304,12 +304,12 @@ public:
     Jacobian.resize(2, 1);
     Jacobian = e, 2 * e;
   }
-  virtual void print(std::ostream& Os) const { Os << "ExpCost"; }
+  void print(std::ostream& Os) const override { Os << "ExpCost"; }
 };
 
 class CountIteration : public Observer<ConnorSolver> {
 public:
-  virtual void notify_update(const ConnorSolver&) { ++n; }
+  void notify_update(const ConnorSolver&) override { ++n; }
   int n = 0;
 };
 

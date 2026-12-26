@@ -33,7 +33,7 @@ public:
 
   virtual void flush(log_level l) = 0;
 
-  void print(std::ostream& Os) {Os << "LogImp";}
+  void print(std::ostream& Os) const {Os << "LogImp";}
 protected:
   std::ostringstream os;
 };
@@ -113,7 +113,7 @@ public:
   static LogHelper warning() {return log(LogImp::WARNING);}
   static LogHelper error() {return log(LogImp::ERROR);}
   static LogHelper fatal() {return log(LogImp::FATAL);}
-  void print(std::ostream& Os) {Os << "Logger";}
+  void print(std::ostream& Os) const {Os << "Logger";}
 //-----------------------------------------------------------------------
 /// Place to stash a timer, if you don't otherwise have an easy place
 /// to create and pass this around. Mostly used for internal

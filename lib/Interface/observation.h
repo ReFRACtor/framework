@@ -33,25 +33,25 @@ class Observation : public StackedRadianceMixin,
 public:
   virtual ~Observation() {}
   
-  virtual void add_observer(Observer<Observation>& Obs) 
+  void add_observer(Observer<Observation>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<Observation>& Obs) 
+  void remove_observer(Observer<Observation>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
   /// Number of spectral channels
-  virtual int num_channels() const = 0;
+  int num_channels() const override = 0;
 
   /// The spectral grid of the radiance values, implemented by inheriting class
-  virtual SpectralDomain spectral_domain(int sensor_index) const = 0;
+  SpectralDomain spectral_domain(int sensor_index) const override = 0;
 
   /// Measured spectrum for the given spectral channel. Note that this may be empty.
   ///
   /// \param sensor_index Band to give value for
   /// \param skip_jacobian If true, don't do the Jacobian
   /// \return The set of radiances, possibly empty.
-  virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false) const = 0;
+  Spectrum radiance(int sensor_index, bool skip_jacobian = false) const override = 0;
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Observation";
   }

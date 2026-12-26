@@ -23,15 +23,15 @@ public:
         const boost::shared_ptr<RelativeHumidity>& Rh,
         double Reference_wn = 1e4/0.755);
   virtual ~AerosolOptical() {}
-  virtual void notify_update(const StateVector& Sv) 
+  void notify_update(const StateVector& Sv) override 
   {
     nvar = Sv.state_with_derivative().number_variable();
     cache_is_stale = true;
     notify_update_do(*this); 
   }
 
-  virtual ArrayAd<double, 2> extinction_optical_depth_each_layer(double wn) const;
-  virtual ArrayAd<double, 2> scattering_optical_depth_each_layer(double wn) const;
+  ArrayAd<double, 2> extinction_optical_depth_each_layer(double wn) const override;
+  ArrayAd<double, 2> scattering_optical_depth_each_layer(double wn) const override;
 
 //-----------------------------------------------------------------------
 /// For performance, we cache some data as we calculate it. This
@@ -39,32 +39,32 @@ public:
 /// and when it changes notify other observers that we have changed.
 //-----------------------------------------------------------------------
 
-  virtual void notify_update([[maybe_unused]] const Pressure& P)
+  void notify_update([[maybe_unused]] const Pressure& P) override
   {
     cache_is_stale = true;
     notify_update_do(*this);
   }
-  virtual void notify_update([[maybe_unused]] const AerosolExtinction& A)
+  void notify_update([[maybe_unused]] const AerosolExtinction& A) override
   {
     cache_is_stale = true;
     notify_update_do(*this);
   }
-  virtual void notify_update([[maybe_unused]] const AerosolProperty& A)
+  void notify_update([[maybe_unused]] const AerosolProperty& A) override
   {
     cache_is_stale = true;
     notify_update_do(*this);
   }
 
-  virtual ArrayAd<double, 3> pf_mom(double wn, int pindex,
-                                    int nummom = -1, int numscat = -1) const;
+  ArrayAd<double, 3> pf_mom(double wn, int pindex,
+                                    int nummom = -1, int numscat = -1) const override;
   virtual blitz::Array<double, 3> pf_mom(double wn, 
                       const blitz::Array<double, 2>& frac_aer) const;
-  virtual ArrayAd<double, 3> pf_mom(double wn, 
+  ArrayAd<double, 3> pf_mom(double wn, 
                             const ArrayAd<double, 2>& frac_aer,
-                            int nummom = -1, int numscat = -1) const;
-  virtual int number_particle() const { return (int) aext.size(); }
+                            int nummom = -1, int numscat = -1) const override;
+  int number_particle() const override { return (int) aext.size(); }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
 //-----------------------------------------------------------------------
 // Optical depth of each aerosol type or total
@@ -127,8 +127,8 @@ public:
 
   const boost::shared_ptr<Pressure>& pressure() const
   { return press; }
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     BOOST_FOREACH(auto i, aext)
       res.push_back(i);

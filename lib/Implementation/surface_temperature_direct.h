@@ -24,14 +24,14 @@ public:
   /// the temperature grid.
   //-----------------------------------------------------------------------
 
-  virtual AutoDerivativeWithUnit<double>
-  surface_temperature(int sensor_index) const;
+  AutoDerivativeWithUnit<double>
+  surface_temperature(int sensor_index) const override;
 
-  virtual std::string sub_state_identifier() const
+  std::string sub_state_identifier() const override
   { return "surface_temperature"; }
 
-  std::string state_vector_name_i(int i) const;
-  virtual void print(std::ostream& Os) const
+  std::string state_vector_name_i(int i) const override;
+  void print(std::ostream& Os) const override
   { Os << "SurfaceTemperatureDirect";}
 private:
   Unit units;

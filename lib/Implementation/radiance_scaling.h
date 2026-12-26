@@ -56,7 +56,7 @@ public:
 
   virtual ~RadianceScaling() {};
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   /// Apply scaling and offset coefficients to Radiance 
   virtual void apply_scaling(const SpectralDomain& Grid, SpectralRange& Radiance) const;

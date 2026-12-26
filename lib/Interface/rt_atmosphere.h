@@ -49,11 +49,11 @@ class RtAtmosphere : public Printable<RtAtmosphere>,
 public:
   virtual ~RtAtmosphere() {}
   static AccumulatedTimer timer;
-  virtual void add_observer(Observer<RtAtmosphere>& Obs)
+  void add_observer(Observer<RtAtmosphere>& Obs) override
   {
     add_observer_do(Obs, *this);
   }
-  virtual void remove_observer(Observer<RtAtmosphere>& Obs)
+  void remove_observer(Observer<RtAtmosphere>& Obs) override
   {
     remove_observer_do(Obs, *this);
   }

@@ -28,9 +28,9 @@ public:
     for(int i = 0; i < bad_sample_mask_.rows(); ++i)
       bad_sample_mask_(i, Range::all()) = where(Bad_sample_mask(i, Range::all()), true, false);
   }
-  virtual blitz::Array<double, 1> uncertainty(int Spec_index, const blitz::Array<double, 1>& Radiance) const;
+  blitz::Array<double, 1> uncertainty(int Spec_index, const blitz::Array<double, 1>& Radiance) const override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   double bad_sample_uncertainty() const { return bad_sample_uncer_; }
   const boost::shared_ptr<NoiseModel>& underlying_noise_model() const

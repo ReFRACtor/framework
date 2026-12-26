@@ -33,7 +33,7 @@ public:
   /// Apply the mapped state operation from each mapping
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const
+  ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const override
   {
     ArrayAd<double, 1> mapped_values = retrieval_values.copy();
     for(auto map : mappings)
@@ -46,7 +46,7 @@ public:
   /// mapping
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> retrieval_state(const ArrayAd<double, 1>& initial_values) const
+  ArrayAd<double, 1> retrieval_state(const ArrayAd<double, 1>& initial_values) const override
   {
     ArrayAd<double, 1> init_values = initial_values.copy();
     for(auto map: boost::adaptors::reverse(mappings))
@@ -59,7 +59,7 @@ public:
   /// same as the retrieval_state_index, but this might be different
   /// for mapping that a subset (e.g., StateMappingAtIndexes).
   //-----------------------------------------------------------------------
-  virtual int state_vector_name_index(const int retrieval_state_index) const
+  int state_vector_name_index(const int retrieval_state_index) const override
   {
       int initial_index = retrieval_state_index;
       BOOST_FOREACH(boost::shared_ptr<StateMapping> map, mappings) {
@@ -72,7 +72,7 @@ public:
   /// Determing map name from the composed mappings
   //-----------------------------------------------------------------------
   
-  virtual std::string name() const
+  std::string name() const override
   { 
       std::string map_name = "";
       for(std::size_t map_idx = 0; map_idx < mappings.size(); map_idx++) {

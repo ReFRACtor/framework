@@ -85,7 +85,7 @@ public:
 ///            another ProblemState
 //-----------------------------------------------------------------------
 
-  virtual void set(const ProblemState& s)
+  void set(const ProblemState& s)
   { X.reference(s.X.copy()); }
 
 

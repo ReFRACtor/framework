@@ -27,12 +27,12 @@ class StokesCoefficientImpBase:
     virtual public SubStateVectorArray<StokesCoefficient> {
 public:
   virtual ~StokesCoefficientImpBase() {}
-  virtual ArrayAd<double, 2> stokes_coefficient() const
+  ArrayAd<double, 2> stokes_coefficient() const override
   { fill_cache(); return stokes_coeff; }
-  virtual void update_sub_state_hook() 
+  void update_sub_state_hook() override 
   { cache_stale = true; }
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   { Os << "StokesCoefficientImpBase"; }
 protected:
 //-----------------------------------------------------------------------

@@ -16,11 +16,11 @@ namespace {
 class FixedNoiseModel : public NoiseModel {
 public:
   FixedNoiseModel(const std::vector<Array<double, 1> >& U) : u(U) {}
-  virtual Array<double, 1> uncertainty(int Spec_index,
+  Array<double, 1> uncertainty(int Spec_index,
                                       [[maybe_unused]] const Array<double, 1>& Radiance)
-    const
+    const override
   { return u[Spec_index]; }
-  virtual void print(std::ostream& Os) const { Os << "FixedNoiseModel"; }
+  void print(std::ostream& Os) const override { Os << "FixedNoiseModel"; }
   std::vector<Array<double, 1> > u;
 };
 
@@ -28,10 +28,10 @@ public:
 // radiance.
 class SqrtNoiseModel : public NoiseModel {
 public:
-  virtual Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
-                                      const Array<double, 1>& Radiance) const
+  Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
+                                      const Array<double, 1>& Radiance) const override
   { Array<double, 1> res(sqrt(Radiance)); return res; }
-  virtual void print(std::ostream& Os) const { Os << "SqrtNoiseModel"; }
+  void print(std::ostream& Os) const override { Os << "SqrtNoiseModel"; }
 };
 }
 

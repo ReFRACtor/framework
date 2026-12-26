@@ -325,17 +325,17 @@ ArrayAd<double, 3> AerosolOptical::pf_mom(double wn,
   std::vector<ArrayAd<double, 3> > pf;
   int s1 = 0;
   int s2 = 0;
-  int nvar = frac_aer.number_variable();
+  int num_var = frac_aer.number_variable();
   for(int j = 0; j < frac_aer.cols(); ++j) {
     pf.push_back(aprop[j]->phase_function_moment_each_layer(wn, nummom, numscat));
     s1 = std::max(s1, pf[j].rows());
     s2 = std::max(s2, pf[j].depth());
-    nvar = std::max(nvar, pf[j].number_variable());
+    num_var = std::max(num_var, pf[j].number_variable());
     if(!pf[j].is_constant() && !frac_aer.is_constant() &&
        pf[j].number_variable() != frac_aer.number_variable())
       throw Exception("We don't currently have the code working correctly for combining intermediates and state vector derivatives. We'll need to think through how to do this.");
   }
-  ArrayAd<double, 3> res(s1, nlay, s2, nvar);
+  ArrayAd<double, 3> res(s1, nlay, s2, num_var);
   res = 0;
   for(int j = 0; j < frac_aer.cols(); ++j) {
     Range r1(0, pf[j].rows() - 1);

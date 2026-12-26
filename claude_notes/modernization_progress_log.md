@@ -3144,3 +3144,28 @@ output. What changed in them besides layout, the header line and the final newli
 * With them, for step 3: an accessor that returns a copy has no `const` on the returned type (`-Wignored-qualifiers`).
 
 The input readers (`read_config`) also give a status that nothing reads (`*_inputstatus`); framework doesn't call them.
+
+## 2026-12-26: F1 step 3, warnings (in progress)
+
+Measured first with all the plan's flags at once (`-fsyntax-only`, gcc 16, 554 files): 5,047 places, 1,970 of them in
+library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583 in the generated RT interfaces),
+`-Wold-style-cast` 1,020, `-Wsign-conversion` 943, `-Wdeprecated-copy-dtor` 84, `-Wshadow` 72, `-Wconversion` 63,
+`-Wfloat-conversion` 20, the others below 10. No wrong result found in the groups below.
+
+* **Question 56**: `UNUSED(x)` converted by script to `[[maybe_unused]]` (580 places), both macros deleted. No sibling
+  project uses them. In three files the script put the attribute into a comment above the variable (`-Wunused-but-set-variable` told).
+* **`-Wshadow`**: renames only. Constructor parameters got framework's capitalized form (`Do_solar_sources`), so the
+  keyword names of F5 don't change. `swig_type_mapper_base.h`'s one also belongs in the skeleton.
+* **`-Wsuggest-override`**: at gcc's positions by script (1,226); the generated files by a last step of the generator,
+  `mark_overrides.py`, which compares all the headers, because only the abstract interface's script knows what the
+  two codes share.
+* **`-Wdeprecated-copy-dtor`**: defaulted copies in `GenericObject`, `DoubleWithUnit`, `Spectrum`, `SpectralBound`,
+  `IlsFunction`. The generated Fortran type classes can't be copied any more: a copy of one that owns its Fortran type
+  would have freed it twice. Two tests copied one that doesn't own it.
+* **`-Wcast-qual`**: `Printable` cast away `const`, which hid that `print` of `Spectrum`, `NamedSpectrum`,
+  `RelativeHumidity`, `Logger`, `LogImp` and `LogTiming` wasn't `const`; it is now.
+* **`-Woverloaded-virtual`** (ruling 34, the places read): `set` of the problem state classes hid each other's and
+  nothing overrides one, so it isn't virtual any more. The `Observer` ones (a class overrides the overloads it needs)
+  are by design, and only level 2 of the flag reports them; `-Wall` has level 1.
+* Read on the way: `LRadDriver` allocated an array on every call because half of a comparison was missing. With it
+  right, the path that sizes the same array for no Jacobian has to use Fortran order too.

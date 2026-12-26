@@ -18,9 +18,9 @@ public:
                   const std::vector<boost::shared_ptr<Altitude> >& Alt,
                   const boost::shared_ptr<Constant>& C);
 
-    virtual DoubleWithUnit cross_section(const DoubleWithUnit& W) const;
+    DoubleWithUnit cross_section(const DoubleWithUnit& W) const override;
 
-    virtual void print(std::ostream& Os) const
+    void print(std::ostream& Os) const override
     {
         Os << "RayleighYoung";
     }

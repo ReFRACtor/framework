@@ -43,11 +43,11 @@ public:
    
   virtual ~UniformSpectrumSampling() { }
   
-  virtual SpectralDomain spectral_domain(int spec_index,
+  SpectralDomain spectral_domain(int spec_index,
 					 const SpectralDomain& Lowres_grid, 
-					 const DoubleWithUnit& Edge_extension) const;
+					 const DoubleWithUnit& Edge_extension) const override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
    
 private:
   ArrayWithUnit<double, 1> spec_spacing;

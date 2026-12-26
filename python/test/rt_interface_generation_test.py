@@ -96,3 +96,41 @@ def test_old_parser_not_used():
     assert sources
     bad = re.compile(r"^\s*(from|import)\s+fparser(\.one|\.api|\s+import)", re.MULTILINE)
     assert [os.path.basename(f) for f in sources if bad.search(f.read_text())] == []
+
+
+# Origin: F1 step 3 (-Wsuggest-override)
+def test_mark_overrides(monkeypatch):
+    """A method that overrides one of a base class says so, whatever its parameter is called."""
+    monkeypatch.syspath_prepend(str(GENERATOR))
+    from mark_overrides import mark_overrides
+
+    base = """class Base : public Printable<Base> {
+  virtual void print(std::ostream &os) const = 0;
+};
+class Middle : public Base {
+  virtual const int& nbeams() const = 0;
+  virtual void nbeams(const int& nbeams_in) = 0;
+  virtual void print(std::ostream &os) const = 0;
+};"""
+    concrete = """class Concrete : public virtual Middle {
+  const int& nbeams() const {
+    return x;
+  }
+  void nbeams(const int& n_szangles_in) {
+  }
+  void nbeams(const double& nbeams_in) {
+  }
+  void own() {
+  }
+  virtual void print(std::ostream &os) const {
+  }
+};"""
+    new_base, new_concrete = mark_overrides([base, concrete])
+    assert new_base == base.replace(
+        "nbeams_in) = 0;\n  virtual void print(std::ostream &os) const = 0;",
+        "nbeams_in) = 0;\n  void print(std::ostream &os) const override = 0;",
+    )
+    expected = concrete.replace("nbeams() const {", "nbeams() const override {")
+    expected = expected.replace("n_szangles_in) {", "n_szangles_in) override {")
+    expected = expected.replace("virtual void print(std::ostream &os) const {", "void print(std::ostream &os) const override {")
+    assert new_concrete == expected

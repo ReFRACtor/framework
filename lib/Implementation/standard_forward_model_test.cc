@@ -348,7 +348,7 @@ namespace {
 // Records the names of the spectra the forward model announces.
 class SpectrumNames : public Observer<boost::shared_ptr<NamedSpectrum> > {
 public:
-  virtual void notify_update(const boost::shared_ptr<NamedSpectrum>& S)
+  void notify_update(const boost::shared_ptr<NamedSpectrum>& S) override
   { name.push_back(S->name()); size.push_back(S->spectral_range().data().rows()); }
   std::vector<std::string> name;
   std::vector<int> size;

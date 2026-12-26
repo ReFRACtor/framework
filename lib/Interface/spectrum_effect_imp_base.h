@@ -18,7 +18,7 @@ class SpectrumEffectImpBase:
 public:
   virtual ~SpectrumEffectImpBase() {}
 
-  virtual void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const
+  void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const override
   { Os << "SpectrumEffectImpBase"; }
 protected:
 

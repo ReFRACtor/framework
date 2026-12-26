@@ -17,8 +17,8 @@ FP_IMPLEMENT(GroundLambertianPiecewise);
 
 GroundLambertianPiecewise::GroundLambertianPiecewise(const ArrayWithUnit<double, 1>& spectral_points,
                                                      const blitz::Array<double, 1>& lambertian_values,
-                                                     const boost::shared_ptr<StateMapping>& mapping)
-: GroundPiecewise(spectral_points, lambertian_values, mapping)
+                                                     const boost::shared_ptr<StateMapping>& Mapping)
+: GroundPiecewise(spectral_points, lambertian_values, Mapping)
 {
 }
 

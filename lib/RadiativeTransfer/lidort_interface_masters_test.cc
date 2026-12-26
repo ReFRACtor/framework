@@ -225,7 +225,6 @@ BOOST_AUTO_TEST_CASE(lidort_lps_master)
   Lidort_Main_Outputs& lid_output = lps_master.lidort_out().main();
   Lidort_Linatmos& lid_lpoutput = lps_master.lidort_linout().atmos();
   Lidort_Fixed_Uservalues& fuser_inputs = lps_master.lidort_fixin().userval();
-  Lidort_Modified_Uservalues& muser_inputs = lps_master.lidort_modin().muserval();
   Lidort_Linsurf& lid_lsoutput = lps_master.lidort_linout().surf();
 
   // Get the preprepared atmosphere

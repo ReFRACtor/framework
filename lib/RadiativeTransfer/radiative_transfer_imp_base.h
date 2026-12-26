@@ -27,14 +27,14 @@ public:
   virtual boost::shared_ptr<Spectrum> reflectance_ptr(const SpectralDomain& Spec_domain, int Spec_index, 
 						   bool Skip_jacobian = false) const = 0;
 
-  virtual Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index, 
-			    bool Skip_jacobian = false) const
+  Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index, 
+			    bool Skip_jacobian = false) const override
   {
     Spectrum res = *reflectance_ptr(Spec_domain, Spec_index, Skip_jacobian);
     return res;
   }
 
-  virtual void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const
+  void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const override
   { Os << "RadiativeTransferImpBase"; }
 
 protected:

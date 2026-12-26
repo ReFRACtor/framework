@@ -7,12 +7,12 @@ using namespace FullPhysics;
 class LogImpTest : public LogImp{
 public:
   virtual ~LogImpTest() {}
-  virtual void flush([[maybe_unused]] log_level l)
+  void flush([[maybe_unused]] log_level l) override
   {
     res = os.str();
     os.str("");
   }
-  virtual std::ostream* stream() {return 0;}
+  std::ostream* stream() override {return 0;}
   std::string res;
 };
 BOOST_FIXTURE_TEST_SUITE(logger_test, GlobalFixture)

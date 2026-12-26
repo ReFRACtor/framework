@@ -20,9 +20,9 @@ class CloudFraction : public Printable<CloudFraction>,
 public:
   CloudFraction() {}
   virtual ~CloudFraction() {}
-  virtual void add_observer(Observer<CloudFraction>& Obs) 
+  void add_observer(Observer<CloudFraction>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<CloudFraction>& Obs) 
+  void remove_observer(Observer<CloudFraction>& Obs) override 
   { remove_observer_do(Obs, *this);}
   
 //-----------------------------------------------------------------------
@@ -63,11 +63,11 @@ public:
 		const boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>())
   {init(Cfrac, Mapping);}
   virtual ~CloudFractionFromState() {}
-  virtual std::string sub_state_identifier() const 
+  std::string sub_state_identifier() const override 
   { return "cloud_fraction"; }
-  virtual std::string state_vector_name_i([[maybe_unused]] int i) const
+  std::string state_vector_name_i([[maybe_unused]] int i) const override
   { return "Cloud Fraction"; }
-  virtual AutoDerivative<double> cloud_fraction() const
+  AutoDerivative<double> cloud_fraction() const override
   { return mapped_state()(0); }
   virtual void cloud_fraction(const AutoDerivative<double>& Cf)
   {
@@ -77,7 +77,7 @@ public:
     AutoDerivative<double> r = mapping->retrieval_state(cf)(0);
     coeff(0) = r;
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "Cloud Fraction State Vector: " << cloud_fraction();
   }
@@ -113,13 +113,13 @@ public:
   (const boost::shared_ptr<GenericObjectWithCloudHandling> & Obj)
   { cloud_handling_vector_.push_back(Obj); }
   virtual ~ForwardModelWithCloudHandling() {}
-  virtual void setup_grid() { fmodel_->setup_grid(); }
-  virtual int num_channels() const { return fmodel_->num_channels(); }
-  virtual SpectralDomain spectral_domain(int sensor_index) const
+  void setup_grid() override { fmodel_->setup_grid(); }
+  int num_channels() const override { return fmodel_->num_channels(); }
+  SpectralDomain spectral_domain(int sensor_index) const override
   { return fmodel_->spectral_domain(sensor_index); }
-  virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false)
-    const;
-  virtual void print(std::ostream& Os) const;
+  Spectrum radiance(int sensor_index, bool skip_jacobian = false)
+    const override;
+  void print(std::ostream& Os) const override;
 
 //-----------------------------------------------------------------------
 /// Change the clear/cloud state of the underlying forward model
@@ -146,12 +146,12 @@ public:
   { return cfrac_; }
 
   /// Required observable functions
-  virtual void add_observer(Observer<boost::shared_ptr<NamedSpectrum> > & Obs)
+  void add_observer(Observer<boost::shared_ptr<NamedSpectrum> > & Obs) override
   {
     add_observer_do(Obs);
   }
 
-  virtual void remove_observer(Observer<boost::shared_ptr<NamedSpectrum> >& Obs)
+  void remove_observer(Observer<boost::shared_ptr<NamedSpectrum> >& Obs) override
   {
     remove_observer_do(Obs);
   }
@@ -165,8 +165,8 @@ public:
 /// "owned" by this object.
 //-----------------------------------------------------------------------
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     res.push_back(fmodel_);
     res.push_back(cfrac_);

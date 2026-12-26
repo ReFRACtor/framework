@@ -83,9 +83,9 @@ public:
   SolarAbsorptionGfitFile(const std::string& Line_list_file,
                           double Fraction_solar_diameter = 1.0);
   virtual ~SolarAbsorptionGfitFile() {}
-  virtual void print(std::ostream& Os) const;
-  virtual Spectrum solar_absorption_spectrum(
-     const SpectralDomain& spec_domain) const;
+  void print(std::ostream& Os) const override;
+  Spectrum solar_absorption_spectrum(
+     const SpectralDomain& spec_domain) const override;
 
   //-----------------------------------------------------------------------
   /// Fraction of solar diameter that we view.

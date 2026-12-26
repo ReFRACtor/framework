@@ -14,9 +14,9 @@ class StokesCoefficient : public Printable<StokesCoefficient>,
 			  public Observable<StokesCoefficient> {
 public:
   virtual ~StokesCoefficient() {}
-  virtual void add_observer(Observer<StokesCoefficient>& Obs) 
+  void add_observer(Observer<StokesCoefficient>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<StokesCoefficient>& Obs) 
+  void remove_observer(Observer<StokesCoefficient>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------

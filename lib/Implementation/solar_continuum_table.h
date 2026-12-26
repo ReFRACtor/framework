@@ -19,9 +19,9 @@ public:
 		      const std::string& Hdf_group,
 		      bool Convert_from_photon = true);
   virtual ~SolarContinuumTable() {}
-  virtual void print(std::ostream& Os) const;
-  virtual Spectrum solar_continuum_spectrum(
-     const SpectralDomain& spec_domain) const;
+  void print(std::ostream& Os) const override;
+  Spectrum solar_continuum_spectrum(
+     const SpectralDomain& spec_domain) const override;
 private:
   Unit domain_unit, range_unit;
   LinearInterpolate<double, double> table;

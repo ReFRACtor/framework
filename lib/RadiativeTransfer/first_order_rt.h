@@ -26,10 +26,10 @@ public:
                bool do_thermal = false);
 
   /// Number of quadtature streams in the cosine half space
-  virtual int number_stream() const { return rt_driver()->number_stream(); }
+  int number_stream() const override { return rt_driver()->number_stream(); }
   
   /// Number of moments for scattering matrix.
-  int number_moment() const { return rt_driver()->number_moment(); };
+  int number_moment() const override { return rt_driver()->number_moment(); };
   
   /// Convenience routine to get brdf driver object
   const boost::shared_ptr<LidortBrdfDriver> brdf_driver() const
@@ -39,7 +39,7 @@ public:
   const boost::shared_ptr<FirstOrderDriver> rt_driver() const 
   { return boost::shared_ptr<FirstOrderDriver>(boost::dynamic_pointer_cast<FirstOrderDriver>(rt_driver_)); }
 
-  virtual void print(std::ostream& Os, bool Short_form = false) const;
+  void print(std::ostream& Os, bool Short_form = false) const override;
 private:
   FirstOrderRt() {}
   friend class boost::serialization::access;

@@ -56,7 +56,7 @@ public:
       subset(data) = dt;
     }
   }
-  virtual void write() { h->hdf_file().write_field(d, data); }
+  void write() override { h->hdf_file().write_field(d, data); }
 private:
   Array<T, 1> subset(const Array<T, 3>& V) 
   {return V(0, V.cols() - 1, Range::all());}
@@ -80,7 +80,7 @@ public:
     data.resizeAndPreserve(1, data.cols() + 1);
     data(0, data.cols() - 1) = dt;
   }
-  virtual void write() { h->hdf_file().write_field(d, data); }
+  void write() override { h->hdf_file().write_field(d, data); }
 private:
   boost::shared_ptr<HdfFileGenerating> h;
   std::string d;

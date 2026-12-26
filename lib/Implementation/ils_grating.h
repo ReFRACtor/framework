@@ -25,16 +25,16 @@ public:
 
   virtual ~IlsGrating() = default;
 
-  virtual blitz::Array<double, 1> apply_ils
+  blitz::Array<double, 1> apply_ils
   (const blitz::Array<double, 1>& High_resolution_wave_number,
    const blitz::Array<double, 1>& High_resolution_radiance,
-   const std::vector<int>& Pixel_list) const;
-  virtual ArrayAd<double, 1> apply_ils
+   const std::vector<int>& Pixel_list) const override;
+  ArrayAd<double, 1> apply_ils
   (const blitz::Array<double, 1>& High_resolution_wave_number,
    const ArrayAd<double, 1>& High_resolution_radiance,
-   const std::vector<int>& Pixel_list) const;
+   const std::vector<int>& Pixel_list) const override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Underlying IlsFunction

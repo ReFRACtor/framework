@@ -20,13 +20,13 @@ public:
 		   const boost::shared_ptr<Pressure>& Coeff_Press = NULL);
 
   virtual ~AbsorberVmrLevel() {}
-  virtual void print(std::ostream& Os) const;
-  virtual std::string sub_state_identifier() const
+  void print(std::ostream& Os) const override;
+  std::string sub_state_identifier() const override
   {
     return "absorber_levels/" + mapping->name() + "/" + gas_name();
   }
 
-  virtual std::string state_vector_name_i(int i) const;
+  std::string state_vector_name_i(int i) const override;
 
   //-----------------------------------------------------------------------
   /// Pressure levels that the mapped vmr is on
@@ -44,7 +44,7 @@ public:
   blitz::Array<double, 1> coeff_pressure_profile() const;
   
 protected:
-  virtual void calc_vmr() const;
+  void calc_vmr() const override;
   AbsorberVmrLevel() {}
 private:
   boost::shared_ptr<Pressure> coeff_pressure;

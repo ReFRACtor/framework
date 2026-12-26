@@ -17,8 +17,8 @@ FP_IMPLEMENT(GroundEmissivityPiecewise);
 
 GroundEmissivityPiecewise::GroundEmissivityPiecewise(const ArrayWithUnit<double, 1>& spectral_points,
                                                      const blitz::Array<double, 1>& emissivity_values,
-                                                     const boost::shared_ptr<StateMapping>& mapping)
-: GroundPiecewise(spectral_points, emissivity_values, mapping)
+                                                     const boost::shared_ptr<StateMapping>& Mapping)
+: GroundPiecewise(spectral_points, emissivity_values, Mapping)
 {
 }
 

@@ -126,12 +126,12 @@ VlidortRt::VlidortRt(const boost::shared_ptr<RtAtmosphere>& Atm,
                      int Number_moments,
                      bool Do_multi_scatt_only,
                      int nstokes,
-                     bool do_solar_sources,
-                     bool do_thermal_emission,
-                     bool do_thermal_scattering)
-: SpurrRt(Atm, Stokes_coef, Sza, Zen, Azm, do_solar_sources, do_thermal_emission)
+                     bool Do_solar_sources,
+                     bool Do_thermal_emission,
+                     bool Do_thermal_scattering)
+: SpurrRt(Atm, Stokes_coef, Sza, Zen, Azm, Do_solar_sources, Do_thermal_emission)
 {
-  rt_driver_.reset(new VLidortRtDriver(Number_streams, Number_moments, Do_multi_scatt_only, surface_type(), Zen, Pure_nadir, nstokes, do_solar_sources, do_thermal_emission, do_thermal_scattering));
+  rt_driver_.reset(new VLidortRtDriver(Number_streams, Number_moments, Do_multi_scatt_only, surface_type(), Zen, Pure_nadir, nstokes, Do_solar_sources, Do_thermal_emission, Do_thermal_scattering));
 }
 
 VlidortRt::VlidortRt(const boost::shared_ptr<RtAtmosphere>& Atm,
@@ -141,12 +141,12 @@ VlidortRt::VlidortRt(const boost::shared_ptr<RtAtmosphere>& Atm,
                      int Number_moments,
                      bool Do_multi_scatt_only,
                      int nstokes,
-                     bool do_solar_sources,
-                     bool do_thermal_emission,
-                     bool do_thermal_scattering)
-: SpurrRt(Atm, Stokes_coef, do_solar_sources, do_thermal_emission)
+                     bool Do_solar_sources,
+                     bool Do_thermal_emission,
+                     bool Do_thermal_scattering)
+: SpurrRt(Atm, Stokes_coef, Do_solar_sources, Do_thermal_emission)
 {
-  rt_driver_.reset(new VLidortRtDriver(Number_streams, Number_moments, Do_multi_scatt_only, surface_type(), zen, Pure_nadir, nstokes, do_solar_sources, do_thermal_emission, do_thermal_scattering));
+  rt_driver_.reset(new VLidortRtDriver(Number_streams, Number_moments, Do_multi_scatt_only, surface_type(), zen, Pure_nadir, nstokes, Do_solar_sources, Do_thermal_emission, Do_thermal_scattering));
 }
 
 //-----------------------------------------------------------------------

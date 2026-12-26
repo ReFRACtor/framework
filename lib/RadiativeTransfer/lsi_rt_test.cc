@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_CASE(err_est)
   wn_i = 0;
   for(double wn = 12929.94; wn <= 13210.15; wn += 0.01, ++wn_i)
     wn_arr(wn_i) = wn;
-  ArrayAd<double, 2> err_est = rt.correction_only(wn_arr, 0);
+  ArrayAd<double, 2> err_calc = rt.correction_only(wn_arr, 0);
   Logger::info() << low_rt->atmosphere_ptr()->timer_info();
   Array<double, 1> err_est_expect;
   expected_data >> err_est_expect;
@@ -34,15 +34,15 @@ BOOST_AUTO_TEST_CASE(err_est)
                                 // regenerate expected values.
     ofstream out_expt(test_data_dir() + "expected/lsi_rt/lsi_expected");
     out_expt << std::setprecision(20) << std::scientific 
-             << err_est.value()(Range::all(), 0) << std::endl;
+             << err_calc.value()(Range::all(), 0) << std::endl;
   }
   if(false) {
     for(int i = 0; i < err_est_expect.rows(); i++) {
-      std::cerr << "[" << i << "]: e: " << err_est_expect(i) << " c: " << err_est.value()(i, 0) 
-                << " d: " << (err_est_expect(i) - err_est.value()(i, 0)) << std::endl;
+      std::cerr << "[" << i << "]: e: " << err_est_expect(i) << " c: " << err_calc.value()(i, 0) 
+                << " d: " << (err_est_expect(i) - err_calc.value()(i, 0)) << std::endl;
     }
   }
-  BOOST_CHECK_MATRIX_CLOSE_TOL(err_est.value()(Range::all(), 0), 
+  BOOST_CHECK_MATRIX_CLOSE_TOL(err_calc.value()(Range::all(), 0), 
                                err_est_expect, 1e-7);
 }
 

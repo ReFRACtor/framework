@@ -16,22 +16,22 @@ public:
   Level1bAverage(const std::vector<boost::shared_ptr<Level1b> >& Data)
     : l1b(Data) {}
   virtual ~Level1bAverage() {}
-  virtual int number_spectrometer() const;
-  virtual DoubleWithUnit relative_velocity(int Spec_index) const;
-  virtual Time time(int Spec_index) const;
-  virtual SpectralDomain sample_grid(int Spec_index) const;
+  int number_spectrometer() const override;
+  DoubleWithUnit relative_velocity(int Spec_index) const override;
+  Time time(int Spec_index) const override;
+  SpectralDomain sample_grid(int Spec_index) const override;
 
-  virtual DoubleWithUnit latitude(int i) const;
-  virtual DoubleWithUnit longitude(int i) const;
-  virtual DoubleWithUnit sounding_zenith(int i) const;
-  virtual DoubleWithUnit sounding_azimuth(int i) const;
-  virtual blitz::Array<double, 1> stokes_coefficient(int i) const;
-  virtual DoubleWithUnit solar_zenith(int i) const;
-  virtual DoubleWithUnit solar_azimuth(int i) const;
-  virtual DoubleWithUnit altitude(int i) const;
+  DoubleWithUnit latitude(int i) const override;
+  DoubleWithUnit longitude(int i) const override;
+  DoubleWithUnit sounding_zenith(int i) const override;
+  DoubleWithUnit sounding_azimuth(int i) const override;
+  blitz::Array<double, 1> stokes_coefficient(int i) const override;
+  DoubleWithUnit solar_zenith(int i) const override;
+  DoubleWithUnit solar_azimuth(int i) const override;
+  DoubleWithUnit altitude(int i) const override;
 
-  virtual void print(std::ostream& Os) const;
-  virtual SpectralRange radiance(int Spec_index) const;
+  void print(std::ostream& Os) const override;
+  SpectralRange radiance(int Spec_index) const override;
 private:
   template <typename T>
   bool check_field_equal(T && check_field) const;

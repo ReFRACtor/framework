@@ -18,8 +18,8 @@ public:
   FpLogger(int Verbosity_level = LogImp::DEBUG)
     : verbosity_level_(Verbosity_level) { }
   virtual ~FpLogger() {}
-  virtual void flush(log_level l);
-  virtual std::ostream* stream() {return &std::cout;}
+  void flush(log_level l) override;
+  std::ostream* stream() override {return &std::cout;}
 private:
   int verbosity_level_;
 };

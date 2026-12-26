@@ -15,7 +15,7 @@ using namespace blitz;
 namespace {
 class CountGenericState : public Observer<GenericState> {
 public:
-  virtual void notify_update(const GenericState&) { ++n; }
+  void notify_update(const GenericState&) override { ++n; }
   int n = 0;
 };
 }

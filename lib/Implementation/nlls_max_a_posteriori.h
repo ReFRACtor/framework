@@ -33,7 +33,7 @@ public:
 /// \return Residual
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> residual();
+  blitz::Array<double, 1> residual() override;
 
 
 //-----------------------------------------------------------------------
@@ -43,14 +43,14 @@ public:
 /// \return The Jacobian of the cost function.
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 2> jacobian();
+  blitz::Array<double, 2> jacobian() override;
 
 
 //-----------------------------------------------------------------------
 /// Return the size of the residual that will be returned by residual()
 //-----------------------------------------------------------------------
 
-  virtual int residual_size() const
+  int residual_size() const override
   { return MAP->measurement_size()+MAP->expected_parameter_size(); }
 
 
@@ -58,7 +58,7 @@ public:
 /// Return the expected size of the parameter X.
 //-----------------------------------------------------------------------
 
-  virtual int expected_parameter_size() const
+  int expected_parameter_size() const override
   { return MAP->expected_parameter_size(); }
 
 
@@ -68,7 +68,7 @@ public:
 /// \param x Input value
 //-----------------------------------------------------------------------
 
-  virtual void parameters(const blitz::Array<double, 1>& x);
+  void parameters(const blitz::Array<double, 1>& x) override;
 
 
 //-----------------------------------------------------------------------
@@ -80,7 +80,7 @@ public:
 /// \return Current parameter values
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> parameters() const
+  blitz::Array<double, 1> parameters() const override
   { return NLLSProblemState::parameters(); }
 
 
@@ -93,7 +93,7 @@ public:
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "NLLSMaxAPosteriori"; }
 
 

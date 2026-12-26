@@ -20,9 +20,9 @@ public:
                              const std::vector<std::string>& Desc_band_names,
                              boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
 
-  virtual SpurrBrdfType spurr_brdf_type() const
+  SpurrBrdfType spurr_brdf_type() const override
   { return SpurrBrdfType::EMISSIVITY; }
-  virtual ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const;
+  ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const override;
 
   virtual const AutoDerivative<double> emissivity(const DoubleWithUnit wave_point, const int spec_index) const;
 
@@ -45,14 +45,14 @@ public:
     return reference_points(spec_index);
   }
 
-  virtual std::string sub_state_identifier() const
+  std::string sub_state_identifier() const override
   {
     return "ground/emissivity_polynomial";
   }
 
-  virtual std::string state_vector_name_i(int i) const;
+  std::string state_vector_name_i(int i) const override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 protected:
 
   GroundEmissivityPolynomial(const blitz::Array<double, 1>& Spec_coeffs,

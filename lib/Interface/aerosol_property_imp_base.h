@@ -20,21 +20,21 @@ class AerosolPropertyImpBase:
 {
 public:
   virtual ~AerosolPropertyImpBase() {}
-  virtual ArrayAd<double,1> extinction_coefficient_each_layer(double wn) 
-    const = 0;
-  virtual ArrayAd<double, 1> scattering_coefficient_each_layer(double wn)
-    const = 0;
-  virtual ArrayAd<double, 3> 
+  ArrayAd<double,1> extinction_coefficient_each_layer(double wn) 
+    const override = 0;
+  ArrayAd<double, 1> scattering_coefficient_each_layer(double wn)
+    const override = 0;
+  ArrayAd<double, 3> 
   phase_function_moment_each_layer(double wn, int nmom = -1, 
-				   int nscatt = -1) const = 0;
+				   int nscatt = -1) const override = 0;
 
-  virtual std::string sub_state_identifier() const { return "aerosol/property"; }
+  std::string sub_state_identifier() const override { return "aerosol/property"; }
 
-  virtual std::string state_vector_name_i(int i) const 
+  std::string state_vector_name_i(int i) const override 
   {
       return "Aerosol Property Coeff " + boost::lexical_cast<std::string>(i + 1);
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   { Os << "AerosolPropertyImpBase"; }
 
 //-----------------------------------------------------------------------

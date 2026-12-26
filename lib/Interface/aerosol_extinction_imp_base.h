@@ -18,11 +18,11 @@ class AerosolExtinctionImpBase:
     virtual public SubStateVectorArray<AerosolExtinction> {
 public:
   virtual ~AerosolExtinctionImpBase() {}
-  virtual std::string aerosol_name() const {return aerosol_name_;}
+  std::string aerosol_name() const override {return aerosol_name_;}
   virtual ArrayAd<double, 1> aerosol_extinction
   (Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
-  virtual AutoDerivative<double> extinction_for_layer(int i) const;
-  virtual void update_sub_state_hook() 
+  AutoDerivative<double> extinction_for_layer(int i) const override;
+  void update_sub_state_hook() override 
   { cache_stale = true; }
 
 //-----------------------------------------------------------------------
@@ -30,7 +30,7 @@ public:
 /// implemented
 //-----------------------------------------------------------------------
   virtual std::string model_short_name() const = 0;
-  virtual void print(std::ostream& Os) const { Os << "AerosolExtinctionImpBase"; }
+  void print(std::ostream& Os) const override { Os << "AerosolExtinctionImpBase"; }
 
 //-----------------------------------------------------------------------
 /// Returns the value of the coefficients used to generate the aerosol

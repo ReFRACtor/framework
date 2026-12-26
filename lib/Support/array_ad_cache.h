@@ -34,7 +34,7 @@ namespace FullPhysics {
     public:
       ArrayAdMapCache() { }
       virtual ~ArrayAdMapCache() {}
-      inline virtual ArrayAd<T, D> operator[](const K& key) const
+      inline ArrayAd<T, D> operator[](const K& key) const override
       { 
         typename std::map<K, ArrayAd<T, D> >::const_iterator value_it;
         value_it = cache_map.find(key);
@@ -43,24 +43,24 @@ namespace FullPhysics {
         return value_it->second;
       }
 
-      inline virtual bool is_valid(const K& key) const
+      inline bool is_valid(const K& key) const override
       { 
         return cache_map.find(key) != cache_map.end();
       }
 
-      inline virtual void insert(const K& key, const ArrayAd<T, D>& value)
+      inline void insert(const K& key, const ArrayAd<T, D>& value) override
       { 
         ArrayAd<T, D> cached_copy;
         cached_copy = value;
         cache_map.insert(std::pair<K, ArrayAd<T, D> >(key, cached_copy));
       }
 
-      inline virtual void erase(const K& key)
+      inline void erase(const K& key) override
       {
         cache_map.erase(key);
       }
 
-      inline virtual void clear()
+      inline void clear() override
       {
         cache_map.clear();
       }
@@ -119,7 +119,7 @@ namespace FullPhysics {
 
       /// Retrieve a specific key and error if it is no keys are available
       /// However, will return the closest one available
-      inline virtual ArrayAd<T, D> operator[](const K& key) const
+      inline ArrayAd<T, D> operator[](const K& key) const override
       {
         typename std::vector<std::pair<K, ArrayAd<T, D> > >::const_iterator value_it;
         value_it = find(key);
@@ -128,14 +128,14 @@ namespace FullPhysics {
         return value_it->second;
       }
 
-      inline virtual bool is_valid(const K& key) const
+      inline bool is_valid(const K& key) const override
       { 
         return find(key) != cached_data_.end();
       }
 
       /// Insert the cached item into the currently available slot in the vector
       /// or creates a new slot.
-      inline virtual void insert(const K& key, const ArrayAd<T, D>& value)
+      inline void insert(const K& key, const ArrayAd<T, D>& value) override
       { 
         ArrayAd<T, D> cached_copy;
         cached_copy = value;
@@ -148,7 +148,7 @@ namespace FullPhysics {
 
       /// Removes a specific item from the vector
       /// This call can be expensive since it will need to shift items down
-      inline virtual void erase(const K& key)
+      inline void erase(const K& key) override
       {
         typename std::vector<std::pair<K, ArrayAd<T, D> > >::iterator value_it;
         value_it = find(key);
@@ -160,7 +160,7 @@ namespace FullPhysics {
 
       /// clear simply resets the location of of the cache index by default
       /// without clearing any memory.
-      inline virtual void clear()
+      inline void clear() override
       {
         cache_index = 0;
       }

@@ -18,7 +18,7 @@ class PrintSpectrum: public Observer<boost::shared_ptr<NamedSpectrum> >
 {
 public:
   virtual ~PrintSpectrum() {}
-  virtual void notify_update(const boost::shared_ptr<NamedSpectrum>& S)
+  void notify_update(const boost::shared_ptr<NamedSpectrum>& S) override
   {
     std::cerr << S->name() << ": " << S->spectral_range().data() << "\n";
   };
@@ -71,7 +71,7 @@ namespace {
 // The object the forward model with cloud handling toggles.
 class CloudSwitch : public GenericObjectWithCloudHandling {
 public:
-  virtual void notify_do_cloud_update() { ++nupdate; }
+  void notify_do_cloud_update() override { ++nupdate; }
   int nupdate = 0;
 };
 
@@ -90,11 +90,11 @@ public:
              1, 1;
     wn = 1000, 1001, 1002;
   }
-  virtual void setup_grid() { ++nsetup; }
-  virtual int num_channels() const { return 1; }
-  virtual SpectralDomain spectral_domain(int) const
+  void setup_grid() override { ++nsetup; }
+  int num_channels() const override { return 1; }
+  SpectralDomain spectral_domain(int) const override
   { return SpectralDomain(wn, units::inv_cm); }
-  virtual Spectrum radiance(int, bool Skip_jacobian = false) const
+  Spectrum radiance(int, bool Skip_jacobian = false) const override
   {
     const Array<double, 2>& a = sw->do_cloud() ? acloud : aclear;
     double b = sw->do_cloud() ? 0.1 : 0.0;
@@ -120,7 +120,7 @@ public:
 
 class SpectrumNames : public Observer<boost::shared_ptr<NamedSpectrum> > {
 public:
-  virtual void notify_update(const boost::shared_ptr<NamedSpectrum>& S)
+  void notify_update(const boost::shared_ptr<NamedSpectrum>& S) override
   { name.push_back(S->name()); }
   std::vector<std::string> name;
 };

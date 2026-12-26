@@ -53,7 +53,7 @@ public:
 ///            another CostFuncDiffState
 //-----------------------------------------------------------------------
 
-  virtual void set(const CostFuncDiffState& s);
+  void set(const CostFuncDiffState& s);
 
 
 //-----------------------------------------------------------------------
@@ -64,7 +64,7 @@ public:
 /// components associated with the state as well.
 //-----------------------------------------------------------------------
 
-  virtual void clear()
+  void clear() override
   { CostFuncState::clear(); G.free(); }
 
 
@@ -72,7 +72,7 @@ public:
 /// \brief Prints description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "CostFuncDiffState"; }
 
 

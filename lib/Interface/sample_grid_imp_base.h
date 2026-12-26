@@ -16,10 +16,10 @@ namespace FullPhysics {
 class SampleGridImpBase: virtual public SubStateVectorArray<SampleGrid> {
 public:
   virtual ~SampleGridImpBase() = default;
-  virtual void update_sub_state_hook()
+  void update_sub_state_hook() override
   { // Nothing to do
   }
-  virtual void print(std::ostream& Os) const { Os << "SampleGridImpBase"; }
+  void print(std::ostream& Os) const override { Os << "SampleGridImpBase"; }
   SampleGridImpBase(const SampleGridImpBase& V) = default;
 protected:
 

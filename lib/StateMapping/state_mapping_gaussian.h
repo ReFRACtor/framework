@@ -36,14 +36,14 @@ public:
   virtual AutoDerivative<double> total_optical_depth
   (ArrayAd<double, 1> component) const;
 
-  virtual ArrayAd<double, 1> mapped_state
-  (const ArrayAd<double, 1>& retrieval_values) const;
+  ArrayAd<double, 1> mapped_state
+  (const ArrayAd<double, 1>& retrieval_values) const override;
   
-  virtual ArrayAd<double, 1> retrieval_state
-  (const ArrayAd<double, 1>& initial_values) const
+  ArrayAd<double, 1> retrieval_state
+  (const ArrayAd<double, 1>& initial_values) const override
   { return initial_values;}
 
-  virtual std::string name() const { return map_name; }
+  std::string name() const override { return map_name; }
 private:
   std::string map_name;
   double min_desired_;

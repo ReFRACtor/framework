@@ -47,10 +47,10 @@ class AerosolPhaseFunctionPassThruHelper : public AerosolPhaseFunctionHelper {
 public:
   AerosolPhaseFunctionPassThruHelper
   (const std::vector<ArrayAd<double, 3> >& aerosol_pf_moments);
-  virtual const std::vector<ArrayAd<double, 3> >
+  const std::vector<ArrayAd<double, 3> >
   phase_function_moments_per_particle(int num_moments = -1,
-				      int num_scattering = -1) const;
-  virtual void print(std::ostream& Os) const
+				      int num_scattering = -1) const override;
+  void print(std::ostream& Os) const override
   {Os << "AerosolPhaseFunctionPassThruHelper";}
 private:
   std::vector<ArrayAd<double, 3> > aerosol_pf_moments_in;
@@ -68,10 +68,10 @@ class AerosolPhaseFunctionComputeHelper : public AerosolPhaseFunctionHelper {
 public:
   AerosolPhaseFunctionComputeHelper(const DoubleWithUnit spectral_point,
 				    const boost::shared_ptr<Aerosol>& aerosol);
-  virtual const std::vector<ArrayAd<double, 3> >
+  const std::vector<ArrayAd<double, 3> >
   phase_function_moments_per_particle(int num_moments = -1,
-				      int num_scattering = -1) const;
-  virtual void print(std::ostream& Os) const
+				      int num_scattering = -1) const override;
+  void print(std::ostream& Os) const override
   {Os << "AerosolPhaseFunctionComputeHelper";}
 private:
   double wn;
@@ -106,11 +106,11 @@ public:
 /// Sizes of types of information stored
 //-----------------------------------------------------------------------
 
-  virtual int number_layers() const
+  int number_layers() const override
   { assert_sizes(); return rayleigh_optical_depth_.rows(); }
-  virtual int number_gas_particles() const
+  int number_gas_particles() const override
   { assert_sizes(); return gas_optical_depth_per_particle_.cols(); }
-  virtual int number_aerosol_particles() const
+  int number_aerosol_particles() const override
   {
     assert_sizes();
     return aerosol_extinction_optical_depth_per_particle_.cols();
@@ -125,7 +125,7 @@ public:
 /// \f$
 //-----------------------------------------------------------------------
   
-  virtual ArrayAd<double, 1> rayleigh_optical_depth() const
+  ArrayAd<double, 1> rayleigh_optical_depth() const override
   { assert_init(); return rayleigh_optical_depth_; }
 
 //-----------------------------------------------------------------------
@@ -133,23 +133,23 @@ public:
 /// type: \f$ \tau_{gas,lp} \f$
 //-----------------------------------------------------------------------
   
-  virtual ArrayAd<double, 2> gas_optical_depth_per_particle() const
+  ArrayAd<double, 2> gas_optical_depth_per_particle() const override
   { assert_init(); return gas_optical_depth_per_particle_; }
 
 //-----------------------------------------------------------------------
 /// Returns Aerosol extinction optical depth for each layer and particle type: \f$ \tau_{aer\_ext,lp} \f$
 //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 2> aerosol_extinction_optical_depth_per_particle()
-    const
+  ArrayAd<double, 2> aerosol_extinction_optical_depth_per_particle()
+    const override
   { assert_init(); return aerosol_extinction_optical_depth_per_particle_; }
 
 //-----------------------------------------------------------------------
 /// Returns Aerosol scattering optical depth for each layer and particle type: \f$ \tau_{aer\_sca,lp} \f$
 //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 2> aerosol_scattering_optical_depth_per_particle()
-    const
+  ArrayAd<double, 2> aerosol_scattering_optical_depth_per_particle()
+    const override
   { assert_init(); return aerosol_scattering_optical_depth_per_particle_; }
 
 //-----------------------------------------------------------------------
@@ -157,36 +157,36 @@ public:
 /// Dimensions: num_moments x num_layers x num_scattering
 //-----------------------------------------------------------------------
   
-  virtual const std::vector<ArrayAd<double, 3> >
+  const std::vector<ArrayAd<double, 3> >
   aerosol_phase_function_moments_per_particle(int num_moments = -1,
-					      int num_scattering = -1) const;
+					      int num_scattering = -1) const override;
 
 //-----------------------------------------------------------------------
 // These accessors only calculate their value if their stored value is empty
 //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> gas_optical_depth_per_layer() const;
-  virtual ArrayAd<double, 1> aerosol_extinction_optical_depth_per_layer() const;
-  virtual ArrayAd<double, 1> aerosol_scattering_optical_depth_per_layer() const;
+  ArrayAd<double, 1> gas_optical_depth_per_layer() const override;
+  ArrayAd<double, 1> aerosol_extinction_optical_depth_per_layer() const override;
+  ArrayAd<double, 1> aerosol_scattering_optical_depth_per_layer() const override;
 
-  virtual ArrayAd<double, 1> total_optical_depth() const;
-  virtual ArrayAd<double, 1> total_single_scattering_albedo() const;
+  ArrayAd<double, 1> total_optical_depth() const override;
+  ArrayAd<double, 1> total_single_scattering_albedo() const override;
 
-  virtual ArrayAd<double, 1> rayleigh_fraction() const;
-  virtual ArrayAd<double, 2> aerosol_fraction() const;
+  ArrayAd<double, 1> rayleigh_fraction() const override;
+  ArrayAd<double, 2> aerosol_fraction() const override;
 
   virtual boost::shared_ptr<AerosolPhaseFunctionHelper>
   aerosol_phase_function_helper() const
   { return aerosol_phase_function_helper_; }
 
-  virtual ArrayAd<double, 3>
-  rayleigh_phase_function_moments_portion(int num_scattering = -1) const;
-  virtual ArrayAd<double, 3>
+  ArrayAd<double, 3>
+  rayleigh_phase_function_moments_portion(int num_scattering = -1) const override;
+  ArrayAd<double, 3>
   aerosol_phase_function_moments_portion(int num_moments = -1,
-					 int num_scattering = -1) const;
-  virtual ArrayAd<double, 3>
+					 int num_scattering = -1) const override;
+  ArrayAd<double, 3>
   total_phase_function_moments(int num_moments = -1,
-			       int num_scattering = -1) const;
+			       int num_scattering = -1) const override;
 
 //-----------------------------------------------------------------------
 /// Matrix that can be multiplied by the jacobians output by this
@@ -195,7 +195,7 @@ public:
 /// num_input_jacobians
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 3> intermediate_jacobian() const
+  blitz::Array<double, 3> intermediate_jacobian() const override
   { assert_init(); return intermediate_jacobian_; }
     
 protected:

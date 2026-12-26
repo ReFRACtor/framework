@@ -39,20 +39,20 @@ public:
 
   virtual ~NonuniformSpectrumSampling() {}
 
-  virtual SpectralDomain spectral_domain_interpolated(int Spec_index, 
+  SpectralDomain spectral_domain_interpolated(int Spec_index, 
 		 const SpectralDomain& Lowres_grid, 
-		 const DoubleWithUnit& Edge_extension) const
+		 const DoubleWithUnit& Edge_extension) const override
   { return interpolated_sampling->
       spectral_domain(Spec_index, Lowres_grid, Edge_extension); }
-  virtual SpectralDomain spectral_domain(int spec_index,
+  SpectralDomain spectral_domain(int spec_index,
 		 const SpectralDomain& Lowres_grid, 
-		 const DoubleWithUnit& Edge_extension) const;
+		 const DoubleWithUnit& Edge_extension) const override;
 
-  virtual bool need_interpolation(int Spec_index) const
+  bool need_interpolation(int Spec_index) const override
   { return (spec_domain[Spec_index].data().rows() > 0); }
-  virtual void print(std::ostream& Os) const;
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  void print(std::ostream& Os) const override;
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     res.push_back(interpolated_sampling);
     return res;

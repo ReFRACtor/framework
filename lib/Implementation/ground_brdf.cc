@@ -292,8 +292,8 @@ const blitz::Array<double, 2> GroundBrdf::brdf_covariance(int spec_index) const
     int ret_num_param = statevector_covariance().rows() / desc_band_names.size();
     int ret_cov_offset = ret_num_param * spec_index;
 
-    blitz::Array<double, 2> cov(num_coeff, num_coeff);
-    cov = 0.0;
+    blitz::Array<double, 2> res(num_coeff, num_coeff);
+    res = 0.0;
 
     // Copy out the retrieved covariance values into a matrix for the spectrometer that includes
     // zeros for non retrieved elements
@@ -301,12 +301,12 @@ const blitz::Array<double, 2> GroundBrdf::brdf_covariance(int spec_index) const
     for (int out_idx_a = 0; out_idx_a < num_coeff; out_idx_a++) {
         int in_idx_b = ret_cov_offset;
         for (int out_idx_b = 0; out_idx_b < num_coeff; out_idx_b++) {
-            cov(out_idx_a, out_idx_b) = statevector_covariance()(in_idx_a, in_idx_b++);
+            res(out_idx_a, out_idx_b) = statevector_covariance()(in_idx_a, in_idx_b++);
         }
         in_idx_a++;
     }
 
-    return cov;
+    return res;
 }
 
 // Helper function

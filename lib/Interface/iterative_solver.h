@@ -83,10 +83,10 @@ public:
 // solver state.
 //-----------------------------------------------------------------------
 
-  virtual void add_observer(Observer<IterativeSolver>& Obs)
+  void add_observer(Observer<IterativeSolver>& Obs) override
     { add_observer_do(Obs, *this);}
 
-  virtual void remove_observer(Observer<IterativeSolver>& Obs)
+  void remove_observer(Observer<IterativeSolver>& Obs) override
     { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------

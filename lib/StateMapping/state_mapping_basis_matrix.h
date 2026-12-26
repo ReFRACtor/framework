@@ -26,10 +26,10 @@ public:
 			  const blitz::Array<double, 2>& Inverse_basis_matrix);
   virtual ~StateMappingBasisMatrix() {}
   
-  virtual ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const;
-  virtual ArrayAd<double, 1> retrieval_state
-  (const ArrayAd<double, 1>& initial_values) const;
-  virtual std::string name() const { return "basis matrix"; }
+  ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const override;
+  ArrayAd<double, 1> retrieval_state
+  (const ArrayAd<double, 1>& initial_values) const override;
+  std::string name() const override { return "basis matrix"; }
 
   //-----------------------------------------------------------------------
   /// Matrix that takes us from the retrieval grid to the forward

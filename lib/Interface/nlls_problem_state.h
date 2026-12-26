@@ -82,7 +82,7 @@ public:
 ///            another NLLSProblemState
 //-----------------------------------------------------------------------
 
-  virtual void set(const NLLSProblemState& s);
+  void set(const NLLSProblemState& s);
 
 
 //-----------------------------------------------------------------------
@@ -93,7 +93,7 @@ public:
 /// components associated with the state as well.
 //-----------------------------------------------------------------------
 
-  virtual void clear()
+  void clear() override
   { ProblemState::clear(); R.free(); J.free(); }
 
 
@@ -101,7 +101,7 @@ public:
 /// \brief Prints description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "NLLSProblemState"; }
 
 

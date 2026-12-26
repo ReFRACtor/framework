@@ -36,17 +36,17 @@ public:
   }
   virtual ~AerosolExtinctionLevel() {}
 
-  virtual std::string sub_state_identifier() const { return "aerosol_extinction/" + mapping->name() +
+  std::string sub_state_identifier() const override { return "aerosol_extinction/" + mapping->name() +
           "/" + aerosol_name(); }
 
-  virtual std::string state_vector_name_i(int i) const
+  std::string state_vector_name_i(int i) const override
   { return "Aerosol " + aerosol_name() + " " + mapping->name() + " Aerosol Ext for Press Lvl " +
       boost::lexical_cast<std::string>(i + 1); }
 
-  virtual std::string model_short_name() const { return "profile_" + mapping->name(); }
-  virtual void print(std::ostream& Os) const;
+  std::string model_short_name() const override { return "profile_" + mapping->name(); }
+  void print(std::ostream& Os) const override;
 protected:
-  virtual void calc_aerosol_extinction() const;
+  void calc_aerosol_extinction() const override;
   AerosolExtinctionLevel() {}
 private:
   friend class boost::serialization::access;

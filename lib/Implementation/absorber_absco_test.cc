@@ -17,21 +17,21 @@ namespace {
 class OtherBroadenerAbsco : public AbscoHdf {
 public:
   OtherBroadenerAbsco(const std::string& Fname) : AbscoHdf(Fname) {}
-  virtual std::string broadener_name(int) const { return "n2"; }
+  std::string broadener_name(int) const override { return "n2"; }
 };
 
 // Not an Absco.
 class PlainGasAbsorption : public GasAbsorption {
 public:
-  virtual bool have_data(double) const { return true; }
-  virtual std::string broadener_name(int) const { return ""; }
-  virtual DoubleWithUnit absorption_cross_section
+  bool have_data(double) const override { return true; }
+  std::string broadener_name(int) const override { return ""; }
+  DoubleWithUnit absorption_cross_section
   (double, const DoubleWithUnit&, const DoubleWithUnit&,
-   const ArrayWithUnit<double, 1>&) const
+   const ArrayWithUnit<double, 1>&) const override
   { return DoubleWithUnit(1e-25, "cm^2"); }
-  virtual AutoDerivativeWithUnit<double> absorption_cross_section
+  AutoDerivativeWithUnit<double> absorption_cross_section
   (double, const DoubleWithUnit&, const AutoDerivativeWithUnit<double>&,
-   const ArrayAdWithUnit<double, 1>&) const
+   const ArrayAdWithUnit<double, 1>&) const override
   { return AutoDerivativeWithUnit<double>(1e-25, "cm^2"); }
 };
 

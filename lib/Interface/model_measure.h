@@ -78,7 +78,7 @@ public:
 
   virtual ~ModelMeasure() {}
 
-  virtual void clear()
+  void clear() override
   {
     ModelState::clear();
     if(msrmnt_does_not_change)
@@ -464,7 +464,7 @@ public:
 /// \brief Prints description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "ModelMeasure"; }
 
 

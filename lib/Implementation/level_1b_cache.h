@@ -26,9 +26,9 @@ public:
 	       const std::vector<boost::shared_ptr<Time> >& Tm,
 	       const std::vector<boost::shared_ptr<SpectralRange> >& Rad);
   virtual ~Level1bCache() {}
-  virtual void print(std::ostream& Os) const {Os << "Level1bCache";}
-  virtual int number_spectrometer() const { return (int) lat.size(); }
-  virtual DoubleWithUnit latitude(int i) const 
+  void print(std::ostream& Os) const override {Os << "Level1bCache";}
+  int number_spectrometer() const override { return (int) lat.size(); }
+  DoubleWithUnit latitude(int i) const override 
   { 
     range_check(i, 0, number_spectrometer());
     return lat[i];
@@ -43,7 +43,7 @@ public:
     range_check(i, 0, number_spectrometer());
     lat[i] = V;
   }
-  virtual DoubleWithUnit longitude(int i) const
+  DoubleWithUnit longitude(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
     return lon[i];
@@ -58,7 +58,7 @@ public:
     range_check(i, 0, number_spectrometer());
     lon[i] = V;
   }
-  virtual DoubleWithUnit sounding_zenith(int i) const
+  DoubleWithUnit sounding_zenith(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
     return szen[i];
@@ -73,7 +73,7 @@ public:
     range_check(i, 0, number_spectrometer());
     szen[i] = V;
   }
-  virtual DoubleWithUnit sounding_azimuth(int i) const
+  DoubleWithUnit sounding_azimuth(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
     return sazm[i];
@@ -88,7 +88,7 @@ public:
     range_check(i, 0, number_spectrometer());
     sazm[i] = V;
   }
-  virtual DoubleWithUnit solar_zenith(int i) const
+  DoubleWithUnit solar_zenith(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
     return solzen[i];
@@ -103,7 +103,7 @@ public:
     range_check(i, 0, number_spectrometer());
     solzen[i] = V;
   }
-  virtual DoubleWithUnit solar_azimuth(int i) const
+  DoubleWithUnit solar_azimuth(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
     return solazm[i];
@@ -118,7 +118,7 @@ public:
     range_check(i, 0, number_spectrometer());
     solazm[i] = V;
   }
-  virtual DoubleWithUnit altitude(int i) const
+  DoubleWithUnit altitude(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
     return alt[i];
@@ -133,7 +133,7 @@ public:
     range_check(i, 0, number_spectrometer());
     alt[i] = V;
   }
-  virtual DoubleWithUnit relative_velocity(int i) const
+  DoubleWithUnit relative_velocity(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
     return rvel[i];
@@ -148,7 +148,7 @@ public:
     range_check(i, 0, number_spectrometer());
     rvel[i] = V;
   }
-  virtual blitz::Array<double, 1> stokes_coefficient(int i) const
+  blitz::Array<double, 1> stokes_coefficient(int i) const override
   {
     range_check(i, 0, number_spectrometer());
     return stk_coeff[i];
@@ -164,7 +164,7 @@ public:
     stk_coeff[i].reference(V.copy());
   }
 
-  SpectralDomain sample_grid(int i) const
+  SpectralDomain sample_grid(int i) const override
   {
     range_check(i, 0, number_spectrometer());
     return samp_grid[i];
@@ -180,7 +180,7 @@ public:
     samp_grid[i] = V;
   }
 
-  virtual Time time(int i) const
+  Time time(int i) const override
   {
     range_check(i, 0, number_spectrometer());
     return tm[i];
@@ -195,7 +195,7 @@ public:
     range_check(i, 0, number_spectrometer());
     tm[i] = V;
   }
-  virtual SpectralRange radiance(int i) const
+  SpectralRange radiance(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
     return rad[i];

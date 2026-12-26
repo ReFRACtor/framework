@@ -24,9 +24,9 @@ class Ground : public Printable<Ground>, virtual public StateVectorObserver,
                public Observable<Ground> {
 public:
   virtual ~Ground() {}
-  virtual void add_observer(Observer<Ground>& Obs) 
+  void add_observer(Observer<Ground>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<Ground>& Obs) 
+  void remove_observer(Observer<Ground>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------

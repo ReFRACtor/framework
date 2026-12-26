@@ -30,6 +30,9 @@ public:
   {{ type_base_class_name }}() : fortran_type_c(0), owns_pointer(true) {}
   {{ type_base_class_name }}(void* allocated_f_type_c) : fortran_type_c(allocated_f_type_c), owns_pointer(false) {}
   virtual ~{{ type_base_class_name }}() = default;
+  // A copy would free the Fortran type a second time
+  {{ type_base_class_name }}(const {{ type_base_class_name }}&) = delete;
+  {{ type_base_class_name }}& operator=(const {{ type_base_class_name }}&) = delete;
   void* fortran_type_ptr() { return fortran_type_c; }
 
   virtual void print(std::ostream &output_stream) const = 0;

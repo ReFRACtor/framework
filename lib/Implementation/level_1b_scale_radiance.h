@@ -17,45 +17,45 @@ public:
 
     virtual ~Level1bScaleRadiance() {}
 
-    virtual int number_spectrometer() const 
+    int number_spectrometer() const override 
     { return l1b->number_spectrometer(); }
 
-    virtual DoubleWithUnit relative_velocity(int Spec_index) const
+    DoubleWithUnit relative_velocity(int Spec_index) const override
     { return l1b->relative_velocity(Spec_index); }
 
-    virtual Time time(int Spec_index) const
+    Time time(int Spec_index) const override
     { return l1b->time(Spec_index); }
 
-    virtual DoubleWithUnit latitude(int i) const
+    DoubleWithUnit latitude(int i) const override
     { return l1b->latitude(i); }
 
-    virtual DoubleWithUnit longitude(int i) const
+    DoubleWithUnit longitude(int i) const override
     { return l1b->longitude(i); }
 
-    virtual DoubleWithUnit sounding_zenith(int i) const
+    DoubleWithUnit sounding_zenith(int i) const override
     { return l1b->sounding_zenith(i); }
 
-    virtual DoubleWithUnit sounding_azimuth(int i) const
+    DoubleWithUnit sounding_azimuth(int i) const override
     { return l1b->sounding_azimuth(i); }
 
-    virtual blitz::Array<double, 1> stokes_coefficient(int i) const
+    blitz::Array<double, 1> stokes_coefficient(int i) const override
     { return l1b->stokes_coefficient(i); }
 
-    virtual DoubleWithUnit solar_zenith(int i) const
+    DoubleWithUnit solar_zenith(int i) const override
     { return l1b->solar_zenith(i); }
 
-    virtual DoubleWithUnit solar_azimuth(int i) const
+    DoubleWithUnit solar_azimuth(int i) const override
     { return l1b->solar_azimuth(i); }
 
-    virtual DoubleWithUnit altitude(int i) const
+    DoubleWithUnit altitude(int i) const override
     { return l1b->altitude(i); }
 
-    virtual SpectralDomain sample_grid(int Spec_index) const
+    SpectralDomain sample_grid(int Spec_index) const override
     { return l1b->sample_grid(Spec_index); }
 
-    virtual SpectralRange radiance(int Spec_index) const;
+    SpectralRange radiance(int Spec_index) const override;
 
-    virtual void print(std::ostream& Os) const;
+    void print(std::ostream& Os) const override;
 private:
     boost::shared_ptr<Level1b> l1b;
     blitz::Array<double, 1> scaling;

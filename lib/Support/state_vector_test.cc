@@ -18,14 +18,14 @@ public:
   {
   }
   virtual ~StateVectorTest() {}
-  virtual void update_sub_state
+  void update_sub_state
   (const ArrayAd<double, 1>& Sv_sub,
-   [[maybe_unused]] const blitz::Array<double, 2>& Cov)
+   [[maybe_unused]] const blitz::Array<double, 2>& Cov) override
   {
     x.reference(Sv_sub.value());
   }
   // Pure virtual since the file was last built
-  virtual ArrayAd<double, 1> sub_state_vector_values() const
+  ArrayAd<double, 1> sub_state_vector_values() const override
   { return sv_sub; }
   blitz::Array<double, 1> x;
   virtual void print(std::ostream& Os) const { Os << "StateVectorTest"; }
@@ -35,8 +35,8 @@ public:
 class SelfRemovingNameObserver : public StateVectorObserver {
 public:
   SelfRemovingNameObserver() : n(0) {}
-  virtual void state_vector_name(const StateVector& Sv,
-                                 [[maybe_unused]] blitz::Array<std::string, 1>& Sv_name) const
+  void state_vector_name(const StateVector& Sv,
+                                 [[maybe_unused]] blitz::Array<std::string, 1>& Sv_name) const override
   {
     ++n;
     const_cast<StateVector&>(Sv).remove_observer

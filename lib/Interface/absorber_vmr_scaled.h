@@ -17,11 +17,11 @@ public:
                     const std::string& Gas_name);
 
   virtual ~AbsorberVmrScaled() {}
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
-  virtual std::string sub_state_identifier() const { return "absorber_scaled/" + gas_name(); }
+  std::string sub_state_identifier() const override { return "absorber_scaled/" + gas_name(); }
 
-  virtual std::string state_vector_name_i([[maybe_unused]] int i) const
+  std::string state_vector_name_i([[maybe_unused]] int i) const override
   { return gas_name() + " Scaling factor"; }
 
   //-----------------------------------------------------------------------
@@ -51,7 +51,7 @@ public:
   virtual blitz::Array<double, 1> pressure_profile() const = 0;
 
 protected:
-  virtual void calc_vmr() const;
+  void calc_vmr() const override;
   AbsorberVmrScaled() {}
 private:
   friend class boost::serialization::access;

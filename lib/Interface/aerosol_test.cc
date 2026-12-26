@@ -23,12 +23,12 @@ public:
   TestAext(const Array<double, 1>& C, const boost::shared_ptr<Pressure>& P)
     : AerosolExtinctionImpBase("Test", C, P) {}
   virtual ~TestAext() {}
-  virtual std::string model_short_name() const { return "test"; }
-  virtual std::string sub_state_identifier() const { return "test_aext"; }
+  std::string model_short_name() const override { return "test"; }
+  std::string sub_state_identifier() const override { return "test_aext"; }
   AutoDerivative<double> tot_aod() const
   { fill(); return total_aod(); }
 protected:
-  virtual void calc_aerosol_extinction() const { aext = coefficient(); }
+  void calc_aerosol_extinction() const override { aext = coefficient(); }
 private:
   void fill() const { aext.reference(coefficient().copy()); }
 };
@@ -41,12 +41,12 @@ public:
   TestAprop() { }
   void do_init(const Array<double, 1>& C) { init(C); }
   virtual ~TestAprop() {}
-  virtual ArrayAd<double, 1> extinction_coefficient_each_layer(double) const
+  ArrayAd<double, 1> extinction_coefficient_each_layer(double) const override
   { return ArrayAd<double, 1>(); }
-  virtual ArrayAd<double, 1> scattering_coefficient_each_layer(double) const
+  ArrayAd<double, 1> scattering_coefficient_each_layer(double) const override
   { return ArrayAd<double, 1>(); }
-  virtual ArrayAd<double, 3>
-  phase_function_moment_each_layer(double, int = -1, int = -1) const
+  ArrayAd<double, 3>
+  phase_function_moment_each_layer(double, int = -1, int = -1) const override
   { return ArrayAd<double, 3>(); }
 };
 }

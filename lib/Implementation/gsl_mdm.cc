@@ -23,6 +23,6 @@ gsl_multimin_function gsl_get_mdm(const FullPhysics::CostFunc *cost)
   gsl_multimin_function f;
   f.n = cost->expected_parameter_size();
   f.f = &gsl_mdm_c;
-  f.params = (void *) cost;
+  f.params = const_cast<FullPhysics::CostFunc*>(cost);
   return f;
 }

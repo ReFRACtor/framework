@@ -11,7 +11,7 @@ public:
   ModelState();
   ModelState(const ModelState& s);
   virtual ~ModelState();
-  virtual void set(const ModelState& s);
+  void set(const ModelState& s);
   virtual void clear();
   %pickle_serialization();
 };

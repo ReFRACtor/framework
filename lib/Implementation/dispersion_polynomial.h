@@ -74,12 +74,12 @@ public:
     return (t < 0 ? 0 : sqrt(t)); 
   }
 
-  virtual std::string sub_state_identifier() const { return "dispersion/" + band_name_; } 
+  std::string sub_state_identifier() const override { return "dispersion/" + band_name_; } 
 
-  virtual std::string state_vector_name_i(int i) const;
-  virtual SpectralDomain pixel_grid() const;
-  virtual SpectralDomain sample_grid() const { return this->pixel_grid(); };
-  virtual void print(std::ostream& Os) const;
+  std::string state_vector_name_i(int i) const override;
+  SpectralDomain pixel_grid() const override;
+  SpectralDomain sample_grid() const override { return this->pixel_grid(); };
+  void print(std::ostream& Os) const override;
 private:
   void initialize();
 

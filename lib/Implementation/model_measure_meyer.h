@@ -16,19 +16,19 @@ public:
 
   virtual ~ModelMeasureMeyer() {}
 
-  virtual void model_eval();
+  void model_eval() override;
 
-  virtual void jacobian_eval();
+  void jacobian_eval() override;
 
-  virtual void model_jacobian_eval();
+  void model_jacobian_eval() override;
 
-  virtual int expected_parameter_size() const { return 3; }
+  int expected_parameter_size() const override { return 3; }
 
 //-----------------------------------------------------------------------
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "ModelMeasureMeyer"; }
 
 

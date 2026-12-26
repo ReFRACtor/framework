@@ -38,19 +38,19 @@ public:
   /// becomes stale when the Atmosphere is changed, so we observe atm
   /// and mark the cache when it changes. 
   //-----------------------------------------------------------------------
-  virtual void notify_update(const RtAtmosphere& atm)
+  void notify_update(const RtAtmosphere& Atm) override
   {
     alt_spec_index_cache = -1;
     geo_valid = false;
-    rt_driver_->notify_update(atm);
+    rt_driver_->notify_update(Atm);
   }
 
   /// Number of stokes in returned stokes values
   /// Note that LIDORT will only ever calculate the first stoke index for I,
-  virtual int number_stokes() const { return stokes_coef->stokes_coefficient().cols(); }
+  int number_stokes() const override { return stokes_coef->stokes_coefficient().cols(); }
 
   /// Number of quadtature streams in the cosine half space
-  virtual int number_stream() const = 0;
+  int number_stream() const override = 0;
 
   /// Number of moments for scattering matrix.
   virtual int number_moment() const = 0;
@@ -63,10 +63,10 @@ public:
     return ground_->spurr_brdf_type();
   }
 
-  virtual void print(std::ostream& Os, bool Short_form = false) const;
+  void print(std::ostream& Os, bool Short_form = false) const override;
 
-  virtual blitz::Array<double, 1> stokes_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
-  virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+  blitz::Array<double, 1> stokes_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const override;
+  ArrayAd<double, 1> stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const override;
 
   //-----------------------------------------------------------------------
   /// As stokes_single_wn, with the geometry given in the call instead of
@@ -145,8 +145,8 @@ public:
 
   static bool serialize_full_state;
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res =
       RadiativeTransferSingleWn::subobject_list();
     res.push_back(rt_driver_);

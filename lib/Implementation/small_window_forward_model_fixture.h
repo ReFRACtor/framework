@@ -19,10 +19,10 @@ namespace FullPhysics {
 class AlbedoRt : public RadiativeTransfer {
 public:
   AlbedoRt(const boost::shared_ptr<Ground>& G) : ground(G) {}
-  virtual int number_stokes() const { return 1; }
-  virtual int number_spectrometer() const { return 3; }
-  virtual ArrayAd<double, 2> stokes_and_jacobian
-  (const SpectralDomain& Spec_domain, int Spec_index) const
+  int number_stokes() const override { return 1; }
+  int number_spectrometer() const override { return 3; }
+  ArrayAd<double, 2> stokes_and_jacobian
+  (const SpectralDomain& Spec_domain, int Spec_index) const override
   {
     blitz::Array<double, 1> wn(Spec_domain.wavenumber());
     ArrayAd<double, 2> res;
@@ -34,12 +34,12 @@ public:
     }
     return res;
   }
-  virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-                                  int Spec_index) const
+  blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
+                                  int Spec_index) const override
   { return stokes_and_jacobian(Spec_domain, Spec_index).value(); }
-  virtual Spectrum reflectance(const SpectralDomain& Spec_domain,
+  Spectrum reflectance(const SpectralDomain& Spec_domain,
                                int Spec_index, bool Skip_jacobian = false)
-    const
+    const override
   {
     ArrayAd<double, 2> s = stokes_and_jacobian(Spec_domain, Spec_index);
     ArrayAd<double, 1> r(s(blitz::Range::all(), 0));
@@ -47,7 +47,7 @@ public:
       r = ArrayAd<double, 1>(r.value().copy());
     return Spectrum(Spec_domain, SpectralRange(r.copy(), Unit("sr^-1")));
   }
-  virtual void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const
+  void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const override
   { Os << "AlbedoRt"; }
   boost::shared_ptr<Ground> ground;
 };

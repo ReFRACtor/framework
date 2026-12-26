@@ -19,7 +19,7 @@ public:
 		   const std::string& Gas_name);
   virtual ~AbsorberVmrMet() {}
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
   /// Humidity from MET, used to write to output file
@@ -29,13 +29,13 @@ public:
   //-----------------------------------------------------------------------
   /// VMR values converted from specific humidity
   //-----------------------------------------------------------------------
-  virtual blitz::Array<double, 1> vmr_profile() const;
+  blitz::Array<double, 1> vmr_profile() const override;
 
   //-----------------------------------------------------------------------
   /// Pressure levels that humidity is on from MET, used to write
   /// to output file 
   //-----------------------------------------------------------------------
-  virtual blitz::Array<double, 1> pressure_profile() const;
+  blitz::Array<double, 1> pressure_profile() const override;
 
 protected:
   AbsorberVmrMet() {}

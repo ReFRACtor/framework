@@ -18,9 +18,9 @@ public:
   ExampleLevel1bInfo(const boost::shared_ptr<HdfFile>& input_file);
   ExampleLevel1bInfo(const std::string& input_filename);
     
-  std::vector<boost::shared_ptr<Level1b>> level1b_list();
+  std::vector<boost::shared_ptr<Level1b>> level1b_list() override;
   const boost::shared_ptr<HdfFile>& input() const { return input_;}
-  virtual void print(std::ostream& Os) const { Os << "ExampleLevel1bInfo"; }
+  void print(std::ostream& Os) const override { Os << "ExampleLevel1bInfo"; }
     
 private:
   boost::shared_ptr<HdfFile> input_;

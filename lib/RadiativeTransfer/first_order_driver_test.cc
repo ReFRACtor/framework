@@ -85,7 +85,7 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params, Arra
                                                 do_solar, do_thermal);  
 
   // Configured delta-m scaling flag to match
-  auto mbool = lidort_driver.lidort_interface()->lidort_modin().mbool();
+  auto& mbool = lidort_driver.lidort_interface()->lidort_modin().mbool();
   mbool.ts_do_deltam_scaling(do_deltam_scaling);
 
   // Configure sphericity and phase function affecting options
@@ -109,7 +109,7 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params, Arra
 
   // Set up LIDORT to only perform single scattering calculations
   // Do this after sphericity mode since plane-parallel in LIDORT turns off do_focorr
-  auto fbool = lidort_driver.lidort_interface()->lidort_fixin().f_bool();
+  auto& fbool = lidort_driver.lidort_interface()->lidort_fixin().f_bool();
   fbool.ts_do_fullrad_mode(false);
   mbool.ts_do_focorr(true);
   mbool.ts_do_no_azimuth(false);

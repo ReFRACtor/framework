@@ -22,13 +22,13 @@ public:
 
   /// Vector RT needs the full 6-element de-Rooij scattering matrix when
   /// nstokes > 1; scalar (nstokes == 1) needs only the phase function moment.
-  virtual int number_scattering_matrix_elements() const { return nstokes_ > 1 ? 6 : 1; }
+  int number_scattering_matrix_elements() const override { return nstokes_ > 1 ? 6 : 1; }
 
   /// Abstract versions of interfaces
-  const boost::shared_ptr<Spurr_Lps_Masters_Base> rt_interface() const 
+  const boost::shared_ptr<Spurr_Lps_Masters_Base> rt_interface() const override 
   { return boost::dynamic_pointer_cast<Spurr_Lps_Masters_Base>(vlidort_interface_); }
 
-  const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base> brdf_interface() const
+  const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base> brdf_interface() const override
   { return boost::dynamic_pointer_cast<VLidortBrdfDriver>(brdf_driver_)->brdf_interface(); }
 
   /// VLIDORT specific interfaces
@@ -40,22 +40,22 @@ public:
 
   const boost::shared_ptr<VLidort_Lps_Masters> vlidort_interface() const { return vlidort_interface_; }
 
-  const blitz::Array<double, 1> get_intensity() const;
-  void clear_linear_inputs();
-  void copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param, blitz::Array<double, 1>& jac_surf_temp, blitz::Array<double, 2>& jac_atm_temp) const;
+  const blitz::Array<double, 1> get_intensity() const override;
+  void clear_linear_inputs() override;
+  void copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param, blitz::Array<double, 1>& jac_surf_temp, blitz::Array<double, 2>& jac_atm_temp) const override;
 
-  virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
+  void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
                                          const blitz::Array<double, 1>& azm,
-                                         const blitz::Array<double, 1>& zen);
-  virtual const blitz::Array<double, 2> get_multi_view_intensity() const;
-  virtual void copy_multi_view_jacobians(blitz::Array<double, 4>& jac_atm, blitz::Array<double, 3>& jac_surf_param, blitz::Array<double, 2>& jac_surf_temp, blitz::Array<double, 3>& jac_atm_temp) const;
+                                         const blitz::Array<double, 1>& zen) override;
+  const blitz::Array<double, 2> get_multi_view_intensity() const override;
+  void copy_multi_view_jacobians(blitz::Array<double, 4>& jac_atm, blitz::Array<double, 3>& jac_surf_param, blitz::Array<double, 2>& jac_surf_temp, blitz::Array<double, 3>& jac_atm_temp) const override;
 
 protected:
 
-  void initialize_rt(int nstream, int nmoment, bool do_solar_sources, bool do_thermal_emission, bool do_thermal_scattering);
-  void copy_brdf_sup_outputs() const;
-  void setup_phase_function(const blitz::Array<double, 3>& pf);
-  void setup_linear_phase_function(const ArrayAd<double, 3>& pf);
+  void initialize_rt(int nstream, int nmoment, bool do_solar_sources, bool do_thermal_emission, bool do_thermal_scattering) override;
+  void copy_brdf_sup_outputs() const override;
+  void setup_phase_function(const blitz::Array<double, 3>& pf) override;
+  void setup_linear_phase_function(const ArrayAd<double, 3>& pf) override;
 
   boost::shared_ptr<VLidort_Lps_Masters> vlidort_interface_;
 
@@ -64,7 +64,7 @@ protected:
 
 private:
   VLidortRtDriver() : nstokes_(3) {}
-  void initialize_interface(int nstream, int nmoment);
+  void initialize_interface(int nstream, int nmoment) override;
 
   friend class boost::serialization::access;
   template<class Archive> void serialize(Archive & ar, const unsigned int version);

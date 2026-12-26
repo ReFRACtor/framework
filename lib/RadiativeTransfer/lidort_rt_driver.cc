@@ -39,12 +39,12 @@ FP_IMPLEMENT(LidortRtDriver);
 
 LidortRtDriver::LidortRtDriver(int nstream, int nmoment, bool do_multi_scatt_only, 
         int surface_type, const blitz::Array<double, 1>& zen, bool pure_nadir,
-        bool do_solar_sources, bool do_thermal_emission, bool do_thermal_scattering)
-  : MultiScattRtDriver(do_solar_sources, do_thermal_emission)
+        bool Do_solar_sources, bool Do_thermal_emission, bool Do_thermal_scattering)
+  : MultiScattRtDriver(Do_solar_sources, Do_thermal_emission)
 {
   initialize_interface(nstream, nmoment);
   initialize_brdf(surface_type);
-  initialize_rt(nstream, nmoment, do_solar_sources, do_thermal_emission, do_thermal_scattering);
+  initialize_rt(nstream, nmoment, Do_solar_sources, Do_thermal_emission, Do_thermal_scattering);
   
   // Set up scatting mode based on viewing zenith angle
   setup_sphericity(zen, do_multi_scatt_only, pure_nadir);
@@ -63,9 +63,9 @@ void LidortRtDriver::initialize_interface(int nstream, int nmoment)
 
 }
 
-void LidortRtDriver::initialize_rt(int nstream, int nmoment, bool do_solar_sources, bool do_thermal_emission, bool do_thermal_scattering)
+void LidortRtDriver::initialize_rt(int nstream, int nmoment, bool Do_solar_sources, bool Do_thermal_emission, bool Do_thermal_scattering)
 {
-  MultiScattRtDriver::initialize_rt(nstream, nmoment, do_solar_sources, do_thermal_emission, do_thermal_scattering);
+  MultiScattRtDriver::initialize_rt(nstream, nmoment, Do_solar_sources, Do_thermal_emission, Do_thermal_scattering);
   
   // LIDORT specific
   // Always use BRDF supplement, don't use specialized lambertian_albedo mode

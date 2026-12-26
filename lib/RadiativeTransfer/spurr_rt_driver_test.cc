@@ -17,20 +17,20 @@ public:
     brdf_driver_ = boost::make_shared<TwostreamBrdfDriver>(LAMBERTIAN);
     brdf_driver_->initialize_brdf_inputs(LAMBERTIAN);
   }
-  virtual void setup_height_grid(const Array<double, 1>&) {}
-  virtual void setup_geometry(double sza, double azm, double zen)
+  void setup_height_grid(const Array<double, 1>&) override {}
+  void setup_geometry(double sza, double azm, double zen) override
   { sza_ = sza; azm_ = azm; zen_ = zen; }
-  virtual void setup_thermal_inputs(double, const Array<double, 1>&) {}
-  virtual void setup_optical_inputs(const Array<double, 1>&, const Array<double, 1>&,
-                                    const Array<double, 3>&) {}
-  virtual void clear_linear_inputs() {}
-  virtual void setup_linear_inputs(const ArrayAd<double, 1>&, const ArrayAd<double, 1>&,
-                                   const ArrayAd<double, 3>&, bool) {}
-  virtual void calculate_rt() const {}
-  virtual const Array<double, 1> get_intensity() const
+  void setup_thermal_inputs(double, const Array<double, 1>&) override {}
+  void setup_optical_inputs(const Array<double, 1>&, const Array<double, 1>&,
+                                    const Array<double, 3>&) override {}
+  void clear_linear_inputs() override {}
+  void setup_linear_inputs(const ArrayAd<double, 1>&, const ArrayAd<double, 1>&,
+                                   const ArrayAd<double, 3>&, bool) override {}
+  void calculate_rt() const override {}
+  const Array<double, 1> get_intensity() const override
   { Array<double, 1> r(2); r = 1.5, 2.5; return r; }
-  virtual void copy_jacobians(Array<double, 3>& jac_atm, Array<double, 2>& jac_surf_params,
-                              Array<double, 1>& jac_surf_temp, Array<double, 2>& jac_atm_temp) const
+  void copy_jacobians(Array<double, 3>& jac_atm, Array<double, 2>& jac_surf_params,
+                              Array<double, 1>& jac_surf_temp, Array<double, 2>& jac_atm_temp) const override
   {
     jac_atm.resize(3, 2, 2);
     jac_atm = 1;

@@ -26,7 +26,7 @@ public:
 
   virtual ~PressureWithCloudHandling() = default;
 
-  virtual void notify_do_cloud_update()
+  void notify_do_cloud_update() override
   {
     cache.invalidate_cache();
     Observable<Pressure>::notify_update_do(*this);
@@ -52,22 +52,22 @@ public:
     Observable<Pressure>::notify_update_do(*this);
   }
 
-  virtual void notify_update([[maybe_unused]] const Pressure& P )
+  void notify_update([[maybe_unused]] const Pressure& P ) override
   {
     // Forward notification from pressure_clear to anything
     // observing this object.
     cache.invalidate_cache();
     Observable<Pressure>::notify_update_do(*this);
   }
-  virtual int max_number_level() const
+  int max_number_level() const override
   {
     return pressure_clear_->max_number_level();
   }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
 protected:
-  virtual void calc_pressure_grid() const;
+  void calc_pressure_grid() const override;
 private:
   static void check_cloud_pressure_level(double P);
   boost::shared_ptr<Pressure> pressure_clear_;

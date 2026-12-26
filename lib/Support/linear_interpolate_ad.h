@@ -9,6 +9,7 @@ namespace FullPhysics {
 template<> class InterpolatePoint<AutoDerivative<double>, 
 				  AutoDerivative<double> > {
 public:
+  virtual ~InterpolatePoint() = default;
   virtual const AutoDerivative<double>& x_min() const = 0;
   virtual const AutoDerivative<double>& x_max() const = 0;
   virtual void interpolate(const AutoDerivative<double>& x,
@@ -25,10 +26,10 @@ public:
   Return1Point(const AutoDerivative<double>& x0, const AutoDerivative<double>& y0)
     : x0_(x0), y0_(y0) 
   {}
-  const AutoDerivative<double>& x_min() const {return x0_; }
-  const AutoDerivative<double>& x_max() const {return x0_; }
+  const AutoDerivative<double>& x_min() const override {return x0_; }
+  const AutoDerivative<double>& x_max() const override {return x0_; }
   void interpolate([[maybe_unused]] const AutoDerivative<double>& x,
-		   const AutoDerivativeRef<double>& res) const { res = y0_; }
+		   const AutoDerivativeRef<double>& res) const override { res = y0_; }
   void print(std::ostream& Os) const { Os << "Return1Point"; }
 private:
   AutoDerivative<double> x0_;
@@ -54,10 +55,10 @@ public:
   {
     range_max_check(x0, x1);
   }
-  const AutoDerivative<double>& x_min() const {return x0_; }
-  const AutoDerivative<double>& x_max() const {return x1_; }
-  virtual void interpolate(const AutoDerivative<double>& x,
-			   const AutoDerivativeRef<double>& res) const
+  const AutoDerivative<double>& x_min() const override {return x0_; }
+  const AutoDerivative<double>& x_max() const override {return x1_; }
+  void interpolate(const AutoDerivative<double>& x,
+			   const AutoDerivativeRef<double>& res) const override
   {
     res.value_ref() = y0_.value() + 
       delta_y0_.value() * (x.value() - x0_.value());

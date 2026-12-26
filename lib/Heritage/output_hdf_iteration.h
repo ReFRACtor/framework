@@ -33,11 +33,11 @@ public:
     :h(H), iteration_group(Iteration_group) {}
   virtual ~OutputHdfIteration() { close(); }
   void close();
-  virtual void print(std::ostream& Os) const {Os << "OutputHdfIteration";}
-  virtual void notify_update([[maybe_unused]] const ConnorSolver& Solver)
+  void print(std::ostream& Os) const override {Os << "OutputHdfIteration";}
+  void notify_update([[maybe_unused]] const ConnorSolver& Solver) override
   { write(); }
 protected:
-  virtual void end_because_of_error() { h->abandon(); }
+  void end_because_of_error() override { h->abandon(); }
   template<class T> void write_data_t(const std::string& Dataset_name,
 				      T Val);
   template<class T, int D> void write_data_t(const std::string& Dataset_name,

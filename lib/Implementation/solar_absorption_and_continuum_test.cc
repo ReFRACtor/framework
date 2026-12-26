@@ -24,7 +24,7 @@ namespace {
 class ConstantAbsorption : public SolarAbsorptionSpectrum {
 public:
   ConstantAbsorption(const Unit& U) : units(U) {}
-  virtual Spectrum solar_absorption_spectrum(const SpectralDomain& D) const
+  Spectrum solar_absorption_spectrum(const SpectralDomain& D) const override
   {
     Array<double, 1> v(D.data().rows());
     v = 0.5;
@@ -34,7 +34,7 @@ public:
 };
 class ConstantContinuum : public SolarContinuumSpectrum {
 public:
-  virtual Spectrum solar_continuum_spectrum(const SpectralDomain& D) const
+  Spectrum solar_continuum_spectrum(const SpectralDomain& D) const override
   {
     Array<double, 1> v(D.data().rows());
     v = 4.0;

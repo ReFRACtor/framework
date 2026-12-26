@@ -34,12 +34,12 @@ public:
   virtual void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const override
   {Os << "SolarModel";}
 
-  virtual void apply_effect(Spectrum& Spec, 
-       [[maybe_unused]] const ForwardModelSpectralGrid& Forward_model_grid) const {
+  void apply_effect(Spectrum& Spec, 
+       [[maybe_unused]] const ForwardModelSpectralGrid& Forward_model_grid) const override {
     Spec = apply_solar_model(Spec);
   }
 
-  virtual std::string name() const { return "solar_model"; }
+  std::string name() const override { return "solar_model"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>

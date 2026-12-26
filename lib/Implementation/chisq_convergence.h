@@ -20,16 +20,16 @@ public:
 		   double min_chisq = 0.01,
 		   int max_iteration = 50);
   virtual ~ChisqConvergence() {}
-  virtual void convergence_check(const FitStatistic& fit_stat_last,
+  void convergence_check(const FitStatistic& fit_stat_last,
 				 FitStatistic& fit_stat,
 				 bool& has_converged,
 				 bool& convergence_failed,
 				 double& gamma,
-				 bool& step_diverged);
-  virtual void evaluate_quality(FitStatistic& fit_stat,
+				 bool& step_diverged) override;
+  void evaluate_quality(FitStatistic& fit_stat,
 				const blitz::Array<double, 1>& Residual,
-				const blitz::Array<double, 1>& Residual_cov_diag);
-  virtual void print(std::ostream& Os) const;
+				const blitz::Array<double, 1>& Residual_cov_diag) override;
+  void print(std::ostream& Os) const override;
 private:
   double stopping_criteria_, dropf_, boostf_, min_chisq_, max_iteration_;
   friend class boost::serialization::access;

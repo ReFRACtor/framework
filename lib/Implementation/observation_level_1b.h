@@ -14,13 +14,13 @@ public:
             const boost::shared_ptr<Instrument> &instrument,
             const boost::shared_ptr<ForwardModelSpectralGrid>& spectral_grids);
 
-    int num_channels() const;
+    int num_channels() const override;
 
-    SpectralDomain spectral_domain(int sensor_index) const;
+    SpectralDomain spectral_domain(int sensor_index) const override;
 
-    Spectrum radiance(int sensor_index, bool skip_jacobian = false) const;
+    Spectrum radiance(int sensor_index, bool skip_jacobian = false) const override;
 
-    virtual void print(std::ostream& Os) const
+    void print(std::ostream& Os) const override
     {
         Os << "ObservationLevel1b";
     }

@@ -29,7 +29,7 @@ REGISTER_LUA_END()
 //-----------------------------------------------------------------------
 
 void SpectrallyResolvedNoise::set_noise_coefficients(int Spec_index, const blitz::Array<double, 1> Noise_coeff) {
-  if(band_noise_coeffs_.size() <= Spec_index)
+  if(static_cast<int>(band_noise_coeffs_.size()) <= Spec_index)
     band_noise_coeffs_.resize(Spec_index+1);
   band_noise_coeffs_[Spec_index].reference(Noise_coeff);
 }
@@ -42,7 +42,7 @@ void SpectrallyResolvedNoise::set_noise_coefficients(int Spec_index, const blitz
 
 blitz::Array<double, 1> SpectrallyResolvedNoise::uncertainty(int Spec_index, const blitz::Array<double, 1>& Radiance) const {
   Array<double, 1> uncert = base_model_->uncertainty(Spec_index, Radiance);
-  if (band_noise_coeffs_.size() <= Spec_index or band_noise_coeffs_[Spec_index].rows() == 0)
+  if (static_cast<int>(band_noise_coeffs_.size()) <= Spec_index or band_noise_coeffs_[Spec_index].rows() == 0)
     return uncert;
 
   // A new array: the base model's result may share its stored data.
@@ -55,7 +55,7 @@ void SpectrallyResolvedNoise::print(std::ostream& Os) const
   Os << "Spectrally Resolved Noise Modification:" << std::endl;
   OstreamPad opad(Os, "    ");
   opad << "Coefficient sizes:" << std::endl;
-  for(int spec_idx = 0; spec_idx < band_noise_coeffs_.size(); spec_idx++)
+  for(std::size_t spec_idx = 0; spec_idx < band_noise_coeffs_.size(); spec_idx++)
     opad << "  [" << spec_idx << "]: " << band_noise_coeffs_[spec_idx].rows() << std::endl;
   opad.strict_sync();
 }

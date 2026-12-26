@@ -166,11 +166,11 @@ LRadDriver::z_matrix(const ArrayAd<double, 3>& pf) const
     (Array<double, 2>(nlayer, nstokes, ColumnMajorArray<2>()));
     zmat.jacobian().reference
     (Array<double, 3>(nlayer, nstokes, natm_jac, ColumnMajorArray<3>()));
-    Array<double, 3> pf_f(to_fortran(pf.value()));
-    Array<double, 4> l_pf_f(to_fortran(pf.jacobian()));
+    Array<double, 3> pf_col_major(to_fortran(pf.value()));
+    Array<double, 4> l_pf_col_major(to_fortran(pf.jacobian()));
     int nmom = pf.rows() - 1;
-    calc_z(&l_rad_struct, &nlayer, &nstokes, &nmom, &natm_jac, pf_f.dataFirst(),
-           l_pf_f.dataFirst(), zmat.value().dataFirst(),
+    calc_z(&l_rad_struct, &nlayer, &nstokes, &nmom, &natm_jac, pf_col_major.dataFirst(),
+           l_pf_col_major.dataFirst(), zmat.value().dataFirst(),
            zmat.jacobian().dataFirst());
     return zmat;
 }
@@ -260,7 +260,7 @@ void LRadDriver::clear_linear_inputs()
     l_omega_f = 0;
 
     if(l_pf_f.rows() != pf_f.rows() or l_pf_f.cols() != pf_f.cols() or l_pf_f.depth() != pf_f.depth()) {
-        l_pf_f.resize(pf_f.rows(), pf_f.cols(), pf_f.depth(), 1);
+        l_pf_f.reference(Array<double, 4>(pf_f.rows(), pf_f.cols(), pf_f.depth(), 1, ColumnMajorArray<4>()));
     }
     l_pf_f = 0;
 
@@ -307,7 +307,7 @@ void LRadDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
     }
     l_omega_f = ssa.jacobian();
 
-    if(l_pf_f.rows() != pf.jacobian().rows() or l_pf_f.cols() != pf.jacobian().cols() or l_pf_f.depth() != pf.jacobian().extent(fourthDim) or l_pf_f.extent(fourthDim)) {
+    if(l_pf_f.rows() != pf.jacobian().rows() or l_pf_f.cols() != pf.jacobian().cols() or l_pf_f.depth() != pf.jacobian().depth() or l_pf_f.extent(fourthDim) != pf.jacobian().extent(fourthDim)) {
         l_pf_f.reference(Array<double, 4>(pf.jacobian().shape(), ColumnMajorArray<4>()));
     }
     l_pf_f = pf.jacobian();

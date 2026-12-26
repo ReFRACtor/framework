@@ -59,13 +59,13 @@ public:
 /// that measured the data.
 //-----------------------------------------------------------------------
 
-  virtual SpectralDomain sample_grid(int sensor_index) const;
+  SpectralDomain sample_grid(int sensor_index) const override;
 
 //-----------------------------------------------------------------------
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const {Os << "Level1bSampleCoefficient";}
+  void print(std::ostream& Os) const override {Os << "Level1bSampleCoefficient";}
 private:
   friend class boost::serialization::access;
   template<class Archive>

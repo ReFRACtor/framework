@@ -38,12 +38,12 @@ public:
   // AbsorberAbsco contains. This means we don't need to do anything with
   // changes to the StateVector in this class, it is already handled
   // by the objects we contain.
-  virtual void notify_update([[maybe_unused]] const StateVector& Sv )
+  void notify_update([[maybe_unused]] const StateVector& Sv ) override
   { notify_update_do(*this); }
-  virtual int number_species() const {return (int) vmr.size(); }
+  int number_species() const override {return (int) vmr.size(); }
   virtual int number_spectrometer() const {return (int) alt.size();}
   virtual int number_layer() const { return press->number_layer(); }
-  virtual std::string gas_name(int Species_index) const 
+  std::string gas_name(int Species_index) const override 
   { range_check(Species_index, 0, number_species());
     return vmr[Species_index]->gas_name();
   }
@@ -54,33 +54,33 @@ public:
 /// and mark the cache when it changes. 
 //-----------------------------------------------------------------------
 
-  virtual void notify_update([[maybe_unused]] const Pressure& P )
+  void notify_update([[maybe_unused]] const Pressure& P ) override
   { 
     cache_tau_gas_stale = true;
     notify_update_do(*this);
   }
-  virtual void notify_update([[maybe_unused]] const Temperature& T)
+  void notify_update([[maybe_unused]] const Temperature& T) override
   {
     cache_tau_gas_stale = true;
     notify_update_do(*this);
   }
-  virtual void notify_update([[maybe_unused]] const Altitude& A)
+  void notify_update([[maybe_unused]] const Altitude& A) override
   {
     cache_tau_gas_stale = true;
     notify_update_do(*this);
   }
-  virtual void notify_update([[maybe_unused]] const AbsorberVmr& A )
+  void notify_update([[maybe_unused]] const AbsorberVmr& A ) override
   { 
     cache_tau_gas_stale = true;
     notify_update_do(*this);
   }
-  virtual ArrayAd<double, 2> 
-    optical_depth_each_layer(double wn, int spec_index) const;
+  ArrayAd<double, 2> 
+    optical_depth_each_layer(double wn, int spec_index) const override;
   virtual blitz::Array<double, 2> 
     optical_depth_each_layer_nder(double wn, int spec_index) const;
   virtual ArrayAdWithUnit<double, 1> specific_humidity_layer() const;
   virtual ArrayAdWithUnit<double, 1> dry_air_number_density_layer(int spec_index) const;
-  virtual ArrayAdWithUnit<double, 1> total_air_number_density_layer(int spec_index) const;
+  ArrayAdWithUnit<double, 1> total_air_number_density_layer(int spec_index) const override;
   virtual ArrayAdWithUnit<double, 1> wet_air_number_density_layer(int spec_index) const;
 
   virtual ArrayAd<double, 1> pressure_weighting_function_layer(int spec_index) const; 
@@ -88,7 +88,7 @@ public:
 
   virtual ArrayAdWithUnit<double, 1> gas_column_thickness_layer(int spec_index, const std::string& Gas_name) const;
   virtual AutoDerivativeWithUnit<double> gas_total_column_thickness(int spec_index, const std::string& Gas_name) const;
-  virtual ArrayAdWithUnit<double, 2> gas_number_density_layer(int spec_index) const;
+  ArrayAdWithUnit<double, 2> gas_number_density_layer(int spec_index) const override;
 
   //-----------------------------------------------------------------------
   /// This calculates the gas column, e.g., XCO2. This is the dry air
@@ -102,8 +102,8 @@ public:
   AutoDerivative<double> total_number_density(const std::string& Gas_name) const;
   AutoDerivative<double> average_vmr(const std::string& Gas_name) const;
 
-  virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& Gas_name) const;
+  void print(std::ostream& Os) const override;
+  boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& Gas_name) const override;
   const Pressure& pressure() const {return *press;}
 
   boost::shared_ptr<GasAbsorption> gas_absorption_ptr
@@ -136,8 +136,8 @@ public:
   optical_depth_each_layer_direct_integrate(double wn, int Spec_index,
 					    double eps_abs = 0,
 					    double eps_rel = 1e-3) const;
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     res.push_back(press);
     res.push_back(temp);

@@ -17,12 +17,12 @@ public:
                             const blitz::Array<double, 1>& point_values,
                             const boost::shared_ptr<StateMapping>& in_map = boost::make_shared<StateMappingLinear>());
 
-  virtual SpurrBrdfType spurr_brdf_type() const
+  SpurrBrdfType spurr_brdf_type() const override
   { return SpurrBrdfType::LAMBERTIAN; }
 
-  virtual std::string sub_state_identifier() const;
-  virtual std::string state_vector_name_i(int i) const;
-  virtual void print(std::ostream& Os) const;
+  std::string sub_state_identifier() const override;
+  std::string state_vector_name_i(int i) const override;
+  void print(std::ostream& Os) const override;
 private:
   GroundLambertianPiecewise() {}
   friend class boost::serialization::access;

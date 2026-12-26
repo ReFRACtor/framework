@@ -50,10 +50,10 @@ public:
   OutputHdf(const boost::shared_ptr<HdfFileGenerating>& H, int Num_level, 
 	    int Statevector_size, int Num_aerosol, int Number_band);
   virtual ~OutputHdf() {}
-  virtual void print(std::ostream& Os) const {Os << "OutputHdf";}
+  void print(std::ostream& Os) const override {Os << "OutputHdf";}
 protected:
-  virtual void start_write();
-  virtual void end_because_of_error();
+  void start_write() override;
+  void end_because_of_error() override;
   template<class T> void write_data_t(const std::string& Dataset_name,
 				      T Val);
   template<class T> void write_data_t(const std::string& Dataset_name,

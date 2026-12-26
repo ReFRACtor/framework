@@ -11,7 +11,7 @@ using namespace blitz;
 namespace {
 class CountPcloud : public Observer<Pcloud> {
 public:
-  virtual void notify_update(const Pcloud&) { ++n; }
+  void notify_update(const Pcloud&) override { ++n; }
   int n = 0;
 };
 }

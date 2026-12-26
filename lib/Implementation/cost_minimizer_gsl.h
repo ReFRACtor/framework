@@ -31,13 +31,13 @@ public:
 
   virtual ~CostMinimizerGSL() {}
 
-  virtual void solve();
+  void solve() override;
 
 //-----------------------------------------------------------------------
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "CostMinimizerGSL"; }
 
 protected:

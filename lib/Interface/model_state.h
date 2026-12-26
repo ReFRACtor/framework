@@ -70,7 +70,7 @@ public:
 ///            another ModelState
 //-----------------------------------------------------------------------
 
-  virtual void set(const ModelState& s);
+  void set(const ModelState& s);
 
 
 //-----------------------------------------------------------------------
@@ -81,7 +81,7 @@ public:
 /// components associated with the state as well.
 //-----------------------------------------------------------------------
 
-  virtual void clear()
+  void clear() override
   { ProblemState::clear(); M.free(); K.free(); }
 
 
@@ -89,7 +89,7 @@ public:
 /// \brief Prints description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "ModelState"; }
 
 

@@ -93,7 +93,7 @@ void GslIntegrate::integrate_err_est
 {
   gsl_function gf;
   gf.function = &gsl_integrate_integrand_wrapper;
-  gf.params = (void *) &F;
+  gf.params = const_cast<boost::function<double (double)>*>(&F);
   int status = gsl_integration_qags(&gf, xmin, xmax, eps_abs, eps_rel,
 				    max_ninterval, w, &Res, &Error_est);
   gsl_check(status);
@@ -118,7 +118,7 @@ void GslIntegrate::integrate_err_est
 {
   gsl_function gf;
   gf.function = &gsl_integrate_integrand_wrapper;
-  gf.params = (void *) &F;
+  gf.params = const_cast<boost::function<double (double)>*>(&F);
   std::vector<double> bp;
   bp.push_back(xmin);
   BOOST_FOREACH(double x, breakpoints)

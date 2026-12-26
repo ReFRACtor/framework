@@ -271,9 +271,9 @@ bool AbscoHdf::have_data(double wn) const
 {
     try {
       // If wn_extent does not exception, then we know we have
-      // a wavenumber that falls with in a range, [[maybe_unused]] no need to check again
+      // a wavenumber that falls with in a range, no need to check again
       // now just check that the table scale for a wn is non zero
-      auto extents = wn_extent(wn);
+      wn_extent(wn);
       return table_scale(wn) > 0.0;
     } catch (const Exception& e) {
       // If there is an exception that means wn_extent did 

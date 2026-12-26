@@ -38,7 +38,7 @@ public:
   bool downwelling() const;
   void set_downwelling(bool do_downwelling);
 
-  virtual void notify_update(const RtAtmosphere& atm);
+  void notify_update(const RtAtmosphere& atm) override;
 
   void setup_sphericity(blitz::Array<double, 1> zen, bool do_multi_scatt_only, bool pure_nadir);
   void set_plane_parallel();
@@ -46,23 +46,23 @@ public:
   void set_plane_parallel_plus_ss_correction();
   void set_line_of_sight();
 
-  void setup_height_grid(const blitz::Array<double, 1>& height_grid);
-  void setup_geometry(double sza, double azm, double zen);
-  virtual int number_geometry() const;
+  void setup_height_grid(const blitz::Array<double, 1>& height_grid) override;
+  void setup_geometry(double sza, double azm, double zen) override;
+  int number_geometry() const override;
 
-  void setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1>& atmosphere_bb);
+  void setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1>& atmosphere_bb) override;
 
   void setup_optical_inputs(const blitz::Array<double, 1>& od, 
                             const blitz::Array<double, 1>& ssa,
-                            const blitz::Array<double, 3>& pf);
+                            const blitz::Array<double, 3>& pf) override;
 
-  void clear_linear_inputs();
+  void clear_linear_inputs() override;
   void setup_linear_inputs(const ArrayAd<double, 1>& od,
                            const ArrayAd<double, 1>& ssa,
                            const ArrayAd<double, 3>& pf,
-                           bool do_surface_linearization);
+                           bool do_surface_linearization) override;
 
-  void calculate_rt() const;
+  void calculate_rt() const override;
 
   virtual const boost::shared_ptr<Spurr_Lps_Masters_Base> rt_interface() const = 0;
   virtual const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base> brdf_interface() const = 0;

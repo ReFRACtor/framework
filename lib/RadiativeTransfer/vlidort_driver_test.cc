@@ -484,10 +484,10 @@ public:
 
     for(int i = 0; i < 3; ++i) {
       surface_params(0) = scen[i][0];
-      double taur = scen[i][1]/nlayer;
-      double taug = scen[i][2]/nlayer;
-      od = taur + taug;
-      ssa.value() = taur / od.value();
+      double taur_i = scen[i][1]/nlayer;
+      double taug_i = scen[i][2]/nlayer;
+      od = taur_i + taug_i;
+      ssa.value() = taur_i / od.value();
 
       Array<double, 1> s(driver->reflectance_calculate(
           heights, sza(0), azm(0), zen(0), surface_type, surface_params,

@@ -15,10 +15,10 @@ class ScaleCloud : public Printable<ScaleCloud>,
 public:
   virtual ~ScaleCloud() {}
 
-  virtual void add_observer(Observer<ScaleCloud>& Obs) 
+  void add_observer(Observer<ScaleCloud>& Obs) override 
   { add_observer_do(Obs, *this);}
 
-  virtual void remove_observer(Observer<ScaleCloud>& Obs) 
+  void remove_observer(Observer<ScaleCloud>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
   //-----------------------------------------------------------------------

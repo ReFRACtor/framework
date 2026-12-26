@@ -72,7 +72,14 @@ endif()
 # wrapper or the third party code), in every build type: before 2.0 they
 # came only from conda's DEBUG_CXXFLAGS. -DREFRACTOR_WERROR=ON makes them
 # errors.
-set(REFRACTOR_WARNINGS -Wall -Wextra)
+# The shared projects' set (cxx-python-skeleton), added flag by flag once
+# framework is clean for it.
+set(REFRACTOR_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wsuggest-override
+  -Wnon-virtual-dtor -Wcast-qual -Wformat=2 -Wdeprecated-copy-dtor)
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  list(APPEND REFRACTOR_WARNINGS -Wduplicated-cond -Wduplicated-branches
+    -Wlogical-op)
+endif()
 option(REFRACTOR_WERROR "Treat warnings in framework's own C++ as errors" OFF)
 if(REFRACTOR_WERROR)
   list(APPEND REFRACTOR_WARNINGS -Werror)

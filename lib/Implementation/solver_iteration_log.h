@@ -21,7 +21,7 @@ namespace FullPhysics {
     
       SolverIterationLog(const boost::shared_ptr<StateVector>& Sv) : sv_obj(Sv) {};
 
-      void notify_update(const IterativeSolver& solver);
+      void notify_update(const IterativeSolver& solver) override;
 
       virtual void print(std::ostream& Os) const { Os << "SolverIterationLog";}
   private:

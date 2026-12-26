@@ -75,9 +75,9 @@ public:
   { }
   virtual ~ConnorSolver() {}
 
-  virtual void add_observer(Observer<ConnorSolver>& Obs)
+  void add_observer(Observer<ConnorSolver>& Obs) override
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<ConnorSolver>& Obs)
+  void remove_observer(Observer<ConnorSolver>& Obs) override
   { remove_observer_do(Obs, *this);}
 
   //-----------------------------------------------------------------------

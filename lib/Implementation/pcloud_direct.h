@@ -17,14 +17,14 @@ public:
   PcloudDirect(const ArrayWithUnit<double, 1>& pcloud, boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>());
   virtual ~PcloudDirect() {}
 
-  virtual AutoDerivativeWithUnit<double>
-  pressure_cloud(int sensor_index) const;
+  AutoDerivativeWithUnit<double>
+  pressure_cloud(int sensor_index) const override;
 
-  virtual std::string sub_state_identifier() const
+  std::string sub_state_identifier() const override
   { return "pcloud"; }
 
-  std::string state_vector_name_i(int i) const;
-  virtual void print(std::ostream& Os) const
+  std::string state_vector_name_i(int i) const override;
+  void print(std::ostream& Os) const override
   { Os << "PcloudDirect";}
 
 private:

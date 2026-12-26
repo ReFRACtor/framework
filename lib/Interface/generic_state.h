@@ -28,10 +28,10 @@ public:
   // pointer to an abstract class differently, and archives depend on it.
   virtual ~GenericState() = 0;
 
-  virtual void add_observer(Observer<GenericState>& Obs) 
+  void add_observer(Observer<GenericState>& Obs) override 
   { add_observer_do(Obs, *this);}
 
-  virtual void remove_observer(Observer<GenericState>& Obs) 
+  void remove_observer(Observer<GenericState>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
   virtual void print(std::ostream& Os) const
@@ -50,10 +50,10 @@ public:
   GenericStateImpBase() {}
   virtual ~GenericStateImpBase() {}
 
-  virtual std::string sub_state_identifier() const
+  std::string sub_state_identifier() const override
   { return "generic_state"; }
-  std::string state_vector_name_i(int i) const;
-  virtual void print(std::ostream& Os) const
+  std::string state_vector_name_i(int i) const override;
+  void print(std::ostream& Os) const override
   { Os << "GenericStateImpBase";}
 
 private:

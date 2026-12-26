@@ -26,17 +26,17 @@ public:
                      const Unit& Retrieval_unit,
                      const boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
 
-  virtual void apply_effect(Spectrum& Spec,
-		    const ForwardModelSpectralGrid& Forward_model_grid) const;
+  void apply_effect(Spectrum& Spec,
+		    const ForwardModelSpectralGrid& Forward_model_grid) const override;
   virtual ArrayAd<double, 1> contribution() const { return f_contrib_ad; }
 
-  virtual std::string sub_state_identifier() const { return "fluorescence"; }
+  std::string sub_state_identifier() const override { return "fluorescence"; }
 
-  virtual std::string state_vector_name_i(int i) const
+  std::string state_vector_name_i(int i) const override
   { return "Fluorescence Surface Coefficient " + boost::lexical_cast<std::string>(i + 1); }
-  virtual void print(std::ostream& Os, bool Short_form = false) const override;
+  void print(std::ostream& Os, bool Short_form = false) const override;
 
-  virtual std::string name() const { return "fluorescence_effect"; }
+  std::string name() const override { return "fluorescence_effect"; }
 
   //-----------------------------------------------------------------------
   /// Fluorescence value at reference point 
@@ -75,8 +75,8 @@ public:
     return (t < 0 ? 0 : sqrt(t)); 
   }
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     res.push_back(atm_oco);
     res.push_back(stokes_coef);

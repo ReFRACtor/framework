@@ -23,8 +23,8 @@ public:
              const Array<double, 1>& Apriori, const Array<double, 2>& Apriori_cov)
     : ModelMeasure(Msrmnt, Cov), MaxAPosteriori(Apriori, Apriori_cov) {}
   virtual ~MapProblem() {}
-  virtual int expected_parameter_size() const { return 5; }
-  virtual void model_eval()
+  int expected_parameter_size() const override { return 5; }
+  void model_eval() override
   {
     const Array<double, 1>& x = parameters();
     M.resize(10);
@@ -32,7 +32,7 @@ public:
       x(0) + x(1), x(1) + x(2), 2 * x(1) + x(3), 2 * x(3) - x(4),
       2 * x(2) + x(3);
   }
-  virtual void jacobian_eval()
+  void jacobian_eval() override
   {
     const Array<double, 1>& x = parameters();
     K.resize(10, 5);

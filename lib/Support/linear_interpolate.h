@@ -42,10 +42,9 @@ public:
   Return1Point(const TX& x0, const TY& y0)
     : x0_(x0), y0_(y0) 
   {}
-  virtual ~Return1Point() {}
-  const TX& x_min() const {return x0_; }
-  const TX& x_max() const {return x0_; }
-  TY operator()([[maybe_unused]] const TX& x) const { return y0_; }
+  const TX& x_min() const override {return x0_; }
+  const TX& x_max() const override {return x0_; }
+  TY operator()([[maybe_unused]] const TX& x) const override { return y0_; }
   void print(std::ostream& Os) const { Os << "Return1Point"; }
 private:
   TX x0_;
@@ -75,10 +74,9 @@ public:
   {
     range_max_check(x0, x1);
   }
-  virtual ~LinearInterpolate2Point() {}
-  const TX& x_min() const {return x0_; }
-  const TX& x_max() const {return x1_; }
-  TY operator()(const TX& x) const { return TY(y0_ + delta_y0_ * (x - x0_)); }
+  const TX& x_min() const override {return x0_; }
+  const TX& x_max() const override {return x1_; }
+  TY operator()(const TX& x) const override { return TY(y0_ + delta_y0_ * (x - x0_)); }
   void print(std::ostream& Os) const { Os << "LinearInterpolate2Point"; }
 private:
   TX x0_;

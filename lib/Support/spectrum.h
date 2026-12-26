@@ -40,12 +40,14 @@ public:
 
   const Spectrum clone() const { return Spectrum(spec_domain_.clone(), spec_range_.clone()); }
 
-  void print(std::ostream& Os) { Os << "Spectrum";}
+  void print(std::ostream& Os) const { Os << "Spectrum";}
 
   /// Default constructor needed for SWIG
   Spectrum() {}
   // Put in virtual table, again for use by SWIG
-  virtual ~Spectrum() {}
+  virtual ~Spectrum() = default;
+  Spectrum(const Spectrum&) = default;
+  Spectrum& operator=(const Spectrum&) = default;
 private:
   SpectralDomain spec_domain_;
   SpectralRange spec_range_;

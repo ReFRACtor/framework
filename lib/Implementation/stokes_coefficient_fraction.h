@@ -15,9 +15,9 @@ public:
   StokesCoefficientFraction(const blitz::Array<double, 2>& Stokes_coeff_parallel,
                             const blitz::Array<double, 1>& Coeffs);
   virtual ~StokesCoefficientFraction() {}
-  virtual void print(std::ostream& Os) const;
-  virtual std::string sub_state_identifier() const { return "parallel_polarization_fraction"; } 
-  virtual std::string state_vector_name_i(int i) const
+  void print(std::ostream& Os) const override;
+  std::string sub_state_identifier() const override { return "parallel_polarization_fraction"; } 
+  std::string state_vector_name_i(int i) const override
   { return "Parallel Polarization Band " + 
       boost::lexical_cast<std::string>(i + 1); }
 
@@ -35,7 +35,7 @@ public:
   }
   
 protected:
-  virtual void calc_stokes_coeff() const;
+  void calc_stokes_coeff() const override;
 private:
   blitz::Array<double, 2> stokes_coeff_parallel;
   StokesCoefficientFraction() {}

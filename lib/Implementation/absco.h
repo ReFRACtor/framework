@@ -126,14 +126,14 @@ public:
   virtual blitz::Array<double, 2> temperature_grid() const = 0;
 
 
-  virtual DoubleWithUnit absorption_cross_section
+  DoubleWithUnit absorption_cross_section
   (double Wn, const DoubleWithUnit& Press, const DoubleWithUnit& Temp,
-    const ArrayWithUnit<double, 1>& Broadener_vmr) const;
-  virtual AutoDerivativeWithUnit<double>
+    const ArrayWithUnit<double, 1>& Broadener_vmr) const override;
+  AutoDerivativeWithUnit<double>
   absorption_cross_section(double wn, 
     const DoubleWithUnit& press, 
     const AutoDerivativeWithUnit<double>& temp,
-    const ArrayAdWithUnit<double, 1>& Broadener_vmr) const;
+    const ArrayAdWithUnit<double, 1>& Broadener_vmr) const override;
 
 //-----------------------------------------------------------------------
 /// Note some of the Absco data files used float, and some use

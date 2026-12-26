@@ -51,11 +51,11 @@ public:
     return *vbrdf_sup_in_;
   }
 
-  Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() {
+  Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() override {
     return *vbrdf_sup_in_;
   }
 
-  const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const {
+  const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const override {
     return *vbrdf_sup_in_;
   }
 
@@ -72,11 +72,11 @@ public:
     return *vbrdf_linsup_in_;
   }
 
-  Spurr_Brdf_Lin_Sup_Inputs_Base& brdf_linsup_inputs_base() {
+  Spurr_Brdf_Lin_Sup_Inputs_Base& brdf_linsup_inputs_base() override {
     return *vbrdf_linsup_in_;
   }
 
-  const Spurr_Brdf_Lin_Sup_Inputs_Base& brdf_linsup_inputs_base() const {
+  const Spurr_Brdf_Lin_Sup_Inputs_Base& brdf_linsup_inputs_base() const override {
     return *vbrdf_linsup_in_;
   }
 
@@ -93,11 +93,11 @@ public:
     return *vbrdf_sup_inputstatus_;
   }
 
-  Spurr_Brdf_Input_Exception_Handling_Base& brdf_input_exception_handling_base() {
+  Spurr_Brdf_Input_Exception_Handling_Base& brdf_input_exception_handling_base() override {
     return *vbrdf_sup_inputstatus_;
   }
 
-  const Spurr_Brdf_Input_Exception_Handling_Base& brdf_input_exception_handling_base() const {
+  const Spurr_Brdf_Input_Exception_Handling_Base& brdf_input_exception_handling_base() const override {
     return *vbrdf_sup_inputstatus_;
   }
 
@@ -114,11 +114,11 @@ public:
     return *vbrdf_sup_out_;
   }
 
-  Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() {
+  Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() override {
     return *vbrdf_sup_out_;
   }
 
-  const Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() const {
+  const Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() const override {
     return *vbrdf_sup_out_;
   }
 
@@ -135,11 +135,11 @@ public:
     return *vbrdf_linsup_out_;
   }
 
-  Spurr_Brdf_Lin_Sup_Outputs_Base& brdf_linsup_outputs_base() {
+  Spurr_Brdf_Lin_Sup_Outputs_Base& brdf_linsup_outputs_base() override {
     return *vbrdf_linsup_out_;
   }
 
-  const Spurr_Brdf_Lin_Sup_Outputs_Base& brdf_linsup_outputs_base() const {
+  const Spurr_Brdf_Lin_Sup_Outputs_Base& brdf_linsup_outputs_base() const override {
     return *vbrdf_linsup_out_;
   }
 
@@ -156,11 +156,11 @@ public:
     return *vbrdf_sup_outputstatus_;
   }
 
-  Spurr_Brdf_Output_Exception_Handling_Base& brdf_output_exception_handling_base() {
+  Spurr_Brdf_Output_Exception_Handling_Base& brdf_output_exception_handling_base() override {
     return *vbrdf_sup_outputstatus_;
   }
 
-  const Spurr_Brdf_Output_Exception_Handling_Base& brdf_output_exception_handling_base() const {
+  const Spurr_Brdf_Output_Exception_Handling_Base& brdf_output_exception_handling_base() const override {
     return *vbrdf_sup_outputstatus_;
   }
 
@@ -169,7 +169,7 @@ public:
   }
 
   
-  void read_config(const std::string& filnam_in) {
+  void read_config(const std::string& filnam_in) override {
     const char* filnam_lcl = filnam_in.c_str();
     int filnam_in_len = (int) filnam_in.size();
     void* vbrdf_sup_in_lcl = vbrdf_sup_in_->fortran_type_ptr();
@@ -181,7 +181,7 @@ public:
 
   }
 
-  void run(const bool& do_debug_restoration_in, const int& nmoments_input_in) {
+  void run(const bool& do_debug_restoration_in, const int& nmoments_input_in) override {
     void* vbrdf_sup_in_lcl = vbrdf_sup_in_->fortran_type_ptr();
     void* vbrdf_linsup_in_lcl = vbrdf_linsup_in_->fortran_type_ptr();
     void* vbrdf_sup_out_lcl = vbrdf_sup_out_->fortran_type_ptr();
@@ -231,7 +231,7 @@ public:
     
   }
 
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VBrdf_Linsup_Masters:" << std::endl
       << "          vbrdf_sup_in: " << vbrdf_sup_in()  << std::endl
       << "       vbrdf_linsup_in: " << vbrdf_linsup_in()  << std::endl
@@ -293,11 +293,11 @@ public:
     return *vbrdf_sup_in_;
   }
 
-  Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() {
+  Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() override {
     return *vbrdf_sup_in_;
   }
 
-  const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const {
+  const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const override {
     return *vbrdf_sup_in_;
   }
 
@@ -314,11 +314,11 @@ public:
     return *vbrdf_sup_inputstatus_;
   }
 
-  Spurr_Brdf_Input_Exception_Handling_Base& brdf_input_exception_handling_base() {
+  Spurr_Brdf_Input_Exception_Handling_Base& brdf_input_exception_handling_base() override {
     return *vbrdf_sup_inputstatus_;
   }
 
-  const Spurr_Brdf_Input_Exception_Handling_Base& brdf_input_exception_handling_base() const {
+  const Spurr_Brdf_Input_Exception_Handling_Base& brdf_input_exception_handling_base() const override {
     return *vbrdf_sup_inputstatus_;
   }
 
@@ -335,11 +335,11 @@ public:
     return *vbrdf_sup_out_;
   }
 
-  Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() {
+  Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() override {
     return *vbrdf_sup_out_;
   }
 
-  const Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() const {
+  const Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() const override {
     return *vbrdf_sup_out_;
   }
 
@@ -356,11 +356,11 @@ public:
     return *vbrdf_sup_outputstatus_;
   }
 
-  Spurr_Brdf_Output_Exception_Handling_Base& brdf_output_exception_handling_base() {
+  Spurr_Brdf_Output_Exception_Handling_Base& brdf_output_exception_handling_base() override {
     return *vbrdf_sup_outputstatus_;
   }
 
-  const Spurr_Brdf_Output_Exception_Handling_Base& brdf_output_exception_handling_base() const {
+  const Spurr_Brdf_Output_Exception_Handling_Base& brdf_output_exception_handling_base() const override {
     return *vbrdf_sup_outputstatus_;
   }
 
@@ -369,7 +369,7 @@ public:
   }
 
   
-  void read_config(const std::string& filnam_in) {
+  void read_config(const std::string& filnam_in) override {
     const char* filnam_lcl = filnam_in.c_str();
     int filnam_in_len = (int) filnam_in.size();
     void* vbrdf_sup_in_lcl = vbrdf_sup_in_->fortran_type_ptr();
@@ -380,7 +380,7 @@ public:
 
   }
 
-  void run(const bool& do_debug_restoration_in, const int& nmoments_input_in) {
+  void run(const bool& do_debug_restoration_in, const int& nmoments_input_in) override {
     void* vbrdf_sup_in_lcl = vbrdf_sup_in_->fortran_type_ptr();
     void* vbrdf_sup_out_lcl = vbrdf_sup_out_->fortran_type_ptr();
     void* vbrdf_sup_outputstatus_lcl = vbrdf_sup_outputstatus_->fortran_type_ptr();
@@ -424,7 +424,7 @@ public:
     
   }
 
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VBrdf_Sup_Masters:" << std::endl
       << "          vbrdf_sup_in: " << vbrdf_sup_in()  << std::endl
       << " vbrdf_sup_inputstatus: " << vbrdf_sup_inputstatus()  << std::endl
@@ -485,11 +485,11 @@ public:
     return *vlidort_sup_;
   }
 
-  Spurr_Sup_Inout_Base& sup_inout_base() {
+  Spurr_Sup_Inout_Base& sup_inout_base() override {
     return *vlidort_sup_;
   }
 
-  const Spurr_Sup_Inout_Base& sup_inout_base() const {
+  const Spurr_Sup_Inout_Base& sup_inout_base() const override {
     return *vlidort_sup_;
   }
 
@@ -512,11 +512,11 @@ public:
     return *vlidort_fixin_;
   }
 
-  Spurr_Fixed_Inputs_Base& fixed_inputs_base() {
+  Spurr_Fixed_Inputs_Base& fixed_inputs_base() override {
     return *vlidort_fixin_;
   }
 
-  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const {
+  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const override {
     return *vlidort_fixin_;
   }
 
@@ -533,11 +533,11 @@ public:
     return *vlidort_modin_;
   }
 
-  Spurr_Modified_Inputs_Base& modified_inputs_base() {
+  Spurr_Modified_Inputs_Base& modified_inputs_base() override {
     return *vlidort_modin_;
   }
 
-  const Spurr_Modified_Inputs_Base& modified_inputs_base() const {
+  const Spurr_Modified_Inputs_Base& modified_inputs_base() const override {
     return *vlidort_modin_;
   }
 
@@ -554,11 +554,11 @@ public:
     return *vlidort_inputstatus_;
   }
 
-  Spurr_Input_Exception_Handling_Base& input_exception_handling_base() {
+  Spurr_Input_Exception_Handling_Base& input_exception_handling_base() override {
     return *vlidort_inputstatus_;
   }
 
-  const Spurr_Input_Exception_Handling_Base& input_exception_handling_base() const {
+  const Spurr_Input_Exception_Handling_Base& input_exception_handling_base() const override {
     return *vlidort_inputstatus_;
   }
 
@@ -575,7 +575,7 @@ public:
 
   }
 
-  void read_config(const std::string& filnam_in) {
+  void read_config(const std::string& filnam_in) override {
     const char* filnam_lcl = filnam_in.c_str();
     int filnam_in_len = (int) filnam_in.size();
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
@@ -639,7 +639,7 @@ public:
     
   }
 
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Inputs:" << std::endl
       << "        vlidort_sup: " << vlidort_sup()  << std::endl
       << "      vlidort_fixin: " << vlidort_fixin()  << std::endl
@@ -696,11 +696,11 @@ public:
     return *vlidort_fixin_;
   }
 
-  Spurr_Fixed_Inputs_Base& fixed_inputs_base() {
+  Spurr_Fixed_Inputs_Base& fixed_inputs_base() override {
     return *vlidort_fixin_;
   }
 
-  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const {
+  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const override {
     return *vlidort_fixin_;
   }
 
@@ -723,11 +723,11 @@ public:
     return *vlidort_modin_;
   }
 
-  Spurr_Modified_Inputs_Base& modified_inputs_base() {
+  Spurr_Modified_Inputs_Base& modified_inputs_base() override {
     return *vlidort_modin_;
   }
 
-  const Spurr_Modified_Inputs_Base& modified_inputs_base() const {
+  const Spurr_Modified_Inputs_Base& modified_inputs_base() const override {
     return *vlidort_modin_;
   }
 
@@ -750,11 +750,11 @@ public:
     return *vlidort_sup_;
   }
 
-  Spurr_Sup_Inout_Base& sup_inout_base() {
+  Spurr_Sup_Inout_Base& sup_inout_base() override {
     return *vlidort_sup_;
   }
 
-  const Spurr_Sup_Inout_Base& sup_inout_base() const {
+  const Spurr_Sup_Inout_Base& sup_inout_base() const override {
     return *vlidort_sup_;
   }
 
@@ -777,11 +777,11 @@ public:
     return *vlidort_out_;
   }
 
-  Spurr_Outputs_Base& outputs_base() {
+  Spurr_Outputs_Base& outputs_base() override {
     return *vlidort_out_;
   }
 
-  const Spurr_Outputs_Base& outputs_base() const {
+  const Spurr_Outputs_Base& outputs_base() const override {
     return *vlidort_out_;
   }
 
@@ -790,7 +790,7 @@ public:
   }
 
   
-  void run(const bool& do_debug_input_in) {
+  void run(const bool& do_debug_input_in) override {
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
@@ -837,7 +837,7 @@ public:
     
   }
 
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Masters:" << std::endl
       << "vlidort_fixin: " << vlidort_fixin()  << std::endl
       << "vlidort_modin: " << vlidort_modin()  << std::endl
@@ -900,11 +900,11 @@ public:
     return *vlidort_linsup_;
   }
 
-  Spurr_Lin_Sup_Inout_Base& linsup_inout_base() {
+  Spurr_Lin_Sup_Inout_Base& linsup_inout_base() override {
     return *vlidort_linsup_;
   }
 
-  const Spurr_Lin_Sup_Inout_Base& linsup_inout_base() const {
+  const Spurr_Lin_Sup_Inout_Base& linsup_inout_base() const override {
     return *vlidort_linsup_;
   }
 
@@ -927,11 +927,11 @@ public:
     return *vlidort_fixin_;
   }
 
-  Spurr_Fixed_Inputs_Base& fixed_inputs_base() {
+  Spurr_Fixed_Inputs_Base& fixed_inputs_base() override {
     return *vlidort_fixin_;
   }
 
-  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const {
+  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const override {
     return *vlidort_fixin_;
   }
 
@@ -948,11 +948,11 @@ public:
     return *vlidort_modin_;
   }
 
-  Spurr_Modified_Inputs_Base& modified_inputs_base() {
+  Spurr_Modified_Inputs_Base& modified_inputs_base() override {
     return *vlidort_modin_;
   }
 
-  const Spurr_Modified_Inputs_Base& modified_inputs_base() const {
+  const Spurr_Modified_Inputs_Base& modified_inputs_base() const override {
     return *vlidort_modin_;
   }
 
@@ -969,11 +969,11 @@ public:
     return *vlidort_linfixin_;
   }
 
-  Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() {
+  Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() override {
     return *vlidort_linfixin_;
   }
 
-  const Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() const {
+  const Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() const override {
     return *vlidort_linfixin_;
   }
 
@@ -990,11 +990,11 @@ public:
     return *vlidort_linmodin_;
   }
 
-  Spurr_Modified_Lininputs_Base& modified_lininputs_base() {
+  Spurr_Modified_Lininputs_Base& modified_lininputs_base() override {
     return *vlidort_linmodin_;
   }
 
-  const Spurr_Modified_Lininputs_Base& modified_lininputs_base() const {
+  const Spurr_Modified_Lininputs_Base& modified_lininputs_base() const override {
     return *vlidort_linmodin_;
   }
 
@@ -1011,11 +1011,11 @@ public:
     return *vlidort_inputstatus_;
   }
 
-  Spurr_Input_Exception_Handling_Base& input_exception_handling_base() {
+  Spurr_Input_Exception_Handling_Base& input_exception_handling_base() override {
     return *vlidort_inputstatus_;
   }
 
-  const Spurr_Input_Exception_Handling_Base& input_exception_handling_base() const {
+  const Spurr_Input_Exception_Handling_Base& input_exception_handling_base() const override {
     return *vlidort_inputstatus_;
   }
 
@@ -1032,7 +1032,7 @@ public:
 
   }
 
-  void read_config(const std::string& filnam_in) {
+  void read_config(const std::string& filnam_in) override {
     const char* filnam_lcl = filnam_in.c_str();
     int filnam_in_len = (int) filnam_in.size();
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
@@ -1102,7 +1102,7 @@ public:
     
   }
 
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_L_Inputs:" << std::endl
       << "     vlidort_linsup: " << vlidort_linsup()  << std::endl
       << "      vlidort_fixin: " << vlidort_fixin()  << std::endl
@@ -1167,11 +1167,11 @@ public:
     return *vlidort_fixin_;
   }
 
-  Spurr_Fixed_Inputs_Base& fixed_inputs_base() {
+  Spurr_Fixed_Inputs_Base& fixed_inputs_base() override {
     return *vlidort_fixin_;
   }
 
-  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const {
+  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const override {
     return *vlidort_fixin_;
   }
 
@@ -1194,11 +1194,11 @@ public:
     return *vlidort_modin_;
   }
 
-  Spurr_Modified_Inputs_Base& modified_inputs_base() {
+  Spurr_Modified_Inputs_Base& modified_inputs_base() override {
     return *vlidort_modin_;
   }
 
-  const Spurr_Modified_Inputs_Base& modified_inputs_base() const {
+  const Spurr_Modified_Inputs_Base& modified_inputs_base() const override {
     return *vlidort_modin_;
   }
 
@@ -1221,11 +1221,11 @@ public:
     return *vlidort_sup_;
   }
 
-  Spurr_Sup_Inout_Base& sup_inout_base() {
+  Spurr_Sup_Inout_Base& sup_inout_base() override {
     return *vlidort_sup_;
   }
 
-  const Spurr_Sup_Inout_Base& sup_inout_base() const {
+  const Spurr_Sup_Inout_Base& sup_inout_base() const override {
     return *vlidort_sup_;
   }
 
@@ -1248,11 +1248,11 @@ public:
     return *vlidort_out_;
   }
 
-  Spurr_Outputs_Base& outputs_base() {
+  Spurr_Outputs_Base& outputs_base() override {
     return *vlidort_out_;
   }
 
-  const Spurr_Outputs_Base& outputs_base() const {
+  const Spurr_Outputs_Base& outputs_base() const override {
     return *vlidort_out_;
   }
 
@@ -1269,11 +1269,11 @@ public:
     return *vlidort_linfixin_;
   }
 
-  Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() {
+  Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() override {
     return *vlidort_linfixin_;
   }
 
-  const Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() const {
+  const Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() const override {
     return *vlidort_linfixin_;
   }
 
@@ -1296,11 +1296,11 @@ public:
     return *vlidort_linmodin_;
   }
 
-  Spurr_Modified_Lininputs_Base& modified_lininputs_base() {
+  Spurr_Modified_Lininputs_Base& modified_lininputs_base() override {
     return *vlidort_linmodin_;
   }
 
-  const Spurr_Modified_Lininputs_Base& modified_lininputs_base() const {
+  const Spurr_Modified_Lininputs_Base& modified_lininputs_base() const override {
     return *vlidort_linmodin_;
   }
 
@@ -1323,11 +1323,11 @@ public:
     return *vlidort_linsup_;
   }
 
-  Spurr_Lin_Sup_Inout_Base& linsup_inout_base() {
+  Spurr_Lin_Sup_Inout_Base& linsup_inout_base() override {
     return *vlidort_linsup_;
   }
 
-  const Spurr_Lin_Sup_Inout_Base& linsup_inout_base() const {
+  const Spurr_Lin_Sup_Inout_Base& linsup_inout_base() const override {
     return *vlidort_linsup_;
   }
 
@@ -1350,11 +1350,11 @@ public:
     return *vlidort_linout_;
   }
 
-  Spurr_Linoutputs_Base& linoutputs_base() {
+  Spurr_Linoutputs_Base& linoutputs_base() override {
     return *vlidort_linout_;
   }
 
-  const Spurr_Linoutputs_Base& linoutputs_base() const {
+  const Spurr_Linoutputs_Base& linoutputs_base() const override {
     return *vlidort_linout_;
   }
 
@@ -1363,7 +1363,7 @@ public:
   }
 
   
-  void run(const bool& do_debug_input_in) {
+  void run(const bool& do_debug_input_in) override {
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
@@ -1422,7 +1422,7 @@ public:
     
   }
 
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Lcs_Masters:" << std::endl
       << "   vlidort_fixin: " << vlidort_fixin()  << std::endl
       << "   vlidort_modin: " << vlidort_modin()  << std::endl
@@ -1491,11 +1491,11 @@ public:
     return *vlidort_fixin_;
   }
 
-  Spurr_Fixed_Inputs_Base& fixed_inputs_base() {
+  Spurr_Fixed_Inputs_Base& fixed_inputs_base() override {
     return *vlidort_fixin_;
   }
 
-  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const {
+  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const override {
     return *vlidort_fixin_;
   }
 
@@ -1518,11 +1518,11 @@ public:
     return *vlidort_modin_;
   }
 
-  Spurr_Modified_Inputs_Base& modified_inputs_base() {
+  Spurr_Modified_Inputs_Base& modified_inputs_base() override {
     return *vlidort_modin_;
   }
 
-  const Spurr_Modified_Inputs_Base& modified_inputs_base() const {
+  const Spurr_Modified_Inputs_Base& modified_inputs_base() const override {
     return *vlidort_modin_;
   }
 
@@ -1545,11 +1545,11 @@ public:
     return *vlidort_sup_;
   }
 
-  Spurr_Sup_Inout_Base& sup_inout_base() {
+  Spurr_Sup_Inout_Base& sup_inout_base() override {
     return *vlidort_sup_;
   }
 
-  const Spurr_Sup_Inout_Base& sup_inout_base() const {
+  const Spurr_Sup_Inout_Base& sup_inout_base() const override {
     return *vlidort_sup_;
   }
 
@@ -1572,11 +1572,11 @@ public:
     return *vlidort_out_;
   }
 
-  Spurr_Outputs_Base& outputs_base() {
+  Spurr_Outputs_Base& outputs_base() override {
     return *vlidort_out_;
   }
 
-  const Spurr_Outputs_Base& outputs_base() const {
+  const Spurr_Outputs_Base& outputs_base() const override {
     return *vlidort_out_;
   }
 
@@ -1593,11 +1593,11 @@ public:
     return *vlidort_linfixin_;
   }
 
-  Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() {
+  Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() override {
     return *vlidort_linfixin_;
   }
 
-  const Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() const {
+  const Spurr_Fixed_Lininputs_Base& fixed_lininputs_base() const override {
     return *vlidort_linfixin_;
   }
 
@@ -1620,11 +1620,11 @@ public:
     return *vlidort_linmodin_;
   }
 
-  Spurr_Modified_Lininputs_Base& modified_lininputs_base() {
+  Spurr_Modified_Lininputs_Base& modified_lininputs_base() override {
     return *vlidort_linmodin_;
   }
 
-  const Spurr_Modified_Lininputs_Base& modified_lininputs_base() const {
+  const Spurr_Modified_Lininputs_Base& modified_lininputs_base() const override {
     return *vlidort_linmodin_;
   }
 
@@ -1647,11 +1647,11 @@ public:
     return *vlidort_linsup_;
   }
 
-  Spurr_Lin_Sup_Inout_Base& linsup_inout_base() {
+  Spurr_Lin_Sup_Inout_Base& linsup_inout_base() override {
     return *vlidort_linsup_;
   }
 
-  const Spurr_Lin_Sup_Inout_Base& linsup_inout_base() const {
+  const Spurr_Lin_Sup_Inout_Base& linsup_inout_base() const override {
     return *vlidort_linsup_;
   }
 
@@ -1674,11 +1674,11 @@ public:
     return *vlidort_linout_;
   }
 
-  Spurr_Linoutputs_Base& linoutputs_base() {
+  Spurr_Linoutputs_Base& linoutputs_base() override {
     return *vlidort_linout_;
   }
 
-  const Spurr_Linoutputs_Base& linoutputs_base() const {
+  const Spurr_Linoutputs_Base& linoutputs_base() const override {
     return *vlidort_linout_;
   }
 
@@ -1687,7 +1687,7 @@ public:
   }
 
   
-  void run(const bool& do_debug_input_in) {
+  void run(const bool& do_debug_input_in) override {
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
@@ -1746,7 +1746,7 @@ public:
     
   }
 
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Lps_Masters:" << std::endl
       << "   vlidort_fixin: " << vlidort_fixin()  << std::endl
       << "   vlidort_modin: " << vlidort_modin()  << std::endl
@@ -1812,11 +1812,11 @@ public:
     return *vbrdf_sup_out_;
   }
 
-  Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() {
+  Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() override {
     return *vbrdf_sup_out_;
   }
 
-  const Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() const {
+  const Spurr_Brdf_Sup_Outputs_Base& brdf_sup_outputs_base() const override {
     return *vbrdf_sup_out_;
   }
 
@@ -1839,11 +1839,11 @@ public:
     return *vlidort_fixin_;
   }
 
-  Spurr_Fixed_Inputs_Base& fixed_inputs_base() {
+  Spurr_Fixed_Inputs_Base& fixed_inputs_base() override {
     return *vlidort_fixin_;
   }
 
-  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const {
+  const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const override {
     return *vlidort_fixin_;
   }
 
@@ -1860,11 +1860,11 @@ public:
     return *vlidort_modin_;
   }
 
-  Spurr_Modified_Inputs_Base& modified_inputs_base() {
+  Spurr_Modified_Inputs_Base& modified_inputs_base() override {
     return *vlidort_modin_;
   }
 
-  const Spurr_Modified_Inputs_Base& modified_inputs_base() const {
+  const Spurr_Modified_Inputs_Base& modified_inputs_base() const override {
     return *vlidort_modin_;
   }
 
@@ -1881,11 +1881,11 @@ public:
     return *vlidort_sup_;
   }
 
-  Spurr_Sup_Inout_Base& sup_inout_base() {
+  Spurr_Sup_Inout_Base& sup_inout_base() override {
     return *vlidort_sup_;
   }
 
-  const Spurr_Sup_Inout_Base& sup_inout_base() const {
+  const Spurr_Sup_Inout_Base& sup_inout_base() const override {
     return *vlidort_sup_;
   }
 
@@ -1908,11 +1908,11 @@ public:
     return *vbrdf_sup_in_;
   }
 
-  Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() {
+  Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() override {
     return *vbrdf_sup_in_;
   }
 
-  const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const {
+  const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const override {
     return *vbrdf_sup_in_;
   }
 
@@ -1929,11 +1929,11 @@ public:
     return *vlidort_vbrdfcheck_status_;
   }
 
-  Spurr_Exception_Handling_Base& exception_handling_base() {
+  Spurr_Exception_Handling_Base& exception_handling_base() override {
     return *vlidort_vbrdfcheck_status_;
   }
 
-  const Spurr_Exception_Handling_Base& exception_handling_base() const {
+  const Spurr_Exception_Handling_Base& exception_handling_base() const override {
     return *vlidort_vbrdfcheck_status_;
   }
 
@@ -2006,7 +2006,7 @@ public:
     
   }
 
-  virtual void print(std::ostream &output_stream) const {
+  void print(std::ostream &output_stream) const override {
     output_stream << "VLidort_Vbrdf_Sup_Accessories:" << std::endl
       << "            vbrdf_sup_out: " << vbrdf_sup_out()  << std::endl
       << "            vlidort_fixin: " << vlidort_fixin()  << std::endl

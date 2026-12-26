@@ -38,9 +38,9 @@ namespace boost {
             frames_.resize(size);
         }
 
-        virtual ~backtrace() throw()
-        {
-        }
+        virtual ~backtrace() = default;
+        backtrace(const backtrace&) = default;
+        backtrace& operator=(const backtrace&) = default;
 
         size_t stack_size() const
         {

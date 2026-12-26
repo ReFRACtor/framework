@@ -24,14 +24,14 @@ public:
   AerosolPropertyHdf(const HdfFile& F, const std::string& Group_name,
 		     const boost::shared_ptr<Pressure>& Press);
   virtual ~AerosolPropertyHdf() {}
-  virtual ArrayAd<double, 1> extinction_coefficient_each_layer(double wn) 
-    const;
-  virtual ArrayAd<double, 1> scattering_coefficient_each_layer(double wn)
-    const;
-  virtual ArrayAd<double, 3> 
+  ArrayAd<double, 1> extinction_coefficient_each_layer(double wn) 
+    const override;
+  ArrayAd<double, 1> scattering_coefficient_each_layer(double wn)
+    const override;
+  ArrayAd<double, 3> 
   phase_function_moment_each_layer(double wn, int nmom = -1, 
-				   int nscatt = -1) const;
-  virtual void print(std::ostream& Os) const;
+				   int nscatt = -1) const override;
+  void print(std::ostream& Os) const override;
 private:
   boost::shared_ptr<Pressure> press;
   boost::shared_ptr<LinearInterpolate<double, double> > qext;

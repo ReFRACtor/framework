@@ -17,10 +17,10 @@ public:
   {
   }
   virtual ~ConnorCostFunction() {}
-  virtual void cost_function(const blitz::Array<double, 1>& X,
+  void cost_function(const blitz::Array<double, 1>& X,
                         blitz::Array<double, 1>& Residual,
                         blitz::Array<double, 1>& Se,
-                        blitz::Array<double, 2>& Jacobian) const
+                        blitz::Array<double, 2>& Jacobian) const override
   {
     using namespace blitz;
     statev->update_state(X);
@@ -39,7 +39,7 @@ public:
     Jacobian.reference(rad_mod.data_ad().jacobian());
   }
   const boost::shared_ptr<Observation> observation() const { return meas; }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "ConnorCostFunction";
   }

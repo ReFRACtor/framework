@@ -33,17 +33,17 @@ public:
 
   virtual ~StandardForwardModel() {}
 
-  virtual void setup_grid()
+  void setup_grid() override
   {
     g.reset(new ForwardModelSpectralGrid(inst, swin, spectrum_sampling_));
   }
 
-  virtual int num_channels() const
+  int num_channels() const override
   {
     return swin->number_spectrometer();
   }
 
-  virtual SpectralDomain spectral_domain(int sensor_index) const
+  SpectralDomain spectral_domain(int sensor_index) const override
   {
     if(!g) {
       throw Exception ("setup_grid needs to be called before calling spectral_domain");
@@ -52,9 +52,9 @@ public:
     return g->low_resolution_grid(sensor_index);
   }
 
-  virtual Spectrum radiance(int sensor_index, bool Skip_jacobian = false) const;
+  Spectrum radiance(int sensor_index, bool Skip_jacobian = false) const override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   // These are useful for python, so make available here.
   const std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >& spectrum_effect() const
@@ -114,20 +114,20 @@ virtual Spectrum apply_spectrum_corrections(const Spectrum& highres_spec, int se
   }
 
   /// Required observable functions
-  virtual void add_observer(Observer<boost::shared_ptr<NamedSpectrum> > & Obs)
+  void add_observer(Observer<boost::shared_ptr<NamedSpectrum> > & Obs) override
   {
     add_observer_do(Obs);
   }
 
-  virtual void remove_observer(Observer<boost::shared_ptr<NamedSpectrum> >& Obs)
+  void remove_observer(Observer<boost::shared_ptr<NamedSpectrum> >& Obs) override
   {
     remove_observer_do(Obs);
   }
 
   void notify_spectrum_update(const Spectrum& updated_spec, const std::string& spec_name, int sensor_index) const;
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const;
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override;
 protected:
   StandardForwardModel() {}
 private:

@@ -18,15 +18,15 @@ public:
 
   virtual ~TemperatureLevel() = default;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
   
   
-  virtual std::string sub_state_identifier() const
+  std::string sub_state_identifier() const override
   {
     return "temperature_level";
   }
   
-  virtual std::string state_vector_name_i(int i) const;
+  std::string state_vector_name_i(int i) const override;
 
   //-----------------------------------------------------------------------
   /// Full temperature associate with the pressure profile, values are in 
@@ -43,12 +43,12 @@ public:
   virtual blitz::Array<double, 1> pressure_profile() const
   { return press->pressure_grid(Pressure::NATIVE_ORDER).value.value(); }
 
-  virtual ArrayWithUnit<double, 1> important_pressure_level() const
+  ArrayWithUnit<double, 1> important_pressure_level() const override
   {
     return ArrayWithUnit<double, 1>(pressure_profile(), units::Pa);
   }
 protected:
-  void calc_temperature_grid() const;
+  void calc_temperature_grid() const override;
 private:
   TemperatureLevel() = default;
   friend class boost::serialization::access;

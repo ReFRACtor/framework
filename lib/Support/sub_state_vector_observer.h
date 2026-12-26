@@ -23,9 +23,9 @@ namespace FullPhysics {
 class SubStateVectorObserver : virtual public StateVectorObserver {
 public:
   virtual ~SubStateVectorObserver() {}
-  virtual void notify_update(const StateVector& Sv);
-  virtual void state_vector_name(const StateVector& Sv, 
-			  blitz::Array<std::string, 1>& Sv_name) const;
+  void notify_update(const StateVector& Sv) override;
+  void state_vector_name(const StateVector& Sv, 
+			  blitz::Array<std::string, 1>& Sv_name) const override;
 
 //-----------------------------------------------------------------------
 /// Starting index of state vector used by this object.
@@ -56,7 +56,7 @@ public:
 
   virtual void state_vector_name_sub([[maybe_unused]] blitz::Array<std::string, 1>& Sv_name) const { ; }
 
-  virtual void notify_add(StateVector& Sv)
+  void notify_add(StateVector& Sv) override
   { 
     if(pstart != -1)
       throw Exception("A SubStateVectorObserver can only be attached to one state vector");
@@ -64,7 +64,7 @@ public:
     Sv.observer_claimed_size(pstart + plen);
   }
 
-  virtual void notify_remove(StateVector& Sv)
+  void notify_remove(StateVector& Sv) override
   {
     pstart = -1;
 
@@ -87,9 +87,9 @@ public:
     if(!Sv.keep_state_when_removed()) {
       // Object is no longer part of the state vector there for the sub state arrays
       // are now empty.
-      ArrayAd<double, 1> sv_sub(0, 0);
-      blitz::Array<double, 2> cov_sub(0, 0);
-      update_sub_state(sv_sub, cov_sub);
+      ArrayAd<double, 1> empty_sv_sub(0, 0);
+      blitz::Array<double, 2> empty_cov_sub(0, 0);
+      update_sub_state(empty_sv_sub, empty_cov_sub);
     }
   }
 

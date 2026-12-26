@@ -19,11 +19,11 @@ public:
    const blitz::Array<double, 1> X_apriori,
    const blitz::Array<double, 2> Apriori_cov);
   virtual ~FmNLLSProblem() {}
-  virtual int residual_size() const { return rad.rows() + x_a.rows(); }
-  virtual int expected_parameter_size() const { return x_a.rows(); }
-  virtual blitz::Array<double, 1> residual();
-  virtual blitz::Array<double, 2> jacobian();
-  virtual void print(std::ostream& Os) const
+  int residual_size() const override { return rad.rows() + x_a.rows(); }
+  int expected_parameter_size() const override { return x_a.rows(); }
+  blitz::Array<double, 1> residual() override;
+  blitz::Array<double, 2> jacobian() override;
+  void print(std::ostream& Os) const override
     { Os << "FmNLLSProblem"; }
 private:
   boost::shared_ptr<ForwardModel> fm;

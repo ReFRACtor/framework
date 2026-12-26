@@ -40,14 +40,14 @@ public:
   virtual const AutoDerivative<double> offset() const;
   virtual const AutoDerivative<double> slope() const;
 
-  virtual void apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const;
+  void apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const override;
 
-  virtual std::string sub_state_identifier() const { return "cloud_3d/" + band_name; }
+  std::string sub_state_identifier() const override { return "cloud_3d/" + band_name; }
 
-  virtual std::string state_vector_name_i(int i) const;
-  virtual void print(std::ostream& Os, bool Short_form = false) const override;
+  std::string state_vector_name_i(int i) const override;
+  void print(std::ostream& Os, bool Short_form = false) const override;
 
-  virtual std::string name() const { return "cloud_3d"; }
+  std::string name() const override { return "cloud_3d"; }
 
 private:
   Cloud3dEffect() = default;

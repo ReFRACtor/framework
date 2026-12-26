@@ -64,13 +64,13 @@ public:
            const std::string& Hdf_group = "Instrument/ILS");
 
   virtual ~IlsTable() {}
-  virtual void ils
+  void ils
   (const AutoDerivative<double>& wn_center,
    const blitz::Array<double, 1>& wn,
-   ArrayAd<double, 1>& res) const;
+   ArrayAd<double, 1>& res) const override;
 
-  virtual void print(std::ostream& Os) const;
-  virtual std::string band_name() const {return band_name_;}
+  void print(std::ostream& Os) const override;
+  std::string band_name() const override {return band_name_;}
   
   /// Accessors for retrieving arrays used to create table
   virtual blitz::Array<double, 1> wavenumber() const { return wavenumber_; }

@@ -20,9 +20,9 @@ class Temperature;
 class Altitude : public Observable<Altitude>, public Printable<Altitude> {
 public:
   virtual ~Altitude() {}
-  virtual void add_observer(Observer<Altitude>& Obs) 
+  void add_observer(Observer<Altitude>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<Altitude>& Obs) 
+  void remove_observer(Observer<Altitude>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------

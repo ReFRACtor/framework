@@ -49,7 +49,7 @@ GasVmrApriori::GasVmrApriori(const boost::shared_ptr<Meteorology>& Met_file,
                              const boost::shared_ptr<Altitude>& altitude,
                              const HdfFile& reference_file,
                              const std::string& hdf_group,
-                             const std::string& gas_name,
+                             const std::string& Gas_name,
                              const int temp_avg_window)
 {
     blitz::Array<double, 1> met_press = Met_file->pressure_levels();
@@ -59,7 +59,7 @@ GasVmrApriori::GasVmrApriori(const boost::shared_ptr<Meteorology>& Met_file,
     double obs_latitude = L1b_file->latitude(0).value;
     Time obs_time = L1b_file->time(0);
 
-    initialize(met_press, met_temp, obs_latitude, obs_time, altitude, reference_file, hdf_group, gas_name, temp_avg_window);
+    initialize(met_press, met_temp, obs_latitude, obs_time, altitude, reference_file, hdf_group, Gas_name, temp_avg_window);
 }
 
 GasVmrApriori::GasVmrApriori(const blitz::Array<double, 1>& pressure_levels,
@@ -69,10 +69,10 @@ GasVmrApriori::GasVmrApriori(const blitz::Array<double, 1>& pressure_levels,
                              const boost::shared_ptr<Altitude>& altitude,
                              const HdfFile& reference_file,
                              const std::string& hdf_group,
-                             const std::string& gas_name,
+                             const std::string& Gas_name,
                              const int temp_avg_window)
 {
-    initialize(pressure_levels, temperature_levels, obs_latitude, obs_time, altitude, reference_file, hdf_group, gas_name, temp_avg_window);
+    initialize(pressure_levels, temperature_levels, obs_latitude, obs_time, altitude, reference_file, hdf_group, Gas_name, temp_avg_window);
 }
 
 void GasVmrApriori::initialize(const blitz::Array<double, 1>& pressure_levels,

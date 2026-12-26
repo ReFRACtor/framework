@@ -35,7 +35,7 @@ class ObservationSv : virtual public Observation,
 public:
   virtual ~ObservationSv() {}
   
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   { Os << "ObservationSv";}
 protected:
   ObservationSv() {}

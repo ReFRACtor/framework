@@ -34,10 +34,10 @@ FP_IMPLEMENT(GroundPiecewise);
 
 GroundPiecewise::GroundPiecewise(const ArrayWithUnit<double, 1>& spectral_points,
                                  const blitz::Array<double, 1>& point_values,
-                                 const boost::shared_ptr<StateMapping>& mapping)
+                                 const boost::shared_ptr<StateMapping>& Mapping)
 {
   spectral_points_ = spectral_points;
-  init(point_values, mapping);
+  init(point_values, Mapping);
   update_sub_state_hook();
 }
 

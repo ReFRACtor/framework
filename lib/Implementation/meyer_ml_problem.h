@@ -12,7 +12,7 @@ public:
   MeyerMLProblem(const blitz::Array<double, 1>& measurement, 
                  const blitz::Array<double, 1>& measurement_error_cov);
   virtual ~MeyerMLProblem() {}
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   { Os << "MeyerMLProblem"; }
 private:
   MeyerMLProblem() {}

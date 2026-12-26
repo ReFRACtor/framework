@@ -22,11 +22,11 @@ public:
 
   virtual ~SampleGridSpectralDomain() = default;
 
-  virtual std::string sub_state_identifier() const
+  std::string sub_state_identifier() const override
   { return "sample_grid/" + band_name_;}
 
-  virtual SpectralDomain sample_grid() const;
-  virtual void print(std::ostream& Os) const;
+  SpectralDomain sample_grid() const override;
+  void print(std::ostream& Os) const override;
 private:
   SpectralDomain spec_domain;
   std::string band_name_;

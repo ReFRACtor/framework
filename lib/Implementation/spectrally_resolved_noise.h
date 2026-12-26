@@ -24,10 +24,10 @@ public:
   //-----------------------------------------------------------------------
   SpectrallyResolvedNoise(boost::shared_ptr<NoiseModel> Base_model) : base_model_(Base_model) {};
 
-  virtual blitz::Array<double, 1> uncertainty(int Spec_index, const blitz::Array<double, 1>& Radiance) const;
+  blitz::Array<double, 1> uncertainty(int Spec_index, const blitz::Array<double, 1>& Radiance) const override;
   virtual void set_noise_coefficients(int Spec_index, const blitz::Array<double, 1> Noise_coeff); 
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
 private:
   boost::shared_ptr<NoiseModel> base_model_;

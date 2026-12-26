@@ -20,9 +20,9 @@ class Instrument : public Printable<Instrument>,
 public:
   virtual ~Instrument() {}
 
-  virtual void add_observer(Observer<Instrument>& Obs) 
+  void add_observer(Observer<Instrument>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<Instrument>& Obs) 
+  void remove_observer(Observer<Instrument>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------

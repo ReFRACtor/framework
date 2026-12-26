@@ -109,14 +109,14 @@ public:
 
   virtual ~AtmosphereStandard() {}
 
-  virtual ArrayAdWithUnit<double, 1> altitude(int spec_index) const;
+  ArrayAdWithUnit<double, 1> altitude(int spec_index) const override;
 
-  virtual int number_spectrometer() const
+  int number_spectrometer() const override
   {
     return alt.size();
   }
 
-  virtual int number_layer() const
+  int number_layer() const override
   {
     if(nlay < 0) {
       nlay = pressure->number_layer();
@@ -125,38 +125,38 @@ public:
     return nlay;
   }
 
-  virtual ArrayAd<double, 1> optical_depth_wrt_rt(double wn, int spec_index)
-    const;
+  ArrayAd<double, 1> optical_depth_wrt_rt(double wn, int spec_index)
+    const override;
 
-  virtual ArrayAd<double, 1> single_scattering_albedo_wrt_rt
-  (double wn, int spec_index) const
+  ArrayAd<double, 1> single_scattering_albedo_wrt_rt
+  (double wn, int spec_index) const override
   {
     fill_cache(wn, spec_index);
     return opt_prop->total_single_scattering_albedo();
   }
 
-  virtual ArrayAd<double, 3> phase_function_moments_wrt_rt(double wn, int spec_index, int nummom = -1, int numscat = -1) const
+  ArrayAd<double, 3> phase_function_moments_wrt_rt(double wn, int spec_index, int nummom = -1, int numscat = -1) const override
   {
     fill_cache(wn, spec_index);
     return opt_prop->total_phase_function_moments(nummom, numscat);
   }
 
-  virtual AutoDerivative<double> column_optical_depth
-  (double wn, int spec_index, const std::string& Gas_name) const;
+  AutoDerivative<double> column_optical_depth
+  (double wn, int spec_index, const std::string& Gas_name) const override;
 
-  virtual ArrayAd<double, 1> atmosphere_blackbody(double wn, int spec_index)
-    const;
+  ArrayAd<double, 1> atmosphere_blackbody(double wn, int spec_index)
+    const override;
 
-  virtual AutoDerivative<double> surface_blackbody(double wn, int spec_index)
-    const;
+  AutoDerivative<double> surface_blackbody(double wn, int spec_index)
+    const override;
 
-  virtual const boost::shared_ptr<Ground> ground() const
+  const boost::shared_ptr<Ground> ground() const override
   {
     return ground_ptr;
   }
 
-  virtual boost::shared_ptr<OpticalProperties> optical_properties
-  (double wn, int spec_index) const
+  boost::shared_ptr<OpticalProperties> optical_properties
+  (double wn, int spec_index) const override
   {
     fill_cache(wn, spec_index);
 
@@ -165,14 +165,14 @@ public:
 
   // Use the state vector observer routines to update the length of the
   // state vector size used internally to allocated intermediate variables
-  virtual void notify_add(StateVector& Sv)
+  void notify_add(StateVector& Sv) override
   {
     sv_jac_size = (int) Sv.state_with_derivative().number_variable();
 
     // Can handle invalidation of across channel caches when SV changes
     can_cache_channel = true;
   }
-  virtual void notify_remove(StateVector& Sv)
+  void notify_remove(StateVector& Sv) override
   {
     sv_jac_size = (int) Sv.state_with_derivative().number_variable();
 
@@ -180,7 +180,7 @@ public:
     // SV changes
     can_cache_channel = false;
   }
-  virtual void notify_update(const StateVector& Sv)
+  void notify_update(const StateVector& Sv) override
   {
     notify_update_do(*this);
     sv_jac_size = (int) Sv.state_with_derivative().number_variable();
@@ -189,26 +189,26 @@ public:
     invalidate_local_cache();
   }
 
-  virtual void print(std::ostream& Os) const;
-  virtual void notify_update(const Aerosol& A);
-  virtual void notify_update([[maybe_unused]] const Absorber& A)
+  void print(std::ostream& Os) const override;
+  void notify_update(const Aerosol& A) override;
+  void notify_update([[maybe_unused]] const Absorber& A) override
   {
     invalidate_local_cache();
     notify_update_do(*this);
   }
-  virtual void notify_update([[maybe_unused]] const Pressure& P)
+  void notify_update([[maybe_unused]] const Pressure& P) override
   {
     if(nlay != pressure->number_layer()) {
       nlay = -1;
       invalidate_local_cache();
     }
   }
-  virtual void invalidate_cache()
+  void invalidate_cache() override
   {
     // Notify objects when *something* changed in AtmosphereStandard
     notify_update_do(*this);
   }
-  virtual std::string timer_info() const;
+  std::string timer_info() const override;
 
   const boost::shared_ptr<Pressure>& pressure_ptr() const
   {
@@ -260,8 +260,8 @@ public:
   }
 
   void attach_children_to_sv(StateVector& statev);
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     if(absorber)
       res.push_back(absorber);

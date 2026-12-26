@@ -74,26 +74,26 @@ public:
 
   /// The "edge" we need to the desired range of the Raman calculation
   static const double raman_edge_wavenumber;
-  virtual void apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const;
+  void apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const override;
 
-  virtual void notify_update(const Pressure& pressure) { compute_temp_layers(pressure); };
-  virtual void notify_update(const StateVector& Sv)
+  void notify_update(const Pressure& pressure) override { compute_temp_layers(pressure); };
+  void notify_update(const StateVector& Sv) override
   {
     // Call base notify to handle SV stuff
     SubStateVectorObserver::notify_update(Sv);
   };
 
-  virtual std::string sub_state_identifier() const 
+  std::string sub_state_identifier() const override 
   { return "raman_sioris_" + boost::lexical_cast<std::string>(sensor_index_ + 1); }
 
-  virtual std::string state_vector_name_i([[maybe_unused]] int i) const
+  std::string state_vector_name_i([[maybe_unused]] int i) const override
   { return "Raman Sioris Scale Factor, Channel #" + boost::lexical_cast<std::string>(sensor_index_ + 1); }
 
   virtual void print(std::ostream& Os, bool Short_form = false) const override;
 
-  virtual std::string name() const { return "raman_sioris"; }
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
+  std::string name() const override { return "raman_sioris"; }
+  std::vector<boost::shared_ptr<GenericObject> >
+  subobject_list() const override
   { std::vector<boost::shared_ptr<GenericObject> > res;
     res.push_back(atmosphere_);
     res.push_back(solar_model_);

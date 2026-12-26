@@ -294,9 +294,9 @@ bool AbscoAer::have_data(double wn) const
 {
   try {
     // If wn_extent does not exception, then we know we have
-    // a wavenumber that falls with in a range, [[maybe_unused]] no need to check again
+    // a wavenumber that falls with in a range, no need to check again
     // now just check that the table scale for a wn is non zero
-    auto extents = wn_extent(wn);
+    wn_extent(wn);
     return table_scale(wn) > 0.0;
   } catch (const Exception& e) {
     // If there is an exception that means wn_extent did 
@@ -576,11 +576,11 @@ template<class T> void AbscoAer::swap(int i) const
   // as it is; isless and isgreater do not raise a floating point
   // exception for NaN.
   T* p = read_cache<T>().data();
-  for(int i = 0; i < sz0 * tgrid.cols() * tgrid.rows() *
+  for(int ind = 0; ind < sz0 * tgrid.cols() * tgrid.rows() *
 	(number_broadener() >= 1 ? number_broadener_vmr(0) : 1) *
-	(number_broadener() >= 2 ? number_broadener_vmr(1) : 1); ++i)
-    if(std::isless(p[i], valid_min) || std::isgreater(p[i], valid_max))
-      p[i] = T(0);
+	(number_broadener() >= 2 ? number_broadener_vmr(1) : 1); ++ind)
+    if(std::isless(p[ind], valid_min) || std::isgreater(p[ind], valid_max))
+      p[ind] = T(0);
 }
 
 void AbscoAer::print(std::ostream& Os) const

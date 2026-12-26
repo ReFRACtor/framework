@@ -21,17 +21,17 @@ public:
     : ObservationSvImpBase(C, M) {}
   void do_init(const Array<double, 1>& C) { init(C); }
   virtual ~TestObs() {}
-  virtual int num_channels() const { return 1; }
-  virtual SpectralDomain spectral_domain(int) const
+  int num_channels() const override { return 1; }
+  SpectralDomain spectral_domain(int) const override
   { return SpectralDomain(Array<double, 1>(), units::micron); }
-  virtual Spectrum radiance(int, bool = false) const
+  Spectrum radiance(int, bool = false) const override
   { return Spectrum(); }
-  virtual std::string sub_state_identifier() const { return "test_obs"; }
+  std::string sub_state_identifier() const override { return "test_obs"; }
 };
 
 class TestNoise : public NoiseModel {
 public:
-  virtual Array<double, 1> uncertainty(int, const Array<double, 1>& R) const
+  Array<double, 1> uncertainty(int, const Array<double, 1>& R) const override
   { return R.copy(); }
 };
 }

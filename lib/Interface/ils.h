@@ -16,9 +16,9 @@ class Ils : public Printable<Ils>,
 public:
   virtual ~Ils() {}
 
-  virtual void add_observer(Observer<Ils>& Obs) 
+  void add_observer(Observer<Ils>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<Ils>& Obs) 
+  void remove_observer(Observer<Ils>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------

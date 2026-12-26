@@ -16,9 +16,9 @@ class SampleGrid : public Printable<SampleGrid>,
                    public Observable<SampleGrid> {
 public:
   virtual ~SampleGrid() {}
-  virtual void add_observer(Observer<SampleGrid>& Obs)
+  void add_observer(Observer<SampleGrid>& Obs) override
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<SampleGrid>& Obs)
+  void remove_observer(Observer<SampleGrid>& Obs) override
   { remove_observer_do(Obs, *this);}
 
   //-----------------------------------------------------------------------

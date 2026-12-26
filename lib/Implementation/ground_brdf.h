@@ -33,7 +33,7 @@ public:
              const std::vector<std::string>& Desc_band_names,
              boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
 
-  virtual ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const;
+  ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const override;
 
   virtual int number_spectrometer() const { return desc_band_names.size(); }
 
@@ -69,11 +69,11 @@ public:
   virtual DoubleWithUnit reference_point(int spec_index) const
   { range_check(spec_index, 0, reference_points.rows()); return reference_points(spec_index); }
 
-  virtual std::string sub_state_identifier() const { return "ground/brdf"; }  
+  std::string sub_state_identifier() const override { return "ground/brdf"; }  
 
-  virtual std::string state_vector_name_i(int i) const;
+  std::string state_vector_name_i(int i) const override;
   
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
   
   GroundBrdf(const GroundBrdf&) = default;
 protected:
@@ -112,14 +112,14 @@ public:
                 boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>()) :
     GroundBrdf(Coeffs, Ref_points, Desc_band_names, Mapping) {}
 
-  virtual SpurrBrdfType spurr_brdf_type() const
+  SpurrBrdfType spurr_brdf_type() const override
   { return SpurrBrdfType::BREONVEG; }
-  virtual double black_sky_albedo(int Spec_index, double Sza);
+  double black_sky_albedo(int Spec_index, double Sza) override;
 
   static double kernel_value_at_params(const blitz::Array<double, 1>& params, double Sza, double Vza, double Azm);
-  virtual double kernel_value(int Spec_index, double Sza, double Vza, double Azm);
+  double kernel_value(int Spec_index, double Sza, double Vza, double Azm) override;
 
-  virtual const std::string breon_type() const { return "Vegetative"; }
+  const std::string breon_type() const override { return "Vegetative"; }
 
 private:
   GroundBrdfVeg(const blitz::Array<double, 1>& Spec_coeffs,
@@ -141,14 +141,14 @@ public:
                  boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>()) :
     GroundBrdf(Coeffs, Ref_points, Desc_band_names, Mapping) {}
 
-  virtual SpurrBrdfType spurr_brdf_type() const
+  SpurrBrdfType spurr_brdf_type() const override
   { return SpurrBrdfType::BREONSOIL; }
-  virtual double black_sky_albedo(int Spec_index, double Sza);
+  double black_sky_albedo(int Spec_index, double Sza) override;
 
   static double kernel_value_at_params(const blitz::Array<double, 1>& params, double Sza, double Vza, double Azm);
-  virtual double kernel_value(int Spec_index, double Sza, double Vza, double Azm);
+  double kernel_value(int Spec_index, double Sza, double Vza, double Azm) override;
 
-  virtual const std::string breon_type() const { return "Soil"; }
+  const std::string breon_type() const override { return "Soil"; }
 
 private:
   GroundBrdfSoil(const blitz::Array<double, 1>& Spec_coeffs,

@@ -11,14 +11,14 @@ class DefaultConstant : public Constant {
   public:
     DefaultConstant() {}
     virtual ~DefaultConstant() {}
-    virtual void print(std::ostream& Os) const 
+    void print(std::ostream& Os) const override 
     { Os << "Default constants for Earth"; }
 
     //-----------------------------------------------------------------------
     /// Rayleigh depolarization factor. 
     //-----------------------------------------------------------------------
 
-    virtual double rayleigh_depolarization_factor() const 
+    double rayleigh_depolarization_factor() const override 
     { return 0.02790; // depolarization factor; for air is 0.02790 (young, 1980)
     }
     //-----------------------------------------------------------------------
@@ -26,7 +26,7 @@ class DefaultConstant : public Constant {
     /// dependence coefficients for the refractive index.
     //-----------------------------------------------------------------------
 
-    virtual DoubleWithUnit rayleigh_a() const
+    DoubleWithUnit rayleigh_a() const override
     {
       // a and b are wavelength dependence coefficients for the
       // refractive index (allen, 1964) (note: wavelengths must be
@@ -39,7 +39,7 @@ class DefaultConstant : public Constant {
     /// dependence coefficients for the refractive index.
     //-----------------------------------------------------------------------
 
-    virtual DoubleWithUnit rayleigh_b() const 
+    DoubleWithUnit rayleigh_b() const override 
     {
       // a and b are wavelength dependence coefficients for the
       // refractive index (allen, 1964) (note: wavelengths must be
@@ -50,7 +50,7 @@ class DefaultConstant : public Constant {
     //-----------------------------------------------------------------------
     /// Molar weight of dry air
     //-----------------------------------------------------------------------
-    virtual DoubleWithUnit molar_weight_dry_air() const
+    DoubleWithUnit molar_weight_dry_air() const override
     {
       return DoubleWithUnit(28.9644, "g / mol");
     }
@@ -59,7 +59,7 @@ class DefaultConstant : public Constant {
     /// Molar weight of water
     //-----------------------------------------------------------------------
 
-    virtual DoubleWithUnit molar_weight_water() const
+    DoubleWithUnit molar_weight_water() const override
     {
       return DoubleWithUnit(18.01528, "g / mol");
     }
@@ -68,7 +68,7 @@ class DefaultConstant : public Constant {
     /// Avogadro constant
     //-----------------------------------------------------------------------
 
-    virtual DoubleWithUnit avogadro_constant() const
+    DoubleWithUnit avogadro_constant() const override
     {
       return DoubleWithUnit(6.02214179e23, "mol^-1");
     }
@@ -76,7 +76,7 @@ class DefaultConstant : public Constant {
     //-----------------------------------------------------------------------
     /// The polynomial used to find the distance to the sun
     //-----------------------------------------------------------------------
-    virtual boost::array<double, 7> solar_distance_param() const
+    boost::array<double, 7> solar_distance_param() const override
     {
       const boost::array<double, 7> sdp =
 	{{0.98334, -1.82823e-5, 2.30179e-6, 6.62402e-9,

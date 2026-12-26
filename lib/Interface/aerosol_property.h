@@ -28,9 +28,9 @@ class AerosolProperty : public Printable<AerosolProperty>,
 			public Observable<AerosolProperty> {
 public:
   virtual ~AerosolProperty() {}
-  virtual void add_observer(Observer<AerosolProperty>& Obs) 
+  void add_observer(Observer<AerosolProperty>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<AerosolProperty>& Obs) 
+  void remove_observer(Observer<AerosolProperty>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------

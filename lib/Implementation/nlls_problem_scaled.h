@@ -30,7 +30,7 @@ public:
 /// \return Residual
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> residual();
+  blitz::Array<double, 1> residual() override;
 
 //-----------------------------------------------------------------------
 /// Return the Jacobian of the residual of the scaled
@@ -39,10 +39,10 @@ public:
 /// \return The Jacobian of the residual function.
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 2> jacobian();
+  blitz::Array<double, 2> jacobian() override;
 
 
-  virtual int residual_size() const
+  int residual_size() const override
   { return P->residual_size(); }
 
 
@@ -50,7 +50,7 @@ public:
 /// Return the size of the parameter X.
 //-----------------------------------------------------------------------
 
-  virtual int expected_parameter_size() const
+  int expected_parameter_size() const override
   { return P->expected_parameter_size(); }
 
 
@@ -85,7 +85,7 @@ public:
 /// \param x Input value
 //-----------------------------------------------------------------------
 
-  virtual void parameters(const blitz::Array<double, 1>& x);
+  void parameters(const blitz::Array<double, 1>& x) override;
 
 
 //-----------------------------------------------------------------------
@@ -97,7 +97,7 @@ public:
 /// \return Current parameter values
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> parameters() const
+  blitz::Array<double, 1> parameters() const override
   { return NLLSProblem::parameters(); }
 
 
@@ -109,7 +109,7 @@ public:
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "NLLSProblemScaled"; }
 
 protected:

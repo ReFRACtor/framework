@@ -19,9 +19,9 @@ public:
   virtual ~ObservableTest() {}
   int v() const { return v_;}
   void v(int newv) { v_ = newv; notify_update_do(*this);}
-  virtual void add_observer(Observer<ObservableTest>& Obs) 
+  void add_observer(Observer<ObservableTest>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<ObservableTest>& Obs) 
+  void remove_observer(Observer<ObservableTest>& Obs) override 
   { remove_observer_do(Obs, *this);}
 private:
   int v_;
@@ -39,7 +39,7 @@ public:
   ObserverTest() : myv_(-1) {}
   virtual ~ObserverTest() {}
   int myv() { return myv_; }
-  virtual void notify_update(const ObservableTest& T)
+  void notify_update(const ObservableTest& T) override
   {
     myv_ = T.v();
   }
@@ -51,7 +51,7 @@ private:
 class SelfRemovingObserverTest : public Observer<ObservableTest> {
 public:
   SelfRemovingObserverTest() : n(0) {}
-  virtual void notify_update(const ObservableTest& T)
+  void notify_update(const ObservableTest& T) override
   {
     ++n;
     const_cast<ObservableTest&>(T).remove_observer(*this);
@@ -62,7 +62,7 @@ public:
 class SelfRemovingCacheObserverTest : public CacheInvalidatedObserver {
 public:
   SelfRemovingCacheObserverTest(ObservableTest& T) : t(T), n(0) {}
-  virtual void invalidate_cache()
+  void invalidate_cache() override
   {
     ++n;
     t.remove_cache_invalidated_observer(*this);
@@ -76,11 +76,11 @@ public:
 class RefusingObserverTest : public Observer<ObservableTest> {
 public:
   RefusingObserverTest(bool With_object) : with_object(With_object), n(0) {}
-  virtual void notify_add([[maybe_unused]] ObservableTest& T)
+  void notify_add([[maybe_unused]] ObservableTest& T) override
   { if(with_object) throw Exception("refused"); }
-  virtual void notify_add()
+  void notify_add() override
   { if(!with_object) throw Exception("refused"); }
-  virtual void notify_update([[maybe_unused]] const ObservableTest& T) { ++n; }
+  void notify_update([[maybe_unused]] const ObservableTest& T) override { ++n; }
   bool with_object;
   int n;
 };
@@ -90,17 +90,17 @@ public:
 class ObservableNoObjectTest : public Observable<ObservableNoObjectTest> {
 public:
   void v([[maybe_unused]] int newv) { notify_update_do(*this);}
-  virtual void add_observer(Observer<ObservableNoObjectTest>& Obs)
+  void add_observer(Observer<ObservableNoObjectTest>& Obs) override
   { add_observer_do(Obs);}
-  virtual void remove_observer(Observer<ObservableNoObjectTest>& Obs)
+  void remove_observer(Observer<ObservableNoObjectTest>& Obs) override
   { remove_observer_do(Obs);}
 };
 
 class RefusingNoObjectObserverTest : public Observer<ObservableNoObjectTest> {
 public:
   RefusingNoObjectObserverTest() : n(0) {}
-  virtual void notify_add() { throw Exception("refused"); }
-  virtual void notify_update([[maybe_unused]] const ObservableNoObjectTest& T) { ++n; }
+  void notify_add() override { throw Exception("refused"); }
+  void notify_update([[maybe_unused]] const ObservableNoObjectTest& T) override { ++n; }
   int n;
 };
 
@@ -160,9 +160,9 @@ public:
   virtual ~ObservableLoadTest() {}
   int v() const { return v_; }
   void v(int newv) { v_ = newv; notify_update_do(*this); }
-  virtual void add_observer(Observer<ObservableLoadTest>& Obs)
+  void add_observer(Observer<ObservableLoadTest>& Obs) override
   { add_observer_do(Obs, *this); }
-  virtual void remove_observer(Observer<ObservableLoadTest>& Obs)
+  void remove_observer(Observer<ObservableLoadTest>& Obs) override
   { remove_observer_do(Obs, *this); }
 private:
   int v_;
@@ -184,7 +184,7 @@ public:
   ObserverLoadTest(const boost::shared_ptr<ObservableLoadTest>& O)
     : observed(O) { observed->add_observer(*this); }
   virtual ~ObserverLoadTest() {}
-  virtual void notify_update(const ObservableLoadTest&) { ++count; }
+  void notify_update(const ObservableLoadTest&) override { ++count; }
   int count = 0;
   boost::shared_ptr<ObservableLoadTest> observed;
 private:

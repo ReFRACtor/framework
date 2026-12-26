@@ -44,6 +44,6 @@ gsl_multifit_function_fdf gsl_get_lsp_fdf(const FullPhysics::NLLSProblem *lsp_st
   f.f = &gsl_lsp_f;
   f.df = &gsl_lsp_j;
   f.fdf = &gsl_lsp_fj;
-  f.params = (void *) lsp_standard;
+  f.params = const_cast<FullPhysics::NLLSProblem*>(lsp_standard);
   return f;
 }

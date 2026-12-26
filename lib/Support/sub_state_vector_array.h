@@ -80,14 +80,14 @@ public:
     return "Coeff" + boost::lexical_cast<std::string>(i + 1);
   }
 
-  virtual void state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const
+  void state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const override
   {
     for (int i = 0; i < coeff.rows(); ++i) {
       Sv_name(i) = state_vector_name_i(mapping->state_vector_name_index(i));
     }
   }
   
-  virtual void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov)
+  void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov) override
   {
     // Kept so a hook that rejects the new values (e.g. a negative
     // windspeed) leaves the object as it was, not half updated.
@@ -142,7 +142,7 @@ public:
   ArrayAd<double, 1> mapped_state() const
   { return state_mapping()->mapped_state(coefficient()); }
   
-  virtual ArrayAd<double, 1> sub_state_vector_values() const
+  ArrayAd<double, 1> sub_state_vector_values() const override
   {
     return coeff;
   }
@@ -249,14 +249,14 @@ public:
     return "Coeff" + boost::lexical_cast<std::string>(i + 1);
   }
 
-  virtual void state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const
+  void state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const override
   {
     for (int i = 0; i < coeff.rows(); ++i) {
       Sv_name(i) = state_vector_name_i(mapping->state_vector_name_index(i));
     }
   }
   
-  virtual void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov)
+  void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov) override
   {
     // Kept so a hook that rejects the new values (e.g. a negative
     // windspeed) leaves the object as it was, not half updated.
@@ -311,7 +311,7 @@ public:
   ArrayAd<double, 1> mapped_state() const
   { return state_mapping()->mapped_state(coefficient()); }
   
-  virtual ArrayAd<double, 1> sub_state_vector_values() const
+  ArrayAd<double, 1> sub_state_vector_values() const override
   {
     return coeff;
   }

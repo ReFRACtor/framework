@@ -74,8 +74,8 @@ class OddHelper : public AerosolPhaseFunctionHelper {
 public:
   OddHelper(const std::vector<int>& Nvar) : nvar(Nvar) {}
   virtual ~OddHelper() {}
-  virtual const std::vector<ArrayAd<double, 3> >
-  phase_function_moments_per_particle(int = -1, int = -1) const
+  const std::vector<ArrayAd<double, 3> >
+  phase_function_moments_per_particle(int = -1, int = -1) const override
   {
     std::vector<ArrayAd<double, 3> > res;
     for(int n : nvar) {

@@ -32,7 +32,7 @@ public:
   std::string print_to_string() const
   {
     std::ostringstream os;
-    ((T*) this)->print_wrapper(os);
+    static_cast<const T*>(this)->print_wrapper(os);
     return os.str();
   }
 
@@ -50,7 +50,7 @@ public:
       // The pad writes to os only when it is flushed or destroyed,
       // so it must be gone before os.str() is taken.
       OstreamPad opad(os, "    ");
-      ((T*) this)->print(opad);
+      static_cast<const T*>(this)->print(opad);
     }
     return os.str();
   }
@@ -60,7 +60,7 @@ public:
     if(d != "")
       Os << d;
     else
-      ((T*) this)->print(Os);
+      static_cast<const T*>(this)->print(Os);
   }
   
 //-----------------------------------------------------------------------

@@ -94,8 +94,6 @@ BOOST_AUTO_TEST_CASE(one_point)
 BOOST_AUTO_TEST_CASE(correction)
 {
 
-    Range ra = Range::all();
-
     int num_eofs = 4;
 
     std::vector<Array<double, 2> > gridded_data_g = gridded_data_generic();
@@ -355,11 +353,11 @@ namespace {
 class FixedPcSolver : public PCAEigenSolver {
 public:
   FixedPcSolver(const Array<double, 2>& Pc) : pc(Pc.copy()) {}
-  virtual std::vector<Array<double, 1> > data_mean() const
+  std::vector<Array<double, 1> > data_mean() const override
   { return std::vector<Array<double, 1> >(); }
-  virtual std::vector<Array<double, 2> > eof_properties() const
+  std::vector<Array<double, 2> > eof_properties() const override
   { return std::vector<Array<double, 2> >(); }
-  virtual Array<double, 2> principal_components() const { return pc; }
+  Array<double, 2> principal_components() const override { return pc; }
   Array<double, 2> pc;
 };
 

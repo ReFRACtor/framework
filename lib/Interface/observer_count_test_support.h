@@ -11,9 +11,9 @@ namespace FullPhysics {
 template<class T> class CountObserver : public Observer<T> {
 public:
   CountObserver() : n_add(0), n_remove(0), n_update(0) {}
-  virtual void notify_update(const T&) { ++n_update; }
-  virtual void notify_add(T&) { ++n_add; }
-  virtual void notify_remove(T&) { ++n_remove; }
+  void notify_update(const T&) override { ++n_update; }
+  void notify_add(T&) override { ++n_add; }
+  void notify_remove(T&) override { ++n_remove; }
   int n_add, n_remove, n_update;
 };
 

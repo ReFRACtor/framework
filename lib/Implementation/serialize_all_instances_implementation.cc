@@ -81,14 +81,14 @@ namespace FullPhysics {
 class SqrtNoiseModelTest : public NoiseModel {
 public:
   SqrtNoiseModelTest(double Scale) : scale(Scale) {}
-  virtual Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
-                                       const Array<double, 1>& Radiance) const
+  Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
+                                       const Array<double, 1>& Radiance) const override
   {
     Array<double, 1> r(Radiance.shape());
     r = scale * sqrt(Radiance);
     return r;
   }
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   { Os << "SqrtNoiseModelTest " << scale; }
 private:
   double scale;

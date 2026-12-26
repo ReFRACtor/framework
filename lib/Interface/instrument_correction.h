@@ -19,9 +19,9 @@ class InstrumentCorrection : public Printable<InstrumentCorrection>,
 public:
   virtual ~InstrumentCorrection() {}
 
-  virtual void add_observer(Observer<InstrumentCorrection>& Obs) 
+  void add_observer(Observer<InstrumentCorrection>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<InstrumentCorrection>& Obs) 
+  void remove_observer(Observer<InstrumentCorrection>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------

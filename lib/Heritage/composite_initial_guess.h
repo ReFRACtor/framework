@@ -107,17 +107,17 @@ class CompositeInitialGuess : public InitialGuess,
 			      public InitialGuessBuilder {
 public:
   virtual ~CompositeInitialGuess() {}
-  virtual blitz::Array<double, 1> initial_guess() const;
-  virtual blitz::Array<double, 1> apriori() const;
-  virtual blitz::Array<double, 2> apriori_covariance() const;
-  virtual void print(std::ostream& Os) const;
-  virtual int number_element() const;
+  blitz::Array<double, 1> initial_guess() const override;
+  blitz::Array<double, 1> apriori() const override;
+  blitz::Array<double, 2> apriori_covariance() const override;
+  void print(std::ostream& Os) const override;
+  int number_element() const override;
 
-  virtual void build_initial_value(blitz::Array<double, 1>& v, int index) 
-    const;
-  virtual void build_apriori(blitz::Array<double, 1>& v, int index) const;
-  virtual void build_apriori_covariance(blitz::Array<double, 2>& m, 
-					int index) const;
+  void build_initial_value(blitz::Array<double, 1>& v, int index) 
+    const override;
+  void build_apriori(blitz::Array<double, 1>& v, int index) const override;
+  void build_apriori_covariance(blitz::Array<double, 2>& m, 
+					int index) const override;
 
 //-----------------------------------------------------------------------
 /// Add a builder to the build list.

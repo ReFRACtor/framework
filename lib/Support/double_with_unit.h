@@ -20,7 +20,9 @@ public:
     : value(V), units(U) {}
   DoubleWithUnit(double V)
     : value(V), units(units::dimensionless) {}
-  virtual ~DoubleWithUnit() {}
+  virtual ~DoubleWithUnit() = default;
+  DoubleWithUnit(const DoubleWithUnit&) = default;
+  DoubleWithUnit& operator=(const DoubleWithUnit&) = default;
   double value;
   Unit units;
 

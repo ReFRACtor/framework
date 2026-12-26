@@ -68,7 +68,7 @@ public:
   {}
   virtual ~ConnorSolverMAP() {}
 
-  void solve();
+  void solve() override;
 
 
 //-----------------------------------------------------------------------
@@ -121,10 +121,10 @@ public:
 
 
   // Defined in the .cc file: an inline virtual function of a class with a
-  // virtual base gets a virtual thunk that -fvisibility-inlines-hidden hides
+  // virtual base gets a thunk that -fvisibility-inlines-hidden hides
   // in the library, so a caller outside it that the optimizer devirtualizes
   // fails to link.
-  void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
   // These members are "protected" just so we get doxygen
   // documentation on them (private members don't appear in the

@@ -36,20 +36,20 @@ public:
     /// Calculation of forward model view of coeffs with mapping applied
     //-----------------------------------------------------------------------
 
-    virtual ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const;
+    ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const override;
 
     //-----------------------------------------------------------------------
     /// Calculation of initial retrieval view  of coeffs with mapping applied
     //-----------------------------------------------------------------------
 
-    virtual ArrayAd<double, 1> retrieval_state(const ArrayAd<double, 1>& initial_values) const;
+    ArrayAd<double, 1> retrieval_state(const ArrayAd<double, 1>& initial_values) const override;
 
     //-----------------------------------------------------------------------
     /// Index for the state vector name. Most of the time this is the
     /// same as the retrieval_state_index, but this might be different
     /// for mapping that a subset (e.g., StateMappingAtIndexes).
     //-----------------------------------------------------------------------
-    virtual int state_vector_name_index(const int retrieval_state_index) const;
+    int state_vector_name_index(const int retrieval_state_index) const override;
 
     //-----------------------------------------------------------------------
     /// Return the indexes used for the mapping
@@ -61,7 +61,7 @@ public:
     /// Assigned mapping name
     //-----------------------------------------------------------------------
 
-    virtual std::string name() const
+    std::string name() const override
     {
         return "at_indexes";
     }

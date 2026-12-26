@@ -66,14 +66,14 @@ public:
   
   virtual ~PCARt() = default;
   
-  virtual void notify_update(const RtAtmosphere& atm);
+  void notify_update(const RtAtmosphere& atm) override;
  
   virtual int number_stream() const { return lidort_rt->number_stream(); }
   
-  virtual int number_stokes() const { return stokes_coef->stokes_coefficient().cols(); }
+  int number_stokes() const override { return stokes_coef->stokes_coefficient().cols(); }
 
-  virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const;
-  virtual ArrayAd<double, 2> stokes_and_jacobian (const SpectralDomain& Spec_domain, int Spec_index) const;
+  blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const override;
+  ArrayAd<double, 2> stokes_and_jacobian (const SpectralDomain& Spec_domain, int Spec_index) const override;
   
   const boost::shared_ptr<AtmosphereStandard>& atmosphere() const { return atm; }
   
@@ -93,7 +93,7 @@ public:
     return pca_solvers[bin_index];
   }
   
-  virtual void print(std::ostream& Os, bool Short_form = false) const;
+  void print(std::ostream& Os, bool Short_form = false) const override;
   
 private:
   

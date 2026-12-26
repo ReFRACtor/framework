@@ -21,8 +21,8 @@ public:
 
 protected:
 
-    virtual void init_variables();
-    virtual void init_epsilon();
+    void init_variables() override;
+    void init_epsilon() override;
 
     boost::shared_ptr<GenericObjectMap> obj_map;
 

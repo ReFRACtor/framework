@@ -16,7 +16,10 @@ namespace FullPhysics {
 
 class IlsFunction : public Printable<IlsFunction> {
 public:
-  virtual ~IlsFunction() {}
+  IlsFunction() = default;
+  virtual ~IlsFunction() = default;
+  IlsFunction(const IlsFunction&) = default;
+  IlsFunction& operator=(const IlsFunction&) = default;
 
 //-----------------------------------------------------------------------
 /// Return response function.

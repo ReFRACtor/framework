@@ -313,7 +313,6 @@ AtmosphereLegacy::scattering_moment_common(double wn, int nummom, int numscat) c
   } else {
     // Handle case where we do have aerosol.
     Range r1(0, coefsr.rows() - 1);
-    Range ra = Range::all();
     ArrayAd<double, 3> 
       pf(aerosol->pf_mom(wn, frac_aer, nummom, numscat));
     Range r2(0, coefsr.rows() - 1);
@@ -396,7 +395,7 @@ const
 			2 + (aerosol ? aerosol->number_particle() : 0),
 			sv_jac_size);
   ArrayAd<double, 1> taug(intermediate_v(ra, taug_index));
-  ArrayAd<double, 1> taur(intermediate_v(ra, taur_index));
+  ArrayAd<double, 1> taur_iv(intermediate_v(ra, taur_index));
   ArrayAd<double, 2> taua_i;
   if(!rayleigh_only_atmosphere()) {
     Range taua_r(taua_0_index, taua_0_index + 
@@ -411,10 +410,10 @@ const
 // column_optical_depth_water_vapor().
 //-----------------------------------------------------------------------
 
-  if(taur.is_constant())
-    taur.value() = rayleigh->optical_depth_each_layer(wn, spec_index).value();
+  if(taur_iv.is_constant())
+    taur_iv.value() = rayleigh->optical_depth_each_layer(wn, spec_index).value();
   else
-    taur = rayleigh->optical_depth_each_layer(wn, spec_index);
+    taur_iv = rayleigh->optical_depth_each_layer(wn, spec_index);
   ArrayAd<double, 2> taug_i =
     absorber->optical_depth_each_layer(wn, spec_index);
 
@@ -470,17 +469,17 @@ void AtmosphereLegacy::calc_rt_parameters
   frac_ray.resize(tau.shape(), tau.number_variable());
 
   ArrayAd<double, 1> taug(iv(ra, taug_index));
-  ArrayAd<double, 1> taur(iv(ra, taur_index));
-  tau.value() = taur.value() + taug.value();
+  ArrayAd<double, 1> taur_iv(iv(ra, taur_index));
+  tau.value() = taur_iv.value() + taug.value();
   tau.jacobian() = 1;		// We just add all the taus together
 				// to get total tau.
 
   // We need taur with derivatives with respect to the intermediate
   // variables in a few different places, so store here
-  Array<double, 2> scratch(taur.rows(), iv.cols());
+  Array<double, 2> scratch(taur_iv.rows(), iv.cols());
   scratch = 0;
   scratch(ra, taur_index) = 1;
-  ArrayAd<double, 1> taur_wrt_iv(taur.value(), scratch.copy());
+  ArrayAd<double, 1> taur_wrt_iv(taur_iv.value(), scratch.copy());
   scratch(ra, taur_index) = 0;
 
 //-----------------------------------------------------------------------

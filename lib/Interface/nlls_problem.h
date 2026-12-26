@@ -73,14 +73,14 @@ public:
 /// \brief Read comments on CostFunc::cost()
 //-----------------------------------------------------------------------
 
-  virtual double cost();
+  double cost() override;
 
 
 //-----------------------------------------------------------------------
 /// \brief Read comments on CostFuncDiff::gradient()
 //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> gradient();
+  blitz::Array<double, 1> gradient() override;
 
 
 //-----------------------------------------------------------------------
@@ -273,7 +273,7 @@ public:
 /// \brief Prints description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "NLLSProblem"; }
 
 

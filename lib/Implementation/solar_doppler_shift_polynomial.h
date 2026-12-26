@@ -34,10 +34,10 @@ public:
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const;
-  virtual DoubleWithUnit solar_distance() const {return solar_distance_;}
-  virtual SpectralDomain doppler_stretch(
-     const SpectralDomain& Spec_domain) const;
+  void print(std::ostream& Os) const override;
+  DoubleWithUnit solar_distance() const override {return solar_distance_;}
+  SpectralDomain doppler_stretch(
+     const SpectralDomain& Spec_domain) const override;
 
 //-----------------------------------------------------------------------
 /// Velocity of the center of the earth to the center of the sun. 

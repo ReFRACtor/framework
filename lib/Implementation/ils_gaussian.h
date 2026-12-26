@@ -16,11 +16,11 @@ public:
   { gamma = a / sqrt(2); }
   virtual ~IlsGaussian() {}
 
-  virtual void ils
+  void ils
   (const AutoDerivative<double>& wn_center,
-   const blitz::Array<double, 1>& wn, ArrayAd<double, 1>& res) const;
-  virtual void print(std::ostream& os) const {os << "IlsGaussian";}
-  virtual std::string band_name() const { return band_name_; }
+   const blitz::Array<double, 1>& wn, ArrayAd<double, 1>& res) const override;
+  void print(std::ostream& os) const override {os << "IlsGaussian";}
+  std::string band_name() const override { return band_name_; }
 private:
   double gamma;
   std::string band_name_;

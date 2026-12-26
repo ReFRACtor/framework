@@ -12,7 +12,7 @@ public:
   CostFuncDiffState();
   CostFuncDiffState(const CostFuncDiffState& s);
   virtual ~CostFuncDiffState();
-  virtual void set(const CostFuncDiffState& s);
+  void set(const CostFuncDiffState& s);
   virtual void clear();
   %pickle_serialization();
 };

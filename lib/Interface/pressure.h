@@ -50,9 +50,9 @@ public:
   enum PressureGridType : int { INCREASING_PRESSURE=0,
     DECREASING_PRESSURE=1, NATIVE_ORDER=2};
   virtual ~Pressure() {}
-  virtual void add_observer(Observer<Pressure>& Obs) 
+  void add_observer(Observer<Pressure>& Obs) override 
   { add_observer_do(Obs, *this);}
-  virtual void remove_observer(Observer<Pressure>& Obs) 
+  void remove_observer(Observer<Pressure>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
   AutoDerivativeWithUnit<double> surface_pressure() const;

@@ -36,12 +36,12 @@ public:
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "NLLSSolverGSLLMSDER"; }
 
 protected:
 
-  virtual const gsl_multifit_fdfsolver_type* get_gsl_multifit_fdfsolver()
+  const gsl_multifit_fdfsolver_type* get_gsl_multifit_fdfsolver() override
   { return gsl_multifit_fdfsolver_lmsder; /*same as the base class*/ }
   NLLSSolverGSLLMSDER() {}
 private:

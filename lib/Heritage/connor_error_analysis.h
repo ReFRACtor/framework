@@ -17,16 +17,16 @@ public:
                       const boost::shared_ptr<ForwardModel>& Fm,
                       const boost::shared_ptr<Observation>& Inst_meas);
   virtual ~ConnorErrorAnalysis() {}
-  virtual blitz::Array<double, 1> residual() const
+  blitz::Array<double, 1> residual() const override
   { return solver->residual(); }
-  virtual blitz::Array<double, 2> aposteriori_covariance() const
+  blitz::Array<double, 2> aposteriori_covariance() const override
   { return solver->aposteriori_covariance(); }
-  virtual blitz::Array<double, 2> apriori_covariance() const
+  blitz::Array<double, 2> apriori_covariance() const override
   { return solver->apriori_covariance(); }
-  virtual blitz::Array<double, 2> averaging_kernel() const
+  blitz::Array<double, 2> averaging_kernel() const override
   { return solver->averaging_kernel(); }
-  virtual double reduced_chisq(int Band) const;
-  virtual void print(std::ostream& Os) const
+  double reduced_chisq(int Band) const override;
+  void print(std::ostream& Os) const override
   { Os << "ConnorErrorAnalysis"; }
 private:
   boost::shared_ptr<ConnorSolver> solver;

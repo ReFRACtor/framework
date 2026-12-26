@@ -323,7 +323,7 @@ int LRadRtBase::surface_type() const
 }
 
 void LRadRtBase::setup_z_matrix_interpol
-(const double wmin, const ArrayAd<double, 3>& pf_min, const double wmax,
+(const double Wmin, const ArrayAd<double, 3>& pf_min, const double Wmax,
  const ArrayAd<double, 3>& pf_max) const
 {
   ArrayAd<double, 2> z_matrix_min(driver->z_matrix(pf_min));
@@ -335,13 +335,13 @@ void LRadRtBase::setup_z_matrix_interpol
   // a single interpolation of an Array<AutoDerivative<double>, 2>.
   zmat_interpolate.reset(new
 			 LinearInterpolate2Point<double, Array<double, 2> >
-			 (wmin, z_matrix_min.value(),
-			  wmax, z_matrix_max.value()));
+			 (Wmin, z_matrix_min.value(),
+			  Wmax, z_matrix_max.value()));
   if(!z_matrix_min.is_constant())
     l_zmat_interpolate.reset(new
 			     LinearInterpolate2Point<double, Array<double, 3> >
-			     (wmin, z_matrix_min.jacobian(),
-			      wmax, z_matrix_max.jacobian()));
+			     (Wmin, z_matrix_min.jacobian(),
+			      Wmax, z_matrix_max.jacobian()));
 }
 
 //-----------------------------------------------------------------------

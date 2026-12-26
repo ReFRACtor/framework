@@ -20,24 +20,24 @@ public:
 
   // Define how to read various items
   using Meteorology::pressure_levels;
-  blitz::Array<double, 1> pressure_levels() const
+  blitz::Array<double, 1> pressure_levels() const override
   { return read_array(group_name + "/pressure_levels"); }
 
   using Meteorology::specific_humidity;
-  blitz::Array<double, 1> specific_humidity() const
+  blitz::Array<double, 1> specific_humidity() const override
   { return read_array(group_name + "/specific_humidity" ); }
 
-  double surface_pressure() const
+  double surface_pressure() const override
   { return read_scalar(group_name + "/surface_pressure" ); }
 
-  double windspeed_u() const
+  double windspeed_u() const override
   { return read_scalar(group_name + "/windspeed_u" ); }
 
-  double windspeed_v() const
+  double windspeed_v() const override
   { return read_scalar(group_name + "/windspeed_v" ); }
 
   using Meteorology::temperature;
-  blitz::Array<double, 1> temperature() const
+  blitz::Array<double, 1> temperature() const override
   { return read_array(group_name + "/temperature" ); }
 
   void print(std::ostream& Os) const { Os << "ExampleMetFile"; }

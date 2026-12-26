@@ -82,7 +82,6 @@ void RadianceScalingLinearFit::apply_correction
   if(false) {
     std::ofstream debug_out(("radiance_scaling_linear_fit_debug_" + band_name + ".txt").c_str());
     debug_out << "# scale_offset: " << std::endl << scale_offset << std::endl;
-    double conv_factor = FullPhysics::conversion(measured_radiance.units(), Radiance.units());
     debug_out << "# inst_corr conv_factor = " << conv_factor << std::endl
       << "# measured_radiance: " << measured_radiance.units().name() << std::endl
       << measured_radiance.data() << std::endl

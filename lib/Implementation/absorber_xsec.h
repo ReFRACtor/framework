@@ -22,7 +22,7 @@ public:
     AbsorberXSecCache() = default;
     ~AbsorberXSecCache() = default;
 
-    virtual void fill_cache(const AbsorberXSec& absorber);
+    void fill_cache(const AbsorberXSec& absorber) override;
 
     // pressure / temperature grid computed from Pressure / Temperature objects
     ArrayAdWithUnit<double, 1> pgrid;
@@ -59,7 +59,7 @@ public:
 
     virtual ~AbsorberXSec() = default;
 
-    virtual int number_species() const
+    int number_species() const override
     {
         return (int) vmr.size();
     }
@@ -71,7 +71,7 @@ public:
     {
         return press->number_layer();
     }
-    virtual std::string gas_name(int Species_index) const
+    std::string gas_name(int Species_index) const override
     {
         range_check(Species_index, 0, number_species());
         return vmr[Species_index]->gas_name();
@@ -93,22 +93,22 @@ public:
     // See base class description 
     //-----------------------------------------------------------------------
 
-    virtual ArrayAdWithUnit<double, 1> total_air_number_density_layer(int spec_index) const;
+    ArrayAdWithUnit<double, 1> total_air_number_density_layer(int spec_index) const override;
 
     //-----------------------------------------------------------------------
     // See base class description 
     //-----------------------------------------------------------------------
 
-    virtual ArrayAdWithUnit<double, 2> gas_number_density_layer(int spec_index) const;
+    ArrayAdWithUnit<double, 2> gas_number_density_layer(int spec_index) const override;
 
     //-----------------------------------------------------------------------
     // See base class description 
     //-----------------------------------------------------------------------
 
-    virtual ArrayAd<double, 2> optical_depth_each_layer(double wn, int spec_index) const;
+    ArrayAd<double, 2> optical_depth_each_layer(double wn, int spec_index) const override;
 
-    virtual void print(std::ostream& Os) const;
-    virtual boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& Gas_name) const;
+    void print(std::ostream& Os) const override;
+    boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& Gas_name) const override;
     virtual boost::shared_ptr<XSecTable> xsec_table(const std::string& Gas_name) const;
 
     const boost::shared_ptr<Pressure> pressure() const

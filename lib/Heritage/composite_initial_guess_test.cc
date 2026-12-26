@@ -11,19 +11,19 @@ class InitialGuessBuilderTest : public InitialGuessBuilder {
 public:
   InitialGuessBuilderTest(int start, int num) :s(start), n(num) {}
   virtual ~InitialGuessBuilderTest() {}
-  virtual int number_element() const {return n;}
-  virtual void build_initial_value(blitz::Array<double,1>& v, int index) const
+  int number_element() const override {return n;}
+  void build_initial_value(blitz::Array<double,1>& v, int index) const override
   {
     for(int i = 0; i < n; ++i)
       v(index + i) = s + i;
   }
-  virtual void build_apriori(blitz::Array<double,1>& v, int index) const
+  void build_apriori(blitz::Array<double,1>& v, int index) const override
   {
     for(int i = 0; i < n; ++i)
       v(index + i) = s + 2 * i;
   }
-  virtual void build_apriori_covariance(blitz::Array<double, 2>& m, 
-					int index) const
+  void build_apriori_covariance(blitz::Array<double, 2>& m, 
+					int index) const override
   {
     for(int i = 0; i < n; ++i)
       m(index + i, index + i) = s + i;
@@ -75,7 +75,7 @@ namespace {
 class NotifiedBuilder : public InitialGuessBuilderTest {
 public:
   NotifiedBuilder(int start, int num) : InitialGuessBuilderTest(start, num) {}
-  virtual void attach_notify(CompositeInitialGuess& Comp_ig)
+  void attach_notify(CompositeInitialGuess& Comp_ig) override
   { attached_to = &Comp_ig; }
   CompositeInitialGuess* attached_to = 0;
 };

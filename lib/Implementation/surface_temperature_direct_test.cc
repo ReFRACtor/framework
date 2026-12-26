@@ -11,7 +11,7 @@ using namespace blitz;
 namespace {
 class CountSurfaceTemperature : public Observer<SurfaceTemperature> {
 public:
-  virtual void notify_update(const SurfaceTemperature&) { ++n; }
+  void notify_update(const SurfaceTemperature&) override { ++n; }
   int n = 0;
 };
 }

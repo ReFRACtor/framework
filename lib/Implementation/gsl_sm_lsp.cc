@@ -34,6 +34,6 @@ gsl_multifit_nlinear_fdf gsl_sm_get_lsp_fdf(const FullPhysics::NLLSProblem *lsp)
   fdf.fvv = NULL;         /* no geodesic acceleration */
   fdf.n = lsp->residual_size();
   fdf.p = lsp->expected_parameter_size();
-  fdf.params = (void *) lsp;
+  fdf.params = const_cast<FullPhysics::NLLSProblem*>(lsp);
   return fdf;
 }

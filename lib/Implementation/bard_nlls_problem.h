@@ -13,11 +13,11 @@ public:
     : NLLSProblem()
   {}
   virtual ~BardNLLSProblem() {}
-  virtual int residual_size() const { return 15; }
-  virtual int expected_parameter_size() const { return 3; }
-  virtual blitz::Array<double, 1> residual();
-  virtual blitz::Array<double, 2> jacobian();
-  virtual void print(std::ostream& Os) const
+  int residual_size() const override { return 15; }
+  int expected_parameter_size() const override { return 3; }
+  blitz::Array<double, 1> residual() override;
+  blitz::Array<double, 2> jacobian() override;
+  void print(std::ostream& Os) const override
     { Os << "BardNLLSProblem"; }
 private:
   friend class boost::serialization::access;

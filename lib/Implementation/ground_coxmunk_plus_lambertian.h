@@ -16,17 +16,17 @@ class GroundCoxmunkPlusLambertian: virtual public Ground,
 public:
   GroundCoxmunkPlusLambertian(const boost::shared_ptr<GroundCoxmunk>& Coxmunk, const boost::shared_ptr<GroundLambertian>& Lambertian);
 
-  virtual SpurrBrdfType spurr_brdf_type() const
+  SpurrBrdfType spurr_brdf_type() const override
   { return SpurrBrdfType::COXMUNK; }
-  virtual ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const;
+  ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const override;
 
   virtual const boost::shared_ptr<GroundCoxmunk> coxmunk() const { return coxmunk_; }
 
   virtual const boost::shared_ptr<GroundLambertian> lambertian() const { return lambertian_; }
 
-  virtual std::string sub_state_identifier() const { return "ground/coxmunk_plus_lambertian"; }
+  std::string sub_state_identifier() const override { return "ground/coxmunk_plus_lambertian"; }
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 
 private:
   boost::shared_ptr<GroundCoxmunk> coxmunk_;

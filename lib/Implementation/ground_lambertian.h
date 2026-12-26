@@ -22,7 +22,7 @@ public:
                    const std::vector<std::string>& Desc_band_names,
                    boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
 
-  virtual SpurrBrdfType spurr_brdf_type() const
+  SpurrBrdfType spurr_brdf_type() const override
   { return SpurrBrdfType::LAMBERTIAN; }
 
 //-----------------------------------------------------------------------
@@ -30,8 +30,8 @@ public:
 //-----------------------------------------------------------------------
   const Unit& polynomial_unit() const { return polynomial_unit_; }
   
-  virtual ArrayAd<double, 1> surface_parameter(const double wn,
-					       const int spec_index) const;
+  ArrayAd<double, 1> surface_parameter(const double wn,
+					       const int spec_index) const override;
 
   virtual const AutoDerivative<double> albedo(const DoubleWithUnit wave_point,
 					      const int spec_index) const;
@@ -47,11 +47,11 @@ public:
   virtual const DoubleWithUnit reference_point(const int spec_index) const
   { range_check(spec_index, 0, reference_points.rows()); return reference_points(spec_index); }
 
-  virtual std::string sub_state_identifier() const { return "ground/lambertian"; }
+  std::string sub_state_identifier() const override { return "ground/lambertian"; }
 
-  virtual std::string state_vector_name_i(int i) const;
+  std::string state_vector_name_i(int i) const override;
 
-  virtual void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const override;
 protected:
 
   GroundLambertian(const blitz::Array<double, 1>& Spec_coeffs,

@@ -256,7 +256,7 @@ void FullPhysics::add_serialize_instances_support(SerializeInstanceTable& T)
       (*m)["weak"] = boost::make_shared<DirectorExampleWeakPtr>(d);
       return m;
     },
-    [](const GenericObjectMap& A, const GenericObjectMap& B) {
+    []([[maybe_unused]] const GenericObjectMap& A, const GenericObjectMap& B) {
       auto w = boost::dynamic_pointer_cast<DirectorExampleWeakPtr>
         (B.get_generic("weak"));
       BOOST_REQUIRE(w);

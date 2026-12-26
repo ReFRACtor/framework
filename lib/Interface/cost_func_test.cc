@@ -47,9 +47,9 @@ class TestQuad : public CostFuncDiff {
 public:
   TestQuad() {}
   virtual ~TestQuad() {}
-  virtual int expected_parameter_size() const { return 2; }
-  virtual double cost() { increment_num_cost_evaluations(); return 0.5 * sum(X * X); }
-  virtual Array<double, 1> gradient()
+  int expected_parameter_size() const override { return 2; }
+  double cost() override { increment_num_cost_evaluations(); return 0.5 * sum(X * X); }
+  Array<double, 1> gradient() override
   { increment_num_der1_evaluations(); return X.copy(); }
   void set_message(message_t M) { mssg = M; }
   void set_counts(int C, int D)
@@ -105,7 +105,7 @@ class TestSolver : public IterativeSolver {
 public:
   TestSolver() {}
   virtual ~TestSolver() {}
-  virtual void solve() {}
+  void solve() override {}
   void set_status(status_t S) { stat = S; }
 };
 
@@ -121,8 +121,8 @@ boost::shared_ptr<BardNLLSProblem> bard()
 // here), so the Jacobian of the difference is checked for size
 class VariableMeasurement : public BardMLProblem {
 public:
-  VariableMeasurement(const Array<double, 1>& M, const Array<double, 1>& U)
-    : BardMLProblem(M, U) { msrmnt_is_const = false; }
+  VariableMeasurement(const Array<double, 1>& Meas, const Array<double, 1>& Uncer)
+    : BardMLProblem(Meas, Uncer) { msrmnt_is_const = false; }
 };
 }
 

@@ -30,7 +30,7 @@ public:
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  void print(std::ostream& Os) const override 
   { Os << "MaxAPosterioriStandard"; }
 
 private:

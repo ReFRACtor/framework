@@ -18,10 +18,10 @@ public:
             const Array<double, 1>& Apriori, const Array<double, 2>& Apriori_cov)
     : ModelMeasure(Msrmnt, Cov), MaxAPosteriori(Apriori, Apriori_cov) {}
   virtual ~LinearMap() {}
-  virtual int expected_parameter_size() const { return 2; }
-  virtual void model_eval()
+  int expected_parameter_size() const override { return 2; }
+  void model_eval() override
   { M.resize(3); M = parameters()(0), parameters()(1), parameters()(0) + parameters()(1); }
-  virtual void jacobian_eval()
+  void jacobian_eval() override
   { K.resize(3, 2); K = 1, 0, 0, 1, 1, 1; }
 };
 }

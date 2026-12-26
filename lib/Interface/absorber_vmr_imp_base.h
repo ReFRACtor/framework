@@ -18,13 +18,13 @@ namespace FullPhysics {
 class AbsorberVmrImpBase: virtual public SubStateVectorArray<AbsorberVmr> {
 public:
   virtual ~AbsorberVmrImpBase() {}
-  virtual std::string gas_name() const {return gas_name_;}
-  virtual AutoDerivative<double> 
-  volume_mixing_ratio(const AutoDerivative<double>& P) const
+  std::string gas_name() const override {return gas_name_;}
+  AutoDerivative<double> 
+  volume_mixing_ratio(const AutoDerivative<double>& P) const override
   { fill_cache(); return vmr(P); }
-  virtual void update_sub_state_hook() 
+  void update_sub_state_hook() override 
   { cache_stale = true; }
-  virtual void print(std::ostream& Os) const { Os << "AbsorberVmrImpBase"; }
+  void print(std::ostream& Os) const override { Os << "AbsorberVmrImpBase"; }
 protected:
 //-----------------------------------------------------------------------
 /// If this is true, the recalculate the vmr the next time we

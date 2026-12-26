@@ -510,8 +510,8 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain,
         // large number of it is close).
         c(0) = (fabs(high(0).value()) > 1e-15 ? 
                 (low(0) - high(0)) / high(0) : 0);
-        for(int i =1; i < c.rows(); ++i)
-          c(i) = low(i) - high(i);
+        for(int k = 1; k < c.rows(); ++k)
+          c(k) = low(k) - high(k);
         err_est.push_back(c);
       }
     }

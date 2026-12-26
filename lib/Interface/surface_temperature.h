@@ -21,10 +21,10 @@ class SurfaceTemperature : public Printable<SurfaceTemperature>,
 public:
   virtual ~SurfaceTemperature() {}
 
-  virtual void add_observer(Observer<SurfaceTemperature>& Obs) 
+  void add_observer(Observer<SurfaceTemperature>& Obs) override 
   { add_observer_do(Obs, *this);}
 
-  virtual void remove_observer(Observer<SurfaceTemperature>& Obs) 
+  void remove_observer(Observer<SurfaceTemperature>& Obs) override 
   { remove_observer_do(Obs, *this);}
 
   //-----------------------------------------------------------------------

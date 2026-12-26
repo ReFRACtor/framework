@@ -196,7 +196,7 @@ RamanSiorisEffect::RamanSiorisEffect
  const DoubleWithUnit& relative_azimuth,
  const boost::shared_ptr<AtmosphereStandard>& atmosphere, 
  const boost::shared_ptr<SolarModel>& solar_model,
- const boost::shared_ptr<StateMapping> mapping,
+ const boost::shared_ptr<StateMapping> Mapping,
  bool do_upwelling)
 : 
   solar_and_odepth_spec_domain_(Solar_and_odepth_spec_domain),
@@ -230,7 +230,7 @@ RamanSiorisEffect::RamanSiorisEffect
   // Initialize SubStateVectorArray portions of the class
   // Use this instead of a SubStateVectorArray constructor during class initialization
   // due to it causing issues when this class is used as a director
-  SubStateVectorArray::init(scale_factor, mapping);
+  SubStateVectorArray::init(scale_factor, Mapping);
 }
 
 //-----------------------------------------------------------------------

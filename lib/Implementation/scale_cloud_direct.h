@@ -16,15 +16,15 @@ public:
   ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud, boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>());
   virtual ~ScaleCloudDirect() {}
 
-  virtual AutoDerivative<double>
-  scale_cloud(int sensor_index) const;
+  AutoDerivative<double>
+  scale_cloud(int sensor_index) const override;
 
-  virtual std::string sub_state_identifier() const
+  std::string sub_state_identifier() const override
   { return "scale_cloud"; }
 
-  std::string state_vector_name_i(int i) const;
+  std::string state_vector_name_i(int i) const override;
 
-  virtual void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   { Os << "ScaleCloudDirect";}
 private:
   ScaleCloudDirect() {}

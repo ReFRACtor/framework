@@ -25,23 +25,23 @@ public:
   /// Calculation of forward model view of coeffs with mapping applied
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> mapped_state
-  (const ArrayAd<double, 1>& retrieval_values) const
+  ArrayAd<double, 1> mapped_state
+  (const ArrayAd<double, 1>& retrieval_values) const override
   { return retrieval_values; }
 
   //-----------------------------------------------------------------------
   /// Calculation of initial retrieval view  of coeffs with mapping applied
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> retrieval_state
-  (const ArrayAd<double, 1>& initial_values) const
+  ArrayAd<double, 1> retrieval_state
+  (const ArrayAd<double, 1>& initial_values) const override
   { return initial_values; }
 
   //-----------------------------------------------------------------------
   /// Assigned mapping name
   //-----------------------------------------------------------------------
   
-  virtual std::string name() const { return "linear"; }
+  std::string name() const override { return "linear"; }
 
 private:
   friend class boost::serialization::access;
