@@ -9,8 +9,8 @@ unit tests where we just need reasonable values.
 *******************************************************************/
 class DefaultConstant : public Constant {
 public:
-  DefaultConstant() {}
-  virtual ~DefaultConstant() {}
+  DefaultConstant() = default;
+  ~DefaultConstant() override = default;
   void print(std::ostream& Os) const override
   {
     Os << "Default constants for Earth";

@@ -12,7 +12,7 @@ namespace FullPhysics {
 *******************************************************************/
 class GslIntegrate : public boost::noncopyable {
 public:
-  GslIntegrate(int Max_intervals = 1000);
+  explicit GslIntegrate(int Max_intervals = 1000);
   virtual ~GslIntegrate();
   void integrate_err_est(const boost::function<double(double)>& F, double xmin,
                          double xmax, double& Res, double& Error_est,

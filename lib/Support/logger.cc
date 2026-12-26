@@ -57,7 +57,7 @@ void Logger::create_timer(const std::string& Desc)
 void LogImp::write(log_level l, const std::string& v)
 {
   os << v;
-  if(v.find("\n") != std::string::npos)
+  if(v.contains("\n"))
     flush(l);
 }
 

@@ -37,11 +37,14 @@ public:
   {
   }
 
-  ~SpectralDomain() = default;
+  ~SpectralDomain() override = default;
 
   SpectralDomain(const ArrayAd<double, 1>& Data, const Unit& U);
+  // Implicit: the radiative transfer functions are called with a plain grid
+  // NOLINTNEXTLINE(google-explicit-constructor)
   SpectralDomain(const blitz::Array<double, 1>& Data,
                  const Unit& Units = units::inv_cm);
+  // NOLINTNEXTLINE(google-explicit-constructor)
   SpectralDomain(const ArrayWithUnit<double, 1>& Data);
   SpectralDomain(const ArrayAd<double, 1>& Data,
                  const blitz::Array<int, 1>& Sindex, const Unit& U);
@@ -122,14 +125,11 @@ public:
   /// We can define != in terms of this operator.
   //-----------------------------------------------------------------------
   // TODO: Add robustness by converting to common unit instead of require ==
-  inline bool operator==(const SpectralDomain& A) const
+  bool operator==(const SpectralDomain& A) const
   {
     return (A.data_ == this->data_) && (A.units_ == this->units_);
   }
-  inline bool operator!=(const SpectralDomain& A) const
-  {
-    return !(A == *this);
-  }
+  bool operator!=(const SpectralDomain& A) const { return !(A == *this); }
 
   // We must defined a copy operator because the default one will not copy sindex_ properly and leave it empty,
   // The default copy operator for Blitz++ assumes that the LHS is already sized appropriately

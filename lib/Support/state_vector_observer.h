@@ -14,8 +14,8 @@ namespace FullPhysics {
 *******************************************************************/
 class StateVectorObserver : public Observer<StateVector> {
 public:
-  StateVectorObserver() {}
-  virtual ~StateVectorObserver() {}
+  StateVectorObserver() = default;
+  ~StateVectorObserver() override = default;
 
   //-----------------------------------------------------------------------
   /// Update any portion of the list of the state vector names that
@@ -25,12 +25,12 @@ public:
   virtual void state_vector_name([[maybe_unused]] const StateVector& Sv,
                                  blitz::Array<std::string, 1>& Sv_name) const
   {
-    if(sv_name_.size() == 0)
+    if(sv_name_.empty())
       return;
     if(static_cast<int>(sv_name_.size()) != Sv_name.rows())
       throw Exception("sv_name_ and Sv_name need to be the same size");
     for(int i = 0; i < Sv_name.rows(); ++i)
-      if(sv_name_[static_cast<std::size_t>(i)] != "")
+      if(!sv_name_[static_cast<std::size_t>(i)].empty())
         Sv_name(i) = sv_name_[static_cast<std::size_t>(i)];
   }
 

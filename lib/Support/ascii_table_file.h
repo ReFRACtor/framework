@@ -21,9 +21,9 @@ public:
   /// save into the data attribute of the object
   //-----------------------------------------------------------------------
 
-  AsciiTableFile(const std::string& filename, int skip_rows = 0);
+  explicit AsciiTableFile(const std::string& filename, int skip_rows = 0);
 
-  ~AsciiTableFile() = default;
+  ~AsciiTableFile() override = default;
 
   virtual void print(std::ostream& Os) const;
 

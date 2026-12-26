@@ -57,7 +57,7 @@ public:
   void print_wrapper(std::ostream& Os) const
   {
     std::string d = desc();
-    if(d != "")
+    if(!d.empty())
       Os << d;
     else
       static_cast<const T*>(this)->print(Os);

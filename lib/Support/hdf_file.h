@@ -41,8 +41,8 @@ public:
   // A fixed underlying type makes any int (one from Python, say) a valid
   // value, so the check for a value that is none of these is defined.
   enum Mode : int { READ, CREATE, READ_WRITE };
-  HdfFile(const std::string& Fname, Mode M = READ);
-  virtual ~HdfFile() {}
+  explicit HdfFile(const std::string& Fname, Mode M = READ);
+  ~HdfFile() override = default;
 
   //-----------------------------------------------------------------------
   /// Check to see if an object (such as a Dataset) is in the file.
@@ -162,7 +162,7 @@ private:
   void init();
   boost::shared_ptr<H5::H5File> h;
   std::string fname;
-  Mode mode_;
+  Mode mode_{};
 
 // In HDF5 1.10: "CommonFG will be deprecated in future releases. In 1.10.1, most member functions are moved to H5Location."
 #if H5_VERSION_GE(1, 10, 1)
@@ -184,7 +184,7 @@ private:
   bool is_present(const std::string& Objname, const H5::CommonFG& Parent) const;
 #endif
   void write_type(const std::string& Dataname, const H5::DataType& P);
-  HdfFile() {}
+  HdfFile() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -244,7 +244,7 @@ HdfFile::read_attribute(const std::string& Aname) const
       throw e;
     }
     hsize_t dims[static_cast<std::size_t>(D)];
-    ds.getSimpleExtentDims(dims, NULL);
+    ds.getSimpleExtentDims(dims, nullptr);
     blitz::TinyVector<int, D> dims2;
     for(int i = 0; i < D; ++i)
       dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
@@ -288,7 +288,7 @@ public:
     if(n == 0)
       return;
     // The C interface: a destructor can't let the C++ one's exceptions out
-    hid_t space = H5Screate_simple(1, &n, NULL);
+    hid_t space = H5Screate_simple(1, &n, nullptr);
     if(space >= 0) {
       H5Treclaim(type.getId(), space, H5P_DEFAULT, ptr.data());
       H5Sclose(space);
@@ -326,7 +326,7 @@ HdfFile::read_attribute<std::string>(const std::string& Aname) const
     std::string res;
     a.read(a.getStrType(), res);
     // Fixed length strings may have trailing spaces. Truncate them.
-    size_t t = res.find_last_not_of(" ");
+    size_t t = res.find_last_not_of(' ');
     if(t != std::string::npos)
       res.erase(t + 1);
     return res;
@@ -358,7 +358,7 @@ HdfFile::read_attribute<std::vector<std::string>>(
       throw e;
     }
     hsize_t dims[1];
-    ds.getSimpleExtentDims(dims, NULL);
+    ds.getSimpleExtentDims(dims, nullptr);
     int nelem = static_cast<int>(dims[0]);
     std::vector<std::string> res(static_cast<std::size_t>(nelem));
     StrType ftype = a.getStrType();
@@ -374,12 +374,14 @@ HdfFile::read_attribute<std::vector<std::string>>(
       a.read(ftype, raw.data());
       for(int i = 0; i < nelem; ++i) {
         std::string s(raw.data() + static_cast<std::size_t>(i) * sz, sz);
+        // Ends at the first "\0"
+        // NOLINTNEXTLINE(readability-redundant-string-cstr)
         res[static_cast<std::size_t>(i)] = s.c_str();
       }
     }
     for(int i = 0; i < nelem; ++i) {
       // Fixed length strings may have trailing spaces. Truncate them.
-      size_t t = res[static_cast<std::size_t>(i)].find_last_not_of(" ");
+      size_t t = res[static_cast<std::size_t>(i)].find_last_not_of(' ');
       if(t != std::string::npos)
         res[static_cast<std::size_t>(i)].erase(t + 1);
     }
@@ -416,7 +418,7 @@ public:
         throw e;
       }
       hsize_t dims[static_cast<std::size_t>(D)];
-      ds.getSimpleExtentDims(dims, NULL);
+      ds.getSimpleExtentDims(dims, nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
         dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
@@ -447,7 +449,7 @@ public:
         throw e;
       }
       hsize_t dims[static_cast<std::size_t>(D)];
-      ds.getSimpleExtentDims(dims, NULL);
+      ds.getSimpleExtentDims(dims, nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
         dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
@@ -510,7 +512,7 @@ public:
         throw e;
       }
       hsize_t dims[static_cast<std::size_t>(D)];
-      ds.getSimpleExtentDims(dims, NULL);
+      ds.getSimpleExtentDims(dims, nullptr);
       blitz::TinyVector<int, D> dims2;
       for(int i = 0; i < D; ++i)
         dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
@@ -539,6 +541,7 @@ public:
           // By our fairly odd convention, this string may contain a
           // trailing '\0'. So we strip that off if we find it.
           std::string s(i1, i1 + dt.getSize());
+          // NOLINTNEXTLINE(readability-redundant-string-cstr)
           *i2 = std::string(s.c_str());
         }
       }
@@ -594,6 +597,7 @@ public:
           // By our fairly odd convention, this string may contain a
           // trailing '\0'. So we strip that off if we find it.
           std::string s(i1, i1 + dt.getSize());
+          // NOLINTNEXTLINE(readability-redundant-string-cstr)
           *i2 = std::string(s.c_str());
         }
       }
@@ -928,7 +932,7 @@ inline void HdfFile::write_field(const std::string& Dataname,
     blitz::Array<char, 2> data2(flat_size, max_len + 1);
     data2 = ' ';
     data2(blitz::Range::all(), max_len) = '\0';
-    typename blitz::Array<char, 2>::iterator i2 = data2.begin();
+    blitz::Array<char, 2>::iterator i2 = data2.begin();
     for(i1 = Data.begin(); i1 != Data.end(); ++i1) {
       strcpy(&(*i2), *i1);
       for(int j = 0; j < max_len + 1; j++)

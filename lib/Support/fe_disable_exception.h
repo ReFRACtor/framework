@@ -38,7 +38,7 @@ public:
 #endif
   }
 private:
-  fexcept_t initial_flag;
+  fexcept_t initial_flag{};
   int initial_trap;
 };
 

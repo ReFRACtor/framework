@@ -104,7 +104,7 @@ public:
     OUT_OF_RANGE_CLIP,
     OUT_OF_RANGE_ERROR
   };
-  LinearInterpolate() {}
+  LinearInterpolate() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor. This takes iterators to give x and y, along with the
@@ -218,10 +218,10 @@ public:
       throw Exception("Can not interpolate since interpolation map is empty.");
     }
 
-    typedef std::map<AutoDerivative<double>,
-                     boost::shared_ptr<InterpolatePoint<
-                         AutoDerivative<double>, AutoDerivative<double>>>>::
-        const_iterator Itype;
+    using Itype = std::map<
+        AutoDerivative<double>,
+        boost::shared_ptr<InterpolatePoint<
+            AutoDerivative<double>, AutoDerivative<double>>>>::const_iterator;
     Itype i = inter.lower_bound(x);
     if(i == inter.end()) { // Are we past the end?
       switch(out_of_range) {
@@ -274,8 +274,8 @@ private:
            boost::shared_ptr<InterpolatePoint<AutoDerivative<double>,
                                               AutoDerivative<double>>>>
       inter;
-  BehaviorOutOfRange out_of_range;
-  int nvar;
+  BehaviorOutOfRange out_of_range{};
+  int nvar = 0;
 };
 }
 #endif

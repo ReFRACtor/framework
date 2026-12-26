@@ -32,7 +32,7 @@ template<class T> T round_trip(const T& V)
     boost::archive::polymorphic_oarchive& poa = oa;
     poa << boost::serialization::make_nvp("v", V);
   }
-  T res;
+  T res{};
   std::istringstream is(os.str());
   boost::archive::polymorphic_text_iarchive ia(is);
   boost::archive::polymorphic_iarchive& pia = ia;
@@ -150,7 +150,7 @@ BOOST_AUTO_TEST_CASE(nonzero_base)
       round_trip(A);
       BOOST_ERROR("No exception saving an array with base " << A.base());
     } catch(const Exception& e) {
-      BOOST_CHECK_MESSAGE(std::string(e.what()).find(Msg) != std::string::npos,
+      BOOST_CHECK_MESSAGE(std::string(e.what()).contains(Msg),
                           "\"" << Msg << "\" not in: " << e.what());
     }
   };

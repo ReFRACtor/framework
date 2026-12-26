@@ -433,7 +433,7 @@ H5::Attribute HdfFile::open_attribute(const std::string& Aname) const
   std::string aname = Aname.substr(i + 1);
 
   // Add slash for root so attributes can be succesfully pulled out of the root file level group
-  if(gname.length() == 0) {
+  if(gname.empty()) {
     gname = "/";
   }
 
@@ -505,7 +505,7 @@ H5::Attribute HdfFile::create_attribute(const std::string& Aname,
   std::string gname = Aname.substr(0, i);
   std::string aname = Aname.substr(i + 1);
   // "/Name" is an attribute of the root group, as open_attribute reads it
-  if(gname.length() == 0)
+  if(gname.empty())
     gname = "/";
   if(!is_present(gname, *h))
     create_group_if_needed(Aname, *h);

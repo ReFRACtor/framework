@@ -143,7 +143,7 @@ BOOST_AUTO_TEST_CASE(return_1_point_and_serialize)
 // Origin: plan FT9 step 4a
 BOOST_AUTO_TEST_CASE(auto_derivative_points)
 {
-  typedef AutoDerivative<double> AD;
+  using AD = AutoDerivative<double>;
   Return1Point<AD, AD> r(AD(2.0, 0, 2), AD(5.0, 1, 2));
   BOOST_CHECK_EQUAL(r.x_min().value(), 2.0);
   BOOST_CHECK_EQUAL(r.x_max().value(), 2.0);
@@ -161,7 +161,7 @@ BOOST_AUTO_TEST_CASE(auto_derivative_constant_first_point)
 {
   // A constant point is padded to the number of variables of the
   // others, wherever it is
-  typedef AutoDerivative<double> AD;
+  using AD = AutoDerivative<double>;
   std::vector<AD> x, y;
   x.push_back(AD(1.0));
   x.push_back(AD(2.0, 0, 2));
@@ -196,7 +196,7 @@ BOOST_AUTO_TEST_CASE(out_of_range_message)
       LinearInterpolate<double, double>::OUT_OF_RANGE_ERROR);
   CHECK_THROW_EXCEPTION_CONTAINS(i1(0), "[1, 3]");
   CHECK_THROW_EXCEPTION_CONTAINS(i1(4), "[1, 3]");
-  typedef AutoDerivative<double> AD;
+  using AD = AutoDerivative<double>;
   std::vector<AD> xa, ya;
   for(int i = 1; i <= 3; ++i) {
     xa.push_back(AD(i));
@@ -211,7 +211,7 @@ BOOST_AUTO_TEST_CASE(out_of_range_message)
 // Origin: plan FT9 step 4g
 BOOST_AUTO_TEST_CASE(argument_checks)
 {
-  typedef LinearInterpolate<double, double> LI;
+  using LI = LinearInterpolate<double, double>;
   Array<double, 1> x(2), y(2), xd(2);
   x = 1, 2;
   y = 1, 2;
@@ -228,8 +228,8 @@ BOOST_AUTO_TEST_CASE(argument_checks)
 // Origin: plan FT9 step 4g
 BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
 {
-  typedef AutoDerivative<double> AD;
-  typedef LinearInterpolate<AD, AD> LI;
+  using AD = AutoDerivative<double>;
+  using LI = LinearInterpolate<AD, AD>;
   // One point: x and y have the same number of variables
   {
     std::vector<AD> x, y;

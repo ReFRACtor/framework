@@ -22,7 +22,7 @@ public:
   /// the error.
   //-----------------------------------------------------------------------
 
-  Exception(const std::string& W = "") { s_ << W; }
+  explicit Exception(const std::string& W = "") { s_ << W; }
 
   //-----------------------------------------------------------------------
   /// Copy constructor.
@@ -40,14 +40,14 @@ public:
   /// Destructor.
   //-----------------------------------------------------------------------
 
-  virtual ~Exception() throw() {}
+  ~Exception() noexcept override = default;
 
   //-----------------------------------------------------------------------
   /// Write to exception what() string. Normally used through
   /// operator<< (see below): e << x is the same as e.append(x).
   //-----------------------------------------------------------------------
 
-  template<class T> inline Exception& append(const T& V)
+  template<class T> Exception& append(const T& V)
   {
     s_ << V;
     // The message changed: what() builds its text again (a pointer it
@@ -76,7 +76,7 @@ public:
   /// Description of what the error is.
   //-----------------------------------------------------------------------
 
-  const char* what() const throw() override
+  const char* what() const noexcept override
   {
 
     //-----------------------------------------------------------------------

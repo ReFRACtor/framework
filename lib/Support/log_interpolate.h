@@ -14,15 +14,15 @@ namespace FullPhysics {
 template<class TX, class TY>
 class LogLinearInterpolate : public Printable<LogLinearInterpolate<TX, TY>> {
 public:
-  typedef
-      typename LinearInterpolate<TX, TY>::BehaviorOutOfRange BehaviorOutOfRange;
+  using BehaviorOutOfRange =
+      typename LinearInterpolate<TX, TY>::BehaviorOutOfRange;
 
   //-----------------------------------------------------------------------
   /// Constructor. This takes iterators to give x and y, along with the
   /// behavior when called with out of range data.
   //-----------------------------------------------------------------------
 
-  LogLinearInterpolate() {};
+  LogLinearInterpolate() = default;
   // Gcc 4.2 does not like having template default arugment. As an
   // easy workaround, use the hardcoded value for extrapolate
   // template<class I1, class I2> LogLinearInterpolate(I1 xstart, I1 xend,
@@ -52,9 +52,9 @@ private:
 template<class TX, class TY>
 class LogLogInterpolate : public Printable<LogLogInterpolate<TX, TY>> {
 public:
-  typedef
-      typename LinearInterpolate<TX, TY>::BehaviorOutOfRange BehaviorOutOfRange;
-  LogLogInterpolate() {};
+  using BehaviorOutOfRange =
+      typename LinearInterpolate<TX, TY>::BehaviorOutOfRange;
+  LogLogInterpolate() = default;
   // Gcc 4.2 does not like having template default arugment. As an
   // easy workaround, use the hardcoded value for extrapolate
   // template<class I1, class I2> LogLogInterpolate(I1 xstart, I1 xend,
@@ -88,10 +88,10 @@ class LogLogInterpolate<AutoDerivative<double>, AutoDerivative<double>>
   : public Printable<
         LogLogInterpolate<AutoDerivative<double>, AutoDerivative<double>>> {
 public:
-  typedef LinearInterpolate<AutoDerivative<double>,
-                            AutoDerivative<double>>::BehaviorOutOfRange
-      BehaviorOutOfRange;
-  LogLogInterpolate() {};
+  using BehaviorOutOfRange =
+      LinearInterpolate<AutoDerivative<double>,
+                        AutoDerivative<double>>::BehaviorOutOfRange;
+  LogLogInterpolate() = default;
   // Gcc 4.2 does not like having template default arugment. As an
   // easy workaround, use the hardcoded value for extrapolate
   // template<class I1, class I2> LogLogInterpolate(I1 xstart, I1 xend,
@@ -135,9 +135,9 @@ private:
 template<class TX, class TY>
 class LinearLogInterpolate : public Printable<LinearLogInterpolate<TX, TY>> {
 public:
-  typedef
-      typename LinearInterpolate<TX, TY>::BehaviorOutOfRange BehaviorOutOfRange;
-  LinearLogInterpolate() {};
+  using BehaviorOutOfRange =
+      typename LinearInterpolate<TX, TY>::BehaviorOutOfRange;
+  LinearLogInterpolate() = default;
   // Gcc 4.2 does not like having template default arugment. As an
   // easy workaround, use the hardcoded value for extrapolate
   // template<class I1, class I2> LinearLogInterpolate(I1 xstart, I1 xend,
@@ -171,10 +171,10 @@ class LinearLogInterpolate<AutoDerivative<double>, AutoDerivative<double>>
   : public Printable<
         LinearLogInterpolate<AutoDerivative<double>, AutoDerivative<double>>> {
 public:
-  typedef LinearInterpolate<AutoDerivative<double>,
-                            AutoDerivative<double>>::BehaviorOutOfRange
-      BehaviorOutOfRange;
-  LinearLogInterpolate() {};
+  using BehaviorOutOfRange =
+      LinearInterpolate<AutoDerivative<double>,
+                        AutoDerivative<double>>::BehaviorOutOfRange;
+  LinearLogInterpolate() = default;
   // Gcc 4.2 does not like having template default arugment. As an
   // easy workaround, use the hardcoded value for extrapolate
   // template<class I1, class I2> LinearLogInterpolate(I1 xstart, I1 xend,

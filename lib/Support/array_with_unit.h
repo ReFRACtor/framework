@@ -15,7 +15,7 @@ template<class T, int D>
 class ArrayWithUnit : public Printable<ArrayWithUnit<T, D>>,
                       boost::field_operators<ArrayWithUnit<T, D>> {
 public:
-  ArrayWithUnit() {}
+  ArrayWithUnit() = default;
   ArrayWithUnit(const ArrayWithUnit<T, D>& V)
     : value(V.value.copy()), units(V.units)
   {
@@ -46,24 +46,24 @@ public:
   //-----------------------------------------------------------------------
   /// Basic math operators for class.
   //-----------------------------------------------------------------------
-  inline ArrayWithUnit<T, D>& operator*=(const ArrayWithUnit<T, D>& V)
+  ArrayWithUnit<T, D>& operator*=(const ArrayWithUnit<T, D>& V)
   {
     value *= V.value;
     units *= V.units;
     return *this;
   }
-  inline ArrayWithUnit<T, D>& operator/=(const ArrayWithUnit<T, D>& V)
+  ArrayWithUnit<T, D>& operator/=(const ArrayWithUnit<T, D>& V)
   {
     value /= V.value;
     units /= V.units;
     return *this;
   }
-  inline ArrayWithUnit<T, D>& operator+=(const ArrayWithUnit<T, D>& V)
+  ArrayWithUnit<T, D>& operator+=(const ArrayWithUnit<T, D>& V)
   {
     value += V.value * FullPhysics::conversion(V.units, units);
     return *this;
   }
-  inline ArrayWithUnit<T, D>& operator-=(const ArrayWithUnit<T, D>& V)
+  ArrayWithUnit<T, D>& operator-=(const ArrayWithUnit<T, D>& V)
   {
     value -= V.value * FullPhysics::conversion(V.units, units);
     return *this;
@@ -208,10 +208,10 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef ArrayWithUnit<double, 1> ArrayWithUnit_double_1;
-typedef ArrayWithUnit<double, 2> ArrayWithUnit_double_2;
-typedef ArrayWithUnit<double, 3> ArrayWithUnit_double_3;
-typedef ArrayWithUnit<double, 4> ArrayWithUnit_double_4;
+using ArrayWithUnit_double_1 = ArrayWithUnit<double, 1>;
+using ArrayWithUnit_double_2 = ArrayWithUnit<double, 2>;
+using ArrayWithUnit_double_3 = ArrayWithUnit<double, 3>;
+using ArrayWithUnit_double_4 = ArrayWithUnit<double, 4>;
 }
 FP_EXPORT_KEY(ArrayWithUnit_double_1);
 FP_EXPORT_KEY(ArrayWithUnit_double_2);

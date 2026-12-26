@@ -59,8 +59,8 @@ BOOST_AUTO_TEST_CASE(print)
 {
   AsciiTableFile ascii_file(input_dir() + "cross_sections/no2r_97.nm");
   std::string s = ascii_file.print_to_string();
-  BOOST_CHECK(s.find("AsciiTableFile") != std::string::npos);
-  BOOST_CHECK(s.find("21485 x 2") != std::string::npos);
+  BOOST_CHECK(s.contains("AsciiTableFile"));
+  BOOST_CHECK(s.contains("21485 x 2"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

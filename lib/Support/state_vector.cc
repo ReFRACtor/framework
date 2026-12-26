@@ -272,6 +272,6 @@ void StateVector::print(std::ostream& Os) const
       Os << "Unlabeled row " << i;
     }
 
-    Os << std::endl;
+    Os << '\n';
   }
 }

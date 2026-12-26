@@ -168,7 +168,7 @@ BOOST_AUTO_TEST_CASE(comparison_pow_and_ref_print)
   a.value() = 1.5, 2.5;
   a.jacobian() = 1, 0, 0, 1;
   std::string s = a(1).print_to_string();
-  BOOST_CHECK(s.find("AutoDerivativeRef") != std::string::npos);
+  BOOST_CHECK(s.contains("AutoDerivativeRef"));
   Array<AutoDerivative<double>, 4> ad4(1, 2, 1, 2);
   for(int i = 0; i < 2; ++i)
     for(int j = 0; j < 2; ++j)

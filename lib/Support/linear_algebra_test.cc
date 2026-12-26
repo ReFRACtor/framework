@@ -227,21 +227,20 @@ BOOST_AUTO_TEST_CASE(argument_checks)
   Array<double, 2> u, vt;
   BOOST_CHECK_EXCEPTION(svd(empty, sv, u, vt), FullPhysics::Exception,
                         [](const FullPhysics::Exception& e) {
-                          return std::string(e.what()).find(
-                                     "svd called on 0 size matrix") !=
-                                 std::string::npos;
+                          return std::string(e.what()).contains(
+                              "svd called on 0 size matrix");
                         });
   // Only a square matrix has this inverse
   Array<double, 2> a(3, 2);
   a = 1, 2, 3, 4, 5, 6;
   Array<bool, 1> unused(2);
   unused = false;
-  BOOST_CHECK_EXCEPTION(
-      generalized_inverse(a, unused, 1e-8), FullPhysics::Exception,
-      [](const FullPhysics::Exception& e) {
-        return std::string(e.what()).find(
-                   "can only be used with square matrix") != std::string::npos;
-      });
+  BOOST_CHECK_EXCEPTION(generalized_inverse(a, unused, 1e-8),
+                        FullPhysics::Exception,
+                        [](const FullPhysics::Exception& e) {
+                          return std::string(e.what()).contains(
+                              "can only be used with square matrix");
+                        });
 }
 
 BOOST_AUTO_TEST_SUITE_END()

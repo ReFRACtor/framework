@@ -16,7 +16,7 @@ using namespace blitz;
 class ObservableTest : public Observable<ObservableTest> {
 public:
   ObservableTest() : v_(0) {}
-  virtual ~ObservableTest() {}
+  ~ObservableTest() override = default;
   int v() const { return v_; }
   void v(int newv)
   {
@@ -37,15 +37,15 @@ private:
 
 class CacheInvalidatedObserverTest : public CacheInvalidatedObserver {
 public:
-  CacheInvalidatedObserverTest() {}
-  virtual ~CacheInvalidatedObserverTest() {}
+  CacheInvalidatedObserverTest() = default;
+  ~CacheInvalidatedObserverTest() override = default;
   bool& cachev() { return cache_valid; }
 };
 
 class ObserverTest : public Observer<ObservableTest> {
 public:
   ObserverTest() : myv_(-1) {}
-  virtual ~ObserverTest() {}
+  ~ObserverTest() override = default;
   int myv() { return myv_; }
   void notify_update(const ObservableTest& T) override { myv_ = T.v(); }
 private:
@@ -66,7 +66,7 @@ public:
 
 class SelfRemovingCacheObserverTest : public CacheInvalidatedObserver {
 public:
-  SelfRemovingCacheObserverTest(ObservableTest& T) : t(T), n(0) {}
+  explicit SelfRemovingCacheObserverTest(ObservableTest& T) : t(T), n(0) {}
   void invalidate_cache() override
   {
     ++n;
@@ -80,7 +80,10 @@ public:
 // already attached to another state vector does.
 class RefusingObserverTest : public Observer<ObservableTest> {
 public:
-  RefusingObserverTest(bool With_object) : with_object(With_object), n(0) {}
+  explicit RefusingObserverTest(bool With_object)
+    : with_object(With_object), n(0)
+  {
+  }
   void notify_add([[maybe_unused]] ObservableTest& T) override
   {
     if(with_object)
@@ -145,8 +148,11 @@ static_assert(!std::is_copy_constructible<ObservableTest>::value &&
 namespace FullPhysics {
 class NestedWriterTest : public GenericObject {
 public:
-  NestedWriterTest() {}
-  NestedWriterTest(const boost::shared_ptr<GenericObject>& I) : inner(I) {}
+  NestedWriterTest() = default;
+  explicit NestedWriterTest(const boost::shared_ptr<GenericObject>& I)
+    : inner(I)
+  {
+  }
   boost::shared_ptr<GenericObject> inner;
 private:
   friend class boost::serialization::access;
@@ -175,8 +181,8 @@ BOOST_CLASS_EXPORT_IMPLEMENT(FullPhysics::NestedWriterTest);
 namespace FullPhysics {
 class ObservableLoadTest : public Observable<ObservableLoadTest> {
 public:
-  ObservableLoadTest(int V = 0) : v_(V) {}
-  virtual ~ObservableLoadTest() {}
+  explicit ObservableLoadTest(int V = 0) : v_(V) {}
+  ~ObservableLoadTest() override = default;
   int v() const { return v_; }
   void v(int newv)
   {
@@ -210,12 +216,13 @@ FP_EXPORT_OBSERVER_KEY(ObservableLoadTest);
 namespace FullPhysics {
 class ObserverLoadTest : public Observer<ObservableLoadTest> {
 public:
-  ObserverLoadTest() {}
-  ObserverLoadTest(const boost::shared_ptr<ObservableLoadTest>& O) : observed(O)
+  ObserverLoadTest() = default;
+  explicit ObserverLoadTest(const boost::shared_ptr<ObservableLoadTest>& O)
+    : observed(O)
   {
     observed->add_observer(*this);
   }
-  virtual ~ObserverLoadTest() {}
+  ~ObserverLoadTest() override = default;
   void notify_update(const ObservableLoadTest&) override { ++count; }
   int count = 0;
   boost::shared_ptr<ObservableLoadTest> observed;

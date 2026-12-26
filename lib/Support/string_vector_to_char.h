@@ -11,7 +11,7 @@ namespace FullPhysics {
  *******************************************************************/
 class StringVectorToChar : public virtual GenericObject {
 public:
-  StringVectorToChar(const std::vector<std::string>& Components);
+  explicit StringVectorToChar(const std::vector<std::string>& Components);
   int substrlen; ///< Length of individual strings (with padding) within larger concat'd string
   int num_substr; ///< Number of individual strings within larger concat'd string
   std::string

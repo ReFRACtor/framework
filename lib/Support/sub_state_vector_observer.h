@@ -22,7 +22,7 @@ namespace FullPhysics {
 
 class SubStateVectorObserver : virtual public StateVectorObserver {
 public:
-  virtual ~SubStateVectorObserver() {}
+  ~SubStateVectorObserver() override = default;
   void notify_update(const StateVector& Sv) override;
   void state_vector_name(const StateVector& Sv,
                          blitz::Array<std::string, 1>& Sv_name) const override;
@@ -132,7 +132,7 @@ protected:
   /// support.
   //-----------------------------------------------------------------------
 
-  SubStateVectorObserver(int Plen) : pstart(-1)
+  explicit SubStateVectorObserver(int Plen) : pstart(-1)
   {
     state_vector_observer_initialize(Plen);
   }
@@ -173,7 +173,7 @@ protected:
   blitz::Array<double, 2> sv_cov_sub;
 private:
   int pstart;
-  int plen;
+  int plen = 0;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

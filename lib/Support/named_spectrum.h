@@ -42,28 +42,28 @@ public:
 
   void print(std::ostream& Os) const
   {
-    Os << "NamedSpectrum:" << std::endl
-       << "  name: " << name_ << std::endl
+    Os << "NamedSpectrum:" << '\n'
+       << "  name: " << name_ << '\n'
        << "  index: " << index_;
   }
 
   /// Default constructor needed for SWIG
-  NamedSpectrum() {}
+  NamedSpectrum() = default;
 
 private:
   std::string name_;
-  int index_;
+  int index_ = 0;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
 
-typedef boost::shared_ptr<NamedSpectrum> NamedSpectrumPtr;
-typedef std::vector<boost::shared_ptr<NamedSpectrum>> NamedSpectrumPtrVec;
-typedef Observer<NamedSpectrum> ObserverNamedSpectrum;
-typedef Observer<boost::shared_ptr<NamedSpectrum>> ObserverPtrNamedSpectrum;
-typedef Observer<std::vector<boost::shared_ptr<NamedSpectrum>>>
-    ObserverNamedSpectrumVector;
+using NamedSpectrumPtr = boost::shared_ptr<NamedSpectrum>;
+using NamedSpectrumPtrVec = std::vector<boost::shared_ptr<NamedSpectrum>>;
+using ObserverNamedSpectrum = Observer<NamedSpectrum>;
+using ObserverPtrNamedSpectrum = Observer<boost::shared_ptr<NamedSpectrum>>;
+using ObserverNamedSpectrumVector =
+    Observer<std::vector<boost::shared_ptr<NamedSpectrum>>>;
 }
 
 FP_EXPORT_KEY(NamedSpectrum);

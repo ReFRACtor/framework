@@ -38,6 +38,7 @@ namespace FullPhysics {
 
 template<class T, int D> class ArrayAd : public GenericObject {
 public:
+  // NOLINTNEXTLINE(google-explicit-constructor)
   ArrayAd(const blitz::Array<AutoDerivative<T>, D>& V)
     : val(V.shape()), jac(FullPhysics::jacobian(V)), is_const(false)
   {
@@ -109,6 +110,7 @@ public:
       jac = 0;
     }
   }
+  // NOLINTNEXTLINE(google-explicit-constructor)
   ArrayAd(const blitz::Array<T, D>& Val, bool Force_copy = false)
     : val(Force_copy ? Val.copy() : Val), is_const(true)
   {
@@ -177,7 +179,7 @@ public:
     if(is_const)
       jac = 0;
   }
-  virtual ~ArrayAd() {}
+  ~ArrayAd() override = default;
   void resize_number_variable(int nvar)
   {
     if(nvar == number_variable())
@@ -442,7 +444,7 @@ public:
 
   /// We define != in terms of this operator.
   //-----------------------------------------------------------------------
-  inline bool operator==(const ArrayAd<T, D>& A) const
+  bool operator==(const ArrayAd<T, D>& A) const
   {
     // Shapes first: comparing arrays of different shapes element by
     // element reads out of bounds.
@@ -450,7 +452,7 @@ public:
            blitz::all(A.jac.shape() == this->jac.shape()) &&
            blitz::all(A.val == this->val) && blitz::all(A.jac == this->jac);
   }
-  inline bool operator!=(const ArrayAd<T, D>& A) const { return !(A == *this); }
+  bool operator!=(const ArrayAd<T, D>& A) const { return !(A == *this); }
   ArrayAd<T, D> reverse(int dimension) const
   {
     blitz::Array<T, D> v(value());
@@ -482,10 +484,10 @@ private:
   void serialize(Archive& ar, const unsigned int version);
 };
 
-typedef ArrayAd<double, 1> ArrayAd_double_1;
-typedef ArrayAd<double, 2> ArrayAd_double_2;
-typedef ArrayAd<double, 3> ArrayAd_double_3;
-typedef ArrayAd<double, 4> ArrayAd_double_4;
+using ArrayAd_double_1 = ArrayAd<double, 1>;
+using ArrayAd_double_2 = ArrayAd<double, 2>;
+using ArrayAd_double_3 = ArrayAd<double, 3>;
+using ArrayAd_double_4 = ArrayAd<double, 4>;
 }
 
 FP_EXPORT_KEY(ArrayAd_double_1);

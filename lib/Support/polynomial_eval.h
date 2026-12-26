@@ -23,8 +23,8 @@ public:
   //-----------------------------------------------------------------------
   /// The polynomial's coefficients, in decreasing powers.
   //-----------------------------------------------------------------------
-  Poly1d(const ArrayAd<double, 1>& Coefficients,
-         const bool Decreasing_order = true)
+  explicit Poly1d(const ArrayAd<double, 1>& Coefficients,
+                  const bool Decreasing_order = true)
     : coeffs_(Coefficients), decreasing_order_(Decreasing_order)
   {
   }

@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE(write_full_disk)
                        "test_out/full.bin", "test_out/full.bin.gz"}) {
     std::filesystem::remove(f);
     std::filesystem::create_symlink("/dev/full", f);
-    const bool xml = (f.find(".xml") != std::string::npos);
+    const bool xml = (f.contains(".xml"));
     for(int i = 0; i < 2; ++i) {
       boost::shared_ptr<GenericObject> obj = (i == 0 ? small : large);
       BOOST_TEST_CONTEXT(f << (i == 0 ? " small" : " large"))
@@ -69,8 +69,8 @@ BOOST_AUTO_TEST_CASE(write_full_disk)
             xml ? serialize_write(f, obj) : serialize_write_binary(f, obj),
             std::runtime_error, [&](const std::runtime_error& e) {
               const std::string w = e.what();
-              return w.find("Trouble writing file " + f +
-                            ": No space left on device") != std::string::npos;
+              return w.contains("Trouble writing file " + f +
+                                ": No space left on device");
             });
       }
     }
@@ -86,9 +86,9 @@ BOOST_AUTO_TEST_CASE(write_unopenable_file)
   BOOST_CHECK_EXCEPTION(serialize_write(f, obj), std::runtime_error,
                         [&](const std::runtime_error& e) {
                           const std::string w = e.what();
-                          return w.find("Trouble opening file " + f +
-                                        " for writing: No such file or "
-                                        "directory") != std::string::npos;
+                          return w.contains("Trouble opening file " + f +
+                                            " for writing: No such file or "
+                                            "directory");
                         });
   BOOST_CHECK(!std::filesystem::exists("test_out/no_such_dir"));
 }

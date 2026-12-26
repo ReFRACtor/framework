@@ -23,7 +23,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  GslMatrix() : gsl_matrix_(0) {}
+  GslMatrix() : gsl_matrix_(nullptr) {}
 
   //-----------------------------------------------------------------------
   /// Use data owned by gsl_matrix. This data can either have ownership
@@ -32,7 +32,8 @@ public:
   /// outside of this class).
   //-----------------------------------------------------------------------
 
-  GslMatrix(gsl_matrix* M, bool Owned = true) : gsl_matrix_(0)
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  GslMatrix(gsl_matrix* M, bool Owned = true) : gsl_matrix_(nullptr)
   {
     reset(M, Owned);
   }
@@ -48,7 +49,8 @@ public:
   /// constructor.
   //-----------------------------------------------------------------------
 
-  GslMatrix(blitz::Array<double, 2>& M) : gsl_matrix_(0) { reset(M); }
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  GslMatrix(blitz::Array<double, 2>& M) : gsl_matrix_(nullptr) { reset(M); }
   ~GslMatrix();
   void reset(gsl_matrix* M, bool Owned = true);
   void reset(blitz::Array<double, 2>& M);
@@ -79,9 +81,9 @@ public:
 public:
   blitz::Array<double, 2> blitz_array_;
   gsl_matrix* gsl_matrix_;
-  bool owned_; // This only applies to gsl_matrix_,
+  bool owned_ = false; // This only applies to gsl_matrix_,
   // blitz_array manages itself.
-  bool block_owned_;
+  bool block_owned_ = false;
 };
 
 /****************************************************************/ /**
@@ -101,7 +103,7 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  GslVector() : gsl_vector_(0) {}
+  GslVector() : gsl_vector_(nullptr) {}
 
   //-----------------------------------------------------------------------
   /// Use data owned by gsl_vector. This data can either have ownership
@@ -110,7 +112,8 @@ public:
   /// outside of this class).
   //-----------------------------------------------------------------------
 
-  GslVector(gsl_vector* M, bool Owned = true) : gsl_vector_(0)
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  GslVector(gsl_vector* M, bool Owned = true) : gsl_vector_(nullptr)
   {
     reset(M, Owned);
   }
@@ -126,7 +129,8 @@ public:
   /// constructor.
   //-----------------------------------------------------------------------
 
-  GslVector(blitz::Array<double, 1>& M) : gsl_vector_(0) { reset(M); }
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  GslVector(blitz::Array<double, 1>& M) : gsl_vector_(nullptr) { reset(M); }
   ~GslVector();
   void reset(gsl_vector* M, bool Owned = true);
   void reset(blitz::Array<double, 1>& M);
@@ -157,9 +161,9 @@ public:
 public:
   blitz::Array<double, 1> blitz_array_;
   gsl_vector* gsl_vector_;
-  bool owned_; // This only applies to gsl_vector_,
+  bool owned_ = false; // This only applies to gsl_vector_,
   // blitz_array manages itself.
-  bool block_owned_;
+  bool block_owned_ = false;
 };
 }
 #endif

@@ -28,12 +28,12 @@ public:
   /// Default constructor.
   //-----------------------------------------------------------------------
 
-  SpectralBound() {}
+  SpectralBound() = default;
 
   SpectralBound(const std::vector<DoubleWithUnit>& Lower_bound,
                 const std::vector<DoubleWithUnit>& Upper_bound);
-  SpectralBound(const ArrayWithUnit<double, 2>& Bound);
-  virtual ~SpectralBound() = default;
+  explicit SpectralBound(const ArrayWithUnit<double, 2>& Bound);
+  ~SpectralBound() override = default;
   SpectralBound(const SpectralBound&) = default;
   SpectralBound& operator=(const SpectralBound&) = default;
 

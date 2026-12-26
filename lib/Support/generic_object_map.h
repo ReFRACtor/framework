@@ -33,8 +33,8 @@ class GenericObjectMap
   : public Printable<GenericObjectMap>,
     public std::map<std::string, boost::shared_ptr<GenericObject>> {
 public:
-  GenericObjectMap() {}
-  virtual ~GenericObjectMap() {}
+  GenericObjectMap() = default;
+  ~GenericObjectMap() override = default;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -82,8 +82,7 @@ public:
   /// value in the map or it doesn't match type
   //-----------------------------------------------------------------------
 
-  template<class T>
-  inline boost::shared_ptr<T> get(const std::string& Key) const
+  template<class T> boost::shared_ptr<T> get(const std::string& Key) const
   {
     return boost::dynamic_pointer_cast<T>(get_generic(Key));
   }

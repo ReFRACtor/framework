@@ -20,8 +20,8 @@ public:
   /// ".generating" added, we add this in this class.
   //-----------------------------------------------------------------------
 
-  HdfFileGenerating(const std::string& Fname) : fname(Fname) {}
-  virtual ~HdfFileGenerating() { close(); }
+  explicit HdfFileGenerating(const std::string& Fname) : fname(Fname) {}
+  ~HdfFileGenerating() override;
   void close();
   HdfFile& hdf_file();
   void abandon();

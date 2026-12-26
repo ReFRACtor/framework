@@ -239,13 +239,13 @@ struct prefix_ : qi::symbols<char, double> {
 /****************************************************************/ /**
   The grammer for parsing units.
 *******************************************************************/
-typedef std::string::const_iterator iterator_type;
+using iterator_type = std::string::const_iterator;
 struct unit_parser : qi::grammar<iterator_type, Unit()> {
   unit_parser() : unit_parser::base_type(exp)
   {
     using namespace qi;
     using namespace boost::phoenix;
-    typedef Unit (*pow_f)(const Unit&, const boost::rational<int>&);
+    using pow_f = Unit (*)(const Unit&, const boost::rational<int>&);
     // Eat white space
     ws = *lit(' ');
     // This rule gets a base type, with a prefix.

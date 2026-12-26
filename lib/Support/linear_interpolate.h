@@ -18,7 +18,7 @@ class InterpolatePoint<AutoDerivative<double>, AutoDerivative<double>>;
 
 template<class TX, class TY> class InterpolatePoint {
 public:
-  virtual ~InterpolatePoint() {}
+  virtual ~InterpolatePoint() = default;
   virtual const TX& x_min() const = 0;
   virtual const TX& x_max() const = 0;
   virtual TY operator()(const TX& x) const = 0;
@@ -47,7 +47,7 @@ public:
 private:
   TX x0_;
   TY y0_;
-  Return1Point() {}
+  Return1Point() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -84,7 +84,7 @@ private:
   TX x1_;
   TY y0_;
   TY delta_y0_;
-  LinearInterpolate2Point() {}
+  LinearInterpolate2Point() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -118,7 +118,7 @@ public:
     OUT_OF_RANGE_CLIP,
     OUT_OF_RANGE_ERROR
   };
-  LinearInterpolate() {}
+  LinearInterpolate() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor. This takes iterators to give x and y, along with the
@@ -165,8 +165,8 @@ public:
       throw Exception("Can not interpolate since interpolation map is empty.");
     }
 
-    typedef typename std::map<
-        TX, boost::shared_ptr<InterpolatePoint<TX, TY>>>::const_iterator Itype;
+    using Itype = typename std::map<
+        TX, boost::shared_ptr<InterpolatePoint<TX, TY>>>::const_iterator;
     Itype i = inter.lower_bound(x);
     if(i == inter.end()) { // Are we past the end?
       switch(out_of_range) {
@@ -216,19 +216,19 @@ private:
   void serialize(Archive& ar, const unsigned int version);
 };
 
-typedef InterpolatePoint<double, double> InterpolatePoint_double_double;
-typedef Return1Point<double, double> Return1Point_double_double;
-typedef LinearInterpolate2Point<double, double>
-    LinearInterpolate2Point_double_double;
-typedef LinearInterpolate<double, double> LinearInterpolate_double_double;
-typedef InterpolatePoint<double, AutoDerivative<double>>
-    InterpolatePoint_double_auto_derivative_double;
-typedef Return1Point<double, AutoDerivative<double>>
-    Return1Point_double_auto_derivative_double;
-typedef LinearInterpolate2Point<double, AutoDerivative<double>>
-    LinearInterpolate2Point_double_auto_derivative_double;
-typedef LinearInterpolate<double, AutoDerivative<double>>
-    LinearInterpolate_double_auto_derivative_double;
+using InterpolatePoint_double_double = InterpolatePoint<double, double>;
+using Return1Point_double_double = Return1Point<double, double>;
+using LinearInterpolate2Point_double_double =
+    LinearInterpolate2Point<double, double>;
+using LinearInterpolate_double_double = LinearInterpolate<double, double>;
+using InterpolatePoint_double_auto_derivative_double =
+    InterpolatePoint<double, AutoDerivative<double>>;
+using Return1Point_double_auto_derivative_double =
+    Return1Point<double, AutoDerivative<double>>;
+using LinearInterpolate2Point_double_auto_derivative_double =
+    LinearInterpolate2Point<double, AutoDerivative<double>>;
+using LinearInterpolate_double_auto_derivative_double =
+    LinearInterpolate<double, AutoDerivative<double>>;
 }
 // Specialization for autoderivative
 #include "linear_interpolate_ad.h"

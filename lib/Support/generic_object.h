@@ -2,10 +2,8 @@
 #define GENERIC_OBJECT_H
 #include "fp_config.h"
 
-namespace boost {
-namespace serialization {
+namespace boost::serialization {
 class access;
-}
 }
 
 #include <boost/serialization/export.hpp>

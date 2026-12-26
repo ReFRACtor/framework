@@ -39,7 +39,7 @@ void AsciiTableFile::read_data(std::istream& stream)
     boost::trim(line);
 
     // Skip rows with comments or which are completely empty
-    if(line.size() == 0 || boost::find_first(line, "#")) {
+    if(line.empty() || boost::find_first(line, "#")) {
       continue;
     }
 
@@ -70,6 +70,6 @@ void AsciiTableFile::read_data(std::istream& stream)
 
 void AsciiTableFile::print(std::ostream& Os) const
 {
-  Os << "AsciiTableFile: " << std::endl
-     << "    data size: " << data_.rows() << " x " << data_.cols() << std::endl;
+  Os << "AsciiTableFile: " << '\n'
+     << "    data size: " << data_.rows() << " x " << data_.cols() << '\n';
 }

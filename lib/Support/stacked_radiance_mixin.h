@@ -10,7 +10,7 @@ namespace FullPhysics {
 
 class StackedRadianceMixin : public Printable<StackedRadianceMixin> {
 public:
-  virtual ~StackedRadianceMixin() {}
+  ~StackedRadianceMixin() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of spectral channels

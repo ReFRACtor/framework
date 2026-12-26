@@ -66,6 +66,7 @@ set(TEST_SOURCES
     fp_exception_test.cc
     fp_gsl_integrate_test.cc
     fp_gsl_matrix_test.cc
+    fortran_string_test.cc
     fp_time_test.cc
     global_fixture.cc
     generic_object_map_test.cc

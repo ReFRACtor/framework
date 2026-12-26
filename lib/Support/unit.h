@@ -4,6 +4,7 @@
 #include <boost/rational.hpp>
 #include <boost/array.hpp>
 #include <boost/operators.hpp>
+#include <numbers>
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -51,6 +52,8 @@ public:
        const boost::rational<int>& Photon_count_power,
        const boost::rational<int>& Sample_index);
   Unit(const std::string& Name, const Unit& Dunit);
+  // Implicit: a unit is given by its name, also in the SWIG interface files
+  // NOLINTNEXTLINE(google-explicit-constructor)
   Unit(const std::string& Name_to_parse);
   Unit();
 
@@ -106,7 +109,7 @@ public:
   void print(std::ostream& Os) const;
 private:
   boost::array<boost::rational<int>, number_base_unit> base_unit_powers_;
-  double conversion_to_si_;
+  double conversion_to_si_ = 0.0;
   std::string name_;
   friend class boost::serialization::access;
   template<class Archive>
@@ -145,7 +148,7 @@ const Unit mixed_units("mixed_units", 1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 /// Pi
 //-----------------------------------------------------------------------
 
-const double pi = 3.14159265358979323846;
+const double pi = std::numbers::pi;
 
 const Unit deg("deg", pi / 180.0 * rad);
 const Unit arcsec("arcsec", deg / (60.0 * 60));

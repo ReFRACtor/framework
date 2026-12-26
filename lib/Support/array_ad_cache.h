@@ -15,7 +15,7 @@ namespace FullPhysics {
 
 template<class K, class T, int D> class ArrayAdCache {
 public:
-  virtual ~ArrayAdCache() {}
+  virtual ~ArrayAdCache() = default;
   virtual ArrayAd<T, D> operator[](const K& key) const = 0;
   virtual bool is_valid(const K& key) const = 0;
   virtual void insert(const K& key, const ArrayAd<T, D>& value) = 0;
@@ -31,9 +31,9 @@ public:
 template<class K, class T, int D>
 class ArrayAdMapCache : public ArrayAdCache<K, T, D> {
 public:
-  ArrayAdMapCache() {}
-  virtual ~ArrayAdMapCache() {}
-  inline ArrayAd<T, D> operator[](const K& key) const override
+  ArrayAdMapCache() = default;
+  ~ArrayAdMapCache() override = default;
+  ArrayAd<T, D> operator[](const K& key) const override
   {
     typename std::map<K, ArrayAd<T, D>>::const_iterator value_it;
     value_it = cache_map.find(key);
@@ -42,21 +42,21 @@ public:
     return value_it->second;
   }
 
-  inline bool is_valid(const K& key) const override
+  bool is_valid(const K& key) const override
   {
     return cache_map.find(key) != cache_map.end();
   }
 
-  inline void insert(const K& key, const ArrayAd<T, D>& value) override
+  void insert(const K& key, const ArrayAd<T, D>& value) override
   {
     ArrayAd<T, D> cached_copy;
     cached_copy = value;
     cache_map.insert(std::pair<K, ArrayAd<T, D>>(key, cached_copy));
   }
 
-  inline void erase(const K& key) override { cache_map.erase(key); }
+  void erase(const K& key) override { cache_map.erase(key); }
 
-  inline void clear() override { cache_map.clear(); }
+  void clear() override { cache_map.clear(); }
 private:
   std::map<K, ArrayAd<T, D>> cache_map;
 };
@@ -80,13 +80,13 @@ template<class K, class T, int D>
 class ArrayAdVectorCache : public ArrayAdCache<K, T, D> {
 public:
   /// Optionally pass a preallocation size
-  ArrayAdVectorCache(int prealloc_size = 0) : cache_index(0)
+  explicit ArrayAdVectorCache(int prealloc_size = 0) : cache_index(0)
   {
     cached_data_.resize(static_cast<std::size_t>(prealloc_size));
   }
 
   /// Finds the requested item using a STL lower bound call.
-  inline typename std::vector<std::pair<K, ArrayAd<T, D>>>::const_iterator
+  std::vector<std::pair<K, ArrayAd<T, D>>>::const_iterator
   find(const K& key) const
   {
     typename std::vector<std::pair<K, ArrayAd<T, D>>>::const_iterator curr_it;
@@ -103,8 +103,7 @@ public:
   }
 
   /// Finds the requested item using a STL lower bound call.
-  inline typename std::vector<std::pair<K, ArrayAd<T, D>>>::iterator
-  find(const K& key)
+  std::vector<std::pair<K, ArrayAd<T, D>>>::iterator find(const K& key)
   {
     typename std::vector<std::pair<K, ArrayAd<T, D>>>::iterator curr_it;
     curr_it = cached_data_.begin();
@@ -121,7 +120,7 @@ public:
 
   /// Retrieve a specific key and error if it is no keys are available
   /// However, will return the closest one available
-  inline ArrayAd<T, D> operator[](const K& key) const override
+  ArrayAd<T, D> operator[](const K& key) const override
   {
     typename std::vector<std::pair<K, ArrayAd<T, D>>>::const_iterator value_it;
     value_it = find(key);
@@ -130,14 +129,14 @@ public:
     return value_it->second;
   }
 
-  inline bool is_valid(const K& key) const override
+  bool is_valid(const K& key) const override
   {
     return find(key) != cached_data_.end();
   }
 
   /// Insert the cached item into the currently available slot in the vector
   /// or creates a new slot.
-  inline void insert(const K& key, const ArrayAd<T, D>& value) override
+  void insert(const K& key, const ArrayAd<T, D>& value) override
   {
     ArrayAd<T, D> cached_copy;
     cached_copy = value;
@@ -151,7 +150,7 @@ public:
 
   /// Removes a specific item from the vector
   /// This call can be expensive since it will need to shift items down
-  inline void erase(const K& key) override
+  void erase(const K& key) override
   {
     typename std::vector<std::pair<K, ArrayAd<T, D>>>::iterator value_it;
     value_it = find(key);
@@ -163,10 +162,10 @@ public:
 
   /// clear simply resets the location of of the cache index by default
   /// without clearing any memory.
-  inline void clear() override { cache_index = 0; }
+  void clear() override { cache_index = 0; }
 
   /// Clear the vector as well as reset insertion location
-  inline virtual void clear(bool clear_memory)
+  virtual void clear(bool clear_memory)
   {
     if(clear_memory)
       cached_data_.clear();

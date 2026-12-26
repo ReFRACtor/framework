@@ -8,7 +8,8 @@ namespace {
 // Removes each line's text from the first Comment_start to its end.
 class CommentFilter : public boost::iostreams::line_filter {
 public:
-  CommentFilter(const std::string& Comment_start) : comment_start(Comment_start)
+  explicit CommentFilter(const std::string& Comment_start)
+    : comment_start(Comment_start)
   {
   }
 private:

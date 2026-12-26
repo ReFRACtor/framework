@@ -13,8 +13,8 @@ namespace {
 // Smallest concrete Temperature on SubStateVectorArray.
 class TestTemperature : public SubStateVectorArray<Temperature> {
 public:
-  TestTemperature(const Array<double, 1>& Coeff) { init(Coeff); }
-  virtual ~TestTemperature() {}
+  explicit TestTemperature(const Array<double, 1>& Coeff) { init(Coeff); }
+  ~TestTemperature() override = default;
   AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const override
   {
@@ -25,13 +25,13 @@ public:
 // Smallest concrete ObservationSv: two channels of three and two points.
 class TestObservationSv : public ObservationSvImpBase {
 public:
-  TestObservationSv(const Array<double, 1>& Coeff,
-                    boost::shared_ptr<StateMapping> M =
-                        boost::make_shared<StateMappingLinear>())
+  explicit TestObservationSv(const Array<double, 1>& Coeff,
+                             boost::shared_ptr<StateMapping> M =
+                                 boost::make_shared<StateMappingLinear>())
   {
     init(Coeff, M);
   }
-  virtual ~TestObservationSv() {}
+  ~TestObservationSv() override = default;
   int num_channels() const override { return 2; }
   SpectralDomain spectral_domain(int i) const override
   {

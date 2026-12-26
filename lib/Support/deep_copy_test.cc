@@ -108,8 +108,8 @@ BOOST_AUTO_TEST_CASE(detached_atmosphere_jacobian)
     // The surface pressure, the temperature offset and every eighth of
     // the others (it is slow)
     std::string name = sv.state_vector_name()(v);
-    if(name.find("Surface Pressure") == 0 ||
-       name.find("Temperature Offset") == 0)
+    if(name.starts_with("Surface Pressure") ||
+       name.starts_with("Temperature Offset"))
       ++nshared;
     else if(v % 8 != 0)
       continue;

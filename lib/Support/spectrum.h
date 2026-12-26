@@ -45,9 +45,9 @@ public:
   void print(std::ostream& Os) const { Os << "Spectrum"; }
 
   /// Default constructor needed for SWIG
-  Spectrum() {}
+  Spectrum() = default;
   // Put in virtual table, again for use by SWIG
-  virtual ~Spectrum() = default;
+  ~Spectrum() override = default;
   Spectrum(const Spectrum&) = default;
   Spectrum& operator=(const Spectrum&) = default;
 private:

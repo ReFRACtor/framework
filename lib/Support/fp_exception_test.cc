@@ -32,7 +32,7 @@ BOOST_AUTO_TEST_CASE(basic_test)
 // library has none at present).
 class DerivedTestException : public Exception {
 public:
-  DerivedTestException(const std::string& W = "") : Exception(W) {}
+  explicit DerivedTestException(const std::string& W = "") : Exception(W) {}
 };
 
 BOOST_AUTO_TEST_CASE(long_chain)
@@ -67,7 +67,7 @@ BOOST_AUTO_TEST_CASE(derived_chain)
   DerivedTestException d("start");
   Exception& r = (d << " here " << 3 << " and " << 4.5);
   BOOST_CHECK(&r == &d);
-  BOOST_CHECK(dynamic_cast<DerivedTestException*>(&r) != 0);
+  BOOST_CHECK(dynamic_cast<DerivedTestException*>(&r) != nullptr);
   std::string expt = "start here 3 and 4.5\n\nBacktrace:";
   BOOST_CHECK_EQUAL(std::string(d.what()).substr(0, expt.size()), expt);
   try {
@@ -115,8 +115,8 @@ BOOST_AUTO_TEST_CASE(print_and_backtrace)
 {
   Exception e("print me");
   std::string s = e.print_to_string();
-  BOOST_CHECK(s.find("Full Physics Exception") != std::string::npos);
-  BOOST_CHECK(s.find("print me") != std::string::npos);
+  BOOST_CHECK(s.contains("Full Physics Exception"));
+  BOOST_CHECK(s.contains("print me"));
   boost::backtrace bt(8);
   BOOST_CHECK(bt.stack_size() > 0);
   BOOST_CHECK(!bt.trace().empty());

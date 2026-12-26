@@ -17,8 +17,7 @@ BOOST_AUTO_TEST_CASE(reset)
       x = x + i;
   }
   BOOST_CHECK(t.elapsed() >= 0.0);
-  BOOST_CHECK(t.print_to_string().find("timer test elapsed time") !=
-              std::string::npos);
+  BOOST_CHECK(t.print_to_string().contains("timer test elapsed time"));
   t.reset_elapsed();
   BOOST_CHECK_EQUAL(t.elapsed(), 0.0);
 }

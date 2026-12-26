@@ -13,8 +13,8 @@ BOOST_AUTO_TEST_CASE(print)
   add_file_to_cleanup("hdf_file_generating.h5");
   HdfFileGenerating h("hdf_file_generating.h5");
   std::string s = h.print_to_string();
-  BOOST_CHECK(s.find("HdfFileGenerating") != std::string::npos);
-  BOOST_CHECK(s.find("hdf_file_generating.h5") != std::string::npos);
+  BOOST_CHECK(s.contains("HdfFileGenerating"));
+  BOOST_CHECK(s.contains("hdf_file_generating.h5"));
   h.hdf_file().write_field("/Value", 1.5);
   h.close();
 }
@@ -35,6 +35,12 @@ BOOST_AUTO_TEST_CASE(rename_failure)
         "Trouble renaming the file hdf_file_generating_dir.generating to "
         "hdf_file_generating_dir");
     h.abandon();
+  }
+  // The destructor can't throw, the process would end
+  // Origin: F1 step 5, bug 233
+  {
+    HdfFileGenerating h("hdf_file_generating_dir");
+    h.hdf_file().write_field("/Value", 1.5);
   }
   rmdir("hdf_file_generating_dir/sub");
   rmdir("hdf_file_generating_dir");

@@ -5,16 +5,15 @@
 // boost::rational doesn't already have a serialization defined, so
 // we'll go ahead and define one.
 #include <boost/rational.hpp>
-namespace boost {
-namespace serialization {
+
+namespace boost::serialization {
 template<typename Archive, typename T>
 void save(Archive& ar, const boost::rational<T>& R, const unsigned int version);
 template<typename Archive, typename T>
 void load(Archive& ar, boost::rational<T>& R, const unsigned int version);
 }
-}
 
-typedef boost::rational<int> boost_rational_int;
+using boost_rational_int = boost::rational<int>;
 
 BOOST_SERIALIZATION_SPLIT_FREE(boost_rational_int);
 

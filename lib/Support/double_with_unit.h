@@ -13,37 +13,38 @@ class SpectralDomain;
 class DoubleWithUnit : public Printable<DoubleWithUnit>,
                        boost::ordered_field_operators<DoubleWithUnit> {
 public:
-  DoubleWithUnit() {}
+  DoubleWithUnit() = default;
   DoubleWithUnit(double V, const Unit& U) : value(V), units(U) {}
   DoubleWithUnit(double V, const std::string& U) : value(V), units(U) {}
+  // NOLINTNEXTLINE(google-explicit-constructor)
   DoubleWithUnit(double V) : value(V), units(units::dimensionless) {}
-  virtual ~DoubleWithUnit() = default;
+  ~DoubleWithUnit() override = default;
   DoubleWithUnit(const DoubleWithUnit&) = default;
   DoubleWithUnit& operator=(const DoubleWithUnit&) = default;
-  double value;
+  double value = 0.0;
   Unit units;
 
   //-----------------------------------------------------------------------
   /// Basic math operators for class.
   //-----------------------------------------------------------------------
-  inline DoubleWithUnit& operator*=(const DoubleWithUnit& D)
+  DoubleWithUnit& operator*=(const DoubleWithUnit& D)
   {
     value *= D.value;
     units *= D.units;
     return *this;
   }
-  inline DoubleWithUnit& operator/=(const DoubleWithUnit& D)
+  DoubleWithUnit& operator/=(const DoubleWithUnit& D)
   {
     value /= D.value;
     units /= D.units;
     return *this;
   }
-  inline DoubleWithUnit& operator+=(const DoubleWithUnit& D)
+  DoubleWithUnit& operator+=(const DoubleWithUnit& D)
   {
     value += D.value * FullPhysics::conversion(D.units, units);
     return *this;
   }
-  inline DoubleWithUnit& operator-=(const DoubleWithUnit& D)
+  DoubleWithUnit& operator-=(const DoubleWithUnit& D)
   {
     value -= D.value * FullPhysics::conversion(D.units, units);
     return *this;
@@ -53,7 +54,7 @@ public:
   /// Convert to the given units.
   //-----------------------------------------------------------------------
 
-  inline DoubleWithUnit convert(const Unit& R) const
+  DoubleWithUnit convert(const Unit& R) const
   {
     return DoubleWithUnit(value * FullPhysics::conversion(units, R), R);
   }
@@ -66,7 +67,7 @@ public:
   /// function that handles this logic.
   //-----------------------------------------------------------------------
 
-  inline DoubleWithUnit convert_wave(const Unit& R) const
+  DoubleWithUnit convert_wave(const Unit& R) const
   {
     if(units.is_commensurate(R))
       return convert(R);
@@ -109,6 +110,8 @@ inline bool operator==(const FullPhysics::DoubleWithUnit& A,
 //-----------------------------------------------------------------------
 /// Math functions.
 //-----------------------------------------------------------------------
+// So that Blitz's array expressions find them
+// NOLINTBEGIN(bugprone-std-namespace-modification)
 namespace std {
 // Math functions are in std:: namespace.
 inline FullPhysics::DoubleWithUnit floor(const FullPhysics::DoubleWithUnit& x)
@@ -143,6 +146,7 @@ inline FullPhysics::DoubleWithUnit max(const FullPhysics::DoubleWithUnit& x,
 }
 
 }
+// NOLINTEND(bugprone-std-namespace-modification)
 
 FP_EXPORT_KEY(DoubleWithUnit);
 

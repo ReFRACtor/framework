@@ -69,7 +69,7 @@ public:
     init(coeff_t, in_map);
   }
 
-  virtual ~SubStateVectorArray() {}
+  ~SubStateVectorArray() override = default;
 
   //-----------------------------------------------------------------------
   /// Return state vector name for ith entry in coeff.
@@ -230,7 +230,7 @@ public:
     init(coeff_t, in_map);
   }
 
-  virtual ~SubStateVectorArray2() {}
+  ~SubStateVectorArray2() override = default;
 
   //-----------------------------------------------------------------------
   /// Return state vector name for ith entry in coeff.

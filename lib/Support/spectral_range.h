@@ -33,7 +33,7 @@ namespace FullPhysics {
 *******************************************************************/
 class SpectralRange : public Printable<SpectralRange> {
 public:
-  SpectralRange(const ArrayWithUnit<double, 1>& Data)
+  explicit SpectralRange(const ArrayWithUnit<double, 1>& Data)
     : data_(Data.value), units_(Data.units)
   {
   }
@@ -132,7 +132,7 @@ public:
   void print(std::ostream& Os) const { Os << "SpectralRange"; }
 
   /// Default constructor needed for SWIG
-  SpectralRange() {}
+  SpectralRange() = default;
 
 private:
   // The uncertainty is empty or has a value for each point of the data

@@ -5,7 +5,7 @@
 #include <sys/types.h>
 #include <dirent.h>
 #include "fp_logger.h"
-#include <fenv.h>
+#include <cfenv>
 #include <unistd.h>
 #include <iostream>
 
@@ -58,7 +58,7 @@ GlobalFixture::GlobalFixture()
 GlobalFixture::~GlobalFixture()
 {
   // Make sure logger gets turned off if we have turned it on.
-  Logger::set_implementation(0);
+  Logger::set_implementation(nullptr);
 
   // Remove all files in the cleanup list.
   BOOST_FOREACH(const std::string& Fname, cleanup_list) {

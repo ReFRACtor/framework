@@ -23,7 +23,7 @@ public:
   {
     std::cerr << "Creating C++ " << name_ << "\n";
   }
-  virtual ~DirectorExample()
+  ~DirectorExample() override
   {
     std::cerr << "Destroying C++ " << name_ << "\n";
   }
@@ -34,9 +34,9 @@ public:
   const std::string& name() const { return name_; }
 protected:
   // Directors with swig seems to need to have this available
-  DirectorExample() {}
+  DirectorExample() = default;
 private:
-  int value_to_add_;
+  int value_to_add_ = 0;
   std::string name_;
   friend class boost::serialization::access;
   template<class Archive>
@@ -49,8 +49,11 @@ private:
 *******************************************************************/
 class DirectorExampleWeakPtr : public Printable<DirectorExampleWeakPtr> {
 public:
-  DirectorExampleWeakPtr(const boost::shared_ptr<DirectorExample>& V) : a_(V) {}
-  virtual ~DirectorExampleWeakPtr() {}
+  explicit DirectorExampleWeakPtr(const boost::shared_ptr<DirectorExample>& V)
+    : a_(V)
+  {
+  }
+  ~DirectorExampleWeakPtr() override = default;
   void print(std::ostream& Os) const
   {
     Os << "----------------------\n";
@@ -67,7 +70,7 @@ public:
   long use_count() const { return a_.use_count(); }
 private:
   boost::weak_ptr<DirectorExample> a_;
-  DirectorExampleWeakPtr() {}
+  DirectorExampleWeakPtr() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -80,7 +83,7 @@ private:
 class DirectorExampleUser : public Printable<DirectorExampleUser> {
 public:
   DirectorExampleUser() { std::cerr << "Creating DirectorExampleUser\n"; }
-  virtual ~DirectorExampleUser()
+  ~DirectorExampleUser() override
   {
     std::cerr << "Destroying DirectorExampleUser\n";
   }

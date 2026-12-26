@@ -8,8 +8,8 @@ void GenericObjectMap::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(GenericObjectMap);
-  typedef std::map<std::string, boost::shared_ptr<GenericObject>>
-      MapGenericObject;
+  using MapGenericObject =
+      std::map<std::string, boost::shared_ptr<GenericObject>>;
   ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(MapGenericObject);
 }
 

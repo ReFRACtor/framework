@@ -13,7 +13,7 @@ namespace FullPhysics {
 
 class FilteringOstream : public std::ostream {
 public:
-  virtual ~FilteringOstream() {}
+  ~FilteringOstream() override = default;
 protected:
   //-----------------------------------------------------------------------
   /// Constructor. This opens the given file and sets up the stream
@@ -21,7 +21,7 @@ protected:
   /// set up the streambuf.
   //-----------------------------------------------------------------------
 
-  FilteringOstream(const std::string& Fname)
+  explicit FilteringOstream(const std::string& Fname)
     : std::ostream(&sb), f(Fname.c_str())
   {
   }
@@ -48,7 +48,7 @@ protected:
 
 class FilteringIstream : public std::istream {
 public:
-  virtual ~FilteringIstream() {}
+  ~FilteringIstream() override = default;
 protected:
   //-----------------------------------------------------------------------
   /// Constructor. This opens the given file and sets up the stream
@@ -56,7 +56,7 @@ protected:
   /// set up the streambuf.
   //-----------------------------------------------------------------------
 
-  FilteringIstream(const std::string& Fname)
+  explicit FilteringIstream(const std::string& Fname)
     : std::istream(&sb), f(Fname.c_str())
   {
   }

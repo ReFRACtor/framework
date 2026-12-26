@@ -31,7 +31,7 @@ void SWIG_MAPPER_NAMESPACE::add_ptr_serialized_reference(const GenericObject* P)
 
 bool SWIG_MAPPER_NAMESPACE::is_ptr_serialized(const GenericObject* P)
 {
-  return marks().count(P) > 0;
+  return marks().contains(P);
 }
 
 SWIG_MAPPER_NAMESPACE::PtrSerializeScope::PtrSerializeScope()

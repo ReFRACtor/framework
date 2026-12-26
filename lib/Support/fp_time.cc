@@ -84,7 +84,7 @@ Time Time::parse_time(const std::string& Time_string)
   // format strings, but it can read something very close to
   // this. Massage the string into a format that time_from_string can
   // read.
-  if(tstring.find('T') != std::string::npos)
+  if(tstring.contains('T'))
     tstring[tstring.find('T')] = ' ';
   tstring = tstring.substr(0, tstring.find('Z'));
   return Time(boost::posix_time::time_from_string(tstring));

@@ -11,6 +11,8 @@
 namespace FullPhysics {
 template<class T> class AutoDerivative;
 }
+// So that Blitz's array expressions find them
+// NOLINTBEGIN(bugprone-std-namespace-modification)
 namespace std { // Math functions are in std:: namespace.
 FullPhysics::AutoDerivative<double>
 sqrt(const FullPhysics::AutoDerivative<double>& x);
@@ -37,6 +39,7 @@ pow(const FullPhysics::AutoDerivative<double>& x, const double y);
 FullPhysics::AutoDerivative<double>
 pow(const double x, const FullPhysics::AutoDerivative<double>& y);
 }
+// NOLINTEND(bugprone-std-namespace-modification)
 namespace blitz {
 FullPhysics::AutoDerivative<double>
 pow2(const FullPhysics::AutoDerivative<double>& x);
@@ -52,6 +55,7 @@ template<class T>
 class AutoDerivativeRef : public Printable<AutoDerivativeRef<T>> {
 public:
   AutoDerivativeRef(T& V, const blitz::Array<T, 1>& G) : v(V), grad(G) {}
+  // NOLINTNEXTLINE(google-explicit-constructor)
   AutoDerivativeRef(T& V) : v(V) {}
   // This is const because although the values change, the reference doesn't
   const AutoDerivativeRef<T>& operator=(const AutoDerivative<T>& D) const
@@ -211,13 +215,13 @@ template<class T>
 class AutoDerivative : public Printable<AutoDerivative<T>>,
                        boost::totally_ordered<class AutoDerivative<T>, T> {
 public:
-  typedef T value_type;
+  using value_type = T;
 
   //-----------------------------------------------------------------------
   /// Default constructor, data is uninitialized.
   //-----------------------------------------------------------------------
 
-  AutoDerivative() {}
+  AutoDerivative() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that takes a value and a gradient. This makes a shallow
@@ -232,6 +236,7 @@ public:
   //-----------------------------------------------------------------------
   /// Convert AutoDerivativeRef to a AutoDerivative.
   //-----------------------------------------------------------------------
+  // NOLINTNEXTLINE(google-explicit-constructor)
   AutoDerivative(const AutoDerivativeRef<T>& V)
     : val(V.value()), grad(V.gradient().copy())
   {
@@ -253,6 +258,7 @@ public:
   /// Constructor for a value that is a constant.
   //-----------------------------------------------------------------------
 
+  // NOLINTNEXTLINE(google-explicit-constructor)
   AutoDerivative(const T& Val) : val(Val) {}
 
   //-----------------------------------------------------------------------
@@ -680,12 +686,14 @@ auto_derivative(const blitz::Array<double, 3>& Val,
       }
   return res;
 }
-typedef AutoDerivative<double> AutoDerivativeDouble;
+using AutoDerivativeDouble = AutoDerivative<double>;
 }
 
 //-----------------------------------------------------------------------
 /// Math functions.
 //-----------------------------------------------------------------------
+// So that Blitz's array expressions find them
+// NOLINTBEGIN(bugprone-std-namespace-modification)
 namespace std { // Math functions are in std:: namespace.
 
 inline FullPhysics::AutoDerivative<double>
@@ -846,6 +854,7 @@ pow(const double base, const FullPhysics::AutoDerivative<double>& exponent)
 }
 
 }
+// NOLINTEND(bugprone-std-namespace-modification)
 
 //-----------------------------------------------------------------------
 /// Apply value function to a blitz array.

@@ -1,7 +1,7 @@
 #ifndef OLD_CONSTANT_H
 #define OLD_CONSTANT_H
 #include "double_with_unit.h"
-namespace FullPhysics {
+
 /****************************************************************/ /**
   Contains useful constants.
 *******************************************************************/
@@ -10,7 +10,7 @@ namespace FullPhysics {
 /// This will get replaced with the new constants class
 ///!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-namespace OldConstant {
+namespace FullPhysics::OldConstant {
 //-----------------------------------------------------------------------
 /// Avogadro constant
 //-----------------------------------------------------------------------
@@ -74,5 +74,5 @@ const Unit AU("AU", 1.49597870691e11 * units::m);
 const DoubleWithUnit planck(6.6260693e-34, units::J* units::s);
 
 }
-}
+
 #endif

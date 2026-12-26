@@ -1,5 +1,6 @@
 #include "fp_gsl_integrate.h"
 #include "fp_exception.h"
+#include <algorithm>
 #include <boost/foreach.hpp>
 using namespace FullPhysics;
 
@@ -124,7 +125,7 @@ void GslIntegrate::integrate_err_est(const boost::function<double(double)>& F,
     if(x > xmin && x < xmax)
       bp.push_back(x);
   bp.push_back(xmax);
-  std::sort(bp.begin(), bp.end());
+  std::ranges::sort(bp);
   int status = gsl_integration_qagp(&gf, &bp[0], bp.size(), eps_abs, eps_rel,
                                     static_cast<std::size_t>(max_ninterval), w,
                                     &Res, &Error_est);

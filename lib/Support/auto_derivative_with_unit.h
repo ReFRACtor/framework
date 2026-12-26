@@ -17,7 +17,7 @@ class AutoDerivativeWithUnit
   : public Printable<AutoDerivativeWithUnit<T>>,
     boost::field_operators<AutoDerivativeWithUnit<T>> {
 public:
-  AutoDerivativeWithUnit() {}
+  AutoDerivativeWithUnit() = default;
   AutoDerivativeWithUnit(const AutoDerivative<T>& V, const Unit& U)
     : value(V), units(U)
   {
@@ -26,11 +26,14 @@ public:
     : value(V), units(U)
   {
   }
+  // NOLINTNEXTLINE(google-explicit-constructor)
   AutoDerivativeWithUnit(const AutoDerivative<T>& V)
     : value(V), units(units::dimensionless)
   {
   }
+  // NOLINTNEXTLINE(google-explicit-constructor)
   AutoDerivativeWithUnit(const T& V) : value(V), units(units::dimensionless) {}
+  // NOLINTNEXTLINE(google-explicit-constructor)
   AutoDerivativeWithUnit(const DoubleWithUnit& V)
     : value(V.value), units(V.units)
   {
@@ -42,28 +45,24 @@ public:
   /// Basic math operators for class.
   //-----------------------------------------------------------------------
 
-  inline AutoDerivativeWithUnit<T>&
-  operator*=(const AutoDerivativeWithUnit<T>& D)
+  AutoDerivativeWithUnit<T>& operator*=(const AutoDerivativeWithUnit<T>& D)
   {
     value *= D.value;
     units *= D.units;
     return *this;
   }
-  inline AutoDerivativeWithUnit<T>&
-  operator/=(const AutoDerivativeWithUnit<T>& D)
+  AutoDerivativeWithUnit<T>& operator/=(const AutoDerivativeWithUnit<T>& D)
   {
     value /= D.value;
     units /= D.units;
     return *this;
   }
-  inline AutoDerivativeWithUnit<T>&
-  operator+=(const AutoDerivativeWithUnit<T>& D)
+  AutoDerivativeWithUnit<T>& operator+=(const AutoDerivativeWithUnit<T>& D)
   {
     value += D.value * FullPhysics::conversion(D.units, units);
     return *this;
   }
-  inline AutoDerivativeWithUnit<T>&
-  operator-=(const AutoDerivativeWithUnit<T>& D)
+  AutoDerivativeWithUnit<T>& operator-=(const AutoDerivativeWithUnit<T>& D)
   {
     value -= D.value * FullPhysics::conversion(D.units, units);
     return *this;
@@ -73,7 +72,7 @@ public:
   /// Convert to the given units.
   //-----------------------------------------------------------------------
 
-  inline AutoDerivativeWithUnit<T> convert(const Unit& R) const
+  AutoDerivativeWithUnit<T> convert(const Unit& R) const
   {
     return AutoDerivativeWithUnit<T>(value * FullPhysics::conversion(units, R),
                                      R);
@@ -85,7 +84,7 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef AutoDerivativeWithUnit<double> AutoDerivativeWithUnitDouble;
+using AutoDerivativeWithUnitDouble = AutoDerivativeWithUnit<double>;
 }
 FP_EXPORT_KEY(AutoDerivativeWithUnitDouble);
 #endif

@@ -10,7 +10,7 @@ on the planet we are working on (e.g., Venus).
 *******************************************************************/
 class Constant : public Printable<Constant> {
 public:
-  virtual ~Constant() {}
+  ~Constant() override = default;
   virtual void print(std::ostream& Os) const = 0;
 
   //-----------------------------------------------------------------------

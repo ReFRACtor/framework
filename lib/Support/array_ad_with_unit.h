@@ -14,12 +14,13 @@ namespace FullPhysics {
 template<class T, int D>
 class ArrayAdWithUnit : public Printable<ArrayAdWithUnit<T, D>> {
 public:
-  ArrayAdWithUnit() {}
+  ArrayAdWithUnit() = default;
   ArrayAdWithUnit(const ArrayAd<T, D>& V, const Unit& U) : value(V), units(U) {}
   ArrayAdWithUnit(const ArrayAd<T, D>& V, const std::string& U)
     : value(V), units(U)
   {
   }
+  // NOLINTNEXTLINE(google-explicit-constructor)
   ArrayAdWithUnit(const ArrayAd<T, D>& V)
     : value(V), units(units::dimensionless)
   {
@@ -30,7 +31,7 @@ public:
     reference(V);
     return *this;
   }
-  virtual ~ArrayAdWithUnit() = default;
+  ~ArrayAdWithUnit() override = default;
   void print(std::ostream& Os) const { Os << "ArrayAdWithUnit"; }
   ArrayAd<T, D> value;
   Unit units;
@@ -39,7 +40,7 @@ public:
   /// Convert to the given units.
   //-----------------------------------------------------------------------
 
-  inline ArrayAdWithUnit<T, D> convert(const Unit& R) const
+  ArrayAdWithUnit<T, D> convert(const Unit& R) const
   {
     ArrayAd<T, D> res(value.copy());
     double c = FullPhysics::conversion(units, R);
@@ -110,7 +111,7 @@ public:
     value.reference(V.value);
     units = V.units;
   }
-  inline ArrayAdWithUnit<T, D> copy() const
+  ArrayAdWithUnit<T, D> copy() const
   {
     return ArrayAdWithUnit<T, D>(value.copy(), units);
   }
@@ -120,10 +121,10 @@ private:
   void serialize(Archive& ar, const unsigned int version);
 };
 
-typedef ArrayAdWithUnit<double, 1> ArrayAdWithUnit_double_1;
-typedef ArrayAdWithUnit<double, 2> ArrayAdWithUnit_double_2;
-typedef ArrayAdWithUnit<double, 3> ArrayAdWithUnit_double_3;
-typedef ArrayAdWithUnit<double, 4> ArrayAdWithUnit_double_4;
+using ArrayAdWithUnit_double_1 = ArrayAdWithUnit<double, 1>;
+using ArrayAdWithUnit_double_2 = ArrayAdWithUnit<double, 2>;
+using ArrayAdWithUnit_double_3 = ArrayAdWithUnit<double, 3>;
+using ArrayAdWithUnit_double_4 = ArrayAdWithUnit<double, 4>;
 }
 
 FP_EXPORT_KEY(ArrayAdWithUnit_double_1);

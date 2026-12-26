@@ -11,7 +11,7 @@ class AccumulatedTimer;
 *******************************************************************/
 class LogImp : public Printable<LogImp> {
 public:
-  virtual ~LogImp() {}
+  ~LogImp() override = default;
   // A fixed underlying type makes any int (one from Python, say) a valid
   // value, so the check for a value that is none of these is defined.
   enum log_level : int {
@@ -108,7 +108,7 @@ public:
     if(instance().imp_)
       return instance().imp_->stream();
     else
-      return 0;
+      return nullptr;
   }
 
   //-----------------------------------------------------------------------
@@ -137,7 +137,7 @@ public:
   }
   static void create_timer(const std::string& Desc);
 private:
-  Logger() {}
+  Logger() = default;
   Logger(const Logger&) {}
   boost::shared_ptr<LogImp> imp_;
   boost::shared_ptr<AccumulatedTimer> timer_;

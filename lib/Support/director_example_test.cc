@@ -19,11 +19,10 @@ BOOST_AUTO_TEST_CASE(accessors)
   BOOST_CHECK(w.a() == a);
   BOOST_CHECK_EQUAL(w.use_count(), 1);
   BOOST_CHECK(!w.expired());
-  BOOST_CHECK(w.print_to_string().find("DirectorExampleWeakPtr") !=
-              std::string::npos);
+  BOOST_CHECK(w.print_to_string().contains("DirectorExampleWeakPtr"));
   a.reset();
   BOOST_CHECK(w.expired());
-  BOOST_CHECK(w.print_to_string().find("None") != std::string::npos);
+  BOOST_CHECK(w.print_to_string().contains("None"));
 }
 
 // Origin: plan FT9 step 4a

@@ -54,7 +54,7 @@ Spectrum StackedRadianceMixin::radiance_all(bool skip_jacobian) const
     }
   }
 
-  if(sall.size() == 0) {
+  if(sall.empty()) {
     throw Exception(
         "Measured radiance Spectrum empty, pixel ranges must be empty");
   }
@@ -77,7 +77,7 @@ Spectrum StackedRadianceMixin::radiance_all(bool skip_jacobian) const
   }
   Unit ud, ur;
 
-  if(sall.size() > 0) {
+  if(!sall.empty()) {
     ud = sall[0].spectral_domain().units();
     ur = sall[0].spectral_range().units();
   }
@@ -127,7 +127,7 @@ SpectralDomain StackedRadianceMixin::spectral_domain_all() const
     }
   }
 
-  if(sall.size() == 0)
+  if(sall.empty())
     throw Exception(
         "Measured radiance Spectrum empty, pixel ranges must be empty");
 
@@ -136,7 +136,7 @@ SpectralDomain StackedRadianceMixin::spectral_domain_all() const
     nrow += s.data().rows();
   Unit ud;
 
-  if(sall.size() > 0) {
+  if(!sall.empty()) {
     ud = sall[0].units();
   }
 

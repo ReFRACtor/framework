@@ -23,7 +23,9 @@ public:
   /// you print this object.
   //-----------------------------------------------------------------------
 
-  AccumulatedTimer(const std::string& Desc) : elapsed_(0.0), desc(Desc) {}
+  explicit AccumulatedTimer(const std::string& Desc) : elapsed_(0.0), desc(Desc)
+  {
+  }
 
   //-----------------------------------------------------------------------
   /// Total elapsed time.

@@ -92,7 +92,7 @@ inline std::string test_case_path()
 // another test case's snapshot); otherwise it belongs to the running case.
 inline std::string file_name(const std::string& Name)
 {
-  if(Name.find('/') != std::string::npos)
+  if(Name.contains('/'))
     return snapshot_dir() + "/" + Name + ".txt";
   return snapshot_dir() + "/" + test_case_path() + "/" + Name + ".txt";
 }

@@ -17,13 +17,13 @@ class StateVector : public Printable<StateVector>,
                     public Observable<StateVector> {
 public:
   StateVector() : keep_state_when_removed_(false), pstart(0) {}
-  virtual ~StateVector() {}
+  ~StateVector() override = default;
 
   void add_observer(Observer<StateVector>& Obs) override
   {
     add_observer_do(Obs, *this);
   }
-  virtual void remove_observer(Observer<StateVector>& Obs) override
+  void remove_observer(Observer<StateVector>& Obs) override
   {
     remove_observer_do(Obs, *this);
   }
@@ -61,10 +61,7 @@ public:
     keep_state_when_removed_ = Keep_state_when_removed;
     Observable<StateVector>::clear_observers();
   }
-  inline bool keep_state_when_removed() const
-  {
-    return keep_state_when_removed_;
-  }
+  bool keep_state_when_removed() const { return keep_state_when_removed_; }
   virtual void print(std::ostream& Os) const;
 
   //-----------------------------------------------------------------------

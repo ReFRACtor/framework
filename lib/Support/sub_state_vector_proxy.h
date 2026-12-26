@@ -16,7 +16,7 @@ namespace FullPhysics {
 class SubStateVectorProxy : virtual public SubStateVectorObserver {
 
 public:
-  virtual ~SubStateVectorProxy() {}
+  ~SubStateVectorProxy() override = default;
   void update_sub_state(const ArrayAd<double, 1>& Sv_sub,
                         const blitz::Array<double, 2>& Cov_sub) override;
   void
@@ -25,7 +25,7 @@ public:
 
 protected:
   // Ensure that class can only be inherited
-  SubStateVectorProxy() {}
+  SubStateVectorProxy() = default;
   void initialize(
       const std::vector<boost::shared_ptr<SubStateVectorObserver>>& Proxied);
 private:

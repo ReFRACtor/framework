@@ -22,8 +22,7 @@
 // some useful functions available everywhere.
 // ***********************************************************************
 
-namespace FullPhysics {
-namespace UnitTestDetail {
+namespace FullPhysics::UnitTestDetail {
 
 //-----------------------------------------------------------------------
 /// The argument of BOOST_CHECK_MATRIX_CLOSE as an array: an array as it
@@ -46,14 +45,14 @@ as_array(const blitz::_bz_ArrayExpr<E>& A)
 }
 
 template<class T>
-inline typename std::enable_if<std::is_floating_point<T>::value, bool>::type
+inline std::enable_if<std::is_floating_point<T>::value, bool>::type
 is_finite_value(const T& V)
 {
   return std::isfinite(V);
 }
 
 template<class T>
-inline typename std::enable_if<std::is_integral<T>::value, bool>::type
+inline std::enable_if<std::is_integral<T>::value, bool>::type
 is_finite_value(const T&)
 {
   return true;
@@ -65,18 +64,18 @@ template<class T> inline bool is_finite_value(const std::complex<T>& V)
 }
 
 template<class TA, class TB>
-inline typename std::enable_if<std::is_arithmetic<TA>::value &&
-                                   std::is_arithmetic<TB>::value,
-                               double>::type
+inline std::enable_if<std::is_arithmetic<TA>::value &&
+                          std::is_arithmetic<TB>::value,
+                      double>::type
 abs_difference(const TA& A, const TB& B)
 {
   return std::abs(static_cast<double>(A) - static_cast<double>(B));
 }
 
 template<class TA, class TB>
-inline typename std::enable_if<!(std::is_arithmetic<TA>::value &&
-                                 std::is_arithmetic<TB>::value),
-                               double>::type
+inline std::enable_if<!(std::is_arithmetic<TA>::value &&
+                        std::is_arithmetic<TB>::value),
+                      double>::type
 abs_difference(const TA& A, const TB& B)
 {
   return std::abs(A - B);
@@ -163,8 +162,7 @@ matrix_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
   return boost::test_tools::assertion_result(true);
 }
 
-} // namespace UnitTestDetail
-} // namespace FullPhysics
+} // namespace FullPhysics::UnitTestDetail
 
 //-----------------------------------------------------------------------
 /// Check that two arrays (or blitz expressions) have the same shape,
@@ -186,8 +184,7 @@ matrix_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
 /// derivative) of the same shape are equal.
 //-----------------------------------------------------------------------
 
-namespace FullPhysics {
-namespace UnitTestDetail {
+namespace FullPhysics::UnitTestDetail {
 template<class TA, class TB, int NA, int NB>
 inline boost::test_tools::assertion_result
 jacobian_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
@@ -205,8 +202,7 @@ jacobian_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
   }
   return matrix_close(A, B, Tol);
 }
-} // namespace UnitTestDetail
-} // namespace FullPhysics
+} // namespace FullPhysics::UnitTestDetail
 
 #define BOOST_CHECK_ARRAYAD_CLOSE_TOL(A, B, tol)                               \
   do {                                                                         \
@@ -241,7 +237,7 @@ jacobian_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
     BOOST_ERROR("Exception was not thrown");                                   \
   } catch(const FullPhysics::Exception& E) {                                   \
     const std::string what_message_(E.what());                                 \
-    BOOST_CHECK_MESSAGE(what_message_.find(V) != std::string::npos,            \
+    BOOST_CHECK_MESSAGE(what_message_.contains(V),                             \
                         "message \"" << what_message_                          \
                                      << "\" does not contain \"" << V          \
                                      << "\"");                                 \
@@ -278,7 +274,7 @@ inline void compare_item_by_item(const blitz::Array<T, 1>& A,
                 << std::endl;
     }
   }
-  std::cerr << "Maximum difference = " << max << std::endl;
+  std::cerr << "Maximum difference = " << max << '\n';
 }
 
 //-----------------------------------------------------------------------
@@ -304,7 +300,7 @@ inline void compare_item_by_item(const blitz::Array<T, 2>& A,
       }
     }
   }
-  std::cerr << "Maximum difference = " << max << std::endl;
+  std::cerr << "Maximum difference = " << max << '\n';
 }
 
 //-----------------------------------------------------------------------
@@ -332,7 +328,7 @@ inline void compare_item_by_item(const blitz::Array<T, 3>& A,
       }
     }
   }
-  std::cerr << "Maximum difference = " << max << std::endl;
+  std::cerr << "Maximum difference = " << max << '\n';
 }
 
 //-----------------------------------------------------------------------
@@ -363,7 +359,7 @@ inline void compare_item_by_item(const blitz::Array<T, 4>& A,
       }
     }
   }
-  std::cerr << "Maximum difference = " << max << std::endl;
+  std::cerr << "Maximum difference = " << max << '\n';
 }
 
 //-----------------------------------------------------------------------

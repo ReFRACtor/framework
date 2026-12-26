@@ -38,7 +38,9 @@ public:
 
   Time() { unix_time_ = 0; }
 
+  // NOLINTNEXTLINE(google-explicit-constructor)
   Time(const boost::posix_time::ptime& t);
+  // NOLINTNEXTLINE(google-explicit-constructor)
   operator boost::posix_time::ptime() const;
 
   //-----------------------------------------------------------------------

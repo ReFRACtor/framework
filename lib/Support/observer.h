@@ -29,7 +29,7 @@ template<class T> class Observable;
 template<class T> class Observer : public virtual GenericObject {
 public:
   Observer() { this_obj = to_ptr(*this); }
-  virtual ~Observer() {}
+  ~Observer() override = default;
 
   //-----------------------------------------------------------------------
   /// Not copyable or movable. this_obj points at this object, and the
@@ -99,7 +99,7 @@ private:
 class CacheInvalidatedObserver : virtual public GenericObject {
 public:
   CacheInvalidatedObserver() : cache_valid(false) { this_obj_ = to_ptr(*this); }
-  virtual ~CacheInvalidatedObserver() {}
+  ~CacheInvalidatedObserver() override = default;
 
   //-----------------------------------------------------------------------
   /// Not copyable or movable, for the reason Observer isn't: a copy of
@@ -197,7 +197,7 @@ protected:
 template<class T> class Observable : public virtual GenericObject {
 public:
   Observable() = default;
-  virtual ~Observable() {}
+  ~Observable() override = default;
 
   //-----------------------------------------------------------------------
   /// Not copyable or movable. A copy would notify the observers of the
@@ -314,7 +314,7 @@ protected:
 
   class PointerEqual {
   public:
-    PointerEqual(Observer<T>* t) : t_(t) {}
+    explicit PointerEqual(Observer<T>* t) : t_(t) {}
     bool operator()(const boost::weak_ptr<Observer<T>>& w)
     {
       return w.lock().get() == t_;
@@ -323,7 +323,7 @@ protected:
   };
   class CPointerEqual {
   public:
-    CPointerEqual(CacheInvalidatedObserver* t) : t_(t) {}
+    explicit CPointerEqual(CacheInvalidatedObserver* t) : t_(t) {}
     bool operator()(const boost::weak_ptr<CacheInvalidatedObserver>& w)
     {
       return w.lock().get() == t_;

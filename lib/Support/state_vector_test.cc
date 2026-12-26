@@ -14,7 +14,7 @@ BOOST_FIXTURE_TEST_SUITE(state_vector, GlobalFixture)
 class StateVectorTest : public SubStateVectorObserver {
 public:
   StateVectorTest() : SubStateVectorObserver(3) {}
-  virtual ~StateVectorTest() {}
+  ~StateVectorTest() override = default;
   void
   update_sub_state(const ArrayAd<double, 1>& Sv_sub,
                    [[maybe_unused]] const blitz::Array<double, 2>& Cov) override
@@ -145,8 +145,8 @@ BOOST_AUTO_TEST_CASE(names_and_print)
   BOOST_CHECK_EQUAL(sv.state_vector_name().rows(), 4);
   std::ostringstream os;
   os << sv;
-  BOOST_CHECK(os.str().find("1.5  first") != std::string::npos);
-  BOOST_CHECK(os.str().find("State vector 4") != std::string::npos);
+  BOOST_CHECK(os.str().contains("1.5  first"));
+  BOOST_CHECK(os.str().contains("State vector 4"));
 }
 
 // Detaching: by default the observer gets an empty state; with
