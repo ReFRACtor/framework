@@ -1,7 +1,7 @@
 import re
 
-from fparser.one import typedecl_statements as ftypes
-from fparser.common.base_classes import Variable
+import fortran_model as ftypes
+from fortran_model import Variable
 
 from collections import OrderedDict
 from collections.abc import Iterable
@@ -97,13 +97,12 @@ def get_decl_mapping(variable_obj, mapping_dict, **fmt_vals):
         # Put declared types into KIND_TYPE_BIT_MAPPING
         # Which could probably be built up by further parsed
         # code analysis
-        # Running get_bit_size() when the kinds is not an integer
-        # in the source code will fail
+        # get_bit_size() fails when the kind is a name
         bit_size = fmt_vals.get("bit_size", None)
         if bit_size == None:
             bit_size = KIND_TYPE_BIT_MAPPING.get(var_kind, None)
         if bit_size == None:
-            bit_size = variable_obj.typedecl.get_byte_size() * 8
+            bit_size = variable_obj.typedecl.get_bit_size()
         mapped_val = mapped_val[bit_size]
 
     if "dim" not in fmt_vals:
@@ -148,7 +147,7 @@ def fix_var_init(var_obj, init_str, use_enum_values=False):
     init_str = re.sub("_dp$", "", init_str)
 
     # Change fortran number specifiers with d or D into number specifiers with e
-    init_str = re.sub("([\d\.]+)[dD]([+-]?)(\d+)", "\g<1>e\g<2>\g<3>", init_str)
+    init_str = re.sub(r"([\d\.]+)[dD]([+-]?)(\d+)", r"\g<1>e\g<2>\g<3>", init_str)
     
     if type(var_obj.typedecl) is ftypes.Character:
         # Convert to initializer
@@ -366,7 +365,7 @@ class VariableWrapper(Variable):
         return []
 
     def f_wrapper_routine_name(self):
-        return get_f_wrap_routine_name(self.parent.parent.name, self.name, "get")
+        return get_f_wrap_routine_name(self.parent.name, self.name, "get")
 
     def c_arg_var_decls(self, pointer=False, const=True, **kwargs):
         decls = OrderedDict()
@@ -545,7 +544,7 @@ class VariableWrapper(Variable):
                        
     def f_intent_str(self, intent=None):
         if self.intent or intent:
-            intent_str = "intent(%s)" % (intent if intent else self.intent[0].lower())
+            intent_str = "intent(%s)" % (intent if intent else self.intent)
             return intent_str
         else:
             return None
@@ -647,8 +646,8 @@ class VariableWrapper(Variable):
         return type(self.typedecl) is type_spec
 
     def intent_str(self):
-        if self.intent != None and len(self.intent) > 0:
-            return self.intent[0].lower()
+        if self.intent != None:
+            return self.intent
         else:
             return "inout"
 
@@ -665,7 +664,7 @@ class VariableWrapper(Variable):
         if self_refs != None:
             for ref_name in self_refs:
                 if ref_name in var_names:
-                    init_str = re.sub("("+ref_name+")","%s.\g<0>()" % object_name, init_str)
+                    init_str = re.sub("("+ref_name+")",r"%s.\g<0>()" % object_name, init_str)
         return init_str
 
     def expected_dims(self, prefix):
@@ -682,7 +681,7 @@ class VariableWrapper(Variable):
                 dim_val = "%s%s()%s+1" % (prefix, curr_dim[1], minus_str)
             else:
                 # Do not add the prefix when the dimension is soley a number
-                if re.search('^[\d]+$', curr_dim[0]):
+                if re.search(r'^[\d]+$', curr_dim[0]):
                     dim_val = "%s" % curr_dim[0]
                 else:
                     dim_val = "%s%s()" % (prefix, curr_dim[0])
@@ -691,16 +690,14 @@ class VariableWrapper(Variable):
 
     def f_zero_value(self):
         # Not all types have the ability to query the zero value:
-        typedecl_by_name = self.typedecl.get_type_decl(self.typedecl.name)
-        if isinstance(self.typedecl, ftypes.Type) and typedecl_by_name is None:
+        if not self.typedecl.has_zero_value():
             raise Exception("Could not determine f_zero_value for: %s in routine %s" % (self.name, self.routine_obj.name))
         else:
             return self.typedecl.get_zero_value()
 
     def c_zero_value(self):
         # Not all types have the ability to query the zero value:
-        typedecl_by_name = self.typedecl.get_type_decl(self.typedecl.name)
-        if isinstance(self.typedecl, ftypes.Type) and typedecl_by_name is None:
+        if not self.typedecl.has_zero_value():
             if self.routine_obj is not None:
                 raise Exception("Could not determine c_zero_value for: %s in routine %s" % (self.name, self.routine_obj.name))
         else:
@@ -1057,7 +1054,7 @@ class CharAttributeWrapper(CharWrapper):
     where the space allocation happens on the C++ side"""
 
     def num_chars(self, dim_idx):
-        return self.typedecl.selector[dim_idx]
+        return self.typedecl.get_length()
 
     def char_len(self):
         if self.typedecl.get_length() == '*':

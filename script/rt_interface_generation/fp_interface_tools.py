@@ -4,9 +4,8 @@ from string import Formatter
 
 from collections.abc import Iterable
 
-from fparser import api as fapi
-from fparser.one import typedecl_statements as ftypes
-from fparser.common.base_classes import Variable
+import fortran_model
+import fortran_model as ftypes
 
 from jinja2 import Environment, FileSystemLoader
 
@@ -18,8 +17,7 @@ from class_wrappers import *
 def parse_master_files(filename_modules, **kwargs):
     master_objs = []
     for master_fn, mod_name in filename_modules.items():
-        master_tree = fapi.parse(master_fn, isfree=True, isstrict=False)
-        mod_obj = master_tree.a.module[mod_name]
+        mod_obj = fortran_model.parse_file(master_fn)[mod_name]
         master_class_obj = MasterClass(mod_obj, **kwargs)
         master_objs.append(master_class_obj)
     return master_objs

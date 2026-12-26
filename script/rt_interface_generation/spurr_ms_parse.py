@@ -2,9 +2,8 @@ import os
 import re
 from collections import OrderedDict
 
-from fparser.one import typedecl_statements as ftypes
-from fparser import api as fapi
-from fparser.one import block_statements as block
+import fortran_model
+import fortran_model as ftypes
 
 from fp_interface_tools import parse_master_files
 from variable_wrappers import get_class_name, TypeWrapper
@@ -21,14 +20,9 @@ def parse_pars_wrapper(source_base_path, filename, module_name, ignore_variables
             return True
 
     pars_filename = os.path.join(source_base_path, filename)
-    source_only_list = [ os.path.join(source_base_path, fn) for fn in use_source_only_files ]
 
-    pars_tree = fapi.parse(pars_filename,
-                           isfree=True, isstrict=False,
-                           source_only=source_only_list)
-
-    pars_module = pars_tree.a.module[module_name]
-    pars_var_names = filter(use_pars_var, pars_module.a.variable_names)
+    pars_module = fortran_model.parse_file(pars_filename)[module_name]
+    pars_var_names = filter(use_pars_var, pars_module.variables)
     pars_wrapper = TypeClass(pars_module, 
                              variable_names=pars_var_names, 
                              c_store_var_name="{name}",
@@ -40,27 +34,20 @@ def parse_pars_wrapper(source_base_path, filename, module_name, ignore_variables
 
 def parse_spurr_type_wrappers(source_base_path, def_filenames, ignore_modules={}, use_source_only_files=[], rename_varable_accessor={}):
 
-    source_only_list = [ os.path.join(source_base_path, fn) for fn in use_source_only_files ]
 
     # Parse definition files
     def_type_vars = []
     for base_fn in def_filenames:
         def_fn = os.path.join(source_base_path, base_fn)
 
-        def_tree = fapi.parse(def_fn, isfree=True, isstrict=False,
-                              source_only=source_only_list)
-
-        for mod_name, mod_obj in def_tree.a.module.items():
+        for mod_name, mod_obj in fortran_model.parse_file(def_fn).items():
             # Ignore some modules coming from use statements
             if mod_name not in ignore_modules:
                 # Pull in the types from each module
-                # Scan through content manually because .a.type_decls
-                # does not preserve order and order is important 
-                # when types are used within other types
-                for content_obj in mod_obj.content:
+                for type_obj in mod_obj.types.values():
                     # Cannot link to private types
-                    if isinstance(content_obj, block.Type) and content_obj.is_public():
-                        def_type_vars.append(content_obj)
+                    if type_obj.is_public():
+                        def_type_vars.append(type_obj)
 
     # Find source object names for routine to copy from BRDF objects
     # into *LIDORT objects

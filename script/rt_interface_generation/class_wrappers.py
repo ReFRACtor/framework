@@ -4,9 +4,7 @@ import re
 from io import StringIO
 from collections import OrderedDict
 
-from fparser.one import typedecl_statements as ftypes
-from fparser.one import statements 
-from fparser.common.base_classes import Variable
+import fortran_model as ftypes
 
 from variable_wrappers import *
 
@@ -25,9 +23,9 @@ class WrapperClass(object):
             self.use_modules = []
 
         if wrap_obj != None:
-            for content_obj in wrap_obj.content + wrap_obj.parent.content:
-                if isinstance(content_obj, statements.Use):
-                    self.use_modules.append(content_obj.name)
+            self.use_modules += wrap_obj.uses
+            if wrap_obj.parent != None:
+                self.use_modules += wrap_obj.parent.uses
 
         # Copy these kwargs as attributes, no processing needed
         for copy_name in ('addl_c_private_methods', 'addl_c_public_methods', 'addl_f_routines'):
@@ -85,7 +83,7 @@ class TypeClass(WrapperClass):
 
         # Use all variables if specific variable list is not specified
         if variable_names == None:
-            variable_names = def_type_obj.a.variable_names
+            variable_names = def_type_obj.variables
 
         # Filter out unwanted variable names
         if ignore_variables:
@@ -105,7 +103,7 @@ class TypeClass(WrapperClass):
             self.f_container_name = "fortran_type_f"
 
         for var_name in sorted(variable_names):
-            var_obj = def_type_obj.get_variable(var_name)
+            var_obj = def_type_obj.variables[var_name]
 
             if no_deref_accessor or type(var_obj.typedecl) is ftypes.Character:
                 c_container_prefix="transfer_struct_c."
@@ -121,13 +119,13 @@ class TypeClass(WrapperClass):
             self.variables.append(wrap_obj)
 
         self.f_type_name = def_type_obj.name
-        self.f_parent_name = def_type_obj.parent.name
+        self.f_parent_name = (def_type_obj.parent or def_type_obj).name
         self.f_bind_name = "%s_c" % self.f_type_name
 
         self.class_name = get_class_name(self.f_type_name)
         self.abstract_name = get_abstract_class_name(self.f_type_name)
 
-        self.source_filename = def_type_obj.reader.file.name
+        self.source_filename = def_type_obj.source_filename
         self.source_basename = os.path.basename(self.source_filename)
 
         self.class_inits = [ "%s(%s)" % (var.name, var.c_zero_value()) for var in self.variables ]
@@ -252,11 +250,11 @@ class MasterClass(WrapperClass):
         self.name = module_obj.name
         self.class_name = get_class_name(self.name)
         self.abstract_name = get_abstract_class_name(self.name)
-        self.source_filename = module_obj.reader.file.name
+        self.source_filename = module_obj.source_filename
         self.source_basename = os.path.basename(self.source_filename)
 
-        for mod_routine in sorted(module_obj.a.module_provides.values(), key=lambda r: r.name):
-            if mod_routine.is_public() and not isinstance(mod_routine, Variable) and not mod_routine.name in ignore_routines:
+        for mod_routine in sorted(module_obj.routines.values(), key=lambda r: r.name):
+            if mod_routine.is_public() and not mod_routine.name in ignore_routines:
                 routine = Master_Routine(mod_routine, parent=self, **kwargs)
                 self.routines.append(routine)
                 self.all_use_modules += routine.use_modules
@@ -325,7 +323,7 @@ class Master_Routine(RoutineWrapper):
     def __init__(self, routine_obj, parent=None, variable_configuration=None, **kwargs):
         WrapperClass.__init__(self, routine_obj, **kwargs)
 
-        arguments = [ routine_obj.get_variable(argname) for argname in routine_obj.args ]
+        arguments = [ routine_obj.variables[argname] for argname in routine_obj.args ]
         RoutineWrapper.__init__(self, arguments, routine_obj.name, routine_obj.parent.name, parent,
                 variable_configuration, **kwargs)
 
