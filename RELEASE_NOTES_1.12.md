@@ -15,6 +15,8 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
 * Jacobians that were wrong: `VlidortRt` with respect to the aerosol (86), `TemperatureLevel` and
   `TemperatureLevelOffset` with respect to the surface pressure (85), the Raman effect for a spectrum that has no
   Jacobian yet (31), and `FdForwardModel` with more than one element perturbed (121).
+* `VlidortRt` (and the VLIDORT driver) with a surface albedo of exactly 0: the Jacobian with respect to the albedo
+  lacked the light scattered in the atmosphere before or after the surface. Radiances are unchanged (230).
 * A `StateMapping` other than the linear one was ignored by the cloud fraction, the 3D cloud effect, the fluorescence,
   the Coxmunk ground and the Raman scale factor (117, 122), and by `DispersionPolynomial`'s constructor with a `Unit`
   (191). `GroundPiecewise` left out points with a mapping that changes the size (192).
@@ -85,6 +87,9 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
   and the Python packages in `setup.py` have to be in the environment already (2). If `pip` fails, the install stops
   with an error; it said nothing.
 * The Python install directory is found without `distutils`, which Python 3.12 removed (1).
+* In an existing build directory that builds LIDORT, VLIDORT or 2stream from `thirdparty/` (`BUILD_VLIDORT=ON` etc.),
+  a change to their source isn't picked up: the build copies it once. Use a new build directory, or delete
+  `thirdparty/*-prefix` in the old one, to get the VLIDORT fix (230).
 * The library loads in an unoptimized build (`-O0`, or the address sanitizer); `GroundRossLi::NUMBER_PARAMS` had no
   definition (6).
 * The build with Lua (luabind) compiles again. `VlidortRt`'s constructor takes `LidortRt`'s nine arguments from Lua,

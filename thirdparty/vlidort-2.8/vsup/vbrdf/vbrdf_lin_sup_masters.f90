@@ -3756,7 +3756,10 @@ MODULE vbrdf_LinSup_masters_m
 !    -- If failed, go to 899 and the error output
 
            IF ( K.eq.N_BRDF_KERNELS ) then
-              if ( TOTAL_WSA_CALC .le. zero ) then
+!  ReFRACtor fix: an albedo of 0 (a black surface) is refused only when the BRDF is scaled
+!                 to a given albedo (a division by it); was .le. zero
+              if ( TOTAL_WSA_CALC .lt. zero .or. &
+                   ( TOTAL_WSA_CALC .eq. zero .and. ( DO_WSA_SCALING .or. DO_BSA_SCALING ) ) ) then
                  STATUS = VLIDORT_SERIOUS ; NMESSAGES = NMESSAGES + 1
                  MESSAGES(NMESSAGES) = 'Fatal error: Total White-sky albedo is Negative; examine BRDF Amplitudes'
               else if ( TOTAL_WSA_CALC .gt. one ) then
