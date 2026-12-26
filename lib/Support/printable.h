@@ -11,9 +11,9 @@ namespace FullPhysics {
   
   There are two different functions we want to use for printing. For
   normal C++ use, we want the usual "<<" notation, e.g., cout << foo.
-  For use with languages such as Ruby that don't have a native stream
+  For use with languages such as Python that don't have a native stream
   type, we want to "print_to_string()", which returns a string that
-  Ruby can directly work with.
+  Python can directly work with.
 
   We implement both of these functions in terms of a third function,
   "print(ostream& Os)".
@@ -26,7 +26,7 @@ template<class T> class Printable : public virtual GenericObject {
 public:
 //-----------------------------------------------------------------------
 /// Print to string. This is primarily useful for SWIG wrappers to
-/// this class, e.g. a to_s method in ruby.
+/// this class, e.g. __str__ in Python.
 //-----------------------------------------------------------------------
 
   std::string print_to_string() const

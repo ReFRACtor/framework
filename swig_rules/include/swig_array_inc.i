@@ -2,9 +2,6 @@
 // swig_array.i which includes stuff compiled in one spot.
 
 %{
-// Don't want to use threads with ruby
-//#undef _REENTRANT
-
 // Forward declaration
 template<typename P_type> class PythonMemoryBlockReference;
 // This is a very evil kludge. We use one of the function names in

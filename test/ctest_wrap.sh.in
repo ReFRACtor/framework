@@ -3,7 +3,6 @@
 # Expose variables needed for full tests to run correctly
 export MAKE=@MAKE_BIN@
 export HDF5_BIN=@HDF5_BIN@
-export RUBY=@RUBY_BIN@
 export PYTHON=@Python3_EXECUTABLE@
 export srcdir=@PROJECT_SOURCE_DIR@
 export abscodir=@ABSCO_DIR@

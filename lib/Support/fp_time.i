@@ -5,46 +5,6 @@
 %}
 %base_import(generic_object)
 
-//************************************************************
-// Type map to use the Ruby type Time as input and output
-//************************************************************
-
-#ifdef SWIGRUBY
- %typemap(in) FullPhysics::Time {
-  if(rb_obj_is_kind_of($input, rb_const_get(rb_cObject, 
-                                            rb_intern("Time"))) != Qtrue) {
-    rb_raise(rb_eArgError, "Argument must be of type Time"); SWIG_fail;
-  }
-  $1 = FullPhysics::Time::time_unix(NUM2DBL(rb_funcall($input, rb_intern("to_f"), 0)));
- }
-
- %typemap(in) const FullPhysics::Time& (FullPhysics::Time t){
-  if(rb_obj_is_kind_of($input, rb_const_get(rb_cObject, 
-                                            rb_intern("Time"))) != Qtrue) {
-    rb_raise(rb_eArgError, "Argument must be of type Time"); SWIG_fail;
-  }
-  t = FullPhysics::Time::time_unix(NUM2DBL(rb_funcall($input, rb_intern("to_f"), 0)));
-  $1 = &t;
- }
-
- %typemap(out) FullPhysics::Time {
-  $result = rb_funcall(rb_const_get(rb_cObject, rb_intern("Time")), 
-                       rb_intern("at"), 1, 
-                       rb_float_new($1.unix_time()));
- }
-
- %typemap(out) const FullPhysics::Time& {
-  $result = rb_funcall(rb_const_get(rb_cObject, rb_intern("Time")), 
-                       rb_intern("at"), 1, 
-                       rb_float_new($1->unix_time()));
- }
-
- %typemap(typecheck,precedence=SWIG_TYPECHECK_INTEGER) FullPhysics::Time, const FullPhysics::Time& {
-  $1 = (rb_obj_is_kind_of($input, rb_const_get(rb_cObject, 
-                                               rb_intern("Time"))) == Qtrue);
- }
-#endif
-
 // Don't think we actually want to use the Python typemap here, so
 // we'll suppress this for now. Leave code here in case we change our
 // mind.
@@ -214,22 +174,6 @@ public:
   std::string print_to_string() const;
   std::string print_parent() const;
   %pickle_serialization();
-#ifdef SWIGRUBY
-  %extend {
-// Ruby prefers defining this over defining operator<.
-     int compare(const Time& T2) {
-        if(*$self < T2)
-         return -1;
-        if(T2 < *$self)
-         return 1;
-        return 0;
-     }
-// Friendlier names for adding and subtracting
-     Time plus(double T) { return *$self + T; }
-     Time minus(double T) { return *$self - T; }
-     double minus(const Time& T2) { return *$self - T2; }
-  }
-#endif
 #ifdef SWIGPYTHON
   %extend {
      int __cmp__(const Time& T2) {

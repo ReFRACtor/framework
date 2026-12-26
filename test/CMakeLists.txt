@@ -8,7 +8,6 @@ endif()
 
 # Find some binaries needed by the tests, create a wrapper using these paths
 find_program(MAKE_BIN make)
-find_program(RUBY_BIN ruby)
 find_program(H5LS_BIN h5ls)
 get_filename_component(HDF5_BIN ${H5LS_BIN} DIRECTORY)
 
