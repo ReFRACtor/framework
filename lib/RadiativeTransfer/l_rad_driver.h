@@ -33,6 +33,8 @@ public:
              const PsMode ps_mode = DETECT);
 
   ~LRadDriver() override;
+  LRadDriver(const LRadDriver&) = delete;
+  LRadDriver& operator=(const LRadDriver&) = delete;
 
   int surface_type() const { return surface_type_; }
   void surface_type(int s);
@@ -158,7 +160,7 @@ private:
   /// This points to Fortran 90 structure. We have a copy up here in
   /// C++ because we maintain the lifetime of this object here.
   mutable void* l_rad_struct = nullptr;
-  LRadDriver() : need_jacobians_i(0) {}
+  LRadDriver() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

@@ -163,22 +163,22 @@ BOOST_AUTO_TEST_CASE(auto_derivative_constant_first_point)
   // others, wherever it is
   using AD = AutoDerivative<double>;
   std::vector<AD> x, y;
-  x.push_back(AD(1.0));
-  x.push_back(AD(2.0, 0, 2));
-  x.push_back(AD(3.0, 1, 2));
-  y.push_back(AD(10.0));
-  y.push_back(AD(20.0, 0, 2));
-  y.push_back(AD(30.0));
+  x.emplace_back(1.0);
+  x.emplace_back(2.0, 0, 2);
+  x.emplace_back(3.0, 1, 2);
+  y.emplace_back(10.0);
+  y.emplace_back(20.0, 0, 2);
+  y.emplace_back(30.0);
   LinearInterpolate<AD, AD> li(x.begin(), x.end(), y.begin());
   AD r = li(AD(1.5));
   BOOST_CHECK_CLOSE(r.value(), 15.0, 1e-10);
   BOOST_CHECK_EQUAL(r.number_variable(), 2);
   // Two points with different numbers of variables still can't mix
   std::vector<AD> x2, y2;
-  x2.push_back(AD(1.0, 0, 2));
-  x2.push_back(AD(2.0, 0, 3));
-  y2.push_back(AD(1.0));
-  y2.push_back(AD(2.0));
+  x2.emplace_back(1.0, 0, 2);
+  x2.emplace_back(2.0, 0, 3);
+  y2.emplace_back(1.0);
+  y2.emplace_back(2.0);
   CHECK_THROW_EXCEPTION_CONTAINS(
       (LinearInterpolate<AD, AD>(x2.begin(), x2.end(), y2.begin())),
       "All X and Y need to have the same number of variables");
@@ -199,8 +199,8 @@ BOOST_AUTO_TEST_CASE(out_of_range_message)
   using AD = AutoDerivative<double>;
   std::vector<AD> xa, ya;
   for(int i = 1; i <= 3; ++i) {
-    xa.push_back(AD(i));
-    ya.push_back(AD(i));
+    xa.emplace_back(i);
+    ya.emplace_back(i);
   }
   LinearInterpolate<AD, AD> i2(xa.begin(), xa.end(), ya.begin(),
                                LinearInterpolate<AD, AD>::OUT_OF_RANGE_ERROR);
@@ -233,8 +233,8 @@ BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
   // One point: x and y have the same number of variables
   {
     std::vector<AD> x, y;
-    x.push_back(AD(1.0, 0, 2));
-    y.push_back(AD(1.0, 0, 3));
+    x.emplace_back(1.0, 0, 2);
+    y.emplace_back(1.0, 0, 3);
     CHECK_THROW_EXCEPTION_CONTAINS(
         LI(x.begin(), x.end(), y.begin()),
         "x0 and y0 need  to have the same number of variables");
@@ -242,30 +242,30 @@ BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
   // Several points: all of them have the most variables of any
   {
     std::vector<AD> x, y;
-    x.push_back(AD(1.0));
-    x.push_back(AD(2.0));
-    y.push_back(AD(1.0, 0, 2));
-    y.push_back(AD(2.0, 0, 3));
+    x.emplace_back(1.0);
+    x.emplace_back(2.0);
+    y.emplace_back(1.0, 0, 2);
+    y.emplace_back(2.0, 0, 3);
     CHECK_THROW_EXCEPTION_CONTAINS(
         LI(x.begin(), x.end(), y.begin()),
         "All X and Y need to have the same number of variables");
   }
   {
     std::vector<AD> x, y;
-    x.push_back(AD(1.0, 0, 3));
-    x.push_back(AD(2.0, 0, 2));
-    y.push_back(AD(1.0));
-    y.push_back(AD(2.0));
+    x.emplace_back(1.0, 0, 3);
+    x.emplace_back(2.0, 0, 2);
+    y.emplace_back(1.0);
+    y.emplace_back(2.0);
     CHECK_THROW_EXCEPTION_CONTAINS(
         LI(x.begin(), x.end(), y.begin()),
         "All X and Y need to have the same number of variables");
   }
   {
     std::vector<AD> x, y;
-    x.push_back(AD(1.0));
-    x.push_back(AD(2.0));
-    y.push_back(AD(1.0, 0, 3));
-    y.push_back(AD(2.0, 0, 2));
+    x.emplace_back(1.0);
+    x.emplace_back(2.0);
+    y.emplace_back(1.0, 0, 3);
+    y.emplace_back(2.0, 0, 2);
     CHECK_THROW_EXCEPTION_CONTAINS(
         LI(x.begin(), x.end(), y.begin()),
         "All X and Y need to have the same number of variables");
@@ -273,10 +273,10 @@ BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
   // Sorted x
   {
     std::vector<AD> x, y;
-    x.push_back(AD(2.0));
-    x.push_back(AD(1.0));
-    y.push_back(AD(1.0));
-    y.push_back(AD(2.0));
+    x.emplace_back(2.0);
+    x.emplace_back(1.0);
+    y.emplace_back(1.0);
+    y.emplace_back(2.0);
     CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()),
                                    "X needs to be sorted");
   }
@@ -286,10 +286,10 @@ BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
   CHECK_THROW_EXCEPTION_CONTAINS(
       empty(AD(1.0)), "Can not interpolate since interpolation map is empty.");
   std::vector<AD> x, y;
-  x.push_back(AD(1.0));
-  x.push_back(AD(2.0));
-  y.push_back(AD(1.0));
-  y.push_back(AD(2.0));
+  x.emplace_back(1.0);
+  x.emplace_back(2.0);
+  y.emplace_back(1.0);
+  y.emplace_back(2.0);
   LI li(x.begin(), x.end(), y.begin(), static_cast<LI::BehaviorOutOfRange>(99));
   CHECK_THROW_EXCEPTION_CONTAINS(li(AD(3.0)), "Unknown out_of_range value");
   CHECK_THROW_EXCEPTION_CONTAINS(li(AD(0.0)), "Unknown out_of_range value");

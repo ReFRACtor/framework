@@ -158,13 +158,13 @@ StandardForwardModel::subobject_list() const
   std::vector<boost::shared_ptr<GenericObject>> res;
   for(const auto& i : spec_effect) {
     for(const auto& j : i) {
-      res.push_back(j);
+      res.emplace_back(j);
     }
   }
-  res.push_back(inst);
-  res.push_back(swin);
-  res.push_back(rt);
-  res.push_back(spectrum_sampling_);
-  res.push_back(g);
+  res.emplace_back(inst);
+  res.emplace_back(swin);
+  res.emplace_back(rt);
+  res.emplace_back(spectrum_sampling_);
+  res.emplace_back(g);
   return res;
 }

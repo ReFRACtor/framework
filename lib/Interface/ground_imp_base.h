@@ -21,6 +21,7 @@ public:
   }
   void print(std::ostream& Os) const override { Os << "GroundImpBase"; }
   GroundImpBase(const GroundImpBase& V) = default;
+  GroundImpBase& operator=(const GroundImpBase&) = delete;
 protected:
   //-----------------------------------------------------------------------
   /// Default constructor, derived class should call init if they use this

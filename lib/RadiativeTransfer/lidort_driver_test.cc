@@ -815,8 +815,7 @@ int multi_view_count()
 
 class MultiViewScene {
 public:
-  explicit MultiViewScene(int Surface_type)
-    : surface_type(Surface_type), nstream(8), nmom(16), nlay(3)
+  explicit MultiViewScene(int Surface_type) : surface_type(Surface_type)
   {
     Array<double, 1> zen0(1);
     zen0 = 35.0;
@@ -916,7 +915,7 @@ public:
     }
   }
 
-  int surface_type, nstream, nmom, nlay;
+  int surface_type, nstream{8}, nmom{16}, nlay{3};
   boost::shared_ptr<LidortRtDriver> driver;
   Array<double, 1> heights, sza, zen, azm;
   ArrayAd<double, 1> od, ssa, surface;

@@ -107,7 +107,7 @@ inline double check_derivative(const ScalarAdFunction& F,
   std::vector<AutoDerivative<double>> xad;
   xad.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
-    xad.push_back(AutoDerivative<double>(X[static_cast<std::size_t>(i)], i, n));
+    xad.emplace_back(X[static_cast<std::size_t>(i)], i, n);
   AutoDerivative<double> f = F(xad);
   BOOST_REQUIRE_MESSAGE(f.number_variable() == n || f.number_variable() == 0,
                         Msg << ": gradient has wrong number of variables "
@@ -115,7 +115,7 @@ inline double check_derivative(const ScalarAdFunction& F,
   std::vector<AutoDerivative<double>> xconst;
   xconst.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
-    xconst.push_back(AutoDerivative<double>(X[static_cast<std::size_t>(i)]));
+    xconst.emplace_back(X[static_cast<std::size_t>(i)]);
   double fv = F(xconst).value();
   BOOST_CHECK_MESSAGE(std::abs(f.value() - fv) <= 1e-12 * (1 + std::abs(fv)),
                       Msg << ": value with derivative " << f.value()
@@ -352,8 +352,11 @@ check_state_vector_jacobian(StateVector& Sv, const blitz::Array<double, 1>& X,
   check_state_vector_jacobian(
       Sv, X, Step,
       std::vector<StateVectorJacobianCheck>{
-          {Msg, F, Rel_tol, Abs_tol,
-           std::function<blitz::Array<double, 1>()>()}});
+          {.name = Msg,
+           .f = F,
+           .rel_tol = Rel_tol,
+           .abs_tol = Abs_tol,
+           .value = std::function<blitz::Array<double, 1>()>()}});
 }
 
 //-----------------------------------------------------------------------

@@ -28,7 +28,7 @@ void LogTiming::notify_update(const ConnorSolver& Solver)
 /// Constructor.
 //-----------------------------------------------------------------------
 
-LogTiming::LogTiming() : number_divergent(-1), number_iteration(-1)
+LogTiming::LogTiming()
 {
   const int host_name_max = 1000;
   char hostnamebuf[host_name_max];

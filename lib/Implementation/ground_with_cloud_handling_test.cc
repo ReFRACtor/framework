@@ -19,9 +19,9 @@ BOOST_AUTO_TEST_CASE(basic)
   ref_pointv(2) = 1000;
   ArrayWithUnit<double, 1> ref_point(ref_pointv, "nm");
   std::vector<std::string> desc_band_name;
-  desc_band_name.push_back("dummy");
-  desc_band_name.push_back("dummy");
-  desc_band_name.push_back("dummy");
+  desc_band_name.emplace_back("dummy");
+  desc_band_name.emplace_back("dummy");
+  desc_band_name.emplace_back("dummy");
   auto ground_cloud = boost::make_shared<GroundLambertian>(
       spec_coeff, ref_point, desc_band_name);
   GroundWithCloudHandling g(coxmunk, ground_cloud);
@@ -50,9 +50,9 @@ BOOST_AUTO_TEST_CASE(serialization)
   ref_pointv(2) = 1000;
   ArrayWithUnit<double, 1> ref_point(ref_pointv, "nm");
   std::vector<std::string> desc_band_name;
-  desc_band_name.push_back("dummy");
-  desc_band_name.push_back("dummy");
-  desc_band_name.push_back("dummy");
+  desc_band_name.emplace_back("dummy");
+  desc_band_name.emplace_back("dummy");
+  desc_band_name.emplace_back("dummy");
   auto ground_cloud = boost::make_shared<GroundLambertian>(
       spec_coeff, ref_point, desc_band_name);
   auto g = boost::make_shared<GroundWithCloudHandling>(coxmunk, ground_cloud);

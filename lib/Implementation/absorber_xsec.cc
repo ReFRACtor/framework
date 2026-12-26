@@ -95,8 +95,7 @@ void AbsorberXSecCache::cache_height_delta(
       height_units = h_lay_top.units;
     }
 
-    height_delta_layer.push_back(
-        ArrayAdWithUnit<double, 1>(height_delta_sensor, height_units));
+    height_delta_layer.emplace_back(height_delta_sensor, height_units);
   }
 }
 

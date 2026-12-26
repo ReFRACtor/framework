@@ -10,7 +10,7 @@ using namespace FullPhysics;
 /// have in the integration.
 //-----------------------------------------------------------------------
 
-GslIntegrate::GslIntegrate(int Max_intervals) : max_ninterval(1000)
+GslIntegrate::GslIntegrate(int Max_intervals)
 {
   w = gsl_integration_workspace_alloc(static_cast<std::size_t>(Max_intervals));
 }

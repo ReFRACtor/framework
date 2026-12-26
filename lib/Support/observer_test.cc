@@ -15,7 +15,7 @@ using namespace blitz;
 
 class ObservableTest : public Observable<ObservableTest> {
 public:
-  ObservableTest() : v_(0) {}
+  ObservableTest() = default;
   ~ObservableTest() override = default;
   int v() const { return v_; }
   void v(int newv)
@@ -32,7 +32,7 @@ public:
     remove_observer_do(Obs, *this);
   }
 private:
-  int v_;
+  int v_{0};
 };
 
 class CacheInvalidatedObserverTest : public CacheInvalidatedObserver {
@@ -44,46 +44,43 @@ public:
 
 class ObserverTest : public Observer<ObservableTest> {
 public:
-  ObserverTest() : myv_(-1) {}
+  ObserverTest() = default;
   ~ObserverTest() override = default;
   int myv() { return myv_; }
   void notify_update(const ObservableTest& T) override { myv_ = T.v(); }
 private:
-  int myv_;
+  int myv_{-1};
 };
 
 // Removes itself from the observable it is told about.
 class SelfRemovingObserverTest : public Observer<ObservableTest> {
 public:
-  SelfRemovingObserverTest() : n(0) {}
+  SelfRemovingObserverTest() = default;
   void notify_update(const ObservableTest& T) override
   {
     ++n;
     const_cast<ObservableTest&>(T).remove_observer(*this);
   }
-  int n;
+  int n{0};
 };
 
 class SelfRemovingCacheObserverTest : public CacheInvalidatedObserver {
 public:
-  explicit SelfRemovingCacheObserverTest(ObservableTest& T) : t(T), n(0) {}
+  explicit SelfRemovingCacheObserverTest(ObservableTest& T) : t(T) {}
   void invalidate_cache() override
   {
     ++n;
     t.remove_cache_invalidated_observer(*this);
   }
   ObservableTest& t;
-  int n;
+  int n{0};
 };
 
 // Refuses to be added (notify_add throws), as a SubStateVectorObserver
 // already attached to another state vector does.
 class RefusingObserverTest : public Observer<ObservableTest> {
 public:
-  explicit RefusingObserverTest(bool With_object)
-    : with_object(With_object), n(0)
-  {
-  }
+  explicit RefusingObserverTest(bool With_object) : with_object(With_object) {}
   void notify_add([[maybe_unused]] ObservableTest& T) override
   {
     if(with_object)
@@ -96,7 +93,7 @@ public:
   }
   void notify_update([[maybe_unused]] const ObservableTest& T) override { ++n; }
   bool with_object;
-  int n;
+  int n{0};
 };
 
 // An Observable whose add_observer uses add_observer_do without the
@@ -116,13 +113,13 @@ public:
 
 class RefusingNoObjectObserverTest : public Observer<ObservableNoObjectTest> {
 public:
-  RefusingNoObjectObserverTest() : n(0) {}
+  RefusingNoObjectObserverTest() = default;
   void notify_add() override { throw Exception("refused"); }
   void notify_update([[maybe_unused]] const ObservableNoObjectTest& T) override
   {
     ++n;
   }
-  int n;
+  int n{0};
 };
 
 // Origin: F0 step 9, bug 188: copying an observer copied its this_obj, so

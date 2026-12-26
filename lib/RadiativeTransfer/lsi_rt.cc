@@ -166,7 +166,7 @@ LsiRt::LsiRt(const boost::shared_ptr<RadiativeTransferSingleWn>& Low_stream_rt,
     Array<double, 1> d = Config_file.read_field<double, 1>(
         Lsi_group + "/optical_depth_boundary_" +
         boost::lexical_cast<std::string>(i + 1));
-    optical_depth_boundary.push_back(std::vector<double>(d.begin(), d.end()));
+    optical_depth_boundary.emplace_back(d.begin(), d.end());
     main_gas.push_back(mg(i));
   }
 }
@@ -407,12 +407,12 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
   std::vector<BinMap<AutoDerivative<double>>> log_opd_sum;
   std::vector<BinMap<ArrayAd<double, 2>>> atm_sum;
   for(int i = 0; i < 2; ++i) {
-    cnt.push_back(BinMap<int>(odb.begin(), odb.end(), 0));
-    log_opd_sum.push_back(BinMap<AutoDerivative<double>>(
-        odb.begin(), odb.end(), AutoDerivative<double>(0.0)));
-    atm_sum.push_back(BinMap<ArrayAd<double, 2>>(
+    cnt.emplace_back(odb.begin(), odb.end(), 0);
+    log_opd_sum.emplace_back(odb.begin(), odb.end(),
+                             AutoDerivative<double>(0.0));
+    atm_sum.emplace_back(
         odb.begin(), odb.end(),
-        boost::bind(&ArrayAd<double, 2>::copy, &init_atm_sum_value)));
+        boost::bind(&ArrayAd<double, 2>::copy, &init_atm_sum_value));
   }
 
   gas_opd.resize(wn.rows(), num_sv_var);
@@ -552,11 +552,11 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
     }
     // Now use corrections values to create Linear and Log-linear
     // interpolaters.
-    linear_interp.push_back(linear_interp_type(
-        gas_opd_avg.begin(), gas_opd_avg.end(), err_est.begin(),
-        linear_interp_type::OUT_OF_RANGE_CLIP));
-    log_linear_interp.push_back(log_linear_interp_type(
-        gas_opd_avg.begin(), gas_opd_avg.end(), err_est.begin(),
-        linear_interp_type::OUT_OF_RANGE_CLIP));
+    linear_interp.emplace_back(gas_opd_avg.begin(), gas_opd_avg.end(),
+                               err_est.begin(),
+                               linear_interp_type::OUT_OF_RANGE_CLIP);
+    log_linear_interp.emplace_back(gas_opd_avg.begin(), gas_opd_avg.end(),
+                                   err_est.begin(),
+                                   linear_interp_type::OUT_OF_RANGE_CLIP);
   }
 }

@@ -26,8 +26,8 @@ BOOST_AUTO_TEST_CASE(sv_name)
   TestSub t;
   BOOST_CHECK(t.sv_name().empty());
   std::vector<std::string> n;
-  n.push_back("first");
-  n.push_back("");
+  n.emplace_back("first");
+  n.emplace_back("");
   t.sv_name(n);
   BOOST_CHECK_EQUAL(t.sv_name().size(), 2u);
   BOOST_CHECK_EQUAL(t.sv_name()[0], "first");

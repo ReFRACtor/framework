@@ -177,13 +177,13 @@ void AltitudeHydrostatic::altitude_calc(
   std::vector<AutoDerivative<double>> altlist;
   for(int i = 0; i < pg.rows(); ++i) {
     plevlist.push_back(pg(i));
-    altlist.push_back(altv(i));
+    altlist.emplace_back(altv(i));
   }
   std::vector<AutoDerivative<double>> playlist;
   std::vector<AutoDerivative<double>> glist;
   for(int i = 0; i < psublayer.rows(); ++i) {
-    playlist.push_back(psublayer(i));
-    glist.push_back(gravv(i));
+    playlist.emplace_back(psublayer(i));
+    glist.emplace_back(gravv(i));
   }
   cache->alt = boost::make_shared<AltitudeHydrostaticCache::lin_type>(
       plevlist.begin(), plevlist.end(), altlist.begin());

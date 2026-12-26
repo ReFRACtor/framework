@@ -52,6 +52,8 @@ public:
   // NOLINTNEXTLINE(google-explicit-constructor)
   GslMatrix(blitz::Array<double, 2>& M) : gsl_matrix_(nullptr) { reset(M); }
   ~GslMatrix();
+  GslMatrix(const GslMatrix&) = delete;
+  GslMatrix& operator=(const GslMatrix&) = delete;
   void reset(gsl_matrix* M, bool Owned = true);
   void reset(blitz::Array<double, 2>& M);
 
@@ -132,6 +134,8 @@ public:
   // NOLINTNEXTLINE(google-explicit-constructor)
   GslVector(blitz::Array<double, 1>& M) : gsl_vector_(nullptr) { reset(M); }
   ~GslVector();
+  GslVector(const GslVector&) = delete;
+  GslVector& operator=(const GslVector&) = delete;
   void reset(gsl_vector* M, bool Owned = true);
   void reset(blitz::Array<double, 1>& M);
 

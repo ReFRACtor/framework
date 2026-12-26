@@ -26,8 +26,8 @@ public:
     // Spectral windows for better refraction calculation
     // 6166 cm^-1 to 6286 cm^-1
     std::vector<DoubleWithUnit> lower_bound, upper_bound;
-    lower_bound.push_back(DoubleWithUnit(6166, units::inv_cm));
-    upper_bound.push_back(DoubleWithUnit(6286, units::inv_cm));
+    lower_bound.emplace_back(6166, units::inv_cm);
+    upper_bound.emplace_back(6286, units::inv_cm);
 
     SpectralBound sb(lower_bound, upper_bound);
 
@@ -182,8 +182,8 @@ BOOST_AUTO_TEST_CASE(create_and_accessors)
 {
   // The A band, where the reduced and the full ABSCO tables agree
   std::vector<DoubleWithUnit> lower_bound, upper_bound;
-  lower_bound.push_back(DoubleWithUnit(13141, units::inv_cm));
-  upper_bound.push_back(DoubleWithUnit(13148, units::inv_cm));
+  lower_bound.emplace_back(13141, units::inv_cm);
+  upper_bound.emplace_back(13148, units::inv_cm);
   SpectralBound sb(lower_bound, upper_bound);
   Array<double, 1> sza(1);
   sza = 45.0;

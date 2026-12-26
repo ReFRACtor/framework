@@ -37,6 +37,8 @@ public:
     feenableexcept(initial_trap);
 #endif
   }
+  FeDisableException(const FeDisableException&) = delete;
+  FeDisableException& operator=(const FeDisableException&) = delete;
 private:
   fexcept_t initial_flag{};
   int initial_trap;

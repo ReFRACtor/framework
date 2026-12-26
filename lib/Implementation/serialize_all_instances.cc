@@ -218,32 +218,32 @@ ObjList children(const boost::shared_ptr<GenericObject>& P)
   add_subobjects<IlsInstrument>(P, res);
   if(auto i = boost::dynamic_pointer_cast<IlsInstrument>(P))
     for(int j = 0; j < i->number_spectrometer(); ++j)
-      res.push_back(i->ils(j));
+      res.emplace_back(i->ils(j));
   if(auto i = boost::dynamic_pointer_cast<IlsImpBase>(P))
-    res.push_back(i->sample_grid());
+    res.emplace_back(i->sample_grid());
   if(auto i = boost::dynamic_pointer_cast<IlsGrating>(P))
-    res.push_back(i->ils_function());
+    res.emplace_back(i->ils_function());
   if(auto i = boost::dynamic_pointer_cast<AerosolOptical>(P))
     for(int j = 0; j < i->number_particle(); ++j) {
-      res.push_back(i->aerosol_extinction(j));
-      res.push_back(i->aerosol_property(j));
+      res.emplace_back(i->aerosol_extinction(j));
+      res.emplace_back(i->aerosol_property(j));
     }
   if(auto i = boost::dynamic_pointer_cast<GroundCoxmunkPlusLambertian>(P)) {
-    res.push_back(i->coxmunk());
-    res.push_back(i->lambertian());
+    res.emplace_back(i->coxmunk());
+    res.emplace_back(i->lambertian());
   }
   if(auto i = boost::dynamic_pointer_cast<GroundWithCloudHandling>(P)) {
-    res.push_back(i->ground_clear());
-    res.push_back(i->ground_cloud());
+    res.emplace_back(i->ground_clear());
+    res.emplace_back(i->ground_cloud());
   }
   if(auto i = boost::dynamic_pointer_cast<PressureWithCloudHandling>(P))
-    res.push_back(i->pressure_clear());
+    res.emplace_back(i->pressure_clear());
   if(auto i = boost::dynamic_pointer_cast<Absorber>(P))
     for(int j = 0; j < i->number_species(); ++j)
-      res.push_back(i->absorber_vmr(i->gas_name(j)));
+      res.emplace_back(i->absorber_vmr(i->gas_name(j)));
   if(auto i = boost::dynamic_pointer_cast<AbsorberXSec>(P))
     for(int j = 0; j < i->number_species(); ++j)
-      res.push_back(i->xsec_table(i->gas_name(j)));
+      res.emplace_back(i->xsec_table(i->gas_name(j)));
   add_state_mapping<AbsorberVmr>(P, res);
   add_state_mapping<AerosolExtinction>(P, res);
   add_state_mapping<AerosolProperty>(P, res);

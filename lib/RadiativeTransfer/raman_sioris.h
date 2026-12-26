@@ -112,8 +112,8 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    res.push_back(atmosphere_);
-    res.push_back(solar_model_);
+    res.emplace_back(atmosphere_);
+    res.emplace_back(solar_model_);
     return res;
   }
 

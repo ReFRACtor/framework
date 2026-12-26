@@ -10,11 +10,11 @@
 namespace FullPhysics {
 template<class T> class CountObserver : public Observer<T> {
 public:
-  CountObserver() : n_add(0), n_remove(0), n_update(0) {}
+  CountObserver() = default;
   void notify_update(const T&) override { ++n_update; }
   void notify_add(T&) override { ++n_add; }
   void notify_remove(T&) override { ++n_remove; }
-  int n_add, n_remove, n_update;
+  int n_add{0}, n_remove{0}, n_update{0};
 };
 
 /// Add and remove an observer through the add_observer and

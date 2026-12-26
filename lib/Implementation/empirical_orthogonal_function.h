@@ -48,9 +48,9 @@ public:
                               int Sounding_number = 0,
                               bool Eof_depend_on_sounding_number = false)
     : band_name(Band_name), hdf_group(Hdf_group), order_(Order),
-      sounding_number_(Sounding_number), spec_index_(0),
+      sounding_number_(Sounding_number),
       eof_depend_on_sounding_number_(Eof_depend_on_sounding_number),
-      eof_scale_uncertainty_(false), scale_to_stddev_(-1), eof_(Eof_waveform)
+      scale_to_stddev_(-1), eof_(Eof_waveform)
   {
     init(Coeff);
   }

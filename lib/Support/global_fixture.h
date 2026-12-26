@@ -28,6 +28,8 @@ class GlobalFixture {
 public:
   GlobalFixture();
   virtual ~GlobalFixture();
+  GlobalFixture(const GlobalFixture&) = delete;
+  GlobalFixture& operator=(const GlobalFixture&) = delete;
   std::string input_dir() const;
   std::string test_data_dir() const;
   std::string absco_data_dir() const;

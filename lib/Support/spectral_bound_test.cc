@@ -8,12 +8,12 @@ BOOST_FIXTURE_TEST_SUITE(spectral_bound, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
 {
   std::vector<DoubleWithUnit> lbound, ubound;
-  lbound.push_back(DoubleWithUnit(0.755, "micron"));
-  ubound.push_back(DoubleWithUnit(0.785, "micron"));
-  lbound.push_back(DoubleWithUnit(1.58, "micron"));
-  ubound.push_back(DoubleWithUnit(1.65, "micron"));
-  lbound.push_back(DoubleWithUnit(2.03, "micron"));
-  ubound.push_back(DoubleWithUnit(2.09, "micron"));
+  lbound.emplace_back(0.755, "micron");
+  ubound.emplace_back(0.785, "micron");
+  lbound.emplace_back(1.58, "micron");
+  ubound.emplace_back(1.65, "micron");
+  lbound.emplace_back(2.03, "micron");
+  ubound.emplace_back(2.09, "micron");
   SpectralBound sb(lbound, ubound);
   BOOST_CHECK_EQUAL(sb.number_spectrometer(), 3);
   for(int i = 0; i < 3; ++i) {
@@ -28,14 +28,14 @@ BOOST_AUTO_TEST_CASE(basic_test)
 BOOST_AUTO_TEST_CASE(argument_checks)
 {
   std::vector<DoubleWithUnit> lbound, ubound;
-  lbound.push_back(DoubleWithUnit(0.755, "micron"));
-  lbound.push_back(DoubleWithUnit(1.58, "micron"));
-  ubound.push_back(DoubleWithUnit(0.785, "micron"));
+  lbound.emplace_back(0.755, "micron");
+  lbound.emplace_back(1.58, "micron");
+  ubound.emplace_back(0.785, "micron");
   CHECK_THROW_EXCEPTION_CONTAINS(
       SpectralBound(lbound, ubound),
       "Lower bound and upper bound need to be the same size");
   // The upper bound is converted to the units of the lower
-  ubound.push_back(DoubleWithUnit(1.0, "micron"));
+  ubound.emplace_back(1.0, "micron");
   CHECK_THROW_EXCEPTION_CONTAINS(
       SpectralBound(lbound, ubound),
       "Lower bound needs to be less than upper bound");

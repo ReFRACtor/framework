@@ -33,8 +33,8 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    res.push_back(real_fm);
-    res.push_back(statev);
+    res.emplace_back(real_fm);
+    res.emplace_back(statev);
     return res;
   }
 private:

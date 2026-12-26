@@ -410,7 +410,8 @@ BOOST_AUTO_TEST_CASE(eigensolver_variants)
         Array<double, 1> aodmean(nagg2);
         Array<double, 2> eofs(num_eofs, nl2pa, ColumnMajorArray<2>());
         double albmean;
-        GuardedFlag f = {0xAA, true, {0xBB, 0xBB, 0xBB}};
+        GuardedFlag f = {
+            .before = 0xAA, .fail = true, .after = {0xBB, 0xBB, 0xBB}};
         pca_eigensolver_aer_alb(
             &num_eofs, &npts, &nlay, &nl2pa, &nagg2, &num_eofs, &npts, &nlay,
             &nl2pa, &nagg2, od.dataFirst(), ssa.dataFirst(), aod2c.dataFirst(),
@@ -433,7 +434,8 @@ BOOST_AUTO_TEST_CASE(eigensolver_variants)
         Array<double, 1> aodmean(nagg2);
         Array<double, 2> eofs(num_eofs, nl2pa, ColumnMajorArray<2>());
         double albmean, qbbmean;
-        GuardedFlag f = {0xAA, true, {0xBB, 0xBB, 0xBB}};
+        GuardedFlag f = {
+            .before = 0xAA, .fail = true, .after = {0xBB, 0xBB, 0xBB}};
         pca_eigensolver_aer_alb_qbb(
             &num_eofs, &npts, &nlay, &nl2pa, &nagg2, &num_eofs, &npts, &nlay,
             &nl2pa, &nagg2, od.dataFirst(), ssa.dataFirst(), aod2c.dataFirst(),

@@ -53,8 +53,7 @@ double li_sparse(double sza, double vza, double phi, double hb = 2.0,
       hb * sqrt(d * d + pow(tp * tv * sin(phi), 2)) / (1.0 / cp + 1.0 / cv);
   cost = std::min(1.0, std::max(-1.0, cost));
   double t = acos(cost);
-  double o =
-      (std::numbers::inv_pi) * (t - sin(t) * cost) * (1.0 / cp + 1.0 / cv);
+  double o = std::numbers::inv_pi * (t - sin(t) * cost) * (1.0 / cp + 1.0 / cv);
   return o - (1.0 / cp + 1.0 / cv) + 0.5 * (1.0 + cxi) / (cp * cv);
 }
 
@@ -234,14 +233,15 @@ BOOST_AUTO_TEST_CASE(kernel_values)
     double sza, vza, azm;
     bool near_hot_spot;
   };
-  const Geom geoms[] = {{30, 20, 40, false},
-                        {30, 20, 170, false},
-                        {30, 30, 180, true} /* hot spot */,
-                        {60, 45, 100, false},
-                        {10, 0.5, 0, false},
-                        {50, 65, 300, false},
-                        {70, 70, 20, true},
-                        {30, 30, 170, true}};
+  const Geom geoms[] = {
+      {.sza = 30, .vza = 20, .azm = 40, .near_hot_spot = false},
+      {.sza = 30, .vza = 20, .azm = 170, .near_hot_spot = false},
+      {.sza = 30, .vza = 30, .azm = 180, .near_hot_spot = true} /* hot spot */,
+      {.sza = 60, .vza = 45, .azm = 100, .near_hot_spot = false},
+      {.sza = 10, .vza = 0.5, .azm = 0, .near_hot_spot = false},
+      {.sza = 50, .vza = 65, .azm = 300, .near_hot_spot = false},
+      {.sza = 70, .vza = 70, .azm = 20, .near_hot_spot = true},
+      {.sza = 30, .vza = 30, .azm = 170, .near_hot_spot = true}};
   for(const Geom& g : geoms) {
     BOOST_TEST_CONTEXT("sza=" << g.sza << " vza=" << g.vza << " azm=" << g.azm)
     {
@@ -285,20 +285,32 @@ BOOST_AUTO_TEST_CASE(scaled_kernel_values)
   struct Geom {
     double sza, vza, azm, tol_vol, tol_geo;
   };
-  const Geom geoms[] = {{30, 20, 40, 5e-3, 5e-3},
-                        {30, 20, 170, 5e-3, 5e-3},
-                        {60, 45, 100, 5e-3, 5e-3},
-                        {10, 0.5, 0, 5e-3, 5e-3},
-                        {58.5, 45, 100, 5e-3, 5e-3},
-                        {58.5, 70, 45, 5e-3, 5e-2},
-                        {50, 65, 300, 5e-3, 5e-2},
-                        {75, 40, 120, 5e-3, 5e-2},
-                        {40, 72, 200, 5e-3, 5e-2},
-                        {58.5, 60, 222, 0.1,
-                         0.1}, // large angles and close to the principal plane
-                        {30, 30, 170, 0.1, 0.1}, // 10 degrees from the hot spot
-                        {30, 30, 180, 0.6, 0.1}, // the hot spot
-                        {70, 70, 20, 0.5, 0.2}};
+  const Geom geoms[] = {
+      {.sza = 30, .vza = 20, .azm = 40, .tol_vol = 5e-3, .tol_geo = 5e-3},
+      {.sza = 30, .vza = 20, .azm = 170, .tol_vol = 5e-3, .tol_geo = 5e-3},
+      {.sza = 60, .vza = 45, .azm = 100, .tol_vol = 5e-3, .tol_geo = 5e-3},
+      {.sza = 10, .vza = 0.5, .azm = 0, .tol_vol = 5e-3, .tol_geo = 5e-3},
+      {.sza = 58.5, .vza = 45, .azm = 100, .tol_vol = 5e-3, .tol_geo = 5e-3},
+      {.sza = 58.5, .vza = 70, .azm = 45, .tol_vol = 5e-3, .tol_geo = 5e-2},
+      {.sza = 50, .vza = 65, .azm = 300, .tol_vol = 5e-3, .tol_geo = 5e-2},
+      {.sza = 75, .vza = 40, .azm = 120, .tol_vol = 5e-3, .tol_geo = 5e-2},
+      {.sza = 40, .vza = 72, .azm = 200, .tol_vol = 5e-3, .tol_geo = 5e-2},
+      {.sza = 58.5,
+       .vza = 60,
+       .azm = 222,
+       .tol_vol = 0.1,
+       .tol_geo = 0.1}, // large angles and close to the principal plane
+      {.sza = 30,
+       .vza = 30,
+       .azm = 170,
+       .tol_vol = 0.1,
+       .tol_geo = 0.1}, // 10 degrees from the hot spot
+      {.sza = 30,
+       .vza = 30,
+       .azm = 180,
+       .tol_vol = 0.6,
+       .tol_geo = 0.1}, // the hot spot
+      {.sza = 70, .vza = 70, .azm = 20, .tol_vol = 0.5, .tol_geo = 0.2}};
   for(const Geom& g : geoms) {
     BOOST_TEST_CONTEXT("sza=" << g.sza << " vza=" << g.vza << " azm=" << g.azm)
     {
@@ -357,10 +369,18 @@ BOOST_AUTO_TEST_CASE(scaled_kernel_values_lyapustin_2023)
   struct Geom {
     double sza, vza, azm, tol_vol, tol_geo;
   };
-  const Geom geoms[] = {{30, 20, 40, 5e-3, 5e-3},    {30, 20, 170, 5e-3, 5e-3},
-                        {60, 45, 100, 5e-3, 5e-3},   {10, 0.5, 0, 5e-3, 5e-3},
-                        {58.5, 45, 100, 5e-3, 5e-3}, {30, 30, 170, 0.1, 0.1},
-                        {30, 30, 180, 0.6, 0.1} /* the hot spot */};
+  const Geom geoms[] = {
+      {.sza = 30, .vza = 20, .azm = 40, .tol_vol = 5e-3, .tol_geo = 5e-3},
+      {.sza = 30, .vza = 20, .azm = 170, .tol_vol = 5e-3, .tol_geo = 5e-3},
+      {.sza = 60, .vza = 45, .azm = 100, .tol_vol = 5e-3, .tol_geo = 5e-3},
+      {.sza = 10, .vza = 0.5, .azm = 0, .tol_vol = 5e-3, .tol_geo = 5e-3},
+      {.sza = 58.5, .vza = 45, .azm = 100, .tol_vol = 5e-3, .tol_geo = 5e-3},
+      {.sza = 30, .vza = 30, .azm = 170, .tol_vol = 0.1, .tol_geo = 0.1},
+      {.sza = 30,
+       .vza = 30,
+       .azm = 180,
+       .tol_vol = 0.6,
+       .tol_geo = 0.1} /* the hot spot */};
   for(const Geom& g : geoms) {
     BOOST_TEST_CONTEXT("sza=" << g.sza << " vza=" << g.vza << " azm=" << g.azm)
     {

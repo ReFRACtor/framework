@@ -37,6 +37,8 @@ public:
 
   void print(std::ostream& Os) const override { Os << "GroundPiecewise"; }
   GroundPiecewise(const GroundPiecewise& V) = default;
+  GroundPiecewise& operator=(const GroundPiecewise&) = delete;
+  ~GroundPiecewise() override = default;
 protected:
   ArrayWithUnit<double, 1> spectral_points_;
   GroundPiecewise() = default;

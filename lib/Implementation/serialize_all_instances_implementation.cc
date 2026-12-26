@@ -252,7 +252,7 @@ void check_inst_corr(const InstrumentCorrection& A,
 {
   Spectrum s = sample_spectrum(5);
   SpectralRange ra = s.spectral_range(), rb = s.spectral_range().clone();
-  SpectralDomain sd = s.spectral_domain();
+  const SpectralDomain& sd = s.spectral_domain();
   std::vector<int> pl = {0, 1, 2, 3, 4};
   A.apply_correction(sd, pl, ra);
   B.apply_correction(sd, pl, rb);
@@ -528,7 +528,7 @@ void FullPhysics::add_serialize_instances_implementation(
       [](const Meteorology& A, const Meteorology& B) {
         BOOST_CHECK_MATRIX_CLOSE(A.temperature(), B.temperature());
       })
-      .print_name = "Meteorology";
+      .print_name = "ExampleMetFile";
   add_object<Level1bCache>(
       T, a, "Level1bCache",
       [] {
@@ -577,7 +577,7 @@ void FullPhysics::add_serialize_instances_implementation(
       [] {
         std::vector<boost::shared_ptr<Level1b>> v;
         v.push_back(fixture_object<Level1b>(lamb, "level_1b"));
-        v.push_back(boost::make_shared<Level1bScaleRadiance>(
+        v.emplace_back(boost::make_shared<Level1bScaleRadiance>(
             fixture_object<Level1b>(lamb, "level_1b"), scale3()));
         return boost::make_shared<Level1bAverage>(v);
       },
@@ -741,10 +741,10 @@ void FullPhysics::add_serialize_instances_implementation(
       T, a, "AbsorberXSec",
       [] {
         std::vector<boost::shared_ptr<AbsorberVmr>> vmr;
-        vmr.push_back(boost::make_shared<AbsorberVmrLevel>(
+        vmr.emplace_back(boost::make_shared<AbsorberVmrLevel>(
             fx_press(), profile(1e-6, 1e-8), "O3"));
         std::vector<boost::shared_ptr<XSecTable>> xs;
-        xs.push_back(xsec_table<XSecTableTempDep>(3));
+        xs.emplace_back(xsec_table<XSecTableTempDep>(3));
         return boost::make_shared<AbsorberXSec>(vmr, fx_press(),
                                                 fx_atm()->temperature_ptr(),
                                                 fx_atm()->altitude_ptr(), xs);
@@ -826,9 +826,9 @@ void FullPhysics::add_serialize_instances_implementation(
         Array<double, 1> r(3);
         r = 1.331, 1.332, 1.334;
         std::vector<boost::shared_ptr<GenericObjectWithCloudHandling>> v;
-        v.push_back(
+        v.emplace_back(
             boost::make_shared<PressureWithCloudHandling>(fx_press(), 60000));
-        v.push_back(boost::make_shared<GroundWithCloudHandling>(
+        v.emplace_back(boost::make_shared<GroundWithCloudHandling>(
             boost::make_shared<GroundCoxmunk>(7.0, r), fx_lambertian()));
         return boost::make_shared<ForwardModelWithCloudHandling>(
             fixture_object<ForwardModel>(lamb, "forward_model"),

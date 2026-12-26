@@ -148,7 +148,7 @@ double ErrorAnalysis::noise_level(int band) const
   dr.reserve(static_cast<std::size_t>(rad.data().rows()));
 
   for(int i = 0; i < rad.data().rows(); ++i) {
-    dr.push_back(DataRow(i, rad.data()(i)));
+    dr.emplace_back(i, rad.data()(i));
   }
 
   std::ranges::sort(dr, DataRowCompare()); // Max to min value

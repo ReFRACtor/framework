@@ -106,7 +106,7 @@ REGISTER_LUA_END()
   : absorber(absorberv),
 pressure(pressurev), temperature(temperaturev), aerosol(aerosolv), rh(rhv),
 ground_ptr(groundv), rayleigh(rayleighv), surface_temp(surface_tempv),
-constant(C), alt(altv), sv_jac_size(0), nlay(-1)
+constant(C), alt(altv), nlay(-1)
 {
   initialize();
 }
@@ -128,7 +128,7 @@ AtmosphereStandard::AtmosphereStandard(
     const boost::shared_ptr<Constant>& C)
   : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
     aerosol(aerosolv), rh(rhv), ground_ptr(groundv), rayleigh(rayleighv),
-    constant(C), alt(altv), sv_jac_size(0), nlay(-1)
+    constant(C), alt(altv), nlay(-1)
 {
   initialize();
 }
@@ -149,7 +149,7 @@ AtmosphereStandard::AtmosphereStandard(
     const boost::shared_ptr<Constant>& C)
   : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
     aerosol(aerosolv), rh(rhv), rayleigh(rayleighv), constant(C), alt(altv),
-    sv_jac_size(0), nlay(-1)
+    nlay(-1)
 {
   initialize();
 }
@@ -171,8 +171,7 @@ AtmosphereStandard::AtmosphereStandard(
     const boost::shared_ptr<Constant>& C)
   : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
     rh(rhv), ground_ptr(groundv), rayleigh(rayleighv),
-    surface_temp(surface_tempv), constant(C), alt(altv), sv_jac_size(0),
-    nlay(-1)
+    surface_temp(surface_tempv), constant(C), alt(altv), nlay(-1)
 {
   initialize();
 }
@@ -193,7 +192,7 @@ AtmosphereStandard::AtmosphereStandard(
     const boost::shared_ptr<Constant>& C)
   : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
     rh(rhv), ground_ptr(groundv), rayleigh(rayleighv), constant(C), alt(altv),
-    sv_jac_size(0), nlay(-1)
+    nlay(-1)
 {
   initialize();
 }
@@ -212,8 +211,7 @@ AtmosphereStandard::AtmosphereStandard(
     const std::vector<boost::shared_ptr<Altitude>>& altv,
     const boost::shared_ptr<Constant>& C)
   : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
-    rh(rhv), rayleigh(rayleighv), constant(C), alt(altv), sv_jac_size(0),
-    nlay(-1)
+    rh(rhv), rayleigh(rayleighv), constant(C), alt(altv), nlay(-1)
 {
   initialize();
 }

@@ -225,15 +225,15 @@ BOOST_AUTO_TEST_CASE(empty_spectral_bounds)
   disp_var = i1 + 1;
 
   disp_coeff = 0.757691, 1.74757e-05;
-  spec_disp.push_back(boost::shared_ptr<DispersionPolynomial>(
+  spec_disp.emplace_back(boost::shared_ptr<DispersionPolynomial>(
       new DispersionPolynomial(disp_coeff, units::micron, disp_var, "ABO2")));
 
   disp_coeff = 1.59071, 3.62647e-05;
-  spec_disp.push_back(boost::shared_ptr<DispersionPolynomial>(
+  spec_disp.emplace_back(boost::shared_ptr<DispersionPolynomial>(
       new DispersionPolynomial(disp_coeff, units::micron, disp_var, "WCO2")));
 
   disp_coeff = 2.04325, 4.69383e-05;
-  spec_disp.push_back(boost::shared_ptr<DispersionPolynomial>(
+  spec_disp.emplace_back(boost::shared_ptr<DispersionPolynomial>(
       new DispersionPolynomial(disp_coeff, units::micron, disp_var, "SCO2")));
 
   SpectralWindowRange spec_win = SpectralWindowRange(
@@ -321,7 +321,7 @@ BOOST_AUTO_TEST_CASE(dispersion_and_masks)
       ArrayWithUnit<double, 3>(idx_ranges, units::sample_index));
   BOOST_CHECK_EQUAL(static_cast<int>(swin.dispersion().size()), 0);
   std::vector<boost::shared_ptr<SampleGrid>> disp;
-  disp.push_back(boost::make_shared<SampleGridSpectralDomain>(
+  disp.emplace_back(boost::make_shared<SampleGridSpectralDomain>(
       config_instrument->pixel_spectral_domain(0), "A-Band"));
   swin.dispersion(disp);
   BOOST_CHECK_EQUAL(static_cast<int>(swin.dispersion().size()), 1);

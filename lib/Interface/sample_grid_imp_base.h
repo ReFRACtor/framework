@@ -21,6 +21,7 @@ public:
   }
   void print(std::ostream& Os) const override { Os << "SampleGridImpBase"; }
   SampleGridImpBase(const SampleGridImpBase& V) = default;
+  SampleGridImpBase& operator=(const SampleGridImpBase&) = delete;
 protected:
   //-----------------------------------------------------------------------
   /// Default constructor, derived class should call init if they use this

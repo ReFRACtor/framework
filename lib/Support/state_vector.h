@@ -16,7 +16,7 @@ namespace FullPhysics {
 class StateVector : public Printable<StateVector>,
                     public Observable<StateVector> {
 public:
-  StateVector() : keep_state_when_removed_(false), pstart(0) {}
+  StateVector() = default;
   ~StateVector() override = default;
 
   void add_observer(Observer<StateVector>& Obs) override
@@ -142,13 +142,13 @@ private:
 
   // Pass argument to observers when we remove what the semantics
   // should be - do we want to keep the state or update it?
-  mutable bool keep_state_when_removed_;
+  mutable bool keep_state_when_removed_{false};
 
   // Helper value that says what portion of state vector has been
   // claimed by observers. We don't do anything with this value in
   // this class, except make it available to StateVectorObservers when
   // they are attached.
-  int pstart;
+  int pstart{0};
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

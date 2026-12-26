@@ -30,7 +30,7 @@ public:
 // Removes itself from the state vector when asked for its names.
 class SelfRemovingNameObserver : public StateVectorObserver {
 public:
-  SelfRemovingNameObserver() : n(0) {}
+  SelfRemovingNameObserver() = default;
   void state_vector_name(
       const StateVector& Sv,
       [[maybe_unused]] blitz::Array<std::string, 1>& Sv_name) const override
@@ -43,7 +43,7 @@ public:
   {
     Os << "SelfRemovingNameObserver";
   }
-  mutable int n;
+  mutable int n{0};
 };
 
 BOOST_AUTO_TEST_CASE(basic)

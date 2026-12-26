@@ -82,7 +82,7 @@ public:
   //-----------------------------------------------------------------------
   virtual double windspeed_v() const = 0;
 
-  void print(std::ostream& Os) const { Os << "Meteorology"; }
+  virtual void print(std::ostream& Os) const { Os << "Meteorology"; }
 
 protected:
   //-----------------------------------------------------------------------

@@ -64,7 +64,7 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    res.push_back(atm);
+    res.emplace_back(atm);
     return res;
   }
 private:

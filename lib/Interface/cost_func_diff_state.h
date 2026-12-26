@@ -36,6 +36,7 @@ public:
   {
     set(s);
   }
+  CostFuncDiffState& operator=(const CostFuncDiffState&) = delete;
 
   ~CostFuncDiffState() override = default;
 

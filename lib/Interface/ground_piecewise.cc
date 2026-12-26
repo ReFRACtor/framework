@@ -82,8 +82,8 @@ void GroundPiecewise::update_sub_state_hook()
   std::vector<AutoDerivative<double>> points_list;
   std::vector<AutoDerivative<double>> coeff_list;
   for(int idx = 0; idx < mapped_state_coeff.rows(); idx++) {
-    points_list.push_back(spectral_points_.value(idx));
-    coeff_list.push_back(mapped_state_coeff(idx));
+    points_list.emplace_back(spectral_points_.value(idx));
+    coeff_list.emplace_back(mapped_state_coeff(idx));
   }
 
   using interp_type =

@@ -30,22 +30,23 @@ public:
 
   class Options {
   public:
-    Options()
-      : min_W(1.0e-9), tr_rad_tol(0.1), tr_rad(1000.0), cr_ratio_tol(0.0001)
-    {
-    }
+    // Not "= default": the constructor is a default argument of the enclosing
+    // class, where a defaulted one can't use the member initial values yet.
+    // NOLINTNEXTLINE(modernize-use-equals-default)
+    Options() {}
 
-    double min_W; ///< A positive number and the smallest value for the
-                  ///< diagonal entries of the diagonal weight matrix.
+    double min_W{1.0e-9}; ///< A positive number and the smallest value for the
+                          ///< diagonal entries of the diagonal weight matrix.
 
-    double
-        tr_rad_tol; ///< A positive number and a tolerance for comparing to the
-                    ///< trust region radius. A step within this tolerance
+    double tr_rad_tol{
+        0.1}; ///< A positive number and a tolerance for comparing to the
+              ///< trust region radius. A step within this tolerance
     ///< distance from the radius is considered to be on the radius.
 
-    double tr_rad; ///< A positive number and the initial trust region radius.
+    double tr_rad{
+        1000.0}; ///< A positive number and the initial trust region radius.
 
-    double cr_ratio_tol; ///< A positive number and
+    double cr_ratio_tol{0.0001}; ///< A positive number and
     ///< tolerance on the ratio of the actual to the predicted
     ///< reduction of the value of the cost function after taking
     ///< a step.  A ratio greater than this tolerance results in
@@ -67,34 +68,33 @@ public:
 
   class AlgParams {
   public:
-    AlgParams() : cr_ratio(0.0), lambda(0.0), tr_rad(0.0), scaled_step_norm(0.0)
-    {
-    }
+    AlgParams() = default;
 
-    double cr_ratio; ///< The ratio of the actual reduction in the value of the
+    double cr_ratio{
+        0.0}; ///< The ratio of the actual reduction in the value of the
     ///< cost function to the predicted reduction in the value of
     ///< the cost function due to a step.  A value close to one
     ///< suggest that the cost function is close to be linear
     ///< over the step.  (needed from one iteration to the
     ///< next and for recording purpose)
 
-    double
-        lambda; ///< The Levenberg/Marquardt parameter: Its value is modified to
+    double lambda{
+        0.0}; ///< The Levenberg/Marquardt parameter: Its value is modified to
     ///< control the size and the direction of the step.  If the value
     ///< of lambda is increased, then the step becomes smaller, and it
     ///< gets turned away from the Gauss-Newton step direction and
     ///< turned towards steepest descent direction.  (needed from one
     ///< iteration to the next and for recording purpose)
 
-    double tr_rad; ///< This is the radius of a trust region centered at
-                   ///< the current point where the algorithm determines
-                   ///< that a linear approximation to the cost function
-                   ///< is a reasonable approximation.  (needed from one
-                   ///< iteration to the next and for recording purpose)
+    double tr_rad{0.0}; ///< This is the radius of a trust region centered at
+                        ///< the current point where the algorithm determines
+                        ///< that a linear approximation to the cost function
+                        ///< is a reasonable approximation.  (needed from one
+                        ///< iteration to the next and for recording purpose)
 
-    double
-        scaled_step_norm; ///< The norm of the scaled step taken at the current point.
-                          ///< (for recording purpose only)
+    double scaled_step_norm{
+        0.0}; ///< The norm of the scaled step taken at the current point.
+              ///< (for recording purpose only)
   };
 
   //-----------------------------------------------------------------------

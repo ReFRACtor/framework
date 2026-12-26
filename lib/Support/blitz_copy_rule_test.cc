@@ -35,7 +35,8 @@ struct Row {
 // So std::swap, and std::sort with it, loses one of the arrays
 BOOST_AUTO_TEST_CASE(swap_of_struct_loses_data)
 {
-  Row p{1, Array<double, 1>(1)}, q{2, Array<double, 1>(1)};
+  Row p{.key = 1, .value = Array<double, 1>(1)},
+      q{.key = 2, .value = Array<double, 1>(1)};
   p.value = 1;
   q.value = 2;
   std::swap(p, q);

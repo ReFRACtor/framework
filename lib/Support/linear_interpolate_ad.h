@@ -114,7 +114,7 @@ public:
   template<class I1, class I2>
   LinearInterpolate(I1 xstart, I1 xend, I2 ystart,
                     BehaviorOutOfRange Out_of_range = OUT_OF_RANGE_EXTRAPOLATE)
-    : out_of_range(Out_of_range), nvar(0)
+    : out_of_range(Out_of_range)
 
   {
     if(std::distance(xstart, xend) == 0) {

@@ -77,7 +77,7 @@ protected:
   //-----------------------------------------------------------------------
   /// Constructor that sets the coefficient() values.
   //-----------------------------------------------------------------------
-  PressureImpBase(
+  explicit PressureImpBase(
       const blitz::Array<double, 1>& Coeff,
       Pressure::TypePreference Tpref = Pressure::PREFER_INCREASING_PRESSURE)
     : type_preference_(Tpref)

@@ -54,8 +54,8 @@ void TemperatureLevel::calc_temperature_grid() const
   std::vector<AutoDerivative<double>> plist;
   std::vector<AutoDerivative<double>> tlist;
   for(int i = 0; i < press_profile.rows(); ++i) {
-    tlist.push_back(mapped_state_coeff(i));
-    plist.push_back(press_profile(i));
+    tlist.emplace_back(mapped_state_coeff(i));
+    plist.emplace_back(press_profile(i));
   }
 
   using lin_type =

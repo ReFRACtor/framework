@@ -21,8 +21,8 @@ boost::shared_ptr<GroundRossLi> make_ground()
   Array<double, 1> ref(2);
   ref = 0.46, 0.86;
   std::vector<std::string> names;
-  names.push_back("B1");
-  names.push_back("B2");
+  names.emplace_back("B1");
+  names.emplace_back("B2");
   return boost::make_shared<GroundRossLi>(
       coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names);
 }
@@ -91,8 +91,8 @@ BOOST_AUTO_TEST_CASE(wrong_shape_is_refused)
   Array<double, 1> ref(2);
   ref = 0.46, 0.86;
   std::vector<std::string> names;
-  names.push_back("B1");
-  names.push_back("B2");
+  names.emplace_back("B1");
+  names.emplace_back("B2");
   BOOST_CHECK_THROW(
       GroundRossLi(coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names),
       Exception);

@@ -649,8 +649,12 @@ void check_twostream_ross_li(int surface_type)
   struct G {
     double sza, zen, azm;
   };
-  const G geoms[] = {{30, 20, 0},     {30, 20, 170}, {58.5, 45, 100},
-                     {58.5, 68, 222}, {10, 5, 90},   {70, 70, 20}};
+  const G geoms[] = {{.sza = 30, .zen = 20, .azm = 0},
+                     {.sza = 30, .zen = 20, .azm = 170},
+                     {.sza = 58.5, .zen = 45, .azm = 100},
+                     {.sza = 58.5, .zen = 68, .azm = 222},
+                     {.sza = 10, .zen = 5, .azm = 90},
+                     {.sza = 70, .zen = 70, .azm = 20}};
   const double weights[][3] = {{0.17, 0.0, 0.0},
                                {0.17, 0.08, 0.0},
                                {0.17, 0.0, 0.03},

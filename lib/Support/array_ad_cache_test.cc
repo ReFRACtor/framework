@@ -9,6 +9,8 @@ class ArrayAdCacheFixture : public GlobalFixture {
 public:
   ArrayAdCacheFixture()
   {
+    // The same numbers in each run
+    // NOLINTNEXTLINE(bugprone-random-generator-seed)
     std::srand(8675309);
     int num_check = 5;
     for(int x = 0; x < num_check; x++) {

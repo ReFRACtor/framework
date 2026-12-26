@@ -18,6 +18,8 @@ public:
   {
   }
   ~CaptureOutput() { stop(); }
+  CaptureOutput(const CaptureOutput&) = delete;
+  CaptureOutput& operator=(const CaptureOutput&) = delete;
   // Restore the streams (before any BOOST_CHECK: Boost's report goes to
   // std::cout)
   void stop()

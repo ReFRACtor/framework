@@ -84,7 +84,7 @@ REGISTER_LUA_END()
         const std::string& Band_name, const std::string& Hdf_group)
   : band_name(Band_name),
 hdf_group(Hdf_group), order_(Order), sounding_number_(Sounding_number),
-spec_index_(Spec_index), eof_scale_uncertainty_(false), scale_to_stddev_(-1)
+spec_index_(Spec_index), scale_to_stddev_(-1)
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;
@@ -181,7 +181,7 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
     const std::string& Hdf_group)
   : band_name(Band_name), hdf_group(Hdf_group), order_(Order),
     sounding_number_(Sounding_number), spec_index_(Spec_index),
-    eof_scale_uncertainty_(false), scale_to_stddev_(-1)
+    scale_to_stddev_(-1)
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;

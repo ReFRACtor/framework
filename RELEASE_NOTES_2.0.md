@@ -214,6 +214,10 @@ from the plan's table when the bindings change.
 * `GroundLambertian`, `GroundEmissivityPolynomial`, `GroundRossLi` and the `GroundBrdf` classes take the right
   coefficients from a table in Fortran order, a slice or a reversed one. They read it as if it were in C order, with no
   error. `NonuniformSpectrumSampling` and `ErrorAnalysis.signal_level` no longer write outside of a reversed array.
+* C++ classes that clean up a resource (`IlsFastApply`, `HdfFileGenerating`, `OutputHdfIteration`, `GlobalFixture` and
+  others) can't be copied, and the `*ImpBase` and problem state classes can't be assigned: a copy freed the resource a
+  second time.
+* `NamedSpectrum` and `ExampleMetFile` print their own text through a pointer to their base class too.
 * `HdfFileGenerating`'s destructor logs an error when it can't close or rename the file; the exception it threw ended the
   process. `close()` still throws.
 * A LIDORT or VLIDORT failure (`LidortRt`, `VlidortRt`, their drivers, and the `*_Masters` classes' `run`) raises

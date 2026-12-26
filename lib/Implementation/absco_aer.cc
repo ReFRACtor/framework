@@ -213,11 +213,11 @@ void AbscoAer::load_file()
     }
   }
   if(hfile->has_object("H2O_VMR")) {
-    bname.push_back("h2o");
+    bname.emplace_back("h2o");
     bvmr.push_back(hfile->read_field<double, 1>("H2O_VMR").copy());
   }
   if(hfile->has_object("O2_VMR")) {
-    bname.push_back("o2");
+    bname.emplace_back("o2");
     bvmr.push_back(hfile->read_field<double, 1>("O2_VMR").copy());
   }
   // The VMR in the AbscoAer file is in ppmv, while we expect just a
@@ -367,7 +367,7 @@ Array<double, 3> AbscoAer::read_double(double Wn_in) const
   else
     wi = wn_index(Wn_in);
   if(wi < cache_double_lbound || wi >= cache_double_ubound)
-    swap<double>(wi);
+    read_block<double>(wi);
   // The Aer data is in temperature x pressure x broadner order. The
   // base class expects this to be pressure x temperature x broadner,
   // so we transpose this.
@@ -387,7 +387,7 @@ Array<double, 3> AbscoAer::read_double(double Wn_in) const
                                       Range::all(), Range::all(), 0)
                      .transpose(secondDim, firstDim, thirdDim)
                      .copy());
-    swap<double>(wi + 1);
+    read_block<double>(wi + 1);
   }
   Array<double, 3> r2 =
       read_cache<double>()(wi + 1 - cache_double_lbound, Range::all(),
@@ -408,7 +408,7 @@ Array<float, 3> AbscoAer::read_float(double Wn_in) const
   else
     wi = wn_index(Wn_in);
   if(wi < cache_float_lbound || wi >= cache_float_ubound)
-    swap<float>(wi);
+    read_block<float>(wi);
   // The Aer data is in temperature x pressure x broadner order. The
   // base class expects this to be pressure x temperature x broadner,
   // so we transpose this.
@@ -428,7 +428,7 @@ Array<float, 3> AbscoAer::read_float(double Wn_in) const
                                      Range::all(), Range::all(), 0)
                      .transpose(secondDim, firstDim, thirdDim)
                      .copy());
-    swap<float>(wi + 1);
+    read_block<float>(wi + 1);
   }
   Array<float, 3> r2 =
       read_cache<float>()(wi + 1 - cache_float_lbound, Range::all(),
@@ -449,7 +449,7 @@ Array<double, 4> AbscoAer::read_double_2b(double Wn_in) const
   else
     wi = wn_index(Wn_in);
   if(wi < cache_double_lbound || wi >= cache_double_ubound)
-    swap<double>(wi);
+    read_block<double>(wi);
   // The Aer data is in temperature x pressure x broadner order. The
   // base class expects this to be pressure x temperature x broadner,
   // so we transpose this.
@@ -469,7 +469,7 @@ Array<double, 4> AbscoAer::read_double_2b(double Wn_in) const
                                       Range::all(), Range::all(), Range::all())
                      .transpose(secondDim, firstDim, thirdDim, fourthDim)
                      .copy());
-    swap<double>(wi + 1);
+    read_block<double>(wi + 1);
   }
   Array<double, 4> r2 =
       read_cache<double>()(wi + 1 - cache_double_lbound, Range::all(),
@@ -490,7 +490,7 @@ Array<float, 4> AbscoAer::read_float_2b(double Wn_in) const
   else
     wi = wn_index(Wn_in);
   if(wi < cache_float_lbound || wi >= cache_float_ubound)
-    swap<float>(wi);
+    read_block<float>(wi);
   // The Aer data is in temperature x pressure x broadner order. The
   // base class expects this to be pressure x temperature x broadner,
   // so we transpose this.
@@ -510,7 +510,7 @@ Array<float, 4> AbscoAer::read_float_2b(double Wn_in) const
                                      Range::all(), Range::all(), Range::all())
                      .transpose(secondDim, firstDim, thirdDim, fourthDim)
                      .copy());
-    swap<float>(wi + 1);
+    read_block<float>(wi + 1);
   }
   Array<float, 4> r2 =
       read_cache<float>()(wi + 1 - cache_float_lbound, Range::all(),
@@ -526,7 +526,7 @@ Array<float, 4> AbscoAer::read_float_2b(double Wn_in) const
 /// data if it isn't found.
 //-----------------------------------------------------------------------
 
-template<class T> void AbscoAer::swap(int i) const
+template<class T> void AbscoAer::read_block(int i) const
 {
   // First time through, set up space for cache.
   if(read_cache<T>().extent(firstDim) == 0)

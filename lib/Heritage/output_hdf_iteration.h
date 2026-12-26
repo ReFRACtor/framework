@@ -34,6 +34,8 @@ public:
   {
   }
   ~OutputHdfIteration() override { close(); }
+  OutputHdfIteration(const OutputHdfIteration&) = delete;
+  OutputHdfIteration& operator=(const OutputHdfIteration&) = delete;
   void close();
   void print(std::ostream& Os) const override { Os << "OutputHdfIteration"; }
   void notify_update([[maybe_unused]] const ConnorSolver& Solver) override

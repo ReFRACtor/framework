@@ -35,6 +35,7 @@ public:
     } catch(...) { // Ignore all errors.
     }
   }
+  Exception& operator=(const Exception&) = delete;
 
   //-----------------------------------------------------------------------
   /// Destructor.

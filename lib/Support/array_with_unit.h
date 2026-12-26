@@ -16,6 +16,7 @@ class ArrayWithUnit : public Printable<ArrayWithUnit<T, D>>,
                       boost::field_operators<ArrayWithUnit<T, D>> {
 public:
   ArrayWithUnit() = default;
+  ~ArrayWithUnit() override = default;
   ArrayWithUnit(const ArrayWithUnit<T, D>& V)
     : value(V.value.copy()), units(V.units)
   {

@@ -19,8 +19,8 @@ BOOST_AUTO_TEST_CASE(interp_plus_log)
       boost::make_shared<StateMappingLog>();
 
   std::vector<boost::shared_ptr<StateMapping>> mappings;
-  mappings.push_back(map_log);
-  mappings.push_back(map_interp);
+  mappings.emplace_back(map_log);
+  mappings.emplace_back(map_interp);
 
   boost::shared_ptr<StateMappingComposite> map_composite =
       boost::make_shared<StateMappingComposite>(mappings);
@@ -48,8 +48,8 @@ BOOST_AUTO_TEST_CASE(name_index)
   Array<int, 1> idx(3);
   idx = 1, 3, 5;
   std::vector<boost::shared_ptr<StateMapping>> mappings;
-  mappings.push_back(boost::make_shared<StateMappingLog>());
-  mappings.push_back(boost::make_shared<StateMappingAtIndexes>(idx));
+  mappings.emplace_back(boost::make_shared<StateMappingLog>());
+  mappings.emplace_back(boost::make_shared<StateMappingAtIndexes>(idx));
   StateMappingComposite comp(mappings);
   BOOST_CHECK_EQUAL(comp.state_vector_name_index(0), 1);
   BOOST_CHECK_EQUAL(comp.state_vector_name_index(2), 5);
@@ -66,8 +66,8 @@ BOOST_AUTO_TEST_CASE(serialize)
       boost::make_shared<StateMappingLog>();
 
   std::vector<boost::shared_ptr<StateMapping>> mappings;
-  mappings.push_back(map_log);
-  mappings.push_back(map_interp);
+  mappings.emplace_back(map_log);
+  mappings.emplace_back(map_interp);
 
   boost::shared_ptr<StateMappingComposite> map_comp_orig =
       boost::make_shared<StateMappingComposite>(mappings);

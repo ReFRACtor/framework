@@ -47,10 +47,10 @@ BOOST_AUTO_TEST_CASE(basic)
   std::vector<boost::shared_ptr<GenericObjectWithCloudHandling>>
       cloud_handling_vector;
   auto atm = boost::dynamic_pointer_cast<AtmosphereStandard>(rt->atmosphere());
-  cloud_handling_vector.push_back(
+  cloud_handling_vector.emplace_back(
       boost::dynamic_pointer_cast<PressureWithCloudHandling>(
           atm->pressure_ptr()));
-  cloud_handling_vector.push_back(
+  cloud_handling_vector.emplace_back(
       boost::dynamic_pointer_cast<GroundWithCloudHandling>(atm->ground()));
   ForwardModelWithCloudHandling fm(
       underlying_fm,

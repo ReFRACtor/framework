@@ -38,7 +38,7 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    res.push_back(rt_);
+    res.emplace_back(rt_);
     return res;
   }
 private:

@@ -23,6 +23,7 @@ public:
 
   void print(std::ostream& Os) const override { Os << "ObservationSvImpBase"; }
   ObservationSvImpBase(const ObservationSvImpBase& V) = default;
+  ObservationSvImpBase& operator=(const ObservationSvImpBase&) = delete;
 protected:
   //-----------------------------------------------------------------------
   /// Default constructor, derived class should call init if they use this

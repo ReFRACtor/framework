@@ -152,7 +152,7 @@ private:
 
   std::string primary_absorber;
 
-  PCABinning::Method bin_method{};
+  PCABinning::Method bin_method = PCABinning::UVVSWIR_V3;
   int num_bins = 0;
   int num_eofs = 0;
 

@@ -44,7 +44,7 @@ public:
   /// \brief Default Constructor
   //-----------------------------------------------------------------------
 
-  CostFunc() : mssg(NONE), c_count(0) {}
+  CostFunc() = default;
 
   ~CostFunc() override = default;
 
@@ -145,7 +145,7 @@ public:
 
 
 protected:
-  message_t mssg;
+  message_t mssg{NONE};
 
   //-----------------------------------------------------------------------
   /// \brief Increments (by 1) cost evaluation counter.
@@ -197,7 +197,7 @@ protected:
 
 
 private:
-  int c_count;
+  int c_count{0};
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

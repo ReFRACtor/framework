@@ -51,8 +51,8 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    res.push_back(ref_spec_orig);
-    res.push_back(doppler_shift_);
+    res.emplace_back(ref_spec_orig);
+    res.emplace_back(doppler_shift_);
     return res;
   }
 

@@ -81,8 +81,8 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    res.push_back(atm_oco);
-    res.push_back(stokes_coef);
+    res.emplace_back(atm_oco);
+    res.emplace_back(stokes_coef);
     return res;
   }
 private:

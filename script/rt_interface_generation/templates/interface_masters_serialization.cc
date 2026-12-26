@@ -21,6 +21,8 @@ public:
   ~TemporaryFile() {
     boost::filesystem::remove(file_name);
   }
+  TemporaryFile(const TemporaryFile&) = delete;
+  TemporaryFile& operator=(const TemporaryFile&) = delete;
   boost::filesystem::path file_name;
 };
 }

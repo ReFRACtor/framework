@@ -151,7 +151,7 @@ public:
   {
     std::vector<boost::shared_ptr<GenericObject>> res =
         RadiativeTransferSingleWn::subobject_list();
-    res.push_back(rt_driver_);
+    res.emplace_back(rt_driver_);
     return res;
   }
 protected:

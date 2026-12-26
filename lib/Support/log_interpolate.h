@@ -13,8 +13,7 @@ namespace FullPhysics {
 template<class TX, class TY>
 class LogLinearInterpolate : public Printable<LogLinearInterpolate<TX, TY>> {
 public:
-  using BehaviorOutOfRange =
-      typename LinearInterpolate<TX, TY>::BehaviorOutOfRange;
+  using BehaviorOutOfRange = LinearInterpolate<TX, TY>::BehaviorOutOfRange;
 
   //-----------------------------------------------------------------------
   /// Constructor. This takes iterators to give x and y, along with the
@@ -51,8 +50,7 @@ private:
 template<class TX, class TY>
 class LogLogInterpolate : public Printable<LogLogInterpolate<TX, TY>> {
 public:
-  using BehaviorOutOfRange =
-      typename LinearInterpolate<TX, TY>::BehaviorOutOfRange;
+  using BehaviorOutOfRange = LinearInterpolate<TX, TY>::BehaviorOutOfRange;
   LogLogInterpolate() = default;
   // Gcc 4.2 does not like having template default arugment. As an
   // easy workaround, use the hardcoded value for extrapolate
@@ -134,8 +132,7 @@ private:
 template<class TX, class TY>
 class LinearLogInterpolate : public Printable<LinearLogInterpolate<TX, TY>> {
 public:
-  using BehaviorOutOfRange =
-      typename LinearInterpolate<TX, TY>::BehaviorOutOfRange;
+  using BehaviorOutOfRange = LinearInterpolate<TX, TY>::BehaviorOutOfRange;
   LinearLogInterpolate() = default;
   // Gcc 4.2 does not like having template default arugment. As an
   // easy workaround, use the hardcoded value for extrapolate

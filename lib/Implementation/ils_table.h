@@ -51,8 +51,8 @@ public:
            const blitz::Array<double, 2>& Delta_lambda,
            const blitz::Array<double, 2>& Response,
            const std::string& Band_name, bool Interpolate_wavenumber = false)
-    : band_name_(Band_name), interpolate_wavenumber(Interpolate_wavenumber),
-      from_hdf_file(false)
+    : band_name_(Band_name), interpolate_wavenumber(Interpolate_wavenumber)
+
   {
     create_delta_lambda_to_response(Wavenumber, Delta_lambda, Response);
   }
@@ -84,7 +84,7 @@ private:
   // Save some typing by giving these typedefs
   using arrad = ArrayAd<double, 1>;
   using ad = AutoDerivative<double>;
-  using it = typename std::map<double, Lint>::const_iterator;
+  using it = std::map<double, Lint>::const_iterator;
 
   /// This is indexed by wavenumber, and returns a interpolator that
   /// goes from delta_lambda to the response.

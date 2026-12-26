@@ -239,7 +239,7 @@ jacobian_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
     const std::string what_message_(E.what());                                 \
     BOOST_CHECK_MESSAGE(what_message_.contains(V),                             \
                         "message \"" << what_message_                          \
-                                     << "\" does not contain \"" << V          \
+                                     << "\" does not contain \"" << (V)        \
                                      << "\"");                                 \
   }
 

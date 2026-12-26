@@ -220,7 +220,9 @@ public:
   /// Default constructor, data is uninitialized.
   //-----------------------------------------------------------------------
 
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init): large arrays
   AutoDerivative() = default;
+  ~AutoDerivative() override = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that takes a value and a gradient. This makes a shallow

@@ -23,9 +23,7 @@ public:
   /// you print this object.
   //-----------------------------------------------------------------------
 
-  explicit AccumulatedTimer(const std::string& Desc) : elapsed_(0.0), desc(Desc)
-  {
-  }
+  explicit AccumulatedTimer(const std::string& Desc) : desc(Desc) {}
 
   //-----------------------------------------------------------------------
   /// Total elapsed time.
@@ -49,7 +47,7 @@ public:
     Os << desc << " elapsed time " << elapsed();
   }
 private:
-  mutable double elapsed_;
+  mutable double elapsed_{0.0};
   std::string desc;
   friend class FunctionTimerR;
 };
@@ -81,6 +79,8 @@ public:
       Logger::info() << "Total:   " << at << "\n";
     }
   }
+  FunctionTimerR(const FunctionTimerR&) = delete;
+  FunctionTimerR& operator=(const FunctionTimerR&) = delete;
 private:
   const AccumulatedTimer& at;
   boost::timer::cpu_timer t;

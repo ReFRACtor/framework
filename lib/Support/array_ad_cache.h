@@ -80,7 +80,7 @@ template<class K, class T, int D>
 class ArrayAdVectorCache : public ArrayAdCache<K, T, D> {
 public:
   /// Optionally pass a preallocation size
-  explicit ArrayAdVectorCache(int prealloc_size = 0) : cache_index(0)
+  explicit ArrayAdVectorCache(int prealloc_size = 0)
   {
     cached_data_.resize(static_cast<std::size_t>(prealloc_size));
   }
@@ -179,7 +179,7 @@ public:
         cached_data_.begin(), cached_data_.begin() + cache_index);
   }
 private:
-  int cache_index;
+  int cache_index{0};
   std::vector<std::pair<K, ArrayAd<T, D>>> cached_data_;
 };
 

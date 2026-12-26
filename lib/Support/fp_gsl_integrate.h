@@ -14,6 +14,8 @@ class GslIntegrate : public boost::noncopyable {
 public:
   explicit GslIntegrate(int Max_intervals = 1000);
   virtual ~GslIntegrate();
+  GslIntegrate(const GslIntegrate&) = delete;
+  GslIntegrate& operator=(const GslIntegrate&) = delete;
   void integrate_err_est(const boost::function<double(double)>& F, double xmin,
                          double xmax, double& Res, double& Error_est,
                          double eps_abs = 0.0, double eps_rel = 1e-8,
@@ -34,7 +36,7 @@ public:
 
 private:
   gsl_integration_workspace* w;
-  int max_ninterval;
+  int max_ninterval{1000};
 };
 
 }

@@ -136,9 +136,11 @@ public:
     return instance().timer_;
   }
   static void create_timer(const std::string& Desc);
+  Logger(const Logger&) = delete;
+  Logger& operator=(const Logger&) = delete;
+  ~Logger() override = default;
 private:
   Logger() = default;
-  Logger(const Logger&) {}
   boost::shared_ptr<LogImp> imp_;
   boost::shared_ptr<AccumulatedTimer> timer_;
 };

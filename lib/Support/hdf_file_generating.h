@@ -22,6 +22,8 @@ public:
 
   explicit HdfFileGenerating(const std::string& Fname) : fname(Fname) {}
   ~HdfFileGenerating() override;
+  HdfFileGenerating(const HdfFileGenerating&) = delete;
+  HdfFileGenerating& operator=(const HdfFileGenerating&) = delete;
   void close();
   HdfFile& hdf_file();
   void abandon();

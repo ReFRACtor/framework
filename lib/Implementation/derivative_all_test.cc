@@ -314,14 +314,26 @@ BOOST_AUTO_TEST_CASE(atmosphere)
   auto aer = boost::dynamic_pointer_cast<AerosolOptical>(atm->aerosol_ptr());
   BOOST_REQUIRE(aer);
   std::vector<DerivativeEntry> tab = {
-      {"PressureSigma", [&] { return ad_pressure(*p); }, 1e-6, 1e-6},
-      {"TemperatureMet", [&] { return ad_temperature(*t, *p); }, 1e-5, 1e-7},
-      {"AbsorberVmrLevel CO2",
-       [&] { return ad_vmr(*abs->absorber_vmr("CO2"), *p); }, 1e-5, 1e-12},
-      {"AbsorberVmrMet H2O",
-       [&] { return ad_vmr(*abs->absorber_vmr("H2O"), *p); }, 1e-5, 1e-12},
-      {"AltitudeHydrostatic",
-       [&] { return ad_altitude(*atm->altitude_ptr()[0], *p); }, 1e-5, 1e-6},
+      {.name = "PressureSigma",
+       .f = [&] { return ad_pressure(*p); },
+       .rel_tol = 1e-6,
+       .abs_tol = 1e-6},
+      {.name = "TemperatureMet",
+       .f = [&] { return ad_temperature(*t, *p); },
+       .rel_tol = 1e-5,
+       .abs_tol = 1e-7},
+      {.name = "AbsorberVmrLevel CO2",
+       .f = [&] { return ad_vmr(*abs->absorber_vmr("CO2"), *p); },
+       .rel_tol = 1e-5,
+       .abs_tol = 1e-12},
+      {.name = "AbsorberVmrMet H2O",
+       .f = [&] { return ad_vmr(*abs->absorber_vmr("H2O"), *p); },
+       .rel_tol = 1e-5,
+       .abs_tol = 1e-12},
+      {.name = "AltitudeHydrostatic",
+       .f = [&] { return ad_altitude(*atm->altitude_ptr()[0], *p); },
+       .rel_tol = 1e-5,
+       .abs_tol = 1e-6},
       // The surface pressure column of the optical depths agrees to about
       // 5e-4 (the others to 1e-6), hence 1e-3 here and below. Bug 157,
       // accepted by the maintainer 2026-12-13: AbsorberAbsco::tau_gas_der
@@ -329,29 +341,47 @@ BOOST_AUTO_TEST_CASE(atmosphere)
       // quadrature on sublayer points that move with the surface pressure
       // (script/bug_hunt/surface_pressure_fd_probe.py shows the gap shrink
       // with more sublayers).
-      {"AbsorberAbsco", [&] { return ad_absorber(*abs); }, 1e-3, 1e-10},
-      {"AerosolOptical extinction", [&] { return ad_aerosol_extinction(*aer); },
-       1e-4, 1e-10},
-      {"AerosolOptical scattering", [&] { return ad_aerosol_scattering(*aer); },
-       1e-4, 1e-10},
-      {"AerosolShapeGaussian",
-       [&] {
-         return ad_aerosol_ext(
-             *boost::dynamic_pointer_cast<AerosolExtinctionImpBase>(
-                 aer->aerosol_extinction(0)));
-       },
-       1e-4, 1e-10},
-      {"AerosolPropertyHdf",
-       [&] { return ad_aerosol_property(*aer->aerosol_property(0)); }, 1e-4,
-       1e-10},
-      {"RayleighYoung", [&] { return ad_rayleigh(*atm->rayleigh_ptr()); }, 1e-4,
-       1e-10},
-      {"GroundLambertian", [&] { return ad_ground(*atm->ground()); }, 1e-6,
-       1e-10},
-      {"AtmosphereStandard optical depth", [&] { return ad_atm_od(*atm); },
-       1e-3, 1e-10},
-      {"AtmosphereStandard single scattering albedo",
-       [&] { return ad_atm_ssa(*atm); }, 2e-3, 1e-10},
+      {.name = "AbsorberAbsco",
+       .f = [&] { return ad_absorber(*abs); },
+       .rel_tol = 1e-3,
+       .abs_tol = 1e-10},
+      {.name = "AerosolOptical extinction",
+       .f = [&] { return ad_aerosol_extinction(*aer); },
+       .rel_tol = 1e-4,
+       .abs_tol = 1e-10},
+      {.name = "AerosolOptical scattering",
+       .f = [&] { return ad_aerosol_scattering(*aer); },
+       .rel_tol = 1e-4,
+       .abs_tol = 1e-10},
+      {.name = "AerosolShapeGaussian",
+       .f =
+           [&] {
+             return ad_aerosol_ext(
+                 *boost::dynamic_pointer_cast<AerosolExtinctionImpBase>(
+                     aer->aerosol_extinction(0)));
+           },
+       .rel_tol = 1e-4,
+       .abs_tol = 1e-10},
+      {.name = "AerosolPropertyHdf",
+       .f = [&] { return ad_aerosol_property(*aer->aerosol_property(0)); },
+       .rel_tol = 1e-4,
+       .abs_tol = 1e-10},
+      {.name = "RayleighYoung",
+       .f = [&] { return ad_rayleigh(*atm->rayleigh_ptr()); },
+       .rel_tol = 1e-4,
+       .abs_tol = 1e-10},
+      {.name = "GroundLambertian",
+       .f = [&] { return ad_ground(*atm->ground()); },
+       .rel_tol = 1e-6,
+       .abs_tol = 1e-10},
+      {.name = "AtmosphereStandard optical depth",
+       .f = [&] { return ad_atm_od(*atm); },
+       .rel_tol = 1e-3,
+       .abs_tol = 1e-10},
+      {.name = "AtmosphereStandard single scattering albedo",
+       .f = [&] { return ad_atm_ssa(*atm); },
+       .rel_tol = 2e-3,
+       .abs_tol = 1e-10},
   };
   run_table(*config_state_vector, config_state_vector->state().copy(),
             sample_columns(epsilon), tab);
@@ -396,12 +426,21 @@ BOOST_AUTO_TEST_CASE(rt)
   // rounding error of a difference of radiances of about 0.1 over the
   // aerosol step of 1e-8.
   std::vector<DerivativeEntry> tab = {
-      {"TwostreamRt", [&] { return ad_rt(*low_under); }, 1e-3, 2e-9,
-       [&] { return rt_value(*low_under); }},
-      {"LidortRt", [&] { return ad_rt(*high_under); }, 1e-3, 2e-9,
-       [&] { return rt_value(*high_under); }},
-      {"FirstOrderRt", [&] { return ad_rt(*fo); }, 1e-3, 2e-9,
-       [&] { return rt_value(*fo); }},
+      {.name = "TwostreamRt",
+       .f = [&] { return ad_rt(*low_under); },
+       .rel_tol = 1e-3,
+       .abs_tol = 2e-9,
+       .value = [&] { return rt_value(*low_under); }},
+      {.name = "LidortRt",
+       .f = [&] { return ad_rt(*high_under); },
+       .rel_tol = 1e-3,
+       .abs_tol = 2e-9,
+       .value = [&] { return rt_value(*high_under); }},
+      {.name = "FirstOrderRt",
+       .f = [&] { return ad_rt(*fo); },
+       .rel_tol = 1e-3,
+       .abs_tol = 2e-9,
+       .value = [&] { return rt_value(*fo); }},
   };
   run_table(*config_state_vector, config_state_vector->state().copy(),
             sample_columns(epsilon), tab);
@@ -430,8 +469,11 @@ BOOST_AUTO_TEST_CASE(vlidort_rt)
   for(int j = 23; j < 29; ++j)
     step(j) = epsilon(j);
   run_table(*config_state_vector, config_state_vector->state().copy(), step,
-            {{"VlidortRt", [&] { return ad_rt(*vl); }, 1e-3, 2e-9,
-              [&] { return rt_value(*vl); }}});
+            {{.name = "VlidortRt",
+              .f = [&] { return ad_rt(*vl); },
+              .rel_tol = 1e-3,
+              .abs_tol = 2e-9,
+              .value = [&] { return rt_value(*vl); }}});
 }
 
 // bug 87: LRadRt's Jacobian with respect to the Lambertian albedo
@@ -464,10 +506,16 @@ BOOST_AUTO_TEST_CASE(l_rad_rt, *boost::unit_test::expected_failures(6))
   for(int j : {34, 35})
     step(j) = epsilon(j);
   run_table(*config_state_vector, config_state_vector->state().copy(), step,
-            {{"LRadRt (low streams)", [&] { return ad_rt(*low); }, 1e-3, 2e-9,
-              [&] { return rt_value(*low); }},
-             {"LRadRt (high streams)", [&] { return ad_rt(*high); }, 1e-3, 2e-9,
-              [&] { return rt_value(*high); }}});
+            {{.name = "LRadRt (low streams)",
+              .f = [&] { return ad_rt(*low); },
+              .rel_tol = 1e-3,
+              .abs_tol = 2e-9,
+              .value = [&] { return rt_value(*low); }},
+             {.name = "LRadRt (high streams)",
+              .f = [&] { return ad_rt(*high); },
+              .rel_tol = 1e-3,
+              .abs_tol = 2e-9,
+              .value = [&] { return rt_value(*high); }}});
   check_expected_failures(6);
 }
 
@@ -489,18 +537,24 @@ BOOST_AUTO_TEST_CASE(instrument)
   int nvar = config_state_vector->observer_claimed_size();
   const ForwardModelSpectralGrid& g = *fm->spectral_grid();
   std::vector<DerivativeEntry> tab = {
-      {"DispersionPolynomial",
-       [&] { return ad_sample_grid(*ils->sample_grid()); }, 1e-6, 1e-10},
-      {"IlsInstrument", [&] { return ad_instrument(*inst); }, 1e-6, 1e-10},
+      {.name = "DispersionPolynomial",
+       .f = [&] { return ad_sample_grid(*ils->sample_grid()); },
+       .rel_tol = 1e-6,
+       .abs_tol = 1e-10},
+      {.name = "IlsInstrument",
+       .f = [&] { return ad_instrument(*inst); },
+       .rel_tol = 1e-6,
+       .abs_tol = 1e-10},
   };
   // The band's spectrum effects (solar model, instrument Doppler), applied
   // to a sample spectrum with a Jacobian.
   for(const auto& e : fm->spectrum_effect()[0])
-    tab.push_back({e->name(),
-                   [e, nvar, &g] {
-                     return ad_spectrum_effect(*e, nvar, g, Unit("sr^-1"));
-                   },
-                   1e-6, 1e-10});
+    tab.push_back(
+        {.name = e->name(),
+         .f = [e, nvar,
+               &g] { return ad_spectrum_effect(*e, nvar, g, Unit("sr^-1")); },
+         .rel_tol = 1e-6,
+         .abs_tol = 1e-10});
   run_table(*config_state_vector, config_state_vector->state().copy(),
             sample_columns(epsilon), tab);
 }
@@ -531,18 +585,20 @@ BOOST_AUTO_TEST_CASE(fluorescence_effect)
   // conversion factor is 1.
   Unit u("ph / s / m^2 / micron sr^-1");
   std::vector<DerivativeEntry> tab = {
-      {"FluorescenceEffect",
-       [&] {
-         // 0, so the value is the fluorescence alone (with 1 here, the
-         // finite difference would be the rounding error of 1)
-         ArrayAd<double, 1> r(sd.data().rows(), nvar);
-         r.value() = 0.0;
-         r.jacobian() = 0;
-         Spectrum s(sd, SpectralRange(r, u));
-         config_fluor->apply_effect(s, g);
-         return s.spectral_range().data_ad();
-       },
-       1e-5, 1e-12},
+      {.name = "FluorescenceEffect",
+       .f =
+           [&] {
+             // 0, so the value is the fluorescence alone (with 1 here, the
+             // finite difference would be the rounding error of 1)
+             ArrayAd<double, 1> r(sd.data().rows(), nvar);
+             r.value() = 0.0;
+             r.jacobian() = 0;
+             Spectrum s(sd, SpectralRange(r, u));
+             config_fluor->apply_effect(s, g);
+             return s.spectral_range().data_ad();
+           },
+       .rel_tol = 1e-5,
+       .abs_tol = 1e-12},
   };
   // The fluorescence coefficients (the last elements of this fixture's
   // state vector), and those the O2 column depends on.
@@ -618,7 +674,10 @@ BOOST_AUTO_TEST_CASE(ground)
     Array<double, 1> x = attach(sv, gi);
     auto gp = g.second;
     run_table(sv, x, relative_step(x),
-              {{g.first, [gp] { return ad_ground(*gp); }, 1e-5, 1e-10}});
+              {{.name = g.first,
+                .f = [gp] { return ad_ground(*gp); },
+                .rel_tol = 1e-5,
+                .abs_tol = 1e-10}});
   }
   // The two that hold other grounds: the parts on one state vector.
   {
@@ -630,10 +689,14 @@ BOOST_AUTO_TEST_CASE(ground)
     auto cl = boost::make_shared<GroundCoxmunkPlusLambertian>(c, l);
     auto wc = boost::make_shared<GroundWithCloudHandling>(c, l);
     run_table(sv, x, relative_step(x),
-              {{"GroundCoxmunkPlusLambertian", [cl] { return ad_ground(*cl); },
-                1e-5, 1e-10},
-               {"GroundWithCloudHandling", [wc] { return ad_ground(*wc); },
-                1e-5, 1e-10}});
+              {{.name = "GroundCoxmunkPlusLambertian",
+                .f = [cl] { return ad_ground(*cl); },
+                .rel_tol = 1e-5,
+                .abs_tol = 1e-10},
+               {.name = "GroundWithCloudHandling",
+                .f = [wc] { return ad_ground(*wc); },
+                .rel_tol = 1e-5,
+                .abs_tol = 1e-10}});
   }
 }
 
@@ -652,13 +715,22 @@ BOOST_AUTO_TEST_CASE(atmosphere_parts)
       concat({attach(sv, p), attach(sv, alev), attach(sv, alog)});
   run_table(sv, x, relative_step(x),
             {
-                {"PressureSigma", [p] { return ad_pressure(*p); }, 1e-6, 1e-6},
-                {"AerosolExtinctionLevel",
-                 [alev] { return ad_aerosol_ext(*alev); }, 1e-6, 1e-12},
-                {"AerosolExtinctionLog",
-                 [alog] { return ad_aerosol_ext(*alog); }, 1e-6, 1e-12},
-                {"PressureWithCloudHandling",
-                 [pcl] { return ad_pressure(*pcl); }, 1e-6, 1e-6},
+                {.name = "PressureSigma",
+                 .f = [p] { return ad_pressure(*p); },
+                 .rel_tol = 1e-6,
+                 .abs_tol = 1e-6},
+                {.name = "AerosolExtinctionLevel",
+                 .f = [alev] { return ad_aerosol_ext(*alev); },
+                 .rel_tol = 1e-6,
+                 .abs_tol = 1e-12},
+                {.name = "AerosolExtinctionLog",
+                 .f = [alog] { return ad_aerosol_ext(*alog); },
+                 .rel_tol = 1e-6,
+                 .abs_tol = 1e-12},
+                {.name = "PressureWithCloudHandling",
+                 .f = [pcl] { return ad_pressure(*pcl); },
+                 .rel_tol = 1e-6,
+                 .abs_tol = 1e-6},
             });
 }
 
@@ -677,10 +749,14 @@ BOOST_AUTO_TEST_CASE(temperature_level)
   auto toff = boost::make_shared<TemperatureLevelOffset>(p, tl, 1.5);
   Array<double, 1> x = concat({attach(sv, p), attach(sv, t), attach(sv, toff)});
   run_table(sv, x, relative_step(x),
-            {{"TemperatureLevel", [t, p] { return ad_temperature(*t, *p); },
-              1e-6, 1e-8},
-             {"TemperatureLevelOffset",
-              [toff, p] { return ad_temperature(*toff, *p); }, 1e-6, 1e-8}});
+            {{.name = "TemperatureLevel",
+              .f = [t, p] { return ad_temperature(*t, *p); },
+              .rel_tol = 1e-6,
+              .abs_tol = 1e-8},
+             {.name = "TemperatureLevelOffset",
+              .f = [toff, p] { return ad_temperature(*toff, *p); },
+              .rel_tol = 1e-6,
+              .abs_tol = 1e-8}});
 }
 
 // Origin: plan FT3(c)
@@ -724,33 +800,49 @@ BOOST_AUTO_TEST_CASE(other_state_elements)
   run_table(
       sv, x, relative_step(x),
       {
-          {"StokesCoefficientFraction", [stokes] { return ad_stokes(*stokes); },
-           1e-6, 1e-12},
-          {"SurfaceTemperatureDirect",
-           [surft] { return ad_scalar(surft->surface_temperature(1).value); },
-           1e-6, 1e-10},
-          {"PcloudDirect",
-           [pcloud] { return ad_scalar(pcloud->pressure_cloud(1).value); },
-           1e-6, 1e-6},
-          {"ScaleCloudDirect",
-           [scloud] { return ad_scalar(scloud->scale_cloud(1)); }, 1e-6, 1e-12},
-          {"CloudFractionFromState",
-           [cfrac] { return ad_scalar(cfrac->cloud_fraction()); }, 1e-6, 1e-12},
-          {"Cloud3dEffect",
-           [c3d, nvar, &g] {
-             return ad_spectrum_effect(*c3d, nvar, g,
-                                       Unit("W / cm^2 / sr / cm^-1"));
-           },
-           1e-6, 1e-12},
-          {"RadianceScalingSvFit",
-           [rsv, nvar] { return ad_instrument_correction(*rsv, nvar); }, 1e-6,
-           1e-12},
-          {"RadianceScalingSvMusesFit",
-           [rsm, nvar] { return ad_instrument_correction(*rsm, nvar); }, 1e-6,
-           1e-12},
-          {"EmpiricalOrthogonalFunction",
-           [eof, nvar] { return ad_instrument_correction(*eof, nvar); }, 1e-6,
-           1e-12},
+          {.name = "StokesCoefficientFraction",
+           .f = [stokes] { return ad_stokes(*stokes); },
+           .rel_tol = 1e-6,
+           .abs_tol = 1e-12},
+          {.name = "SurfaceTemperatureDirect",
+           .f =
+               [surft] {
+                 return ad_scalar(surft->surface_temperature(1).value);
+               },
+           .rel_tol = 1e-6,
+           .abs_tol = 1e-10},
+          {.name = "PcloudDirect",
+           .f = [pcloud] { return ad_scalar(pcloud->pressure_cloud(1).value); },
+           .rel_tol = 1e-6,
+           .abs_tol = 1e-6},
+          {.name = "ScaleCloudDirect",
+           .f = [scloud] { return ad_scalar(scloud->scale_cloud(1)); },
+           .rel_tol = 1e-6,
+           .abs_tol = 1e-12},
+          {.name = "CloudFractionFromState",
+           .f = [cfrac] { return ad_scalar(cfrac->cloud_fraction()); },
+           .rel_tol = 1e-6,
+           .abs_tol = 1e-12},
+          {.name = "Cloud3dEffect",
+           .f =
+               [c3d, nvar, &g] {
+                 return ad_spectrum_effect(*c3d, nvar, g,
+                                           Unit("W / cm^2 / sr / cm^-1"));
+               },
+           .rel_tol = 1e-6,
+           .abs_tol = 1e-12},
+          {.name = "RadianceScalingSvFit",
+           .f = [rsv, nvar] { return ad_instrument_correction(*rsv, nvar); },
+           .rel_tol = 1e-6,
+           .abs_tol = 1e-12},
+          {.name = "RadianceScalingSvMusesFit",
+           .f = [rsm, nvar] { return ad_instrument_correction(*rsm, nvar); },
+           .rel_tol = 1e-6,
+           .abs_tol = 1e-12},
+          {.name = "EmpiricalOrthogonalFunction",
+           .f = [eof, nvar] { return ad_instrument_correction(*eof, nvar); },
+           .rel_tol = 1e-6,
+           .abs_tol = 1e-12},
       });
 }
 

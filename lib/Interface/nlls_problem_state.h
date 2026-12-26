@@ -62,6 +62,7 @@ public:
   //-----------------------------------------------------------------------
 
   NLLSProblemState(const NLLSProblemState& s) : ProblemState(s) { set(s); }
+  NLLSProblemState& operator=(const NLLSProblemState&) = delete;
 
   ~NLLSProblemState() override = default;
 

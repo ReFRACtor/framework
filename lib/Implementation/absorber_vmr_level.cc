@@ -111,7 +111,7 @@ void AbsorberVmrLevel::calc_vmr() const
   }
 
   for(int i = 0; i < mapped_pressure->pressure_grid().rows(); ++i) {
-    vmrlist.push_back(mapped_state_coeff(i));
+    vmrlist.emplace_back(mapped_state_coeff(i));
     plist.push_back(
         mapped_pressure->pressure_grid(Pressure::NATIVE_ORDER)(i).value);
   }

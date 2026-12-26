@@ -30,7 +30,7 @@ FP_IMPLEMENT(Output);
 template<class T>
 void Output::pass_to_write_t(const std::string& Dataset_name, boost::any* D)
 {
-  using T2 = typename boost::function<T()>;
+  using T2 = boost::function<T()>;
   if(boost::any_cast<T2>(D)) {
     T2* t = boost::any_cast<T2>(D);
     write_data(Dataset_name, (*t)());

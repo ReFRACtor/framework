@@ -96,8 +96,8 @@ BOOST_AUTO_TEST_CASE(write)
   h.shape_metadata("Arr1", "Dim1");
   h.shape_metadata("Arr2", "Dim1", "Dim2");
   std::vector<std::string> svec;
-  svec.push_back(std::string("string1"));
-  svec.push_back(std::string("string2"));
+  svec.emplace_back("string1");
+  svec.emplace_back("string2");
   h.write_attribute("/TestGroup4/att5", svec);
   h.close();
   HdfFile hread("hdf_file_write.h5");

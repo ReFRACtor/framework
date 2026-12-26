@@ -84,7 +84,7 @@ public:
         throw err;
       }
       for(int chan_idx = 0; chan_idx < range_.rows(); chan_idx++) {
-        bad_sample_mask_.push_back(blitz::Array<bool, 1>());
+        bad_sample_mask_.emplace_back();
       }
     }
 

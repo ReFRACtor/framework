@@ -90,8 +90,8 @@ BOOST_AUTO_TEST_CASE(omi_muses_case)
 namespace {
 struct FastApplyCase {
   FastApplyCase()
-    : n(64), nhr(40), npix(5), nsv(2), uh(npix, nsv), kr(n, nsv), ki(n, nsv),
-      kern(n, nsv), extract(npix), rad(nhr)
+    : uh(npix, nsv), kr(n, nsv), ki(n, nsv), kern(n, nsv), extract(npix),
+      rad(nhr)
   {
     extract = 10, 15, 20, 25, 30;
     kern = 0;
@@ -143,7 +143,7 @@ struct FastApplyCase {
     return IlsFastApply(uh, kr, ki, extract, grid,
                         DoubleWithUnit(0.3, units::nm), "Band_1");
   }
-  int n, nhr, npix, nsv;
+  int n{64}, nhr{40}, npix{5}, nsv{2};
   Array<double, 2> uh, kr, ki, kern;
   Array<int, 1> extract;
   Array<double, 1> rad;

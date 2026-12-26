@@ -35,9 +35,9 @@ public:
     ArrayWithUnit<double, 1> ref_points_w_unit(ref_points, units::micron);
 
     std::vector<std::string> band_name;
-    band_name.push_back("ABO2");
-    band_name.push_back("WCO2");
-    band_name.push_back("SCO2");
+    band_name.emplace_back("ABO2");
+    band_name.emplace_back("WCO2");
+    band_name.emplace_back("SCO2");
 
     lambertian.reset(
         new GroundLambertian(params, ref_points_w_unit, band_name));

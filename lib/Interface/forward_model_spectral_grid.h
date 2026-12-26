@@ -83,9 +83,9 @@ public:
   virtual std::vector<boost::shared_ptr<GenericObject>> subobject_list() const
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    res.push_back(inst);
-    res.push_back(spectral_window);
-    res.push_back(spectrum_sampling);
+    res.emplace_back(inst);
+    res.emplace_back(spectral_window);
+    res.emplace_back(spectrum_sampling);
     return res;
   }
 

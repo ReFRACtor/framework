@@ -145,12 +145,13 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
+    res.reserve(aext.size() + aprop.size() + 2);
     for(const auto& i : aext)
-      res.push_back(i);
+      res.emplace_back(i);
     for(const auto& i : aprop)
-      res.push_back(i);
-    res.push_back(press);
-    res.push_back(rh);
+      res.emplace_back(i);
+    res.emplace_back(press);
+    res.emplace_back(rh);
     return res;
   }
 

@@ -190,7 +190,7 @@ void AbscoHdf::load_file()
     // HITRAN papers, such as "The HITRAN 2008 molecular spectroscopic
     // database", Journal of Quantitative Spectroscopy and Radiative
     // Transfer, vol. 110, pp. 533-572 (2009)
-    bname.push_back("h2o");
+    bname.emplace_back("h2o");
   else {
     Exception e;
     e << "Right now we only support H2O as a broadener (HITRAN index \"01\"). "
@@ -323,7 +323,7 @@ Array<double, 3> AbscoHdf::read_double(double Wn_in) const
 {
   int wi = wn_index(Wn_in);
   if(wi < cache_double_lbound || wi >= cache_double_ubound)
-    swap<double>(wi);
+    read_block<double>(wi);
   return read_cache<double>()(Range::all(), Range::all(), Range::all(),
                               wi - cache_double_lbound);
 }
@@ -333,7 +333,7 @@ Array<float, 3> AbscoHdf::read_float(double Wn_in) const
 {
   int wi = wn_index(Wn_in);
   if(wi < cache_float_lbound || wi >= cache_float_ubound)
-    swap<float>(wi);
+    read_block<float>(wi);
   return read_cache<float>()(Range::all(), Range::all(), Range::all(),
                              wi - cache_float_lbound);
 }
@@ -343,7 +343,7 @@ Array<float, 3> AbscoHdf::read_float(double Wn_in) const
 /// data if it isn't found.
 //-----------------------------------------------------------------------
 
-template<class T> void AbscoHdf::swap(int i) const
+template<class T> void AbscoHdf::read_block(int i) const
 {
   // First time through, set up space for cache.
   if(read_cache<T>().extent(fourthDim) == 0)

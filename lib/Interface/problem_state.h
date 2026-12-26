@@ -65,6 +65,7 @@ public:
   //-----------------------------------------------------------------------
 
   ProblemState(const ProblemState& s) { set(s); }
+  ProblemState& operator=(const ProblemState&) = delete;
 
   ~ProblemState() override = default;
 

@@ -178,11 +178,11 @@ void AbscoCoeff::load_file()
   else
     is_float_ = false;
   if(hfile->has_object("H2O_VMR")) {
-    bname.push_back("h2o");
+    bname.emplace_back("h2o");
     bvmr.push_back(hfile->read_field<double, 1>("H2O_VMR").copy());
   }
   if(hfile->has_object("O2_VMR")) {
-    bname.push_back("o2");
+    bname.emplace_back("o2");
     bvmr.push_back(hfile->read_field<double, 1>("O2_VMR").copy());
   }
 }
@@ -298,7 +298,7 @@ Array<double, 3> AbscoCoeff::read_double(double Wn_in) const
   wn_index(Wn_in, wi, f);
   if(wi < cache_double_lbound || wi >= cache_double_ubound ||
      ((wi + 1) < wngrid.rows() && (wi + 1) >= cache_double_ubound))
-    swap<double>(wi);
+    read_block<double>(wi);
   Array<double, 1> repvecs =
       read_cache<double>()(Range::all(), wi - cache_double_lbound);
   Array<double, 1> repvecs2 =
@@ -322,7 +322,7 @@ Array<float, 3> AbscoCoeff::read_float(double Wn_in) const
   wn_index(Wn_in, wi, f);
   if(wi < cache_float_lbound || wi >= cache_float_ubound ||
      ((wi + 1) < wngrid.rows() && (wi + 1) >= cache_float_ubound))
-    swap<float>(wi);
+    read_block<float>(wi);
   return read_cache<float>()(Range::all(), Range::all(), Range::all(),
                              wi - cache_float_lbound);
 }
@@ -332,7 +332,7 @@ Array<float, 3> AbscoCoeff::read_float(double Wn_in) const
 /// data if it isn't found.
 //-----------------------------------------------------------------------
 
-template<class T> void AbscoCoeff::swap(int i) const
+template<class T> void AbscoCoeff::read_block(int i) const
 {
   // First time through, set up space for cache. We add an extra point
   // at the end so we have the data needed for interpolating in the

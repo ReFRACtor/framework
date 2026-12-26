@@ -45,8 +45,8 @@ public:
   TY operator()([[maybe_unused]] const TX& x) const override { return y0_; }
   void print(std::ostream& Os) const { Os << "Return1Point"; }
 private:
-  TX x0_;
-  TY y0_;
+  TX x0_{};
+  TY y0_{};
   Return1Point() = default;
   friend class boost::serialization::access;
   template<class Archive>
@@ -80,10 +80,10 @@ public:
   }
   void print(std::ostream& Os) const { Os << "LinearInterpolate2Point"; }
 private:
-  TX x0_;
-  TX x1_;
-  TY y0_;
-  TY delta_y0_;
+  TX x0_{};
+  TX x1_{};
+  TY y0_{};
+  TY delta_y0_{};
   LinearInterpolate2Point() = default;
   friend class boost::serialization::access;
   template<class Archive>
@@ -165,8 +165,9 @@ public:
       throw Exception("Can not interpolate since interpolation map is empty.");
     }
 
-    using Itype = typename std::map<
-        TX, boost::shared_ptr<InterpolatePoint<TX, TY>>>::const_iterator;
+    using Itype =
+        std::map<TX,
+                 boost::shared_ptr<InterpolatePoint<TX, TY>>>::const_iterator;
     Itype i = inter.lower_bound(x);
     if(i == inter.end()) { // Are we past the end?
       switch(out_of_range) {
@@ -210,7 +211,7 @@ public:
   static std::string name() { return "linear linear"; }
 private:
   std::map<TX, boost::shared_ptr<InterpolatePoint<TX, TY>>> inter;
-  BehaviorOutOfRange out_of_range;
+  BehaviorOutOfRange out_of_range = OUT_OF_RANGE_EXTRAPOLATE;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

@@ -91,6 +91,8 @@ public:
   void print(std::ostream& Os) const override;
 
   GroundBrdf(const GroundBrdf&) = default;
+  GroundBrdf& operator=(const GroundBrdf&) = delete;
+  ~GroundBrdf() override = default;
 protected:
   GroundBrdf(const blitz::Array<double, 1>& Spec_coeffs,
              const ArrayWithUnit<double, 1>& Ref_points,

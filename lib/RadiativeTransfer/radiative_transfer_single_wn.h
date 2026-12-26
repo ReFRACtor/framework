@@ -81,7 +81,7 @@ public:
   {
     std::vector<boost::shared_ptr<GenericObject>> res =
         RadiativeTransferFixedStokesCoefficient::subobject_list();
-    res.push_back(atm);
+    res.emplace_back(atm);
     return res;
   }
 

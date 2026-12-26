@@ -431,11 +431,31 @@ std::string mode_name(LRadDriver::PsMode M)
 std::vector<LRadCase> lrad_cases()
 {
   std::vector<LRadCase> res;
-  res.push_back(LRadCase{1, lambertian_param(), 50.0, 30.0, 40.0});
-  res.push_back(LRadCase{2, coxmunk_param(0.0), 50.0, 30.0, 160.0});
-  res.push_back(LRadCase{2, coxmunk_param(1.0), 50.0, 30.0, 160.0});
-  res.push_back(LRadCase{3, brdf_param(), 50.0, 30.0, 40.0});
-  res.push_back(LRadCase{4, brdf_param(), 50.0, 30.0, 40.0});
+  res.push_back(LRadCase{.surface_type = 1,
+                         .spar = lambertian_param(),
+                         .sza = 50.0,
+                         .zen = 30.0,
+                         .azm = 40.0});
+  res.push_back(LRadCase{.surface_type = 2,
+                         .spar = coxmunk_param(0.0),
+                         .sza = 50.0,
+                         .zen = 30.0,
+                         .azm = 160.0});
+  res.push_back(LRadCase{.surface_type = 2,
+                         .spar = coxmunk_param(1.0),
+                         .sza = 50.0,
+                         .zen = 30.0,
+                         .azm = 160.0});
+  res.push_back(LRadCase{.surface_type = 3,
+                         .spar = brdf_param(),
+                         .sza = 50.0,
+                         .zen = 30.0,
+                         .azm = 40.0});
+  res.push_back(LRadCase{.surface_type = 4,
+                         .spar = brdf_param(),
+                         .sza = 50.0,
+                         .zen = 30.0,
+                         .azm = 40.0});
   return res;
 }
 
@@ -625,7 +645,11 @@ BOOST_FIXTURE_TEST_CASE(low_sun_enhanced, GlobalFixture)
   LRadTestAtmosphere a(6);
   for(double sza : {80.0, 88.0, 89.9})
     for(double zen : {0.0, 60.0}) {
-      LRadCase c{1, lambertian_param(), sza, zen, 30.0};
+      LRadCase c{.surface_type = 1,
+                 .spar = lambertian_param(),
+                 .sza = sza,
+                 .zen = zen,
+                 .azm = 30.0};
       std::ostringstream msg;
       msg << "enhanced, sza " << sza << ", zen " << zen;
       check_lrad_jacobian(3, LRadDriver::ENHANCED, a, c, false, 1e-6,
@@ -651,7 +675,11 @@ BOOST_FIXTURE_TEST_CASE(single_scatter_formula, GlobalFixture)
   a.tau = 0.2;
   a.omega = 0.8;
   for(double azm : {0.0, 70.0, 180.0}) {
-    LRadCase c{1, lambertian_param(), 40.0, 25.0, azm};
+    LRadCase c{.surface_type = 1,
+               .spar = lambertian_param(),
+               .sza = 40.0,
+               .zen = 25.0,
+               .azm = azm};
     LRadDriver d(a.nstream, 1, 1, false, false, LRadDriver::PLANE_PARALLEL);
     Array<double, 1> s;
     Array<double, 3> ja;
@@ -701,7 +729,11 @@ BOOST_AUTO_TEST_CASE(jacobians_before_linear_inputs)
 BOOST_AUTO_TEST_CASE(unknown_ps_mode_is_detect)
 {
   LRadTestAtmosphere a;
-  LRadCase c{1, lambertian_param(), 50.0, 30.0, 40.0};
+  LRadCase c{.surface_type = 1,
+             .spar = lambertian_param(),
+             .sza = 50.0,
+             .zen = 30.0,
+             .azm = 40.0};
   LRadDriver dbad(a.nstream, 3, 1, false, false,
                   static_cast<LRadDriver::PsMode>(99));
   LRadDriver denh(a.nstream, 3, 1, false, false, LRadDriver::ENHANCED);

@@ -158,15 +158,15 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    res.push_back(press);
-    res.push_back(temp);
+    res.emplace_back(press);
+    res.emplace_back(temp);
     for(const auto& i : alt)
-      res.push_back(i);
+      res.emplace_back(i);
     for(const auto& i : vmr)
-      res.push_back(i);
+      res.emplace_back(i);
     for(const auto& i : gas_absorption)
-      res.push_back(i);
-    res.push_back(c);
+      res.emplace_back(i);
+    res.emplace_back(c);
     return res;
   }
 

@@ -401,7 +401,6 @@
 1	script/rt_interface_generation/create_vlidort_interface-2.8.py: I001 [*] Import block is un-sorted or un-formatted
 11	script/rt_interface_generation/fp_interface_tools.py: B006 Do not use mutable data structures for argument defaults
 1	script/rt_interface_generation/fp_interface_tools.py: F401 [*] `fortran_model` imported but unused
-1	script/rt_interface_generation/fp_interface_tools.py: F401 [*] `re` imported but unused
 1	script/rt_interface_generation/fp_interface_tools.py: F401 [*] `string.Formatter` imported but unused
 1	script/rt_interface_generation/fp_interface_tools.py: F401 [*] `string` imported but unused
 1	script/rt_interface_generation/fp_interface_tools.py: I001 [*] Import block is un-sorted or un-formatted
@@ -428,7 +427,7 @@
 3	script/rt_interface_generation/variable_wrappers.py: RUF059 Unpacked variable `return_type` is never used
 6	script/rt_interface_generation/variable_wrappers.py: TRY002 Create your own exception
 54	script/rt_interface_generation/variable_wrappers.py: UP031 Use format specifiers instead of percent format
-25	script/rt_interface_generation/variable_wrappers.py: UP032 [*] Use f-string instead of `format` call
+24	script/rt_interface_generation/variable_wrappers.py: UP032 [*] Use f-string instead of `format` call
 1	script/rt_interface_generation/vlidort_config.py: ISC004 Unparenthesized implicit string concatenation in collection
 1	script/rt_interface_generation/vlidort_parse.py: I001 [*] Import block is un-sorted or un-formatted
 1	script/usercustomize.py: B018 Found useless expression. Either assign it to a variable or remove it.

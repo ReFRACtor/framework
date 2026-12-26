@@ -56,7 +56,7 @@ hdf_file(F.file_name()), hdf_group(Group_name)
   Array<double, 1> qscatvt(qscatv.rows());
   Array<double, 1> qextvt(qextv.rows());
   for(int i = 0; i < rhv.rows(); ++i) {
-    rh_val.push_back(rhv(i));
+    rh_val.emplace_back(rhv(i));
     rh_val_d.push_back(rhv(i));
     qscatvt = qscatv(Range::all(), i);
     qextvt = qextv(Range::all(), i);
@@ -88,7 +88,7 @@ AerosolPropertyRhHdf::extinction_coefficient_each_layer_not_used(
   std::vector<AutoDerivative<double>> qextv;
   qextv.reserve(rh_val.size());
   for(std::size_t i = 0; i < rh_val.size(); ++i)
-    qextv.push_back((*qext[i])(wn));
+    qextv.emplace_back((*qext[i])(wn));
   LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>> lin(
       rh_val.begin(), rh_val.end(), qextv.begin());
   ArrayAd<double, 1> rhl = rh->relative_humidity_layer();
@@ -129,7 +129,7 @@ AerosolPropertyRhHdf::scattering_coefficient_each_layer_not_used(
   std::vector<AutoDerivative<double>> qscatv;
   qscatv.reserve(rh_val.size());
   for(std::size_t i = 0; i < rh_val.size(); ++i)
-    qscatv.push_back((*qscat[i])(wn));
+    qscatv.emplace_back((*qscat[i])(wn));
   LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>> lin(
       rh_val.begin(), rh_val.end(), qscatv.begin());
   ArrayAd<double, 1> rhl = rh->relative_humidity_layer();

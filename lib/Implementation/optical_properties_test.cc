@@ -169,7 +169,7 @@ BOOST_AUTO_TEST_CASE(rt_basis_checks)
   aer_ext.value() = 0.3;
   aer_sca.value() = 0.25;
   std::vector<ArrayAd<double, 3>> pf;
-  pf.push_back(ArrayAd<double, 3>(3, nlay, 1, 0));
+  pf.emplace_back(3, nlay, 1, 0);
   pf[0].value() = 1.0;
   boost::shared_ptr<AerosolPhaseFunctionHelper> helper =
       boost::make_shared<AerosolPhaseFunctionPassThruHelper>(pf);
@@ -188,7 +188,7 @@ BOOST_AUTO_TEST_CASE(rt_basis_checks)
       "same size jacobian (4) if they are not constant");
   // Phase function moments that depend on the state are not handled
   std::vector<ArrayAd<double, 3>> pf_jac;
-  pf_jac.push_back(ArrayAd<double, 3>(3, nlay, 1, 2));
+  pf_jac.emplace_back(3, nlay, 1, 2);
   pf_jac[0].value() = 1.0;
   pf_jac[0].jacobian() = 1.0;
   boost::shared_ptr<AerosolPhaseFunctionHelper> helper_jac =

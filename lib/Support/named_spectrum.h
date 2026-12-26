@@ -40,7 +40,7 @@ public:
 
   virtual int index() const { return index_; }
 
-  void print(std::ostream& Os) const
+  void print(std::ostream& Os) const override
   {
     Os << "NamedSpectrum:" << '\n'
        << "  name: " << name_ << '\n'

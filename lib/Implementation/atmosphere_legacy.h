@@ -272,25 +272,25 @@ public:
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
     if(absorber)
-      res.push_back(absorber);
+      res.emplace_back(absorber);
     if(pressure)
-      res.push_back(pressure);
+      res.emplace_back(pressure);
     if(temperature)
-      res.push_back(temperature);
+      res.emplace_back(temperature);
     if(aerosol)
-      res.push_back(aerosol);
+      res.emplace_back(aerosol);
     if(rh)
-      res.push_back(rh);
+      res.emplace_back(rh);
     if(ground_ptr)
-      res.push_back(ground_ptr);
+      res.emplace_back(ground_ptr);
     if(rayleigh)
-      res.push_back(rayleigh);
+      res.emplace_back(rayleigh);
     if(surface_temp)
-      res.push_back(surface_temp);
+      res.emplace_back(surface_temp);
     if(constant)
-      res.push_back(constant);
+      res.emplace_back(constant);
     for(const auto& i : alt)
-      res.push_back(i);
+      res.emplace_back(i);
     return res;
   }
 

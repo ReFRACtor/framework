@@ -121,8 +121,8 @@ void FullPhysics::add_serialize_instances_state_mapping(
         Array<double, 1> o(3);
         o = 1, 2, 3;
         std::vector<boost::shared_ptr<StateMapping>> m;
-        m.push_back(boost::make_shared<StateMappingLog>());
-        m.push_back(boost::make_shared<StateMappingScale>(2.0, o));
+        m.emplace_back(boost::make_shared<StateMappingLog>());
+        m.emplace_back(boost::make_shared<StateMappingScale>(2.0, o));
         return boost::make_shared<StateMappingComposite>(m);
       },
       check_mapping(1));

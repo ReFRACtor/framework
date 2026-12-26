@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE(low_resolution_grid)
   std::vector<SpectralDomain> lgrid_calc;
   lgrid_calc.reserve(static_cast<std::size_t>(fg.number_spectrometer()));
   for(int spec_idx = 0; spec_idx < fg.number_spectrometer(); spec_idx++) {
-    lgrid_calc.push_back(fg.low_resolution_grid(spec_idx).data());
+    lgrid_calc.emplace_back(fg.low_resolution_grid(spec_idx).data());
   }
 
   check_expected_grid(expected_file, lgrid_calc);
@@ -104,7 +104,7 @@ BOOST_AUTO_TEST_CASE(high_resolution_grid)
   std::vector<SpectralDomain> hgrid_calc;
   hgrid_calc.reserve(static_cast<std::size_t>(fg.number_spectrometer()));
   for(int spec_idx = 0; spec_idx < fg.number_spectrometer(); spec_idx++) {
-    hgrid_calc.push_back(fg.high_resolution_grid(spec_idx).data());
+    hgrid_calc.emplace_back(fg.high_resolution_grid(spec_idx).data());
   }
   check_expected_grid(expected_file, hgrid_calc);
 
@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(high_resolution_interpolated_grid)
   std::vector<SpectralDomain> hgrid_interp_calc;
   hgrid_interp_calc.reserve(static_cast<std::size_t>(fg.number_spectrometer()));
   for(int spec_idx = 0; spec_idx < fg.number_spectrometer(); spec_idx++) {
-    hgrid_interp_calc.push_back(
+    hgrid_interp_calc.emplace_back(
         fg.high_resolution_interpolated_grid(spec_idx).data());
   }
 

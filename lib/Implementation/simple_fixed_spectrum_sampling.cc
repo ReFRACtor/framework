@@ -32,7 +32,7 @@ SimpleFixedSpectrumSampling::SimpleFixedSpectrumSampling(double wn_start,
   Array<double, 1> wn(nspec);
   for(int i = 0; i < nspec; ++i)
     wn(i) = wn_start + i * wn_step;
-  spec_domain.push_back(SpectralDomain(wn));
+  spec_domain.emplace_back(wn);
 }
 
 //-----------------------------------------------------------------------
@@ -58,15 +58,15 @@ SimpleFixedSpectrumSampling::SimpleFixedSpectrumSampling(
   Array<double, 1> wn(nspec1);
   for(int i = 0; i < nspec1; ++i)
     wn(i) = wn_start1 + i * wn_step1;
-  spec_domain.push_back(SpectralDomain(wn.copy()));
+  spec_domain.emplace_back(wn.copy());
   wn.resize(nspec2);
   for(int i = 0; i < nspec2; ++i)
     wn(i) = wn_start2 + i * wn_step2;
-  spec_domain.push_back(SpectralDomain(wn.copy()));
+  spec_domain.emplace_back(wn.copy());
   wn.resize(nspec3);
   for(int i = 0; i < nspec3; ++i)
     wn(i) = wn_start3 + i * wn_step3;
-  spec_domain.push_back(SpectralDomain(wn.copy()));
+  spec_domain.emplace_back(wn.copy());
 }
 
 //-----------------------------------------------------------------------

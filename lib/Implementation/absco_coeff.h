@@ -76,7 +76,7 @@ private:
   mutable blitz::Array<double, 2> read_cache_double;
   mutable blitz::Array<float, 2> read_cache_float;
   template<class T> blitz::Array<T, 2>& read_cache() const;
-  template<class T> void swap(int i) const;
+  template<class T> void read_block(int i) const;
   std::string field_name;
   std::vector<std::string> bname;
   blitz::Array<double, 1> pgrid;

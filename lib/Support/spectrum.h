@@ -42,7 +42,7 @@ public:
     return Spectrum(spec_domain_.clone(), spec_range_.clone());
   }
 
-  void print(std::ostream& Os) const { Os << "Spectrum"; }
+  virtual void print(std::ostream& Os) const { Os << "Spectrum"; }
 
   /// Default constructor needed for SWIG
   Spectrum() = default;

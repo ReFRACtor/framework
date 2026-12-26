@@ -10,8 +10,8 @@ namespace FullPhysics {
 *******************************************************************/
 template<class T> class BinMap {
 public:
-  using const_iterator = typename std::map<double, T>::const_iterator;
-  using iterator = typename std::map<double, T>::iterator;
+  using const_iterator = std::map<double, T>::const_iterator;
+  using iterator = std::map<double, T>::iterator;
   const_iterator begin() const { return val.begin(); }
   iterator begin() { return val.begin(); }
   const_iterator end() const { return val.end(); }
@@ -54,7 +54,7 @@ public:
 
   const T& operator[](double x) const
   {
-    using Itype = typename std::map<double, T>::const_iterator;
+    using Itype = std::map<double, T>::const_iterator;
     Itype i = val.lower_bound(x);
     if(i == val.end())
       return val.rbegin()->second;
@@ -63,7 +63,7 @@ public:
   }
   T& operator[](double x)
   {
-    using Itype = typename std::map<double, T>::iterator;
+    using Itype = std::map<double, T>::iterator;
     Itype i = val.lower_bound(x);
     if(i == val.end())
       return val.rbegin()->second;

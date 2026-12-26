@@ -170,8 +170,8 @@ public:
   {
     std::vector<boost::shared_ptr<GenericObject>> res =
         RadiativeTransferSingleWn::subobject_list();
-    res.push_back(rt);
-    res.push_back(driver);
+    res.emplace_back(rt);
+    res.emplace_back(driver);
     return res;
   }
 private:
@@ -216,8 +216,8 @@ public:
   {
     std::vector<boost::shared_ptr<GenericObject>> res =
         RadiativeTransferFixedStokesCoefficient::subobject_list();
-    res.push_back(rt);
-    res.push_back(driver);
+    res.emplace_back(rt);
+    res.emplace_back(driver);
     return res;
   }
 private:

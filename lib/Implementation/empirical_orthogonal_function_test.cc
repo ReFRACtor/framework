@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_CASE(basic)
   boost::shared_ptr<EmpiricalOrthogonalFunction> eof(
       new EmpiricalOrthogonalFunction(1.0, *d, hf_eof, 0, 0, 1,
                                       ils_tab->band_name()));
-  corr[0].push_back(eof);
+  corr[0].emplace_back(eof);
 
   ils_tab.reset(new IlsTableLinear(hf_ils, 1, "WC-Band"));
 

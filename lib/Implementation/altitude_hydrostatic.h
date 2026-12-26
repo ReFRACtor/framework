@@ -11,7 +11,7 @@ namespace FullPhysics {
 class AltitudeHydrostatic;
 class AltitudeHydrostaticCache : public CalculationCache<AltitudeHydrostatic> {
 public:
-  AltitudeHydrostaticCache() : owner(0) {}
+  AltitudeHydrostaticCache() = default;
   ~AltitudeHydrostaticCache() override = default;
   void fill_cache(const AltitudeHydrostatic& A) override;
   // The pressure or temperature changed: the altitude and gravity values are stale, and so is
@@ -25,7 +25,7 @@ public:
 private:
   // The altitude this is the cache of, not owned. Not serialized, AltitudeHydrostatic sets it
   // when it is created and loaded.
-  const AltitudeHydrostatic* owner;
+  const AltitudeHydrostatic* owner{nullptr};
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

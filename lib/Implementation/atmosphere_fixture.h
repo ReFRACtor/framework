@@ -22,6 +22,8 @@ class AtmosphereFixture : public LambertianConfigurationFixture {
 public:
   AtmosphereFixture();
   ~AtmosphereFixture() override { statev->remove_observer(*atm); }
+  AtmosphereFixture(const AtmosphereFixture&) = delete;
+  AtmosphereFixture& operator=(const AtmosphereFixture&) = delete;
 
   /// Atmosphere read from LuaConfigurationFixture
   boost::shared_ptr<AtmosphereStandard> atm;

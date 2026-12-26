@@ -44,8 +44,8 @@ public:
             const boost::shared_ptr<TestSub>& B)
   {
     std::vector<boost::shared_ptr<SubStateVectorObserver>> p;
-    p.push_back(A);
-    p.push_back(B);
+    p.emplace_back(A);
+    p.emplace_back(B);
     initialize(p);
   }
   virtual void print(std::ostream& Os) const { Os << "TestProxy"; }

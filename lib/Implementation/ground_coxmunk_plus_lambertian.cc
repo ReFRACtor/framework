@@ -47,8 +47,8 @@ REGISTER_LUA_END()
 lambertian_(Lambertian)
 {
   std::vector<boost::shared_ptr<SubStateVectorObserver>> proxied;
-  proxied.push_back(coxmunk_);
-  proxied.push_back(lambertian_);
+  proxied.emplace_back(coxmunk_);
+  proxied.emplace_back(lambertian_);
   initialize(proxied);
 }
 

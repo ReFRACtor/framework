@@ -31,6 +31,7 @@ public:
   //-----------------------------------------------------------------------
 
   CostFuncState(const CostFuncState& s) : ProblemState(s) { set(s); }
+  CostFuncState& operator=(const CostFuncState&) = delete;
 
   ~CostFuncState() override = default;
 

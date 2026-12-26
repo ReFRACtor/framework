@@ -72,6 +72,8 @@ public:
                const std::string& Band_name);
 
   ~IlsFastApply() override;
+  IlsFastApply(const IlsFastApply&) = delete;
+  IlsFastApply& operator=(const IlsFastApply&) = delete;
 
   //-----------------------------------------------------------------------
   /// Apply the ILS using offline computed FFT transformed singular
@@ -126,9 +128,7 @@ private:
   gsl_fft_complex_wavetable* fft_wavetable;
   gsl_fft_complex_workspace* fft_workspace;
   void init_fft();
-  IlsFastApply() : fft_size(0), fft_wavetable(nullptr), fft_workspace(nullptr)
-  {
-  }
+  IlsFastApply() : fft_wavetable(nullptr), fft_workspace(nullptr) {}
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

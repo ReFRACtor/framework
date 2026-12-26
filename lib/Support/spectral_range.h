@@ -59,6 +59,7 @@ public:
   }
 
   SpectralRange(const SpectralRange&) = default;
+  ~SpectralRange() override = default;
 
   //-----------------------------------------------------------------------
   /// Assignment operator so internals are correctly set

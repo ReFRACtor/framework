@@ -19,8 +19,8 @@ public:
   virtual void print(std::ostream& Os) const { Os << "LogTiming"; }
   virtual void write_to_log(const std::string& Prefix = "") const;
 private:
-  int number_divergent;
-  int number_iteration;
+  int number_divergent{-1};
+  int number_iteration{-1};
   boost::timer::cpu_timer wall_clock;
   double cpu_factor;
   double speed_mhz;

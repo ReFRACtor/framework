@@ -52,7 +52,7 @@ public:
     return read_array(group_name + "/temperature");
   }
 
-  void print(std::ostream& Os) const { Os << "ExampleMetFile"; }
+  void print(std::ostream& Os) const override { Os << "ExampleMetFile"; }
 
   const boost::shared_ptr<HdfFile>& input() const { return input_; }
 

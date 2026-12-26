@@ -76,8 +76,8 @@ public:
 // of variables
 class OddHelper : public AerosolPhaseFunctionHelper {
 public:
-  OddHelper(const std::vector<int>& Nvar) : nvar(Nvar) {}
-  virtual ~OddHelper() {}
+  explicit OddHelper(const std::vector<int>& Nvar) : nvar(Nvar) {}
+  ~OddHelper() override = default;
   const std::vector<ArrayAd<double, 3>>
   phase_function_moments_per_particle(int = -1, int = -1) const override
   {
@@ -215,7 +215,7 @@ namespace {
 // and OpticalPropertiesPca do
 class GasPerLayerOnly : public OpticalPropertiesImpBase {
 public:
-  GasPerLayerOnly(int Ngas_layer)
+  explicit GasPerLayerOnly(int Ngas_layer)
   {
     rayleigh_optical_depth_.reference(rayleigh());
     gas_optical_depth_per_layer_.resize(Ngas_layer, 2);

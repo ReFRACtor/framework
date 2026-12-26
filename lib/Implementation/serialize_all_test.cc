@@ -192,7 +192,7 @@ BOOST_AUTO_TEST_CASE(fixture_classes_in_table)
   };
   for(auto f : files)
     for(const auto& n : archive_class_names(f))
-      BOOST_CHECK_MESSAGE(names.count(n) || not_in_table.count(n),
+      BOOST_CHECK_MESSAGE(names.contains(n) || not_in_table.contains(n),
                           "Class " << n << " of " << f
                                    << " has no serialize_instances entry");
 }

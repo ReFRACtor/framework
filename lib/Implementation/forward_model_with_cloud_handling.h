@@ -191,8 +191,8 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    res.push_back(fmodel_);
-    res.push_back(cfrac_);
+    res.emplace_back(fmodel_);
+    res.emplace_back(cfrac_);
     return res;
   }
 private:

@@ -98,9 +98,9 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    res.push_back(doppler_shift_);
-    res.push_back(absorption_spectrum_);
-    res.push_back(continuum_spectrum_);
+    res.emplace_back(doppler_shift_);
+    res.emplace_back(absorption_spectrum_);
+    res.emplace_back(continuum_spectrum_);
     return res;
   }
 

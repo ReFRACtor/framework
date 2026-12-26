@@ -26,7 +26,7 @@ public:
   /// \brief Default Constructor
   //-----------------------------------------------------------------------
 
-  CostFuncDiff() : CostFunc(), d_count(0) {}
+  CostFuncDiff() : CostFunc() {}
 
   ~CostFuncDiff() override = default;
 
@@ -209,7 +209,7 @@ protected:
 
 
 private:
-  int d_count;
+  int d_count{0};
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

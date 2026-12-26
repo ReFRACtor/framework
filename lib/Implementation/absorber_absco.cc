@@ -283,7 +283,7 @@ void AbsorberAbsco::create_sublayer() const
       psub_vec.push_back(pv);
     }
     int end = (static_cast<int>(psub_vec.size())) - 1;
-    layer_range.push_back(Range(start, end));
+    layer_range.emplace_back(start, end);
     // Start next layer with the last pressure in the current layer.
     start = end;
   }

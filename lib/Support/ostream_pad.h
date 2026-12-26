@@ -5,9 +5,7 @@
 namespace FullPhysics {
 class OstreamPadFilter : public boost::iostreams::output_filter {
 public:
-  explicit OstreamPadFilter(const std::string& Pad) : pad(Pad), need_pad(true)
-  {
-  }
+  explicit OstreamPadFilter(const std::string& Pad) : pad(Pad) {}
   template<typename Sink> bool put(Sink& snk, char c)
   {
     if(need_pad) {
@@ -19,7 +17,7 @@ public:
   }
 private:
   std::string pad;
-  bool need_pad;
+  bool need_pad{true};
 };
 
 /****************************************************************/ /**

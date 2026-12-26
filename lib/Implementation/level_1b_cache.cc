@@ -74,18 +74,18 @@ Level1bCache::Level1bCache(
     throw Exception("All the arguments need to be the same size");
 
   for(int i = 0; i < Lat.rows(); ++i) {
-    lat.push_back(DoubleWithUnit(Lat(i), "deg"));
-    lon.push_back(DoubleWithUnit(Lon(i), "deg"));
-    szen.push_back(DoubleWithUnit(Sounding_zenith(i), "deg"));
-    sazm.push_back(DoubleWithUnit(Sounding_azimuth(i), "deg"));
-    solzen.push_back(DoubleWithUnit(Solar_zenith(i), "deg"));
-    solazm.push_back(DoubleWithUnit(Solar_azimuth(i), "deg"));
-    alt.push_back(DoubleWithUnit(Altitude(i), "m"));
-    rvel.push_back(DoubleWithUnit(Relative_velocity(i), "m/s"));
+    lat.emplace_back(Lat(i), "deg");
+    lon.emplace_back(Lon(i), "deg");
+    szen.emplace_back(Sounding_zenith(i), "deg");
+    sazm.emplace_back(Sounding_azimuth(i), "deg");
+    solzen.emplace_back(Solar_zenith(i), "deg");
+    solazm.emplace_back(Solar_azimuth(i), "deg");
+    alt.emplace_back(Altitude(i), "m");
+    rvel.emplace_back(Relative_velocity(i), "m/s");
     blitz::Array<double, 1> stk(Stokes_coeff(i, ra));
     stk_coeff.push_back(stk.copy());
     samp_grid.push_back(Samp_grid[static_cast<std::size_t>(i)]->clone());
-    tm.push_back(Time(*Tm[static_cast<std::size_t>(i)]));
+    tm.emplace_back(*Tm[static_cast<std::size_t>(i)]);
     rad.push_back(Rad[static_cast<std::size_t>(i)]->clone());
   }
 }

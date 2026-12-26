@@ -418,11 +418,19 @@ BOOST_FIXTURE_TEST_CASE(small_window_jacobian, LambertianConfigurationFixture)
   check_state_vector_jacobian(
       *config_state_vector, x0, step,
       std::vector<StateVectorJacobianCheck>{
-          {"StandardForwardModel radiance, albedo", f, 1e-6, 1e-12, v}});
+          {.name = "StandardForwardModel radiance, albedo",
+           .f = f,
+           .rel_tol = 1e-6,
+           .abs_tol = 1e-12,
+           .value = v}});
   check_state_vector_jacobian(
       *config_state_vector, x0, step_disp,
       std::vector<StateVectorJacobianCheck>{
-          {"StandardForwardModel radiance, dispersion", f, 2e-2, 1e-12, v}});
+          {.name = "StandardForwardModel radiance, dispersion",
+           .f = f,
+           .rel_tol = 2e-2,
+           .abs_tol = 1e-12,
+           .value = v}});
   BOOST_TEST_MESSAGE(
       "small_window_jacobian "
       << std::chrono::duration<double>(std::chrono::steady_clock::now() - start)

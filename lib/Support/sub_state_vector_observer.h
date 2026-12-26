@@ -142,7 +142,7 @@ protected:
   /// finishing there constructor.
   //-----------------------------------------------------------------------
 
-  SubStateVectorObserver() : pstart(-1), plen(0) {}
+  SubStateVectorObserver() : pstart(-1) {}
 
   void state_vector_observer_initialize(int Plen);
 

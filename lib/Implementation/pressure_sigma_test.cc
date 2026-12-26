@@ -12,13 +12,13 @@ using namespace blitz;
 namespace FullPhysics {
 class TestObserver : public Observer<Pressure> {
 public:
-  TestObserver() : data(0) {}
+  TestObserver() = default;
   ~TestObserver() override = default;
   void notify_update(const Pressure& P) override
   {
     data = static_cast<int>(P.surface_pressure_value());
   };
-  int data;
+  int data{0};
   template<class Archive> void serialize(Archive& ar, const unsigned int)
   {
     ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure) & FP_NVP(data);

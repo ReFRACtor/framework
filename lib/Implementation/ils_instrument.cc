@@ -139,11 +139,12 @@ std::vector<boost::shared_ptr<GenericObject>>
 IlsInstrument::subobject_list() const
 {
   std::vector<boost::shared_ptr<GenericObject>> res;
+  res.reserve(ils_.size());
   for(const auto& i : ils_)
-    res.push_back(i);
+    res.emplace_back(i);
   for(const auto& i : inst_corr) {
     for(const auto& j : i)
-      res.push_back(j);
+      res.emplace_back(j);
   }
   return res;
 }

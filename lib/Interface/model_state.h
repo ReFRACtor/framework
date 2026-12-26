@@ -50,6 +50,7 @@ public:
   //-----------------------------------------------------------------------
 
   ModelState(const ModelState& s) : ProblemState(s) { set(s); }
+  ModelState& operator=(const ModelState&) = delete;
 
   ~ModelState() override = default;
 

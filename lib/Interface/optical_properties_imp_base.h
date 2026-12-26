@@ -97,12 +97,7 @@ private:
 
 class OpticalPropertiesImpBase : public virtual OpticalProperties {
 public:
-  OpticalPropertiesImpBase()
-    : initialized(false), cached_num_moments(-1), cached_num_scattering(-1),
-      portion_num_moments(-1), portion_num_scattering(-1),
-      total_num_moments(-1), total_num_scattering(-1)
-  {
-  }
+  OpticalPropertiesImpBase() = default;
 
   //-----------------------------------------------------------------------
   /// Deconstructor
@@ -232,7 +227,7 @@ public:
 
 protected:
   // Initialization protection
-  bool initialized;
+  bool initialized{false};
   void assert_init() const;
   void assert_sizes() const;
 
@@ -266,12 +261,12 @@ protected:
   // The sizes each phase function cache was computed for: the moments
   // per particle, the aerosol portion and the total each have their own,
   // since any of them can be asked for directly with other sizes.
-  mutable int cached_num_moments;
-  mutable int cached_num_scattering;
-  mutable int portion_num_moments;
-  mutable int portion_num_scattering;
-  mutable int total_num_moments;
-  mutable int total_num_scattering;
+  mutable int cached_num_moments{-1};
+  mutable int cached_num_scattering{-1};
+  mutable int portion_num_moments{-1};
+  mutable int portion_num_scattering{-1};
+  mutable int total_num_moments{-1};
+  mutable int total_num_scattering{-1};
   boost::shared_ptr<AerosolPhaseFunctionHelper> aerosol_phase_function_helper_;
   mutable std::vector<ArrayAd<double, 3>>
       aerosol_phase_function_moments_per_particle_;

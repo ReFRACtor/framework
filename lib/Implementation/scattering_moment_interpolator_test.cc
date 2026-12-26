@@ -14,7 +14,7 @@ BOOST_AUTO_TEST_CASE(sorted_check)
   std::vector<double> wn_same = {1.0, 1.0, 2.0};
   std::vector<Array<double, 2>> pf;
   for(int i = 0; i < 3; ++i) {
-    pf.push_back(Array<double, 2>(2, 1));
+    pf.emplace_back(2, 1);
     pf.back() = 1.0 + i;
   }
   // Interpolation between the first two points

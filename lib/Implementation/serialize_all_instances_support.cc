@@ -188,7 +188,7 @@ void FullPhysics::add_serialize_instances_support(SerializeInstanceTable& T)
         BOOST_CHECK_EQUAL(A.name(), B.name());
         BOOST_CHECK_EQUAL(A.index(), B.index());
       })
-      .print_name = "Spectrum";
+      .print_name = "NamedSpectrum";
   add_object<SpectralBound>(
       T, "support", "SpectralBound",
       [] {

@@ -52,7 +52,7 @@ void AbsorberVmrScaled::calc_vmr() const
   for(int i = 0; i < press_profile.rows(); ++i) {
     AutoDerivative<double> t2 = v_profile(i) * coefficient()(0);
     vlist.push_back(t2);
-    plist.push_back(press_profile(i));
+    plist.emplace_back(press_profile(i));
   }
   using lin_type =
       LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>;

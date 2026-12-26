@@ -55,7 +55,7 @@ public:
           total_ssa(dat_idx, ra),
           dat_props->total_single_scattering_albedo().value(), 1e-6);
 
-      opt_props.push_back(dat_props);
+      opt_props.emplace_back(dat_props);
     }
 
     num_layers = opt_props[0]->number_layers();

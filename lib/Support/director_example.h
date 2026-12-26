@@ -27,6 +27,8 @@ public:
   {
     std::cerr << "Destroying C++ " << name_ << "\n";
   }
+  DirectorExample(const DirectorExample&) = delete;
+  DirectorExample& operator=(const DirectorExample&) = delete;
   virtual int func(int v) const { return v + value_to_add_; }
   virtual void print(std::ostream& Os) const;
   int value_to_add() const { return value_to_add_; }
@@ -87,6 +89,8 @@ public:
   {
     std::cerr << "Destroying DirectorExampleUser\n";
   }
+  DirectorExampleUser(const DirectorExampleUser&) = delete;
+  DirectorExampleUser& operator=(const DirectorExampleUser&) = delete;
   virtual void print(std::ostream& Os) const { Os << "DirectorExampleUser"; }
   const std::vector<boost::shared_ptr<DirectorExample>>& value_vec() const
   {

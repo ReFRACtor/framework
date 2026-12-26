@@ -160,8 +160,8 @@ SolarDopplerShiftPolynomial::SolarDopplerShiftPolynomial(
 SolarDopplerShiftPolynomial::SolarDopplerShiftPolynomial(
     double Doppler_shift, const Time& t, const Constant& constant,
     bool apply_doppler_shift)
-  : doppler_shift_(Doppler_shift), apply_doppler_shift_(apply_doppler_shift),
-    calculated_doppler_shift(false)
+  : doppler_shift_(Doppler_shift), apply_doppler_shift_(apply_doppler_shift)
+
 {
   calc_solar_distance(constant, t);
 }

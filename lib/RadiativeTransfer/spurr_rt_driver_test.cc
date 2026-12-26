@@ -13,7 +13,7 @@ namespace {
 class OneGeometryDriver : public SpurrRtDriver {
 public:
   explicit OneGeometryDriver(bool With_thermal = false)
-    : sza_(-1), azm_(-1), zen_(-1), with_thermal_(With_thermal)
+    : with_thermal_(With_thermal)
   {
     brdf_driver_ = boost::make_shared<TwostreamBrdfDriver>(LAMBERTIAN);
     brdf_driver_->initialize_brdf_inputs(LAMBERTIAN);
@@ -61,7 +61,7 @@ public:
       jac_atm_temp.resize(0, 0);
     }
   }
-  double sza_, azm_, zen_;
+  double sza_{-1}, azm_{-1}, zen_{-1};
 private:
   bool with_thermal_;
 };
