@@ -321,7 +321,6 @@ _ABSTRACT_WITH_CONSTRUCTOR = (
     "abstract in C++ with a constructor that takes arguments: SWIG raises 'accessing abstract class' for every call, "
     "so it is only built by a Python subclass (FT3(e))")
 EXCEPTION = {
-    "AsciiTableFile": "moved out of the library into test support, without a .i, in F1 step 2b (DR6)",
     "BadSampleNoiseModel": "needs a NoiseModel to wrap and the only concrete NoiseModel in the wrapper is BadSampleNoiseModel itself",
     "SpectrallyResolvedNoise": "needs a NoiseModel to wrap and the only concrete NoiseModels in the wrapper are this and BadSampleNoiseModel, which need one too (wrapped in FT4 part 2, DR4; C++ test spectrally_resolved_noise_test.cc)",
     "CostMinimizerGSL": "needs a CostFunc, and none of the CostFunc classes is concrete in the wrapper",

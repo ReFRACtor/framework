@@ -34,6 +34,7 @@ foreach(sub_dir RadiativeTransfer Implementation Interface Lua Support StateMapp
             PATTERN "*_test_support.h" EXCLUDE
             PATTERN "*_test_double.h" EXCLUDE
             PATTERN "expected_failure_support.h" EXCLUDE
+            PATTERN "ascii_table_file.h" EXCLUDE
             PATTERN "l_rad_fortran" EXCLUDE
             PATTERN "spectrum_doxygen.h" EXCLUDE)
     install(DIRECTORY ${sub_dir}/ DESTINATION share/refractor/swig

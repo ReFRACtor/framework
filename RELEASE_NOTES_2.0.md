@@ -228,6 +228,7 @@ Nothing in framework or refractor-muses used these.
 * `HdfConstant`, a stub that read nothing from its file. Use `DefaultConstant`.
 * `Perturbation`, `CompositePerturbation` and `PerturbationBuilder`. `FdForwardModel` takes its perturbations as an array.
 * The Python 2 operator names `__div__` and `__rdiv__` (`Unit`, `DoubleWithUnit`, `ScalarWithUnit`, `AutoDerivative`). `/` works as before.
+* `AsciiTableFile`, which only the C++ unit tests use (it is now built with them). Use `numpy.loadtxt`.
 
 ## Changed results
 

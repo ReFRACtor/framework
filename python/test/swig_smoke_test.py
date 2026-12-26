@@ -270,7 +270,7 @@ def test_attributes(name):
 # EXCEPTION (the Spurr_*_Base classes have a LIDORT or VLIDORT subclass that
 # the wrapper makes only as an output of a call).
 UNREAD_CLASSES = {
-    "AsciiTableFile", "BadSampleNoiseModel", "L2FpConfiguration",
+    "BadSampleNoiseModel", "L2FpConfiguration",
     "ObservationSvImpBase", "RadiativeTransferImpBase",
     "Spurr_Brdf_Sup_Accessories_Base", "Spurr_Brdf_Sup_Masters_Base", "Spurr_Inputs_Base", "Spurr_L_Inputs_Base",
     "Spurr_Lcs_Masters_Base", "Spurr_Masters_Base", "StokesCoefficientImpBase", "VLidort_Vbrdf_Sup_Accessories",

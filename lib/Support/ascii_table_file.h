@@ -10,8 +10,8 @@ namespace FullPhysics {
 
 /****************************************************************//**
  Reads an ASCII file that contains a simple table of values with
- each row having the same number of columns. Intended mostly for
- unit testing.
+ each row having the same number of columns. Used by the
+ unit tests; it is not part of the library.
 *******************************************************************/
 
 class AsciiTableFile: public Printable<AsciiTableFile> {
