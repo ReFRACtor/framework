@@ -72,3 +72,13 @@ def test_every_master_failure_message_has_the_reason(master):
     assert "Error at" in str(e.value)
     assert "Bad input: DO_SOLAR_SOURCES,DO_THERMAL_EMISSION both not set" in str(e.value)
     assert "ts_status_inputcheck: 4" in str(e.value)
+
+
+# Origin: develop_2_0 bug 231
+@pytest.mark.parametrize("name", ["Brdf_Sup_Inputs", "Lidort_Fixed_Boolean", "VLidort_Fixed_Boolean"])
+def test_fortran_type_cannot_be_copied(name):
+    """A copy shared the Fortran type with the original and both freed it, which ended the process."""
+    cls = getattr(rf, name)
+    original = cls()
+    with pytest.raises(TypeError):
+        cls(original)

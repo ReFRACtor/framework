@@ -169,7 +169,6 @@ public:
 class Brdf_Linsup_Inputs : public Spurr_Brdf_Lin_Sup_Inputs_Base {
 public:
   Brdf_Linsup_Inputs();
-  Brdf_Linsup_Inputs(const Brdf_Linsup_Inputs& src);
   ~Brdf_Linsup_Inputs();
 
   const bool bs_do_bsavalue_wf() const;
@@ -205,7 +204,6 @@ public:
 class Brdf_Linsup_Outputs : public Spurr_Brdf_Lin_Sup_Outputs_Base {
 public:
   Brdf_Linsup_Outputs();
-  Brdf_Linsup_Outputs(const Brdf_Linsup_Outputs& src);
   ~Brdf_Linsup_Outputs();
 
   const blitz::Array<double, 4>& bs_ls_brdf_f() const;
@@ -235,7 +233,6 @@ public:
 class Brdf_Sup_Inputs : public Spurr_Brdf_Sup_Inputs_Base {
 public:
   Brdf_Sup_Inputs();
-  Brdf_Sup_Inputs(const Brdf_Sup_Inputs& src);
   ~Brdf_Sup_Inputs();
 
   const blitz::Array<double, 1>& bs_beam_szas() const;
@@ -378,7 +375,6 @@ public:
 class Brdf_Sup_Outputs : public Spurr_Brdf_Sup_Outputs_Base {
 public:
   Brdf_Sup_Outputs();
-  Brdf_Sup_Outputs(const Brdf_Sup_Outputs& src);
   ~Brdf_Sup_Outputs();
 
   const blitz::Array<double, 3>& bs_brdf_f() const;
@@ -420,7 +416,6 @@ public:
 class Brdf_Input_Exception_Handling : public Spurr_Brdf_Input_Exception_Handling_Base {
 public:
   Brdf_Input_Exception_Handling();
-  Brdf_Input_Exception_Handling(const Brdf_Input_Exception_Handling& src);
   ~Brdf_Input_Exception_Handling();
 
   const std::vector< std::string > bs_inputactions() const;
@@ -439,7 +434,6 @@ public:
 class Brdf_Output_Exception_Handling : public Spurr_Brdf_Output_Exception_Handling_Base {
 public:
   Brdf_Output_Exception_Handling();
-  Brdf_Output_Exception_Handling(const Brdf_Output_Exception_Handling& src);
   ~Brdf_Output_Exception_Handling();
 
   const int& bs_noutputmessages() const;
@@ -456,7 +450,6 @@ public:
 class Sleave_Sup_Inputs : public Sleave_Sup_Inputs_Base {
 public:
   Sleave_Sup_Inputs();
-  Sleave_Sup_Inputs(const Sleave_Sup_Inputs& src);
   ~Sleave_Sup_Inputs();
 
   const bool sl_azimuthdep() const;
@@ -581,7 +574,6 @@ public:
 class Lidort_Fixed_Lincontrol : public Spurr_Fixed_Lincontrol_Base {
 public:
   Lidort_Fixed_Lincontrol();
-  Lidort_Fixed_Lincontrol(const Lidort_Fixed_Lincontrol& src);
   ~Lidort_Fixed_Lincontrol();
 
   const std::vector< std::string > ts_columnwf_names() const;
@@ -609,7 +601,6 @@ public:
 class Lidort_Fixed_Linoptical : public Spurr_Fixed_Linoptical_Base {
 public:
   Lidort_Fixed_Linoptical();
-  Lidort_Fixed_Linoptical(const Lidort_Fixed_Linoptical& src);
   ~Lidort_Fixed_Linoptical();
 
   const blitz::Array<double, 2>& ts_l_deltau_vert_input() const;
@@ -633,7 +624,6 @@ public:
 class Lidort_Fixed_Lininputs : public Spurr_Fixed_Lininputs_Base {
 public:
   Lidort_Fixed_Lininputs();
-  Lidort_Fixed_Lininputs(const Lidort_Fixed_Lininputs& src);
   ~Lidort_Fixed_Lininputs();
 
   const Lidort_Fixed_Lincontrol& cont() const;
@@ -648,7 +638,6 @@ public:
 class Lidort_Modified_Lincontrol : public Spurr_Modified_Lincontrol_Base {
 public:
   Lidort_Modified_Lincontrol();
-  Lidort_Modified_Lincontrol(const Lidort_Modified_Lincontrol& src);
   ~Lidort_Modified_Lincontrol();
 
   const bool ts_do_atmos_lbbf() const;
@@ -684,7 +673,6 @@ public:
 class Lidort_Modified_Lininputs : public Spurr_Modified_Lininputs_Base {
 public:
   Lidort_Modified_Lininputs();
-  Lidort_Modified_Lininputs(const Lidort_Modified_Lininputs& src);
   ~Lidort_Modified_Lininputs();
 
   const Lidort_Modified_Lincontrol& mcont() const;
@@ -696,7 +684,6 @@ public:
 class Lidort_Linatmos : public Spurr_Linatmos_Base {
 public:
   Lidort_Linatmos();
-  Lidort_Linatmos(const Lidort_Linatmos& src);
   ~Lidort_Linatmos();
 
   const blitz::Array<double, 4>& ts_abbwfs_fluxes() const;
@@ -801,7 +788,6 @@ public:
 class Lidort_Linsurf : public Spurr_Linsurf_Base {
 public:
   Lidort_Linsurf();
-  Lidort_Linsurf(const Lidort_Linsurf& src);
   ~Lidort_Linsurf();
 
   const blitz::Array<double, 4>& ts_flux_diffuse_surfwf() const;
@@ -831,7 +817,6 @@ public:
 class Lidort_Linoutputs : public Spurr_Linoutputs_Base {
 public:
   Lidort_Linoutputs();
-  Lidort_Linoutputs(const Lidort_Linoutputs& src);
   ~Lidort_Linoutputs();
 
   const Lidort_Linatmos& atmos() const;
@@ -846,7 +831,6 @@ public:
 class Lidort_Linsup_Brdf : public Spurr_Lin_Sup_Brdf_Base {
 public:
   Lidort_Linsup_Brdf();
-  Lidort_Linsup_Brdf(const Lidort_Linsup_Brdf& src);
   ~Lidort_Linsup_Brdf();
 
   const blitz::Array<double, 4>& ts_ls_brdf_f() const;
@@ -876,7 +860,6 @@ public:
 class Lidort_Linsup_Sleave : public Spurr_Lin_Sup_Sleave_Base {
 public:
   Lidort_Linsup_Sleave();
-  Lidort_Linsup_Sleave(const Lidort_Linsup_Sleave& src);
   ~Lidort_Linsup_Sleave();
 
   const blitz::Array<double, 4>& ts_lssl_slterm_f_0() const;
@@ -897,7 +880,6 @@ public:
 class Lidort_Linsup_Ss_Atmos : public Spurr_Type_Structure {
 public:
   Lidort_Linsup_Ss_Atmos();
-  Lidort_Linsup_Ss_Atmos(const Lidort_Linsup_Ss_Atmos& src);
   ~Lidort_Linsup_Ss_Atmos();
 
   const blitz::Array<double, 3>& ts_columnwf_db() const;
@@ -918,7 +900,6 @@ public:
 class Lidort_Linsup_Ss_Surf : public Spurr_Lin_Sup_Ss_Surf_Base {
 public:
   Lidort_Linsup_Ss_Surf();
-  Lidort_Linsup_Ss_Surf(const Lidort_Linsup_Ss_Surf& src);
   ~Lidort_Linsup_Ss_Surf();
 
   const blitz::Array<double, 3>& ts_surfacewf_db() const;
@@ -930,7 +911,6 @@ public:
 class Lidort_Linsup_Ss : public Spurr_Lin_Sup_Ss_Base {
 public:
   Lidort_Linsup_Ss();
-  Lidort_Linsup_Ss(const Lidort_Linsup_Ss& src);
   ~Lidort_Linsup_Ss();
 
   const Lidort_Linsup_Ss_Atmos& atmos() const;
@@ -945,7 +925,6 @@ public:
 class Lidort_Linsup_Inout : public Spurr_Lin_Sup_Inout_Base {
 public:
   Lidort_Linsup_Inout();
-  Lidort_Linsup_Inout(const Lidort_Linsup_Inout& src);
   ~Lidort_Linsup_Inout();
 
   const Lidort_Linsup_Brdf& brdf() const;
@@ -963,7 +942,6 @@ public:
 class Lidort_Main_Outputs : public Spurr_Main_Outputs_Base {
 public:
   Lidort_Main_Outputs();
-  Lidort_Main_Outputs(const Lidort_Main_Outputs& src);
   ~Lidort_Main_Outputs();
 
   const blitz::Array<double, 1>& ts_albmed_fluxes() const;
@@ -1038,7 +1016,6 @@ public:
 class Lidort_Wladjusted_Outputs : public Spurr_Wladjusted_Outputs_Base {
 public:
   Lidort_Wladjusted_Outputs();
-  Lidort_Wladjusted_Outputs(const Lidort_Wladjusted_Outputs& src);
   ~Lidort_Wladjusted_Outputs();
 
   const blitz::Array<double, 3>& ts_wladjusted_direct() const;
@@ -1059,7 +1036,6 @@ public:
 class Lidort_Exception_Handling : public Spurr_Exception_Handling_Base {
 public:
   Lidort_Exception_Handling();
-  Lidort_Exception_Handling(const Lidort_Exception_Handling& src);
   ~Lidort_Exception_Handling();
 
   const std::vector< std::string > ts_actions() const;
@@ -1089,7 +1065,6 @@ public:
 class Lidort_Input_Exception_Handling : public Spurr_Input_Exception_Handling_Base {
 public:
   Lidort_Input_Exception_Handling();
-  Lidort_Input_Exception_Handling(const Lidort_Input_Exception_Handling& src);
   ~Lidort_Input_Exception_Handling();
 
   const std::vector< std::string > ts_inputactions() const;
@@ -1108,7 +1083,6 @@ public:
 class Lidort_Outputs : public Spurr_Outputs_Base {
 public:
   Lidort_Outputs();
-  Lidort_Outputs(const Lidort_Outputs& src);
   ~Lidort_Outputs();
 
   const Lidort_Main_Outputs& main() const;
@@ -1126,7 +1100,6 @@ public:
 class Lidort_Sup_Brdf : public Spurr_Sup_Brdf_Base {
 public:
   Lidort_Sup_Brdf();
-  Lidort_Sup_Brdf(const Lidort_Sup_Brdf& src);
   ~Lidort_Sup_Brdf();
 
   const blitz::Array<double, 3>& ts_brdf_f() const;
@@ -1156,7 +1129,6 @@ public:
 class Lidort_Sup_Sleave : public Spurr_Sup_Sleave_Base {
 public:
   Lidort_Sup_Sleave();
-  Lidort_Sup_Sleave(const Lidort_Sup_Sleave& src);
   ~Lidort_Sup_Sleave();
 
   const blitz::Array<double, 3>& ts_slterm_f_0() const;
@@ -1177,7 +1149,6 @@ public:
 class Lidort_Sup_Ss : public Spurr_Sup_Ss_Base {
 public:
   Lidort_Sup_Ss();
-  Lidort_Sup_Ss(const Lidort_Sup_Ss& src);
   ~Lidort_Sup_Ss();
 
   const blitz::Array<double, 2>& ts_contribs_ss() const;
@@ -1195,7 +1166,6 @@ public:
 class Lidort_Sup_Inout : public Spurr_Sup_Inout_Base {
 public:
   Lidort_Sup_Inout();
-  Lidort_Sup_Inout(const Lidort_Sup_Inout& src);
   ~Lidort_Sup_Inout();
 
   const Lidort_Sup_Brdf& brdf() const;
@@ -1213,7 +1183,6 @@ public:
 class Lidort_Fixed_Boolean : public Spurr_Fixed_Boolean_Base {
 public:
   Lidort_Fixed_Boolean();
-  Lidort_Fixed_Boolean(const Lidort_Fixed_Boolean& src);
   ~Lidort_Fixed_Boolean();
 
   const blitz::Array<bool, 1> ts_do_albtrn_media() const;
@@ -1279,7 +1248,6 @@ public:
 class Lidort_Fixed_Control : public Spurr_Fixed_Control_Base {
 public:
   Lidort_Fixed_Control();
-  Lidort_Fixed_Control(const Lidort_Fixed_Control& src);
   ~Lidort_Fixed_Control();
 
   const double& ts_asymtx_tolerance() const;
@@ -1321,7 +1289,6 @@ public:
 class Lidort_Fixed_Sunrays : public Spurr_Fixed_Sunrays_Base {
 public:
   Lidort_Fixed_Sunrays();
-  Lidort_Fixed_Sunrays(const Lidort_Fixed_Sunrays& src);
   ~Lidort_Fixed_Sunrays();
 
   const double& ts_flux_factor() const;
@@ -1333,7 +1300,6 @@ public:
 class Lidort_Fixed_Uservalues : public Spurr_Fixed_Uservalues_Base {
 public:
   Lidort_Fixed_Uservalues();
-  Lidort_Fixed_Uservalues(const Lidort_Fixed_Uservalues& src);
   ~Lidort_Fixed_Uservalues();
 
   const int& ts_n_user_levels() const;
@@ -1345,7 +1311,6 @@ public:
 class Lidort_Fixed_Chapman : public Spurr_Fixed_Chapman_Base {
 public:
   Lidort_Fixed_Chapman();
-  Lidort_Fixed_Chapman(const Lidort_Fixed_Chapman& src);
   ~Lidort_Fixed_Chapman();
 
   const blitz::Array<int, 1>& ts_finegrid() const;
@@ -1369,7 +1334,6 @@ public:
 class Lidort_Fixed_Optical : public Spurr_Fixed_Optical_Base {
 public:
   Lidort_Fixed_Optical();
-  Lidort_Fixed_Optical(const Lidort_Fixed_Optical& src);
   ~Lidort_Fixed_Optical();
 
   const double& ts_atmos_wavelength() const;
@@ -1402,7 +1366,6 @@ public:
 class Lidort_Fixed_Write : public Spurr_Fixed_Write_Base {
 public:
   Lidort_Fixed_Write();
-  Lidort_Fixed_Write(const Lidort_Fixed_Write& src);
   ~Lidort_Fixed_Write();
 
   const bool ts_do_debug_write() const;
@@ -1434,7 +1397,6 @@ public:
 class Lidort_Fixed_Inputs : public Spurr_Fixed_Inputs_Base {
 public:
   Lidort_Fixed_Inputs();
-  Lidort_Fixed_Inputs(const Lidort_Fixed_Inputs& src);
   ~Lidort_Fixed_Inputs();
 
   const Lidort_Fixed_Boolean& f_bool() const;
@@ -1464,7 +1426,6 @@ public:
 class Lidort_Modified_Boolean : public Spurr_Modified_Boolean_Base {
 public:
   Lidort_Modified_Boolean();
-  Lidort_Modified_Boolean(const Lidort_Modified_Boolean& src);
   ~Lidort_Modified_Boolean();
 
   const bool ts_do_additional_mvout() const;
@@ -1545,7 +1506,6 @@ public:
 class Lidort_Modified_Control : public Spurr_Modified_Control_Base {
 public:
   Lidort_Modified_Control();
-  Lidort_Modified_Control(const Lidort_Modified_Control& src);
   ~Lidort_Modified_Control();
 
   const int& ts_nmoments_input() const;
@@ -1557,7 +1517,6 @@ public:
 class Lidort_Modified_Sunrays : public Spurr_Modified_Sunrays_Base {
 public:
   Lidort_Modified_Sunrays();
-  Lidort_Modified_Sunrays(const Lidort_Modified_Sunrays& src);
   ~Lidort_Modified_Sunrays();
 
   const blitz::Array<double, 1>& ts_beam_szas() const;
@@ -1572,7 +1531,6 @@ public:
 class Lidort_Modified_Uservalues : public Spurr_Modified_Uservalues_Base {
 public:
   Lidort_Modified_Uservalues();
-  Lidort_Modified_Uservalues(const Lidort_Modified_Uservalues& src);
   ~Lidort_Modified_Uservalues();
 
   const double& ts_geometry_specheight() const;
@@ -1611,7 +1569,6 @@ public:
 class Lidort_Modified_Chapman : public Spurr_Modified_Chapman_Base {
 public:
   Lidort_Modified_Chapman();
-  Lidort_Modified_Chapman(const Lidort_Modified_Chapman& src);
   ~Lidort_Modified_Chapman();
 
   const double& ts_earth_radius() const;
@@ -1623,7 +1580,6 @@ public:
 class Lidort_Modified_Optical : public Spurr_Modified_Optical_Base {
 public:
   Lidort_Modified_Optical();
-  Lidort_Modified_Optical(const Lidort_Modified_Optical& src);
   ~Lidort_Modified_Optical();
 
   const blitz::Array<double, 1>& ts_omega_total_input() const;
@@ -1635,7 +1591,6 @@ public:
 class Lidort_Modified_Inputs : public Spurr_Modified_Inputs_Base {
 public:
   Lidort_Modified_Inputs();
-  Lidort_Modified_Inputs(const Lidort_Modified_Inputs& src);
   ~Lidort_Modified_Inputs();
 
   const Lidort_Modified_Boolean& mbool() const;

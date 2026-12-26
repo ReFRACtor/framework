@@ -59,6 +59,9 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
 * `Cloud3dEffect` in a state vector threw for a spectrum that has no Jacobian yet; it now gives it one (228).
 * `NLLSSolverLM` stops on a cost that isn't finite; it never returned (101).
 * A LIDORT or VLIDORT failure's exception has the reason (96).
+* Copying a LIDORT or VLIDORT type object from Python, e.g. `rf.Brdf_Sup_Inputs(other)`, is a `TypeError`. The copy
+  shared the Fortran type with the original, both freed it, and the process ended. Make a new object and set its
+  values instead (231).
 * Saving, loading or pickling an object that holds a LIDORT or VLIDORT master ended the process when the current
   directory, or the archive's for a load, wasn't writable. The temporary file it uses is in the system's temporary
   directory now (`TMPDIR`) (224).
