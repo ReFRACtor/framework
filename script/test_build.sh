@@ -5,6 +5,7 @@
 # Usage: script/test_build.sh <build name> [log dir]
 #   <build name> is the part after "build-", e.g. debug, debug-multiview,
 #   release: ../framework-build/build-<name> with ../framework-build/pixi-env-<name>.
+#   (script/build_area.sh has how to put them somewhere else.)
 #   Logs go to <log dir> (default ../framework-build/logs/test_build-<name>).
 #
 # Runs, in a clean environment: ninja all, ninja install, ninja unit_test (the
@@ -16,7 +17,7 @@
 set -u
 name=${1:?usage: test_build.sh <build name> [log dir]}
 src=$(cd "$(dirname "$0")/.." && pwd)
-top=$(cd "$src/.." && pwd)/framework-build
+top=$("$src/script/build_area.sh") || exit 2
 build=$top/build-$name
 envdir=$top/pixi-env-$name
 out=${2:-$top/logs/test_build-$name}

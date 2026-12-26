@@ -10,8 +10,9 @@ MESSAGE" for ruff), sorted. COUNT is the number of distinct places in FILE
 with that message. Line and column numbers are left out, so editing a file
 doesn't make its old findings look new. Paths are made relative to the
 source tree, paths in a pixi or conda environment become "<env>/...", and
-paths in a build directory under framework-build "<build>/...", so build
-directories and environments can be compared with each other.
+paths in a build directory of the build area (build_area.sh) become
+"<build>/...", so build directories and environments can be compared with each
+other.
 
 It reads three formats:
   * gcc and clang (and clang-tidy): "FILE:LINE:COL: warning: MESSAGE";
@@ -40,6 +41,7 @@ import collections
 import functools
 import os
 import re
+import subprocess
 import sys
 
 FINDING = re.compile(r"^(?P<file>[^\s:][^:]*):\d+:\d+: warning: (?P<msg>.*)$")
@@ -49,8 +51,11 @@ FORTRAN_WARNING = re.compile(r"^Warning: (?P<msg>.*)$")
 RUFF = re.compile(r"^(?P<file>[^\s:][^:]*):\d+:\d+: (?P<code>[A-Z]+[0-9]+) (?P<msg>.*)$")
 ESC = re.compile(r"\x1b\[[0-9;]*m")
 ENV = re.compile(r"^.*/(?:\.pixi/envs/[^/]+|envs/[^/]+)/")
-BUILD = re.compile(r"^.*/framework-build/build[^/]*/")
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+BUILD_AREA = subprocess.run(
+    [os.path.join(SCRIPT_DIR, "build_area.sh")], capture_output=True, text=True, check=True
+).stdout.strip()
+BUILD = re.compile(rf"^(?:{re.escape(BUILD_AREA)}|.*/framework-build)/build[^/]*/")
 # The source tree as given (it may be reached through a link, e.g.
 # ../framework) and with the links resolved.
 SRCDIRS = tuple(

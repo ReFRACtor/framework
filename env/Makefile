@@ -29,6 +29,11 @@ ENV_NAME=
 # after the build: pixi-env-debug and build-debug, pixi-env-release-minimums
 # and build-release-minimums, pixi-env-debug-asan (VARIANT=asan) and so on.
 # ---------------------------------------------------------------------------
+# The directory of the builds, their environments and logs: beside the
+# checkout, or wherever a developer prefers (BUILD_AREA=$(SRC_DIR)/build in
+# Makefile.local for builds inside the checkout). The environment variable
+# FRAMEWORK_BUILD_AREA goes before both. script/build_area.sh gives it to the
+# scripts.
 BUILD_AREA=$(abspath $(mkfile_dir)../../framework-build)
 
 # The conda channel with the RT packages (lidort, lidort-twostream, vlidort),
@@ -68,6 +73,9 @@ BUILD_THIRDPARTY_RT=yes
 # ---------------------------------------------------------------------------
 
 -include $(mkfile_dir)Makefile.local
+ifneq ($(FRAMEWORK_BUILD_AREA),)
+  BUILD_AREA:=$(FRAMEWORK_BUILD_AREA)
+endif
 
 # ---------------------------------------------------------------------------
 # Past this point are the rules, shouldn't need to modify these
@@ -156,7 +164,11 @@ $(ENV_DIR):
 	$(MAKE) -f $(mkfile_dir)Makefile $(PIXI_FILE_INSTALL)
 	$(PIXI_INSTALL_COMMAND)
 
-.PHONY: recreate-env update-env create-env check-env update-lock configure
+.PHONY: recreate-env update-env create-env check-env update-lock configure print-build-area
+
+# For the scripts (script/build_area.sh)
+print-build-area:
+	@echo $(BUILD_AREA)
 
 # Recreate the environment and its build directory, deleting both: objects
 # compiled against the old packages aren't seen as stale by ninja.

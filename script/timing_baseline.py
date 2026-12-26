@@ -38,7 +38,9 @@ import sys
 import time
 
 SRC = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
-AREA = os.path.realpath(os.path.join(SRC, "../framework-build"))
+AREA = os.path.realpath(
+    subprocess.run([os.path.join(SRC, "script/build_area.sh")], capture_output=True, text=True, check=True).stdout.strip()
+)
 CXX_CASES = ["ils_instrument_timing/timing", "atmosphere_standard_jac/optical_depth_timing",
              "absco_hdf/timing", "l_rad_rt_lambertian/l_rad_timing",
              "standard_forward_model_timing/timing"]

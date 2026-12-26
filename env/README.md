@@ -40,9 +40,16 @@ uses is built with 1 view.
 
 Put local settings in `env/Makefile.local` (not committed), for instance the full size ABSCO tables the tests
 need: `ABSCO_DIR=/bigdata/smyth/absco` (default: `$MUSES_ABSCO_DIR`; empty uses the reduced tables in
-`test/unit/data/in/absco`). Other settings: `BUILD_AREA`, `ENV_DIR`, `BUILD_DIR`, `CONDA_PACKAGE_DIR`,
+`test/unit/data/in/absco`). Other settings: `BUILD_AREA` (below), `ENV_DIR`, `BUILD_DIR`, `CONDA_PACKAGE_DIR`,
 `CMAKE_EXTRA`. `make` runs pixi and cmake from a clean environment (`env -i`), so an environment active in the
 calling shell doesn't leak its flags into the build.
+
+**Where the builds go** is each developer's choice. The build directories, their environments and the logs are in
+`../framework-build` beside the checkout by default. For builds inside the checkout, put `BUILD_AREA=$(SRC_DIR)/build`
+in `env/Makefile.local` (`.gitignore` has `/build*`, but `git clean -x` deletes it), or set the environment variable
+`FRAMEWORK_BUILD_AREA`. All the scripts follow it (`script/build_area.sh` prints it); read `../framework-build` in the
+documentation as that directory. A build directory or environment can't be moved: configure again after a change. Plain
+`cmake -S . -B build` works too, inside an active environment, without these scripts.
 
 **An environment is never deleted by `configure`.** It is made when missing; `configure` stops when its
 manifest or lock differs from the committed one (`check-env`), and says to run `update-env` (in place) or

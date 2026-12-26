@@ -19,6 +19,7 @@ pixi run --manifest-path ../pixi-env-debug bash -c "ninja all && ninja install &
 ```
 
 - Add a package by editing `env/linux/pixi.toml`, then `make -C env update-env PIXI_LOCKED=no` (this updates Debug's environment, `pixi-env-debug`, and solves the whole manifest again: compare `pixi list` before and after), build and test, and `make -C env update-lock`; bring the other builds' environments to the lock with `make -C env update-env BUILD_TYPE=...`. `configure` never deletes an environment; `recreate-env` deletes it and its build directory. conda-forge packages newer than the `exclude-newer` date in the manifest are left out.
+- The build area (`../framework-build` here and in the scripts' documentation) is a developer's choice: `BUILD_AREA` in `env/Makefile.local` or `FRAMEWORK_BUILD_AREA`; scripts take it from `script/build_area.sh` (`env/README.md`, "Where the builds go").
 - `env/Makefile.local` (not committed) holds local settings, e.g. `ABSCO_DIR=/bigdata/smyth/absco` (rifle) for the full ABSCO tables.
 - The Makefile runs pixi and cmake under `env -i`; do the same (or use a fresh shell) when running by hand, so an active `muses-env` doesn't leak its flags.
 - On rifle, `$MUSES_DIR` is `/home/smyth/Local` = `/ldata/smyth`.

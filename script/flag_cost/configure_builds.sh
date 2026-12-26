@@ -28,11 +28,11 @@ declare -A extra=(
 )
 names=("$@")
 [ ${#names[@]} -eq 0 ] && names=(base assert hardened hardrest)
+area=$("$src/script/build_area.sh") || exit 2
 status=0
 for n in "${names[@]}"; do
   flags="$rel ${extra[$n]}"
-  log=$src/../framework-build/logs/flag_cost-configure-$n.log
-  area=$src/../framework-build
+  log=$area/logs/flag_cost-configure-$n.log
   if ! make -C "$src/env" configure BUILD_TYPE=Release \
        BUILD_DIR="$area/build-release-$n" ENV_DIR="$area/pixi-env-release-$n" \
        CMAKE_EXTRA="-DCMAKE_CXX_FLAGS_RELEASE=\"$flags\" -DCMAKE_C_FLAGS_RELEASE=\"$flags\"" > "$log" 2>&1; then
@@ -40,6 +40,6 @@ for n in "${names[@]}"; do
     status=1
     continue
   fi
-  "$src/script/test_build.sh" "release-$n" "$src/../framework-build/logs/test_build-release-$n" || status=1
+  "$src/script/test_build.sh" "release-$n" "$area/logs/test_build-release-$n" || status=1
 done
 exit $status
