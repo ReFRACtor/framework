@@ -7,7 +7,7 @@
 #include "fp_exception.h"
 
 
-/* Written by script/rt_interface_generation/create_2stream_interface.py from templates/interface_masters_flat.h: do not edit */
+/* Written by script/rt_interface_generation/create_2stream_interface.py from templates/twostream_masters.h: do not edit */
 
 namespace FullPhysics {
 
@@ -421,6 +421,13 @@ public:
     
     twostream_ls_brdf_supplement_m_twostream_ls_brdfmaster_wrap(&maxbeams_, &max_user_streams_, &max_user_obsgeoms_, &maxstreams_brdf_, &max_brdf_kernels_, &max_brdf_parameters_, &max_surfacewfs_, &do_solar_sources_, &do_user_obsgeoms_, lambertian_kernel_flag_.dataFirst(), &do_shadow_effect_, &do_surface_emission_, &nbeams_, &n_user_streams_, &n_user_obsgeoms_, beam_szas_.dataFirst(), user_angles_.dataFirst(), user_obsgeoms_.dataFirst(), &stream_value_, &nstreams_brdf_, &n_brdf_kernels_, which_brdf_.dataFirst(), brdf_factors_.dataFirst(), n_brdf_parameters_.dataFirst(), brdf_parameters_.dataFirst(), do_kernel_factor_wfs_.dataFirst(), do_kernel_params_wfs_.dataFirst(), do_kparams_derivs_.dataFirst(), &n_surface_wfs_, &n_kernel_factor_wfs_, &n_kernel_params_wfs_, brdf_f_0_.dataFirst(), brdf_f_.dataFirst(), ubrdf_f_.dataFirst(), &emissivity_, ls_brdf_f_0_.dataFirst(), ls_brdf_f_.dataFirst(), ls_ubrdf_f_.dataFirst(), ls_emissivity_.dataFirst(), &status_brdfsup_, &message_len, message_.dataFirst(), &action_len, action_.dataFirst());
     
+    if( status_brdfsup() != 0 ) {
+      std::stringstream err_msg;
+      err_msg << "2stream BRDF supplement Error at " << __FILE__ << ":" << __LINE__ << std::endl
+              << message() << std::endl
+              << "  " << action() << std::endl;
+      throw Exception(err_msg.str());
+    }
   }
 
   virtual void print(std::ostream &output_stream) const {

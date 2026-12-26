@@ -18,6 +18,7 @@ namespace FullPhysics {
 class {{ master.abstract_name }} : public Printable<{{ master.abstract_name }}> {
 
 public:
+  virtual ~{{ master.abstract_name }}() = default;
 
   {% for attr in master.abstract_attributes -%}
   {% if not attr.accessor_return_const and not attr.accessor_method_const -%}

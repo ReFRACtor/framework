@@ -7,6 +7,7 @@
 #include "fp_exception.h"
 #include "vlidort_interface_types.h"
 #include "spurr_interface_masters.h"
+#include "spurr_failure_message.h"
 
 
 /* Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/vlidort_masters.h: do not edit */
@@ -189,6 +190,12 @@ public:
     
     vbrdf_linsup_masters_m_vbrdf_lin_mainmaster_wrap(&do_debug_restoration_in, &nmoments_input_in, &vbrdf_sup_in_lcl, &vbrdf_linsup_in_lcl, &vbrdf_sup_out_lcl, &vbrdf_linsup_out_lcl, &vbrdf_sup_outputstatus_lcl);
     
+    if( vbrdf_sup_outputstatus().bs_status_output() != VLidort_Pars::instance().vlidort_success() ) {
+       std::stringstream err_msg;
+       err_msg << "VLIDORT BRDF supplement Error at " << __FILE__ << ":" << __LINE__ << std::endl
+               << spurr_failure_message(vbrdf_sup_outputstatus());
+       throw Exception(err_msg.str());
+    }
 
   }
 
@@ -380,6 +387,12 @@ public:
     
     vbrdf_sup_masters_m_vbrdf_mainmaster_wrap(&do_debug_restoration_in, &nmoments_input_in, &vbrdf_sup_in_lcl, &vbrdf_sup_out_lcl, &vbrdf_sup_outputstatus_lcl);
     
+    if( vbrdf_sup_outputstatus().bs_status_output() != VLidort_Pars::instance().vlidort_success() ) {
+       std::stringstream err_msg;
+       err_msg << "VLIDORT BRDF supplement Error at " << __FILE__ << ":" << __LINE__ << std::endl
+               << spurr_failure_message(vbrdf_sup_outputstatus());
+       throw Exception(err_msg.str());
+    }
 
   }
 
@@ -785,14 +798,12 @@ public:
     
     v_masters_m_v_master_wrap(&do_debug_input_in, &vlidort_fixin_lcl, &vlidort_modin_lcl, &vlidort_sup_lcl, &vlidort_out_lcl);
     
-    VLidort_Pars vlid_pars = VLidort_Pars::instance();
+    VLidort_Pars& vlid_pars = VLidort_Pars::instance();
     if( vlidort_out().status().ts_status_inputcheck() != vlid_pars.vlidort_success() ||
         vlidort_out().status().ts_status_calculation() != vlid_pars.vlidort_success() ) {
        std::stringstream err_msg;
        err_msg << "VLIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl
-               // The reason (the check messages and actions, or the
-               // calculation's message and trace) goes into the exception
-               << vlidort_out().status();
+               << spurr_failure_message(vlidort_out().status(), vlid_pars.vlidort_success());
        throw Exception(err_msg.str());
     }
 
@@ -1364,14 +1375,12 @@ public:
     
     v_lcs_masters_m_v_lcs_master_wrap(&do_debug_input_in, &vlidort_fixin_lcl, &vlidort_modin_lcl, &vlidort_sup_lcl, &vlidort_out_lcl, &vlidort_linfixin_lcl, &vlidort_linmodin_lcl, &vlidort_linsup_lcl, &vlidort_linout_lcl);
     
-    VLidort_Pars vlid_pars = VLidort_Pars::instance();
+    VLidort_Pars& vlid_pars = VLidort_Pars::instance();
     if( vlidort_out().status().ts_status_inputcheck() != vlid_pars.vlidort_success() ||
         vlidort_out().status().ts_status_calculation() != vlid_pars.vlidort_success() ) {
        std::stringstream err_msg;
        err_msg << "VLIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl
-               // The reason (the check messages and actions, or the
-               // calculation's message and trace) goes into the exception
-               << vlidort_out().status();
+               << spurr_failure_message(vlidort_out().status(), vlid_pars.vlidort_success());
        throw Exception(err_msg.str());
     }
 
@@ -1690,14 +1699,12 @@ public:
     
     v_lps_masters_m_v_lps_master_wrap(&do_debug_input_in, &vlidort_fixin_lcl, &vlidort_modin_lcl, &vlidort_sup_lcl, &vlidort_out_lcl, &vlidort_linfixin_lcl, &vlidort_linmodin_lcl, &vlidort_linsup_lcl, &vlidort_linout_lcl);
     
-    VLidort_Pars vlid_pars = VLidort_Pars::instance();
+    VLidort_Pars& vlid_pars = VLidort_Pars::instance();
     if( vlidort_out().status().ts_status_inputcheck() != vlid_pars.vlidort_success() ||
         vlidort_out().status().ts_status_calculation() != vlid_pars.vlidort_success() ) {
        std::stringstream err_msg;
        err_msg << "VLIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl
-               // The reason (the check messages and actions, or the
-               // calculation's message and trace) goes into the exception
-               << vlidort_out().status();
+               << spurr_failure_message(vlidort_out().status(), vlid_pars.vlidort_success());
        throw Exception(err_msg.str());
     }
 

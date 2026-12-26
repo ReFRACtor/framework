@@ -575,7 +575,7 @@ public:
     return transfer_struct_c.vlidort_success;
   }
 
-  const std::string vlidort_version_number() const {
+  std::string vlidort_version_number() const {
     return std::string(transfer_struct_c.vlidort_version_number);
   }
 
@@ -784,7 +784,7 @@ public:
       vbrdf_linsup_inputs_c_destroy(&fortran_type_c);
   }
 
-  const bool bs_do_bsavalue_wf() const {
+  bool bs_do_bsavalue_wf() const {
     return *transfer_struct_c.bs_do_bsavalue_wf_ != 0;
   }
 
@@ -793,7 +793,7 @@ public:
   }
 
   
-  const blitz::Array<bool, 1> bs_do_kernel_factor_wfs() const {
+  blitz::Array<bool, 1> bs_do_kernel_factor_wfs() const {
     blitz::Array<bool,1> as_bool(bs_do_kernel_factor_wfs_.shape());
     as_bool = blitz::where(bs_do_kernel_factor_wfs_ != 0, true, false);
     return as_bool;
@@ -807,7 +807,7 @@ public:
   }
 
   
-  const blitz::Array<bool, 2> bs_do_kernel_params_wfs() const {
+  blitz::Array<bool, 2> bs_do_kernel_params_wfs() const {
     blitz::Array<bool,2> as_bool(bs_do_kernel_params_wfs_.shape());
     as_bool = blitz::where(bs_do_kernel_params_wfs_ != 0, true, false);
     return as_bool;
@@ -820,7 +820,7 @@ public:
   }
 
   
-  const blitz::Array<bool, 1> bs_do_kparams_derivs() const {
+  blitz::Array<bool, 1> bs_do_kparams_derivs() const {
     blitz::Array<bool,1> as_bool(bs_do_kparams_derivs_.shape());
     as_bool = blitz::where(bs_do_kparams_derivs_ != 0, true, false);
     return as_bool;
@@ -834,7 +834,7 @@ public:
   }
 
   
-  const bool bs_do_windspeed_wf() const {
+  bool bs_do_windspeed_wf() const {
     return *transfer_struct_c.bs_do_windspeed_wf_ != 0;
   }
 
@@ -843,7 +843,7 @@ public:
   }
 
   
-  const bool bs_do_wsavalue_wf() const {
+  bool bs_do_wsavalue_wf() const {
     return *transfer_struct_c.bs_do_wsavalue_wf_ != 0;
   }
 
@@ -1363,7 +1363,7 @@ public:
   }
 
   
-  const std::vector< std::string > bs_brdf_names() const {
+  std::vector< std::string > bs_brdf_names() const {
     std::vector< std::string > bs_brdf_names_ret;
     blitz::Array<char, 2> bs_brdf_names_lcl = blitz::Array<char, 2>(transfer_struct_c.bs_brdf_names__f_shapes[0], transfer_struct_c.bs_brdf_names__f_len+1, blitz::ColumnMajorArray<2>());
     vbrdf_sup_inputs_bs_brdf_names_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.bs_brdf_names__f_shapes[0], &transfer_struct_c.bs_brdf_names__f_len, bs_brdf_names_lcl.dataFirst());
@@ -1391,7 +1391,7 @@ public:
   }
 
   
-  const bool bs_do_brdf_surface() const {
+  bool bs_do_brdf_surface() const {
     return *transfer_struct_c.bs_do_brdf_surface_ != 0;
   }
 
@@ -1400,7 +1400,7 @@ public:
   }
 
   
-  const bool bs_do_bsa_scaling() const {
+  bool bs_do_bsa_scaling() const {
     return *transfer_struct_c.bs_do_bsa_scaling_ != 0;
   }
 
@@ -1409,7 +1409,7 @@ public:
   }
 
   
-  const bool bs_do_directbounce_only() const {
+  bool bs_do_directbounce_only() const {
     return *transfer_struct_c.bs_do_directbounce_only_ != 0;
   }
 
@@ -1418,7 +1418,7 @@ public:
   }
 
   
-  const bool bs_do_doublet_geometry() const {
+  bool bs_do_doublet_geometry() const {
     return *transfer_struct_c.bs_do_doublet_geometry_ != 0;
   }
 
@@ -1427,7 +1427,7 @@ public:
   }
 
   
-  const bool bs_do_facetisotropy() const {
+  bool bs_do_facetisotropy() const {
     return *transfer_struct_c.bs_do_facetisotropy_ != 0;
   }
 
@@ -1436,7 +1436,7 @@ public:
   }
 
   
-  const bool bs_do_foamoption() const {
+  bool bs_do_foamoption() const {
     return *transfer_struct_c.bs_do_foamoption_ != 0;
   }
 
@@ -1445,7 +1445,7 @@ public:
   }
 
   
-  const bool bs_do_glintshadow() const {
+  bool bs_do_glintshadow() const {
     return *transfer_struct_c.bs_do_glintshadow_ != 0;
   }
 
@@ -1454,7 +1454,7 @@ public:
   }
 
   
-  const bool bs_do_glitter_msrcorr() const {
+  bool bs_do_glitter_msrcorr() const {
     return *transfer_struct_c.bs_do_glitter_msrcorr_ != 0;
   }
 
@@ -1463,7 +1463,7 @@ public:
   }
 
   
-  const bool bs_do_glitter_msrcorr_dbonly() const {
+  bool bs_do_glitter_msrcorr_dbonly() const {
     return *transfer_struct_c.bs_do_glitter_msrcorr_dbonly_ != 0;
   }
 
@@ -1472,7 +1472,7 @@ public:
   }
 
   
-  const bool bs_do_newcmglint() const {
+  bool bs_do_newcmglint() const {
     return *transfer_struct_c.bs_do_newcmglint_ != 0;
   }
 
@@ -1481,7 +1481,7 @@ public:
   }
 
   
-  const bool bs_do_newgcmglint() const {
+  bool bs_do_newgcmglint() const {
     return *transfer_struct_c.bs_do_newgcmglint_ != 0;
   }
 
@@ -1490,7 +1490,7 @@ public:
   }
 
   
-  const bool bs_do_shadow_effect() const {
+  bool bs_do_shadow_effect() const {
     return *transfer_struct_c.bs_do_shadow_effect_ != 0;
   }
 
@@ -1499,7 +1499,7 @@ public:
   }
 
   
-  const bool bs_do_solar_sources() const {
+  bool bs_do_solar_sources() const {
     return *transfer_struct_c.bs_do_solar_sources_ != 0;
   }
 
@@ -1508,7 +1508,7 @@ public:
   }
 
   
-  const bool bs_do_surface_emission() const {
+  bool bs_do_surface_emission() const {
     return *transfer_struct_c.bs_do_surface_emission_ != 0;
   }
 
@@ -1517,7 +1517,7 @@ public:
   }
 
   
-  const bool bs_do_user_obsgeoms() const {
+  bool bs_do_user_obsgeoms() const {
     return *transfer_struct_c.bs_do_user_obsgeoms_ != 0;
   }
 
@@ -1526,7 +1526,7 @@ public:
   }
 
   
-  const bool bs_do_user_streams() const {
+  bool bs_do_user_streams() const {
     return *transfer_struct_c.bs_do_user_streams_ != 0;
   }
 
@@ -1535,7 +1535,7 @@ public:
   }
 
   
-  const bool bs_do_wsa_scaling() const {
+  bool bs_do_wsa_scaling() const {
     return *transfer_struct_c.bs_do_wsa_scaling_ != 0;
   }
 
@@ -1544,7 +1544,7 @@ public:
   }
 
   
-  const bool bs_do_wsabsa_output() const {
+  bool bs_do_wsabsa_output() const {
     return *transfer_struct_c.bs_do_wsabsa_output_ != 0;
   }
 
@@ -1580,7 +1580,7 @@ public:
   }
 
   
-  const blitz::Array<bool, 1> bs_lambertian_kernel_flag() const {
+  blitz::Array<bool, 1> bs_lambertian_kernel_flag() const {
     blitz::Array<bool,1> as_bool(bs_lambertian_kernel_flag_.shape());
     as_bool = blitz::where(bs_lambertian_kernel_flag_ != 0, true, false);
     return as_bool;
@@ -2275,7 +2275,7 @@ public:
       vbrdf_input_exception_handling_c_destroy(&fortran_type_c);
   }
 
-  const std::vector< std::string > bs_inputactions() const {
+  std::vector< std::string > bs_inputactions() const {
     std::vector< std::string > bs_inputactions_ret;
     blitz::Array<char, 2> bs_inputactions_lcl = blitz::Array<char, 2>(transfer_struct_c.bs_inputactions__f_shapes[0], transfer_struct_c.bs_inputactions__f_len+1, blitz::ColumnMajorArray<2>());
     vbrdf_input_exception_handling_bs_inputactions_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.bs_inputactions__f_shapes[0], &transfer_struct_c.bs_inputactions__f_len, bs_inputactions_lcl.dataFirst());
@@ -2285,7 +2285,7 @@ public:
   }
 
   
-  const std::vector< std::string > bs_inputmessages() const {
+  std::vector< std::string > bs_inputmessages() const {
     std::vector< std::string > bs_inputmessages_ret;
     blitz::Array<char, 2> bs_inputmessages_lcl = blitz::Array<char, 2>(transfer_struct_c.bs_inputmessages__f_shapes[0], transfer_struct_c.bs_inputmessages__f_len+1, blitz::ColumnMajorArray<2>());
     vbrdf_input_exception_handling_bs_inputmessages_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.bs_inputmessages__f_shapes[0], &transfer_struct_c.bs_inputmessages__f_len, bs_inputmessages_lcl.dataFirst());
@@ -2411,7 +2411,7 @@ public:
   }
 
   
-  const std::vector< std::string > bs_outputmessages() const {
+  std::vector< std::string > bs_outputmessages() const {
     std::vector< std::string > bs_outputmessages_ret;
     blitz::Array<char, 2> bs_outputmessages_lcl = blitz::Array<char, 2>(transfer_struct_c.bs_outputmessages__f_shapes[0], transfer_struct_c.bs_outputmessages__f_len+1, blitz::ColumnMajorArray<2>());
     vbrdf_output_exception_handling_bs_outputmessages_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.bs_outputmessages__f_shapes[0], &transfer_struct_c.bs_outputmessages__f_len, bs_outputmessages_lcl.dataFirst());
@@ -2631,7 +2631,7 @@ public:
       vsleave_sup_inputs_c_destroy(&fortran_type_c);
   }
 
-  const bool sl_azimuthdep() const {
+  bool sl_azimuthdep() const {
     return *transfer_struct_c.sl_azimuthdep_ != 0;
   }
 
@@ -2658,7 +2658,7 @@ public:
   }
 
   
-  const bool sl_do_doublet_geometry() const {
+  bool sl_do_doublet_geometry() const {
     return *transfer_struct_c.sl_do_doublet_geometry_ != 0;
   }
 
@@ -2667,7 +2667,7 @@ public:
   }
 
   
-  const bool sl_do_exact() const {
+  bool sl_do_exact() const {
     return *transfer_struct_c.sl_do_exact_ != 0;
   }
 
@@ -2676,7 +2676,7 @@ public:
   }
 
   
-  const bool sl_do_exactonly() const {
+  bool sl_do_exactonly() const {
     return *transfer_struct_c.sl_do_exactonly_ != 0;
   }
 
@@ -2685,7 +2685,7 @@ public:
   }
 
   
-  const bool sl_do_facetisotropy() const {
+  bool sl_do_facetisotropy() const {
     return *transfer_struct_c.sl_do_facetisotropy_ != 0;
   }
 
@@ -2694,7 +2694,7 @@ public:
   }
 
   
-  const bool sl_do_fluorescence() const {
+  bool sl_do_fluorescence() const {
     return *transfer_struct_c.sl_do_fluorescence_ != 0;
   }
 
@@ -2703,7 +2703,7 @@ public:
   }
 
   
-  const bool sl_do_foamoption() const {
+  bool sl_do_foamoption() const {
     return *transfer_struct_c.sl_do_foamoption_ != 0;
   }
 
@@ -2712,7 +2712,7 @@ public:
   }
 
   
-  const bool sl_do_fourier_output() const {
+  bool sl_do_fourier_output() const {
     return *transfer_struct_c.sl_do_fourier_output_ != 0;
   }
 
@@ -2721,7 +2721,7 @@ public:
   }
 
   
-  const bool sl_do_glintshadow() const {
+  bool sl_do_glintshadow() const {
     return *transfer_struct_c.sl_do_glintshadow_ != 0;
   }
 
@@ -2730,7 +2730,7 @@ public:
   }
 
   
-  const bool sl_do_isotropic() const {
+  bool sl_do_isotropic() const {
     return *transfer_struct_c.sl_do_isotropic_ != 0;
   }
 
@@ -2739,7 +2739,7 @@ public:
   }
 
   
-  const bool sl_do_roughsurface() const {
+  bool sl_do_roughsurface() const {
     return *transfer_struct_c.sl_do_roughsurface_ != 0;
   }
 
@@ -2748,7 +2748,7 @@ public:
   }
 
   
-  const bool sl_do_sleaving() const {
+  bool sl_do_sleaving() const {
     return *transfer_struct_c.sl_do_sleaving_ != 0;
   }
 
@@ -2757,7 +2757,7 @@ public:
   }
 
   
-  const bool sl_do_solar_sources() const {
+  bool sl_do_solar_sources() const {
     return *transfer_struct_c.sl_do_solar_sources_ != 0;
   }
 
@@ -2766,7 +2766,7 @@ public:
   }
 
   
-  const bool sl_do_user_obsgeoms() const {
+  bool sl_do_user_obsgeoms() const {
     return *transfer_struct_c.sl_do_user_obsgeoms_ != 0;
   }
 
@@ -2775,7 +2775,7 @@ public:
   }
 
   
-  const bool sl_do_user_streams() const {
+  bool sl_do_user_streams() const {
     return *transfer_struct_c.sl_do_user_streams_ != 0;
   }
 
@@ -2793,7 +2793,7 @@ public:
   }
 
   
-  const bool sl_fl_do_datagaussian() const {
+  bool sl_fl_do_datagaussian() const {
     return *transfer_struct_c.sl_fl_do_datagaussian_ != 0;
   }
 
@@ -2955,7 +2955,7 @@ public:
   }
 
   
-  const std::string sl_vsleave_datapath() const {
+  std::string sl_vsleave_datapath() const {
     std::string sl_vsleave_datapath_ret;
     blitz::Array<char, 1> sl_vsleave_datapath_lcl = blitz::Array<char, 1>(transfer_struct_c.sl_vsleave_datapath__f_len+1, blitz::ColumnMajorArray<1>());
     vsleave_sup_inputs_sl_vsleave_datapath_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.sl_vsleave_datapath__f_len, sl_vsleave_datapath_lcl.dataFirst());
@@ -3197,7 +3197,7 @@ public:
       vlidort_fixed_lincontrol_c_destroy(&fortran_type_c);
   }
 
-  const std::vector< std::string > ts_columnwf_names() const {
+  std::vector< std::string > ts_columnwf_names() const {
     std::vector< std::string > ts_columnwf_names_ret;
     blitz::Array<char, 2> ts_columnwf_names_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_columnwf_names__f_shapes[0], transfer_struct_c.ts_columnwf_names__f_len+1, blitz::ColumnMajorArray<2>());
     v_fixed_lincontrol_ts_columnwf_names_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_columnwf_names__f_shapes[0], &transfer_struct_c.ts_columnwf_names__f_len, ts_columnwf_names_lcl.dataFirst());
@@ -3207,7 +3207,7 @@ public:
   }
 
   
-  const blitz::Array<bool, 1> ts_layer_vary_flag() const {
+  blitz::Array<bool, 1> ts_layer_vary_flag() const {
     blitz::Array<bool,1> as_bool(ts_layer_vary_flag_.shape());
     as_bool = blitz::where(ts_layer_vary_flag_ != 0, true, false);
     return as_bool;
@@ -3266,7 +3266,7 @@ public:
   }
 
   
-  const std::vector< std::string > ts_profilewf_names() const {
+  std::vector< std::string > ts_profilewf_names() const {
     std::vector< std::string > ts_profilewf_names_ret;
     blitz::Array<char, 2> ts_profilewf_names_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_profilewf_names__f_shapes[0], transfer_struct_c.ts_profilewf_names__f_len+1, blitz::ColumnMajorArray<2>());
     v_fixed_lincontrol_ts_profilewf_names_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_profilewf_names__f_shapes[0], &transfer_struct_c.ts_profilewf_names__f_len, ts_profilewf_names_lcl.dataFirst());
@@ -3683,7 +3683,7 @@ public:
       vlidort_modified_lincontrol_c_destroy(&fortran_type_c);
   }
 
-  const bool ts_do_atmos_lbbf() const {
+  bool ts_do_atmos_lbbf() const {
     return *transfer_struct_c.ts_do_atmos_lbbf_ != 0;
   }
 
@@ -3692,7 +3692,7 @@ public:
   }
 
   
-  const bool ts_do_atmos_linearization() const {
+  bool ts_do_atmos_linearization() const {
     return *transfer_struct_c.ts_do_atmos_linearization_ != 0;
   }
 
@@ -3701,7 +3701,7 @@ public:
   }
 
   
-  const bool ts_do_column_linearization() const {
+  bool ts_do_column_linearization() const {
     return *transfer_struct_c.ts_do_column_linearization_ != 0;
   }
 
@@ -3710,7 +3710,7 @@ public:
   }
 
   
-  const bool ts_do_linearization() const {
+  bool ts_do_linearization() const {
     return *transfer_struct_c.ts_do_linearization_ != 0;
   }
 
@@ -3719,7 +3719,7 @@ public:
   }
 
   
-  const bool ts_do_profile_linearization() const {
+  bool ts_do_profile_linearization() const {
     return *transfer_struct_c.ts_do_profile_linearization_ != 0;
   }
 
@@ -3728,7 +3728,7 @@ public:
   }
 
   
-  const bool ts_do_simulation_only() const {
+  bool ts_do_simulation_only() const {
     return *transfer_struct_c.ts_do_simulation_only_ != 0;
   }
 
@@ -3737,7 +3737,7 @@ public:
   }
 
   
-  const bool ts_do_sleave_wfs() const {
+  bool ts_do_sleave_wfs() const {
     return *transfer_struct_c.ts_do_sleave_wfs_ != 0;
   }
 
@@ -3746,7 +3746,7 @@ public:
   }
 
   
-  const bool ts_do_surface_lbbf() const {
+  bool ts_do_surface_lbbf() const {
     return *transfer_struct_c.ts_do_surface_lbbf_ != 0;
   }
 
@@ -3755,7 +3755,7 @@ public:
   }
 
   
-  const bool ts_do_surface_linearization() const {
+  bool ts_do_surface_linearization() const {
     return *transfer_struct_c.ts_do_surface_linearization_ != 0;
   }
 
@@ -6850,7 +6850,7 @@ public:
       vlidort_exception_handling_c_destroy(&fortran_type_c);
   }
 
-  const std::vector< std::string > ts_actions() const {
+  std::vector< std::string > ts_actions() const {
     std::vector< std::string > ts_actions_ret;
     blitz::Array<char, 2> ts_actions_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_actions__f_shapes[0], transfer_struct_c.ts_actions__f_len+1, blitz::ColumnMajorArray<2>());
     v_exception_handling_ts_actions_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_actions__f_shapes[0], &transfer_struct_c.ts_actions__f_len, ts_actions_lcl.dataFirst());
@@ -6860,7 +6860,7 @@ public:
   }
 
   
-  const std::vector< std::string > ts_checkmessages() const {
+  std::vector< std::string > ts_checkmessages() const {
     std::vector< std::string > ts_checkmessages_ret;
     blitz::Array<char, 2> ts_checkmessages_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_checkmessages__f_shapes[0], transfer_struct_c.ts_checkmessages__f_len+1, blitz::ColumnMajorArray<2>());
     v_exception_handling_ts_checkmessages_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_checkmessages__f_shapes[0], &transfer_struct_c.ts_checkmessages__f_len, ts_checkmessages_lcl.dataFirst());
@@ -6870,7 +6870,7 @@ public:
   }
 
   
-  const std::string ts_message() const {
+  std::string ts_message() const {
     std::string ts_message_ret;
     blitz::Array<char, 1> ts_message_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_message__f_len+1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_message_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_message__f_len, ts_message_lcl.dataFirst());
@@ -6906,7 +6906,7 @@ public:
   }
 
   
-  const std::string ts_trace_1() const {
+  std::string ts_trace_1() const {
     std::string ts_trace_1_ret;
     blitz::Array<char, 1> ts_trace_1_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_trace_1__f_len+1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_trace_1_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_trace_1__f_len, ts_trace_1_lcl.dataFirst());
@@ -6915,7 +6915,7 @@ public:
   }
 
   
-  const std::string ts_trace_2() const {
+  std::string ts_trace_2() const {
     std::string ts_trace_2_ret;
     blitz::Array<char, 1> ts_trace_2_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_trace_2__f_len+1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_trace_2_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_trace_2__f_len, ts_trace_2_lcl.dataFirst());
@@ -6924,7 +6924,7 @@ public:
   }
 
   
-  const std::string ts_trace_3() const {
+  std::string ts_trace_3() const {
     std::string ts_trace_3_ret;
     blitz::Array<char, 1> ts_trace_3_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_trace_3__f_len+1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_trace_3_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_trace_3__f_len, ts_trace_3_lcl.dataFirst());
@@ -7033,7 +7033,7 @@ public:
       vlidort_input_exception_handling_c_destroy(&fortran_type_c);
   }
 
-  const std::vector< std::string > ts_inputactions() const {
+  std::vector< std::string > ts_inputactions() const {
     std::vector< std::string > ts_inputactions_ret;
     blitz::Array<char, 2> ts_inputactions_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_inputactions__f_shapes[0], transfer_struct_c.ts_inputactions__f_len+1, blitz::ColumnMajorArray<2>());
     v_input_exception_handling_ts_inputactions_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_inputactions__f_shapes[0], &transfer_struct_c.ts_inputactions__f_len, ts_inputactions_lcl.dataFirst());
@@ -7043,7 +7043,7 @@ public:
   }
 
   
-  const std::vector< std::string > ts_inputmessages() const {
+  std::vector< std::string > ts_inputmessages() const {
     std::vector< std::string > ts_inputmessages_ret;
     blitz::Array<char, 2> ts_inputmessages_lcl = blitz::Array<char, 2>(transfer_struct_c.ts_inputmessages__f_shapes[0], transfer_struct_c.ts_inputmessages__f_len+1, blitz::ColumnMajorArray<2>());
     v_input_exception_handling_ts_inputmessages_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_inputmessages__f_shapes[0], &transfer_struct_c.ts_inputmessages__f_len, ts_inputmessages_lcl.dataFirst());
@@ -8012,7 +8012,7 @@ public:
       vlidort_fixed_boolean_c_destroy(&fortran_type_c);
   }
 
-  const blitz::Array<bool, 1> ts_do_albtrn_media() const {
+  blitz::Array<bool, 1> ts_do_albtrn_media() const {
     blitz::Array<bool,1> as_bool(ts_do_albtrn_media_.shape());
     as_bool = blitz::where(ts_do_albtrn_media_ != 0, true, false);
     return as_bool;
@@ -8026,7 +8026,7 @@ public:
   }
 
   
-  const bool ts_do_boa_illumination() const {
+  bool ts_do_boa_illumination() const {
     return *transfer_struct_c.ts_do_boa_illumination_ != 0;
   }
 
@@ -8035,7 +8035,7 @@ public:
   }
 
   
-  const bool ts_do_dnwelling() const {
+  bool ts_do_dnwelling() const {
     return *transfer_struct_c.ts_do_dnwelling_ != 0;
   }
 
@@ -8044,7 +8044,7 @@ public:
   }
 
   
-  const bool ts_do_fluorescence() const {
+  bool ts_do_fluorescence() const {
     return *transfer_struct_c.ts_do_fluorescence_ != 0;
   }
 
@@ -8053,7 +8053,7 @@ public:
   }
 
   
-  const bool ts_do_fourier0_nstokes2() const {
+  bool ts_do_fourier0_nstokes2() const {
     return *transfer_struct_c.ts_do_fourier0_nstokes2_ != 0;
   }
 
@@ -8062,7 +8062,7 @@ public:
   }
 
   
-  const bool ts_do_fullrad_mode() const {
+  bool ts_do_fullrad_mode() const {
     return *transfer_struct_c.ts_do_fullrad_mode_ != 0;
   }
 
@@ -8071,7 +8071,7 @@ public:
   }
 
   
-  const bool ts_do_lambertian_surface() const {
+  bool ts_do_lambertian_surface() const {
     return *transfer_struct_c.ts_do_lambertian_surface_ != 0;
   }
 
@@ -8080,7 +8080,7 @@ public:
   }
 
   
-  const bool ts_do_mssts() const {
+  bool ts_do_mssts() const {
     return *transfer_struct_c.ts_do_mssts_ != 0;
   }
 
@@ -8089,7 +8089,7 @@ public:
   }
 
   
-  const bool ts_do_plane_parallel() const {
+  bool ts_do_plane_parallel() const {
     return *transfer_struct_c.ts_do_plane_parallel_ != 0;
   }
 
@@ -8098,7 +8098,7 @@ public:
   }
 
   
-  const bool ts_do_planetary_problem() const {
+  bool ts_do_planetary_problem() const {
     return *transfer_struct_c.ts_do_planetary_problem_ != 0;
   }
 
@@ -8107,7 +8107,7 @@ public:
   }
 
   
-  const bool ts_do_sl_isotropic() const {
+  bool ts_do_sl_isotropic() const {
     return *transfer_struct_c.ts_do_sl_isotropic_ != 0;
   }
 
@@ -8116,7 +8116,7 @@ public:
   }
 
   
-  const bool ts_do_specialist_option_1() const {
+  bool ts_do_specialist_option_1() const {
     return *transfer_struct_c.ts_do_specialist_option_1_ != 0;
   }
 
@@ -8125,7 +8125,7 @@ public:
   }
 
   
-  const bool ts_do_specialist_option_2() const {
+  bool ts_do_specialist_option_2() const {
     return *transfer_struct_c.ts_do_specialist_option_2_ != 0;
   }
 
@@ -8134,7 +8134,7 @@ public:
   }
 
   
-  const bool ts_do_specialist_option_3() const {
+  bool ts_do_specialist_option_3() const {
     return *transfer_struct_c.ts_do_specialist_option_3_ != 0;
   }
 
@@ -8143,7 +8143,7 @@ public:
   }
 
   
-  const bool ts_do_surface_emission() const {
+  bool ts_do_surface_emission() const {
     return *transfer_struct_c.ts_do_surface_emission_ != 0;
   }
 
@@ -8152,7 +8152,7 @@ public:
   }
 
   
-  const bool ts_do_surface_leaving() const {
+  bool ts_do_surface_leaving() const {
     return *transfer_struct_c.ts_do_surface_leaving_ != 0;
   }
 
@@ -8161,7 +8161,7 @@ public:
   }
 
   
-  const bool ts_do_tf_iteration() const {
+  bool ts_do_tf_iteration() const {
     return *transfer_struct_c.ts_do_tf_iteration_ != 0;
   }
 
@@ -8170,7 +8170,7 @@ public:
   }
 
   
-  const bool ts_do_thermal_emission() const {
+  bool ts_do_thermal_emission() const {
     return *transfer_struct_c.ts_do_thermal_emission_ != 0;
   }
 
@@ -8179,7 +8179,7 @@ public:
   }
 
   
-  const bool ts_do_toa_contribs() const {
+  bool ts_do_toa_contribs() const {
     return *transfer_struct_c.ts_do_toa_contribs_ != 0;
   }
 
@@ -8188,7 +8188,7 @@ public:
   }
 
   
-  const bool ts_do_toa_illumination() const {
+  bool ts_do_toa_illumination() const {
     return *transfer_struct_c.ts_do_toa_illumination_ != 0;
   }
 
@@ -8197,7 +8197,7 @@ public:
   }
 
   
-  const bool ts_do_upwelling() const {
+  bool ts_do_upwelling() const {
     return *transfer_struct_c.ts_do_upwelling_ != 0;
   }
 
@@ -8206,7 +8206,7 @@ public:
   }
 
   
-  const bool ts_do_water_leaving() const {
+  bool ts_do_water_leaving() const {
     return *transfer_struct_c.ts_do_water_leaving_ != 0;
   }
 
@@ -8215,7 +8215,7 @@ public:
   }
 
   
-  const bool ts_do_wladjusted_output() const {
+  bool ts_do_wladjusted_output() const {
     return *transfer_struct_c.ts_do_wladjusted_output_ != 0;
   }
 
@@ -9134,7 +9134,7 @@ public:
       vlidort_fixed_write_c_destroy(&fortran_type_c);
   }
 
-  const bool ts_do_debug_write() const {
+  bool ts_do_debug_write() const {
     return *transfer_struct_c.ts_do_debug_write_ != 0;
   }
 
@@ -9143,7 +9143,7 @@ public:
   }
 
   
-  const bool ts_do_write_fourier() const {
+  bool ts_do_write_fourier() const {
     return *transfer_struct_c.ts_do_write_fourier_ != 0;
   }
 
@@ -9152,7 +9152,7 @@ public:
   }
 
   
-  const bool ts_do_write_input() const {
+  bool ts_do_write_input() const {
     return *transfer_struct_c.ts_do_write_input_ != 0;
   }
 
@@ -9161,7 +9161,7 @@ public:
   }
 
   
-  const bool ts_do_write_results() const {
+  bool ts_do_write_results() const {
     return *transfer_struct_c.ts_do_write_results_ != 0;
   }
 
@@ -9170,7 +9170,7 @@ public:
   }
 
   
-  const bool ts_do_write_scenario() const {
+  bool ts_do_write_scenario() const {
     return *transfer_struct_c.ts_do_write_scenario_ != 0;
   }
 
@@ -9179,7 +9179,7 @@ public:
   }
 
   
-  const std::string ts_fourier_write_filename() const {
+  std::string ts_fourier_write_filename() const {
     std::string ts_fourier_write_filename_ret;
     blitz::Array<char, 1> ts_fourier_write_filename_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_fourier_write_filename__f_len+1, blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_fourier_write_filename_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_fourier_write_filename__f_len, ts_fourier_write_filename_lcl.dataFirst());
@@ -9188,7 +9188,7 @@ public:
   }
 
   
-  const std::string ts_input_write_filename() const {
+  std::string ts_input_write_filename() const {
     std::string ts_input_write_filename_ret;
     blitz::Array<char, 1> ts_input_write_filename_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_input_write_filename__f_len+1, blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_input_write_filename_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_input_write_filename__f_len, ts_input_write_filename_lcl.dataFirst());
@@ -9197,7 +9197,7 @@ public:
   }
 
   
-  const std::string ts_results_write_filename() const {
+  std::string ts_results_write_filename() const {
     std::string ts_results_write_filename_ret;
     blitz::Array<char, 1> ts_results_write_filename_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_results_write_filename__f_len+1, blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_results_write_filename_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_results_write_filename__f_len, ts_results_write_filename_lcl.dataFirst());
@@ -9206,7 +9206,7 @@ public:
   }
 
   
-  const std::string ts_scenario_write_filename() const {
+  std::string ts_scenario_write_filename() const {
     std::string ts_scenario_write_filename_ret;
     blitz::Array<char, 1> ts_scenario_write_filename_lcl = blitz::Array<char, 1>(transfer_struct_c.ts_scenario_write_filename__f_len+1, blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_scenario_write_filename_get(const_cast<void**>(&fortran_type_c), &transfer_struct_c.ts_scenario_write_filename__f_len, ts_scenario_write_filename_lcl.dataFirst());
@@ -9622,7 +9622,7 @@ public:
       vlidort_modified_boolean_c_destroy(&fortran_type_c);
   }
 
-  const bool ts_do_additional_mvout() const {
+  bool ts_do_additional_mvout() const {
     return *transfer_struct_c.ts_do_additional_mvout_ != 0;
   }
 
@@ -9631,7 +9631,7 @@ public:
   }
 
   
-  const bool ts_do_bvp_telescoping() const {
+  bool ts_do_bvp_telescoping() const {
     return *transfer_struct_c.ts_do_bvp_telescoping_ != 0;
   }
 
@@ -9640,7 +9640,7 @@ public:
   }
 
   
-  const bool ts_do_chapman_function() const {
+  bool ts_do_chapman_function() const {
     return *transfer_struct_c.ts_do_chapman_function_ != 0;
   }
 
@@ -9649,7 +9649,7 @@ public:
   }
 
   
-  const bool ts_do_classical_solution() const {
+  bool ts_do_classical_solution() const {
     return *transfer_struct_c.ts_do_classical_solution_ != 0;
   }
 
@@ -9658,7 +9658,7 @@ public:
   }
 
   
-  const bool ts_do_deltam_scaling() const {
+  bool ts_do_deltam_scaling() const {
     return *transfer_struct_c.ts_do_deltam_scaling_ != 0;
   }
 
@@ -9667,7 +9667,7 @@ public:
   }
 
   
-  const bool ts_do_double_convtest() const {
+  bool ts_do_double_convtest() const {
     return *transfer_struct_c.ts_do_double_convtest_ != 0;
   }
 
@@ -9676,7 +9676,7 @@ public:
   }
 
   
-  const bool ts_do_doublet_geometry() const {
+  bool ts_do_doublet_geometry() const {
     return *transfer_struct_c.ts_do_doublet_geometry_ != 0;
   }
 
@@ -9685,7 +9685,7 @@ public:
   }
 
   
-  const bool ts_do_external_wleave() const {
+  bool ts_do_external_wleave() const {
     return *transfer_struct_c.ts_do_external_wleave_ != 0;
   }
 
@@ -9694,7 +9694,7 @@ public:
   }
 
   
-  const bool ts_do_focorr() const {
+  bool ts_do_focorr() const {
     return *transfer_struct_c.ts_do_focorr_ != 0;
   }
 
@@ -9703,7 +9703,7 @@ public:
   }
 
   
-  const bool ts_do_focorr_external() const {
+  bool ts_do_focorr_external() const {
     return *transfer_struct_c.ts_do_focorr_external_ != 0;
   }
 
@@ -9712,7 +9712,7 @@ public:
   }
 
   
-  const bool ts_do_focorr_nadir() const {
+  bool ts_do_focorr_nadir() const {
     return *transfer_struct_c.ts_do_focorr_nadir_ != 0;
   }
 
@@ -9721,7 +9721,7 @@ public:
   }
 
   
-  const bool ts_do_focorr_outgoing() const {
+  bool ts_do_focorr_outgoing() const {
     return *transfer_struct_c.ts_do_focorr_outgoing_ != 0;
   }
 
@@ -9730,7 +9730,7 @@ public:
   }
 
   
-  const bool ts_do_mvout_only() const {
+  bool ts_do_mvout_only() const {
     return *transfer_struct_c.ts_do_mvout_only_ != 0;
   }
 
@@ -9739,7 +9739,7 @@ public:
   }
 
   
-  const bool ts_do_observation_geometry() const {
+  bool ts_do_observation_geometry() const {
     return *transfer_struct_c.ts_do_observation_geometry_ != 0;
   }
 
@@ -9748,7 +9748,7 @@ public:
   }
 
   
-  const bool ts_do_rayleigh_only() const {
+  bool ts_do_rayleigh_only() const {
     return *transfer_struct_c.ts_do_rayleigh_only_ != 0;
   }
 
@@ -9757,7 +9757,7 @@ public:
   }
 
   
-  const bool ts_do_refractive_geometry() const {
+  bool ts_do_refractive_geometry() const {
     return *transfer_struct_c.ts_do_refractive_geometry_ != 0;
   }
 
@@ -9766,7 +9766,7 @@ public:
   }
 
   
-  const bool ts_do_solar_sources() const {
+  bool ts_do_solar_sources() const {
     return *transfer_struct_c.ts_do_solar_sources_ != 0;
   }
 
@@ -9775,7 +9775,7 @@ public:
   }
 
   
-  const bool ts_do_solution_saving() const {
+  bool ts_do_solution_saving() const {
     return *transfer_struct_c.ts_do_solution_saving_ != 0;
   }
 
@@ -9784,7 +9784,7 @@ public:
   }
 
   
-  const bool ts_do_sscorr_truncation() const {
+  bool ts_do_sscorr_truncation() const {
     return *transfer_struct_c.ts_do_sscorr_truncation_ != 0;
   }
 
@@ -9793,7 +9793,7 @@ public:
   }
 
   
-  const bool ts_do_sscorr_usefmat() const {
+  bool ts_do_sscorr_usefmat() const {
     return *transfer_struct_c.ts_do_sscorr_usefmat_ != 0;
   }
 
@@ -9802,7 +9802,7 @@ public:
   }
 
   
-  const bool ts_do_thermal_transonly() const {
+  bool ts_do_thermal_transonly() const {
     return *transfer_struct_c.ts_do_thermal_transonly_ != 0;
   }
 
@@ -9811,7 +9811,7 @@ public:
   }
 
   
-  const bool ts_do_user_streams() const {
+  bool ts_do_user_streams() const {
     return *transfer_struct_c.ts_do_user_vzangles_ != 0;
   }
 

@@ -144,7 +144,10 @@ def test_every_master_failure_message_has_the_reason(master):
         m.run(False)
     assert "Error at" in str(e.value)
     assert "Bad input: DO_SOLAR_SOURCES,DO_THERMAL_EMISSION both not set" in str(e.value)
-    assert "ts_status_inputcheck: 4" in str(e.value)
+    # Only the messages: no names of status fields and no empty strings
+    # (handoff question 32)
+    assert "ts_" not in str(e.value)
+    assert '""' not in str(e.value)
 
 
 # Origin: plan FT7, F0 step 9a, bug 97 (ruling 4, 2026-12-10): LIDORT

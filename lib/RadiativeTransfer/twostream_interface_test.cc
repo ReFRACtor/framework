@@ -492,4 +492,19 @@ BOOST_AUTO_TEST_CASE(twostream_l_master)
 
 }
 
+// The BRDF supplement refuses an input: run() returned without a word
+// before.
+// Origin: F0 step 9a, bug 203
+BOOST_AUTO_TEST_CASE(brdf_supplement_failure_throws)
+{
+  Twostream_Ls_Brdf_Supplement brdf(1, 1, 1, 50, 3, 3, 4, 1, 1, 50);
+  brdf.nbeams(2);
+  BOOST_CHECK_EXCEPTION(brdf.run(), Exception, [](const Exception& e) {
+    std::string w = e.what();
+    return w.find("2stream BRDF supplement Error at") != std::string::npos &&
+      w.find("Number of beams NBEAMS > Maximum dimension MAXBEAMS") != std::string::npos &&
+      w.find("Increase value of symbolic Dimension MAXBEAMS") != std::string::npos;
+  });
+}
+
 BOOST_AUTO_TEST_SUITE_END()

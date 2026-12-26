@@ -15,6 +15,7 @@ namespace FullPhysics {
 class Spurr_Brdf_Lin_Sup_Masters_Base : public Printable<Spurr_Brdf_Lin_Sup_Masters_Base> {
 
 public:
+  virtual ~Spurr_Brdf_Lin_Sup_Masters_Base() = default;
 
   virtual Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() = 0;
   virtual const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const = 0;
@@ -45,6 +46,7 @@ public:
 class Spurr_Brdf_Sup_Masters_Base : public Printable<Spurr_Brdf_Sup_Masters_Base> {
 
 public:
+  virtual ~Spurr_Brdf_Sup_Masters_Base() = default;
 
   virtual Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() = 0;
   virtual const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const = 0;
@@ -69,6 +71,7 @@ public:
 class Spurr_Inputs_Base : public Printable<Spurr_Inputs_Base> {
 
 public:
+  virtual ~Spurr_Inputs_Base() = default;
 
   virtual Spurr_Sup_Inout_Base& sup_inout_base() = 0;
   virtual const Spurr_Sup_Inout_Base& sup_inout_base() const = 0;
@@ -92,6 +95,7 @@ public:
 class Spurr_Masters_Base : public Printable<Spurr_Masters_Base> {
 
 public:
+  virtual ~Spurr_Masters_Base() = default;
 
   virtual Spurr_Fixed_Inputs_Base& fixed_inputs_base() = 0;
   virtual const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const = 0;
@@ -115,6 +119,7 @@ public:
 class Spurr_L_Inputs_Base : public Printable<Spurr_L_Inputs_Base> {
 
 public:
+  virtual ~Spurr_L_Inputs_Base() = default;
 
   virtual Spurr_Lin_Sup_Inout_Base& linsup_inout_base() = 0;
   virtual const Spurr_Lin_Sup_Inout_Base& linsup_inout_base() const = 0;
@@ -144,6 +149,7 @@ public:
 class Spurr_Lcs_Masters_Base : public Printable<Spurr_Lcs_Masters_Base> {
 
 public:
+  virtual ~Spurr_Lcs_Masters_Base() = default;
 
   virtual Spurr_Fixed_Inputs_Base& fixed_inputs_base() = 0;
   virtual const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const = 0;
@@ -179,6 +185,7 @@ public:
 class Spurr_Lps_Masters_Base : public Printable<Spurr_Lps_Masters_Base> {
 
 public:
+  virtual ~Spurr_Lps_Masters_Base() = default;
 
   virtual Spurr_Fixed_Inputs_Base& fixed_inputs_base() = 0;
   virtual const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const = 0;
@@ -214,6 +221,7 @@ public:
 class Spurr_Brdf_Sup_Accessories_Base : public Printable<Spurr_Brdf_Sup_Accessories_Base> {
 
 public:
+  virtual ~Spurr_Brdf_Sup_Accessories_Base() = default;
 
   virtual Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() = 0;
   virtual const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const = 0;

@@ -209,8 +209,9 @@ from the plan's table when the bindings change.
   108 (or isn't a number), or fewer than two spectral points are asked for. The Fortran reader used to end the
   whole process (with status 0, after printing a line) in each of these cases.
 * A LIDORT or VLIDORT failure (`LidortRt`, `VlidortRt`, their drivers, and the `*_Masters` classes' `run`) raises
-  an exception whose message has LIDORT's reason: its check messages and actions, or the calculation's message and
-  trace. The message had only the file and line, and the reason was printed to stderr; it no longer is.
+  an exception with the reason: the input check's messages and actions, or the calculation's message and traces. The
+  message had only the file and line, and the reason was printed to stderr; it no longer is. The status codes are in
+  the master object (`lidort_out().status()`).
 * A Python subclass of `AbsorberVmrImpBase` can be used by C++ code that calls `vmr_grid` (`AbsorberXSec`), and can
   override `vmr_grid`. It ended in `RecursionError`.
 * `IlsGrating(sample_grid, ils_function, half_width)` takes the half width as a `DoubleWithUnit` only; a plain number
@@ -239,6 +240,8 @@ from the plan's table when the bindings change.
   says "Unknown HdfFile mode N" (it said "This shouldn't happen").
 * `Lidort_Pars` and `VLidort_Pars` have `rossthick_scaled_idx` and `lisparse_scaled_idx`, and the VLIDORT masters have
   `print_parent` in Python, as the LIDORT ones.
+* A BRDF supplement (LIDORT's, VLIDORT's, 2stream's) that refuses its input now throws, with the supplement's message.
+  Before, `run()` returned and the calculation went on with whatever the outputs held.
 
 ### Removed
 
@@ -287,6 +290,8 @@ Nothing in framework or refractor-muses used these, unless noted.
   equal eigenvalues (closer than 1e-4), whose derivatives VLIDORT took as 0: for the aerosol in the example
   configuration up to 2.6e-4 relative for I and about 1% for the smallest derivatives of Q. The limit is 1e-8 now.
   Radiances are unchanged.
+* `VlidortRt` (and the VLIDORT driver) with a surface albedo of exactly 0: the Jacobian with respect to the albedo
+  lacked the light scattered in the atmosphere before or after the surface. Radiances are unchanged.
 * `LRadRt` and `LRadDriver` with one Stokes element (e.g. wrapping a scalar RT) on a Cox-Munk or land BRDF surface:
   the first order wrote one element past its arrays (a bounds error in a Debug build, memory overwritten in an
   optimized one). Any result that depended on the overwritten memory may change.

@@ -91,7 +91,7 @@ public:
   const int& lidort_scenunit() const;
   const int& lidort_serious() const;
   const int& lidort_success() const;
-  const std::string lidort_version_number() const;
+  std::string lidort_version_number() const;
   const int& lidort_warning() const;
   const int& lisparse_idx() const;
   const int& lisparse_scaled_idx() const;
@@ -173,22 +173,22 @@ public:
   Brdf_Linsup_Inputs(const Brdf_Linsup_Inputs& src);
   ~Brdf_Linsup_Inputs();
 
-  const bool bs_do_bsavalue_wf() const;
+  bool bs_do_bsavalue_wf() const;
   void bs_do_bsavalue_wf(const bool& bs_do_bsavalue_wf_in);
   
-  const blitz::Array<bool, 1> bs_do_kernel_factor_wfs() const;
+  blitz::Array<bool, 1> bs_do_kernel_factor_wfs() const;
   void bs_do_kernel_factor_wfs(const blitz::Array<bool, 1>& bs_do_kernel_factor_wfs_in);
   
-  const blitz::Array<bool, 2> bs_do_kernel_params_wfs() const;
+  blitz::Array<bool, 2> bs_do_kernel_params_wfs() const;
   void bs_do_kernel_params_wfs(const blitz::Array<bool, 2>& bs_do_kernel_params_wfs_in);
   
-  const blitz::Array<bool, 1> bs_do_kparams_derivs() const;
+  blitz::Array<bool, 1> bs_do_kparams_derivs() const;
   void bs_do_kparams_derivs(const blitz::Array<bool, 1>& bs_do_kparams_derivs_in);
   
-  const bool bs_do_windspeed_wf() const;
+  bool bs_do_windspeed_wf() const;
   void bs_do_windspeed_wf(const bool& bs_do_windspeed_wf_in);
   
-  const bool bs_do_wsavalue_wf() const;
+  bool bs_do_wsavalue_wf() const;
   void bs_do_wsavalue_wf(const bool& bs_do_wsavalue_wf_in);
   
   const int& bs_n_kernel_factor_wfs() const;
@@ -245,7 +245,7 @@ public:
   const blitz::Array<double, 1>& bs_brdf_factors() const;
   void bs_brdf_factors(const blitz::Array<double, 1>& bs_brdf_factors_in);
   
-  const std::vector< std::string > bs_brdf_names() const;
+  std::vector< std::string > bs_brdf_names() const;
   
   const blitz::Array<double, 2>& bs_brdf_parameters() const;
   void bs_brdf_parameters(const blitz::Array<double, 2>& bs_brdf_parameters_in);
@@ -253,55 +253,55 @@ public:
   const double& bs_bsa_value() const;
   void bs_bsa_value(const double& bs_bsa_value_in);
   
-  const bool bs_do_brdf_surface() const;
+  bool bs_do_brdf_surface() const;
   void bs_do_brdf_surface(const bool& bs_do_brdf_surface_in);
   
-  const bool bs_do_bsa_scaling() const;
+  bool bs_do_bsa_scaling() const;
   void bs_do_bsa_scaling(const bool& bs_do_bsa_scaling_in);
   
-  const bool bs_do_directbounce_only() const;
+  bool bs_do_directbounce_only() const;
   void bs_do_directbounce_only(const bool& bs_do_directbounce_only_in);
   
-  const bool bs_do_doublet_geometry() const;
+  bool bs_do_doublet_geometry() const;
   void bs_do_doublet_geometry(const bool& bs_do_doublet_geometry_in);
   
-  const bool bs_do_facetisotropy() const;
+  bool bs_do_facetisotropy() const;
   void bs_do_facetisotropy(const bool& bs_do_facetisotropy_in);
   
-  const bool bs_do_foamoption() const;
+  bool bs_do_foamoption() const;
   void bs_do_foamoption(const bool& bs_do_foamoption_in);
   
-  const bool bs_do_glintshadow() const;
+  bool bs_do_glintshadow() const;
   void bs_do_glintshadow(const bool& bs_do_glintshadow_in);
   
-  const bool bs_do_glitter_msrcorr() const;
+  bool bs_do_glitter_msrcorr() const;
   void bs_do_glitter_msrcorr(const bool& bs_do_glitter_msrcorr_in);
   
-  const bool bs_do_glitter_msrcorr_dbonly() const;
+  bool bs_do_glitter_msrcorr_dbonly() const;
   void bs_do_glitter_msrcorr_dbonly(const bool& bs_do_glitter_msrcorr_dbonly_in);
   
-  const bool bs_do_newcmglint() const;
+  bool bs_do_newcmglint() const;
   void bs_do_newcmglint(const bool& bs_do_newcmglint_in);
   
-  const bool bs_do_shadow_effect() const;
+  bool bs_do_shadow_effect() const;
   void bs_do_shadow_effect(const bool& bs_do_shadow_effect_in);
   
-  const bool bs_do_solar_sources() const;
+  bool bs_do_solar_sources() const;
   void bs_do_solar_sources(const bool& bs_do_solar_sources_in);
   
-  const bool bs_do_surface_emission() const;
+  bool bs_do_surface_emission() const;
   void bs_do_surface_emission(const bool& bs_do_surface_emission_in);
   
-  const bool bs_do_user_obsgeoms() const;
+  bool bs_do_user_obsgeoms() const;
   void bs_do_user_obsgeoms(const bool& bs_do_user_obsgeoms_in);
   
-  const bool bs_do_user_streams() const;
+  bool bs_do_user_streams() const;
   void bs_do_user_streams(const bool& bs_do_user_streams_in);
   
-  const bool bs_do_wsa_scaling() const;
+  bool bs_do_wsa_scaling() const;
   void bs_do_wsa_scaling(const bool& bs_do_wsa_scaling_in);
   
-  const bool bs_do_wsabsa_output() const;
+  bool bs_do_wsabsa_output() const;
   void bs_do_wsabsa_output(const bool& bs_do_wsabsa_output_in);
   
   const int& bs_glitter_msrcorr_nmuquad() const;
@@ -313,7 +313,7 @@ public:
   const int& bs_glitter_msrcorr_order() const;
   void bs_glitter_msrcorr_order(const int& bs_glitter_msrcorr_order_in);
   
-  const blitz::Array<bool, 1> bs_lambertian_kernel_flag() const;
+  blitz::Array<bool, 1> bs_lambertian_kernel_flag() const;
   void bs_lambertian_kernel_flag(const blitz::Array<bool, 1>& bs_lambertian_kernel_flag_in);
   
   const int& bs_n_brdf_kernels() const;
@@ -424,9 +424,9 @@ public:
   Brdf_Input_Exception_Handling(const Brdf_Input_Exception_Handling& src);
   ~Brdf_Input_Exception_Handling();
 
-  const std::vector< std::string > bs_inputactions() const;
+  std::vector< std::string > bs_inputactions() const;
   
-  const std::vector< std::string > bs_inputmessages() const;
+  std::vector< std::string > bs_inputmessages() const;
   
   const int& bs_ninputmessages() const;
   void bs_ninputmessages(const int& bs_ninputmessages_in);
@@ -446,7 +446,7 @@ public:
   const int& bs_noutputmessages() const;
   void bs_noutputmessages(const int& bs_noutputmessages_in);
   
-  const std::vector< std::string > bs_outputmessages() const;
+  std::vector< std::string > bs_outputmessages() const;
   
   const int& bs_status_output() const;
   void bs_status_output(const int& bs_status_output_in);
@@ -460,7 +460,7 @@ public:
   Sleave_Sup_Inputs(const Sleave_Sup_Inputs& src);
   ~Sleave_Sup_Inputs();
 
-  const bool sl_azimuthdep() const;
+  bool sl_azimuthdep() const;
   void sl_azimuthdep(const bool& sl_azimuthdep_in);
   
   const blitz::Array<double, 1>& sl_beam_szas() const;
@@ -469,52 +469,52 @@ public:
   const double& sl_chlorconc() const;
   void sl_chlorconc(const double& sl_chlorconc_in);
   
-  const bool sl_do_doublet_geometry() const;
+  bool sl_do_doublet_geometry() const;
   void sl_do_doublet_geometry(const bool& sl_do_doublet_geometry_in);
   
-  const bool sl_do_exact() const;
+  bool sl_do_exact() const;
   void sl_do_exact(const bool& sl_do_exact_in);
   
-  const bool sl_do_exactonly() const;
+  bool sl_do_exactonly() const;
   void sl_do_exactonly(const bool& sl_do_exactonly_in);
   
-  const bool sl_do_facetisotropy() const;
+  bool sl_do_facetisotropy() const;
   void sl_do_facetisotropy(const bool& sl_do_facetisotropy_in);
   
-  const bool sl_do_fluorescence() const;
+  bool sl_do_fluorescence() const;
   void sl_do_fluorescence(const bool& sl_do_fluorescence_in);
   
-  const bool sl_do_foamoption() const;
+  bool sl_do_foamoption() const;
   void sl_do_foamoption(const bool& sl_do_foamoption_in);
   
-  const bool sl_do_fourier_output() const;
+  bool sl_do_fourier_output() const;
   void sl_do_fourier_output(const bool& sl_do_fourier_output_in);
   
-  const bool sl_do_glintshadow() const;
+  bool sl_do_glintshadow() const;
   void sl_do_glintshadow(const bool& sl_do_glintshadow_in);
   
-  const bool sl_do_isotropic() const;
+  bool sl_do_isotropic() const;
   void sl_do_isotropic(const bool& sl_do_isotropic_in);
   
-  const bool sl_do_roughsurface() const;
+  bool sl_do_roughsurface() const;
   void sl_do_roughsurface(const bool& sl_do_roughsurface_in);
   
-  const bool sl_do_sleaving() const;
+  bool sl_do_sleaving() const;
   void sl_do_sleaving(const bool& sl_do_sleaving_in);
   
-  const bool sl_do_solar_sources() const;
+  bool sl_do_solar_sources() const;
   void sl_do_solar_sources(const bool& sl_do_solar_sources_in);
   
-  const bool sl_do_user_obsgeoms() const;
+  bool sl_do_user_obsgeoms() const;
   void sl_do_user_obsgeoms(const bool& sl_do_user_obsgeoms_in);
   
-  const bool sl_do_user_streams() const;
+  bool sl_do_user_streams() const;
   void sl_do_user_streams(const bool& sl_do_user_streams_in);
   
   const double& sl_fl_amplitude755() const;
   void sl_fl_amplitude755(const double& sl_fl_amplitude755_in);
   
-  const bool sl_fl_do_datagaussian() const;
+  bool sl_fl_do_datagaussian() const;
   void sl_fl_do_datagaussian(const bool& sl_fl_do_datagaussian_in);
   
   const blitz::Array<int, 1>& sl_fl_epoch() const;
@@ -553,7 +553,7 @@ public:
   const double& sl_salinity() const;
   void sl_salinity(const double& sl_salinity_in);
   
-  const std::string sl_sleave_datapath() const;
+  std::string sl_sleave_datapath() const;
   
   const blitz::Array<double, 1>& sl_user_angles_input() const;
   void sl_user_angles_input(const blitz::Array<double, 1>& sl_user_angles_input_in);
@@ -585,9 +585,9 @@ public:
   Lidort_Fixed_Lincontrol(const Lidort_Fixed_Lincontrol& src);
   ~Lidort_Fixed_Lincontrol();
 
-  const std::vector< std::string > ts_columnwf_names() const;
+  std::vector< std::string > ts_columnwf_names() const;
   
-  const blitz::Array<bool, 1> ts_layer_vary_flag() const;
+  blitz::Array<bool, 1> ts_layer_vary_flag() const;
   void ts_layer_vary_flag(const blitz::Array<bool, 1>& ts_layer_vary_flag_in);
   
   const blitz::Array<int, 1>& ts_layer_vary_number() const;
@@ -602,7 +602,7 @@ public:
   const int& ts_n_totalcolumn_wfs() const;
   void ts_n_totalcolumn_wfs(const int& ts_n_totalcolumn_wfs_in);
   
-  const std::vector< std::string > ts_profilewf_names() const;
+  std::vector< std::string > ts_profilewf_names() const;
   
   virtual void print(std::ostream &output_stream) const;
 };
@@ -652,31 +652,31 @@ public:
   Lidort_Modified_Lincontrol(const Lidort_Modified_Lincontrol& src);
   ~Lidort_Modified_Lincontrol();
 
-  const bool ts_do_atmos_lbbf() const;
+  bool ts_do_atmos_lbbf() const;
   void ts_do_atmos_lbbf(const bool& ts_do_atmos_lbbf_in);
   
-  const bool ts_do_atmos_linearization() const;
+  bool ts_do_atmos_linearization() const;
   void ts_do_atmos_linearization(const bool& ts_do_atmos_linearization_in);
   
-  const bool ts_do_column_linearization() const;
+  bool ts_do_column_linearization() const;
   void ts_do_column_linearization(const bool& ts_do_column_linearization_in);
   
-  const bool ts_do_linearization() const;
+  bool ts_do_linearization() const;
   void ts_do_linearization(const bool& ts_do_linearization_in);
   
-  const bool ts_do_profile_linearization() const;
+  bool ts_do_profile_linearization() const;
   void ts_do_profile_linearization(const bool& ts_do_profile_linearization_in);
   
-  const bool ts_do_simulation_only() const;
+  bool ts_do_simulation_only() const;
   void ts_do_simulation_only(const bool& ts_do_simulation_only_in);
   
-  const bool ts_do_sleave_wfs() const;
+  bool ts_do_sleave_wfs() const;
   void ts_do_sleave_wfs(const bool& ts_do_sleave_wfs_in);
   
-  const bool ts_do_surface_lbbf() const;
+  bool ts_do_surface_lbbf() const;
   void ts_do_surface_lbbf(const bool& ts_do_surface_lbbf_in);
   
-  const bool ts_do_surface_linearization() const;
+  bool ts_do_surface_linearization() const;
   void ts_do_surface_linearization(const bool& ts_do_surface_linearization_in);
   
   virtual void print(std::ostream &output_stream) const;
@@ -1063,11 +1063,11 @@ public:
   Lidort_Exception_Handling(const Lidort_Exception_Handling& src);
   ~Lidort_Exception_Handling();
 
-  const std::vector< std::string > ts_actions() const;
+  std::vector< std::string > ts_actions() const;
   
-  const std::vector< std::string > ts_checkmessages() const;
+  std::vector< std::string > ts_checkmessages() const;
   
-  const std::string ts_message() const;
+  std::string ts_message() const;
   
   const int& ts_ncheckmessages() const;
   void ts_ncheckmessages(const int& ts_ncheckmessages_in);
@@ -1078,11 +1078,11 @@ public:
   const int& ts_status_inputcheck() const;
   void ts_status_inputcheck(const int& ts_status_inputcheck_in);
   
-  const std::string ts_trace_1() const;
+  std::string ts_trace_1() const;
   
-  const std::string ts_trace_2() const;
+  std::string ts_trace_2() const;
   
-  const std::string ts_trace_3() const;
+  std::string ts_trace_3() const;
   
   virtual void print(std::ostream &output_stream) const;
 };
@@ -1093,9 +1093,9 @@ public:
   Lidort_Input_Exception_Handling(const Lidort_Input_Exception_Handling& src);
   ~Lidort_Input_Exception_Handling();
 
-  const std::vector< std::string > ts_inputactions() const;
+  std::vector< std::string > ts_inputactions() const;
   
-  const std::vector< std::string > ts_inputmessages() const;
+  std::vector< std::string > ts_inputmessages() const;
   
   const int& ts_ninputmessages() const;
   void ts_ninputmessages(const int& ts_ninputmessages_in);
@@ -1217,61 +1217,61 @@ public:
   Lidort_Fixed_Boolean(const Lidort_Fixed_Boolean& src);
   ~Lidort_Fixed_Boolean();
 
-  const blitz::Array<bool, 1> ts_do_albtrn_media() const;
+  blitz::Array<bool, 1> ts_do_albtrn_media() const;
   void ts_do_albtrn_media(const blitz::Array<bool, 1>& ts_do_albtrn_media_in);
   
-  const bool ts_do_boa_illumination() const;
+  bool ts_do_boa_illumination() const;
   void ts_do_boa_illumination(const bool& ts_do_boa_illumination_in);
   
-  const bool ts_do_brdf_surface() const;
+  bool ts_do_brdf_surface() const;
   void ts_do_brdf_surface(const bool& ts_do_brdf_surface_in);
   
-  const bool ts_do_dnwelling() const;
+  bool ts_do_dnwelling() const;
   void ts_do_dnwelling(const bool& ts_do_dnwelling_in);
   
-  const bool ts_do_fluorescence() const;
+  bool ts_do_fluorescence() const;
   void ts_do_fluorescence(const bool& ts_do_fluorescence_in);
   
-  const bool ts_do_fullrad_mode() const;
+  bool ts_do_fullrad_mode() const;
   void ts_do_fullrad_mode(const bool& ts_do_fullrad_mode_in);
   
-  const bool ts_do_mssts() const;
+  bool ts_do_mssts() const;
   void ts_do_mssts(const bool& ts_do_mssts_in);
   
-  const bool ts_do_plane_parallel() const;
+  bool ts_do_plane_parallel() const;
   void ts_do_plane_parallel(const bool& ts_do_plane_parallel_in);
   
-  const bool ts_do_planetary_problem() const;
+  bool ts_do_planetary_problem() const;
   void ts_do_planetary_problem(const bool& ts_do_planetary_problem_in);
   
-  const bool ts_do_sl_isotropic() const;
+  bool ts_do_sl_isotropic() const;
   void ts_do_sl_isotropic(const bool& ts_do_sl_isotropic_in);
   
-  const bool ts_do_surface_emission() const;
+  bool ts_do_surface_emission() const;
   void ts_do_surface_emission(const bool& ts_do_surface_emission_in);
   
-  const bool ts_do_surface_leaving() const;
+  bool ts_do_surface_leaving() const;
   void ts_do_surface_leaving(const bool& ts_do_surface_leaving_in);
   
-  const bool ts_do_tf_iteration() const;
+  bool ts_do_tf_iteration() const;
   void ts_do_tf_iteration(const bool& ts_do_tf_iteration_in);
   
-  const bool ts_do_thermal_emission() const;
+  bool ts_do_thermal_emission() const;
   void ts_do_thermal_emission(const bool& ts_do_thermal_emission_in);
   
-  const bool ts_do_toa_contribs() const;
+  bool ts_do_toa_contribs() const;
   void ts_do_toa_contribs(const bool& ts_do_toa_contribs_in);
   
-  const bool ts_do_toa_illumination() const;
+  bool ts_do_toa_illumination() const;
   void ts_do_toa_illumination(const bool& ts_do_toa_illumination_in);
   
-  const bool ts_do_upwelling() const;
+  bool ts_do_upwelling() const;
   void ts_do_upwelling(const bool& ts_do_upwelling_in);
   
-  const bool ts_do_water_leaving() const;
+  bool ts_do_water_leaving() const;
   void ts_do_water_leaving(const bool& ts_do_water_leaving_in);
   
-  const bool ts_do_wladjusted_output() const;
+  bool ts_do_wladjusted_output() const;
   void ts_do_wladjusted_output(const bool& ts_do_wladjusted_output_in);
   
   virtual void print(std::ostream &output_stream) const;
@@ -1406,28 +1406,28 @@ public:
   Lidort_Fixed_Write(const Lidort_Fixed_Write& src);
   ~Lidort_Fixed_Write();
 
-  const bool ts_do_debug_write() const;
+  bool ts_do_debug_write() const;
   void ts_do_debug_write(const bool& ts_do_debug_write_in);
   
-  const bool ts_do_write_fourier() const;
+  bool ts_do_write_fourier() const;
   void ts_do_write_fourier(const bool& ts_do_write_fourier_in);
   
-  const bool ts_do_write_input() const;
+  bool ts_do_write_input() const;
   void ts_do_write_input(const bool& ts_do_write_input_in);
   
-  const bool ts_do_write_results() const;
+  bool ts_do_write_results() const;
   void ts_do_write_results(const bool& ts_do_write_results_in);
   
-  const bool ts_do_write_scenario() const;
+  bool ts_do_write_scenario() const;
   void ts_do_write_scenario(const bool& ts_do_write_scenario_in);
   
-  const std::string ts_fourier_write_filename() const;
+  std::string ts_fourier_write_filename() const;
   
-  const std::string ts_input_write_filename() const;
+  std::string ts_input_write_filename() const;
   
-  const std::string ts_results_write_filename() const;
+  std::string ts_results_write_filename() const;
   
-  const std::string ts_scenario_write_filename() const;
+  std::string ts_scenario_write_filename() const;
   
   virtual void print(std::ostream &output_stream) const;
 };
@@ -1468,76 +1468,76 @@ public:
   Lidort_Modified_Boolean(const Lidort_Modified_Boolean& src);
   ~Lidort_Modified_Boolean();
 
-  const bool ts_do_additional_mvout() const;
+  bool ts_do_additional_mvout() const;
   void ts_do_additional_mvout(const bool& ts_do_additional_mvout_in);
   
-  const bool ts_do_all_fourier() const;
+  bool ts_do_all_fourier() const;
   void ts_do_all_fourier(const bool& ts_do_all_fourier_in);
   
-  const bool ts_do_bvp_telescoping() const;
+  bool ts_do_bvp_telescoping() const;
   void ts_do_bvp_telescoping(const bool& ts_do_bvp_telescoping_in);
   
-  const bool ts_do_chapman_function() const;
+  bool ts_do_chapman_function() const;
   void ts_do_chapman_function(const bool& ts_do_chapman_function_in);
   
-  const bool ts_do_deltam_scaling() const;
+  bool ts_do_deltam_scaling() const;
   void ts_do_deltam_scaling(const bool& ts_do_deltam_scaling_in);
   
-  const bool ts_do_double_convtest() const;
+  bool ts_do_double_convtest() const;
   void ts_do_double_convtest(const bool& ts_do_double_convtest_in);
   
-  const bool ts_do_doublet_geometry() const;
+  bool ts_do_doublet_geometry() const;
   void ts_do_doublet_geometry(const bool& ts_do_doublet_geometry_in);
   
-  const bool ts_do_external_wleave() const;
+  bool ts_do_external_wleave() const;
   void ts_do_external_wleave(const bool& ts_do_external_wleave_in);
   
-  const bool ts_do_focorr() const;
+  bool ts_do_focorr() const;
   void ts_do_focorr(const bool& ts_do_focorr_in);
   
-  const bool ts_do_focorr_external() const;
+  bool ts_do_focorr_external() const;
   void ts_do_focorr_external(const bool& ts_do_focorr_external_in);
   
-  const bool ts_do_focorr_nadir() const;
+  bool ts_do_focorr_nadir() const;
   void ts_do_focorr_nadir(const bool& ts_do_focorr_nadir_in);
   
-  const bool ts_do_focorr_outgoing() const;
+  bool ts_do_focorr_outgoing() const;
   void ts_do_focorr_outgoing(const bool& ts_do_focorr_outgoing_in);
   
-  const bool ts_do_isotropic_only() const;
+  bool ts_do_isotropic_only() const;
   void ts_do_isotropic_only(const bool& ts_do_isotropic_only_in);
   
-  const bool ts_do_mvout_only() const;
+  bool ts_do_mvout_only() const;
   void ts_do_mvout_only(const bool& ts_do_mvout_only_in);
   
-  const bool ts_do_no_azimuth() const;
+  bool ts_do_no_azimuth() const;
   void ts_do_no_azimuth(const bool& ts_do_no_azimuth_in);
   
-  const bool ts_do_observation_geometry() const;
+  bool ts_do_observation_geometry() const;
   void ts_do_observation_geometry(const bool& ts_do_observation_geometry_in);
   
-  const bool ts_do_rayleigh_only() const;
+  bool ts_do_rayleigh_only() const;
   void ts_do_rayleigh_only(const bool& ts_do_rayleigh_only_in);
   
-  const bool ts_do_refractive_geometry() const;
+  bool ts_do_refractive_geometry() const;
   void ts_do_refractive_geometry(const bool& ts_do_refractive_geometry_in);
   
-  const bool ts_do_solar_sources() const;
+  bool ts_do_solar_sources() const;
   void ts_do_solar_sources(const bool& ts_do_solar_sources_in);
   
-  const bool ts_do_solution_saving() const;
+  bool ts_do_solution_saving() const;
   void ts_do_solution_saving(const bool& ts_do_solution_saving_in);
   
-  const bool ts_do_sscorr_truncation() const;
+  bool ts_do_sscorr_truncation() const;
   void ts_do_sscorr_truncation(const bool& ts_do_sscorr_truncation_in);
   
-  const bool ts_do_sscorr_usephasfunc() const;
+  bool ts_do_sscorr_usephasfunc() const;
   void ts_do_sscorr_usephasfunc(const bool& ts_do_sscorr_usephasfunc_in);
   
-  const bool ts_do_thermal_transonly() const;
+  bool ts_do_thermal_transonly() const;
   void ts_do_thermal_transonly(const bool& ts_do_thermal_transonly_in);
   
-  const bool ts_do_user_streams() const;
+  bool ts_do_user_streams() const;
   void ts_do_user_streams(const bool& ts_do_user_streams_in);
   
   virtual void print(std::ostream &output_stream) const;

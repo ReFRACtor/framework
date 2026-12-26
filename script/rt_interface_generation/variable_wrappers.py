@@ -473,6 +473,9 @@ class VariableWrapper(Variable):
             return_const = self.accessor_return_const 
         if method_const == None:
             method_const = self.accessor_method_const
+        # const means nothing on a value that is returned by copy
+        if not return_ref:
+            return_const = False
 
         return_name, return_type = self.c_accessor_return_decl(const=return_const, **kwargs)
         return "{out_var_type}{ref_str} {accessor_name}(){const}". \

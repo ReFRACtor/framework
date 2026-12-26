@@ -160,22 +160,22 @@ public:
 class Spurr_Brdf_Lin_Sup_Inputs_Base : public Spurr_Type_Structure {
 public:
 
-  virtual const bool bs_do_bsavalue_wf() const = 0;
+  virtual bool bs_do_bsavalue_wf() const = 0;
   virtual void bs_do_bsavalue_wf(const bool& bs_do_bsavalue_wf_in) = 0;
   
-  virtual const blitz::Array<bool, 1> bs_do_kernel_factor_wfs() const = 0;
+  virtual blitz::Array<bool, 1> bs_do_kernel_factor_wfs() const = 0;
   virtual void bs_do_kernel_factor_wfs(const blitz::Array<bool, 1>& bs_do_kernel_factor_wfs_in) = 0;
   
-  virtual const blitz::Array<bool, 2> bs_do_kernel_params_wfs() const = 0;
+  virtual blitz::Array<bool, 2> bs_do_kernel_params_wfs() const = 0;
   virtual void bs_do_kernel_params_wfs(const blitz::Array<bool, 2>& bs_do_kernel_params_wfs_in) = 0;
   
-  virtual const blitz::Array<bool, 1> bs_do_kparams_derivs() const = 0;
+  virtual blitz::Array<bool, 1> bs_do_kparams_derivs() const = 0;
   virtual void bs_do_kparams_derivs(const blitz::Array<bool, 1>& bs_do_kparams_derivs_in) = 0;
   
-  virtual const bool bs_do_windspeed_wf() const = 0;
+  virtual bool bs_do_windspeed_wf() const = 0;
   virtual void bs_do_windspeed_wf(const bool& bs_do_windspeed_wf_in) = 0;
   
-  virtual const bool bs_do_wsavalue_wf() const = 0;
+  virtual bool bs_do_wsavalue_wf() const = 0;
   virtual void bs_do_wsavalue_wf(const bool& bs_do_wsavalue_wf_in) = 0;
   
   virtual const int& bs_n_kernel_factor_wfs() const = 0;
@@ -223,7 +223,7 @@ public:
   virtual const blitz::Array<double, 1>& bs_brdf_factors() const = 0;
   virtual void bs_brdf_factors(const blitz::Array<double, 1>& bs_brdf_factors_in) = 0;
   
-  virtual const std::vector< std::string > bs_brdf_names() const = 0;
+  virtual std::vector< std::string > bs_brdf_names() const = 0;
   
   virtual const blitz::Array<double, 2>& bs_brdf_parameters() const = 0;
   virtual void bs_brdf_parameters(const blitz::Array<double, 2>& bs_brdf_parameters_in) = 0;
@@ -231,55 +231,55 @@ public:
   virtual const double& bs_bsa_value() const = 0;
   virtual void bs_bsa_value(const double& bs_bsa_value_in) = 0;
   
-  virtual const bool bs_do_brdf_surface() const = 0;
+  virtual bool bs_do_brdf_surface() const = 0;
   virtual void bs_do_brdf_surface(const bool& bs_do_brdf_surface_in) = 0;
   
-  virtual const bool bs_do_bsa_scaling() const = 0;
+  virtual bool bs_do_bsa_scaling() const = 0;
   virtual void bs_do_bsa_scaling(const bool& bs_do_bsa_scaling_in) = 0;
   
-  virtual const bool bs_do_directbounce_only() const = 0;
+  virtual bool bs_do_directbounce_only() const = 0;
   virtual void bs_do_directbounce_only(const bool& bs_do_directbounce_only_in) = 0;
   
-  virtual const bool bs_do_doublet_geometry() const = 0;
+  virtual bool bs_do_doublet_geometry() const = 0;
   virtual void bs_do_doublet_geometry(const bool& bs_do_doublet_geometry_in) = 0;
   
-  virtual const bool bs_do_facetisotropy() const = 0;
+  virtual bool bs_do_facetisotropy() const = 0;
   virtual void bs_do_facetisotropy(const bool& bs_do_facetisotropy_in) = 0;
   
-  virtual const bool bs_do_foamoption() const = 0;
+  virtual bool bs_do_foamoption() const = 0;
   virtual void bs_do_foamoption(const bool& bs_do_foamoption_in) = 0;
   
-  virtual const bool bs_do_glintshadow() const = 0;
+  virtual bool bs_do_glintshadow() const = 0;
   virtual void bs_do_glintshadow(const bool& bs_do_glintshadow_in) = 0;
   
-  virtual const bool bs_do_glitter_msrcorr() const = 0;
+  virtual bool bs_do_glitter_msrcorr() const = 0;
   virtual void bs_do_glitter_msrcorr(const bool& bs_do_glitter_msrcorr_in) = 0;
   
-  virtual const bool bs_do_glitter_msrcorr_dbonly() const = 0;
+  virtual bool bs_do_glitter_msrcorr_dbonly() const = 0;
   virtual void bs_do_glitter_msrcorr_dbonly(const bool& bs_do_glitter_msrcorr_dbonly_in) = 0;
   
-  virtual const bool bs_do_newcmglint() const = 0;
+  virtual bool bs_do_newcmglint() const = 0;
   virtual void bs_do_newcmglint(const bool& bs_do_newcmglint_in) = 0;
   
-  virtual const bool bs_do_shadow_effect() const = 0;
+  virtual bool bs_do_shadow_effect() const = 0;
   virtual void bs_do_shadow_effect(const bool& bs_do_shadow_effect_in) = 0;
   
-  virtual const bool bs_do_solar_sources() const = 0;
+  virtual bool bs_do_solar_sources() const = 0;
   virtual void bs_do_solar_sources(const bool& bs_do_solar_sources_in) = 0;
   
-  virtual const bool bs_do_surface_emission() const = 0;
+  virtual bool bs_do_surface_emission() const = 0;
   virtual void bs_do_surface_emission(const bool& bs_do_surface_emission_in) = 0;
   
-  virtual const bool bs_do_user_obsgeoms() const = 0;
+  virtual bool bs_do_user_obsgeoms() const = 0;
   virtual void bs_do_user_obsgeoms(const bool& bs_do_user_obsgeoms_in) = 0;
   
-  virtual const bool bs_do_user_streams() const = 0;
+  virtual bool bs_do_user_streams() const = 0;
   virtual void bs_do_user_streams(const bool& bs_do_user_streams_in) = 0;
   
-  virtual const bool bs_do_wsa_scaling() const = 0;
+  virtual bool bs_do_wsa_scaling() const = 0;
   virtual void bs_do_wsa_scaling(const bool& bs_do_wsa_scaling_in) = 0;
   
-  virtual const bool bs_do_wsabsa_output() const = 0;
+  virtual bool bs_do_wsabsa_output() const = 0;
   virtual void bs_do_wsabsa_output(const bool& bs_do_wsabsa_output_in) = 0;
   
   virtual const int& bs_glitter_msrcorr_nmuquad() const = 0;
@@ -291,7 +291,7 @@ public:
   virtual const int& bs_glitter_msrcorr_order() const = 0;
   virtual void bs_glitter_msrcorr_order(const int& bs_glitter_msrcorr_order_in) = 0;
   
-  virtual const blitz::Array<bool, 1> bs_lambertian_kernel_flag() const = 0;
+  virtual blitz::Array<bool, 1> bs_lambertian_kernel_flag() const = 0;
   virtual void bs_lambertian_kernel_flag(const blitz::Array<bool, 1>& bs_lambertian_kernel_flag_in) = 0;
   
   virtual const int& bs_n_brdf_kernels() const = 0;
@@ -393,9 +393,9 @@ public:
 class Spurr_Brdf_Input_Exception_Handling_Base : public Spurr_Type_Structure {
 public:
 
-  virtual const std::vector< std::string > bs_inputactions() const = 0;
+  virtual std::vector< std::string > bs_inputactions() const = 0;
   
-  virtual const std::vector< std::string > bs_inputmessages() const = 0;
+  virtual std::vector< std::string > bs_inputmessages() const = 0;
   
   virtual const int& bs_ninputmessages() const = 0;
   virtual void bs_ninputmessages(const int& bs_ninputmessages_in) = 0;
@@ -415,7 +415,7 @@ public:
   virtual const int& bs_noutputmessages() const = 0;
   virtual void bs_noutputmessages(const int& bs_noutputmessages_in) = 0;
   
-  virtual const std::vector< std::string > bs_outputmessages() const = 0;
+  virtual std::vector< std::string > bs_outputmessages() const = 0;
   
   virtual const int& bs_status_output() const = 0;
   virtual void bs_status_output(const int& bs_status_output_in) = 0;
@@ -429,7 +429,7 @@ public:
 class Sleave_Sup_Inputs_Base : public Spurr_Type_Structure {
 public:
 
-  virtual const bool sl_azimuthdep() const = 0;
+  virtual bool sl_azimuthdep() const = 0;
   virtual void sl_azimuthdep(const bool& sl_azimuthdep_in) = 0;
   
   virtual const blitz::Array<double, 1>& sl_beam_szas() const = 0;
@@ -438,52 +438,52 @@ public:
   virtual const double& sl_chlorconc() const = 0;
   virtual void sl_chlorconc(const double& sl_chlorconc_in) = 0;
   
-  virtual const bool sl_do_doublet_geometry() const = 0;
+  virtual bool sl_do_doublet_geometry() const = 0;
   virtual void sl_do_doublet_geometry(const bool& sl_do_doublet_geometry_in) = 0;
   
-  virtual const bool sl_do_exact() const = 0;
+  virtual bool sl_do_exact() const = 0;
   virtual void sl_do_exact(const bool& sl_do_exact_in) = 0;
   
-  virtual const bool sl_do_exactonly() const = 0;
+  virtual bool sl_do_exactonly() const = 0;
   virtual void sl_do_exactonly(const bool& sl_do_exactonly_in) = 0;
   
-  virtual const bool sl_do_facetisotropy() const = 0;
+  virtual bool sl_do_facetisotropy() const = 0;
   virtual void sl_do_facetisotropy(const bool& sl_do_facetisotropy_in) = 0;
   
-  virtual const bool sl_do_fluorescence() const = 0;
+  virtual bool sl_do_fluorescence() const = 0;
   virtual void sl_do_fluorescence(const bool& sl_do_fluorescence_in) = 0;
   
-  virtual const bool sl_do_foamoption() const = 0;
+  virtual bool sl_do_foamoption() const = 0;
   virtual void sl_do_foamoption(const bool& sl_do_foamoption_in) = 0;
   
-  virtual const bool sl_do_fourier_output() const = 0;
+  virtual bool sl_do_fourier_output() const = 0;
   virtual void sl_do_fourier_output(const bool& sl_do_fourier_output_in) = 0;
   
-  virtual const bool sl_do_glintshadow() const = 0;
+  virtual bool sl_do_glintshadow() const = 0;
   virtual void sl_do_glintshadow(const bool& sl_do_glintshadow_in) = 0;
   
-  virtual const bool sl_do_isotropic() const = 0;
+  virtual bool sl_do_isotropic() const = 0;
   virtual void sl_do_isotropic(const bool& sl_do_isotropic_in) = 0;
   
-  virtual const bool sl_do_roughsurface() const = 0;
+  virtual bool sl_do_roughsurface() const = 0;
   virtual void sl_do_roughsurface(const bool& sl_do_roughsurface_in) = 0;
   
-  virtual const bool sl_do_sleaving() const = 0;
+  virtual bool sl_do_sleaving() const = 0;
   virtual void sl_do_sleaving(const bool& sl_do_sleaving_in) = 0;
   
-  virtual const bool sl_do_solar_sources() const = 0;
+  virtual bool sl_do_solar_sources() const = 0;
   virtual void sl_do_solar_sources(const bool& sl_do_solar_sources_in) = 0;
   
-  virtual const bool sl_do_user_obsgeoms() const = 0;
+  virtual bool sl_do_user_obsgeoms() const = 0;
   virtual void sl_do_user_obsgeoms(const bool& sl_do_user_obsgeoms_in) = 0;
   
-  virtual const bool sl_do_user_streams() const = 0;
+  virtual bool sl_do_user_streams() const = 0;
   virtual void sl_do_user_streams(const bool& sl_do_user_streams_in) = 0;
   
   virtual const double& sl_fl_amplitude755() const = 0;
   virtual void sl_fl_amplitude755(const double& sl_fl_amplitude755_in) = 0;
   
-  virtual const bool sl_fl_do_datagaussian() const = 0;
+  virtual bool sl_fl_do_datagaussian() const = 0;
   virtual void sl_fl_do_datagaussian(const bool& sl_fl_do_datagaussian_in) = 0;
   
   virtual const blitz::Array<int, 1>& sl_fl_epoch() const = 0;
@@ -552,9 +552,9 @@ public:
 class Spurr_Fixed_Lincontrol_Base : public Spurr_Type_Structure {
 public:
 
-  virtual const std::vector< std::string > ts_columnwf_names() const = 0;
+  virtual std::vector< std::string > ts_columnwf_names() const = 0;
   
-  virtual const blitz::Array<bool, 1> ts_layer_vary_flag() const = 0;
+  virtual blitz::Array<bool, 1> ts_layer_vary_flag() const = 0;
   virtual void ts_layer_vary_flag(const blitz::Array<bool, 1>& ts_layer_vary_flag_in) = 0;
   
   virtual const blitz::Array<int, 1>& ts_layer_vary_number() const = 0;
@@ -569,7 +569,7 @@ public:
   virtual const int& ts_n_totalcolumn_wfs() const = 0;
   virtual void ts_n_totalcolumn_wfs(const int& ts_n_totalcolumn_wfs_in) = 0;
   
-  virtual const std::vector< std::string > ts_profilewf_names() const = 0;
+  virtual std::vector< std::string > ts_profilewf_names() const = 0;
   
   virtual void print(std::ostream &output_stream) const = 0;
   
@@ -616,31 +616,31 @@ public:
 class Spurr_Modified_Lincontrol_Base : public Spurr_Type_Structure {
 public:
 
-  virtual const bool ts_do_atmos_lbbf() const = 0;
+  virtual bool ts_do_atmos_lbbf() const = 0;
   virtual void ts_do_atmos_lbbf(const bool& ts_do_atmos_lbbf_in) = 0;
   
-  virtual const bool ts_do_atmos_linearization() const = 0;
+  virtual bool ts_do_atmos_linearization() const = 0;
   virtual void ts_do_atmos_linearization(const bool& ts_do_atmos_linearization_in) = 0;
   
-  virtual const bool ts_do_column_linearization() const = 0;
+  virtual bool ts_do_column_linearization() const = 0;
   virtual void ts_do_column_linearization(const bool& ts_do_column_linearization_in) = 0;
   
-  virtual const bool ts_do_linearization() const = 0;
+  virtual bool ts_do_linearization() const = 0;
   virtual void ts_do_linearization(const bool& ts_do_linearization_in) = 0;
   
-  virtual const bool ts_do_profile_linearization() const = 0;
+  virtual bool ts_do_profile_linearization() const = 0;
   virtual void ts_do_profile_linearization(const bool& ts_do_profile_linearization_in) = 0;
   
-  virtual const bool ts_do_simulation_only() const = 0;
+  virtual bool ts_do_simulation_only() const = 0;
   virtual void ts_do_simulation_only(const bool& ts_do_simulation_only_in) = 0;
   
-  virtual const bool ts_do_sleave_wfs() const = 0;
+  virtual bool ts_do_sleave_wfs() const = 0;
   virtual void ts_do_sleave_wfs(const bool& ts_do_sleave_wfs_in) = 0;
   
-  virtual const bool ts_do_surface_lbbf() const = 0;
+  virtual bool ts_do_surface_lbbf() const = 0;
   virtual void ts_do_surface_lbbf(const bool& ts_do_surface_lbbf_in) = 0;
   
-  virtual const bool ts_do_surface_linearization() const = 0;
+  virtual bool ts_do_surface_linearization() const = 0;
   virtual void ts_do_surface_linearization(const bool& ts_do_surface_linearization_in) = 0;
   
   virtual void print(std::ostream &output_stream) const = 0;
@@ -859,11 +859,11 @@ public:
 class Spurr_Exception_Handling_Base : public Spurr_Type_Structure {
 public:
 
-  virtual const std::vector< std::string > ts_actions() const = 0;
+  virtual std::vector< std::string > ts_actions() const = 0;
   
-  virtual const std::vector< std::string > ts_checkmessages() const = 0;
+  virtual std::vector< std::string > ts_checkmessages() const = 0;
   
-  virtual const std::string ts_message() const = 0;
+  virtual std::string ts_message() const = 0;
   
   virtual const int& ts_ncheckmessages() const = 0;
   virtual void ts_ncheckmessages(const int& ts_ncheckmessages_in) = 0;
@@ -874,11 +874,11 @@ public:
   virtual const int& ts_status_inputcheck() const = 0;
   virtual void ts_status_inputcheck(const int& ts_status_inputcheck_in) = 0;
   
-  virtual const std::string ts_trace_1() const = 0;
+  virtual std::string ts_trace_1() const = 0;
   
-  virtual const std::string ts_trace_2() const = 0;
+  virtual std::string ts_trace_2() const = 0;
   
-  virtual const std::string ts_trace_3() const = 0;
+  virtual std::string ts_trace_3() const = 0;
   
   virtual void print(std::ostream &output_stream) const = 0;
   
@@ -889,9 +889,9 @@ public:
 class Spurr_Input_Exception_Handling_Base : public Spurr_Type_Structure {
 public:
 
-  virtual const std::vector< std::string > ts_inputactions() const = 0;
+  virtual std::vector< std::string > ts_inputactions() const = 0;
   
-  virtual const std::vector< std::string > ts_inputmessages() const = 0;
+  virtual std::vector< std::string > ts_inputmessages() const = 0;
   
   virtual const int& ts_ninputmessages() const = 0;
   virtual void ts_ninputmessages(const int& ts_ninputmessages_in) = 0;
@@ -998,58 +998,58 @@ public:
 class Spurr_Fixed_Boolean_Base : public Spurr_Type_Structure {
 public:
 
-  virtual const blitz::Array<bool, 1> ts_do_albtrn_media() const = 0;
+  virtual blitz::Array<bool, 1> ts_do_albtrn_media() const = 0;
   virtual void ts_do_albtrn_media(const blitz::Array<bool, 1>& ts_do_albtrn_media_in) = 0;
   
-  virtual const bool ts_do_boa_illumination() const = 0;
+  virtual bool ts_do_boa_illumination() const = 0;
   virtual void ts_do_boa_illumination(const bool& ts_do_boa_illumination_in) = 0;
   
-  virtual const bool ts_do_dnwelling() const = 0;
+  virtual bool ts_do_dnwelling() const = 0;
   virtual void ts_do_dnwelling(const bool& ts_do_dnwelling_in) = 0;
   
-  virtual const bool ts_do_fluorescence() const = 0;
+  virtual bool ts_do_fluorescence() const = 0;
   virtual void ts_do_fluorescence(const bool& ts_do_fluorescence_in) = 0;
   
-  virtual const bool ts_do_fullrad_mode() const = 0;
+  virtual bool ts_do_fullrad_mode() const = 0;
   virtual void ts_do_fullrad_mode(const bool& ts_do_fullrad_mode_in) = 0;
   
-  virtual const bool ts_do_mssts() const = 0;
+  virtual bool ts_do_mssts() const = 0;
   virtual void ts_do_mssts(const bool& ts_do_mssts_in) = 0;
   
-  virtual const bool ts_do_plane_parallel() const = 0;
+  virtual bool ts_do_plane_parallel() const = 0;
   virtual void ts_do_plane_parallel(const bool& ts_do_plane_parallel_in) = 0;
   
-  virtual const bool ts_do_planetary_problem() const = 0;
+  virtual bool ts_do_planetary_problem() const = 0;
   virtual void ts_do_planetary_problem(const bool& ts_do_planetary_problem_in) = 0;
   
-  virtual const bool ts_do_sl_isotropic() const = 0;
+  virtual bool ts_do_sl_isotropic() const = 0;
   virtual void ts_do_sl_isotropic(const bool& ts_do_sl_isotropic_in) = 0;
   
-  virtual const bool ts_do_surface_emission() const = 0;
+  virtual bool ts_do_surface_emission() const = 0;
   virtual void ts_do_surface_emission(const bool& ts_do_surface_emission_in) = 0;
   
-  virtual const bool ts_do_surface_leaving() const = 0;
+  virtual bool ts_do_surface_leaving() const = 0;
   virtual void ts_do_surface_leaving(const bool& ts_do_surface_leaving_in) = 0;
   
-  virtual const bool ts_do_tf_iteration() const = 0;
+  virtual bool ts_do_tf_iteration() const = 0;
   virtual void ts_do_tf_iteration(const bool& ts_do_tf_iteration_in) = 0;
   
-  virtual const bool ts_do_thermal_emission() const = 0;
+  virtual bool ts_do_thermal_emission() const = 0;
   virtual void ts_do_thermal_emission(const bool& ts_do_thermal_emission_in) = 0;
   
-  virtual const bool ts_do_toa_contribs() const = 0;
+  virtual bool ts_do_toa_contribs() const = 0;
   virtual void ts_do_toa_contribs(const bool& ts_do_toa_contribs_in) = 0;
   
-  virtual const bool ts_do_toa_illumination() const = 0;
+  virtual bool ts_do_toa_illumination() const = 0;
   virtual void ts_do_toa_illumination(const bool& ts_do_toa_illumination_in) = 0;
   
-  virtual const bool ts_do_upwelling() const = 0;
+  virtual bool ts_do_upwelling() const = 0;
   virtual void ts_do_upwelling(const bool& ts_do_upwelling_in) = 0;
   
-  virtual const bool ts_do_water_leaving() const = 0;
+  virtual bool ts_do_water_leaving() const = 0;
   virtual void ts_do_water_leaving(const bool& ts_do_water_leaving_in) = 0;
   
-  virtual const bool ts_do_wladjusted_output() const = 0;
+  virtual bool ts_do_wladjusted_output() const = 0;
   virtual void ts_do_wladjusted_output(const bool& ts_do_wladjusted_output_in) = 0;
   
   virtual void print(std::ostream &output_stream) const = 0;
@@ -1181,28 +1181,28 @@ public:
 class Spurr_Fixed_Write_Base : public Spurr_Type_Structure {
 public:
 
-  virtual const bool ts_do_debug_write() const = 0;
+  virtual bool ts_do_debug_write() const = 0;
   virtual void ts_do_debug_write(const bool& ts_do_debug_write_in) = 0;
   
-  virtual const bool ts_do_write_fourier() const = 0;
+  virtual bool ts_do_write_fourier() const = 0;
   virtual void ts_do_write_fourier(const bool& ts_do_write_fourier_in) = 0;
   
-  virtual const bool ts_do_write_input() const = 0;
+  virtual bool ts_do_write_input() const = 0;
   virtual void ts_do_write_input(const bool& ts_do_write_input_in) = 0;
   
-  virtual const bool ts_do_write_results() const = 0;
+  virtual bool ts_do_write_results() const = 0;
   virtual void ts_do_write_results(const bool& ts_do_write_results_in) = 0;
   
-  virtual const bool ts_do_write_scenario() const = 0;
+  virtual bool ts_do_write_scenario() const = 0;
   virtual void ts_do_write_scenario(const bool& ts_do_write_scenario_in) = 0;
   
-  virtual const std::string ts_fourier_write_filename() const = 0;
+  virtual std::string ts_fourier_write_filename() const = 0;
   
-  virtual const std::string ts_input_write_filename() const = 0;
+  virtual std::string ts_input_write_filename() const = 0;
   
-  virtual const std::string ts_results_write_filename() const = 0;
+  virtual std::string ts_results_write_filename() const = 0;
   
-  virtual const std::string ts_scenario_write_filename() const = 0;
+  virtual std::string ts_scenario_write_filename() const = 0;
   
   virtual void print(std::ostream &output_stream) const = 0;
   
@@ -1243,64 +1243,64 @@ public:
 class Spurr_Modified_Boolean_Base : public Spurr_Type_Structure {
 public:
 
-  virtual const bool ts_do_additional_mvout() const = 0;
+  virtual bool ts_do_additional_mvout() const = 0;
   virtual void ts_do_additional_mvout(const bool& ts_do_additional_mvout_in) = 0;
   
-  virtual const bool ts_do_bvp_telescoping() const = 0;
+  virtual bool ts_do_bvp_telescoping() const = 0;
   virtual void ts_do_bvp_telescoping(const bool& ts_do_bvp_telescoping_in) = 0;
   
-  virtual const bool ts_do_chapman_function() const = 0;
+  virtual bool ts_do_chapman_function() const = 0;
   virtual void ts_do_chapman_function(const bool& ts_do_chapman_function_in) = 0;
   
-  virtual const bool ts_do_deltam_scaling() const = 0;
+  virtual bool ts_do_deltam_scaling() const = 0;
   virtual void ts_do_deltam_scaling(const bool& ts_do_deltam_scaling_in) = 0;
   
-  virtual const bool ts_do_double_convtest() const = 0;
+  virtual bool ts_do_double_convtest() const = 0;
   virtual void ts_do_double_convtest(const bool& ts_do_double_convtest_in) = 0;
   
-  virtual const bool ts_do_doublet_geometry() const = 0;
+  virtual bool ts_do_doublet_geometry() const = 0;
   virtual void ts_do_doublet_geometry(const bool& ts_do_doublet_geometry_in) = 0;
   
-  virtual const bool ts_do_external_wleave() const = 0;
+  virtual bool ts_do_external_wleave() const = 0;
   virtual void ts_do_external_wleave(const bool& ts_do_external_wleave_in) = 0;
   
-  virtual const bool ts_do_focorr() const = 0;
+  virtual bool ts_do_focorr() const = 0;
   virtual void ts_do_focorr(const bool& ts_do_focorr_in) = 0;
   
-  virtual const bool ts_do_focorr_external() const = 0;
+  virtual bool ts_do_focorr_external() const = 0;
   virtual void ts_do_focorr_external(const bool& ts_do_focorr_external_in) = 0;
   
-  virtual const bool ts_do_focorr_nadir() const = 0;
+  virtual bool ts_do_focorr_nadir() const = 0;
   virtual void ts_do_focorr_nadir(const bool& ts_do_focorr_nadir_in) = 0;
   
-  virtual const bool ts_do_focorr_outgoing() const = 0;
+  virtual bool ts_do_focorr_outgoing() const = 0;
   virtual void ts_do_focorr_outgoing(const bool& ts_do_focorr_outgoing_in) = 0;
   
-  virtual const bool ts_do_mvout_only() const = 0;
+  virtual bool ts_do_mvout_only() const = 0;
   virtual void ts_do_mvout_only(const bool& ts_do_mvout_only_in) = 0;
   
-  virtual const bool ts_do_observation_geometry() const = 0;
+  virtual bool ts_do_observation_geometry() const = 0;
   virtual void ts_do_observation_geometry(const bool& ts_do_observation_geometry_in) = 0;
   
-  virtual const bool ts_do_rayleigh_only() const = 0;
+  virtual bool ts_do_rayleigh_only() const = 0;
   virtual void ts_do_rayleigh_only(const bool& ts_do_rayleigh_only_in) = 0;
   
-  virtual const bool ts_do_refractive_geometry() const = 0;
+  virtual bool ts_do_refractive_geometry() const = 0;
   virtual void ts_do_refractive_geometry(const bool& ts_do_refractive_geometry_in) = 0;
   
-  virtual const bool ts_do_solar_sources() const = 0;
+  virtual bool ts_do_solar_sources() const = 0;
   virtual void ts_do_solar_sources(const bool& ts_do_solar_sources_in) = 0;
   
-  virtual const bool ts_do_solution_saving() const = 0;
+  virtual bool ts_do_solution_saving() const = 0;
   virtual void ts_do_solution_saving(const bool& ts_do_solution_saving_in) = 0;
   
-  virtual const bool ts_do_sscorr_truncation() const = 0;
+  virtual bool ts_do_sscorr_truncation() const = 0;
   virtual void ts_do_sscorr_truncation(const bool& ts_do_sscorr_truncation_in) = 0;
   
-  virtual const bool ts_do_thermal_transonly() const = 0;
+  virtual bool ts_do_thermal_transonly() const = 0;
   virtual void ts_do_thermal_transonly(const bool& ts_do_thermal_transonly_in) = 0;
   
-  virtual const bool ts_do_user_streams() const = 0;
+  virtual bool ts_do_user_streams() const = 0;
   virtual void ts_do_user_streams(const bool& ts_do_user_streams_in) = 0;
   
   virtual void print(std::ostream &output_stream) const = 0;

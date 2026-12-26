@@ -4,6 +4,7 @@ from fp_interface_tools import *
 
 # Names of templates filenames from templates/ directory
 H_INTERFACE_ABSTRACT_TMPL = "interface_types_abstract.h"
+TST_INTERFACE_ABSTRACT_TMPL = "interface_abstract_test.cc"
 H_INTERFACE_CONCRETE_TMPL = "interface_types_concrete.h"
 
 I_INTERFACE_ABSTRACT_TMPL = "interface_types_abstract.i"
@@ -68,6 +69,15 @@ def create_common_interface(output_path, pars_def, type_def, master_modules, int
                              i_template_fn=I_INTERFACE_MASTERS_ABSTRACT_TMPL,
                              addl_includes=[h_interface_types_filename])
 
+    # Create tests of the abstract classes
+    render(os.path.join(output_path, f"{interface_base_name}_test.cc"),
+           TMPL_ENV.get_template(TST_INTERFACE_ABSTRACT_TMPL),
+           suite_name=interface_base_name,
+           types_h=h_interface_types_filename,
+           masters_h=os.path.basename(h_output_filename),
+           class_names=[type_base_class_name, pars_def["abstract_name"]] +
+           [t["abstract_name"] for t in type_def] + [m["abstract_name"] for m in master_modules])
+
 def create_type_interfaces(output_path, pars_wrapper, def_type_wrappers, rt_func_name,
         type_interface_base_name, abstract_interface_base_name, type_base_class_name, no_abstract_base, pars_module_name):
 
@@ -124,7 +134,7 @@ def create_master_interfaces(output_path, masters_list, rt_func_name, master_int
                              masters_list, h_interface_types_filename,
                              h_template_fn=H_INTERFACE_MASTERS_CONCRETE_TMPL[rt_func_name],
                              i_template_fn=I_INTERFACE_MASTERS_CONCRETE_TMPL,
-                             addl_includes=[h_interface_types_filename, h_interface_abstract_filename],
+                             addl_includes=[h_interface_types_filename, h_interface_abstract_filename, "spurr_failure_message.h"],
                              addl_swig=[i_interface_abstract_filename])
     ###
     # Create serialization functions

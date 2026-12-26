@@ -29,6 +29,7 @@ class {{ type_base_class_name }} : public Printable<{{ type_base_class_name }}> 
 public:
   {{ type_base_class_name }}() : fortran_type_c(0), owns_pointer(true) {}
   {{ type_base_class_name }}(void* allocated_f_type_c) : fortran_type_c(allocated_f_type_c), owns_pointer(false) {}
+  virtual ~{{ type_base_class_name }}() = default;
   void* fortran_type_ptr() { return fortran_type_c; }
 
   virtual void print(std::ostream &output_stream) const = 0;
@@ -41,6 +42,8 @@ protected:
 {% if pars_wrapper -%}
 class {{ pars_wrapper.abstract_name }} {
 public:
+  virtual ~{{ pars_wrapper.abstract_name }}() = default;
+
   {% for var in pars_wrapper.variables -%}
   virtual {{ var.c_get_accessor_sig()|indent(2) }} = 0;
   {% endfor %}
@@ -57,6 +60,8 @@ public:
   {{ type.abstract_name }}() : {{ type_base_class_name }}() { }
 
   {{ type.abstract_name }}(void* allocated_f_type_c) : {{ type_base_class_name }}(allocated_f_type_c) { ; }
+
+  virtual ~{{ type.abstract_name }}() = default;
 
   {% for var in type.abstract_variables -%}
   {% if var.is_f_type("Type") -%}

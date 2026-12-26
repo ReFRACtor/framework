@@ -7,6 +7,7 @@
 #include "fp_exception.h"
 #include "lidort_interface_types.h"
 #include "spurr_interface_masters.h"
+#include "spurr_failure_message.h"
 
 
 /* Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/lidort_masters.h: do not edit */
@@ -189,6 +190,12 @@ public:
     
     brdf_lin_sup_masters_m_brdf_lin_mainmaster_wrap(&do_debug_restoration_in, &nmoments_input_in, &brdf_sup_in_lcl, &brdf_linsup_in_lcl, &brdf_sup_out_lcl, &brdf_linsup_out_lcl, &brdf_sup_outputstatus_lcl);
     
+    if( brdf_sup_outputstatus().bs_status_output() != Lidort_Pars::instance().lidort_success() ) {
+       std::stringstream err_msg;
+       err_msg << "LIDORT BRDF supplement Error at " << __FILE__ << ":" << __LINE__ << std::endl
+               << spurr_failure_message(brdf_sup_outputstatus());
+       throw Exception(err_msg.str());
+    }
 
   }
 
@@ -380,6 +387,12 @@ public:
     
     brdf_sup_masters_m_brdf_mainmaster_wrap(&do_debug_restoration_in, &nmoments_input_in, &brdf_sup_in_lcl, &brdf_sup_out_lcl, &brdf_sup_outputstatus_lcl);
     
+    if( brdf_sup_outputstatus().bs_status_output() != Lidort_Pars::instance().lidort_success() ) {
+       std::stringstream err_msg;
+       err_msg << "LIDORT BRDF supplement Error at " << __FILE__ << ":" << __LINE__ << std::endl
+               << spurr_failure_message(brdf_sup_outputstatus());
+       throw Exception(err_msg.str());
+    }
 
   }
 
@@ -785,14 +798,12 @@ public:
     
     masters_m_master_wrap(&do_debug_input_in, &lidort_fixin_lcl, &lidort_modin_lcl, &lidort_sup_lcl, &lidort_out_lcl);
     
-    Lidort_Pars lid_pars = Lidort_Pars::instance();
+    Lidort_Pars& lid_pars = Lidort_Pars::instance();
     if( lidort_out().status().ts_status_inputcheck() != lid_pars.lidort_success() ||
         lidort_out().status().ts_status_calculation() != lid_pars.lidort_success() ) {
        std::stringstream err_msg;
        err_msg << "LIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl
-               // The reason (the check messages and actions, or the
-               // calculation's message and trace) goes into the exception
-               << lidort_out().status();
+               << spurr_failure_message(lidort_out().status(), lid_pars.lidort_success());
        throw Exception(err_msg.str());
     }
 
@@ -1364,14 +1375,12 @@ public:
     
     lcs_masters_m_lcs_master_wrap(&do_debug_input_in, &lidort_fixin_lcl, &lidort_modin_lcl, &lidort_sup_lcl, &lidort_out_lcl, &lidort_linfixin_lcl, &lidort_linmodin_lcl, &lidort_linsup_lcl, &lidort_linout_lcl);
     
-    Lidort_Pars lid_pars = Lidort_Pars::instance();
+    Lidort_Pars& lid_pars = Lidort_Pars::instance();
     if( lidort_out().status().ts_status_inputcheck() != lid_pars.lidort_success() ||
         lidort_out().status().ts_status_calculation() != lid_pars.lidort_success() ) {
        std::stringstream err_msg;
        err_msg << "LIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl
-               // The reason (the check messages and actions, or the
-               // calculation's message and trace) goes into the exception
-               << lidort_out().status();
+               << spurr_failure_message(lidort_out().status(), lid_pars.lidort_success());
        throw Exception(err_msg.str());
     }
 
@@ -1690,14 +1699,12 @@ public:
     
     lps_masters_m_lps_master_wrap(&do_debug_input_in, &lidort_fixin_lcl, &lidort_modin_lcl, &lidort_sup_lcl, &lidort_out_lcl, &lidort_linfixin_lcl, &lidort_linmodin_lcl, &lidort_linsup_lcl, &lidort_linout_lcl);
     
-    Lidort_Pars lid_pars = Lidort_Pars::instance();
+    Lidort_Pars& lid_pars = Lidort_Pars::instance();
     if( lidort_out().status().ts_status_inputcheck() != lid_pars.lidort_success() ||
         lidort_out().status().ts_status_calculation() != lid_pars.lidort_success() ) {
        std::stringstream err_msg;
        err_msg << "LIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl
-               // The reason (the check messages and actions, or the
-               // calculation's message and trace) goes into the exception
-               << lidort_out().status();
+               << spurr_failure_message(lidort_out().status(), lid_pars.lidort_success());
        throw Exception(err_msg.str());
     }
 

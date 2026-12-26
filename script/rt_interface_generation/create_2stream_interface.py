@@ -133,6 +133,7 @@ masters_list = parse_master_files(MASTER_FILE_MODULES,
 ###
 # Create C masters classes
 write_cpp_master_classes(H_INTERFACE_MASTERS_FILENAME, I_INTERFACE_MASTERS_FILENAME, masters_list, has_read_write=False,
+                         h_template_fn="twostream_masters.h",
                          generic_object=True, swig_ignore=SWIG_IGNORE)
 
 ###

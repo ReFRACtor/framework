@@ -53,6 +53,7 @@ set(DIR_SOURCES
     raman_sioris.cc
     raman_sioris.f90
     spurr_brdf_driver.cc
+    spurr_failure_message.cc
     spurr_rt_driver.cc
     spurr_rt.cc
     twostream_driver.cc
@@ -95,6 +96,8 @@ set(TEST_SOURCES
     radiative_transfer_test.cc
     raman_sioris_test.cc
     ross_li_driver_test.cc
+    spurr_failure_message_test.cc
+    spurr_interface_types_test.cc
     spurr_rt_driver_test.cc
     twostream_driver_test.cc
     twostream_interface_test.cc
