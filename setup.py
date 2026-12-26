@@ -22,10 +22,9 @@ setup(
     packages=find_namespace_packages(include=["refractor.*"],
                                      where="python"),
     package_dir={"": "python"},
-    # What the package imports. matplotlib only for plot.py's functions.
+    # What the package imports.
     install_requires=[
         "jsonpickle",
-        "matplotlib",
         "netcdf4",
         "numpy",
         "scipy",

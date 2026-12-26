@@ -229,6 +229,7 @@ Nothing in framework or refractor-muses used these.
 * `Perturbation`, `CompositePerturbation` and `PerturbationBuilder`. `FdForwardModel` takes its perturbations as an array.
 * The Python 2 operator names `__div__` and `__rdiv__` (`Unit`, `DoubleWithUnit`, `ScalarWithUnit`, `AutoDerivative`). `/` works as before.
 * `AsciiTableFile`, which only the C++ unit tests use (it is now built with them). Use `numpy.loadtxt`.
+* `refractor.framework.plot` (`plot_microwindows`, `plot_absorbers`, `plot_fm`), `safe_matplotlib_import`, `executor.testing` (`CaptureRadiance`, `ComparisonExecutor`) and the program `construct_config_diagram.py`. The package no longer needs matplotlib.
 
 ## Changed results
 

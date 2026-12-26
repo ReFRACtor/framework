@@ -1,10 +1,3 @@
-1	bin/construct_config_diagram.py: F401 [*] `os` imported but unused
-1	bin/construct_config_diagram.py: F401 [*] `re` imported but unused
-1	bin/construct_config_diagram.py: I001 [*] Import block is un-sorted or un-formatted
-1	bin/construct_config_diagram.py: LOG002 Use `__name__` with `logging.getLogger()`
-1	bin/construct_config_diagram.py: PERF102 When using only the keys of a dict use the `keys()` method
-1	bin/construct_config_diagram.py: SIM118 Use `key in dict` instead of `key in dict.keys()`
-4	bin/construct_config_diagram.py: W605 [*] Invalid escape sequence: `\ `
 1	bin/run_rf_config.py: I001 [*] Import block is un-sorted or un-formatted
 1	bin/write_optical_properties.py: F811 [*] Redefinition of unused `logging` from line 5: `logging` redefined here
 1	bin/write_optical_properties.py: I001 [*] Import block is un-sorted or un-formatted
@@ -55,7 +48,6 @@
 5	python/refractor/framework/executor/strategy_executor.py: TRY002 Create your own exception
 1	python/refractor/framework/executor/strategy_executor.py: UP004 [*] Class `StrategyExecutor` inherits from `object`
 10	python/refractor/framework/executor/strategy_executor.py: UP032 [*] Use f-string instead of `format` call
-1	python/refractor/framework/executor/testing.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/__init__.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/__init__.py: S102 Use of `exec` detected
 1	python/refractor/framework/factory/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
@@ -201,10 +193,6 @@
 4	python/refractor/framework/output/solver.py: UP032 [*] Use f-string instead of `format` call
 1	python/refractor/framework/output/state_vector.py: I001 [*] Import block is un-sorted or un-formatted
 4	python/refractor/framework/output/state_vector.py: UP032 [*] Use f-string instead of `format` call
-1	python/refractor/framework/plot.py: F821 Undefined name `uncert`
-6	python/refractor/framework/plot.py: UP032 [*] Use f-string instead of `format` call
-1	python/refractor/framework/safe_matplotlib_import.py: F401 [*] `matplotlib.pyplot` imported but unused
-1	python/refractor/framework/safe_matplotlib_import.py: I001 [*] Import block is un-sorted or un-formatted
 2	python/refractor/framework/swig_shelve.py: F821 Undefined name `buffer`
 1	python/refractor/framework/swig_shelve.py: I001 [*] Import block is un-sorted or un-formatted
 2	python/refractor/framework/swig_shelve.py: PYI006 Use `<` or `>=` for `sys.version_info` comparisons
