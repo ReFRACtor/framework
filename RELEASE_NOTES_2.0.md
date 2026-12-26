@@ -225,6 +225,7 @@ from the plan's table when the bindings change.
 Nothing in framework or refractor-muses used these.
 
 * C++ `RadiantDriver` and the RADIANT 2.8 Fortran (it was never in the Python interface). Use `LidortRt` or `VlidortRt`.
+* `HdfConstant`, a stub that read nothing from its file. Use `DefaultConstant`.
 
 ## Changed results
 

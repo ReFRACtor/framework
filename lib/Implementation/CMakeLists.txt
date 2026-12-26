@@ -56,7 +56,6 @@ set(DIR_SOURCES
     gsl_lsp.cc
     gsl_mdm.cc
     gsl_sm_lsp.cc
-    hdf_constant.cc
     helical_valley_nlls_problem.cc
     ils_gaussian.cc
     ils_grating.cc
@@ -192,7 +191,6 @@ set(TEST_SOURCES
     ground_lambertian_test.cc
     ground_ross_li_test.cc
     ground_with_cloud_handling_test.cc
-    hdf_constant_test.cc
     ils_gaussian_test.cc
     ils_grating_test.cc
     ils_instrument_test.cc

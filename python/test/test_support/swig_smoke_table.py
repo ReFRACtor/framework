@@ -322,7 +322,6 @@ _ABSTRACT_WITH_CONSTRUCTOR = (
     "so it is only built by a Python subclass (FT3(e))")
 EXCEPTION = {
     "AsciiTableFile": "moved out of the library into test support, without a .i, in F1 step 2b (DR6)",
-    "HdfConstant": "deleted in F1 step 2b",
     "CompositePerturbation": "deleted in F1 step 2b",
     "Perturbation": "deleted in F1 step 2b",
     "PerturbationBuilder": "deleted in F1 step 2b",

@@ -219,7 +219,6 @@ void RegisterLua::register_lua(lua_State* ls)
   REGISTER_LUA_LIST(Level1bScaleRadiance);
   REGISTER_LUA_LIST(Meteorology);
   REGISTER_LUA_LIST(HdfFile);
-  REGISTER_LUA_LIST(HdfConstant);
   REGISTER_LUA_LIST(PressureSigma);
   REGISTER_LUA_LIST(StokesCoefficientConstant);
   REGISTER_LUA_LIST(StokesCoefficientFraction);
