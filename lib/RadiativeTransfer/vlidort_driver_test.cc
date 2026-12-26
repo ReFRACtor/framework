@@ -775,7 +775,7 @@ BOOST_AUTO_TEST_CASE(atmospheric_jacobian_fd)
 }
 
 // Surface (Lambertian albedo) jacobian versus finite difference.
-BOOST_AUTO_TEST_CASE(surface_jacobian_fd)
+void check_surface_jacobian(double albedo)
 {
   FeDisableException disable_fp;
   VLidortDriverVectorFixture t(3);
@@ -786,7 +786,7 @@ BOOST_AUTO_TEST_CASE(surface_jacobian_fd)
   t.ssa.value() = taur / t.od.value();
 
   ArrayAd<double, 1> surface(1, 1);
-  surface.value()(0) = 0.1;
+  surface.value()(0) = albedo;
   surface.jacobian()(0, 0) = 1.0;
 
   Array<double, 1> refl;
@@ -810,6 +810,19 @@ BOOST_AUTO_TEST_CASE(surface_jacobian_fd)
     double jac_fd = (refl_pert(s) - refl(s)) / pert;
     BOOST_CHECK_SMALL(jac_surf_param(0, s) - jac_fd, 1e-5);
   }
+}
+
+BOOST_AUTO_TEST_CASE(surface_jacobian_fd)
+{
+  check_surface_jacobian(0.1);
+}
+
+// VLIDORT's BRDF supplement took an albedo of 0 for an error and returned
+// without the derivatives of the BRDF's Fourier components.
+// Origin: F1 step 2a, bug 230
+BOOST_AUTO_TEST_CASE(surface_jacobian_fd_black_surface)
+{
+  check_surface_jacobian(0.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
