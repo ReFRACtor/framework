@@ -105,7 +105,9 @@ double ErrorAnalysis::signal_level(int band) const
         return 0;
     }
 
-    Array<double, 1> r(rad.data().copy());
+    // Not rad.data().copy(): the copy of a reversed array is reversed too
+    Array<double, 1> r(rad.data().shape());
+    r = rad.data();
     std::sort(r.data(), r.data() + r.rows()); // Min to max value
     r.reverseSelf(firstDim);       // Now max to min value
     Range r2(0, std::min(nrad - 1, r.rows() - 1));

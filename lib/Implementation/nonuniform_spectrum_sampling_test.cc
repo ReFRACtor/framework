@@ -71,4 +71,25 @@ BOOST_AUTO_TEST_CASE(basic_test)
                     spectral_domain(0, dummy, dummy2).wavenumber())), 0.0);
 }
 
+// The copy Blitz makes of a reversed array is reversed too, so sorting it
+// from its first element ran outside of it
+// Origin: develop_2_0 bug 234
+BOOST_AUTO_TEST_CASE(reversed_grid)
+{
+  Array<double, 1> g(5);
+  g = 14.0, 10.0, 12.0, 11.0, 13.0;
+  Array<double, 1> r(g.reverse(firstDim));
+  boost::shared_ptr<SpectrumSampling> interpolated_spec(
+      new SimpleFixedSpectrumSampling(9.0, 15.0, 0.05));
+  NonuniformSpectrumSampling s(SpectralDomain(r, units::inv_cm),
+                               interpolated_spec);
+  NonuniformSpectrumSampling s2(SpectralDomain(g, units::inv_cm),
+                                interpolated_spec);
+  BOOST_CHECK_EQUAL(s.print_to_string(), s2.print_to_string());
+  SpectralDomain dummy;
+  DoubleWithUnit dummy2;
+  BOOST_CHECK_MATRIX_CLOSE(s.spectral_domain(0, dummy, dummy2).data(),
+                           s2.spectral_domain(0, dummy, dummy2).data());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

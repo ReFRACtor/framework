@@ -155,7 +155,7 @@ Array<double, 1> FullPhysics::compute_raman_sioris(double solar_zenith, double v
 
     bool problems = false;
 
-    get_raman(&num_layers, &num_points, &num_points_out, &maxnu, &solar_zenith, &viewing_zenith, &scattering_angle, &albedo, &do_upwelling, temperature_layers.dataFirst(), air_number_density.dataFirst(), nm_grid_f.dataFirst(), nm_grid_out_f.dataFirst(), solar_irradiance_f.dataFirst(), total_optical_depth_f.dataFirst(), raman_spec.dataFirst(), &problems);
+    get_raman(&num_layers, &num_points, &num_points_out, &maxnu, &solar_zenith, &viewing_zenith, &scattering_angle, &albedo, &do_upwelling, to_fortran(temperature_layers).dataFirst(), to_fortran(air_number_density).dataFirst(), nm_grid_f.dataFirst(), nm_grid_out_f.dataFirst(), solar_irradiance_f.dataFirst(), total_optical_depth_f.dataFirst(), raman_spec.dataFirst(), &problems);
 
     if (problems) {
         throw Exception("raman_sioris fortran code encountered an internal issue.");

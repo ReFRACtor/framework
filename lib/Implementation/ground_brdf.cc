@@ -1,4 +1,5 @@
 #include "ground_brdf.h"
+#include "linear_algebra.h"
 #include "fp_serialize_support.h"
 #include "polynomial_eval.h"
 #include "ostream_pad.h"
@@ -54,12 +55,8 @@ boost::shared_ptr<Ground> ground_brdf_veg_create(const blitz::Array<double, 2>& 
                                                  const ArrayWithUnit<double, 1>& Ref_points,
                                                  const std::vector<std::string>& Desc_band_names)
 {
-    // Save to local variable so we can perform the flattening below without a const issue
-    Array<bool, 2> flags_lcl(Flag);
-    Array<bool, 1> flags_flat(flags_lcl.dataFirst(), TinyVector<int, 1>(Flag.rows() * Flag.cols()), blitz::neverDeleteData);
-
     boost::shared_ptr<StateMapping> mapping =
-        boost::make_shared<StateMappingAtIndexes>(flags_flat.copy());
+        boost::make_shared<StateMappingAtIndexes>(flatten_c_order(Flag));
 
     boost::shared_ptr<GroundBrdfVeg> ground_brdf =
         boost::make_shared<GroundBrdfVeg>(Coeffs, Ref_points, Desc_band_names, mapping);
@@ -72,12 +69,8 @@ boost::shared_ptr<Ground> ground_brdf_soil_create(const blitz::Array<double, 2>&
                                                   const ArrayWithUnit<double, 1>& Ref_points,
                                                   const std::vector<std::string>& Desc_band_names)
 {
-    // Save to local variable so we can perform the flattening below without a const issue
-    Array<bool, 2> flags_lcl(Flag);
-    Array<bool, 1> flags_flat(flags_lcl.dataFirst(), TinyVector<int, 1>(Flag.rows() * Flag.cols()), blitz::neverDeleteData);
-
     boost::shared_ptr<StateMapping> mapping =
-        boost::make_shared<StateMappingAtIndexes>(flags_flat.copy());
+        boost::make_shared<StateMappingAtIndexes>(flatten_c_order(Flag));
 
     boost::shared_ptr<GroundBrdfSoil> ground_brdf =
         boost::make_shared<GroundBrdfSoil>(Coeffs, Ref_points, Desc_band_names, mapping);
@@ -86,19 +79,19 @@ boost::shared_ptr<Ground> ground_brdf_soil_create(const blitz::Array<double, 2>&
 }
 
 double black_sky_albedo_simple_veg(const blitz::Array<double, 1>& params, double sza) {
-    return black_sky_albedo_veg_f(params.dataFirst(), &sza);
+    return black_sky_albedo_veg_f(to_c_order(params).dataFirst(), &sza);
 }
 
 double black_sky_albedo_simple_soil(const blitz::Array<double, 1>& params, double sza) {
-    return black_sky_albedo_soil_f(params.dataFirst(), &sza);
+    return black_sky_albedo_soil_f(to_c_order(params).dataFirst(), &sza);
 }
 
 double exact_brdf_value_simple_veg(const blitz::Array<double, 1>& params, double sza, double vza, double azm) {
-    return exact_brdf_value_veg_f(params.dataFirst(), &sza, &vza, &azm);
+    return exact_brdf_value_veg_f(to_c_order(params).dataFirst(), &sza, &vza, &azm);
 }
 
 double exact_brdf_value_simple_soil(const blitz::Array<double, 1>& params, double sza, double vza, double azm) {
-    return exact_brdf_value_soil_f(params.dataFirst(), &sza, &vza, &azm);
+    return exact_brdf_value_soil_f(to_c_order(params).dataFirst(), &sza, &vza, &azm);
 }
 
 REGISTER_LUA_DERIVED_CLASS(GroundBrdfVeg, Ground)
@@ -176,11 +169,8 @@ GroundBrdf::GroundBrdf(const blitz::Array<double, 2>& Coeffs,
         throw err_msg;
     }
 
-    // Make local arrays to deal with const issues on call to init. The init routine copies the data
-    Array<double, 2> coeffs(Coeffs);
-
     // Flatten arrays for state vector
-    init(Array<double, 1>(coeffs.dataFirst(), TinyVector<int, 1>(Coeffs.rows() * Coeffs.cols()), blitz::neverDeleteData), Mapping);
+    init(flatten_c_order(Coeffs), Mapping);
 }
 
 /// Protected constructor that matches the dimensionality of the coeff array
@@ -342,18 +332,18 @@ blitz::Array<double, 1> GroundBrdf::kernel_value_params(const int Spec_index)
 double GroundBrdfVeg::black_sky_albedo(const int Spec_index, const double Sza)
 {
     blitz::Array<double, 1> params = black_sky_params(Spec_index);
-    return black_sky_albedo_veg_f(params.dataFirst(), &Sza);
+    return black_sky_albedo_veg_f(to_c_order(params).dataFirst(), &Sza);
 }
 
 double GroundBrdfSoil::black_sky_albedo(const int Spec_index, const double Sza)
 {
     blitz::Array<double, 1> params = black_sky_params(Spec_index);
-    return black_sky_albedo_soil_f(params.dataFirst(), &Sza);
+    return black_sky_albedo_soil_f(to_c_order(params).dataFirst(), &Sza);
 }
 
 double GroundBrdfVeg::kernel_value_at_params(const blitz::Array<double, 1>& params, double Sza, double Vza, double Azm)
 {
-    return exact_brdf_value_veg_f(params.dataFirst(), &Sza, &Vza, &Azm);
+    return exact_brdf_value_veg_f(to_c_order(params).dataFirst(), &Sza, &Vza, &Azm);
 }
 
 double GroundBrdfVeg::kernel_value(int Spec_index, double Sza, double Vza, double Azm)
@@ -364,7 +354,7 @@ double GroundBrdfVeg::kernel_value(int Spec_index, double Sza, double Vza, doubl
 
 double GroundBrdfSoil::kernel_value_at_params(const blitz::Array<double, 1>& params, double Sza, double Vza, double Azm)
 {
-    return exact_brdf_value_soil_f(params.dataFirst(), &Sza, &Vza, &Azm);
+    return exact_brdf_value_soil_f(to_c_order(params).dataFirst(), &Sza, &Vza, &Azm);
 }
 
 double GroundBrdfSoil::kernel_value(int Spec_index, double Sza, double Vza, const double Azm)

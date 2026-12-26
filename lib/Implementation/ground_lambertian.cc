@@ -1,4 +1,5 @@
 #include "ground_lambertian.h"
+#include "linear_algebra.h"
 #include "fp_serialize_support.h"
 #include "polynomial_eval.h"
 #include "ostream_pad.h"
@@ -62,13 +63,8 @@ GroundLambertian::GroundLambertian
     throw err_msg;
   }
 
-  // Make local arrays to deal with const issues on call to init. The init routine copies the data
-  Array<double, 2> spec_coeffs(Spec_coeffs);
-
   // Flatten arrays for state vector
-  init(Array<double, 1>(spec_coeffs.dataFirst(),
-			TinyVector<int, 1>(Spec_coeffs.rows() * Spec_coeffs.cols()),
-			blitz::neverDeleteData), Mapping);
+  init(flatten_c_order(Spec_coeffs), Mapping);
 }
 
 //-----------------------------------------------------------------------
@@ -103,13 +99,8 @@ GroundLambertian::GroundLambertian
     throw err_msg;
   }
 
-  // Make local arrays to deal with const issues on call to init. The init routine copies the data
-  Array<double, 2> spec_coeffs(Spec_coeffs);
-
   // Flatten arrays for state vector
-  init(Array<double, 1>(spec_coeffs.dataFirst(),
-			TinyVector<int, 1>(Spec_coeffs.rows() * Spec_coeffs.cols()),
-			blitz::neverDeleteData), Mapping);
+  init(flatten_c_order(Spec_coeffs), Mapping);
 }
 
 // Protected constructor that matches the dimensionality of the coeff array

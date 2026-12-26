@@ -12,6 +12,9 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
   where the ground or the thermal emission varies with wavenumber, for example an albedo with a slope (169).
   refractor-muses uses `PCARt` by default for OMI and TROPOMI: its retrievals change a little (ozone by at most 0.02%
   in its `test_two_tropomi`).
+* `GroundLambertian`, `GroundEmissivityPolynomial`, `GroundRossLi` and the `GroundBrdf` classes take the right
+  coefficients from a table in Fortran order, a slice or a reversed one. They read it as if it were in C order, with no
+  error. `NonuniformSpectrumSampling` and `ErrorAnalysis.signal_level` no longer write outside of a reversed array (234).
 * Lua: `ConnorSolverMAP.create` uses its initial gamma. It was taken as the `vrbs` argument, so the solver started from
   a gamma of 0 (232).
 * Jacobians that were wrong: `VlidortRt` with respect to the aerosol (86), `TemperatureLevel` and

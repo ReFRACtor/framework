@@ -1,6 +1,7 @@
 #include "ground_fixture.h"
 #include "serialized_configuration_fixture.h"
 #include "unit_test_support.h"
+#include "array_layout_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -139,6 +140,40 @@ BOOST_AUTO_TEST_CASE(bad_spec_index)
                           MessageContains("Value:           3"));
     BOOST_CHECK_EXCEPTION(brdf_soil->black_sky_albedo(-1, 0.1), Exception,
                           MessageContains("Value:           -1"));
+}
+
+// The coefficients are the same however the array is stored
+// Origin: develop_2_0 bug 234
+BOOST_AUTO_TEST_CASE(coefficient_layout)
+{
+  Array<double, 2> c(2, 7);
+  c = 10 * tensor::i + tensor::j + 1;
+  Array<double, 1> expect(2 * 7);
+  expect = 10 * (tensor::i / 7) + tensor::i % 7 + 1;
+  Array<double, 1> ref(2);
+  ref = 0.77, 1.6;
+  ArrayWithUnit<double, 1> ref_points(ref, units::micron);
+  std::vector<std::string> names = {"A", "B"};
+  for(const Array<double, 2>& a : array_layouts(c)) {
+    BOOST_CHECK_MATRIX_CLOSE(
+        GroundBrdfVeg(a, ref_points, names).coefficient().value(), expect);
+    BOOST_CHECK_MATRIX_CLOSE(
+        GroundBrdfSoil(a, ref_points, names).coefficient().value(), expect);
+  }
+}
+
+// Origin: develop_2_0 bug 234
+BOOST_AUTO_TEST_CASE(kernel_parameter_layout)
+{
+  Array<double, 1> p(5), wide(10);
+  p = 1.0, 0.05, -0.1, 0.75, 1e-20;
+  wide = 0;
+  Array<double, 1> sliced(wide(Range(0, toEnd, 2)));
+  sliced = p;
+  BOOST_CHECK_EQUAL(GroundBrdfVeg::kernel_value_at_params(sliced, 30, 20, 10),
+                    GroundBrdfVeg::kernel_value_at_params(p, 30, 20, 10));
+  BOOST_CHECK_EQUAL(GroundBrdfSoil::kernel_value_at_params(sliced, 30, 20, 10),
+                    GroundBrdfSoil::kernel_value_at_params(p, 30, 20, 10));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

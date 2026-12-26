@@ -1,4 +1,5 @@
 #include "ground_ross_li.h"
+#include "linear_algebra.h"
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
 #include <boost/lexical_cast.hpp>
@@ -63,13 +64,8 @@ GroundRossLi::GroundRossLi
     throw err_msg;
   }
 
-  // Make local arrays to deal with const issues on call to init. The init routine copies the data
-  Array<double, 2> coeffs(Coeffs);
-
   // Flatten arrays for state vector
-  init(Array<double, 1>(coeffs.dataFirst(),
-                        TinyVector<int, 1>(Coeffs.rows() * Coeffs.cols()),
-                        blitz::neverDeleteData), Mapping);
+  init(flatten_c_order(Coeffs), Mapping);
 }
 
 // Protected constructor that matches the dimensionality of the coeff array

@@ -1,4 +1,5 @@
 #include "linear_algebra.h"
+#include "array_layout_test_support.h"
 #include "unit_test_support.h"
 #include "ifstream_cs.h"
 
@@ -238,5 +239,20 @@ BOOST_AUTO_TEST_CASE(multifit_covar_test)
   BOOST_CHECK_MATRIX_CLOSE(covar_expected, covar);
 }
 
+// Origin: develop_2_0 bug 234
+BOOST_AUTO_TEST_CASE(flatten_c_order_test)
+{
+  Array<double, 2> m(2, 3);
+  m = 1, 2, 3, 4, 5, 6;
+  Array<double, 1> expect(6);
+  expect = 1, 2, 3, 4, 5, 6;
+  for(const Array<double, 2>& a : array_layouts(m)) {
+    Array<double, 1> f = flatten_c_order(a);
+    BOOST_CHECK_MATRIX_CLOSE(f, expect);
+    // It is a copy
+    f = 0;
+    BOOST_CHECK_MATRIX_CLOSE(a, m);
+  }
+}
 
 BOOST_AUTO_TEST_SUITE_END()

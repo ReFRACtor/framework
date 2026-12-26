@@ -66,7 +66,9 @@ const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling
 SpectralDomain NonuniformSpectrumSampling::sort_sd
 (const SpectralDomain& In) const
 {
-  Array<double, 1> res(In.data().copy());
+  // Not In.data().copy(): the copy of a reversed array is reversed too
+  Array<double, 1> res(In.data().shape());
+  res = In.data();
   sort(res.data(), res.data()+res.size());
   return SpectralDomain(res, In.units());
 }

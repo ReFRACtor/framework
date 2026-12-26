@@ -69,3 +69,40 @@ BOOST_AUTO_TEST_CASE(basic)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+namespace {
+class ReversedObservation : public Observation {
+public:
+  virtual ~ReversedObservation() {}
+  virtual int num_channels() const { return 1; }
+  virtual SpectralDomain spectral_domain(int) const
+  {
+    Array<double, 1> wn(12);
+    wn = 13000 + tensor::i;
+    return SpectralDomain(wn);
+  }
+  virtual Spectrum radiance(int i, bool = false) const
+  {
+    Array<double, 1> y(12);
+    y = 1 + tensor::i;
+    return Spectrum(spectral_domain(i),
+                    SpectralRange(Array<double, 1>(y.reverse(firstDim)),
+                                  units::dimensionless));
+  }
+};
+}
+
+BOOST_FIXTURE_TEST_SUITE(error_analysis_signal, GlobalFixture)
+
+// More samples than the 10 that are averaged, stored backwards
+// Origin: develop_2_0 bug 234
+BOOST_AUTO_TEST_CASE(signal_level_reversed)
+{
+  ErrorAnalysis ea(boost::shared_ptr<MaxAPosteriori>(),
+                   boost::shared_ptr<RtAtmosphere>(),
+                   boost::shared_ptr<ForwardModel>(),
+                   boost::make_shared<ReversedObservation>());
+  BOOST_CHECK_CLOSE(ea.signal_level(0), 7.5, 1e-10); // mean of 3 to 12
+}
+
+BOOST_AUTO_TEST_SUITE_END()

@@ -58,6 +58,24 @@ to_c_order(const blitz::Array<T, D> &In)
 }
 
 //-----------------------------------------------------------------------
+/// The elements of an array in C order (the last index fastest), however the
+/// array is stored: it may be in Fortran order, a slice or reversed. This is
+/// a copy.
+//-----------------------------------------------------------------------
+
+template<class T, int D>
+blitz::Array<T, 1> flatten_c_order(const blitz::Array<T, D>& In)
+{
+  blitz::Array<T, D> c(In.shape());
+  c = In;
+  return blitz::Array<T, 1>(
+             c.dataFirst(),
+             blitz::TinyVector<int, 1>(static_cast<int>(c.size())),
+             blitz::neverDeleteData)
+      .copy();
+}
+
+//-----------------------------------------------------------------------
 /// Ensure that a given blitz::Array is contiguous, not reversed, and 
 /// in C RowMajorArray format. If it already is, then we just
 /// return the array. Otherwise, we create a copy of this in C order.
