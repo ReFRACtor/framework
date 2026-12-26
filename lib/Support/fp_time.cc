@@ -8,7 +8,7 @@ using namespace boost::gregorian;
 
 
 template<class Archive>
-void Time::serialize(Archive & ar, const unsigned int UNUSED(version))
+void Time::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Time);
   ar & FP_NVP_(unix_time);

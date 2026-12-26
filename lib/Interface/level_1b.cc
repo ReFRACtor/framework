@@ -7,7 +7,7 @@ using namespace blitz;
 
 template<class Archive>
 void Level1b::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Level1b);
 

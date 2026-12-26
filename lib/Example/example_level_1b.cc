@@ -11,7 +11,7 @@ using namespace blitz;
 
 template<class Archive>
 void ExampleLevel1b::serialize(Archive & ar,
-			       const unsigned int UNUSED(version))
+			       [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1bSampleCoefficient)
     & FP_NVP_(input) & FP_NVP_(data_index);

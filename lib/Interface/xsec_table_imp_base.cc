@@ -6,7 +6,7 @@ using namespace blitz;
 
 
 template<class Archive>
-void XSecTableImpBase::serialize(Archive & ar, const unsigned int UNUSED(version))
+void XSecTableImpBase::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(XSecTable)
     & FP_NVP(spectral_grid_values) & FP_NVP(conversion_factor) & FP_NVP(xsec_units) & FP_NVP(data_interp);

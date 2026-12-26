@@ -8,7 +8,7 @@ using namespace blitz;
 
 template<class Archive>
 void InitialGuessValue::serialize(Archive & ar,
-				    const unsigned int UNUSED(version))
+				    [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(InitialGuessBuilder)
     & FP_NVP_(apriori) & FP_NVP_(initial_guess)

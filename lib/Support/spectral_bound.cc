@@ -4,7 +4,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void SpectralBound::serialize(Archive& ar,
-			      const unsigned int UNUSED(version))
+			      [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpectralBound);
   ar & FP_NVP(lower_b) & FP_NVP(upper_b);

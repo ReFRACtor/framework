@@ -54,7 +54,7 @@ public:
   const blitz::Array<double, 2> brdf_covariance(int spec_index) const;
    
   /// Returns hard coded value of 1.5 since that is the value hardcoded into LIDORT
-  virtual double refractive_index(int UNUSED(Spec_idx)) const { return 1.5; }
+  virtual double refractive_index([[maybe_unused]] int Spec_idx) const { return 1.5; }
 
   // Uses LIDORT to compute the black sky albedo from the parameters
   virtual double black_sky_albedo(int Spec_index, double Sza) = 0;

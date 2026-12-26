@@ -15,15 +15,15 @@ void HdfFile::serialize(Archive & ar,
   boost::serialization::split_member(ar, *this, version);
 }
 template<class Archive>
-void HdfFile::save(Archive & UNUSED(ar),
-		   const unsigned int UNUSED(version)) const
+void HdfFile::save([[maybe_unused]] Archive & ar,
+		   [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void HdfFile::load(Archive & UNUSED(ar),
-		   const unsigned int UNUSED(version)) 
+void HdfFile::load([[maybe_unused]] Archive & ar,
+		   [[maybe_unused]] const unsigned int version) 
 {
   init();
 }
@@ -51,7 +51,7 @@ std::vector<std::string> hdf_file_read_string_vector(const HdfFile& h, const std
   return result;
 }
 
-std::vector<std::string> hdf_file_read_string_vector_row(const HdfFile& h, const std::string& fname, int UNUSED(row))
+std::vector<std::string> hdf_file_read_string_vector_row(const HdfFile& h, const std::string& fname, [[maybe_unused]] int row)
 {
   blitz::Array<std::string, 2> str_arr = h.read_field<std::string, 2>(fname);
   std::vector<std::string> result;

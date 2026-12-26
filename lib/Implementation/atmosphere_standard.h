@@ -191,12 +191,12 @@ public:
 
   virtual void print(std::ostream& Os) const;
   virtual void notify_update(const Aerosol& A);
-  virtual void notify_update(const Absorber& UNUSED(A))
+  virtual void notify_update([[maybe_unused]] const Absorber& A)
   {
     invalidate_local_cache();
     notify_update_do(*this);
   }
-  virtual void notify_update(const Pressure& UNUSED(P))
+  virtual void notify_update([[maybe_unused]] const Pressure& P)
   {
     if(nlay != pressure->number_layer()) {
       nlay = -1;

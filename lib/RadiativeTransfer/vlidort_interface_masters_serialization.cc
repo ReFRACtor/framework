@@ -37,7 +37,7 @@ void VBrdf_Linsup_Masters::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void VBrdf_Linsup_Masters::save(Archive & ar, const unsigned int UNUSED(version)) const
+void VBrdf_Linsup_Masters::save(Archive & ar, [[maybe_unused]] const unsigned int version) const
 {
   TemporaryFile tf;
   write_fortran_file(tf.file_name.string());
@@ -50,7 +50,7 @@ void VBrdf_Linsup_Masters::save(Archive & ar, const unsigned int UNUSED(version)
 }
 
 template<class Archive>
-void VBrdf_Linsup_Masters::load(Archive & ar, const unsigned int UNUSED(version))
+void VBrdf_Linsup_Masters::load(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   TemporaryFile tf;
   std::string data;
@@ -73,7 +73,7 @@ void VBrdf_Sup_Masters::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void VBrdf_Sup_Masters::save(Archive & ar, const unsigned int UNUSED(version)) const
+void VBrdf_Sup_Masters::save(Archive & ar, [[maybe_unused]] const unsigned int version) const
 {
   TemporaryFile tf;
   write_fortran_file(tf.file_name.string());
@@ -86,7 +86,7 @@ void VBrdf_Sup_Masters::save(Archive & ar, const unsigned int UNUSED(version)) c
 }
 
 template<class Archive>
-void VBrdf_Sup_Masters::load(Archive & ar, const unsigned int UNUSED(version))
+void VBrdf_Sup_Masters::load(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   TemporaryFile tf;
   std::string data;
@@ -109,7 +109,7 @@ void VLidort_Inputs::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void VLidort_Inputs::save(Archive & ar, const unsigned int UNUSED(version)) const
+void VLidort_Inputs::save(Archive & ar, [[maybe_unused]] const unsigned int version) const
 {
   TemporaryFile tf;
   write_fortran_file(tf.file_name.string());
@@ -122,7 +122,7 @@ void VLidort_Inputs::save(Archive & ar, const unsigned int UNUSED(version)) cons
 }
 
 template<class Archive>
-void VLidort_Inputs::load(Archive & ar, const unsigned int UNUSED(version))
+void VLidort_Inputs::load(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   TemporaryFile tf;
   std::string data;
@@ -145,7 +145,7 @@ void VLidort_Masters::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void VLidort_Masters::save(Archive & ar, const unsigned int UNUSED(version)) const
+void VLidort_Masters::save(Archive & ar, [[maybe_unused]] const unsigned int version) const
 {
   TemporaryFile tf;
   write_fortran_file(tf.file_name.string());
@@ -158,7 +158,7 @@ void VLidort_Masters::save(Archive & ar, const unsigned int UNUSED(version)) con
 }
 
 template<class Archive>
-void VLidort_Masters::load(Archive & ar, const unsigned int UNUSED(version))
+void VLidort_Masters::load(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   TemporaryFile tf;
   std::string data;
@@ -181,7 +181,7 @@ void VLidort_L_Inputs::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void VLidort_L_Inputs::save(Archive & ar, const unsigned int UNUSED(version)) const
+void VLidort_L_Inputs::save(Archive & ar, [[maybe_unused]] const unsigned int version) const
 {
   TemporaryFile tf;
   write_fortran_file(tf.file_name.string());
@@ -194,7 +194,7 @@ void VLidort_L_Inputs::save(Archive & ar, const unsigned int UNUSED(version)) co
 }
 
 template<class Archive>
-void VLidort_L_Inputs::load(Archive & ar, const unsigned int UNUSED(version))
+void VLidort_L_Inputs::load(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   TemporaryFile tf;
   std::string data;
@@ -217,7 +217,7 @@ void VLidort_Lcs_Masters::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void VLidort_Lcs_Masters::save(Archive & ar, const unsigned int UNUSED(version)) const
+void VLidort_Lcs_Masters::save(Archive & ar, [[maybe_unused]] const unsigned int version) const
 {
   TemporaryFile tf;
   write_fortran_file(tf.file_name.string());
@@ -230,7 +230,7 @@ void VLidort_Lcs_Masters::save(Archive & ar, const unsigned int UNUSED(version))
 }
 
 template<class Archive>
-void VLidort_Lcs_Masters::load(Archive & ar, const unsigned int UNUSED(version))
+void VLidort_Lcs_Masters::load(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   TemporaryFile tf;
   std::string data;
@@ -253,7 +253,7 @@ void VLidort_Lps_Masters::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void VLidort_Lps_Masters::save(Archive & ar, const unsigned int UNUSED(version)) const
+void VLidort_Lps_Masters::save(Archive & ar, [[maybe_unused]] const unsigned int version) const
 {
   TemporaryFile tf;
   write_fortran_file(tf.file_name.string());
@@ -266,7 +266,7 @@ void VLidort_Lps_Masters::save(Archive & ar, const unsigned int UNUSED(version))
 }
 
 template<class Archive>
-void VLidort_Lps_Masters::load(Archive & ar, const unsigned int UNUSED(version))
+void VLidort_Lps_Masters::load(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   TemporaryFile tf;
   std::string data;
@@ -289,7 +289,7 @@ void VLidort_Vbrdf_Sup_Accessories::serialize(Archive& ar, const unsigned int ve
 }
 
 template<class Archive>
-void VLidort_Vbrdf_Sup_Accessories::save(Archive & ar, const unsigned int UNUSED(version)) const
+void VLidort_Vbrdf_Sup_Accessories::save(Archive & ar, [[maybe_unused]] const unsigned int version) const
 {
   TemporaryFile tf;
   write_fortran_file(tf.file_name.string());
@@ -302,7 +302,7 @@ void VLidort_Vbrdf_Sup_Accessories::save(Archive & ar, const unsigned int UNUSED
 }
 
 template<class Archive>
-void VLidort_Vbrdf_Sup_Accessories::load(Archive & ar, const unsigned int UNUSED(version))
+void VLidort_Vbrdf_Sup_Accessories::load(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   TemporaryFile tf;
   std::string data;

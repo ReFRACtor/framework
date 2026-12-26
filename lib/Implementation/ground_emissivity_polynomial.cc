@@ -8,7 +8,7 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void GroundEmissivityPolynomial::serialize(Archive & ar, const unsigned int UNUSED(version))
+void GroundEmissivityPolynomial::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase)
     & FP_NVP(reference_points) & FP_NVP(desc_band_names);

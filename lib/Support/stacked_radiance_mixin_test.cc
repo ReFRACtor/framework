@@ -18,7 +18,7 @@ public:
       w = 4.0, 5.0;
     return SpectralDomain(w, units::micron);
   }
-  virtual Spectrum radiance(int i, bool UNUSED(skip_jacobian) = false) const
+  virtual Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const
   {
     Array<double, 1> r(spectral_domain(i).rows());
     r = 10.0 * (i + 1);
@@ -31,7 +31,7 @@ public:
   virtual int num_channels() const { return 2; }
   virtual SpectralDomain spectral_domain(int) const
   { return SpectralDomain(Array<double, 1>(0), units::micron); }
-  virtual Spectrum radiance(int i, bool UNUSED(skip_jacobian) = false) const
+  virtual Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const
   {
     Array<double, 1> r(0);
     return Spectrum(spectral_domain(i), SpectralRange(r, units::dimensionless));
@@ -48,7 +48,7 @@ public:
     w = 1.0, 2.0;
     return SpectralDomain(w, units::micron);
   }
-  virtual Spectrum radiance(int i, bool UNUSED(skip_jacobian) = false) const
+  virtual Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const
   {
     ArrayAd<double, 1> r(2, 2 + i);
     r.value() = 1.0;

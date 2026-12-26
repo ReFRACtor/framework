@@ -26,7 +26,7 @@ public:
 
   virtual ~IlsImpBase() = default;
 
-  virtual void notify_update(const SampleGrid& UNUSED(D))
+  virtual void notify_update([[maybe_unused]] const SampleGrid& D)
   {
     notify_update_do(*this);
   }
@@ -84,14 +84,14 @@ public:
               const Unit& Extension_unit = units::nm)
     : IlsImpBase(Sample_grid, DoubleWithUnit(0, Extension_unit)) {}
   virtual blitz::Array<double, 1> apply_ils
-  (const blitz::Array<double, 1>& UNUSED(High_resolution_wave_number),
+  ([[maybe_unused]] const blitz::Array<double, 1>& High_resolution_wave_number,
    const blitz::Array<double, 1>& High_resolution_radiance,
-   const std::vector<int>& UNUSED(Pixel_list)) const 
+   [[maybe_unused]] const std::vector<int>& Pixel_list) const 
   { return High_resolution_radiance; }
   virtual ArrayAd<double, 1> apply_ils
-  (const blitz::Array<double, 1>& UNUSED(High_resolution_wave_number),
+  ([[maybe_unused]] const blitz::Array<double, 1>& High_resolution_wave_number,
    const ArrayAd<double, 1>& High_resolution_radiance,
-   const std::vector<int>& UNUSED(Pixel_list)) const
+   [[maybe_unused]] const std::vector<int>& Pixel_list) const
   { return High_resolution_radiance; }
 private:
   IdentityIls() {}

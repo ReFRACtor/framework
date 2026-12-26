@@ -7,7 +7,7 @@ using namespace blitz;
 
 template<class Archive>
 void DispersionPolynomial::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArraySampleGrid)
     & FP_NVP(coeff_unit) & FP_NVP_(band_name) & FP_NVP_(variable_values)

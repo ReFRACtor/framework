@@ -8,7 +8,7 @@ SUB_STATE_VECTOR_ARRAY_SERIALIZE(Temperature, SubStateVectorArrayTemperature);
 
 template<class Archive>
 void TemperatureImpBaseCache::serialize(Archive & ar,
-				const unsigned int UNUSED(version))
+				[[maybe_unused]] const unsigned int version)
 {
   // CalculationCache has no serialize() of its own (it uses
   // CacheInvalidatedObserver's), so naming it as the base registers no
@@ -20,7 +20,7 @@ void TemperatureImpBaseCache::serialize(Archive & ar,
 
 template<class Archive>
 void TemperatureImpBase::serialize(Archive & ar,
-				const unsigned int UNUSED(version))
+				[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayTemperature)
     & FP_NVP(cache)

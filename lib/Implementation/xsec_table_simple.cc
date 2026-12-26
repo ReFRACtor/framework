@@ -6,7 +6,7 @@ using namespace blitz;
 
 
 template<class Archive>
-void XSecTableSimple::serialize(Archive & ar, const unsigned int UNUSED(version))
+void XSecTableSimple::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(XSecTableImpBase);
 }
@@ -19,7 +19,7 @@ XSecTableSimple::XSecTableSimple(const ArrayWithUnit<double, 1>& Spectral_grid, 
 {
 }
 
-ArrayAdWithUnit<double, 1> XSecTableSimple::optical_depth_each_layer_unweighted(DoubleWithUnit spectral_point, ArrayAdWithUnit<double, 1> gas_density_levels, ArrayAdWithUnit<double, 1> UNUSED(temperature_levels)) const
+ArrayAdWithUnit<double, 1> XSecTableSimple::optical_depth_each_layer_unweighted(DoubleWithUnit spectral_point, ArrayAdWithUnit<double, 1> gas_density_levels, [[maybe_unused]] ArrayAdWithUnit<double, 1> temperature_levels) const
 {
     DoubleWithUnit xsec_value = cross_section_value(spectral_point);
     ArrayAd<double, 1> gas_od(gas_density_levels.rows() - 1, gas_density_levels.number_variable());

@@ -21,7 +21,7 @@ void SpurrRt::serialize(Archive & ar,
 
 template<class Archive>
 void SpurrRt::save(Archive &ar,
-		   const unsigned int UNUSED(version)) const
+		   [[maybe_unused]] const unsigned int version) const
 {
   bool rt_serialized = SpurrRt::serialize_full_state;
   ar & FP_NVP(rt_serialized);
@@ -31,7 +31,7 @@ void SpurrRt::save(Archive &ar,
 
 template<class Archive>
 void SpurrRt::load(Archive &ar,
-		   const unsigned int UNUSED(version)) 
+		   [[maybe_unused]] const unsigned int version) 
 {
   bool rt_serialized;
   ar & FP_NVP(rt_serialized);

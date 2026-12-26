@@ -14,7 +14,7 @@ using namespace blitz;
 
 template<class Archive>
 void LsiRt::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransferFixedStokesCoefficient)
     & FP_NVP(low_stream_rt) & FP_NVP(high_stream_rt)

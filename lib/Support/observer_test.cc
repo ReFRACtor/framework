@@ -76,11 +76,11 @@ public:
 class RefusingObserverTest : public Observer<ObservableTest> {
 public:
   RefusingObserverTest(bool With_object) : with_object(With_object), n(0) {}
-  virtual void notify_add(ObservableTest& UNUSED(T))
+  virtual void notify_add([[maybe_unused]] ObservableTest& T)
   { if(with_object) throw Exception("refused"); }
   virtual void notify_add()
   { if(!with_object) throw Exception("refused"); }
-  virtual void notify_update(const ObservableTest& UNUSED(T)) { ++n; }
+  virtual void notify_update([[maybe_unused]] const ObservableTest& T) { ++n; }
   bool with_object;
   int n;
 };
@@ -89,7 +89,7 @@ public:
 // object (the other overload).
 class ObservableNoObjectTest : public Observable<ObservableNoObjectTest> {
 public:
-  void v(int UNUSED(newv)) { notify_update_do(*this);}
+  void v([[maybe_unused]] int newv) { notify_update_do(*this);}
   virtual void add_observer(Observer<ObservableNoObjectTest>& Obs)
   { add_observer_do(Obs);}
   virtual void remove_observer(Observer<ObservableNoObjectTest>& Obs)
@@ -100,7 +100,7 @@ class RefusingNoObjectObserverTest : public Observer<ObservableNoObjectTest> {
 public:
   RefusingNoObjectObserverTest() : n(0) {}
   virtual void notify_add() { throw Exception("refused"); }
-  virtual void notify_update(const ObservableNoObjectTest& UNUSED(T)) { ++n; }
+  virtual void notify_update([[maybe_unused]] const ObservableNoObjectTest& T) { ++n; }
   int n;
 };
 

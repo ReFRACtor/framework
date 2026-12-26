@@ -14,7 +14,7 @@ static const double LISPARSE_BR = 1.0;
 
 template<class Archive>
 void SpurrBrdfDriver::serialize(Archive & ar,
-                                const unsigned int UNUSED(version))
+                                [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpurrBrdfDriver);
   // Note we don't actually want to save the brdf_factors and

@@ -6,7 +6,7 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void Cloud3dEffect::serialize(Archive & ar, const unsigned int UNUSED(version))
+void Cloud3dEffect::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase)
     & FP_NVP(band_name);
@@ -34,7 +34,7 @@ const AutoDerivative<double> Cloud3dEffect::slope() const
     return mapped_state()(1);
 }
 
-void Cloud3dEffect::apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& UNUSED(Forward_model_grid)) const
+void Cloud3dEffect::apply_effect(Spectrum& Spec, [[maybe_unused]] const ForwardModelSpectralGrid& Forward_model_grid) const
 {
     // A reference to the spectrum's own data: resize_number_variable below
     // may give it a new Jacobian, which a copy would keep to itself.
@@ -65,7 +65,7 @@ std::string Cloud3dEffect::state_vector_name_i(int i) const
     }
 }
 
-void Cloud3dEffect::print(std::ostream& Os, bool UNUSED(Short_form)) const
+void Cloud3dEffect::print(std::ostream& Os, [[maybe_unused]] bool Short_form) const
 {
     Os << "Cloud3dEffect" << std::endl;
 }

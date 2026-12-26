@@ -12,7 +12,7 @@ REGISTER_LUA_END()
 #endif
 
 template<class Archive>
-void ConnorCostFunction::serialize(Archive& ar, const unsigned int UNUSED(version))
+void ConnorCostFunction::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(CostFunction)
      & FP_NVP(statev) & FP_NVP(forward_model) & FP_NVP(meas);

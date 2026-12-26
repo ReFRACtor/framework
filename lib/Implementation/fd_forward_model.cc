@@ -5,7 +5,7 @@ using namespace blitz;
 
 template<class Archive>
 void FdForwardModel::serialize(Archive & ar,
-			       const unsigned int UNUSED(version))
+			       [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ForwardModel)
     & FP_NVP(real_fm) & FP_NVP(statev) & FP_NVP(perturb);

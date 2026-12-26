@@ -63,7 +63,7 @@ void SubStateVectorObserver::notify_update(const StateVector& Sv)
     update_sub_state(sv_sub, sv_cov_sub);
 }
 
-void SubStateVectorObserver::state_vector_name(const StateVector& UNUSED(Sv),
+void SubStateVectorObserver::state_vector_name([[maybe_unused]] const StateVector& Sv,
         blitz::Array<std::string, 1>& Sv_name) const
 {
     if(Sv_name.rows() < pstart + plen) {

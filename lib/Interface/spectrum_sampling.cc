@@ -4,7 +4,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void SpectrumSampling::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpectrumSampling);
   ar & FP_NVP(nspectrometer);
@@ -12,7 +12,7 @@ void SpectrumSampling::serialize(Archive & ar,
 
 template<class Archive>
 void IdentitySpectrumSampling::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumSampling);
 }

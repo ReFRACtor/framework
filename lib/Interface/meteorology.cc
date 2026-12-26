@@ -9,7 +9,7 @@ using namespace blitz;
 
 template<class Archive>
 void Meteorology::serialize(Archive& ar,
-			 const unsigned int UNUSED(version))
+			 [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Meteorology);
 

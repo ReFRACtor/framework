@@ -18,15 +18,15 @@ void SolarAbsorptionTable::serialize(Archive & ar,
 }
 
 template<class Archive>
-void SolarAbsorptionTable::save(Archive & UNUSED(ar),
-				const unsigned int UNUSED(version)) const
+void SolarAbsorptionTable::save([[maybe_unused]] Archive & ar,
+				[[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void SolarAbsorptionTable::load(Archive & UNUSED(ar),
-				const unsigned int UNUSED(version)) 
+void SolarAbsorptionTable::load([[maybe_unused]] Archive & ar,
+				[[maybe_unused]] const unsigned int version) 
 {
   HdfFile f(hdf_file_name);
   init(f, hdf_group);

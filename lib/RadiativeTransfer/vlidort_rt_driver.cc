@@ -56,13 +56,13 @@ void VLidortRtDriver::serialize(Archive & ar, const unsigned int version)
 }
 
 template<class Archive>
-void VLidortRtDriver::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void VLidortRtDriver::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void VLidortRtDriver::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void VLidortRtDriver::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // Recreate RT pars, no need to serialize this object
   rt_pars_.reset( new VLidort_Pars() );

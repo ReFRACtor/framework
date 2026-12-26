@@ -7,7 +7,7 @@ using namespace blitz;
 
 template<class Archive>
 void NLLSMaxAPosteriori::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblem)
     & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblemState)

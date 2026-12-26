@@ -7,7 +7,7 @@ using namespace blitz;
 
 template<class Archive>
 void InitialGuessBuilder::serialize(Archive & ar,
-				    const unsigned int UNUSED(version))
+				    [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(InitialGuessBuilder);
 
@@ -22,7 +22,7 @@ void InitialGuessBuilder::serialize(Archive & ar,
 
 template<class Archive>
 void CompositeInitialGuess::serialize(Archive & ar,
-				    const unsigned int UNUSED(version))
+				    [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(InitialGuessBuilder)
     & BOOST_SERIALIZATION_BASE_OBJECT_NVP(InitialGuess)

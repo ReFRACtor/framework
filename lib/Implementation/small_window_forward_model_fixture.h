@@ -47,7 +47,7 @@ public:
       r = ArrayAd<double, 1>(r.value().copy());
     return Spectrum(Spec_domain, SpectralRange(r.copy(), Unit("sr^-1")));
   }
-  virtual void print(std::ostream& Os, bool UNUSED(Short_form) = false) const
+  virtual void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const
   { Os << "AlbedoRt"; }
   boost::shared_ptr<Ground> ground;
 };

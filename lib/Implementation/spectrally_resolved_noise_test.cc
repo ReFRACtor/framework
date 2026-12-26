@@ -17,7 +17,7 @@ class FixedNoiseModel : public NoiseModel {
 public:
   FixedNoiseModel(const std::vector<Array<double, 1> >& U) : u(U) {}
   virtual Array<double, 1> uncertainty(int Spec_index,
-                                      const Array<double, 1>& UNUSED(Radiance))
+                                      [[maybe_unused]] const Array<double, 1>& Radiance)
     const
   { return u[Spec_index]; }
   virtual void print(std::ostream& Os) const { Os << "FixedNoiseModel"; }
@@ -28,7 +28,7 @@ public:
 // radiance.
 class SqrtNoiseModel : public NoiseModel {
 public:
-  virtual Array<double, 1> uncertainty(int UNUSED(Spec_index),
+  virtual Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
                                       const Array<double, 1>& Radiance) const
   { Array<double, 1> res(sqrt(Radiance)); return res; }
   virtual void print(std::ostream& Os) const { Os << "SqrtNoiseModel"; }

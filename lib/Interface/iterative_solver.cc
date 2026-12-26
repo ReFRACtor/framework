@@ -5,7 +5,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void IterativeSolver::serialize(Archive& ar,
-			 const unsigned int UNUSED(version))
+			 [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableIterativeSolver)
     & FP_NVP(max_cost_f_calls) & FP_NVP(verbose) & FP_NVP(stat)

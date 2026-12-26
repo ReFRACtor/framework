@@ -15,7 +15,7 @@ void VlidortRt::serialize(Archive & ar,
 
 template<class Archive>
 void VlidortRt::save(Archive &ar,
-		   const unsigned int UNUSED(version)) const
+		   [[maybe_unused]] const unsigned int version) const
 {
   // Save a little extra information if we aren't already saving full
   // state.
@@ -34,7 +34,7 @@ void VlidortRt::save(Archive &ar,
 
 template<class Archive>
 void VlidortRt::load(Archive &ar,
-		   const unsigned int UNUSED(version))
+		   [[maybe_unused]] const unsigned int version)
 {
   if(!rt_driver_) {
     int number_stream_;

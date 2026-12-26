@@ -6,7 +6,7 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void EmpiricalOrthogonalFunction::serialize(Archive & ar, const unsigned int UNUSED(version))
+void EmpiricalOrthogonalFunction::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayInstrumentCorrection)
     & FP_NVP(band_name) & FP_NVP(hdf_group) & FP_NVP_(order) & FP_NVP_(sounding_number)
@@ -327,7 +327,7 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
 }
 
 void EmpiricalOrthogonalFunction::apply_correction
-(const SpectralDomain& UNUSED(Pixel_grid),
+([[maybe_unused]] const SpectralDomain& Pixel_grid,
  const std::vector<int>& Pixel_list,
  SpectralRange& Radiance) const
 {

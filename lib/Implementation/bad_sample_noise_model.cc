@@ -8,7 +8,7 @@ using namespace blitz;
 
 template<class Archive>
 void BadSampleNoiseModel::serialize(Archive & ar,
-                                    const unsigned int UNUSED(version))
+                                    [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NoiseModel)
     & FP_NVP_(underlying_noise_model) & FP_NVP_(bad_sample_mask)

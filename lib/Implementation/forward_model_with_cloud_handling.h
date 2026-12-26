@@ -65,7 +65,7 @@ public:
   virtual ~CloudFractionFromState() {}
   virtual std::string sub_state_identifier() const 
   { return "cloud_fraction"; }
-  virtual std::string state_vector_name_i(int UNUSED(i)) const
+  virtual std::string state_vector_name_i([[maybe_unused]] int i) const
   { return "Cloud Fraction"; }
   virtual AutoDerivative<double> cloud_fraction() const
   { return mapped_state()(0); }

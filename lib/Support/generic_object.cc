@@ -4,8 +4,8 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void GenericObject::serialize(Archive & UNUSED(ar),
-			      const unsigned int UNUSED(version))
+void GenericObject::serialize([[maybe_unused]] Archive & ar,
+			      [[maybe_unused]] const unsigned int version)
 {
     // Nothing to do
 }

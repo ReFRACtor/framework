@@ -11,7 +11,7 @@ using namespace blitz;
 
 template<class Archive>
 void ConnorSolverMAP::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSSolver)
     & FP_NVP(gamma) & FP_NVP_(gamma_last_step) & FP_NVP(fstat)

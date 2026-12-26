@@ -8,7 +8,7 @@ SUB_STATE_VECTOR_ARRAY2_SERIALIZE(ObservationSv, Observation, SubStateVectorArra
 
 template<class Archive>
 void ObservationSvImpBase::serialize(Archive & ar,
-				const unsigned int UNUSED(version))
+				[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayObservationSv);
 }

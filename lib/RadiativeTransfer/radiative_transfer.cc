@@ -7,7 +7,7 @@ AccumulatedTimer RadiativeTransfer::timer("RT");
 
 template<class Archive>
 void RadiativeTransfer::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(RadiativeTransfer);
 

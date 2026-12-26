@@ -7,7 +7,7 @@ using namespace blitz;
 
 template<class Archive>
 void InstrumentDoppler::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase)
     & FP_NVP(vel_units);
@@ -63,7 +63,7 @@ InstrumentDoppler::InstrumentDoppler(const double Relative_velocity_value,
   init(c, Mapping);
 }
 
-void InstrumentDoppler::apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& UNUSED(Forward_model_grid)) const
+void InstrumentDoppler::apply_effect(Spectrum& Spec, [[maybe_unused]] const ForwardModelSpectralGrid& Forward_model_grid) const
 {
   // Compute the wavelengths of the object in (2) in the spacecraft frame of reference.
   // Let v_ei be the relative velocity between earth and the instrument (=spacecraft).
@@ -92,7 +92,7 @@ void InstrumentDoppler::apply_effect(Spectrum& Spec, const ForwardModelSpectralG
                                             sd.units());
 }
 
-void InstrumentDoppler::print(std::ostream& Os, bool UNUSED(Short_form)) const
+void InstrumentDoppler::print(std::ostream& Os, [[maybe_unused]] bool Short_form) const
 {
   Os << "InstrumentDoppler" << std::endl
      << "   Relative velocity: " << coefficient().value() << " " << vel_units << std::endl;

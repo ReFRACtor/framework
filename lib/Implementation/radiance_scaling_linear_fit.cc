@@ -9,7 +9,7 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void RadianceScalingLinearFit::serialize(Archive & ar, const unsigned int UNUSED(version))
+void RadianceScalingLinearFit::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadianceScaling)
     & FP_NVP(measured_radiance) & FP_NVP(do_offset);

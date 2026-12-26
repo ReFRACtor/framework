@@ -9,7 +9,7 @@ using namespace boost::placeholders;
 
 template<class Archive>
 void TemperatureOffset::serialize(Archive& ar,
-                                  const unsigned int UNUSED(version))
+                                  [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureImpBase);
 }
@@ -72,7 +72,7 @@ void TemperatureOffset::calc_temperature_grid() const
 }
 
 // See base class for description of this function.
-std::string TemperatureOffset::state_vector_name_i(int UNUSED(i)) const
+std::string TemperatureOffset::state_vector_name_i([[maybe_unused]] int i) const
 {
   return "Temperature Offset (Kelvin)";
 }

@@ -11,7 +11,7 @@ using namespace blitz;
 
 template<class Archive>
 void ConnorSolver::serialize(Archive& ar,
-                         const unsigned int UNUSED(version))
+                         [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(ConnorSolver);
   ar
@@ -39,7 +39,7 @@ FP_OBSERVER_SERIALIZE(ConnorSolver);
 
 template<class Archive>
 void ConnorSolverState::serialize(Archive& ar,
-                                  const unsigned int UNUSED(version))
+                                  [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(ConnorSolverState);
   ar & FP_NVP_(x_i)

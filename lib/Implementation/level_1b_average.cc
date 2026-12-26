@@ -6,7 +6,7 @@ using namespace blitz;
 
 template<class Archive>
 void Level1bAverage::serialize(Archive & ar,
-                               const unsigned int UNUSED(version))
+                               [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b) & FP_NVP(l1b);
 }

@@ -25,14 +25,14 @@ void TwostreamBrdfDriver::serialize(Archive & ar,
 }
 
 template<class Archive>
-void TwostreamBrdfDriver::save(Archive & UNUSED(a),
-		    const unsigned int UNUSED(version)) const
+void TwostreamBrdfDriver::save([[maybe_unused]] Archive & a,
+		    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void TwostreamBrdfDriver::load(Archive & UNUSED(ar),
-			    const unsigned int UNUSED(version))
+void TwostreamBrdfDriver::load([[maybe_unused]] Archive & ar,
+			    [[maybe_unused]] const unsigned int version)
 {
   brdf_params.reference( twostream_brdf_->brdf_parameters() );
   brdf_factors.reference( twostream_brdf_->brdf_factors() );
@@ -49,14 +49,14 @@ void TwostreamRtDriver::serialize(Archive & ar,
 }
 
 template<class Archive>
-void TwostreamRtDriver::save(Archive & UNUSED(a),
-		    const unsigned int UNUSED(version)) const
+void TwostreamRtDriver::save([[maybe_unused]] Archive & a,
+		    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void TwostreamRtDriver::load(Archive & UNUSED(ar),
-			  const unsigned int UNUSED(version))
+void TwostreamRtDriver::load([[maybe_unused]] Archive & ar,
+			  [[maybe_unused]] const unsigned int version)
 {
   // Link twostream interface brdf inputs to brdf interface
   twostream_interface_->brdf_f_0().reference(brdf_interface()->brdf_f_0());
@@ -80,7 +80,7 @@ FP_IMPLEMENT(TwostreamRtDriver);
 /// Initialize Twostream BRDF interface
 //-----------------------------------------------------------------------
 
-TwostreamBrdfDriver::TwostreamBrdfDriver(int UNUSED(surface_type))
+TwostreamBrdfDriver::TwostreamBrdfDriver([[maybe_unused]] int surface_type)
 {
   int nbeams = 1;
   int n_user_streams = 1;
@@ -102,7 +102,7 @@ TwostreamBrdfDriver::TwostreamBrdfDriver(int UNUSED(surface_type))
 }
 
 void TwostreamBrdfDriver::setup_geometry
-(double sza, double UNUSED(azm), double zen) 
+(double sza, [[maybe_unused]] double azm, double zen) 
 {
   // One solar angle and one viewing angle, the values set by the
   // constructor. 2stream changes these in observation geometry mode, so set
@@ -191,7 +191,7 @@ int TwostreamBrdfDriver::n_kernel_factor_wfs() const
   return twostream_brdf_->n_kernel_factor_wfs();
 }
 
-void TwostreamBrdfDriver::n_kernel_factor_wfs(int UNUSED(n_factors))
+void TwostreamBrdfDriver::n_kernel_factor_wfs([[maybe_unused]] int n_factors)
 {
   // Do not really set this, twostream calculates this internally
   // It adds to the passed in value, so book keeping values
@@ -204,7 +204,7 @@ int TwostreamBrdfDriver::n_kernel_params_wfs() const
   return twostream_brdf_->n_kernel_params_wfs();
 }
 
-void TwostreamBrdfDriver::n_kernel_params_wfs(int UNUSED(n_params))
+void TwostreamBrdfDriver::n_kernel_params_wfs([[maybe_unused]] int n_params)
 {
   // Do not really set this, twostream calculates this internally
   // It adds to the passed in value, so book keeping values
@@ -217,7 +217,7 @@ int TwostreamBrdfDriver::n_surface_wfs() const
   return twostream_brdf_->n_surface_wfs();
 }
 
-void TwostreamBrdfDriver::n_surface_wfs(int UNUSED(n_wfs) )
+void TwostreamBrdfDriver::n_surface_wfs([[maybe_unused]] int n_wfs )
 {
   // Do not really set this, twostream calculates this internally
   // It adds to the passed in value, so book keeping values
@@ -230,7 +230,7 @@ bool TwostreamBrdfDriver::do_kparams_derivs(int kernel_index) const
   return twostream_brdf_->do_kparams_derivs()(kernel_index);
 }
 
-void TwostreamBrdfDriver::do_kparams_derivs(int UNUSED(kernel_index), bool UNUSED(do_kparams))
+void TwostreamBrdfDriver::do_kparams_derivs([[maybe_unused]] int kernel_index, [[maybe_unused]] bool do_kparams)
 {
   // Do not really set this, twostream calculates this internally
   // It adds to the passed in value, so book keeping values
@@ -654,7 +654,7 @@ const Array<double, 1> TwostreamRtDriver::get_intensity() const
   return intensity;
 }
 
-void TwostreamRtDriver::copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param, Array<double, 1>& UNUSED(jac_surf_temp), blitz::Array<double, 2>& UNUSED(jac_atm_temp) ) const
+void TwostreamRtDriver::copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param, [[maybe_unused]] Array<double, 1>& jac_surf_temp, [[maybe_unused]] blitz::Array<double, 2>& jac_atm_temp ) const
 {
   // Copy out jacobian values
   Range ra(Range::all());

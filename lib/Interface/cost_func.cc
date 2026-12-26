@@ -5,7 +5,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void CostFunc::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ProblemState)
     & FP_NVP(mssg) & FP_NVP(c_count);

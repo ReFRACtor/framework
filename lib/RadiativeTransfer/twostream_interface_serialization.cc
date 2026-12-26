@@ -58,14 +58,14 @@ void Twostream_Ls_Brdf_Supplement::serialize(Archive& ar,
 }
 
 template<class Archive>
-void Twostream_Ls_Brdf_Supplement::save(Archive & UNUSED(a),
-		    const unsigned int UNUSED(version)) const
+void Twostream_Ls_Brdf_Supplement::save([[maybe_unused]] Archive & a,
+		    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void Twostream_Ls_Brdf_Supplement::load(Archive & UNUSED(ar),
-			    const unsigned int UNUSED(version))
+void Twostream_Ls_Brdf_Supplement::load([[maybe_unused]] Archive & ar,
+			    [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -190,14 +190,14 @@ void Twostream_Lps_Master::serialize(Archive& ar,
 }
 
 template<class Archive>
-void Twostream_Lps_Master::save(Archive & UNUSED(a),
-		    const unsigned int UNUSED(version)) const
+void Twostream_Lps_Master::save([[maybe_unused]] Archive & a,
+		    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void Twostream_Lps_Master::load(Archive & UNUSED(ar),
-			    const unsigned int UNUSED(version))
+void Twostream_Lps_Master::load([[maybe_unused]] Archive & ar,
+			    [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.

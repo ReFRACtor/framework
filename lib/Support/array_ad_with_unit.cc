@@ -5,7 +5,7 @@ using namespace FullPhysics;
 
 template<class T, int D> template<class Archive>
 void ArrayAdWithUnit<T, D>::serialize(Archive & ar,
-					   const unsigned int UNUSED(version))
+					   [[maybe_unused]] const unsigned int version)
 {
   boost::serialization::void_cast_register<ArrayAdWithUnit<T, D>,
 					   GenericObject>();

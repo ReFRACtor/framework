@@ -6,7 +6,7 @@ using namespace blitz;
 
 template<class Archive>
 void SpectralRange::serialize(Archive& ar,
-			      const unsigned int UNUSED(version))
+			      [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpectralRange);
   ar & FP_NVP_(data) & FP_NVP_(units) & FP_NVP_(uncertainty);

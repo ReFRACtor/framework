@@ -4,7 +4,7 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void StateMapping::serialize(Archive& ar, const unsigned int UNUSED(version))
+void StateMapping::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(StateMapping);
 

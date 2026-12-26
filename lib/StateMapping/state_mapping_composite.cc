@@ -4,7 +4,7 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void StateMappingComposite::serialize(Archive& ar, const unsigned int UNUSED(version))
+void StateMappingComposite::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateMapping)
     & FP_NVP(mappings);

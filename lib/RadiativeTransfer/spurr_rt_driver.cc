@@ -9,7 +9,7 @@ using namespace blitz;
 
 template<class Archive>
 void SpurrRtDriver::serialize(Archive & ar,
-                              const unsigned int UNUSED(version))
+                              [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpurrRtDriver);
   ar & FP_NVP(do_solar_sources) & FP_NVP(do_thermal_emission)

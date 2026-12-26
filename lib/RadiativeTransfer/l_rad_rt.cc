@@ -7,7 +7,7 @@ using namespace blitz;
 
 template<class Archive>
 void LRadRtBase::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverRtAtmosphere)
     & FP_NVP_(atm)
@@ -46,7 +46,7 @@ void LRadRt::serialize(Archive & ar,
 
 template<class Archive>
 void LRadRtFixedStokesCoefficient::serialize(Archive & ar,
-		     const unsigned int UNUSED(version))
+		     [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(LRadRtBase)
     & BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransferFixedStokesCoefficient)
@@ -371,7 +371,7 @@ void LRadRtBase::update_altitude(int spec_index) const
 
 ArrayAd<double, 2> LRadRtBase::get_z_matrix
 (const double Wn,
- int UNUSED(Spec_index),
+ [[maybe_unused]] int Spec_index,
  const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   ArrayAd<double, 2> zmat;

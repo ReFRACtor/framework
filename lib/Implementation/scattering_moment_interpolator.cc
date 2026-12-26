@@ -5,7 +5,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void ScatteringMomentInterpolate2Point::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   boost::serialization::void_cast_register<ScatteringMomentInterpolate2Point,
 					   GenericObject>();
@@ -14,7 +14,7 @@ void ScatteringMomentInterpolate2Point::serialize(Archive & ar,
 
 template<class Archive>
 void ScatteringMomentInterpolate::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   boost::serialization::void_cast_register<ScatteringMomentInterpolate,
 					   GenericObject>();

@@ -47,7 +47,7 @@ public:
   virtual void print(std::ostream& Os) const;
 
   virtual std::string sub_state_identifier() const { return "surface_pressure"; } 
-  virtual std::string state_vector_name_i(int UNUSED(i)) const
+  virtual std::string state_vector_name_i([[maybe_unused]] int i) const
   { return "Surface Pressure (Pascals)"; }
   const blitz::Array<double, 1>& a() const {return a_;}
   const blitz::Array<double, 1>& b() const {return b_;}

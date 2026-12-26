@@ -3,15 +3,15 @@
 using namespace FullPhysics;
 
 template<class TX, class TY> template<class Archive>
-void InterpolatePoint<TX, TY>::serialize(Archive & UNUSED(ar),
-					 const unsigned int UNUSED(version))
+void InterpolatePoint<TX, TY>::serialize([[maybe_unused]] Archive & ar,
+					 [[maybe_unused]] const unsigned int version)
 {
     // Nothing to do
 }
 
 template<class TX, class TY> template<class Archive>
 void Return1Point<TX, TY>::serialize(Archive & ar,
-					     const unsigned int UNUSED(version))
+					     [[maybe_unused]] const unsigned int version)
 {
   boost::serialization::void_cast_register<Return1Point<TX, TY>,
 					   InterpolatePoint<TX, TY> >();
@@ -25,7 +25,7 @@ void Return1Point<TX, TY>::serialize(Archive & ar,
 
 template<class TX, class TY> template<class Archive>
 void LinearInterpolate2Point<TX, TY>::serialize(Archive & ar,
-					     const unsigned int UNUSED(version))
+					     [[maybe_unused]] const unsigned int version)
 {
   boost::serialization::void_cast_register<LinearInterpolate2Point<TX, TY>,
 					   InterpolatePoint<TX, TY> >();
@@ -39,7 +39,7 @@ void LinearInterpolate2Point<TX, TY>::serialize(Archive & ar,
 
 template<class TX, class TY> template<class Archive>
 void LinearInterpolate<TX, TY>::serialize(Archive & ar,
-					     const unsigned int UNUSED(version))
+					     [[maybe_unused]] const unsigned int version)
 {
   boost::serialization::void_cast_register<LinearInterpolate<TX, TY>,
 					   GenericObject>();

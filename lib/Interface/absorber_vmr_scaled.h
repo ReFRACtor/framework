@@ -21,7 +21,7 @@ public:
 
   virtual std::string sub_state_identifier() const { return "absorber_scaled/" + gas_name(); }
 
-  virtual std::string state_vector_name_i(int UNUSED(i)) const
+  virtual std::string state_vector_name_i([[maybe_unused]] int i) const
   { return gas_name() + " Scaling factor"; }
 
   //-----------------------------------------------------------------------

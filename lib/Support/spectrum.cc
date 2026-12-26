@@ -4,7 +4,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void Spectrum::serialize(Archive& ar,
-			      const unsigned int UNUSED(version))
+			      [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Spectrum);
   ar & FP_NVP_(spec_domain) & FP_NVP_(spec_range);

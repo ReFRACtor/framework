@@ -63,13 +63,13 @@ void Fo_Dtwpgeometry_Master::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void Fo_Dtwpgeometry_Master::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void Fo_Dtwpgeometry_Master::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Dtwpgeometry_Master::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void Fo_Dtwpgeometry_Master::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -186,13 +186,13 @@ void Fo_Sswpgeometry_Master::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void Fo_Sswpgeometry_Master::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void Fo_Sswpgeometry_Master::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Sswpgeometry_Master::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void Fo_Sswpgeometry_Master::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -335,13 +335,13 @@ void Fo_Scalarss_Rtcalcs_I::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void Fo_Scalarss_Rtcalcs_I::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void Fo_Scalarss_Rtcalcs_I::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Scalarss_Rtcalcs_I::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void Fo_Scalarss_Rtcalcs_I::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -532,13 +532,13 @@ void Fo_Scalarss_Rtcalcs_Ilps::serialize(Archive& ar, const unsigned int version
 }
 
 template<class Archive>
-void Fo_Scalarss_Rtcalcs_Ilps::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void Fo_Scalarss_Rtcalcs_Ilps::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Scalarss_Rtcalcs_Ilps::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void Fo_Scalarss_Rtcalcs_Ilps::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -638,13 +638,13 @@ void Fo_Scalarss_Spherfuncs::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void Fo_Scalarss_Spherfuncs::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void Fo_Scalarss_Spherfuncs::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Scalarss_Spherfuncs::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void Fo_Scalarss_Spherfuncs::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -725,13 +725,13 @@ void Fo_Thermal_Rtcalcs_I::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void Fo_Thermal_Rtcalcs_I::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void Fo_Thermal_Rtcalcs_I::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Thermal_Rtcalcs_I::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void Fo_Thermal_Rtcalcs_I::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -862,13 +862,13 @@ void Fo_Thermal_Rtcalcs_Ilps::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void Fo_Thermal_Rtcalcs_Ilps::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void Fo_Thermal_Rtcalcs_Ilps::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Thermal_Rtcalcs_Ilps::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void Fo_Thermal_Rtcalcs_Ilps::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.

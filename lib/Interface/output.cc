@@ -7,7 +7,7 @@ using namespace blitz;
 
 template<class Archive>
 void Output::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Output);
   // Dummy placeholder, just so we can have derived classes call

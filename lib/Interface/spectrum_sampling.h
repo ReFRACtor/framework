@@ -52,7 +52,7 @@ public:
 /// different at all.
 //-----------------------------------------------------------------------
 
-  virtual bool need_interpolation(int UNUSED(Spec_index)) const { return false; }
+  virtual bool need_interpolation([[maybe_unused]] int Spec_index) const { return false; }
 
 //-----------------------------------------------------------------------
 /// Print to stream.
@@ -99,9 +99,9 @@ class IdentitySpectrumSampling: public SpectrumSampling {
 public:
   IdentitySpectrumSampling(int nspec) : SpectrumSampling(nspec) {}
   virtual ~IdentitySpectrumSampling() {}
-  virtual SpectralDomain spectral_domain(int UNUSED(spec_index), 
+  virtual SpectralDomain spectral_domain([[maybe_unused]] int spec_index, 
 		 const SpectralDomain& Lowres_grid, 
-		 const DoubleWithUnit& UNUSED(Edge_extension)) const
+		 [[maybe_unused]] const DoubleWithUnit& Edge_extension) const
   {
     return Lowres_grid;
   }

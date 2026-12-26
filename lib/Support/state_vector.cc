@@ -9,7 +9,7 @@ using namespace blitz;
 
 template<class Archive>
 void StateVector::serialize(Archive& ar,
-			 const unsigned int UNUSED(version))
+			 [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableStateVector)
     & FP_NVP_(x) & FP_NVP_(cov) & FP_NVP(pstart);

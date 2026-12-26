@@ -7,7 +7,7 @@ using namespace blitz;
 
 template<class Archive>
 void SpectralDomain::serialize(Archive& ar,
-			      const unsigned int UNUSED(version))
+			      [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpectralDomain);
   ar & FP_NVP_(data) & FP_NVP_(sindex) & FP_NVP_(units);

@@ -22,7 +22,7 @@ public:
 /// apply to this object. Default is to do nothing.
 //-----------------------------------------------------------------------
 
-  virtual void state_vector_name(const StateVector& UNUSED(Sv), 
+  virtual void state_vector_name([[maybe_unused]] const StateVector& Sv, 
 		 blitz::Array<std::string, 1>& Sv_name) const
   {
     if(sv_name_.size() == 0)

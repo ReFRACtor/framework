@@ -5,7 +5,7 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void ObservationLevel1b::serialize(Archive& ar, const unsigned int UNUSED(version))
+void ObservationLevel1b::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
     ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Observation)
        & FP_NVP(l1b) & FP_NVP(inst) & FP_NVP(grids);

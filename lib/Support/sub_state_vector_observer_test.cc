@@ -9,8 +9,8 @@ namespace {
 class TestSub : public SubStateVectorObserver {
 public:
   TestSub() : SubStateVectorObserver(2) {}
-  virtual void update_sub_state(const ArrayAd<double, 1>& UNUSED(Sv_sub),
-                                const Array<double, 2>& UNUSED(Cov)) {}
+  virtual void update_sub_state([[maybe_unused]] const ArrayAd<double, 1>& Sv_sub,
+                                [[maybe_unused]] const Array<double, 2>& Cov) {}
   virtual ArrayAd<double, 1> sub_state_vector_values() const
   { return sv_sub; }
   virtual void print(std::ostream& Os) const { Os << "TestSub"; }

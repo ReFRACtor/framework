@@ -5,7 +5,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void InitialGuess::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(InitialGuess);
 

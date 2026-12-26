@@ -11,8 +11,8 @@ using namespace blitz;
 class PassThroughNoiseModel : public NoiseModel {
 public:
     PassThroughNoiseModel(const blitz::Array<double, 1> uncert_in) : uncert(uncert_in) {}
-  blitz::Array<double, 1> uncertainty(int UNUSED(Spec_index),
-	      const blitz::Array<double, 1>& UNUSED(Radiance)) const
+  blitz::Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
+	      [[maybe_unused]] const blitz::Array<double, 1>& Radiance) const
         { return uncert; }
 private:
     blitz::Array<double, 1> uncert;

@@ -11,7 +11,7 @@ using namespace FullPhysics;
 
 
 template<class Archive>
-void Unit::serialize(Archive & ar, const unsigned int UNUSED(version))
+void Unit::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Unit);
   ar & FP_NVP_(base_unit_powers) & FP_NVP_(conversion_to_si)

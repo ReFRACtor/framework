@@ -5,7 +5,7 @@ using namespace FullPhysics;
 using namespace blitz;
 template<class Archive>
 void OpticalPropertiesLsi::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(OpticalPropertiesImpBase);
 }
@@ -25,7 +25,7 @@ OpticalPropertiesLsi::OpticalPropertiesLsi
 (const ArrayAd<double, 2>& packed_properties,
  double wavenumber,
  const boost::shared_ptr<AerosolOptical>& aerosol,
- int UNUSED(num_gas),
+ [[maybe_unused]] int num_gas,
  int num_aerosol)
 : OpticalPropertiesImpBase()
 {

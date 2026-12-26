@@ -52,7 +52,7 @@ public:
     Observable<Pressure>::notify_update_do(*this);
   }
 
-  virtual void notify_update(const Pressure& UNUSED(P) )
+  virtual void notify_update([[maybe_unused]] const Pressure& P )
   {
     // Forward notification from pressure_clear to anything
     // observing this object.

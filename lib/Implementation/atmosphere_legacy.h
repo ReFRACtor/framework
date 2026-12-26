@@ -158,7 +158,7 @@ public:
     return scattering_moment_common(wn, nummom, numscat);
   }
   virtual ArrayAd<double, 1> 
-  optical_depth_wrt_rt(double wn, int UNUSED(spec_index),
+  optical_depth_wrt_rt(double wn, [[maybe_unused]] int spec_index,
                        const ArrayAd<double, 2>& iv) const
   {
     FunctionTimer ft(timer.function_timer());
@@ -166,7 +166,7 @@ public:
     return tau;
   }
   virtual ArrayAd<double, 1> 
-  single_scattering_albedo_wrt_rt(double wn, int UNUSED(spec_index),
+  single_scattering_albedo_wrt_rt(double wn, [[maybe_unused]] int spec_index,
                                   const ArrayAd<double, 2>& iv) const
   {
     FunctionTimer ft(timer.function_timer());
@@ -174,7 +174,7 @@ public:
     return omega;
   }
   virtual ArrayAd<double, 3>
-  phase_function_moments_wrt_rt(double wn, int UNUSED(spec_index), 
+  phase_function_moments_wrt_rt(double wn, [[maybe_unused]] int spec_index, 
                                 const ArrayAd<double, 2>& iv,
                                 int nummom = -1, 
                                 int numscat = -1) const
@@ -217,7 +217,7 @@ public:
 
   virtual void print(std::ostream& Os) const;
   virtual void notify_update(const Aerosol& A);
-  virtual void notify_update(const Pressure& UNUSED(P))
+  virtual void notify_update([[maybe_unused]] const Pressure& P)
   { nlay = -1; }
 
   virtual std::string timer_info() const;

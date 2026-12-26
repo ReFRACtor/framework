@@ -6,7 +6,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void Ground::serialize(Archive& ar,
-			 const unsigned int UNUSED(version))
+			 [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver)
     & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableGround);

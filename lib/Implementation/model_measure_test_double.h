@@ -26,7 +26,7 @@ public:
   TestModelState(int N) : SubStateVectorObserver(N) {}
   virtual ~TestModelState() {}
   virtual void update_sub_state(const ArrayAd<double, 1>& Sv_sub,
-                                const blitz::Array<double, 2>& UNUSED(Cov))
+                                [[maybe_unused]] const blitz::Array<double, 2>& Cov)
   { x.reference(Sv_sub.copy()); ++nupdate; }
   virtual ArrayAd<double, 1> sub_state_vector_values() const { return x; }
   virtual void print(std::ostream& Os) const { Os << "TestModelState"; }
@@ -54,9 +54,9 @@ public:
   virtual ~TestLinearForwardModel() {}
   virtual void setup_grid() {}
   virtual int num_channels() const { return 1; }
-  virtual SpectralDomain spectral_domain(int UNUSED(Sensor_index)) const
+  virtual SpectralDomain spectral_domain([[maybe_unused]] int Sensor_index) const
   { return SpectralDomain(wn, Unit("cm^-1")); }
-  virtual Spectrum radiance(int UNUSED(Sensor_index),
+  virtual Spectrum radiance([[maybe_unused]] int Sensor_index,
                             bool Skip_jacobian = false) const
   {
     ++ncall;
@@ -105,9 +105,9 @@ public:
   {}
   virtual ~TestObservation() {}
   virtual int num_channels() const { return 1; }
-  virtual SpectralDomain spectral_domain(int UNUSED(Sensor_index)) const
+  virtual SpectralDomain spectral_domain([[maybe_unused]] int Sensor_index) const
   { return SpectralDomain(wn, Unit("cm^-1")); }
-  virtual Spectrum radiance(int UNUSED(Sensor_index),
+  virtual Spectrum radiance([[maybe_unused]] int Sensor_index,
                             bool Skip_jacobian = false) const
   {
     if(!state)

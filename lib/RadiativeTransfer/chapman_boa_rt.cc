@@ -8,7 +8,7 @@ using namespace blitz;
 
 template<class Archive>
 void ChapmanBoaRTCache::serialize(Archive & ar,
-				  const unsigned int UNUSED(version))
+				  [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(CacheInvalidatedObserver)
     & FP_NVP(chapman_boa);
@@ -24,14 +24,14 @@ void ChapmanBoaRT::serialize(Archive & ar,
 }
 
 template<class Archive>
-void ChapmanBoaRT::save(Archive &UNUSED(ar),
-		       const unsigned int UNUSED(version)) const
+void ChapmanBoaRT::save([[maybe_unused]] Archive &ar,
+		       [[maybe_unused]] const unsigned int version) const
 {
 }
 
 template<class Archive>
-void ChapmanBoaRT::load(Archive &UNUSED(ar),
-			const unsigned int UNUSED(version)) 
+void ChapmanBoaRT::load([[maybe_unused]] Archive &ar,
+			[[maybe_unused]] const unsigned int version) 
 {
   init();
 }

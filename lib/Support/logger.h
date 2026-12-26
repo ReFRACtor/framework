@@ -15,7 +15,7 @@ public:
   // A fixed underlying type makes any int (one from Python, say) a valid
   // value, so the check for a value that is none of these is defined.
   enum log_level : int {DEBUG = 4, INFO=3, WARNING=2, ERROR=1, FATAL=0};
-  template<class T> void write(log_level UNUSED(l), const T& v)
+  template<class T> void write([[maybe_unused]] log_level l, const T& v)
   { os << v; }
   void write(log_level l, const std::string& v);
   void write(log_level l, const char* v)

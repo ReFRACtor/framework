@@ -5,7 +5,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void StateMappingGaussian::serialize(Archive& ar,
-			 const unsigned int UNUSED(version))
+			 [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateMapping)
     & FP_NVP(map_name) & FP_NVP_(min_desired) & FP_NVP(linear_total)

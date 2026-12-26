@@ -9,7 +9,7 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void PCARt::serialize(Archive & ar, const unsigned int UNUSED(version))
+void PCARt::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransferFixedStokesCoefficient)
     & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverRtAtmosphere)
@@ -78,7 +78,7 @@ PCARt::PCARt(const boost::shared_ptr<AtmosphereStandard>& Atm,
   atm->add_observer(*this);
 }
 
-void PCARt::notify_update(const RtAtmosphere& UNUSED(a))
+void PCARt::notify_update([[maybe_unused]] const RtAtmosphere& a)
 {
   num_gas = atm->absorber_ptr()->number_species();
   num_layer = atm->pressure_ptr()->number_layer();

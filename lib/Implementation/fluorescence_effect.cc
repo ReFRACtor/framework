@@ -8,7 +8,7 @@ using namespace blitz;
 
 template<class Archive>
 void FluorescenceEffect::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase)
     & FP_NVP(lza) & FP_NVP(reference) & FP_NVP(retrieval_unit)
@@ -118,7 +118,7 @@ void FluorescenceEffect::apply_effect(Spectrum& Spec,
   Logger::info() << tm << "\n";
 }
 
-void FluorescenceEffect::print(std::ostream& Os, bool UNUSED(Short_form)) const
+void FluorescenceEffect::print(std::ostream& Os, [[maybe_unused]] bool Short_form) const
 {
   OstreamPad opad(Os, "  ");
   Os << "FluorescenceEffect" << std::endl

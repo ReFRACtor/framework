@@ -37,7 +37,7 @@ public:
   /// changes to the atm. Default is to do nothing.
   //-----------------------------------------------------------------------
   
-  virtual void notify_update(const RtAtmosphere& UNUSED(atm)) { }
+  virtual void notify_update([[maybe_unused]] const RtAtmosphere& atm) { }
 
   /// Computes reflectance without jacobians
   virtual const blitz::Array<double, 1> reflectance_calculate(const blitz::Array<double, 1>& height_grid,

@@ -54,7 +54,7 @@ public:
 /// derived classes can overide this.
 //-----------------------------------------------------------------------
 
-  virtual void state_vector_name_sub(blitz::Array<std::string, 1>& UNUSED(Sv_name)) const { ; }
+  virtual void state_vector_name_sub([[maybe_unused]] blitz::Array<std::string, 1>& Sv_name) const { ; }
 
   virtual void notify_add(StateVector& Sv)
   { 

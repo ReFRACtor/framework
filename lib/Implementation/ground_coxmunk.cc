@@ -8,7 +8,7 @@ using namespace blitz;
 
 template<class Archive>
 void GroundCoxmunk::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase)
     & FP_NVP_(refractive_index);
@@ -32,7 +32,7 @@ GroundCoxmunk::GroundCoxmunk(double Windspeed,
   SubStateVectorArray<Ground>::init(Windspeed, Mapping);
 }
 
-ArrayAd<double, 1> GroundCoxmunk::surface_parameter(double UNUSED(wn), int spec_index) const
+ArrayAd<double, 1> GroundCoxmunk::surface_parameter([[maybe_unused]] double wn, int spec_index) const
 {
     ArrayAd<double, 1> spars;
     spars.resize(4, windspeed().number_variable());
@@ -54,7 +54,7 @@ double GroundCoxmunk::refractive_index(const int Spec_idx) const
     return refractive_index_(Spec_idx); 
 }
 
-std::string GroundCoxmunk::state_vector_name_i(int UNUSED(i)) const {
+std::string GroundCoxmunk::state_vector_name_i([[maybe_unused]] int i) const {
   return "Ground Coxmunk Windspeed";
 }
 

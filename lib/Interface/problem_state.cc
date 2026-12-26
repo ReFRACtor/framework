@@ -8,7 +8,7 @@ using namespace blitz;
 
 template<class Archive>
 void ProblemState::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(ProblemState);
   ar & FP_NVP(X);

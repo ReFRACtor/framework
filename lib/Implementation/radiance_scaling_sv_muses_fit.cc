@@ -8,7 +8,7 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void RadianceScalingSvMusesFit::serialize(Archive & ar, const unsigned int UNUSED(version))
+void RadianceScalingSvMusesFit::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadianceScaling)
     & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayInstrumentCorrection);

@@ -5,7 +5,7 @@ using namespace FullPhysics;
 
 template<class T> template<class Archive>
 void AutoDerivativeWithUnit<T>::serialize(Archive & ar,
-			      const unsigned int UNUSED(version))
+			      [[maybe_unused]] const unsigned int version)
 {
   boost::serialization::void_cast_register<AutoDerivativeWithUnit<T>,
 					   GenericObject>();

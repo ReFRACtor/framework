@@ -7,7 +7,7 @@ using namespace blitz;
 
 template<class Archive>
 void AerosolPropertyRhHdf::serialize(Archive & ar,
-                                     const unsigned int UNUSED(version))
+                                     [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(AerosolPropertyImpBase)
     & FP_NVP(press) & FP_NVP(rh) & FP_NVP(rh_val) & FP_NVP(rh_val_d)

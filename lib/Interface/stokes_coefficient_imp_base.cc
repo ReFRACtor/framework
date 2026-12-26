@@ -9,7 +9,7 @@ SUB_STATE_VECTOR_ARRAY_SERIALIZE(StokesCoefficient,
 
 template<class Archive>
 void StokesCoefficientImpBase::serialize(Archive & ar,
-				const unsigned int UNUSED(version))
+				[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayStokesCoefficient);
 }

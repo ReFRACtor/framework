@@ -11,7 +11,7 @@ using namespace blitz;
 
 template<class Archive>
 void SolarReferenceSpectrum::serialize(Archive & ar,
-				       const unsigned int UNUSED(version))
+				       [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarModel)
     & FP_NVP(ref_spec_orig) & FP_NVP(ref_spec_interp)
@@ -56,7 +56,7 @@ Spectrum SolarReferenceSpectrum::solar_spectrum(const SpectralDomain& spec_domai
     return Spectrum(spec_domain, SpectralRange(result.value, result.units));
 }
 
-void SolarReferenceSpectrum::print(std::ostream& Os, bool UNUSED(Short_form)) const
+void SolarReferenceSpectrum::print(std::ostream& Os, [[maybe_unused]] bool Short_form) const
 {
     Os << "SolarReferenceSpectrum\n";
 }

@@ -15,7 +15,7 @@ void FirstOrderRt::serialize(Archive & ar,
 
 template<class Archive>
 void FirstOrderRt::save(Archive &ar,
-		   const unsigned int UNUSED(version)) const
+		   [[maybe_unused]] const unsigned int version) const
 {
   // Save a little extra information if we aren't already saving full
   // state.

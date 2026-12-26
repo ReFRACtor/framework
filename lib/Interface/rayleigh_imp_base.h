@@ -27,11 +27,11 @@ public:
 		  const std::vector<boost::shared_ptr<Altitude> >& Alt,
 		  const boost::shared_ptr<Constant>& C);
 
-  virtual void notify_update(const Pressure& UNUSED(P))
+  virtual void notify_update([[maybe_unused]] const Pressure& P)
   {
     cache_is_stale = true;
   }
-  virtual void notify_update(const Altitude& UNUSED(A))
+  virtual void notify_update([[maybe_unused]] const Altitude& A)
   {
     cache_is_stale = true;
   }

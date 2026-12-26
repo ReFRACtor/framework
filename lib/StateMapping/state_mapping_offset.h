@@ -36,7 +36,7 @@ public:
     return ArrayAd<double,1>(res);
   }
 
-  virtual ArrayAd<double, 1> retrieval_state(const ArrayAd<double, 1>& UNUSED(initial_values)) const {
+  virtual ArrayAd<double, 1> retrieval_state([[maybe_unused]] const ArrayAd<double, 1>& initial_values) const {
     blitz::Array<AutoDerivative<double>, 1> val(1);
     val(0) = initial_offset_;
     return ArrayAd<double, 1>(val);

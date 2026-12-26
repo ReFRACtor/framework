@@ -9,7 +9,7 @@ SUB_STATE_VECTOR_ARRAY_SERIALIZE(ScaleCloud,
 
 template<class Archive>
 void ScaleCloudDirect::serialize(Archive & ar,
-					 const unsigned int UNUSED(version))
+					 [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayScaleCloud);
 }

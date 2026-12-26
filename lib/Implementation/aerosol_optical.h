@@ -39,17 +39,17 @@ public:
 /// and when it changes notify other observers that we have changed.
 //-----------------------------------------------------------------------
 
-  virtual void notify_update(const Pressure& UNUSED(P))
+  virtual void notify_update([[maybe_unused]] const Pressure& P)
   {
     cache_is_stale = true;
     notify_update_do(*this);
   }
-  virtual void notify_update(const AerosolExtinction& UNUSED(A))
+  virtual void notify_update([[maybe_unused]] const AerosolExtinction& A)
   {
     cache_is_stale = true;
     notify_update_do(*this);
   }
-  virtual void notify_update(const AerosolProperty& UNUSED(A))
+  virtual void notify_update([[maybe_unused]] const AerosolProperty& A)
   {
     cache_is_stale = true;
     notify_update_do(*this);

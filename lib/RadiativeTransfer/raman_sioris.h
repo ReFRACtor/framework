@@ -86,7 +86,7 @@ public:
   virtual std::string sub_state_identifier() const 
   { return "raman_sioris_" + boost::lexical_cast<std::string>(sensor_index_ + 1); }
 
-  virtual std::string state_vector_name_i(int UNUSED(i)) const
+  virtual std::string state_vector_name_i([[maybe_unused]] int i) const
   { return "Raman Sioris Scale Factor, Channel #" + boost::lexical_cast<std::string>(sensor_index_ + 1); }
 
   virtual void print(std::ostream& Os, bool Short_form = false) const override;

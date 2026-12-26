@@ -8,13 +8,13 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void AbsorberXSecCache::serialize(Archive & ar, const unsigned int UNUSED(version))
+void AbsorberXSecCache::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(CacheInvalidatedObserver);
 }
 
 template<class Archive>
-void AbsorberXSec::serialize(Archive & ar, const unsigned int UNUSED(version))
+void AbsorberXSec::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Absorber)
     & FP_NVP(press) & FP_NVP(temp) & FP_NVP(alt) & FP_NVP(vmr) & FP_NVP(xsec_tables);

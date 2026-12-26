@@ -87,7 +87,7 @@ public:
 /// Print to stream.
 //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os, bool UNUSED(Short_form) = false) const 
+  virtual void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const 
   { Os << "RadiativeTransfer";}
 
 //-----------------------------------------------------------------------

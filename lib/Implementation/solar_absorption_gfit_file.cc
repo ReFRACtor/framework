@@ -7,7 +7,7 @@ using namespace FullPhysics;
 using namespace blitz;
 template<class Archive>
 void SolarAbsorptionGfitFile::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarAbsorptionSpectrum)
     & FP_NVP_(line_list_file) & FP_NVP_(fraction_solar_diameter);

@@ -29,13 +29,13 @@ void MultiScattRtDriver::serialize(Archive & ar, const unsigned int version)
 }
 
 template<class Archive>
-void MultiScattRtDriver::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void MultiScattRtDriver::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void MultiScattRtDriver::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void MultiScattRtDriver::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // Nothing more to do
 }
@@ -227,7 +227,7 @@ void MultiScattRtDriver::initialize_rt(int nstream, int nmoment, bool do_solar_s
 
 /// Set up/reset sphericity mode which may be affected by
 /// the current zenith viewing angle
-void MultiScattRtDriver::setup_sphericity(blitz::Array<double, 1> UNUSED(zen), bool do_multi_scatt_only, bool pure_nadir)
+void MultiScattRtDriver::setup_sphericity([[maybe_unused]] blitz::Array<double, 1> zen, bool do_multi_scatt_only, bool pure_nadir)
 {
   do_multi_scatt_only_ = do_multi_scatt_only;
   pure_nadir_ = pure_nadir;

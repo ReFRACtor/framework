@@ -25,7 +25,7 @@ void IlsFastApply::serialize(Archive & ar, const unsigned int version)
 
 template<class Archive>
 void IlsFastApply::save(Archive & ar,
-                        const unsigned int UNUSED(version)) const
+                        [[maybe_unused]] const unsigned int version) const
 {
   Array<double, 2> svh_isrf_fft_real(svh_isrf_fft.shape());
   Array<double, 2> svh_isrf_fft_imag(svh_isrf_fft.shape());
@@ -36,7 +36,7 @@ void IlsFastApply::save(Archive & ar,
 
 template<class Archive>
 void IlsFastApply::load(Archive & ar,
-                        const unsigned int UNUSED(version))
+                        [[maybe_unused]] const unsigned int version)
 {
   Array<double, 2> svh_isrf_fft_real, svh_isrf_fft_imag;
   ar & FP_NVP(svh_isrf_fft_real) & FP_NVP(svh_isrf_fft_imag);
@@ -130,7 +130,7 @@ IlsFastApply::~IlsFastApply()
 //-----------------------------------------------------------------------
 
 blitz::Array<double, 1> IlsFastApply::apply_ils
-(const blitz::Array<double, 1>& UNUSED(high_resolution_wave_number),
+([[maybe_unused]] const blitz::Array<double, 1>& high_resolution_wave_number,
  const blitz::Array<double, 1>& high_resolution_radiance,
  const std::vector<int>& pixel_list) const
 {

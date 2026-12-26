@@ -353,8 +353,8 @@ protected:
 
 #define SUB_STATE_VECTOR_ARRAY_SERIALIZE(Base, Type) \
 template<> template<class Archive> \
-void SubStateVectorArray<Base>::serialize(Archive & ar, \
-                                          const unsigned int UNUSED(version)) \
+void SubStateVectorArray<Base>::serialize(Archive & ar, [[maybe_unused]] \
+                                          const unsigned int version) \
 { \
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorObserver) \
     & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Base) \
@@ -365,8 +365,8 @@ FP_IMPLEMENT(Type);
 
 #define SUB_STATE_VECTOR_ARRAY2_SERIALIZE(Base, ObservableBase, Type)	\
 template<> template<class Archive> \
-void SubStateVectorArray2<Base,ObservableBase>::serialize(Archive & ar,		\
-                                          const unsigned int UNUSED(version)) \
+void SubStateVectorArray2<Base,ObservableBase>::serialize(Archive & ar,		[[maybe_unused]] \
+                                          const unsigned int version) \
 { \
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorObserver) \
     & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Base) \

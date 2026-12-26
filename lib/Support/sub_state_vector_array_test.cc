@@ -38,7 +38,7 @@ public:
       w = 4.0, 5.0;
     return SpectralDomain(w, units::micron);
   }
-  virtual Spectrum radiance(int i, bool UNUSED(skip_jacobian) = false) const
+  virtual Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const
   {
     int n = spectral_domain(i).rows();
     ArrayAd<double, 1> r(n, 1);

@@ -6,7 +6,7 @@ using namespace blitz;
 
 template<class Archive>
 void SolarDopplerShiftDistanceVelocity::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarDopplerShift)
     & FP_NVP_(solar_distance) & FP_NVP_(solar_relative_velocity)

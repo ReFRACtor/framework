@@ -7,7 +7,7 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void PressureWithCloudHandling::serialize(Archive & ar, const unsigned int UNUSED(version))
+void PressureWithCloudHandling::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Pressure)
     & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure)

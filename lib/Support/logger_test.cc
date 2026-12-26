@@ -7,7 +7,7 @@ using namespace FullPhysics;
 class LogImpTest : public LogImp{
 public:
   virtual ~LogImpTest() {}
-  virtual void flush(log_level UNUSED(l))
+  virtual void flush([[maybe_unused]] log_level l)
   {
     res = os.str();
     os.str("");

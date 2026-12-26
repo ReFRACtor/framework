@@ -20,12 +20,12 @@ void VLidortBrdfDriver::serialize(Archive & ar,
 }
 
 template<class Archive>
-void VLidortBrdfDriver::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void VLidortBrdfDriver::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void VLidortBrdfDriver::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void VLidortBrdfDriver::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // Can not place in MultiScattBrdfDriver since brdf_interface_ is initalized here
   VBrdf_Sup_Inputs& brdf_inputs = brdf_interface_->vbrdf_sup_in();

@@ -8,7 +8,7 @@ SUB_STATE_VECTOR_ARRAY_SERIALIZE(Pressure, SubStateVectorArrayPressure);
 
 template<class Archive>
 void PressureImpBaseCache::serialize(Archive & ar,
-				     const unsigned int UNUSED(version))
+				     [[maybe_unused]] const unsigned int version)
 {
   // CalculationCache has no serialize() of its own (it uses
   // CacheInvalidatedObserver's), so naming it as the base registers no

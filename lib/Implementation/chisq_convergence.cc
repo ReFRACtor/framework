@@ -6,7 +6,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void ChisqConvergence::serialize(Archive & ar,
-                                 const unsigned int UNUSED(version))
+                                 [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ConvergenceCheck)
     & FP_NVP_(stopping_criteria) & FP_NVP_(dropf) & FP_NVP_(boostf)
@@ -69,8 +69,8 @@ void ChisqConvergence::convergence_check(const FitStatistic& fit_stat_last,
 //-----------------------------------------------------------------------
 
 void ChisqConvergence::evaluate_quality(FitStatistic& fit_stat,
-	const blitz::Array<double, 1>& UNUSED(Residual),
-	const blitz::Array<double, 1>& UNUSED(Residual_cov_diag))
+	[[maybe_unused]] const blitz::Array<double, 1>& Residual,
+	[[maybe_unused]] const blitz::Array<double, 1>& Residual_cov_diag)
 {
   if (not fit_stat.fit_succeeded)
     throw Exception("Can not evaulate quality when the fit has not succeeded");

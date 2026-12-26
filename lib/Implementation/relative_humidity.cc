@@ -6,7 +6,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void RelativeHumidity::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(RelativeHumidity);
   ar & FP_NVP(absorber) & FP_NVP(temp) & FP_NVP(press) & FP_NVP(c);

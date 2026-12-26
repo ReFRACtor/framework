@@ -6,7 +6,7 @@ using namespace FullPhysics;
 
 
 template<class Archive>
-void DoubleWithUnit::serialize(Archive & ar, const unsigned int UNUSED(version))
+void DoubleWithUnit::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(DoubleWithUnit);
   ar & FP_NVP(value) & FP_NVP(units);

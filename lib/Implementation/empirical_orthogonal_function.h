@@ -93,7 +93,7 @@ public:
   virtual std::string sub_state_identifier() const 
   { return "eof_" + boost::lexical_cast<std::string>(order_) + "_" + boost::lexical_cast<std::string>(spec_index_+1); }
 
-  virtual std::string state_vector_name_i(int UNUSED(i)) const
+  virtual std::string state_vector_name_i([[maybe_unused]] int i) const
   { return "EOF order " + boost::lexical_cast<std::string>(order_) +
       " scale factor " + band_name; }
 

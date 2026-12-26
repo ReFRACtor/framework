@@ -17,7 +17,7 @@ inline double sqr(double x) {return x * x;}
 
 template<class Archive>
 void AbsorberAbsco::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Absorber)
     & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverAbsorberVmr)

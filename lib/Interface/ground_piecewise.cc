@@ -16,14 +16,14 @@ void GroundPiecewise::serialize(Archive & ar,
 }
 
 template<class Archive>
-void GroundPiecewise::save(Archive & UNUSED(ar),
-			  const unsigned int UNUSED(version)) const
+void GroundPiecewise::save([[maybe_unused]] Archive & ar,
+			  [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void GroundPiecewise::load(Archive & UNUSED(ar),
-			  const unsigned int UNUSED(version))
+void GroundPiecewise::load([[maybe_unused]] Archive & ar,
+			  [[maybe_unused]] const unsigned int version)
 {
   // This updates ground_interp.
   update_sub_state_hook();
@@ -49,7 +49,7 @@ const ArrayWithUnit<double, 1>& GroundPiecewise::spectral_points() const
 
 /// Compute surface parameter array used by radiative transfer
 ArrayAd<double, 1> GroundPiecewise::surface_parameter
-(const double wn, const int UNUSED(spec_index)) const
+(const double wn, [[maybe_unused]] const int spec_index) const
 {
   AutoDerivative<double> wn_value = value_at_point(DoubleWithUnit(wn, units::inv_cm));
   ArrayAd<double, 1> spars(1, wn_value.number_variable());

@@ -51,7 +51,7 @@ public:
 /// Called when the Observed object is updated.
 //-----------------------------------------------------------------------
 
-  virtual void notify_update(const T& UNUSED(Observed_object)) {};
+  virtual void notify_update([[maybe_unused]] const T& Observed_object) {};
 
 //-----------------------------------------------------------------------
 /// Called when an object is added to an Observable. Default is to 
@@ -63,10 +63,10 @@ public:
 /// type of object that is being updated. So a
 /// CacheInvalidatedObserver will typically pay attention to
 /// notify_add, while a normal Observer would pay attention to
-/// notify_add(T& UNUSED(Observed_object)).  
+/// notify_add(T& Observed_object).  
 //-----------------------------------------------------------------------
 
-  virtual void notify_add(T& UNUSED(Observed_object)) {}
+  virtual void notify_add([[maybe_unused]] T& Observed_object) {}
   virtual void notify_add() {}
 
 //-----------------------------------------------------------------------
@@ -77,7 +77,7 @@ public:
 /// versions of notify_remove.
 //-----------------------------------------------------------------------
 
-  virtual void notify_remove(T& UNUSED(Observed_object)) {}
+  virtual void notify_remove([[maybe_unused]] T& Observed_object) {}
   virtual void notify_remove() {}
 
 private:

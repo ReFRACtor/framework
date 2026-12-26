@@ -4,7 +4,7 @@
 
 template<class Archive, class T>
 void boost::serialization::save(Archive& ar, const boost::rational<T>& R, 
-				const unsigned int UNUSED(version))
+				[[maybe_unused]] const unsigned int version)
 {
   int n = R.numerator(), d = R.denominator();
   ar & FP_NVP2("numerator", n) & FP_NVP2("denominator", d);
@@ -12,7 +12,7 @@ void boost::serialization::save(Archive& ar, const boost::rational<T>& R,
 
 template<class Archive, class T>
 void boost::serialization::load(Archive& ar, boost::rational<T>& R,
-				const unsigned int UNUSED(version))
+				[[maybe_unused]] const unsigned int version)
 {
   int n, d;
   ar & FP_NVP2("numerator", n) & FP_NVP2("denominator", d);

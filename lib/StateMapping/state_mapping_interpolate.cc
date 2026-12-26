@@ -4,7 +4,7 @@
 using namespace FullPhysics;
 
 template<template<class TX, class TY> class Interp> template<class Archive>
-void StateMappingInterpolate<Interp>::serialize(Archive& ar, const unsigned int UNUSED(version))
+void StateMappingInterpolate<Interp>::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
     ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateMapping)
     & FP_NVP(press_to) & FP_NVP(press_from);

@@ -40,7 +40,7 @@ public:
   const boost::shared_ptr<Ground> ground_cloud() const
   { return ground_cloud_; }
 
-  virtual void notify_update(const Ground& UNUSED(G) )
+  virtual void notify_update([[maybe_unused]] const Ground& G )
   {
     // Forward notification from ground_clear to anything
     // observing this object.

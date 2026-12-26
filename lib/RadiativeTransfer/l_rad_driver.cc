@@ -68,14 +68,14 @@ void LRadDriver::serialize(Archive & ar,
 }
 
 template<class Archive>
-void LRadDriver::save(Archive & UNUSED(a),
-		    const unsigned int UNUSED(version)) const
+void LRadDriver::save([[maybe_unused]] Archive & a,
+		    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void LRadDriver::load(Archive & UNUSED(ar),
-			    const unsigned int UNUSED(version))
+void LRadDriver::load([[maybe_unused]] Archive & ar,
+			    [[maybe_unused]] const unsigned int version)
 {
   lr_init(&nstream, &nstokes, &surface_type_, &l_rad_struct);
 }
@@ -542,7 +542,7 @@ Array<double, 2> LRadDriver::surface_jacobian() const
     return jac_surf_f;
 }
 
-void LRadDriver::print(std::ostream& Os, bool UNUSED(Short_form)) const
+void LRadDriver::print(std::ostream& Os, [[maybe_unused]] bool Short_form) const
 {
     Os << "LRadDriver:\n";
     Os << "  Number stream: " << nstream << "\n"

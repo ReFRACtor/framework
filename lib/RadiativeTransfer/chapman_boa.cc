@@ -9,7 +9,7 @@ using namespace blitz;
 
 template<class Archive>
 void ChapmanBOA::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(ChapmanBOA);
   ar & FP_NVP_(chapmanfactors) & FP_NVP_(toa_nadir_szangles)

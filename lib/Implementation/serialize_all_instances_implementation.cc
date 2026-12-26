@@ -81,7 +81,7 @@ namespace FullPhysics {
 class SqrtNoiseModelTest : public NoiseModel {
 public:
   SqrtNoiseModelTest(double Scale) : scale(Scale) {}
-  virtual Array<double, 1> uncertainty(int UNUSED(Spec_index),
+  virtual Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
                                        const Array<double, 1>& Radiance) const
   {
     Array<double, 1> r(Radiance.shape());
@@ -95,7 +95,7 @@ private:
   SqrtNoiseModelTest() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive& ar, const unsigned int UNUSED(version))
+  void serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
   {
     ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NoiseModel) & FP_NVP(scale);
   }

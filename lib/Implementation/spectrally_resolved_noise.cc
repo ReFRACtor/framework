@@ -7,7 +7,7 @@ using namespace blitz;
 
 template<class Archive>
 void SpectrallyResolvedNoise::serialize(Archive & ar,
-                                        const unsigned int UNUSED(version))
+                                        [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NoiseModel)
     & FP_NVP_(base_model) & FP_NVP_(band_noise_coeffs);

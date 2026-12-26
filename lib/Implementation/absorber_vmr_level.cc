@@ -11,7 +11,7 @@ using namespace boost::placeholders;
 
 template<class Archive>
 void AbsorberVmrLevel::serialize(Archive & ar,
-				 const unsigned int UNUSED(version))
+				 [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(AbsorberVmrImpBase)
     & FP_NVP(coeff_pressure);

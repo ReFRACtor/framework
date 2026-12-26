@@ -327,7 +327,7 @@ std::string AtmosphereStandard::timer_info() const
 /// and mark the cache when it changes.
 //-----------------------------------------------------------------------
 
-void AtmosphereStandard::notify_update(const Aerosol& UNUSED(A))
+void AtmosphereStandard::notify_update([[maybe_unused]] const Aerosol& A)
 {
     invalidate_local_cache();
     notify_update_do(*this);
@@ -475,7 +475,7 @@ AutoDerivative<double> AtmosphereStandard::column_optical_depth(double wn, int s
 /// The atmospheric thermal blackbody values per level.
 //-----------------------------------------------------------------------
 
-ArrayAd<double, 1> AtmosphereStandard::atmosphere_blackbody(double wn, int UNUSED(spec_index)) const
+ArrayAd<double, 1> AtmosphereStandard::atmosphere_blackbody(double wn, [[maybe_unused]] int spec_index) const
 {
     ArrayAdWithUnit<double, 1> temp_grid = temperature->temperature_grid(*pressure);
 

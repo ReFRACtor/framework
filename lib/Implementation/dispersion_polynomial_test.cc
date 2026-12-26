@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE(constructors_and_identifier)
 }
 
 // Origin: F0 step 9a, bug 191. Each constructor honours the mapping it
-// is given: the constructor with a Unit dropped it (UNUSED(Mapping)) and
+// is given: the constructor with a Unit dropped it (Mapping) and
 // retrieved every coefficient. With StateMappingAtIndexes only the
 // flagged coefficients are retrieved, the pixel grid is that of all
 // three, and print shows all three.

@@ -8,7 +8,7 @@ using namespace blitz;
 
 template<class Archive>
 void SolarAbsorptionAndContinuum::serialize(Archive & ar,
-					    const unsigned int UNUSED(version))
+					    [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarModel)
     & FP_NVP_(doppler_shift)
@@ -31,7 +31,7 @@ REGISTER_LUA_END()
 /// Print description of object.
 //-----------------------------------------------------------------------
 
-void SolarAbsorptionAndContinuum::print(std::ostream& Os, bool UNUSED(Short_form)) const
+void SolarAbsorptionAndContinuum::print(std::ostream& Os, [[maybe_unused]] bool Short_form) const
 {
   Os << "SolarAbsorptionAndContinuum:\n";
   OstreamPad opad(Os, "  ");

@@ -7,14 +7,14 @@ using namespace blitz;
 
 template<class Archive>
 void AltitudeHydrostaticCache::serialize(Archive & ar,
-				    const unsigned int UNUSED(version))
+				    [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(CacheInvalidatedObserver);
 }
 
 template<class Archive>
 void AltitudeHydrostatic::serialize(Archive & ar,
-				    const unsigned int UNUSED(version))
+				    [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Altitude)
     & FP_NVP(latitude) & FP_NVP(surface_height)

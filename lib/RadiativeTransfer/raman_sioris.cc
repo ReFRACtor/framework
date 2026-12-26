@@ -29,14 +29,14 @@ void RamanSiorisEffect::serialize(Archive & ar,
 }
 
 template<class Archive>
-void RamanSiorisEffect::save(Archive &UNUSED(ar),
-			     const unsigned int UNUSED(version)) const
+void RamanSiorisEffect::save([[maybe_unused]] Archive &ar,
+			     [[maybe_unused]] const unsigned int version) const
 {
 }
 
 template<class Archive>
-void RamanSiorisEffect::load(Archive &UNUSED(ar),
-			     const unsigned int UNUSED(version))
+void RamanSiorisEffect::load([[maybe_unused]] Archive &ar,
+			     [[maybe_unused]] const unsigned int version)
 {
   solar_and_odepth_wn_grid_.reference(solar_and_odepth_spec_domain_.wavenumber());
   compute_temp_layers(*atmosphere_->pressure_ptr());
@@ -241,7 +241,7 @@ RamanSiorisEffect::RamanSiorisEffect
 /// the cut-off region in the Fortran model.
 ///-----------------------------------------------------------------------
 
-void RamanSiorisEffect::apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& UNUSED(Forward_model_grid)) const
+void RamanSiorisEffect::apply_effect(Spectrum& Spec, [[maybe_unused]] const ForwardModelSpectralGrid& Forward_model_grid) const
 {
   double wn_middle = (solar_and_odepth_wn_grid_(0) + solar_and_odepth_wn_grid_(solar_and_odepth_wn_grid_.rows() - 1)) / 2;
   double albedo = evaluate_albedo(wn_middle, sensor_index_);
@@ -369,7 +369,7 @@ double RamanSiorisEffect::evaluate_albedo(double wn, int cindex) const
 /// Output a textual representation of the class
 //-----------------------------------------------------------------------
 
-void RamanSiorisEffect::print(std::ostream& Os, bool UNUSED(Short_form)) const
+void RamanSiorisEffect::print(std::ostream& Os, [[maybe_unused]] bool Short_form) const
 {
   Os << "RamanSiorisEffect" << std::endl
      << "  Scale Factor:           " << mapped_state().value()(0) << "\n"

@@ -37,7 +37,7 @@ void {{ master.class_name }}::serialize(Archive& ar, const unsigned int version)
 }
 
 template<class Archive>
-void {{ master.class_name }}::save(Archive & ar, const unsigned int UNUSED(version)) const
+void {{ master.class_name }}::save(Archive & ar, [[maybe_unused]] const unsigned int version) const
 {
   TemporaryFile tf;
   write_fortran_file(tf.file_name.string());
@@ -50,7 +50,7 @@ void {{ master.class_name }}::save(Archive & ar, const unsigned int UNUSED(versi
 }
 
 template<class Archive>
-void {{ master.class_name }}::load(Archive & ar, const unsigned int UNUSED(version))
+void {{ master.class_name }}::load(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   TemporaryFile tf;
   std::string data;

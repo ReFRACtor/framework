@@ -37,9 +37,9 @@ public:
     return ils_[Spec_index]->high_res_extension();
   }
   virtual void print(std::ostream& Os) const;
-  virtual void notify_update(const Ils& UNUSED(D))
+  virtual void notify_update([[maybe_unused]] const Ils& D)
   { notify_update_do(*this); }
-  virtual void notify_update(const InstrumentCorrection& UNUSED(C))
+  virtual void notify_update([[maybe_unused]] const InstrumentCorrection& C)
   { notify_update_do(*this); }
 
 //-----------------------------------------------------------------------

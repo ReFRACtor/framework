@@ -5,7 +5,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void ApplyInstrumentUnits::serialize(Archive & ar,
-                                     const unsigned int UNUSED(version))
+                                     [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(InstrumentCorrection)
     & FP_NVP(spectral_units) & FP_NVP(scaling);
@@ -14,8 +14,8 @@ void ApplyInstrumentUnits::serialize(Archive & ar,
 FP_IMPLEMENT(ApplyInstrumentUnits);
 
 void ApplyInstrumentUnits::apply_correction
-(const SpectralDomain& UNUSED(Pixel_grid),
- const std::vector<int>& UNUSED(Pixel_list),
+([[maybe_unused]] const SpectralDomain& Pixel_grid,
+ [[maybe_unused]] const std::vector<int>& Pixel_list,
  SpectralRange& Radiance) const
 {
     // Use the copy operator to modify the units

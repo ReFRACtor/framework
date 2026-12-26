@@ -8,7 +8,7 @@ using namespace blitz;
 
 template<class Archive>
 void GroundBrdf::serialize(Archive & ar,
-                           const unsigned int UNUSED(version))
+                           [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase)
      & FP_NVP(reference_points) & FP_NVP(desc_band_names)
@@ -17,14 +17,14 @@ void GroundBrdf::serialize(Archive & ar,
 
 template<class Archive>
 void GroundBrdfVeg::serialize(Archive & ar,
-                              const unsigned int UNUSED(version))
+                              [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundBrdf);
 }
 
 template<class Archive>
 void GroundBrdfSoil::serialize(Archive & ar,
-                               const unsigned int UNUSED(version))
+                               [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundBrdf);
 }

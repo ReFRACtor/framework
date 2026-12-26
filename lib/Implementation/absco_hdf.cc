@@ -16,14 +16,14 @@ void AbscoHdf::serialize(Archive & ar,
 }
 
 template<class Archive>
-void AbscoHdf::save(Archive & UNUSED(a),
-		    const unsigned int UNUSED(version)) const
+void AbscoHdf::save([[maybe_unused]] Archive & a,
+		    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void AbscoHdf::load(Archive & UNUSED(ar),
-		    const unsigned int UNUSED(version))
+void AbscoHdf::load([[maybe_unused]] Archive & ar,
+		    [[maybe_unused]] const unsigned int version)
 {
   load_file();
 }
@@ -271,9 +271,9 @@ bool AbscoHdf::have_data(double wn) const
 {
     try {
       // If wn_extent does not exception, then we know we have
-      // a wavenumber that falls with in a range, no need to check again
+      // a wavenumber that falls with in a range, [[maybe_unused]] no need to check again
       // now just check that the table scale for a wn is non zero
-      auto UNUSED(extents) = wn_extent(wn);
+      auto extents = wn_extent(wn);
       return table_scale(wn) > 0.0;
     } catch (const Exception& e) {
       // If there is an exception that means wn_extent did 

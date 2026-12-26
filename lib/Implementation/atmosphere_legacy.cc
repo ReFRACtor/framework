@@ -339,7 +339,7 @@ std::string AtmosphereLegacy::timer_info() const
 /// and mark the cache when it changes. 
 //-----------------------------------------------------------------------
 
-void AtmosphereLegacy::notify_update(const Aerosol& UNUSED(A))
+void AtmosphereLegacy::notify_update([[maybe_unused]] const Aerosol& A)
 {
   wn_tau_cache = -1;
   notify_update_do(*this);
@@ -552,7 +552,7 @@ ArrayAdWithUnit<double, 1> AtmosphereLegacy::altitude(int spec_index) const
 /// The atmospheric thermal blackbody values per level.
 //-----------------------------------------------------------------------
 
-ArrayAd<double, 1> AtmosphereLegacy::atmosphere_blackbody(double wn, int UNUSED(spec_index)) const
+ArrayAd<double, 1> AtmosphereLegacy::atmosphere_blackbody(double wn, [[maybe_unused]] int spec_index) const
 {
     ArrayAdWithUnit<double, 1> temp_grid = temperature->temperature_grid(*pressure);
 

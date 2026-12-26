@@ -8,7 +8,7 @@ SUB_STATE_VECTOR_ARRAY_SERIALIZE(AbsorberVmr, SubStateVectorArrayAbsorberVmr);
 
 template<class Archive>
 void AbsorberVmrImpBase::serialize(Archive & ar,
-				const unsigned int UNUSED(version))
+				[[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayAbsorberVmr)
     & FP_NVP(mapped_pressure)

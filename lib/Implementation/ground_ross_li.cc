@@ -92,7 +92,7 @@ ArrayAd<double, 1> GroundRossLi::weights_flat() const
 //-----------------------------------------------------------------------
 
 ArrayAd<double, 1> GroundRossLi::surface_parameter
-(const double UNUSED(wn), const int spec_index) const
+([[maybe_unused]] const double wn, const int spec_index) const
 {
   range_check(spec_index, 0, number_spectrometer());
   ArrayAd<double, 1> w = weights_flat();

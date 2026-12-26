@@ -13,7 +13,7 @@ public:
   TestSub(int N, const std::string& Prefix, bool With_jac)
     : SubStateVectorObserver(N), prefix(Prefix), with_jac(With_jac) {}
   virtual void update_sub_state(const ArrayAd<double, 1>& Sv_sub,
-                                const Array<double, 2>& UNUSED(Cov))
+                                [[maybe_unused]] const Array<double, 2>& Cov)
   { v.reference(Sv_sub.copy()); }
   virtual void state_vector_name_sub(Array<std::string, 1>& Sv_name) const
   {

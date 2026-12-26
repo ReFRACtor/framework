@@ -20,12 +20,12 @@ void MultiScattBrdfDriver::serialize(Archive & ar, const unsigned int version)
 }
 
 template<class Archive>
-void MultiScattBrdfDriver::save(Archive & UNUSED(a), const unsigned int UNUSED(version)) const
+void MultiScattBrdfDriver::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void MultiScattBrdfDriver::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+void MultiScattBrdfDriver::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   // Nothing more to do
 }

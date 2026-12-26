@@ -38,7 +38,7 @@ public:
   // AbsorberAbsco contains. This means we don't need to do anything with
   // changes to the StateVector in this class, it is already handled
   // by the objects we contain.
-  virtual void notify_update(const StateVector& UNUSED(Sv) )
+  virtual void notify_update([[maybe_unused]] const StateVector& Sv )
   { notify_update_do(*this); }
   virtual int number_species() const {return (int) vmr.size(); }
   virtual int number_spectrometer() const {return (int) alt.size();}
@@ -54,22 +54,22 @@ public:
 /// and mark the cache when it changes. 
 //-----------------------------------------------------------------------
 
-  virtual void notify_update(const Pressure& UNUSED(P) )
+  virtual void notify_update([[maybe_unused]] const Pressure& P )
   { 
     cache_tau_gas_stale = true;
     notify_update_do(*this);
   }
-  virtual void notify_update(const Temperature& UNUSED(T))
+  virtual void notify_update([[maybe_unused]] const Temperature& T)
   {
     cache_tau_gas_stale = true;
     notify_update_do(*this);
   }
-  virtual void notify_update(const Altitude& UNUSED(A))
+  virtual void notify_update([[maybe_unused]] const Altitude& A)
   {
     cache_tau_gas_stale = true;
     notify_update_do(*this);
   }
-  virtual void notify_update(const AbsorberVmr& UNUSED(A) )
+  virtual void notify_update([[maybe_unused]] const AbsorberVmr& A )
   { 
     cache_tau_gas_stale = true;
     notify_update_do(*this);

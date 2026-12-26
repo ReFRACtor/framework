@@ -20,7 +20,7 @@ public:
   virtual ~StateVectorTest() {}
   virtual void update_sub_state
   (const ArrayAd<double, 1>& Sv_sub,
-   const blitz::Array<double, 2>& UNUSED(Cov))
+   [[maybe_unused]] const blitz::Array<double, 2>& Cov)
   {
     x.reference(Sv_sub.value());
   }
@@ -36,7 +36,7 @@ class SelfRemovingNameObserver : public StateVectorObserver {
 public:
   SelfRemovingNameObserver() : n(0) {}
   virtual void state_vector_name(const StateVector& Sv,
-                                 blitz::Array<std::string, 1>& UNUSED(Sv_name)) const
+                                 [[maybe_unused]] blitz::Array<std::string, 1>& Sv_name) const
   {
     ++n;
     const_cast<StateVector&>(Sv).remove_observer

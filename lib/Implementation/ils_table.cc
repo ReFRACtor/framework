@@ -21,7 +21,7 @@ void IlsTable<Lint>::serialize(Archive & ar,
 
 template <class Lint>  template<class Archive>
 void IlsTable<Lint>::save(Archive &ar,
-			  const unsigned int UNUSED(version)) const
+			  [[maybe_unused]] const unsigned int version) const
 {
   // This is pretty sizable to write and read. If we got the data from
   // an HdfFile then skip this and we'll reread on load. Otherwise,
@@ -34,7 +34,7 @@ void IlsTable<Lint>::save(Archive &ar,
 }
 template <class Lint>   template<class Archive>
 void IlsTable<Lint>::load(Archive &ar,
-			  const unsigned int UNUSED(version))
+			  [[maybe_unused]] const unsigned int version)
 {
   if(!from_hdf_file) {
     ar & FP_NVP(interpolate_wavenumber)

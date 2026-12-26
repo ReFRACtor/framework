@@ -7,7 +7,7 @@ using namespace FullPhysics;
 
 template<class Archive>
 void AerosolPhaseFunctionHelper::serialize(Archive & ar,
-			const unsigned int UNUSED(version))
+			[[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(AerosolPhaseFunctionHelper);
 
@@ -22,7 +22,7 @@ void AerosolPhaseFunctionHelper::serialize(Archive & ar,
 
 template<class Archive>
 void AerosolPhaseFunctionPassThruHelper::serialize(Archive & ar,
-			   const unsigned int UNUSED(version))
+			   [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(AerosolPhaseFunctionHelper)
     & FP_NVP(aerosol_pf_moments_in);
@@ -30,7 +30,7 @@ void AerosolPhaseFunctionPassThruHelper::serialize(Archive & ar,
 
 template<class Archive>
 void AerosolPhaseFunctionComputeHelper::serialize(Archive & ar,
-			   const unsigned int UNUSED(version))
+			   [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(AerosolPhaseFunctionHelper)
     & FP_NVP(wn) & FP_NVP_(aerosol);
@@ -38,7 +38,7 @@ void AerosolPhaseFunctionComputeHelper::serialize(Archive & ar,
 
 template<class Archive>
 void OpticalPropertiesImpBase::serialize(Archive & ar,
-			   const unsigned int UNUSED(version))
+			   [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(OpticalProperties)
     & FP_NVP(initialized) & FP_NVP_(gas_optical_depth_per_particle)

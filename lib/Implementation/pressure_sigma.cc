@@ -7,7 +7,7 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void PressureSigma::serialize(Archive & ar, const unsigned int UNUSED(version))
+void PressureSigma::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(PressureImpBase)
     & FP_NVP_(a) & FP_NVP_(b);
