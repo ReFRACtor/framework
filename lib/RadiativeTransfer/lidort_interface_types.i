@@ -1,4 +1,4 @@
-// This file was auto-generated
+// Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_types_concrete.i: do not edit
 
 %include "fp_common.i"
 
@@ -8,9 +8,8 @@
 #include "lidort_interface_types.h"
 %}
 
-// Not fp_shared_ptr, because this doesn't come from GenericObject
-//%fp_shared_ptr(FullPhysics::Lidort_Pars);
-/%shared_ptr(FullPhysics::Lidort_Pars);
+// Not fp_shared_ptr: the classes are declared here without their GenericObject base
+%shared_ptr(FullPhysics::Lidort_Pars);
 
 %fp_shared_ptr(FullPhysics::Brdf_Linsup_Inputs);
 %fp_shared_ptr(FullPhysics::Brdf_Linsup_Outputs);
@@ -95,6 +94,7 @@ public:
   const std::string lidort_version_number() const;
   const int& lidort_warning() const;
   const int& lisparse_idx() const;
+  const int& lisparse_scaled_idx() const;
   const int& max_allstrms() const;
   const int& max_allstrms_p1() const;
   const int& max_atmoswfs() const;
@@ -147,6 +147,7 @@ public:
   const double& quarter() const;
   const int& rahman_idx() const;
   const int& rossthick_idx() const;
+  const int& rossthick_scaled_idx() const;
   const int& rossthin_idx() const;
   const int& roujean_idx() const;
   const int& rtkhotspot_idx() const;

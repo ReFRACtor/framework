@@ -5,7 +5,7 @@ use iso_c_binding
 use brdf_lin_sup_masters_m
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -113,7 +113,7 @@ use iso_c_binding
 use brdf_sup_masters_m
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -203,7 +203,7 @@ use lidort_pars_m
 use lidort_pars_m
 use lidort_aux_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -334,7 +334,7 @@ use lidort_masters_m
 use lidort_pars_m
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -396,7 +396,7 @@ use lidort_pars_m
 use lidort_pars_m
 use lidort_aux_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -539,7 +539,7 @@ use lidort_lcs_masters_m
 use lidort_pars_m
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -627,7 +627,7 @@ use lidort_lps_masters_m
 use lidort_pars_m
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -714,7 +714,7 @@ use iso_c_binding
 use lidort_brdf_sup_accessories_m
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 

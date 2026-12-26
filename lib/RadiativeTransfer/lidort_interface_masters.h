@@ -9,7 +9,7 @@
 #include "spurr_interface_masters.h"
 
 
-/* This file was auto-generated */
+/* Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/lidort_masters.h: do not edit */
 
 namespace FullPhysics {
 

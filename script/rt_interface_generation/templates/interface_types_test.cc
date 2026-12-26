@@ -9,7 +9,7 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-/* This file was auto-generated */
+/* Written by {{ generated_by }}: do not edit */
 
 BOOST_FIXTURE_TEST_SUITE({{ suite_name }}, GlobalFixture)
 

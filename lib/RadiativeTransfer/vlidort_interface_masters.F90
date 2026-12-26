@@ -5,7 +5,7 @@ use iso_c_binding
 use vbrdf_linsup_masters_m
 use vlidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -113,7 +113,7 @@ use iso_c_binding
 use vbrdf_sup_masters_m
 use vlidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -201,7 +201,7 @@ use iso_c_binding
 use vlidort_inputs_m
 use vlidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -321,7 +321,7 @@ use iso_c_binding
 use vlidort_masters_m
 use vlidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -383,7 +383,7 @@ use iso_c_binding
 use vlidort_l_inputs_m
 use vlidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -515,7 +515,7 @@ use iso_c_binding
 use vlidort_lcs_masters_m
 use vlidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -608,7 +608,7 @@ use iso_c_binding
 use vlidort_lps_masters_m
 use vlidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -701,7 +701,7 @@ use iso_c_binding
 use vlidort_vbrdf_sup_accessories_m
 use vlidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters.f90: do not edit
 
 implicit none
 

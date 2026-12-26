@@ -29,6 +29,9 @@ from the plan's table when the bindings change.
   `FindOSS.cmake` now needs only `liboss` and `oss_ir_module.mod` (under `OSS_DIR`). `OSS_DATA_DIR` names the
   directory of the OSS data files the tests read (`refractor_test_data/OSP/OSS_FM`). `env/oss` and
   `make -C env configure VARIANT=oss` give a build with them.
+* The LIDORT, VLIDORT, 2stream and first order interface files (`lib/RadiativeTransfer/*_interface*`) are written by
+  `script/rt_interface_generation`, which was a repository of its own. Don't edit them: change the templates and run
+  `script/check_rt_interface.sh --write` (or `ninja rt_interface`). A build doesn't need the generator.
 
 ## API changes
 
@@ -234,6 +237,8 @@ from the plan's table when the bindings change.
   is now a defined value, which the classes that check for one report as before (an exception, "NONE",
   "UNKNOWN", or `DETECT` for `LRadDriver`), where it used to be undefined behavior. `HdfFile` with an unknown mode
   says "Unknown HdfFile mode N" (it said "This shouldn't happen").
+* `Lidort_Pars` and `VLidort_Pars` have `rossthick_scaled_idx` and `lisparse_scaled_idx`, and the VLIDORT masters have
+  `print_parent` in Python, as the LIDORT ones.
 
 ### Removed
 

@@ -282,6 +282,10 @@ class VariableWrapper(Variable):
         self.routine_obj = kwargs.get("routine_obj", None)
         self.class_attribute = kwargs.get("class_attribute", False)
         self.constructor_arg = kwargs.get("constructor_arg", False)
+        # A constructor argument that can be changed later
+        self.has_setter = kwargs.get("has_setter", False)
+        # Written in SWIG as a function or as an attribute that can be set, in place of a read only attribute
+        self.swig_accessor = kwargs.get("swig_accessor", "attribute")
 
         self.accessor_return_const = kwargs.get("accessor_return_const", True)
         self.accessor_method_const = kwargs.get("accessor_method_const", True)
@@ -478,6 +482,10 @@ class VariableWrapper(Variable):
                    const = " const" if method_const else "")
 
     def i_get_accessor_sig(self, accessor_name=None, return_ref=True, return_const=None, abstract=False, **kwargs):
+        if self.swig_accessor == "function":
+            return self.c_get_accessor_sig(accessor_name)
+        if self.swig_accessor == "attribute_with_set":
+            return "%python_attribute_with_set({}, {})".format(self.accessor_name, self.c_accessor_return_decl()[1])
 
         if accessor_name is not None:
             sig_accessor_name = accessor_name
@@ -1250,13 +1258,20 @@ class LogicalIntWrapper(LogicalWrapper):
 
     def c_set_accessor_code(self, accessor_name=None):
         if self.is_array():
-            set_code = [ 
+            # A one dimensional array may be shorter than the Fortran one, only its elements are set then
+            one_dim = self.num_dim() == 1
+            set_code = [
                 "blitz::Array<int,{num_dim}> as_int({var_name}.shape());". \
-                    format(var_name=self.c_store_var_name, 
+                    format(var_name=self.c_arg_var_name if one_dim else self.c_store_var_name,
                            num_dim=self.num_dim()),
                 "as_int = blitz::where({set_var_name} == true, FORTRAN_TRUE_INT, 0);".\
-                    format(set_var_name=self.c_arg_var_name),
-                "{var_name} = as_int;".format(var_name=self.c_store_var_name) ]
+                    format(set_var_name=self.c_arg_var_name) ]
+            if one_dim:
+                set_code += [
+                    "blitz::Range rdata(0,as_int.rows()-1);",
+                    "{var_name}(rdata) = as_int;".format(var_name=self.c_store_var_name) ]
+            else:
+                set_code.append("{var_name} = as_int;".format(var_name=self.c_store_var_name))
         else:
             arg_decls = self.c_arg_var_decls()
             store_decls = self.c_store_var_decls()

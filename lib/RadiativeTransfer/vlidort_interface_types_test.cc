@@ -8,7 +8,7 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-/* This file was auto-generated */
+/* Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_types_test.cc: do not edit */
 
 BOOST_FIXTURE_TEST_SUITE(vlidort_interface_types, GlobalFixture)
 
@@ -37,6 +37,7 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.lambertian_idx(), LAMBERTIAN);
   BOOST_CHECK_EQUAL(tst_obj.lidense_idx(), LIDENSE);
   BOOST_CHECK_EQUAL(tst_obj.lisparse_idx(), LISPARSE);
+  BOOST_CHECK_EQUAL(tst_obj.lisparse_scaled_idx(), 21);
   BOOST_CHECK_EQUAL(tst_obj.max_allstrms(), tst_obj.max_user_streams() + tst_obj.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.max_allstrms_p1(), tst_obj.max_allstrms() + tst_obj.maxbeams());
   BOOST_CHECK_EQUAL(tst_obj.max_atmoswfs(), VLIDORT_MAXATMOSWFS);
@@ -66,9 +67,7 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.max_ustrmstks(), tst_obj.max_user_streams() * tst_obj.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.maxbandtotal(), 9*tst_obj.maxstrmstks() - 2);
   BOOST_CHECK_EQUAL(tst_obj.maxbeams(), tst_obj.max_szangles());
-  // LISPARSE_SCALED_IDX, the last of the scaled RTLS kernels added to
-  // *_pars.f90.in (not in the generated interface, so compare the value)
-  BOOST_CHECK_EQUAL(tst_obj.maxbrdf_idx(), 21);
+  BOOST_CHECK_EQUAL(tst_obj.maxbrdf_idx(), tst_obj.lisparse_scaled_idx());
   BOOST_CHECK_EQUAL(tst_obj.maxevalues(), tst_obj.maxstrmstks());
   BOOST_CHECK_EQUAL(tst_obj.maxfinelayers(), 4);
   BOOST_CHECK_EQUAL(tst_obj.maxfourier(), 2*tst_obj.maxstreams() - 1);
@@ -108,6 +107,7 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.quarter(), 0.25e0);
   BOOST_CHECK_EQUAL(tst_obj.rahman_idx(), RAHMAN);
   BOOST_CHECK_EQUAL(tst_obj.rossthick_idx(), ROSSTHICK);
+  BOOST_CHECK_EQUAL(tst_obj.rossthick_scaled_idx(), 20);
   BOOST_CHECK_EQUAL(tst_obj.rossthin_idx(), ROSSTHIN);
   BOOST_CHECK_EQUAL(tst_obj.roujean_idx(), ROUJEAN);
   BOOST_CHECK_EQUAL(tst_obj.rtkhotspot_idx(), RTKHOTSPOT);
@@ -2108,4 +2108,3 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_inputs)
 
 
 BOOST_AUTO_TEST_SUITE_END()
-       

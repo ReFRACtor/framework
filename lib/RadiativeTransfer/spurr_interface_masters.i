@@ -1,4 +1,4 @@
-// This file was auto-generated
+// Written by script/rt_interface_generation/create_spurr_ms_abstract_interface.py from templates/interface_masters_abstract.i: do not edit
 
 %include "fp_common.i"
 

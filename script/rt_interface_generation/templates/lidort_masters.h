@@ -6,11 +6,10 @@
     if( lidort_out().status().ts_status_inputcheck() != lid_pars.lidort_success() ||
         lidort_out().status().ts_status_calculation() != lid_pars.lidort_success() ) {
        std::stringstream err_msg;
-       err_msg << "LIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl;
-       // Output the full details of the error message to stderr since the exception
-       // class may truncate the message
-       std::cerr << err_msg.str();
-       std::cerr << lidort_out().status();
+       err_msg << "LIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl
+               // The reason (the check messages and actions, or the
+               // calculation's message and trace) goes into the exception
+               << lidort_out().status();
        throw Exception(err_msg.str());
     }
 {%- endif %}

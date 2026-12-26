@@ -5,7 +5,7 @@ use iso_c_binding
 use {{ mod_name }}
 {%- endfor %}
 
-! This module was auto-generated 
+! Written by {{ generated_by }}: do not edit
 
 implicit none
 

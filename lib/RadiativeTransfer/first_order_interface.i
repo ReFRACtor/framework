@@ -1,4 +1,4 @@
-// This file was auto-generated
+// Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters_flat.i: do not edit
 
 %include "fp_common.i"
 
@@ -8,7 +8,7 @@
 
 
 
-// Not fp_shared_ptr, because this doesn't come from GenericObject
+// Not fp_shared_ptr: the classes are declared here without their GenericObject base
 %shared_ptr(FullPhysics::Fo_Dtwpgeometry_Master);
 %shared_ptr(FullPhysics::Fo_Sswpgeometry_Master);
 %shared_ptr(FullPhysics::Fo_Scalarss_Rtcalcs_I);

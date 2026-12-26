@@ -9,22 +9,15 @@
 #include "fp_exception.h"
 {{ includes(addl_includes) }}
 
-/* This file was auto-generated */
+/* Written by {{ generated_by }}: do not edit */
 
 namespace FullPhysics {
 
 {% for master in master_classes -%}
 
-class {{ master.abstract_name }} : public virtual Printable<{{ master.abstract_name }}> {
+class {{ master.abstract_name }} : public Printable<{{ master.abstract_name }}> {
 
 public:
-
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
 
   {% for attr in master.abstract_attributes -%}
   {% if not attr.accessor_return_const and not attr.accessor_method_const -%}

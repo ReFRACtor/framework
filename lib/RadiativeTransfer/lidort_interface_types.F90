@@ -3,7 +3,7 @@ module lidort_interface_types
 use iso_c_binding
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_types.f90: do not edit
 
 implicit none
 
@@ -39,6 +39,7 @@ type, bind(c) :: lidort_pars_m_c
   character(kind=c_char) :: lidort_version_number(5)
   integer(c_int) :: lidort_warning
   integer(c_int) :: lisparse_idx
+  integer(c_int) :: lisparse_scaled_idx
   integer(c_int) :: max_allstrms
   integer(c_int) :: max_allstrms_p1
   integer(c_int) :: max_atmoswfs
@@ -91,6 +92,7 @@ type, bind(c) :: lidort_pars_m_c
   real(c_double) :: quarter
   integer(c_int) :: rahman_idx
   integer(c_int) :: rossthick_idx
+  integer(c_int) :: rossthick_scaled_idx
   integer(c_int) :: rossthin_idx
   integer(c_int) :: roujean_idx
   integer(c_int) :: rtkhotspot_idx
@@ -1641,6 +1643,7 @@ subroutine set_lidort_pars(pars_struct) bind(C)
   end do
   pars_struct%lidort_warning = LIDORT_WARNING
   pars_struct%lisparse_idx = LISPARSE_IDX
+  pars_struct%lisparse_scaled_idx = LISPARSE_SCALED_IDX
   pars_struct%max_allstrms = MAX_ALLSTRMS
   pars_struct%max_allstrms_p1 = MAX_ALLSTRMS_P1
   pars_struct%max_atmoswfs = MAX_ATMOSWFS
@@ -1693,6 +1696,7 @@ subroutine set_lidort_pars(pars_struct) bind(C)
   pars_struct%quarter = QUARTER
   pars_struct%rahman_idx = RAHMAN_IDX
   pars_struct%rossthick_idx = ROSSTHICK_IDX
+  pars_struct%rossthick_scaled_idx = ROSSTHICK_SCALED_IDX
   pars_struct%rossthin_idx = ROSSTHIN_IDX
   pars_struct%roujean_idx = ROUJEAN_IDX
   pars_struct%rtkhotspot_idx = RTKHOTSPOT_IDX

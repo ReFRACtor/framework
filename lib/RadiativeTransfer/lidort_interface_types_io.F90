@@ -3,7 +3,7 @@ module lidort_interface_types_io
 use iso_c_binding
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_types_io.f90: do not edit
 
 implicit none
 

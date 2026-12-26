@@ -1,5 +1,6 @@
 #include "{{ interface_h_filename }}"
 #include "fp_serialize_support.h"
+#include "fortran_record_image.h"
 #include <fstream>
 #include <boost/filesystem.hpp>
 
@@ -12,7 +13,10 @@ namespace FullPhysics {
 class TemporaryFile{
 public:
   TemporaryFile() {
-    file_name = boost::filesystem::unique_path();
+    // Not the current directory, which may not be writable: the Fortran
+    // open ends the process when it fails
+    file_name = boost::filesystem::temp_directory_path() /
+      boost::filesystem::unique_path();
   }
   ~TemporaryFile() {
     boost::filesystem::remove(file_name);
@@ -21,7 +25,6 @@ public:
 };
 }
 
-#ifdef FP_HAVE_BOOST_SERIALIZATION
 {% for master in master_classes %}
 ////////
 // Serialization functions of {{ master.class_name }}
@@ -52,6 +55,7 @@ void {{ master.class_name }}::load(Archive & ar, const unsigned int UNUSED(versi
   TemporaryFile tf;
   std::string data;
   ar & FP_NVP(data);
+  check_fortran_record_image(*this, data, "{{ master.class_name }}", "{{ rt_name }}");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
   of.write(data.c_str(), data.size());
   of.close();
@@ -62,5 +66,3 @@ void {{ master.class_name }}::load(Archive & ar, const unsigned int UNUSED(versi
 {%- for master in master_classes %}
 FP_IMPLEMENT({{ master.class_name }});
 {%- endfor %}
-
-#endif

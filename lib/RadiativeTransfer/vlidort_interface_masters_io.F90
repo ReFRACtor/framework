@@ -18,7 +18,7 @@ use vbrdf_linsup_kernels_m
 use vbrdf_sup_routines_m
 use vbrdf_linsup_routines_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -191,7 +191,7 @@ use vbrdf_sup_aux_m
 use vbrdf_sup_kernels_m
 use vbrdf_sup_routines_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -332,7 +332,7 @@ use vlidort_pars_m
 use vlidort_sup_inout_def_m
 use vlidort_sup_inout_def_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -476,7 +476,7 @@ use vlidort_pack_m
 use vlidort_writemodules_m
 use vlidort_vfo_interface_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -619,7 +619,7 @@ use vlidort_linsup_inout_def_m
 use vlidort_pars_m
 use vlidort_linsup_inout_def_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -806,7 +806,7 @@ use vlidort_lc_pack_m
 use vlidort_lc_miscsetups_m
 use vlidort_lcs_converge_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -1025,7 +1025,7 @@ use vlidort_lp_pack_m
 use vlidort_lp_miscsetups_m
 use vlidort_lps_converge_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -1230,7 +1230,7 @@ use vlidort_outputs_def_m
 use vbrdf_sup_aux_m
 use vlidort_outputs_def_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -1387,4 +1387,3 @@ end subroutine vlidort_vbrdf_sup_accessories_m_write
 
  
 end module VLIDORT_VBRDF_SUP_ACCESSORIES_M_IO
-

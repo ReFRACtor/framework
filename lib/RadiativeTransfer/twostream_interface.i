@@ -1,4 +1,4 @@
-// This file was auto-generated
+// Written by script/rt_interface_generation/create_2stream_interface.py from templates/interface_masters_flat.i: do not edit
 
 %include "fp_common.i"
 
@@ -7,23 +7,21 @@
 %}
 
 
-  // MANUAL CHANGE
-%base_import(generic_object)
-  // MANUAL CHANGE
 
-%fp_shared_ptr(FullPhysics::Twostream_Lps_Master);
+%base_import(generic_object)
+
 %fp_shared_ptr(FullPhysics::Twostream_Ls_Brdf_Supplement);
+%fp_shared_ptr(FullPhysics::Twostream_Lps_Master);
 
 namespace FullPhysics {
 
 
 
-  // MANUAL CHANGE
 class Twostream_Ls_Brdf_Supplement : public GenericObject {
-  // MANUAL CHANGE
 
 public:
   Twostream_Ls_Brdf_Supplement(const int& maxbeams_in, const int& max_user_streams_in, const int& max_user_obsgeoms_in, const int& maxstreams_brdf_in, const int& max_brdf_kernels_in, const int& max_brdf_parameters_in, const int& max_surfacewfs_in, const int& nbeams_in, const int& n_user_streams_in, const int& nstreams_brdf_in);
+  virtual ~Twostream_Ls_Brdf_Supplement();
   std::string print_to_string() const;
   std::string print_parent() const;
 
@@ -68,21 +66,13 @@ public:
   %python_attribute(ls_emissivity, blitz::Array<double, 1>&)
   %python_attribute(status_brdfsup, int&)
   
-  // MANUAL CHANGE
-  //%python_attribute(message, std::string&)
-  //%python_attribute(action, std::string&)
-  // MANUAL CHANGE
-  
   void run();
-  // MANUAL CHANGE
+
   %pickle_serialization();
-  // MANUAL CHANGE
 };
 
 
-  // MANUAL CHANGE
 class Twostream_Lps_Master : public GenericObject {
-  // MANUAL CHANGE
 
 public:
   Twostream_Lps_Master(const int& maxlayers_in, const int& maxtotal_in, const int& maxmessages_in, const int& maxbeams_in, const int& max_geometries_in, const int& max_user_streams_in, const int& max_user_relazms_in, const int& max_user_obsgeoms_in, const int& max_atmoswfs_in, const int& max_surfacewfs_in, const int& max_sleavewfs_in, const int& nlayers_in, const int& ntotal_in, const int& n_user_streams_in, const int& n_user_relazms_in, const int& nbeams_in, const double& earth_radius_in, const int& n_geometries_in);
@@ -185,8 +175,6 @@ public:
   %python_attribute(profjacfluxes_boa, blitz::Array<double, 4>&)
   %python_attribute(surfjacfluxes_boa, blitz::Array<double, 3>&)
   %python_attribute(status_inputcheck, int&)
-
-  // MANUAL CHANGE
   const int& c_nmessages() const;
   std::vector< std::string > c_messages() const;
   std::vector< std::string > c_actions() const;
@@ -194,12 +182,10 @@ public:
   std::string e_message() const;
   std::string e_trace_1() const;
   std::string e_trace_2() const;
-  // MANUAL CHANGE
-
+  
   void run();
-  // MANUAL CHANGE
+
   %pickle_serialization();
-  // MANUAL CHANGE
 };
 
 }

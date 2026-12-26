@@ -1,4 +1,4 @@
-/* This file was auto-generated */
+/* Written by script/rt_interface_generation/create_spurr_ms_abstract_interface.py from templates/interface_types_abstract.i: do not edit */
 
 %include "fp_common.i"
 
@@ -85,6 +85,7 @@ public:
   virtual const int& lambertian_idx() const = 0;
   virtual const int& lidense_idx() const = 0;
   virtual const int& lisparse_idx() const = 0;
+  virtual const int& lisparse_scaled_idx() const = 0;
   virtual const int& max_allstrms() const = 0;
   virtual const int& max_allstrms_p1() const = 0;
   virtual const int& max_atmoswfs() const = 0;
@@ -137,6 +138,7 @@ public:
   virtual const double& quarter() const = 0;
   virtual const int& rahman_idx() const = 0;
   virtual const int& rossthick_idx() const = 0;
+  virtual const int& rossthick_scaled_idx() const = 0;
   virtual const int& rossthin_idx() const = 0;
   virtual const int& roujean_idx() const = 0;
   virtual const int& rtkhotspot_idx() const = 0;

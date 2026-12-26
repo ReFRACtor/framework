@@ -18,7 +18,7 @@ use brdf_lin_sup_kernels_m
 use brdf_sup_routines_m
 use brdf_lin_sup_routines_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -191,7 +191,7 @@ use brdf_sup_aux_m
 use brdf_sup_kernels_m
 use brdf_sup_routines_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -342,7 +342,7 @@ use lidort_sup_inout_def_m
 use lidort_pars_m
 use lidort_aux_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -484,7 +484,7 @@ use lidort_writemodules_m
 use lidort_sfo_interface_m
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -637,7 +637,7 @@ use lidort_lin_sup_inout_def_m
 use lidort_pars_m
 use lidort_aux_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -818,7 +818,7 @@ use lidort_l_writemodules_m
 use lidort_sfo_lcs_interface_m
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -1031,7 +1031,7 @@ use lidort_l_writemodules_m
 use lidort_sfo_lps_interface_m
 use lidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -1236,7 +1236,7 @@ use lidort_pars_m
 use lidort_io_defs_m
 use lidort_sup_inout_def_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters_io.f90: do not edit
 
 implicit none
 
@@ -1393,4 +1393,3 @@ end subroutine lidort_brdf_sup_accessories_m_write
 
  
 end module LIDORT_BRDF_SUP_ACCESSORIES_M_IO
-

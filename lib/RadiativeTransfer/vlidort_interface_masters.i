@@ -1,4 +1,4 @@
-// This file was auto-generated
+// Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_masters_concrete.i: do not edit
 
 %include "fp_common.i"
 
@@ -10,14 +10,15 @@
 
 %import "vlidort_interface_types.i"
 
-%fp_shared_ptr(FullPhysics::VBrdf_Linsup_Masters);
-%fp_shared_ptr(FullPhysics::VBrdf_Sup_Masters);
-%fp_shared_ptr(FullPhysics::VLidort_Inputs);
-%fp_shared_ptr(FullPhysics::VLidort_Masters);
-%fp_shared_ptr(FullPhysics::VLidort_L_Inputs);
-%fp_shared_ptr(FullPhysics::VLidort_Lcs_Masters);
-%fp_shared_ptr(FullPhysics::VLidort_Lps_Masters);
-%fp_shared_ptr(FullPhysics::VLidort_Vbrdf_Sup_Accessories);
+// Not fp_shared_ptr: the classes are declared here without their GenericObject base
+%shared_ptr(FullPhysics::VBrdf_Linsup_Masters);
+%shared_ptr(FullPhysics::VBrdf_Sup_Masters);
+%shared_ptr(FullPhysics::VLidort_Inputs);
+%shared_ptr(FullPhysics::VLidort_Masters);
+%shared_ptr(FullPhysics::VLidort_L_Inputs);
+%shared_ptr(FullPhysics::VLidort_Lcs_Masters);
+%shared_ptr(FullPhysics::VLidort_Lps_Masters);
+%shared_ptr(FullPhysics::VLidort_Vbrdf_Sup_Accessories);
 
 namespace FullPhysics {
 
@@ -29,6 +30,7 @@ public:
   VBrdf_Linsup_Masters();
   virtual ~VBrdf_Linsup_Masters();
   std::string print_to_string() const;
+  std::string print_parent() const;
 
   %python_attribute(vbrdf_sup_in, VBrdf_Sup_Inputs&)
   %python_attribute(vbrdf_linsup_in, VBrdf_Linsup_Inputs&)
@@ -48,6 +50,7 @@ public:
   VBrdf_Sup_Masters();
   virtual ~VBrdf_Sup_Masters();
   std::string print_to_string() const;
+  std::string print_parent() const;
 
   %python_attribute(vbrdf_sup_in, VBrdf_Sup_Inputs&)
   %python_attribute(vbrdf_sup_inputstatus, VBrdf_Input_Exception_Handling&)
@@ -65,6 +68,7 @@ public:
   VLidort_Inputs();
   virtual ~VLidort_Inputs();
   std::string print_to_string() const;
+  std::string print_parent() const;
 
   %python_attribute(vlidort_sup, VLidort_Sup_Inout&)
   %python_attribute(vlidort_fixin, VLidort_Fixed_Inputs&)
@@ -85,6 +89,7 @@ public:
   VLidort_Masters();
   virtual ~VLidort_Masters();
   std::string print_to_string() const;
+  std::string print_parent() const;
 
   %python_attribute(vlidort_fixin, VLidort_Fixed_Inputs&)
   %python_attribute(vlidort_modin, VLidort_Modified_Inputs&)
@@ -101,6 +106,7 @@ public:
   VLidort_L_Inputs();
   virtual ~VLidort_L_Inputs();
   std::string print_to_string() const;
+  std::string print_parent() const;
 
   %python_attribute(vlidort_linsup, VLidort_Linsup_Inout&)
   %python_attribute(vlidort_fixin, VLidort_Fixed_Inputs&)
@@ -123,6 +129,7 @@ public:
   VLidort_Lcs_Masters();
   virtual ~VLidort_Lcs_Masters();
   std::string print_to_string() const;
+  std::string print_parent() const;
 
   %python_attribute(vlidort_fixin, VLidort_Fixed_Inputs&)
   %python_attribute(vlidort_modin, VLidort_Modified_Inputs&)
@@ -143,6 +150,7 @@ public:
   VLidort_Lps_Masters();
   virtual ~VLidort_Lps_Masters();
   std::string print_to_string() const;
+  std::string print_parent() const;
 
   %python_attribute(vlidort_fixin, VLidort_Fixed_Inputs&)
   %python_attribute(vlidort_modin, VLidort_Modified_Inputs&)
@@ -163,6 +171,7 @@ public:
   VLidort_Vbrdf_Sup_Accessories(boost::shared_ptr<VLidort_Fixed_Inputs>& vlidort_fixin_in, boost::shared_ptr<VLidort_Modified_Inputs>& vlidort_modin_in, boost::shared_ptr<VBrdf_Sup_Inputs>& vbrdf_sup_in_in);
   virtual ~VLidort_Vbrdf_Sup_Accessories();
   std::string print_to_string() const;
+  std::string print_parent() const;
 
   %python_attribute(vbrdf_sup_out, VBrdf_Sup_Outputs&)
   %python_attribute(vlidort_fixin, VLidort_Fixed_Inputs&)

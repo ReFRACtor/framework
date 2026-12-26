@@ -124,3 +124,10 @@ set(FP_SOURCE_FILES ${FP_SOURCE_FILES} PARENT_SCOPE)
 set(FP_TEST_FILES ${FP_TEST_FILES} PARENT_SCOPE)
 set(SWIG_INTERFACE_FILES ${SWIG_INTERFACE_FILES} PARENT_SCOPE)
 
+# The *_interface* files here are written by script/rt_interface_generation and
+# committed. This writes them again in the source tree, after a change of the
+# generator or of the RT sources. Not part of the build: it needs fparser and
+# jinja2 (env/linux has them).
+add_custom_target(rt_interface
+    COMMAND ${PROJECT_SOURCE_DIR}/script/check_rt_interface.sh --write ${PROJECT_SOURCE_DIR}
+    VERBATIM USES_TERMINAL)

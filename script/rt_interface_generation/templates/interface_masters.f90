@@ -9,7 +9,7 @@ use {{ mod_name }}
 {%- for use_name in master.use_modules %}
 use {{ use_name }}{% endfor %}
 
-! This module was auto-generated 
+! Written by {{ generated_by }}: do not edit
 
 implicit none
 

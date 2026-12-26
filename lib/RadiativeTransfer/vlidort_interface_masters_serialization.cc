@@ -322,4 +322,3 @@ FP_IMPLEMENT(VLidort_L_Inputs);
 FP_IMPLEMENT(VLidort_Lcs_Masters);
 FP_IMPLEMENT(VLidort_Lps_Masters);
 FP_IMPLEMENT(VLidort_Vbrdf_Sup_Accessories);
-

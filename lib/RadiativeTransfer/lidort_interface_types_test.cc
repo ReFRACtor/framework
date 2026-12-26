@@ -8,7 +8,7 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-/* This file was auto-generated */
+/* Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_types_test.cc: do not edit */
 
 BOOST_FIXTURE_TEST_SUITE(lidort_interface_types, GlobalFixture)
 
@@ -47,6 +47,7 @@ BOOST_AUTO_TEST_CASE(lidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.lidort_version_number(), "3.8.3");
   BOOST_CHECK_EQUAL(tst_obj.lidort_warning(), 3);
   BOOST_CHECK_EQUAL(tst_obj.lisparse_idx(), LISPARSE);
+  BOOST_CHECK_EQUAL(tst_obj.lisparse_scaled_idx(), 21);
   BOOST_CHECK_EQUAL(tst_obj.max_allstrms(), tst_obj.max_user_streams() + tst_obj.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.max_allstrms_p1(), tst_obj.max_allstrms() + tst_obj.maxbeams()*tst_obj.maxlayers());
   BOOST_CHECK_EQUAL(tst_obj.max_atmoswfs(), LIDORT_MAXATMOSWFS);
@@ -71,9 +72,7 @@ BOOST_AUTO_TEST_CASE(lidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.max_user_streams(), LIDORT_MAX_USER_STREAMS);
   BOOST_CHECK_EQUAL(tst_obj.maxbandtotal(), 9*tst_obj.maxstreams() - 2);
   BOOST_CHECK_EQUAL(tst_obj.maxbeams(), LIDORT_MAXBEAMS);
-  // LISPARSE_SCALED_IDX, the last of the scaled RTLS kernels added to
-  // *_pars.f90.in (not in the generated interface, so compare the value)
-  BOOST_CHECK_EQUAL(tst_obj.maxbrdf_idx(), 21);
+  BOOST_CHECK_EQUAL(tst_obj.maxbrdf_idx(), tst_obj.lisparse_scaled_idx());
   BOOST_CHECK_EQUAL(tst_obj.maxfinelayers(), 4);
   BOOST_CHECK_EQUAL(tst_obj.maxfourier(), 2*tst_obj.maxstreams() - 1);
   BOOST_CHECK_EQUAL(tst_obj.maxlayers(), LIDORT_MAXLAYER);
@@ -101,6 +100,7 @@ BOOST_AUTO_TEST_CASE(lidort_pars)
   BOOST_CHECK_CLOSE(tst_obj.quarter(), 0.25, 1e-10);
   BOOST_CHECK_EQUAL(tst_obj.rahman_idx(), RAHMAN);
   BOOST_CHECK_EQUAL(tst_obj.rossthick_idx(), ROSSTHICK);
+  BOOST_CHECK_EQUAL(tst_obj.rossthick_scaled_idx(), 20);
   BOOST_CHECK_EQUAL(tst_obj.rossthin_idx(), ROSSTHIN);
   BOOST_CHECK_EQUAL(tst_obj.roujean_idx(), ROUJEAN);
   BOOST_CHECK_EQUAL(tst_obj.rtkhotspot_idx(), RTKHOTSPOT);
@@ -1920,4 +1920,3 @@ BOOST_AUTO_TEST_CASE(lidort_modified_inputs)
 
 
 BOOST_AUTO_TEST_SUITE_END()
-       

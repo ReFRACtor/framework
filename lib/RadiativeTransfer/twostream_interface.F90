@@ -6,7 +6,7 @@ use twostream_ls_brdf_supplement_m
 use twostream_brdf_supplement_m
 use twostream_ls_brdfkernels_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_2stream_interface.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -212,7 +212,7 @@ use twostream_ls_jacobians_m
 use twostream_thermalsup_plus_m
 use twostream_lssl_jacobians_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_2stream_interface.py from templates/interface_masters.f90: do not edit
 
 implicit none
 

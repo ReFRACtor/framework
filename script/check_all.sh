@@ -35,6 +35,8 @@
 # Then once, in the environment of the first NAME (left out with
 # --no-style; --style-only runs only these, with no build):
 #   format    not yet: no .clang-format (F1 step 4) or ruff format (F7)
+#   rt-files  the RT interface files are the output of
+#             script/rt_interface_generation (script/check_rt_interface.sh)
 #   heritage  active code uses nothing of lib/Heritage or the Python heritage
 #             subpackage (script/check_heritage_includes.py)
 #   ruff      ruff check of every tracked python file outside thirdparty/,
@@ -287,6 +289,15 @@ if [ "$style" = yes ] && [ -n "$first" ]; then
   else
     echo "$res"
     add_summary "$name" heritage "$(($(date +%s) - t0))" "FAILED: active code uses heritage code (script/check_heritage_includes.py)"
+    status=1
+  fi
+  t0=$(date +%s)
+  log=$area/build-$name/check_all_rt_interface.log
+  if env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
+    pixi run --manifest-path "$area/pixi-env-$name" "$srcdir/script/check_rt_interface.sh" "$srcdir" > "$log" 2>&1; then
+    add_summary "$name" rt-files "$(($(date +%s) - t0))" "$(tail -n 1 "$log")"
+  else
+    add_summary "$name" rt-files "$(($(date +%s) - t0))" "$(tail -n 1 "$log") (see $log)"
     status=1
   fi
   # Every tracked python file outside thirdparty/, and the programs without

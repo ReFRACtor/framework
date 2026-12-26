@@ -10,7 +10,7 @@
 #include "fp_exception.h"
 {{ includes(addl_includes) }}
 
-/* This file was auto-generated */
+/* Written by {{ generated_by }}: do not edit */
 
 namespace FullPhysics {
 

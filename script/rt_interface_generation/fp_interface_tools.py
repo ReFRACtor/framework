@@ -1,5 +1,7 @@
+import os
 import re
 import string
+import sys
 from string import Formatter
 
 from collections.abc import Iterable
@@ -62,6 +64,14 @@ def one_or_more_lines(lines, postfix=""):
         lines = [ lines ]
     return (postfix+"\n").join(lines)
 
+def render(filename, template, **kwargs):
+    """Write a file from a template. The file says which script and template it comes from."""
+    generated_by = "script/rt_interface_generation/%s from templates/%s" % (os.path.basename(sys.argv[0]), template.name)
+    text = template.render(generated_by=generated_by, **kwargs)
+    print("Writing to file: %s" % filename)
+    with open(filename, 'w') as o_stream:
+        o_stream.write(text.rstrip() + "\n")
+
 TMPL_ENV = Environment(loader=FileSystemLoader(os.path.join(os.path.dirname(__file__), 'templates')))
 TMPL_ENV.filters['c_arg_decl_list'] = c_arg_decl_list
 TMPL_ENV.filters['c_decl_lines'] = c_decl_lines
@@ -72,10 +82,8 @@ TMPL_ENV.filters['one_or_more_lines'] = one_or_more_lines
 def write_fortran_master_modules(filename, master_classes, template_fn="interface_masters.f90", addl_modules=[]):
     template = TMPL_ENV.get_template(template_fn)
 
-    print("Writing to file: %s" % filename)
-    with open(filename, 'w') as o_stream:
-        o_stream.write(template.render(master_classes=master_classes,
-                                       addl_used_modules=addl_modules))
+    render(filename, template, master_classes=master_classes,
+                                       addl_used_modules=addl_modules)
 
 
 def write_cpp_master_classes(h_filename, i_filename, master_classes, 
@@ -83,7 +91,8 @@ def write_cpp_master_classes(h_filename, i_filename, master_classes,
                              h_template_fn="interface_masters_flat.h", 
                              i_template_fn="interface_masters_flat.i",
                              no_abstract_base=[],
-                             addl_includes=[], addl_swig=[]):
+                             addl_includes=[], addl_swig=[],
+                             generic_object=False, swig_ignore=()):
 
     h_template = TMPL_ENV.get_template(h_template_fn)
     i_template = TMPL_ENV.get_template(i_template_fn)
@@ -94,34 +103,31 @@ def write_cpp_master_classes(h_filename, i_filename, master_classes,
         full_types_filename = None
 
     for fn, tmpl in zip((h_filename, i_filename), (h_template, i_template)):
-        print("Writing to file: %s" % fn)
-        with open(fn, 'w') as o_stream:
-            o_stream.write(tmpl.render(master_classes=master_classes,
+        render(fn, tmpl, master_classes=master_classes,
                                        addl_includes=addl_includes,
                                        addl_swig=addl_swig,
                                        no_abstract_base=no_abstract_base,
                                        file_name=os.path.splitext(os.path.basename(fn))[0],
                                        types_filename=full_types_filename,
-                                       has_read_write=has_read_write))
+                                       generic_object=generic_object,
+                                       swig_ignore=swig_ignore,
+                                       has_read_write=has_read_write)
 
-def write_serialization_master_functions(ser_filename, h_filename, master_classes, template_fn="interface_masters_serialization.cc"):
+def write_serialization_master_functions(ser_filename, h_filename, master_classes, rt_name, template_fn="interface_masters_serialization.cc"):
     template = TMPL_ENV.get_template(template_fn)
 
-    print("Writing to file: %s" % ser_filename)
-    with open(ser_filename, 'w') as o_stream:
-        o_stream.write(template.render(master_classes=master_classes,
-                                       interface_h_filename=os.path.basename(h_filename)))  
+    render(ser_filename, template, master_classes=master_classes,
+                                       interface_h_filename=os.path.basename(h_filename),
+                                       rt_name=rt_name)  
 
 
 def write_cpp_type_tests(filename, type_classes, pars_wrapper=None, suite_name="interface_types", template_fn="interface_types_test.cc", addl_includes=[]):
     template = TMPL_ENV.get_template(template_fn)
 
-    print("Writing to file: %s" % filename)
-    with open(filename, 'w') as o_stream:
-        o_stream.write(template.render(type_classes=type_classes,
+    render(filename, template, type_classes=type_classes,
                                        pars_wrapper=pars_wrapper,
                                        suite_name=suite_name,
-                                       addl_includes=addl_includes))
+                                       addl_includes=addl_includes)
 
 def write_fortran_type_module(filename, type_classes,
                               pars_wrapper=None, module_name="interface_types", 
@@ -130,13 +136,11 @@ def write_fortran_type_module(filename, type_classes,
                               addl_modules=[]):
     template = TMPL_ENV.get_template(template_fn)
 
-    print("Writing to file: %s" % filename)
-    with open(filename, 'w') as o_stream:
-        o_stream.write(template.render(type_classes=type_classes,
+    render(filename, template, type_classes=type_classes,
                                        pars_wrapper=pars_wrapper,
                                        module_name=module_name,
                                        rt_func_name=rt_func_name,
-                                       addl_used_modules=addl_modules))
+                                       addl_used_modules=addl_modules)
 
 def write_cpp_interface_abstract(h_filename, i_filename, 
                                  type_classes, pars_wrapper=None,
@@ -150,14 +154,12 @@ def write_cpp_interface_abstract(h_filename, i_filename,
     i_template = TMPL_ENV.get_template(i_template_fn)
 
     for fn, tmpl in zip((h_filename, i_filename), (h_template, i_template)):
-        print("Writing to file: %s" % h_filename)
-        with open(fn, 'w') as o_stream:
-            o_stream.write(tmpl.render(type_classes=type_classes,
+        render(fn, tmpl, type_classes=type_classes,
                                        addl_includes=addl_includes,
                                        pars_wrapper=pars_wrapper,
                                        type_base_class_name=base_class_name,
                                        pars_var_names=pars_var_names,
-                                       file_name=os.path.splitext(os.path.basename(fn))[0]))
+                                       file_name=os.path.splitext(os.path.basename(fn))[0])
 
 def write_cpp_type_classes(h_filename, i_filename,
                            type_classes, pars_wrapper=None,
@@ -172,13 +174,11 @@ def write_cpp_type_classes(h_filename, i_filename,
     i_template = TMPL_ENV.get_template(i_template_fn)
 
     for fn, tmpl in zip((h_filename, i_filename), (h_template, i_template)):
-        print("Writing to file: %s" % fn)
-        with open(fn, 'w') as o_stream:
-            o_stream.write(tmpl.render(type_classes=type_classes,
+        render(fn, tmpl, type_classes=type_classes,
                                        addl_includes=addl_includes,
                                        addl_swig=addl_swig,
                                        pars_wrapper=pars_wrapper,
                                        rt_func_name=rt_func_name,
                                        type_base_class_name=base_class_name,
                                        no_abstract_base=no_abstract_base,
-                                       file_name=os.path.splitext(os.path.basename(fn))[0]))
+                                       file_name=os.path.splitext(os.path.basename(fn))[0])

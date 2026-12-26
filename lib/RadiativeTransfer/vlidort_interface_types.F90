@@ -3,7 +3,7 @@ module vlidort_interface_types
 use iso_c_binding
 use vlidort_pars_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_types.f90: do not edit
 
 implicit none
 
@@ -29,6 +29,7 @@ type, bind(c) :: vlidort_pars_m_c
   integer(c_int) :: lambertian_idx
   integer(c_int) :: lidense_idx
   integer(c_int) :: lisparse_idx
+  integer(c_int) :: lisparse_scaled_idx
   integer(c_int) :: max_allstrms
   integer(c_int) :: max_allstrms_p1
   integer(c_int) :: max_atmoswfs
@@ -98,6 +99,7 @@ type, bind(c) :: vlidort_pars_m_c
   real(c_double) :: quarter
   integer(c_int) :: rahman_idx
   integer(c_int) :: rossthick_idx
+  integer(c_int) :: rossthick_scaled_idx
   integer(c_int) :: rossthin_idx
   integer(c_int) :: roujean_idx
   integer(c_int) :: rtkhotspot_idx
@@ -1700,6 +1702,7 @@ subroutine set_vlidort_pars(pars_struct) bind(C)
   pars_struct%lambertian_idx = LAMBERTIAN_IDX
   pars_struct%lidense_idx = LIDENSE_IDX
   pars_struct%lisparse_idx = LISPARSE_IDX
+  pars_struct%lisparse_scaled_idx = LISPARSE_SCALED_IDX
   pars_struct%max_allstrms = MAX_ALLSTRMS
   pars_struct%max_allstrms_p1 = MAX_ALLSTRMS_P1
   pars_struct%max_atmoswfs = MAX_ATMOSWFS
@@ -1769,6 +1772,7 @@ subroutine set_vlidort_pars(pars_struct) bind(C)
   pars_struct%quarter = QUARTER
   pars_struct%rahman_idx = RAHMAN_IDX
   pars_struct%rossthick_idx = ROSSTHICK_IDX
+  pars_struct%rossthick_scaled_idx = ROSSTHICK_SCALED_IDX
   pars_struct%rossthin_idx = ROSSTHIN_IDX
   pars_struct%roujean_idx = ROUJEAN_IDX
   pars_struct%rtkhotspot_idx = RTKHOTSPOT_IDX

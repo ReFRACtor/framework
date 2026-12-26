@@ -129,7 +129,7 @@ def create_master_interfaces(output_path, masters_list, rt_func_name, master_int
     ###
     # Create serialization functions
     ser_output_filename = os.path.join(output_path, SERIALIZATION_MASTERS_FILENAME).format(interface_masters_base_name=master_interface_base_name)
-    write_serialization_master_functions(ser_output_filename, h_output_filname, masters_list)
+    write_serialization_master_functions(ser_output_filename, h_output_filname, masters_list, rt_func_name.upper())
 
     ###
     # Create F masters wrapper

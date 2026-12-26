@@ -7,7 +7,7 @@
 #include "fp_exception.h"
 
 
-/* This file was auto-generated */
+/* Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters_flat.h: do not edit */
 
 namespace FullPhysics {
 

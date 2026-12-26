@@ -9,7 +9,7 @@
 #include "fp_exception.h"
 {{ includes(addl_includes) }}
 
-/* This file was auto-generated */
+/* Written by {{ generated_by }}: do not edit */
 
 namespace FullPhysics {
 
@@ -31,7 +31,7 @@ extern "C" {
 {%- endfor %}
 }
 
-class {{ master.class_name }} : public virtual Printable<{{ master.class_name }}> {
+class {{ master.class_name }} : public Printable<{{ master.class_name }}> {
 
 public:
   {{ constructor(master.class_name, def.constructor_args, def.class_inits) }} 
@@ -45,13 +45,6 @@ public:
 
   virtual ~{{ master.class_name }}() = default;
 
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
-
   {% for attr in master.attributes -%}
   {% if not attr.accessor_return_const and not attr.accessor_method_const -%}
   {{ attr.c_get_accessor_code()|indent(2) }}
@@ -62,7 +55,7 @@ public:
   {% if attr.is_f_type("Type") -%}
   {{ attr.c_get_accessor_code(shared_ptr=True)|indent(2) }}
   {% endif -%}
-  {% if not attr.is_f_type("Character") and attr.is_input_arg() and not attr.constructor_arg -%}
+  {% if not attr.is_f_type("Character") and attr.is_input_arg() and (attr.has_setter or not attr.constructor_arg) -%}
   {{ attr.c_set_accessor_code()|indent(2) }}
   {% endif %}
 

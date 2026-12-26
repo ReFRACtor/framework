@@ -214,6 +214,9 @@
 1	python/test/hdf_file_test.py: SIM115 Use a context manager for opening files
 1	python/test/heritage_configuration_interface_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
 2	python/test/heritage_configuration_interface_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/test/heritage_legacy_connor_solver_test.py: F401 [*] `factory_creator_retrieval_test.fresh` imported but unused
+4	python/test/heritage_legacy_connor_solver_test.py: F811 Redefinition of unused `fresh` from line 9: `fresh` redefined here
+1	python/test/heritage_legacy_connor_solver_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/heritage_output_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/test/heritage_output_test.py: RUF012 Mutable default value for class attribute
 4	python/test/heritage_strategy_executor_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
@@ -221,6 +224,7 @@
 1	python/test/heritage_strategy_executor_test.py: PLW1510 `subprocess.run` without explicit `check` argument
 1	python/test/heritage_strategy_executor_test.py: RUF015 Prefer `next(c for c in cfg.calls if c[0] == "sv.update_state")` over single element slice
 2	python/test/heritage_strategy_executor_test.py: UP031 Use format specifiers instead of percent format
+1	python/test/heritage_test.py: PLW1510 `subprocess.run` without explicit `check` argument
 1	python/test/input_paths_test.py: PERF102 When using only the values of a dict use the `values()` method
 1	python/test/instrument_doppler_test.py: F841 Local variable `fm` is assigned to but never used
 1	python/test/instrument_doppler_test.py: I001 [*] Import block is un-sorted or un-formatted
@@ -375,6 +379,59 @@
 1	script/make_compile_commands.py: FURB192 Prefer `max` over `sorted()` to compute the maximum value in a sequence
 1	script/merge_boost_junit.py: PIE810 Call `startswith` once with a `tuple`
 1	script/merge_boost_junit.py: RUF100 [*] Unused `noqa` directive (non-enabled: `E402`)
+1	script/rt_interface_generation/class_wrappers.py: F401 [*] `io.StringIO` imported but unused
+1	script/rt_interface_generation/class_wrappers.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/rt_interface_generation/class_wrappers.py: UP004 [*] Class `WrapperClass` inherits from `object`
+6	script/rt_interface_generation/class_wrappers.py: UP031 Use format specifiers instead of percent format
+2	script/rt_interface_generation/class_wrappers.py: UP032 [*] Use f-string instead of `format` call
+1	script/rt_interface_generation/create_2stream_interface.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/rt_interface_generation/create_2stream_interface.py: SIM114 [*] Combine `if` branches using logical `or` operator
+3	script/rt_interface_generation/create_2stream_interface.py: UP031 Use format specifiers instead of percent format
+1	script/rt_interface_generation/create_first_order_interface-1.5.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/rt_interface_generation/create_first_order_interface-1.5.py: SIM114 [*] Combine `if` branches using logical `or` operator
+3	script/rt_interface_generation/create_first_order_interface-1.5.py: UP031 Use format specifiers instead of percent format
+1	script/rt_interface_generation/create_lidort_interface-3.8.py: F401 [*] `os` imported but unused
+1	script/rt_interface_generation/create_lidort_interface-3.8.py: F401 [*] `sys` imported but unused
+1	script/rt_interface_generation/create_lidort_interface-3.8.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/rt_interface_generation/create_spurr_ms_abstract_interface.py: F401 [*] `collections.OrderedDict` imported but unused
+1	script/rt_interface_generation/create_spurr_ms_abstract_interface.py: F401 [*] `os` imported but unused
+1	script/rt_interface_generation/create_spurr_ms_abstract_interface.py: F401 [*] `sys` imported but unused
+1	script/rt_interface_generation/create_spurr_ms_abstract_interface.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/rt_interface_generation/create_vlidort_interface-2.8.py: F401 [*] `os` imported but unused
+1	script/rt_interface_generation/create_vlidort_interface-2.8.py: F401 [*] `sys` imported but unused
+1	script/rt_interface_generation/create_vlidort_interface-2.8.py: I001 [*] Import block is un-sorted or un-formatted
+11	script/rt_interface_generation/fp_interface_tools.py: B006 Do not use mutable data structures for argument defaults
+1	script/rt_interface_generation/fp_interface_tools.py: F401 [*] `fortran_model` imported but unused
+1	script/rt_interface_generation/fp_interface_tools.py: F401 [*] `re` imported but unused
+1	script/rt_interface_generation/fp_interface_tools.py: F401 [*] `string.Formatter` imported but unused
+1	script/rt_interface_generation/fp_interface_tools.py: F401 [*] `string` imported but unused
+1	script/rt_interface_generation/fp_interface_tools.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/rt_interface_generation/fp_interface_tools.py: SIM118 Use `key in dict` instead of `key in dict.keys()`
+9	script/rt_interface_generation/fp_interface_tools.py: UP031 Use format specifiers instead of percent format
+1	script/rt_interface_generation/lidort_config.py: ISC004 Unparenthesized implicit string concatenation in collection
+1	script/rt_interface_generation/lidort_parse.py: I001 [*] Import block is un-sorted or un-formatted
+8	script/rt_interface_generation/spurr_ms_parse.py: B006 Do not use mutable data structures for argument defaults
+1	script/rt_interface_generation/spurr_ms_parse.py: F541 [*] f-string without any placeholders
+1	script/rt_interface_generation/spurr_ms_parse.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/rt_interface_generation/spurr_ms_parse.py: SIM103 Return the condition `not re.match("fmt_", var_name)` directly
+1	script/rt_interface_generation/spurr_ms_parse.py: SIM114 [*] Combine `if` branches using logical `or` operator
+1	script/rt_interface_generation/spurr_ms_parse.py: TRY002 Create your own exception
+1	script/rt_interface_generation/spurr_ms_parse.py: UP032 [*] Use f-string instead of `format` call
+1	script/rt_interface_generation/variable_wrappers.py: B006 Do not use mutable data structures for argument defaults
+2	script/rt_interface_generation/variable_wrappers.py: F522 [*] `.format` call has unused named argument(s): container
+1	script/rt_interface_generation/variable_wrappers.py: F522 [*] `.format` call has unused named argument(s): pre_var_output
+1	script/rt_interface_generation/variable_wrappers.py: F841 Local variable `const_str` is assigned to but never used
+1	script/rt_interface_generation/variable_wrappers.py: I001 [*] Import block is un-sorted or un-formatted
+1	script/rt_interface_generation/variable_wrappers.py: RUF015 Prefer `next(iter(self.c_arg_var_decls(**kwargs).items()))` over single element slice
+1	script/rt_interface_generation/variable_wrappers.py: RUF015 Prefer `next(iter(self.c_store_var_decls(**kwargs).items()))` over single element slice
+1	script/rt_interface_generation/variable_wrappers.py: RUF059 Unpacked variable `all_idx_str` is never used
+2	script/rt_interface_generation/variable_wrappers.py: RUF059 Unpacked variable `return_name` is never used
+3	script/rt_interface_generation/variable_wrappers.py: RUF059 Unpacked variable `return_type` is never used
+6	script/rt_interface_generation/variable_wrappers.py: TRY002 Create your own exception
+54	script/rt_interface_generation/variable_wrappers.py: UP031 Use format specifiers instead of percent format
+25	script/rt_interface_generation/variable_wrappers.py: UP032 [*] Use f-string instead of `format` call
+1	script/rt_interface_generation/vlidort_config.py: ISC004 Unparenthesized implicit string concatenation in collection
+1	script/rt_interface_generation/vlidort_parse.py: I001 [*] Import block is un-sorted or un-formatted
 1	script/usercustomize.py: B018 Found useless expression. Either assign it to a variable or remove it.
 1	script/usercustomize.py: I001 [*] Import block is un-sorted or un-formatted
 2	script/watch_jobs.py: PLW1510 `subprocess.run` without explicit `check` argument

@@ -1,4 +1,4 @@
-// This file was auto-generated
+// Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_types_concrete.i: do not edit
 
 %include "fp_common.i"
 
@@ -8,7 +8,8 @@
 #include "vlidort_interface_types.h"
 %}
 
-%fp_shared_ptr(FullPhysics::VLidort_Pars);
+// Not fp_shared_ptr: the classes are declared here without their GenericObject base
+%shared_ptr(FullPhysics::VLidort_Pars);
 
 %fp_shared_ptr(FullPhysics::VBrdf_Linsup_Inputs);
 %fp_shared_ptr(FullPhysics::VBrdf_Linsup_Outputs);
@@ -86,6 +87,7 @@ public:
   const int& lambertian_idx() const;
   const int& lidense_idx() const;
   const int& lisparse_idx() const;
+  const int& lisparse_scaled_idx() const;
   const int& max_allstrms() const;
   const int& max_allstrms_p1() const;
   const int& max_atmoswfs() const;
@@ -155,6 +157,7 @@ public:
   const double& quarter() const;
   const int& rahman_idx() const;
   const int& rossthick_idx() const;
+  const int& rossthick_scaled_idx() const;
   const int& rossthin_idx() const;
   const int& roujean_idx() const;
   const int& rtkhotspot_idx() const;

@@ -58,7 +58,23 @@ MASTERS_CONSTRUCTOR_ARGUMENTS["twostream_ls_brdf_supplement_m"] = SIZE_VARIABLE_
 NON_ATTRIBUTE_TYPES={}
 
 ACCESSOR_CONST = {}
-ACCESSOR_CONST["twostream_l_master_m"] = lambda x: not x.find("brdf_f") >= 0
+# The drivers write into these arrays
+ACCESSOR_CONST["twostream_lps_master_m"] = lambda x: not (x.find("brdf_f") >= 0 or x == "ls_emissivity")
+
+# Constructor arguments that change later. The Fortran changes nbeams, n_user_streams and n_user_relazms in
+# observation geometry mode, and the drivers restore them for a single geometry.
+HAS_SETTER = {}
+HAS_SETTER["twostream_ls_brdf_supplement_m"] = [ "nbeams", "n_user_streams" ]
+HAS_SETTER["twostream_lps_master_m"] = [ "nlayers", "ntotal", "nbeams", "n_user_streams", "n_user_relazms" ]
+
+SWIG_ACCESSOR = { "nlayers": "attribute_with_set",
+                  "ntotal": "attribute_with_set",
+                  "c_nmessages": "function",
+                  "status_execution": "function",
+                  }
+
+# No SWIG interface for these
+SWIG_IGNORE = [ "message", "action" ]
 
 ##
 # Output control
@@ -67,7 +83,6 @@ INTERFACE_MASTERS_NAME = "twostream_interface"
 F_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.F90" % INTERFACE_MASTERS_NAME)
 H_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.h" % INTERFACE_MASTERS_NAME)
 I_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s.i" % INTERFACE_MASTERS_NAME)
-TST_INTERFACE_MASTERS_FILENAME = os.path.join(args.output_path, "%s_test.cc" % INTERFACE_MASTERS_NAME)
 
 #### 
 
@@ -96,6 +111,10 @@ def twostream_variable_configuration(routine_obj, var_obj):
         var_conf["c_shape_var_name"] = "{name}_shape_{{0}}"
         var_conf["c_len_var_name"] = "{name}_len"
 
+    var_conf["has_setter"] = var_obj.name in HAS_SETTER.get(routine_obj.parent.name, [])
+    if routine_obj.parent.name == "twostream_lps_master_m":
+        var_conf["swig_accessor"] = SWIG_ACCESSOR.get(var_obj.name, "attribute")
+
     # Make non-const accessors for certain variables
     is_accessor_const = ACCESSOR_CONST.get(routine_obj.parent.name, lambda x: True)
     var_conf["accessor_return_const"] = is_accessor_const(var_obj.name)
@@ -113,7 +132,8 @@ masters_list = parse_master_files(MASTER_FILE_MODULES,
 
 ###
 # Create C masters classes
-write_cpp_master_classes(H_INTERFACE_MASTERS_FILENAME, I_INTERFACE_MASTERS_FILENAME, masters_list, has_read_write=False)
+write_cpp_master_classes(H_INTERFACE_MASTERS_FILENAME, I_INTERFACE_MASTERS_FILENAME, masters_list, has_read_write=False,
+                         generic_object=True, swig_ignore=SWIG_IGNORE)
 
 ###
 # Create F masters wrapper

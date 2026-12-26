@@ -1861,7 +1861,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    OSS classes (made testable, F0 step 2a), `LRadRtFixedStokesCoefficient`, the noise model classes, `lib/Lua`.
    The include check joins `check_all.sh` (F0 step 5). Under SWIG the Python names don't move
    (`rf.ConnorSolver`); `rf.heritage` comes with the nanobind bindings (F5 step 5a), listed in §6.9.
-2a. **The RT interface generator comes into the repository** (§0, §6.6; before step 3, which is the first
+2a. **DONE 2026-12-26** (progress log of that day). **The RT interface generator comes into the repository** (§0, §6.6; before step 3, which is the first
    scripted change to its output). In this order, each its own commit:
    * **Subtree merge** of the generator into `script/rt_interface_generation/`, history kept (§0):
      `git subtree add --prefix=script/rt_interface_generation ../rt_interface_generation master`, without

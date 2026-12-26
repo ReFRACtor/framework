@@ -1,5 +1,5 @@
 {% from "constructor_def.macro" import constructor -%}
-// This file was auto-generated
+// Written by {{ generated_by }}: do not edit
 
 %include "fp_common.i"
 

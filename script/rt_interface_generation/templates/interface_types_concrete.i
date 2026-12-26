@@ -1,5 +1,5 @@
 {% from "constructor_def.macro" import constructor -%}
-// This file was auto-generated
+// Written by {{ generated_by }}: do not edit
 
 %include "fp_common.i"
 
@@ -10,7 +10,8 @@
 #include "{{ file_name }}.h"
 %}
 
-{%if pars_wrapper %}%fp_shared_ptr(FullPhysics::{{ pars_wrapper.class_name }});{% endif %}
+{%if pars_wrapper %}// Not fp_shared_ptr: the classes are declared here without their GenericObject base
+%shared_ptr(FullPhysics::{{ pars_wrapper.class_name }});{% endif %}
 
 {% for type in type_classes %}%fp_shared_ptr(FullPhysics::{{ type.class_name }});
 {% endfor %} 

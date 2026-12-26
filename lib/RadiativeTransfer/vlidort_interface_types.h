@@ -9,7 +9,7 @@
 #include "spurr_interface_types.h"
 
 
-/* This file was auto-generated */
+/* Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_types_concrete.h: do not edit */
 
 namespace FullPhysics {
 
@@ -40,6 +40,7 @@ struct vlidort_pars_m {
   int lambertian_idx;
   int lidense_idx;
   int lisparse_idx;
+  int lisparse_scaled_idx;
   int max_allstrms;
   int max_allstrms_p1;
   int max_atmoswfs;
@@ -109,6 +110,7 @@ struct vlidort_pars_m {
   double quarter;
   int rahman_idx;
   int rossthick_idx;
+  int rossthick_scaled_idx;
   int rossthin_idx;
   int roujean_idx;
   int rtkhotspot_idx;
@@ -211,6 +213,10 @@ public:
 
   const int& lisparse_idx() const {
     return transfer_struct_c.lisparse_idx;
+  }
+
+  const int& lisparse_scaled_idx() const {
+    return transfer_struct_c.lisparse_scaled_idx;
   }
 
   const int& max_allstrms() const {
@@ -489,6 +495,10 @@ public:
     return transfer_struct_c.rossthick_idx;
   }
 
+  const int& rossthick_scaled_idx() const {
+    return transfer_struct_c.rossthick_scaled_idx;
+  }
+
   const int& rossthin_idx() const {
     return transfer_struct_c.rossthin_idx;
   }
@@ -603,6 +613,7 @@ public:
       << "        lambertian_idx: " << lambertian_idx()  << std::endl
       << "           lidense_idx: " << lidense_idx()  << std::endl
       << "          lisparse_idx: " << lisparse_idx()  << std::endl
+      << "   lisparse_scaled_idx: " << lisparse_scaled_idx()  << std::endl
       << "          max_allstrms: " << max_allstrms()  << std::endl
       << "       max_allstrms_p1: " << max_allstrms_p1()  << std::endl
       << "          max_atmoswfs: " << max_atmoswfs()  << std::endl
@@ -672,6 +683,7 @@ public:
       << "               quarter: " << quarter()  << std::endl
       << "            rahman_idx: " << rahman_idx()  << std::endl
       << "         rossthick_idx: " << rossthick_idx()  << std::endl
+      << "  rossthick_scaled_idx: " << rossthick_scaled_idx()  << std::endl
       << "          rossthin_idx: " << rossthin_idx()  << std::endl
       << "           roujean_idx: " << roujean_idx()  << std::endl
       << "        rtkhotspot_idx: " << rtkhotspot_idx()  << std::endl

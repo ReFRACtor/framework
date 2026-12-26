@@ -1,4 +1,4 @@
-// This file was auto-generated
+// Written by script/rt_interface_generation/create_lidort_interface-3.8.py from templates/interface_masters_concrete.i: do not edit
 
 %include "fp_common.i"
 
@@ -10,7 +10,7 @@
 
 %import "lidort_interface_types.i"
 
-// Not fp_shared_ptr, because this doesn't come from GenericObject
+// Not fp_shared_ptr: the classes are declared here without their GenericObject base
 %shared_ptr(FullPhysics::Brdf_Lin_Sup_Masters);
 %shared_ptr(FullPhysics::Brdf_Sup_Masters);
 %shared_ptr(FullPhysics::Lidort_Inputs);

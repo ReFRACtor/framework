@@ -8,20 +8,13 @@
 #include "spurr_interface_types.h"
 
 
-/* This file was auto-generated */
+/* Written by script/rt_interface_generation/create_spurr_ms_abstract_interface.py from templates/interface_masters_abstract.h: do not edit */
 
 namespace FullPhysics {
 
 class Spurr_Brdf_Lin_Sup_Masters_Base : public Printable<Spurr_Brdf_Lin_Sup_Masters_Base> {
 
 public:
-
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
 
   virtual Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() = 0;
   virtual const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const = 0;
@@ -53,13 +46,6 @@ class Spurr_Brdf_Sup_Masters_Base : public Printable<Spurr_Brdf_Sup_Masters_Base
 
 public:
 
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
-
   virtual Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() = 0;
   virtual const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const = 0;
   
@@ -84,13 +70,6 @@ class Spurr_Inputs_Base : public Printable<Spurr_Inputs_Base> {
 
 public:
 
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
-
   virtual Spurr_Sup_Inout_Base& sup_inout_base() = 0;
   virtual const Spurr_Sup_Inout_Base& sup_inout_base() const = 0;
   
@@ -114,13 +93,6 @@ class Spurr_Masters_Base : public Printable<Spurr_Masters_Base> {
 
 public:
 
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
-
   virtual Spurr_Fixed_Inputs_Base& fixed_inputs_base() = 0;
   virtual const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const = 0;
   
@@ -143,13 +115,6 @@ public:
 class Spurr_L_Inputs_Base : public Printable<Spurr_L_Inputs_Base> {
 
 public:
-
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
 
   virtual Spurr_Lin_Sup_Inout_Base& linsup_inout_base() = 0;
   virtual const Spurr_Lin_Sup_Inout_Base& linsup_inout_base() const = 0;
@@ -179,13 +144,6 @@ public:
 class Spurr_Lcs_Masters_Base : public Printable<Spurr_Lcs_Masters_Base> {
 
 public:
-
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
 
   virtual Spurr_Fixed_Inputs_Base& fixed_inputs_base() = 0;
   virtual const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const = 0;
@@ -222,13 +180,6 @@ class Spurr_Lps_Masters_Base : public Printable<Spurr_Lps_Masters_Base> {
 
 public:
 
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
-
   virtual Spurr_Fixed_Inputs_Base& fixed_inputs_base() = 0;
   virtual const Spurr_Fixed_Inputs_Base& fixed_inputs_base() const = 0;
   
@@ -263,13 +214,6 @@ public:
 class Spurr_Brdf_Sup_Accessories_Base : public Printable<Spurr_Brdf_Sup_Accessories_Base> {
 
 public:
-
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
 
   virtual Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() = 0;
   virtual const Spurr_Brdf_Sup_Inputs_Base& brdf_sup_inputs_base() const = 0;

@@ -3109,3 +3109,23 @@ the executor imported them; refractor-muses uses both, so `framework/__init__.py
 
 **Missed at step 2b:** Gperftools (question 45, item 5) is deleted now: `FindGperftools.cmake`, the find and the unused
 `Gperftools_FOUND` definitions. No environment had it, so no build changes.
+
+## 2026-12-26: F1 step 2a, the RT interface generator
+
+**The generator is `script/rt_interface_generation`**, a subtree merge of `../rt_interface_generation` at `5223b2d`
+with its history. First it was made to run with the maintained `fparser` (its old interface, `fparser.one`), which gave
+a baseline; then it was ported to `fparser.two`: `fortran_model.py` reads the parse tree into the generator's own small
+model, and all 30 output files stayed byte for byte the same. `python/test/rt_interface_generation_test.py` tests the
+model and that nothing imports the old parser. Comment lines are dropped before parsing: they took most of the parser's
+time (a run of the five scripts is 24 s, it was 55 s).
+
+**The hand edits are in the templates and the scripts' options**, and the files in `lib/RadiativeTransfer` are the
+output. What changed in them besides layout, the header line and the final newline:
+* `lisparse_scaled_idx` and `rossthick_scaled_idx`, in the Fortran since the scaled RTLS kernels were added, are now in
+  `Lidort_Pars`, `VLidort_Pars` and their base.
+* VLIDORT's `.i` files got the edits LIDORT's had (`%shared_ptr`, `print_parent`), and the stray `/` before
+  `%shared_ptr(FullPhysics::Lidort_Pars)` is gone. `print_to_string` is `Printable`'s everywhere.
+* 2stream: `nlayers(int)` and `ntotal(int)` are `const int&` like the other setters.
+
+`script/check_rt_interface.sh` regenerates and compares (a row of `check_all.sh`, seen to fail on a changed template);
+`--write`, or `ninja rt_interface`, writes the files. The first order script no longer writes a serialization file.

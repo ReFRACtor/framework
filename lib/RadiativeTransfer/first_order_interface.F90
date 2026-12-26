@@ -5,7 +5,7 @@ use iso_c_binding
 use fo_dtwpgeometry_master_m
 use fo_wpgeometry_routines_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -199,7 +199,7 @@ use iso_c_binding
 use fo_sswpgeometry_master_m
 use fo_wpgeometry_routines_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -492,7 +492,7 @@ module FO_SCALARSS_RTCALCS_I_M_WRAP
 use iso_c_binding
 use fo_scalarss_rtcalcs_i_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -1154,7 +1154,7 @@ module FO_SCALARSS_RTCALCS_ILPS_M_WRAP
 use iso_c_binding
 use fo_scalarss_rtcalcs_ilps_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -2028,7 +2028,7 @@ module FO_SCALARSS_SPHERFUNCS_M_WRAP
 use iso_c_binding
 use fo_scalarss_spherfuncs_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -2088,7 +2088,7 @@ module FO_THERMAL_RTCALCS_I_M_WRAP
 use iso_c_binding
 use fo_thermal_rtcalcs_i_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters.f90: do not edit
 
 implicit none
 
@@ -2613,7 +2613,7 @@ module FO_THERMAL_RTCALCS_ILPS_M_WRAP
 use iso_c_binding
 use fo_thermal_rtcalcs_ilps_m
 
-! This module was auto-generated 
+! Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters.f90: do not edit
 
 implicit none
 

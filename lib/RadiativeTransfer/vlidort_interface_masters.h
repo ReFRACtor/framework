@@ -9,7 +9,7 @@
 #include "spurr_interface_masters.h"
 
 
-/* This file was auto-generated */
+/* Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/vlidort_masters.h: do not edit */
 
 namespace FullPhysics {
 
@@ -41,13 +41,6 @@ public:
   }
 
   virtual ~VBrdf_Linsup_Masters() = default;
-
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
 
   VBrdf_Sup_Inputs& vbrdf_sup_in() {
     return *vbrdf_sup_in_;
@@ -285,13 +278,6 @@ public:
 
   virtual ~VBrdf_Sup_Masters() = default;
 
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
-
   VBrdf_Sup_Inputs& vbrdf_sup_in() {
     return *vbrdf_sup_in_;
   }
@@ -477,13 +463,6 @@ public:
   }
 
   virtual ~VLidort_Inputs() = default;
-
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
 
   VLidort_Sup_Inout& vlidort_sup() {
     return *vlidort_sup_;
@@ -696,13 +675,6 @@ public:
 
   virtual ~VLidort_Masters() = default;
 
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
-
   VLidort_Fixed_Inputs& vlidort_fixin() {
     return *vlidort_fixin_;
   }
@@ -908,13 +880,6 @@ public:
   }
 
   virtual ~VLidort_L_Inputs() = default;
-
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
 
   VLidort_Linsup_Inout& vlidort_linsup() {
     return *vlidort_linsup_;
@@ -1182,13 +1147,6 @@ public:
   }
 
   virtual ~VLidort_Lcs_Masters() = default;
-
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
 
   VLidort_Fixed_Inputs& vlidort_fixin() {
     return *vlidort_fixin_;
@@ -1516,13 +1474,6 @@ public:
 
   virtual ~VLidort_Lps_Masters() = default;
 
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
-
   VLidort_Fixed_Inputs& vlidort_fixin() {
     return *vlidort_fixin_;
   }
@@ -1845,13 +1796,6 @@ public:
   }
 
   virtual ~VLidort_Vbrdf_Sup_Accessories() = default;
-
-  std::string print_to_string() const
-  {
-      std::ostringstream output;
-      output << *this;
-      return output.str();
-  }
 
   VBrdf_Sup_Outputs& vbrdf_sup_out() {
     return *vbrdf_sup_out_;
