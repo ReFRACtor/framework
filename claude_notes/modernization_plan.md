@@ -165,7 +165,7 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | ~~The "probe first" rows (the stale optical-depth cache of the review's §5, bugs 27, 29, 31)~~ | **Done 2026-12-07**: all four confirmed by probes (the cache is bug 39), each held by a strict `xfail` test; the fixes have the owners their rows name |
 | ~~Bugs 10 to 12: are the long cases' expected values stale, or the code wrong?~~ | **Done 2026-12-10** (F0 step 8a found the cause, step 9 fixed: the expected files predated `48356a2d`, regenerated; no code change) |
 | ~~Bugs 4, 5, 7, 8, 9, 13, 16 to 20, 22, 24 to 26, 31, 32, 34: open, each with its row~~ | **Done 2026-12-10** (F0 steps 9 and 9a): all fixed but 32, partly fixed; its rest (`copy.copy` and `copy.deepcopy` of `AutoDerivativeDouble`) is F5 step 5a with DR31 |
-| Bug 21 (seven wrong `clone()` bodies) | Closes as "code deleted" with DR1, F1 step 2b; not fixed before |
+| Bug 21 (seven wrong `clone()` bodies) | **Closed 2026-12-25** as "code deleted" (DR1, F1 step 2b, `ff144c14`) |
 | Bugs 28 (creators that set attributes C++ never sees), 33 (`None` crashes) | F5 steps 5a and 5 |
 | Bugs 27, 29, 30 | 27: FD4 (with Q38's documentation; left there by F0 step 9 on 2026-12-10); 29 and 30: FD3 (DR24's second step) |
 | ~~Bug 35 (three cases that check nothing), the never-built test files (A11, A12, B1)~~; ~~`string_vector_to_char_test.cc` in the OSS variant~~ | **Done 2026-12-08** (FT4); the OSS one is F0 step 2a, **done 2026-12-10** (`string_vector_to_char_test.cc` was already built everywhere since FT9 step 4a; the OSS suites run in `VARIANT=oss`) |
@@ -1713,7 +1713,8 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    to decide (Q5): `atmosphere_legacy`, `old_constant.h` if unused (answered by FT2's table: it is used in
    29 files and stays, to be merged into one constants header). **Q5 answered 2026-12-07 (§12):**
    `atmosphere_legacy` goes at the end of Phase FD; `old_constant.h` stays (triage C1: accept).
-2b. **Delete the code the FT2 sitting decided to delete** (added 2026-12-07; the triage table's B rows and
+2b. **DONE 2026-12-25** (progress log of that day), all but `create_solar_tables.py` (step 12b) and the HDF5 diff
+   driver (step 12a). **Delete the code the FT2 sitting decided to delete** (added 2026-12-07; the triage table's B rows and
    the review's DR1 to DR8, as ruled). First in F1, so nothing deleted is formatted, linted, given
    `override` or converted. One commit per row, each with:
    * **its own check that nothing uses it**, made again on the day: `lib/`, `python/`, `test/`, `bin/`,
@@ -1742,7 +1743,8 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      after `IdentityIls` is given a units argument** (it hard-codes 0 nm, which is why
      `tests/refwrapper_lite/simulation.py:396` in refractor-muses calls the `Ils` setter; that line becomes
      the constructor call, §9). **`IlsImpBase::band_name` and `hdf_band_name`** (no way to set them since
-     `59b8de34`, 2018); their serialized members go, so `omi_underlying_forward_model.xml` is regenerated.
+     `59b8de34`, 2018); their serialized members go, so `omi_underlying_forward_model.xml` is regenerated
+     (2026-12-25: not needed, class version 1 reads the old layout).
      **`rt_driver_compare.{h,cc}` and `rt_driver_scenario.{h,cc}`** (never in the build, would not compile;
      James McDuffie is told; they stay on `maintain_1.12`).
    * *DR5:* **`state_used()`** on `AbsorberVmr` and the same-named functions of `GroundImpBase` and
@@ -1781,7 +1783,9 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
      (DR31); `AtmosphereLegacy` with its Lua registration and the `Aerosol::pf_mom` overload at the end of FD;
      `version_util.py` stays (it runs at configure time: triage D6).
    **The serialized fixtures are regenerated once for all the layout changes of this step** (`band_name`'s
-   members, and any other the day's checks find; the `clone()` removal changes no archive), with the fixture
+   members, and any other the day's checks find; the `clone()` removal changes no archive *only because
+   `StateMapping` and `GenericState`, whose one pure virtual it was, got a pure virtual destructor: Boost writes a
+   pointer to an abstract class differently, and with them concrete no archive could be read*), with the fixture
    scripts that F0 step 6a proved, in one commit after the deletions, its message listing each layout change.
    `jpl_master` is taken before the step (§1).
    **The `clone()` family (DR1; decided 2026-12-07, §0) is the largest of these** (40 headers, about 60 `.cc`, 40 `.i`
@@ -4359,6 +4363,7 @@ Known so far, from §3.3 and §6.9:
 | Python subclasses that leave pure virtuals undefined | The two `RadiativeTransferImpBase` subclasses (no `number_stokes`, `number_spectrometer`); the `ForwardModel` subclasses (no `spectral_domain_type_preference`) | **None** (2026-12-07): the Stokes functions leave the `RadiativeTransfer` base (DR11, FD4) and `spectral_domain_type_preference` is deleted (DR4, F1 step 2b) |
 | **The rows below are the design items (2026-12-07), ruled at the FT2 sitting the same day** (each row's ruling: the review's table, last column) | | |
 | DR1 (**decided 2026-12-07**, §0): `clone()` is no longer a virtual of the component interfaces | Nine `def clone` (eight under `python/`, one in `tests/`; none is called from Python) | Delete them (harmless if left); `copy.deepcopy` as today |
+| `hdf_band_name` is gone, with the constructor argument (JPL #11, F1 step 2b, 2026-12-25; the maintainer the same day: everywhere, the argument included) | `muses/refractor_fm_object_creator.py:420` (`IlsFastApply`) and `:481` (`IlsTableLinear`), each passing the band name twice; `omi/config/base_config.py:97,195` (goes with `omi/config`, DR8) | Remove the second band name in the two calls; until then they raise a `TypeError`. Its saved archives still read |
 | DR4: the `Ils` setter `high_res_extension` is gone; `IdentityIls` takes the extension's units in its constructor | `tests/refwrapper_lite/simulation.py:396` (calls the setter on an `IdentityIls` to give the extension its units) | The constructor call with the units argument |
 | ~~DR5, DR18: `AtmosphereStandard` has one constructor, without `RelativeHumidity` and `Constant`~~ **Not a break (2026-12-07):** one constructor with optional aerosol, ground and surface temperature, **keeping `rh`, `constant` and the argument order** (DR5, DR18) | `muses/refractor_fm_object_creator.py:808-810, 851` (the 8-positional form) | None |
 | DR7, DR8, F1 step 14: the factory only under `refractor.framework.factory`; executor and output modules ~~gone~~ in `refractor.framework.heritage` (DR7, ruled); the MUSES creators, `muses_osp.py`, `config/muses_simulation.py` and the GMAO files out of framework (DR8) | `omi/config/` (13 files, imported by nothing, excluded from mypy), `tests/unit/config_test.py`, `tests/unit/raman_effect_test.py` | **Ruled 2026-12-07 (DR8): `omi/config` is removed with its two tests.** `raman_effect_test.py` is a real check of `RamanSiorisEffect` against MUSES Ring output: rewritten on refractor-muses' own object creator, or the check is lost ("After the framework work") |
