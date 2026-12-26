@@ -240,7 +240,10 @@ undecided, yes, no, not applicable.
 | 228 | `Cloud3dEffect::apply_effect` with the effect in a state vector threw "Size of gradient in AutoDerivative doesn't match" for a spectrum without a Jacobian (bug 31's sibling) | C++ `cloud_3d_effect/spectrum_without_jacobian` | The review of `maintain_1.12` (V13), 2026-12-25 | **fixed** 2026-12-25 (the spectrum gets the coefficients' Jacobian, as in `RamanSiorisEffect`), both branches | | yes: `4d2060fa` (2026-12-25) |
 | 229 | `InstrumentDoppler` with its velocity in the state vector gives the spectral domain a Jacobian that nothing reads: the ILS and the sampling take the domain's values only, so the radiance's column for the velocity is exactly 0 (a finite difference gives 5.7e-9 per m/s). Only Lua's `instrument_doppler` has a retrieval flag; the Python creator and refractor-muses don't retrieve it | none yet (run by the review's checker) | The review of `maintain_1.12` (V8), 2026-12-25 | open | | no (a known problem in 1.12's release notes) |
 | 230 | VLIDORT with an albedo of exactly 0: its BRDF supplement checks the total white-sky albedo with `.le. zero` ("is Negative") and returns before the Fourier components, so `BS_LS_BRDF_F*` (their derivatives with respect to the albedo) stay 0 where they are 1, and the surface Jacobian lacks the diffuse part. The values are 0 either way, so radiances are right. Nothing read the status (bug 203). LIDORT turned the check off in 2016 (`DO_CHECK_ALBEDO`) | C++ `vlidort_driver_vector_jacobian/surface_jacobian_fd_black_surface`, and the ten existing cases of three suites with albedo 0, which threw once bug 203 was fixed. Before the fix, from Python: `bs_ls_brdf_f_0` 0 at albedo 0, 1 at 1e-30 and 0.3 | F1 step 2a, 2026-12-26 (found by bug 203's check) | fixed: an albedo of 0 is refused only with white- or black-sky scaling, which divides by it (`vbrdf_sup_masters.f90`, `vbrdf_lin_sup_masters.f90`). LIDORT's supplement has the same `.le. zero`, reached only with scaling or `bs_do_wsabsa_output`, which framework doesn't set: left | | ported (the maintainer, 2026-12-26): `2766d9b7`. Its new test fails without the fix there (0.22 off). 1.12 copies the Fortran of `thirdparty/` into a build directory once, so an existing one needs its `vlidort-prefix` deleted (in its release notes) |
-| 231 | Python (and C++): a copy of a LIDORT or VLIDORT Fortran type object, e.g. `rf.Brdf_Sup_Inputs(other)`, shared the Fortran type and both freed it: "free(): double free detected", the process ends when the second goes. The generator's `.i` template declared a copy constructor for every type | Python `lidort_rt_test.py::test_fortran_type_cannot_be_copied`; before the fix a script with a copy aborts (rc 134) | F1 step 3, 2026-12-26 (`-Wdeprecated-copy-dtor`) | fixed: the classes can't be copied, the constructors are gone from Python (`TypeError`). No use in framework's Python or refractor-muses | | decide (the maintainer): 1.12 has it |
+| 231 | Python (and C++): a copy of a LIDORT or VLIDORT Fortran type object, e.g. `rf.Brdf_Sup_Inputs(other)`, shared the Fortran type and both freed it: "free(): double free detected", the process ends when the second goes. The generator's `.i` template declared a copy constructor for every type | Python `lidort_rt_test.py::test_fortran_type_cannot_be_copied`; before the fix a script with a copy aborts (rc 134) | F1 step 3, 2026-12-26 (`-Wdeprecated-copy-dtor`) | fixed: the classes can't be copied, the constructors are gone from Python (`TypeError`). No use in framework's Python or refractor-muses | | ported 2026-12-26 (`38bef980`; the maintainer the same day), crash |
+| 232 | Lua: `ConnorSolverMAP.create(..., Gamma_initial)` passed the initial gamma as the constructor's argument before it, `vrbs`, so the solver started from gamma 0 (and was verbose for any other value) | C++ `connor_solver_map/create_gamma_initial` | F1 step 5, 2026-12-26 (`bugprone-narrowing-conversions`) | fixed | | ported 2026-12-26 (`e626a0ae`; the maintainer the same day), changes results of Lua configurations with a gamma |
+| 233 | `HdfFileGenerating`'s destructor renames the file and throws if it can't: an exception out of a destructor ends the process | C++ `hdf_file_generating/rename_failure` | F1 step 5, 2026-12-26 (`bugprone-exception-escape`) | fixed: the destructor logs the error, `close()` still throws | | ported 2026-12-26 (`e626a0ae`; the maintainer the same day), crash |
+| 234 | Arrays read through a raw pointer as if stored in C order. The ground classes (`GroundLambertian`, `GroundEmissivityPolynomial`, `GroundRossLi`, `GroundBrdf*`) took wrong coefficients, silently, from a Fortran-ordered or sliced table, and read outside of a reversed one. `NonuniformSpectrumSampling` and `ErrorAnalysis::signal_level` sorted outside of a reversed array (Blitz's `copy()` keeps the direction) | C++ `ground_*/coefficient_layout`, `ground_brdf/kernel_parameter_layout`, `nonuniform_spectrum_sampling/reversed_grid`, `error_analysis/signal_level_reversed`, `linear_algebra/flatten_c_order_test` | F1 step 5, 2026-12-26 (the search for sorts of array holders) | fixed: `flatten_c_order`, copies into a new array | refractor-muses passes C-ordered tables | ported 2026-12-26 (`9e5d08bc`; the maintainer the same day), wrong results |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -3204,3 +3207,29 @@ library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583
 * The debug warnings baseline is 118 places: Fortran, SWIG's own code, three `-Woverloaded-virtual` in director code and
   three in `lib/Support/boost/backtrace.cpp` (step 6 deletes it). The other configurations' baselines are refreshed at the
   phase end.
+
+## 2026-12-26: F1 step 5, clang-tidy
+
+* **Commits**: `235e07f5` (Support), `9ccaf9e5` (Interface, StateMapping), `ec6a4738` (Implementation), `0fe25983`
+  (Heritage, Example), `edfbf03e` (RadiativeTransfer, the interface generator), `99721837` (the build area setting),
+  `c9cf8261` (bug 234, range-for in place of `BOOST_FOREACH`), and the last round below with `.clang-tidy`,
+  `script/lint.sh`, `ninja lint` and `check_all.sh`'s `clang-tidy` row. `maintain_1.12` is at `9e5d08bc` (bugs 230 to
+  234 ported), not pushed.
+* clang-tidy's `readability-redundant-string-cstr` fix is wrong where `.c_str()` cuts a string at its first NUL (HDF and
+  Fortran text): five put back with a NOLINT.
+* The first full build failed only on two `explicit` constructors that callers rely on, `Unit(string)` and
+  `SpectralDomain(array)`: implicit again, with the reason in the header.
+* **The last round**: the first run of all checks had 451 findings (`emplace` 220, designated initializers 91, member
+  initial values 69, special member functions 32). About 390 by clang-tidy's fixes, the rest by hand. Classes that
+  own a resource (`IlsFastApply`, `HdfFileGenerating`, `OutputHdfIteration`, `GlobalFixture`, ...) have deleted copies:
+  nothing copied them. `NamedSpectrum::print` and `ExampleMetFile::print` hid their base's; they override it now. The
+  ABSCO classes' private `swap`, which reads a table block, is `read_block`.
+* Two traps: `modernize-use-default-member-init` leaves `Foo() {}`, which `use-equals-default` reports in the next run,
+  so lint twice; and a nested class whose constructor is a default argument of the enclosing class (`NLLSSolverLM`,
+  `NLLSSolverLM::Options`) can't have it defaulted (compile error).
+* A lint started through the `../framework` symbolic link found no files, because the compile commands have the real
+  path: `script/lint.sh` resolves both. `check_all.sh --style-only --lint` runs the style checks and the lint, no build.
+* The C++ in `.i` files has `NULL` and two `typedef`s of the old kind; left, since F5 replaces the files.
+* **Done**: clean build (890 files), 290 of 290 C++ suites (5 skipped), Python 2616 passed, 11 skipped, 109 xfailed; warnings
+  baseline unchanged; `lint.sh` on 551 files: no findings; format, heritage, rt-files and ruff ok. Checks that wait are in
+  `.clang-tidy`'s header: two for step 6, the others for F4 and F5.
