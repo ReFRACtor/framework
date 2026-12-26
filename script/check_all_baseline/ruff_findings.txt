@@ -393,28 +393,6 @@
 1	support/utils/create_solar_tables.py: TRY002 Create your own exception
 1	support/utils/create_solar_tables.py: UP004 [*] Class `SolarTablesFile` inherits from `object`
 7	support/utils/create_solar_tables.py: UP031 Use format specifiers instead of percent format
-1	support/utils/l2_fp.py: I001 [*] Import block is un-sorted or un-formatted
-1	support/utils/l2_fp.py: UP031 Use format specifiers instead of percent format
-2	support/utils/l2_fp.py: W605 [*] Invalid escape sequence: `\.`
-1	support/utils/l2_fp_fm_errors.py: F401 [*] `collections.namedtuple` imported but unused
-1	support/utils/l2_fp_fm_errors.py: F401 [*] `six.moves.zip_longest` imported but unused
-1	support/utils/l2_fp_fm_errors.py: I001 [*] Import block is un-sorted or un-formatted
-1	support/utils/l2_fp_fm_errors.py: UP010 [*] Unnecessary `__future__` import `division` for target Python version
-1	support/utils/l2_fp_fm_errors.py: UP010 [*] Unnecessary `__future__` import `print_function` for target Python version
-1	support/utils/l2_fp_fm_errors.py: UP024 [*] Replace aliased errors with `OSError`
-8	support/utils/l2_fp_fm_errors.py: UP031 Use format specifiers instead of percent format
-3	support/utils/l2_fp_fm_errors.py: W605 [*] Invalid escape sequence: `\.`
-1	support/utils/offline_ils.py: F401 [*] `os` imported but unused
-1	support/utils/offline_ils.py: F401 [*] `sys` imported but unused
-1	support/utils/offline_ils.py: I001 [*] Import block is un-sorted or un-formatted
-3	support/utils/offline_ils.py: LOG015 `debug()` call on root logger
-1	support/utils/offline_ils.py: LOG015 `warning()` call on root logger
-1	support/utils/offline_ils.py: PIE808 [*] Unnecessary `start` argument in `range`
-1	support/utils/offline_ils.py: UP010 [*] Unnecessary `__future__` import `division` for target Python version
-1	support/utils/offline_ils.py: UP010 [*] Unnecessary `__future__` import `print_function` for target Python version
-1	support/utils/offline_ils.py: UP029 Unnecessary builtin import: `range`
-1	support/utils/offline_ils.py: UP029 Unnecessary builtin import: `zip`
-6	support/utils/offline_ils.py: UP031 Use format specifiers instead of percent format
 1	swig_rules/__init__.py: I001 [*] Import block is un-sorted or un-formatted
 1	swig_rules/__init__.py: S102 Use of `exec` detected
 1	swig_rules/all.py: I001 [*] Import block is un-sorted or un-formatted

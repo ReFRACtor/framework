@@ -60,8 +60,7 @@ AbscoCoeff::AbscoCoeff(const std::string& Fname,
 /// Load file, using the same table scaling as we already have.  Note
 /// that you don't normally call this directly, but rather use the
 /// constructor. However there are certain uses where changing the
-/// absco table can be useful, such as the python code
-/// l2_fp_fm_errors.py.
+/// absco table can be useful.
 //-----------------------------------------------------------------------
 
 void AbscoCoeff::load_file(const std::string& Fname)
@@ -72,8 +71,7 @@ void AbscoCoeff::load_file(const std::string& Fname)
 //-----------------------------------------------------------------------
 /// Read the given Absco file. Note that you don't normally call this
 /// directly, but rather use the constructor. However there are
-/// certain uses where changing the absco table can be useful, such
-/// as the python code l2_fp_fm_errors.py.
+/// certain uses where changing the absco table can be useful.
 //-----------------------------------------------------------------------
 
 void AbscoCoeff::load_file(const std::string& Fname, double Table_scale, 
@@ -88,8 +86,7 @@ void AbscoCoeff::load_file(const std::string& Fname, double Table_scale,
 //-----------------------------------------------------------------------
 /// Read the given Absco file. Note that you don't normally call this
 /// directly, but rather use the constructor. However there are
-/// certain uses where changing the absco table can be useful, such
-/// as the python code l2_fp_fm_errors.py.
+/// certain uses where changing the absco table can be useful.
 //-----------------------------------------------------------------------
 
 void AbscoCoeff::load_file(const std::string& Fname, 
