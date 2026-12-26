@@ -113,8 +113,8 @@ IlsFastApply::IlsFastApply(const blitz::Array<double, 2>& Scaled_uh_isrf,
 void IlsFastApply::init_fft()
 {
     fft_size = svh_isrf_fft.rows();
-    fft_wavetable = gsl_fft_complex_wavetable_alloc(fft_size);
-    fft_workspace = gsl_fft_complex_workspace_alloc(fft_size);
+    fft_wavetable = gsl_fft_complex_wavetable_alloc(static_cast<std::size_t>(fft_size));
+    fft_workspace = gsl_fft_complex_workspace_alloc(static_cast<std::size_t>(fft_size));
 }
 
 IlsFastApply::~IlsFastApply()
@@ -135,7 +135,7 @@ blitz::Array<double, 1> IlsFastApply::apply_ils
  const std::vector<int>& pixel_list) const
 {
     // Check that the number of extract indexes is the same length as the pixel list
-    if ((int) pixel_list.size() != extract_indices.rows()) {
+    if (static_cast<int>(pixel_list.size()) != extract_indices.rows()) {
         Exception err;
         err << "The number of samples in the pixel_list: " << pixel_list.size() << " "
             << "must match the number of extract_indices: " << extract_indices.rows();
@@ -143,7 +143,7 @@ blitz::Array<double, 1> IlsFastApply::apply_ils
     }
 
     // Output array
-    Array<double, 1> conv_rad(pixel_list.size());
+    Array<double, 1> conv_rad(static_cast<int>(pixel_list.size()));
     conv_rad = 0.0;
 
     // Allocate array for use in FFTs
@@ -154,7 +154,7 @@ blitz::Array<double, 1> IlsFastApply::apply_ils
     real(spectrum_fft)(Range(high_resolution_radiance.rows(), fft_size-1)) = 0.0;
     imag(spectrum_fft) = 0.0;
 
-    int res_fwd = gsl_fft_complex_forward(reinterpret_cast<double *>(spectrum_fft.dataFirst()), 1, fft_size, fft_wavetable, fft_workspace);
+    int res_fwd = gsl_fft_complex_forward(reinterpret_cast<double *>(spectrum_fft.dataFirst()), 1, static_cast<std::size_t>(fft_size), fft_wavetable, fft_workspace);
     if (res_fwd != GSL_SUCCESS) {
         Exception err;
         err << "Error calling gsl_fft_complex_forward: " << gsl_strerror(res_fwd);
@@ -169,15 +169,15 @@ blitz::Array<double, 1> IlsFastApply::apply_ils
         inv_fft = svh_isrf_fft(Range::all(), s_idx) * spectrum_fft;
 
         // Do inverse FFT to get convolved radiance
-        int res_inv = gsl_fft_complex_inverse(reinterpret_cast<double *>(inv_fft.dataFirst()), 1, fft_size, fft_wavetable, fft_workspace);
+        int res_inv = gsl_fft_complex_inverse(reinterpret_cast<double *>(inv_fft.dataFirst()), 1, static_cast<std::size_t>(fft_size), fft_wavetable, fft_workspace);
         if (res_inv != GSL_SUCCESS) {
             Exception err;
             err << "Error calling gsl_fft_complex_inverse: " << gsl_strerror(res_inv);
             throw err;
         }
 
-        for(int list_idx = 0; list_idx < (int) pixel_list.size(); list_idx++) {
-            int pix_idx = pixel_list[list_idx];
+        for(int list_idx = 0; list_idx < static_cast<int>(pixel_list.size()); list_idx++) {
+            int pix_idx = pixel_list[static_cast<std::size_t>(list_idx)];
             int hr_idx = extract_indices(pix_idx);
             conv_rad(list_idx) += scaled_uh_isrf(pix_idx, s_idx) * inv_fft[0](hr_idx);
         }
@@ -194,7 +194,7 @@ ArrayAd<double, 1> IlsFastApply::apply_ils(const blitz::Array<double, 1>& high_r
                                            const ArrayAd<double, 1>& high_resolution_radiance,
                                            const std::vector<int>& pixel_list) const
 {
-    ArrayAd<double, 1> conv_rad(pixel_list.size(), high_resolution_radiance.number_variable());
+    ArrayAd<double, 1> conv_rad(static_cast<int>(pixel_list.size()), high_resolution_radiance.number_variable());
 
     conv_rad.value() = apply_ils(high_resolution_wave_number, high_resolution_radiance.value(), pixel_list);
 

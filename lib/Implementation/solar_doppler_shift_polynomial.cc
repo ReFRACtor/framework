@@ -78,7 +78,7 @@ Type Poly(size_t k, const Vector &a, const Type &z)
                 Vector b(d - k + 1);
                 for(i = k; i <= d; i++)
                 {        factor   *= i;
-                        tmp       = factor;
+                        tmp       = static_cast<double>(factor);
                         b[i - k]  = a[i] * tmp; 
                         factor   /= (i - k + 1);
                 }
@@ -186,8 +186,8 @@ void SolarDopplerShiftPolynomial::calc_solar_distance
   // January 1 set to 1. 
   ptime pt(t);
   double doy = pt.date().day_of_year() +
-    ((double) pt.time_of_day().total_nanoseconds()) / 
-    (hours(24).total_nanoseconds()) + 0.5;
+    (static_cast<double>(pt.time_of_day().total_nanoseconds())) / 
+    static_cast<double>(hours(24).total_nanoseconds()) + 0.5;
   
   // The "0" here refers to the "0th" derivative, e.g., we just return
   // the results of the polynomial.

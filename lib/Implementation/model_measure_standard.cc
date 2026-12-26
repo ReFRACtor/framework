@@ -82,8 +82,8 @@ void ModelMeasureStandard::measurement_eval()
   msrmnt_is_const = s0.data_ad().is_constant();
   if(!s0.data_ad().is_constant())
     msrmnt_jacobian.reference(s0.data_ad().jacobian());
-  for(int i = 1; i < (int) obs.size(); ++i) {
-    SpectralRange s1 = obs[i]->radiance_all().spectral_range();
+  for(int i = 1; i < static_cast<int>(obs.size()); ++i) {
+    SpectralRange s1 = obs[static_cast<std::size_t>(i)]->radiance_all().spectral_range();
     append_array(msrmnt, s1.data());
     Range r_to(Se.rows(), msrmnt.rows()-1);
     // Some of the observations might have a zero sized jacobian, so
@@ -118,8 +118,8 @@ void ModelMeasureStandard::measurement_eval()
 void ModelMeasureStandard::measurement_error_cov_eval()
 {
   Array<double, 1> se(sqr(obs[0]->radiance_all().spectral_range().uncertainty()));
-  for(int i = 1; i < (int) obs.size(); ++i) {
-    Array<double, 1> a(sqr(obs[i]->radiance_all().spectral_range().uncertainty()));
+  for(int i = 1; i < static_cast<int>(obs.size()); ++i) {
+    Array<double, 1> a(sqr(obs[static_cast<std::size_t>(i)]->radiance_all().spectral_range().uncertainty()));
     append_array(se, a);
   }
   // No observation has an uncertainty: leave Se empty, as measurement_eval
@@ -178,9 +178,9 @@ void ModelMeasureStandard::radiance_from_fm(bool skip_check)
   bool k_const = rad_mod.data_ad().is_constant();
   if(!rad_mod.data_ad().is_constant())
     K.reference(rad_mod.data_ad().jacobian());
-  for(int i = 1; i < (int) obs.size(); ++i) {
-    SpectralRange s1 = obs[i]->radiance_all().spectral_range();
-    Spectrum s2 = fm[i]->radiance_all(false);
+  for(int i = 1; i < static_cast<int>(obs.size()); ++i) {
+    SpectralRange s1 = obs[static_cast<std::size_t>(i)]->radiance_all().spectral_range();
+    Spectrum s2 = fm[static_cast<std::size_t>(i)]->radiance_all(false);
     SpectralRange s3 = s2.spectral_range().convert(s1.units());
     Range r_to(M.rows(), M.rows() + s3.data_ad().value().rows()-1);
     append_array(M, s3.data_ad().value());

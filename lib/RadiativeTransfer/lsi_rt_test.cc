@@ -199,7 +199,7 @@ namespace {
 // Wavenumbers Start, Start + Step, ... up to End.
 Array<double, 1> quick_wn(double Start, double End, double Step)
 {
-  int n = (int) std::round((End - Start) / Step) + 1;
+  int n = static_cast<int>(std::round((End - Start) / Step)) + 1;
   Array<double, 1> wn(n);
   for(int i = 0; i < n; ++i)
     wn(i) = Start + i * Step;

@@ -27,11 +27,11 @@ public:
 	       const std::vector<boost::shared_ptr<SpectralRange> >& Rad);
   virtual ~Level1bCache() {}
   void print(std::ostream& Os) const override {Os << "Level1bCache";}
-  int number_spectrometer() const override { return (int) lat.size(); }
+  int number_spectrometer() const override { return static_cast<int>(lat.size()); }
   DoubleWithUnit latitude(int i) const override 
   { 
     range_check(i, 0, number_spectrometer());
-    return lat[i];
+    return lat[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -41,12 +41,12 @@ public:
   void set_latitude(int i, const DoubleWithUnit& V)
   { 
     range_check(i, 0, number_spectrometer());
-    lat[i] = V;
+    lat[static_cast<std::size_t>(i)] = V;
   }
   DoubleWithUnit longitude(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
-    return lon[i];
+    return lon[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -56,12 +56,12 @@ public:
   void set_longitude(int i, const DoubleWithUnit& V)
   { 
     range_check(i, 0, number_spectrometer());
-    lon[i] = V;
+    lon[static_cast<std::size_t>(i)] = V;
   }
   DoubleWithUnit sounding_zenith(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
-    return szen[i];
+    return szen[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -71,12 +71,12 @@ public:
   void set_sounding_zenith(int i, const DoubleWithUnit& V)
   { 
     range_check(i, 0, number_spectrometer());
-    szen[i] = V;
+    szen[static_cast<std::size_t>(i)] = V;
   }
   DoubleWithUnit sounding_azimuth(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
-    return sazm[i];
+    return sazm[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -86,12 +86,12 @@ public:
   void set_sounding_azimuth(int i, const DoubleWithUnit& V)
   { 
     range_check(i, 0, number_spectrometer());
-    sazm[i] = V;
+    sazm[static_cast<std::size_t>(i)] = V;
   }
   DoubleWithUnit solar_zenith(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
-    return solzen[i];
+    return solzen[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -101,12 +101,12 @@ public:
   void set_solar_zenith(int i, const DoubleWithUnit& V)
   { 
     range_check(i, 0, number_spectrometer());
-    solzen[i] = V;
+    solzen[static_cast<std::size_t>(i)] = V;
   }
   DoubleWithUnit solar_azimuth(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
-    return solazm[i];
+    return solazm[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -116,12 +116,12 @@ public:
   void set_solar_azimuth(int i, const DoubleWithUnit& V)
   { 
     range_check(i, 0, number_spectrometer());
-    solazm[i] = V;
+    solazm[static_cast<std::size_t>(i)] = V;
   }
   DoubleWithUnit altitude(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
-    return alt[i];
+    return alt[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -131,12 +131,12 @@ public:
   void set_altitude(int i, const DoubleWithUnit& V) 
   { 
     range_check(i, 0, number_spectrometer());
-    alt[i] = V;
+    alt[static_cast<std::size_t>(i)] = V;
   }
   DoubleWithUnit relative_velocity(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
-    return rvel[i];
+    return rvel[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -146,12 +146,12 @@ public:
   void set_relative_velocity(int i, const DoubleWithUnit& V)
   { 
     range_check(i, 0, number_spectrometer());
-    rvel[i] = V;
+    rvel[static_cast<std::size_t>(i)] = V;
   }
   blitz::Array<double, 1> stokes_coefficient(int i) const override
   {
     range_check(i, 0, number_spectrometer());
-    return stk_coeff[i];
+    return stk_coeff[static_cast<std::size_t>(i)];
   }    
 
 //-----------------------------------------------------------------------
@@ -161,13 +161,13 @@ public:
   void set_stokes_coefficient(int i, const blitz::Array<double, 1>& V)
   { 
     range_check(i, 0, number_spectrometer());
-    stk_coeff[i].reference(V.copy());
+    stk_coeff[static_cast<std::size_t>(i)].reference(V.copy());
   }
 
   SpectralDomain sample_grid(int i) const override
   {
     range_check(i, 0, number_spectrometer());
-    return samp_grid[i];
+    return samp_grid[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -177,13 +177,13 @@ public:
   void set_sample_grid(int i, const SpectralDomain& V)
   {
     range_check(i, 0, number_spectrometer());
-    samp_grid[i] = V;
+    samp_grid[static_cast<std::size_t>(i)] = V;
   }
 
   Time time(int i) const override
   {
     range_check(i, 0, number_spectrometer());
-    return tm[i];
+    return tm[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -193,12 +193,12 @@ public:
   void set_time(int i, const Time& V)
   { 
     range_check(i, 0, number_spectrometer());
-    tm[i] = V;
+    tm[static_cast<std::size_t>(i)] = V;
   }
   SpectralRange radiance(int i) const override
   { 
     range_check(i, 0, number_spectrometer());
-    return rad[i];
+    return rad[static_cast<std::size_t>(i)];
   }
 
 //-----------------------------------------------------------------------
@@ -208,7 +208,7 @@ public:
   void set_radiance(int i, const SpectralRange& V)
   { 
     range_check(i, 0, number_spectrometer());
-    rad[i] = V;
+    rad[static_cast<std::size_t>(i)] = V;
   }
 
 //-----------------------------------------------------------------------
@@ -220,15 +220,15 @@ public:
 		    const std::vector<int>& Plist)
   { 
     range_check(i, 0, number_spectrometer());
-    if(V.data().rows() != (int) Plist.size())
+    if(V.data().rows() != static_cast<int>(Plist.size()))
       throw Exception("Spectral Range is not the same size as Plist");
-    blitz::Array<double, 1> rnew = rad[i].data().copy();
-    blitz::Array<double, 1> unew = rad[i].uncertainty().copy();
-    for(int j = 0; j < (int) Plist.size(); ++j) {
-      rnew(Plist[j]) = V.data()(j);
-      unew(Plist[j]) = V.uncertainty()(j);
+    blitz::Array<double, 1> rnew = rad[static_cast<std::size_t>(i)].data().copy();
+    blitz::Array<double, 1> unew = rad[static_cast<std::size_t>(i)].uncertainty().copy();
+    for(int j = 0; j < static_cast<int>(Plist.size()); ++j) {
+      rnew(Plist[static_cast<std::size_t>(j)]) = V.data()(j);
+      unew(Plist[static_cast<std::size_t>(j)]) = V.uncertainty()(j);
     }
-    rad[i] = SpectralRange(rnew, V.units(), unew);
+    rad[static_cast<std::size_t>(i)] = SpectralRange(rnew, V.units(), unew);
   }
 
 private:

@@ -40,12 +40,12 @@ public:
   // by the objects we contain.
   void notify_update([[maybe_unused]] const StateVector& Sv ) override
   { notify_update_do(*this); }
-  int number_species() const override {return (int) vmr.size(); }
-  virtual int number_spectrometer() const {return (int) alt.size();}
+  int number_species() const override {return static_cast<int>(vmr.size()); }
+  virtual int number_spectrometer() const {return static_cast<int>(alt.size());}
   virtual int number_layer() const { return press->number_layer(); }
   std::string gas_name(int Species_index) const override 
   { range_check(Species_index, 0, number_species());
-    return vmr[Species_index]->gas_name();
+    return vmr[static_cast<std::size_t>(Species_index)]->gas_name();
   }
 
 //-----------------------------------------------------------------------
@@ -244,7 +244,7 @@ private:
     if(h2o_index < 0)
       return AutoDerivativeWithUnit<double>(0, units::dimensionless);
     else
-      return AutoDerivativeWithUnit<double>(vmr[h2o_index]->volume_mixing_ratio(P.convert(Unit("Pa")).value), units::dimensionless);
+      return AutoDerivativeWithUnit<double>(vmr[static_cast<std::size_t>(h2o_index)]->volume_mixing_ratio(P.convert(Unit("Pa")).value), units::dimensionless);
   }
   AutoDerivativeWithUnit<double>
   o2_vmr_func(const DoubleWithUnit& P) const
@@ -252,14 +252,14 @@ private:
     if(o2_index < 0)
       return AutoDerivativeWithUnit<double>(0, units::dimensionless);
     else
-      return AutoDerivativeWithUnit<double>(vmr[o2_index]->volume_mixing_ratio(P.convert(Unit("Pa")).value), units::dimensionless);
+      return AutoDerivativeWithUnit<double>(vmr[static_cast<std::size_t>(o2_index)]->volume_mixing_ratio(P.convert(Unit("Pa")).value), units::dimensionless);
   }
   AutoDerivativeWithUnit<double>
   vmr_func(int Species_index, const DoubleWithUnit& P) const
-  { return AutoDerivativeWithUnit<double>(vmr[Species_index]->volume_mixing_ratio(P.convert(Unit("Pa")).value), units::dimensionless); }
+  { return AutoDerivativeWithUnit<double>(vmr[static_cast<std::size_t>(Species_index)]->volume_mixing_ratio(P.convert(Unit("Pa")).value), units::dimensionless); }
   AutoDerivativeWithUnit<double>
   gravity_func(int Spec_index, const DoubleWithUnit& P) const
-  { return alt[Spec_index]->gravity(AutoDerivativeWithUnit<double>(P.value, P.units)); }
+  { return alt[static_cast<std::size_t>(Spec_index)]->gravity(AutoDerivativeWithUnit<double>(P.value, P.units)); }
   ArrayAdWithUnit<double, 2> subset_broadener(const ArrayAd<double, 2> bvmr,
 					      const Absco& a) const;
   AbsorberAbsco() :cache_tau_gas_stale(true) {}

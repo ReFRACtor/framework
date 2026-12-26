@@ -282,7 +282,7 @@ SpectralDomain SpectralDomain::add_padding(const DoubleWithUnit& padding)
 
     double pad_amount = padding.convert(units_).value;
 
-    int num_end_points = ceil(pad_amount / max(grid_spacing_left, grid_spacing_right));
+    int num_end_points = static_cast<int>(ceil(pad_amount / max(grid_spacing_left, grid_spacing_right)));
 
     // Create the padded array and add the input grid in the middle
     ArrayAd<double, 1> grid_padded_ad(grid_in.rows() + 2*num_end_points, data_ad().number_variable());

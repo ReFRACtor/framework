@@ -48,15 +48,15 @@ BOOST_AUTO_TEST_CASE(compare_with_fortran)
 
     auto eigen_f = PCAEigenSolverFortran(gridded_data_f, num_eofs);
 
-    int num_var = gridded_data_g.size();
+    int num_var = static_cast<int>(gridded_data_g.size());
     BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.principal_components(), eigen_g.principal_components(), 1e-10);
 
     for (int ivar = 0; ivar < num_var; ivar++) {
-        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.eof_properties()[ivar], eigen_g.eof_properties()[ivar], 1e-10);
-        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.data_mean()[ivar], eigen_g.data_mean()[ivar], 1e-10);
+        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.eof_properties()[static_cast<std::size_t>(ivar)], eigen_g.eof_properties()[static_cast<std::size_t>(ivar)], 1e-10);
+        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.data_mean()[static_cast<std::size_t>(ivar)], eigen_g.data_mean()[static_cast<std::size_t>(ivar)], 1e-10);
 
         // These should always match since the routine is defined in the base class
-        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.data_perturbations()[ivar], eigen_g.data_perturbations()[ivar], 1e-10);
+        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.data_perturbations()[static_cast<std::size_t>(ivar)], eigen_g.data_perturbations()[static_cast<std::size_t>(ivar)], 1e-10);
     }
 }
 
@@ -76,18 +76,18 @@ BOOST_AUTO_TEST_CASE(one_point)
     auto eigen_f = PCAEigenSolverFortran(gridded_data_f, num_eofs);
 
     // Check that Fortran and C++ methods agree for 1 data point
-    int num_var = gridded_data_g.size();
+    int num_var = static_cast<int>(gridded_data_g.size());
     BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.principal_components(), eigen_g.principal_components(), 1e-10);
 
     for (int ivar = 0; ivar < num_var; ivar++) {
-        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.eof_properties()[ivar], eigen_g.eof_properties()[ivar], 1e-10);
-        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.data_mean()[ivar], eigen_g.data_mean()[ivar], 1e-10);
+        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.eof_properties()[static_cast<std::size_t>(ivar)], eigen_g.eof_properties()[static_cast<std::size_t>(ivar)], 1e-10);
+        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.data_mean()[static_cast<std::size_t>(ivar)], eigen_g.data_mean()[static_cast<std::size_t>(ivar)], 1e-10);
 
         // These should always match since the routine is defined in the base class
-        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.data_perturbations()[ivar], eigen_g.data_perturbations()[ivar], 1e-10);
+        BOOST_CHECK_MATRIX_CLOSE_TOL(eigen_f.data_perturbations()[static_cast<std::size_t>(ivar)], eigen_g.data_perturbations()[static_cast<std::size_t>(ivar)], 1e-10);
 
         // With only 1 data point the mean is the same as the input data
-        BOOST_CHECK_MATRIX_CLOSE_TOL(gridded_data_g[ivar](ra, 0), exp(eigen_g.data_mean()[ivar]), 1e-10);
+        BOOST_CHECK_MATRIX_CLOSE_TOL(gridded_data_g[static_cast<std::size_t>(ivar)](ra, 0), exp(eigen_g.data_mean()[static_cast<std::size_t>(ivar)]), 1e-10);
     }
 }
 
@@ -308,9 +308,9 @@ BOOST_AUTO_TEST_CASE(eigensolver_variants)
                                 &f.fail, &mlen, msg.dataFirst(), &tlen,
                                 trace.dataFirst());
         BOOST_CHECK(!f.fail);
-        BOOST_CHECK_EQUAL((int) f.before, 0xAA);
+        BOOST_CHECK_EQUAL(static_cast<int>(f.before), 0xAA);
         for(int i = 0; i < 3; ++i)
-          BOOST_CHECK_EQUAL((int) f.after[i], 0xBB);
+          BOOST_CHECK_EQUAL(static_cast<int>(f.after[i]), 0xBB);
         std::vector<Array<double, 2> > d = {od, ssa, aod2c, one_var(alb)[0]};
         PCAEigenSolverGeneric g(d, num_eofs);
         check_eigen(g, eofs, pc, "pca_eigensolver_aer_alb");
@@ -334,9 +334,9 @@ BOOST_AUTO_TEST_CASE(eigensolver_variants)
                                     &mlen, msg.dataFirst(), &tlen,
                                     trace.dataFirst());
         BOOST_CHECK(!f.fail);
-        BOOST_CHECK_EQUAL((int) f.before, 0xAA);
+        BOOST_CHECK_EQUAL(static_cast<int>(f.before), 0xAA);
         for(int i = 0; i < 3; ++i)
-          BOOST_CHECK_EQUAL((int) f.after[i], 0xBB);
+          BOOST_CHECK_EQUAL(static_cast<int>(f.after[i]), 0xBB);
         std::vector<Array<double, 2> > d = {od, ssa, aod2c, one_var(alb)[0],
                                             one_var(bb)[0]};
         PCAEigenSolverGeneric g(d, num_eofs);

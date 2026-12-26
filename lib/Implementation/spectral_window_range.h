@@ -63,21 +63,21 @@ public:
 
   const blitz::Array<bool, 1>& bad_sample_mask(int sensor_index) const
   {
-    if (sensor_index < 0 || sensor_index >= (int) bad_sample_mask_.size()) {
+    if (sensor_index < 0 || sensor_index >= static_cast<int>(bad_sample_mask_.size())) {
       Exception err;
       err << "Bad sensor index " << sensor_index << ", out of range of bad sample mask size: "
 	  << bad_sample_mask_.size();
       throw err;
     }
 
-    return bad_sample_mask_[sensor_index];
+    return bad_sample_mask_[static_cast<std::size_t>(sensor_index)];
   }
 
   void bad_sample_mask(const blitz::Array<bool, 1>& M, int sensor_index)
   {
     // Populate with empty arrays for all channels
     if (bad_sample_mask_.size() == 0) {
-      if (sensor_index < 0 || sensor_index >= (int) range_.rows()) {
+      if (sensor_index < 0 || sensor_index >= static_cast<int>(range_.rows())) {
 	Exception err;
 	err << "Bad sensor index " << sensor_index << ", out of range of the number of spectrometers: "
 	    << range_.rows();
@@ -88,13 +88,13 @@ public:
       }
     }
 
-    if (sensor_index < 0 || sensor_index >= (int) bad_sample_mask_.size()) {
+    if (sensor_index < 0 || sensor_index >= static_cast<int>(bad_sample_mask_.size())) {
       Exception err;
       err << "Bad sensor index " << sensor_index << ", out of range of bad sample mask size: "
 	  << bad_sample_mask_.size();
       throw err;
     }
-    bad_sample_mask_[sensor_index].reference(M.copy());
+    bad_sample_mask_[static_cast<std::size_t>(sensor_index)].reference(M.copy());
   }
 
 private:

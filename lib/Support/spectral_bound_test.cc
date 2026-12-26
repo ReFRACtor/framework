@@ -17,8 +17,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
   SpectralBound sb(lbound, ubound);
   BOOST_CHECK_EQUAL(sb.number_spectrometer(), 3);
   for(int i = 0; i < 3; ++i) {
-    BOOST_CHECK_CLOSE(sb.lower_bound(i).value, lbound[i].value, 1e-4);
-    BOOST_CHECK_CLOSE(sb.upper_bound(i).value, ubound[i].value, 1e-4);
+    BOOST_CHECK_CLOSE(sb.lower_bound(i).value, lbound[static_cast<std::size_t>(i)].value, 1e-4);
+    BOOST_CHECK_CLOSE(sb.upper_bound(i).value, ubound[static_cast<std::size_t>(i)].value, 1e-4);
   }
 }
 

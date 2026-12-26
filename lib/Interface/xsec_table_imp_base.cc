@@ -69,10 +69,10 @@ const ArrayWithUnit<double, 1> XSecTableImpBase::cross_section_coefficients(Doub
     // Convert to grid units
     double interp_point = spectral_point.convert_wave(spectral_grid_values.units).value;
 
-    Array<double, 1> coeffs(data_interp.size() - 1);
+    Array<double, 1> coeffs(static_cast<int>(data_interp.size() - 1));
 
-    for(int coeff_col = 1; coeff_col < (int) data_interp.size(); coeff_col++) {
-        coeffs(coeff_col - 1) = (*data_interp[coeff_col])(interp_point) / conversion_factor;
+    for(int coeff_col = 1; coeff_col < static_cast<int>(data_interp.size()); coeff_col++) {
+        coeffs(coeff_col - 1) = (*data_interp[static_cast<std::size_t>(coeff_col)])(interp_point) / conversion_factor;
     }
 
     return ArrayWithUnit<double, 1>(coeffs, xsec_units);

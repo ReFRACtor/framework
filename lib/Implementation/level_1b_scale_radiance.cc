@@ -23,7 +23,7 @@ REGISTER_LUA_END()
 
 SpectralRange Level1bScaleRadiance::radiance(int Spec_index) const
 {
-    range_check(Spec_index, 0, (int) scaling.rows());
+    range_check(Spec_index, 0, static_cast<int>(scaling.rows()));
     SpectralRange rad = l1b->radiance(Spec_index);
     return SpectralRange(Array<double, 1>(rad.data() * scaling(Spec_index)), rad.units(), rad.uncertainty());
 }

@@ -235,7 +235,7 @@ int MerraAerosol::file_index(const HdfFile& Merra_climatology,
   double* f = std::lower_bound(value_data.data(), 
 			       value_data.data() + value_data.rows(), 
 			       value);
-  int i = f - value_data.data();
+  int i = static_cast<int>(f - value_data.data());
   if(((value - value_data(i - 1)) / (value_data(i) - value_data(i - 1))) < 0.5)
     return i - 1;
   else

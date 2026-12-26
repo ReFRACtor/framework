@@ -163,7 +163,7 @@ BOOST_AUTO_TEST_CASE(extension_notify_and_corrections)
   // The corrections of each spectrometer, and the notification when an
   // Ils or a correction changes
   BOOST_CHECK_EQUAL(inst->subobject_list().size() >=
-                    (size_t) inst->number_spectrometer(), true);
+                    static_cast<size_t>(inst->number_spectrometer()), true);
   CountObserver<Instrument> c;
   inst->add_observer(c);
   inst->notify_update(*inst->ils(0));

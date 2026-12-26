@@ -39,7 +39,7 @@ bool Convert_from_photon)
 : param(Param), convert_from_photon(Convert_from_photon)
 {
   using namespace units;
-  range_min_check((int) Param.value.size(), 1);
+  range_min_check(static_cast<int>(Param.value.size()), 1);
   Param.units.is_commensurate(ph / (s * m * m * micron));
 }
 
@@ -70,8 +70,8 @@ Spectrum SolarContinuumPolynomial::solar_continuum_spectrum(
   ArrayWithUnit<double, 1> res;
   res.value.resize(wl.shape());
   res.units = param.units;
-  res.value = param.value(param.value.size() - 1);
-  for(int i = ((int) param.value.size()) - 2; i >= 0; i--) {
+  res.value = param.value(static_cast<int>(param.value.size() - 1));
+  for(int i = (static_cast<int>(param.value.size())) - 2; i >= 0; i--) {
     res.value *= wl;
     res.value += param.value(i);
   }

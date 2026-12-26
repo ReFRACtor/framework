@@ -112,8 +112,8 @@ BOOST_AUTO_TEST_CASE(one_forward_model)
   ModelMeasureStandardForTest mm(fm1(), obs1(), sv);
   BOOST_CHECK_EQUAL(mm.expected_parameter_size(), 2);
   BOOST_CHECK(mm.state_vector() == sv);
-  BOOST_CHECK_EQUAL((int) mm.forward_model().size(), 1);
-  BOOST_CHECK_EQUAL((int) mm.observation().size(), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(mm.forward_model().size()), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(mm.observation().size()), 1);
   BOOST_CHECK(!mm.model_computed());
   mm.parameters(x);
   // The parameters go to the state vector.

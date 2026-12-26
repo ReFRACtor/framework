@@ -364,7 +364,7 @@ BOOST_AUTO_TEST_CASE(linear_known_answer)
   BOOST_CHECK_EQUAL(cnt.n, 2);
   BOOST_CHECK_EQUAL(cf->ncall, 2);
   BOOST_CHECK(cs.fit_statistic().fit_succeeded);
-  BOOST_CHECK_EQUAL(cs.outcome_flag(), (int) FitStatistic::CONVERGE_ALL_BAND_OK);
+  BOOST_CHECK_EQUAL(cs.outcome_flag(), static_cast<int>(FitStatistic::CONVERGE_ALL_BAND_OK));
   Array<double, 2> spost(2, 2);
   spost = 17.5, -7.125,
           -7.125, 6.5625;
@@ -419,7 +419,7 @@ BOOST_AUTO_TEST_CASE(band_not_ok)
   ig = xa;
   BOOST_CHECK(cs.solve(ig, xa, sa));
   BOOST_CHECK_EQUAL(cs.outcome_flag(),
-                    (int) FitStatistic::CONVERGE_NOT_ALL_BAND_OK);
+                    static_cast<int>(FitStatistic::CONVERGE_NOT_ALL_BAND_OK));
 }
 
 BOOST_AUTO_TEST_CASE(exceed_max_iteration)
@@ -435,7 +435,7 @@ BOOST_AUTO_TEST_CASE(exceed_max_iteration)
   BOOST_CHECK(!cs.solve(ig, xa, sa));
   BOOST_CHECK_EQUAL(cs.number_iteration(), 2);
   BOOST_CHECK(!cs.fit_statistic().fit_succeeded);
-  BOOST_CHECK_EQUAL(cs.outcome_flag(), (int) FitStatistic::EXCEED_MAX_ITERATION);
+  BOOST_CHECK_EQUAL(cs.outcome_flag(), static_cast<int>(FitStatistic::EXCEED_MAX_ITERATION));
   // evaluate_quality refuses a fit that didn't succeed.
   FitStatistic fs = cs.fit_statistic();
   BOOST_CHECK_THROW(cs.convergence_check()->evaluate_quality
@@ -483,7 +483,7 @@ BOOST_AUTO_TEST_CASE(exceed_max_divergent)
   sa = 100;
   ig = -3;
   BOOST_CHECK(!cs.solve(ig, xa, sa));
-  BOOST_CHECK_EQUAL(cs.outcome_flag(), (int) FitStatistic::EXCEED_MAX_DIVERGENT);
+  BOOST_CHECK_EQUAL(cs.outcome_flag(), static_cast<int>(FitStatistic::EXCEED_MAX_DIVERGENT));
   BOOST_CHECK(!cs.fit_statistic().fit_succeeded);
 }
 

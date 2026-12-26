@@ -74,7 +74,7 @@ Unit::Unit()
   :conversion_to_si_(1.0)
 {
   for(int i = 0; i < number_base_unit; ++i)
-    base_unit_powers_[i] = 0;
+    base_unit_powers_[static_cast<std::size_t>(i)] = 0;
 }
 
 //-----------------------------------------------------------------------
@@ -96,7 +96,7 @@ Unit& Unit::operator*=(const Unit& Dunit)
   name_ += " " + Dunit.name();
   conversion_to_si_ *= Dunit.conversion_to_si();
   for(int i = 0; i < number_base_unit; ++i)
-    base_unit_powers_[i] += Dunit.base_unit_powers()[i];
+    base_unit_powers_[static_cast<std::size_t>(i)] += Dunit.base_unit_powers()[static_cast<std::size_t>(i)];
   return *this;
 }
 
@@ -126,7 +126,7 @@ Unit& Unit::operator/=(const Unit& Dunit)
   name_ += " / (" + Dunit.name() + ")";
   conversion_to_si_ /= Dunit.conversion_to_si();
   for(int i = 0; i < number_base_unit; ++i)
-    base_unit_powers_[i] -= Dunit.base_unit_powers()[i];
+    base_unit_powers_[static_cast<std::size_t>(i)] -= Dunit.base_unit_powers()[static_cast<std::size_t>(i)];
   return *this;
 }
 
@@ -154,7 +154,7 @@ void Unit::print(std::ostream& Os) const
      << "  Conversion to SI: " << conversion_to_si_ << "\n"
      << "  Unit powers: (";
   for(int i = 0; i < number_base_unit - 1; ++i)
-    Os << base_unit_powers_[i] << ", ";
+    Os << base_unit_powers_[static_cast<std::size_t>(i)] << ", ";
   Os << base_unit_powers_[number_base_unit - 1] << ")\n";
 }
 
@@ -328,10 +328,10 @@ struct unit_parser : qi::grammar<iterator_type, Unit()>
     term = (unit [_val *= _1] || ('(' >> ws >> exp [_val *= _1] >> ws >> ')'))
       // This complicated expression just matches things like
       // "^5" or "^{-1}".
-      >> -((ws >> lit('^') >> ws >> int_ [_val = bind((pow_f) &pow,_val, _1)])
+      >> -((ws >> lit('^') >> ws >> int_ [_val = bind(static_cast<pow_f>(&pow),_val, _1)])
 	   ||
 	   (ws >> lit('^') >> ws >> lit('{') >> ws 
-	    >> int_ [_val = bind((pow_f) &pow,_val, _1)]
+	    >> int_ [_val = bind(static_cast<pow_f>(&pow),_val, _1)]
 	    >> ws >> lit('}'))
 	   );
     

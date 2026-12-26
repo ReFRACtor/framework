@@ -20,7 +20,7 @@ void FpLogger::flush(log_level l)
 {
   std::string s = os.str();
   os.str("");
-  if((int) l > verbosity_level_)
+  if(static_cast<int>(l) > verbosity_level_)
     return;
   switch(l) {
   case LogImp::DEBUG:

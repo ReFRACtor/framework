@@ -20,20 +20,20 @@ public:
     bool incoming_smaller = false;
     if(data.cols() == 0) {
       for(int i = 0; i < D - 1; ++i)
-        sz[i + 2] = dt.shape()[i];
+        sz[static_cast<unsigned int>(i + 2)] = dt.shape()[static_cast<unsigned int>(i)];
       sz[0] = 1;
       sz[1] = 1;
     } else {
       for(int i = 0; i < D - 1; ++i) {
         // Grow data array if incoming data is bigger in 
         // a dimension
-        if(dt.shape()[i] > data.shape()[i + 2]) {
-          sz[i+2] = dt.shape()[i];
-        } else if(dt.shape()[i] < data.shape()[i + 2]) {
+        if(dt.shape()[static_cast<unsigned int>(i)] > data.shape()[static_cast<unsigned int>(i + 2)]) {
+          sz[static_cast<unsigned int>(i+2)] = dt.shape()[static_cast<unsigned int>(i)];
+        } else if(dt.shape()[static_cast<unsigned int>(i)] < data.shape()[static_cast<unsigned int>(i + 2)]) {
           incoming_smaller = true;
-          sz[i+2] = data.shape()[i+2];
+          sz[static_cast<unsigned int>(i+2)] = data.shape()[static_cast<unsigned int>(i+2)];
         } else {
-          sz[i+2] = data.shape()[i+2];
+          sz[static_cast<unsigned int>(i+2)] = data.shape()[static_cast<unsigned int>(i+2)];
         }
       }
       sz[0] = 1;

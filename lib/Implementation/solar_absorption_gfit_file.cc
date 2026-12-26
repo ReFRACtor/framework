@@ -77,7 +77,7 @@ Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum( const SpectralDomai
   int ncp = spec_domain.data().rows();
 
   int lunr = 99;
-  int file_len = line_list_file_.length();
+  int file_len = static_cast<int>(line_list_file_.length());
 
   // solar_pts numbers its points from 1, so it is given the point one
   // grid step below the first one we want: its point i (1-based) is

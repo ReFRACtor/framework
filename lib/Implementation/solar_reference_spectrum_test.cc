@@ -32,7 +32,7 @@ BOOST_AUTO_TEST_CASE(basic)
   sr.SolarReferenceSpectrum::print(os);
   BOOST_CHECK_EQUAL(os.str(), "SolarReferenceSpectrum\n");
   std::vector<boost::shared_ptr<GenericObject> > sub = sr.subobject_list();
-  BOOST_CHECK_EQUAL((int) sub.size(), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(sub.size()), 2);
   BOOST_CHECK(sub[0] == ref);
   BOOST_CHECK(sub[1] == doppler);
   // Linear interpolation, divided by the square of the distance

@@ -74,7 +74,7 @@ BOOST_AUTO_TEST_CASE(solve)
   boost::shared_ptr<ConvergenceCheck> conv = boost::make_shared<ChisqConvergence>();
   ConnorSolverMAP cs(nlls, conv, 100);
   cs.solve();
-  BOOST_CHECK_EQUAL((int) cs.status(), (int) IterativeSolver::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(cs.status()), static_cast<int>(IterativeSolver::SUCCESS));
   Array<double, 1> x(nlls->parameters().copy());
   for(int i = 0; i < 5; ++i)
     BOOST_CHECK_CLOSE(x(i), i + 1.0, 1e-2);
@@ -82,7 +82,7 @@ BOOST_AUTO_TEST_CASE(solve)
   BOOST_CHECK(cs.convergence_check() == conv);
   BOOST_CHECK(cs.number_iteration() > 0);
   BOOST_CHECK(cs.number_divergent() >= 0);
-  BOOST_CHECK_EQUAL(cs.outcome_flag(), (int) cs.fit_statistic().outcome);
+  BOOST_CHECK_EQUAL(cs.outcome_flag(), static_cast<int>(cs.fit_statistic().outcome));
   BOOST_CHECK_EQUAL(cs.x_update().rows(), 5);
   REFRACTOR_CHECK_SNAPSHOT("number_iteration", 1.0 * cs.number_iteration());
   REFRACTOR_CHECK_SNAPSHOT("number_divergent", 1.0 * cs.number_divergent());
@@ -102,7 +102,7 @@ BOOST_AUTO_TEST_CASE(create)
                              0.0);
   BOOST_REQUIRE(s);
   s->solve();
-  BOOST_CHECK_EQUAL((int) s->status(), (int) IterativeSolver::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(s->status()), static_cast<int>(IterativeSolver::SUCCESS));
   BOOST_CHECK_CLOSE(nlls->parameters()(0), 1.0, 1e-2);
 }
 

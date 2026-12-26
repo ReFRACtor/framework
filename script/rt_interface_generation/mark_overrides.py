@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Write ``override`` on the methods of generated headers that override one.
 
     mark_overrides.py <directory of the generated headers>

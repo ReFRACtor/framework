@@ -139,7 +139,7 @@ public:
 /// Outcome flag. This is an integer version of FitStatistic::OUTCOME
 //-----------------------------------------------------------------------
 
-  int outcome_flag() const { return (int) fit_statistic().outcome; }
+  int outcome_flag() const { return static_cast<int>(fit_statistic().outcome); }
 
 //-----------------------------------------------------------------------
 /// Return the a priori of the last problem solved.

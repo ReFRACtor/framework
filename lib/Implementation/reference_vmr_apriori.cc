@@ -151,7 +151,7 @@ DoubleWithUnit ReferenceVmrApriori::model_tropopause_altitude() const
     // No tropopause found, use location of minimum temperature, we need at least to be two levels in for averaging
     if (lr_idx < 2) {
         Logger::warning() << "Could not determine tropopause altitude using lapse rate, falling back to minimum temperature";
-        lr_idx = min_temp_idx; 
+        lr_idx = static_cast<int>(min_temp_idx); 
     }
 
     // Altitude at which lapse rate == lr

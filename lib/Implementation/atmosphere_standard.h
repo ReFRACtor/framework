@@ -113,7 +113,7 @@ public:
 
   int number_spectrometer() const override
   {
-    return alt.size();
+    return static_cast<int>(alt.size());
   }
 
   int number_layer() const override
@@ -167,14 +167,14 @@ public:
   // state vector size used internally to allocated intermediate variables
   void notify_add(StateVector& Sv) override
   {
-    sv_jac_size = (int) Sv.state_with_derivative().number_variable();
+    sv_jac_size = static_cast<int>(Sv.state_with_derivative().number_variable());
 
     // Can handle invalidation of across channel caches when SV changes
     can_cache_channel = true;
   }
   void notify_remove(StateVector& Sv) override
   {
-    sv_jac_size = (int) Sv.state_with_derivative().number_variable();
+    sv_jac_size = static_cast<int>(Sv.state_with_derivative().number_variable());
 
     // Can no longer handle invalidation of across channel caches when
     // SV changes
@@ -183,7 +183,7 @@ public:
   void notify_update(const StateVector& Sv) override
   {
     notify_update_do(*this);
-    sv_jac_size = (int) Sv.state_with_derivative().number_variable();
+    sv_jac_size = static_cast<int>(Sv.state_with_derivative().number_variable());
 
     // Invalidate caches since changes have been made to the atmosphere classes
     invalidate_local_cache();
@@ -246,7 +246,7 @@ public:
   const boost::shared_ptr<Altitude>& altitude_ptr(int Spec_index) const
   {
     range_check(Spec_index, 0, number_spectrometer());
-    return alt[Spec_index];
+    return alt[static_cast<std::size_t>(Spec_index)];
   }
 
   //-----------------------------------------------------------------------

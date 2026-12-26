@@ -85,12 +85,12 @@ public:
   const std::vector<boost::shared_ptr<OpticalProperties> > optical_properties() const { return pca_opt; }
   const boost::shared_ptr<PCABinning> binning() const { return pca_bin; }
   const boost::shared_ptr<PCAEigenSolver> solver(const int bin_index) { 
-    if (bin_index < 0 || bin_index >= (int) pca_solvers.size()) {
+    if (bin_index < 0 || bin_index >= static_cast<int>(pca_solvers.size())) {
       Exception err;
       err << "Index for binned eigen solver: " << bin_index << " exceeds size of solvers saved: " << pca_solvers.size();
       throw err;
     }
-    return pca_solvers[bin_index];
+    return pca_solvers[static_cast<std::size_t>(bin_index)];
   }
   
   void print(std::ostream& Os, bool Short_form = false) const override;

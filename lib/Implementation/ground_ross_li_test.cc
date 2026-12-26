@@ -32,7 +32,7 @@ BOOST_AUTO_TEST_CASE(type_and_parameters)
   sv.add_observer(*g);
   sv.update_state(g->coefficient().value());
 
-  BOOST_CHECK_EQUAL((int) g->spurr_brdf_type(), (int) SpurrBrdfType::ROSSLI);
+  BOOST_CHECK_EQUAL(static_cast<int>(g->spurr_brdf_type()), static_cast<int>(SpurrBrdfType::ROSSLI));
   BOOST_CHECK_EQUAL(g->number_spectrometer(), 2);
 
   // surface_parameter is Kiso, Kvol, Kgeo of the band, at any wavenumber
@@ -75,7 +75,7 @@ BOOST_AUTO_TEST_CASE(names_and_copy)
   BOOST_CHECK_EQUAL(g->state_vector_name_i(5), "Ground Ross-Li B2 Kgeo");
 
   boost::shared_ptr<Ground> c = deep_copy(g);
-  BOOST_CHECK_EQUAL((int) c->spurr_brdf_type(), (int) SpurrBrdfType::ROSSLI);
+  BOOST_CHECK_EQUAL(static_cast<int>(c->spurr_brdf_type()), static_cast<int>(SpurrBrdfType::ROSSLI));
   BOOST_CHECK_CLOSE(c->surface_parameter(11500, 1).value()(2), 0.05, 1e-10);
 }
 
@@ -124,7 +124,7 @@ BOOST_AUTO_TEST_CASE(scaled_and_reference_point)
   GroundRossLi s(coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names,
                  boost::make_shared<StateMappingLinear>(), true);
   BOOST_CHECK(s.scaled());
-  BOOST_CHECK_EQUAL((int) s.spurr_brdf_type(), (int) SpurrBrdfType::ROSSLI_SCALED);
+  BOOST_CHECK_EQUAL(static_cast<int>(s.spurr_brdf_type()), static_cast<int>(SpurrBrdfType::ROSSLI_SCALED));
 }
 
 // Origin: plan FT9 step 4g

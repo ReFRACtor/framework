@@ -74,7 +74,7 @@ public:
       ils_list.push_back(inst->ils(i));
       corr.push_back(inst->instrument_correction(i));
     }
-    ils_list[Spec_index] = boost::make_shared<IlsGrating>
+    ils_list[static_cast<std::size_t>(Spec_index)] = boost::make_shared<IlsGrating>
       (ils->sample_grid(), ils->ils_function(), Extension);
     return boost::make_shared<IlsInstrument>(ils_list, corr);
   }

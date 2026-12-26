@@ -45,7 +45,7 @@ void Brdf_Lin_Sup_Masters::save(Archive & ar, [[maybe_unused]] const unsigned in
   std::ifstream fin(tf.file_name.string(), std::ios::binary);
   auto sz = boost::filesystem::file_size(tf.file_name);
   data.resize(sz, '\0');
-  fin.read(&data[0], sz);
+  fin.read(&data[0], static_cast<std::streamsize>(sz));
   ar & FP_NVP(data);
 }
 
@@ -57,7 +57,7 @@ void Brdf_Lin_Sup_Masters::load(Archive & ar, [[maybe_unused]] const unsigned in
   ar & FP_NVP(data);
   check_fortran_record_image(*this, data, "Brdf_Lin_Sup_Masters", "LIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
-  of.write(data.c_str(), data.size());
+  of.write(data.c_str(), static_cast<std::streamsize>(data.size()));
   of.close();
   read_fortran_file(tf.file_name.string());
 }
@@ -81,7 +81,7 @@ void Brdf_Sup_Masters::save(Archive & ar, [[maybe_unused]] const unsigned int ve
   std::ifstream fin(tf.file_name.string(), std::ios::binary);
   auto sz = boost::filesystem::file_size(tf.file_name);
   data.resize(sz, '\0');
-  fin.read(&data[0], sz);
+  fin.read(&data[0], static_cast<std::streamsize>(sz));
   ar & FP_NVP(data);
 }
 
@@ -93,7 +93,7 @@ void Brdf_Sup_Masters::load(Archive & ar, [[maybe_unused]] const unsigned int ve
   ar & FP_NVP(data);
   check_fortran_record_image(*this, data, "Brdf_Sup_Masters", "LIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
-  of.write(data.c_str(), data.size());
+  of.write(data.c_str(), static_cast<std::streamsize>(data.size()));
   of.close();
   read_fortran_file(tf.file_name.string());
 }
@@ -117,7 +117,7 @@ void Lidort_Inputs::save(Archive & ar, [[maybe_unused]] const unsigned int versi
   std::ifstream fin(tf.file_name.string(), std::ios::binary);
   auto sz = boost::filesystem::file_size(tf.file_name);
   data.resize(sz, '\0');
-  fin.read(&data[0], sz);
+  fin.read(&data[0], static_cast<std::streamsize>(sz));
   ar & FP_NVP(data);
 }
 
@@ -129,7 +129,7 @@ void Lidort_Inputs::load(Archive & ar, [[maybe_unused]] const unsigned int versi
   ar & FP_NVP(data);
   check_fortran_record_image(*this, data, "Lidort_Inputs", "LIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
-  of.write(data.c_str(), data.size());
+  of.write(data.c_str(), static_cast<std::streamsize>(data.size()));
   of.close();
   read_fortran_file(tf.file_name.string());
 }
@@ -153,7 +153,7 @@ void Lidort_Masters::save(Archive & ar, [[maybe_unused]] const unsigned int vers
   std::ifstream fin(tf.file_name.string(), std::ios::binary);
   auto sz = boost::filesystem::file_size(tf.file_name);
   data.resize(sz, '\0');
-  fin.read(&data[0], sz);
+  fin.read(&data[0], static_cast<std::streamsize>(sz));
   ar & FP_NVP(data);
 }
 
@@ -165,7 +165,7 @@ void Lidort_Masters::load(Archive & ar, [[maybe_unused]] const unsigned int vers
   ar & FP_NVP(data);
   check_fortran_record_image(*this, data, "Lidort_Masters", "LIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
-  of.write(data.c_str(), data.size());
+  of.write(data.c_str(), static_cast<std::streamsize>(data.size()));
   of.close();
   read_fortran_file(tf.file_name.string());
 }
@@ -189,7 +189,7 @@ void Lidort_L_Inputs::save(Archive & ar, [[maybe_unused]] const unsigned int ver
   std::ifstream fin(tf.file_name.string(), std::ios::binary);
   auto sz = boost::filesystem::file_size(tf.file_name);
   data.resize(sz, '\0');
-  fin.read(&data[0], sz);
+  fin.read(&data[0], static_cast<std::streamsize>(sz));
   ar & FP_NVP(data);
 }
 
@@ -201,7 +201,7 @@ void Lidort_L_Inputs::load(Archive & ar, [[maybe_unused]] const unsigned int ver
   ar & FP_NVP(data);
   check_fortran_record_image(*this, data, "Lidort_L_Inputs", "LIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
-  of.write(data.c_str(), data.size());
+  of.write(data.c_str(), static_cast<std::streamsize>(data.size()));
   of.close();
   read_fortran_file(tf.file_name.string());
 }
@@ -225,7 +225,7 @@ void Lidort_Lcs_Masters::save(Archive & ar, [[maybe_unused]] const unsigned int 
   std::ifstream fin(tf.file_name.string(), std::ios::binary);
   auto sz = boost::filesystem::file_size(tf.file_name);
   data.resize(sz, '\0');
-  fin.read(&data[0], sz);
+  fin.read(&data[0], static_cast<std::streamsize>(sz));
   ar & FP_NVP(data);
 }
 
@@ -237,7 +237,7 @@ void Lidort_Lcs_Masters::load(Archive & ar, [[maybe_unused]] const unsigned int 
   ar & FP_NVP(data);
   check_fortran_record_image(*this, data, "Lidort_Lcs_Masters", "LIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
-  of.write(data.c_str(), data.size());
+  of.write(data.c_str(), static_cast<std::streamsize>(data.size()));
   of.close();
   read_fortran_file(tf.file_name.string());
 }
@@ -261,7 +261,7 @@ void Lidort_Lps_Masters::save(Archive & ar, [[maybe_unused]] const unsigned int 
   std::ifstream fin(tf.file_name.string(), std::ios::binary);
   auto sz = boost::filesystem::file_size(tf.file_name);
   data.resize(sz, '\0');
-  fin.read(&data[0], sz);
+  fin.read(&data[0], static_cast<std::streamsize>(sz));
   ar & FP_NVP(data);
 }
 
@@ -273,7 +273,7 @@ void Lidort_Lps_Masters::load(Archive & ar, [[maybe_unused]] const unsigned int 
   ar & FP_NVP(data);
   check_fortran_record_image(*this, data, "Lidort_Lps_Masters", "LIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
-  of.write(data.c_str(), data.size());
+  of.write(data.c_str(), static_cast<std::streamsize>(data.size()));
   of.close();
   read_fortran_file(tf.file_name.string());
 }
@@ -297,7 +297,7 @@ void Lidort_Brdf_Sup_Accessories::save(Archive & ar, [[maybe_unused]] const unsi
   std::ifstream fin(tf.file_name.string(), std::ios::binary);
   auto sz = boost::filesystem::file_size(tf.file_name);
   data.resize(sz, '\0');
-  fin.read(&data[0], sz);
+  fin.read(&data[0], static_cast<std::streamsize>(sz));
   ar & FP_NVP(data);
 }
 
@@ -309,7 +309,7 @@ void Lidort_Brdf_Sup_Accessories::load(Archive & ar, [[maybe_unused]] const unsi
   ar & FP_NVP(data);
   check_fortran_record_image(*this, data, "Lidort_Brdf_Sup_Accessories", "LIDORT");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
-  of.write(data.c_str(), data.size());
+  of.write(data.c_str(), static_cast<std::streamsize>(data.size()));
   of.close();
   read_fortran_file(tf.file_name.string());
 }

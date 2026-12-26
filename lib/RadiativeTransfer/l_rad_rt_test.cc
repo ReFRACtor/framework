@@ -549,7 +549,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order_quick)
                    config_spectral_window->spectral_bound(),
                    sza, zen, azm, pure_nadir, rt_lrad_only->number_stokes(),
                    false, 4, 0.01, ps_mode);
-    lrad_quick_check(lrad_ps, sv, sv0, epsilon, mode_idx[ps_idx], wn, 2, 1e-6,
+    lrad_quick_check(lrad_ps, sv, sv0, epsilon, mode_idx[static_cast<std::size_t>(ps_idx)], wn, 2, 1e-6,
                      std::string("stokes_") + mode_name[ps_idx]);
   }
 }
@@ -893,7 +893,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order_quick)
                    config_spectral_window->spectral_bound(),
                    sza, zen, azm, pure_nadir, rt_lrad_only->number_stokes(),
                    false, 4, 0.01, ps_mode);
-    lrad_quick_check(lrad_ps, sv, sv0, epsilon, mode_idx[ps_idx], wn, 2, 1e-6,
+    lrad_quick_check(lrad_ps, sv, sv0, epsilon, mode_idx[static_cast<std::size_t>(ps_idx)], wn, 2, 1e-6,
                      std::string("stokes_") + mode_name[ps_idx]);
   }
 }

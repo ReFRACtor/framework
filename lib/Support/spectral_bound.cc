@@ -75,6 +75,6 @@ void SpectralBound::print(std::ostream& Os) const
   Os << "SpectralBound:\n"
      << "  Number spectrometer: " << number_spectrometer() << "\n";
   for(int i = 0; i < number_spectrometer(); ++i)
-    Os << "    [" << i << "]: (" << lower_b[i] << ", "
-       << upper_b[i] << ")\n";
+    Os << "    [" << i << "]: (" << lower_b[static_cast<std::size_t>(i)] << ", "
+       << upper_b[static_cast<std::size_t>(i)] << ")\n";
 }

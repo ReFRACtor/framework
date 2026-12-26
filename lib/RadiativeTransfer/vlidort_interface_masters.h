@@ -171,7 +171,7 @@ public:
   
   void read_config(const std::string& filnam_in) override {
     const char* filnam_lcl = filnam_in.c_str();
-    int filnam_in_len = (int) filnam_in.size();
+    int filnam_in_len = static_cast<int>(filnam_in.size());
     void* vbrdf_sup_in_lcl = vbrdf_sup_in_->fortran_type_ptr();
     void* vbrdf_linsup_in_lcl = vbrdf_linsup_in_->fortran_type_ptr();
     void* vbrdf_sup_inputstatus_lcl = vbrdf_sup_inputstatus_->fortran_type_ptr();
@@ -203,7 +203,7 @@ public:
   // with offline tests
   void read_fortran_file(const std::string& filename_in) {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vbrdf_sup_in_lcl = vbrdf_sup_in_->fortran_type_ptr();
     void* vbrdf_linsup_in_lcl = vbrdf_linsup_in_->fortran_type_ptr();
     void* vbrdf_sup_inputstatus_lcl = vbrdf_sup_inputstatus_->fortran_type_ptr();
@@ -219,7 +219,7 @@ public:
   // with offline tests
   void write_fortran_file(const std::string& filename_in) const {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vbrdf_sup_in_lcl = vbrdf_sup_in_->fortran_type_ptr();
     void* vbrdf_linsup_in_lcl = vbrdf_linsup_in_->fortran_type_ptr();
     void* vbrdf_sup_inputstatus_lcl = vbrdf_sup_inputstatus_->fortran_type_ptr();
@@ -371,7 +371,7 @@ public:
   
   void read_config(const std::string& filnam_in) override {
     const char* filnam_lcl = filnam_in.c_str();
-    int filnam_in_len = (int) filnam_in.size();
+    int filnam_in_len = static_cast<int>(filnam_in.size());
     void* vbrdf_sup_in_lcl = vbrdf_sup_in_->fortran_type_ptr();
     void* vbrdf_sup_inputstatus_lcl = vbrdf_sup_inputstatus_->fortran_type_ptr();
     
@@ -400,7 +400,7 @@ public:
   // with offline tests
   void read_fortran_file(const std::string& filename_in) {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vbrdf_sup_in_lcl = vbrdf_sup_in_->fortran_type_ptr();
     void* vbrdf_sup_inputstatus_lcl = vbrdf_sup_inputstatus_->fortran_type_ptr();
     void* vbrdf_sup_out_lcl = vbrdf_sup_out_->fortran_type_ptr();
@@ -414,7 +414,7 @@ public:
   // with offline tests
   void write_fortran_file(const std::string& filename_in) const {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vbrdf_sup_in_lcl = vbrdf_sup_in_->fortran_type_ptr();
     void* vbrdf_sup_inputstatus_lcl = vbrdf_sup_inputstatus_->fortran_type_ptr();
     void* vbrdf_sup_out_lcl = vbrdf_sup_out_->fortran_type_ptr();
@@ -577,7 +577,7 @@ public:
 
   void read_config(const std::string& filnam_in) override {
     const char* filnam_lcl = filnam_in.c_str();
-    int filnam_in_len = (int) filnam_in.size();
+    int filnam_in_len = static_cast<int>(filnam_in.size());
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_inputstatus_lcl = vlidort_inputstatus_->fortran_type_ptr();
@@ -615,7 +615,7 @@ public:
   // with offline tests
   void read_fortran_file(const std::string& filename_in) {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
@@ -629,7 +629,7 @@ public:
   // with offline tests
   void write_fortran_file(const std::string& filename_in) const {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
@@ -813,7 +813,7 @@ public:
   // with offline tests
   void read_fortran_file(const std::string& filename_in) {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
@@ -827,7 +827,7 @@ public:
   // with offline tests
   void write_fortran_file(const std::string& filename_in) const {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
@@ -1034,7 +1034,7 @@ public:
 
   void read_config(const std::string& filnam_in) override {
     const char* filnam_lcl = filnam_in.c_str();
-    int filnam_in_len = (int) filnam_in.size();
+    int filnam_in_len = static_cast<int>(filnam_in.size());
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_linfixin_lcl = vlidort_linfixin_->fortran_type_ptr();
@@ -1074,7 +1074,7 @@ public:
   // with offline tests
   void read_fortran_file(const std::string& filename_in) {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vlidort_linsup_lcl = vlidort_linsup_->fortran_type_ptr();
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
@@ -1090,7 +1090,7 @@ public:
   // with offline tests
   void write_fortran_file(const std::string& filename_in) const {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vlidort_linsup_lcl = vlidort_linsup_->fortran_type_ptr();
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
@@ -1390,7 +1390,7 @@ public:
   // with offline tests
   void read_fortran_file(const std::string& filename_in) {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
@@ -1408,7 +1408,7 @@ public:
   // with offline tests
   void write_fortran_file(const std::string& filename_in) const {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
@@ -1714,7 +1714,7 @@ public:
   // with offline tests
   void read_fortran_file(const std::string& filename_in) {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
@@ -1732,7 +1732,7 @@ public:
   // with offline tests
   void write_fortran_file(const std::string& filename_in) const {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
     void* vlidort_sup_lcl = vlidort_sup_->fortran_type_ptr();
@@ -1966,7 +1966,7 @@ public:
 
   void vbrdf_input_check_error(const std::string& errorfile_in) {
     const char* errorfile_lcl = errorfile_in.c_str();
-    int errorfile_in_len = (int) errorfile_in.size();
+    int errorfile_in_len = static_cast<int>(errorfile_in.size());
     void* vlidort_vbrdfcheck_status_lcl = vlidort_vbrdfcheck_status_->fortran_type_ptr();
     
     v_vbrdf_sup_accessories_m_v_vbrdf_input_check_error_wrap(&errorfile_in_len, errorfile_lcl, &vlidort_vbrdfcheck_status_lcl);
@@ -1978,7 +1978,7 @@ public:
   // with offline tests
   void read_fortran_file(const std::string& filename_in) {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vbrdf_sup_out_lcl = vbrdf_sup_out_->fortran_type_ptr();
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();
@@ -1994,7 +1994,7 @@ public:
   // with offline tests
   void write_fortran_file(const std::string& filename_in) const {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     void* vbrdf_sup_out_lcl = vbrdf_sup_out_->fortran_type_ptr();
     void* vlidort_fixin_lcl = vlidort_fixin_->fortran_type_ptr();
     void* vlidort_modin_lcl = vlidort_modin_->fortran_type_ptr();

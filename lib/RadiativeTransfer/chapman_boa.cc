@@ -174,7 +174,7 @@ void FullPhysics::refractive_geometry( // Input
   int nlayers = heights.extent(firstDim)-1;
   int nbeams = sza_values.extent(firstDim);
 
-  if((int) refr_index.size() != nbeams) {
+  if(static_cast<int>(refr_index.size()) != nbeams) {
     Exception err;
     err << "Number of refractive index objects: " << refr_index.size()
 	<< " does not match number of solar zenith angles: " << nbeams;
@@ -224,7 +224,7 @@ void FullPhysics::refractive_geometry( // Input
   for (int i = 0; i <= nlayers; i++) {
     radii(i)   = rearth + heights(i);
     for(int ibeam = 0; ibeam < nbeams; ibeam++)
-      rtimesn(i, ibeam) = radii(i) * refr_index[ibeam]->at_level(i);
+      rtimesn(i, ibeam) = radii(i) * refr_index[static_cast<std::size_t>(ibeam)]->at_level(i);
   }
 
   //  full gridding of atmosphere
@@ -372,7 +372,7 @@ void FullPhysics::full_gridding( // Inputs
       fineweight(i,k) = wgrid(k);
       AutoDerivative<double> xd = (xgrid(k) - heights(i+1)) / (heights(i) - heights(i+1));
       for(int beam_idx = 0; beam_idx < finersqnsq.extent(thirdDim); beam_idx++) {
-	AutoDerivative<double> fn = refr_index[beam_idx]->at_layer(i, xd);
+	AutoDerivative<double> fn = refr_index[static_cast<std::size_t>(beam_idx)]->at_layer(i, xd);
 	finersqnsq(i,k,beam_idx) = pow(fineradii(i,k), 2) * pow(fn, 2);
       }
     }

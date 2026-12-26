@@ -135,10 +135,10 @@ const boost::shared_ptr<PCAEigenSolver> PCARt::compute_bin_solution(const Array<
     // Copy out the intermediate variable values for the spectral domain values in the current bin
     // This requires us to copy into a new array since the bin locations won't be contiguous
     for(int dom_idx = 0; dom_idx < num_point; dom_idx++) {
-        ArrayAd<double, 2> point_packed = OpticalPropertiesPca::pack(pca_opt[data_indexes(dom_idx)]);
+        ArrayAd<double, 2> point_packed = OpticalPropertiesPca::pack(pca_opt[static_cast<std::size_t>(data_indexes(dom_idx))]);
 
         for (int var_idx = 0; var_idx < num_packed_var; var_idx++) {
-            data_list[var_idx](Range::all(), dom_idx) = point_packed.value()(Range::all(), var_idx);
+            data_list[static_cast<std::size_t>(var_idx)](Range::all(), dom_idx) = point_packed.value()(Range::all(), var_idx);
         }
     }
 
@@ -163,7 +163,7 @@ const boost::shared_ptr<PCABinOpticalProperties> PCARt::compute_bin_optical_prop
     // Compute mean IV values
     Array<double, 2> bin_mean_iv(num_layer, num_packed_var);
     for (int var_idx = 0; var_idx < num_packed_var; var_idx++) {
-        bin_mean_iv(Range::all(), var_idx) = exp(pca_solver->data_mean()[var_idx]);
+        bin_mean_iv(Range::all(), var_idx) = exp(pca_solver->data_mean()[static_cast<std::size_t>(var_idx)]);
     }
     ArrayAd<double, 2> bin_mean_iv_ad(bin_mean_iv);
     
@@ -176,10 +176,10 @@ const boost::shared_ptr<PCABinOpticalProperties> PCARt::compute_bin_optical_prop
 
         for (int var_idx = 0; var_idx < num_packed_var; var_idx++) {
             bin_plus_iv(Range::all(), var_idx) = 
-                exp(pca_solver->data_mean()[var_idx] + pca_solver->eof_properties()[var_idx](Range::all(), eof_idx));
+                exp(pca_solver->data_mean()[static_cast<std::size_t>(var_idx)] + pca_solver->eof_properties()[static_cast<std::size_t>(var_idx)](Range::all(), eof_idx));
 
             bin_minus_iv(Range::all(), var_idx) = 
-                exp(pca_solver->data_mean()[var_idx] - pca_solver->eof_properties()[var_idx](Range::all(), eof_idx));
+                exp(pca_solver->data_mean()[static_cast<std::size_t>(var_idx)] - pca_solver->eof_properties()[static_cast<std::size_t>(var_idx)](Range::all(), eof_idx));
         }
 
         ArrayAd<double, 2> bin_plus_iv_ad(bin_plus_iv);
@@ -199,7 +199,7 @@ double PCARt::bin_effective_wavenumber(const Array<double, 1> &win_wavenumbers, 
 {
     // Create bin averaged spectral point
     int num_bin_points = pca_bin->num_bin_points()(bin_index);
-    Array<int, 1> bin_indexes(pca_bin->bin_indexes()[bin_index]);
+    Array<int, 1> bin_indexes(pca_bin->bin_indexes()[static_cast<std::size_t>(bin_index)]);
 
     double avg_wn = 0;
     for(int dom_idx = 0; dom_idx < num_bin_points; dom_idx++) {
@@ -233,15 +233,15 @@ Array<double, 2> PCARt::compute_bin_correction_factors(boost::shared_ptr<PCAEige
     }
 
     for(int eof_idx = 0; eof_idx < num_eofs; eof_idx++) {
-        lidort_plus(eof_idx, Range::all()) = lidort_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_plus[eof_idx]);
-        lidort_minus(eof_idx, Range::all()) = lidort_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_minus[eof_idx]);
+        lidort_plus(eof_idx, Range::all()) = lidort_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_plus[static_cast<std::size_t>(eof_idx)]);
+        lidort_minus(eof_idx, Range::all()) = lidort_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_minus[static_cast<std::size_t>(eof_idx)]);
 
-        twostream_plus(eof_idx, Range::all()) = twostream_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_plus[eof_idx]);
-        twostream_minus(eof_idx, Range::all()) = twostream_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_minus[eof_idx]);
+        twostream_plus(eof_idx, Range::all()) = twostream_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_plus[static_cast<std::size_t>(eof_idx)]);
+        twostream_minus(eof_idx, Range::all()) = twostream_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_minus[static_cast<std::size_t>(eof_idx)]);
 
         if (do_3m_correction) { 
-          first_order_plus(eof_idx, Range::all()) = first_order_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_plus[eof_idx]);
-          first_order_minus(eof_idx, Range::all()) = first_order_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_minus[eof_idx]);
+          first_order_plus(eof_idx, Range::all()) = first_order_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_plus[static_cast<std::size_t>(eof_idx)]);
+          first_order_minus(eof_idx, Range::all()) = first_order_rt->stokes_single_wn(bin_wn, sensor_index, bin_opt_props->eof_minus[static_cast<std::size_t>(eof_idx)]);
         }
     }
 
@@ -288,8 +288,8 @@ void PCARt::compute_bin_pca_stokes(const int bin_idx, const int spec_index, cons
         int grid_idx = bin_wn_indexes(dom_idx);
         double dom_wn = wavenumbers(grid_idx);
 
-        Array<double, 1> twostream_full(twostream_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
-        Array<double, 1> first_order_full(first_order_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
+        Array<double, 1> twostream_full(twostream_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+        Array<double, 1> first_order_full(first_order_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
 
         // The difference here is the 2M correction only applies to the 2stream values
         if (do_3m_correction) {
@@ -311,8 +311,8 @@ void PCARt::compute_bin_full_stokes(const int bin_idx, const int spec_index, con
         int grid_idx = bin_wn_indexes(dom_idx);
         double dom_wn = wavenumbers(grid_idx);
 
-        Array<double, 1> lidort_full(lidort_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
-        Array<double, 1> first_order_full(first_order_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
+        Array<double, 1> lidort_full(lidort_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+        Array<double, 1> first_order_full(first_order_rt->stokes_single_wn(dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
 
         stokes(grid_idx, Range::all()) = lidort_full + first_order_full;
     }
@@ -340,7 +340,7 @@ blitz::Array<double, 2> PCARt::stokes(const SpectralDomain& Spec_domain, int Spe
     boost::shared_ptr<boost::timer::progress_display> progress_bar = progress_display(Spec_domain.data(), progress_message);
 
     // Compute values for each bin
-    for (int bin_idx = 0; bin_idx < (int) bins.size(); bin_idx++) {
+    for (int bin_idx = 0; bin_idx < static_cast<int>(bins.size()); bin_idx++) {
         int num_bin_points = pca_bin->num_bin_points()(bin_idx);
 
         // Skip empty bins
@@ -351,12 +351,12 @@ blitz::Array<double, 2> PCARt::stokes(const SpectralDomain& Spec_domain, int Spe
         // If there are fewer then 1 + 2*num_eof points then nothing is saved by running PCA operations
         // Instead compute using the full solution
         if (num_bin_points < (1+2*num_eofs)) {
-            compute_bin_full_stokes(bin_idx, Spec_index, bins[bin_idx], wavenumbers, stokes_output);
+            compute_bin_full_stokes(bin_idx, Spec_index, bins[static_cast<std::size_t>(bin_idx)], wavenumbers, stokes_output);
         } else {
-            compute_bin_pca_stokes(bin_idx, Spec_index, bins[bin_idx], wavenumbers, stokes_output);
+            compute_bin_pca_stokes(bin_idx, Spec_index, bins[static_cast<std::size_t>(bin_idx)], wavenumbers, stokes_output);
         }
 
-       if (progress_bar) *progress_bar += num_bin_points;
+       if (progress_bar) *progress_bar += static_cast<std::size_t>(num_bin_points);
     }
 
     Logger::info() << atm->timer_info();
@@ -386,8 +386,8 @@ void PCARt::compute_bin_pca_stokes_and_jac(const int bin_idx, const int spec_ind
         int grid_idx = bin_wn_indexes(dom_idx);
         double dom_wn = wavenumbers(grid_idx);
 
-        ArrayAd<double, 1> twostream_full(twostream_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
-        ArrayAd<double, 1> first_order_full(first_order_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
+        ArrayAd<double, 1> twostream_full(twostream_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+        ArrayAd<double, 1> first_order_full(first_order_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
 
         // The difference here is the 2M correction only applies to the 2stream values
         if (do_3m_correction) {
@@ -424,8 +424,8 @@ void PCARt::compute_bin_full_stokes_and_jac(const int bin_idx, const int spec_in
         int grid_idx = bin_wn_indexes(dom_idx);
         double dom_wn = wavenumbers(grid_idx);
 
-        ArrayAd<double, 1> lidort_full(lidort_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
-        ArrayAd<double, 1> first_order_full(first_order_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[grid_idx]));
+        ArrayAd<double, 1> lidort_full(lidort_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+        ArrayAd<double, 1> first_order_full(first_order_rt->stokes_and_jacobian_single_wn(dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
 
         stokes.value()(grid_idx, r_stokes) = lidort_full.value()(r_stokes) + first_order_full.value()(r_stokes);
 
@@ -461,7 +461,7 @@ ArrayAd<double, 2> PCARt::stokes_and_jacobian (const SpectralDomain& Spec_domain
     boost::shared_ptr<boost::timer::progress_display> progress_bar = progress_display(Spec_domain.data(), progress_message);
 
     // Compute values for each bin
-    for (int bin_idx = 0; bin_idx < (int) bins.size(); bin_idx++) {
+    for (int bin_idx = 0; bin_idx < static_cast<int>(bins.size()); bin_idx++) {
         int num_bin_points = pca_bin->num_bin_points()(bin_idx);
 
         // Skip empty bins
@@ -472,12 +472,12 @@ ArrayAd<double, 2> PCARt::stokes_and_jacobian (const SpectralDomain& Spec_domain
         // If there are fewer then 1 + 2*num_eof points then nothing is saved by running PCA operations
         // Instead compute using the full solution
         if (num_bin_points < (1+2*num_eofs)) {
-            compute_bin_full_stokes_and_jac(bin_idx, Spec_index, bins[bin_idx], wavenumbers, stokes_output);
+            compute_bin_full_stokes_and_jac(bin_idx, Spec_index, bins[static_cast<std::size_t>(bin_idx)], wavenumbers, stokes_output);
         } else {
-            compute_bin_pca_stokes_and_jac(bin_idx, Spec_index, bins[bin_idx], wavenumbers, stokes_output);
+            compute_bin_pca_stokes_and_jac(bin_idx, Spec_index, bins[static_cast<std::size_t>(bin_idx)], wavenumbers, stokes_output);
         }
  
-        if (progress_bar) *progress_bar += num_bin_points;
+        if (progress_bar) *progress_bar += static_cast<std::size_t>(num_bin_points);
     }
 
     Logger::info() << atm->timer_info();

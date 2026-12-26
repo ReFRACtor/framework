@@ -10,7 +10,7 @@ using namespace FullPhysics;
 
 double gsl_mdm_c(const gsl_vector *x, void *data)
 {
-  FullPhysics::CostFunc *cost = (FullPhysics::CostFunc *) data;
+  FullPhysics::CostFunc *cost = static_cast<FullPhysics::CostFunc*>(data);
   blitz::Array<double, 1> b_x(GslVector(const_cast<gsl_vector*>(x), false).blitz_array());
   double c = cost->cost_x(b_x);
   if( std::isnan(c) ) 
@@ -21,7 +21,7 @@ double gsl_mdm_c(const gsl_vector *x, void *data)
 gsl_multimin_function gsl_get_mdm(const FullPhysics::CostFunc *cost)
 {
   gsl_multimin_function f;
-  f.n = cost->expected_parameter_size();
+  f.n = static_cast<std::size_t>(cost->expected_parameter_size());
   f.f = &gsl_mdm_c;
   f.params = const_cast<FullPhysics::CostFunc*>(cost);
   return f;

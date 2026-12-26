@@ -51,7 +51,7 @@ GroundLambertian::GroundLambertian
     throw err_msg;
   }
 
-  if(Spec_coeffs.rows() != (int) Desc_band_names.size()) {
+  if(Spec_coeffs.rows() != static_cast<int>(Desc_band_names.size())) {
     Exception err_msg;
     err_msg << "Number of spectrometers in Spec_coeffs: "
 	    << Spec_coeffs.rows()
@@ -92,7 +92,7 @@ GroundLambertian::GroundLambertian
     throw err_msg;
   }
 
-  if(Spec_coeffs.rows() != (int) Desc_band_names.size()) {
+  if(Spec_coeffs.rows() != static_cast<int>(Desc_band_names.size())) {
     Exception err_msg;
     err_msg << "Number of spectrometers in Spec_coeffs: "
 	    << Spec_coeffs.rows()
@@ -180,7 +180,7 @@ std::string GroundLambertian::state_vector_name_i(int i) const
 {
   int b_idx = int(i / number_params());
   int c_idx = i - number_params() * b_idx;
-  return "Ground Lambertian " + desc_band_names[b_idx] + " Albedo Parm " + boost::lexical_cast<std::string>(c_idx + 1);
+  return "Ground Lambertian " + desc_band_names[static_cast<std::size_t>(b_idx)] + " Albedo Parm " + boost::lexical_cast<std::string>(c_idx + 1);
 }
 
 void GroundLambertian::print(std::ostream& Os) const
@@ -188,7 +188,7 @@ void GroundLambertian::print(std::ostream& Os) const
   OstreamPad opad(Os, "    ");
   Os << "GroundLambertian:" << std::endl;
   for(int b_idx = 0; b_idx < number_spectrometer(); b_idx++)
-    opad << "Band: " << desc_band_names[b_idx] << std::endl
+    opad << "Band: " << desc_band_names[static_cast<std::size_t>(b_idx)] << std::endl
 	 << "Coefficient: " << albedo_coefficients(b_idx).value() << std::endl
 	 << std::endl << "Reference Point: " << reference_points(b_idx)
 	 << std::endl;

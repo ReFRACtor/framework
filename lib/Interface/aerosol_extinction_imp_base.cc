@@ -23,7 +23,7 @@ ArrayAd<double, 1> AerosolExtinctionImpBase::aerosol_extinction
 {
   fill_cache();
   if(Gtype == Pressure::NATIVE_ORDER ||
-     (int) Gtype == (int) press->type_preference())
+     static_cast<int>(Gtype) == static_cast<int>(press->type_preference()))
     return aext;
   return ArrayAd<double, 1>(aext.value().reverse(blitz::firstDim),
 			    aext.jacobian().reverse(blitz::firstDim),

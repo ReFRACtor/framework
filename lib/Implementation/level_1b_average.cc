@@ -32,7 +32,7 @@ DoubleWithUnit Level1bAverage::relative_velocity(int Spec_index) const
     DoubleWithUnit sum(0, l1b[0]->relative_velocity(Spec_index).units);
     BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
       sum += f->relative_velocity(Spec_index);
-    return sum / ((int) l1b.size());
+    return sum / (static_cast<int>(l1b.size()));
 }
 
 Time Level1bAverage::time(int Spec_index) const
@@ -51,7 +51,7 @@ DoubleWithUnit Level1bAverage::latitude(int i) const
   DoubleWithUnit sum(0, l1b[0]->latitude(i).units);
   BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
     sum += f->latitude(i);
-  return sum / ((int) l1b.size());
+  return sum / (static_cast<int>(l1b.size()));
 }
 
 DoubleWithUnit Level1bAverage::longitude(int i) const
@@ -59,7 +59,7 @@ DoubleWithUnit Level1bAverage::longitude(int i) const
   DoubleWithUnit sum(0, l1b[0]->longitude(i).units);
   BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
     sum += f->longitude(i);
-  return sum / ((int) l1b.size());
+  return sum / (static_cast<int>(l1b.size()));
 }
 
 DoubleWithUnit Level1bAverage::sounding_zenith(int i) const
@@ -67,7 +67,7 @@ DoubleWithUnit Level1bAverage::sounding_zenith(int i) const
   DoubleWithUnit sum(0, l1b[0]->sounding_zenith(i).units);
   BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
     sum += f->sounding_zenith(i);
-  return sum / ((int) l1b.size());
+  return sum / (static_cast<int>(l1b.size()));
 }
 
 DoubleWithUnit Level1bAverage::sounding_azimuth(int i) const
@@ -75,7 +75,7 @@ DoubleWithUnit Level1bAverage::sounding_azimuth(int i) const
   DoubleWithUnit sum(0, l1b[0]->sounding_azimuth(1).units);
   BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
     sum += f->sounding_azimuth(i);
-  return sum / ((int) l1b.size());
+  return sum / (static_cast<int>(l1b.size()));
 }
 
 Array<double, 1> Level1bAverage::stokes_coefficient(int i) const
@@ -84,7 +84,7 @@ Array<double, 1> Level1bAverage::stokes_coefficient(int i) const
   res = 0;
   BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
     res += f->stokes_coefficient(i);
-  res /= (int) l1b.size();
+  res /= static_cast<int>(l1b.size());
   return res;
 }
 
@@ -93,7 +93,7 @@ DoubleWithUnit Level1bAverage::solar_zenith(int i) const
   DoubleWithUnit sum(0, l1b[0]->solar_zenith(i).units);
   BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
     sum += f->solar_zenith(i);
-  return sum / ((int) l1b.size());
+  return sum / (static_cast<int>(l1b.size()));
 }
 
 DoubleWithUnit Level1bAverage::solar_azimuth(int i) const
@@ -101,7 +101,7 @@ DoubleWithUnit Level1bAverage::solar_azimuth(int i) const
   DoubleWithUnit sum(0, l1b[0]->solar_azimuth(i).units);
   BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
     sum += f->solar_azimuth(i);
-  return sum / ((int) l1b.size());
+  return sum / (static_cast<int>(l1b.size()));
 }
 
 DoubleWithUnit Level1bAverage::altitude(int i) const
@@ -109,7 +109,7 @@ DoubleWithUnit Level1bAverage::altitude(int i) const
   DoubleWithUnit sum(0, l1b[0]->altitude(i).units);
   BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
     sum += f->altitude(i);
-  return sum / ((int) l1b.size());
+  return sum / (static_cast<int>(l1b.size()));
 }
 
 SpectralRange Level1bAverage::radiance(int Spec_index) const
@@ -123,16 +123,16 @@ SpectralRange Level1bAverage::radiance(int Spec_index) const
   bool have_uncertainty = (t.uncertainty().rows() > 0);
   if(have_uncertainty)
     sum += sqr(t.uncertainty());
-  for(int i = 1; i < (int) l1b.size(); ++i) {
-    SpectralRange t2 = l1b[i]->radiance(Spec_index);
+  for(int i = 1; i < static_cast<int>(l1b.size()); ++i) {
+    SpectralRange t2 = l1b[static_cast<std::size_t>(i)]->radiance(Spec_index);
     rad += t2.data() * FullPhysics::conversion(t2.units(), t.units());
     if(have_uncertainty)
       sum += sqr(t2.uncertainty() * FullPhysics::conversion(t2.units(), t.units()));
   }
-  rad /= ((int) l1b.size());
+  rad /= (static_cast<int>(l1b.size()));
   Array<double, 1> uncer;
   if(have_uncertainty)
-    uncer.reference(Array<double,1>(sqrt(sum) / (int) l1b.size()));
+    uncer.reference(Array<double,1>(sqrt(sum) / static_cast<int>(l1b.size())));
   return SpectralRange(rad, t.units(), uncer);
 }
 

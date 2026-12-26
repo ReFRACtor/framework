@@ -321,7 +321,7 @@ same_table(const Array<double, D>& A, const Array<double, D>& B,
     scale = std::max(scale, std::abs(*j));
     diff = std::max(diff, std::abs(*i - *j));
   }
-  if(nnan == (int) a.size() || diff > Rel * scale) {
+  if(nnan == static_cast<int>(a.size()) || diff > Rel * scale) {
     res.message() << "largest difference " << diff << " of " << scale
                   << ", " << nnan << " NaN";
     return res;

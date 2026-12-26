@@ -61,7 +61,7 @@ public:
   ~FunctionTimerR() 
   {
     // Time is in nanonseconds, but we accumulate as seconds
-    at.elapsed_ += t.elapsed().user / 1e9;
+    at.elapsed_ += static_cast<double>(t.elapsed().user) / 1e9;
     if(auto_log) {
       // There appears to be a bug, t.format() can throw a
       // std::bad_cast. This appears to be internal to boost, where
@@ -72,7 +72,7 @@ public:
       // Logger::info() << "Current: " << at.desc << " elapsed time " 
       // 		     << t.format() << "\n";
       Logger::info() << "Current: " << at.desc << " elapsed time " 
-		     << t.elapsed().user / 1e9 << "\n";
+		     << static_cast<double>(t.elapsed().user) / 1e9 << "\n";
       Logger::info() << "Total:   " << at << "\n";
     }
   }

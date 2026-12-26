@@ -28,7 +28,7 @@ public:
 
   virtual int number_spectrometer() const
   {
-    return desc_band_names.size();
+    return static_cast<int>(desc_band_names.size());
   }
   virtual int number_params() const
   {

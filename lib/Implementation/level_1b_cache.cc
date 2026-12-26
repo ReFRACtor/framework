@@ -73,9 +73,9 @@ Level1bCache::Level1bCache
      Lat.rows() != Altitude.rows() ||
      Lat.rows() != Relative_velocity.rows() ||
      Lat.rows() != Stokes_coeff.rows() ||
-     Lat.rows() != (int) Samp_grid.size() ||
-     Lat.rows() != (int) Tm.size() ||
-     Lat.rows() != (int) Rad.size())
+     Lat.rows() != static_cast<int>(Samp_grid.size()) ||
+     Lat.rows() != static_cast<int>(Tm.size()) ||
+     Lat.rows() != static_cast<int>(Rad.size()))
     throw Exception("All the arguments need to be the same size");
 
   for(int i = 0; i < Lat.rows(); ++i) {
@@ -89,8 +89,8 @@ Level1bCache::Level1bCache
     rvel.push_back(DoubleWithUnit(Relative_velocity(i), "m/s"));
     blitz::Array<double, 1> stk(Stokes_coeff(i, ra));
     stk_coeff.push_back(stk.copy());
-    samp_grid.push_back(Samp_grid[i]->clone());
-    tm.push_back(Time(*Tm[i]));
-    rad.push_back(Rad[i]->clone());
+    samp_grid.push_back(Samp_grid[static_cast<std::size_t>(i)]->clone());
+    tm.push_back(Time(*Tm[static_cast<std::size_t>(i)]));
+    rad.push_back(Rad[static_cast<std::size_t>(i)]->clone());
   }
 }

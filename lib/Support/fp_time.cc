@@ -23,8 +23,8 @@ FP_IMPLEMENT(Time);
 Time::Time(const boost::posix_time::ptime& t)
 {
   const ptime epoch(date(1970,1,1), time_duration(0,0,0,0));
-  unix_time_ = (t - epoch).ticks() / 
-    ((double) time_duration::ticks_per_second());
+  unix_time_ = static_cast<double>((t - epoch).ticks()) / 
+    (static_cast<double>(time_duration::ticks_per_second()));
 }
 
 //-----------------------------------------------------------------------
@@ -35,7 +35,7 @@ Time::operator boost::posix_time::ptime() const
 {
   return ptime(date(1970,1,1), 
     time_duration(0,0,0,
-     floor(unix_time() * time_duration::ticks_per_second() + 0.5)));
+     static_cast<long>(floor(unix_time() * time_duration::ticks_per_second() + 0.5))));
 }
 
 
@@ -48,7 +48,7 @@ Time::operator boost::posix_time::ptime() const
 double Time::frac_day_of_year() const
 {
   ptime pt(*this);
-  return pt.date().day_of_year() + pt.time_of_day().total_microseconds() /
+  return pt.date().day_of_year() + static_cast<double>(pt.time_of_day().total_microseconds()) /
     (24 * 60 * 60 * 1e6);
 }
 

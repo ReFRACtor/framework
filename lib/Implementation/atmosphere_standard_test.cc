@@ -451,7 +451,7 @@ BOOST_AUTO_TEST_CASE(column_optical_depth_bad_arguments)
     (new AtmosphereLegacy(atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(), atm->rayleigh_ptr(),
                           atm->aerosol_ptr(), atm->relative_humidity_ptr(), atm->ground(), 
                           atm->altitude_ptr(), atm->constant_ptr()));
-  for(RtAtmosphere* a : {(RtAtmosphere*) atm.get(), (RtAtmosphere*) atm_legacy.get()}) {
+  for(RtAtmosphere* a : {static_cast<RtAtmosphere*>(atm.get()), static_cast<RtAtmosphere*>(atm_legacy.get())}) {
     CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, 0, "XX"),
                                    "Gas named XX is not in the absorber");
     CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, 99, "O2"),
@@ -549,12 +549,12 @@ BOOST_AUTO_TEST_CASE(caches_follow_the_sensor)
       continue;
     BOOST_TEST_CONTEXT("sensor " << s) {
       ArrayAd<double, 1> od = atm->optical_depth_wrt_rt(wn, s);
-      BOOST_CHECK_MATRIX_CLOSE_TOL(od.value(), od_ref[s].value(),
-                                   1e-14 * max(abs(od_ref[s].value())));
-      BOOST_CHECK_MATRIX_CLOSE_TOL(od.jacobian(), od_ref[s].jacobian(),
-                                   1e-14 * max(abs(od_ref[s].jacobian())));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(od.value(), od_ref[static_cast<std::size_t>(s)].value(),
+                                   1e-14 * max(abs(od_ref[static_cast<std::size_t>(s)].value())));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(od.jacobian(), od_ref[static_cast<std::size_t>(s)].jacobian(),
+                                   1e-14 * max(abs(od_ref[static_cast<std::size_t>(s)].jacobian())));
       BOOST_CHECK_CLOSE(atm->column_optical_depth(wn, s, "O2").value(),
-                        col_ref[s], 1e-12);
+                        col_ref[static_cast<std::size_t>(s)], 1e-12);
     }
   }
   // The same in AtmosphereLegacy, whose column optical depth cache is
@@ -570,7 +570,7 @@ BOOST_AUTO_TEST_CASE(caches_follow_the_sensor)
   for(int s : {0, 1, 1, 0}) {
     BOOST_TEST_CONTEXT("AtmosphereLegacy, sensor " << s) {
       BOOST_CHECK_CLOSE(atm_legacy->column_optical_depth(wn, s, "O2").value(),
-                        col_ref[s], 1e-12);
+                        col_ref[static_cast<std::size_t>(s)], 1e-12);
     }
   }
 }
@@ -850,9 +850,9 @@ BOOST_AUTO_TEST_CASE(phase_function_moments_jac_quick)
   Range r5(0, 4), ra = Range::all();
   REFRACTOR_CHECK_SNAPSHOT("phase_function_moments_value", sm.value()(r5, ra, ra));
   Array<double, 4> jac_sel(5, sm.value().extent(1), sm.value().extent(2),
-                           (int) idx.size());
-  for(int k = 0; k < (int) idx.size(); ++k)
-    jac_sel(ra, ra, ra, k) = sm.jacobian()(r5, ra, ra, idx[k]);
+                           static_cast<int>(idx.size()));
+  for(int k = 0; k < static_cast<int>(idx.size()); ++k)
+    jac_sel(ra, ra, ra, k) = sm.jacobian()(r5, ra, ra, idx[static_cast<std::size_t>(k)]);
   REFRACTOR_CHECK_SNAPSHOT("phase_function_moments_jacobian", jac_sel);
   Array<double, 3> sm0(sm.value().copy());
   Array<double, 4> jac = sm.jacobian().copy();

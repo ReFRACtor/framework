@@ -127,7 +127,7 @@ void NLLSSolverGSL::solve()
           break;
         }
 
-        if( verbose ) print_state(num_step, s, gsl_status_conv);
+        if( verbose ) print_state(static_cast<unsigned int>(num_step), s, gsl_status_conv);
 
       } while (gsl_status_conv == GSL_CONTINUE && P->num_cost_evaluations() < max_cost_f_calls);
     }
@@ -139,7 +139,7 @@ void NLLSSolverGSL::solve()
   record_gradient_at_accepted_point(P->gradient());
 
   if( verbose && (stat != CONTINUE) )
-    print_state( num_step, s, ((stat == ERROR)?gsl_status:gsl_status_conv) );
+    print_state( static_cast<unsigned int>(num_step), s, ((stat == ERROR)?gsl_status:gsl_status_conv) );
 
   if( s ) gsl_multifit_fdfsolver_free(s);
 }

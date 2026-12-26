@@ -46,14 +46,14 @@ GroundRossLi::GroundRossLi
             << " is not the " << NUMBER_PARAMS << " expected (Kiso, Kvol, Kgeo)";
     throw err_msg;
   }
-  if(Coeffs.rows() != (int) Desc_band_names.size()) {
+  if(Coeffs.rows() != static_cast<int>(Desc_band_names.size())) {
     Exception err_msg;
     err_msg << "Number of spectrometers in Coeffs: " << Coeffs.rows()
             << " does not match the number in Desc_band_names: "
             << Desc_band_names.size();
     throw err_msg;
   }
-  if(Ref_points.rows() != (int) Desc_band_names.size()) {
+  if(Ref_points.rows() != static_cast<int>(Desc_band_names.size())) {
     Exception err_msg;
     err_msg << "Number of spectrometers in Ref_points: " << Ref_points.rows()
             << " does not match the number in Desc_band_names: "
@@ -126,7 +126,7 @@ std::string GroundRossLi::state_vector_name_i(int i) const
   static const char* names[NUMBER_PARAMS] = { "Kiso", "Kvol", "Kgeo" };
   int b_idx = int(i / NUMBER_PARAMS);
   int c_idx = i - NUMBER_PARAMS * b_idx;
-  return "Ground Ross-Li " + desc_band_names[b_idx] + " " + names[c_idx];
+  return "Ground Ross-Li " + desc_band_names[static_cast<std::size_t>(b_idx)] + " " + names[c_idx];
 }
 
 void GroundRossLi::print(std::ostream& Os) const
@@ -134,7 +134,7 @@ void GroundRossLi::print(std::ostream& Os) const
   OstreamPad opad(Os, "    ");
   Os << "GroundRossLi (" << (scaled_ ? "scaled RTLS" : "standard RTLS") << "):" << std::endl;
   for(int b_idx = 0; b_idx < number_spectrometer(); b_idx++)
-    opad << "Band: " << desc_band_names[b_idx] << std::endl
+    opad << "Band: " << desc_band_names[static_cast<std::size_t>(b_idx)] << std::endl
          << "Kiso: " << kiso(b_idx).value() << std::endl
          << "Kvol: " << kvol(b_idx).value() << std::endl
          << "Kgeo: " << kgeo(b_idx).value() << std::endl

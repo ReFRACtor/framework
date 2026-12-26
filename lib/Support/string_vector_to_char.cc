@@ -7,13 +7,13 @@ using namespace FullPhysics;
 StringVectorToChar::StringVectorToChar(const std::vector<std::string>& Components) : components(Components) {
     c_str = str_vec_to_c_str(Components);
     substrlen = max_substrlen(Components);
-    num_substr = Components.size();
+    num_substr = static_cast<int>(Components.size());
 }
 int StringVectorToChar::max_substrlen(std::vector<std::string> names) const {
     int max_sublen = 0;
     for (const auto& name : names) {
-      if ((int) name.length() > max_sublen) {
-	max_sublen = name.length();
+      if (static_cast<int>(name.length()) > max_sublen) {
+	max_sublen = static_cast<int>(name.length());
       }
     }
     return max_sublen;

@@ -76,13 +76,13 @@ void LogTiming::write_to_log(const std::string& Prefix) const
 {
   // Grab all the timing information at once, so we don't have
   // inconsistent times in the report.
-  double wtime = wall_clock.elapsed().user;
+  double wtime = static_cast<double>(wall_clock.elapsed().user);
   struct rusage r_usage;
   int status = getrusage(RUSAGE_SELF, &r_usage);
   if(status != 0)
     throw Exception("Call to getrusage failed");
-  double utime = r_usage.ru_utime.tv_sec + r_usage.ru_utime.tv_usec * 1e-6;
-  double stime = r_usage.ru_stime.tv_sec + r_usage.ru_stime.tv_usec * 1e-6;
+  double utime = static_cast<double>(r_usage.ru_utime.tv_sec) + static_cast<double>(r_usage.ru_utime.tv_usec) * 1e-6;
+  double stime = static_cast<double>(r_usage.ru_stime.tv_sec) + static_cast<double>(r_usage.ru_stime.tv_usec) * 1e-6;
   
   std::ostringstream log;
   log << "\n---------------------------------------------------------\n"

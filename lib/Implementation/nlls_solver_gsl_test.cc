@@ -77,7 +77,7 @@ BOOST_AUTO_TEST_CASE(bard)
   boost::shared_ptr<BardNLLSProblem> nlls(new BardNLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -101,16 +101,16 @@ BOOST_AUTO_TEST_CASE(bard)
   //       << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
   //       << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK(fabs(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast]))) < 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 10);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK( (abs(cst-0.0041074) < 0.000001) || (abs(cst-8.71431) < 0.001) );
@@ -128,7 +128,7 @@ BOOST_AUTO_TEST_CASE(brown)
   boost::shared_ptr<BrownNLLSProblem> nlls(new BrownNLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -152,16 +152,16 @@ BOOST_AUTO_TEST_CASE(brown)
   //       << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
   //       << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK_CLOSE(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast])), 0.0, 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 20);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK( (abs(cst-0.0) < 0.0000001) );
@@ -176,7 +176,7 @@ BOOST_AUTO_TEST_CASE(freudenstein_roth__a)
   boost::shared_ptr<FreudensteinRothNLLSProblem> nlls(new FreudensteinRothNLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -200,16 +200,16 @@ BOOST_AUTO_TEST_CASE(freudenstein_roth__a)
   //       << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
   //       << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK(fabs(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast]))) < 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 20);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK( (abs(cst-0.0) < 0.0000001) || (abs(cst-24.4921) < 0.001) );
@@ -229,7 +229,7 @@ BOOST_AUTO_TEST_CASE(freudenstein_roth__b)
   boost::shared_ptr<FreudensteinRothNLLSProblem> nlls(new FreudensteinRothNLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -253,16 +253,16 @@ BOOST_AUTO_TEST_CASE(freudenstein_roth__b)
   //       << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
   //       << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK_CLOSE(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast])), 0.0, 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 10);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK( (abs(cst-0.0) < 0.0000001) || (abs(cst-24.4921) < 0.001) );
@@ -282,7 +282,7 @@ BOOST_AUTO_TEST_CASE(helical_valley)
   boost::shared_ptr<HelicalValleyNLLSProblem> nlls(new HelicalValleyNLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -306,16 +306,16 @@ BOOST_AUTO_TEST_CASE(helical_valley)
 //         << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
 //         << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK_CLOSE(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast])), 0.0, 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 15);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK( (abs(cst-0.0) < 0.0000001) );
@@ -331,7 +331,7 @@ BOOST_AUTO_TEST_CASE(jennrich_sampson)
   boost::shared_ptr<JennrichSampsonNLLSProblem> nlls(new JennrichSampsonNLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -355,16 +355,16 @@ BOOST_AUTO_TEST_CASE(jennrich_sampson)
 //         << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
 //         << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast])) < 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 25);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK_CLOSE(cst, 62.1813, 0.01);
@@ -379,7 +379,7 @@ BOOST_AUTO_TEST_CASE(meyer)
   boost::shared_ptr<MeyerNLLSProblem> nlls(new MeyerNLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 200, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -403,16 +403,16 @@ BOOST_AUTO_TEST_CASE(meyer)
 //         << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
 //         << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK(fabs(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast]))) < 1e-8);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 140);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK_CLOSE(cst, 43.9729, 0.01);
@@ -428,7 +428,7 @@ BOOST_AUTO_TEST_CASE(powell)
   boost::shared_ptr<PowellNLLSProblem> nlls(new PowellNLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -452,16 +452,16 @@ BOOST_AUTO_TEST_CASE(powell)
   //       << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
   //       << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK(fabs(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast]))) <  1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 20);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK( (abs(cst-0.0) < 0.0000001) );
@@ -476,7 +476,7 @@ BOOST_AUTO_TEST_CASE(powell_singular)
   boost::shared_ptr<PowellSingularNLLSProblem> nlls(new PowellSingularNLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, 1e-21, 1e-21, 1e-21);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -500,16 +500,16 @@ BOOST_AUTO_TEST_CASE(powell_singular)
 //         << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
 //         << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK(fabs(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast]))) < 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 30);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK( (abs(cst-0.0) < 0.0000001) );
@@ -526,7 +526,7 @@ BOOST_AUTO_TEST_CASE(rosenbrock2)
   boost::shared_ptr<Rosenbrock2NLLSProblem> nlls(new Rosenbrock2NLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -550,16 +550,16 @@ BOOST_AUTO_TEST_CASE(rosenbrock2)
 //         << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
 //         << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK_CLOSE(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast])), 0.0, 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 25);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK( (abs(cst-0.0) < 0.0000001) );
@@ -575,8 +575,8 @@ BOOST_AUTO_TEST_CASE(powell_singular_multiple)
   nlls->parameters(x0);
   NLLSSolverGSL solver1(nlls, 100, 1e-5, 1e-5, 1e-5, verbose);
   NLLSSolverGSL solver2(nlls, 100, 1e-21, 1e-21, 1e-21, verbose);
-  BOOST_CHECK_EQUAL((int)solver1.status(), (int)NLLSSolverGSL::UNTRIED);
-  BOOST_CHECK_EQUAL((int)solver2.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver1.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
+  BOOST_CHECK_EQUAL(static_cast<int>(solver2.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
 
 
 
@@ -608,16 +608,16 @@ BOOST_AUTO_TEST_CASE(powell_singular_multiple)
 //         << "   Cost["<<i<<"] = " << solver1.cost_at_accepted_points()[i] << std::endl
 //         << "   Grad["<<i<<"] = " << solver1.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver1.accepted_points().size(), solver1.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver1.cost_at_accepted_points().size(), solver1.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver1.gradient_at_accepted_points().size(), solver1.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver1.accepted_points().size()), solver1.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver1.cost_at_accepted_points().size()), solver1.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver1.gradient_at_accepted_points().size()), solver1.num_accepted_steps()+1);
 
-  int iLast1 = solver1.num_accepted_steps();
+  std::size_t iLast1 = static_cast<std::size_t>(solver1.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst1, solver1.cost_at_accepted_points()[iLast1]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver1.accepted_points()[iLast1])), 0.0, 1e-12);
   BOOST_CHECK_CLOSE(sum(abs(nlls->gradient()-solver1.gradient_at_accepted_points()[iLast1])), 0.0, 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver1.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver1.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls1 < 15);
   BOOST_CHECK(n_j_calls1 <= n_f_calls1);
 
@@ -651,16 +651,16 @@ BOOST_AUTO_TEST_CASE(powell_singular_multiple)
 //         << "   Cost["<<i<<"] = " << solver2.cost_at_accepted_points()[i] << std::endl
 //         << "   Grad["<<i<<"] = " << solver2.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver2.accepted_points().size(), solver2.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver2.cost_at_accepted_points().size(), solver2.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver2.gradient_at_accepted_points().size(), solver2.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver2.accepted_points().size()), solver2.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver2.cost_at_accepted_points().size()), solver2.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver2.gradient_at_accepted_points().size()), solver2.num_accepted_steps()+1);
 
-  int iLast2 = solver2.num_accepted_steps();
+  std::size_t iLast2 = static_cast<std::size_t>(solver2.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst2, solver2.cost_at_accepted_points()[iLast2]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver2.accepted_points()[iLast2])), 0.0, 1e-12);
   BOOST_CHECK(fabs(sum(abs(nlls->gradient()-solver2.gradient_at_accepted_points()[iLast2]))) < 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver2.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver2.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls2 < 30);
   BOOST_CHECK(n_j_calls2 <= n_f_calls2);
   BOOST_CHECK( (abs(cst2-0.0) < 0.0000001) );
@@ -700,7 +700,7 @@ BOOST_AUTO_TEST_CASE(bard_ml)
   boost::shared_ptr<NLLSMaxLikelihood> nlls(new NLLSMaxLikelihood(ml));
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -724,16 +724,16 @@ BOOST_AUTO_TEST_CASE(bard_ml)
 //         << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
 //         << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK(fabs(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast]))) < 1e-12);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 10);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK( (abs(cst-0.0041074) < 0.000001) || (abs(cst-8.71431) < 0.001) );
@@ -759,7 +759,7 @@ BOOST_AUTO_TEST_CASE(meyer_ml)
   boost::shared_ptr<NLLSMaxLikelihood> nlls(new NLLSMaxLikelihood(ml));
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 200, dx_tol_abs, dx_tol_rel, g_tol, verbose);
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::UNTRIED);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::UNTRIED));
   solver.solve();
 
   int n_f_calls = nlls->num_residual_evaluations();
@@ -783,16 +783,16 @@ BOOST_AUTO_TEST_CASE(meyer_ml)
 //         << "   Cost["<<i<<"] = " << solver.cost_at_accepted_points()[i] << std::endl
 //         << "   Grad["<<i<<"] = " << solver.gradient_at_accepted_points()[i] << std::endl;
 
-  BOOST_CHECK_EQUAL((int) solver.accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.cost_at_accepted_points().size(), solver.num_accepted_steps()+1);
-  BOOST_CHECK_EQUAL((int) solver.gradient_at_accepted_points().size(), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.cost_at_accepted_points().size()), solver.num_accepted_steps()+1);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.gradient_at_accepted_points().size()), solver.num_accepted_steps()+1);
 
-  int iLast = solver.num_accepted_steps();
+  std::size_t iLast = static_cast<std::size_t>(solver.num_accepted_steps());
   BOOST_CHECK_EQUAL(cst, solver.cost_at_accepted_points()[iLast]);
   BOOST_CHECK_CLOSE(sum(abs(nlls->parameters()-solver.accepted_points()[iLast])), 0.0, 1e-12);
   BOOST_CHECK(fabs(sum(abs(nlls->gradient()-solver.gradient_at_accepted_points()[iLast]))) < 1e-8);
 
-  BOOST_CHECK_EQUAL((int)solver.status(), (int)NLLSSolverGSL::SUCCESS);
+  BOOST_CHECK_EQUAL(static_cast<int>(solver.status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
   BOOST_CHECK(n_f_calls < 140);
   BOOST_CHECK(n_j_calls <= n_f_calls);
   BOOST_CHECK_CLOSE(cst, 43.9729, 0.01);
@@ -813,14 +813,14 @@ BOOST_AUTO_TEST_CASE(gsl_lsp_fdf)
   gsl_vector* gf = gsl_vector_alloc(f.n);
   gsl_matrix* gj = gsl_matrix_alloc(f.n, f.p);
   for(int i = 0; i < 2; ++i)
-    gsl_vector_set(gx, i, x(i));
+    gsl_vector_set(gx, static_cast<std::size_t>(i), x(i));
   BOOST_CHECK_EQUAL(f.fdf(gx, f.params, gf, gj), GSL_SUCCESS);
   Array<double, 1> res(p.residual_x(x));
   Array<double, 2> jac(p.jacobian_x(x));
   for(int i = 0; i < res.rows(); ++i) {
-    BOOST_CHECK_CLOSE(gsl_vector_get(gf, i), res(i), 1e-10);
+    BOOST_CHECK_CLOSE(gsl_vector_get(gf, static_cast<std::size_t>(i)), res(i), 1e-10);
     for(int j = 0; j < jac.cols(); ++j)
-      BOOST_CHECK_CLOSE(gsl_matrix_get(gj, i, j), jac(i, j), 1e-10);
+      BOOST_CHECK_CLOSE(gsl_matrix_get(gj, static_cast<std::size_t>(i), static_cast<std::size_t>(j)), jac(i, j), 1e-10);
   }
   gsl_vector_free(gx);
   gsl_vector_free(gf);
@@ -846,7 +846,7 @@ BOOST_AUTO_TEST_CASE(create_functions)
       c[k](nlls, 100, dx_tol_abs, dx_tol_rel, g_tol, false);
     BOOST_CHECK_EQUAL(solver->print_to_string(), name[k]);
     solver->solve();
-    BOOST_CHECK_EQUAL((int) solver->status(), (int) NLLSSolverGSL::SUCCESS);
+    BOOST_CHECK_EQUAL(static_cast<int>(solver->status()), static_cast<int>(NLLSSolverGSL::SUCCESS));
     BOOST_CHECK_CLOSE(nlls->parameters()(0), 1.0e6, 0.01);
     BOOST_CHECK_CLOSE(nlls->parameters()(1), 2.0e-6, 0.01);
     BOOST_CHECK(nlls->cost() < 1e-7);

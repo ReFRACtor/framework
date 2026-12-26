@@ -31,13 +31,13 @@ double Absco::interpol(double X, const std::vector<double>& Xv,
 		       int& i, double& df_dx) const
 {
   // Find index number of largest Xv that is < X.
-  i = (int) (std::lower_bound(Xv.begin(), Xv.end(), X) - Xv.begin()) - 1;
+  i = static_cast<int>(std::lower_bound(Xv.begin(), Xv.end(), X) - Xv.begin()) - 1;
   if(i < 0)
     i = 0;
-  if(i > (int) Xv.size() - 2)
-    i = (int) Xv.size() - 2;
-  df_dx = 1 / (Xv[i + 1] - Xv[i]);
-  return (X - Xv[i]) * df_dx ;
+  if(i > static_cast<int>(Xv.size()) - 2)
+    i = static_cast<int>(Xv.size()) - 2;
+  df_dx = 1 / (Xv[static_cast<std::size_t>(i) + 1] - Xv[static_cast<std::size_t>(i)]);
+  return (X - Xv[static_cast<std::size_t>(i)]) * df_dx ;
 }
 
 //-----------------------------------------------------------------------
@@ -50,16 +50,16 @@ double AbscoInterpolator::interpol(double X, bool is_reversed,
 {
   // Find index number of largest Xv that is < X.
   if(is_reversed)
-    i = (int) (std::lower_bound(Xv.begin(), Xv.end(), X,
+    i = static_cast<int>(std::lower_bound(Xv.begin(), Xv.end(), X,
 				std::greater<double>()) - Xv.begin()) - 1;
   else
-    i = (int) (std::lower_bound(Xv.begin(), Xv.end(), X) - Xv.begin()) - 1;
+    i = static_cast<int>(std::lower_bound(Xv.begin(), Xv.end(), X) - Xv.begin()) - 1;
   if(i < 0)
     i = 0;
-  if(i > (int) Xv.size() - 2)
-    i = (int) Xv.size() - 2;
-  df_dx = 1 / (Xv[i + 1] - Xv[i]);
-  return (X - Xv[i]) * df_dx ;
+  if(i > static_cast<int>(Xv.size()) - 2)
+    i = static_cast<int>(Xv.size()) - 2;
+  df_dx = 1 / (Xv[static_cast<std::size_t>(i) + 1] - Xv[static_cast<std::size_t>(i)]);
+  return (X - Xv[static_cast<std::size_t>(i)]) * df_dx ;
 }
 
 //-----------------------------------------------------------------------
@@ -75,17 +75,17 @@ void Absco::fill_pgrid_tgrid_and_bgrid() const
   if(pgrid.size() == 0) {
     Array<double, 1> pgridg(pressure_grid());
     Array<double, 2> tg(temperature_grid());
-    pgrid.resize(pgridg.rows());
-    tgrid.resize(tg.rows());
-    tstart_offset.resize(tg.rows());
-    bgrid.resize(number_broadener());
+    pgrid.resize(static_cast<std::size_t>(pgridg.rows()));
+    tgrid.resize(static_cast<std::size_t>(tg.rows()));
+    tstart_offset.resize(static_cast<std::size_t>(tg.rows()));
+    bgrid.resize(static_cast<std::size_t>(number_broadener()));
     for(int i = 0; i < pgridg.rows(); ++i)
-      pgrid[i] = pgridg(i);
+      pgrid[static_cast<std::size_t>(i)] = pgridg(i);
     for(int i = 0; i < number_broadener(); ++i) {
       Array<double, 1> bgridg(broadener_vmr_grid(i));
-      bgrid[i].resize(bgridg.rows());
+      bgrid[static_cast<std::size_t>(i)].resize(static_cast<std::size_t>(bgridg.rows()));
       for(int j = 0; j < bgridg.rows(); ++j)
-	bgrid[i][j] = bgridg(j);
+	bgrid[static_cast<std::size_t>(i)][static_cast<std::size_t>(j)] = bgridg(j);
     }
     // Some temperature grids use nan to indicate that we don't have a
     // value, i.e., the temperature is a jagged array. This is the
@@ -93,15 +93,15 @@ void Absco::fill_pgrid_tgrid_and_bgrid() const
     // need to keep a count of what we chop off so we know how to look
     // into the cross section data.
     for(int i = 0; i < tg.rows(); ++i) {
-      tgrid[i].clear();
+      tgrid[static_cast<std::size_t>(i)].clear();
       bool first_good_data = true;
       for(int j = 0; j < tg.cols(); ++j) 
 	if(isfinite(tg(i,j))) {
 	  if(first_good_data) {
 	    first_good_data = false;
-	    tstart_offset[i] = j;
+	    tstart_offset[static_cast<std::size_t>(i)] = j;
 	  }
-	  tgrid[i].push_back(tg(i,j));
+	  tgrid[static_cast<std::size_t>(i)].push_back(tg(i,j));
 	}
     }
   }
@@ -203,7 +203,7 @@ AbscoInterpolator::AbscoInterpolator
   // One row of broadener VMR per broadener of the table; the loop below
   // reads the table's grid for each row.
   if(!have_no_broadner() &&
-     Broadener_vmr.rows() != (int) absco->bgrid.size()) {
+     Broadener_vmr.rows() != static_cast<int>(absco->bgrid.size())) {
     Exception err;
     err << "Broadener_vmr has " << Broadener_vmr.rows()
         << " rows, but the absorption table has " << absco->bgrid.size()
@@ -222,17 +222,17 @@ AbscoInterpolator::AbscoInterpolator
       fb(0, i) = 1;
     } else {
       for(int j = 0; j < fb.rows(); ++j) {
-	fb(j, i) = interpol(b.value()(j,i), false, absco->bgrid[j], ib(j, i),
+	fb(j, i) = interpol(b.value()(j,i), false, absco->bgrid[static_cast<std::size_t>(j)], ib(j, i),
 			    dfb_db(j, i));
 	ib2(j, i) = ib(j, i) + 1;
       }
     }
-    ftp1(i) = interpol(t.value()(i), false, absco->tgrid[ip(i)], itp1(i),
+    ftp1(i) = interpol(t.value()(i), false, absco->tgrid[static_cast<std::size_t>(ip(i))], itp1(i),
 		       dftp1_dt(i));
-    itp1(i) += absco->tstart_offset[ip(i)];
-    ftp2(i) = interpol(t.value()(i), false, absco->tgrid[ip(i) + 1], itp2(i), 
+    itp1(i) += absco->tstart_offset[static_cast<std::size_t>(ip(i))];
+    ftp2(i) = interpol(t.value()(i), false, absco->tgrid[static_cast<std::size_t>(ip(i) + 1)], itp2(i), 
 		       dftp2_dt(i));
-    itp2(i) += absco->tstart_offset[ip(i)+1];
+    itp2(i) += absco->tstart_offset[static_cast<std::size_t>(ip(i)+1)];
   }
 }
 

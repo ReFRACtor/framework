@@ -258,19 +258,19 @@ BOOST_AUTO_TEST_CASE(full_calculation_exact_wavenumber)
   blitz::Array<double, 2> st = pca_rt.stokes(grid, 0);
   std::vector<boost::shared_ptr<OpticalProperties> > opt =
     pca_rt.optical_properties();
-  BOOST_REQUIRE_EQUAL((int) opt.size(), wn.rows());
+  BOOST_REQUIRE_EQUAL(static_cast<int>(opt.size()), wn.rows());
   blitz::Array<double, 2> expect(st.shape());
   for(int i = 0; i < wn.rows(); ++i)
     expect(i, Range::all()) =
-      pca_rt.lidort()->stokes_single_wn(wn(i), 0, opt[i]) +
-      pca_rt.first_order()->stokes_single_wn(wn(i), 0, opt[i]);
+      pca_rt.lidort()->stokes_single_wn(wn(i), 0, opt[static_cast<std::size_t>(i)]) +
+      pca_rt.first_order()->stokes_single_wn(wn(i), 0, opt[static_cast<std::size_t>(i)]);
   BOOST_CHECK_MATRIX_CLOSE_TOL(st, expect, 1e-12 * max(abs(expect)));
   ArrayAd<double, 2> stj = pca_rt.stokes_and_jacobian(grid, 0);
   opt = pca_rt.optical_properties();
   ArrayAd<double, 2> expectj(stj.rows(), stj.cols(), stj.number_variable());
   for(int i = 0; i < wn.rows(); ++i) {
-    ArrayAd<double, 1> l = pca_rt.lidort()->stokes_and_jacobian_single_wn(wn(i), 0, opt[i]);
-    ArrayAd<double, 1> f = pca_rt.first_order()->stokes_and_jacobian_single_wn(wn(i), 0, opt[i]);
+    ArrayAd<double, 1> l = pca_rt.lidort()->stokes_and_jacobian_single_wn(wn(i), 0, opt[static_cast<std::size_t>(i)]);
+    ArrayAd<double, 1> f = pca_rt.first_order()->stokes_and_jacobian_single_wn(wn(i), 0, opt[static_cast<std::size_t>(i)]);
     expectj.value()(i, Range::all()) = l.value() + f.value();
     expectj.jacobian()(i, Range::all(), Range::all()) = l.jacobian() + f.jacobian();
   }

@@ -104,7 +104,7 @@ public:
 //-----------------------------------------------------------------------
 
   int outcome_flag() const 
-  { return (int) fit_statistic().outcome; }
+  { return static_cast<int>(fit_statistic().outcome); }
 
 //-----------------------------------------------------------------------
 /// Return the a priori of the last problem solved.

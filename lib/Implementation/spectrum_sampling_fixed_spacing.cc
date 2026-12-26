@@ -76,7 +76,7 @@ SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain
          convert_wave(u_comp) );
 
     // Value for for first iteration of loop
-    int smax = (int) floor(begval / sp).value;
+    int smax = static_cast<int>(floor(begval / sp).value);
 
     DoubleWithUnit fpoint = smax * sp;   
     hres.push_back(fpoint.convert_wave(u_orig).value);
@@ -92,15 +92,15 @@ SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain
       DoubleWithUnit preval = min(minusval, plusval);
       DoubleWithUnit postval = max(minusval, plusval);
 
-      int fmin = (int) floor(preval / sp).value;
-      int fmax = (int) ceil(postval / sp).value;
+      int fmin = static_cast<int>(floor(preval / sp).value);
+      int fmax = static_cast<int>(ceil(postval / sp).value);
       for(int f = std::max(fmin, smax + 1); f <= fmax; ++f) {
         // Convert back to original units
         DoubleWithUnit fval(f * sp.value, u_comp);
         hres.push_back(fval.convert_wave(u_orig).value);
 
         // For next iteration
-        smax = (int) round(fval / sp).value;
+        smax = static_cast<int>(round(fval / sp).value);
       }
     }
   }
@@ -109,7 +109,7 @@ SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain
   std::sort(hres.begin(), hres.end());
 
   // Create result object
-  Array<double, 1> dv((int) hres.size());
+  Array<double, 1> dv(static_cast<int>(hres.size()));
   std::copy(hres.begin(), hres.end(), dv.begin());
   SpectralDomain fixed_grid = SpectralDomain(dv, u_orig);
  

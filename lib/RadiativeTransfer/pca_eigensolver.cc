@@ -19,15 +19,15 @@ extern "C" {
 std::vector<blitz::Array<double, 3> > PCAEigenSolver::data_perturbations() const
 {
     auto all = Range::all();
-    int num_vars = data_mean().size();
+    int num_vars = static_cast<int>(data_mean().size());
     int num_eofs = eof_properties()[0].cols();
 
     std::vector<Array<double, 3> > result;
     for(int ivar = 0; ivar < num_vars; ivar++) {
-        int num_data = data_mean()[ivar].rows();
+        int num_data = data_mean()[static_cast<std::size_t>(ivar)].rows();
         Array<double, 3> var_pert(num_data, 2, num_eofs);
-        Array<double, 1> var_mean(data_mean()[ivar]);
-        Array<double, 2> var_eof(eof_properties()[ivar]);
+        Array<double, 1> var_mean(data_mean()[static_cast<std::size_t>(ivar)]);
+        Array<double, 2> var_eof(eof_properties()[static_cast<std::size_t>(ivar)]);
 
         for(int eof_idx = 0; eof_idx < num_eofs; eof_idx++) {
             var_pert(all, 0, eof_idx) = var_mean + var_eof(all, eof_idx);
@@ -198,7 +198,7 @@ void PCAEigenSolverGeneric::solve(const std::vector<Array<double, 2> >& gridded_
     Range all = Range::all();
     secondIndex i2;
 
-    int num_vars = gridded_data.size();
+    int num_vars = static_cast<int>(gridded_data.size());
 
     // Figure out number of data values to pack from the input data
     // Expected that the second dimension of each of the variable should
@@ -208,16 +208,16 @@ void PCAEigenSolverGeneric::solve(const std::vector<Array<double, 2> >& gridded_
     for(int ivar = 0; ivar < num_vars; ivar++) {
         // Ensure that all variables use the same number of points
         if(num_points == 0) {
-            num_points = gridded_data[ivar].cols();
-        } else if (num_points != gridded_data[ivar].cols()) {
+            num_points = gridded_data[static_cast<std::size_t>(ivar)].cols();
+        } else if (num_points != gridded_data[static_cast<std::size_t>(ivar)].cols()) {
             Exception err;
             err << "The variable at index " << ivar << " "
                 << "does not have the same number of points " << num_points << " "
-                << "as other variables, instead it has " << gridded_data[ivar].cols() << " points";
+                << "as other variables, instead it has " << gridded_data[static_cast<std::size_t>(ivar)].cols() << " points";
             throw err;
         }
 
-        num_packed += gridded_data[ivar].rows();
+        num_packed += gridded_data[static_cast<std::size_t>(ivar)].rows();
     }
 
     // 1. Get & process data
@@ -227,9 +227,9 @@ void PCAEigenSolverGeneric::solve(const std::vector<Array<double, 2> >& gridded_
     // process data into one array, take logarithm
     int ipacked = 0;
     for(int ivar = 0; ivar < num_vars; ivar++) {
-        int num_data = gridded_data[ivar].rows();
+        int num_data = gridded_data[static_cast<std::size_t>(ivar)].rows();
         Range packed_r(ipacked, ipacked + num_data - 1);
-        packed_data(packed_r, all) = log(gridded_data[ivar](all, all));
+        packed_data(packed_r, all) = log(gridded_data[static_cast<std::size_t>(ivar)](all, all));
         ipacked += num_data;
     }
 
@@ -242,10 +242,10 @@ void PCAEigenSolverGeneric::solve(const std::vector<Array<double, 2> >& gridded_
 
     // Compute log mean value over the spectral grid for each varible type
     for(int ivar = 0; ivar < num_vars; ivar++) {
-        int num_data = gridded_data[ivar].rows();
+        int num_data = gridded_data[static_cast<std::size_t>(ivar)].rows();
 
         Array<double, 1> var_mean(num_data);
-        var_mean = mean(log(gridded_data[ivar]), i2);
+        var_mean = mean(log(gridded_data[static_cast<std::size_t>(ivar)]), i2);
         atmos_mean_.push_back(var_mean);
     }
 
@@ -367,7 +367,7 @@ void PCAEigenSolverGeneric::solve(const std::vector<Array<double, 2> >& gridded_
     // Unpack eofs array values
     ipacked = 0;
     for(int ivar = 0; ivar < num_vars; ivar++) {
-        int num_data = gridded_data[ivar].rows();
+        int num_data = gridded_data[static_cast<std::size_t>(ivar)].rows();
         Range packed_r(ipacked, ipacked + num_data - 1);
     
         Array<double, 2> data_eofs(num_data, num_eofs);

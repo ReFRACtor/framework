@@ -361,12 +361,12 @@ void LRadRtBase::update_altitude(int spec_index) const
 
   driver->setup_geometry(alt, sza(spec_index), zen(spec_index),
 			 azm(spec_index));
-  ArrayAd<double, 3> pf_min(atm_->phase_function_moments_wrt_rt(wmin[spec_index],
+  ArrayAd<double, 3> pf_min(atm_->phase_function_moments_wrt_rt(wmin[static_cast<std::size_t>(spec_index)],
 							       spec_index));
-  ArrayAd<double, 3> pf_max(atm_->phase_function_moments_wrt_rt(wmax[spec_index],
+  ArrayAd<double, 3> pf_max(atm_->phase_function_moments_wrt_rt(wmax[static_cast<std::size_t>(spec_index)],
 							       spec_index));
    
-  setup_z_matrix_interpol(wmin[spec_index], pf_min, wmax[spec_index], pf_max);
+  setup_z_matrix_interpol(wmin[static_cast<std::size_t>(spec_index)], pf_min, wmax[static_cast<std::size_t>(spec_index)], pf_max);
 }
 
 ArrayAd<double, 2> LRadRtBase::get_z_matrix
@@ -675,7 +675,7 @@ void LRadRtBase::print(std::ostream& Os, bool Short_form) const
     opad.strict_sync();
 
     opad << "Z matrix interp wavenumber ranges:\n";
-    for(int wn_idx = 0; wn_idx < (int) wmin.size(); wn_idx++) {
+    for(std::size_t wn_idx = 0; wn_idx < wmin.size(); wn_idx++) {
         opad << "  " << wmin[wn_idx] << ", " << wmax[wn_idx] << "\n";
     }
     opad << "\n";

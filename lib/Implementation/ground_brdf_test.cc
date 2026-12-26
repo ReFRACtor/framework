@@ -116,7 +116,7 @@ BOOST_AUTO_TEST_CASE(black_sky_albedo)
 
 BOOST_AUTO_TEST_CASE(albedo)
 {
-    double spec_idx = 0;
+    int spec_idx = 0;
     double sza = 50.0;
     double vza = 45.0;
     double azm = 10.0;
@@ -212,13 +212,13 @@ BOOST_AUTO_TEST_CASE(load_from_config)
 
 BOOST_AUTO_TEST_CASE(kernel_value)
 {
-    float retrieval_solar_zenith = 50.0654;
-    float retrieval_zenith = 52.8452;
-    float rel_azimuth = 193.705;
+    float retrieval_solar_zenith = static_cast<float>(50.0654);
+    float retrieval_zenith = static_cast<float>(52.8452);
+    float rel_azimuth = static_cast<float>(193.705);
 
     boost::shared_ptr<GroundBrdfVeg> ground_brdf(boost::dynamic_pointer_cast<GroundBrdfVeg>(config_ground));
 
-    float kernel_val = ground_brdf->kernel_value(0, retrieval_solar_zenith, retrieval_zenith, rel_azimuth);
+    float kernel_val = static_cast<float>(ground_brdf->kernel_value(0, retrieval_solar_zenith, retrieval_zenith, rel_azimuth));
     BOOST_CHECK_CLOSE(kernel_val, 0.13890424370765686035, 1e-8);
 }
 
@@ -243,13 +243,13 @@ BOOST_AUTO_TEST_CASE(load_from_config)
 
 BOOST_AUTO_TEST_CASE(kernel_value)
 {
-    float retrieval_solar_zenith = 50.0654;
-    float retrieval_zenith = 52.8452;
-    float rel_azimuth = 193.705;
+    float retrieval_solar_zenith = static_cast<float>(50.0654);
+    float retrieval_zenith = static_cast<float>(52.8452);
+    float rel_azimuth = static_cast<float>(193.705);
 
     boost::shared_ptr<GroundBrdfSoil> ground_brdf(boost::dynamic_pointer_cast<GroundBrdfSoil>(config_ground));
 
-    float kernel_val = ground_brdf->kernel_value(0, retrieval_solar_zenith, retrieval_zenith, rel_azimuth);
+    float kernel_val = static_cast<float>(ground_brdf->kernel_value(0, retrieval_solar_zenith, retrieval_zenith, rel_azimuth));
     BOOST_CHECK_CLOSE(kernel_val, 0.13890424370765686035, 1e-8);
 }
 

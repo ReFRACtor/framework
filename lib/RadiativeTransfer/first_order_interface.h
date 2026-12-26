@@ -509,8 +509,8 @@ public:
 
   
   void run() {
-    int message_len = (int) message_.extent(0) - 1;
-    int trace_len = (int) trace_.extent(0) - 1;
+    int message_len = static_cast<int>(message_.extent(0)) - 1;
+    int trace_len = static_cast<int>(trace_.extent(0)) - 1;
     
     fo_dtwpgeometry_master_m_fo_dtwpgeometry_master_wrap(&maxgeoms_, &maxlayers_, &maxpartials_, &maxfine_, &dtr_, &eradius_, &do_upwelling_, &do_planpar_, &do_enhanced_ps_, &do_partials_, &ngeoms_, &nlayers_, &npartials_, &nfine_, partial_layeridx_.dataFirst(), heights_.dataFirst(), alpha_boa_.dataFirst(), partial_heights_.dataFirst(), mu1_.dataFirst(), radii_.dataFirst(), losw_paths_.dataFirst(), alpha_.dataFirst(), sina_.dataFirst(), cosa_.dataFirst(), radii_p_.dataFirst(), losp_paths_.dataFirst(), alpha_p_.dataFirst(), sina_p_.dataFirst(), cosa_p_.dataFirst(), nfinedivs_.dataFirst(), xfine_.dataFirst(), wfine_.dataFirst(), radiifine_.dataFirst(), alphafine_.dataFirst(), sinfine_.dataFirst(), cosfine_.dataFirst(), nfinedivs_p_.dataFirst(), xfine_p_.dataFirst(), wfine_p_.dataFirst(), radiifine_p_.dataFirst(), alphafine_p_.dataFirst(), sinfine_p_.dataFirst(), cosfine_p_.dataFirst(), &fail_, &message_len, message_.dataFirst(), &trace_len, trace_.dataFirst());
     
@@ -1401,8 +1401,8 @@ public:
 
   
   void run() {
-    int message_len = (int) message_.extent(0) - 1;
-    int trace_len = (int) trace_.extent(0) - 1;
+    int message_len = static_cast<int>(message_.extent(0)) - 1;
+    int trace_len = static_cast<int>(trace_.extent(0)) - 1;
     
     fo_sswpgeometry_master_m_fo_sswpgeometry_master_wrap(&maxgeoms_, &maxszas_, &maxvzas_, &maxazms_, &maxlayers_, &maxpartials_, &maxfine_, &do_obsgeom_, &do_doublet_, &do_chapman_, &do_planpar_, &do_enhanced_ps_, &do_partials_, &ngeoms_, &nszas_, &nvzas_, &nazms_, &nlayers_, &nfine_, &npartials_, partial_layeridx_.dataFirst(), &dtr_, &pie_, &vsign_, &eradius_, nv_offset_.dataFirst(), na_offset_.dataFirst(), nd_offset_.dataFirst(), heights_.dataFirst(), partial_heights_.dataFirst(), obsgeom_boa_.dataFirst(), alpha_boa_.dataFirst(), theta_boa_.dataFirst(), phi_boa_.dataFirst(), donadir_.dataFirst(), raycon_.dataFirst(), mu0_.dataFirst(), mu1_.dataFirst(), cosscat_.dataFirst(), radii_.dataFirst(), losw_paths_.dataFirst(), alpha_.dataFirst(), sina_.dataFirst(), cosa_.dataFirst(), sunpaths_.dataFirst(), ntraverse_.dataFirst(), chapfacs_.dataFirst(), theta_all_.dataFirst(), radii_p_.dataFirst(), losp_paths_.dataFirst(), alpha_p_.dataFirst(), sina_p_.dataFirst(), cosa_p_.dataFirst(), sunpaths_p_.dataFirst(), ntraverse_p_.dataFirst(), chapfacs_p_.dataFirst(), nfinedivs_.dataFirst(), xfine_.dataFirst(), wfine_.dataFirst(), radiifine_.dataFirst(), alphafine_.dataFirst(), sinfine_.dataFirst(), cosfine_.dataFirst(), sunpathsfine_.dataFirst(), ntraversefine_.dataFirst(), nfinedivs_p_.dataFirst(), xfine_p_.dataFirst(), wfine_p_.dataFirst(), radiifine_p_.dataFirst(), alphafine_p_.dataFirst(), sinfine_p_.dataFirst(), cosfine_p_.dataFirst(), sunpathsfine_p_.dataFirst(), ntraversefine_p_.dataFirst(), &fail_, &message_len, message_.dataFirst(), &trace_len, trace_.dataFirst());
     

@@ -49,7 +49,7 @@ public:
 		 const DoubleWithUnit& Edge_extension) const override;
 
   bool need_interpolation(int Spec_index) const override
-  { return (spec_domain[Spec_index].data().rows() > 0); }
+  { return (spec_domain[static_cast<std::size_t>(Spec_index)].data().rows() > 0); }
   void print(std::ostream& Os) const override;
   std::vector<boost::shared_ptr<GenericObject> >
   subobject_list() const override

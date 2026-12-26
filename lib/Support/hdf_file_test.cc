@@ -16,9 +16,9 @@ long heap_in_use()
 {
 #if defined(__GLIBC__) && !defined(__SANITIZE_ADDRESS__)
 #if __GLIBC_PREREQ(2, 33)
-  return (long) mallinfo2().uordblks;
+  return static_cast<long>(mallinfo2().uordblks);
 #else
-  return (long) mallinfo().uordblks;
+  return static_cast<long>(mallinfo().uordblks);
 #endif
 #else
   return -1;
@@ -135,7 +135,7 @@ BOOST_AUTO_TEST_CASE(write)
                     ("/TestGroup4/TestSubGroup/att4"), "hi there");
   std::vector<std::string> att5read = 
     hread.read_attribute<std::vector<std::string> >("/TestGroup4/att5");
-  BOOST_CHECK_EQUAL((int) att5read.size(), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(att5read.size()), 2);
   BOOST_CHECK_EQUAL(att5read[0], "string1");
   BOOST_CHECK_EQUAL(att5read[1], "string2");
 }
@@ -158,7 +158,7 @@ BOOST_AUTO_TEST_CASE(write_scalars_and_int64)
     Array<int64_t, 1> l(3);
     l = 10000000000LL, 2, 3;
     h.write_field("/G/Long", l);
-    h.write_field("/G/LongScalar", (int64_t) 7);
+    h.write_field("/G/LongScalar", static_cast<int64_t>(7));
     h.close();
   }
   HdfFile hread("hdf_file_write2.h5");
@@ -272,9 +272,9 @@ BOOST_AUTO_TEST_CASE(variable_length_strings_freed)
   Array<std::string, 2> s2(10, 10);
   std::vector<std::string> sv(n);
   for(int i = 0; i < n; ++i) {
-    s1(i) = std::string(200, 'a' + i % 26) + std::to_string(i);
+    s1(i) = std::string(200, static_cast<char>('a' + i % 26)) + std::to_string(i);
     s2(i / 10, i % 10) = "s2 " + s1(i);
-    sv[i] = "att " + s1(i);
+    sv[static_cast<std::size_t>(i)] = "att " + s1(i);
   }
   {
     HdfFile h("hdf_file_vlen.h5", HdfFile::CREATE);
@@ -354,7 +354,7 @@ BOOST_AUTO_TEST_CASE(fixed_length_string_vector_attribute)
   HdfFile r("hdf_file_fixed_att.h5");
   std::vector<std::string> v =
     r.read_attribute<std::vector<std::string> >("/Att");
-  BOOST_CHECK_EQUAL((int) v.size(), 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(v.size()), 3);
   if(v.size() == 3) {
     BOOST_CHECK_EQUAL(v[0], "first string");
     BOOST_CHECK_EQUAL(v[1], "second");

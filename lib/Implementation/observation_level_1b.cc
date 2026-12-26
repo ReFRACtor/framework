@@ -48,7 +48,7 @@ Spectrum ObservationLevel1b::radiance(int sensor_index, bool skip_jacobian) cons
     Spectrum full(inst->pixel_spectral_domain(sensor_index), l1b->radiance(sensor_index));
 
     const std::vector<int>& plist = grids->pixel_list(sensor_index);
-    Array<double, 1> res_d((int) plist.size());
+    Array<double, 1> res_d(static_cast<int>(plist.size()));
 
     int num_jac;
     if (skip_jacobian) {
@@ -57,7 +57,7 @@ Spectrum ObservationLevel1b::radiance(int sensor_index, bool skip_jacobian) cons
         num_jac = full.spectral_range().data_ad().number_variable();
     }
 
-    ArrayAd<double, 1> res_r((int) plist.size(), num_jac);
+    ArrayAd<double, 1> res_r(static_cast<int>(plist.size()), num_jac);
     Array<double, 1> uncer;
 
     if(full.spectral_range().uncertainty().rows() > 0) {
@@ -65,12 +65,12 @@ Spectrum ObservationLevel1b::radiance(int sensor_index, bool skip_jacobian) cons
     }
 
     for(int i = 0; i < res_d.rows(); ++i) {
-        res_d(i) = full.spectral_domain().data()(plist[i]);
-        AutoDerivative<double> t = full.spectral_range().data_ad()(plist[i]);
+        res_d(i) = full.spectral_domain().data()(plist[static_cast<std::size_t>(i)]);
+        AutoDerivative<double> t = full.spectral_range().data_ad()(plist[static_cast<std::size_t>(i)]);
         res_r(i) = t;
 
         if(uncer.rows() > 0) {
-            uncer(i) = full.spectral_range().uncertainty()(plist[i]);
+            uncer(i) = full.spectral_range().uncertainty()(plist[static_cast<std::size_t>(i)]);
         }
     }
 

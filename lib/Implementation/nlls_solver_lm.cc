@@ -12,8 +12,8 @@ using namespace Eigen;
 
 
 #define MAP_BRM_ERM( BMatrix ) Map< const Matrix<double, Dynamic, Dynamic, RowMajor> >(BMatrix.data(), BMatrix.rows(), BMatrix.cols())
-#define MAP_BV_ECV( BVector ) Map< const VectorXd >(BVector.data(), BVector.size())
-#define MAP_ECV_BV( EVector ) blitz::Array<double, 1>(EVector.data(), shape(EVector.size()), neverDeleteData)
+#define MAP_BV_ECV( BVector ) Map< const VectorXd >(BVector.data(), static_cast<Eigen::Index>(BVector.size()))
+#define MAP_ECV_BV( EVector ) blitz::Array<double, 1>(EVector.data(), shape(static_cast<int>(EVector.size())), neverDeleteData)
 
 
 //  Given val1 and val2, this function computes the cos (c)
@@ -323,8 +323,8 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
 
   //  Just for convenience and shorter expressions.
   //
-  uint32_t n = P->expected_parameter_size();
-  uint32_t r = j_QR.rank();
+  uint32_t n = static_cast<unsigned int>(P->expected_parameter_size());
+  uint32_t r = static_cast<unsigned int>(j_QR.rank());
 
   //  In practice it is not very likely, but in theory it is possible to
   //  get a Jacobian that is zero.  Jacobian can be zero at a minimum, at

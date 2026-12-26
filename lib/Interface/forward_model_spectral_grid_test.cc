@@ -18,19 +18,19 @@ BOOST_FIXTURE_TEST_SUITE(forward_model_spectral_grid, LambertianConfigurationFix
 void print_grid(std::ostream& out, std::vector<SpectralDomain>& grid)
 {
   out << std::setprecision(20);
-  for(int spec_idx = 0; spec_idx < (int) grid.size(); spec_idx++) {
+  for(int spec_idx = 0; spec_idx < static_cast<int>(grid.size()); spec_idx++) {
     out << "# Spectrometer: " << spec_idx << std::endl
-        << grid[spec_idx].data() << std::endl;
+        << grid[static_cast<std::size_t>(spec_idx)].data() << std::endl;
   }
 }
 
 void print_pixel_list(std::ostream& out, std::vector<std::vector<int> >& plist)
 {
-  for(int spec_idx = 0; spec_idx < (int) plist.size(); spec_idx++) {
+  for(int spec_idx = 0; spec_idx < static_cast<int>(plist.size()); spec_idx++) {
     out << "# Spectrometer: " << spec_idx << std::endl
-        << plist[spec_idx].size() << std::endl;
-    for(int pix = 0; pix < (int) plist[spec_idx].size(); pix++) {
-      out << plist[spec_idx][pix] << " ";
+        << plist[static_cast<std::size_t>(spec_idx)].size() << std::endl;
+    for(std::size_t pix = 0; pix < plist[static_cast<std::size_t>(spec_idx)].size(); pix++) {
+      out << plist[static_cast<std::size_t>(spec_idx)][pix] << " ";
     }
     out << std::endl;
   }
@@ -40,7 +40,7 @@ void check_expected_grid(std::string filename, std::vector<SpectralDomain>& calc
 {
     IfstreamCs expected_inputs(filename);
 
-    for(int spec_idx = 0; spec_idx < (int) calc_grids.size(); spec_idx++) {
+    for(std::size_t spec_idx = 0; spec_idx < calc_grids.size(); spec_idx++) {
         blitz::Array<double, 1> expt_grid;
         expected_inputs >> expt_grid;
 
@@ -52,7 +52,7 @@ void check_expected_pixel_list(std::string filename, std::vector<std::vector<int
 {
     IfstreamCs expected_inputs(filename);
 
-    for(int spec_idx = 0; spec_idx < (int) calc_lists.size(); spec_idx++) {
+    for(std::size_t spec_idx = 0; spec_idx < calc_lists.size(); spec_idx++) {
         int num_pix;
         expected_inputs >> num_pix;
 
@@ -61,7 +61,7 @@ void check_expected_pixel_list(std::string filename, std::vector<std::vector<int
             int pix_value;
             expected_inputs >> pix_value;
 
-            BOOST_CHECK_EQUAL(pix_value, calc_lists[spec_idx][pix]);
+            BOOST_CHECK_EQUAL(pix_value, calc_lists[spec_idx][static_cast<std::size_t>(pix)]);
         }
     }
  }

@@ -48,7 +48,7 @@ void FitStatistic::print(std::ostream& Os) const
   Os << "FitStatistic\n"
      << "  number_iteration:  " << number_iteration << "\n"
      << "  number_divergent:  " << number_divergent << "\n"
-     << "  outcome:           " << (int) outcome << "\n"
+     << "  outcome:           " << static_cast<int>(outcome) << "\n"
      << "  fit_succeeded:     " << fit_succeeded << "\n"
      << "  d_sigma_sq:        " << d_sigma_sq << "\n"
      << "  d_sigma_sq_scaled: " << d_sigma_sq_scaled << "\n"

@@ -244,7 +244,8 @@ from the plan's table when the bindings change.
   Before, `run()` returned and the calculation went on with whatever the outputs held.
 * C++: `print` of `Spectrum`, `NamedSpectrum`, `RelativeHumidity`, `Logger` and `LogImp` is `const`; `set` of the
   problem state classes (`ProblemState`, `ModelState`, `CostFuncState`, ...) isn't virtual; the LIDORT and VLIDORT
-  type classes (`Lidort_Fixed_Boolean`, ...) can't be copied, take a reference; the macros `UNUSED` and
+  type classes (`Lidort_Fixed_Boolean`, ...) can't be copied, take a reference (in Python, `Brdf_Sup_Inputs(other)`
+  is a `TypeError`; it ended the process with a double free); the macros `UNUSED` and
   `UNUSED_FUNCTION` are gone, use `[[maybe_unused]]`.
 
 ### Removed

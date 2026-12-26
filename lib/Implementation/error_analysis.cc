@@ -139,7 +139,7 @@ double ErrorAnalysis::noise_level(int band) const
     }
 
     std::vector<DataRow> dr;
-    dr.reserve(rad.data().rows());
+    dr.reserve(static_cast<std::size_t>(rad.data().rows()));
 
     for(int i = 0; i < rad.data().rows(); ++i) {
         dr.push_back(DataRow(i, rad.data()(i)));
@@ -149,7 +149,7 @@ double ErrorAnalysis::noise_level(int band) const
     double sum_noise = 0;
 
     for(int i = 0; i < nrad; ++i) {
-        sum_noise += rad.uncertainty()(dr[i].row);
+        sum_noise += rad.uncertainty()(dr[static_cast<std::size_t>(i)].row);
     }
 
     return sum_noise / nrad;

@@ -77,7 +77,7 @@ public:
   // with offline tests
   void {{ routine_type }}_fortran_file(const std::string& filename_in){% if routine_type == "write" %} const{% endif %} {
     const char* filename_lcl = filename_in.c_str();
-    int filename_in_len = (int) filename_in.size();
+    int filename_in_len = static_cast<int>(filename_in.size());
     {{ wrap.pre_wrap_code|join("\n")|indent(4) }}
 
     {{ wrap.wrapper_name }}(filename_lcl, &filename_in_len, {{ wrap.f_arguments|join(", ") }});

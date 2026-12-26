@@ -87,7 +87,7 @@ Spectrum StackedRadianceMixin::radiance_all(bool skip_jacobian) const
     if(have_uncertainty)
       uncer.resize(nrow);
 
-    for(int i = 0; i < (int) sall.size(); ++i) {
+    for(std::size_t i = 0; i < sall.size(); ++i) {
       sd(prall[i]) = sall[i].spectral_domain().convert_wave(ud);
       sr.value()(prall[i]) = sall[i].spectral_range().data() *
 	FullPhysics::conversion(sall[i].spectral_range().units(), ur);
@@ -138,7 +138,7 @@ SpectralDomain StackedRadianceMixin::spectral_domain_all() const
 
   Array<double, 1> sd(nrow);
 
-  for(int i = 0; i < (int) sall.size(); ++i)
+  for(std::size_t i = 0; i < sall.size(); ++i)
     sd(prall[i]) = sall[i].convert_wave(ud);
 
   return SpectralDomain(sd, ud);

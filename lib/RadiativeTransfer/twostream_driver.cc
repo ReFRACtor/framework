@@ -631,8 +631,8 @@ void TwostreamRtDriver::calculate_rt() const
     stringstream err_msg;
     err_msg << "TwostreamInterace input check failed:" << std::endl;
     for(int k = 0; k < twostream_interface_->c_nmessages(); k++) {
-      err_msg << " - Message # " << k << ": " << twostream_interface_->c_messages()[k] << std::endl
-              << " - Action  # " << k << ": " << twostream_interface_->c_actions()[k] << std::endl;
+      err_msg << " - Message # " << k << ": " << twostream_interface_->c_messages()[static_cast<std::size_t>(k)] << std::endl
+              << " - Action  # " << k << ": " << twostream_interface_->c_actions()[static_cast<std::size_t>(k)] << std::endl;
     }
     throw Exception(err_msg.str());
   }

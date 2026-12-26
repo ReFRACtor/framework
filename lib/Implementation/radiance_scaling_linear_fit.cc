@@ -35,26 +35,26 @@ void RadianceScalingLinearFit::apply_correction
  const std::vector<int>& Pixel_list,
  SpectralRange& Radiance) const
 {
-  ArrayAd<double, 1> grid_ad(Pixel_list.size(), Pixel_grid.data_ad().number_variable());
-  for (int i = 0; i < (int) Pixel_list.size(); i++) {
-    grid_ad(i) = Pixel_grid.data_ad()(Pixel_list[i]);
+  ArrayAd<double, 1> grid_ad(static_cast<int>(Pixel_list.size()), Pixel_grid.data_ad().number_variable());
+  for (int i = 0; i < static_cast<int>(Pixel_list.size()); i++) {
+    grid_ad(i) = Pixel_grid.data_ad()(Pixel_list[static_cast<std::size_t>(i)]);
   }
   SpectralDomain grid_sd(grid_ad, Pixel_grid.units());
 
   // Convert measured radiances into same units as radiance to scale
   // and only use those pixels being used for the retrieval
   double conv_factor = FullPhysics::conversion(measured_radiance.units(), Radiance.units());
-  Array<double, 1> meas_conv_data(Pixel_list.size());
-  for(int i = 0; i < (int) Pixel_list.size(); i++)
-    meas_conv_data(i) = measured_radiance.data()(Pixel_list[i]) * conv_factor;
+  Array<double, 1> meas_conv_data(static_cast<int>(Pixel_list.size()));
+  for(int i = 0; i < static_cast<int>(Pixel_list.size()); i++)
+    meas_conv_data(i) = measured_radiance.data()(Pixel_list[static_cast<std::size_t>(i)]) * conv_factor;
   SpectralRange meas_conv(meas_conv_data, Radiance.units());
 
   // Formulate radiance scaling as a linear equation and solve
   Array<double, 2> problem_mat;
   if (do_offset)
-    problem_mat.resize(Pixel_list.size(), 3);
+    problem_mat.resize(static_cast<int>(Pixel_list.size()), 3);
   else
-    problem_mat.resize(Pixel_list.size(), 2);
+    problem_mat.resize(static_cast<int>(Pixel_list.size()), 2);
 
   double band_ref_conv = band_ref.convert_wave(grid_sd.units()).value;
   Array<double, 1> wrefd( grid_sd.data() - band_ref_conv );

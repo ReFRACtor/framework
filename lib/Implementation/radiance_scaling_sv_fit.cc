@@ -29,9 +29,9 @@ void RadianceScalingSvFit::apply_correction
  const std::vector<int>& Pixel_list,
  SpectralRange& Radiance) const
 {
-  ArrayAd<double, 1> grid_ad(Pixel_list.size(), Pixel_grid.data_ad().number_variable());
-  for (int i = 0; i < (int) Pixel_list.size(); i++) {
-    grid_ad(i) = Pixel_grid.data_ad()(Pixel_list[i]);
+  ArrayAd<double, 1> grid_ad(static_cast<int>(Pixel_list.size()), Pixel_grid.data_ad().number_variable());
+  for (int i = 0; i < static_cast<int>(Pixel_list.size()); i++) {
+    grid_ad(i) = Pixel_grid.data_ad()(Pixel_list[static_cast<std::size_t>(i)]);
   }
   grid_ad.resize_number_variable(coeff.number_variable());
   grid_ad.jacobian() = 0;

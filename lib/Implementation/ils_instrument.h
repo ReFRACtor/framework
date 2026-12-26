@@ -20,7 +20,7 @@ public:
 		Instrument_correction = 
 		std::vector<std::vector<boost::shared_ptr<InstrumentCorrection> > >());
   virtual ~IlsInstrument() {}
-  int number_spectrometer() const override {return (int) ils_.size();}
+  int number_spectrometer() const override {return static_cast<int>(ils_.size());}
   Spectrum apply_instrument_model(
     const Spectrum& High_resolution_spectrum,
     const std::vector<int>& Pixel_list,
@@ -28,13 +28,13 @@ public:
   SpectralDomain pixel_spectral_domain(int Spec_index) const override
   {
     range_check(Spec_index, 0, number_spectrometer());
-    return ils_[Spec_index]->pixel_grid();
+    return ils_[static_cast<std::size_t>(Spec_index)]->pixel_grid();
   }
   DoubleWithUnit
   high_res_extension(int Spec_index) const override 
   {
     range_check(Spec_index, 0, number_spectrometer());
-    return ils_[Spec_index]->high_res_extension();
+    return ils_[static_cast<std::size_t>(Spec_index)]->high_res_extension();
   }
   void print(std::ostream& Os) const override;
   void notify_update([[maybe_unused]] const Ils& D) override
@@ -48,7 +48,7 @@ public:
   boost::shared_ptr<Ils> ils(int Spec_index) const
   { 
     range_check(Spec_index, 0, number_spectrometer());
-    return ils_[Spec_index];
+    return ils_[static_cast<std::size_t>(Spec_index)];
   }
 
 //-----------------------------------------------------------------------
@@ -58,7 +58,7 @@ public:
   instrument_correction(int Spec_index) const
   { 
     range_check(Spec_index, 0, number_spectrometer());
-    return inst_corr[Spec_index];
+    return inst_corr[static_cast<std::size_t>(Spec_index)];
   }
   virtual std::vector<boost::shared_ptr<GenericObject> >
   subobject_list() const;

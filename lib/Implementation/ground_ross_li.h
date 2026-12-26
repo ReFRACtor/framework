@@ -85,7 +85,7 @@ public:
   ArrayAd<double, 1> surface_parameter(const double wn,
                                                const int spec_index) const override;
 
-  virtual int number_spectrometer() const { return desc_band_names.size(); }
+  virtual int number_spectrometer() const { return static_cast<int>(desc_band_names.size()); }
 
   virtual const AutoDerivative<double> kiso(int spec_index) const;
   virtual const AutoDerivative<double> kvol(int spec_index) const;

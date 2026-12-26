@@ -171,7 +171,7 @@ BOOST_AUTO_TEST_CASE(clear_and_cloudy)
   jexpect(1, 2) = 0.6 - 2;
   jexpect(2, 2) = 3.1 - 1;
   BOOST_CHECK_MATRIX_CLOSE(r.spectral_range().data_ad().jacobian(), jexpect);
-  BOOST_REQUIRE_EQUAL((int) names.name.size(), 3);
+  BOOST_REQUIRE_EQUAL(static_cast<int>(names.name.size()), 3);
   BOOST_CHECK_EQUAL(names.name[0], "clear");
   BOOST_CHECK_EQUAL(names.name[1], "cloud");
   BOOST_CHECK_EQUAL(names.name[2], "cloud fraction");
@@ -199,14 +199,14 @@ BOOST_AUTO_TEST_CASE(delegation)
   BOOST_CHECK_MATRIX_CLOSE(fm.spectral_domain(0).data(), c.ufm->wn);
   BOOST_CHECK(fm.underlying_forward_model() == c.ufm);
   BOOST_CHECK(fm.cloud_fraction() == c.cf);
-  BOOST_CHECK_EQUAL((int) fm.cloud_handling_vector().size(), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(fm.cloud_handling_vector().size()), 1);
   auto sw2 = boost::make_shared<CloudSwitch>();
   fm.add_cloud_handling_object(sw2);
-  BOOST_CHECK_EQUAL((int) fm.cloud_handling_vector().size(), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(fm.cloud_handling_vector().size()), 2);
   fm.set_do_cloud(true);
   BOOST_CHECK(c.sw->do_cloud() && sw2->do_cloud());
   fm.set_do_cloud(false);
-  BOOST_CHECK_EQUAL((int) fm.subobject_list().size(), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(fm.subobject_list().size()), 2);
   BOOST_CHECK(fm.print_to_string().find("cloud fraction") != std::string::npos);
 }
 
@@ -217,7 +217,7 @@ BOOST_AUTO_TEST_CASE(cloud_fraction_from_state)
   BOOST_CHECK_EQUAL(cf.sub_state_identifier(), "cloud_fraction");
   BOOST_CHECK_EQUAL(cf.state_vector_name_i(0), "Cloud Fraction");
   BOOST_CHECK(cf.print_to_string().find("Cloud Fraction State Vector") == 0);
-  BOOST_CHECK_EQUAL((int) cf.subobject_list().size(), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(cf.subobject_list().size()), 0);
   StateVector sv;
   sv.add_observer(cf);
   Array<double, 1> x(1);

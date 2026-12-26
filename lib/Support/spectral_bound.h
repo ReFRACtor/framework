@@ -41,7 +41,7 @@ public:
 /// Number of spectrometers.
 //-----------------------------------------------------------------------
 
-  int number_spectrometer() const { return (int) lower_b.size(); }
+  int number_spectrometer() const { return static_cast<int>(lower_b.size()); }
 
 //-----------------------------------------------------------------------
 /// Center between lower_bound and upper_bound. Turns out we need this
@@ -61,7 +61,7 @@ public:
   DoubleWithUnit lower_bound(int Spec_index) const 
   {
     range_check(Spec_index, 0, number_spectrometer());
-    return lower_b[Spec_index];
+    return lower_b[static_cast<std::size_t>(Spec_index)];
   }
 
 //-----------------------------------------------------------------------
@@ -72,8 +72,8 @@ public:
   DoubleWithUnit lower_bound(int Spec_index, const Unit& U) const
   {
     range_check(Spec_index, 0, number_spectrometer());
-    return DoubleWithUnit(std::min(upper_b[Spec_index].convert_wave(U).value,
-				   lower_b[Spec_index].convert_wave(U).value),
+    return DoubleWithUnit(std::min(upper_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value,
+				   lower_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value),
 			  U);
   }
 
@@ -84,7 +84,7 @@ public:
   DoubleWithUnit upper_bound(int Spec_index) const 
   {
     range_check(Spec_index, 0, number_spectrometer());
-    return upper_b[Spec_index];
+    return upper_b[static_cast<std::size_t>(Spec_index)];
   }
 
 //-----------------------------------------------------------------------
@@ -95,8 +95,8 @@ public:
   DoubleWithUnit upper_bound(int Spec_index, const Unit& U) const
   {
     range_check(Spec_index, 0, number_spectrometer());
-    return DoubleWithUnit(std::max(upper_b[Spec_index].convert_wave(U).value,
-				   lower_b[Spec_index].convert_wave(U).value),
+    return DoubleWithUnit(std::max(upper_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value,
+				   lower_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value),
 			  U);
   }
 

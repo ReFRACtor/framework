@@ -84,10 +84,10 @@ BOOST_AUTO_TEST_CASE(evaluate_quality)
   fs.fit_succeeded = true;
   fs.chisq_measured = 0.5;
   conv.evaluate_quality(fs, r, c);
-  BOOST_CHECK_EQUAL((int) fs.outcome, (int) FitStatistic::CONVERGE_ALL_BAND_OK);
+  BOOST_CHECK_EQUAL(static_cast<int>(fs.outcome), static_cast<int>(FitStatistic::CONVERGE_ALL_BAND_OK));
   fs.chisq_measured = 2.0;
   conv.evaluate_quality(fs, r, c);
-  BOOST_CHECK_EQUAL((int) fs.outcome, (int) FitStatistic::CONVERGE_NOT_ALL_BAND_OK);
+  BOOST_CHECK_EQUAL(static_cast<int>(fs.outcome), static_cast<int>(FitStatistic::CONVERGE_NOT_ALL_BAND_OK));
 }
 
 // Origin: F0 step 9, bug 163

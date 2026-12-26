@@ -64,7 +64,7 @@ public:
        >> d_sigma_sq_scaled >> chisq_apriori
        >> chisq_measured >> chisq_apriori_fc
        >> chisq_measured_fc;
-    outcome = (OUTCOME) outcome_i;
+    outcome = static_cast<OUTCOME>(outcome_i);
   }
   
 //-----------------------------------------------------------------------

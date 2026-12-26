@@ -36,7 +36,7 @@ public:
   virtual const AutoDerivative<double> albedo(const DoubleWithUnit wave_point,
 					      const int spec_index) const;
 
-  virtual int number_spectrometer() const { return desc_band_names.size(); }
+  virtual int number_spectrometer() const { return static_cast<int>(desc_band_names.size()); }
   virtual int number_params() const
   { return mapping->mapped_state(coeff).value().rows() / number_spectrometer(); }
 

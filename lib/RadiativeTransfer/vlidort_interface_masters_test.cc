@@ -23,7 +23,7 @@ BOOST_AUTO_TEST_CASE(record_image_of_other_dimensions_throws)
   m->write_fortran_file(f.string());
   std::uint64_t sz = boost::filesystem::file_size(f);
   std::string image(sz, '\0');
-  std::ifstream(f.string(), std::ios::binary).read(&image[0], sz);
+  std::ifstream(f.string(), std::ios::binary).read(&image[0], static_cast<std::streamsize>(sz));
   boost::filesystem::remove(f);
   std::string a = serialize_write_binary(m);
   // The image is stored as its length (8 bytes) followed by its bytes

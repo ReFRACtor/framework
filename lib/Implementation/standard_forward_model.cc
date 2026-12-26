@@ -48,10 +48,10 @@ StandardForwardModel::StandardForwardModel(
     : spec_effect(Spectrum_effect), inst(Inst), swin(Spectral_window), rt(Rt), spectrum_sampling_(Spectrum_sampling)
 {
     if(spec_effect.size() == 0) {
-        spec_effect.resize(num_channels());
+        spec_effect.resize(static_cast<std::size_t>(num_channels()));
     }
 
-    if(num_channels() != (int) spec_effect.size()) {
+    if(num_channels() != static_cast<int>(spec_effect.size())) {
         Exception err;
         err << "Spectrum effect size: " << spec_effect.size() 
             << " needs to be the same size as the number of spectrometers: " << num_channels();
@@ -98,7 +98,7 @@ Spectrum StandardForwardModel::apply_spectrum_corrections(const Spectrum& highre
         g->interpolate_spectrum(highres_spec, sensor_index);
     notify_spectrum_update(highres_spec_intepolated, "high_res_interpolated", sensor_index);
 
-    BOOST_FOREACH(const boost::shared_ptr<SpectrumEffect>& i, spec_effect[sensor_index]) {
+    BOOST_FOREACH(const boost::shared_ptr<SpectrumEffect>& i, spec_effect[static_cast<std::size_t>(sensor_index)]) {
         if (i) {
             i->apply_effect(highres_spec_intepolated, *g);
             notify_spectrum_update(highres_spec_intepolated, "high_res_spec_effect_" + i->name(), sensor_index);
@@ -134,7 +134,7 @@ void StandardForwardModel::print(std::ostream& Os) const
 
     for(int i = 0; i < num_channels(); ++i) {
         Os << "  Spectrum Effect[" << i << "]:\n";
-        BOOST_FOREACH(boost::shared_ptr<SpectrumEffect> se, spec_effect[i]) {
+        BOOST_FOREACH(boost::shared_ptr<SpectrumEffect> se, spec_effect[static_cast<std::size_t>(i)]) {
           if(se) opad << *se << "\n";
         }
         opad.strict_sync();

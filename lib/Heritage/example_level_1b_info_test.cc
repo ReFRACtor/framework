@@ -15,11 +15,11 @@ BOOST_FIXTURE_TEST_SUITE(example_level_1b_info, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(level1b_list)
 {
-    float expected_lats[5] = { -29.802, -47.2022, 29.7131, 33.6253, 35.1393 };
+    float expected_lats[5] = { static_cast<float>(-29.802), static_cast<float>(-47.2022), static_cast<float>(29.7131), static_cast<float>(33.6253), static_cast<float>(35.1393) };
     int spec_index = 0;
     ExampleLevel1bInfo ex_lev1_info(test_data_dir() + "in/common/l1b_example_data.h5");
     std::vector<boost::shared_ptr<Level1b>> level1b_series = ex_lev1_info.level1b_list();
-    for (int i = 0; i < (int) level1b_series.size(); i++) {
+    for(std::size_t i = 0; i < level1b_series.size(); i++) {
         BOOST_CHECK_CLOSE(level1b_series[i].get()->latitude(spec_index).value, expected_lats[i], 1e-3);
     }
 }
@@ -48,7 +48,7 @@ BOOST_AUTO_TEST_CASE(close_obs_distance)
     std::vector<Time> expected_times = std::vector<Time>();
     expected_times.push_back(Time::time_unix(1410276325.6450486));
 
-    for (int i = 0; i < (int) found_close_obs.size(); i++) {
+    for(std::size_t i = 0; i < found_close_obs.size(); i++) {
         BOOST_CHECK_EQUAL(found_close_obs[i].get()->time(spec_index), expected_times[i]);
     }
 }
@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE(closest_obs_n_distance)
     expected_times.push_back(Time::time_unix(1422843621.2577152));
     expected_times.push_back(Time::time_unix(1422926758.23139));
 
-    for (int i = 0; i < (int) closest_5.size(); i++) {
+    for(std::size_t i = 0; i < closest_5.size(); i++) {
         BOOST_CHECK_EQUAL(closest_5[i].get()->time(spec_index), expected_times[i]);
     }
 }
@@ -98,7 +98,7 @@ BOOST_AUTO_TEST_CASE(close_obs_time)
     std::vector<Time> expected_times = std::vector<Time>();
     expected_times.push_back(Time::time_unix(1410276325.6450486));
 
-    for (int i = 0; i < (int) found_close_obs.size(); i++) {
+    for(std::size_t i = 0; i < found_close_obs.size(); i++) {
         BOOST_CHECK_EQUAL(found_close_obs[i].get()->time(spec_index), expected_times[i]);
     }
 }
@@ -119,7 +119,7 @@ BOOST_AUTO_TEST_CASE(closest_obs_n_time)
     expected_times.push_back(Time::time_unix(1422926758.23139));
     expected_times.push_back(Time::time_unix(1423009851.2847152));
 
-    for (int i = 0; i < (int) closest_5.size(); i++) {
+    for(std::size_t i = 0; i < closest_5.size(); i++) {
         BOOST_CHECK_EQUAL(closest_5[i].get()->time(spec_index), expected_times[i]);
     }
 }
@@ -132,7 +132,7 @@ BOOST_AUTO_TEST_CASE(accessors)
     boost::shared_ptr<HdfFile> h_file = boost::make_shared<HdfFile>(input_filename);
     ExampleLevel1bInfo info(h_file);
     BOOST_CHECK(info.input() == h_file);
-    BOOST_CHECK_EQUAL((int) info.level1b_list().size(), 5);
+    BOOST_CHECK_EQUAL(static_cast<int>(info.level1b_list().size()), 5);
 }
 
 // Origin: F0 step 9, bug 78

@@ -226,11 +226,11 @@ HdfFile::read_attribute(const std::string& Aname) const
       << D;
     throw e;
   }
-  hsize_t dims[D];
+  hsize_t dims[static_cast<std::size_t>(D)];
   ds.getSimpleExtentDims(dims, NULL);
   blitz::TinyVector<int,D> dims2;
   for(int i = 0; i < D; ++i)
-    dims2(i) = (int) dims[i];
+    dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
   blitz::Array<T, D> res(dims2);
   a.read(pred_arr<T>(), res.dataFirst());
   return res;
@@ -338,29 +338,29 @@ HdfFile::read_attribute<std::vector<std::string> >(const
   }
   hsize_t dims[1];
   ds.getSimpleExtentDims(dims, NULL);
-  int nelem = (int) dims[0];
-  std::vector<std::string> res(nelem);
+  int nelem = static_cast<int>(dims[0]);
+  std::vector<std::string> res(static_cast<std::size_t>(nelem));
   StrType ftype = a.getStrType();
   if(ftype.isVariableStr()) {
-    HdfVlenStrings buf(nelem);
+    HdfVlenStrings buf(static_cast<std::size_t>(nelem));
     a.read(buf.mem_type(), buf.data());
     for(int i = 0; i < nelem; ++i)
-      res[i] = buf.str(i);
+      res[static_cast<std::size_t>(i)] = buf.str(static_cast<std::size_t>(i));
   } else {
     // Fixed length strings, each ending at its first '\0' if it has one
     size_t sz = ftype.getSize();
-    std::vector<char> raw(nelem * sz);
+    std::vector<char> raw(static_cast<std::size_t>(nelem) * sz);
     a.read(ftype, raw.data());
     for(int i = 0; i < nelem; ++i) {
-      std::string s(raw.data() + i * sz, sz);
-      res[i] = s.c_str();
+      std::string s(raw.data() + static_cast<std::size_t>(i) * sz, sz);
+      res[static_cast<std::size_t>(i)] = s.c_str();
     }
   }
   for(int i = 0; i < nelem; ++i) {
     // Fixed length strings may have trailing spaces. Truncate them.
-    size_t t = res[i].find_last_not_of(" ");
+    size_t t = res[static_cast<std::size_t>(i)].find_last_not_of(" ");
     if(t != std::string::npos)
-      res[i].erase(t + 1);
+      res[static_cast<std::size_t>(i)].erase(t + 1);
   }
   return res;
   } catch(const H5::Exception& e) {
@@ -397,11 +397,11 @@ blitz::TinyVector<int,D> read_shape(const HdfFile& hf,
 	<< D;
       throw e;
     }
-    hsize_t dims[D];
+    hsize_t dims[static_cast<std::size_t>(D)];
     ds.getSimpleExtentDims(dims, NULL);
     blitz::TinyVector<int,D> dims2;
     for(int i = 0; i < D; ++i)
-      dims2(i) = (int) dims[i];
+      dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
     return dims2;
   } catch(const H5::Exception& e) {
     Exception en;
@@ -432,11 +432,11 @@ blitz::Array<T, D> read_field(const HdfFile& hf,
       << D;
     throw e;
   }
-  hsize_t dims[D];
+  hsize_t dims[static_cast<std::size_t>(D)];
   ds.getSimpleExtentDims(dims, NULL);
   blitz::TinyVector<int,D> dims2;
   for(int i = 0; i < D; ++i)
-    dims2(i) = (int) dims[i];
+    dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
   blitz::Array<T, D> res(dims2);
   d.read(res.dataFirst(), hf.pred_arr<T>());
   return res;
@@ -499,11 +499,11 @@ blitz::Array<std::string, D> read_field(const HdfFile& hf,
       << D;
     throw e;
   }
-  hsize_t dims[D];
+  hsize_t dims[static_cast<std::size_t>(D)];
   ds.getSimpleExtentDims(dims, NULL);
   blitz::TinyVector<int,D> dims2;
   for(int i = 0; i < D; ++i)
-    dims2(i) = (int) dims[i];
+    dims2(static_cast<unsigned int>(i)) = static_cast<int>(dims[i]);
 
   DataType dt = d.getDataType();
   blitz::Array<std::string, D> result_data(dims2);
@@ -517,8 +517,8 @@ blitz::Array<std::string, D> read_field(const HdfFile& hf,
   } else {
     int flat_size = 1;
     for(int i = 0; i < D; i++)
-      flat_size *= dims2[i];
-    flat_size *= dt.getSize();
+      flat_size *= dims2[static_cast<unsigned int>(i)];
+    flat_size *= static_cast<int>(dt.getSize());
     blitz::Array<char, 1> read_data(flat_size);
     d.read(read_data.dataFirst(), d.getStrType());
 
@@ -573,8 +573,8 @@ blitz::Array<std::string, D> read_field(const HdfFile& hf,
   } else {
     int flat_size = 1;
     for(int i = 0; i < D; i++)
-      flat_size *= Size(i);
-    flat_size *= dt.getSize();
+      flat_size *= static_cast<int>(Size(static_cast<unsigned int>(i)));
+    flat_size *= static_cast<int>(dt.getSize());
     blitz::Array<char, 1> read_data(flat_size);
     d.read(read_data.dataFirst(), d.getStrType(), ms, ds);
 
@@ -755,9 +755,9 @@ void HdfFile::write_attribute(const std::string& Aname,
   try {
   using namespace H5;
   blitz::Array<T, D> data2 = to_c_order_const(Data);
-  hsize_t dim[D];
+  hsize_t dim[static_cast<std::size_t>(D)];
   for(int i = 0; i < D; ++i)
-    dim[i] = Data.extent(i);
+    dim[i] = static_cast<std::size_t>(Data.extent(i));
   DataSpace ds(D, dim);
   Attribute a = create_attribute(Aname, ds, pred_data<T>());
   a.write(pred_arr<T>(), data2.dataFirst());
@@ -830,14 +830,14 @@ void HdfFile::write_attribute<std::vector<std::string> >(const
 {
   try {
   using namespace H5;
-  int nelem = (int) Data.size();
+  int nelem = static_cast<int>(Data.size());
   hsize_t dim[1] = {Data.size()};
   DataSpace ds(1, dim);
   StrType st(PredType::C_S1, H5T_VARIABLE);
   Attribute a = create_attribute(Aname, ds, st);
-  std::vector<const char*> ptr(nelem);
+  std::vector<const char*> ptr(static_cast<std::size_t>(nelem));
   for(int i = 0; i < nelem; ++i)
-    ptr[i] = Data[i].c_str();
+    ptr[static_cast<std::size_t>(i)] = Data[static_cast<std::size_t>(i)].c_str();
   a.write(st, &(*ptr.begin()));
   } catch(const H5::Exception& e) {
     Exception en;
@@ -868,9 +868,9 @@ HdfFile::write_field(const std::string& Dataname,
   try {
   using namespace H5;
   create_group_if_needed(Dataname, *h);
-  hsize_t dim[D];
+  hsize_t dim[static_cast<std::size_t>(D)];
   for(int i = 0; i < D; ++i)
-    dim[i] = Data.extent(i);
+    dim[i] = static_cast<std::size_t>(Data.extent(i));
   DataSpace ds(D, dim);
   StrType st(H5::PredType::C_S1, H5T_VARIABLE);
   DataSet d = h->createDataSet(Dataname, st, ds);
@@ -904,15 +904,15 @@ HdfFile::write_field(const std::string& Dataname,
   int max_len = 0;
   typename blitz::Array<const char*, D>::const_iterator i1;
   for(i1 = Data.begin(); i1 != Data.end(); ++i1)
-    max_len = std::max((int) strlen(*i1), max_len);
+    max_len = std::max(static_cast<int>(strlen(*i1)), max_len);
   // +1 for fairly odd convention of add a "\0" at the end
-  H5::StrType dtype = H5::StrType(H5::PredType::C_S1, max_len + 1);
+  H5::StrType dtype = H5::StrType(H5::PredType::C_S1, static_cast<std::size_t>(max_len) + 1);
 
   create_group_if_needed(Dataname, *h);
-  hsize_t dim[D];
+  hsize_t dim[static_cast<std::size_t>(D)];
   int flat_size = 1;
   for(int i = 0; i < D; ++i) {
-    dim[i] = Data.extent(i);
+    dim[i] = static_cast<std::size_t>(Data.extent(i));
     flat_size *= Data.extent(i);
   }
 
@@ -962,9 +962,9 @@ HdfFile::write_field(const std::string& Dataname,
   try {
   using namespace H5;
   create_group_if_needed(Dataname, *h);
-  hsize_t dim[D];
+  hsize_t dim[static_cast<std::size_t>(D)];
   for(int i = 0; i < D; ++i)
-    dim[i] = Data.extent(i);
+    dim[i] = static_cast<std::size_t>(Data.extent(i));
   DataSpace ds(D, dim);
   DataSet d = h->createDataSet(Dataname, P, ds);
   blitz::Array<T, D> data2 = to_c_order_const(Data);

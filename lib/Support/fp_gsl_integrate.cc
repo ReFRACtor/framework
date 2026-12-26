@@ -13,7 +13,7 @@ using namespace FullPhysics;
 GslIntegrate::GslIntegrate(int Max_intervals)
   : max_ninterval(1000)
 {
-  w = gsl_integration_workspace_alloc(Max_intervals);
+  w = gsl_integration_workspace_alloc(static_cast<std::size_t>(Max_intervals));
 }
 
 GslIntegrate::~GslIntegrate()
@@ -69,7 +69,7 @@ double GslIntegrate::integrate
 double gsl_integrate_integrand_wrapper(double x, void* params)
 {
   const boost::function<double (double)>* f = 
-    (const boost::function<double (double)>*) params;
+    static_cast<const boost::function<double (double)>*>(params);
   return (*f)(x);
 }
 
@@ -95,7 +95,7 @@ void GslIntegrate::integrate_err_est
   gf.function = &gsl_integrate_integrand_wrapper;
   gf.params = const_cast<boost::function<double (double)>*>(&F);
   int status = gsl_integration_qags(&gf, xmin, xmax, eps_abs, eps_rel,
-				    max_ninterval, w, &Res, &Error_est);
+				    static_cast<std::size_t>(max_ninterval), w, &Res, &Error_est);
   gsl_check(status);
 }
 
@@ -128,6 +128,6 @@ void GslIntegrate::integrate_err_est
   std::sort(bp.begin(), bp.end());
   int status = gsl_integration_qagp(&gf, &bp[0], bp.size(),
 				    eps_abs, eps_rel,
-				    max_ninterval, w, &Res, &Error_est);
+				    static_cast<std::size_t>(max_ninterval), w, &Res, &Error_est);
   gsl_check(status);
 }

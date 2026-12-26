@@ -1920,7 +1920,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    made in the templates and the files are regenerated. Where a tool rewrites files in bulk (clang-format
    in step 4, clang-tidy fixes in step 5, the pointer script in F4), it is run on the output to see what it
    wants, the templates are changed to write that, and `check_rt_interface.sh` shows the two agree.
-3. **Warnings.** Project-owned flags on the library target, not conda's: first what the debug build has today
+3. **DONE 2026-12-26** (progress log of that day; `-Wconversion` adopted too, so nothing is left for the end of F2). **Warnings.** Project-owned flags on the library target, not conda's: first what the debug build has today
    (`-Wall -Wextra`), then the skeleton's set one flag at a time, each only once framework is clean for it:
    `-Wpedantic -Wshadow -Wold-style-cast -Wsuggest-override -Wnon-virtual-dtor -Wconversion -Wsign-conversion`,
    then `-Wduplicated-cond -Wduplicated-branches -Wlogical-op -Wcast-qual -Wformat=2 -Wdeprecated-copy-dtor`.

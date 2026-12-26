@@ -157,7 +157,7 @@ BOOST_AUTO_TEST_CASE(names_and_parts)
   std::vector<std::string> nv = a->aerosol_name();
   std::string all;
   for(int i = 0; i < names.rows(); ++i) {
-    BOOST_CHECK_EQUAL(names(i), nv[i]);
+    BOOST_CHECK_EQUAL(names(i), nv[static_cast<std::size_t>(i)]);
     all += names(i) + ",";
   }
   BOOST_CHECK(check_snapshot("aerosol_names", all));

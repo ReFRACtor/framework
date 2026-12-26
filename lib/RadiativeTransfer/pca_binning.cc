@@ -18,9 +18,9 @@ PCABinning::PCABinning(const std::vector<boost::shared_ptr<OpticalProperties> >&
 
     // Check for consistency
     for (int bin_idx = 0; bin_idx < num_bins; bin_idx++) {
-        if(bin_indexes_[bin_idx].rows() != num_bin_points_(bin_idx)) {
+        if(bin_indexes_[static_cast<std::size_t>(bin_idx)].rows() != num_bin_points_(bin_idx)) {
             Exception err;
-            err << "Number of bin data indexes: " << bin_indexes_[bin_idx].rows()
+            err << "Number of bin data indexes: " << bin_indexes_[static_cast<std::size_t>(bin_idx)].rows()
                 << " does not match number of bin points: " << num_bin_points_(bin_idx) 
                 << " at bin " << bin_idx;
             throw err;
@@ -31,7 +31,7 @@ PCABinning::PCABinning(const std::vector<boost::shared_ptr<OpticalProperties> >&
 
 void PCABinning::compute_bins()
 {
-    int ndat = opt_props_.size();
+    int ndat = static_cast<int>(opt_props_.size());
 
     if (ndat == 0) {
         throw Exception("No optical property information present for PCA binning");
@@ -59,12 +59,12 @@ void PCABinning::compute_bins()
     Array<double, 2> omega(nlayer, ndat, ColumnMajorArray<2>());
 
     for(int dom_idx = 0; dom_idx < ndat; dom_idx++) {
-      if(opt_props_[dom_idx]->number_gas_particles() == 0)
+      if(opt_props_[static_cast<std::size_t>(dom_idx)]->number_gas_particles() == 0)
 	taug(ra, dom_idx) = 0;
       else
-	taug(ra, dom_idx) = opt_props_[dom_idx]->gas_optical_depth_per_layer().value();
-      tau_tot(ra, dom_idx) = opt_props_[dom_idx]->total_optical_depth().value();
-      omega(ra, dom_idx) = opt_props_[dom_idx]->total_single_scattering_albedo().value();
+	taug(ra, dom_idx) = opt_props_[static_cast<std::size_t>(dom_idx)]->gas_optical_depth_per_layer().value();
+      tau_tot(ra, dom_idx) = opt_props_[static_cast<std::size_t>(dom_idx)]->total_optical_depth().value();
+      omega(ra, dom_idx) = opt_props_[static_cast<std::size_t>(dom_idx)]->total_single_scattering_albedo().value();
     }
 
     // Only used for UVVSWIR_V4, resized there
@@ -95,7 +95,7 @@ void PCABinning::compute_bins()
 	      primary_gas_dominates = 0;
 	    else
 	      for(int dom_idx = 0; dom_idx < ndat; dom_idx++) {
-                Array<double, 2> gas_od(opt_props_[dom_idx]->gas_optical_depth_per_particle().value());
+                Array<double, 2> gas_od(opt_props_[static_cast<std::size_t>(dom_idx)]->gas_optical_depth_per_particle().value());
                 Array<double, 1> gas_col_tot(gas_od.cols());
                 for(int gas_idx = 0; gas_idx < gas_od.cols(); gas_idx++)
 		  gas_col_tot(gas_idx) = sum(gas_od(ra, gas_idx));

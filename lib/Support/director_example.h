@@ -111,8 +111,8 @@ public:
   void set_value(const boost::shared_ptr<DirectorExample>& V)
   {value_ = V; }
   int apply_func(int v) const { return value_->func(v);}
-  int apply_func(int v, int ind) const { return value_vec_[ind]->func(v);}
-  int apply_func(int v, int ind, int ind2) const { return value_vec2_[ind][ind2]->func(v);}
+  int apply_func(int v, int ind) const { return value_vec_[static_cast<std::size_t>(ind)]->func(v);}
+  int apply_func(int v, int ind, int ind2) const { return value_vec2_[static_cast<std::size_t>(ind)][static_cast<std::size_t>(ind2)]->func(v);}
 private:
   std::vector<boost::shared_ptr<DirectorExample> >  value_vec_;
   std::vector<std::vector<boost::shared_ptr<DirectorExample> > > value_vec2_;

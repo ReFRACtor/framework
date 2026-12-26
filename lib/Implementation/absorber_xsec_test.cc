@@ -66,11 +66,11 @@ BOOST_AUTO_TEST_CASE(optical_depth)
   }
   
   for(int grid_idx = 0; grid_idx < grid_nm.rows(); grid_idx++) {
-    float wn = DoubleWithUnit(grid_nm(grid_idx), Unit("nm")).convert_wave(units::inv_cm).value;
+    float wn = static_cast<float>(DoubleWithUnit(grid_nm(grid_idx), Unit("nm")).convert_wave(units::inv_cm).value);
     ArrayAdWithUnit<double, 2> comp_abs_od = abs_xsec->optical_depth_each_layer(wn, sensor_idx);
     
     for(int gas_idx = 0; gas_idx < abs_xsec->number_species(); gas_idx++) {
-      Array<double, 1> gas_expt_abs_od(expected_data[gas_idx](grid_idx, expt_data_cols));
+      Array<double, 1> gas_expt_abs_od(expected_data[static_cast<std::size_t>(gas_idx)](grid_idx, expt_data_cols));
       Array<double, 1> gas_comp_abs_od(comp_abs_od.value.value()(Range::all(), gas_idx));
       BOOST_CHECK_MATRIX_CLOSE_TOL(gas_expt_abs_od, gas_comp_abs_od, 6e-5);
     }

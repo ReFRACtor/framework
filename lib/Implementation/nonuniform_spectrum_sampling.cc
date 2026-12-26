@@ -81,14 +81,14 @@ void NonuniformSpectrumSampling::print(std::ostream& Os) const
   opad << *interpolated_sampling << "\n";
   opad.strict_sync();
   for(int i = 0; i < number_spectrometer(); ++i)
-    if(spec_domain[i].data().rows() <= 0)
+    if(spec_domain[static_cast<std::size_t>(i)].data().rows() <= 0)
       Os << "  Band " << i + 1 << ":\n"
          << "     Nonuniform RT grid not provided, using uniform grid for RT\n";
     else
       Os << "  Band " << i + 1 << ":\n"
-         << "     grid_start: " << spec_domain[i].data()(0) << "\n"
-         << "     grid_end:   " << spec_domain[i].data()(spec_domain[i].data().rows() - 1) << "\n"
-         << "     grid_points: " << spec_domain[i].data().rows() << "\n";
+         << "     grid_start: " << spec_domain[static_cast<std::size_t>(i)].data()(0) << "\n"
+         << "     grid_end:   " << spec_domain[static_cast<std::size_t>(i)].data()(spec_domain[static_cast<std::size_t>(i)].data().rows() - 1) << "\n"
+         << "     grid_points: " << spec_domain[static_cast<std::size_t>(i)].data().rows() << "\n";
 }
 
 // See base class for description
@@ -102,7 +102,7 @@ SpectralDomain NonuniformSpectrumSampling::spectral_domain
     spectral_domain(spec_index, Lowres_grid, Edge_extension);
   // If we aren't actually doing nonuniform sampling, just return the
   // spectral domain we want to sample to.
-  if(spec_domain[spec_index].data().rows() == 0)
+  if(spec_domain[static_cast<std::size_t>(spec_index)].data().rows() == 0)
     return ispec;
   // Find all points in ispec that are closest to one of the grid points.
   std::map<double, bool> res;
@@ -110,7 +110,7 @@ SpectralDomain NonuniformSpectrumSampling::spectral_domain
   typedef std::map<double, bool>::value_type val_type;
   BOOST_FOREACH(double x, ispec.data())
     res[x] = false;
-  BOOST_FOREACH(double x, spec_domain[spec_index].convert_wave(ispec.units())) {
+  BOOST_FOREACH(double x, spec_domain[static_cast<std::size_t>(spec_index)].convert_wave(ispec.units())) {
     it_type i = res.lower_bound(x);
     if(i != res.begin()) {
       it_type i2 = i;
@@ -125,6 +125,6 @@ SpectralDomain NonuniformSpectrumSampling::spectral_domain
   BOOST_FOREACH(const val_type& i, res)
     if(i.second)
       resx.push_back(i.first);
-  Array<double, 1> sd(&resx[0], shape((int) resx.size()), duplicateData);
+  Array<double, 1> sd(&resx[0], shape(static_cast<int>(resx.size())), duplicateData);
   return SpectralDomain(sd, ispec.units());
 }

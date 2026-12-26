@@ -62,7 +62,7 @@ public:
   ArrayAd<double, 3> pf_mom(double wn, 
                             const ArrayAd<double, 2>& frac_aer,
                             int nummom = -1, int numscat = -1) const override;
-  int number_particle() const override { return (int) aext.size(); }
+  int number_particle() const override { return static_cast<int>(aext.size()); }
 
   void print(std::ostream& Os) const override;
 
@@ -85,7 +85,7 @@ public:
 /// Return aerosol extinction.
 //-----------------------------------------------------------------------
   const boost::shared_ptr<AerosolExtinction>& aerosol_extinction(int i) const
-  { range_check(i, 0, number_particle()); return aext[i];}
+  { range_check(i, 0, number_particle()); return aext[static_cast<std::size_t>(i)];}
 
 //-----------------------------------------------------------------------
 /// Set AerosolExtinction.
@@ -95,10 +95,10 @@ public:
   { range_check(i, 0, number_particle());
     // Observe the new part as the constructor does, so its changes
     // invalidate the cache.
-    if(std::count(aext.begin(), aext.end(), aext[i]) == 1)
-      aext[i]->remove_observer(*this);
-    aext[i] = V;
-    aext[i]->add_observer(*this);
+    if(std::count(aext.begin(), aext.end(), aext[static_cast<std::size_t>(i)]) == 1)
+      aext[static_cast<std::size_t>(i)]->remove_observer(*this);
+    aext[static_cast<std::size_t>(i)] = V;
+    aext[static_cast<std::size_t>(i)]->add_observer(*this);
     cache_is_stale = true; notify_update_do(*this); }
 
 //-----------------------------------------------------------------------
@@ -106,7 +106,7 @@ public:
 //-----------------------------------------------------------------------
 
   const boost::shared_ptr<AerosolProperty>& aerosol_property(int i) const
-  { range_check(i, 0, number_particle()); return aprop[i];}
+  { range_check(i, 0, number_particle()); return aprop[static_cast<std::size_t>(i)];}
 
 //-----------------------------------------------------------------------
 /// Set AerosolProperty.
@@ -115,10 +115,10 @@ public:
   void aerosol_property(int i, const boost::shared_ptr<AerosolProperty>& V)
   { range_check(i, 0, number_particle());
     // Observe the new part as the constructor does
-    if(std::count(aprop.begin(), aprop.end(), aprop[i]) == 1)
-      aprop[i]->remove_observer(*this);
-    aprop[i] = V;
-    aprop[i]->add_observer(*this);
+    if(std::count(aprop.begin(), aprop.end(), aprop[static_cast<std::size_t>(i)]) == 1)
+      aprop[static_cast<std::size_t>(i)]->remove_observer(*this);
+    aprop[static_cast<std::size_t>(i)] = V;
+    aprop[static_cast<std::size_t>(i)]->add_observer(*this);
     cache_is_stale = true; notify_update_do(*this); }
 
 //-----------------------------------------------------------------------

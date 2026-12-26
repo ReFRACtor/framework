@@ -40,7 +40,7 @@ BOOST_AUTO_TEST_CASE(compare_with_offline)
         int npoints = num_bin_points_expt(bidx);
 
         // Remove 1 from expected values to make them zero based indexes
-        BOOST_CHECK_MATRIX_CLOSE(bin_indexes_expt_packed(Range(pack_start, pack_start + npoints-1)) - 1, binning.bin_indexes()[bidx]);
+        BOOST_CHECK_MATRIX_CLOSE(bin_indexes_expt_packed(Range(pack_start, pack_start + npoints-1)) - 1, binning.bin_indexes()[static_cast<std::size_t>(bidx)]);
         pack_start += npoints;
     }
 }

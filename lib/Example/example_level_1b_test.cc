@@ -71,7 +71,7 @@ BOOST_AUTO_TEST_CASE(accessors)
     BOOST_CHECK_EQUAL(l1b_name.number_spectrometer(), 3);
     BOOST_CHECK_EQUAL(l1b_name.data_index(), l1b_file.data_index());
     BOOST_CHECK(l1b_file.input() == h_file);
-    REFRACTOR_CHECK_SNAPSHOT("data_index", (double) l1b_file.data_index());
+    REFRACTOR_CHECK_SNAPSHOT("data_index", static_cast<double>(l1b_file.data_index()));
     REFRACTOR_CHECK_SNAPSHOT("latitude", l1b_name.latitude(0).value);
 }
 

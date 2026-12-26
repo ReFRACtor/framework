@@ -66,10 +66,10 @@ extern "C" {
 
 void lg_write_log_wrap(const int* level, const char* s, const int* s_len)
 {
-  Logger::log(LogImp::log_level(*level)) << std::string(s,*s_len) << "\n";
+  Logger::log(LogImp::log_level(*level)) << std::string(s, static_cast<std::size_t>(*s_len)) << "\n";
 
   // Throw exception here since a FATAL from fortran code really indicates
   // that codes should have ended
   if (*level == LogImp::FATAL)
-    throw Exception(std::string(s,*s_len));
+    throw Exception(std::string(s, static_cast<std::size_t>(*s_len)));
 }

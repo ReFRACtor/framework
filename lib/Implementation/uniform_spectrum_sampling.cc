@@ -43,7 +43,7 @@ SpectralDomain UniformSpectrumSampling::spectral_domain(int spec_index,
     double highres_beg = lowres_conv[0] - offset.value;
     double highres_end = lowres_conv[lowres_conv.size()-1] + offset.value;
 
-    int nsamples = (int) ceil((highres_end - highres_beg) / spacing.value) + 1;
+    int nsamples = static_cast<int>(ceil((highres_end - highres_beg) / spacing.value)) + 1;
     std::vector<double> highres_points;
     for(int i = 0; i < nsamples; ++i) {
         DoubleWithUnit hr_point(highres_beg + i * spacing.value, u_grid);
@@ -55,7 +55,7 @@ SpectralDomain UniformSpectrumSampling::spectral_domain(int spec_index,
     std::sort(highres_points.begin(), highres_points.end());
 
     // Create result object
-    Array<double, 1> uniform_vals((int) highres_points.size());
+    Array<double, 1> uniform_vals(static_cast<int>(highres_points.size()));
     std::copy(highres_points.begin(), highres_points.end(), uniform_vals.begin());
     SpectralDomain uniform_grid = SpectralDomain(uniform_vals, u_out);
 

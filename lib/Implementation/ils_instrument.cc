@@ -61,9 +61,9 @@ Spectrum IlsInstrument::apply_instrument_model(
   range_check(Spec_index, 0, number_spectrometer());
 
   SpectralDomain full = pixel_spectral_domain(Spec_index);
-  blitz::Array<double, 1> res_sd((int) Pixel_list.size());
+  blitz::Array<double, 1> res_sd(static_cast<int>(Pixel_list.size()));
   for(int i = 0; i < res_sd.rows(); ++i)
-    res_sd(i) = full.data()(Pixel_list[i]);
+    res_sd(i) = full.data()(Pixel_list[static_cast<std::size_t>(i)]);
   SpectralDomain res_dom(res_sd, full.units());
   // Pixel_list is relative to pixel_spectral_domain, so we prefer those units
   // This avoids the potential re-ordering associated with wavelength / wavenumber conversion
@@ -92,16 +92,16 @@ Spectrum IlsInstrument::apply_instrument_model(
   SpectralRange res_sr;
   if(hres_sr->data_ad().number_variable() > 0) {
     ArrayAd<double, 1> rad_ad =
-      ils_[Spec_index]->apply_ils(hres_sd->data(), hres_sr->data_ad(), Pixel_list);
+      ils_[static_cast<std::size_t>(Spec_index)]->apply_ils(hres_sd->data(), hres_sr->data_ad(), Pixel_list);
     res_sr = SpectralRange(rad_ad, hres_sr->units());
   } else {
     Array<double, 1> rad =
-      ils_[Spec_index]->apply_ils(hres_sd->data(), hres_sr->data(), Pixel_list);
+      ils_[static_cast<std::size_t>(Spec_index)]->apply_ils(hres_sd->data(), hres_sr->data(), Pixel_list);
     res_sr = SpectralRange(rad, hres_sr->units());
   }
-  BOOST_FOREACH(const boost::shared_ptr<InstrumentCorrection>& i, inst_corr[Spec_index]) {
+  BOOST_FOREACH(const boost::shared_ptr<InstrumentCorrection>& i, inst_corr[static_cast<std::size_t>(Spec_index)]) {
     if(i) {
-        i->apply_correction(ils_[Spec_index]->pixel_grid(), Pixel_list, res_sr);
+        i->apply_correction(ils_[static_cast<std::size_t>(Spec_index)]->pixel_grid(), Pixel_list, res_sr);
     }
   }
 
@@ -114,8 +114,8 @@ void IlsInstrument::print(std::ostream& Os) const
   OstreamPad opad(Os, "    ");
   for(int i = 0; i < number_spectrometer(); ++i) {
     Os << "  Channel " << (i + 1) << ":\n";
-    opad << *ils_[i] << "\n";
-    BOOST_FOREACH(boost::shared_ptr<InstrumentCorrection> ic, inst_corr[i]) {
+    opad << *ils_[static_cast<std::size_t>(i)] << "\n";
+    BOOST_FOREACH(boost::shared_ptr<InstrumentCorrection> ic, inst_corr[static_cast<std::size_t>(i)]) {
       if(ic) opad << *ic << "\n";
     }
     opad.strict_sync();

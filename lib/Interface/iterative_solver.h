@@ -96,7 +96,7 @@ public:
 //-----------------------------------------------------------------------
 
   virtual int num_accepted_steps() const
-  { return Accepted_points.size()-1; }
+  { return static_cast<int>(Accepted_points.size()-1); }
 
 
 //-----------------------------------------------------------------------

@@ -61,11 +61,11 @@ public:
 
     int number_species() const override
     {
-        return (int) vmr.size();
+        return static_cast<int>(vmr.size());
     }
     virtual int number_spectrometer() const
     {
-        return (int) alt.size();
+        return static_cast<int>(alt.size());
     }
     virtual int number_layer() const
     {
@@ -74,7 +74,7 @@ public:
     std::string gas_name(int Species_index) const override
     {
         range_check(Species_index, 0, number_species());
-        return vmr[Species_index]->gas_name();
+        return vmr[static_cast<std::size_t>(Species_index)]->gas_name();
     }
 
     //-----------------------------------------------------------------------

@@ -48,14 +48,14 @@ public:
         }
 
         num_layers = opt_props[0]->number_layers();
-        num_data_points = opt_props.size();
+        num_data_points = static_cast<int>(opt_props.size());
 
         grid_total_od.resize(num_layers, num_data_points);
         grid_total_ssa.resize(num_layers, num_data_points);
 
         for(int dat_idx = 0 ; dat_idx < num_data_points;  dat_idx++) {
-            grid_total_od(ra, dat_idx) = opt_props[dat_idx]->total_optical_depth().value();
-            grid_total_ssa(ra, dat_idx) = opt_props[dat_idx]->total_single_scattering_albedo().value();
+            grid_total_od(ra, dat_idx) = opt_props[static_cast<std::size_t>(dat_idx)]->total_optical_depth().value();
+            grid_total_ssa(ra, dat_idx) = opt_props[static_cast<std::size_t>(dat_idx)]->total_single_scattering_albedo().value();
         }
     }
 

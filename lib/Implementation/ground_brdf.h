@@ -35,7 +35,7 @@ public:
 
   ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const override;
 
-  virtual int number_spectrometer() const { return desc_band_names.size(); }
+  virtual int number_spectrometer() const { return static_cast<int>(desc_band_names.size()); }
 
   virtual int number_weight_parameters() const { return num_weight_params; }
 

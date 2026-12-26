@@ -38,7 +38,7 @@ ArrayAdWithUnit<double, 1> PressureImpBase::pressure_grid
 {
   cache.fill_cache_if_needed(*this);
   if(Gtype == Pressure::NATIVE_ORDER ||
-     (int) Gtype == (int) type_preference_)
+     static_cast<int>(Gtype) == static_cast<int>(type_preference_))
     return cache.pgrid;
   return ArrayAdWithUnit<double, 1>
     (ArrayAd<double, 1>(cache.pgrid.value.value().reverse(blitz::firstDim),

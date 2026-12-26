@@ -437,8 +437,8 @@ BOOST_AUTO_TEST_CASE(twostream_l_master)
     std::cerr << "INPUT Check failed from Baseline Run # 1" << std::endl
 	      << " - Number of Messages = " << c_nmessages << std::endl;
     for(int k = 0; k < c_nmessages; k++) {
-      std::cerr << " - Message # " << k << ": " << c_messages[k] << std::endl
-		<< " - Action  # " << k << ": " << c_actions[k] << std::endl;
+      std::cerr << " - Message # " << k << ": " << c_messages[static_cast<std::size_t>(k)] << std::endl
+		<< " - Action  # " << k << ": " << c_actions[static_cast<std::size_t>(k)] << std::endl;
     }
   }
   if (status_execution == 1) {

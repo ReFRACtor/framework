@@ -105,10 +105,10 @@ struct FastApplyCase {
   Array<double, 1> direct(const Array<double, 1>& R,
                           const std::vector<int>& Plist) const
   {
-    Array<double, 1> res(Plist.size());
+    Array<double, 1> res(static_cast<int>(Plist.size()));
     res = 0;
-    for(int i = 0; i < (int) Plist.size(); ++i) {
-      int p = Plist[i];
+    for(int i = 0; i < static_cast<int>(Plist.size()); ++i) {
+      int p = Plist[static_cast<std::size_t>(i)];
       for(int s = 0; s < nsv; ++s) {
         double c = 0;
         for(int j = 0; j < R.rows(); ++j)

@@ -45,7 +45,7 @@ void {{ master.class_name }}::save(Archive & ar, [[maybe_unused]] const unsigned
   std::ifstream fin(tf.file_name.string(), std::ios::binary);
   auto sz = boost::filesystem::file_size(tf.file_name);
   data.resize(sz, '\0');
-  fin.read(&data[0], sz);
+  fin.read(&data[0], static_cast<std::streamsize>(sz));
   ar & FP_NVP(data);
 }
 
@@ -57,7 +57,7 @@ void {{ master.class_name }}::load(Archive & ar, [[maybe_unused]] const unsigned
   ar & FP_NVP(data);
   check_fortran_record_image(*this, data, "{{ master.class_name }}", "{{ rt_name }}");
   std::ofstream of(tf.file_name.string(), std::ios::binary);
-  of.write(data.c_str(), data.size());
+  of.write(data.c_str(), static_cast<std::streamsize>(data.size()));
   of.close();
   read_fortran_file(tf.file_name.string());
 }

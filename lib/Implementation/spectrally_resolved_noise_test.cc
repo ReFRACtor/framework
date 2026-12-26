@@ -19,7 +19,7 @@ public:
   Array<double, 1> uncertainty(int Spec_index,
                                       [[maybe_unused]] const Array<double, 1>& Radiance)
     const override
-  { return u[Spec_index]; }
+  { return u[static_cast<std::size_t>(Spec_index)]; }
   void print(std::ostream& Os) const override { Os << "FixedNoiseModel"; }
   std::vector<Array<double, 1> > u;
 };
@@ -51,9 +51,9 @@ BOOST_AUTO_TEST_CASE(base)
   }
 
   // The uncertainty is passed through if no coefficients are set
-  for(int spec_idx = 0; spec_idx < (int) rad.size(); spec_idx++)
-    BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(spec_idx, rad[spec_idx]),
-                                 base_noise->uncertainty(spec_idx, rad[spec_idx]),
+  for(int spec_idx = 0; spec_idx < static_cast<int>(rad.size()); spec_idx++)
+    BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(spec_idx, rad[static_cast<std::size_t>(spec_idx)]),
+                                 base_noise->uncertainty(spec_idx, rad[static_cast<std::size_t>(spec_idx)]),
                                  1e-14);
 
   // Coefficients for band 1 only: band 1 scaled element by element,
@@ -72,11 +72,11 @@ BOOST_AUTO_TEST_CASE(base)
   // set last
   for(int spec_idx : {2, 0}) {
     double scaling = (spec_idx + 1) / 100.0;
-    Array<double, 1> c(rad[spec_idx].rows());
+    Array<double, 1> c(rad[static_cast<std::size_t>(spec_idx)].rows());
     c = scaling;
     spec_noise.set_noise_coefficients(spec_idx, c);
-    Array<double, 1> e(sqrt(rad[spec_idx]) * scaling);
-    BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(spec_idx, rad[spec_idx]),
+    Array<double, 1> e(sqrt(rad[static_cast<std::size_t>(spec_idx)]) * scaling);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(spec_idx, rad[static_cast<std::size_t>(spec_idx)]),
                                  e, 1e-14);
   }
   BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(1, rad[1]), expect, 1e-14);

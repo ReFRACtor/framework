@@ -90,8 +90,8 @@ blitz::Array<double, 2> DispersionFit::fit(const blitz::Array<double, 2> disp_in
   double srch_hi = aband_solar_line_location.value + aband_search_width.value;
   const double* wn_beg = aband_wn.dataFirst();
   const double* wn_end = wn_beg + aband_wn.rows();
-  int srch_beg = std::lower_bound(wn_beg, wn_end, srch_lo) - wn_beg;
-  int srch_end = std::upper_bound(wn_beg, wn_end, srch_hi) - wn_beg;
+  int srch_beg = static_cast<int>(std::lower_bound(wn_beg, wn_end, srch_lo) - wn_beg);
+  int srch_end = static_cast<int>(std::upper_bound(wn_beg, wn_end, srch_hi) - wn_beg);
   if (srch_end <= srch_beg) {
     Exception err;
     err << "Could not find any points in the aband dispersion which encompass the fitting search window ["

@@ -529,7 +529,7 @@ std::string FullPhysics::golden_difference(const std::string& Expected,
     return l;
   };
   long line = 1 + std::count(Expected.begin(),
-                             Expected.begin() + std::min(pos, Expected.size()),
+                             Expected.begin() + static_cast<long>(std::min(pos, Expected.size())),
                              '\n');
   std::string cls;
   std::size_t c = Expected.rfind("class_name=\"",

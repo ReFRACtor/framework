@@ -131,14 +131,14 @@ void AbscoAer::load_file(const std::string& Fname,
 void AbscoAer::load_file()
 {  
   if(sb.number_spectrometer() > 0 && 
-     (int) table_scale_.size() != sb.number_spectrometer()) {
+     static_cast<int>(table_scale_.size()) != sb.number_spectrometer()) {
     Exception e;
     e << "Table_scale size needs to match the number of spectrometers\n"
       << "  Table_scale size: " << table_scale_.size() << "\n"
       << "  Number spectrometer: " << sb.number_spectrometer();
     throw e;
   }
-  if(sb.number_spectrometer() ==0 && (int) table_scale_.size() != 1) {
+  if(sb.number_spectrometer() ==0 && static_cast<int>(table_scale_.size()) != 1) {
     Exception e;
     e << "Table_scale size needs to be exactly 1\n"
       << "  Table_scale size: " << table_scale_.size() << "\n";
@@ -219,7 +219,7 @@ void AbscoAer::load_file()
   }
   // The VMR in the AbscoAer file is in ppmv, while we expect just a
   // straight vmr. So multiple 1e-6 to get to the write units.
-  for(int i = 0; i < (int) bvmr.size(); ++i)
+  for(std::size_t i = 0; i < bvmr.size(); ++i)
     bvmr[i] *= 1e-6;
 }
 
@@ -284,7 +284,7 @@ double AbscoAer::table_scale(double wn) const
     int index = sb.spectral_index(DoubleWithUnit(wn, "cm^-1"));
     if(index < 0)
       return 0.0;
-    return table_scale_[index];
+    return table_scale_[static_cast<std::size_t>(index)];
   }
   return table_scale_[0];
 }
@@ -334,7 +334,7 @@ int AbscoAer::wn_index(double Wn_in) const
   }
   if(f < 0.5)                        // First point is closest.
     --wnptr;
-  return (int) (wnptr - wnfront);
+  return static_cast<int>(wnptr - wnfront);
 }
 
 // Calculate the wn index number of the data.
@@ -350,7 +350,7 @@ int AbscoAer::wn_index(double Wn_in, double& F) const
     F = (Wn_in - *(wnptr - 1)) / (*wnptr - *(wnptr - 1));
     --wnptr;
   }
-  return (int) (wnptr - wnfront);
+  return static_cast<int>(wnptr - wnfront);
 }
 
 // See base class for description
@@ -429,7 +429,7 @@ Array<float, 3> AbscoAer::read_float(double Wn_in) const
       Range::all(), Range::all(), 0).transpose(secondDim, firstDim,
 					    thirdDim);
   Array<float, 3> res(r2.shape());
-  res = r1 * (1 - (float) f) + r2 * ((float) f);
+  res = r1 * (1 - static_cast<float>(f)) + r2 * (static_cast<float>(f));
   return res;
 }
 
@@ -509,7 +509,7 @@ Array<float, 4> AbscoAer::read_float_2b(double Wn_in) const
       Range::all(), Range::all(), Range::all()).transpose(secondDim, firstDim,
 												 thirdDim, fourthDim);
   Array<float, 4> res(r2.shape());
-  res = r1 * (1 - ((float) f)) + r2 * ((float) f);
+  res = r1 * (1 - (static_cast<float>(f))) + r2 * (static_cast<float>(f));
   return res;
 }
 
@@ -591,9 +591,9 @@ void AbscoAer::print(std::ostream& Os) const
     Os << "  Scale factor: " << table_scale_[0] << "\n";
   else {
     Os << "  Scale factor: [";
-    for(int i = 0; i < (int) table_scale_.size(); ++i) {
-      Os << table_scale_[i];
-      if(i < (int) table_scale_.size() - 1)
+    for(int i = 0; i < static_cast<int>(table_scale_.size()); ++i) {
+      Os << table_scale_[static_cast<std::size_t>(i)];
+      if(i < static_cast<int>(table_scale_.size()) - 1)
         Os << ", ";
     }
     Os << "]\n";

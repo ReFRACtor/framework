@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_CASE(creator_and_values)
   ++bi[1.5];
   ++bi[1.6];
   std::vector<int> v = bi.value();
-  BOOST_CHECK_EQUAL((int) v.size(), 2);
+  BOOST_CHECK_EQUAL(static_cast<int>(v.size()), 2);
   BOOST_CHECK_EQUAL(v[0], 1);
   BOOST_CHECK_EQUAL(v[1], 2);
   const BinMap<int>& cbi = bi;

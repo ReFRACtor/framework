@@ -239,7 +239,8 @@ undecided, yes, no, not applicable.
 | 227 | Two archive errors still didn't name the file after bugs 93 and 94: a `.gz` of a few hundred objects written to a full disk ("No space left on device" thrown while the filters close), and a `.bin` of 0xff bytes (`std::length_error`, "basic_string::_M_replace_aux") | `shelve_xml_bin_test.py`: the "medium" size of `test_write_full_disk_is_an_error`, "h.bin" of `test_read_corrupt_file_message` | The review of `maintain_1.12` (V11, V12), 2026-12-25 | **fixed** 2026-12-25, both branches. `swig_rules`: the same change goes to the skeleton | | yes: `4d2060fa` (2026-12-25) |
 | 228 | `Cloud3dEffect::apply_effect` with the effect in a state vector threw "Size of gradient in AutoDerivative doesn't match" for a spectrum without a Jacobian (bug 31's sibling) | C++ `cloud_3d_effect/spectrum_without_jacobian` | The review of `maintain_1.12` (V13), 2026-12-25 | **fixed** 2026-12-25 (the spectrum gets the coefficients' Jacobian, as in `RamanSiorisEffect`), both branches | | yes: `4d2060fa` (2026-12-25) |
 | 229 | `InstrumentDoppler` with its velocity in the state vector gives the spectral domain a Jacobian that nothing reads: the ILS and the sampling take the domain's values only, so the radiance's column for the velocity is exactly 0 (a finite difference gives 5.7e-9 per m/s). Only Lua's `instrument_doppler` has a retrieval flag; the Python creator and refractor-muses don't retrieve it | none yet (run by the review's checker) | The review of `maintain_1.12` (V8), 2026-12-25 | open | | no (a known problem in 1.12's release notes) |
-| 230 | VLIDORT with an albedo of exactly 0: its BRDF supplement checks the total white-sky albedo with `.le. zero` ("is Negative") and returns before the Fourier components, so `BS_LS_BRDF_F*` (their derivatives with respect to the albedo) stay 0 where they are 1, and the surface Jacobian lacks the diffuse part. The values are 0 either way, so radiances are right. Nothing read the status (bug 203). LIDORT turned the check off in 2016 (`DO_CHECK_ALBEDO`) | C++ `vlidort_driver_vector_jacobian/surface_jacobian_fd_black_surface`, and the ten existing cases of three suites with albedo 0, which threw once bug 203 was fixed. Before the fix, from Python: `bs_ls_brdf_f_0` 0 at albedo 0, 1 at 1e-30 and 0.3 | F1 step 2a, 2026-12-26 (found by bug 203's check) | fixed: an albedo of 0 is refused only with white- or black-sky scaling, which divides by it (`vbrdf_sup_masters.f90`, `vbrdf_lin_sup_masters.f90`). LIDORT's supplement has the same `.le. zero`, reached only with scaling or `bs_do_wsabsa_output`, which framework doesn't set: left | | decide (the maintainer): 1.12 has it, silently |
+| 230 | VLIDORT with an albedo of exactly 0: its BRDF supplement checks the total white-sky albedo with `.le. zero` ("is Negative") and returns before the Fourier components, so `BS_LS_BRDF_F*` (their derivatives with respect to the albedo) stay 0 where they are 1, and the surface Jacobian lacks the diffuse part. The values are 0 either way, so radiances are right. Nothing read the status (bug 203). LIDORT turned the check off in 2016 (`DO_CHECK_ALBEDO`) | C++ `vlidort_driver_vector_jacobian/surface_jacobian_fd_black_surface`, and the ten existing cases of three suites with albedo 0, which threw once bug 203 was fixed. Before the fix, from Python: `bs_ls_brdf_f_0` 0 at albedo 0, 1 at 1e-30 and 0.3 | F1 step 2a, 2026-12-26 (found by bug 203's check) | fixed: an albedo of 0 is refused only with white- or black-sky scaling, which divides by it (`vbrdf_sup_masters.f90`, `vbrdf_lin_sup_masters.f90`). LIDORT's supplement has the same `.le. zero`, reached only with scaling or `bs_do_wsabsa_output`, which framework doesn't set: left | | ported (the maintainer, 2026-12-26): `2766d9b7`. Its new test fails without the fix there (0.22 off). 1.12 copies the Fortran of `thirdparty/` into a build directory once, so an existing one needs its `vlidort-prefix` deleted (in its release notes) |
+| 231 | Python (and C++): a copy of a LIDORT or VLIDORT Fortran type object, e.g. `rf.Brdf_Sup_Inputs(other)`, shared the Fortran type and both freed it: "free(): double free detected", the process ends when the second goes. The generator's `.i` template declared a copy constructor for every type | Python `lidort_rt_test.py::test_fortran_type_cannot_be_copied`; before the fix a script with a copy aborts (rc 134) | F1 step 3, 2026-12-26 (`-Wdeprecated-copy-dtor`) | fixed: the classes can't be copied, the constructors are gone from Python (`TypeError`). No use in framework's Python or refractor-muses | | decide (the maintainer): 1.12 has it |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -3145,7 +3146,7 @@ output. What changed in them besides layout, the header line and the final newli
 
 The input readers (`read_config`) also give a status that nothing reads (`*_inputstatus`); framework doesn't call them.
 
-## 2026-12-26: F1 step 3, warnings (in progress)
+## 2026-12-26: F1 step 3, warnings
 
 Measured first with all the plan's flags at once (`-fsyntax-only`, gcc 16, 554 files): 5,047 places, 1,970 of them in
 library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583 in the generated RT interfaces),
@@ -3169,3 +3170,18 @@ library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583
   are by design, and only level 2 of the flag reports them; `-Wall` has level 1.
 * Read on the way: `LRadDriver` allocated an array on every call because half of a comparison was missing. With it
   right, the path that sizes the same array for no Jacobian has to use Fortran order too.
+* **`-Wold-style-cast`**: 962 casts by script (all `static_cast`), ten by hand, the generated ones in the templates. gcc's
+  SARIF range for a cast is only its last token, so the script finds `(type) expression` on the reported lines.
+* **`-Wconversion`, `-Wsign-conversion`**: 920 ranges by script with geocal's method, 17 by hand; 31 loop counters
+  that only index a container are `std::size_t`. No bug found. New for the method: on a line with a tab, gcc's SARIF
+  columns count the tab to the next multiple of 8, so a script must convert them (42 of 1,007 ranges were off).
+  For a conversion inside a macro's arguments the range is the macro name's first letter, and the first version of the
+  script put a cast around it (`static_cast<std::size_t>(B)OOST_FOREACH`, 325 places; it doesn't compile, undone). The
+  text output has the right column there. Always compile after such a script, before going on.
+  Adopted now, so `-Wconversion` needs no owner at the end of F2; `bugprone-narrowing-conversions` goes with step 5.
+* Speed: the measurement compiles only the files with warnings and one source for each such header (106 to 140 of 554
+  files, under two minutes in place of over six). The step ends with a full build all the same.
+* **Bug 231** came out of the first full build: the SWIG interface had copy constructors for the Fortran types.
+* **Done**: an incremental build of all of framework's files (904 steps over three builds) has no warning in framework's own code; the
+  three `-Woverloaded-virtual` notes left are in SWIG's director code. 288 of 288 C++ suites, Python 2610 passed, 11
+  skipped, 109 xfailed, no names lost. The warnings baselines are refreshed with step 4's build, which compiles everything.

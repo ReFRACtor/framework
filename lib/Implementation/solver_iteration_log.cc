@@ -14,12 +14,12 @@ void SolverIterationLog::notify_update(const IterativeSolver& solver)
 
     blitz::Array<std::string, 1> sv_names = sv_obj->state_vector_name();
 
-    blitz::Array<double, 1> curr_sv(solver.accepted_points().at(iter_index));
+    blitz::Array<double, 1> curr_sv(solver.accepted_points().at(static_cast<std::size_t>(iter_index)));
     blitz::Array<double, 1> dx;
 
     if (iter_index > 0) {
         dx.resize(curr_sv.rows());
-        dx = solver.accepted_points().at(iter_index) - solver.accepted_points().at(iter_index - 1);
+        dx = solver.accepted_points().at(static_cast<std::size_t>(iter_index)) - solver.accepted_points().at(static_cast<std::size_t>(iter_index - 1));
     }
 
     std::stringstream header_log;
@@ -30,7 +30,7 @@ void SolverIterationLog::notify_update(const IterativeSolver& solver)
         header_log << "Initial retrieval state" << std::endl;
     }
     header_log << "Solver status: " << solver.status_str() << std::endl;
-    header_log << "Cost function value: " << solver.cost_at_accepted_points().at(iter_index) << std::endl;
+    header_log << "Cost function value: " << solver.cost_at_accepted_points().at(static_cast<std::size_t>(iter_index)) << std::endl;
     Logger::info() << header_log.str();
 
     std::stringstream sv_log;

@@ -1004,7 +1004,7 @@ class CharWrapper(VariableWrapper):
             set_code += [
                 "const char* {ret_var} = {set_var}.c_str();".\
                     format(ret_var=self.c_conv_var_name, set_var=self.c_arg_var_name),
-                "int {len_var} = (int) {set_var}.size();".\
+                "int {len_var} = static_cast<int>({set_var}.size());".\
                     format(len_var=self.c_len_var_name, set_var=self.c_arg_var_name), ]
         return set_code
 
@@ -1103,7 +1103,7 @@ class CharAttributeWrapper(CharWrapper):
         # Setting simples strings to pass directly, arrays of vectors not supported
         for dim_idx in range(self.num_dim()):
             set_code += [ 
-                "int {shape_var} = (int) {set_var}.extent({shape_idx});".\
+                "int {shape_var} = static_cast<int>({set_var}.extent({shape_idx}));".\
                     format(shape_var=self.c_shape_var_name.format(dim_idx+1), 
                            set_var=self.c_store_var_name,
                            shape_idx=dim_idx) ]
@@ -1111,7 +1111,7 @@ class CharAttributeWrapper(CharWrapper):
         # Don't count the null character when passing size to Fortran,
         # it will account for it internally
         set_code += [
-            "int {len_var} = (int) {set_var}.extent({len_idx}) - 1;".\
+            "int {len_var} = static_cast<int>({set_var}.extent({len_idx})) - 1;".\
                 format(len_var=self.c_len_var_name, 
                        set_var=self.c_store_var_name,
                        len_idx=self.num_dim()) ]

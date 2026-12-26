@@ -90,7 +90,7 @@ namespace FullPhysics {
       /// Optionally pass a preallocation size
       ArrayAdVectorCache(int prealloc_size = 0) : cache_index(0) 
       {
-        cached_data_.resize(prealloc_size);
+        cached_data_.resize(static_cast<std::size_t>(prealloc_size));
       }
 
       /// Finds the requested item using a STL lower bound call. 
@@ -139,8 +139,8 @@ namespace FullPhysics {
       { 
         ArrayAd<T, D> cached_copy;
         cached_copy = value;
-        if ((int) cached_data_.size() > cache_index)
-          cached_data_[cache_index] = std::pair<K, ArrayAd<T, D> >(key, cached_copy);
+        if (static_cast<int>(cached_data_.size()) > cache_index)
+          cached_data_[static_cast<std::size_t>(cache_index)] = std::pair<K, ArrayAd<T, D> >(key, cached_copy);
         else
           cached_data_.push_back(std::pair<K, ArrayAd<T, D> >(key, cached_copy));
         cache_index++;

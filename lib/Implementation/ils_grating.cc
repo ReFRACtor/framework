@@ -47,13 +47,13 @@ blitz::Array<double, 1> IlsGrating::apply_ils
 
     Array<double, 1> disp_wn(sample_grid()->pixel_grid().data());
     ArrayAd<double, 1> response;
-    Array<double, 1> res((int) Pixel_list.size());
+    Array<double, 1> res(static_cast<int>(Pixel_list.size()));
 
     for(int i = 0; i < res.rows(); ++i) {
         // Find the range of Hres_wn that lie within
         // wn_center +- high_res_extension
 
-        double wn_center = disp_wn(Pixel_list[i]);
+        double wn_center = disp_wn(Pixel_list[static_cast<std::size_t>(i)]);
         double wn_center_left = wn_center - high_res_extension().convert_wave
             (sample_grid()->pixel_grid().units()).value;
         double wn_center_right = wn_center + high_res_extension().convert_wave
@@ -162,7 +162,7 @@ ArrayAd<double, 1> IlsGrating::apply_ils
     }
 
     ArrayAd<double, 1> disp_wn(sample_grid()->pixel_grid().data_ad());
-    ArrayAd<double, 1> res((int) Pixel_list.size(),
+    ArrayAd<double, 1> res(static_cast<int>(Pixel_list.size()),
                            std::max(disp_wn.number_variable(),
                                     Hres_rad.number_variable()));
     // A few scratch variables, defined outside of loop so we don't keep
@@ -177,7 +177,7 @@ ArrayAd<double, 1> IlsGrating::apply_ils
         // Find the range of Hres_wn that lie within
         // wn_center +- high_res_extension
 
-        AutoDerivative<double> wn_center = disp_wn(Pixel_list[i]);
+        AutoDerivative<double> wn_center = disp_wn(Pixel_list[static_cast<std::size_t>(i)]);
         double wn_center_left = wn_center.value() - high_res_extension().convert_wave
             (sample_grid()->pixel_grid().units()).value;
         double wn_center_right = wn_center.value() + high_res_extension().convert_wave

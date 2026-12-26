@@ -82,7 +82,7 @@ ArrayAd<double, 1> AerosolPropertyRhHdf::extinction_coefficient_each_layer_not_u
 (double wn) const
 {
   std::vector<AutoDerivative<double> > qextv;
-  for(int i = 0; i < (int) rh_val.size(); ++i)
+  for(std::size_t i = 0; i < rh_val.size(); ++i)
     qextv.push_back((*qext[i])(wn));
   LinearInterpolate<AutoDerivative<double>, AutoDerivative<double> > 
     lin(rh_val.begin(), rh_val.end(), qextv.begin());
@@ -97,7 +97,7 @@ ArrayAd<double, 1> AerosolPropertyRhHdf::extinction_coefficient_each_layer
 (double wn) const
 {
   std::vector<double> qextv;
-  for(int i = 0; i < (int) rh_val.size(); ++i)
+  for(std::size_t i = 0; i < rh_val.size(); ++i)
     qextv.push_back((*qext[i])(wn));
   LinearInterpolate<double, double> 
     lin(rh_val_d.begin(), rh_val_d.end(), qextv.begin());
@@ -120,7 +120,7 @@ ArrayAd<double, 1> AerosolPropertyRhHdf::scattering_coefficient_each_layer_not_u
 (double wn) const
 {
   std::vector<AutoDerivative<double> > qscatv;
-  for(int i = 0; i < (int) rh_val.size(); ++i)
+  for(std::size_t i = 0; i < rh_val.size(); ++i)
     qscatv.push_back((*qscat[i])(wn));
   LinearInterpolate<AutoDerivative<double>, AutoDerivative<double> > 
     lin(rh_val.begin(), rh_val.end(), qscatv.begin());
@@ -135,7 +135,7 @@ ArrayAd<double, 1> AerosolPropertyRhHdf::scattering_coefficient_each_layer
 (double wn) const
 {
   std::vector<double> qscatv;
-  for(int i = 0; i < (int) rh_val.size(); ++i)
+  for(std::size_t i = 0; i < rh_val.size(); ++i)
     qscatv.push_back((*qscat[i])(wn));
   LinearInterpolate<double, double> 
     lin(rh_val_d.begin(), rh_val_d.end(), qscatv.begin());
@@ -157,7 +157,7 @@ ArrayAd<double, 3> AerosolPropertyRhHdf::phase_function_moment_each_layer_not_us
 { 
   firstIndex i1; secondIndex i2; thirdIndex i3; fourthIndex i4;
   std::vector<blitz::Array<AutoDerivative<double>, 2> > pfv;
-  for(int i = 0; i < (int) rh_val.size(); ++i) {
+  for(std::size_t i = 0; i < rh_val.size(); ++i) {
     blitz::Array<double, 2> t((*pf[i])(wn, nmom, nscatt));
     blitz::Array<AutoDerivative<double>, 2> t2(t.shape());
     for(int j  = 0; j < t2.rows(); ++j)
@@ -181,7 +181,7 @@ ArrayAd<double, 3> AerosolPropertyRhHdf::phase_function_moment_each_layer
 { 
   firstIndex i1; secondIndex i2; thirdIndex i3; fourthIndex i4;
   std::vector<blitz::Array<double, 2> > pfv;
-  for(int i = 0; i < (int) rh_val.size(); ++i) {
+  for(std::size_t i = 0; i < rh_val.size(); ++i) {
     blitz::Array<double, 2> t((*pf[i])(wn, nmom, nscatt));
     pfv.push_back(t);
   }

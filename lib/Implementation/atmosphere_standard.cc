@@ -417,10 +417,10 @@ ArrayAdWithUnit<double, 1> AtmosphereStandard::altitude(int spec_index) const
     range_check(spec_index, 0, number_spectrometer());
     ArrayAdWithUnit<double, 1> p = pressure->pressure_grid();
     Array<AutoDerivative<double>, 1> res(p.rows());
-    Unit u = alt[spec_index]->altitude(p(0)).units;
+    Unit u = alt[static_cast<std::size_t>(spec_index)]->altitude(p(0)).units;
 
     for(int i = 0; i < res.rows(); ++i) {
-        res(i) = alt[spec_index]->altitude(p(i)).convert(u).value;
+        res(i) = alt[static_cast<std::size_t>(spec_index)]->altitude(p(i)).convert(u).value;
     }
 
     return ArrayAdWithUnit<double, 1>(ArrayAd<double, 1>(res), u);
@@ -543,9 +543,9 @@ void AtmosphereStandard::print(std::ostream& Os) const
 
     opad.strict_sync();
 
-    for(int i = 0; i < (int) alt.size(); ++i) {
+    for(int i = 0; i < static_cast<int>(alt.size()); ++i) {
         Os << "  Altitude[" << i << "]:\n";
-        opad << *(alt[i]) << "\n";
+        opad << *(alt[static_cast<std::size_t>(i)]) << "\n";
         opad.strict_sync();
     }
 }

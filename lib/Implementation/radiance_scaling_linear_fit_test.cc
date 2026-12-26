@@ -35,7 +35,7 @@ BOOST_AUTO_TEST_CASE(basic)
 
   double band_ref_conv = band_ref.convert_wave(pixel_grid.units()).value;
   for(int i = 0; i < scaled_rad.rows(); i++)
-    scaled_rad(i) = (meas_rad_conv.data()(i) - do_offset) / (do_scale_0 + do_scale_1 * (pixel_grid.data()(pixel_list[i])-band_ref_conv) );
+    scaled_rad(i) = (meas_rad_conv.data()(i) - do_offset) / (do_scale_0 + do_scale_1 * (pixel_grid.data()(pixel_list[static_cast<std::size_t>(i)])-band_ref_conv) );
   SpectralRange meas_rad_test(scaled_rad, meas_rad_conv.units());
 
   rs_corr.apply_correction(pixel_grid, pixel_list, meas_rad_test);
@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 
   double band_ref_conv = band_ref.convert_wave(pixel_grid.units()).value;
   for(int i = 0; i < scaled_rad.rows(); i++)
-    scaled_rad(i) = (meas_rad_conv.data()(i) - do_offset) / (do_scale_0 + do_scale_1 * (pixel_grid.data()(pixel_list[i])-band_ref_conv) );
+    scaled_rad(i) = (meas_rad_conv.data()(i) - do_offset) / (do_scale_0 + do_scale_1 * (pixel_grid.data()(pixel_list[static_cast<std::size_t>(i)])-band_ref_conv) );
   SpectralRange meas_rad_test(scaled_rad, meas_rad_conv.units());
 
   rsr->apply_correction(pixel_grid, pixel_list, meas_rad_test);

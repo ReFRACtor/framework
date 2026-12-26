@@ -65,15 +65,15 @@ AerosolOptical::AerosolOptical
   nlay(-1),
   nvar(-1)
 {
-  if((int) aprop.size() != number_particle()) {
+  if(static_cast<int>(aprop.size()) != number_particle()) {
     Exception err;
     err << "Aerosol_prop has " << aprop.size() << " entries, but there are "
         << number_particle() << " particles (the size of Aext)";
     throw err;
   }
   for(int i = 0; i < number_particle(); ++i) {
-    aprop[i]->add_observer(*this);
-    aext[i]->add_observer(*this);
+    aprop[static_cast<std::size_t>(i)]->add_observer(*this);
+    aext[static_cast<std::size_t>(i)]->add_observer(*this);
   }
   press->add_observer(*this);
 }
@@ -91,9 +91,9 @@ AerosolOptical::AerosolOptical
 
 blitz::Array<std::string, 1> AerosolOptical::aerosol_name_arr() const
 {
-  blitz::Array<std::string, 1> res((int) aext.size());
+  blitz::Array<std::string, 1> res(static_cast<int>(aext.size()));
   for(int i = 0; i < res.rows(); i++)
-    res(i) = aext[i]->aerosol_name();
+    res(i) = aext[static_cast<std::size_t>(i)]->aerosol_name();
   return res;
 }
 
@@ -111,10 +111,10 @@ void AerosolOptical::fill_cache() const
   // vector update)
   if(nvar < 0) {
     for(int j = 0; j < number_particle(); ++j) {
-      nvar = std::max(nvar, aprop[j]->extinction_coefficient_each_layer(reference_wn_).number_variable());
+      nvar = std::max(nvar, aprop[static_cast<std::size_t>(j)]->extinction_coefficient_each_layer(reference_wn_).number_variable());
       for(int i = 0; i < press->number_layer(); ++i)
       nvar = std::max(nvar,
-                  aext[j]->extinction_for_layer(i).number_variable());
+                  aext[static_cast<std::size_t>(j)]->extinction_for_layer(i).number_variable());
     }
     for(int i = 0; i < press->number_layer(); ++i)
       nvar = std::max(nvar, press->pressure_grid()(i).value.number_variable());
@@ -135,8 +135,8 @@ void AerosolOptical::fill_cache() const
       /// We scale the extinction coefficient return by aprop at the 
       /// reference wave number, so that aext of 1 means the extinction
       /// coefficient for a particle is 1.
-      od_ind_wn(i, j) = 1.0 / aprop[j]->extinction_coefficient_each_layer(reference_wn_)(i) *
-        dp * aext[j]->extinction_for_layer(i);
+      od_ind_wn(i, j) = 1.0 / aprop[static_cast<std::size_t>(j)]->extinction_coefficient_each_layer(reference_wn_)(i) *
+        dp * aext[static_cast<std::size_t>(j)]->extinction_for_layer(i);
     }
   }
   /*
@@ -169,7 +169,7 @@ AerosolOptical::extinction_optical_depth_each_layer(double wn) const
   fill_cache();
   ArrayAd<double, 2> res(od_ind_wn.copy());
   for(int i = 0; i < number_particle(); ++i) {
-    ArrayAd<double, 1> t = aprop[i]->extinction_coefficient_each_layer(wn);
+    ArrayAd<double, 1> t = aprop[static_cast<std::size_t>(i)]->extinction_coefficient_each_layer(wn);
     if(res.is_constant() && !t.is_constant()) {
       res.resize_number_variable(t.number_variable());
       res.jacobian() = 0;
@@ -220,7 +220,7 @@ AerosolOptical::scattering_optical_depth_each_layer(double wn) const
   fill_cache();
   ArrayAd<double, 2> res(od_ind_wn.copy());
   for(int i = 0; i < number_particle(); ++i) {
-    ArrayAd<double, 1> t = aprop[i]->scattering_coefficient_each_layer(wn);
+    ArrayAd<double, 1> t = aprop[static_cast<std::size_t>(i)]->scattering_coefficient_each_layer(wn);
     if(res.is_constant() && !t.is_constant()) {
       res.resize_number_variable(t.number_variable());
       res.jacobian() = 0;
@@ -251,7 +251,7 @@ ArrayAd<double, 3> AerosolOptical::pf_mom(double wn, int pindex, int nummom, int
 {
   FunctionTimer ft(timer.function_timer());
   range_check(pindex, 0, number_particle());
-  return aprop[pindex]->phase_function_moment_each_layer(wn, nummom, numscat);
+  return aprop[static_cast<std::size_t>(pindex)]->phase_function_moment_each_layer(wn, nummom, numscat);
 }
 
 //-----------------------------------------------------------------------
@@ -288,15 +288,15 @@ blitz::Array<double, 3> AerosolOptical::pf_mom(double wn,
   int s2 = 0;
   for(int j = 0; j < frac_aer.cols(); ++j) {
     pf.push_back(pf_mom(wn, j).value());
-    s1 = std::max(s1, pf[j].rows());
-    s2 = std::max(s2, pf[j].depth());
+    s1 = std::max(s1, pf[static_cast<std::size_t>(j)].rows());
+    s2 = std::max(s2, pf[static_cast<std::size_t>(j)].depth());
   }
   blitz::Array<double, 3> res(s1, nlay, s2);
   res = 0;
   for(int j = 0; j < frac_aer.cols(); ++j) {
-    Range r1(0, pf[j].rows() - 1);
-    Range r2(0, pf[j].depth() - 1);
-    res(r1,ra,r2) += frac_aer(ra,j)(i2) * pf[j](i1, i2, i3);
+    Range r1(0, pf[static_cast<std::size_t>(j)].rows() - 1);
+    Range r2(0, pf[static_cast<std::size_t>(j)].depth() - 1);
+    res(r1,ra,r2) += frac_aer(ra,j)(i2) * pf[static_cast<std::size_t>(j)](i1, i2, i3);
   }
   return res;
 }
@@ -327,19 +327,19 @@ ArrayAd<double, 3> AerosolOptical::pf_mom(double wn,
   int s2 = 0;
   int num_var = frac_aer.number_variable();
   for(int j = 0; j < frac_aer.cols(); ++j) {
-    pf.push_back(aprop[j]->phase_function_moment_each_layer(wn, nummom, numscat));
-    s1 = std::max(s1, pf[j].rows());
-    s2 = std::max(s2, pf[j].depth());
-    num_var = std::max(num_var, pf[j].number_variable());
-    if(!pf[j].is_constant() && !frac_aer.is_constant() &&
-       pf[j].number_variable() != frac_aer.number_variable())
+    pf.push_back(aprop[static_cast<std::size_t>(j)]->phase_function_moment_each_layer(wn, nummom, numscat));
+    s1 = std::max(s1, pf[static_cast<std::size_t>(j)].rows());
+    s2 = std::max(s2, pf[static_cast<std::size_t>(j)].depth());
+    num_var = std::max(num_var, pf[static_cast<std::size_t>(j)].number_variable());
+    if(!pf[static_cast<std::size_t>(j)].is_constant() && !frac_aer.is_constant() &&
+       pf[static_cast<std::size_t>(j)].number_variable() != frac_aer.number_variable())
       throw Exception("We don't currently have the code working correctly for combining intermediates and state vector derivatives. We'll need to think through how to do this.");
   }
   ArrayAd<double, 3> res(s1, nlay, s2, num_var);
   res = 0;
   for(int j = 0; j < frac_aer.cols(); ++j) {
-    Range r1(0, pf[j].rows() - 1);
-    Range r2(0, pf[j].depth() - 1);
+    Range r1(0, pf[static_cast<std::size_t>(j)].rows() - 1);
+    Range r2(0, pf[static_cast<std::size_t>(j)].depth() - 1);
     Array<double, 3> rv(res.value()(r1,ra,r2));
     Array<double, 4> rjac(res.jacobian()(r1,ra,r2,ra));
     Array<double, 1> fv(frac_aer.value()(ra,j));
@@ -347,10 +347,10 @@ ArrayAd<double, 3> AerosolOptical::pf_mom(double wn,
     Array<double, 2> fjac;
     if(!frac_aer.is_constant())
       fjac.reference(frac_aer.jacobian()(ra,j, ra));
-    Array<double, 3> pv(pf[j].value());
-    Array<double, 4> pjac(pf[j].jacobian());
+    Array<double, 3> pv(pf[static_cast<std::size_t>(j)].value());
+    Array<double, 4> pjac(pf[static_cast<std::size_t>(j)].jacobian());
     rv += fv(i2) * pv(i1, i2, i3);
-    if(pf[j].is_constant()) {
+    if(pf[static_cast<std::size_t>(j)].is_constant()) {
       if(!frac_aer.is_constant())
       rjac += fjac(i2,i4) * pv(i1, i2, i3);
     } else {
@@ -381,15 +381,15 @@ double AerosolOptical::aerosol_optical_depth(int aer_idx,
     // Three cases. First, everything is in the pmin to pmax range
     if(pmin <= pgrid(i) && pgrid(i + 1) <= pmax)
       res += (pgrid(i + 1) - pgrid(i)) * 
-      aext[aer_idx]->extinction_for_layer(i).value();
+      aext[static_cast<std::size_t>(aer_idx)]->extinction_for_layer(i).value();
 
     // second case is that pmin cuts between pgrid(i) and pgrid(i + 1)
     else if(pmin > pgrid(i) && pmin < pgrid(i + 1) && pgrid(i + 1) <=pmax)
-      res += (pgrid(i + 1) - pmin) * aext[aer_idx]->extinction_for_layer(i).value();
+      res += (pgrid(i + 1) - pmin) * aext[static_cast<std::size_t>(aer_idx)]->extinction_for_layer(i).value();
 
     // third case is pmax cuts between pgrid(i) and pgrid(i + 1)
     else if(pmin <= pgrid(i) && pgrid(i) < pmax && pgrid(i + 1) > pmax)
-      res += (pmax - pgrid(i)) * aext[aer_idx]->extinction_for_layer(i).value();
+      res += (pmax - pgrid(i)) * aext[static_cast<std::size_t>(aer_idx)]->extinction_for_layer(i).value();
   }
   return res;
 }
@@ -429,12 +429,12 @@ void AerosolOptical::print(std::ostream& Os) const
 { 
   OstreamPad opad(Os, "    ");
   Os << "AerosolOptical:";
-  for(int i = 0; i < (int) aprop.size(); ++i) {
+  for(int i = 0; i < static_cast<int>(aprop.size()); ++i) {
     Os << "  Aerosol Optical Property[" << i << "]:\n";
-    opad << *aprop[i] << "\n";
+    opad << *aprop[static_cast<std::size_t>(i)] << "\n";
     opad.strict_sync();
     Os << "  Aerosol Extinction[" << i << "]:\n";
-    opad << *aext[i] << "\n";
+    opad << *aext[static_cast<std::size_t>(i)] << "\n";
     opad.strict_sync();
   }
 }

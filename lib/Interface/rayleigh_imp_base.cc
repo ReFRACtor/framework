@@ -43,7 +43,7 @@ RayleighImpBase::RayleighImpBase(const boost::shared_ptr<Pressure>& Pres,
 
 ArrayAd<double, 1> RayleighImpBase::optical_depth_each_layer(double wn, int spec_index) const
 {
-    range_check(spec_index, 0, (int) alt.size());
+    range_check(spec_index, 0, static_cast<int>(alt.size()));
     fill_cache();
 
     ArrayAd<double, 1> res(part_independent_wn(spec_index, Range::all()).copy());
@@ -63,7 +63,7 @@ void RayleighImpBase::fill_cache() const
 
     int alt_nvar = 0;
 
-    for(int i = 0; i < (int) alt.size(); ++i) {
+    for(std::size_t i = 0; i < alt.size(); ++i) {
         alt_nvar = std::max(alt_nvar, alt[i]->gravity(pres->pressure_grid()(0)).value.number_variable());
     }
 
@@ -82,7 +82,7 @@ void RayleighImpBase::fill_cache() const
     const double molar_weight_dry_air = constants->molar_weight_dry_air().convert(Unit("g / mol")).value;
 
     int nvar = std::max(pres->pressure_grid().value.number_variable(), alt_nvar);
-    part_independent_wn.resize((int) alt.size(), pres->number_layer(), nvar);
+    part_independent_wn.resize(static_cast<int>(alt.size()), pres->number_layer(), nvar);
 
     for(int i = 0; i < part_independent_wn.cols(); ++i)
         for(int j = 0; j < part_independent_wn.rows(); ++j) {
@@ -91,7 +91,7 @@ void RayleighImpBase::fill_cache() const
             AutoDerivativeWithUnit<double> play =
                 pres->pressure_grid()(i) + deltap / 2;
             part_independent_wn(j, i) = a0 * deltap.convert(units::Pa).value /
-                                        (molar_weight_dry_air * alt[j]->gravity(play).convert(Unit("m/s^2")).value);
+                                        (molar_weight_dry_air * alt[static_cast<std::size_t>(j)]->gravity(play).convert(Unit("m/s^2")).value);
         }
 
     cache_is_stale = false;

@@ -16,19 +16,19 @@ BOOST_AUTO_TEST_CASE(grid_indexes)
 {
     std::vector<int> pix =
         config_spectral_window->grid_indexes(config_instrument->pixel_spectral_domain(0), 0);
-    BOOST_CHECK_EQUAL((int) pix.size(), 836);
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 836);
     BOOST_CHECK_EQUAL(pix.front(), 89);
     BOOST_CHECK_EQUAL(pix.back(), 924);
 
     pix =
         config_spectral_window->grid_indexes(config_instrument->pixel_spectral_domain(1), 1);
-    BOOST_CHECK_EQUAL((int) pix.size(), 653);
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 653);
     BOOST_CHECK_EQUAL(pix.front(), 210);
     BOOST_CHECK_EQUAL(pix.back(), 862);
 
     pix =
         config_spectral_window->grid_indexes(config_instrument->pixel_spectral_domain(2), 2);
-    BOOST_CHECK_EQUAL((int) pix.size(), 812);
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 812);
     BOOST_CHECK_EQUAL(pix.front(), 99);
     BOOST_CHECK_EQUAL(pix.back(), 910);
 }
@@ -50,15 +50,15 @@ BOOST_AUTO_TEST_CASE(apply_multi)
         swin.grid_indexes(config_instrument->pixel_spectral_domain(0), 0);
 
     std::cerr << std::endl << *config_instrument << std::endl;
-    BOOST_CHECK_EQUAL((int) pix.size(), 880);
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 880);
     BOOST_CHECK_EQUAL(pix.front(), 29);
     BOOST_CHECK_EQUAL(pix.back(), 984);
     pix = swin.grid_indexes(config_instrument->pixel_spectral_domain(1), 1);
-    BOOST_CHECK_EQUAL((int) pix.size(), 835);
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 835);
     BOOST_CHECK_EQUAL(pix.front(), 7);
     BOOST_CHECK_EQUAL(pix.back(), 1015);
     pix = swin.grid_indexes(config_instrument->pixel_spectral_domain(2), 2);
-    BOOST_CHECK_EQUAL((int) pix.size(), 732);
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 732);
     BOOST_CHECK_EQUAL(pix.front(), 0);
     BOOST_CHECK_EQUAL(pix.back(), 887);
 }
@@ -134,25 +134,25 @@ BOOST_AUTO_TEST_CASE(bad_sample_mask_constructor_1)
     SpectralWindowRange spec_win_range(ArrayWithUnit<double, 3>(win_ranges, Unit("um")), bad_sample_mask);
 
     std::vector<int> pix = spec_win_range.grid_indexes(config_instrument->pixel_spectral_domain(0), 0);
-    BOOST_CHECK_EQUAL((int) pix.size(), 1016-101);
-    for(int i = 0; i < (int) pix.size(); i++) {
-        BOOST_CHECK_EQUAL(pix[i], i+101);
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 1016-101);
+    for(int i = 0; i < static_cast<int>(pix.size()); i++) {
+        BOOST_CHECK_EQUAL(pix[static_cast<std::size_t>(i)], i+101);
     }
 
     pix = spec_win_range.grid_indexes(config_instrument->pixel_spectral_domain(1), 1);
-    BOOST_CHECK_EQUAL((int) pix.size(), 1016-11);
-    for(int i = 0; i < (int) pix.size(); i++) {
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 1016-11);
+    for(int i = 0; i < static_cast<int>(pix.size()); i++) {
         if(i < 10) {
-            BOOST_CHECK_EQUAL(pix[i], i);
+            BOOST_CHECK_EQUAL(pix[static_cast<std::size_t>(i)], i);
         } else {
-            BOOST_CHECK_EQUAL(pix[i], i+11);
+            BOOST_CHECK_EQUAL(pix[static_cast<std::size_t>(i)], i+11);
         }
     }
 
     pix = spec_win_range.grid_indexes(config_instrument->pixel_spectral_domain(2), 2);
-    BOOST_CHECK_EQUAL((int) pix.size(), 1016-20);
-    for(int i = 0; i < (int) pix.size(); i++) {
-        BOOST_CHECK_EQUAL(pix[i], i+10);
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 1016-20);
+    for(int i = 0; i < static_cast<int>(pix.size()); i++) {
+        BOOST_CHECK_EQUAL(pix[static_cast<std::size_t>(i)], i+10);
     }
 
 }
@@ -191,25 +191,25 @@ BOOST_AUTO_TEST_CASE(bad_sample_mask_constructor_2)
     SpectralWindowRange spec_win_range(ArrayWithUnit<double, 3>(win_ranges, Unit("um")), bad_sample_mask);
 
     std::vector<int> pix = spec_win_range.grid_indexes(config_instrument->pixel_spectral_domain(0), 0);
-    BOOST_CHECK_EQUAL((int) pix.size(), 1016-101);
-    for(int i = 0; i < (int) pix.size(); i++) {
-        BOOST_CHECK_EQUAL(pix[i], i+101);
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 1016-101);
+    for(int i = 0; i < static_cast<int>(pix.size()); i++) {
+        BOOST_CHECK_EQUAL(pix[static_cast<std::size_t>(i)], i+101);
     }
 
     pix = spec_win_range.grid_indexes(config_instrument->pixel_spectral_domain(1), 1);
-    BOOST_CHECK_EQUAL((int) pix.size(), 1016-11);
-    for(int i = 0; i < (int) pix.size(); i++) {
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 1016-11);
+    for(int i = 0; i < static_cast<int>(pix.size()); i++) {
         if(i < 10) {
-            BOOST_CHECK_EQUAL(pix[i], i);
+            BOOST_CHECK_EQUAL(pix[static_cast<std::size_t>(i)], i);
         } else {
-            BOOST_CHECK_EQUAL(pix[i], i+11);
+            BOOST_CHECK_EQUAL(pix[static_cast<std::size_t>(i)], i+11);
         }
     }
 
     pix = spec_win_range.grid_indexes(config_instrument->pixel_spectral_domain(2), 2);
-    BOOST_CHECK_EQUAL((int) pix.size(), 1016-20);
-    for(int i = 0; i < (int) pix.size(); i++) {
-        BOOST_CHECK_EQUAL(pix[i], i+10);
+    BOOST_CHECK_EQUAL(static_cast<int>(pix.size()), 1016-20);
+    for(int i = 0; i < static_cast<int>(pix.size()); i++) {
+        BOOST_CHECK_EQUAL(pix[static_cast<std::size_t>(i)], i+10);
     }
 
 }
@@ -270,7 +270,7 @@ BOOST_AUTO_TEST_CASE(bad_sample_mask_one_channel)
   mask = false;
   mask(Range(0, 100)) = true;
   swin.bad_sample_mask(mask, 0);
-  BOOST_CHECK_EQUAL((int) swin.grid_indexes(config_instrument->pixel_spectral_domain(0), 0).size(),
+  BOOST_CHECK_EQUAL(static_cast<int>(swin.grid_indexes(config_instrument->pixel_spectral_domain(0), 0).size()),
                     1016 - 101);
   std::vector<int> pix1 = swin.grid_indexes(config_instrument->pixel_spectral_domain(1), 1);
   std::vector<int> pix1_expect = swin_nomask.grid_indexes(config_instrument->pixel_spectral_domain(1), 1);
@@ -322,19 +322,19 @@ BOOST_AUTO_TEST_CASE(dispersion_and_masks)
   Array<double, 3> idx_ranges(1, 1, 2);
   idx_ranges = 0.0, 2000.0;
   SpectralWindowRange swin(ArrayWithUnit<double, 3>(idx_ranges, units::sample_index));
-  BOOST_CHECK_EQUAL((int) swin.dispersion().size(), 0);
+  BOOST_CHECK_EQUAL(static_cast<int>(swin.dispersion().size()), 0);
   std::vector<boost::shared_ptr<SampleGrid> > disp;
   disp.push_back(boost::make_shared<SampleGridSpectralDomain>
                  (config_instrument->pixel_spectral_domain(0), "A-Band"));
   swin.dispersion(disp);
-  BOOST_CHECK_EQUAL((int) swin.dispersion().size(), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(swin.dispersion().size()), 1);
   BOOST_CHECK(swin.dispersion()[0] == disp[0]);
   // The sample index is held inside the grid
   SpectralBound sb = swin.spectral_bound();
   double n = config_instrument->pixel_spectral_domain(0).data().rows();
   BOOST_CHECK_CLOSE(sb.lower_bound(0, units::inv_cm).value,
                     std::min(config_instrument->pixel_spectral_domain(0).wavenumber()(0),
-                             config_instrument->pixel_spectral_domain(0).wavenumber()((int) n - 1)),
+                             config_instrument->pixel_spectral_domain(0).wavenumber()(static_cast<int>(n) - 1)),
                     1e-8);
   REFRACTOR_CHECK_SNAPSHOT("lower_bound", sb.lower_bound(0, units::inv_cm).value);
   REFRACTOR_CHECK_SNAPSHOT("upper_bound", sb.upper_bound(0, units::inv_cm).value);

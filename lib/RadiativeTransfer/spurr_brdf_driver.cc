@@ -160,7 +160,7 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf) {
 
   // Count number of wfs and add to total(s)
   int n_factor_wfs = do_factor_wfs ? 1 : 0;
-  int n_param_wfs = sum(where(do_params_wfs(Range::all()) == true, 1, 0));
+  int n_param_wfs = static_cast<int>(sum(where(do_params_wfs(Range::all()) == true, 1, 0)));
 
   n_kernel_factor_wfs(n_kernel_factor_wfs() + n_factor_wfs);
   n_kernel_params_wfs(n_kernel_params_wfs() + n_param_wfs);

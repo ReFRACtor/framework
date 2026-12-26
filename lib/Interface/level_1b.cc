@@ -245,9 +245,9 @@ DoubleWithUnit Level1b::signal(int Spec_index, const std::vector<int>& Sample_in
         used_rad.resize(rad.data().rows());
         used_rad = rad.data();
     } else {
-        used_rad.resize(Sample_indexes.size());
-        for(int samp_idx = 0; samp_idx < (int) Sample_indexes.size(); samp_idx++) {
-            used_rad(samp_idx) = rad.data()(Sample_indexes[samp_idx]);
+        used_rad.resize(static_cast<int>(Sample_indexes.size()));
+        for(int samp_idx = 0; samp_idx < static_cast<int>(Sample_indexes.size()); samp_idx++) {
+            used_rad(samp_idx) = rad.data()(Sample_indexes[static_cast<std::size_t>(samp_idx)]);
         }
     }
     std::sort(used_rad.data(), used_rad.data() + used_rad.rows()); // Min to max value

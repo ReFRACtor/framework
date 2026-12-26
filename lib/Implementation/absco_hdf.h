@@ -38,17 +38,17 @@ public:
   virtual ~AbscoHdf() {}
   int number_broadener() const override
   {
-    return (int) bname.size();
+    return static_cast<int>(bname.size());
   }
   std::string broadener_name(int Broadener_index) const override
   {
     range_check(Broadener_index, 0, number_broadener());
-    return bname[Broadener_index];
+    return bname[static_cast<std::size_t>(Broadener_index)];
   }
   blitz::Array<double, 1> broadener_vmr_grid(int Broadener_index) const override
   {
     range_check(Broadener_index, 0, number_broadener());
-    return bvmr[Broadener_index];
+    return bvmr[static_cast<std::size_t>(Broadener_index)];
   }
   virtual const std::pair<double*, double*> wn_extent(double Wn_in) const;
   virtual void wn_extent(double Wn_in, double& X, double& Y) const;

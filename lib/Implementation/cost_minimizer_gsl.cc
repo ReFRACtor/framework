@@ -50,7 +50,7 @@ void print_state( unsigned int iter, gsl_multimin_fminimizer * s, int status)
 {
   printf( "Solver '%s';  iter = %3u;  c(x) = %g;  gsl status = %s\n",
           gsl_multimin_fminimizer_name(s), iter,
-          gsl_multimin_fminimizer_minimum(s), gsl_strerror((int)status) );
+          gsl_multimin_fminimizer_minimum(s), gsl_strerror(static_cast<int>(status)) );
 
   printf( "Where x is\n" );
   (void) gsl_vector_fprintf(stdout, gsl_multimin_fminimizer_x(s), "%25.14lf");
@@ -71,7 +71,7 @@ CostMinimizerGSL::CostMinimizerGSL(const boost::shared_ptr<CostFunc>& p,
     Size_tol(size_tol), Initial_step_size(init_step_size)
 {
   if( (init_step_size.size() > 0) &&
-      ((int) init_step_size.size() != p->expected_parameter_size())) {
+      (static_cast<int>(init_step_size.size()) != p->expected_parameter_size())) {
     Exception e;
     e << "If initial-step-size provided, its size must be equal to the expected-parameter-size:\n"
       << " Initial-step-size: " << init_step_size.size() << "\n"
@@ -165,7 +165,7 @@ void CostMinimizerGSL::solve()
           break;
         }
 
-        if( verbose ) print_state(num_step, s, gsl_status_s);
+        if( verbose ) print_state(static_cast<unsigned int>(num_step), s, gsl_status_s);
       } while (gsl_status_s == GSL_CONTINUE && P->num_cost_evaluations() < max_cost_f_calls);
     }
 
@@ -175,6 +175,6 @@ void CostMinimizerGSL::solve()
   record_accepted_point(P->parameters());
 
   if( verbose && (stat != CONTINUE) )
-    print_state( num_step, s, ((stat == ERROR)?gsl_status:gsl_status_s) );
+    print_state( static_cast<unsigned int>(num_step), s, ((stat == ERROR)?gsl_status:gsl_status_s) );
 
 }

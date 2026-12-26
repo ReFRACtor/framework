@@ -97,9 +97,9 @@ LsiRt::LsiRt(const boost::shared_ptr<RadiativeTransferSingleWn>& Low_stream_rt,
     in >> main_gas_in >> nbound;
     // Only badbit throws, so a short or malformed file has to be
     // caught here, or it would give no boundaries silently.
-    std::vector<double> t(std::max(nbound, 0));
+    std::vector<double> t(static_cast<std::size_t>(std::max(nbound, 0)));
     for(int j = 0; in && j < nbound; ++j)
-      in >> t[j];
+      in >> t[static_cast<std::size_t>(j)];
     if(!in || nbound < 0) {
       Exception err;
       err << "Trouble reading LSI file " << Lsi_fname << ": the data for spectrometer "
@@ -174,13 +174,13 @@ void LsiRt::print(std::ostream& Os, bool Short_form) const
   RadiativeTransferFixedStokesCoefficient::print(opad, Short_form);
   opad.strict_sync();
   Os << "\n  Water vapor fraction threshold: " << wv_threshold << "\n";
-  for(int i = 0; i < (int) optical_depth_boundary.size(); ++i) {
-    Os << "  Main gas[" << i << "]: " << main_gas[i] << "\n";
+  for(int i = 0; i < static_cast<int>(optical_depth_boundary.size()); ++i) {
+    Os << "  Main gas[" << i << "]: " << main_gas[static_cast<std::size_t>(i)] << "\n";
     Os << "  Optical depth boundary[" << i << "]:\n";
     Os << "   (";
-    for(int j = 0; j < (int) optical_depth_boundary[i].size(); ++j) {
-      Os << optical_depth_boundary[i][j];
-      if(j != (int) optical_depth_boundary[i].size() - 1)
+    for(int j = 0; j < static_cast<int>(optical_depth_boundary[static_cast<std::size_t>(i)].size()); ++j) {
+      Os << optical_depth_boundary[static_cast<std::size_t>(i)][static_cast<std::size_t>(j)];
+      if(j != static_cast<int>(optical_depth_boundary[static_cast<std::size_t>(i)].size()) - 1)
         Os << ", ";
       else
         Os << ")\n";
@@ -205,9 +205,9 @@ blitz::Array<double, 2> LsiRt::stokes(const SpectralDomain& Spec_domain,
   for(int i = 0; i < Spec_domain.data().rows(); ++i) {
     Array<AutoDerivative<double>, 1> err_est;
     if(gas_opd.value()(i) > log_threshold)
-      err_est.reference(linear_interp[wv_index(i)](gas_opd(i)));
+      err_est.reference(linear_interp[static_cast<std::size_t>(wv_index(i))](gas_opd(i)));
     else
-      err_est.reference(log_linear_interp[wv_index(i)](gas_opd(i)));
+      err_est.reference(log_linear_interp[static_cast<std::size_t>(wv_index(i))](gas_opd(i)));
     // Intensity is scaled correction, others are additive.
     stokes_only(i,0) = stokes_only(i,0) / (1 + err_est(0).value());
     for(int j = 1; j < stokes_only.cols(); ++j)
@@ -227,9 +227,9 @@ ArrayAd<double, 2> LsiRt::stokes_and_jacobian
   for(int i = 0; i < Spec_domain.data().rows(); ++i) {
     Array<AutoDerivative<double>, 1> err_est;
     if(gas_opd.value()(i) > log_threshold)
-      err_est.reference(linear_interp[wv_index(i)](gas_opd(i)));
+      err_est.reference(linear_interp[static_cast<std::size_t>(wv_index(i))](gas_opd(i)));
     else
-      err_est.reference(log_linear_interp[wv_index(i)](gas_opd(i)));
+      err_est.reference(log_linear_interp[static_cast<std::size_t>(wv_index(i))](gas_opd(i)));
     // Intensity is scaled correction, others are additive.
     stokes_and_jac(i,0) = stokes_and_jac(i,0) / (1 + err_est(0));
     for(int j = 1; j < stokes_and_jac.cols(); ++j)
@@ -259,10 +259,10 @@ ArrayAd<double, 2> LsiRt::correction_only
     ArrayAd<double, 1> err_est;
     if(gas_opd.value()(i) > log_threshold)
       err_est.reference
-        (ArrayAd<double, 1>(linear_interp[wv_index(i)](gas_opd(i))));
+        (ArrayAd<double, 1>(linear_interp[static_cast<std::size_t>(wv_index(i))](gas_opd(i))));
     else
       err_est.reference
-        (ArrayAd<double, 1>(log_linear_interp[wv_index(i)](gas_opd(i))));
+        (ArrayAd<double, 1>(log_linear_interp[static_cast<std::size_t>(wv_index(i))](gas_opd(i))));
     if(first) {
       res.resize(Spec_domain.data().rows(), err_est.rows(), err_est.number_variable());
       first = false;
@@ -317,7 +317,7 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain,
       throw Exception("Failed to convert aerosol class to AerosolOptical");
   }
 
-  const std::vector<double>& odb = optical_depth_boundary[Spec_index];
+  const std::vector<double>& odb = optical_depth_boundary[static_cast<std::size_t>(Spec_index)];
 
 //-----------------------------------------------------------------------
 // Go through all the wave numbers and collect the atmosphere
@@ -409,7 +409,7 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain,
   for(int i = 0; i < wn.rows(); ++i) {
     // We want to move this to metadata
     AutoDerivative<double> maingas_opd = 
-      atm->column_optical_depth(wn(i), Spec_index, main_gas[Spec_index]);
+      atm->column_optical_depth(wn(i), Spec_index, main_gas[static_cast<std::size_t>(Spec_index)]);
     AutoDerivative<double> wv_opd = 
       atm->column_optical_depth(wn(i), Spec_index, "H2O");
     gas_opd(i) = maingas_opd + wv_opd;
@@ -429,10 +429,10 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain,
 
     ArrayAd<double, 2> atmv(OpticalPropertiesLsi::pack(opt_prop_wn));
 
-    ++cnt[wv_index(i)][gas_opd.value()(i)];
-    log_opd_sum[wv_index(i)][gas_opd.value()(i)] += log(gas_opd(i));
-    atm_sum[wv_index(i)][gas_opd.value()(i)].value() += atmv.value();
-    atm_sum[wv_index(i)][gas_opd.value()(i)].jacobian() += atmv.jacobian();
+    ++cnt[static_cast<std::size_t>(wv_index(i))][gas_opd.value()(i)];
+    log_opd_sum[static_cast<std::size_t>(wv_index(i))][gas_opd.value()(i)] += log(gas_opd(i));
+    atm_sum[static_cast<std::size_t>(wv_index(i))][gas_opd.value()(i)].value() += atmv.value();
+    atm_sum[static_cast<std::size_t>(wv_index(i))][gas_opd.value()(i)].jacobian() += atmv.jacobian();
 
     // Since we are already calculating the atmosphere parameters, go
     // ahead and collect low streams data if requested.
@@ -475,12 +475,12 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain,
   linear_interp.clear();
   log_linear_interp.clear();
   for(int i = 0; i < 2; ++i) {
-    std::vector<int> cnt_w = cnt[i].value();
-    std::vector<AutoDerivative<double> > log_opd_sum_w = log_opd_sum[i].value();
-    std::vector<ArrayAd<double, 2> > atm_avg_w = atm_sum[i].value();
+    std::vector<int> cnt_w = cnt[static_cast<std::size_t>(i)].value();
+    std::vector<AutoDerivative<double> > log_opd_sum_w = log_opd_sum[static_cast<std::size_t>(i)].value();
+    std::vector<ArrayAd<double, 2> > atm_avg_w = atm_sum[static_cast<std::size_t>(i)].value();
     std::vector<AutoDerivative<double> > gas_opd_avg;
     std::vector<Array<AutoDerivative<double>, 1> > err_est;
-    for(int j = 0; j < (int) cnt_w.size(); ++j) {
+    for(std::size_t j = 0; j < cnt_w.size(); ++j) {
       // We only do a correction for a bin that has data.
       if(cnt_w[j] != 0) {
         gas_opd_avg.push_back(exp(log_opd_sum_w[j] / cnt_w[j]));

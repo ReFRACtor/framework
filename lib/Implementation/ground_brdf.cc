@@ -162,13 +162,13 @@ GroundBrdf::GroundBrdf(const blitz::Array<double, 2>& Coeffs,
     num_weight_params = Coeffs.cols() - NUM_BRDF_PARAMS;
     num_coeff = NUM_BRDF_PARAMS + num_weight_params;
 
-    if(Coeffs.rows() != (int) Desc_band_names.size()) {
+    if(Coeffs.rows() != static_cast<int>(Desc_band_names.size())) {
         Exception err_msg;
         err_msg << "Number of spectrometers in Coeffs: " << Coeffs.rows() << " does not match the number in Desc_band_names: " << Desc_band_names.size();
         throw err_msg;
     }
 
-    if(Ref_points.rows() != (int) Desc_band_names.size()) {
+    if(Ref_points.rows() != static_cast<int>(Desc_band_names.size())) {
         Exception err_msg;
         err_msg << "Number of spectrometers in Ref_points: " << Ref_points.rows() << " does not match the number in Desc_band_names: " << Desc_band_names.size();
         throw err_msg;
@@ -289,7 +289,7 @@ const blitz::Array<double, 2> GroundBrdf::brdf_covariance(int spec_index) const
         return Array<double, 2>(0, 0);
     }
 
-    int ret_num_param = statevector_covariance().rows() / desc_band_names.size();
+    int ret_num_param = statevector_covariance().rows() / number_spectrometer();
     int ret_cov_offset = ret_num_param * spec_index;
 
     blitz::Array<double, 2> res(num_coeff, num_coeff);
@@ -376,7 +376,7 @@ std::string GroundBrdf::state_vector_name_i(int i) const {
     int c_idx = i - num_coeff * b_idx;
 
     std::stringstream name;
-    name << "Ground BRDF " << breon_type() << " " << desc_band_names[b_idx] << " ";
+    name << "Ground BRDF " << breon_type() << " " << desc_band_names[static_cast<std::size_t>(b_idx)] << " ";
     if (c_idx == RAHMAN_KERNEL_FACTOR_INDEX)
         name << "Rahman Factor";
     else if (c_idx == RAHMAN_OVERALL_AMPLITUDE_INDEX)
@@ -399,7 +399,7 @@ void GroundBrdf::print(std::ostream& Os) const
 {
     Os << "GroundBrdf:\n";
     for(int spec_idx = 0; spec_idx < number_spectrometer(); spec_idx++) {
-        Os << "    " << desc_band_names[spec_idx] << ":" << std::endl;
+        Os << "    " << desc_band_names[static_cast<std::size_t>(spec_idx)] << ":" << std::endl;
         OstreamPad opad(Os, "        ");
         opad << "Rahman Factor: " << rahman_factor(spec_idx).value() << std::endl
              << "Hotspot Parameter: " << hotspot_parameter(spec_idx).value() << std::endl

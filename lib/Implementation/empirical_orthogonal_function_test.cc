@@ -78,8 +78,8 @@ BOOST_AUTO_TEST_CASE(basic)
   IfstreamCs expected(test_data_dir() + "expected/ils_grating/basic");
   Array<double, 1> wn_in, rad_hres_in, rad_out_expect;
   expected >> wn_in >> rad_hres_in >> rad_out_expect;
-  for(int i = 0; i < (int) plist.size(); ++i)
-    rad_out_expect(i) += eof->eof().value(plist[i]);
+  for(int i = 0; i < static_cast<int>(plist.size()); ++i)
+    rad_out_expect(i) += eof->eof().value(plist[static_cast<std::size_t>(i)]);
 
   SpectralDomain sd(wn_in, units::inv_cm);
   SpectralRange sr(rad_hres_in, Unit("W / cm^2 / sr / cm^-1")); 

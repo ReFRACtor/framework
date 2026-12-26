@@ -58,10 +58,10 @@ void AsciiTableFile::read_data(std::istream& stream) {
     }
 
     // Copy columns into class attribute once know the number of rows
-    data_.resize(row_data.size(), num_cols);
+    data_.resize(static_cast<int>(row_data.size()), num_cols);
 
     for(int row_idx = 0; row_idx < data_.rows(); row_idx++) {
-        data_(row_idx, Range::all()) = row_data[row_idx];
+        data_(row_idx, Range::all()) = row_data[static_cast<std::size_t>(row_idx)];
     }
 
 }

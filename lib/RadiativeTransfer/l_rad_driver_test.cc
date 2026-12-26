@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE(lambertian_first_order)
     int n_layer = gasdat.cols();
     int n_aer = aerdat.depth();
 
-    if ((int) aerosol_types.size() != n_aer) {
+    if (static_cast<int>(aerosol_types.size()) != n_aer) {
         Exception err;
         err << "Number of aerosol types from names file: " << aerosol_types.size() 
             << " does not match the number for data input: " << n_aer;
@@ -127,7 +127,7 @@ BOOST_AUTO_TEST_CASE(lambertian_first_order)
     std::vector<Array<double, 2> > aer_pf;
     int s1 = 0;
     int s2 = 0;
-    for(int aer_idx = 0; aer_idx < (int) aerosol_types.size(); aer_idx++) {
+    for(std::size_t aer_idx = 0; aer_idx < aerosol_types.size(); aer_idx++) {
       aer_properties.push_back(boost::shared_ptr<AerosolProperty>(new AerosolPropertyHdf(aerosol_prop_inp, aerosol_types[aer_idx] + "/Properties", p)));
       aer_pf.push_back(aer_properties[aer_idx]->phase_function_moment_each_layer(wn).value()(ra, 0, ra));
       s1 = std::max(s1, aer_pf[aer_idx].rows());
@@ -142,9 +142,9 @@ BOOST_AUTO_TEST_CASE(lambertian_first_order)
     // Compute aerosol part of phase function
     // From aerosol.cc
     for(int j = 0; j < n_aer; ++j) {
-        Range r1(0, aer_pf[j].rows() - 1);
-        Range r2(0, aer_pf[j].cols() - 1);
-        phase_func.value()(r1, ra, r2) += frac_aer(ra, j)(i2) * aer_pf[j](i1, i3);
+        Range r1(0, aer_pf[static_cast<std::size_t>(j)].rows() - 1);
+        Range r2(0, aer_pf[static_cast<std::size_t>(j)].cols() - 1);
+        phase_func.value()(r1, ra, r2) += frac_aer(ra, j)(i2) * aer_pf[static_cast<std::size_t>(j)](i1, i3);
     }
 
     // Rayleigh part of phase function

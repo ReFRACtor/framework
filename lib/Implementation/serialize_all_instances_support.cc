@@ -31,10 +31,10 @@ template<int D> ArrayAd<double, D> array_ad_sample()
   shp = 2;
   ArrayAd<double, D> a(shp, 3);
   double* v = a.value().dataFirst();
-  for(int i = 0; i < (int) a.value().size(); ++i)
+  for(int i = 0; i < static_cast<int>(a.value().size()); ++i)
     v[i] = 1.5 + i;
   double* j = a.jacobian().dataFirst();
-  for(int i = 0; i < (int) a.jacobian().size(); ++i)
+  for(int i = 0; i < static_cast<int>(a.jacobian().size()); ++i)
     j[i] = 0.25 * i - 1;
   return a;
 }

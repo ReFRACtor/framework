@@ -380,7 +380,7 @@ const std::vector<ArrayAd<double, 3> > OpticalPropertiesImpBase::aerosol_phase_f
 
         // Double check that the sizes of the value computed is consistent with other aerosol values
         if (aerosol_extinction_optical_depth_per_particle_.cols() !=
-	    (int) aerosol_phase_function_moments_per_particle_.size()) {
+	    static_cast<int>(aerosol_phase_function_moments_per_particle_.size())) {
             throw Exception("Aerosol extinction optical depth and aerosol phase function moments have inconsistent number of particles");
         }
 
@@ -414,7 +414,7 @@ ArrayAd<double, 3> OpticalPropertiesImpBase::aerosol_phase_function_moments_port
         // Gather the maximum number of moments and scattering dimensions
 
         int max_num_moms = 0; int max_num_scatt = 0; int num_var = 0;
-        for(int part_idx = 0; part_idx < (int) aer_pf_per_pert.size(); part_idx++) {
+        for(std::size_t part_idx = 0; part_idx < aer_pf_per_pert.size(); part_idx++) {
             max_num_moms = std::max(max_num_moms, aer_pf_per_pert[part_idx].rows());
             max_num_scatt = std::max(max_num_scatt, aer_pf_per_pert[part_idx].depth());
 
@@ -437,8 +437,8 @@ ArrayAd<double, 3> OpticalPropertiesImpBase::aerosol_phase_function_moments_port
             aerosol_phase_function_moments_portion_.jacobian() = 0;
         }
 
-        for(int part_idx = 0; part_idx < (int) aer_pf_per_pert.size(); part_idx++) {
-            ArrayAd<double, 3> pf_mom_part(aer_pf_per_pert[part_idx]);
+        for(int part_idx = 0; part_idx < static_cast<int>(aer_pf_per_pert.size()); part_idx++) {
+            ArrayAd<double, 3> pf_mom_part(aer_pf_per_pert[static_cast<std::size_t>(part_idx)]);
 
             Range r_mom = Range(0, pf_mom_part.rows() - 1);
             Range r_scatt = Range(0, pf_mom_part.depth() - 1);
@@ -608,8 +608,8 @@ const std::vector<ArrayAd<double, 3> > AerosolPhaseFunctionPassThruHelper::phase
         Range ra = Range::all();
 
         std::vector<ArrayAd<double, 3> > aerosol_pf_moments_out;
-        for(int p_idx = 0; p_idx < (int) aerosol_pf_moments_in.size(); ++p_idx) {
-            ArrayAd<double, 3> source_pf(aerosol_pf_moments_in[p_idx]);
+        for(int p_idx = 0; p_idx < static_cast<int>(aerosol_pf_moments_in.size()); ++p_idx) {
+            ArrayAd<double, 3> source_pf(aerosol_pf_moments_in[static_cast<std::size_t>(p_idx)]);
 
             int nmom_out;
             if (num_moments <= 0) {

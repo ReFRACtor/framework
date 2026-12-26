@@ -83,24 +83,24 @@ double AbsorberAbsco::integrand
 			     punit).convert(Unit("cm^-2 / Pa")).value.value();
   AutoDerivativeWithUnit<double> tder = temp_func(punit);
   DoubleWithUnit t(tder.value.value(), tder.units);
-  blitz::Array<double, 1> bmval(std::max(1, gas_absorption[Species_index]->number_broadener()));
+  blitz::Array<double, 1> bmval(std::max(1, gas_absorption[static_cast<std::size_t>(Species_index)]->number_broadener()));
   bmval(0) = 0;
-  for(int i = 0; i < gas_absorption[Species_index]->number_broadener(); ++i)
-    if(gas_absorption[Species_index]->broadener_name(i) == "h2o")
+  for(int i = 0; i < gas_absorption[static_cast<std::size_t>(Species_index)]->number_broadener(); ++i)
+    if(gas_absorption[static_cast<std::size_t>(Species_index)]->broadener_name(i) == "h2o")
       bmval(i) = h2o_vmr_func(punit).value.value();
-    else if(gas_absorption[Species_index]->broadener_name(i) == "o2")
+    else if(gas_absorption[static_cast<std::size_t>(Species_index)]->broadener_name(i) == "o2")
       bmval(i) = o2_vmr_func(punit).value.value();
     else {
       Exception e;
       e << "Unrecognized broadener. We only recognize 'h2o' and 'o2':\n"
 	<< "  Species_index:   " << Species_index << "\n"
 	<< "  Broadener index: " << i << "\n"
-	<< "  Broadener:       " << gas_absorption[Species_index]->broadener_name(i) << "\n";
+	<< "  Broadener:       " << gas_absorption[static_cast<std::size_t>(Species_index)]->broadener_name(i) << "\n";
       throw e;
     }
   ArrayWithUnit<double, 1> bvmr(bmval, units::dimensionless);
-  if(gas_absorption[Species_index]->have_data(wn)) {
-    DoubleWithUnit cross_sec = gas_absorption[Species_index]->absorption_cross_section(wn, punit, t, bvmr);
+  if(gas_absorption[static_cast<std::size_t>(Species_index)]->have_data(wn)) {
+    DoubleWithUnit cross_sec = gas_absorption[static_cast<std::size_t>(Species_index)]->absorption_cross_section(wn, punit, t, bvmr);
     return v1 * cross_sec.value;
   } else
     return 0.0;
@@ -122,7 +122,7 @@ double eps_abs, double eps_rel) const
   range_check(Spec_index, 0, number_spectrometer());
   range_check(Species_index, 0, number_species());
   range_check(Layer_index, 0, press->number_layer());
-  if(!gas_absorption[Species_index]->have_data(wn))
+  if(!gas_absorption[static_cast<std::size_t>(Species_index)]->have_data(wn))
     return 0.0;
   boost::function<double (double)> f;
   f = boost::bind(&AbsorberAbsco::integrand, this, wn, _1, Spec_index, 
@@ -265,7 +265,7 @@ void AbsorberAbsco::create_sublayer() const
       psub_vec.push_back(midpoint);
       psub_vec.push_back(pv);
     }
-    int end = ((int) psub_vec.size()) - 1;
+    int end = (static_cast<int>(psub_vec.size())) - 1;
     layer_range.push_back(Range(start, end));
     // Start next layer with the last pressure in the current layer.
     start = end;
@@ -273,16 +273,16 @@ void AbsorberAbsco::create_sublayer() const
   // Move points stored in a std::vector into a Array. This is the
   // same data, just in a different structure.
   psub.units = pgrid.units;
-  psub.value.resize((int) psub_vec.size());
+  psub.value.resize(static_cast<int>(psub_vec.size()));
   for(int i = 0; i < psub.rows(); ++i)
-    psub.value(i) = psub_vec[i];
+    psub.value(i) = psub_vec[static_cast<std::size_t>(i)];
 
   // Now go through and figure out the weights for all our
   // points. This is just the weights for Simpson's rule, but with the
   // complication that the spacing between regions we apply Simpson's
   // rule may change.
   weight.resize(layer_range.size());
-  for(int i = 0; i < (int) weight.size(); ++i) {
+  for(std::size_t i = 0; i < weight.size(); ++i) {
     Array<double, 1> play(psub.value(layer_range[i]));
     weight[i].value.resize(play.shape());
     weight[i].units = units::Pa;
@@ -307,7 +307,7 @@ void AbsorberAbsco::create_sublayer() const
       if(abs(p1g(j)) > 1e-20  ||
 	 abs(p2g(j)) > 1e-20)
 	nzero_col.push_back(j);
-    Array<double, 1> p1g_sparse((int) nzero_col.size());
+    Array<double, 1> p1g_sparse(static_cast<int>(nzero_col.size()));
     Array<double, 1> p2g_sparse(p1g_sparse.shape());
     int k = 0;
     BOOST_FOREACH(int j, nzero_col) {
@@ -364,7 +364,7 @@ void AbsorberAbsco::fill_tau_gas_cache() const
   integrand_nonzero_column.clear();
   integrand_jac.clear();
   for(int i = 0; i < number_layer(); ++i) {
-    Range r = layer_range[i];
+    Range r = layer_range[static_cast<std::size_t>(i)];
     ArrayAd<double, 3> piv(integrand_independent_wn_sub.value(ra, ra,r));
     Array<double, 4> jac = piv.jacobian();
     std::vector<int> nz;
@@ -374,7 +374,7 @@ void AbsorberAbsco::fill_tau_gas_cache() const
 	nz.push_back(j);
     }
     int k = 0;
-    Array<double, 4> ijac(jac.rows(), jac.cols(), jac.depth(), (int) nz.size());
+    Array<double, 4> ijac(jac.rows(), jac.cols(), jac.depth(), static_cast<int>(nz.size()));
     BOOST_FOREACH(int m, nz) {
       ijac(ra, ra, ra, k) = jac(ra,ra,ra,m);
       ++k;
@@ -417,7 +417,7 @@ void AbsorberAbsco::fill_tau_gas_cache() const
       absco_nonzero_column.push_back(i);
   }
   Array<double, 2> tsub_sjac(tsub.value.rows(), 
-			     (int) absco_nonzero_column.size());
+			     static_cast<int>(absco_nonzero_column.size()));
   Array<double, 3> broadener_vmr_sjac(2, tsub_sjac.rows(), tsub_sjac.cols());
   int k = 0;
   tsub_sjac = 0;
@@ -437,7 +437,7 @@ void AbsorberAbsco::fill_tau_gas_cache() const
     broadener_vmr_sparse(broadener_vmr.value.value(), broadener_vmr_sjac);
 
   absco_interp.resize(gas_absorption.size());
-  for(int i = 0; i < (int) absco_interp.size(); ++i) {
+  for(std::size_t i = 0; i < absco_interp.size(); ++i) {
     boost::shared_ptr<Absco> a = 
       boost::dynamic_pointer_cast<Absco>(gas_absorption[i]);
     if(!a)
@@ -446,7 +446,7 @@ void AbsorberAbsco::fill_tau_gas_cache() const
 	subset_broadener(broadener_vmr_sparse, *a)));
   }
 
-  taug.resize((int) layer_range.size(), number_species(), 
+  taug.resize(static_cast<int>(layer_range.size()), number_species(), 
 	      std::max(integrand_independent_wn_sub.number_variable(),
 		       tsub.number_variable()));
   taug.jacobian() = 0;
@@ -524,14 +524,14 @@ AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
   //----------------------------------------------------------------
 
   for(int i = 0; i < taug.cols(); ++i)
-    if(gas_absorption[i]->have_data(wn)) {
+    if(gas_absorption[static_cast<std::size_t>(i)]->have_data(wn)) {
       Array<double, 1> abcsub = 
-	absco_interp[i]->absorption_cross_section_noderiv(wn);
+	absco_interp[static_cast<std::size_t>(i)]->absorption_cross_section_noderiv(wn);
       for(int j = 0; j < taug.rows(); ++j) {
-        Range r = layer_range[j];
+        Range r = layer_range[static_cast<std::size_t>(j)];
         Array<double, 1> av(abcsub(r));
         Array<double, 1> piv(integrand_independent_wn_sub.value.value()(spec_index,i,r));
-        taug.value()(j, i) = sum(av * piv * weight[j].value);
+        taug.value()(j, i) = sum(av * piv * weight[static_cast<std::size_t>(j)].value);
       }
     } else
       for(int j =0; j < taug.rows(); ++j) {
@@ -587,19 +587,19 @@ AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
   //----------------------------------------------------------------
 
   for(int i = 0; i < taug.cols(); ++i)
-    if(gas_absorption[i]->have_data(wn)) {
+    if(gas_absorption[static_cast<std::size_t>(i)]->have_data(wn)) {
       ArrayAd<double, 1> abcsub = 
-	absco_interp[i]->absorption_cross_section_deriv(wn);
+	absco_interp[static_cast<std::size_t>(i)]->absorption_cross_section_deriv(wn);
       for(int j = 0; j < taug.rows(); ++j) {
-        Range r = layer_range[j];
+        Range r = layer_range[static_cast<std::size_t>(j)];
         ArrayAd<double, 1> av(abcsub(r));
         Array<double, 1> piv(integrand_independent_wn_sub.value(spec_index,i,r).value());
 	Array<double, 1> jacv(taug.jacobian()(j, i, Range::all()));
-	taug.value()(j, i) = sum(av.value() * piv * weight[j].value);
+	taug.value()(j, i) = sum(av.value() * piv * weight[static_cast<std::size_t>(j)].value);
 
 	// Zero out taug so we can add in the jacobian. Note that the 
         // rest of the Jacobian is already zero from when we sized it.
-	BOOST_FOREACH(int m, pressure_nonzero_column[j])
+	BOOST_FOREACH(int m, pressure_nonzero_column[static_cast<std::size_t>(j)])
 	  jacv(m) = 0;
 	
 	BOOST_FOREACH(int m, absco_nonzero_column)
@@ -612,16 +612,16 @@ AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
 	//   jacv(m) = 0;
 
 	int k = 0;
-	BOOST_FOREACH(int m, integrand_nonzero_column[j]) {
-	  Array<double, 1> intjac(integrand_jac[j](spec_index, i, ra, k));
-	  jacv(m) = sum(av.value() * intjac * weight[j].value);
+	BOOST_FOREACH(int m, integrand_nonzero_column[static_cast<std::size_t>(j)]) {
+	  Array<double, 1> intjac(integrand_jac[static_cast<std::size_t>(j)](spec_index, i, ra, k));
+	  jacv(m) = sum(av.value() * intjac * weight[static_cast<std::size_t>(j)].value);
 	  ++k;
 	}
 
 	k = 0;
 	BOOST_FOREACH(int m, absco_nonzero_column) {
 	  Array<double, 1> avjac(av.jacobian()(ra, k));
-	  jacv(m) += sum(avjac * piv * weight[j].value);
+	  jacv(m) += sum(avjac * piv * weight[static_cast<std::size_t>(j)].value);
 	  ++k;
 	}
 
@@ -637,9 +637,9 @@ AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
 	int ilast = av.rows() - 1;
 	int ifirst = 0;
 	k = 0;
-	BOOST_FOREACH(int m, pressure_nonzero_column[j]) {
-	  jacv(m) += av.value()(ilast) * piv(ilast) * p1_grad[j](k) -
-	    av.value()(ifirst) * piv(ifirst) * p2_grad[j](k);
+	BOOST_FOREACH(int m, pressure_nonzero_column[static_cast<std::size_t>(j)]) {
+	  jacv(m) += av.value()(ilast) * piv(ilast) * p1_grad[static_cast<std::size_t>(j)](k) -
+	    av.value()(ifirst) * piv(ifirst) * p2_grad[static_cast<std::size_t>(j)](k);
 	  ++k;
 	}
       }
@@ -727,7 +727,7 @@ ArrayAdWithUnit<double, 1> AbsorberAbsco::specific_humidity_layer() const
     AutoDerivativeWithUnit<double> dp = press_grid(i + 1) - press_grid(i);
     AutoDerivativeWithUnit<double> play = press_grid(i) + dp / 2;
     AutoDerivativeWithUnit<double> h2o_lay
-      ((h2o_index < 0 ? 0 : vmr[h2o_index]->volume_mixing_ratio(play.value)),
+      ((h2o_index < 0 ? 0 : vmr[static_cast<std::size_t>(h2o_index)]->volume_mixing_ratio(play.value)),
        units::dimensionless);
     spec_hum_t(i) = (h2o_lay / (1.0 / epsilon + h2o_lay)).
       convert(spec_hum.units).value;
@@ -756,7 +756,7 @@ ArrayAdWithUnit<double, 1> AbsorberAbsco::total_air_number_density_layer(int spe
   for(int i = 0; i < mol_dens_t.rows(); ++i) {
     AutoDerivativeWithUnit<double> dp = press_grid(i + 1) - press_grid(i);
     AutoDerivativeWithUnit<double> play(press_grid(i) + dp / 2);
-    AutoDerivativeWithUnit<double> grav_lay = alt[spec_index]->gravity(play);
+    AutoDerivativeWithUnit<double> grav_lay = alt[static_cast<std::size_t>(spec_index)]->gravity(play);
     mol_dens_t(i) = (dp / (c->molar_weight_dry_air() * grav_lay) * 
 		     c->avogadro_constant()).convert(mol_dens.units).value;
   }
@@ -930,12 +930,12 @@ void AbsorberAbsco::print(std::ostream& Os) const
 { 
   OstreamPad opad(Os, "    ");
   Os << "AbsorberAbsco:\n";
-  for(int i = 0; i < (int) gas_absorption.size(); ++i) {
+  for(int i = 0; i < static_cast<int>(gas_absorption.size()); ++i) {
     Os << "  Gas Absorber[" << i << "]:\n";
-    opad << *gas_absorption[i] << "\n";
+    opad << *gas_absorption[static_cast<std::size_t>(i)] << "\n";
     opad.strict_sync();
     Os << "  Absorber VMR[" << i << "]:\n";
-    opad << *vmr[i] << "\n";
+    opad << *vmr[static_cast<std::size_t>(i)] << "\n";
     opad.strict_sync();
   }
 }
@@ -986,7 +986,7 @@ boost::shared_ptr<AbsorberVmr> AbsorberAbsco::absorber_vmr(const std::string& Ga
     err << "Gas named " << Gas_name << " not present in vmr list";
     throw err;
   }
-  return vmr[i];
+  return vmr[static_cast<std::size_t>(i)];
 }
 
 //----------------------------------------------------------------
@@ -1002,7 +1002,7 @@ boost::shared_ptr<GasAbsorption> AbsorberAbsco::gas_absorption_ptr
     err << "Gas named " << Gas_name << " not present in vmr list";
     throw err;
   }
-  return gas_absorption[i];
+  return gas_absorption[static_cast<std::size_t>(i)];
 }
 
 //----------------------------------------------------------------

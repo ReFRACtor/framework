@@ -258,7 +258,7 @@ BOOST_FIXTURE_TEST_CASE(small_linear_problem_solved, GlobalFixture)
   Array<double, 1> xexpect(2);
   xexpect = 0.5916849548890516, 1.976956839795172;
   BOOST_CHECK_MATRIX_CLOSE_TOL(cs.x_solution(), xexpect, 1e-10);
-  BOOST_CHECK_EQUAL(cs.outcome_flag(), (int) FitStatistic::CONVERGE_ALL_BAND_OK);
+  BOOST_CHECK_EQUAL(cs.outcome_flag(), static_cast<int>(FitStatistic::CONVERGE_ALL_BAND_OK));
 }
 
 BOOST_FIXTURE_TEST_CASE(no_uncertainty, GlobalFixture)

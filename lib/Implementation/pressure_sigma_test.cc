@@ -15,7 +15,7 @@ public:
   TestObserver() : data(0) {}
   virtual ~TestObserver() {}
   void notify_update(const Pressure& P) override
-  { data = P.surface_pressure_value(); };
+  { data = static_cast<int>(P.surface_pressure_value()); };
   int data;
   template<class Archive>
   void serialize(Archive & ar, const unsigned int)

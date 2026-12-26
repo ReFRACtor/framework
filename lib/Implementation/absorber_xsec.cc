@@ -119,11 +119,11 @@ void AbsorberXSecCache::cache_gas_number_density_level(const boost::shared_ptr<P
         throw Exception("air_density not yet computed by cache");
     }
 
-    gas_density.value.resize(air_density.rows(), vmr.size(), air_density.number_variable());
+    gas_density.value.resize(air_density.rows(), static_cast<int>(vmr.size()), air_density.number_variable());
     gas_density.units = air_density.units;
 
     for(int gas_idx = 0; gas_idx < gas_density.value.cols(); ++gas_idx) {
-      ArrayAd<double, 1> vmr_grid(vmr[gas_idx]->vmr_grid(*press));
+      ArrayAd<double, 1> vmr_grid(vmr[static_cast<std::size_t>(gas_idx)]->vmr_grid(*press));
       if(gas_density.number_variable() == 0 and vmr_grid.number_variable() > 0) {
 	gas_density.value.resize_number_variable(vmr_grid.number_variable());
       }
@@ -152,7 +152,7 @@ ArrayAdWithUnit<double, 1> AbsorberXSec::total_air_number_density_layer(int spec
     cache.fill_cache_if_needed(*this);
 
     // Ensure consistency of units of items to be integraded
-    ArrayAdWithUnit<double, 1> height_delta(cache.height_delta_layer[spec_index].convert(Unit("cm")));
+    ArrayAdWithUnit<double, 1> height_delta(cache.height_delta_layer[static_cast<std::size_t>(spec_index)].convert(Unit("cm")));
     ArrayAdWithUnit<double, 1> air_dens_lev(total_air_number_density_level().convert(Unit("cm^-3")));
 
     ArrayAd<double, 1> air_dens_lay(press->number_layer(), air_dens_lev.number_variable());
@@ -171,7 +171,7 @@ ArrayAdWithUnit<double, 2> AbsorberXSec::gas_number_density_layer(int spec_index
     cache.fill_cache_if_needed(*this);
 
     // Ensure consistency of units of items to be integraded
-    ArrayAdWithUnit<double, 1> height_delta(cache.height_delta_layer[spec_index].convert(Unit("cm")));
+    ArrayAdWithUnit<double, 1> height_delta(cache.height_delta_layer[static_cast<std::size_t>(spec_index)].convert(Unit("cm")));
     ArrayAdWithUnit<double, 2> gas_dens_lev(gas_number_density_level().convert(Unit("cm^-3")));
 
     ArrayAd<double, 2> gas_dens_lay(press->number_layer(), number_species(), gas_dens_lev.number_variable());
@@ -199,15 +199,15 @@ ArrayAd<double, 2> AbsorberXSec::optical_depth_each_layer(double wn, int spec_in
 
     DoubleWithUnit spectral_point(wn, units::inv_cm);
 
-    ArrayAd<double, 2> gas_od(press->number_layer(), vmr.size(), cache.gas_density.number_variable());
+    ArrayAd<double, 2> gas_od(press->number_layer(), static_cast<int>(vmr.size()), cache.gas_density.number_variable());
 
     for(int gas_idx = 0; gas_idx < gas_od.cols(); gas_idx++) {
         ArrayAdWithUnit<double, 1> od_unweighted(
-            xsec_tables[gas_idx]->optical_depth_each_layer_unweighted(spectral_point, cache.gas_density(Range::all(), gas_idx), cache.tgrid)
+            xsec_tables[static_cast<std::size_t>(gas_idx)]->optical_depth_each_layer_unweighted(spectral_point, cache.gas_density(Range::all(), gas_idx), cache.tgrid)
         );
 
         for(int lay_idx = 0; lay_idx < press->number_layer(); lay_idx++) {
-            AutoDerivativeWithUnit<double> height_diff(cache.height_delta_layer[spec_index](lay_idx));
+            AutoDerivativeWithUnit<double> height_diff(cache.height_delta_layer[static_cast<std::size_t>(spec_index)](lay_idx));
             gas_od(lay_idx, gas_idx) = height_diff.value * od_unweighted(lay_idx).convert(1/height_diff.units).value; 
         }
     }
@@ -219,9 +219,9 @@ void AbsorberXSec::print(std::ostream& Os) const
 {
     OstreamPad opad(Os, "    ");
     Os << "AbsorberXSec:\n";
-    for(int i = 0; i < (int) vmr.size(); ++i) {
+    for(int i = 0; i < static_cast<int>(vmr.size()); ++i) {
         Os << "  Absorber VMR[" << i << "]:\n";
-        opad << *vmr[i] << "\n";
+        opad << *vmr[static_cast<std::size_t>(i)] << "\n";
         opad.strict_sync();
     }
 }
@@ -234,7 +234,7 @@ boost::shared_ptr<AbsorberVmr> AbsorberXSec::absorber_vmr(const std::string& Gas
         err << "Gas named " << Gas_name << " not present in vmr list";
         throw err;
     }
-    return vmr[i];
+    return vmr[static_cast<std::size_t>(i)];
 }
 
 boost::shared_ptr<XSecTable> AbsorberXSec::xsec_table(const std::string& Gas_name) const
@@ -245,5 +245,5 @@ boost::shared_ptr<XSecTable> AbsorberXSec::xsec_table(const std::string& Gas_nam
         err << "Gas named " << Gas_name << " not present in vmr list";
         throw err;
     }
-    return xsec_tables[i];
+    return xsec_tables[static_cast<std::size_t>(i)];
 }

@@ -636,7 +636,7 @@ BOOST_AUTO_TEST_CASE(ross_li_jacobian)
 {
   // The Jacobians with respect to Kiso, Kvol and Kgeo against LIDORT and finite differences,
   // all three weights on, for both surfaces
-  for(int surface_type : {(int) ROSSLI, (int) ROSSLI_SCALED}) {
+  for(int surface_type : {static_cast<int>(ROSSLI), static_cast<int>(ROSSLI_SCALED)}) {
     BOOST_TEST_CONTEXT("surface type " << surface_type) {
       int nlayer = 2, nparam = 2;
       ArrayAd<double, 1> surface_params(3, 1);

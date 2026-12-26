@@ -31,7 +31,7 @@ public:
 		 [[maybe_unused]] const SpectralDomain& Lowres_grid, 
 		 [[maybe_unused]] const DoubleWithUnit& Edge_extension) const override
   { range_check(spec_index, 0, number_spectrometer()); 
-    return spec_domain[spec_index];}
+    return spec_domain[static_cast<std::size_t>(spec_index)];}
   void print(std::ostream& Os) const override;
 private:
   std::vector<SpectralDomain> spec_domain;

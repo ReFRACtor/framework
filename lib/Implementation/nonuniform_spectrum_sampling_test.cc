@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE(subobjects)
     interpolated_spec(new SimpleFixedSpectrumSampling(31.8, 34.5, 0.05));
   NonuniformSpectrumSampling s(dom, interpolated_spec);
   std::vector<boost::shared_ptr<GenericObject> > sub = s.subobject_list();
-  BOOST_CHECK_EQUAL((int) sub.size(), 1);
+  BOOST_CHECK_EQUAL(static_cast<int>(sub.size()), 1);
   BOOST_CHECK(sub[0] == interpolated_spec);
 }
 

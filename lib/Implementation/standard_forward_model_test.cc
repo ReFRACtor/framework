@@ -447,9 +447,9 @@ BOOST_FIXTURE_TEST_CASE(small_window_behaviour, LambertianConfigurationFixture)
   for(const auto& e : fm.spectrum_effect()[0])
     if(e)
       ++neffect;
-  BOOST_CHECK_EQUAL((int) obs.name.size(), 3 + neffect);
+  BOOST_CHECK_EQUAL(static_cast<int>(obs.name.size()), 3 + neffect);
   for(int i = 2; i < 2 + neffect; ++i)
-    BOOST_CHECK(obs.name[i].find("high_res_spec_effect_") == 0);
+    BOOST_CHECK(obs.name[static_cast<std::size_t>(i)].find("high_res_spec_effect_") == 0);
   BOOST_CHECK_EQUAL(obs.size.back(), sd.data().rows());
   // radiance_all is band 0 alone; with and without Jacobian the same.
   Spectrum all = fm.radiance_all(true);
@@ -467,7 +467,7 @@ BOOST_FIXTURE_TEST_CASE(small_window_behaviour, LambertianConfigurationFixture)
   // Without setup_grid nothing can be computed.
   StandardForwardModel fm2(config_instrument, s.swin, s.rt,
                            config_spectrum_sampling);
-  BOOST_CHECK_EQUAL((int) fm2.spectrum_effect().size(), 3);
+  BOOST_CHECK_EQUAL(static_cast<int>(fm2.spectrum_effect().size()), 3);
   BOOST_CHECK_THROW(fm2.spectral_domain(0), Exception);
   BOOST_CHECK_THROW(fm2.radiance(0), Exception);
   BOOST_CHECK_THROW(fm2.apply_spectrum_corrections(hres, 0), Exception);

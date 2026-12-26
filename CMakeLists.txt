@@ -72,10 +72,10 @@ endif()
 # wrapper or the third party code), in every build type: before 2.0 they
 # came only from conda's DEBUG_CXXFLAGS. -DREFRACTOR_WERROR=ON makes them
 # errors.
-# The shared projects' set (cxx-python-skeleton), added flag by flag once
-# framework is clean for it.
-set(REFRACTOR_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wsuggest-override
-  -Wnon-virtual-dtor -Wcast-qual -Wformat=2 -Wdeprecated-copy-dtor)
+# The shared projects' set (cxx-python-skeleton).
+set(REFRACTOR_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wold-style-cast
+  -Wsuggest-override -Wnon-virtual-dtor -Wconversion -Wsign-conversion
+  -Wcast-qual -Wformat=2 -Wdeprecated-copy-dtor)
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   list(APPEND REFRACTOR_WARNINGS -Wduplicated-cond -Wduplicated-branches
     -Wlogical-op)

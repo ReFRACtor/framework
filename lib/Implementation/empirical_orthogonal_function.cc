@@ -322,7 +322,7 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
   eof_.value = eof_.value * Uncertainty.value;
   // Scale eof so stddev is the given value
   double s = scale_to_stddev_ / sqrt(sum(sqr(eof_.value - mean(eof_.value))) /
-				     (eof_.value.size() - 1));
+				     static_cast<double>(eof_.value.size() - 1));
   eof_.value = eof_.value * s;
 }
 
@@ -334,14 +334,14 @@ void EmpiricalOrthogonalFunction::apply_correction
   ArrayWithUnit<double, 1> eofv = eof_.convert(Radiance.units());
   if(Radiance.data_ad().number_variable() == 0) {
     for(int i = 0; i < Radiance.data().rows(); ++i) {
-      range_check(Pixel_list[i], 0, eofv.value.rows());
-      Radiance.data()(i) += coeff.value()(0) * eofv.value(Pixel_list[i]);
+      range_check(Pixel_list[static_cast<std::size_t>(i)], 0, eofv.value.rows());
+      Radiance.data()(i) += coeff.value()(0) * eofv.value(Pixel_list[static_cast<std::size_t>(i)]);
     }
   } else {
     for(int i = 0; i < Radiance.data_ad().rows(); ++i) {
-      range_check(Pixel_list[i], 0, eofv.value.rows());
+      range_check(Pixel_list[static_cast<std::size_t>(i)], 0, eofv.value.rows());
       Radiance.data_ad()(i) = Radiance.data_ad()(i) +
-	coeff(0) * eofv.value(Pixel_list[i]);
+	coeff(0) * eofv.value(Pixel_list[static_cast<std::size_t>(i)]);
     }
   }
 }
