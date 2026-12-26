@@ -12,15 +12,17 @@
 using namespace FullPhysics;
 using namespace blitz;
 
+namespace {
 // The configuration files read here ask for 4 solar zenith angles, 3 view
 // zenith angles and 3 relative azimuths, so LIDORT must have been built for
 // at least that many (LIDORT_MAXBEAMS, LIDORT_MAX_USER_STREAMS and
 // LIDORT_MAX_USER_RELAZMS; the defaults are 4, 4 and 3).
-static bool built_for_config()
+bool built_for_config()
 {
   Lidort_Pars p = Lidort_Pars::instance();
   return p.maxbeams() >= 4 && p.max_user_streams() >= 3 &&
          p.max_user_relazms() >= 3;
+}
 }
 
 static const std::string config_skip_reason =
@@ -240,7 +242,7 @@ BOOST_AUTO_TEST_CASE(lidort_lps_master)
 
   if(inp_master.lidort_inputstatus().ts_status_inputread() !=
      lid_pars.lidort_success())
-    std::cerr << inp_master.lidort_inputstatus() << std::endl;
+    std::cerr << inp_master.lidort_inputstatus() << '\n';
 
   // Copy values from input master to lidort master
   lps_master.lidort_fixin(inp_master.lidort_fixin());
@@ -461,8 +463,8 @@ BOOST_AUTO_TEST_CASE(lidort_lps_master)
 
   add_file_to_cleanup("lidort_setup");
   std::ofstream lid_out("lidort_setup");
-  lid_out << std::setprecision(10) << lps_master.lidort_fixin() << std::endl
-          << lps_master.lidort_modin() << std::endl;
+  lid_out << std::setprecision(10) << lps_master.lidort_fixin() << '\n'
+          << lps_master.lidort_modin() << '\n';
 
   // Check on status of calculation
   int inp_status = lps_master.lidort_out().status().ts_status_inputcheck();
@@ -473,7 +475,7 @@ BOOST_AUTO_TEST_CASE(lidort_lps_master)
 
   if(inp_status != lid_pars.lidort_success() ||
      calc_status != lid_pars.lidort_success())
-    std::cerr << lps_master.lidort_out() << std::endl;
+    std::cerr << lps_master.lidort_out() << '\n';
 
   // Read expected outputs
   Array<double, 3> ts_intensity_expt;
@@ -558,9 +560,8 @@ BOOST_AUTO_TEST_CASE(record_image_of_other_dimensions_throws)
   BOOST_CHECK_EXCEPTION(
       serialize_read_binary(a), Exception, [&](const Exception& e) {
         std::string w = e.what();
-        return w.find("Lidort_Lps_Masters") != std::string::npos &&
-               w.find("written by a build with other LIDORT dimensions") !=
-                   std::string::npos;
+        return w.contains("Lidort_Lps_Masters") &&
+               w.contains("written by a build with other LIDORT dimensions");
       });
   // The unchanged archive still reads
   BOOST_CHECK_NO_THROW(serialize_read_binary(serialize_write_binary(m)));

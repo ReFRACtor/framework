@@ -1,4 +1,6 @@
 #include "l_rad_driver.h"
+
+#include <algorithm>
 #include "fp_serialize_support.h"
 #include "wgs84_constant.h"
 #include "linear_algebra.h"
@@ -280,9 +282,8 @@ void LRadDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
   // Flag that we will be requesting jacobians
   need_jacobians_i = 1;
 
-  int natm_jac =
-      std::max(pf.number_variable(),
-               std::max(od.number_variable(), ssa.number_variable()));
+  int natm_jac = std::max(
+      {pf.number_variable(), od.number_variable(), ssa.number_variable()});
 
   // Initialize output variables for jacobians
   if(jac_atm_f.rows() != number_stokes() or jac_atm_f.cols() != od.rows() or

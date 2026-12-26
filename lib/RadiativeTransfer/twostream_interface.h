@@ -5,6 +5,7 @@
 #include <blitz/array.h>
 
 #include "fp_exception.h"
+#include "fortran_string.h"
 
 /* Written by script/rt_interface_generation/create_2stream_interface.py from templates/twostream_masters.h: do not edit */
 
@@ -133,7 +134,7 @@ public:
     // Initialize type pointers
   }
 
-  virtual ~Twostream_Ls_Brdf_Supplement() = default;
+  ~Twostream_Ls_Brdf_Supplement() override = default;
 
   const int& maxbeams() const { return maxbeams_; }
 
@@ -337,26 +338,21 @@ public:
   std::string message() const
   {
     std::string message_ret;
-    message_ret =
-        (std::string(std::string(message_(blitz::Range::all()).begin(),
-                                 message_(blitz::Range::all()).end())
-                         .c_str()));
+    message_ret = fortran_string(message_(blitz::Range::all()));
     return message_ret;
   }
 
   std::string action() const
   {
     std::string action_ret;
-    action_ret = (std::string(std::string(action_(blitz::Range::all()).begin(),
-                                          action_(blitz::Range::all()).end())
-                                  .c_str()));
+    action_ret = fortran_string(action_(blitz::Range::all()));
     return action_ret;
   }
 
   void run()
   {
-    int message_len = static_cast<int>(message_.extent(0)) - 1;
-    int action_len = static_cast<int>(action_.extent(0)) - 1;
+    int message_len = message_.extent(0) - 1;
+    int action_len = action_.extent(0) - 1;
 
     twostream_ls_brdf_supplement_m_twostream_ls_brdfmaster_wrap(
         &maxbeams_, &max_user_streams_, &max_user_obsgeoms_, &maxstreams_brdf_,
@@ -379,101 +375,102 @@ public:
     if(status_brdfsup() != 0) {
       std::stringstream err_msg;
       err_msg << "2stream BRDF supplement Error at " << __FILE__ << ":"
-              << __LINE__ << std::endl
-              << message() << std::endl
-              << "  " << action() << std::endl;
+              << __LINE__ << '\n'
+              << message() << '\n'
+              << "  " << action() << '\n';
       throw Exception(err_msg.str());
     }
   }
 
   virtual void print(std::ostream& output_stream) const
   {
-    output_stream
-        << "Twostream_Ls_Brdf_Supplement:" << std::endl
-        << "              maxbeams: " << maxbeams() << std::endl
-        << "      max_user_streams: " << max_user_streams() << std::endl
-        << "     max_user_obsgeoms: " << max_user_obsgeoms() << std::endl
-        << "       maxstreams_brdf: " << maxstreams_brdf() << std::endl
-        << "      max_brdf_kernels: " << max_brdf_kernels() << std::endl
-        << "   max_brdf_parameters: " << max_brdf_parameters() << std::endl
-        << "        max_surfacewfs: " << max_surfacewfs() << std::endl
-        << "      do_solar_sources: " << do_solar_sources() << std::endl
-        << "      do_user_obsgeoms: " << do_user_obsgeoms() << std::endl
-        << "lambertian_kernel_flag: " << std::endl
-        << lambertian_kernel_flag() << std::endl
-        << "      do_shadow_effect: " << do_shadow_effect() << std::endl
-        << "   do_surface_emission: " << do_surface_emission() << std::endl
-        << "                nbeams: " << nbeams() << std::endl
-        << "        n_user_streams: " << n_user_streams() << std::endl
-        << "       n_user_obsgeoms: " << n_user_obsgeoms() << std::endl
-        << "             beam_szas: " << std::endl
-        << beam_szas() << std::endl
-        << "           user_angles: " << std::endl
-        << user_angles() << std::endl
-        << "         user_obsgeoms: " << std::endl
-        << user_obsgeoms() << std::endl
-        << "          stream_value: " << stream_value() << std::endl
-        << "         nstreams_brdf: " << nstreams_brdf() << std::endl
-        << "        n_brdf_kernels: " << n_brdf_kernels() << std::endl
-        << "            which_brdf: " << std::endl
-        << which_brdf() << std::endl
-        << "          brdf_factors: " << std::endl
-        << brdf_factors() << std::endl
-        << "     n_brdf_parameters: " << std::endl
-        << n_brdf_parameters() << std::endl
-        << "       brdf_parameters: " << std::endl
-        << brdf_parameters() << std::endl
-        << "  do_kernel_factor_wfs: " << std::endl
-        << do_kernel_factor_wfs() << std::endl
-        << "  do_kernel_params_wfs: " << std::endl
-        << do_kernel_params_wfs() << std::endl
-        << "     do_kparams_derivs: " << std::endl
-        << do_kparams_derivs() << std::endl
-        << "         n_surface_wfs: " << n_surface_wfs() << std::endl
-        << "   n_kernel_factor_wfs: " << n_kernel_factor_wfs() << std::endl
-        << "   n_kernel_params_wfs: " << n_kernel_params_wfs() << std::endl
-        << "              brdf_f_0: " << std::endl
-        << brdf_f_0() << std::endl
-        << "                brdf_f: " << std::endl
-        << brdf_f() << std::endl
-        << "               ubrdf_f: " << std::endl
-        << ubrdf_f() << std::endl
-        << "            emissivity: " << emissivity() << std::endl
-        << "           ls_brdf_f_0: " << std::endl
-        << ls_brdf_f_0() << std::endl
-        << "             ls_brdf_f: " << std::endl
-        << ls_brdf_f() << std::endl
-        << "            ls_ubrdf_f: " << std::endl
-        << ls_ubrdf_f() << std::endl
-        << "         ls_emissivity: " << std::endl
-        << ls_emissivity() << std::endl
-        << "        status_brdfsup: " << status_brdfsup() << std::endl
-        << "               message: " << "\"" << message() << "\"" << std::endl
-        << "                action: " << "\"" << action() << "\"" << std::endl;
+    output_stream << "Twostream_Ls_Brdf_Supplement:" << '\n'
+                  << "              maxbeams: " << maxbeams() << '\n'
+                  << "      max_user_streams: " << max_user_streams() << '\n'
+                  << "     max_user_obsgeoms: " << max_user_obsgeoms() << '\n'
+                  << "       maxstreams_brdf: " << maxstreams_brdf() << '\n'
+                  << "      max_brdf_kernels: " << max_brdf_kernels() << '\n'
+                  << "   max_brdf_parameters: " << max_brdf_parameters() << '\n'
+                  << "        max_surfacewfs: " << max_surfacewfs() << '\n'
+                  << "      do_solar_sources: " << do_solar_sources() << '\n'
+                  << "      do_user_obsgeoms: " << do_user_obsgeoms() << '\n'
+                  << "lambertian_kernel_flag: " << '\n'
+                  << lambertian_kernel_flag() << '\n'
+                  << "      do_shadow_effect: " << do_shadow_effect() << '\n'
+                  << "   do_surface_emission: " << do_surface_emission() << '\n'
+                  << "                nbeams: " << nbeams() << '\n'
+                  << "        n_user_streams: " << n_user_streams() << '\n'
+                  << "       n_user_obsgeoms: " << n_user_obsgeoms() << '\n'
+                  << "             beam_szas: " << '\n'
+                  << beam_szas() << '\n'
+                  << "           user_angles: " << '\n'
+                  << user_angles() << '\n'
+                  << "         user_obsgeoms: " << '\n'
+                  << user_obsgeoms() << '\n'
+                  << "          stream_value: " << stream_value() << '\n'
+                  << "         nstreams_brdf: " << nstreams_brdf() << '\n'
+                  << "        n_brdf_kernels: " << n_brdf_kernels() << '\n'
+                  << "            which_brdf: " << '\n'
+                  << which_brdf() << '\n'
+                  << "          brdf_factors: " << '\n'
+                  << brdf_factors() << '\n'
+                  << "     n_brdf_parameters: " << '\n'
+                  << n_brdf_parameters() << '\n'
+                  << "       brdf_parameters: " << '\n'
+                  << brdf_parameters() << '\n'
+                  << "  do_kernel_factor_wfs: " << '\n'
+                  << do_kernel_factor_wfs() << '\n'
+                  << "  do_kernel_params_wfs: " << '\n'
+                  << do_kernel_params_wfs() << '\n'
+                  << "     do_kparams_derivs: " << '\n'
+                  << do_kparams_derivs() << '\n'
+                  << "         n_surface_wfs: " << n_surface_wfs() << '\n'
+                  << "   n_kernel_factor_wfs: " << n_kernel_factor_wfs() << '\n'
+                  << "   n_kernel_params_wfs: " << n_kernel_params_wfs() << '\n'
+                  << "              brdf_f_0: " << '\n'
+                  << brdf_f_0() << '\n'
+                  << "                brdf_f: " << '\n'
+                  << brdf_f() << '\n'
+                  << "               ubrdf_f: " << '\n'
+                  << ubrdf_f() << '\n'
+                  << "            emissivity: " << emissivity() << '\n'
+                  << "           ls_brdf_f_0: " << '\n'
+                  << ls_brdf_f_0() << '\n'
+                  << "             ls_brdf_f: " << '\n'
+                  << ls_brdf_f() << '\n'
+                  << "            ls_ubrdf_f: " << '\n'
+                  << ls_ubrdf_f() << '\n'
+                  << "         ls_emissivity: " << '\n'
+                  << ls_emissivity() << '\n'
+                  << "        status_brdfsup: " << status_brdfsup() << '\n'
+                  << "               message: " << "\"" << message() << "\""
+                  << '\n'
+                  << "                action: " << "\"" << action() << "\""
+                  << '\n';
   }
 
 private:
-  int maxbeams_;
-  int max_user_streams_;
-  int max_user_obsgeoms_;
-  int maxstreams_brdf_;
-  int max_brdf_kernels_;
-  int max_brdf_parameters_;
-  int max_surfacewfs_;
-  bool do_solar_sources_;
-  bool do_user_obsgeoms_;
+  int maxbeams_ = 0;
+  int max_user_streams_ = 0;
+  int max_user_obsgeoms_ = 0;
+  int maxstreams_brdf_ = 0;
+  int max_brdf_kernels_ = 0;
+  int max_brdf_parameters_ = 0;
+  int max_surfacewfs_ = 0;
+  bool do_solar_sources_ = false;
+  bool do_user_obsgeoms_ = false;
   blitz::Array<bool, 1> lambertian_kernel_flag_;
-  bool do_shadow_effect_;
-  bool do_surface_emission_;
-  int nbeams_;
-  int n_user_streams_;
-  int n_user_obsgeoms_;
+  bool do_shadow_effect_ = false;
+  bool do_surface_emission_ = false;
+  int nbeams_ = 0;
+  int n_user_streams_ = 0;
+  int n_user_obsgeoms_ = 0;
   blitz::Array<double, 1> beam_szas_;
   blitz::Array<double, 1> user_angles_;
   blitz::Array<double, 2> user_obsgeoms_;
-  double stream_value_;
-  int nstreams_brdf_;
-  int n_brdf_kernels_;
+  double stream_value_ = 0.0;
+  int nstreams_brdf_ = 0;
+  int n_brdf_kernels_ = 0;
   blitz::Array<int, 1> which_brdf_;
   blitz::Array<double, 1> brdf_factors_;
   blitz::Array<int, 1> n_brdf_parameters_;
@@ -481,23 +478,23 @@ private:
   blitz::Array<bool, 1> do_kernel_factor_wfs_;
   blitz::Array<bool, 2> do_kernel_params_wfs_;
   blitz::Array<bool, 1> do_kparams_derivs_;
-  int n_surface_wfs_;
-  int n_kernel_factor_wfs_;
-  int n_kernel_params_wfs_;
+  int n_surface_wfs_ = 0;
+  int n_kernel_factor_wfs_ = 0;
+  int n_kernel_params_wfs_ = 0;
   blitz::Array<double, 2> brdf_f_0_;
   blitz::Array<double, 1> brdf_f_;
   blitz::Array<double, 2> ubrdf_f_;
-  double emissivity_;
+  double emissivity_ = 0.0;
   blitz::Array<double, 3> ls_brdf_f_0_;
   blitz::Array<double, 2> ls_brdf_f_;
   blitz::Array<double, 3> ls_ubrdf_f_;
   blitz::Array<double, 1> ls_emissivity_;
-  int status_brdfsup_;
+  int status_brdfsup_ = 0;
   blitz::Array<char, 1> message_;
   blitz::Array<char, 1> action_;
 
   // Serialization support
-  Twostream_Ls_Brdf_Supplement() {}
+  Twostream_Ls_Brdf_Supplement() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -789,7 +786,7 @@ public:
     // Initialize type pointers
   }
 
-  virtual ~Twostream_Lps_Master() = default;
+  ~Twostream_Lps_Master() override = default;
 
   const int& maxlayers() const { return maxlayers_; }
 
@@ -1460,22 +1457,20 @@ public:
   std::vector<std::string> c_messages() const
   {
     std::vector<std::string> c_messages_ret;
+    c_messages_ret.reserve(static_cast<std::size_t>(c_messages_.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < c_messages_.extent(0); dim_0_idx++)
-      c_messages_ret.push_back(std::string(
-          std::string(c_messages_(dim_0_idx, blitz::Range::all()).begin(),
-                      c_messages_(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      c_messages_ret.push_back(
+          fortran_string(c_messages_(dim_0_idx, blitz::Range::all())));
     return c_messages_ret;
   }
 
   std::vector<std::string> c_actions() const
   {
     std::vector<std::string> c_actions_ret;
+    c_actions_ret.reserve(static_cast<std::size_t>(c_actions_.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < c_actions_.extent(0); dim_0_idx++)
-      c_actions_ret.push_back(std::string(
-          std::string(c_actions_(dim_0_idx, blitz::Range::all()).begin(),
-                      c_actions_(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      c_actions_ret.push_back(
+          fortran_string(c_actions_(dim_0_idx, blitz::Range::all())));
     return c_actions_ret;
   }
 
@@ -1484,42 +1479,33 @@ public:
   std::string e_message() const
   {
     std::string e_message_ret;
-    e_message_ret =
-        (std::string(std::string(e_message_(blitz::Range::all()).begin(),
-                                 e_message_(blitz::Range::all()).end())
-                         .c_str()));
+    e_message_ret = fortran_string(e_message_(blitz::Range::all()));
     return e_message_ret;
   }
 
   std::string e_trace_1() const
   {
     std::string e_trace_1_ret;
-    e_trace_1_ret =
-        (std::string(std::string(e_trace_1_(blitz::Range::all()).begin(),
-                                 e_trace_1_(blitz::Range::all()).end())
-                         .c_str()));
+    e_trace_1_ret = fortran_string(e_trace_1_(blitz::Range::all()));
     return e_trace_1_ret;
   }
 
   std::string e_trace_2() const
   {
     std::string e_trace_2_ret;
-    e_trace_2_ret =
-        (std::string(std::string(e_trace_2_(blitz::Range::all()).begin(),
-                                 e_trace_2_(blitz::Range::all()).end())
-                         .c_str()));
+    e_trace_2_ret = fortran_string(e_trace_2_(blitz::Range::all()));
     return e_trace_2_ret;
   }
 
   void run()
   {
-    int c_messages_shape_1 = static_cast<int>(c_messages_.extent(0));
-    int c_messages_len = static_cast<int>(c_messages_.extent(1)) - 1;
-    int c_actions_shape_1 = static_cast<int>(c_actions_.extent(0));
-    int c_actions_len = static_cast<int>(c_actions_.extent(1)) - 1;
-    int e_message_len = static_cast<int>(e_message_.extent(0)) - 1;
-    int e_trace_1_len = static_cast<int>(e_trace_1_.extent(0)) - 1;
-    int e_trace_2_len = static_cast<int>(e_trace_2_.extent(0)) - 1;
+    int c_messages_shape_1 = c_messages_.extent(0);
+    int c_messages_len = c_messages_.extent(1) - 1;
+    int c_actions_shape_1 = c_actions_.extent(0);
+    int c_actions_len = c_actions_.extent(1) - 1;
+    int e_message_len = e_message_.extent(0) - 1;
+    int e_trace_1_len = e_trace_1_.extent(0) - 1;
+    int e_trace_2_len = e_trace_2_.extent(0) - 1;
 
     twostream_lps_master_m_twostream_lps_master_wrap(
         &maxlayers_, &maxtotal_, &maxmessages_, &maxbeams_, &max_geometries_,
@@ -1566,237 +1552,235 @@ public:
 
   virtual void print(std::ostream& output_stream) const
   {
-    output_stream
-        << "Twostream_Lps_Master:" << std::endl
-        << "            maxlayers: " << maxlayers() << std::endl
-        << "             maxtotal: " << maxtotal() << std::endl
-        << "          maxmessages: " << maxmessages() << std::endl
-        << "             maxbeams: " << maxbeams() << std::endl
-        << "       max_geometries: " << max_geometries() << std::endl
-        << "     max_user_streams: " << max_user_streams() << std::endl
-        << "     max_user_relazms: " << max_user_relazms() << std::endl
-        << "    max_user_obsgeoms: " << max_user_obsgeoms() << std::endl
-        << "         max_atmoswfs: " << max_atmoswfs() << std::endl
-        << "       max_surfacewfs: " << max_surfacewfs() << std::endl
-        << "        max_sleavewfs: " << max_sleavewfs() << std::endl
-        << "         do_upwelling: " << do_upwelling() << std::endl
-        << "         do_dnwelling: " << do_dnwelling() << std::endl
-        << "    do_plane_parallel: " << do_plane_parallel() << std::endl
-        << "       do_2s_levelout: " << do_2s_levelout() << std::endl
-        << "        do_mvout_only: " << do_mvout_only() << std::endl
-        << "  do_additional_mvout: " << do_additional_mvout() << std::endl
-        << "     do_solar_sources: " << do_solar_sources() << std::endl
-        << "  do_thermal_emission: " << do_thermal_emission() << std::endl
-        << "  do_surface_emission: " << do_surface_emission() << std::endl
-        << "       do_d2s_scaling: " << do_d2s_scaling() << std::endl
-        << "      do_brdf_surface: " << do_brdf_surface() << std::endl
-        << "     do_user_obsgeoms: " << do_user_obsgeoms() << std::endl
-        << "   do_surface_leaving: " << do_surface_leaving() << std::endl
-        << "      do_sl_isotropic: " << do_sl_isotropic() << std::endl
-        << " do_pentadiag_inverse: " << do_pentadiag_inverse() << std::endl
-        << "             bvpindex: " << bvpindex() << std::endl
-        << "       bvpscalefactor: " << bvpscalefactor() << std::endl
-        << "         taylor_order: " << taylor_order() << std::endl
-        << "         taylor_small: " << taylor_small() << std::endl
-        << "              tcutoff: " << tcutoff() << std::endl
-        << "              nlayers: " << nlayers() << std::endl
-        << "               ntotal: " << ntotal() << std::endl
-        << "         stream_value: " << stream_value() << std::endl
-        << "      n_user_obsgeoms: " << n_user_obsgeoms() << std::endl
-        << "        user_obsgeoms: " << std::endl
-        << user_obsgeoms() << std::endl
-        << "       n_user_streams: " << n_user_streams() << std::endl
-        << "          user_angles: " << std::endl
-        << user_angles() << std::endl
-        << "       n_user_relazms: " << n_user_relazms() << std::endl
-        << "         user_relazms: " << std::endl
-        << user_relazms() << std::endl
-        << "          flux_factor: " << flux_factor() << std::endl
-        << "               nbeams: " << nbeams() << std::endl
-        << "            beam_szas: " << std::endl
-        << beam_szas() << std::endl
-        << "         earth_radius: " << earth_radius() << std::endl
-        << "          height_grid: " << std::endl
-        << height_grid() << std::endl
-        << "         deltau_input: " << std::endl
-        << deltau_input() << std::endl
-        << "          omega_input: " << std::endl
-        << omega_input() << std::endl
-        << "          asymm_input: " << std::endl
-        << asymm_input() << std::endl
-        << "          d2s_scaling: " << std::endl
-        << d2s_scaling() << std::endl
-        << "     thermal_bb_input: " << std::endl
-        << thermal_bb_input() << std::endl
-        << "    lambertian_albedo: " << lambertian_albedo() << std::endl
-        << "             brdf_f_0: " << std::endl
-        << brdf_f_0() << std::endl
-        << "               brdf_f: " << std::endl
-        << brdf_f() << std::endl
-        << "              ubrdf_f: " << std::endl
-        << ubrdf_f() << std::endl
-        << "           emissivity: " << emissivity() << std::endl
-        << "               surfbb: " << surfbb() << std::endl
-        << "     slterm_isotropic: " << std::endl
-        << slterm_isotropic() << std::endl
-        << "           slterm_f_0: " << std::endl
-        << slterm_f_0() << std::endl
-        << "       do_profile_wfs: " << do_profile_wfs() << std::endl
-        << "       do_surface_wfs: " << do_surface_wfs() << std::endl
-        << "        do_sleave_wfs: " << do_sleave_wfs() << std::endl
-        << "      layer_vary_flag: " << std::endl
-        << layer_vary_flag() << std::endl
-        << "    layer_vary_number: " << std::endl
-        << layer_vary_number() << std::endl
-        << "        n_surface_wfs: " << n_surface_wfs() << std::endl
-        << "         n_sleave_wfs: " << n_sleave_wfs() << std::endl
-        << "lssl_slterm_isotropic: " << std::endl
-        << lssl_slterm_isotropic() << std::endl
-        << "      lssl_slterm_f_0: " << std::endl
-        << lssl_slterm_f_0() << std::endl
-        << "       l_deltau_input: " << std::endl
-        << l_deltau_input() << std::endl
-        << "        l_omega_input: " << std::endl
-        << l_omega_input() << std::endl
-        << "        l_asymm_input: " << std::endl
-        << l_asymm_input() << std::endl
-        << "        l_d2s_scaling: " << std::endl
-        << l_d2s_scaling() << std::endl
-        << "          ls_brdf_f_0: " << std::endl
-        << ls_brdf_f_0() << std::endl
-        << "            ls_brdf_f: " << std::endl
-        << ls_brdf_f() << std::endl
-        << "           ls_ubrdf_f: " << std::endl
-        << ls_ubrdf_f() << std::endl
-        << "        ls_emissivity: " << std::endl
-        << ls_emissivity() << std::endl
-        << "        intensity_toa: " << std::endl
-        << intensity_toa() << std::endl
-        << "        profilewf_toa: " << std::endl
-        << profilewf_toa() << std::endl
-        << "        surfacewf_toa: " << std::endl
-        << surfacewf_toa() << std::endl
-        << "        intensity_boa: " << std::endl
-        << intensity_boa() << std::endl
-        << "        profilewf_boa: " << std::endl
-        << profilewf_boa() << std::endl
-        << "        surfacewf_boa: " << std::endl
-        << surfacewf_boa() << std::endl
-        << "          radlevel_up: " << std::endl
-        << radlevel_up() << std::endl
-        << "          radlevel_dn: " << std::endl
-        << radlevel_dn() << std::endl
-        << "         n_geometries: " << n_geometries() << std::endl
-        << "      profjaclevel_up: " << std::endl
-        << profjaclevel_up() << std::endl
-        << "      profjaclevel_dn: " << std::endl
-        << profjaclevel_dn() << std::endl
-        << "      surfjaclevel_up: " << std::endl
-        << surfjaclevel_up() << std::endl
-        << "      surfjaclevel_dn: " << std::endl
-        << surfjaclevel_dn() << std::endl
-        << "           fluxes_toa: " << std::endl
-        << fluxes_toa() << std::endl
-        << "    profjacfluxes_toa: " << std::endl
-        << profjacfluxes_toa() << std::endl
-        << "    surfjacfluxes_toa: " << std::endl
-        << surfjacfluxes_toa() << std::endl
-        << "           fluxes_boa: " << std::endl
-        << fluxes_boa() << std::endl
-        << "    profjacfluxes_boa: " << std::endl
-        << profjacfluxes_boa() << std::endl
-        << "    surfjacfluxes_boa: " << std::endl
-        << surfjacfluxes_boa() << std::endl
-        << "    status_inputcheck: " << status_inputcheck() << std::endl
-        << "          c_nmessages: " << c_nmessages() << std::endl
-        << "           c_messages: " << std::endl;
+    output_stream << "Twostream_Lps_Master:" << '\n'
+                  << "            maxlayers: " << maxlayers() << '\n'
+                  << "             maxtotal: " << maxtotal() << '\n'
+                  << "          maxmessages: " << maxmessages() << '\n'
+                  << "             maxbeams: " << maxbeams() << '\n'
+                  << "       max_geometries: " << max_geometries() << '\n'
+                  << "     max_user_streams: " << max_user_streams() << '\n'
+                  << "     max_user_relazms: " << max_user_relazms() << '\n'
+                  << "    max_user_obsgeoms: " << max_user_obsgeoms() << '\n'
+                  << "         max_atmoswfs: " << max_atmoswfs() << '\n'
+                  << "       max_surfacewfs: " << max_surfacewfs() << '\n'
+                  << "        max_sleavewfs: " << max_sleavewfs() << '\n'
+                  << "         do_upwelling: " << do_upwelling() << '\n'
+                  << "         do_dnwelling: " << do_dnwelling() << '\n'
+                  << "    do_plane_parallel: " << do_plane_parallel() << '\n'
+                  << "       do_2s_levelout: " << do_2s_levelout() << '\n'
+                  << "        do_mvout_only: " << do_mvout_only() << '\n'
+                  << "  do_additional_mvout: " << do_additional_mvout() << '\n'
+                  << "     do_solar_sources: " << do_solar_sources() << '\n'
+                  << "  do_thermal_emission: " << do_thermal_emission() << '\n'
+                  << "  do_surface_emission: " << do_surface_emission() << '\n'
+                  << "       do_d2s_scaling: " << do_d2s_scaling() << '\n'
+                  << "      do_brdf_surface: " << do_brdf_surface() << '\n'
+                  << "     do_user_obsgeoms: " << do_user_obsgeoms() << '\n'
+                  << "   do_surface_leaving: " << do_surface_leaving() << '\n'
+                  << "      do_sl_isotropic: " << do_sl_isotropic() << '\n'
+                  << " do_pentadiag_inverse: " << do_pentadiag_inverse() << '\n'
+                  << "             bvpindex: " << bvpindex() << '\n'
+                  << "       bvpscalefactor: " << bvpscalefactor() << '\n'
+                  << "         taylor_order: " << taylor_order() << '\n'
+                  << "         taylor_small: " << taylor_small() << '\n'
+                  << "              tcutoff: " << tcutoff() << '\n'
+                  << "              nlayers: " << nlayers() << '\n'
+                  << "               ntotal: " << ntotal() << '\n'
+                  << "         stream_value: " << stream_value() << '\n'
+                  << "      n_user_obsgeoms: " << n_user_obsgeoms() << '\n'
+                  << "        user_obsgeoms: " << '\n'
+                  << user_obsgeoms() << '\n'
+                  << "       n_user_streams: " << n_user_streams() << '\n'
+                  << "          user_angles: " << '\n'
+                  << user_angles() << '\n'
+                  << "       n_user_relazms: " << n_user_relazms() << '\n'
+                  << "         user_relazms: " << '\n'
+                  << user_relazms() << '\n'
+                  << "          flux_factor: " << flux_factor() << '\n'
+                  << "               nbeams: " << nbeams() << '\n'
+                  << "            beam_szas: " << '\n'
+                  << beam_szas() << '\n'
+                  << "         earth_radius: " << earth_radius() << '\n'
+                  << "          height_grid: " << '\n'
+                  << height_grid() << '\n'
+                  << "         deltau_input: " << '\n'
+                  << deltau_input() << '\n'
+                  << "          omega_input: " << '\n'
+                  << omega_input() << '\n'
+                  << "          asymm_input: " << '\n'
+                  << asymm_input() << '\n'
+                  << "          d2s_scaling: " << '\n'
+                  << d2s_scaling() << '\n'
+                  << "     thermal_bb_input: " << '\n'
+                  << thermal_bb_input() << '\n'
+                  << "    lambertian_albedo: " << lambertian_albedo() << '\n'
+                  << "             brdf_f_0: " << '\n'
+                  << brdf_f_0() << '\n'
+                  << "               brdf_f: " << '\n'
+                  << brdf_f() << '\n'
+                  << "              ubrdf_f: " << '\n'
+                  << ubrdf_f() << '\n'
+                  << "           emissivity: " << emissivity() << '\n'
+                  << "               surfbb: " << surfbb() << '\n'
+                  << "     slterm_isotropic: " << '\n'
+                  << slterm_isotropic() << '\n'
+                  << "           slterm_f_0: " << '\n'
+                  << slterm_f_0() << '\n'
+                  << "       do_profile_wfs: " << do_profile_wfs() << '\n'
+                  << "       do_surface_wfs: " << do_surface_wfs() << '\n'
+                  << "        do_sleave_wfs: " << do_sleave_wfs() << '\n'
+                  << "      layer_vary_flag: " << '\n'
+                  << layer_vary_flag() << '\n'
+                  << "    layer_vary_number: " << '\n'
+                  << layer_vary_number() << '\n'
+                  << "        n_surface_wfs: " << n_surface_wfs() << '\n'
+                  << "         n_sleave_wfs: " << n_sleave_wfs() << '\n'
+                  << "lssl_slterm_isotropic: " << '\n'
+                  << lssl_slterm_isotropic() << '\n'
+                  << "      lssl_slterm_f_0: " << '\n'
+                  << lssl_slterm_f_0() << '\n'
+                  << "       l_deltau_input: " << '\n'
+                  << l_deltau_input() << '\n'
+                  << "        l_omega_input: " << '\n'
+                  << l_omega_input() << '\n'
+                  << "        l_asymm_input: " << '\n'
+                  << l_asymm_input() << '\n'
+                  << "        l_d2s_scaling: " << '\n'
+                  << l_d2s_scaling() << '\n'
+                  << "          ls_brdf_f_0: " << '\n'
+                  << ls_brdf_f_0() << '\n'
+                  << "            ls_brdf_f: " << '\n'
+                  << ls_brdf_f() << '\n'
+                  << "           ls_ubrdf_f: " << '\n'
+                  << ls_ubrdf_f() << '\n'
+                  << "        ls_emissivity: " << '\n'
+                  << ls_emissivity() << '\n'
+                  << "        intensity_toa: " << '\n'
+                  << intensity_toa() << '\n'
+                  << "        profilewf_toa: " << '\n'
+                  << profilewf_toa() << '\n'
+                  << "        surfacewf_toa: " << '\n'
+                  << surfacewf_toa() << '\n'
+                  << "        intensity_boa: " << '\n'
+                  << intensity_boa() << '\n'
+                  << "        profilewf_boa: " << '\n'
+                  << profilewf_boa() << '\n'
+                  << "        surfacewf_boa: " << '\n'
+                  << surfacewf_boa() << '\n'
+                  << "          radlevel_up: " << '\n'
+                  << radlevel_up() << '\n'
+                  << "          radlevel_dn: " << '\n'
+                  << radlevel_dn() << '\n'
+                  << "         n_geometries: " << n_geometries() << '\n'
+                  << "      profjaclevel_up: " << '\n'
+                  << profjaclevel_up() << '\n'
+                  << "      profjaclevel_dn: " << '\n'
+                  << profjaclevel_dn() << '\n'
+                  << "      surfjaclevel_up: " << '\n'
+                  << surfjaclevel_up() << '\n'
+                  << "      surfjaclevel_dn: " << '\n'
+                  << surfjaclevel_dn() << '\n'
+                  << "           fluxes_toa: " << '\n'
+                  << fluxes_toa() << '\n'
+                  << "    profjacfluxes_toa: " << '\n'
+                  << profjacfluxes_toa() << '\n'
+                  << "    surfjacfluxes_toa: " << '\n'
+                  << surfjacfluxes_toa() << '\n'
+                  << "           fluxes_boa: " << '\n'
+                  << fluxes_boa() << '\n'
+                  << "    profjacfluxes_boa: " << '\n'
+                  << profjacfluxes_boa() << '\n'
+                  << "    surfjacfluxes_boa: " << '\n'
+                  << surfjacfluxes_boa() << '\n'
+                  << "    status_inputcheck: " << status_inputcheck() << '\n'
+                  << "          c_nmessages: " << c_nmessages() << '\n'
+                  << "           c_messages: " << '\n';
     std::vector<std::string> c_messages_lcl = c_messages();
     for(unsigned int idx = 0; idx < c_messages_lcl.size(); idx++)
-      if(c_messages_lcl[idx].length() > 0)
+      if(!c_messages_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << c_messages_lcl[idx] << "\""
-                      << std::endl;
-    output_stream << "            c_actions: " << std::endl;
+                      << '\n';
+    output_stream << "            c_actions: " << '\n';
     std::vector<std::string> c_actions_lcl = c_actions();
     for(unsigned int idx = 0; idx < c_actions_lcl.size(); idx++)
-      if(c_actions_lcl[idx].length() > 0)
+      if(!c_actions_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << c_actions_lcl[idx] << "\""
-                      << std::endl;
-    output_stream << "     status_execution: " << status_execution()
-                  << std::endl
+                      << '\n';
+    output_stream << "     status_execution: " << status_execution() << '\n'
                   << "            e_message: " << "\"" << e_message() << "\""
-                  << std::endl
+                  << '\n'
                   << "            e_trace_1: " << "\"" << e_trace_1() << "\""
-                  << std::endl
+                  << '\n'
                   << "            e_trace_2: " << "\"" << e_trace_2() << "\""
-                  << std::endl;
+                  << '\n';
   }
 
 private:
-  int maxlayers_;
-  int maxtotal_;
-  int maxmessages_;
-  int maxbeams_;
-  int max_geometries_;
-  int max_user_streams_;
-  int max_user_relazms_;
-  int max_user_obsgeoms_;
-  int max_atmoswfs_;
-  int max_surfacewfs_;
-  int max_sleavewfs_;
-  bool do_upwelling_;
-  bool do_dnwelling_;
-  bool do_plane_parallel_;
-  bool do_2s_levelout_;
-  bool do_mvout_only_;
-  bool do_additional_mvout_;
-  bool do_solar_sources_;
-  bool do_thermal_emission_;
-  bool do_surface_emission_;
-  bool do_d2s_scaling_;
-  bool do_brdf_surface_;
-  bool do_user_obsgeoms_;
-  bool do_surface_leaving_;
-  bool do_sl_isotropic_;
-  bool do_pentadiag_inverse_;
-  int bvpindex_;
-  double bvpscalefactor_;
-  int taylor_order_;
-  double taylor_small_;
-  double tcutoff_;
-  int nlayers_;
-  int ntotal_;
-  double stream_value_;
-  int n_user_obsgeoms_;
+  int maxlayers_ = 0;
+  int maxtotal_ = 0;
+  int maxmessages_ = 0;
+  int maxbeams_ = 0;
+  int max_geometries_ = 0;
+  int max_user_streams_ = 0;
+  int max_user_relazms_ = 0;
+  int max_user_obsgeoms_ = 0;
+  int max_atmoswfs_ = 0;
+  int max_surfacewfs_ = 0;
+  int max_sleavewfs_ = 0;
+  bool do_upwelling_ = false;
+  bool do_dnwelling_ = false;
+  bool do_plane_parallel_ = false;
+  bool do_2s_levelout_ = false;
+  bool do_mvout_only_ = false;
+  bool do_additional_mvout_ = false;
+  bool do_solar_sources_ = false;
+  bool do_thermal_emission_ = false;
+  bool do_surface_emission_ = false;
+  bool do_d2s_scaling_ = false;
+  bool do_brdf_surface_ = false;
+  bool do_user_obsgeoms_ = false;
+  bool do_surface_leaving_ = false;
+  bool do_sl_isotropic_ = false;
+  bool do_pentadiag_inverse_ = false;
+  int bvpindex_ = 0;
+  double bvpscalefactor_ = 0.0;
+  int taylor_order_ = 0;
+  double taylor_small_ = 0.0;
+  double tcutoff_ = 0.0;
+  int nlayers_ = 0;
+  int ntotal_ = 0;
+  double stream_value_ = 0.0;
+  int n_user_obsgeoms_ = 0;
   blitz::Array<double, 2> user_obsgeoms_;
-  int n_user_streams_;
+  int n_user_streams_ = 0;
   blitz::Array<double, 1> user_angles_;
-  int n_user_relazms_;
+  int n_user_relazms_ = 0;
   blitz::Array<double, 1> user_relazms_;
-  double flux_factor_;
-  int nbeams_;
+  double flux_factor_ = 0.0;
+  int nbeams_ = 0;
   blitz::Array<double, 1> beam_szas_;
-  double earth_radius_;
+  double earth_radius_ = 0.0;
   blitz::Array<double, 1> height_grid_;
   blitz::Array<double, 1> deltau_input_;
   blitz::Array<double, 1> omega_input_;
   blitz::Array<double, 1> asymm_input_;
   blitz::Array<double, 1> d2s_scaling_;
   blitz::Array<double, 1> thermal_bb_input_;
-  double lambertian_albedo_;
+  double lambertian_albedo_ = 0.0;
   blitz::Array<double, 2> brdf_f_0_;
   blitz::Array<double, 1> brdf_f_;
   blitz::Array<double, 2> ubrdf_f_;
-  double emissivity_;
-  double surfbb_;
+  double emissivity_ = 0.0;
+  double surfbb_ = 0.0;
   blitz::Array<double, 1> slterm_isotropic_;
   blitz::Array<double, 2> slterm_f_0_;
-  bool do_profile_wfs_;
-  bool do_surface_wfs_;
-  bool do_sleave_wfs_;
+  bool do_profile_wfs_ = false;
+  bool do_surface_wfs_ = false;
+  bool do_sleave_wfs_ = false;
   blitz::Array<bool, 1> layer_vary_flag_;
   blitz::Array<int, 1> layer_vary_number_;
-  int n_surface_wfs_;
-  int n_sleave_wfs_;
+  int n_surface_wfs_ = 0;
+  int n_sleave_wfs_ = 0;
   blitz::Array<double, 2> lssl_slterm_isotropic_;
   blitz::Array<double, 3> lssl_slterm_f_0_;
   blitz::Array<double, 2> l_deltau_input_;
@@ -1815,7 +1799,7 @@ private:
   blitz::Array<double, 2> surfacewf_boa_;
   blitz::Array<double, 2> radlevel_up_;
   blitz::Array<double, 2> radlevel_dn_;
-  int n_geometries_;
+  int n_geometries_ = 0;
   blitz::Array<double, 4> profjaclevel_up_;
   blitz::Array<double, 4> profjaclevel_dn_;
   blitz::Array<double, 3> surfjaclevel_up_;
@@ -1826,17 +1810,17 @@ private:
   blitz::Array<double, 2> fluxes_boa_;
   blitz::Array<double, 4> profjacfluxes_boa_;
   blitz::Array<double, 3> surfjacfluxes_boa_;
-  int status_inputcheck_;
-  int c_nmessages_;
+  int status_inputcheck_ = 0;
+  int c_nmessages_ = 0;
   blitz::Array<char, 2> c_messages_;
   blitz::Array<char, 2> c_actions_;
-  int status_execution_;
+  int status_execution_ = 0;
   blitz::Array<char, 1> e_message_;
   blitz::Array<char, 1> e_trace_1_;
   blitz::Array<char, 1> e_trace_2_;
 
   // Serialization support
-  Twostream_Lps_Master() {}
+  Twostream_Lps_Master() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

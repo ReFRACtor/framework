@@ -8,6 +8,7 @@
 #include <boost/shared_ptr.hpp>
 
 #include "fp_exception.h"
+#include "fortran_string.h"
 {{ includes(addl_includes) }}
 
 /* Written by {{ generated_by }}: do not edit */
@@ -48,7 +49,7 @@ public:
   }
 
 private:
-  struct {{ pars_wrapper.f_type_name }} transfer_struct_c;
+  struct {{ pars_wrapper.f_type_name }} transfer_struct_c {};
 };
 {% endif %}
 
@@ -88,14 +89,17 @@ public:
   }
 
   // Linked to other data structure
-  {{ type.class_name }}(void* allocated_f_type_c) : {{ base_class_name }}(allocated_f_type_c) {
+  explicit {{ type.class_name }}(void* allocated_f_type_c) : {{ base_class_name }}(allocated_f_type_c) {
     {{ type.f_type_name }}_c_init_only(&transfer_struct_c, &fortran_type_c);
     link_blitz_arrays();
     link_nested_types();
   }
 
+  {{ type.class_name }}(const {{ type.class_name }}&) = delete;
+  {{ type.class_name }}& operator=(const {{ type.class_name }}&) = delete;
+
   // Deallocate
-  ~{{ type.class_name }}() {
+  ~{{ type.class_name }}() override {
     if (owns_pointer)
       {{ type.f_type_name }}_c_destroy(&fortran_type_c);
   }
@@ -123,7 +127,7 @@ public:
 
   void check_byte_sizes() {
     {% for var in type.variables if not var.is_f_type("Character") and not var.is_f_type("Type") -%}
-    BYTE_SIZE_ERROR_CHECK("{{ var.c_store_var_name }}",sizeof(*transfer_struct_c.{{ var.c_store_var_name }}),transfer_struct_c.{{ var.c_store_var_name }}_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("{{ var.c_store_var_name }}",sizeof(*transfer_struct_c.{{ var.c_store_var_name }}),transfer_struct_c.{{ var.name }}_f_byte_size);
     {% endfor %}
   }
   {{- type.addl_c_public_methods|indent(2) }}
@@ -132,7 +136,7 @@ private:
   void link_blitz_arrays() {
     {% for var in type.variables if not var.is_f_type("Character") and var.is_array() -%}
     {{ var.c_store_var_name }}.reference({{ var.blitz_type(use_bool=False) }}(transfer_struct_c.{{ var.c_store_var_name }},
-      blitz::shape({%- for dim_idx in range(var.get_array_spec()|count) %}{% if not loop.first %}{{ " "*19 }}{% endif %}transfer_struct_c.{{ var.c_store_var_name }}_f_shapes[{{dim_idx}}]{% if not loop.last %}{{ ",\n" }}{% endif %}{% endfor %}),
+      blitz::shape({%- for dim_idx in range(var.get_array_spec()|count) %}{% if not loop.first %}{{ " "*19 }}{% endif %}transfer_struct_c.{{ var.name }}_f_shapes[{{dim_idx}}]{% if not loop.last %}{{ ",\n" }}{% endif %}{% endfor %}),
       blitz::neverDeleteData, blitz::ColumnMajorArray<{{ var.get_array_spec()|count }}>()));
     {% endfor %}
   }
@@ -143,7 +147,7 @@ private:
     {% endfor %}
   }
 
-  struct {{ type.f_type_name }} transfer_struct_c;
+  struct {{ type.f_type_name }} transfer_struct_c {};
 
   {% for var in type.variables if not var.is_f_type("Character") and var.is_array() or var.is_f_type("Type") -%}
   {{ var.c_store_var_decls(blitz_array=True, use_bool=False)|c_decl_lines }}

@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "twostream_driver.h"
 #include "unit_test_support.h"
 #include "ground.h"
@@ -144,8 +146,8 @@ void test_twostream(boost::shared_ptr<TwostreamRtDriver>& twostream_driver,
       jac_surf_temp_ts, jac_atm_temp_ts, bb_surface, bb_atm);
 
   if(debug_output) {
-    std::cerr << "refl_lid = " << refl_lid << std::endl
-              << "refl_ts  = " << refl_ts << std::endl;
+    std::cerr << "refl_lid = " << refl_lid << '\n'
+              << "refl_ts  = " << refl_ts << '\n';
   }
 
   BOOST_CHECK_MATRIX_CLOSE_TOL(refl_lid, refl_ts, 7e-5);
@@ -175,6 +177,8 @@ void test_twostream(boost::shared_ptr<TwostreamRtDriver>& twostream_driver,
       case 2:
         taua_pert(l_idx) += pert_atm(p_idx);
         break;
+      default:
+        BOOST_FAIL("More perturbations than cases");
       }
 
       od_pert = taur_pert + taug_pert + taua_pert;
@@ -210,7 +214,7 @@ void test_twostream(boost::shared_ptr<TwostreamRtDriver>& twostream_driver,
               << "jac_atm_lid = " << jac_atm_lid(rjac, rlay, 0).transpose(1, 0)
               << "jac_atm_fd = " << jac_atm_fd(rjac, rlay).transpose(1, 0)
               << "jac_atm_ts = " << jac_atm_ts(rjac, rlay, 0).transpose(1, 0)
-              << std::endl;
+              << '\n';
   }
 
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_atm_lid(rjac, rlay, 0),
@@ -241,10 +245,9 @@ void test_twostream(boost::shared_ptr<TwostreamRtDriver>& twostream_driver,
     }
 
     if(debug_output) {
-      std::cerr << "jac_surf_param_lid = " << jac_surf_param_lid(rsurf)
-                << std::endl
-                << "jac_surf_param_fd = " << jac_surf_param_fd << std::endl
-                << "jac_surf_param_ts = " << jac_surf_param_ts << std::endl;
+      std::cerr << "jac_surf_param_lid = " << jac_surf_param_lid(rsurf) << '\n'
+                << "jac_surf_param_fd = " << jac_surf_param_fd << '\n'
+                << "jac_surf_param_ts = " << jac_surf_param_ts << '\n';
     }
 
     BOOST_CHECK_MATRIX_CLOSE_TOL(jac_surf_param_lid(rsurf, 0),
@@ -286,8 +289,8 @@ void test_twostream_lambertian(
   taua = 0;
 
   if(debug_output)
-    std::cerr << "Surface only" << std::endl
-              << "----------------------------" << std::endl;
+    std::cerr << "Surface only" << '\n'
+              << "----------------------------" << '\n';
   pert_atm = 1e-4, 1e-4, 0;
   pert_surf = 1e-8;
   test_twostream(twostream_driver, surface_params, taug, taur, taua, pert_atm,
@@ -309,8 +312,8 @@ void test_twostream_lambertian(
   taua = 0;
 
   if(debug_output)
-    std::cerr << "Rayleigh only" << std::endl
-              << "----------------------------" << std::endl;
+    std::cerr << "Rayleigh only" << '\n'
+              << "----------------------------" << '\n';
   pert_atm = 1e-4, -1e-4, 0;
   pert_surf = 1e-8;
   test_twostream(twostream_driver, surface_params, taug, taur, taua, pert_atm,
@@ -329,8 +332,8 @@ void test_twostream_lambertian(
   taua = 0;
 
   if(debug_output)
-    std::cerr << "Gas + Surface" << std::endl
-              << "----------------------------" << std::endl;
+    std::cerr << "Gas + Surface" << '\n'
+              << "----------------------------" << '\n';
   pert_atm = 1e-4, 1e-4, 0;
   pert_surf = 1e-8;
   test_twostream(twostream_driver, surface_params, taug, taur, taua, pert_atm,
@@ -349,8 +352,8 @@ void test_twostream_lambertian(
   taua = 1.0e-2 / nlayer;
 
   if(debug_output)
-    std::cerr << "Gas + Surface + Aerosol" << std::endl
-              << "----------------------------" << std::endl;
+    std::cerr << "Gas + Surface + Aerosol" << '\n'
+              << "----------------------------" << '\n';
   pert_atm = 1e-4, 1e-4, 1e-4;
   pert_surf = 1e-8;
   test_twostream(twostream_driver, surface_params, taug, taur, taua, pert_atm,
@@ -495,8 +498,7 @@ BOOST_AUTO_TEST_CASE(coxmunk)
   taua = 0.0;
 
   if(debug_output)
-    std::cerr << "Coxmunk" << std::endl
-              << "----------------------------" << std::endl;
+    std::cerr << "Coxmunk" << '\n' << "----------------------------" << '\n';
   boost::shared_ptr<TwostreamRtDriver> twostream_driver =
       boost::make_shared<TwostreamRtDriver>(nlayer, surface_type, false,
                                             do_solar, do_thermal);
@@ -546,8 +548,7 @@ BOOST_AUTO_TEST_CASE(coxmunk_serialization)
   taua = 0.0;
 
   if(debug_output)
-    std::cerr << "Coxmunk" << std::endl
-              << "----------------------------" << std::endl;
+    std::cerr << "Coxmunk" << '\n' << "----------------------------" << '\n';
   boost::shared_ptr<TwostreamRtDriver> twostream_driver =
       boost::make_shared<TwostreamRtDriver>(nlayer, surface_type, false,
                                             do_solar, do_thermal);
@@ -612,6 +613,7 @@ BOOST_AUTO_TEST_CASE(brdf)
                  pert_surf, do_solar, do_thermal, debug_output);
 }
 
+namespace {
 // Ross-thick / Li-sparse surfaces (ROSSLI) and the scaled RTLS surface (ROSSLI_SCALED) in 2stream.
 //
 // 2stream has its own set of kernels, and these are compared with those of one-stream
@@ -625,7 +627,7 @@ BOOST_AUTO_TEST_CASE(brdf)
 // linearization, as LIDORT has had since 2012) and the scaled kernels are there. The 2stream
 // of the conda package lidort-twostream does not have them, and gives an unscaled
 // Lambertian surface for ROSSLI_SCALED.
-static void check_twostream_ross_li(int surface_type)
+void check_twostream_ross_li(int surface_type)
 {
   Array<double, 1> heights(3);
   heights = 100.0, 50.0, 0.0;
@@ -669,6 +671,7 @@ static void check_twostream_ross_li(int surface_type)
       }
     }
   }
+}
 }
 
 BOOST_AUTO_TEST_CASE(ross_li)
@@ -884,8 +887,8 @@ namespace {
 int twostream_multi_view_max()
 {
   Lidort_Pars p = Lidort_Pars::instance();
-  return std::min(std::min(p.maxbeams(), p.max_user_streams()),
-                  std::min(p.max_user_relazms(), p.max_user_obsgeoms()));
+  return std::min({p.maxbeams(), p.max_user_streams(), p.max_user_relazms(),
+                   p.max_user_obsgeoms()});
 }
 
 // Compare one multi-view call with one call per geometry
@@ -1045,11 +1048,13 @@ BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
   BOOST_CHECK(all(r1 == r2));
 }
 
+namespace {
 // 2stream is a solar-only code here; thermal emission is rejected
 // True if the exception message contains the text, so a test cannot pass on some other exception
-static bool message_has(const std::exception& e, const char* text)
+bool message_has(const std::exception& e, const char* text)
 {
-  return std::string(e.what()).find(text) != std::string::npos;
+  return std::string(e.what()).contains(text);
+}
 }
 
 BOOST_AUTO_TEST_CASE(thermal_not_allowed)
@@ -1127,8 +1132,8 @@ BOOST_AUTO_TEST_CASE(multi_view_argument_checks)
       "Need at least one solar and one viewing geometry");
   // More triplets than the surface part was built for
   boost::shared_ptr<Twostream_Ls_Brdf_Supplement> bi = b.brdf_interface();
-  int maxn = std::min(std::min(bi->maxbeams(), bi->max_user_streams()),
-                      bi->max_user_obsgeoms());
+  int maxn = std::min(
+      {bi->maxbeams(), bi->max_user_streams(), bi->max_user_obsgeoms()});
   int n = maxn + 1;
   Array<double, 1> zen_n(n), azm_n(n);
   zen_n = 10.0;

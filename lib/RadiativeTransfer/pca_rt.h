@@ -58,9 +58,9 @@ public:
         int Number_moments, bool do_solar_sources = true,
         bool do_thermal_emission = false, bool do_3M_correction = false,
         const boost::shared_ptr<RadiativeTransferSingleWn>& First_order_rt =
-            NULL);
+            nullptr);
 
-  virtual ~PCARt() = default;
+  ~PCARt() override = default;
 
   void notify_update(const RtAtmosphere& atm) override;
 
@@ -152,19 +152,19 @@ private:
 
   std::string primary_absorber;
 
-  PCABinning::Method bin_method;
-  int num_bins;
-  int num_eofs;
+  PCABinning::Method bin_method{};
+  int num_bins = 0;
+  int num_eofs = 0;
 
   // Sizes needed for allocating arrays
-  int num_gas;
-  int num_aerosol;
-  int num_layer;
-  int num_packed_var;
+  int num_gas = 0;
+  int num_aerosol = 0;
+  int num_layer = 0;
+  int num_packed_var = 0;
 
   // Whether to use the non-standard 3M correction that also involves using FO in the correction factor.
   // Typically this should always be disabled
-  bool do_3m_correction;
+  bool do_3m_correction = false;
 
   // This more specific interface is needed vs the abstract Aerosol interface
   boost::shared_ptr<AerosolOptical> aerosol_optical;
@@ -179,7 +179,7 @@ private:
   mutable std::vector<boost::shared_ptr<OpticalProperties>> pca_opt;
   mutable boost::shared_ptr<PCABinning> pca_bin;
   mutable std::vector<boost::shared_ptr<PCAEigenSolver>> pca_solvers;
-  PCARt() {}
+  PCARt() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

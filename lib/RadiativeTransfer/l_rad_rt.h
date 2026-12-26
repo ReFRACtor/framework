@@ -36,7 +36,7 @@ public:
              double Spectrum_spacing = 0.01,
              const LRadDriver::PsMode ps_mode = LRadDriver::DETECT,
              bool Use_tms_correction = true);
-  virtual ~LRadRtBase() {}
+  ~LRadRtBase() override = default;
   virtual int number_stokes() const { return driver->number_stokes(); }
   virtual int number_stream() const { return driver->number_stream(); }
 
@@ -62,10 +62,10 @@ public:
 
   blitz::Array<double, 1> stokes_corr(
       double Wn, int Spec_index, bool have_rt,
-      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
   ArrayAd<double, 1> stokes_and_jacobian_corr(
       double Wn, int Spec_index, bool have_rt,
-      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
   const boost::shared_ptr<LRadDriver>& l_rad_driver() const { return driver; };
   virtual void print(std::ostream& Os, bool Short_form = false) const;
@@ -90,19 +90,19 @@ protected:
   // Helper methods for stokes calculation methods
   ArrayAd<double, 2> get_z_matrix(
       const double Wn, int Spec_index,
-      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
   void apply_jacobians(
       double Wn, int Spec_index, ArrayAd<double, 1>& stokes,
       const blitz::Array<double, 3>& jac_atm,
       const blitz::Array<double, 2>& jac_surf,
-      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
   boost::shared_ptr<RtAtmosphere> atm_;
   boost::shared_ptr<Ground> ground_;
 
   // Control how to use the l_rad_driver
-  bool use_first_order_scatt_calc;
-  bool do_second_order;
+  bool use_first_order_scatt_calc = false;
+  bool do_second_order = false;
 
   // Scene geometry
   blitz::Array<double, 1> sza, zen, azm;
@@ -156,11 +156,11 @@ public:
   blitz::Array<double, 1>
   stokes_single_wn(double Wn, int Spec_index,
                    const boost::shared_ptr<OpticalProperties>& Opt_prop =
-                       NULL) const override;
+                       nullptr) const override;
   ArrayAd<double, 1> stokes_and_jacobian_single_wn(
       double Wn, int Spec_index,
       const boost::shared_ptr<OpticalProperties>& Opt_prop =
-          NULL) const override;
+          nullptr) const override;
   const boost::shared_ptr<RadiativeTransferSingleWn>& radiative_transfer() const
   {
     return rt;
@@ -177,7 +177,7 @@ public:
 private:
   // Underlying RT that we are applying correction for.
   boost::shared_ptr<RadiativeTransferSingleWn> rt;
-  LRadRt() {}
+  LRadRt() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -223,7 +223,7 @@ public:
 private:
   // Underlying RT that we are applying correction for.
   boost::shared_ptr<RadiativeTransferFixedStokesCoefficient> rt;
-  LRadRtFixedStokesCoefficient() {}
+  LRadRtFixedStokesCoefficient() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

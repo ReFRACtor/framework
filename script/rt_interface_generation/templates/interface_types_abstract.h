@@ -15,11 +15,11 @@
 #define FORTRAN_TRUE_INT 1
 
 #define BYTE_SIZE_ERROR_CHECK(var_name, c_size, f_size) \
-  if(c_size != f_size) { \
+  if((c_size) != (f_size)) { \
     std::stringstream err_msg; \
-    err_msg << "Size of C variable: " << c_size \
-            << " for " << var_name \
-            << " does not match size of Fortran variable: " << f_size; \
+    err_msg << "Size of C variable: " << (c_size) \
+            << " for " << (var_name) \
+            << " does not match size of Fortran variable: " << (f_size); \
     throw Exception(err_msg.str()); \
   }
 
@@ -27,9 +27,9 @@ namespace FullPhysics {
 
 class {{ type_base_class_name }} : public Printable<{{ type_base_class_name }}> {
 public:
-  {{ type_base_class_name }}() : fortran_type_c(0), owns_pointer(true) {}
-  {{ type_base_class_name }}(void* allocated_f_type_c) : fortran_type_c(allocated_f_type_c), owns_pointer(false) {}
-  virtual ~{{ type_base_class_name }}() = default;
+  {{ type_base_class_name }}() : fortran_type_c(nullptr), owns_pointer(true) {}
+  explicit {{ type_base_class_name }}(void* allocated_f_type_c) : fortran_type_c(allocated_f_type_c), owns_pointer(false) {}
+  ~{{ type_base_class_name }}() override = default;
   // A copy would free the Fortran type a second time
   {{ type_base_class_name }}(const {{ type_base_class_name }}&) = delete;
   {{ type_base_class_name }}& operator=(const {{ type_base_class_name }}&) = delete;
@@ -60,11 +60,11 @@ public:
 class {{ type.abstract_name }} : public {{ type_base_class_name }} {
 public:
 
-  {{ type.abstract_name }}() : {{ type_base_class_name }}() { }
+  {{ type.abstract_name }}() = default;
 
-  {{ type.abstract_name }}(void* allocated_f_type_c) : {{ type_base_class_name }}(allocated_f_type_c) { ; }
+  explicit {{ type.abstract_name }}(void* allocated_f_type_c) : {{ type_base_class_name }}(allocated_f_type_c) { ; }
 
-  virtual ~{{ type.abstract_name }}() = default;
+  ~{{ type.abstract_name }}() override = default;
 
   {% for var in type.abstract_variables -%}
   {% if var.is_f_type("Type") -%}

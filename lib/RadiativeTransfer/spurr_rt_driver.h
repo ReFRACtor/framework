@@ -27,7 +27,7 @@ namespace FullPhysics {
 class SpurrRtDriver : public Printable<SpurrRtDriver> {
 
 public:
-  SpurrRtDriver(bool do_solar = true, bool do_thermal = false)
+  explicit SpurrRtDriver(bool do_solar = true, bool do_thermal = false)
     : do_solar_sources(do_solar), do_thermal_emission(do_thermal)
   {
   }

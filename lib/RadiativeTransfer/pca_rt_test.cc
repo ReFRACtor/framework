@@ -77,13 +77,13 @@ void test_pca_rt(const boost::shared_ptr<AtmosphereStandard>& atm,
   if(debug_output) {
     std::ofstream outfile_lid("pca_rt_test-lid_refl.out");
     outfile_lid << std::scientific << std::setprecision(20) << "# lidort refl"
-                << std::endl
-                << lidort_stokes_and_jac.value()(r_all, 0) << std::endl;
+                << '\n'
+                << lidort_stokes_and_jac.value()(r_all, 0) << '\n';
     outfile_lid.close();
     std::ofstream outfile_pca("pca_rt_test-pca_refl.out");
     outfile_pca << std::scientific << std::setprecision(20) << "# pca refl"
-                << std::endl
-                << pca_stokes_and_jac.value()(r_all, 0) << std::endl;
+                << '\n'
+                << pca_stokes_and_jac.value()(r_all, 0) << '\n';
     outfile_pca.close();
   }
 
@@ -98,13 +98,13 @@ void test_pca_rt(const boost::shared_ptr<AtmosphereStandard>& atm,
   if(debug_output) {
     std::ofstream outfile_lid("pca_rt_test-lid_jac.out");
     outfile_lid << std::scientific << std::setprecision(20) << "# lidort jac"
-                << std::endl
-                << lid_jac << std::endl;
+                << '\n'
+                << lid_jac << '\n';
     outfile_lid.close();
     std::ofstream outfile_pca("pca_rt_test-pca_jac.out");
     outfile_pca << std::scientific << std::setprecision(20) << "# pca jac"
-                << std::endl
-                << pca_jac << std::endl;
+                << '\n'
+                << pca_jac << '\n';
     outfile_pca.close();
   }
 
@@ -116,14 +116,14 @@ void test_pca_rt(const boost::shared_ptr<AtmosphereStandard>& atm,
     double rms = sqrt(mean(jac_sqr_diff(r_all, jac_idx)));
     BOOST_CHECK(rms < 0.2);
     if(debug_output) {
-      std::cerr << "rms = " << rms << std::endl;
+      std::cerr << "rms = " << rms << '\n';
     }
     rms_avg += rms;
   }
   rms_avg /= jac_sqr_diff.cols();
 
   if(debug_output) {
-    std::cerr << "rms average = " << rms_avg << std::endl;
+    std::cerr << "rms average = " << rms_avg << '\n';
   }
 
   BOOST_CHECK(rms_avg < 3e-3);
@@ -146,7 +146,7 @@ BOOST_AUTO_TEST_CASE(no_aerosol)
 
   boost::shared_ptr<AtmosphereStandard> atm_no_aerosol(new AtmosphereStandard(
       c->absorber_ptr(), c->pressure_ptr(), c->temperature_ptr(),
-      c->rayleigh_ptr(), NULL, c->relative_humidity_ptr(), c->ground(),
+      c->rayleigh_ptr(), nullptr, c->relative_humidity_ptr(), c->ground(),
       c->altitude_ptr(), c->constant_ptr()));
 
   test_pca_rt(atm_no_aerosol, highres_grid(0));
@@ -235,8 +235,7 @@ BOOST_AUTO_TEST_CASE(full_calculation_exact_wavenumber)
   blitz::Array<double, 1> x(statev->state().copy());
   int islope = -1;
   for(int i = 0; i < x.rows() && islope < 0; ++i)
-    if(statev->state_vector_name()(i).find("Albedo Parm 2") !=
-       std::string::npos)
+    if(statev->state_vector_name()(i).contains("Albedo Parm 2"))
       islope = i;
   BOOST_REQUIRE(islope >= 0);
   x(islope) = 0.01;

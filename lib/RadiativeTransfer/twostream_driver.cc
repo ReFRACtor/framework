@@ -1,4 +1,6 @@
 #include "twostream_driver.h"
+
+#include <algorithm>
 #include "fp_serialize_support.h"
 #include "old_constant.h"
 #include "wgs84_constant.h"
@@ -130,11 +132,13 @@ void TwostreamBrdfDriver::setup_geometry(double sza,
 /// observation geometries.
 //-----------------------------------------------------------------------
 
-static int twostream_max_triplets(int max_beams, int max_user_streams,
-                                  int max_user_relazms, int max_obsgeoms)
+namespace {
+int twostream_max_triplets(int max_beams, int max_user_streams,
+                           int max_user_relazms, int max_obsgeoms)
 {
-  return std::min(std::min(max_beams, max_user_streams),
-                  std::min(max_user_relazms, max_obsgeoms));
+  return std::min(
+      {max_beams, max_user_streams, max_user_relazms, max_obsgeoms});
+}
 }
 
 //-----------------------------------------------------------------------
@@ -654,23 +658,23 @@ void TwostreamRtDriver::calculate_rt() const
   //  Exception handling
   if(twostream_interface_->status_inputcheck() == 1) {
     stringstream err_msg;
-    err_msg << "TwostreamInterace input check failed:" << std::endl;
+    err_msg << "TwostreamInterace input check failed:" << '\n';
     for(int k = 0; k < twostream_interface_->c_nmessages(); k++) {
       err_msg << " - Message # " << k << ": "
               << twostream_interface_->c_messages()[static_cast<std::size_t>(k)]
-              << std::endl
+              << '\n'
               << " - Action  # " << k << ": "
               << twostream_interface_->c_actions()[static_cast<std::size_t>(k)]
-              << std::endl;
+              << '\n';
     }
     throw Exception(err_msg.str());
   }
   if(twostream_interface_->status_execution() == 1) {
     stringstream err_msg;
-    err_msg << "TwostreamInterace execution failed:" << std::endl
-            << twostream_interface_->e_message() << std::endl
-            << twostream_interface_->e_trace_1() << std::endl
-            << twostream_interface_->e_trace_2() << std::endl;
+    err_msg << "TwostreamInterace execution failed:" << '\n'
+            << twostream_interface_->e_message() << '\n'
+            << twostream_interface_->e_trace_1() << '\n'
+            << twostream_interface_->e_trace_2() << '\n';
     throw Exception(err_msg.str());
   }
 }

@@ -50,7 +50,7 @@ public:
 
   void print(std::ostream& Os, bool Short_form = false) const override;
 private:
-  LidortRt() {}
+  LidortRt() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

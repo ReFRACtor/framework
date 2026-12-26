@@ -7,6 +7,7 @@
 #include <blitz/array.h>
 
 #include "fp_exception.h"
+#include "fortran_string.h"
 {{ includes(addl_includes) }}
 
 /* Written by {{ generated_by }}: do not edit */
@@ -43,7 +44,7 @@ public:
     {% endfor %}
   }
 
-  virtual ~{{ master.class_name }}() = default;
+  ~{{ master.class_name }}() override = default;
 
   {% for attr in master.attributes -%}
   {% if not attr.accessor_return_const and not attr.accessor_method_const -%}
@@ -90,10 +91,10 @@ public:
   }
 
 private:
-  {{ def.attribute_decls|c_decl_lines|indent(2) }}
+  {{ def.attribute_decls|c_member_lines|indent(2) }}
 
   // Serialization support
-  {% if def.n_constructor_args > 0 %}{{ master.class_name }}() {}{% endif %}
+  {% if def.n_constructor_args > 0 %}{{ master.class_name }}() = default;{% endif %}
   friend class boost::serialization::access;
   template<class Archive> void serialize(Archive & ar, const unsigned int version);
   template<class Archive> void save(Archive & ar, const unsigned int version) const;

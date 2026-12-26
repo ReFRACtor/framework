@@ -93,8 +93,8 @@ void compare_lidort_fo(boost::shared_ptr<RtAtmosphere>& atmosphere,
 
   Range all = Range::all();
   if(debug_output) {
-    std::cerr << "lid_rad = " << lid_rad_jac.value()(all, 0) << std::endl
-              << " fo_rad = " << fo_rad_jac.value()(all, 0) << std::endl;
+    std::cerr << "lid_rad = " << lid_rad_jac.value()(all, 0) << '\n'
+              << " fo_rad = " << fo_rad_jac.value()(all, 0) << '\n';
   }
 
   BOOST_CHECK_MATRIX_CLOSE_TOL(lid_rad_jac.value()(all, 0),
@@ -141,21 +141,21 @@ void compare_lidort_fo(boost::shared_ptr<RtAtmosphere>& atmosphere,
     if(debug_output) {
       std::cerr << jac_idx << ": "
                 << state_vector->state_vector_name()(jac_idx);
-      std::cerr << "\npert_val = " << pert_val << std::endl;
+      std::cerr << "\npert_val = " << pert_val << '\n';
 
-      std::cerr << std::endl << " -- lid: ";
+      std::cerr << '\n' << " -- lid: ";
       for(int wn_idx = 0; wn_idx < lid_rad_jac.jacobian().rows(); wn_idx++)
         std::cerr << lid_rad_jac.jacobian()(wn_idx, 0, jac_idx) << " ";
       std::cerr << " -- fd: ";
       for(int wn_idx = 0; wn_idx < lid_rad_jac.jacobian().rows(); wn_idx++)
         std::cerr << lid_fd_jac(wn_idx) << " ";
-      std::cerr << std::endl << " -- fo: ";
+      std::cerr << '\n' << " -- fo: ";
       for(int wn_idx = 0; wn_idx < fo_rad_jac.jacobian().rows(); wn_idx++)
         std::cerr << fo_rad_jac.jacobian()(wn_idx, 0, jac_idx) << " ";
       std::cerr << " -- fd: ";
       for(int wn_idx = 0; wn_idx < fo_rad_jac.jacobian().rows(); wn_idx++)
         std::cerr << fo_fd_jac(wn_idx) << " ";
-      std::cerr << std::endl;
+      std::cerr << '\n';
     }
 
     BOOST_CHECK_MATRIX_CLOSE_TOL(lid_rad_jac.jacobian()(all, 0, jac_idx),
@@ -216,7 +216,7 @@ BOOST_AUTO_TEST_CASE(no_aerosol)
 
   boost::shared_ptr<RtAtmosphere> atm_no_aerosol(new AtmosphereStandard(
       c->absorber_ptr(), c->pressure_ptr(), c->temperature_ptr(),
-      c->rayleigh_ptr(), NULL, c->relative_humidity_ptr(), c->ground(),
+      c->rayleigh_ptr(), nullptr, c->relative_humidity_ptr(), c->ground(),
       c->altitude_ptr(), c->constant_ptr()));
 
   compare_lidort_fo(atm_no_aerosol, stokes_coefs, config_state_vector, sza, zen,
@@ -239,9 +239,9 @@ BOOST_AUTO_TEST_CASE(accessors_and_print)
   BOOST_CHECK_EQUAL(fo.rt_driver()->number_stream(), 8);
   std::ostringstream os;
   fo.print(os);
-  BOOST_CHECK(os.str().find("FirstOrderRt") != std::string::npos);
-  BOOST_CHECK(os.str().find("Number stream: 8") != std::string::npos);
-  BOOST_CHECK(os.str().find("Number moments: 16") != std::string::npos);
+  BOOST_CHECK(os.str().contains("FirstOrderRt"));
+  BOOST_CHECK(os.str().contains("Number stream: 8"));
+  BOOST_CHECK(os.str().contains("Number moments: 16"));
   // Every stream count the driver accepts is one the RT reports
   FirstOrderRt fo4(config_atmosphere, stokes_coefs, sza, zen, azm, 4, 8);
   BOOST_CHECK_EQUAL(fo4.number_stream(), 4);

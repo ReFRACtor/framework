@@ -68,11 +68,11 @@ public:
   blitz::Array<double, 1>
   stokes_single_wn(double Wn, int Spec_index,
                    const boost::shared_ptr<OpticalProperties>& Opt_prop =
-                       NULL) const override;
+                       nullptr) const override;
   ArrayAd<double, 1> stokes_and_jacobian_single_wn(
       double Wn, int Spec_index,
       const boost::shared_ptr<OpticalProperties>& Opt_prop =
-          NULL) const override;
+          nullptr) const override;
 
   //-----------------------------------------------------------------------
   /// As stokes_single_wn, with the geometry given in the call instead of
@@ -89,7 +89,7 @@ public:
 
   virtual blitz::Array<double, 1> stokes_single_wn_with_geometry(
       double Wn, int Spec_index, double Sza, double Zen, double Azm,
-      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
   //-----------------------------------------------------------------------
   /// As stokes_single_wn_with_geometry, with the Jacobian with
@@ -98,7 +98,7 @@ public:
 
   virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn_with_geometry(
       double Wn, int Spec_index, double Sza, double Zen, double Azm,
-      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
   //-----------------------------------------------------------------------
   /// Stokes values for several viewing geometries that share the
@@ -115,7 +115,7 @@ public:
   virtual blitz::Array<double, 2> stokes_multi_view_single_wn(
       double Wn, int Spec_index, const blitz::Array<double, 1>& Sza,
       const blitz::Array<double, 1>& Zen, const blitz::Array<double, 1>& Azm,
-      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
   //-----------------------------------------------------------------------
   /// As stokes_multi_view_single_wn, with the Jacobian with respect to the
@@ -125,7 +125,7 @@ public:
   virtual ArrayAd<double, 2> stokes_and_jacobian_multi_view_single_wn(
       double Wn, int Spec_index, const blitz::Array<double, 1>& Sza,
       const blitz::Array<double, 1>& Zen, const blitz::Array<double, 1>& Azm,
-      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
   //-----------------------------------------------------------------------
   /// The various SpurrRtDriver have a very large state. Most of this
@@ -155,7 +155,8 @@ public:
     return res;
   }
 protected:
-  bool do_solar_sources, do_thermal_emission;
+  bool do_solar_sources = false;
+  bool do_thermal_emission = false;
 
   boost::shared_ptr<Ground> ground_;
   blitz::Array<double, 1> sza, zen, azm;

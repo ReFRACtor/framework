@@ -418,7 +418,7 @@ double RamanSiorisEffect::evaluate_albedo(double wn, int cindex) const
 void RamanSiorisEffect::print(std::ostream& Os,
                               [[maybe_unused]] bool Short_form) const
 {
-  Os << "RamanSiorisEffect" << std::endl
+  Os << "RamanSiorisEffect" << '\n'
      << "  Scale Factor:           " << mapped_state().value()(0) << "\n"
      << "  Solar zenith angle:     " << solar_zenith_ << "\n"
      << "  Observation angle:      " << obs_zenith_ << "\n"

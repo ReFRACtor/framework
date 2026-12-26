@@ -21,7 +21,7 @@ namespace FullPhysics {
 class RadiativeTransferSingleWn
   : public RadiativeTransferFixedStokesCoefficient {
 public:
-  virtual ~RadiativeTransferSingleWn() {}
+  ~RadiativeTransferSingleWn() override = default;
   boost::shared_ptr<RtAtmosphere> atmosphere_ptr() const { return atm; }
 
   //-----------------------------------------------------------------------
@@ -54,7 +54,7 @@ public:
 
   virtual blitz::Array<double, 1> stokes_single_wn(
       double Wn, int Spec_index,
-      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const = 0;
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const = 0;
 
   //-----------------------------------------------------------------------
   /// Calculate stokes vector and Jacobian for the given wavenumber. You can
@@ -72,7 +72,7 @@ public:
 
   virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn(
       double Wn, int Spec_index,
-      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const = 0;
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const = 0;
   void print(std::ostream& Os, bool Short_form = false) const override;
 
   const boost::shared_ptr<RtAtmosphere>& atmosphere() const { return atm; }
@@ -103,7 +103,7 @@ protected:
   //-----------------------------------------------------------------------
   /// Default constructor. Derived classes should fill in atm and stokes_coef
   //-----------------------------------------------------------------------
-  RadiativeTransferSingleWn() {}
+  RadiativeTransferSingleWn() = default;
 
   boost::shared_ptr<RtAtmosphere> atm;
 private:

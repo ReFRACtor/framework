@@ -18,22 +18,22 @@ namespace FullPhysics {
 
 class HresWrapper : public RadiativeTransferSingleWn {
 public:
-  HresWrapper(const boost::shared_ptr<RadiativeTransferSingleWn>& Rt)
+  explicit HresWrapper(const boost::shared_ptr<RadiativeTransferSingleWn>& Rt)
     : RadiativeTransferSingleWn(Rt->stokes_coefficient(), Rt->atmosphere_ptr()),
       rt_(Rt)
   {
   }
-  virtual ~HresWrapper() {}
+  ~HresWrapper() override = default;
   int number_stokes() const override { return rt_->number_stokes(); }
   int number_stream() const override { return rt_->number_stream(); }
   blitz::Array<double, 1>
   stokes_single_wn(double Wn, int Spec_index,
                    const boost::shared_ptr<OpticalProperties>& Opt_prop =
-                       NULL) const override;
+                       nullptr) const override;
   ArrayAd<double, 1> stokes_and_jacobian_single_wn(
       double Wn, int Spec_index,
       const boost::shared_ptr<OpticalProperties>& Opt_prop =
-          NULL) const override;
+          nullptr) const override;
   virtual boost::shared_ptr<RadiativeTransfer> rt() const { return rt_; }
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
@@ -43,7 +43,7 @@ public:
   }
 private:
   boost::shared_ptr<RadiativeTransferSingleWn> rt_;
-  HresWrapper() {}
+  HresWrapper() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

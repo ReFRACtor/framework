@@ -549,9 +549,9 @@ class VariableWrapper(Variable):
             get_call = self.c_store_var_name
         
         if self.is_array():
-            pre_var_output += " << std::endl"
+            pre_var_output += " << '\\n'"
 
-        return """\n  << "{disp_var_name}: "{pre_var_output} << {container_name}{get_call} {post_var_output} << std::endl""".format(disp_var_name=disp_var_name, get_call=get_call, pre_var_output=pre_var_output, post_var_output=post_var_output, container_name=container_name), False
+        return """\n  << "{disp_var_name}: "{pre_var_output} << {container_name}{get_call} {post_var_output} << '\\n'""".format(disp_var_name=disp_var_name, get_call=get_call, pre_var_output=pre_var_output, post_var_output=post_var_output, container_name=container_name), False
                        
     def f_intent_str(self, intent=None):
         if self.intent or intent:
@@ -590,12 +590,12 @@ class VariableWrapper(Variable):
     def c_supporting_vars(self):
         supp_vars = []
         if self.is_array():
-            supp_vars.append("int %s_f_shapes[%d];" % (self.c_store_var_name, len(self.get_array_spec())))
+            supp_vars.append("int %s_f_shapes[%d];" % (self.name, len(self.get_array_spec())))
 
         if self.is_f_type(ftypes.Character):
-            supp_vars.append("int %s_f_len;" % self.c_store_var_name)
+            supp_vars.append("int %s_f_len;" % self.name)
         else:
-            supp_vars.append("int %s_f_byte_size;" % self.c_store_var_name)
+            supp_vars.append("int %s_f_byte_size;" % self.name)
 
         return supp_vars
 
@@ -1012,11 +1012,11 @@ class CharWrapper(VariableWrapper):
         copy_code = []
 
         # Note.. this will not handle more than 1 dimension
-        assignment_str = " = "
         arr_index_str = ""
         for dim_idx in range(self.num_dim()):
             dim_index_var = "dim_%d_idx" % dim_idx
-            assignment_str = ".push_back"
+            if dim_idx == 0:
+                copy_code.append("%s.reserve(static_cast<std::size_t>(%s.extent(0)));" % (dest_name, src_name))
             arr_index_str += "%s, " % dim_index_var
             copy_code.append(
                 "  "*dim_idx + \
@@ -1026,8 +1026,9 @@ class CharWrapper(VariableWrapper):
 
         copy_code.append(
             "  "*self.num_dim() + \
-                "{ret_var}{assignment}( std::string(std::string({conv_var}({arr_index}blitz::Range::all()).begin(), {conv_var}({arr_index}blitz::Range::all()).end()).c_str()) );". \
-                format(ret_var=dest_name, assignment=assignment_str, 
+                ("{ret_var}.push_back(fortran_string({conv_var}({arr_index}blitz::Range::all())));" if self.is_array() else
+                 "{ret_var} = fortran_string({conv_var}(blitz::Range::all()));"). \
+                format(ret_var=dest_name,
                        conv_var=src_name, arr_index=arr_index_str))
 
         return copy_code
@@ -1040,11 +1041,11 @@ class CharWrapper(VariableWrapper):
 
         if self.is_array():
             return """
-  << "{disp_var_name}: " << std::endl;
+  << "{disp_var_name}: " << '\\n';
 std::vector< std::string > {lcl_var_name} = {container_name}{get_call};
 for(unsigned int idx = 0; idx < {lcl_var_name}.size(); idx++)
-  if ( {lcl_var_name}[idx].length() > 0 )
-    output_stream << "  [" << idx << "]: \\"" << {lcl_var_name}[idx] << "\\"" << std::endl;""".format(disp_var_name=disp_var_name, get_call=get_call, pre_var_output=pre_var_output, container_name=container_name, lcl_var_name=self.c_conv_var_name), True
+  if ( !{lcl_var_name}[idx].empty() )
+    output_stream << "  [" << idx << "]: \\"" << {lcl_var_name}[idx] << "\\"" << '\\n';""".format(disp_var_name=disp_var_name, get_call=get_call, pre_var_output=pre_var_output, container_name=container_name, lcl_var_name=self.c_conv_var_name), True
 
         else:
             pre_var_output += ' << "\\""'
@@ -1103,7 +1104,7 @@ class CharAttributeWrapper(CharWrapper):
         # Setting simples strings to pass directly, arrays of vectors not supported
         for dim_idx in range(self.num_dim()):
             set_code += [ 
-                "int {shape_var} = static_cast<int>({set_var}.extent({shape_idx}));".\
+                "int {shape_var} = {set_var}.extent({shape_idx});".\
                     format(shape_var=self.c_shape_var_name.format(dim_idx+1), 
                            set_var=self.c_store_var_name,
                            shape_idx=dim_idx) ]
@@ -1111,7 +1112,7 @@ class CharAttributeWrapper(CharWrapper):
         # Don't count the null character when passing size to Fortran,
         # it will account for it internally
         set_code += [
-            "int {len_var} = static_cast<int>({set_var}.extent({len_idx})) - 1;".\
+            "int {len_var} = {set_var}.extent({len_idx}) - 1;".\
                 format(len_var=self.c_len_var_name, 
                        set_var=self.c_store_var_name,
                        len_idx=self.num_dim()) ]
@@ -1164,8 +1165,8 @@ class CharInTypeWrapper(CharWrapper):
 
         size_arguments = []
         if self.is_array():
-            size_arguments += ["%s%s_f_shapes[%d]" % (self.c_container_prefix, self.c_store_var_name, dim_idx) for dim_idx in range(self.num_dim())]
-        size_arguments.append("%s%s_f_len" % (self.c_container_prefix, self.c_store_var_name))
+            size_arguments += ["%s%s_f_shapes[%d]" % (self.c_container_prefix, self.name, dim_idx) for dim_idx in range(self.num_dim())]
+        size_arguments.append("%s%s_f_len" % (self.c_container_prefix, self.name))
 
         size_references = ["&%s" % arg for arg in size_arguments]
 

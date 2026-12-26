@@ -49,7 +49,7 @@ class WrapperClass(object):
             decl_details["signature"] = "friend std::ostream& operator<<(std::ostream &output_stream, const {class_name} &obj)".format(class_name=class_name)
 
         decl_details["contents"] = ""
-        decl_details["contents"] += """output_stream << "{class_name}:" << std::endl""".format(class_name=self.class_name)
+        decl_details["contents"] += """output_stream << "{class_name}:" << '\\n'""".format(class_name=self.class_name)
 
         restart_stream = False
         for var_obj in variables:

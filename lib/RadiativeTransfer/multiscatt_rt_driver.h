@@ -21,7 +21,7 @@ namespace FullPhysics {
 class MultiScattRtDriver : public SpurrRtDriver {
 
 public:
-  MultiScattRtDriver(bool do_solar = true, bool do_thermal = false)
+  explicit MultiScattRtDriver(bool do_solar = true, bool do_thermal = false)
     : SpurrRtDriver(do_solar, do_thermal)
   {
   }
@@ -43,10 +43,10 @@ public:
 
   void setup_sphericity(blitz::Array<double, 1> zen, bool do_multi_scatt_only,
                         bool pure_nadir);
-  void set_plane_parallel();
-  void set_pseudo_spherical();
-  void set_plane_parallel_plus_ss_correction();
-  void set_line_of_sight();
+  virtual void set_plane_parallel();
+  virtual void set_pseudo_spherical();
+  virtual void set_plane_parallel_plus_ss_correction();
+  virtual void set_line_of_sight();
 
   void setup_height_grid(const blitz::Array<double, 1>& height_grid) override;
   void setup_geometry(double sza, double azm, double zen) override;
@@ -98,9 +98,9 @@ protected:
   boost::shared_ptr<Spurr_Pars_Base> rt_pars_;
 
 private:
-  int surface_type_;
-  bool do_multi_scatt_only_;
-  bool pure_nadir_;
+  int surface_type_ = 0;
+  bool do_multi_scatt_only_ = false;
+  bool pure_nadir_ = false;
 
   friend class boost::serialization::access;
   template<class Archive>

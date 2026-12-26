@@ -419,8 +419,8 @@ BOOST_AUTO_TEST_CASE(eigensolver_variants)
             &tlen, trace.dataFirst());
         BOOST_CHECK(!f.fail);
         BOOST_CHECK_EQUAL(static_cast<int>(f.before), 0xAA);
-        for(int i = 0; i < 3; ++i)
-          BOOST_CHECK_EQUAL(static_cast<int>(f.after[i]), 0xBB);
+        for(unsigned char i : f.after)
+          BOOST_CHECK_EQUAL(static_cast<int>(i), 0xBB);
         std::vector<Array<double, 2>> d = {od, ssa, aod2c, one_var(alb)[0]};
         PCAEigenSolverGeneric g(d, num_eofs);
         check_eigen(g, eofs, pc, "pca_eigensolver_aer_alb");
@@ -443,8 +443,8 @@ BOOST_AUTO_TEST_CASE(eigensolver_variants)
             trace.dataFirst());
         BOOST_CHECK(!f.fail);
         BOOST_CHECK_EQUAL(static_cast<int>(f.before), 0xAA);
-        for(int i = 0; i < 3; ++i)
-          BOOST_CHECK_EQUAL(static_cast<int>(f.after[i]), 0xBB);
+        for(unsigned char i : f.after)
+          BOOST_CHECK_EQUAL(static_cast<int>(i), 0xBB);
         std::vector<Array<double, 2>> d = {od, ssa, aod2c, one_var(alb)[0],
                                            one_var(bb)[0]};
         PCAEigenSolverGeneric g(d, num_eofs);
@@ -460,7 +460,7 @@ namespace {
 // The C++ correction for given principal components.
 class FixedPcSolver : public PCAEigenSolver {
 public:
-  FixedPcSolver(const Array<double, 2>& Pc) : pc(Pc.copy()) {}
+  explicit FixedPcSolver(const Array<double, 2>& Pc) : pc(Pc.copy()) {}
   std::vector<Array<double, 1>> data_mean() const override
   {
     return std::vector<Array<double, 1>>();

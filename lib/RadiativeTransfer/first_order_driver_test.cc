@@ -64,17 +64,17 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
   switch(sphericity_mode) {
   case 0:
     if(debug_output)
-      std::cerr << "Plane Parallel" << std::endl;
+      std::cerr << "Plane Parallel" << '\n';
     fo_driver.set_plane_parallel();
     break;
   case 1:
     if(debug_output)
-      std::cerr << "Psuedo-Spherical" << std::endl;
+      std::cerr << "Psuedo-Spherical" << '\n';
     fo_driver.set_pseudo_spherical();
     break;
   case 2:
     if(debug_output)
-      std::cerr << "Line of Sight" << std::endl;
+      std::cerr << "Line of Sight" << '\n';
     fo_driver.set_line_of_sight();
     break;
   default:
@@ -83,8 +83,8 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
 
   if(debug_output) {
     std::cerr << "Do Delta-M Scaling: "
-              << (do_deltam_scaling ? "True" : "False") << std::endl
-              << "--------------------" << std::endl;
+              << (do_deltam_scaling ? "True" : "False") << '\n'
+              << "--------------------" << '\n';
   }
 
   fo_driver.do_deltam_scaling(do_deltam_scaling);
@@ -222,8 +222,8 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
   jac_atm_fo(rjac, rlay, 0) /= jac_normalization;
 
   if(debug_output) {
-    std::cerr << "refl_lid = " << refl_lid << std::endl
-              << "refl_fo  = " << refl_fo << std::endl;
+    std::cerr << "refl_lid = " << refl_lid << '\n'
+              << "refl_fo  = " << refl_fo << '\n';
   }
 
   // The thermal first-order term has no approximation relative to LIDORT's
@@ -254,6 +254,8 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
       case 2:
         taua_pert(l_idx) += pert_atm(p_idx);
         break;
+      default:
+        BOOST_FAIL("More perturbations than cases");
       }
 
       od_pert = taur_pert + taug_pert + taua_pert;
@@ -288,7 +290,7 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
               << "jac_atm_lid = " << jac_atm_lid(rjac, rlay, 0).transpose(1, 0)
               << "jac_atm_fd = " << jac_atm_fd(rjac, rlay).transpose(1, 0)
               << "jac_atm_fo = " << jac_atm_fo(rjac, rlay, 0).transpose(1, 0)
-              << std::endl;
+              << '\n';
   }
 
   BOOST_CHECK_MATRIX_CLOSE_TOL(jac_atm_lid(rjac, rlay, 0),
@@ -319,10 +321,10 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
 
     if(debug_output) {
       std::cerr << "jac_surf_param_lid = " << jac_surf_param_lid(rsurf, 0)
-                << std::endl
-                << "jac_surf_param_fd = " << jac_surf_param_fd << std::endl
+                << '\n'
+                << "jac_surf_param_fd = " << jac_surf_param_fd << '\n'
                 << "jac_surf_param_fo = " << jac_surf_param_fo(rsurf, 0)
-                << std::endl;
+                << '\n';
     }
 
     BOOST_CHECK_MATRIX_CLOSE_TOL(jac_surf_param_lid(rsurf, 0),
@@ -367,9 +369,9 @@ void test_first_order_surface_only(bool do_solar, bool do_thermal,
   taua = 0.0;
 
   if(debug_output) {
-    std::cerr << "----------------------------" << std::endl
-              << "Surface only" << std::endl
-              << "----------------------------" << std::endl;
+    std::cerr << "----------------------------" << '\n'
+              << "Surface only" << '\n'
+              << "----------------------------" << '\n';
   }
   pert_atm = 1e-4, 1e-4;
   pert_surf = 1e-8;
@@ -484,9 +486,9 @@ void test_first_order_rayleigh_only(bool do_solar, bool do_thermal,
   taua = 0.0;
 
   if(debug_output) {
-    std::cerr << "----------------------------" << std::endl
-              << "Rayleigh only" << std::endl
-              << "----------------------------" << std::endl;
+    std::cerr << "----------------------------" << '\n'
+              << "Rayleigh only" << '\n'
+              << "----------------------------" << '\n';
   }
 
   pert_atm = taug.value()(0) * 0.01, taur.value()(0) * 0.01;
@@ -543,9 +545,9 @@ void test_first_order_gas_surface(bool do_solar, bool do_thermal,
   taua = 0.0;
 
   if(debug_output) {
-    std::cerr << "----------------------------" << std::endl
-              << "Gas + Surface" << std::endl
-              << "----------------------------" << std::endl;
+    std::cerr << "----------------------------" << '\n'
+              << "Gas + Surface" << '\n'
+              << "----------------------------" << '\n';
   }
 
   pert_atm = 1e-4, 1e-4;
@@ -608,9 +610,9 @@ void test_first_order_gas_surface_aerosol(bool do_solar, bool do_thermal,
   taua = 1.0e-2 / nlayer;
 
   if(debug_output) {
-    std::cerr << "----------------------------" << std::endl
-              << "Gas + Surface + Aerosol" << std::endl
-              << "----------------------------" << std::endl;
+    std::cerr << "----------------------------" << '\n'
+              << "Gas + Surface + Aerosol" << '\n'
+              << "----------------------------" << '\n';
   }
 
   pert_atm.resize(3);

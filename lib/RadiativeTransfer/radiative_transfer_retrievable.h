@@ -16,8 +16,8 @@ class RadiativeTransferRetrievable
     virtual public StateVectorObserver,
     public Observable<RadiativeTransferRetrievable> {
 public:
-  RadiativeTransferRetrievable() {}
-  virtual ~RadiativeTransferRetrievable() {}
+  RadiativeTransferRetrievable() = default;
+  ~RadiativeTransferRetrievable() override = default;
 
   void add_observer(Observer<RadiativeTransferRetrievable>& Obs) override
   {

@@ -13,10 +13,10 @@
 #define FORTRAN_TRUE_INT 1
 
 #define BYTE_SIZE_ERROR_CHECK(var_name, c_size, f_size)                        \
-  if(c_size != f_size) {                                                       \
+  if((c_size) != (f_size)) {                                                   \
     std::stringstream err_msg;                                                 \
-    err_msg << "Size of C variable: " << c_size << " for " << var_name         \
-            << " does not match size of Fortran variable: " << f_size;         \
+    err_msg << "Size of C variable: " << (c_size) << " for " << (var_name)     \
+            << " does not match size of Fortran variable: " << (f_size);       \
     throw Exception(err_msg.str());                                            \
   }
 
@@ -24,12 +24,12 @@ namespace FullPhysics {
 
 class Spurr_Type_Structure : public Printable<Spurr_Type_Structure> {
 public:
-  Spurr_Type_Structure() : fortran_type_c(0), owns_pointer(true) {}
-  Spurr_Type_Structure(void* allocated_f_type_c)
+  Spurr_Type_Structure() : fortran_type_c(nullptr), owns_pointer(true) {}
+  explicit Spurr_Type_Structure(void* allocated_f_type_c)
     : fortran_type_c(allocated_f_type_c), owns_pointer(false)
   {
   }
-  virtual ~Spurr_Type_Structure() = default;
+  ~Spurr_Type_Structure() override = default;
   // A copy would free the Fortran type a second time
   Spurr_Type_Structure(const Spurr_Type_Structure&) = delete;
   Spurr_Type_Structure& operator=(const Spurr_Type_Structure&) = delete;
@@ -133,15 +133,15 @@ public:
 
 class Spurr_Brdf_Lin_Sup_Inputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Brdf_Lin_Sup_Inputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Brdf_Lin_Sup_Inputs_Base() = default;
 
-  Spurr_Brdf_Lin_Sup_Inputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Brdf_Lin_Sup_Inputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Brdf_Lin_Sup_Inputs_Base() = default;
+  ~Spurr_Brdf_Lin_Sup_Inputs_Base() override = default;
 
   virtual bool bs_do_bsavalue_wf() const = 0;
   virtual void bs_do_bsavalue_wf(const bool& bs_do_bsavalue_wf_in) = 0;
@@ -180,15 +180,15 @@ public:
 
 class Spurr_Brdf_Lin_Sup_Outputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Brdf_Lin_Sup_Outputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Brdf_Lin_Sup_Outputs_Base() = default;
 
-  Spurr_Brdf_Lin_Sup_Outputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Brdf_Lin_Sup_Outputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Brdf_Lin_Sup_Outputs_Base() = default;
+  ~Spurr_Brdf_Lin_Sup_Outputs_Base() override = default;
 
   void print(std::ostream& output_stream) const override = 0;
 
@@ -210,15 +210,15 @@ public:
 
 class Spurr_Brdf_Sup_Inputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Brdf_Sup_Inputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Brdf_Sup_Inputs_Base() = default;
 
-  Spurr_Brdf_Sup_Inputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Brdf_Sup_Inputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Brdf_Sup_Inputs_Base() = default;
+  ~Spurr_Brdf_Sup_Inputs_Base() override = default;
 
   virtual const blitz::Array<double, 1>& bs_beam_szas() const = 0;
   virtual void bs_beam_szas(const blitz::Array<double, 1>& bs_beam_szas_in) = 0;
@@ -376,15 +376,15 @@ public:
 
 class Spurr_Brdf_Sup_Outputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Brdf_Sup_Outputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Brdf_Sup_Outputs_Base() = default;
 
-  Spurr_Brdf_Sup_Outputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Brdf_Sup_Outputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Brdf_Sup_Outputs_Base() = default;
+  ~Spurr_Brdf_Sup_Outputs_Base() override = default;
 
   virtual const double& bs_bsa_calculated() const = 0;
   virtual void bs_bsa_calculated(const double& bs_bsa_calculated_in) = 0;
@@ -420,15 +420,15 @@ public:
 
 class Spurr_Brdf_Input_Exception_Handling_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Brdf_Input_Exception_Handling_Base() : Spurr_Type_Structure() {}
+  Spurr_Brdf_Input_Exception_Handling_Base() = default;
 
-  Spurr_Brdf_Input_Exception_Handling_Base(void* allocated_f_type_c)
+  explicit Spurr_Brdf_Input_Exception_Handling_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Brdf_Input_Exception_Handling_Base() = default;
+  ~Spurr_Brdf_Input_Exception_Handling_Base() override = default;
 
   virtual std::vector<std::string> bs_inputactions() const = 0;
 
@@ -447,15 +447,15 @@ public:
 
 class Spurr_Brdf_Output_Exception_Handling_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Brdf_Output_Exception_Handling_Base() : Spurr_Type_Structure() {}
+  Spurr_Brdf_Output_Exception_Handling_Base() = default;
 
-  Spurr_Brdf_Output_Exception_Handling_Base(void* allocated_f_type_c)
+  explicit Spurr_Brdf_Output_Exception_Handling_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Brdf_Output_Exception_Handling_Base() = default;
+  ~Spurr_Brdf_Output_Exception_Handling_Base() override = default;
 
   virtual const int& bs_noutputmessages() const = 0;
   virtual void bs_noutputmessages(const int& bs_noutputmessages_in) = 0;
@@ -472,15 +472,15 @@ public:
 
 class Sleave_Sup_Inputs_Base : public Spurr_Type_Structure {
 public:
-  Sleave_Sup_Inputs_Base() : Spurr_Type_Structure() {}
+  Sleave_Sup_Inputs_Base() = default;
 
-  Sleave_Sup_Inputs_Base(void* allocated_f_type_c)
+  explicit Sleave_Sup_Inputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Sleave_Sup_Inputs_Base() = default;
+  ~Sleave_Sup_Inputs_Base() override = default;
 
   virtual bool sl_azimuthdep() const = 0;
   virtual void sl_azimuthdep(const bool& sl_azimuthdep_in) = 0;
@@ -609,15 +609,15 @@ public:
 
 class Spurr_Fixed_Lincontrol_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Lincontrol_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Lincontrol_Base() = default;
 
-  Spurr_Fixed_Lincontrol_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Lincontrol_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Lincontrol_Base() = default;
+  ~Spurr_Fixed_Lincontrol_Base() override = default;
 
   virtual std::vector<std::string> ts_columnwf_names() const = 0;
 
@@ -647,15 +647,15 @@ public:
 
 class Spurr_Fixed_Linoptical_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Linoptical_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Linoptical_Base() = default;
 
-  Spurr_Fixed_Linoptical_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Linoptical_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Linoptical_Base() = default;
+  ~Spurr_Fixed_Linoptical_Base() override = default;
 
   virtual const blitz::Array<double, 2>& ts_l_deltau_vert_input() const = 0;
   virtual void ts_l_deltau_vert_input(
@@ -679,15 +679,15 @@ public:
 
 class Spurr_Fixed_Lininputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Lininputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Lininputs_Base() = default;
 
-  Spurr_Fixed_Lininputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Lininputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Lininputs_Base() = default;
+  ~Spurr_Fixed_Lininputs_Base() override = default;
 
   virtual Spurr_Fixed_Lincontrol_Base& fixed_lincontrol_base() = 0;
   virtual const Spurr_Fixed_Lincontrol_Base& fixed_lincontrol_base() const = 0;
@@ -702,15 +702,15 @@ public:
 
 class Spurr_Modified_Lincontrol_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Modified_Lincontrol_Base() : Spurr_Type_Structure() {}
+  Spurr_Modified_Lincontrol_Base() = default;
 
-  Spurr_Modified_Lincontrol_Base(void* allocated_f_type_c)
+  explicit Spurr_Modified_Lincontrol_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Modified_Lincontrol_Base() = default;
+  ~Spurr_Modified_Lincontrol_Base() override = default;
 
   virtual bool ts_do_atmos_lbbf() const = 0;
   virtual void ts_do_atmos_lbbf(const bool& ts_do_atmos_lbbf_in) = 0;
@@ -750,15 +750,15 @@ public:
 
 class Spurr_Modified_Lininputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Modified_Lininputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Modified_Lininputs_Base() = default;
 
-  Spurr_Modified_Lininputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Modified_Lininputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Modified_Lininputs_Base() = default;
+  ~Spurr_Modified_Lininputs_Base() override = default;
 
   virtual Spurr_Modified_Lincontrol_Base& modified_lincontrol_base() = 0;
   virtual const Spurr_Modified_Lincontrol_Base&
@@ -771,15 +771,15 @@ public:
 
 class Spurr_Linatmos_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Linatmos_Base() : Spurr_Type_Structure() {}
+  Spurr_Linatmos_Base() = default;
 
-  Spurr_Linatmos_Base(void* allocated_f_type_c)
+  explicit Spurr_Linatmos_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Linatmos_Base() = default;
+  ~Spurr_Linatmos_Base() override = default;
 
   void print(std::ostream& output_stream) const override = 0;
 
@@ -796,15 +796,15 @@ public:
 
 class Spurr_Linsurf_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Linsurf_Base() : Spurr_Type_Structure() {}
+  Spurr_Linsurf_Base() = default;
 
-  Spurr_Linsurf_Base(void* allocated_f_type_c)
+  explicit Spurr_Linsurf_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Linsurf_Base() = default;
+  ~Spurr_Linsurf_Base() override = default;
 
   void print(std::ostream& output_stream) const override = 0;
 
@@ -825,15 +825,15 @@ public:
 
 class Spurr_Linoutputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Linoutputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Linoutputs_Base() = default;
 
-  Spurr_Linoutputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Linoutputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Linoutputs_Base() = default;
+  ~Spurr_Linoutputs_Base() override = default;
 
   virtual Spurr_Linatmos_Base& linatmos_base() = 0;
   virtual const Spurr_Linatmos_Base& linatmos_base() const = 0;
@@ -848,15 +848,15 @@ public:
 
 class Spurr_Lin_Sup_Brdf_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Lin_Sup_Brdf_Base() : Spurr_Type_Structure() {}
+  Spurr_Lin_Sup_Brdf_Base() = default;
 
-  Spurr_Lin_Sup_Brdf_Base(void* allocated_f_type_c)
+  explicit Spurr_Lin_Sup_Brdf_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Lin_Sup_Brdf_Base() = default;
+  ~Spurr_Lin_Sup_Brdf_Base() override = default;
 
   void print(std::ostream& output_stream) const override = 0;
 
@@ -878,15 +878,15 @@ public:
 
 class Spurr_Lin_Sup_Sleave_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Lin_Sup_Sleave_Base() : Spurr_Type_Structure() {}
+  Spurr_Lin_Sup_Sleave_Base() = default;
 
-  Spurr_Lin_Sup_Sleave_Base(void* allocated_f_type_c)
+  explicit Spurr_Lin_Sup_Sleave_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Lin_Sup_Sleave_Base() = default;
+  ~Spurr_Lin_Sup_Sleave_Base() override = default;
 
   void print(std::ostream& output_stream) const override = 0;
 
@@ -905,15 +905,15 @@ public:
 
 class Spurr_Lin_Sup_Ss_Surf_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Lin_Sup_Ss_Surf_Base() : Spurr_Type_Structure() {}
+  Spurr_Lin_Sup_Ss_Surf_Base() = default;
 
-  Spurr_Lin_Sup_Ss_Surf_Base(void* allocated_f_type_c)
+  explicit Spurr_Lin_Sup_Ss_Surf_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Lin_Sup_Ss_Surf_Base() = default;
+  ~Spurr_Lin_Sup_Ss_Surf_Base() override = default;
 
   void print(std::ostream& output_stream) const override = 0;
 
@@ -929,15 +929,15 @@ public:
 
 class Spurr_Lin_Sup_Ss_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Lin_Sup_Ss_Base() : Spurr_Type_Structure() {}
+  Spurr_Lin_Sup_Ss_Base() = default;
 
-  Spurr_Lin_Sup_Ss_Base(void* allocated_f_type_c)
+  explicit Spurr_Lin_Sup_Ss_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Lin_Sup_Ss_Base() = default;
+  ~Spurr_Lin_Sup_Ss_Base() override = default;
 
   virtual Spurr_Lin_Sup_Ss_Surf_Base& linsup_ss_surf_base() = 0;
   virtual const Spurr_Lin_Sup_Ss_Surf_Base& linsup_ss_surf_base() const = 0;
@@ -949,15 +949,15 @@ public:
 
 class Spurr_Lin_Sup_Inout_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Lin_Sup_Inout_Base() : Spurr_Type_Structure() {}
+  Spurr_Lin_Sup_Inout_Base() = default;
 
-  Spurr_Lin_Sup_Inout_Base(void* allocated_f_type_c)
+  explicit Spurr_Lin_Sup_Inout_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Lin_Sup_Inout_Base() = default;
+  ~Spurr_Lin_Sup_Inout_Base() override = default;
 
   virtual Spurr_Lin_Sup_Brdf_Base& linsup_brdf_base() = 0;
   virtual const Spurr_Lin_Sup_Brdf_Base& linsup_brdf_base() const = 0;
@@ -975,15 +975,15 @@ public:
 
 class Spurr_Main_Outputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Main_Outputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Main_Outputs_Base() = default;
 
-  Spurr_Main_Outputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Main_Outputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Main_Outputs_Base() = default;
+  ~Spurr_Main_Outputs_Base() override = default;
 
   virtual const blitz::Array<int, 1>& ts_fourier_saved() const = 0;
   virtual void
@@ -1028,15 +1028,15 @@ public:
 
 class Spurr_Wladjusted_Outputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Wladjusted_Outputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Wladjusted_Outputs_Base() = default;
 
-  Spurr_Wladjusted_Outputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Wladjusted_Outputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Wladjusted_Outputs_Base() = default;
+  ~Spurr_Wladjusted_Outputs_Base() override = default;
 
   void print(std::ostream& output_stream) const override = 0;
 
@@ -1055,15 +1055,15 @@ public:
 
 class Spurr_Exception_Handling_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Exception_Handling_Base() : Spurr_Type_Structure() {}
+  Spurr_Exception_Handling_Base() = default;
 
-  Spurr_Exception_Handling_Base(void* allocated_f_type_c)
+  explicit Spurr_Exception_Handling_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Exception_Handling_Base() = default;
+  ~Spurr_Exception_Handling_Base() override = default;
 
   virtual std::vector<std::string> ts_actions() const = 0;
 
@@ -1093,15 +1093,15 @@ public:
 
 class Spurr_Input_Exception_Handling_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Input_Exception_Handling_Base() : Spurr_Type_Structure() {}
+  Spurr_Input_Exception_Handling_Base() = default;
 
-  Spurr_Input_Exception_Handling_Base(void* allocated_f_type_c)
+  explicit Spurr_Input_Exception_Handling_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Input_Exception_Handling_Base() = default;
+  ~Spurr_Input_Exception_Handling_Base() override = default;
 
   virtual std::vector<std::string> ts_inputactions() const = 0;
 
@@ -1120,15 +1120,15 @@ public:
 
 class Spurr_Outputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Outputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Outputs_Base() = default;
 
-  Spurr_Outputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Outputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Outputs_Base() = default;
+  ~Spurr_Outputs_Base() override = default;
 
   virtual Spurr_Main_Outputs_Base& main_outputs_base() = 0;
   virtual const Spurr_Main_Outputs_Base& main_outputs_base() const = 0;
@@ -1148,15 +1148,15 @@ public:
 
 class Spurr_Sup_Brdf_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Sup_Brdf_Base() : Spurr_Type_Structure() {}
+  Spurr_Sup_Brdf_Base() = default;
 
-  Spurr_Sup_Brdf_Base(void* allocated_f_type_c)
+  explicit Spurr_Sup_Brdf_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Sup_Brdf_Base() = default;
+  ~Spurr_Sup_Brdf_Base() override = default;
 
   void print(std::ostream& output_stream) const override = 0;
 
@@ -1178,15 +1178,15 @@ public:
 
 class Spurr_Sup_Sleave_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Sup_Sleave_Base() : Spurr_Type_Structure() {}
+  Spurr_Sup_Sleave_Base() = default;
 
-  Spurr_Sup_Sleave_Base(void* allocated_f_type_c)
+  explicit Spurr_Sup_Sleave_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Sup_Sleave_Base() = default;
+  ~Spurr_Sup_Sleave_Base() override = default;
 
   void print(std::ostream& output_stream) const override = 0;
 
@@ -1205,15 +1205,15 @@ public:
 
 class Spurr_Sup_Ss_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Sup_Ss_Base() : Spurr_Type_Structure() {}
+  Spurr_Sup_Ss_Base() = default;
 
-  Spurr_Sup_Ss_Base(void* allocated_f_type_c)
+  explicit Spurr_Sup_Ss_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Sup_Ss_Base() = default;
+  ~Spurr_Sup_Ss_Base() override = default;
 
   void print(std::ostream& output_stream) const override = 0;
 
@@ -1229,15 +1229,15 @@ public:
 
 class Spurr_Sup_Inout_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Sup_Inout_Base() : Spurr_Type_Structure() {}
+  Spurr_Sup_Inout_Base() = default;
 
-  Spurr_Sup_Inout_Base(void* allocated_f_type_c)
+  explicit Spurr_Sup_Inout_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Sup_Inout_Base() = default;
+  ~Spurr_Sup_Inout_Base() override = default;
 
   virtual Spurr_Sup_Brdf_Base& sup_brdf_base() = 0;
   virtual const Spurr_Sup_Brdf_Base& sup_brdf_base() const = 0;
@@ -1255,15 +1255,15 @@ public:
 
 class Spurr_Fixed_Boolean_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Boolean_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Boolean_Base() = default;
 
-  Spurr_Fixed_Boolean_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Boolean_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Boolean_Base() = default;
+  ~Spurr_Fixed_Boolean_Base() override = default;
 
   virtual blitz::Array<bool, 1> ts_do_albtrn_media() const = 0;
   virtual void
@@ -1333,15 +1333,15 @@ public:
 
 class Spurr_Fixed_Control_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Control_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Control_Base() = default;
 
-  Spurr_Fixed_Control_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Control_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Control_Base() = default;
+  ~Spurr_Fixed_Control_Base() override = default;
 
   virtual const double& ts_asymtx_tolerance() const = 0;
   virtual void ts_asymtx_tolerance(const double& ts_asymtx_tolerance_in) = 0;
@@ -1383,15 +1383,15 @@ public:
 
 class Spurr_Fixed_Sunrays_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Sunrays_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Sunrays_Base() = default;
 
-  Spurr_Fixed_Sunrays_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Sunrays_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Sunrays_Base() = default;
+  ~Spurr_Fixed_Sunrays_Base() override = default;
 
   virtual const double& ts_flux_factor() const = 0;
   virtual void ts_flux_factor(const double& ts_flux_factor_in) = 0;
@@ -1403,15 +1403,15 @@ public:
 
 class Spurr_Fixed_Uservalues_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Uservalues_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Uservalues_Base() = default;
 
-  Spurr_Fixed_Uservalues_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Uservalues_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Uservalues_Base() = default;
+  ~Spurr_Fixed_Uservalues_Base() override = default;
 
   virtual const int& ts_n_user_levels() const = 0;
   virtual void ts_n_user_levels(const int& ts_n_user_levels_in) = 0;
@@ -1423,15 +1423,15 @@ public:
 
 class Spurr_Fixed_Chapman_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Chapman_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Chapman_Base() = default;
 
-  Spurr_Fixed_Chapman_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Chapman_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Chapman_Base() = default;
+  ~Spurr_Fixed_Chapman_Base() override = default;
 
   virtual const blitz::Array<int, 1>& ts_finegrid() const = 0;
   virtual void ts_finegrid(const blitz::Array<int, 1>& ts_finegrid_in) = 0;
@@ -1458,15 +1458,15 @@ public:
 
 class Spurr_Fixed_Optical_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Optical_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Optical_Base() = default;
 
-  Spurr_Fixed_Optical_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Optical_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Optical_Base() = default;
+  ~Spurr_Fixed_Optical_Base() override = default;
 
   virtual const double& ts_atmos_wavelength() const = 0;
   virtual void ts_atmos_wavelength(const double& ts_atmos_wavelength_in) = 0;
@@ -1499,15 +1499,15 @@ public:
 
 class Spurr_Fixed_Write_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Write_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Write_Base() = default;
 
-  Spurr_Fixed_Write_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Write_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Write_Base() = default;
+  ~Spurr_Fixed_Write_Base() override = default;
 
   virtual bool ts_do_debug_write() const = 0;
   virtual void ts_do_debug_write(const bool& ts_do_debug_write_in) = 0;
@@ -1539,15 +1539,15 @@ public:
 
 class Spurr_Fixed_Inputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Fixed_Inputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Fixed_Inputs_Base() = default;
 
-  Spurr_Fixed_Inputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Fixed_Inputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Fixed_Inputs_Base() = default;
+  ~Spurr_Fixed_Inputs_Base() override = default;
 
   virtual Spurr_Fixed_Boolean_Base& fixed_boolean_base() = 0;
   virtual const Spurr_Fixed_Boolean_Base& fixed_boolean_base() const = 0;
@@ -1577,15 +1577,15 @@ public:
 
 class Spurr_Modified_Boolean_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Modified_Boolean_Base() : Spurr_Type_Structure() {}
+  Spurr_Modified_Boolean_Base() = default;
 
-  Spurr_Modified_Boolean_Base(void* allocated_f_type_c)
+  explicit Spurr_Modified_Boolean_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Modified_Boolean_Base() = default;
+  ~Spurr_Modified_Boolean_Base() override = default;
 
   virtual bool ts_do_additional_mvout() const = 0;
   virtual void
@@ -1661,15 +1661,15 @@ public:
 
 class Spurr_Modified_Control_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Modified_Control_Base() : Spurr_Type_Structure() {}
+  Spurr_Modified_Control_Base() = default;
 
-  Spurr_Modified_Control_Base(void* allocated_f_type_c)
+  explicit Spurr_Modified_Control_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Modified_Control_Base() = default;
+  ~Spurr_Modified_Control_Base() override = default;
 
   virtual const int& ts_nmoments_input() const = 0;
   virtual void ts_nmoments_input(const int& ts_nmoments_input_in) = 0;
@@ -1681,15 +1681,15 @@ public:
 
 class Spurr_Modified_Sunrays_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Modified_Sunrays_Base() : Spurr_Type_Structure() {}
+  Spurr_Modified_Sunrays_Base() = default;
 
-  Spurr_Modified_Sunrays_Base(void* allocated_f_type_c)
+  explicit Spurr_Modified_Sunrays_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Modified_Sunrays_Base() = default;
+  ~Spurr_Modified_Sunrays_Base() override = default;
 
   virtual const blitz::Array<double, 1>& ts_beam_szas() const = 0;
   virtual void ts_beam_szas(const blitz::Array<double, 1>& ts_beam_szas_in) = 0;
@@ -1704,15 +1704,15 @@ public:
 
 class Spurr_Modified_Uservalues_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Modified_Uservalues_Base() : Spurr_Type_Structure() {}
+  Spurr_Modified_Uservalues_Base() = default;
 
-  Spurr_Modified_Uservalues_Base(void* allocated_f_type_c)
+  explicit Spurr_Modified_Uservalues_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Modified_Uservalues_Base() = default;
+  ~Spurr_Modified_Uservalues_Base() override = default;
 
   virtual const double& ts_geometry_specheight() const = 0;
   virtual void
@@ -1757,15 +1757,15 @@ public:
 
 class Spurr_Modified_Chapman_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Modified_Chapman_Base() : Spurr_Type_Structure() {}
+  Spurr_Modified_Chapman_Base() = default;
 
-  Spurr_Modified_Chapman_Base(void* allocated_f_type_c)
+  explicit Spurr_Modified_Chapman_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Modified_Chapman_Base() = default;
+  ~Spurr_Modified_Chapman_Base() override = default;
 
   virtual const double& ts_earth_radius() const = 0;
   virtual void ts_earth_radius(const double& ts_earth_radius_in) = 0;
@@ -1777,15 +1777,15 @@ public:
 
 class Spurr_Modified_Optical_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Modified_Optical_Base() : Spurr_Type_Structure() {}
+  Spurr_Modified_Optical_Base() = default;
 
-  Spurr_Modified_Optical_Base(void* allocated_f_type_c)
+  explicit Spurr_Modified_Optical_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Modified_Optical_Base() = default;
+  ~Spurr_Modified_Optical_Base() override = default;
 
   virtual const blitz::Array<double, 1>& ts_omega_total_input() const = 0;
   virtual void ts_omega_total_input(
@@ -1798,15 +1798,15 @@ public:
 
 class Spurr_Modified_Inputs_Base : public Spurr_Type_Structure {
 public:
-  Spurr_Modified_Inputs_Base() : Spurr_Type_Structure() {}
+  Spurr_Modified_Inputs_Base() = default;
 
-  Spurr_Modified_Inputs_Base(void* allocated_f_type_c)
+  explicit Spurr_Modified_Inputs_Base(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     ;
   }
 
-  virtual ~Spurr_Modified_Inputs_Base() = default;
+  ~Spurr_Modified_Inputs_Base() override = default;
 
   virtual Spurr_Modified_Boolean_Base& modified_boolean_base() = 0;
   virtual const Spurr_Modified_Boolean_Base& modified_boolean_base() const = 0;

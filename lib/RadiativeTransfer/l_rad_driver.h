@@ -32,7 +32,7 @@ public:
              bool Tms_Correction = false, bool Pure_nadir = false,
              const PsMode ps_mode = DETECT);
 
-  virtual ~LRadDriver();
+  ~LRadDriver() override;
 
   int surface_type() const { return surface_type_; }
   void surface_type(int s);
@@ -127,15 +127,17 @@ private:
   void check_rt_inputs();
 
   // Options configured at construction
-  int nstream, nstokes;
-  int surface_type_;
-  bool use_tms_correction;
-  bool pure_nadir;
-  bool regular_ps, enhanced_ps;
+  int nstream = 0;
+  int nstokes = 0;
+  int surface_type_ = 0;
+  bool use_tms_correction = false;
+  bool pure_nadir = false;
+  bool regular_ps = false;
+  bool enhanced_ps = false;
 
   // Integer boolean for l_rad indicating if jacobians are needed, false until linear
   // values are initialized
-  int need_jacobians_i;
+  int need_jacobians_i = 0;
 
   // Fortran ordered Blitz arrays used when calling l_rad. They are initialized on first use
   blitz::Array<double, 1> surface_param_f;
@@ -155,7 +157,7 @@ private:
 
   /// This points to Fortran 90 structure. We have a copy up here in
   /// C++ because we maintain the lifetime of this object here.
-  mutable void* l_rad_struct;
+  mutable void* l_rad_struct = nullptr;
   LRadDriver() : need_jacobians_i(0) {}
   friend class boost::serialization::access;
   template<class Archive>

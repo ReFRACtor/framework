@@ -26,7 +26,7 @@ bool check_brdf_inputs(boost::shared_ptr<VLidortRtDriver>& vlidort_driver)
   VLidort_Pars vlid_pars = VLidort_Pars::instance();
 
   if(vbrdf_check_status.ts_status_inputcheck() != vlid_pars.vlidort_success())
-    std::cerr << vbrdf_check_status << std::endl;
+    std::cerr << vbrdf_check_status << '\n';
 
   return vbrdf_check_status.ts_status_inputcheck() ==
          vlid_pars.vlidort_success();
@@ -322,10 +322,10 @@ BOOST_AUTO_TEST_CASE(lidort_consistency)
   double scen[3][3] = {
       {0.1, 1.0e-6, 1.0e-6}, {0.1, 1.0e-6, 1.0}, {0.9, 2.0e-2, 1.0e-6}};
 
-  for(int i = 0; i < 3; ++i) {
-    double albedo = scen[i][0];
-    double taur = scen[i][1] / vt.nlayer;
-    double taug = scen[i][2] / vt.nlayer;
+  for(auto& i : scen) {
+    double albedo = i[0];
+    double taur = i[1] / vt.nlayer;
+    double taug = i[2] / vt.nlayer;
     double od_v = taur + taug;
     double ssa_v = taur / od_v;
 
@@ -377,19 +377,19 @@ BOOST_AUTO_TEST_CASE(thermal_downwelling)
   double scen[3][4] = {{0.1, 1.0e-6, 1.0e-6, 2.0101793968e-07},
                        {0.1, 1.0e-6, 1.0, 8.7632813980e-02},
                        {0.9, 2.0e-2, 1.0e-6, 1.3981092762e-04}};
-  for(int i = 0; i < 3; ++i) {
+  for(auto& i : scen) {
     Array<double, 1> od1(1), ssa1(1);
-    od1 = scen[i][1] + scen[i][2];
-    ssa1 = scen[i][1] / od1(0);
-    vt.surface_params(0) = scen[i][0];
-    lt.surface_params(0) = scen[i][0];
+    od1 = i[1] + i[2];
+    ssa1 = i[1] / od1(0);
+    vt.surface_params(0) = i[0];
+    lt.surface_params(0) = i[0];
     Array<double, 1> refl_v(vt.vlidort_driver->reflectance_calculate(
         vt.heights, vt.sza(0), vt.azm(0), vt.zen(0), vt.surface_type,
         vt.surface_params, od1, ssa1, vt.pf.value(), bb, bb_atm));
     Array<double, 1> refl_l(lt.lidort_driver->reflectance_calculate(
         lt.heights, lt.sza(0), lt.zen(0), lt.azm(0), lt.surface_type,
         lt.surface_params, od1, ssa1, lt.pf.value(), bb, bb_atm));
-    BOOST_CHECK_CLOSE(refl_v(0), scen[i][3], 0.5);
+    BOOST_CHECK_CLOSE(refl_v(0), i[3], 0.5);
     BOOST_CHECK_CLOSE(refl_v(0), refl_l(0), 1e-4);
   }
 }
@@ -489,10 +489,10 @@ public:
                          {0.1, 1.0e-6, 1.0, 1.3773578071e-01},
                          {0.9, 2.0e-2, 1.0e-6, 1.3935331446e-02}};
 
-    for(int i = 0; i < 3; ++i) {
-      surface_params(0) = scen[i][0];
-      double taur_i = scen[i][1] / nlayer;
-      double taug_i = scen[i][2] / nlayer;
+    for(auto& i : scen) {
+      surface_params(0) = i[0];
+      double taur_i = i[1] / nlayer;
+      double taug_i = i[2] / nlayer;
       od = taur_i + taug_i;
       ssa.value() = taur_i / od.value();
 
@@ -508,8 +508,8 @@ public:
 
       // I includes the multiply-scattered thermal field in the Rayleigh
       // scenario (~3% above direct transmission alone).
-      BOOST_CHECK_CLOSE(s(0), scen[i][3], 0.05); // I, percent
-      BOOST_CHECK_SMALL(s(1), 1e-8);             // Q ~ 0 (see above)
+      BOOST_CHECK_CLOSE(s(0), i[3], 0.05); // I, percent
+      BOOST_CHECK_SMALL(s(1), 1e-8);       // Q ~ 0 (see above)
     }
   }
 };
@@ -544,15 +544,15 @@ BOOST_AUTO_TEST_CASE(thermal_downwelling_iqu)
   double scen[3][4] = {{0.1, 1.0e-6, 1.0e-6, 2.4539755368e-07},
                        {0.1, 1.0e-6, 1.0, 9.7736091015e-02},
                        {0.9, 2.0e-2, 1.0e-6, 1.7031009666e-04}};
-  for(int i = 0; i < 3; ++i) {
-    t.surface_params(0) = scen[i][0];
-    t.od = (scen[i][1] + scen[i][2]) / t.nlayer;
-    t.ssa.value() = scen[i][1] / (scen[i][1] + scen[i][2]);
+  for(auto& i : scen) {
+    t.surface_params(0) = i[0];
+    t.od = (i[1] + i[2]) / t.nlayer;
+    t.ssa.value() = i[1] / (i[1] + i[2]);
     Array<double, 1> s(t.vlidort_driver->reflectance_calculate(
         t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type,
         t.surface_params, t.od.value(), t.ssa.value(), t.pf.value(), bb,
         bb_atm));
-    BOOST_CHECK_CLOSE(s(0), scen[i][3], 0.5);
+    BOOST_CHECK_CLOSE(s(0), i[3], 0.5);
     BOOST_CHECK_SMALL(s(1), 1e-8);
     BOOST_CHECK_SMALL(s(2), 1e-8);
   }

@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "twostream_rt.h"
 #include "lidort_fixture.h"
 #include "unit_test_support.h"
@@ -52,8 +54,8 @@ void compare_lidort_2stream(
   Range all = Range::all();
   if(debug_output) {
     std::cerr << std::scientific << std::setprecision(10);
-    std::cerr << "lid_rad = " << lid_rad_jac.value()(all, 0) << std::endl
-              << "ts_rad = " << ts_rad_jac.value()(all, 0) << std::endl;
+    std::cerr << "lid_rad = " << lid_rad_jac.value()(all, 0) << '\n'
+              << "ts_rad = " << ts_rad_jac.value()(all, 0) << '\n';
   }
 
   BOOST_CHECK_MATRIX_CLOSE_TOL(lid_rad_jac.value()(all, 0),
@@ -62,14 +64,14 @@ void compare_lidort_2stream(
   for(int jac_idx = 0; jac_idx < ts_rad_jac.jacobian().depth(); jac_idx++) {
     if(debug_output) {
       std::cerr << jac_idx << ": " << state_vector->state_vector_name()(jac_idx)
-                << std::endl;
+                << '\n';
       std::cerr << jac_idx << " -- l: ";
       for(int wn_idx = 0; wn_idx < lid_rad_jac.jacobian().rows(); wn_idx++)
         std::cerr << lid_rad_jac.jacobian()(wn_idx, 0, jac_idx) << " ";
-      std::cerr << std::endl << jac_idx << " -- t: ";
+      std::cerr << '\n' << jac_idx << " -- t: ";
       for(int wn_idx = 0; wn_idx < ts_rad_jac.jacobian().rows(); wn_idx++)
         std::cerr << ts_rad_jac.jacobian()(wn_idx, 0, jac_idx) << " ";
-      std::cerr << std::endl;
+      std::cerr << '\n';
     }
     BOOST_CHECK_MATRIX_CLOSE_TOL(lid_rad_jac.jacobian()(all, 0, jac_idx),
                                  ts_rad_jac.jacobian()(all, 0, jac_idx), 1e-8);
@@ -150,8 +152,8 @@ void check_twostream_multi_view_rt(LidortLambertianFixture& f,
                                    bool plane_parallel)
 {
   Lidort_Pars p = Lidort_Pars::instance();
-  int nmax = std::min(std::min(p.maxbeams(), p.max_user_streams()),
-                      std::min(p.max_user_relazms(), p.max_user_obsgeoms()));
+  int nmax = std::min({p.maxbeams(), p.max_user_streams(), p.max_user_relazms(),
+                       p.max_user_obsgeoms()});
   int nview = std::min(5, nmax);
   FeDisableException disable_fp;
   Array<double, 1> sza(1), zen_all(5), azm_all(5);

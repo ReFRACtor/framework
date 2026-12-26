@@ -16,7 +16,7 @@ namespace FullPhysics {
 class RadiativeTransferImpBase
   : public SubStateVectorArray<RadiativeTransferRetrievable> {
 public:
-  virtual ~RadiativeTransferImpBase() {}
+  ~RadiativeTransferImpBase() override = default;
 
   //-----------------------------------------------------------------------
   /// For the sake of being able to return a Spectrum class from Python
@@ -47,12 +47,12 @@ protected:
   /// Default constructor, derived class should call init if they use this
   /// constructor.
   //-----------------------------------------------------------------------
-  RadiativeTransferImpBase() {}
+  RadiativeTransferImpBase() = default;
 
   //-----------------------------------------------------------------------
   /// Constructor that sets the coefficient() values.
   //-----------------------------------------------------------------------
-  RadiativeTransferImpBase(const blitz::Array<double, 1>& Coeff)
+  explicit RadiativeTransferImpBase(const blitz::Array<double, 1>& Coeff)
   {
     init(Coeff);
   }
@@ -62,8 +62,8 @@ private:
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<RadiativeTransferRetrievable>
-    SubStateVectorArrayRadiativeTransferRetrievable;
+using SubStateVectorArrayRadiativeTransferRetrievable =
+    SubStateVectorArray<RadiativeTransferRetrievable>;
 }
 
 FP_EXPORT_KEY(RadiativeTransferImpBase);

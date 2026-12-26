@@ -22,12 +22,13 @@
 #include "spurr_brdf_types.h"
 #include <cmath>
 #include <algorithm>
+#include <numbers>
 
 using namespace FullPhysics;
 using namespace blitz;
 
 namespace {
-const double PI = 3.14159265358979323846;
+const double PI = std::numbers::pi;
 
 // Ross-thick kernel, relative azimuth in radians (0 = forward scattering
 // in the convention of the MODIS kernels, hot spot at phi = 0 and equal zeniths)
@@ -52,7 +53,8 @@ double li_sparse(double sza, double vza, double phi, double hb = 2.0,
       hb * sqrt(d * d + pow(tp * tv * sin(phi), 2)) / (1.0 / cp + 1.0 / cv);
   cost = std::min(1.0, std::max(-1.0, cost));
   double t = acos(cost);
-  double o = (1.0 / PI) * (t - sin(t) * cost) * (1.0 / cp + 1.0 / cv);
+  double o =
+      (std::numbers::inv_pi) * (t - sin(t) * cost) * (1.0 / cp + 1.0 / cv);
   return o - (1.0 / cp + 1.0 / cv) + 0.5 * (1.0 + cxi) / (cp * cv);
 }
 
@@ -153,7 +155,7 @@ BOOST_FIXTURE_TEST_SUITE(ross_li_lidort, GlobalFixture)
 
 class RossLiLidort : public LidortDriverRossLiFixture {
 public:
-  RossLiLidort(int stype = ROSSLI)
+  explicit RossLiLidort(int stype = ROSSLI)
   {
     if(stype != ROSSLI) {
       surface_type = stype;
@@ -548,7 +550,8 @@ BOOST_FIXTURE_TEST_SUITE(ross_li_vlidort, GlobalFixture)
 
 class RossLiVlidort : public VLidortDriverRossLiFixture {
 public:
-  RossLiVlidort(int ns = 1, int stype = ROSSLI) : VLidortDriverRossLiFixture(ns)
+  explicit RossLiVlidort(int ns = 1, int stype = ROSSLI)
+    : VLidortDriverRossLiFixture(ns)
   {
     if(stype != ROSSLI) {
       surface_type = stype;

@@ -33,8 +33,8 @@ BOOST_AUTO_TEST_CASE(compare_with_offline)
       expt_data->read_field<int, 1>("bin_indexes_packed");
 
   // Compare number of bin points, if this isn't the same the following certainly won't work
-  std::cerr << "expt = " << num_bin_points_expt << std::endl;
-  std::cerr << "calc = " << binning.num_bin_points() << std::endl;
+  std::cerr << "expt = " << num_bin_points_expt << '\n';
+  std::cerr << "calc = " << binning.num_bin_points() << '\n';
   BOOST_CHECK_MATRIX_CLOSE(num_bin_points_expt, binning.num_bin_points());
 
   // Compare bin indexes while unpacking the saved values

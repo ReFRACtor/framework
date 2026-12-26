@@ -5,6 +5,7 @@
 #include <blitz/array.h>
 
 #include "fp_exception.h"
+#include "fortran_string.h"
 #include "vlidort_interface_types.h"
 #include "spurr_interface_masters.h"
 #include "spurr_failure_message.h"
@@ -52,7 +53,7 @@ public:
     vbrdf_sup_outputstatus_.reset(new VBrdf_Output_Exception_Handling());
   }
 
-  virtual ~VBrdf_Linsup_Masters() = default;
+  ~VBrdf_Linsup_Masters() override = default;
 
   VBrdf_Sup_Inputs& vbrdf_sup_in() { return *vbrdf_sup_in_; }
 
@@ -225,7 +226,7 @@ public:
        VLidort_Pars::instance().vlidort_success()) {
       std::stringstream err_msg;
       err_msg << "VLIDORT BRDF supplement Error at " << __FILE__ << ":"
-              << __LINE__ << std::endl
+              << __LINE__ << '\n'
               << spurr_failure_message(vbrdf_sup_outputstatus());
       throw Exception(err_msg.str());
     }
@@ -275,17 +276,15 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VBrdf_Linsup_Masters:" << std::endl
-                  << "          vbrdf_sup_in: " << vbrdf_sup_in() << std::endl
-                  << "       vbrdf_linsup_in: " << vbrdf_linsup_in()
-                  << std::endl
+    output_stream << "VBrdf_Linsup_Masters:" << '\n'
+                  << "          vbrdf_sup_in: " << vbrdf_sup_in() << '\n'
+                  << "       vbrdf_linsup_in: " << vbrdf_linsup_in() << '\n'
                   << " vbrdf_sup_inputstatus: " << vbrdf_sup_inputstatus()
-                  << std::endl
-                  << "         vbrdf_sup_out: " << vbrdf_sup_out() << std::endl
-                  << "      vbrdf_linsup_out: " << vbrdf_linsup_out()
-                  << std::endl
+                  << '\n'
+                  << "         vbrdf_sup_out: " << vbrdf_sup_out() << '\n'
+                  << "      vbrdf_linsup_out: " << vbrdf_linsup_out() << '\n'
                   << "vbrdf_sup_outputstatus: " << vbrdf_sup_outputstatus()
-                  << std::endl;
+                  << '\n';
   }
 
 private:
@@ -345,7 +344,7 @@ public:
     vbrdf_sup_outputstatus_.reset(new VBrdf_Output_Exception_Handling());
   }
 
-  virtual ~VBrdf_Sup_Masters() = default;
+  ~VBrdf_Sup_Masters() override = default;
 
   VBrdf_Sup_Inputs& vbrdf_sup_in() { return *vbrdf_sup_in_; }
 
@@ -469,7 +468,7 @@ public:
        VLidort_Pars::instance().vlidort_success()) {
       std::stringstream err_msg;
       err_msg << "VLIDORT BRDF supplement Error at " << __FILE__ << ":"
-              << __LINE__ << std::endl
+              << __LINE__ << '\n'
               << spurr_failure_message(vbrdf_sup_outputstatus());
       throw Exception(err_msg.str());
     }
@@ -515,13 +514,13 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VBrdf_Sup_Masters:" << std::endl
-                  << "          vbrdf_sup_in: " << vbrdf_sup_in() << std::endl
+    output_stream << "VBrdf_Sup_Masters:" << '\n'
+                  << "          vbrdf_sup_in: " << vbrdf_sup_in() << '\n'
                   << " vbrdf_sup_inputstatus: " << vbrdf_sup_inputstatus()
-                  << std::endl
-                  << "         vbrdf_sup_out: " << vbrdf_sup_out() << std::endl
+                  << '\n'
+                  << "         vbrdf_sup_out: " << vbrdf_sup_out() << '\n'
                   << "vbrdf_sup_outputstatus: " << vbrdf_sup_outputstatus()
-                  << std::endl;
+                  << '\n';
   }
 
 private:
@@ -577,7 +576,7 @@ public:
     vlidort_inputstatus_.reset(new VLidort_Input_Exception_Handling());
   }
 
-  virtual ~VLidort_Inputs() = default;
+  ~VLidort_Inputs() override = default;
 
   VLidort_Sup_Inout& vlidort_sup() { return *vlidort_sup_; }
 
@@ -744,12 +743,11 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Inputs:" << std::endl
-                  << "        vlidort_sup: " << vlidort_sup() << std::endl
-                  << "      vlidort_fixin: " << vlidort_fixin() << std::endl
-                  << "      vlidort_modin: " << vlidort_modin() << std::endl
-                  << "vlidort_inputstatus: " << vlidort_inputstatus()
-                  << std::endl;
+    output_stream << "VLidort_Inputs:" << '\n'
+                  << "        vlidort_sup: " << vlidort_sup() << '\n'
+                  << "      vlidort_fixin: " << vlidort_fixin() << '\n'
+                  << "      vlidort_modin: " << vlidort_modin() << '\n'
+                  << "vlidort_inputstatus: " << vlidort_inputstatus() << '\n';
   }
 
 private:
@@ -797,7 +795,7 @@ public:
     vlidort_out_.reset(new VLidort_Outputs());
   }
 
-  virtual ~VLidort_Masters() = default;
+  ~VLidort_Masters() override = default;
 
   VLidort_Fixed_Inputs& vlidort_fixin() { return *vlidort_fixin_; }
 
@@ -907,7 +905,7 @@ public:
        vlidort_out().status().ts_status_calculation() !=
            vlid_pars.vlidort_success()) {
       std::stringstream err_msg;
-      err_msg << "VLIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl
+      err_msg << "VLIDORT Error at " << __FILE__ << ":" << __LINE__ << '\n'
               << spurr_failure_message(vlidort_out().status(),
                                        vlid_pars.vlidort_success());
       throw Exception(err_msg.str());
@@ -948,11 +946,11 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Masters:" << std::endl
-                  << "vlidort_fixin: " << vlidort_fixin() << std::endl
-                  << "vlidort_modin: " << vlidort_modin() << std::endl
-                  << "  vlidort_sup: " << vlidort_sup() << std::endl
-                  << "  vlidort_out: " << vlidort_out() << std::endl;
+    output_stream << "VLidort_Masters:" << '\n'
+                  << "vlidort_fixin: " << vlidort_fixin() << '\n'
+                  << "vlidort_modin: " << vlidort_modin() << '\n'
+                  << "  vlidort_sup: " << vlidort_sup() << '\n'
+                  << "  vlidort_out: " << vlidort_out() << '\n';
   }
 
 private:
@@ -1012,7 +1010,7 @@ public:
     vlidort_inputstatus_.reset(new VLidort_Input_Exception_Handling());
   }
 
-  virtual ~VLidort_L_Inputs() = default;
+  ~VLidort_L_Inputs() override = default;
 
   VLidort_Linsup_Inout& vlidort_linsup() { return *vlidort_linsup_; }
 
@@ -1237,14 +1235,13 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_L_Inputs:" << std::endl
-                  << "     vlidort_linsup: " << vlidort_linsup() << std::endl
-                  << "      vlidort_fixin: " << vlidort_fixin() << std::endl
-                  << "      vlidort_modin: " << vlidort_modin() << std::endl
-                  << "   vlidort_linfixin: " << vlidort_linfixin() << std::endl
-                  << "   vlidort_linmodin: " << vlidort_linmodin() << std::endl
-                  << "vlidort_inputstatus: " << vlidort_inputstatus()
-                  << std::endl;
+    output_stream << "VLidort_L_Inputs:" << '\n'
+                  << "     vlidort_linsup: " << vlidort_linsup() << '\n'
+                  << "      vlidort_fixin: " << vlidort_fixin() << '\n'
+                  << "      vlidort_modin: " << vlidort_modin() << '\n'
+                  << "   vlidort_linfixin: " << vlidort_linfixin() << '\n'
+                  << "   vlidort_linmodin: " << vlidort_linmodin() << '\n'
+                  << "vlidort_inputstatus: " << vlidort_inputstatus() << '\n';
   }
 
 private:
@@ -1306,7 +1303,7 @@ public:
     vlidort_linout_.reset(new VLidort_Linoutputs());
   }
 
-  virtual ~VLidort_Lcs_Masters() = default;
+  ~VLidort_Lcs_Masters() override = default;
 
   VLidort_Fixed_Inputs& vlidort_fixin() { return *vlidort_fixin_; }
 
@@ -1524,7 +1521,7 @@ public:
        vlidort_out().status().ts_status_calculation() !=
            vlid_pars.vlidort_success()) {
       std::stringstream err_msg;
-      err_msg << "VLIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl
+      err_msg << "VLIDORT Error at " << __FILE__ << ":" << __LINE__ << '\n'
               << spurr_failure_message(vlidort_out().status(),
                                        vlid_pars.vlidort_success());
       throw Exception(err_msg.str());
@@ -1575,15 +1572,15 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Lcs_Masters:" << std::endl
-                  << "   vlidort_fixin: " << vlidort_fixin() << std::endl
-                  << "   vlidort_modin: " << vlidort_modin() << std::endl
-                  << "     vlidort_sup: " << vlidort_sup() << std::endl
-                  << "     vlidort_out: " << vlidort_out() << std::endl
-                  << "vlidort_linfixin: " << vlidort_linfixin() << std::endl
-                  << "vlidort_linmodin: " << vlidort_linmodin() << std::endl
-                  << "  vlidort_linsup: " << vlidort_linsup() << std::endl
-                  << "  vlidort_linout: " << vlidort_linout() << std::endl;
+    output_stream << "VLidort_Lcs_Masters:" << '\n'
+                  << "   vlidort_fixin: " << vlidort_fixin() << '\n'
+                  << "   vlidort_modin: " << vlidort_modin() << '\n'
+                  << "     vlidort_sup: " << vlidort_sup() << '\n'
+                  << "     vlidort_out: " << vlidort_out() << '\n'
+                  << "vlidort_linfixin: " << vlidort_linfixin() << '\n'
+                  << "vlidort_linmodin: " << vlidort_linmodin() << '\n'
+                  << "  vlidort_linsup: " << vlidort_linsup() << '\n'
+                  << "  vlidort_linout: " << vlidort_linout() << '\n';
   }
 
 private:
@@ -1647,7 +1644,7 @@ public:
     vlidort_linout_.reset(new VLidort_Linoutputs());
   }
 
-  virtual ~VLidort_Lps_Masters() = default;
+  ~VLidort_Lps_Masters() override = default;
 
   VLidort_Fixed_Inputs& vlidort_fixin() { return *vlidort_fixin_; }
 
@@ -1865,7 +1862,7 @@ public:
        vlidort_out().status().ts_status_calculation() !=
            vlid_pars.vlidort_success()) {
       std::stringstream err_msg;
-      err_msg << "VLIDORT Error at " << __FILE__ << ":" << __LINE__ << std::endl
+      err_msg << "VLIDORT Error at " << __FILE__ << ":" << __LINE__ << '\n'
               << spurr_failure_message(vlidort_out().status(),
                                        vlid_pars.vlidort_success());
       throw Exception(err_msg.str());
@@ -1916,15 +1913,15 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Lps_Masters:" << std::endl
-                  << "   vlidort_fixin: " << vlidort_fixin() << std::endl
-                  << "   vlidort_modin: " << vlidort_modin() << std::endl
-                  << "     vlidort_sup: " << vlidort_sup() << std::endl
-                  << "     vlidort_out: " << vlidort_out() << std::endl
-                  << "vlidort_linfixin: " << vlidort_linfixin() << std::endl
-                  << "vlidort_linmodin: " << vlidort_linmodin() << std::endl
-                  << "  vlidort_linsup: " << vlidort_linsup() << std::endl
-                  << "  vlidort_linout: " << vlidort_linout() << std::endl;
+    output_stream << "VLidort_Lps_Masters:" << '\n'
+                  << "   vlidort_fixin: " << vlidort_fixin() << '\n'
+                  << "   vlidort_modin: " << vlidort_modin() << '\n'
+                  << "     vlidort_sup: " << vlidort_sup() << '\n'
+                  << "     vlidort_out: " << vlidort_out() << '\n'
+                  << "vlidort_linfixin: " << vlidort_linfixin() << '\n'
+                  << "vlidort_linmodin: " << vlidort_linmodin() << '\n'
+                  << "  vlidort_linsup: " << vlidort_linsup() << '\n'
+                  << "  vlidort_linout: " << vlidort_linout() << '\n';
   }
 
 private:
@@ -1990,7 +1987,7 @@ public:
     vlidort_vbrdfcheck_status_.reset(new VLidort_Exception_Handling());
   }
 
-  virtual ~VLidort_Vbrdf_Sup_Accessories() = default;
+  ~VLidort_Vbrdf_Sup_Accessories() override = default;
 
   VBrdf_Sup_Outputs& vbrdf_sup_out() { return *vbrdf_sup_out_; }
 
@@ -2204,18 +2201,14 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Vbrdf_Sup_Accessories:" << std::endl
-                  << "            vbrdf_sup_out: " << vbrdf_sup_out()
-                  << std::endl
-                  << "            vlidort_fixin: " << vlidort_fixin()
-                  << std::endl
-                  << "            vlidort_modin: " << vlidort_modin()
-                  << std::endl
-                  << "              vlidort_sup: " << vlidort_sup() << std::endl
-                  << "             vbrdf_sup_in: " << vbrdf_sup_in()
-                  << std::endl
+    output_stream << "VLidort_Vbrdf_Sup_Accessories:" << '\n'
+                  << "            vbrdf_sup_out: " << vbrdf_sup_out() << '\n'
+                  << "            vlidort_fixin: " << vlidort_fixin() << '\n'
+                  << "            vlidort_modin: " << vlidort_modin() << '\n'
+                  << "              vlidort_sup: " << vlidort_sup() << '\n'
+                  << "             vbrdf_sup_in: " << vbrdf_sup_in() << '\n'
                   << "vlidort_vbrdfcheck_status: "
-                  << vlidort_vbrdfcheck_status() << std::endl;
+                  << vlidort_vbrdfcheck_status() << '\n';
   }
 
 private:
@@ -2227,7 +2220,7 @@ private:
   boost::shared_ptr<VLidort_Exception_Handling> vlidort_vbrdfcheck_status_;
 
   // Serialization support
-  VLidort_Vbrdf_Sup_Accessories() {}
+  VLidort_Vbrdf_Sup_Accessories() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

@@ -10,7 +10,7 @@ namespace FullPhysics {
 
 class PCAEigenSolver : public virtual GenericObject {
 public:
-  ~PCAEigenSolver() = default;
+  ~PCAEigenSolver() override = default;
 
   /// Returns the lograithmic mean of the input data averaged over their second dimension
   /// Each array in the vector will have the size of the first dimension of the data

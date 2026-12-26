@@ -15,7 +15,7 @@ class RadiativeTransferFixedStokesCoefficient
   : public RadiativeTransfer,
     public Observable<std::vector<boost::shared_ptr<NamedSpectrum>>> {
 public:
-  virtual ~RadiativeTransferFixedStokesCoefficient() {}
+  ~RadiativeTransferFixedStokesCoefficient() override = default;
 
   //-----------------------------------------------------------------------
   /// Stokes coefficients used to go from Stokes vector to scalar
@@ -69,7 +69,7 @@ protected:
   /// parameters to reflectance.
   //-----------------------------------------------------------------------
 
-  RadiativeTransferFixedStokesCoefficient(
+  explicit RadiativeTransferFixedStokesCoefficient(
       const boost::shared_ptr<StokesCoefficient>& Stokes_coef)
     : stokes_coef(Stokes_coef)
   {
@@ -79,7 +79,7 @@ protected:
   /// Default constructor, derived classes should set up stokes_coef.
   //-----------------------------------------------------------------------
 
-  RadiativeTransferFixedStokesCoefficient() {}
+  RadiativeTransferFixedStokesCoefficient() = default;
 
   /// Object to go from stokes vector to reflectance.
   boost::shared_ptr<StokesCoefficient> stokes_coef;

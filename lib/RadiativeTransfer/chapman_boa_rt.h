@@ -12,8 +12,8 @@ class ChapmanBoaRT;
 
 class ChapmanBoaRTCache : public CalculationCacheIndexed<ChapmanBoaRT> {
 public:
-  ChapmanBoaRTCache() {}
-  virtual ~ChapmanBoaRTCache() {}
+  ChapmanBoaRTCache() = default;
+  ~ChapmanBoaRTCache() override = default;
   void fill_cache(const ChapmanBoaRT& C, int Spec_index) override;
   boost::shared_ptr<ChapmanBOA> chapman_boa;
 private:
@@ -34,7 +34,7 @@ public:
                const blitz::Array<double, 1>& Sza,
                const SpectralBound& Spec_bound);
 
-  virtual ~ChapmanBoaRT() {}
+  ~ChapmanBoaRT() override = default;
 
   int number_stokes() const override { return 1; }
 
@@ -84,7 +84,7 @@ private:
   void init_cache(int N);
   /// Solar zenith angles per spectrometer
   blitz::Array<double, 1> sza;
-  ChapmanBoaRT() {}
+  ChapmanBoaRT() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

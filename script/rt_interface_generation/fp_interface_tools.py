@@ -46,6 +46,15 @@ def c_decl_lines(arg_dict):
         arg_lines.append(var_str)
     return "\n".join(arg_lines)
 
+def c_member_lines(arg_dict):
+    """c_decl_lines for the members of a class: the scalars start as 0."""
+    lines = []
+    for line in c_decl_lines(arg_dict).split("\n"):
+        if re.match(r"(int|bool|double|float) \w+;$", line):
+            line = line[:-1] + " = %s;" % {"bool": "false", "int": "0"}.get(line.split()[0], "0.0")
+        lines.append(line)
+    return "\n".join(lines)
+
 def f_arg_name_list(arg_dict):
     return ", &\n".join([ "%s" % n for n in arg_dict.keys() ])
 
@@ -75,6 +84,7 @@ def render(filename, template, **kwargs):
 TMPL_ENV = Environment(loader=FileSystemLoader(os.path.join(os.path.dirname(__file__), 'templates')))
 TMPL_ENV.filters['c_arg_decl_list'] = c_arg_decl_list
 TMPL_ENV.filters['c_decl_lines'] = c_decl_lines
+TMPL_ENV.filters['c_member_lines'] = c_member_lines
 TMPL_ENV.filters['f_arg_name_list'] = f_arg_name_list
 TMPL_ENV.filters['f_decl_lines'] = f_decl_lines
 TMPL_ENV.filters['one_or_more_lines'] = one_or_more_lines

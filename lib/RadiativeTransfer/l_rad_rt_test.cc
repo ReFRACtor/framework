@@ -39,7 +39,7 @@ public:
         lidort_rt->number_stokes(), true);
     check_tol = 1e-6;
   }
-  virtual ~LRadLambertianFixture() {}
+  ~LRadLambertianFixture() override = default;
 
   double check_tol;
   boost::shared_ptr<LRadRt> rt_first_order;
@@ -74,7 +74,7 @@ public:
                    pure_nadir, lidort_rt->number_stokes(), true));
     check_tol = 1e-6;
   }
-  virtual ~LRadCoxmunkFixture() {}
+  ~LRadCoxmunkFixture() override = default;
 
   double check_tol;
   boost::shared_ptr<LRadRt> rt_first_order;
@@ -99,7 +99,7 @@ std::vector<int> quick_sv_index(const StateVector& Sv,
   for(const auto& n : Names) {
     int found = -1;
     for(int i = 0; i < nm.rows() && found < 0; ++i)
-      if(nm(i).find(n) != std::string::npos)
+      if(nm(i).contains(n))
         found = i;
     BOOST_REQUIRE_MESSAGE(found >= 0, "no state vector element named " << n);
     res.push_back(found);
@@ -807,14 +807,14 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
       // if needed for debugging
       bool debug = false;
       if(debug || (diff > 1e-6)) {
-        std::cerr << "SV:" << i << ", Initial guess: " << sv0(i) << std::endl
-                  << "epsilon = " << epsilon(i) << std::endl
-                  << "abs diff = " << diff << std::endl;
+        std::cerr << "SV:" << i << ", Initial guess: " << sv0(i) << '\n'
+                  << "epsilon = " << epsilon(i) << '\n'
+                  << "abs diff = " << diff << '\n';
         double fdmax_diff = max(abs(jacfd));
         if(fdmax_diff > 0.0)
-          std::cerr << "rel diff = " << diff / fdmax_diff << std::endl;
-        std::cerr << "analytic: " << jac(0, Range::all(), i) << std::endl
-                  << "finite diff: " << jacfd << std::endl;
+          std::cerr << "rel diff = " << diff / fdmax_diff << '\n';
+        std::cerr << "analytic: " << jac(0, Range::all(), i) << '\n'
+                  << "finite diff: " << jacfd << '\n';
       }
       BOOST_CHECK(diff < 1e-6);
     }
@@ -848,14 +848,14 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
     // if needed for debugging
     bool debug = false;
     if(debug || (diff > 1e-4)) {
-      std::cerr << "SV:" << i << ", Initial guess: " << sv0(i) << std::endl
-                << "epsilon = " << epsilon(i) << std::endl
-                << "abs diff = " << diff << std::endl;
+      std::cerr << "SV:" << i << ", Initial guess: " << sv0(i) << '\n'
+                << "epsilon = " << epsilon(i) << '\n'
+                << "abs diff = " << diff << '\n';
       double fdmax_diff = max(abs(jacfd));
       if(fdmax_diff > 0.0)
-        std::cerr << "rel diff = " << diff / fdmax_diff << std::endl;
-      std::cerr << "analytic: " << jac(0, Range::all(), i) << std::endl
-                << "finite diff: " << jacfd << std::endl;
+        std::cerr << "rel diff = " << diff / fdmax_diff << '\n';
+      std::cerr << "analytic: " << jac(0, Range::all(), i) << '\n'
+                << "finite diff: " << jacfd << '\n';
     }
     BOOST_CHECK(diff < 1e-4);
   }

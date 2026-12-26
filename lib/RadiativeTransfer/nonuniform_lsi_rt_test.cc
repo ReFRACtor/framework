@@ -32,9 +32,9 @@ void refl_compare(const Array<double, 1>& grid_1,
   }
   BOOST_CHECK_EQUAL(sum(abs(grid_2 - temp_grid_2)), 0);
   double temp = max(abs((refl_2 - temp_refl_2) / (refl_2 + temp_refl_2) * 2.0));
-  std::cout << std::endl
+  std::cout << '\n'
             << test_name << ": Checking if the following true: " << temp
-            << " < " << tol << std::endl;
+            << " < " << tol << '\n';
   BOOST_CHECK(temp < tol);
 }
 
@@ -59,10 +59,10 @@ void jac_compare(const Array<double, 1>& grid_1, const Array<double, 2>& jac_1,
     double col_norm_L1 = sum(abs(temp_jac_2(all, i_c) + jac_2(all, i_c))) / 2.0;
     if(col_norm_L1 != 0) {
       double temp = col_diff_norm_L1 / col_norm_L1;
-      std::cout << std::endl
+      std::cout << '\n'
                 << test_name
                 << "Checking if the following true for column indexed " << i_c
-                << ": " << temp << " < " << tol << std::endl;
+                << ": " << temp << " < " << tol << '\n';
       BOOST_CHECK(temp < tol);
     }
   }
@@ -253,7 +253,7 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
 namespace {
 class NonuniformQuick {
 public:
-  NonuniformQuick(const ConfigurationFixture& F)
+  explicit NonuniformQuick(const ConfigurationFixture& F)
   {
     IfstreamCs grid_in1(
         F.test_data_dir() +

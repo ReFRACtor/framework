@@ -27,7 +27,7 @@ public:
         const boost::shared_ptr<RadiativeTransferSingleWn>& High_stream_rt,
         const HdfFile& Config_file, const std::string& Lsi_group = "LSI",
         double Water_vapor_fraction_threshold = 0.8);
-  virtual ~LsiRt() {}
+  ~LsiRt() override = default;
   int number_stokes() const override { return high_stream_rt->number_stokes(); }
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
                                  int Spec_index) const override;
@@ -58,20 +58,20 @@ private:
   boost::shared_ptr<RadiativeTransferSingleWn> low_stream_rt, high_stream_rt;
   std::vector<std::vector<double>> optical_depth_boundary;
   std::vector<std::string> main_gas;
-  double wv_threshold;
+  double wv_threshold = 0.0;
   mutable blitz::Array<double, 2> stokes_only;
   mutable ArrayAd<double, 2> stokes_and_jac;
   mutable ArrayAd<double, 1> gas_opd;
   mutable blitz::Array<int, 1> wv_index;
-  typedef LinearInterpolate<AutoDerivative<double>,
-                            blitz::Array<AutoDerivative<double>, 1>>
-      linear_interp_type;
-  typedef LogLinearInterpolate<AutoDerivative<double>,
-                               blitz::Array<AutoDerivative<double>, 1>>
-      log_linear_interp_type;
+  using linear_interp_type =
+      LinearInterpolate<AutoDerivative<double>,
+                        blitz::Array<AutoDerivative<double>, 1>>;
+  using log_linear_interp_type =
+      LogLinearInterpolate<AutoDerivative<double>,
+                           blitz::Array<AutoDerivative<double>, 1>>;
   mutable std::vector<linear_interp_type> linear_interp;
   mutable std::vector<log_linear_interp_type> log_linear_interp;
-  LsiRt() {}
+  LsiRt() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

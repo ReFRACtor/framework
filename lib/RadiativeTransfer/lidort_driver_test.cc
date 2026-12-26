@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "lidort_rt_driver.h"
 #include "unit_test_support.h"
 #include "lidort_fixture.h"
@@ -24,7 +26,7 @@ bool check_brdf_inputs(boost::shared_ptr<LidortRtDriver>& lidort_driver)
   Lidort_Pars lid_pars = Lidort_Pars::instance();
 
   if(brdf_check_status.ts_status_inputcheck() != lid_pars.lidort_success())
-    std::cerr << brdf_check_status << std::endl;
+    std::cerr << brdf_check_status << '\n';
 
   return brdf_check_status.ts_status_inputcheck() == lid_pars.lidort_success();
 }
@@ -306,15 +308,15 @@ void check_lidort_thermal_downwelling(
   double scen[3][4] = {{0.1, 1.0e-6, 1.0e-6, 2.0101793968e-07},
                        {0.1, 1.0e-6, 1.0, 8.7632813980e-02},
                        {0.9, 2.0e-2, 1.0e-6, 1.3981092762e-04}};
-  for(int i = 0; i < 3; ++i) {
-    t.surface_params(0) = scen[i][0];
-    t.od = (scen[i][1] + scen[i][2]) / t.nlayer;
-    t.ssa.value() = scen[i][1] / (scen[i][1] + scen[i][2]);
+  for(auto& i : scen) {
+    t.surface_params(0) = i[0];
+    t.od = (i[1] + i[2]) / t.nlayer;
+    t.ssa.value() = i[1] / (i[1] + i[2]);
     Array<double, 1> refl(ldriver->reflectance_calculate(
         t.heights, t.sza(0), t.zen(0), t.azm(0), t.surface_type,
         t.surface_params, t.od.value(), t.ssa.value(), t.pf.value(), bb,
         bb_atm));
-    BOOST_CHECK_CLOSE(refl(0), scen[i][3], 0.5);
+    BOOST_CHECK_CLOSE(refl(0), i[3], 0.5);
   }
   // Gas case against the closed form as well
   BOOST_CHECK_CLOSE(scen[1][3], bb * (1 - exp(-1.0 - 1.0e-6)), 1e-4);
@@ -808,12 +810,12 @@ namespace {
 int multi_view_count()
 {
   Lidort_Pars p = Lidort_Pars::instance();
-  return std::min(5, std::min(p.max_user_streams(), p.max_user_relazms()));
+  return std::min({5, p.max_user_streams(), p.max_user_relazms()});
 }
 
 class MultiViewScene {
 public:
-  MultiViewScene(int Surface_type)
+  explicit MultiViewScene(int Surface_type)
     : surface_type(Surface_type), nstream(8), nmom(16), nlay(3)
   {
     Array<double, 1> zen0(1);
@@ -1010,11 +1012,13 @@ BOOST_AUTO_TEST_CASE(two_solar_angles)
     }
 }
 
+namespace {
 // LIDORT does not allow thermal emission with doublet geometry
 // True if the exception message contains the text, so a test cannot pass on some other exception
-static bool message_has(const std::exception& e, const char* text)
+bool message_has(const std::exception& e, const char* text)
 {
-  return std::string(e.what()).find(text) != std::string::npos;
+  return std::string(e.what()).contains(text);
+}
 }
 
 BOOST_AUTO_TEST_CASE(thermal_not_allowed)

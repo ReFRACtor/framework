@@ -12,7 +12,7 @@ namespace {
 // defaults of the multi-view methods. It keeps the geometry it was given.
 class OneGeometryDriver : public SpurrRtDriver {
 public:
-  OneGeometryDriver(bool With_thermal = false)
+  explicit OneGeometryDriver(bool With_thermal = false)
     : sza_(-1), azm_(-1), zen_(-1), with_thermal_(With_thermal)
   {
     brdf_driver_ = boost::make_shared<TwostreamBrdfDriver>(LAMBERTIAN);

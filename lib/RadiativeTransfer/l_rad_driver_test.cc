@@ -312,7 +312,7 @@ class LRadTestAtmosphere {
 public:
   // Three layers, Rayleigh plus a Henyey-Greenstein aerosol of
   // asymmetry G in each, with Aer_frac of the scattering from aerosol.
-  LRadTestAtmosphere(int Nlayer = 3, int Nstream = 4, double G = 0.7)
+  explicit LRadTestAtmosphere(int Nlayer = 3, int Nstream = 4, double G = 0.7)
     : nlayer(Nlayer), nstream(Nstream), heights(Nlayer + 1), tau(Nlayer),
       omega(Nlayer), pf(2 * Nstream + 1, Nlayer, 6)
   {
@@ -679,7 +679,7 @@ BOOST_AUTO_TEST_CASE(surface_type_accessor)
   BOOST_CHECK_EQUAL(d.surface_type(), 1);
   std::ostringstream os;
   os << d;
-  BOOST_CHECK(os.str().find("Surface type: 1") != std::string::npos);
+  BOOST_CHECK(os.str().contains("Surface type: 1"));
 }
 
 // Origin: plan FT9 step 4g

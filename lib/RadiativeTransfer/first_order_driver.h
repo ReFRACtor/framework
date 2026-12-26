@@ -94,11 +94,11 @@ private:
   const blitz::Array<double, 2>
   deltam_linear_trunc_factor(const ArrayAd<double, 3>& pf) const;
 
-  int num_layers_;
-  int num_moments_;
-  int num_streams_;
-  int surface_type_;
-  bool do_deltam_scaling_;
+  int num_layers_ = 0;
+  int num_moments_ = 0;
+  int num_streams_ = 0;
+  int surface_type_ = 0;
+  bool do_deltam_scaling_ = false;
 
   blitz::Array<double, 1> height_diffs;
 
@@ -113,7 +113,7 @@ private:
 
   // Specific implementation cast version of brdf_driver()
   boost::shared_ptr<LidortBrdfDriver> l_brdf_driver;
-  FirstOrderDriver() {}
+  FirstOrderDriver() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

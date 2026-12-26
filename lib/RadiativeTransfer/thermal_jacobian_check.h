@@ -49,15 +49,15 @@ inline void check_thermal_jacobians_fd(
   pf.jacobian() = 0.0;
 
   for(int dn = 0; dn < (do_downwelling ? 2 : 1); ++dn)
-    for(std::size_t is = 0; is < surfaces.size(); ++is)
+    for(const auto& is : surfaces)
       for(double tr : {1e-8, 0.01}) {
-        BOOST_TEST_CONTEXT("downwelling=" << dn << " surface=" << surfaces[is]
+        BOOST_TEST_CONTEXT("downwelling=" << dn << " surface=" << is
                                           << " taur=" << tr)
         {
           if(do_downwelling)
             driver.set_downwelling(dn);
           taur = tr;
-          const Array<double, 1>& sp0 = surfaces[is];
+          const Array<double, 1>& sp0 = is;
           int nsurf = sp0.rows();
 
           // Jacobian variable 0: taug of each layer

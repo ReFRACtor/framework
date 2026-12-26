@@ -16,8 +16,10 @@ void RadiativeTransferFixedStokesCoefficient::serialize(
 
 FP_IMPLEMENT(RadiativeTransferFixedStokesCoefficient);
 
-static const char* stoke_names[] = {"I", "Q", "U", "V"};
-static const int max_num_stokes = 4;
+namespace {
+const char* const stoke_names[] = {"I", "Q", "U", "V"};
+const int max_num_stokes = 4;
+}
 
 // See base class for description.
 Spectrum RadiativeTransferFixedStokesCoefficient::reflectance(
@@ -37,7 +39,7 @@ Spectrum RadiativeTransferFixedStokesCoefficient::reflectance(
   // values in case these need to be recorded, wraps them
   // as Spectrum for convenience and to package up any info needed
   // Only does this if any observers are registered
-  if(olist.size() > 0) {
+  if(!olist.empty()) {
     std::vector<boost::shared_ptr<NamedSpectrum>> stoke_spectrums;
     for(int stokes_idx = 0;
         stokes_idx < min(stk.value().cols(), max_num_stokes); stokes_idx++) {

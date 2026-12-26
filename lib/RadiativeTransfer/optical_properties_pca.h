@@ -34,7 +34,7 @@ protected:
   void
   compute_aerosol_scattering(double wavenumber,
                              const boost::shared_ptr<AerosolOptical>& aerosol);
-  OpticalPropertiesPca() {}
+  OpticalPropertiesPca() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>

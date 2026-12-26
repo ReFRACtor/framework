@@ -20,10 +20,10 @@ public:
                  bool do_thermal_scattering = true);
 
   // Implements LIDORT specific extensions to MultiScattRtDriver actions
-  void set_plane_parallel();
-  void set_pseudo_spherical();
-  void set_plane_parallel_plus_ss_correction();
-  void set_line_of_sight();
+  void set_plane_parallel() override;
+  void set_pseudo_spherical() override;
+  void set_plane_parallel_plus_ss_correction() override;
+  void set_line_of_sight() override;
 
   /// Abstract versions of interfaces
   const boost::shared_ptr<Spurr_Lps_Masters_Base> rt_interface() const override
@@ -83,7 +83,7 @@ protected:
   boost::shared_ptr<Lidort_Lps_Masters> lidort_interface_;
 
 private:
-  LidortRtDriver() {}
+  LidortRtDriver() = default;
   void initialize_interface(int nstream, int nmoment) override;
 
   friend class boost::serialization::access;

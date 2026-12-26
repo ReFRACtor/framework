@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "lidort_rt.h"
 #include "unit_test_support.h"
 #include "lidort_fixture.h"
@@ -11,13 +13,12 @@ void write_expected(std::string& filename, blitz::Array<double, 1>& wn,
                     ArrayAd<double, 1>& refl_jac)
 {
   std::ofstream outfile(filename.c_str());
-  outfile << std::scientific << std::setprecision(20) << "# wavenumbers"
-          << std::endl
-          << wn << std::endl
-          << "# reflectance" << std::endl
-          << refl_jac.value() << std::endl
-          << "# jacobian" << std::endl
-          << refl_jac.jacobian() << std::endl;
+  outfile << std::scientific << std::setprecision(20) << "# wavenumbers" << '\n'
+          << wn << '\n'
+          << "# reflectance" << '\n'
+          << refl_jac.value() << '\n'
+          << "# jacobian" << '\n'
+          << refl_jac.jacobian() << '\n';
   outfile.close();
 }
 
@@ -444,7 +445,7 @@ boost::shared_ptr<LidortRt> multi_view_rt(LidortLambertianFixture& f,
 void check_multi_view_rt(LidortLambertianFixture& f, bool plane_parallel)
 {
   Lidort_Pars p = Lidort_Pars::instance();
-  int nview = std::min(5, std::min(p.max_user_streams(), p.max_user_relazms()));
+  int nview = std::min({5, p.max_user_streams(), p.max_user_relazms()});
   FeDisableException disable_fp;
   Array<double, 1> sza(1), zen_all(5), azm_all(5);
   sza = 45.0;

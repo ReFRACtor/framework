@@ -13,7 +13,7 @@ namespace FullPhysics {
 class LidortDriverCommonFixture {
 public:
   LidortDriverCommonFixture();
-  virtual ~LidortDriverCommonFixture() {};
+  virtual ~LidortDriverCommonFixture() = default;
 
   /// Lidort driver to use in testing
   boost::shared_ptr<LidortRtDriver> lidort_driver;
@@ -48,7 +48,7 @@ public:
 class LidortDriverLambertianFixture : public LidortDriverCommonFixture {
 public:
   LidortDriverLambertianFixture();
-  virtual ~LidortDriverLambertianFixture() {};
+  ~LidortDriverLambertianFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -58,7 +58,7 @@ public:
 class LidortDriverLambertianThermalFixture : public LidortDriverCommonFixture {
 public:
   LidortDriverLambertianThermalFixture();
-  virtual ~LidortDriverLambertianThermalFixture() {};
+  ~LidortDriverLambertianThermalFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -68,7 +68,7 @@ public:
 class LidortDriverCoxmunkFixture : public LidortDriverCommonFixture {
 public:
   LidortDriverCoxmunkFixture();
-  virtual ~LidortDriverCoxmunkFixture() {};
+  ~LidortDriverCoxmunkFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -78,7 +78,7 @@ public:
 class LidortDriverBrdfVegFixture : public LidortDriverCommonFixture {
 public:
   LidortDriverBrdfVegFixture();
-  virtual ~LidortDriverBrdfVegFixture() {};
+  ~LidortDriverBrdfVegFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -88,7 +88,7 @@ public:
 class LidortDriverRossLiFixture : public LidortDriverCommonFixture {
 public:
   LidortDriverRossLiFixture();
-  virtual ~LidortDriverRossLiFixture() {};
+  ~LidortDriverRossLiFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -98,7 +98,7 @@ public:
 class LidortRtCommonFixture {
 public:
   LidortRtCommonFixture();
-  virtual ~LidortRtCommonFixture() {};
+  virtual ~LidortRtCommonFixture() = default;
 
   /// Lidort driver to use in testing
   boost::shared_ptr<LidortRt> lidort_rt;
@@ -125,7 +125,7 @@ class LidortLambertianFixture : public LidortRtCommonFixture,
                                 public LambertianConfigurationFixture {
 public:
   LidortLambertianFixture();
-  virtual ~LidortLambertianFixture() {};
+  ~LidortLambertianFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -137,7 +137,7 @@ class LidortCoxmunkFixture : public LidortRtCommonFixture,
                              public CoxmunkConfigurationFixture {
 public:
   LidortCoxmunkFixture();
-  virtual ~LidortCoxmunkFixture() {};
+  ~LidortCoxmunkFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -150,7 +150,7 @@ class LidortCoxmunkPlusLambertianFixture
     public CoxmunkPlusLambertianConfigurationFixture {
 public:
   LidortCoxmunkPlusLambertianFixture();
-  virtual ~LidortCoxmunkPlusLambertianFixture() {};
+  ~LidortCoxmunkPlusLambertianFixture() override = default;
 };
 
 /*******************************************************************/
@@ -158,7 +158,7 @@ public:
 class LidortLowHighCommon {
 public:
   LidortLowHighCommon();
-  virtual ~LidortLowHighCommon() {};
+  virtual ~LidortLowHighCommon() = default;
 
   /// Low stream version of lidort
   boost::shared_ptr<LidortRt> low_rt;
@@ -186,7 +186,7 @@ class LidortLowHighLambertianFixture : public LidortLowHighCommon,
                                        public LambertianConfigurationFixture {
 public:
   LidortLowHighLambertianFixture();
-  virtual ~LidortLowHighLambertianFixture() {}
+  ~LidortLowHighLambertianFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -200,7 +200,7 @@ class LidortLowHighFixtureNoPolarization
     public LambertianConfigurationFixture {
 public:
   LidortLowHighFixtureNoPolarization();
-  virtual ~LidortLowHighFixtureNoPolarization() {}
+  ~LidortLowHighFixtureNoPolarization() override = default;
 };
 
 /****************************************************************/ /**
@@ -212,7 +212,7 @@ class LidortLowHighCoxmunkFixture : public LidortLowHighCommon,
                                     public CoxmunkConfigurationFixture {
 public:
   LidortLowHighCoxmunkFixture();
-  virtual ~LidortLowHighCoxmunkFixture() {}
+  ~LidortLowHighCoxmunkFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -226,7 +226,7 @@ class LidortLowHighCoxmunkPlusLambertianFixture
     public CoxmunkPlusLambertianConfigurationFixture {
 public:
   LidortLowHighCoxmunkPlusLambertianFixture();
-  virtual ~LidortLowHighCoxmunkPlusLambertianFixture() {}
+  ~LidortLowHighCoxmunkPlusLambertianFixture() override = default;
 };
 
 }

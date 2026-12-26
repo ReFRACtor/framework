@@ -13,11 +13,8 @@ namespace {
 // full print
 bool only_messages(const std::string& w)
 {
-  return w.find("ts_") == std::string::npos &&
-         w.find("bs_") == std::string::npos &&
-         w.find("\"\"") == std::string::npos &&
-         w.find("Exception_Handling") == std::string::npos &&
-         w.find("Successful") == std::string::npos;
+  return !w.contains("ts_") && !w.contains("bs_") && !w.contains("\"\"") &&
+         !w.contains("Exception_Handling") && !w.contains("Successful");
 }
 }
 
@@ -30,8 +27,8 @@ BOOST_AUTO_TEST_CASE(input_check)
       std::string w = e.what();
       std::size_t message = w.find(
           "Bad input: DO_SOLAR_SOURCES,DO_THERMAL_EMISSION both not set\n  ");
-      return w.find(name + " Error at") != std::string::npos &&
-             message != std::string::npos && only_messages(w);
+      return w.contains(name + " Error at") && message != std::string::npos &&
+             only_messages(w);
     };
   };
   Lidort_Lps_Masters lidort;
@@ -73,9 +70,8 @@ template<class M> void check_brdf(M& m, const std::string& name)
   brdf_inputs(m, 1e3);
   BOOST_CHECK_EXCEPTION(m.run(false, 7), Exception, [&](const Exception& e) {
     std::string w = e.what();
-    return w.find(name + " BRDF supplement Error at") != std::string::npos &&
-           w.find("Total White-sky albedo is > 1") != std::string::npos &&
-           only_messages(w);
+    return w.contains(name + " BRDF supplement Error at") &&
+           w.contains("Total White-sky albedo is > 1") && only_messages(w);
   });
 }
 }

@@ -34,14 +34,14 @@ BOOST_AUTO_TEST_CASE(err_est)
               // regenerate expected values.
     ofstream out_expt(test_data_dir() + "expected/lsi_rt/lsi_expected");
     out_expt << std::setprecision(20) << std::scientific
-             << err_calc.value()(Range::all(), 0) << std::endl;
+             << err_calc.value()(Range::all(), 0) << '\n';
   }
   if(false) {
     for(int i = 0; i < err_est_expect.rows(); i++) {
       std::cerr << "[" << i << "]: e: " << err_est_expect(i)
                 << " c: " << err_calc.value()(i, 0)
                 << " d: " << (err_est_expect(i) - err_calc.value()(i, 0))
-                << std::endl;
+                << '\n';
     }
   }
   BOOST_CHECK_MATRIX_CLOSE_TOL(err_calc.value()(Range::all(), 0),
@@ -90,9 +90,8 @@ BOOST_AUTO_TEST_CASE(err_est_jac)
                 // if needed for debugging
       if(max(abs(diff)) != 0) {
         std::cerr << i << ": "
-                  << "jac_a = " << jac(Range::all(), Range::all(), i)
-                  << std::endl
-                  << "jac_fd = " << jacfd << std::endl
+                  << "jac_a = " << jac(Range::all(), Range::all(), i) << '\n'
+                  << "jac_fd = " << jacfd << '\n'
                   << "abs_diff = " << max(abs(diff)) << " "
                   << "rel_diff = "
                   << max(abs(where(abs(jacfd) < 1e-15, 0, diff / jacfd)))
@@ -135,10 +134,10 @@ BOOST_AUTO_TEST_CASE(stokes)
               // regenerate expected values.
     std::ofstream out_expt(test_data_dir() + "expected/lsi_rt/stokes");
     out_expt << std::setprecision(20) << std::scientific << "# refl Range(9,19)"
-             << std::endl
-             << std::scientific << refl(Range(9, 19)) << std::endl
-             << "# refl Range(15999,16009)" << std::endl
-             << std::scientific << refl(Range(15999, 16009)) << std::endl;
+             << '\n'
+             << std::scientific << refl(Range(9, 19)) << '\n'
+             << "# refl Range(15999,16009)" << '\n'
+             << std::scientific << refl(Range(15999, 16009)) << '\n';
   }
 }
 
@@ -173,11 +172,10 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
   if(false) { // Write to output, if we need to
               // regenerate expected values.
     std::cerr.precision(20);
-    std::cerr << "# refl Range(9,19)" << std::endl
-              << std::scientific << refl.value()(Range(9, 19)) << std::endl
-              << "# refl Range(15999,16009)" << std::endl
-              << std::scientific << refl.value()(Range(15999, 16009))
-              << std::endl;
+    std::cerr << "# refl Range(9,19)" << '\n'
+              << std::scientific << refl.value()(Range(9, 19)) << '\n'
+              << "# refl Range(15999,16009)" << '\n'
+              << std::scientific << refl.value()(Range(15999, 16009)) << '\n';
   }
 }
 
@@ -258,7 +256,7 @@ BOOST_AUTO_TEST_CASE(err_est_jac_quick)
   for(const auto& n : names) {
     int i = -1;
     for(int j = 0; j < nm.rows() && i < 0; ++j)
-      if(nm(j).find(n) != std::string::npos)
+      if(nm(j).contains(n))
         i = j;
     BOOST_REQUIRE_MESSAGE(i >= 0, "no state vector element named " << n);
     Array<double, 1> svn(sv0.copy());
@@ -339,7 +337,7 @@ BOOST_AUTO_TEST_CASE(text_configuration)
   BOOST_CHECK(rt_text.high_stream_radiative_transfer() == high_rt);
   std::ostringstream os;
   os << rt_text;
-  BOOST_CHECK(os.str().find("LsiRt") != std::string::npos);
+  BOOST_CHECK(os.str().contains("LsiRt"));
   Array<double, 1> wn(quick_wn(13145.0, 13145.04, 0.01));
   Array<double, 1> r_text(
       rt_text.reflectance(wn, 0, true).spectral_range().data());

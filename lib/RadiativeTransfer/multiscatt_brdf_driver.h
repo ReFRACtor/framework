@@ -12,7 +12,7 @@ namespace FullPhysics {
 
 class MultiScattBrdfDriver : public SpurrBrdfDriver {
 public:
-  virtual ~MultiScattBrdfDriver() = default;
+  ~MultiScattBrdfDriver() override = default;
 
   /// Interface to the underlying BRDF interface
   virtual const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base>
@@ -35,8 +35,8 @@ protected:
   MultiScattBrdfDriver(int nstream, int nmoment);
   MultiScattBrdfDriver() = default;
 
-  int nstream_;
-  int nmoment_;
+  int nstream_ = 0;
+  int nmoment_ = 0;
 
   void init();
 

@@ -15,8 +15,8 @@ namespace FullPhysics {
 
 class VLidortDriverCommonFixture {
 public:
-  VLidortDriverCommonFixture(int nstokes = 3);
-  virtual ~VLidortDriverCommonFixture() {};
+  explicit VLidortDriverCommonFixture(int nstokes = 3);
+  virtual ~VLidortDriverCommonFixture() = default;
 
   /// Number of Stokes parameters
   int nstokes;
@@ -52,8 +52,8 @@ public:
 
 class VLidortDriverLambertianFixture : public VLidortDriverCommonFixture {
 public:
-  VLidortDriverLambertianFixture(int nstokes = 3);
-  virtual ~VLidortDriverLambertianFixture() {};
+  explicit VLidortDriverLambertianFixture(int nstokes = 3);
+  ~VLidortDriverLambertianFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -67,8 +67,8 @@ public:
 class VLidortDriverLambertianThermalFixture
   : public VLidortDriverCommonFixture {
 public:
-  VLidortDriverLambertianThermalFixture(int nstokes = 1);
-  virtual ~VLidortDriverLambertianThermalFixture() {};
+  explicit VLidortDriverLambertianThermalFixture(int nstokes = 1);
+  ~VLidortDriverLambertianThermalFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -82,8 +82,8 @@ public:
 
 class VLidortDriverVectorThermalFixture : public VLidortDriverCommonFixture {
 public:
-  VLidortDriverVectorThermalFixture(int nstokes = 3);
-  virtual ~VLidortDriverVectorThermalFixture() {};
+  explicit VLidortDriverVectorThermalFixture(int nstokes = 3);
+  ~VLidortDriverVectorThermalFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -92,8 +92,8 @@ public:
 
 class VLidortDriverCoxmunkFixture : public VLidortDriverCommonFixture {
 public:
-  VLidortDriverCoxmunkFixture(int nstokes = 3);
-  virtual ~VLidortDriverCoxmunkFixture() {};
+  explicit VLidortDriverCoxmunkFixture(int nstokes = 3);
+  ~VLidortDriverCoxmunkFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -102,8 +102,8 @@ public:
 
 class VLidortDriverRossLiFixture : public VLidortDriverCommonFixture {
 public:
-  VLidortDriverRossLiFixture(int nstokes = 1);
-  virtual ~VLidortDriverRossLiFixture() {};
+  explicit VLidortDriverRossLiFixture(int nstokes = 1);
+  ~VLidortDriverRossLiFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -115,8 +115,8 @@ public:
 
 class VLidortDriverVectorFixture : public VLidortDriverCommonFixture {
 public:
-  VLidortDriverVectorFixture(int nstokes = 3);
-  virtual ~VLidortDriverVectorFixture() {};
+  explicit VLidortDriverVectorFixture(int nstokes = 3);
+  ~VLidortDriverVectorFixture() override = default;
 };
 
 }

@@ -12,8 +12,8 @@ namespace FullPhysics {
 
 class TwostreamBrdfDriver : public SpurrBrdfDriver {
 public:
-  TwostreamBrdfDriver(int surface_type);
-  virtual ~TwostreamBrdfDriver() {}
+  explicit TwostreamBrdfDriver(int surface_type);
+  ~TwostreamBrdfDriver() override = default;
 
   void setup_geometry(double sza, double azm, double zen) override;
 
@@ -53,7 +53,7 @@ protected:
       const blitz::Array<bool, 1>& do_params_wfs) override;
 
   boost::shared_ptr<Twostream_Ls_Brdf_Supplement> twostream_brdf_;
-  TwostreamBrdfDriver() {}
+  TwostreamBrdfDriver() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -131,11 +131,11 @@ public:
 protected:
   void initialize_rt();
 
-  int surface_type_;
-  bool do_fullquadrature_;
+  int surface_type_ = 0;
+  bool do_fullquadrature_ = false;
 
   boost::shared_ptr<Twostream_Lps_Master> twostream_interface_;
-  TwostreamRtDriver() {}
+  TwostreamRtDriver() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

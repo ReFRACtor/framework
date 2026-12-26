@@ -106,7 +106,7 @@ public:
            boost::lexical_cast<std::string>(sensor_index_ + 1);
   }
 
-  virtual void print(std::ostream& Os, bool Short_form = false) const override;
+  void print(std::ostream& Os, bool Short_form = false) const override;
 
   std::string name() const override { return "raman_sioris"; }
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
@@ -118,7 +118,7 @@ public:
   }
 
 protected:
-  RamanSiorisEffect() {}
+  RamanSiorisEffect() = default;
   void apply_raman_effect(Spectrum& Spec,
                           const blitz::Array<double, 1>& temp_layers,
                           const double albedo) const;
@@ -130,13 +130,13 @@ private:
   SpectralDomain solar_and_odepth_spec_domain_;
   blitz::Array<double, 1> solar_and_odepth_wn_grid_;
 
-  int sensor_index_;
-  bool do_upwelling_;
+  int sensor_index_ = 0;
+  bool do_upwelling_ = false;
 
-  double solar_zenith_;
-  double obs_zenith_;
-  double relative_azimuth_;
-  double scattering_angle_;
+  double solar_zenith_ = 0.0;
+  double obs_zenith_ = 0.0;
+  double relative_azimuth_ = 0.0;
+  double scattering_angle_ = 0.0;
 
   mutable blitz::Array<double, 1> temperature_layers_;
 

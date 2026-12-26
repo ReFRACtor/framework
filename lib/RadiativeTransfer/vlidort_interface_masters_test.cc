@@ -38,9 +38,8 @@ BOOST_AUTO_TEST_CASE(record_image_of_other_dimensions_throws)
   BOOST_CHECK_EXCEPTION(
       serialize_read_binary(a), Exception, [&](const Exception& e) {
         std::string w = e.what();
-        return w.find("VLidort_Lps_Masters") != std::string::npos &&
-               w.find("written by a build with other VLIDORT dimensions") !=
-                   std::string::npos;
+        return w.contains("VLidort_Lps_Masters") &&
+               w.contains("written by a build with other VLIDORT dimensions");
       });
   // The unchanged archive still reads
   BOOST_CHECK_NO_THROW(serialize_read_binary(serialize_write_binary(m)));

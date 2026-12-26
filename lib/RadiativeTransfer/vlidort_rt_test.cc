@@ -395,7 +395,7 @@ BOOST_AUTO_TEST_CASE(against_finite_difference)
   int num_checked = 0;
   for(int j = 0; j < x0.rows(); ++j) {
     std::string name = config_state_vector->state_vector_name()(j);
-    if(name.find("Aerosol") == std::string::npos)
+    if(!name.contains("Aerosol"))
       continue;
     ++num_checked;
     Array<double, 1> x(x0.copy());

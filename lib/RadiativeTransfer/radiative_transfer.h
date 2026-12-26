@@ -27,7 +27,7 @@ namespace FullPhysics {
 
 class RadiativeTransfer : public Printable<RadiativeTransfer> {
 public:
-  virtual ~RadiativeTransfer() {}
+  ~RadiativeTransfer() override = default;
 
   //-----------------------------------------------------------------------
   /// Number of stokes parameters we will return in stokes and

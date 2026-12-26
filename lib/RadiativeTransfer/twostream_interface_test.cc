@@ -435,21 +435,21 @@ BOOST_AUTO_TEST_CASE(twostream_l_master)
 
   //  Exception handling
   if(status_inputcheck == 1) {
-    std::cerr << "INPUT Check failed from Baseline Run # 1" << std::endl
-              << " - Number of Messages = " << c_nmessages << std::endl;
+    std::cerr << "INPUT Check failed from Baseline Run # 1" << '\n'
+              << " - Number of Messages = " << c_nmessages << '\n';
     for(int k = 0; k < c_nmessages; k++) {
       std::cerr << " - Message # " << k << ": "
-                << c_messages[static_cast<std::size_t>(k)] << std::endl
+                << c_messages[static_cast<std::size_t>(k)] << '\n'
                 << " - Action  # " << k << ": "
-                << c_actions[static_cast<std::size_t>(k)] << std::endl;
+                << c_actions[static_cast<std::size_t>(k)] << '\n';
     }
   }
   if(status_execution == 1) {
-    std::cerr << "EXECUTION failed from Baseline Run # 1" << std::endl
-              << " - Print 1 Message and 2 Traces" << std::endl
-              << e_message << std::endl
-              << e_trace_1 << std::endl
-              << e_trace_2 << std::endl;
+    std::cerr << "EXECUTION failed from Baseline Run # 1" << '\n'
+              << " - Print 1 Message and 2 Traces" << '\n'
+              << e_message << '\n'
+              << e_trace_1 << '\n'
+              << e_trace_2 << '\n';
   }
 
   Array<double, 2> intensity_toa_expt;
@@ -486,15 +486,13 @@ BOOST_AUTO_TEST_CASE(twostream_l_master)
   if(false) {
     std::cerr << std::scientific << std::setprecision(10);
     for(int g = 0; g < n_geometries; g++) {
-      std::cerr << "intensity_toa: " << g << " = " << intensity_toa(g)
-                << std::endl
-                << "intensity_boa: " << g << " = " << intensity_boa(g)
-                << std::endl;
+      std::cerr << "intensity_toa: " << g << " = " << intensity_toa(g) << '\n'
+                << "intensity_boa: " << g << " = " << intensity_boa(g) << '\n';
       for(int n = 0; n < nlayers; n++) {
         std::cerr << "profilewf_toa: " << g << " " << n << " = "
-                  << profilewf_toa(g, n, all, 0) << std::endl
+                  << profilewf_toa(g, n, all, 0) << '\n'
                   << "profilewf_boa: " << g << " " << n << " = "
-                  << profilewf_boa(g, n, all, 0) << std::endl;
+                  << profilewf_boa(g, n, all, 0) << '\n';
       }
     }
   }
@@ -509,11 +507,9 @@ BOOST_AUTO_TEST_CASE(brdf_supplement_failure_throws)
   brdf.nbeams(2);
   BOOST_CHECK_EXCEPTION(brdf.run(), Exception, [](const Exception& e) {
     std::string w = e.what();
-    return w.find("2stream BRDF supplement Error at") != std::string::npos &&
-           w.find("Number of beams NBEAMS > Maximum dimension MAXBEAMS") !=
-               std::string::npos &&
-           w.find("Increase value of symbolic Dimension MAXBEAMS") !=
-               std::string::npos;
+    return w.contains("2stream BRDF supplement Error at") &&
+           w.contains("Number of beams NBEAMS > Maximum dimension MAXBEAMS") &&
+           w.contains("Increase value of symbolic Dimension MAXBEAMS");
   });
 }
 

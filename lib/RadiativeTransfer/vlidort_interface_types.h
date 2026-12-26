@@ -6,6 +6,7 @@
 #include <boost/shared_ptr.hpp>
 
 #include "fp_exception.h"
+#include "fortran_string.h"
 #include "spurr_interface_types.h"
 
 /* Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_types_concrete.h: do not edit */
@@ -572,127 +573,127 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream
-        << "VLidort_Pars:" << std::endl
-        << "                bigexp: " << bigexp() << std::endl
-        << "          bpdfndvi_idx: " << bpdfndvi_idx() << std::endl
-        << "          bpdfsoil_idx: " << bpdfsoil_idx() << std::endl
-        << "          bpdfvegn_idx: " << bpdfvegn_idx() << std::endl
-        << "           coxmunk_idx: " << coxmunk_idx() << std::endl
-        << "            deg_to_rad: " << deg_to_rad() << std::endl
-        << "                 dnidx: " << dnidx() << std::endl
-        << "                  eps3: " << eps3() << std::endl
-        << "                  eps4: " << eps4() << std::endl
-        << "                  eps5: " << eps5() << std::endl
-        << "                  four: " << four() << std::endl
-        << "   gisscoxmunk_cri_idx: " << gisscoxmunk_cri_idx() << std::endl
-        << "       gisscoxmunk_idx: " << gisscoxmunk_idx() << std::endl
-        << "                  half: " << half() << std::endl
-        << "             hapke_idx: " << hapke_idx() << std::endl
-        << "     hopital_tolerance: " << hopital_tolerance() << std::endl
-        << "        lambertian_idx: " << lambertian_idx() << std::endl
-        << "           lidense_idx: " << lidense_idx() << std::endl
-        << "          lisparse_idx: " << lisparse_idx() << std::endl
-        << "   lisparse_scaled_idx: " << lisparse_scaled_idx() << std::endl
-        << "          max_allstrms: " << max_allstrms() << std::endl
-        << "       max_allstrms_p1: " << max_allstrms_p1() << std::endl
-        << "          max_atmoswfs: " << max_atmoswfs() << std::endl
-        << "      max_brdf_kernels: " << max_brdf_kernels() << std::endl
-        << "   max_brdf_parameters: " << max_brdf_parameters() << std::endl
-        << "        max_directions: " << max_directions() << std::endl
-        << "        max_geometries: " << max_geometries() << std::endl
-        << "          max_messages: " << max_messages() << std::endl
-        << "       max_msrs_muquad: " << max_msrs_muquad() << std::endl
-        << "      max_msrs_phiquad: " << max_msrs_phiquad() << std::endl
-        << "        max_partlayers: " << max_partlayers() << std::endl
-        << "             max_psols: " << max_psols() << std::endl
-        << "         max_scatpsols: " << max_scatpsols() << std::endl
-        << "         max_sleavewfs: " << max_sleavewfs() << std::endl
-        << "        max_surfacewfs: " << max_surfacewfs() << std::endl
-        << "          max_szangles: " << max_szangles() << std::endl
-        << "         max_tau_qpath: " << max_tau_qpath() << std::endl
-        << "         max_tau_spath: " << max_tau_spath() << std::endl
-        << "         max_tau_upath: " << max_tau_upath() << std::endl
-        << "      max_taylor_terms: " << max_taylor_terms() << std::endl
-        << "    max_thermal_coeffs: " << max_thermal_coeffs() << std::endl
-        << "       max_user_levels: " << max_user_levels() << std::endl
-        << "     max_user_obsgeoms: " << max_user_obsgeoms() << std::endl
-        << "      max_user_relazms: " << max_user_relazms() << std::endl
-        << "      max_user_streams: " << max_user_streams() << std::endl
-        << "     max_user_vzangles: " << max_user_vzangles() << std::endl
-        << "         max_ustrmstks: " << max_ustrmstks() << std::endl
-        << "          maxbandtotal: " << maxbandtotal() << std::endl
-        << "              maxbeams: " << maxbeams() << std::endl
-        << "           maxbrdf_idx: " << maxbrdf_idx() << std::endl
-        << "            maxevalues: " << maxevalues() << std::endl
-        << "         maxfinelayers: " << maxfinelayers() << std::endl
-        << "            maxfourier: " << maxfourier() << std::endl
-        << "             maxlayers: " << maxlayers() << std::endl
-        << "            maxmoments: " << maxmoments() << std::endl
-        << "      maxmoments_input: " << maxmoments_input() << std::endl
-        << "        maxsthalf_brdf: " << maxsthalf_brdf() << std::endl
-        << "             maxstokes: " << maxstokes() << std::endl
-        << "          maxstokes_sq: " << maxstokes_sq() << std::endl
-        << "            maxstreams: " << maxstreams() << std::endl
-        << "          maxstreams_2: " << maxstreams_2() << std::endl
-        << "         maxstreams_21: " << maxstreams_21() << std::endl
-        << "       maxstreams_brdf: " << maxstreams_brdf() << std::endl
-        << "         maxstreams_p1: " << maxstreams_p1() << std::endl
-        << "         maxstreams_p2: " << maxstreams_p2() << std::endl
-        << "    maxstreams_scaling: " << maxstreams_scaling() << std::endl
-        << "           maxstrmstks: " << maxstrmstks() << std::endl
-        << "         maxstrmstks_2: " << maxstrmstks_2() << std::endl
-        << "        maxstrmstks_21: " << maxstrmstks_21() << std::endl
-        << "        maxstrmstks_p1: " << maxstrmstks_p1() << std::endl
-        << "        maxstrmstks_p2: " << maxstrmstks_p2() << std::endl
-        << "        maxstrmstks_p4: " << maxstrmstks_p4() << std::endl
-        << "              maxtotal: " << maxtotal() << std::endl
-        << "             minus_one: " << minus_one() << std::endl
-        << "             minus_two: " << minus_two() << std::endl
-        << "        modfresnel_idx: " << modfresnel_idx() << std::endl
-        << "        newcmglint_idx: " << newcmglint_idx() << std::endl
-        << "       newgcmglint_idx: " << newgcmglint_idx() << std::endl
-        << "        omega_smallnum: " << omega_smallnum() << std::endl
-        << "                   one: " << one() << std::endl
-        << "                 onep5: " << onep5() << std::endl
-        << "                   pi2: " << pi2() << std::endl
-        << "                   pi4: " << pi4() << std::endl
-        << "                   pie: " << pie() << std::endl
-        << "                  pio2: " << pio2() << std::endl
-        << "                  pio4: " << pio4() << std::endl
-        << "               quarter: " << quarter() << std::endl
-        << "            rahman_idx: " << rahman_idx() << std::endl
-        << "         rossthick_idx: " << rossthick_idx() << std::endl
-        << "  rossthick_scaled_idx: " << rossthick_scaled_idx() << std::endl
-        << "          rossthin_idx: " << rossthin_idx() << std::endl
-        << "           roujean_idx: " << roujean_idx() << std::endl
-        << "        rtkhotspot_idx: " << rtkhotspot_idx() << std::endl
-        << "              smallnum: " << smallnum() << std::endl
-        << "          snowbrdf_idx: " << snowbrdf_idx() << std::endl
-        << "          taylor_large: " << taylor_large() << std::endl
-        << "          taylor_small: " << taylor_small() << std::endl
-        << "                 three: " << three() << std::endl
-        << "                   two: " << two() << std::endl
-        << "                 upidx: " << upidx() << std::endl
-        << "         vlidort_debug: " << vlidort_debug() << std::endl
-        << "       vlidort_errunit: " << vlidort_errunit() << std::endl
-        << "         vlidort_funit: " << vlidort_funit() << std::endl
-        << "          vlidort_info: " << vlidort_info() << std::endl
-        << "        vlidort_inunit: " << vlidort_inunit() << std::endl
-        << "       vlidort_resunit: " << vlidort_resunit() << std::endl
-        << "      vlidort_scenunit: " << vlidort_scenunit() << std::endl
-        << "       vlidort_serious: " << vlidort_serious() << std::endl
-        << "       vlidort_success: " << vlidort_success() << std::endl
-        << "vlidort_version_number: " << "\"" << vlidort_version_number()
-        << "\"" << std::endl
-        << "       vlidort_warning: " << vlidort_warning() << std::endl
-        << "                  zero: " << zero() << std::endl;
+    output_stream << "VLidort_Pars:" << '\n'
+                  << "                bigexp: " << bigexp() << '\n'
+                  << "          bpdfndvi_idx: " << bpdfndvi_idx() << '\n'
+                  << "          bpdfsoil_idx: " << bpdfsoil_idx() << '\n'
+                  << "          bpdfvegn_idx: " << bpdfvegn_idx() << '\n'
+                  << "           coxmunk_idx: " << coxmunk_idx() << '\n'
+                  << "            deg_to_rad: " << deg_to_rad() << '\n'
+                  << "                 dnidx: " << dnidx() << '\n'
+                  << "                  eps3: " << eps3() << '\n'
+                  << "                  eps4: " << eps4() << '\n'
+                  << "                  eps5: " << eps5() << '\n'
+                  << "                  four: " << four() << '\n'
+                  << "   gisscoxmunk_cri_idx: " << gisscoxmunk_cri_idx() << '\n'
+                  << "       gisscoxmunk_idx: " << gisscoxmunk_idx() << '\n'
+                  << "                  half: " << half() << '\n'
+                  << "             hapke_idx: " << hapke_idx() << '\n'
+                  << "     hopital_tolerance: " << hopital_tolerance() << '\n'
+                  << "        lambertian_idx: " << lambertian_idx() << '\n'
+                  << "           lidense_idx: " << lidense_idx() << '\n'
+                  << "          lisparse_idx: " << lisparse_idx() << '\n'
+                  << "   lisparse_scaled_idx: " << lisparse_scaled_idx() << '\n'
+                  << "          max_allstrms: " << max_allstrms() << '\n'
+                  << "       max_allstrms_p1: " << max_allstrms_p1() << '\n'
+                  << "          max_atmoswfs: " << max_atmoswfs() << '\n'
+                  << "      max_brdf_kernels: " << max_brdf_kernels() << '\n'
+                  << "   max_brdf_parameters: " << max_brdf_parameters() << '\n'
+                  << "        max_directions: " << max_directions() << '\n'
+                  << "        max_geometries: " << max_geometries() << '\n'
+                  << "          max_messages: " << max_messages() << '\n'
+                  << "       max_msrs_muquad: " << max_msrs_muquad() << '\n'
+                  << "      max_msrs_phiquad: " << max_msrs_phiquad() << '\n'
+                  << "        max_partlayers: " << max_partlayers() << '\n'
+                  << "             max_psols: " << max_psols() << '\n'
+                  << "         max_scatpsols: " << max_scatpsols() << '\n'
+                  << "         max_sleavewfs: " << max_sleavewfs() << '\n'
+                  << "        max_surfacewfs: " << max_surfacewfs() << '\n'
+                  << "          max_szangles: " << max_szangles() << '\n'
+                  << "         max_tau_qpath: " << max_tau_qpath() << '\n'
+                  << "         max_tau_spath: " << max_tau_spath() << '\n'
+                  << "         max_tau_upath: " << max_tau_upath() << '\n'
+                  << "      max_taylor_terms: " << max_taylor_terms() << '\n'
+                  << "    max_thermal_coeffs: " << max_thermal_coeffs() << '\n'
+                  << "       max_user_levels: " << max_user_levels() << '\n'
+                  << "     max_user_obsgeoms: " << max_user_obsgeoms() << '\n'
+                  << "      max_user_relazms: " << max_user_relazms() << '\n'
+                  << "      max_user_streams: " << max_user_streams() << '\n'
+                  << "     max_user_vzangles: " << max_user_vzangles() << '\n'
+                  << "         max_ustrmstks: " << max_ustrmstks() << '\n'
+                  << "          maxbandtotal: " << maxbandtotal() << '\n'
+                  << "              maxbeams: " << maxbeams() << '\n'
+                  << "           maxbrdf_idx: " << maxbrdf_idx() << '\n'
+                  << "            maxevalues: " << maxevalues() << '\n'
+                  << "         maxfinelayers: " << maxfinelayers() << '\n'
+                  << "            maxfourier: " << maxfourier() << '\n'
+                  << "             maxlayers: " << maxlayers() << '\n'
+                  << "            maxmoments: " << maxmoments() << '\n'
+                  << "      maxmoments_input: " << maxmoments_input() << '\n'
+                  << "        maxsthalf_brdf: " << maxsthalf_brdf() << '\n'
+                  << "             maxstokes: " << maxstokes() << '\n'
+                  << "          maxstokes_sq: " << maxstokes_sq() << '\n'
+                  << "            maxstreams: " << maxstreams() << '\n'
+                  << "          maxstreams_2: " << maxstreams_2() << '\n'
+                  << "         maxstreams_21: " << maxstreams_21() << '\n'
+                  << "       maxstreams_brdf: " << maxstreams_brdf() << '\n'
+                  << "         maxstreams_p1: " << maxstreams_p1() << '\n'
+                  << "         maxstreams_p2: " << maxstreams_p2() << '\n'
+                  << "    maxstreams_scaling: " << maxstreams_scaling() << '\n'
+                  << "           maxstrmstks: " << maxstrmstks() << '\n'
+                  << "         maxstrmstks_2: " << maxstrmstks_2() << '\n'
+                  << "        maxstrmstks_21: " << maxstrmstks_21() << '\n'
+                  << "        maxstrmstks_p1: " << maxstrmstks_p1() << '\n'
+                  << "        maxstrmstks_p2: " << maxstrmstks_p2() << '\n'
+                  << "        maxstrmstks_p4: " << maxstrmstks_p4() << '\n'
+                  << "              maxtotal: " << maxtotal() << '\n'
+                  << "             minus_one: " << minus_one() << '\n'
+                  << "             minus_two: " << minus_two() << '\n'
+                  << "        modfresnel_idx: " << modfresnel_idx() << '\n'
+                  << "        newcmglint_idx: " << newcmglint_idx() << '\n'
+                  << "       newgcmglint_idx: " << newgcmglint_idx() << '\n'
+                  << "        omega_smallnum: " << omega_smallnum() << '\n'
+                  << "                   one: " << one() << '\n'
+                  << "                 onep5: " << onep5() << '\n'
+                  << "                   pi2: " << pi2() << '\n'
+                  << "                   pi4: " << pi4() << '\n'
+                  << "                   pie: " << pie() << '\n'
+                  << "                  pio2: " << pio2() << '\n'
+                  << "                  pio4: " << pio4() << '\n'
+                  << "               quarter: " << quarter() << '\n'
+                  << "            rahman_idx: " << rahman_idx() << '\n'
+                  << "         rossthick_idx: " << rossthick_idx() << '\n'
+                  << "  rossthick_scaled_idx: " << rossthick_scaled_idx()
+                  << '\n'
+                  << "          rossthin_idx: " << rossthin_idx() << '\n'
+                  << "           roujean_idx: " << roujean_idx() << '\n'
+                  << "        rtkhotspot_idx: " << rtkhotspot_idx() << '\n'
+                  << "              smallnum: " << smallnum() << '\n'
+                  << "          snowbrdf_idx: " << snowbrdf_idx() << '\n'
+                  << "          taylor_large: " << taylor_large() << '\n'
+                  << "          taylor_small: " << taylor_small() << '\n'
+                  << "                 three: " << three() << '\n'
+                  << "                   two: " << two() << '\n'
+                  << "                 upidx: " << upidx() << '\n'
+                  << "         vlidort_debug: " << vlidort_debug() << '\n'
+                  << "       vlidort_errunit: " << vlidort_errunit() << '\n'
+                  << "         vlidort_funit: " << vlidort_funit() << '\n'
+                  << "          vlidort_info: " << vlidort_info() << '\n'
+                  << "        vlidort_inunit: " << vlidort_inunit() << '\n'
+                  << "       vlidort_resunit: " << vlidort_resunit() << '\n'
+                  << "      vlidort_scenunit: " << vlidort_scenunit() << '\n'
+                  << "       vlidort_serious: " << vlidort_serious() << '\n'
+                  << "       vlidort_success: " << vlidort_success() << '\n'
+                  << "vlidort_version_number: " << "\""
+                  << vlidort_version_number() << "\"" << '\n'
+                  << "       vlidort_warning: " << vlidort_warning() << '\n'
+                  << "                  zero: " << zero() << '\n';
   }
 
   VLidort_Pars() { set_vlidort_pars(&transfer_struct_c); }
 
 private:
-  struct vlidort_pars_m transfer_struct_c;
+  struct vlidort_pars_m transfer_struct_c{};
 };
 
 // Links to type: "vbrdf_linsup_inputs" from module: "vbrdf_linsup_inputs_def_m" in file: "vbrdf_lin_sup_inputs_def.f90"
@@ -708,34 +709,34 @@ void vbrdf_linsup_inputs_c_destroy(void** fortran_type_c);
 
 struct vbrdf_linsup_inputs {
   int* bs_do_bsavalue_wf_;
-  int bs_do_bsavalue_wf__f_byte_size;
+  int bs_do_bsavalue_wf_f_byte_size;
 
   int* bs_do_kernel_factor_wfs_;
-  int bs_do_kernel_factor_wfs__f_shapes[1];
-  int bs_do_kernel_factor_wfs__f_byte_size;
+  int bs_do_kernel_factor_wfs_f_shapes[1];
+  int bs_do_kernel_factor_wfs_f_byte_size;
 
   int* bs_do_kernel_params_wfs_;
-  int bs_do_kernel_params_wfs__f_shapes[2];
-  int bs_do_kernel_params_wfs__f_byte_size;
+  int bs_do_kernel_params_wfs_f_shapes[2];
+  int bs_do_kernel_params_wfs_f_byte_size;
 
   int* bs_do_kparams_derivs_;
-  int bs_do_kparams_derivs__f_shapes[1];
-  int bs_do_kparams_derivs__f_byte_size;
+  int bs_do_kparams_derivs_f_shapes[1];
+  int bs_do_kparams_derivs_f_byte_size;
 
   int* bs_do_windspeed_wf_;
-  int bs_do_windspeed_wf__f_byte_size;
+  int bs_do_windspeed_wf_f_byte_size;
 
   int* bs_do_wsavalue_wf_;
-  int bs_do_wsavalue_wf__f_byte_size;
+  int bs_do_wsavalue_wf_f_byte_size;
 
   int* bs_n_kernel_factor_wfs_;
-  int bs_n_kernel_factor_wfs__f_byte_size;
+  int bs_n_kernel_factor_wfs_f_byte_size;
 
   int* bs_n_kernel_params_wfs_;
-  int bs_n_kernel_params_wfs__f_byte_size;
+  int bs_n_kernel_params_wfs_f_byte_size;
 
   int* bs_n_surface_wfs_;
-  int bs_n_surface_wfs__f_byte_size;
+  int bs_n_surface_wfs_f_byte_size;
 };
 
 // Links to type: "vbrdf_linsup_inputs" from module: "vbrdf_linsup_inputs_def_m" in file: "vbrdf_lin_sup_inputs_def.f90"
@@ -750,7 +751,7 @@ public:
   }
 
   // Linked to other data structure
-  VBrdf_Linsup_Inputs(void* allocated_f_type_c)
+  explicit VBrdf_Linsup_Inputs(void* allocated_f_type_c)
     : Spurr_Brdf_Lin_Sup_Inputs_Base(allocated_f_type_c)
   {
     vbrdf_linsup_inputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -758,8 +759,11 @@ public:
     link_nested_types();
   }
 
+  VBrdf_Linsup_Inputs(const VBrdf_Linsup_Inputs&) = delete;
+  VBrdf_Linsup_Inputs& operator=(const VBrdf_Linsup_Inputs&) = delete;
+
   // Deallocate
-  ~VBrdf_Linsup_Inputs()
+  ~VBrdf_Linsup_Inputs() override
   {
     if(owns_pointer)
       vbrdf_linsup_inputs_c_destroy(&fortran_type_c);
@@ -879,60 +883,54 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VBrdf_Linsup_Inputs:" << std::endl
-                  << "      bs_do_bsavalue_wf: " << bs_do_bsavalue_wf()
-                  << std::endl
-                  << "bs_do_kernel_factor_wfs: " << std::endl
-                  << bs_do_kernel_factor_wfs() << std::endl
-                  << "bs_do_kernel_params_wfs: " << std::endl
-                  << bs_do_kernel_params_wfs() << std::endl
-                  << "   bs_do_kparams_derivs: " << std::endl
-                  << bs_do_kparams_derivs() << std::endl
-                  << "     bs_do_windspeed_wf: " << bs_do_windspeed_wf()
-                  << std::endl
-                  << "      bs_do_wsavalue_wf: " << bs_do_wsavalue_wf()
-                  << std::endl
+    output_stream << "VBrdf_Linsup_Inputs:" << '\n'
+                  << "      bs_do_bsavalue_wf: " << bs_do_bsavalue_wf() << '\n'
+                  << "bs_do_kernel_factor_wfs: " << '\n'
+                  << bs_do_kernel_factor_wfs() << '\n'
+                  << "bs_do_kernel_params_wfs: " << '\n'
+                  << bs_do_kernel_params_wfs() << '\n'
+                  << "   bs_do_kparams_derivs: " << '\n'
+                  << bs_do_kparams_derivs() << '\n'
+                  << "     bs_do_windspeed_wf: " << bs_do_windspeed_wf() << '\n'
+                  << "      bs_do_wsavalue_wf: " << bs_do_wsavalue_wf() << '\n'
                   << " bs_n_kernel_factor_wfs: " << bs_n_kernel_factor_wfs()
-                  << std::endl
+                  << '\n'
                   << " bs_n_kernel_params_wfs: " << bs_n_kernel_params_wfs()
-                  << std::endl
-                  << "       bs_n_surface_wfs: " << bs_n_surface_wfs()
-                  << std::endl;
+                  << '\n'
+                  << "       bs_n_surface_wfs: " << bs_n_surface_wfs() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("bs_do_bsavalue_wf_",
                           sizeof(*transfer_struct_c.bs_do_bsavalue_wf_),
-                          transfer_struct_c.bs_do_bsavalue_wf__f_byte_size);
+                          transfer_struct_c.bs_do_bsavalue_wf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "bs_do_kernel_factor_wfs_",
         sizeof(*transfer_struct_c.bs_do_kernel_factor_wfs_),
-        transfer_struct_c.bs_do_kernel_factor_wfs__f_byte_size);
+        transfer_struct_c.bs_do_kernel_factor_wfs_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "bs_do_kernel_params_wfs_",
         sizeof(*transfer_struct_c.bs_do_kernel_params_wfs_),
-        transfer_struct_c.bs_do_kernel_params_wfs__f_byte_size);
+        transfer_struct_c.bs_do_kernel_params_wfs_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_kparams_derivs_",
                           sizeof(*transfer_struct_c.bs_do_kparams_derivs_),
-                          transfer_struct_c.bs_do_kparams_derivs__f_byte_size);
+                          transfer_struct_c.bs_do_kparams_derivs_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_windspeed_wf_",
                           sizeof(*transfer_struct_c.bs_do_windspeed_wf_),
-                          transfer_struct_c.bs_do_windspeed_wf__f_byte_size);
+                          transfer_struct_c.bs_do_windspeed_wf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_wsavalue_wf_",
                           sizeof(*transfer_struct_c.bs_do_wsavalue_wf_),
-                          transfer_struct_c.bs_do_wsavalue_wf__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "bs_n_kernel_factor_wfs_",
-        sizeof(*transfer_struct_c.bs_n_kernel_factor_wfs_),
-        transfer_struct_c.bs_n_kernel_factor_wfs__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "bs_n_kernel_params_wfs_",
-        sizeof(*transfer_struct_c.bs_n_kernel_params_wfs_),
-        transfer_struct_c.bs_n_kernel_params_wfs__f_byte_size);
+                          transfer_struct_c.bs_do_wsavalue_wf_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("bs_n_kernel_factor_wfs_",
+                          sizeof(*transfer_struct_c.bs_n_kernel_factor_wfs_),
+                          transfer_struct_c.bs_n_kernel_factor_wfs_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("bs_n_kernel_params_wfs_",
+                          sizeof(*transfer_struct_c.bs_n_kernel_params_wfs_),
+                          transfer_struct_c.bs_n_kernel_params_wfs_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_n_surface_wfs_",
                           sizeof(*transfer_struct_c.bs_n_surface_wfs_),
-                          transfer_struct_c.bs_n_surface_wfs__f_byte_size);
+                          transfer_struct_c.bs_n_surface_wfs_f_byte_size);
   }
 
 private:
@@ -940,22 +938,22 @@ private:
   {
     bs_do_kernel_factor_wfs_.reference(blitz::Array<int, 1>(
         transfer_struct_c.bs_do_kernel_factor_wfs_,
-        blitz::shape(transfer_struct_c.bs_do_kernel_factor_wfs__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_do_kernel_factor_wfs_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     bs_do_kernel_params_wfs_.reference(blitz::Array<int, 2>(
         transfer_struct_c.bs_do_kernel_params_wfs_,
-        blitz::shape(transfer_struct_c.bs_do_kernel_params_wfs__f_shapes[0],
-                     transfer_struct_c.bs_do_kernel_params_wfs__f_shapes[1]),
+        blitz::shape(transfer_struct_c.bs_do_kernel_params_wfs_f_shapes[0],
+                     transfer_struct_c.bs_do_kernel_params_wfs_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     bs_do_kparams_derivs_.reference(blitz::Array<int, 1>(
         transfer_struct_c.bs_do_kparams_derivs_,
-        blitz::shape(transfer_struct_c.bs_do_kparams_derivs__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_do_kparams_derivs_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vbrdf_linsup_inputs transfer_struct_c;
+  struct vbrdf_linsup_inputs transfer_struct_c{};
 
   blitz::Array<int, 1> bs_do_kernel_factor_wfs_;
   blitz::Array<int, 2> bs_do_kernel_params_wfs_;
@@ -975,32 +973,32 @@ void vbrdf_linsup_outputs_c_destroy(void** fortran_type_c);
 
 struct vbrdf_linsup_outputs {
   double* bs_ls_brdf_f_;
-  int bs_ls_brdf_f__f_shapes[5];
-  int bs_ls_brdf_f__f_byte_size;
+  int bs_ls_brdf_f_f_shapes[5];
+  int bs_ls_brdf_f_f_byte_size;
 
   double* bs_ls_brdf_f_0_;
-  int bs_ls_brdf_f_0__f_shapes[5];
-  int bs_ls_brdf_f_0__f_byte_size;
+  int bs_ls_brdf_f_0_f_shapes[5];
+  int bs_ls_brdf_f_0_f_byte_size;
 
   double* bs_ls_dbounce_brdfunc_;
-  int bs_ls_dbounce_brdfunc__f_shapes[5];
-  int bs_ls_dbounce_brdfunc__f_byte_size;
+  int bs_ls_dbounce_brdfunc_f_shapes[5];
+  int bs_ls_dbounce_brdfunc_f_byte_size;
 
   double* bs_ls_emissivity_;
-  int bs_ls_emissivity__f_shapes[3];
-  int bs_ls_emissivity__f_byte_size;
+  int bs_ls_emissivity_f_shapes[3];
+  int bs_ls_emissivity_f_byte_size;
 
   double* bs_ls_user_brdf_f_;
-  int bs_ls_user_brdf_f__f_shapes[5];
-  int bs_ls_user_brdf_f__f_byte_size;
+  int bs_ls_user_brdf_f_f_shapes[5];
+  int bs_ls_user_brdf_f_f_byte_size;
 
   double* bs_ls_user_brdf_f_0_;
-  int bs_ls_user_brdf_f_0__f_shapes[5];
-  int bs_ls_user_brdf_f_0__f_byte_size;
+  int bs_ls_user_brdf_f_0_f_shapes[5];
+  int bs_ls_user_brdf_f_0_f_byte_size;
 
   double* bs_ls_user_emissivity_;
-  int bs_ls_user_emissivity__f_shapes[3];
-  int bs_ls_user_emissivity__f_byte_size;
+  int bs_ls_user_emissivity_f_shapes[3];
+  int bs_ls_user_emissivity_f_byte_size;
 };
 
 // Links to type: "vbrdf_linsup_outputs" from module: "vbrdf_linsup_outputs_def_m" in file: "vbrdf_lin_sup_outputs_def.f90"
@@ -1015,7 +1013,7 @@ public:
   }
 
   // Linked to other data structure
-  VBrdf_Linsup_Outputs(void* allocated_f_type_c)
+  explicit VBrdf_Linsup_Outputs(void* allocated_f_type_c)
     : Spurr_Brdf_Lin_Sup_Outputs_Base(allocated_f_type_c)
   {
     vbrdf_linsup_outputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -1023,8 +1021,11 @@ public:
     link_nested_types();
   }
 
+  VBrdf_Linsup_Outputs(const VBrdf_Linsup_Outputs&) = delete;
+  VBrdf_Linsup_Outputs& operator=(const VBrdf_Linsup_Outputs&) = delete;
+
   // Deallocate
-  ~VBrdf_Linsup_Outputs()
+  ~VBrdf_Linsup_Outputs() override
   {
     if(owns_pointer)
       vbrdf_linsup_outputs_c_destroy(&fortran_type_c);
@@ -1102,46 +1103,46 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VBrdf_Linsup_Outputs:" << std::endl
-                  << "         bs_ls_brdf_f: " << std::endl
-                  << bs_ls_brdf_f() << std::endl
-                  << "       bs_ls_brdf_f_0: " << std::endl
-                  << bs_ls_brdf_f_0() << std::endl
-                  << "bs_ls_dbounce_brdfunc: " << std::endl
-                  << bs_ls_dbounce_brdfunc() << std::endl
-                  << "     bs_ls_emissivity: " << std::endl
-                  << bs_ls_emissivity() << std::endl
-                  << "    bs_ls_user_brdf_f: " << std::endl
-                  << bs_ls_user_brdf_f() << std::endl
-                  << "  bs_ls_user_brdf_f_0: " << std::endl
-                  << bs_ls_user_brdf_f_0() << std::endl
-                  << "bs_ls_user_emissivity: " << std::endl
-                  << bs_ls_user_emissivity() << std::endl;
+    output_stream << "VBrdf_Linsup_Outputs:" << '\n'
+                  << "         bs_ls_brdf_f: " << '\n'
+                  << bs_ls_brdf_f() << '\n'
+                  << "       bs_ls_brdf_f_0: " << '\n'
+                  << bs_ls_brdf_f_0() << '\n'
+                  << "bs_ls_dbounce_brdfunc: " << '\n'
+                  << bs_ls_dbounce_brdfunc() << '\n'
+                  << "     bs_ls_emissivity: " << '\n'
+                  << bs_ls_emissivity() << '\n'
+                  << "    bs_ls_user_brdf_f: " << '\n'
+                  << bs_ls_user_brdf_f() << '\n'
+                  << "  bs_ls_user_brdf_f_0: " << '\n'
+                  << bs_ls_user_brdf_f_0() << '\n'
+                  << "bs_ls_user_emissivity: " << '\n'
+                  << bs_ls_user_emissivity() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("bs_ls_brdf_f_",
                           sizeof(*transfer_struct_c.bs_ls_brdf_f_),
-                          transfer_struct_c.bs_ls_brdf_f__f_byte_size);
+                          transfer_struct_c.bs_ls_brdf_f_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_ls_brdf_f_0_",
                           sizeof(*transfer_struct_c.bs_ls_brdf_f_0_),
-                          transfer_struct_c.bs_ls_brdf_f_0__f_byte_size);
+                          transfer_struct_c.bs_ls_brdf_f_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_ls_dbounce_brdfunc_",
                           sizeof(*transfer_struct_c.bs_ls_dbounce_brdfunc_),
-                          transfer_struct_c.bs_ls_dbounce_brdfunc__f_byte_size);
+                          transfer_struct_c.bs_ls_dbounce_brdfunc_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_ls_emissivity_",
                           sizeof(*transfer_struct_c.bs_ls_emissivity_),
-                          transfer_struct_c.bs_ls_emissivity__f_byte_size);
+                          transfer_struct_c.bs_ls_emissivity_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_ls_user_brdf_f_",
                           sizeof(*transfer_struct_c.bs_ls_user_brdf_f_),
-                          transfer_struct_c.bs_ls_user_brdf_f__f_byte_size);
+                          transfer_struct_c.bs_ls_user_brdf_f_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_ls_user_brdf_f_0_",
                           sizeof(*transfer_struct_c.bs_ls_user_brdf_f_0_),
-                          transfer_struct_c.bs_ls_user_brdf_f_0__f_byte_size);
+                          transfer_struct_c.bs_ls_user_brdf_f_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_ls_user_emissivity_",
                           sizeof(*transfer_struct_c.bs_ls_user_emissivity_),
-                          transfer_struct_c.bs_ls_user_emissivity__f_byte_size);
+                          transfer_struct_c.bs_ls_user_emissivity_f_byte_size);
   }
 
 private:
@@ -1149,61 +1150,61 @@ private:
   {
     bs_ls_brdf_f_.reference(blitz::Array<double, 5>(
         transfer_struct_c.bs_ls_brdf_f_,
-        blitz::shape(transfer_struct_c.bs_ls_brdf_f__f_shapes[0],
-                     transfer_struct_c.bs_ls_brdf_f__f_shapes[1],
-                     transfer_struct_c.bs_ls_brdf_f__f_shapes[2],
-                     transfer_struct_c.bs_ls_brdf_f__f_shapes[3],
-                     transfer_struct_c.bs_ls_brdf_f__f_shapes[4]),
+        blitz::shape(transfer_struct_c.bs_ls_brdf_f_f_shapes[0],
+                     transfer_struct_c.bs_ls_brdf_f_f_shapes[1],
+                     transfer_struct_c.bs_ls_brdf_f_f_shapes[2],
+                     transfer_struct_c.bs_ls_brdf_f_f_shapes[3],
+                     transfer_struct_c.bs_ls_brdf_f_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     bs_ls_brdf_f_0_.reference(blitz::Array<double, 5>(
         transfer_struct_c.bs_ls_brdf_f_0_,
-        blitz::shape(transfer_struct_c.bs_ls_brdf_f_0__f_shapes[0],
-                     transfer_struct_c.bs_ls_brdf_f_0__f_shapes[1],
-                     transfer_struct_c.bs_ls_brdf_f_0__f_shapes[2],
-                     transfer_struct_c.bs_ls_brdf_f_0__f_shapes[3],
-                     transfer_struct_c.bs_ls_brdf_f_0__f_shapes[4]),
+        blitz::shape(transfer_struct_c.bs_ls_brdf_f_0_f_shapes[0],
+                     transfer_struct_c.bs_ls_brdf_f_0_f_shapes[1],
+                     transfer_struct_c.bs_ls_brdf_f_0_f_shapes[2],
+                     transfer_struct_c.bs_ls_brdf_f_0_f_shapes[3],
+                     transfer_struct_c.bs_ls_brdf_f_0_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     bs_ls_dbounce_brdfunc_.reference(blitz::Array<double, 5>(
         transfer_struct_c.bs_ls_dbounce_brdfunc_,
-        blitz::shape(transfer_struct_c.bs_ls_dbounce_brdfunc__f_shapes[0],
-                     transfer_struct_c.bs_ls_dbounce_brdfunc__f_shapes[1],
-                     transfer_struct_c.bs_ls_dbounce_brdfunc__f_shapes[2],
-                     transfer_struct_c.bs_ls_dbounce_brdfunc__f_shapes[3],
-                     transfer_struct_c.bs_ls_dbounce_brdfunc__f_shapes[4]),
+        blitz::shape(transfer_struct_c.bs_ls_dbounce_brdfunc_f_shapes[0],
+                     transfer_struct_c.bs_ls_dbounce_brdfunc_f_shapes[1],
+                     transfer_struct_c.bs_ls_dbounce_brdfunc_f_shapes[2],
+                     transfer_struct_c.bs_ls_dbounce_brdfunc_f_shapes[3],
+                     transfer_struct_c.bs_ls_dbounce_brdfunc_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     bs_ls_emissivity_.reference(blitz::Array<double, 3>(
         transfer_struct_c.bs_ls_emissivity_,
-        blitz::shape(transfer_struct_c.bs_ls_emissivity__f_shapes[0],
-                     transfer_struct_c.bs_ls_emissivity__f_shapes[1],
-                     transfer_struct_c.bs_ls_emissivity__f_shapes[2]),
+        blitz::shape(transfer_struct_c.bs_ls_emissivity_f_shapes[0],
+                     transfer_struct_c.bs_ls_emissivity_f_shapes[1],
+                     transfer_struct_c.bs_ls_emissivity_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     bs_ls_user_brdf_f_.reference(blitz::Array<double, 5>(
         transfer_struct_c.bs_ls_user_brdf_f_,
-        blitz::shape(transfer_struct_c.bs_ls_user_brdf_f__f_shapes[0],
-                     transfer_struct_c.bs_ls_user_brdf_f__f_shapes[1],
-                     transfer_struct_c.bs_ls_user_brdf_f__f_shapes[2],
-                     transfer_struct_c.bs_ls_user_brdf_f__f_shapes[3],
-                     transfer_struct_c.bs_ls_user_brdf_f__f_shapes[4]),
+        blitz::shape(transfer_struct_c.bs_ls_user_brdf_f_f_shapes[0],
+                     transfer_struct_c.bs_ls_user_brdf_f_f_shapes[1],
+                     transfer_struct_c.bs_ls_user_brdf_f_f_shapes[2],
+                     transfer_struct_c.bs_ls_user_brdf_f_f_shapes[3],
+                     transfer_struct_c.bs_ls_user_brdf_f_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     bs_ls_user_brdf_f_0_.reference(blitz::Array<double, 5>(
         transfer_struct_c.bs_ls_user_brdf_f_0_,
-        blitz::shape(transfer_struct_c.bs_ls_user_brdf_f_0__f_shapes[0],
-                     transfer_struct_c.bs_ls_user_brdf_f_0__f_shapes[1],
-                     transfer_struct_c.bs_ls_user_brdf_f_0__f_shapes[2],
-                     transfer_struct_c.bs_ls_user_brdf_f_0__f_shapes[3],
-                     transfer_struct_c.bs_ls_user_brdf_f_0__f_shapes[4]),
+        blitz::shape(transfer_struct_c.bs_ls_user_brdf_f_0_f_shapes[0],
+                     transfer_struct_c.bs_ls_user_brdf_f_0_f_shapes[1],
+                     transfer_struct_c.bs_ls_user_brdf_f_0_f_shapes[2],
+                     transfer_struct_c.bs_ls_user_brdf_f_0_f_shapes[3],
+                     transfer_struct_c.bs_ls_user_brdf_f_0_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     bs_ls_user_emissivity_.reference(blitz::Array<double, 3>(
         transfer_struct_c.bs_ls_user_emissivity_,
-        blitz::shape(transfer_struct_c.bs_ls_user_emissivity__f_shapes[0],
-                     transfer_struct_c.bs_ls_user_emissivity__f_shapes[1],
-                     transfer_struct_c.bs_ls_user_emissivity__f_shapes[2]),
+        blitz::shape(transfer_struct_c.bs_ls_user_emissivity_f_shapes[0],
+                     transfer_struct_c.bs_ls_user_emissivity_f_shapes[1],
+                     transfer_struct_c.bs_ls_user_emissivity_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
   }
 
   void link_nested_types() {}
 
-  struct vbrdf_linsup_outputs transfer_struct_c;
+  struct vbrdf_linsup_outputs transfer_struct_c{};
 
   blitz::Array<double, 5> bs_ls_brdf_f_;
   blitz::Array<double, 5> bs_ls_brdf_f_0_;
@@ -1231,156 +1232,156 @@ void vbrdf_sup_inputs_bs_brdf_names_get(void** fortran_type_c,
 
 struct vbrdf_sup_inputs {
   double* bs_beam_szas_;
-  int bs_beam_szas__f_shapes[1];
-  int bs_beam_szas__f_byte_size;
+  int bs_beam_szas_f_shapes[1];
+  int bs_beam_szas_f_byte_size;
 
   double* bs_brdf_factors_;
-  int bs_brdf_factors__f_shapes[1];
-  int bs_brdf_factors__f_byte_size;
+  int bs_brdf_factors_f_shapes[1];
+  int bs_brdf_factors_f_byte_size;
 
-  int bs_brdf_names__f_shapes[1];
-  int bs_brdf_names__f_len;
+  int bs_brdf_names_f_shapes[1];
+  int bs_brdf_names_f_len;
 
   double* bs_brdf_parameters_;
-  int bs_brdf_parameters__f_shapes[2];
-  int bs_brdf_parameters__f_byte_size;
+  int bs_brdf_parameters_f_shapes[2];
+  int bs_brdf_parameters_f_byte_size;
 
   double* bs_bsa_value_;
-  int bs_bsa_value__f_byte_size;
+  int bs_bsa_value_f_byte_size;
 
   int* bs_do_brdf_surface_;
-  int bs_do_brdf_surface__f_byte_size;
+  int bs_do_brdf_surface_f_byte_size;
 
   int* bs_do_bsa_scaling_;
-  int bs_do_bsa_scaling__f_byte_size;
+  int bs_do_bsa_scaling_f_byte_size;
 
   int* bs_do_directbounce_only_;
-  int bs_do_directbounce_only__f_byte_size;
+  int bs_do_directbounce_only_f_byte_size;
 
   int* bs_do_doublet_geometry_;
-  int bs_do_doublet_geometry__f_byte_size;
+  int bs_do_doublet_geometry_f_byte_size;
 
   int* bs_do_facetisotropy_;
-  int bs_do_facetisotropy__f_byte_size;
+  int bs_do_facetisotropy_f_byte_size;
 
   int* bs_do_foamoption_;
-  int bs_do_foamoption__f_byte_size;
+  int bs_do_foamoption_f_byte_size;
 
   int* bs_do_glintshadow_;
-  int bs_do_glintshadow__f_byte_size;
+  int bs_do_glintshadow_f_byte_size;
 
   int* bs_do_glitter_msrcorr_;
-  int bs_do_glitter_msrcorr__f_byte_size;
+  int bs_do_glitter_msrcorr_f_byte_size;
 
   int* bs_do_glitter_msrcorr_dbonly_;
-  int bs_do_glitter_msrcorr_dbonly__f_byte_size;
+  int bs_do_glitter_msrcorr_dbonly_f_byte_size;
 
   int* bs_do_newcmglint_;
-  int bs_do_newcmglint__f_byte_size;
+  int bs_do_newcmglint_f_byte_size;
 
   int* bs_do_newgcmglint_;
-  int bs_do_newgcmglint__f_byte_size;
+  int bs_do_newgcmglint_f_byte_size;
 
   int* bs_do_shadow_effect_;
-  int bs_do_shadow_effect__f_byte_size;
+  int bs_do_shadow_effect_f_byte_size;
 
   int* bs_do_solar_sources_;
-  int bs_do_solar_sources__f_byte_size;
+  int bs_do_solar_sources_f_byte_size;
 
   int* bs_do_surface_emission_;
-  int bs_do_surface_emission__f_byte_size;
+  int bs_do_surface_emission_f_byte_size;
 
   int* bs_do_user_obsgeoms_;
-  int bs_do_user_obsgeoms__f_byte_size;
+  int bs_do_user_obsgeoms_f_byte_size;
 
   int* bs_do_user_streams_;
-  int bs_do_user_streams__f_byte_size;
+  int bs_do_user_streams_f_byte_size;
 
   int* bs_do_wsa_scaling_;
-  int bs_do_wsa_scaling__f_byte_size;
+  int bs_do_wsa_scaling_f_byte_size;
 
   int* bs_do_wsabsa_output_;
-  int bs_do_wsabsa_output__f_byte_size;
+  int bs_do_wsabsa_output_f_byte_size;
 
   int* bs_glitter_msrcorr_nmuquad_;
-  int bs_glitter_msrcorr_nmuquad__f_byte_size;
+  int bs_glitter_msrcorr_nmuquad_f_byte_size;
 
   int* bs_glitter_msrcorr_nphiquad_;
-  int bs_glitter_msrcorr_nphiquad__f_byte_size;
+  int bs_glitter_msrcorr_nphiquad_f_byte_size;
 
   int* bs_glitter_msrcorr_order_;
-  int bs_glitter_msrcorr_order__f_byte_size;
+  int bs_glitter_msrcorr_order_f_byte_size;
 
   int* bs_lambertian_kernel_flag_;
-  int bs_lambertian_kernel_flag__f_shapes[1];
-  int bs_lambertian_kernel_flag__f_byte_size;
+  int bs_lambertian_kernel_flag_f_shapes[1];
+  int bs_lambertian_kernel_flag_f_byte_size;
 
   int* bs_n_brdf_kernels_;
-  int bs_n_brdf_kernels__f_byte_size;
+  int bs_n_brdf_kernels_f_byte_size;
 
   int* bs_n_brdf_parameters_;
-  int bs_n_brdf_parameters__f_shapes[1];
-  int bs_n_brdf_parameters__f_byte_size;
+  int bs_n_brdf_parameters_f_shapes[1];
+  int bs_n_brdf_parameters_f_byte_size;
 
   int* bs_n_user_doublets_;
-  int bs_n_user_doublets__f_byte_size;
+  int bs_n_user_doublets_f_byte_size;
 
   int* bs_n_user_obsgeoms_;
-  int bs_n_user_obsgeoms__f_byte_size;
+  int bs_n_user_obsgeoms_f_byte_size;
 
   int* bs_n_user_relazms_;
-  int bs_n_user_relazms__f_byte_size;
+  int bs_n_user_relazms_f_byte_size;
 
   int* bs_n_user_streams_;
-  int bs_n_user_streams__f_byte_size;
+  int bs_n_user_streams_f_byte_size;
 
   int* bs_nbeams_;
-  int bs_nbeams__f_byte_size;
+  int bs_nbeams_f_byte_size;
 
   int* bs_nstokes_;
-  int bs_nstokes__f_byte_size;
+  int bs_nstokes_f_byte_size;
 
   int* bs_nstreams_;
-  int bs_nstreams__f_byte_size;
+  int bs_nstreams_f_byte_size;
 
   int* bs_nstreams_brdf_;
-  int bs_nstreams_brdf__f_byte_size;
+  int bs_nstreams_brdf_f_byte_size;
 
   double* bs_salinity_;
-  int bs_salinity__f_byte_size;
+  int bs_salinity_f_byte_size;
 
   double* bs_user_angles_input_;
-  int bs_user_angles_input__f_shapes[1];
-  int bs_user_angles_input__f_byte_size;
+  int bs_user_angles_input_f_shapes[1];
+  int bs_user_angles_input_f_byte_size;
 
   double* bs_user_doublets_;
-  int bs_user_doublets__f_shapes[2];
-  int bs_user_doublets__f_byte_size;
+  int bs_user_doublets_f_shapes[2];
+  int bs_user_doublets_f_byte_size;
 
   double* bs_user_obsgeoms_;
-  int bs_user_obsgeoms__f_shapes[2];
-  int bs_user_obsgeoms__f_byte_size;
+  int bs_user_obsgeoms_f_shapes[2];
+  int bs_user_obsgeoms_f_byte_size;
 
   double* bs_user_relazms_;
-  int bs_user_relazms__f_shapes[1];
-  int bs_user_relazms__f_byte_size;
+  int bs_user_relazms_f_shapes[1];
+  int bs_user_relazms_f_byte_size;
 
   double* bs_wavelength_;
-  int bs_wavelength__f_byte_size;
+  int bs_wavelength_f_byte_size;
 
   int* bs_which_brdf_;
-  int bs_which_brdf__f_shapes[1];
-  int bs_which_brdf__f_byte_size;
+  int bs_which_brdf_f_shapes[1];
+  int bs_which_brdf_f_byte_size;
 
   double* bs_winddir_;
-  int bs_winddir__f_shapes[1];
-  int bs_winddir__f_byte_size;
+  int bs_winddir_f_shapes[1];
+  int bs_winddir_f_byte_size;
 
   double* bs_windspeed_;
-  int bs_windspeed__f_byte_size;
+  int bs_windspeed_f_byte_size;
 
   double* bs_wsa_value_;
-  int bs_wsa_value__f_byte_size;
+  int bs_wsa_value_f_byte_size;
 };
 
 // Links to type: "vbrdf_sup_inputs" from module: "vbrdf_sup_inputs_def_m" in file: "vbrdf_sup_inputs_def.f90"
@@ -1395,7 +1396,7 @@ public:
   }
 
   // Linked to other data structure
-  VBrdf_Sup_Inputs(void* allocated_f_type_c)
+  explicit VBrdf_Sup_Inputs(void* allocated_f_type_c)
     : Spurr_Brdf_Sup_Inputs_Base(allocated_f_type_c)
   {
     vbrdf_sup_inputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -1403,8 +1404,11 @@ public:
     link_nested_types();
   }
 
+  VBrdf_Sup_Inputs(const VBrdf_Sup_Inputs&) = delete;
+  VBrdf_Sup_Inputs& operator=(const VBrdf_Sup_Inputs&) = delete;
+
   // Deallocate
-  ~VBrdf_Sup_Inputs()
+  ~VBrdf_Sup_Inputs() override
   {
     if(owns_pointer)
       vbrdf_sup_inputs_c_destroy(&fortran_type_c);
@@ -1435,18 +1439,18 @@ public:
   {
     std::vector<std::string> bs_brdf_names_ret;
     blitz::Array<char, 2> bs_brdf_names_lcl =
-        blitz::Array<char, 2>(transfer_struct_c.bs_brdf_names__f_shapes[0],
-                              transfer_struct_c.bs_brdf_names__f_len + 1,
+        blitz::Array<char, 2>(transfer_struct_c.bs_brdf_names_f_shapes[0],
+                              transfer_struct_c.bs_brdf_names_f_len + 1,
                               blitz::ColumnMajorArray<2>());
     vbrdf_sup_inputs_bs_brdf_names_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.bs_brdf_names__f_shapes[0],
-        &transfer_struct_c.bs_brdf_names__f_len, bs_brdf_names_lcl.dataFirst());
+        &transfer_struct_c.bs_brdf_names_f_shapes[0],
+        &transfer_struct_c.bs_brdf_names_f_len, bs_brdf_names_lcl.dataFirst());
+    bs_brdf_names_ret.reserve(
+        static_cast<std::size_t>(bs_brdf_names_lcl.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < bs_brdf_names_lcl.extent(0); dim_0_idx++)
-      bs_brdf_names_ret.push_back(std::string(
-          std::string(bs_brdf_names_lcl(dim_0_idx, blitz::Range::all()).begin(),
-                      bs_brdf_names_lcl(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      bs_brdf_names_ret.push_back(
+          fortran_string(bs_brdf_names_lcl(dim_0_idx, blitz::Range::all())));
     return bs_brdf_names_ret;
   }
 
@@ -1925,231 +1929,220 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VBrdf_Sup_Inputs:" << std::endl
-                  << "                bs_beam_szas: " << std::endl
-                  << bs_beam_szas() << std::endl
-                  << "             bs_brdf_factors: " << std::endl
-                  << bs_brdf_factors() << std::endl
-                  << "               bs_brdf_names: " << std::endl;
+    output_stream << "VBrdf_Sup_Inputs:" << '\n'
+                  << "                bs_beam_szas: " << '\n'
+                  << bs_beam_szas() << '\n'
+                  << "             bs_brdf_factors: " << '\n'
+                  << bs_brdf_factors() << '\n'
+                  << "               bs_brdf_names: " << '\n';
     std::vector<std::string> bs_brdf_names_lcl = bs_brdf_names();
     for(unsigned int idx = 0; idx < bs_brdf_names_lcl.size(); idx++)
-      if(bs_brdf_names_lcl[idx].length() > 0)
+      if(!bs_brdf_names_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << bs_brdf_names_lcl[idx]
-                      << "\"" << std::endl;
+                      << "\"" << '\n';
     output_stream
-        << "          bs_brdf_parameters: " << std::endl
-        << bs_brdf_parameters() << std::endl
-        << "                bs_bsa_value: " << bs_bsa_value() << std::endl
-        << "          bs_do_brdf_surface: " << bs_do_brdf_surface() << std::endl
-        << "           bs_do_bsa_scaling: " << bs_do_bsa_scaling() << std::endl
-        << "     bs_do_directbounce_only: " << bs_do_directbounce_only()
-        << std::endl
-        << "      bs_do_doublet_geometry: " << bs_do_doublet_geometry()
-        << std::endl
-        << "         bs_do_facetisotropy: " << bs_do_facetisotropy()
-        << std::endl
-        << "            bs_do_foamoption: " << bs_do_foamoption() << std::endl
-        << "           bs_do_glintshadow: " << bs_do_glintshadow() << std::endl
-        << "       bs_do_glitter_msrcorr: " << bs_do_glitter_msrcorr()
-        << std::endl
+        << "          bs_brdf_parameters: " << '\n'
+        << bs_brdf_parameters() << '\n'
+        << "                bs_bsa_value: " << bs_bsa_value() << '\n'
+        << "          bs_do_brdf_surface: " << bs_do_brdf_surface() << '\n'
+        << "           bs_do_bsa_scaling: " << bs_do_bsa_scaling() << '\n'
+        << "     bs_do_directbounce_only: " << bs_do_directbounce_only() << '\n'
+        << "      bs_do_doublet_geometry: " << bs_do_doublet_geometry() << '\n'
+        << "         bs_do_facetisotropy: " << bs_do_facetisotropy() << '\n'
+        << "            bs_do_foamoption: " << bs_do_foamoption() << '\n'
+        << "           bs_do_glintshadow: " << bs_do_glintshadow() << '\n'
+        << "       bs_do_glitter_msrcorr: " << bs_do_glitter_msrcorr() << '\n'
         << "bs_do_glitter_msrcorr_dbonly: " << bs_do_glitter_msrcorr_dbonly()
-        << std::endl
-        << "            bs_do_newcmglint: " << bs_do_newcmglint() << std::endl
-        << "           bs_do_newgcmglint: " << bs_do_newgcmglint() << std::endl
-        << "         bs_do_shadow_effect: " << bs_do_shadow_effect()
-        << std::endl
-        << "         bs_do_solar_sources: " << bs_do_solar_sources()
-        << std::endl
-        << "      bs_do_surface_emission: " << bs_do_surface_emission()
-        << std::endl
-        << "         bs_do_user_obsgeoms: " << bs_do_user_obsgeoms()
-        << std::endl
-        << "          bs_do_user_streams: " << bs_do_user_streams() << std::endl
-        << "           bs_do_wsa_scaling: " << bs_do_wsa_scaling() << std::endl
-        << "         bs_do_wsabsa_output: " << bs_do_wsabsa_output()
-        << std::endl
+        << '\n'
+        << "            bs_do_newcmglint: " << bs_do_newcmglint() << '\n'
+        << "           bs_do_newgcmglint: " << bs_do_newgcmglint() << '\n'
+        << "         bs_do_shadow_effect: " << bs_do_shadow_effect() << '\n'
+        << "         bs_do_solar_sources: " << bs_do_solar_sources() << '\n'
+        << "      bs_do_surface_emission: " << bs_do_surface_emission() << '\n'
+        << "         bs_do_user_obsgeoms: " << bs_do_user_obsgeoms() << '\n'
+        << "          bs_do_user_streams: " << bs_do_user_streams() << '\n'
+        << "           bs_do_wsa_scaling: " << bs_do_wsa_scaling() << '\n'
+        << "         bs_do_wsabsa_output: " << bs_do_wsabsa_output() << '\n'
         << "  bs_glitter_msrcorr_nmuquad: " << bs_glitter_msrcorr_nmuquad()
-        << std::endl
+        << '\n'
         << " bs_glitter_msrcorr_nphiquad: " << bs_glitter_msrcorr_nphiquad()
-        << std::endl
+        << '\n'
         << "    bs_glitter_msrcorr_order: " << bs_glitter_msrcorr_order()
-        << std::endl
-        << "   bs_lambertian_kernel_flag: " << std::endl
-        << bs_lambertian_kernel_flag() << std::endl
-        << "           bs_n_brdf_kernels: " << bs_n_brdf_kernels() << std::endl
-        << "        bs_n_brdf_parameters: " << std::endl
-        << bs_n_brdf_parameters() << std::endl
-        << "          bs_n_user_doublets: " << bs_n_user_doublets() << std::endl
-        << "          bs_n_user_obsgeoms: " << bs_n_user_obsgeoms() << std::endl
-        << "           bs_n_user_relazms: " << bs_n_user_relazms() << std::endl
-        << "           bs_n_user_streams: " << bs_n_user_streams() << std::endl
-        << "                   bs_nbeams: " << bs_nbeams() << std::endl
-        << "                  bs_nstokes: " << bs_nstokes() << std::endl
-        << "                 bs_nstreams: " << bs_nstreams() << std::endl
-        << "            bs_nstreams_brdf: " << bs_nstreams_brdf() << std::endl
-        << "                 bs_salinity: " << bs_salinity() << std::endl
-        << "        bs_user_angles_input: " << std::endl
-        << bs_user_angles_input() << std::endl
-        << "            bs_user_doublets: " << std::endl
-        << bs_user_doublets() << std::endl
-        << "            bs_user_obsgeoms: " << std::endl
-        << bs_user_obsgeoms() << std::endl
-        << "             bs_user_relazms: " << std::endl
-        << bs_user_relazms() << std::endl
-        << "               bs_wavelength: " << bs_wavelength() << std::endl
-        << "               bs_which_brdf: " << std::endl
-        << bs_which_brdf() << std::endl
-        << "                  bs_winddir: " << std::endl
-        << bs_winddir() << std::endl
-        << "                bs_windspeed: " << bs_windspeed() << std::endl
-        << "                bs_wsa_value: " << bs_wsa_value() << std::endl;
+        << '\n'
+        << "   bs_lambertian_kernel_flag: " << '\n'
+        << bs_lambertian_kernel_flag() << '\n'
+        << "           bs_n_brdf_kernels: " << bs_n_brdf_kernels() << '\n'
+        << "        bs_n_brdf_parameters: " << '\n'
+        << bs_n_brdf_parameters() << '\n'
+        << "          bs_n_user_doublets: " << bs_n_user_doublets() << '\n'
+        << "          bs_n_user_obsgeoms: " << bs_n_user_obsgeoms() << '\n'
+        << "           bs_n_user_relazms: " << bs_n_user_relazms() << '\n'
+        << "           bs_n_user_streams: " << bs_n_user_streams() << '\n'
+        << "                   bs_nbeams: " << bs_nbeams() << '\n'
+        << "                  bs_nstokes: " << bs_nstokes() << '\n'
+        << "                 bs_nstreams: " << bs_nstreams() << '\n'
+        << "            bs_nstreams_brdf: " << bs_nstreams_brdf() << '\n'
+        << "                 bs_salinity: " << bs_salinity() << '\n'
+        << "        bs_user_angles_input: " << '\n'
+        << bs_user_angles_input() << '\n'
+        << "            bs_user_doublets: " << '\n'
+        << bs_user_doublets() << '\n'
+        << "            bs_user_obsgeoms: " << '\n'
+        << bs_user_obsgeoms() << '\n'
+        << "             bs_user_relazms: " << '\n'
+        << bs_user_relazms() << '\n'
+        << "               bs_wavelength: " << bs_wavelength() << '\n'
+        << "               bs_which_brdf: " << '\n'
+        << bs_which_brdf() << '\n'
+        << "                  bs_winddir: " << '\n'
+        << bs_winddir() << '\n'
+        << "                bs_windspeed: " << bs_windspeed() << '\n'
+        << "                bs_wsa_value: " << bs_wsa_value() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("bs_beam_szas_",
                           sizeof(*transfer_struct_c.bs_beam_szas_),
-                          transfer_struct_c.bs_beam_szas__f_byte_size);
+                          transfer_struct_c.bs_beam_szas_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_brdf_factors_",
                           sizeof(*transfer_struct_c.bs_brdf_factors_),
-                          transfer_struct_c.bs_brdf_factors__f_byte_size);
+                          transfer_struct_c.bs_brdf_factors_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_brdf_parameters_",
                           sizeof(*transfer_struct_c.bs_brdf_parameters_),
-                          transfer_struct_c.bs_brdf_parameters__f_byte_size);
+                          transfer_struct_c.bs_brdf_parameters_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_bsa_value_",
                           sizeof(*transfer_struct_c.bs_bsa_value_),
-                          transfer_struct_c.bs_bsa_value__f_byte_size);
+                          transfer_struct_c.bs_bsa_value_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_brdf_surface_",
                           sizeof(*transfer_struct_c.bs_do_brdf_surface_),
-                          transfer_struct_c.bs_do_brdf_surface__f_byte_size);
+                          transfer_struct_c.bs_do_brdf_surface_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_bsa_scaling_",
                           sizeof(*transfer_struct_c.bs_do_bsa_scaling_),
-                          transfer_struct_c.bs_do_bsa_scaling__f_byte_size);
+                          transfer_struct_c.bs_do_bsa_scaling_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "bs_do_directbounce_only_",
         sizeof(*transfer_struct_c.bs_do_directbounce_only_),
-        transfer_struct_c.bs_do_directbounce_only__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "bs_do_doublet_geometry_",
-        sizeof(*transfer_struct_c.bs_do_doublet_geometry_),
-        transfer_struct_c.bs_do_doublet_geometry__f_byte_size);
+        transfer_struct_c.bs_do_directbounce_only_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("bs_do_doublet_geometry_",
+                          sizeof(*transfer_struct_c.bs_do_doublet_geometry_),
+                          transfer_struct_c.bs_do_doublet_geometry_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_facetisotropy_",
                           sizeof(*transfer_struct_c.bs_do_facetisotropy_),
-                          transfer_struct_c.bs_do_facetisotropy__f_byte_size);
+                          transfer_struct_c.bs_do_facetisotropy_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_foamoption_",
                           sizeof(*transfer_struct_c.bs_do_foamoption_),
-                          transfer_struct_c.bs_do_foamoption__f_byte_size);
+                          transfer_struct_c.bs_do_foamoption_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_glintshadow_",
                           sizeof(*transfer_struct_c.bs_do_glintshadow_),
-                          transfer_struct_c.bs_do_glintshadow__f_byte_size);
+                          transfer_struct_c.bs_do_glintshadow_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_glitter_msrcorr_",
                           sizeof(*transfer_struct_c.bs_do_glitter_msrcorr_),
-                          transfer_struct_c.bs_do_glitter_msrcorr__f_byte_size);
+                          transfer_struct_c.bs_do_glitter_msrcorr_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "bs_do_glitter_msrcorr_dbonly_",
         sizeof(*transfer_struct_c.bs_do_glitter_msrcorr_dbonly_),
-        transfer_struct_c.bs_do_glitter_msrcorr_dbonly__f_byte_size);
+        transfer_struct_c.bs_do_glitter_msrcorr_dbonly_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_newcmglint_",
                           sizeof(*transfer_struct_c.bs_do_newcmglint_),
-                          transfer_struct_c.bs_do_newcmglint__f_byte_size);
+                          transfer_struct_c.bs_do_newcmglint_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_newgcmglint_",
                           sizeof(*transfer_struct_c.bs_do_newgcmglint_),
-                          transfer_struct_c.bs_do_newgcmglint__f_byte_size);
+                          transfer_struct_c.bs_do_newgcmglint_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_shadow_effect_",
                           sizeof(*transfer_struct_c.bs_do_shadow_effect_),
-                          transfer_struct_c.bs_do_shadow_effect__f_byte_size);
+                          transfer_struct_c.bs_do_shadow_effect_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_solar_sources_",
                           sizeof(*transfer_struct_c.bs_do_solar_sources_),
-                          transfer_struct_c.bs_do_solar_sources__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "bs_do_surface_emission_",
-        sizeof(*transfer_struct_c.bs_do_surface_emission_),
-        transfer_struct_c.bs_do_surface_emission__f_byte_size);
+                          transfer_struct_c.bs_do_solar_sources_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("bs_do_surface_emission_",
+                          sizeof(*transfer_struct_c.bs_do_surface_emission_),
+                          transfer_struct_c.bs_do_surface_emission_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_user_obsgeoms_",
                           sizeof(*transfer_struct_c.bs_do_user_obsgeoms_),
-                          transfer_struct_c.bs_do_user_obsgeoms__f_byte_size);
+                          transfer_struct_c.bs_do_user_obsgeoms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_user_streams_",
                           sizeof(*transfer_struct_c.bs_do_user_streams_),
-                          transfer_struct_c.bs_do_user_streams__f_byte_size);
+                          transfer_struct_c.bs_do_user_streams_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_wsa_scaling_",
                           sizeof(*transfer_struct_c.bs_do_wsa_scaling_),
-                          transfer_struct_c.bs_do_wsa_scaling__f_byte_size);
+                          transfer_struct_c.bs_do_wsa_scaling_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_do_wsabsa_output_",
                           sizeof(*transfer_struct_c.bs_do_wsabsa_output_),
-                          transfer_struct_c.bs_do_wsabsa_output__f_byte_size);
+                          transfer_struct_c.bs_do_wsabsa_output_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "bs_glitter_msrcorr_nmuquad_",
         sizeof(*transfer_struct_c.bs_glitter_msrcorr_nmuquad_),
-        transfer_struct_c.bs_glitter_msrcorr_nmuquad__f_byte_size);
+        transfer_struct_c.bs_glitter_msrcorr_nmuquad_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "bs_glitter_msrcorr_nphiquad_",
         sizeof(*transfer_struct_c.bs_glitter_msrcorr_nphiquad_),
-        transfer_struct_c.bs_glitter_msrcorr_nphiquad__f_byte_size);
+        transfer_struct_c.bs_glitter_msrcorr_nphiquad_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "bs_glitter_msrcorr_order_",
         sizeof(*transfer_struct_c.bs_glitter_msrcorr_order_),
-        transfer_struct_c.bs_glitter_msrcorr_order__f_byte_size);
+        transfer_struct_c.bs_glitter_msrcorr_order_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "bs_lambertian_kernel_flag_",
         sizeof(*transfer_struct_c.bs_lambertian_kernel_flag_),
-        transfer_struct_c.bs_lambertian_kernel_flag__f_byte_size);
+        transfer_struct_c.bs_lambertian_kernel_flag_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_n_brdf_kernels_",
                           sizeof(*transfer_struct_c.bs_n_brdf_kernels_),
-                          transfer_struct_c.bs_n_brdf_kernels__f_byte_size);
+                          transfer_struct_c.bs_n_brdf_kernels_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_n_brdf_parameters_",
                           sizeof(*transfer_struct_c.bs_n_brdf_parameters_),
-                          transfer_struct_c.bs_n_brdf_parameters__f_byte_size);
+                          transfer_struct_c.bs_n_brdf_parameters_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_n_user_doublets_",
                           sizeof(*transfer_struct_c.bs_n_user_doublets_),
-                          transfer_struct_c.bs_n_user_doublets__f_byte_size);
+                          transfer_struct_c.bs_n_user_doublets_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_n_user_obsgeoms_",
                           sizeof(*transfer_struct_c.bs_n_user_obsgeoms_),
-                          transfer_struct_c.bs_n_user_obsgeoms__f_byte_size);
+                          transfer_struct_c.bs_n_user_obsgeoms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_n_user_relazms_",
                           sizeof(*transfer_struct_c.bs_n_user_relazms_),
-                          transfer_struct_c.bs_n_user_relazms__f_byte_size);
+                          transfer_struct_c.bs_n_user_relazms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_n_user_streams_",
                           sizeof(*transfer_struct_c.bs_n_user_streams_),
-                          transfer_struct_c.bs_n_user_streams__f_byte_size);
+                          transfer_struct_c.bs_n_user_streams_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_nbeams_", sizeof(*transfer_struct_c.bs_nbeams_),
-                          transfer_struct_c.bs_nbeams__f_byte_size);
+                          transfer_struct_c.bs_nbeams_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_nstokes_", sizeof(*transfer_struct_c.bs_nstokes_),
-                          transfer_struct_c.bs_nstokes__f_byte_size);
+                          transfer_struct_c.bs_nstokes_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_nstreams_",
                           sizeof(*transfer_struct_c.bs_nstreams_),
-                          transfer_struct_c.bs_nstreams__f_byte_size);
+                          transfer_struct_c.bs_nstreams_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_nstreams_brdf_",
                           sizeof(*transfer_struct_c.bs_nstreams_brdf_),
-                          transfer_struct_c.bs_nstreams_brdf__f_byte_size);
+                          transfer_struct_c.bs_nstreams_brdf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_salinity_",
                           sizeof(*transfer_struct_c.bs_salinity_),
-                          transfer_struct_c.bs_salinity__f_byte_size);
+                          transfer_struct_c.bs_salinity_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_user_angles_input_",
                           sizeof(*transfer_struct_c.bs_user_angles_input_),
-                          transfer_struct_c.bs_user_angles_input__f_byte_size);
+                          transfer_struct_c.bs_user_angles_input_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_user_doublets_",
                           sizeof(*transfer_struct_c.bs_user_doublets_),
-                          transfer_struct_c.bs_user_doublets__f_byte_size);
+                          transfer_struct_c.bs_user_doublets_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_user_obsgeoms_",
                           sizeof(*transfer_struct_c.bs_user_obsgeoms_),
-                          transfer_struct_c.bs_user_obsgeoms__f_byte_size);
+                          transfer_struct_c.bs_user_obsgeoms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_user_relazms_",
                           sizeof(*transfer_struct_c.bs_user_relazms_),
-                          transfer_struct_c.bs_user_relazms__f_byte_size);
+                          transfer_struct_c.bs_user_relazms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_wavelength_",
                           sizeof(*transfer_struct_c.bs_wavelength_),
-                          transfer_struct_c.bs_wavelength__f_byte_size);
+                          transfer_struct_c.bs_wavelength_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_which_brdf_",
                           sizeof(*transfer_struct_c.bs_which_brdf_),
-                          transfer_struct_c.bs_which_brdf__f_byte_size);
+                          transfer_struct_c.bs_which_brdf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_winddir_", sizeof(*transfer_struct_c.bs_winddir_),
-                          transfer_struct_c.bs_winddir__f_byte_size);
+                          transfer_struct_c.bs_winddir_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_windspeed_",
                           sizeof(*transfer_struct_c.bs_windspeed_),
-                          transfer_struct_c.bs_windspeed__f_byte_size);
+                          transfer_struct_c.bs_windspeed_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_wsa_value_",
                           sizeof(*transfer_struct_c.bs_wsa_value_),
-                          transfer_struct_c.bs_wsa_value__f_byte_size);
+                          transfer_struct_c.bs_wsa_value_f_byte_size);
   }
 
 private:
@@ -2157,56 +2150,56 @@ private:
   {
     bs_beam_szas_.reference(blitz::Array<double, 1>(
         transfer_struct_c.bs_beam_szas_,
-        blitz::shape(transfer_struct_c.bs_beam_szas__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_beam_szas_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     bs_brdf_factors_.reference(blitz::Array<double, 1>(
         transfer_struct_c.bs_brdf_factors_,
-        blitz::shape(transfer_struct_c.bs_brdf_factors__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_brdf_factors_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     bs_brdf_parameters_.reference(blitz::Array<double, 2>(
         transfer_struct_c.bs_brdf_parameters_,
-        blitz::shape(transfer_struct_c.bs_brdf_parameters__f_shapes[0],
-                     transfer_struct_c.bs_brdf_parameters__f_shapes[1]),
+        blitz::shape(transfer_struct_c.bs_brdf_parameters_f_shapes[0],
+                     transfer_struct_c.bs_brdf_parameters_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     bs_lambertian_kernel_flag_.reference(blitz::Array<int, 1>(
         transfer_struct_c.bs_lambertian_kernel_flag_,
-        blitz::shape(transfer_struct_c.bs_lambertian_kernel_flag__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_lambertian_kernel_flag_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     bs_n_brdf_parameters_.reference(blitz::Array<int, 1>(
         transfer_struct_c.bs_n_brdf_parameters_,
-        blitz::shape(transfer_struct_c.bs_n_brdf_parameters__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_n_brdf_parameters_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     bs_user_angles_input_.reference(blitz::Array<double, 1>(
         transfer_struct_c.bs_user_angles_input_,
-        blitz::shape(transfer_struct_c.bs_user_angles_input__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_user_angles_input_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     bs_user_doublets_.reference(blitz::Array<double, 2>(
         transfer_struct_c.bs_user_doublets_,
-        blitz::shape(transfer_struct_c.bs_user_doublets__f_shapes[0],
-                     transfer_struct_c.bs_user_doublets__f_shapes[1]),
+        blitz::shape(transfer_struct_c.bs_user_doublets_f_shapes[0],
+                     transfer_struct_c.bs_user_doublets_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     bs_user_obsgeoms_.reference(blitz::Array<double, 2>(
         transfer_struct_c.bs_user_obsgeoms_,
-        blitz::shape(transfer_struct_c.bs_user_obsgeoms__f_shapes[0],
-                     transfer_struct_c.bs_user_obsgeoms__f_shapes[1]),
+        blitz::shape(transfer_struct_c.bs_user_obsgeoms_f_shapes[0],
+                     transfer_struct_c.bs_user_obsgeoms_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     bs_user_relazms_.reference(blitz::Array<double, 1>(
         transfer_struct_c.bs_user_relazms_,
-        blitz::shape(transfer_struct_c.bs_user_relazms__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_user_relazms_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     bs_which_brdf_.reference(blitz::Array<int, 1>(
         transfer_struct_c.bs_which_brdf_,
-        blitz::shape(transfer_struct_c.bs_which_brdf__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_which_brdf_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     bs_winddir_.reference(blitz::Array<double, 1>(
         transfer_struct_c.bs_winddir_,
-        blitz::shape(transfer_struct_c.bs_winddir__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_winddir_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vbrdf_sup_inputs transfer_struct_c;
+  struct vbrdf_sup_inputs transfer_struct_c{};
 
   blitz::Array<double, 1> bs_beam_szas_;
   blitz::Array<double, 1> bs_brdf_factors_;
@@ -2234,46 +2227,46 @@ void vbrdf_sup_outputs_c_destroy(void** fortran_type_c);
 
 struct vbrdf_sup_outputs {
   double* bs_brdf_f_;
-  int bs_brdf_f__f_shapes[4];
-  int bs_brdf_f__f_byte_size;
+  int bs_brdf_f_f_shapes[4];
+  int bs_brdf_f_f_byte_size;
 
   double* bs_brdf_f_0_;
-  int bs_brdf_f_0__f_shapes[4];
-  int bs_brdf_f_0__f_byte_size;
+  int bs_brdf_f_0_f_shapes[4];
+  int bs_brdf_f_0_f_byte_size;
 
   double* bs_bsa_calculated_;
-  int bs_bsa_calculated__f_byte_size;
+  int bs_bsa_calculated_f_byte_size;
 
   double* bs_bsa_kernels_;
-  int bs_bsa_kernels__f_shapes[1];
-  int bs_bsa_kernels__f_byte_size;
+  int bs_bsa_kernels_f_shapes[1];
+  int bs_bsa_kernels_f_byte_size;
 
   double* bs_dbounce_brdfunc_;
-  int bs_dbounce_brdfunc__f_shapes[4];
-  int bs_dbounce_brdfunc__f_byte_size;
+  int bs_dbounce_brdfunc_f_shapes[4];
+  int bs_dbounce_brdfunc_f_byte_size;
 
   double* bs_emissivity_;
-  int bs_emissivity__f_shapes[2];
-  int bs_emissivity__f_byte_size;
+  int bs_emissivity_f_shapes[2];
+  int bs_emissivity_f_byte_size;
 
   double* bs_user_brdf_f_;
-  int bs_user_brdf_f__f_shapes[4];
-  int bs_user_brdf_f__f_byte_size;
+  int bs_user_brdf_f_f_shapes[4];
+  int bs_user_brdf_f_f_byte_size;
 
   double* bs_user_brdf_f_0_;
-  int bs_user_brdf_f_0__f_shapes[4];
-  int bs_user_brdf_f_0__f_byte_size;
+  int bs_user_brdf_f_0_f_shapes[4];
+  int bs_user_brdf_f_0_f_byte_size;
 
   double* bs_user_emissivity_;
-  int bs_user_emissivity__f_shapes[2];
-  int bs_user_emissivity__f_byte_size;
+  int bs_user_emissivity_f_shapes[2];
+  int bs_user_emissivity_f_byte_size;
 
   double* bs_wsa_calculated_;
-  int bs_wsa_calculated__f_byte_size;
+  int bs_wsa_calculated_f_byte_size;
 
   double* bs_wsa_kernels_;
-  int bs_wsa_kernels__f_shapes[1];
-  int bs_wsa_kernels__f_byte_size;
+  int bs_wsa_kernels_f_shapes[1];
+  int bs_wsa_kernels_f_byte_size;
 };
 
 // Links to type: "vbrdf_sup_outputs" from module: "vbrdf_sup_outputs_def_m" in file: "vbrdf_sup_outputs_def.f90"
@@ -2288,7 +2281,7 @@ public:
   }
 
   // Linked to other data structure
-  VBrdf_Sup_Outputs(void* allocated_f_type_c)
+  explicit VBrdf_Sup_Outputs(void* allocated_f_type_c)
     : Spurr_Brdf_Sup_Outputs_Base(allocated_f_type_c)
   {
     vbrdf_sup_outputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -2296,8 +2289,11 @@ public:
     link_nested_types();
   }
 
+  VBrdf_Sup_Outputs(const VBrdf_Sup_Outputs&) = delete;
+  VBrdf_Sup_Outputs& operator=(const VBrdf_Sup_Outputs&) = delete;
+
   // Deallocate
-  ~VBrdf_Sup_Outputs()
+  ~VBrdf_Sup_Outputs() override
   {
     if(owns_pointer)
       vbrdf_sup_outputs_c_destroy(&fortran_type_c);
@@ -2409,63 +2405,63 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VBrdf_Sup_Outputs:" << std::endl
-                  << "         bs_brdf_f: " << std::endl
-                  << bs_brdf_f() << std::endl
-                  << "       bs_brdf_f_0: " << std::endl
-                  << bs_brdf_f_0() << std::endl
-                  << " bs_bsa_calculated: " << bs_bsa_calculated() << std::endl
-                  << "    bs_bsa_kernels: " << std::endl
-                  << bs_bsa_kernels() << std::endl
-                  << "bs_dbounce_brdfunc: " << std::endl
-                  << bs_dbounce_brdfunc() << std::endl
-                  << "     bs_emissivity: " << std::endl
-                  << bs_emissivity() << std::endl
-                  << "    bs_user_brdf_f: " << std::endl
-                  << bs_user_brdf_f() << std::endl
-                  << "  bs_user_brdf_f_0: " << std::endl
-                  << bs_user_brdf_f_0() << std::endl
-                  << "bs_user_emissivity: " << std::endl
-                  << bs_user_emissivity() << std::endl
-                  << " bs_wsa_calculated: " << bs_wsa_calculated() << std::endl
-                  << "    bs_wsa_kernels: " << std::endl
-                  << bs_wsa_kernels() << std::endl;
+    output_stream << "VBrdf_Sup_Outputs:" << '\n'
+                  << "         bs_brdf_f: " << '\n'
+                  << bs_brdf_f() << '\n'
+                  << "       bs_brdf_f_0: " << '\n'
+                  << bs_brdf_f_0() << '\n'
+                  << " bs_bsa_calculated: " << bs_bsa_calculated() << '\n'
+                  << "    bs_bsa_kernels: " << '\n'
+                  << bs_bsa_kernels() << '\n'
+                  << "bs_dbounce_brdfunc: " << '\n'
+                  << bs_dbounce_brdfunc() << '\n'
+                  << "     bs_emissivity: " << '\n'
+                  << bs_emissivity() << '\n'
+                  << "    bs_user_brdf_f: " << '\n'
+                  << bs_user_brdf_f() << '\n'
+                  << "  bs_user_brdf_f_0: " << '\n'
+                  << bs_user_brdf_f_0() << '\n'
+                  << "bs_user_emissivity: " << '\n'
+                  << bs_user_emissivity() << '\n'
+                  << " bs_wsa_calculated: " << bs_wsa_calculated() << '\n'
+                  << "    bs_wsa_kernels: " << '\n'
+                  << bs_wsa_kernels() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("bs_brdf_f_", sizeof(*transfer_struct_c.bs_brdf_f_),
-                          transfer_struct_c.bs_brdf_f__f_byte_size);
+                          transfer_struct_c.bs_brdf_f_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_brdf_f_0_",
                           sizeof(*transfer_struct_c.bs_brdf_f_0_),
-                          transfer_struct_c.bs_brdf_f_0__f_byte_size);
+                          transfer_struct_c.bs_brdf_f_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_bsa_calculated_",
                           sizeof(*transfer_struct_c.bs_bsa_calculated_),
-                          transfer_struct_c.bs_bsa_calculated__f_byte_size);
+                          transfer_struct_c.bs_bsa_calculated_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_bsa_kernels_",
                           sizeof(*transfer_struct_c.bs_bsa_kernels_),
-                          transfer_struct_c.bs_bsa_kernels__f_byte_size);
+                          transfer_struct_c.bs_bsa_kernels_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_dbounce_brdfunc_",
                           sizeof(*transfer_struct_c.bs_dbounce_brdfunc_),
-                          transfer_struct_c.bs_dbounce_brdfunc__f_byte_size);
+                          transfer_struct_c.bs_dbounce_brdfunc_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_emissivity_",
                           sizeof(*transfer_struct_c.bs_emissivity_),
-                          transfer_struct_c.bs_emissivity__f_byte_size);
+                          transfer_struct_c.bs_emissivity_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_user_brdf_f_",
                           sizeof(*transfer_struct_c.bs_user_brdf_f_),
-                          transfer_struct_c.bs_user_brdf_f__f_byte_size);
+                          transfer_struct_c.bs_user_brdf_f_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_user_brdf_f_0_",
                           sizeof(*transfer_struct_c.bs_user_brdf_f_0_),
-                          transfer_struct_c.bs_user_brdf_f_0__f_byte_size);
+                          transfer_struct_c.bs_user_brdf_f_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_user_emissivity_",
                           sizeof(*transfer_struct_c.bs_user_emissivity_),
-                          transfer_struct_c.bs_user_emissivity__f_byte_size);
+                          transfer_struct_c.bs_user_emissivity_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_wsa_calculated_",
                           sizeof(*transfer_struct_c.bs_wsa_calculated_),
-                          transfer_struct_c.bs_wsa_calculated__f_byte_size);
+                          transfer_struct_c.bs_wsa_calculated_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_wsa_kernels_",
                           sizeof(*transfer_struct_c.bs_wsa_kernels_),
-                          transfer_struct_c.bs_wsa_kernels__f_byte_size);
+                          transfer_struct_c.bs_wsa_kernels_f_byte_size);
   }
 
 private:
@@ -2473,62 +2469,62 @@ private:
   {
     bs_brdf_f_.reference(blitz::Array<double, 4>(
         transfer_struct_c.bs_brdf_f_,
-        blitz::shape(transfer_struct_c.bs_brdf_f__f_shapes[0],
-                     transfer_struct_c.bs_brdf_f__f_shapes[1],
-                     transfer_struct_c.bs_brdf_f__f_shapes[2],
-                     transfer_struct_c.bs_brdf_f__f_shapes[3]),
+        blitz::shape(transfer_struct_c.bs_brdf_f_f_shapes[0],
+                     transfer_struct_c.bs_brdf_f_f_shapes[1],
+                     transfer_struct_c.bs_brdf_f_f_shapes[2],
+                     transfer_struct_c.bs_brdf_f_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     bs_brdf_f_0_.reference(blitz::Array<double, 4>(
         transfer_struct_c.bs_brdf_f_0_,
-        blitz::shape(transfer_struct_c.bs_brdf_f_0__f_shapes[0],
-                     transfer_struct_c.bs_brdf_f_0__f_shapes[1],
-                     transfer_struct_c.bs_brdf_f_0__f_shapes[2],
-                     transfer_struct_c.bs_brdf_f_0__f_shapes[3]),
+        blitz::shape(transfer_struct_c.bs_brdf_f_0_f_shapes[0],
+                     transfer_struct_c.bs_brdf_f_0_f_shapes[1],
+                     transfer_struct_c.bs_brdf_f_0_f_shapes[2],
+                     transfer_struct_c.bs_brdf_f_0_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     bs_bsa_kernels_.reference(blitz::Array<double, 1>(
         transfer_struct_c.bs_bsa_kernels_,
-        blitz::shape(transfer_struct_c.bs_bsa_kernels__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_bsa_kernels_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     bs_dbounce_brdfunc_.reference(blitz::Array<double, 4>(
         transfer_struct_c.bs_dbounce_brdfunc_,
-        blitz::shape(transfer_struct_c.bs_dbounce_brdfunc__f_shapes[0],
-                     transfer_struct_c.bs_dbounce_brdfunc__f_shapes[1],
-                     transfer_struct_c.bs_dbounce_brdfunc__f_shapes[2],
-                     transfer_struct_c.bs_dbounce_brdfunc__f_shapes[3]),
+        blitz::shape(transfer_struct_c.bs_dbounce_brdfunc_f_shapes[0],
+                     transfer_struct_c.bs_dbounce_brdfunc_f_shapes[1],
+                     transfer_struct_c.bs_dbounce_brdfunc_f_shapes[2],
+                     transfer_struct_c.bs_dbounce_brdfunc_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     bs_emissivity_.reference(blitz::Array<double, 2>(
         transfer_struct_c.bs_emissivity_,
-        blitz::shape(transfer_struct_c.bs_emissivity__f_shapes[0],
-                     transfer_struct_c.bs_emissivity__f_shapes[1]),
+        blitz::shape(transfer_struct_c.bs_emissivity_f_shapes[0],
+                     transfer_struct_c.bs_emissivity_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     bs_user_brdf_f_.reference(blitz::Array<double, 4>(
         transfer_struct_c.bs_user_brdf_f_,
-        blitz::shape(transfer_struct_c.bs_user_brdf_f__f_shapes[0],
-                     transfer_struct_c.bs_user_brdf_f__f_shapes[1],
-                     transfer_struct_c.bs_user_brdf_f__f_shapes[2],
-                     transfer_struct_c.bs_user_brdf_f__f_shapes[3]),
+        blitz::shape(transfer_struct_c.bs_user_brdf_f_f_shapes[0],
+                     transfer_struct_c.bs_user_brdf_f_f_shapes[1],
+                     transfer_struct_c.bs_user_brdf_f_f_shapes[2],
+                     transfer_struct_c.bs_user_brdf_f_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     bs_user_brdf_f_0_.reference(blitz::Array<double, 4>(
         transfer_struct_c.bs_user_brdf_f_0_,
-        blitz::shape(transfer_struct_c.bs_user_brdf_f_0__f_shapes[0],
-                     transfer_struct_c.bs_user_brdf_f_0__f_shapes[1],
-                     transfer_struct_c.bs_user_brdf_f_0__f_shapes[2],
-                     transfer_struct_c.bs_user_brdf_f_0__f_shapes[3]),
+        blitz::shape(transfer_struct_c.bs_user_brdf_f_0_f_shapes[0],
+                     transfer_struct_c.bs_user_brdf_f_0_f_shapes[1],
+                     transfer_struct_c.bs_user_brdf_f_0_f_shapes[2],
+                     transfer_struct_c.bs_user_brdf_f_0_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     bs_user_emissivity_.reference(blitz::Array<double, 2>(
         transfer_struct_c.bs_user_emissivity_,
-        blitz::shape(transfer_struct_c.bs_user_emissivity__f_shapes[0],
-                     transfer_struct_c.bs_user_emissivity__f_shapes[1]),
+        blitz::shape(transfer_struct_c.bs_user_emissivity_f_shapes[0],
+                     transfer_struct_c.bs_user_emissivity_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     bs_wsa_kernels_.reference(blitz::Array<double, 1>(
         transfer_struct_c.bs_wsa_kernels_,
-        blitz::shape(transfer_struct_c.bs_wsa_kernels__f_shapes[0]),
+        blitz::shape(transfer_struct_c.bs_wsa_kernels_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vbrdf_sup_outputs transfer_struct_c;
+  struct vbrdf_sup_outputs transfer_struct_c{};
 
   blitz::Array<double, 4> bs_brdf_f_;
   blitz::Array<double, 4> bs_brdf_f_0_;
@@ -2562,17 +2558,17 @@ void vbrdf_input_exception_handling_bs_inputmessages_get(
 
 struct vbrdf_input_exception_handling {
 
-  int bs_inputactions__f_shapes[1];
-  int bs_inputactions__f_len;
+  int bs_inputactions_f_shapes[1];
+  int bs_inputactions_f_len;
 
-  int bs_inputmessages__f_shapes[1];
-  int bs_inputmessages__f_len;
+  int bs_inputmessages_f_shapes[1];
+  int bs_inputmessages_f_len;
 
   int* bs_ninputmessages_;
-  int bs_ninputmessages__f_byte_size;
+  int bs_ninputmessages_f_byte_size;
 
   int* bs_status_inputread_;
-  int bs_status_inputread__f_byte_size;
+  int bs_status_inputread_f_byte_size;
 };
 
 // Links to type: "vbrdf_input_exception_handling" from module: "vbrdf_sup_outputs_def_m" in file: "vbrdf_sup_outputs_def.f90"
@@ -2589,7 +2585,7 @@ public:
   }
 
   // Linked to other data structure
-  VBrdf_Input_Exception_Handling(void* allocated_f_type_c)
+  explicit VBrdf_Input_Exception_Handling(void* allocated_f_type_c)
     : Spurr_Brdf_Input_Exception_Handling_Base(allocated_f_type_c)
   {
     vbrdf_input_exception_handling_c_init_only(&transfer_struct_c,
@@ -2598,8 +2594,13 @@ public:
     link_nested_types();
   }
 
+  VBrdf_Input_Exception_Handling(const VBrdf_Input_Exception_Handling&) =
+      delete;
+  VBrdf_Input_Exception_Handling&
+  operator=(const VBrdf_Input_Exception_Handling&) = delete;
+
   // Deallocate
-  ~VBrdf_Input_Exception_Handling()
+  ~VBrdf_Input_Exception_Handling() override
   {
     if(owns_pointer)
       vbrdf_input_exception_handling_c_destroy(&fortran_type_c);
@@ -2609,21 +2610,20 @@ public:
   {
     std::vector<std::string> bs_inputactions_ret;
     blitz::Array<char, 2> bs_inputactions_lcl =
-        blitz::Array<char, 2>(transfer_struct_c.bs_inputactions__f_shapes[0],
-                              transfer_struct_c.bs_inputactions__f_len + 1,
+        blitz::Array<char, 2>(transfer_struct_c.bs_inputactions_f_shapes[0],
+                              transfer_struct_c.bs_inputactions_f_len + 1,
                               blitz::ColumnMajorArray<2>());
     vbrdf_input_exception_handling_bs_inputactions_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.bs_inputactions__f_shapes[0],
-        &transfer_struct_c.bs_inputactions__f_len,
+        &transfer_struct_c.bs_inputactions_f_shapes[0],
+        &transfer_struct_c.bs_inputactions_f_len,
         bs_inputactions_lcl.dataFirst());
+    bs_inputactions_ret.reserve(
+        static_cast<std::size_t>(bs_inputactions_lcl.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < bs_inputactions_lcl.extent(0);
         dim_0_idx++)
-      bs_inputactions_ret.push_back(std::string(
-          std::string(
-              bs_inputactions_lcl(dim_0_idx, blitz::Range::all()).begin(),
-              bs_inputactions_lcl(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      bs_inputactions_ret.push_back(
+          fortran_string(bs_inputactions_lcl(dim_0_idx, blitz::Range::all())));
     return bs_inputactions_ret;
   }
 
@@ -2631,21 +2631,20 @@ public:
   {
     std::vector<std::string> bs_inputmessages_ret;
     blitz::Array<char, 2> bs_inputmessages_lcl =
-        blitz::Array<char, 2>(transfer_struct_c.bs_inputmessages__f_shapes[0],
-                              transfer_struct_c.bs_inputmessages__f_len + 1,
+        blitz::Array<char, 2>(transfer_struct_c.bs_inputmessages_f_shapes[0],
+                              transfer_struct_c.bs_inputmessages_f_len + 1,
                               blitz::ColumnMajorArray<2>());
     vbrdf_input_exception_handling_bs_inputmessages_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.bs_inputmessages__f_shapes[0],
-        &transfer_struct_c.bs_inputmessages__f_len,
+        &transfer_struct_c.bs_inputmessages_f_shapes[0],
+        &transfer_struct_c.bs_inputmessages_f_len,
         bs_inputmessages_lcl.dataFirst());
+    bs_inputmessages_ret.reserve(
+        static_cast<std::size_t>(bs_inputmessages_lcl.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < bs_inputmessages_lcl.extent(0);
         dim_0_idx++)
-      bs_inputmessages_ret.push_back(std::string(
-          std::string(
-              bs_inputmessages_lcl(dim_0_idx, blitz::Range::all()).begin(),
-              bs_inputmessages_lcl(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      bs_inputmessages_ret.push_back(
+          fortran_string(bs_inputmessages_lcl(dim_0_idx, blitz::Range::all())));
     return bs_inputmessages_ret;
   }
 
@@ -2671,32 +2670,31 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VBrdf_Input_Exception_Handling:" << std::endl
-                  << "    bs_inputactions: " << std::endl;
+    output_stream << "VBrdf_Input_Exception_Handling:" << '\n'
+                  << "    bs_inputactions: " << '\n';
     std::vector<std::string> bs_inputactions_lcl = bs_inputactions();
     for(unsigned int idx = 0; idx < bs_inputactions_lcl.size(); idx++)
-      if(bs_inputactions_lcl[idx].length() > 0)
+      if(!bs_inputactions_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << bs_inputactions_lcl[idx]
-                      << "\"" << std::endl;
-    output_stream << "   bs_inputmessages: " << std::endl;
+                      << "\"" << '\n';
+    output_stream << "   bs_inputmessages: " << '\n';
     std::vector<std::string> bs_inputmessages_lcl = bs_inputmessages();
     for(unsigned int idx = 0; idx < bs_inputmessages_lcl.size(); idx++)
-      if(bs_inputmessages_lcl[idx].length() > 0)
+      if(!bs_inputmessages_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << bs_inputmessages_lcl[idx]
-                      << "\"" << std::endl;
-    output_stream << "  bs_ninputmessages: " << bs_ninputmessages() << std::endl
-                  << "bs_status_inputread: " << bs_status_inputread()
-                  << std::endl;
+                      << "\"" << '\n';
+    output_stream << "  bs_ninputmessages: " << bs_ninputmessages() << '\n'
+                  << "bs_status_inputread: " << bs_status_inputread() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("bs_ninputmessages_",
                           sizeof(*transfer_struct_c.bs_ninputmessages_),
-                          transfer_struct_c.bs_ninputmessages__f_byte_size);
+                          transfer_struct_c.bs_ninputmessages_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_status_inputread_",
                           sizeof(*transfer_struct_c.bs_status_inputread_),
-                          transfer_struct_c.bs_status_inputread__f_byte_size);
+                          transfer_struct_c.bs_status_inputread_f_byte_size);
   }
 
 private:
@@ -2704,7 +2702,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vbrdf_input_exception_handling transfer_struct_c;
+  struct vbrdf_input_exception_handling transfer_struct_c{};
 };
 
 // Links to type: "vbrdf_output_exception_handling" from module: "vbrdf_sup_outputs_def_m" in file: "vbrdf_sup_outputs_def.f90"
@@ -2725,13 +2723,13 @@ void vbrdf_output_exception_handling_bs_outputmessages_get(
 
 struct vbrdf_output_exception_handling {
   int* bs_noutputmessages_;
-  int bs_noutputmessages__f_byte_size;
+  int bs_noutputmessages_f_byte_size;
 
-  int bs_outputmessages__f_shapes[1];
-  int bs_outputmessages__f_len;
+  int bs_outputmessages_f_shapes[1];
+  int bs_outputmessages_f_len;
 
   int* bs_status_output_;
-  int bs_status_output__f_byte_size;
+  int bs_status_output_f_byte_size;
 };
 
 // Links to type: "vbrdf_output_exception_handling" from module: "vbrdf_sup_outputs_def_m" in file: "vbrdf_sup_outputs_def.f90"
@@ -2749,7 +2747,7 @@ public:
   }
 
   // Linked to other data structure
-  VBrdf_Output_Exception_Handling(void* allocated_f_type_c)
+  explicit VBrdf_Output_Exception_Handling(void* allocated_f_type_c)
     : Spurr_Brdf_Output_Exception_Handling_Base(allocated_f_type_c)
   {
     vbrdf_output_exception_handling_c_init_only(&transfer_struct_c,
@@ -2758,8 +2756,13 @@ public:
     link_nested_types();
   }
 
+  VBrdf_Output_Exception_Handling(const VBrdf_Output_Exception_Handling&) =
+      delete;
+  VBrdf_Output_Exception_Handling&
+  operator=(const VBrdf_Output_Exception_Handling&) = delete;
+
   // Deallocate
-  ~VBrdf_Output_Exception_Handling()
+  ~VBrdf_Output_Exception_Handling() override
   {
     if(owns_pointer)
       vbrdf_output_exception_handling_c_destroy(&fortran_type_c);
@@ -2779,21 +2782,20 @@ public:
   {
     std::vector<std::string> bs_outputmessages_ret;
     blitz::Array<char, 2> bs_outputmessages_lcl =
-        blitz::Array<char, 2>(transfer_struct_c.bs_outputmessages__f_shapes[0],
-                              transfer_struct_c.bs_outputmessages__f_len + 1,
+        blitz::Array<char, 2>(transfer_struct_c.bs_outputmessages_f_shapes[0],
+                              transfer_struct_c.bs_outputmessages_f_len + 1,
                               blitz::ColumnMajorArray<2>());
     vbrdf_output_exception_handling_bs_outputmessages_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.bs_outputmessages__f_shapes[0],
-        &transfer_struct_c.bs_outputmessages__f_len,
+        &transfer_struct_c.bs_outputmessages_f_shapes[0],
+        &transfer_struct_c.bs_outputmessages_f_len,
         bs_outputmessages_lcl.dataFirst());
+    bs_outputmessages_ret.reserve(
+        static_cast<std::size_t>(bs_outputmessages_lcl.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < bs_outputmessages_lcl.extent(0);
         dim_0_idx++)
-      bs_outputmessages_ret.push_back(std::string(
-          std::string(
-              bs_outputmessages_lcl(dim_0_idx, blitz::Range::all()).begin(),
-              bs_outputmessages_lcl(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      bs_outputmessages_ret.push_back(fortran_string(
+          bs_outputmessages_lcl(dim_0_idx, blitz::Range::all())));
     return bs_outputmessages_ret;
   }
 
@@ -2809,25 +2811,25 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VBrdf_Output_Exception_Handling:" << std::endl
-                  << "bs_noutputmessages: " << bs_noutputmessages() << std::endl
-                  << " bs_outputmessages: " << std::endl;
+    output_stream << "VBrdf_Output_Exception_Handling:" << '\n'
+                  << "bs_noutputmessages: " << bs_noutputmessages() << '\n'
+                  << " bs_outputmessages: " << '\n';
     std::vector<std::string> bs_outputmessages_lcl = bs_outputmessages();
     for(unsigned int idx = 0; idx < bs_outputmessages_lcl.size(); idx++)
-      if(bs_outputmessages_lcl[idx].length() > 0)
+      if(!bs_outputmessages_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << bs_outputmessages_lcl[idx]
-                      << "\"" << std::endl;
-    output_stream << "  bs_status_output: " << bs_status_output() << std::endl;
+                      << "\"" << '\n';
+    output_stream << "  bs_status_output: " << bs_status_output() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("bs_noutputmessages_",
                           sizeof(*transfer_struct_c.bs_noutputmessages_),
-                          transfer_struct_c.bs_noutputmessages__f_byte_size);
+                          transfer_struct_c.bs_noutputmessages_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("bs_status_output_",
                           sizeof(*transfer_struct_c.bs_status_output_),
-                          transfer_struct_c.bs_status_output__f_byte_size);
+                          transfer_struct_c.bs_status_output_f_byte_size);
   }
 
 private:
@@ -2835,7 +2837,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vbrdf_output_exception_handling transfer_struct_c;
+  struct vbrdf_output_exception_handling transfer_struct_c{};
 };
 
 // Links to type: "vsleave_sup_inputs" from module: "vsleave_sup_inputs_def_m" in file: "vsleave_sup_inputs_def.f90"
@@ -2854,131 +2856,131 @@ void vsleave_sup_inputs_sl_vsleave_datapath_get(
 
 struct vsleave_sup_inputs {
   int* sl_azimuthdep_;
-  int sl_azimuthdep__f_byte_size;
+  int sl_azimuthdep_f_byte_size;
 
   double* sl_beam_szas_;
-  int sl_beam_szas__f_shapes[1];
-  int sl_beam_szas__f_byte_size;
+  int sl_beam_szas_f_shapes[1];
+  int sl_beam_szas_f_byte_size;
 
   double* sl_chlorconc_;
-  int sl_chlorconc__f_byte_size;
+  int sl_chlorconc_f_byte_size;
 
   int* sl_do_doublet_geometry_;
-  int sl_do_doublet_geometry__f_byte_size;
+  int sl_do_doublet_geometry_f_byte_size;
 
   int* sl_do_exact_;
-  int sl_do_exact__f_byte_size;
+  int sl_do_exact_f_byte_size;
 
   int* sl_do_exactonly_;
-  int sl_do_exactonly__f_byte_size;
+  int sl_do_exactonly_f_byte_size;
 
   int* sl_do_facetisotropy_;
-  int sl_do_facetisotropy__f_byte_size;
+  int sl_do_facetisotropy_f_byte_size;
 
   int* sl_do_fluorescence_;
-  int sl_do_fluorescence__f_byte_size;
+  int sl_do_fluorescence_f_byte_size;
 
   int* sl_do_foamoption_;
-  int sl_do_foamoption__f_byte_size;
+  int sl_do_foamoption_f_byte_size;
 
   int* sl_do_fourier_output_;
-  int sl_do_fourier_output__f_byte_size;
+  int sl_do_fourier_output_f_byte_size;
 
   int* sl_do_glintshadow_;
-  int sl_do_glintshadow__f_byte_size;
+  int sl_do_glintshadow_f_byte_size;
 
   int* sl_do_isotropic_;
-  int sl_do_isotropic__f_byte_size;
+  int sl_do_isotropic_f_byte_size;
 
   int* sl_do_roughsurface_;
-  int sl_do_roughsurface__f_byte_size;
+  int sl_do_roughsurface_f_byte_size;
 
   int* sl_do_sleaving_;
-  int sl_do_sleaving__f_byte_size;
+  int sl_do_sleaving_f_byte_size;
 
   int* sl_do_solar_sources_;
-  int sl_do_solar_sources__f_byte_size;
+  int sl_do_solar_sources_f_byte_size;
 
   int* sl_do_user_obsgeoms_;
-  int sl_do_user_obsgeoms__f_byte_size;
+  int sl_do_user_obsgeoms_f_byte_size;
 
   int* sl_do_user_streams_;
-  int sl_do_user_streams__f_byte_size;
+  int sl_do_user_streams_f_byte_size;
 
   double* sl_fl_amplitude755_;
-  int sl_fl_amplitude755__f_byte_size;
+  int sl_fl_amplitude755_f_byte_size;
 
   int* sl_fl_do_datagaussian_;
-  int sl_fl_do_datagaussian__f_byte_size;
+  int sl_fl_do_datagaussian_f_byte_size;
 
   int* sl_fl_epoch_;
-  int sl_fl_epoch__f_shapes[1];
-  int sl_fl_epoch__f_byte_size;
+  int sl_fl_epoch_f_shapes[1];
+  int sl_fl_epoch_f_byte_size;
 
   double* sl_fl_inputgaussians_;
-  int sl_fl_inputgaussians__f_shapes[2];
-  int sl_fl_inputgaussians__f_byte_size;
+  int sl_fl_inputgaussians_f_shapes[2];
+  int sl_fl_inputgaussians_f_byte_size;
 
   double* sl_fl_latitude_;
-  int sl_fl_latitude__f_byte_size;
+  int sl_fl_latitude_f_byte_size;
 
   double* sl_fl_longitude_;
-  int sl_fl_longitude__f_byte_size;
+  int sl_fl_longitude_f_byte_size;
 
   double* sl_fl_wavelength_;
-  int sl_fl_wavelength__f_byte_size;
+  int sl_fl_wavelength_f_byte_size;
 
   int* sl_n_user_doublets_;
-  int sl_n_user_doublets__f_byte_size;
+  int sl_n_user_doublets_f_byte_size;
 
   int* sl_n_user_obsgeoms_;
-  int sl_n_user_obsgeoms__f_byte_size;
+  int sl_n_user_obsgeoms_f_byte_size;
 
   int* sl_n_user_relazms_;
-  int sl_n_user_relazms__f_byte_size;
+  int sl_n_user_relazms_f_byte_size;
 
   int* sl_n_user_streams_;
-  int sl_n_user_streams__f_byte_size;
+  int sl_n_user_streams_f_byte_size;
 
   int* sl_nbeams_;
-  int sl_nbeams__f_byte_size;
+  int sl_nbeams_f_byte_size;
 
   int* sl_nstokes_;
-  int sl_nstokes__f_byte_size;
+  int sl_nstokes_f_byte_size;
 
   int* sl_nstreams_;
-  int sl_nstreams__f_byte_size;
+  int sl_nstreams_f_byte_size;
 
   double* sl_salinity_;
-  int sl_salinity__f_byte_size;
+  int sl_salinity_f_byte_size;
 
   double* sl_user_angles_input_;
-  int sl_user_angles_input__f_shapes[1];
-  int sl_user_angles_input__f_byte_size;
+  int sl_user_angles_input_f_shapes[1];
+  int sl_user_angles_input_f_byte_size;
 
   double* sl_user_doublets_;
-  int sl_user_doublets__f_shapes[2];
-  int sl_user_doublets__f_byte_size;
+  int sl_user_doublets_f_shapes[2];
+  int sl_user_doublets_f_byte_size;
 
   double* sl_user_obsgeoms_;
-  int sl_user_obsgeoms__f_shapes[2];
-  int sl_user_obsgeoms__f_byte_size;
+  int sl_user_obsgeoms_f_shapes[2];
+  int sl_user_obsgeoms_f_byte_size;
 
   double* sl_user_relazms_;
-  int sl_user_relazms__f_shapes[1];
-  int sl_user_relazms__f_byte_size;
+  int sl_user_relazms_f_shapes[1];
+  int sl_user_relazms_f_byte_size;
 
-  int sl_vsleave_datapath__f_len;
+  int sl_vsleave_datapath_f_len;
 
   double* sl_wavelength_;
-  int sl_wavelength__f_byte_size;
+  int sl_wavelength_f_byte_size;
 
   double* sl_winddir_;
-  int sl_winddir__f_shapes[1];
-  int sl_winddir__f_byte_size;
+  int sl_winddir_f_shapes[1];
+  int sl_winddir_f_byte_size;
 
   double* sl_windspeed_;
-  int sl_windspeed__f_byte_size;
+  int sl_windspeed_f_byte_size;
 };
 
 // Links to type: "vsleave_sup_inputs" from module: "vsleave_sup_inputs_def_m" in file: "vsleave_sup_inputs_def.f90"
@@ -2993,7 +2995,7 @@ public:
   }
 
   // Linked to other data structure
-  VSleave_Sup_Inputs(void* allocated_f_type_c)
+  explicit VSleave_Sup_Inputs(void* allocated_f_type_c)
     : Sleave_Sup_Inputs_Base(allocated_f_type_c)
   {
     vsleave_sup_inputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -3001,8 +3003,11 @@ public:
     link_nested_types();
   }
 
+  VSleave_Sup_Inputs(const VSleave_Sup_Inputs&) = delete;
+  VSleave_Sup_Inputs& operator=(const VSleave_Sup_Inputs&) = delete;
+
   // Deallocate
-  ~VSleave_Sup_Inputs()
+  ~VSleave_Sup_Inputs() override
   {
     if(owns_pointer)
       vsleave_sup_inputs_c_destroy(&fortran_type_c);
@@ -3388,16 +3393,14 @@ public:
   {
     std::string sl_vsleave_datapath_ret;
     blitz::Array<char, 1> sl_vsleave_datapath_lcl =
-        blitz::Array<char, 1>(transfer_struct_c.sl_vsleave_datapath__f_len + 1,
+        blitz::Array<char, 1>(transfer_struct_c.sl_vsleave_datapath_f_len + 1,
                               blitz::ColumnMajorArray<1>());
     vsleave_sup_inputs_sl_vsleave_datapath_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.sl_vsleave_datapath__f_len,
+        &transfer_struct_c.sl_vsleave_datapath_f_len,
         sl_vsleave_datapath_lcl.dataFirst());
-    sl_vsleave_datapath_ret = (std::string(
-        std::string(sl_vsleave_datapath_lcl(blitz::Range::all()).begin(),
-                    sl_vsleave_datapath_lcl(blitz::Range::all()).end())
-            .c_str()));
+    sl_vsleave_datapath_ret =
+        fortran_string(sl_vsleave_datapath_lcl(blitz::Range::all()));
     return sl_vsleave_datapath_ret;
   }
 
@@ -3433,176 +3436,177 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream
-        << "VSleave_Sup_Inputs:" << std::endl
-        << "         sl_azimuthdep: " << sl_azimuthdep() << std::endl
-        << "          sl_beam_szas: " << std::endl
-        << sl_beam_szas() << std::endl
-        << "          sl_chlorconc: " << sl_chlorconc() << std::endl
-        << "sl_do_doublet_geometry: " << sl_do_doublet_geometry() << std::endl
-        << "           sl_do_exact: " << sl_do_exact() << std::endl
-        << "       sl_do_exactonly: " << sl_do_exactonly() << std::endl
-        << "   sl_do_facetisotropy: " << sl_do_facetisotropy() << std::endl
-        << "    sl_do_fluorescence: " << sl_do_fluorescence() << std::endl
-        << "      sl_do_foamoption: " << sl_do_foamoption() << std::endl
-        << "  sl_do_fourier_output: " << sl_do_fourier_output() << std::endl
-        << "     sl_do_glintshadow: " << sl_do_glintshadow() << std::endl
-        << "       sl_do_isotropic: " << sl_do_isotropic() << std::endl
-        << "    sl_do_roughsurface: " << sl_do_roughsurface() << std::endl
-        << "        sl_do_sleaving: " << sl_do_sleaving() << std::endl
-        << "   sl_do_solar_sources: " << sl_do_solar_sources() << std::endl
-        << "   sl_do_user_obsgeoms: " << sl_do_user_obsgeoms() << std::endl
-        << "    sl_do_user_streams: " << sl_do_user_streams() << std::endl
-        << "    sl_fl_amplitude755: " << sl_fl_amplitude755() << std::endl
-        << " sl_fl_do_datagaussian: " << sl_fl_do_datagaussian() << std::endl
-        << "           sl_fl_epoch: " << std::endl
-        << sl_fl_epoch() << std::endl
-        << "  sl_fl_inputgaussians: " << std::endl
-        << sl_fl_inputgaussians() << std::endl
-        << "        sl_fl_latitude: " << sl_fl_latitude() << std::endl
-        << "       sl_fl_longitude: " << sl_fl_longitude() << std::endl
-        << "      sl_fl_wavelength: " << sl_fl_wavelength() << std::endl
-        << "    sl_n_user_doublets: " << sl_n_user_doublets() << std::endl
-        << "    sl_n_user_obsgeoms: " << sl_n_user_obsgeoms() << std::endl
-        << "     sl_n_user_relazms: " << sl_n_user_relazms() << std::endl
-        << "     sl_n_user_streams: " << sl_n_user_streams() << std::endl
-        << "             sl_nbeams: " << sl_nbeams() << std::endl
-        << "            sl_nstokes: " << sl_nstokes() << std::endl
-        << "           sl_nstreams: " << sl_nstreams() << std::endl
-        << "           sl_salinity: " << sl_salinity() << std::endl
-        << "  sl_user_angles_input: " << std::endl
-        << sl_user_angles_input() << std::endl
-        << "      sl_user_doublets: " << std::endl
-        << sl_user_doublets() << std::endl
-        << "      sl_user_obsgeoms: " << std::endl
-        << sl_user_obsgeoms() << std::endl
-        << "       sl_user_relazms: " << std::endl
-        << sl_user_relazms() << std::endl
-        << "   sl_vsleave_datapath: " << "\"" << sl_vsleave_datapath() << "\""
-        << std::endl
-        << "         sl_wavelength: " << sl_wavelength() << std::endl
-        << "            sl_winddir: " << std::endl
-        << sl_winddir() << std::endl
-        << "          sl_windspeed: " << sl_windspeed() << std::endl;
+    output_stream << "VSleave_Sup_Inputs:" << '\n'
+                  << "         sl_azimuthdep: " << sl_azimuthdep() << '\n'
+                  << "          sl_beam_szas: " << '\n'
+                  << sl_beam_szas() << '\n'
+                  << "          sl_chlorconc: " << sl_chlorconc() << '\n'
+                  << "sl_do_doublet_geometry: " << sl_do_doublet_geometry()
+                  << '\n'
+                  << "           sl_do_exact: " << sl_do_exact() << '\n'
+                  << "       sl_do_exactonly: " << sl_do_exactonly() << '\n'
+                  << "   sl_do_facetisotropy: " << sl_do_facetisotropy() << '\n'
+                  << "    sl_do_fluorescence: " << sl_do_fluorescence() << '\n'
+                  << "      sl_do_foamoption: " << sl_do_foamoption() << '\n'
+                  << "  sl_do_fourier_output: " << sl_do_fourier_output()
+                  << '\n'
+                  << "     sl_do_glintshadow: " << sl_do_glintshadow() << '\n'
+                  << "       sl_do_isotropic: " << sl_do_isotropic() << '\n'
+                  << "    sl_do_roughsurface: " << sl_do_roughsurface() << '\n'
+                  << "        sl_do_sleaving: " << sl_do_sleaving() << '\n'
+                  << "   sl_do_solar_sources: " << sl_do_solar_sources() << '\n'
+                  << "   sl_do_user_obsgeoms: " << sl_do_user_obsgeoms() << '\n'
+                  << "    sl_do_user_streams: " << sl_do_user_streams() << '\n'
+                  << "    sl_fl_amplitude755: " << sl_fl_amplitude755() << '\n'
+                  << " sl_fl_do_datagaussian: " << sl_fl_do_datagaussian()
+                  << '\n'
+                  << "           sl_fl_epoch: " << '\n'
+                  << sl_fl_epoch() << '\n'
+                  << "  sl_fl_inputgaussians: " << '\n'
+                  << sl_fl_inputgaussians() << '\n'
+                  << "        sl_fl_latitude: " << sl_fl_latitude() << '\n'
+                  << "       sl_fl_longitude: " << sl_fl_longitude() << '\n'
+                  << "      sl_fl_wavelength: " << sl_fl_wavelength() << '\n'
+                  << "    sl_n_user_doublets: " << sl_n_user_doublets() << '\n'
+                  << "    sl_n_user_obsgeoms: " << sl_n_user_obsgeoms() << '\n'
+                  << "     sl_n_user_relazms: " << sl_n_user_relazms() << '\n'
+                  << "     sl_n_user_streams: " << sl_n_user_streams() << '\n'
+                  << "             sl_nbeams: " << sl_nbeams() << '\n'
+                  << "            sl_nstokes: " << sl_nstokes() << '\n'
+                  << "           sl_nstreams: " << sl_nstreams() << '\n'
+                  << "           sl_salinity: " << sl_salinity() << '\n'
+                  << "  sl_user_angles_input: " << '\n'
+                  << sl_user_angles_input() << '\n'
+                  << "      sl_user_doublets: " << '\n'
+                  << sl_user_doublets() << '\n'
+                  << "      sl_user_obsgeoms: " << '\n'
+                  << sl_user_obsgeoms() << '\n'
+                  << "       sl_user_relazms: " << '\n'
+                  << sl_user_relazms() << '\n'
+                  << "   sl_vsleave_datapath: " << "\"" << sl_vsleave_datapath()
+                  << "\"" << '\n'
+                  << "         sl_wavelength: " << sl_wavelength() << '\n'
+                  << "            sl_winddir: " << '\n'
+                  << sl_winddir() << '\n'
+                  << "          sl_windspeed: " << sl_windspeed() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("sl_azimuthdep_",
                           sizeof(*transfer_struct_c.sl_azimuthdep_),
-                          transfer_struct_c.sl_azimuthdep__f_byte_size);
+                          transfer_struct_c.sl_azimuthdep_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_beam_szas_",
                           sizeof(*transfer_struct_c.sl_beam_szas_),
-                          transfer_struct_c.sl_beam_szas__f_byte_size);
+                          transfer_struct_c.sl_beam_szas_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_chlorconc_",
                           sizeof(*transfer_struct_c.sl_chlorconc_),
-                          transfer_struct_c.sl_chlorconc__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "sl_do_doublet_geometry_",
-        sizeof(*transfer_struct_c.sl_do_doublet_geometry_),
-        transfer_struct_c.sl_do_doublet_geometry__f_byte_size);
+                          transfer_struct_c.sl_chlorconc_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("sl_do_doublet_geometry_",
+                          sizeof(*transfer_struct_c.sl_do_doublet_geometry_),
+                          transfer_struct_c.sl_do_doublet_geometry_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_exact_",
                           sizeof(*transfer_struct_c.sl_do_exact_),
-                          transfer_struct_c.sl_do_exact__f_byte_size);
+                          transfer_struct_c.sl_do_exact_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_exactonly_",
                           sizeof(*transfer_struct_c.sl_do_exactonly_),
-                          transfer_struct_c.sl_do_exactonly__f_byte_size);
+                          transfer_struct_c.sl_do_exactonly_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_facetisotropy_",
                           sizeof(*transfer_struct_c.sl_do_facetisotropy_),
-                          transfer_struct_c.sl_do_facetisotropy__f_byte_size);
+                          transfer_struct_c.sl_do_facetisotropy_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_fluorescence_",
                           sizeof(*transfer_struct_c.sl_do_fluorescence_),
-                          transfer_struct_c.sl_do_fluorescence__f_byte_size);
+                          transfer_struct_c.sl_do_fluorescence_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_foamoption_",
                           sizeof(*transfer_struct_c.sl_do_foamoption_),
-                          transfer_struct_c.sl_do_foamoption__f_byte_size);
+                          transfer_struct_c.sl_do_foamoption_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_fourier_output_",
                           sizeof(*transfer_struct_c.sl_do_fourier_output_),
-                          transfer_struct_c.sl_do_fourier_output__f_byte_size);
+                          transfer_struct_c.sl_do_fourier_output_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_glintshadow_",
                           sizeof(*transfer_struct_c.sl_do_glintshadow_),
-                          transfer_struct_c.sl_do_glintshadow__f_byte_size);
+                          transfer_struct_c.sl_do_glintshadow_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_isotropic_",
                           sizeof(*transfer_struct_c.sl_do_isotropic_),
-                          transfer_struct_c.sl_do_isotropic__f_byte_size);
+                          transfer_struct_c.sl_do_isotropic_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_roughsurface_",
                           sizeof(*transfer_struct_c.sl_do_roughsurface_),
-                          transfer_struct_c.sl_do_roughsurface__f_byte_size);
+                          transfer_struct_c.sl_do_roughsurface_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_sleaving_",
                           sizeof(*transfer_struct_c.sl_do_sleaving_),
-                          transfer_struct_c.sl_do_sleaving__f_byte_size);
+                          transfer_struct_c.sl_do_sleaving_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_solar_sources_",
                           sizeof(*transfer_struct_c.sl_do_solar_sources_),
-                          transfer_struct_c.sl_do_solar_sources__f_byte_size);
+                          transfer_struct_c.sl_do_solar_sources_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_user_obsgeoms_",
                           sizeof(*transfer_struct_c.sl_do_user_obsgeoms_),
-                          transfer_struct_c.sl_do_user_obsgeoms__f_byte_size);
+                          transfer_struct_c.sl_do_user_obsgeoms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_do_user_streams_",
                           sizeof(*transfer_struct_c.sl_do_user_streams_),
-                          transfer_struct_c.sl_do_user_streams__f_byte_size);
+                          transfer_struct_c.sl_do_user_streams_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_fl_amplitude755_",
                           sizeof(*transfer_struct_c.sl_fl_amplitude755_),
-                          transfer_struct_c.sl_fl_amplitude755__f_byte_size);
+                          transfer_struct_c.sl_fl_amplitude755_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_fl_do_datagaussian_",
                           sizeof(*transfer_struct_c.sl_fl_do_datagaussian_),
-                          transfer_struct_c.sl_fl_do_datagaussian__f_byte_size);
+                          transfer_struct_c.sl_fl_do_datagaussian_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_fl_epoch_",
                           sizeof(*transfer_struct_c.sl_fl_epoch_),
-                          transfer_struct_c.sl_fl_epoch__f_byte_size);
+                          transfer_struct_c.sl_fl_epoch_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_fl_inputgaussians_",
                           sizeof(*transfer_struct_c.sl_fl_inputgaussians_),
-                          transfer_struct_c.sl_fl_inputgaussians__f_byte_size);
+                          transfer_struct_c.sl_fl_inputgaussians_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_fl_latitude_",
                           sizeof(*transfer_struct_c.sl_fl_latitude_),
-                          transfer_struct_c.sl_fl_latitude__f_byte_size);
+                          transfer_struct_c.sl_fl_latitude_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_fl_longitude_",
                           sizeof(*transfer_struct_c.sl_fl_longitude_),
-                          transfer_struct_c.sl_fl_longitude__f_byte_size);
+                          transfer_struct_c.sl_fl_longitude_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_fl_wavelength_",
                           sizeof(*transfer_struct_c.sl_fl_wavelength_),
-                          transfer_struct_c.sl_fl_wavelength__f_byte_size);
+                          transfer_struct_c.sl_fl_wavelength_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_n_user_doublets_",
                           sizeof(*transfer_struct_c.sl_n_user_doublets_),
-                          transfer_struct_c.sl_n_user_doublets__f_byte_size);
+                          transfer_struct_c.sl_n_user_doublets_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_n_user_obsgeoms_",
                           sizeof(*transfer_struct_c.sl_n_user_obsgeoms_),
-                          transfer_struct_c.sl_n_user_obsgeoms__f_byte_size);
+                          transfer_struct_c.sl_n_user_obsgeoms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_n_user_relazms_",
                           sizeof(*transfer_struct_c.sl_n_user_relazms_),
-                          transfer_struct_c.sl_n_user_relazms__f_byte_size);
+                          transfer_struct_c.sl_n_user_relazms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_n_user_streams_",
                           sizeof(*transfer_struct_c.sl_n_user_streams_),
-                          transfer_struct_c.sl_n_user_streams__f_byte_size);
+                          transfer_struct_c.sl_n_user_streams_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_nbeams_", sizeof(*transfer_struct_c.sl_nbeams_),
-                          transfer_struct_c.sl_nbeams__f_byte_size);
+                          transfer_struct_c.sl_nbeams_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_nstokes_", sizeof(*transfer_struct_c.sl_nstokes_),
-                          transfer_struct_c.sl_nstokes__f_byte_size);
+                          transfer_struct_c.sl_nstokes_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_nstreams_",
                           sizeof(*transfer_struct_c.sl_nstreams_),
-                          transfer_struct_c.sl_nstreams__f_byte_size);
+                          transfer_struct_c.sl_nstreams_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_salinity_",
                           sizeof(*transfer_struct_c.sl_salinity_),
-                          transfer_struct_c.sl_salinity__f_byte_size);
+                          transfer_struct_c.sl_salinity_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_user_angles_input_",
                           sizeof(*transfer_struct_c.sl_user_angles_input_),
-                          transfer_struct_c.sl_user_angles_input__f_byte_size);
+                          transfer_struct_c.sl_user_angles_input_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_user_doublets_",
                           sizeof(*transfer_struct_c.sl_user_doublets_),
-                          transfer_struct_c.sl_user_doublets__f_byte_size);
+                          transfer_struct_c.sl_user_doublets_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_user_obsgeoms_",
                           sizeof(*transfer_struct_c.sl_user_obsgeoms_),
-                          transfer_struct_c.sl_user_obsgeoms__f_byte_size);
+                          transfer_struct_c.sl_user_obsgeoms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_user_relazms_",
                           sizeof(*transfer_struct_c.sl_user_relazms_),
-                          transfer_struct_c.sl_user_relazms__f_byte_size);
+                          transfer_struct_c.sl_user_relazms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_wavelength_",
                           sizeof(*transfer_struct_c.sl_wavelength_),
-                          transfer_struct_c.sl_wavelength__f_byte_size);
+                          transfer_struct_c.sl_wavelength_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_winddir_", sizeof(*transfer_struct_c.sl_winddir_),
-                          transfer_struct_c.sl_winddir__f_byte_size);
+                          transfer_struct_c.sl_winddir_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("sl_windspeed_",
                           sizeof(*transfer_struct_c.sl_windspeed_),
-                          transfer_struct_c.sl_windspeed__f_byte_size);
+                          transfer_struct_c.sl_windspeed_f_byte_size);
   }
 
 private:
@@ -3610,44 +3614,44 @@ private:
   {
     sl_beam_szas_.reference(blitz::Array<double, 1>(
         transfer_struct_c.sl_beam_szas_,
-        blitz::shape(transfer_struct_c.sl_beam_szas__f_shapes[0]),
+        blitz::shape(transfer_struct_c.sl_beam_szas_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     sl_fl_epoch_.reference(blitz::Array<int, 1>(
         transfer_struct_c.sl_fl_epoch_,
-        blitz::shape(transfer_struct_c.sl_fl_epoch__f_shapes[0]),
+        blitz::shape(transfer_struct_c.sl_fl_epoch_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     sl_fl_inputgaussians_.reference(blitz::Array<double, 2>(
         transfer_struct_c.sl_fl_inputgaussians_,
-        blitz::shape(transfer_struct_c.sl_fl_inputgaussians__f_shapes[0],
-                     transfer_struct_c.sl_fl_inputgaussians__f_shapes[1]),
+        blitz::shape(transfer_struct_c.sl_fl_inputgaussians_f_shapes[0],
+                     transfer_struct_c.sl_fl_inputgaussians_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     sl_user_angles_input_.reference(blitz::Array<double, 1>(
         transfer_struct_c.sl_user_angles_input_,
-        blitz::shape(transfer_struct_c.sl_user_angles_input__f_shapes[0]),
+        blitz::shape(transfer_struct_c.sl_user_angles_input_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     sl_user_doublets_.reference(blitz::Array<double, 2>(
         transfer_struct_c.sl_user_doublets_,
-        blitz::shape(transfer_struct_c.sl_user_doublets__f_shapes[0],
-                     transfer_struct_c.sl_user_doublets__f_shapes[1]),
+        blitz::shape(transfer_struct_c.sl_user_doublets_f_shapes[0],
+                     transfer_struct_c.sl_user_doublets_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     sl_user_obsgeoms_.reference(blitz::Array<double, 2>(
         transfer_struct_c.sl_user_obsgeoms_,
-        blitz::shape(transfer_struct_c.sl_user_obsgeoms__f_shapes[0],
-                     transfer_struct_c.sl_user_obsgeoms__f_shapes[1]),
+        blitz::shape(transfer_struct_c.sl_user_obsgeoms_f_shapes[0],
+                     transfer_struct_c.sl_user_obsgeoms_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     sl_user_relazms_.reference(blitz::Array<double, 1>(
         transfer_struct_c.sl_user_relazms_,
-        blitz::shape(transfer_struct_c.sl_user_relazms__f_shapes[0]),
+        blitz::shape(transfer_struct_c.sl_user_relazms_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     sl_winddir_.reference(blitz::Array<double, 1>(
         transfer_struct_c.sl_winddir_,
-        blitz::shape(transfer_struct_c.sl_winddir__f_shapes[0]),
+        blitz::shape(transfer_struct_c.sl_winddir_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vsleave_sup_inputs transfer_struct_c;
+  struct vsleave_sup_inputs transfer_struct_c{};
 
   blitz::Array<double, 1> sl_beam_szas_;
   blitz::Array<int, 1> sl_fl_epoch_;
@@ -3678,31 +3682,31 @@ void v_fixed_lincontrol_ts_profilewf_names_get(
 
 struct vlidort_fixed_lincontrol {
 
-  int ts_columnwf_names__f_shapes[1];
-  int ts_columnwf_names__f_len;
+  int ts_columnwf_names_f_shapes[1];
+  int ts_columnwf_names_f_len;
 
   int* ts_layer_vary_flag_;
-  int ts_layer_vary_flag__f_shapes[1];
-  int ts_layer_vary_flag__f_byte_size;
+  int ts_layer_vary_flag_f_shapes[1];
+  int ts_layer_vary_flag_f_byte_size;
 
   int* ts_layer_vary_number_;
-  int ts_layer_vary_number__f_shapes[1];
-  int ts_layer_vary_number__f_byte_size;
+  int ts_layer_vary_number_f_shapes[1];
+  int ts_layer_vary_number_f_byte_size;
 
   int* ts_n_sleave_wfs_;
-  int ts_n_sleave_wfs__f_byte_size;
+  int ts_n_sleave_wfs_f_byte_size;
 
   int* ts_n_surface_wfs_;
-  int ts_n_surface_wfs__f_byte_size;
+  int ts_n_surface_wfs_f_byte_size;
 
   int* ts_n_totalcolumn_wfs_;
-  int ts_n_totalcolumn_wfs__f_byte_size;
+  int ts_n_totalcolumn_wfs_f_byte_size;
 
   int* ts_n_totalprofile_wfs_;
-  int ts_n_totalprofile_wfs__f_byte_size;
+  int ts_n_totalprofile_wfs_f_byte_size;
 
-  int ts_profilewf_names__f_shapes[1];
-  int ts_profilewf_names__f_len;
+  int ts_profilewf_names_f_shapes[1];
+  int ts_profilewf_names_f_len;
 };
 
 // Links to type: "vlidort_fixed_lincontrol" from module: "vlidort_lininputs_def_m" in file: "vlidort_lin_inputs_def.f90"
@@ -3717,7 +3721,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Lincontrol(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Lincontrol(void* allocated_f_type_c)
     : Spurr_Fixed_Lincontrol_Base(allocated_f_type_c)
   {
     vlidort_fixed_lincontrol_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -3725,8 +3729,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Lincontrol(const VLidort_Fixed_Lincontrol&) = delete;
+  VLidort_Fixed_Lincontrol& operator=(const VLidort_Fixed_Lincontrol&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Lincontrol()
+  ~VLidort_Fixed_Lincontrol() override
   {
     if(owns_pointer)
       vlidort_fixed_lincontrol_c_destroy(&fortran_type_c);
@@ -3736,21 +3743,20 @@ public:
   {
     std::vector<std::string> ts_columnwf_names_ret;
     blitz::Array<char, 2> ts_columnwf_names_lcl =
-        blitz::Array<char, 2>(transfer_struct_c.ts_columnwf_names__f_shapes[0],
-                              transfer_struct_c.ts_columnwf_names__f_len + 1,
+        blitz::Array<char, 2>(transfer_struct_c.ts_columnwf_names_f_shapes[0],
+                              transfer_struct_c.ts_columnwf_names_f_len + 1,
                               blitz::ColumnMajorArray<2>());
     v_fixed_lincontrol_ts_columnwf_names_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.ts_columnwf_names__f_shapes[0],
-        &transfer_struct_c.ts_columnwf_names__f_len,
+        &transfer_struct_c.ts_columnwf_names_f_shapes[0],
+        &transfer_struct_c.ts_columnwf_names_f_len,
         ts_columnwf_names_lcl.dataFirst());
+    ts_columnwf_names_ret.reserve(
+        static_cast<std::size_t>(ts_columnwf_names_lcl.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < ts_columnwf_names_lcl.extent(0);
         dim_0_idx++)
-      ts_columnwf_names_ret.push_back(std::string(
-          std::string(
-              ts_columnwf_names_lcl(dim_0_idx, blitz::Range::all()).begin(),
-              ts_columnwf_names_lcl(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      ts_columnwf_names_ret.push_back(fortran_string(
+          ts_columnwf_names_lcl(dim_0_idx, blitz::Range::all())));
     return ts_columnwf_names_ret;
   }
 
@@ -3825,72 +3831,69 @@ public:
   {
     std::vector<std::string> ts_profilewf_names_ret;
     blitz::Array<char, 2> ts_profilewf_names_lcl =
-        blitz::Array<char, 2>(transfer_struct_c.ts_profilewf_names__f_shapes[0],
-                              transfer_struct_c.ts_profilewf_names__f_len + 1,
+        blitz::Array<char, 2>(transfer_struct_c.ts_profilewf_names_f_shapes[0],
+                              transfer_struct_c.ts_profilewf_names_f_len + 1,
                               blitz::ColumnMajorArray<2>());
     v_fixed_lincontrol_ts_profilewf_names_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.ts_profilewf_names__f_shapes[0],
-        &transfer_struct_c.ts_profilewf_names__f_len,
+        &transfer_struct_c.ts_profilewf_names_f_shapes[0],
+        &transfer_struct_c.ts_profilewf_names_f_len,
         ts_profilewf_names_lcl.dataFirst());
+    ts_profilewf_names_ret.reserve(
+        static_cast<std::size_t>(ts_profilewf_names_lcl.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < ts_profilewf_names_lcl.extent(0);
         dim_0_idx++)
-      ts_profilewf_names_ret.push_back(std::string(
-          std::string(
-              ts_profilewf_names_lcl(dim_0_idx, blitz::Range::all()).begin(),
-              ts_profilewf_names_lcl(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      ts_profilewf_names_ret.push_back(fortran_string(
+          ts_profilewf_names_lcl(dim_0_idx, blitz::Range::all())));
     return ts_profilewf_names_ret;
   }
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Fixed_Lincontrol:" << std::endl
-                  << "    ts_columnwf_names: " << std::endl;
+    output_stream << "VLidort_Fixed_Lincontrol:" << '\n'
+                  << "    ts_columnwf_names: " << '\n';
     std::vector<std::string> ts_columnwf_names_lcl = ts_columnwf_names();
     for(unsigned int idx = 0; idx < ts_columnwf_names_lcl.size(); idx++)
-      if(ts_columnwf_names_lcl[idx].length() > 0)
+      if(!ts_columnwf_names_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << ts_columnwf_names_lcl[idx]
-                      << "\"" << std::endl;
-    output_stream << "   ts_layer_vary_flag: " << std::endl
-                  << ts_layer_vary_flag() << std::endl
-                  << " ts_layer_vary_number: " << std::endl
-                  << ts_layer_vary_number() << std::endl
-                  << "      ts_n_sleave_wfs: " << ts_n_sleave_wfs() << std::endl
-                  << "     ts_n_surface_wfs: " << ts_n_surface_wfs()
-                  << std::endl
-                  << " ts_n_totalcolumn_wfs: " << ts_n_totalcolumn_wfs()
-                  << std::endl
+                      << "\"" << '\n';
+    output_stream << "   ts_layer_vary_flag: " << '\n'
+                  << ts_layer_vary_flag() << '\n'
+                  << " ts_layer_vary_number: " << '\n'
+                  << ts_layer_vary_number() << '\n'
+                  << "      ts_n_sleave_wfs: " << ts_n_sleave_wfs() << '\n'
+                  << "     ts_n_surface_wfs: " << ts_n_surface_wfs() << '\n'
+                  << " ts_n_totalcolumn_wfs: " << ts_n_totalcolumn_wfs() << '\n'
                   << "ts_n_totalprofile_wfs: " << ts_n_totalprofile_wfs()
-                  << std::endl
-                  << "   ts_profilewf_names: " << std::endl;
+                  << '\n'
+                  << "   ts_profilewf_names: " << '\n';
     std::vector<std::string> ts_profilewf_names_lcl = ts_profilewf_names();
     for(unsigned int idx = 0; idx < ts_profilewf_names_lcl.size(); idx++)
-      if(ts_profilewf_names_lcl[idx].length() > 0)
+      if(!ts_profilewf_names_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << ts_profilewf_names_lcl[idx]
-                      << "\"" << std::endl;
+                      << "\"" << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_layer_vary_flag_",
                           sizeof(*transfer_struct_c.ts_layer_vary_flag_),
-                          transfer_struct_c.ts_layer_vary_flag__f_byte_size);
+                          transfer_struct_c.ts_layer_vary_flag_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_layer_vary_number_",
                           sizeof(*transfer_struct_c.ts_layer_vary_number_),
-                          transfer_struct_c.ts_layer_vary_number__f_byte_size);
+                          transfer_struct_c.ts_layer_vary_number_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_sleave_wfs_",
                           sizeof(*transfer_struct_c.ts_n_sleave_wfs_),
-                          transfer_struct_c.ts_n_sleave_wfs__f_byte_size);
+                          transfer_struct_c.ts_n_sleave_wfs_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_surface_wfs_",
                           sizeof(*transfer_struct_c.ts_n_surface_wfs_),
-                          transfer_struct_c.ts_n_surface_wfs__f_byte_size);
+                          transfer_struct_c.ts_n_surface_wfs_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_totalcolumn_wfs_",
                           sizeof(*transfer_struct_c.ts_n_totalcolumn_wfs_),
-                          transfer_struct_c.ts_n_totalcolumn_wfs__f_byte_size);
+                          transfer_struct_c.ts_n_totalcolumn_wfs_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_totalprofile_wfs_",
                           sizeof(*transfer_struct_c.ts_n_totalprofile_wfs_),
-                          transfer_struct_c.ts_n_totalprofile_wfs__f_byte_size);
+                          transfer_struct_c.ts_n_totalprofile_wfs_f_byte_size);
   }
 
 private:
@@ -3898,17 +3901,17 @@ private:
   {
     ts_layer_vary_flag_.reference(blitz::Array<int, 1>(
         transfer_struct_c.ts_layer_vary_flag_,
-        blitz::shape(transfer_struct_c.ts_layer_vary_flag__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_layer_vary_flag_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_layer_vary_number_.reference(blitz::Array<int, 1>(
         transfer_struct_c.ts_layer_vary_number_,
-        blitz::shape(transfer_struct_c.ts_layer_vary_number__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_layer_vary_number_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_fixed_lincontrol transfer_struct_c;
+  struct vlidort_fixed_lincontrol transfer_struct_c{};
 
   blitz::Array<int, 1> ts_layer_vary_flag_;
   blitz::Array<int, 1> ts_layer_vary_number_;
@@ -3927,24 +3930,24 @@ void vlidort_fixed_linoptical_c_destroy(void** fortran_type_c);
 
 struct vlidort_fixed_linoptical {
   double* ts_l_deltau_vert_input_;
-  int ts_l_deltau_vert_input__f_shapes[2];
-  int ts_l_deltau_vert_input__f_byte_size;
+  int ts_l_deltau_vert_input_f_shapes[2];
+  int ts_l_deltau_vert_input_f_byte_size;
 
   double* ts_l_fmatrix_dn_;
-  int ts_l_fmatrix_dn__f_shapes[4];
-  int ts_l_fmatrix_dn__f_byte_size;
+  int ts_l_fmatrix_dn_f_shapes[4];
+  int ts_l_fmatrix_dn_f_byte_size;
 
   double* ts_l_fmatrix_up_;
-  int ts_l_fmatrix_up__f_shapes[4];
-  int ts_l_fmatrix_up__f_byte_size;
+  int ts_l_fmatrix_up_f_shapes[4];
+  int ts_l_fmatrix_up_f_byte_size;
 
   double* ts_l_greekmat_total_input_;
-  int ts_l_greekmat_total_input__f_shapes[4];
-  int ts_l_greekmat_total_input__f_byte_size;
+  int ts_l_greekmat_total_input_f_shapes[4];
+  int ts_l_greekmat_total_input_f_byte_size;
 
   double* ts_l_omega_total_input_;
-  int ts_l_omega_total_input__f_shapes[2];
-  int ts_l_omega_total_input__f_byte_size;
+  int ts_l_omega_total_input_f_shapes[2];
+  int ts_l_omega_total_input_f_byte_size;
 };
 
 // Links to type: "vlidort_fixed_linoptical" from module: "vlidort_lininputs_def_m" in file: "vlidort_lin_inputs_def.f90"
@@ -3959,7 +3962,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Linoptical(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Linoptical(void* allocated_f_type_c)
     : Spurr_Fixed_Linoptical_Base(allocated_f_type_c)
   {
     vlidort_fixed_linoptical_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -3967,8 +3970,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Linoptical(const VLidort_Fixed_Linoptical&) = delete;
+  VLidort_Fixed_Linoptical& operator=(const VLidort_Fixed_Linoptical&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Linoptical()
+  ~VLidort_Fixed_Linoptical() override
   {
     if(owns_pointer)
       vlidort_fixed_linoptical_c_destroy(&fortran_type_c);
@@ -4029,39 +4035,37 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Fixed_Linoptical:" << std::endl
-                  << "   ts_l_deltau_vert_input: " << std::endl
-                  << ts_l_deltau_vert_input() << std::endl
-                  << "          ts_l_fmatrix_dn: " << std::endl
-                  << ts_l_fmatrix_dn() << std::endl
-                  << "          ts_l_fmatrix_up: " << std::endl
-                  << ts_l_fmatrix_up() << std::endl
-                  << "ts_l_greekmat_total_input: " << std::endl
-                  << ts_l_phasmoms_total_input() << std::endl
-                  << "   ts_l_omega_total_input: " << std::endl
-                  << ts_l_omega_total_input() << std::endl;
+    output_stream << "VLidort_Fixed_Linoptical:" << '\n'
+                  << "   ts_l_deltau_vert_input: " << '\n'
+                  << ts_l_deltau_vert_input() << '\n'
+                  << "          ts_l_fmatrix_dn: " << '\n'
+                  << ts_l_fmatrix_dn() << '\n'
+                  << "          ts_l_fmatrix_up: " << '\n'
+                  << ts_l_fmatrix_up() << '\n'
+                  << "ts_l_greekmat_total_input: " << '\n'
+                  << ts_l_phasmoms_total_input() << '\n'
+                  << "   ts_l_omega_total_input: " << '\n'
+                  << ts_l_omega_total_input() << '\n';
   }
 
   void check_byte_sizes() override
   {
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_l_deltau_vert_input_",
-        sizeof(*transfer_struct_c.ts_l_deltau_vert_input_),
-        transfer_struct_c.ts_l_deltau_vert_input__f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_l_deltau_vert_input_",
+                          sizeof(*transfer_struct_c.ts_l_deltau_vert_input_),
+                          transfer_struct_c.ts_l_deltau_vert_input_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_l_fmatrix_dn_",
                           sizeof(*transfer_struct_c.ts_l_fmatrix_dn_),
-                          transfer_struct_c.ts_l_fmatrix_dn__f_byte_size);
+                          transfer_struct_c.ts_l_fmatrix_dn_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_l_fmatrix_up_",
                           sizeof(*transfer_struct_c.ts_l_fmatrix_up_),
-                          transfer_struct_c.ts_l_fmatrix_up__f_byte_size);
+                          transfer_struct_c.ts_l_fmatrix_up_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_l_greekmat_total_input_",
         sizeof(*transfer_struct_c.ts_l_greekmat_total_input_),
-        transfer_struct_c.ts_l_greekmat_total_input__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_l_omega_total_input_",
-        sizeof(*transfer_struct_c.ts_l_omega_total_input_),
-        transfer_struct_c.ts_l_omega_total_input__f_byte_size);
+        transfer_struct_c.ts_l_greekmat_total_input_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_l_omega_total_input_",
+                          sizeof(*transfer_struct_c.ts_l_omega_total_input_),
+                          transfer_struct_c.ts_l_omega_total_input_f_byte_size);
   }
 
 private:
@@ -4069,40 +4073,40 @@ private:
   {
     ts_l_deltau_vert_input_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_l_deltau_vert_input_,
-        blitz::shape(transfer_struct_c.ts_l_deltau_vert_input__f_shapes[0],
-                     transfer_struct_c.ts_l_deltau_vert_input__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_l_deltau_vert_input_f_shapes[0],
+                     transfer_struct_c.ts_l_deltau_vert_input_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_l_fmatrix_dn_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_l_fmatrix_dn_,
-        blitz::shape(transfer_struct_c.ts_l_fmatrix_dn__f_shapes[0],
-                     transfer_struct_c.ts_l_fmatrix_dn__f_shapes[1],
-                     transfer_struct_c.ts_l_fmatrix_dn__f_shapes[2],
-                     transfer_struct_c.ts_l_fmatrix_dn__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_l_fmatrix_dn_f_shapes[0],
+                     transfer_struct_c.ts_l_fmatrix_dn_f_shapes[1],
+                     transfer_struct_c.ts_l_fmatrix_dn_f_shapes[2],
+                     transfer_struct_c.ts_l_fmatrix_dn_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_l_fmatrix_up_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_l_fmatrix_up_,
-        blitz::shape(transfer_struct_c.ts_l_fmatrix_up__f_shapes[0],
-                     transfer_struct_c.ts_l_fmatrix_up__f_shapes[1],
-                     transfer_struct_c.ts_l_fmatrix_up__f_shapes[2],
-                     transfer_struct_c.ts_l_fmatrix_up__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_l_fmatrix_up_f_shapes[0],
+                     transfer_struct_c.ts_l_fmatrix_up_f_shapes[1],
+                     transfer_struct_c.ts_l_fmatrix_up_f_shapes[2],
+                     transfer_struct_c.ts_l_fmatrix_up_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_l_greekmat_total_input_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_l_greekmat_total_input_,
-        blitz::shape(transfer_struct_c.ts_l_greekmat_total_input__f_shapes[0],
-                     transfer_struct_c.ts_l_greekmat_total_input__f_shapes[1],
-                     transfer_struct_c.ts_l_greekmat_total_input__f_shapes[2],
-                     transfer_struct_c.ts_l_greekmat_total_input__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_l_greekmat_total_input_f_shapes[0],
+                     transfer_struct_c.ts_l_greekmat_total_input_f_shapes[1],
+                     transfer_struct_c.ts_l_greekmat_total_input_f_shapes[2],
+                     transfer_struct_c.ts_l_greekmat_total_input_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_l_omega_total_input_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_l_omega_total_input_,
-        blitz::shape(transfer_struct_c.ts_l_omega_total_input__f_shapes[0],
-                     transfer_struct_c.ts_l_omega_total_input__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_l_omega_total_input_f_shapes[0],
+                     transfer_struct_c.ts_l_omega_total_input_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_fixed_linoptical transfer_struct_c;
+  struct vlidort_fixed_linoptical transfer_struct_c{};
 
   blitz::Array<double, 2> ts_l_deltau_vert_input_;
   blitz::Array<double, 4> ts_l_fmatrix_dn_;
@@ -4124,10 +4128,10 @@ void vlidort_fixed_lininputs_c_destroy(void** fortran_type_c);
 
 struct vlidort_fixed_lininputs {
   void* cont_;
-  int cont__f_byte_size;
+  int cont_f_byte_size;
 
   void* optical_;
-  int optical__f_byte_size;
+  int optical_f_byte_size;
 };
 
 // Links to type: "vlidort_fixed_lininputs" from module: "vlidort_lininputs_def_m" in file: "vlidort_lin_inputs_def.f90"
@@ -4142,7 +4146,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Lininputs(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Lininputs(void* allocated_f_type_c)
     : Spurr_Fixed_Lininputs_Base(allocated_f_type_c)
   {
     vlidort_fixed_lininputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -4150,8 +4154,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Lininputs(const VLidort_Fixed_Lininputs&) = delete;
+  VLidort_Fixed_Lininputs& operator=(const VLidort_Fixed_Lininputs&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Lininputs()
+  ~VLidort_Fixed_Lininputs() override
   {
     if(owns_pointer)
       vlidort_fixed_lininputs_c_destroy(&fortran_type_c);
@@ -4201,9 +4208,9 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Fixed_Lininputs:" << std::endl
-                  << "   cont: " << cont() << std::endl
-                  << "optical: " << optical() << std::endl;
+    output_stream << "VLidort_Fixed_Lininputs:" << '\n'
+                  << "   cont: " << cont() << '\n'
+                  << "optical: " << optical() << '\n';
   }
 
   void check_byte_sizes() override {}
@@ -4217,7 +4224,7 @@ private:
     optical_.reset(new VLidort_Fixed_Linoptical(transfer_struct_c.optical_));
   }
 
-  struct vlidort_fixed_lininputs transfer_struct_c;
+  struct vlidort_fixed_lininputs transfer_struct_c{};
 
   boost::shared_ptr<VLidort_Fixed_Lincontrol> cont_;
   boost::shared_ptr<VLidort_Fixed_Linoptical> optical_;
@@ -4238,31 +4245,31 @@ void vlidort_modified_lincontrol_c_destroy(void** fortran_type_c);
 
 struct vlidort_modified_lincontrol {
   int* ts_do_atmos_lbbf_;
-  int ts_do_atmos_lbbf__f_byte_size;
+  int ts_do_atmos_lbbf_f_byte_size;
 
   int* ts_do_atmos_linearization_;
-  int ts_do_atmos_linearization__f_byte_size;
+  int ts_do_atmos_linearization_f_byte_size;
 
   int* ts_do_column_linearization_;
-  int ts_do_column_linearization__f_byte_size;
+  int ts_do_column_linearization_f_byte_size;
 
   int* ts_do_linearization_;
-  int ts_do_linearization__f_byte_size;
+  int ts_do_linearization_f_byte_size;
 
   int* ts_do_profile_linearization_;
-  int ts_do_profile_linearization__f_byte_size;
+  int ts_do_profile_linearization_f_byte_size;
 
   int* ts_do_simulation_only_;
-  int ts_do_simulation_only__f_byte_size;
+  int ts_do_simulation_only_f_byte_size;
 
   int* ts_do_sleave_wfs_;
-  int ts_do_sleave_wfs__f_byte_size;
+  int ts_do_sleave_wfs_f_byte_size;
 
   int* ts_do_surface_lbbf_;
-  int ts_do_surface_lbbf__f_byte_size;
+  int ts_do_surface_lbbf_f_byte_size;
 
   int* ts_do_surface_linearization_;
-  int ts_do_surface_linearization__f_byte_size;
+  int ts_do_surface_linearization_f_byte_size;
 };
 
 // Links to type: "vlidort_modified_lincontrol" from module: "vlidort_lininputs_def_m" in file: "vlidort_lin_inputs_def.f90"
@@ -4278,7 +4285,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Modified_Lincontrol(void* allocated_f_type_c)
+  explicit VLidort_Modified_Lincontrol(void* allocated_f_type_c)
     : Spurr_Modified_Lincontrol_Base(allocated_f_type_c)
   {
     vlidort_modified_lincontrol_c_init_only(&transfer_struct_c,
@@ -4287,8 +4294,12 @@ public:
     link_nested_types();
   }
 
+  VLidort_Modified_Lincontrol(const VLidort_Modified_Lincontrol&) = delete;
+  VLidort_Modified_Lincontrol&
+  operator=(const VLidort_Modified_Lincontrol&) = delete;
+
   // Deallocate
-  ~VLidort_Modified_Lincontrol()
+  ~VLidort_Modified_Lincontrol() override
   {
     if(owns_pointer)
       vlidort_modified_lincontrol_c_destroy(&fortran_type_c);
@@ -4400,56 +4411,55 @@ public:
   void print(std::ostream& output_stream) const override
   {
     output_stream
-        << "VLidort_Modified_Lincontrol:" << std::endl
-        << "           ts_do_atmos_lbbf: " << ts_do_atmos_lbbf() << std::endl
+        << "VLidort_Modified_Lincontrol:" << '\n'
+        << "           ts_do_atmos_lbbf: " << ts_do_atmos_lbbf() << '\n'
         << "  ts_do_atmos_linearization: " << ts_do_atmos_linearization()
-        << std::endl
+        << '\n'
         << " ts_do_column_linearization: " << ts_do_column_linearization()
-        << std::endl
-        << "        ts_do_linearization: " << ts_do_linearization() << std::endl
+        << '\n'
+        << "        ts_do_linearization: " << ts_do_linearization() << '\n'
         << "ts_do_profile_linearization: " << ts_do_profile_linearization()
-        << std::endl
-        << "      ts_do_simulation_only: " << ts_do_simulation_only()
-        << std::endl
-        << "           ts_do_sleave_wfs: " << ts_do_sleave_wfs() << std::endl
-        << "         ts_do_surface_lbbf: " << ts_do_surface_lbbf() << std::endl
+        << '\n'
+        << "      ts_do_simulation_only: " << ts_do_simulation_only() << '\n'
+        << "           ts_do_sleave_wfs: " << ts_do_sleave_wfs() << '\n'
+        << "         ts_do_surface_lbbf: " << ts_do_surface_lbbf() << '\n'
         << "ts_do_surface_linearization: " << ts_do_surface_linearization()
-        << std::endl;
+        << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_do_atmos_lbbf_",
                           sizeof(*transfer_struct_c.ts_do_atmos_lbbf_),
-                          transfer_struct_c.ts_do_atmos_lbbf__f_byte_size);
+                          transfer_struct_c.ts_do_atmos_lbbf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_atmos_linearization_",
         sizeof(*transfer_struct_c.ts_do_atmos_linearization_),
-        transfer_struct_c.ts_do_atmos_linearization__f_byte_size);
+        transfer_struct_c.ts_do_atmos_linearization_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_column_linearization_",
         sizeof(*transfer_struct_c.ts_do_column_linearization_),
-        transfer_struct_c.ts_do_column_linearization__f_byte_size);
+        transfer_struct_c.ts_do_column_linearization_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_linearization_",
                           sizeof(*transfer_struct_c.ts_do_linearization_),
-                          transfer_struct_c.ts_do_linearization__f_byte_size);
+                          transfer_struct_c.ts_do_linearization_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_profile_linearization_",
         sizeof(*transfer_struct_c.ts_do_profile_linearization_),
-        transfer_struct_c.ts_do_profile_linearization__f_byte_size);
+        transfer_struct_c.ts_do_profile_linearization_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_simulation_only_",
                           sizeof(*transfer_struct_c.ts_do_simulation_only_),
-                          transfer_struct_c.ts_do_simulation_only__f_byte_size);
+                          transfer_struct_c.ts_do_simulation_only_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_sleave_wfs_",
                           sizeof(*transfer_struct_c.ts_do_sleave_wfs_),
-                          transfer_struct_c.ts_do_sleave_wfs__f_byte_size);
+                          transfer_struct_c.ts_do_sleave_wfs_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_surface_lbbf_",
                           sizeof(*transfer_struct_c.ts_do_surface_lbbf_),
-                          transfer_struct_c.ts_do_surface_lbbf__f_byte_size);
+                          transfer_struct_c.ts_do_surface_lbbf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_surface_linearization_",
         sizeof(*transfer_struct_c.ts_do_surface_linearization_),
-        transfer_struct_c.ts_do_surface_linearization__f_byte_size);
+        transfer_struct_c.ts_do_surface_linearization_f_byte_size);
   }
 
 private:
@@ -4457,7 +4467,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vlidort_modified_lincontrol transfer_struct_c;
+  struct vlidort_modified_lincontrol transfer_struct_c{};
 };
 
 // Links to type: "vlidort_modified_lininputs" from module: "vlidort_lininputs_def_m" in file: "vlidort_lin_inputs_def.f90"
@@ -4475,7 +4485,7 @@ void vlidort_modified_lininputs_c_destroy(void** fortran_type_c);
 
 struct vlidort_modified_lininputs {
   void* mcont_;
-  int mcont__f_byte_size;
+  int mcont_f_byte_size;
 };
 
 // Links to type: "vlidort_modified_lininputs" from module: "vlidort_lininputs_def_m" in file: "vlidort_lin_inputs_def.f90"
@@ -4491,7 +4501,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Modified_Lininputs(void* allocated_f_type_c)
+  explicit VLidort_Modified_Lininputs(void* allocated_f_type_c)
     : Spurr_Modified_Lininputs_Base(allocated_f_type_c)
   {
     vlidort_modified_lininputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -4499,8 +4509,12 @@ public:
     link_nested_types();
   }
 
+  VLidort_Modified_Lininputs(const VLidort_Modified_Lininputs&) = delete;
+  VLidort_Modified_Lininputs&
+  operator=(const VLidort_Modified_Lininputs&) = delete;
+
   // Deallocate
-  ~VLidort_Modified_Lininputs()
+  ~VLidort_Modified_Lininputs() override
   {
     if(owns_pointer)
       vlidort_modified_lininputs_c_destroy(&fortran_type_c);
@@ -4530,8 +4544,8 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Modified_Lininputs:" << std::endl
-                  << "mcont: " << mcont() << std::endl;
+    output_stream << "VLidort_Modified_Lininputs:" << '\n'
+                  << "mcont: " << mcont() << '\n';
   }
 
   void check_byte_sizes() override {}
@@ -4544,7 +4558,7 @@ private:
     mcont_.reset(new VLidort_Modified_Lincontrol(transfer_struct_c.mcont_));
   }
 
-  struct vlidort_modified_lininputs transfer_struct_c;
+  struct vlidort_modified_lininputs transfer_struct_c{};
 
   boost::shared_ptr<VLidort_Modified_Lincontrol> mcont_;
 };
@@ -4562,64 +4576,64 @@ void vlidort_lincol_c_destroy(void** fortran_type_c);
 
 struct vlidort_lincol {
   double* ts_albmed_fluxes_colwf_;
-  int ts_albmed_fluxes_colwf__f_shapes[3];
-  int ts_albmed_fluxes_colwf__f_byte_size;
+  int ts_albmed_fluxes_colwf_f_shapes[3];
+  int ts_albmed_fluxes_colwf_f_byte_size;
 
   double* ts_albmed_user_colwf_;
-  int ts_albmed_user_colwf__f_shapes[3];
-  int ts_albmed_user_colwf__f_byte_size;
+  int ts_albmed_user_colwf_f_shapes[3];
+  int ts_albmed_user_colwf_f_byte_size;
 
   double* ts_columnwf_;
-  int ts_columnwf__f_shapes[5];
-  int ts_columnwf__f_byte_size;
+  int ts_columnwf_f_shapes[5];
+  int ts_columnwf_f_byte_size;
 
   double* ts_dnflux_direct_colwf_;
-  int ts_dnflux_direct_colwf__f_shapes[4];
-  int ts_dnflux_direct_colwf__f_byte_size;
+  int ts_dnflux_direct_colwf_f_shapes[4];
+  int ts_dnflux_direct_colwf_f_byte_size;
 
   double* ts_dnmeanst_direct_colwf_;
-  int ts_dnmeanst_direct_colwf__f_shapes[4];
-  int ts_dnmeanst_direct_colwf__f_byte_size;
+  int ts_dnmeanst_direct_colwf_f_shapes[4];
+  int ts_dnmeanst_direct_colwf_f_byte_size;
 
   double* ts_flux_diffuse_colwf_;
-  int ts_flux_diffuse_colwf__f_shapes[5];
-  int ts_flux_diffuse_colwf__f_byte_size;
+  int ts_flux_diffuse_colwf_f_shapes[5];
+  int ts_flux_diffuse_colwf_f_byte_size;
 
   double* ts_lc_layer_mssts_;
-  int ts_lc_layer_mssts__f_shapes[4];
-  int ts_lc_layer_mssts__f_byte_size;
+  int ts_lc_layer_mssts_f_shapes[4];
+  int ts_lc_layer_mssts_f_byte_size;
 
   double* ts_lc_lostrans_;
-  int ts_lc_lostrans__f_shapes[3];
-  int ts_lc_lostrans__f_byte_size;
+  int ts_lc_lostrans_f_shapes[3];
+  int ts_lc_lostrans_f_byte_size;
 
   double* ts_lc_surf_mssts_;
-  int ts_lc_surf_mssts__f_shapes[3];
-  int ts_lc_surf_mssts__f_byte_size;
+  int ts_lc_surf_mssts_f_shapes[3];
+  int ts_lc_surf_mssts_f_byte_size;
 
   double* ts_meanst_diffuse_colwf_;
-  int ts_meanst_diffuse_colwf__f_shapes[5];
-  int ts_meanst_diffuse_colwf__f_byte_size;
+  int ts_meanst_diffuse_colwf_f_shapes[5];
+  int ts_meanst_diffuse_colwf_f_byte_size;
 
   double* ts_planetary_sbterm_colwf_;
-  int ts_planetary_sbterm_colwf__f_shapes[1];
-  int ts_planetary_sbterm_colwf__f_byte_size;
+  int ts_planetary_sbterm_colwf_f_shapes[1];
+  int ts_planetary_sbterm_colwf_f_byte_size;
 
   double* ts_planetary_transterm_colwf_;
-  int ts_planetary_transterm_colwf__f_shapes[3];
-  int ts_planetary_transterm_colwf__f_byte_size;
+  int ts_planetary_transterm_colwf_f_shapes[3];
+  int ts_planetary_transterm_colwf_f_byte_size;
 
   double* ts_transbeam_colwf_;
-  int ts_transbeam_colwf__f_shapes[3];
-  int ts_transbeam_colwf__f_byte_size;
+  int ts_transbeam_colwf_f_shapes[3];
+  int ts_transbeam_colwf_f_byte_size;
 
   double* ts_trnmed_fluxes_colwf_;
-  int ts_trnmed_fluxes_colwf__f_shapes[3];
-  int ts_trnmed_fluxes_colwf__f_byte_size;
+  int ts_trnmed_fluxes_colwf_f_shapes[3];
+  int ts_trnmed_fluxes_colwf_f_byte_size;
 
   double* ts_trnmed_user_colwf_;
-  int ts_trnmed_user_colwf__f_shapes[3];
-  int ts_trnmed_user_colwf__f_byte_size;
+  int ts_trnmed_user_colwf_f_shapes[3];
+  int ts_trnmed_user_colwf_f_byte_size;
 };
 
 // Links to type: "vlidort_lincol" from module: "vlidort_linoutputs_def_m" in file: "vlidort_lin_outputs_def.f90"
@@ -4634,7 +4648,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Lincol(void* allocated_f_type_c)
+  explicit VLidort_Lincol(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     vlidort_lincol_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -4642,8 +4656,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Lincol(const VLidort_Lincol&) = delete;
+  VLidort_Lincol& operator=(const VLidort_Lincol&) = delete;
+
   // Deallocate
-  ~VLidort_Lincol()
+  ~VLidort_Lincol() override
   {
     if(owns_pointer)
       vlidort_lincol_c_destroy(&fortran_type_c);
@@ -4808,93 +4825,90 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Lincol:" << std::endl
-                  << "      ts_albmed_fluxes_colwf: " << std::endl
-                  << ts_albmed_fluxes_colwf() << std::endl
-                  << "        ts_albmed_user_colwf: " << std::endl
-                  << ts_albmed_user_colwf() << std::endl
-                  << "                 ts_columnwf: " << std::endl
-                  << ts_columnwf() << std::endl
-                  << "      ts_dnflux_direct_colwf: " << std::endl
-                  << ts_dnflux_direct_colwf() << std::endl
-                  << "    ts_dnmeanst_direct_colwf: " << std::endl
-                  << ts_dnmeanst_direct_colwf() << std::endl
-                  << "       ts_flux_diffuse_colwf: " << std::endl
-                  << ts_flux_diffuse_colwf() << std::endl
-                  << "           ts_lc_layer_mssts: " << std::endl
-                  << ts_lc_layer_mssts() << std::endl
-                  << "              ts_lc_lostrans: " << std::endl
-                  << ts_lc_lostrans() << std::endl
-                  << "            ts_lc_surf_mssts: " << std::endl
-                  << ts_lc_surf_mssts() << std::endl
-                  << "     ts_meanst_diffuse_colwf: " << std::endl
-                  << ts_meanst_diffuse_colwf() << std::endl
-                  << "   ts_planetary_sbterm_colwf: " << std::endl
-                  << ts_planetary_sbterm_colwf() << std::endl
-                  << "ts_planetary_transterm_colwf: " << std::endl
-                  << ts_planetary_transterm_colwf() << std::endl
-                  << "          ts_transbeam_colwf: " << std::endl
-                  << ts_transbeam_colwf() << std::endl
-                  << "      ts_trnmed_fluxes_colwf: " << std::endl
-                  << ts_trnmed_fluxes_colwf() << std::endl
-                  << "        ts_trnmed_user_colwf: " << std::endl
-                  << ts_trnmed_user_colwf() << std::endl;
+    output_stream << "VLidort_Lincol:" << '\n'
+                  << "      ts_albmed_fluxes_colwf: " << '\n'
+                  << ts_albmed_fluxes_colwf() << '\n'
+                  << "        ts_albmed_user_colwf: " << '\n'
+                  << ts_albmed_user_colwf() << '\n'
+                  << "                 ts_columnwf: " << '\n'
+                  << ts_columnwf() << '\n'
+                  << "      ts_dnflux_direct_colwf: " << '\n'
+                  << ts_dnflux_direct_colwf() << '\n'
+                  << "    ts_dnmeanst_direct_colwf: " << '\n'
+                  << ts_dnmeanst_direct_colwf() << '\n'
+                  << "       ts_flux_diffuse_colwf: " << '\n'
+                  << ts_flux_diffuse_colwf() << '\n'
+                  << "           ts_lc_layer_mssts: " << '\n'
+                  << ts_lc_layer_mssts() << '\n'
+                  << "              ts_lc_lostrans: " << '\n'
+                  << ts_lc_lostrans() << '\n'
+                  << "            ts_lc_surf_mssts: " << '\n'
+                  << ts_lc_surf_mssts() << '\n'
+                  << "     ts_meanst_diffuse_colwf: " << '\n'
+                  << ts_meanst_diffuse_colwf() << '\n'
+                  << "   ts_planetary_sbterm_colwf: " << '\n'
+                  << ts_planetary_sbterm_colwf() << '\n'
+                  << "ts_planetary_transterm_colwf: " << '\n'
+                  << ts_planetary_transterm_colwf() << '\n'
+                  << "          ts_transbeam_colwf: " << '\n'
+                  << ts_transbeam_colwf() << '\n'
+                  << "      ts_trnmed_fluxes_colwf: " << '\n'
+                  << ts_trnmed_fluxes_colwf() << '\n'
+                  << "        ts_trnmed_user_colwf: " << '\n'
+                  << ts_trnmed_user_colwf() << '\n';
   }
 
   void check_byte_sizes()
   {
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_albmed_fluxes_colwf_",
-        sizeof(*transfer_struct_c.ts_albmed_fluxes_colwf_),
-        transfer_struct_c.ts_albmed_fluxes_colwf__f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_albmed_fluxes_colwf_",
+                          sizeof(*transfer_struct_c.ts_albmed_fluxes_colwf_),
+                          transfer_struct_c.ts_albmed_fluxes_colwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_albmed_user_colwf_",
                           sizeof(*transfer_struct_c.ts_albmed_user_colwf_),
-                          transfer_struct_c.ts_albmed_user_colwf__f_byte_size);
+                          transfer_struct_c.ts_albmed_user_colwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_columnwf_",
                           sizeof(*transfer_struct_c.ts_columnwf_),
-                          transfer_struct_c.ts_columnwf__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_dnflux_direct_colwf_",
-        sizeof(*transfer_struct_c.ts_dnflux_direct_colwf_),
-        transfer_struct_c.ts_dnflux_direct_colwf__f_byte_size);
+                          transfer_struct_c.ts_columnwf_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_dnflux_direct_colwf_",
+                          sizeof(*transfer_struct_c.ts_dnflux_direct_colwf_),
+                          transfer_struct_c.ts_dnflux_direct_colwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_dnmeanst_direct_colwf_",
         sizeof(*transfer_struct_c.ts_dnmeanst_direct_colwf_),
-        transfer_struct_c.ts_dnmeanst_direct_colwf__f_byte_size);
+        transfer_struct_c.ts_dnmeanst_direct_colwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_flux_diffuse_colwf_",
                           sizeof(*transfer_struct_c.ts_flux_diffuse_colwf_),
-                          transfer_struct_c.ts_flux_diffuse_colwf__f_byte_size);
+                          transfer_struct_c.ts_flux_diffuse_colwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_lc_layer_mssts_",
                           sizeof(*transfer_struct_c.ts_lc_layer_mssts_),
-                          transfer_struct_c.ts_lc_layer_mssts__f_byte_size);
+                          transfer_struct_c.ts_lc_layer_mssts_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_lc_lostrans_",
                           sizeof(*transfer_struct_c.ts_lc_lostrans_),
-                          transfer_struct_c.ts_lc_lostrans__f_byte_size);
+                          transfer_struct_c.ts_lc_lostrans_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_lc_surf_mssts_",
                           sizeof(*transfer_struct_c.ts_lc_surf_mssts_),
-                          transfer_struct_c.ts_lc_surf_mssts__f_byte_size);
+                          transfer_struct_c.ts_lc_surf_mssts_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_meanst_diffuse_colwf_",
         sizeof(*transfer_struct_c.ts_meanst_diffuse_colwf_),
-        transfer_struct_c.ts_meanst_diffuse_colwf__f_byte_size);
+        transfer_struct_c.ts_meanst_diffuse_colwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_planetary_sbterm_colwf_",
         sizeof(*transfer_struct_c.ts_planetary_sbterm_colwf_),
-        transfer_struct_c.ts_planetary_sbterm_colwf__f_byte_size);
+        transfer_struct_c.ts_planetary_sbterm_colwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_planetary_transterm_colwf_",
         sizeof(*transfer_struct_c.ts_planetary_transterm_colwf_),
-        transfer_struct_c.ts_planetary_transterm_colwf__f_byte_size);
+        transfer_struct_c.ts_planetary_transterm_colwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_transbeam_colwf_",
                           sizeof(*transfer_struct_c.ts_transbeam_colwf_),
-                          transfer_struct_c.ts_transbeam_colwf__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_trnmed_fluxes_colwf_",
-        sizeof(*transfer_struct_c.ts_trnmed_fluxes_colwf_),
-        transfer_struct_c.ts_trnmed_fluxes_colwf__f_byte_size);
+                          transfer_struct_c.ts_transbeam_colwf_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_trnmed_fluxes_colwf_",
+                          sizeof(*transfer_struct_c.ts_trnmed_fluxes_colwf_),
+                          transfer_struct_c.ts_trnmed_fluxes_colwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_trnmed_user_colwf_",
                           sizeof(*transfer_struct_c.ts_trnmed_user_colwf_),
-                          transfer_struct_c.ts_trnmed_user_colwf__f_byte_size);
+                          transfer_struct_c.ts_trnmed_user_colwf_f_byte_size);
   }
 
 private:
@@ -4902,107 +4916,107 @@ private:
   {
     ts_albmed_fluxes_colwf_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_albmed_fluxes_colwf_,
-        blitz::shape(transfer_struct_c.ts_albmed_fluxes_colwf__f_shapes[0],
-                     transfer_struct_c.ts_albmed_fluxes_colwf__f_shapes[1],
-                     transfer_struct_c.ts_albmed_fluxes_colwf__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_albmed_fluxes_colwf_f_shapes[0],
+                     transfer_struct_c.ts_albmed_fluxes_colwf_f_shapes[1],
+                     transfer_struct_c.ts_albmed_fluxes_colwf_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_albmed_user_colwf_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_albmed_user_colwf_,
-        blitz::shape(transfer_struct_c.ts_albmed_user_colwf__f_shapes[0],
-                     transfer_struct_c.ts_albmed_user_colwf__f_shapes[1],
-                     transfer_struct_c.ts_albmed_user_colwf__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_albmed_user_colwf_f_shapes[0],
+                     transfer_struct_c.ts_albmed_user_colwf_f_shapes[1],
+                     transfer_struct_c.ts_albmed_user_colwf_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_columnwf_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_columnwf_,
-        blitz::shape(transfer_struct_c.ts_columnwf__f_shapes[0],
-                     transfer_struct_c.ts_columnwf__f_shapes[1],
-                     transfer_struct_c.ts_columnwf__f_shapes[2],
-                     transfer_struct_c.ts_columnwf__f_shapes[3],
-                     transfer_struct_c.ts_columnwf__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_columnwf_f_shapes[0],
+                     transfer_struct_c.ts_columnwf_f_shapes[1],
+                     transfer_struct_c.ts_columnwf_f_shapes[2],
+                     transfer_struct_c.ts_columnwf_f_shapes[3],
+                     transfer_struct_c.ts_columnwf_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_dnflux_direct_colwf_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_dnflux_direct_colwf_,
-        blitz::shape(transfer_struct_c.ts_dnflux_direct_colwf__f_shapes[0],
-                     transfer_struct_c.ts_dnflux_direct_colwf__f_shapes[1],
-                     transfer_struct_c.ts_dnflux_direct_colwf__f_shapes[2],
-                     transfer_struct_c.ts_dnflux_direct_colwf__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_dnflux_direct_colwf_f_shapes[0],
+                     transfer_struct_c.ts_dnflux_direct_colwf_f_shapes[1],
+                     transfer_struct_c.ts_dnflux_direct_colwf_f_shapes[2],
+                     transfer_struct_c.ts_dnflux_direct_colwf_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_dnmeanst_direct_colwf_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_dnmeanst_direct_colwf_,
-        blitz::shape(transfer_struct_c.ts_dnmeanst_direct_colwf__f_shapes[0],
-                     transfer_struct_c.ts_dnmeanst_direct_colwf__f_shapes[1],
-                     transfer_struct_c.ts_dnmeanst_direct_colwf__f_shapes[2],
-                     transfer_struct_c.ts_dnmeanst_direct_colwf__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_dnmeanst_direct_colwf_f_shapes[0],
+                     transfer_struct_c.ts_dnmeanst_direct_colwf_f_shapes[1],
+                     transfer_struct_c.ts_dnmeanst_direct_colwf_f_shapes[2],
+                     transfer_struct_c.ts_dnmeanst_direct_colwf_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_flux_diffuse_colwf_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_flux_diffuse_colwf_,
-        blitz::shape(transfer_struct_c.ts_flux_diffuse_colwf__f_shapes[0],
-                     transfer_struct_c.ts_flux_diffuse_colwf__f_shapes[1],
-                     transfer_struct_c.ts_flux_diffuse_colwf__f_shapes[2],
-                     transfer_struct_c.ts_flux_diffuse_colwf__f_shapes[3],
-                     transfer_struct_c.ts_flux_diffuse_colwf__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_flux_diffuse_colwf_f_shapes[0],
+                     transfer_struct_c.ts_flux_diffuse_colwf_f_shapes[1],
+                     transfer_struct_c.ts_flux_diffuse_colwf_f_shapes[2],
+                     transfer_struct_c.ts_flux_diffuse_colwf_f_shapes[3],
+                     transfer_struct_c.ts_flux_diffuse_colwf_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_lc_layer_mssts_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_lc_layer_mssts_,
-        blitz::shape(transfer_struct_c.ts_lc_layer_mssts__f_shapes[0],
-                     transfer_struct_c.ts_lc_layer_mssts__f_shapes[1],
-                     transfer_struct_c.ts_lc_layer_mssts__f_shapes[2],
-                     transfer_struct_c.ts_lc_layer_mssts__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_lc_layer_mssts_f_shapes[0],
+                     transfer_struct_c.ts_lc_layer_mssts_f_shapes[1],
+                     transfer_struct_c.ts_lc_layer_mssts_f_shapes[2],
+                     transfer_struct_c.ts_lc_layer_mssts_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_lc_lostrans_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_lc_lostrans_,
-        blitz::shape(transfer_struct_c.ts_lc_lostrans__f_shapes[0],
-                     transfer_struct_c.ts_lc_lostrans__f_shapes[1],
-                     transfer_struct_c.ts_lc_lostrans__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_lc_lostrans_f_shapes[0],
+                     transfer_struct_c.ts_lc_lostrans_f_shapes[1],
+                     transfer_struct_c.ts_lc_lostrans_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_lc_surf_mssts_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_lc_surf_mssts_,
-        blitz::shape(transfer_struct_c.ts_lc_surf_mssts__f_shapes[0],
-                     transfer_struct_c.ts_lc_surf_mssts__f_shapes[1],
-                     transfer_struct_c.ts_lc_surf_mssts__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_lc_surf_mssts_f_shapes[0],
+                     transfer_struct_c.ts_lc_surf_mssts_f_shapes[1],
+                     transfer_struct_c.ts_lc_surf_mssts_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_meanst_diffuse_colwf_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_meanst_diffuse_colwf_,
-        blitz::shape(transfer_struct_c.ts_meanst_diffuse_colwf__f_shapes[0],
-                     transfer_struct_c.ts_meanst_diffuse_colwf__f_shapes[1],
-                     transfer_struct_c.ts_meanst_diffuse_colwf__f_shapes[2],
-                     transfer_struct_c.ts_meanst_diffuse_colwf__f_shapes[3],
-                     transfer_struct_c.ts_meanst_diffuse_colwf__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_meanst_diffuse_colwf_f_shapes[0],
+                     transfer_struct_c.ts_meanst_diffuse_colwf_f_shapes[1],
+                     transfer_struct_c.ts_meanst_diffuse_colwf_f_shapes[2],
+                     transfer_struct_c.ts_meanst_diffuse_colwf_f_shapes[3],
+                     transfer_struct_c.ts_meanst_diffuse_colwf_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_planetary_sbterm_colwf_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_planetary_sbterm_colwf_,
-        blitz::shape(transfer_struct_c.ts_planetary_sbterm_colwf__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_planetary_sbterm_colwf_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_planetary_transterm_colwf_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_planetary_transterm_colwf_,
         blitz::shape(
-            transfer_struct_c.ts_planetary_transterm_colwf__f_shapes[0],
-            transfer_struct_c.ts_planetary_transterm_colwf__f_shapes[1],
-            transfer_struct_c.ts_planetary_transterm_colwf__f_shapes[2]),
+            transfer_struct_c.ts_planetary_transterm_colwf_f_shapes[0],
+            transfer_struct_c.ts_planetary_transterm_colwf_f_shapes[1],
+            transfer_struct_c.ts_planetary_transterm_colwf_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_transbeam_colwf_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_transbeam_colwf_,
-        blitz::shape(transfer_struct_c.ts_transbeam_colwf__f_shapes[0],
-                     transfer_struct_c.ts_transbeam_colwf__f_shapes[1],
-                     transfer_struct_c.ts_transbeam_colwf__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_transbeam_colwf_f_shapes[0],
+                     transfer_struct_c.ts_transbeam_colwf_f_shapes[1],
+                     transfer_struct_c.ts_transbeam_colwf_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_trnmed_fluxes_colwf_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_trnmed_fluxes_colwf_,
-        blitz::shape(transfer_struct_c.ts_trnmed_fluxes_colwf__f_shapes[0],
-                     transfer_struct_c.ts_trnmed_fluxes_colwf__f_shapes[1],
-                     transfer_struct_c.ts_trnmed_fluxes_colwf__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_trnmed_fluxes_colwf_f_shapes[0],
+                     transfer_struct_c.ts_trnmed_fluxes_colwf_f_shapes[1],
+                     transfer_struct_c.ts_trnmed_fluxes_colwf_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_trnmed_user_colwf_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_trnmed_user_colwf_,
-        blitz::shape(transfer_struct_c.ts_trnmed_user_colwf__f_shapes[0],
-                     transfer_struct_c.ts_trnmed_user_colwf__f_shapes[1],
-                     transfer_struct_c.ts_trnmed_user_colwf__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_trnmed_user_colwf_f_shapes[0],
+                     transfer_struct_c.ts_trnmed_user_colwf_f_shapes[1],
+                     transfer_struct_c.ts_trnmed_user_colwf_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_lincol transfer_struct_c;
+  struct vlidort_lincol transfer_struct_c{};
 
   blitz::Array<double, 3> ts_albmed_fluxes_colwf_;
   blitz::Array<double, 3> ts_albmed_user_colwf_;
@@ -5034,64 +5048,64 @@ void vlidort_linprof_c_destroy(void** fortran_type_c);
 
 struct vlidort_linprof {
   double* ts_albmed_fluxes_profwf_;
-  int ts_albmed_fluxes_profwf__f_shapes[4];
-  int ts_albmed_fluxes_profwf__f_byte_size;
+  int ts_albmed_fluxes_profwf_f_shapes[4];
+  int ts_albmed_fluxes_profwf_f_byte_size;
 
   double* ts_albmed_user_profwf_;
-  int ts_albmed_user_profwf__f_shapes[4];
-  int ts_albmed_user_profwf__f_byte_size;
+  int ts_albmed_user_profwf_f_shapes[4];
+  int ts_albmed_user_profwf_f_byte_size;
 
   double* ts_dnflux_direct_profwf_;
-  int ts_dnflux_direct_profwf__f_shapes[5];
-  int ts_dnflux_direct_profwf__f_byte_size;
+  int ts_dnflux_direct_profwf_f_shapes[5];
+  int ts_dnflux_direct_profwf_f_byte_size;
 
   double* ts_dnmeanst_direct_profwf_;
-  int ts_dnmeanst_direct_profwf__f_shapes[5];
-  int ts_dnmeanst_direct_profwf__f_byte_size;
+  int ts_dnmeanst_direct_profwf_f_shapes[5];
+  int ts_dnmeanst_direct_profwf_f_byte_size;
 
   double* ts_flux_diffuse_profwf_;
-  int ts_flux_diffuse_profwf__f_shapes[6];
-  int ts_flux_diffuse_profwf__f_byte_size;
+  int ts_flux_diffuse_profwf_f_shapes[6];
+  int ts_flux_diffuse_profwf_f_byte_size;
 
   double* ts_lp_layer_mssts_;
-  int ts_lp_layer_mssts__f_shapes[5];
-  int ts_lp_layer_mssts__f_byte_size;
+  int ts_lp_layer_mssts_f_shapes[5];
+  int ts_lp_layer_mssts_f_byte_size;
 
   double* ts_lp_lostrans_;
-  int ts_lp_lostrans__f_shapes[3];
-  int ts_lp_lostrans__f_byte_size;
+  int ts_lp_lostrans_f_shapes[3];
+  int ts_lp_lostrans_f_byte_size;
 
   double* ts_lp_surf_mssts_;
-  int ts_lp_surf_mssts__f_shapes[4];
-  int ts_lp_surf_mssts__f_byte_size;
+  int ts_lp_surf_mssts_f_shapes[4];
+  int ts_lp_surf_mssts_f_byte_size;
 
   double* ts_meanst_diffuse_profwf_;
-  int ts_meanst_diffuse_profwf__f_shapes[6];
-  int ts_meanst_diffuse_profwf__f_byte_size;
+  int ts_meanst_diffuse_profwf_f_shapes[6];
+  int ts_meanst_diffuse_profwf_f_byte_size;
 
   double* ts_planetary_sbterm_profwf_;
-  int ts_planetary_sbterm_profwf__f_shapes[2];
-  int ts_planetary_sbterm_profwf__f_byte_size;
+  int ts_planetary_sbterm_profwf_f_shapes[2];
+  int ts_planetary_sbterm_profwf_f_byte_size;
 
   double* ts_planetary_transterm_profwf_;
-  int ts_planetary_transterm_profwf__f_shapes[4];
-  int ts_planetary_transterm_profwf__f_byte_size;
+  int ts_planetary_transterm_profwf_f_shapes[4];
+  int ts_planetary_transterm_profwf_f_byte_size;
 
   double* ts_profilewf_;
-  int ts_profilewf__f_shapes[6];
-  int ts_profilewf__f_byte_size;
+  int ts_profilewf_f_shapes[6];
+  int ts_profilewf_f_byte_size;
 
   double* ts_transbeam_profwf_;
-  int ts_transbeam_profwf__f_shapes[4];
-  int ts_transbeam_profwf__f_byte_size;
+  int ts_transbeam_profwf_f_shapes[4];
+  int ts_transbeam_profwf_f_byte_size;
 
   double* ts_trnmed_fluxes_profwf_;
-  int ts_trnmed_fluxes_profwf__f_shapes[4];
-  int ts_trnmed_fluxes_profwf__f_byte_size;
+  int ts_trnmed_fluxes_profwf_f_shapes[4];
+  int ts_trnmed_fluxes_profwf_f_byte_size;
 
   double* ts_trnmed_user_profwf_;
-  int ts_trnmed_user_profwf__f_shapes[4];
-  int ts_trnmed_user_profwf__f_byte_size;
+  int ts_trnmed_user_profwf_f_shapes[4];
+  int ts_trnmed_user_profwf_f_byte_size;
 };
 
 // Links to type: "vlidort_linprof" from module: "vlidort_linoutputs_def_m" in file: "vlidort_lin_outputs_def.f90"
@@ -5106,7 +5120,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linprof(void* allocated_f_type_c)
+  explicit VLidort_Linprof(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     vlidort_linprof_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -5114,8 +5128,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linprof(const VLidort_Linprof&) = delete;
+  VLidort_Linprof& operator=(const VLidort_Linprof&) = delete;
+
   // Deallocate
-  ~VLidort_Linprof()
+  ~VLidort_Linprof() override
   {
     if(owns_pointer)
       vlidort_linprof_c_destroy(&fortran_type_c);
@@ -5281,37 +5298,37 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linprof:" << std::endl
-                  << "      ts_albmed_fluxes_profwf: " << std::endl
-                  << ts_albmed_fluxes_profwf() << std::endl
-                  << "        ts_albmed_user_profwf: " << std::endl
-                  << ts_albmed_user_profwf() << std::endl
-                  << "      ts_dnflux_direct_profwf: " << std::endl
-                  << ts_dnflux_direct_profwf() << std::endl
-                  << "    ts_dnmeanst_direct_profwf: " << std::endl
-                  << ts_dnmeanst_direct_profwf() << std::endl
-                  << "       ts_flux_diffuse_profwf: " << std::endl
-                  << ts_flux_diffuse_profwf() << std::endl
-                  << "            ts_lp_layer_mssts: " << std::endl
-                  << ts_lp_layer_mssts() << std::endl
-                  << "               ts_lp_lostrans: " << std::endl
-                  << ts_lp_lostrans() << std::endl
-                  << "             ts_lp_surf_mssts: " << std::endl
-                  << ts_lp_surf_mssts() << std::endl
-                  << "     ts_meanst_diffuse_profwf: " << std::endl
-                  << ts_meanst_diffuse_profwf() << std::endl
-                  << "   ts_planetary_sbterm_profwf: " << std::endl
-                  << ts_planetary_sbterm_profwf() << std::endl
-                  << "ts_planetary_transterm_profwf: " << std::endl
-                  << ts_planetary_transterm_profwf() << std::endl
-                  << "                 ts_profilewf: " << std::endl
-                  << ts_profilewf() << std::endl
-                  << "          ts_transbeam_profwf: " << std::endl
-                  << ts_transbeam_profwf() << std::endl
-                  << "      ts_trnmed_fluxes_profwf: " << std::endl
-                  << ts_trnmed_fluxes_profwf() << std::endl
-                  << "        ts_trnmed_user_profwf: " << std::endl
-                  << ts_trnmed_user_profwf() << std::endl;
+    output_stream << "VLidort_Linprof:" << '\n'
+                  << "      ts_albmed_fluxes_profwf: " << '\n'
+                  << ts_albmed_fluxes_profwf() << '\n'
+                  << "        ts_albmed_user_profwf: " << '\n'
+                  << ts_albmed_user_profwf() << '\n'
+                  << "      ts_dnflux_direct_profwf: " << '\n'
+                  << ts_dnflux_direct_profwf() << '\n'
+                  << "    ts_dnmeanst_direct_profwf: " << '\n'
+                  << ts_dnmeanst_direct_profwf() << '\n'
+                  << "       ts_flux_diffuse_profwf: " << '\n'
+                  << ts_flux_diffuse_profwf() << '\n'
+                  << "            ts_lp_layer_mssts: " << '\n'
+                  << ts_lp_layer_mssts() << '\n'
+                  << "               ts_lp_lostrans: " << '\n'
+                  << ts_lp_lostrans() << '\n'
+                  << "             ts_lp_surf_mssts: " << '\n'
+                  << ts_lp_surf_mssts() << '\n'
+                  << "     ts_meanst_diffuse_profwf: " << '\n'
+                  << ts_meanst_diffuse_profwf() << '\n'
+                  << "   ts_planetary_sbterm_profwf: " << '\n'
+                  << ts_planetary_sbterm_profwf() << '\n'
+                  << "ts_planetary_transterm_profwf: " << '\n'
+                  << ts_planetary_transterm_profwf() << '\n'
+                  << "                 ts_profilewf: " << '\n'
+                  << ts_profilewf() << '\n'
+                  << "          ts_transbeam_profwf: " << '\n'
+                  << ts_transbeam_profwf() << '\n'
+                  << "      ts_trnmed_fluxes_profwf: " << '\n'
+                  << ts_trnmed_fluxes_profwf() << '\n'
+                  << "        ts_trnmed_user_profwf: " << '\n'
+                  << ts_trnmed_user_profwf() << '\n';
   }
 
   void check_byte_sizes()
@@ -5319,56 +5336,55 @@ public:
     BYTE_SIZE_ERROR_CHECK(
         "ts_albmed_fluxes_profwf_",
         sizeof(*transfer_struct_c.ts_albmed_fluxes_profwf_),
-        transfer_struct_c.ts_albmed_fluxes_profwf__f_byte_size);
+        transfer_struct_c.ts_albmed_fluxes_profwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_albmed_user_profwf_",
                           sizeof(*transfer_struct_c.ts_albmed_user_profwf_),
-                          transfer_struct_c.ts_albmed_user_profwf__f_byte_size);
+                          transfer_struct_c.ts_albmed_user_profwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_dnflux_direct_profwf_",
         sizeof(*transfer_struct_c.ts_dnflux_direct_profwf_),
-        transfer_struct_c.ts_dnflux_direct_profwf__f_byte_size);
+        transfer_struct_c.ts_dnflux_direct_profwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_dnmeanst_direct_profwf_",
         sizeof(*transfer_struct_c.ts_dnmeanst_direct_profwf_),
-        transfer_struct_c.ts_dnmeanst_direct_profwf__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_flux_diffuse_profwf_",
-        sizeof(*transfer_struct_c.ts_flux_diffuse_profwf_),
-        transfer_struct_c.ts_flux_diffuse_profwf__f_byte_size);
+        transfer_struct_c.ts_dnmeanst_direct_profwf_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_flux_diffuse_profwf_",
+                          sizeof(*transfer_struct_c.ts_flux_diffuse_profwf_),
+                          transfer_struct_c.ts_flux_diffuse_profwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_lp_layer_mssts_",
                           sizeof(*transfer_struct_c.ts_lp_layer_mssts_),
-                          transfer_struct_c.ts_lp_layer_mssts__f_byte_size);
+                          transfer_struct_c.ts_lp_layer_mssts_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_lp_lostrans_",
                           sizeof(*transfer_struct_c.ts_lp_lostrans_),
-                          transfer_struct_c.ts_lp_lostrans__f_byte_size);
+                          transfer_struct_c.ts_lp_lostrans_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_lp_surf_mssts_",
                           sizeof(*transfer_struct_c.ts_lp_surf_mssts_),
-                          transfer_struct_c.ts_lp_surf_mssts__f_byte_size);
+                          transfer_struct_c.ts_lp_surf_mssts_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_meanst_diffuse_profwf_",
         sizeof(*transfer_struct_c.ts_meanst_diffuse_profwf_),
-        transfer_struct_c.ts_meanst_diffuse_profwf__f_byte_size);
+        transfer_struct_c.ts_meanst_diffuse_profwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_planetary_sbterm_profwf_",
         sizeof(*transfer_struct_c.ts_planetary_sbterm_profwf_),
-        transfer_struct_c.ts_planetary_sbterm_profwf__f_byte_size);
+        transfer_struct_c.ts_planetary_sbterm_profwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_planetary_transterm_profwf_",
         sizeof(*transfer_struct_c.ts_planetary_transterm_profwf_),
-        transfer_struct_c.ts_planetary_transterm_profwf__f_byte_size);
+        transfer_struct_c.ts_planetary_transterm_profwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_profilewf_",
                           sizeof(*transfer_struct_c.ts_profilewf_),
-                          transfer_struct_c.ts_profilewf__f_byte_size);
+                          transfer_struct_c.ts_profilewf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_transbeam_profwf_",
                           sizeof(*transfer_struct_c.ts_transbeam_profwf_),
-                          transfer_struct_c.ts_transbeam_profwf__f_byte_size);
+                          transfer_struct_c.ts_transbeam_profwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_trnmed_fluxes_profwf_",
         sizeof(*transfer_struct_c.ts_trnmed_fluxes_profwf_),
-        transfer_struct_c.ts_trnmed_fluxes_profwf__f_byte_size);
+        transfer_struct_c.ts_trnmed_fluxes_profwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_trnmed_user_profwf_",
                           sizeof(*transfer_struct_c.ts_trnmed_user_profwf_),
-                          transfer_struct_c.ts_trnmed_user_profwf__f_byte_size);
+                          transfer_struct_c.ts_trnmed_user_profwf_f_byte_size);
   }
 
 private:
@@ -5376,121 +5392,121 @@ private:
   {
     ts_albmed_fluxes_profwf_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_albmed_fluxes_profwf_,
-        blitz::shape(transfer_struct_c.ts_albmed_fluxes_profwf__f_shapes[0],
-                     transfer_struct_c.ts_albmed_fluxes_profwf__f_shapes[1],
-                     transfer_struct_c.ts_albmed_fluxes_profwf__f_shapes[2],
-                     transfer_struct_c.ts_albmed_fluxes_profwf__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_albmed_fluxes_profwf_f_shapes[0],
+                     transfer_struct_c.ts_albmed_fluxes_profwf_f_shapes[1],
+                     transfer_struct_c.ts_albmed_fluxes_profwf_f_shapes[2],
+                     transfer_struct_c.ts_albmed_fluxes_profwf_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_albmed_user_profwf_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_albmed_user_profwf_,
-        blitz::shape(transfer_struct_c.ts_albmed_user_profwf__f_shapes[0],
-                     transfer_struct_c.ts_albmed_user_profwf__f_shapes[1],
-                     transfer_struct_c.ts_albmed_user_profwf__f_shapes[2],
-                     transfer_struct_c.ts_albmed_user_profwf__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_albmed_user_profwf_f_shapes[0],
+                     transfer_struct_c.ts_albmed_user_profwf_f_shapes[1],
+                     transfer_struct_c.ts_albmed_user_profwf_f_shapes[2],
+                     transfer_struct_c.ts_albmed_user_profwf_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_dnflux_direct_profwf_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_dnflux_direct_profwf_,
-        blitz::shape(transfer_struct_c.ts_dnflux_direct_profwf__f_shapes[0],
-                     transfer_struct_c.ts_dnflux_direct_profwf__f_shapes[1],
-                     transfer_struct_c.ts_dnflux_direct_profwf__f_shapes[2],
-                     transfer_struct_c.ts_dnflux_direct_profwf__f_shapes[3],
-                     transfer_struct_c.ts_dnflux_direct_profwf__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_dnflux_direct_profwf_f_shapes[0],
+                     transfer_struct_c.ts_dnflux_direct_profwf_f_shapes[1],
+                     transfer_struct_c.ts_dnflux_direct_profwf_f_shapes[2],
+                     transfer_struct_c.ts_dnflux_direct_profwf_f_shapes[3],
+                     transfer_struct_c.ts_dnflux_direct_profwf_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_dnmeanst_direct_profwf_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_dnmeanst_direct_profwf_,
-        blitz::shape(transfer_struct_c.ts_dnmeanst_direct_profwf__f_shapes[0],
-                     transfer_struct_c.ts_dnmeanst_direct_profwf__f_shapes[1],
-                     transfer_struct_c.ts_dnmeanst_direct_profwf__f_shapes[2],
-                     transfer_struct_c.ts_dnmeanst_direct_profwf__f_shapes[3],
-                     transfer_struct_c.ts_dnmeanst_direct_profwf__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_dnmeanst_direct_profwf_f_shapes[0],
+                     transfer_struct_c.ts_dnmeanst_direct_profwf_f_shapes[1],
+                     transfer_struct_c.ts_dnmeanst_direct_profwf_f_shapes[2],
+                     transfer_struct_c.ts_dnmeanst_direct_profwf_f_shapes[3],
+                     transfer_struct_c.ts_dnmeanst_direct_profwf_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_flux_diffuse_profwf_.reference(blitz::Array<double, 6>(
         transfer_struct_c.ts_flux_diffuse_profwf_,
-        blitz::shape(transfer_struct_c.ts_flux_diffuse_profwf__f_shapes[0],
-                     transfer_struct_c.ts_flux_diffuse_profwf__f_shapes[1],
-                     transfer_struct_c.ts_flux_diffuse_profwf__f_shapes[2],
-                     transfer_struct_c.ts_flux_diffuse_profwf__f_shapes[3],
-                     transfer_struct_c.ts_flux_diffuse_profwf__f_shapes[4],
-                     transfer_struct_c.ts_flux_diffuse_profwf__f_shapes[5]),
+        blitz::shape(transfer_struct_c.ts_flux_diffuse_profwf_f_shapes[0],
+                     transfer_struct_c.ts_flux_diffuse_profwf_f_shapes[1],
+                     transfer_struct_c.ts_flux_diffuse_profwf_f_shapes[2],
+                     transfer_struct_c.ts_flux_diffuse_profwf_f_shapes[3],
+                     transfer_struct_c.ts_flux_diffuse_profwf_f_shapes[4],
+                     transfer_struct_c.ts_flux_diffuse_profwf_f_shapes[5]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<6>()));
     ts_lp_layer_mssts_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_lp_layer_mssts_,
-        blitz::shape(transfer_struct_c.ts_lp_layer_mssts__f_shapes[0],
-                     transfer_struct_c.ts_lp_layer_mssts__f_shapes[1],
-                     transfer_struct_c.ts_lp_layer_mssts__f_shapes[2],
-                     transfer_struct_c.ts_lp_layer_mssts__f_shapes[3],
-                     transfer_struct_c.ts_lp_layer_mssts__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_lp_layer_mssts_f_shapes[0],
+                     transfer_struct_c.ts_lp_layer_mssts_f_shapes[1],
+                     transfer_struct_c.ts_lp_layer_mssts_f_shapes[2],
+                     transfer_struct_c.ts_lp_layer_mssts_f_shapes[3],
+                     transfer_struct_c.ts_lp_layer_mssts_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_lp_lostrans_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_lp_lostrans_,
-        blitz::shape(transfer_struct_c.ts_lp_lostrans__f_shapes[0],
-                     transfer_struct_c.ts_lp_lostrans__f_shapes[1],
-                     transfer_struct_c.ts_lp_lostrans__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_lp_lostrans_f_shapes[0],
+                     transfer_struct_c.ts_lp_lostrans_f_shapes[1],
+                     transfer_struct_c.ts_lp_lostrans_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_lp_surf_mssts_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_lp_surf_mssts_,
-        blitz::shape(transfer_struct_c.ts_lp_surf_mssts__f_shapes[0],
-                     transfer_struct_c.ts_lp_surf_mssts__f_shapes[1],
-                     transfer_struct_c.ts_lp_surf_mssts__f_shapes[2],
-                     transfer_struct_c.ts_lp_surf_mssts__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_lp_surf_mssts_f_shapes[0],
+                     transfer_struct_c.ts_lp_surf_mssts_f_shapes[1],
+                     transfer_struct_c.ts_lp_surf_mssts_f_shapes[2],
+                     transfer_struct_c.ts_lp_surf_mssts_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_meanst_diffuse_profwf_.reference(blitz::Array<double, 6>(
         transfer_struct_c.ts_meanst_diffuse_profwf_,
-        blitz::shape(transfer_struct_c.ts_meanst_diffuse_profwf__f_shapes[0],
-                     transfer_struct_c.ts_meanst_diffuse_profwf__f_shapes[1],
-                     transfer_struct_c.ts_meanst_diffuse_profwf__f_shapes[2],
-                     transfer_struct_c.ts_meanst_diffuse_profwf__f_shapes[3],
-                     transfer_struct_c.ts_meanst_diffuse_profwf__f_shapes[4],
-                     transfer_struct_c.ts_meanst_diffuse_profwf__f_shapes[5]),
+        blitz::shape(transfer_struct_c.ts_meanst_diffuse_profwf_f_shapes[0],
+                     transfer_struct_c.ts_meanst_diffuse_profwf_f_shapes[1],
+                     transfer_struct_c.ts_meanst_diffuse_profwf_f_shapes[2],
+                     transfer_struct_c.ts_meanst_diffuse_profwf_f_shapes[3],
+                     transfer_struct_c.ts_meanst_diffuse_profwf_f_shapes[4],
+                     transfer_struct_c.ts_meanst_diffuse_profwf_f_shapes[5]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<6>()));
     ts_planetary_sbterm_profwf_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_planetary_sbterm_profwf_,
-        blitz::shape(transfer_struct_c.ts_planetary_sbterm_profwf__f_shapes[0],
-                     transfer_struct_c.ts_planetary_sbterm_profwf__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_planetary_sbterm_profwf_f_shapes[0],
+                     transfer_struct_c.ts_planetary_sbterm_profwf_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_planetary_transterm_profwf_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_planetary_transterm_profwf_,
         blitz::shape(
-            transfer_struct_c.ts_planetary_transterm_profwf__f_shapes[0],
-            transfer_struct_c.ts_planetary_transterm_profwf__f_shapes[1],
-            transfer_struct_c.ts_planetary_transterm_profwf__f_shapes[2],
-            transfer_struct_c.ts_planetary_transterm_profwf__f_shapes[3]),
+            transfer_struct_c.ts_planetary_transterm_profwf_f_shapes[0],
+            transfer_struct_c.ts_planetary_transterm_profwf_f_shapes[1],
+            transfer_struct_c.ts_planetary_transterm_profwf_f_shapes[2],
+            transfer_struct_c.ts_planetary_transterm_profwf_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_profilewf_.reference(blitz::Array<double, 6>(
         transfer_struct_c.ts_profilewf_,
-        blitz::shape(transfer_struct_c.ts_profilewf__f_shapes[0],
-                     transfer_struct_c.ts_profilewf__f_shapes[1],
-                     transfer_struct_c.ts_profilewf__f_shapes[2],
-                     transfer_struct_c.ts_profilewf__f_shapes[3],
-                     transfer_struct_c.ts_profilewf__f_shapes[4],
-                     transfer_struct_c.ts_profilewf__f_shapes[5]),
+        blitz::shape(transfer_struct_c.ts_profilewf_f_shapes[0],
+                     transfer_struct_c.ts_profilewf_f_shapes[1],
+                     transfer_struct_c.ts_profilewf_f_shapes[2],
+                     transfer_struct_c.ts_profilewf_f_shapes[3],
+                     transfer_struct_c.ts_profilewf_f_shapes[4],
+                     transfer_struct_c.ts_profilewf_f_shapes[5]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<6>()));
     ts_transbeam_profwf_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_transbeam_profwf_,
-        blitz::shape(transfer_struct_c.ts_transbeam_profwf__f_shapes[0],
-                     transfer_struct_c.ts_transbeam_profwf__f_shapes[1],
-                     transfer_struct_c.ts_transbeam_profwf__f_shapes[2],
-                     transfer_struct_c.ts_transbeam_profwf__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_transbeam_profwf_f_shapes[0],
+                     transfer_struct_c.ts_transbeam_profwf_f_shapes[1],
+                     transfer_struct_c.ts_transbeam_profwf_f_shapes[2],
+                     transfer_struct_c.ts_transbeam_profwf_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_trnmed_fluxes_profwf_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_trnmed_fluxes_profwf_,
-        blitz::shape(transfer_struct_c.ts_trnmed_fluxes_profwf__f_shapes[0],
-                     transfer_struct_c.ts_trnmed_fluxes_profwf__f_shapes[1],
-                     transfer_struct_c.ts_trnmed_fluxes_profwf__f_shapes[2],
-                     transfer_struct_c.ts_trnmed_fluxes_profwf__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_trnmed_fluxes_profwf_f_shapes[0],
+                     transfer_struct_c.ts_trnmed_fluxes_profwf_f_shapes[1],
+                     transfer_struct_c.ts_trnmed_fluxes_profwf_f_shapes[2],
+                     transfer_struct_c.ts_trnmed_fluxes_profwf_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_trnmed_user_profwf_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_trnmed_user_profwf_,
-        blitz::shape(transfer_struct_c.ts_trnmed_user_profwf__f_shapes[0],
-                     transfer_struct_c.ts_trnmed_user_profwf__f_shapes[1],
-                     transfer_struct_c.ts_trnmed_user_profwf__f_shapes[2],
-                     transfer_struct_c.ts_trnmed_user_profwf__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_trnmed_user_profwf_f_shapes[0],
+                     transfer_struct_c.ts_trnmed_user_profwf_f_shapes[1],
+                     transfer_struct_c.ts_trnmed_user_profwf_f_shapes[2],
+                     transfer_struct_c.ts_trnmed_user_profwf_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_linprof transfer_struct_c;
+  struct vlidort_linprof transfer_struct_c{};
 
   blitz::Array<double, 4> ts_albmed_fluxes_profwf_;
   blitz::Array<double, 4> ts_albmed_user_profwf_;
@@ -5522,12 +5538,12 @@ void vlidort_linatmos_c_destroy(void** fortran_type_c);
 
 struct vlidort_linatmos {
   double* ts_abbwfs_fluxes_;
-  int ts_abbwfs_fluxes__f_shapes[5];
-  int ts_abbwfs_fluxes__f_byte_size;
+  int ts_abbwfs_fluxes_f_shapes[5];
+  int ts_abbwfs_fluxes_f_byte_size;
 
   double* ts_abbwfs_jacobians_;
-  int ts_abbwfs_jacobians__f_shapes[5];
-  int ts_abbwfs_jacobians__f_byte_size;
+  int ts_abbwfs_jacobians_f_shapes[5];
+  int ts_abbwfs_jacobians_f_byte_size;
 };
 
 // Links to type: "vlidort_linatmos" from module: "vlidort_linoutputs_def_m" in file: "vlidort_lin_outputs_def.f90"
@@ -5542,7 +5558,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linatmos(void* allocated_f_type_c)
+  explicit VLidort_Linatmos(void* allocated_f_type_c)
     : Spurr_Linatmos_Base(allocated_f_type_c)
   {
     vlidort_linatmos_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -5550,8 +5566,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linatmos(const VLidort_Linatmos&) = delete;
+  VLidort_Linatmos& operator=(const VLidort_Linatmos&) = delete;
+
   // Deallocate
-  ~VLidort_Linatmos()
+  ~VLidort_Linatmos() override
   {
     if(owns_pointer)
       vlidort_linatmos_c_destroy(&fortran_type_c);
@@ -5580,21 +5599,21 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linatmos:" << std::endl
-                  << "   ts_abbwfs_fluxes: " << std::endl
-                  << ts_abbwfs_fluxes() << std::endl
-                  << "ts_abbwfs_jacobians: " << std::endl
-                  << ts_abbwfs_jacobians() << std::endl;
+    output_stream << "VLidort_Linatmos:" << '\n'
+                  << "   ts_abbwfs_fluxes: " << '\n'
+                  << ts_abbwfs_fluxes() << '\n'
+                  << "ts_abbwfs_jacobians: " << '\n'
+                  << ts_abbwfs_jacobians() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_abbwfs_fluxes_",
                           sizeof(*transfer_struct_c.ts_abbwfs_fluxes_),
-                          transfer_struct_c.ts_abbwfs_fluxes__f_byte_size);
+                          transfer_struct_c.ts_abbwfs_fluxes_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_abbwfs_jacobians_",
                           sizeof(*transfer_struct_c.ts_abbwfs_jacobians_),
-                          transfer_struct_c.ts_abbwfs_jacobians__f_byte_size);
+                          transfer_struct_c.ts_abbwfs_jacobians_f_byte_size);
   }
 
 private:
@@ -5602,25 +5621,25 @@ private:
   {
     ts_abbwfs_fluxes_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_abbwfs_fluxes_,
-        blitz::shape(transfer_struct_c.ts_abbwfs_fluxes__f_shapes[0],
-                     transfer_struct_c.ts_abbwfs_fluxes__f_shapes[1],
-                     transfer_struct_c.ts_abbwfs_fluxes__f_shapes[2],
-                     transfer_struct_c.ts_abbwfs_fluxes__f_shapes[3],
-                     transfer_struct_c.ts_abbwfs_fluxes__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_abbwfs_fluxes_f_shapes[0],
+                     transfer_struct_c.ts_abbwfs_fluxes_f_shapes[1],
+                     transfer_struct_c.ts_abbwfs_fluxes_f_shapes[2],
+                     transfer_struct_c.ts_abbwfs_fluxes_f_shapes[3],
+                     transfer_struct_c.ts_abbwfs_fluxes_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_abbwfs_jacobians_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_abbwfs_jacobians_,
-        blitz::shape(transfer_struct_c.ts_abbwfs_jacobians__f_shapes[0],
-                     transfer_struct_c.ts_abbwfs_jacobians__f_shapes[1],
-                     transfer_struct_c.ts_abbwfs_jacobians__f_shapes[2],
-                     transfer_struct_c.ts_abbwfs_jacobians__f_shapes[3],
-                     transfer_struct_c.ts_abbwfs_jacobians__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_abbwfs_jacobians_f_shapes[0],
+                     transfer_struct_c.ts_abbwfs_jacobians_f_shapes[1],
+                     transfer_struct_c.ts_abbwfs_jacobians_f_shapes[2],
+                     transfer_struct_c.ts_abbwfs_jacobians_f_shapes[3],
+                     transfer_struct_c.ts_abbwfs_jacobians_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_linatmos transfer_struct_c;
+  struct vlidort_linatmos transfer_struct_c{};
 
   blitz::Array<double, 5> ts_abbwfs_fluxes_;
   blitz::Array<double, 5> ts_abbwfs_jacobians_;
@@ -5639,32 +5658,32 @@ void vlidort_linsurf_c_destroy(void** fortran_type_c);
 
 struct vlidort_linsurf {
   double* ts_flux_diffuse_surfwf_;
-  int ts_flux_diffuse_surfwf__f_shapes[5];
-  int ts_flux_diffuse_surfwf__f_byte_size;
+  int ts_flux_diffuse_surfwf_f_shapes[5];
+  int ts_flux_diffuse_surfwf_f_byte_size;
 
   double* ts_ls_layer_mssts_;
-  int ts_ls_layer_mssts__f_shapes[4];
-  int ts_ls_layer_mssts__f_byte_size;
+  int ts_ls_layer_mssts_f_shapes[4];
+  int ts_ls_layer_mssts_f_byte_size;
 
   double* ts_ls_surf_mssts_;
-  int ts_ls_surf_mssts__f_shapes[3];
-  int ts_ls_surf_mssts__f_byte_size;
+  int ts_ls_surf_mssts_f_shapes[3];
+  int ts_ls_surf_mssts_f_byte_size;
 
   double* ts_meanst_diffuse_surfwf_;
-  int ts_meanst_diffuse_surfwf__f_shapes[5];
-  int ts_meanst_diffuse_surfwf__f_byte_size;
+  int ts_meanst_diffuse_surfwf_f_shapes[5];
+  int ts_meanst_diffuse_surfwf_f_byte_size;
 
   double* ts_sbbwfs_fluxes_;
-  int ts_sbbwfs_fluxes__f_shapes[4];
-  int ts_sbbwfs_fluxes__f_byte_size;
+  int ts_sbbwfs_fluxes_f_shapes[4];
+  int ts_sbbwfs_fluxes_f_byte_size;
 
   double* ts_sbbwfs_jacobians_;
-  int ts_sbbwfs_jacobians__f_shapes[4];
-  int ts_sbbwfs_jacobians__f_byte_size;
+  int ts_sbbwfs_jacobians_f_shapes[4];
+  int ts_sbbwfs_jacobians_f_byte_size;
 
   double* ts_surfacewf_;
-  int ts_surfacewf__f_shapes[5];
-  int ts_surfacewf__f_byte_size;
+  int ts_surfacewf_f_shapes[5];
+  int ts_surfacewf_f_byte_size;
 };
 
 // Links to type: "vlidort_linsurf" from module: "vlidort_linoutputs_def_m" in file: "vlidort_lin_outputs_def.f90"
@@ -5679,7 +5698,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linsurf(void* allocated_f_type_c)
+  explicit VLidort_Linsurf(void* allocated_f_type_c)
     : Spurr_Linsurf_Base(allocated_f_type_c)
   {
     vlidort_linsurf_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -5687,8 +5706,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linsurf(const VLidort_Linsurf&) = delete;
+  VLidort_Linsurf& operator=(const VLidort_Linsurf&) = delete;
+
   // Deallocate
-  ~VLidort_Linsurf()
+  ~VLidort_Linsurf() override
   {
     if(owns_pointer)
       vlidort_linsurf_c_destroy(&fortran_type_c);
@@ -5766,48 +5788,47 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linsurf:" << std::endl
-                  << "  ts_flux_diffuse_surfwf: " << std::endl
-                  << ts_flux_diffuse_surfwf() << std::endl
-                  << "       ts_ls_layer_mssts: " << std::endl
-                  << ts_ls_layer_mssts() << std::endl
-                  << "        ts_ls_surf_mssts: " << std::endl
-                  << ts_ls_surf_mssts() << std::endl
-                  << "ts_meanst_diffuse_surfwf: " << std::endl
-                  << ts_meanst_diffuse_surfwf() << std::endl
-                  << "        ts_sbbwfs_fluxes: " << std::endl
-                  << ts_sbbwfs_fluxes() << std::endl
-                  << "     ts_sbbwfs_jacobians: " << std::endl
-                  << ts_sbbwfs_jacobians() << std::endl
-                  << "            ts_surfacewf: " << std::endl
-                  << ts_surfacewf() << std::endl;
+    output_stream << "VLidort_Linsurf:" << '\n'
+                  << "  ts_flux_diffuse_surfwf: " << '\n'
+                  << ts_flux_diffuse_surfwf() << '\n'
+                  << "       ts_ls_layer_mssts: " << '\n'
+                  << ts_ls_layer_mssts() << '\n'
+                  << "        ts_ls_surf_mssts: " << '\n'
+                  << ts_ls_surf_mssts() << '\n'
+                  << "ts_meanst_diffuse_surfwf: " << '\n'
+                  << ts_meanst_diffuse_surfwf() << '\n'
+                  << "        ts_sbbwfs_fluxes: " << '\n'
+                  << ts_sbbwfs_fluxes() << '\n'
+                  << "     ts_sbbwfs_jacobians: " << '\n'
+                  << ts_sbbwfs_jacobians() << '\n'
+                  << "            ts_surfacewf: " << '\n'
+                  << ts_surfacewf() << '\n';
   }
 
   void check_byte_sizes() override
   {
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_flux_diffuse_surfwf_",
-        sizeof(*transfer_struct_c.ts_flux_diffuse_surfwf_),
-        transfer_struct_c.ts_flux_diffuse_surfwf__f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_flux_diffuse_surfwf_",
+                          sizeof(*transfer_struct_c.ts_flux_diffuse_surfwf_),
+                          transfer_struct_c.ts_flux_diffuse_surfwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_layer_mssts_",
                           sizeof(*transfer_struct_c.ts_ls_layer_mssts_),
-                          transfer_struct_c.ts_ls_layer_mssts__f_byte_size);
+                          transfer_struct_c.ts_ls_layer_mssts_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_surf_mssts_",
                           sizeof(*transfer_struct_c.ts_ls_surf_mssts_),
-                          transfer_struct_c.ts_ls_surf_mssts__f_byte_size);
+                          transfer_struct_c.ts_ls_surf_mssts_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_meanst_diffuse_surfwf_",
         sizeof(*transfer_struct_c.ts_meanst_diffuse_surfwf_),
-        transfer_struct_c.ts_meanst_diffuse_surfwf__f_byte_size);
+        transfer_struct_c.ts_meanst_diffuse_surfwf_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_sbbwfs_fluxes_",
                           sizeof(*transfer_struct_c.ts_sbbwfs_fluxes_),
-                          transfer_struct_c.ts_sbbwfs_fluxes__f_byte_size);
+                          transfer_struct_c.ts_sbbwfs_fluxes_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_sbbwfs_jacobians_",
                           sizeof(*transfer_struct_c.ts_sbbwfs_jacobians_),
-                          transfer_struct_c.ts_sbbwfs_jacobians__f_byte_size);
+                          transfer_struct_c.ts_sbbwfs_jacobians_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_surfacewf_",
                           sizeof(*transfer_struct_c.ts_surfacewf_),
-                          transfer_struct_c.ts_surfacewf__f_byte_size);
+                          transfer_struct_c.ts_surfacewf_f_byte_size);
   }
 
 private:
@@ -5815,60 +5836,60 @@ private:
   {
     ts_flux_diffuse_surfwf_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_flux_diffuse_surfwf_,
-        blitz::shape(transfer_struct_c.ts_flux_diffuse_surfwf__f_shapes[0],
-                     transfer_struct_c.ts_flux_diffuse_surfwf__f_shapes[1],
-                     transfer_struct_c.ts_flux_diffuse_surfwf__f_shapes[2],
-                     transfer_struct_c.ts_flux_diffuse_surfwf__f_shapes[3],
-                     transfer_struct_c.ts_flux_diffuse_surfwf__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_flux_diffuse_surfwf_f_shapes[0],
+                     transfer_struct_c.ts_flux_diffuse_surfwf_f_shapes[1],
+                     transfer_struct_c.ts_flux_diffuse_surfwf_f_shapes[2],
+                     transfer_struct_c.ts_flux_diffuse_surfwf_f_shapes[3],
+                     transfer_struct_c.ts_flux_diffuse_surfwf_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_ls_layer_mssts_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_ls_layer_mssts_,
-        blitz::shape(transfer_struct_c.ts_ls_layer_mssts__f_shapes[0],
-                     transfer_struct_c.ts_ls_layer_mssts__f_shapes[1],
-                     transfer_struct_c.ts_ls_layer_mssts__f_shapes[2],
-                     transfer_struct_c.ts_ls_layer_mssts__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_ls_layer_mssts_f_shapes[0],
+                     transfer_struct_c.ts_ls_layer_mssts_f_shapes[1],
+                     transfer_struct_c.ts_ls_layer_mssts_f_shapes[2],
+                     transfer_struct_c.ts_ls_layer_mssts_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_ls_surf_mssts_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_ls_surf_mssts_,
-        blitz::shape(transfer_struct_c.ts_ls_surf_mssts__f_shapes[0],
-                     transfer_struct_c.ts_ls_surf_mssts__f_shapes[1],
-                     transfer_struct_c.ts_ls_surf_mssts__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_ls_surf_mssts_f_shapes[0],
+                     transfer_struct_c.ts_ls_surf_mssts_f_shapes[1],
+                     transfer_struct_c.ts_ls_surf_mssts_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_meanst_diffuse_surfwf_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_meanst_diffuse_surfwf_,
-        blitz::shape(transfer_struct_c.ts_meanst_diffuse_surfwf__f_shapes[0],
-                     transfer_struct_c.ts_meanst_diffuse_surfwf__f_shapes[1],
-                     transfer_struct_c.ts_meanst_diffuse_surfwf__f_shapes[2],
-                     transfer_struct_c.ts_meanst_diffuse_surfwf__f_shapes[3],
-                     transfer_struct_c.ts_meanst_diffuse_surfwf__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_meanst_diffuse_surfwf_f_shapes[0],
+                     transfer_struct_c.ts_meanst_diffuse_surfwf_f_shapes[1],
+                     transfer_struct_c.ts_meanst_diffuse_surfwf_f_shapes[2],
+                     transfer_struct_c.ts_meanst_diffuse_surfwf_f_shapes[3],
+                     transfer_struct_c.ts_meanst_diffuse_surfwf_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_sbbwfs_fluxes_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_sbbwfs_fluxes_,
-        blitz::shape(transfer_struct_c.ts_sbbwfs_fluxes__f_shapes[0],
-                     transfer_struct_c.ts_sbbwfs_fluxes__f_shapes[1],
-                     transfer_struct_c.ts_sbbwfs_fluxes__f_shapes[2],
-                     transfer_struct_c.ts_sbbwfs_fluxes__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_sbbwfs_fluxes_f_shapes[0],
+                     transfer_struct_c.ts_sbbwfs_fluxes_f_shapes[1],
+                     transfer_struct_c.ts_sbbwfs_fluxes_f_shapes[2],
+                     transfer_struct_c.ts_sbbwfs_fluxes_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_sbbwfs_jacobians_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_sbbwfs_jacobians_,
-        blitz::shape(transfer_struct_c.ts_sbbwfs_jacobians__f_shapes[0],
-                     transfer_struct_c.ts_sbbwfs_jacobians__f_shapes[1],
-                     transfer_struct_c.ts_sbbwfs_jacobians__f_shapes[2],
-                     transfer_struct_c.ts_sbbwfs_jacobians__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_sbbwfs_jacobians_f_shapes[0],
+                     transfer_struct_c.ts_sbbwfs_jacobians_f_shapes[1],
+                     transfer_struct_c.ts_sbbwfs_jacobians_f_shapes[2],
+                     transfer_struct_c.ts_sbbwfs_jacobians_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_surfacewf_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_surfacewf_,
-        blitz::shape(transfer_struct_c.ts_surfacewf__f_shapes[0],
-                     transfer_struct_c.ts_surfacewf__f_shapes[1],
-                     transfer_struct_c.ts_surfacewf__f_shapes[2],
-                     transfer_struct_c.ts_surfacewf__f_shapes[3],
-                     transfer_struct_c.ts_surfacewf__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_surfacewf_f_shapes[0],
+                     transfer_struct_c.ts_surfacewf_f_shapes[1],
+                     transfer_struct_c.ts_surfacewf_f_shapes[2],
+                     transfer_struct_c.ts_surfacewf_f_shapes[3],
+                     transfer_struct_c.ts_surfacewf_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_linsurf transfer_struct_c;
+  struct vlidort_linsurf transfer_struct_c{};
 
   blitz::Array<double, 5> ts_flux_diffuse_surfwf_;
   blitz::Array<double, 4> ts_ls_layer_mssts_;
@@ -5892,16 +5913,16 @@ void vlidort_linoutputs_c_destroy(void** fortran_type_c);
 
 struct vlidort_linoutputs {
   void* atmos_;
-  int atmos__f_byte_size;
+  int atmos_f_byte_size;
 
   void* col_;
-  int col__f_byte_size;
+  int col_f_byte_size;
 
   void* prof_;
-  int prof__f_byte_size;
+  int prof_f_byte_size;
 
   void* surf_;
-  int surf__f_byte_size;
+  int surf_f_byte_size;
 };
 
 // Links to type: "vlidort_linoutputs" from module: "vlidort_linoutputs_def_m" in file: "vlidort_lin_outputs_def.f90"
@@ -5916,7 +5937,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linoutputs(void* allocated_f_type_c)
+  explicit VLidort_Linoutputs(void* allocated_f_type_c)
     : Spurr_Linoutputs_Base(allocated_f_type_c)
   {
     vlidort_linoutputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -5924,8 +5945,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linoutputs(const VLidort_Linoutputs&) = delete;
+  VLidort_Linoutputs& operator=(const VLidort_Linoutputs&) = delete;
+
   // Deallocate
-  ~VLidort_Linoutputs()
+  ~VLidort_Linoutputs() override
   {
     if(owns_pointer)
       vlidort_linoutputs_c_destroy(&fortran_type_c);
@@ -5985,11 +6009,11 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linoutputs:" << std::endl
-                  << "atmos: " << atmos() << std::endl
-                  << "  col: " << col() << std::endl
-                  << " prof: " << prof() << std::endl
-                  << " surf: " << surf() << std::endl;
+    output_stream << "VLidort_Linoutputs:" << '\n'
+                  << "atmos: " << atmos() << '\n'
+                  << "  col: " << col() << '\n'
+                  << " prof: " << prof() << '\n'
+                  << " surf: " << surf() << '\n';
   }
 
   void check_byte_sizes() override {}
@@ -6005,7 +6029,7 @@ private:
     surf_.reset(new VLidort_Linsurf(transfer_struct_c.surf_));
   }
 
-  struct vlidort_linoutputs transfer_struct_c;
+  struct vlidort_linoutputs transfer_struct_c{};
 
   boost::shared_ptr<VLidort_Linatmos> atmos_;
   boost::shared_ptr<VLidort_Lincol> col_;
@@ -6026,32 +6050,32 @@ void vlidort_linsup_brdf_c_destroy(void** fortran_type_c);
 
 struct vlidort_linsup_brdf {
   double* ts_ls_brdf_f_;
-  int ts_ls_brdf_f__f_shapes[5];
-  int ts_ls_brdf_f__f_byte_size;
+  int ts_ls_brdf_f_f_shapes[5];
+  int ts_ls_brdf_f_f_byte_size;
 
   double* ts_ls_brdf_f_0_;
-  int ts_ls_brdf_f_0__f_shapes[5];
-  int ts_ls_brdf_f_0__f_byte_size;
+  int ts_ls_brdf_f_0_f_shapes[5];
+  int ts_ls_brdf_f_0_f_byte_size;
 
   double* ts_ls_emissivity_;
-  int ts_ls_emissivity__f_shapes[3];
-  int ts_ls_emissivity__f_byte_size;
+  int ts_ls_emissivity_f_shapes[3];
+  int ts_ls_emissivity_f_byte_size;
 
   double* ts_ls_exactdb_brdfunc_;
-  int ts_ls_exactdb_brdfunc__f_shapes[5];
-  int ts_ls_exactdb_brdfunc__f_byte_size;
+  int ts_ls_exactdb_brdfunc_f_shapes[5];
+  int ts_ls_exactdb_brdfunc_f_byte_size;
 
   double* ts_ls_user_brdf_f_;
-  int ts_ls_user_brdf_f__f_shapes[5];
-  int ts_ls_user_brdf_f__f_byte_size;
+  int ts_ls_user_brdf_f_f_shapes[5];
+  int ts_ls_user_brdf_f_f_byte_size;
 
   double* ts_ls_user_brdf_f_0_;
-  int ts_ls_user_brdf_f_0__f_shapes[5];
-  int ts_ls_user_brdf_f_0__f_byte_size;
+  int ts_ls_user_brdf_f_0_f_shapes[5];
+  int ts_ls_user_brdf_f_0_f_byte_size;
 
   double* ts_ls_user_emissivity_;
-  int ts_ls_user_emissivity__f_shapes[3];
-  int ts_ls_user_emissivity__f_byte_size;
+  int ts_ls_user_emissivity_f_shapes[3];
+  int ts_ls_user_emissivity_f_byte_size;
 };
 
 // Links to type: "vlidort_linsup_brdf" from module: "vlidort_linsup_brdf_def_m" in file: "vlidort_lin_sup_brdf_def.f90"
@@ -6066,7 +6090,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linsup_Brdf(void* allocated_f_type_c)
+  explicit VLidort_Linsup_Brdf(void* allocated_f_type_c)
     : Spurr_Lin_Sup_Brdf_Base(allocated_f_type_c)
   {
     vlidort_linsup_brdf_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -6074,8 +6098,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linsup_Brdf(const VLidort_Linsup_Brdf&) = delete;
+  VLidort_Linsup_Brdf& operator=(const VLidort_Linsup_Brdf&) = delete;
+
   // Deallocate
-  ~VLidort_Linsup_Brdf()
+  ~VLidort_Linsup_Brdf() override
   {
     if(owns_pointer)
       vlidort_linsup_brdf_c_destroy(&fortran_type_c);
@@ -6153,46 +6180,46 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linsup_Brdf:" << std::endl
-                  << "         ts_ls_brdf_f: " << std::endl
-                  << ts_ls_brdf_f() << std::endl
-                  << "       ts_ls_brdf_f_0: " << std::endl
-                  << ts_ls_brdf_f_0() << std::endl
-                  << "     ts_ls_emissivity: " << std::endl
-                  << ts_ls_emissivity() << std::endl
-                  << "ts_ls_exactdb_brdfunc: " << std::endl
-                  << ts_ls_exactdb_brdfunc() << std::endl
-                  << "    ts_ls_user_brdf_f: " << std::endl
-                  << ts_ls_user_brdf_f() << std::endl
-                  << "  ts_ls_user_brdf_f_0: " << std::endl
-                  << ts_ls_user_brdf_f_0() << std::endl
-                  << "ts_ls_user_emissivity: " << std::endl
-                  << ts_ls_user_emissivity() << std::endl;
+    output_stream << "VLidort_Linsup_Brdf:" << '\n'
+                  << "         ts_ls_brdf_f: " << '\n'
+                  << ts_ls_brdf_f() << '\n'
+                  << "       ts_ls_brdf_f_0: " << '\n'
+                  << ts_ls_brdf_f_0() << '\n'
+                  << "     ts_ls_emissivity: " << '\n'
+                  << ts_ls_emissivity() << '\n'
+                  << "ts_ls_exactdb_brdfunc: " << '\n'
+                  << ts_ls_exactdb_brdfunc() << '\n'
+                  << "    ts_ls_user_brdf_f: " << '\n'
+                  << ts_ls_user_brdf_f() << '\n'
+                  << "  ts_ls_user_brdf_f_0: " << '\n'
+                  << ts_ls_user_brdf_f_0() << '\n'
+                  << "ts_ls_user_emissivity: " << '\n'
+                  << ts_ls_user_emissivity() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_ls_brdf_f_",
                           sizeof(*transfer_struct_c.ts_ls_brdf_f_),
-                          transfer_struct_c.ts_ls_brdf_f__f_byte_size);
+                          transfer_struct_c.ts_ls_brdf_f_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_brdf_f_0_",
                           sizeof(*transfer_struct_c.ts_ls_brdf_f_0_),
-                          transfer_struct_c.ts_ls_brdf_f_0__f_byte_size);
+                          transfer_struct_c.ts_ls_brdf_f_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_emissivity_",
                           sizeof(*transfer_struct_c.ts_ls_emissivity_),
-                          transfer_struct_c.ts_ls_emissivity__f_byte_size);
+                          transfer_struct_c.ts_ls_emissivity_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_exactdb_brdfunc_",
                           sizeof(*transfer_struct_c.ts_ls_exactdb_brdfunc_),
-                          transfer_struct_c.ts_ls_exactdb_brdfunc__f_byte_size);
+                          transfer_struct_c.ts_ls_exactdb_brdfunc_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_user_brdf_f_",
                           sizeof(*transfer_struct_c.ts_ls_user_brdf_f_),
-                          transfer_struct_c.ts_ls_user_brdf_f__f_byte_size);
+                          transfer_struct_c.ts_ls_user_brdf_f_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_user_brdf_f_0_",
                           sizeof(*transfer_struct_c.ts_ls_user_brdf_f_0_),
-                          transfer_struct_c.ts_ls_user_brdf_f_0__f_byte_size);
+                          transfer_struct_c.ts_ls_user_brdf_f_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_ls_user_emissivity_",
                           sizeof(*transfer_struct_c.ts_ls_user_emissivity_),
-                          transfer_struct_c.ts_ls_user_emissivity__f_byte_size);
+                          transfer_struct_c.ts_ls_user_emissivity_f_byte_size);
   }
 
   void copy_from_sup(VBrdf_Linsup_Outputs& supp_obj)
@@ -6210,61 +6237,61 @@ private:
   {
     ts_ls_brdf_f_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_ls_brdf_f_,
-        blitz::shape(transfer_struct_c.ts_ls_brdf_f__f_shapes[0],
-                     transfer_struct_c.ts_ls_brdf_f__f_shapes[1],
-                     transfer_struct_c.ts_ls_brdf_f__f_shapes[2],
-                     transfer_struct_c.ts_ls_brdf_f__f_shapes[3],
-                     transfer_struct_c.ts_ls_brdf_f__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_ls_brdf_f_f_shapes[0],
+                     transfer_struct_c.ts_ls_brdf_f_f_shapes[1],
+                     transfer_struct_c.ts_ls_brdf_f_f_shapes[2],
+                     transfer_struct_c.ts_ls_brdf_f_f_shapes[3],
+                     transfer_struct_c.ts_ls_brdf_f_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_ls_brdf_f_0_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_ls_brdf_f_0_,
-        blitz::shape(transfer_struct_c.ts_ls_brdf_f_0__f_shapes[0],
-                     transfer_struct_c.ts_ls_brdf_f_0__f_shapes[1],
-                     transfer_struct_c.ts_ls_brdf_f_0__f_shapes[2],
-                     transfer_struct_c.ts_ls_brdf_f_0__f_shapes[3],
-                     transfer_struct_c.ts_ls_brdf_f_0__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_ls_brdf_f_0_f_shapes[0],
+                     transfer_struct_c.ts_ls_brdf_f_0_f_shapes[1],
+                     transfer_struct_c.ts_ls_brdf_f_0_f_shapes[2],
+                     transfer_struct_c.ts_ls_brdf_f_0_f_shapes[3],
+                     transfer_struct_c.ts_ls_brdf_f_0_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_ls_emissivity_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_ls_emissivity_,
-        blitz::shape(transfer_struct_c.ts_ls_emissivity__f_shapes[0],
-                     transfer_struct_c.ts_ls_emissivity__f_shapes[1],
-                     transfer_struct_c.ts_ls_emissivity__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_ls_emissivity_f_shapes[0],
+                     transfer_struct_c.ts_ls_emissivity_f_shapes[1],
+                     transfer_struct_c.ts_ls_emissivity_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_ls_exactdb_brdfunc_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_ls_exactdb_brdfunc_,
-        blitz::shape(transfer_struct_c.ts_ls_exactdb_brdfunc__f_shapes[0],
-                     transfer_struct_c.ts_ls_exactdb_brdfunc__f_shapes[1],
-                     transfer_struct_c.ts_ls_exactdb_brdfunc__f_shapes[2],
-                     transfer_struct_c.ts_ls_exactdb_brdfunc__f_shapes[3],
-                     transfer_struct_c.ts_ls_exactdb_brdfunc__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_ls_exactdb_brdfunc_f_shapes[0],
+                     transfer_struct_c.ts_ls_exactdb_brdfunc_f_shapes[1],
+                     transfer_struct_c.ts_ls_exactdb_brdfunc_f_shapes[2],
+                     transfer_struct_c.ts_ls_exactdb_brdfunc_f_shapes[3],
+                     transfer_struct_c.ts_ls_exactdb_brdfunc_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_ls_user_brdf_f_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_ls_user_brdf_f_,
-        blitz::shape(transfer_struct_c.ts_ls_user_brdf_f__f_shapes[0],
-                     transfer_struct_c.ts_ls_user_brdf_f__f_shapes[1],
-                     transfer_struct_c.ts_ls_user_brdf_f__f_shapes[2],
-                     transfer_struct_c.ts_ls_user_brdf_f__f_shapes[3],
-                     transfer_struct_c.ts_ls_user_brdf_f__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_ls_user_brdf_f_f_shapes[0],
+                     transfer_struct_c.ts_ls_user_brdf_f_f_shapes[1],
+                     transfer_struct_c.ts_ls_user_brdf_f_f_shapes[2],
+                     transfer_struct_c.ts_ls_user_brdf_f_f_shapes[3],
+                     transfer_struct_c.ts_ls_user_brdf_f_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_ls_user_brdf_f_0_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_ls_user_brdf_f_0_,
-        blitz::shape(transfer_struct_c.ts_ls_user_brdf_f_0__f_shapes[0],
-                     transfer_struct_c.ts_ls_user_brdf_f_0__f_shapes[1],
-                     transfer_struct_c.ts_ls_user_brdf_f_0__f_shapes[2],
-                     transfer_struct_c.ts_ls_user_brdf_f_0__f_shapes[3],
-                     transfer_struct_c.ts_ls_user_brdf_f_0__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_ls_user_brdf_f_0_f_shapes[0],
+                     transfer_struct_c.ts_ls_user_brdf_f_0_f_shapes[1],
+                     transfer_struct_c.ts_ls_user_brdf_f_0_f_shapes[2],
+                     transfer_struct_c.ts_ls_user_brdf_f_0_f_shapes[3],
+                     transfer_struct_c.ts_ls_user_brdf_f_0_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_ls_user_emissivity_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_ls_user_emissivity_,
-        blitz::shape(transfer_struct_c.ts_ls_user_emissivity__f_shapes[0],
-                     transfer_struct_c.ts_ls_user_emissivity__f_shapes[1],
-                     transfer_struct_c.ts_ls_user_emissivity__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_ls_user_emissivity_f_shapes[0],
+                     transfer_struct_c.ts_ls_user_emissivity_f_shapes[1],
+                     transfer_struct_c.ts_ls_user_emissivity_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_linsup_brdf transfer_struct_c;
+  struct vlidort_linsup_brdf transfer_struct_c{};
 
   blitz::Array<double, 5> ts_ls_brdf_f_;
   blitz::Array<double, 5> ts_ls_brdf_f_0_;
@@ -6288,20 +6315,20 @@ void vlidort_linsup_sleave_c_destroy(void** fortran_type_c);
 
 struct vlidort_linsup_sleave {
   double* ts_lssl_slterm_f_0_;
-  int ts_lssl_slterm_f_0__f_shapes[5];
-  int ts_lssl_slterm_f_0__f_byte_size;
+  int ts_lssl_slterm_f_0_f_shapes[5];
+  int ts_lssl_slterm_f_0_f_byte_size;
 
   double* ts_lssl_slterm_isotropic_;
-  int ts_lssl_slterm_isotropic__f_shapes[3];
-  int ts_lssl_slterm_isotropic__f_byte_size;
+  int ts_lssl_slterm_isotropic_f_shapes[3];
+  int ts_lssl_slterm_isotropic_f_byte_size;
 
   double* ts_lssl_slterm_userangles_;
-  int ts_lssl_slterm_userangles__f_shapes[5];
-  int ts_lssl_slterm_userangles__f_byte_size;
+  int ts_lssl_slterm_userangles_f_shapes[5];
+  int ts_lssl_slterm_userangles_f_byte_size;
 
   double* ts_lssl_user_slterm_f_0_;
-  int ts_lssl_user_slterm_f_0__f_shapes[5];
-  int ts_lssl_user_slterm_f_0__f_byte_size;
+  int ts_lssl_user_slterm_f_0_f_shapes[5];
+  int ts_lssl_user_slterm_f_0_f_byte_size;
 };
 
 // Links to type: "vlidort_linsup_sleave" from module: "vlidort_linsup_sleave_def_m" in file: "vlidort_lin_sup_sleave_def.f90"
@@ -6316,7 +6343,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linsup_Sleave(void* allocated_f_type_c)
+  explicit VLidort_Linsup_Sleave(void* allocated_f_type_c)
     : Spurr_Lin_Sup_Sleave_Base(allocated_f_type_c)
   {
     vlidort_linsup_sleave_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -6324,8 +6351,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linsup_Sleave(const VLidort_Linsup_Sleave&) = delete;
+  VLidort_Linsup_Sleave& operator=(const VLidort_Linsup_Sleave&) = delete;
+
   // Deallocate
-  ~VLidort_Linsup_Sleave()
+  ~VLidort_Linsup_Sleave() override
   {
     if(owns_pointer)
       vlidort_linsup_sleave_c_destroy(&fortran_type_c);
@@ -6376,34 +6406,34 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linsup_Sleave:" << std::endl
-                  << "       ts_lssl_slterm_f_0: " << std::endl
-                  << ts_lssl_slterm_f_0() << std::endl
-                  << " ts_lssl_slterm_isotropic: " << std::endl
-                  << ts_lssl_slterm_isotropic() << std::endl
-                  << "ts_lssl_slterm_userangles: " << std::endl
-                  << ts_lssl_slterm_userangles() << std::endl
-                  << "  ts_lssl_user_slterm_f_0: " << std::endl
-                  << ts_lssl_user_slterm_f_0() << std::endl;
+    output_stream << "VLidort_Linsup_Sleave:" << '\n'
+                  << "       ts_lssl_slterm_f_0: " << '\n'
+                  << ts_lssl_slterm_f_0() << '\n'
+                  << " ts_lssl_slterm_isotropic: " << '\n'
+                  << ts_lssl_slterm_isotropic() << '\n'
+                  << "ts_lssl_slterm_userangles: " << '\n'
+                  << ts_lssl_slterm_userangles() << '\n'
+                  << "  ts_lssl_user_slterm_f_0: " << '\n'
+                  << ts_lssl_user_slterm_f_0() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_lssl_slterm_f_0_",
                           sizeof(*transfer_struct_c.ts_lssl_slterm_f_0_),
-                          transfer_struct_c.ts_lssl_slterm_f_0__f_byte_size);
+                          transfer_struct_c.ts_lssl_slterm_f_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_lssl_slterm_isotropic_",
         sizeof(*transfer_struct_c.ts_lssl_slterm_isotropic_),
-        transfer_struct_c.ts_lssl_slterm_isotropic__f_byte_size);
+        transfer_struct_c.ts_lssl_slterm_isotropic_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_lssl_slterm_userangles_",
         sizeof(*transfer_struct_c.ts_lssl_slterm_userangles_),
-        transfer_struct_c.ts_lssl_slterm_userangles__f_byte_size);
+        transfer_struct_c.ts_lssl_slterm_userangles_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_lssl_user_slterm_f_0_",
         sizeof(*transfer_struct_c.ts_lssl_user_slterm_f_0_),
-        transfer_struct_c.ts_lssl_user_slterm_f_0__f_byte_size);
+        transfer_struct_c.ts_lssl_user_slterm_f_0_f_byte_size);
   }
 
 private:
@@ -6411,39 +6441,39 @@ private:
   {
     ts_lssl_slterm_f_0_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_lssl_slterm_f_0_,
-        blitz::shape(transfer_struct_c.ts_lssl_slterm_f_0__f_shapes[0],
-                     transfer_struct_c.ts_lssl_slterm_f_0__f_shapes[1],
-                     transfer_struct_c.ts_lssl_slterm_f_0__f_shapes[2],
-                     transfer_struct_c.ts_lssl_slterm_f_0__f_shapes[3],
-                     transfer_struct_c.ts_lssl_slterm_f_0__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_lssl_slterm_f_0_f_shapes[0],
+                     transfer_struct_c.ts_lssl_slterm_f_0_f_shapes[1],
+                     transfer_struct_c.ts_lssl_slterm_f_0_f_shapes[2],
+                     transfer_struct_c.ts_lssl_slterm_f_0_f_shapes[3],
+                     transfer_struct_c.ts_lssl_slterm_f_0_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_lssl_slterm_isotropic_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_lssl_slterm_isotropic_,
-        blitz::shape(transfer_struct_c.ts_lssl_slterm_isotropic__f_shapes[0],
-                     transfer_struct_c.ts_lssl_slterm_isotropic__f_shapes[1],
-                     transfer_struct_c.ts_lssl_slterm_isotropic__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_lssl_slterm_isotropic_f_shapes[0],
+                     transfer_struct_c.ts_lssl_slterm_isotropic_f_shapes[1],
+                     transfer_struct_c.ts_lssl_slterm_isotropic_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_lssl_slterm_userangles_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_lssl_slterm_userangles_,
-        blitz::shape(transfer_struct_c.ts_lssl_slterm_userangles__f_shapes[0],
-                     transfer_struct_c.ts_lssl_slterm_userangles__f_shapes[1],
-                     transfer_struct_c.ts_lssl_slterm_userangles__f_shapes[2],
-                     transfer_struct_c.ts_lssl_slterm_userangles__f_shapes[3],
-                     transfer_struct_c.ts_lssl_slterm_userangles__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_lssl_slterm_userangles_f_shapes[0],
+                     transfer_struct_c.ts_lssl_slterm_userangles_f_shapes[1],
+                     transfer_struct_c.ts_lssl_slterm_userangles_f_shapes[2],
+                     transfer_struct_c.ts_lssl_slterm_userangles_f_shapes[3],
+                     transfer_struct_c.ts_lssl_slterm_userangles_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_lssl_user_slterm_f_0_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_lssl_user_slterm_f_0_,
-        blitz::shape(transfer_struct_c.ts_lssl_user_slterm_f_0__f_shapes[0],
-                     transfer_struct_c.ts_lssl_user_slterm_f_0__f_shapes[1],
-                     transfer_struct_c.ts_lssl_user_slterm_f_0__f_shapes[2],
-                     transfer_struct_c.ts_lssl_user_slterm_f_0__f_shapes[3],
-                     transfer_struct_c.ts_lssl_user_slterm_f_0__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_lssl_user_slterm_f_0_f_shapes[0],
+                     transfer_struct_c.ts_lssl_user_slterm_f_0_f_shapes[1],
+                     transfer_struct_c.ts_lssl_user_slterm_f_0_f_shapes[2],
+                     transfer_struct_c.ts_lssl_user_slterm_f_0_f_shapes[3],
+                     transfer_struct_c.ts_lssl_user_slterm_f_0_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_linsup_sleave transfer_struct_c;
+  struct vlidort_linsup_sleave transfer_struct_c{};
 
   blitz::Array<double, 5> ts_lssl_slterm_f_0_;
   blitz::Array<double, 3> ts_lssl_slterm_isotropic_;
@@ -6464,12 +6494,12 @@ void vlidort_linsup_ss_col_c_destroy(void** fortran_type_c);
 
 struct vlidort_linsup_ss_col {
   double* ts_columnwf_db_;
-  int ts_columnwf_db__f_shapes[4];
-  int ts_columnwf_db__f_byte_size;
+  int ts_columnwf_db_f_shapes[4];
+  int ts_columnwf_db_f_byte_size;
 
   double* ts_columnwf_ss_;
-  int ts_columnwf_ss__f_shapes[5];
-  int ts_columnwf_ss__f_byte_size;
+  int ts_columnwf_ss_f_shapes[5];
+  int ts_columnwf_ss_f_byte_size;
 };
 
 // Links to type: "vlidort_linsup_ss_col" from module: "vlidort_linsup_ss_def_m" in file: "vlidort_lin_sup_ss_def.f90"
@@ -6484,7 +6514,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linsup_Ss_Col(void* allocated_f_type_c)
+  explicit VLidort_Linsup_Ss_Col(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     vlidort_linsup_ss_col_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -6492,8 +6522,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linsup_Ss_Col(const VLidort_Linsup_Ss_Col&) = delete;
+  VLidort_Linsup_Ss_Col& operator=(const VLidort_Linsup_Ss_Col&) = delete;
+
   // Deallocate
-  ~VLidort_Linsup_Ss_Col()
+  ~VLidort_Linsup_Ss_Col() override
   {
     if(owns_pointer)
       vlidort_linsup_ss_col_c_destroy(&fortran_type_c);
@@ -6521,21 +6554,21 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linsup_Ss_Col:" << std::endl
-                  << "ts_columnwf_db: " << std::endl
-                  << ts_columnwf_db() << std::endl
-                  << "ts_columnwf_ss: " << std::endl
-                  << ts_columnwf_ss() << std::endl;
+    output_stream << "VLidort_Linsup_Ss_Col:" << '\n'
+                  << "ts_columnwf_db: " << '\n'
+                  << ts_columnwf_db() << '\n'
+                  << "ts_columnwf_ss: " << '\n'
+                  << ts_columnwf_ss() << '\n';
   }
 
   void check_byte_sizes()
   {
     BYTE_SIZE_ERROR_CHECK("ts_columnwf_db_",
                           sizeof(*transfer_struct_c.ts_columnwf_db_),
-                          transfer_struct_c.ts_columnwf_db__f_byte_size);
+                          transfer_struct_c.ts_columnwf_db_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_columnwf_ss_",
                           sizeof(*transfer_struct_c.ts_columnwf_ss_),
-                          transfer_struct_c.ts_columnwf_ss__f_byte_size);
+                          transfer_struct_c.ts_columnwf_ss_f_byte_size);
   }
 
 private:
@@ -6543,24 +6576,24 @@ private:
   {
     ts_columnwf_db_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_columnwf_db_,
-        blitz::shape(transfer_struct_c.ts_columnwf_db__f_shapes[0],
-                     transfer_struct_c.ts_columnwf_db__f_shapes[1],
-                     transfer_struct_c.ts_columnwf_db__f_shapes[2],
-                     transfer_struct_c.ts_columnwf_db__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_columnwf_db_f_shapes[0],
+                     transfer_struct_c.ts_columnwf_db_f_shapes[1],
+                     transfer_struct_c.ts_columnwf_db_f_shapes[2],
+                     transfer_struct_c.ts_columnwf_db_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_columnwf_ss_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_columnwf_ss_,
-        blitz::shape(transfer_struct_c.ts_columnwf_ss__f_shapes[0],
-                     transfer_struct_c.ts_columnwf_ss__f_shapes[1],
-                     transfer_struct_c.ts_columnwf_ss__f_shapes[2],
-                     transfer_struct_c.ts_columnwf_ss__f_shapes[3],
-                     transfer_struct_c.ts_columnwf_ss__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_columnwf_ss_f_shapes[0],
+                     transfer_struct_c.ts_columnwf_ss_f_shapes[1],
+                     transfer_struct_c.ts_columnwf_ss_f_shapes[2],
+                     transfer_struct_c.ts_columnwf_ss_f_shapes[3],
+                     transfer_struct_c.ts_columnwf_ss_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_linsup_ss_col transfer_struct_c;
+  struct vlidort_linsup_ss_col transfer_struct_c{};
 
   blitz::Array<double, 4> ts_columnwf_db_;
   blitz::Array<double, 5> ts_columnwf_ss_;
@@ -6579,12 +6612,12 @@ void vlidort_linsup_ss_prof_c_destroy(void** fortran_type_c);
 
 struct vlidort_linsup_ss_prof {
   double* ts_profilewf_db_;
-  int ts_profilewf_db__f_shapes[5];
-  int ts_profilewf_db__f_byte_size;
+  int ts_profilewf_db_f_shapes[5];
+  int ts_profilewf_db_f_byte_size;
 
   double* ts_profilewf_ss_;
-  int ts_profilewf_ss__f_shapes[6];
-  int ts_profilewf_ss__f_byte_size;
+  int ts_profilewf_ss_f_shapes[6];
+  int ts_profilewf_ss_f_byte_size;
 };
 
 // Links to type: "vlidort_linsup_ss_prof" from module: "vlidort_linsup_ss_def_m" in file: "vlidort_lin_sup_ss_def.f90"
@@ -6599,7 +6632,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linsup_Ss_Prof(void* allocated_f_type_c)
+  explicit VLidort_Linsup_Ss_Prof(void* allocated_f_type_c)
     : Spurr_Type_Structure(allocated_f_type_c)
   {
     vlidort_linsup_ss_prof_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -6607,8 +6640,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linsup_Ss_Prof(const VLidort_Linsup_Ss_Prof&) = delete;
+  VLidort_Linsup_Ss_Prof& operator=(const VLidort_Linsup_Ss_Prof&) = delete;
+
   // Deallocate
-  ~VLidort_Linsup_Ss_Prof()
+  ~VLidort_Linsup_Ss_Prof() override
   {
     if(owns_pointer)
       vlidort_linsup_ss_prof_c_destroy(&fortran_type_c);
@@ -6636,21 +6672,21 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linsup_Ss_Prof:" << std::endl
-                  << "ts_profilewf_db: " << std::endl
-                  << ts_profilewf_db() << std::endl
-                  << "ts_profilewf_ss: " << std::endl
-                  << ts_profilewf_ss() << std::endl;
+    output_stream << "VLidort_Linsup_Ss_Prof:" << '\n'
+                  << "ts_profilewf_db: " << '\n'
+                  << ts_profilewf_db() << '\n'
+                  << "ts_profilewf_ss: " << '\n'
+                  << ts_profilewf_ss() << '\n';
   }
 
   void check_byte_sizes()
   {
     BYTE_SIZE_ERROR_CHECK("ts_profilewf_db_",
                           sizeof(*transfer_struct_c.ts_profilewf_db_),
-                          transfer_struct_c.ts_profilewf_db__f_byte_size);
+                          transfer_struct_c.ts_profilewf_db_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_profilewf_ss_",
                           sizeof(*transfer_struct_c.ts_profilewf_ss_),
-                          transfer_struct_c.ts_profilewf_ss__f_byte_size);
+                          transfer_struct_c.ts_profilewf_ss_f_byte_size);
   }
 
 private:
@@ -6658,26 +6694,26 @@ private:
   {
     ts_profilewf_db_.reference(blitz::Array<double, 5>(
         transfer_struct_c.ts_profilewf_db_,
-        blitz::shape(transfer_struct_c.ts_profilewf_db__f_shapes[0],
-                     transfer_struct_c.ts_profilewf_db__f_shapes[1],
-                     transfer_struct_c.ts_profilewf_db__f_shapes[2],
-                     transfer_struct_c.ts_profilewf_db__f_shapes[3],
-                     transfer_struct_c.ts_profilewf_db__f_shapes[4]),
+        blitz::shape(transfer_struct_c.ts_profilewf_db_f_shapes[0],
+                     transfer_struct_c.ts_profilewf_db_f_shapes[1],
+                     transfer_struct_c.ts_profilewf_db_f_shapes[2],
+                     transfer_struct_c.ts_profilewf_db_f_shapes[3],
+                     transfer_struct_c.ts_profilewf_db_f_shapes[4]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<5>()));
     ts_profilewf_ss_.reference(blitz::Array<double, 6>(
         transfer_struct_c.ts_profilewf_ss_,
-        blitz::shape(transfer_struct_c.ts_profilewf_ss__f_shapes[0],
-                     transfer_struct_c.ts_profilewf_ss__f_shapes[1],
-                     transfer_struct_c.ts_profilewf_ss__f_shapes[2],
-                     transfer_struct_c.ts_profilewf_ss__f_shapes[3],
-                     transfer_struct_c.ts_profilewf_ss__f_shapes[4],
-                     transfer_struct_c.ts_profilewf_ss__f_shapes[5]),
+        blitz::shape(transfer_struct_c.ts_profilewf_ss_f_shapes[0],
+                     transfer_struct_c.ts_profilewf_ss_f_shapes[1],
+                     transfer_struct_c.ts_profilewf_ss_f_shapes[2],
+                     transfer_struct_c.ts_profilewf_ss_f_shapes[3],
+                     transfer_struct_c.ts_profilewf_ss_f_shapes[4],
+                     transfer_struct_c.ts_profilewf_ss_f_shapes[5]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<6>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_linsup_ss_prof transfer_struct_c;
+  struct vlidort_linsup_ss_prof transfer_struct_c{};
 
   blitz::Array<double, 5> ts_profilewf_db_;
   blitz::Array<double, 6> ts_profilewf_ss_;
@@ -6696,8 +6732,8 @@ void vlidort_linsup_ss_surf_c_destroy(void** fortran_type_c);
 
 struct vlidort_linsup_ss_surf {
   double* ts_surfacewf_db_;
-  int ts_surfacewf_db__f_shapes[4];
-  int ts_surfacewf_db__f_byte_size;
+  int ts_surfacewf_db_f_shapes[4];
+  int ts_surfacewf_db_f_byte_size;
 };
 
 // Links to type: "vlidort_linsup_ss_surf" from module: "vlidort_linsup_ss_def_m" in file: "vlidort_lin_sup_ss_def.f90"
@@ -6712,7 +6748,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linsup_Ss_Surf(void* allocated_f_type_c)
+  explicit VLidort_Linsup_Ss_Surf(void* allocated_f_type_c)
     : Spurr_Lin_Sup_Ss_Surf_Base(allocated_f_type_c)
   {
     vlidort_linsup_ss_surf_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -6720,8 +6756,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linsup_Ss_Surf(const VLidort_Linsup_Ss_Surf&) = delete;
+  VLidort_Linsup_Ss_Surf& operator=(const VLidort_Linsup_Ss_Surf&) = delete;
+
   // Deallocate
-  ~VLidort_Linsup_Ss_Surf()
+  ~VLidort_Linsup_Ss_Surf() override
   {
     if(owns_pointer)
       vlidort_linsup_ss_surf_c_destroy(&fortran_type_c);
@@ -6739,16 +6778,16 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linsup_Ss_Surf:" << std::endl
-                  << "ts_surfacewf_db: " << std::endl
-                  << ts_surfacewf_db() << std::endl;
+    output_stream << "VLidort_Linsup_Ss_Surf:" << '\n'
+                  << "ts_surfacewf_db: " << '\n'
+                  << ts_surfacewf_db() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_surfacewf_db_",
                           sizeof(*transfer_struct_c.ts_surfacewf_db_),
-                          transfer_struct_c.ts_surfacewf_db__f_byte_size);
+                          transfer_struct_c.ts_surfacewf_db_f_byte_size);
   }
 
 private:
@@ -6756,16 +6795,16 @@ private:
   {
     ts_surfacewf_db_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_surfacewf_db_,
-        blitz::shape(transfer_struct_c.ts_surfacewf_db__f_shapes[0],
-                     transfer_struct_c.ts_surfacewf_db__f_shapes[1],
-                     transfer_struct_c.ts_surfacewf_db__f_shapes[2],
-                     transfer_struct_c.ts_surfacewf_db__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_surfacewf_db_f_shapes[0],
+                     transfer_struct_c.ts_surfacewf_db_f_shapes[1],
+                     transfer_struct_c.ts_surfacewf_db_f_shapes[2],
+                     transfer_struct_c.ts_surfacewf_db_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_linsup_ss_surf transfer_struct_c;
+  struct vlidort_linsup_ss_surf transfer_struct_c{};
 
   blitz::Array<double, 4> ts_surfacewf_db_;
 };
@@ -6783,13 +6822,13 @@ void vlidort_linsup_ss_c_destroy(void** fortran_type_c);
 
 struct vlidort_linsup_ss {
   void* col_;
-  int col__f_byte_size;
+  int col_f_byte_size;
 
   void* prof_;
-  int prof__f_byte_size;
+  int prof_f_byte_size;
 
   void* surf_;
-  int surf__f_byte_size;
+  int surf_f_byte_size;
 };
 
 // Links to type: "vlidort_linsup_ss" from module: "vlidort_linsup_ss_def_m" in file: "vlidort_lin_sup_ss_def.f90"
@@ -6804,7 +6843,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linsup_Ss(void* allocated_f_type_c)
+  explicit VLidort_Linsup_Ss(void* allocated_f_type_c)
     : Spurr_Lin_Sup_Ss_Base(allocated_f_type_c)
   {
     vlidort_linsup_ss_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -6812,8 +6851,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linsup_Ss(const VLidort_Linsup_Ss&) = delete;
+  VLidort_Linsup_Ss& operator=(const VLidort_Linsup_Ss&) = delete;
+
   // Deallocate
-  ~VLidort_Linsup_Ss()
+  ~VLidort_Linsup_Ss() override
   {
     if(owns_pointer)
       vlidort_linsup_ss_c_destroy(&fortran_type_c);
@@ -6861,10 +6903,10 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linsup_Ss:" << std::endl
-                  << " col: " << col() << std::endl
-                  << "prof: " << prof() << std::endl
-                  << "surf: " << surf() << std::endl;
+    output_stream << "VLidort_Linsup_Ss:" << '\n'
+                  << " col: " << col() << '\n'
+                  << "prof: " << prof() << '\n'
+                  << "surf: " << surf() << '\n';
   }
 
   void check_byte_sizes() override {}
@@ -6879,7 +6921,7 @@ private:
     surf_.reset(new VLidort_Linsup_Ss_Surf(transfer_struct_c.surf_));
   }
 
-  struct vlidort_linsup_ss transfer_struct_c;
+  struct vlidort_linsup_ss transfer_struct_c{};
 
   boost::shared_ptr<VLidort_Linsup_Ss_Col> col_;
   boost::shared_ptr<VLidort_Linsup_Ss_Prof> prof_;
@@ -6899,13 +6941,13 @@ void vlidort_linsup_inout_c_destroy(void** fortran_type_c);
 
 struct vlidort_linsup_inout {
   void* brdf_;
-  int brdf__f_byte_size;
+  int brdf_f_byte_size;
 
   void* sleave_;
-  int sleave__f_byte_size;
+  int sleave_f_byte_size;
 
   void* ss_;
-  int ss__f_byte_size;
+  int ss_f_byte_size;
 };
 
 // Links to type: "vlidort_linsup_inout" from module: "vlidort_linsup_inout_def_m" in file: "vlidort_lin_sup_def.f90"
@@ -6920,7 +6962,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Linsup_Inout(void* allocated_f_type_c)
+  explicit VLidort_Linsup_Inout(void* allocated_f_type_c)
     : Spurr_Lin_Sup_Inout_Base(allocated_f_type_c)
   {
     vlidort_linsup_inout_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -6928,8 +6970,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Linsup_Inout(const VLidort_Linsup_Inout&) = delete;
+  VLidort_Linsup_Inout& operator=(const VLidort_Linsup_Inout&) = delete;
+
   // Deallocate
-  ~VLidort_Linsup_Inout()
+  ~VLidort_Linsup_Inout() override
   {
     if(owns_pointer)
       vlidort_linsup_inout_c_destroy(&fortran_type_c);
@@ -6988,10 +7033,10 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Linsup_Inout:" << std::endl
-                  << "  brdf: " << brdf() << std::endl
-                  << "sleave: " << sleave() << std::endl
-                  << "    ss: " << ss() << std::endl;
+    output_stream << "VLidort_Linsup_Inout:" << '\n'
+                  << "  brdf: " << brdf() << '\n'
+                  << "sleave: " << sleave() << '\n'
+                  << "    ss: " << ss() << '\n';
   }
 
   void check_byte_sizes() override {}
@@ -7006,7 +7051,7 @@ private:
     ss_.reset(new VLidort_Linsup_Ss(transfer_struct_c.ss_));
   }
 
-  struct vlidort_linsup_inout transfer_struct_c;
+  struct vlidort_linsup_inout transfer_struct_c{};
 
   boost::shared_ptr<VLidort_Linsup_Brdf> brdf_;
   boost::shared_ptr<VLidort_Linsup_Sleave> sleave_;
@@ -7026,90 +7071,90 @@ void vlidort_main_outputs_c_destroy(void** fortran_type_c);
 
 struct vlidort_main_outputs {
   double* ts_albmed_fluxes_;
-  int ts_albmed_fluxes__f_shapes[2];
-  int ts_albmed_fluxes__f_byte_size;
+  int ts_albmed_fluxes_f_shapes[2];
+  int ts_albmed_fluxes_f_byte_size;
 
   double* ts_albmed_user_;
-  int ts_albmed_user__f_shapes[2];
-  int ts_albmed_user__f_byte_size;
+  int ts_albmed_user_f_shapes[2];
+  int ts_albmed_user_f_byte_size;
 
   double* ts_contribs_;
-  int ts_contribs__f_shapes[3];
-  int ts_contribs__f_byte_size;
+  int ts_contribs_f_shapes[3];
+  int ts_contribs_f_byte_size;
 
   double* ts_dnflux_direct_;
-  int ts_dnflux_direct__f_shapes[3];
-  int ts_dnflux_direct__f_byte_size;
+  int ts_dnflux_direct_f_shapes[3];
+  int ts_dnflux_direct_f_byte_size;
 
   double* ts_dnmeanst_direct_;
-  int ts_dnmeanst_direct__f_shapes[3];
-  int ts_dnmeanst_direct__f_byte_size;
+  int ts_dnmeanst_direct_f_shapes[3];
+  int ts_dnmeanst_direct_f_byte_size;
 
   double* ts_flux_diffuse_;
-  int ts_flux_diffuse__f_shapes[4];
-  int ts_flux_diffuse__f_byte_size;
+  int ts_flux_diffuse_f_shapes[4];
+  int ts_flux_diffuse_f_byte_size;
 
   int* ts_fourier_saved_;
-  int ts_fourier_saved__f_shapes[1];
-  int ts_fourier_saved__f_byte_size;
+  int ts_fourier_saved_f_shapes[1];
+  int ts_fourier_saved_f_byte_size;
 
   double* ts_layer_mssts_;
-  int ts_layer_mssts__f_shapes[3];
-  int ts_layer_mssts__f_byte_size;
+  int ts_layer_mssts_f_shapes[3];
+  int ts_layer_mssts_f_byte_size;
 
   double* ts_lostrans_;
-  int ts_lostrans__f_shapes[2];
-  int ts_lostrans__f_byte_size;
+  int ts_lostrans_f_shapes[2];
+  int ts_lostrans_f_byte_size;
 
   double* ts_meanst_diffuse_;
-  int ts_meanst_diffuse__f_shapes[4];
-  int ts_meanst_diffuse__f_byte_size;
+  int ts_meanst_diffuse_f_shapes[4];
+  int ts_meanst_diffuse_f_byte_size;
 
   int* ts_n_geometries_;
-  int ts_n_geometries__f_byte_size;
+  int ts_n_geometries_f_byte_size;
 
   double* ts_pathgeoms_;
-  int ts_pathgeoms__f_shapes[2];
-  int ts_pathgeoms__f_byte_size;
+  int ts_pathgeoms_f_shapes[2];
+  int ts_pathgeoms_f_byte_size;
 
   double* ts_planetary_sbterm_;
-  int ts_planetary_sbterm__f_byte_size;
+  int ts_planetary_sbterm_f_byte_size;
 
   double* ts_planetary_transterm_;
-  int ts_planetary_transterm__f_shapes[2];
-  int ts_planetary_transterm__f_byte_size;
+  int ts_planetary_transterm_f_shapes[2];
+  int ts_planetary_transterm_f_byte_size;
 
   double* ts_solarbeam_boatrans_;
-  int ts_solarbeam_boatrans__f_shapes[1];
-  int ts_solarbeam_boatrans__f_byte_size;
+  int ts_solarbeam_boatrans_f_shapes[1];
+  int ts_solarbeam_boatrans_f_byte_size;
 
   double* ts_stokes_;
-  int ts_stokes__f_shapes[4];
-  int ts_stokes__f_byte_size;
+  int ts_stokes_f_shapes[4];
+  int ts_stokes_f_byte_size;
 
   double* ts_surf_mssts_;
-  int ts_surf_mssts__f_shapes[2];
-  int ts_surf_mssts__f_byte_size;
+  int ts_surf_mssts_f_shapes[2];
+  int ts_surf_mssts_f_byte_size;
 
   int* ts_sza_offsets_;
-  int ts_sza_offsets__f_shapes[1];
-  int ts_sza_offsets__f_byte_size;
+  int ts_sza_offsets_f_shapes[1];
+  int ts_sza_offsets_f_byte_size;
 
   int* ts_szd_offsets_;
-  int ts_szd_offsets__f_shapes[1];
-  int ts_szd_offsets__f_byte_size;
+  int ts_szd_offsets_f_shapes[1];
+  int ts_szd_offsets_f_byte_size;
 
   double* ts_trnmed_fluxes_;
-  int ts_trnmed_fluxes__f_shapes[2];
-  int ts_trnmed_fluxes__f_byte_size;
+  int ts_trnmed_fluxes_f_shapes[2];
+  int ts_trnmed_fluxes_f_byte_size;
 
   double* ts_trnmed_user_;
-  int ts_trnmed_user__f_shapes[2];
-  int ts_trnmed_user__f_byte_size;
+  int ts_trnmed_user_f_shapes[2];
+  int ts_trnmed_user_f_byte_size;
 
   int* ts_vza_offsets_;
-  int ts_vza_offsets__f_shapes[2];
-  int ts_vza_offsets__f_byte_size;
+  int ts_vza_offsets_f_shapes[2];
+  int ts_vza_offsets_f_byte_size;
 };
 
 // Links to type: "vlidort_main_outputs" from module: "vlidort_outputs_def_m" in file: "vlidort_outputs_def.f90"
@@ -7124,7 +7169,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Main_Outputs(void* allocated_f_type_c)
+  explicit VLidort_Main_Outputs(void* allocated_f_type_c)
     : Spurr_Main_Outputs_Base(allocated_f_type_c)
   {
     vlidort_main_outputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -7132,8 +7177,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Main_Outputs(const VLidort_Main_Outputs&) = delete;
+  VLidort_Main_Outputs& operator=(const VLidort_Main_Outputs&) = delete;
+
   // Deallocate
-  ~VLidort_Main_Outputs()
+  ~VLidort_Main_Outputs() override
   {
     if(owns_pointer)
       vlidort_main_outputs_c_destroy(&fortran_type_c);
@@ -7349,121 +7397,118 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Main_Outputs:" << std::endl
-                  << "      ts_albmed_fluxes: " << std::endl
-                  << ts_albmed_fluxes() << std::endl
-                  << "        ts_albmed_user: " << std::endl
-                  << ts_albmed_user() << std::endl
-                  << "           ts_contribs: " << std::endl
-                  << ts_contribs() << std::endl
-                  << "      ts_dnflux_direct: " << std::endl
-                  << ts_dnflux_direct() << std::endl
-                  << "    ts_dnmeanst_direct: " << std::endl
-                  << ts_dnmeanst_direct() << std::endl
-                  << "       ts_flux_diffuse: " << std::endl
-                  << ts_flux_diffuse() << std::endl
-                  << "      ts_fourier_saved: " << std::endl
-                  << ts_fourier_saved() << std::endl
-                  << "        ts_layer_mssts: " << std::endl
-                  << ts_layer_mssts() << std::endl
-                  << "           ts_lostrans: " << std::endl
-                  << ts_lostrans() << std::endl
-                  << "     ts_meanst_diffuse: " << std::endl
-                  << ts_meanst_diffuse() << std::endl
-                  << "       ts_n_geometries: " << ts_n_geometries()
-                  << std::endl
-                  << "          ts_pathgeoms: " << std::endl
-                  << ts_pathgeoms() << std::endl
-                  << "   ts_planetary_sbterm: " << ts_planetary_sbterm()
-                  << std::endl
-                  << "ts_planetary_transterm: " << std::endl
-                  << ts_planetary_transterm() << std::endl
-                  << " ts_solarbeam_boatrans: " << std::endl
-                  << ts_solarbeam_boatrans() << std::endl
-                  << "             ts_stokes: " << std::endl
-                  << ts_stokes() << std::endl
-                  << "         ts_surf_mssts: " << std::endl
-                  << ts_surf_mssts() << std::endl
-                  << "        ts_sza_offsets: " << std::endl
-                  << ts_sza_offsets() << std::endl
-                  << "        ts_szd_offsets: " << std::endl
-                  << ts_szd_offsets() << std::endl
-                  << "      ts_trnmed_fluxes: " << std::endl
-                  << ts_trnmed_fluxes() << std::endl
-                  << "        ts_trnmed_user: " << std::endl
-                  << ts_trnmed_user() << std::endl
-                  << "        ts_vza_offsets: " << std::endl
-                  << ts_vza_offsets() << std::endl;
+    output_stream << "VLidort_Main_Outputs:" << '\n'
+                  << "      ts_albmed_fluxes: " << '\n'
+                  << ts_albmed_fluxes() << '\n'
+                  << "        ts_albmed_user: " << '\n'
+                  << ts_albmed_user() << '\n'
+                  << "           ts_contribs: " << '\n'
+                  << ts_contribs() << '\n'
+                  << "      ts_dnflux_direct: " << '\n'
+                  << ts_dnflux_direct() << '\n'
+                  << "    ts_dnmeanst_direct: " << '\n'
+                  << ts_dnmeanst_direct() << '\n'
+                  << "       ts_flux_diffuse: " << '\n'
+                  << ts_flux_diffuse() << '\n'
+                  << "      ts_fourier_saved: " << '\n'
+                  << ts_fourier_saved() << '\n'
+                  << "        ts_layer_mssts: " << '\n'
+                  << ts_layer_mssts() << '\n'
+                  << "           ts_lostrans: " << '\n'
+                  << ts_lostrans() << '\n'
+                  << "     ts_meanst_diffuse: " << '\n'
+                  << ts_meanst_diffuse() << '\n'
+                  << "       ts_n_geometries: " << ts_n_geometries() << '\n'
+                  << "          ts_pathgeoms: " << '\n'
+                  << ts_pathgeoms() << '\n'
+                  << "   ts_planetary_sbterm: " << ts_planetary_sbterm() << '\n'
+                  << "ts_planetary_transterm: " << '\n'
+                  << ts_planetary_transterm() << '\n'
+                  << " ts_solarbeam_boatrans: " << '\n'
+                  << ts_solarbeam_boatrans() << '\n'
+                  << "             ts_stokes: " << '\n'
+                  << ts_stokes() << '\n'
+                  << "         ts_surf_mssts: " << '\n'
+                  << ts_surf_mssts() << '\n'
+                  << "        ts_sza_offsets: " << '\n'
+                  << ts_sza_offsets() << '\n'
+                  << "        ts_szd_offsets: " << '\n'
+                  << ts_szd_offsets() << '\n'
+                  << "      ts_trnmed_fluxes: " << '\n'
+                  << ts_trnmed_fluxes() << '\n'
+                  << "        ts_trnmed_user: " << '\n'
+                  << ts_trnmed_user() << '\n'
+                  << "        ts_vza_offsets: " << '\n'
+                  << ts_vza_offsets() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_albmed_fluxes_",
                           sizeof(*transfer_struct_c.ts_albmed_fluxes_),
-                          transfer_struct_c.ts_albmed_fluxes__f_byte_size);
+                          transfer_struct_c.ts_albmed_fluxes_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_albmed_user_",
                           sizeof(*transfer_struct_c.ts_albmed_user_),
-                          transfer_struct_c.ts_albmed_user__f_byte_size);
+                          transfer_struct_c.ts_albmed_user_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_contribs_",
                           sizeof(*transfer_struct_c.ts_contribs_),
-                          transfer_struct_c.ts_contribs__f_byte_size);
+                          transfer_struct_c.ts_contribs_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_dnflux_direct_",
                           sizeof(*transfer_struct_c.ts_dnflux_direct_),
-                          transfer_struct_c.ts_dnflux_direct__f_byte_size);
+                          transfer_struct_c.ts_dnflux_direct_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_dnmeanst_direct_",
                           sizeof(*transfer_struct_c.ts_dnmeanst_direct_),
-                          transfer_struct_c.ts_dnmeanst_direct__f_byte_size);
+                          transfer_struct_c.ts_dnmeanst_direct_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_flux_diffuse_",
                           sizeof(*transfer_struct_c.ts_flux_diffuse_),
-                          transfer_struct_c.ts_flux_diffuse__f_byte_size);
+                          transfer_struct_c.ts_flux_diffuse_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_fourier_saved_",
                           sizeof(*transfer_struct_c.ts_fourier_saved_),
-                          transfer_struct_c.ts_fourier_saved__f_byte_size);
+                          transfer_struct_c.ts_fourier_saved_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_layer_mssts_",
                           sizeof(*transfer_struct_c.ts_layer_mssts_),
-                          transfer_struct_c.ts_layer_mssts__f_byte_size);
+                          transfer_struct_c.ts_layer_mssts_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_lostrans_",
                           sizeof(*transfer_struct_c.ts_lostrans_),
-                          transfer_struct_c.ts_lostrans__f_byte_size);
+                          transfer_struct_c.ts_lostrans_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_meanst_diffuse_",
                           sizeof(*transfer_struct_c.ts_meanst_diffuse_),
-                          transfer_struct_c.ts_meanst_diffuse__f_byte_size);
+                          transfer_struct_c.ts_meanst_diffuse_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_geometries_",
                           sizeof(*transfer_struct_c.ts_n_geometries_),
-                          transfer_struct_c.ts_n_geometries__f_byte_size);
+                          transfer_struct_c.ts_n_geometries_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_pathgeoms_",
                           sizeof(*transfer_struct_c.ts_pathgeoms_),
-                          transfer_struct_c.ts_pathgeoms__f_byte_size);
+                          transfer_struct_c.ts_pathgeoms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_planetary_sbterm_",
                           sizeof(*transfer_struct_c.ts_planetary_sbterm_),
-                          transfer_struct_c.ts_planetary_sbterm__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_planetary_transterm_",
-        sizeof(*transfer_struct_c.ts_planetary_transterm_),
-        transfer_struct_c.ts_planetary_transterm__f_byte_size);
+                          transfer_struct_c.ts_planetary_sbterm_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_planetary_transterm_",
+                          sizeof(*transfer_struct_c.ts_planetary_transterm_),
+                          transfer_struct_c.ts_planetary_transterm_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_solarbeam_boatrans_",
                           sizeof(*transfer_struct_c.ts_solarbeam_boatrans_),
-                          transfer_struct_c.ts_solarbeam_boatrans__f_byte_size);
+                          transfer_struct_c.ts_solarbeam_boatrans_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_stokes_", sizeof(*transfer_struct_c.ts_stokes_),
-                          transfer_struct_c.ts_stokes__f_byte_size);
+                          transfer_struct_c.ts_stokes_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_surf_mssts_",
                           sizeof(*transfer_struct_c.ts_surf_mssts_),
-                          transfer_struct_c.ts_surf_mssts__f_byte_size);
+                          transfer_struct_c.ts_surf_mssts_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_sza_offsets_",
                           sizeof(*transfer_struct_c.ts_sza_offsets_),
-                          transfer_struct_c.ts_sza_offsets__f_byte_size);
+                          transfer_struct_c.ts_sza_offsets_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_szd_offsets_",
                           sizeof(*transfer_struct_c.ts_szd_offsets_),
-                          transfer_struct_c.ts_szd_offsets__f_byte_size);
+                          transfer_struct_c.ts_szd_offsets_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_trnmed_fluxes_",
                           sizeof(*transfer_struct_c.ts_trnmed_fluxes_),
-                          transfer_struct_c.ts_trnmed_fluxes__f_byte_size);
+                          transfer_struct_c.ts_trnmed_fluxes_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_trnmed_user_",
                           sizeof(*transfer_struct_c.ts_trnmed_user_),
-                          transfer_struct_c.ts_trnmed_user__f_byte_size);
+                          transfer_struct_c.ts_trnmed_user_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_vza_offsets_",
                           sizeof(*transfer_struct_c.ts_vza_offsets_),
-                          transfer_struct_c.ts_vza_offsets__f_byte_size);
+                          transfer_struct_c.ts_vza_offsets_f_byte_size);
   }
 
 private:
@@ -7471,115 +7516,115 @@ private:
   {
     ts_albmed_fluxes_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_albmed_fluxes_,
-        blitz::shape(transfer_struct_c.ts_albmed_fluxes__f_shapes[0],
-                     transfer_struct_c.ts_albmed_fluxes__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_albmed_fluxes_f_shapes[0],
+                     transfer_struct_c.ts_albmed_fluxes_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_albmed_user_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_albmed_user_,
-        blitz::shape(transfer_struct_c.ts_albmed_user__f_shapes[0],
-                     transfer_struct_c.ts_albmed_user__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_albmed_user_f_shapes[0],
+                     transfer_struct_c.ts_albmed_user_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_contribs_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_contribs_,
-        blitz::shape(transfer_struct_c.ts_contribs__f_shapes[0],
-                     transfer_struct_c.ts_contribs__f_shapes[1],
-                     transfer_struct_c.ts_contribs__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_contribs_f_shapes[0],
+                     transfer_struct_c.ts_contribs_f_shapes[1],
+                     transfer_struct_c.ts_contribs_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_dnflux_direct_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_dnflux_direct_,
-        blitz::shape(transfer_struct_c.ts_dnflux_direct__f_shapes[0],
-                     transfer_struct_c.ts_dnflux_direct__f_shapes[1],
-                     transfer_struct_c.ts_dnflux_direct__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_dnflux_direct_f_shapes[0],
+                     transfer_struct_c.ts_dnflux_direct_f_shapes[1],
+                     transfer_struct_c.ts_dnflux_direct_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_dnmeanst_direct_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_dnmeanst_direct_,
-        blitz::shape(transfer_struct_c.ts_dnmeanst_direct__f_shapes[0],
-                     transfer_struct_c.ts_dnmeanst_direct__f_shapes[1],
-                     transfer_struct_c.ts_dnmeanst_direct__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_dnmeanst_direct_f_shapes[0],
+                     transfer_struct_c.ts_dnmeanst_direct_f_shapes[1],
+                     transfer_struct_c.ts_dnmeanst_direct_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_flux_diffuse_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_flux_diffuse_,
-        blitz::shape(transfer_struct_c.ts_flux_diffuse__f_shapes[0],
-                     transfer_struct_c.ts_flux_diffuse__f_shapes[1],
-                     transfer_struct_c.ts_flux_diffuse__f_shapes[2],
-                     transfer_struct_c.ts_flux_diffuse__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_flux_diffuse_f_shapes[0],
+                     transfer_struct_c.ts_flux_diffuse_f_shapes[1],
+                     transfer_struct_c.ts_flux_diffuse_f_shapes[2],
+                     transfer_struct_c.ts_flux_diffuse_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_fourier_saved_.reference(blitz::Array<int, 1>(
         transfer_struct_c.ts_fourier_saved_,
-        blitz::shape(transfer_struct_c.ts_fourier_saved__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_fourier_saved_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_layer_mssts_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_layer_mssts_,
-        blitz::shape(transfer_struct_c.ts_layer_mssts__f_shapes[0],
-                     transfer_struct_c.ts_layer_mssts__f_shapes[1],
-                     transfer_struct_c.ts_layer_mssts__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_layer_mssts_f_shapes[0],
+                     transfer_struct_c.ts_layer_mssts_f_shapes[1],
+                     transfer_struct_c.ts_layer_mssts_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_lostrans_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_lostrans_,
-        blitz::shape(transfer_struct_c.ts_lostrans__f_shapes[0],
-                     transfer_struct_c.ts_lostrans__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_lostrans_f_shapes[0],
+                     transfer_struct_c.ts_lostrans_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_meanst_diffuse_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_meanst_diffuse_,
-        blitz::shape(transfer_struct_c.ts_meanst_diffuse__f_shapes[0],
-                     transfer_struct_c.ts_meanst_diffuse__f_shapes[1],
-                     transfer_struct_c.ts_meanst_diffuse__f_shapes[2],
-                     transfer_struct_c.ts_meanst_diffuse__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_meanst_diffuse_f_shapes[0],
+                     transfer_struct_c.ts_meanst_diffuse_f_shapes[1],
+                     transfer_struct_c.ts_meanst_diffuse_f_shapes[2],
+                     transfer_struct_c.ts_meanst_diffuse_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_pathgeoms_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_pathgeoms_,
-        blitz::shape(transfer_struct_c.ts_pathgeoms__f_shapes[0],
-                     transfer_struct_c.ts_pathgeoms__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_pathgeoms_f_shapes[0],
+                     transfer_struct_c.ts_pathgeoms_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_planetary_transterm_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_planetary_transterm_,
-        blitz::shape(transfer_struct_c.ts_planetary_transterm__f_shapes[0],
-                     transfer_struct_c.ts_planetary_transterm__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_planetary_transterm_f_shapes[0],
+                     transfer_struct_c.ts_planetary_transterm_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_solarbeam_boatrans_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_solarbeam_boatrans_,
-        blitz::shape(transfer_struct_c.ts_solarbeam_boatrans__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_solarbeam_boatrans_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_stokes_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_stokes_,
-        blitz::shape(transfer_struct_c.ts_stokes__f_shapes[0],
-                     transfer_struct_c.ts_stokes__f_shapes[1],
-                     transfer_struct_c.ts_stokes__f_shapes[2],
-                     transfer_struct_c.ts_stokes__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_stokes_f_shapes[0],
+                     transfer_struct_c.ts_stokes_f_shapes[1],
+                     transfer_struct_c.ts_stokes_f_shapes[2],
+                     transfer_struct_c.ts_stokes_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_surf_mssts_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_surf_mssts_,
-        blitz::shape(transfer_struct_c.ts_surf_mssts__f_shapes[0],
-                     transfer_struct_c.ts_surf_mssts__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_surf_mssts_f_shapes[0],
+                     transfer_struct_c.ts_surf_mssts_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_sza_offsets_.reference(blitz::Array<int, 1>(
         transfer_struct_c.ts_sza_offsets_,
-        blitz::shape(transfer_struct_c.ts_sza_offsets__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_sza_offsets_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_szd_offsets_.reference(blitz::Array<int, 1>(
         transfer_struct_c.ts_szd_offsets_,
-        blitz::shape(transfer_struct_c.ts_szd_offsets__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_szd_offsets_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_trnmed_fluxes_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_trnmed_fluxes_,
-        blitz::shape(transfer_struct_c.ts_trnmed_fluxes__f_shapes[0],
-                     transfer_struct_c.ts_trnmed_fluxes__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_trnmed_fluxes_f_shapes[0],
+                     transfer_struct_c.ts_trnmed_fluxes_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_trnmed_user_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_trnmed_user_,
-        blitz::shape(transfer_struct_c.ts_trnmed_user__f_shapes[0],
-                     transfer_struct_c.ts_trnmed_user__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_trnmed_user_f_shapes[0],
+                     transfer_struct_c.ts_trnmed_user_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_vza_offsets_.reference(blitz::Array<int, 2>(
         transfer_struct_c.ts_vza_offsets_,
-        blitz::shape(transfer_struct_c.ts_vza_offsets__f_shapes[0],
-                     transfer_struct_c.ts_vza_offsets__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_vza_offsets_f_shapes[0],
+                     transfer_struct_c.ts_vza_offsets_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_main_outputs transfer_struct_c;
+  struct vlidort_main_outputs transfer_struct_c{};
 
   blitz::Array<double, 2> ts_albmed_fluxes_;
   blitz::Array<double, 2> ts_albmed_user_;
@@ -7618,20 +7663,20 @@ void vlidort_wladjusted_outputs_c_destroy(void** fortran_type_c);
 
 struct vlidort_wladjusted_outputs {
   double* ts_wladjusted_direct_;
-  int ts_wladjusted_direct__f_shapes[4];
-  int ts_wladjusted_direct__f_byte_size;
+  int ts_wladjusted_direct_f_shapes[4];
+  int ts_wladjusted_direct_f_byte_size;
 
   double* ts_wladjusted_f_ords_0_;
-  int ts_wladjusted_f_ords_0__f_shapes[4];
-  int ts_wladjusted_f_ords_0__f_byte_size;
+  int ts_wladjusted_f_ords_0_f_shapes[4];
+  int ts_wladjusted_f_ords_0_f_byte_size;
 
   double* ts_wladjusted_f_user_0_;
-  int ts_wladjusted_f_user_0__f_shapes[4];
-  int ts_wladjusted_f_user_0__f_byte_size;
+  int ts_wladjusted_f_user_0_f_shapes[4];
+  int ts_wladjusted_f_user_0_f_byte_size;
 
   double* ts_wladjusted_isotropic_;
-  int ts_wladjusted_isotropic__f_shapes[2];
-  int ts_wladjusted_isotropic__f_byte_size;
+  int ts_wladjusted_isotropic_f_shapes[2];
+  int ts_wladjusted_isotropic_f_byte_size;
 };
 
 // Links to type: "vlidort_wladjusted_outputs" from module: "vlidort_outputs_def_m" in file: "vlidort_outputs_def.f90"
@@ -7647,7 +7692,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Wladjusted_Outputs(void* allocated_f_type_c)
+  explicit VLidort_Wladjusted_Outputs(void* allocated_f_type_c)
     : Spurr_Wladjusted_Outputs_Base(allocated_f_type_c)
   {
     vlidort_wladjusted_outputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -7655,8 +7700,12 @@ public:
     link_nested_types();
   }
 
+  VLidort_Wladjusted_Outputs(const VLidort_Wladjusted_Outputs&) = delete;
+  VLidort_Wladjusted_Outputs&
+  operator=(const VLidort_Wladjusted_Outputs&) = delete;
+
   // Deallocate
-  ~VLidort_Wladjusted_Outputs()
+  ~VLidort_Wladjusted_Outputs() override
   {
     if(owns_pointer)
       vlidort_wladjusted_outputs_c_destroy(&fortran_type_c);
@@ -7708,34 +7757,32 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Wladjusted_Outputs:" << std::endl
-                  << "   ts_wladjusted_direct: " << std::endl
-                  << ts_wladjusted_direct() << std::endl
-                  << " ts_wladjusted_f_ords_0: " << std::endl
-                  << ts_wladjusted_f_ords_0() << std::endl
-                  << " ts_wladjusted_f_user_0: " << std::endl
-                  << ts_wladjusted_f_user_0() << std::endl
-                  << "ts_wladjusted_isotropic: " << std::endl
-                  << ts_wladjusted_isotropic() << std::endl;
+    output_stream << "VLidort_Wladjusted_Outputs:" << '\n'
+                  << "   ts_wladjusted_direct: " << '\n'
+                  << ts_wladjusted_direct() << '\n'
+                  << " ts_wladjusted_f_ords_0: " << '\n'
+                  << ts_wladjusted_f_ords_0() << '\n'
+                  << " ts_wladjusted_f_user_0: " << '\n'
+                  << ts_wladjusted_f_user_0() << '\n'
+                  << "ts_wladjusted_isotropic: " << '\n'
+                  << ts_wladjusted_isotropic() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_wladjusted_direct_",
                           sizeof(*transfer_struct_c.ts_wladjusted_direct_),
-                          transfer_struct_c.ts_wladjusted_direct__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_wladjusted_f_ords_0_",
-        sizeof(*transfer_struct_c.ts_wladjusted_f_ords_0_),
-        transfer_struct_c.ts_wladjusted_f_ords_0__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_wladjusted_f_user_0_",
-        sizeof(*transfer_struct_c.ts_wladjusted_f_user_0_),
-        transfer_struct_c.ts_wladjusted_f_user_0__f_byte_size);
+                          transfer_struct_c.ts_wladjusted_direct_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_wladjusted_f_ords_0_",
+                          sizeof(*transfer_struct_c.ts_wladjusted_f_ords_0_),
+                          transfer_struct_c.ts_wladjusted_f_ords_0_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_wladjusted_f_user_0_",
+                          sizeof(*transfer_struct_c.ts_wladjusted_f_user_0_),
+                          transfer_struct_c.ts_wladjusted_f_user_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_wladjusted_isotropic_",
         sizeof(*transfer_struct_c.ts_wladjusted_isotropic_),
-        transfer_struct_c.ts_wladjusted_isotropic__f_byte_size);
+        transfer_struct_c.ts_wladjusted_isotropic_f_byte_size);
   }
 
 private:
@@ -7743,35 +7790,35 @@ private:
   {
     ts_wladjusted_direct_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_wladjusted_direct_,
-        blitz::shape(transfer_struct_c.ts_wladjusted_direct__f_shapes[0],
-                     transfer_struct_c.ts_wladjusted_direct__f_shapes[1],
-                     transfer_struct_c.ts_wladjusted_direct__f_shapes[2],
-                     transfer_struct_c.ts_wladjusted_direct__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_wladjusted_direct_f_shapes[0],
+                     transfer_struct_c.ts_wladjusted_direct_f_shapes[1],
+                     transfer_struct_c.ts_wladjusted_direct_f_shapes[2],
+                     transfer_struct_c.ts_wladjusted_direct_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_wladjusted_f_ords_0_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_wladjusted_f_ords_0_,
-        blitz::shape(transfer_struct_c.ts_wladjusted_f_ords_0__f_shapes[0],
-                     transfer_struct_c.ts_wladjusted_f_ords_0__f_shapes[1],
-                     transfer_struct_c.ts_wladjusted_f_ords_0__f_shapes[2],
-                     transfer_struct_c.ts_wladjusted_f_ords_0__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_wladjusted_f_ords_0_f_shapes[0],
+                     transfer_struct_c.ts_wladjusted_f_ords_0_f_shapes[1],
+                     transfer_struct_c.ts_wladjusted_f_ords_0_f_shapes[2],
+                     transfer_struct_c.ts_wladjusted_f_ords_0_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_wladjusted_f_user_0_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_wladjusted_f_user_0_,
-        blitz::shape(transfer_struct_c.ts_wladjusted_f_user_0__f_shapes[0],
-                     transfer_struct_c.ts_wladjusted_f_user_0__f_shapes[1],
-                     transfer_struct_c.ts_wladjusted_f_user_0__f_shapes[2],
-                     transfer_struct_c.ts_wladjusted_f_user_0__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_wladjusted_f_user_0_f_shapes[0],
+                     transfer_struct_c.ts_wladjusted_f_user_0_f_shapes[1],
+                     transfer_struct_c.ts_wladjusted_f_user_0_f_shapes[2],
+                     transfer_struct_c.ts_wladjusted_f_user_0_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_wladjusted_isotropic_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_wladjusted_isotropic_,
-        blitz::shape(transfer_struct_c.ts_wladjusted_isotropic__f_shapes[0],
-                     transfer_struct_c.ts_wladjusted_isotropic__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_wladjusted_isotropic_f_shapes[0],
+                     transfer_struct_c.ts_wladjusted_isotropic_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_wladjusted_outputs transfer_struct_c;
+  struct vlidort_wladjusted_outputs transfer_struct_c{};
 
   blitz::Array<double, 4> ts_wladjusted_direct_;
   blitz::Array<double, 4> ts_wladjusted_f_ords_0_;
@@ -7813,28 +7860,28 @@ void v_exception_handling_ts_trace_3_get(void** fortran_type_c,
 
 struct vlidort_exception_handling {
 
-  int ts_actions__f_shapes[1];
-  int ts_actions__f_len;
+  int ts_actions_f_shapes[1];
+  int ts_actions_f_len;
 
-  int ts_checkmessages__f_shapes[1];
-  int ts_checkmessages__f_len;
+  int ts_checkmessages_f_shapes[1];
+  int ts_checkmessages_f_len;
 
-  int ts_message__f_len;
+  int ts_message_f_len;
 
   int* ts_ncheckmessages_;
-  int ts_ncheckmessages__f_byte_size;
+  int ts_ncheckmessages_f_byte_size;
 
   int* ts_status_calculation_;
-  int ts_status_calculation__f_byte_size;
+  int ts_status_calculation_f_byte_size;
 
   int* ts_status_inputcheck_;
-  int ts_status_inputcheck__f_byte_size;
+  int ts_status_inputcheck_f_byte_size;
 
-  int ts_trace_1__f_len;
+  int ts_trace_1_f_len;
 
-  int ts_trace_2__f_len;
+  int ts_trace_2_f_len;
 
-  int ts_trace_3__f_len;
+  int ts_trace_3_f_len;
 };
 
 // Links to type: "vlidort_exception_handling" from module: "vlidort_outputs_def_m" in file: "vlidort_outputs_def.f90"
@@ -7850,7 +7897,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Exception_Handling(void* allocated_f_type_c)
+  explicit VLidort_Exception_Handling(void* allocated_f_type_c)
     : Spurr_Exception_Handling_Base(allocated_f_type_c)
   {
     vlidort_exception_handling_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -7858,8 +7905,12 @@ public:
     link_nested_types();
   }
 
+  VLidort_Exception_Handling(const VLidort_Exception_Handling&) = delete;
+  VLidort_Exception_Handling&
+  operator=(const VLidort_Exception_Handling&) = delete;
+
   // Deallocate
-  ~VLidort_Exception_Handling()
+  ~VLidort_Exception_Handling() override
   {
     if(owns_pointer)
       vlidort_exception_handling_c_destroy(&fortran_type_c);
@@ -7869,17 +7920,16 @@ public:
   {
     std::vector<std::string> ts_actions_ret;
     blitz::Array<char, 2> ts_actions_lcl = blitz::Array<char, 2>(
-        transfer_struct_c.ts_actions__f_shapes[0],
-        transfer_struct_c.ts_actions__f_len + 1, blitz::ColumnMajorArray<2>());
+        transfer_struct_c.ts_actions_f_shapes[0],
+        transfer_struct_c.ts_actions_f_len + 1, blitz::ColumnMajorArray<2>());
     v_exception_handling_ts_actions_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.ts_actions__f_shapes[0],
-        &transfer_struct_c.ts_actions__f_len, ts_actions_lcl.dataFirst());
+        &transfer_struct_c.ts_actions_f_shapes[0],
+        &transfer_struct_c.ts_actions_f_len, ts_actions_lcl.dataFirst());
+    ts_actions_ret.reserve(static_cast<std::size_t>(ts_actions_lcl.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < ts_actions_lcl.extent(0); dim_0_idx++)
-      ts_actions_ret.push_back(std::string(
-          std::string(ts_actions_lcl(dim_0_idx, blitz::Range::all()).begin(),
-                      ts_actions_lcl(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      ts_actions_ret.push_back(
+          fortran_string(ts_actions_lcl(dim_0_idx, blitz::Range::all())));
     return ts_actions_ret;
   }
 
@@ -7887,21 +7937,20 @@ public:
   {
     std::vector<std::string> ts_checkmessages_ret;
     blitz::Array<char, 2> ts_checkmessages_lcl =
-        blitz::Array<char, 2>(transfer_struct_c.ts_checkmessages__f_shapes[0],
-                              transfer_struct_c.ts_checkmessages__f_len + 1,
+        blitz::Array<char, 2>(transfer_struct_c.ts_checkmessages_f_shapes[0],
+                              transfer_struct_c.ts_checkmessages_f_len + 1,
                               blitz::ColumnMajorArray<2>());
     v_exception_handling_ts_checkmessages_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.ts_checkmessages__f_shapes[0],
-        &transfer_struct_c.ts_checkmessages__f_len,
+        &transfer_struct_c.ts_checkmessages_f_shapes[0],
+        &transfer_struct_c.ts_checkmessages_f_len,
         ts_checkmessages_lcl.dataFirst());
+    ts_checkmessages_ret.reserve(
+        static_cast<std::size_t>(ts_checkmessages_lcl.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < ts_checkmessages_lcl.extent(0);
         dim_0_idx++)
-      ts_checkmessages_ret.push_back(std::string(
-          std::string(
-              ts_checkmessages_lcl(dim_0_idx, blitz::Range::all()).begin(),
-              ts_checkmessages_lcl(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      ts_checkmessages_ret.push_back(
+          fortran_string(ts_checkmessages_lcl(dim_0_idx, blitz::Range::all())));
     return ts_checkmessages_ret;
   }
 
@@ -7909,14 +7958,11 @@ public:
   {
     std::string ts_message_ret;
     blitz::Array<char, 1> ts_message_lcl = blitz::Array<char, 1>(
-        transfer_struct_c.ts_message__f_len + 1, blitz::ColumnMajorArray<1>());
+        transfer_struct_c.ts_message_f_len + 1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_message_get(const_cast<void**>(&fortran_type_c),
-                                        &transfer_struct_c.ts_message__f_len,
+                                        &transfer_struct_c.ts_message_f_len,
                                         ts_message_lcl.dataFirst());
-    ts_message_ret =
-        (std::string(std::string(ts_message_lcl(blitz::Range::all()).begin(),
-                                 ts_message_lcl(blitz::Range::all()).end())
-                         .c_str()));
+    ts_message_ret = fortran_string(ts_message_lcl(blitz::Range::all()));
     return ts_message_ret;
   }
 
@@ -7954,14 +8000,11 @@ public:
   {
     std::string ts_trace_1_ret;
     blitz::Array<char, 1> ts_trace_1_lcl = blitz::Array<char, 1>(
-        transfer_struct_c.ts_trace_1__f_len + 1, blitz::ColumnMajorArray<1>());
+        transfer_struct_c.ts_trace_1_f_len + 1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_trace_1_get(const_cast<void**>(&fortran_type_c),
-                                        &transfer_struct_c.ts_trace_1__f_len,
+                                        &transfer_struct_c.ts_trace_1_f_len,
                                         ts_trace_1_lcl.dataFirst());
-    ts_trace_1_ret =
-        (std::string(std::string(ts_trace_1_lcl(blitz::Range::all()).begin(),
-                                 ts_trace_1_lcl(blitz::Range::all()).end())
-                         .c_str()));
+    ts_trace_1_ret = fortran_string(ts_trace_1_lcl(blitz::Range::all()));
     return ts_trace_1_ret;
   }
 
@@ -7969,14 +8012,11 @@ public:
   {
     std::string ts_trace_2_ret;
     blitz::Array<char, 1> ts_trace_2_lcl = blitz::Array<char, 1>(
-        transfer_struct_c.ts_trace_2__f_len + 1, blitz::ColumnMajorArray<1>());
+        transfer_struct_c.ts_trace_2_f_len + 1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_trace_2_get(const_cast<void**>(&fortran_type_c),
-                                        &transfer_struct_c.ts_trace_2__f_len,
+                                        &transfer_struct_c.ts_trace_2_f_len,
                                         ts_trace_2_lcl.dataFirst());
-    ts_trace_2_ret =
-        (std::string(std::string(ts_trace_2_lcl(blitz::Range::all()).begin(),
-                                 ts_trace_2_lcl(blitz::Range::all()).end())
-                         .c_str()));
+    ts_trace_2_ret = fortran_string(ts_trace_2_lcl(blitz::Range::all()));
     return ts_trace_2_ret;
   }
 
@@ -7984,59 +8024,54 @@ public:
   {
     std::string ts_trace_3_ret;
     blitz::Array<char, 1> ts_trace_3_lcl = blitz::Array<char, 1>(
-        transfer_struct_c.ts_trace_3__f_len + 1, blitz::ColumnMajorArray<1>());
+        transfer_struct_c.ts_trace_3_f_len + 1, blitz::ColumnMajorArray<1>());
     v_exception_handling_ts_trace_3_get(const_cast<void**>(&fortran_type_c),
-                                        &transfer_struct_c.ts_trace_3__f_len,
+                                        &transfer_struct_c.ts_trace_3_f_len,
                                         ts_trace_3_lcl.dataFirst());
-    ts_trace_3_ret =
-        (std::string(std::string(ts_trace_3_lcl(blitz::Range::all()).begin(),
-                                 ts_trace_3_lcl(blitz::Range::all()).end())
-                         .c_str()));
+    ts_trace_3_ret = fortran_string(ts_trace_3_lcl(blitz::Range::all()));
     return ts_trace_3_ret;
   }
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Exception_Handling:" << std::endl
-                  << "           ts_actions: " << std::endl;
+    output_stream << "VLidort_Exception_Handling:" << '\n'
+                  << "           ts_actions: " << '\n';
     std::vector<std::string> ts_actions_lcl = ts_actions();
     for(unsigned int idx = 0; idx < ts_actions_lcl.size(); idx++)
-      if(ts_actions_lcl[idx].length() > 0)
+      if(!ts_actions_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << ts_actions_lcl[idx] << "\""
-                      << std::endl;
-    output_stream << "     ts_checkmessages: " << std::endl;
+                      << '\n';
+    output_stream << "     ts_checkmessages: " << '\n';
     std::vector<std::string> ts_checkmessages_lcl = ts_checkmessages();
     for(unsigned int idx = 0; idx < ts_checkmessages_lcl.size(); idx++)
-      if(ts_checkmessages_lcl[idx].length() > 0)
+      if(!ts_checkmessages_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << ts_checkmessages_lcl[idx]
-                      << "\"" << std::endl;
+                      << "\"" << '\n';
     output_stream << "           ts_message: " << "\"" << ts_message() << "\""
-                  << std::endl
-                  << "    ts_ncheckmessages: " << ts_ncheckmessages()
-                  << std::endl
+                  << '\n'
+                  << "    ts_ncheckmessages: " << ts_ncheckmessages() << '\n'
                   << "ts_status_calculation: " << ts_status_calculation()
-                  << std::endl
-                  << " ts_status_inputcheck: " << ts_status_inputcheck()
-                  << std::endl
+                  << '\n'
+                  << " ts_status_inputcheck: " << ts_status_inputcheck() << '\n'
                   << "           ts_trace_1: " << "\"" << ts_trace_1() << "\""
-                  << std::endl
+                  << '\n'
                   << "           ts_trace_2: " << "\"" << ts_trace_2() << "\""
-                  << std::endl
+                  << '\n'
                   << "           ts_trace_3: " << "\"" << ts_trace_3() << "\""
-                  << std::endl;
+                  << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_ncheckmessages_",
                           sizeof(*transfer_struct_c.ts_ncheckmessages_),
-                          transfer_struct_c.ts_ncheckmessages__f_byte_size);
+                          transfer_struct_c.ts_ncheckmessages_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_status_calculation_",
                           sizeof(*transfer_struct_c.ts_status_calculation_),
-                          transfer_struct_c.ts_status_calculation__f_byte_size);
+                          transfer_struct_c.ts_status_calculation_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_status_inputcheck_",
                           sizeof(*transfer_struct_c.ts_status_inputcheck_),
-                          transfer_struct_c.ts_status_inputcheck__f_byte_size);
+                          transfer_struct_c.ts_status_inputcheck_f_byte_size);
   }
 
 private:
@@ -8044,7 +8079,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vlidort_exception_handling transfer_struct_c;
+  struct vlidort_exception_handling transfer_struct_c{};
 };
 
 // Links to type: "vlidort_input_exception_handling" from module: "vlidort_outputs_def_m" in file: "vlidort_outputs_def.f90"
@@ -8068,17 +8103,17 @@ void v_input_exception_handling_ts_inputmessages_get(
 
 struct vlidort_input_exception_handling {
 
-  int ts_inputactions__f_shapes[1];
-  int ts_inputactions__f_len;
+  int ts_inputactions_f_shapes[1];
+  int ts_inputactions_f_len;
 
-  int ts_inputmessages__f_shapes[1];
-  int ts_inputmessages__f_len;
+  int ts_inputmessages_f_shapes[1];
+  int ts_inputmessages_f_len;
 
   int* ts_ninputmessages_;
-  int ts_ninputmessages__f_byte_size;
+  int ts_ninputmessages_f_byte_size;
 
   int* ts_status_inputread_;
-  int ts_status_inputread__f_byte_size;
+  int ts_status_inputread_f_byte_size;
 };
 
 // Links to type: "vlidort_input_exception_handling" from module: "vlidort_outputs_def_m" in file: "vlidort_outputs_def.f90"
@@ -8095,7 +8130,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Input_Exception_Handling(void* allocated_f_type_c)
+  explicit VLidort_Input_Exception_Handling(void* allocated_f_type_c)
     : Spurr_Input_Exception_Handling_Base(allocated_f_type_c)
   {
     vlidort_input_exception_handling_c_init_only(&transfer_struct_c,
@@ -8104,8 +8139,13 @@ public:
     link_nested_types();
   }
 
+  VLidort_Input_Exception_Handling(const VLidort_Input_Exception_Handling&) =
+      delete;
+  VLidort_Input_Exception_Handling&
+  operator=(const VLidort_Input_Exception_Handling&) = delete;
+
   // Deallocate
-  ~VLidort_Input_Exception_Handling()
+  ~VLidort_Input_Exception_Handling() override
   {
     if(owns_pointer)
       vlidort_input_exception_handling_c_destroy(&fortran_type_c);
@@ -8115,21 +8155,20 @@ public:
   {
     std::vector<std::string> ts_inputactions_ret;
     blitz::Array<char, 2> ts_inputactions_lcl =
-        blitz::Array<char, 2>(transfer_struct_c.ts_inputactions__f_shapes[0],
-                              transfer_struct_c.ts_inputactions__f_len + 1,
+        blitz::Array<char, 2>(transfer_struct_c.ts_inputactions_f_shapes[0],
+                              transfer_struct_c.ts_inputactions_f_len + 1,
                               blitz::ColumnMajorArray<2>());
     v_input_exception_handling_ts_inputactions_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.ts_inputactions__f_shapes[0],
-        &transfer_struct_c.ts_inputactions__f_len,
+        &transfer_struct_c.ts_inputactions_f_shapes[0],
+        &transfer_struct_c.ts_inputactions_f_len,
         ts_inputactions_lcl.dataFirst());
+    ts_inputactions_ret.reserve(
+        static_cast<std::size_t>(ts_inputactions_lcl.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < ts_inputactions_lcl.extent(0);
         dim_0_idx++)
-      ts_inputactions_ret.push_back(std::string(
-          std::string(
-              ts_inputactions_lcl(dim_0_idx, blitz::Range::all()).begin(),
-              ts_inputactions_lcl(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      ts_inputactions_ret.push_back(
+          fortran_string(ts_inputactions_lcl(dim_0_idx, blitz::Range::all())));
     return ts_inputactions_ret;
   }
 
@@ -8137,21 +8176,20 @@ public:
   {
     std::vector<std::string> ts_inputmessages_ret;
     blitz::Array<char, 2> ts_inputmessages_lcl =
-        blitz::Array<char, 2>(transfer_struct_c.ts_inputmessages__f_shapes[0],
-                              transfer_struct_c.ts_inputmessages__f_len + 1,
+        blitz::Array<char, 2>(transfer_struct_c.ts_inputmessages_f_shapes[0],
+                              transfer_struct_c.ts_inputmessages_f_len + 1,
                               blitz::ColumnMajorArray<2>());
     v_input_exception_handling_ts_inputmessages_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.ts_inputmessages__f_shapes[0],
-        &transfer_struct_c.ts_inputmessages__f_len,
+        &transfer_struct_c.ts_inputmessages_f_shapes[0],
+        &transfer_struct_c.ts_inputmessages_f_len,
         ts_inputmessages_lcl.dataFirst());
+    ts_inputmessages_ret.reserve(
+        static_cast<std::size_t>(ts_inputmessages_lcl.extent(0)));
     for(int dim_0_idx = 0; dim_0_idx < ts_inputmessages_lcl.extent(0);
         dim_0_idx++)
-      ts_inputmessages_ret.push_back(std::string(
-          std::string(
-              ts_inputmessages_lcl(dim_0_idx, blitz::Range::all()).begin(),
-              ts_inputmessages_lcl(dim_0_idx, blitz::Range::all()).end())
-              .c_str()));
+      ts_inputmessages_ret.push_back(
+          fortran_string(ts_inputmessages_lcl(dim_0_idx, blitz::Range::all())));
     return ts_inputmessages_ret;
   }
 
@@ -8177,32 +8215,31 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Input_Exception_Handling:" << std::endl
-                  << "    ts_inputactions: " << std::endl;
+    output_stream << "VLidort_Input_Exception_Handling:" << '\n'
+                  << "    ts_inputactions: " << '\n';
     std::vector<std::string> ts_inputactions_lcl = ts_inputactions();
     for(unsigned int idx = 0; idx < ts_inputactions_lcl.size(); idx++)
-      if(ts_inputactions_lcl[idx].length() > 0)
+      if(!ts_inputactions_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << ts_inputactions_lcl[idx]
-                      << "\"" << std::endl;
-    output_stream << "   ts_inputmessages: " << std::endl;
+                      << "\"" << '\n';
+    output_stream << "   ts_inputmessages: " << '\n';
     std::vector<std::string> ts_inputmessages_lcl = ts_inputmessages();
     for(unsigned int idx = 0; idx < ts_inputmessages_lcl.size(); idx++)
-      if(ts_inputmessages_lcl[idx].length() > 0)
+      if(!ts_inputmessages_lcl[idx].empty())
         output_stream << "  [" << idx << "]: \"" << ts_inputmessages_lcl[idx]
-                      << "\"" << std::endl;
-    output_stream << "  ts_ninputmessages: " << ts_ninputmessages() << std::endl
-                  << "ts_status_inputread: " << ts_status_inputread()
-                  << std::endl;
+                      << "\"" << '\n';
+    output_stream << "  ts_ninputmessages: " << ts_ninputmessages() << '\n'
+                  << "ts_status_inputread: " << ts_status_inputread() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_ninputmessages_",
                           sizeof(*transfer_struct_c.ts_ninputmessages_),
-                          transfer_struct_c.ts_ninputmessages__f_byte_size);
+                          transfer_struct_c.ts_ninputmessages_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_status_inputread_",
                           sizeof(*transfer_struct_c.ts_status_inputread_),
-                          transfer_struct_c.ts_status_inputread__f_byte_size);
+                          transfer_struct_c.ts_status_inputread_f_byte_size);
   }
 
 private:
@@ -8210,7 +8247,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vlidort_input_exception_handling transfer_struct_c;
+  struct vlidort_input_exception_handling transfer_struct_c{};
 };
 
 // Links to type: "vlidort_outputs" from module: "vlidort_outputs_def_m" in file: "vlidort_outputs_def.f90"
@@ -8226,13 +8263,13 @@ void vlidort_outputs_c_destroy(void** fortran_type_c);
 
 struct vlidort_outputs {
   void* main_;
-  int main__f_byte_size;
+  int main_f_byte_size;
 
   void* status_;
-  int status__f_byte_size;
+  int status_f_byte_size;
 
   void* wlout_;
-  int wlout__f_byte_size;
+  int wlout_f_byte_size;
 };
 
 // Links to type: "vlidort_outputs" from module: "vlidort_outputs_def_m" in file: "vlidort_outputs_def.f90"
@@ -8247,7 +8284,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Outputs(void* allocated_f_type_c)
+  explicit VLidort_Outputs(void* allocated_f_type_c)
     : Spurr_Outputs_Base(allocated_f_type_c)
   {
     vlidort_outputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -8255,8 +8292,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Outputs(const VLidort_Outputs&) = delete;
+  VLidort_Outputs& operator=(const VLidort_Outputs&) = delete;
+
   // Deallocate
-  ~VLidort_Outputs()
+  ~VLidort_Outputs() override
   {
     if(owns_pointer)
       vlidort_outputs_c_destroy(&fortran_type_c);
@@ -8324,10 +8364,10 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Outputs:" << std::endl
-                  << "  main: " << main() << std::endl
-                  << "status: " << status() << std::endl
-                  << " wlout: " << wlout() << std::endl;
+    output_stream << "VLidort_Outputs:" << '\n'
+                  << "  main: " << main() << '\n'
+                  << "status: " << status() << '\n'
+                  << " wlout: " << wlout() << '\n';
   }
 
   void check_byte_sizes() override {}
@@ -8342,7 +8382,7 @@ private:
     wlout_.reset(new VLidort_Wladjusted_Outputs(transfer_struct_c.wlout_));
   }
 
-  struct vlidort_outputs transfer_struct_c;
+  struct vlidort_outputs transfer_struct_c{};
 
   boost::shared_ptr<VLidort_Main_Outputs> main_;
   boost::shared_ptr<VLidort_Exception_Handling> status_;
@@ -8362,32 +8402,32 @@ void vlidort_sup_brdf_c_destroy(void** fortran_type_c);
 
 struct vlidort_sup_brdf {
   double* ts_brdf_f_;
-  int ts_brdf_f__f_shapes[4];
-  int ts_brdf_f__f_byte_size;
+  int ts_brdf_f_f_shapes[4];
+  int ts_brdf_f_f_byte_size;
 
   double* ts_brdf_f_0_;
-  int ts_brdf_f_0__f_shapes[4];
-  int ts_brdf_f_0__f_byte_size;
+  int ts_brdf_f_0_f_shapes[4];
+  int ts_brdf_f_0_f_byte_size;
 
   double* ts_emissivity_;
-  int ts_emissivity__f_shapes[2];
-  int ts_emissivity__f_byte_size;
+  int ts_emissivity_f_shapes[2];
+  int ts_emissivity_f_byte_size;
 
   double* ts_exactdb_brdfunc_;
-  int ts_exactdb_brdfunc__f_shapes[4];
-  int ts_exactdb_brdfunc__f_byte_size;
+  int ts_exactdb_brdfunc_f_shapes[4];
+  int ts_exactdb_brdfunc_f_byte_size;
 
   double* ts_user_brdf_f_;
-  int ts_user_brdf_f__f_shapes[4];
-  int ts_user_brdf_f__f_byte_size;
+  int ts_user_brdf_f_f_shapes[4];
+  int ts_user_brdf_f_f_byte_size;
 
   double* ts_user_brdf_f_0_;
-  int ts_user_brdf_f_0__f_shapes[4];
-  int ts_user_brdf_f_0__f_byte_size;
+  int ts_user_brdf_f_0_f_shapes[4];
+  int ts_user_brdf_f_0_f_byte_size;
 
   double* ts_user_emissivity_;
-  int ts_user_emissivity__f_shapes[2];
-  int ts_user_emissivity__f_byte_size;
+  int ts_user_emissivity_f_shapes[2];
+  int ts_user_emissivity_f_byte_size;
 };
 
 // Links to type: "vlidort_sup_brdf" from module: "vlidort_sup_brdf_def_m" in file: "vlidort_sup_brdf_def.f90"
@@ -8402,7 +8442,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Sup_Brdf(void* allocated_f_type_c)
+  explicit VLidort_Sup_Brdf(void* allocated_f_type_c)
     : Spurr_Sup_Brdf_Base(allocated_f_type_c)
   {
     vlidort_sup_brdf_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -8410,8 +8450,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Sup_Brdf(const VLidort_Sup_Brdf&) = delete;
+  VLidort_Sup_Brdf& operator=(const VLidort_Sup_Brdf&) = delete;
+
   // Deallocate
-  ~VLidort_Sup_Brdf()
+  ~VLidort_Sup_Brdf() override
   {
     if(owns_pointer)
       vlidort_sup_brdf_c_destroy(&fortran_type_c);
@@ -8483,45 +8526,45 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Sup_Brdf:" << std::endl
-                  << "         ts_brdf_f: " << std::endl
-                  << ts_brdf_f() << std::endl
-                  << "       ts_brdf_f_0: " << std::endl
-                  << ts_brdf_f_0() << std::endl
-                  << "     ts_emissivity: " << std::endl
-                  << ts_emissivity() << std::endl
-                  << "ts_exactdb_brdfunc: " << std::endl
-                  << ts_exactdb_brdfunc() << std::endl
-                  << "    ts_user_brdf_f: " << std::endl
-                  << ts_user_brdf_f() << std::endl
-                  << "  ts_user_brdf_f_0: " << std::endl
-                  << ts_user_brdf_f_0() << std::endl
-                  << "ts_user_emissivity: " << std::endl
-                  << ts_user_emissivity() << std::endl;
+    output_stream << "VLidort_Sup_Brdf:" << '\n'
+                  << "         ts_brdf_f: " << '\n'
+                  << ts_brdf_f() << '\n'
+                  << "       ts_brdf_f_0: " << '\n'
+                  << ts_brdf_f_0() << '\n'
+                  << "     ts_emissivity: " << '\n'
+                  << ts_emissivity() << '\n'
+                  << "ts_exactdb_brdfunc: " << '\n'
+                  << ts_exactdb_brdfunc() << '\n'
+                  << "    ts_user_brdf_f: " << '\n'
+                  << ts_user_brdf_f() << '\n'
+                  << "  ts_user_brdf_f_0: " << '\n'
+                  << ts_user_brdf_f_0() << '\n'
+                  << "ts_user_emissivity: " << '\n'
+                  << ts_user_emissivity() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_brdf_f_", sizeof(*transfer_struct_c.ts_brdf_f_),
-                          transfer_struct_c.ts_brdf_f__f_byte_size);
+                          transfer_struct_c.ts_brdf_f_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_brdf_f_0_",
                           sizeof(*transfer_struct_c.ts_brdf_f_0_),
-                          transfer_struct_c.ts_brdf_f_0__f_byte_size);
+                          transfer_struct_c.ts_brdf_f_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_emissivity_",
                           sizeof(*transfer_struct_c.ts_emissivity_),
-                          transfer_struct_c.ts_emissivity__f_byte_size);
+                          transfer_struct_c.ts_emissivity_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_exactdb_brdfunc_",
                           sizeof(*transfer_struct_c.ts_exactdb_brdfunc_),
-                          transfer_struct_c.ts_exactdb_brdfunc__f_byte_size);
+                          transfer_struct_c.ts_exactdb_brdfunc_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_user_brdf_f_",
                           sizeof(*transfer_struct_c.ts_user_brdf_f_),
-                          transfer_struct_c.ts_user_brdf_f__f_byte_size);
+                          transfer_struct_c.ts_user_brdf_f_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_user_brdf_f_0_",
                           sizeof(*transfer_struct_c.ts_user_brdf_f_0_),
-                          transfer_struct_c.ts_user_brdf_f_0__f_byte_size);
+                          transfer_struct_c.ts_user_brdf_f_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_user_emissivity_",
                           sizeof(*transfer_struct_c.ts_user_emissivity_),
-                          transfer_struct_c.ts_user_emissivity__f_byte_size);
+                          transfer_struct_c.ts_user_emissivity_f_byte_size);
   }
 
   void copy_from_sup(VBrdf_Sup_Outputs& supp_obj)
@@ -8539,54 +8582,54 @@ private:
   {
     ts_brdf_f_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_brdf_f_,
-        blitz::shape(transfer_struct_c.ts_brdf_f__f_shapes[0],
-                     transfer_struct_c.ts_brdf_f__f_shapes[1],
-                     transfer_struct_c.ts_brdf_f__f_shapes[2],
-                     transfer_struct_c.ts_brdf_f__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_brdf_f_f_shapes[0],
+                     transfer_struct_c.ts_brdf_f_f_shapes[1],
+                     transfer_struct_c.ts_brdf_f_f_shapes[2],
+                     transfer_struct_c.ts_brdf_f_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_brdf_f_0_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_brdf_f_0_,
-        blitz::shape(transfer_struct_c.ts_brdf_f_0__f_shapes[0],
-                     transfer_struct_c.ts_brdf_f_0__f_shapes[1],
-                     transfer_struct_c.ts_brdf_f_0__f_shapes[2],
-                     transfer_struct_c.ts_brdf_f_0__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_brdf_f_0_f_shapes[0],
+                     transfer_struct_c.ts_brdf_f_0_f_shapes[1],
+                     transfer_struct_c.ts_brdf_f_0_f_shapes[2],
+                     transfer_struct_c.ts_brdf_f_0_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_emissivity_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_emissivity_,
-        blitz::shape(transfer_struct_c.ts_emissivity__f_shapes[0],
-                     transfer_struct_c.ts_emissivity__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_emissivity_f_shapes[0],
+                     transfer_struct_c.ts_emissivity_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_exactdb_brdfunc_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_exactdb_brdfunc_,
-        blitz::shape(transfer_struct_c.ts_exactdb_brdfunc__f_shapes[0],
-                     transfer_struct_c.ts_exactdb_brdfunc__f_shapes[1],
-                     transfer_struct_c.ts_exactdb_brdfunc__f_shapes[2],
-                     transfer_struct_c.ts_exactdb_brdfunc__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_exactdb_brdfunc_f_shapes[0],
+                     transfer_struct_c.ts_exactdb_brdfunc_f_shapes[1],
+                     transfer_struct_c.ts_exactdb_brdfunc_f_shapes[2],
+                     transfer_struct_c.ts_exactdb_brdfunc_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_user_brdf_f_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_user_brdf_f_,
-        blitz::shape(transfer_struct_c.ts_user_brdf_f__f_shapes[0],
-                     transfer_struct_c.ts_user_brdf_f__f_shapes[1],
-                     transfer_struct_c.ts_user_brdf_f__f_shapes[2],
-                     transfer_struct_c.ts_user_brdf_f__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_user_brdf_f_f_shapes[0],
+                     transfer_struct_c.ts_user_brdf_f_f_shapes[1],
+                     transfer_struct_c.ts_user_brdf_f_f_shapes[2],
+                     transfer_struct_c.ts_user_brdf_f_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_user_brdf_f_0_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_user_brdf_f_0_,
-        blitz::shape(transfer_struct_c.ts_user_brdf_f_0__f_shapes[0],
-                     transfer_struct_c.ts_user_brdf_f_0__f_shapes[1],
-                     transfer_struct_c.ts_user_brdf_f_0__f_shapes[2],
-                     transfer_struct_c.ts_user_brdf_f_0__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_user_brdf_f_0_f_shapes[0],
+                     transfer_struct_c.ts_user_brdf_f_0_f_shapes[1],
+                     transfer_struct_c.ts_user_brdf_f_0_f_shapes[2],
+                     transfer_struct_c.ts_user_brdf_f_0_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_user_emissivity_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_user_emissivity_,
-        blitz::shape(transfer_struct_c.ts_user_emissivity__f_shapes[0],
-                     transfer_struct_c.ts_user_emissivity__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_user_emissivity_f_shapes[0],
+                     transfer_struct_c.ts_user_emissivity_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_sup_brdf transfer_struct_c;
+  struct vlidort_sup_brdf transfer_struct_c{};
 
   blitz::Array<double, 4> ts_brdf_f_;
   blitz::Array<double, 4> ts_brdf_f_0_;
@@ -8610,20 +8653,20 @@ void vlidort_sup_sleave_c_destroy(void** fortran_type_c);
 
 struct vlidort_sup_sleave {
   double* ts_slterm_f_0_;
-  int ts_slterm_f_0__f_shapes[4];
-  int ts_slterm_f_0__f_byte_size;
+  int ts_slterm_f_0_f_shapes[4];
+  int ts_slterm_f_0_f_byte_size;
 
   double* ts_slterm_isotropic_;
-  int ts_slterm_isotropic__f_shapes[2];
-  int ts_slterm_isotropic__f_byte_size;
+  int ts_slterm_isotropic_f_shapes[2];
+  int ts_slterm_isotropic_f_byte_size;
 
   double* ts_slterm_userangles_;
-  int ts_slterm_userangles__f_shapes[4];
-  int ts_slterm_userangles__f_byte_size;
+  int ts_slterm_userangles_f_shapes[4];
+  int ts_slterm_userangles_f_byte_size;
 
   double* ts_user_slterm_f_0_;
-  int ts_user_slterm_f_0__f_shapes[4];
-  int ts_user_slterm_f_0__f_byte_size;
+  int ts_user_slterm_f_0_f_shapes[4];
+  int ts_user_slterm_f_0_f_byte_size;
 };
 
 // Links to type: "vlidort_sup_sleave" from module: "vlidort_sup_sleave_def_m" in file: "vlidort_sup_sleave_def.f90"
@@ -8638,7 +8681,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Sup_Sleave(void* allocated_f_type_c)
+  explicit VLidort_Sup_Sleave(void* allocated_f_type_c)
     : Spurr_Sup_Sleave_Base(allocated_f_type_c)
   {
     vlidort_sup_sleave_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -8646,8 +8689,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Sup_Sleave(const VLidort_Sup_Sleave&) = delete;
+  VLidort_Sup_Sleave& operator=(const VLidort_Sup_Sleave&) = delete;
+
   // Deallocate
-  ~VLidort_Sup_Sleave()
+  ~VLidort_Sup_Sleave() override
   {
     if(owns_pointer)
       vlidort_sup_sleave_c_destroy(&fortran_type_c);
@@ -8697,31 +8743,31 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Sup_Sleave:" << std::endl
-                  << "       ts_slterm_f_0: " << std::endl
-                  << ts_slterm_f_0() << std::endl
-                  << " ts_slterm_isotropic: " << std::endl
-                  << ts_slterm_isotropic() << std::endl
-                  << "ts_slterm_userangles: " << std::endl
-                  << ts_slterm_userangles() << std::endl
-                  << "  ts_user_slterm_f_0: " << std::endl
-                  << ts_user_slterm_f_0() << std::endl;
+    output_stream << "VLidort_Sup_Sleave:" << '\n'
+                  << "       ts_slterm_f_0: " << '\n'
+                  << ts_slterm_f_0() << '\n'
+                  << " ts_slterm_isotropic: " << '\n'
+                  << ts_slterm_isotropic() << '\n'
+                  << "ts_slterm_userangles: " << '\n'
+                  << ts_slterm_userangles() << '\n'
+                  << "  ts_user_slterm_f_0: " << '\n'
+                  << ts_user_slterm_f_0() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_slterm_f_0_",
                           sizeof(*transfer_struct_c.ts_slterm_f_0_),
-                          transfer_struct_c.ts_slterm_f_0__f_byte_size);
+                          transfer_struct_c.ts_slterm_f_0_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_slterm_isotropic_",
                           sizeof(*transfer_struct_c.ts_slterm_isotropic_),
-                          transfer_struct_c.ts_slterm_isotropic__f_byte_size);
+                          transfer_struct_c.ts_slterm_isotropic_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_slterm_userangles_",
                           sizeof(*transfer_struct_c.ts_slterm_userangles_),
-                          transfer_struct_c.ts_slterm_userangles__f_byte_size);
+                          transfer_struct_c.ts_slterm_userangles_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_user_slterm_f_0_",
                           sizeof(*transfer_struct_c.ts_user_slterm_f_0_),
-                          transfer_struct_c.ts_user_slterm_f_0__f_byte_size);
+                          transfer_struct_c.ts_user_slterm_f_0_f_byte_size);
   }
 
 private:
@@ -8729,35 +8775,35 @@ private:
   {
     ts_slterm_f_0_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_slterm_f_0_,
-        blitz::shape(transfer_struct_c.ts_slterm_f_0__f_shapes[0],
-                     transfer_struct_c.ts_slterm_f_0__f_shapes[1],
-                     transfer_struct_c.ts_slterm_f_0__f_shapes[2],
-                     transfer_struct_c.ts_slterm_f_0__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_slterm_f_0_f_shapes[0],
+                     transfer_struct_c.ts_slterm_f_0_f_shapes[1],
+                     transfer_struct_c.ts_slterm_f_0_f_shapes[2],
+                     transfer_struct_c.ts_slterm_f_0_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_slterm_isotropic_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_slterm_isotropic_,
-        blitz::shape(transfer_struct_c.ts_slterm_isotropic__f_shapes[0],
-                     transfer_struct_c.ts_slterm_isotropic__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_slterm_isotropic_f_shapes[0],
+                     transfer_struct_c.ts_slterm_isotropic_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_slterm_userangles_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_slterm_userangles_,
-        blitz::shape(transfer_struct_c.ts_slterm_userangles__f_shapes[0],
-                     transfer_struct_c.ts_slterm_userangles__f_shapes[1],
-                     transfer_struct_c.ts_slterm_userangles__f_shapes[2],
-                     transfer_struct_c.ts_slterm_userangles__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_slterm_userangles_f_shapes[0],
+                     transfer_struct_c.ts_slterm_userangles_f_shapes[1],
+                     transfer_struct_c.ts_slterm_userangles_f_shapes[2],
+                     transfer_struct_c.ts_slterm_userangles_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
     ts_user_slterm_f_0_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_user_slterm_f_0_,
-        blitz::shape(transfer_struct_c.ts_user_slterm_f_0__f_shapes[0],
-                     transfer_struct_c.ts_user_slterm_f_0__f_shapes[1],
-                     transfer_struct_c.ts_user_slterm_f_0__f_shapes[2],
-                     transfer_struct_c.ts_user_slterm_f_0__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_user_slterm_f_0_f_shapes[0],
+                     transfer_struct_c.ts_user_slterm_f_0_f_shapes[1],
+                     transfer_struct_c.ts_user_slterm_f_0_f_shapes[2],
+                     transfer_struct_c.ts_user_slterm_f_0_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_sup_sleave transfer_struct_c;
+  struct vlidort_sup_sleave transfer_struct_c{};
 
   blitz::Array<double, 4> ts_slterm_f_0_;
   blitz::Array<double, 2> ts_slterm_isotropic_;
@@ -8778,16 +8824,16 @@ void vlidort_sup_ss_c_destroy(void** fortran_type_c);
 
 struct vlidort_sup_ss {
   double* ts_contribs_ss_;
-  int ts_contribs_ss__f_shapes[3];
-  int ts_contribs_ss__f_byte_size;
+  int ts_contribs_ss_f_shapes[3];
+  int ts_contribs_ss_f_byte_size;
 
   double* ts_stokes_db_;
-  int ts_stokes_db__f_shapes[3];
-  int ts_stokes_db__f_byte_size;
+  int ts_stokes_db_f_shapes[3];
+  int ts_stokes_db_f_byte_size;
 
   double* ts_stokes_ss_;
-  int ts_stokes_ss__f_shapes[4];
-  int ts_stokes_ss__f_byte_size;
+  int ts_stokes_ss_f_shapes[4];
+  int ts_stokes_ss_f_byte_size;
 };
 
 // Links to type: "vlidort_sup_ss" from module: "vlidort_sup_ss_def_m" in file: "vlidort_sup_ss_def.f90"
@@ -8802,7 +8848,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Sup_Ss(void* allocated_f_type_c)
+  explicit VLidort_Sup_Ss(void* allocated_f_type_c)
     : Spurr_Sup_Ss_Base(allocated_f_type_c)
   {
     vlidort_sup_ss_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -8810,8 +8856,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Sup_Ss(const VLidort_Sup_Ss&) = delete;
+  VLidort_Sup_Ss& operator=(const VLidort_Sup_Ss&) = delete;
+
   // Deallocate
-  ~VLidort_Sup_Ss()
+  ~VLidort_Sup_Ss() override
   {
     if(owns_pointer)
       vlidort_sup_ss_c_destroy(&fortran_type_c);
@@ -8843,26 +8892,26 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Sup_Ss:" << std::endl
-                  << "ts_contribs_ss: " << std::endl
-                  << ts_contribs_ss() << std::endl
-                  << "  ts_stokes_db: " << std::endl
-                  << ts_stokes_db() << std::endl
-                  << "  ts_stokes_ss: " << std::endl
-                  << ts_stokes_ss() << std::endl;
+    output_stream << "VLidort_Sup_Ss:" << '\n'
+                  << "ts_contribs_ss: " << '\n'
+                  << ts_contribs_ss() << '\n'
+                  << "  ts_stokes_db: " << '\n'
+                  << ts_stokes_db() << '\n'
+                  << "  ts_stokes_ss: " << '\n'
+                  << ts_stokes_ss() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_contribs_ss_",
                           sizeof(*transfer_struct_c.ts_contribs_ss_),
-                          transfer_struct_c.ts_contribs_ss__f_byte_size);
+                          transfer_struct_c.ts_contribs_ss_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_stokes_db_",
                           sizeof(*transfer_struct_c.ts_stokes_db_),
-                          transfer_struct_c.ts_stokes_db__f_byte_size);
+                          transfer_struct_c.ts_stokes_db_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_stokes_ss_",
                           sizeof(*transfer_struct_c.ts_stokes_ss_),
-                          transfer_struct_c.ts_stokes_ss__f_byte_size);
+                          transfer_struct_c.ts_stokes_ss_f_byte_size);
   }
 
 private:
@@ -8870,28 +8919,28 @@ private:
   {
     ts_contribs_ss_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_contribs_ss_,
-        blitz::shape(transfer_struct_c.ts_contribs_ss__f_shapes[0],
-                     transfer_struct_c.ts_contribs_ss__f_shapes[1],
-                     transfer_struct_c.ts_contribs_ss__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_contribs_ss_f_shapes[0],
+                     transfer_struct_c.ts_contribs_ss_f_shapes[1],
+                     transfer_struct_c.ts_contribs_ss_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_stokes_db_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_stokes_db_,
-        blitz::shape(transfer_struct_c.ts_stokes_db__f_shapes[0],
-                     transfer_struct_c.ts_stokes_db__f_shapes[1],
-                     transfer_struct_c.ts_stokes_db__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_stokes_db_f_shapes[0],
+                     transfer_struct_c.ts_stokes_db_f_shapes[1],
+                     transfer_struct_c.ts_stokes_db_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_stokes_ss_.reference(blitz::Array<double, 4>(
         transfer_struct_c.ts_stokes_ss_,
-        blitz::shape(transfer_struct_c.ts_stokes_ss__f_shapes[0],
-                     transfer_struct_c.ts_stokes_ss__f_shapes[1],
-                     transfer_struct_c.ts_stokes_ss__f_shapes[2],
-                     transfer_struct_c.ts_stokes_ss__f_shapes[3]),
+        blitz::shape(transfer_struct_c.ts_stokes_ss_f_shapes[0],
+                     transfer_struct_c.ts_stokes_ss_f_shapes[1],
+                     transfer_struct_c.ts_stokes_ss_f_shapes[2],
+                     transfer_struct_c.ts_stokes_ss_f_shapes[3]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<4>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_sup_ss transfer_struct_c;
+  struct vlidort_sup_ss transfer_struct_c{};
 
   blitz::Array<double, 3> ts_contribs_ss_;
   blitz::Array<double, 3> ts_stokes_db_;
@@ -8911,13 +8960,13 @@ void vlidort_sup_inout_c_destroy(void** fortran_type_c);
 
 struct vlidort_sup_inout {
   void* brdf_;
-  int brdf__f_byte_size;
+  int brdf_f_byte_size;
 
   void* sleave_;
-  int sleave__f_byte_size;
+  int sleave_f_byte_size;
 
   void* ss_;
-  int ss__f_byte_size;
+  int ss_f_byte_size;
 };
 
 // Links to type: "vlidort_sup_inout" from module: "vlidort_sup_inout_def_m" in file: "vlidort_sup_def.f90"
@@ -8932,7 +8981,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Sup_Inout(void* allocated_f_type_c)
+  explicit VLidort_Sup_Inout(void* allocated_f_type_c)
     : Spurr_Sup_Inout_Base(allocated_f_type_c)
   {
     vlidort_sup_inout_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -8940,8 +8989,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Sup_Inout(const VLidort_Sup_Inout&) = delete;
+  VLidort_Sup_Inout& operator=(const VLidort_Sup_Inout&) = delete;
+
   // Deallocate
-  ~VLidort_Sup_Inout()
+  ~VLidort_Sup_Inout() override
   {
     if(owns_pointer)
       vlidort_sup_inout_c_destroy(&fortran_type_c);
@@ -8997,10 +9049,10 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Sup_Inout:" << std::endl
-                  << "  brdf: " << brdf() << std::endl
-                  << "sleave: " << sleave() << std::endl
-                  << "    ss: " << ss() << std::endl;
+    output_stream << "VLidort_Sup_Inout:" << '\n'
+                  << "  brdf: " << brdf() << '\n'
+                  << "sleave: " << sleave() << '\n'
+                  << "    ss: " << ss() << '\n';
   }
 
   void check_byte_sizes() override {}
@@ -9015,7 +9067,7 @@ private:
     ss_.reset(new VLidort_Sup_Ss(transfer_struct_c.ss_));
   }
 
-  struct vlidort_sup_inout transfer_struct_c;
+  struct vlidort_sup_inout transfer_struct_c{};
 
   boost::shared_ptr<VLidort_Sup_Brdf> brdf_;
   boost::shared_ptr<VLidort_Sup_Sleave> sleave_;
@@ -9035,74 +9087,74 @@ void vlidort_fixed_boolean_c_destroy(void** fortran_type_c);
 
 struct vlidort_fixed_boolean {
   int* ts_do_albtrn_media_;
-  int ts_do_albtrn_media__f_shapes[1];
-  int ts_do_albtrn_media__f_byte_size;
+  int ts_do_albtrn_media_f_shapes[1];
+  int ts_do_albtrn_media_f_byte_size;
 
   int* ts_do_boa_illumination_;
-  int ts_do_boa_illumination__f_byte_size;
+  int ts_do_boa_illumination_f_byte_size;
 
   int* ts_do_dnwelling_;
-  int ts_do_dnwelling__f_byte_size;
+  int ts_do_dnwelling_f_byte_size;
 
   int* ts_do_fluorescence_;
-  int ts_do_fluorescence__f_byte_size;
+  int ts_do_fluorescence_f_byte_size;
 
   int* ts_do_fourier0_nstokes2_;
-  int ts_do_fourier0_nstokes2__f_byte_size;
+  int ts_do_fourier0_nstokes2_f_byte_size;
 
   int* ts_do_fullrad_mode_;
-  int ts_do_fullrad_mode__f_byte_size;
+  int ts_do_fullrad_mode_f_byte_size;
 
   int* ts_do_lambertian_surface_;
-  int ts_do_lambertian_surface__f_byte_size;
+  int ts_do_lambertian_surface_f_byte_size;
 
   int* ts_do_mssts_;
-  int ts_do_mssts__f_byte_size;
+  int ts_do_mssts_f_byte_size;
 
   int* ts_do_plane_parallel_;
-  int ts_do_plane_parallel__f_byte_size;
+  int ts_do_plane_parallel_f_byte_size;
 
   int* ts_do_planetary_problem_;
-  int ts_do_planetary_problem__f_byte_size;
+  int ts_do_planetary_problem_f_byte_size;
 
   int* ts_do_sl_isotropic_;
-  int ts_do_sl_isotropic__f_byte_size;
+  int ts_do_sl_isotropic_f_byte_size;
 
   int* ts_do_specialist_option_1_;
-  int ts_do_specialist_option_1__f_byte_size;
+  int ts_do_specialist_option_1_f_byte_size;
 
   int* ts_do_specialist_option_2_;
-  int ts_do_specialist_option_2__f_byte_size;
+  int ts_do_specialist_option_2_f_byte_size;
 
   int* ts_do_specialist_option_3_;
-  int ts_do_specialist_option_3__f_byte_size;
+  int ts_do_specialist_option_3_f_byte_size;
 
   int* ts_do_surface_emission_;
-  int ts_do_surface_emission__f_byte_size;
+  int ts_do_surface_emission_f_byte_size;
 
   int* ts_do_surface_leaving_;
-  int ts_do_surface_leaving__f_byte_size;
+  int ts_do_surface_leaving_f_byte_size;
 
   int* ts_do_tf_iteration_;
-  int ts_do_tf_iteration__f_byte_size;
+  int ts_do_tf_iteration_f_byte_size;
 
   int* ts_do_thermal_emission_;
-  int ts_do_thermal_emission__f_byte_size;
+  int ts_do_thermal_emission_f_byte_size;
 
   int* ts_do_toa_contribs_;
-  int ts_do_toa_contribs__f_byte_size;
+  int ts_do_toa_contribs_f_byte_size;
 
   int* ts_do_toa_illumination_;
-  int ts_do_toa_illumination__f_byte_size;
+  int ts_do_toa_illumination_f_byte_size;
 
   int* ts_do_upwelling_;
-  int ts_do_upwelling__f_byte_size;
+  int ts_do_upwelling_f_byte_size;
 
   int* ts_do_water_leaving_;
-  int ts_do_water_leaving__f_byte_size;
+  int ts_do_water_leaving_f_byte_size;
 
   int* ts_do_wladjusted_output_;
-  int ts_do_wladjusted_output__f_byte_size;
+  int ts_do_wladjusted_output_f_byte_size;
 };
 
 // Links to type: "vlidort_fixed_boolean" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -9117,7 +9169,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Boolean(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Boolean(void* allocated_f_type_c)
     : Spurr_Fixed_Boolean_Base(allocated_f_type_c)
   {
     vlidort_fixed_boolean_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -9125,8 +9177,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Boolean(const VLidort_Fixed_Boolean&) = delete;
+  VLidort_Fixed_Boolean& operator=(const VLidort_Fixed_Boolean&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Boolean()
+  ~VLidort_Fixed_Boolean() override
   {
     if(owns_pointer)
       vlidort_fixed_boolean_c_destroy(&fortran_type_c);
@@ -9392,126 +9447,111 @@ public:
   void print(std::ostream& output_stream) const override
   {
     output_stream
-        << "VLidort_Fixed_Boolean:" << std::endl
-        << "       ts_do_albtrn_media: " << std::endl
-        << ts_do_albtrn_media() << std::endl
-        << "   ts_do_boa_illumination: " << ts_do_boa_illumination()
-        << std::endl
-        << "          ts_do_dnwelling: " << ts_do_dnwelling() << std::endl
-        << "       ts_do_fluorescence: " << ts_do_fluorescence() << std::endl
-        << "  ts_do_fourier0_nstokes2: " << ts_do_fourier0_nstokes2()
-        << std::endl
-        << "       ts_do_fullrad_mode: " << ts_do_fullrad_mode() << std::endl
-        << " ts_do_lambertian_surface: " << ts_do_lambertian_surface()
-        << std::endl
-        << "              ts_do_mssts: " << ts_do_mssts() << std::endl
-        << "     ts_do_plane_parallel: " << ts_do_plane_parallel() << std::endl
-        << "  ts_do_planetary_problem: " << ts_do_planetary_problem()
-        << std::endl
-        << "       ts_do_sl_isotropic: " << ts_do_sl_isotropic() << std::endl
-        << "ts_do_specialist_option_1: " << ts_do_specialist_option_1()
-        << std::endl
-        << "ts_do_specialist_option_2: " << ts_do_specialist_option_2()
-        << std::endl
-        << "ts_do_specialist_option_3: " << ts_do_specialist_option_3()
-        << std::endl
-        << "   ts_do_surface_emission: " << ts_do_surface_emission()
-        << std::endl
-        << "    ts_do_surface_leaving: " << ts_do_surface_leaving() << std::endl
-        << "       ts_do_tf_iteration: " << ts_do_tf_iteration() << std::endl
-        << "   ts_do_thermal_emission: " << ts_do_thermal_emission()
-        << std::endl
-        << "       ts_do_toa_contribs: " << ts_do_toa_contribs() << std::endl
-        << "   ts_do_toa_illumination: " << ts_do_toa_illumination()
-        << std::endl
-        << "          ts_do_upwelling: " << ts_do_upwelling() << std::endl
-        << "      ts_do_water_leaving: " << ts_do_water_leaving() << std::endl
-        << "  ts_do_wladjusted_output: " << ts_do_wladjusted_output()
-        << std::endl;
+        << "VLidort_Fixed_Boolean:" << '\n'
+        << "       ts_do_albtrn_media: " << '\n'
+        << ts_do_albtrn_media() << '\n'
+        << "   ts_do_boa_illumination: " << ts_do_boa_illumination() << '\n'
+        << "          ts_do_dnwelling: " << ts_do_dnwelling() << '\n'
+        << "       ts_do_fluorescence: " << ts_do_fluorescence() << '\n'
+        << "  ts_do_fourier0_nstokes2: " << ts_do_fourier0_nstokes2() << '\n'
+        << "       ts_do_fullrad_mode: " << ts_do_fullrad_mode() << '\n'
+        << " ts_do_lambertian_surface: " << ts_do_lambertian_surface() << '\n'
+        << "              ts_do_mssts: " << ts_do_mssts() << '\n'
+        << "     ts_do_plane_parallel: " << ts_do_plane_parallel() << '\n'
+        << "  ts_do_planetary_problem: " << ts_do_planetary_problem() << '\n'
+        << "       ts_do_sl_isotropic: " << ts_do_sl_isotropic() << '\n'
+        << "ts_do_specialist_option_1: " << ts_do_specialist_option_1() << '\n'
+        << "ts_do_specialist_option_2: " << ts_do_specialist_option_2() << '\n'
+        << "ts_do_specialist_option_3: " << ts_do_specialist_option_3() << '\n'
+        << "   ts_do_surface_emission: " << ts_do_surface_emission() << '\n'
+        << "    ts_do_surface_leaving: " << ts_do_surface_leaving() << '\n'
+        << "       ts_do_tf_iteration: " << ts_do_tf_iteration() << '\n'
+        << "   ts_do_thermal_emission: " << ts_do_thermal_emission() << '\n'
+        << "       ts_do_toa_contribs: " << ts_do_toa_contribs() << '\n'
+        << "   ts_do_toa_illumination: " << ts_do_toa_illumination() << '\n'
+        << "          ts_do_upwelling: " << ts_do_upwelling() << '\n'
+        << "      ts_do_water_leaving: " << ts_do_water_leaving() << '\n'
+        << "  ts_do_wladjusted_output: " << ts_do_wladjusted_output() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_do_albtrn_media_",
                           sizeof(*transfer_struct_c.ts_do_albtrn_media_),
-                          transfer_struct_c.ts_do_albtrn_media__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_do_boa_illumination_",
-        sizeof(*transfer_struct_c.ts_do_boa_illumination_),
-        transfer_struct_c.ts_do_boa_illumination__f_byte_size);
+                          transfer_struct_c.ts_do_albtrn_media_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_do_boa_illumination_",
+                          sizeof(*transfer_struct_c.ts_do_boa_illumination_),
+                          transfer_struct_c.ts_do_boa_illumination_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_dnwelling_",
                           sizeof(*transfer_struct_c.ts_do_dnwelling_),
-                          transfer_struct_c.ts_do_dnwelling__f_byte_size);
+                          transfer_struct_c.ts_do_dnwelling_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_fluorescence_",
                           sizeof(*transfer_struct_c.ts_do_fluorescence_),
-                          transfer_struct_c.ts_do_fluorescence__f_byte_size);
+                          transfer_struct_c.ts_do_fluorescence_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_fourier0_nstokes2_",
         sizeof(*transfer_struct_c.ts_do_fourier0_nstokes2_),
-        transfer_struct_c.ts_do_fourier0_nstokes2__f_byte_size);
+        transfer_struct_c.ts_do_fourier0_nstokes2_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_fullrad_mode_",
                           sizeof(*transfer_struct_c.ts_do_fullrad_mode_),
-                          transfer_struct_c.ts_do_fullrad_mode__f_byte_size);
+                          transfer_struct_c.ts_do_fullrad_mode_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_lambertian_surface_",
         sizeof(*transfer_struct_c.ts_do_lambertian_surface_),
-        transfer_struct_c.ts_do_lambertian_surface__f_byte_size);
+        transfer_struct_c.ts_do_lambertian_surface_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_mssts_",
                           sizeof(*transfer_struct_c.ts_do_mssts_),
-                          transfer_struct_c.ts_do_mssts__f_byte_size);
+                          transfer_struct_c.ts_do_mssts_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_plane_parallel_",
                           sizeof(*transfer_struct_c.ts_do_plane_parallel_),
-                          transfer_struct_c.ts_do_plane_parallel__f_byte_size);
+                          transfer_struct_c.ts_do_plane_parallel_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_planetary_problem_",
         sizeof(*transfer_struct_c.ts_do_planetary_problem_),
-        transfer_struct_c.ts_do_planetary_problem__f_byte_size);
+        transfer_struct_c.ts_do_planetary_problem_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_sl_isotropic_",
                           sizeof(*transfer_struct_c.ts_do_sl_isotropic_),
-                          transfer_struct_c.ts_do_sl_isotropic__f_byte_size);
+                          transfer_struct_c.ts_do_sl_isotropic_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_specialist_option_1_",
         sizeof(*transfer_struct_c.ts_do_specialist_option_1_),
-        transfer_struct_c.ts_do_specialist_option_1__f_byte_size);
+        transfer_struct_c.ts_do_specialist_option_1_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_specialist_option_2_",
         sizeof(*transfer_struct_c.ts_do_specialist_option_2_),
-        transfer_struct_c.ts_do_specialist_option_2__f_byte_size);
+        transfer_struct_c.ts_do_specialist_option_2_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_specialist_option_3_",
         sizeof(*transfer_struct_c.ts_do_specialist_option_3_),
-        transfer_struct_c.ts_do_specialist_option_3__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_do_surface_emission_",
-        sizeof(*transfer_struct_c.ts_do_surface_emission_),
-        transfer_struct_c.ts_do_surface_emission__f_byte_size);
+        transfer_struct_c.ts_do_specialist_option_3_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_do_surface_emission_",
+                          sizeof(*transfer_struct_c.ts_do_surface_emission_),
+                          transfer_struct_c.ts_do_surface_emission_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_surface_leaving_",
                           sizeof(*transfer_struct_c.ts_do_surface_leaving_),
-                          transfer_struct_c.ts_do_surface_leaving__f_byte_size);
+                          transfer_struct_c.ts_do_surface_leaving_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_tf_iteration_",
                           sizeof(*transfer_struct_c.ts_do_tf_iteration_),
-                          transfer_struct_c.ts_do_tf_iteration__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_do_thermal_emission_",
-        sizeof(*transfer_struct_c.ts_do_thermal_emission_),
-        transfer_struct_c.ts_do_thermal_emission__f_byte_size);
+                          transfer_struct_c.ts_do_tf_iteration_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_do_thermal_emission_",
+                          sizeof(*transfer_struct_c.ts_do_thermal_emission_),
+                          transfer_struct_c.ts_do_thermal_emission_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_toa_contribs_",
                           sizeof(*transfer_struct_c.ts_do_toa_contribs_),
-                          transfer_struct_c.ts_do_toa_contribs__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_do_toa_illumination_",
-        sizeof(*transfer_struct_c.ts_do_toa_illumination_),
-        transfer_struct_c.ts_do_toa_illumination__f_byte_size);
+                          transfer_struct_c.ts_do_toa_contribs_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_do_toa_illumination_",
+                          sizeof(*transfer_struct_c.ts_do_toa_illumination_),
+                          transfer_struct_c.ts_do_toa_illumination_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_upwelling_",
                           sizeof(*transfer_struct_c.ts_do_upwelling_),
-                          transfer_struct_c.ts_do_upwelling__f_byte_size);
+                          transfer_struct_c.ts_do_upwelling_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_water_leaving_",
                           sizeof(*transfer_struct_c.ts_do_water_leaving_),
-                          transfer_struct_c.ts_do_water_leaving__f_byte_size);
+                          transfer_struct_c.ts_do_water_leaving_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_wladjusted_output_",
         sizeof(*transfer_struct_c.ts_do_wladjusted_output_),
-        transfer_struct_c.ts_do_wladjusted_output__f_byte_size);
+        transfer_struct_c.ts_do_wladjusted_output_f_byte_size);
   }
 
 private:
@@ -9519,13 +9559,13 @@ private:
   {
     ts_do_albtrn_media_.reference(blitz::Array<int, 1>(
         transfer_struct_c.ts_do_albtrn_media_,
-        blitz::shape(transfer_struct_c.ts_do_albtrn_media__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_do_albtrn_media_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_fixed_boolean transfer_struct_c;
+  struct vlidort_fixed_boolean transfer_struct_c{};
 
   blitz::Array<int, 1> ts_do_albtrn_media_;
 };
@@ -9543,46 +9583,46 @@ void vlidort_fixed_control_c_destroy(void** fortran_type_c);
 
 struct vlidort_fixed_control {
   double* ts_asymtx_tolerance_;
-  int ts_asymtx_tolerance__f_byte_size;
+  int ts_asymtx_tolerance_f_byte_size;
 
   double* ts_boa_illumination_;
-  int ts_boa_illumination__f_byte_size;
+  int ts_boa_illumination_f_byte_size;
 
   int* ts_n_thermal_coeffs_;
-  int ts_n_thermal_coeffs__f_byte_size;
+  int ts_n_thermal_coeffs_f_byte_size;
 
   int* ts_nfinelayers_;
-  int ts_nfinelayers__f_byte_size;
+  int ts_nfinelayers_f_byte_size;
 
   int* ts_nlayers_;
-  int ts_nlayers__f_byte_size;
+  int ts_nlayers_f_byte_size;
 
   int* ts_nlayers_cutoff_;
-  int ts_nlayers_cutoff__f_byte_size;
+  int ts_nlayers_cutoff_f_byte_size;
 
   int* ts_nlayers_noms_;
-  int ts_nlayers_noms__f_byte_size;
+  int ts_nlayers_noms_f_byte_size;
 
   int* ts_nstokes_;
-  int ts_nstokes__f_byte_size;
+  int ts_nstokes_f_byte_size;
 
   int* ts_nstreams_;
-  int ts_nstreams__f_byte_size;
+  int ts_nstreams_f_byte_size;
 
   int* ts_taylor_order_;
-  int ts_taylor_order__f_byte_size;
+  int ts_taylor_order_f_byte_size;
 
   double* ts_tf_criterion_;
-  int ts_tf_criterion__f_byte_size;
+  int ts_tf_criterion_f_byte_size;
 
   int* ts_tf_maxiter_;
-  int ts_tf_maxiter__f_byte_size;
+  int ts_tf_maxiter_f_byte_size;
 
   double* ts_toa_illumination_;
-  int ts_toa_illumination__f_byte_size;
+  int ts_toa_illumination_f_byte_size;
 
   double* ts_vlidort_accuracy_;
-  int ts_vlidort_accuracy__f_byte_size;
+  int ts_vlidort_accuracy_f_byte_size;
 };
 
 // Links to type: "vlidort_fixed_control" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -9597,7 +9637,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Control(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Control(void* allocated_f_type_c)
     : Spurr_Fixed_Control_Base(allocated_f_type_c)
   {
     vlidort_fixed_control_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -9605,8 +9645,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Control(const VLidort_Fixed_Control&) = delete;
+  VLidort_Fixed_Control& operator=(const VLidort_Fixed_Control&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Control()
+  ~VLidort_Fixed_Control() override
   {
     if(owns_pointer)
       vlidort_fixed_control_c_destroy(&fortran_type_c);
@@ -9751,70 +9794,65 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Fixed_Control:" << std::endl
-                  << "ts_asymtx_tolerance: " << ts_asymtx_tolerance()
-                  << std::endl
-                  << "ts_boa_illumination: " << ts_boa_illumination()
-                  << std::endl
-                  << "ts_n_thermal_coeffs: " << ts_n_thermal_coeffs()
-                  << std::endl
-                  << "     ts_nfinelayers: " << ts_nfinelayers() << std::endl
-                  << "         ts_nlayers: " << ts_nlayers() << std::endl
-                  << "  ts_nlayers_cutoff: " << ts_nlayers_cutoff() << std::endl
-                  << "    ts_nlayers_noms: " << ts_nlayers_noms() << std::endl
-                  << "         ts_nstokes: " << ts_nstokes() << std::endl
-                  << "        ts_nstreams: " << ts_nstreams() << std::endl
-                  << "    ts_taylor_order: " << ts_taylor_order() << std::endl
-                  << "    ts_tf_criterion: " << ts_tf_criterion() << std::endl
-                  << "      ts_tf_maxiter: " << ts_tf_maxiter() << std::endl
-                  << "ts_toa_illumination: " << ts_toa_illumination()
-                  << std::endl
-                  << "ts_vlidort_accuracy: " << ts_fourier_accuracy()
-                  << std::endl;
+    output_stream << "VLidort_Fixed_Control:" << '\n'
+                  << "ts_asymtx_tolerance: " << ts_asymtx_tolerance() << '\n'
+                  << "ts_boa_illumination: " << ts_boa_illumination() << '\n'
+                  << "ts_n_thermal_coeffs: " << ts_n_thermal_coeffs() << '\n'
+                  << "     ts_nfinelayers: " << ts_nfinelayers() << '\n'
+                  << "         ts_nlayers: " << ts_nlayers() << '\n'
+                  << "  ts_nlayers_cutoff: " << ts_nlayers_cutoff() << '\n'
+                  << "    ts_nlayers_noms: " << ts_nlayers_noms() << '\n'
+                  << "         ts_nstokes: " << ts_nstokes() << '\n'
+                  << "        ts_nstreams: " << ts_nstreams() << '\n'
+                  << "    ts_taylor_order: " << ts_taylor_order() << '\n'
+                  << "    ts_tf_criterion: " << ts_tf_criterion() << '\n'
+                  << "      ts_tf_maxiter: " << ts_tf_maxiter() << '\n'
+                  << "ts_toa_illumination: " << ts_toa_illumination() << '\n'
+                  << "ts_vlidort_accuracy: " << ts_fourier_accuracy() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_asymtx_tolerance_",
                           sizeof(*transfer_struct_c.ts_asymtx_tolerance_),
-                          transfer_struct_c.ts_asymtx_tolerance__f_byte_size);
+                          transfer_struct_c.ts_asymtx_tolerance_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_boa_illumination_",
                           sizeof(*transfer_struct_c.ts_boa_illumination_),
-                          transfer_struct_c.ts_boa_illumination__f_byte_size);
+                          transfer_struct_c.ts_boa_illumination_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_thermal_coeffs_",
                           sizeof(*transfer_struct_c.ts_n_thermal_coeffs_),
-                          transfer_struct_c.ts_n_thermal_coeffs__f_byte_size);
+                          transfer_struct_c.ts_n_thermal_coeffs_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_nfinelayers_",
                           sizeof(*transfer_struct_c.ts_nfinelayers_),
-                          transfer_struct_c.ts_nfinelayers__f_byte_size);
+                          transfer_struct_c.ts_nfinelayers_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_nlayers_", sizeof(*transfer_struct_c.ts_nlayers_),
-                          transfer_struct_c.ts_nlayers__f_byte_size);
+                          transfer_struct_c.ts_nlayers_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_nlayers_cutoff_",
                           sizeof(*transfer_struct_c.ts_nlayers_cutoff_),
-                          transfer_struct_c.ts_nlayers_cutoff__f_byte_size);
+                          transfer_struct_c.ts_nlayers_cutoff_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_nlayers_noms_",
                           sizeof(*transfer_struct_c.ts_nlayers_noms_),
-                          transfer_struct_c.ts_nlayers_noms__f_byte_size);
+                          transfer_struct_c.ts_nlayers_noms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_nstokes_", sizeof(*transfer_struct_c.ts_nstokes_),
-                          transfer_struct_c.ts_nstokes__f_byte_size);
+                          transfer_struct_c.ts_nstokes_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_nstreams_",
                           sizeof(*transfer_struct_c.ts_nstreams_),
-                          transfer_struct_c.ts_nstreams__f_byte_size);
+                          transfer_struct_c.ts_nstreams_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_taylor_order_",
                           sizeof(*transfer_struct_c.ts_taylor_order_),
-                          transfer_struct_c.ts_taylor_order__f_byte_size);
+                          transfer_struct_c.ts_taylor_order_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_tf_criterion_",
                           sizeof(*transfer_struct_c.ts_tf_criterion_),
-                          transfer_struct_c.ts_tf_criterion__f_byte_size);
+                          transfer_struct_c.ts_tf_criterion_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_tf_maxiter_",
                           sizeof(*transfer_struct_c.ts_tf_maxiter_),
-                          transfer_struct_c.ts_tf_maxiter__f_byte_size);
+                          transfer_struct_c.ts_tf_maxiter_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_toa_illumination_",
                           sizeof(*transfer_struct_c.ts_toa_illumination_),
-                          transfer_struct_c.ts_toa_illumination__f_byte_size);
+                          transfer_struct_c.ts_toa_illumination_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_vlidort_accuracy_",
                           sizeof(*transfer_struct_c.ts_vlidort_accuracy_),
-                          transfer_struct_c.ts_vlidort_accuracy__f_byte_size);
+                          transfer_struct_c.ts_vlidort_accuracy_f_byte_size);
   }
 
 private:
@@ -9822,7 +9860,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vlidort_fixed_control transfer_struct_c;
+  struct vlidort_fixed_control transfer_struct_c{};
 };
 
 // Links to type: "vlidort_fixed_sunrays" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -9838,7 +9876,7 @@ void vlidort_fixed_sunrays_c_destroy(void** fortran_type_c);
 
 struct vlidort_fixed_sunrays {
   double* ts_flux_factor_;
-  int ts_flux_factor__f_byte_size;
+  int ts_flux_factor_f_byte_size;
 };
 
 // Links to type: "vlidort_fixed_sunrays" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -9853,7 +9891,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Sunrays(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Sunrays(void* allocated_f_type_c)
     : Spurr_Fixed_Sunrays_Base(allocated_f_type_c)
   {
     vlidort_fixed_sunrays_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -9861,8 +9899,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Sunrays(const VLidort_Fixed_Sunrays&) = delete;
+  VLidort_Fixed_Sunrays& operator=(const VLidort_Fixed_Sunrays&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Sunrays()
+  ~VLidort_Fixed_Sunrays() override
   {
     if(owns_pointer)
       vlidort_fixed_sunrays_c_destroy(&fortran_type_c);
@@ -9880,15 +9921,15 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Fixed_Sunrays:" << std::endl
-                  << "ts_flux_factor: " << ts_flux_factor() << std::endl;
+    output_stream << "VLidort_Fixed_Sunrays:" << '\n'
+                  << "ts_flux_factor: " << ts_flux_factor() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_flux_factor_",
                           sizeof(*transfer_struct_c.ts_flux_factor_),
-                          transfer_struct_c.ts_flux_factor__f_byte_size);
+                          transfer_struct_c.ts_flux_factor_f_byte_size);
   }
 
 private:
@@ -9896,7 +9937,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vlidort_fixed_sunrays transfer_struct_c;
+  struct vlidort_fixed_sunrays transfer_struct_c{};
 };
 
 // Links to type: "vlidort_fixed_uservalues" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -9912,7 +9953,7 @@ void vlidort_fixed_uservalues_c_destroy(void** fortran_type_c);
 
 struct vlidort_fixed_uservalues {
   int* ts_n_user_levels_;
-  int ts_n_user_levels__f_byte_size;
+  int ts_n_user_levels_f_byte_size;
 };
 
 // Links to type: "vlidort_fixed_uservalues" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -9927,7 +9968,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Uservalues(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Uservalues(void* allocated_f_type_c)
     : Spurr_Fixed_Uservalues_Base(allocated_f_type_c)
   {
     vlidort_fixed_uservalues_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -9935,8 +9976,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Uservalues(const VLidort_Fixed_Uservalues&) = delete;
+  VLidort_Fixed_Uservalues& operator=(const VLidort_Fixed_Uservalues&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Uservalues()
+  ~VLidort_Fixed_Uservalues() override
   {
     if(owns_pointer)
       vlidort_fixed_uservalues_c_destroy(&fortran_type_c);
@@ -9954,15 +9998,15 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Fixed_Uservalues:" << std::endl
-                  << "ts_n_user_levels: " << ts_n_user_levels() << std::endl;
+    output_stream << "VLidort_Fixed_Uservalues:" << '\n'
+                  << "ts_n_user_levels: " << ts_n_user_levels() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_n_user_levels_",
                           sizeof(*transfer_struct_c.ts_n_user_levels_),
-                          transfer_struct_c.ts_n_user_levels__f_byte_size);
+                          transfer_struct_c.ts_n_user_levels_f_byte_size);
   }
 
 private:
@@ -9970,7 +10014,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vlidort_fixed_uservalues transfer_struct_c;
+  struct vlidort_fixed_uservalues transfer_struct_c{};
 };
 
 // Links to type: "vlidort_fixed_chapman" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -9986,23 +10030,23 @@ void vlidort_fixed_chapman_c_destroy(void** fortran_type_c);
 
 struct vlidort_fixed_chapman {
   int* ts_finegrid_;
-  int ts_finegrid__f_shapes[1];
-  int ts_finegrid__f_byte_size;
+  int ts_finegrid_f_shapes[1];
+  int ts_finegrid_f_byte_size;
 
   double* ts_height_grid_;
-  int ts_height_grid__f_shapes[1];
-  int ts_height_grid__f_byte_size;
+  int ts_height_grid_f_shapes[1];
+  int ts_height_grid_f_byte_size;
 
   double* ts_pressure_grid_;
-  int ts_pressure_grid__f_shapes[1];
-  int ts_pressure_grid__f_byte_size;
+  int ts_pressure_grid_f_shapes[1];
+  int ts_pressure_grid_f_byte_size;
 
   double* ts_rfindex_parameter_;
-  int ts_rfindex_parameter__f_byte_size;
+  int ts_rfindex_parameter_f_byte_size;
 
   double* ts_temperature_grid_;
-  int ts_temperature_grid__f_shapes[1];
-  int ts_temperature_grid__f_byte_size;
+  int ts_temperature_grid_f_shapes[1];
+  int ts_temperature_grid_f_byte_size;
 };
 
 // Links to type: "vlidort_fixed_chapman" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -10017,7 +10061,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Chapman(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Chapman(void* allocated_f_type_c)
     : Spurr_Fixed_Chapman_Base(allocated_f_type_c)
   {
     vlidort_fixed_chapman_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -10025,8 +10069,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Chapman(const VLidort_Fixed_Chapman&) = delete;
+  VLidort_Fixed_Chapman& operator=(const VLidort_Fixed_Chapman&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Chapman()
+  ~VLidort_Fixed_Chapman() override
   {
     if(owns_pointer)
       vlidort_fixed_chapman_c_destroy(&fortran_type_c);
@@ -10086,36 +10133,35 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Fixed_Chapman:" << std::endl
-                  << "         ts_finegrid: " << std::endl
-                  << ts_finegrid() << std::endl
-                  << "      ts_height_grid: " << std::endl
-                  << ts_height_grid() << std::endl
-                  << "    ts_pressure_grid: " << std::endl
-                  << ts_pressure_grid() << std::endl
-                  << "ts_rfindex_parameter: " << ts_rfindex_parameter()
-                  << std::endl
-                  << " ts_temperature_grid: " << std::endl
-                  << ts_temperature_grid() << std::endl;
+    output_stream << "VLidort_Fixed_Chapman:" << '\n'
+                  << "         ts_finegrid: " << '\n'
+                  << ts_finegrid() << '\n'
+                  << "      ts_height_grid: " << '\n'
+                  << ts_height_grid() << '\n'
+                  << "    ts_pressure_grid: " << '\n'
+                  << ts_pressure_grid() << '\n'
+                  << "ts_rfindex_parameter: " << ts_rfindex_parameter() << '\n'
+                  << " ts_temperature_grid: " << '\n'
+                  << ts_temperature_grid() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_finegrid_",
                           sizeof(*transfer_struct_c.ts_finegrid_),
-                          transfer_struct_c.ts_finegrid__f_byte_size);
+                          transfer_struct_c.ts_finegrid_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_height_grid_",
                           sizeof(*transfer_struct_c.ts_height_grid_),
-                          transfer_struct_c.ts_height_grid__f_byte_size);
+                          transfer_struct_c.ts_height_grid_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_pressure_grid_",
                           sizeof(*transfer_struct_c.ts_pressure_grid_),
-                          transfer_struct_c.ts_pressure_grid__f_byte_size);
+                          transfer_struct_c.ts_pressure_grid_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_rfindex_parameter_",
                           sizeof(*transfer_struct_c.ts_rfindex_parameter_),
-                          transfer_struct_c.ts_rfindex_parameter__f_byte_size);
+                          transfer_struct_c.ts_rfindex_parameter_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_temperature_grid_",
                           sizeof(*transfer_struct_c.ts_temperature_grid_),
-                          transfer_struct_c.ts_temperature_grid__f_byte_size);
+                          transfer_struct_c.ts_temperature_grid_f_byte_size);
   }
 
 private:
@@ -10123,25 +10169,25 @@ private:
   {
     ts_finegrid_.reference(blitz::Array<int, 1>(
         transfer_struct_c.ts_finegrid_,
-        blitz::shape(transfer_struct_c.ts_finegrid__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_finegrid_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_height_grid_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_height_grid_,
-        blitz::shape(transfer_struct_c.ts_height_grid__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_height_grid_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_pressure_grid_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_pressure_grid_,
-        blitz::shape(transfer_struct_c.ts_pressure_grid__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_pressure_grid_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_temperature_grid_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_temperature_grid_,
-        blitz::shape(transfer_struct_c.ts_temperature_grid__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_temperature_grid_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_fixed_chapman transfer_struct_c;
+  struct vlidort_fixed_chapman transfer_struct_c{};
 
   blitz::Array<int, 1> ts_finegrid_;
   blitz::Array<double, 1> ts_height_grid_;
@@ -10162,33 +10208,33 @@ void vlidort_fixed_optical_c_destroy(void** fortran_type_c);
 
 struct vlidort_fixed_optical {
   double* ts_atmos_wavelength_;
-  int ts_atmos_wavelength__f_byte_size;
+  int ts_atmos_wavelength_f_byte_size;
 
   double* ts_deltau_vert_input_;
-  int ts_deltau_vert_input__f_shapes[1];
-  int ts_deltau_vert_input__f_byte_size;
+  int ts_deltau_vert_input_f_shapes[1];
+  int ts_deltau_vert_input_f_byte_size;
 
   double* ts_fmatrix_dn_;
-  int ts_fmatrix_dn__f_shapes[3];
-  int ts_fmatrix_dn__f_byte_size;
+  int ts_fmatrix_dn_f_shapes[3];
+  int ts_fmatrix_dn_f_byte_size;
 
   double* ts_fmatrix_up_;
-  int ts_fmatrix_up__f_shapes[3];
-  int ts_fmatrix_up__f_byte_size;
+  int ts_fmatrix_up_f_shapes[3];
+  int ts_fmatrix_up_f_byte_size;
 
   double* ts_greekmat_total_input_;
-  int ts_greekmat_total_input__f_shapes[3];
-  int ts_greekmat_total_input__f_byte_size;
+  int ts_greekmat_total_input_f_shapes[3];
+  int ts_greekmat_total_input_f_byte_size;
 
   double* ts_lambertian_albedo_;
-  int ts_lambertian_albedo__f_byte_size;
+  int ts_lambertian_albedo_f_byte_size;
 
   double* ts_surface_bb_input_;
-  int ts_surface_bb_input__f_byte_size;
+  int ts_surface_bb_input_f_byte_size;
 
   double* ts_thermal_bb_input_;
-  int ts_thermal_bb_input__f_shapes[1];
-  int ts_thermal_bb_input__f_byte_size;
+  int ts_thermal_bb_input_f_shapes[1];
+  int ts_thermal_bb_input_f_byte_size;
 };
 
 // Links to type: "vlidort_fixed_optical" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -10203,7 +10249,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Optical(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Optical(void* allocated_f_type_c)
     : Spurr_Fixed_Optical_Base(allocated_f_type_c)
   {
     vlidort_fixed_optical_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -10211,8 +10257,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Optical(const VLidort_Fixed_Optical&) = delete;
+  VLidort_Fixed_Optical& operator=(const VLidort_Fixed_Optical&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Optical()
+  ~VLidort_Fixed_Optical() override
   {
     if(owns_pointer)
       vlidort_fixed_optical_c_destroy(&fortran_type_c);
@@ -10303,52 +10352,52 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Fixed_Optical:" << std::endl
+    output_stream << "VLidort_Fixed_Optical:" << '\n'
                   << "    ts_atmos_wavelength: " << ts_atmos_wavelength()
-                  << std::endl
-                  << "   ts_deltau_vert_input: " << std::endl
-                  << ts_deltau_vert_input() << std::endl
-                  << "          ts_fmatrix_dn: " << std::endl
-                  << ts_fmatrix_dn() << std::endl
-                  << "          ts_fmatrix_up: " << std::endl
-                  << ts_fmatrix_up() << std::endl
-                  << "ts_greekmat_total_input: " << std::endl
-                  << ts_phasmoms_total_input() << std::endl
+                  << '\n'
+                  << "   ts_deltau_vert_input: " << '\n'
+                  << ts_deltau_vert_input() << '\n'
+                  << "          ts_fmatrix_dn: " << '\n'
+                  << ts_fmatrix_dn() << '\n'
+                  << "          ts_fmatrix_up: " << '\n'
+                  << ts_fmatrix_up() << '\n'
+                  << "ts_greekmat_total_input: " << '\n'
+                  << ts_phasmoms_total_input() << '\n'
                   << "   ts_lambertian_albedo: " << ts_lambertian_albedo()
-                  << std::endl
+                  << '\n'
                   << "    ts_surface_bb_input: " << ts_surface_bb_input()
-                  << std::endl
-                  << "    ts_thermal_bb_input: " << std::endl
-                  << ts_thermal_bb_input() << std::endl;
+                  << '\n'
+                  << "    ts_thermal_bb_input: " << '\n'
+                  << ts_thermal_bb_input() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_atmos_wavelength_",
                           sizeof(*transfer_struct_c.ts_atmos_wavelength_),
-                          transfer_struct_c.ts_atmos_wavelength__f_byte_size);
+                          transfer_struct_c.ts_atmos_wavelength_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_deltau_vert_input_",
                           sizeof(*transfer_struct_c.ts_deltau_vert_input_),
-                          transfer_struct_c.ts_deltau_vert_input__f_byte_size);
+                          transfer_struct_c.ts_deltau_vert_input_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_fmatrix_dn_",
                           sizeof(*transfer_struct_c.ts_fmatrix_dn_),
-                          transfer_struct_c.ts_fmatrix_dn__f_byte_size);
+                          transfer_struct_c.ts_fmatrix_dn_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_fmatrix_up_",
                           sizeof(*transfer_struct_c.ts_fmatrix_up_),
-                          transfer_struct_c.ts_fmatrix_up__f_byte_size);
+                          transfer_struct_c.ts_fmatrix_up_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_greekmat_total_input_",
         sizeof(*transfer_struct_c.ts_greekmat_total_input_),
-        transfer_struct_c.ts_greekmat_total_input__f_byte_size);
+        transfer_struct_c.ts_greekmat_total_input_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_lambertian_albedo_",
                           sizeof(*transfer_struct_c.ts_lambertian_albedo_),
-                          transfer_struct_c.ts_lambertian_albedo__f_byte_size);
+                          transfer_struct_c.ts_lambertian_albedo_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_surface_bb_input_",
                           sizeof(*transfer_struct_c.ts_surface_bb_input_),
-                          transfer_struct_c.ts_surface_bb_input__f_byte_size);
+                          transfer_struct_c.ts_surface_bb_input_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_thermal_bb_input_",
                           sizeof(*transfer_struct_c.ts_thermal_bb_input_),
-                          transfer_struct_c.ts_thermal_bb_input__f_byte_size);
+                          transfer_struct_c.ts_thermal_bb_input_f_byte_size);
   }
 
 private:
@@ -10356,35 +10405,35 @@ private:
   {
     ts_deltau_vert_input_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_deltau_vert_input_,
-        blitz::shape(transfer_struct_c.ts_deltau_vert_input__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_deltau_vert_input_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_fmatrix_dn_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_fmatrix_dn_,
-        blitz::shape(transfer_struct_c.ts_fmatrix_dn__f_shapes[0],
-                     transfer_struct_c.ts_fmatrix_dn__f_shapes[1],
-                     transfer_struct_c.ts_fmatrix_dn__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_fmatrix_dn_f_shapes[0],
+                     transfer_struct_c.ts_fmatrix_dn_f_shapes[1],
+                     transfer_struct_c.ts_fmatrix_dn_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_fmatrix_up_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_fmatrix_up_,
-        blitz::shape(transfer_struct_c.ts_fmatrix_up__f_shapes[0],
-                     transfer_struct_c.ts_fmatrix_up__f_shapes[1],
-                     transfer_struct_c.ts_fmatrix_up__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_fmatrix_up_f_shapes[0],
+                     transfer_struct_c.ts_fmatrix_up_f_shapes[1],
+                     transfer_struct_c.ts_fmatrix_up_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_greekmat_total_input_.reference(blitz::Array<double, 3>(
         transfer_struct_c.ts_greekmat_total_input_,
-        blitz::shape(transfer_struct_c.ts_greekmat_total_input__f_shapes[0],
-                     transfer_struct_c.ts_greekmat_total_input__f_shapes[1],
-                     transfer_struct_c.ts_greekmat_total_input__f_shapes[2]),
+        blitz::shape(transfer_struct_c.ts_greekmat_total_input_f_shapes[0],
+                     transfer_struct_c.ts_greekmat_total_input_f_shapes[1],
+                     transfer_struct_c.ts_greekmat_total_input_f_shapes[2]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<3>()));
     ts_thermal_bb_input_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_thermal_bb_input_,
-        blitz::shape(transfer_struct_c.ts_thermal_bb_input__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_thermal_bb_input_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_fixed_optical transfer_struct_c;
+  struct vlidort_fixed_optical transfer_struct_c{};
 
   blitz::Array<double, 1> ts_deltau_vert_input_;
   blitz::Array<double, 3> ts_fmatrix_dn_;
@@ -10418,27 +10467,27 @@ void v_fixed_write_ts_scenario_write_filename_get(
 
 struct vlidort_fixed_write {
   int* ts_do_debug_write_;
-  int ts_do_debug_write__f_byte_size;
+  int ts_do_debug_write_f_byte_size;
 
   int* ts_do_write_fourier_;
-  int ts_do_write_fourier__f_byte_size;
+  int ts_do_write_fourier_f_byte_size;
 
   int* ts_do_write_input_;
-  int ts_do_write_input__f_byte_size;
+  int ts_do_write_input_f_byte_size;
 
   int* ts_do_write_results_;
-  int ts_do_write_results__f_byte_size;
+  int ts_do_write_results_f_byte_size;
 
   int* ts_do_write_scenario_;
-  int ts_do_write_scenario__f_byte_size;
+  int ts_do_write_scenario_f_byte_size;
 
-  int ts_fourier_write_filename__f_len;
+  int ts_fourier_write_filename_f_len;
 
-  int ts_input_write_filename__f_len;
+  int ts_input_write_filename_f_len;
 
-  int ts_results_write_filename__f_len;
+  int ts_results_write_filename_f_len;
 
-  int ts_scenario_write_filename__f_len;
+  int ts_scenario_write_filename_f_len;
 };
 
 // Links to type: "vlidort_fixed_write" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -10453,7 +10502,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Write(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Write(void* allocated_f_type_c)
     : Spurr_Fixed_Write_Base(allocated_f_type_c)
   {
     vlidort_fixed_write_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -10461,8 +10510,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Write(const VLidort_Fixed_Write&) = delete;
+  VLidort_Fixed_Write& operator=(const VLidort_Fixed_Write&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Write()
+  ~VLidort_Fixed_Write() override
   {
     if(owns_pointer)
       vlidort_fixed_write_c_destroy(&fortran_type_c);
@@ -10527,16 +10579,14 @@ public:
   {
     std::string ts_fourier_write_filename_ret;
     blitz::Array<char, 1> ts_fourier_write_filename_lcl = blitz::Array<char, 1>(
-        transfer_struct_c.ts_fourier_write_filename__f_len + 1,
+        transfer_struct_c.ts_fourier_write_filename_f_len + 1,
         blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_fourier_write_filename_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.ts_fourier_write_filename__f_len,
+        &transfer_struct_c.ts_fourier_write_filename_f_len,
         ts_fourier_write_filename_lcl.dataFirst());
-    ts_fourier_write_filename_ret = (std::string(
-        std::string(ts_fourier_write_filename_lcl(blitz::Range::all()).begin(),
-                    ts_fourier_write_filename_lcl(blitz::Range::all()).end())
-            .c_str()));
+    ts_fourier_write_filename_ret =
+        fortran_string(ts_fourier_write_filename_lcl(blitz::Range::all()));
     return ts_fourier_write_filename_ret;
   }
 
@@ -10544,16 +10594,14 @@ public:
   {
     std::string ts_input_write_filename_ret;
     blitz::Array<char, 1> ts_input_write_filename_lcl = blitz::Array<char, 1>(
-        transfer_struct_c.ts_input_write_filename__f_len + 1,
+        transfer_struct_c.ts_input_write_filename_f_len + 1,
         blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_input_write_filename_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.ts_input_write_filename__f_len,
+        &transfer_struct_c.ts_input_write_filename_f_len,
         ts_input_write_filename_lcl.dataFirst());
-    ts_input_write_filename_ret = (std::string(
-        std::string(ts_input_write_filename_lcl(blitz::Range::all()).begin(),
-                    ts_input_write_filename_lcl(blitz::Range::all()).end())
-            .c_str()));
+    ts_input_write_filename_ret =
+        fortran_string(ts_input_write_filename_lcl(blitz::Range::all()));
     return ts_input_write_filename_ret;
   }
 
@@ -10561,16 +10609,14 @@ public:
   {
     std::string ts_results_write_filename_ret;
     blitz::Array<char, 1> ts_results_write_filename_lcl = blitz::Array<char, 1>(
-        transfer_struct_c.ts_results_write_filename__f_len + 1,
+        transfer_struct_c.ts_results_write_filename_f_len + 1,
         blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_results_write_filename_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.ts_results_write_filename__f_len,
+        &transfer_struct_c.ts_results_write_filename_f_len,
         ts_results_write_filename_lcl.dataFirst());
-    ts_results_write_filename_ret = (std::string(
-        std::string(ts_results_write_filename_lcl(blitz::Range::all()).begin(),
-                    ts_results_write_filename_lcl(blitz::Range::all()).end())
-            .c_str()));
+    ts_results_write_filename_ret =
+        fortran_string(ts_results_write_filename_lcl(blitz::Range::all()));
     return ts_results_write_filename_ret;
   }
 
@@ -10579,59 +10625,57 @@ public:
     std::string ts_scenario_write_filename_ret;
     blitz::Array<char, 1> ts_scenario_write_filename_lcl =
         blitz::Array<char, 1>(
-            transfer_struct_c.ts_scenario_write_filename__f_len + 1,
+            transfer_struct_c.ts_scenario_write_filename_f_len + 1,
             blitz::ColumnMajorArray<1>());
     v_fixed_write_ts_scenario_write_filename_get(
         const_cast<void**>(&fortran_type_c),
-        &transfer_struct_c.ts_scenario_write_filename__f_len,
+        &transfer_struct_c.ts_scenario_write_filename_f_len,
         ts_scenario_write_filename_lcl.dataFirst());
-    ts_scenario_write_filename_ret = (std::string(
-        std::string(ts_scenario_write_filename_lcl(blitz::Range::all()).begin(),
-                    ts_scenario_write_filename_lcl(blitz::Range::all()).end())
-            .c_str()));
+    ts_scenario_write_filename_ret =
+        fortran_string(ts_scenario_write_filename_lcl(blitz::Range::all()));
     return ts_scenario_write_filename_ret;
   }
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Fixed_Write:" << std::endl
+    output_stream << "VLidort_Fixed_Write:" << '\n'
                   << "         ts_do_debug_write: " << ts_do_debug_write()
-                  << std::endl
+                  << '\n'
                   << "       ts_do_write_fourier: " << ts_do_write_fourier()
-                  << std::endl
+                  << '\n'
                   << "         ts_do_write_input: " << ts_do_write_input()
-                  << std::endl
+                  << '\n'
                   << "       ts_do_write_results: " << ts_do_write_results()
-                  << std::endl
+                  << '\n'
                   << "      ts_do_write_scenario: " << ts_do_write_scenario()
-                  << std::endl
+                  << '\n'
                   << " ts_fourier_write_filename: " << "\""
-                  << ts_fourier_write_filename() << "\"" << std::endl
+                  << ts_fourier_write_filename() << "\"" << '\n'
                   << "   ts_input_write_filename: " << "\""
-                  << ts_input_write_filename() << "\"" << std::endl
+                  << ts_input_write_filename() << "\"" << '\n'
                   << " ts_results_write_filename: " << "\""
-                  << ts_results_write_filename() << "\"" << std::endl
+                  << ts_results_write_filename() << "\"" << '\n'
                   << "ts_scenario_write_filename: " << "\""
-                  << ts_scenario_write_filename() << "\"" << std::endl;
+                  << ts_scenario_write_filename() << "\"" << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_do_debug_write_",
                           sizeof(*transfer_struct_c.ts_do_debug_write_),
-                          transfer_struct_c.ts_do_debug_write__f_byte_size);
+                          transfer_struct_c.ts_do_debug_write_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_write_fourier_",
                           sizeof(*transfer_struct_c.ts_do_write_fourier_),
-                          transfer_struct_c.ts_do_write_fourier__f_byte_size);
+                          transfer_struct_c.ts_do_write_fourier_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_write_input_",
                           sizeof(*transfer_struct_c.ts_do_write_input_),
-                          transfer_struct_c.ts_do_write_input__f_byte_size);
+                          transfer_struct_c.ts_do_write_input_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_write_results_",
                           sizeof(*transfer_struct_c.ts_do_write_results_),
-                          transfer_struct_c.ts_do_write_results__f_byte_size);
+                          transfer_struct_c.ts_do_write_results_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_write_scenario_",
                           sizeof(*transfer_struct_c.ts_do_write_scenario_),
-                          transfer_struct_c.ts_do_write_scenario__f_byte_size);
+                          transfer_struct_c.ts_do_write_scenario_f_byte_size);
   }
 
 private:
@@ -10639,7 +10683,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vlidort_fixed_write transfer_struct_c;
+  struct vlidort_fixed_write transfer_struct_c{};
 };
 
 // Links to type: "vlidort_fixed_inputs" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -10655,25 +10699,25 @@ void vlidort_fixed_inputs_c_destroy(void** fortran_type_c);
 
 struct vlidort_fixed_inputs {
   void* bool_;
-  int bool__f_byte_size;
+  int bool_f_byte_size;
 
   void* chapman_;
-  int chapman__f_byte_size;
+  int chapman_f_byte_size;
 
   void* cont_;
-  int cont__f_byte_size;
+  int cont_f_byte_size;
 
   void* optical_;
-  int optical__f_byte_size;
+  int optical_f_byte_size;
 
   void* sunrays_;
-  int sunrays__f_byte_size;
+  int sunrays_f_byte_size;
 
   void* userval_;
-  int userval__f_byte_size;
+  int userval_f_byte_size;
 
   void* write_;
-  int write__f_byte_size;
+  int write_f_byte_size;
 };
 
 // Links to type: "vlidort_fixed_inputs" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -10688,7 +10732,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Fixed_Inputs(void* allocated_f_type_c)
+  explicit VLidort_Fixed_Inputs(void* allocated_f_type_c)
     : Spurr_Fixed_Inputs_Base(allocated_f_type_c)
   {
     vlidort_fixed_inputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -10696,8 +10740,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Fixed_Inputs(const VLidort_Fixed_Inputs&) = delete;
+  VLidort_Fixed_Inputs& operator=(const VLidort_Fixed_Inputs&) = delete;
+
   // Deallocate
-  ~VLidort_Fixed_Inputs()
+  ~VLidort_Fixed_Inputs() override
   {
     if(owns_pointer)
       vlidort_fixed_inputs_c_destroy(&fortran_type_c);
@@ -10834,14 +10881,14 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Fixed_Inputs:" << std::endl
-                  << "   bool: " << f_bool() << std::endl
-                  << "chapman: " << chapman() << std::endl
-                  << "   cont: " << cont() << std::endl
-                  << "optical: " << optical() << std::endl
-                  << "sunrays: " << sunrays() << std::endl
-                  << "userval: " << userval() << std::endl
-                  << "  write: " << write() << std::endl;
+    output_stream << "VLidort_Fixed_Inputs:" << '\n'
+                  << "   bool: " << f_bool() << '\n'
+                  << "chapman: " << chapman() << '\n'
+                  << "   cont: " << cont() << '\n'
+                  << "optical: " << optical() << '\n'
+                  << "sunrays: " << sunrays() << '\n'
+                  << "userval: " << userval() << '\n'
+                  << "  write: " << write() << '\n';
   }
 
   void check_byte_sizes() override {}
@@ -10860,7 +10907,7 @@ private:
     write_.reset(new VLidort_Fixed_Write(transfer_struct_c.write_));
   }
 
-  struct vlidort_fixed_inputs transfer_struct_c;
+  struct vlidort_fixed_inputs transfer_struct_c{};
 
   boost::shared_ptr<VLidort_Fixed_Boolean> bool_;
   boost::shared_ptr<VLidort_Fixed_Chapman> chapman_;
@@ -10884,70 +10931,70 @@ void vlidort_modified_boolean_c_destroy(void** fortran_type_c);
 
 struct vlidort_modified_boolean {
   int* ts_do_additional_mvout_;
-  int ts_do_additional_mvout__f_byte_size;
+  int ts_do_additional_mvout_f_byte_size;
 
   int* ts_do_bvp_telescoping_;
-  int ts_do_bvp_telescoping__f_byte_size;
+  int ts_do_bvp_telescoping_f_byte_size;
 
   int* ts_do_chapman_function_;
-  int ts_do_chapman_function__f_byte_size;
+  int ts_do_chapman_function_f_byte_size;
 
   int* ts_do_classical_solution_;
-  int ts_do_classical_solution__f_byte_size;
+  int ts_do_classical_solution_f_byte_size;
 
   int* ts_do_deltam_scaling_;
-  int ts_do_deltam_scaling__f_byte_size;
+  int ts_do_deltam_scaling_f_byte_size;
 
   int* ts_do_double_convtest_;
-  int ts_do_double_convtest__f_byte_size;
+  int ts_do_double_convtest_f_byte_size;
 
   int* ts_do_doublet_geometry_;
-  int ts_do_doublet_geometry__f_byte_size;
+  int ts_do_doublet_geometry_f_byte_size;
 
   int* ts_do_external_wleave_;
-  int ts_do_external_wleave__f_byte_size;
+  int ts_do_external_wleave_f_byte_size;
 
   int* ts_do_focorr_;
-  int ts_do_focorr__f_byte_size;
+  int ts_do_focorr_f_byte_size;
 
   int* ts_do_focorr_external_;
-  int ts_do_focorr_external__f_byte_size;
+  int ts_do_focorr_external_f_byte_size;
 
   int* ts_do_focorr_nadir_;
-  int ts_do_focorr_nadir__f_byte_size;
+  int ts_do_focorr_nadir_f_byte_size;
 
   int* ts_do_focorr_outgoing_;
-  int ts_do_focorr_outgoing__f_byte_size;
+  int ts_do_focorr_outgoing_f_byte_size;
 
   int* ts_do_mvout_only_;
-  int ts_do_mvout_only__f_byte_size;
+  int ts_do_mvout_only_f_byte_size;
 
   int* ts_do_observation_geometry_;
-  int ts_do_observation_geometry__f_byte_size;
+  int ts_do_observation_geometry_f_byte_size;
 
   int* ts_do_rayleigh_only_;
-  int ts_do_rayleigh_only__f_byte_size;
+  int ts_do_rayleigh_only_f_byte_size;
 
   int* ts_do_refractive_geometry_;
-  int ts_do_refractive_geometry__f_byte_size;
+  int ts_do_refractive_geometry_f_byte_size;
 
   int* ts_do_solar_sources_;
-  int ts_do_solar_sources__f_byte_size;
+  int ts_do_solar_sources_f_byte_size;
 
   int* ts_do_solution_saving_;
-  int ts_do_solution_saving__f_byte_size;
+  int ts_do_solution_saving_f_byte_size;
 
   int* ts_do_sscorr_truncation_;
-  int ts_do_sscorr_truncation__f_byte_size;
+  int ts_do_sscorr_truncation_f_byte_size;
 
   int* ts_do_sscorr_usefmat_;
-  int ts_do_sscorr_usefmat__f_byte_size;
+  int ts_do_sscorr_usefmat_f_byte_size;
 
   int* ts_do_thermal_transonly_;
-  int ts_do_thermal_transonly__f_byte_size;
+  int ts_do_thermal_transonly_f_byte_size;
 
   int* ts_do_user_vzangles_;
-  int ts_do_user_vzangles__f_byte_size;
+  int ts_do_user_vzangles_f_byte_size;
 };
 
 // Links to type: "vlidort_modified_boolean" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -10962,7 +11009,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Modified_Boolean(void* allocated_f_type_c)
+  explicit VLidort_Modified_Boolean(void* allocated_f_type_c)
     : Spurr_Modified_Boolean_Base(allocated_f_type_c)
   {
     vlidort_modified_boolean_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -10970,8 +11017,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Modified_Boolean(const VLidort_Modified_Boolean&) = delete;
+  VLidort_Modified_Boolean& operator=(const VLidort_Modified_Boolean&) = delete;
+
   // Deallocate
-  ~VLidort_Modified_Boolean()
+  ~VLidort_Modified_Boolean() override
   {
     if(owns_pointer)
       vlidort_modified_boolean_c_destroy(&fortran_type_c);
@@ -11223,121 +11273,105 @@ public:
   void print(std::ostream& output_stream) const override
   {
     output_stream
-        << "VLidort_Modified_Boolean:" << std::endl
-        << "    ts_do_additional_mvout: " << ts_do_additional_mvout()
-        << std::endl
-        << "     ts_do_bvp_telescoping: " << ts_do_bvp_telescoping()
-        << std::endl
-        << "    ts_do_chapman_function: " << ts_do_chapman_function()
-        << std::endl
-        << "  ts_do_classical_solution: " << ts_do_classical_solution()
-        << std::endl
-        << "      ts_do_deltam_scaling: " << ts_do_deltam_scaling() << std::endl
-        << "     ts_do_double_convtest: " << ts_do_double_convtest()
-        << std::endl
-        << "    ts_do_doublet_geometry: " << ts_do_doublet_geometry()
-        << std::endl
-        << "     ts_do_external_wleave: " << ts_do_external_wleave()
-        << std::endl
-        << "              ts_do_focorr: " << ts_do_focorr() << std::endl
-        << "     ts_do_focorr_external: " << ts_do_focorr_external()
-        << std::endl
-        << "        ts_do_focorr_nadir: " << ts_do_focorr_nadir() << std::endl
-        << "     ts_do_focorr_outgoing: " << ts_do_focorr_outgoing()
-        << std::endl
-        << "          ts_do_mvout_only: " << ts_do_mvout_only() << std::endl
+        << "VLidort_Modified_Boolean:" << '\n'
+        << "    ts_do_additional_mvout: " << ts_do_additional_mvout() << '\n'
+        << "     ts_do_bvp_telescoping: " << ts_do_bvp_telescoping() << '\n'
+        << "    ts_do_chapman_function: " << ts_do_chapman_function() << '\n'
+        << "  ts_do_classical_solution: " << ts_do_classical_solution() << '\n'
+        << "      ts_do_deltam_scaling: " << ts_do_deltam_scaling() << '\n'
+        << "     ts_do_double_convtest: " << ts_do_double_convtest() << '\n'
+        << "    ts_do_doublet_geometry: " << ts_do_doublet_geometry() << '\n'
+        << "     ts_do_external_wleave: " << ts_do_external_wleave() << '\n'
+        << "              ts_do_focorr: " << ts_do_focorr() << '\n'
+        << "     ts_do_focorr_external: " << ts_do_focorr_external() << '\n'
+        << "        ts_do_focorr_nadir: " << ts_do_focorr_nadir() << '\n'
+        << "     ts_do_focorr_outgoing: " << ts_do_focorr_outgoing() << '\n'
+        << "          ts_do_mvout_only: " << ts_do_mvout_only() << '\n'
         << "ts_do_observation_geometry: " << ts_do_observation_geometry()
-        << std::endl
-        << "       ts_do_rayleigh_only: " << ts_do_rayleigh_only() << std::endl
-        << " ts_do_refractive_geometry: " << ts_do_refractive_geometry()
-        << std::endl
-        << "       ts_do_solar_sources: " << ts_do_solar_sources() << std::endl
-        << "     ts_do_solution_saving: " << ts_do_solution_saving()
-        << std::endl
-        << "   ts_do_sscorr_truncation: " << ts_do_sscorr_truncation()
-        << std::endl
-        << "      ts_do_sscorr_usefmat: " << ts_do_sscorr_usefmat() << std::endl
-        << "   ts_do_thermal_transonly: " << ts_do_thermal_transonly()
-        << std::endl
-        << "       ts_do_user_vzangles: " << ts_do_user_streams() << std::endl;
+        << '\n'
+        << "       ts_do_rayleigh_only: " << ts_do_rayleigh_only() << '\n'
+        << " ts_do_refractive_geometry: " << ts_do_refractive_geometry() << '\n'
+        << "       ts_do_solar_sources: " << ts_do_solar_sources() << '\n'
+        << "     ts_do_solution_saving: " << ts_do_solution_saving() << '\n'
+        << "   ts_do_sscorr_truncation: " << ts_do_sscorr_truncation() << '\n'
+        << "      ts_do_sscorr_usefmat: " << ts_do_sscorr_usefmat() << '\n'
+        << "   ts_do_thermal_transonly: " << ts_do_thermal_transonly() << '\n'
+        << "       ts_do_user_vzangles: " << ts_do_user_streams() << '\n';
   }
 
   void check_byte_sizes() override
   {
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_do_additional_mvout_",
-        sizeof(*transfer_struct_c.ts_do_additional_mvout_),
-        transfer_struct_c.ts_do_additional_mvout__f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_do_additional_mvout_",
+                          sizeof(*transfer_struct_c.ts_do_additional_mvout_),
+                          transfer_struct_c.ts_do_additional_mvout_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_bvp_telescoping_",
                           sizeof(*transfer_struct_c.ts_do_bvp_telescoping_),
-                          transfer_struct_c.ts_do_bvp_telescoping__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_do_chapman_function_",
-        sizeof(*transfer_struct_c.ts_do_chapman_function_),
-        transfer_struct_c.ts_do_chapman_function__f_byte_size);
+                          transfer_struct_c.ts_do_bvp_telescoping_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_do_chapman_function_",
+                          sizeof(*transfer_struct_c.ts_do_chapman_function_),
+                          transfer_struct_c.ts_do_chapman_function_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_classical_solution_",
         sizeof(*transfer_struct_c.ts_do_classical_solution_),
-        transfer_struct_c.ts_do_classical_solution__f_byte_size);
+        transfer_struct_c.ts_do_classical_solution_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_deltam_scaling_",
                           sizeof(*transfer_struct_c.ts_do_deltam_scaling_),
-                          transfer_struct_c.ts_do_deltam_scaling__f_byte_size);
+                          transfer_struct_c.ts_do_deltam_scaling_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_double_convtest_",
                           sizeof(*transfer_struct_c.ts_do_double_convtest_),
-                          transfer_struct_c.ts_do_double_convtest__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_do_doublet_geometry_",
-        sizeof(*transfer_struct_c.ts_do_doublet_geometry_),
-        transfer_struct_c.ts_do_doublet_geometry__f_byte_size);
+                          transfer_struct_c.ts_do_double_convtest_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_do_doublet_geometry_",
+                          sizeof(*transfer_struct_c.ts_do_doublet_geometry_),
+                          transfer_struct_c.ts_do_doublet_geometry_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_external_wleave_",
                           sizeof(*transfer_struct_c.ts_do_external_wleave_),
-                          transfer_struct_c.ts_do_external_wleave__f_byte_size);
+                          transfer_struct_c.ts_do_external_wleave_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_focorr_",
                           sizeof(*transfer_struct_c.ts_do_focorr_),
-                          transfer_struct_c.ts_do_focorr__f_byte_size);
+                          transfer_struct_c.ts_do_focorr_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_focorr_external_",
                           sizeof(*transfer_struct_c.ts_do_focorr_external_),
-                          transfer_struct_c.ts_do_focorr_external__f_byte_size);
+                          transfer_struct_c.ts_do_focorr_external_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_focorr_nadir_",
                           sizeof(*transfer_struct_c.ts_do_focorr_nadir_),
-                          transfer_struct_c.ts_do_focorr_nadir__f_byte_size);
+                          transfer_struct_c.ts_do_focorr_nadir_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_focorr_outgoing_",
                           sizeof(*transfer_struct_c.ts_do_focorr_outgoing_),
-                          transfer_struct_c.ts_do_focorr_outgoing__f_byte_size);
+                          transfer_struct_c.ts_do_focorr_outgoing_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_mvout_only_",
                           sizeof(*transfer_struct_c.ts_do_mvout_only_),
-                          transfer_struct_c.ts_do_mvout_only__f_byte_size);
+                          transfer_struct_c.ts_do_mvout_only_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_observation_geometry_",
         sizeof(*transfer_struct_c.ts_do_observation_geometry_),
-        transfer_struct_c.ts_do_observation_geometry__f_byte_size);
+        transfer_struct_c.ts_do_observation_geometry_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_rayleigh_only_",
                           sizeof(*transfer_struct_c.ts_do_rayleigh_only_),
-                          transfer_struct_c.ts_do_rayleigh_only__f_byte_size);
+                          transfer_struct_c.ts_do_rayleigh_only_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_refractive_geometry_",
         sizeof(*transfer_struct_c.ts_do_refractive_geometry_),
-        transfer_struct_c.ts_do_refractive_geometry__f_byte_size);
+        transfer_struct_c.ts_do_refractive_geometry_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_solar_sources_",
                           sizeof(*transfer_struct_c.ts_do_solar_sources_),
-                          transfer_struct_c.ts_do_solar_sources__f_byte_size);
+                          transfer_struct_c.ts_do_solar_sources_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_solution_saving_",
                           sizeof(*transfer_struct_c.ts_do_solution_saving_),
-                          transfer_struct_c.ts_do_solution_saving__f_byte_size);
+                          transfer_struct_c.ts_do_solution_saving_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_sscorr_truncation_",
         sizeof(*transfer_struct_c.ts_do_sscorr_truncation_),
-        transfer_struct_c.ts_do_sscorr_truncation__f_byte_size);
+        transfer_struct_c.ts_do_sscorr_truncation_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_sscorr_usefmat_",
                           sizeof(*transfer_struct_c.ts_do_sscorr_usefmat_),
-                          transfer_struct_c.ts_do_sscorr_usefmat__f_byte_size);
+                          transfer_struct_c.ts_do_sscorr_usefmat_f_byte_size);
     BYTE_SIZE_ERROR_CHECK(
         "ts_do_thermal_transonly_",
         sizeof(*transfer_struct_c.ts_do_thermal_transonly_),
-        transfer_struct_c.ts_do_thermal_transonly__f_byte_size);
+        transfer_struct_c.ts_do_thermal_transonly_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_do_user_vzangles_",
                           sizeof(*transfer_struct_c.ts_do_user_vzangles_),
-                          transfer_struct_c.ts_do_user_vzangles__f_byte_size);
+                          transfer_struct_c.ts_do_user_vzangles_f_byte_size);
   }
 
 private:
@@ -11345,7 +11379,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vlidort_modified_boolean transfer_struct_c;
+  struct vlidort_modified_boolean transfer_struct_c{};
 };
 
 // Links to type: "vlidort_modified_control" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -11361,7 +11395,7 @@ void vlidort_modified_control_c_destroy(void** fortran_type_c);
 
 struct vlidort_modified_control {
   int* ts_ngreek_moments_input_;
-  int ts_ngreek_moments_input__f_byte_size;
+  int ts_ngreek_moments_input_f_byte_size;
 };
 
 // Links to type: "vlidort_modified_control" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -11376,7 +11410,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Modified_Control(void* allocated_f_type_c)
+  explicit VLidort_Modified_Control(void* allocated_f_type_c)
     : Spurr_Modified_Control_Base(allocated_f_type_c)
   {
     vlidort_modified_control_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -11384,8 +11418,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Modified_Control(const VLidort_Modified_Control&) = delete;
+  VLidort_Modified_Control& operator=(const VLidort_Modified_Control&) = delete;
+
   // Deallocate
-  ~VLidort_Modified_Control()
+  ~VLidort_Modified_Control() override
   {
     if(owns_pointer)
       vlidort_modified_control_c_destroy(&fortran_type_c);
@@ -11403,9 +11440,8 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Modified_Control:" << std::endl
-                  << "ts_ngreek_moments_input: " << ts_nmoments_input()
-                  << std::endl;
+    output_stream << "VLidort_Modified_Control:" << '\n'
+                  << "ts_ngreek_moments_input: " << ts_nmoments_input() << '\n';
   }
 
   void check_byte_sizes() override
@@ -11413,7 +11449,7 @@ public:
     BYTE_SIZE_ERROR_CHECK(
         "ts_ngreek_moments_input_",
         sizeof(*transfer_struct_c.ts_ngreek_moments_input_),
-        transfer_struct_c.ts_ngreek_moments_input__f_byte_size);
+        transfer_struct_c.ts_ngreek_moments_input_f_byte_size);
   }
 
 private:
@@ -11421,7 +11457,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vlidort_modified_control transfer_struct_c;
+  struct vlidort_modified_control transfer_struct_c{};
 };
 
 // Links to type: "vlidort_modified_sunrays" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -11437,11 +11473,11 @@ void vlidort_modified_sunrays_c_destroy(void** fortran_type_c);
 
 struct vlidort_modified_sunrays {
   int* ts_n_szangles_;
-  int ts_n_szangles__f_byte_size;
+  int ts_n_szangles_f_byte_size;
 
   double* ts_szangles_;
-  int ts_szangles__f_shapes[1];
-  int ts_szangles__f_byte_size;
+  int ts_szangles_f_shapes[1];
+  int ts_szangles_f_byte_size;
 };
 
 // Links to type: "vlidort_modified_sunrays" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -11456,7 +11492,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Modified_Sunrays(void* allocated_f_type_c)
+  explicit VLidort_Modified_Sunrays(void* allocated_f_type_c)
     : Spurr_Modified_Sunrays_Base(allocated_f_type_c)
   {
     vlidort_modified_sunrays_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -11464,8 +11500,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Modified_Sunrays(const VLidort_Modified_Sunrays&) = delete;
+  VLidort_Modified_Sunrays& operator=(const VLidort_Modified_Sunrays&) = delete;
+
   // Deallocate
-  ~VLidort_Modified_Sunrays()
+  ~VLidort_Modified_Sunrays() override
   {
     if(owns_pointer)
       vlidort_modified_sunrays_c_destroy(&fortran_type_c);
@@ -11493,20 +11532,20 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Modified_Sunrays:" << std::endl
-                  << "ts_n_szangles: " << ts_nbeams() << std::endl
-                  << "  ts_szangles: " << std::endl
-                  << ts_beam_szas() << std::endl;
+    output_stream << "VLidort_Modified_Sunrays:" << '\n'
+                  << "ts_n_szangles: " << ts_nbeams() << '\n'
+                  << "  ts_szangles: " << '\n'
+                  << ts_beam_szas() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_n_szangles_",
                           sizeof(*transfer_struct_c.ts_n_szangles_),
-                          transfer_struct_c.ts_n_szangles__f_byte_size);
+                          transfer_struct_c.ts_n_szangles_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_szangles_",
                           sizeof(*transfer_struct_c.ts_szangles_),
-                          transfer_struct_c.ts_szangles__f_byte_size);
+                          transfer_struct_c.ts_szangles_f_byte_size);
   }
 
 private:
@@ -11514,13 +11553,13 @@ private:
   {
     ts_szangles_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_szangles_,
-        blitz::shape(transfer_struct_c.ts_szangles__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_szangles_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_modified_sunrays transfer_struct_c;
+  struct vlidort_modified_sunrays transfer_struct_c{};
 
   blitz::Array<double, 1> ts_szangles_;
 };
@@ -11540,39 +11579,39 @@ void vlidort_modified_uservalues_c_destroy(void** fortran_type_c);
 
 struct vlidort_modified_uservalues {
   double* ts_geometry_specheight_;
-  int ts_geometry_specheight__f_byte_size;
+  int ts_geometry_specheight_f_byte_size;
 
   int* ts_n_user_doublets_;
-  int ts_n_user_doublets__f_byte_size;
+  int ts_n_user_doublets_f_byte_size;
 
   int* ts_n_user_obsgeoms_;
-  int ts_n_user_obsgeoms__f_byte_size;
+  int ts_n_user_obsgeoms_f_byte_size;
 
   int* ts_n_user_relazms_;
-  int ts_n_user_relazms__f_byte_size;
+  int ts_n_user_relazms_f_byte_size;
 
   int* ts_n_user_vzangles_;
-  int ts_n_user_vzangles__f_byte_size;
+  int ts_n_user_vzangles_f_byte_size;
 
   double* ts_user_doublets_;
-  int ts_user_doublets__f_shapes[2];
-  int ts_user_doublets__f_byte_size;
+  int ts_user_doublets_f_shapes[2];
+  int ts_user_doublets_f_byte_size;
 
   double* ts_user_levels_;
-  int ts_user_levels__f_shapes[1];
-  int ts_user_levels__f_byte_size;
+  int ts_user_levels_f_shapes[1];
+  int ts_user_levels_f_byte_size;
 
   double* ts_user_obsgeoms_input_;
-  int ts_user_obsgeoms_input__f_shapes[2];
-  int ts_user_obsgeoms_input__f_byte_size;
+  int ts_user_obsgeoms_input_f_shapes[2];
+  int ts_user_obsgeoms_input_f_byte_size;
 
   double* ts_user_relazms_;
-  int ts_user_relazms__f_shapes[1];
-  int ts_user_relazms__f_byte_size;
+  int ts_user_relazms_f_shapes[1];
+  int ts_user_relazms_f_byte_size;
 
   double* ts_user_vzangles_input_;
-  int ts_user_vzangles_input__f_shapes[1];
-  int ts_user_vzangles_input__f_byte_size;
+  int ts_user_vzangles_input_f_shapes[1];
+  int ts_user_vzangles_input_f_byte_size;
 };
 
 // Links to type: "vlidort_modified_uservalues" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -11588,7 +11627,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Modified_Uservalues(void* allocated_f_type_c)
+  explicit VLidort_Modified_Uservalues(void* allocated_f_type_c)
     : Spurr_Modified_Uservalues_Base(allocated_f_type_c)
   {
     vlidort_modified_uservalues_c_init_only(&transfer_struct_c,
@@ -11597,8 +11636,12 @@ public:
     link_nested_types();
   }
 
+  VLidort_Modified_Uservalues(const VLidort_Modified_Uservalues&) = delete;
+  VLidort_Modified_Uservalues&
+  operator=(const VLidort_Modified_Uservalues&) = delete;
+
   // Deallocate
-  ~VLidort_Modified_Uservalues()
+  ~VLidort_Modified_Uservalues() override
   {
     if(owns_pointer)
       vlidort_modified_uservalues_c_destroy(&fortran_type_c);
@@ -11710,64 +11753,57 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Modified_Uservalues:" << std::endl
+    output_stream << "VLidort_Modified_Uservalues:" << '\n'
                   << "ts_geometry_specheight: " << ts_geometry_specheight()
-                  << std::endl
-                  << "    ts_n_user_doublets: " << ts_n_user_doublets()
-                  << std::endl
-                  << "    ts_n_user_obsgeoms: " << ts_n_user_obsgeoms()
-                  << std::endl
-                  << "     ts_n_user_relazms: " << ts_n_user_relazms()
-                  << std::endl
-                  << "    ts_n_user_vzangles: " << ts_n_user_streams()
-                  << std::endl
-                  << "      ts_user_doublets: " << std::endl
-                  << ts_user_doublets() << std::endl
-                  << "        ts_user_levels: " << std::endl
-                  << ts_user_levels() << std::endl
-                  << "ts_user_obsgeoms_input: " << std::endl
-                  << ts_user_obsgeoms_input() << std::endl
-                  << "       ts_user_relazms: " << std::endl
-                  << ts_user_relazms() << std::endl
-                  << "ts_user_vzangles_input: " << std::endl
-                  << ts_user_angles_input() << std::endl;
+                  << '\n'
+                  << "    ts_n_user_doublets: " << ts_n_user_doublets() << '\n'
+                  << "    ts_n_user_obsgeoms: " << ts_n_user_obsgeoms() << '\n'
+                  << "     ts_n_user_relazms: " << ts_n_user_relazms() << '\n'
+                  << "    ts_n_user_vzangles: " << ts_n_user_streams() << '\n'
+                  << "      ts_user_doublets: " << '\n'
+                  << ts_user_doublets() << '\n'
+                  << "        ts_user_levels: " << '\n'
+                  << ts_user_levels() << '\n'
+                  << "ts_user_obsgeoms_input: " << '\n'
+                  << ts_user_obsgeoms_input() << '\n'
+                  << "       ts_user_relazms: " << '\n'
+                  << ts_user_relazms() << '\n'
+                  << "ts_user_vzangles_input: " << '\n'
+                  << ts_user_angles_input() << '\n';
   }
 
   void check_byte_sizes() override
   {
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_geometry_specheight_",
-        sizeof(*transfer_struct_c.ts_geometry_specheight_),
-        transfer_struct_c.ts_geometry_specheight__f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_geometry_specheight_",
+                          sizeof(*transfer_struct_c.ts_geometry_specheight_),
+                          transfer_struct_c.ts_geometry_specheight_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_user_doublets_",
                           sizeof(*transfer_struct_c.ts_n_user_doublets_),
-                          transfer_struct_c.ts_n_user_doublets__f_byte_size);
+                          transfer_struct_c.ts_n_user_doublets_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_user_obsgeoms_",
                           sizeof(*transfer_struct_c.ts_n_user_obsgeoms_),
-                          transfer_struct_c.ts_n_user_obsgeoms__f_byte_size);
+                          transfer_struct_c.ts_n_user_obsgeoms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_user_relazms_",
                           sizeof(*transfer_struct_c.ts_n_user_relazms_),
-                          transfer_struct_c.ts_n_user_relazms__f_byte_size);
+                          transfer_struct_c.ts_n_user_relazms_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_n_user_vzangles_",
                           sizeof(*transfer_struct_c.ts_n_user_vzangles_),
-                          transfer_struct_c.ts_n_user_vzangles__f_byte_size);
+                          transfer_struct_c.ts_n_user_vzangles_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_user_doublets_",
                           sizeof(*transfer_struct_c.ts_user_doublets_),
-                          transfer_struct_c.ts_user_doublets__f_byte_size);
+                          transfer_struct_c.ts_user_doublets_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_user_levels_",
                           sizeof(*transfer_struct_c.ts_user_levels_),
-                          transfer_struct_c.ts_user_levels__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_user_obsgeoms_input_",
-        sizeof(*transfer_struct_c.ts_user_obsgeoms_input_),
-        transfer_struct_c.ts_user_obsgeoms_input__f_byte_size);
+                          transfer_struct_c.ts_user_levels_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_user_obsgeoms_input_",
+                          sizeof(*transfer_struct_c.ts_user_obsgeoms_input_),
+                          transfer_struct_c.ts_user_obsgeoms_input_f_byte_size);
     BYTE_SIZE_ERROR_CHECK("ts_user_relazms_",
                           sizeof(*transfer_struct_c.ts_user_relazms_),
-                          transfer_struct_c.ts_user_relazms__f_byte_size);
-    BYTE_SIZE_ERROR_CHECK(
-        "ts_user_vzangles_input_",
-        sizeof(*transfer_struct_c.ts_user_vzangles_input_),
-        transfer_struct_c.ts_user_vzangles_input__f_byte_size);
+                          transfer_struct_c.ts_user_relazms_f_byte_size);
+    BYTE_SIZE_ERROR_CHECK("ts_user_vzangles_input_",
+                          sizeof(*transfer_struct_c.ts_user_vzangles_input_),
+                          transfer_struct_c.ts_user_vzangles_input_f_byte_size);
   }
 
 private:
@@ -11775,31 +11811,31 @@ private:
   {
     ts_user_doublets_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_user_doublets_,
-        blitz::shape(transfer_struct_c.ts_user_doublets__f_shapes[0],
-                     transfer_struct_c.ts_user_doublets__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_user_doublets_f_shapes[0],
+                     transfer_struct_c.ts_user_doublets_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_user_levels_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_user_levels_,
-        blitz::shape(transfer_struct_c.ts_user_levels__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_user_levels_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_user_obsgeoms_input_.reference(blitz::Array<double, 2>(
         transfer_struct_c.ts_user_obsgeoms_input_,
-        blitz::shape(transfer_struct_c.ts_user_obsgeoms_input__f_shapes[0],
-                     transfer_struct_c.ts_user_obsgeoms_input__f_shapes[1]),
+        blitz::shape(transfer_struct_c.ts_user_obsgeoms_input_f_shapes[0],
+                     transfer_struct_c.ts_user_obsgeoms_input_f_shapes[1]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<2>()));
     ts_user_relazms_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_user_relazms_,
-        blitz::shape(transfer_struct_c.ts_user_relazms__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_user_relazms_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
     ts_user_vzangles_input_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_user_vzangles_input_,
-        blitz::shape(transfer_struct_c.ts_user_vzangles_input__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_user_vzangles_input_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_modified_uservalues transfer_struct_c;
+  struct vlidort_modified_uservalues transfer_struct_c{};
 
   blitz::Array<double, 2> ts_user_doublets_;
   blitz::Array<double, 1> ts_user_levels_;
@@ -11821,7 +11857,7 @@ void vlidort_modified_chapman_c_destroy(void** fortran_type_c);
 
 struct vlidort_modified_chapman {
   double* ts_earth_radius_;
-  int ts_earth_radius__f_byte_size;
+  int ts_earth_radius_f_byte_size;
 };
 
 // Links to type: "vlidort_modified_chapman" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -11836,7 +11872,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Modified_Chapman(void* allocated_f_type_c)
+  explicit VLidort_Modified_Chapman(void* allocated_f_type_c)
     : Spurr_Modified_Chapman_Base(allocated_f_type_c)
   {
     vlidort_modified_chapman_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -11844,8 +11880,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Modified_Chapman(const VLidort_Modified_Chapman&) = delete;
+  VLidort_Modified_Chapman& operator=(const VLidort_Modified_Chapman&) = delete;
+
   // Deallocate
-  ~VLidort_Modified_Chapman()
+  ~VLidort_Modified_Chapman() override
   {
     if(owns_pointer)
       vlidort_modified_chapman_c_destroy(&fortran_type_c);
@@ -11863,15 +11902,15 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Modified_Chapman:" << std::endl
-                  << "ts_earth_radius: " << ts_earth_radius() << std::endl;
+    output_stream << "VLidort_Modified_Chapman:" << '\n'
+                  << "ts_earth_radius: " << ts_earth_radius() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_earth_radius_",
                           sizeof(*transfer_struct_c.ts_earth_radius_),
-                          transfer_struct_c.ts_earth_radius__f_byte_size);
+                          transfer_struct_c.ts_earth_radius_f_byte_size);
   }
 
 private:
@@ -11879,7 +11918,7 @@ private:
 
   void link_nested_types() {}
 
-  struct vlidort_modified_chapman transfer_struct_c;
+  struct vlidort_modified_chapman transfer_struct_c{};
 };
 
 // Links to type: "vlidort_modified_optical" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -11895,8 +11934,8 @@ void vlidort_modified_optical_c_destroy(void** fortran_type_c);
 
 struct vlidort_modified_optical {
   double* ts_omega_total_input_;
-  int ts_omega_total_input__f_shapes[1];
-  int ts_omega_total_input__f_byte_size;
+  int ts_omega_total_input_f_shapes[1];
+  int ts_omega_total_input_f_byte_size;
 };
 
 // Links to type: "vlidort_modified_optical" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -11911,7 +11950,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Modified_Optical(void* allocated_f_type_c)
+  explicit VLidort_Modified_Optical(void* allocated_f_type_c)
     : Spurr_Modified_Optical_Base(allocated_f_type_c)
   {
     vlidort_modified_optical_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -11919,8 +11958,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Modified_Optical(const VLidort_Modified_Optical&) = delete;
+  VLidort_Modified_Optical& operator=(const VLidort_Modified_Optical&) = delete;
+
   // Deallocate
-  ~VLidort_Modified_Optical()
+  ~VLidort_Modified_Optical() override
   {
     if(owns_pointer)
       vlidort_modified_optical_c_destroy(&fortran_type_c);
@@ -11939,16 +11981,16 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Modified_Optical:" << std::endl
-                  << "ts_omega_total_input: " << std::endl
-                  << ts_omega_total_input() << std::endl;
+    output_stream << "VLidort_Modified_Optical:" << '\n'
+                  << "ts_omega_total_input: " << '\n'
+                  << ts_omega_total_input() << '\n';
   }
 
   void check_byte_sizes() override
   {
     BYTE_SIZE_ERROR_CHECK("ts_omega_total_input_",
                           sizeof(*transfer_struct_c.ts_omega_total_input_),
-                          transfer_struct_c.ts_omega_total_input__f_byte_size);
+                          transfer_struct_c.ts_omega_total_input_f_byte_size);
   }
 
 private:
@@ -11956,13 +11998,13 @@ private:
   {
     ts_omega_total_input_.reference(blitz::Array<double, 1>(
         transfer_struct_c.ts_omega_total_input_,
-        blitz::shape(transfer_struct_c.ts_omega_total_input__f_shapes[0]),
+        blitz::shape(transfer_struct_c.ts_omega_total_input_f_shapes[0]),
         blitz::neverDeleteData, blitz::ColumnMajorArray<1>()));
   }
 
   void link_nested_types() {}
 
-  struct vlidort_modified_optical transfer_struct_c;
+  struct vlidort_modified_optical transfer_struct_c{};
 
   blitz::Array<double, 1> ts_omega_total_input_;
 };
@@ -11980,22 +12022,22 @@ void vlidort_modified_inputs_c_destroy(void** fortran_type_c);
 
 struct vlidort_modified_inputs {
   void* mbool_;
-  int mbool__f_byte_size;
+  int mbool_f_byte_size;
 
   void* mchapman_;
-  int mchapman__f_byte_size;
+  int mchapman_f_byte_size;
 
   void* mcont_;
-  int mcont__f_byte_size;
+  int mcont_f_byte_size;
 
   void* moptical_;
-  int moptical__f_byte_size;
+  int moptical_f_byte_size;
 
   void* msunrays_;
-  int msunrays__f_byte_size;
+  int msunrays_f_byte_size;
 
   void* muserval_;
-  int muserval__f_byte_size;
+  int muserval_f_byte_size;
 };
 
 // Links to type: "vlidort_modified_inputs" from module: "vlidort_inputs_def_m" in file: "vlidort_inputs_def.f90"
@@ -12010,7 +12052,7 @@ public:
   }
 
   // Linked to other data structure
-  VLidort_Modified_Inputs(void* allocated_f_type_c)
+  explicit VLidort_Modified_Inputs(void* allocated_f_type_c)
     : Spurr_Modified_Inputs_Base(allocated_f_type_c)
   {
     vlidort_modified_inputs_c_init_only(&transfer_struct_c, &fortran_type_c);
@@ -12018,8 +12060,11 @@ public:
     link_nested_types();
   }
 
+  VLidort_Modified_Inputs(const VLidort_Modified_Inputs&) = delete;
+  VLidort_Modified_Inputs& operator=(const VLidort_Modified_Inputs&) = delete;
+
   // Deallocate
-  ~VLidort_Modified_Inputs()
+  ~VLidort_Modified_Inputs() override
   {
     if(owns_pointer)
       vlidort_modified_inputs_c_destroy(&fortran_type_c);
@@ -12154,13 +12199,13 @@ public:
 
   void print(std::ostream& output_stream) const override
   {
-    output_stream << "VLidort_Modified_Inputs:" << std::endl
-                  << "   mbool: " << mbool() << std::endl
-                  << "mchapman: " << mchapman() << std::endl
-                  << "   mcont: " << mcont() << std::endl
-                  << "moptical: " << moptical() << std::endl
-                  << "msunrays: " << msunrays() << std::endl
-                  << "muserval: " << muserval() << std::endl;
+    output_stream << "VLidort_Modified_Inputs:" << '\n'
+                  << "   mbool: " << mbool() << '\n'
+                  << "mchapman: " << mchapman() << '\n'
+                  << "   mcont: " << mcont() << '\n'
+                  << "moptical: " << moptical() << '\n'
+                  << "msunrays: " << msunrays() << '\n'
+                  << "muserval: " << muserval() << '\n';
   }
 
   void check_byte_sizes() override {}
@@ -12179,7 +12224,7 @@ private:
         new VLidort_Modified_Uservalues(transfer_struct_c.muserval_));
   }
 
-  struct vlidort_modified_inputs transfer_struct_c;
+  struct vlidort_modified_inputs transfer_struct_c{};
 
   boost::shared_ptr<VLidort_Modified_Boolean> mbool_;
   boost::shared_ptr<VLidort_Modified_Chapman> mchapman_;

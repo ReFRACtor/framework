@@ -202,7 +202,7 @@ BOOST_AUTO_TEST_CASE(effect)
   // the base's signature (F0 step 9)
   std::ostringstream os;
   raman.print(os);
-  BOOST_CHECK(os.str().find("RamanSiorisEffect") != std::string::npos);
+  BOOST_CHECK(os.str().contains("RamanSiorisEffect"));
   BOOST_CHECK(check_snapshot("print", os.str()));
   std::ostringstream os2;
   os2 << raman;

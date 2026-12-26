@@ -5,6 +5,7 @@
 #include <blitz/array.h>
 
 #include "fp_exception.h"
+#include "fortran_string.h"
 
 /* Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters_flat.h: do not edit */
 
@@ -151,7 +152,7 @@ public:
     // Initialize type pointers
   }
 
-  virtual ~Fo_Dtwpgeometry_Master() = default;
+  ~Fo_Dtwpgeometry_Master() override = default;
 
   const int& maxgeoms() const { return maxgeoms_; }
 
@@ -377,26 +378,21 @@ public:
   std::string message() const
   {
     std::string message_ret;
-    message_ret =
-        (std::string(std::string(message_(blitz::Range::all()).begin(),
-                                 message_(blitz::Range::all()).end())
-                         .c_str()));
+    message_ret = fortran_string(message_(blitz::Range::all()));
     return message_ret;
   }
 
   std::string trace() const
   {
     std::string trace_ret;
-    trace_ret = (std::string(std::string(trace_(blitz::Range::all()).begin(),
-                                         trace_(blitz::Range::all()).end())
-                                 .c_str()));
+    trace_ret = fortran_string(trace_(blitz::Range::all()));
     return trace_ret;
   }
 
   void run()
   {
-    int message_len = static_cast<int>(message_.extent(0)) - 1;
-    int trace_len = static_cast<int>(trace_.extent(0)) - 1;
+    int message_len = message_.extent(0) - 1;
+    int trace_len = trace_.extent(0) - 1;
 
     fo_dtwpgeometry_master_m_fo_dtwpgeometry_master_wrap(
         &maxgeoms_, &maxlayers_, &maxpartials_, &maxfine_, &dtr_, &eradius_,
@@ -418,101 +414,99 @@ public:
 
   virtual void print(std::ostream& output_stream) const
   {
-    output_stream << "Fo_Dtwpgeometry_Master:" << std::endl
-                  << "        maxgeoms: " << maxgeoms() << std::endl
-                  << "       maxlayers: " << maxlayers() << std::endl
-                  << "     maxpartials: " << maxpartials() << std::endl
-                  << "         maxfine: " << maxfine() << std::endl
-                  << "             dtr: " << dtr() << std::endl
-                  << "         eradius: " << eradius() << std::endl
-                  << "    do_upwelling: " << do_upwelling() << std::endl
-                  << "      do_planpar: " << do_planpar() << std::endl
-                  << "  do_enhanced_ps: " << do_enhanced_ps() << std::endl
-                  << "     do_partials: " << do_partials() << std::endl
-                  << "          ngeoms: " << ngeoms() << std::endl
-                  << "         nlayers: " << nlayers() << std::endl
-                  << "       npartials: " << npartials() << std::endl
-                  << "           nfine: " << nfine() << std::endl
-                  << "partial_layeridx: " << std::endl
-                  << partial_layeridx() << std::endl
-                  << "         heights: " << std::endl
-                  << heights() << std::endl
-                  << "       alpha_boa: " << std::endl
-                  << alpha_boa() << std::endl
-                  << " partial_heights: " << std::endl
-                  << partial_heights() << std::endl
-                  << "             mu1: " << std::endl
-                  << mu1() << std::endl
-                  << "           radii: " << std::endl
-                  << radii() << std::endl
-                  << "      losw_paths: " << std::endl
-                  << losw_paths() << std::endl
-                  << "           alpha: " << std::endl
-                  << alpha() << std::endl
-                  << "            sina: " << std::endl
-                  << sina() << std::endl
-                  << "            cosa: " << std::endl
-                  << cosa() << std::endl
-                  << "         radii_p: " << std::endl
-                  << radii_p() << std::endl
-                  << "      losp_paths: " << std::endl
-                  << losp_paths() << std::endl
-                  << "         alpha_p: " << std::endl
-                  << alpha_p() << std::endl
-                  << "          sina_p: " << std::endl
-                  << sina_p() << std::endl
-                  << "          cosa_p: " << std::endl
-                  << cosa_p() << std::endl
-                  << "       nfinedivs: " << std::endl
-                  << nfinedivs() << std::endl
-                  << "           xfine: " << std::endl
-                  << xfine() << std::endl
-                  << "           wfine: " << std::endl
-                  << wfine() << std::endl
-                  << "       radiifine: " << std::endl
-                  << radiifine() << std::endl
-                  << "       alphafine: " << std::endl
-                  << alphafine() << std::endl
-                  << "         sinfine: " << std::endl
-                  << sinfine() << std::endl
-                  << "         cosfine: " << std::endl
-                  << cosfine() << std::endl
-                  << "     nfinedivs_p: " << std::endl
-                  << nfinedivs_p() << std::endl
-                  << "         xfine_p: " << std::endl
-                  << xfine_p() << std::endl
-                  << "         wfine_p: " << std::endl
-                  << wfine_p() << std::endl
-                  << "     radiifine_p: " << std::endl
-                  << radiifine_p() << std::endl
-                  << "     alphafine_p: " << std::endl
-                  << alphafine_p() << std::endl
-                  << "       sinfine_p: " << std::endl
-                  << sinfine_p() << std::endl
-                  << "       cosfine_p: " << std::endl
-                  << cosfine_p() << std::endl
-                  << "            fail: " << fail() << std::endl
-                  << "         message: " << "\"" << message() << "\""
-                  << std::endl
-                  << "           trace: " << "\"" << trace() << "\""
-                  << std::endl;
+    output_stream << "Fo_Dtwpgeometry_Master:" << '\n'
+                  << "        maxgeoms: " << maxgeoms() << '\n'
+                  << "       maxlayers: " << maxlayers() << '\n'
+                  << "     maxpartials: " << maxpartials() << '\n'
+                  << "         maxfine: " << maxfine() << '\n'
+                  << "             dtr: " << dtr() << '\n'
+                  << "         eradius: " << eradius() << '\n'
+                  << "    do_upwelling: " << do_upwelling() << '\n'
+                  << "      do_planpar: " << do_planpar() << '\n'
+                  << "  do_enhanced_ps: " << do_enhanced_ps() << '\n'
+                  << "     do_partials: " << do_partials() << '\n'
+                  << "          ngeoms: " << ngeoms() << '\n'
+                  << "         nlayers: " << nlayers() << '\n'
+                  << "       npartials: " << npartials() << '\n'
+                  << "           nfine: " << nfine() << '\n'
+                  << "partial_layeridx: " << '\n'
+                  << partial_layeridx() << '\n'
+                  << "         heights: " << '\n'
+                  << heights() << '\n'
+                  << "       alpha_boa: " << '\n'
+                  << alpha_boa() << '\n'
+                  << " partial_heights: " << '\n'
+                  << partial_heights() << '\n'
+                  << "             mu1: " << '\n'
+                  << mu1() << '\n'
+                  << "           radii: " << '\n'
+                  << radii() << '\n'
+                  << "      losw_paths: " << '\n'
+                  << losw_paths() << '\n'
+                  << "           alpha: " << '\n'
+                  << alpha() << '\n'
+                  << "            sina: " << '\n'
+                  << sina() << '\n'
+                  << "            cosa: " << '\n'
+                  << cosa() << '\n'
+                  << "         radii_p: " << '\n'
+                  << radii_p() << '\n'
+                  << "      losp_paths: " << '\n'
+                  << losp_paths() << '\n'
+                  << "         alpha_p: " << '\n'
+                  << alpha_p() << '\n'
+                  << "          sina_p: " << '\n'
+                  << sina_p() << '\n'
+                  << "          cosa_p: " << '\n'
+                  << cosa_p() << '\n'
+                  << "       nfinedivs: " << '\n'
+                  << nfinedivs() << '\n'
+                  << "           xfine: " << '\n'
+                  << xfine() << '\n'
+                  << "           wfine: " << '\n'
+                  << wfine() << '\n'
+                  << "       radiifine: " << '\n'
+                  << radiifine() << '\n'
+                  << "       alphafine: " << '\n'
+                  << alphafine() << '\n'
+                  << "         sinfine: " << '\n'
+                  << sinfine() << '\n'
+                  << "         cosfine: " << '\n'
+                  << cosfine() << '\n'
+                  << "     nfinedivs_p: " << '\n'
+                  << nfinedivs_p() << '\n'
+                  << "         xfine_p: " << '\n'
+                  << xfine_p() << '\n'
+                  << "         wfine_p: " << '\n'
+                  << wfine_p() << '\n'
+                  << "     radiifine_p: " << '\n'
+                  << radiifine_p() << '\n'
+                  << "     alphafine_p: " << '\n'
+                  << alphafine_p() << '\n'
+                  << "       sinfine_p: " << '\n'
+                  << sinfine_p() << '\n'
+                  << "       cosfine_p: " << '\n'
+                  << cosfine_p() << '\n'
+                  << "            fail: " << fail() << '\n'
+                  << "         message: " << "\"" << message() << "\"" << '\n'
+                  << "           trace: " << "\"" << trace() << "\"" << '\n';
   }
 
 private:
-  int maxgeoms_;
-  int maxlayers_;
-  int maxpartials_;
-  int maxfine_;
-  double dtr_;
-  double eradius_;
-  bool do_upwelling_;
-  bool do_planpar_;
-  bool do_enhanced_ps_;
-  bool do_partials_;
-  int ngeoms_;
-  int nlayers_;
-  int npartials_;
-  int nfine_;
+  int maxgeoms_ = 0;
+  int maxlayers_ = 0;
+  int maxpartials_ = 0;
+  int maxfine_ = 0;
+  double dtr_ = 0.0;
+  double eradius_ = 0.0;
+  bool do_upwelling_ = false;
+  bool do_planpar_ = false;
+  bool do_enhanced_ps_ = false;
+  bool do_partials_ = false;
+  int ngeoms_ = 0;
+  int nlayers_ = 0;
+  int npartials_ = 0;
+  int nfine_ = 0;
   blitz::Array<int, 1> partial_layeridx_;
   blitz::Array<double, 1> heights_;
   blitz::Array<double, 1> alpha_boa_;
@@ -542,12 +536,12 @@ private:
   blitz::Array<double, 3> alphafine_p_;
   blitz::Array<double, 3> sinfine_p_;
   blitz::Array<double, 3> cosfine_p_;
-  bool fail_;
+  bool fail_ = false;
   blitz::Array<char, 1> message_;
   blitz::Array<char, 1> trace_;
 
   // Serialization support
-  Fo_Dtwpgeometry_Master() {}
+  Fo_Dtwpgeometry_Master() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -785,7 +779,7 @@ public:
     // Initialize type pointers
   }
 
-  virtual ~Fo_Sswpgeometry_Master() = default;
+  ~Fo_Sswpgeometry_Master() override = default;
 
   const int& maxgeoms() const { return maxgeoms_; }
 
@@ -1121,26 +1115,21 @@ public:
   std::string message() const
   {
     std::string message_ret;
-    message_ret =
-        (std::string(std::string(message_(blitz::Range::all()).begin(),
-                                 message_(blitz::Range::all()).end())
-                         .c_str()));
+    message_ret = fortran_string(message_(blitz::Range::all()));
     return message_ret;
   }
 
   std::string trace() const
   {
     std::string trace_ret;
-    trace_ret = (std::string(std::string(trace_(blitz::Range::all()).begin(),
-                                         trace_(blitz::Range::all()).end())
-                                 .c_str()));
+    trace_ret = fortran_string(trace_(blitz::Range::all()));
     return trace_ret;
   }
 
   void run()
   {
-    int message_len = static_cast<int>(message_.extent(0)) - 1;
-    int trace_len = static_cast<int>(trace_.extent(0)) - 1;
+    int message_len = message_.extent(0) - 1;
+    int trace_len = trace_.extent(0) - 1;
 
     fo_sswpgeometry_master_m_fo_sswpgeometry_master_wrap(
         &maxgeoms_, &maxszas_, &maxvzas_, &maxazms_, &maxlayers_, &maxpartials_,
@@ -1171,164 +1160,162 @@ public:
 
   virtual void print(std::ostream& output_stream) const
   {
-    output_stream << "Fo_Sswpgeometry_Master:" << std::endl
-                  << "        maxgeoms: " << maxgeoms() << std::endl
-                  << "         maxszas: " << maxszas() << std::endl
-                  << "         maxvzas: " << maxvzas() << std::endl
-                  << "         maxazms: " << maxazms() << std::endl
-                  << "       maxlayers: " << maxlayers() << std::endl
-                  << "     maxpartials: " << maxpartials() << std::endl
-                  << "         maxfine: " << maxfine() << std::endl
-                  << "      do_obsgeom: " << do_obsgeom() << std::endl
-                  << "      do_doublet: " << do_doublet() << std::endl
-                  << "      do_chapman: " << do_chapman() << std::endl
-                  << "      do_planpar: " << do_planpar() << std::endl
-                  << "  do_enhanced_ps: " << do_enhanced_ps() << std::endl
-                  << "     do_partials: " << do_partials() << std::endl
-                  << "          ngeoms: " << ngeoms() << std::endl
-                  << "           nszas: " << nszas() << std::endl
-                  << "           nvzas: " << nvzas() << std::endl
-                  << "           nazms: " << nazms() << std::endl
-                  << "         nlayers: " << nlayers() << std::endl
-                  << "           nfine: " << nfine() << std::endl
-                  << "       npartials: " << npartials() << std::endl
-                  << "partial_layeridx: " << std::endl
-                  << partial_layeridx() << std::endl
-                  << "             dtr: " << dtr() << std::endl
-                  << "             pie: " << pie() << std::endl
-                  << "           vsign: " << vsign() << std::endl
-                  << "         eradius: " << eradius() << std::endl
-                  << "       nv_offset: " << std::endl
-                  << nv_offset() << std::endl
-                  << "       na_offset: " << std::endl
-                  << na_offset() << std::endl
-                  << "       nd_offset: " << std::endl
-                  << nd_offset() << std::endl
-                  << "         heights: " << std::endl
-                  << heights() << std::endl
-                  << " partial_heights: " << std::endl
-                  << partial_heights() << std::endl
-                  << "     obsgeom_boa: " << std::endl
-                  << obsgeom_boa() << std::endl
-                  << "       alpha_boa: " << std::endl
-                  << alpha_boa() << std::endl
-                  << "       theta_boa: " << std::endl
-                  << theta_boa() << std::endl
-                  << "         phi_boa: " << std::endl
-                  << phi_boa() << std::endl
-                  << "         donadir: " << std::endl
-                  << donadir() << std::endl
-                  << "          raycon: " << std::endl
-                  << raycon() << std::endl
-                  << "             mu0: " << std::endl
-                  << mu0() << std::endl
-                  << "             mu1: " << std::endl
-                  << mu1() << std::endl
-                  << "         cosscat: " << std::endl
-                  << cosscat() << std::endl
-                  << "           radii: " << std::endl
-                  << radii() << std::endl
-                  << "      losw_paths: " << std::endl
-                  << losw_paths() << std::endl
-                  << "           alpha: " << std::endl
-                  << alpha() << std::endl
-                  << "            sina: " << std::endl
-                  << sina() << std::endl
-                  << "            cosa: " << std::endl
-                  << cosa() << std::endl
-                  << "        sunpaths: " << std::endl
-                  << sunpaths() << std::endl
-                  << "       ntraverse: " << std::endl
-                  << ntraverse() << std::endl
-                  << "        chapfacs: " << std::endl
-                  << chapfacs() << std::endl
-                  << "       theta_all: " << std::endl
-                  << theta_all() << std::endl
-                  << "         radii_p: " << std::endl
-                  << radii_p() << std::endl
-                  << "      losp_paths: " << std::endl
-                  << losp_paths() << std::endl
-                  << "         alpha_p: " << std::endl
-                  << alpha_p() << std::endl
-                  << "          sina_p: " << std::endl
-                  << sina_p() << std::endl
-                  << "          cosa_p: " << std::endl
-                  << cosa_p() << std::endl
-                  << "      sunpaths_p: " << std::endl
-                  << sunpaths_p() << std::endl
-                  << "     ntraverse_p: " << std::endl
-                  << ntraverse_p() << std::endl
-                  << "      chapfacs_p: " << std::endl
-                  << chapfacs_p() << std::endl
-                  << "       nfinedivs: " << std::endl
-                  << nfinedivs() << std::endl
-                  << "           xfine: " << std::endl
-                  << xfine() << std::endl
-                  << "           wfine: " << std::endl
-                  << wfine() << std::endl
-                  << "       radiifine: " << std::endl
-                  << radiifine() << std::endl
-                  << "       alphafine: " << std::endl
-                  << alphafine() << std::endl
-                  << "         sinfine: " << std::endl
-                  << sinfine() << std::endl
-                  << "         cosfine: " << std::endl
-                  << cosfine() << std::endl
-                  << "    sunpathsfine: " << std::endl
-                  << sunpathsfine() << std::endl
-                  << "   ntraversefine: " << std::endl
-                  << ntraversefine() << std::endl
-                  << "     nfinedivs_p: " << std::endl
-                  << nfinedivs_p() << std::endl
-                  << "         xfine_p: " << std::endl
-                  << xfine_p() << std::endl
-                  << "         wfine_p: " << std::endl
-                  << wfine_p() << std::endl
-                  << "     radiifine_p: " << std::endl
-                  << radiifine_p() << std::endl
-                  << "     alphafine_p: " << std::endl
-                  << alphafine_p() << std::endl
-                  << "       sinfine_p: " << std::endl
-                  << sinfine_p() << std::endl
-                  << "       cosfine_p: " << std::endl
-                  << cosfine_p() << std::endl
-                  << "  sunpathsfine_p: " << std::endl
-                  << sunpathsfine_p() << std::endl
-                  << " ntraversefine_p: " << std::endl
-                  << ntraversefine_p() << std::endl
-                  << "            fail: " << fail() << std::endl
-                  << "         message: " << "\"" << message() << "\""
-                  << std::endl
-                  << "           trace: " << "\"" << trace() << "\""
-                  << std::endl;
+    output_stream << "Fo_Sswpgeometry_Master:" << '\n'
+                  << "        maxgeoms: " << maxgeoms() << '\n'
+                  << "         maxszas: " << maxszas() << '\n'
+                  << "         maxvzas: " << maxvzas() << '\n'
+                  << "         maxazms: " << maxazms() << '\n'
+                  << "       maxlayers: " << maxlayers() << '\n'
+                  << "     maxpartials: " << maxpartials() << '\n'
+                  << "         maxfine: " << maxfine() << '\n'
+                  << "      do_obsgeom: " << do_obsgeom() << '\n'
+                  << "      do_doublet: " << do_doublet() << '\n'
+                  << "      do_chapman: " << do_chapman() << '\n'
+                  << "      do_planpar: " << do_planpar() << '\n'
+                  << "  do_enhanced_ps: " << do_enhanced_ps() << '\n'
+                  << "     do_partials: " << do_partials() << '\n'
+                  << "          ngeoms: " << ngeoms() << '\n'
+                  << "           nszas: " << nszas() << '\n'
+                  << "           nvzas: " << nvzas() << '\n'
+                  << "           nazms: " << nazms() << '\n'
+                  << "         nlayers: " << nlayers() << '\n'
+                  << "           nfine: " << nfine() << '\n'
+                  << "       npartials: " << npartials() << '\n'
+                  << "partial_layeridx: " << '\n'
+                  << partial_layeridx() << '\n'
+                  << "             dtr: " << dtr() << '\n'
+                  << "             pie: " << pie() << '\n'
+                  << "           vsign: " << vsign() << '\n'
+                  << "         eradius: " << eradius() << '\n'
+                  << "       nv_offset: " << '\n'
+                  << nv_offset() << '\n'
+                  << "       na_offset: " << '\n'
+                  << na_offset() << '\n'
+                  << "       nd_offset: " << '\n'
+                  << nd_offset() << '\n'
+                  << "         heights: " << '\n'
+                  << heights() << '\n'
+                  << " partial_heights: " << '\n'
+                  << partial_heights() << '\n'
+                  << "     obsgeom_boa: " << '\n'
+                  << obsgeom_boa() << '\n'
+                  << "       alpha_boa: " << '\n'
+                  << alpha_boa() << '\n'
+                  << "       theta_boa: " << '\n'
+                  << theta_boa() << '\n'
+                  << "         phi_boa: " << '\n'
+                  << phi_boa() << '\n'
+                  << "         donadir: " << '\n'
+                  << donadir() << '\n'
+                  << "          raycon: " << '\n'
+                  << raycon() << '\n'
+                  << "             mu0: " << '\n'
+                  << mu0() << '\n'
+                  << "             mu1: " << '\n'
+                  << mu1() << '\n'
+                  << "         cosscat: " << '\n'
+                  << cosscat() << '\n'
+                  << "           radii: " << '\n'
+                  << radii() << '\n'
+                  << "      losw_paths: " << '\n'
+                  << losw_paths() << '\n'
+                  << "           alpha: " << '\n'
+                  << alpha() << '\n'
+                  << "            sina: " << '\n'
+                  << sina() << '\n'
+                  << "            cosa: " << '\n'
+                  << cosa() << '\n'
+                  << "        sunpaths: " << '\n'
+                  << sunpaths() << '\n'
+                  << "       ntraverse: " << '\n'
+                  << ntraverse() << '\n'
+                  << "        chapfacs: " << '\n'
+                  << chapfacs() << '\n'
+                  << "       theta_all: " << '\n'
+                  << theta_all() << '\n'
+                  << "         radii_p: " << '\n'
+                  << radii_p() << '\n'
+                  << "      losp_paths: " << '\n'
+                  << losp_paths() << '\n'
+                  << "         alpha_p: " << '\n'
+                  << alpha_p() << '\n'
+                  << "          sina_p: " << '\n'
+                  << sina_p() << '\n'
+                  << "          cosa_p: " << '\n'
+                  << cosa_p() << '\n'
+                  << "      sunpaths_p: " << '\n'
+                  << sunpaths_p() << '\n'
+                  << "     ntraverse_p: " << '\n'
+                  << ntraverse_p() << '\n'
+                  << "      chapfacs_p: " << '\n'
+                  << chapfacs_p() << '\n'
+                  << "       nfinedivs: " << '\n'
+                  << nfinedivs() << '\n'
+                  << "           xfine: " << '\n'
+                  << xfine() << '\n'
+                  << "           wfine: " << '\n'
+                  << wfine() << '\n'
+                  << "       radiifine: " << '\n'
+                  << radiifine() << '\n'
+                  << "       alphafine: " << '\n'
+                  << alphafine() << '\n'
+                  << "         sinfine: " << '\n'
+                  << sinfine() << '\n'
+                  << "         cosfine: " << '\n'
+                  << cosfine() << '\n'
+                  << "    sunpathsfine: " << '\n'
+                  << sunpathsfine() << '\n'
+                  << "   ntraversefine: " << '\n'
+                  << ntraversefine() << '\n'
+                  << "     nfinedivs_p: " << '\n'
+                  << nfinedivs_p() << '\n'
+                  << "         xfine_p: " << '\n'
+                  << xfine_p() << '\n'
+                  << "         wfine_p: " << '\n'
+                  << wfine_p() << '\n'
+                  << "     radiifine_p: " << '\n'
+                  << radiifine_p() << '\n'
+                  << "     alphafine_p: " << '\n'
+                  << alphafine_p() << '\n'
+                  << "       sinfine_p: " << '\n'
+                  << sinfine_p() << '\n'
+                  << "       cosfine_p: " << '\n'
+                  << cosfine_p() << '\n'
+                  << "  sunpathsfine_p: " << '\n'
+                  << sunpathsfine_p() << '\n'
+                  << " ntraversefine_p: " << '\n'
+                  << ntraversefine_p() << '\n'
+                  << "            fail: " << fail() << '\n'
+                  << "         message: " << "\"" << message() << "\"" << '\n'
+                  << "           trace: " << "\"" << trace() << "\"" << '\n';
   }
 
 private:
-  int maxgeoms_;
-  int maxszas_;
-  int maxvzas_;
-  int maxazms_;
-  int maxlayers_;
-  int maxpartials_;
-  int maxfine_;
-  bool do_obsgeom_;
-  bool do_doublet_;
-  bool do_chapman_;
-  bool do_planpar_;
-  bool do_enhanced_ps_;
-  bool do_partials_;
-  int ngeoms_;
-  int nszas_;
-  int nvzas_;
-  int nazms_;
-  int nlayers_;
-  int nfine_;
-  int npartials_;
+  int maxgeoms_ = 0;
+  int maxszas_ = 0;
+  int maxvzas_ = 0;
+  int maxazms_ = 0;
+  int maxlayers_ = 0;
+  int maxpartials_ = 0;
+  int maxfine_ = 0;
+  bool do_obsgeom_ = false;
+  bool do_doublet_ = false;
+  bool do_chapman_ = false;
+  bool do_planpar_ = false;
+  bool do_enhanced_ps_ = false;
+  bool do_partials_ = false;
+  int ngeoms_ = 0;
+  int nszas_ = 0;
+  int nvzas_ = 0;
+  int nazms_ = 0;
+  int nlayers_ = 0;
+  int nfine_ = 0;
+  int npartials_ = 0;
   blitz::Array<int, 1> partial_layeridx_;
-  double dtr_;
-  double pie_;
-  double vsign_;
-  double eradius_;
+  double dtr_ = 0.0;
+  double pie_ = 0.0;
+  double vsign_ = 0.0;
+  double eradius_ = 0.0;
   blitz::Array<int, 1> nv_offset_;
   blitz::Array<int, 2> na_offset_;
   blitz::Array<int, 1> nd_offset_;
@@ -1378,12 +1365,12 @@ private:
   blitz::Array<double, 3> cosfine_p_;
   blitz::Array<double, 4> sunpathsfine_p_;
   blitz::Array<int, 3> ntraversefine_p_;
-  bool fail_;
+  bool fail_ = false;
   blitz::Array<char, 1> message_;
   blitz::Array<char, 1> trace_;
 
   // Serialization support
-  Fo_Sswpgeometry_Master() {}
+  Fo_Sswpgeometry_Master() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -1733,7 +1720,7 @@ public:
     // Initialize type pointers
   }
 
-  virtual ~Fo_Scalarss_Rtcalcs_I() = default;
+  ~Fo_Scalarss_Rtcalcs_I() override = default;
 
   const int& maxgeoms() const { return maxgeoms_; }
 
@@ -2382,190 +2369,190 @@ public:
 
   virtual void print(std::ostream& output_stream) const
   {
-    output_stream << "Fo_Scalarss_Rtcalcs_I:" << std::endl
-                  << "          maxgeoms: " << maxgeoms() << std::endl
-                  << "         maxlayers: " << maxlayers() << std::endl
-                  << "       maxpartials: " << maxpartials() << std::endl
-                  << "           maxfine: " << maxfine() << std::endl
-                  << "  maxmoments_input: " << maxmoments_input() << std::endl
-                  << "   max_user_levels: " << max_user_levels() << std::endl
-                  << " do_deltam_scaling: " << do_deltam_scaling() << std::endl
-                  << "       do_phasfunc: " << do_phasfunc() << std::endl
-                  << "       do_partials: " << do_partials() << std::endl
-                  << "        do_planpar: " << do_planpar() << std::endl
-                  << "    do_enhanced_ps: " << do_enhanced_ps() << std::endl
-                  << "              flux: " << flux() << std::endl
-                  << "     do_sources_dn: " << std::endl
-                  << do_sources_dn() << std::endl
-                  << "   do_sources_dn_p: " << std::endl
-                  << do_sources_dn_p() << std::endl
-                  << "            ngeoms: " << ngeoms() << std::endl
-                  << "           nlayers: " << nlayers() << std::endl
-                  << "         nfinedivs: " << std::endl
-                  << nfinedivs() << std::endl
-                  << "    nmoments_input: " << nmoments_input() << std::endl
-                  << "     n_user_levels: " << n_user_levels() << std::endl
-                  << "       user_levels: " << std::endl
-                  << user_levels() << std::endl
-                  << "         npartials: " << npartials() << std::endl
-                  << "       nfinedivs_p: " << std::endl
-                  << nfinedivs_p() << std::endl
-                  << "  partial_outindex: " << std::endl
-                  << partial_outindex() << std::endl
-                  << "   partial_outflag: " << std::endl
-                  << partial_outflag() << std::endl
-                  << "  partial_layeridx: " << std::endl
-                  << partial_layeridx() << std::endl
-                  << "        extinction: " << std::endl
-                  << extinction() << std::endl
-                  << "           deltaus: " << std::endl
-                  << deltaus() << std::endl
-                  << "             omega: " << std::endl
-                  << omega() << std::endl
-                  << "          truncfac: " << std::endl
-                  << truncfac() << std::endl
-                  << "          phasmoms: " << std::endl
-                  << phasmoms() << std::endl
-                  << "       phasfunc_dn: " << std::endl
-                  << phasfunc_dn() << std::endl
-                  << "               mu1: " << std::endl
-                  << mu1() << std::endl
-                  << "        legpoly_dn: " << std::endl
-                  << legpoly_dn() << std::endl
-                  << "        losw_paths: " << std::endl
-                  << losw_paths() << std::endl
-                  << "        losp_paths: " << std::endl
-                  << losp_paths() << std::endl
-                  << "             xfine: " << std::endl
-                  << xfine() << std::endl
-                  << "             wfine: " << std::endl
-                  << wfine() << std::endl
-                  << "          sunpaths: " << std::endl
-                  << sunpaths() << std::endl
-                  << "         ntraverse: " << std::endl
-                  << ntraverse() << std::endl
-                  << "      sunpathsfine: " << std::endl
-                  << sunpathsfine() << std::endl
-                  << "     ntraversefine: " << std::endl
-                  << ntraversefine() << std::endl
-                  << "           xfine_p: " << std::endl
-                  << xfine_p() << std::endl
-                  << "           wfine_p: " << std::endl
-                  << wfine_p() << std::endl
-                  << "        sunpaths_p: " << std::endl
-                  << sunpaths_p() << std::endl
-                  << "       ntraverse_p: " << std::endl
-                  << ntraverse_p() << std::endl
-                  << "    sunpathsfine_p: " << std::endl
-                  << sunpathsfine_p() << std::endl
-                  << "   ntraversefine_p: " << std::endl
-                  << ntraversefine_p() << std::endl
-                  << "      intensity_dn: " << std::endl
-                  << intensity_dn() << std::endl
-                  << "      cumsource_dn: " << std::endl
-                  << cumsource_dn() << std::endl
-                  << "       lostrans_dn: " << std::endl
-                  << lostrans_dn() << std::endl
-                  << "do_surface_leaving: " << do_surface_leaving() << std::endl
-                  << "  do_water_leaving: " << do_water_leaving() << std::endl
-                  << "     do_sources_up: " << std::endl
-                  << do_sources_up() << std::endl
-                  << "   do_sources_up_p: " << std::endl
-                  << do_sources_up_p() << std::endl
-                  << "       phasfunc_up: " << std::endl
-                  << phasfunc_up() << std::endl
-                  << "            reflec: " << std::endl
-                  << reflec() << std::endl
-                  << "            slterm: " << std::endl
-                  << slterm() << std::endl
-                  << "               mu0: " << std::endl
-                  << mu0() << std::endl
-                  << "        legpoly_up: " << std::endl
-                  << legpoly_up() << std::endl
-                  << "      intensity_up: " << std::endl
-                  << intensity_up() << std::endl
-                  << "      intensity_db: " << std::endl
-                  << intensity_db() << std::endl
-                  << "      cumsource_up: " << std::endl
-                  << cumsource_up() << std::endl
-                  << "          cumtrans: " << std::endl
-                  << cumtrans() << std::endl
-                  << "       lostrans_up: " << std::endl
-                  << lostrans_up() << std::endl
-                  << "      do_upwelling: " << do_upwelling() << std::endl
-                  << "      do_dnwelling: " << do_dnwelling() << std::endl
-                  << "          xfine_up: " << std::endl
-                  << xfine_up() << std::endl
-                  << "          wfine_up: " << std::endl
-                  << wfine_up() << std::endl
-                  << "       sunpaths_up: " << std::endl
-                  << sunpaths_up() << std::endl
-                  << "      ntraverse_up: " << std::endl
-                  << ntraverse_up() << std::endl
-                  << "   sunpathsfine_up: " << std::endl
-                  << sunpathsfine_up() << std::endl
-                  << "  ntraversefine_up: " << std::endl
-                  << ntraversefine_up() << std::endl
-                  << "          xfine_dn: " << std::endl
-                  << xfine_dn() << std::endl
-                  << "          wfine_dn: " << std::endl
-                  << wfine_dn() << std::endl
-                  << "       sunpaths_dn: " << std::endl
-                  << sunpaths_dn() << std::endl
-                  << "      ntraverse_dn: " << std::endl
-                  << ntraverse_dn() << std::endl
-                  << "   sunpathsfine_dn: " << std::endl
-                  << sunpathsfine_dn() << std::endl
-                  << "  ntraversefine_dn: " << std::endl
-                  << ntraversefine_dn() << std::endl
-                  << "        xfine_up_p: " << std::endl
-                  << xfine_up_p() << std::endl
-                  << "        wfine_up_p: " << std::endl
-                  << wfine_up_p() << std::endl
-                  << "     sunpaths_up_p: " << std::endl
-                  << sunpaths_up_p() << std::endl
-                  << "    ntraverse_up_p: " << std::endl
-                  << ntraverse_up_p() << std::endl
-                  << " sunpathsfine_up_p: " << std::endl
-                  << sunpathsfine_up_p() << std::endl
-                  << "ntraversefine_up_p: " << std::endl
-                  << ntraversefine_up_p() << std::endl
-                  << "        xfine_dn_p: " << std::endl
-                  << xfine_dn_p() << std::endl
-                  << "        wfine_dn_p: " << std::endl
-                  << wfine_dn_p() << std::endl
-                  << "     sunpaths_dn_p: " << std::endl
-                  << sunpaths_dn_p() << std::endl
-                  << "    ntraverse_dn_p: " << std::endl
-                  << ntraverse_dn_p() << std::endl
-                  << " sunpathsfine_dn_p: " << std::endl
-                  << sunpathsfine_dn_p() << std::endl
-                  << "ntraversefine_dn_p: " << std::endl
-                  << ntraversefine_dn_p() << std::endl;
+    output_stream << "Fo_Scalarss_Rtcalcs_I:" << '\n'
+                  << "          maxgeoms: " << maxgeoms() << '\n'
+                  << "         maxlayers: " << maxlayers() << '\n'
+                  << "       maxpartials: " << maxpartials() << '\n'
+                  << "           maxfine: " << maxfine() << '\n'
+                  << "  maxmoments_input: " << maxmoments_input() << '\n'
+                  << "   max_user_levels: " << max_user_levels() << '\n'
+                  << " do_deltam_scaling: " << do_deltam_scaling() << '\n'
+                  << "       do_phasfunc: " << do_phasfunc() << '\n'
+                  << "       do_partials: " << do_partials() << '\n'
+                  << "        do_planpar: " << do_planpar() << '\n'
+                  << "    do_enhanced_ps: " << do_enhanced_ps() << '\n'
+                  << "              flux: " << flux() << '\n'
+                  << "     do_sources_dn: " << '\n'
+                  << do_sources_dn() << '\n'
+                  << "   do_sources_dn_p: " << '\n'
+                  << do_sources_dn_p() << '\n'
+                  << "            ngeoms: " << ngeoms() << '\n'
+                  << "           nlayers: " << nlayers() << '\n'
+                  << "         nfinedivs: " << '\n'
+                  << nfinedivs() << '\n'
+                  << "    nmoments_input: " << nmoments_input() << '\n'
+                  << "     n_user_levels: " << n_user_levels() << '\n'
+                  << "       user_levels: " << '\n'
+                  << user_levels() << '\n'
+                  << "         npartials: " << npartials() << '\n'
+                  << "       nfinedivs_p: " << '\n'
+                  << nfinedivs_p() << '\n'
+                  << "  partial_outindex: " << '\n'
+                  << partial_outindex() << '\n'
+                  << "   partial_outflag: " << '\n'
+                  << partial_outflag() << '\n'
+                  << "  partial_layeridx: " << '\n'
+                  << partial_layeridx() << '\n'
+                  << "        extinction: " << '\n'
+                  << extinction() << '\n'
+                  << "           deltaus: " << '\n'
+                  << deltaus() << '\n'
+                  << "             omega: " << '\n'
+                  << omega() << '\n'
+                  << "          truncfac: " << '\n'
+                  << truncfac() << '\n'
+                  << "          phasmoms: " << '\n'
+                  << phasmoms() << '\n'
+                  << "       phasfunc_dn: " << '\n'
+                  << phasfunc_dn() << '\n'
+                  << "               mu1: " << '\n'
+                  << mu1() << '\n'
+                  << "        legpoly_dn: " << '\n'
+                  << legpoly_dn() << '\n'
+                  << "        losw_paths: " << '\n'
+                  << losw_paths() << '\n'
+                  << "        losp_paths: " << '\n'
+                  << losp_paths() << '\n'
+                  << "             xfine: " << '\n'
+                  << xfine() << '\n'
+                  << "             wfine: " << '\n'
+                  << wfine() << '\n'
+                  << "          sunpaths: " << '\n'
+                  << sunpaths() << '\n'
+                  << "         ntraverse: " << '\n'
+                  << ntraverse() << '\n'
+                  << "      sunpathsfine: " << '\n'
+                  << sunpathsfine() << '\n'
+                  << "     ntraversefine: " << '\n'
+                  << ntraversefine() << '\n'
+                  << "           xfine_p: " << '\n'
+                  << xfine_p() << '\n'
+                  << "           wfine_p: " << '\n'
+                  << wfine_p() << '\n'
+                  << "        sunpaths_p: " << '\n'
+                  << sunpaths_p() << '\n'
+                  << "       ntraverse_p: " << '\n'
+                  << ntraverse_p() << '\n'
+                  << "    sunpathsfine_p: " << '\n'
+                  << sunpathsfine_p() << '\n'
+                  << "   ntraversefine_p: " << '\n'
+                  << ntraversefine_p() << '\n'
+                  << "      intensity_dn: " << '\n'
+                  << intensity_dn() << '\n'
+                  << "      cumsource_dn: " << '\n'
+                  << cumsource_dn() << '\n'
+                  << "       lostrans_dn: " << '\n'
+                  << lostrans_dn() << '\n'
+                  << "do_surface_leaving: " << do_surface_leaving() << '\n'
+                  << "  do_water_leaving: " << do_water_leaving() << '\n'
+                  << "     do_sources_up: " << '\n'
+                  << do_sources_up() << '\n'
+                  << "   do_sources_up_p: " << '\n'
+                  << do_sources_up_p() << '\n'
+                  << "       phasfunc_up: " << '\n'
+                  << phasfunc_up() << '\n'
+                  << "            reflec: " << '\n'
+                  << reflec() << '\n'
+                  << "            slterm: " << '\n'
+                  << slterm() << '\n'
+                  << "               mu0: " << '\n'
+                  << mu0() << '\n'
+                  << "        legpoly_up: " << '\n'
+                  << legpoly_up() << '\n'
+                  << "      intensity_up: " << '\n'
+                  << intensity_up() << '\n'
+                  << "      intensity_db: " << '\n'
+                  << intensity_db() << '\n'
+                  << "      cumsource_up: " << '\n'
+                  << cumsource_up() << '\n'
+                  << "          cumtrans: " << '\n'
+                  << cumtrans() << '\n'
+                  << "       lostrans_up: " << '\n'
+                  << lostrans_up() << '\n'
+                  << "      do_upwelling: " << do_upwelling() << '\n'
+                  << "      do_dnwelling: " << do_dnwelling() << '\n'
+                  << "          xfine_up: " << '\n'
+                  << xfine_up() << '\n'
+                  << "          wfine_up: " << '\n'
+                  << wfine_up() << '\n'
+                  << "       sunpaths_up: " << '\n'
+                  << sunpaths_up() << '\n'
+                  << "      ntraverse_up: " << '\n'
+                  << ntraverse_up() << '\n'
+                  << "   sunpathsfine_up: " << '\n'
+                  << sunpathsfine_up() << '\n'
+                  << "  ntraversefine_up: " << '\n'
+                  << ntraversefine_up() << '\n'
+                  << "          xfine_dn: " << '\n'
+                  << xfine_dn() << '\n'
+                  << "          wfine_dn: " << '\n'
+                  << wfine_dn() << '\n'
+                  << "       sunpaths_dn: " << '\n'
+                  << sunpaths_dn() << '\n'
+                  << "      ntraverse_dn: " << '\n'
+                  << ntraverse_dn() << '\n'
+                  << "   sunpathsfine_dn: " << '\n'
+                  << sunpathsfine_dn() << '\n'
+                  << "  ntraversefine_dn: " << '\n'
+                  << ntraversefine_dn() << '\n'
+                  << "        xfine_up_p: " << '\n'
+                  << xfine_up_p() << '\n'
+                  << "        wfine_up_p: " << '\n'
+                  << wfine_up_p() << '\n'
+                  << "     sunpaths_up_p: " << '\n'
+                  << sunpaths_up_p() << '\n'
+                  << "    ntraverse_up_p: " << '\n'
+                  << ntraverse_up_p() << '\n'
+                  << " sunpathsfine_up_p: " << '\n'
+                  << sunpathsfine_up_p() << '\n'
+                  << "ntraversefine_up_p: " << '\n'
+                  << ntraversefine_up_p() << '\n'
+                  << "        xfine_dn_p: " << '\n'
+                  << xfine_dn_p() << '\n'
+                  << "        wfine_dn_p: " << '\n'
+                  << wfine_dn_p() << '\n'
+                  << "     sunpaths_dn_p: " << '\n'
+                  << sunpaths_dn_p() << '\n'
+                  << "    ntraverse_dn_p: " << '\n'
+                  << ntraverse_dn_p() << '\n'
+                  << " sunpathsfine_dn_p: " << '\n'
+                  << sunpathsfine_dn_p() << '\n'
+                  << "ntraversefine_dn_p: " << '\n'
+                  << ntraversefine_dn_p() << '\n';
   }
 
 private:
-  int maxgeoms_;
-  int maxlayers_;
-  int maxpartials_;
-  int maxfine_;
-  int maxmoments_input_;
-  int max_user_levels_;
-  bool do_deltam_scaling_;
-  bool do_phasfunc_;
-  bool do_partials_;
-  bool do_planpar_;
-  bool do_enhanced_ps_;
-  double flux_;
+  int maxgeoms_ = 0;
+  int maxlayers_ = 0;
+  int maxpartials_ = 0;
+  int maxfine_ = 0;
+  int maxmoments_input_ = 0;
+  int max_user_levels_ = 0;
+  bool do_deltam_scaling_ = false;
+  bool do_phasfunc_ = false;
+  bool do_partials_ = false;
+  bool do_planpar_ = false;
+  bool do_enhanced_ps_ = false;
+  double flux_ = 0.0;
   blitz::Array<bool, 2> do_sources_dn_;
   blitz::Array<bool, 2> do_sources_dn_p_;
-  int ngeoms_;
-  int nlayers_;
+  int ngeoms_ = 0;
+  int nlayers_ = 0;
   blitz::Array<int, 2> nfinedivs_;
-  int nmoments_input_;
-  int n_user_levels_;
+  int nmoments_input_ = 0;
+  int n_user_levels_ = 0;
   blitz::Array<int, 1> user_levels_;
-  int npartials_;
+  int npartials_ = 0;
   blitz::Array<int, 2> nfinedivs_p_;
   blitz::Array<int, 1> partial_outindex_;
   blitz::Array<bool, 1> partial_outflag_;
@@ -2595,8 +2582,8 @@ private:
   blitz::Array<double, 2> intensity_dn_;
   blitz::Array<double, 2> cumsource_dn_;
   blitz::Array<double, 2> lostrans_dn_;
-  bool do_surface_leaving_;
-  bool do_water_leaving_;
+  bool do_surface_leaving_ = false;
+  bool do_water_leaving_ = false;
   blitz::Array<bool, 2> do_sources_up_;
   blitz::Array<bool, 2> do_sources_up_p_;
   blitz::Array<double, 2> phasfunc_up_;
@@ -2609,8 +2596,8 @@ private:
   blitz::Array<double, 2> cumsource_up_;
   blitz::Array<double, 2> cumtrans_;
   blitz::Array<double, 2> lostrans_up_;
-  bool do_upwelling_;
-  bool do_dnwelling_;
+  bool do_upwelling_ = false;
+  bool do_dnwelling_ = false;
   blitz::Array<double, 3> xfine_up_;
   blitz::Array<double, 3> wfine_up_;
   blitz::Array<double, 3> sunpaths_up_;
@@ -2637,7 +2624,7 @@ private:
   blitz::Array<int, 3> ntraversefine_dn_p_;
 
   // Serialization support
-  Fo_Scalarss_Rtcalcs_I() {}
+  Fo_Scalarss_Rtcalcs_I() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -3088,7 +3075,7 @@ public:
     // Initialize type pointers
   }
 
-  virtual ~Fo_Scalarss_Rtcalcs_Ilps() = default;
+  ~Fo_Scalarss_Rtcalcs_Ilps() override = default;
 
   const int& maxgeoms() const { return maxgeoms_; }
 
@@ -3911,238 +3898,238 @@ public:
 
   virtual void print(std::ostream& output_stream) const
   {
-    output_stream << "Fo_Scalarss_Rtcalcs_Ilps:" << std::endl
-                  << "          maxgeoms: " << maxgeoms() << std::endl
-                  << "         maxlayers: " << maxlayers() << std::endl
-                  << "       maxpartials: " << maxpartials() << std::endl
-                  << "           maxfine: " << maxfine() << std::endl
-                  << "  maxmoments_input: " << maxmoments_input() << std::endl
-                  << "   max_user_levels: " << max_user_levels() << std::endl
-                  << "      max_atmoswfs: " << max_atmoswfs() << std::endl
-                  << " do_deltam_scaling: " << do_deltam_scaling() << std::endl
-                  << "       do_phasfunc: " << do_phasfunc() << std::endl
-                  << "       do_partials: " << do_partials() << std::endl
-                  << "        do_planpar: " << do_planpar() << std::endl
-                  << "    do_enhanced_ps: " << do_enhanced_ps() << std::endl
-                  << "              flux: " << flux() << std::endl
-                  << "     do_sources_dn: " << std::endl
-                  << do_sources_dn() << std::endl
-                  << "   do_sources_dn_p: " << std::endl
-                  << do_sources_dn_p() << std::endl
-                  << "     do_profilewfs: " << do_profilewfs() << std::endl
-                  << "        lvaryflags: " << std::endl
-                  << lvaryflags() << std::endl
-                  << "         lvarynums: " << std::endl
-                  << lvarynums() << std::endl
-                  << "         lvarymoms: " << std::endl
-                  << lvarymoms() << std::endl
-                  << "            ngeoms: " << ngeoms() << std::endl
-                  << "           nlayers: " << nlayers() << std::endl
-                  << "         nfinedivs: " << std::endl
-                  << nfinedivs() << std::endl
-                  << "    nmoments_input: " << nmoments_input() << std::endl
-                  << "     n_user_levels: " << n_user_levels() << std::endl
-                  << "       user_levels: " << std::endl
-                  << user_levels() << std::endl
-                  << "         npartials: " << npartials() << std::endl
-                  << "       nfinedivs_p: " << std::endl
-                  << nfinedivs_p() << std::endl
-                  << "  partial_outindex: " << std::endl
-                  << partial_outindex() << std::endl
-                  << "   partial_outflag: " << std::endl
-                  << partial_outflag() << std::endl
-                  << "  partial_layeridx: " << std::endl
-                  << partial_layeridx() << std::endl
-                  << "        extinction: " << std::endl
-                  << extinction() << std::endl
-                  << "           deltaus: " << std::endl
-                  << deltaus() << std::endl
-                  << "             omega: " << std::endl
-                  << omega() << std::endl
-                  << "          truncfac: " << std::endl
-                  << truncfac() << std::endl
-                  << "          phasmoms: " << std::endl
-                  << phasmoms() << std::endl
-                  << "       phasfunc_dn: " << std::endl
-                  << phasfunc_dn() << std::endl
-                  << "      l_extinction: " << std::endl
-                  << l_extinction() << std::endl
-                  << "         l_deltaus: " << std::endl
-                  << l_deltaus() << std::endl
-                  << "           l_omega: " << std::endl
-                  << l_omega() << std::endl
-                  << "        l_truncfac: " << std::endl
-                  << l_truncfac() << std::endl
-                  << "        l_phasmoms: " << std::endl
-                  << l_phasmoms() << std::endl
-                  << "     l_phasfunc_dn: " << std::endl
-                  << l_phasfunc_dn() << std::endl
-                  << "               mu1: " << std::endl
-                  << mu1() << std::endl
-                  << "        legpoly_dn: " << std::endl
-                  << legpoly_dn() << std::endl
-                  << "        losw_paths: " << std::endl
-                  << losw_paths() << std::endl
-                  << "        losp_paths: " << std::endl
-                  << losp_paths() << std::endl
-                  << "             xfine: " << std::endl
-                  << xfine() << std::endl
-                  << "             wfine: " << std::endl
-                  << wfine() << std::endl
-                  << "          sunpaths: " << std::endl
-                  << sunpaths() << std::endl
-                  << "         ntraverse: " << std::endl
-                  << ntraverse() << std::endl
-                  << "      sunpathsfine: " << std::endl
-                  << sunpathsfine() << std::endl
-                  << "     ntraversefine: " << std::endl
-                  << ntraversefine() << std::endl
-                  << "           xfine_p: " << std::endl
-                  << xfine_p() << std::endl
-                  << "           wfine_p: " << std::endl
-                  << wfine_p() << std::endl
-                  << "        sunpaths_p: " << std::endl
-                  << sunpaths_p() << std::endl
-                  << "       ntraverse_p: " << std::endl
-                  << ntraverse_p() << std::endl
-                  << "    sunpathsfine_p: " << std::endl
-                  << sunpathsfine_p() << std::endl
-                  << "   ntraversefine_p: " << std::endl
-                  << ntraversefine_p() << std::endl
-                  << "      intensity_dn: " << std::endl
-                  << intensity_dn() << std::endl
-                  << "   lp_jacobians_dn: " << std::endl
-                  << lp_jacobians_dn() << std::endl
-                  << "       lostrans_dn: " << std::endl
-                  << lostrans_dn() << std::endl
-                  << "    lp_lostrans_dn: " << std::endl
-                  << lp_lostrans_dn() << std::endl
-                  << "    max_surfacewfs: " << max_surfacewfs() << std::endl
-                  << "     max_sleavewfs: " << max_sleavewfs() << std::endl
-                  << "do_surface_leaving: " << do_surface_leaving() << std::endl
-                  << "  do_water_leaving: " << do_water_leaving() << std::endl
-                  << "     do_sources_up: " << std::endl
-                  << do_sources_up() << std::endl
-                  << "   do_sources_up_p: " << std::endl
-                  << do_sources_up_p() << std::endl
-                  << "     do_surfacewfs: " << do_surfacewfs() << std::endl
-                  << "      do_sleavewfs: " << do_sleavewfs() << std::endl
-                  << "       n_reflecwfs: " << n_reflecwfs() << std::endl
-                  << "       n_sleavewfs: " << n_sleavewfs() << std::endl
-                  << "      n_surfacewfs: " << n_surfacewfs() << std::endl
-                  << "       phasfunc_up: " << std::endl
-                  << phasfunc_up() << std::endl
-                  << "            reflec: " << std::endl
-                  << reflec() << std::endl
-                  << "            slterm: " << std::endl
-                  << slterm() << std::endl
-                  << "     l_phasfunc_up: " << std::endl
-                  << l_phasfunc_up() << std::endl
-                  << "         ls_reflec: " << std::endl
-                  << ls_reflec() << std::endl
-                  << "       lssl_slterm: " << std::endl
-                  << lssl_slterm() << std::endl
-                  << "               mu0: " << std::endl
-                  << mu0() << std::endl
-                  << "        legpoly_up: " << std::endl
-                  << legpoly_up() << std::endl
-                  << "      intensity_up: " << std::endl
-                  << intensity_up() << std::endl
-                  << "      intensity_db: " << std::endl
-                  << intensity_db() << std::endl
-                  << "   lp_jacobians_up: " << std::endl
-                  << lp_jacobians_up() << std::endl
-                  << "   lp_jacobians_db: " << std::endl
-                  << lp_jacobians_db() << std::endl
-                  << "   ls_jacobians_db: " << std::endl
-                  << ls_jacobians_db() << std::endl
-                  << "          cumtrans: " << std::endl
-                  << cumtrans() << std::endl
-                  << "       lostrans_up: " << std::endl
-                  << lostrans_up() << std::endl
-                  << "       lp_cumtrans: " << std::endl
-                  << lp_cumtrans() << std::endl
-                  << "    lp_lostrans_up: " << std::endl
-                  << lp_lostrans_up() << std::endl
-                  << "      do_upwelling: " << do_upwelling() << std::endl
-                  << "      do_dnwelling: " << do_dnwelling() << std::endl
-                  << "          xfine_up: " << std::endl
-                  << xfine_up() << std::endl
-                  << "          wfine_up: " << std::endl
-                  << wfine_up() << std::endl
-                  << "       sunpaths_up: " << std::endl
-                  << sunpaths_up() << std::endl
-                  << "      ntraverse_up: " << std::endl
-                  << ntraverse_up() << std::endl
-                  << "   sunpathsfine_up: " << std::endl
-                  << sunpathsfine_up() << std::endl
-                  << "  ntraversefine_up: " << std::endl
-                  << ntraversefine_up() << std::endl
-                  << "          xfine_dn: " << std::endl
-                  << xfine_dn() << std::endl
-                  << "          wfine_dn: " << std::endl
-                  << wfine_dn() << std::endl
-                  << "       sunpaths_dn: " << std::endl
-                  << sunpaths_dn() << std::endl
-                  << "      ntraverse_dn: " << std::endl
-                  << ntraverse_dn() << std::endl
-                  << "   sunpathsfine_dn: " << std::endl
-                  << sunpathsfine_dn() << std::endl
-                  << "  ntraversefine_dn: " << std::endl
-                  << ntraversefine_dn() << std::endl
-                  << "        xfine_up_p: " << std::endl
-                  << xfine_up_p() << std::endl
-                  << "        wfine_up_p: " << std::endl
-                  << wfine_up_p() << std::endl
-                  << "     sunpaths_up_p: " << std::endl
-                  << sunpaths_up_p() << std::endl
-                  << "    ntraverse_up_p: " << std::endl
-                  << ntraverse_up_p() << std::endl
-                  << " sunpathsfine_up_p: " << std::endl
-                  << sunpathsfine_up_p() << std::endl
-                  << "ntraversefine_up_p: " << std::endl
-                  << ntraversefine_up_p() << std::endl
-                  << "        xfine_dn_p: " << std::endl
-                  << xfine_dn_p() << std::endl
-                  << "        wfine_dn_p: " << std::endl
-                  << wfine_dn_p() << std::endl
-                  << "     sunpaths_dn_p: " << std::endl
-                  << sunpaths_dn_p() << std::endl
-                  << "    ntraverse_dn_p: " << std::endl
-                  << ntraverse_dn_p() << std::endl
-                  << " sunpathsfine_dn_p: " << std::endl
-                  << sunpathsfine_dn_p() << std::endl
-                  << "ntraversefine_dn_p: " << std::endl
-                  << ntraversefine_dn_p() << std::endl;
+    output_stream << "Fo_Scalarss_Rtcalcs_Ilps:" << '\n'
+                  << "          maxgeoms: " << maxgeoms() << '\n'
+                  << "         maxlayers: " << maxlayers() << '\n'
+                  << "       maxpartials: " << maxpartials() << '\n'
+                  << "           maxfine: " << maxfine() << '\n'
+                  << "  maxmoments_input: " << maxmoments_input() << '\n'
+                  << "   max_user_levels: " << max_user_levels() << '\n'
+                  << "      max_atmoswfs: " << max_atmoswfs() << '\n'
+                  << " do_deltam_scaling: " << do_deltam_scaling() << '\n'
+                  << "       do_phasfunc: " << do_phasfunc() << '\n'
+                  << "       do_partials: " << do_partials() << '\n'
+                  << "        do_planpar: " << do_planpar() << '\n'
+                  << "    do_enhanced_ps: " << do_enhanced_ps() << '\n'
+                  << "              flux: " << flux() << '\n'
+                  << "     do_sources_dn: " << '\n'
+                  << do_sources_dn() << '\n'
+                  << "   do_sources_dn_p: " << '\n'
+                  << do_sources_dn_p() << '\n'
+                  << "     do_profilewfs: " << do_profilewfs() << '\n'
+                  << "        lvaryflags: " << '\n'
+                  << lvaryflags() << '\n'
+                  << "         lvarynums: " << '\n'
+                  << lvarynums() << '\n'
+                  << "         lvarymoms: " << '\n'
+                  << lvarymoms() << '\n'
+                  << "            ngeoms: " << ngeoms() << '\n'
+                  << "           nlayers: " << nlayers() << '\n'
+                  << "         nfinedivs: " << '\n'
+                  << nfinedivs() << '\n'
+                  << "    nmoments_input: " << nmoments_input() << '\n'
+                  << "     n_user_levels: " << n_user_levels() << '\n'
+                  << "       user_levels: " << '\n'
+                  << user_levels() << '\n'
+                  << "         npartials: " << npartials() << '\n'
+                  << "       nfinedivs_p: " << '\n'
+                  << nfinedivs_p() << '\n'
+                  << "  partial_outindex: " << '\n'
+                  << partial_outindex() << '\n'
+                  << "   partial_outflag: " << '\n'
+                  << partial_outflag() << '\n'
+                  << "  partial_layeridx: " << '\n'
+                  << partial_layeridx() << '\n'
+                  << "        extinction: " << '\n'
+                  << extinction() << '\n'
+                  << "           deltaus: " << '\n'
+                  << deltaus() << '\n'
+                  << "             omega: " << '\n'
+                  << omega() << '\n'
+                  << "          truncfac: " << '\n'
+                  << truncfac() << '\n'
+                  << "          phasmoms: " << '\n'
+                  << phasmoms() << '\n'
+                  << "       phasfunc_dn: " << '\n'
+                  << phasfunc_dn() << '\n'
+                  << "      l_extinction: " << '\n'
+                  << l_extinction() << '\n'
+                  << "         l_deltaus: " << '\n'
+                  << l_deltaus() << '\n'
+                  << "           l_omega: " << '\n'
+                  << l_omega() << '\n'
+                  << "        l_truncfac: " << '\n'
+                  << l_truncfac() << '\n'
+                  << "        l_phasmoms: " << '\n'
+                  << l_phasmoms() << '\n'
+                  << "     l_phasfunc_dn: " << '\n'
+                  << l_phasfunc_dn() << '\n'
+                  << "               mu1: " << '\n'
+                  << mu1() << '\n'
+                  << "        legpoly_dn: " << '\n'
+                  << legpoly_dn() << '\n'
+                  << "        losw_paths: " << '\n'
+                  << losw_paths() << '\n'
+                  << "        losp_paths: " << '\n'
+                  << losp_paths() << '\n'
+                  << "             xfine: " << '\n'
+                  << xfine() << '\n'
+                  << "             wfine: " << '\n'
+                  << wfine() << '\n'
+                  << "          sunpaths: " << '\n'
+                  << sunpaths() << '\n'
+                  << "         ntraverse: " << '\n'
+                  << ntraverse() << '\n'
+                  << "      sunpathsfine: " << '\n'
+                  << sunpathsfine() << '\n'
+                  << "     ntraversefine: " << '\n'
+                  << ntraversefine() << '\n'
+                  << "           xfine_p: " << '\n'
+                  << xfine_p() << '\n'
+                  << "           wfine_p: " << '\n'
+                  << wfine_p() << '\n'
+                  << "        sunpaths_p: " << '\n'
+                  << sunpaths_p() << '\n'
+                  << "       ntraverse_p: " << '\n'
+                  << ntraverse_p() << '\n'
+                  << "    sunpathsfine_p: " << '\n'
+                  << sunpathsfine_p() << '\n'
+                  << "   ntraversefine_p: " << '\n'
+                  << ntraversefine_p() << '\n'
+                  << "      intensity_dn: " << '\n'
+                  << intensity_dn() << '\n'
+                  << "   lp_jacobians_dn: " << '\n'
+                  << lp_jacobians_dn() << '\n'
+                  << "       lostrans_dn: " << '\n'
+                  << lostrans_dn() << '\n'
+                  << "    lp_lostrans_dn: " << '\n'
+                  << lp_lostrans_dn() << '\n'
+                  << "    max_surfacewfs: " << max_surfacewfs() << '\n'
+                  << "     max_sleavewfs: " << max_sleavewfs() << '\n'
+                  << "do_surface_leaving: " << do_surface_leaving() << '\n'
+                  << "  do_water_leaving: " << do_water_leaving() << '\n'
+                  << "     do_sources_up: " << '\n'
+                  << do_sources_up() << '\n'
+                  << "   do_sources_up_p: " << '\n'
+                  << do_sources_up_p() << '\n'
+                  << "     do_surfacewfs: " << do_surfacewfs() << '\n'
+                  << "      do_sleavewfs: " << do_sleavewfs() << '\n'
+                  << "       n_reflecwfs: " << n_reflecwfs() << '\n'
+                  << "       n_sleavewfs: " << n_sleavewfs() << '\n'
+                  << "      n_surfacewfs: " << n_surfacewfs() << '\n'
+                  << "       phasfunc_up: " << '\n'
+                  << phasfunc_up() << '\n'
+                  << "            reflec: " << '\n'
+                  << reflec() << '\n'
+                  << "            slterm: " << '\n'
+                  << slterm() << '\n'
+                  << "     l_phasfunc_up: " << '\n'
+                  << l_phasfunc_up() << '\n'
+                  << "         ls_reflec: " << '\n'
+                  << ls_reflec() << '\n'
+                  << "       lssl_slterm: " << '\n'
+                  << lssl_slterm() << '\n'
+                  << "               mu0: " << '\n'
+                  << mu0() << '\n'
+                  << "        legpoly_up: " << '\n'
+                  << legpoly_up() << '\n'
+                  << "      intensity_up: " << '\n'
+                  << intensity_up() << '\n'
+                  << "      intensity_db: " << '\n'
+                  << intensity_db() << '\n'
+                  << "   lp_jacobians_up: " << '\n'
+                  << lp_jacobians_up() << '\n'
+                  << "   lp_jacobians_db: " << '\n'
+                  << lp_jacobians_db() << '\n'
+                  << "   ls_jacobians_db: " << '\n'
+                  << ls_jacobians_db() << '\n'
+                  << "          cumtrans: " << '\n'
+                  << cumtrans() << '\n'
+                  << "       lostrans_up: " << '\n'
+                  << lostrans_up() << '\n'
+                  << "       lp_cumtrans: " << '\n'
+                  << lp_cumtrans() << '\n'
+                  << "    lp_lostrans_up: " << '\n'
+                  << lp_lostrans_up() << '\n'
+                  << "      do_upwelling: " << do_upwelling() << '\n'
+                  << "      do_dnwelling: " << do_dnwelling() << '\n'
+                  << "          xfine_up: " << '\n'
+                  << xfine_up() << '\n'
+                  << "          wfine_up: " << '\n'
+                  << wfine_up() << '\n'
+                  << "       sunpaths_up: " << '\n'
+                  << sunpaths_up() << '\n'
+                  << "      ntraverse_up: " << '\n'
+                  << ntraverse_up() << '\n'
+                  << "   sunpathsfine_up: " << '\n'
+                  << sunpathsfine_up() << '\n'
+                  << "  ntraversefine_up: " << '\n'
+                  << ntraversefine_up() << '\n'
+                  << "          xfine_dn: " << '\n'
+                  << xfine_dn() << '\n'
+                  << "          wfine_dn: " << '\n'
+                  << wfine_dn() << '\n'
+                  << "       sunpaths_dn: " << '\n'
+                  << sunpaths_dn() << '\n'
+                  << "      ntraverse_dn: " << '\n'
+                  << ntraverse_dn() << '\n'
+                  << "   sunpathsfine_dn: " << '\n'
+                  << sunpathsfine_dn() << '\n'
+                  << "  ntraversefine_dn: " << '\n'
+                  << ntraversefine_dn() << '\n'
+                  << "        xfine_up_p: " << '\n'
+                  << xfine_up_p() << '\n'
+                  << "        wfine_up_p: " << '\n'
+                  << wfine_up_p() << '\n'
+                  << "     sunpaths_up_p: " << '\n'
+                  << sunpaths_up_p() << '\n'
+                  << "    ntraverse_up_p: " << '\n'
+                  << ntraverse_up_p() << '\n'
+                  << " sunpathsfine_up_p: " << '\n'
+                  << sunpathsfine_up_p() << '\n'
+                  << "ntraversefine_up_p: " << '\n'
+                  << ntraversefine_up_p() << '\n'
+                  << "        xfine_dn_p: " << '\n'
+                  << xfine_dn_p() << '\n'
+                  << "        wfine_dn_p: " << '\n'
+                  << wfine_dn_p() << '\n'
+                  << "     sunpaths_dn_p: " << '\n'
+                  << sunpaths_dn_p() << '\n'
+                  << "    ntraverse_dn_p: " << '\n'
+                  << ntraverse_dn_p() << '\n'
+                  << " sunpathsfine_dn_p: " << '\n'
+                  << sunpathsfine_dn_p() << '\n'
+                  << "ntraversefine_dn_p: " << '\n'
+                  << ntraversefine_dn_p() << '\n';
   }
 
 private:
-  int maxgeoms_;
-  int maxlayers_;
-  int maxpartials_;
-  int maxfine_;
-  int maxmoments_input_;
-  int max_user_levels_;
-  int max_atmoswfs_;
-  bool do_deltam_scaling_;
-  bool do_phasfunc_;
-  bool do_partials_;
-  bool do_planpar_;
-  bool do_enhanced_ps_;
-  double flux_;
+  int maxgeoms_ = 0;
+  int maxlayers_ = 0;
+  int maxpartials_ = 0;
+  int maxfine_ = 0;
+  int maxmoments_input_ = 0;
+  int max_user_levels_ = 0;
+  int max_atmoswfs_ = 0;
+  bool do_deltam_scaling_ = false;
+  bool do_phasfunc_ = false;
+  bool do_partials_ = false;
+  bool do_planpar_ = false;
+  bool do_enhanced_ps_ = false;
+  double flux_ = 0.0;
   blitz::Array<bool, 2> do_sources_dn_;
   blitz::Array<bool, 2> do_sources_dn_p_;
-  bool do_profilewfs_;
+  bool do_profilewfs_ = false;
   blitz::Array<bool, 1> lvaryflags_;
   blitz::Array<int, 1> lvarynums_;
   blitz::Array<bool, 2> lvarymoms_;
-  int ngeoms_;
-  int nlayers_;
+  int ngeoms_ = 0;
+  int nlayers_ = 0;
   blitz::Array<int, 2> nfinedivs_;
-  int nmoments_input_;
-  int n_user_levels_;
+  int nmoments_input_ = 0;
+  int n_user_levels_ = 0;
   blitz::Array<int, 1> user_levels_;
-  int npartials_;
+  int npartials_ = 0;
   blitz::Array<int, 2> nfinedivs_p_;
   blitz::Array<int, 1> partial_outindex_;
   blitz::Array<bool, 1> partial_outflag_;
@@ -4179,17 +4166,17 @@ private:
   blitz::Array<double, 4> lp_jacobians_dn_;
   blitz::Array<double, 2> lostrans_dn_;
   blitz::Array<double, 3> lp_lostrans_dn_;
-  int max_surfacewfs_;
-  int max_sleavewfs_;
-  bool do_surface_leaving_;
-  bool do_water_leaving_;
+  int max_surfacewfs_ = 0;
+  int max_sleavewfs_ = 0;
+  bool do_surface_leaving_ = false;
+  bool do_water_leaving_ = false;
   blitz::Array<bool, 2> do_sources_up_;
   blitz::Array<bool, 2> do_sources_up_p_;
-  bool do_surfacewfs_;
-  bool do_sleavewfs_;
-  int n_reflecwfs_;
-  int n_sleavewfs_;
-  int n_surfacewfs_;
+  bool do_surfacewfs_ = false;
+  bool do_sleavewfs_ = false;
+  int n_reflecwfs_ = 0;
+  int n_sleavewfs_ = 0;
+  int n_surfacewfs_ = 0;
   blitz::Array<double, 2> phasfunc_up_;
   blitz::Array<double, 1> reflec_;
   blitz::Array<double, 1> slterm_;
@@ -4207,8 +4194,8 @@ private:
   blitz::Array<double, 2> lostrans_up_;
   blitz::Array<double, 4> lp_cumtrans_;
   blitz::Array<double, 3> lp_lostrans_up_;
-  bool do_upwelling_;
-  bool do_dnwelling_;
+  bool do_upwelling_ = false;
+  bool do_dnwelling_ = false;
   blitz::Array<double, 3> xfine_up_;
   blitz::Array<double, 3> wfine_up_;
   blitz::Array<double, 3> sunpaths_up_;
@@ -4235,7 +4222,7 @@ private:
   blitz::Array<int, 3> ntraversefine_dn_p_;
 
   // Serialization support
-  Fo_Scalarss_Rtcalcs_Ilps() {}
+  Fo_Scalarss_Rtcalcs_Ilps() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -4281,7 +4268,7 @@ public:
     // Initialize type pointers
   }
 
-  virtual ~Fo_Scalarss_Spherfuncs() = default;
+  ~Fo_Scalarss_Spherfuncs() override = default;
 
   const int& maxmoments() const { return maxmoments_; }
 
@@ -4330,37 +4317,37 @@ public:
 
   virtual void print(std::ostream& output_stream) const
   {
-    output_stream << "Fo_Scalarss_Spherfuncs:" << std::endl
-                  << "  maxmoments: " << maxmoments() << std::endl
-                  << "    maxgeoms: " << maxgeoms() << std::endl
-                  << "    nmoments: " << nmoments() << std::endl
-                  << "      ngeoms: " << ngeoms() << std::endl
-                  << "     starter: " << starter() << std::endl
-                  << "do_spherfunc: " << do_spherfunc() << std::endl
-                  << "     cosscat: " << std::endl
-                  << cosscat() << std::endl
-                  << "         df1: " << std::endl
-                  << df1() << std::endl
-                  << "         df2: " << std::endl
-                  << df2() << std::endl
-                  << "     ss_pleg: " << std::endl
-                  << ss_pleg() << std::endl;
+    output_stream << "Fo_Scalarss_Spherfuncs:" << '\n'
+                  << "  maxmoments: " << maxmoments() << '\n'
+                  << "    maxgeoms: " << maxgeoms() << '\n'
+                  << "    nmoments: " << nmoments() << '\n'
+                  << "      ngeoms: " << ngeoms() << '\n'
+                  << "     starter: " << starter() << '\n'
+                  << "do_spherfunc: " << do_spherfunc() << '\n'
+                  << "     cosscat: " << '\n'
+                  << cosscat() << '\n'
+                  << "         df1: " << '\n'
+                  << df1() << '\n'
+                  << "         df2: " << '\n'
+                  << df2() << '\n'
+                  << "     ss_pleg: " << '\n'
+                  << ss_pleg() << '\n';
   }
 
 private:
-  int maxmoments_;
-  int maxgeoms_;
-  int nmoments_;
-  int ngeoms_;
-  bool starter_;
-  bool do_spherfunc_;
+  int maxmoments_ = 0;
+  int maxgeoms_ = 0;
+  int nmoments_ = 0;
+  int ngeoms_ = 0;
+  bool starter_ = false;
+  bool do_spherfunc_ = false;
   blitz::Array<double, 1> cosscat_;
   blitz::Array<double, 1> df1_;
   blitz::Array<double, 1> df2_;
   blitz::Array<double, 2> ss_pleg_;
 
   // Serialization support
-  Fo_Scalarss_Spherfuncs() {}
+  Fo_Scalarss_Spherfuncs() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -4603,7 +4590,7 @@ public:
     // Initialize type pointers
   }
 
-  virtual ~Fo_Thermal_Rtcalcs_I() = default;
+  ~Fo_Thermal_Rtcalcs_I() override = default;
 
   const int& maxgeoms() const { return maxgeoms_; }
 
@@ -5034,135 +5021,135 @@ public:
 
   virtual void print(std::ostream& output_stream) const
   {
-    output_stream << "Fo_Thermal_Rtcalcs_I:" << std::endl
-                  << "         maxgeoms: " << maxgeoms() << std::endl
-                  << "        maxlayers: " << maxlayers() << std::endl
-                  << "      maxpartials: " << maxpartials() << std::endl
-                  << "          maxfine: " << maxfine() << std::endl
-                  << "  max_user_levels: " << max_user_levels() << std::endl
-                  << "      do_thermset: " << do_thermset() << std::endl
-                  << "do_deltam_scaling: " << do_deltam_scaling() << std::endl
-                  << "      do_partials: " << do_partials() << std::endl
-                  << "       do_planpar: " << do_planpar() << std::endl
-                  << "   do_enhanced_ps: " << do_enhanced_ps() << std::endl
-                  << "    do_sources_dn: " << std::endl
-                  << do_sources_dn() << std::endl
-                  << "  do_sources_dn_p: " << std::endl
-                  << do_sources_dn_p() << std::endl
-                  << "           ngeoms: " << ngeoms() << std::endl
-                  << "          nlayers: " << nlayers() << std::endl
-                  << "        nfinedivs: " << std::endl
-                  << nfinedivs() << std::endl
-                  << "    n_user_levels: " << n_user_levels() << std::endl
-                  << "      user_levels: " << std::endl
-                  << user_levels() << std::endl
-                  << "        npartials: " << npartials() << std::endl
-                  << "      nfinedivs_p: " << std::endl
-                  << nfinedivs_p() << std::endl
-                  << " partial_outindex: " << std::endl
-                  << partial_outindex() << std::endl
-                  << "  partial_outflag: " << std::endl
-                  << partial_outflag() << std::endl
-                  << " partial_layeridx: " << std::endl
-                  << partial_layeridx() << std::endl
-                  << "         bb_input: " << std::endl
-                  << bb_input() << std::endl
-                  << "       extinction: " << std::endl
-                  << extinction() << std::endl
-                  << "          deltaus: " << std::endl
-                  << deltaus() << std::endl
-                  << "            omega: " << std::endl
-                  << omega() << std::endl
-                  << "         truncfac: " << std::endl
-                  << truncfac() << std::endl
-                  << "              mu1: " << std::endl
-                  << mu1() << std::endl
-                  << "       losw_paths: " << std::endl
-                  << losw_paths() << std::endl
-                  << "       losp_paths: " << std::endl
-                  << losp_paths() << std::endl
-                  << "            xfine: " << std::endl
-                  << xfine() << std::endl
-                  << "            wfine: " << std::endl
-                  << wfine() << std::endl
-                  << "            hfine: " << std::endl
-                  << hfine() << std::endl
-                  << "          xfine_p: " << std::endl
-                  << xfine_p() << std::endl
-                  << "          wfine_p: " << std::endl
-                  << wfine_p() << std::endl
-                  << "          hfine_p: " << std::endl
-                  << hfine_p() << std::endl
-                  << " intensity_dta_dn: " << std::endl
-                  << intensity_dta_dn() << std::endl
-                  << "     cumsource_dn: " << std::endl
-                  << cumsource_dn() << std::endl
-                  << "            tcom1: " << std::endl
-                  << tcom1() << std::endl
-                  << "    do_sources_up: " << std::endl
-                  << do_sources_up() << std::endl
-                  << "  do_sources_up_p: " << std::endl
-                  << do_sources_up_p() << std::endl
-                  << "           surfbb: " << surfbb() << std::endl
-                  << "  user_emissivity: " << std::endl
-                  << user_emissivity() << std::endl
-                  << " intensity_dta_up: " << std::endl
-                  << intensity_dta_up() << std::endl
-                  << "    intensity_dts: " << std::endl
-                  << intensity_dts() << std::endl
-                  << "     cumsource_up: " << std::endl
-                  << cumsource_up() << std::endl
-                  << "      lostrans_up: " << std::endl
-                  << lostrans_up() << std::endl
-                  << "    lostrans_up_p: " << std::endl
-                  << lostrans_up_p() << std::endl
-                  << "     do_upwelling: " << do_upwelling() << std::endl
-                  << "     do_dnwelling: " << do_dnwelling() << std::endl
-                  << "         xfine_up: " << std::endl
-                  << xfine_up() << std::endl
-                  << "         wfine_up: " << std::endl
-                  << wfine_up() << std::endl
-                  << "         hfine_up: " << std::endl
-                  << hfine_up() << std::endl
-                  << "         xfine_dn: " << std::endl
-                  << xfine_dn() << std::endl
-                  << "         wfine_dn: " << std::endl
-                  << wfine_dn() << std::endl
-                  << "         hfine_dn: " << std::endl
-                  << hfine_dn() << std::endl
-                  << "       xfine_up_p: " << std::endl
-                  << xfine_up_p() << std::endl
-                  << "       wfine_up_p: " << std::endl
-                  << wfine_up_p() << std::endl
-                  << "       hfine_up_p: " << std::endl
-                  << hfine_up_p() << std::endl
-                  << "       xfine_dn_p: " << std::endl
-                  << xfine_dn_p() << std::endl
-                  << "       wfine_dn_p: " << std::endl
-                  << wfine_dn_p() << std::endl
-                  << "       hfine_dn_p: " << std::endl
-                  << hfine_dn_p() << std::endl;
+    output_stream << "Fo_Thermal_Rtcalcs_I:" << '\n'
+                  << "         maxgeoms: " << maxgeoms() << '\n'
+                  << "        maxlayers: " << maxlayers() << '\n'
+                  << "      maxpartials: " << maxpartials() << '\n'
+                  << "          maxfine: " << maxfine() << '\n'
+                  << "  max_user_levels: " << max_user_levels() << '\n'
+                  << "      do_thermset: " << do_thermset() << '\n'
+                  << "do_deltam_scaling: " << do_deltam_scaling() << '\n'
+                  << "      do_partials: " << do_partials() << '\n'
+                  << "       do_planpar: " << do_planpar() << '\n'
+                  << "   do_enhanced_ps: " << do_enhanced_ps() << '\n'
+                  << "    do_sources_dn: " << '\n'
+                  << do_sources_dn() << '\n'
+                  << "  do_sources_dn_p: " << '\n'
+                  << do_sources_dn_p() << '\n'
+                  << "           ngeoms: " << ngeoms() << '\n'
+                  << "          nlayers: " << nlayers() << '\n'
+                  << "        nfinedivs: " << '\n'
+                  << nfinedivs() << '\n'
+                  << "    n_user_levels: " << n_user_levels() << '\n'
+                  << "      user_levels: " << '\n'
+                  << user_levels() << '\n'
+                  << "        npartials: " << npartials() << '\n'
+                  << "      nfinedivs_p: " << '\n'
+                  << nfinedivs_p() << '\n'
+                  << " partial_outindex: " << '\n'
+                  << partial_outindex() << '\n'
+                  << "  partial_outflag: " << '\n'
+                  << partial_outflag() << '\n'
+                  << " partial_layeridx: " << '\n'
+                  << partial_layeridx() << '\n'
+                  << "         bb_input: " << '\n'
+                  << bb_input() << '\n'
+                  << "       extinction: " << '\n'
+                  << extinction() << '\n'
+                  << "          deltaus: " << '\n'
+                  << deltaus() << '\n'
+                  << "            omega: " << '\n'
+                  << omega() << '\n'
+                  << "         truncfac: " << '\n'
+                  << truncfac() << '\n'
+                  << "              mu1: " << '\n'
+                  << mu1() << '\n'
+                  << "       losw_paths: " << '\n'
+                  << losw_paths() << '\n'
+                  << "       losp_paths: " << '\n'
+                  << losp_paths() << '\n'
+                  << "            xfine: " << '\n'
+                  << xfine() << '\n'
+                  << "            wfine: " << '\n'
+                  << wfine() << '\n'
+                  << "            hfine: " << '\n'
+                  << hfine() << '\n'
+                  << "          xfine_p: " << '\n'
+                  << xfine_p() << '\n'
+                  << "          wfine_p: " << '\n'
+                  << wfine_p() << '\n'
+                  << "          hfine_p: " << '\n'
+                  << hfine_p() << '\n'
+                  << " intensity_dta_dn: " << '\n'
+                  << intensity_dta_dn() << '\n'
+                  << "     cumsource_dn: " << '\n'
+                  << cumsource_dn() << '\n'
+                  << "            tcom1: " << '\n'
+                  << tcom1() << '\n'
+                  << "    do_sources_up: " << '\n'
+                  << do_sources_up() << '\n'
+                  << "  do_sources_up_p: " << '\n'
+                  << do_sources_up_p() << '\n'
+                  << "           surfbb: " << surfbb() << '\n'
+                  << "  user_emissivity: " << '\n'
+                  << user_emissivity() << '\n'
+                  << " intensity_dta_up: " << '\n'
+                  << intensity_dta_up() << '\n'
+                  << "    intensity_dts: " << '\n'
+                  << intensity_dts() << '\n'
+                  << "     cumsource_up: " << '\n'
+                  << cumsource_up() << '\n'
+                  << "      lostrans_up: " << '\n'
+                  << lostrans_up() << '\n'
+                  << "    lostrans_up_p: " << '\n'
+                  << lostrans_up_p() << '\n'
+                  << "     do_upwelling: " << do_upwelling() << '\n'
+                  << "     do_dnwelling: " << do_dnwelling() << '\n'
+                  << "         xfine_up: " << '\n'
+                  << xfine_up() << '\n'
+                  << "         wfine_up: " << '\n'
+                  << wfine_up() << '\n'
+                  << "         hfine_up: " << '\n'
+                  << hfine_up() << '\n'
+                  << "         xfine_dn: " << '\n'
+                  << xfine_dn() << '\n'
+                  << "         wfine_dn: " << '\n'
+                  << wfine_dn() << '\n'
+                  << "         hfine_dn: " << '\n'
+                  << hfine_dn() << '\n'
+                  << "       xfine_up_p: " << '\n'
+                  << xfine_up_p() << '\n'
+                  << "       wfine_up_p: " << '\n'
+                  << wfine_up_p() << '\n'
+                  << "       hfine_up_p: " << '\n'
+                  << hfine_up_p() << '\n'
+                  << "       xfine_dn_p: " << '\n'
+                  << xfine_dn_p() << '\n'
+                  << "       wfine_dn_p: " << '\n'
+                  << wfine_dn_p() << '\n'
+                  << "       hfine_dn_p: " << '\n'
+                  << hfine_dn_p() << '\n';
   }
 
 private:
-  int maxgeoms_;
-  int maxlayers_;
-  int maxpartials_;
-  int maxfine_;
-  int max_user_levels_;
-  bool do_thermset_;
-  bool do_deltam_scaling_;
-  bool do_partials_;
-  bool do_planpar_;
-  bool do_enhanced_ps_;
+  int maxgeoms_ = 0;
+  int maxlayers_ = 0;
+  int maxpartials_ = 0;
+  int maxfine_ = 0;
+  int max_user_levels_ = 0;
+  bool do_thermset_ = false;
+  bool do_deltam_scaling_ = false;
+  bool do_partials_ = false;
+  bool do_planpar_ = false;
+  bool do_enhanced_ps_ = false;
   blitz::Array<bool, 2> do_sources_dn_;
   blitz::Array<bool, 2> do_sources_dn_p_;
-  int ngeoms_;
-  int nlayers_;
+  int ngeoms_ = 0;
+  int nlayers_ = 0;
   blitz::Array<int, 2> nfinedivs_;
-  int n_user_levels_;
+  int n_user_levels_ = 0;
   blitz::Array<int, 1> user_levels_;
-  int npartials_;
+  int npartials_ = 0;
   blitz::Array<int, 2> nfinedivs_p_;
   blitz::Array<int, 1> partial_outindex_;
   blitz::Array<bool, 1> partial_outflag_;
@@ -5186,15 +5173,15 @@ private:
   blitz::Array<double, 2> tcom1_;
   blitz::Array<bool, 2> do_sources_up_;
   blitz::Array<bool, 2> do_sources_up_p_;
-  double surfbb_;
+  double surfbb_ = 0.0;
   blitz::Array<double, 1> user_emissivity_;
   blitz::Array<double, 2> intensity_dta_up_;
   blitz::Array<double, 2> intensity_dts_;
   blitz::Array<double, 2> cumsource_up_;
   blitz::Array<double, 2> lostrans_up_;
   blitz::Array<double, 2> lostrans_up_p_;
-  bool do_upwelling_;
-  bool do_dnwelling_;
+  bool do_upwelling_ = false;
+  bool do_dnwelling_ = false;
   blitz::Array<double, 3> xfine_up_;
   blitz::Array<double, 3> wfine_up_;
   blitz::Array<double, 3> hfine_up_;
@@ -5209,7 +5196,7 @@ private:
   blitz::Array<double, 3> hfine_dn_p_;
 
   // Serialization support
-  Fo_Thermal_Rtcalcs_I() {}
+  Fo_Thermal_Rtcalcs_I() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);
@@ -5518,7 +5505,7 @@ public:
     // Initialize type pointers
   }
 
-  virtual ~Fo_Thermal_Rtcalcs_Ilps() = default;
+  ~Fo_Thermal_Rtcalcs_Ilps() override = default;
 
   const int& maxgeoms() const { return maxgeoms_; }
 
@@ -6069,168 +6056,168 @@ public:
 
   virtual void print(std::ostream& output_stream) const
   {
-    output_stream << "Fo_Thermal_Rtcalcs_Ilps:" << std::endl
-                  << "           maxgeoms: " << maxgeoms() << std::endl
-                  << "          maxlayers: " << maxlayers() << std::endl
-                  << "        maxpartials: " << maxpartials() << std::endl
-                  << "            maxfine: " << maxfine() << std::endl
-                  << "    max_user_levels: " << max_user_levels() << std::endl
-                  << "       max_atmoswfs: " << max_atmoswfs() << std::endl
-                  << "        do_thermset: " << do_thermset() << std::endl
-                  << "  do_deltam_scaling: " << do_deltam_scaling() << std::endl
-                  << "        do_partials: " << do_partials() << std::endl
-                  << "         do_planpar: " << do_planpar() << std::endl
-                  << "     do_enhanced_ps: " << do_enhanced_ps() << std::endl
-                  << "      do_sources_dn: " << std::endl
-                  << do_sources_dn() << std::endl
-                  << "    do_sources_dn_p: " << std::endl
-                  << do_sources_dn_p() << std::endl
-                  << "      do_profilewfs: " << do_profilewfs() << std::endl
-                  << "         lvaryflags: " << std::endl
-                  << lvaryflags() << std::endl
-                  << "          lvarynums: " << std::endl
-                  << lvarynums() << std::endl
-                  << "             ngeoms: " << ngeoms() << std::endl
-                  << "            nlayers: " << nlayers() << std::endl
-                  << "          nfinedivs: " << std::endl
-                  << nfinedivs() << std::endl
-                  << "      n_user_levels: " << n_user_levels() << std::endl
-                  << "        user_levels: " << std::endl
-                  << user_levels() << std::endl
-                  << "          npartials: " << npartials() << std::endl
-                  << "        nfinedivs_p: " << std::endl
-                  << nfinedivs_p() << std::endl
-                  << "   partial_outindex: " << std::endl
-                  << partial_outindex() << std::endl
-                  << "    partial_outflag: " << std::endl
-                  << partial_outflag() << std::endl
-                  << "   partial_layeridx: " << std::endl
-                  << partial_layeridx() << std::endl
-                  << "           bb_input: " << std::endl
-                  << bb_input() << std::endl
-                  << "         extinction: " << std::endl
-                  << extinction() << std::endl
-                  << "            deltaus: " << std::endl
-                  << deltaus() << std::endl
-                  << "              omega: " << std::endl
-                  << omega() << std::endl
-                  << "           truncfac: " << std::endl
-                  << truncfac() << std::endl
-                  << "       l_extinction: " << std::endl
-                  << l_extinction() << std::endl
-                  << "          l_deltaus: " << std::endl
-                  << l_deltaus() << std::endl
-                  << "            l_omega: " << std::endl
-                  << l_omega() << std::endl
-                  << "         l_truncfac: " << std::endl
-                  << l_truncfac() << std::endl
-                  << "                mu1: " << std::endl
-                  << mu1() << std::endl
-                  << "         losw_paths: " << std::endl
-                  << losw_paths() << std::endl
-                  << "         losp_paths: " << std::endl
-                  << losp_paths() << std::endl
-                  << "              xfine: " << std::endl
-                  << xfine() << std::endl
-                  << "              wfine: " << std::endl
-                  << wfine() << std::endl
-                  << "              hfine: " << std::endl
-                  << hfine() << std::endl
-                  << "            xfine_p: " << std::endl
-                  << xfine_p() << std::endl
-                  << "            wfine_p: " << std::endl
-                  << wfine_p() << std::endl
-                  << "            hfine_p: " << std::endl
-                  << hfine_p() << std::endl
-                  << "   intensity_dta_dn: " << std::endl
-                  << intensity_dta_dn() << std::endl
-                  << "lp_jacobians_dta_dn: " << std::endl
-                  << lp_jacobians_dta_dn() << std::endl
-                  << "              tcom1: " << std::endl
-                  << tcom1() << std::endl
-                  << "            l_tcom1: " << std::endl
-                  << l_tcom1() << std::endl
-                  << "     max_surfacewfs: " << max_surfacewfs() << std::endl
-                  << "      do_sources_up: " << std::endl
-                  << do_sources_up() << std::endl
-                  << "    do_sources_up_p: " << std::endl
-                  << do_sources_up_p() << std::endl
-                  << "      do_surfacewfs: " << do_surfacewfs() << std::endl
-                  << "       n_surfacewfs: " << n_surfacewfs() << std::endl
-                  << "             surfbb: " << surfbb() << std::endl
-                  << "    user_emissivity: " << std::endl
-                  << user_emissivity() << std::endl
-                  << " ls_user_emissivity: " << std::endl
-                  << ls_user_emissivity() << std::endl
-                  << "   intensity_dta_up: " << std::endl
-                  << intensity_dta_up() << std::endl
-                  << "      intensity_dts: " << std::endl
-                  << intensity_dts() << std::endl
-                  << "lp_jacobians_dta_up: " << std::endl
-                  << lp_jacobians_dta_up() << std::endl
-                  << "lp_jacobians_dts_up: " << std::endl
-                  << lp_jacobians_dts_up() << std::endl
-                  << "   ls_jacobians_dts: " << std::endl
-                  << ls_jacobians_dts() << std::endl
-                  << "        lostrans_up: " << std::endl
-                  << lostrans_up() << std::endl
-                  << "      lostrans_up_p: " << std::endl
-                  << lostrans_up_p() << std::endl
-                  << "      l_lostrans_up: " << std::endl
-                  << l_lostrans_up() << std::endl
-                  << "    l_lostrans_up_p: " << std::endl
-                  << l_lostrans_up_p() << std::endl
-                  << "       do_upwelling: " << do_upwelling() << std::endl
-                  << "       do_dnwelling: " << do_dnwelling() << std::endl
-                  << "           xfine_up: " << std::endl
-                  << xfine_up() << std::endl
-                  << "           wfine_up: " << std::endl
-                  << wfine_up() << std::endl
-                  << "           hfine_up: " << std::endl
-                  << hfine_up() << std::endl
-                  << "           xfine_dn: " << std::endl
-                  << xfine_dn() << std::endl
-                  << "           wfine_dn: " << std::endl
-                  << wfine_dn() << std::endl
-                  << "           hfine_dn: " << std::endl
-                  << hfine_dn() << std::endl
-                  << "         xfine_up_p: " << std::endl
-                  << xfine_up_p() << std::endl
-                  << "         wfine_up_p: " << std::endl
-                  << wfine_up_p() << std::endl
-                  << "         hfine_up_p: " << std::endl
-                  << hfine_up_p() << std::endl
-                  << "         xfine_dn_p: " << std::endl
-                  << xfine_dn_p() << std::endl
-                  << "         wfine_dn_p: " << std::endl
-                  << wfine_dn_p() << std::endl
-                  << "         hfine_dn_p: " << std::endl
-                  << hfine_dn_p() << std::endl;
+    output_stream << "Fo_Thermal_Rtcalcs_Ilps:" << '\n'
+                  << "           maxgeoms: " << maxgeoms() << '\n'
+                  << "          maxlayers: " << maxlayers() << '\n'
+                  << "        maxpartials: " << maxpartials() << '\n'
+                  << "            maxfine: " << maxfine() << '\n'
+                  << "    max_user_levels: " << max_user_levels() << '\n'
+                  << "       max_atmoswfs: " << max_atmoswfs() << '\n'
+                  << "        do_thermset: " << do_thermset() << '\n'
+                  << "  do_deltam_scaling: " << do_deltam_scaling() << '\n'
+                  << "        do_partials: " << do_partials() << '\n'
+                  << "         do_planpar: " << do_planpar() << '\n'
+                  << "     do_enhanced_ps: " << do_enhanced_ps() << '\n'
+                  << "      do_sources_dn: " << '\n'
+                  << do_sources_dn() << '\n'
+                  << "    do_sources_dn_p: " << '\n'
+                  << do_sources_dn_p() << '\n'
+                  << "      do_profilewfs: " << do_profilewfs() << '\n'
+                  << "         lvaryflags: " << '\n'
+                  << lvaryflags() << '\n'
+                  << "          lvarynums: " << '\n'
+                  << lvarynums() << '\n'
+                  << "             ngeoms: " << ngeoms() << '\n'
+                  << "            nlayers: " << nlayers() << '\n'
+                  << "          nfinedivs: " << '\n'
+                  << nfinedivs() << '\n'
+                  << "      n_user_levels: " << n_user_levels() << '\n'
+                  << "        user_levels: " << '\n'
+                  << user_levels() << '\n'
+                  << "          npartials: " << npartials() << '\n'
+                  << "        nfinedivs_p: " << '\n'
+                  << nfinedivs_p() << '\n'
+                  << "   partial_outindex: " << '\n'
+                  << partial_outindex() << '\n'
+                  << "    partial_outflag: " << '\n'
+                  << partial_outflag() << '\n'
+                  << "   partial_layeridx: " << '\n'
+                  << partial_layeridx() << '\n'
+                  << "           bb_input: " << '\n'
+                  << bb_input() << '\n'
+                  << "         extinction: " << '\n'
+                  << extinction() << '\n'
+                  << "            deltaus: " << '\n'
+                  << deltaus() << '\n'
+                  << "              omega: " << '\n'
+                  << omega() << '\n'
+                  << "           truncfac: " << '\n'
+                  << truncfac() << '\n'
+                  << "       l_extinction: " << '\n'
+                  << l_extinction() << '\n'
+                  << "          l_deltaus: " << '\n'
+                  << l_deltaus() << '\n'
+                  << "            l_omega: " << '\n'
+                  << l_omega() << '\n'
+                  << "         l_truncfac: " << '\n'
+                  << l_truncfac() << '\n'
+                  << "                mu1: " << '\n'
+                  << mu1() << '\n'
+                  << "         losw_paths: " << '\n'
+                  << losw_paths() << '\n'
+                  << "         losp_paths: " << '\n'
+                  << losp_paths() << '\n'
+                  << "              xfine: " << '\n'
+                  << xfine() << '\n'
+                  << "              wfine: " << '\n'
+                  << wfine() << '\n'
+                  << "              hfine: " << '\n'
+                  << hfine() << '\n'
+                  << "            xfine_p: " << '\n'
+                  << xfine_p() << '\n'
+                  << "            wfine_p: " << '\n'
+                  << wfine_p() << '\n'
+                  << "            hfine_p: " << '\n'
+                  << hfine_p() << '\n'
+                  << "   intensity_dta_dn: " << '\n'
+                  << intensity_dta_dn() << '\n'
+                  << "lp_jacobians_dta_dn: " << '\n'
+                  << lp_jacobians_dta_dn() << '\n'
+                  << "              tcom1: " << '\n'
+                  << tcom1() << '\n'
+                  << "            l_tcom1: " << '\n'
+                  << l_tcom1() << '\n'
+                  << "     max_surfacewfs: " << max_surfacewfs() << '\n'
+                  << "      do_sources_up: " << '\n'
+                  << do_sources_up() << '\n'
+                  << "    do_sources_up_p: " << '\n'
+                  << do_sources_up_p() << '\n'
+                  << "      do_surfacewfs: " << do_surfacewfs() << '\n'
+                  << "       n_surfacewfs: " << n_surfacewfs() << '\n'
+                  << "             surfbb: " << surfbb() << '\n'
+                  << "    user_emissivity: " << '\n'
+                  << user_emissivity() << '\n'
+                  << " ls_user_emissivity: " << '\n'
+                  << ls_user_emissivity() << '\n'
+                  << "   intensity_dta_up: " << '\n'
+                  << intensity_dta_up() << '\n'
+                  << "      intensity_dts: " << '\n'
+                  << intensity_dts() << '\n'
+                  << "lp_jacobians_dta_up: " << '\n'
+                  << lp_jacobians_dta_up() << '\n'
+                  << "lp_jacobians_dts_up: " << '\n'
+                  << lp_jacobians_dts_up() << '\n'
+                  << "   ls_jacobians_dts: " << '\n'
+                  << ls_jacobians_dts() << '\n'
+                  << "        lostrans_up: " << '\n'
+                  << lostrans_up() << '\n'
+                  << "      lostrans_up_p: " << '\n'
+                  << lostrans_up_p() << '\n'
+                  << "      l_lostrans_up: " << '\n'
+                  << l_lostrans_up() << '\n'
+                  << "    l_lostrans_up_p: " << '\n'
+                  << l_lostrans_up_p() << '\n'
+                  << "       do_upwelling: " << do_upwelling() << '\n'
+                  << "       do_dnwelling: " << do_dnwelling() << '\n'
+                  << "           xfine_up: " << '\n'
+                  << xfine_up() << '\n'
+                  << "           wfine_up: " << '\n'
+                  << wfine_up() << '\n'
+                  << "           hfine_up: " << '\n'
+                  << hfine_up() << '\n'
+                  << "           xfine_dn: " << '\n'
+                  << xfine_dn() << '\n'
+                  << "           wfine_dn: " << '\n'
+                  << wfine_dn() << '\n'
+                  << "           hfine_dn: " << '\n'
+                  << hfine_dn() << '\n'
+                  << "         xfine_up_p: " << '\n'
+                  << xfine_up_p() << '\n'
+                  << "         wfine_up_p: " << '\n'
+                  << wfine_up_p() << '\n'
+                  << "         hfine_up_p: " << '\n'
+                  << hfine_up_p() << '\n'
+                  << "         xfine_dn_p: " << '\n'
+                  << xfine_dn_p() << '\n'
+                  << "         wfine_dn_p: " << '\n'
+                  << wfine_dn_p() << '\n'
+                  << "         hfine_dn_p: " << '\n'
+                  << hfine_dn_p() << '\n';
   }
 
 private:
-  int maxgeoms_;
-  int maxlayers_;
-  int maxpartials_;
-  int maxfine_;
-  int max_user_levels_;
-  int max_atmoswfs_;
-  bool do_thermset_;
-  bool do_deltam_scaling_;
-  bool do_partials_;
-  bool do_planpar_;
-  bool do_enhanced_ps_;
+  int maxgeoms_ = 0;
+  int maxlayers_ = 0;
+  int maxpartials_ = 0;
+  int maxfine_ = 0;
+  int max_user_levels_ = 0;
+  int max_atmoswfs_ = 0;
+  bool do_thermset_ = false;
+  bool do_deltam_scaling_ = false;
+  bool do_partials_ = false;
+  bool do_planpar_ = false;
+  bool do_enhanced_ps_ = false;
   blitz::Array<bool, 2> do_sources_dn_;
   blitz::Array<bool, 2> do_sources_dn_p_;
-  bool do_profilewfs_;
+  bool do_profilewfs_ = false;
   blitz::Array<bool, 1> lvaryflags_;
   blitz::Array<int, 1> lvarynums_;
-  int ngeoms_;
-  int nlayers_;
+  int ngeoms_ = 0;
+  int nlayers_ = 0;
   blitz::Array<int, 2> nfinedivs_;
-  int n_user_levels_;
+  int n_user_levels_ = 0;
   blitz::Array<int, 1> user_levels_;
-  int npartials_;
+  int npartials_ = 0;
   blitz::Array<int, 2> nfinedivs_p_;
   blitz::Array<int, 1> partial_outindex_;
   blitz::Array<bool, 1> partial_outflag_;
@@ -6257,12 +6244,12 @@ private:
   blitz::Array<double, 4> lp_jacobians_dta_dn_;
   blitz::Array<double, 2> tcom1_;
   blitz::Array<double, 3> l_tcom1_;
-  int max_surfacewfs_;
+  int max_surfacewfs_ = 0;
   blitz::Array<bool, 2> do_sources_up_;
   blitz::Array<bool, 2> do_sources_up_p_;
-  bool do_surfacewfs_;
-  int n_surfacewfs_;
-  double surfbb_;
+  bool do_surfacewfs_ = false;
+  int n_surfacewfs_ = 0;
+  double surfbb_ = 0.0;
   blitz::Array<double, 1> user_emissivity_;
   blitz::Array<double, 2> ls_user_emissivity_;
   blitz::Array<double, 2> intensity_dta_up_;
@@ -6274,8 +6261,8 @@ private:
   blitz::Array<double, 2> lostrans_up_p_;
   blitz::Array<double, 3> l_lostrans_up_;
   blitz::Array<double, 3> l_lostrans_up_p_;
-  bool do_upwelling_;
-  bool do_dnwelling_;
+  bool do_upwelling_ = false;
+  bool do_dnwelling_ = false;
   blitz::Array<double, 3> xfine_up_;
   blitz::Array<double, 3> wfine_up_;
   blitz::Array<double, 3> hfine_up_;
@@ -6290,7 +6277,7 @@ private:
   blitz::Array<double, 3> hfine_dn_p_;
 
   // Serialization support
-  Fo_Thermal_Rtcalcs_Ilps() {}
+  Fo_Thermal_Rtcalcs_Ilps() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

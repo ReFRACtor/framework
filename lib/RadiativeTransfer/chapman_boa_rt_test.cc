@@ -76,12 +76,12 @@ BOOST_AUTO_TEST_CASE(check_jacobians)
   if(false) {
     // Write out calculations for debugging
     std::cerr << std::scientific << std::setprecision(20) << "# wavenumbers"
-              << std::endl
-              << spec_domain->wavenumber() << std::endl
-              << "# reflectance" << std::endl
-              << refl_jac_high.value() << std::endl
-              << "# jacobian" << std::endl
-              << refl_jac_high.jacobian() << std::endl;
+              << '\n'
+              << spec_domain->wavenumber() << '\n'
+              << "# reflectance" << '\n'
+              << refl_jac_high.value() << '\n'
+              << "# jacobian" << '\n'
+              << refl_jac_high.jacobian() << '\n';
   }
 }
 
@@ -111,7 +111,7 @@ BOOST_AUTO_TEST_CASE(generate_finite_diff_jac)
     Exception err;
     err << "Statevector size does not match size of perturbation array, can "
            "not do FD jacobian calculations";
-    throw(err);
+    throw err;
   }
 
   // Loop over statevector perturbing each item in turn, saving value into jacobian array
@@ -146,12 +146,12 @@ BOOST_AUTO_TEST_CASE(generate_finite_diff_jac)
   std::ofstream fd_jac_file(
       (test_data_dir() + "expected/chapman_boa_rt/high_res_fd").c_str());
   fd_jac_file << std::scientific << std::setprecision(20) << "# wavenumbers"
-              << std::endl
-              << spec_domain->wavenumber() << std::endl
-              << "# reflectance" << std::endl
-              << refl_unpert << std::endl
-              << "# jacobian" << std::endl
-              << jac_fd << std::endl;
+              << '\n'
+              << spec_domain->wavenumber() << '\n'
+              << "# reflectance" << '\n'
+              << refl_unpert << '\n'
+              << "# jacobian" << '\n'
+              << jac_fd << '\n';
 }
 
 BOOST_AUTO_TEST_CASE(serialization)
@@ -196,7 +196,7 @@ BOOST_AUTO_TEST_CASE(create_and_accessors)
   BOOST_CHECK(boa_rt->subobject_list()[0] == config_atmosphere);
   std::ostringstream os;
   os << *rt;
-  BOOST_CHECK(os.str().find("ChapmanBoaRT") != std::string::npos);
+  BOOST_CHECK(os.str().contains("ChapmanBoaRT"));
   Array<double, 1> wn(2);
   wn = 13145.0, 13146.0;
   SpectralDomain sd(wn, units::inv_cm);

@@ -27,7 +27,7 @@ public:
                  optical_properties,
              const Method bin_method, const int num_bins,
              const int primary_absorber_index);
-  virtual ~PCABinning() = default;
+  ~PCABinning() override = default;
 
   /// Number of spectral points in each bin
   const blitz::Array<int, 1> num_bin_points() const { return num_bin_points_; }

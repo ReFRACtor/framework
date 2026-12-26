@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_CASE(tester)
 
   Array<double, 1> pressure_grid(nlayers + 1);
   pressure_grid(nlayers) = 1013.25e0;
-  double scaleheight = log(2.0e0) / 5.5e0;
+  double scaleheight = std::numbers::ln2 / 5.5e0;
   for(int n = nlayers; n >= 1; n--) {
     double diff = height_grid(n - 1) - height_grid(n);
     pressure_grid(n - 1) = pressure_grid(n) * exp(-scaleheight * diff);
