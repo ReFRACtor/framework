@@ -69,10 +69,6 @@ set(DIR_SOURCES
     vlidort_interface_types_io.F90
 )
 
-# rt_driver_compare.cc/.h and rt_driver_scenario.cc/.h are unfinished WIP
-# scaffolding for a generalized RT-driver comparison harness that is not yet
-# referenced by anything else in the tree. Left out of the build until that
-# work is picked back up.
 
 set(TEST_SOURCES
     pca_fortran/pca_correction.f90
