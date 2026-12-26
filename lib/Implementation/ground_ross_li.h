@@ -95,8 +95,6 @@ public:
   virtual const DoubleWithUnit reference_point(const int spec_index) const
   { range_check(spec_index, 0, reference_points.rows()); return reference_points(spec_index); }
 
-  virtual boost::shared_ptr<Ground> clone() const;
-
   virtual std::string sub_state_identifier() const { return "ground/ross_li"; }
 
   virtual std::string state_vector_name_i(int i) const;

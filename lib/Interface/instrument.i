@@ -33,7 +33,6 @@ public:
   std::string print_parent() const;
   virtual void add_observer(Observer<Instrument>& Obs);
   virtual void remove_observer(Observer<Instrument>& Obs);
-  virtual boost::shared_ptr<Instrument> clone() const = 0;
   virtual Spectrum apply_instrument_model(
     const Spectrum& High_resolution_spectrum,
     const std::vector<int>& Pixel_list,

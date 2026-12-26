@@ -80,12 +80,6 @@ std::string TemperatureLevel::state_vector_name_i(int i) const
     boost::lexical_cast<std::string>(i + 1);
 }
 
-boost::shared_ptr<Temperature> TemperatureLevel::clone() const
-{
-  return boost::shared_ptr<TemperatureLevel>
-    (new TemperatureLevel(coeff.value(), press->clone(), mapping->clone()));
-}
-
 void TemperatureLevel::print(std::ostream& Os) const
 {
   Os << "Temperature Level\n";

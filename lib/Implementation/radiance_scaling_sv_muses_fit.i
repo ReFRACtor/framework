@@ -16,9 +16,6 @@
 
 namespace FullPhysics {
 
-// Force to be not abstract, SWIG had troubles seeing that the clone methods ARE implemented below
-%feature("notabstract") RadianceScalingSvMusesFit;
-
 class RadianceScalingSvMusesFit : public RadianceScaling, 
                              public SubStateVectorArray<InstrumentCorrection> {
 public:
@@ -27,7 +24,6 @@ public:
                        const std::string& Band_name);
   %python_attribute(sub_state_identifier, std::string);
   virtual std::string state_vector_name_i(int i) const;
-  virtual boost::shared_ptr<InstrumentCorrection> clone() const;
   virtual void apply_correction
   (const SpectralDomain& Pixel_grid,
    const std::vector<int>& Pixel_list,

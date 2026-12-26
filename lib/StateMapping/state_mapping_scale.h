@@ -43,10 +43,6 @@ public:
 
   virtual std::string name() const { return map_name; }
 
-  virtual boost::shared_ptr<StateMapping> clone() const
-  {
-    return boost::shared_ptr<StateMapping>(new StateMappingScale(initial_scale_factor_, scalee_));
-  }
 private:
   std::string map_name;
   double initial_scale_factor_;

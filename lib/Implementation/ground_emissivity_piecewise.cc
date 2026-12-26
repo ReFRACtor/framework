@@ -22,11 +22,6 @@ GroundEmissivityPiecewise::GroundEmissivityPiecewise(const ArrayWithUnit<double,
 {
 }
 
-boost::shared_ptr<Ground> GroundEmissivityPiecewise::clone() const
-{
-    return boost::shared_ptr<Ground>(new GroundEmissivityPiecewise(spectral_points_, coefficient().value()));
-}
-
 std::string GroundEmissivityPiecewise::sub_state_identifier() const {
     return "ground/emissivity_piecewise";
 }

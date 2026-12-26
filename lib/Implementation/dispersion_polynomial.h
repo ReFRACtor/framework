@@ -74,8 +74,6 @@ public:
     return (t < 0 ? 0 : sqrt(t)); 
   }
 
-  virtual boost::shared_ptr<SampleGrid> clone() const;
-
   virtual std::string sub_state_identifier() const { return "dispersion/" + band_name_; } 
 
   virtual std::string state_vector_name_i(int i) const;

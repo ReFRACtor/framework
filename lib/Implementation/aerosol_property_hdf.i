@@ -14,7 +14,6 @@ class AerosolPropertyHdf : public AerosolPropertyImpBase {
 public:
   AerosolPropertyHdf(const HdfFile& F, const std::string& Group_name,
 		     const boost::shared_ptr<Pressure>& Press);
-  virtual boost::shared_ptr<AerosolProperty> clone() const;
   virtual ArrayAd<double, 1> extinction_coefficient_each_layer(double wn) const;
   virtual ArrayAd<double, 1> scattering_coefficient_each_layer(double wn) const;
   virtual ArrayAd<double, 3> 

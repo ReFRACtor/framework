@@ -66,10 +66,6 @@ public:
         return "at_indexes";
     }
 
-    virtual boost::shared_ptr<StateMapping> clone() const
-    {
-        return boost::shared_ptr<StateMapping>(new StateMappingAtIndexes(retrieval_indexes_, full_state));
-    }
 private:
     // For serialization
     StateMappingAtIndexes() {}

@@ -29,8 +29,6 @@ public:
 
   virtual void update_sub_state_hook();
 
-  virtual boost::shared_ptr<Ground> clone() const = 0;
-
   virtual std::string sub_state_identifier() const = 0;
   virtual std::string state_vector_name_i(int i) const = 0;
 

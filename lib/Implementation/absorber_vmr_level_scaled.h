@@ -18,7 +18,6 @@ public:
                          const std::string& Gas_name);
   virtual ~AbsorberVmrLevelScaled() {}
   virtual double scale_factor() const;
-  virtual boost::shared_ptr<AbsorberVmr> clone() const;
   virtual std::string state_vector_name_i(int coeff_idx) const;
 protected:
   AbsorberVmrLevelScaled() {}

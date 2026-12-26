@@ -42,8 +42,6 @@ public:
 
   virtual void apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const;
 
-  virtual boost::shared_ptr<SpectrumEffect> clone() const;
-
   virtual std::string sub_state_identifier() const { return "cloud_3d/" + band_name; }
 
   virtual std::string state_vector_name_i(int i) const;

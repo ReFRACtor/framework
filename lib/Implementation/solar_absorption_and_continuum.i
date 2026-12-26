@@ -25,7 +25,6 @@ public:
      const boost::shared_ptr<SolarDopplerShift>& doppler_shiftv, 
      const boost::shared_ptr<SolarAbsorptionSpectrum>& absorption_spectrumv,
      const boost::shared_ptr<SolarContinuumSpectrum>& continuum_spectrumv);
-  virtual boost::shared_ptr<SpectrumEffect> clone() const;
   %python_attribute2(doppler_shift, doppler_shift_ptr, 
 		     boost::shared_ptr<SolarDopplerShift>)
   %python_attribute2(absorption_spectrum, absorption_spectrum_ptr, 

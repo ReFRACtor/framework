@@ -43,10 +43,6 @@ public:
   
   virtual std::string name() const { return "linear"; }
 
-  virtual boost::shared_ptr<StateMapping> clone() const
-  {
-    return boost::shared_ptr<StateMapping>(new StateMappingLinear());
-  }
 private:
   friend class boost::serialization::access;
   template<class Archive>

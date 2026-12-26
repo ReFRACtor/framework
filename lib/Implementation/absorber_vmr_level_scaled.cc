@@ -38,12 +38,6 @@ AbsorberVmrLevelScaled::AbsorberVmrLevelScaled(const boost::shared_ptr<Pressure>
 
 double AbsorberVmrLevelScaled::scale_factor() const { return coeff(0).value(); }
 
-boost::shared_ptr<AbsorberVmr> AbsorberVmrLevelScaled::clone() const
-{
-    return boost::shared_ptr<AbsorberVmr>
-    (new AbsorberVmrLevelScaled(mapped_pressure->clone(), vmr_profile(), coeff(0).value(), gas_name()));
-}
-
 std::string AbsorberVmrLevelScaled::state_vector_name_i(int coeff_idx) const
 {
   range_check(coeff_idx, 0, 1);

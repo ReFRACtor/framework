@@ -42,9 +42,6 @@ public:
 
   virtual std::string name() const { return "log"; }
 
-  virtual boost::shared_ptr<StateMapping> clone() const
-  { return boost::shared_ptr<StateMapping>(new StateMappingLog()); }
-
 private:
   friend class boost::serialization::access;
   template<class Archive>

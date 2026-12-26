@@ -63,11 +63,3 @@ DoubleWithUnit RayleighYoung::cross_section(const DoubleWithUnit& W) const
     return DoubleWithUnit(rayleigh_cross_section, Unit("m^2"));
 }
 
-//-----------------------------------------------------------------------
-/// Make a copy of this class
-//-----------------------------------------------------------------------
-
-boost::shared_ptr<Rayleigh> RayleighYoung::clone() const
-{
-    return boost::shared_ptr<Rayleigh>(new RayleighYoung(pres, alt, constants));
-}

@@ -41,18 +41,6 @@ public:
   virtual ~SolarAbsorptionAndContinuum() {}
 
 
-  //-----------------------------------------------------------------------
-  /// Clone a SolarAbsorptionAndContinuum object
-  //----------------------------------------------------------------------- 
-
-  virtual boost::shared_ptr<SpectrumEffect> clone() const {
-    boost::shared_ptr<SpectrumEffect> res
-      (new SolarAbsorptionAndContinuum(doppler_shift_,
-				       absorption_spectrum_,
-				       continuum_spectrum_));
-    return res;
-  }
-
 //-----------------------------------------------------------------------
 /// The SolarDopplerShift object used by this class.
 //-----------------------------------------------------------------------

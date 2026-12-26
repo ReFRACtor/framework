@@ -121,13 +121,6 @@ const AutoDerivative<double> GroundRossLi::kgeo(int spec_index) const
   return weights_flat()(NUMBER_PARAMS * spec_index + KGEO_INDEX);
 }
 
-boost::shared_ptr<Ground> GroundRossLi::clone() const
-{
-  return boost::shared_ptr<Ground>(new GroundRossLi(weights_flat().value(),
-                                                    reference_points,
-                                                    desc_band_names, mapping, scaled_));
-}
-
 std::string GroundRossLi::state_vector_name_i(int i) const
 {
   static const char* names[NUMBER_PARAMS] = { "Kiso", "Kvol", "Kgeo" };

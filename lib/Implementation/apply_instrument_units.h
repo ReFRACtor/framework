@@ -21,7 +21,6 @@ public:
 
     ApplyInstrumentUnits(const Unit& units, const double scale_factor = 1.0) : spectral_units(units), scaling(scale_factor) {};
 
-    virtual boost::shared_ptr<InstrumentCorrection> clone() const;
     virtual void apply_correction(const SpectralDomain& Pixel_grid, const std::vector<int>& Pixel_list, SpectralRange& Radiance) const;
 
     virtual void print(std::ostream& Os) const;

@@ -31,11 +31,6 @@ AutoDerivativeWithUnit<double> PcloudDirect::pressure_cloud(int sensor_index) co
   return AutoDerivativeWithUnit<double>(mapped_state()(sensor_index), units);
 }
 
-boost::shared_ptr<Pcloud> PcloudDirect::clone() const
-{
-  return boost::shared_ptr<PcloudDirect>(new PcloudDirect(ArrayWithUnit<double, 1>(coefficient().value(), units),state_mapping()));
-}
-
 std::string PcloudDirect::state_vector_name_i(int i) const
 {
   std::stringstream sv_name;

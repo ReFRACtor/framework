@@ -76,10 +76,6 @@ class PyState(rf.GenericStateImpBase):
         super().__init__()
         self.init(np.array(x, dtype=float), rf.StateMappingLinear())
 
-    def clone(self):
-        hit("clone")
-        return PyState(self.coefficient.value)
-
     def desc(self):
         hit("desc")
         return "PyState"
@@ -123,18 +119,11 @@ class PyMapping(rf.StateMapping):
         hit("state_vector_name_index")
         return i
 
-    def clone(self):
-        hit("clone")
-        return PyMapping()
-
 
 class PyMappedState(rf.GenericStateImpBase):
     def __init__(self, mapping, x=(1.0, 1.0)):
         super().__init__()
         self.init(np.array(x, dtype=float), mapping)
-
-    def clone(self):
-        return PyMappedState(self.state_mapping, self.coefficient.value)
 
 
 class PyForwardModel(rf.ForwardModel):
@@ -319,9 +308,6 @@ class PyRt(rf.RadiativeTransferImpBase):
     def __init__(self):
         super().__init__()
 
-    def clone(self):
-        return PyRt()
-
     def _v_number_stokes(self):
         hit("_v_number_stokes")
         return 1
@@ -377,9 +363,6 @@ class PyEffect(rf.SpectrumEffectImpBase):
     def apply_effect(self, spec, grid):
         hit("apply_effect")
 
-    def clone(self):
-        return PyEffect()
-
     def _v_name(self):
         return "pyeffect"
 
@@ -390,9 +373,6 @@ class PyEffect(rf.SpectrumEffectImpBase):
 class PyCorrection(rf.InstrumentCorrection):
     def apply_correction(self, grid, pixels, rad):
         hit("apply_correction")
-
-    def clone(self):
-        return PyCorrection()
 
 
 class PySampleGrid(rf.SampleGridImpBase):
@@ -408,9 +388,6 @@ class PySampleGrid(rf.SampleGridImpBase):
 
     def state_vector_name_i(self, i):
         return "pysamplegrid 0"
-
-    def clone(self):
-        return PySampleGrid()
 
 
 class PyIls(rf.IlsImpBase):
@@ -433,9 +410,6 @@ class PyIls(rf.IlsImpBase):
     def pixel_grid(self):
         hit("pixel_grid")
         return SD
-
-    def clone(self):
-        return PyIls(self.sample_grid())
 
 
 class PyIlsFunction(rf.IlsFunction):
@@ -471,9 +445,6 @@ class PyAltitude(rf.Altitude):
         hit("gravity")
         return self.base.gravity(p)
 
-    def clone(self):
-        return PyAltitude(self.base)
-
 
 class PyPressure(rf.PressureImpBase):
     def __init__(self, n=5):
@@ -486,9 +457,6 @@ class PyPressure(rf.PressureImpBase):
     def pressure_grid(self, gtype=rf.Pressure.INCREASING_PRESSURE):
         hit("pressure_grid")
         return rf.ArrayAdWithUnit_double_1(rf.ArrayAd_double_1(np.linspace(1e3, 1e5, self.n)), "Pa")
-
-    def clone(self):
-        return PyPressure(self.n)
 
     def _v_sub_state_identifier(self):
         return "pypressure"
@@ -508,9 +476,6 @@ class PyTemperature(rf.TemperatureImpBase):
 
     def calc_temperature_grid(self):
         hit("calc_temperature_grid")
-
-    def clone(self):
-        return PyTemperature(self.base, self.press)
 
     def _v_sub_state_identifier(self):
         return "pytemperature"
@@ -532,9 +497,6 @@ class PyVmr(rf.AbsorberVmrImpBase):
     def calc_vmr(self):
         hit("calc_vmr")
 
-    def clone(self):
-        return PyVmr(self.base, self.mapped_pressure)
-
     def _v_sub_state_identifier(self):
         return "pyvmr"
 
@@ -550,9 +512,6 @@ class PyXSecTable(rf.XSecTableImpBase):
         hit("optical_depth_each_layer_unweighted")
         return rf.ArrayAdWithUnit_double_1(rf.ArrayAd_double_1(np.full(gas.rows - 1, 1e-3)), "cm^-1")
 
-    def clone(self):
-        return PyXSecTable()
-
 
 class PyAbsorber(rf.AbsorberXSec):
     def __init__(self, vmr, press, temp, alt, table):
@@ -565,9 +524,6 @@ class PyAbsorber(rf.AbsorberXSec):
     def gas_name(self, i):
         hit("gas_name")
         return super().gas_name(i)
-
-    def clone(self):
-        return self
 
 
 class PyAerosolExtinction(rf.AerosolExtinctionImpBase):
@@ -588,9 +544,6 @@ class PyAerosolExtinction(rf.AerosolExtinctionImpBase):
 
     def _v_model_short_name(self):
         return "pyextinction"
-
-    def clone(self):
-        return PyAerosolExtinction(self.press)
 
     def _v_sub_state_identifier(self):
         return "pyextinction"
@@ -615,9 +568,6 @@ class PyAerosolProperty(rf.AerosolPropertyImpBase):
     def phase_function_moment_each_layer(self, wn, nmom=-1, nscatt=-1):
         hit("phase_function_moment_each_layer")
         return rf.ArrayAd_double_3(np.ones((self.nlayer, 3, 1)))
-
-    def clone(self):
-        return PyAerosolProperty(self.nlayer)
 
     def _v_sub_state_identifier(self):
         return "pyproperty"
@@ -735,9 +685,6 @@ class PyRaman(rf.RamanSiorisEffect):
         hit("state_vector_name_i")
         return "raman"
 
-    def clone(self):
-        return PyRaman(None, None)
-
 
 class PyObservationSv(rf.ObservationSvImpBase):
     def __init__(self):
@@ -794,9 +741,6 @@ class PySubStateCorrection(rf.SubStateVectorArrayInstrumentCorrection):
 
     def apply_correction(self, grid, pixels, rad):
         hit("apply_correction")
-
-    def clone(self):
-        return PySubStateCorrection()
 
     def _v_sub_state_identifier(self):
         return "pysubstate"

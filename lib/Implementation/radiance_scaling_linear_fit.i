@@ -17,7 +17,6 @@ public:
                            const std::string& Band_name,
                            const bool Do_offset = true);
   virtual ~RadianceScalingLinearFit();
-  virtual boost::shared_ptr<InstrumentCorrection> clone() const;
   virtual void apply_correction
   (const SpectralDomain& Pixel_grid,
    const std::vector<int>& Pixel_list,

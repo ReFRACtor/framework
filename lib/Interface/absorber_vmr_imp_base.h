@@ -22,7 +22,6 @@ public:
   virtual AutoDerivative<double> 
   volume_mixing_ratio(const AutoDerivative<double>& P) const
   { fill_cache(); return vmr(P); }
-  virtual boost::shared_ptr<AbsorberVmr> clone() const = 0;
   virtual void update_sub_state_hook() 
   { cache_stale = true; }
   virtual void print(std::ostream& Os) const { Os << "AbsorberVmrImpBase"; }

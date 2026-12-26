@@ -20,7 +20,6 @@ public:
 
   virtual void print(std::ostream& Os) const;
   
-  virtual boost::shared_ptr<Temperature> clone() const;
   
   virtual std::string sub_state_identifier() const
   {

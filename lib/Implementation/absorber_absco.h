@@ -103,7 +103,6 @@ public:
   AutoDerivative<double> average_vmr(const std::string& Gas_name) const;
 
   virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<Absorber> clone() const;
   virtual boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& Gas_name) const;
   const Pressure& pressure() const {return *press;}
 

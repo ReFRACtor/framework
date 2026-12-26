@@ -11,11 +11,12 @@ public:
   AbsorberVmrScaled(const boost::shared_ptr<Pressure>& Press,
                     double Scale,                         
                     const std::string& Gas_name);
-  virtual boost::shared_ptr<AbsorberVmr> clone() const = 0;
   %python_attribute(sub_state_identifier, std::string);
   virtual std::string state_vector_name_i(int i) const;
   %python_attribute(scale_factor, double)
   %python_attribute(scale_uncertainty, double)
+  %python_attribute_abstract(vmr_profile, blitz::Array<double, 1>)
+  %python_attribute_abstract(pressure_profile, blitz::Array<double, 1>)
   %pickle_serialization();
 protected:
   virtual void calc_vmr() const;

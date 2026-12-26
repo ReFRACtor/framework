@@ -215,10 +215,3 @@ void AltitudeHydrostaticCache::fill_cache(const AltitudeHydrostatic& A)
 						    units::K));
 }
 
-// See base class for description.
-
-boost::shared_ptr<Altitude> AltitudeHydrostatic::clone() const
-{
-  return boost::shared_ptr<Altitude>(
-     new AltitudeHydrostatic(p->clone(), t->clone(), latitude, surface_height));
-}

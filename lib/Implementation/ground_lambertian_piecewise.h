@@ -17,7 +17,6 @@ public:
                             const blitz::Array<double, 1>& point_values,
                             const boost::shared_ptr<StateMapping>& in_map = boost::make_shared<StateMappingLinear>());
 
-  virtual boost::shared_ptr<Ground> clone() const;
   virtual SpurrBrdfType spurr_brdf_type() const
   { return SpurrBrdfType::LAMBERTIAN; }
 

@@ -107,7 +107,6 @@ public:
   %python_attribute2(constant, constant_ptr, boost::shared_ptr<Constant>)
   %python_attribute2(rayleigh, rayleigh_ptr, boost::shared_ptr<Rayleigh>)
   %python_attribute2(altitude_obj, altitude_ptr, std::vector<boost::shared_ptr<Altitude> >)
-  boost::shared_ptr<AtmosphereLegacy> clone() const;
   %python_attribute(rayleigh_only_atmosphere, bool)
 };
 

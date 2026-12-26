@@ -16,8 +16,6 @@ public:
 
     virtual ArrayAdWithUnit<double, 1> optical_depth_each_layer_unweighted(DoubleWithUnit spectral_point, ArrayAdWithUnit<double, 1> gas_density_levels, ArrayAdWithUnit<double, 1> temperature_levels) const;
 
-    virtual boost::shared_ptr<XSecTable> clone() const;
-
     virtual void print(std::ostream& Os) const;
     %pickle_serialization();
 };

@@ -16,8 +16,6 @@ public:
   virtual ~TemperatureLevelOffset() {}
   virtual void print(std::ostream& Os) const;
 
-  virtual boost::shared_ptr<Temperature> clone() const;
-
   //-----------------------------------------------------------------------
   /// Temperature from profile, used to write to output file
   //-----------------------------------------------------------------------

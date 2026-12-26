@@ -43,7 +43,6 @@ public:
     return AutoDerivativeWithUnit<double>(cache.tgrid(Press.convert(units::Pa).value),
                                           units::K); 
   }
-  virtual boost::shared_ptr<Temperature> clone() const = 0;
   
   virtual void update_sub_state_hook() 
   { cache.invalidate_cache(); }

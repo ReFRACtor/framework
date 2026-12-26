@@ -326,22 +326,6 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
   eof_.value = eof_.value * s;
 }
 
-boost::shared_ptr<InstrumentCorrection> EmpiricalOrthogonalFunction::clone() 
-  const
-{
-  boost::shared_ptr<EmpiricalOrthogonalFunction> res
-    (new EmpiricalOrthogonalFunction(coeff.value()(0),
-				     eof_, order_,band_name, hdf_group,
-				     sounding_number_, 
-				     eof_depend_on_sounding_number_));
-  // The waveform constructor doesn't take these; copy them so the clone
-  // has the same sub_state_identifier() and print().
-  res->spec_index_ = spec_index_;
-  res->eof_scale_uncertainty_ = eof_scale_uncertainty_;
-  res->scale_to_stddev_ = scale_to_stddev_;
-  return res;
-}
-
 void EmpiricalOrthogonalFunction::apply_correction
 (const SpectralDomain& UNUSED(Pixel_grid),
  const std::vector<int>& Pixel_list,

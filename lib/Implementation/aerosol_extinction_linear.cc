@@ -30,10 +30,3 @@ AerosolExtinctionLinear::AerosolExtinctionLinear(const boost::shared_ptr<Pressur
               const std::string& Aerosol_name)
     : AerosolExtinctionLevel(Press, Aext, Aerosol_name, boost::make_shared<StateMappingLinear>()) {}
 
-// See base class for description
-boost::shared_ptr<AerosolExtinction> AerosolExtinctionLinear::clone() const
-{
-    return boost::shared_ptr<AerosolExtinction>
-    (new AerosolExtinctionLinear(press->clone(), coeff.value(), aerosol_name()));
-}
-

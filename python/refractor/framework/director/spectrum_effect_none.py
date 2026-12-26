@@ -18,6 +18,3 @@ class SpectrumEffectNone(SpectrumEffectImpBase):
     # goes under that name, or C++ never calls it
     def _v_name(self):
         return "passthrough"
-
-    def clone(self):
-        return type(self)()

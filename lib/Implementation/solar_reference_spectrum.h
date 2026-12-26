@@ -33,14 +33,6 @@ public:
 
   virtual ~SolarReferenceSpectrum() = default;
 
-  //-----------------------------------------------------------------------
-  /// Clone a SolarReferenceSpectrum object
-  //----------------------------------------------------------------------- 
-
-  virtual boost::shared_ptr<SpectrumEffect> clone() const {
-    boost::shared_ptr<SpectrumEffect> res (new SolarReferenceSpectrum(ref_spec_orig, doppler_shift_));
-    return res;
-  }
  
   //-----------------------------------------------------------------------
   /// The SolarDopplerShift object used by this class.

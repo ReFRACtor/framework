@@ -42,8 +42,6 @@ public:
   virtual void notify_update(const InstrumentCorrection& UNUSED(C))
   { notify_update_do(*this); }
 
-  virtual boost::shared_ptr<Instrument> clone() const;
-
 //-----------------------------------------------------------------------
 /// Underlying Ils.
 //-----------------------------------------------------------------------

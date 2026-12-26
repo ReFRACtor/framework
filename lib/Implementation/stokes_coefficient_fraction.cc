@@ -67,12 +67,6 @@ void StokesCoefficientFraction::print(std::ostream& Os) const
   opad.strict_sync();
 }
 
-boost::shared_ptr<StokesCoefficient> StokesCoefficientFraction::clone() const
-{
-  return boost::shared_ptr<StokesCoefficient>
-    (new StokesCoefficientFraction(stokes_coeff_parallel, coeff.value()));
-}
-
 void StokesCoefficientFraction::calc_stokes_coeff() const
 {
   // The cached array isn't serialized, so after a load it is empty: give

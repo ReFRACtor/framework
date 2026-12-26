@@ -22,11 +22,6 @@ GroundLambertianPiecewise::GroundLambertianPiecewise(const ArrayWithUnit<double,
 {
 }
 
-boost::shared_ptr<Ground> GroundLambertianPiecewise::clone() const
-{
-    return boost::shared_ptr<Ground>(new GroundLambertianPiecewise(spectral_points_, coefficient().value()));
-}
-
 std::string GroundLambertianPiecewise::sub_state_identifier() const {
     return "ground/lambertian_piecewise";
 }

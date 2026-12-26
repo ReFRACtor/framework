@@ -45,8 +45,6 @@ public:
     return reference_points(spec_index);
   }
 
-  virtual boost::shared_ptr<Ground> clone() const;
-
   virtual std::string sub_state_identifier() const
   {
     return "ground/emissivity_polynomial";

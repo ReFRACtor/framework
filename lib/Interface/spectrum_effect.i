@@ -36,7 +36,6 @@ public:
   std::string print_to_string() const;
   std::string print_parent() const;
   virtual void apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const = 0;
-  virtual boost::shared_ptr<SpectrumEffect> clone() const = 0;
   %python_attribute_abstract(name, std::string);
   virtual void add_observer(Observer<SpectrumEffect>& Obs);
   virtual void remove_observer(Observer<SpectrumEffect>& Obs);

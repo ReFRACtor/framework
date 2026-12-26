@@ -10,8 +10,9 @@
 %import "pressure.i"
 %fp_shared_ptr(FullPhysics::AerosolExtinctionLevel)
 
-// Force to be not abstract, SWIG had troubles seeing that the clone methods ARE implemented below
-%feature("notabstract") AerosolExtinctionLevel;
+// SWIG would take this as abstract: model_short_name, which the C++ class
+// implements, isn't declared below
+%feature("notabstract") FullPhysics::AerosolExtinctionLevel;
 
 namespace FullPhysics {
 class AerosolExtinctionLevel : public AerosolExtinctionImpBase {
@@ -20,7 +21,6 @@ public:
                          const blitz::Array<double, 1>& Aext,
                          const std::string& Aerosol_name,
                          boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>());
-  virtual boost::shared_ptr<AerosolExtinction> clone() const;
   virtual std::string state_vector_name_i(int i) const;
   %pickle_serialization();
 protected:

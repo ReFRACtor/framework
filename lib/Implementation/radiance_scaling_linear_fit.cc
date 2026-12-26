@@ -101,12 +101,6 @@ void RadianceScalingLinearFit::apply_correction
   apply_scaling(grid_sd, Radiance);
 }
 
-boost::shared_ptr<InstrumentCorrection> RadianceScalingLinearFit::clone() const
-{
-  return boost::shared_ptr<InstrumentCorrection>
-    (new RadianceScalingLinearFit(measured_radiance, band_ref, band_name, do_offset));
-}
-
 void RadianceScalingLinearFit::print(std::ostream& Os) const
 {
   Os << "RadianceScalingLinearFit:" << std::endl;

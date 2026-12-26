@@ -35,16 +35,6 @@ class ObservationSv : virtual public Observation,
 public:
   virtual ~ObservationSv() {}
   
-//-----------------------------------------------------------------------
-/// Clone a ObservationSv object. Note that the cloned version
-/// will *not* be attached to a StateVector, although you can of
-/// course attach them after receiving the cloned object.
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" ObservationSv object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<ObservationSv> clone() const = 0;
   virtual void print(std::ostream& Os) const
   { Os << "ObservationSv";}
 protected:

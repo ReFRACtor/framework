@@ -248,7 +248,6 @@ public:
     range_check(Spec_index, 0, number_spectrometer());
     return alt[Spec_index];
   }
-  boost::shared_ptr<AtmosphereStandard> clone() const;
 
   //-----------------------------------------------------------------------
   /// Indicate we have rayleigh only atmosphere, i.e., we don't have any

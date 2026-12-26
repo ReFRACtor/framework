@@ -34,7 +34,6 @@ public:
   virtual ~AerosolProperty();
   virtual void add_observer(Observer<AerosolProperty>& Obs); 
   virtual void remove_observer(Observer<AerosolProperty>& Obs);
-  virtual boost::shared_ptr<AerosolProperty> clone() const = 0;
   virtual ArrayAd<double, 1> extinction_coefficient_each_layer(double wn) 
     const = 0;
   virtual ArrayAd<double, 1> scattering_coefficient_each_layer(double wn) 

@@ -29,7 +29,6 @@ public:
 
   virtual ~AerosolExtinctionLinear() = default;
     
-  virtual boost::shared_ptr<AerosolExtinction> clone() const;
 protected:
   AerosolExtinctionLinear() {}
 private:

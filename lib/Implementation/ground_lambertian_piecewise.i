@@ -19,7 +19,6 @@ public:
 
   virtual const AutoDerivative<double> value_at_point(const DoubleWithUnit wave_point) const;
 
-  virtual boost::shared_ptr<Ground> clone() const;
   %python_attribute(sub_state_identifier, std::string);
   virtual std::string state_vector_name_i(int i) const;
   virtual void print(std::ostream& Os) const;

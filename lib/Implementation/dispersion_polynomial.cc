@@ -51,8 +51,8 @@ REGISTER_LUA_END()
 
 //-----------------------------------------------------------------------
 /// Constructor.
-/// Units passed seperately. Mainly used internally for cloning. Use
-/// otherwise is considered deprecated.
+/// Units passed separately. Deprecated, use the constructor that takes
+/// an ArrayWithUnit.
 //-----------------------------------------------------------------------
 
 DispersionPolynomial::DispersionPolynomial(const blitz::Array<double, 1>& Coeff, 
@@ -137,12 +137,6 @@ DispersionPolynomial::pixel_grid() const
   index_array_ad.jacobian() = 0;
   SpectralDomain sample_grid = SpectralDomain(spectral_poly(index_array_ad), spectral_index, coeff_unit);
   return sample_grid;
-}
-
-boost::shared_ptr<SampleGrid> DispersionPolynomial::clone() const
-{
-  return boost::shared_ptr<SampleGrid>
-    (new DispersionPolynomial(mapping->mapped_state(coeff).value(), coeff_unit, variable_values_, band_name_));
 }
 
 void DispersionPolynomial::print(std::ostream& Os) const 

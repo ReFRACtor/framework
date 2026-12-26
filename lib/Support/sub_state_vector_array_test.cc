@@ -18,8 +18,6 @@ public:
   virtual AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const
   { return AutoDerivativeWithUnit<double>(Press.value, units::K); }
-  virtual boost::shared_ptr<Temperature> clone() const
-  { return boost::make_shared<TestTemperature>(coeff.value()); }
 };
 
 // Smallest concrete ObservationSv: two channels of three and two points.
@@ -30,8 +28,6 @@ public:
                     boost::make_shared<StateMappingLinear>())
   { init(Coeff, M); }
   virtual ~TestObservationSv() {}
-  virtual boost::shared_ptr<ObservationSv> clone() const
-  { return boost::make_shared<TestObservationSv>(coeff.value()); }
   virtual int num_channels() const { return 2; }
   virtual SpectralDomain spectral_domain(int i) const
   {

@@ -84,10 +84,6 @@ public:
       return map_name;
   }
 
-  virtual boost::shared_ptr<StateMapping> clone() const
-  {
-    return boost::shared_ptr<StateMapping>(new StateMappingComposite(mappings));
-  }
 private:
 
   StateMappingComposite() { ; }

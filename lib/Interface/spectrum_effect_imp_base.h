@@ -17,7 +17,6 @@ class SpectrumEffectImpBase:
     virtual public SubStateVectorArray<SpectrumEffect> {
 public:
   virtual ~SpectrumEffectImpBase() {}
-  virtual boost::shared_ptr<SpectrumEffect> clone() const = 0;
 
   virtual void print(std::ostream& Os, bool UNUSED(Short_form) = false) const
   { Os << "SpectrumEffectImpBase"; }

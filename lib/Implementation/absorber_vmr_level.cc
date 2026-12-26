@@ -78,15 +78,6 @@ AbsorberVmrLevel::AbsorberVmrLevel
   }
 }
 
-boost::shared_ptr<AbsorberVmr> AbsorberVmrLevel::clone() const
-{
-  return boost::shared_ptr<AbsorberVmr>
-    (new AbsorberVmrLevel(mapped_pressure->clone(),
-			  mapping->mapped_state(coeff.value()).value(),
-			  gas_name(), mapping->clone(),
-			  coeff_pressure->clone()));
-}
-
 blitz::Array<double, 1> AbsorberVmrLevel::pressure_profile() const
 {
   return mapped_pressure->pressure_grid(Pressure::NATIVE_ORDER).value.value();

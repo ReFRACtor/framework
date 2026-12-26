@@ -16,7 +16,6 @@ public:
 		   const boost::shared_ptr<Pressure>& Press,
 		   double Scale,                         
 		   const std::string& Gas_name);
-  virtual boost::shared_ptr<AbsorberVmr> clone() const;
   %python_attribute(scale_factor, double)
   %python_attribute(scale_uncertainty, double)
 };

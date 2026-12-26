@@ -34,7 +34,6 @@ public:
   virtual ~SampleGrid();
   virtual void add_observer(Observer<SampleGrid>& Obs);
   virtual void remove_observer(Observer<SampleGrid>& Obs);
-  virtual boost::shared_ptr<SampleGrid> clone() const = 0;
   // In Python you need to override the renamed function _v_sample_grid
   %python_attribute_abstract(sample_grid, SpectralDomain);
   %python_attribute(pixel_grid, SpectralDomain);

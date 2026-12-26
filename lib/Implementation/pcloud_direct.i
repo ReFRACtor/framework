@@ -22,7 +22,6 @@ public:
   virtual ~PcloudDirect() {}
   virtual AutoDerivativeWithUnit<double>
     pressure_cloud(int sensor_index) const;
-  virtual boost::shared_ptr<Pcloud> clone() const;
 
   std::string state_vector_name_i(int i) const;
   %pickle_serialization();

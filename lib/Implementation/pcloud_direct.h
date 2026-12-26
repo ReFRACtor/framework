@@ -19,7 +19,6 @@ public:
 
   virtual AutoDerivativeWithUnit<double>
   pressure_cloud(int sensor_index) const;
-  virtual boost::shared_ptr<Pcloud> clone() const;
 
   virtual std::string sub_state_identifier() const
   { return "pcloud"; }

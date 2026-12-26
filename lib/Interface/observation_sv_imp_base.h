@@ -16,7 +16,6 @@ namespace FullPhysics {
 class ObservationSvImpBase: virtual public SubStateVectorArray2<ObservationSv, Observation> {
 public:
   virtual ~ObservationSvImpBase() {}
-  virtual boost::shared_ptr<ObservationSv> clone() const = 0;
   virtual void update_sub_state_hook() 
   { // Nothing to do
   }

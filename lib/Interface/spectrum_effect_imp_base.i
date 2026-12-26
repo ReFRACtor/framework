@@ -36,7 +36,6 @@ class SpectrumEffectImpBase: public SubStateVectorArray<SpectrumEffect> {
 public:
   // From SpectrumEffectImpBase
   virtual ~SpectrumEffectImpBase();
-  virtual boost::shared_ptr<SpectrumEffect> clone() const = 0;
 
   // From SpectrumEffect
   virtual void apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const = 0;

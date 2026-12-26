@@ -13,11 +13,6 @@ void ApplyInstrumentUnits::serialize(Archive & ar,
 
 FP_IMPLEMENT(ApplyInstrumentUnits);
 
-boost::shared_ptr<InstrumentCorrection> ApplyInstrumentUnits::clone() const
-{
-    return boost::shared_ptr<InstrumentCorrection>(new ApplyInstrumentUnits(spectral_units, scaling));
-}
-
 void ApplyInstrumentUnits::apply_correction
 (const SpectralDomain& UNUSED(Pixel_grid),
  const std::vector<int>& UNUSED(Pixel_list),

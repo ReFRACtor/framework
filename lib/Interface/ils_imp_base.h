@@ -68,8 +68,6 @@ public:
   //-----------------------------------------------------------------------
   boost::shared_ptr<SampleGrid> sample_grid() const {return sample_grid_; }
 
-  virtual boost::shared_ptr<Ils> clone() const = 0;
-
 protected:
   IlsImpBase() {}
 private:
@@ -104,8 +102,6 @@ public:
    const ArrayAd<double, 1>& High_resolution_radiance,
    const std::vector<int>& UNUSED(Pixel_list)) const
   { return High_resolution_radiance; }
-  virtual boost::shared_ptr<Ils> clone() const
-  { return boost::make_shared<IdentityIls>(sample_grid(), high_res_extension().units); }
 private:
   IdentityIls() {}
   friend class boost::serialization::access;

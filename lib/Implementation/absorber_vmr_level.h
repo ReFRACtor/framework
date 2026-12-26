@@ -28,8 +28,6 @@ public:
 
   virtual std::string state_vector_name_i(int i) const;
 
-  virtual boost::shared_ptr<AbsorberVmr> clone() const;
-
   //-----------------------------------------------------------------------
   /// Pressure levels that the mapped vmr is on
   //-----------------------------------------------------------------------

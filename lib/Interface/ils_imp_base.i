@@ -41,7 +41,6 @@ public:
   virtual SpectralDomain pixel_grid() const;
   virtual DoubleWithUnit high_res_extension() const;
   boost::shared_ptr<SampleGrid> sample_grid() const;
-  virtual boost::shared_ptr<Ils> clone() const = 0;
   virtual std::string desc() const;
   virtual void state_vector_name(const StateVector& Sv, 
 				 blitz::Array<std::string, 1>& Sv_name) const;
@@ -62,7 +61,6 @@ public:
     (const blitz::Array<double, 1>& High_resolution_wave_number,
      const ArrayAd<double, 1>& High_resolution_radiance,
      const std::vector<int>& Pixel_list) const;
-  virtual boost::shared_ptr<Ils> clone() const;
   %pickle_serialization();
 };  
   

@@ -39,7 +39,6 @@ public:
   // From AbsorberVmrImpBase
   virtual ~AbsorberVmrImpBase();
   virtual std::string desc() const;
-  virtual boost::shared_ptr<AbsorberVmr> clone() const = 0;
   %python_attribute(gas_name, std::string)
   virtual AutoDerivative<double> 
   volume_mixing_ratio(const AutoDerivative<double>& P) const;

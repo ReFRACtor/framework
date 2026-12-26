@@ -53,24 +53,6 @@ IlsInstrument::IlsInstrument(const std::vector<boost::shared_ptr<Ils> >& Ils_lis
   }
 }
 
-boost::shared_ptr<Instrument> IlsInstrument::clone() const
-{
-  std::vector<boost::shared_ptr<Ils> > ils_vec;
-  BOOST_FOREACH(boost::shared_ptr<Ils> i, ils_)
-    ils_vec.push_back(i->clone());
-  std::vector<std::vector<boost::shared_ptr<InstrumentCorrection> > > 
-    inst_corr_vec;
-  BOOST_FOREACH(const std::vector<boost::shared_ptr<InstrumentCorrection> >& i, 
-                inst_corr) {
-    std::vector<boost::shared_ptr<InstrumentCorrection> > t;
-    BOOST_FOREACH(const boost::shared_ptr<InstrumentCorrection>& j, i)
-      t.push_back(j->clone());
-    inst_corr_vec.push_back(t);
-  }
-  
-  return boost::shared_ptr<Instrument>(new IlsInstrument(ils_vec, inst_corr_vec));
-}
-
 Spectrum IlsInstrument::apply_instrument_model(
     const Spectrum& High_resolution_spectrum,
     const std::vector<int>& Pixel_list,

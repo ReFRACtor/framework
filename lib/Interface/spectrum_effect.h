@@ -33,18 +33,6 @@ public:
 	    const ForwardModelSpectralGrid& Forward_model_grid) const = 0;
 
 //-----------------------------------------------------------------------
-/// Clone a SpectrumEffect object. Note that the cloned version
-/// will *not* be attached to and StateVector or
-/// Observer<SpectrumEffect>, although you can of course attach
-/// them after receiving the cloned object. 
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" SpectrumEffect object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<SpectrumEffect> clone() const = 0;
-
-//-----------------------------------------------------------------------
 /// Name of spectrum effect, for use when outputting effects of effect
 //-----------------------------------------------------------------------
 

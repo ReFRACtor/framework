@@ -54,13 +54,6 @@ AerosolPropertyHdf::AerosolPropertyHdf
 					   pf_vec.begin()));
 }
 
-boost::shared_ptr<AerosolProperty> AerosolPropertyHdf::clone() const
-{
-  HdfFile f(hdf_file);
-  return boost::shared_ptr<AerosolProperty>
-    (new AerosolPropertyHdf(f, hdf_group, press->clone()));
-}
-
 ArrayAd<double, 1> AerosolPropertyHdf::extinction_coefficient_each_layer
 (double wn) const
 {

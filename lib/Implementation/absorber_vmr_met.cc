@@ -65,13 +65,6 @@ blitz::Array<double, 1> AbsorberVmrMet::pressure_profile() const
   return met->pressure_levels();
 }
 
-boost::shared_ptr<AbsorberVmr> AbsorberVmrMet::clone() const
-{
-  return boost::shared_ptr<AbsorberVmr>
-    (new AbsorberVmrMet(met, mapped_pressure->clone(), coeff(0).value(),
-			  gas_name()));
-}
-
 void AbsorberVmrMet::print(std::ostream& Os) const
 { 
   OstreamPad opad(Os, "    ");

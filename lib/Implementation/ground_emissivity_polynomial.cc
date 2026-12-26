@@ -112,12 +112,6 @@ const blitz::Array<double, 2> GroundEmissivityPolynomial::emiss_covariance(const
     return cov;
 }
 
-boost::shared_ptr<Ground> GroundEmissivityPolynomial::clone() const
-{
-    ArrayAd<double, 1> mapped_coeffs = mapping->mapped_state(coeff);
-    return boost::shared_ptr<Ground>(new GroundEmissivityPolynomial(mapped_coeffs.value(), reference_points, desc_band_names, mapping));
-}
-
 std::string GroundEmissivityPolynomial::state_vector_name_i(int i) const
 {
     int b_idx = int(i / number_params());

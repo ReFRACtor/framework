@@ -31,17 +31,6 @@ public:
 
   virtual AutoDerivative<double> cloud_fraction() const = 0;
 
-//-----------------------------------------------------------------------
-/// Clone a CloudFraction object. Note that the cloned version
-/// will *not* be attached to and StateVector or
-/// Observer<CloudFraction>, although you can of course attach
-/// them after receiving the cloned object. 
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" CloudFraction object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<CloudFraction> clone() const = 0;
   
 //-----------------------------------------------------------------------
 /// We have some fairly nested object hierarchies. It can be useful to
@@ -73,10 +62,6 @@ public:
   CloudFractionFromState(double Cfrac,
 		const boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>())
   {init(Cfrac, Mapping);}
-  // TODO Fill this in
-  virtual boost::shared_ptr<CloudFraction> clone() const
-  { return boost::make_shared<CloudFractionFromState>(coefficient().value()(0),
-						      mapping); }
   virtual ~CloudFractionFromState() {}
   virtual std::string sub_state_identifier() const 
   { return "cloud_fraction"; }

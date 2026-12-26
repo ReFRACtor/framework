@@ -28,7 +28,7 @@ LIB = ROOT / "lib"
 
 # Names a director .i lists that are not member functions to check
 IGNORE = {
-    "print_to_string", "print_parent", "desc", "operator", "clone",
+    "print_to_string", "print_parent", "desc", "operator",
 }
 
 

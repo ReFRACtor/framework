@@ -27,7 +27,6 @@ public:
     int Spec_index) const;
   virtual void notify_update(const Ils& D);
   virtual void notify_update(const InstrumentCorrection& C);
-  virtual boost::shared_ptr<Instrument> clone() const;
   boost::shared_ptr<Ils> ils(int Spec_index) const;
   const std::vector<boost::shared_ptr<InstrumentCorrection> >&
   instrument_correction(int Spec_index) const;

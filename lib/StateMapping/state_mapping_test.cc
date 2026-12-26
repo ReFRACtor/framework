@@ -9,8 +9,6 @@ namespace {
 // StateMapping with only its defaults, to reach them.
 class DefaultStateMapping : public StateMapping {
 public:
-  virtual boost::shared_ptr<StateMapping> clone() const
-  { return boost::make_shared<DefaultStateMapping>(); }
 };
 }
 

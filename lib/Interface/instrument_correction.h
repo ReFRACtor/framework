@@ -44,17 +44,6 @@ public:
    const std::vector<int>& Pixel_list,
    SpectralRange& Radiance) const = 0;
 
-//-----------------------------------------------------------------------
-/// Clone an InstrumentCorrection object. Note that the cloned version
-/// will *not* be attached to and StateVector or
-/// Observer<InstrumentCorrection>, although you can of course attach
-/// them after receiving the cloned object. 
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" InstrumentCorrection object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<InstrumentCorrection> clone() const = 0;
   virtual void print(std::ostream& Os) const
   { Os << "InstrumentCorrection";}
 private:

@@ -27,11 +27,6 @@ AutoDerivative<double> ScaleCloudDirect::scale_cloud(int sensor_index) const
   return mapped_state()(sensor_index);
 }
 
-boost::shared_ptr<ScaleCloud> ScaleCloudDirect::clone() const
-{
-  return boost::shared_ptr<ScaleCloudDirect>(new ScaleCloudDirect(coefficient().value(), state_mapping()));
-}
-
 std::string ScaleCloudDirect::state_vector_name_i(int i) const
 {
   std::stringstream sv_name;

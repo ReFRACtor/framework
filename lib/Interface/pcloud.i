@@ -22,7 +22,6 @@ public:
   virtual void add_observer(Observer<Pcloud>& Obs);
   virtual void remove_observer(Observer<Pcloud>& Obs);
   virtual AutoDerivativeWithUnit<double> pressure_cloud(int sensor_index) const = 0;
-  virtual boost::shared_ptr<Pcloud> clone() const = 0;
   virtual std::string desc() const;
   std::string print_to_string() const;
   std::string print_parent() const;

@@ -21,8 +21,6 @@ public:
 
   virtual ~SolarReferenceSpectrum() = default;
 
-  virtual boost::shared_ptr<SpectrumEffect> clone() const;
-
   virtual const boost::shared_ptr<SolarDopplerShift>& doppler_shift() const;
 
   virtual void print(std::ostream& Os, bool Short_form = false) const;

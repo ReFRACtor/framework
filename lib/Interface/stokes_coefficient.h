@@ -31,16 +31,6 @@ public:
 
   virtual ArrayAd<double, 2> stokes_coefficient() const = 0;
 
-//-----------------------------------------------------------------------
-/// Clone a StokesCoefficient object. Note that the cloned version will *not*
-/// be attached to a StateVector or Observer<StokesCoefficient>, although you
-/// can of course attach them after receiving the cloned object.
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" StokesCoefficient object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<StokesCoefficient> clone() const = 0;
   virtual void print(std::ostream& Os) const
   { Os << "StokesCoefficient";}
 private:

@@ -715,21 +715,6 @@ AbsorberAbsco::optical_depth_each_layer_nder(double wn, int spec_index) const
   return tau_gas_nder(wn,spec_index);
 }
 
-// See base class for description
-boost::shared_ptr<Absorber> AbsorberAbsco::clone() const
-{
-  std::vector<boost::shared_ptr<Altitude> > alt_clone;
-  BOOST_FOREACH(const boost::shared_ptr<Altitude>& a, alt)
-    alt_clone.push_back(a->clone());
-  std::vector<boost::shared_ptr<AbsorberVmr> > vmr_clone;
-  BOOST_FOREACH(const boost::shared_ptr<AbsorberVmr>& a, vmr)
-    vmr_clone.push_back(a->clone());
-  boost::shared_ptr<Absorber> res
-    (new AbsorberAbsco(vmr_clone, press->clone(), temp->clone(), alt_clone,
-		       gas_absorption, c, nsub));
-  return res;
-}
-
 //-----------------------------------------------------------------------
 /// Returns specific humidity by layer
 //-----------------------------------------------------------------------

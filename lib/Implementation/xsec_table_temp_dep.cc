@@ -20,11 +20,6 @@ XSecTableTempDep::XSecTableTempDep(const ArrayWithUnit<double, 1>& Spectral_grid
 {
 }
 
-XSecTableTempDep::XSecTableTempDep(const ArrayWithUnit<double, 1>& Spectral_grid, const std::vector<boost::shared_ptr<LinearInterpolate<double, double> > > Data_interp, const Unit& Data_units, double Conversion_factor)
-: XSecTableImpBase(Spectral_grid, Data_interp, Data_units, Conversion_factor)
-{
-}
-
 ArrayAdWithUnit<double, 1> XSecTableTempDep::optical_depth_each_layer_unweighted(DoubleWithUnit spectral_point, ArrayAdWithUnit<double, 1> gas_density_levels, ArrayAdWithUnit<double, 1> temperature_levels) const
 {
     if (temperature_levels.units != units::K) {
@@ -63,7 +58,3 @@ ArrayAdWithUnit<double, 1> XSecTableTempDep::optical_depth_each_layer_unweighted
     return ArrayAdWithUnit<double, 1>(gas_od, gas_density_levels.units * xsec_value.units);
 }
 
-boost::shared_ptr<XSecTable> XSecTableTempDep::clone() const
-{
-    return boost::shared_ptr<XSecTable>(new XSecTableTempDep(spectral_grid_values, data_interp, xsec_units, conversion_factor));
-}

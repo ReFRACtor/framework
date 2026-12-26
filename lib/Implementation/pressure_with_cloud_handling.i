@@ -18,7 +18,6 @@ public:
   %python_attribute_derived(type_preference, TypePreference)
   virtual ArrayAdWithUnit<double, 1>
   pressure_grid(PressureGridType Gtype = INCREASING_PRESSURE) const;
-  virtual boost::shared_ptr<Pressure> clone() const;
   %python_attribute_with_set(cloud_pressure_level, double);
   %pickle_serialization();
 };

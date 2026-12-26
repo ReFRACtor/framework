@@ -31,12 +31,6 @@ public:
 
     virtual ArrayAdWithUnit<double, 1> optical_depth_each_layer_unweighted(DoubleWithUnit spectral_point, ArrayAdWithUnit<double, 1> gas_density_levels, ArrayAdWithUnit<double, 1> temperature_levels) const = 0;
 
-    //-----------------------------------------------------------------------
-    /// Clone the object into a new copy
-    //-----------------------------------------------------------------------
-
-    virtual boost::shared_ptr<XSecTable> clone() const = 0;
-
     virtual void print(std::ostream& Os) const
     {
         Os << "XSecTable";

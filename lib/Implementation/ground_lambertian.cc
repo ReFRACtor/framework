@@ -176,15 +176,6 @@ const blitz::Array<double, 2> GroundLambertian::albedo_covariance
   return cov;
 }
 
-boost::shared_ptr<Ground> GroundLambertian::clone() const
-{
-  ArrayAd<double, 1> mapped_coeffs = mapping->mapped_state(coeff);
-  return boost::shared_ptr<Ground>(new
-	GroundLambertian(mapped_coeffs.value(), reference_points,
-			 polynomial_unit_,
-			 desc_band_names, mapping));
-}
-
 std::string GroundLambertian::state_vector_name_i(int i) const
 {
   int b_idx = int(i / number_params());

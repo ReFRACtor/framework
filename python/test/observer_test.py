@@ -76,9 +76,6 @@ class Substate(rf.GenericStateImpBase):
         self.log = log
         self.init(np.array(x), rf.StateMappingLinear())
 
-    def clone(self):
-        return Substate(self.log, self.coefficient.value)
-
     def update_sub_state_hook(self):
         if self.log:
             self.log("hook", self.coefficient.value.copy())
@@ -264,9 +261,6 @@ class PySampleGrid(rf.SampleGridImpBase):
     def state_vector_name_i(self, i):
         return "pysamplegrid 0"
 
-    def clone(self):
-        return PySampleGrid()
-
 
 class PyIls(rf.IlsImpBase):
     """Registers with its sample grid in the C++ constructor"""
@@ -287,9 +281,6 @@ class PyIls(rf.IlsImpBase):
 
     def pixel_grid(self):
         return SD
-
-    def clone(self):
-        return PyIls(self.sample_grid(), self.log)
 
 
 # Origin: plan FT3(f), constructor registration, DR9/DR24 chain. The IlsImpBase
@@ -371,9 +362,6 @@ class HoldsCxx(rf.GenericStateImpBase):
         super().__init__()
         self.extra = extra
         self.init(np.array([1.0, 2.0]), rf.StateMappingLinear())
-
-    def clone(self):
-        return HoldsCxx(self.extra)
 
     def state_vector_name_i(self, i):
         return f"holds {i}"
@@ -475,9 +463,6 @@ def test_stokes_vector_notification_registration():
 class PyRt(rf.RadiativeTransferImpBase):
     def __init__(self):
         super().__init__()
-
-    def clone(self):
-        return PyRt()
 
     def _v_number_stokes(self):
         return 1

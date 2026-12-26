@@ -38,7 +38,6 @@ class RadiativeTransferImpBase: public SubStateVectorArray<RadiativeTransferRetr
 public:
   // From RadiativeTransferImpBase
   virtual ~RadiativeTransferImpBase();
-  virtual boost::shared_ptr<RadiativeTransferRetrievable> clone() const = 0;
 
   // From RadiativeTransfer
   %python_attribute_abstract(number_stokes, int);

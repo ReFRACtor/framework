@@ -27,16 +27,6 @@ public:
 
   virtual AutoDerivativeWithUnit<double> pressure_cloud(int sensor_index) const = 0;
 
-  //-----------------------------------------------------------------------
-  /// Clone a Pcloud object. Note that the cloned version will *not*
-  /// be attached to a StateVector or Observer<Pcloud>, although you
-  /// can of course attach them after receiving the cloned object.
-  ///
-  /// Because this isn't attached to the StateVector, one use of the
-  /// clone operator is to create a "frozen" Pcloud object.
-  //-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<Pcloud> clone() const = 0;
   virtual void print(std::ostream& Os) const
   { Os << "Pcloud";}
 private:

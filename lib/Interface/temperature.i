@@ -32,7 +32,6 @@ public:
   temperature(const AutoDerivativeWithUnit<double>& Press) const = 0;
   virtual ArrayAdWithUnit<double, 1> temperature_grid(const Pressure& P,
       Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
-  virtual boost::shared_ptr<Temperature> clone() const = 0;
   std::string print_to_string() const;
   std::string print_parent() const;
   %pickle_serialization();

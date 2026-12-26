@@ -37,15 +37,6 @@ TemperatureMet::TemperatureMet
 {
 }
 
-// See base class for description of this function
-boost::shared_ptr<Temperature> 
-TemperatureMet::clone() const
-{
-  boost::shared_ptr<Temperature> res
-    (new TemperatureMet(met, press->clone(), coefficient()(0).value()));
-  return res;
-}
-
 void TemperatureMet::print(std::ostream& Os) const 
 {
   OstreamPad opad(Os, "    ");

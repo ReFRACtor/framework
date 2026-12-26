@@ -35,8 +35,6 @@ public:
   virtual void remove_observer(Observer<Aerosol>& Obs)
   { remove_observer_do(Obs, *this);}
 
-  virtual boost::shared_ptr<Aerosol> clone() const = 0;
-
 //-----------------------------------------------------------------------
 /// Returns the portion of the phase function moments that come from 
 /// a specific aerosol partiicle.

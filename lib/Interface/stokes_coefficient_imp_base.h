@@ -29,7 +29,6 @@ public:
   virtual ~StokesCoefficientImpBase() {}
   virtual ArrayAd<double, 2> stokes_coefficient() const
   { fill_cache(); return stokes_coeff; }
-  virtual boost::shared_ptr<StokesCoefficient> clone() const = 0;
   virtual void update_sub_state_hook() 
   { cache_stale = true; }
 

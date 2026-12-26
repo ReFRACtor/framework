@@ -45,7 +45,6 @@ class PressureImpBase: virtual public SubStateVectorArray<Pressure> {
 public:
   virtual ~PressureImpBase() {}
   virtual ArrayAdWithUnit<double, 1> pressure_grid(Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
-  virtual boost::shared_ptr<Pressure> clone() const = 0;
   virtual void update_sub_state_hook() 
   { cache.invalidate_cache(); }
 

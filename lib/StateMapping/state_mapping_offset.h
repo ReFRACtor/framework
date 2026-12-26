@@ -44,11 +44,6 @@ public:
 
   virtual std::string name() const { return map_name; }
 
-  virtual boost::shared_ptr<StateMapping> clone() const
-  {
-    return boost::shared_ptr<StateMapping>(new StateMappingOffset(initial_offset_, offsetee_));
-  }
-
 private:
   std::string map_name;
   double initial_offset_;

@@ -45,16 +45,6 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "Altitude";}
 
-//-----------------------------------------------------------------------
-/// Clone an Altitude object. Note that the cloned version will *not*
-/// be attached to and StateVector or Observer<Altitude>, although you
-/// can of course attach them after receiving the cloned object.
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" Altitude object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<Altitude> clone() const = 0;
 private:
   friend class boost::serialization::access;
   template<class Archive>

@@ -37,7 +37,6 @@ public:
   virtual ArrayAd<double, 2> scattering_optical_depth_each_layer(double wn) const = 0;
 
   %python_attribute(number_particle, int)
-  boost::shared_ptr<Aerosol> clone() const = 0;
   %python_attribute(subobject_list, std::vector<boost::shared_ptr<GenericObject> >);
   %pickle_serialization();
 };

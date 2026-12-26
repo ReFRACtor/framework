@@ -45,7 +45,6 @@ public:
                               const std::string& Hdf_group = 
                               "Instrument/EmpiricalOrthogonalFunction",
                               double Scale_to_stddev = 1e19);
-  virtual boost::shared_ptr<InstrumentCorrection> clone() const;
   virtual void apply_correction
   (const SpectralDomain& Pixel_grid,
    const std::vector<int>& Pixel_list,

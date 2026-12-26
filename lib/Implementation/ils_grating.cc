@@ -249,12 +249,6 @@ ArrayAd<double, 1> IlsGrating::apply_ils
     return res;
 }
 
-boost::shared_ptr<Ils> IlsGrating::clone() const
-{
-    return boost::shared_ptr<Ils>(new IlsGrating(sample_grid()->clone(),
-                                  ils_func, high_res_extension()));
-}
-
 void IlsGrating::print(std::ostream& Os) const
 {
     Os << "IlsGrating:\n";

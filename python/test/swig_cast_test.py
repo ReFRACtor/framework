@@ -15,11 +15,6 @@ class PythonPressureSigma(rf.PressureImpBase):
         rf.PressureImpBase.__init__(self,coef)
         self.a = a
         self.b = b
-
-    def clone(self):
-        res = rf.PressureSigma(self.a, self.b,
-                               self.coefficient().value()[0])
-        return res
     
     def calc_pressure_grid(self):
         t = self.b * self.coefficient()[0] + self.a

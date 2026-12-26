@@ -29,8 +29,6 @@ public:
     : SpectrumEffectImpBase(C, boost::make_shared<StateMappingLinear>()) {}
   virtual ~TestEffect() {}
   virtual void apply_effect(Spectrum&, const ForwardModelSpectralGrid&) const {}
-  virtual boost::shared_ptr<SpectrumEffect> clone() const
-  { return boost::make_shared<TestEffect>(coeff(0).value()); }
   virtual std::string name() const { return "test_effect"; }
   virtual std::string sub_state_identifier() const { return "test_effect"; }
 };
@@ -40,8 +38,6 @@ class TestGrid : public SampleGridImpBase {
 public:
   TestGrid(const Array<double, 1>& C) : SampleGridImpBase(C) {}
   virtual ~TestGrid() {}
-  virtual boost::shared_ptr<SampleGrid> clone() const
-  { return boost::make_shared<TestGrid>(coeff.value()); }
   virtual SpectralDomain sample_grid() const
   { return SpectralDomain(coeff.value(), units::micron); }
   virtual std::string sub_state_identifier() const { return "test_grid"; }

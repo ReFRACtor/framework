@@ -55,7 +55,6 @@ public:
   virtual AutoDerivativeWithUnit<double> 
   gravity(const AutoDerivativeWithUnit<double>& P) 
     const = 0;
-  virtual boost::shared_ptr<Altitude> clone() const = 0;
   %pickle_serialization();
 };
 }

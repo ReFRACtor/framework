@@ -17,7 +17,6 @@ public:
   RelativeHumidity(const boost::shared_ptr<Absorber>& Abs, 
 		   const boost::shared_ptr<Temperature>& Temp,
 		   const boost::shared_ptr<Pressure>& Press);
-  virtual boost::shared_ptr<RelativeHumidity> clone() const;
   %python_attribute(relative_humidity_grid, ArrayAd<double, 1>);
   %python_attribute(relative_humidity_layer, ArrayAd<double, 1>);
   %python_attribute(specific_humidity_grid, ArrayAd<double, 1>);

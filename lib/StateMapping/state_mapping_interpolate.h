@@ -85,11 +85,6 @@ public:
         return Interp<AutoDerivative<double>, AutoDerivative<double> >::name() + " interpolate";
     }
 
-    virtual boost::shared_ptr<StateMapping> clone() const
-    {
-        return boost::shared_ptr<StateMapping>(new StateMappingInterpolate(press_to, press_from));
-    }
-
 private:
 
     // For use in serialization

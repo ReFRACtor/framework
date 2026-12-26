@@ -17,8 +17,6 @@ public:
   virtual ~TemperatureMet() {}
   virtual void print(std::ostream& Os) const;
 
-  virtual boost::shared_ptr<Temperature> clone() const;
-
 //-----------------------------------------------------------------------
 /// Temperature from MET, used to write to output file
 //-----------------------------------------------------------------------

@@ -1,3 +1,4 @@
+import copy
 import numpy as np
 
 from test_support import *
@@ -59,5 +60,5 @@ def test_scaled_option_selects_the_scaled_kernels():
     scaled = creator.create()
     assert scaled.scaled is True
     assert scaled.spurr_brdf_type == rf.ROSSLI_SCALED
-    # the clone keeps the choice
-    assert scaled.clone().spurr_brdf_type == rf.ROSSLI_SCALED
+    # a copy keeps the choice
+    assert copy.deepcopy(scaled).spurr_brdf_type == rf.ROSSLI_SCALED

@@ -236,7 +236,6 @@ public:
   { return alt;}
   const boost::shared_ptr<Altitude>& altitude_ptr(int Spec_index) const
   { range_check(Spec_index, 0, number_spectrometer()); return alt[Spec_index];}
-  boost::shared_ptr<AtmosphereLegacy> clone() const;
 
 //-----------------------------------------------------------------------
 /// Indicate we have rayleigh only atmosphere, i.e., we don't have any

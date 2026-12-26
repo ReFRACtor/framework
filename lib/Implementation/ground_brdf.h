@@ -69,8 +69,6 @@ public:
   virtual DoubleWithUnit reference_point(int spec_index) const
   { range_check(spec_index, 0, reference_points.rows()); return reference_points(spec_index); }
 
-  virtual boost::shared_ptr<Ground> clone() const = 0;
-
   virtual std::string sub_state_identifier() const { return "ground/brdf"; }  
 
   virtual std::string state_vector_name_i(int i) const;
@@ -123,9 +121,6 @@ public:
 
   virtual const std::string breon_type() const { return "Vegetative"; }
 
-  virtual boost::shared_ptr<Ground> clone() const {
-    return boost::shared_ptr<Ground>(new GroundBrdfVeg(brdf_parameters_flat().value(), reference_points, desc_band_names, mapping));
-  }
 private:
   GroundBrdfVeg(const blitz::Array<double, 1>& Spec_coeffs,
                 const ArrayWithUnit<double, 1>& Ref_points,
@@ -155,9 +150,6 @@ public:
 
   virtual const std::string breon_type() const { return "Soil"; }
 
-  virtual boost::shared_ptr<Ground> clone() const {
-    return boost::shared_ptr<Ground>(new GroundBrdfSoil(brdf_parameters_flat().value(), reference_points, desc_band_names, mapping));
-  }
 private:
   GroundBrdfSoil(const blitz::Array<double, 1>& Spec_coeffs,
                  const ArrayWithUnit<double, 1>& Ref_points,

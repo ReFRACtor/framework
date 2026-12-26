@@ -32,12 +32,3 @@ AerosolShapeGaussian::AerosolShapeGaussian(const boost::shared_ptr<Pressure>& Pr
              const bool Linear_AOD)
   : AerosolExtinctionLevel(Press, Coeffs, Aerosol_name, boost::make_shared<StateMappingGaussian>(Press, Linear_AOD)) {}
 
-// See base class for description
-boost::shared_ptr<AerosolExtinction> AerosolShapeGaussian::clone() const
-{
-    boost::shared_ptr<StateMappingGaussian> gaussian_map = boost::static_pointer_cast<StateMappingGaussian>(mapping);
-    return boost::shared_ptr<AerosolExtinction>
-    (new AerosolShapeGaussian(press->clone(), coeff.value(),
-                              aerosol_name(), gaussian_map->is_linear_total()));
-}
-

@@ -42,7 +42,6 @@ public:
   (const SpectralDomain& Pixel_grid,
    const std::vector<int>& Pixel_list,
    SpectralRange& Radiance) const = 0;
-  virtual boost::shared_ptr<InstrumentCorrection> clone() const = 0;
   %pickle_serialization();
 };
 

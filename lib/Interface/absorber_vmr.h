@@ -24,16 +24,6 @@ public:
   virtual void remove_observer(Observer<AbsorberVmr>& Obs) 
   { remove_observer_do(Obs, *this);}
   
-//-----------------------------------------------------------------------
-/// Clone a AbsorberVmr object. Note that the cloned version will *not*
-/// be attached to a StateVector or Observer<AbsorberVmr>, although you
-/// can of course attach them after receiving the cloned object.
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" AbsorberVmr object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<AbsorberVmr> clone() const = 0;
 
 //-----------------------------------------------------------------------
 /// This indicates the name of this particular Absorber. The naming

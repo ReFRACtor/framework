@@ -22,7 +22,6 @@ public:
   virtual ArrayAd<double, 1> aerosol_extinction
   (Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
   virtual AutoDerivative<double> extinction_for_layer(int i) const;
-  virtual boost::shared_ptr<AerosolExtinction> clone() const = 0;
   virtual void update_sub_state_hook() 
   { cache_stale = true; }
 

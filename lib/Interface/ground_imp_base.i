@@ -18,7 +18,6 @@ namespace FullPhysics {
 
 class GroundImpBase: public SubStateVectorArray<Ground> {
 public:
-  virtual boost::shared_ptr<Ground> clone() const = 0;
   %sub_state_virtual_func(Ground);
   %pickle_serialization();
 protected:

@@ -65,7 +65,6 @@ public:
   }
 
   virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<Pressure> clone() const;
 
 protected:
   virtual void calc_pressure_grid() const;

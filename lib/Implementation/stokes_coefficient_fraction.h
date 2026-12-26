@@ -16,7 +16,6 @@ public:
                             const blitz::Array<double, 1>& Coeffs);
   virtual ~StokesCoefficientFraction() {}
   virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<StokesCoefficient> clone() const;
   virtual std::string sub_state_identifier() const { return "parallel_polarization_fraction"; } 
   virtual std::string state_vector_name_i(int i) const
   { return "Parallel Polarization Band " + 

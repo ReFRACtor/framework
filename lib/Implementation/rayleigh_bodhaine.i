@@ -22,8 +22,6 @@ public:
 
     virtual DoubleWithUnit cross_section(const DoubleWithUnit& W) const;
 
-    virtual boost::shared_ptr<Rayleigh> clone() const;
-
     virtual void print(std::ostream& Os) const;
 
 private:

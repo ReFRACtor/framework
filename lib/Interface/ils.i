@@ -39,7 +39,6 @@ public:
   (const blitz::Array<double, 1>& High_resolution_wave_number,
    const ArrayAd<double, 1>& High_resolution_radiance,
    const std::vector<int>& Pixel_list) const = 0;
-  virtual boost::shared_ptr<Ils> clone() const = 0;
 
   // When implementing directors can not use %python_attribute here or else there will
   // be missing symbol problems in the director

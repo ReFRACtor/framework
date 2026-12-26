@@ -22,8 +22,6 @@ public:
 
   virtual ~SampleGridSpectralDomain() = default;
 
-  virtual boost::shared_ptr<SampleGrid> clone() const;
-
   virtual std::string sub_state_identifier() const
   { return "sample_grid/" + band_name_;}
 

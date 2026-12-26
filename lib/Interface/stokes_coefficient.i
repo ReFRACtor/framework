@@ -27,7 +27,6 @@ public:
   virtual void add_observer(Observer<StokesCoefficient>& Obs);
   virtual void remove_observer(Observer<StokesCoefficient>& Obs);
   %python_attribute_abstract(stokes_coefficient, ArrayAd<double, 2>)
-  virtual boost::shared_ptr<StokesCoefficient> clone() const = 0;
   std::string print_to_string() const;
   std::string print_parent() const;
   %pickle_serialization();

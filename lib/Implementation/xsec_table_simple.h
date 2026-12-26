@@ -17,10 +17,7 @@ public:
 
     virtual ArrayAdWithUnit<double, 1> optical_depth_each_layer_unweighted(DoubleWithUnit spectral_point, ArrayAdWithUnit<double, 1> gas_density_levels, ArrayAdWithUnit<double, 1> temperature_levels) const;
 
-    virtual boost::shared_ptr<XSecTable> clone() const;
-
 private:
-    XSecTableSimple(const ArrayWithUnit<double, 1>& Spectral_grid, const std::vector<boost::shared_ptr<LinearInterpolate<double, double> > > Data_interp, const Unit& Data_units, double Conversion_factor);
 
     XSecTableSimple() = default;
     friend class boost::serialization::access;

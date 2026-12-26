@@ -26,7 +26,6 @@ public:
 
   virtual AutoDerivativeWithUnit<double>
   surface_temperature(int sensor_index) const;
-  virtual boost::shared_ptr<SurfaceTemperature> clone() const;
 
   virtual std::string sub_state_identifier() const
   { return "surface_temperature"; }

@@ -18,7 +18,6 @@ public:
 
   virtual AutoDerivative<double>
   scale_cloud(int sensor_index) const;
-  virtual boost::shared_ptr<ScaleCloud> clone() const;
 
   virtual std::string sub_state_identifier() const
   { return "scale_cloud"; }

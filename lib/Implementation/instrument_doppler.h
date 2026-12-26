@@ -23,8 +23,6 @@ public:
 
   virtual void apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const;
 
-  virtual boost::shared_ptr<SpectrumEffect> clone() const;
-
   virtual std::string sub_state_identifier() const { return "instrument_doppler"; }
 
   virtual std::string state_vector_name_i(int i) const

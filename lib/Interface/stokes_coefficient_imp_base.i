@@ -35,7 +35,6 @@ class StokesCoefficientImpBase: public SubStateVectorArray<StokesCoefficient> {
 public:
   // From StokesCoefficientImpBase
   virtual ~StokesCoefficientImpBase();
-  virtual boost::shared_ptr<StokesCoefficient> clone() const = 0;
   %python_attribute_derived(stokes_coefficient, ArrayAd<double, 2>);
   %sub_state_virtual_func(StokesCoefficient);
   %pickle_serialization();

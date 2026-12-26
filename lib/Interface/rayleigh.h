@@ -22,12 +22,6 @@ public:
 
     virtual ArrayAd<double, 1> optical_depth_each_layer(double wn, int spec_index) const = 0;
 
-    //-----------------------------------------------------------------------
-    /// Clone a Ralyeigh object into a new copy
-    //-----------------------------------------------------------------------
-
-    virtual boost::shared_ptr<Rayleigh> clone() const = 0;
-
     virtual void print(std::ostream& Os) const
     {
         Os << "Rayleigh";

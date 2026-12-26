@@ -23,7 +23,6 @@ public:
 
   virtual double refractive_index(const int Spec_idx) const;
   
-  virtual boost::shared_ptr<Ground> clone() const;
 
   virtual std::string sub_state_identifier() const { return "ground/coxmunk"; }
 

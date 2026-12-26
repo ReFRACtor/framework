@@ -22,17 +22,6 @@ public:
   { remove_observer_do(Obs, *this);}
 
   //-----------------------------------------------------------------------
-  /// Clone a SampleGrid object. Note that the cloned version will *not*
-  /// be attached to and StateVector or Observer<SampleGrid>, although you
-  /// can of course attach them after receiving the cloned object.
-  ///
-  /// Because this isn't attached to the StateVector, one use of the
-  /// clone operator is to create a "frozen" SampleGrid object.
-  //-----------------------------------------------------------------------
-
-    virtual boost::shared_ptr<SampleGrid> clone() const = 0;
-
-  //-----------------------------------------------------------------------
   /// Returns as list of grid points for each instrument sample, and the
   /// gradient of the points wrt the state vector. This is for the
   /// full instrument samples, i.e., any windowing etc. happens in later

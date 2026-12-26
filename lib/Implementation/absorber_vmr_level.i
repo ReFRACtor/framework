@@ -19,7 +19,6 @@ public:
                      const std::string& Gas_name,
                      boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>(),
                      const boost::shared_ptr<Pressure>& Coeff_Press = NULL);
-    virtual boost::shared_ptr<AbsorberVmr> clone() const;
     %python_attribute(sub_state_identifier, std::string);
     virtual std::string state_vector_name_i(int i) const;
     %python_attribute(pressure_profile, blitz::Array<double, 1>);

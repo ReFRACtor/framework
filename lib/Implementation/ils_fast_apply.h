@@ -111,7 +111,6 @@ public:
     virtual DoubleWithUnit high_res_extension() const
     {return high_res_extension_;}
   
-    virtual boost::shared_ptr<Ils> clone() const;
   
 private:
     blitz::Array<double, 2> scaled_uh_isrf;

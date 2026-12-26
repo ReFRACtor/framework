@@ -95,17 +95,6 @@ public:
   virtual boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& gas_name) const = 0;
 
 //-----------------------------------------------------------------------
-/// Clone an Absorber object. Note that the cloned version will *not*
-/// be attached to and StateVector or Observer<Absorber>, although you
-/// can of course attach them after receiving the cloned object.
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" Absorber object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<Absorber> clone() const = 0;
-
-//-----------------------------------------------------------------------
 /// We have some fairly nested object hierarchies. It can be useful to
 /// be able to search this for things (e.g., which Pressure object is
 /// used by a ForwardModel?). This returns a list of subobjects

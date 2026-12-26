@@ -83,8 +83,6 @@ public:
     SubStateVectorObserver::notify_update(Sv);
   };
 
-  virtual boost::shared_ptr<SpectrumEffect> clone() const;
-
   virtual std::string sub_state_identifier() const 
   { return "raman_sioris_" + boost::lexical_cast<std::string>(sensor_index_ + 1); }
 

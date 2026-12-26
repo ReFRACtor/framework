@@ -16,7 +16,6 @@ namespace FullPhysics {
 class GroundImpBase: virtual public SubStateVectorArray<Ground> {
 public:
   virtual ~GroundImpBase() {}
-  virtual boost::shared_ptr<Ground> clone() const = 0;
   virtual void update_sub_state_hook() 
   { // Nothing to do
   }

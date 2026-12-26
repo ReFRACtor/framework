@@ -65,7 +65,6 @@ public:
   }
 
   virtual void print(std::ostream& Os) const { Os << "AltitudeHydrostatic"; }
-  virtual boost::shared_ptr<Altitude> clone() const;
 private:
   DoubleWithUnit latitude, surface_height;
   friend AltitudeHydrostaticCache;

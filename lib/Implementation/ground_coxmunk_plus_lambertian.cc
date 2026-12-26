@@ -55,10 +55,6 @@ ArrayAd<double, 1> GroundCoxmunkPlusLambertian::surface_parameter(const double w
     return spars;
 }
 
-boost::shared_ptr<Ground> GroundCoxmunkPlusLambertian::clone() const {
-    return boost::shared_ptr<GroundCoxmunkPlusLambertian>(new GroundCoxmunkPlusLambertian(coxmunk_, lambertian_));
-}
-
 void GroundCoxmunkPlusLambertian::print(std::ostream& Os) const
 {
     OstreamPad opad(Os, "    ");

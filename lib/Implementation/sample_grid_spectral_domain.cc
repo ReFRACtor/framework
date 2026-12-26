@@ -50,11 +50,6 @@ SampleGridSpectralDomain::sample_grid() const
     return spec_domain;
 }
 
-boost::shared_ptr<SampleGrid> SampleGridSpectralDomain::clone() const
-{
-    return boost::shared_ptr<SampleGrid>(new SampleGridSpectralDomain(spec_domain, band_name_));
-}
-
 void SampleGridSpectralDomain::print(std::ostream& Os) const
 {
     Os << "SampleGridSpectralDomain for band " << band_name_ << "\n"

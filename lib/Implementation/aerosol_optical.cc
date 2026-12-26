@@ -364,24 +364,6 @@ ArrayAd<double, 3> AerosolOptical::pf_mom(double wn,
 }
 
 //-----------------------------------------------------------------------
-/// Clone a Aerosol object. Note that the cloned version will *not*
-/// be attached to and StateVector or Observer<Pressure>, although you
-/// can of course attach them after receiving the cloned object.
-//-----------------------------------------------------------------------
-
-boost::shared_ptr<Aerosol> AerosolOptical::clone() const
-{
-  std::vector<boost::shared_ptr<AerosolExtinction> > aext_clone;
-  BOOST_FOREACH(const boost::shared_ptr<AerosolExtinction>& i, aext)
-    aext_clone.push_back(i->clone());
-  std::vector<boost::shared_ptr<AerosolProperty> > aprop_clone;
-  BOOST_FOREACH(const boost::shared_ptr<AerosolProperty>& i, aprop)
-    aprop_clone.push_back(i->clone());
-  boost::shared_ptr<Aerosol> res(new AerosolOptical(aext_clone, aprop_clone, press->clone(), rh->clone()));
-  return res;
-}
-
-//-----------------------------------------------------------------------
 /// This gives the total aerosol optical depth for a given particle
 ///
 /// You can optionally supply the pressure range to use, this will

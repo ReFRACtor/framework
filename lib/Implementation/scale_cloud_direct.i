@@ -21,7 +21,6 @@ public:
   virtual ~ScaleCloudDirect() {}
   virtual AutoDerivative<double>
     scale_cloud(int sensor_index) const;
-  virtual boost::shared_ptr<ScaleCloud> clone() const;
 
   std::string state_vector_name_i(int i) const;
   %pickle_serialization();

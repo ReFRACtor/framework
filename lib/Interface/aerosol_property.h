@@ -34,17 +34,6 @@ public:
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------
-/// Clone a AerosolProperty object. Note that the cloned version will *not*
-/// be attached to a StateVector or Observer<AerosolProperty>, although you
-/// can of course attach them after receiving the cloned object.
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" AerosolProperty object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<AerosolProperty> clone() const = 0;
-
-//-----------------------------------------------------------------------
 /// Return extinction coefficient for the given wave number, for each
 /// layer. 
 /// \param wn - Wavenumber

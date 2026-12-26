@@ -214,7 +214,7 @@ RamanSiorisEffect::RamanSiorisEffect
   // Convert angles to degrees since these should not change
   solar_zenith_ = solar_zenith.convert(units::deg).value;
   obs_zenith_ = observation_zenith.convert(units::deg).value;
-  relative_azimuth_ = relative_azimuth.convert(units::deg).value; // stored for use in cloning
+  relative_azimuth_ = relative_azimuth.convert(units::deg).value;
   scattering_angle_ = scattering_angle(observation_zenith, solar_zenith, relative_azimuth).convert(units::deg).value;
   
   // Precompute this once since it never changes
@@ -363,25 +363,6 @@ double RamanSiorisEffect::evaluate_albedo(double wn, int cindex) const
     throw e;
   }
   return atmosphere_->ground()->surface_parameter(wn, cindex)(0).value();
-}
-
-//-----------------------------------------------------------------------
-/// Create a new copy of this class using the same internal state 
-/// as it currently exists
-//-----------------------------------------------------------------------
-
-boost::shared_ptr<SpectrumEffect> RamanSiorisEffect::clone() const
-{
-  return boost::make_shared<RamanSiorisEffect>
-    (solar_and_odepth_spec_domain_, coefficient().value()(0),
-     sensor_index_,
-     DoubleWithUnit(solar_zenith_, units::deg),
-     DoubleWithUnit(obs_zenith_, units::deg),
-     DoubleWithUnit(relative_azimuth_, units::deg),
-     atmosphere_,
-     solar_model_,
-     mapping,
-     do_upwelling_);
 }
 
 //-----------------------------------------------------------------------

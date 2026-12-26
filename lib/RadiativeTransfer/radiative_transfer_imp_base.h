@@ -16,7 +16,6 @@ namespace FullPhysics {
 class RadiativeTransferImpBase: public SubStateVectorArray<RadiativeTransferRetrievable> {
 public:
   virtual ~RadiativeTransferImpBase() {}
-  virtual boost::shared_ptr<RadiativeTransferRetrievable> clone() const = 0;
  
 //-----------------------------------------------------------------------
 /// For the sake of being able to return a Spectrum class from Python

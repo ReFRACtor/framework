@@ -23,8 +23,6 @@ public:
   TestAext(const Array<double, 1>& C, const boost::shared_ptr<Pressure>& P)
     : AerosolExtinctionImpBase("Test", C, P) {}
   virtual ~TestAext() {}
-  virtual boost::shared_ptr<AerosolExtinction> clone() const
-  { return boost::make_shared<TestAext>(coeff.value(), press); }
   virtual std::string model_short_name() const { return "test"; }
   virtual std::string sub_state_identifier() const { return "test_aext"; }
   AutoDerivative<double> tot_aod() const
@@ -43,8 +41,6 @@ public:
   TestAprop() { }
   void do_init(const Array<double, 1>& C) { init(C); }
   virtual ~TestAprop() {}
-  virtual boost::shared_ptr<AerosolProperty> clone() const
-  { return boost::make_shared<TestAprop>(coeff.value()); }
   virtual ArrayAd<double, 1> extinction_coefficient_each_layer(double) const
   { return ArrayAd<double, 1>(); }
   virtual ArrayAd<double, 1> scattering_coefficient_each_layer(double) const

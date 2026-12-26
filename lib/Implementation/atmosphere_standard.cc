@@ -506,57 +506,6 @@ AutoDerivative<double> AtmosphereStandard::surface_blackbody(double wn, int spec
     return planck(wn, surf_temp_K, surf_temp_grad);
 }
 
-//-----------------------------------------------------------------------
-/// This clones a Atmosphere object. This is a deep copy, all of the
-/// objects that are part of this are cloned also (e.g., Pressure,
-/// Temperature).
-///
-/// This cloned copy will *not* be attached to any StateVector, nor
-/// will any Observer<Atmosphere> objects be attached (although the
-/// original object is unchanged). You can attach the clone to any
-/// objects you wish to.
-///
-/// This property is particularly useful to "freeze" the state. For
-/// example, if the StateVector was set the apriori state and the
-/// Atmosphere attached to the StateVector is cloned, then the cloned
-/// version will continue to be the "Apriori atmosphere", even if the
-/// StateVector is subsequently changed thus updating the original
-/// object.
-//-----------------------------------------------------------------------
-
-boost::shared_ptr<AtmosphereStandard> AtmosphereStandard::clone() const
-{
-    boost::shared_ptr<Pressure> pressure_clone = pressure->clone();
-    boost::shared_ptr<Temperature> temperature_clone =
-        temperature->clone();
-    boost::shared_ptr<Rayleigh> rayleigh_clone = rayleigh->clone();
-
-    boost::shared_ptr<Ground> ground_clone;
-
-    if(ground_ptr) {
-        ground_clone = ground_ptr->clone();
-    }
-
-    std::vector<boost::shared_ptr<Altitude> > alt_clone;
-    BOOST_FOREACH(const boost::shared_ptr<Altitude>& a, alt)
-    alt_clone.push_back(a->clone());
-    boost::shared_ptr<Absorber> absorber_clone =
-        absorber->clone();
-    boost::shared_ptr<RelativeHumidity> rh_clone =
-        rh->clone();
-    boost::shared_ptr<Aerosol> aerosol_clone;
-
-    if(aerosol) {
-        aerosol_clone = aerosol->clone();
-    }
-
-    boost::shared_ptr<AtmosphereStandard> res
-    (new AtmosphereStandard(absorber_clone, pressure_clone, temperature_clone, rayleigh_clone,
-                            aerosol_clone, rh_clone, ground_clone, alt_clone,
-                            constant));
-    return res;
-}
-
 void AtmosphereStandard::print(std::ostream& Os) const
 {
     Os << "AtmosphereStandard:\n";
@@ -602,7 +551,7 @@ void AtmosphereStandard::print(std::ostream& Os) const
 }
 
 //-----------------------------------------------------------------------
-/// For unit test purposes, it is useful to be able to clone or create
+/// For unit test purposes, it is useful to be able to copy or create
 /// a new atmosphere class then attach all its nested children to the
 /// state vector in the historic order and in the manner done by the
 /// Lua configuration
@@ -612,7 +561,7 @@ void AtmosphereStandard::attach_children_to_sv(StateVector& statev)
 {
     statev.add_observer(*this);
 
-    // Need to reattach the cloned atmosphere components to the SV one by one as done in the Lua config and in the same order
+    // Need to reattach the atmosphere components to the SV one by one as done in the Lua config and in the same order
     statev.add_observer(*this->absorber_ptr());
 
     for (int spec_idx = 0; spec_idx < this->absorber_ptr()->number_species(); spec_idx++) {

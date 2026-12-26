@@ -36,8 +36,6 @@ public:
   }
   virtual ~AerosolExtinctionLevel() {}
 
-  virtual boost::shared_ptr<AerosolExtinction> clone() const;
-
   virtual std::string sub_state_identifier() const { return "aerosol_extinction/" + mapping->name() +
           "/" + aerosol_name(); }
 

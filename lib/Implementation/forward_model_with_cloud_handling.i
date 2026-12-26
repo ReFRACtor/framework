@@ -27,10 +27,7 @@ class CloudFraction;
 class CloudFraction : virtual public StateVectorObserver, 
   public Observable<CloudFraction> { 
 public: 
-  CloudFraction(double Cfrac, 
-		const boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>()); 
-  %python_attribute(cloud_fraction, AutoDerivative<double>); 
-  virtual boost::shared_ptr<CloudFraction> clone() const = 0; 
+  %python_attribute_abstract(cloud_fraction, AutoDerivative<double>); 
   virtual void add_observer(Observer<CloudFraction>& Obs); 
   virtual void remove_observer(Observer<CloudFraction>& Obs); 
   %python_attribute(subobject_list, std::vector<boost::shared_ptr<GenericObject> >); 
@@ -46,7 +43,6 @@ class CloudFractionFromState:
 public: 
   CloudFractionFromState(double Cfrac, 
 			 const boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>()); 
-  virtual boost::shared_ptr<CloudFraction> clone() const; 
   %python_attribute_with_set(cloud_fraction, AutoDerivative<double>); 
 }; 
 

@@ -15,7 +15,6 @@ public:
 
     virtual ~TemperatureLevel();
     virtual void print(std::ostream& Os) const;
-    virtual boost::shared_ptr<Temperature> clone() const;
     virtual std::string sub_state_identifier() const;
     virtual std::string state_vector_name_i(int i) const;
     virtual blitz::Array<double, 1> temperature_profile() const;

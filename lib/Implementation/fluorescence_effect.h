@@ -30,8 +30,6 @@ public:
 		    const ForwardModelSpectralGrid& Forward_model_grid) const;
   virtual ArrayAd<double, 1> contribution() const { return f_contrib_ad; }
 
-  virtual boost::shared_ptr<SpectrumEffect> clone() const;
-
   virtual std::string sub_state_identifier() const { return "fluorescence"; }
 
   virtual std::string state_vector_name_i(int i) const

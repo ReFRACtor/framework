@@ -19,7 +19,6 @@ public:
 
   virtual SpurrBrdfType spurr_brdf_type() const
   { return SpurrBrdfType::EMISSIVITY; }
-  virtual boost::shared_ptr<Ground> clone() const;
 
   virtual std::string sub_state_identifier() const;
   virtual std::string state_vector_name_i(int i) const;

@@ -31,10 +31,3 @@ AerosolExtinctionLog::AerosolExtinctionLog(const boost::shared_ptr<Pressure>& Pr
                                            const std::string& Aerosol_name)
     : AerosolExtinctionLevel(Press, Aext, Aerosol_name, boost::make_shared<StateMappingLog>()) {}
 
-// See base class for description
-boost::shared_ptr<AerosolExtinction> AerosolExtinctionLog::clone() const
-{
-    return boost::shared_ptr<AerosolExtinction>
-    (new AerosolExtinctionLog(press->clone(), blitz::Array<double, 1>(exp(coeff.value())), aerosol_name()));
-}
-

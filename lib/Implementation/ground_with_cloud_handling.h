@@ -55,7 +55,6 @@ public:
   }
   virtual ArrayAd<double, 1> surface_parameter
   (const double wn, const int spec_index) const;
-  virtual boost::shared_ptr<Ground> clone() const;
   virtual void print(std::ostream& Os) const;
 private:
   boost::shared_ptr<Ground> ground_clear_;

@@ -28,16 +28,6 @@ public:
   virtual void remove_observer(Observer<AerosolExtinction>& Obs) 
   { remove_observer_do(Obs, *this);}
   
-//-----------------------------------------------------------------------
-/// Clone a AerosolExtinction object. Note that the cloned version will *not*
-/// be attached to a StateVector or Observer<AerosolExtinction>, although you
-/// can of course attach them after receiving the cloned object.
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" AerosolExtinction object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<AerosolExtinction> clone() const = 0;
 
 //-----------------------------------------------------------------------
 /// Extinction for given layer.

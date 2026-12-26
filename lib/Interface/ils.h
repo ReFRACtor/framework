@@ -63,17 +63,6 @@ public:
    const std::vector<int>& Pixel_list) const = 0;
 
 //-----------------------------------------------------------------------
-/// Clone an Ils object. Note that the cloned version will *not*
-/// be attached to and StateVector or Observer<Ils>, although you
-/// can of course attach them after receiving the cloned object.
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" Ils object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<Ils> clone() const = 0;
-
-//-----------------------------------------------------------------------
 /// This is the spectral grid for each instrument sample point.
 //-----------------------------------------------------------------------
 

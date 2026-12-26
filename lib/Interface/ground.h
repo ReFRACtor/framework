@@ -46,16 +46,6 @@ public:
   virtual ArrayAd<double, 1> surface_parameter
     (const double wn, const int spec_index) const = 0;
 
-//-----------------------------------------------------------------------
-/// Clone a Ground object. Note that the cloned version will *not*
-/// be attached to a StateVector, although you can of course attach
-/// them after receiving the cloned object. 
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" Ground object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<Ground> clone() const = 0;
   virtual void print(std::ostream& Os) const
   { Os << "Ground";}
 protected:

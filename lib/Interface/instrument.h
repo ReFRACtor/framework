@@ -26,17 +26,6 @@ public:
   { remove_observer_do(Obs, *this);}
 
 //-----------------------------------------------------------------------
-/// Clone an Instrument object. Note that the cloned version will *not*
-/// be attached to and StateVector or Observer<Instrument>, although you
-/// can of course attach them after receiving the cloned object.
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" Instrument object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<Instrument> clone() const = 0;
-
-//-----------------------------------------------------------------------
 /// Give number of spectrometers.
 //-----------------------------------------------------------------------
 

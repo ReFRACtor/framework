@@ -77,14 +77,6 @@ public:
   (double pmin = std::numeric_limits<double>::min(),
    double pmax = std::numeric_limits<double>::max()) const;
 
-//-----------------------------------------------------------------------
-/// Clone a Aerosol object. Note that the cloned version will *not*
-/// be attached to and StateVector or Observer<Pressure>, although you
-/// can of course attach them after receiving the cloned object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<Aerosol> clone() const;
-
   std::vector<std::string> aerosol_name() const;
 
   blitz::Array<std::string, 1> aerosol_name_arr() const;

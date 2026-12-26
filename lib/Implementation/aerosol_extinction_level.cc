@@ -16,14 +16,6 @@ void AerosolExtinctionLevel::serialize(Archive & ar,
 
 FP_IMPLEMENT(AerosolExtinctionLevel);
 
-// See base class for description
-boost::shared_ptr<AerosolExtinction> AerosolExtinctionLevel::clone() const
-{
-  return boost::shared_ptr<AerosolExtinction>
-    (new AerosolExtinctionLevel(press->clone(), coeff.value(),
-                                aerosol_name(), mapping->clone()));
-}
-
 void AerosolExtinctionLevel::calc_aerosol_extinction() const
 {
   aext = mapping->mapped_state(coeff);

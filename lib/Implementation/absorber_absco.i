@@ -61,7 +61,6 @@ public:
   virtual ArrayAdWithUnit<double, 2> gas_number_density_layer(int spec_index) const;
   virtual AutoDerivative<double> xgas(int spec_index, const std::string& Gas_name) const;
   AutoDerivative<double> average_vmr(const std::string& Gas_name) const;
-  virtual boost::shared_ptr<Absorber> clone() const;
   virtual boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& gas_name) const;
   virtual boost::shared_ptr<GasAbsorption> gas_absorption_ptr(const std::string& Gas_name) const;
   %python_attribute(pressure_sublayer, ArrayWithUnit<double, 1>)

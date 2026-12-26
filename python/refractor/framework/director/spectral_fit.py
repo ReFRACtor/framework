@@ -51,9 +51,3 @@ class SpectralFitSampleGrid(rf.SampleGridImpBase):
         ]
 
         return coeff_names[i]
-
-    def clone(self) -> rf.SampleGridImpBase:
-        "Creates a new copy of this class"
-
-        return self.__class__(self.coefficient[0].value, self.coefficient[1].value, self.instrument_grid,
-                              self.sensor_name)

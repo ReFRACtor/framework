@@ -70,13 +70,6 @@ AerosolPropertyRhHdf::AerosolPropertyRhHdf
   }
 }
 
-boost::shared_ptr<AerosolProperty> AerosolPropertyRhHdf::clone() const
-{
-  HdfFile f(hdf_file);
-  return boost::shared_ptr<AerosolProperty>
-    (new AerosolPropertyRhHdf(f, hdf_group, press->clone(), rh->clone()));
-}
-
 // Right now we don't support extinction_coefficient_each_layer 
 // having a jacobian,
 // this has to do with our optimization in the LIDORT jacobian

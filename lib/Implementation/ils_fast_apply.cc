@@ -210,8 +210,3 @@ void IlsFastApply::print(std::ostream& os) const
     opad.strict_sync();
 }
 
-boost::shared_ptr<Ils> IlsFastApply::clone() const
-{
-    return boost::shared_ptr<Ils>(new IlsFastApply(scaled_uh_isrf, real(svh_isrf_fft), imag(svh_isrf_fft), 
-                                                   extract_indices, sample_grid, high_res_extension_, band_name_, hdf_band_name_)); 
-}

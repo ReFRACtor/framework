@@ -226,11 +226,6 @@ void AbsorberXSec::print(std::ostream& Os) const
     }
 }
 
-boost::shared_ptr<Absorber> AbsorberXSec::clone() const
-{
-    return boost::shared_ptr<Absorber>(new AbsorberXSec(vmr, press, temp, alt, xsec_tables));
-}
-
 boost::shared_ptr<AbsorberVmr> AbsorberXSec::absorber_vmr(const std::string& Gas_name) const
 {
     int i = gas_index(Gas_name);

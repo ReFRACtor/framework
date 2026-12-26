@@ -37,11 +37,6 @@ RelativeHumidity::RelativeHumidity
   c = (cs.molar_weight_dry_air() / cs.molar_weight_water()).value;
 }
 
-boost::shared_ptr<RelativeHumidity> RelativeHumidity::clone() const
-{
-  return boost::shared_ptr<RelativeHumidity>(new RelativeHumidity(absorber, temp, press));
-}
-
 //-----------------------------------------------------------------------
 /// Print to a string.
 //-----------------------------------------------------------------------

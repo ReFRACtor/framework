@@ -21,8 +21,6 @@ public:
 
   virtual void apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const;
 
-  virtual boost::shared_ptr<SpectrumEffect> clone() const;
-
   %python_attribute(sub_state_identifier, std::string);
 
   virtual std::string state_vector_name_i(int i) const;

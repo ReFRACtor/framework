@@ -1,6 +1,8 @@
 # Tests of the python SpectralFitSampleGrid (refractor/framework/director/
 # spectral_fit.py), a retrievable shift and squeeze of an instrument grid,
 # and of SpectrumEffectNone (spectrum_effect_none.py).
+import copy
+
 import numpy as np
 
 import refractor.framework as rf
@@ -44,17 +46,15 @@ def test_spectral_fit_sample_grid_with_grid_derivatives():
     assert d.data_ad.jacobian.shape == (5, 2)
 
 
-# Origin: plan FT9 step 5. F0 step 9, bug 173: clone() built the copy with
-# three arguments (spectral_fit.py:58), without the sensor name the
-# constructor needs, so it raised TypeError. The copy has the coefficients
+# Origin: plan FT9 step 5. F0 step 9, bug 173 (of the clone() it had). A copy has the coefficients
 # and grid of the original.
-def test_spectral_fit_sample_grid_clone():
+def test_spectral_fit_sample_grid_copy():
     sd = rf.SpectralDomain(wvl, rf.Unit("micron"))
     g = rf.SpectralFitSampleGrid(0.001, 1.0, sd, "A")
     sv = rf.StateVector()
     sv.add_observer(g)
     sv.update_state(np.array([0.002, 1.5]))
-    c = g.clone()
+    c = copy.deepcopy(g)
     assert type(c) is rf.SpectralFitSampleGrid
     assert c.sub_state_identifier == "spectral_fit/A"
     assert c.coefficient.value == approx([0.002, 1.5])
@@ -70,7 +70,7 @@ def test_spectrum_effect_none_applies_nothing():
                        rf.SpectralRange(np.arange(5.0), rf.Unit("W")))
     assert e.apply_effect(spec, rf.SpectralDomain(wvl, rf.Unit("micron"))) is None
     np.testing.assert_array_equal(spec.spectral_range.data, np.arange(5.0))
-    assert isinstance(e.clone(), rf.SpectrumEffectNone)
+    assert isinstance(copy.deepcopy(e), rf.SpectrumEffectNone)
 
 
 # Origin: plan FT3(e), DR10; F0 step 9, bug 34 (moved here from
@@ -81,4 +81,4 @@ def test_spectrum_effect_none_applies_nothing():
 def test_spectrum_effect_none_name():
     e = rf.SpectrumEffectNone()
     assert e.name == "passthrough"
-    assert e.clone().name == "passthrough"
+    assert copy.deepcopy(e).name == "passthrough"

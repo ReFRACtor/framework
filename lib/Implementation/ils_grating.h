@@ -35,7 +35,6 @@ public:
    const std::vector<int>& Pixel_list) const;
 
   virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<Ils> clone() const;
 
   //-----------------------------------------------------------------------
   /// Underlying IlsFunction

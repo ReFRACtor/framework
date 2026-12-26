@@ -13,7 +13,6 @@ public:
   StokesCoefficientConstant(const blitz::Array<double, 2>& Stokes_coeff);
   virtual ~StokesCoefficientConstant() {}
   virtual void print(std::ostream& Os) const;
-  virtual boost::shared_ptr<StokesCoefficient> clone() const;
   virtual ArrayAd<double, 2> stokes_coefficient() const { return stokes_coeff; }
   // Update the stokes coefficients.
   void set_stokes_coefficient(const blitz::Array<double, 2> Stokes_coeff)

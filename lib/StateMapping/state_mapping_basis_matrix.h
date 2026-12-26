@@ -30,8 +30,6 @@ public:
   virtual ArrayAd<double, 1> retrieval_state
   (const ArrayAd<double, 1>& initial_values) const;
   virtual std::string name() const { return "basis matrix"; }
-  virtual boost::shared_ptr<StateMapping> clone() const
-  { return boost::make_shared<StateMappingBasisMatrix>(basis_matrix(), inverse_basis_matrix()); }
 
   //-----------------------------------------------------------------------
   /// Matrix that takes us from the retrieval grid to the forward

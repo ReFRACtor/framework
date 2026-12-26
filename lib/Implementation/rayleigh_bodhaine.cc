@@ -89,11 +89,3 @@ DoubleWithUnit RayleighBodhaine::cross_section(const DoubleWithUnit& W) const
     return DoubleWithUnit(ray_ext, Unit("cm^2"));
 }
 
-//-----------------------------------------------------------------------
-/// Make a copy of this class
-//-----------------------------------------------------------------------
-
-boost::shared_ptr<Rayleigh> RayleighBodhaine::clone() const
-{
-    return boost::shared_ptr<Rayleigh>(new RayleighBodhaine(pres, alt, constants));
-}

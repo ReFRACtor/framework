@@ -54,10 +54,6 @@ double GroundCoxmunk::refractive_index(const int Spec_idx) const
     return refractive_index_(Spec_idx); 
 }
 
-boost::shared_ptr<Ground> GroundCoxmunk::clone() const {
-  return boost::shared_ptr<GroundCoxmunk>(new GroundCoxmunk(coefficient().value()(0), refractive_index_));
-}
-
 std::string GroundCoxmunk::state_vector_name_i(int UNUSED(i)) const {
   return "Ground Coxmunk Windspeed";
 }

@@ -51,11 +51,6 @@ void Cloud3dEffect::apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid&
     }
 }
 
-boost::shared_ptr<SpectrumEffect> Cloud3dEffect::clone() const
-{
-    return boost::shared_ptr<SpectrumEffect>(new Cloud3dEffect(offset().value(), slope().value(), band_name, mapping));
-}
-
 std::string Cloud3dEffect::state_vector_name_i(int i) const
 {
     switch (i) {

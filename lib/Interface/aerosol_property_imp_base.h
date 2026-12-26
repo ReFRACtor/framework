@@ -20,7 +20,6 @@ class AerosolPropertyImpBase:
 {
 public:
   virtual ~AerosolPropertyImpBase() {}
-  virtual boost::shared_ptr<AerosolProperty> clone() const = 0;
   virtual ArrayAd<double,1> extinction_coefficient_each_layer(double wn) 
     const = 0;
   virtual ArrayAd<double, 1> scattering_coefficient_each_layer(double wn)

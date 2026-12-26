@@ -151,19 +151,6 @@ void PressureSigma::calc_pressure_grid() const
   }
 }
 
-//-----------------------------------------------------------------------
-/// Clone a PressureSigma object. Note that the cloned version will *not*
-/// be attached to a StateVector or Observer<PressureSigma>, although you
-/// can of course attach them after receiving the cloned object.
-//-----------------------------------------------------------------------
-
-boost::shared_ptr<Pressure> PressureSigma::clone() const
-{
-  boost::shared_ptr<Pressure> res
-    (new PressureSigma(a_, b_, coefficient()(0).value(), type_preference_));
-  return res;
-}
-
 void PressureSigma::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "  ");

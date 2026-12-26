@@ -37,15 +37,6 @@ TemperatureLevelOffset::TemperatureLevelOffset
 {
 }
 
-// See base class for description of this function
-
-boost::shared_ptr<Temperature> TemperatureLevelOffset::clone() const
-{
-  boost::shared_ptr<Temperature> res
-    (new TemperatureLevelOffset(press->clone(), temp_levels, coefficient()(0).value()));
-  return res;
-}
-
 void TemperatureLevelOffset::print(std::ostream& Os) const 
 {
   OstreamPad opad(Os, "    ");

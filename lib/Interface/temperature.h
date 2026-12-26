@@ -62,16 +62,6 @@ public:
   virtual ArrayAdWithUnit<double, 1> temperature_grid(const Pressure& P,
       Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
 
-//-----------------------------------------------------------------------
-/// Clone a Temperature object. Note that the cloned version will *not*
-/// be attached to a StateVector or Observer<Temperature>, although you
-/// can of course attach them after receiving the cloned object.
-///
-/// Because this isn't attached to the StateVector, one use of the
-/// clone operator is to create a "frozen" Temperature object.
-//-----------------------------------------------------------------------
-
-  virtual boost::shared_ptr<Temperature> clone() const = 0;
   virtual void print(std::ostream& Os) const
   { Os << "Temperature";}
 private:

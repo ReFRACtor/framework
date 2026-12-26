@@ -21,8 +21,6 @@ public:
     : ObservationSvImpBase(C, M) {}
   void do_init(const Array<double, 1>& C) { init(C); }
   virtual ~TestObs() {}
-  virtual boost::shared_ptr<ObservationSv> clone() const
-  { return boost::make_shared<TestObs>(coeff.value()); }
   virtual int num_channels() const { return 1; }
   virtual SpectralDomain spectral_domain(int) const
   { return SpectralDomain(Array<double, 1>(), units::micron); }

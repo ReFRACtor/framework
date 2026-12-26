@@ -40,13 +40,6 @@ ArrayAd<double, 1> GroundWithCloudHandling::surface_parameter
   return ground_clear_->surface_parameter(wn, spec_index);
 }
 
-boost::shared_ptr<Ground> GroundWithCloudHandling::clone() const
-{
-  return boost::make_shared<GroundWithCloudHandling>(ground_clear_->clone(),
-						     ground_cloud_->clone(),
-						     do_cloud());
-}
-
 void GroundWithCloudHandling::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "  ");

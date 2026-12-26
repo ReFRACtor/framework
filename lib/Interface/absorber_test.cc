@@ -21,8 +21,6 @@ public:
   TestVmr(const Array<double, 1>& C, const boost::shared_ptr<Pressure>& P)
     : AbsorberVmrImpBase("CO2", C, P) {}
   virtual ~TestVmr() {}
-  virtual boost::shared_ptr<AbsorberVmr> clone() const
-  { return boost::make_shared<TestVmr>(coeff.value(), mapped_pressure); }
 protected:
   virtual void calc_vmr() const
   {
@@ -37,8 +35,6 @@ public:
   TestVmrScaled(const boost::shared_ptr<Pressure>& P, double Scale)
     : AbsorberVmrScaled(P, Scale, "CO2"), press(P) {}
   virtual ~TestVmrScaled() {}
-  virtual boost::shared_ptr<AbsorberVmr> clone() const
-  { return boost::make_shared<TestVmrScaled>(press, scale_factor()); }
   virtual Array<double, 1> vmr_profile() const
   { Array<double, 1> r(press->number_level()); r = 1e-4; return r; }
   virtual Array<double, 1> pressure_profile() const
@@ -52,8 +48,6 @@ public:
   TestVmrScaledSized(const boost::shared_ptr<Pressure>& P, int Npress, int Nvmr)
     : AbsorberVmrScaled(P, 1.0, "CO2"), npress(Npress), nvmr(Nvmr) {}
   virtual ~TestVmrScaledSized() {}
-  virtual boost::shared_ptr<AbsorberVmr> clone() const
-  { return boost::make_shared<TestVmrScaledSized>(mapped_pressure, npress, nvmr); }
   virtual Array<double, 1> vmr_profile() const
   { Array<double, 1> r(nvmr); r = 1e-4; return r; }
   virtual Array<double, 1> pressure_profile() const

@@ -25,11 +25,6 @@ public:
                        double Min_Desired = 1e-9);
   virtual ~StateMappingGaussian() {};
 
-  virtual boost::shared_ptr<StateMapping> clone() const
-  {
-    return boost::shared_ptr<StateMapping>(new StateMappingGaussian(press, linear_total));
-  }
-
   //-----------------------------------------------------------------------
   /// Whether this mapping uses a linear total parameter (alternative is log)
   //-----------------------------------------------------------------------

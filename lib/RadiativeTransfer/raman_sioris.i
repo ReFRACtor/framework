@@ -54,8 +54,6 @@ public:
   virtual void notify_update(const Pressure& pressure);
   virtual void notify_update(const StateVector& Sv);
 
-  virtual boost::shared_ptr<SpectrumEffect> clone() const;
-
   virtual std::string sub_state_identifier() const;
   virtual std::string state_vector_name_i(int i) const;
 

@@ -23,7 +23,6 @@ namespace FullPhysics {
 
 class SampleGridImpBase: public SubStateVectorArray<SampleGrid> {
 public:
-  virtual boost::shared_ptr<SampleGrid> clone() const = 0;
   %sub_state_virtual_func(SampleGrid);
   // In Python you need to override the renamed function _v_sample_grid
   %python_attribute_abstract(sample_grid, SpectralDomain);

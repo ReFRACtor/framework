@@ -12,7 +12,6 @@ public:
   StokesCoefficientFraction(const blitz::Array<double, 2>& Stokes_coeff_parallel,
 			    const blitz::Array<double, 1>& Coeffs,
 			    const blitz::Array<bool, 1>& Flag);
-  virtual boost::shared_ptr<StokesCoefficient> clone() const;
 protected:
   virtual void calc_stokes_coeff() const;
   %pickle_serialization();

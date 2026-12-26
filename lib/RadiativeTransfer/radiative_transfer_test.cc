@@ -21,8 +21,6 @@ public:
   TestRt() {}
   TestRt(const Array<double, 1>& C) : RadiativeTransferImpBase(C) {}
   virtual ~TestRt() {}
-  virtual boost::shared_ptr<RadiativeTransferRetrievable> clone() const
-  { return boost::make_shared<TestRt>(coeff.value()); }
   virtual int number_stokes() const { return 1; }
   virtual int number_spectrometer() const { return 1; }
   virtual boost::shared_ptr<Spectrum> reflectance_ptr(const SpectralDomain& D, int, bool) const

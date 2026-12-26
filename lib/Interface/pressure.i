@@ -43,7 +43,6 @@ public:
   %python_attribute(number_level, int)
   %python_attribute(max_number_level, virtual int)
   %pickle_serialization();
-  virtual boost::shared_ptr<Pressure> clone() const = 0;
   virtual std::string desc() const;
   std::string print_to_string() const;
   std::string print_parent() const;

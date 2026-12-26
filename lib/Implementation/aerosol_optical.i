@@ -41,7 +41,6 @@ public:
   double aerosol_optical_depth_total
   (double pmin = std::numeric_limits<double>::min(),
    double pmax = std::numeric_limits<double>::max()) const;
-  virtual boost::shared_ptr<Aerosol> clone() const;
   %python_attribute(aerosol_name, std::vector<std::string>);
   %python_attribute(aerosol_name_arr, blitz::Array<std::string, 1>);
   %python_attribute(pressure, boost::shared_ptr<Pressure>);

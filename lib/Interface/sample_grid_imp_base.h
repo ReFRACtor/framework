@@ -16,7 +16,6 @@ namespace FullPhysics {
 class SampleGridImpBase: virtual public SubStateVectorArray<SampleGrid> {
 public:
   virtual ~SampleGridImpBase() = default;
-  virtual boost::shared_ptr<SampleGrid> clone() const = 0;
   virtual void update_sub_state_hook()
   { // Nothing to do
   }

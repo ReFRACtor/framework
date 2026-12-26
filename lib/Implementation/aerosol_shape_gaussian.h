@@ -33,7 +33,6 @@ AerosolShapeGaussian(const boost::shared_ptr<Pressure>& Press,
 
   virtual ~AerosolShapeGaussian() {}
 
-  virtual boost::shared_ptr<AerosolExtinction> clone() const;
 private:
   AerosolShapeGaussian() {}
   friend class boost::serialization::access;

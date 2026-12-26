@@ -41,7 +41,6 @@ class AbsorberXSec: virtual public Absorber {
 
     virtual ArrayAd<double, 2> optical_depth_each_layer(double wn, int spec_index) const;
 
-    virtual boost::shared_ptr<Absorber> clone() const;
     virtual boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& Gas_name) const;
     virtual boost::shared_ptr<XSecTable> xsec_table(const std::string& Gas_name) const;
 

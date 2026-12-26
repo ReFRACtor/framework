@@ -22,9 +22,9 @@
 namespace FullPhysics {
 class GenericState : virtual public StateVectorObserver, public Observable<GenericState> {
 public:
+  virtual ~GenericState() = 0;
   virtual void add_observer(Observer<GenericState>& Obs);
   virtual void remove_observer(Observer<GenericState>& Obs);
-  virtual boost::shared_ptr<GenericState> clone() const = 0;
   virtual std::string desc() const;
   std::string print_to_string() const;
   std::string print_parent() const;
@@ -43,7 +43,6 @@ namespace FullPhysics {
 class GenericStateImpBase : public SubStateVectorArray<GenericState> {
 public:
   GenericStateImpBase();
-  virtual boost::shared_ptr<GenericState> clone() const;
   %sub_state_virtual_func(GenericState);
   virtual std::string desc() const;
   std::string print_to_string() const;

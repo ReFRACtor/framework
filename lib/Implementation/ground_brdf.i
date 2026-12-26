@@ -54,7 +54,6 @@ public:
                               double Azm) = 0;
   virtual const std::string breon_type() const = 0;
   virtual DoubleWithUnit reference_point(int spec_index) const;
-  virtual boost::shared_ptr<Ground> clone() const = 0;
   virtual std::string sub_state_identifier() const;
   virtual std::string state_vector_name_i(int i) const;
   virtual std::string desc() const;
@@ -70,7 +69,6 @@ public:
   static double kernel_value_at_params(const blitz::Array<double, 1>& params, double Sza, double Vza, double Azm);
   virtual double kernel_value(int Spec_index, double Sza, double Vza, double Azm);
   virtual const std::string breon_type() const;
-  virtual boost::shared_ptr<Ground> clone() const;
   %pickle_serialization();
 };
 
@@ -84,7 +82,6 @@ public:
   static double kernel_value_at_params(const blitz::Array<double, 1>& params, double Sza, double Vza, double Azm);
   virtual double kernel_value(int Spec_index, double Sza, double Vza, double Azm);
   virtual const std::string breon_type() const;
-  virtual boost::shared_ptr<Ground> clone() const;
   %pickle_serialization();
 };
 

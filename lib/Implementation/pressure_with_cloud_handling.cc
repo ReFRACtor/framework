@@ -50,20 +50,6 @@ void PressureWithCloudHandling::check_cloud_pressure_level(double P)
   }
 }
 
-//-----------------------------------------------------------------------
-/// Clone a PressureWithCloudHandling object. Note that the cloned
-/// version will *not* be attached to a StateVector or
-/// Observer<PressureSigma>, although you can of course attach them
-/// after receiving the cloned object.
-/// -----------------------------------------------------------------------
-
-boost::shared_ptr<Pressure> PressureWithCloudHandling::clone() const
-{
-  return boost::make_shared<PressureWithCloudHandling>(pressure_clear_->clone(),
-                                                       cloud_pressure_level_,
-                                                       do_cloud());
-}
-
 void PressureWithCloudHandling::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "  ");

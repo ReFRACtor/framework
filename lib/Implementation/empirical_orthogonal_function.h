@@ -97,7 +97,6 @@ public:
   { return "EOF order " + boost::lexical_cast<std::string>(order_) +
       " scale factor " + band_name; }
 
-  virtual boost::shared_ptr<InstrumentCorrection> clone() const;
   virtual void apply_correction
   (const SpectralDomain& Pixel_grid,
    const std::vector<int>& Pixel_list,

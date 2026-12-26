@@ -55,12 +55,6 @@ void RadianceScalingSvMusesFit::apply_scaling
 
 }
 
-boost::shared_ptr<InstrumentCorrection> RadianceScalingSvMusesFit::clone() const
-{
-  return boost::shared_ptr<InstrumentCorrection>
-    (new RadianceScalingSvMusesFit(coeff.value().copy(), band_ref, band_name));
-}
-
 std::string RadianceScalingSvMusesFit::state_vector_name_i(int i) const
 { 
   return "resscale_O" + boost::lexical_cast<std::string>(i) + "_" + band_name;

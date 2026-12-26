@@ -39,8 +39,3 @@ void StokesCoefficientConstant::print(std::ostream& Os) const
   opad.strict_sync();
 }
 
-boost::shared_ptr<StokesCoefficient> StokesCoefficientConstant::clone() const
-{
-  return boost::shared_ptr<StokesCoefficient>
-    (new StokesCoefficientConstant(stokes_coefficient().value()));
-}

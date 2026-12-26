@@ -27,8 +27,6 @@ public:
                Pressure::TypePreference T = Pressure::PREFER_INCREASING_PRESSURE)
     : PressureImpBase(C, T) {}
   virtual ~TestPressure() {}
-  virtual boost::shared_ptr<Pressure> clone() const
-  { return boost::make_shared<TestPressure>(coeff.value(), type_preference_); }
 protected:
   virtual void calc_pressure_grid() const
   {
@@ -48,8 +46,6 @@ public:
                   const boost::shared_ptr<Pressure>& P)
     : TemperatureImpBase(C, P) {}
   virtual ~TestTemperature() {}
-  virtual boost::shared_ptr<Temperature> clone() const
-  { return boost::make_shared<TestTemperature>(coeff.value(), press); }
 protected:
   virtual void calc_temperature_grid() const
   {
@@ -65,8 +61,6 @@ public:
   TestTemperatureOffsetSized(const boost::shared_ptr<Pressure>& P, int Npress, int Ntemp)
     : TemperatureOffset(P, 0.0), npress(Npress), ntemp(Ntemp) {}
   virtual ~TestTemperatureOffsetSized() {}
-  virtual boost::shared_ptr<Temperature> clone() const
-  { return boost::shared_ptr<Temperature>(); }
   virtual Array<double, 1> temperature_profile() const
   { Array<double, 1> r(ntemp); r = 270.0; return r; }
   virtual Array<double, 1> pressure_profile() const

@@ -15,7 +15,7 @@ namespace FullPhysics {
 
 class StateMapping : public GenericObject {
 public:
-  virtual ~StateMapping();
+  virtual ~StateMapping() = 0;
   virtual ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& updated_coeff) const;
   virtual ArrayAd<double, 1> retrieval_state(const ArrayAd<double, 1>& initial_values) const;
   virtual blitz::Array<double, 2> jacobian_retrieval
@@ -23,7 +23,6 @@ public:
    const blitz::Array<double, 2>& jacobian_mapped) const;
   virtual int state_vector_name_index(const int retrieval_state_index) const;
   %python_attribute(name, std::string);
-  virtual boost::shared_ptr<StateMapping> clone() const = 0;
   std::string print_to_string();
   std::string print_parent() const;
   %pickle_serialization();

@@ -31,11 +31,6 @@ AutoDerivativeWithUnit<double> SurfaceTemperatureDirect::surface_temperature(int
   return AutoDerivativeWithUnit<double>(mapped_state()(sensor_index), units);
 }
 
-boost::shared_ptr<SurfaceTemperature> SurfaceTemperatureDirect::clone() const
-{
-  return boost::shared_ptr<SurfaceTemperatureDirect>(new SurfaceTemperatureDirect(ArrayWithUnit<double, 1>(coefficient().value(), units), state_mapping()));
-}
-
 std::string SurfaceTemperatureDirect::state_vector_name_i(int i) const
 {
   std::stringstream sv_name;

@@ -26,7 +26,6 @@ public:
   %python_attribute(sub_state_identifier, std::string);
   %python_attribute(pixel_grid, SpectralDomain)
   %python_attribute(sample_grid, SpectralDomain);
-  virtual boost::shared_ptr<FullPhysics::SampleGrid> clone() const;
   %pickle_serialization();
 };
 

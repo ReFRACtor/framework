@@ -22,7 +22,6 @@ public:
   virtual void add_observer(Observer<ScaleCloud>& Obs);
   virtual void remove_observer(Observer<ScaleCloud>& Obs);
   virtual AutoDerivative<double> scale_cloud(int sensor_index) const = 0;
-  virtual boost::shared_ptr<ScaleCloud> clone() const = 0;
   virtual std::string desc() const;
   std::string print_to_string() const;
   std::string print_parent() const;

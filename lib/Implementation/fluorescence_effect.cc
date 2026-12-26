@@ -118,13 +118,6 @@ void FluorescenceEffect::apply_effect(Spectrum& Spec,
   Logger::info() << tm << "\n";
 }
 
-boost::shared_ptr<SpectrumEffect> FluorescenceEffect::clone() const
-{
-  return boost::shared_ptr<SpectrumEffect>(new FluorescenceEffect(coeff.value(),
-                                           atm_oco, stokes_coef, lza, spec_index,
-                                           reference, retrieval_unit));
-}
-
 void FluorescenceEffect::print(std::ostream& Os, bool UNUSED(Short_form)) const
 {
   OstreamPad opad(Os, "  ");
