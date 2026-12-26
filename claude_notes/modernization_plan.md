@@ -5441,7 +5441,7 @@ library code reads any of it (in `lib/` only `*_test.cc` files do); access at ru
 | `cross_sections/` (8 files) | 9 MB | refractor-muses (`refractor_fm_object_creator.py`, `absorber_xsec`, taken when the ILS method is not `APPLY`); `refractor.omi`'s `base_config.py` | `xsec_table_*_test.cc`, `ascii_table_file_test.cc`, test configurations |
 | `reference_atmosphere.h5` | 0.3 MB | The `GasVmrApriori` and `GasVmrAprioriMetL1b` creators, as the default when no file is given | (the C++ test has its own copy) |
 | `template/optical_properties_template.nc` | small | `bin/write_optical_properties.py` | Deleted with the program (F1 step 2b, DR7), after a fresh search |
-| `l2_aerosol_combined.h5` (git LFS) | 65 MB | None found; `paths.py` names it and nothing reads the name | `l_rad_driver_test.cc`, the example base configurations (Python and Lua), `lib/fmodel_create.py` |
+| `l2_aerosol_combined.h5` (git LFS) | 65 MB | None found; `paths.py` names it and nothing reads the name | `l_rad_driver_test.cc`, the example base configurations (Python and Lua) |
 | `l2_solar_model.h5` (git LFS) | 8 MB | None found | Five C++ tests, `oss_forward_model_test.py`, the example configurations |
 | `solar_merged.108`, `solspec.composite.atl1_1.txt`, `solar_continuum_params.h5` | 5 MB | None: inputs of `support/utils/create_solar_tables.py`, which makes the solar model | |
 

@@ -11,9 +11,6 @@
 1	bin/write_optical_properties.py: LOG002 Use `__name__` with `logging.getLogger()`
 1	bindings/python/setup.py: I001 [*] Import block is un-sorted or un-formatted
 1	bindings/python/setup.py: S102 Use of `exec` detected
-1	lib/fmodel_create.py: I001 [*] Import block is un-sorted or un-formatted
-1	lib/fmodel_create.py: SIM115 Use a context manager for opening files
-2	lib/fmodel_create.py: UP031 Use format specifiers instead of percent format
 2	python/refractor/framework/__init__.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/__init__.py: S102 Use of `exec` detected
 1	python/refractor/framework/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
