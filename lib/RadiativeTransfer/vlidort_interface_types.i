@@ -192,7 +192,6 @@ public:
 class VBrdf_Linsup_Inputs : public Spurr_Brdf_Lin_Sup_Inputs_Base {
 public:
   VBrdf_Linsup_Inputs();
-  VBrdf_Linsup_Inputs(const VBrdf_Linsup_Inputs& src);
   ~VBrdf_Linsup_Inputs();
 
   bool bs_do_bsavalue_wf() const;
@@ -228,7 +227,6 @@ public:
 class VBrdf_Linsup_Outputs : public Spurr_Brdf_Lin_Sup_Outputs_Base {
 public:
   VBrdf_Linsup_Outputs();
-  VBrdf_Linsup_Outputs(const VBrdf_Linsup_Outputs& src);
   ~VBrdf_Linsup_Outputs();
 
   const blitz::Array<double, 5>& bs_ls_brdf_f() const;
@@ -258,7 +256,6 @@ public:
 class VBrdf_Sup_Inputs : public Spurr_Brdf_Sup_Inputs_Base {
 public:
   VBrdf_Sup_Inputs();
-  VBrdf_Sup_Inputs(const VBrdf_Sup_Inputs& src);
   ~VBrdf_Sup_Inputs();
 
   const blitz::Array<double, 1>& bs_beam_szas() const;
@@ -407,7 +404,6 @@ public:
 class VBrdf_Sup_Outputs : public Spurr_Brdf_Sup_Outputs_Base {
 public:
   VBrdf_Sup_Outputs();
-  VBrdf_Sup_Outputs(const VBrdf_Sup_Outputs& src);
   ~VBrdf_Sup_Outputs();
 
   const blitz::Array<double, 4>& bs_brdf_f() const;
@@ -449,7 +445,6 @@ public:
 class VBrdf_Input_Exception_Handling : public Spurr_Brdf_Input_Exception_Handling_Base {
 public:
   VBrdf_Input_Exception_Handling();
-  VBrdf_Input_Exception_Handling(const VBrdf_Input_Exception_Handling& src);
   ~VBrdf_Input_Exception_Handling();
 
   std::vector< std::string > bs_inputactions() const;
@@ -468,7 +463,6 @@ public:
 class VBrdf_Output_Exception_Handling : public Spurr_Brdf_Output_Exception_Handling_Base {
 public:
   VBrdf_Output_Exception_Handling();
-  VBrdf_Output_Exception_Handling(const VBrdf_Output_Exception_Handling& src);
   ~VBrdf_Output_Exception_Handling();
 
   const int& bs_noutputmessages() const;
@@ -485,7 +479,6 @@ public:
 class VSleave_Sup_Inputs : public Sleave_Sup_Inputs_Base {
 public:
   VSleave_Sup_Inputs();
-  VSleave_Sup_Inputs(const VSleave_Sup_Inputs& src);
   ~VSleave_Sup_Inputs();
 
   bool sl_azimuthdep() const;
@@ -613,7 +606,6 @@ public:
 class VLidort_Fixed_Lincontrol : public Spurr_Fixed_Lincontrol_Base {
 public:
   VLidort_Fixed_Lincontrol();
-  VLidort_Fixed_Lincontrol(const VLidort_Fixed_Lincontrol& src);
   ~VLidort_Fixed_Lincontrol();
 
   std::vector< std::string > ts_columnwf_names() const;
@@ -644,7 +636,6 @@ public:
 class VLidort_Fixed_Linoptical : public Spurr_Fixed_Linoptical_Base {
 public:
   VLidort_Fixed_Linoptical();
-  VLidort_Fixed_Linoptical(const VLidort_Fixed_Linoptical& src);
   ~VLidort_Fixed_Linoptical();
 
   const blitz::Array<double, 2>& ts_l_deltau_vert_input() const;
@@ -668,7 +659,6 @@ public:
 class VLidort_Fixed_Lininputs : public Spurr_Fixed_Lininputs_Base {
 public:
   VLidort_Fixed_Lininputs();
-  VLidort_Fixed_Lininputs(const VLidort_Fixed_Lininputs& src);
   ~VLidort_Fixed_Lininputs();
 
   const VLidort_Fixed_Lincontrol& cont() const;
@@ -683,7 +673,6 @@ public:
 class VLidort_Modified_Lincontrol : public Spurr_Modified_Lincontrol_Base {
 public:
   VLidort_Modified_Lincontrol();
-  VLidort_Modified_Lincontrol(const VLidort_Modified_Lincontrol& src);
   ~VLidort_Modified_Lincontrol();
 
   bool ts_do_atmos_lbbf() const;
@@ -719,7 +708,6 @@ public:
 class VLidort_Modified_Lininputs : public Spurr_Modified_Lininputs_Base {
 public:
   VLidort_Modified_Lininputs();
-  VLidort_Modified_Lininputs(const VLidort_Modified_Lininputs& src);
   ~VLidort_Modified_Lininputs();
 
   const VLidort_Modified_Lincontrol& mcont() const;
@@ -731,7 +719,6 @@ public:
 class VLidort_Lincol : public Spurr_Type_Structure {
 public:
   VLidort_Lincol();
-  VLidort_Lincol(const VLidort_Lincol& src);
   ~VLidort_Lincol();
 
   const blitz::Array<double, 3>& ts_albmed_fluxes_colwf() const;
@@ -785,7 +772,6 @@ public:
 class VLidort_Linprof : public Spurr_Type_Structure {
 public:
   VLidort_Linprof();
-  VLidort_Linprof(const VLidort_Linprof& src);
   ~VLidort_Linprof();
 
   const blitz::Array<double, 4>& ts_albmed_fluxes_profwf() const;
@@ -839,7 +825,6 @@ public:
 class VLidort_Linatmos : public Spurr_Linatmos_Base {
 public:
   VLidort_Linatmos();
-  VLidort_Linatmos(const VLidort_Linatmos& src);
   ~VLidort_Linatmos();
 
   const blitz::Array<double, 5>& ts_abbwfs_fluxes() const;
@@ -854,7 +839,6 @@ public:
 class VLidort_Linsurf : public Spurr_Linsurf_Base {
 public:
   VLidort_Linsurf();
-  VLidort_Linsurf(const VLidort_Linsurf& src);
   ~VLidort_Linsurf();
 
   const blitz::Array<double, 5>& ts_flux_diffuse_surfwf() const;
@@ -884,7 +868,6 @@ public:
 class VLidort_Linoutputs : public Spurr_Linoutputs_Base {
 public:
   VLidort_Linoutputs();
-  VLidort_Linoutputs(const VLidort_Linoutputs& src);
   ~VLidort_Linoutputs();
 
   const VLidort_Linatmos& atmos() const;
@@ -905,7 +888,6 @@ public:
 class VLidort_Linsup_Brdf : public Spurr_Lin_Sup_Brdf_Base {
 public:
   VLidort_Linsup_Brdf();
-  VLidort_Linsup_Brdf(const VLidort_Linsup_Brdf& src);
   ~VLidort_Linsup_Brdf();
 
   const blitz::Array<double, 5>& ts_ls_brdf_f() const;
@@ -935,7 +917,6 @@ public:
 class VLidort_Linsup_Sleave : public Spurr_Lin_Sup_Sleave_Base {
 public:
   VLidort_Linsup_Sleave();
-  VLidort_Linsup_Sleave(const VLidort_Linsup_Sleave& src);
   ~VLidort_Linsup_Sleave();
 
   const blitz::Array<double, 5>& ts_lssl_slterm_f_0() const;
@@ -956,7 +937,6 @@ public:
 class VLidort_Linsup_Ss_Col : public Spurr_Type_Structure {
 public:
   VLidort_Linsup_Ss_Col();
-  VLidort_Linsup_Ss_Col(const VLidort_Linsup_Ss_Col& src);
   ~VLidort_Linsup_Ss_Col();
 
   const blitz::Array<double, 4>& ts_columnwf_db() const;
@@ -971,7 +951,6 @@ public:
 class VLidort_Linsup_Ss_Prof : public Spurr_Type_Structure {
 public:
   VLidort_Linsup_Ss_Prof();
-  VLidort_Linsup_Ss_Prof(const VLidort_Linsup_Ss_Prof& src);
   ~VLidort_Linsup_Ss_Prof();
 
   const blitz::Array<double, 5>& ts_profilewf_db() const;
@@ -986,7 +965,6 @@ public:
 class VLidort_Linsup_Ss_Surf : public Spurr_Lin_Sup_Ss_Surf_Base {
 public:
   VLidort_Linsup_Ss_Surf();
-  VLidort_Linsup_Ss_Surf(const VLidort_Linsup_Ss_Surf& src);
   ~VLidort_Linsup_Ss_Surf();
 
   const blitz::Array<double, 4>& ts_surfacewf_db() const;
@@ -998,7 +976,6 @@ public:
 class VLidort_Linsup_Ss : public Spurr_Lin_Sup_Ss_Base {
 public:
   VLidort_Linsup_Ss();
-  VLidort_Linsup_Ss(const VLidort_Linsup_Ss& src);
   ~VLidort_Linsup_Ss();
 
   const VLidort_Linsup_Ss_Col& col() const;
@@ -1016,7 +993,6 @@ public:
 class VLidort_Linsup_Inout : public Spurr_Lin_Sup_Inout_Base {
 public:
   VLidort_Linsup_Inout();
-  VLidort_Linsup_Inout(const VLidort_Linsup_Inout& src);
   ~VLidort_Linsup_Inout();
 
   const VLidort_Linsup_Brdf& brdf() const;
@@ -1034,7 +1010,6 @@ public:
 class VLidort_Main_Outputs : public Spurr_Main_Outputs_Base {
 public:
   VLidort_Main_Outputs();
-  VLidort_Main_Outputs(const VLidort_Main_Outputs& src);
   ~VLidort_Main_Outputs();
 
   const blitz::Array<double, 2>& ts_albmed_fluxes() const;
@@ -1109,7 +1084,6 @@ public:
 class VLidort_Wladjusted_Outputs : public Spurr_Wladjusted_Outputs_Base {
 public:
   VLidort_Wladjusted_Outputs();
-  VLidort_Wladjusted_Outputs(const VLidort_Wladjusted_Outputs& src);
   ~VLidort_Wladjusted_Outputs();
 
   const blitz::Array<double, 4>& ts_wladjusted_direct() const;
@@ -1130,7 +1104,6 @@ public:
 class VLidort_Exception_Handling : public Spurr_Exception_Handling_Base {
 public:
   VLidort_Exception_Handling();
-  VLidort_Exception_Handling(const VLidort_Exception_Handling& src);
   ~VLidort_Exception_Handling();
 
   std::vector< std::string > ts_actions() const;
@@ -1160,7 +1133,6 @@ public:
 class VLidort_Input_Exception_Handling : public Spurr_Input_Exception_Handling_Base {
 public:
   VLidort_Input_Exception_Handling();
-  VLidort_Input_Exception_Handling(const VLidort_Input_Exception_Handling& src);
   ~VLidort_Input_Exception_Handling();
 
   std::vector< std::string > ts_inputactions() const;
@@ -1179,7 +1151,6 @@ public:
 class VLidort_Outputs : public Spurr_Outputs_Base {
 public:
   VLidort_Outputs();
-  VLidort_Outputs(const VLidort_Outputs& src);
   ~VLidort_Outputs();
 
   const VLidort_Main_Outputs& main() const;
@@ -1197,7 +1168,6 @@ public:
 class VLidort_Sup_Brdf : public Spurr_Sup_Brdf_Base {
 public:
   VLidort_Sup_Brdf();
-  VLidort_Sup_Brdf(const VLidort_Sup_Brdf& src);
   ~VLidort_Sup_Brdf();
 
   const blitz::Array<double, 4>& ts_brdf_f() const;
@@ -1227,7 +1197,6 @@ public:
 class VLidort_Sup_Sleave : public Spurr_Sup_Sleave_Base {
 public:
   VLidort_Sup_Sleave();
-  VLidort_Sup_Sleave(const VLidort_Sup_Sleave& src);
   ~VLidort_Sup_Sleave();
 
   const blitz::Array<double, 4>& ts_slterm_f_0() const;
@@ -1248,7 +1217,6 @@ public:
 class VLidort_Sup_Ss : public Spurr_Sup_Ss_Base {
 public:
   VLidort_Sup_Ss();
-  VLidort_Sup_Ss(const VLidort_Sup_Ss& src);
   ~VLidort_Sup_Ss();
 
   const blitz::Array<double, 3>& ts_contribs_ss() const;
@@ -1266,7 +1234,6 @@ public:
 class VLidort_Sup_Inout : public Spurr_Sup_Inout_Base {
 public:
   VLidort_Sup_Inout();
-  VLidort_Sup_Inout(const VLidort_Sup_Inout& src);
   ~VLidort_Sup_Inout();
 
   const VLidort_Sup_Brdf& brdf() const;
@@ -1284,7 +1251,6 @@ public:
 class VLidort_Fixed_Boolean : public Spurr_Fixed_Boolean_Base {
 public:
   VLidort_Fixed_Boolean();
-  VLidort_Fixed_Boolean(const VLidort_Fixed_Boolean& src);
   ~VLidort_Fixed_Boolean();
 
   blitz::Array<bool, 1> ts_do_albtrn_media() const;
@@ -1362,7 +1328,6 @@ public:
 class VLidort_Fixed_Control : public Spurr_Fixed_Control_Base {
 public:
   VLidort_Fixed_Control();
-  VLidort_Fixed_Control(const VLidort_Fixed_Control& src);
   ~VLidort_Fixed_Control();
 
   const double& ts_asymtx_tolerance() const;
@@ -1413,7 +1378,6 @@ public:
 class VLidort_Fixed_Sunrays : public Spurr_Fixed_Sunrays_Base {
 public:
   VLidort_Fixed_Sunrays();
-  VLidort_Fixed_Sunrays(const VLidort_Fixed_Sunrays& src);
   ~VLidort_Fixed_Sunrays();
 
   const double& ts_flux_factor() const;
@@ -1425,7 +1389,6 @@ public:
 class VLidort_Fixed_Uservalues : public Spurr_Fixed_Uservalues_Base {
 public:
   VLidort_Fixed_Uservalues();
-  VLidort_Fixed_Uservalues(const VLidort_Fixed_Uservalues& src);
   ~VLidort_Fixed_Uservalues();
 
   const int& ts_n_user_levels() const;
@@ -1437,7 +1400,6 @@ public:
 class VLidort_Fixed_Chapman : public Spurr_Fixed_Chapman_Base {
 public:
   VLidort_Fixed_Chapman();
-  VLidort_Fixed_Chapman(const VLidort_Fixed_Chapman& src);
   ~VLidort_Fixed_Chapman();
 
   const blitz::Array<int, 1>& ts_finegrid() const;
@@ -1461,7 +1423,6 @@ public:
 class VLidort_Fixed_Optical : public Spurr_Fixed_Optical_Base {
 public:
   VLidort_Fixed_Optical();
-  VLidort_Fixed_Optical(const VLidort_Fixed_Optical& src);
   ~VLidort_Fixed_Optical();
 
   const double& ts_atmos_wavelength() const;
@@ -1494,7 +1455,6 @@ public:
 class VLidort_Fixed_Write : public Spurr_Fixed_Write_Base {
 public:
   VLidort_Fixed_Write();
-  VLidort_Fixed_Write(const VLidort_Fixed_Write& src);
   ~VLidort_Fixed_Write();
 
   bool ts_do_debug_write() const;
@@ -1526,7 +1486,6 @@ public:
 class VLidort_Fixed_Inputs : public Spurr_Fixed_Inputs_Base {
 public:
   VLidort_Fixed_Inputs();
-  VLidort_Fixed_Inputs(const VLidort_Fixed_Inputs& src);
   ~VLidort_Fixed_Inputs();
 
   const VLidort_Fixed_Boolean& f_bool() const;
@@ -1556,7 +1515,6 @@ public:
 class VLidort_Modified_Boolean : public Spurr_Modified_Boolean_Base {
 public:
   VLidort_Modified_Boolean();
-  VLidort_Modified_Boolean(const VLidort_Modified_Boolean& src);
   ~VLidort_Modified_Boolean();
 
   bool ts_do_additional_mvout() const;
@@ -1631,7 +1589,6 @@ public:
 class VLidort_Modified_Control : public Spurr_Modified_Control_Base {
 public:
   VLidort_Modified_Control();
-  VLidort_Modified_Control(const VLidort_Modified_Control& src);
   ~VLidort_Modified_Control();
 
   const int& ts_nmoments_input() const;
@@ -1643,7 +1600,6 @@ public:
 class VLidort_Modified_Sunrays : public Spurr_Modified_Sunrays_Base {
 public:
   VLidort_Modified_Sunrays();
-  VLidort_Modified_Sunrays(const VLidort_Modified_Sunrays& src);
   ~VLidort_Modified_Sunrays();
 
   const int& ts_nbeams() const;
@@ -1658,7 +1614,6 @@ public:
 class VLidort_Modified_Uservalues : public Spurr_Modified_Uservalues_Base {
 public:
   VLidort_Modified_Uservalues();
-  VLidort_Modified_Uservalues(const VLidort_Modified_Uservalues& src);
   ~VLidort_Modified_Uservalues();
 
   const double& ts_geometry_specheight() const;
@@ -1697,7 +1652,6 @@ public:
 class VLidort_Modified_Chapman : public Spurr_Modified_Chapman_Base {
 public:
   VLidort_Modified_Chapman();
-  VLidort_Modified_Chapman(const VLidort_Modified_Chapman& src);
   ~VLidort_Modified_Chapman();
 
   const double& ts_earth_radius() const;
@@ -1709,7 +1663,6 @@ public:
 class VLidort_Modified_Optical : public Spurr_Modified_Optical_Base {
 public:
   VLidort_Modified_Optical();
-  VLidort_Modified_Optical(const VLidort_Modified_Optical& src);
   ~VLidort_Modified_Optical();
 
   const blitz::Array<double, 1>& ts_omega_total_input() const;
@@ -1721,7 +1674,6 @@ public:
 class VLidort_Modified_Inputs : public Spurr_Modified_Inputs_Base {
 public:
   VLidort_Modified_Inputs();
-  VLidort_Modified_Inputs(const VLidort_Modified_Inputs& src);
   ~VLidort_Modified_Inputs();
 
   const VLidort_Modified_Boolean& mbool() const;

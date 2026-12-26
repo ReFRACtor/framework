@@ -188,3 +188,13 @@ def test_height_grid_with_too_many_layers_refused(driver):
 def test_brdf_driver_takes_any_number_of_streams():
     for ns in (0, -1, 100000):
         rf.LidortBrdfDriver(ns, 16)
+
+
+# Origin: F1 step 3, bug 231
+@pytest.mark.parametrize("name", ["Brdf_Sup_Inputs", "Lidort_Fixed_Boolean", "VLidort_Fixed_Boolean"])
+def test_fortran_type_cannot_be_copied(name):
+    """A copy shared the Fortran type with the original and both freed it, which ended the process."""
+    cls = getattr(rf, name)
+    original = cls()
+    with pytest.raises(TypeError):
+        cls(original)

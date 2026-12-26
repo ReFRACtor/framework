@@ -40,7 +40,6 @@ public:
 class {{ type.class_name }} : public {{ base_class_name }} {
 public:
   {{ type.class_name }}();
-  {{ type.class_name }}(const {{ type.class_name }}& src);
   ~{{ type.class_name }}();
 
   {% for var in type.variables -%}
