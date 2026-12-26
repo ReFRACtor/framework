@@ -11,11 +11,6 @@
 1	python/refractor/framework/config/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
 1	python/refractor/framework/config/__init__.py: SIM201 Use `mname != "ipython"` instead of `not mname == "ipython"`
 1	python/refractor/framework/config/__init__.py: UP031 Use format specifiers instead of percent format
-1	python/refractor/framework/config/muses_simulation.py: F821 Undefined name `atmosphere_column`
-1	python/refractor/framework/config/muses_simulation.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/config/muses_simulation.py: TRY002 Create your own exception
-1	python/refractor/framework/config/muses_simulation.py: UP004 [*] Class `MusesSimConfig` inherits from `object`
-2	python/refractor/framework/config/muses_simulation.py: UP032 [*] Use f-string instead of `format` call
 1	python/refractor/framework/director/__init__.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/director/__init__.py: S102 Use of `exec` detected
 1	python/refractor/framework/director/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
@@ -87,8 +82,6 @@
 1	python/refractor/framework/factory/creator/forward_model.py: UP004 [*] Class `PerChannelMixin` inherits from `object`
 3	python/refractor/framework/factory/creator/forward_model.py: UP031 Use format specifiers instead of percent format
 2	python/refractor/framework/factory/creator/forward_model.py: UP032 [*] Use f-string instead of `format` call
-1	python/refractor/framework/factory/creator/gmao.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/factory/creator/gmao.py: UP011 [*] Unnecessary parentheses to `functools.lru_cache`
 2	python/refractor/framework/factory/creator/ground.py: F821 Undefined name `self`
 1	python/refractor/framework/factory/creator/ground.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/ground.py: UP004 [*] Class `BrdfIndexes` inherits from `object`
@@ -106,10 +99,6 @@
 1	python/refractor/framework/factory/creator/met.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/modifier.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/modifier.py: TRY004 Prefer `TypeError` exception for invalid type
-1	python/refractor/framework/factory/creator/muses.py: F841 Local variable `surface_pressure` is assigned to but never used
-1	python/refractor/framework/factory/creator/muses.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/factory/creator/muses.py: SIM118 Use `key in dict` instead of `key in dict.keys()`
-1	python/refractor/framework/factory/creator/muses.py: TRY002 Create your own exception
 1	python/refractor/framework/factory/creator/rayleigh.py: F401 [*] `numpy` imported but unused
 1	python/refractor/framework/factory/creator/rayleigh.py: F401 [*] `os` imported but unused
 1	python/refractor/framework/factory/creator/rayleigh.py: I001 [*] Import block is un-sorted or un-formatted
@@ -147,28 +136,6 @@
 1	python/refractor/framework/input/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
 1	python/refractor/framework/input/__init__.py: SIM201 Use `mname != "ipython"` instead of `not mname == "ipython"`
 1	python/refractor/framework/input/__init__.py: UP031 Use format specifiers instead of percent format
-1	python/refractor/framework/input/gmao.py: I001 [*] Import block is un-sorted or un-formatted
-3	python/refractor/framework/input/gmao.py: RUF012 Mutable default value for class attribute
-2	python/refractor/framework/input/gmao.py: TRY002 Create your own exception
-1	python/refractor/framework/input/gmao.py: UP004 [*] Class `GMAOFinder` inherits from `object`
-1	python/refractor/framework/input/gmao.py: UP004 [*] Class `GMAOReader` inherits from `object`
-1	python/refractor/framework/input/gmao.py: UP004 [*] Class `GMAOSupplier` inherits from `object`
-3	python/refractor/framework/muses_osp.py: B019 Use of `functools.lru_cache` or `functools.cache` on methods can lead to memory leaks
-1	python/refractor/framework/muses_osp.py: F523 [*] `.format` call has unused arguments at position(s): 1
-1	python/refractor/framework/muses_osp.py: F523 [*] `.format` call has unused arguments at position(s): 2
-1	python/refractor/framework/muses_osp.py: F821 Undefined name `cbase_dir`
-1	python/refractor/framework/muses_osp.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/muses_osp.py: RUF059 Unpacked variable `con_data` is never used
-1	python/refractor/framework/muses_osp.py: RUF059 Unpacked variable `con_press` is never used
-1	python/refractor/framework/muses_osp.py: RUF059 Unpacked variable `cov_data` is never used
-1	python/refractor/framework/muses_osp.py: RUF059 Unpacked variable `cov_press` is never used
-1	python/refractor/framework/muses_osp.py: SIM103 Return the condition directly
-12	python/refractor/framework/muses_osp.py: TRY002 Create your own exception
-1	python/refractor/framework/muses_osp.py: TRY004 Prefer `TypeError` exception for invalid type
-1	python/refractor/framework/muses_osp.py: UP004 [*] Class `MUSES_File` inherits from `object`
-1	python/refractor/framework/muses_osp.py: UP004 [*] Class `PressureOSP` inherits from `object`
-3	python/refractor/framework/muses_osp.py: UP011 [*] Unnecessary parentheses to `functools.lru_cache`
-13	python/refractor/framework/muses_osp.py: UP032 [*] Use f-string instead of `format` call
 1	python/refractor/framework/output/__init__.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/output/__init__.py: S102 Use of `exec` detected
 1	python/refractor/framework/output/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
