@@ -3,13 +3,13 @@
 # env/Makefile (plan F0 step 5):
 #
 #   script/check_all.sh [-j N] [--clean] [--update-baseline] [--no-python]
-#                       [--no-style | --style-only] NAME ...
+#                       [--no-lint] [--no-style | --style-only [--lint]] NAME ...
 #
 # NAME is a build name, the part after "build-": debug, release,
 # debug-multiview, debug-minimums, debug-newest, debug-lua, ... Each is
 # ../framework-build/build-NAME with its own environment
-# ../framework-build/pixi-env-NAME (env/README.md; FRAMEWORK_BUILD_AREA
-# overrides ../framework-build). Configure a missing one with
+# ../framework-build/pixi-env-NAME (env/README.md; script/build_area.sh
+# has how to put them somewhere else). Configure a missing one with
 # "make -C env configure ..." (script/ci_local.sh does that).
 #
 # For each NAME, in a clean environment (env -i, as env/Makefile and
@@ -33,7 +33,7 @@
 #             the C++ suites, so a unit_test filtered by RUN_TESTS can miss
 #             them)
 # Then once, in the environment of the first NAME (left out with
-# --no-style; --style-only runs only these, with no build):
+# --no-style; --style-only runs only the quick ones, with no build):
 #   format    the C++ of lib/ and test/ is formatted (script/format.sh
 #             --check); ruff format of the python waits for F7
 #   rt-files  the RT interface files are the output of
@@ -43,11 +43,10 @@
 #   ruff      ruff check of every tracked python file outside thirdparty/,
 #             the programs without a .py suffix included, against
 #             script/check_all_baseline/ruff_findings.txt
-#   clang-tidy  not yet: no .clang-tidy (F1 step 5); script/run_clang_tidy.sh
-#             runs it by hand
-# A "not yet" step turns into a failure when its configuration file appears,
-# so the placeholder can't be forgotten. Prints one line per step as it goes,
-# a summary table at the end, and exits non-zero if anything failed. Logs are
+#   clang-tidy  no findings of the checks of .clang-tidy in lib/
+#             (script/lint.sh); as heavy as a build, so left out with
+#             --no-lint and with --style-only
+# Prints one line per step as it goes, a summary table at the end, and exits non-zero if anything failed. Logs are
 # in each build directory, check_all_<step>.log.
 #
 # Options:
@@ -59,6 +58,8 @@
 #   --update-baseline  write the baselines from this run instead of comparing
 #                      (the warnings baseline only with --clean)
 #   --no-python        skip the python tests (the Lua compile check)
+#   --no-lint          skip clang-tidy
+#   --lint             after --style-only: clang-tidy too, still with no build
 #
 # The warning check only sees the files compiled in this run: an incremental
 # check after a separate build reports nothing for files built then. The
@@ -77,6 +78,7 @@ clean=no
 update=no
 python=yes
 style=yes
+lint=yes
 build_steps=yes
 usage() { sed -n '2,/^set -u/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; }
 while [ $# -gt 0 ]; do
@@ -85,8 +87,10 @@ while [ $# -gt 0 ]; do
     --clean) clean=yes; shift ;;
     --update-baseline) update=yes; shift ;;
     --no-python) python=no; shift ;;
+    --no-lint) lint=no; shift ;;
+    --lint) lint=yes; shift ;;
     --no-style) style=no; shift ;;
-    --style-only) build_steps=no; shift ;;
+    --style-only) build_steps=no; lint=no; shift ;;
     -h | --help) usage; exit 0 ;;
     -*) echo "check_all.sh: unknown option $1" >&2; usage >&2; exit 2 ;;
     *) break ;;
@@ -98,7 +102,7 @@ if [ $# -eq 0 ]; then
 fi
 
 srcdir=$(cd "$(dirname "$0")/.." && pwd)
-area=${FRAMEWORK_BUILD_AREA:-$(cd "$srcdir/.." && pwd)/framework-build}
+area=$("$srcdir/script/build_area.sh") || exit 2
 basedir=$srcdir/script/check_all_baseline
 compare="python3 $srcdir/script/compare_findings.py"
 pixi_dir=$(dirname "$(command -v pixi)")
@@ -165,18 +169,6 @@ check_findings() {
     echo "$out" > "$new"
     add_summary "$name" "$st" "" "FAILED: $(echo "$out" | tail -1) (see $new)${note:+; $note}"
     status=1
-  fi
-}
-
-# placeholder NAME STEP CONFIG MESSAGE: a step that doesn't exist yet. It
-# fails once CONFIG (a file in the source tree) exists, so it isn't
-# forgotten when the step becomes possible.
-placeholder() {
-  if [ -n "$3" ] && [ -e "$srcdir/$3" ]; then
-    add_summary "$1" "$2" "" "FAILED: $3 exists, but check_all.sh has no $2 step yet: add it"
-    status=1
-  else
-    add_summary "$1" "$2" "" "not yet: $4"
   fi
 }
 
@@ -334,7 +326,17 @@ if [ "$style" = yes ] && [ -n "$first" ]; then
   else
     check_findings "$name" ruff "$basedir/ruff_findings.txt" "$(wc -l < "$list") files" "$log"
   fi
-  placeholder "$name" clang-tidy .clang-tidy "no .clang-tidy (F1 step 5); script/run_clang_tidy.sh by hand"
+  if [ "$lint" = yes ]; then
+    t0=$(date +%s)
+    log=$area/build-$name/check_all_lint.log
+    if env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
+      pixi run --manifest-path "$area/pixi-env-$name" bash -c "cd '$area/build-$name' && '$srcdir/script/lint.sh' -j $jobs" > "$log" 2>&1; then
+      add_summary "$name" clang-tidy "$(($(date +%s) - t0))" "$(tail -n 1 "$log")"
+    else
+      add_summary "$name" clang-tidy "$(($(date +%s) - t0))" "$(tail -n 1 "$log") (see $log)"
+      status=1
+    fi
+  fi
 fi
 
 echo

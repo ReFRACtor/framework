@@ -1,0 +1,67 @@
+# clang-tidy checks of framework's C++ (script/run_clang_tidy.sh). The file is
+# cxx-python-skeleton's, whose header has the reasons for its settings, with
+# these differences:
+# - bugprone-throwing-static-initialization off: the findings are the unit
+#   and physical constants (lib/Support/unit.h) and test data.
+# - bugprone-empty-catch off: each is deliberate, with a comment
+#   (Output::write_best_attempt and the like).
+# Waiting for a later step of claude_notes/modernization_plan.md, which
+# switches them on:
+# - F1 step 6 (Exception and Printable from the skeleton):
+#   bugprone-exception-copy-constructor-throws and
+#   bugprone-crtp-constructor-accessibility.
+# - F4 (std::shared_ptr): modernize-make-shared, which doesn't see Boost's.
+# - F5, they change signatures the Python bindings and Lua name:
+#   modernize-pass-by-value, modernize-avoid-c-arrays and
+#   performance-unnecessary-value-param.
+Checks: >
+  -*,
+  modernize-use-override,
+  modernize-use-nullptr,
+  modernize-use-noexcept,
+  modernize-use-equals-default,
+  modernize-loop-convert,
+  modernize-deprecated-headers,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-empty-catch,
+  -bugprone-throwing-static-initialization,
+  -bugprone-exception-copy-constructor-throws,
+  -bugprone-crtp-constructor-accessibility,
+  readability-container-contains,
+  readability-redundant-*,
+  -readability-redundant-access-specifiers,
+  -readability-redundant-member-init,
+  readability-container-size-empty,
+  performance-*,
+  -performance-enum-size,
+  -performance-unnecessary-value-param,
+  modernize-use-using,
+  modernize-concat-nested-namespaces,
+  misc-use-anonymous-namespace,
+  modernize-use-ranges,
+  modernize-use-default-member-init,
+  cppcoreguidelines-special-member-functions,
+  cppcoreguidelines-pro-type-member-init,
+  google-explicit-constructor,
+  modernize-use-designated-initializers,
+  modernize-use-starts-ends-with,
+  modernize-use-std-numbers,
+  modernize-use-emplace,
+  modernize-min-max-use-initializer-list,
+  modernize-use-scoped-lock
+CheckOptions:
+  # A class with only "~X() = default" (often "override") is fine.
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
+  # Copy-only classes are fine (see above).
+  cppcoreguidelines-special-member-functions.AllowMissingMoveFunctions: true
+  modernize-use-std-numbers.DiffThreshold: '1e-10'
+  # Copying a Blitz array takes a reference to the same data. Local ones are
+  # made on purpose, so the compiler keeps their strides in registers.
+  performance-unnecessary-copy-initialization.AllowedTypes: 'blitz::Array;^Array$;ArrayAd'
+  # Names of test cases, and gfortran's names of module procedures.
+  bugprone-reserved-identifier.AllowedIdentifiers: '.*_gsl_sm__.*;freudenstein_roth__[ab];closest_point__free;__.*_MOD_.*'
+# Report on our headers too, but not on generated wrappers, vendored code or
+# copies of upstream code or of the shared rules.
+HeaderFilterRegex: '.*/lib/(Example|Heritage|Implementation|Interface|Lua|RadiativeTransfer|StateMapping|Support)/.*'
+ExcludeHeaderFilterRegex: '.*/(bindings|thirdparty|swig_rules)/.*|.*/Support/boost/.*'

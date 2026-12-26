@@ -437,3 +437,8 @@ add_custom_target(format
 add_custom_target(format-check
   COMMAND ${PROJECT_SOURCE_DIR}/script/format.sh --check ${PROJECT_SOURCE_DIR}
   VERBATIM USES_TERMINAL)
+# clang-tidy on all of lib/, in a build directory of env/linux
+add_custom_target(lint
+  COMMAND ${PROJECT_SOURCE_DIR}/script/lint.sh
+  WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+  VERBATIM USES_TERMINAL)

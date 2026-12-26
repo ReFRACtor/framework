@@ -4,10 +4,11 @@
 #   cd ../framework-build/build-debug
 #   pixi run --manifest-path ../pixi-env-debug bash -c \
 #     'python <srcdir>/script/make_compile_commands.py &&
-#      <srcdir>/script/run_clang_tidy.sh --checks=-*,modernize-use-nullptr <srcdir>/lib/Support/foo.cc ...'
+#      <srcdir>/script/run_clang_tidy.sh <srcdir>/lib/Support/foo.cc ...'
 #
-# Extra arguments are passed to clang-tidy. framework has no .clang-tidy yet
-# (F1 step 5 brings the shared one), so give --checks. It reads the compile
+# The checks are those of .clang-tidy. Extra arguments are passed to clang-tidy
+# (--checks=-*,modernize-use-nullptr for one check). script/lint.sh runs it on
+# all of framework's files. It reads the compile
 # commands script/make_compile_commands.py writes in clangd/ of the build
 # directory: those already have what the conda clang needs to parse code
 # built for the conda gcc (--gcc-install-dir and --sysroot of the conda gcc,

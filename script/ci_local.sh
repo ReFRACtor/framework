@@ -52,7 +52,7 @@ set -u
 #=======================================================================
 
 SRC=$(cd "$(dirname "$0")/.." && pwd)
-AREA=${FRAMEWORK_BUILD_AREA:-$(cd "$SRC/.." && pwd)/framework-build}
+AREA=$("$SRC/script/build_area.sh") || exit 2
 
 ALL_CONFIGS="default release multiview minimums lua oss style newest"
 OPTIONAL_CONFIGS="asan coverage clang16"
@@ -120,7 +120,7 @@ config_doc() {
     minimums) echo "Debug, env/minimums (python 3.13, gcc 16, Boost 1.92): build and tests" ;;
     newest) echo "canary: Debug, env/newest (no lock, newest conda-forge): build and tests" ;;
     lua) echo "Lua compile check: Debug, env/lua (lua, luabind; HAVE_LUA): build, C++ tests" ;;
-    style) echo "format (not yet), ruff against its baseline, clang-tidy (not yet); in debug's environment" ;;
+    style) echo "format, heritage, RT interface files, ruff against its baseline; in debug's environment (clang-tidy is in the debug check)" ;;
     asan) echo "by hand: Debug, REFRACTOR_SANITIZERS=address,undefined: build and tests" ;;
     coverage) echo "by hand: Debug, REFRACTOR_COVERAGE: build and tests (script/coverage.sh for the report)" ;;
     clang16) echo "by hand: Debug, env/clang16: C and C++ with clang 22 on gcc 16's libstdc++: build, warnings, tests" ;;
