@@ -46,8 +46,6 @@ set(DIR_SOURCES
     pca_fortran/pca_auxiliaries.f90
     pca_fortran/pca_eigensolvers.f90
     pca_rt.cc
-    radiant2.8_direct.F90
-    radiant_driver.cc
     radiative_transfer.cc
     radiative_transfer_imp_base.cc
     radiative_transfer_retrievable.cc

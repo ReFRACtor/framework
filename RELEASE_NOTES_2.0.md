@@ -220,6 +220,12 @@ from the plan's table when the bindings change.
   "UNKNOWN", or `DETECT` for `LRadDriver`), where it used to be undefined behavior. `HdfFile` with an unknown mode
   says "Unknown HdfFile mode N" (it said "This shouldn't happen").
 
+### Removed
+
+Nothing in framework or refractor-muses used these.
+
+* C++ `RadiantDriver` and the RADIANT 2.8 Fortran (it was never in the Python interface). Use `LidortRt` or `VlidortRt`.
+
 ## Changed results
 
 * `StateMappingGaussian` (the Gaussian aerosol shape) raised "Size of gradient in AutoDerivative doesn't match"
