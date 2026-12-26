@@ -152,12 +152,6 @@ target_compile_definitions(swig_wrap PRIVATE SWIG_HAVE_BOOST_SERIALIZATION)
 # convention
 target_compile_definitions(swig_wrap PRIVATE CMAKE_SWIG_FILE_NAMES)
 
-# If GPerftools is in use, add -DGperftools_FOUND to allow conditional compilation
-if(Gperftools_FOUND)
-    message(STATUS "Adding -DGperftools to swig_wrap target")
-    target_compile_definitions(swig_wrap PRIVATE Gperftools_FOUND)
-endif()
-
 
 # Ensure module has .so extension (required by python) on all platforms including OS X (where dylib would otherwise be the case)
 set_target_properties(swig_wrap PROPERTIES SUFFIX ".so")
