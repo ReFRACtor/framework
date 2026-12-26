@@ -70,8 +70,11 @@ from the plan's table when the bindings change.
   captured (`config.solver` was `None` and a retrieval stopped with "Solver object was not defined in
   configuration"). A configuration for the executor uses `creator.retrieval.ConnorSolverMAP` (the same Connor
   steps on the MAP problem, with one more parameter, `max_cost_function_calls`). The example configurations
-  (`test/unit/config/*_example_config.py`) now use it; `LegacyConnorSolver` itself is unchanged, and the
-  configuration fixtures written from the examples still hold a `ConnorSolver`.
+  (`test/unit/config/*_example_config.py`) now use it; `LegacyConnorSolver` itself is unchanged.
+* The configuration fixtures (`test/unit/data/in/configuration_fixture/*.bin.gz`) hold no `solver` any more, and
+  `initial_guess`, `a_priori` and `covariance` as `ArrayWithUnit` (`["initial_guess"].value` is the numpy array)
+  in place of a `CompositeInitialGuess`. A test that needs a `ConnorSolver` makes one from the fixture's
+  `state_vector`, `forward_model` and `observation`.
 * `Observer<T>`, `CacheInvalidatedObserver` and `Observable<T>` can't be copied or moved (a copy registered the
   original, or notified observers that never registered with it), so neither can a class derived from them unless
   it writes its own copy constructor (which then decides whether the copy registers). In Python, the `cache`

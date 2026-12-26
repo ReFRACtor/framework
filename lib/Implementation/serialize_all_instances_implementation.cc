@@ -33,7 +33,6 @@
 #include "cloud_3d_effect.h"
 #include "empirical_orthogonal_function.h"
 #include "example_level_1b.h"
-#include "example_level_1b_info.h"
 #include "example_met_file.h"
 #include "forward_model_with_cloud_handling.h"
 #include "ground_emissivity_piecewise.h"
@@ -43,7 +42,6 @@
 #include "ground_with_cloud_handling.h"
 #include "ils_gaussian.h"
 #include "ils_table.h"
-#include "initial_guess_value.h"
 #include "level_1b_cache.h"
 #include "nonuniform_spectrum_sampling.h"
 #include "pcloud_direct.h"
@@ -473,21 +471,6 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
       // Origin: F0 step 9, bug 83 (as many moments as stored, or more)
       BOOST_CHECK_MATRIX_CLOSE(A(13000, 3, 6), B(13000, 3, 6));
     });
-  add_object<InitialGuessValue>(T, a, "InitialGuessValue",
-    [] {
-      auto r = boost::make_shared<InitialGuessValue>();
-      Array<double, 1> v(2);
-      v = 1, 2;
-      Array<double, 2> c(2, 2);
-      c = 1, 0, 0, 2;
-      r->apriori(v);
-      r->apriori_covariance(c);
-      return r;
-    },
-    [](const InitialGuessValue& A, const InitialGuessValue& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.apriori(), B.apriori());
-      BOOST_CHECK_MATRIX_CLOSE(A.apriori_covariance(), B.apriori_covariance());
-    });
   add_object<ExampleMetFile>(T, a, "ExampleMetFile",
     [] { return boost::make_shared<ExampleMetFile>
         (serialize_test_data_dir() + "in/meteorology/example_met_data.h5",
@@ -495,9 +478,6 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
     [](const Meteorology& A, const Meteorology& B) {
       BOOST_CHECK_MATRIX_CLOSE(A.temperature(), B.temperature());
     }).print_name = "Meteorology";
-  add_object<ExampleLevel1bInfo>(T, a, "ExampleLevel1bInfo",
-    [] { return boost::make_shared<ExampleLevel1bInfo>
-        (serialize_test_data_dir() + "in/common/l1b_example_data.h5"); });
   add_object<Level1bCache>(T, a, "Level1bCache",
     [] { return boost::make_shared<Level1bCache>
         (*fixture_object<Level1b>(lamb, "level_1b")); },

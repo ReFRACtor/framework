@@ -1,4 +1,5 @@
 #include "serialized_configuration_fixture.h"
+#include "array_with_unit.h"
 
 // Unsure of why but without including unit_test_support.h the import of p_serialize_support.h fails with
 // complaints about GenericObject not being defined?!
@@ -27,9 +28,11 @@ void SerializedConfigurationFixture::init_variables()
     config_aerosol = obj_map->get<Aerosol>("aerosol");
     config_atmosphere = obj_map->get<RtAtmosphere>("atmosphere");
     config_state_vector = obj_map->get<StateVector>("state_vector");
-    config_solver = obj_map->get<ConnorSolver>("solver");
     config_spectral_window = obj_map->get<SpectralWindow>("spectral_window");
-    config_initial_guess = obj_map->get<InitialGuess>("initial_guess");
+    // Copies, so that a test can't change another object's data
+    config_initial_guess.reference(obj_map->get<ArrayWithUnit<double, 1> >("initial_guess")->value.copy());
+    config_a_priori.reference(obj_map->get<ArrayWithUnit<double, 1> >("a_priori")->value.copy());
+    config_covariance.reference(obj_map->get<ArrayWithUnit<double, 2> >("covariance")->value.copy());
     config_instrument = obj_map->get<Instrument>("instrument");
     config_temperature = obj_map->get<Temperature>("temperature");
     config_spectrum_sampling = obj_map->get<SpectrumSampling>("spectrum_sampling");

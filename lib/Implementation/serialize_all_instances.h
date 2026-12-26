@@ -87,6 +87,7 @@ void add_serialize_instances_fixture(SerializeInstanceTable& T);
 void add_serialize_instances_implementation(SerializeInstanceTable& T);
 void add_serialize_instances_solver(SerializeInstanceTable& T);
 void add_serialize_instances_rt(SerializeInstanceTable& T);
+void add_serialize_instances_heritage(SerializeInstanceTable& T);
 
 /// Test data directory (test/unit/data/), with trailing slash.
 std::string serialize_test_data_dir();

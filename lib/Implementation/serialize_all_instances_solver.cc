@@ -2,12 +2,11 @@
 // problems (Bard, Meyer) are built by hand, the retrieval ones on the
 // lambertian fixture's forward model, observation and state vector.
 #include "serialize_all_instances.h"
+#include "array_with_unit.h"
 #include "bard_ml_problem.h"
 #include "bard_nlls_problem.h"
 #include "chisq_convergence.h"
-#include "composite_initial_guess.h"
 #include "connor_convergence.h"
-#include "connor_solver.h"
 #include "connor_solver_map.h"
 #include "cost_minimizer_gsl.h"
 #include "fm_nlls_problem.h"
@@ -85,31 +84,35 @@ boost::shared_ptr<Observation> obs()
 { return fixture_object<Observation>(lamb, "observation"); }
 boost::shared_ptr<StateVector> sv()
 { return fixture_object<StateVector>(lamb, "state_vector"); }
-boost::shared_ptr<InitialGuess> ig()
-{ return fixture_object<InitialGuess>(lamb, "initial_guess"); }
+Array<double, 1> apriori()
+{ return fixture_object<ArrayWithUnit<double, 1> >(lamb, "a_priori")->value.copy(); }
+Array<double, 2> apriori_cov()
+{ return fixture_object<ArrayWithUnit<double, 2> >(lamb, "covariance")->value.copy(); }
+boost::shared_ptr<ConnorConvergence> connor_convergence()
+{ return boost::make_shared<ConnorConvergence>(fm(), 2.0, 7, 2, 1.4); }
 
 boost::shared_ptr<MaxAPosterioriStandard> map_standard()
 {
   return boost::make_shared<MaxAPosterioriStandard>
-    (fm(), obs(), sv(), ig()->apriori(), ig()->apriori_covariance());
+    (fm(), obs(), sv(), apriori(), apriori_cov());
 }
 
 boost::shared_ptr<MaxAPosterioriSqrtConstraint> map_sqrt()
 {
-  Array<double, 2> cov = ig()->apriori_covariance();
+  Array<double, 2> cov = apriori_cov();
   Array<double, 2> c(cov.shape());
   c = 0;
   for(int i = 0; i < c.rows(); ++i)
     c(i, i) = 1 / sqrt(cov(i, i));
   return boost::make_shared<MaxAPosterioriSqrtConstraint>
-    (fm(), obs(), sv(), ig()->apriori(), c);
+    (fm(), obs(), sv(), apriori(), c);
 }
 
 boost::shared_ptr<ConnorSolverMAP> connor_map()
 {
   return boost::make_shared<ConnorSolverMAP>
     (boost::make_shared<NLLSMaxAPosteriori>(map_standard()),
-     fixture_find<ConvergenceCheck>(lamb, "ConnorConvergence"), 10);
+     connor_convergence(), 10);
 }
 
 boost::shared_ptr<FmNLLSProblem> fm_nlls()
@@ -117,8 +120,8 @@ boost::shared_ptr<FmNLLSProblem> fm_nlls()
   Spectrum r = obs()->radiance_all(true);
   return boost::make_shared<FmNLLSProblem>
     (fm(), sv(), r.spectral_range().data(),
-     r.spectral_range().uncertainty(), ig()->apriori(),
-     ig()->apriori_covariance());
+     r.spectral_range().uncertainty(), apriori(),
+     apriori_cov());
 }
 }
 
@@ -218,18 +221,6 @@ void FullPhysics::add_serialize_instances_solver(SerializeInstanceTable& T)
         BOOST_CHECK_EQUAL(conv_a, conv_b);
       }
     });
-  add_object<ConnorSolverState>(T, a, "ConnorSolverState",
-    [] {
-      Array<double, 1> v(2);
-      v = 1, 2;
-      Array<double, 2> m(2, 2);
-      m = 1, 0.5, 0.5, 2;
-      return boost::make_shared<ConnorSolverState>
-        (v, v, m, m, v, 10, 5, 2, v, v, m, m, v, FitStatistic());
-    },
-    [](const ConnorSolverState& A, const ConnorSolverState& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.x_i(), B.x_i());
-    });
   // The retrieval problems on the fixture's forward model. Each holds
   // the whole forward model, so they are round tripped together in one
   // map (one archive of the graph, not five).
@@ -265,6 +256,8 @@ void FullPhysics::add_serialize_instances_solver(SerializeInstanceTable& T)
     .round_trip_in = grp;
   add_object<ConnorSolverMAP>(T, a, "ConnorSolverMAP",
     [] { return connor_map(); }).round_trip_in = grp;
+  add_object<ConnorConvergence>(T, a, "ConnorConvergence",
+    [] { return connor_convergence(); }).round_trip_in = grp;
   add_object<FmNLLSProblem>(T, a, "FmNLLSProblem",
     [] { return fm_nlls(); }).round_trip_in = grp;
 }

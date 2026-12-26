@@ -1,4 +1,5 @@
 #include "composite_initial_guess.h"
+#include "observer_count_test_support.h"
 #include "unit_test_support.h"
 #include <sstream>
 
@@ -108,6 +109,7 @@ BOOST_AUTO_TEST_CASE(nested)
   std::ostringstream os;
   outer.print(os);
   BOOST_CHECK_EQUAL(os.str(), "Composite Initial Guess");
+  BOOST_CHECK_EQUAL(base_print<InitialGuess>(outer), "InitialGuess");
   std::ostringstream os2;
   os2 << *i2;
   BOOST_CHECK_EQUAL(os2.str(), "InitialGuessBuilder");

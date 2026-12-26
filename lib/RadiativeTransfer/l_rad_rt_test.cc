@@ -437,7 +437,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
   // from LRad. We separately test LIDORT.
   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   StateVector& sv = *config_state_vector;
-  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
   int spec_index = 2;
   Array<double, 1> wn(1);
@@ -493,7 +493,7 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
   // from LRad. We separately test LIDORT.
   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   StateVector& sv = *config_state_vector;
-  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
   int spec_index = 2;
   Array<double, 1> wn(1);
@@ -534,7 +534,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order_quick)
 {
   // Origin: plan FT9 step 3, quick version of jac_first_order
   StateVector& sv = *config_state_vector;
-  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> sv0(config_initial_guess);
   std::vector<int> idx = quick_sv_index(sv, lrad_quick_lambertian_names);
   // Each calculation takes 0.6 s in Debug: the finite difference on
   // one element in each mode (the CO2, an aerosol, the ground), the
@@ -558,7 +558,7 @@ BOOST_AUTO_TEST_CASE(jac_second_order_quick)
 {
   // Origin: plan FT9 step 3, quick version of jac_second_order
   StateVector& sv = *config_state_vector;
-  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> sv0(config_initial_guess);
   Array<double, 1> wn(1);
   wn = 4820.0;
   // Each calculation takes 0.6 s in Debug: the finite difference on
@@ -780,7 +780,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
   // from LRad. We separately test LIDORT.
   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   StateVector& sv = *config_state_vector;
-  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
 
   int spec_index = 2;
@@ -839,7 +839,7 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
   // from LRad. We separately test LIDORT.
   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
   StateVector& sv = *config_state_vector;
-  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
   int spec_index = 2;
   Array<double, 1> wn(1);
@@ -878,7 +878,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order_quick)
 {
   // Origin: plan FT9 step 3, quick version of jac_first_order
   StateVector& sv = *config_state_vector;
-  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> sv0(config_initial_guess);
   std::vector<int> idx = quick_sv_index(sv, lrad_quick_coxmunk_names);
   // Each calculation takes 0.6 s in Debug: the finite difference on
   // one element in each mode (the CO2, an aerosol, the ground), the
@@ -902,7 +902,7 @@ BOOST_AUTO_TEST_CASE(jac_second_order_quick)
 {
   // Origin: plan FT9 step 3, quick version of jac_second_order
   StateVector& sv = *config_state_vector;
-  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> sv0(config_initial_guess);
   Array<double, 1> wn(1);
   wn = 4820.0;
   // Each calculation takes 0.6 s in Debug: the finite difference on

@@ -5,7 +5,6 @@
 #include "gas_absorption.h"
 #include "pcloud.h"
 #include "scale_cloud.h"
-#include "initial_guess.h"
 #include "rt_atmosphere.h"
 #include "xsec_table.h"
 #include "xsec_table_imp_base.h"
@@ -59,9 +58,6 @@ BOOST_AUTO_TEST_CASE(cloud_and_initial_guess_prints)
   s = 1.1, 1.2;
   ScaleCloudDirect sc(s);
   BOOST_CHECK_EQUAL(base_print<ScaleCloud>(sc), "ScaleCloud");
-  boost::shared_ptr<InitialGuess> ig =
-    fixture_find<InitialGuess>(lamb, "CompositeInitialGuess");
-  BOOST_CHECK_EQUAL(base_print<InitialGuess>(*ig), "InitialGuess");
 }
 
 // Origin: plan FT9 step 4b

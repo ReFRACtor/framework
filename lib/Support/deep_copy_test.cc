@@ -90,7 +90,7 @@ BOOST_AUTO_TEST_CASE(detached_atmosphere_jacobian)
   StateVector sv;
   sv.add_observer(*atm);
   atm->attach_children_to_sv(sv);
-  Array<double, 1> x0(config_initial_guess->initial_guess().copy());
+  Array<double, 1> x0(config_initial_guess.copy());
   sv.update_state(x0);
   double wn = 12929.94;
   // The optical depth's Jacobian is with respect to the variables the RT

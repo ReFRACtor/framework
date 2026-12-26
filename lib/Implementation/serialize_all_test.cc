@@ -100,6 +100,8 @@ BOOST_AUTO_TEST_CASE(round_trip_solver) { round_trip_area("solver"); }
 // Origin: plan FT3(a)
 BOOST_AUTO_TEST_CASE(round_trip_rt) { round_trip_area("rt"); }
 
+BOOST_AUTO_TEST_CASE(round_trip_heritage) { round_trip_area("heritage"); }
+
 // Origin: plan FT3(b)
 BOOST_AUTO_TEST_CASE(print_support) { print_area("support"); }
 // Origin: plan FT3(b)
@@ -113,6 +115,8 @@ BOOST_AUTO_TEST_CASE(print_implementation)
 BOOST_AUTO_TEST_CASE(print_solver) { print_area("solver"); }
 // Origin: plan FT3(b)
 BOOST_AUTO_TEST_CASE(print_rt) { print_area("rt"); }
+
+BOOST_AUTO_TEST_CASE(print_heritage) { print_area("heritage"); }
 
 // Every class named in the serialized test data has a table entry, so
 // the table follows the fixtures when they gain a class. The names are

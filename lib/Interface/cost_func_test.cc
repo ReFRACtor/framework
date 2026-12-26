@@ -17,7 +17,7 @@
 #include "max_likelihood.h"
 #include "model_measure.h"
 #include "convergence_check.h"
-#include "cost_function.h"
+#include "connor_convergence.h"
 #include "bard_nlls_problem.h"
 #include "bard_ml_problem.h"
 #include "nlls_solver_gsl.h"
@@ -321,14 +321,11 @@ BOOST_AUTO_TEST_CASE(model_measure_prints)
 }
 
 // Origin: plan FT9 step 4b
-BOOST_AUTO_TEST_CASE(convergence_and_cost_function)
+BOOST_AUTO_TEST_CASE(convergence_and_fit_statistic)
 {
-  boost::shared_ptr<ConvergenceCheck> c =
-    fixture_find<ConvergenceCheck>(lamb, "ConnorConvergence");
-  BOOST_CHECK_EQUAL(base_print<ConvergenceCheck>(*c), "ConvergenceCheck");
-  boost::shared_ptr<CostFunction> f =
-    fixture_find<CostFunction>(lamb, "ConnorCostFunction");
-  BOOST_CHECK_EQUAL(base_print<CostFunction>(*f), "CostFunction");
+  ConnorConvergence c(fixture_object<ForwardModel>(lamb, "forward_model"),
+                      2.0, 7, 2, 1.4);
+  BOOST_CHECK_EQUAL(base_print<ConvergenceCheck>(c), "ConvergenceCheck");
   FitStatistic fs;
   Array<double, 1> r(3), m(3);
   r = 1.0, 2.0, 2.0;

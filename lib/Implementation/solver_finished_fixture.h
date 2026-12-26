@@ -3,6 +3,7 @@
 
 #include "global_fixture.h"
 #include "serialized_configuration_fixture.h"
+#include "connor_solver.h"
 #include "error_analysis.h"
 
 namespace FullPhysics {

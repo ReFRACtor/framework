@@ -7,6 +7,7 @@
 #include "connor_solver.h"
 #include "connor_convergence.h"
 #include "model_measure_test_double.h"
+#include "observer_count_test_support.h"
 #include "observation_level_1b.h"
 #include "spectral_window_range.h"
 #include "standard_forward_model.h"
@@ -225,6 +226,7 @@ BOOST_FIXTURE_TEST_CASE(small_linear_problem, GlobalFixture)
   ConnorCostFunction cf(p.sv, p.fm, p.obs);
   BOOST_CHECK(cf.observation() == p.obs);
   BOOST_CHECK_EQUAL(cf.print_to_string(), "ConnorCostFunction");
+  BOOST_CHECK_EQUAL(base_print<CostFunction>(cf), "CostFunction");
   Array<double, 1> x(2), r, se;
   Array<double, 2> k;
   x = 1, 2;

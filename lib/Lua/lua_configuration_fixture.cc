@@ -48,8 +48,11 @@ void LuaConfigurationFixture::init_variables()
   config_pressure = lua_config["pressure"].value_ptr<Pressure>();
   config_instrument = lua_config["instrument"].value_ptr<Instrument>();
   config_spectral_window = lua_config["spec_win"].value_ptr<SpectralWindow>();
-  config_initial_guess = 
+  boost::shared_ptr<InitialGuess> ig =
     lua_config["initial_guess"].value_ptr<InitialGuess>();
+  config_initial_guess.reference(ig->initial_guess().copy());
+  config_a_priori.reference(ig->apriori().copy());
+  config_covariance.reference(ig->apriori_covariance().copy());
   config_solver = lua_config["conn_solver"].value_ptr<ConnorSolver>();
   // Allow this to fail, we don't have ground if we happen to be looking
   // up.
@@ -67,7 +70,7 @@ void LuaConfigurationFixture::init_variables()
   config_rt = lua_config["rt"].value_ptr<RadiativeTransfer>();
   config_forward_model = lua_config["forward_model"].value_ptr<ForwardModel>();
   config_observation = lua_config["observation"].value_ptr<Observation>();
-  sv_initial.reference(config_initial_guess->initial_guess());
+  sv_initial.reference(config_initial_guess);
   config_state_vector->update_state(sv_initial);
 
 }

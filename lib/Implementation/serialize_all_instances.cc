@@ -2,8 +2,6 @@
 #include "absorber.h"
 #include "aerosol_optical.h"
 #include "forward_model_with_cloud_handling.h"
-#include "connor_cost_function.h"
-#include "connor_solver.h"
 #include "forward_model.h"
 #include "absorber_xsec.h"
 #include "ground_coxmunk_plus_lambertian.h"
@@ -72,6 +70,7 @@ const SerializeInstanceTable& FullPhysics::serialize_instances()
     add_serialize_instances_implementation(table);
     add_serialize_instances_solver(table);
     add_serialize_instances_rt(table);
+    add_serialize_instances_heritage(table);
     return table;
   }();
   return table_once;
@@ -229,10 +228,6 @@ ObjList children(const boost::shared_ptr<GenericObject>& P)
       res.push_back(i->aerosol_extinction(j));
       res.push_back(i->aerosol_property(j));
     }
-  if(auto i = boost::dynamic_pointer_cast<ConnorSolver>(P)) {
-    res.push_back(i->cost_function());
-    res.push_back(i->convergence_check());
-  }
   if(auto i = boost::dynamic_pointer_cast<GroundCoxmunkPlusLambertian>(P)) {
     res.push_back(i->coxmunk());
     res.push_back(i->lambertian());
@@ -249,8 +244,6 @@ ObjList children(const boost::shared_ptr<GenericObject>& P)
   if(auto i = boost::dynamic_pointer_cast<AbsorberXSec>(P))
     for(int j = 0; j < i->number_species(); ++j)
       res.push_back(i->xsec_table(i->gas_name(j)));
-  if(auto i = boost::dynamic_pointer_cast<ConnorCostFunction>(P))
-    res.push_back(i->observation());
   add_state_mapping<AbsorberVmr>(P, res);
   add_state_mapping<AerosolExtinction>(P, res);
   add_state_mapping<AerosolProperty>(P, res);

@@ -6,7 +6,7 @@ import logging
 
 from refractor import framework as rf
 from refractor.framework import load_config_module, find_config_function
-from refractor.framework.factory import creator, process_config
+from refractor.framework.factory import creator, param, process_config
 from refractor.framework import write_shelve, GenericObjectMap
 
 logging.basicConfig(level=logging.INFO)
@@ -45,6 +45,18 @@ class SpectrumEffectListWithNull(creator.forward_model.SpectrumEffectList):
             res.append(v)
         return res
 
+class RetrievalWithoutSolver(creator.retrieval.RetrievalBaseCreator):
+    """NLLSRetrieval without its solver"""
+
+    a_priori = param.Array(dims=1)
+    covariance = param.Array(dims=2)
+
+    def create(self, **kwargs):
+        res = super().create(**kwargs)
+        for name in ("a_priori", "covariance"):
+            res[name] = self.common_store[name] = getattr(self, name)()
+        return res
+
 class SerializeConfigObjects(object):
 
     def __init__(self, config_fn):
@@ -65,21 +77,12 @@ class SerializeConfigObjects(object):
 
         self.config_def = config_func()
 
-        # The example configurations use ConnorSolverMAP (an IterativeSolver
-        # the executor can drive), but the fixtures keep the ConnorSolver of
-        # LegacyConnorSolver, with the examples' old parameters: ErrorAnalysis
-        # and the C++ fixture tests (serialized_configuration_fixture.cc,
-        # configuration_fixture.h, solver_finished_fixture.cc) and the python
-        # tests that read the fixture's solver take a ConnorSolver, and the
-        # observation is taken from its cost function below.
-        self.config_def["retrieval"]["solver"] = {
-            'creator': creator.retrieval.LegacyConnorSolver,
-            'max_iteration': 7,
-            'max_divergence': 2,
-            'max_chisq': 1.4,
-            'threshold': 2.0,
-            'gamma_initial': 10.0,
-        }
+        # The fixtures hold no solver: a test that needs one makes it from
+        # the state vector, forward model and observation. The examples'
+        # solver isn't made here either, since it would set the state
+        # vector's covariance.
+        self.config_def["retrieval"]["creator"] = RetrievalWithoutSolver
+        del self.config_def["retrieval"]["solver"]
         self.config_def["forward_model"]["spectrum_effect"]["creator"] = \
             SpectrumEffectListWithNull
 
@@ -125,29 +128,21 @@ class SerializeConfigObjects(object):
         for config_name in config_object_names:
             self.obj_map[config_name] = getattr(self.config_inst.atmosphere, config_name)
 
-        # Copy retrieval objects
-        config_object_names = [
-            "state_vector",
-            "solver",
-        ]
+        retrieval = self.config_inst.retrieval
+        self.obj_map["state_vector"] = retrieval.state_vector
 
-        for config_name in config_object_names:
-            self.obj_map[config_name] = self.config_inst.retrieval[config_name]
-
-        # Initial guess in Python configuration is reperesented by an array, wrap in an InitialGuess object
-        # to meet ConfigurationFixture interface
-        initial_guess_builder = rf.InitialGuessValue()
-        initial_guess_builder.apriori = self.config_inst.retrieval.initial_guess
-        initial_guess_builder.apriori_covariance = self.config_inst.retrieval.covariance
-        initial_guess_val = rf.CompositeInitialGuess()
-        initial_guess_val.add_builder(initial_guess_builder)
-        self.obj_map["initial_guess"] = initial_guess_val
-            
+        # A GenericObjectMap holds objects, not arrays, so these are wrapped
+        for name, cls in (("initial_guess", rf.ArrayWithUnit_double_1),
+                          ("a_priori", rf.ArrayWithUnit_double_1),
+                          ("covariance", rf.ArrayWithUnit_double_2)):
+            self.obj_map[name] = cls(retrieval[name], "dimensionless")
 
         # Remaining objects
         self.obj_map["spectral_window"] = self.config_inst.spec_win
         self.obj_map["level_1b"] = self.config_inst.input.l1b
-        self.obj_map["observation"] = self.config_inst.retrieval.solver.cost_function.observation
+        self.obj_map["observation"] = rf.ObservationLevel1b(
+            self.config_inst.input.l1b, self.config_inst.instrument,
+            self.config_inst.forward_model.spectral_grid)
         self.obj_map["rt"] = self.config_inst.radiative_transfer
 
     def dump(self, serialized_fn):

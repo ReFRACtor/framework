@@ -7,13 +7,14 @@ import pytest
 import refractor.framework as rf
 
 from test_support import *
+from test_support.connor_support import connor_solver
 
 pytestmark = require_serialize
 
 
 @pytest.fixture(scope="module")
 def solver():
-    return rf.read_shelve(serialized_test_data_dir + "lambertian_example_config.bin.gz").solver
+    return connor_solver(rf.read_shelve(serialized_test_data_dir + "lambertian_example_config.bin.gz"))
 
 
 # Origin: plan FT7: initial guess and a priori of different sizes

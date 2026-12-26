@@ -23,5 +23,5 @@ void AtmosphereFixture::attach_atmosphere_to_sv(boost::shared_ptr<AtmosphereStan
   atmosphere->attach_children_to_sv(*state_vector);
 
   // Push values initial values into the state vector
-  state_vector->update_state(config_initial_guess->initial_guess());
+  state_vector->update_state(config_initial_guess);
 }

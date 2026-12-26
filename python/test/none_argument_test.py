@@ -68,7 +68,9 @@ def test_connor_solver_solve_none_array_crashes():
         os.environ.setdefault("abs_top_srcdir", {os.environ['abs_top_srcdir']!r})
         c = rf.read_shelve({serialized_test_data_dir + "lambertian_example_config.bin.gz"!r})
         x = np.zeros(20)
-        c.solver.solve(None, x, np.eye(20))
+        solver = rf.ConnorSolver(rf.ConnorCostFunction(c.state_vector, c.forward_model, c.observation),
+                                 rf.ConnorConvergence(c.forward_model, 2.0, 7, 2, 1.4), 10.0)
+        solver.solve(None, x, np.eye(20))
         """)
     assert_crashed(r)
 

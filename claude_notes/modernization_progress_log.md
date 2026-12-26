@@ -3076,3 +3076,15 @@ The Lua configuration (`ci_local.sh lua`) builds and its C++ tests pass; its war
 (`debug-lua_warnings.txt`), so the script reports it failed. **Release** (clean build; its environment brought to the lock first): no new warning, the C++
 tests pass, Python 2592 passed, 16 skipped, 109 xfailed, run by hand after the wrapper fix. The sanitizer, clang and other
 configurations have not been run since step 2b: that is for the end of the phase.
+
+## 2026-12-26: F1 step 2c, the `Heritage` directories
+
+**(a) The fixtures and tests stop using the old solver and the initial guess classes.** The generator
+(`serialize_config_fixtures.py`) builds the retrieval without a solver and writes the initial guess, a priori and
+covariance as `ArrayWithUnit` (a `GenericObjectMap` holds objects, not arrays). `ConfigurationFixture` has three
+arrays (`config_initial_guess`, `config_a_priori`, `config_covariance`) and no `config_solver`; what tests the old
+solver makes one (`SolverFinishedFixture`, `test_support/connor_support.py`), with the parameters the fixtures' had.
+The eight fixtures were regenerated: every other object is the same as before, compared as XML, and the arrays equal
+the old initial guess exactly. The serialization table's entries of these classes are in
+`serialize_all_instances_heritage.cc`; `ConnorSolver` has a golden archive of its own (with the result of a
+retrieval in it, and no forward model, which would make it 5 MB), since the fixtures were its golden file before.

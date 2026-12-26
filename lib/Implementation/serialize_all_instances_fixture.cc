@@ -12,10 +12,6 @@
 #include "aerosol_shape_gaussian.h"
 #include "altitude_hydrostatic.h"
 #include "atmosphere_standard.h"
-#include "composite_initial_guess.h"
-#include "connor_convergence.h"
-#include "connor_cost_function.h"
-#include "connor_solver.h"
 #include "dispersion_polynomial.h"
 #include "example_level_1b.h"
 #include "example_met_file.h"
@@ -28,7 +24,6 @@
 #include "ils_grating.h"
 #include "ils_instrument.h"
 #include "ils_table.h"
-#include "initial_guess_value.h"
 #include "instrument_doppler.h"
 #include "l_rad_rt.h"
 #include "lidort_rt.h"
@@ -260,19 +255,9 @@ void FullPhysics::add_serialize_instances_fixture(SerializeInstanceTable& T)
   }
   add_fx<HresWrapper>(T, lamb, "HresWrapper").print_name =
     "StokesCoefficientConstant";
-  add_fx<CompositeInitialGuess>(T, lamb, "CompositeInitialGuess",
-    [](const CompositeInitialGuess& A, const CompositeInitialGuess& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.initial_guess(), B.initial_guess());
-      BOOST_CHECK_MATRIX_CLOSE(A.apriori_covariance(), B.apriori_covariance());
-    }).print_name = "Composite Initial Guess";
   // The classes of the lambertian fixture whose own archive holds most
   // of the graph, or large tables.
   add_fx<StandardForwardModel>(T, lamb, "StandardForwardModel")
-    .round_trip_in = whole;
-  add_fx<ConnorSolver>(T, lamb, "ConnorSolver").round_trip_in = whole;
-  add_fx<ConnorCostFunction>(T, lamb, "ConnorCostFunction")
-    .round_trip_in = whole;
-  add_fx<ConnorConvergence>(T, lamb, "ConnorConvergence")
     .round_trip_in = whole;
   add_fx<ObservationLevel1b>(T, lamb, "ObservationLevel1b")
     .round_trip_in = whole;

@@ -3,11 +3,9 @@
 
 #include "absorber.h"
 #include "aerosol_optical.h"
-#include "connor_solver.h"
 #include "spectral_window.h"
 #include "spectrum_sampling.h"
 #include "level_1b_sample_coefficient.h"
-#include "initial_guess.h"
 #include "ils_grating.h"
 #include "ils_instrument.h"
 #include "instrument.h"
@@ -37,9 +35,7 @@ public:
   boost::shared_ptr<Aerosol> config_aerosol;
   boost::shared_ptr<RtAtmosphere> config_atmosphere;
   boost::shared_ptr<StateVector> config_state_vector;
-  boost::shared_ptr<ConnorSolver> config_solver;
   boost::shared_ptr<SpectralWindow> config_spectral_window;
-  boost::shared_ptr<InitialGuess> config_initial_guess;
   boost::shared_ptr<Instrument> config_instrument;
   boost::shared_ptr<Pressure> config_pressure;
   boost::shared_ptr<Temperature> config_temperature;
@@ -49,6 +45,11 @@ public:
   boost::shared_ptr<ForwardModel> config_forward_model;
   boost::shared_ptr<Observation> config_observation;
   boost::shared_ptr<RadiativeTransfer> config_rt;
+
+  /// Initial guess, a priori and a priori covariance of the retrieval.
+  blitz::Array<double, 1> config_initial_guess;
+  blitz::Array<double, 1> config_a_priori;
+  blitz::Array<double, 2> config_covariance;
 
   /// Useful function that appears in a few tests, so collect here
   DoubleWithUnit high_res_extension(int Spec_index) const

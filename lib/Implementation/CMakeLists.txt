@@ -160,7 +160,6 @@ set(TEST_SOURCES
     bad_sample_noise_model_test.cc
     chisq_convergence_test.cc
     cloud_3d_effect_test.cc
-    composite_initial_guess_full_guess_test.cc
     connor_convergence_test.cc
     connor_cost_function_test.cc
     connor_iteration_log_test.cc
@@ -245,6 +244,7 @@ set(TEST_SOURCES
     scale_cloud_direct_test.cc
     serialize_all_instances.cc
     serialize_all_instances_fixture.cc
+    serialize_all_instances_heritage.cc
     serialize_all_instances_implementation.cc
     serialize_all_instances_rt.cc
     serialize_all_instances_solver.cc

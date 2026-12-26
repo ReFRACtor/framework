@@ -3,7 +3,9 @@
 
 #include "configuration_fixture.h"
 #include "lua_state.h"
+#include "connor_solver.h"
 #include "error_analysis.h"
+#include "initial_guess.h"
 #include <map>
 
 namespace FullPhysics {
@@ -23,6 +25,7 @@ public:
   { config_state_vector->update_state(sv_initial); }
 
   boost::shared_ptr<ErrorAnalysis> config_error_analysis;
+  boost::shared_ptr<ConnorSolver> config_solver;
 
   LuabindObject lua_config;
 protected:

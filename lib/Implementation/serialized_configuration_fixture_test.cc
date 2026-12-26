@@ -19,9 +19,12 @@ void check_valid_objects(const ConfigurationFixture& fixture)
     BOOST_CHECK(fixture.config_aerosol);
     BOOST_CHECK(fixture.config_atmosphere);
     BOOST_CHECK(fixture.config_state_vector);
-    BOOST_CHECK(fixture.config_solver);
     BOOST_CHECK(fixture.config_spectral_window);
-    BOOST_CHECK(fixture.config_initial_guess);
+    int n = fixture.config_state_vector->observer_claimed_size();
+    BOOST_CHECK_EQUAL(fixture.config_initial_guess.rows(), n);
+    BOOST_CHECK_EQUAL(fixture.config_a_priori.rows(), n);
+    BOOST_CHECK_EQUAL(fixture.config_covariance.rows(), n);
+    BOOST_CHECK_EQUAL(fixture.config_covariance.cols(), n);
     BOOST_CHECK(fixture.config_instrument);
     BOOST_CHECK(fixture.config_temperature);
     BOOST_CHECK(fixture.config_spectrum_sampling);
@@ -127,6 +130,17 @@ BOOST_AUTO_TEST_CASE(valid_objects)
         return;
     
     check_valid_objects(*this);
+}
+
+BOOST_AUTO_TEST_CASE(retrieval_arrays)
+{
+    IfstreamCs in(test_data_dir() + "expected/composite_initial_guess/full_initial_guess");
+    Array<double, 1> initial_guess_expt, a_priori_expt;
+    Array<double, 2> covariance_expt;
+    in >> initial_guess_expt >> a_priori_expt >> covariance_expt;
+    BOOST_CHECK_MATRIX_CLOSE(config_initial_guess, initial_guess_expt);
+    BOOST_CHECK_MATRIX_CLOSE(config_a_priori, a_priori_expt);
+    BOOST_CHECK_MATRIX_CLOSE(config_covariance, covariance_expt);
 }
 
 BOOST_AUTO_TEST_CASE(epsilon_check)

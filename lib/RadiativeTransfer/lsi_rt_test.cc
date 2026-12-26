@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE(err_est_jac)
   LsiRt rt(low_rt, high_rt, c);
 
   StateVector& sv = *config_state_vector;
-  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
 
   int spec_index = 0;
@@ -228,7 +228,7 @@ BOOST_AUTO_TEST_CASE(err_est_jac_quick)
   HdfFile c(test_data_dir() + "lua/example_static_input.h5");
   LsiRt rt(low_rt, high_rt, c);
   StateVector& sv = *config_state_vector;
-  Array<double, 1> sv0(config_initial_guess->initial_guess());
+  Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
   int spec_index = 0;
   // 11 wavenumbers 0.01 cm^-1 apart, as the long case

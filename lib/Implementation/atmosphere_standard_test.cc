@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE(rayleigh_atmosphere)
   StateVector sv;
   sv.add_observer(*atm_zeroext);
   atm_zeroext->attach_children_to_sv(sv);
-  sv.update_state(config_initial_guess->initial_guess());
+  sv.update_state(config_initial_guess);
   blitz::Array<double, 1> sv_value = sv.state();
   for(int i = 0; i < sv.state_vector_name().rows(); ++i) {
     std::cerr << sv.state_vector_name()(i) << std::endl;
