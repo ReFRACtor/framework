@@ -315,3 +315,48 @@ BOOST_AUTO_TEST_CASE(single_view_multi_view_jacobians)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+// A suite of its own, like the other vector runs above.
+BOOST_FIXTURE_TEST_SUITE(vlidort_rt_aerosol_jacobian, LidortLambertianFixture)
+
+// Origin: plan F1, bug list row 222. VLIDORT took the derivative of two
+// eigenvalues closer than 1e-4 as zero, so the vector Jacobian was off by up
+// to 2.7e-8 for I and 3.8e-9 for Q (1% of the smallest derivatives).
+BOOST_AUTO_TEST_CASE(against_finite_difference)
+{
+  Array<double, 1> sza_v(3), zen_v(3), azm_v(3);
+  sza_v = 30;
+  zen_v = 10;
+  azm_v = 20;
+  VlidortRt rt(config_atmosphere, stokes_coefs, sza_v, zen_v, azm_v, false, 4, 8, false, 3);
+  FeDisableException disable_fp;
+  double wn = 13000.0;
+  double eps = 1e-5;
+  Array<double, 1> x0(config_state_vector->state().copy());
+  ArrayAd<double, 1> r0(rt.stokes_and_jacobian_single_wn(wn, 0).copy());
+  BOOST_REQUIRE_EQUAL(r0.rows(), 3);
+  int num_checked = 0;
+  for(int j = 0; j < x0.rows(); ++j) {
+    std::string name = config_state_vector->state_vector_name()(j);
+    if(name.find("Aerosol") == std::string::npos)
+      continue;
+    ++num_checked;
+    Array<double, 1> x(x0.copy());
+    x(j) = x0(j) + eps;
+    config_state_vector->update_state(x);
+    Array<double, 1> rp(rt.stokes_single_wn(wn, 0).copy());
+    x(j) = x0(j) - eps;
+    config_state_vector->update_state(x);
+    Array<double, 1> rm(rt.stokes_single_wn(wn, 0).copy());
+    for(int i = 0; i < 3; ++i) {
+      double fd = (rp(i) - rm(i)) / (2 * eps);
+      double jac = r0.jacobian()(i, j);
+      BOOST_CHECK_MESSAGE(fabs(jac - fd) <= std::max(1e-6 * fabs(fd), 2e-11),
+                          name << ", stokes " << i << ": Jacobian " << jac
+                          << ", finite difference " << fd);
+    }
+  }
+  BOOST_CHECK(num_checked > 0);
+}
+
+BOOST_AUTO_TEST_SUITE_END()

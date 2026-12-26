@@ -607,6 +607,9 @@
       ENDIF
 
 !  Degeneracy mask
+!    ReFRACtor change 2026-12-25: limit 1.0D-08, was 1.0D-04. The linearization
+!    (VLIDORT_L_QHOM_SOLUTION) sets the derivatives of a degenerate eigenvalue
+!    and its eigenvector to zero, which is wrong for two that are only close
 
       IF ( DO_REAL_EIGENSOLVER(M,N) ) THEN
        DO AA = 1, NSTKS_NSTRMS
@@ -615,7 +618,7 @@
          DO K = 1, NSTKS_NSTRMS
            IF (K.NE.AA.AND..NOT.EIGENDEGEN(AA,N)) THEN
              KMUT= SQRT(REAL_KSQ(K))
-             EIGENDEGEN(AA,N) = (ABS(KMUT-KVAL).LT.1.0D-04)
+             EIGENDEGEN(AA,N) = (ABS(KMUT-KVAL).LT.1.0D-08)
            ENDIF
          ENDDO
        ENDDO

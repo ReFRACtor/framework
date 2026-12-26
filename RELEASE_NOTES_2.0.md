@@ -241,6 +241,10 @@ from the plan's table when the bindings change.
 * `VlidortRt` (and the VLIDORT driver) with nstokes 3 or 4: the Jacobian with respect to the aerosol was wrong
   (Q and U by up to a factor of 100 and of the wrong sign, I by 0.6 to 2%): the derivative of the b1 element was
   given VLIDORT with the wrong sign. Radiances are unchanged.
+* `VlidortRt` (and the VLIDORT driver) with nstokes 3 or 4: the Jacobian was slightly off when a layer has two nearly
+  equal eigenvalues (closer than 1e-4), whose derivatives VLIDORT took as 0: for the aerosol in the example
+  configuration up to 2.6e-4 relative for I and about 1% for the smallest derivatives of Q. The limit is 1e-8 now.
+  Radiances are unchanged.
 * `LRadRt` and `LRadDriver` with one Stokes element (e.g. wrapping a scalar RT) on a Cox-Munk or land BRDF surface:
   the first order wrote one element past its arrays (a bounds error in a Debug build, memory overwritten in an
   optimized one). Any result that depended on the overwritten memory may change.
