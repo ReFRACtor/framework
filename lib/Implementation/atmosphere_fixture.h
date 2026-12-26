@@ -11,8 +11,8 @@ namespace FullPhysics {
   ConfigurationFixture.
 
   This is pretty similar to ConfigurationFixture, but we have created 
-  a state vector that just has a clone of the Atmosphere. The
-  Atmsosphere clone gets created each time this Fixture is created, so
+  a state vector that just has a copy of the Atmosphere. The
+  Atmosphere copy gets created each time this Fixture is created, so
   we have a clean Atmosphere for testing (a previous test might have
   purposely put the Atmosphere in an error state). If you don't need a
   clean new Atmosphere each time, you might just want to use

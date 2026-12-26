@@ -16,6 +16,7 @@
 #include "unit_test_support.h"
 #include "snapshot_test_support.h"
 #include "observer_count_test_support.h"
+#include "deep_copy.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -85,13 +86,11 @@ BOOST_AUTO_TEST_CASE(xsec_table_imp_base)
   for(int i = 0; i < 5; ++i)
     v.value(i, 0) = 1e-20 + 1e-21 * i;
   v.units = Unit("cm^2");
-  XSecTableSimple t(g, v, 1e20);
+  auto tptr = boost::make_shared<XSecTableSimple>(g, v, 1e20);
+  XSecTableSimple& t = *tptr;
   BOOST_CHECK_MATRIX_CLOSE_TOL(t.XSecTableImpBase::spectral_grid().value,
                                g.value, 1e-12);
-  // clone makes the table with the constructor that takes the interpolators
-  boost::shared_ptr<XSecTable> c = t.clone();
-  boost::shared_ptr<XSecTableImpBase> ci =
-    boost::dynamic_pointer_cast<XSecTableImpBase>(c);
+  boost::shared_ptr<XSecTableImpBase> ci = deep_copy(tptr);
   BOOST_REQUIRE(ci);
   BOOST_CHECK_MATRIX_CLOSE_TOL(ci->spectral_grid().value, g.value, 1e-12);
   BOOST_CHECK_EQUAL(ci->spectral_grid().units.name(), units::nm.name());

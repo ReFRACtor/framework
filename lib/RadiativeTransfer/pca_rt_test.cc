@@ -7,6 +7,7 @@
 #include "pca_binning.h"
 #include "pca_rt.h"
 #include "snapshot_test_support.h"
+#include "deep_copy.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -141,20 +142,19 @@ BOOST_AUTO_TEST_CASE(no_aerosol)
 { 
   boost::shared_ptr<AtmosphereStandard> src_atm(boost::dynamic_pointer_cast<AtmosphereStandard>(atm));
 
-  std::vector<boost::shared_ptr<Altitude> > alt_clone;
-    BOOST_FOREACH(const boost::shared_ptr<Altitude>& a, src_atm->altitude_ptr())
-        alt_clone.push_back(a->clone());
+  // The parts of one copy, so they share one Pressure
+  auto c = deep_copy(src_atm);
 
   boost::shared_ptr<AtmosphereStandard>
-    atm_no_aerosol(new AtmosphereStandard(src_atm->absorber_ptr()->clone(),
-                                          src_atm->pressure_ptr()->clone(),
-                                          src_atm->temperature_ptr()->clone(),
-                                          src_atm->rayleigh_ptr()->clone(),
+    atm_no_aerosol(new AtmosphereStandard(c->absorber_ptr(),
+                                          c->pressure_ptr(),
+                                          c->temperature_ptr(),
+                                          c->rayleigh_ptr(),
                                           NULL,
-                                          src_atm->relative_humidity_ptr()->clone(),
-                                          src_atm->ground()->clone(),
-                                          alt_clone,
-                                          src_atm->constant_ptr()));
+                                          c->relative_humidity_ptr(),
+                                          c->ground(),
+                                          c->altitude_ptr(),
+                                          c->constant_ptr()));
 
   test_pca_rt(atm_no_aerosol, highres_grid(0));
  

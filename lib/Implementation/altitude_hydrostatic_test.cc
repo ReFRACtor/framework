@@ -1,6 +1,7 @@
 #include "altitude_hydrostatic.h"
 #include "serialized_configuration_fixture.h"
 #include "unit_test_support.h"
+#include "deep_copy.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -13,8 +14,9 @@ BOOST_AUTO_TEST_CASE(basic)
   boost::shared_ptr<Temperature> t = config_temperature;
   DoubleWithUnit lat(77.1828918457, units::deg);
   DoubleWithUnit height(416, units::m);
-  AltitudeHydrostatic a(p, t, lat, height);
-  boost::shared_ptr<Altitude> aclone = a.clone();
+  auto aptr = boost::make_shared<AltitudeHydrostatic>(p, t, lat, height);
+  AltitudeHydrostatic& a = *aptr;
+  boost::shared_ptr<Altitude> acopy = deep_copy(aptr);
   blitz::Array<double, 1> expect(19);
   
   expect =
@@ -26,7 +28,7 @@ BOOST_AUTO_TEST_CASE(basic)
 
   for(int i = 0; i < expect.rows(); ++i) {
     BOOST_CHECK_CLOSE(a.altitude(p->pressure_grid()(i)).value.value(), expect(i),1e-4);
-    BOOST_CHECK_CLOSE(aclone->altitude(p->pressure_grid()(i)).value.value(), expect(i),1e-4);
+    BOOST_CHECK_CLOSE(acopy->altitude(p->pressure_grid()(i)).value.value(), expect(i),1e-4);
   }
 
   expect = 
@@ -39,7 +41,7 @@ BOOST_AUTO_TEST_CASE(basic)
   for(int i = 0; i < expect.rows(); ++i) {
     BOOST_CHECK_CLOSE(a.gravity(p->pressure_grid()(i)).value.value(), 
                       expect(i),1e-4);
-    BOOST_CHECK_CLOSE(aclone->gravity(p->pressure_grid()(i)).value.value(), 
+    BOOST_CHECK_CLOSE(acopy->gravity(p->pressure_grid()(i)).value.value(), 
                       expect(i),1e-4);
   }
 

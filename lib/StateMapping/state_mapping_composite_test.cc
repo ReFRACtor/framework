@@ -53,7 +53,6 @@ BOOST_AUTO_TEST_CASE(name_index)
     StateMappingComposite comp(mappings);
     BOOST_CHECK_EQUAL(comp.state_vector_name_index(0), 1);
     BOOST_CHECK_EQUAL(comp.state_vector_name_index(2), 5);
-    BOOST_CHECK_EQUAL(comp.name(), comp.clone()->name());
 }
 
 BOOST_AUTO_TEST_CASE(serialize)

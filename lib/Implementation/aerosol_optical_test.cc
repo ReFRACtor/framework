@@ -7,6 +7,7 @@
 #include "aerosol_extinction_imp_base.h"
 #include "relative_humidity.h"
 #include "snapshot_test_support.h"
+#include "deep_copy.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -128,7 +129,8 @@ BOOST_AUTO_TEST_CASE(setter_observes_new_part)
     boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
   double wn = 12930.30;
   boost::shared_ptr<AerosolOptical> b = fresh_copy(*a);
-  boost::shared_ptr<AerosolExtinction> ext = b->aerosol_extinction(0)->clone();
+  boost::shared_ptr<AerosolExtinction> ext =
+    deep_copy(b->aerosol_extinction(0));
   b->aerosol_extinction(0, ext);
   Array<double, 2> od0 = b->extinction_optical_depth_each_layer(wn).value().copy();
   boost::shared_ptr<AerosolExtinctionImpBase> ext_imp =

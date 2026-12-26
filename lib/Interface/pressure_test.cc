@@ -11,6 +11,7 @@
 #include "unit_test_support.h"
 #include "snapshot_test_support.h"
 #include "observer_count_test_support.h"
+#include "deep_copy.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -144,9 +145,10 @@ BOOST_AUTO_TEST_CASE(temperature_offset)
   // trailing newline)
   REFRACTOR_CHECK_SNAPSHOT("print", base_print<TemperatureOffset>(*t0));
   BOOST_CHECK_EQUAL(base_print<TemperatureOffset>(*t0), "TemperatureOffset");
-  boost::shared_ptr<TemperatureOffset> t =
-    boost::dynamic_pointer_cast<TemperatureOffset>(t0->clone());
-  BOOST_REQUIRE(t);
+  boost::shared_ptr<TemperatureOffset> t = deep_copy(t0);
+  // Release the copy from the fixture's state vector
+  StateVector none;
+  t->notify_remove(none);
   BOOST_CHECK_EQUAL(t->TemperatureOffset::sub_state_identifier(),
                     "temperature_offset");
   BOOST_CHECK_EQUAL(t->temperature_offset_uncertainty(), 0.0);

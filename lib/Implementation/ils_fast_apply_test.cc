@@ -2,6 +2,7 @@
 #include "unit_test_support.h"
 #include "hdf_file.h"
 #include "sample_grid_spectral_domain.h"
+#include "deep_copy.h"
 #include <complex>
 
 using namespace FullPhysics;
@@ -162,7 +163,7 @@ BOOST_AUTO_TEST_CASE(direct_convolution)
   BOOST_CHECK_EQUAL(ils->hdf_band_name(), "b1");
   BOOST_CHECK_MATRIX_CLOSE(ils->pixel_grid().data(), c.grid->pixel_grid().data());
   BOOST_CHECK_CLOSE(ils->high_res_extension().value, 0.3, 1e-12);
-  boost::shared_ptr<Ils> cl = ils->clone();
+  boost::shared_ptr<Ils> cl = deep_copy(ils);
   BOOST_CHECK_MATRIX_CLOSE_TOL(cl->apply_ils(wn, c.rad, plist), expect, 1e-12);
   BOOST_CHECK(ils->print_to_string().find("IlsFastApply") == 0);
   BOOST_CHECK(ils->print_to_string().find("Band_1") != std::string::npos);

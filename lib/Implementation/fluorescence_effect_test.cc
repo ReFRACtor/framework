@@ -13,6 +13,7 @@
 #include "fluorescence_fixture.h"
 #include "forward_model_spectral_grid.h"
 #include "stokes_coefficient_constant.h"
+#include "deep_copy.h"
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -72,13 +73,14 @@ BOOST_AUTO_TEST_CASE(small_range)
 
   boost::shared_ptr<StokesCoefficient> stokes_coeff
     (new StokesCoefficientConstant(stokes_coeff_v));
-  // We clone the atmosphere. This has the effect of creating an
+  // We copy the atmosphere. This has the effect of creating an
   // atmosphere in the same state, but not attached to a state
   // vector. Since we are going to create our own state vector
   // shortly, this is what we want.
   boost::shared_ptr<AtmosphereStandard> config_atm_oco =
     boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
-  boost::shared_ptr<AtmosphereStandard> atm = config_atm_oco->clone();
+  boost::shared_ptr<AtmosphereStandard> atm =
+    detached_copy(config_atm_oco, config_state_vector);
   FluorescenceEffect fluor_created(coeff,
                                    atm, stokes_coeff, lza,
                                    spec_index, reference_wn, conv_unit);
@@ -169,7 +171,8 @@ public:
                      1, 0, 0, 0,
                      1, 0, 0, 0;
     stokes_coeff.reset(new StokesCoefficientConstant(stokes_coeff_v));
-    atm = boost::dynamic_pointer_cast<AtmosphereStandard>(F.config_atmosphere)->clone();
+    atm = detached_copy(boost::dynamic_pointer_cast<AtmosphereStandard>
+                        (F.config_atmosphere), F.config_state_vector);
   }
   boost::shared_ptr<FluorescenceEffect> create(const Array<double, 1>& Coeff,
      const boost::shared_ptr<StateMapping>& Map = boost::make_shared<StateMappingLinear>())

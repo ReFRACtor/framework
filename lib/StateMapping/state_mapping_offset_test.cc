@@ -25,8 +25,7 @@ BOOST_AUTO_TEST_CASE(basic)
   ArrayAd<double, 1> r = m.retrieval_state(ArrayAd<double, 1>(offsetee));
   BOOST_CHECK_EQUAL(r.rows(), 1);
   BOOST_CHECK_EQUAL(r.value()(0), 0.5);
-  boost::shared_ptr<StateMapping> c = m.clone();
-  BOOST_CHECK_EQUAL(c->name(), "offset");
+  BOOST_CHECK_EQUAL(m.name(), "offset");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

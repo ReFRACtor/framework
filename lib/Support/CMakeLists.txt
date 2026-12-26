@@ -60,6 +60,7 @@ set(TEST_SOURCES
     bin_map_test.cc
     blitz_array_serialize_support_test.cc
     closest_point_test.cc
+    deep_copy_test.cc
     director_example_test.cc
     expandvars_test.cc
     fp_exception_test.cc

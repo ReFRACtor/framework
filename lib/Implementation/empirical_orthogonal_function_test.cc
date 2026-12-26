@@ -9,6 +9,7 @@
 #include "accumulated_timer.h"
 #include "sample_grid_spectral_domain.h"
 #include "expected_failure_support.h"
+#include "deep_copy.h"
 #include <cstring>
 #include <new>
 #include <iostream>
@@ -321,8 +322,7 @@ BOOST_AUTO_TEST_CASE(interpolate_to_sample_grid)
 }
 
 // Origin: F0 step 6 (golden archives), bug 116. The constructor from a
-// waveform (empirical_orthogonal_function.h, the first one, also what
-// clone() used) left spec_index_, eof_scale_uncertainty_ and
+// waveform (empirical_orthogonal_function.h, the first one) left spec_index_, eof_scale_uncertainty_ and
 // scale_to_stddev_ uninitialized, so sub_state_identifier()
 // ("eof_<order>_<spec_index+1>") and print() read indeterminate values,
 // and serialization wrote them (the golden archive differed run to run).
@@ -351,20 +351,20 @@ BOOST_AUTO_TEST_CASE(waveform_constructor_initializes_members)
   BOOST_CHECK_EQUAL(id[1], "eof_1_1");
 }
 
-// Origin: F0 step 6, bug 116 (the sibling). clone() went through the
-// waveform constructor, so the clone of an EOF for another spectral index
-// had another sub_state_identifier(), and lost the scale to stddev.
-BOOST_AUTO_TEST_CASE(clone_keeps_members)
+// Origin: F0 step 6, bug 116 (the sibling). A copy keeps the spectral
+// index in its sub_state_identifier() and the scale to stddev.
+BOOST_AUTO_TEST_CASE(copy_keeps_members)
 {
   std::string fname = write_eof_file();
   HdfFile f(fname);
   Array<double, 1> u(6);
   u = 1, 2, 3, 4, 5, 6;
   ArrayWithUnit<double, 1> unc(u, rad_unit);
-  EmpiricalOrthogonalFunction e(1.0, f, unc, 1, 0, 2, "B2", "Eof", 2.5);
+  auto eptr = boost::make_shared<EmpiricalOrthogonalFunction>
+    (1.0, f, unc, 1, 0, 2, "B2", "Eof", 2.5);
+  EmpiricalOrthogonalFunction& e = *eptr;
   BOOST_CHECK_EQUAL(e.sub_state_identifier(), "eof_2_2");
-  boost::shared_ptr<InstrumentCorrection> c = e.clone();
-  auto ce = boost::dynamic_pointer_cast<EmpiricalOrthogonalFunction>(c);
+  auto ce = deep_copy(eptr);
   BOOST_REQUIRE(ce);
   BOOST_CHECK_EQUAL(ce->sub_state_identifier(), "eof_2_2");
   BOOST_CHECK_EQUAL(ce->print_to_string(), e.print_to_string());

@@ -4,6 +4,7 @@
 #include "state_vector.h"
 #include "spurr_brdf_types.h"
 #include "state_mapping_linear.h"
+#include "deep_copy.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -66,14 +67,14 @@ BOOST_AUTO_TEST_CASE(jacobian_is_identity_in_the_state_vector)
       BOOST_CHECK_SMALL(s.jacobian()(p, v) - (v == 3 + p ? 1.0 : 0.0), 1e-12);
 }
 
-BOOST_AUTO_TEST_CASE(names_and_clone)
+BOOST_AUTO_TEST_CASE(names_and_copy)
 {
   boost::shared_ptr<GroundRossLi> g = make_ground();
   BOOST_CHECK_EQUAL(g->state_vector_name_i(0), "Ground Ross-Li B1 Kiso");
   BOOST_CHECK_EQUAL(g->state_vector_name_i(4), "Ground Ross-Li B2 Kvol");
   BOOST_CHECK_EQUAL(g->state_vector_name_i(5), "Ground Ross-Li B2 Kgeo");
 
-  boost::shared_ptr<Ground> c = g->clone();
+  boost::shared_ptr<Ground> c = deep_copy(g);
   BOOST_CHECK_EQUAL((int) c->spurr_brdf_type(), (int) SpurrBrdfType::ROSSLI);
   BOOST_CHECK_CLOSE(c->surface_parameter(11500, 1).value()(2), 0.05, 1e-10);
 }

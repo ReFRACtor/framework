@@ -10,6 +10,7 @@
 #include "snapshot_test_support.h"
 #include "surface_temperature_direct.h"
 #include "state_vector.h"
+#include "deep_copy.h"
 
 #include <blitz/array.h>
 
@@ -61,7 +62,8 @@ BOOST_AUTO_TEST_CASE(rayleigh_atmosphere)
   // simply having the aerosol extinction set to 0 all give
   // the same results.
 
-  boost::shared_ptr<AtmosphereStandard> atm_zeroext = atm->clone();
+  boost::shared_ptr<AtmosphereStandard> atm_zeroext =
+    detached_copy(atm, statev);
   // Set state vector so that the extinction coefficient of
   // atm_zeroext is 0. 
   StateVector sv;
@@ -77,57 +79,37 @@ BOOST_AUTO_TEST_CASE(rayleigh_atmosphere)
   sv.update_state(sv_value);
 
   // Leave out the aerosol (null pointer)
-  boost::shared_ptr<Pressure> pressure_clone = atm->pressure_ptr()->clone();
-  boost::shared_ptr<Temperature> temperature_clone =
-    atm->temperature_ptr()->clone();
-  boost::shared_ptr<Rayleigh> rayleigh_clone = atm->rayleigh_ptr()->clone();
-  boost::shared_ptr<Ground> ground_clone = atm->ground()->clone();
-  std::vector<boost::shared_ptr<Altitude> > alt_clone;
-  BOOST_FOREACH(const boost::shared_ptr<Altitude>& a, atm->altitude_ptr())
-    alt_clone.push_back(a->clone());
-  boost::shared_ptr<Absorber> absorber_clone =
-    atm->absorber_ptr()->clone();
-  boost::shared_ptr<RelativeHumidity> rh_clone =
-    atm->relative_humidity_ptr()->clone();
+  auto c = detached_copy(atm, statev);
   boost::shared_ptr<AerosolOptical> aerosol_null;
   boost::shared_ptr<AtmosphereStandard> 
-    atm_rayleigh(new AtmosphereStandard(absorber_clone,
-                                   pressure_clone,
-                                   temperature_clone,
-                                   rayleigh_clone,
+    atm_rayleigh(new AtmosphereStandard(c->absorber_ptr(),
+                                   c->pressure_ptr(),
+                                   c->temperature_ptr(),
+                                   c->rayleigh_ptr(),
                                    aerosol_null,
-                                   rh_clone,
-                                   ground_clone,
-                                   alt_clone,
+                                   c->relative_humidity_ptr(),
+                                   c->ground(),
+                                   c->altitude_ptr(),
                                    atm->constant_ptr()));
 
   // Create an aerosol object with no aerosols defined
+  auto c2 = detached_copy(atm, statev);
   std::vector<boost::shared_ptr<AerosolExtinction> > empty_aext;
   std::vector<boost::shared_ptr<AerosolProperty> >   empty_aprop;
-  pressure_clone = atm->pressure_ptr()->clone();
-  temperature_clone = atm->temperature_ptr()->clone();
-  rayleigh_clone = atm->rayleigh_ptr()->clone();
-  ground_clone = atm->ground()->clone();
-  alt_clone.clear();
-  BOOST_FOREACH(const boost::shared_ptr<Altitude>& a, atm->altitude_ptr()) {
-    alt_clone.push_back(a->clone());
-  }
-  absorber_clone =  atm->absorber_ptr()->clone();
-  rh_clone = atm->relative_humidity_ptr()->clone();
 
   boost::shared_ptr<AerosolOptical> no_aerosol = boost::make_shared<AerosolOptical>(empty_aext,
                                                   empty_aprop,
-                                                  pressure_clone,
-                                                  rh_clone);
+                                                  c2->pressure_ptr(),
+                                                  c2->relative_humidity_ptr());
   boost::shared_ptr<AtmosphereStandard>
-    atm_no_aerosol(new AtmosphereStandard(absorber_clone,
-                                   pressure_clone,
-                                   temperature_clone,
-                                   rayleigh_clone,
+    atm_no_aerosol(new AtmosphereStandard(c2->absorber_ptr(),
+                                   c2->pressure_ptr(),
+                                   c2->temperature_ptr(),
+                                   c2->rayleigh_ptr(),
                                    no_aerosol,
-                                   rh_clone,
-                                   ground_clone,
-                                   alt_clone,
+                                   c2->relative_humidity_ptr(),
+                                   c2->ground(),
+                                   c2->altitude_ptr(),
                                    atm->constant_ptr()));
 
   BOOST_CHECK_MATRIX_CLOSE(atm_rayleigh->ground()->surface_parameter(12929.94, 0).value(),
@@ -188,29 +170,17 @@ BOOST_AUTO_TEST_CASE(rayleigh_atmosphere)
 BOOST_AUTO_TEST_CASE(uplooking_atmosphere)
 {
   // We check that leaving out the ground gives the same results 
-  boost::shared_ptr<Pressure> pressure_clone = atm->pressure_ptr()->clone();
-  boost::shared_ptr<Temperature> temperature_clone =
-    atm->temperature_ptr()->clone();
-  boost::shared_ptr<Rayleigh> rayleigh_clone = atm->rayleigh_ptr()->clone();
-  boost::shared_ptr<Aerosol> aerosol_clone =
-    atm->aerosol_ptr()->clone();
-  std::vector<boost::shared_ptr<Altitude> > alt_clone;
-  BOOST_FOREACH(const boost::shared_ptr<Altitude>& a, atm->altitude_ptr())
-    alt_clone.push_back(a->clone());
-  boost::shared_ptr<Absorber> absorber_clone =
-    atm->absorber_ptr()->clone();
-  boost::shared_ptr<RelativeHumidity> rh_clone =
-    atm->relative_humidity_ptr()->clone();
+  auto c = detached_copy(atm, statev);
   boost::shared_ptr<Ground> ground_null;
   boost::shared_ptr<AtmosphereStandard> 
-    atm_uplooking(new AtmosphereStandard(absorber_clone,
-                                    pressure_clone,
-                                    temperature_clone,
-                                    rayleigh_clone,
-                                    aerosol_clone,
-                                    rh_clone,
+    atm_uplooking(new AtmosphereStandard(c->absorber_ptr(),
+                                    c->pressure_ptr(),
+                                    c->temperature_ptr(),
+                                    c->rayleigh_ptr(),
+                                    c->aerosol_ptr(),
+                                    c->relative_humidity_ptr(),
                                     ground_null,
-                                    alt_clone,
+                                    c->altitude_ptr(),
                                     atm->constant_ptr()));
   boost::shared_ptr<StateVector> sv_uplooking(new StateVector());
   attach_atmosphere_to_sv(atm_uplooking, sv_uplooking);
@@ -254,46 +224,36 @@ BOOST_AUTO_TEST_CASE(no_aerosols)
 
 
   // Create an AerosolOptical object with no aerosols in it
-  boost::shared_ptr<Pressure> pressure_clone = atm->pressure_ptr()->clone();
-  boost::shared_ptr<RelativeHumidity> rh_clone = atm->relative_humidity_ptr()->clone();
+  auto c = detached_copy(atm, statev);
   std::vector<boost::shared_ptr<AerosolExtinction> > empty_aext;
   std::vector<boost::shared_ptr<AerosolProperty> >   empty_aprop;
   boost::shared_ptr<AerosolOptical> no_aerosol = boost::make_shared<AerosolOptical>(empty_aext,
                                                   empty_aprop,
-                                                  pressure_clone,
-                                                  rh_clone);
+                                                  c->pressure_ptr(),
+                                                  c->relative_humidity_ptr());
 
-  boost::shared_ptr<Temperature> temperature_clone =
-    atm->temperature_ptr()->clone();
-  boost::shared_ptr<Rayleigh> rayleigh_clone = atm->rayleigh_ptr()->clone();
-  boost::shared_ptr<Ground> ground_clone = atm->ground()->clone();
-  std::vector<boost::shared_ptr<Altitude> > alt_clone;
-  BOOST_FOREACH(const boost::shared_ptr<Altitude>& a, atm->altitude_ptr())
-    alt_clone.push_back(a->clone());
-  boost::shared_ptr<Absorber> absorber_clone =
-    atm->absorber_ptr()->clone();
 
   boost::shared_ptr<AtmosphereStandard>
-    atm_no_aerosol(new AtmosphereStandard(absorber_clone,
-                                   pressure_clone,
-                                   temperature_clone,
-                                   rayleigh_clone,
+    atm_no_aerosol(new AtmosphereStandard(c->absorber_ptr(),
+                                   c->pressure_ptr(),
+                                   c->temperature_ptr(),
+                                   c->rayleigh_ptr(),
                                    no_aerosol,
-                                   rh_clone,
-                                   ground_clone,
-                                   alt_clone,
+                                   c->relative_humidity_ptr(),
+                                   c->ground(),
+                                   c->altitude_ptr(),
                                    atm->constant_ptr()));
 
   boost::shared_ptr<AerosolOptical> aerosol_null;
   boost::shared_ptr<AtmosphereStandard>
-    atm_rayleigh(new AtmosphereStandard(absorber_clone,
-                                   pressure_clone,
-                                   temperature_clone,
-                                   rayleigh_clone,
+    atm_rayleigh(new AtmosphereStandard(c->absorber_ptr(),
+                                   c->pressure_ptr(),
+                                   c->temperature_ptr(),
+                                   c->rayleigh_ptr(),
                                    aerosol_null,
-                                   rh_clone,
-                                   ground_clone,
-                                   alt_clone,
+                                   c->relative_humidity_ptr(),
+                                   c->ground(),
+                                   c->altitude_ptr(),
                                    atm->constant_ptr()));
   /*
 
@@ -381,7 +341,7 @@ BOOST_AUTO_TEST_CASE(set_aerosol_and_timer)
 {
   double wn = 12929.94;
   Array<double, 1> od(atm->optical_depth_wrt_rt(wn, 0).value().copy());
-  boost::shared_ptr<Aerosol> ae = atm->aerosol_ptr()->clone();
+  boost::shared_ptr<Aerosol> ae = detached_copy(atm->aerosol_ptr(), statev);
   atm->set_aerosol(ae, *statev);
   BOOST_CHECK(atm->aerosol_ptr() == ae);
   BOOST_CHECK_MATRIX_CLOSE(atm->optical_depth_wrt_rt(wn, 0).value(), od);
