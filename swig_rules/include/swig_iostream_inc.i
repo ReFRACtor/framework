@@ -41,15 +41,11 @@ public:
   }
   std::streamsize write(const char* s, std::streamsize n)
   {
-    // Different format strings for python 2 vs 3. The "#" length argument
+    // The "#" length argument
     // is a plain int here (PY_SSIZE_T_CLEAN isn't defined), so cast down
     // rather than passing a Py_ssize_t -- passing the wrong size is
     // undefined behavior even though it happens to work on common ABIs.
-#if PY_MAJOR_VERSION > 2
     PyObject* res = PyObject_CallMethod(fh, "write", "(y#)", s, (int) n);
-#else
-    PyObject* res = PyObject_CallMethod(fh, "write", "(s#)", s, (int) n);
-#endif
     if(res == NULL) {
       throw std::runtime_error("Call to FileHandle write failed");
     } else {

@@ -227,6 +227,7 @@ Nothing in framework or refractor-muses used these.
 * C++ `RadiantDriver` and the RADIANT 2.8 Fortran (it was never in the Python interface). Use `LidortRt` or `VlidortRt`.
 * `HdfConstant`, a stub that read nothing from its file. Use `DefaultConstant`.
 * `Perturbation`, `CompositePerturbation` and `PerturbationBuilder`. `FdForwardModel` takes its perturbations as an array.
+* The Python 2 operator names `__div__` and `__rdiv__` (`Unit`, `DoubleWithUnit`, `ScalarWithUnit`, `AutoDerivative`). `/` works as before.
 
 ## Changed results
 

@@ -35,10 +35,6 @@ public:
     void _units_set(const FullPhysics::Unit& U) {$self->units = U;}
     ScalarWithUnit<T> __mul__(const ScalarWithUnit<T>& Y) 
     { return *$self * Y; }
-    // Python 2 division operator name
-    ScalarWithUnit<T> __div__(const ScalarWithUnit<T>& Y) 
-    { return *$self / Y; }
-    // Python 3 division operator name
     ScalarWithUnit<T> __truediv__(const ScalarWithUnit<T>& Y) 
     { return *$self / Y; }
     ScalarWithUnit<T> __add__(const ScalarWithUnit<T>& Y) 
