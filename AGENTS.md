@@ -6,7 +6,7 @@ ReFRACtor (Reusable Framework for Retrieval of Atmospheric Composition) is a mul
 
 ## Build and Test
 
-The framework is normally built by the sibling deployment repo `../refractor-build-supplement` (its own CLAUDE.md covers the full MUSES stack), into a pixi conda environment. The `configure.sh`/`python.sh` venv scripts in this repo are legacy and not the normal path.
+The framework is normally built by the sibling deployment repo `../refractor-build-supplement` (its own CLAUDE.md covers the full MUSES stack), into a pixi conda environment.
 
 ### Framework's own environment (`env/`, the default for framework work since 2026-11-24)
 

@@ -11,11 +11,6 @@
 1	bin/write_optical_properties.py: LOG002 Use `__name__` with `logging.getLogger()`
 1	bindings/python/setup.py: I001 [*] Import block is un-sorted or un-formatted
 1	bindings/python/setup.py: S102 Use of `exec` detected
-1	conda_recipe/refractor-framework/framework-post-link.py: I001 [*] Import block is un-sorted or un-formatted
-3	conda_recipe/refractor-framework/framework-post-link.py: PLR1722 Use `sys.exit()` instead of `exit`
-1	conda_recipe/refractor-framework/framework-post-link.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	conda_recipe/refractor-framework/framework-post-link.py: SIM115 Use a context manager for opening files
-4	conda_recipe/refractor-framework/framework-post-link.py: UP031 Use format specifiers instead of percent format
 1	lib/fmodel_create.py: I001 [*] Import block is un-sorted or un-formatted
 1	lib/fmodel_create.py: SIM115 Use a context manager for opening files
 2	lib/fmodel_create.py: UP031 Use format specifiers instead of percent format

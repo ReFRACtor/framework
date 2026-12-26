@@ -1705,7 +1705,8 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    macro blocks format sensibly, or fence them with `// clang-format off`). `LuaCallback`, `LuaState` and
    `LuabindObject` leave the Python bindings in F5. The vendored Lua and luabind tarballs are
    left in place (§0: `thirdparty/` stays).
-2. **Delete dead files.** Decided (§0): `environment.yml`, `Dockerfile`, `configure.sh`, `python.sh`,
+2. **Delete dead files.** **Done 2026-12-25** (all of `conda_recipe/`, the instrument and tool recipes in it
+   included, the maintainer the same day; the README named none of them). Decided (§0): `environment.yml`, `Dockerfile`, `configure.sh`, `python.sh`,
    `requirements.txt`, `.travis.yml`, `conda_recipe/` (its luabind recipe has moved to the supplement, done
    2026-11-22, F0 step 2; its `lidort`, `twostream` and `first_order` recipes are worth a look when writing the VLIDORT one), and
    the mentions of them in `AGENTS.md` and the README. `thirdparty/` stays whole. Still
