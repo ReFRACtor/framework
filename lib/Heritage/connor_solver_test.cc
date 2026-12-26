@@ -193,10 +193,10 @@ BOOST_AUTO_TEST_CASE(averaging_kernel_test)
   if(false) {
     // write out expected values
     std::cerr << std::setprecision(20) << std::scientific;
-    std::cerr << "double ak_0_0 = " << ak(0, 0) << ";" << std::endl;
-    std::cerr << "double ak_0_1 = " << ak(0, 1) << ";" << std::endl;
-    std::cerr << "double ak_1_1 = " << ak(1, 1) << ";" << std::endl;
-    std::cerr << "double ak_1_2 = " << ak(1, 2) << ";" << std::endl;
+    std::cerr << "double ak_0_0 = " << ak(0, 0) << ";" << '\n';
+    std::cerr << "double ak_0_1 = " << ak(0, 1) << ";" << '\n';
+    std::cerr << "double ak_1_1 = " << ak(1, 1) << ";" << '\n';
+    std::cerr << "double ak_1_2 = " << ak(1, 2) << ";" << '\n';
   }
 
   double ak_0_0 = 2.60450323353874073785e-04;

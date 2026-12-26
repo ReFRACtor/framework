@@ -39,7 +39,7 @@ std::vector<boost::shared_ptr<Level1b>> ExampleLevel1bInfo::level1b_list()
 
   std::vector<boost::shared_ptr<Level1b>> level1b_series =
       std::vector<boost::shared_ptr<Level1b>>();
-  for(auto obs_str : obs_arr) {
+  for(const auto& obs_str : obs_arr) {
     boost::shared_ptr<Level1b> new_level1b =
         boost::make_shared<ExampleLevel1b>(input_, obs_str);
     level1b_series.push_back(new_level1b);

@@ -14,7 +14,7 @@ namespace FullPhysics {
 class LogTiming : public Printable<LogTiming>, public Observer<ConnorSolver> {
 public:
   LogTiming();
-  virtual ~LogTiming() {};
+  ~LogTiming() override = default;
   void notify_update(const ConnorSolver& Solver) override;
   virtual void print(std::ostream& Os) const { Os << "LogTiming"; }
   virtual void write_to_log(const std::string& Prefix = "") const;

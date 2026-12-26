@@ -16,7 +16,7 @@ public:
                       const boost::shared_ptr<RtAtmosphere>& Atm,
                       const boost::shared_ptr<ForwardModel>& Fm,
                       const boost::shared_ptr<Observation>& Inst_meas);
-  virtual ~ConnorErrorAnalysis() {}
+  ~ConnorErrorAnalysis() override = default;
   blitz::Array<double, 1> residual() const override
   {
     return solver->residual();

@@ -105,15 +105,10 @@ prop_fname(Aerosol_property.file_name()), lat(Latitude), lon(Longitude)
   number_merra_particle_ = 0;
   for(int counter = 0; counter < aod_sort_index.shape()[0]; ++counter) {
     int i = aod_sort_index(counter);
-    bool select;
-    if(counter < Min_types)
-      select = true;
-    else if(aod_frac(counter, 0, 0) > Exp_aod ||
-            (1 - aod_frac(counter, 0, 0)) * total_aod < Max_residual ||
-            counter >= Max_types)
-      select = false;
-    else
-      select = true;
+    bool select = counter < Min_types ||
+                  !(aod_frac(counter, 0, 0) > Exp_aod ||
+                    (1 - aod_frac(counter, 0, 0)) * total_aod < Max_residual ||
+                    counter >= Max_types);
     if(select) {
       ++number_merra_particle_;
       double aod = aod_gauss(3, i);

@@ -154,7 +154,7 @@ BOOST_AUTO_TEST_CASE(dejian_example)
 namespace {
 class MerraSetup {
 public:
-  MerraSetup(const std::string& Dir)
+  explicit MerraSetup(const std::string& Dir)
     : aprop(Dir + "in/aerosol/l2_merra_aerosol.h5"),
       mclimate(Dir + "in/merra/MERRA_Composite_Selection_M02_O2A.hdf5"),
       cov(3, 3)
@@ -223,10 +223,8 @@ BOOST_AUTO_TEST_CASE(options)
 
   std::ostringstream os;
   os << *m;
-  BOOST_CHECK(os.str().find("MerraAerosol: (Logarithmic, Not RH aerosol)") !=
-              std::string::npos);
-  BOOST_CHECK(os.str().find("MERRA_Composite_Selection_M02_O2A.hdf5") !=
-              std::string::npos);
+  BOOST_CHECK(os.str().contains("MerraAerosol: (Logarithmic, Not RH aerosol)"));
+  BOOST_CHECK(os.str().contains("MERRA_Composite_Selection_M02_O2A.hdf5"));
 }
 
 BOOST_AUTO_TEST_CASE(add_aerosol)

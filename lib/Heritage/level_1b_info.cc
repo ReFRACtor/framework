@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <functional>
 #include <boost/lexical_cast.hpp>
 #include <boost/geometry.hpp>
@@ -34,10 +35,9 @@ DoubleWithUnit Level1bInfo::obs_distance(boost::shared_ptr<Level1b> level1b_ptr,
   DoubleWithUnit curr_lat = level1b->latitude(spec_index);
   DoubleWithUnit curr_lon = level1b->longitude(spec_index);
   // TODO: Add typedef for spherical_point someplace globally?
-  typedef boost::geometry::model::point<
+  using spherical_point = boost::geometry::model::point<
       double, 2,
-      boost::geometry::cs::spherical_equatorial<boost::geometry::degree>>
-      spherical_point;
+      boost::geometry::cs::spherical_equatorial<boost::geometry::degree>>;
   spherical_point in_point(lon, lat);
   spherical_point curr_point(curr_lon.value, curr_lat.value);
   // Uses strategy::distance::haversine to get distance
@@ -77,7 +77,7 @@ Level1bInfo::close_obs(double lat, double lon, DoubleWithUnit threshold,
 
   std::vector<boost::shared_ptr<Level1b>> close_observations =
       std::vector<boost::shared_ptr<Level1b>>();
-  for(auto level1b : all_level1b) {
+  for(const auto& level1b : all_level1b) {
     DoubleWithUnit dist =
         Level1bInfo::obs_distance(level1b, lat, lon, spec_index)
             .convert(threshold.units);
@@ -95,7 +95,7 @@ Level1bInfo::closest_obs_n(double lat, double lon, int n, int spec_index)
   auto compare_level1b_latlon =
       std::bind(Level1bInfo::compare_level1b_distance, std::placeholders::_1,
                 std::placeholders::_2, lat, lon, spec_index);
-  std::sort(all_level1b.begin(), all_level1b.end(), compare_level1b_latlon);
+  std::ranges::sort(all_level1b, compare_level1b_latlon);
 
   std::vector<boost::shared_ptr<Level1b>> closest_observations =
       std::vector<boost::shared_ptr<Level1b>>();
@@ -113,7 +113,7 @@ boost::shared_ptr<Level1b> Level1bInfo::closest_obs(double lat, double lon,
 {
   std::vector<boost::shared_ptr<Level1b>> closest =
       closest_obs_n(lat, lon, 1, spec_index);
-  if(closest.size()) {
+  if(!closest.empty()) {
     return closest.front();
   }
   return boost::shared_ptr<Level1b>();
@@ -126,7 +126,7 @@ Level1bInfo::close_obs(Time search_time, Time threshold, int spec_index)
 
   std::vector<boost::shared_ptr<Level1b>> close_observations =
       std::vector<boost::shared_ptr<Level1b>>();
-  for(auto level1b : all_level1b) {
+  for(const auto& level1b : all_level1b) {
     double timediff = std::abs(level1b->time(spec_index) - search_time);
     if(std::abs(threshold.unix_time()) - timediff > 0) {
       close_observations.push_back(level1b);
@@ -143,7 +143,7 @@ Level1bInfo::closest_obs_n(Time search_time, int n, int spec_index)
   auto compare_level1b_timediff =
       std::bind(Level1bInfo::compare_level1b_time, std::placeholders::_1,
                 std::placeholders::_2, search_time, spec_index);
-  std::sort(all_level1b.begin(), all_level1b.end(), compare_level1b_timediff);
+  std::ranges::sort(all_level1b, compare_level1b_timediff);
 
   std::vector<boost::shared_ptr<Level1b>> closest_observations =
       std::vector<boost::shared_ptr<Level1b>>();
@@ -161,7 +161,7 @@ boost::shared_ptr<Level1b> Level1bInfo::closest_obs(Time search_time,
 {
   std::vector<boost::shared_ptr<Level1b>> closest =
       closest_obs_n(search_time, 1, spec_index);
-  if(closest.size()) {
+  if(!closest.empty()) {
     return closest.front();
   }
   return boost::shared_ptr<Level1b>();

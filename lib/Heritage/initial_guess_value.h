@@ -13,8 +13,8 @@ namespace FullPhysics {
 
 class InitialGuessValue : public InitialGuessBuilder {
 public:
-  InitialGuessValue() {}
-  virtual ~InitialGuessValue() {}
+  InitialGuessValue() = default;
+  ~InitialGuessValue() override = default;
   int number_element() const override { return apriori_.rows(); }
   void build_initial_value(blitz::Array<double, 1>& v,
                            int index) const override;

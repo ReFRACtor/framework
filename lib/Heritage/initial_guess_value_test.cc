@@ -128,9 +128,9 @@ BOOST_AUTO_TEST_CASE(print_and_serialize)
   ig->apriori_covariance(m);
   std::ostringstream os;
   os << *ig;
-  BOOST_CHECK(os.str().find("InitialGuessValue") != std::string::npos);
-  BOOST_CHECK(os.str().find("Apriori") != std::string::npos);
-  BOOST_CHECK(os.str().find("Covariance") != std::string::npos);
+  BOOST_CHECK(os.str().contains("InitialGuessValue"));
+  BOOST_CHECK(os.str().contains("Apriori"));
+  BOOST_CHECK(os.str().contains("Covariance"));
   if(!have_serialize_supported())
     return;
   boost::shared_ptr<CompositeInitialGuess> c(new CompositeInitialGuess);

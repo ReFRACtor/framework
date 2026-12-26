@@ -23,7 +23,7 @@ public:
                double Exp_aod = 0.8, int Min_types = 2, int Max_types = 4,
                bool Linear_aod = false, bool Relative_humidity_aerosol = false,
                double Max_residual = 0.005, double Reference_wn = 1e4 / 0.755);
-  virtual ~MerraAerosol() {}
+  ~MerraAerosol() override = default;
   boost::shared_ptr<Aerosol> aerosol() const;
   void add_aerosol(const boost::shared_ptr<AerosolExtinction>& Aext,
                    const boost::shared_ptr<AerosolProperty>& Aprop,

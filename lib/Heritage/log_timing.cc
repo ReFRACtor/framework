@@ -46,7 +46,7 @@ LogTiming::LogTiming() : number_divergent(-1), number_iteration(-1)
     if(proc.good()) {
       proc.exceptions(std::ifstream::badbit | std::ifstream::failbit |
                       std::ifstream::eofbit);
-      std::string ln = "";
+      std::string ln;
       std::smatch m;
       while(!std::regex_match(ln, m, std::regex("model name\\s*:\\s*(.*)")))
         getline(proc, ln);
@@ -75,7 +75,7 @@ void LogTiming::write_to_log(const std::string& Prefix) const
   // Grab all the timing information at once, so we don't have
   // inconsistent times in the report.
   double wtime = static_cast<double>(wall_clock.elapsed().user);
-  struct rusage r_usage;
+  struct rusage r_usage{};
   int status = getrusage(RUSAGE_SELF, &r_usage);
   if(status != 0)
     throw Exception("Call to getrusage failed");
@@ -105,7 +105,7 @@ void LogTiming::write_to_log(const std::string& Prefix) const
     std::ifstream proc("/proc/self/status");
     proc.exceptions(std::ifstream::badbit | std::ifstream::failbit |
                     std::ifstream::eofbit);
-    std::string ln = "";
+    std::string ln;
     std::smatch m;
     while(!std::regex_match(ln, m, std::regex("VmPeak:\\s*(\\d+)\\s*kB")))
       getline(proc, ln);

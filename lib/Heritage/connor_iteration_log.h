@@ -20,7 +20,8 @@ class ConnorIterationLog : public Printable<ConnorIterationLog>,
 public:
   static const int SV_PRINT_WIDTH = 17;
 
-  ConnorIterationLog(const boost::shared_ptr<StateVector>& Sv) : sv_obj(Sv) {};
+  explicit ConnorIterationLog(const boost::shared_ptr<StateVector>& Sv)
+    : sv_obj(Sv) {};
 
   void notify_update(const ConnorSolver& solver) override;
 

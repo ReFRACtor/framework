@@ -11,7 +11,7 @@ public:
   int d_val() const { return d; }
   int d_val_fake_error() const { throw Exception("fake error"); }
   Array<int, 2> a_val() const { return a; }
-  int d;
+  int d = 0;
   Array<int, 2> a;
 };
 
@@ -92,7 +92,7 @@ BOOST_AUTO_TEST_CASE(error_abandons_file)
   h.close();
   hf->close();
   // The normal file is abandoned
-  BOOST_CHECK(fopen("output_hdf_iteration_err.h5", "r") == 0);
+  BOOST_CHECK(fopen("output_hdf_iteration_err.h5", "r") == nullptr);
   BOOST_CHECK_EQUAL(errno, ENOENT);
 }
 

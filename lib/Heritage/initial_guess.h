@@ -11,7 +11,7 @@ namespace FullPhysics {
 *******************************************************************/
 class InitialGuess : public Printable<InitialGuess> {
 public:
-  virtual ~InitialGuess() {}
+  ~InitialGuess() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the initial state vector to use.

@@ -68,7 +68,7 @@ public:
   static DoubleWithUnit obs_distance(boost::shared_ptr<Level1b>, double lat,
                                      double lon, int spec_index = 0);
 
-  virtual ~Level1bInfo() {};
+  ~Level1bInfo() override = default;
 
 private:
   //-----------------------------------------------------------------------

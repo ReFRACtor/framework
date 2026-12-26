@@ -27,20 +27,20 @@ REGISTER_LUA_END()
   sv_prev -= dx; // What it was before the dx update
 
   std::stringstream fit_log;
-  fit_log << std::endl << solver.fit_statistic();
+  fit_log << '\n' << solver.fit_statistic();
   Logger::info() << fit_log.str();
 
   std::stringstream sv_log;
-  sv_log << std::endl
+  sv_log << '\n'
          << std::setw(SV_PRINT_WIDTH) << "State Vector"
          << std::setw(SV_PRINT_WIDTH) << "Dx"
-         << "  Name" << std::endl;
+         << "  Name" << '\n';
   for(int sv_idx = 0; sv_idx < sv_prev.rows(); sv_idx++)
     sv_log << std::setprecision(
                   SV_PRINT_WIDTH -
                   7) // leave room for -/+, ., exponent and space, etc
            << std::setw(SV_PRINT_WIDTH) << sv_prev(sv_idx)
            << std::setw(SV_PRINT_WIDTH) << dx(sv_idx) << "  "
-           << sv_names(sv_idx) << std::endl;
+           << sv_names(sv_idx) << '\n';
   Logger::info() << sv_log.str();
 }

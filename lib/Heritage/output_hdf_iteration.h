@@ -10,7 +10,7 @@ namespace FullPhysics {
 /// @cond
 class OutputHdfIterationHelperBase {
 public:
-  virtual ~OutputHdfIterationHelperBase() {}
+  virtual ~OutputHdfIterationHelperBase() = default;
   virtual void write() = 0;
 };
 
@@ -28,12 +28,12 @@ public:
 class OutputHdfIteration : public OutputTemplate<OutputHdfIteration>,
                            public Observer<ConnorSolver> {
 public:
-  OutputHdfIteration(const boost::shared_ptr<HdfFileGenerating>& H,
-                     const std::string& Iteration_group = "Iteration")
+  explicit OutputHdfIteration(const boost::shared_ptr<HdfFileGenerating>& H,
+                              const std::string& Iteration_group = "Iteration")
     : h(H), iteration_group(Iteration_group)
   {
   }
-  virtual ~OutputHdfIteration() { close(); }
+  ~OutputHdfIteration() override { close(); }
   void close();
   void print(std::ostream& Os) const override { Os << "OutputHdfIteration"; }
   void notify_update([[maybe_unused]] const ConnorSolver& Solver) override

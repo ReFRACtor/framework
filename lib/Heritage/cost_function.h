@@ -9,7 +9,7 @@ namespace FullPhysics {
 *******************************************************************/
 class CostFunction : public Printable<CostFunction> {
 public:
-  virtual ~CostFunction() {}
+  ~CostFunction() override = default;
 
   //-----------------------------------------------------------------------
   /// For the given value of X, calculate the residuals and jacobians.

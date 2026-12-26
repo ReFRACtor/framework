@@ -73,7 +73,7 @@ public:
       gamma_initial(Gamma_initial)
   {
   }
-  virtual ~ConnorSolver() {}
+  ~ConnorSolver() override = default;
 
   void add_observer(Observer<ConnorSolver>& Obs) override
   {
@@ -258,13 +258,13 @@ protected:
   /// This gets updated in each iteration in "solve"
   //-----------------------------------------------------------------------
 
-  double gamma;
+  double gamma = 0.0;
 
   //-----------------------------------------------------------------------
   /// Stash gamma from last step we processed.
   //-----------------------------------------------------------------------
 
-  double gamma_last_step_;
+  double gamma_last_step_ = 0.0;
 
   //-----------------------------------------------------------------------
   /// Results from last fit step.
@@ -340,10 +340,10 @@ protected:
   //-----------------------------------------------------------------------
   /// Initial value of gamma.
   //-----------------------------------------------------------------------
-  double gamma_initial;
+  double gamma_initial = 0.0;
 
   static double rcond;
-  ConnorSolver() {}
+  ConnorSolver() = default;
 private:
   friend class boost::serialization::access;
   template<class Archive>
@@ -378,7 +378,7 @@ public:
       fstat_(Fstat)
   {
   }
-  virtual ~ConnorSolverState() {}
+  ~ConnorSolverState() override = default;
   void print(std::ostream& Os) const { Os << "ConnorSolverState"; }
   const blitz::Array<double, 1>& x_i() const { return x_i_; }
   const blitz::Array<double, 1>& x_a() const { return x_a_; }
@@ -403,16 +403,16 @@ private:
   blitz::Array<double, 2> apriori_cov_scaled_;
   blitz::Array<double, 2> sa_m1_scaled_;
   blitz::Array<double, 1> sigma_ap_;
-  double gamma_;
-  double gamma_last_step_;
-  double gamma_initial_;
+  double gamma_ = 0.0;
+  double gamma_last_step_ = 0.0;
+  double gamma_initial_ = 0.0;
   blitz::Array<double, 1> residual_;
   blitz::Array<double, 1> se_;
   blitz::Array<double, 2> k_;
   blitz::Array<double, 2> kt_se_m1_k_;
   blitz::Array<double, 1> dx_;
   FitStatistic fstat_;
-  ConnorSolverState() {}
+  ConnorSolverState() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

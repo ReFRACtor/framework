@@ -210,7 +210,7 @@ bool ConnorSolver::solve(const blitz::Array<double, 1>& Initial_guess,
     fstat.number_iteration += 1;
     cost_function()->cost_function(x_i, residual_, se, k);
     // To aid in testing, save state if requested.
-    if(first && save_test_data_ != "") {
+    if(first && !save_test_data_.empty()) {
       std::ofstream save(save_test_data_.c_str());
       save.precision(12);
       to_stream(save);

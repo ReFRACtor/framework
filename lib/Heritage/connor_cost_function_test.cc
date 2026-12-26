@@ -40,9 +40,9 @@ void check_cost_func(const boost::shared_ptr<ConnorCostFunction>& cost_func,
     std::ofstream out(test_data_dir +
                       "expected/connor_cost_function/all_pixels");
     out << std::setprecision(20) << std::scientific;
-    out << "# residual" << std::endl << residual << std::endl;
-    out << "# se" << std::endl << se << std::endl;
-    out << "# jacobian" << std::endl << jacobian << std::endl;
+    out << "# residual" << '\n' << residual << '\n';
+    out << "# se" << '\n' << se << '\n';
+    out << "# jacobian" << '\n' << jacobian << '\n';
   }
 
   IfstreamCs fm_cost_expected(test_data_dir +

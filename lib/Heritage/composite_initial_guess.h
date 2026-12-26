@@ -18,7 +18,7 @@ class CompositeInitialGuess;
 
 class InitialGuessBuilder : public Printable<InitialGuessBuilder> {
 public:
-  virtual ~InitialGuessBuilder() {}
+  ~InitialGuessBuilder() override = default;
 
   //-----------------------------------------------------------------------
   /// Called when we get attached to a CompositeInitialGuess. The default
@@ -104,7 +104,7 @@ private:
 
 class CompositeInitialGuess : public InitialGuess, public InitialGuessBuilder {
 public:
-  virtual ~CompositeInitialGuess() {}
+  ~CompositeInitialGuess() override = default;
   blitz::Array<double, 1> initial_guess() const override;
   blitz::Array<double, 1> apriori() const override;
   blitz::Array<double, 2> apriori_covariance() const override;
@@ -135,7 +135,7 @@ public:
   {
     blist.remove(B);
   }
-  CompositeInitialGuess() {}
+  CompositeInitialGuess() = default;
 private:
   std::list<boost::shared_ptr<InitialGuessBuilder>> blist;
   friend class boost::serialization::access;

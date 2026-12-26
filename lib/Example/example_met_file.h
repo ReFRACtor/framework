@@ -16,7 +16,7 @@ public:
                  const std::string& observation_id);
   ExampleMetFile(const std::string& input_filename,
                  const std::string& observation_id);
-  ~ExampleMetFile() {}
+  ~ExampleMetFile() override = default;
 
   // Define how to read various items
   using Meteorology::pressure_levels;
@@ -66,11 +66,11 @@ private:
   blitz::Array<double, 1> read_array(const std::string& Field) const;
 
   boost::shared_ptr<HdfFile> input_;
-  int data_index_;
+  int data_index_ = 0;
 
   // Name of the HDF group to read from
   const std::string group_name = "Meteorology";
-  ExampleMetFile() {}
+  ExampleMetFile() = default;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive& ar, const unsigned int version);

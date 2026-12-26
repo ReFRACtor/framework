@@ -19,7 +19,7 @@ public:
                  const std::string& observation_id);
   ExampleLevel1b(const std::string& input_filename,
                  const std::string& observation_id);
-  virtual ~ExampleLevel1b() {}
+  ~ExampleLevel1b() override = default;
 
   int number_spectrometer() const override;
   int number_sample(int i) const override;
@@ -103,8 +103,8 @@ private:
   blitz::Array<double, 1> read_array(const std::string& dataset_name,
                                      int i) const;
   boost::shared_ptr<HdfFile> input_;
-  int data_index_;
-  ExampleLevel1b() {}
+  int data_index_ = 0;
+  ExampleLevel1b() = default;
   const std::string group_name = "Level1b";
   friend class boost::serialization::access;
   template<class Archive>

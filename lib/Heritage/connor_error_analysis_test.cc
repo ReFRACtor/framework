@@ -14,37 +14,37 @@ BOOST_AUTO_TEST_CASE(basic)
     // Enable to output expected values
     std::cerr << std::setprecision(20) << std::scientific;
     std::cerr << "double signal_level_0 = " << error_analysis->signal_level(0)
-              << ";" << std::endl;
+              << ";" << '\n';
     std::cerr << "double signal_level_1 = " << error_analysis->signal_level(1)
-              << ";" << std::endl;
+              << ";" << '\n';
     std::cerr << "double signal_level_2 = " << error_analysis->signal_level(2)
-              << ";" << std::endl;
+              << ";" << '\n';
     std::cerr << "double noise_level_0 = " << error_analysis->noise_level(0)
-              << ";" << std::endl;
+              << ";" << '\n';
     std::cerr << "double noise_level_1 = " << error_analysis->noise_level(1)
-              << ";" << std::endl;
+              << ";" << '\n';
     std::cerr << "double noise_level_2 = " << error_analysis->noise_level(2)
-              << ";" << std::endl;
+              << ";" << '\n';
     std::cerr << "double residual_sum_sq_0 = "
-              << error_analysis->residual_sum_sq(0) << ";" << std::endl;
+              << error_analysis->residual_sum_sq(0) << ";" << '\n';
     std::cerr << "double residual_sum_sq_1 = "
-              << error_analysis->residual_sum_sq(1) << ";" << std::endl;
+              << error_analysis->residual_sum_sq(1) << ";" << '\n';
     std::cerr << "double residual_sum_sq_2 = "
-              << error_analysis->residual_sum_sq(2) << ";" << std::endl;
+              << error_analysis->residual_sum_sq(2) << ";" << '\n';
     std::cerr << "double residual_mean_sq_0 = "
-              << error_analysis->residual_mean_sq(0) << ";" << std::endl;
+              << error_analysis->residual_mean_sq(0) << ";" << '\n';
     std::cerr << "double residual_mean_sq_1 = "
-              << error_analysis->residual_mean_sq(1) << ";" << std::endl;
+              << error_analysis->residual_mean_sq(1) << ";" << '\n';
     std::cerr << "double residual_mean_sq_2 = "
-              << error_analysis->residual_mean_sq(2) << ";" << std::endl;
+              << error_analysis->residual_mean_sq(2) << ";" << '\n';
     std::cerr << "double reduced_chisq_0 = " << error_analysis->reduced_chisq(0)
-              << ";" << std::endl;
+              << ";" << '\n';
     std::cerr << "double reduced_chisq_2 = " << error_analysis->reduced_chisq(2)
-              << ";" << std::endl;
+              << ";" << '\n';
     std::cerr << "double reduced_chisq_1 = " << error_analysis->reduced_chisq(1)
-              << ";" << std::endl;
+              << ";" << '\n';
     std::cerr << "double degrees_of_freedom = "
-              << error_analysis->degrees_of_freedom() << ";" << std::endl;
+              << error_analysis->degrees_of_freedom() << ";" << '\n';
   }
 
   double signal_level_0 = 6.30019854852392222720e+19;

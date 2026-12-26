@@ -107,9 +107,9 @@ private:
 
 void OutputHdfIteration::close()
 {
-  typedef std::map<std::string,
-                   boost::shared_ptr<OutputHdfIterationHelperBase>>::value_type
-      vt;
+  using vt =
+      std::map<std::string,
+               boost::shared_ptr<OutputHdfIterationHelperBase>>::value_type;
   BOOST_FOREACH(vt& p, data)
     p.second->write();
   h.reset();
@@ -118,7 +118,7 @@ void OutputHdfIteration::close()
 template<class T>
 void OutputHdfIteration::write_data_t(const std::string& Dataset_name, T Val)
 {
-  if(data.count(Dataset_name) == 0)
+  if(!data.contains(Dataset_name))
     data[Dataset_name] = boost::shared_ptr<OutputHdfIterationHelperBase>(
         new OutputHdfIterationHelper<T, 1>(h, iteration_group + "/" +
                                                   Dataset_name));
@@ -132,7 +132,7 @@ template<class T, int D>
 void OutputHdfIteration::write_data_t(const std::string& Dataset_name,
                                       const blitz::Array<T, D>& Val)
 {
-  if(data.count(Dataset_name) == 0)
+  if(!data.contains(Dataset_name))
     data[Dataset_name] = boost::shared_ptr<OutputHdfIterationHelperBase>(
         new OutputHdfIterationHelper<T, D + 1>(h, iteration_group + "/" +
                                                       Dataset_name));

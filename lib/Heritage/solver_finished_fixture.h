@@ -23,7 +23,7 @@ namespace FullPhysics {
 class SolverFinishedFixture : public LambertianConfigurationFixture {
 public:
   SolverFinishedFixture();
-  virtual ~SolverFinishedFixture() {}
+  ~SolverFinishedFixture() override = default;
   boost::shared_ptr<ErrorAnalysis> error_analysis;
   boost::shared_ptr<ConnorSolver> solver;
   blitz::Array<double, 1> initial_sv;

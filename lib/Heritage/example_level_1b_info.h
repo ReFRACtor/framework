@@ -15,8 +15,8 @@ namespace FullPhysics {
 
 class ExampleLevel1bInfo : public Level1bInfo {
 public:
-  ExampleLevel1bInfo(const boost::shared_ptr<HdfFile>& input_file);
-  ExampleLevel1bInfo(const std::string& input_filename);
+  explicit ExampleLevel1bInfo(const boost::shared_ptr<HdfFile>& input_file);
+  explicit ExampleLevel1bInfo(const std::string& input_filename);
 
   std::vector<boost::shared_ptr<Level1b>> level1b_list() override;
   const boost::shared_ptr<HdfFile>& input() const { return input_; }
@@ -24,7 +24,7 @@ public:
 
 private:
   boost::shared_ptr<HdfFile> input_;
-  ExampleLevel1bInfo() {}
+  ExampleLevel1bInfo() = default;
   const std::string group_name = "Level1b";
   friend class boost::serialization::access;
   template<class Archive>
