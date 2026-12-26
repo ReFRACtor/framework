@@ -3197,3 +3197,10 @@ library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583
 * `script/format.sh [--check]`, `ninja format`, `ninja format-check`, a real `format` row in `check_all.sh`; the RT
   interface generator formats its output, so `rt-files` still compares byte for byte.
 * `.git-blame-ignore-revs` names the formatting commit (`git config blame.ignoreRevsFile .git-blame-ignore-revs`).
+* **Clean build** (`check_all.sh --clean --update-baseline debug`, 888 files): 288 of 288 C++ suites; Python 2606 passed and
+  7 failed, all `swig_smoke_test.py` on `IlsFunction`: the test helper took the copy constructor step 3 gave that abstract
+  class for one with arguments, in the docstrings only a clean build writes again. Helper corrected, with a test; that file
+  then gives 1259 passed, 2 xfailed (only it was rerun). **A header change needs a clean build before "done"**: step 3's incremental builds hid it.
+* The debug warnings baseline is 118 places: Fortran, SWIG's own code, three `-Woverloaded-virtual` in director code and
+  three in `lib/Support/boost/backtrace.cpp` (step 6 deletes it). The other configurations' baselines are refreshed at the
+  phase end.

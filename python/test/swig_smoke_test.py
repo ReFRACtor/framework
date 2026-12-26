@@ -13,7 +13,6 @@
 # It is only about what a Python user sees, so it can be the target of the
 # F5 change of wrapper.
 import pickle
-import re
 import subprocess
 import sys
 import textwrap
@@ -104,8 +103,7 @@ def _static_abstract(name):
     except (RuntimeError, AttributeError) as e:
         if not str(e).startswith(sst.ABSTRACT_MESSAGES):
             return False
-        doc = (cls.__init__.__doc__ or "").replace("\n", " ")
-        return not re.search(r"::%s\(\s*[^)\s]" % name, doc)
+        return not sst.documents_constructor_with_arguments(cls, name)
     except Exception:
         return False
     return False
@@ -183,6 +181,23 @@ def test_counts():
 
 
 # Origin: plan FT3(d)
+# Origin: F1 step 4, IlsFunction's explicit copy constructor
+@pytest.mark.parametrize("signature, expected", [
+    ("Foo(const Foo &)=default", False),
+    ("Foo(const FullPhysics::Foo& other)", False),
+    ("Foo()", False),
+    ("Foo(int N)", True),
+    ("Foo(const Foo &other, int N)", True),
+    ("Foo(const FooBar &)", True),
+])
+def test_documents_constructor_with_arguments(signature, expected):
+    class Foo:
+        def __init__(self):
+            pass
+    Foo.__init__.__doc__ = f"\n\nFullPhysics::Foo::{signature}\nFullPhysics::Foo::Foo\n"
+    assert sst.documents_constructor_with_arguments(Foo, "Foo") is expected
+
+
 @pytest.mark.parametrize("name", ABSTRACT_NAMES)
 def test_abstract_classes(name):
     # the wrapper has no usable constructor, and the build agrees

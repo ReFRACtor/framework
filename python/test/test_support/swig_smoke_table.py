@@ -466,6 +466,14 @@ class NotConstructible(Exception):
     """Raised by Ctx.build for a class that is abstract"""
 
 
+def documents_constructor_with_arguments(cls, name):
+    """Whether the docstring of `cls` has a constructor with arguments. The
+    copy constructor doesn't count: an abstract class may have one."""
+    doc = (cls.__init__.__doc__ or "").replace("\n", " ")
+    copy = r"(?:const\s+)?(?:\w+::)*%s\s*(?:const\s*)?&+\s*\w*\s*\)" % name
+    return re.search(r"::%s\(\s*(?!%s)[^)\s]" % (name, copy), doc) is not None
+
+
 def _build(self, name):
     """Instance of the wrapped class `name`: from FACTORY, else by exact type
     from the fixtures, else by calling the class without arguments. Raises
@@ -482,8 +490,7 @@ def _build(self, name):
         if str(e).startswith(ABSTRACT_MESSAGES):
             # Without arguments SWIG also says "abstract" for a class that has
             # a constructor with arguments: the docstring has its signatures.
-            doc = (cls.__init__.__doc__ or "").replace("\n", " ")
-            if re.search(r"::%s\(\s*[^)\s]" % name, doc):
+            if documents_constructor_with_arguments(cls, name):
                 raise NeedsFactory(name) from e
             raise NotConstructible(name) from e
         raise

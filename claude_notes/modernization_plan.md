@@ -1973,7 +1973,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    through a temporary `shared_ptr` with a null deleter in `our_shared_ptr::reset`
    (`swig_rules/lib/serialize_shared_ptr.h`; geocal's fix `db5d12ff`, now in the skeleton as `cc41fb7`).
    geocal's `auto_derivative.h` redefined `BZ_HAVE_IEEE_MATH`; framework's doesn't (checked 2026-11-16).
-4. **clang-format**, as its own commits: the shared `.clang-format` copied from `../cxx-python-skeleton` with its options unchanged (§0), a `.clang-format-ignore` (`thirdparty/**`, `bindings/**`, `lib/Support/boost/**` until step 6 deletes it, upstream copies in the rules library), `format` and
+4. **DONE 2026-12-26** (progress log). **clang-format**, as its own commits: the shared `.clang-format` copied from `../cxx-python-skeleton` with its options unchanged (§0), a `.clang-format-ignore` (`thirdparty/**`, `bindings/**`, `lib/Support/boost/**` until step 6 deletes it, upstream copies in the rules library), `format` and
    `format-check` targets that take their file list from `lib/`, `bindings/python/` hand-written sources and `test/` only, so `thirdparty/` is left out twice: by the list and by the ignore file. The generated RT interface files are formatted like the rest; the generator runs clang-format on what it writes as its last step, so regenerated files are already formatted (step 2a). Check with `git diff --stat -- thirdparty` that the format commit touches nothing there. 411 files have tabs today, so this touches nearly everything: do it when no other
    branch is open.
 5. **Mechanical idiom fixes with clang-tidy**, one directory per commit, measured scope from the evaluation.
