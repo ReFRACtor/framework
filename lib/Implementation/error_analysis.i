@@ -5,7 +5,6 @@
 #include "altitude.h"
 %}
 %base_import(generic_object)
-%import "connor_solver.i"
 %import "max_a_posteriori.i"
 %import "atmosphere_standard.i"
 %import "forward_model.i"
@@ -15,10 +14,6 @@
 namespace FullPhysics {
 class ErrorAnalysis : public GenericObject {
 public:
-    ErrorAnalysis(const boost::shared_ptr<ConnorSolver>& Solver,
-                  const boost::shared_ptr<RtAtmosphere>& Atm,
-                  const boost::shared_ptr<ForwardModel>& Fm,
-                  const boost::shared_ptr<Observation>& inst_meas);
     ErrorAnalysis(const boost::shared_ptr<MaxAPosteriori>& Max_a_posteriori,
                   const boost::shared_ptr<RtAtmosphere>& Atm,
                   const boost::shared_ptr<ForwardModel>& Fm,

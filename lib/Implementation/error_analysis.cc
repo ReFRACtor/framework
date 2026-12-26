@@ -7,10 +7,6 @@ using namespace blitz;
 #ifdef HAVE_LUA
 #include "register_lua.h"
 REGISTER_LUA_CLASS(ErrorAnalysis)
-.def(luabind::constructor<const boost::shared_ptr<ConnorSolver>&,
-     const boost::shared_ptr<RtAtmosphere>&,
-     const boost::shared_ptr<ForwardModel>&,
-     const boost::shared_ptr<Observation>&>())
 .def(luabind::constructor<const boost::shared_ptr<MaxAPosteriori>&,
      const boost::shared_ptr<RtAtmosphere>&,
      const boost::shared_ptr<ForwardModel>&,
@@ -19,18 +15,14 @@ REGISTER_LUA_END()
 #endif
 
 //-----------------------------------------------------------------------
-/// This is variation of ErrorAnalysis that takes a general
-/// RtAtmosphere. This will *fail* for anything other than a
-/// AtmosphereStandard, however it is convenient to have this for use with
-/// Lua (which has much more limited knowledge of the class structure).
+/// Constructor for a derived class that has no MaxAPosteriori.
 //-----------------------------------------------------------------------
 
-ErrorAnalysis::ErrorAnalysis(const boost::shared_ptr<ConnorSolver>& Solver,
-                             const boost::shared_ptr<RtAtmosphere>& Atm,
+ErrorAnalysis::ErrorAnalysis(const boost::shared_ptr<RtAtmosphere>& Atm,
                              const boost::shared_ptr<ForwardModel>& Fm,
                              const boost::shared_ptr<Observation>& inst_meas)
-    : solver(Solver), atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)),
-      fm(Fm), meas(inst_meas)
+    : fm(Fm), atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)),
+      meas(inst_meas)
 {
 }
 
@@ -45,9 +37,9 @@ ErrorAnalysis::ErrorAnalysis(const boost::shared_ptr<MaxAPosteriori>& Max_a_post
                              const boost::shared_ptr<RtAtmosphere>& Atm,
                              const boost::shared_ptr<ForwardModel>& Fm,
                              const boost::shared_ptr<Observation>& inst_meas)
-    : max_a_posteriori(Max_a_posteriori),
+    : fm(Fm), max_a_posteriori(Max_a_posteriori),
       atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)),
-      fm(Fm), meas(inst_meas)
+      meas(inst_meas)
 {
 }
 
@@ -66,12 +58,7 @@ int ErrorAnalysis::num_channels() const
 
 blitz::Array<double, 1> ErrorAnalysis::residual() const
 {
-    if(solver) {
-        return solver->residual();
-    }
-    else {
-        return max_a_posteriori->model_measure_diff();
-    }
+    return max_a_posteriori->model_measure_diff();
 }
 
 //-----------------------------------------------------------------------
@@ -174,12 +161,7 @@ double ErrorAnalysis::noise_level(int band) const
 
 blitz::Array<double, 2> ErrorAnalysis::aposteriori_covariance() const
 {
-    if(solver) {
-        return solver->aposteriori_covariance();
-    }
-    else {
-        return max_a_posteriori->a_posteriori_covariance();
-    }
+    return max_a_posteriori->a_posteriori_covariance();
 }
 
 //-----------------------------------------------------------------------
@@ -188,12 +170,7 @@ blitz::Array<double, 2> ErrorAnalysis::aposteriori_covariance() const
 
 blitz::Array<double, 2> ErrorAnalysis::apriori_covariance() const
 {
-    if(solver) {
-        return solver->apriori_covariance();
-    }
-    else {
-        return max_a_posteriori->a_priori_cov();
-    }
+    return max_a_posteriori->a_priori_cov();
 }
 
 //-----------------------------------------------------------------------
@@ -202,12 +179,7 @@ blitz::Array<double, 2> ErrorAnalysis::apriori_covariance() const
 
 blitz::Array<double, 2> ErrorAnalysis::averaging_kernel() const
 {
-    if(solver) {
-        return solver->averaging_kernel();
-    }
-    else {
-        return max_a_posteriori->averaging_kernel();
-    }
+    return max_a_posteriori->averaging_kernel();
 }
 
 
@@ -262,23 +234,13 @@ double ErrorAnalysis::reduced_chisq(int Band) const
         return 0;
     }
 
-    if(solver) {
-        if(solver->residual().rows() == 0) {
-            return 0;
-        }
+    blitz::Array<double, 1> res(max_a_posteriori->uncert_weighted_model_measure_diff());
 
-        return chisq_measure_norm(solver->residual()(*pr),
-                                  solver->residual_covariance_diagonal()(*pr));
+    if(!res.rows()) {
+        return 0;
     }
-    else {
-        blitz::Array<double, 1> res(max_a_posteriori->uncert_weighted_model_measure_diff());
 
-        if(!res.rows()) {
-            return 0;
-        }
-
-        return sum(res(*pr) * res(*pr)) / pr->length();
-    }
+    return sum(res(*pr) * res(*pr)) / pr->length();
 }
 
 //-----------------------------------------------------------------------

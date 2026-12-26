@@ -28,6 +28,7 @@ set(DIR_SOURCES
     cloud_3d_effect.cc
     connor_convergence.cc
     connor_cost_function.cc
+    connor_error_analysis.cc
     connor_iteration_log.cc
     connor_solver.cc
     connor_solver_map.cc
@@ -162,6 +163,7 @@ set(TEST_SOURCES
     cloud_3d_effect_test.cc
     connor_convergence_test.cc
     connor_cost_function_test.cc
+    connor_error_analysis_test.cc
     connor_iteration_log_test.cc
     connor_solver_map_test.cc
     connor_solver_test.cc

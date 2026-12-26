@@ -1,6 +1,5 @@
 #ifndef ERROR_ANALYSIS_H
 #define ERROR_ANALYSIS_H
-#include "connor_solver.h"
 #include "max_a_posteriori.h"
 #include "atmosphere_standard.h"
 #include "forward_model.h"
@@ -12,9 +11,9 @@ namespace FullPhysics {
   This calculates a variety of values to help with the error analysis
   of a Level 2 Full Physics Run.
 
-  We currently support both a ConnorSolver or the more general
-  MaxAPosteriori. The error analysis is almost identical, we just
-  get parameters from one or the other source.
+  The solution comes from a MaxAPosteriori. A derived class can take it
+  from another source, by overriding the virtual functions
+  (ConnorErrorAnalysis does, for the old ConnorSolver).
 
   Note that the current implementation of this class repeatedly
   calculates certain values (e.g., hmat is calculated each time it is
@@ -34,10 +33,6 @@ namespace FullPhysics {
 
 class ErrorAnalysis : public Printable<ErrorAnalysis> {
 public:
-    ErrorAnalysis(const boost::shared_ptr<ConnorSolver>& Solver,
-                  const boost::shared_ptr<RtAtmosphere>& Atm,
-                  const boost::shared_ptr<ForwardModel>& Fm,
-                  const boost::shared_ptr<Observation>& inst_meas);
     ErrorAnalysis(const boost::shared_ptr<MaxAPosteriori>& Max_a_posteriori,
                   const boost::shared_ptr<RtAtmosphere>& Atm,
                   const boost::shared_ptr<ForwardModel>& Fm,
@@ -46,21 +41,21 @@ public:
 
     int num_channels() const;
 
-    blitz::Array<double, 1> residual() const;
+    virtual blitz::Array<double, 1> residual() const;
     blitz::Array<double, 1> modeled_radiance() const;
 
     double signal_level(int band) const;
     double noise_level(int band) const;
 
-    blitz::Array<double, 2> aposteriori_covariance() const;
-    blitz::Array<double, 2> apriori_covariance() const;
+    virtual blitz::Array<double, 2> aposteriori_covariance() const;
+    virtual blitz::Array<double, 2> apriori_covariance() const;
 
-    blitz::Array<double, 2> averaging_kernel() const;
+    virtual blitz::Array<double, 2> averaging_kernel() const;
 
     double residual_sum_sq(int Band) const;
     double residual_mean_sq(int Band) const;
 
-    double reduced_chisq(int Band) const;
+    virtual double reduced_chisq(int Band) const;
 
     double relative_residual_mean_sq(int Band) const;
 
@@ -69,17 +64,23 @@ public:
 
     double degrees_of_freedom() const;
 
-    void print(std::ostream& Os) const
+    virtual void print(std::ostream& Os) const
     {
         Os << "ErrorAnalysis";
     }
+protected:
+    /// For a derived class that has no MaxAPosteriori: it must override
+    /// every virtual function.
+    ErrorAnalysis(const boost::shared_ptr<RtAtmosphere>& Atm,
+                  const boost::shared_ptr<ForwardModel>& Fm,
+                  const boost::shared_ptr<Observation>& inst_meas);
+
+    boost::shared_ptr<ForwardModel> fm;
+
 private:
 
-    // Only one of solver or max_a_posteriori will be nonnull.
-    boost::shared_ptr<ConnorSolver> solver;
     boost::shared_ptr<MaxAPosteriori> max_a_posteriori;
     boost::shared_ptr<AtmosphereStandard> atm;
-    boost::shared_ptr<ForwardModel> fm;
     boost::shared_ptr<Observation> meas;
 
     // Used in a lot of places, so define once here.

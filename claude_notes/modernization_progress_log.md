@@ -3088,3 +3088,9 @@ The eight fixtures were regenerated: every other object is the same as before, c
 the old initial guess exactly. The serialization table's entries of these classes are in
 `serialize_all_instances_heritage.cc`; `ConnorSolver` has a golden archive of its own (with the result of a
 retrieval in it, and no forward model, which would make it 5 MB), since the fixtures were its golden file before.
+
+**(b) `ErrorAnalysis` without the old solver.** `ConnorErrorAnalysis` derives from it and overrides the five functions
+that read the solution (residual, the two covariances, averaging kernel, reduced chi squared); the solver's tests and
+snapshots moved with it unchanged. Only the constructor of the `MaxAPosteriori` side had been tested, so every value of
+it is now checked on a problem done by hand. Found on the way: `config_common.lua` called `ErrorAnalysis` with three
+arguments of four when a configuration has an `iter_solver`; fixed, not tested (no configuration here takes that branch).

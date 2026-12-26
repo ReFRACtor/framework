@@ -115,6 +115,7 @@ FACTORY = {
     "CompositeInitialGuess": lambda c: composite_initial_guess(),
     "ConnorConvergence": lambda c: rf.ConnorConvergence(c.any(rf.ForwardModel), 2.0, 7, 2, 1.4),
     "ConnorCostFunction": lambda c: rf.ConnorCostFunction(c.any(rf.StateVector), c.any(rf.ForwardModel), c.any(rf.Observation)),
+    "ConnorErrorAnalysis": lambda c: rf.ConnorErrorAnalysis(c.build("ConnorSolver"), c.any(rf.RtAtmosphere), c.any(rf.ForwardModel), c.any(rf.Observation)),
     "ConnorSolver": lambda c: rf.ConnorSolver(c.build("ConnorCostFunction"), c.build("ConnorConvergence"), 10.0),
     "ConnorSolverState": lambda c: c.build("ConnorSolver").state,
     "ConnorIterationLog": lambda c: rf.ConnorIterationLog(c.any(rf.StateVector)),

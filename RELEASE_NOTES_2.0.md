@@ -75,6 +75,10 @@ from the plan's table when the bindings change.
   `initial_guess`, `a_priori` and `covariance` as `ArrayWithUnit` (`["initial_guess"].value` is the numpy array)
   in place of a `CompositeInitialGuess`. A test that needs a `ConnorSolver` makes one from the fixture's
   `state_vector`, `forward_model` and `observation`.
+* `ErrorAnalysis` takes a `MaxAPosteriori` only. The error analysis of a `ConnorSolver` is the new
+  `ConnorErrorAnalysis` (same arguments as before, derived from `ErrorAnalysis`), in C++, Python and Lua.
+  `config_common.lua` makes the right one; its other branch (a configuration with an `iter_solver`) called
+  `ErrorAnalysis` without the observation, which no constructor accepts, and now passes it.
 * `Observer<T>`, `CacheInvalidatedObserver` and `Observable<T>` can't be copied or moved (a copy registered the
   original, or notified observers that never registered with it), so neither can a class derived from them unless
   it writes its own copy constructor (which then decides whether the copy registers). In Python, the `cache`

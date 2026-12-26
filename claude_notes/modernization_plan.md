@@ -1687,10 +1687,9 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    Already settled, nothing to ask: question 49 (`RadiantDriver`) by FT2's B2, deleted in step 2b; question 50's
    `HdfConstant` part by B9, deleted in step 2b (`AtmosphereLegacy` goes at the end of FD; `PCAEigenSolver` and the
    `Output` templates are still open).
-3. **Rulings that block later steps** (not step 2b): questions 31 (bug 203), 32 (bug 96's message) and 35
-   (`Lidort_Pars`' destructor) before step 2a's templates; 33, 34 and 36 (the clang build's lint source, its
-   override and overloaded-virtual places, the SWIG false positives) for steps 3 and 5; 43 (`_FORTIFY_SOURCE`)
-   and 45 (the option table) for step 9.
+3. ~~**Rulings that block later steps**~~ (all **answered 2026-12-13**, `f0_handoff_2026-12-10.md`, each with its
+   ruling there): questions 31 (bug 203), 32 (bug 96's message) and 35 (the `Spurr_*_Base` destructors) for step
+   2a's templates; 33, 34 and 36 for steps 3 and 5; 43 and 45 for step 9 (45's Gperftools part was step 2b's).
 4. ~~**Tools F1 adds to `env/linux`**~~ (**done 2026-12-18**: in the lock, `pixi-env-debug` updated; the other
    builds' environments take it at their next `update-env`), under `AGENTS.md`'s rule for packages (`pixi list` before and after):
    `fparser` for step 2a (with `jinja2`, in the lock today only as another package's dependency: named in the

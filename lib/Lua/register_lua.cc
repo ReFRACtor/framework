@@ -264,6 +264,7 @@ void RegisterLua::register_lua(lua_State* ls)
   REGISTER_LUA_LIST(ConnorConvergence);
   REGISTER_LUA_LIST(ConnorSolver);
   REGISTER_LUA_LIST(ErrorAnalysis);
+  REGISTER_LUA_LIST(ConnorErrorAnalysis);
   REGISTER_LUA_LIST(EmpiricalOrthogonalFunction);
   REGISTER_LUA_LIST(RadianceScalingSvFit);
   REGISTER_LUA_LIST(RadianceScalingLinearFit);
