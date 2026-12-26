@@ -19,7 +19,6 @@ set(DIR_SOURCES
     fp_gsl_integrate.cc
     fp_gsl_matrix.cc
     fp_time.cc
-    fstream_compress.cc
     generic_object.cc
     generic_object_map.cc
     hdf_file.cc
@@ -67,7 +66,6 @@ set(TEST_SOURCES
     fp_gsl_integrate_test.cc
     fp_gsl_matrix_test.cc
     fp_time_test.cc
-    fstream_compress_test.cc
     global_fixture.cc
     generic_object_map_test.cc
     hdf_file_generating_test.cc
