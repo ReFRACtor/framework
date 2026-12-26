@@ -3,14 +3,13 @@
 
 using namespace FullPhysics;
 
-template<class T> template<class Archive>
-void AutoDerivative<T>::serialize(Archive & ar,
-			      [[maybe_unused]] const unsigned int version)
+template<class T>
+template<class Archive>
+void AutoDerivative<T>::serialize(Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
-  boost::serialization::void_cast_register<AutoDerivative<T>,
-					   GenericObject>();
-  ar & FP_NVP(val) & FP_NVP(grad);
+  boost::serialization::void_cast_register<AutoDerivative<T>, GenericObject>();
+  ar& FP_NVP(val) & FP_NVP(grad);
 }
 
 FP_IMPLEMENT(AutoDerivativeDouble);
-

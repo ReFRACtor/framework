@@ -19,7 +19,9 @@ const std::string lamb = "lambertian_example_config.bin.gz";
 class TestVmr : public AbsorberVmrImpBase {
 public:
   TestVmr(const Array<double, 1>& C, const boost::shared_ptr<Pressure>& P)
-    : AbsorberVmrImpBase("CO2", C, P) {}
+    : AbsorberVmrImpBase("CO2", C, P)
+  {
+  }
   virtual ~TestVmr() {}
 protected:
   void calc_vmr() const override
@@ -33,12 +35,20 @@ protected:
 class TestVmrScaled : public AbsorberVmrScaled {
 public:
   TestVmrScaled(const boost::shared_ptr<Pressure>& P, double Scale)
-    : AbsorberVmrScaled(P, Scale, "CO2"), press(P) {}
+    : AbsorberVmrScaled(P, Scale, "CO2"), press(P)
+  {
+  }
   virtual ~TestVmrScaled() {}
   Array<double, 1> vmr_profile() const override
-  { Array<double, 1> r(press->number_level()); r = 1e-4; return r; }
+  {
+    Array<double, 1> r(press->number_level());
+    r = 1e-4;
+    return r;
+  }
   Array<double, 1> pressure_profile() const override
-  { return press->pressure_grid().value.value().copy(); }
+  {
+    return press->pressure_grid().value.value().copy();
+  }
 private:
   boost::shared_ptr<Pressure> press;
 };
@@ -46,12 +56,23 @@ private:
 class TestVmrScaledSized : public AbsorberVmrScaled {
 public:
   TestVmrScaledSized(const boost::shared_ptr<Pressure>& P, int Npress, int Nvmr)
-    : AbsorberVmrScaled(P, 1.0, "CO2"), npress(Npress), nvmr(Nvmr) {}
+    : AbsorberVmrScaled(P, 1.0, "CO2"), npress(Npress), nvmr(Nvmr)
+  {
+  }
   virtual ~TestVmrScaledSized() {}
   Array<double, 1> vmr_profile() const override
-  { Array<double, 1> r(nvmr); r = 1e-4; return r; }
+  {
+    Array<double, 1> r(nvmr);
+    r = 1e-4;
+    return r;
+  }
   Array<double, 1> pressure_profile() const override
-  { Array<double, 1> r(npress); for(int i = 0; i < npress; ++i) r(i) = 1e4 * (i + 1); return r; }
+  {
+    Array<double, 1> r(npress);
+    for(int i = 0; i < npress; ++i)
+      r(i) = 1e4 * (i + 1);
+    return r;
+  }
 private:
   int npress, nvmr;
 };
@@ -75,7 +96,7 @@ BOOST_AUTO_TEST_CASE(absorber_defaults)
 BOOST_AUTO_TEST_CASE(absorber_vmr_defaults)
 {
   boost::shared_ptr<AbsorberVmr> v =
-    fixture_find<AbsorberVmr>(lamb, "AbsorberVmrLevel");
+      fixture_find<AbsorberVmr>(lamb, "AbsorberVmrLevel");
   BOOST_CHECK_EQUAL(base_print<AbsorberVmr>(*v), "AbsorberVmr");
   check_add_remove_observer<AbsorberVmr>(*v);
 }
@@ -131,12 +152,13 @@ BOOST_AUTO_TEST_CASE(absorber_vmr_scaled_profile_checks)
   boost::shared_ptr<Pressure> p = fixture_object<Pressure>(lamb, "pressure");
   // The VMR profile has a value for each pressure level
   TestVmrScaledSized bad(p, 3, 2);
-  CHECK_THROW_EXCEPTION_CONTAINS(bad.volume_mixing_ratio(1e4),
-     "Size of pressure grid: 3 != size of vmr levels: 2");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      bad.volume_mixing_ratio(1e4),
+      "Size of pressure grid: 3 != size of vmr levels: 2");
   // And the interpolation needs two of them
   TestVmrScaledSized one(p, 1, 1);
   CHECK_THROW_EXCEPTION_CONTAINS(one.volume_mixing_ratio(1e4),
-     "Must have at least 2 pressure level");
+                                 "Must have at least 2 pressure level");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

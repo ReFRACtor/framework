@@ -48,8 +48,8 @@ std::set<std::string> names_after_namespace(const std::string& D)
   for(std::size_t i = D.find(ns); i != std::string::npos;
       i = D.find(ns, i + 1)) {
     std::size_t b = i + ns.size(), e = b;
-    while(e < D.size() && (std::isalnum(static_cast<unsigned char>(D[e]))
-                           || D[e] == '_'))
+    while(e < D.size() &&
+          (std::isalnum(static_cast<unsigned char>(D[e])) || D[e] == '_'))
       ++e;
     if(e > b)
       res.insert(D.substr(b, e - b));
@@ -76,7 +76,8 @@ const SerializeInstanceTable& FullPhysics::serialize_instances()
   return table_once;
 }
 
-const SerializeInstance& FullPhysics::serialize_instance(const std::string& Name)
+const SerializeInstance&
+FullPhysics::serialize_instance(const std::string& Name)
 {
   for(const auto& e : serialize_instances())
     if(e.name == Name)
@@ -94,11 +95,10 @@ namespace {
 // The caches of fixture_root and fixture_classes, at namespace scope so
 // clear_fixture_cache can empty them.
 std::mutex root_cache_mutex;
-std::map<std::string, boost::shared_ptr<GenericObject> > root_cache;
+std::map<std::string, boost::shared_ptr<GenericObject>> root_cache;
 std::mutex classes_cache_mutex;
-std::map<std::string, std::map<std::string,
-                               boost::shared_ptr<GenericObject> > >
-classes_cache;
+std::map<std::string, std::map<std::string, boost::shared_ptr<GenericObject>>>
+    classes_cache;
 }
 
 void FullPhysics::clear_fixture_cache()
@@ -114,8 +114,7 @@ void FullPhysics::clear_fixture_cache()
 boost::shared_ptr<GenericObject>
 FullPhysics::fixture_root(const std::string& Relpath)
 {
-  std::map<std::string, boost::shared_ptr<GenericObject> >& cache =
-    root_cache;
+  std::map<std::string, boost::shared_ptr<GenericObject>>& cache = root_cache;
   std::lock_guard<std::mutex> lk(root_cache_mutex);
   auto i = cache.find(Relpath);
   if(i != cache.end())
@@ -135,8 +134,8 @@ FullPhysics::fixture_root(const std::string& Relpath)
 const GenericObjectMap& FullPhysics::fixture_map(const std::string& Fname)
 {
   boost::shared_ptr<GenericObjectMap> r =
-    boost::dynamic_pointer_cast<GenericObjectMap>
-    (fixture_root("configuration_fixture/" + Fname));
+      boost::dynamic_pointer_cast<GenericObjectMap>(
+          fixture_root("configuration_fixture/" + Fname));
   if(!r)
     throw Exception("Fixture " + Fname + " isn't a GenericObjectMap");
   return *r;
@@ -154,7 +153,8 @@ void FullPhysics::note_classes_in_archive(const std::string& Archive)
     serialize_classes_seen().insert(n);
 }
 
-std::set<std::string> FullPhysics::archive_class_names(const std::string& Relpath)
+std::set<std::string>
+FullPhysics::archive_class_names(const std::string& Relpath)
 {
   std::string fname = serialize_test_data_dir() + "in/" + Relpath;
   std::ifstream f(fname, std::ios::binary);
@@ -181,10 +181,10 @@ long FullPhysics::first_difference(const std::string& A, const std::string& B)
 }
 
 namespace {
-typedef std::vector<boost::shared_ptr<GenericObject> > ObjList;
+typedef std::vector<boost::shared_ptr<GenericObject>> ObjList;
 
-template<class I> void add_subobjects(const boost::shared_ptr<GenericObject>& P,
-                                      ObjList& Res)
+template<class I>
+void add_subobjects(const boost::shared_ptr<GenericObject>& P, ObjList& Res)
 {
   boost::shared_ptr<I> i = boost::dynamic_pointer_cast<I>(P);
   if(i)
@@ -192,11 +192,11 @@ template<class I> void add_subobjects(const boost::shared_ptr<GenericObject>& P,
       Res.push_back(c);
 }
 
-template<class B> void add_state_mapping(const boost::shared_ptr<GenericObject>& P,
-                                         ObjList& Res)
+template<class B>
+void add_state_mapping(const boost::shared_ptr<GenericObject>& P, ObjList& Res)
 {
-  boost::shared_ptr<SubStateVectorArray<B> > i =
-    boost::dynamic_pointer_cast<SubStateVectorArray<B> >(P);
+  boost::shared_ptr<SubStateVectorArray<B>> i =
+      boost::dynamic_pointer_cast<SubStateVectorArray<B>>(P);
   if(i)
     Res.push_back(i->state_mapping());
 }
@@ -275,16 +275,18 @@ std::string class_name(const GenericObject& G)
   n = std::regex_replace(n, tmpl, "_");
   if(!n.empty() && n.back() == '_')
     n.pop_back();
-  if(n == "IlsTable_LinearInterpolate_AutoDerivative_double_AutoDerivative_double")
+  if(n ==
+     "IlsTable_LinearInterpolate_AutoDerivative_double_AutoDerivative_double")
     n = "IlsTableLinear";
-  if(n == "IlsTable_LinearLogInterpolate_AutoDerivative_double_AutoDerivative_double")
+  if(n == "IlsTable_LinearLogInterpolate_AutoDerivative_double_AutoDerivative_"
+          "double")
     n = "IlsTableLog";
   return n;
 }
 
 void walk(const boost::shared_ptr<GenericObject>& P,
           std::set<GenericObject*>& Seen,
-          std::map<std::string, boost::shared_ptr<GenericObject> >& Res)
+          std::map<std::string, boost::shared_ptr<GenericObject>>& Res)
 {
   if(!P || !Seen.insert(P.get()).second)
     return;
@@ -296,20 +298,21 @@ void walk(const boost::shared_ptr<GenericObject>& P,
 }
 }
 
-const std::map<std::string, boost::shared_ptr<GenericObject> >&
+const std::map<std::string, boost::shared_ptr<GenericObject>>&
 FullPhysics::fixture_classes(const std::string& Fname)
 {
-  std::map<std::string, std::map<std::string,
-           boost::shared_ptr<GenericObject> > >& cache = classes_cache;
+  std::map<std::string,
+           std::map<std::string, boost::shared_ptr<GenericObject>>>& cache =
+      classes_cache;
   // fixture_root takes its own lock, so call it first.
-  boost::shared_ptr<GenericObject> root =
-    fixture_root(Fname.find('/') == std::string::npos ?
-                 "configuration_fixture/" + Fname : Fname);
+  boost::shared_ptr<GenericObject> root = fixture_root(
+      Fname.find('/') == std::string::npos ? "configuration_fixture/" + Fname
+                                           : Fname);
   std::lock_guard<std::mutex> lk(classes_cache_mutex);
   auto i = cache.find(Fname);
   if(i != cache.end())
     return i->second;
-  std::map<std::string, boost::shared_ptr<GenericObject> > res;
+  std::map<std::string, boost::shared_ptr<GenericObject>> res;
   std::set<GenericObject*> seen;
   walk(root, seen, res);
   cache[Fname] = res;

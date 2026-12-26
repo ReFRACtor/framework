@@ -6,25 +6,24 @@
 #include <boost/shared_ptr.hpp>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This is the forward model cost function, rewritten to match the
   standard format used in nonlinear least squares solvers.
 *******************************************************************/
 class FmNLLSProblem : virtual public NLLSProblem {
 public:
   FmNLLSProblem(const boost::shared_ptr<ForwardModel>& Fm,
-   const boost::shared_ptr<StateVector>& Sv,
-   const blitz::Array<double, 1>& Rad,
-   const blitz::Array<double, 1>& Rad_uncer,
-   const blitz::Array<double, 1> X_apriori,
-   const blitz::Array<double, 2> Apriori_cov);
+                const boost::shared_ptr<StateVector>& Sv,
+                const blitz::Array<double, 1>& Rad,
+                const blitz::Array<double, 1>& Rad_uncer,
+                const blitz::Array<double, 1> X_apriori,
+                const blitz::Array<double, 2> Apriori_cov);
   virtual ~FmNLLSProblem() {}
   int residual_size() const override { return rad.rows() + x_a.rows(); }
   int expected_parameter_size() const override { return x_a.rows(); }
   blitz::Array<double, 1> residual() override;
   blitz::Array<double, 2> jacobian() override;
-  void print(std::ostream& Os) const override
-    { Os << "FmNLLSProblem"; }
+  void print(std::ostream& Os) const override { Os << "FmNLLSProblem"; }
 private:
   boost::shared_ptr<ForwardModel> fm;
   boost::shared_ptr<StateVector> statev;
@@ -35,7 +34,7 @@ private:
   FmNLLSProblem() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

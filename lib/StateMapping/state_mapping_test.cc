@@ -39,8 +39,9 @@ BOOST_AUTO_TEST_CASE(jacobian_retrieval_shape)
   k_ok = 1.0;
   k_bad = 1.0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(m.jacobian_retrieval(z, k_ok), k_ok, 1e-12);
-  CHECK_THROW_EXCEPTION_CONTAINS(m.jacobian_retrieval(z, k_bad),
-     "jacobian_mapped cols needs to match the mapped vector rows");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      m.jacobian_retrieval(z, k_bad),
+      "jacobian_mapped cols needs to match the mapped vector rows");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

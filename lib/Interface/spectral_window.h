@@ -9,7 +9,7 @@
 #include "spectrum.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class represents a the spectral window.
 
   The definition of a spectral window is purposely fuzzy, we want to
@@ -31,31 +31,31 @@ public:
   SpectralDomain apply(const SpectralDomain& Grid, int Spec_index) const;
   Spectrum apply(const Spectrum& Spec, int Spec_index) const;
 
-//-----------------------------------------------------------------------
-/// Given a list of wavenumbers, this returns the indices that fall
-/// within the window.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Given a list of wavenumbers, this returns the indices that fall
+  /// within the window.
+  //-----------------------------------------------------------------------
 
-  virtual std::vector<int> grid_indexes(const SpectralDomain& Grid, 
-     int Spec_index) const = 0;
+  virtual std::vector<int> grid_indexes(const SpectralDomain& Grid,
+                                        int Spec_index) const = 0;
 
-//-----------------------------------------------------------------------
-/// Number of spectrometers.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Number of spectrometers.
+  //-----------------------------------------------------------------------
 
-  virtual int number_spectrometer() const  = 0;
+  virtual int number_spectrometer() const = 0;
 
-//-----------------------------------------------------------------------
-/// Bounds of spectral window.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Bounds of spectral window.
+  //-----------------------------------------------------------------------
 
   virtual SpectralBound spectral_bound() const = 0;
 
-  virtual void print(std::ostream& Os) const { Os << "SpectralWindow";}
+  virtual void print(std::ostream& Os) const { Os << "SpectralWindow"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

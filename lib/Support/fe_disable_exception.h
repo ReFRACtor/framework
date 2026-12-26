@@ -3,7 +3,7 @@
 #include <fenv.h>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   To detect things like divide by zero, we may turn on floating point
   exceptions.  
 
@@ -27,9 +27,9 @@ public:
 #ifdef HAVE_FEENABLEEXCEPT
     fegetexceptflag(&initial_flag, FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW);
     initial_trap = fedisableexcept(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW);
-#endif    
+#endif
   }
-  ~FeDisableException() 
+  ~FeDisableException()
   {
 #ifdef HAVE_FEENABLEEXCEPT
     feclearexcept(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW);

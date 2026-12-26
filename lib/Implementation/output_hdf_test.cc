@@ -8,8 +8,8 @@ using namespace blitz;
 class CalcData {
 public:
   CalcData(int D) : d(D) {}
-  int d_val() const {return d;}
-  int d_val_fake_error() const {throw Exception("fake error");}
+  int d_val() const { return d; }
+  int d_val_fake_error() const { throw Exception("fake error"); }
 private:
   int d;
 };
@@ -18,8 +18,8 @@ BOOST_FIXTURE_TEST_SUITE(output_hdf, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<HdfFileGenerating> 
-    hf(new HdfFileGenerating("output_hdf.h5"));
+  boost::shared_ptr<HdfFileGenerating> hf(
+      new HdfFileGenerating("output_hdf.h5"));
   add_file_to_cleanup("output_hdf.h5");
   OutputHdf h(hf, 20, 112, 5, 3);
   boost::shared_ptr<CalcData> c1(new CalcData(1));
@@ -74,31 +74,33 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_EQUAL(hread.read_field<int>("/Test/C1"), 1);
   BOOST_CHECK_EQUAL(hread.read_field<int>("/Test/C2"), 2);
   BOOST_CHECK_EQUAL(hread.read_attribute<std::string>("/Test/C1/Shape"),
-		    "Retrieval_Array");
+                    "Retrieval_Array");
   BOOST_CHECK_EQUAL(hread.read_attribute<std::string>("/Test/daer/Shape"),
-		    "Retrieval_Aerosol_Array");
+                    "Retrieval_Aerosol_Array");
   BOOST_CHECK_EQUAL(hread.read_attribute<std::string>("/Test/iaer/Shape"),
-		    "Retrieval_Aerosol_Array");
+                    "Retrieval_Aerosol_Array");
   BOOST_CHECK_EQUAL(hread.read_attribute<std::string>("/Test/dlev/Shape"),
-		    "Retrieval_Level_Array");
+                    "Retrieval_Level_Array");
   BOOST_CHECK_EQUAL(hread.read_attribute<std::string>("/Test/ilev/Shape"),
-		    "Retrieval_Level_Array");
+                    "Retrieval_Level_Array");
   BOOST_CHECK_EQUAL(hread.read_attribute<std::string>("/Test/dstate/Shape"),
-		    "Retrieval_StateVectorElement_Array");
+                    "Retrieval_StateVectorElement_Array");
   BOOST_CHECK_EQUAL(hread.read_attribute<std::string>("/Test/istate/Shape"),
-		    "Retrieval_StateVectorElement_Array");
-  BOOST_CHECK_EQUAL(hread.read_attribute<std::string>("/Test/dstatestate/Shape"),
-		    "Retrieval_StateVectorElement_StateVectorElement_Array");
-  BOOST_CHECK_EQUAL(hread.read_attribute<std::string>("/Test/istatestate/Shape"),
-		    "Retrieval_StateVectorElement_StateVectorElement_Array");
+                    "Retrieval_StateVectorElement_Array");
+  BOOST_CHECK_EQUAL(
+      hread.read_attribute<std::string>("/Test/dstatestate/Shape"),
+      "Retrieval_StateVectorElement_StateVectorElement_Array");
+  BOOST_CHECK_EQUAL(
+      hread.read_attribute<std::string>("/Test/istatestate/Shape"),
+      "Retrieval_StateVectorElement_StateVectorElement_Array");
 }
 
 BOOST_AUTO_TEST_CASE(test_error)
 {
-  boost::shared_ptr<HdfFileGenerating> 
-    hf1(new HdfFileGenerating("output_hdf.h5"));
-  boost::shared_ptr<HdfFileGenerating> 
-    hf2(new HdfFileGenerating("output_hdf.h5.error"));
+  boost::shared_ptr<HdfFileGenerating> hf1(
+      new HdfFileGenerating("output_hdf.h5"));
+  boost::shared_ptr<HdfFileGenerating> hf2(
+      new HdfFileGenerating("output_hdf.h5.error"));
   OutputHdf h(hf1, 20, 112, 5, 3);
   OutputHdf herr(hf2, 20, 112, 5, 3);
   add_file_to_cleanup("output_hdf.h5");
@@ -114,7 +116,7 @@ BOOST_AUTO_TEST_CASE(test_error)
   hf1->close();
   hf2->close();
   // Normal file should not exist
-  BOOST_CHECK(fopen("output_hdf.h5", "r") ==0);
+  BOOST_CHECK(fopen("output_hdf.h5", "r") == 0);
   BOOST_CHECK_EQUAL(errno, ENOENT);
   // Error file should have C2, but not C1
   HdfFile hread("output_hdf.h5.error");
@@ -151,20 +153,19 @@ BOOST_AUTO_TEST_CASE(file_name_constructor_and_rank_3)
 // Origin: plan FT9 step 4g
 BOOST_AUTO_TEST_CASE(dimension_checks)
 {
-  boost::shared_ptr<HdfFileGenerating> 
-    hf(new HdfFileGenerating("output_hdf_dims.h5"));
+  boost::shared_ptr<HdfFileGenerating> hf(
+      new HdfFileGenerating("output_hdf_dims.h5"));
   add_file_to_cleanup("output_hdf_dims.h5");
   // The sizes of the level, state vector and aerosol dimensions have to
   // differ, they tell the shape of the data
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (OutputHdf(hf, 20, 20, 5, 3),
-     "The values of Num_level = 20, Statevector_size = 20,\nand Num_aerosol = 5 violates this assumption.");
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (OutputHdf(hf, 20, 5, 5, 3),
-     "Num_aerosol = 5 violates this assumption.");
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (OutputHdf(hf, 5, 112, 5, 3),
-     "Num_aerosol = 5 violates this assumption.");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      OutputHdf(hf, 20, 20, 5, 3),
+      "The values of Num_level = 20, Statevector_size = 20,\nand Num_aerosol = "
+      "5 violates this assumption.");
+  CHECK_THROW_EXCEPTION_CONTAINS(OutputHdf(hf, 20, 5, 5, 3),
+                                 "Num_aerosol = 5 violates this assumption.");
+  CHECK_THROW_EXCEPTION_CONTAINS(OutputHdf(hf, 5, 112, 5, 3),
+                                 "Num_aerosol = 5 violates this assumption.");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

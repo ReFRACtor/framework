@@ -5,7 +5,7 @@
 #include "spectrum.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maintains a Observation that changes based on the updates
   to the StateVector. This is similiar to the L1B data we used with
   OCO-2, but Muses-py uses a bit of a different formulation where some
@@ -31,18 +31,17 @@ namespace FullPhysics {
   notified when the ObservationSv is updated.
  *******************************************************************/
 class ObservationSv : virtual public Observation,
-		      virtual public StateVectorObserver {
+                      virtual public StateVectorObserver {
 public:
   virtual ~ObservationSv() {}
-  
-  void print(std::ostream& Os) const override
-  { Os << "ObservationSv";}
+
+  void print(std::ostream& Os) const override { Os << "ObservationSv"; }
 protected:
   ObservationSv() {}
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

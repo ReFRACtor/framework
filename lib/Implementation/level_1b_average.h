@@ -6,15 +6,17 @@
 #include <vector>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This reads averages a set of Level1b classes to get the various
   values. This is used for example on Gosat, where we average the S
   and P data.
 *******************************************************************/
-class Level1bAverage: public Level1b {
+class Level1bAverage : public Level1b {
 public:
-  Level1bAverage(const std::vector<boost::shared_ptr<Level1b> >& Data)
-    : l1b(Data) {}
+  Level1bAverage(const std::vector<boost::shared_ptr<Level1b>>& Data)
+    : l1b(Data)
+  {
+  }
   virtual ~Level1bAverage() {}
   int number_spectrometer() const override;
   DoubleWithUnit relative_velocity(int Spec_index) const override;
@@ -33,19 +35,17 @@ public:
   void print(std::ostream& Os) const override;
   SpectralRange radiance(int Spec_index) const override;
 private:
-  template <typename T>
-  bool check_field_equal(T && check_field) const;
-  template <typename T>
-  bool check_field_equal(T && check_field, int arg1) const;
-  template <typename T>
-  void assert_field_equal(T && check_field, const char* Name) const;
-  template <typename T>
-  void assert_field_equal(T && check_field, const char* Name, int arg1) const;
-  std::vector<boost::shared_ptr<Level1b> > l1b;
+  template<typename T> bool check_field_equal(T&& check_field) const;
+  template<typename T> bool check_field_equal(T&& check_field, int arg1) const;
+  template<typename T>
+  void assert_field_equal(T&& check_field, const char* Name) const;
+  template<typename T>
+  void assert_field_equal(T&& check_field, const char* Name, int arg1) const;
+  std::vector<boost::shared_ptr<Level1b>> l1b;
   Level1bAverage() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

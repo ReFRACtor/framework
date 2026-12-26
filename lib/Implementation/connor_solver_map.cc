@@ -10,25 +10,25 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void ConnorSolverMAP::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void ConnorSolverMAP::serialize(Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSSolver)
-    & FP_NVP(gamma) & FP_NVP_(gamma_last_step) & FP_NVP(fstat)
-    & FP_NVP(dx) & FP_NVP_(convergence_check) & FP_NVP(gamma_initial);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSSolver) & FP_NVP(gamma) &
+      FP_NVP_(gamma_last_step) & FP_NVP(fstat) & FP_NVP(dx) &
+      FP_NVP_(convergence_check) & FP_NVP(gamma_initial);
 }
 
 FP_IMPLEMENT(ConnorSolverMAP);
 
-
 boost::shared_ptr<IterativeSolver> connor_solver_map_create(
-	          const boost::shared_ptr<CostFunc>& NLLS_MAP,
-	          const boost::shared_ptr<ConvergenceCheck>& Convergence_check,
-                  int max_cost_function_calls,
-	          double Gamma_initial)
+    const boost::shared_ptr<CostFunc>& NLLS_MAP,
+    const boost::shared_ptr<ConvergenceCheck>& Convergence_check,
+    int max_cost_function_calls, double Gamma_initial)
 {
-  const boost::shared_ptr<NLLSMaxAPosteriori> nlls_map(boost::dynamic_pointer_cast<NLLSMaxAPosteriori>(NLLS_MAP));
-  return boost::shared_ptr<IterativeSolver>(new ConnorSolverMAP(nlls_map, Convergence_check, max_cost_function_calls, Gamma_initial));
+  const boost::shared_ptr<NLLSMaxAPosteriori> nlls_map(
+      boost::dynamic_pointer_cast<NLLSMaxAPosteriori>(NLLS_MAP));
+  return boost::shared_ptr<IterativeSolver>(new ConnorSolverMAP(
+      nlls_map, Convergence_check, max_cost_function_calls, Gamma_initial));
 }
 
 #ifdef HAVE_LUA
@@ -43,21 +43,16 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
+    // Note that we have the various equations here in Latex. This is
+    // fairly unreadable as text comments, but if you view the doxgyen
+    // documentation created by this it gives a nicely formatted output.
 
+    //-----------------------------------------------------------------------
+    /// Factor to determine if we treat a singular factor as 0. This is
+    /// Rcond in solve_least_squares routine.
+    //-----------------------------------------------------------------------
 
-
-
-// Note that we have the various equations here in Latex. This is
-// fairly unreadable as text comments, but if you view the doxgyen
-// documentation created by this it gives a nicely formatted output.
-
-//-----------------------------------------------------------------------
-/// Factor to determine if we treat a singular factor as 0. This is
-/// Rcond in solve_least_squares routine.
-//-----------------------------------------------------------------------
-
-double ConnorSolverMAP::rcond = 1e-12;
-
+    double ConnorSolverMAP::rcond = 1e-12;
 
 //-----------------------------------------------------------------------
 /// This solves the least squares problem starting at the initial
@@ -70,16 +65,18 @@ double ConnorSolverMAP::rcond = 1e-12;
 void ConnorSolverMAP::solve()
 
 {
-  scaled_p = boost::shared_ptr<NLLSProblemScaled>(new NLLSProblemScaled(map->param_a_priori_uncertainty(), P));
+  scaled_p = boost::shared_ptr<NLLSProblemScaled>(
+      new NLLSProblemScaled(map->param_a_priori_uncertainty(), P));
   scaled_p->parameters(scaled_p->scale_parameters(map->parameters()));
 
-  firstIndex i1; secondIndex i2;
-  
+  firstIndex i1;
+  secondIndex i2;
+
   gamma = gamma_initial;
 
-// Do Levenberg-Marquardt solution.
+  // Do Levenberg-Marquardt solution.
 
-  stat = ERROR;  // IterativeSolver status
+  stat = ERROR; // IterativeSolver status
 
   bool has_converged = false;
   convergence_check()->initialize_check();
@@ -101,20 +98,20 @@ void ConnorSolverMAP::solve()
 
     bool step_diverged, convergence_failed;
     gamma_last_step_ = gamma;
-    convergence_check()->convergence_check(fstat_last, fstat,
-					 has_converged,
-					 convergence_failed,
-					 gamma, step_diverged);
-    if(convergence_failed) {	// Return failure to converge if check
-				// tells us to.
+    convergence_check()->convergence_check(fstat_last, fstat, has_converged,
+                                           convergence_failed, gamma,
+                                           step_diverged);
+    if(convergence_failed) { // Return failure to converge if check
+                             // tells us to.
       fstat.fit_succeeded = false;
-      stat = CONTINUE;  // IterativeSolver status
-      return; // false;
+      stat = CONTINUE; // IterativeSolver status
+      return;          // false;
     }
     if(step_diverged) {
       // Redo last step, but with new gamma calculated by
       // convergence_test
-      scaled_p->parameters(scaled_p->scale_parameters(m_state_last.parameters())); 
+      scaled_p->parameters(
+          scaled_p->scale_parameters(m_state_last.parameters()));
       map->set(m_state_last);
       do_inversion();
       fstat.number_iteration -= 1;
@@ -125,7 +122,8 @@ void ConnorSolverMAP::solve()
       fstat_last = fstat;
     }
 
-    scaled_p->parameters(scaled_p->scale_parameters( Array<double, 1>(map->parameters()+dx) ));
+    scaled_p->parameters(
+        scaled_p->scale_parameters(Array<double, 1>(map->parameters() + dx)));
     if(!step_diverged) {
       // The following three lines are only for recording purpose.
       //
@@ -134,14 +132,14 @@ void ConnorSolverMAP::solve()
       record_gradient_at_accepted_point(P->gradient());
     }
   }
-  stat = SUCCESS;  // IterativeSolver status
+  stat = SUCCESS; // IterativeSolver status
   fstat.fit_succeeded = true;
-  convergence_check()->evaluate_quality(fstat, map->model_measure_diff(), map->measurement_error_cov());
+  convergence_check()->evaluate_quality(fstat, map->model_measure_diff(),
+                                        map->measurement_error_cov());
   return; // true;
 }
 
-
-/****************************************************************//**
+/****************************************************************/ /**
    This does an inversion step. For this we solve the system
 
     \f[ \left((1+\gamma) \mathbf{S}_a^{-1} + 
@@ -180,36 +178,40 @@ void ConnorSolverMAP::solve()
 void ConnorSolverMAP::do_inversion()
 {
   using namespace blitz;
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
 
-//-----------------------------------------------------------------------
-// Calculate the left hand side of the equation.
-//-----------------------------------------------------------------------
-   Array<double,2> jac(scaled_p->jacobian());
-   Array<double,1> res(scaled_p->residual());
-   Array<double,2> lhs(jac.cols(),jac.cols());
-   Array<double,1> rhs(jac.cols());
-//    Array<double,2> Sa_chol_inv_scaled(map->param_a_priori_uncertainty()(i1)*map->a_priori_cov_chol_inv()(i1,i2));
-//    Array<double,2> lev_mar_term(sum(Sa_chol_inv_scaled(i3,i1) * Sa_chol_inv_scaled(i3, i2), i3) * gamma);
-   Array<double,2> Sa_chol_inv(map->a_priori_cov_chol_inv());
-   Array<double,2> Sa_inv(sum(Sa_chol_inv(i3,i1) * Sa_chol_inv(i3, i2), i3));
-   Array<double,2> lev_mar_term(map->param_a_priori_uncertainty()(i1)*Sa_inv(i1,i2)*map->param_a_priori_uncertainty()(i2) * gamma);
-   lhs = sum(jac(i3,i1) * jac(i3, i2), i3) + lev_mar_term;
-   rhs = -sum(jac(i2,i1) * res(i2), i2);
+  //-----------------------------------------------------------------------
+  // Calculate the left hand side of the equation.
+  //-----------------------------------------------------------------------
+  Array<double, 2> jac(scaled_p->jacobian());
+  Array<double, 1> res(scaled_p->residual());
+  Array<double, 2> lhs(jac.cols(), jac.cols());
+  Array<double, 1> rhs(jac.cols());
+  //    Array<double,2> Sa_chol_inv_scaled(map->param_a_priori_uncertainty()(i1)*map->a_priori_cov_chol_inv()(i1,i2));
+  //    Array<double,2> lev_mar_term(sum(Sa_chol_inv_scaled(i3,i1) * Sa_chol_inv_scaled(i3, i2), i3) * gamma);
+  Array<double, 2> Sa_chol_inv(map->a_priori_cov_chol_inv());
+  Array<double, 2> Sa_inv(sum(Sa_chol_inv(i3, i1) * Sa_chol_inv(i3, i2), i3));
+  Array<double, 2> lev_mar_term(map->param_a_priori_uncertainty()(i1) *
+                                Sa_inv(i1, i2) *
+                                map->param_a_priori_uncertainty()(i2) * gamma);
+  lhs = sum(jac(i3, i1) * jac(i3, i2), i3) + lev_mar_term;
+  rhs = -sum(jac(i2, i1) * res(i2), i2);
 
-//-----------------------------------------------------------------------
-// Solve equation, and scale back to give the final answer.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // Solve equation, and scale back to give the final answer.
+  //-----------------------------------------------------------------------
 
   dx.resize(lhs.cols());
   Array<double, 1> dxscale = solve_least_squares(lhs, rhs, rcond);
   dx = scaled_p->unscale_parameters(dxscale);
 
-//-----------------------------------------------------------------------
-// Calculate the fit statistics.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // Calculate the fit statistics.
+  //-----------------------------------------------------------------------
 
-  Array<double,1> temp;
+  Array<double, 1> temp;
 
   fstat.d_sigma_sq = sum(dxscale * rhs);
   //int d_sigma_sq_numrow = count(max(abs(jac), i2) > 1e-20);  // I believe this is wrong
@@ -217,14 +219,14 @@ void ConnorSolverMAP::do_inversion()
   int d_sigma_sq_numrow = jac.cols();
   fstat.d_sigma_sq_scaled = fstat.d_sigma_sq / d_sigma_sq_numrow;
   temp.reference(map->cov_weighted_parameter_a_priori_diff());
-  fstat.chisq_apriori = sum(temp*temp);
+  fstat.chisq_apriori = sum(temp * temp);
   temp.reference(map->uncert_weighted_model_measure_diff());
-  fstat.chisq_measured = sum(temp*temp);
+  fstat.chisq_measured = sum(temp * temp);
 
-//-----------------------------------------------------------------------
-// Forecast what residual and state vector will be in next
-// iteration, assuming cost function is fully linear.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // Forecast what residual and state vector will be in next
+  // iteration, assuming cost function is fully linear.
+  //-----------------------------------------------------------------------
 
   Array<double, 1> residual_fc = map->model_measure_diff();
   residual_fc += sum(map->jacobian()(i1, i2) * dx(i2), i2);
@@ -232,9 +234,12 @@ void ConnorSolverMAP::do_inversion()
   x_i_fc += dx;
 
   temp.resize(x_i_fc.rows());
-  temp = sum(map->a_priori_cov_chol_inv()(i1, i2) * Array<double,1>(x_i_fc-map->a_priori_params())(i2), i2);
-  fstat.chisq_apriori_fc = sum(temp*temp);
-  fstat.chisq_measured_fc = sum(residual_fc * residual_fc / map->measurement_error_cov());
+  temp = sum(map->a_priori_cov_chol_inv()(i1, i2) *
+                 Array<double, 1>(x_i_fc - map->a_priori_params())(i2),
+             i2);
+  fstat.chisq_apriori_fc = sum(temp * temp);
+  fstat.chisq_measured_fc =
+      sum(residual_fc * residual_fc / map->measurement_error_cov());
 }
 
 void ConnorSolverMAP::print(std::ostream& Os) const

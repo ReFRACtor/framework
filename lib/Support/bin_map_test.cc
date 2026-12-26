@@ -27,8 +27,8 @@ BOOST_AUTO_TEST_CASE(creator_and_values)
   bin.push_back(0.0);
   bin.push_back(1.0);
   bin.push_back(2.0);
-  BinMap<ArrayAd<double, 2> > bm(bin.begin(), bin.end(),
-                                 []() { return ArrayAd<double, 2>(2, 2, 1); });
+  BinMap<ArrayAd<double, 2>> bm(bin.begin(), bin.end(),
+                                []() { return ArrayAd<double, 2>(2, 2, 1); });
   bm[0.5].value() = 3.0;
   BOOST_CHECK_EQUAL(bm[0.5].rows(), 2);
   BOOST_CHECK_EQUAL(bm[1.5].rows(), 2);

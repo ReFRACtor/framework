@@ -9,11 +9,10 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void AbsorberVmrMet::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void AbsorberVmrMet::serialize(Archive& ar,
+                               [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(AbsorberVmrScaled)
-    & FP_NVP(met);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(AbsorberVmrScaled) & FP_NVP(met);
 }
 
 FP_IMPLEMENT(AbsorberVmrMet);
@@ -30,45 +29,45 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    //-----------------------------------------------------------------------
 
-AbsorberVmrMet::AbsorberVmrMet
-(const boost::shared_ptr<Meteorology>& Met_file,
- const boost::shared_ptr<Pressure>& Press,
- double Scale,                         
- const std::string& Gas_name)
-: AbsorberVmrScaled(Press, Scale, Gas_name), met(Met_file)
+    AbsorberVmrMet::AbsorberVmrMet(
+        const boost::shared_ptr<Meteorology>& Met_file,
+        const boost::shared_ptr<Pressure>& Press, double Scale,
+        const std::string& Gas_name)
+  : AbsorberVmrScaled(Press, Scale, Gas_name),
+met(Met_file)
 {
   std::string gname = gas_name();
   boost::to_upper(gname);
-  if (gname != "H2O" &&
-      gname != "O3") {
-    std::stringstream err_msg; 
-    err_msg << "Only H2O and O3 is supported by AbsorberVmrMet, unknown absorber: " 
-	    << gas_name();
+  if(gname != "H2O" && gname != "O3") {
+    std::stringstream err_msg;
+    err_msg
+        << "Only H2O and O3 is supported by AbsorberVmrMet, unknown absorber: "
+        << gas_name();
     throw Exception(err_msg.str());
   }
 }
 
 blitz::Array<double, 1> AbsorberVmrMet::specific_humidity() const
-{ 
+{
   return met->specific_humidity();
 }
 
 blitz::Array<double, 1> AbsorberVmrMet::vmr_profile() const
-{ 
+{
   return met->vmr(gas_name());
 }
 
 blitz::Array<double, 1> AbsorberVmrMet::pressure_profile() const
-{ 
+{
   return met->pressure_levels();
 }
 
 void AbsorberVmrMet::print(std::ostream& Os) const
-{ 
+{
   OstreamPad opad(Os, "    ");
   Os << "AbsorberVmrMet:\n"
      << "  Gas name:       " << gas_name() << "\n"

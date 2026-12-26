@@ -3,21 +3,19 @@
 
 using namespace FullPhysics;
 
-
-SUB_STATE_VECTOR_ARRAY_SERIALIZE(ScaleCloud,
-				 SubStateVectorArrayScaleCloud);
+SUB_STATE_VECTOR_ARRAY_SERIALIZE(ScaleCloud, SubStateVectorArrayScaleCloud);
 
 template<class Archive>
-void ScaleCloudDirect::serialize(Archive & ar,
-					 [[maybe_unused]] const unsigned int version)
+void ScaleCloudDirect::serialize(Archive& ar,
+                                 [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayScaleCloud);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayScaleCloud);
 }
 
 FP_IMPLEMENT(ScaleCloudDirect);
 
-
-ScaleCloudDirect::ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud, boost::shared_ptr<StateMapping> in_map)
+ScaleCloudDirect::ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud,
+                                   boost::shared_ptr<StateMapping> in_map)
 {
   init(scale_cloud, in_map);
 }

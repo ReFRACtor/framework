@@ -5,18 +5,18 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void SpectralWindow::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void SpectralWindow::serialize(Archive& ar,
+                               [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpectralWindow);
-  
+
   // Dummy placeholder, just so we can have derived classes call
   // serialization of this. We use to have derived classes "know"
   // that the base class doesn't have anything. But seems better to
   // *always* have base classes do something, so we can add stuff in
   // the future w/o breaking a bunch of code.
   std::string p = "empty";
-  ar & FP_NVP2("placeholder", p);
+  ar& FP_NVP2("placeholder", p);
 }
 
 FP_IMPLEMENT(SpectralWindow);
@@ -32,13 +32,13 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Apply a spectral window to a SpectralDomain, returning the
-/// possibly empty part of the domain that passes through the window.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Apply a spectral window to a SpectralDomain, returning the
+    /// possibly empty part of the domain that passes through the window.
+    //-----------------------------------------------------------------------
 
-SpectralDomain SpectralWindow::apply(const SpectralDomain& Grid, 
-				     int Spec_index) const
+    SpectralDomain SpectralWindow::apply(const SpectralDomain& Grid,
+                                         int Spec_index) const
 {
   std::vector<int> gi = grid_indexes(Grid, Spec_index);
   Array<double, 1> res(static_cast<int>(gi.size()));
@@ -61,13 +61,12 @@ SpectralDomain SpectralWindow::apply(const SpectralDomain& Grid,
 /// possibly empty part of the spectrum that passes through the window.
 //-----------------------------------------------------------------------
 
-Spectrum SpectralWindow::apply(const Spectrum& Spec, 
-			       int Spec_index) const
+Spectrum SpectralWindow::apply(const Spectrum& Spec, int Spec_index) const
 {
   std::vector<int> gi = grid_indexes(Spec.spectral_domain(), Spec_index);
   Array<double, 1> res_d(static_cast<int>(gi.size()));
-  ArrayAd<double, 1> res_r(static_cast<int>(gi.size()), 
-			   Spec.spectral_range().data_ad().number_variable());
+  ArrayAd<double, 1> res_r(static_cast<int>(gi.size()),
+                           Spec.spectral_range().data_ad().number_variable());
   Array<double, 1> uncer;
   if(Spec.spectral_range().uncertainty().rows() > 0)
     uncer.resize(res_r.rows());
@@ -78,17 +77,16 @@ Spectrum SpectralWindow::apply(const Spectrum& Spec,
     res_d(i) = Spec.spectral_domain().data()(gi[static_cast<std::size_t>(i)]);
     res_r(i) = Spec.spectral_range().data_ad()(gi[static_cast<std::size_t>(i)]);
     if(uncer.rows() > 0)
-      uncer(i) = Spec.spectral_range().uncertainty()(gi[static_cast<std::size_t>(i)]);
+      uncer(i) =
+          Spec.spectral_range().uncertainty()(gi[static_cast<std::size_t>(i)]);
     if(sind.rows() > 0)
-      sind(i) = Spec.spectral_domain().sample_index()(gi[static_cast<std::size_t>(i)]);
+      sind(i) = Spec.spectral_domain().sample_index()(
+          gi[static_cast<std::size_t>(i)]);
   }
   if(sind.rows() > 0)
     return Spectrum(SpectralDomain(res_d, sind, Spec.spectral_domain().units()),
-		    SpectralRange(res_r, Spec.spectral_range().units(),
-				  uncer));
+                    SpectralRange(res_r, Spec.spectral_range().units(), uncer));
   else
     return Spectrum(SpectralDomain(res_d, Spec.spectral_domain().units()),
-		    SpectralRange(res_r, Spec.spectral_range().units(),
-				  uncer));
+                    SpectralRange(res_r, Spec.spectral_range().units(), uncer));
 }
-

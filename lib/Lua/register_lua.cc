@@ -13,8 +13,8 @@ std::string string_vector_tostring(const std::vector<std::string>& Vec)
 {
   std::ostringstream os;
   os << "std::vector<std::string>:" << std::endl;
-  for(int i = 0; i < (int) Vec.size(); i++)
-    os << "["<<i<<"] = " << Vec[i] << std::endl;
+  for(int i = 0; i < (int)Vec.size(); i++)
+    os << "[" << i << "] = " << Vec[i] << std::endl;
   return os.str();
 }
 
@@ -22,8 +22,8 @@ std::string double_vector_tostring(const std::vector<double>& Vec)
 {
   std::ostringstream os;
   os << "std::vector<std::double>:" << std::endl;
-  for(int i = 0; i < (int) Vec.size(); i++)
-    os << "["<<i<<"] = " << Vec[i] << std::endl;
+  for(int i = 0; i < (int)Vec.size(); i++)
+    os << "[" << i << "] = " << Vec[i] << std::endl;
   return os.str();
 }
 
@@ -31,27 +31,32 @@ std::string int_vector_tostring(const std::vector<int>& Vec)
 {
   std::ostringstream os;
   os << "std::vector<std::int>:" << std::endl;
-  for(int i = 0; i < (int) Vec.size(); i++)
-    os << "["<<i<<"] = " << Vec[i] << std::endl;
+  for(int i = 0; i < (int)Vec.size(); i++)
+    os << "[" << i << "] = " << Vec[i] << std::endl;
   return os.str();
 }
 
-std::string string_value(const std::vector<std::string>& Vec, int index) {
+std::string string_value(const std::vector<std::string>& Vec, int index)
+{
   return Vec.at(index);
 }
 
-double double_value(const std::vector<double>& Vec, int index) {
+double double_value(const std::vector<double>& Vec, int index)
+{
   return Vec.at(index);
 }
 
-int int_value(const std::vector<int>& Vec, int index) {
+int int_value(const std::vector<int>& Vec, int index)
+{
   return Vec.at(index);
 }
 
-// typedef to distinguish between copying value or moving value (C++11) push_back prototoypes 
-typedef void(std::vector<std::string>::*pbt1)(const std::vector<std::string>::value_type&);
-typedef void(std::vector<double>::*pbt2)(const std::vector<double>::value_type&);
-typedef void(std::vector<int>::*pbt3)(const std::vector<int>::value_type&);
+// typedef to distinguish between copying value or moving value (C++11) push_back prototoypes
+typedef void (std::vector<std::string>::*pbt1)(
+    const std::vector<std::string>::value_type&);
+typedef void (std::vector<double>::*pbt2)(
+    const std::vector<double>::value_type&);
+typedef void (std::vector<int>::*pbt3)(const std::vector<int>::value_type&);
 
 // clang-format off
 REGISTER_LUA_CLASS_NAME(std::vector<std::string>, VectorString)
@@ -94,30 +99,29 @@ REGISTER_LUA_CLASS(Unit)
 .def("conversion_to_si", &Unit::conversion_to_si)
 .def("is_commensurate", &Unit::is_commensurate)
 REGISTER_LUA_END()
-// clang-format on
+    // clang-format on
 
-//-----------------------------------------------------------------------
-/// Place all the classes that have registered with Lua into the given
-/// instance of Lua.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Place all the classes that have registered with Lua into the given
+    /// instance of Lua.
+    //-----------------------------------------------------------------------
 
-int RegisterLua::add_file_and_line(lua_State* L)
+    int RegisterLua::add_file_and_line(lua_State* L)
 {
-   lua_Debug d;
-   lua_getstack(L, 1, &d);
-   lua_getinfo(L, "Sln", &d);
-   std::string err = lua_tostring(L, -1);
-   lua_pop(L, 1);
-   std::stringstream msg;
-   msg << d.short_src << ":" << d.currentline;
+  lua_Debug d;
+  lua_getstack(L, 1, &d);
+  lua_getinfo(L, "Sln", &d);
+  std::string err = lua_tostring(L, -1);
+  lua_pop(L, 1);
+  std::stringstream msg;
+  msg << d.short_src << ":" << d.currentline;
 
-   if (d.name != 0)
-   {
-      msg << "(" << d.namewhat << " " << d.name << ")";
-   }
-   msg << " " << err;
-   lua_pushstring(L, msg.str().c_str());
-   return 1;
+  if(d.name != 0) {
+    msg << "(" << d.namewhat << " " << d.name << ")";
+  }
+  msg << " " << err;
+  lua_pushstring(L, msg.str().c_str());
+  return 1;
 }
 
 namespace FullPhysics {
@@ -305,11 +309,11 @@ void RegisterLua::register_lua(lua_State* ls)
 }
 
 extern "C" {
-  int luaopen_librefractor(lua_State* ls)
-  {
-    luabind::open(ls);
-    RegisterLua::register_lua(ls);
-    luabind::set_pcall_callback(RegisterLua::add_file_and_line);
-    return 1;
-  }
+int luaopen_librefractor(lua_State* ls)
+{
+  luabind::open(ls);
+  RegisterLua::register_lua(ls);
+  luabind::set_pcall_callback(RegisterLua::add_file_and_line);
+  return 1;
+}
 }

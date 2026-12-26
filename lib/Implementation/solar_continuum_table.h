@@ -6,7 +6,7 @@
 #include <vector>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class calculates the solar continuum spectrum.
 
   This particular implementation uses a table to calculate the Solar
@@ -15,13 +15,12 @@ namespace FullPhysics {
 
 class SolarContinuumTable : public SolarContinuumSpectrum {
 public:
-  SolarContinuumTable(const HdfFile& F,
-		      const std::string& Hdf_group,
-		      bool Convert_from_photon = true);
+  SolarContinuumTable(const HdfFile& F, const std::string& Hdf_group,
+                      bool Convert_from_photon = true);
   virtual ~SolarContinuumTable() {}
   void print(std::ostream& Os) const override;
-  Spectrum solar_continuum_spectrum(
-     const SpectralDomain& spec_domain) const override;
+  Spectrum
+  solar_continuum_spectrum(const SpectralDomain& spec_domain) const override;
 private:
   Unit domain_unit, range_unit;
   LinearInterpolate<double, double> table;
@@ -31,7 +30,7 @@ private:
   SolarContinuumTable() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

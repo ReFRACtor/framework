@@ -36,41 +36,31 @@ class SqrtConstraintFixture : public GlobalFixture {
 public:
   SqrtConstraintFixture()
     : sv(boost::make_shared<StateVector>()),
-      state(boost::make_shared<TestModelState>(3)),
-      a(4, 3), b(4), q(4), wn(4), y(4), unc(4), c(4, 3), bm(3, 2), z(2),
-      za(2), s(2, 2)
+      state(boost::make_shared<TestModelState>(3)), a(4, 3), b(4), q(4), wn(4),
+      y(4), unc(4), c(4, 3), bm(3, 2), z(2), za(2), s(2, 2)
   {
     sv->add_observer(*state);
-    a = 1, 2, 0.5,
-        0, 1, -1,
-        3, -1, 2,
-        1, 1, 1;
+    a = 1, 2, 0.5, 0, 1, -1, 3, -1, 2, 1, 1, 1;
     b = 0.5, -1, 2, 0;
     q = 0;
     wn = 1000, 1001, 1002, 1003;
     y = 5, 1.5, 2, 3;
     unc = 0.5, 1, 2, 1;
-    c = 0.1, 0, 0,
-        0, 0.2, 0,
-        0.3, 0.4, 0,
-        0, 0, 0.5;
-    bm = 1, 0,
-         1, 1,
-         0, 2;
+    c = 0.1, 0, 0, 0, 0.2, 0, 0.3, 0.4, 0, 0, 0, 0.5;
+    bm = 1, 0, 1, 1, 0, 2;
     z = 1, 0.5;
     za = 0.5, 0.25;
-    s = 2, 1,
-        0, 3;
+    s = 2, 1, 0, 3;
     fm = boost::make_shared<TestLinearForwardModel>(state, a, b, q, wn);
-    obs = boost::make_shared<TestObservation>
-      (y, unc, wn, Unit("W / cm^2 / sr / cm^-1"), state, c);
+    obs = boost::make_shared<TestObservation>(
+        y, unc, wn, Unit("W / cm^2 / sr / cm^-1"), state, c);
   }
   boost::shared_ptr<MaxAPosterioriSqrtConstraint> map()
   {
-    std::vector<boost::shared_ptr<ForwardModel> > fml = {fm};
-    std::vector<boost::shared_ptr<Observation> > obsl = {obs};
-    return boost::make_shared<MaxAPosterioriSqrtConstraint>
-      (fml, obsl, sv, za, s, boost::make_shared<StateMappingBasisMatrix>(bm));
+    std::vector<boost::shared_ptr<ForwardModel>> fml = {fm};
+    std::vector<boost::shared_ptr<Observation>> obsl = {obs};
+    return boost::make_shared<MaxAPosterioriSqrtConstraint>(
+        fml, obsl, sv, za, s, boost::make_shared<StateMappingBasisMatrix>(bm));
   }
   boost::shared_ptr<StateVector> sv;
   boost::shared_ptr<TestModelState> state;
@@ -85,13 +75,13 @@ public:
 
 class CountUpdate : public Observer<MaxAPosterioriSqrtConstraint> {
 public:
-  void notify_update(const MaxAPosterioriSqrtConstraint&) override
-  { ++n; }
+  void notify_update(const MaxAPosterioriSqrtConstraint&) override { ++n; }
   int n = 0;
 };
 }
 
-BOOST_FIXTURE_TEST_SUITE(max_a_posteriori_sqrt_constraint, SqrtConstraintFixture)
+BOOST_FIXTURE_TEST_SUITE(max_a_posteriori_sqrt_constraint,
+                         SqrtConstraintFixture)
 
 BOOST_AUTO_TEST_CASE(basis_matrix_mapping)
 {
@@ -120,13 +110,12 @@ BOOST_AUTO_TEST_CASE(basis_matrix_mapping)
   // K_x on the forward model grid, K = K_x B on the retrieval grid.
   BOOST_CHECK_MATRIX_CLOSE(m->jacobian_fm(), a);
   Array<double, 2> kexpect(4, 2);
-  kexpect = 3, 3,
-            1, -1,
-            2, 3,
-            2, 3;
+  kexpect = 3, 3, 1, -1, 2, 3, 2, 3;
   BOOST_CHECK_MATRIX_CLOSE(m->jacobian(), kexpect);
   BOOST_CHECK_MATRIX_CLOSE(m->measurement_jacobian_fm(), c);
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   Array<double, 2> cb(4, 2);
   cb = sum(c(i1, i3) * bm(i3, i2), i3);
   BOOST_CHECK_MATRIX_CLOSE(m->measurement_jacobian(), cb);
@@ -138,8 +127,7 @@ BOOST_AUTO_TEST_CASE(basis_matrix_mapping)
   rexpect = -0.2, -2.3, 1.3, 0, 1.25, 0.75;
   BOOST_CHECK_MATRIX_CLOSE_TOL(p.residual(), rexpect, 1e-12);
   Array<double, 2> jexpect(6, 2);
-  jexpect(Range(0, 3), Range::all()) = (kexpect(i1, i2) - cb(i1, i2)) /
-    unc(i1);
+  jexpect(Range(0, 3), Range::all()) = (kexpect(i1, i2) - cb(i1, i2)) / unc(i1);
   jexpect(Range(4, 5), Range::all()) = s;
   BOOST_CHECK_MATRIX_CLOSE_TOL(p.jacobian(), jexpect, 1e-12);
   m->remove_observer(cnt);
@@ -154,15 +142,14 @@ BOOST_AUTO_TEST_CASE(a_priori_and_a_posteriori)
   // priori term of the cost is |S (z - za)|^2 and Sa = (S^T S)^-1.
   BOOST_CHECK_MATRIX_CLOSE(m->a_priori_cov_chol_inv(), s);
   Array<double, 2> sinv(2, 2), saexpect(2, 2);
-  sinv = 0.5, -1.0 / 6,
-         0, 1.0 / 3;
+  sinv = 0.5, -1.0 / 6, 0, 1.0 / 3;
   BOOST_CHECK_MATRIX_CLOSE_TOL(m->a_priori_cov_chol(), sinv, 1e-12);
-  saexpect = 0.2777777777777778, -0.05555555555555555,
-             -0.05555555555555555, 0.1111111111111111;
+  saexpect = 0.2777777777777778, -0.05555555555555555, -0.05555555555555555,
+  0.1111111111111111;
   BOOST_CHECK_MATRIX_CLOSE_TOL(m->a_priori_cov(), saexpect, 1e-12);
   Array<double, 2> spost(2, 2);
-  spost = 0.08659940611030284, -0.06631464027098948,
-          -0.06631464027098948, 0.06960307057077371;
+  spost = 0.08659940611030284, -0.06631464027098948, -0.06631464027098948,
+  0.06960307057077371;
   BOOST_CHECK_MATRIX_CLOSE_TOL(m->a_posteriori_covariance(), spost, 1e-12);
   Array<double, 1> unc_post(2);
   unc_post = sqrt(spost(0, 0)), sqrt(spost(1, 1));
@@ -207,7 +194,8 @@ BOOST_AUTO_TEST_CASE(jacobian_against_finite_difference)
     Array<double, 1> mm = fm->radiance(0, true).spectral_range().data();
     kfd(Range::all(), j) = (mp - mm) / (2 * h);
   }
-  check_jacobian(kx, kfd, 1e-7, 1e-9, "MaxAPosterioriSqrtConstraint jacobian_fm");
+  check_jacobian(kx, kfd, 1e-7, 1e-9,
+                 "MaxAPosterioriSqrtConstraint jacobian_fm");
 }
 
 BOOST_AUTO_TEST_CASE(linear_mapping)
@@ -217,16 +205,15 @@ BOOST_AUTO_TEST_CASE(linear_mapping)
   auto sv2 = boost::make_shared<StateVector>();
   sv2->add_observer(*mstate);
   Array<double, 2> a2(2, 2);
-  a2 = 1, 2,
-       3, 4;
+  a2 = 1, 2, 3, 4;
   Array<double, 1> b2(2), q2(2), wn2(2), y2(2), unc2(2);
   b2 = 0;
   q2 = 0;
   wn2 = 1, 2;
   y2 = 1, 1;
   unc2 = 1, 1;
-  auto fm2 = boost::make_shared<TestLinearForwardModel>(mstate, a2, b2, q2,
-                                                        wn2);
+  auto fm2 =
+      boost::make_shared<TestLinearForwardModel>(mstate, a2, b2, q2, wn2);
   auto obs2 = boost::make_shared<TestObservation>(y2, unc2, wn2);
   MaxAPosterioriSqrtConstraint m(fm2, obs2, sv2, za, s);
   BOOST_CHECK_EQUAL(m.mapping()->name(), "linear");
@@ -241,8 +228,8 @@ BOOST_AUTO_TEST_CASE(linear_mapping)
 
 BOOST_AUTO_TEST_CASE(errors)
 {
-  std::vector<boost::shared_ptr<ForwardModel> > fml = {fm};
-  std::vector<boost::shared_ptr<Observation> > obsl = {obs};
+  std::vector<boost::shared_ptr<ForwardModel>> fml = {fm};
+  std::vector<boost::shared_ptr<Observation>> obsl = {obs};
   auto mp = boost::make_shared<StateMappingBasisMatrix>(bm);
   Array<double, 1> empty;
   Array<double, 2> s23(2, 3), s33(3, 3);

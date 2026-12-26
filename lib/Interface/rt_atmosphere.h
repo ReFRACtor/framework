@@ -8,7 +8,7 @@
 #include "optical_properties.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class is responsible for setting up the atmosphere and ground
   information needed to run the Radiative transfer code.
 
@@ -44,8 +44,8 @@ namespace FullPhysics {
 *******************************************************************/
 
 class RtAtmosphere : public Printable<RtAtmosphere>,
-		     virtual public StateVectorObserver,
-		     public Observable<RtAtmosphere> {
+                     virtual public StateVectorObserver,
+                     public Observable<RtAtmosphere> {
 public:
   virtual ~RtAtmosphere() {}
   static AccumulatedTimer timer;
@@ -58,35 +58,35 @@ public:
     remove_observer_do(Obs, *this);
   }
   virtual std::string timer_info() const;
-  
+
   //-----------------------------------------------------------------------
   /// Number of layers we currently have.
   //-----------------------------------------------------------------------
-  
+
   virtual int number_layer() const = 0;
-  
+
   //-----------------------------------------------------------------------
   /// Number of spectrometers we have.
   //-----------------------------------------------------------------------
-  
+
   virtual int number_spectrometer() const = 0;
-  
+
   //-----------------------------------------------------------------------
   /// Altitude grid for current pressure grid.
   //-----------------------------------------------------------------------
-  
-  virtual ArrayAdWithUnit<double, 1> altitude(int spec_index)
-    const = 0;
-  
+
+  virtual ArrayAdWithUnit<double, 1> altitude(int spec_index) const = 0;
+
   //-----------------------------------------------------------------------
   /// Total column optical depth for the given gas. This is 0 if the band
   /// isn't one that sees that gas.
   ///
   /// The jacobian output is with respect to the state vector.
   //-----------------------------------------------------------------------
-  
-  virtual AutoDerivative<double> column_optical_depth
-  (double wn, int spec_index, const std::string& Gas_name) const = 0;
+
+  virtual AutoDerivative<double>
+  column_optical_depth(double wn, int spec_index,
+                       const std::string& Gas_name) const = 0;
 
   //-----------------------------------------------------------------------
   /// The optical depth for each layer, for the given wave number.
@@ -99,9 +99,9 @@ public:
   /// \param spec_index The spectrometer index
   /// \return Optical depth for each layer. This is number_layer() in size
   //-----------------------------------------------------------------------
-  
-  virtual ArrayAd<double, 1> optical_depth_wrt_rt(double wn, int spec_index)
-    const = 0;
+
+  virtual ArrayAd<double, 1> optical_depth_wrt_rt(double wn,
+                                                  int spec_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// The single scattering albedo for each layer, for the given wave number.
@@ -115,9 +115,9 @@ public:
   /// \return Single scattering albedo for each layer. This is
   /// number_layer() in size
   //-----------------------------------------------------------------------
-  
-  virtual ArrayAd<double, 1> single_scattering_albedo_wrt_rt
-  (double wn, int spec_index) const = 0;
+
+  virtual ArrayAd<double, 1>
+  single_scattering_albedo_wrt_rt(double wn, int spec_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// The scattering moments for for each layer, for the given wave
@@ -142,9 +142,10 @@ public:
   ///         number_moment + 1 x number_layer() x number scattering
   ///         matrix elements
   //-----------------------------------------------------------------------
-  
-  virtual ArrayAd<double, 3> phase_function_moments_wrt_rt
-  (double wn, int spec_index, int nummom = -1, int numscat = -1) const = 0;
+
+  virtual ArrayAd<double, 3>
+  phase_function_moments_wrt_rt(double wn, int spec_index, int nummom = -1,
+                                int numscat = -1) const = 0;
 
   //-----------------------------------------------------------------------
   /// The optical depth for each layer, for the given wave number.
@@ -156,9 +157,9 @@ public:
   /// \param spec_index The spectrometer index
   /// \return Optical depth for each layer. This is number_layer() in size
   //-----------------------------------------------------------------------
-  
-  virtual ArrayAd<double, 1> optical_depth_wrt_state_vector
-  (double wn, int spec_index) const;
+
+  virtual ArrayAd<double, 1>
+  optical_depth_wrt_state_vector(double wn, int spec_index) const;
 
   //-----------------------------------------------------------------------
   /// The single scattering albedo for each layer, for the given wave number.
@@ -171,9 +172,9 @@ public:
   /// \return Single scattering albedo for each layer. This is
   /// number_layer() in size
   //-----------------------------------------------------------------------
-  
-  virtual ArrayAd<double, 1> single_scattering_albedo_wrt_state_vector
-  (double wn, int spec_index) const;
+
+  virtual ArrayAd<double, 1>
+  single_scattering_albedo_wrt_state_vector(double wn, int spec_index) const;
 
   //-----------------------------------------------------------------------
   /// The scattering moments for for each layer, for the given wave
@@ -198,65 +199,64 @@ public:
   ///         matrix elements
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 3> phase_function_moments_wrt_state_vector
-  (double wn, int spec_index, int nummom = -1, int numscat = -1) const;
+  virtual ArrayAd<double, 3> phase_function_moments_wrt_state_vector(
+      double wn, int spec_index, int nummom = -1, int numscat = -1) const;
 
   //-----------------------------------------------------------------------
   /// The atmospheric thermal blackbody values per level.
   //-----------------------------------------------------------------------
-  
-  virtual ArrayAd<double, 1> atmosphere_blackbody(double wn, int spec_index)
-    const = 0;
+
+  virtual ArrayAd<double, 1> atmosphere_blackbody(double wn,
+                                                  int spec_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// The surface thermal blackbody.
   //-----------------------------------------------------------------------
-  
-  virtual AutoDerivative<double> surface_blackbody(double wn, int spec_index)
-    const = 0;
+
+  virtual AutoDerivative<double> surface_blackbody(double wn,
+                                                   int spec_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// This gives the optical properties value for a given wavenumber and
   /// spectral channel.
   //-----------------------------------------------------------------------
-  
-  virtual boost::shared_ptr<OpticalProperties> optical_properties
-  (double wn, int spec_index) const = 0;
-  
+
+  virtual boost::shared_ptr<OpticalProperties>
+  optical_properties(double wn, int spec_index) const = 0;
+
   //-----------------------------------------------------------------------
   /// This gives the values of the intermediate jacobian and that is used to
   /// translate the jacobians with respect to the RT parameters to a jacobian
   /// with respect to the state vector values.
   //-----------------------------------------------------------------------
-  
-  virtual blitz::Array<double, 3> intermediate_jacobian
-  (double wn, int spec_index) const;
+
+  virtual blitz::Array<double, 3> intermediate_jacobian(double wn,
+                                                        int spec_index) const;
 
   //-----------------------------------------------------------------------
   /// Object that represents the ground surface. If null then there
   /// is no surface for this atmosphere.
   //-----------------------------------------------------------------------
-  
-  virtual const boost::shared_ptr<Ground> ground() const = 0;
-  
-//-----------------------------------------------------------------------
-/// We have some fairly nested object hierarchies. It can be useful to
-/// be able to search this for things (e.g., which Pressure object is
-/// used by a ForwardModel?). This returns a list of subobjects
-/// "owned" by this object.
-//-----------------------------------------------------------------------
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  virtual const boost::shared_ptr<Ground> ground() const = 0;
+
+  //-----------------------------------------------------------------------
+  /// We have some fairly nested object hierarchies. It can be useful to
+  /// be able to search this for things (e.g., which Pressure object is
+  /// used by a ForwardModel?). This returns a list of subobjects
+  /// "owned" by this object.
+  //-----------------------------------------------------------------------
+
+  virtual std::vector<boost::shared_ptr<GenericObject>> subobject_list() const
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     return res;
   }
-  virtual void print(std::ostream& Os) const
-  { Os << "RtAtmosphere";}
+  virtual void print(std::ostream& Os) const { Os << "RtAtmosphere"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

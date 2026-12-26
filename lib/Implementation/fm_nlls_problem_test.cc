@@ -28,8 +28,9 @@ BOOST_AUTO_TEST_CASE(size_mismatch_message)
   unc3 = 1;
   Array<double, 2> cov3(3, 2);
   cov3 = 1;
-  CHECK_THROW_EXCEPTION_CONTAINS(FmNLLSProblem p(fm, sv, rad, unc3, xa, cov3),
-                                 "Apriori_cov is 3 x 2 and X_apriori has 2 values");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      FmNLLSProblem p(fm, sv, rad, unc3, xa, cov3),
+      "Apriori_cov is 3 x 2 and X_apriori has 2 values");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

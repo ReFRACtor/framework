@@ -13,7 +13,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
  Adapts the ReferenceVmrApriori class into a form that is 
  easier to work with in the context of how this framework works.
 
@@ -27,53 +27,50 @@ namespace FullPhysics {
 
 class GasVmrApriori : public Printable<GasVmrApriori> {
 public:
-    GasVmrApriori(const boost::shared_ptr<Meteorology>& met_file,
-                  const boost::shared_ptr<Level1b>& l1b_file,
-                  const boost::shared_ptr<Altitude>& alt,
-                  const HdfFile& hdf_static_input,
-                  const std::string& hdf_group,
-                  const std::string& gas_name,
-                  const int temp_avg_window = 11);
+  GasVmrApriori(const boost::shared_ptr<Meteorology>& met_file,
+                const boost::shared_ptr<Level1b>& l1b_file,
+                const boost::shared_ptr<Altitude>& alt,
+                const HdfFile& hdf_static_input, const std::string& hdf_group,
+                const std::string& gas_name, const int temp_avg_window = 11);
 
-    GasVmrApriori(const blitz::Array<double, 1>& pressure_levels,
-                  const blitz::Array<double, 1>& temperature_levels,
-                  const double& obs_latitude,
-                  const Time& obs_time,
-                  const boost::shared_ptr<Altitude>& altitude,
-                  const HdfFile& reference_file,
-                  const std::string& hdf_group,
-                  const std::string& gas_name,
-                  const int temp_avg_window = 11);
+  GasVmrApriori(const blitz::Array<double, 1>& pressure_levels,
+                const blitz::Array<double, 1>& temperature_levels,
+                const double& obs_latitude, const Time& obs_time,
+                const boost::shared_ptr<Altitude>& altitude,
+                const HdfFile& reference_file, const std::string& hdf_group,
+                const std::string& gas_name, const int temp_avg_window = 11);
 
-    const blitz::Array<double, 1> apriori_vmr() const;
-    const blitz::Array<double, 1> apriori_vmr(const Pressure& pressure) const;
+  const blitz::Array<double, 1> apriori_vmr() const;
+  const blitz::Array<double, 1> apriori_vmr(const Pressure& pressure) const;
 
-    const boost::shared_ptr<ReferenceVmrApriori> reference() const { return ref_apriori; }
+  const boost::shared_ptr<ReferenceVmrApriori> reference() const
+  {
+    return ref_apriori;
+  }
 
-    const DoubleWithUnit tropopause_altitude() const { return ref_apriori->model_tropopause_altitude(); }
-    double tropopause_pressure() const;
+  const DoubleWithUnit tropopause_altitude() const
+  {
+    return ref_apriori->model_tropopause_altitude();
+  }
+  double tropopause_pressure() const;
 
-    void print(std::ostream& Os) const { Os << "GasVmrApriori"; }
+  void print(std::ostream& Os) const { Os << "GasVmrApriori"; }
 
 private:
+  void initialize(const blitz::Array<double, 1>& pressure_levels,
+                  const blitz::Array<double, 1>& temperature_levels,
+                  const double& obs_latitude, const Time& obs_time,
+                  const boost::shared_ptr<Altitude>& altitude,
+                  const HdfFile& reference_file, const std::string& hdf_group,
+                  const std::string& gas_name, const int temp_avg_window);
 
-    void initialize(const blitz::Array<double, 1>& pressure_levels,
-                    const blitz::Array<double, 1>& temperature_levels,
-                    const double& obs_latitude,
-                    const Time& obs_time,
-                    const boost::shared_ptr<Altitude>& altitude,
-                    const HdfFile& reference_file,
-                    const std::string& hdf_group,
-                    const std::string& gas_name,
-                    const int temp_avg_window);
+  boost::shared_ptr<ReferenceVmrApriori> ref_apriori;
 
-    boost::shared_ptr<ReferenceVmrApriori> ref_apriori;
+  blitz::Array<double, 1> model_alt;
+  blitz::Array<double, 1> model_press;
+  blitz::Array<double, 1> ref_vmr;
 
-    blitz::Array<double, 1> model_alt;
-    blitz::Array<double, 1> model_press;
-    blitz::Array<double, 1> ref_vmr;
-
-    std::string gas_name;
+  std::string gas_name;
 };
 
 }

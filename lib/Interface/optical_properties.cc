@@ -5,8 +5,8 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void OpticalProperties::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void OpticalProperties::serialize(Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(OpticalProperties);
 
@@ -16,8 +16,7 @@ void OpticalProperties::serialize(Archive & ar,
   // *always* have base classes do something, so we can add stuff in
   // the future w/o breaking a bunch of code.
   std::string p = "empty";
-  ar & FP_NVP2("placeholder", p);
+  ar& FP_NVP2("placeholder", p);
 }
 
 FP_IMPLEMENT(OpticalProperties);
-

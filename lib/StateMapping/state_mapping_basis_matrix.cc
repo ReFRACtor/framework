@@ -5,28 +5,29 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void StateMappingBasisMatrix::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
+void StateMappingBasisMatrix::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateMapping)
-    & FP_NVP_(basis_matrix) & FP_NVP_(inverse_basis_matrix);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateMapping) &
+      FP_NVP_(basis_matrix) & FP_NVP_(inverse_basis_matrix);
 }
 
 FP_IMPLEMENT(StateMappingBasisMatrix);
 
 //-----------------------------------------------------------------------
 /// Constructor. This takes a matrix that maps from the retrieval grid
-/// to the forward model grid. This will be m x n, with m the size of 
+/// to the forward model grid. This will be m x n, with m the size of
 /// the forward grid and n the size of the retrieval grid (so m > n).
 ///
 /// When comparing with py_retrieve, note that this is the transpose
 /// of the basis matrix it uses.
 //-----------------------------------------------------------------------
 
-StateMappingBasisMatrix::StateMappingBasisMatrix
-(const blitz::Array<double, 2> Basis_matrix)
-  :  basis_matrix_(Basis_matrix.copy())
+StateMappingBasisMatrix::StateMappingBasisMatrix(
+    const blitz::Array<double, 2> Basis_matrix)
+  : basis_matrix_(Basis_matrix.copy())
 {
-  if(Basis_matrix.rows() == 0 || Basis_matrix.cols() ==0)
+  if(Basis_matrix.rows() == 0 || Basis_matrix.cols() == 0)
     throw Exception("Basis matrix is size 0");
   inverse_basis_matrix_.reference(generalized_inverse(basis_matrix_));
 }
@@ -40,13 +41,13 @@ StateMappingBasisMatrix::StateMappingBasisMatrix
 /// differences in the matrixes.
 //-----------------------------------------------------------------------
 
-StateMappingBasisMatrix::StateMappingBasisMatrix
-(const blitz::Array<double, 2> Basis_matrix,
- const blitz::Array<double, 2>& Inverse_basis_matrix)
-  :  basis_matrix_(Basis_matrix.copy()),
-     inverse_basis_matrix_(Inverse_basis_matrix.copy())
+StateMappingBasisMatrix::StateMappingBasisMatrix(
+    const blitz::Array<double, 2> Basis_matrix,
+    const blitz::Array<double, 2>& Inverse_basis_matrix)
+  : basis_matrix_(Basis_matrix.copy()),
+    inverse_basis_matrix_(Inverse_basis_matrix.copy())
 {
-  if(Basis_matrix.rows() == 0 || Basis_matrix.cols() ==0)
+  if(Basis_matrix.rows() == 0 || Basis_matrix.cols() == 0)
     throw Exception("Basis matrix is size 0");
   if(Inverse_basis_matrix.rows() != Basis_matrix.cols() ||
      Inverse_basis_matrix.cols() != Basis_matrix.rows()) {
@@ -64,8 +65,8 @@ StateMappingBasisMatrix::StateMappingBasisMatrix
 /// Go to forward model grid
 //-----------------------------------------------------------------------
 
-ArrayAd<double, 1>
-StateMappingBasisMatrix::mapped_state(const ArrayAd<double, 1>& retrieval_values) const
+ArrayAd<double, 1> StateMappingBasisMatrix::mapped_state(
+    const ArrayAd<double, 1>& retrieval_values) const
 {
   blitz::firstIndex i1;
   blitz::secondIndex i2;
@@ -80,7 +81,7 @@ StateMappingBasisMatrix::mapped_state(const ArrayAd<double, 1>& retrieval_values
   blitz::Array<AutoDerivative<double>, 2> a(basis_matrix_.shape());
   a = auto_derivative(basis_matrix_);
   blitz::Array<AutoDerivative<double>, 1> b = retrieval_values.to_array();
-  r = blitz::sum(a(i1,i2) * b(i2), i2);
+  r = blitz::sum(a(i1, i2) * b(i2), i2);
   return r;
 }
 
@@ -88,13 +89,14 @@ StateMappingBasisMatrix::mapped_state(const ArrayAd<double, 1>& retrieval_values
 /// Go to retrieval grid
 //-----------------------------------------------------------------------
 
-ArrayAd<double, 1> StateMappingBasisMatrix::retrieval_state
-(const ArrayAd<double, 1>& initial_values) const
+ArrayAd<double, 1> StateMappingBasisMatrix::retrieval_state(
+    const ArrayAd<double, 1>& initial_values) const
 {
   blitz::firstIndex i1;
   blitz::secondIndex i2;
-  if(initial_values.rows() !=inverse_basis_matrix_.cols()) {
-    Exception e("initial_values size needs to match inverse basis matrix cols\n");
+  if(initial_values.rows() != inverse_basis_matrix_.cols()) {
+    Exception e(
+        "initial_values size needs to match inverse basis matrix cols\n");
     e << "initial_values shape: " << initial_values.rows() << "\n"
       << "inverse_basis_matrix shape: " << inverse_basis_matrix_.rows() << " x "
       << inverse_basis_matrix_.cols() << "\n";
@@ -104,7 +106,6 @@ ArrayAd<double, 1> StateMappingBasisMatrix::retrieval_state
   blitz::Array<AutoDerivative<double>, 2> a(inverse_basis_matrix_.shape());
   a = auto_derivative(inverse_basis_matrix_);
   blitz::Array<AutoDerivative<double>, 1> b = initial_values.to_array();
-  r = blitz::sum(a(i1,i2) * b(i2), i2);
+  r = blitz::sum(a(i1, i2) * b(i2), i2);
   return r;
 }
-

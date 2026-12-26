@@ -14,10 +14,10 @@ namespace {
 bool only_messages(const std::string& w)
 {
   return w.find("ts_") == std::string::npos &&
-    w.find("bs_") == std::string::npos &&
-    w.find("\"\"") == std::string::npos &&
-    w.find("Exception_Handling") == std::string::npos &&
-    w.find("Successful") == std::string::npos;
+         w.find("bs_") == std::string::npos &&
+         w.find("\"\"") == std::string::npos &&
+         w.find("Exception_Handling") == std::string::npos &&
+         w.find("Successful") == std::string::npos;
 }
 }
 
@@ -28,10 +28,10 @@ BOOST_AUTO_TEST_CASE(input_check)
   auto expected = [](const std::string& name) {
     return [name](const Exception& e) {
       std::string w = e.what();
-      std::size_t message =
-	w.find("Bad input: DO_SOLAR_SOURCES,DO_THERMAL_EMISSION both not set\n  ");
+      std::size_t message = w.find(
+          "Bad input: DO_SOLAR_SOURCES,DO_THERMAL_EMISSION both not set\n  ");
       return w.find(name + " Error at") != std::string::npos &&
-	message != std::string::npos && only_messages(w);
+             message != std::string::npos && only_messages(w);
     };
   };
   Lidort_Lps_Masters lidort;
@@ -62,7 +62,7 @@ template<class M> void brdf_inputs(M& m, double factor)
   blitz::Array<double, 1>(in.bs_user_relazms())(0) = 10;
   in.bs_n_brdf_kernels(1);
   blitz::Array<int, 1>(in.bs_which_brdf())(0) =
-    Lidort_Pars::instance().rossthin_idx();
+      Lidort_Pars::instance().rossthin_idx();
   blitz::Array<double, 1>(in.bs_brdf_factors())(0) = factor;
 }
 
@@ -74,8 +74,8 @@ template<class M> void check_brdf(M& m, const std::string& name)
   BOOST_CHECK_EXCEPTION(m.run(false, 7), Exception, [&](const Exception& e) {
     std::string w = e.what();
     return w.find(name + " BRDF supplement Error at") != std::string::npos &&
-      w.find("Total White-sky albedo is > 1") != std::string::npos &&
-      only_messages(w);
+           w.find("Total White-sky albedo is > 1") != std::string::npos &&
+           only_messages(w);
   });
 }
 }
@@ -102,9 +102,11 @@ BOOST_AUTO_TEST_CASE(no_reason)
 {
   Lidort_Exception_Handling status;
   int success = Lidort_Pars::instance().lidort_success();
-  BOOST_CHECK_EQUAL(spurr_failure_message(status, success), "No reason given\n");
+  BOOST_CHECK_EQUAL(spurr_failure_message(status, success),
+                    "No reason given\n");
   status.ts_status_calculation(Lidort_Pars::instance().lidort_serious());
-  BOOST_CHECK_EQUAL(spurr_failure_message(status, success), "No reason given\n");
+  BOOST_CHECK_EQUAL(spurr_failure_message(status, success),
+                    "No reason given\n");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

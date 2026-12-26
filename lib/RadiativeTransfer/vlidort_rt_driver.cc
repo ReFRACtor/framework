@@ -32,53 +32,56 @@ using namespace blitz;
 //-----------------------------------------------------------------------
 
 namespace {
-  // 0-based greek slot for each masked entry
-  const int greek_slot[8] = { 0, 1, 4, 5, 10, 11, 14, 15 };
-  // 0-based de-Rooij element feeding each masked entry
-  const int derooij_elem[8] = { 0, 4, 4, 1, 2, 5, 5, 3 };
+// 0-based greek slot for each masked entry
+const int greek_slot[8] = {0, 1, 4, 5, 10, 11, 14, 15};
+// 0-based de-Rooij element feeding each masked entry
+const int derooij_elem[8] = {0, 4, 4, 1, 2, 5, 5, 3};
 
-  int num_greek_entries(int nstokes)
-  {
-    if (nstokes == 1) return 1;
-    if (nstokes == 3) return 5;
-    if (nstokes == 4) return 8;
-    throw FullPhysics::Exception("VLIDORT nstokes must be 1, 3 or 4");
-  }
+int num_greek_entries(int nstokes)
+{
+  if(nstokes == 1)
+    return 1;
+  if(nstokes == 3)
+    return 5;
+  if(nstokes == 4)
+    return 8;
+  throw FullPhysics::Exception("VLIDORT nstokes must be 1, 3 or 4");
+}
 }
 
-
 template<class Archive>
-void VLidortRtDriver::serialize(Archive & ar, const unsigned int version)
+void VLidortRtDriver::serialize(Archive& ar, const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(MultiScattRtDriver)
-    & FP_NVP_(vlidort_interface) & FP_NVP_(nstokes);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(MultiScattRtDriver) &
+      FP_NVP_(vlidort_interface) & FP_NVP_(nstokes);
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void VLidortRtDriver::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
+void VLidortRtDriver::save([[maybe_unused]] Archive& a,
+                           [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void VLidortRtDriver::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
+void VLidortRtDriver::load([[maybe_unused]] Archive& ar,
+                           [[maybe_unused]] const unsigned int version)
 {
   // Recreate RT pars, no need to serialize this object
-  rt_pars_.reset( new VLidort_Pars() );
+  rt_pars_.reset(new VLidort_Pars());
 }
 
 FP_IMPLEMENT(VLidortRtDriver);
-
 
 //=======================================================================
 // VLidortRtDriver
 //=======================================================================
 
-VLidortRtDriver::VLidortRtDriver(int nstream, int nmoment, bool do_multi_scatt_only,
-                                 int surface_type, const blitz::Array<double, 1>& zen, bool pure_nadir,
-                                 int nstokes,
-                                 bool Do_solar_sources, bool Do_thermal_emission, bool Do_thermal_scattering)
+VLidortRtDriver::VLidortRtDriver(
+    int nstream, int nmoment, bool do_multi_scatt_only, int surface_type,
+    const blitz::Array<double, 1>& zen, bool pure_nadir, int nstokes,
+    bool Do_solar_sources, bool Do_thermal_emission, bool Do_thermal_scattering)
   : MultiScattRtDriver(Do_solar_sources, Do_thermal_emission), nstokes_(nstokes)
 {
   range_check(nstokes, 1, 5);
@@ -87,7 +90,8 @@ VLidortRtDriver::VLidortRtDriver(int nstream, int nmoment, bool do_multi_scatt_o
 
   initialize_interface(nstream, nmoment);
   initialize_brdf(surface_type);
-  initialize_rt(nstream, nmoment, Do_solar_sources, Do_thermal_emission, Do_thermal_scattering);
+  initialize_rt(nstream, nmoment, Do_solar_sources, Do_thermal_emission,
+                Do_thermal_scattering);
 
   // Set up scatting mode based on viewing zenith angle
   setup_sphericity(zen, do_multi_scatt_only, pure_nadir);
@@ -95,21 +99,26 @@ VLidortRtDriver::VLidortRtDriver(int nstream, int nmoment, bool do_multi_scatt_o
 
 void VLidortRtDriver::initialize_interface(int nstream, int nmoment)
 {
-  rt_pars_.reset( new VLidort_Pars() );
-  brdf_driver_.reset( new VLidortBrdfDriver(nstream, nmoment) );
-  vlidort_interface_.reset( new VLidort_Lps_Masters() );
+  rt_pars_.reset(new VLidort_Pars());
+  brdf_driver_.reset(new VLidortBrdfDriver(nstream, nmoment));
+  vlidort_interface_.reset(new VLidort_Lps_Masters());
 
   // Check inputs against sizes allowed by VLIDORT
-  range_check(nstream, 1, rt_pars_->maxstreams()+1);
-  range_check(nmoment, 2, rt_pars_->maxmoments_input()+1);
+  range_check(nstream, 1, rt_pars_->maxstreams() + 1);
+  range_check(nmoment, 2, rt_pars_->maxmoments_input() + 1);
 }
 
-void VLidortRtDriver::initialize_rt(int nstream, int nmoment, bool Do_solar_sources, bool Do_thermal_emission, bool Do_thermal_scattering)
+void VLidortRtDriver::initialize_rt(int nstream, int nmoment,
+                                    bool Do_solar_sources,
+                                    bool Do_thermal_emission,
+                                    bool Do_thermal_scattering)
 {
-  MultiScattRtDriver::initialize_rt(nstream, nmoment, Do_solar_sources, Do_thermal_emission, Do_thermal_scattering);
+  MultiScattRtDriver::initialize_rt(nstream, nmoment, Do_solar_sources,
+                                    Do_thermal_emission, Do_thermal_scattering);
 
   // VLIDORT specific
-  VLidort_Fixed_Control& fcontrol_inputs = vlidort_interface_->vlidort_fixin().cont();
+  VLidort_Fixed_Control& fcontrol_inputs =
+      vlidort_interface_->vlidort_fixin().cont();
   fcontrol_inputs.ts_nstokes(nstokes_);
 
   // Convergence tolerance of the eigenvalue iteration (ASYMTX). The 1e-20 that the base class
@@ -127,7 +136,8 @@ void VLidortRtDriver::initialize_rt(int nstream, int nmoment, bool Do_solar_sour
   // Always use the BRDF supplement, don't use the specialized
   // lambertian_albedo mode (matches the LIDORT driver's use of
   // ts_do_brdf_surface(true))
-  VLidort_Fixed_Boolean& fboolean_inputs = vlidort_interface_->vlidort_fixin().f_bool();
+  VLidort_Fixed_Boolean& fboolean_inputs =
+      vlidort_interface_->vlidort_fixin().f_bool();
   fboolean_inputs.ts_do_lambertian_surface(false);
 
   // Special Fourier convergence acceleration when nstokes == 2, harmless
@@ -138,8 +148,10 @@ void VLidortRtDriver::initialize_rt(int nstream, int nmoment, bool Do_solar_sour
   // nstokes == 4, and VLIDORT rejects it for thermal emission entirely
   // ("Greens function solution cannot be used for thermal emission"), so the
   // classical solution must be used in either case.
-  VLidort_Modified_Boolean& mboolean_inputs = vlidort_interface_->vlidort_modin().mbool();
-  mboolean_inputs.ts_do_classical_solution(nstokes_ == 4 || Do_thermal_emission);
+  VLidort_Modified_Boolean& mboolean_inputs =
+      vlidort_interface_->vlidort_modin().mbool();
+  mboolean_inputs.ts_do_classical_solution(nstokes_ == 4 ||
+                                           Do_thermal_emission);
 }
 
 void VLidortRtDriver::setup_phase_function(const blitz::Array<double, 3>& pf)
@@ -152,9 +164,10 @@ void VLidortRtDriver::setup_phase_function(const blitz::Array<double, 3>& pf)
   // scattering matrix. ts_greekmat_total_input(L, n, k), k = 0..15 indexes
   // the flattened 4x4 greek matrix. The (1,1) element (slot 0) is the
   // traditional phase function moment used by the scalar RTE.
-  VLidort_Fixed_Optical& foptical_inputs = vlidort_interface_->vlidort_fixin().optical();
+  VLidort_Fixed_Optical& foptical_inputs =
+      vlidort_interface_->vlidort_fixin().optical();
 
-  Array<double, 3> greekmat( foptical_inputs.ts_phasmoms_total_input() );
+  Array<double, 3> greekmat(foptical_inputs.ts_phasmoms_total_input());
 
   int n_avail = pf.extent(thirdDim);
   int n_entries = num_greek_entries(nstokes_);
@@ -167,7 +180,7 @@ void VLidortRtDriver::setup_phase_function(const blitz::Array<double, 3>& pf)
     // greek slots stay zero.
     if(rk >= n_avail)
       continue;
-    Array<double, 2> src( pf(rmom, rlay, rk) );
+    Array<double, 2> src(pf(rmom, rlay, rk));
     // b1 (de-Rooij element index 4) uses the opposite sign convention from
     // the VLIDORT greek off-diagonal (1,2)/(2,1) slots.
     double sign = (rk == 4) ? -1.0 : 1.0;
@@ -187,7 +200,8 @@ void VLidortRtDriver::clear_linear_inputs()
   // Undo the master linearization switches set in setup_linear_phase_function.
   // Leaving do_atmos_linearization on with profile linearization off makes
   // VLIDORT run its linearized solution with uninitialized layer controls.
-  VLidort_Modified_Lincontrol& mlincontrol = vlidort_interface_->vlidort_linmodin().mcont();
+  VLidort_Modified_Lincontrol& mlincontrol =
+      vlidort_interface_->vlidort_linmodin().mcont();
   mlincontrol.ts_do_linearization(false);
   mlincontrol.ts_do_atmos_linearization(false);
 }
@@ -199,7 +213,8 @@ void VLidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
   // LIDORT); VLIDORT additionally gates all weighting functions on
   // do_linearization / do_atmos_linearization, so without these the profile
   // and surface Jacobians come back as zero.
-  VLidort_Modified_Lincontrol& mlincontrol = vlidort_interface_->vlidort_linmodin().mcont();
+  VLidort_Modified_Lincontrol& mlincontrol =
+      vlidort_interface_->vlidort_linmodin().mcont();
   mlincontrol.ts_do_simulation_only(false);
   mlincontrol.ts_do_linearization(true);
   mlincontrol.ts_do_atmos_linearization(pf.number_variable() > 0);
@@ -217,10 +232,12 @@ void VLidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
   Range rmom(0, pf.rows() - 1); // number phase function moments
   Range rlay(0, pf.cols() - 1);
   Range rjac(0, natm_jac - 1);
-  firstIndex i1; secondIndex i2;
+  firstIndex i1;
+  secondIndex i2;
 
-  VLidort_Fixed_Linoptical& lin_optical = vlidort_interface_->vlidort_linfixin().optical();
-  Array<double, 4> l_greekmat( lin_optical.ts_l_phasmoms_total_input() );
+  VLidort_Fixed_Linoptical& lin_optical =
+      vlidort_interface_->vlidort_linfixin().optical();
+  Array<double, 4> l_greekmat(lin_optical.ts_l_phasmoms_total_input());
 
   int n_avail = pf.value().extent(thirdDim);
 
@@ -238,11 +255,12 @@ void VLidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
     if(rk >= n_avail)
       continue;
 
-    Array<double, 2> pf_val( pf.value()(rall, rall, rk) );
+    Array<double, 2> pf_val(pf.value()(rall, rall, rk));
     // Floor the (1,1) element consistently with setup_phase_function so the
     // relative-derivative division below is well defined.
-    Array<double, 2> pf_in( (gk == 0) ? Array<double,2>(where(abs(pf_val) > 1e-11, pf_val, 1e-11))
-                                      : pf_val );
+    Array<double, 2> pf_in(
+        (gk == 0) ? Array<double, 2>(where(abs(pf_val) > 1e-11, pf_val, 1e-11))
+                  : pf_val);
 
     // l_greekmat and pf carry jacobian data in different dimensions, so loop
     // over the jacobian index. VLIDORT stores the linearization as the
@@ -250,29 +268,32 @@ void VLidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
     // gives the b1 element cancels in that ratio. Where a greek element is zero
     // (common for the higher scattering-matrix elements at many moments) the
     // relative derivative is taken to be zero to avoid a 0/0 -> NaN.
-    Array<double, 3> pf_jac( pf.jacobian()(rall, rall, rk, rall) );
-    for (int jidx = 0; jidx < natm_jac; ++jidx) {
-      Array<double, 2> num( pf_jac(rmom, rlay, jidx) );
+    Array<double, 3> pf_jac(pf.jacobian()(rall, rall, rk, rall));
+    for(int jidx = 0; jidx < natm_jac; ++jidx) {
+      Array<double, 2> num(pf_jac(rmom, rlay, jidx));
       l_greekmat(jidx, rmom, rlay, gk) =
-        where(abs(pf_in) > 1e-11, num / pf_in, 0.0);
+          where(abs(pf_in) > 1e-11, num / pf_in, 0.0);
     }
   }
 }
 
 /// Copy outputs from BRDF supplement into VLIDORT Sup inputs types
-void VLidortRtDriver::copy_brdf_sup_outputs() const {
+void VLidortRtDriver::copy_brdf_sup_outputs() const
+{
 
   // Copy BRDF outputs to VLIDORT's BRDF inputs
   // Use VLIDORT specific interfaces to ensure copying is done in memory correctly
   // Cannot mix VLIDORT and LIDORT BRDF objects here
   VBrdf_Sup_Outputs& brdf_outputs = vlidort_brdf_interface()->vbrdf_sup_out();
-  VBrdf_Linsup_Outputs& brdf_lin_outputs = vlidort_brdf_interface()->vbrdf_linsup_out();
+  VBrdf_Linsup_Outputs& brdf_lin_outputs =
+      vlidort_brdf_interface()->vbrdf_linsup_out();
 
   VLidort_Sup_Brdf& vlid_brdf = vlidort_interface_->vlidort_sup().brdf();
-  VLidort_Linsup_Brdf& vlid_lin_brdf = vlidort_interface_->vlidort_linsup().brdf();
+  VLidort_Linsup_Brdf& vlid_lin_brdf =
+      vlidort_interface_->vlidort_linsup().brdf();
 
-  vlid_brdf.copy_from_sup( brdf_outputs );
-  vlid_lin_brdf.copy_from_sup( brdf_lin_outputs );
+  vlid_brdf.copy_from_sup(brdf_outputs);
+  vlid_lin_brdf.copy_from_sup(brdf_lin_outputs);
 }
 
 const blitz::Array<double, 1> VLidortRtDriver::get_intensity() const
@@ -280,13 +301,17 @@ const blitz::Array<double, 1> VLidortRtDriver::get_intensity() const
   // Stokes vector I (and Q, U, V) at output level t, output geometry v,
   // upwelling direction. ts_stokes(t, v, stokes, direction).
   Array<double, 1> stokes(nstokes_);
-  const Array<double, 4>& ts_stokes = vlidort_interface_->vlidort_out().main().ts_stokes();
+  const Array<double, 4>& ts_stokes =
+      vlidort_interface_->vlidort_out().main().ts_stokes();
   for(int s = 0; s < nstokes_; ++s)
     stokes(s) = ts_stokes(0, 0, s, output_direction_index());
   return stokes;
 }
 
-void VLidortRtDriver::copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param, blitz::Array<double, 1>& jac_surf_temp, blitz::Array<double, 2>& jac_atm_temp) const
+void VLidortRtDriver::copy_jacobians(
+    blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param,
+    blitz::Array<double, 1>& jac_surf_temp,
+    blitz::Array<double, 2>& jac_atm_temp) const
 {
   VLidort_Linprof& lpoutputs = vlidort_interface_->vlidort_linout().prof();
   VLidort_Linatmos& latmos = vlidort_interface_->vlidort_linout().atmos();
@@ -315,15 +340,15 @@ void VLidortRtDriver::copy_jacobians(blitz::Array<double, 3>& jac_atm, blitz::Ar
 
   // Get thermal temperature jacobians if thermal emission is enabled
   if(do_thermal_emission) {
-      const Array<double, 4>& sbbwfs = lsoutputs.ts_sbbwfs_jacobians();
-      const Array<double, 5>& abbwfs = latmos.ts_abbwfs_jacobians();
+    const Array<double, 4>& sbbwfs = lsoutputs.ts_sbbwfs_jacobians();
+    const Array<double, 5>& abbwfs = latmos.ts_abbwfs_jacobians();
 
-      jac_surf_temp.resize(nstokes_);
-      jac_atm_temp.resize(abbwfs.extent(thirdDim), nstokes_);
-      for(int s = 0; s < nstokes_; ++s) {
-          jac_surf_temp(s) = sbbwfs(0, 0, s, didx);
-          jac_atm_temp(ra, s) = abbwfs(0, 0, ra, s, didx);
-      }
+    jac_surf_temp.resize(nstokes_);
+    jac_atm_temp.resize(abbwfs.extent(thirdDim), nstokes_);
+    for(int s = 0; s < nstokes_; ++s) {
+      jac_surf_temp(s) = sbbwfs(0, 0, s, didx);
+      jac_atm_temp(ra, s) = abbwfs(0, 0, ra, s, didx);
+    }
   }
 }
 
@@ -347,7 +372,8 @@ void VLidortRtDriver::setup_multi_view_geometry(const Array<double, 1>& sza,
                                                 const Array<double, 1>& zen)
 {
   if(do_thermal_emission)
-    throw Exception("VLIDORT does not allow thermal emission with more than one viewing geometry per call");
+    throw Exception("VLIDORT does not allow thermal emission with more than "
+                    "one viewing geometry per call");
   vlidort_brdf_driver()->setup_multi_view_geometry(sza, azm, zen);
   setup_doublet_geometry(sza, azm, zen);
 }
@@ -360,7 +386,8 @@ const Array<double, 2> VLidortRtDriver::get_multi_view_intensity() const
 {
   int ngeom = number_geometry();
   Array<double, 2> stokes(ngeom, nstokes_);
-  const Array<double, 4>& ts_stokes = vlidort_interface_->vlidort_out().main().ts_stokes();
+  const Array<double, 4>& ts_stokes =
+      vlidort_interface_->vlidort_out().main().ts_stokes();
   int didx = output_direction_index();
   for(int g = 0; g < ngeom; ++g)
     for(int s = 0; s < nstokes_; ++s)
@@ -373,7 +400,9 @@ const Array<double, 2> VLidortRtDriver::get_multi_view_intensity() const
 /// and the rest as in copy_jacobians.
 //-----------------------------------------------------------------------
 
-void VLidortRtDriver::copy_multi_view_jacobians(Array<double, 4>& jac_atm, Array<double, 3>& jac_surf_param, Array<double, 2>& jac_surf_temp, Array<double, 3>& jac_atm_temp) const
+void VLidortRtDriver::copy_multi_view_jacobians(
+    Array<double, 4>& jac_atm, Array<double, 3>& jac_surf_param,
+    Array<double, 2>& jac_surf_temp, Array<double, 3>& jac_atm_temp) const
 {
   VLidort_Linprof& lpoutputs = vlidort_interface_->vlidort_linout().prof();
   VLidort_Linatmos& latmos = vlidort_interface_->vlidort_linout().atmos();

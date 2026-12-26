@@ -3,7 +3,7 @@
 #include "level_1b_sample_coefficient.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
  Given a single frame of data, estimate the spectral shift in band 1P.
  This is accomplished by using the strong solar line at 12985.163 wavenumbers.
  This is in the a-band continuum and is really the only local feature there.
@@ -15,29 +15,25 @@ namespace FullPhysics {
  Original Author: Chris Odell
  Converted from IDL
 *******************************************************************/
-  class DispersionFit : public Printable<DispersionFit> {
+class DispersionFit : public Printable<DispersionFit> {
 public:
+  DispersionFit(const boost::shared_ptr<Level1bSampleCoefficient>& Level1b);
+  blitz::Array<double, 2>
+  fit(const blitz::Array<double, 2> disp_initial,
+      const DoubleWithUnit& aband_solar_line_location,
+      const DoubleWithUnit& aband_solar_line_width,
+      const DoubleWithUnit& aband_search_width,
+      const DoubleWithUnit& aband_ils_offset,
+      const ArrayWithUnit<double, 1>& offset_scaling) const;
 
-    DispersionFit(const boost::shared_ptr<Level1bSampleCoefficient>& Level1b);
-    blitz::Array<double, 2> fit(const blitz::Array<double, 2> disp_initial, 
-				const DoubleWithUnit& aband_solar_line_location,
-				const DoubleWithUnit& aband_solar_line_width,
-				const DoubleWithUnit& aband_search_width,
-				const DoubleWithUnit& aband_ils_offset,
-				const ArrayWithUnit<double, 1>& offset_scaling) const;
-    
-    /// Return computed shift in each band
-    blitz::Array<double, 1> shift() const { return shift_; };
+  /// Return computed shift in each band
+  blitz::Array<double, 1> shift() const { return shift_; };
 
-    void print(std::ostream& Os) const;
+  void print(std::ostream& Os) const;
 
 private:
-
   boost::shared_ptr<Level1bSampleCoefficient> l1b;
   mutable blitz::Array<double, 1> shift_;
-
 };
 }
 #endif
-
-

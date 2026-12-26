@@ -5,7 +5,7 @@
 #include <string>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class manages mapping between the State Vector and forward
   model.
 
@@ -26,7 +26,8 @@ public:
   //-----------------------------------------------------------------------
   /// Calculation of forward model view of coeffs with mapping applied
   //-----------------------------------------------------------------------
-  virtual ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const
+  virtual ArrayAd<double, 1>
+  mapped_state(const ArrayAd<double, 1>& retrieval_values) const
   {
     // default is do nothing.
     return retrieval_values;
@@ -36,7 +37,8 @@ public:
   /// Calculation of initial retrieval view of coeffs with mapping applied
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> retrieval_state(const ArrayAd<double, 1>& initial_values) const
+  virtual ArrayAd<double, 1>
+  retrieval_state(const ArrayAd<double, 1>& initial_values) const
   {
     // default is do nothing.
     return initial_values;
@@ -45,10 +47,10 @@ public:
   //-----------------------------------------------------------------------
   /// Convert a jacobian in the mapped state to the retrieval state.
   //-----------------------------------------------------------------------
-  virtual blitz::Array<double, 2> jacobian_retrieval
-  (const blitz::Array<double, 1>& x,
-   const blitz::Array<double, 2>& jacobian_mapped) const;
-						     
+  virtual blitz::Array<double, 2>
+  jacobian_retrieval(const blitz::Array<double, 1>& x,
+                     const blitz::Array<double, 2>& jacobian_mapped) const;
+
   //-----------------------------------------------------------------------
   /// Index for the state vector name. Most of the time this is the
   /// same as the retrieval_state_index, but this might be different
@@ -69,16 +71,19 @@ public:
   virtual std::string name() const { return "state mapping"; }
 
   void print(std::ostream& Os) const
-  { Os << "StateMapping\n"
+  {
+    Os << "StateMapping\n"
        << "  name: " << name() << "\n";
   }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-inline StateMapping::~StateMapping() {}
+inline StateMapping::~StateMapping()
+{
+}
 }
 
 FP_EXPORT_KEY(StateMapping);

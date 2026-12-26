@@ -6,7 +6,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
  Base fixture for testing VLidortRtDriver. Mirrors
  LidortDriverCommonFixture but carries the 6 de-Rooij scattering
  matrix elements in the third dimension of the phase function and a
@@ -46,7 +46,7 @@ public:
   double taur;
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
  Fixture for VLidortRtDriver lambertian mode
 *******************************************************************/
 
@@ -56,7 +56,7 @@ public:
   virtual ~VLidortDriverLambertianFixture() {};
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
  Fixture for VLidortRtDriver lambertian mode, thermal emission only
  (no solar source). Mirrors LidortDriverLambertianThermalFixture and
  is used to validate the scalar (nstokes = 1) thermal radiance and the
@@ -64,13 +64,14 @@ public:
  thermal reference (reference/rt/vlidort_thermal_test).
 *******************************************************************/
 
-class VLidortDriverLambertianThermalFixture : public VLidortDriverCommonFixture {
+class VLidortDriverLambertianThermalFixture
+  : public VLidortDriverCommonFixture {
 public:
   VLidortDriverLambertianThermalFixture(int nstokes = 1);
   virtual ~VLidortDriverLambertianThermalFixture() {};
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
  Fixture for VLidortRtDriver thermal emission (no solar) in an off-nadir
  geometry with a Lambertian surface, used to validate the vector Stokes
  (I,Q,U) thermal output against the offline VLIDORT thermal reference
@@ -85,7 +86,7 @@ public:
   virtual ~VLidortDriverVectorThermalFixture() {};
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
  Fixture for VLidortRtDriver coxmunk mode
 *******************************************************************/
 
@@ -95,7 +96,7 @@ public:
   virtual ~VLidortDriverCoxmunkFixture() {};
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
  Fixture for VLidortRtDriver Ross-thick/Li-sparse (ROSSLI) mode
 *******************************************************************/
 
@@ -105,7 +106,7 @@ public:
   virtual ~VLidortDriverRossLiFixture() {};
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
  Fixture for VLidortRtDriver in a polarizing off-nadir geometry with a
  Lambertian surface, used to validate the vector (nstokes = 3, 4) Stokes
  output against the offline VLIDORT reference driver

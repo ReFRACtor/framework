@@ -14,25 +14,25 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-class PrintSpectrum: public Observer<boost::shared_ptr<NamedSpectrum> >
-{
+class PrintSpectrum : public Observer<boost::shared_ptr<NamedSpectrum>> {
 public:
   virtual ~PrintSpectrum() {}
   void notify_update(const boost::shared_ptr<NamedSpectrum>& S) override
   {
     std::cerr << S->name() << ": " << S->spectral_range().data() << "\n";
   };
-  
 };
 
 BOOST_FIXTURE_TEST_SUITE(forward_model_with_cloud_handling, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  auto underlying_fm = serialize_read<StandardForwardModel>(test_data_dir() + "in/forward_model/omi_underlying_forward_model.xml");
+  auto underlying_fm = serialize_read<StandardForwardModel>(
+      test_data_dir() + "in/forward_model/omi_underlying_forward_model.xml");
   // We don't save these values, should perhaps change the serialized
   // data
-  auto rt = boost::dynamic_pointer_cast<LidortRt>(underlying_fm->radiative_transfer());
+  auto rt = boost::dynamic_pointer_cast<LidortRt>(
+      underlying_fm->radiative_transfer());
   auto lid_interface = rt->rt_driver()->lidort_interface();
   lid_interface->lidort_modin().mbool().ts_do_focorr(true);
   lid_interface->lidort_modin().mbool().ts_do_focorr_nadir(true);
@@ -43,15 +43,19 @@ BOOST_AUTO_TEST_CASE(basic)
   lid_interface->lidort_modin().mchapman().ts_earth_radius(6371.0);
   lid_interface->lidort_fixin().cont().ts_nstreams(2);
   lid_interface->lidort_modin().mcont().ts_nmoments_input(2);
-  
-  std::vector<boost::shared_ptr<GenericObjectWithCloudHandling> >
-    cloud_handling_vector;
+
+  std::vector<boost::shared_ptr<GenericObjectWithCloudHandling>>
+      cloud_handling_vector;
   auto atm = boost::dynamic_pointer_cast<AtmosphereStandard>(rt->atmosphere());
-  cloud_handling_vector.push_back(boost::dynamic_pointer_cast<PressureWithCloudHandling>(atm->pressure_ptr()));
-  cloud_handling_vector.push_back(boost::dynamic_pointer_cast<GroundWithCloudHandling>(atm->ground()));
-  ForwardModelWithCloudHandling fm(underlying_fm,
-	   boost::make_shared<CloudFractionFromState>(0.35332658886909485),
-	   cloud_handling_vector);
+  cloud_handling_vector.push_back(
+      boost::dynamic_pointer_cast<PressureWithCloudHandling>(
+          atm->pressure_ptr()));
+  cloud_handling_vector.push_back(
+      boost::dynamic_pointer_cast<GroundWithCloudHandling>(atm->ground()));
+  ForwardModelWithCloudHandling fm(
+      underlying_fm,
+      boost::make_shared<CloudFractionFromState>(0.35332658886909485),
+      cloud_handling_vector);
   PrintSpectrum pspec;
   fm.add_observer(pspec);
   Spectrum rcfrac = fm.radiance(0, true);
@@ -82,18 +86,16 @@ public:
               const boost::shared_ptr<CloudSwitch>& Sw)
     : state(S), sw(Sw), aclear(3, 2), acloud(3, 2), wn(3)
   {
-    aclear = 1, 2,
-             0, 1,
-             3, -1;
-    acloud = 0.5, 0,
-             0, 0.25,
-             1, 1;
+    aclear = 1, 2, 0, 1, 3, -1;
+    acloud = 0.5, 0, 0, 0.25, 1, 1;
     wn = 1000, 1001, 1002;
   }
   void setup_grid() override { ++nsetup; }
   int num_channels() const override { return 1; }
   SpectralDomain spectral_domain(int) const override
-  { return SpectralDomain(wn, units::inv_cm); }
+  {
+    return SpectralDomain(wn, units::inv_cm);
+  }
   Spectrum radiance(int, bool Skip_jacobian = false) const override
   {
     const Array<double, 2>& a = sw->do_cloud() ? acloud : aclear;
@@ -101,8 +103,8 @@ public:
     int nvar = Skip_jacobian ? 0 : state->x.number_variable();
     ArrayAd<double, 1> y(3, nvar);
     for(int i = 0; i < 3; ++i) {
-      AutoDerivative<double> v = b + a(i, 0) * state->x(0) +
-        a(i, 1) * state->x(1);
+      AutoDerivative<double> v =
+          b + a(i, 0) * state->x(0) + a(i, 1) * state->x(1);
       if(nvar == 0)
         y.value()(i) = v.value();
       else
@@ -118,10 +120,12 @@ public:
   int nsetup = 0;
 };
 
-class SpectrumNames : public Observer<boost::shared_ptr<NamedSpectrum> > {
+class SpectrumNames : public Observer<boost::shared_ptr<NamedSpectrum>> {
 public:
   void notify_update(const boost::shared_ptr<NamedSpectrum>& S) override
-  { name.push_back(S->name()); }
+  {
+    name.push_back(S->name());
+  }
   std::vector<std::string> name;
 };
 
@@ -131,8 +135,8 @@ struct CloudFmCase {
       state(boost::make_shared<TestModelState>(2)),
       sw(boost::make_shared<CloudSwitch>()),
       ufm(boost::make_shared<CloudTestFm>(state, sw)),
-      cf(boost::make_shared<CloudFractionFromState>(0.3)),
-      fm(ufm, cf, {sw}), x(3)
+      cf(boost::make_shared<CloudFractionFromState>(0.3)), fm(ufm, cf, {sw}),
+      x(3)
   {
     sv->add_observer(*state);
     sv->add_observer(*cf);
@@ -164,7 +168,8 @@ BOOST_AUTO_TEST_CASE(clear_and_cloudy)
   BOOST_CHECK_MATRIX_CLOSE(r.spectral_range().data(), expect);
   // d/dx = f A_cloud + (1 - f) A_clear; d/df = cloudy - clear.
   Array<double, 2> jexpect(3, 3);
-  jexpect(Range::all(), Range(0, 1)) = 0.3 * c.ufm->acloud + 0.7 * c.ufm->aclear;
+  jexpect(Range::all(), Range(0, 1)) =
+      0.3 * c.ufm->acloud + 0.7 * c.ufm->aclear;
   // (Element by element: a list assignment to a slice of a 2D array
   // fills memory in order, not the slice.)
   jexpect(0, 2) = 0.6 - 5;
@@ -179,14 +184,16 @@ BOOST_AUTO_TEST_CASE(clear_and_cloudy)
   BOOST_CHECK(!c.sw->do_cloud());
   BOOST_CHECK_EQUAL(c.sw->nupdate, 3);
   // Without the Jacobian the same value.
-  BOOST_CHECK_MATRIX_CLOSE(fm.radiance(0, true).spectral_range().data(), expect);
+  BOOST_CHECK_MATRIX_CLOSE(fm.radiance(0, true).spectral_range().data(),
+                           expect);
   BOOST_CHECK_MATRIX_CLOSE(fm.radiance_all().spectral_range().data(), expect);
   // Against finite differences of the state (both x and the fraction).
   Array<double, 1> step(3);
   step = 1e-6;
-  check_state_vector_jacobian(*c.sv, c.x, step,
-    [&] { return fm.radiance(0).spectral_range().data_ad(); }, 1e-8, 1e-10,
-    "ForwardModelWithCloudHandling");
+  check_state_vector_jacobian(
+      *c.sv, c.x, step,
+      [&] { return fm.radiance(0).spectral_range().data_ad(); }, 1e-8, 1e-10,
+      "ForwardModelWithCloudHandling");
 }
 
 BOOST_AUTO_TEST_CASE(delegation)
@@ -261,4 +268,3 @@ BOOST_AUTO_TEST_CASE(cloud_fraction_base)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-

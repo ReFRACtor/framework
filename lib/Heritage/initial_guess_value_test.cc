@@ -11,7 +11,7 @@ BOOST_AUTO_TEST_CASE(basic)
   boost::shared_ptr<InitialGuessValue> ig(new InitialGuessValue());
   Array<double, 1> v(2);
   v = 1, 2;
-  Array<double, 2> m(2,2);
+  Array<double, 2> m(2, 2);
   m = 1, 2, 3, 4;
   ig->apriori(v);
   ig->apriori_covariance(m);
@@ -21,27 +21,21 @@ BOOST_AUTO_TEST_CASE(basic)
   boost::shared_ptr<InitialGuessValue> ig2(new InitialGuessValue());
   Array<double, 1> v2(3);
   v2 = 1, 2, 3;
-  Array<double, 2> m2(3,3);
-  m2 = 1, 2, 3, 
-    4, 5, 6,
-    7, 8, 9;
+  Array<double, 2> m2(3, 3);
+  m2 = 1, 2, 3, 4, 5, 6, 7, 8, 9;
   ig2->apriori(v2);
   ig2->apriori_covariance(m2);
   CompositeInitialGuess ci;
   ci.add_builder(ig);
   ci.add_builder(ig2);
   blitz::Array<double, 1> expect(5);
-  blitz::Array<double, 2> expect2(5,5);
-  expect = 1,2,1,2,3;
+  blitz::Array<double, 2> expect2(5, 5);
+  expect = 1, 2, 1, 2, 3;
   BOOST_CHECK_EQUAL(ci.number_element(), 5);
   BOOST_CHECK_MATRIX_CLOSE(ci.initial_guess(), expect);
   BOOST_CHECK_MATRIX_CLOSE(ci.apriori(), expect);
-  expect2 = 
-    1, 2, 0, 0, 0,
-    3, 4, 0, 0, 0,
-    0, 0, 1, 2, 3,
-    0, 0, 4, 5, 6,
-    0, 0, 7, 8, 9;
+  expect2 = 1, 2, 0, 0, 0, 3, 4, 0, 0, 0, 0, 0, 1, 2, 3, 0, 0, 4, 5, 6, 0, 0, 7,
+  8, 9;
   BOOST_CHECK_MATRIX_CLOSE(ci.apriori_covariance(), expect2);
   v = 4, 5;
   ig->initial_guess(v);
@@ -75,9 +69,7 @@ BOOST_AUTO_TEST_CASE(subset)
       m(i, j) = 10 * i + j;
   ig.apriori_covariance_subset(flag, m);
   Array<double, 2> mexpect(3, 3);
-  mexpect = 0, 2, 3,
-            20, 22, 23,
-            30, 32, 33;
+  mexpect = 0, 2, 3, 20, 22, 23, 30, 32, 33;
   BOOST_CHECK_MATRIX_CLOSE(ig.apriori_covariance(), mexpect);
   BOOST_CHECK_EQUAL(ig.number_element(), 3);
 
@@ -145,7 +137,7 @@ BOOST_AUTO_TEST_CASE(print_and_serialize)
   c->add_builder(ig);
   std::string d = serialize_write_string(c);
   boost::shared_ptr<CompositeInitialGuess> cr =
-    serialize_read_string<CompositeInitialGuess>(d);
+      serialize_read_string<CompositeInitialGuess>(d);
   BOOST_CHECK_MATRIX_CLOSE(cr->apriori(), v);
   BOOST_CHECK_MATRIX_CLOSE(cr->initial_guess(), g);
   BOOST_CHECK_MATRIX_CLOSE(cr->apriori_covariance(), m);

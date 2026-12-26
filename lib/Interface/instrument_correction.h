@@ -6,7 +6,7 @@
 #include "spectral_domain.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class models an Instrument correction. It applies zero or 
   more corrections that allow the radiance results to be modified. 
   Examples are a zero level offset correction, and a continuum 
@@ -14,45 +14,48 @@ namespace FullPhysics {
 *******************************************************************/
 
 class InstrumentCorrection : public Printable<InstrumentCorrection>,
-			     virtual public StateVectorObserver,
-			     public Observable<InstrumentCorrection> {
+                             virtual public StateVectorObserver,
+                             public Observable<InstrumentCorrection> {
 public:
   virtual ~InstrumentCorrection() {}
 
-  void add_observer(Observer<InstrumentCorrection>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<InstrumentCorrection>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void add_observer(Observer<InstrumentCorrection>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<InstrumentCorrection>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
-//-----------------------------------------------------------------------
-/// Apply correction to radiance values, in place. If Radiance
-/// includes a Jacobian, then we include the Jacobian
-/// calculation. Otherwise we don't include the Jacobian in the
-/// calculation. 
-///
-/// \param Pixel_grid - The grid point of each pixel. We only
-///    use a subset of these points, but the full list is passed
-///    in for use by the class. 
-/// \param Pixel_list - List of pixels that actually appear in
-///    Radiance, in the order that they appear.
-/// \param Radiance - Radiance values, that will be corrected in
-///    place. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Apply correction to radiance values, in place. If Radiance
+  /// includes a Jacobian, then we include the Jacobian
+  /// calculation. Otherwise we don't include the Jacobian in the
+  /// calculation.
+  ///
+  /// \param Pixel_grid - The grid point of each pixel. We only
+  ///    use a subset of these points, but the full list is passed
+  ///    in for use by the class.
+  /// \param Pixel_list - List of pixels that actually appear in
+  ///    Radiance, in the order that they appear.
+  /// \param Radiance - Radiance values, that will be corrected in
+  ///    place.
+  //-----------------------------------------------------------------------
 
-  virtual void apply_correction
-  (const SpectralDomain& Pixel_grid,
-   const std::vector<int>& Pixel_list,
-   SpectralRange& Radiance) const = 0;
+  virtual void apply_correction(const SpectralDomain& Pixel_grid,
+                                const std::vector<int>& Pixel_list,
+                                SpectralRange& Radiance) const = 0;
 
-  virtual void print(std::ostream& Os) const
-  { Os << "InstrumentCorrection";}
+  virtual void print(std::ostream& Os) const { Os << "InstrumentCorrection"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-typedef SubStateVectorArray<InstrumentCorrection> SubStateVectorArrayInstrumentCorrection;
+typedef SubStateVectorArray<InstrumentCorrection>
+    SubStateVectorArrayInstrumentCorrection;
 }
 
 FP_EXPORT_KEY(InstrumentCorrection);

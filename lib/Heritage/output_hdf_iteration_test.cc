@@ -8,9 +8,9 @@ using namespace blitz;
 
 class CalcDataIter {
 public:
-  int d_val() const {return d;}
-  int d_val_fake_error() const {throw Exception("fake error");}
-  Array<int, 2> a_val() const {return a;}
+  int d_val() const { return d; }
+  int d_val_fake_error() const { throw Exception("fake error"); }
+  Array<int, 2> a_val() const { return a; }
   int d;
   Array<int, 2> a;
 };
@@ -19,8 +19,8 @@ BOOST_FIXTURE_TEST_SUITE(output_hdf_iteration, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<HdfFileGenerating> 
-    hf(new HdfFileGenerating("output_hdf_iteration.h5"));
+  boost::shared_ptr<HdfFileGenerating> hf(
+      new HdfFileGenerating("output_hdf_iteration.h5"));
   add_file_to_cleanup("output_hdf_iteration.h5");
   OutputHdfIteration h(hf);
   boost::shared_ptr<CalcDataIter> c1(new CalcDataIter);
@@ -28,14 +28,10 @@ BOOST_AUTO_TEST_CASE(basic)
   h.register_data_source("/Test/a_val", &CalcDataIter::a_val, c1);
   c1->d = 1;
   c1->a.resize(2, 3);
-  c1->a = 
-    1,2,3,
-    4,5,6;
+  c1->a = 1, 2, 3, 4, 5, 6;
   h.write();
   c1->d = 2;
-  c1->a =
-    7,8,9,
-    10,11,12;
+  c1->a = 7, 8, 9, 10, 11, 12;
   h.write();
   h.close();
   hf->close();
@@ -43,12 +39,9 @@ BOOST_AUTO_TEST_CASE(basic)
   Array<int, 2> d_expect(1, 2);
   d_expect = 1, 2;
   Array<int, 4> a_expect(1, 2, 2, 3);
-  a_expect = 
-    1,2,3,
-    4,5,6,
+  a_expect = 1, 2, 3, 4, 5, 6,
 
-    7,8,9,
-    10,11,12;
+  7, 8, 9, 10, 11, 12;
   Array<int, 2> d_read(hread.read_field<int, 2>("/Iteration/Test/d_val"));
   Array<int, 4> a_read(hread.read_field<int, 4>("/Iteration/Test/a_val"));
   BOOST_CHECK_MATRIX_CLOSE(d_read, d_expect);
@@ -60,17 +53,15 @@ BOOST_AUTO_TEST_CASE(bigger_iterations)
 {
   // A later iteration with a bigger array makes the stored array grow
   // (a smaller one: smaller_iterations)
-  boost::shared_ptr<HdfFileGenerating> 
-    hf(new HdfFileGenerating("output_hdf_iteration_size.h5"));
+  boost::shared_ptr<HdfFileGenerating> hf(
+      new HdfFileGenerating("output_hdf_iteration_size.h5"));
   add_file_to_cleanup("output_hdf_iteration_size.h5");
   OutputHdfIteration h(hf);
   BOOST_CHECK_EQUAL(h.print_to_string(), "OutputHdfIteration");
   boost::shared_ptr<CalcDataIter> c1(new CalcDataIter);
   h.register_data_source("/Test/a_val", &CalcDataIter::a_val, c1);
   c1->a.resize(2, 3);
-  c1->a = 
-    1,2,3,
-    4,5,6;
+  c1->a = 1, 2, 3, 4, 5, 6;
   h.write();
   c1->a.resize(3, 3);
   c1->a = 7;
@@ -89,8 +80,8 @@ BOOST_AUTO_TEST_CASE(bigger_iterations)
 // Origin: plan FT9 step 4c
 BOOST_AUTO_TEST_CASE(error_abandons_file)
 {
-  boost::shared_ptr<HdfFileGenerating> 
-    hf(new HdfFileGenerating("output_hdf_iteration_err.h5"));
+  boost::shared_ptr<HdfFileGenerating> hf(
+      new HdfFileGenerating("output_hdf_iteration_err.h5"));
   add_file_to_cleanup("output_hdf_iteration_err.h5");
   add_file_to_cleanup("output_hdf_iteration_err.h5.error");
   OutputHdfIteration h(hf);
@@ -110,16 +101,14 @@ BOOST_AUTO_TEST_CASE(smaller_iterations)
 {
   // A later iteration with a smaller array is stored in the corner of
   // the stored array, the rest filled with zero.
-  boost::shared_ptr<HdfFileGenerating> 
-    hf(new HdfFileGenerating("output_hdf_iteration_smaller.h5"));
+  boost::shared_ptr<HdfFileGenerating> hf(
+      new HdfFileGenerating("output_hdf_iteration_smaller.h5"));
   add_file_to_cleanup("output_hdf_iteration_smaller.h5");
   OutputHdfIteration h(hf);
   boost::shared_ptr<CalcDataIter> c1(new CalcDataIter);
   h.register_data_source("/Test/a_val", &CalcDataIter::a_val, c1);
   c1->a.resize(2, 3);
-  c1->a = 
-    1,2,3,
-    4,5,6;
+  c1->a = 1, 2, 3, 4, 5, 6;
   h.write();
   c1->a.resize(1, 2);
   c1->a = 7, 8;
@@ -152,8 +141,8 @@ BOOST_FIXTURE_TEST_SUITE(output_hdf_iteration_solver, SolverFinishedFixture)
 // Origin: plan FT9 step 4c
 BOOST_AUTO_TEST_CASE(observe_solver)
 {
-  boost::shared_ptr<HdfFileGenerating> 
-    hf(new HdfFileGenerating("output_hdf_iteration_solver.h5"));
+  boost::shared_ptr<HdfFileGenerating> hf(
+      new HdfFileGenerating("output_hdf_iteration_solver.h5"));
   add_file_to_cleanup("output_hdf_iteration_solver.h5");
   OutputHdfIteration h(hf);
   boost::shared_ptr<CalcDataIter> c1(new CalcDataIter);

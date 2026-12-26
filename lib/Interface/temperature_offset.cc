@@ -11,7 +11,7 @@ template<class Archive>
 void TemperatureOffset::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureImpBase);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureImpBase);
 }
 
 FP_IMPLEMENT(TemperatureOffset);
@@ -25,7 +25,7 @@ REGISTER_LUA_END()
 #endif
 
 //-----------------------------------------------------------------------
-/// Create an Temperature Offset. 
+/// Create an Temperature Offset.
 //-----------------------------------------------------------------------
 
 TemperatureOffset::TemperatureOffset(const boost::shared_ptr<Pressure>& Press,
@@ -37,22 +37,20 @@ TemperatureOffset::TemperatureOffset(const boost::shared_ptr<Pressure>& Press,
 }
 
 //-----------------------------------------------------------------------
-/// This calculates temperature grid to use for layer retrieval. 
+/// This calculates temperature grid to use for layer retrieval.
 //-----------------------------------------------------------------------
 
 void TemperatureOffset::calc_temperature_grid() const
 {
-  blitz::Array<double, 1> temp_profile( temperature_profile() );
-  ArrayAd<double, 1> press_profile( pressure_profile_ad() );
+  blitz::Array<double, 1> temp_profile(temperature_profile());
+  ArrayAd<double, 1> press_profile(pressure_profile_ad());
 
-  std::vector<AutoDerivative<double> > plist;
-  std::vector<AutoDerivative<double> > tlist;
-  if (press_profile.rows() != temp_profile.rows()) {
+  std::vector<AutoDerivative<double>> plist;
+  std::vector<AutoDerivative<double>> tlist;
+  if(press_profile.rows() != temp_profile.rows()) {
     std::stringstream err_msg;
-    err_msg << "Size of pressure grid: "
-            << press_profile.rows()
-            << " != size of temperature levels: "
-            << temp_profile.rows();
+    err_msg << "Size of pressure grid: " << press_profile.rows()
+            << " != size of temperature levels: " << temp_profile.rows();
     throw Exception(err_msg.str());
   }
   for(int i = 0; i < press_profile.rows(); ++i) {
@@ -60,15 +58,17 @@ void TemperatureOffset::calc_temperature_grid() const
     tlist.push_back(t2);
     plist.push_back(press_profile(i));
   }
-  typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double> >
-    lin_type;
+  typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>
+      lin_type;
   if(plist.size() < 2)
     throw Exception("Must have at least 2 pressure level");
   if(plist[1].value() > plist[0].value()) {
-    boost::shared_ptr<lin_type> lin(new lin_type(plist.begin(), plist.end(), tlist.begin()));
+    boost::shared_ptr<lin_type> lin(
+        new lin_type(plist.begin(), plist.end(), tlist.begin()));
     cache.tgrid = boost::bind(&lin_type::operator(), lin, _1);
   } else {
-    boost::shared_ptr<lin_type> lin(new lin_type(plist.rbegin(), plist.rend(), tlist.rbegin()));
+    boost::shared_ptr<lin_type> lin(
+        new lin_type(plist.rbegin(), plist.rend(), tlist.rbegin()));
     cache.tgrid = boost::bind(&lin_type::operator(), lin, _1);
   }
 }
@@ -85,13 +85,12 @@ std::string TemperatureOffset::state_vector_name_i([[maybe_unused]] int i) const
 
 double TemperatureOffset::temperature_offset_uncertainty() const
 {
-  if(cov.rows() == 0 ||
-     cov(0,0) < 0)
+  if(cov.rows() == 0 || cov(0, 0) < 0)
     return 0.0;
-  return sqrt(cov(0,0));
+  return sqrt(cov(0, 0));
 }
 
-void TemperatureOffset::print(std::ostream& Os) const 
+void TemperatureOffset::print(std::ostream& Os) const
 {
   Os << "TemperatureOffset";
 }

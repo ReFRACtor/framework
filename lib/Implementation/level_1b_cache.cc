@@ -2,15 +2,14 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-
 template<class Archive>
-void Level1bCache::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
+void Level1bCache::serialize(Archive& ar,
+                             [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b)
-    & FP_NVP(lat) & FP_NVP(lon) & FP_NVP(szen) & FP_NVP(sazm)
-    & FP_NVP(solzen) & FP_NVP(solazm) & FP_NVP(alt) & FP_NVP(rvel)
-    & FP_NVP(stk_coeff) & FP_NVP(samp_grid) & FP_NVP(tm)
-    & FP_NVP(rad);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b) & FP_NVP(lat) & FP_NVP(lon) &
+      FP_NVP(szen) & FP_NVP(sazm) & FP_NVP(solzen) & FP_NVP(solazm) &
+      FP_NVP(alt) & FP_NVP(rvel) & FP_NVP(stk_coeff) & FP_NVP(samp_grid) &
+      FP_NVP(tm) & FP_NVP(rad);
 }
 
 FP_IMPLEMENT(Level1bCache);
@@ -50,28 +49,24 @@ Level1bCache::Level1bCache(const Level1b& L1_in)
 /// Rad, these tend to vary so we really do want the units here.
 //-----------------------------------------------------------------------
 
-Level1bCache::Level1bCache
-(const blitz::Array<double, 1>& Lat,
- const blitz::Array<double, 1>& Lon,
- const blitz::Array<double, 1>& Sounding_zenith,	       
- const blitz::Array<double, 1>& Sounding_azimuth,
- const blitz::Array<double, 1>& Solar_zenith,	       
- const blitz::Array<double, 1>& Solar_azimuth,
- const blitz::Array<double, 1>& Altitude,
- const blitz::Array<double, 1>& Relative_velocity,
- const blitz::Array<double, 2>& Stokes_coeff,
- const std::vector<boost::shared_ptr<SpectralDomain> >& Samp_grid,
- const std::vector<boost::shared_ptr<Time> >& Tm,
- const std::vector<boost::shared_ptr<SpectralRange> >& Rad)
+Level1bCache::Level1bCache(
+    const blitz::Array<double, 1>& Lat, const blitz::Array<double, 1>& Lon,
+    const blitz::Array<double, 1>& Sounding_zenith,
+    const blitz::Array<double, 1>& Sounding_azimuth,
+    const blitz::Array<double, 1>& Solar_zenith,
+    const blitz::Array<double, 1>& Solar_azimuth,
+    const blitz::Array<double, 1>& Altitude,
+    const blitz::Array<double, 1>& Relative_velocity,
+    const blitz::Array<double, 2>& Stokes_coeff,
+    const std::vector<boost::shared_ptr<SpectralDomain>>& Samp_grid,
+    const std::vector<boost::shared_ptr<Time>>& Tm,
+    const std::vector<boost::shared_ptr<SpectralRange>>& Rad)
 {
   blitz::Range ra = blitz::Range::all();
-  if(Lat.rows() != Lon.rows() ||
-     Lat.rows() != Sounding_zenith.rows() ||
+  if(Lat.rows() != Lon.rows() || Lat.rows() != Sounding_zenith.rows() ||
      Lat.rows() != Sounding_azimuth.rows() ||
-     Lat.rows() != Solar_zenith.rows() ||
-     Lat.rows() != Solar_azimuth.rows() ||
-     Lat.rows() != Altitude.rows() ||
-     Lat.rows() != Relative_velocity.rows() ||
+     Lat.rows() != Solar_zenith.rows() || Lat.rows() != Solar_azimuth.rows() ||
+     Lat.rows() != Altitude.rows() || Lat.rows() != Relative_velocity.rows() ||
      Lat.rows() != Stokes_coeff.rows() ||
      Lat.rows() != static_cast<int>(Samp_grid.size()) ||
      Lat.rows() != static_cast<int>(Tm.size()) ||

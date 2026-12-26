@@ -6,7 +6,7 @@
 #include "array_ad.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   We have a number of different spectrums that appear in different
   parts of the code. The spectrum may represent radiances, solar
   spectrum, solar absorption spectrum, etc. In addition to different
@@ -31,71 +31,76 @@ namespace FullPhysics {
   sounding names. See \ref spectrumdoxygen for a description of each
   of these.
 *******************************************************************/
-class SpectralRange: public Printable<SpectralRange> {
+class SpectralRange : public Printable<SpectralRange> {
 public:
   SpectralRange(const ArrayWithUnit<double, 1>& Data)
-    : data_(Data.value), units_(Data.units) {}
-  SpectralRange(const ArrayAd<double, 1>& Data, 
-		const Unit& U)
-    : data_(Data), units_(U) {}
-  SpectralRange(const blitz::Array<double, 1>& Data, 
-		const Unit& U)
-    : data_(Data), units_(U) {}
-  SpectralRange(const blitz::Array<double, 1>& Data, 
-		const Unit& U,
-		const blitz::Array<double, 1>& Uncertainty)
-    : data_(Data), units_(U), 
-      uncertainty_(Uncertainty) { check_uncertainty_size(data_.rows()); }
-  SpectralRange(const ArrayAd<double, 1>& Data, 
-		const Unit& U,
-		const blitz::Array<double, 1>& Uncertainty)
-    : data_(Data), units_(U), 
-      uncertainty_(Uncertainty) { check_uncertainty_size(data_.rows()); }
+    : data_(Data.value), units_(Data.units)
+  {
+  }
+  SpectralRange(const ArrayAd<double, 1>& Data, const Unit& U)
+    : data_(Data), units_(U)
+  {
+  }
+  SpectralRange(const blitz::Array<double, 1>& Data, const Unit& U)
+    : data_(Data), units_(U)
+  {
+  }
+  SpectralRange(const blitz::Array<double, 1>& Data, const Unit& U,
+                const blitz::Array<double, 1>& Uncertainty)
+    : data_(Data), units_(U), uncertainty_(Uncertainty)
+  {
+    check_uncertainty_size(data_.rows());
+  }
+  SpectralRange(const ArrayAd<double, 1>& Data, const Unit& U,
+                const blitz::Array<double, 1>& Uncertainty)
+    : data_(Data), units_(U), uncertainty_(Uncertainty)
+  {
+    check_uncertainty_size(data_.rows());
+  }
 
   SpectralRange(const SpectralRange&) = default;
-  
-//-----------------------------------------------------------------------
-/// Assignment operator so internals are correctly set 
-//-----------------------------------------------------------------------
-  
+
+  //-----------------------------------------------------------------------
+  /// Assignment operator so internals are correctly set
+  //-----------------------------------------------------------------------
+
   SpectralRange& operator=(const SpectralRange& V)
-  { 
+  {
     data_.reference(V.data_ad().copy());
     units_ = V.units();
     uncertainty_.reference(V.uncertainty().copy());
     return *this;
   }
 
-//-----------------------------------------------------------------------
-/// Underlying data.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Underlying data.
+  //-----------------------------------------------------------------------
 
-  const blitz::Array<double, 1>& data() const {return data_.value(); }
+  const blitz::Array<double, 1>& data() const { return data_.value(); }
 
-//-----------------------------------------------------------------------
-/// Underlying data.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Underlying data.
+  //-----------------------------------------------------------------------
 
-  blitz::Array<double, 1>& data() {return data_.value(); }
+  blitz::Array<double, 1>& data() { return data_.value(); }
 
-//-----------------------------------------------------------------------
-/// Underlying data, possibly with a Jacobian. The jacobian may have
-/// size 0.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Underlying data, possibly with a Jacobian. The jacobian may have
+  /// size 0.
+  //-----------------------------------------------------------------------
 
-  const ArrayAd<double, 1>& data_ad() const {return data_; }
+  const ArrayAd<double, 1>& data_ad() const { return data_; }
 
+  //-----------------------------------------------------------------------
+  /// Underlying data, possibly with a Jacobian. The jacobian may have
+  /// size 0.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Underlying data, possibly with a Jacobian. The jacobian may have
-/// size 0.
-//-----------------------------------------------------------------------
+  ArrayAd<double, 1>& data_ad() { return data_; }
 
-  ArrayAd<double, 1>& data_ad() {return data_; }
-
-//-----------------------------------------------------------------------
-/// Set underlying data with Jacobian (overloaded setter for Python)
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Set underlying data with Jacobian (overloaded setter for Python)
+  //-----------------------------------------------------------------------
 
   void data_ad(const ArrayAd<double, 1>& V)
   {
@@ -103,25 +108,28 @@ public:
     data_.reference(V.copy());
   }
 
-//-----------------------------------------------------------------------
-/// Uncertainty. May be size 0 if we don't have an associated
-/// uncertainty.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Uncertainty. May be size 0 if we don't have an associated
+  /// uncertainty.
+  //-----------------------------------------------------------------------
 
-  const blitz::Array<double, 1>& uncertainty() const {return uncertainty_;}
+  const blitz::Array<double, 1>& uncertainty() const { return uncertainty_; }
 
-//-----------------------------------------------------------------------
-/// Clones object into a new copy
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Clones object into a new copy
+  //-----------------------------------------------------------------------
 
-  const SpectralRange clone() const { return SpectralRange(data_.copy(), units_, uncertainty_.copy()); }
+  const SpectralRange clone() const
+  {
+    return SpectralRange(data_.copy(), units_, uncertainty_.copy());
+  }
 
-//-----------------------------------------------------------------------
-/// Units of data.
-//-----------------------------------------------------------------------
-  const Unit& units() const {return units_;}
+  //-----------------------------------------------------------------------
+  /// Units of data.
+  //-----------------------------------------------------------------------
+  const Unit& units() const { return units_; }
   SpectralRange convert(const Unit& R) const;
-  void print(std::ostream& Os) const { Os << "SpectralRange";}
+  void print(std::ostream& Os) const { Os << "SpectralRange"; }
 
   /// Default constructor needed for SWIG
   SpectralRange() {}
@@ -142,7 +150,7 @@ private:
   blitz::Array<double, 1> uncertainty_;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

@@ -6,33 +6,41 @@
 #include "radiative_transfer.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
  Interface class for radiative transfer implementations that
  happen to have retrievable parameters.								
 *******************************************************************/
 
-class RadiativeTransferRetrievable : public RadiativeTransfer,
-				     virtual public StateVectorObserver,
-				     public Observable<RadiativeTransferRetrievable> {
+class RadiativeTransferRetrievable
+  : public RadiativeTransfer,
+    virtual public StateVectorObserver,
+    public Observable<RadiativeTransferRetrievable> {
 public:
   RadiativeTransferRetrievable() {}
   virtual ~RadiativeTransferRetrievable() {}
 
-  void add_observer(Observer<RadiativeTransferRetrievable>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<RadiativeTransferRetrievable>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void add_observer(Observer<RadiativeTransferRetrievable>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<RadiativeTransferRetrievable>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
-//-----------------------------------------------------------------------
-/// Print to stream.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Print to stream.
+  //-----------------------------------------------------------------------
 
-  void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const override 
-  { Os << "RadiativeTransferRetrievable";}
+  void print(std::ostream& Os,
+             [[maybe_unused]] bool Short_form = false) const override
+  {
+    Os << "RadiativeTransferRetrievable";
+  }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
 }

@@ -28,7 +28,7 @@ BOOST_AUTO_TEST_CASE(ils_defaults)
 BOOST_AUTO_TEST_CASE(ils_function_defaults)
 {
   boost::shared_ptr<IlsFunction> f =
-    fixture_find<IlsFunction>(lamb, "IlsTableLinear");
+      fixture_find<IlsFunction>(lamb, "IlsTableLinear");
   BOOST_CHECK_EQUAL(base_print<IlsFunction>(*f), "IlsFunction");
 }
 
@@ -38,12 +38,11 @@ BOOST_AUTO_TEST_CASE(ils_imp_base)
   Array<double, 1> w(5);
   w = 0.76, 0.761, 0.762, 0.763, 0.764;
   boost::shared_ptr<SampleGridSpectralDomain> sg =
-    boost::make_shared<SampleGridSpectralDomain>
-    (SpectralDomain(w, units::micron), "ABO2");
+      boost::make_shared<SampleGridSpectralDomain>(
+          SpectralDomain(w, units::micron), "ABO2");
   IdentityIls ils(sg);
   BOOST_CHECK_CLOSE(ils.high_res_extension().value, 0.0, 1e-12);
-  BOOST_CHECK_EQUAL(ils.high_res_extension().units.name(),
-                    units::nm.name());
+  BOOST_CHECK_EQUAL(ils.high_res_extension().units.name(), units::nm.name());
   IdentityIls ils_wn(sg, units::inv_cm);
   BOOST_CHECK_CLOSE(ils_wn.high_res_extension().value, 0.0, 1e-12);
   BOOST_CHECK_EQUAL(ils_wn.high_res_extension().units.name(),

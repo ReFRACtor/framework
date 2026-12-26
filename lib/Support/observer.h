@@ -10,7 +10,7 @@
 #include <iostream>
 namespace FullPhysics {
 template<class T> class Observable;
-/****************************************************************//**
+/****************************************************************/ /**
   Simple Mixin to be and Observer of another object of class T. We get
   notified when the other object is updated.
 
@@ -28,54 +28,52 @@ template<class T> class Observable;
 *******************************************************************/
 template<class T> class Observer : public virtual GenericObject {
 public:
-  Observer() {
-    this_obj = to_ptr(*this);
-  }
+  Observer() { this_obj = to_ptr(*this); }
   virtual ~Observer() {}
 
-//-----------------------------------------------------------------------
-/// Not copyable or movable. this_obj points at this object, and the
-/// Observables we are registered with hold weak_ptrs made from it. A
-/// copy of this_obj would point at the original, so registering the
-/// copy would register the original (and the copy would never be
-/// notified). A derived class that needs copies writes its own copy
-/// constructor, calling our default constructor, and decides there
-/// whether the copy registers. (Deleting the copy also removes the
-/// implicit move, which would have the same problem.)
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Not copyable or movable. this_obj points at this object, and the
+  /// Observables we are registered with hold weak_ptrs made from it. A
+  /// copy of this_obj would point at the original, so registering the
+  /// copy would register the original (and the copy would never be
+  /// notified). A derived class that needs copies writes its own copy
+  /// constructor, calling our default constructor, and decides there
+  /// whether the copy registers. (Deleting the copy also removes the
+  /// implicit move, which would have the same problem.)
+  //-----------------------------------------------------------------------
 
   Observer(const Observer&) = delete;
   Observer& operator=(const Observer&) = delete;
 
-//-----------------------------------------------------------------------
-/// Called when the Observed object is updated.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Called when the Observed object is updated.
+  //-----------------------------------------------------------------------
 
   virtual void notify_update([[maybe_unused]] const T& Observed_object) {};
 
-//-----------------------------------------------------------------------
-/// Called when an object is added to an Observable. Default is to 
-/// do nothing.
-///
-/// Note it may seem a bit confusing to have both a notify_add that
-/// takes the Observed_object and that doesn't, but this is to support
-/// our CacheInvalidatedObserver which doesn't want to care about the
-/// type of object that is being updated. So a
-/// CacheInvalidatedObserver will typically pay attention to
-/// notify_add, while a normal Observer would pay attention to
-/// notify_add(T& Observed_object).  
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Called when an object is added to an Observable. Default is to
+  /// do nothing.
+  ///
+  /// Note it may seem a bit confusing to have both a notify_add that
+  /// takes the Observed_object and that doesn't, but this is to support
+  /// our CacheInvalidatedObserver which doesn't want to care about the
+  /// type of object that is being updated. So a
+  /// CacheInvalidatedObserver will typically pay attention to
+  /// notify_add, while a normal Observer would pay attention to
+  /// notify_add(T& Observed_object).
+  //-----------------------------------------------------------------------
 
   virtual void notify_add([[maybe_unused]] T& Observed_object) {}
   virtual void notify_add() {}
 
-//-----------------------------------------------------------------------
-/// Called when an object is removed from an Observable. Default is to 
-/// do nothing.
-///
-/// See description above for notify_add for why there are two
-/// versions of notify_remove.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Called when an object is removed from an Observable. Default is to
+  /// do nothing.
+  ///
+  /// See description above for notify_add for why there are two
+  /// versions of notify_remove.
+  //-----------------------------------------------------------------------
 
   virtual void notify_remove([[maybe_unused]] T& Observed_object) {}
   virtual void notify_remove() {}
@@ -87,44 +85,37 @@ private:
   friend class Observable<T>;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
   template<class Archive>
-  void save(Archive & ar, const unsigned int version) const;
-  template<class Archive>
-  void load(Archive & ar, const unsigned int version);
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
   Special case observer where  a cache is invalidated in an Observable
   changes  
 *******************************************************************/
 
-class CacheInvalidatedObserver: virtual public GenericObject
-{
+class CacheInvalidatedObserver : virtual public GenericObject {
 public:
-  CacheInvalidatedObserver()
-    : cache_valid(false)
-  {
-    this_obj_ = to_ptr(*this);
-  }
+  CacheInvalidatedObserver() : cache_valid(false) { this_obj_ = to_ptr(*this); }
   virtual ~CacheInvalidatedObserver() {}
 
-//-----------------------------------------------------------------------
-/// Not copyable or movable, for the reason Observer isn't: a copy of
-/// this_obj_ would register the original.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Not copyable or movable, for the reason Observer isn't: a copy of
+  /// this_obj_ would register the original.
+  //-----------------------------------------------------------------------
 
   CacheInvalidatedObserver(const CacheInvalidatedObserver&) = delete;
   CacheInvalidatedObserver& operator=(const CacheInvalidatedObserver&) = delete;
 
-//-----------------------------------------------------------------------
-/// Called when the cache is invalidated.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Called when the cache is invalidated.
+  //-----------------------------------------------------------------------
 
   virtual void invalidate_cache() { cache_valid = false; }
 
-  boost::shared_ptr<CacheInvalidatedObserver>& this_obj()
-  { return this_obj_; }
+  boost::shared_ptr<CacheInvalidatedObserver>& this_obj() { return this_obj_; }
 
   // Python is happier with functions vs accessing cache_valid. So
   // return and allow setting of cache_valid
@@ -137,14 +128,13 @@ protected:
   boost::shared_ptr<CacheInvalidatedObserver> this_obj_;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
   template<class Archive>
-  void save(Archive & ar, const unsigned int version) const;
-  template<class Archive>
-  void load(Archive & ar, const unsigned int version);
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
-  
-/****************************************************************//**
+
+/****************************************************************/ /**
   Mixin for a class that allows other classes to observe it
   state. When the object state has been updated, the class should
   call notify_update.
@@ -209,69 +199,72 @@ public:
   Observable() = default;
   virtual ~Observable() {}
 
-//-----------------------------------------------------------------------
-/// Not copyable or movable. A copy would notify the observers of the
-/// original, which never registered with it and got no notify_add, and
-/// would keep the original's add_observer_and_keep_reference observers
-/// alive too.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Not copyable or movable. A copy would notify the observers of the
+  /// original, which never registered with it and got no notify_add, and
+  /// would keep the original's add_observer_and_keep_reference observers
+  /// alive too.
+  //-----------------------------------------------------------------------
 
   Observable(const Observable&) = delete;
   Observable& operator=(const Observable&) = delete;
 
-//-----------------------------------------------------------------------
-/// Add an observer 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Add an observer
+  //-----------------------------------------------------------------------
 
   virtual void add_observer(Observer<T>& Obs) = 0;
 
-//-----------------------------------------------------------------------
-/// Add an CacheInvalidatedObserver
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Add an CacheInvalidatedObserver
+  //-----------------------------------------------------------------------
 
   void add_cache_invalidated_observer(CacheInvalidatedObserver& Obs)
   {
     CPointerEqual p(Obs.this_obj().get());
     bool already_added =
-      std::find_if(colist.begin(), colist.end(), p) != colist.end();
-    if (!already_added)
-      colist.push_back(boost::weak_ptr<CacheInvalidatedObserver>(Obs.this_obj()));
+        std::find_if(colist.begin(), colist.end(), p) != colist.end();
+    if(!already_added)
+      colist.push_back(
+          boost::weak_ptr<CacheInvalidatedObserver>(Obs.this_obj()));
   }
   void remove_cache_invalidated_observer(CacheInvalidatedObserver& Obs)
   {
     CPointerEqual p(Obs.this_obj().get());
     colist.remove_if(p);
   }
-  
-//-----------------------------------------------------------------------
-/// Add an observer and keep a reference to it. See the discussion in
-/// the Observer class description for details.
-//-----------------------------------------------------------------------
 
-  void add_observer_and_keep_reference
-  (boost::shared_ptr<Observer<T> >& Obs) 
-  { ref_list.push_back(Obs); add_observer(*Obs); }
+  //-----------------------------------------------------------------------
+  /// Add an observer and keep a reference to it. See the discussion in
+  /// the Observer class description for details.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Remove an observer 
-//-----------------------------------------------------------------------
+  void add_observer_and_keep_reference(boost::shared_ptr<Observer<T>>& Obs)
+  {
+    ref_list.push_back(Obs);
+    add_observer(*Obs);
+  }
+
+  //-----------------------------------------------------------------------
+  /// Remove an observer
+  //-----------------------------------------------------------------------
 
   virtual void remove_observer(Observer<T>& Obs) = 0;
 
-//-----------------------------------------------------------------------
-/// Remove all observers through calls to the remove_observer routine
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Remove all observers through calls to the remove_observer routine
+  //-----------------------------------------------------------------------
   void clear_observers()
   {
     // Copy out shared_ptrs into a seperate list since olist will be
     // acted upon and have items removed as we iterate
-    std::vector<boost::shared_ptr<Observer<T> > > obs_pointers;
-    BOOST_FOREACH(boost::weak_ptr<Observer<T> >& obs_ref, olist) {
-      boost::shared_ptr<Observer<T> > obs_ptr = obs_ref.lock();
+    std::vector<boost::shared_ptr<Observer<T>>> obs_pointers;
+    BOOST_FOREACH(boost::weak_ptr<Observer<T>>& obs_ref, olist) {
+      boost::shared_ptr<Observer<T>> obs_ptr = obs_ref.lock();
       if(obs_ptr)
         obs_pointers.push_back(obs_ptr);
     }
-    std::vector<boost::shared_ptr<CacheInvalidatedObserver> > cobs_pointers;
+    std::vector<boost::shared_ptr<CacheInvalidatedObserver>> cobs_pointers;
     BOOST_FOREACH(boost::weak_ptr<CacheInvalidatedObserver>& cobs_ref, colist) {
       boost::shared_ptr<CacheInvalidatedObserver> cobs_ptr = cobs_ref.lock();
       if(cobs_ptr)
@@ -280,20 +273,21 @@ public:
 
     // Remove each observer with copied list of pointers, olist will
     // be updated on each call to remove_observer
-    BOOST_FOREACH(boost::shared_ptr<Observer<T> >& obs_ptr, obs_pointers) {
+    BOOST_FOREACH(boost::shared_ptr<Observer<T>>& obs_ptr, obs_pointers) {
       remove_observer(*obs_ptr);
     }
-    BOOST_FOREACH(boost::shared_ptr<CacheInvalidatedObserver>& cobs_ptr, cobs_pointers) {
+    BOOST_FOREACH(boost::shared_ptr<CacheInvalidatedObserver>& cobs_ptr,
+                  cobs_pointers) {
       remove_cache_invalidated_observer(*cobs_ptr);
     }
   }
 
 protected:
-//-----------------------------------------------------------------------
-/// Function to call to notify Observers of a state change. The object
-/// should pass itself to this function, so it can be passed to the
-/// Observers. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Function to call to notify Observers of a state change. The object
+  /// should pass itself to this function, so it can be passed to the
+  /// Observers.
+  //-----------------------------------------------------------------------
   void notify_update_do(const T& Self) const
   {
     const_cast<Observable<T>*>(this)->clean_dead_ptr();
@@ -301,7 +295,7 @@ protected:
     // included) when notified, which changes the lists.
     auto ol = olist;
     for(auto& t : ol) {
-      boost::shared_ptr<Observer<T> > t2 = t.lock();
+      boost::shared_ptr<Observer<T>> t2 = t.lock();
       if(t2)
         t2->notify_update(Self);
     }
@@ -313,36 +307,41 @@ protected:
     }
   }
 
-//-----------------------------------------------------------------------
-// Helper class for comparing against the weak_ptrs used to keep track
-// of observables
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // Helper class for comparing against the weak_ptrs used to keep track
+  // of observables
+  //-----------------------------------------------------------------------
 
   class PointerEqual {
   public:
     PointerEqual(Observer<T>* t) : t_(t) {}
-    bool operator()(const boost::weak_ptr<Observer<T> >& w)
-    { return w.lock().get() == t_; }
+    bool operator()(const boost::weak_ptr<Observer<T>>& w)
+    {
+      return w.lock().get() == t_;
+    }
     Observer<T>* t_;
   };
   class CPointerEqual {
   public:
     CPointerEqual(CacheInvalidatedObserver* t) : t_(t) {}
     bool operator()(const boost::weak_ptr<CacheInvalidatedObserver>& w)
-    { return w.lock().get() == t_; }
+    {
+      return w.lock().get() == t_;
+    }
     CacheInvalidatedObserver* t_;
   };
 
-//-----------------------------------------------------------------------
-/// Add an observer 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Add an observer
+  //-----------------------------------------------------------------------
 
   void add_observer_do(Observer<T>& Obs, T& t)
   {
     PointerEqual p(Obs.this_obj.get());
-    bool already_added = std::find_if(olist.begin(), olist.end(), p) != olist.end();
-    if (!already_added) {
-      olist.push_back(boost::weak_ptr<Observer<T> >(Obs.this_obj));
+    bool already_added =
+        std::find_if(olist.begin(), olist.end(), p) != olist.end();
+    if(!already_added) {
+      olist.push_back(boost::weak_ptr<Observer<T>>(Obs.this_obj));
       // An observer that refuses (notify_add throws) isn't added.
       try {
         Obs.notify_add(t);
@@ -357,9 +356,10 @@ protected:
   void add_observer_do(Observer<T>& Obs)
   {
     PointerEqual p(Obs.this_obj.get());
-    bool already_added = std::find_if(olist.begin(), olist.end(), p) != olist.end();
-    if (!already_added) {
-      olist.push_back(boost::weak_ptr<Observer<T> >(Obs.this_obj));
+    bool already_added =
+        std::find_if(olist.begin(), olist.end(), p) != olist.end();
+    if(!already_added) {
+      olist.push_back(boost::weak_ptr<Observer<T>>(Obs.this_obj));
       try {
         Obs.notify_add();
       } catch(...) {
@@ -369,9 +369,9 @@ protected:
     }
   }
 
-//-----------------------------------------------------------------------
-/// Remove an observer 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Remove an observer
+  //-----------------------------------------------------------------------
 
   void remove_observer_do(Observer<T>& Obs, T& t)
   {
@@ -390,36 +390,41 @@ protected:
 
   class PointerDead {
   public:
-    bool operator()(const boost::weak_ptr<Observer<T> >& w)
-    { return w.expired(); }
+    bool operator()(const boost::weak_ptr<Observer<T>>& w)
+    {
+      return w.expired();
+    }
     bool operator()(const boost::weak_ptr<CacheInvalidatedObserver>& w)
-    { return w.expired(); }
+    {
+      return w.expired();
+    }
   };
-//-----------------------------------------------------------------------
-/// Remove any dead pointers.
-//-----------------------------------------------------------------------
-  void clean_dead_ptr() {
+  //-----------------------------------------------------------------------
+  /// Remove any dead pointers.
+  //-----------------------------------------------------------------------
+  void clean_dead_ptr()
+  {
     PointerDead p;
     olist.remove_if(p);
     colist.remove_if(p);
   }
-  std::list<boost::weak_ptr<Observer<T> > > olist;
-  std::list<boost::weak_ptr<CacheInvalidatedObserver> > colist;
-  std::vector<boost::shared_ptr<Observer<T> > > ref_list;
+  std::list<boost::weak_ptr<Observer<T>>> olist;
+  std::list<boost::weak_ptr<CacheInvalidatedObserver>> colist;
+  std::vector<boost::shared_ptr<Observer<T>>> ref_list;
 
-//-----------------------------------------------------------------------
-/// Used when loading (see observer_serialize_support.h). An observer
-/// that registers itself in its load() can be loaded while our list is
-/// being loaded (it is first reached through the list), so it adds
-/// itself to olist before its entry from the archive is read. Keep the
-/// archive's order (so writing again gives the same archive) and add the
-/// ones registered during the load that aren't already there.
-///
-/// Archives written before observers outside the archive were left out
-/// (observer_serialize_support.h) have null entries for them. Those are
-/// dropped, so such an archive written again is what a fresh write of
-/// the same object gives.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Used when loading (see observer_serialize_support.h). An observer
+  /// that registers itself in its load() can be loaded while our list is
+  /// being loaded (it is first reached through the list), so it adds
+  /// itself to olist before its entry from the archive is read. Keep the
+  /// archive's order (so writing again gives the same archive) and add the
+  /// ones registered during the load that aren't already there.
+  ///
+  /// Archives written before observers outside the archive were left out
+  /// (observer_serialize_support.h) have null entries for them. Those are
+  /// dropped, so such an archive written again is what a fresh write of
+  /// the same object gives.
+  //-----------------------------------------------------------------------
 
   template<class W, class Eq>
   static void merge_loaded(std::list<W>& Lst, std::list<W>& Loaded, Eq Make_eq)
@@ -428,14 +433,14 @@ protected:
     for(auto& w : Lst) {
       auto p = w.lock();
       if(!p || std::find_if(Loaded.begin(), Loaded.end(), Make_eq(p.get())) ==
-         Loaded.end())
+                   Loaded.end())
         Loaded.push_back(w);
     }
     Lst.swap(Loaded);
   }
-  void merge_loaded
-  (std::list<boost::weak_ptr<Observer<T> > >& Loaded_olist,
-   std::list<boost::weak_ptr<CacheInvalidatedObserver> >& Loaded_colist)
+  void merge_loaded(
+      std::list<boost::weak_ptr<Observer<T>>>& Loaded_olist,
+      std::list<boost::weak_ptr<CacheInvalidatedObserver>>& Loaded_colist)
   {
     merge_loaded(olist, Loaded_olist,
                  [](Observer<T>* p) { return PointerEqual(p); });
@@ -444,21 +449,20 @@ protected:
   }
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
   template<class Archive>
-  void save(Archive & ar, const unsigned int version) const;
-  template<class Archive>
-  void load(Archive & ar, const unsigned int version);
-};  
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
+};
 }
 
-#define FP_EXPORT_OBSERVER_KEY(NAME) \
-namespace FullPhysics { \
-typedef Observer<NAME> Observer ## NAME; \
-typedef Observable<NAME> Observable ## NAME; \
-} \
-FP_EXPORT_KEY(Observer ## NAME); \
-FP_EXPORT_KEY(Observable ## NAME);
+#define FP_EXPORT_OBSERVER_KEY(NAME)                                           \
+  namespace FullPhysics {                                                      \
+  typedef Observer<NAME> Observer##NAME;                                       \
+  typedef Observable<NAME> Observable##NAME;                                   \
+  }                                                                            \
+  FP_EXPORT_KEY(Observer##NAME);                                               \
+  FP_EXPORT_KEY(Observable##NAME);
 
 FP_EXPORT_KEY(CacheInvalidatedObserver);
 #endif

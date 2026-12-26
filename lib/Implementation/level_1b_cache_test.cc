@@ -10,9 +10,8 @@ BOOST_FIXTURE_TEST_SUITE(level_1b_cache, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  boost::shared_ptr<HdfFile> hfile =
-    boost::make_shared<HdfFile>(test_data_dir() +
-				"in/common/l1b_example_data.h5");
+  boost::shared_ptr<HdfFile> hfile = boost::make_shared<HdfFile>(
+      test_data_dir() + "in/common/l1b_example_data.h5");
   ExampleLevel1b l1b_ex = ExampleLevel1b(hfile, "2014090915251774");
   Level1bCache l1b_cache(l1b_ex);
 
@@ -21,175 +20,183 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_CLOSE(l1b_cache.latitude(0).value, -29.802030563354492, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.latitude(1).value, -29.802614212036133, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.latitude(2).value, -29.803081512451172, 1e-4);
-  
+
   BOOST_CHECK_CLOSE(l1b_cache.solar_zenith(0).value, 43.490657806396484, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.solar_zenith(1).value, 43.491470336914062, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.solar_zenith(2).value, 43.492301940917969, 1e-4);
-  
+
   BOOST_CHECK_CLOSE(l1b_cache.solar_azimuth(0).value, 319.0213623046875, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.solar_azimuth(1).value, 319.02096557617188, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.solar_azimuth(2).value, 319.02029418945312, 1e-4);
-  
+
   BOOST_CHECK_CLOSE(l1b_cache.altitude(0).value, 0, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.altitude(1).value, 0, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.altitude(2).value, 0, 1e-4);
-  
+
   BOOST_CHECK_CLOSE(l1b_cache.sounding_zenith(0).value, 34.251796722412109,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.sounding_zenith(1).value, 34.244930267333984,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.sounding_zenith(2).value, 34.242877960205078,
-		    1e-4);
-  
+                    1e-4);
+
   BOOST_CHECK_CLOSE(l1b_cache.sounding_azimuth(0).value, 138.78759765625, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.sounding_azimuth(1).value, 138.78660583496094,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.sounding_azimuth(2).value, 138.79510498046875,
-		    1e-4);
-  
+                    1e-4);
+
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(0)(0), 0.5, 1e-8);
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(0)(1), 0.49999275803565979,
-		    1e-8);
+                    1e-8);
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(0)(2), -0.0026892200112342834,
-		    1e-6);
+                    1e-6);
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(0)(3), 0.0, 1e-8);
-  
+
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(1)(0), 0.5, 1e-8);
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(1)(1), 0.4999927282333374,
-		    1e-8);
+                    1e-8);
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(1)(2), -0.0026979264803230762,
-		    1e-6);
+                    1e-6);
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(1)(3), 0.0, 1e-8);
-  
+
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(2)(0), 0.5, 1e-8);
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(2)(1), 0.49999341368675232,
-		    1e-8);
+                    1e-8);
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(2)(2), -0.0025685979053378105,
-		    1e-6);
+                    1e-6);
   BOOST_CHECK_CLOSE(l1b_cache.stokes_coefficient(2)(3), 0.0, 1e-8);
-  
+
   BOOST_CHECK_CLOSE(l1b_cache.relative_velocity(0).value, 3350.394775390625,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_CLOSE(l1b_cache.time(0).pgs_time(), 684429925.64504862, 1e-4);
-  
+
   BOOST_CHECK_EQUAL(l1b_cache.radiance(0).data().extent(blitz::firstDim), 1016);
   BOOST_CHECK_CLOSE(l1b_cache.radiance(0).data()(1005), 6.0255898020264018e+19,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_EQUAL(l1b_cache.radiance(1).data().extent(blitz::firstDim), 1016);
   BOOST_CHECK_CLOSE(l1b_cache.radiance(1).data()(1005), 2.3494947203480289e+19,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_EQUAL(l1b_cache.radiance(2).data().extent(blitz::firstDim), 1016);
   BOOST_CHECK_CLOSE(l1b_cache.radiance(2).data()(1005), 8.0934638603730944e+18,
-		    1e-4);
-  
-  BOOST_CHECK_EQUAL(l1b_cache.sample_grid(0).data().extent(blitz::firstDim),
-		    1016);
-  BOOST_CHECK_CLOSE(l1b_cache.sample_grid(0).data()(1005), 0.7724454693899255,
-		    1e-4);
-  BOOST_CHECK_EQUAL(l1b_cache.sample_grid(1).data().extent(blitz::firstDim),
-		    1016);
-  BOOST_CHECK_CLOSE(l1b_cache.sample_grid(1).data()(1005), 1.6214942358960505,
-		    1e-4);
-  BOOST_CHECK_EQUAL(l1b_cache.sample_grid(2).data().extent(blitz::firstDim),
-		    1016);
-  BOOST_CHECK_CLOSE(l1b_cache.sample_grid(2).data()(1005), 2.082915352703643,
-		    1e-4);
-}
+                    1e-4);
 
+  BOOST_CHECK_EQUAL(l1b_cache.sample_grid(0).data().extent(blitz::firstDim),
+                    1016);
+  BOOST_CHECK_CLOSE(l1b_cache.sample_grid(0).data()(1005), 0.7724454693899255,
+                    1e-4);
+  BOOST_CHECK_EQUAL(l1b_cache.sample_grid(1).data().extent(blitz::firstDim),
+                    1016);
+  BOOST_CHECK_CLOSE(l1b_cache.sample_grid(1).data()(1005), 1.6214942358960505,
+                    1e-4);
+  BOOST_CHECK_EQUAL(l1b_cache.sample_grid(2).data().extent(blitz::firstDim),
+                    1016);
+  BOOST_CHECK_CLOSE(l1b_cache.sample_grid(2).data()(1005), 2.082915352703643,
+                    1e-4);
+}
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
   if(!have_serialize_supported())
     return;
-  boost::shared_ptr<HdfFile> hfile =
-    boost::make_shared<HdfFile>(test_data_dir() +
-				"in/common/l1b_example_data.h5");
+  boost::shared_ptr<HdfFile> hfile = boost::make_shared<HdfFile>(
+      test_data_dir() + "in/common/l1b_example_data.h5");
   ExampleLevel1b l1b_ex = ExampleLevel1b(hfile, "2014090915251774");
   boost::shared_ptr<Level1bCache> l1b_cache =
-    boost::make_shared<Level1bCache>(l1b_ex);
+      boost::make_shared<Level1bCache>(l1b_ex);
   std::string d = serialize_write_string(l1b_cache);
   if(false)
     std::cerr << d;
   boost::shared_ptr<Level1bCache> l1b_cacher =
-    serialize_read_string<Level1bCache>(d);
+      serialize_read_string<Level1bCache>(d);
   BOOST_CHECK_EQUAL(l1b_cacher->number_spectrometer(), 3);
 
   BOOST_CHECK_CLOSE(l1b_cacher->latitude(0).value, -29.802030563354492, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cacher->latitude(1).value, -29.802614212036133, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cacher->latitude(2).value, -29.803081512451172, 1e-4);
-  
-  BOOST_CHECK_CLOSE(l1b_cacher->solar_zenith(0).value, 43.490657806396484, 1e-4);
-  BOOST_CHECK_CLOSE(l1b_cacher->solar_zenith(1).value, 43.491470336914062, 1e-4);
-  BOOST_CHECK_CLOSE(l1b_cacher->solar_zenith(2).value, 43.492301940917969, 1e-4);
-  
-  BOOST_CHECK_CLOSE(l1b_cacher->solar_azimuth(0).value, 319.0213623046875, 1e-4);
-  BOOST_CHECK_CLOSE(l1b_cacher->solar_azimuth(1).value, 319.02096557617188, 1e-4);
-  BOOST_CHECK_CLOSE(l1b_cacher->solar_azimuth(2).value, 319.02029418945312, 1e-4);
-  
+
+  BOOST_CHECK_CLOSE(l1b_cacher->solar_zenith(0).value, 43.490657806396484,
+                    1e-4);
+  BOOST_CHECK_CLOSE(l1b_cacher->solar_zenith(1).value, 43.491470336914062,
+                    1e-4);
+  BOOST_CHECK_CLOSE(l1b_cacher->solar_zenith(2).value, 43.492301940917969,
+                    1e-4);
+
+  BOOST_CHECK_CLOSE(l1b_cacher->solar_azimuth(0).value, 319.0213623046875,
+                    1e-4);
+  BOOST_CHECK_CLOSE(l1b_cacher->solar_azimuth(1).value, 319.02096557617188,
+                    1e-4);
+  BOOST_CHECK_CLOSE(l1b_cacher->solar_azimuth(2).value, 319.02029418945312,
+                    1e-4);
+
   BOOST_CHECK_CLOSE(l1b_cacher->altitude(0).value, 0, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cacher->altitude(1).value, 0, 1e-4);
   BOOST_CHECK_CLOSE(l1b_cacher->altitude(2).value, 0, 1e-4);
-  
+
   BOOST_CHECK_CLOSE(l1b_cacher->sounding_zenith(0).value, 34.251796722412109,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_CLOSE(l1b_cacher->sounding_zenith(1).value, 34.244930267333984,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_CLOSE(l1b_cacher->sounding_zenith(2).value, 34.242877960205078,
-		    1e-4);
-  
-  BOOST_CHECK_CLOSE(l1b_cacher->sounding_azimuth(0).value, 138.78759765625, 1e-4);
+                    1e-4);
+
+  BOOST_CHECK_CLOSE(l1b_cacher->sounding_azimuth(0).value, 138.78759765625,
+                    1e-4);
   BOOST_CHECK_CLOSE(l1b_cacher->sounding_azimuth(1).value, 138.78660583496094,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_CLOSE(l1b_cacher->sounding_azimuth(2).value, 138.79510498046875,
-		    1e-4);
-  
+                    1e-4);
+
   BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(0)(0), 0.5, 1e-8);
   BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(0)(1), 0.49999275803565979,
-		    1e-8);
-  BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(0)(2), -0.0026892200112342834,
-		    1e-6);
+                    1e-8);
+  BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(0)(2),
+                    -0.0026892200112342834, 1e-6);
   BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(0)(3), 0.0, 1e-8);
-  
+
   BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(1)(0), 0.5, 1e-8);
   BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(1)(1), 0.4999927282333374,
-		    1e-8);
-  BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(1)(2), -0.0026979264803230762,
-		    1e-6);
+                    1e-8);
+  BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(1)(2),
+                    -0.0026979264803230762, 1e-6);
   BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(1)(3), 0.0, 1e-8);
-  
+
   BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(2)(0), 0.5, 1e-8);
   BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(2)(1), 0.49999341368675232,
-		    1e-8);
-  BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(2)(2), -0.0025685979053378105,
-		    1e-6);
+                    1e-8);
+  BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(2)(2),
+                    -0.0025685979053378105, 1e-6);
   BOOST_CHECK_CLOSE(l1b_cacher->stokes_coefficient(2)(3), 0.0, 1e-8);
-  
+
   BOOST_CHECK_CLOSE(l1b_cacher->relative_velocity(0).value, 3350.394775390625,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_CLOSE(l1b_cacher->time(0).pgs_time(), 684429925.64504862, 1e-4);
-  
-  BOOST_CHECK_EQUAL(l1b_cacher->radiance(0).data().extent(blitz::firstDim), 1016);
-  BOOST_CHECK_CLOSE(l1b_cacher->radiance(0).data()(1005), 6.0255898020264018e+19,
-		    1e-4);
-  BOOST_CHECK_EQUAL(l1b_cacher->radiance(1).data().extent(blitz::firstDim), 1016);
-  BOOST_CHECK_CLOSE(l1b_cacher->radiance(1).data()(1005), 2.3494947203480289e+19,
-		    1e-4);
-  BOOST_CHECK_EQUAL(l1b_cacher->radiance(2).data().extent(blitz::firstDim), 1016);
-  BOOST_CHECK_CLOSE(l1b_cacher->radiance(2).data()(1005), 8.0934638603730944e+18,
-		    1e-4);
-  
+
+  BOOST_CHECK_EQUAL(l1b_cacher->radiance(0).data().extent(blitz::firstDim),
+                    1016);
+  BOOST_CHECK_CLOSE(l1b_cacher->radiance(0).data()(1005),
+                    6.0255898020264018e+19, 1e-4);
+  BOOST_CHECK_EQUAL(l1b_cacher->radiance(1).data().extent(blitz::firstDim),
+                    1016);
+  BOOST_CHECK_CLOSE(l1b_cacher->radiance(1).data()(1005),
+                    2.3494947203480289e+19, 1e-4);
+  BOOST_CHECK_EQUAL(l1b_cacher->radiance(2).data().extent(blitz::firstDim),
+                    1016);
+  BOOST_CHECK_CLOSE(l1b_cacher->radiance(2).data()(1005),
+                    8.0934638603730944e+18, 1e-4);
+
   BOOST_CHECK_EQUAL(l1b_cacher->sample_grid(0).data().extent(blitz::firstDim),
-		    1016);
+                    1016);
   BOOST_CHECK_CLOSE(l1b_cacher->sample_grid(0).data()(1005), 0.7724454693899255,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_EQUAL(l1b_cacher->sample_grid(1).data().extent(blitz::firstDim),
-		    1016);
+                    1016);
   BOOST_CHECK_CLOSE(l1b_cacher->sample_grid(1).data()(1005), 1.6214942358960505,
-		    1e-4);
+                    1e-4);
   BOOST_CHECK_EQUAL(l1b_cacher->sample_grid(2).data().extent(blitz::firstDim),
-		    1016);
+                    1016);
   BOOST_CHECK_CLOSE(l1b_cacher->sample_grid(2).data()(1005), 2.082915352703643,
-		    1e-4);
+                    1e-4);
 }
 
 // Origin: plan FT4, triage D4. The array constructor, every setter, the
@@ -199,15 +206,20 @@ namespace {
 boost::shared_ptr<Level1bCache> two_band_cache()
 {
   Array<double, 1> lat(2), lon(2), szen(2), sazm(2), solzen(2), solazm(2),
-    alt(2), rvel(2);
-  lat = 10, 11; lon = 20, 21; szen = 30, 31; sazm = 40, 41;
-  solzen = 50, 51; solazm = 60, 61; alt = 70, 71; rvel = 80, 81;
+      alt(2), rvel(2);
+  lat = 10, 11;
+  lon = 20, 21;
+  szen = 30, 31;
+  sazm = 40, 41;
+  solzen = 50, 51;
+  solazm = 60, 61;
+  alt = 70, 71;
+  rvel = 80, 81;
   Array<double, 2> stk(2, 4);
-  stk = 1, 0, 0, 0,
-        0.5, 0.5, 0, 0;
-  std::vector<boost::shared_ptr<SpectralDomain> > sg;
-  std::vector<boost::shared_ptr<Time> > tm;
-  std::vector<boost::shared_ptr<SpectralRange> > rad;
+  stk = 1, 0, 0, 0, 0.5, 0.5, 0, 0;
+  std::vector<boost::shared_ptr<SpectralDomain>> sg;
+  std::vector<boost::shared_ptr<Time>> tm;
+  std::vector<boost::shared_ptr<SpectralRange>> rad;
   for(int b = 0; b < 2; ++b) {
     Array<double, 1> wn(3), r(3), u(3);
     wn = 1000 + 10 * b, 1001 + 10 * b, 1002 + 10 * b;
@@ -215,11 +227,11 @@ boost::shared_ptr<Level1bCache> two_band_cache()
     u = 0.1, 0.2, 0.3;
     sg.push_back(boost::make_shared<SpectralDomain>(wn, units::inv_cm));
     tm.push_back(boost::make_shared<Time>(Time::time_unix(1000.0 + b)));
-    rad.push_back(boost::make_shared<SpectralRange>
-                  (r, Unit("W / cm^2 / sr / cm^-1"), u));
+    rad.push_back(
+        boost::make_shared<SpectralRange>(r, Unit("W / cm^2 / sr / cm^-1"), u));
   }
-  return boost::make_shared<Level1bCache>(lat, lon, szen, sazm, solzen,
-                                          solazm, alt, rvel, stk, sg, tm, rad);
+  return boost::make_shared<Level1bCache>(lat, lon, szen, sazm, solzen, solazm,
+                                          alt, rvel, stk, sg, tm, rad);
 }
 }
 
@@ -253,17 +265,20 @@ BOOST_AUTO_TEST_CASE(array_constructor)
 
   // Arguments of different sizes
   Array<double, 1> one(1), two(2);
-  one = 0; two = 0;
+  one = 0;
+  two = 0;
   Array<double, 2> stk(2, 4);
   stk = 0;
-  std::vector<boost::shared_ptr<SpectralDomain> > sg(2);
-  std::vector<boost::shared_ptr<Time> > tm(2);
-  std::vector<boost::shared_ptr<SpectralRange> > rad(2);
-  BOOST_CHECK_THROW(Level1bCache(two, one, two, two, two, two, two, two, stk,
-                                 sg, tm, rad), Exception);
-  std::vector<boost::shared_ptr<Time> > tm1(1);
-  BOOST_CHECK_THROW(Level1bCache(two, two, two, two, two, two, two, two, stk,
-                                 sg, tm1, rad), Exception);
+  std::vector<boost::shared_ptr<SpectralDomain>> sg(2);
+  std::vector<boost::shared_ptr<Time>> tm(2);
+  std::vector<boost::shared_ptr<SpectralRange>> rad(2);
+  BOOST_CHECK_THROW(
+      Level1bCache(two, one, two, two, two, two, two, two, stk, sg, tm, rad),
+      Exception);
+  std::vector<boost::shared_ptr<Time>> tm1(1);
+  BOOST_CHECK_THROW(
+      Level1bCache(two, two, two, two, two, two, two, two, stk, sg, tm1, rad),
+      Exception);
 }
 
 BOOST_AUTO_TEST_CASE(setters)
@@ -311,7 +326,8 @@ BOOST_AUTO_TEST_CASE(setters)
   u = 0.7, 0.8, 0.9;
   c->set_radiance(1, SpectralRange(r, Unit("ph / s / m^2 / micron / sr"), u));
   BOOST_CHECK_MATRIX_CLOSE(c->radiance(1).data(), r);
-  BOOST_CHECK_EQUAL(c->radiance(1).units().name(), "ph / s / m^2 / micron / sr");
+  BOOST_CHECK_EQUAL(c->radiance(1).units().name(),
+                    "ph / s / m^2 / micron / sr");
 
   // Some pixels: the others keep their value and uncertainty, the units
   // are the new ones.
@@ -327,8 +343,9 @@ BOOST_AUTO_TEST_CASE(setters)
   BOOST_CHECK_MATRIX_CLOSE(c->radiance(0).data(), rexpect);
   BOOST_CHECK_MATRIX_CLOSE(c->radiance(0).uncertainty(), uexpect);
   std::vector<int> plist1 = {0};
-  BOOST_CHECK_THROW(c->set_radiance(0, SpectralRange(rp, units::dimensionless,
-                                                     up), plist1), Exception);
+  BOOST_CHECK_THROW(
+      c->set_radiance(0, SpectralRange(rp, units::dimensionless, up), plist1),
+      Exception);
 }
 
 BOOST_AUTO_TEST_CASE(index_checked)

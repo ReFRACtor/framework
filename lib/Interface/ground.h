@@ -6,7 +6,7 @@
 #include "spurr_brdf_types.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maintains the ground portion of the state.
 
   Other objects may depend on the ground, and should be updated
@@ -20,40 +20,46 @@ namespace FullPhysics {
   types and parameters found in the LIDORT and LRAD code, so the hard
   coding is intrinsic. 
  *******************************************************************/
-class Ground : public Printable<Ground>, virtual public StateVectorObserver,
+class Ground : public Printable<Ground>,
+               virtual public StateVectorObserver,
                public Observable<Ground> {
 public:
   virtual ~Ground() {}
-  void add_observer(Observer<Ground>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<Ground>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void add_observer(Observer<Ground>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<Ground>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
-//-----------------------------------------------------------------------
-/// BRDF to pass to Rob Spurr RT code.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// BRDF to pass to Rob Spurr RT code.
+  //-----------------------------------------------------------------------
 
   virtual SpurrBrdfType spurr_brdf_type() const
-  { return SpurrBrdfType::UNKNOWN; }
-  
-//-----------------------------------------------------------------------
-/// Surface parmeters.
-///
-/// What exactly these parameters mean is determined by the surface
-/// type, see the discussion in the comments before the Ground class.
-//-----------------------------------------------------------------------
+  {
+    return SpurrBrdfType::UNKNOWN;
+  }
 
-  virtual ArrayAd<double, 1> surface_parameter
-    (const double wn, const int spec_index) const = 0;
+  //-----------------------------------------------------------------------
+  /// Surface parmeters.
+  ///
+  /// What exactly these parameters mean is determined by the surface
+  /// type, see the discussion in the comments before the Ground class.
+  //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
-  { Os << "Ground";}
+  virtual ArrayAd<double, 1> surface_parameter(const double wn,
+                                               const int spec_index) const = 0;
+
+  virtual void print(std::ostream& Os) const { Os << "Ground"; }
 protected:
   Ground() {}
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

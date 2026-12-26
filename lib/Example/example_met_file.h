@@ -4,7 +4,7 @@
 #include "hdf_file.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class implements and example Meteorological reader that
   reads data from an HDF file with datasets of the same name
   as the values.
@@ -13,40 +13,51 @@ namespace FullPhysics {
 class ExampleMetFile : public Meteorology {
 public:
   ExampleMetFile(const boost::shared_ptr<HdfFile>& input_file,
-		 const std::string& observation_id);
+                 const std::string& observation_id);
   ExampleMetFile(const std::string& input_filename,
-		 const std::string& observation_id);
+                 const std::string& observation_id);
   ~ExampleMetFile() {}
 
   // Define how to read various items
   using Meteorology::pressure_levels;
   blitz::Array<double, 1> pressure_levels() const override
-  { return read_array(group_name + "/pressure_levels"); }
+  {
+    return read_array(group_name + "/pressure_levels");
+  }
 
   using Meteorology::specific_humidity;
   blitz::Array<double, 1> specific_humidity() const override
-  { return read_array(group_name + "/specific_humidity" ); }
+  {
+    return read_array(group_name + "/specific_humidity");
+  }
 
   double surface_pressure() const override
-  { return read_scalar(group_name + "/surface_pressure" ); }
+  {
+    return read_scalar(group_name + "/surface_pressure");
+  }
 
   double windspeed_u() const override
-  { return read_scalar(group_name + "/windspeed_u" ); }
+  {
+    return read_scalar(group_name + "/windspeed_u");
+  }
 
   double windspeed_v() const override
-  { return read_scalar(group_name + "/windspeed_v" ); }
+  {
+    return read_scalar(group_name + "/windspeed_v");
+  }
 
   using Meteorology::temperature;
   blitz::Array<double, 1> temperature() const override
-  { return read_array(group_name + "/temperature" ); }
+  {
+    return read_array(group_name + "/temperature");
+  }
 
   void print(std::ostream& Os) const { Os << "ExampleMetFile"; }
 
-  const boost::shared_ptr<HdfFile>& input() const { return input_;}
+  const boost::shared_ptr<HdfFile>& input() const { return input_; }
 
-  int data_index() const {return data_index_;}
+  int data_index() const { return data_index_; }
 private:
-
   //-----------------------------------------------------------------------
   /// File format specific reader routines
   //-----------------------------------------------------------------------
@@ -62,7 +73,7 @@ private:
   ExampleMetFile() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

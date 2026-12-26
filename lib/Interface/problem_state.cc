@@ -5,13 +5,12 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-
 template<class Archive>
-void ProblemState::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void ProblemState::serialize(Archive& ar,
+                             [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(ProblemState);
-  ar & FP_NVP(X);
+  ar& FP_NVP(X);
 }
 
 FP_IMPLEMENT(ProblemState);
@@ -33,11 +32,11 @@ bool ProblemState::parameters_different(const Array<double, 1>& x) const
   // Most sensitive when less than or equal to zero.
   //
   double abs_rel_diff_tol = 1.0e-17;
-  for(int i=0; (i<X.rows()) && !different; i++) {
-    if( X(i) == 0.0 )
-      different = ( x(i) != 0.0 );
+  for(int i = 0; (i < X.rows()) && !different; i++) {
+    if(X(i) == 0.0)
+      different = (x(i) != 0.0);
     else
-      different = abs((X(i)-x(i))/X(i)) > abs_rel_diff_tol;
+      different = abs((X(i) - x(i)) / X(i)) > abs_rel_diff_tol;
   }
 
   return different;
@@ -45,19 +44,20 @@ bool ProblemState::parameters_different(const Array<double, 1>& x) const
 
 void ProblemState::parameters(const blitz::Array<double, 1>& x)
 {
-  if( parameters_different(x) ) {
+  if(parameters_different(x)) {
     clear();
     X.reference(x.copy());
   }
 }
 
-void ProblemState::assert_parameter_correct(const blitz::Array<double, 1>& x) const
+void ProblemState::assert_parameter_correct(
+    const blitz::Array<double, 1>& x) const
 {
   if(x.rows() != expected_parameter_size()) {
     Exception e;
     e << "For this problem state, x does not have the expected size:\n"
-      << " Expected size " << expected_parameter_size()
-      << " Got size " << x.rows();
+      << " Expected size " << expected_parameter_size() << " Got size "
+      << x.rows();
     throw e;
   }
 }

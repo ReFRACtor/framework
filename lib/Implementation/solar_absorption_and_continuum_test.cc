@@ -63,29 +63,33 @@ BOOST_AUTO_TEST_CASE(solspec_comparison)
 
   // Solar doppler is just here to satisfy the interface,
   // doppler shift won't be applied
-  boost::shared_ptr<SolarDopplerShift>
-    doppler(new SolarDopplerShiftPolynomial(time, lat, solar_zen, solar_az,
-                                            elevation, constant, false));
+  boost::shared_ptr<SolarDopplerShift> doppler(new SolarDopplerShiftPolynomial(
+      time, lat, solar_zen, solar_az, elevation, constant, false));
 
-  HdfFile hdf_abs_table(test_data_dir() + "in/solar/smoothed_pseudo_trans_spectra.h5");
-  HdfFile hdf_cont_table(test_data_dir() + "../../../input/common/input/l2_solar_model.h5");
+  HdfFile hdf_abs_table(test_data_dir() +
+                        "in/solar/smoothed_pseudo_trans_spectra.h5");
+  HdfFile hdf_cont_table(test_data_dir() +
+                         "../../../input/common/input/l2_solar_model.h5");
 
   for(int spec = 0; spec < 3; spec++) {
     // Read in and use smoothed pseudo transmission spectrum that matches the SOLSPEC resolution
     std::stringstream abs_ds_name;
-    abs_ds_name << "Solar/Absorption/Absorption_" << (spec+1);
-    boost::shared_ptr<SolarAbsorptionTable> sabs(new SolarAbsorptionTable(hdf_abs_table, abs_ds_name.str()));
+    abs_ds_name << "Solar/Absorption/Absorption_" << (spec + 1);
+    boost::shared_ptr<SolarAbsorptionTable> sabs(
+        new SolarAbsorptionTable(hdf_abs_table, abs_ds_name.str()));
 
     // Read in the continuum model we want to test
     std::stringstream cont_ds_name;
-    cont_ds_name << "Solar/Continuum/Continuum_" << (spec+1);
-    boost::shared_ptr<SolarContinuumTable> scont(new SolarContinuumTable(hdf_cont_table, cont_ds_name.str(), false));
+    cont_ds_name << "Solar/Continuum/Continuum_" << (spec + 1);
+    boost::shared_ptr<SolarContinuumTable> scont(
+        new SolarContinuumTable(hdf_cont_table, cont_ds_name.str(), false));
 
     SolarAbsorptionAndContinuum sol_mod(doppler, sabs, scont);
 
     // Read SOLSPEC values
     std::stringstream off_fn;
-    off_fn << "expected/solar_absorption_and_continuum/solspec_cont_band_" << (spec+1);
+    off_fn << "expected/solar_absorption_and_continuum/solspec_cont_band_"
+           << (spec + 1);
     IfstreamCs soff_file(test_data_dir() + off_fn.str());
     Array<double, 2> off_wn_cont;
     soff_file >> off_wn_cont;
@@ -97,7 +101,8 @@ BOOST_AUTO_TEST_CASE(solspec_comparison)
     // Convert to same units as solar model
     // 1e-9 wraps up uW -> W, cm^2 -> m^2, nm -> um conversions
     // Converts to ph / m^2 / sr / micron
-    Array<double, 1> solspec(off_wn_cont(Range::all(), 1) * 1e-9 * 
+    Array<double, 1> solspec(
+        off_wn_cont(Range::all(), 1) * 1e-9 *
         (wl / (OldConstant::speed_of_light.value * OldConstant::planck.value)));
 
     // Push through a empty array to get what the solar model
@@ -105,30 +110,30 @@ BOOST_AUTO_TEST_CASE(solspec_comparison)
     ArrayAd<double, 1> rad(wn.rows(), 0);
     rad.value() = 1.0;
     SpectralRange sr(rad, units::inv_sr);
-  
-    Array<double, 1> sol_calc( sol_mod.apply_solar_model(Spectrum(wn, sr)).spectral_range().data() );
+
+    Array<double, 1> sol_calc(
+        sol_mod.apply_solar_model(Spectrum(wn, sr)).spectral_range().data());
 
     // Compare relative difference between two models
     Array<double, 1> abs_diff(solspec - sol_calc);
-    Array<double, 1> rel_diff( abs(abs_diff) / max(max(solspec), max(sol_calc)) );
+    Array<double, 1> rel_diff(abs(abs_diff) / max(max(solspec), max(sol_calc)));
 
     double rms_diff = sqr(mean(sqrt(rel_diff)));
 
     BOOST_CHECK_LT(max(rel_diff), max_rel_diff(spec));
     BOOST_CHECK_LT(rms_diff, max_rms_diff(spec));
-
   }
 }
 
 // Origin: plan FT9 step 4c
 BOOST_AUTO_TEST_CASE(accessors_print_and_spectrum)
 {
-  boost::shared_ptr<SolarDopplerShift> doppler
-    (new SolarDopplerShiftDistanceVelocity
-     (DoubleWithUnit(2.0, OldConstant::AU),
-      DoubleWithUnit(0.0, OldConstant::AU / units::day)));
-  boost::shared_ptr<SolarAbsorptionSpectrum> sabs
-    (new ConstantAbsorption(units::dimensionless));
+  boost::shared_ptr<SolarDopplerShift> doppler(
+      new SolarDopplerShiftDistanceVelocity(
+          DoubleWithUnit(2.0, OldConstant::AU),
+          DoubleWithUnit(0.0, OldConstant::AU / units::day)));
+  boost::shared_ptr<SolarAbsorptionSpectrum> sabs(
+      new ConstantAbsorption(units::dimensionless));
   boost::shared_ptr<SolarContinuumSpectrum> scont(new ConstantContinuum);
   SolarAbsorptionAndContinuum sol_mod(doppler, sabs, scont);
   BOOST_CHECK(sol_mod.doppler_shift_ptr() == doppler);
@@ -140,7 +145,8 @@ BOOST_AUTO_TEST_CASE(accessors_print_and_spectrum)
   sol_mod.SolarAbsorptionAndContinuum::print(os);
   std::string pr = os.str();
   BOOST_CHECK(pr.find("SolarAbsorptionAndContinuum:") == 0);
-  BOOST_CHECK(pr.find("SolarDopplerShiftDistanceVelocity") != std::string::npos);
+  BOOST_CHECK(pr.find("SolarDopplerShiftDistanceVelocity") !=
+              std::string::npos);
   BOOST_CHECK(pr.find("SolarAbsorptionSpectrum") != std::string::npos);
   BOOST_CHECK(pr.find("SolarContinuumSpectrum") != std::string::npos);
   BOOST_CHECK(check_snapshot("print", pr));
@@ -156,19 +162,19 @@ BOOST_AUTO_TEST_CASE(accessors_print_and_spectrum)
 // Origin: plan FT9 step 4g
 BOOST_AUTO_TEST_CASE(absorption_units)
 {
-  boost::shared_ptr<SolarDopplerShift> doppler
-    (new SolarDopplerShiftDistanceVelocity
-     (DoubleWithUnit(1.0, OldConstant::AU),
-      DoubleWithUnit(0.0, OldConstant::AU / units::day)));
-  boost::shared_ptr<SolarAbsorptionSpectrum> sabs
-    (new ConstantAbsorption(Unit("W")));
+  boost::shared_ptr<SolarDopplerShift> doppler(
+      new SolarDopplerShiftDistanceVelocity(
+          DoubleWithUnit(1.0, OldConstant::AU),
+          DoubleWithUnit(0.0, OldConstant::AU / units::day)));
+  boost::shared_ptr<SolarAbsorptionSpectrum> sabs(
+      new ConstantAbsorption(Unit("W")));
   boost::shared_ptr<SolarContinuumSpectrum> scont(new ConstantContinuum);
   SolarAbsorptionAndContinuum sol_mod(doppler, sabs, scont);
   Array<double, 1> wn(2);
   wn = 13000.0, 13100.0;
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (sol_mod.solar_spectrum(SpectralDomain(wn, units::inv_cm)),
-     "Absorption spectrum should be dimensionless.");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      sol_mod.solar_spectrum(SpectralDomain(wn, units::inv_cm)),
+      "Absorption spectrum should be dimensionless.");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

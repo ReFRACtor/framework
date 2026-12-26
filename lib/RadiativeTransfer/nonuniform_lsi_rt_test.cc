@@ -11,37 +11,36 @@
 
 //#include <fstream>
 
-
 using namespace FullPhysics;
 using namespace blitz;
 BOOST_FIXTURE_TEST_SUITE(nonuniform_lsi_rt, LidortLowHighLambertianFixture)
 
-
-void refl_compare( 
-  const Array<double, 1> &grid_1, const Array<double, 1> &refl_1,
-  const Array<double, 1> &grid_2, const Array<double, 1> &refl_2,
-  std::string test_name, double tol = 0.001)
+void refl_compare(const Array<double, 1>& grid_1,
+                  const Array<double, 1>& refl_1,
+                  const Array<double, 1>& grid_2,
+                  const Array<double, 1>& refl_2, std::string test_name,
+                  double tol = 0.001)
 {
   BOOST_REQUIRE_EQUAL(grid_1.rows(), refl_1.rows());
   BOOST_REQUIRE_EQUAL(grid_2.rows(), refl_2.rows());
   Array<int, 1> closest_indx = closest_point(grid_1, grid_2);
   Array<double, 1> temp_grid_2(closest_indx.rows());
   Array<double, 1> temp_refl_2(closest_indx.rows());
-  for(int i=0; i<closest_indx.rows(); i++) {
+  for(int i = 0; i < closest_indx.rows(); i++) {
     temp_grid_2(i) = grid_1(closest_indx(i));
     temp_refl_2(i) = refl_1(closest_indx(i));
   }
-  BOOST_CHECK_EQUAL( sum(abs(grid_2-temp_grid_2)),  0 );
-  double temp = max(abs((refl_2-temp_refl_2)/(refl_2+temp_refl_2)*2.0));
-  std::cout << std::endl << test_name << ": Checking if the following true: " << temp << " < " << tol << std::endl;
+  BOOST_CHECK_EQUAL(sum(abs(grid_2 - temp_grid_2)), 0);
+  double temp = max(abs((refl_2 - temp_refl_2) / (refl_2 + temp_refl_2) * 2.0));
+  std::cout << std::endl
+            << test_name << ": Checking if the following true: " << temp
+            << " < " << tol << std::endl;
   BOOST_CHECK(temp < tol);
 }
 
-
-void jac_compare( 
-  const Array<double, 1> &grid_1, const Array<double, 2> &jac_1,
-  const Array<double, 1> &grid_2, const Array<double, 2> &jac_2,
-  std::string test_name, double tol = 0.001)
+void jac_compare(const Array<double, 1>& grid_1, const Array<double, 2>& jac_1,
+                 const Array<double, 1>& grid_2, const Array<double, 2>& jac_2,
+                 std::string test_name, double tol = 0.001)
 {
   BOOST_REQUIRE_EQUAL(grid_1.rows(), jac_1.rows());
   BOOST_REQUIRE_EQUAL(grid_2.rows(), jac_2.rows());
@@ -50,22 +49,24 @@ void jac_compare(
   Array<double, 1> temp_grid_2(closest_indx.rows());
   Array<double, 2> temp_jac_2(jac_2.shape());
   Range all = Range::all();
-  for(int i=0; i<closest_indx.rows(); i++) {
+  for(int i = 0; i < closest_indx.rows(); i++) {
     temp_grid_2(i) = grid_1(closest_indx(i));
-    temp_jac_2(i,all) = jac_1(closest_indx(i),all);
+    temp_jac_2(i, all) = jac_1(closest_indx(i), all);
   }
-  BOOST_CHECK_EQUAL( sum(abs(grid_2-temp_grid_2)),  0 );
-  for(int i_c=0; i_c<jac_2.cols(); i_c++) {
-    double col_diff_norm_L1 = sum(abs(temp_jac_2(all,i_c) - jac_2(all,i_c)));
-    double col_norm_L1 = sum(abs(temp_jac_2(all,i_c) + jac_2(all,i_c))) / 2.0;
+  BOOST_CHECK_EQUAL(sum(abs(grid_2 - temp_grid_2)), 0);
+  for(int i_c = 0; i_c < jac_2.cols(); i_c++) {
+    double col_diff_norm_L1 = sum(abs(temp_jac_2(all, i_c) - jac_2(all, i_c)));
+    double col_norm_L1 = sum(abs(temp_jac_2(all, i_c) + jac_2(all, i_c))) / 2.0;
     if(col_norm_L1 != 0) {
-      double temp = col_diff_norm_L1/col_norm_L1;
-      std::cout << std::endl << test_name << "Checking if the following true for column indexed " << i_c << ": " << temp << " < " << tol << std::endl;
+      double temp = col_diff_norm_L1 / col_norm_L1;
+      std::cout << std::endl
+                << test_name
+                << "Checking if the following true for column indexed " << i_c
+                << ": " << temp << " < " << tol << std::endl;
       BOOST_CHECK(temp < tol);
     }
   }
 }
-
 
 // Origin: plan FT4, F0 step 9a, bug 124 (ruling 5, 2026-12-10). The two
 // cases compared the nonuniform grid's LSI result with the uniform one's
@@ -93,14 +94,16 @@ void jac_compare(
 namespace {
 const double lsi_grid_tol = 6e-3;
 const std::string jacobian_skip_reason =
-  std::string(really_long_test_skip_reason) +
-  "; fails when run (bug 124: the LSI Jacobian differs between the grids by up to 3.4e-2, tolerance 6e-3; between two uniform grids by up to 3.2e-3)";
+    std::string(really_long_test_skip_reason) +
+    "; fails when run (bug 124: the LSI Jacobian differs between the grids by "
+    "up to 3.4e-2, tolerance 6e-3; between two uniform grids by up to 3.2e-3)";
 
 // The low stream result at the nonuniform grid's points is the uniform
 // grid's at the same points, exactly
-void low_stream_exact(const Array<double, 1>& grid_1, const ArrayAd<double, 1>& r_1,
-                      const Array<double, 1>& grid_2, const ArrayAd<double, 1>& r_2,
-                      bool Check_jacobian)
+void low_stream_exact(const Array<double, 1>& grid_1,
+                      const ArrayAd<double, 1>& r_1,
+                      const Array<double, 1>& grid_2,
+                      const ArrayAd<double, 1>& r_2, bool Check_jacobian)
 {
   BOOST_REQUIRE_EQUAL(grid_1.rows(), r_1.rows());
   BOOST_REQUIRE_EQUAL(grid_2.rows(), r_2.rows());
@@ -110,8 +113,8 @@ void low_stream_exact(const Array<double, 1>& grid_1, const ArrayAd<double, 1>& 
     BOOST_REQUIRE_EQUAL(grid_1(ci(i)), grid_2(i));
     if(r_1.value()(ci(i)) != r_2.value()(i))
       ++nbad;
-    if(Check_jacobian &&
-       any(r_1.jacobian()(ci(i), Range::all()) != r_2.jacobian()(i, Range::all())))
+    if(Check_jacobian && any(r_1.jacobian()(ci(i), Range::all()) !=
+                             r_2.jacobian()(i, Range::all())))
       ++nbad;
   }
   BOOST_CHECK_EQUAL(nbad, 0);
@@ -120,12 +123,19 @@ void low_stream_exact(const Array<double, 1>& grid_1, const ArrayAd<double, 1>& 
 
 BOOST_AUTO_TEST_CASE(stokes)
 {
-  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
-  turn_on_logger();             // Have log output show up.
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(),
+                        really_long_test_skip_reason);
+  turn_on_logger(); // Have log output show up.
 
-  IfstreamCs grid_in1(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
-  IfstreamCs grid_in2(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_wco2_oco__absco_v3.1.0__wn");
-  IfstreamCs grid_in3(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_sco2_oco__absco_v3.1.0__wn");
+  IfstreamCs grid_in1(
+      test_data_dir() +
+      "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
+  IfstreamCs grid_in2(
+      test_data_dir() +
+      "in/nonunif_rt_grid/nonunif_rt_grid__gosat_wco2_oco__absco_v3.1.0__wn");
+  IfstreamCs grid_in3(
+      test_data_dir() +
+      "in/nonunif_rt_grid/nonunif_rt_grid__gosat_sco2_oco__absco_v3.1.0__wn");
 
   Array<double, 1> grid_data1, grid_data2, grid_data3;
   grid_in1 >> grid_data1;
@@ -136,44 +146,51 @@ BOOST_AUTO_TEST_CASE(stokes)
   SpectralDomain grid_dom2(grid_data2, units::inv_cm);
   SpectralDomain grid_dom3(grid_data3, units::inv_cm);
 
-  boost::shared_ptr<SimpleFixedSpectrumSampling> 
-    unif_rt_grid(new SimpleFixedSpectrumSampling(12928.0-1, 13213.0+1, 0.01,
-                                             6145.0-1,  6307.0+1, 0.01,
-                                             4790.0-1,  4917.0+1, 0.01));
-  NonuniformSpectrumSampling nonunif_rt_grid(grid_dom1, grid_dom2, grid_dom3, unif_rt_grid);
+  boost::shared_ptr<SimpleFixedSpectrumSampling> unif_rt_grid(
+      new SimpleFixedSpectrumSampling(12928.0 - 1, 13213.0 + 1, 0.01,
+                                      6145.0 - 1, 6307.0 + 1, 0.01, 4790.0 - 1,
+                                      4917.0 + 1, 0.01));
+  NonuniformSpectrumSampling nonunif_rt_grid(grid_dom1, grid_dom2, grid_dom3,
+                                             unif_rt_grid);
 
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   LsiRt rt(low_rt, high_rt, config);
 
-  for(int i = 0 ; i < 3; ++i) {
-    SpectralDomain sd1 = unif_rt_grid->spectral_domain(i, lowres_grid(i), 
-                                                       high_res_extension(i));
-    SpectralDomain sd2 = nonunif_rt_grid.spectral_domain(i, lowres_grid(i), 
+  for(int i = 0; i < 3; ++i) {
+    SpectralDomain sd1 =
+        unif_rt_grid->spectral_domain(i, lowres_grid(i), high_res_extension(i));
+    SpectralDomain sd2 = nonunif_rt_grid.spectral_domain(i, lowres_grid(i),
                                                          high_res_extension(i));
-    Array<double, 1> refl_unif_1 = 
-      rt.reflectance(sd1, i, true).spectral_range().data();
+    Array<double, 1> refl_unif_1 =
+        rt.reflectance(sd1, i, true).spectral_range().data();
     // Band i (was band 0 for every i: a test bug, found when the file
     // was added back to the build, plan FT4)
-    Array<double, 1> refl_nonunif_1 = 
-      rt.reflectance(sd2, i, true).spectral_range().data();
-    low_stream_exact(sd1.wavenumber(),
-                     low_rt->reflectance(sd1, i, true).spectral_range().data_ad(),
-                     sd2.wavenumber(),
-                     low_rt->reflectance(sd2, i, true).spectral_range().data_ad(),
-                     false);
-    refl_compare(sd1.wavenumber(), refl_unif_1,
-                 sd2.wavenumber(), refl_nonunif_1, "stokes", lsi_grid_tol);
+    Array<double, 1> refl_nonunif_1 =
+        rt.reflectance(sd2, i, true).spectral_range().data();
+    low_stream_exact(
+        sd1.wavenumber(),
+        low_rt->reflectance(sd1, i, true).spectral_range().data_ad(),
+        sd2.wavenumber(),
+        low_rt->reflectance(sd2, i, true).spectral_range().data_ad(), false);
+    refl_compare(sd1.wavenumber(), refl_unif_1, sd2.wavenumber(),
+                 refl_nonunif_1, "stokes", lsi_grid_tol);
   }
 }
 
 BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
 {
   REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), jacobian_skip_reason);
-  turn_on_logger();             // Have log output show up.
+  turn_on_logger(); // Have log output show up.
 
-  IfstreamCs grid_in1(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
-  IfstreamCs grid_in2(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_wco2_oco__absco_v3.1.0__wn");
-  IfstreamCs grid_in3(test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_sco2_oco__absco_v3.1.0__wn");
+  IfstreamCs grid_in1(
+      test_data_dir() +
+      "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
+  IfstreamCs grid_in2(
+      test_data_dir() +
+      "in/nonunif_rt_grid/nonunif_rt_grid__gosat_wco2_oco__absco_v3.1.0__wn");
+  IfstreamCs grid_in3(
+      test_data_dir() +
+      "in/nonunif_rt_grid/nonunif_rt_grid__gosat_sco2_oco__absco_v3.1.0__wn");
 
   Array<double, 1> grid_data1, grid_data2, grid_data3;
   grid_in1 >> grid_data1;
@@ -184,11 +201,12 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
   SpectralDomain grid_dom2(grid_data2, units::inv_cm);
   SpectralDomain grid_dom3(grid_data3, units::inv_cm);
 
-  boost::shared_ptr<SimpleFixedSpectrumSampling> 
-    unif_rt_grid(new SimpleFixedSpectrumSampling(12928.0-1, 13213.0+1, 0.01,
-                                             6145.0-1,  6307.0+1, 0.01,
-                                             4790.0-1,  4917.0+1, 0.01));
-  NonuniformSpectrumSampling nonunif_rt_grid(grid_dom1, grid_dom2, grid_dom3, unif_rt_grid);
+  boost::shared_ptr<SimpleFixedSpectrumSampling> unif_rt_grid(
+      new SimpleFixedSpectrumSampling(12928.0 - 1, 13213.0 + 1, 0.01,
+                                      6145.0 - 1, 6307.0 + 1, 0.01, 4790.0 - 1,
+                                      4917.0 + 1, 0.01));
+  NonuniformSpectrumSampling nonunif_rt_grid(grid_dom1, grid_dom2, grid_dom3,
+                                             unif_rt_grid);
 
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   LsiRt rt(low_rt, high_rt, config);
@@ -196,30 +214,28 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
   std::cout << nonunif_rt_grid;
   std::cout << unif_rt_grid;
 
-// std::ofstream outf;
-// outf.precision( 15 );
-// std::string sid;
+  // std::ofstream outf;
+  // outf.precision( 15 );
+  // std::string sid;
 
-  for(int i = 0 ; i < 3; ++i) {
-    SpectralDomain sd1 = unif_rt_grid->spectral_domain(i, lowres_grid(i), 
-                                                       high_res_extension(i));
-    SpectralDomain sd2 = nonunif_rt_grid.spectral_domain(i, lowres_grid(i), 
+  for(int i = 0; i < 3; ++i) {
+    SpectralDomain sd1 =
+        unif_rt_grid->spectral_domain(i, lowres_grid(i), high_res_extension(i));
+    SpectralDomain sd2 = nonunif_rt_grid.spectral_domain(i, lowres_grid(i),
                                                          high_res_extension(i));
-    ArrayAd<double, 1> refl_unif_1 = 
-      rt.reflectance(sd1, i).spectral_range().data_ad();
-    ArrayAd<double, 1> refl_nonunif_1 = 
-      rt.reflectance(sd2, i).spectral_range().data_ad();
+    ArrayAd<double, 1> refl_unif_1 =
+        rt.reflectance(sd1, i).spectral_range().data_ad();
+    ArrayAd<double, 1> refl_nonunif_1 =
+        rt.reflectance(sd2, i).spectral_range().data_ad();
     low_stream_exact(sd1.wavenumber(),
                      low_rt->reflectance(sd1, i).spectral_range().data_ad(),
                      sd2.wavenumber(),
                      low_rt->reflectance(sd2, i).spectral_range().data_ad(),
                      true);
-    refl_compare(sd1.wavenumber(), refl_unif_1.value(),
-                 sd2.wavenumber(), refl_nonunif_1.value(), "stokes_and_jacobian",
-                 lsi_grid_tol);
-    jac_compare(sd1.wavenumber(), refl_unif_1.jacobian(),
-                sd2.wavenumber(), refl_nonunif_1.jacobian(), "stokes_and_jacobian",
-                lsi_grid_tol);
+    refl_compare(sd1.wavenumber(), refl_unif_1.value(), sd2.wavenumber(),
+                 refl_nonunif_1.value(), "stokes_and_jacobian", lsi_grid_tol);
+    jac_compare(sd1.wavenumber(), refl_unif_1.jacobian(), sd2.wavenumber(),
+                refl_nonunif_1.jacobian(), "stokes_and_jacobian", lsi_grid_tol);
   }
 }
 
@@ -239,21 +255,26 @@ class NonuniformQuick {
 public:
   NonuniformQuick(const ConfigurationFixture& F)
   {
-    IfstreamCs grid_in1(F.test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
-    IfstreamCs grid_in2(F.test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_wco2_oco__absco_v3.1.0__wn");
-    IfstreamCs grid_in3(F.test_data_dir() + "in/nonunif_rt_grid/nonunif_rt_grid__gosat_sco2_oco__absco_v3.1.0__wn");
+    IfstreamCs grid_in1(
+        F.test_data_dir() +
+        "in/nonunif_rt_grid/nonunif_rt_grid__gosat_abo2_oco__absco_v3.1.0__wn");
+    IfstreamCs grid_in2(
+        F.test_data_dir() +
+        "in/nonunif_rt_grid/nonunif_rt_grid__gosat_wco2_oco__absco_v3.1.0__wn");
+    IfstreamCs grid_in3(
+        F.test_data_dir() +
+        "in/nonunif_rt_grid/nonunif_rt_grid__gosat_sco2_oco__absco_v3.1.0__wn");
     Array<double, 1> grid_data1, grid_data2, grid_data3;
     grid_in1 >> grid_data1;
     grid_in2 >> grid_data2;
     grid_in3 >> grid_data3;
-    unif_rt_grid = boost::make_shared<SimpleFixedSpectrumSampling>
-      (13144.0, 13146.0, 0.01,
-       6145.0-1,  6307.0+1, 0.01,
-       4790.0-1,  4917.0+1, 0.01);
-    nonunif_rt_grid = boost::make_shared<NonuniformSpectrumSampling>
-      (SpectralDomain(grid_data1, units::inv_cm),
-       SpectralDomain(grid_data2, units::inv_cm),
-       SpectralDomain(grid_data3, units::inv_cm), unif_rt_grid);
+    unif_rt_grid = boost::make_shared<SimpleFixedSpectrumSampling>(
+        13144.0, 13146.0, 0.01, 6145.0 - 1, 6307.0 + 1, 0.01, 4790.0 - 1,
+        4917.0 + 1, 0.01);
+    nonunif_rt_grid = boost::make_shared<NonuniformSpectrumSampling>(
+        SpectralDomain(grid_data1, units::inv_cm),
+        SpectralDomain(grid_data2, units::inv_cm),
+        SpectralDomain(grid_data3, units::inv_cm), unif_rt_grid);
     sd1 = unif_rt_grid->spectral_domain(0, F.lowres_grid(0),
                                         F.high_res_extension(0));
     sd2 = nonunif_rt_grid->spectral_domain(0, F.lowres_grid(0),
@@ -274,14 +295,16 @@ BOOST_AUTO_TEST_CASE(stokes_quick)
   LsiRt rt(low_rt, high_rt, config);
   const SpectralDomain& sd1 = q.sd1;
   const SpectralDomain& sd2 = q.sd2;
-  Array<double, 1> refl_unif_1 = rt.reflectance(sd1, 0, true).spectral_range().data();
-  Array<double, 1> refl_nonunif_1 = rt.reflectance(sd2, 0, true).spectral_range().data();
+  Array<double, 1> refl_unif_1 =
+      rt.reflectance(sd1, 0, true).spectral_range().data();
+  Array<double, 1> refl_nonunif_1 =
+      rt.reflectance(sd2, 0, true).spectral_range().data();
   REFRACTOR_CHECK_SNAPSHOT("uniform_wavenumber", sd1.wavenumber());
   REFRACTOR_CHECK_SNAPSHOT("nonuniform_wavenumber", sd2.wavenumber());
   REFRACTOR_CHECK_SNAPSHOT("uniform_reflectance", refl_unif_1);
   REFRACTOR_CHECK_SNAPSHOT("nonuniform_reflectance", refl_nonunif_1);
-  refl_compare(sd1.wavenumber(), refl_unif_1,
-               sd2.wavenumber(), refl_nonunif_1, "stokes_quick", 2e-3);
+  refl_compare(sd1.wavenumber(), refl_unif_1, sd2.wavenumber(), refl_nonunif_1,
+               "stokes_quick", 2e-3);
 }
 
 BOOST_AUTO_TEST_CASE(stokes_and_jacobian_quick)
@@ -292,21 +315,22 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian_quick)
   LsiRt rt(low_rt, high_rt, config);
   const SpectralDomain& sd1 = q.sd1;
   const SpectralDomain& sd2 = q.sd2;
-  ArrayAd<double, 1> refl_unif_1 = rt.reflectance(sd1, 0).spectral_range().data_ad();
-  ArrayAd<double, 1> refl_nonunif_1 = rt.reflectance(sd2, 0).spectral_range().data_ad();
+  ArrayAd<double, 1> refl_unif_1 =
+      rt.reflectance(sd1, 0).spectral_range().data_ad();
+  ArrayAd<double, 1> refl_nonunif_1 =
+      rt.reflectance(sd2, 0).spectral_range().data_ad();
   check_snapshot_ad("uniform_reflectance", refl_unif_1);
   check_snapshot_ad("nonuniform_reflectance", refl_nonunif_1);
   // The same values as without the Jacobian
   REFRACTOR_CHECK_SNAPSHOT("nonuniform_lsi_rt/stokes_quick/uniform_reflectance",
                            refl_unif_1.value());
-  REFRACTOR_CHECK_SNAPSHOT("nonuniform_lsi_rt/stokes_quick/nonuniform_reflectance",
-                           refl_nonunif_1.value());
-  refl_compare(sd1.wavenumber(), refl_unif_1.value(),
-               sd2.wavenumber(), refl_nonunif_1.value(), "stokes_and_jacobian_quick",
-               2e-3);
-  jac_compare(sd1.wavenumber(), refl_unif_1.jacobian(),
-              sd2.wavenumber(), refl_nonunif_1.jacobian(), "stokes_and_jacobian_quick",
-              3e-3);
+  REFRACTOR_CHECK_SNAPSHOT(
+      "nonuniform_lsi_rt/stokes_quick/nonuniform_reflectance",
+      refl_nonunif_1.value());
+  refl_compare(sd1.wavenumber(), refl_unif_1.value(), sd2.wavenumber(),
+               refl_nonunif_1.value(), "stokes_and_jacobian_quick", 2e-3);
+  jac_compare(sd1.wavenumber(), refl_unif_1.jacobian(), sd2.wavenumber(),
+              refl_nonunif_1.jacobian(), "stokes_and_jacobian_quick", 3e-3);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

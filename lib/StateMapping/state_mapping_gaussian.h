@@ -8,7 +8,7 @@
 #include "pressure.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class implements Gaussian parameterization of coeffs for the
   retrieval view  while using the calculated values for the forward
   model view.
@@ -18,11 +18,10 @@ namespace FullPhysics {
 
   For additional information see docs for StateMapping class.
 *******************************************************************/
-class StateMappingGaussian : public StateMapping  {
+class StateMappingGaussian : public StateMapping {
 public:
   StateMappingGaussian(const boost::shared_ptr<Pressure>& in_press,
-                       bool Linear_Total,
-                       double Min_Desired = 1e-9);
+                       bool Linear_Total, double Min_Desired = 1e-9);
   virtual ~StateMappingGaussian() {};
 
   //-----------------------------------------------------------------------
@@ -30,18 +29,20 @@ public:
   //-----------------------------------------------------------------------
 
   virtual bool is_linear_total() const { return linear_total; }
-  double min_desired() const {return min_desired_;}
+  double min_desired() const { return min_desired_; }
   const boost::shared_ptr<Pressure>& pressure() const { return press; }
-  
-  virtual AutoDerivative<double> total_optical_depth
-  (ArrayAd<double, 1> component) const;
 
-  ArrayAd<double, 1> mapped_state
-  (const ArrayAd<double, 1>& retrieval_values) const override;
-  
-  ArrayAd<double, 1> retrieval_state
-  (const ArrayAd<double, 1>& initial_values) const override
-  { return initial_values;}
+  virtual AutoDerivative<double>
+  total_optical_depth(ArrayAd<double, 1> component) const;
+
+  ArrayAd<double, 1>
+  mapped_state(const ArrayAd<double, 1>& retrieval_values) const override;
+
+  ArrayAd<double, 1>
+  retrieval_state(const ArrayAd<double, 1>& initial_values) const override
+  {
+    return initial_values;
+  }
 
   std::string name() const override { return map_name; }
 private:
@@ -58,7 +59,7 @@ private:
   StateMappingGaussian() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

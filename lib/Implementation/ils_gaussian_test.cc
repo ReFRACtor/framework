@@ -15,7 +15,7 @@ BOOST_AUTO_TEST_CASE(basic)
   Array<double, 1> wn, response_expected;
   expected >> wn_center_val >> wn >> response_expected;
   Array<double, 1> grad(2);
-  grad = 1,0.1;
+  grad = 1, 0.1;
   AutoDerivative<double> wn_center(wn_center_val, grad);
   ArrayAd<double, 1> response;
   ils.ils(wn_center, wn, response);
@@ -25,10 +25,9 @@ BOOST_AUTO_TEST_CASE(basic)
   ils.ils(wn_center_val + epsilon, wn, response2);
   Array<double, 1> jacfd((response2.value() - response.value()) / epsilon);
   BOOST_CHECK_MATRIX_CLOSE_TOL(jacfd, response.jacobian()(Range::all(), 0),
-			       3e-4);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(0.1 * jacfd, 
-			       response.jacobian()(Range::all(), 1),
-			       3e-5);
+                               3e-4);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(0.1 * jacfd,
+                               response.jacobian()(Range::all(), 1), 3e-5);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

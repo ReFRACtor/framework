@@ -6,8 +6,7 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void Output::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void Output::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Output);
   // Dummy placeholder, just so we can have derived classes call
@@ -16,11 +15,11 @@ void Output::serialize(Archive & ar,
   // *always* have base classes do something, so we can add stuff in
   // the future w/o breaking a bunch of code.
   std::string p = "empty";
-  ar & FP_NVP2("placeholder", p);
+  ar& FP_NVP2("placeholder", p);
 
   // We can't actually serialize the member function func, because
   // this has functions. I *think* this won't matter if we have
-  // derived classes initialize func. 
+  // derived classes initialize func.
 }
 
 FP_IMPLEMENT(Output);
@@ -29,10 +28,10 @@ FP_IMPLEMENT(Output);
 /// Handle a single type, this is a helper for pass_to_write.
 //-----------------------------------------------------------------------
 
-template<class T> 
+template<class T>
 void Output::pass_to_write_t(const std::string& Dataset_name, boost::any* D)
 {
-  typedef typename boost::function<T ()> T2;
+  typedef typename boost::function<T()> T2;
   if(boost::any_cast<T2>(D)) {
     T2* t = boost::any_cast<T2>(D);
     write_data(Dataset_name, (*t)());
@@ -45,10 +44,10 @@ void Output::pass_to_write_t(const std::string& Dataset_name, boost::any* D)
 
 void Output::pass_to_write(const std::string& Dataset_name, boost::any* D)
 {
-//-----------------------------------------------------------------------
-/// Go through each type. Only one of these will actually write and
-/// output. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Go through each type. Only one of these will actually write and
+  /// output.
+  //-----------------------------------------------------------------------
 
   pass_to_write_t<int>(Dataset_name, D);
   pass_to_write_t<std::string>(Dataset_name, D);
@@ -56,24 +55,24 @@ void Output::pass_to_write(const std::string& Dataset_name, boost::any* D)
   pass_to_write_t<int64_t>(Dataset_name, D);
   pass_to_write_t<double>(Dataset_name, D);
 
-  pass_to_write_t<Array<int, 1> >(Dataset_name, D);
-  pass_to_write_t<Array<std::string, 1> >(Dataset_name, D);
-  pass_to_write_t<Array<const char*, 1> >(Dataset_name, D);
-  pass_to_write_t<Array<double, 1> >(Dataset_name, D);
+  pass_to_write_t<Array<int, 1>>(Dataset_name, D);
+  pass_to_write_t<Array<std::string, 1>>(Dataset_name, D);
+  pass_to_write_t<Array<const char*, 1>>(Dataset_name, D);
+  pass_to_write_t<Array<double, 1>>(Dataset_name, D);
 
-  pass_to_write_t<Array<int, 2> >(Dataset_name, D);
-  pass_to_write_t<Array<std::string, 2> >(Dataset_name, D);
-  pass_to_write_t<Array<const char*, 2> >(Dataset_name, D);
-  pass_to_write_t<Array<double, 2> >(Dataset_name, D);
+  pass_to_write_t<Array<int, 2>>(Dataset_name, D);
+  pass_to_write_t<Array<std::string, 2>>(Dataset_name, D);
+  pass_to_write_t<Array<const char*, 2>>(Dataset_name, D);
+  pass_to_write_t<Array<double, 2>>(Dataset_name, D);
 
-  pass_to_write_t<Array<int, 3> >(Dataset_name, D);
-  pass_to_write_t<Array<std::string, 3> >(Dataset_name, D);
-  pass_to_write_t<Array<const char*, 3> >(Dataset_name, D);
-  pass_to_write_t<Array<double, 3> >(Dataset_name, D);
+  pass_to_write_t<Array<int, 3>>(Dataset_name, D);
+  pass_to_write_t<Array<std::string, 3>>(Dataset_name, D);
+  pass_to_write_t<Array<const char*, 3>>(Dataset_name, D);
+  pass_to_write_t<Array<double, 3>>(Dataset_name, D);
 }
 
 //-----------------------------------------------------------------------
-/// Write out file. 
+/// Write out file.
 ///
 /// A write is intended to be atomic - either it completely succeeds or
 /// the output should be cleaned up and nothing produced. This prevents
@@ -90,7 +89,7 @@ void Output::write()
     end_write();
   } catch(...) {
     try {
-      end_because_of_error();	// Notify output to clean itself up.
+      end_because_of_error(); // Notify output to clean itself up.
     } catch(...) {
     }
     throw;
@@ -111,10 +110,10 @@ void Output::write_best_attempt()
     typedef std::map<std::string, boost::any>::value_type vtype;
     BOOST_FOREACH(vtype& p, func)
       try {
-	pass_to_write(p.first, &p.second);
-      } catch(...) {		// Ignore all errors
+        pass_to_write(p.first, &p.second);
+      } catch(...) { // Ignore all errors
       }
     end_write();
-  } catch(...) {		// Ignore all errors.
+  } catch(...) { // Ignore all errors.
   }
 }

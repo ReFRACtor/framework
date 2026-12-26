@@ -6,31 +6,29 @@
 #include "auto_derivative.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
  Implements a direct representation of the surface temperature
  in the atmospheric state from the supplied value.
 *******************************************************************/
-class ScaleCloudDirect :
-    virtual public SubStateVectorArray<ScaleCloud> {
+class ScaleCloudDirect : virtual public SubStateVectorArray<ScaleCloud> {
 public:
-  ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud, boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>());
+  ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud,
+                   boost::shared_ptr<StateMapping> in_map =
+                       boost::make_shared<StateMappingLinear>());
   virtual ~ScaleCloudDirect() {}
 
-  AutoDerivative<double>
-  scale_cloud(int sensor_index) const override;
+  AutoDerivative<double> scale_cloud(int sensor_index) const override;
 
-  std::string sub_state_identifier() const override
-  { return "scale_cloud"; }
+  std::string sub_state_identifier() const override { return "scale_cloud"; }
 
   std::string state_vector_name_i(int i) const override;
 
-  void print(std::ostream& Os) const override
-  { Os << "ScaleCloudDirect";}
+  void print(std::ostream& Os) const override { Os << "ScaleCloudDirect"; }
 private:
   ScaleCloudDirect() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 typedef SubStateVectorArray<ScaleCloud> SubStateVectorArrayScaleCloud;
 }

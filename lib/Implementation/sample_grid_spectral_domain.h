@@ -6,7 +6,7 @@
 #include "sub_state_vector_array.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This is an implementation of SampleGrid that uses a
   SpectralDomain to store the wavenumbers.
 
@@ -16,14 +16,17 @@ namespace FullPhysics {
   convention, the index is 1 based for GOSAT and OCO, but 0 based
   for FTS.
 *******************************************************************/
-class SampleGridSpectralDomain: virtual public SampleGridImpBase {
+class SampleGridSpectralDomain : virtual public SampleGridImpBase {
 public:
-  SampleGridSpectralDomain(const SpectralDomain& Spec_domain, const std::string& Band_name);
+  SampleGridSpectralDomain(const SpectralDomain& Spec_domain,
+                           const std::string& Band_name);
 
   virtual ~SampleGridSpectralDomain() = default;
 
   std::string sub_state_identifier() const override
-  { return "sample_grid/" + band_name_;}
+  {
+    return "sample_grid/" + band_name_;
+  }
 
   SpectralDomain sample_grid() const override;
   void print(std::ostream& Os) const override;
@@ -33,7 +36,7 @@ private:
   SampleGridSpectralDomain() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 #endif

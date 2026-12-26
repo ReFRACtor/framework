@@ -6,30 +6,29 @@
 #include <boost/lexical_cast.hpp>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maps the state vector to aerosol extinction defined
   by a Gaussian parameterization.
 *******************************************************************/
 class AerosolShapeGaussian : virtual public AerosolExtinctionLevel {
 public:
-//-----------------------------------------------------------------------
-/// Constructor.
-/// \param Press Pressure object used for defining pressure levels
-/// \param Coeffs The total aerosol optical depth, center pressure
-///   and pressure width coefficients. The total optical depth is
-///   defined in linear or log terms. The pressure coefficents are relative
-///   to the surface pressure and are hence dimensionless.
-/// \param Aerosol_name The name of the aerosol. This is used to
-///   generate the state vector name metadata, so it should be
-///   whatever is convenient.
-/// \param Linear_AOD Specifies whether the total aod cofficient
-///   is in linear space if true, logarithmic space if false.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Constructor.
+  /// \param Press Pressure object used for defining pressure levels
+  /// \param Coeffs The total aerosol optical depth, center pressure
+  ///   and pressure width coefficients. The total optical depth is
+  ///   defined in linear or log terms. The pressure coefficents are relative
+  ///   to the surface pressure and are hence dimensionless.
+  /// \param Aerosol_name The name of the aerosol. This is used to
+  ///   generate the state vector name metadata, so it should be
+  ///   whatever is convenient.
+  /// \param Linear_AOD Specifies whether the total aod cofficient
+  ///   is in linear space if true, logarithmic space if false.
+  //-----------------------------------------------------------------------
 
-AerosolShapeGaussian(const boost::shared_ptr<Pressure>& Press,
-		     const blitz::Array<double, 1>& Coeffs,
-		     const std::string& Aerosol_name,
-		     const bool Linear_AOD);
+  AerosolShapeGaussian(const boost::shared_ptr<Pressure>& Press,
+                       const blitz::Array<double, 1>& Coeffs,
+                       const std::string& Aerosol_name, const bool Linear_AOD);
 
   virtual ~AerosolShapeGaussian() {}
 
@@ -37,7 +36,7 @@ private:
   AerosolShapeGaussian() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 FP_EXPORT_KEY(AerosolShapeGaussian);

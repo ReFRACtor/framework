@@ -4,14 +4,12 @@
 #include "spurr_brdf_types.h"
 #include "vlidort_interface_types.h"
 
-
 using namespace FullPhysics;
 using namespace blitz;
 
 /* Written by script/rt_interface_generation/create_vlidort_interface-2.8.py from templates/interface_types_test.cc: do not edit */
 
 BOOST_FIXTURE_TEST_SUITE(vlidort_interface_types, GlobalFixture)
-
 
 BOOST_AUTO_TEST_CASE(vlidort_pars)
 {
@@ -38,13 +36,17 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.lidense_idx(), LIDENSE);
   BOOST_CHECK_EQUAL(tst_obj.lisparse_idx(), LISPARSE);
   BOOST_CHECK_EQUAL(tst_obj.lisparse_scaled_idx(), 21);
-  BOOST_CHECK_EQUAL(tst_obj.max_allstrms(), tst_obj.max_user_streams() + tst_obj.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.max_allstrms_p1(), tst_obj.max_allstrms() + tst_obj.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.max_allstrms(),
+                    tst_obj.max_user_streams() + tst_obj.maxstreams());
+  BOOST_CHECK_EQUAL(tst_obj.max_allstrms_p1(),
+                    tst_obj.max_allstrms() + tst_obj.maxbeams());
   BOOST_CHECK_EQUAL(tst_obj.max_atmoswfs(), VLIDORT_MAXATMOSWFS);
   BOOST_CHECK_EQUAL(tst_obj.max_brdf_kernels(), 4);
   BOOST_CHECK_EQUAL(tst_obj.max_brdf_parameters(), 4);
   BOOST_CHECK_EQUAL(tst_obj.max_directions(), 2);
-  BOOST_CHECK_EQUAL(tst_obj.max_geometries(), tst_obj.max_user_vzangles()*tst_obj.max_user_relazms()*tst_obj.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.max_geometries(), tst_obj.max_user_vzangles() *
+                                                  tst_obj.max_user_relazms() *
+                                                  tst_obj.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.max_messages(), 25);
   BOOST_CHECK_EQUAL(tst_obj.max_msrs_muquad(), 50);
   BOOST_CHECK_EQUAL(tst_obj.max_msrs_phiquad(), 100);
@@ -64,33 +66,36 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.max_user_relazms(), VLIDORT_MAX_USER_RELAZMS);
   BOOST_CHECK_EQUAL(tst_obj.max_user_streams(), tst_obj.max_user_vzangles());
   BOOST_CHECK_EQUAL(tst_obj.max_user_vzangles(), VLIDORT_MAX_USER_VZANGLES);
-  BOOST_CHECK_EQUAL(tst_obj.max_ustrmstks(), tst_obj.max_user_streams() * tst_obj.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.maxbandtotal(), 9*tst_obj.maxstrmstks() - 2);
+  BOOST_CHECK_EQUAL(tst_obj.max_ustrmstks(),
+                    tst_obj.max_user_streams() * tst_obj.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.maxbandtotal(), 9 * tst_obj.maxstrmstks() - 2);
   BOOST_CHECK_EQUAL(tst_obj.maxbeams(), tst_obj.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.maxbrdf_idx(), tst_obj.lisparse_scaled_idx());
   BOOST_CHECK_EQUAL(tst_obj.maxevalues(), tst_obj.maxstrmstks());
   BOOST_CHECK_EQUAL(tst_obj.maxfinelayers(), 4);
-  BOOST_CHECK_EQUAL(tst_obj.maxfourier(), 2*tst_obj.maxstreams() - 1);
+  BOOST_CHECK_EQUAL(tst_obj.maxfourier(), 2 * tst_obj.maxstreams() - 1);
   BOOST_CHECK_EQUAL(tst_obj.maxlayers(), VLIDORT_MAXLAYER);
-  BOOST_CHECK_EQUAL(tst_obj.maxmoments(), 2*tst_obj.maxstreams());
+  BOOST_CHECK_EQUAL(tst_obj.maxmoments(), 2 * tst_obj.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.maxmoments_input(), 200);
   BOOST_CHECK_EQUAL(tst_obj.maxsthalf_brdf(), tst_obj.maxstreams_brdf() / 2);
   BOOST_CHECK_EQUAL(tst_obj.maxstokes(), 4);
   BOOST_CHECK_EQUAL(tst_obj.maxstokes_sq(), 16);
   BOOST_CHECK_EQUAL(tst_obj.maxstreams(), 10);
-  BOOST_CHECK_EQUAL(tst_obj.maxstreams_2(), 2*tst_obj.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.maxstreams_21(), 2*tst_obj.maxstreams() - 1);
+  BOOST_CHECK_EQUAL(tst_obj.maxstreams_2(), 2 * tst_obj.maxstreams());
+  BOOST_CHECK_EQUAL(tst_obj.maxstreams_21(), 2 * tst_obj.maxstreams() - 1);
   BOOST_CHECK_EQUAL(tst_obj.maxstreams_brdf(), 100);
   BOOST_CHECK_EQUAL(tst_obj.maxstreams_p1(), tst_obj.maxstreams() + 1);
   BOOST_CHECK_EQUAL(tst_obj.maxstreams_p2(), tst_obj.maxstreams() + 2);
   BOOST_CHECK_EQUAL(tst_obj.maxstreams_scaling(), 24);
-  BOOST_CHECK_EQUAL(tst_obj.maxstrmstks(), tst_obj.maxstreams() * tst_obj.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.maxstrmstks_2(), 2*tst_obj.maxstrmstks());
-  BOOST_CHECK_EQUAL(tst_obj.maxstrmstks_21(), 2*tst_obj.maxstrmstks() - 1);
+  BOOST_CHECK_EQUAL(tst_obj.maxstrmstks(),
+                    tst_obj.maxstreams() * tst_obj.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.maxstrmstks_2(), 2 * tst_obj.maxstrmstks());
+  BOOST_CHECK_EQUAL(tst_obj.maxstrmstks_21(), 2 * tst_obj.maxstrmstks() - 1);
   BOOST_CHECK_EQUAL(tst_obj.maxstrmstks_p1(), tst_obj.maxstrmstks() + 1);
   BOOST_CHECK_EQUAL(tst_obj.maxstrmstks_p2(), tst_obj.maxstrmstks() + 2);
   BOOST_CHECK_EQUAL(tst_obj.maxstrmstks_p4(), tst_obj.maxstrmstks() + 4);
-  BOOST_CHECK_EQUAL(tst_obj.maxtotal(), tst_obj.maxlayers()*tst_obj.maxstrmstks_2());
+  BOOST_CHECK_EQUAL(tst_obj.maxtotal(),
+                    tst_obj.maxlayers() * tst_obj.maxstrmstks_2());
   BOOST_CHECK_EQUAL(tst_obj.minus_one(), -tst_obj.one());
   BOOST_CHECK_EQUAL(tst_obj.minus_two(), -tst_obj.two());
   BOOST_CHECK_EQUAL(tst_obj.modfresnel_idx(), MODFRESNEL);
@@ -101,7 +106,7 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.onep5(), 1.5e0);
   BOOST_CHECK_EQUAL(tst_obj.pi2(), 2.0e0 * tst_obj.pie());
   BOOST_CHECK_EQUAL(tst_obj.pi4(), 4.0e0 * tst_obj.pie());
-  BOOST_CHECK_EQUAL(tst_obj.pie(), 180.0e0*tst_obj.deg_to_rad());
+  BOOST_CHECK_EQUAL(tst_obj.pie(), 180.0e0 * tst_obj.deg_to_rad());
   BOOST_CHECK_EQUAL(tst_obj.pio2(), tst_obj.half() * tst_obj.pie());
   BOOST_CHECK_EQUAL(tst_obj.pio4(), tst_obj.quarter() * tst_obj.pie());
   BOOST_CHECK_EQUAL(tst_obj.quarter(), 0.25e0);
@@ -130,7 +135,6 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.vlidort_version_number(), "2.8");
   BOOST_CHECK_EQUAL(tst_obj.vlidort_warning(), 3);
   BOOST_CHECK_EQUAL(tst_obj.zero(), 0.0e0);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vbrdf_linsup_inputs)
@@ -145,29 +149,37 @@ BOOST_AUTO_TEST_CASE(vbrdf_linsup_inputs)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.bs_do_kernel_factor_wfs().extent(0), lid_pars.max_brdf_kernels());
-  BOOST_CHECK_EQUAL(tst_obj.bs_do_kernel_params_wfs().extent(0), lid_pars.max_brdf_kernels());
-  BOOST_CHECK_EQUAL(tst_obj.bs_do_kernel_params_wfs().extent(1), lid_pars.max_brdf_parameters());
-  BOOST_CHECK_EQUAL(tst_obj.bs_do_kparams_derivs().extent(0), lid_pars.max_brdf_kernels());
-  
+  BOOST_CHECK_EQUAL(tst_obj.bs_do_kernel_factor_wfs().extent(0),
+                    lid_pars.max_brdf_kernels());
+  BOOST_CHECK_EQUAL(tst_obj.bs_do_kernel_params_wfs().extent(0),
+                    lid_pars.max_brdf_kernels());
+  BOOST_CHECK_EQUAL(tst_obj.bs_do_kernel_params_wfs().extent(1),
+                    lid_pars.max_brdf_parameters());
+  BOOST_CHECK_EQUAL(tst_obj.bs_do_kparams_derivs().extent(0),
+                    lid_pars.max_brdf_kernels());
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.bs_do_bsavalue_wf(), false);
-  blitz::Array<bool, 1> bs_do_kernel_factor_wfs_exp(tst_obj.bs_do_kernel_factor_wfs().shape());
+  blitz::Array<bool, 1> bs_do_kernel_factor_wfs_exp(
+      tst_obj.bs_do_kernel_factor_wfs().shape());
   bs_do_kernel_factor_wfs_exp = false;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_do_kernel_factor_wfs(), bs_do_kernel_factor_wfs_exp, 1e-10);
-  blitz::Array<bool, 2> bs_do_kernel_params_wfs_exp(tst_obj.bs_do_kernel_params_wfs().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_do_kernel_factor_wfs(),
+                               bs_do_kernel_factor_wfs_exp, 1e-10);
+  blitz::Array<bool, 2> bs_do_kernel_params_wfs_exp(
+      tst_obj.bs_do_kernel_params_wfs().shape());
   bs_do_kernel_params_wfs_exp = false;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_do_kernel_params_wfs(), bs_do_kernel_params_wfs_exp, 1e-10);
-  blitz::Array<bool, 1> bs_do_kparams_derivs_exp(tst_obj.bs_do_kparams_derivs().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_do_kernel_params_wfs(),
+                               bs_do_kernel_params_wfs_exp, 1e-10);
+  blitz::Array<bool, 1> bs_do_kparams_derivs_exp(
+      tst_obj.bs_do_kparams_derivs().shape());
   bs_do_kparams_derivs_exp = false;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_do_kparams_derivs(), bs_do_kparams_derivs_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_do_kparams_derivs(),
+                               bs_do_kparams_derivs_exp, 1e-10);
   BOOST_CHECK_EQUAL(tst_obj.bs_do_windspeed_wf(), false);
   BOOST_CHECK_EQUAL(tst_obj.bs_do_wsavalue_wf(), false);
   BOOST_CHECK_EQUAL(tst_obj.bs_n_kernel_factor_wfs(), 0);
   BOOST_CHECK_EQUAL(tst_obj.bs_n_kernel_params_wfs(), 0);
   BOOST_CHECK_EQUAL(tst_obj.bs_n_surface_wfs(), 0);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vbrdf_linsup_outputs)
@@ -182,38 +194,62 @@ BOOST_AUTO_TEST_CASE(vbrdf_linsup_outputs)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f().extent(1), lid_pars.maxmoments()+1);
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f().extent(1),
+                    lid_pars.maxmoments() + 1);
   BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f().extent(2), lid_pars.maxstokes_sq());
   BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f().extent(3), lid_pars.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f().extent(4), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f_0().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f_0().extent(1), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f_0().extent(2), lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f_0().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f_0().extent(1),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f_0().extent(2),
+                    lid_pars.maxstokes_sq());
   BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f_0().extent(3), lid_pars.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.bs_ls_brdf_f_0().extent(4), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_dbounce_brdfunc().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_dbounce_brdfunc().extent(1), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_dbounce_brdfunc().extent(2), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_dbounce_brdfunc().extent(3), lid_pars.max_user_relazms());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_dbounce_brdfunc().extent(4), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_emissivity().extent(0), lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_dbounce_brdfunc().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_dbounce_brdfunc().extent(1),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_dbounce_brdfunc().extent(2),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_dbounce_brdfunc().extent(3),
+                    lid_pars.max_user_relazms());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_dbounce_brdfunc().extent(4),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_emissivity().extent(0),
+                    lid_pars.max_surfacewfs());
   BOOST_CHECK_EQUAL(tst_obj.bs_ls_emissivity().extent(1), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_emissivity().extent(2), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f().extent(1), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f().extent(2), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f().extent(3), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f().extent(4), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f_0().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f_0().extent(1), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f_0().extent(2), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f_0().extent(3), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f_0().extent(4), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_emissivity().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_emissivity().extent(1), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_emissivity().extent(2), lid_pars.max_user_streams());
-  
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_emissivity().extent(2),
+                    lid_pars.maxstreams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f().extent(1),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f().extent(2),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f().extent(3),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f().extent(4),
+                    lid_pars.maxstreams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f_0().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f_0().extent(1),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f_0().extent(2),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f_0().extent(3),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_brdf_f_0().extent(4),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_emissivity().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_emissivity().extent(1),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.bs_ls_user_emissivity().extent(2),
+                    lid_pars.max_user_streams());
 
   // Test initialization
   blitz::Array<double, 5> bs_ls_brdf_f_exp(tst_obj.bs_ls_brdf_f().shape());
@@ -221,23 +257,33 @@ BOOST_AUTO_TEST_CASE(vbrdf_linsup_outputs)
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_brdf_f(), bs_ls_brdf_f_exp, 1e-10);
   blitz::Array<double, 5> bs_ls_brdf_f_0_exp(tst_obj.bs_ls_brdf_f_0().shape());
   bs_ls_brdf_f_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_brdf_f_0(), bs_ls_brdf_f_0_exp, 1e-10);
-  blitz::Array<double, 5> bs_ls_dbounce_brdfunc_exp(tst_obj.bs_ls_dbounce_brdfunc().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_brdf_f_0(), bs_ls_brdf_f_0_exp,
+                               1e-10);
+  blitz::Array<double, 5> bs_ls_dbounce_brdfunc_exp(
+      tst_obj.bs_ls_dbounce_brdfunc().shape());
   bs_ls_dbounce_brdfunc_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_dbounce_brdfunc(), bs_ls_dbounce_brdfunc_exp, 1e-10);
-  blitz::Array<double, 3> bs_ls_emissivity_exp(tst_obj.bs_ls_emissivity().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_dbounce_brdfunc(),
+                               bs_ls_dbounce_brdfunc_exp, 1e-10);
+  blitz::Array<double, 3> bs_ls_emissivity_exp(
+      tst_obj.bs_ls_emissivity().shape());
   bs_ls_emissivity_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_emissivity(), bs_ls_emissivity_exp, 1e-10);
-  blitz::Array<double, 5> bs_ls_user_brdf_f_exp(tst_obj.bs_ls_user_brdf_f().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_emissivity(), bs_ls_emissivity_exp,
+                               1e-10);
+  blitz::Array<double, 5> bs_ls_user_brdf_f_exp(
+      tst_obj.bs_ls_user_brdf_f().shape());
   bs_ls_user_brdf_f_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_user_brdf_f(), bs_ls_user_brdf_f_exp, 1e-10);
-  blitz::Array<double, 5> bs_ls_user_brdf_f_0_exp(tst_obj.bs_ls_user_brdf_f_0().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_user_brdf_f(),
+                               bs_ls_user_brdf_f_exp, 1e-10);
+  blitz::Array<double, 5> bs_ls_user_brdf_f_0_exp(
+      tst_obj.bs_ls_user_brdf_f_0().shape());
   bs_ls_user_brdf_f_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_user_brdf_f_0(), bs_ls_user_brdf_f_0_exp, 1e-10);
-  blitz::Array<double, 3> bs_ls_user_emissivity_exp(tst_obj.bs_ls_user_emissivity().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_user_brdf_f_0(),
+                               bs_ls_user_brdf_f_0_exp, 1e-10);
+  blitz::Array<double, 3> bs_ls_user_emissivity_exp(
+      tst_obj.bs_ls_user_emissivity().shape());
   bs_ls_user_emissivity_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_user_emissivity(), bs_ls_user_emissivity_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_ls_user_emissivity(),
+                               bs_ls_user_emissivity_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vbrdf_sup_inputs)
@@ -253,31 +299,44 @@ BOOST_AUTO_TEST_CASE(vbrdf_sup_inputs)
 
   // Test variable shapes
   BOOST_CHECK_EQUAL(tst_obj.bs_beam_szas().extent(0), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_brdf_factors().extent(0), lid_pars.max_brdf_kernels());
-  BOOST_CHECK_EQUAL(tst_obj.bs_brdf_parameters().extent(0), lid_pars.max_brdf_kernels());
-  BOOST_CHECK_EQUAL(tst_obj.bs_brdf_parameters().extent(1), lid_pars.max_brdf_parameters());
-  BOOST_CHECK_EQUAL(tst_obj.bs_lambertian_kernel_flag().extent(0), lid_pars.max_brdf_kernels());
-  BOOST_CHECK_EQUAL(tst_obj.bs_n_brdf_parameters().extent(0), lid_pars.max_brdf_kernels());
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_angles_input().extent(0), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_doublets().extent(0), lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_brdf_factors().extent(0),
+                    lid_pars.max_brdf_kernels());
+  BOOST_CHECK_EQUAL(tst_obj.bs_brdf_parameters().extent(0),
+                    lid_pars.max_brdf_kernels());
+  BOOST_CHECK_EQUAL(tst_obj.bs_brdf_parameters().extent(1),
+                    lid_pars.max_brdf_parameters());
+  BOOST_CHECK_EQUAL(tst_obj.bs_lambertian_kernel_flag().extent(0),
+                    lid_pars.max_brdf_kernels());
+  BOOST_CHECK_EQUAL(tst_obj.bs_n_brdf_parameters().extent(0),
+                    lid_pars.max_brdf_kernels());
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_angles_input().extent(0),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_doublets().extent(0),
+                    lid_pars.max_user_streams());
   BOOST_CHECK_EQUAL(tst_obj.bs_user_doublets().extent(1), 2);
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_obsgeoms().extent(0), lid_pars.max_user_obsgeoms());
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_obsgeoms().extent(0),
+                    lid_pars.max_user_obsgeoms());
   BOOST_CHECK_EQUAL(tst_obj.bs_user_obsgeoms().extent(1), 3);
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_relazms().extent(0), lid_pars.max_user_relazms());
-  BOOST_CHECK_EQUAL(tst_obj.bs_which_brdf().extent(0), lid_pars.max_brdf_kernels());
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_relazms().extent(0),
+                    lid_pars.max_user_relazms());
+  BOOST_CHECK_EQUAL(tst_obj.bs_which_brdf().extent(0),
+                    lid_pars.max_brdf_kernels());
   BOOST_CHECK_EQUAL(tst_obj.bs_winddir().extent(0), lid_pars.maxbeams());
-  
 
   // Test initialization
   blitz::Array<double, 1> bs_beam_szas_exp(tst_obj.bs_beam_szas().shape());
   bs_beam_szas_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_beam_szas(), bs_beam_szas_exp, 1e-10);
-  blitz::Array<double, 1> bs_brdf_factors_exp(tst_obj.bs_brdf_factors().shape());
+  blitz::Array<double, 1> bs_brdf_factors_exp(
+      tst_obj.bs_brdf_factors().shape());
   bs_brdf_factors_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_brdf_factors(), bs_brdf_factors_exp, 1e-10);
-  blitz::Array<double, 2> bs_brdf_parameters_exp(tst_obj.bs_brdf_parameters().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_brdf_factors(), bs_brdf_factors_exp,
+                               1e-10);
+  blitz::Array<double, 2> bs_brdf_parameters_exp(
+      tst_obj.bs_brdf_parameters().shape());
   bs_brdf_parameters_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_brdf_parameters(), bs_brdf_parameters_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_brdf_parameters(),
+                               bs_brdf_parameters_exp, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.bs_bsa_value(), 0, 1e-10);
   BOOST_CHECK_EQUAL(tst_obj.bs_do_brdf_surface(), false);
   BOOST_CHECK_EQUAL(tst_obj.bs_do_bsa_scaling(), false);
@@ -300,13 +359,17 @@ BOOST_AUTO_TEST_CASE(vbrdf_sup_inputs)
   BOOST_CHECK_EQUAL(tst_obj.bs_glitter_msrcorr_nmuquad(), 0);
   BOOST_CHECK_EQUAL(tst_obj.bs_glitter_msrcorr_nphiquad(), 0);
   BOOST_CHECK_EQUAL(tst_obj.bs_glitter_msrcorr_order(), 0);
-  blitz::Array<bool, 1> bs_lambertian_kernel_flag_exp(tst_obj.bs_lambertian_kernel_flag().shape());
+  blitz::Array<bool, 1> bs_lambertian_kernel_flag_exp(
+      tst_obj.bs_lambertian_kernel_flag().shape());
   bs_lambertian_kernel_flag_exp = false;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_lambertian_kernel_flag(), bs_lambertian_kernel_flag_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_lambertian_kernel_flag(),
+                               bs_lambertian_kernel_flag_exp, 1e-10);
   BOOST_CHECK_EQUAL(tst_obj.bs_n_brdf_kernels(), 0);
-  blitz::Array<int, 1> bs_n_brdf_parameters_exp(tst_obj.bs_n_brdf_parameters().shape());
+  blitz::Array<int, 1> bs_n_brdf_parameters_exp(
+      tst_obj.bs_n_brdf_parameters().shape());
   bs_n_brdf_parameters_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_n_brdf_parameters(), bs_n_brdf_parameters_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_n_brdf_parameters(),
+                               bs_n_brdf_parameters_exp, 1e-10);
   BOOST_CHECK_EQUAL(tst_obj.bs_n_user_doublets(), 0);
   BOOST_CHECK_EQUAL(tst_obj.bs_n_user_obsgeoms(), 0);
   BOOST_CHECK_EQUAL(tst_obj.bs_n_user_relazms(), 0);
@@ -316,28 +379,36 @@ BOOST_AUTO_TEST_CASE(vbrdf_sup_inputs)
   BOOST_CHECK_EQUAL(tst_obj.bs_nstreams(), 0);
   BOOST_CHECK_EQUAL(tst_obj.bs_nstreams_brdf(), 0);
   BOOST_CHECK_CLOSE(tst_obj.bs_salinity(), 0, 1e-10);
-  blitz::Array<double, 1> bs_user_angles_input_exp(tst_obj.bs_user_angles_input().shape());
+  blitz::Array<double, 1> bs_user_angles_input_exp(
+      tst_obj.bs_user_angles_input().shape());
   bs_user_angles_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_angles_input(), bs_user_angles_input_exp, 1e-10);
-  blitz::Array<double, 2> bs_user_doublets_exp(tst_obj.bs_user_doublets().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_angles_input(),
+                               bs_user_angles_input_exp, 1e-10);
+  blitz::Array<double, 2> bs_user_doublets_exp(
+      tst_obj.bs_user_doublets().shape());
   bs_user_doublets_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_doublets(), bs_user_doublets_exp, 1e-10);
-  blitz::Array<double, 2> bs_user_obsgeoms_exp(tst_obj.bs_user_obsgeoms().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_doublets(), bs_user_doublets_exp,
+                               1e-10);
+  blitz::Array<double, 2> bs_user_obsgeoms_exp(
+      tst_obj.bs_user_obsgeoms().shape());
   bs_user_obsgeoms_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_obsgeoms(), bs_user_obsgeoms_exp, 1e-10);
-  blitz::Array<double, 1> bs_user_relazms_exp(tst_obj.bs_user_relazms().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_obsgeoms(), bs_user_obsgeoms_exp,
+                               1e-10);
+  blitz::Array<double, 1> bs_user_relazms_exp(
+      tst_obj.bs_user_relazms().shape());
   bs_user_relazms_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_relazms(), bs_user_relazms_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_relazms(), bs_user_relazms_exp,
+                               1e-10);
   BOOST_CHECK_CLOSE(tst_obj.bs_wavelength(), 0, 1e-10);
   blitz::Array<int, 1> bs_which_brdf_exp(tst_obj.bs_which_brdf().shape());
   bs_which_brdf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_which_brdf(), bs_which_brdf_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_which_brdf(), bs_which_brdf_exp,
+                               1e-10);
   blitz::Array<double, 1> bs_winddir_exp(tst_obj.bs_winddir().shape());
   bs_winddir_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_winddir(), bs_winddir_exp, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.bs_windspeed(), 0, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.bs_wsa_value(), 0, 1e-10);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vbrdf_sup_outputs)
@@ -352,33 +423,46 @@ BOOST_AUTO_TEST_CASE(vbrdf_sup_outputs)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.bs_brdf_f().extent(0), lid_pars.maxmoments()+1);
+  BOOST_CHECK_EQUAL(tst_obj.bs_brdf_f().extent(0), lid_pars.maxmoments() + 1);
   BOOST_CHECK_EQUAL(tst_obj.bs_brdf_f().extent(1), lid_pars.maxstokes_sq());
   BOOST_CHECK_EQUAL(tst_obj.bs_brdf_f().extent(2), lid_pars.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.bs_brdf_f().extent(3), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_brdf_f_0().extent(0), lid_pars.maxmoments()+1);
+  BOOST_CHECK_EQUAL(tst_obj.bs_brdf_f_0().extent(0), lid_pars.maxmoments() + 1);
   BOOST_CHECK_EQUAL(tst_obj.bs_brdf_f_0().extent(1), lid_pars.maxstokes_sq());
   BOOST_CHECK_EQUAL(tst_obj.bs_brdf_f_0().extent(2), lid_pars.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.bs_brdf_f_0().extent(3), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_bsa_kernels().extent(0), lid_pars.max_brdf_kernels());
-  BOOST_CHECK_EQUAL(tst_obj.bs_dbounce_brdfunc().extent(0), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.bs_dbounce_brdfunc().extent(1), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_dbounce_brdfunc().extent(2), lid_pars.max_user_relazms());
-  BOOST_CHECK_EQUAL(tst_obj.bs_dbounce_brdfunc().extent(3), lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_bsa_kernels().extent(0),
+                    lid_pars.max_brdf_kernels());
+  BOOST_CHECK_EQUAL(tst_obj.bs_dbounce_brdfunc().extent(0),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.bs_dbounce_brdfunc().extent(1),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_dbounce_brdfunc().extent(2),
+                    lid_pars.max_user_relazms());
+  BOOST_CHECK_EQUAL(tst_obj.bs_dbounce_brdfunc().extent(3),
+                    lid_pars.maxbeams());
   BOOST_CHECK_EQUAL(tst_obj.bs_emissivity().extent(0), lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.bs_emissivity().extent(1), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f().extent(0), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f().extent(1), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f().extent(2), lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f().extent(0),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f().extent(1),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f().extent(2),
+                    lid_pars.max_user_streams());
   BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f().extent(3), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f_0().extent(0), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f_0().extent(1), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f_0().extent(2), lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f_0().extent(0),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f_0().extent(1),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f_0().extent(2),
+                    lid_pars.max_user_streams());
   BOOST_CHECK_EQUAL(tst_obj.bs_user_brdf_f_0().extent(3), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_emissivity().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.bs_user_emissivity().extent(1), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.bs_wsa_kernels().extent(0), lid_pars.max_brdf_kernels());
-  
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_emissivity().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.bs_user_emissivity().extent(1),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.bs_wsa_kernels().extent(0),
+                    lid_pars.max_brdf_kernels());
 
   // Test initialization
   blitz::Array<double, 4> bs_brdf_f_exp(tst_obj.bs_brdf_f().shape());
@@ -390,27 +474,36 @@ BOOST_AUTO_TEST_CASE(vbrdf_sup_outputs)
   BOOST_CHECK_CLOSE(tst_obj.bs_bsa_calculated(), 0, 1e-10);
   blitz::Array<double, 1> bs_bsa_kernels_exp(tst_obj.bs_bsa_kernels().shape());
   bs_bsa_kernels_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_bsa_kernels(), bs_bsa_kernels_exp, 1e-10);
-  blitz::Array<double, 4> bs_dbounce_brdfunc_exp(tst_obj.bs_dbounce_brdfunc().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_bsa_kernels(), bs_bsa_kernels_exp,
+                               1e-10);
+  blitz::Array<double, 4> bs_dbounce_brdfunc_exp(
+      tst_obj.bs_dbounce_brdfunc().shape());
   bs_dbounce_brdfunc_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_dbounce_brdfunc(), bs_dbounce_brdfunc_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_dbounce_brdfunc(),
+                               bs_dbounce_brdfunc_exp, 1e-10);
   blitz::Array<double, 2> bs_emissivity_exp(tst_obj.bs_emissivity().shape());
   bs_emissivity_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_emissivity(), bs_emissivity_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_emissivity(), bs_emissivity_exp,
+                               1e-10);
   blitz::Array<double, 4> bs_user_brdf_f_exp(tst_obj.bs_user_brdf_f().shape());
   bs_user_brdf_f_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_brdf_f(), bs_user_brdf_f_exp, 1e-10);
-  blitz::Array<double, 4> bs_user_brdf_f_0_exp(tst_obj.bs_user_brdf_f_0().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_brdf_f(), bs_user_brdf_f_exp,
+                               1e-10);
+  blitz::Array<double, 4> bs_user_brdf_f_0_exp(
+      tst_obj.bs_user_brdf_f_0().shape());
   bs_user_brdf_f_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_brdf_f_0(), bs_user_brdf_f_0_exp, 1e-10);
-  blitz::Array<double, 2> bs_user_emissivity_exp(tst_obj.bs_user_emissivity().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_brdf_f_0(), bs_user_brdf_f_0_exp,
+                               1e-10);
+  blitz::Array<double, 2> bs_user_emissivity_exp(
+      tst_obj.bs_user_emissivity().shape());
   bs_user_emissivity_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_emissivity(), bs_user_emissivity_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_user_emissivity(),
+                               bs_user_emissivity_exp, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.bs_wsa_calculated(), 0, 1e-10);
   blitz::Array<double, 1> bs_wsa_kernels_exp(tst_obj.bs_wsa_kernels().shape());
   bs_wsa_kernels_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_wsa_kernels(), bs_wsa_kernels_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.bs_wsa_kernels(), bs_wsa_kernels_exp,
+                               1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vbrdf_input_exception_handling)
@@ -425,12 +518,10 @@ BOOST_AUTO_TEST_CASE(vbrdf_input_exception_handling)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.bs_ninputmessages(), 0);
   BOOST_CHECK_EQUAL(tst_obj.bs_status_inputread(), 0);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vbrdf_output_exception_handling)
@@ -445,12 +536,10 @@ BOOST_AUTO_TEST_CASE(vbrdf_output_exception_handling)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.bs_noutputmessages(), 0);
   BOOST_CHECK_EQUAL(tst_obj.bs_status_output(), 0);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vsleave_sup_inputs)
@@ -469,14 +558,17 @@ BOOST_AUTO_TEST_CASE(vsleave_sup_inputs)
   BOOST_CHECK_EQUAL(tst_obj.sl_fl_epoch().extent(0), 6);
   BOOST_CHECK_EQUAL(tst_obj.sl_fl_inputgaussians().extent(0), 3);
   BOOST_CHECK_EQUAL(tst_obj.sl_fl_inputgaussians().extent(1), 2);
-  BOOST_CHECK_EQUAL(tst_obj.sl_user_angles_input().extent(0), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.sl_user_doublets().extent(0), lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.sl_user_angles_input().extent(0),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.sl_user_doublets().extent(0),
+                    lid_pars.max_user_streams());
   BOOST_CHECK_EQUAL(tst_obj.sl_user_doublets().extent(1), 2);
-  BOOST_CHECK_EQUAL(tst_obj.sl_user_obsgeoms().extent(0), lid_pars.max_user_obsgeoms());
+  BOOST_CHECK_EQUAL(tst_obj.sl_user_obsgeoms().extent(0),
+                    lid_pars.max_user_obsgeoms());
   BOOST_CHECK_EQUAL(tst_obj.sl_user_obsgeoms().extent(1), 3);
-  BOOST_CHECK_EQUAL(tst_obj.sl_user_relazms().extent(0), lid_pars.max_user_relazms());
+  BOOST_CHECK_EQUAL(tst_obj.sl_user_relazms().extent(0),
+                    lid_pars.max_user_relazms());
   BOOST_CHECK_EQUAL(tst_obj.sl_winddir().extent(0), lid_pars.maxbeams());
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.sl_azimuthdep(), false);
@@ -503,9 +595,11 @@ BOOST_AUTO_TEST_CASE(vsleave_sup_inputs)
   blitz::Array<int, 1> sl_fl_epoch_exp(tst_obj.sl_fl_epoch().shape());
   sl_fl_epoch_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_fl_epoch(), sl_fl_epoch_exp, 1e-10);
-  blitz::Array<double, 2> sl_fl_inputgaussians_exp(tst_obj.sl_fl_inputgaussians().shape());
+  blitz::Array<double, 2> sl_fl_inputgaussians_exp(
+      tst_obj.sl_fl_inputgaussians().shape());
   sl_fl_inputgaussians_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_fl_inputgaussians(), sl_fl_inputgaussians_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_fl_inputgaussians(),
+                               sl_fl_inputgaussians_exp, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.sl_fl_latitude(), 0, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.sl_fl_longitude(), 0, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.sl_fl_wavelength(), 0, 1e-10);
@@ -517,24 +611,31 @@ BOOST_AUTO_TEST_CASE(vsleave_sup_inputs)
   BOOST_CHECK_EQUAL(tst_obj.sl_nstokes(), 0);
   BOOST_CHECK_EQUAL(tst_obj.sl_nstreams(), 0);
   BOOST_CHECK_CLOSE(tst_obj.sl_salinity(), 0, 1e-10);
-  blitz::Array<double, 1> sl_user_angles_input_exp(tst_obj.sl_user_angles_input().shape());
+  blitz::Array<double, 1> sl_user_angles_input_exp(
+      tst_obj.sl_user_angles_input().shape());
   sl_user_angles_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_user_angles_input(), sl_user_angles_input_exp, 1e-10);
-  blitz::Array<double, 2> sl_user_doublets_exp(tst_obj.sl_user_doublets().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_user_angles_input(),
+                               sl_user_angles_input_exp, 1e-10);
+  blitz::Array<double, 2> sl_user_doublets_exp(
+      tst_obj.sl_user_doublets().shape());
   sl_user_doublets_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_user_doublets(), sl_user_doublets_exp, 1e-10);
-  blitz::Array<double, 2> sl_user_obsgeoms_exp(tst_obj.sl_user_obsgeoms().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_user_doublets(), sl_user_doublets_exp,
+                               1e-10);
+  blitz::Array<double, 2> sl_user_obsgeoms_exp(
+      tst_obj.sl_user_obsgeoms().shape());
   sl_user_obsgeoms_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_user_obsgeoms(), sl_user_obsgeoms_exp, 1e-10);
-  blitz::Array<double, 1> sl_user_relazms_exp(tst_obj.sl_user_relazms().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_user_obsgeoms(), sl_user_obsgeoms_exp,
+                               1e-10);
+  blitz::Array<double, 1> sl_user_relazms_exp(
+      tst_obj.sl_user_relazms().shape());
   sl_user_relazms_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_user_relazms(), sl_user_relazms_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_user_relazms(), sl_user_relazms_exp,
+                               1e-10);
   BOOST_CHECK_CLOSE(tst_obj.sl_wavelength(), 0, 1e-10);
   blitz::Array<double, 1> sl_winddir_exp(tst_obj.sl_winddir().shape());
   sl_winddir_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.sl_winddir(), sl_winddir_exp, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.sl_windspeed(), 0, 1e-10);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_lincontrol)
@@ -549,22 +650,26 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_lincontrol)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_layer_vary_flag().extent(0), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_layer_vary_number().extent(0), lid_pars.maxlayers());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_layer_vary_flag().extent(0),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_layer_vary_number().extent(0),
+                    lid_pars.maxlayers());
 
   // Test initialization
-  blitz::Array<bool, 1> ts_layer_vary_flag_exp(tst_obj.ts_layer_vary_flag().shape());
+  blitz::Array<bool, 1> ts_layer_vary_flag_exp(
+      tst_obj.ts_layer_vary_flag().shape());
   ts_layer_vary_flag_exp = false;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_layer_vary_flag(), ts_layer_vary_flag_exp, 1e-10);
-  blitz::Array<int, 1> ts_layer_vary_number_exp(tst_obj.ts_layer_vary_number().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_layer_vary_flag(),
+                               ts_layer_vary_flag_exp, 1e-10);
+  blitz::Array<int, 1> ts_layer_vary_number_exp(
+      tst_obj.ts_layer_vary_number().shape());
   ts_layer_vary_number_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_layer_vary_number(), ts_layer_vary_number_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_layer_vary_number(),
+                               ts_layer_vary_number_exp, 1e-10);
   BOOST_CHECK_EQUAL(tst_obj.ts_n_sleave_wfs(), 0);
   BOOST_CHECK_EQUAL(tst_obj.ts_n_surface_wfs(), 0);
   BOOST_CHECK_EQUAL(tst_obj.ts_n_totalcolumn_wfs(), 0);
   BOOST_CHECK_EQUAL(tst_obj.ts_n_totalprofile_wfs(), 0);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_linoptical)
@@ -579,41 +684,61 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_linoptical)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_deltau_vert_input().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_deltau_vert_input().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_dn().extent(0), lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_deltau_vert_input().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_deltau_vert_input().extent(1),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_dn().extent(0),
+                    lid_pars.max_atmoswfs());
   BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_dn().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_dn().extent(2), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_dn().extent(2),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_dn().extent(3), 6);
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_up().extent(0), lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_up().extent(0),
+                    lid_pars.max_atmoswfs());
   BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_up().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_up().extent(2), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_up().extent(2),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_l_fmatrix_up().extent(3), 6);
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_phasmoms_total_input().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_phasmoms_total_input().extent(1), lid_pars.maxmoments_input()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_phasmoms_total_input().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_phasmoms_total_input().extent(3), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_omega_total_input().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_l_omega_total_input().extent(1), lid_pars.maxlayers());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_phasmoms_total_input().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_phasmoms_total_input().extent(1),
+                    lid_pars.maxmoments_input() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_phasmoms_total_input().extent(2),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_phasmoms_total_input().extent(3),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_omega_total_input().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_l_omega_total_input().extent(1),
+                    lid_pars.maxlayers());
 
   // Test initialization
-  blitz::Array<double, 2> ts_l_deltau_vert_input_exp(tst_obj.ts_l_deltau_vert_input().shape());
+  blitz::Array<double, 2> ts_l_deltau_vert_input_exp(
+      tst_obj.ts_l_deltau_vert_input().shape());
   ts_l_deltau_vert_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_l_deltau_vert_input(), ts_l_deltau_vert_input_exp, 1e-10);
-  blitz::Array<double, 4> ts_l_fmatrix_dn_exp(tst_obj.ts_l_fmatrix_dn().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_l_deltau_vert_input(),
+                               ts_l_deltau_vert_input_exp, 1e-10);
+  blitz::Array<double, 4> ts_l_fmatrix_dn_exp(
+      tst_obj.ts_l_fmatrix_dn().shape());
   ts_l_fmatrix_dn_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_l_fmatrix_dn(), ts_l_fmatrix_dn_exp, 1e-10);
-  blitz::Array<double, 4> ts_l_fmatrix_up_exp(tst_obj.ts_l_fmatrix_up().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_l_fmatrix_dn(), ts_l_fmatrix_dn_exp,
+                               1e-10);
+  blitz::Array<double, 4> ts_l_fmatrix_up_exp(
+      tst_obj.ts_l_fmatrix_up().shape());
   ts_l_fmatrix_up_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_l_fmatrix_up(), ts_l_fmatrix_up_exp, 1e-10);
-  blitz::Array<double, 4> ts_l_greekmat_total_input_exp(tst_obj.ts_l_phasmoms_total_input().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_l_fmatrix_up(), ts_l_fmatrix_up_exp,
+                               1e-10);
+  blitz::Array<double, 4> ts_l_greekmat_total_input_exp(
+      tst_obj.ts_l_phasmoms_total_input().shape());
   ts_l_greekmat_total_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_l_phasmoms_total_input(), ts_l_greekmat_total_input_exp, 1e-10);
-  blitz::Array<double, 2> ts_l_omega_total_input_exp(tst_obj.ts_l_omega_total_input().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_l_phasmoms_total_input(),
+                               ts_l_greekmat_total_input_exp, 1e-10);
+  blitz::Array<double, 2> ts_l_omega_total_input_exp(
+      tst_obj.ts_l_omega_total_input().shape());
   ts_l_omega_total_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_l_omega_total_input(), ts_l_omega_total_input_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_l_omega_total_input(),
+                               ts_l_omega_total_input_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_lininputs)
@@ -628,10 +753,8 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_lininputs)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_modified_lincontrol)
@@ -646,7 +769,6 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_lincontrol)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.ts_do_atmos_lbbf(), false);
@@ -658,7 +780,6 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_lincontrol)
   BOOST_CHECK_EQUAL(tst_obj.ts_do_sleave_wfs(), false);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_surface_lbbf(), false);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_surface_linearization(), false);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_modified_lininputs)
@@ -673,10 +794,8 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_lininputs)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_lincol)
@@ -691,107 +810,176 @@ BOOST_AUTO_TEST_CASE(vlidort_lincol)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_colwf().extent(0), lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_colwf().extent(0),
+                    lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_colwf().extent(1), 2);
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_colwf().extent(2), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_colwf().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_colwf().extent(1), lid_pars.max_user_vzangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_colwf().extent(2), lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_colwf().extent(2),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_colwf().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_colwf().extent(1),
+                    lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_colwf().extent(2),
+                    lid_pars.max_atmoswfs());
   BOOST_CHECK_EQUAL(tst_obj.ts_columnwf().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf().extent(1), lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf().extent(1),
+                    lid_pars.max_user_levels());
   BOOST_CHECK_EQUAL(tst_obj.ts_columnwf().extent(2), lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_columnwf().extent(3), lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_columnwf().extent(4), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_colwf().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_colwf().extent(1), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_colwf().extent(2), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_colwf().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_colwf().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_colwf().extent(1), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_colwf().extent(2), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_colwf().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_colwf().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_colwf().extent(1), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_colwf().extent(2), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_colwf().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_colwf().extent(4), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lc_layer_mssts().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lc_layer_mssts().extent(1), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lc_layer_mssts().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lc_layer_mssts().extent(3), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lc_lostrans().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lc_lostrans().extent(1), lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_colwf().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_colwf().extent(1),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_colwf().extent(2),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_colwf().extent(3),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_colwf().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_colwf().extent(1),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_colwf().extent(2),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_colwf().extent(3),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_colwf().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_colwf().extent(1),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_colwf().extent(2),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_colwf().extent(3),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_colwf().extent(4),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lc_layer_mssts().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lc_layer_mssts().extent(1),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lc_layer_mssts().extent(2),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lc_layer_mssts().extent(3),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lc_lostrans().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lc_lostrans().extent(1),
+                    lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_lc_lostrans().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lc_surf_mssts().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lc_surf_mssts().extent(1), lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lc_surf_mssts().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lc_surf_mssts().extent(1),
+                    lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_lc_surf_mssts().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_colwf().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_colwf().extent(1), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_colwf().extent(2), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_colwf().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_colwf().extent(4), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_sbterm_colwf().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_colwf().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_colwf().extent(1), lid_pars.max_geometries());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_colwf().extent(2), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_colwf().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_colwf().extent(1), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_colwf().extent(2), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_colwf().extent(0), lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_colwf().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_colwf().extent(1),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_colwf().extent(2),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_colwf().extent(3),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_colwf().extent(4),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_sbterm_colwf().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_colwf().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_colwf().extent(1),
+                    lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_colwf().extent(2),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_colwf().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_colwf().extent(1),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_colwf().extent(2),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_colwf().extent(0),
+                    lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_colwf().extent(1), 2);
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_colwf().extent(2), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_colwf().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_colwf().extent(1), lid_pars.max_user_vzangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_colwf().extent(2), lid_pars.max_atmoswfs());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_colwf().extent(2),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_colwf().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_colwf().extent(1),
+                    lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_colwf().extent(2),
+                    lid_pars.max_atmoswfs());
 
   // Test initialization
-  blitz::Array<double, 3> ts_albmed_fluxes_colwf_exp(tst_obj.ts_albmed_fluxes_colwf().shape());
+  blitz::Array<double, 3> ts_albmed_fluxes_colwf_exp(
+      tst_obj.ts_albmed_fluxes_colwf().shape());
   ts_albmed_fluxes_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_fluxes_colwf(), ts_albmed_fluxes_colwf_exp, 1e-10);
-  blitz::Array<double, 3> ts_albmed_user_colwf_exp(tst_obj.ts_albmed_user_colwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_fluxes_colwf(),
+                               ts_albmed_fluxes_colwf_exp, 1e-10);
+  blitz::Array<double, 3> ts_albmed_user_colwf_exp(
+      tst_obj.ts_albmed_user_colwf().shape());
   ts_albmed_user_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_user_colwf(), ts_albmed_user_colwf_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_user_colwf(),
+                               ts_albmed_user_colwf_exp, 1e-10);
   blitz::Array<double, 5> ts_columnwf_exp(tst_obj.ts_columnwf().shape());
   ts_columnwf_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_columnwf(), ts_columnwf_exp, 1e-10);
-  blitz::Array<double, 4> ts_dnflux_direct_colwf_exp(tst_obj.ts_dnflux_direct_colwf().shape());
+  blitz::Array<double, 4> ts_dnflux_direct_colwf_exp(
+      tst_obj.ts_dnflux_direct_colwf().shape());
   ts_dnflux_direct_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnflux_direct_colwf(), ts_dnflux_direct_colwf_exp, 1e-10);
-  blitz::Array<double, 4> ts_dnmeanst_direct_colwf_exp(tst_obj.ts_dnmeanst_direct_colwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnflux_direct_colwf(),
+                               ts_dnflux_direct_colwf_exp, 1e-10);
+  blitz::Array<double, 4> ts_dnmeanst_direct_colwf_exp(
+      tst_obj.ts_dnmeanst_direct_colwf().shape());
   ts_dnmeanst_direct_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnmeanst_direct_colwf(), ts_dnmeanst_direct_colwf_exp, 1e-10);
-  blitz::Array<double, 5> ts_flux_diffuse_colwf_exp(tst_obj.ts_flux_diffuse_colwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnmeanst_direct_colwf(),
+                               ts_dnmeanst_direct_colwf_exp, 1e-10);
+  blitz::Array<double, 5> ts_flux_diffuse_colwf_exp(
+      tst_obj.ts_flux_diffuse_colwf().shape());
   ts_flux_diffuse_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_flux_diffuse_colwf(), ts_flux_diffuse_colwf_exp, 1e-10);
-  blitz::Array<double, 4> ts_lc_layer_mssts_exp(tst_obj.ts_lc_layer_mssts().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_flux_diffuse_colwf(),
+                               ts_flux_diffuse_colwf_exp, 1e-10);
+  blitz::Array<double, 4> ts_lc_layer_mssts_exp(
+      tst_obj.ts_lc_layer_mssts().shape());
   ts_lc_layer_mssts_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lc_layer_mssts(), ts_lc_layer_mssts_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lc_layer_mssts(),
+                               ts_lc_layer_mssts_exp, 1e-10);
   blitz::Array<double, 3> ts_lc_lostrans_exp(tst_obj.ts_lc_lostrans().shape());
   ts_lc_lostrans_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lc_lostrans(), ts_lc_lostrans_exp, 1e-10);
-  blitz::Array<double, 3> ts_lc_surf_mssts_exp(tst_obj.ts_lc_surf_mssts().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lc_lostrans(), ts_lc_lostrans_exp,
+                               1e-10);
+  blitz::Array<double, 3> ts_lc_surf_mssts_exp(
+      tst_obj.ts_lc_surf_mssts().shape());
   ts_lc_surf_mssts_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lc_surf_mssts(), ts_lc_surf_mssts_exp, 1e-10);
-  blitz::Array<double, 5> ts_meanst_diffuse_colwf_exp(tst_obj.ts_meanst_diffuse_colwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lc_surf_mssts(), ts_lc_surf_mssts_exp,
+                               1e-10);
+  blitz::Array<double, 5> ts_meanst_diffuse_colwf_exp(
+      tst_obj.ts_meanst_diffuse_colwf().shape());
   ts_meanst_diffuse_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_meanst_diffuse_colwf(), ts_meanst_diffuse_colwf_exp, 1e-10);
-  blitz::Array<double, 1> ts_planetary_sbterm_colwf_exp(tst_obj.ts_planetary_sbterm_colwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_meanst_diffuse_colwf(),
+                               ts_meanst_diffuse_colwf_exp, 1e-10);
+  blitz::Array<double, 1> ts_planetary_sbterm_colwf_exp(
+      tst_obj.ts_planetary_sbterm_colwf().shape());
   ts_planetary_sbterm_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_planetary_sbterm_colwf(), ts_planetary_sbterm_colwf_exp, 1e-10);
-  blitz::Array<double, 3> ts_planetary_transterm_colwf_exp(tst_obj.ts_planetary_transterm_colwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_planetary_sbterm_colwf(),
+                               ts_planetary_sbterm_colwf_exp, 1e-10);
+  blitz::Array<double, 3> ts_planetary_transterm_colwf_exp(
+      tst_obj.ts_planetary_transterm_colwf().shape());
   ts_planetary_transterm_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_planetary_transterm_colwf(), ts_planetary_transterm_colwf_exp, 1e-10);
-  blitz::Array<double, 3> ts_transbeam_colwf_exp(tst_obj.ts_transbeam_colwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_planetary_transterm_colwf(),
+                               ts_planetary_transterm_colwf_exp, 1e-10);
+  blitz::Array<double, 3> ts_transbeam_colwf_exp(
+      tst_obj.ts_transbeam_colwf().shape());
   ts_transbeam_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_transbeam_colwf(), ts_transbeam_colwf_exp, 1e-10);
-  blitz::Array<double, 3> ts_trnmed_fluxes_colwf_exp(tst_obj.ts_trnmed_fluxes_colwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_transbeam_colwf(),
+                               ts_transbeam_colwf_exp, 1e-10);
+  blitz::Array<double, 3> ts_trnmed_fluxes_colwf_exp(
+      tst_obj.ts_trnmed_fluxes_colwf().shape());
   ts_trnmed_fluxes_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_fluxes_colwf(), ts_trnmed_fluxes_colwf_exp, 1e-10);
-  blitz::Array<double, 3> ts_trnmed_user_colwf_exp(tst_obj.ts_trnmed_user_colwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_fluxes_colwf(),
+                               ts_trnmed_fluxes_colwf_exp, 1e-10);
+  blitz::Array<double, 3> ts_trnmed_user_colwf_exp(
+      tst_obj.ts_trnmed_user_colwf().shape());
   ts_trnmed_user_colwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_user_colwf(), ts_trnmed_user_colwf_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_user_colwf(),
+                               ts_trnmed_user_colwf_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linprof)
@@ -806,121 +994,204 @@ BOOST_AUTO_TEST_CASE(vlidort_linprof)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_profwf().extent(0), lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_profwf().extent(0),
+                    lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_profwf().extent(1), 2);
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_profwf().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_profwf().extent(3), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_profwf().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_profwf().extent(1), lid_pars.max_user_vzangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_profwf().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_profwf().extent(3), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_profwf().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_profwf().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_profwf().extent(2), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_profwf().extent(3), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_profwf().extent(4), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_profwf().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_profwf().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_profwf().extent(2), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_profwf().extent(3), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_profwf().extent(4), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(2), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(3), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(4), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(5), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lp_layer_mssts().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lp_layer_mssts().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lp_layer_mssts().extent(2), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lp_layer_mssts().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lp_layer_mssts().extent(4), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lp_lostrans().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lp_lostrans().extent(1), lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_profwf().extent(2),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes_profwf().extent(3),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_profwf().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_profwf().extent(1),
+                    lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_profwf().extent(2),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user_profwf().extent(3),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_profwf().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_profwf().extent(1),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_profwf().extent(2),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_profwf().extent(3),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct_profwf().extent(4),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_profwf().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_profwf().extent(1),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_profwf().extent(2),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_profwf().extent(3),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct_profwf().extent(4),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(1),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(2),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(3),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(4),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_profwf().extent(5),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lp_layer_mssts().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lp_layer_mssts().extent(1),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lp_layer_mssts().extent(2),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lp_layer_mssts().extent(3),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lp_layer_mssts().extent(4),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lp_lostrans().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lp_lostrans().extent(1),
+                    lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_lp_lostrans().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lp_surf_mssts().extent(0), lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lp_surf_mssts().extent(0),
+                    lid_pars.max_atmoswfs());
   BOOST_CHECK_EQUAL(tst_obj.ts_lp_surf_mssts().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lp_surf_mssts().extent(2), lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lp_surf_mssts().extent(2),
+                    lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_lp_surf_mssts().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(2), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(3), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(4), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(5), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_sbterm_profwf().extent(0), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_sbterm_profwf().extent(1), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_profwf().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_profwf().extent(1), lid_pars.max_geometries());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_profwf().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_profwf().extent(3), lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(1),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(2),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(3),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(4),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_profwf().extent(5),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_sbterm_profwf().extent(0),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_sbterm_profwf().extent(1),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_profwf().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_profwf().extent(1),
+                    lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_profwf().extent(2),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm_profwf().extent(3),
+                    lid_pars.max_atmoswfs());
   BOOST_CHECK_EQUAL(tst_obj.ts_profilewf().extent(0), lid_pars.max_atmoswfs());
   BOOST_CHECK_EQUAL(tst_obj.ts_profilewf().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf().extent(2), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf().extent(3), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf().extent(2),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf().extent(3),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_profilewf().extent(4), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf().extent(5), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_profwf().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_profwf().extent(1), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_profwf().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_profwf().extent(3), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_profwf().extent(0), lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf().extent(5),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_profwf().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_profwf().extent(1),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_profwf().extent(2),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_transbeam_profwf().extent(3),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_profwf().extent(0),
+                    lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_profwf().extent(1), 2);
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_profwf().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_profwf().extent(3), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_profwf().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_profwf().extent(1), lid_pars.max_user_vzangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_profwf().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_profwf().extent(3), lid_pars.max_atmoswfs());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_profwf().extent(2),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes_profwf().extent(3),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_profwf().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_profwf().extent(1),
+                    lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_profwf().extent(2),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user_profwf().extent(3),
+                    lid_pars.max_atmoswfs());
 
   // Test initialization
-  blitz::Array<double, 4> ts_albmed_fluxes_profwf_exp(tst_obj.ts_albmed_fluxes_profwf().shape());
+  blitz::Array<double, 4> ts_albmed_fluxes_profwf_exp(
+      tst_obj.ts_albmed_fluxes_profwf().shape());
   ts_albmed_fluxes_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_fluxes_profwf(), ts_albmed_fluxes_profwf_exp, 1e-10);
-  blitz::Array<double, 4> ts_albmed_user_profwf_exp(tst_obj.ts_albmed_user_profwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_fluxes_profwf(),
+                               ts_albmed_fluxes_profwf_exp, 1e-10);
+  blitz::Array<double, 4> ts_albmed_user_profwf_exp(
+      tst_obj.ts_albmed_user_profwf().shape());
   ts_albmed_user_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_user_profwf(), ts_albmed_user_profwf_exp, 1e-10);
-  blitz::Array<double, 5> ts_dnflux_direct_profwf_exp(tst_obj.ts_dnflux_direct_profwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_user_profwf(),
+                               ts_albmed_user_profwf_exp, 1e-10);
+  blitz::Array<double, 5> ts_dnflux_direct_profwf_exp(
+      tst_obj.ts_dnflux_direct_profwf().shape());
   ts_dnflux_direct_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnflux_direct_profwf(), ts_dnflux_direct_profwf_exp, 1e-10);
-  blitz::Array<double, 5> ts_dnmeanst_direct_profwf_exp(tst_obj.ts_dnmeanst_direct_profwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnflux_direct_profwf(),
+                               ts_dnflux_direct_profwf_exp, 1e-10);
+  blitz::Array<double, 5> ts_dnmeanst_direct_profwf_exp(
+      tst_obj.ts_dnmeanst_direct_profwf().shape());
   ts_dnmeanst_direct_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnmeanst_direct_profwf(), ts_dnmeanst_direct_profwf_exp, 1e-10);
-  blitz::Array<double, 6> ts_flux_diffuse_profwf_exp(tst_obj.ts_flux_diffuse_profwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnmeanst_direct_profwf(),
+                               ts_dnmeanst_direct_profwf_exp, 1e-10);
+  blitz::Array<double, 6> ts_flux_diffuse_profwf_exp(
+      tst_obj.ts_flux_diffuse_profwf().shape());
   ts_flux_diffuse_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_flux_diffuse_profwf(), ts_flux_diffuse_profwf_exp, 1e-10);
-  blitz::Array<double, 5> ts_lp_layer_mssts_exp(tst_obj.ts_lp_layer_mssts().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_flux_diffuse_profwf(),
+                               ts_flux_diffuse_profwf_exp, 1e-10);
+  blitz::Array<double, 5> ts_lp_layer_mssts_exp(
+      tst_obj.ts_lp_layer_mssts().shape());
   ts_lp_layer_mssts_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lp_layer_mssts(), ts_lp_layer_mssts_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lp_layer_mssts(),
+                               ts_lp_layer_mssts_exp, 1e-10);
   blitz::Array<double, 3> ts_lp_lostrans_exp(tst_obj.ts_lp_lostrans().shape());
   ts_lp_lostrans_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lp_lostrans(), ts_lp_lostrans_exp, 1e-10);
-  blitz::Array<double, 4> ts_lp_surf_mssts_exp(tst_obj.ts_lp_surf_mssts().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lp_lostrans(), ts_lp_lostrans_exp,
+                               1e-10);
+  blitz::Array<double, 4> ts_lp_surf_mssts_exp(
+      tst_obj.ts_lp_surf_mssts().shape());
   ts_lp_surf_mssts_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lp_surf_mssts(), ts_lp_surf_mssts_exp, 1e-10);
-  blitz::Array<double, 6> ts_meanst_diffuse_profwf_exp(tst_obj.ts_meanst_diffuse_profwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lp_surf_mssts(), ts_lp_surf_mssts_exp,
+                               1e-10);
+  blitz::Array<double, 6> ts_meanst_diffuse_profwf_exp(
+      tst_obj.ts_meanst_diffuse_profwf().shape());
   ts_meanst_diffuse_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_meanst_diffuse_profwf(), ts_meanst_diffuse_profwf_exp, 1e-10);
-  blitz::Array<double, 2> ts_planetary_sbterm_profwf_exp(tst_obj.ts_planetary_sbterm_profwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_meanst_diffuse_profwf(),
+                               ts_meanst_diffuse_profwf_exp, 1e-10);
+  blitz::Array<double, 2> ts_planetary_sbterm_profwf_exp(
+      tst_obj.ts_planetary_sbterm_profwf().shape());
   ts_planetary_sbterm_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_planetary_sbterm_profwf(), ts_planetary_sbterm_profwf_exp, 1e-10);
-  blitz::Array<double, 4> ts_planetary_transterm_profwf_exp(tst_obj.ts_planetary_transterm_profwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_planetary_sbterm_profwf(),
+                               ts_planetary_sbterm_profwf_exp, 1e-10);
+  blitz::Array<double, 4> ts_planetary_transterm_profwf_exp(
+      tst_obj.ts_planetary_transterm_profwf().shape());
   ts_planetary_transterm_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_planetary_transterm_profwf(), ts_planetary_transterm_profwf_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_planetary_transterm_profwf(),
+                               ts_planetary_transterm_profwf_exp, 1e-10);
   blitz::Array<double, 6> ts_profilewf_exp(tst_obj.ts_profilewf().shape());
   ts_profilewf_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_profilewf(), ts_profilewf_exp, 1e-10);
-  blitz::Array<double, 4> ts_transbeam_profwf_exp(tst_obj.ts_transbeam_profwf().shape());
+  blitz::Array<double, 4> ts_transbeam_profwf_exp(
+      tst_obj.ts_transbeam_profwf().shape());
   ts_transbeam_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_transbeam_profwf(), ts_transbeam_profwf_exp, 1e-10);
-  blitz::Array<double, 4> ts_trnmed_fluxes_profwf_exp(tst_obj.ts_trnmed_fluxes_profwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_transbeam_profwf(),
+                               ts_transbeam_profwf_exp, 1e-10);
+  blitz::Array<double, 4> ts_trnmed_fluxes_profwf_exp(
+      tst_obj.ts_trnmed_fluxes_profwf().shape());
   ts_trnmed_fluxes_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_fluxes_profwf(), ts_trnmed_fluxes_profwf_exp, 1e-10);
-  blitz::Array<double, 4> ts_trnmed_user_profwf_exp(tst_obj.ts_trnmed_user_profwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_fluxes_profwf(),
+                               ts_trnmed_fluxes_profwf_exp, 1e-10);
+  blitz::Array<double, 4> ts_trnmed_user_profwf_exp(
+      tst_obj.ts_trnmed_user_profwf().shape());
   ts_trnmed_user_profwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_user_profwf(), ts_trnmed_user_profwf_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_user_profwf(),
+                               ts_trnmed_user_profwf_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linatmos)
@@ -935,26 +1206,36 @@ BOOST_AUTO_TEST_CASE(vlidort_linatmos)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_fluxes().extent(0), lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_fluxes().extent(0),
+                    lid_pars.max_user_levels());
   BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_fluxes().extent(1), 2);
-  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_fluxes().extent(2), lid_pars.maxlayers()+1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_fluxes().extent(2),
+                    lid_pars.maxlayers() + 1);
   BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_fluxes().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_fluxes().extent(4), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_jacobians().extent(0), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_jacobians().extent(1), lid_pars.max_user_vzangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_jacobians().extent(2), lid_pars.maxlayers()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_jacobians().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_jacobians().extent(4), lid_pars.max_directions());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_fluxes().extent(4),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_jacobians().extent(0),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_jacobians().extent(1),
+                    lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_jacobians().extent(2),
+                    lid_pars.maxlayers() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_jacobians().extent(3),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_abbwfs_jacobians().extent(4),
+                    lid_pars.max_directions());
 
   // Test initialization
-  blitz::Array<double, 5> ts_abbwfs_fluxes_exp(tst_obj.ts_abbwfs_fluxes().shape());
+  blitz::Array<double, 5> ts_abbwfs_fluxes_exp(
+      tst_obj.ts_abbwfs_fluxes().shape());
   ts_abbwfs_fluxes_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_abbwfs_fluxes(), ts_abbwfs_fluxes_exp, 1e-10);
-  blitz::Array<double, 5> ts_abbwfs_jacobians_exp(tst_obj.ts_abbwfs_jacobians().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_abbwfs_fluxes(), ts_abbwfs_fluxes_exp,
+                               1e-10);
+  blitz::Array<double, 5> ts_abbwfs_jacobians_exp(
+      tst_obj.ts_abbwfs_jacobians().shape());
   ts_abbwfs_jacobians_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_abbwfs_jacobians(), ts_abbwfs_jacobians_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_abbwfs_jacobians(),
+                               ts_abbwfs_jacobians_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linsurf)
@@ -969,61 +1250,97 @@ BOOST_AUTO_TEST_CASE(vlidort_linsurf)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_surfwf().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_surfwf().extent(1), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_surfwf().extent(2), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_surfwf().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_surfwf().extent(4), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_layer_mssts().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_layer_mssts().extent(1), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_layer_mssts().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_layer_mssts().extent(3), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_surf_mssts().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_surf_mssts().extent(1), lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_surfwf().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_surfwf().extent(1),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_surfwf().extent(2),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_surfwf().extent(3),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse_surfwf().extent(4),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_layer_mssts().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_layer_mssts().extent(1),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_layer_mssts().extent(2),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_layer_mssts().extent(3),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_surf_mssts().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_surf_mssts().extent(1),
+                    lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_ls_surf_mssts().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_surfwf().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_surfwf().extent(1), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_surfwf().extent(2), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_surfwf().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_surfwf().extent(4), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_fluxes().extent(0), lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_surfwf().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_surfwf().extent(1),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_surfwf().extent(2),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_surfwf().extent(3),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse_surfwf().extent(4),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_fluxes().extent(0),
+                    lid_pars.max_user_levels());
   BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_fluxes().extent(1), 2);
   BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_fluxes().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_fluxes().extent(3), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_jacobians().extent(0), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_jacobians().extent(1), lid_pars.max_user_vzangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_jacobians().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_jacobians().extent(3), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf().extent(1), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf().extent(2), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_fluxes().extent(3),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_jacobians().extent(0),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_jacobians().extent(1),
+                    lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_jacobians().extent(2),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_sbbwfs_jacobians().extent(3),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf().extent(1),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf().extent(2),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf().extent(4), lid_pars.max_directions());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf().extent(4),
+                    lid_pars.max_directions());
 
   // Test initialization
-  blitz::Array<double, 5> ts_flux_diffuse_surfwf_exp(tst_obj.ts_flux_diffuse_surfwf().shape());
+  blitz::Array<double, 5> ts_flux_diffuse_surfwf_exp(
+      tst_obj.ts_flux_diffuse_surfwf().shape());
   ts_flux_diffuse_surfwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_flux_diffuse_surfwf(), ts_flux_diffuse_surfwf_exp, 1e-10);
-  blitz::Array<double, 4> ts_ls_layer_mssts_exp(tst_obj.ts_ls_layer_mssts().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_flux_diffuse_surfwf(),
+                               ts_flux_diffuse_surfwf_exp, 1e-10);
+  blitz::Array<double, 4> ts_ls_layer_mssts_exp(
+      tst_obj.ts_ls_layer_mssts().shape());
   ts_ls_layer_mssts_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_layer_mssts(), ts_ls_layer_mssts_exp, 1e-10);
-  blitz::Array<double, 3> ts_ls_surf_mssts_exp(tst_obj.ts_ls_surf_mssts().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_layer_mssts(),
+                               ts_ls_layer_mssts_exp, 1e-10);
+  blitz::Array<double, 3> ts_ls_surf_mssts_exp(
+      tst_obj.ts_ls_surf_mssts().shape());
   ts_ls_surf_mssts_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_surf_mssts(), ts_ls_surf_mssts_exp, 1e-10);
-  blitz::Array<double, 5> ts_meanst_diffuse_surfwf_exp(tst_obj.ts_meanst_diffuse_surfwf().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_surf_mssts(), ts_ls_surf_mssts_exp,
+                               1e-10);
+  blitz::Array<double, 5> ts_meanst_diffuse_surfwf_exp(
+      tst_obj.ts_meanst_diffuse_surfwf().shape());
   ts_meanst_diffuse_surfwf_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_meanst_diffuse_surfwf(), ts_meanst_diffuse_surfwf_exp, 1e-10);
-  blitz::Array<double, 4> ts_sbbwfs_fluxes_exp(tst_obj.ts_sbbwfs_fluxes().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_meanst_diffuse_surfwf(),
+                               ts_meanst_diffuse_surfwf_exp, 1e-10);
+  blitz::Array<double, 4> ts_sbbwfs_fluxes_exp(
+      tst_obj.ts_sbbwfs_fluxes().shape());
   ts_sbbwfs_fluxes_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_sbbwfs_fluxes(), ts_sbbwfs_fluxes_exp, 1e-10);
-  blitz::Array<double, 4> ts_sbbwfs_jacobians_exp(tst_obj.ts_sbbwfs_jacobians().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_sbbwfs_fluxes(), ts_sbbwfs_fluxes_exp,
+                               1e-10);
+  blitz::Array<double, 4> ts_sbbwfs_jacobians_exp(
+      tst_obj.ts_sbbwfs_jacobians().shape());
   ts_sbbwfs_jacobians_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_sbbwfs_jacobians(), ts_sbbwfs_jacobians_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_sbbwfs_jacobians(),
+                               ts_sbbwfs_jacobians_exp, 1e-10);
   blitz::Array<double, 5> ts_surfacewf_exp(tst_obj.ts_surfacewf().shape());
   ts_surfacewf_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_surfacewf(), ts_surfacewf_exp, 1e-10);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linoutputs)
@@ -1038,10 +1355,8 @@ BOOST_AUTO_TEST_CASE(vlidort_linoutputs)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linsup_brdf)
@@ -1056,38 +1371,62 @@ BOOST_AUTO_TEST_CASE(vlidort_linsup_brdf)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f().extent(1), lid_pars.maxmoments()+1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f().extent(1),
+                    lid_pars.maxmoments() + 1);
   BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f().extent(2), lid_pars.maxstokes_sq());
   BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f().extent(3), lid_pars.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f().extent(4), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f_0().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f_0().extent(1), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f_0().extent(2), lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f_0().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f_0().extent(1),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f_0().extent(2),
+                    lid_pars.maxstokes_sq());
   BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f_0().extent(3), lid_pars.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.ts_ls_brdf_f_0().extent(4), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_emissivity().extent(0), lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_emissivity().extent(0),
+                    lid_pars.max_surfacewfs());
   BOOST_CHECK_EQUAL(tst_obj.ts_ls_emissivity().extent(1), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_emissivity().extent(2), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_exactdb_brdfunc().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_exactdb_brdfunc().extent(1), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_exactdb_brdfunc().extent(2), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_exactdb_brdfunc().extent(3), lid_pars.max_user_relazms());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_exactdb_brdfunc().extent(4), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f().extent(1), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f().extent(2), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f().extent(3), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f().extent(4), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f_0().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f_0().extent(1), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f_0().extent(2), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f_0().extent(3), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f_0().extent(4), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_emissivity().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_emissivity().extent(1), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_emissivity().extent(2), lid_pars.max_user_streams());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_emissivity().extent(2),
+                    lid_pars.maxstreams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_exactdb_brdfunc().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_exactdb_brdfunc().extent(1),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_exactdb_brdfunc().extent(2),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_exactdb_brdfunc().extent(3),
+                    lid_pars.max_user_relazms());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_exactdb_brdfunc().extent(4),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f().extent(1),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f().extent(2),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f().extent(3),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f().extent(4),
+                    lid_pars.maxstreams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f_0().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f_0().extent(1),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f_0().extent(2),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f_0().extent(3),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_brdf_f_0().extent(4),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_emissivity().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_emissivity().extent(1),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_ls_user_emissivity().extent(2),
+                    lid_pars.max_user_streams());
 
   // Test initialization
   blitz::Array<double, 5> ts_ls_brdf_f_exp(tst_obj.ts_ls_brdf_f().shape());
@@ -1095,23 +1434,33 @@ BOOST_AUTO_TEST_CASE(vlidort_linsup_brdf)
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_brdf_f(), ts_ls_brdf_f_exp, 1e-10);
   blitz::Array<double, 5> ts_ls_brdf_f_0_exp(tst_obj.ts_ls_brdf_f_0().shape());
   ts_ls_brdf_f_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_brdf_f_0(), ts_ls_brdf_f_0_exp, 1e-10);
-  blitz::Array<double, 3> ts_ls_emissivity_exp(tst_obj.ts_ls_emissivity().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_brdf_f_0(), ts_ls_brdf_f_0_exp,
+                               1e-10);
+  blitz::Array<double, 3> ts_ls_emissivity_exp(
+      tst_obj.ts_ls_emissivity().shape());
   ts_ls_emissivity_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_emissivity(), ts_ls_emissivity_exp, 1e-10);
-  blitz::Array<double, 5> ts_ls_exactdb_brdfunc_exp(tst_obj.ts_ls_exactdb_brdfunc().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_emissivity(), ts_ls_emissivity_exp,
+                               1e-10);
+  blitz::Array<double, 5> ts_ls_exactdb_brdfunc_exp(
+      tst_obj.ts_ls_exactdb_brdfunc().shape());
   ts_ls_exactdb_brdfunc_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_exactdb_brdfunc(), ts_ls_exactdb_brdfunc_exp, 1e-10);
-  blitz::Array<double, 5> ts_ls_user_brdf_f_exp(tst_obj.ts_ls_user_brdf_f().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_exactdb_brdfunc(),
+                               ts_ls_exactdb_brdfunc_exp, 1e-10);
+  blitz::Array<double, 5> ts_ls_user_brdf_f_exp(
+      tst_obj.ts_ls_user_brdf_f().shape());
   ts_ls_user_brdf_f_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_user_brdf_f(), ts_ls_user_brdf_f_exp, 1e-10);
-  blitz::Array<double, 5> ts_ls_user_brdf_f_0_exp(tst_obj.ts_ls_user_brdf_f_0().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_user_brdf_f(),
+                               ts_ls_user_brdf_f_exp, 1e-10);
+  blitz::Array<double, 5> ts_ls_user_brdf_f_0_exp(
+      tst_obj.ts_ls_user_brdf_f_0().shape());
   ts_ls_user_brdf_f_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_user_brdf_f_0(), ts_ls_user_brdf_f_0_exp, 1e-10);
-  blitz::Array<double, 3> ts_ls_user_emissivity_exp(tst_obj.ts_ls_user_emissivity().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_user_brdf_f_0(),
+                               ts_ls_user_brdf_f_0_exp, 1e-10);
+  blitz::Array<double, 3> ts_ls_user_emissivity_exp(
+      tst_obj.ts_ls_user_emissivity().shape());
   ts_ls_user_emissivity_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_user_emissivity(), ts_ls_user_emissivity_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_ls_user_emissivity(),
+                               ts_ls_user_emissivity_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linsup_sleave)
@@ -1126,40 +1475,64 @@ BOOST_AUTO_TEST_CASE(vlidort_linsup_sleave)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_f_0().extent(0), lid_pars.max_sleavewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_f_0().extent(1), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_f_0().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_f_0().extent(3), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_f_0().extent(4), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_isotropic().extent(0), lid_pars.max_sleavewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_isotropic().extent(1), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_isotropic().extent(2), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_userangles().extent(0), lid_pars.max_sleavewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_userangles().extent(1), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_userangles().extent(2), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_userangles().extent(3), lid_pars.max_user_relazms());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_userangles().extent(4), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_user_slterm_f_0().extent(0), lid_pars.max_sleavewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_user_slterm_f_0().extent(1), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_user_slterm_f_0().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_user_slterm_f_0().extent(3), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_user_slterm_f_0().extent(4), lid_pars.maxbeams());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_f_0().extent(0),
+                    lid_pars.max_sleavewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_f_0().extent(1),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_f_0().extent(2),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_f_0().extent(3),
+                    lid_pars.maxstreams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_f_0().extent(4),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_isotropic().extent(0),
+                    lid_pars.max_sleavewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_isotropic().extent(1),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_isotropic().extent(2),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_userangles().extent(0),
+                    lid_pars.max_sleavewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_userangles().extent(1),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_userangles().extent(2),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_userangles().extent(3),
+                    lid_pars.max_user_relazms());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_slterm_userangles().extent(4),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_user_slterm_f_0().extent(0),
+                    lid_pars.max_sleavewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_user_slterm_f_0().extent(1),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_user_slterm_f_0().extent(2),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_user_slterm_f_0().extent(3),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_lssl_user_slterm_f_0().extent(4),
+                    lid_pars.maxbeams());
 
   // Test initialization
-  blitz::Array<double, 5> ts_lssl_slterm_f_0_exp(tst_obj.ts_lssl_slterm_f_0().shape());
+  blitz::Array<double, 5> ts_lssl_slterm_f_0_exp(
+      tst_obj.ts_lssl_slterm_f_0().shape());
   ts_lssl_slterm_f_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lssl_slterm_f_0(), ts_lssl_slterm_f_0_exp, 1e-10);
-  blitz::Array<double, 3> ts_lssl_slterm_isotropic_exp(tst_obj.ts_lssl_slterm_isotropic().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lssl_slterm_f_0(),
+                               ts_lssl_slterm_f_0_exp, 1e-10);
+  blitz::Array<double, 3> ts_lssl_slterm_isotropic_exp(
+      tst_obj.ts_lssl_slterm_isotropic().shape());
   ts_lssl_slterm_isotropic_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lssl_slterm_isotropic(), ts_lssl_slterm_isotropic_exp, 1e-10);
-  blitz::Array<double, 5> ts_lssl_slterm_userangles_exp(tst_obj.ts_lssl_slterm_userangles().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lssl_slterm_isotropic(),
+                               ts_lssl_slterm_isotropic_exp, 1e-10);
+  blitz::Array<double, 5> ts_lssl_slterm_userangles_exp(
+      tst_obj.ts_lssl_slterm_userangles().shape());
   ts_lssl_slterm_userangles_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lssl_slterm_userangles(), ts_lssl_slterm_userangles_exp, 1e-10);
-  blitz::Array<double, 5> ts_lssl_user_slterm_f_0_exp(tst_obj.ts_lssl_user_slterm_f_0().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lssl_slterm_userangles(),
+                               ts_lssl_slterm_userangles_exp, 1e-10);
+  blitz::Array<double, 5> ts_lssl_user_slterm_f_0_exp(
+      tst_obj.ts_lssl_user_slterm_f_0().shape());
   ts_lssl_user_slterm_f_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lssl_user_slterm_f_0(), ts_lssl_user_slterm_f_0_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lssl_user_slterm_f_0(),
+                               ts_lssl_user_slterm_f_0_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linsup_ss_col)
@@ -1174,25 +1547,32 @@ BOOST_AUTO_TEST_CASE(vlidort_linsup_ss_col)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_db().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_db().extent(1), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_db().extent(2), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_db().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_db().extent(1),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_db().extent(2),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_db().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_ss().extent(0), lid_pars.max_atmoswfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_ss().extent(1), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_ss().extent(2), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_ss().extent(0),
+                    lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_ss().extent(1),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_ss().extent(2),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_ss().extent(3), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_ss().extent(4), lid_pars.max_directions());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_columnwf_ss().extent(4),
+                    lid_pars.max_directions());
 
   // Test initialization
   blitz::Array<double, 4> ts_columnwf_db_exp(tst_obj.ts_columnwf_db().shape());
   ts_columnwf_db_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_columnwf_db(), ts_columnwf_db_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_columnwf_db(), ts_columnwf_db_exp,
+                               1e-10);
   blitz::Array<double, 5> ts_columnwf_ss_exp(tst_obj.ts_columnwf_ss().shape());
   ts_columnwf_ss_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_columnwf_ss(), ts_columnwf_ss_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_columnwf_ss(), ts_columnwf_ss_exp,
+                               1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linsup_ss_prof)
@@ -1207,27 +1587,36 @@ BOOST_AUTO_TEST_CASE(vlidort_linsup_ss_prof)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_db().extent(0), lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_db().extent(0),
+                    lid_pars.max_atmoswfs());
   BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_db().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_db().extent(2), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_db().extent(3), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_db().extent(2),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_db().extent(3),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_db().extent(4), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_ss().extent(0), lid_pars.max_atmoswfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_ss().extent(0),
+                    lid_pars.max_atmoswfs());
   BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_ss().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_ss().extent(2), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_ss().extent(3), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_ss().extent(2),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_ss().extent(3),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_ss().extent(4), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_ss().extent(5), lid_pars.max_directions());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_profilewf_ss().extent(5),
+                    lid_pars.max_directions());
 
   // Test initialization
-  blitz::Array<double, 5> ts_profilewf_db_exp(tst_obj.ts_profilewf_db().shape());
+  blitz::Array<double, 5> ts_profilewf_db_exp(
+      tst_obj.ts_profilewf_db().shape());
   ts_profilewf_db_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_profilewf_db(), ts_profilewf_db_exp, 1e-10);
-  blitz::Array<double, 6> ts_profilewf_ss_exp(tst_obj.ts_profilewf_ss().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_profilewf_db(), ts_profilewf_db_exp,
+                               1e-10);
+  blitz::Array<double, 6> ts_profilewf_ss_exp(
+      tst_obj.ts_profilewf_ss().shape());
   ts_profilewf_ss_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_profilewf_ss(), ts_profilewf_ss_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_profilewf_ss(), ts_profilewf_ss_exp,
+                               1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linsup_ss_surf)
@@ -1242,17 +1631,20 @@ BOOST_AUTO_TEST_CASE(vlidort_linsup_ss_surf)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf_db().extent(0), lid_pars.max_surfacewfs());
-  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf_db().extent(1), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf_db().extent(2), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf_db().extent(0),
+                    lid_pars.max_surfacewfs());
+  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf_db().extent(1),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf_db().extent(2),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_surfacewf_db().extent(3), lid_pars.maxstokes());
-  
 
   // Test initialization
-  blitz::Array<double, 4> ts_surfacewf_db_exp(tst_obj.ts_surfacewf_db().shape());
+  blitz::Array<double, 4> ts_surfacewf_db_exp(
+      tst_obj.ts_surfacewf_db().shape());
   ts_surfacewf_db_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_surfacewf_db(), ts_surfacewf_db_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_surfacewf_db(), ts_surfacewf_db_exp,
+                               1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linsup_ss)
@@ -1267,10 +1659,8 @@ BOOST_AUTO_TEST_CASE(vlidort_linsup_ss)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_linsup_inout)
@@ -1285,10 +1675,8 @@ BOOST_AUTO_TEST_CASE(vlidort_linsup_inout)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_main_outputs)
@@ -1306,115 +1694,160 @@ BOOST_AUTO_TEST_CASE(vlidort_main_outputs)
   BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes().extent(0), lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_albmed_fluxes().extent(1), 2);
   BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user().extent(1), lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_albmed_user().extent(1),
+                    lid_pars.max_user_vzangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_contribs().extent(0), lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_contribs().extent(1), lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_contribs().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct().extent(0), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct().extent(1), lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct().extent(0),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct().extent(1),
+                    lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_dnflux_direct().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct().extent(0), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct().extent(1), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse().extent(0), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse().extent(1), lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct().extent(0),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct().extent(1),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_dnmeanst_direct().extent(2),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse().extent(0),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse().extent(1),
+                    lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse().extent(3), lid_pars.max_directions());
-  BOOST_CHECK_EQUAL(tst_obj.ts_fourier_saved().extent(0), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_layer_mssts().extent(0), lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_flux_diffuse().extent(3),
+                    lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_fourier_saved().extent(0),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_layer_mssts().extent(0),
+                    lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_layer_mssts().extent(1), lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_layer_mssts().extent(2), lid_pars.maxlayers());
   BOOST_CHECK_EQUAL(tst_obj.ts_lostrans().extent(0), lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_lostrans().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse().extent(0), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse().extent(1), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse().extent(3), lid_pars.max_directions());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse().extent(0),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse().extent(1),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse().extent(2),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_meanst_diffuse().extent(3),
+                    lid_pars.max_directions());
   BOOST_CHECK_EQUAL(tst_obj.ts_pathgeoms().extent(0), 2);
-  BOOST_CHECK_EQUAL(tst_obj.ts_pathgeoms().extent(1), lid_pars.maxlayers()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm().extent(1), lid_pars.max_geometries());
-  BOOST_CHECK_EQUAL(tst_obj.ts_solarbeam_boatrans().extent(0), lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_pathgeoms().extent(1), lid_pars.maxlayers() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_planetary_transterm().extent(1),
+                    lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_solarbeam_boatrans().extent(0),
+                    lid_pars.maxbeams());
   BOOST_CHECK_EQUAL(tst_obj.ts_stokes().extent(0), lid_pars.max_user_levels());
   BOOST_CHECK_EQUAL(tst_obj.ts_stokes().extent(1), lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_stokes().extent(2), lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_stokes().extent(3), lid_pars.max_directions());
   BOOST_CHECK_EQUAL(tst_obj.ts_surf_mssts().extent(0), lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_surf_mssts().extent(1), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_sza_offsets().extent(0), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_szd_offsets().extent(0), lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_sza_offsets().extent(0),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_szd_offsets().extent(0),
+                    lid_pars.max_szangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes().extent(0), lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_fluxes().extent(1), 2);
   BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user().extent(1), lid_pars.max_user_vzangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_vza_offsets().extent(0), lid_pars.max_szangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_vza_offsets().extent(1), lid_pars.max_user_vzangles());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_trnmed_user().extent(1),
+                    lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_vza_offsets().extent(0),
+                    lid_pars.max_szangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_vza_offsets().extent(1),
+                    lid_pars.max_user_vzangles());
 
   // Test initialization
-  blitz::Array<double, 2> ts_albmed_fluxes_exp(tst_obj.ts_albmed_fluxes().shape());
+  blitz::Array<double, 2> ts_albmed_fluxes_exp(
+      tst_obj.ts_albmed_fluxes().shape());
   ts_albmed_fluxes_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_fluxes(), ts_albmed_fluxes_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_fluxes(), ts_albmed_fluxes_exp,
+                               1e-10);
   blitz::Array<double, 2> ts_albmed_user_exp(tst_obj.ts_albmed_user().shape());
   ts_albmed_user_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_user(), ts_albmed_user_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_albmed_user(), ts_albmed_user_exp,
+                               1e-10);
   blitz::Array<double, 3> ts_contribs_exp(tst_obj.ts_contribs().shape());
   ts_contribs_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_contribs(), ts_contribs_exp, 1e-10);
-  blitz::Array<double, 3> ts_dnflux_direct_exp(tst_obj.ts_dnflux_direct().shape());
+  blitz::Array<double, 3> ts_dnflux_direct_exp(
+      tst_obj.ts_dnflux_direct().shape());
   ts_dnflux_direct_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnflux_direct(), ts_dnflux_direct_exp, 1e-10);
-  blitz::Array<double, 3> ts_dnmeanst_direct_exp(tst_obj.ts_dnmeanst_direct().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnflux_direct(), ts_dnflux_direct_exp,
+                               1e-10);
+  blitz::Array<double, 3> ts_dnmeanst_direct_exp(
+      tst_obj.ts_dnmeanst_direct().shape());
   ts_dnmeanst_direct_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnmeanst_direct(), ts_dnmeanst_direct_exp, 1e-10);
-  blitz::Array<double, 4> ts_flux_diffuse_exp(tst_obj.ts_flux_diffuse().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_dnmeanst_direct(),
+                               ts_dnmeanst_direct_exp, 1e-10);
+  blitz::Array<double, 4> ts_flux_diffuse_exp(
+      tst_obj.ts_flux_diffuse().shape());
   ts_flux_diffuse_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_flux_diffuse(), ts_flux_diffuse_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_flux_diffuse(), ts_flux_diffuse_exp,
+                               1e-10);
   blitz::Array<int, 1> ts_fourier_saved_exp(tst_obj.ts_fourier_saved().shape());
   ts_fourier_saved_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_fourier_saved(), ts_fourier_saved_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_fourier_saved(), ts_fourier_saved_exp,
+                               1e-10);
   blitz::Array<double, 3> ts_layer_mssts_exp(tst_obj.ts_layer_mssts().shape());
   ts_layer_mssts_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_layer_mssts(), ts_layer_mssts_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_layer_mssts(), ts_layer_mssts_exp,
+                               1e-10);
   blitz::Array<double, 2> ts_lostrans_exp(tst_obj.ts_lostrans().shape());
   ts_lostrans_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_lostrans(), ts_lostrans_exp, 1e-10);
-  blitz::Array<double, 4> ts_meanst_diffuse_exp(tst_obj.ts_meanst_diffuse().shape());
+  blitz::Array<double, 4> ts_meanst_diffuse_exp(
+      tst_obj.ts_meanst_diffuse().shape());
   ts_meanst_diffuse_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_meanst_diffuse(), ts_meanst_diffuse_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_meanst_diffuse(),
+                               ts_meanst_diffuse_exp, 1e-10);
   BOOST_CHECK_EQUAL(tst_obj.ts_n_geometries(), 0);
   blitz::Array<double, 2> ts_pathgeoms_exp(tst_obj.ts_pathgeoms().shape());
   ts_pathgeoms_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_pathgeoms(), ts_pathgeoms_exp, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.ts_planetary_sbterm(), 0, 1e-10);
-  blitz::Array<double, 2> ts_planetary_transterm_exp(tst_obj.ts_planetary_transterm().shape());
+  blitz::Array<double, 2> ts_planetary_transterm_exp(
+      tst_obj.ts_planetary_transterm().shape());
   ts_planetary_transterm_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_planetary_transterm(), ts_planetary_transterm_exp, 1e-10);
-  blitz::Array<double, 1> ts_solarbeam_boatrans_exp(tst_obj.ts_solarbeam_boatrans().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_planetary_transterm(),
+                               ts_planetary_transterm_exp, 1e-10);
+  blitz::Array<double, 1> ts_solarbeam_boatrans_exp(
+      tst_obj.ts_solarbeam_boatrans().shape());
   ts_solarbeam_boatrans_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_solarbeam_boatrans(), ts_solarbeam_boatrans_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_solarbeam_boatrans(),
+                               ts_solarbeam_boatrans_exp, 1e-10);
   blitz::Array<double, 4> ts_stokes_exp(tst_obj.ts_stokes().shape());
   ts_stokes_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_stokes(), ts_stokes_exp, 1e-10);
   blitz::Array<double, 2> ts_surf_mssts_exp(tst_obj.ts_surf_mssts().shape());
   ts_surf_mssts_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_surf_mssts(), ts_surf_mssts_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_surf_mssts(), ts_surf_mssts_exp,
+                               1e-10);
   blitz::Array<int, 1> ts_sza_offsets_exp(tst_obj.ts_sza_offsets().shape());
   ts_sza_offsets_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_sza_offsets(), ts_sza_offsets_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_sza_offsets(), ts_sza_offsets_exp,
+                               1e-10);
   blitz::Array<int, 1> ts_szd_offsets_exp(tst_obj.ts_szd_offsets().shape());
   ts_szd_offsets_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_szd_offsets(), ts_szd_offsets_exp, 1e-10);
-  blitz::Array<double, 2> ts_trnmed_fluxes_exp(tst_obj.ts_trnmed_fluxes().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_szd_offsets(), ts_szd_offsets_exp,
+                               1e-10);
+  blitz::Array<double, 2> ts_trnmed_fluxes_exp(
+      tst_obj.ts_trnmed_fluxes().shape());
   ts_trnmed_fluxes_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_fluxes(), ts_trnmed_fluxes_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_fluxes(), ts_trnmed_fluxes_exp,
+                               1e-10);
   blitz::Array<double, 2> ts_trnmed_user_exp(tst_obj.ts_trnmed_user().shape());
   ts_trnmed_user_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_user(), ts_trnmed_user_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_trnmed_user(), ts_trnmed_user_exp,
+                               1e-10);
   blitz::Array<int, 2> ts_vza_offsets_exp(tst_obj.ts_vza_offsets().shape());
   ts_vza_offsets_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_vza_offsets(), ts_vza_offsets_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_vza_offsets(), ts_vza_offsets_exp,
+                               1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_wladjusted_outputs)
@@ -1429,36 +1862,56 @@ BOOST_AUTO_TEST_CASE(vlidort_wladjusted_outputs)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_direct().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_direct().extent(1), lid_pars.max_user_vzangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_direct().extent(2), lid_pars.max_user_relazms());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_direct().extent(3), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_ords_0().extent(0), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_ords_0().extent(1), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_ords_0().extent(2), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_ords_0().extent(3), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_user_0().extent(0), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_user_0().extent(1), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_user_0().extent(2), lid_pars.max_user_vzangles());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_user_0().extent(3), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_isotropic().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_isotropic().extent(1), lid_pars.maxbeams());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_direct().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_direct().extent(1),
+                    lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_direct().extent(2),
+                    lid_pars.max_user_relazms());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_direct().extent(3),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_ords_0().extent(0),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_ords_0().extent(1),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_ords_0().extent(2),
+                    lid_pars.maxstreams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_ords_0().extent(3),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_user_0().extent(0),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_user_0().extent(1),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_user_0().extent(2),
+                    lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_f_user_0().extent(3),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_isotropic().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_wladjusted_isotropic().extent(1),
+                    lid_pars.maxbeams());
 
   // Test initialization
-  blitz::Array<double, 4> ts_wladjusted_direct_exp(tst_obj.ts_wladjusted_direct().shape());
+  blitz::Array<double, 4> ts_wladjusted_direct_exp(
+      tst_obj.ts_wladjusted_direct().shape());
   ts_wladjusted_direct_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_wladjusted_direct(), ts_wladjusted_direct_exp, 1e-10);
-  blitz::Array<double, 4> ts_wladjusted_f_ords_0_exp(tst_obj.ts_wladjusted_f_ords_0().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_wladjusted_direct(),
+                               ts_wladjusted_direct_exp, 1e-10);
+  blitz::Array<double, 4> ts_wladjusted_f_ords_0_exp(
+      tst_obj.ts_wladjusted_f_ords_0().shape());
   ts_wladjusted_f_ords_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_wladjusted_f_ords_0(), ts_wladjusted_f_ords_0_exp, 1e-10);
-  blitz::Array<double, 4> ts_wladjusted_f_user_0_exp(tst_obj.ts_wladjusted_f_user_0().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_wladjusted_f_ords_0(),
+                               ts_wladjusted_f_ords_0_exp, 1e-10);
+  blitz::Array<double, 4> ts_wladjusted_f_user_0_exp(
+      tst_obj.ts_wladjusted_f_user_0().shape());
   ts_wladjusted_f_user_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_wladjusted_f_user_0(), ts_wladjusted_f_user_0_exp, 1e-10);
-  blitz::Array<double, 2> ts_wladjusted_isotropic_exp(tst_obj.ts_wladjusted_isotropic().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_wladjusted_f_user_0(),
+                               ts_wladjusted_f_user_0_exp, 1e-10);
+  blitz::Array<double, 2> ts_wladjusted_isotropic_exp(
+      tst_obj.ts_wladjusted_isotropic().shape());
   ts_wladjusted_isotropic_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_wladjusted_isotropic(), ts_wladjusted_isotropic_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_wladjusted_isotropic(),
+                               ts_wladjusted_isotropic_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_exception_handling)
@@ -1473,13 +1926,11 @@ BOOST_AUTO_TEST_CASE(vlidort_exception_handling)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.ts_ncheckmessages(), 0);
   BOOST_CHECK_EQUAL(tst_obj.ts_status_calculation(), 0);
   BOOST_CHECK_EQUAL(tst_obj.ts_status_inputcheck(), 0);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_input_exception_handling)
@@ -1494,12 +1945,10 @@ BOOST_AUTO_TEST_CASE(vlidort_input_exception_handling)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.ts_ninputmessages(), 0);
   BOOST_CHECK_EQUAL(tst_obj.ts_status_inputread(), 0);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_outputs)
@@ -1514,10 +1963,8 @@ BOOST_AUTO_TEST_CASE(vlidort_outputs)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_sup_brdf)
@@ -1532,31 +1979,42 @@ BOOST_AUTO_TEST_CASE(vlidort_sup_brdf)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_brdf_f().extent(0), lid_pars.maxmoments()+1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_brdf_f().extent(0), lid_pars.maxmoments() + 1);
   BOOST_CHECK_EQUAL(tst_obj.ts_brdf_f().extent(1), lid_pars.maxstokes_sq());
   BOOST_CHECK_EQUAL(tst_obj.ts_brdf_f().extent(2), lid_pars.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.ts_brdf_f().extent(3), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_brdf_f_0().extent(0), lid_pars.maxmoments()+1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_brdf_f_0().extent(0), lid_pars.maxmoments() + 1);
   BOOST_CHECK_EQUAL(tst_obj.ts_brdf_f_0().extent(1), lid_pars.maxstokes_sq());
   BOOST_CHECK_EQUAL(tst_obj.ts_brdf_f_0().extent(2), lid_pars.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.ts_brdf_f_0().extent(3), lid_pars.maxbeams());
   BOOST_CHECK_EQUAL(tst_obj.ts_emissivity().extent(0), lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_emissivity().extent(1), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_exactdb_brdfunc().extent(0), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.ts_exactdb_brdfunc().extent(1), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_exactdb_brdfunc().extent(2), lid_pars.max_user_relazms());
-  BOOST_CHECK_EQUAL(tst_obj.ts_exactdb_brdfunc().extent(3), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f().extent(0), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f().extent(1), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f().extent(2), lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_exactdb_brdfunc().extent(0),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.ts_exactdb_brdfunc().extent(1),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_exactdb_brdfunc().extent(2),
+                    lid_pars.max_user_relazms());
+  BOOST_CHECK_EQUAL(tst_obj.ts_exactdb_brdfunc().extent(3),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f().extent(0),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f().extent(1),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f().extent(2),
+                    lid_pars.max_user_streams());
   BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f().extent(3), lid_pars.maxstreams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f_0().extent(0), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f_0().extent(1), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f_0().extent(2), lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f_0().extent(0),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f_0().extent(1),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f_0().extent(2),
+                    lid_pars.max_user_streams());
   BOOST_CHECK_EQUAL(tst_obj.ts_user_brdf_f_0().extent(3), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_emissivity().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_emissivity().extent(1), lid_pars.max_user_streams());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_emissivity().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_emissivity().extent(1),
+                    lid_pars.max_user_streams());
 
   // Test initialization
   blitz::Array<double, 4> ts_brdf_f_exp(tst_obj.ts_brdf_f().shape());
@@ -1567,20 +2025,27 @@ BOOST_AUTO_TEST_CASE(vlidort_sup_brdf)
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_brdf_f_0(), ts_brdf_f_0_exp, 1e-10);
   blitz::Array<double, 2> ts_emissivity_exp(tst_obj.ts_emissivity().shape());
   ts_emissivity_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_emissivity(), ts_emissivity_exp, 1e-10);
-  blitz::Array<double, 4> ts_exactdb_brdfunc_exp(tst_obj.ts_exactdb_brdfunc().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_emissivity(), ts_emissivity_exp,
+                               1e-10);
+  blitz::Array<double, 4> ts_exactdb_brdfunc_exp(
+      tst_obj.ts_exactdb_brdfunc().shape());
   ts_exactdb_brdfunc_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_exactdb_brdfunc(), ts_exactdb_brdfunc_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_exactdb_brdfunc(),
+                               ts_exactdb_brdfunc_exp, 1e-10);
   blitz::Array<double, 4> ts_user_brdf_f_exp(tst_obj.ts_user_brdf_f().shape());
   ts_user_brdf_f_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_brdf_f(), ts_user_brdf_f_exp, 1e-10);
-  blitz::Array<double, 4> ts_user_brdf_f_0_exp(tst_obj.ts_user_brdf_f_0().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_brdf_f(), ts_user_brdf_f_exp,
+                               1e-10);
+  blitz::Array<double, 4> ts_user_brdf_f_0_exp(
+      tst_obj.ts_user_brdf_f_0().shape());
   ts_user_brdf_f_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_brdf_f_0(), ts_user_brdf_f_0_exp, 1e-10);
-  blitz::Array<double, 2> ts_user_emissivity_exp(tst_obj.ts_user_emissivity().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_brdf_f_0(), ts_user_brdf_f_0_exp,
+                               1e-10);
+  blitz::Array<double, 2> ts_user_emissivity_exp(
+      tst_obj.ts_user_emissivity().shape());
   ts_user_emissivity_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_emissivity(), ts_user_emissivity_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_emissivity(),
+                               ts_user_emissivity_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_sup_sleave)
@@ -1595,36 +2060,52 @@ BOOST_AUTO_TEST_CASE(vlidort_sup_sleave)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_f_0().extent(0), lid_pars.maxmoments()+1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_f_0().extent(0),
+                    lid_pars.maxmoments() + 1);
   BOOST_CHECK_EQUAL(tst_obj.ts_slterm_f_0().extent(1), lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_slterm_f_0().extent(2), lid_pars.maxstreams());
   BOOST_CHECK_EQUAL(tst_obj.ts_slterm_f_0().extent(3), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_isotropic().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_isotropic().extent(1), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_userangles().extent(0), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_userangles().extent(1), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_userangles().extent(2), lid_pars.max_user_relazms());
-  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_userangles().extent(3), lid_pars.maxbeams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_slterm_f_0().extent(0), lid_pars.maxmoments()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_slterm_f_0().extent(1), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_slterm_f_0().extent(2), lid_pars.max_user_streams());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_slterm_f_0().extent(3), lid_pars.maxbeams());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_isotropic().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_isotropic().extent(1),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_userangles().extent(0),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_userangles().extent(1),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_userangles().extent(2),
+                    lid_pars.max_user_relazms());
+  BOOST_CHECK_EQUAL(tst_obj.ts_slterm_userangles().extent(3),
+                    lid_pars.maxbeams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_slterm_f_0().extent(0),
+                    lid_pars.maxmoments() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_slterm_f_0().extent(1),
+                    lid_pars.maxstokes());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_slterm_f_0().extent(2),
+                    lid_pars.max_user_streams());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_slterm_f_0().extent(3),
+                    lid_pars.maxbeams());
 
   // Test initialization
   blitz::Array<double, 4> ts_slterm_f_0_exp(tst_obj.ts_slterm_f_0().shape());
   ts_slterm_f_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_slterm_f_0(), ts_slterm_f_0_exp, 1e-10);
-  blitz::Array<double, 2> ts_slterm_isotropic_exp(tst_obj.ts_slterm_isotropic().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_slterm_f_0(), ts_slterm_f_0_exp,
+                               1e-10);
+  blitz::Array<double, 2> ts_slterm_isotropic_exp(
+      tst_obj.ts_slterm_isotropic().shape());
   ts_slterm_isotropic_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_slterm_isotropic(), ts_slterm_isotropic_exp, 1e-10);
-  blitz::Array<double, 4> ts_slterm_userangles_exp(tst_obj.ts_slterm_userangles().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_slterm_isotropic(),
+                               ts_slterm_isotropic_exp, 1e-10);
+  blitz::Array<double, 4> ts_slterm_userangles_exp(
+      tst_obj.ts_slterm_userangles().shape());
   ts_slterm_userangles_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_slterm_userangles(), ts_slterm_userangles_exp, 1e-10);
-  blitz::Array<double, 4> ts_user_slterm_f_0_exp(tst_obj.ts_user_slterm_f_0().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_slterm_userangles(),
+                               ts_slterm_userangles_exp, 1e-10);
+  blitz::Array<double, 4> ts_user_slterm_f_0_exp(
+      tst_obj.ts_user_slterm_f_0().shape());
   ts_user_slterm_f_0_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_slterm_f_0(), ts_user_slterm_f_0_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_slterm_f_0(),
+                               ts_user_slterm_f_0_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_sup_ss)
@@ -1639,29 +2120,34 @@ BOOST_AUTO_TEST_CASE(vlidort_sup_ss)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_contribs_ss().extent(0), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_contribs_ss().extent(0),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_contribs_ss().extent(1), lid_pars.maxstokes());
   BOOST_CHECK_EQUAL(tst_obj.ts_contribs_ss().extent(2), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_stokes_db().extent(0), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_stokes_db().extent(1), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_stokes_db().extent(0),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_stokes_db().extent(1),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_stokes_db().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_stokes_ss().extent(0), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_stokes_ss().extent(1), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_stokes_ss().extent(0),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_stokes_ss().extent(1),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_stokes_ss().extent(2), lid_pars.maxstokes());
-  BOOST_CHECK_EQUAL(tst_obj.ts_stokes_ss().extent(3), lid_pars.max_directions());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_stokes_ss().extent(3),
+                    lid_pars.max_directions());
 
   // Test initialization
   blitz::Array<double, 3> ts_contribs_ss_exp(tst_obj.ts_contribs_ss().shape());
   ts_contribs_ss_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_contribs_ss(), ts_contribs_ss_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_contribs_ss(), ts_contribs_ss_exp,
+                               1e-10);
   blitz::Array<double, 3> ts_stokes_db_exp(tst_obj.ts_stokes_db().shape());
   ts_stokes_db_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_stokes_db(), ts_stokes_db_exp, 1e-10);
   blitz::Array<double, 4> ts_stokes_ss_exp(tst_obj.ts_stokes_ss().shape());
   ts_stokes_ss_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_stokes_ss(), ts_stokes_ss_exp, 1e-10);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_sup_inout)
@@ -1676,10 +2162,8 @@ BOOST_AUTO_TEST_CASE(vlidort_sup_inout)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_boolean)
@@ -1695,12 +2179,13 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_boolean)
 
   // Test variable shapes
   BOOST_CHECK_EQUAL(tst_obj.ts_do_albtrn_media().extent(0), 2);
-  
 
   // Test initialization
-  blitz::Array<bool, 1> ts_do_albtrn_media_exp(tst_obj.ts_do_albtrn_media().shape());
+  blitz::Array<bool, 1> ts_do_albtrn_media_exp(
+      tst_obj.ts_do_albtrn_media().shape());
   ts_do_albtrn_media_exp = false;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_do_albtrn_media(), ts_do_albtrn_media_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_do_albtrn_media(),
+                               ts_do_albtrn_media_exp, 1e-10);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_boa_illumination(), false);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_dnwelling(), false);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_fluorescence(), false);
@@ -1723,7 +2208,6 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_boolean)
   BOOST_CHECK_EQUAL(tst_obj.ts_do_upwelling(), false);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_water_leaving(), false);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_wladjusted_output(), false);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_control)
@@ -1738,7 +2222,6 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_control)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_CLOSE(tst_obj.ts_asymtx_tolerance(), 0, 1e-10);
@@ -1755,7 +2238,6 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_control)
   BOOST_CHECK_EQUAL(tst_obj.ts_tf_maxiter(), 0);
   BOOST_CHECK_CLOSE(tst_obj.ts_toa_illumination(), 0, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.ts_fourier_accuracy(), 0, 1e-10);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_sunrays)
@@ -1770,11 +2252,9 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_sunrays)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_CLOSE(tst_obj.ts_flux_factor(), 0, 1e-10);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_uservalues)
@@ -1789,11 +2269,9 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_uservalues)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.ts_n_user_levels(), 0);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_chapman)
@@ -1809,10 +2287,12 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_chapman)
 
   // Test variable shapes
   BOOST_CHECK_EQUAL(tst_obj.ts_finegrid().extent(0), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_height_grid().extent(0), lid_pars.maxlayers()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_pressure_grid().extent(0), lid_pars.maxlayers()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_temperature_grid().extent(0), lid_pars.maxlayers()+1);
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_height_grid().extent(0),
+                    lid_pars.maxlayers() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_pressure_grid().extent(0),
+                    lid_pars.maxlayers() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_temperature_grid().extent(0),
+                    lid_pars.maxlayers() + 1);
 
   // Test initialization
   blitz::Array<int, 1> ts_finegrid_exp(tst_obj.ts_finegrid().shape());
@@ -1820,15 +2300,19 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_chapman)
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_finegrid(), ts_finegrid_exp, 1e-10);
   blitz::Array<double, 1> ts_height_grid_exp(tst_obj.ts_height_grid().shape());
   ts_height_grid_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_height_grid(), ts_height_grid_exp, 1e-10);
-  blitz::Array<double, 1> ts_pressure_grid_exp(tst_obj.ts_pressure_grid().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_height_grid(), ts_height_grid_exp,
+                               1e-10);
+  blitz::Array<double, 1> ts_pressure_grid_exp(
+      tst_obj.ts_pressure_grid().shape());
   ts_pressure_grid_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_pressure_grid(), ts_pressure_grid_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_pressure_grid(), ts_pressure_grid_exp,
+                               1e-10);
   BOOST_CHECK_CLOSE(tst_obj.ts_rfindex_parameter(), 0, 1e-10);
-  blitz::Array<double, 1> ts_temperature_grid_exp(tst_obj.ts_temperature_grid().shape());
+  blitz::Array<double, 1> ts_temperature_grid_exp(
+      tst_obj.ts_temperature_grid().shape());
   ts_temperature_grid_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_temperature_grid(), ts_temperature_grid_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_temperature_grid(),
+                               ts_temperature_grid_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_optical)
@@ -1843,39 +2327,52 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_optical)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_deltau_vert_input().extent(0), lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_deltau_vert_input().extent(0),
+                    lid_pars.maxlayers());
   BOOST_CHECK_EQUAL(tst_obj.ts_fmatrix_dn().extent(0), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_fmatrix_dn().extent(1), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_fmatrix_dn().extent(1),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_fmatrix_dn().extent(2), 6);
   BOOST_CHECK_EQUAL(tst_obj.ts_fmatrix_up().extent(0), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_fmatrix_up().extent(1), lid_pars.max_geometries());
+  BOOST_CHECK_EQUAL(tst_obj.ts_fmatrix_up().extent(1),
+                    lid_pars.max_geometries());
   BOOST_CHECK_EQUAL(tst_obj.ts_fmatrix_up().extent(2), 6);
-  BOOST_CHECK_EQUAL(tst_obj.ts_phasmoms_total_input().extent(0), lid_pars.maxmoments_input()+1);
-  BOOST_CHECK_EQUAL(tst_obj.ts_phasmoms_total_input().extent(1), lid_pars.maxlayers());
-  BOOST_CHECK_EQUAL(tst_obj.ts_phasmoms_total_input().extent(2), lid_pars.maxstokes_sq());
-  BOOST_CHECK_EQUAL(tst_obj.ts_thermal_bb_input().extent(0), lid_pars.maxlayers()+1);
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_phasmoms_total_input().extent(0),
+                    lid_pars.maxmoments_input() + 1);
+  BOOST_CHECK_EQUAL(tst_obj.ts_phasmoms_total_input().extent(1),
+                    lid_pars.maxlayers());
+  BOOST_CHECK_EQUAL(tst_obj.ts_phasmoms_total_input().extent(2),
+                    lid_pars.maxstokes_sq());
+  BOOST_CHECK_EQUAL(tst_obj.ts_thermal_bb_input().extent(0),
+                    lid_pars.maxlayers() + 1);
 
   // Test initialization
   BOOST_CHECK_CLOSE(tst_obj.ts_atmos_wavelength(), 0, 1e-10);
-  blitz::Array<double, 1> ts_deltau_vert_input_exp(tst_obj.ts_deltau_vert_input().shape());
+  blitz::Array<double, 1> ts_deltau_vert_input_exp(
+      tst_obj.ts_deltau_vert_input().shape());
   ts_deltau_vert_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_deltau_vert_input(), ts_deltau_vert_input_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_deltau_vert_input(),
+                               ts_deltau_vert_input_exp, 1e-10);
   blitz::Array<double, 3> ts_fmatrix_dn_exp(tst_obj.ts_fmatrix_dn().shape());
   ts_fmatrix_dn_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_fmatrix_dn(), ts_fmatrix_dn_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_fmatrix_dn(), ts_fmatrix_dn_exp,
+                               1e-10);
   blitz::Array<double, 3> ts_fmatrix_up_exp(tst_obj.ts_fmatrix_up().shape());
   ts_fmatrix_up_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_fmatrix_up(), ts_fmatrix_up_exp, 1e-10);
-  blitz::Array<double, 3> ts_greekmat_total_input_exp(tst_obj.ts_phasmoms_total_input().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_fmatrix_up(), ts_fmatrix_up_exp,
+                               1e-10);
+  blitz::Array<double, 3> ts_greekmat_total_input_exp(
+      tst_obj.ts_phasmoms_total_input().shape());
   ts_greekmat_total_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_phasmoms_total_input(), ts_greekmat_total_input_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_phasmoms_total_input(),
+                               ts_greekmat_total_input_exp, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.ts_lambertian_albedo(), 0, 1e-10);
   BOOST_CHECK_CLOSE(tst_obj.ts_surface_bb_input(), 0, 1e-10);
-  blitz::Array<double, 1> ts_thermal_bb_input_exp(tst_obj.ts_thermal_bb_input().shape());
+  blitz::Array<double, 1> ts_thermal_bb_input_exp(
+      tst_obj.ts_thermal_bb_input().shape());
   ts_thermal_bb_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_thermal_bb_input(), ts_thermal_bb_input_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_thermal_bb_input(),
+                               ts_thermal_bb_input_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_write)
@@ -1890,7 +2387,6 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_write)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.ts_do_debug_write(), false);
@@ -1898,7 +2394,6 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_write)
   BOOST_CHECK_EQUAL(tst_obj.ts_do_write_input(), false);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_write_results(), false);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_write_scenario(), false);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_fixed_inputs)
@@ -1913,10 +2408,8 @@ BOOST_AUTO_TEST_CASE(vlidort_fixed_inputs)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_modified_boolean)
@@ -1931,7 +2424,6 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_boolean)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.ts_do_additional_mvout(), false);
@@ -1956,7 +2448,6 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_boolean)
   BOOST_CHECK_EQUAL(tst_obj.ts_do_sscorr_usefmat(), false);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_thermal_transonly(), false);
   BOOST_CHECK_EQUAL(tst_obj.ts_do_user_streams(), false);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_modified_control)
@@ -1971,11 +2462,9 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_control)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.ts_nmoments_input(), 0);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_modified_sunrays)
@@ -1991,14 +2480,12 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_sunrays)
 
   // Test variable shapes
   BOOST_CHECK_EQUAL(tst_obj.ts_beam_szas().extent(0), lid_pars.max_szangles());
-  
 
   // Test initialization
   BOOST_CHECK_EQUAL(tst_obj.ts_nbeams(), 0);
   blitz::Array<double, 1> ts_szangles_exp(tst_obj.ts_beam_szas().shape());
   ts_szangles_exp = 0;
   BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_beam_szas(), ts_szangles_exp, 1e-10);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_modified_uservalues)
@@ -2013,14 +2500,18 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_uservalues)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_doublets().extent(0), lid_pars.max_user_vzangles());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_doublets().extent(0),
+                    lid_pars.max_user_vzangles());
   BOOST_CHECK_EQUAL(tst_obj.ts_user_doublets().extent(1), 2);
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_levels().extent(0), lid_pars.max_user_levels());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_obsgeoms_input().extent(0), lid_pars.max_user_obsgeoms());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_levels().extent(0),
+                    lid_pars.max_user_levels());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_obsgeoms_input().extent(0),
+                    lid_pars.max_user_obsgeoms());
   BOOST_CHECK_EQUAL(tst_obj.ts_user_obsgeoms_input().extent(1), 3);
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_relazms().extent(0), lid_pars.max_user_relazms());
-  BOOST_CHECK_EQUAL(tst_obj.ts_user_angles_input().extent(0), lid_pars.max_user_vzangles());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_relazms().extent(0),
+                    lid_pars.max_user_relazms());
+  BOOST_CHECK_EQUAL(tst_obj.ts_user_angles_input().extent(0),
+                    lid_pars.max_user_vzangles());
 
   // Test initialization
   BOOST_CHECK_CLOSE(tst_obj.ts_geometry_specheight(), 0, 1e-10);
@@ -2028,22 +2519,30 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_uservalues)
   BOOST_CHECK_EQUAL(tst_obj.ts_n_user_obsgeoms(), 0);
   BOOST_CHECK_EQUAL(tst_obj.ts_n_user_relazms(), 0);
   BOOST_CHECK_EQUAL(tst_obj.ts_n_user_streams(), 0);
-  blitz::Array<double, 2> ts_user_doublets_exp(tst_obj.ts_user_doublets().shape());
+  blitz::Array<double, 2> ts_user_doublets_exp(
+      tst_obj.ts_user_doublets().shape());
   ts_user_doublets_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_doublets(), ts_user_doublets_exp, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_doublets(), ts_user_doublets_exp,
+                               1e-10);
   blitz::Array<double, 1> ts_user_levels_exp(tst_obj.ts_user_levels().shape());
   ts_user_levels_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_levels(), ts_user_levels_exp, 1e-10);
-  blitz::Array<double, 2> ts_user_obsgeoms_input_exp(tst_obj.ts_user_obsgeoms_input().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_levels(), ts_user_levels_exp,
+                               1e-10);
+  blitz::Array<double, 2> ts_user_obsgeoms_input_exp(
+      tst_obj.ts_user_obsgeoms_input().shape());
   ts_user_obsgeoms_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_obsgeoms_input(), ts_user_obsgeoms_input_exp, 1e-10);
-  blitz::Array<double, 1> ts_user_relazms_exp(tst_obj.ts_user_relazms().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_obsgeoms_input(),
+                               ts_user_obsgeoms_input_exp, 1e-10);
+  blitz::Array<double, 1> ts_user_relazms_exp(
+      tst_obj.ts_user_relazms().shape());
   ts_user_relazms_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_relazms(), ts_user_relazms_exp, 1e-10);
-  blitz::Array<double, 1> ts_user_vzangles_input_exp(tst_obj.ts_user_angles_input().shape());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_relazms(), ts_user_relazms_exp,
+                               1e-10);
+  blitz::Array<double, 1> ts_user_vzangles_input_exp(
+      tst_obj.ts_user_angles_input().shape());
   ts_user_vzangles_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_angles_input(), ts_user_vzangles_input_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_user_angles_input(),
+                               ts_user_vzangles_input_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_modified_chapman)
@@ -2058,11 +2557,9 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_chapman)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
   BOOST_CHECK_CLOSE(tst_obj.ts_earth_radius(), 0, 1e-10);
-  
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_modified_optical)
@@ -2077,14 +2574,15 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_optical)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  BOOST_CHECK_EQUAL(tst_obj.ts_omega_total_input().extent(0), lid_pars.maxlayers());
-  
+  BOOST_CHECK_EQUAL(tst_obj.ts_omega_total_input().extent(0),
+                    lid_pars.maxlayers());
 
   // Test initialization
-  blitz::Array<double, 1> ts_omega_total_input_exp(tst_obj.ts_omega_total_input().shape());
+  blitz::Array<double, 1> ts_omega_total_input_exp(
+      tst_obj.ts_omega_total_input().shape());
   ts_omega_total_input_exp = 0;
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_omega_total_input(), ts_omega_total_input_exp, 1e-10);
-  
+  BOOST_CHECK_MATRIX_CLOSE_TOL(tst_obj.ts_omega_total_input(),
+                               ts_omega_total_input_exp, 1e-10);
 }
 
 BOOST_AUTO_TEST_CASE(vlidort_modified_inputs)
@@ -2099,12 +2597,8 @@ BOOST_AUTO_TEST_CASE(vlidort_modified_inputs)
   tst_obj.check_byte_sizes(); // throws exception on mismatch
 
   // Test variable shapes
-  
 
   // Test initialization
-  
 }
-
-
 
 BOOST_AUTO_TEST_SUITE_END()

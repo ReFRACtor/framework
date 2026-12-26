@@ -16,7 +16,7 @@ public:
 
 /// @endcond
 
-/****************************************************************//**
+/****************************************************************/ /**
   This write the output of the Level 2 Full physics. This particular
   implementation writes out a HDF5 file. 
 
@@ -26,27 +26,30 @@ public:
 *******************************************************************/
 
 class OutputHdfIteration : public OutputTemplate<OutputHdfIteration>,
-		           public Observer<ConnorSolver> {
+                           public Observer<ConnorSolver> {
 public:
   OutputHdfIteration(const boost::shared_ptr<HdfFileGenerating>& H,
-		     const std::string& Iteration_group = "Iteration")
-    :h(H), iteration_group(Iteration_group) {}
+                     const std::string& Iteration_group = "Iteration")
+    : h(H), iteration_group(Iteration_group)
+  {
+  }
   virtual ~OutputHdfIteration() { close(); }
   void close();
-  void print(std::ostream& Os) const override {Os << "OutputHdfIteration";}
+  void print(std::ostream& Os) const override { Os << "OutputHdfIteration"; }
   void notify_update([[maybe_unused]] const ConnorSolver& Solver) override
-  { write(); }
+  {
+    write();
+  }
 protected:
   void end_because_of_error() override { h->abandon(); }
-  template<class T> void write_data_t(const std::string& Dataset_name,
-				      T Val);
-  template<class T, int D> void write_data_t(const std::string& Dataset_name,
-					     const blitz::Array<T, D>& Val);
-  friend class OutputTemplate<OutputHdfIteration>; 
+  template<class T> void write_data_t(const std::string& Dataset_name, T Val);
+  template<class T, int D>
+  void write_data_t(const std::string& Dataset_name,
+                    const blitz::Array<T, D>& Val);
+  friend class OutputTemplate<OutputHdfIteration>;
 private:
   boost::shared_ptr<HdfFileGenerating> h;
-  std::map<std::string, boost::shared_ptr<OutputHdfIterationHelperBase> >
-  data;
+  std::map<std::string, boost::shared_ptr<OutputHdfIterationHelperBase>> data;
   std::string iteration_group;
 };
 }

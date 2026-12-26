@@ -3,18 +3,18 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void SpectrumSampling::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void SpectrumSampling::serialize(Archive& ar,
+                                 [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpectrumSampling);
-  ar & FP_NVP(nspectrometer);
+  ar& FP_NVP(nspectrometer);
 }
 
 template<class Archive>
-void IdentitySpectrumSampling::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void IdentitySpectrumSampling::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumSampling);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumSampling);
 }
 
 FP_IMPLEMENT(SpectrumSampling);

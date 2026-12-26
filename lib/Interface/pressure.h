@@ -5,7 +5,7 @@
 #include "array_ad_with_unit.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maintains the pressure portion of the state.
 
   Note that in a retrieval, there are typically two different pressure
@@ -42,78 +42,88 @@ namespace FullPhysics {
 *******************************************************************/
 
 class Pressure : public Printable<Pressure>,
-		 virtual public StateVectorObserver, 
-		 public Observable<Pressure> {
+                 virtual public StateVectorObserver,
+                 public Observable<Pressure> {
 public:
-  enum TypePreference : int {PREFER_INCREASING_PRESSURE=0,
-    PREFER_DECREASING_PRESSURE=1};
-  enum PressureGridType : int { INCREASING_PRESSURE=0,
-    DECREASING_PRESSURE=1, NATIVE_ORDER=2};
+  enum TypePreference : int {
+    PREFER_INCREASING_PRESSURE = 0,
+    PREFER_DECREASING_PRESSURE = 1
+  };
+  enum PressureGridType : int {
+    INCREASING_PRESSURE = 0,
+    DECREASING_PRESSURE = 1,
+    NATIVE_ORDER = 2
+  };
   virtual ~Pressure() {}
-  void add_observer(Observer<Pressure>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<Pressure>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void add_observer(Observer<Pressure>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<Pressure>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
   AutoDerivativeWithUnit<double> surface_pressure() const;
 
-//-----------------------------------------------------------------------
-/// Return the current surface pressure value, without the
-/// gradient. This is in Pascals. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return the current surface pressure value, without the
+  /// gradient. This is in Pascals.
+  //-----------------------------------------------------------------------
 
-  double surface_pressure_value() const 
-  {return surface_pressure().convert(units::Pa).value.value();}
+  double surface_pressure_value() const
+  {
+    return surface_pressure().convert(units::Pa).value.value();
+  }
 
-//-----------------------------------------------------------------------
-/// This returns the pressure grid to use for layer retrieval, along
-/// with the gradient of each of the pressure grid values with the
-/// state vector.
-///
-/// The ordering of the pressure grid can be supplied,
-/// INCREASING_PRESSURE to go from the TOA to the surface,
-/// DECREASING_PRESSURE to go from the surface to TOA, or NATIVE_ORDER
-/// to use whatever the type_preference is.  Default is
-/// INCREASING_PRESSURE, which is what RTs like LIDORT expect.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// This returns the pressure grid to use for layer retrieval, along
+  /// with the gradient of each of the pressure grid values with the
+  /// state vector.
+  ///
+  /// The ordering of the pressure grid can be supplied,
+  /// INCREASING_PRESSURE to go from the TOA to the surface,
+  /// DECREASING_PRESSURE to go from the surface to TOA, or NATIVE_ORDER
+  /// to use whatever the type_preference is.  Default is
+  /// INCREASING_PRESSURE, which is what RTs like LIDORT expect.
+  //-----------------------------------------------------------------------
 
   virtual ArrayAdWithUnit<double, 1>
-  pressure_grid(PressureGridType Gtype= INCREASING_PRESSURE) const = 0;
+  pressure_grid(PressureGridType Gtype = INCREASING_PRESSURE) const = 0;
 
-//-----------------------------------------------------------------------
-/// TypePreference for the pressure_grid, what NATIVE_ORDER returns.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// TypePreference for the pressure_grid, what NATIVE_ORDER returns.
+  //-----------------------------------------------------------------------
 
   virtual TypePreference type_preference() const = 0;
-  
-//-----------------------------------------------------------------------
-/// This is the number of layers. This is the same as
-/// pressure_grid.rows() - 1.
-//-----------------------------------------------------------------------
 
-  int number_layer() const {return pressure_grid().value.rows() - 1;}
+  //-----------------------------------------------------------------------
+  /// This is the number of layers. This is the same as
+  /// pressure_grid.rows() - 1.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// This is the number of levels. This is the same as
-/// pressure_grid.rows() - 1.
-//-----------------------------------------------------------------------
+  int number_layer() const { return pressure_grid().value.rows() - 1; }
 
-  int number_level() const {return pressure_grid().value.rows();}
+  //-----------------------------------------------------------------------
+  /// This is the number of levels. This is the same as
+  /// pressure_grid.rows() - 1.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// The maximum number of levels that we can have. The default is just
-/// number_level() (i.e., we don't change the number of levels from
-/// one iteration to the next).
-//-----------------------------------------------------------------------
+  int number_level() const { return pressure_grid().value.rows(); }
 
-  virtual int max_number_level() const {return number_level();}
+  //-----------------------------------------------------------------------
+  /// The maximum number of levels that we can have. The default is just
+  /// number_level() (i.e., we don't change the number of levels from
+  /// one iteration to the next).
+  //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const
-  { Os << "Pressure";}
+  virtual int max_number_level() const { return number_level(); }
+
+  virtual void print(std::ostream& Os) const { Os << "Pressure"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

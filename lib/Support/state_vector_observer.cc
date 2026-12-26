@@ -4,11 +4,10 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void StateVectorObserver::serialize(Archive & ar,
-				    [[maybe_unused]] const unsigned int version)
+void StateVectorObserver::serialize(Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverStateVector);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverStateVector);
 }
 
 FP_IMPLEMENT(StateVectorObserver);
-

@@ -8,28 +8,25 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This class represents the interface for the calculation of
   the Rayleigh portion of the optical depth
 *******************************************************************/
 
-class Rayleigh: public Printable<Rayleigh> {
+class Rayleigh : public Printable<Rayleigh> {
 public:
+  //-----------------------------------------------------------------------
+  /// This gives the optical depth for each layer, for the given wavenumber.
+  //-----------------------------------------------------------------------
 
-    //-----------------------------------------------------------------------
-    /// This gives the optical depth for each layer, for the given wavenumber.
-    //-----------------------------------------------------------------------
+  virtual ArrayAd<double, 1> optical_depth_each_layer(double wn,
+                                                      int spec_index) const = 0;
 
-    virtual ArrayAd<double, 1> optical_depth_each_layer(double wn, int spec_index) const = 0;
-
-    virtual void print(std::ostream& Os) const
-    {
-        Os << "Rayleigh";
-    }
+  virtual void print(std::ostream& Os) const { Os << "Rayleigh"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

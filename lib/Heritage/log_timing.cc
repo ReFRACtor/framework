@@ -11,7 +11,7 @@ using namespace FullPhysics;
 
 //-----------------------------------------------------------------------
 /// This is the reference CPU speed that we normalize against. We
-/// selected the speed of the scf-srv to use as a reference. 
+/// selected the speed of the scf-srv to use as a reference.
 //-----------------------------------------------------------------------
 
 const double LogTiming::cpu_reference_speed = 2992.497;
@@ -28,8 +28,7 @@ void LogTiming::notify_update(const ConnorSolver& Solver)
 /// Constructor.
 //-----------------------------------------------------------------------
 
-LogTiming::LogTiming() 
-  : number_divergent(-1), number_iteration(-1) 
+LogTiming::LogTiming() : number_divergent(-1), number_iteration(-1)
 {
   const int host_name_max = 1000;
   char hostnamebuf[host_name_max];
@@ -45,16 +44,15 @@ LogTiming::LogTiming()
   try {
     std::ifstream proc("/proc/cpuinfo");
     if(proc.good()) {
-      proc.exceptions(std::ifstream::badbit | std::ifstream::failbit | 
-		      std::ifstream::eofbit);
+      proc.exceptions(std::ifstream::badbit | std::ifstream::failbit |
+                      std::ifstream::eofbit);
       std::string ln = "";
       std::smatch m;
-      while(!std::regex_match(ln, m, 
-				std::regex("model name\\s*:\\s*(.*)")))
-	getline(proc, ln);
+      while(!std::regex_match(ln, m, std::regex("model name\\s*:\\s*(.*)")))
+        getline(proc, ln);
       cpu_model = m[1].str();
       while(!std::regex_match(ln, m, std::regex("cpu MHz\\s*:\\s*(.*)")))
-	getline(proc, ln);
+        getline(proc, ln);
       speed_mhz = boost::lexical_cast<double>(m[1].str());
     }
   } catch(const std::ifstream::failure& e) {
@@ -63,8 +61,8 @@ LogTiming::LogTiming()
     speed_mhz = -1;
   }
   if(speed_mhz < 0)
-    cpu_factor = 1.0;		// Default to not doing CPU correction
-  else 
+    cpu_factor = 1.0; // Default to not doing CPU correction
+  else
     cpu_factor = speed_mhz / cpu_reference_speed;
 }
 
@@ -81,71 +79,68 @@ void LogTiming::write_to_log(const std::string& Prefix) const
   int status = getrusage(RUSAGE_SELF, &r_usage);
   if(status != 0)
     throw Exception("Call to getrusage failed");
-  double utime = static_cast<double>(r_usage.ru_utime.tv_sec) + static_cast<double>(r_usage.ru_utime.tv_usec) * 1e-6;
-  double stime = static_cast<double>(r_usage.ru_stime.tv_sec) + static_cast<double>(r_usage.ru_stime.tv_usec) * 1e-6;
-  
+  double utime = static_cast<double>(r_usage.ru_utime.tv_sec) +
+                 static_cast<double>(r_usage.ru_utime.tv_usec) * 1e-6;
+  double stime = static_cast<double>(r_usage.ru_stime.tv_sec) +
+                 static_cast<double>(r_usage.ru_stime.tv_usec) * 1e-6;
+
   std::ostringstream log;
   log << "\n---------------------------------------------------------\n"
       << Prefix << " Timing\n";
-  log <<   "Host:                    " << hostname << "\n";
+  log << "Host:                    " << hostname << "\n";
   if(speed_mhz > 0)
     log << "CPU Model:               " << cpu_model << "\n"
-	<< "Speed:                   " << speed_mhz << " MHz\n"
-	<< "CPU Factor:              " << cpu_factor << "\n";
+        << "Speed:                   " << speed_mhz << " MHz\n"
+        << "CPU Factor:              " << cpu_factor << "\n";
   else {
     log << "Couldn't get CPU model and speed. Assuming CPU Factor of 1\n"
-	<< "CPU Factor:              " << cpu_factor << "\n";
+        << "CPU Factor:              " << cpu_factor << "\n";
   }
-  log <<   "Total Wall clock time:   " << wtime << " seconds\n"
-      <<   "Total User time:         " << utime << " seconds\n"
-      <<   "Total System time:       " << stime << " seconds\n";
+  log << "Total Wall clock time:   " << wtime << " seconds\n"
+      << "Total User time:         " << utime << " seconds\n"
+      << "Total System time:       " << stime << " seconds\n";
   // /proc/self/status is Linux specific. If we can't find this file,
   // don't worry. We just write a message saying this isn't available.
   try {
     std::ifstream proc("/proc/self/status");
-      proc.exceptions(std::ifstream::badbit | std::ifstream::failbit | 
-		      std::ifstream::eofbit);
-      std::string ln = "";
-      std::smatch m;
-      while(!std::regex_match(ln, m,
-				std::regex("VmPeak:\\s*(\\d+)\\s*kB")))
-	getline(proc, ln);
-      double t = boost::lexical_cast<double>(m[1].str());
-      log << "Virtual memory maximum:  " << (t / 1024) << " MB\n";
-      while(!std::regex_match(ln, m,
-				std::regex("VmSize:\\s*(\\d+)\\s*kB")))
-	getline(proc, ln);
-      t = boost::lexical_cast<double>(m[1].str());
-      log << "Virtual memory current:  " << (t / 1024) << " MB\n";
-      while(!std::regex_match(ln, m,
-				std::regex("VmHWM:\\s*(\\d+)\\s*kB")))
-	getline(proc, ln);
-      t = boost::lexical_cast<double>(m[1].str());
-      log << "Resident memory maximum: " << (t / 1024) << " MB\n";
-      while(!std::regex_match(ln, m,
-				std::regex("VmRSS:\\s*(\\d+)\\s*kB")))
-	getline(proc, ln);
-      t = boost::lexical_cast<double>(m[1].str());
-      log << "Resident memory current: " << (t / 1024) << " MB\n";
+    proc.exceptions(std::ifstream::badbit | std::ifstream::failbit |
+                    std::ifstream::eofbit);
+    std::string ln = "";
+    std::smatch m;
+    while(!std::regex_match(ln, m, std::regex("VmPeak:\\s*(\\d+)\\s*kB")))
+      getline(proc, ln);
+    double t = boost::lexical_cast<double>(m[1].str());
+    log << "Virtual memory maximum:  " << (t / 1024) << " MB\n";
+    while(!std::regex_match(ln, m, std::regex("VmSize:\\s*(\\d+)\\s*kB")))
+      getline(proc, ln);
+    t = boost::lexical_cast<double>(m[1].str());
+    log << "Virtual memory current:  " << (t / 1024) << " MB\n";
+    while(!std::regex_match(ln, m, std::regex("VmHWM:\\s*(\\d+)\\s*kB")))
+      getline(proc, ln);
+    t = boost::lexical_cast<double>(m[1].str());
+    log << "Resident memory maximum: " << (t / 1024) << " MB\n";
+    while(!std::regex_match(ln, m, std::regex("VmRSS:\\s*(\\d+)\\s*kB")))
+      getline(proc, ln);
+    t = boost::lexical_cast<double>(m[1].str());
+    log << "Resident memory current: " << (t / 1024) << " MB\n";
   } catch(const std::ifstream::failure& e) {
     log << "Memory usage information isn't available on this platform\n"
-	<< "(Available on Linux only)\n";
-  } 
+        << "(Available on Linux only)\n";
+  }
   if(number_iteration > 0)
     log << "Number successful steps: " << number_iteration << "\n"
-	<< "Number divergent steps:  " << number_divergent << "\n"
-	<< "Total iteration:         " << number_iteration + number_divergent
-	<< "\n"
-	<< "Normalized wall clock time per iteration: " 
-	<< wtime / (number_iteration + number_divergent) * cpu_factor
-	<< " seconds\n"
-	<< "Normalized user time per iteration:       " 
-	<< utime / (number_iteration + number_divergent) * cpu_factor
-	<< " seconds\n"
-	<< "Normalized system time per iteration:     " 
-	<< stime / (number_iteration + number_divergent) * cpu_factor
-	<< " seconds\n";
+        << "Number divergent steps:  " << number_divergent << "\n"
+        << "Total iteration:         " << number_iteration + number_divergent
+        << "\n"
+        << "Normalized wall clock time per iteration: "
+        << wtime / (number_iteration + number_divergent) * cpu_factor
+        << " seconds\n"
+        << "Normalized user time per iteration:       "
+        << utime / (number_iteration + number_divergent) * cpu_factor
+        << " seconds\n"
+        << "Normalized system time per iteration:     "
+        << stime / (number_iteration + number_divergent) * cpu_factor
+        << " seconds\n";
   log << "---------------------------------------------------------\n";
   Logger::info() << log.str();
 }
-

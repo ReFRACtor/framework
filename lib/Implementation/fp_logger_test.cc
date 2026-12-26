@@ -13,8 +13,10 @@ namespace {
 class CaptureOutput {
 public:
   CaptureOutput()
-    : old_out(std::cout.rdbuf(out.rdbuf())), old_err(std::cerr.rdbuf(err.rdbuf()))
-  {}
+    : old_out(std::cout.rdbuf(out.rdbuf())),
+      old_err(std::cerr.rdbuf(err.rdbuf()))
+  {
+  }
   ~CaptureOutput() { stop(); }
   // Restore the streams (before any BOOST_CHECK: Boost's report goes to
   // std::cout)

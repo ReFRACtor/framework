@@ -12,20 +12,20 @@ public:
   TemperatureImpBaseCache() {}
   virtual ~TemperatureImpBaseCache() {}
   void fill_cache(const TemperatureImpBase& T) override;
-  
-//-----------------------------------------------------------------------
-/// The cached temperature grid. This should be filled in by derived classes
-/// when calc_temperature_grid() is called. This should map pressure
-/// in Pascal to Temperature in Kelvin.
-//-----------------------------------------------------------------------
+
+  //-----------------------------------------------------------------------
+  /// The cached temperature grid. This should be filled in by derived classes
+  /// when calc_temperature_grid() is called. This should map pressure
+  /// in Pascal to Temperature in Kelvin.
+  //-----------------------------------------------------------------------
   boost::function<AutoDerivative<double>(AutoDerivative<double>)> tgrid;
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
-  
-/****************************************************************//**
+
+/****************************************************************/ /**
   As a design principle, we have each base class with the absolutely
   minimum interface needed for use from the rest of the system. This
   allows us to support any future code that supports this minimum 
@@ -34,57 +34,58 @@ private:
   However, almost always you will want to derive from this class 
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
-class TemperatureImpBase: virtual public SubStateVectorArray<Temperature> {
+class TemperatureImpBase : virtual public SubStateVectorArray<Temperature> {
 public:
   virtual ~TemperatureImpBase() {}
-  AutoDerivativeWithUnit<double> 
+  AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const override
-  { cache.fill_cache_if_needed(*this);
-    return AutoDerivativeWithUnit<double>(cache.tgrid(Press.convert(units::Pa).value),
-                                          units::K); 
+  {
+    cache.fill_cache_if_needed(*this);
+    return AutoDerivativeWithUnit<double>(
+        cache.tgrid(Press.convert(units::Pa).value), units::K);
   }
-  
-  void update_sub_state_hook() override 
-  { cache.invalidate_cache(); }
-  void print(std::ostream& Os) const override
-  { Os << "TemperatureImpBase"; }
+
+  void update_sub_state_hook() override { cache.invalidate_cache(); }
+  void print(std::ostream& Os) const override { Os << "TemperatureImpBase"; }
 protected:
   friend TemperatureImpBaseCache;
   mutable TemperatureImpBaseCache cache;
-  
-//-----------------------------------------------------------------------
-/// Derived classes should provide a function to fill in tgrid when this is 
-/// called.
-//-----------------------------------------------------------------------
+
+  //-----------------------------------------------------------------------
+  /// Derived classes should provide a function to fill in tgrid when this is
+  /// called.
+  //-----------------------------------------------------------------------
 
   virtual void calc_temperature_grid() const = 0;
 
-//-----------------------------------------------------------------------
-/// Initialize object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Initialize object.
+  //-----------------------------------------------------------------------
 
-  void init(const blitz::Array<double, 1>& Coeff, 
+  void init(const blitz::Array<double, 1>& Coeff,
             const boost::shared_ptr<Pressure>& Press,
-            boost::shared_ptr<StateMapping> Map = boost::make_shared<StateMappingLinear>())
+            boost::shared_ptr<StateMapping> Map =
+                boost::make_shared<StateMappingLinear>())
 
-  { 
+  {
     SubStateVectorArray<Temperature>::init(Coeff, Map);
     press = Press;
   }
 
-//-----------------------------------------------------------------------
-/// Default constructor, derived class should call init if they use this
-/// constructor.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Default constructor, derived class should call init if they use this
+  /// constructor.
+  //-----------------------------------------------------------------------
 
-  TemperatureImpBase() { }
+  TemperatureImpBase() {}
 
-//-----------------------------------------------------------------------
-/// Constructor that sets the coefficient() values.
-//-----------------------------------------------------------------------
-  TemperatureImpBase(const blitz::Array<double, 1>& Coeff, 
+  //-----------------------------------------------------------------------
+  /// Constructor that sets the coefficient() values.
+  //-----------------------------------------------------------------------
+  TemperatureImpBase(const blitz::Array<double, 1>& Coeff,
                      const boost::shared_ptr<Pressure>& Press,
-                     boost::shared_ptr<StateMapping> Map = boost::make_shared<StateMappingLinear>())
+                     boost::shared_ptr<StateMapping> Map =
+                         boost::make_shared<StateMappingLinear>())
   {
     init(Coeff, Press, Map);
   }
@@ -93,7 +94,7 @@ protected:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 typedef SubStateVectorArray<Temperature> SubStateVectorArrayTemperature;
 }

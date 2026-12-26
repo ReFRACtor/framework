@@ -18,8 +18,10 @@ void GslMatrix::reset(gsl_matrix* M, bool Owned)
   if(gsl_matrix_ && owned_)
     gsl_matrix_free(gsl_matrix_);
   gsl_matrix_ = M;
-  blitz::Array<double, 2> a(M->data, blitz::shape(static_cast<int>(M->size1), static_cast<int>(M->size2)), 
-			    blitz::shape(static_cast<int>(M->tda), 1), blitz::neverDeleteData);
+  blitz::Array<double, 2> a(
+      M->data,
+      blitz::shape(static_cast<int>(M->size1), static_cast<int>(M->size2)),
+      blitz::shape(static_cast<int>(M->tda), 1), blitz::neverDeleteData);
   blitz_array_.reference(a);
   owned_ = Owned;
   block_owned_ = false;
@@ -28,12 +30,12 @@ void GslMatrix::reset(gsl_matrix* M, bool Owned)
 //-----------------------------------------------------------------------
 /// Reset to Use data owned by blitz::Array. Note that if this data
 /// isStorageContiguous(), and in C order then we use the data in
-/// place. If it isn't 
+/// place. If it isn't
 /// be make a contiguous copy of it. This means that in one case the
 /// original matrix will be modified if the gsl_matrix view of the
 /// data is modified, and the second case it won't. If you don't want
 /// this behaviour, you can form a copy before you pass it to this
-/// constructor. 
+/// constructor.
 //-----------------------------------------------------------------------
 
 void GslMatrix::reset(blitz::Array<double, 2>& M)
@@ -82,8 +84,9 @@ void GslVector::reset(gsl_vector* M, bool Owned)
   if(gsl_vector_ && owned_)
     gsl_vector_free(gsl_vector_);
   gsl_vector_ = M;
-  blitz::Array<double, 1> a(M->data, blitz::shape(static_cast<int>(M->size)), 
-			    blitz::shape(static_cast<int>(M->stride)), blitz::neverDeleteData);
+  blitz::Array<double, 1> a(M->data, blitz::shape(static_cast<int>(M->size)),
+                            blitz::shape(static_cast<int>(M->stride)),
+                            blitz::neverDeleteData);
   blitz_array_.reference(a);
   owned_ = Owned;
   block_owned_ = false;
@@ -96,7 +99,7 @@ void GslVector::reset(gsl_vector* M, bool Owned)
 /// original vector will be modified if the gsl_vector view of the
 /// data is modified, and the second case it won't. If you don't want
 /// this behaviour, you can form a copy before you pass it to this
-/// constructor. 
+/// constructor.
 //-----------------------------------------------------------------------
 
 void GslVector::reset(blitz::Array<double, 1>& M)
@@ -126,7 +129,6 @@ GslVector::~GslVector()
 {
   if(gsl_vector_ && block_owned_)
     free(gsl_vector_->block);
-  if(gsl_vector_ && owned_) 
+  if(gsl_vector_ && owned_)
     gsl_vector_free(gsl_vector_);
 }
-

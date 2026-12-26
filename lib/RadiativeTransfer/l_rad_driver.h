@@ -8,7 +8,7 @@
 #include "array_ad.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class drives the LRAD code, which gives a polarization
   correction to scalar intensity and jacobians.
 
@@ -26,45 +26,45 @@ class LRadDriver : public Printable<LRadDriver>, public boost::noncopyable {
 public:
   // A fixed underlying type makes any int (one from Python, say) a valid
   // value, so the check for a value that is none of these is defined.
-  enum PsMode : int {REGULAR, ENHANCED, PLANE_PARALLEL, DETECT};
+  enum PsMode : int { REGULAR, ENHANCED, PLANE_PARALLEL, DETECT };
 
-  LRadDriver(int Number_stream, int Number_stokes,
-	     int surface_type,
-	     bool Tms_Correction = false,
-	     bool Pure_nadir = false,
-	     const PsMode ps_mode = DETECT);
+  LRadDriver(int Number_stream, int Number_stokes, int surface_type,
+             bool Tms_Correction = false, bool Pure_nadir = false,
+             const PsMode ps_mode = DETECT);
 
   virtual ~LRadDriver();
 
-  int surface_type() const {return surface_type_;}
+  int surface_type() const { return surface_type_; }
   void surface_type(int s);
-  virtual int number_stokes() const {return nstokes;}
-  virtual int number_stream() const {return nstream;}
+  virtual int number_stokes() const { return nstokes; }
+  virtual int number_stream() const { return nstream; }
 
   ArrayAd<double, 2> z_matrix(const ArrayAd<double, 3>& pf) const;
 
   /// Setup viewing geometry, should only be called once per instance or if
   /// the viewing geometry changes
-  virtual void setup_geometry(blitz::Array<double, 1> alt, double sza, double zen, double azm) const;
+  virtual void setup_geometry(blitz::Array<double, 1> alt, double sza,
+                              double zen, double azm) const;
 
   /// Set up surface parameters for spectral point
-  virtual void setup_surface_params(const blitz::Array<double, 1>& surface_param);
+  virtual void
+  setup_surface_params(const blitz::Array<double, 1>& surface_param);
 
   /// Set up optical depth, single scattering albedo and scattering matrix
   /// Should be called per spectral point
-  virtual void setup_optical_inputs(const blitz::Array<double, 1>& od, 
-				    const blitz::Array<double, 1>& ssa,
-				    const blitz::Array<double, 3>& pf,
-				    const blitz::Array<double, 2>& zmat);
+  virtual void setup_optical_inputs(const blitz::Array<double, 1>& od,
+                                    const blitz::Array<double, 1>& ssa,
+                                    const blitz::Array<double, 3>& pf,
+                                    const blitz::Array<double, 2>& zmat);
 
   /// Mark that we are not retrieving weighting functions
   virtual void clear_linear_inputs();
 
   /// Set up linearization, weighting functions
   virtual void setup_linear_inputs(const ArrayAd<double, 1>& od,
-				   const ArrayAd<double, 1>& ssa,
-				   const ArrayAd<double, 3>& pf,
-				   const ArrayAd<double, 2>& zmat);
+                                   const ArrayAd<double, 1>& ssa,
+                                   const ArrayAd<double, 3>& pf,
+                                   const ArrayAd<double, 2>& zmat);
 
   /// Perform radiative transfer calculation with the values
   /// setup by setup_optical_inputs and setup_linear_inputs
@@ -81,14 +81,13 @@ public:
 
   /// Atmospheric jacobian from last calculation
   virtual blitz::Array<double, 3> atmospheric_jacobian() const;
-    
-  /// Surface jacobian 
+
+  /// Surface jacobian
   virtual blitz::Array<double, 2> surface_jacobian() const;
 
   virtual void print(std::ostream& Os, bool Short_form = false) const;
 
 private:
-
   /// Set the pseudo-spherical mode used by l_rad. Normally only used to force
   /// a mode for testing
   void set_ps_mode(const PsMode& mode)
@@ -114,10 +113,10 @@ private:
 
       // Determine which pseudo-spherical mode to use based on the zenith angle
       // ie, how close are we to nadir
-      if (pure_nadir) {
-	set_ps_mode(REGULAR);
+      if(pure_nadir) {
+        set_ps_mode(REGULAR);
       } else {
-	set_ps_mode(ENHANCED);
+        set_ps_mode(ENHANCED);
       }
 
       break;
@@ -139,32 +138,31 @@ private:
   int need_jacobians_i;
 
   // Fortran ordered Blitz arrays used when calling l_rad. They are initialized on first use
-  blitz::Array<double, 1> surface_param_f; 
-  blitz::Array<double, 1> tau_f; 
-  blitz::Array<double, 1> omega_f; 
-  blitz::Array<double, 3> pf_f; 
-  blitz::Array<double, 2> zmat_f; 
-  blitz::Array<double, 1> fscale_f; 
-  blitz::Array<double, 3> jac_atm_f; 
-  blitz::Array<double, 2> jac_surf_f; 
-  blitz::Array<double, 2> l_tau_f; 
-  blitz::Array<double, 2> l_omega_f; 
-  blitz::Array<double, 4> l_pf_f; 
-  blitz::Array<double, 3> l_zmat_f; 
-  blitz::Array<double, 2> l_fscale_f; 
-  mutable blitz::Array<double, 1> stokes_val_f; 
+  blitz::Array<double, 1> surface_param_f;
+  blitz::Array<double, 1> tau_f;
+  blitz::Array<double, 1> omega_f;
+  blitz::Array<double, 3> pf_f;
+  blitz::Array<double, 2> zmat_f;
+  blitz::Array<double, 1> fscale_f;
+  blitz::Array<double, 3> jac_atm_f;
+  blitz::Array<double, 2> jac_surf_f;
+  blitz::Array<double, 2> l_tau_f;
+  blitz::Array<double, 2> l_omega_f;
+  blitz::Array<double, 4> l_pf_f;
+  blitz::Array<double, 3> l_zmat_f;
+  blitz::Array<double, 2> l_fscale_f;
+  mutable blitz::Array<double, 1> stokes_val_f;
 
   /// This points to Fortran 90 structure. We have a copy up here in
   /// C++ because we maintain the lifetime of this object here.
-  mutable void *l_rad_struct;
-  LRadDriver()  : need_jacobians_i(0) {}
+  mutable void* l_rad_struct;
+  LRadDriver() : need_jacobians_i(0) {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
   template<class Archive>
-  void save(Archive & ar, const unsigned int version) const;
-  template<class Archive>
-  void load(Archive & ar, const unsigned int version);
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 }
 

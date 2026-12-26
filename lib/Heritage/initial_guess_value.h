@@ -3,7 +3,7 @@
 #include "composite_initial_guess.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This is a simple implementation of InitialGuessBuilder that just
   has variables used to give the apriori, initial guess, and
   covariance. Since the initial guess of often just the apriori, the
@@ -16,50 +16,57 @@ public:
   InitialGuessValue() {}
   virtual ~InitialGuessValue() {}
   int number_element() const override { return apriori_.rows(); }
-  void build_initial_value(blitz::Array<double, 1>& v, int index) 
-    const override;
+  void build_initial_value(blitz::Array<double, 1>& v,
+                           int index) const override;
   void build_apriori(blitz::Array<double, 1>& v, int index) const override;
-  void build_apriori_covariance(blitz::Array<double, 2>& m, 
-					int index) const override;
+  void build_apriori_covariance(blitz::Array<double, 2>& m,
+                                int index) const override;
 
-//-----------------------------------------------------------------------
-/// Apriori value
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Apriori value
+  //-----------------------------------------------------------------------
 
-  const blitz::Array<double, 1>& apriori() const {return apriori_;}
+  const blitz::Array<double, 1>& apriori() const { return apriori_; }
 
-//-----------------------------------------------------------------------
-/// Set apriori value
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Set apriori value
+  //-----------------------------------------------------------------------
 
-  void apriori(const blitz::Array<double, 1>& v) {apriori_.reference(v.copy());}
+  void apriori(const blitz::Array<double, 1>& v)
+  {
+    apriori_.reference(v.copy());
+  }
 
-  void apriori_subset(const blitz::Array<bool, 1>& Flag, 
-		      const blitz::Array<double, 1>& V);
-  void initial_guess_subset(const blitz::Array<bool, 1>& Flag, 
+  void apriori_subset(const blitz::Array<bool, 1>& Flag,
+                      const blitz::Array<double, 1>& V);
+  void initial_guess_subset(const blitz::Array<bool, 1>& Flag,
                             const blitz::Array<double, 1>& V);
-  void apriori_covariance_subset(const blitz::Array<bool, 1>& Flag, 
-				 const blitz::Array<double, 2>& V);
+  void apriori_covariance_subset(const blitz::Array<bool, 1>& Flag,
+                                 const blitz::Array<double, 2>& V);
 
-//-----------------------------------------------------------------------
-/// Apriori covariance value
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Apriori covariance value
+  //-----------------------------------------------------------------------
 
-  const blitz::Array<double, 2>& apriori_covariance() const 
-  {return apriori_covariance_;}
+  const blitz::Array<double, 2>& apriori_covariance() const
+  {
+    return apriori_covariance_;
+  }
 
-//-----------------------------------------------------------------------
-/// Set apriori covariance value
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Set apriori covariance value
+  //-----------------------------------------------------------------------
 
-  void apriori_covariance(const blitz::Array<double, 2>& m) 
-  {apriori_covariance_.reference(m.copy());}
+  void apriori_covariance(const blitz::Array<double, 2>& m)
+  {
+    apriori_covariance_.reference(m.copy());
+  }
 
-//-----------------------------------------------------------------------
-/// First guess value.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// First guess value.
+  //-----------------------------------------------------------------------
 
-  const blitz::Array<double, 1>& initial_guess() const 
+  const blitz::Array<double, 1>& initial_guess() const
   {
     if(initial_guess_.rows() > 0)
       return initial_guess_;
@@ -67,12 +74,14 @@ public:
       return apriori_;
   }
 
-//-----------------------------------------------------------------------
-/// Set first guess value.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Set first guess value.
+  //-----------------------------------------------------------------------
 
-  void initial_guess(const blitz::Array<double, 1>& v) 
-  {initial_guess_.reference(v.copy());}
+  void initial_guess(const blitz::Array<double, 1>& v)
+  {
+    initial_guess_.reference(v.copy());
+  }
 
   void print(std::ostream& Os) const override;
 
@@ -81,7 +90,7 @@ private:
   blitz::Array<double, 2> apriori_covariance_;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 FP_EXPORT_KEY(InitialGuessValue);

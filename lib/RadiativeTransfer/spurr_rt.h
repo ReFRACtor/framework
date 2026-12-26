@@ -8,7 +8,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   Abstract Interface for Rt classes based on Spurr driver 
   implementations
  *******************************************************************/
@@ -17,26 +17,23 @@ class SpurrRt : public RadiativeTransferSingleWn,
                 public Observer<RtAtmosphere>,
                 public boost::noncopyable {
 public:
-
   SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
           const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
-          const blitz::Array<double, 1>& Sza, 
-          const blitz::Array<double, 1>& Zen, 
-          const blitz::Array<double, 1>& Azm,
-          bool do_solar = true,
+          const blitz::Array<double, 1>& Sza,
+          const blitz::Array<double, 1>& Zen,
+          const blitz::Array<double, 1>& Azm, bool do_solar = true,
           bool do_thermal = false);
 
   /// Without default geometry: every call has to give its geometry, with
   /// stokes_single_wn_with_geometry.
   SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
           const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
-          bool do_solar = true,
-          bool do_thermal = false);
-  
+          bool do_solar = true, bool do_thermal = false);
+
   //-----------------------------------------------------------------------
   /// For performance, we cache some data as we calculate it. This
   /// becomes stale when the Atmosphere is changed, so we observe atm
-  /// and mark the cache when it changes. 
+  /// and mark the cache when it changes.
   //-----------------------------------------------------------------------
   void notify_update(const RtAtmosphere& Atm) override
   {
@@ -47,7 +44,10 @@ public:
 
   /// Number of stokes in returned stokes values
   /// Note that LIDORT will only ever calculate the first stoke index for I,
-  int number_stokes() const override { return stokes_coef->stokes_coefficient().cols(); }
+  int number_stokes() const override
+  {
+    return stokes_coef->stokes_coefficient().cols();
+  }
 
   /// Number of quadtature streams in the cosine half space
   int number_stream() const override = 0;
@@ -65,8 +65,14 @@ public:
 
   void print(std::ostream& Os, bool Short_form = false) const override;
 
-  blitz::Array<double, 1> stokes_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const override;
-  ArrayAd<double, 1> stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const override;
+  blitz::Array<double, 1>
+  stokes_single_wn(double Wn, int Spec_index,
+                   const boost::shared_ptr<OpticalProperties>& Opt_prop =
+                       NULL) const override;
+  ArrayAd<double, 1> stokes_and_jacobian_single_wn(
+      double Wn, int Spec_index,
+      const boost::shared_ptr<OpticalProperties>& Opt_prop =
+          NULL) const override;
 
   //-----------------------------------------------------------------------
   /// As stokes_single_wn, with the geometry given in the call instead of
@@ -81,18 +87,18 @@ public:
   /// object built without one can only be used through these calls.
   //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> stokes_single_wn_with_geometry
-  (double Wn, int Spec_index, double Sza, double Zen, double Azm,
-   const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+  virtual blitz::Array<double, 1> stokes_single_wn_with_geometry(
+      double Wn, int Spec_index, double Sza, double Zen, double Azm,
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
 
   //-----------------------------------------------------------------------
   /// As stokes_single_wn_with_geometry, with the Jacobian with
   /// respect to the state vector.
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn_with_geometry
-  (double Wn, int Spec_index, double Sza, double Zen, double Azm,
-   const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+  virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn_with_geometry(
+      double Wn, int Spec_index, double Sza, double Zen, double Azm,
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
 
   //-----------------------------------------------------------------------
   /// Stokes values for several viewing geometries that share the
@@ -106,24 +112,20 @@ public:
   /// geometry methods.
   //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 2> stokes_multi_view_single_wn
-  (double Wn, int Spec_index,
-   const blitz::Array<double, 1>& Sza,
-   const blitz::Array<double, 1>& Zen,
-   const blitz::Array<double, 1>& Azm,
-   const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+  virtual blitz::Array<double, 2> stokes_multi_view_single_wn(
+      double Wn, int Spec_index, const blitz::Array<double, 1>& Sza,
+      const blitz::Array<double, 1>& Zen, const blitz::Array<double, 1>& Azm,
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
 
   //-----------------------------------------------------------------------
   /// As stokes_multi_view_single_wn, with the Jacobian with respect to the
   /// state vector. The result is number of geometries x number_stokes().
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 2> stokes_and_jacobian_multi_view_single_wn
-  (double Wn, int Spec_index,
-   const blitz::Array<double, 1>& Sza,
-   const blitz::Array<double, 1>& Zen,
-   const blitz::Array<double, 1>& Azm,
-   const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+  virtual ArrayAd<double, 2> stokes_and_jacobian_multi_view_single_wn(
+      double Wn, int Spec_index, const blitz::Array<double, 1>& Sza,
+      const blitz::Array<double, 1>& Zen, const blitz::Array<double, 1>& Azm,
+      const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
 
   //-----------------------------------------------------------------------
   /// The various SpurrRtDriver have a very large state. Most of this
@@ -145,15 +147,14 @@ public:
 
   static bool serialize_full_state;
 
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override
-  { std::vector<boost::shared_ptr<GenericObject> > res =
-      RadiativeTransferSingleWn::subobject_list();
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res =
+        RadiativeTransferSingleWn::subobject_list();
     res.push_back(rt_driver_);
     return res;
   }
 protected:
-
   bool do_solar_sources, do_thermal_emission;
 
   boost::shared_ptr<Ground> ground_;
@@ -165,7 +166,7 @@ protected:
   //-----------------------------------------------------------------------
 
   boost::shared_ptr<SpurrRtDriver> rt_driver_;
-  
+
   // Last index we updated the altitude for. The last geometry (degrees)
   // set in the drivers is kept too; geo_valid is false when it has to be
   // set again.
@@ -176,38 +177,40 @@ protected:
   virtual void update_geometry(double Sza, double Zen, double Azm) const;
   static void check_geometry(double Sza, double Zen, double Azm);
   void check_default_geometry() const;
-  blitz::Array<double, 1> stokes_geometry
-  (double Wn, int Spec_index, double Sza, double Zen, double Azm,
-   const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
-  ArrayAd<double, 1> stokes_and_jacobian_geometry
-  (double Wn, int Spec_index, double Sza, double Zen, double Azm,
-   const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
+  blitz::Array<double, 1>
+  stokes_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm,
+                  const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
+  ArrayAd<double, 1> stokes_and_jacobian_geometry(
+      double Wn, int Spec_index, double Sza, double Zen, double Azm,
+      const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
   void update_multi_view_geometry(const blitz::Array<double, 1>& Sza,
                                   const blitz::Array<double, 1>& Zen,
                                   const blitz::Array<double, 1>& Azm) const;
-  ArrayAd<double, 1> state_vector_jacobian
-  (const blitz::Array<double, 1>& rad_driver,
-   const blitz::Array<double, 3>& jac_atm,
-   const blitz::Array<double, 2>& jac_surf_param,
-   const blitz::Array<double, 1>& jac_surf_temp,
-   const blitz::Array<double, 2>& jac_atm_temp,
-   const blitz::Array<double, 3>& jac_iv,
-   const ArrayAd<double, 1>& lidort_surface,
-   bool do_surface_pd,
-   const AutoDerivative<double>& surface_bb,
-   const ArrayAd<double, 1>& atmos_bb) const;
-  SpurrRt() : alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0), geo_azm(0) {}
+  ArrayAd<double, 1>
+  state_vector_jacobian(const blitz::Array<double, 1>& rad_driver,
+                        const blitz::Array<double, 3>& jac_atm,
+                        const blitz::Array<double, 2>& jac_surf_param,
+                        const blitz::Array<double, 1>& jac_surf_temp,
+                        const blitz::Array<double, 2>& jac_atm_temp,
+                        const blitz::Array<double, 3>& jac_iv,
+                        const ArrayAd<double, 1>& lidort_surface,
+                        bool do_surface_pd,
+                        const AutoDerivative<double>& surface_bb,
+                        const ArrayAd<double, 1>& atmos_bb) const;
+  SpurrRt()
+    : alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0),
+      geo_azm(0)
+  {
+  }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
   template<class Archive>
-  void save(Archive & ar, const unsigned int version) const;
-  template<class Archive>
-  void load(Archive & ar, const unsigned int version);
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 }
 
 FP_EXPORT_KEY(SpurrRt);
 #endif
-

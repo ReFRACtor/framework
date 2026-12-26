@@ -3,25 +3,28 @@
 #include "temperature_imp_base.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maintains the temperature portion of the state. The
   temperature is retrieved through an offset to an initial guess
   profile.
 *******************************************************************/
-class TemperatureOffset: virtual public TemperatureImpBase {
+class TemperatureOffset : virtual public TemperatureImpBase {
 public:
   TemperatureOffset(const boost::shared_ptr<Pressure>& Press,
                     double Temp_offset);
   virtual ~TemperatureOffset() {}
   void print(std::ostream& Os) const override;
 
-  std::string sub_state_identifier() const override { return "temperature_offset"; }
+  std::string sub_state_identifier() const override
+  {
+    return "temperature_offset";
+  }
   std::string state_vector_name_i(int i) const override;
 
   //-----------------------------------------------------------------------
   /// Temperature offset.
   //-----------------------------------------------------------------------
-  double temperature_offset() const {return coefficient()(0).value(); }
+  double temperature_offset() const { return coefficient()(0).value(); }
   double temperature_offset_uncertainty() const;
 
   //-----------------------------------------------------------------------
@@ -32,7 +35,7 @@ public:
 
   //-----------------------------------------------------------------------
   /// Pressure levels that temperature is on from ECMWF, used to write
-  /// to output file 
+  /// to output file
   //-----------------------------------------------------------------------
   virtual blitz::Array<double, 1> pressure_profile() const = 0;
 
@@ -51,12 +54,14 @@ protected:
   /// temperature of a level keeps its value when the levels move.
   //-----------------------------------------------------------------------
   virtual ArrayAd<double, 1> pressure_profile_ad() const
-  { return ArrayAd<double, 1>(pressure_profile()); }
+  {
+    return ArrayAd<double, 1>(pressure_profile());
+  }
   TemperatureOffset() {}
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

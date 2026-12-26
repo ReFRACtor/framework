@@ -17,15 +17,16 @@ BOOST_AUTO_TEST_CASE(basic)
   Array<double, 1> var(1805);
   firstIndex i1;
   var = i1 + 1;
-  boost::shared_ptr<DispersionPolynomial>
-    d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
+  boost::shared_ptr<DispersionPolynomial> d(
+      new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band"));
+  boost::shared_ptr<IlsTableLinear> ils_func(
+      new IlsTableLinear(hf, 0, "A-Band"));
   IlsGrating ils(d, ils_func);
 
   StateVector sv;
   sv.add_observer(ils);
-  Array<double,1> x(2);
+  Array<double, 1> x(2);
   x(0) = coeff(0);
   x(1) = 0;
   sv.update_state(x);
@@ -77,10 +78,11 @@ BOOST_AUTO_TEST_CASE(two_point_window)
   Array<double, 1> var(1805);
   firstIndex i1;
   var = i1 + 1;
-  boost::shared_ptr<DispersionPolynomial>
-    d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
+  boost::shared_ptr<DispersionPolynomial> d(
+      new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band"));
+  boost::shared_ptr<IlsTableLinear> ils_func(
+      new IlsTableLinear(hf, 0, "A-Band"));
   double ext = 0.1;
   IlsGrating ils(d, ils_func, DoubleWithUnit(ext, units::inv_cm));
   std::vector<int> plist;
@@ -102,10 +104,12 @@ BOOST_AUTO_TEST_CASE(two_point_window)
   // Both points left of the window: one point (the last) in it
   Array<double, 1> wn1(2);
   wn1 = c - 3 * ext, c - 2 * ext;
-  CHECK_THROW_EXCEPTION_CONTAINS(ils.apply_ils(wn1, rad, plist),
-                                 "Only 1 high resolution grid points available");
-  CHECK_THROW_EXCEPTION_CONTAINS(ils.apply_ils(wn1, rad_ad, plist),
-                                 "Only 1 high resolution grid points available");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      ils.apply_ils(wn1, rad, plist),
+      "Only 1 high resolution grid points available");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      ils.apply_ils(wn1, rad_ad, plist),
+      "Only 1 high resolution grid points available");
 }
 
 // Origin: plan FT9 step 4f, bug list row 140
@@ -116,18 +120,20 @@ BOOST_AUTO_TEST_CASE(size_mismatch_message)
   Array<double, 1> var(1805);
   firstIndex i1;
   var = i1 + 1;
-  boost::shared_ptr<DispersionPolynomial>
-    d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
+  boost::shared_ptr<DispersionPolynomial> d(
+      new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band"));
+  boost::shared_ptr<IlsTableLinear> ils_func(
+      new IlsTableLinear(hf, 0, "A-Band"));
   IlsGrating ils(d, ils_func);
   std::vector<int> plist(1, 403);
   Array<double, 1> wn(3), rad(2);
   wn = 1, 2, 3;
   rad = 1, 1;
-  CHECK_THROW_EXCEPTION_CONTAINS(ils.apply_ils(wn, rad, plist), "sizes 3 and 2");
-  CHECK_THROW_EXCEPTION_CONTAINS(ils.apply_ils(wn, ArrayAd<double, 1>(rad), plist),
+  CHECK_THROW_EXCEPTION_CONTAINS(ils.apply_ils(wn, rad, plist),
                                  "sizes 3 and 2");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      ils.apply_ils(wn, ArrayAd<double, 1>(rad), plist), "sizes 3 and 2");
 }
 
 // Origin: F0 step 9, bug 161
@@ -141,10 +147,11 @@ BOOST_AUTO_TEST_CASE(no_variables)
   Array<double, 1> var(1805);
   firstIndex i1;
   var = i1 + 1;
-  boost::shared_ptr<DispersionPolynomial>
-    d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
+  boost::shared_ptr<DispersionPolynomial> d(
+      new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band"));
+  boost::shared_ptr<IlsTableLinear> ils_func(
+      new IlsTableLinear(hf, 0, "A-Band"));
   IlsGrating ils(d, ils_func);
   std::vector<int> plist;
   for(int i = 403; i <= 414; ++i)
@@ -153,9 +160,11 @@ BOOST_AUTO_TEST_CASE(no_variables)
   Array<double, 1> wn_in, rad_hres_in;
   expected >> wn_in >> rad_hres_in;
   BOOST_CHECK(d->pixel_grid().data_ad().is_constant());
-  ArrayAd<double, 1> res = ils.apply_ils(wn_in, ArrayAd<double, 1>(rad_hres_in), plist);
+  ArrayAd<double, 1> res =
+      ils.apply_ils(wn_in, ArrayAd<double, 1>(rad_hres_in), plist);
   BOOST_CHECK(res.is_constant());
-  BOOST_CHECK_MATRIX_CLOSE(res.value(), ils.apply_ils(wn_in, rad_hres_in, plist));
+  BOOST_CHECK_MATRIX_CLOSE(res.value(),
+                           ils.apply_ils(wn_in, rad_hres_in, plist));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

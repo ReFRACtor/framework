@@ -5,9 +5,9 @@ using namespace FullPhysics;
 
 template<class Archive>
 void Altitude::serialize(Archive& ar,
-			 [[maybe_unused]] const unsigned int version)
+                         [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableAltitude);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableAltitude);
 }
 
 FP_IMPLEMENT(Altitude);
@@ -36,11 +36,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Return altitude at the pressure grid.
-//-----------------------------------------------------------------------
-ArrayAdWithUnit<double, 1> Altitude::altitude_grid(const Pressure& P, Pressure::PressureGridType Gtype) 
-const
+    //-----------------------------------------------------------------------
+    /// Return altitude at the pressure grid.
+    //-----------------------------------------------------------------------
+    ArrayAdWithUnit<double, 1> Altitude::altitude_grid(
+        const Pressure& P, Pressure::PressureGridType Gtype) const
 {
   ArrayAdWithUnit<double, 1> pgrid = P.pressure_grid(Gtype);
   blitz::Array<AutoDerivative<double>, 1> res(pgrid.rows());

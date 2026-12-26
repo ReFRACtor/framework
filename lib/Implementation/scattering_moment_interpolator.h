@@ -6,7 +6,7 @@
 #include "auto_derivative.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   The calculation of the phase function scattering matrix moments is
   fairly expensive. As an optimization, we interpolate between full
   calculated points to get the points in between. This class handles
@@ -16,31 +16,32 @@ namespace FullPhysics {
   uses this class to speed up its calculations.
 *******************************************************************/
 
-class ScatteringMomentInterpolate2Point : public Printable<ScatteringMomentInterpolate2Point> {
+class ScatteringMomentInterpolate2Point
+  : public Printable<ScatteringMomentInterpolate2Point> {
 public:
-//-----------------------------------------------------------------------
-/// Constructor, this takes the two wave numbers and scattering
-/// matrices to interpolate.
-//-----------------------------------------------------------------------
-  ScatteringMomentInterpolate2Point(double Wn1, 
-		      const blitz::Array<double, 2>& Pf_mom1,
-		      double Wn2, 
-		      const blitz::Array<double, 2>& Pf_mom2)
-  : wn0(Wn1), pf0(Pf_mom1), delta_pf0((Pf_mom2 - Pf_mom1)/(Wn2 - Wn1))
+  //-----------------------------------------------------------------------
+  /// Constructor, this takes the two wave numbers and scattering
+  /// matrices to interpolate.
+  //-----------------------------------------------------------------------
+  ScatteringMomentInterpolate2Point(double Wn1,
+                                    const blitz::Array<double, 2>& Pf_mom1,
+                                    double Wn2,
+                                    const blitz::Array<double, 2>& Pf_mom2)
+    : wn0(Wn1), pf0(Pf_mom1), delta_pf0((Pf_mom2 - Pf_mom1) / (Wn2 - Wn1))
   {
     range_max_check(Wn1, Wn2);
   }
-//-----------------------------------------------------------------------
-/// Interpolate the data to give the phase function scattering
-/// moments for the given wave number. You can optionally specify the
-/// number of moments and scattering matrix elements to return, the
-/// default is to return all of them. This returns a matrix that is 
-/// number_moment + 1 x number scattering elements in
-/// size. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Interpolate the data to give the phase function scattering
+  /// moments for the given wave number. You can optionally specify the
+  /// number of moments and scattering matrix elements to return, the
+  /// default is to return all of them. This returns a matrix that is
+  /// number_moment + 1 x number scattering elements in
+  /// size.
+  //-----------------------------------------------------------------------
 
-  blitz::Array<double, 2> 
-    operator()(double wn, int nummom = -1, int numscat = -1) const
+  blitz::Array<double, 2> operator()(double wn, int nummom = -1,
+                                     int numscat = -1) const
   {
     using namespace blitz;
     Range r1, r2;
@@ -64,7 +65,10 @@ public:
     res(r1, ra) = pf0(r1, r2) + delta_pf0(r1, r2) * (wn - wn0);
     return res;
   }
-  void print(std::ostream& Os) const { Os << "ScatteringMomentInterpolate2Point"; }
+  void print(std::ostream& Os) const
+  {
+    Os << "ScatteringMomentInterpolate2Point";
+  }
 private:
   double wn0;
   blitz::Array<double, 2> pf0;
@@ -72,47 +76,49 @@ private:
   ScatteringMomentInterpolate2Point() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-class ScatteringMomentInterpolate : public Printable<ScatteringMomentInterpolate> {
+class ScatteringMomentInterpolate
+  : public Printable<ScatteringMomentInterpolate> {
 public:
-  template<class I1, class I2> ScatteringMomentInterpolate(I1 xstart, I1 xend,
-							   I2 ystart)
+  template<class I1, class I2>
+  ScatteringMomentInterpolate(I1 xstart, I1 xend, I2 ystart)
   {
     while(xstart != xend) {
       double x0 = *xstart++;
       const blitz::Array<double, 2>& y0 = *ystart++;
       if(xstart == xend)
-	return;
+        return;
       double x1 = *xstart;
       const blitz::Array<double, 2>& y1 = *ystart;
       if(x1 <= x0)
-	throw Exception("X needs to be sorted");
-      inter[x1] = boost::shared_ptr<ScatteringMomentInterpolate2Point>
-	(new ScatteringMomentInterpolate2Point(x0, y0, x1, y1));
+        throw Exception("X needs to be sorted");
+      inter[x1] = boost::shared_ptr<ScatteringMomentInterpolate2Point>(
+          new ScatteringMomentInterpolate2Point(x0, y0, x1, y1));
     }
   }
-  blitz::Array<double, 2> 
-  operator()(double x, int nummom = -1, int nscatt = -1) const
-  { 
-    typedef
-      std::map<double, boost::shared_ptr<ScatteringMomentInterpolate2Point> >::const_iterator Itype;
+  blitz::Array<double, 2> operator()(double x, int nummom = -1,
+                                     int nscatt = -1) const
+  {
+    typedef std::map<double,
+                     boost::shared_ptr<ScatteringMomentInterpolate2Point>>::
+        const_iterator Itype;
     Itype i = inter.lower_bound(x);
-    if(i == inter.end())	// If we are past the upper end, 
-				// then extrapolate
+    if(i == inter.end()) // If we are past the upper end,
+                         // then extrapolate
       return (*inter.rbegin()->second)(x, nummom, nscatt);
     else
       return (*i->second)(x, nummom, nscatt);
   }
   void print(std::ostream& Os) const { Os << "ScatteringMomentInterpolate"; }
 private:
-  std::map<double, boost::shared_ptr<ScatteringMomentInterpolate2Point> > inter;
+  std::map<double, boost::shared_ptr<ScatteringMomentInterpolate2Point>> inter;
   ScatteringMomentInterpolate() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
-};  
+  void serialize(Archive& ar, const unsigned int version);
+};
 }
 
 FP_EXPORT_KEY(ScatteringMomentInterpolate2Point);

@@ -15,13 +15,15 @@ namespace {
 // would; BadSampleNoiseModel's test does the same).
 class FixedNoiseModel : public NoiseModel {
 public:
-  FixedNoiseModel(const std::vector<Array<double, 1> >& U) : u(U) {}
-  Array<double, 1> uncertainty(int Spec_index,
-                                      [[maybe_unused]] const Array<double, 1>& Radiance)
-    const override
-  { return u[static_cast<std::size_t>(Spec_index)]; }
+  FixedNoiseModel(const std::vector<Array<double, 1>>& U) : u(U) {}
+  Array<double, 1>
+  uncertainty(int Spec_index,
+              [[maybe_unused]] const Array<double, 1>& Radiance) const override
+  {
+    return u[static_cast<std::size_t>(Spec_index)];
+  }
   void print(std::ostream& Os) const override { Os << "FixedNoiseModel"; }
-  std::vector<Array<double, 1> > u;
+  std::vector<Array<double, 1>> u;
 };
 
 // A noise model that makes a new array on each call: sqrt of the
@@ -29,8 +31,11 @@ public:
 class SqrtNoiseModel : public NoiseModel {
 public:
   Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
-                                      const Array<double, 1>& Radiance) const override
-  { Array<double, 1> res(sqrt(Radiance)); return res; }
+                               const Array<double, 1>& Radiance) const override
+  {
+    Array<double, 1> res(sqrt(Radiance));
+    return res;
+  }
   void print(std::ostream& Os) const override { Os << "SqrtNoiseModel"; }
 };
 }
@@ -42,7 +47,7 @@ BOOST_AUTO_TEST_CASE(base)
   boost::shared_ptr<NoiseModel> base_noise(new SqrtNoiseModel);
   SpectrallyResolvedNoise spec_noise(base_noise);
 
-  std::vector<Array<double,1> > rad;
+  std::vector<Array<double, 1>> rad;
   for(int sz : {5, 7, 3}) {
     Array<double, 1> r(sz);
     for(int i = 0; i < sz; ++i)
@@ -52,9 +57,12 @@ BOOST_AUTO_TEST_CASE(base)
 
   // The uncertainty is passed through if no coefficients are set
   for(int spec_idx = 0; spec_idx < static_cast<int>(rad.size()); spec_idx++)
-    BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(spec_idx, rad[static_cast<std::size_t>(spec_idx)]),
-                                 base_noise->uncertainty(spec_idx, rad[static_cast<std::size_t>(spec_idx)]),
-                                 1e-14);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(
+        spec_noise.uncertainty(spec_idx,
+                               rad[static_cast<std::size_t>(spec_idx)]),
+        base_noise->uncertainty(spec_idx,
+                                rad[static_cast<std::size_t>(spec_idx)]),
+        1e-14);
 
   // Coefficients for band 1 only: band 1 scaled element by element,
   // bands 0 and 2 still passed through.
@@ -62,7 +70,8 @@ BOOST_AUTO_TEST_CASE(base)
   coeffs = 1, 2, 3, 4, 5, 6, 7;
   spec_noise.set_noise_coefficients(1, coeffs);
   Array<double, 1> expect(sqrt(rad[1]) * coeffs);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(1, rad[1]), expect, 1e-14);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(1, rad[1]), expect,
+                               1e-14);
   BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(0, rad[0]),
                                base_noise->uncertainty(0, rad[0]), 1e-14);
   BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(2, rad[2]),
@@ -76,10 +85,13 @@ BOOST_AUTO_TEST_CASE(base)
     c = scaling;
     spec_noise.set_noise_coefficients(spec_idx, c);
     Array<double, 1> e(sqrt(rad[static_cast<std::size_t>(spec_idx)]) * scaling);
-    BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(spec_idx, rad[static_cast<std::size_t>(spec_idx)]),
-                                 e, 1e-14);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(
+        spec_noise.uncertainty(spec_idx,
+                               rad[static_cast<std::size_t>(spec_idx)]),
+        e, 1e-14);
   }
-  BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(1, rad[1]), expect, 1e-14);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(spec_noise.uncertainty(1, rad[1]), expect,
+                               1e-14);
 
   // An empty coefficient array means "pass through" again
   spec_noise.set_noise_coefficients(1, Array<double, 1>());
@@ -100,8 +112,8 @@ BOOST_AUTO_TEST_CASE(base_model_not_changed)
 {
   Array<double, 1> u0(3);
   u0 = 1, 2, 3;
-  boost::shared_ptr<FixedNoiseModel> base_noise
-    (new FixedNoiseModel({u0.copy()}));
+  boost::shared_ptr<FixedNoiseModel> base_noise(
+      new FixedNoiseModel({u0.copy()}));
   SpectrallyResolvedNoise spec_noise(base_noise);
   Array<double, 1> c(3);
   c = 10;

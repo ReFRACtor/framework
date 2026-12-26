@@ -7,39 +7,41 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   Adds a spectrally varying modification to an existing noise 
   model. Noise coefficents scale the parent noise
   model's uncertainty at certain grid points.
 *******************************************************************/
 
-class SpectrallyResolvedNoise: public NoiseModel {
+class SpectrallyResolvedNoise : public NoiseModel {
 public:
-
   //-----------------------------------------------------------------------
   /// Create a new SpectrallyResolvedNoise modifying an existing noise
   /// model. The created object should be used in place of the base model.
   /// The noise coefficents for each band must be set individually since
   /// they might vary in size
   //-----------------------------------------------------------------------
-  SpectrallyResolvedNoise(boost::shared_ptr<NoiseModel> Base_model) : base_model_(Base_model) {};
+  SpectrallyResolvedNoise(boost::shared_ptr<NoiseModel> Base_model)
+    : base_model_(Base_model) {};
 
-  blitz::Array<double, 1> uncertainty(int Spec_index, const blitz::Array<double, 1>& Radiance) const override;
-  virtual void set_noise_coefficients(int Spec_index, const blitz::Array<double, 1> Noise_coeff); 
+  blitz::Array<double, 1>
+  uncertainty(int Spec_index,
+              const blitz::Array<double, 1>& Radiance) const override;
+  virtual void
+  set_noise_coefficients(int Spec_index,
+                         const blitz::Array<double, 1> Noise_coeff);
 
   void print(std::ostream& Os) const override;
 
 private:
   boost::shared_ptr<NoiseModel> base_model_;
-  mutable std::vector<blitz::Array<double, 1> > band_noise_coeffs_;
+  mutable std::vector<blitz::Array<double, 1>> band_noise_coeffs_;
   SpectrallyResolvedNoise() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 
 FP_EXPORT_KEY(SpectrallyResolvedNoise);
 #endif
-
-

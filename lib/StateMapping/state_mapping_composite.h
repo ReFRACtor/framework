@@ -6,7 +6,7 @@
 #include <boost/range/adaptor/reversed.hpp>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class implements chaining together multiple mappings, applying
   the operations in the order they are supplied. It is up to the user
   to ensure that the chaining makes sense for the maps involved.
@@ -24,7 +24,8 @@ public:
   /// Default Constructor.
   //-----------------------------------------------------------------------
 
-  StateMappingComposite(const std::vector<boost::shared_ptr<StateMapping> >& Mappings)
+  StateMappingComposite(
+      const std::vector<boost::shared_ptr<StateMapping>>& Mappings)
     : mappings(Mappings)
   {
   }
@@ -33,7 +34,8 @@ public:
   /// Apply the mapped state operation from each mapping
   //-----------------------------------------------------------------------
 
-  ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const override
+  ArrayAd<double, 1>
+  mapped_state(const ArrayAd<double, 1>& retrieval_values) const override
   {
     ArrayAd<double, 1> mapped_values = retrieval_values.copy();
     for(auto map : mappings)
@@ -46,10 +48,11 @@ public:
   /// mapping
   //-----------------------------------------------------------------------
 
-  ArrayAd<double, 1> retrieval_state(const ArrayAd<double, 1>& initial_values) const override
+  ArrayAd<double, 1>
+  retrieval_state(const ArrayAd<double, 1>& initial_values) const override
   {
     ArrayAd<double, 1> init_values = initial_values.copy();
-    for(auto map: boost::adaptors::reverse(mappings))
+    for(auto map : boost::adaptors::reverse(mappings))
       init_values.reference(map->retrieval_state(init_values));
     return init_values;
   }
@@ -61,37 +64,36 @@ public:
   //-----------------------------------------------------------------------
   int state_vector_name_index(const int retrieval_state_index) const override
   {
-      int initial_index = retrieval_state_index;
-      BOOST_FOREACH(boost::shared_ptr<StateMapping> map, mappings) {
-          initial_index = map->state_vector_name_index(initial_index);
-      }
-      return initial_index;
+    int initial_index = retrieval_state_index;
+    BOOST_FOREACH(boost::shared_ptr<StateMapping> map, mappings) {
+      initial_index = map->state_vector_name_index(initial_index);
+    }
+    return initial_index;
   }
 
   //-----------------------------------------------------------------------
   /// Determing map name from the composed mappings
   //-----------------------------------------------------------------------
-  
+
   std::string name() const override
-  { 
-      std::string map_name = "";
-      for(std::size_t map_idx = 0; map_idx < mappings.size(); map_idx++) {
-          map_name += mappings[map_idx]->name();
-          if (map_idx != mappings.size()-1) {
-              map_name += ", ";
-          }
+  {
+    std::string map_name = "";
+    for(std::size_t map_idx = 0; map_idx < mappings.size(); map_idx++) {
+      map_name += mappings[map_idx]->name();
+      if(map_idx != mappings.size() - 1) {
+        map_name += ", ";
       }
-      return map_name;
+    }
+    return map_name;
   }
 
 private:
-
   StateMappingComposite() { ; }
 
-  std::vector<boost::shared_ptr<StateMapping> > mappings;
+  std::vector<boost::shared_ptr<StateMapping>> mappings;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

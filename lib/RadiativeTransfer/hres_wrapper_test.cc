@@ -32,9 +32,10 @@ BOOST_AUTO_TEST_CASE(forwards_to_the_wrapped_rt)
   check_snapshot_ad("stokes_and_jacobian", stj);
   // The class built by the serialization has no wrapped RT until it is read
   if(have_serialize_supported()) {
-    boost::shared_ptr<HresWrapper> wp = boost::make_shared<HresWrapper>(lidort_rt);
+    boost::shared_ptr<HresWrapper> wp =
+        boost::make_shared<HresWrapper>(lidort_rt);
     boost::shared_ptr<HresWrapper> wr =
-      serialize_read_string<HresWrapper>(serialize_write_string(wp));
+        serialize_read_string<HresWrapper>(serialize_write_string(wp));
     BOOST_CHECK_EQUAL(wr->number_stream(), lidort_rt->number_stream());
   }
 }

@@ -7,15 +7,14 @@
 #include "array_ad.h"
 #include "state_mapping.h"
 
-
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class implements log encoding of coeffs for the retrieval view
   while using the real (linear) values for the forward model view.
 
   For additional information see docs for StateMapping class.
 *******************************************************************/
-class StateMappingLog : public StateMapping  {
+class StateMappingLog : public StateMapping {
 public:
   //-----------------------------------------------------------------------
   /// Default Constructor.
@@ -23,17 +22,19 @@ public:
 
   StateMappingLog() {};
   virtual ~StateMappingLog() {}
-  
-  ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values)
-    const override {
+
+  ArrayAd<double, 1>
+  mapped_state(const ArrayAd<double, 1>& retrieval_values) const override
+  {
     blitz::Array<AutoDerivative<double>, 1> res(retrieval_values.rows());
     for(int i = 0; i < res.rows(); ++i)
       res(i) = std::exp(retrieval_values(i));
     return ArrayAd<double, 1>(res);
   }
-  
-  ArrayAd<double, 1> retrieval_state
-  (const ArrayAd<double, 1>& initial_values) const override {
+
+  ArrayAd<double, 1>
+  retrieval_state(const ArrayAd<double, 1>& initial_values) const override
+  {
     blitz::Array<AutoDerivative<double>, 1> res(initial_values.rows());
     for(int i = 0; i < res.rows(); ++i)
       res(i) = std::log(initial_values(i));
@@ -45,7 +46,7 @@ public:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

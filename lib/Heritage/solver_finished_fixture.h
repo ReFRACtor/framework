@@ -7,7 +7,7 @@
 #include "connor_error_analysis.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This is a test fixture that puts us into the state we are in after
   doing the solver step of l2_fp. This is for the same run as
   l2_fp_run does, we just skip over the actual solving step. This is

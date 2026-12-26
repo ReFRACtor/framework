@@ -7,7 +7,7 @@
 #include "sub_state_vector_array.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class calculates the wavenumber for each sample in a single
   band of an Instrument.
 *******************************************************************/
@@ -17,9 +17,13 @@ class SampleGrid : public Printable<SampleGrid>,
 public:
   virtual ~SampleGrid() {}
   void add_observer(Observer<SampleGrid>& Obs) override
-  { add_observer_do(Obs, *this);}
+  {
+    add_observer_do(Obs, *this);
+  }
   void remove_observer(Observer<SampleGrid>& Obs) override
-  { remove_observer_do(Obs, *this);}
+  {
+    remove_observer_do(Obs, *this);
+  }
 
   //-----------------------------------------------------------------------
   /// Returns as list of grid points for each instrument sample, and the
@@ -37,12 +41,11 @@ public:
   /// processing.
   //-----------------------------------------------------------------------
   virtual SpectralDomain pixel_grid() const { return this->sample_grid(); }
-  virtual void print(std::ostream& Os) const
-  { Os << "SampleGrid";}
+  virtual void print(std::ostream& Os) const { Os << "SampleGrid"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

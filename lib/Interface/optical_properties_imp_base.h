@@ -10,7 +10,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   Helper class to return aerosol phase functions. Due to the 
   computational expense of computing these values it is a good idea
   to delay computation until the number of moments and scattering
@@ -18,71 +18,77 @@ namespace FullPhysics {
   encapsulating those calls.
  *******************************************************************/
 
-class AerosolPhaseFunctionHelper :
-    public Printable<AerosolPhaseFunctionHelper> {
+class AerosolPhaseFunctionHelper
+  : public Printable<AerosolPhaseFunctionHelper> {
 public:
   AerosolPhaseFunctionHelper() {}
   virtual ~AerosolPhaseFunctionHelper() {}
-  virtual const std::vector<ArrayAd<double, 3> >
+  virtual const std::vector<ArrayAd<double, 3>>
   phase_function_moments_per_particle(int num_moments = -1,
-				      int num_scattering = -1) const = 0;
-//-----------------------------------------------------------------------
-/// Print description of object.
-//-----------------------------------------------------------------------
+                                      int num_scattering = -1) const = 0;
+  //-----------------------------------------------------------------------
+  /// Print description of object.
+  //-----------------------------------------------------------------------
 
   virtual void print(std::ostream& Os) const
-  {Os << "AerosolPhaseFunctionHelper";}
+  {
+    Os << "AerosolPhaseFunctionHelper";
+  }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
   Pass through passed aerosol moments, in this case the number of
   moments and scattering are trimmed from the inputs
 *******************************************************************/
 
 class AerosolPhaseFunctionPassThruHelper : public AerosolPhaseFunctionHelper {
 public:
-  AerosolPhaseFunctionPassThruHelper
-  (const std::vector<ArrayAd<double, 3> >& aerosol_pf_moments);
-  const std::vector<ArrayAd<double, 3> >
+  AerosolPhaseFunctionPassThruHelper(
+      const std::vector<ArrayAd<double, 3>>& aerosol_pf_moments);
+  const std::vector<ArrayAd<double, 3>>
   phase_function_moments_per_particle(int num_moments = -1,
-				      int num_scattering = -1) const override;
+                                      int num_scattering = -1) const override;
   void print(std::ostream& Os) const override
-  {Os << "AerosolPhaseFunctionPassThruHelper";}
+  {
+    Os << "AerosolPhaseFunctionPassThruHelper";
+  }
 private:
-  std::vector<ArrayAd<double, 3> > aerosol_pf_moments_in;
+  std::vector<ArrayAd<double, 3>> aerosol_pf_moments_in;
   AerosolPhaseFunctionPassThruHelper() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
   Compute aerosol phase functions using the Aerosol class hiearchy
 *******************************************************************/
 
 class AerosolPhaseFunctionComputeHelper : public AerosolPhaseFunctionHelper {
 public:
   AerosolPhaseFunctionComputeHelper(const DoubleWithUnit spectral_point,
-				    const boost::shared_ptr<Aerosol>& aerosol);
-  const std::vector<ArrayAd<double, 3> >
+                                    const boost::shared_ptr<Aerosol>& aerosol);
+  const std::vector<ArrayAd<double, 3>>
   phase_function_moments_per_particle(int num_moments = -1,
-				      int num_scattering = -1) const override;
+                                      int num_scattering = -1) const override;
   void print(std::ostream& Os) const override
-  {Os << "AerosolPhaseFunctionComputeHelper";}
+  {
+    Os << "AerosolPhaseFunctionComputeHelper";
+  }
 private:
   double wn;
   boost::shared_ptr<Aerosol> aerosol_;
   AerosolPhaseFunctionComputeHelper() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
   Represents the optical properties for a single spectral point.
   The intention is to contain all the information calculated from
   the atmosphere needed for a radiative transfer calculation along
@@ -91,83 +97,105 @@ private:
 
 class OpticalPropertiesImpBase : public virtual OpticalProperties {
 public:
-  OpticalPropertiesImpBase() : initialized(false), cached_num_moments(-1),
-			       cached_num_scattering(-1),
-			       portion_num_moments(-1), portion_num_scattering(-1),
-			       total_num_moments(-1), total_num_scattering(-1) {}
+  OpticalPropertiesImpBase()
+    : initialized(false), cached_num_moments(-1), cached_num_scattering(-1),
+      portion_num_moments(-1), portion_num_scattering(-1),
+      total_num_moments(-1), total_num_scattering(-1)
+  {
+  }
 
-//-----------------------------------------------------------------------
-/// Deconstructor
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Deconstructor
+  //-----------------------------------------------------------------------
 
   virtual ~OpticalPropertiesImpBase() = default;
 
-//-----------------------------------------------------------------------
-/// Sizes of types of information stored
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Sizes of types of information stored
+  //-----------------------------------------------------------------------
 
   int number_layers() const override
-  { assert_sizes(); return rayleigh_optical_depth_.rows(); }
+  {
+    assert_sizes();
+    return rayleigh_optical_depth_.rows();
+  }
   int number_gas_particles() const override
-  { assert_sizes(); return gas_optical_depth_per_particle_.cols(); }
+  {
+    assert_sizes();
+    return gas_optical_depth_per_particle_.cols();
+  }
   int number_aerosol_particles() const override
   {
     assert_sizes();
     return aerosol_extinction_optical_depth_per_particle_.cols();
   }
- 
-//-----------------------------------------------------------------------
-// These accessors simply return what was passed in
-//-----------------------------------------------------------------------
-    
-//-----------------------------------------------------------------------
-/// Returns Rayleigh optical depth for each layer: \f$ \tau_{ray,l}
-/// \f$
-//-----------------------------------------------------------------------
-  
+
+  //-----------------------------------------------------------------------
+  // These accessors simply return what was passed in
+  //-----------------------------------------------------------------------
+
+  //-----------------------------------------------------------------------
+  /// Returns Rayleigh optical depth for each layer: \f$ \tau_{ray,l}
+  /// \f$
+  //-----------------------------------------------------------------------
+
   ArrayAd<double, 1> rayleigh_optical_depth() const override
-  { assert_init(); return rayleigh_optical_depth_; }
+  {
+    assert_init();
+    return rayleigh_optical_depth_;
+  }
 
-//-----------------------------------------------------------------------
-/// Returns Gas Absorber optical depth for each layer and particle
-/// type: \f$ \tau_{gas,lp} \f$
-//-----------------------------------------------------------------------
-  
+  //-----------------------------------------------------------------------
+  /// Returns Gas Absorber optical depth for each layer and particle
+  /// type: \f$ \tau_{gas,lp} \f$
+  //-----------------------------------------------------------------------
+
   ArrayAd<double, 2> gas_optical_depth_per_particle() const override
-  { assert_init(); return gas_optical_depth_per_particle_; }
+  {
+    assert_init();
+    return gas_optical_depth_per_particle_;
+  }
 
-//-----------------------------------------------------------------------
-/// Returns Aerosol extinction optical depth for each layer and particle type: \f$ \tau_{aer\_ext,lp} \f$
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Returns Aerosol extinction optical depth for each layer and particle type: \f$ \tau_{aer\_ext,lp} \f$
+  //-----------------------------------------------------------------------
 
-  ArrayAd<double, 2> aerosol_extinction_optical_depth_per_particle()
-    const override
-  { assert_init(); return aerosol_extinction_optical_depth_per_particle_; }
+  ArrayAd<double, 2>
+  aerosol_extinction_optical_depth_per_particle() const override
+  {
+    assert_init();
+    return aerosol_extinction_optical_depth_per_particle_;
+  }
 
-//-----------------------------------------------------------------------
-/// Returns Aerosol scattering optical depth for each layer and particle type: \f$ \tau_{aer\_sca,lp} \f$
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Returns Aerosol scattering optical depth for each layer and particle type: \f$ \tau_{aer\_sca,lp} \f$
+  //-----------------------------------------------------------------------
 
-  ArrayAd<double, 2> aerosol_scattering_optical_depth_per_particle()
-    const override
-  { assert_init(); return aerosol_scattering_optical_depth_per_particle_; }
+  ArrayAd<double, 2>
+  aerosol_scattering_optical_depth_per_particle() const override
+  {
+    assert_init();
+    return aerosol_scattering_optical_depth_per_particle_;
+  }
 
-//-----------------------------------------------------------------------
-/// Returns aerosol phase function moments per particle
-/// Dimensions: num_moments x num_layers x num_scattering
-//-----------------------------------------------------------------------
-  
-  const std::vector<ArrayAd<double, 3> >
-  aerosol_phase_function_moments_per_particle(int num_moments = -1,
-					      int num_scattering = -1) const override;
+  //-----------------------------------------------------------------------
+  /// Returns aerosol phase function moments per particle
+  /// Dimensions: num_moments x num_layers x num_scattering
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-// These accessors only calculate their value if their stored value is empty
-//-----------------------------------------------------------------------
+  const std::vector<ArrayAd<double, 3>>
+  aerosol_phase_function_moments_per_particle(
+      int num_moments = -1, int num_scattering = -1) const override;
+
+  //-----------------------------------------------------------------------
+  // These accessors only calculate their value if their stored value is empty
+  //-----------------------------------------------------------------------
 
   ArrayAd<double, 1> gas_optical_depth_per_layer() const override;
-  ArrayAd<double, 1> aerosol_extinction_optical_depth_per_layer() const override;
-  ArrayAd<double, 1> aerosol_scattering_optical_depth_per_layer() const override;
+  ArrayAd<double, 1>
+  aerosol_extinction_optical_depth_per_layer() const override;
+  ArrayAd<double, 1>
+  aerosol_scattering_optical_depth_per_layer() const override;
 
   ArrayAd<double, 1> total_optical_depth() const override;
   ArrayAd<double, 1> total_single_scattering_albedo() const override;
@@ -177,27 +205,31 @@ public:
 
   virtual boost::shared_ptr<AerosolPhaseFunctionHelper>
   aerosol_phase_function_helper() const
-  { return aerosol_phase_function_helper_; }
+  {
+    return aerosol_phase_function_helper_;
+  }
 
-  ArrayAd<double, 3>
-  rayleigh_phase_function_moments_portion(int num_scattering = -1) const override;
-  ArrayAd<double, 3>
-  aerosol_phase_function_moments_portion(int num_moments = -1,
-					 int num_scattering = -1) const override;
+  ArrayAd<double, 3> rayleigh_phase_function_moments_portion(
+      int num_scattering = -1) const override;
+  ArrayAd<double, 3> aerosol_phase_function_moments_portion(
+      int num_moments = -1, int num_scattering = -1) const override;
   ArrayAd<double, 3>
   total_phase_function_moments(int num_moments = -1,
-			       int num_scattering = -1) const override;
+                               int num_scattering = -1) const override;
 
-//-----------------------------------------------------------------------
-/// Matrix that can be multiplied by the jacobians output by this
-/// class to provide jacobians with respect to the original input
-/// variables Size is num_layers x num_intermediate_jacobians x
-/// num_input_jacobians
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Matrix that can be multiplied by the jacobians output by this
+  /// class to provide jacobians with respect to the original input
+  /// variables Size is num_layers x num_intermediate_jacobians x
+  /// num_input_jacobians
+  //-----------------------------------------------------------------------
 
   blitz::Array<double, 3> intermediate_jacobian() const override
-  { assert_init(); return intermediate_jacobian_; }
-    
+  {
+    assert_init();
+    return intermediate_jacobian_;
+  }
+
 protected:
   // Initialization protection
   bool initialized;
@@ -241,8 +273,8 @@ protected:
   mutable int total_num_moments;
   mutable int total_num_scattering;
   boost::shared_ptr<AerosolPhaseFunctionHelper> aerosol_phase_function_helper_;
-  mutable std::vector<ArrayAd<double, 3> >
-  aerosol_phase_function_moments_per_particle_;
+  mutable std::vector<ArrayAd<double, 3>>
+      aerosol_phase_function_moments_per_particle_;
 
   // Dim: num_layers
   // Summation over all particles
@@ -269,7 +301,7 @@ protected:
   // Convenient values needed in scattering moment calculation
   mutable ArrayAd<double, 1> rayleigh_fraction_;
   mutable ArrayAd<double, 2> aerosol_fraction_;
-    
+
   // For conversion from jacobians wrt internal value to wrt input values
   // Size is num_layers x num_intermediate_jacobians x num_input_jacobians
   blitz::Array<double, 3> intermediate_jacobian_;
@@ -280,10 +312,10 @@ protected:
   // Thermal surface
   ArrayAd<double, 1> atmosphere_blackbody_;
   AutoDerivative<double> surface_blackbody_;
-private:  
+private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
 }

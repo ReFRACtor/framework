@@ -7,7 +7,7 @@
 #include "state_mapping_linear.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   A ground type with the MODIS-type BRDF: a sum of an isotropic term,
   the Ross-thick volumetric kernel and the Li-sparse geometric kernel,
 
@@ -60,32 +60,34 @@ namespace FullPhysics {
   than one Stokes parameter) Q and U get no surface contribution from
   the polarization of the surface.
 *******************************************************************/
-class GroundRossLi: virtual public GroundImpBase {
+class GroundRossLi : virtual public GroundImpBase {
 public:
-  enum ParamIndex {
-    KISO_INDEX = 0,
-    KVOL_INDEX = 1,
-    KGEO_INDEX = 2
-  };
+  enum ParamIndex { KISO_INDEX = 0, KVOL_INDEX = 1, KGEO_INDEX = 2 };
   /// The number of parameters per band
   static const int NUMBER_PARAMS = 3;
 
   GroundRossLi(const blitz::Array<double, 2>& Coeffs,
                const ArrayWithUnit<double, 1>& Ref_points,
                const std::vector<std::string>& Desc_band_names,
-               boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>(),
+               boost::shared_ptr<StateMapping> Mapping =
+                   boost::make_shared<StateMappingLinear>(),
                bool Scaled = false);
 
   SpurrBrdfType spurr_brdf_type() const override
-  { return scaled_ ? SpurrBrdfType::ROSSLI_SCALED : SpurrBrdfType::ROSSLI; }
+  {
+    return scaled_ ? SpurrBrdfType::ROSSLI_SCALED : SpurrBrdfType::ROSSLI;
+  }
 
   /// True if the scaled RTLS (sRTLS) kernels are used, false for the standard RTLS
   bool scaled() const { return scaled_; }
 
   ArrayAd<double, 1> surface_parameter(const double wn,
-                                               const int spec_index) const override;
+                                       const int spec_index) const override;
 
-  virtual int number_spectrometer() const { return static_cast<int>(desc_band_names.size()); }
+  virtual int number_spectrometer() const
+  {
+    return static_cast<int>(desc_band_names.size());
+  }
 
   virtual const AutoDerivative<double> kiso(int spec_index) const;
   virtual const AutoDerivative<double> kvol(int spec_index) const;
@@ -93,7 +95,10 @@ public:
 
   /// Center wavelength that the weights are referenced to
   virtual const DoubleWithUnit reference_point(const int spec_index) const
-  { range_check(spec_index, 0, reference_points.rows()); return reference_points(spec_index); }
+  {
+    range_check(spec_index, 0, reference_points.rows());
+    return reference_points(spec_index);
+  }
 
   std::string sub_state_identifier() const override { return "ground/ross_li"; }
 
@@ -113,7 +118,7 @@ private:
   bool scaled_;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

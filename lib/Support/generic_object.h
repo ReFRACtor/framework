@@ -3,9 +3,9 @@
 #include "fp_config.h"
 
 namespace boost {
-  namespace serialization {
-    class access;
-  }
+namespace serialization {
+class access;
+}
 }
 
 #include <boost/serialization/export.hpp>
@@ -13,13 +13,15 @@ namespace boost {
 #include <boost/serialization/split_member.hpp>
 #include <boost/serialization/version.hpp>
 #define FP_EXPORT_KEY(NAME) BOOST_CLASS_EXPORT_KEY(FullPhysics::NAME)
-#define FP_EXPORT_KEY2(NAME, KEY) BOOST_CLASS_EXPORT_KEY2(FullPhysics::NAME, KEY)
+#define FP_EXPORT_KEY2(NAME, KEY)                                              \
+  BOOST_CLASS_EXPORT_KEY2(FullPhysics::NAME, KEY)
 #define FP_SPLIT_MEMBER() BOOST_SERIALIZATION_SPLIT_MEMBER()
-#define FP_DONT_TRACK(NAME) BOOST_CLASS_TRACKING(FullPhysics::NAME, boost::serialization::track_never)
+#define FP_DONT_TRACK(NAME)                                                    \
+  BOOST_CLASS_TRACKING(FullPhysics::NAME, boost::serialization::track_never)
 #define FP_CLASS_VERSION(NAME, N) BOOST_CLASS_VERSION(FullPhysics::NAME, N)
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   For use with SWIG, it is useful to have a base class that 
   everything can be cast to. This class doesn't provide any
   functionality, other than allowing casts.
@@ -35,7 +37,7 @@ public:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

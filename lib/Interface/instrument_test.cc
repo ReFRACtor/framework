@@ -26,9 +26,13 @@ const std::string fluor = "fluorescence_example_config.bin.gz";
 class TestEffect : public SpectrumEffectImpBase {
 public:
   TestEffect(double C)
-    : SpectrumEffectImpBase(C, boost::make_shared<StateMappingLinear>()) {}
+    : SpectrumEffectImpBase(C, boost::make_shared<StateMappingLinear>())
+  {
+  }
   virtual ~TestEffect() {}
-  void apply_effect(Spectrum&, const ForwardModelSpectralGrid&) const override {}
+  void apply_effect(Spectrum&, const ForwardModelSpectralGrid&) const override
+  {
+  }
   std::string name() const override { return "test_effect"; }
   std::string sub_state_identifier() const override { return "test_effect"; }
 };
@@ -39,16 +43,16 @@ public:
   TestGrid(const Array<double, 1>& C) : SampleGridImpBase(C) {}
   virtual ~TestGrid() {}
   SpectralDomain sample_grid() const override
-  { return SpectralDomain(coeff.value(), units::micron); }
+  {
+    return SpectralDomain(coeff.value(), units::micron);
+  }
   std::string sub_state_identifier() const override { return "test_grid"; }
 };
 
 boost::shared_ptr<StokesCoefficientFraction> fraction()
 {
   Array<double, 2> s(3, 4);
-  s = 0.5, 0.5, 0, 0,
-      0.5, 0.4, 0, 0,
-      0.5, 0.3, 0, 0;
+  s = 0.5, 0.5, 0, 0, 0.5, 0.4, 0, 0, 0.5, 0.3, 0, 0;
   Array<double, 1> c(3);
   c = 0.1, 0.2, 0.3;
   return boost::make_shared<StokesCoefficientFraction>(s, c);
@@ -61,7 +65,7 @@ BOOST_FIXTURE_TEST_SUITE(instrument, GlobalFixture)
 BOOST_AUTO_TEST_CASE(instrument_defaults)
 {
   boost::shared_ptr<Instrument> i =
-    fixture_find<Instrument>(lamb, "IlsInstrument");
+      fixture_find<Instrument>(lamb, "IlsInstrument");
   BOOST_CHECK_EQUAL(base_print<Instrument>(*i), "Instrument");
   check_add_remove_observer<Instrument>(*i);
 }
@@ -83,7 +87,7 @@ BOOST_AUTO_TEST_CASE(instrument_correction_defaults)
 BOOST_AUTO_TEST_CASE(spectrum_effect)
 {
   boost::shared_ptr<SpectrumEffect> e =
-    fixture_find<SpectrumEffect>(fluor, "FluorescenceEffect");
+      fixture_find<SpectrumEffect>(fluor, "FluorescenceEffect");
   check_add_remove_observer<SpectrumEffect>(*e);
   TestEffect t(0.25);
   BOOST_CHECK_EQUAL(base_print<SpectrumEffectImpBase>(t),
@@ -100,12 +104,13 @@ BOOST_AUTO_TEST_CASE(stokes_coefficient)
   BOOST_CHECK_EQUAL(base_print<StokesCoefficientImpBase>(*s),
                     "StokesCoefficientImpBase");
   check_add_remove_observer<StokesCoefficient>(*s);
-  REFRACTOR_CHECK_SNAPSHOT("stokes_coefficient", s->stokes_coefficient().value());
+  REFRACTOR_CHECK_SNAPSHOT("stokes_coefficient",
+                           s->stokes_coefficient().value());
   // Writing the class through the generic archive
   boost::shared_ptr<GenericObject> g = s;
   boost::shared_ptr<StokesCoefficient> r =
-    boost::dynamic_pointer_cast<StokesCoefficient>
-    (serialize_read_binary(serialize_write_binary(g)));
+      boost::dynamic_pointer_cast<StokesCoefficient>(
+          serialize_read_binary(serialize_write_binary(g)));
   BOOST_REQUIRE(r);
   // Not calling stokes_coefficient() on the copy: bug 82 (the cache isn't
   // saved, Debug aborts)
@@ -115,7 +120,7 @@ BOOST_AUTO_TEST_CASE(stokes_coefficient)
 BOOST_AUTO_TEST_CASE(sample_grid)
 {
   boost::shared_ptr<SampleGrid> g =
-    fixture_find<SampleGrid>(lamb, "DispersionPolynomial");
+      fixture_find<SampleGrid>(lamb, "DispersionPolynomial");
   check_add_remove_observer<SampleGrid>(*g);
   BOOST_CHECK_EQUAL(base_print<SampleGrid>(*g), "SampleGrid");
   Array<double, 1> c(2);

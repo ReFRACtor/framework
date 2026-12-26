@@ -6,11 +6,11 @@
 using namespace FullPhysics;
 using namespace blitz;
 template<class Archive>
-void SolarAbsorptionGfitFile::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void SolarAbsorptionGfitFile::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarAbsorptionSpectrum)
-    & FP_NVP_(line_list_file) & FP_NVP_(fraction_solar_diameter);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarAbsorptionSpectrum) &
+      FP_NVP_(line_list_file) & FP_NVP_(fraction_solar_diameter);
 }
 
 FP_IMPLEMENT(SolarAbsorptionGfitFile);
@@ -25,8 +25,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-extern "C" {
-  void solar_pts(const int *lunr, const char* filename, const int* filename_len, const double *fzero, const double *grid, const double *frac, double *spts, const int *ncp, int *status);
+        extern "C"
+{
+  void solar_pts(const int* lunr, const char* filename, const int* filename_len,
+                 const double* fzero, const double* grid, const double* frac,
+                 double* spts, const int* ncp, int* status);
 }
 
 //-----------------------------------------------------------------------
@@ -37,9 +40,10 @@ extern "C" {
 /// \param Fraction_solar_diameter Fraction of Solar diameter viewed.
 //-----------------------------------------------------------------------
 
-SolarAbsorptionGfitFile::SolarAbsorptionGfitFile(const std::string& Line_list_file,
-                                                 double Fraction_solar_diameter)
-: line_list_file_(Line_list_file), fraction_solar_diameter_(Fraction_solar_diameter)
+SolarAbsorptionGfitFile::SolarAbsorptionGfitFile(
+    const std::string& Line_list_file, double Fraction_solar_diameter)
+  : line_list_file_(Line_list_file),
+    fraction_solar_diameter_(Fraction_solar_diameter)
 {
 }
 
@@ -54,7 +58,8 @@ void SolarAbsorptionGfitFile::print(std::ostream& Os) const
 }
 
 // See base class for description.
-Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum( const SpectralDomain& spec_domain) const
+Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum(
+    const SpectralDomain& spec_domain) const
 {
   // Set up inputs to match our grid
   // Convert to wavenumber regardless of the input grid units,
@@ -71,8 +76,8 @@ Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum( const SpectralDomai
     throw e;
   }
 
-  Array<double, 1> wn_1 = wavenumbers(Range(1, wavenumbers.rows()-1));
-  Array<double, 1> wn_0 = wavenumbers(Range(0, wavenumbers.rows()-2));
+  Array<double, 1> wn_1 = wavenumbers(Range(1, wavenumbers.rows() - 1));
+  Array<double, 1> wn_0 = wavenumbers(Range(0, wavenumbers.rows() - 2));
 
   double grid = mean(abs(wn_1 - wn_0));
   double fzero = min(wavenumbers);
@@ -87,7 +92,8 @@ Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum( const SpectralDomai
   double fzero_fortran = fzero - grid;
   Array<double, 1> spts_calc(ncp); // output array
   int status = 0;
-  solar_pts(&lunr, line_list_file_.c_str(), &file_len, &fzero_fortran, &grid, &fraction_solar_diameter_, spts_calc.dataFirst(), &ncp, &status);
+  solar_pts(&lunr, line_list_file_.c_str(), &file_len, &fzero_fortran, &grid,
+            &fraction_solar_diameter_, spts_calc.dataFirst(), &ncp, &status);
   if(status != 0) {
     // The Fortran returns a status rather than stopping the process;
     // the numbers are listed in solar_pts.
@@ -109,7 +115,8 @@ Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum( const SpectralDomai
         << line_list_file_.substr(line_list_file_.size() - 3);
       break;
     case 5:
-      e << "the record length " << line_list_file_.substr(line_list_file_.size() - 3)
+      e << "the record length "
+        << line_list_file_.substr(line_list_file_.size() - 3)
         << " in its name is not 108";
       break;
     case 6:
@@ -123,15 +130,16 @@ Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum( const SpectralDomai
 
   // Interpolate back to input grid
   Array<double, 1> spts_grid(ncp);
-  for (int wn_idx = 0; wn_idx < ncp; wn_idx++) {
-      spts_grid(wn_idx) = fzero + wn_idx * grid;
+  for(int wn_idx = 0; wn_idx < ncp; wn_idx++) {
+    spts_grid(wn_idx) = fzero + wn_idx * grid;
   }
 
-  LinearInterpolate<double, double> spts_interp
-    (spts_grid.dataFirst(), spts_grid.dataFirst() + spts_grid.rows(), spts_calc.dataFirst());
+  LinearInterpolate<double, double> spts_interp(
+      spts_grid.dataFirst(), spts_grid.dataFirst() + spts_grid.rows(),
+      spts_calc.dataFirst());
 
   Array<double, 1> spts_out(spec_domain.data().rows());
-  for (int wn_idx = 0; wn_idx < spec_domain.data().rows(); wn_idx++) {
+  for(int wn_idx = 0; wn_idx < spec_domain.data().rows(); wn_idx++) {
     spts_out(wn_idx) = spts_interp(wavenumbers(wn_idx));
   }
 

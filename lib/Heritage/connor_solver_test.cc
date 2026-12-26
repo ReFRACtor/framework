@@ -15,9 +15,9 @@ BOOST_FIXTURE_TEST_SUITE(connor_solver, GlobalFixture)
 class CostFunctionTest : public CostFunction {
 public:
   void cost_function(const blitz::Array<double, 1>& x,
-                        blitz::Array<double, 1>& Residual,
-                        blitz::Array<double, 1>& Se,
-                        blitz::Array<double, 2>& Jacobian) const override
+                     blitz::Array<double, 1>& Residual,
+                     blitz::Array<double, 1>& Se,
+                     blitz::Array<double, 2>& Jacobian) const override
   {
     Jacobian.resize(10, 5);
     Jacobian = 0;
@@ -26,32 +26,25 @@ public:
     Jacobian(2, 2) = 2 * x(2);
     Jacobian(3, 3) = 2 * x(3);
     Jacobian(4, 4) = 2 * x(4);
-    Jacobian(5,0) = 1.0;
-    Jacobian(5,1) = 1.0;
-    Jacobian(6,1) = 1.0;
-    Jacobian(6,2) = 1.0;
-    Jacobian(7,1) = 2.0;
-    Jacobian(7,3) = 1.0;
-    Jacobian(8,3) = 2.0;
-    Jacobian(8,4) = -1.0;
-    Jacobian(9,2) = 2.0;
-    Jacobian(9,3) = 1.0;
+    Jacobian(5, 0) = 1.0;
+    Jacobian(5, 1) = 1.0;
+    Jacobian(6, 1) = 1.0;
+    Jacobian(6, 2) = 1.0;
+    Jacobian(7, 1) = 2.0;
+    Jacobian(7, 3) = 1.0;
+    Jacobian(8, 3) = 2.0;
+    Jacobian(8, 4) = -1.0;
+    Jacobian(9, 2) = 2.0;
+    Jacobian(9, 3) = 1.0;
     Residual.resize(10);
-    Residual = (x(0) * x(0) - 1), 
-      (x(1) * x(1) - 4),
-      (x(2) * x(2) - 9),
-      (x(3) * x(3) - 16),
-      (x(4) * x(4) - 25),
-      (x(0) + x(1) - 3),
-      (x(1) + x(2) - 5),
-      (2 * x(1) + x(3) - 8),
-      (2 * x(3) - x(4) - 3),
-      (2 * x(2) + x(3) - 10);
+    Residual = (x(0) * x(0) - 1), (x(1) * x(1) - 4), (x(2) * x(2) - 9),
+    (x(3) * x(3) - 16), (x(4) * x(4) - 25), (x(0) + x(1) - 3),
+    (x(1) + x(2) - 5), (2 * x(1) + x(3) - 8), (2 * x(3) - x(4) - 3),
+    (2 * x(2) + x(3) - 10);
     Se.resize(10);
-    Se = 1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6;
+    Se = 1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6;
   }
-  void print(std::ostream& Os) const override
-  { Os << "CostFunctionTest"; }
+  void print(std::ostream& Os) const override { Os << "CostFunctionTest"; }
 };
 
 // This is CostFunctionTest but with an extra ignored parameter. This
@@ -59,9 +52,9 @@ public:
 class CostFunctionRankDegenerate : public CostFunction {
 public:
   void cost_function(const blitz::Array<double, 1>& x,
-                        blitz::Array<double, 1>& Residual,
-                        blitz::Array<double, 1>& Se,
-                        blitz::Array<double, 2>& Jacobian) const override
+                     blitz::Array<double, 1>& Residual,
+                     blitz::Array<double, 1>& Se,
+                     blitz::Array<double, 2>& Jacobian) const override
   {
     Jacobian.resize(10, 6);
     Jacobian = 0;
@@ -70,32 +63,25 @@ public:
     Jacobian(2, 2) = 2 * x(2);
     Jacobian(3, 3) = 2 * x(3);
     Jacobian(4, 4) = 2 * x(4);
-    Jacobian(5,0) = 1.0;
-    Jacobian(5,1) = 1.0;
-    Jacobian(6,1) = 1.0;
-    Jacobian(6,2) = 1.0;
-    Jacobian(7,1) = 2.0;
-    Jacobian(7,3) = 1.0;
-    Jacobian(8,3) = 2.0;
-    Jacobian(8,4) = -1.0;
-    Jacobian(9,2) = 2.0;
-    Jacobian(9,3) = 1.0;
+    Jacobian(5, 0) = 1.0;
+    Jacobian(5, 1) = 1.0;
+    Jacobian(6, 1) = 1.0;
+    Jacobian(6, 2) = 1.0;
+    Jacobian(7, 1) = 2.0;
+    Jacobian(7, 3) = 1.0;
+    Jacobian(8, 3) = 2.0;
+    Jacobian(8, 4) = -1.0;
+    Jacobian(9, 2) = 2.0;
+    Jacobian(9, 3) = 1.0;
     Residual.resize(10);
-    Residual = (x(0) * x(0) - 1), 
-      (x(1) * x(1) - 4),
-      (x(2) * x(2) - 9),
-      (x(3) * x(3) - 16),
-      (x(4) * x(4) - 25),
-      (x(0) + x(1) - 3),
-      (x(1) + x(2) - 5),
-      (2 * x(1) + x(3) - 8),
-      (2 * x(3) - x(4) - 3),
-      (2 * x(2) + x(3) - 10);
+    Residual = (x(0) * x(0) - 1), (x(1) * x(1) - 4), (x(2) * x(2) - 9),
+    (x(3) * x(3) - 16), (x(4) * x(4) - 25), (x(0) + x(1) - 3),
+    (x(1) + x(2) - 5), (2 * x(1) + x(3) - 8), (2 * x(3) - x(4) - 3),
+    (2 * x(2) + x(3) - 10);
     Se.resize(10);
-    Se = 1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6,1e-6;
+    Se = 1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6;
   }
-  void print(std::ostream& Os) const override
-  { Os << "CostFunctionTest"; }
+  void print(std::ostream& Os) const override { Os << "CostFunctionTest"; }
 };
 
 BOOST_AUTO_TEST_CASE(basic)
@@ -106,12 +92,12 @@ BOOST_AUTO_TEST_CASE(basic)
   Array<double, 1> apriori(5);
   Array<double, 2> apriori_cov(5, 5);
   apriori_cov = 0;
-  apriori_cov(0,0) = 1;
-  apriori_cov(1,1) = 1;
-  apriori_cov(2,2) = 1;
-  apriori_cov(3,3) = 1;
-  apriori_cov(4,4) = 1;
-  apriori = 1,2,3,4,5;
+  apriori_cov(0, 0) = 1;
+  apriori_cov(1, 1) = 1;
+  apriori_cov(2, 2) = 1;
+  apriori_cov(3, 3) = 1;
+  apriori_cov(4, 4) = 1;
+  apriori = 1, 2, 3, 4, 5;
   initial_guess = 2, 3, 4, 5, 6;
   cs.solve(initial_guess, apriori, apriori_cov);
   BOOST_CHECK_CLOSE(cs.x_solution()(0), 1.0, 1e-2);
@@ -127,28 +113,28 @@ BOOST_AUTO_TEST_CASE(basic)
 // memory.
 BOOST_AUTO_TEST_CASE(gamma_before_solve)
 {
-  auto cs = boost::make_shared<ConnorSolver>
-    (boost::shared_ptr<CostFunction>(new CostFunctionTest),
-     boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence), 10.0);
+  auto cs = boost::make_shared<ConnorSolver>(
+      boost::shared_ptr<CostFunction>(new CostFunctionTest),
+      boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence), 10.0);
   BOOST_CHECK_EQUAL(cs->gamma_last_step(), 0.0);
 }
 
 BOOST_AUTO_TEST_CASE(rank_deficient)
 {
-  ConnorSolver cs(boost::shared_ptr<CostFunction>(new 
-                                                  CostFunctionRankDegenerate),
-                  boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence));
+  ConnorSolver cs(
+      boost::shared_ptr<CostFunction>(new CostFunctionRankDegenerate),
+      boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence));
   Array<double, 1> initial_guess(6);
   Array<double, 1> apriori(6);
   Array<double, 2> apriori_cov(6, 6);
   apriori_cov = 0;
-  apriori_cov(0,0) = 1;
-  apriori_cov(1,1) = 1;
-  apriori_cov(2,2) = 1;
-  apriori_cov(3,3) = 1;
-  apriori_cov(4,4) = 1;
-  apriori_cov(5,5) = 1e-6;
-  apriori = 1,2,3,4,5,6;
+  apriori_cov(0, 0) = 1;
+  apriori_cov(1, 1) = 1;
+  apriori_cov(2, 2) = 1;
+  apriori_cov(3, 3) = 1;
+  apriori_cov(4, 4) = 1;
+  apriori_cov(5, 5) = 1e-6;
+  apriori = 1, 2, 3, 4, 5, 6;
   initial_guess = 2, 3, 4, 5, 6, 6;
   cs.solve(initial_guess, apriori, apriori_cov);
   BOOST_CHECK_CLOSE(cs.x_solution()(0), 1.0, 1e-2);
@@ -164,13 +150,14 @@ BOOST_AUTO_TEST_CASE(do_inversion_test)
   // We get the expected results here by running the old Fortran
   // version and capturing the calculated values. We make sure that we
   // are calculating the same values with the new code.
-  ConnorSolver cs(boost::shared_ptr<CostFunction>(new CostFunctionRankDegenerate),
-                  boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence));
+  ConnorSolver cs(
+      boost::shared_ptr<CostFunction>(new CostFunctionRankDegenerate),
+      boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence));
   blitz::Array<double, 1> dx;
   blitz::Array<double, 2> kt_se_m1_k;
-  cs.test_do_inversion(test_data_dir() + 
-                       "expected/connor_solver/connor_save.txt", dx, 
-                       kt_se_m1_k);
+  cs.test_do_inversion(test_data_dir() +
+                           "expected/connor_solver/connor_save.txt",
+                       dx, kt_se_m1_k);
   FitStatistic fstat = cs.fit_statistic();
   BOOST_CHECK_CLOSE(fstat.d_sigma_sq_scaled, 2898.0253091504742, 1e-4);
   BOOST_CHECK_CLOSE(fstat.d_sigma_sq, 310088.73232535017, 1e-4);
@@ -184,9 +171,9 @@ BOOST_AUTO_TEST_CASE(do_inversion_test)
   BOOST_CHECK_CLOSE(dx(20), -493.30933006057325, 1e-4);
   BOOST_CHECK_CLOSE(dx(21), -4.5497933230390259, 1e-4);
   BOOST_CHECK_CLOSE(dx(30), 0.63245395057915621, 1e-4);
-  BOOST_CHECK_CLOSE(kt_se_m1_k(0,0), 29584028.051484555, 1e-4);
-  BOOST_CHECK_CLOSE(kt_se_m1_k(0,1), 55199185.339754276, 1e-4);
-  BOOST_CHECK_CLOSE(kt_se_m1_k(1,1), 108736851.88356204, 1e-4);
+  BOOST_CHECK_CLOSE(kt_se_m1_k(0, 0), 29584028.051484555, 1e-4);
+  BOOST_CHECK_CLOSE(kt_se_m1_k(0, 1), 55199185.339754276, 1e-4);
+  BOOST_CHECK_CLOSE(kt_se_m1_k(1, 1), 108736851.88356204, 1e-4);
 }
 
 BOOST_AUTO_TEST_CASE(averaging_kernel_test)
@@ -195,20 +182,21 @@ BOOST_AUTO_TEST_CASE(averaging_kernel_test)
   // saving the state. We restore the state to ConnorSolver (so it is
   // like we just finished this long convergence calculation), and
   // check that we then calculate the averaging kernel correctly.
-  ConnorSolver cs(boost::shared_ptr<CostFunction>(new CostFunctionRankDegenerate),
-                  boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence));
+  ConnorSolver cs(
+      boost::shared_ptr<CostFunction>(new CostFunctionRankDegenerate),
+      boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence));
   IfstreamCs in(test_data_dir() + "in/solver/connor_converged");
   in >> cs;
 
   Array<double, 2> ak(cs.averaging_kernel());
 
-  if (false) {
+  if(false) {
     // write out expected values
     std::cerr << std::setprecision(20) << std::scientific;
-    std::cerr << "double ak_0_0 = " << ak(0,0) << ";" << std::endl;
-    std::cerr << "double ak_0_1 = " << ak(0,1) << ";" << std::endl;
-    std::cerr << "double ak_1_1 = " << ak(1,1) << ";" << std::endl;
-    std::cerr << "double ak_1_2 = " << ak(1,2) << ";" << std::endl;
+    std::cerr << "double ak_0_0 = " << ak(0, 0) << ";" << std::endl;
+    std::cerr << "double ak_0_1 = " << ak(0, 1) << ";" << std::endl;
+    std::cerr << "double ak_1_1 = " << ak(1, 1) << ";" << std::endl;
+    std::cerr << "double ak_1_2 = " << ak(1, 2) << ";" << std::endl;
   }
 
   double ak_0_0 = 2.60450323353874073785e-04;
@@ -216,27 +204,28 @@ BOOST_AUTO_TEST_CASE(averaging_kernel_test)
   double ak_1_1 = 4.99260714931101020481e-03;
   double ak_1_2 = 4.30065525501516481705e-03;
 
-  BOOST_CHECK_CLOSE(ak(0,0), ak_0_0, 2e-3);
-  BOOST_CHECK_CLOSE(ak(0,1), ak_0_1, 2e-3);
-  BOOST_CHECK_CLOSE(ak(1,1), ak_1_1, 2e-3);
-  BOOST_CHECK_CLOSE(ak(1,2), ak_1_2, 2e-3);
+  BOOST_CHECK_CLOSE(ak(0, 0), ak_0_0, 2e-3);
+  BOOST_CHECK_CLOSE(ak(0, 1), ak_0_1, 2e-3);
+  BOOST_CHECK_CLOSE(ak(1, 1), ak_1_1, 2e-3);
+  BOOST_CHECK_CLOSE(ak(1, 2), ak_1_2, 2e-3);
 }
 
 // This data comes from a test with a nondiagonal covariance
-// matrix. This checks the correct handling of the apriori 
+// matrix. This checks the correct handling of the apriori
 // covariance matrix with a degenerate jacobian
 BOOST_AUTO_TEST_CASE(nondiagonal_cov)
 {
   // We get the expected results here by running the old Fortran
   // version and capturing the calculated values. We make sure that we
   // are calculating the same values with the new code.
-  ConnorSolver cs(boost::shared_ptr<CostFunction>(new CostFunctionRankDegenerate),
-                  boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence));
+  ConnorSolver cs(
+      boost::shared_ptr<CostFunction>(new CostFunctionRankDegenerate),
+      boost::shared_ptr<ConvergenceCheck>(new ChisqConvergence));
   blitz::Array<double, 1> dx;
   blitz::Array<double, 2> kt_se_m1_k;
-  cs.test_do_inversion(test_data_dir() + 
-                       "expected/connor_solver/connor_nondiagonal_cov.txt", dx, 
-                       kt_se_m1_k);
+  cs.test_do_inversion(test_data_dir() +
+                           "expected/connor_solver/connor_nondiagonal_cov.txt",
+                       dx, kt_se_m1_k);
   BOOST_CHECK_CLOSE(dx(10), 1.80693604E-05, 1e-2);
 }
 
@@ -258,19 +247,17 @@ class LinearCost : public CostFunction {
 public:
   LinearCost() : a(3, 2), b(3), y(3), se(3)
   {
-    a = 1, 2,
-        0, 1,
-        3, -1;
+    a = 1, 2, 0, 1, 3, -1;
     b = 0.5, -1, 2;
     y = 5, 1.5, 2;
     se = 0.25, 1, 4;
   }
-  void cost_function(const Array<double, 1>& X,
-                             Array<double, 1>& Residual,
-                             Array<double, 1>& Se,
-                             Array<double, 2>& Jacobian) const override
+  void cost_function(const Array<double, 1>& X, Array<double, 1>& Residual,
+                     Array<double, 1>& Se,
+                     Array<double, 2>& Jacobian) const override
   {
-    firstIndex i1; secondIndex i2;
+    firstIndex i1;
+    secondIndex i2;
     ++ncall;
     Residual.resize(3);
     Residual = sum(a(i1, i2) * X(i2), i2) + b - y;
@@ -291,10 +278,9 @@ public:
 // solver has to throw steps away and raise gamma.
 class ExpCost : public CostFunction {
 public:
-  void cost_function(const Array<double, 1>& X,
-                             Array<double, 1>& Residual,
-                             Array<double, 1>& Se,
-                             Array<double, 2>& Jacobian) const override
+  void cost_function(const Array<double, 1>& X, Array<double, 1>& Residual,
+                     Array<double, 1>& Se,
+                     Array<double, 2>& Jacobian) const override
   {
     double e = exp(X(0));
     Residual.resize(2);
@@ -325,8 +311,8 @@ boost::shared_ptr<ConvergenceCheck> connor_conv(int Npix, double Threshold,
   a = 0;
   b = 0;
   wn = tensor::i + 1.0;
-  auto fm = boost::make_shared<TestLinearForwardModel>
-    (boost::make_shared<TestModelState>(1), a, b, b, wn);
+  auto fm = boost::make_shared<TestLinearForwardModel>(
+      boost::make_shared<TestModelState>(1), a, b, b, wn);
   return boost::make_shared<ConnorConvergence>(fm, Threshold, Max_iteration,
                                                Max_divergence, Max_chisq);
 }
@@ -336,8 +322,7 @@ void linear_apriori(Array<double, 1>& Xa, Array<double, 2>& Sa)
   Xa.resize(2);
   Sa.resize(2, 2);
   Xa = 0.5, 1.5;
-  Sa = 4, 2,
-       2, 5;
+  Sa = 4, 2, 2, 5;
 }
 }
 
@@ -364,10 +349,10 @@ BOOST_AUTO_TEST_CASE(linear_known_answer)
   BOOST_CHECK_EQUAL(cnt.n, 2);
   BOOST_CHECK_EQUAL(cf->ncall, 2);
   BOOST_CHECK(cs.fit_statistic().fit_succeeded);
-  BOOST_CHECK_EQUAL(cs.outcome_flag(), static_cast<int>(FitStatistic::CONVERGE_ALL_BAND_OK));
+  BOOST_CHECK_EQUAL(cs.outcome_flag(),
+                    static_cast<int>(FitStatistic::CONVERGE_ALL_BAND_OK));
   Array<double, 2> spost(2, 2);
-  spost = 17.5, -7.125,
-          -7.125, 6.5625;
+  spost = 17.5, -7.125, -7.125, 6.5625;
   spost /= 64.078125;
   BOOST_CHECK_MATRIX_CLOSE_TOL(cs.aposteriori_covariance(), spost, 1e-12);
   Array<double, 1> unc(2);
@@ -375,8 +360,8 @@ BOOST_AUTO_TEST_CASE(linear_known_answer)
   BOOST_CHECK_MATRIX_CLOSE_TOL(cs.x_solution_uncertainty(), unc, 1e-12);
   // Averaging kernel S_post K^T Se^-1 K (numpy).
   Array<double, 2> ak(2, 2);
-  ak = 0.9007559131919046, 0.06193611314313624,
-       0.0475493782004389, 0.960497439648866;
+  ak = 0.9007559131919046, 0.06193611314313624, 0.0475493782004389,
+  0.960497439648866;
   BOOST_CHECK_MATRIX_CLOSE_TOL(cs.averaging_kernel(), ak, 1e-12);
   BOOST_CHECK_MATRIX_CLOSE(cs.x_apriori(), xa);
   BOOST_CHECK_MATRIX_CLOSE_TOL(cs.apriori_covariance(), sa, 1e-12);
@@ -385,20 +370,18 @@ BOOST_AUTO_TEST_CASE(linear_known_answer)
   BOOST_CHECK_MATRIX_CLOSE(cs.x_apriori_uncertainty(), sig);
   // Scaled by sigma_ap: Sa / (sigma sigma^T), inverted.
   Array<double, 2> sas(2, 2);
-  sas = 1, 2 / (2 * sqrt(5.0)),
-        2 / (2 * sqrt(5.0)), 1;
+  sas = 1, 2 / (2 * sqrt(5.0)), 2 / (2 * sqrt(5.0)), 1;
   double det = 1 - sas(0, 1) * sas(0, 1);
   Array<double, 2> sas_inv(2, 2);
-  sas_inv = 1 / det, -sas(0, 1) / det,
-            -sas(0, 1) / det, 1 / det;
+  sas_inv = 1 / det, -sas(0, 1) / det, -sas(0, 1) / det, 1 / det;
   BOOST_CHECK_MATRIX_CLOSE_TOL(cs.apriori_covariance_inv_norm(), sas_inv,
                                1e-12);
   BOOST_CHECK_MATRIX_CLOSE(cs.jacobian(), cf->a);
   BOOST_CHECK_MATRIX_CLOSE(cs.residual_covariance_diagonal(), cf->se);
   Array<double, 1> rexpect(3);
   rexpect = 0.5916849548890516 + 2 * 1.976956839795172 + 0.5 - 5,
-            1.976956839795172 - 1 - 1.5,
-            3 * 0.5916849548890516 - 1.976956839795172 + 2 - 2;
+  1.976956839795172 - 1 - 1.5,
+  3 * 0.5916849548890516 - 1.976956839795172 + 2 - 2;
   BOOST_CHECK_MATRIX_CLOSE_TOL(cs.residual(), rexpect, 1e-10);
   // The last step was (nearly) 0.
   BOOST_CHECK(max(abs(cs.x_update())) < 1e-10);
@@ -435,11 +418,12 @@ BOOST_AUTO_TEST_CASE(exceed_max_iteration)
   BOOST_CHECK(!cs.solve(ig, xa, sa));
   BOOST_CHECK_EQUAL(cs.number_iteration(), 2);
   BOOST_CHECK(!cs.fit_statistic().fit_succeeded);
-  BOOST_CHECK_EQUAL(cs.outcome_flag(), static_cast<int>(FitStatistic::EXCEED_MAX_ITERATION));
+  BOOST_CHECK_EQUAL(cs.outcome_flag(),
+                    static_cast<int>(FitStatistic::EXCEED_MAX_ITERATION));
   // evaluate_quality refuses a fit that didn't succeed.
   FitStatistic fs = cs.fit_statistic();
-  BOOST_CHECK_THROW(cs.convergence_check()->evaluate_quality
-                    (fs, cs.residual(), cs.residual_covariance_diagonal()),
+  BOOST_CHECK_THROW(cs.convergence_check()->evaluate_quality(
+                        fs, cs.residual(), cs.residual_covariance_diagonal()),
                     Exception);
 }
 
@@ -456,8 +440,8 @@ BOOST_AUTO_TEST_CASE(divergent_steps)
   ig = -3;
   BOOST_CHECK(cs.solve(ig, xa, sa));
   BOOST_TEST_MESSAGE("iterations " << cs.number_iteration() << ", divergent "
-                     << cs.number_divergent() << ", gamma "
-                     << cs.gamma_last_step());
+                                   << cs.number_divergent() << ", gamma "
+                                   << cs.gamma_last_step());
   BOOST_CHECK(cs.number_divergent() > 0);
   // Each step, accepted or not, notifies.
   BOOST_CHECK_EQUAL(cnt.n, cs.number_iteration() + cs.number_divergent());
@@ -483,7 +467,8 @@ BOOST_AUTO_TEST_CASE(exceed_max_divergent)
   sa = 100;
   ig = -3;
   BOOST_CHECK(!cs.solve(ig, xa, sa));
-  BOOST_CHECK_EQUAL(cs.outcome_flag(), static_cast<int>(FitStatistic::EXCEED_MAX_DIVERGENT));
+  BOOST_CHECK_EQUAL(cs.outcome_flag(),
+                    static_cast<int>(FitStatistic::EXCEED_MAX_DIVERGENT));
   BOOST_CHECK(!cs.fit_statistic().fit_succeeded);
 }
 
@@ -561,8 +546,7 @@ BOOST_AUTO_TEST_CASE(save_test_data)
   dxexpect = 0.5916849548890516 - 0.5, 1.976956839795172 - 1.5;
   BOOST_CHECK_MATRIX_CLOSE_TOL(dx, dxexpect, 1e-9);
   Array<double, 2> ktkexpect(2, 2);
-  ktkexpect = 6.25, 7.25,
-              7.25, 17.25;
+  ktkexpect = 6.25, 7.25, 7.25, 17.25;
   BOOST_CHECK_MATRIX_CLOSE_TOL(ktk, ktkexpect, 1e-9);
   std::remove(fname.c_str());
 }

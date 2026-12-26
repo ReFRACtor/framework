@@ -7,9 +7,10 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void AerosolShapeGaussian::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
+void AerosolShapeGaussian::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(AerosolExtinctionLevel);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(AerosolExtinctionLevel);
 }
 
 FP_IMPLEMENT(AerosolShapeGaussian);
@@ -26,11 +27,14 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-// See base class for description
+    // See base class for description
 
-AerosolShapeGaussian::AerosolShapeGaussian(const boost::shared_ptr<Pressure>& Press,
-             const blitz::Array<double, 1>& Coeffs,
-             const std::string& Aerosol_name,
-             const bool Linear_AOD)
-  : AerosolExtinctionLevel(Press, Coeffs, Aerosol_name, boost::make_shared<StateMappingGaussian>(Press, Linear_AOD)) {}
-
+    AerosolShapeGaussian::AerosolShapeGaussian(
+        const boost::shared_ptr<Pressure>& Press,
+        const blitz::Array<double, 1>& Coeffs, const std::string& Aerosol_name,
+        const bool Linear_AOD)
+  : AerosolExtinctionLevel(
+        Press, Coeffs, Aerosol_name,
+        boost::make_shared<StateMappingGaussian>(Press, Linear_AOD))
+{
+}

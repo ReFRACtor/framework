@@ -6,7 +6,7 @@
 namespace FullPhysics {
 
 //-----------------------------------------------------------------------
-/// \brief The base class for the solvers of the 
+/// \brief The base class for the solvers of the
 ///        Nonlinear-Least-Squares Problem.
 ///
 /// This is the base class for all Nonlinear-Least-Squares
@@ -21,52 +21,46 @@ namespace FullPhysics {
 ///     residual at the point
 //-----------------------------------------------------------------------
 
-class NLLSSolver : 
-    public IterativeSolverDer {
+class NLLSSolver : public IterativeSolverDer {
 
 public:
-
-
-//-----------------------------------------------------------------------
-/// \brief Constructor
-/// 
-/// \param[in] max_cost_function_calls 
-///            read related base class comments
-///
-/// \param[in] p
-///            The Nonlinear Least Squares problem
-///
-/// \param[in] vrbs
-///            read related base class comments
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// \brief Constructor
+  ///
+  /// \param[in] max_cost_function_calls
+  ///            read related base class comments
+  ///
+  /// \param[in] p
+  ///            The Nonlinear Least Squares problem
+  ///
+  /// \param[in] vrbs
+  ///            read related base class comments
+  //-----------------------------------------------------------------------
 
   NLLSSolver(const boost::shared_ptr<NLLSProblem>& p,
              int max_cost_function_calls, bool vrbs)
-    : IterativeSolverDer(max_cost_function_calls, vrbs),
-      P(p)
-  {}
+    : IterativeSolverDer(max_cost_function_calls, vrbs), P(p)
+  {
+  }
 
   virtual const boost::shared_ptr<NLLSProblem> problem() const { return P; };
 
   virtual ~NLLSSolver() {}
 
+  //-----------------------------------------------------------------------
+  /// Prints description of object.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Prints description of object.
-//-----------------------------------------------------------------------
-
-  void print(std::ostream& Os) const override 
-  { Os << "NLLSSolver"; }
+  void print(std::ostream& Os) const override { Os << "NLLSSolver"; }
 
 
 protected:
-
   boost::shared_ptr<NLLSProblem> P;
   NLLSSolver() {}
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

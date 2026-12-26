@@ -16,10 +16,10 @@ VLidortDriverCommonFixture::VLidortDriverCommonFixture(int Nstokes)
   do_multiple_scattering_only = false;
 
   nstreams = 4;
-  nmoms = 2*nstreams;
+  nmoms = 2 * nstreams;
 
   nlayer = 1;
-  heights.resize(nlayer+1);
+  heights.resize(nlayer + 1);
   od.resize(nlayer, 1);
   ssa.resize(nlayer, 1);
   // Third dimension carries the 6 de-Rooij scattering matrix elements
@@ -28,8 +28,8 @@ VLidortDriverCommonFixture::VLidortDriverCommonFixture(int Nstokes)
 
   // Simple height grid evenly spaced
   heights(0) = 100;
-  for(int hidx = 1; hidx < nlayer+1; hidx++) {
-    heights(hidx) = heights(hidx-1) - heights(0)/nlayer;
+  for(int hidx = 1; hidx < nlayer + 1; hidx++) {
+    heights(hidx) = heights(hidx - 1) - heights(0) / nlayer;
   }
 
   // Rayleigh scattering phase matrix moments with depolarization factor = 0.
@@ -39,11 +39,11 @@ VLidortDriverCommonFixture::VLidortDriverCommonFixture(int Nstokes)
   pf = 0.0;
   double depol = 0.0;
   double beta2 = (1.0 - depol) / (2.0 + depol);
-  pf(0, all, 0) = 1.0;                                  // a1, L=0
-  pf(2, all, 0) = beta2;                                // a1, L=2
-  pf(2, all, 1) = 6.0 * beta2;                          // a2, L=2
-  pf(1, all, 3) = 3.0 * (1.0 - 2.0*depol) / (2.0 + depol); // a4, L=1
-  pf(2, all, 4) = std::sqrt(6.0) * beta2;               // b1, L=2
+  pf(0, all, 0) = 1.0;                                       // a1, L=0
+  pf(2, all, 0) = beta2;                                     // a1, L=2
+  pf(2, all, 1) = 6.0 * beta2;                               // a2, L=2
+  pf(1, all, 3) = 3.0 * (1.0 - 2.0 * depol) / (2.0 + depol); // a4, L=1
+  pf(2, all, 4) = std::sqrt(6.0) * beta2;                    // b1, L=2
 
   surface_params = 0.0;
   surface_type = -1;
@@ -60,16 +60,22 @@ VLidortDriverLambertianFixture::VLidortDriverLambertianFixture(int Nstokes)
   surface_params.resize(1);
   surface_type = LAMBERTIAN;
 
-  vlidort_driver.reset(new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only, surface_type, zen, pure_nadir, nstokes));
+  vlidort_driver.reset(
+      new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only,
+                          surface_type, zen, pure_nadir, nstokes));
 
   // Turn off delta-m scaling
-  vlidort_driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
+  vlidort_driver->vlidort_interface()
+      ->vlidort_modin()
+      .mbool()
+      .ts_do_deltam_scaling(false);
 
   // Plane-parallel
   vlidort_driver->set_plane_parallel();
 }
 
-VLidortDriverLambertianThermalFixture::VLidortDriverLambertianThermalFixture(int Nstokes)
+VLidortDriverLambertianThermalFixture::VLidortDriverLambertianThermalFixture(
+    int Nstokes)
   : VLidortDriverCommonFixture(Nstokes)
 {
   surface_params.resize(1);
@@ -78,16 +84,22 @@ VLidortDriverLambertianThermalFixture::VLidortDriverLambertianThermalFixture(int
   bool do_solar = false;
   bool do_thermal = true;
 
-  vlidort_driver.reset(new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only, surface_type, zen, pure_nadir, nstokes, do_solar, do_thermal));
+  vlidort_driver.reset(new VLidortRtDriver(
+      nstreams, nmoms, do_multiple_scattering_only, surface_type, zen,
+      pure_nadir, nstokes, do_solar, do_thermal));
 
   // Turn off delta-m scaling
-  vlidort_driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
+  vlidort_driver->vlidort_interface()
+      ->vlidort_modin()
+      .mbool()
+      .ts_do_deltam_scaling(false);
 
   // Plane-parallel
   vlidort_driver->set_plane_parallel();
 }
 
-VLidortDriverVectorThermalFixture::VLidortDriverVectorThermalFixture(int Nstokes)
+VLidortDriverVectorThermalFixture::VLidortDriverVectorThermalFixture(
+    int Nstokes)
   : VLidortDriverCommonFixture(Nstokes)
 {
   // Off-nadir viewing so Rayleigh scattering of the thermal field induces a
@@ -101,10 +113,15 @@ VLidortDriverVectorThermalFixture::VLidortDriverVectorThermalFixture(int Nstokes
   bool do_solar = false;
   bool do_thermal = true;
 
-  vlidort_driver.reset(new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only, surface_type, zen, pure_nadir, nstokes, do_solar, do_thermal));
+  vlidort_driver.reset(new VLidortRtDriver(
+      nstreams, nmoms, do_multiple_scattering_only, surface_type, zen,
+      pure_nadir, nstokes, do_solar, do_thermal));
 
   // Turn off delta-m scaling
-  vlidort_driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
+  vlidort_driver->vlidort_interface()
+      ->vlidort_modin()
+      .mbool()
+      .ts_do_deltam_scaling(false);
 
   // Plane-parallel
   vlidort_driver->set_plane_parallel();
@@ -116,10 +133,15 @@ VLidortDriverCoxmunkFixture::VLidortDriverCoxmunkFixture(int Nstokes)
   surface_params.resize(4);
   surface_type = COXMUNK;
 
-  vlidort_driver.reset(new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only, surface_type, zen, pure_nadir, nstokes));
+  vlidort_driver.reset(
+      new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only,
+                          surface_type, zen, pure_nadir, nstokes));
 
   // Turn off delta-m scaling
-  vlidort_driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
+  vlidort_driver->vlidort_interface()
+      ->vlidort_modin()
+      .mbool()
+      .ts_do_deltam_scaling(false);
 
   // Plane-parallel
   vlidort_driver->set_plane_parallel();
@@ -131,10 +153,15 @@ VLidortDriverRossLiFixture::VLidortDriverRossLiFixture(int Nstokes)
   surface_params.resize(3);
   surface_type = ROSSLI;
 
-  vlidort_driver.reset(new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only, surface_type, zen, pure_nadir, nstokes));
+  vlidort_driver.reset(
+      new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only,
+                          surface_type, zen, pure_nadir, nstokes));
 
   // Turn off delta-m scaling
-  vlidort_driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
+  vlidort_driver->vlidort_interface()
+      ->vlidort_modin()
+      .mbool()
+      .ts_do_deltam_scaling(false);
 
   // Plane-parallel
   vlidort_driver->set_plane_parallel();
@@ -152,10 +179,15 @@ VLidortDriverVectorFixture::VLidortDriverVectorFixture(int Nstokes)
   surface_params.resize(1);
   surface_type = LAMBERTIAN;
 
-  vlidort_driver.reset(new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only, surface_type, zen, pure_nadir, nstokes));
+  vlidort_driver.reset(
+      new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only,
+                          surface_type, zen, pure_nadir, nstokes));
 
   // Turn off delta-m scaling
-  vlidort_driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
+  vlidort_driver->vlidort_interface()
+      ->vlidort_modin()
+      .mbool()
+      .ts_do_deltam_scaling(false);
 
   // Plane-parallel
   vlidort_driver->set_plane_parallel();

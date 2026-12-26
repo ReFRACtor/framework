@@ -21,12 +21,17 @@ const std::string lamb = "lambertian_example_config.bin.gz";
 class TestAext : public AerosolExtinctionImpBase {
 public:
   TestAext(const Array<double, 1>& C, const boost::shared_ptr<Pressure>& P)
-    : AerosolExtinctionImpBase("Test", C, P) {}
+    : AerosolExtinctionImpBase("Test", C, P)
+  {
+  }
   virtual ~TestAext() {}
   std::string model_short_name() const override { return "test"; }
   std::string sub_state_identifier() const override { return "test_aext"; }
   AutoDerivative<double> tot_aod() const
-  { fill(); return total_aod(); }
+  {
+    fill();
+    return total_aod();
+  }
 protected:
   void calc_aerosol_extinction() const override { aext = coefficient(); }
 private:
@@ -38,16 +43,22 @@ class TestAprop : public AerosolPropertyImpBase {
 public:
   TestAprop(const Array<double, 1>& C) : AerosolPropertyImpBase(C) {}
   // The default constructor, then init
-  TestAprop() { }
+  TestAprop() {}
   void do_init(const Array<double, 1>& C) { init(C); }
   virtual ~TestAprop() {}
   ArrayAd<double, 1> extinction_coefficient_each_layer(double) const override
-  { return ArrayAd<double, 1>(); }
+  {
+    return ArrayAd<double, 1>();
+  }
   ArrayAd<double, 1> scattering_coefficient_each_layer(double) const override
-  { return ArrayAd<double, 1>(); }
-  ArrayAd<double, 3>
-  phase_function_moment_each_layer(double, int = -1, int = -1) const override
-  { return ArrayAd<double, 3>(); }
+  {
+    return ArrayAd<double, 1>();
+  }
+  ArrayAd<double, 3> phase_function_moment_each_layer(double, int = -1,
+                                                      int = -1) const override
+  {
+    return ArrayAd<double, 3>();
+  }
 };
 }
 
@@ -66,7 +77,7 @@ BOOST_AUTO_TEST_CASE(aerosol_defaults)
 BOOST_AUTO_TEST_CASE(aerosol_property_defaults)
 {
   boost::shared_ptr<AerosolProperty> a =
-    fixture_find<AerosolProperty>(lamb, "AerosolPropertyHdf");
+      fixture_find<AerosolProperty>(lamb, "AerosolPropertyHdf");
   BOOST_CHECK_EQUAL(base_print<AerosolProperty>(*a), "AerosolProperty");
   check_add_remove_observer<AerosolProperty>(*a);
 }
@@ -91,8 +102,7 @@ BOOST_AUTO_TEST_CASE(aerosol_property_imp_base)
   Array<double, 1> x(2);
   x = 0.6, 1.4;
   Array<double, 2> cov(2, 2);
-  cov = 0.04, 0.0,
-        0.0, 0.09;
+  cov = 0.04, 0.0, 0.0, 0.09;
   sv.update_state(x, cov);
   Array<double, 1> u = a.aerosol_parameter_uncertainty();
   BOOST_CHECK_CLOSE(u(0), 0.2, 1e-8);
@@ -106,7 +116,7 @@ BOOST_AUTO_TEST_CASE(aerosol_property_imp_base)
 BOOST_AUTO_TEST_CASE(aerosol_extinction)
 {
   boost::shared_ptr<AerosolExtinction> a =
-    fixture_find<AerosolExtinction>(lamb, "AerosolShapeGaussian");
+      fixture_find<AerosolExtinction>(lamb, "AerosolShapeGaussian");
   BOOST_CHECK_EQUAL(base_print<AerosolExtinction>(*a), "AerosolExtinction");
   check_add_remove_observer<AerosolExtinction>(*a);
 }

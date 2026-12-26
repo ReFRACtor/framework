@@ -3,7 +3,7 @@
 #include "convergence_check.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class tests for convergence of a Levenberg-Marquardt solver.
 
   This is a simple criteria based just on the chisq. If the chisq is
@@ -15,26 +15,24 @@ namespace FullPhysics {
 *******************************************************************/
 class ChisqConvergence : public ConvergenceCheck {
 public:
-  ChisqConvergence(double stopping_criteria = 0.001,
-		   double dropf = 0.1, double boostf = 10,
-		   double min_chisq = 0.01,
-		   int max_iteration = 50);
+  ChisqConvergence(double stopping_criteria = 0.001, double dropf = 0.1,
+                   double boostf = 10, double min_chisq = 0.01,
+                   int max_iteration = 50);
   virtual ~ChisqConvergence() {}
   void convergence_check(const FitStatistic& fit_stat_last,
-				 FitStatistic& fit_stat,
-				 bool& has_converged,
-				 bool& convergence_failed,
-				 double& gamma,
-				 bool& step_diverged) override;
-  void evaluate_quality(FitStatistic& fit_stat,
-				const blitz::Array<double, 1>& Residual,
-				const blitz::Array<double, 1>& Residual_cov_diag) override;
+                         FitStatistic& fit_stat, bool& has_converged,
+                         bool& convergence_failed, double& gamma,
+                         bool& step_diverged) override;
+  void
+  evaluate_quality(FitStatistic& fit_stat,
+                   const blitz::Array<double, 1>& Residual,
+                   const blitz::Array<double, 1>& Residual_cov_diag) override;
   void print(std::ostream& Os) const override;
 private:
   double stopping_criteria_, dropf_, boostf_, min_chisq_, max_iteration_;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

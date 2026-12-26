@@ -10,15 +10,14 @@ using namespace FullPhysics;
 using namespace blitz;
 using namespace boost::placeholders;
 
-
 template<class Archive>
-void TemperatureLevel::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
+void TemperatureLevel::serialize(Archive& ar,
+                                 [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureImpBase);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureImpBase);
 }
 
 FP_IMPLEMENT(TemperatureLevel);
-
 
 //-----------------------------------------------------------------------
 /// Set up Temperature
@@ -28,7 +27,7 @@ TemperatureLevel::TemperatureLevel(const blitz::Array<double, 1> Temp,
                                    const boost::shared_ptr<Pressure>& Press,
                                    boost::shared_ptr<StateMapping> Map)
 {
-    init(Temp, Press, Map);
+  init(Temp, Press, Map);
 }
 
 //-----------------------------------------------------------------------
@@ -41,34 +40,35 @@ void TemperatureLevel::calc_temperature_grid() const
   // state (e.g. the surface pressure): the interpolation's pressures carry
   // their derivatives, so a level's temperature doesn't depend on where
   // the level is.
-  ArrayAd<double, 1> press_profile
-    (press->pressure_grid(Pressure::NATIVE_ORDER).value);
+  ArrayAd<double, 1> press_profile(
+      press->pressure_grid(Pressure::NATIVE_ORDER).value);
   ArrayAd<double, 1> mapped_state_coeff = mapping->mapped_state(coeff);
 
-  if (press_profile.rows() != mapped_state_coeff.rows()) {
+  if(press_profile.rows() != mapped_state_coeff.rows()) {
     std::stringstream err_msg;
-    err_msg << "Size of pressure grid: "
-            << press_profile.rows()
-            << " != size of temperature levels: "
-            << mapped_state_coeff.rows();
+    err_msg << "Size of pressure grid: " << press_profile.rows()
+            << " != size of temperature levels: " << mapped_state_coeff.rows();
     throw Exception(err_msg.str());
   }
 
-  std::vector<AutoDerivative<double> > plist;
-  std::vector<AutoDerivative<double> > tlist;
+  std::vector<AutoDerivative<double>> plist;
+  std::vector<AutoDerivative<double>> tlist;
   for(int i = 0; i < press_profile.rows(); ++i) {
     tlist.push_back(mapped_state_coeff(i));
     plist.push_back(press_profile(i));
   }
 
-  typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double> > lin_type;
+  typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>
+      lin_type;
   if(plist.size() < 2)
     throw Exception("Must have at least 2 pressure level");
   if(plist[1].value() > plist[0].value()) {
-    boost::shared_ptr<lin_type> lin(new lin_type(plist.begin(), plist.end(), tlist.begin()));
+    boost::shared_ptr<lin_type> lin(
+        new lin_type(plist.begin(), plist.end(), tlist.begin()));
     cache.tgrid = boost::bind(&lin_type::operator(), lin, _1);
   } else {
-    boost::shared_ptr<lin_type> lin(new lin_type(plist.rbegin(), plist.rend(), tlist.rbegin()));
+    boost::shared_ptr<lin_type> lin(
+        new lin_type(plist.rbegin(), plist.rend(), tlist.rbegin()));
     cache.tgrid = boost::bind(&lin_type::operator(), lin, _1);
   }
 }
@@ -77,7 +77,7 @@ void TemperatureLevel::calc_temperature_grid() const
 std::string TemperatureLevel::state_vector_name_i(int i) const
 {
   return "Temperature (Kelvin) for Press Lvl " +
-    boost::lexical_cast<std::string>(i + 1);
+         boost::lexical_cast<std::string>(i + 1);
 }
 
 void TemperatureLevel::print(std::ostream& Os) const

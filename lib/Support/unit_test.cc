@@ -18,12 +18,10 @@ BOOST_AUTO_TEST_CASE(parser)
   using namespace units;
   // Handle prefix
   BOOST_CHECK(Unit::parse("ym").is_commensurate(m));
-  BOOST_CHECK_CLOSE(Unit::parse("ym").conversion_to_si(), 1e-24,
-		    1e-8);
+  BOOST_CHECK_CLOSE(Unit::parse("ym").conversion_to_si(), 1e-24, 1e-8);
   // Handle base type without a prefix
   BOOST_CHECK(Unit::parse("m").is_commensurate(m));
-  BOOST_CHECK_CLOSE(Unit::parse("m").conversion_to_si(), 1.0,
-		    1e-8);
+  BOOST_CHECK_CLOSE(Unit::parse("m").conversion_to_si(), 1.0, 1e-8);
   // Handle multiple with spaces
   BOOST_CHECK(Unit::parse("m s s").is_commensurate(m * s * s));
   // Handle () and "*"
@@ -33,19 +31,15 @@ BOOST_AUTO_TEST_CASE(parser)
   // And negative power
   BOOST_CHECK(Unit::parse("m s ^ -2").is_commensurate(m / (s * s)));
   // And grouping
-  BOOST_CHECK(Unit::parse("m (kg s)^2").
-	      is_commensurate(m * kg * kg * s * s));
+  BOOST_CHECK(Unit::parse("m (kg s)^2").is_commensurate(m * kg * kg * s * s));
   // Don't allow base units together without a " " or "*"
   BOOST_CHECK_THROW(Unit::parse("ss"), Exception);
   // Handle "/"
-  BOOST_CHECK(Unit::parse("m / (kg s)^2").
-	      is_commensurate(m / kg / kg / s / s));
+  BOOST_CHECK(Unit::parse("m / (kg s)^2").is_commensurate(m / kg / kg / s / s));
   // Handle combination of /.
-  BOOST_CHECK(Unit::parse("m / kg / s^2").
-	      is_commensurate(m / kg / (s * s)));
+  BOOST_CHECK(Unit::parse("m / kg / s^2").is_commensurate(m / kg / (s * s)));
   // Handle combination of / with grouping
-  BOOST_CHECK(Unit::parse("m / (kg / s^2)").
-	      is_commensurate(m / kg * (s * s)));
+  BOOST_CHECK(Unit::parse("m / (kg / s^2)").is_commensurate(m / kg * (s * s)));
 }
 
 BOOST_AUTO_TEST_CASE(equality_test)
@@ -68,8 +62,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(false)
     std::cerr << d;
   boost::shared_ptr<Unit> ur = serialize_read_string<Unit>(d);
-  BOOST_CHECK_EQUAL(*u,*ur);
+  BOOST_CHECK_EQUAL(*u, *ur);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-

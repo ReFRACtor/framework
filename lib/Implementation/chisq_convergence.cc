@@ -5,12 +5,12 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void ChisqConvergence::serialize(Archive & ar,
+void ChisqConvergence::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ConvergenceCheck)
-    & FP_NVP_(stopping_criteria) & FP_NVP_(dropf) & FP_NVP_(boostf)
-    & FP_NVP_(min_chisq) & FP_NVP_(max_iteration);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ConvergenceCheck) &
+      FP_NVP_(stopping_criteria) & FP_NVP_(dropf) & FP_NVP_(boostf) &
+      FP_NVP_(min_chisq) & FP_NVP_(max_iteration);
 }
 
 FP_IMPLEMENT(ChisqConvergence);
@@ -19,12 +19,11 @@ FP_IMPLEMENT(ChisqConvergence);
 /// Constructor.
 //-----------------------------------------------------------------------
 
-ChisqConvergence::ChisqConvergence(double stopping_criteria,
-		 double dropf, double boostf,
-		 double min_chisq,
-		 int max_iteration)
-: stopping_criteria_(stopping_criteria), dropf_(dropf), boostf_(boostf),
-  min_chisq_(min_chisq), max_iteration_(max_iteration)
+ChisqConvergence::ChisqConvergence(double stopping_criteria, double dropf,
+                                   double boostf, double min_chisq,
+                                   int max_iteration)
+  : stopping_criteria_(stopping_criteria), dropf_(dropf), boostf_(boostf),
+    min_chisq_(min_chisq), max_iteration_(max_iteration)
 {
   range_min_check(stopping_criteria, 0.0);
   range_min_check(boostf, 1.0);
@@ -37,11 +36,10 @@ ChisqConvergence::ChisqConvergence(double stopping_criteria,
 //-----------------------------------------------------------------------
 
 void ChisqConvergence::convergence_check(const FitStatistic& fit_stat_last,
-					 FitStatistic& fit_stat,
-					 bool& has_converged,
-					 bool& convergence_failed,
-					 double& gamma,
-					 bool& step_diverged)
+                                         FitStatistic& fit_stat,
+                                         bool& has_converged,
+                                         bool& convergence_failed,
+                                         double& gamma, bool& step_diverged)
 {
   using namespace blitz;
   has_converged = false;
@@ -54,11 +52,11 @@ void ChisqConvergence::convergence_check(const FitStatistic& fit_stat_last,
   if(fit_stat.number_iteration >= max_iteration_) {
     convergence_failed = true;
     fit_stat.outcome = FitStatistic::EXCEED_MAX_ITERATION;
-  } else if(chisq >= chisqlast) { 
+  } else if(chisq >= chisqlast) {
     step_diverged = true;
     gamma = (1 + gamma) * boostf_ - 1;
   } else if(chisq <= min_chisq_ ||
-     fabs((chisqlast - chisq) / chisq) <= stopping_criteria_) {
+            fabs((chisqlast - chisq) / chisq) <= stopping_criteria_) {
     has_converged = true;
   } else
     gamma = (1 + gamma) * dropf_ - 1;
@@ -68,20 +66,21 @@ void ChisqConvergence::convergence_check(const FitStatistic& fit_stat_last,
 // See ConvergenceCheck for description of this function.
 //-----------------------------------------------------------------------
 
-void ChisqConvergence::evaluate_quality(FitStatistic& fit_stat,
-	[[maybe_unused]] const blitz::Array<double, 1>& Residual,
-	[[maybe_unused]] const blitz::Array<double, 1>& Residual_cov_diag)
+void ChisqConvergence::evaluate_quality(
+    FitStatistic& fit_stat,
+    [[maybe_unused]] const blitz::Array<double, 1>& Residual,
+    [[maybe_unused]] const blitz::Array<double, 1>& Residual_cov_diag)
 {
-  if (not fit_stat.fit_succeeded)
+  if(not fit_stat.fit_succeeded)
     throw Exception("Can not evaulate quality when the fit has not succeeded");
 
   // Simple implementation that is not essential for the solver to be correct
   // since this information would be evaluated by an external user
   if(fit_stat.chisq_measured < 1.0) {
-    fit_stat.outcome = FitStatistic::CONVERGE_ALL_BAND_OK; 
-  } else { 
-    fit_stat.outcome = FitStatistic::CONVERGE_NOT_ALL_BAND_OK; 
-  } 
+    fit_stat.outcome = FitStatistic::CONVERGE_ALL_BAND_OK;
+  } else {
+    fit_stat.outcome = FitStatistic::CONVERGE_NOT_ALL_BAND_OK;
+  }
 }
 
 //-----------------------------------------------------------------------

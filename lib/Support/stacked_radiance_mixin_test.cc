@@ -18,7 +18,8 @@ public:
       w = 4.0, 5.0;
     return SpectralDomain(w, units::micron);
   }
-  Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const override
+  Spectrum radiance(int i,
+                    [[maybe_unused]] bool skip_jacobian = false) const override
   {
     Array<double, 1> r(spectral_domain(i).rows());
     r = 10.0 * (i + 1);
@@ -30,8 +31,11 @@ class TestStackedEmpty : public StackedRadianceMixin {
 public:
   int num_channels() const override { return 2; }
   SpectralDomain spectral_domain(int) const override
-  { return SpectralDomain(Array<double, 1>(0), units::micron); }
-  Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const override
+  {
+    return SpectralDomain(Array<double, 1>(0), units::micron);
+  }
+  Spectrum radiance(int i,
+                    [[maybe_unused]] bool skip_jacobian = false) const override
   {
     Array<double, 1> r(0);
     return Spectrum(spectral_domain(i), SpectralRange(r, units::dimensionless));
@@ -48,7 +52,8 @@ public:
     w = 1.0, 2.0;
     return SpectralDomain(w, units::micron);
   }
-  Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const override
+  Spectrum radiance(int i,
+                    [[maybe_unused]] bool skip_jacobian = false) const override
   {
     ArrayAd<double, 1> r(2, 2 + i);
     r.value() = 1.0;
@@ -77,14 +82,17 @@ BOOST_AUTO_TEST_CASE(argument_checks)
 {
   // No pixels in any of the channels
   TestStackedEmpty e;
-  CHECK_THROW_EXCEPTION_CONTAINS(e.radiance_all(),
-     "Measured radiance Spectrum empty, pixel ranges must be empty");
-  CHECK_THROW_EXCEPTION_CONTAINS(e.spectral_domain_all(),
-     "Measured radiance Spectrum empty, pixel ranges must be empty");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      e.radiance_all(),
+      "Measured radiance Spectrum empty, pixel ranges must be empty");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      e.spectral_domain_all(),
+      "Measured radiance Spectrum empty, pixel ranges must be empty");
   // The Jacobians of the channels have the same variables
   TestStackedJacobian j;
-  CHECK_THROW_EXCEPTION_CONTAINS(j.radiance_all(),
-     "Spectrum Jacobians need to be constant or all the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      j.radiance_all(),
+      "Spectrum Jacobians need to be constant or all the same size");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

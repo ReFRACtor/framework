@@ -9,13 +9,11 @@ using namespace FullPhysics;
 #include <boost/phoenix/operator.hpp>
 #include <boost/phoenix/bind.hpp>
 
-
 template<class Archive>
-void Unit::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
+void Unit::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Unit);
-  ar & FP_NVP_(base_unit_powers) & FP_NVP_(conversion_to_si)
-    & FP_NVP_(name);
+  ar& FP_NVP_(base_unit_powers) & FP_NVP_(conversion_to_si) & FP_NVP_(name);
 }
 
 FP_IMPLEMENT(Unit);
@@ -26,20 +24,19 @@ FP_IMPLEMENT(Unit);
 /// the base units.
 //-----------------------------------------------------------------------
 
-Unit::Unit(const std::string& Name, double Conversion_to_si, 
-	    const boost::rational<int>& Length_power,
-	    const boost::rational<int>& Mass_power,
-	    const boost::rational<int>& Time_power,
-	    const boost::rational<int>& Current_power,
-	    const boost::rational<int>& Temperature_power,
-	    const boost::rational<int>& Amount_power,
-	    const boost::rational<int>& Luminous_intensity_power,
-	    const boost::rational<int>& Solid_angle_power,
-	    const boost::rational<int>& Angle_power,
-  	    const boost::rational<int>& Photon_count_power,
-	    const boost::rational<int>& Sample_index)
-: conversion_to_si_(Conversion_to_si),
-  name_(Name)
+Unit::Unit(const std::string& Name, double Conversion_to_si,
+           const boost::rational<int>& Length_power,
+           const boost::rational<int>& Mass_power,
+           const boost::rational<int>& Time_power,
+           const boost::rational<int>& Current_power,
+           const boost::rational<int>& Temperature_power,
+           const boost::rational<int>& Amount_power,
+           const boost::rational<int>& Luminous_intensity_power,
+           const boost::rational<int>& Solid_angle_power,
+           const boost::rational<int>& Angle_power,
+           const boost::rational<int>& Photon_count_power,
+           const boost::rational<int>& Sample_index)
+  : conversion_to_si_(Conversion_to_si), name_(Name)
 {
   base_unit_powers_[0] = Length_power;
   base_unit_powers_[1] = Mass_power;
@@ -61,17 +58,15 @@ Unit::Unit(const std::string& Name, double Conversion_to_si,
 //-----------------------------------------------------------------------
 
 Unit::Unit(const std::string& Name, const Unit& Dunit)
-: base_unit_powers_(Dunit.base_unit_powers()),
-  conversion_to_si_(Dunit.conversion_to_si()),
-  name_(Name)
+  : base_unit_powers_(Dunit.base_unit_powers()),
+    conversion_to_si_(Dunit.conversion_to_si()), name_(Name)
 {
 }
 
 //-----------------------------------------------------------------------
 /// Default constructor. This creates a dimensionless unit.
 //-----------------------------------------------------------------------
-Unit::Unit()
-  :conversion_to_si_(1.0)
+Unit::Unit() : conversion_to_si_(1.0)
 {
   for(int i = 0; i < number_base_unit; ++i)
     base_unit_powers_[static_cast<std::size_t>(i)] = 0;
@@ -96,7 +91,8 @@ Unit& Unit::operator*=(const Unit& Dunit)
   name_ += " " + Dunit.name();
   conversion_to_si_ *= Dunit.conversion_to_si();
   for(int i = 0; i < number_base_unit; ++i)
-    base_unit_powers_[static_cast<std::size_t>(i)] += Dunit.base_unit_powers()[static_cast<std::size_t>(i)];
+    base_unit_powers_[static_cast<std::size_t>(i)] +=
+        Dunit.base_unit_powers()[static_cast<std::size_t>(i)];
   return *this;
 }
 
@@ -126,7 +122,8 @@ Unit& Unit::operator/=(const Unit& Dunit)
   name_ += " / (" + Dunit.name() + ")";
   conversion_to_si_ /= Dunit.conversion_to_si();
   for(int i = 0; i < number_base_unit; ++i)
-    base_unit_powers_[static_cast<std::size_t>(i)] -= Dunit.base_unit_powers()[static_cast<std::size_t>(i)];
+    base_unit_powers_[static_cast<std::size_t>(i)] -=
+        Dunit.base_unit_powers()[static_cast<std::size_t>(i)];
   return *this;
 }
 
@@ -137,10 +134,10 @@ Unit& Unit::operator/=(const Unit& Dunit)
 /// conversion_to_si factor)
 //-----------------------------------------------------------------------
 
-bool Unit::operator==(const Unit& U) const 
+bool Unit::operator==(const Unit& U) const
 {
   return (is_commensurate(U) &&
-	  fabs(conversion_to_si() / U.conversion_to_si() - 1.0) < 1e-8);
+          fabs(conversion_to_si() / U.conversion_to_si() - 1.0) < 1e-8);
 }
 
 //-----------------------------------------------------------------------
@@ -159,24 +156,25 @@ void Unit::print(std::ostream& Os) const
 }
 
 //-----------------------------------------------------------------------
-// Take a dynamic unit 
+// Take a dynamic unit
 //-----------------------------------------------------------------------
 
 Unit FullPhysics::pow(const Unit& Dunit, const boost::rational<int>& Exponent)
 {
-  return Unit("", 
-	      ::pow(Dunit.conversion_to_si(), boost::rational_cast<double>(Exponent)),
-	      Dunit.base_unit_powers()[0] * Exponent,
-	      Dunit.base_unit_powers()[1] * Exponent,
-	      Dunit.base_unit_powers()[2] * Exponent,
-	      Dunit.base_unit_powers()[3] * Exponent,
-	      Dunit.base_unit_powers()[4] * Exponent,
-	      Dunit.base_unit_powers()[5] * Exponent,
-	      Dunit.base_unit_powers()[6] * Exponent,
-	      Dunit.base_unit_powers()[7] * Exponent,
-	      Dunit.base_unit_powers()[8] * Exponent,
-	      Dunit.base_unit_powers()[9] * Exponent,
-	      Dunit.base_unit_powers()[10] * Exponent);
+  return Unit(
+      "",
+      ::pow(Dunit.conversion_to_si(), boost::rational_cast<double>(Exponent)),
+      Dunit.base_unit_powers()[0] * Exponent,
+      Dunit.base_unit_powers()[1] * Exponent,
+      Dunit.base_unit_powers()[2] * Exponent,
+      Dunit.base_unit_powers()[3] * Exponent,
+      Dunit.base_unit_powers()[4] * Exponent,
+      Dunit.base_unit_powers()[5] * Exponent,
+      Dunit.base_unit_powers()[6] * Exponent,
+      Dunit.base_unit_powers()[7] * Exponent,
+      Dunit.base_unit_powers()[8] * Exponent,
+      Dunit.base_unit_powers()[9] * Exponent,
+      Dunit.base_unit_powers()[10] * Exponent);
 }
 
 //-----------------------------------------------------------------------
@@ -189,7 +187,9 @@ double FullPhysics::conversion(const Unit& Dunit_from, const Unit& Dunit_to)
   if(Dunit_from.base_unit_powers() != Dunit_to.base_unit_powers()) {
     Exception e;
     e << "Attempt to convert between Units that are not commensurate.\n"
-      << "From unit:\n" << Dunit_from << "To unit:\n" << Dunit_to << "\n";
+      << "From unit:\n"
+      << Dunit_from << "To unit:\n"
+      << Dunit_to << "\n";
     throw e;
   }
   return Dunit_from.conversion_to_si() / Dunit_to.conversion_to_si();
@@ -198,151 +198,80 @@ double FullPhysics::conversion(const Unit& Dunit_from, const Unit& Dunit_to)
 namespace qi = boost::spirit::qi;
 namespace ascii = boost::spirit::ascii;
 
-/****************************************************************//**
+/****************************************************************/ /**
   Symbol table to parse a base unit.
 *******************************************************************/
 
-struct base_unit_ : qi::symbols<char, Unit>
-{
+struct base_unit_ : qi::symbols<char, Unit> {
   base_unit_()
   {
     using namespace units;
-    add
-      ("m", m)
-      ("meter", m)
-      ("Meters", m)
-      ("micron", micron)
-      ("Microns", micron)
-      ("um", micron)
-      ("g", g)
-      ("gram", g)
-      ("s", s)
-      ("second", s)
-      ("Second", s)
-      ("sec", s)
-      ("day", day)
-      ("year", year)
-      ("K", K)
-      ("A", A)
-      ("mol", mol)
-      ("mole", mol)
-      ("cd", cd)
-      ("sr", sr)
-      ("rad", rad)
-      ("deg", deg)
-      ("Degrees", deg)
-      ("ph", ph)
-      ("Ph", ph)
-      ("sample_index", sample_index)
-      ("dimensionless", dimensionless)
-      ("mixed_units", mixed_units)
-      ("N", N)
-      ("Pa", Pa)
-      ("bar", bar)
-      ("mbar", mbar)
-      ("J", J)
-      ("W", W)
-      ("Wavenumbers", inv_cm)
-      ("Meters per second", m / s)
-      ;
+    add("m", m)("meter", m)("Meters", m)("micron", micron)("Microns", micron)(
+        "um", micron)("g", g)("gram", g)("s", s)("second", s)("Second", s)(
+        "sec", s)("day", day)("year", year)("K", K)("A", A)("mol", mol)(
+        "mole", mol)("cd", cd)("sr", sr)("rad", rad)("deg", deg)("Degrees",
+                                                                 deg)("ph", ph)(
+        "Ph", ph)("sample_index", sample_index)("dimensionless", dimensionless)(
+        "mixed_units", mixed_units)("N", N)("Pa", Pa)("bar", bar)("mbar", mbar)(
+        "J", J)("W", W)("Wavenumbers", inv_cm)("Meters per second", m / s);
   }
 } base_unit;
 
-/****************************************************************//**
+/****************************************************************/ /**
   Symbol table to parse a prefix.
 *******************************************************************/
 
-struct prefix_ : qi::symbols<char, double>
-{
+struct prefix_ : qi::symbols<char, double> {
   prefix_()
   {
     using namespace units;
-    add
-      ("Y", 1e24)
-      ("yotta", 1e24)
-      ("Z", 1e21)
-      ("zetta", 1e21)
-      ("E", 1e18)
-      ("exa", 1e18)
-      ("P", 1e15)
-      ("peta", 1e15)
-      ("T", 1e12)
-      ("tera", 1e12)
-      ("G", 1e9)
-      ("giga", 1e9)
-      ("M", 1e6)
-      ("mega", 1e6)
-      ("k", 1000)
-      ("kilo", 1000)
-      ("h", 100)
-      ("hecto", 100)
-      ("da", 10)
-      ("deca", 10)
-      ("d", 1e-1)
-      ("deci", 1e-1)
-      ("c", 1e-2)
-      ("centi", 1e-2)
-      ("m", 1e-3)
-      ("milli", 1e-3)
-      ("micro", 1e-6)
-      ("n", 1e-9)
-      ("nano", 1e-9)
-      ("p", 1e-12)
-      ("pico", 1e-12)
-      ("f", 1e-15)
-      ("femto", 1e-15)
-      ("a", 1e-18)
-      ("atto", 1e-18)
-      ("z", 1e-21)
-      ("zepto", 1e-21)
-      ("y", 1e-24)
-      ("yocto", 1e-24)
-      ;
+    add("Y", 1e24)("yotta", 1e24)("Z", 1e21)("zetta", 1e21)("E", 1e18)(
+        "exa", 1e18)("P", 1e15)("peta", 1e15)("T", 1e12)("tera", 1e12)(
+        "G", 1e9)("giga", 1e9)("M", 1e6)("mega", 1e6)("k", 1000)("kilo", 1000)(
+        "h", 100)("hecto", 100)("da", 10)("deca", 10)("d", 1e-1)("deci", 1e-1)(
+        "c", 1e-2)("centi", 1e-2)("m", 1e-3)("milli", 1e-3)("micro", 1e-6)(
+        "n", 1e-9)("nano", 1e-9)("p", 1e-12)("pico", 1e-12)("f", 1e-15)(
+        "femto", 1e-15)("a", 1e-18)("atto", 1e-18)("z", 1e-21)("zepto", 1e-21)(
+        "y", 1e-24)("yocto", 1e-24);
   }
 } prefix;
 
-/****************************************************************//**
+/****************************************************************/ /**
   The grammer for parsing units.
 *******************************************************************/
 typedef std::string::const_iterator iterator_type;
-struct unit_parser : qi::grammar<iterator_type, Unit()>
-{
+struct unit_parser : qi::grammar<iterator_type, Unit()> {
   unit_parser() : unit_parser::base_type(exp)
   {
     using namespace qi;
     using namespace boost::phoenix;
-    typedef Unit (*pow_f)(const Unit&, 
-				const boost::rational<int>&);
+    typedef Unit (*pow_f)(const Unit&, const boost::rational<int>&);
     // Eat white space
     ws = *lit(' ');
     // This rule gets a base type, with a prefix.
-    prefixunit = 
-      lexeme[prefix [_val *= _1] >>
-    	     base_unit [_val *= _1]
-            ];
+    prefixunit = lexeme[prefix[_val *= _1] >> base_unit[_val *= _1]];
     // This gets either a unit, or a unit with a prefix
-    unit = prefixunit [_val *= _1] || base_unit [_val *= _1];
+    unit = prefixunit[_val *= _1] || base_unit[_val *= _1];
 
     // A term is either a single unit, or a expresion between
     // "(" and ")". Possibly raised to a power
-    term = (unit [_val *= _1] || ('(' >> ws >> exp [_val *= _1] >> ws >> ')'))
-      // This complicated expression just matches things like
-      // "^5" or "^{-1}".
-      >> -((ws >> lit('^') >> ws >> int_ [_val = bind(static_cast<pow_f>(&pow),_val, _1)])
-	   ||
-	   (ws >> lit('^') >> ws >> lit('{') >> ws 
-	    >> int_ [_val = bind(static_cast<pow_f>(&pow),_val, _1)]
-	    >> ws >> lit('}'))
-	   );
-    
+    term = (unit[_val *= _1] || ('(' >> ws >> exp[_val *= _1] >> ws >> ')'))
+           // This complicated expression just matches things like
+           // "^5" or "^{-1}".
+           >> -((ws >> lit('^') >> ws >>
+                 int_[_val = bind(static_cast<pow_f>(&pow), _val, _1)]) ||
+                (ws >> lit('^') >> ws >> lit('{') >> ws >>
+                 int_[_val = bind(static_cast<pow_f>(&pow), _val, _1)] >> ws >>
+                 lit('}')));
+
     // A subexpression is either a term, or a term divided by another term
 
-    subexp = term [_val *= _1] >> *(ws >> lit('/') >> ws >> term [_val /= _1]);
+    subexp = term[_val *= _1] >> *(ws >> lit('/') >> ws >> term[_val /= _1]);
 
     // A expression is any product of subexpressions, possibly with '*'
-    
-    exp = ws >> subexp [_val *= _1] % (( ws >> lit('*') >> ws) || +lit(' '))
-	     >> ws;
+
+    exp =
+        ws >> subexp[_val *= _1] % ((ws >> lit('*') >> ws) || +lit(' ')) >> ws;
   }
   qi::rule<iterator_type, Unit()> prefixunit;
   qi::rule<iterator_type, Unit()> unit;
@@ -354,7 +283,7 @@ struct unit_parser : qi::grammar<iterator_type, Unit()>
 
 //-----------------------------------------------------------------------
 /// Parse a string, and return a Unit that matches the given
-/// units. 
+/// units.
 //-----------------------------------------------------------------------
 
 Unit Unit::parse(const std::string& S)
@@ -372,4 +301,3 @@ Unit Unit::parse(const std::string& S)
     << "Parsing stopped at: '" << std::string(iter, S.end()) << "'\n";
   throw e;
 }
-

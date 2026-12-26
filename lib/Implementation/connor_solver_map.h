@@ -11,7 +11,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This solves a nonlinear least squares problem using
   Levenberg-Marquardt. This is the code that was originally written by
   Brian Connor.
@@ -57,68 +57,64 @@ public:
   /// See the comments above this class for the "save_test_data" argument.
   //-----------------------------------------------------------------------
   ConnorSolverMAP(const boost::shared_ptr<NLLSMaxAPosteriori>& NLLS_MAP,
-	          const boost::shared_ptr<ConvergenceCheck>& Convergence_check,
-                  int max_cost_function_calls,
-	          bool vrbs = false,
-	          double Gamma_initial = 0.0,
-	          const std::string& Fname_test_data = "")
+                  const boost::shared_ptr<ConvergenceCheck>& Convergence_check,
+                  int max_cost_function_calls, bool vrbs = false,
+                  double Gamma_initial = 0.0,
+                  const std::string& Fname_test_data = "")
     : NLLSSolver(NLLS_MAP, max_cost_function_calls, vrbs),
-      fname_test_data(Fname_test_data), convergence_check_(Convergence_check), gamma_initial(Gamma_initial),
-      map(NLLS_MAP->max_a_posteriori())  // for convenience
-  {}
+      fname_test_data(Fname_test_data), convergence_check_(Convergence_check),
+      gamma_initial(Gamma_initial),
+      map(NLLS_MAP->max_a_posteriori()) // for convenience
+  {
+  }
   virtual ~ConnorSolverMAP() {}
 
   void solve() override;
 
+  //-----------------------------------------------------------------------
+  /// Levenberg-Marquardt parameter for last step we processed.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Levenberg-Marquardt parameter for last step we processed.
-//-----------------------------------------------------------------------
+  double gamma_last_step() const { return gamma_last_step_; }
 
-  double gamma_last_step() const
-  {return gamma_last_step_;}
+  //-----------------------------------------------------------------------
+  /// The convergence check object.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// The convergence check object.
-//-----------------------------------------------------------------------
+  boost::shared_ptr<ConvergenceCheck> convergence_check() const
+  {
+    return convergence_check_;
+  }
 
-  boost::shared_ptr<ConvergenceCheck> convergence_check() const 
-  { return convergence_check_; }
+  //-----------------------------------------------------------------------
+  /// Number of iterations for the last problem solved.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Number of iterations for the last problem solved.
-//-----------------------------------------------------------------------
+  int number_iteration() const { return fit_statistic().number_iteration; }
 
-  int number_iteration() const 
-  {return fit_statistic().number_iteration; }
+  //-----------------------------------------------------------------------
+  /// Number of divergent steps for the last problem solved.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Number of divergent steps for the last problem solved.
-//-----------------------------------------------------------------------
+  int number_divergent() const { return fit_statistic().number_divergent; }
 
-  int number_divergent() const 
-  {return fit_statistic().number_divergent; }
+  //-----------------------------------------------------------------------
+  /// Outcome flag. This is an integer version of FitStatistic::OUTCOME
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Outcome flag. This is an integer version of FitStatistic::OUTCOME
-//-----------------------------------------------------------------------
+  int outcome_flag() const { return static_cast<int>(fit_statistic().outcome); }
 
-  int outcome_flag() const 
-  { return static_cast<int>(fit_statistic().outcome); }
-
-//-----------------------------------------------------------------------
-/// Return the a priori of the last problem solved.
-//-----------------------------------------------------------------------
-
+  //-----------------------------------------------------------------------
+  /// Return the a priori of the last problem solved.
+  //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> x_update() const { return dx; }
 
-//-----------------------------------------------------------------------
-/// Return fit results for solution to last problem solved.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return fit results for solution to last problem solved.
+  //-----------------------------------------------------------------------
 
-  virtual FitStatistic fit_statistic() const {return fstat; }
-
+  virtual FitStatistic fit_statistic() const { return fstat; }
 
   // Defined in the .cc file: an inline virtual function of a class with a
   // virtual base gets a thunk that -fvisibility-inlines-hidden hides
@@ -128,7 +124,7 @@ public:
 
   // These members are "protected" just so we get doxygen
   // documentation on them (private members don't appear in the
-  // documentation in general).  
+  // documentation in general).
 protected:
   void do_inversion();
 
@@ -137,7 +133,6 @@ protected:
   /// iteration.
   //-----------------------------------------------------------------------
   std::string fname_test_data;
-
 
   //-----------------------------------------------------------------------
   /// Levenberg-Marquardt \f$\gamma\f$ parameter.
@@ -158,7 +153,6 @@ protected:
 
   FitStatistic fstat;
 
-
   //-----------------------------------------------------------------------
   /// This is \f$d{x}_{i + 1}\f$ the update to \f$\mathbf{x}_i\f$,
   /// \f$\mathbf{y} - \mathbf{F}(\mathbf{x}_i)\f$
@@ -167,7 +161,6 @@ protected:
   //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> dx;
-
 
   //-----------------------------------------------------------------------
   /// The convergence check object.
@@ -182,14 +175,13 @@ protected:
 
   static double rcond;
 
-
   const boost::shared_ptr<MaxAPosteriori> map;
   boost::shared_ptr<NLLSProblemScaled> scaled_p;
   ConnorSolverMAP() {}
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

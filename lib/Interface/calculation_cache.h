@@ -3,7 +3,7 @@
 #include "observer.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   General class for caching a calculation. We do the calculation each
   time a value is needed, if the cache has been marked as invalidated.
 *******************************************************************/
@@ -25,13 +25,13 @@ private:
   // go straight to CacheInvalidatedObserver
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
   Variation of CalculationCache that also takes an index (e.g., a
   spectral index)
 *******************************************************************/
 
-template<class T> class CalculationCacheIndexed :
-    public CacheInvalidatedObserver {
+template<class T>
+class CalculationCacheIndexed : public CacheInvalidatedObserver {
 public:
   CalculationCacheIndexed() {}
   virtual ~CalculationCacheIndexed() {}

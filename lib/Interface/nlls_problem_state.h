@@ -22,13 +22,13 @@ namespace FullPhysics {
 ///      CostFuncState and CostFuncDiffState)?
 ///
 /// Answers to the above question(s):
-///   -# Keep in mind that the purpose of the classes in the class 
+///   -# Keep in mind that the purpose of the classes in the class
 ///      hierarchy rooted at ProblemState is to maintain computationally
-///      expensive components of the cost function. If the residual 
-///      and the Jacobian of a NLLS problem are computed, then the 
+///      expensive components of the cost function. If the residual
+///      and the Jacobian of a NLLS problem are computed, then the
 ///      cost function and its gradient can be computed very fast.
 ///      If f(x) and J(x) are the residual and the Jacobian of the
-///      NLLS problem respectively evaluated at x, then the cost 
+///      NLLS problem respectively evaluated at x, then the cost
 ///      function and its gradient respectively are
 ///      \f[
 ///          \frac{1}{2}\parallel f(x) \parallel^2
@@ -39,80 +39,73 @@ namespace FullPhysics {
 ///      \f]
 ///   -# If the Jacobian of a residual function is not available,
 ///      then the only methods that can solve the optimization
-///      problem use the cost function.  In other words, in this 
+///      problem use the cost function.  In other words, in this
 ///      case the problem is solved in a form that is presented by
 ///      CostFunc class.  For the problem in CostFunc form,
 ///      CostFuncState state class is sufficient.
 //-----------------------------------------------------------------------
 
-class NLLSProblemState : 
-    virtual public ProblemState {
+class NLLSProblemState : virtual public ProblemState {
 
 public:
-
-
-//-----------------------------------------------------------------------
-/// \brief Default constructor
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// \brief Default constructor
+  //-----------------------------------------------------------------------
 
   NLLSProblemState() {}
 
+  //-----------------------------------------------------------------------
+  /// \brief Copy constructor
+  ///
+  /// \param[in] s
+  ///            another NLLSProblemState
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// \brief Copy constructor
-/// 
-/// \param[in] s 
-///            another NLLSProblemState
-//-----------------------------------------------------------------------
-
-  NLLSProblemState(const NLLSProblemState& s) : ProblemState(s)
-  { set(s); }
-
+  NLLSProblemState(const NLLSProblemState& s) : ProblemState(s) { set(s); }
 
   virtual ~NLLSProblemState() {}
 
-
-//-----------------------------------------------------------------------
-/// \brief Makes self a copy of the input state
-///
-/// This method makes the object, for which it is called, a copy of
-/// the input state.
-/// 
-/// \param[in] s 
-///            another NLLSProblemState
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// \brief Makes self a copy of the input state
+  ///
+  /// This method makes the object, for which it is called, a copy of
+  /// the input state.
+  ///
+  /// \param[in] s
+  ///            another NLLSProblemState
+  //-----------------------------------------------------------------------
 
   void set(const NLLSProblemState& s);
 
-
-//-----------------------------------------------------------------------
-/// \brief Deletes data contents.
-///
-/// This method deletes state.  If needed, it must be reimplemented
-/// by other classes derived from this class to delete other saved 
-/// components associated with the state as well.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// \brief Deletes data contents.
+  ///
+  /// This method deletes state.  If needed, it must be reimplemented
+  /// by other classes derived from this class to delete other saved
+  /// components associated with the state as well.
+  //-----------------------------------------------------------------------
 
   void clear() override
-  { ProblemState::clear(); R.free(); J.free(); }
+  {
+    ProblemState::clear();
+    R.free();
+    J.free();
+  }
 
+  //-----------------------------------------------------------------------
+  /// \brief Prints description of object.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// \brief Prints description of object.
-//-----------------------------------------------------------------------
-
-  void print(std::ostream& Os) const override 
-  { Os << "NLLSProblemState"; }
+  void print(std::ostream& Os) const override { Os << "NLLSProblemState"; }
 
 
 protected:
-
   blitz::Array<double, 1> R;
   blitz::Array<double, 2> J;
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

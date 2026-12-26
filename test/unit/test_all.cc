@@ -37,8 +37,8 @@ public:
     std::map<std::string, int> by_reason;
     for(const auto& s : skipped)
       ++by_reason[s.second];
-    std::cout << "\ntest_all: " << number_skipped() << " of "
-              << number_run << " test cases skipped:\n";
+    std::cout << "\ntest_all: " << number_skipped() << " of " << number_run
+              << " test cases skipped:\n";
     for(const auto& r : by_reason)
       std::cout << "  " << r.second << "  " << r.first << "\n";
     std::cout << std::flush;

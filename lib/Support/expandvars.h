@@ -3,6 +3,6 @@
 #include <string>
 
 namespace FullPhysics {
-  std::string expandvars(const std::string& Fin);
+std::string expandvars(const std::string& Fin);
 }
 #endif

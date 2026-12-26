@@ -6,7 +6,7 @@
 #include "named_spectrum.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   Helper class to handle the cloud fraction. We could have just done
   this in the ForwardModelWithCloudHandling, but it seemed like
   a good idea to pull this out into a distinct class in case any
@@ -14,34 +14,36 @@ namespace FullPhysics {
 *******************************************************************/
 
 class CloudFraction : public Printable<CloudFraction>,
-		      virtual public StateVectorObserver,
-		      public Observable<CloudFraction>
-{
+                      virtual public StateVectorObserver,
+                      public Observable<CloudFraction> {
 public:
   CloudFraction() {}
   virtual ~CloudFraction() {}
-  void add_observer(Observer<CloudFraction>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<CloudFraction>& Obs) override 
-  { remove_observer_do(Obs, *this);}
-  
-//-----------------------------------------------------------------------
-/// The cloud fraction.
-//-----------------------------------------------------------------------
+  void add_observer(Observer<CloudFraction>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<CloudFraction>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
+
+  //-----------------------------------------------------------------------
+  /// The cloud fraction.
+  //-----------------------------------------------------------------------
 
   virtual AutoDerivative<double> cloud_fraction() const = 0;
 
-  
-//-----------------------------------------------------------------------
-/// We have some fairly nested object hierarchies. It can be useful to
-/// be able to search this for things (e.g., which Pressure object is
-/// used by a ForwardModel?). This returns a list of subobjects
-/// "owned" by this object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// We have some fairly nested object hierarchies. It can be useful to
+  /// be able to search this for things (e.g., which Pressure object is
+  /// used by a ForwardModel?). This returns a list of subobjects
+  /// "owned" by this object.
+  //-----------------------------------------------------------------------
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  virtual std::vector<boost::shared_ptr<GenericObject>> subobject_list() const
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     return res;
   }
   virtual void print(std::ostream& Os) const
@@ -51,24 +53,30 @@ public:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
 typedef SubStateVectorArray<CloudFraction> SubStateVectorArrayCloudFraction;
-  
-class CloudFractionFromState:
-    virtual public SubStateVectorArray<CloudFraction> {
+
+class CloudFractionFromState
+  : virtual public SubStateVectorArray<CloudFraction> {
 public:
   CloudFractionFromState(double Cfrac,
-		const boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>())
-  {init(Cfrac, Mapping);}
+                         const boost::shared_ptr<StateMapping> Mapping =
+                             boost::make_shared<StateMappingLinear>())
+  {
+    init(Cfrac, Mapping);
+  }
   virtual ~CloudFractionFromState() {}
-  std::string sub_state_identifier() const override 
-  { return "cloud_fraction"; }
+  std::string sub_state_identifier() const override { return "cloud_fraction"; }
   std::string state_vector_name_i([[maybe_unused]] int i) const override
-  { return "Cloud Fraction"; }
+  {
+    return "Cloud Fraction";
+  }
   AutoDerivative<double> cloud_fraction() const override
-  { return mapped_state()(0); }
+  {
+    return mapped_state()(0);
+  }
   virtual void cloud_fraction(const AutoDerivative<double>& Cf)
   {
     // Cf is the cloud fraction; coeff holds the retrieval view.
@@ -85,10 +93,10 @@ private:
   CloudFractionFromState() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
   This is a forward model that handles clouds. We use a forward model
   to do both a clear and a fully cloudy retrieval, and then just 
   combine with a CloudFraction.
@@ -99,75 +107,90 @@ private:
   the "do_cloud" variable to get the clear and cloudy data.
 *******************************************************************/
 
-class ForwardModelWithCloudHandling : public ForwardModel,
-		public Observable<boost::shared_ptr<NamedSpectrum> >{
+class ForwardModelWithCloudHandling
+  : public ForwardModel,
+    public Observable<boost::shared_ptr<NamedSpectrum>> {
 public:
-  ForwardModelWithCloudHandling
-  (const boost::shared_ptr<ForwardModel>& Fmodel,
-   const boost::shared_ptr<CloudFraction>& Cfrac,
-   const std::vector<boost::shared_ptr<GenericObjectWithCloudHandling> >&
-   Cloud_handling_vector = std::vector<boost::shared_ptr<GenericObjectWithCloudHandling> >());
-  const std::vector<boost::shared_ptr<GenericObjectWithCloudHandling> >&
-  cloud_handling_vector() const {return cloud_handling_vector_;}
-  void add_cloud_handling_object
-  (const boost::shared_ptr<GenericObjectWithCloudHandling> & Obj)
-  { cloud_handling_vector_.push_back(Obj); }
+  ForwardModelWithCloudHandling(
+      const boost::shared_ptr<ForwardModel>& Fmodel,
+      const boost::shared_ptr<CloudFraction>& Cfrac,
+      const std::vector<boost::shared_ptr<GenericObjectWithCloudHandling>>&
+          Cloud_handling_vector =
+              std::vector<boost::shared_ptr<GenericObjectWithCloudHandling>>());
+  const std::vector<boost::shared_ptr<GenericObjectWithCloudHandling>>&
+  cloud_handling_vector() const
+  {
+    return cloud_handling_vector_;
+  }
+  void add_cloud_handling_object(
+      const boost::shared_ptr<GenericObjectWithCloudHandling>& Obj)
+  {
+    cloud_handling_vector_.push_back(Obj);
+  }
   virtual ~ForwardModelWithCloudHandling() {}
   void setup_grid() override { fmodel_->setup_grid(); }
   int num_channels() const override { return fmodel_->num_channels(); }
   SpectralDomain spectral_domain(int sensor_index) const override
-  { return fmodel_->spectral_domain(sensor_index); }
-  Spectrum radiance(int sensor_index, bool skip_jacobian = false)
-    const override;
+  {
+    return fmodel_->spectral_domain(sensor_index);
+  }
+  Spectrum radiance(int sensor_index,
+                    bool skip_jacobian = false) const override;
   void print(std::ostream& Os) const override;
 
-//-----------------------------------------------------------------------
-/// Change the clear/cloud state of the underlying forward model
-/// (useful if you want to do a clear or cloudy only retrieval). Note
-/// this is mostly for diagnostic sorts of things, you can do the
-/// exact same thing by 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Change the clear/cloud state of the underlying forward model
+  /// (useful if you want to do a clear or cloudy only retrieval). Note
+  /// this is mostly for diagnostic sorts of things, you can do the
+  /// exact same thing by
+  //-----------------------------------------------------------------------
 
   void set_do_cloud(bool do_cloud) const;
-  
-//-----------------------------------------------------------------------
-/// The underlying forward model used for the clear and cloudy
-/// retrievals.
-//-----------------------------------------------------------------------
 
-  const boost::shared_ptr<ForwardModel>& underlying_forward_model()
-    const { return fmodel_; }
+  //-----------------------------------------------------------------------
+  /// The underlying forward model used for the clear and cloudy
+  /// retrievals.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// The CloudFraction object.
-//-----------------------------------------------------------------------
+  const boost::shared_ptr<ForwardModel>& underlying_forward_model() const
+  {
+    return fmodel_;
+  }
+
+  //-----------------------------------------------------------------------
+  /// The CloudFraction object.
+  //-----------------------------------------------------------------------
 
   const boost::shared_ptr<CloudFraction>& cloud_fraction() const
-  { return cfrac_; }
+  {
+    return cfrac_;
+  }
 
   /// Required observable functions
-  void add_observer(Observer<boost::shared_ptr<NamedSpectrum> > & Obs) override
+  void add_observer(Observer<boost::shared_ptr<NamedSpectrum>>& Obs) override
   {
     add_observer_do(Obs);
   }
 
-  void remove_observer(Observer<boost::shared_ptr<NamedSpectrum> >& Obs) override
+  void remove_observer(Observer<boost::shared_ptr<NamedSpectrum>>& Obs) override
   {
     remove_observer_do(Obs);
   }
 
-  void notify_spectrum_update(const Spectrum& updated_spec, const std::string& spec_name, int sensor_index) const;
+  void notify_spectrum_update(const Spectrum& updated_spec,
+                              const std::string& spec_name,
+                              int sensor_index) const;
 
   //-----------------------------------------------------------------------
-/// We have some fairly nested object hierarchies. It can be useful to
-/// be able to search this for things (e.g., which Pressure object is
-/// used by a ForwardModel?). This returns a list of subobjects
-/// "owned" by this object.
-//-----------------------------------------------------------------------
+  /// We have some fairly nested object hierarchies. It can be useful to
+  /// be able to search this for things (e.g., which Pressure object is
+  /// used by a ForwardModel?). This returns a list of subobjects
+  /// "owned" by this object.
+  //-----------------------------------------------------------------------
 
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     res.push_back(fmodel_);
     res.push_back(cfrac_);
     return res;
@@ -175,12 +198,12 @@ public:
 private:
   boost::shared_ptr<ForwardModel> fmodel_;
   boost::shared_ptr<CloudFraction> cfrac_;
-  std::vector<boost::shared_ptr<GenericObjectWithCloudHandling> >
-  cloud_handling_vector_;
+  std::vector<boost::shared_ptr<GenericObjectWithCloudHandling>>
+      cloud_handling_vector_;
   ForwardModelWithCloudHandling() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

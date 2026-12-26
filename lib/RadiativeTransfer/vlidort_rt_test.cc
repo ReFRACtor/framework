@@ -20,19 +20,21 @@ BOOST_FIXTURE_TEST_SUITE(vlidort_rt_lambertian, LidortLambertianFixture)
 BOOST_AUTO_TEST_CASE(scalar_parity_with_lidort)
 {
   int nstreams = 4;
-  int nmoms = 2*nstreams;
+  int nmoms = 2 * nstreams;
   bool do_multi_scatt_only = false;
 
   // nstokes = 1 VLIDORT should reproduce the scalar LIDORT radiance.
-  boost::shared_ptr<VlidortRt> vlidort_rt(new VlidortRt(
-      config_atmosphere, stokes_coefs, sza, zen, azm, pure_nadir,
-      nstreams, nmoms, do_multi_scatt_only, 1));
+  boost::shared_ptr<VlidortRt> vlidort_rt(
+      new VlidortRt(config_atmosphere, stokes_coefs, sza, zen, azm, pure_nadir,
+                    nstreams, nmoms, do_multi_scatt_only, 1));
 
   lidort_rt->rt_driver()->set_plane_parallel();
   vlidort_rt->rt_driver()->set_plane_parallel();
 
-  Array<double, 1> lidort_refl(lidort_rt->reflectance(wn_arr, 0).spectral_range().data());
-  Array<double, 1> vlidort_refl(vlidort_rt->reflectance(wn_arr, 0).spectral_range().data());
+  Array<double, 1> lidort_refl(
+      lidort_rt->reflectance(wn_arr, 0).spectral_range().data());
+  Array<double, 1> vlidort_refl(
+      vlidort_rt->reflectance(wn_arr, 0).spectral_range().data());
 
   BOOST_CHECK_MATRIX_CLOSE_TOL(lidort_refl, vlidort_refl, 1e-6);
 }
@@ -42,14 +44,14 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   int nstreams = 4;
-  int nmoms = 2*nstreams;
-  boost::shared_ptr<VlidortRt> vlidort_rt(new VlidortRt(
-      config_atmosphere, stokes_coefs, sza, zen, azm, pure_nadir,
-      nstreams, nmoms, false, 3));
+  int nmoms = 2 * nstreams;
+  boost::shared_ptr<VlidortRt> vlidort_rt(
+      new VlidortRt(config_atmosphere, stokes_coefs, sza, zen, azm, pure_nadir,
+                    nstreams, nmoms, false, 3));
 
   std::string d = serialize_write_string(vlidort_rt);
   boost::shared_ptr<VlidortRt> vlidort_rt_r =
-    serialize_read_string<VlidortRt>(d);
+      serialize_read_string<VlidortRt>(d);
   BOOST_CHECK(vlidort_rt_r);
   BOOST_CHECK_EQUAL(vlidort_rt_r->number_stream(), vlidort_rt->number_stream());
 }
@@ -66,15 +68,15 @@ BOOST_FIXTURE_TEST_SUITE(vlidort_rt_lambertian_vector, LidortLambertianFixture)
 BOOST_AUTO_TEST_CASE(vector_runs_and_matches_intensity)
 {
   int nstreams = 8;
-  int nmoms = 2*nstreams;
+  int nmoms = 2 * nstreams;
   bool do_multi_scatt_only = false;
 
   // Full vector (nstokes = 3) VLIDORT. The intensity-weighted radiance
   // should be close to the scalar LIDORT result; the difference is the
   // (small) polarization correction to the multiple scattering.
-  boost::shared_ptr<VlidortRt> vlidort_rt(new VlidortRt(
-      config_atmosphere, stokes_coefs, sza, zen, azm, pure_nadir,
-      nstreams, nmoms, do_multi_scatt_only, 3));
+  boost::shared_ptr<VlidortRt> vlidort_rt(
+      new VlidortRt(config_atmosphere, stokes_coefs, sza, zen, azm, pure_nadir,
+                    nstreams, nmoms, do_multi_scatt_only, 3));
 
   lidort_rt->rt_driver()->set_plane_parallel();
   vlidort_rt->rt_driver()->set_plane_parallel();
@@ -84,7 +86,8 @@ BOOST_AUTO_TEST_CASE(vector_runs_and_matches_intensity)
   // framework suppresses these elsewhere the same way.
   FeDisableException disable_fp;
 
-  Array<double, 1> vlidort_refl(vlidort_rt->reflectance(wn_arr, 0).spectral_range().data());
+  Array<double, 1> vlidort_refl(
+      vlidort_rt->reflectance(wn_arr, 0).spectral_range().data());
 
   // Full vector RT over the configured atmosphere produces a positive,
   // finite intensity-weighted radiance.
@@ -108,17 +111,25 @@ BOOST_AUTO_TEST_SUITE_END()
 
 namespace {
 
-boost::shared_ptr<VlidortRt> multi_view_rt(LidortLambertianFixture& f, int nstokes, bool plane_parallel,
+boost::shared_ptr<VlidortRt> multi_view_rt(LidortLambertianFixture& f,
+                                           int nstokes, bool plane_parallel,
                                            double sza, double zen, double azm)
 {
   int n = f.config_atmosphere->number_spectrometer();
   Array<double, 1> s(n), z(n), a(n);
-  s = sza; z = zen; a = azm;
-  boost::shared_ptr<VlidortRt> rt(new VlidortRt(f.config_atmosphere, f.stokes_coefs, s, z, a, false,
+  s = sza;
+  z = zen;
+  a = azm;
+  boost::shared_ptr<VlidortRt> rt(new VlidortRt(f.config_atmosphere,
+                                                f.stokes_coefs, s, z, a, false,
                                                 8, 16, false, nstokes));
   if(plane_parallel)
     rt->rt_driver()->set_plane_parallel();
-  rt->rt_driver()->vlidort_interface()->vlidort_fixin().cont().ts_fourier_accuracy(0.0);
+  rt->rt_driver()
+      ->vlidort_interface()
+      ->vlidort_fixin()
+      .cont()
+      .ts_fourier_accuracy(0.0);
   return rt;
 }
 
@@ -129,11 +140,12 @@ bool multi_view_built()
 }
 
 const std::string multi_view_skip_reason =
-  "VLIDORT built with fewer than 5 viewing geometries "
-  "(VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)";
+    "VLIDORT built with fewer than 5 viewing geometries "
+    "(VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)";
 
 // The test cases calling this skip first unless multi_view_built()
-void check_multi_view_rt(LidortLambertianFixture& f, int nstokes, bool plane_parallel)
+void check_multi_view_rt(LidortLambertianFixture& f, int nstokes,
+                         bool plane_parallel)
 {
   FeDisableException disable_fp;
   Array<double, 1> sza(1), zen(5), azm(5);
@@ -142,24 +154,31 @@ void check_multi_view_rt(LidortLambertianFixture& f, int nstokes, bool plane_par
   azm = 10.0, 82.5, 155.0, 227.5, 300.0;
   double wn = f.wn_arr(0);
   int spec = 0;
-  boost::shared_ptr<VlidortRt> rt = multi_view_rt(f, nstokes, plane_parallel, sza(0), zen(0), azm(0));
-  Array<double, 2> v_mv(rt->stokes_multi_view_single_wn(wn, spec, sza, zen, azm));
-  ArrayAd<double, 2> j_mv(rt->stokes_and_jacobian_multi_view_single_wn(wn, spec, sza, zen, azm));
+  boost::shared_ptr<VlidortRt> rt =
+      multi_view_rt(f, nstokes, plane_parallel, sza(0), zen(0), azm(0));
+  Array<double, 2> v_mv(
+      rt->stokes_multi_view_single_wn(wn, spec, sza, zen, azm));
+  ArrayAd<double, 2> j_mv(
+      rt->stokes_and_jacobian_multi_view_single_wn(wn, spec, sza, zen, azm));
   BOOST_CHECK_EQUAL(v_mv.rows(), zen.rows());
   BOOST_CHECK_EQUAL(v_mv.cols(), rt->number_stokes());
-  BOOST_CHECK_EQUAL(j_mv.number_variable(), f.config_atmosphere->ground()->surface_parameter(wn, spec).number_variable());
+  BOOST_CHECK_EQUAL(j_mv.number_variable(), f.config_atmosphere->ground()
+                                                ->surface_parameter(wn, spec)
+                                                .number_variable());
 
   Range ra = Range::all();
   const double tol = 1e-12;
   for(int v = 0; v < zen.rows(); ++v) {
-    boost::shared_ptr<VlidortRt> rt1 = multi_view_rt(f, nstokes, plane_parallel, sza(0), zen(v), azm(v));
+    boost::shared_ptr<VlidortRt> rt1 =
+        multi_view_rt(f, nstokes, plane_parallel, sza(0), zen(v), azm(v));
     Array<double, 1> v1(rt1->stokes_single_wn(wn, spec));
     ArrayAd<double, 1> j1(rt1->stokes_and_jacobian_single_wn(wn, spec));
     double scale = max(abs(v1));
     BOOST_CHECK_MATRIX_CLOSE_TOL(v1, v_mv(v, ra), tol * scale);
     BOOST_CHECK_MATRIX_CLOSE_TOL(j1.value(), j_mv.value()(v, ra), tol * scale);
     Array<double, 2> jac_mv(j_mv.jacobian()(v, ra, ra));
-    BOOST_CHECK_MATRIX_CLOSE_TOL(j1.jacobian(), jac_mv, tol * max(abs(j1.jacobian())));
+    BOOST_CHECK_MATRIX_CLOSE_TOL(j1.jacobian(), jac_mv,
+                                 tol * max(abs(j1.jacobian())));
     // Gas (H2O scaling, element 20), temperature offset (22), aerosol (23)
     // and surface albedo (35) Jacobians are present at this wavenumber, so
     // the comparison covers each of them
@@ -170,8 +189,10 @@ void check_multi_view_rt(LidortLambertianFixture& f, int nstokes, bool plane_par
   }
 
   // The single geometry methods still use the constructor geometry
-  boost::shared_ptr<VlidortRt> rt0 = multi_view_rt(f, nstokes, plane_parallel, sza(0), zen(0), azm(0));
-  BOOST_CHECK(all(rt->stokes_single_wn(wn, spec) == rt0->stokes_single_wn(wn, spec)));
+  boost::shared_ptr<VlidortRt> rt0 =
+      multi_view_rt(f, nstokes, plane_parallel, sza(0), zen(0), azm(0));
+  BOOST_CHECK(
+      all(rt->stokes_single_wn(wn, spec) == rt0->stokes_single_wn(wn, spec)));
 }
 
 }
@@ -222,10 +243,13 @@ BOOST_AUTO_TEST_CASE(call_geometry)
   FeDisableException disable_fp;
   double wn = wn_arr(0);
   int spec = 0;
-  boost::shared_ptr<VlidortRt> rt = multi_view_rt(*this, 1, false, 45.0, 19.0, 82.5);
+  boost::shared_ptr<VlidortRt> rt =
+      multi_view_rt(*this, 1, false, 45.0, 19.0, 82.5);
   // Reference: one object per geometry
-  boost::shared_ptr<VlidortRt> rt_a = multi_view_rt(*this, 1, false, 45.0, 19.0, 82.5);
-  boost::shared_ptr<VlidortRt> rt_b = multi_view_rt(*this, 1, false, 30.0, 40.0, 150.0);
+  boost::shared_ptr<VlidortRt> rt_a =
+      multi_view_rt(*this, 1, false, 45.0, 19.0, 82.5);
+  boost::shared_ptr<VlidortRt> rt_b =
+      multi_view_rt(*this, 1, false, 30.0, 40.0, 150.0);
   Array<double, 1> v_a(rt_a->stokes_single_wn(wn, spec));
   ArrayAd<double, 1> j_a(rt_a->stokes_and_jacobian_single_wn(wn, spec));
   Array<double, 1> v_b(rt_b->stokes_single_wn(wn, spec));
@@ -237,9 +261,12 @@ BOOST_AUTO_TEST_CASE(call_geometry)
     bool is_a = (k == 0 || k == 2);
     Array<double, 1>& v = is_a ? v_a : v_b;
     ArrayAd<double, 1>& j = is_a ? j_a : j_b;
-    double sza_k = is_a ? 45.0 : 30.0, zen_k = is_a ? 19.0 : 40.0, azm_k = is_a ? 82.5 : 150.0;
-    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza_k, zen_k, azm_k) == v));
-    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, sza_k, zen_k, azm_k));
+    double sza_k = is_a ? 45.0 : 30.0, zen_k = is_a ? 19.0 : 40.0,
+           azm_k = is_a ? 82.5 : 150.0;
+    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza_k, zen_k,
+                                                       azm_k) == v));
+    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(
+        wn, spec, sza_k, zen_k, azm_k));
     BOOST_CHECK(all(jc.value() == j.value()));
     BOOST_CHECK(all(jc.jacobian() == j.jacobian()));
   }
@@ -247,27 +274,37 @@ BOOST_AUTO_TEST_CASE(call_geometry)
   // The geometry of the constructor is still used by the other methods,
   // also straight after a call with another geometry
   BOOST_CHECK(all(rt->stokes_single_wn(wn, spec) == v_a));
-  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
+  BOOST_CHECK(all(
+      rt->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
   ArrayAd<double, 1> j_c(rt->stokes_and_jacobian_single_wn(wn, spec));
   BOOST_CHECK(all(j_c.value() == j_a.value()));
   BOOST_CHECK(all(j_c.jacobian() == j_a.jacobian()));
 
   // An object built without a geometry gives the same with the geometry in
   // the call, and refuses the calls that have no geometry
-  boost::shared_ptr<VlidortRt> rt0(new VlidortRt(config_atmosphere, stokes_coefs, false, 8, 16, false, 1));
-  rt0->rt_driver()->vlidort_interface()->vlidort_fixin().cont().ts_fourier_accuracy(0.0);
-  BOOST_CHECK(all(rt0->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
-  BOOST_CHECK(all(rt0->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
+  boost::shared_ptr<VlidortRt> rt0(
+      new VlidortRt(config_atmosphere, stokes_coefs, false, 8, 16, false, 1));
+  rt0->rt_driver()
+      ->vlidort_interface()
+      ->vlidort_fixin()
+      .cont()
+      .ts_fourier_accuracy(0.0);
+  BOOST_CHECK(all(
+      rt0->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  BOOST_CHECK(all(
+      rt0->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
   BOOST_CHECK_THROW(rt0->stokes_single_wn(wn, spec), Exception);
   BOOST_CHECK_THROW(rt0->stokes_and_jacobian_single_wn(wn, spec), Exception);
 
   // An object without a default geometry survives serialization
   if(have_serialize_supported()) {
-    boost::shared_ptr<VlidortRt> rt00(new VlidortRt(config_atmosphere, stokes_coefs, false, 8, 16, false, 1));
+    boost::shared_ptr<VlidortRt> rt00(
+        new VlidortRt(config_atmosphere, stokes_coefs, false, 8, 16, false, 1));
     std::string d = serialize_write_string(rt00);
     boost::shared_ptr<VlidortRt> rt00_r = serialize_read_string<VlidortRt>(d);
-    BOOST_CHECK(all(rt00_r->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) ==
-                    rt00->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0)));
+    BOOST_CHECK(all(
+        rt00_r->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) ==
+        rt00->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0)));
     BOOST_CHECK_THROW(rt00_r->stokes_single_wn(wn, spec), Exception);
   }
 
@@ -275,22 +312,36 @@ BOOST_AUTO_TEST_CASE(call_geometry)
   // next call with the geometry of the previous one has to set it again.
   // It works on an object without a default geometry as well.
   Array<double, 1> mv_sza(1), mv_zen(1), mv_azm(1);
-  mv_sza = 30.0; mv_zen = 40.0; mv_azm = 150.0;
-  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
-  Array<double, 2> mv(rt->stokes_multi_view_single_wn(wn, spec, mv_sza, mv_zen, mv_azm));
-  BOOST_CHECK(all(rt0->stokes_multi_view_single_wn(wn, spec, mv_sza, mv_zen, mv_azm) == mv));
-  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
-  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
+  mv_sza = 30.0;
+  mv_zen = 40.0;
+  mv_azm = 150.0;
+  BOOST_CHECK(all(
+      rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  Array<double, 2> mv(
+      rt->stokes_multi_view_single_wn(wn, spec, mv_sza, mv_zen, mv_azm));
+  BOOST_CHECK(all(rt0->stokes_multi_view_single_wn(wn, spec, mv_sza, mv_zen,
+                                                   mv_azm) == mv));
+  BOOST_CHECK(all(
+      rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  BOOST_CHECK(all(
+      rt->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
 
   // A spectrometer index out of range is refused by the calls without angles
   BOOST_CHECK_THROW(rt->stokes_single_wn(wn, 5), Exception);
   BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn(wn, -1), Exception);
 
   // Bad angles are refused, and the next call is not affected
-  BOOST_CHECK_THROW(rt->stokes_single_wn_with_geometry(wn, spec, 95.0, 19.0, 82.5), Exception);
-  BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, 45.0, 19.0, 400.0), Exception);
-  BOOST_CHECK_THROW(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, -1.0, 82.5), Exception);
-  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  BOOST_CHECK_THROW(
+      rt->stokes_single_wn_with_geometry(wn, spec, 95.0, 19.0, 82.5),
+      Exception);
+  BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn_with_geometry(
+                        wn, spec, 45.0, 19.0, 400.0),
+                    Exception);
+  BOOST_CHECK_THROW(
+      rt->stokes_single_wn_with_geometry(wn, spec, 45.0, -1.0, 82.5),
+      Exception);
+  BOOST_CHECK(all(
+      rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
 }
 
 // Origin: plan FT9 step 4d
@@ -301,16 +352,21 @@ BOOST_AUTO_TEST_CASE(single_view_multi_view_jacobians)
   // setup_multi_view_geometry of the driver. The calls with up to 5
   // geometries run in the multiview build (vlidort_rt_multi_view).
   FeDisableException disable_fp;
-  boost::shared_ptr<VlidortRt> rt = multi_view_rt(*this, 1, false, 45.0, 19.0, 82.5);
+  boost::shared_ptr<VlidortRt> rt =
+      multi_view_rt(*this, 1, false, 45.0, 19.0, 82.5);
   Array<double, 1> sza_v(1), zen_v(1), azm_v(1);
-  sza_v = 45.0; zen_v = 19.0; azm_v = 82.5;
+  sza_v = 45.0;
+  zen_v = 19.0;
+  azm_v = 82.5;
   // The A band, inside the reduced and the full ABSCO tables
   double wn = 13145.0;
-  ArrayAd<double, 2> j(rt->stokes_and_jacobian_multi_view_single_wn(wn, 0, sza_v, zen_v, azm_v));
+  ArrayAd<double, 2> j(
+      rt->stokes_and_jacobian_multi_view_single_wn(wn, 0, sza_v, zen_v, azm_v));
   BOOST_CHECK_EQUAL(j.rows(), 1);
   // Same as the call with the geometry of the constructor
   ArrayAd<double, 1> j1(rt->stokes_and_jacobian_single_wn(wn, 0));
-  BOOST_CHECK_MATRIX_CLOSE_TOL(j.value()(0, Range::all()), j1.value(), 1e-12 * max(abs(j1.value())));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(j.value()(0, Range::all()), j1.value(),
+                               1e-12 * max(abs(j1.value())));
   check_snapshot_ad("stokes_and_jacobian", j);
 }
 
@@ -328,7 +384,8 @@ BOOST_AUTO_TEST_CASE(against_finite_difference)
   sza_v = 30;
   zen_v = 10;
   azm_v = 20;
-  VlidortRt rt(config_atmosphere, stokes_coefs, sza_v, zen_v, azm_v, false, 4, 8, false, 3);
+  VlidortRt rt(config_atmosphere, stokes_coefs, sza_v, zen_v, azm_v, false, 4,
+               8, false, 3);
   FeDisableException disable_fp;
   double wn = 13000.0;
   double eps = 1e-5;
@@ -353,7 +410,7 @@ BOOST_AUTO_TEST_CASE(against_finite_difference)
       double jac = r0.jacobian()(i, j);
       BOOST_CHECK_MESSAGE(fabs(jac - fd) <= std::max(1e-6 * fabs(fd), 2e-11),
                           name << ", stokes " << i << ": Jacobian " << jac
-                          << ", finite difference " << fd);
+                               << ", finite difference " << fd);
     }
   }
   BOOST_CHECK(num_checked > 0);

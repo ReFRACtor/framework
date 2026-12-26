@@ -4,7 +4,7 @@
 #include "state_vector.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This a forward model class that calcualtes jacobians using the
   finite difference method. This will approach is certainly
   much slower and is meant for testing analytic jacobains and
@@ -18,21 +18,21 @@ namespace FullPhysics {
 class FdForwardModel : public ForwardModel {
 public:
   FdForwardModel(const boost::shared_ptr<ForwardModel>& Real_Forward_model,
-  		 const boost::shared_ptr<StateVector>& Sv,
-  		 const blitz::Array<double, 1>& Perturbation);
+                 const boost::shared_ptr<StateVector>& Sv,
+                 const blitz::Array<double, 1>& Perturbation);
   virtual ~FdForwardModel() {}
-  virtual boost::shared_ptr<StateVector> state_vector() const 
-  { return statev; }
+  virtual boost::shared_ptr<StateVector> state_vector() const { return statev; }
   void print(std::ostream& Os) const override { Os << "FdForwardModel"; }
   Spectrum radiance(int Spec_index, bool Skip_jacobian = false) const override;
-  int num_channels() const override 
-  {return real_fm->num_channels();}
+  int num_channels() const override { return real_fm->num_channels(); }
   SpectralDomain spectral_domain(int Spec_index) const override
-  {return real_fm->spectral_domain(Spec_index);}
+  {
+    return real_fm->spectral_domain(Spec_index);
+  }
   void setup_grid() override { real_fm->setup_grid(); }
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     res.push_back(real_fm);
     res.push_back(statev);
     return res;
@@ -44,7 +44,7 @@ private:
   FdForwardModel() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

@@ -3,7 +3,7 @@
 #include "stokes_coefficient.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maintains the stokes coefficient portion of the
   state. This particular implementation just uses constant values, 
   i.e. the state vector has no effect on the stokes coefficients.
@@ -13,7 +13,10 @@ public:
   StokesCoefficientConstant(const blitz::Array<double, 2>& Stokes_coeff);
   virtual ~StokesCoefficientConstant() {}
   void print(std::ostream& Os) const override;
-  ArrayAd<double, 2> stokes_coefficient() const override { return stokes_coeff; }
+  ArrayAd<double, 2> stokes_coefficient() const override
+  {
+    return stokes_coeff;
+  }
   // Update the stokes coefficients.
   void set_stokes_coefficient(const blitz::Array<double, 2> Stokes_coeff)
   {
@@ -28,10 +31,9 @@ private:
   StokesCoefficientConstant() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 
 FP_EXPORT_KEY(StokesCoefficientConstant);
 #endif
-

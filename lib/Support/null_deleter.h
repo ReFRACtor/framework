@@ -3,17 +3,14 @@
 #include <boost/shared_ptr.hpp>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   Class for use with boost::shared_ptr when we don't want data to
   be deleted.
 *******************************************************************/
 
-class null_deleter
-{
+class null_deleter {
 public:
-    void operator()(void const *) const
-    {
-    }
+  void operator()(void const*) const {}
 };
 
 //-----------------------------------------------------------------------
@@ -22,6 +19,8 @@ public:
 //-----------------------------------------------------------------------
 
 template<class T> boost::shared_ptr<T> to_ptr(T& t)
-{ return boost::shared_ptr<T>(&t, null_deleter());}
+{
+  return boost::shared_ptr<T>(&t, null_deleter());
+}
 }
 #endif

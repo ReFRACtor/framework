@@ -16,9 +16,7 @@ BOOST_AUTO_TEST_CASE(with_jacobian)
   ApplyInstrumentUnits a(u, 2.5);
   ArrayAd<double, 1> d(3, 2);
   d.value() = 1, 2, 3;
-  d.jacobian() = 1, 0,
-                 0, 1,
-                 4, 5;
+  d.jacobian() = 1, 0, 0, 1, 4, 5;
   Array<double, 1> unc(3);
   unc = 0.1, 0.2, 0.3;
   SpectralRange r(d.copy(), units::dimensionless, unc);
@@ -56,8 +54,8 @@ BOOST_AUTO_TEST_CASE(no_jacobian)
   BOOST_CHECK_MATRIX_CLOSE(r1.data(), v);
   BOOST_CHECK(r1.units() == Unit("W / m^2 / sr / micron"));
   // A converted value is the radiance in the new units
-  BOOST_CHECK_CLOSE(r1.convert(Unit("W / cm^2 / sr / micron")).data()(2),
-                    3e-4, 1e-10);
+  BOOST_CHECK_CLOSE(r1.convert(Unit("W / cm^2 / sr / micron")).data()(2), 3e-4,
+                    1e-10);
 
   std::ostringstream os;
   a.print(os);

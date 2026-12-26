@@ -5,10 +5,10 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void Level1bAverage::serialize(Archive & ar,
+void Level1bAverage::serialize(Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b) & FP_NVP(l1b);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b) & FP_NVP(l1b);
 }
 
 FP_IMPLEMENT(Level1bAverage);
@@ -22,30 +22,29 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-
-int Level1bAverage::number_spectrometer() const
+            int Level1bAverage::number_spectrometer() const
 {
-    assert_field_equal(&Level1b::number_spectrometer, "number_spectrometer");
-    return  l1b[0]->number_spectrometer();
+  assert_field_equal(&Level1b::number_spectrometer, "number_spectrometer");
+  return l1b[0]->number_spectrometer();
 }
 
 DoubleWithUnit Level1bAverage::relative_velocity(int Spec_index) const
 {
-    DoubleWithUnit sum(0, l1b[0]->relative_velocity(Spec_index).units);
-    BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
-      sum += f->relative_velocity(Spec_index);
-    return sum / (static_cast<int>(l1b.size()));
+  DoubleWithUnit sum(0, l1b[0]->relative_velocity(Spec_index).units);
+  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
+    sum += f->relative_velocity(Spec_index);
+  return sum / (static_cast<int>(l1b.size()));
 }
 
 Time Level1bAverage::time(int Spec_index) const
 {
-    return l1b[0]->time(Spec_index);
+  return l1b[0]->time(Spec_index);
 }
 
 SpectralDomain Level1bAverage::sample_grid(int Spec_index) const
 {
-    assert_field_equal(&Level1b::sample_grid, "sample_grid", Spec_index);
-    return l1b[0]->sample_grid(Spec_index);
+  assert_field_equal(&Level1b::sample_grid, "sample_grid", Spec_index);
+  return l1b[0]->sample_grid(Spec_index);
 }
 
 DoubleWithUnit Level1bAverage::latitude(int i) const
@@ -129,58 +128,64 @@ SpectralRange Level1bAverage::radiance(int Spec_index) const
     SpectralRange t2 = l1b[static_cast<std::size_t>(i)]->radiance(Spec_index);
     rad += t2.data() * FullPhysics::conversion(t2.units(), t.units());
     if(have_uncertainty)
-      sum += sqr(t2.uncertainty() * FullPhysics::conversion(t2.units(), t.units()));
+      sum += sqr(t2.uncertainty() *
+                 FullPhysics::conversion(t2.units(), t.units()));
   }
   rad /= (static_cast<int>(l1b.size()));
   Array<double, 1> uncer;
   if(have_uncertainty)
-    uncer.reference(Array<double,1>(sqrt(sum) / static_cast<int>(l1b.size())));
+    uncer.reference(Array<double, 1>(sqrt(sum) / static_cast<int>(l1b.size())));
   return SpectralRange(rad, t.units(), uncer);
 }
 
-template <typename T>
-bool Level1bAverage::check_field_equal(T && check_field) const {
-    auto first_result = std::bind(check_field, l1b[0])();
-    BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b) {
-        if (std::bind(check_field, f)() != first_result) {
-            return false;
-        }
+template<typename T>
+bool Level1bAverage::check_field_equal(T&& check_field) const
+{
+  auto first_result = std::bind(check_field, l1b[0])();
+  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b) {
+    if(std::bind(check_field, f)() != first_result) {
+      return false;
     }
-    return true;
+  }
+  return true;
 }
 
-template <typename T>
-bool Level1bAverage::check_field_equal(T && check_field, int arg1) const {
-    auto first_result = std::bind(check_field, l1b[0], arg1)();
-    BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b) {
-        if (std::bind(check_field, f, arg1)() != first_result) {
-            return false;
-        }
+template<typename T>
+bool Level1bAverage::check_field_equal(T&& check_field, int arg1) const
+{
+  auto first_result = std::bind(check_field, l1b[0], arg1)();
+  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b) {
+    if(std::bind(check_field, f, arg1)() != first_result) {
+      return false;
     }
-    return true;
+  }
+  return true;
 }
 
-template <typename T>
-void Level1bAverage::assert_field_equal(T && check_field, const char* Name) const {
-    bool field_equal = check_field_equal(check_field);
-    if(!field_equal) {
-        Exception e;
-        e << "All instances of " << Name << " are not equal in the Level1b being averaged.\n";
-        throw e;
-    }
+template<typename T>
+void Level1bAverage::assert_field_equal(T&& check_field, const char* Name) const
+{
+  bool field_equal = check_field_equal(check_field);
+  if(!field_equal) {
+    Exception e;
+    e << "All instances of " << Name
+      << " are not equal in the Level1b being averaged.\n";
+    throw e;
+  }
 }
 
-template <typename T>
-void Level1bAverage::assert_field_equal(T && check_field, const char* Name, int arg1) const {
-    bool field_equal = check_field_equal(check_field, arg1);
-    if(!field_equal) {
-        Exception e;
-        e << "All instances of " << Name << "(" << arg1
-          << ") are not equal in the Level1b being averaged.\n";
-        throw e;
-    }
+template<typename T>
+void Level1bAverage::assert_field_equal(T&& check_field, const char* Name,
+                                        int arg1) const
+{
+  bool field_equal = check_field_equal(check_field, arg1);
+  if(!field_equal) {
+    Exception e;
+    e << "All instances of " << Name << "(" << arg1
+      << ") are not equal in the Level1b being averaged.\n";
+    throw e;
+  }
 }
-
 
 void Level1bAverage::print(std::ostream& Os) const
 {

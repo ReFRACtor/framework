@@ -19,9 +19,9 @@ void skip_test_case(const std::string& Reason);
 /// and reason, in the order they were skipped.
 //-----------------------------------------------------------------------
 
-const std::vector<std::pair<std::string, std::string> >& skipped_test_cases();
+const std::vector<std::pair<std::string, std::string>>& skipped_test_cases();
 
-/****************************************************************//**
+/****************************************************************/ /**
   This is a global fixture that is available to all unit tests.
 *******************************************************************/
 class GlobalFixture {
@@ -36,9 +36,11 @@ public:
   void turn_on_logger() const;
   // Add file to be removed at end of unit test. Ok if file doesn't
   // actually exist (i.e., no special handling needed for error
-  // conditions). 
+  // conditions).
   void add_file_to_cleanup(const std::string& Fname)
-  { cleanup_list.push_back(Fname); }
+  {
+    cleanup_list.push_back(Fname);
+  }
 private:
   void set_default_value();
   std::vector<std::string> cleanup_list;

@@ -9,27 +9,28 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
  Extension of OpticalPropertiesImpBase which allows inheriting
  classes to share common value extraction initialization methods.
  *******************************************************************/
 
 class OpticalPropertiesInitBase : public virtual OpticalPropertiesImpBase {
 public:
-  OpticalPropertiesInitBase() : OpticalPropertiesImpBase() { }
+  OpticalPropertiesInitBase() : OpticalPropertiesImpBase() {}
 
   virtual ~OpticalPropertiesInitBase() = default;
 
-  virtual void initialize(const ArrayAd<double, 1>& rayleigh_od, 
+  virtual void initialize(const ArrayAd<double, 1>& rayleigh_od,
                           const ArrayAd<double, 2>& gas_od,
                           const int num_jacobians = -1);
 
-  virtual void initialize(const ArrayAd<double, 1>& rayleigh_od, 
-                          const ArrayAd<double, 2>& gas_od,
-                          const ArrayAd<double, 2>& aerosol_ext_od,
-                          const ArrayAd<double, 2>& aerosol_sca_od,
-                          const std::vector<ArrayAd<double, 3> >& aerosol_pf_moments,
-                          const int num_jacobians = -1);
+  virtual void
+  initialize(const ArrayAd<double, 1>& rayleigh_od,
+             const ArrayAd<double, 2>& gas_od,
+             const ArrayAd<double, 2>& aerosol_ext_od,
+             const ArrayAd<double, 2>& aerosol_sca_od,
+             const std::vector<ArrayAd<double, 3>>& aerosol_pf_moments,
+             const int num_jacobians = -1);
 
   virtual void initialize(const DoubleWithUnit spectral_point,
                           const int sensor_index,
@@ -39,17 +40,16 @@ public:
                           const int num_jacobians = -1);
 
 protected:
-
-  virtual void initialize_with_jacobians(const ArrayAd<double, 1>& rayleigh_od, 
-                                         const ArrayAd<double, 2>& gas_od,
-                                         const ArrayAd<double, 2>& aerosol_ext_od,
-                                         const ArrayAd<double, 2>& aerosol_sca_od,
-                                         const boost::shared_ptr<AerosolPhaseFunctionHelper>& aer_pf_helper,
-                                         const int num_jacobians = -1) = 0;
-private:  
+  virtual void initialize_with_jacobians(
+      const ArrayAd<double, 1>& rayleigh_od, const ArrayAd<double, 2>& gas_od,
+      const ArrayAd<double, 2>& aerosol_ext_od,
+      const ArrayAd<double, 2>& aerosol_sca_od,
+      const boost::shared_ptr<AerosolPhaseFunctionHelper>& aer_pf_helper,
+      const int num_jacobians = -1) = 0;
+private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
 }

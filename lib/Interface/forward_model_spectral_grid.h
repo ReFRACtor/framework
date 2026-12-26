@@ -9,7 +9,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This is the Forward Model spectral grid. This is in a separate class
   because this is a bit complicated. We have 3 grids to worry about
 
@@ -29,23 +29,30 @@ namespace FullPhysics {
 class ForwardModelSpectralGrid : public Printable<ForwardModelSpectralGrid> {
 public:
   ForwardModelSpectralGrid(
-   const boost::shared_ptr<Instrument>& Inst,
-   const boost::shared_ptr<SpectralWindow>& Spectral_window,
-   const boost::shared_ptr<SpectrumSampling>& Spectrum_sampling) 
-      : inst(Inst), spectral_window(Spectral_window), spectrum_sampling(Spectrum_sampling) {};
+      const boost::shared_ptr<Instrument>& Inst,
+      const boost::shared_ptr<SpectralWindow>& Spectral_window,
+      const boost::shared_ptr<SpectrumSampling>& Spectrum_sampling)
+    : inst(Inst), spectral_window(Spectral_window),
+      spectrum_sampling(Spectrum_sampling) {};
 
   ForwardModelSpectralGrid() {}
   virtual ~ForwardModelSpectralGrid() {}
   // The grid functions are virtual so a Python subclass (a SWIG
   // director) can change them for the C++ code that uses the grid,
   // including the functions here that call each other.
-  virtual void print(std::ostream& Os) const {Os << "ForwardModelSpectralGrid";}
+  virtual void print(std::ostream& Os) const
+  {
+    Os << "ForwardModelSpectralGrid";
+  }
 
   //-----------------------------------------------------------------------
   /// Number of spectrometer.
   //-----------------------------------------------------------------------
 
-  virtual int number_spectrometer() const { return spectral_window->number_spectrometer(); }
+  virtual int number_spectrometer() const
+  {
+    return spectral_window->number_spectrometer();
+  }
 
   //-----------------------------------------------------------------------
   /// The low resolution grid.
@@ -63,30 +70,32 @@ public:
   /// The high resolution grid, interpolated to be uniform.
   //-----------------------------------------------------------------------
 
-  virtual SpectralDomain high_resolution_interpolated_grid(int Spec_index) const;
+  virtual SpectralDomain
+  high_resolution_interpolated_grid(int Spec_index) const;
 
-  virtual Spectrum interpolate_spectrum(const Spectrum& Spec_in, int Spec_index) const;
+  virtual Spectrum interpolate_spectrum(const Spectrum& Spec_in,
+                                        int Spec_index) const;
 
   //-----------------------------------------------------------------------
   /// Pixel indexes to use for low resolution grid.
   //-----------------------------------------------------------------------
   virtual std::vector<int> pixel_list(int Spec_index) const;
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  virtual std::vector<boost::shared_ptr<GenericObject>> subobject_list() const
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     res.push_back(inst);
     res.push_back(spectral_window);
     res.push_back(spectrum_sampling);
     return res;
   }
-  
+
 private:
   boost::shared_ptr<Instrument> inst;
   boost::shared_ptr<SpectralWindow> spectral_window;
   boost::shared_ptr<SpectrumSampling> spectrum_sampling;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

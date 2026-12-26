@@ -11,9 +11,8 @@ using namespace blitz;
 static const double LISPARSE_HB = 2.0;
 static const double LISPARSE_BR = 1.0;
 
-
 template<class Archive>
-void SpurrBrdfDriver::serialize(Archive & ar,
+void SpurrBrdfDriver::serialize(Archive& ar,
                                 [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpurrBrdfDriver);
@@ -28,20 +27,19 @@ void SpurrBrdfDriver::serialize(Archive & ar,
   // *always* have base classes do something, so we can add stuff in
   // the future w/o breaking a bunch of code.
   std::string p = "empty";
-  ar & FP_NVP2("placeholder", p);
+  ar& FP_NVP2("placeholder", p);
 }
 
 FP_IMPLEMENT(SpurrBrdfDriver);
 
-
 //-----------------------------------------------------------------------
-/// Initializes the BRDF kernels for the given Ground surface type 
+/// Initializes the BRDF kernels for the given Ground surface type
 /// integer. A surface type might consist of multiple kernels.
 //----------------------------------------------------------------------
 
-void SpurrBrdfDriver::initialize_brdf_inputs(int surface_type) 
+void SpurrBrdfDriver::initialize_brdf_inputs(int surface_type)
 {
-  switch (surface_type) {
+  switch(surface_type) {
   case LAMBERTIAN:
   case EMISSIVITY:
     initialize_brdf_kernel(LAMBERTIAN);
@@ -82,16 +80,17 @@ void SpurrBrdfDriver::initialize_brdf_inputs(int surface_type)
 /// multiple calls are set up by successive calls to this method.
 //----------------------------------------------------------------------
 
-void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf) {
+void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf)
+{
   // Increment kernel index
   int kernel_index = n_brdf_kernels();
-  n_brdf_kernels(n_brdf_kernels()+1);
+  n_brdf_kernels(n_brdf_kernels() + 1);
 
   bool lambertian_flag = false;
   int n_brdf_parameters;
   bool do_factor_wfs;
   Array<bool, 1> do_params_wfs;
-  switch (which_brdf) {
+  switch(which_brdf) {
   case LAMBERTIAN:
     lambertian_flag = true;
     n_brdf_parameters = 1;
@@ -156,15 +155,17 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf) {
     throw e;
   }
 
-  initialize_kernel_parameters(kernel_index, which_brdf, lambertian_flag, n_brdf_parameters, do_factor_wfs, do_params_wfs);
+  initialize_kernel_parameters(kernel_index, which_brdf, lambertian_flag,
+                               n_brdf_parameters, do_factor_wfs, do_params_wfs);
 
   // Count number of wfs and add to total(s)
   int n_factor_wfs = do_factor_wfs ? 1 : 0;
-  int n_param_wfs = static_cast<int>(sum(where(do_params_wfs(Range::all()) == true, 1, 0)));
+  int n_param_wfs =
+      static_cast<int>(sum(where(do_params_wfs(Range::all()) == true, 1, 0)));
 
   n_kernel_factor_wfs(n_kernel_factor_wfs() + n_factor_wfs);
   n_kernel_params_wfs(n_kernel_params_wfs() + n_param_wfs);
-  n_surface_wfs(n_surface_wfs() + n_factor_wfs + n_param_wfs); 
+  n_surface_wfs(n_surface_wfs() + n_factor_wfs + n_param_wfs);
 
   // Determine if any parameter wfs are computed for current kernel
   do_kparams_derivs(kernel_index, any(do_params_wfs(Range::all())));
@@ -175,7 +176,9 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf) {
 /// This routine is intended to be called for each spectral point
 //-----------------------------------------------------------------------
 
-ArrayAd<double, 1> SpurrBrdfDriver::setup_brdf_inputs(int surface_type, const ArrayAd<double, 1>& surface_parameters) 
+ArrayAd<double, 1>
+SpurrBrdfDriver::setup_brdf_inputs(int surface_type,
+                                   const ArrayAd<double, 1>& surface_parameters)
 {
   // Copy input surface parameters as the returned value may
   // be modified to properly account for changes to parameters
@@ -187,18 +190,18 @@ ArrayAd<double, 1> SpurrBrdfDriver::setup_brdf_inputs(int surface_type, const Ar
   // to know which indexes of the paremeters array to properly account for jacobians
   Array<int, 1> parameter_indexes;
 
-  switch (surface_type) {
+  switch(surface_type) {
   case LAMBERTIAN:
   case EMISSIVITY:
     parameter_indexes.resize(1);
     parameter_indexes(0) = 0;
 
-    if (surface_type == EMISSIVITY) {
-        // LIDORT can compute emissivity for any BRDF, but if it is the explicitly
-        // set up as a surface type then set up lambertian surface as 1.0 - emissivity value
-        // Value must be modified in place to make jacobians work correctly
-        rt_surf_params(0) = 1.0 - rt_surf_params(0);
-    } 
+    if(surface_type == EMISSIVITY) {
+      // LIDORT can compute emissivity for any BRDF, but if it is the explicitly
+      // set up as a surface type then set up lambertian surface as 1.0 - emissivity value
+      // Value must be modified in place to make jacobians work correctly
+      rt_surf_params(0) = 1.0 - rt_surf_params(0);
+    }
 
     setup_lambertian_inputs(0, rt_surf_params, parameter_indexes);
 
@@ -250,13 +253,15 @@ ArrayAd<double, 1> SpurrBrdfDriver::setup_brdf_inputs(int surface_type, const Ar
     throw e;
   }
 
-  // Calculate BRDF base on all input setup 
+  // Calculate BRDF base on all input setup
   calculate_brdf();
 
   return rt_surf_params;
 }
 
-void SpurrBrdfDriver::setup_lambertian_inputs(int kernel_index, ArrayAd<double, 1>& surface_parameters, const Array<int, 1>& parameter_indexes) 
+void SpurrBrdfDriver::setup_lambertian_inputs(
+    int kernel_index, ArrayAd<double, 1>& surface_parameters,
+    const Array<int, 1>& parameter_indexes)
 {
   // brdf_params value only used if do_brdf_surface = True
   // albedo set to brdf weighting function so that weighting function
@@ -264,12 +269,14 @@ void SpurrBrdfDriver::setup_lambertian_inputs(int kernel_index, ArrayAd<double, 
   // do not have a wf defined for them
   int albedo_idx = parameter_indexes(0);
   brdf_factors(kernel_index) = surface_parameters(albedo_idx).value();
-  
+
   // According to LIDORT user's guide section "2.7.1 BRDFs as a sum of kernel functions" this should be 1.0
   brdf_params(kernel_index, 0) = 1.0;
 }
 
-void SpurrBrdfDriver::setup_coxmunk_inputs(int kernel_index, ArrayAd<double, 1>& surface_parameters, const Array<int, 1>& parameter_indexes) 
+void SpurrBrdfDriver::setup_coxmunk_inputs(
+    int kernel_index, ArrayAd<double, 1>& surface_parameters,
+    const Array<int, 1>& parameter_indexes)
 {
   brdf_factors(kernel_index) = 1.0;
 
@@ -282,7 +289,9 @@ void SpurrBrdfDriver::setup_coxmunk_inputs(int kernel_index, ArrayAd<double, 1>&
   surface_parameters(ws_idx) = 0.003 + 0.00512 * surface_parameters(ws_idx);
   brdf_params(kernel_index, 0) = surface_parameters(ws_idx).value();
   // refactive index of water (squared)
-  surface_parameters(refr_idx) = surface_parameters(refr_idx) * surface_parameters(refr_idx); // refractive index of air
+  surface_parameters(refr_idx) =
+      surface_parameters(refr_idx) *
+      surface_parameters(refr_idx); // refractive index of air
   brdf_params(kernel_index, 1) = surface_parameters(refr_idx).value();
   // shadowing flag, for kernel routine
   // kernel routine seems to use this value despite shadowing flag below
@@ -293,10 +302,12 @@ void SpurrBrdfDriver::setup_coxmunk_inputs(int kernel_index, ArrayAd<double, 1>&
   do_shadow_effect(surface_parameters(shadow_idx).value() > 0.0);
 }
 
-void SpurrBrdfDriver::setup_rahman_inputs(int kernel_index, ArrayAd<double, 1>& surface_parameters, const Array<int, 1>& parameter_indexes) 
+void SpurrBrdfDriver::setup_rahman_inputs(
+    int kernel_index, ArrayAd<double, 1>& surface_parameters,
+    const Array<int, 1>& parameter_indexes)
 {
   // Modify surface_parameters in place so that jacobians reflect modifications
-  int kf_idx   = parameter_indexes(0);
+  int kf_idx = parameter_indexes(0);
   int ampl_idx = parameter_indexes(1);
   int asym_idx = parameter_indexes(2);
   int geom_idx = parameter_indexes(3);
@@ -311,15 +322,20 @@ void SpurrBrdfDriver::setup_rahman_inputs(int kernel_index, ArrayAd<double, 1>& 
   brdf_params(kernel_index, 2) = surface_parameters(geom_idx).value();
 }
 
-void SpurrBrdfDriver::setup_breon_inputs(int kernel_index, ArrayAd<double, 1>& surface_parameters, const Array<int, 1>& parameter_indexes) 
+void SpurrBrdfDriver::setup_breon_inputs(int kernel_index,
+                                         ArrayAd<double, 1>& surface_parameters,
+                                         const Array<int, 1>& parameter_indexes)
 {
   int kf_idx = parameter_indexes(0);
-  
+
   brdf_factors(kernel_index) = surface_parameters(kf_idx).value();
-  brdf_params(kernel_index, 0) = 2.25; // Refractive index squared, same as hardcoded value inside lrad, should be same as value in ground_brdf.cc
+  brdf_params(kernel_index, 0) =
+      2.25; // Refractive index squared, same as hardcoded value inside lrad, should be same as value in ground_brdf.cc
 }
 
-void SpurrBrdfDriver::setup_rossthick_inputs(int kernel_index, ArrayAd<double, 1>& surface_parameters, const Array<int, 1>& parameter_indexes) 
+void SpurrBrdfDriver::setup_rossthick_inputs(
+    int kernel_index, ArrayAd<double, 1>& surface_parameters,
+    const Array<int, 1>& parameter_indexes)
 {
   // The kernel weight is the Kvol of the MODIS BRDF product. The kernel
   // has no free parameters, the value here is not used by it.
@@ -329,7 +345,9 @@ void SpurrBrdfDriver::setup_rossthick_inputs(int kernel_index, ArrayAd<double, 1
   brdf_params(kernel_index, 0) = 0.0;
 }
 
-void SpurrBrdfDriver::setup_lisparse_inputs(int kernel_index, ArrayAd<double, 1>& surface_parameters, const Array<int, 1>& parameter_indexes) 
+void SpurrBrdfDriver::setup_lisparse_inputs(
+    int kernel_index, ArrayAd<double, 1>& surface_parameters,
+    const Array<int, 1>& parameter_indexes)
 {
   // The kernel weight is the Kgeo of the MODIS BRDF product.
   int kgeo_idx = parameter_indexes(0);

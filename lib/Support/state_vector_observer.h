@@ -4,7 +4,7 @@
 #include "state_vector.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This is an observer of a StateVector. If attached to a StateVector,
   this class gets notified when a state vector is updated.
 
@@ -17,13 +17,13 @@ public:
   StateVectorObserver() {}
   virtual ~StateVectorObserver() {}
 
-//-----------------------------------------------------------------------
-/// Update any portion of the list of the state vector names that
-/// apply to this object. Default is to do nothing.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Update any portion of the list of the state vector names that
+  /// apply to this object. Default is to do nothing.
+  //-----------------------------------------------------------------------
 
-  virtual void state_vector_name([[maybe_unused]] const StateVector& Sv, 
-		 blitz::Array<std::string, 1>& Sv_name) const
+  virtual void state_vector_name([[maybe_unused]] const StateVector& Sv,
+                                 blitz::Array<std::string, 1>& Sv_name) const
   {
     if(sv_name_.size() == 0)
       return;
@@ -31,22 +31,21 @@ public:
       throw Exception("sv_name_ and Sv_name need to be the same size");
     for(int i = 0; i < Sv_name.rows(); ++i)
       if(sv_name_[static_cast<std::size_t>(i)] != "")
-	Sv_name(i) = sv_name_[static_cast<std::size_t>(i)];
+        Sv_name(i) = sv_name_[static_cast<std::size_t>(i)];
   }
-			 
-//-----------------------------------------------------------------------
-/// Python doesn't work so well with the state_vector_name
-/// interface, so give access to places to set this.
-//-----------------------------------------------------------------------
-  
+
+  //-----------------------------------------------------------------------
+  /// Python doesn't work so well with the state_vector_name
+  /// interface, so give access to places to set this.
+  //-----------------------------------------------------------------------
+
   const std::vector<std::string>& sv_name() const { return sv_name_; }
-  void sv_name(const std::vector<std::string>& V) 
-  { sv_name_ = V; }
+  void sv_name(const std::vector<std::string>& V) { sv_name_ = V; }
 private:
   std::vector<std::string> sv_name_;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

@@ -5,20 +5,23 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This class implements an lambertian implemented as a piecewise
   linear interpolation. This would be a single value that is different
   for each spectral point. 
 *******************************************************************/
-class GroundLambertianPiecewise: virtual public GroundPiecewise {
+class GroundLambertianPiecewise : virtual public GroundPiecewise {
 
 public:
   GroundLambertianPiecewise(const ArrayWithUnit<double, 1>& spectral_points,
                             const blitz::Array<double, 1>& point_values,
-                            const boost::shared_ptr<StateMapping>& in_map = boost::make_shared<StateMappingLinear>());
+                            const boost::shared_ptr<StateMapping>& in_map =
+                                boost::make_shared<StateMappingLinear>());
 
   SpurrBrdfType spurr_brdf_type() const override
-  { return SpurrBrdfType::LAMBERTIAN; }
+  {
+    return SpurrBrdfType::LAMBERTIAN;
+  }
 
   std::string sub_state_identifier() const override;
   std::string state_vector_name_i(int i) const override;
@@ -27,7 +30,7 @@ private:
   GroundLambertianPiecewise() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

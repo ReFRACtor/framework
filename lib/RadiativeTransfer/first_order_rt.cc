@@ -6,16 +6,15 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void FirstOrderRt::serialize(Archive & ar,
-			const unsigned int version)
+void FirstOrderRt::serialize(Archive& ar, const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpurrRt);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpurrRt);
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void FirstOrderRt::save(Archive &ar,
-		   [[maybe_unused]] const unsigned int version) const
+void FirstOrderRt::save(Archive& ar,
+                        [[maybe_unused]] const unsigned int version) const
 {
   // Save a little extra information if we aren't already saving full
   // state.
@@ -23,24 +22,27 @@ void FirstOrderRt::save(Archive &ar,
     int number_stream_ = number_stream();
     int number_moment_ = number_moment();
     int number_layer_ = atm->number_layer();
-    ar & FP_NVP_(number_stream) & FP_NVP_(number_moment) & FP_NVP_(number_layer);
+    ar& FP_NVP_(number_stream) & FP_NVP_(number_moment) & FP_NVP_(number_layer);
   }
 }
 
 template<class Archive>
-void FirstOrderRt::load(Archive &ar,
-			const unsigned int version) 
+void FirstOrderRt::load(Archive& ar, const unsigned int version)
 {
   if(version < 1)
-    throw Exception("Note there was a bug with the older version of FirstOrderRt serialization, we tried using the atmosphere before it was fully constructed. We have fixed this, but the older version can't be supported. Recreate your boost serialization.");
+    throw Exception(
+        "Note there was a bug with the older version of FirstOrderRt "
+        "serialization, we tried using the atmosphere before it was fully "
+        "constructed. We have fixed this, but the older version can't be "
+        "supported. Recreate your boost serialization.");
   if(!rt_driver_) {
     int number_stream_;
     int number_moment_;
     int number_layer_;
-    ar & FP_NVP_(number_stream) & FP_NVP_(number_moment) & FP_NVP_(number_layer);
-    rt_driver_.reset(new FirstOrderDriver
-     (number_layer_, surface_type(), number_stream_, number_moment_,
-      do_solar_sources, do_thermal_emission));
+    ar& FP_NVP_(number_stream) & FP_NVP_(number_moment) & FP_NVP_(number_layer);
+    rt_driver_.reset(new FirstOrderDriver(
+        number_layer_, surface_type(), number_stream_, number_moment_,
+        do_solar_sources, do_thermal_emission));
   }
 }
 
@@ -62,18 +64,17 @@ FP_IMPLEMENT(FirstOrderRt);
 ///     full resolution
 //-----------------------------------------------------------------------
 
-FirstOrderRt::FirstOrderRt(const boost::shared_ptr<RtAtmosphere>& Atm,
-                           const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
-                           const blitz::Array<double, 1>& Sza, 
-                           const blitz::Array<double, 1>& Zen, 
-                           const blitz::Array<double, 1>& Azm,
-                           int Number_streams,
-                           int Number_moments,
-                           bool do_solar,
-                           bool do_thermal)
-: SpurrRt(Atm, Stokes_coef, Sza, Zen, Azm, do_solar, do_thermal)
-{   
-  rt_driver_.reset(new FirstOrderDriver(atm->number_layer(), surface_type(), Number_streams, Number_moments, do_solar_sources, do_thermal_emission));
+FirstOrderRt::FirstOrderRt(
+    const boost::shared_ptr<RtAtmosphere>& Atm,
+    const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+    const blitz::Array<double, 1>& Sza, const blitz::Array<double, 1>& Zen,
+    const blitz::Array<double, 1>& Azm, int Number_streams, int Number_moments,
+    bool do_solar, bool do_thermal)
+  : SpurrRt(Atm, Stokes_coef, Sza, Zen, Azm, do_solar, do_thermal)
+{
+  rt_driver_.reset(new FirstOrderDriver(atm->number_layer(), surface_type(),
+                                        Number_streams, Number_moments,
+                                        do_solar_sources, do_thermal_emission));
 }
 
 //-----------------------------------------------------------------------
@@ -92,4 +93,3 @@ void FirstOrderRt::print(std::ostream& Os, bool Short_form) const
   opad << "\n";
   opad.strict_sync();
 }
-

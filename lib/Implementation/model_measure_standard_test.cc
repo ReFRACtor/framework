@@ -14,16 +14,19 @@ namespace {
 // ModelMeasureStandard's constructors are protected.
 class ModelMeasureStandardForTest : public ModelMeasureStandard {
 public:
-  ModelMeasureStandardForTest
-  (const boost::shared_ptr<ForwardModel>& Fm,
-   const boost::shared_ptr<Observation>& Obs,
-   const boost::shared_ptr<StateVector>& Sv)
-    : ModelMeasureStandard(Fm, Obs, Sv) {}
-  ModelMeasureStandardForTest
-  (const std::vector<boost::shared_ptr<ForwardModel> >& Fm,
-   const std::vector<boost::shared_ptr<Observation> >& Obs,
-   const boost::shared_ptr<StateVector>& Sv)
-    : ModelMeasureStandard(Fm, Obs, Sv) {}
+  ModelMeasureStandardForTest(const boost::shared_ptr<ForwardModel>& Fm,
+                              const boost::shared_ptr<Observation>& Obs,
+                              const boost::shared_ptr<StateVector>& Sv)
+    : ModelMeasureStandard(Fm, Obs, Sv)
+  {
+  }
+  ModelMeasureStandardForTest(
+      const std::vector<boost::shared_ptr<ForwardModel>>& Fm,
+      const std::vector<boost::shared_ptr<Observation>>& Obs,
+      const boost::shared_ptr<StateVector>& Sv)
+    : ModelMeasureStandard(Fm, Obs, Sv)
+  {
+  }
 };
 
 // Two forward models and observations on a state of 2 elements:
@@ -34,17 +37,14 @@ class ModelMeasureStandardFixture : public GlobalFixture {
 public:
   ModelMeasureStandardFixture()
     : sv(boost::make_shared<StateVector>()),
-      state(boost::make_shared<TestModelState>(2)),
-      a1(3, 2), a2(2, 2), b1(3), b2(2), q1(3), q2(2), wn1(3), wn2(2),
-      y1(3), y2(2), unc1(3), unc2(2), c1(3, 2), c2(2, 2), x(2)
+      state(boost::make_shared<TestModelState>(2)), a1(3, 2), a2(2, 2), b1(3),
+      b2(2), q1(3), q2(2), wn1(3), wn2(2), y1(3), y2(2), unc1(3), unc2(2),
+      c1(3, 2), c2(2, 2), x(2)
   {
     sv->add_observer(*state);
-    a1 = 1, 2,
-         0, 1,
-         3, -1;
+    a1 = 1, 2, 0, 1, 3, -1;
     b1 = 0.5, -1, 2;
-    a2 = 10000, -20000,
-         5000, 0;
+    a2 = 10000, -20000, 5000, 0;
     b2 = 30000, 0;
     q1 = 0;
     q2 = 0;
@@ -54,43 +54,39 @@ public:
     y2 = 0.5, 0.25;
     unc1 = 0.5, 1, 2;
     unc2 = 0.1, 0.2;
-    c1 = 0.1, 0,
-         0, 0.2,
-         0.3, 0.4;
-    c2 = 0, 0.5,
-         0.25, 0;
+    c1 = 0.1, 0, 0, 0.2, 0.3, 0.4;
+    c2 = 0, 0.5, 0.25, 0;
     x = 1, 2;
   }
-  boost::shared_ptr<TestLinearForwardModel>
-  fm1(bool Constant = false)
+  boost::shared_ptr<TestLinearForwardModel> fm1(bool Constant = false)
   {
-    return boost::make_shared<TestLinearForwardModel>
-      (state, a1, b1, q1, wn1, Unit("W / cm^2 / sr / cm^-1"), Constant);
+    return boost::make_shared<TestLinearForwardModel>(
+        state, a1, b1, q1, wn1, Unit("W / cm^2 / sr / cm^-1"), Constant);
   }
-  boost::shared_ptr<TestLinearForwardModel>
-  fm2(bool Constant = false)
+  boost::shared_ptr<TestLinearForwardModel> fm2(bool Constant = false)
   {
-    return boost::make_shared<TestLinearForwardModel>
-      (state, a2, b2, q2, wn2, Unit("W / m^2 / sr / cm^-1"), Constant);
+    return boost::make_shared<TestLinearForwardModel>(
+        state, a2, b2, q2, wn2, Unit("W / m^2 / sr / cm^-1"), Constant);
   }
   boost::shared_ptr<TestObservation> obs1(bool Depends_on_state = false)
   {
     if(Depends_on_state)
-      return boost::make_shared<TestObservation>
-        (y1, unc1, wn1, Unit("W / cm^2 / sr / cm^-1"), state, c1);
+      return boost::make_shared<TestObservation>(
+          y1, unc1, wn1, Unit("W / cm^2 / sr / cm^-1"), state, c1);
     return boost::make_shared<TestObservation>(y1, unc1, wn1);
   }
   boost::shared_ptr<TestObservation> obs2(bool Depends_on_state = false)
   {
     if(Depends_on_state)
-      return boost::make_shared<TestObservation>
-        (y2, unc2, wn2, Unit("W / cm^2 / sr / cm^-1"), state, c2);
+      return boost::make_shared<TestObservation>(
+          y2, unc2, wn2, Unit("W / cm^2 / sr / cm^-1"), state, c2);
     return boost::make_shared<TestObservation>(y2, unc2, wn2);
   }
   // A1 x + b1 followed by (A2 x + b2) * 1e-4.
   Array<double, 1> model_expect(const Array<double, 1>& X)
   {
-    firstIndex i1; secondIndex i2;
+    firstIndex i1;
+    secondIndex i2;
     Array<double, 1> res(5);
     res(Range(0, 2)) = sum(a1(i1, i2) * X(i2), i2) + b1;
     res(Range(3, 4)) = (sum(a2(i1, i2) * X(i2), i2) + b2) * 1e-4;
@@ -142,13 +138,10 @@ BOOST_AUTO_TEST_CASE(one_forward_model)
   BOOST_CHECK_MATRIX_CLOSE(mm.uncert_weighted_model_measure_diff(), dexpect);
   BOOST_CHECK_MATRIX_CLOSE(mm.model_measure_diff_jacobian(), a1);
   Array<double, 2> kw(3, 2);
-  kw = 2, 4,
-       0, 1,
-       1.5, -0.5;
+  kw = 2, 4, 0, 1, 1.5, -0.5;
   BOOST_CHECK_MATRIX_CLOSE(mm.uncert_weighted_jacobian(), kw);
   Array<double, 2> kk(2, 2);
-  kk = 6.25, 7.25,
-       7.25, 17.25;
+  kk = 6.25, 7.25, 7.25, 17.25;
   BOOST_CHECK_MATRIX_CLOSE(mm.uncert_weighted_jac_inner_product(), kk);
   Array<double, 1> m2;
   Array<double, 2> k2;
@@ -188,8 +181,8 @@ BOOST_AUTO_TEST_CASE(forward_model_called_once_per_state)
 
 BOOST_AUTO_TEST_CASE(two_forward_models)
 {
-  std::vector<boost::shared_ptr<ForwardModel> > fm = {fm1(), fm2()};
-  std::vector<boost::shared_ptr<Observation> > obs = {obs1(), obs2()};
+  std::vector<boost::shared_ptr<ForwardModel>> fm = {fm1(), fm2()};
+  std::vector<boost::shared_ptr<Observation>> obs = {obs1(), obs2()};
   ModelMeasureStandardForTest mm(fm, obs, sv);
   mm.parameters(x);
   // The second model is converted to the units of its observation.
@@ -214,8 +207,8 @@ BOOST_AUTO_TEST_CASE(forward_model_without_jacobian)
   kexpect = 0;
   kexpect(Range(3, 4), Range::all()) = a2 * 1e-4;
   {
-    std::vector<boost::shared_ptr<ForwardModel> > fm = {fm1(true), fm2()};
-    std::vector<boost::shared_ptr<Observation> > obs = {obs1(), obs2()};
+    std::vector<boost::shared_ptr<ForwardModel>> fm = {fm1(true), fm2()};
+    std::vector<boost::shared_ptr<Observation>> obs = {obs1(), obs2()};
     ModelMeasureStandardForTest mm(fm, obs, sv);
     mm.parameters(x);
     BOOST_CHECK_MATRIX_CLOSE(mm.model(), model_expect(x));
@@ -224,8 +217,8 @@ BOOST_AUTO_TEST_CASE(forward_model_without_jacobian)
   kexpect = 0;
   kexpect(Range(0, 2), Range::all()) = a1;
   {
-    std::vector<boost::shared_ptr<ForwardModel> > fm = {fm1(), fm2(true)};
-    std::vector<boost::shared_ptr<Observation> > obs = {obs1(), obs2()};
+    std::vector<boost::shared_ptr<ForwardModel>> fm = {fm1(), fm2(true)};
+    std::vector<boost::shared_ptr<Observation>> obs = {obs1(), obs2()};
     ModelMeasureStandardForTest mm(fm, obs, sv);
     mm.parameters(x);
     BOOST_CHECK_MATRIX_CLOSE(mm.model(), model_expect(x));
@@ -242,17 +235,18 @@ BOOST_AUTO_TEST_CASE(forward_model_without_jacobian)
 BOOST_AUTO_TEST_CASE(measurement_depends_on_state)
 {
   // Each combination of observations with and without a Jacobian.
-  firstIndex i1; secondIndex i2;
+  firstIndex i1;
+  secondIndex i2;
   Array<double, 1> s1(3), s2(2);
   s1 = y1 + sum(c1(i1, i2) * x(i2), i2);
   s2 = y2 + sum(c2(i1, i2) * x(i2), i2);
   for(int cs = 0; cs < 3; ++cs) {
     bool d1 = (cs != 1);
     bool d2 = (cs != 2);
-    BOOST_TEST_MESSAGE("observation 1 depends on state " << d1
-                       << ", observation 2 " << d2);
-    std::vector<boost::shared_ptr<ForwardModel> > fm = {fm1(), fm2()};
-    std::vector<boost::shared_ptr<Observation> > obs = {obs1(d1), obs2(d2)};
+    BOOST_TEST_MESSAGE("observation 1 depends on state "
+                       << d1 << ", observation 2 " << d2);
+    std::vector<boost::shared_ptr<ForwardModel>> fm = {fm1(), fm2()};
+    std::vector<boost::shared_ptr<Observation>> obs = {obs1(d1), obs2(d2)};
     ModelMeasureStandardForTest mm(fm, obs, sv);
     mm.parameters(x);
     Array<double, 1> sexpect(5);
@@ -279,15 +273,16 @@ BOOST_AUTO_TEST_CASE(measurement_depends_on_state)
 BOOST_AUTO_TEST_CASE(measurement_recomputed_when_state_changes)
 {
   ModelMeasureStandardForTest mm(fm1(), obs1(true), sv);
-  firstIndex i1; secondIndex i2;
+  firstIndex i1;
+  secondIndex i2;
   mm.parameters(x);
-  BOOST_CHECK_MATRIX_CLOSE(mm.measurement(),
-             (Array<double, 1>(y1 + sum(c1(i1, i2) * x(i2), i2))));
+  BOOST_CHECK_MATRIX_CLOSE(
+      mm.measurement(), (Array<double, 1>(y1 + sum(c1(i1, i2) * x(i2), i2))));
   Array<double, 1> x2(2);
   x2 = 3, -4;
   mm.parameters(x2);
-  BOOST_CHECK_MATRIX_CLOSE(mm.measurement(),
-             (Array<double, 1>(y1 + sum(c1(i1, i2) * x2(i2), i2))));
+  BOOST_CHECK_MATRIX_CLOSE(
+      mm.measurement(), (Array<double, 1>(y1 + sum(c1(i1, i2) * x2(i2), i2))));
 }
 
 // Origin: the review of maintain_1.12 (V9), bug 226: with observations that
@@ -296,8 +291,8 @@ BOOST_AUTO_TEST_CASE(measurement_recomputed_when_state_changes)
 BOOST_AUTO_TEST_CASE(observation_without_uncertainty)
 {
   Array<double, 1> none;
-  ModelMeasureStandardForTest mm
-    (fm1(), boost::make_shared<TestObservation>(y1, none, wn1), sv);
+  ModelMeasureStandardForTest mm(
+      fm1(), boost::make_shared<TestObservation>(y1, none, wn1), sv);
   mm.parameters(x);
   for(int i = 0; i < 2; ++i) {
     BOOST_CHECK_MATRIX_CLOSE(mm.measurement(), y1);
@@ -308,10 +303,10 @@ BOOST_AUTO_TEST_CASE(observation_without_uncertainty)
 
 BOOST_AUTO_TEST_CASE(errors)
 {
-  std::vector<boost::shared_ptr<ForwardModel> > none;
-  std::vector<boost::shared_ptr<Observation> > obs = {obs1()};
+  std::vector<boost::shared_ptr<ForwardModel>> none;
+  std::vector<boost::shared_ptr<Observation>> obs = {obs1()};
   BOOST_CHECK_THROW(ModelMeasureStandardForTest(none, obs, sv), Exception);
-  std::vector<boost::shared_ptr<ForwardModel> > fm = {fm1(), fm2()};
+  std::vector<boost::shared_ptr<ForwardModel>> fm = {fm1(), fm2()};
   BOOST_CHECK_THROW(ModelMeasureStandardForTest(fm, obs, sv), Exception);
   // Wrong number of parameters.
   ModelMeasureStandardForTest mm(fm1(), obs1(), sv);

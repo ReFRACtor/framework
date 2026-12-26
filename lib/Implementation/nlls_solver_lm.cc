@@ -1,20 +1,23 @@
 #include <nlls_solver_lm.h>
-#include<algorithm>
-#include<cassert>
-#include<iomanip>
-#include<cmath>
-
+#include <algorithm>
+#include <cassert>
+#include <iomanip>
+#include <cmath>
 
 using namespace FullPhysics;
 using namespace blitz;
 using namespace std;
 using namespace Eigen;
 
-
-#define MAP_BRM_ERM( BMatrix ) Map< const Matrix<double, Dynamic, Dynamic, RowMajor> >(BMatrix.data(), BMatrix.rows(), BMatrix.cols())
-#define MAP_BV_ECV( BVector ) Map< const VectorXd >(BVector.data(), static_cast<Eigen::Index>(BVector.size()))
-#define MAP_ECV_BV( EVector ) blitz::Array<double, 1>(EVector.data(), shape(static_cast<int>(EVector.size())), neverDeleteData)
-
+#define MAP_BRM_ERM(BMatrix)                                                   \
+  Map<const Matrix<double, Dynamic, Dynamic, RowMajor>>(                       \
+      BMatrix.data(), BMatrix.rows(), BMatrix.cols())
+#define MAP_BV_ECV(BVector)                                                    \
+  Map<const VectorXd>(BVector.data(), static_cast<Eigen::Index>(BVector.size()))
+#define MAP_ECV_BV(EVector)                                                    \
+  blitz::Array<double, 1>(EVector.data(),                                      \
+                          shape(static_cast<int>(EVector.size())),             \
+                          neverDeleteData)
 
 //  Given val1 and val2, this function computes the cos (c)
 //  and sin (s) for a rotation operation, that can rotate val2
@@ -26,15 +29,15 @@ using namespace Eigen;
 //     | s   c |     | val2 |     |  0  |
 //     --     --     --    --     --   --
 //
-void givens(double val1, double val2, double &c, double &s)
+void givens(double val1, double val2, double& c, double& s)
 {
-  double  tempDbl;
+  double tempDbl;
 
-  if (!val2) {
+  if(!val2) {
     c = 1.0;
     s = 0.0;
   } else {
-    if (fabs(val2) > fabs(val1)) {
+    if(fabs(val2) > fabs(val1)) {
       tempDbl = -val1 / val2;
       s = 1.0 / sqrt(1.0 + tempDbl * tempDbl);
       c = s * tempDbl;
@@ -45,7 +48,6 @@ void givens(double val1, double val2, double &c, double &s)
     }
   }
 }
-
 
 // std::isfinite rather than Eigen's allFinite, which computes x - x and
 // so raises a floating point exception for an infinity.
@@ -66,110 +68,102 @@ static bool all_finite(const blitz::Array<double, 2>& a)
   return true;
 }
 
-
-NLLSSolverLM::NLLSSolverLM(
-  const boost::shared_ptr<NLLSProblem>& p, int max_cost_function_calls, 
-  const NLLSSolverLM::Options& opt, double dx_tol_abs, double dx_tol_rel,
-  double g_tol_abs, double g_tol_rel, bool vrbs )
-    : NLLSSolver(p, max_cost_function_calls, vrbs),
-      Dx_tol_abs(dx_tol_abs), Dx_tol_rel(dx_tol_rel),
-      G_tol_abs(g_tol_abs), G_tol_rel(g_tol_rel),
-      Opt(opt),
-      Ap()
+NLLSSolverLM::NLLSSolverLM(const boost::shared_ptr<NLLSProblem>& p,
+                           int max_cost_function_calls,
+                           const NLLSSolverLM::Options& opt, double dx_tol_abs,
+                           double dx_tol_rel, double g_tol_abs,
+                           double g_tol_rel, bool vrbs)
+  : NLLSSolver(p, max_cost_function_calls, vrbs), Dx_tol_abs(dx_tol_abs),
+    Dx_tol_rel(dx_tol_rel), G_tol_abs(g_tol_abs), G_tol_rel(g_tol_rel),
+    Opt(opt), Ap()
 {
 }
 
-
-
-NLLSSolver::status_t NLLSSolverLM::test_dx_rel(
-  const VectorXd& dx, const VectorXd& x, double dx_tol_rel )
+NLLSSolver::status_t NLLSSolverLM::test_dx_rel(const VectorXd& dx,
+                                               const VectorXd& x,
+                                               double dx_tol_rel)
 {
   //return (dx.cwiseAbs().array() >= dx_tol_rel*(dx_tol_rel+x.cwiseAbs().array())).any()?CONTINUE:SUCCESS;
 
-  for(VectorXd::Index i=0; i<dx.size(); i++)
-    if( abs(dx(i)) >= dx_tol_rel*(dx_tol_rel + abs(x(i))) )
+  for(VectorXd::Index i = 0; i < dx.size(); i++)
+    if(abs(dx(i)) >= dx_tol_rel * (dx_tol_rel + abs(x(i))))
       return CONTINUE;
 
   return SUCCESS;
 }
 
-
-
-NLLSSolver::status_t NLLSSolverLM::test_dx_abs(
-  const VectorXd& dx, double dx_tol_abs )
+NLLSSolver::status_t NLLSSolverLM::test_dx_abs(const VectorXd& dx,
+                                               double dx_tol_abs)
 {
   //return (dx.lpNorm<Infinity>() < dx_tol_abs)?SUCCESS:CONTINUE;
-  return (dx.lpNorm<1>() < dx_tol_abs)?SUCCESS:CONTINUE;
+  return (dx.lpNorm<1>() < dx_tol_abs) ? SUCCESS : CONTINUE;
 }
 
-
-
-NLLSSolver::status_t NLLSSolverLM::test_dx(
-  const Eigen::VectorXd& dx, const Eigen::VectorXd& x, double dx_tol_rel, double dx_tol_abs )
+NLLSSolver::status_t NLLSSolverLM::test_dx(const Eigen::VectorXd& dx,
+                                           const Eigen::VectorXd& x,
+                                           double dx_tol_rel, double dx_tol_abs)
 {
-    // The values of the step-test tolerances determine
-    // which tests are performed.  If both tolerances are
-    // greater than zero, then both tests must be successful
-    // to have convergence.
-    //
-    status_t stat_rel = test_dx_rel(dx, x, dx_tol_rel);
-    status_t stat_abs = test_dx_abs(dx, dx_tol_abs);
-    status_t status = CONTINUE;
-    if( (dx_tol_abs>0) && (dx_tol_rel>0) )
-      status = ((stat_rel==SUCCESS) && (stat_abs==SUCCESS))?SUCCESS:CONTINUE;
-    else if(dx_tol_rel>0)
-      status = stat_rel;
-    else if(dx_tol_abs>0)
-      status = stat_abs;
-    return status;
+  // The values of the step-test tolerances determine
+  // which tests are performed.  If both tolerances are
+  // greater than zero, then both tests must be successful
+  // to have convergence.
+  //
+  status_t stat_rel = test_dx_rel(dx, x, dx_tol_rel);
+  status_t stat_abs = test_dx_abs(dx, dx_tol_abs);
+  status_t status = CONTINUE;
+  if((dx_tol_abs > 0) && (dx_tol_rel > 0))
+    status =
+        ((stat_rel == SUCCESS) && (stat_abs == SUCCESS)) ? SUCCESS : CONTINUE;
+  else if(dx_tol_rel > 0)
+    status = stat_rel;
+  else if(dx_tol_abs > 0)
+    status = stat_abs;
+  return status;
 }
 
-
-
-NLLSSolver::status_t NLLSSolverLM::test_grad_rel(
-  const VectorXd& g, const VectorXd& x, double cost, double g_tol_rel )
+NLLSSolver::status_t NLLSSolverLM::test_grad_rel(const VectorXd& g,
+                                                 const VectorXd& x, double cost,
+                                                 double g_tol_rel)
 {
-  return (g.cwiseProduct( x.cwiseAbs().cwiseMax(1.0) ).lpNorm<Infinity>() < abs(g_tol_rel*max(cost,1.0)))
-         ?SUCCESS:CONTINUE;
+  return (g.cwiseProduct(x.cwiseAbs().cwiseMax(1.0)).lpNorm<Infinity>() <
+          abs(g_tol_rel * max(cost, 1.0)))
+             ? SUCCESS
+             : CONTINUE;
 }
 
-
-
-NLLSSolver::status_t NLLSSolverLM::test_grad_abs(
-  const VectorXd& g, double g_tol_abs )
+NLLSSolver::status_t NLLSSolverLM::test_grad_abs(const VectorXd& g,
+                                                 double g_tol_abs)
 {
   //return (g.lpNorm<Infinity>() < g_tol_abs)?SUCCESS:CONTINUE;
-  return (g.lpNorm<1>() < g_tol_abs)?SUCCESS:CONTINUE;
+  return (g.lpNorm<1>() < g_tol_abs) ? SUCCESS : CONTINUE;
 }
 
-
-
-NLLSSolver::status_t NLLSSolverLM::test_grad(
-  const VectorXd& g, const VectorXd& x, double cost, double g_tol_rel, double g_tol_abs )
+NLLSSolver::status_t NLLSSolverLM::test_grad(const VectorXd& g,
+                                             const VectorXd& x, double cost,
+                                             double g_tol_rel, double g_tol_abs)
 {
-    // The values of the gradient-test tolerances determine which
-    // tests are performed.  If both tolerances are greater than
-    // zero, then both tests must be successful to have convergence.
-    //
-    status_t stat_rel = test_grad_rel(g, x, cost, g_tol_rel);
-    status_t stat_abs = test_grad_abs(g, g_tol_abs);
-    status_t status = CONTINUE;
-    if( (g_tol_abs>0) && (g_tol_rel>0) )
-      status = ((stat_rel==SUCCESS) && (stat_abs==SUCCESS))?SUCCESS:CONTINUE;
-    else if(g_tol_rel>0)
-      status = stat_rel;
-    else if(g_tol_abs>0)
-      status = stat_abs;
-    return status;
+  // The values of the gradient-test tolerances determine which
+  // tests are performed.  If both tolerances are greater than
+  // zero, then both tests must be successful to have convergence.
+  //
+  status_t stat_rel = test_grad_rel(g, x, cost, g_tol_rel);
+  status_t stat_abs = test_grad_abs(g, g_tol_abs);
+  status_t status = CONTINUE;
+  if((g_tol_abs > 0) && (g_tol_rel > 0))
+    status =
+        ((stat_rel == SUCCESS) && (stat_abs == SUCCESS)) ? SUCCESS : CONTINUE;
+  else if(g_tol_rel > 0)
+    status = stat_rel;
+  else if(g_tol_abs > 0)
+    status = stat_abs;
+  return status;
 }
-
-
 
 void NLLSSolverLM::solve()
 {
-  W = MAP_BRM_ERM( P->jacobian() ).colwise().stableNorm().cwiseMax(Opt.min_W);
+  W = MAP_BRM_ERM(P->jacobian()).colwise().stableNorm().cwiseMax(Opt.min_W);
 
-  VectorXd X( MAP_BV_ECV(P->parameters()) );
+  VectorXd X(MAP_BV_ECV(P->parameters()));
 
   stat = UNTRIED;
   //
@@ -180,7 +174,7 @@ void NLLSSolverLM::solve()
 
   // The trust-region radius on the right side (Opt.tr_rad) is the initial
   // input trust-region radius option and is const.  The trust-region radius
-  // on the left side (Ap.tr_rad) is the radius that will vary throughout 
+  // on the left side (Ap.tr_rad) is the radius that will vary throughout
   // the process of solving the NLLS problem.
   //
   Ap.tr_rad = Opt.tr_rad;
@@ -188,7 +182,7 @@ void NLLSSolverLM::solve()
   do {
 
     // The following three lines are only for recording purpose.
-    // Info at the initial guess (the starting point) is also 
+    // Info at the initial guess (the starting point) is also
     // recorded here.
     //
     record_cost_at_accepted_point(P->cost());
@@ -229,7 +223,8 @@ void NLLSSolverLM::solve()
 
     // Performs a relative and/or absolute gradient convergence test.
     //
-    stat = test_grad(MAP_BV_ECV(P->gradient()), MAP_BV_ECV(P->parameters()), P->cost(), G_tol_rel, G_tol_abs);
+    stat = test_grad(MAP_BV_ECV(P->gradient()), MAP_BV_ECV(P->parameters()),
+                     P->cost(), G_tol_rel, G_tol_abs);
     if(stat == SUCCESS)
       break;
 
@@ -239,9 +234,9 @@ void NLLSSolverLM::solve()
     if(stat == SUCCESS)
       break;
 
-  } while( (stat == CONTINUE)
-           && (P->num_cost_evaluations() < max_cost_f_calls)
-           && (P->message() == NLLSProblem::NONE) );
+  } while((stat == CONTINUE) &&
+          (P->num_cost_evaluations() < max_cost_f_calls) &&
+          (P->message() == NLLSProblem::NONE));
 
   // Read the comments in the middle of the while loop above:
   // The rest of this method should not get executed if the
@@ -259,9 +254,7 @@ void NLLSSolverLM::solve()
     print_state();
 }
 
-
-
-void NLLSSolverLM::print_state(ostream &ostr)
+void NLLSSolverLM::print_state(ostream& ostr)
 {
   std::ios oldState(nullptr);
   oldState.copyfmt(ostr);
@@ -269,28 +262,28 @@ void NLLSSolverLM::print_state(ostream &ostr)
   if(num_accepted_steps() <= 0)
     ostr << "========== Solver hm_lmder: at current point ==========" << endl;
   else
-    ostr << "========== Solver hm_lmder: after taking " << num_accepted_steps() << " step(s) ==========" << endl;
+    ostr << "========== Solver hm_lmder: after taking " << num_accepted_steps()
+         << " step(s) ==========" << endl;
   ostr << "C(x) = (|f(x)|^2)/2:        " << P->cost() << endl
        << "status:                     " << status_str() << endl
        << endl;
 
-  (void) ostr.precision(10);
+  (void)ostr.precision(10);
 
-  const uint16_t cw=20;
-  ostr << setw(cw) <<                "x" << setw(cw) <<         "gradient" << setw(cw) <<          "diag(W)" << endl
-       << setw(cw) << "----------------" << setw(cw) << "----------------" << setw(cw) << "----------------" << endl;
-  for(int32_t i=0; i<P->parameter_size(); i++)
-    ostr << setw(cw) << P->parameters()(i) 
-         << setw(cw) << P->gradient()(i) 
+  const uint16_t cw = 20;
+  ostr << setw(cw) << "x" << setw(cw) << "gradient" << setw(cw) << "diag(W)"
+       << endl
+       << setw(cw) << "----------------" << setw(cw) << "----------------"
+       << setw(cw) << "----------------" << endl;
+  for(int32_t i = 0; i < P->parameter_size(); i++)
+    ostr << setw(cw) << P->parameters()(i) << setw(cw) << P->gradient()(i)
          << setw(cw) << W(i) << endl;
   ostr << endl;
 
   ostr.copyfmt(oldState);
 }
 
-
-
-void NLLSSolverLM::print_state_linearity(ostream &ostr)
+void NLLSSolverLM::print_state_linearity(ostream& ostr)
 {
   ostr << "========== Solver hm_lmder: step linearity params ==========" << endl
        << "rho (actual to predicted):  " << Ap.cr_ratio << endl
@@ -299,8 +292,6 @@ void NLLSSolverLM::print_state_linearity(ostream &ostr)
        << "scaled step norm:           " << Ap.scaled_step_norm << endl
        << endl;
 }
-
-
 
 NLLSSolver::status_t NLLSSolverLM::iterate()
 {
@@ -319,7 +310,8 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
 
   //  Perform the rank reveling QR decomposition on the Jacobian.
   //
-  ColPivHouseholderQR< Matrix<double, Dynamic, Dynamic, RowMajor> > j_QR( MAP_BRM_ERM(P->jacobian()) );
+  ColPivHouseholderQR<Matrix<double, Dynamic, Dynamic, RowMajor>> j_QR(
+      MAP_BRM_ERM(P->jacobian()));
 
   //  Just for convenience and shorter expressions.
   //
@@ -339,13 +331,14 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
     return STALLED;
 
   double res_norm_sqrd = MAP_BV_ECV(P->residual()).squaredNorm();
-  VectorXd QTResidual = j_QR.householderQ().transpose() * MAP_BV_ECV(P->residual());
-  VectorXd perm_W = j_QR.colsPermutation().transpose()*W;
+  VectorXd QTResidual =
+      j_QR.householderQ().transpose() * MAP_BV_ECV(P->residual());
+  VectorXd perm_W = j_QR.colsPermutation().transpose() * W;
   MatrixXd Rrn = j_QR.matrixR().topRows(r).template triangularView<Upper>();
-  MatrixXd TRrn = Rrn*perm_W.cwiseInverse().asDiagonal();
+  MatrixXd TRrn = Rrn * perm_W.cwiseInverse().asDiagonal();
 
   //  Compute the Gauss-Newton step.  If the linear system is full
-  //  rank, then the unique solution to the linear least square 
+  //  rank, then the unique solution to the linear least square
   //  problem is the Gauss-Newton step.  If the system is rank
   //  deficient, then solve the system for the unique minimum-norm
   //  scaled-step.  It is very important that in the case of rank
@@ -361,12 +354,15 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
     Ap.scaled_step_norm = scaled_step.stableNorm();
   } else {
     HouseholderQR<MatrixXd> TRrnT_QR(TRrn.transpose());
-    MatrixXd TrrT( TRrnT_QR.matrixQR().topRows(r).template triangularView<Upper>() );
-    VectorXd y = TrrT.transpose().triangularView<Lower>().solve(-QTResidual.head(r));
+    MatrixXd TrrT(
+        TRrnT_QR.matrixQR().topRows(r).template triangularView<Upper>());
+    VectorXd y =
+        TrrT.transpose().triangularView<Lower>().solve(-QTResidual.head(r));
     Ap.scaled_step_norm = y.stableNorm();
     VectorXd y_augmented(n);
-    y_augmented << y, VectorXd::Zero(n-r);
-    scaled_step = j_QR.colsPermutation()*(TRrnT_QR.householderQ()*y_augmented);
+    y_augmented << y, VectorXd::Zero(n - r);
+    scaled_step =
+        j_QR.colsPermutation() * (TRrnT_QR.householderQ() * y_augmented);
     step = W.cwiseInverse().cwiseProduct(scaled_step);
   }
   Ap.lambda = 0;
@@ -376,86 +372,92 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
   //  of the cost function.  A significant reduction is a reduction
   //  that is larger than data noise, round-off and truncation errors.
   //
-  bool cost_reducing_step=true;
+  bool cost_reducing_step = true;
   do {
 
     //  If the step is not within the trust region, then compute a smaller
     //  Levenberg-Marquardt step.  Only for the first iteration of the loop,
     //  at this point the step is the Gauss-Newton step and its corresponding
-    //  Levenberg-Marquardt parameter is zero.  
+    //  Levenberg-Marquardt parameter is zero.
     //
-    if( Ap.scaled_step_norm > (1.0 + Opt.tr_rad_tol)*Ap.tr_rad ) {
+    if(Ap.scaled_step_norm > (1.0 + Opt.tr_rad_tol) * Ap.tr_rad) {
 
       //  Compute an upper-bound for updating (increasing the value of)
       //  the Lev-Mar parameter.
       //
-      double upper = (TRrn.transpose()*QTResidual.head(r)).stableNorm()/Ap.tr_rad;
+      double upper =
+          (TRrn.transpose() * QTResidual.head(r)).stableNorm() / Ap.tr_rad;
 
       //  Compute a lower-bound for updating (increasing the value of)
       //  the Lev-Mar parameter.
       //
       double lower = 0;
       if(r == n) {
-        double phi_0 = Ap.scaled_step_norm-Ap.tr_rad;
-        VectorXd temp =j_QR.colsPermutation().transpose()*(W.asDiagonal()*scaled_step/Ap.scaled_step_norm);
+        double phi_0 = Ap.scaled_step_norm - Ap.tr_rad;
+        VectorXd temp = j_QR.colsPermutation().transpose() *
+                        (W.asDiagonal() * scaled_step / Ap.scaled_step_norm);
         VectorXd z = Rrn.transpose().triangularView<Lower>().solve(temp);
         double phi_prime_0 = -Ap.scaled_step_norm * z.squaredNorm();
-        lower = -phi_0/phi_prime_0;
+        lower = -phi_0 / phi_prime_0;
       }
-      if( !cost_reducing_step )
+      if(!cost_reducing_step)
         lower = max(Ap.lambda, lower);
 
       //  At this point  (lower >= 0) && (upper > lower)  must be true.
-      assert( (0 <= lower) && (lower < upper) );
+      assert((0 <= lower) && (lower < upper));
 
-      bool step_in_trust_region_found=false;
+      bool step_in_trust_region_found = false;
       do {
 
         //  Levenberg-Marquard parameter (lambda) limit check.  If lambda is
         //  not in the open interval (lower, upper), then use the algorithm
         //  to choose a value in the open interval.
         //
-        if( (Ap.lambda <= lower) || (Ap.lambda >= upper) )
-          Ap.lambda = max(0.001*upper, sqrt(lower*upper));
+        if((Ap.lambda <= lower) || (Ap.lambda >= upper))
+          Ap.lambda = max(0.001 * upper, sqrt(lower * upper));
 
         //  Compute a smaller step for lambda > 0.  Givens rotations form a
         //  major part of this step.
         //
         VectorXd QTRes_head = QTResidual.head(n);
         VectorXd QTRes_extra = VectorXd::Zero(n);
-        MatrixXd Rnn = MatrixXd::Zero(n,n);
+        MatrixXd Rnn = MatrixXd::Zero(n, n);
         Rnn.topRows(r) = Rrn;
-        VectorXd temp_perm_W = j_QR.colsPermutation().transpose()*W;
-        MatrixXd diag = (sqrt(Ap.lambda)*temp_perm_W).asDiagonal();
-        for(uint32_t i=0; i<n; i++) {
+        VectorXd temp_perm_W = j_QR.colsPermutation().transpose() * W;
+        MatrixXd diag = (sqrt(Ap.lambda) * temp_perm_W).asDiagonal();
+        for(uint32_t i = 0; i < n; i++) {
           double cs, sn;
 
-          for(uint32_t j=i; j>0; j--) {
-            givens( diag(j-1,i), diag(j,i), cs, sn);
+          for(uint32_t j = i; j > 0; j--) {
+            givens(diag(j - 1, i), diag(j, i), cs, sn);
             //
-            RowVectorXd tempv = diag.block(j-1,i,1,n-i);
-            diag.block(j-1,i,1,n-i) = cs*tempv - sn*diag.block(j,i,1,n-i);
-            diag.block(j,i,1,n-i) = sn*tempv + cs*diag.block(j,i,1,n-i);
+            RowVectorXd tempv = diag.block(j - 1, i, 1, n - i);
+            diag.block(j - 1, i, 1, n - i) =
+                cs * tempv - sn * diag.block(j, i, 1, n - i);
+            diag.block(j, i, 1, n - i) =
+                sn * tempv + cs * diag.block(j, i, 1, n - i);
             //
-            double temps = QTRes_extra[j-1];
-            QTRes_extra[j-1] = cs*temps - sn*QTRes_extra[j];
-            QTRes_extra[j] = sn*temps + cs*QTRes_extra[j];
+            double temps = QTRes_extra[j - 1];
+            QTRes_extra[j - 1] = cs * temps - sn * QTRes_extra[j];
+            QTRes_extra[j] = sn * temps + cs * QTRes_extra[j];
           }
 
-          givens( Rnn(i,i), diag(0,i), cs, sn );
+          givens(Rnn(i, i), diag(0, i), cs, sn);
           //
-          RowVectorXd tempv = Rnn.block(i,i,1,n-i);
-          Rnn.block(i,i,1,n-i) = cs*tempv - sn*diag.block(0,i,1,n-i);
-          diag.block(0,i,1,n-i) = sn*tempv + cs*diag.block(0,i,1,n-i);
+          RowVectorXd tempv = Rnn.block(i, i, 1, n - i);
+          Rnn.block(i, i, 1, n - i) =
+              cs * tempv - sn * diag.block(0, i, 1, n - i);
+          diag.block(0, i, 1, n - i) =
+              sn * tempv + cs * diag.block(0, i, 1, n - i);
           //
           double temps = QTRes_head[i];
-          QTRes_head[i] = cs*temps - sn*QTRes_extra[0];
-          QTRes_extra[0] = sn*temps + cs*QTRes_extra[0];
+          QTRes_head[i] = cs * temps - sn * QTRes_extra[0];
+          QTRes_extra[0] = sn * temps + cs * QTRes_extra[0];
         }
         VectorXd y = Rnn.triangularView<Upper>().solve(-QTRes_head);
-        step = j_QR.colsPermutation()*y;
+        step = j_QR.colsPermutation() * y;
 
-        //  After finding the smaller Levenberg-Marquardt step, scale the 
+        //  After finding the smaller Levenberg-Marquardt step, scale the
         //  step and find its norm.
         //
         scaled_step = W.cwiseProduct(step);
@@ -464,39 +466,42 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
         //  True if the norm of the new scaled step is almost equal to the
         //  size of the trust region radius, false otherwise.
         //
-        step_in_trust_region_found = 
-          (Ap.scaled_step_norm >= ((1.0 - Opt.tr_rad_tol)*Ap.tr_rad)) &&  (Ap.scaled_step_norm <= ((1.0 + Opt.tr_rad_tol)*Ap.tr_rad));
+        step_in_trust_region_found =
+            (Ap.scaled_step_norm >= ((1.0 - Opt.tr_rad_tol) * Ap.tr_rad)) &&
+            (Ap.scaled_step_norm <= ((1.0 + Opt.tr_rad_tol) * Ap.tr_rad));
 
         //  If the step is still outside of the trust region, then update
         //  lower, lambda and upper for another iteration to find a smaller
         //  step.
         //
         if(!step_in_trust_region_found) {
-          double phi = Ap.scaled_step_norm-Ap.tr_rad;
-          VectorXd temp =j_QR.colsPermutation().transpose()*(W.asDiagonal()*scaled_step/Ap.scaled_step_norm);
+          double phi = Ap.scaled_step_norm - Ap.tr_rad;
+          VectorXd temp = j_QR.colsPermutation().transpose() *
+                          (W.asDiagonal() * scaled_step / Ap.scaled_step_norm);
           VectorXd z = Rnn.transpose().triangularView<Lower>().solve(temp);
           double phi_prime = -Ap.scaled_step_norm * z.squaredNorm();
 
           //  Update the upper limit of the Levenberg-Marquardt parameter
           //
-          if(phi < 0) 
+          if(phi < 0)
             upper = Ap.lambda;
 
           //  Update the lower limit of the Levenberg-Marquardt parameter.
           //
-          lower = max(lower, (Ap.lambda-phi/phi_prime));
+          lower = max(lower, (Ap.lambda - phi / phi_prime));
 
           //  Update the Levenberg-Marquardt parameter.
           //
-          Ap.lambda = Ap.lambda-((phi+Ap.tr_rad)/Ap.tr_rad)*(phi/phi_prime);
+          Ap.lambda =
+              Ap.lambda - ((phi + Ap.tr_rad) / Ap.tr_rad) * (phi / phi_prime);
         }
 
       } while(!step_in_trust_region_found);
-
     }
 
-    double jacob_step_norm_sqrd = 
-      (Rrn.triangularView<Upper>()*(j_QR.colsPermutation().transpose()*step)).squaredNorm();
+    double jacob_step_norm_sqrd = (Rrn.triangularView<Upper>() *
+                                   (j_QR.colsPermutation().transpose() * step))
+                                      .squaredNorm();
 
     //  Here, we save the current state of the problem before moving
     //  the problem to the next point.  In this way if the step is not
@@ -507,14 +512,14 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
 
     //  Go to the next point for trial.
     //
-    blitz::Array<double, 1> x_next(x+MAP_ECV_BV(step));
-    P->parameters( blitz::Array<double,1>(x_next));
+    blitz::Array<double, 1> x_next(x + MAP_ECV_BV(step));
+    P->parameters(blitz::Array<double, 1>(x_next));
     double next_res_norm_sqrd = MAP_BV_ECV(P->residual()).squaredNorm();
 
     //  The updating of the trust region radius depends on
     //  next_res_norm_sqrd whether or not the step is acceptable.
-    //  Therefore, if the problem encounters an error, it will 
-    //  not be possible to continue solving the problem.  If 
+    //  Therefore, if the problem encounters an error, it will
+    //  not be possible to continue solving the problem.  If
     //  error, go back to the previous point and return ERROR.
     //
     if(P->message() == NLLSProblem::ERROR) {
@@ -525,12 +530,13 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
     //  Compute the ratio of the actual to the predicted reduction
     //  in the value of the cost function with the current step.
     //
-    if( (next_res_norm_sqrd >= res_norm_sqrd) || (Ap.scaled_step_norm <= 0) ) {
+    if((next_res_norm_sqrd >= res_norm_sqrd) || (Ap.scaled_step_norm <= 0)) {
       Ap.cr_ratio = 0;
     } else {
-      Ap.cr_ratio = (1.0 - next_res_norm_sqrd/res_norm_sqrd) /
-        ( (jacob_step_norm_sqrd/res_norm_sqrd) 
-          + (2.0*Ap.lambda*Ap.scaled_step_norm*Ap.scaled_step_norm/res_norm_sqrd) );
+      Ap.cr_ratio = (1.0 - next_res_norm_sqrd / res_norm_sqrd) /
+                    ((jacob_step_norm_sqrd / res_norm_sqrd) +
+                     (2.0 * Ap.lambda * Ap.scaled_step_norm *
+                      Ap.scaled_step_norm / res_norm_sqrd));
     }
 
     //  If there is no significant reduction in the value of the cost
@@ -549,10 +555,11 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
       //  Step is accepted; therefore, update the scaling matrix
       //  using the Jacobian at the new point.
       //
-      W = W.cwiseMax( MAP_BRM_ERM(P->jacobian()).colwise().stableNorm().transpose() );
+      W = W.cwiseMax(
+          MAP_BRM_ERM(P->jacobian()).colwise().stableNorm().transpose());
 
       //  However, if the problem encounters an error when evaluating
-      //  the Jacobian at the new point, then go back to the previous 
+      //  the Jacobian at the new point, then go back to the previous
       //  point and return ERROR.
       //
       if(P->message() == NLLSProblem::ERROR) {
@@ -561,9 +568,9 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
       }
 
       //  The new step is good. It reduces the values of the cost
-      //  function, and there is no Jacobian evaluation error at 
+      //  function, and there is no Jacobian evaluation error at
       //  the new point; therefore, save the step.  Also, record
-      //  some intermediate parameter values generated when 
+      //  some intermediate parameter values generated when
       //  computing this step.
       //
       Dx = step;
@@ -573,7 +580,6 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
 
       if(verbose)
         print_state_linearity();
-
     }
 
     //  If the step gets small enough to assume convergence, then
@@ -588,21 +594,24 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
     if(Ap.cr_ratio <= 0.25) {
       if(next_res_norm_sqrd <= res_norm_sqrd)
         tr_scaling_factor = 0.5;
-      else if(next_res_norm_sqrd >= 100*res_norm_sqrd)
+      else if(next_res_norm_sqrd >= 100 * res_norm_sqrd)
         tr_scaling_factor = 0.1;
       else {
-        double temp = -( jacob_step_norm_sqrd/res_norm_sqrd 
-                         + Ap.lambda*Ap.scaled_step_norm*Ap.scaled_step_norm/res_norm_sqrd );
-        tr_scaling_factor = temp / (2.0*temp + 1.0 - next_res_norm_sqrd/res_norm_sqrd);
+        double temp = -(jacob_step_norm_sqrd / res_norm_sqrd +
+                        Ap.lambda * Ap.scaled_step_norm * Ap.scaled_step_norm /
+                            res_norm_sqrd);
+        tr_scaling_factor =
+            temp / (2.0 * temp + 1.0 - next_res_norm_sqrd / res_norm_sqrd);
         if(tr_scaling_factor < 0.1)
           tr_scaling_factor = 0.1;
         else if(tr_scaling_factor > 0.5)
           tr_scaling_factor = 0.5;
       }
       Ap.tr_rad *= tr_scaling_factor;
-    } else if( (Ap.cr_ratio > 0.25 && Ap.cr_ratio < 0.75 && Ap.lambda <= 0) || (Ap.cr_ratio >= 0.75) ) {
+    } else if((Ap.cr_ratio > 0.25 && Ap.cr_ratio < 0.75 && Ap.lambda <= 0) ||
+              (Ap.cr_ratio >= 0.75)) {
       tr_scaling_factor = 2.0;
-      Ap.tr_rad = tr_scaling_factor*Ap.scaled_step_norm;
+      Ap.tr_rad = tr_scaling_factor * Ap.scaled_step_norm;
     }
 
     //  If at this point the implementor of the problem believes

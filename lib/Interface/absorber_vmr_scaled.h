@@ -3,7 +3,7 @@
 #include "absorber_vmr_imp_base.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maps the state vector to the absorber VMR on each
   level.
 
@@ -12,17 +12,21 @@ namespace FullPhysics {
 *******************************************************************/
 class AbsorberVmrScaled : virtual public AbsorberVmrImpBase {
 public:
-  AbsorberVmrScaled(const boost::shared_ptr<Pressure>& Press,
-                    double Scale,                         
+  AbsorberVmrScaled(const boost::shared_ptr<Pressure>& Press, double Scale,
                     const std::string& Gas_name);
 
   virtual ~AbsorberVmrScaled() {}
   void print(std::ostream& Os) const override;
 
-  std::string sub_state_identifier() const override { return "absorber_scaled/" + gas_name(); }
+  std::string sub_state_identifier() const override
+  {
+    return "absorber_scaled/" + gas_name();
+  }
 
   std::string state_vector_name_i([[maybe_unused]] int i) const override
-  { return gas_name() + " Scaling factor"; }
+  {
+    return gas_name() + " Scaling factor";
+  }
 
   //-----------------------------------------------------------------------
   /// Scale factor.
@@ -35,8 +39,11 @@ public:
   //-----------------------------------------------------------------------
 
   double scale_uncertainty() const
-  { return (sv_cov_sub.rows() > 0 && sv_cov_sub(0,0) > 0 ? 
-            sqrt(sv_cov_sub(0,0)) : 0); }
+  {
+    return (sv_cov_sub.rows() > 0 && sv_cov_sub(0, 0) > 0
+                ? sqrt(sv_cov_sub(0, 0))
+                : 0);
+  }
 
   //-----------------------------------------------------------------------
   /// VMR profile used with the offset
@@ -56,7 +63,7 @@ protected:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

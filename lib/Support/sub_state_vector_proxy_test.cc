@@ -11,10 +11,14 @@ namespace {
 class TestSub : public SubStateVectorObserver {
 public:
   TestSub(int N, const std::string& Prefix, bool With_jac)
-    : SubStateVectorObserver(N), prefix(Prefix), with_jac(With_jac) {}
+    : SubStateVectorObserver(N), prefix(Prefix), with_jac(With_jac)
+  {
+  }
   void update_sub_state(const ArrayAd<double, 1>& Sv_sub,
-                                [[maybe_unused]] const Array<double, 2>& Cov) override
-  { v.reference(Sv_sub.copy()); }
+                        [[maybe_unused]] const Array<double, 2>& Cov) override
+  {
+    v.reference(Sv_sub.copy());
+  }
   void state_vector_name_sub(Array<std::string, 1>& Sv_name) const override
   {
     for(int i = 0; i < Sv_name.rows(); ++i)
@@ -39,7 +43,7 @@ public:
   TestProxy(const boost::shared_ptr<TestSub>& A,
             const boost::shared_ptr<TestSub>& B)
   {
-    std::vector<boost::shared_ptr<SubStateVectorObserver> > p;
+    std::vector<boost::shared_ptr<SubStateVectorObserver>> p;
     p.push_back(A);
     p.push_back(B);
     initialize(p);

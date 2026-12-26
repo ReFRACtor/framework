@@ -11,25 +11,30 @@ BOOST_FIXTURE_TEST_SUITE(ground_lambertian_piecewise, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-    IfstreamCs lamb_input(test_data_dir() + "in/lambertian/piecewise_lambertian");
-    Array<double, 2> lamb_data;
-    lamb_input >> lamb_data;
+  IfstreamCs lamb_input(test_data_dir() + "in/lambertian/piecewise_lambertian");
+  Array<double, 2> lamb_data;
+  lamb_input >> lamb_data;
 
-    ArrayWithUnit<double, 1> grid(lamb_data(Range::all(), 0), units::inv_cm);
-    Array<double, 1> values(lamb_data(Range::all(), 1));
+  ArrayWithUnit<double, 1> grid(lamb_data(Range::all(), 0), units::inv_cm);
+  Array<double, 1> values(lamb_data(Range::all(), 1));
 
-    auto emiss = GroundLambertianPiecewise(grid, values);
+  auto emiss = GroundLambertianPiecewise(grid, values);
 
-    // Test mid point between each pair of wavenumbers
-    for (int tst_idx = 0; tst_idx < values.rows() - 1; tst_idx++) {
-        double wn1 = lamb_data(tst_idx, 0);
-        double wn2 = lamb_data(tst_idx+1, 0);
+  // Test mid point between each pair of wavenumbers
+  for(int tst_idx = 0; tst_idx < values.rows() - 1; tst_idx++) {
+    double wn1 = lamb_data(tst_idx, 0);
+    double wn2 = lamb_data(tst_idx + 1, 0);
 
-        double tst_wn = (wn1 + wn2) / 2;
-        double expt_value = (values(tst_idx) * (wn2 - tst_wn) + values(tst_idx+1) * (tst_wn - wn1)) / (wn2 - wn1);
+    double tst_wn = (wn1 + wn2) / 2;
+    double expt_value = (values(tst_idx) * (wn2 - tst_wn) +
+                         values(tst_idx + 1) * (tst_wn - wn1)) /
+                        (wn2 - wn1);
 
-        BOOST_CHECK_CLOSE(expt_value, emiss.value_at_point(DoubleWithUnit(tst_wn, units::inv_cm)).value(), 1e-10);
-    }
+    BOOST_CHECK_CLOSE(
+        expt_value,
+        emiss.value_at_point(DoubleWithUnit(tst_wn, units::inv_cm)).value(),
+        1e-10);
+  }
 }
 
 // Origin: plan FT4, triage A13. The BRDF type, the identifier, the
@@ -37,29 +42,36 @@ BOOST_AUTO_TEST_CASE(basic)
 // value after a state vector update.
 BOOST_AUTO_TEST_CASE(names_and_update)
 {
-    Array<double, 1> wn(3), v(3);
-    wn = 1000, 1100, 1200;
-    v = 0.1, 0.2, 0.4;
-    GroundLambertianPiecewise g(ArrayWithUnit<double, 1>(wn, units::inv_cm), v);
-    BOOST_CHECK(g.spurr_brdf_type() == SpurrBrdfType::LAMBERTIAN);
-    BOOST_CHECK_EQUAL(g.sub_state_identifier(), "ground/lambertian_piecewise");
-    StateVector sv;
-    sv.add_observer(g);
-    Array<double, 1> x(3);
-    x = 0.3, 0.5, 0.7;
-    sv.update_state(x);
-    BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "Ground Lambertian Piecewise at 1000 cm^-1");
-    BOOST_CHECK_EQUAL(sv.state_vector_name()(2), "Ground Lambertian Piecewise at 1200 cm^-1");
-    BOOST_CHECK_CLOSE(g.value_at_point(DoubleWithUnit(1050, units::inv_cm)).value(), 0.4, 1e-10);
-    BOOST_CHECK_CLOSE(g.value_at_point(DoubleWithUnit(1200, units::inv_cm)).value(), 0.7, 1e-10);
-    // d value / d x at the midpoint of the first interval is 1/2, 1/2, 0
-    AutoDerivative<double> a = g.value_at_point(DoubleWithUnit(1050, units::inv_cm));
-    BOOST_CHECK_CLOSE(a.gradient()(0), 0.5, 1e-10);
-    BOOST_CHECK_CLOSE(a.gradient()(1), 0.5, 1e-10);
-    BOOST_CHECK_SMALL(a.gradient()(2), 1e-15);
-    std::ostringstream os;
-    os << g;
-    BOOST_CHECK(!os.str().empty());
+  Array<double, 1> wn(3), v(3);
+  wn = 1000, 1100, 1200;
+  v = 0.1, 0.2, 0.4;
+  GroundLambertianPiecewise g(ArrayWithUnit<double, 1>(wn, units::inv_cm), v);
+  BOOST_CHECK(g.spurr_brdf_type() == SpurrBrdfType::LAMBERTIAN);
+  BOOST_CHECK_EQUAL(g.sub_state_identifier(), "ground/lambertian_piecewise");
+  StateVector sv;
+  sv.add_observer(g);
+  Array<double, 1> x(3);
+  x = 0.3, 0.5, 0.7;
+  sv.update_state(x);
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(0),
+                    "Ground Lambertian Piecewise at 1000 cm^-1");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(2),
+                    "Ground Lambertian Piecewise at 1200 cm^-1");
+  BOOST_CHECK_CLOSE(
+      g.value_at_point(DoubleWithUnit(1050, units::inv_cm)).value(), 0.4,
+      1e-10);
+  BOOST_CHECK_CLOSE(
+      g.value_at_point(DoubleWithUnit(1200, units::inv_cm)).value(), 0.7,
+      1e-10);
+  // d value / d x at the midpoint of the first interval is 1/2, 1/2, 0
+  AutoDerivative<double> a =
+      g.value_at_point(DoubleWithUnit(1050, units::inv_cm));
+  BOOST_CHECK_CLOSE(a.gradient()(0), 0.5, 1e-10);
+  BOOST_CHECK_CLOSE(a.gradient()(1), 0.5, 1e-10);
+  BOOST_CHECK_SMALL(a.gradient()(2), 1e-15);
+  std::ostringstream os;
+  os << g;
+  BOOST_CHECK(!os.str().empty());
 }
 
 // Origin: F0 step 9a, bug 192. GroundPiecewise paired the spectral
@@ -69,32 +81,40 @@ BOOST_AUTO_TEST_CASE(names_and_update)
 // wrong number of values is refused.
 BOOST_AUTO_TEST_CASE(mapping_changes_size)
 {
-    Array<double, 1> wn(3), v(3);
-    wn = 1000, 1100, 1200;
-    v = 0.1, 0.2, 0.4;
-    Array<bool, 1> flag(3);
-    flag = true, false, true;
-    GroundLambertianPiecewise g(ArrayWithUnit<double, 1>(wn, units::inv_cm), v,
-                                boost::make_shared<StateMappingAtIndexes>(flag));
-    BOOST_CHECK_EQUAL(g.coefficient().rows(), 2);
-    BOOST_CHECK_CLOSE(g.value_at_point(DoubleWithUnit(1150, units::inv_cm)).value(), 0.3, 1e-10);
-    BOOST_CHECK_CLOSE(g.value_at_point(DoubleWithUnit(1200, units::inv_cm)).value(), 0.4, 1e-10);
-    StateVector sv;
-    sv.add_observer(g);
-    Array<double, 1> x(2);
-    x = 0.3, 0.8;
-    sv.update_state(x);
-    BOOST_CHECK_CLOSE(g.value_at_point(DoubleWithUnit(1150, units::inv_cm)).value(), 0.5, 1e-10);
-    // d value / d x at 1150 is 0 for the first retrieved value, 1/2 for
-    // the second (the point at 1100 isn't retrieved)
-    AutoDerivative<double> a = g.value_at_point(DoubleWithUnit(1150, units::inv_cm));
-    BOOST_CHECK_SMALL(a.gradient()(0), 1e-15);
-    BOOST_CHECK_CLOSE(a.gradient()(1), 0.5, 1e-10);
-    // Two points and three values
-    Array<double, 1> wn2(2);
-    wn2 = 1000, 1100;
-    BOOST_CHECK_THROW(GroundLambertianPiecewise(ArrayWithUnit<double, 1>(wn2, units::inv_cm), v),
-                      Exception);
+  Array<double, 1> wn(3), v(3);
+  wn = 1000, 1100, 1200;
+  v = 0.1, 0.2, 0.4;
+  Array<bool, 1> flag(3);
+  flag = true, false, true;
+  GroundLambertianPiecewise g(ArrayWithUnit<double, 1>(wn, units::inv_cm), v,
+                              boost::make_shared<StateMappingAtIndexes>(flag));
+  BOOST_CHECK_EQUAL(g.coefficient().rows(), 2);
+  BOOST_CHECK_CLOSE(
+      g.value_at_point(DoubleWithUnit(1150, units::inv_cm)).value(), 0.3,
+      1e-10);
+  BOOST_CHECK_CLOSE(
+      g.value_at_point(DoubleWithUnit(1200, units::inv_cm)).value(), 0.4,
+      1e-10);
+  StateVector sv;
+  sv.add_observer(g);
+  Array<double, 1> x(2);
+  x = 0.3, 0.8;
+  sv.update_state(x);
+  BOOST_CHECK_CLOSE(
+      g.value_at_point(DoubleWithUnit(1150, units::inv_cm)).value(), 0.5,
+      1e-10);
+  // d value / d x at 1150 is 0 for the first retrieved value, 1/2 for
+  // the second (the point at 1100 isn't retrieved)
+  AutoDerivative<double> a =
+      g.value_at_point(DoubleWithUnit(1150, units::inv_cm));
+  BOOST_CHECK_SMALL(a.gradient()(0), 1e-15);
+  BOOST_CHECK_CLOSE(a.gradient()(1), 0.5, 1e-10);
+  // Two points and three values
+  Array<double, 1> wn2(2);
+  wn2 = 1000, 1100;
+  BOOST_CHECK_THROW(GroundLambertianPiecewise(
+                        ArrayWithUnit<double, 1>(wn2, units::inv_cm), v),
+                    Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

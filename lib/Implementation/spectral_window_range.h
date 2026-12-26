@@ -7,7 +7,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This is an implementation of a SpectralWindow that covers a fixed
   window. The window can be made up of multiple microwindow ranges if
   desired. It can also include a bad pixel mask.
@@ -22,10 +22,11 @@ public:
   SpectralWindowRange(const ArrayWithUnit<double, 3>& Microwindow_ranges);
 
   SpectralWindowRange(const ArrayWithUnit<double, 3>& Microwindow_ranges,
-		      const blitz::Array<bool, 2>& Bad_sample_mask);
+                      const blitz::Array<bool, 2>& Bad_sample_mask);
 
-  SpectralWindowRange(const ArrayWithUnit<double, 3>& Microwindow_ranges,
-		      const std::vector<blitz::Array<bool, 1> >& Bad_sample_mask);
+  SpectralWindowRange(
+      const ArrayWithUnit<double, 3>& Microwindow_ranges,
+      const std::vector<blitz::Array<bool, 1>>& Bad_sample_mask);
 
   virtual ~SpectralWindowRange() {}
 
@@ -34,39 +35,36 @@ public:
   /// sample_index to wavelength/wavenumber.
   //-----------------------------------------------------------------------
 
-  const std::vector<boost::shared_ptr<SampleGrid> >& dispersion() const
+  const std::vector<boost::shared_ptr<SampleGrid>>& dispersion() const
   {
     return disp_;
   }
-  void dispersion(const std::vector<boost::shared_ptr<SampleGrid> >& D)
+  void dispersion(const std::vector<boost::shared_ptr<SampleGrid>>& D)
   {
     disp_ = D;
   }
 
-  int number_spectrometer() const override
-  {
-    return range_.value.rows();
-  }
+  int number_spectrometer() const override { return range_.value.rows(); }
 
   SpectralBound spectral_bound() const override;
 
-  std::vector<int> grid_indexes(const SpectralDomain& Grid, int sensor_index) const override;
+  std::vector<int> grid_indexes(const SpectralDomain& Grid,
+                                int sensor_index) const override;
 
   void print(std::ostream& Os) const override;
 
-  const ArrayWithUnit<double, 3>& range_array() const
-  {
-    return range_;
-  }
+  const ArrayWithUnit<double, 3>& range_array() const { return range_; }
 
   void range_array(const ArrayWithUnit<double, 3>& Ran);
 
   const blitz::Array<bool, 1>& bad_sample_mask(int sensor_index) const
   {
-    if (sensor_index < 0 || sensor_index >= static_cast<int>(bad_sample_mask_.size())) {
+    if(sensor_index < 0 ||
+       sensor_index >= static_cast<int>(bad_sample_mask_.size())) {
       Exception err;
-      err << "Bad sensor index " << sensor_index << ", out of range of bad sample mask size: "
-	  << bad_sample_mask_.size();
+      err << "Bad sensor index " << sensor_index
+          << ", out of range of bad sample mask size: "
+          << bad_sample_mask_.size();
       throw err;
     }
 
@@ -76,39 +74,43 @@ public:
   void bad_sample_mask(const blitz::Array<bool, 1>& M, int sensor_index)
   {
     // Populate with empty arrays for all channels
-    if (bad_sample_mask_.size() == 0) {
-      if (sensor_index < 0 || sensor_index >= static_cast<int>(range_.rows())) {
-	Exception err;
-	err << "Bad sensor index " << sensor_index << ", out of range of the number of spectrometers: "
-	    << range_.rows();
-	throw err;
+    if(bad_sample_mask_.size() == 0) {
+      if(sensor_index < 0 || sensor_index >= static_cast<int>(range_.rows())) {
+        Exception err;
+        err << "Bad sensor index " << sensor_index
+            << ", out of range of the number of spectrometers: "
+            << range_.rows();
+        throw err;
       }
       for(int chan_idx = 0; chan_idx < range_.rows(); chan_idx++) {
-	bad_sample_mask_.push_back( blitz::Array<bool, 1>() );
+        bad_sample_mask_.push_back(blitz::Array<bool, 1>());
       }
     }
 
-    if (sensor_index < 0 || sensor_index >= static_cast<int>(bad_sample_mask_.size())) {
+    if(sensor_index < 0 ||
+       sensor_index >= static_cast<int>(bad_sample_mask_.size())) {
       Exception err;
-      err << "Bad sensor index " << sensor_index << ", out of range of bad sample mask size: "
-	  << bad_sample_mask_.size();
+      err << "Bad sensor index " << sensor_index
+          << ", out of range of bad sample mask size: "
+          << bad_sample_mask_.size();
       throw err;
     }
-    bad_sample_mask_[static_cast<std::size_t>(sensor_index)].reference(M.copy());
+    bad_sample_mask_[static_cast<std::size_t>(sensor_index)].reference(
+        M.copy());
   }
 
 private:
   ArrayWithUnit<double, 3> range_;
-    
+
   // Mask of bad samples, True for a bad sample, False for a good one
   // One array per channel
-  std::vector<blitz::Array<bool, 1> > bad_sample_mask_;
+  std::vector<blitz::Array<bool, 1>> bad_sample_mask_;
 
-  std::vector<boost::shared_ptr<SampleGrid> > disp_;
+  std::vector<boost::shared_ptr<SampleGrid>> disp_;
   SpectralWindowRange() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
 }

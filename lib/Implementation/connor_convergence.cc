@@ -15,12 +15,13 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-template<class Archive>
-void ConnorConvergence::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
+        template<class Archive>
+        void ConnorConvergence::serialize(
+            Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ConvergenceCheck)
-     & FP_NVP(fm) & FP_NVP(threshold) & FP_NVP(max_iteration) & FP_NVP(max_divergence)
-     & FP_NVP(max_chisq);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ConvergenceCheck) & FP_NVP(fm) &
+      FP_NVP(threshold) & FP_NVP(max_iteration) & FP_NVP(max_divergence) &
+      FP_NVP(max_chisq);
 }
 
 FP_IMPLEMENT(ConnorConvergence);
@@ -30,7 +31,7 @@ FP_IMPLEMENT(ConnorConvergence);
 ///
 /// \param Fm The forward model used to divide the residuals
 ///        into separate bands
-/// \param Threshold The threshold used to test d_sigma_sq_scaled. 
+/// \param Threshold The threshold used to test d_sigma_sq_scaled.
 /// \param Max_iteration The maximum number of iterations before we
 ///        give up
 /// \param Max_divergence The maximum number of divergent steps before
@@ -39,12 +40,11 @@ FP_IMPLEMENT(ConnorConvergence);
 /// \todo Replace fortran microwindow class with a C++ one.
 //-----------------------------------------------------------------------
 
-ConnorConvergence::ConnorConvergence(
-    const boost::shared_ptr<ForwardModel>& Fm,
-    double Threshold, int Max_iteration, int Max_divergence, double Max_chisq)
-: fm(Fm),
-  threshold(Threshold), max_iteration(Max_iteration), 
-  max_divergence(Max_divergence), max_chisq(Max_chisq)
+ConnorConvergence::ConnorConvergence(const boost::shared_ptr<ForwardModel>& Fm,
+                                     double Threshold, int Max_iteration,
+                                     int Max_divergence, double Max_chisq)
+  : fm(Fm), threshold(Threshold), max_iteration(Max_iteration),
+    max_divergence(Max_divergence), max_chisq(Max_chisq)
 {
   range_min_check(threshold, 0.0);
   range_min_check(Max_iteration, 1);
@@ -56,13 +56,10 @@ ConnorConvergence::ConnorConvergence(
 // See ConvergenceCheck for description of this function.
 //-----------------------------------------------------------------------
 
-void ConnorConvergence::convergence_check(
-         const FitStatistic& fs_last,
-          FitStatistic& fs,
-         bool& has_converged,
-         bool& convergence_failed,
-         double& gamma,
-         bool& step_diverged)
+void ConnorConvergence::convergence_check(const FitStatistic& fs_last,
+                                          FitStatistic& fs, bool& has_converged,
+                                          bool& convergence_failed,
+                                          double& gamma, bool& step_diverged)
 {
   has_converged = false;
   convergence_failed = false;
@@ -73,15 +70,15 @@ void ConnorConvergence::convergence_check(
   double ratio = 0.0;
 
   //if(r2 >= 0.0)
-    // something is wrong
+  // something is wrong
 
   if(r1 >= 0.0)
     ratio = 0.0;
-  // 
-  else if(fabs(r2)<(-r1*(1e-20)))
+  //
+  else if(fabs(r2) < (-r1 * (1e-20)))
     ratio = 1.0;
   else
-    ratio = r1/r2;
+    ratio = r1 / r2;
 
   if(ratio < 0.25 && fs.number_iteration > 1) {
     if(gamma > 1e-8)
@@ -94,7 +91,7 @@ void ConnorConvergence::convergence_check(
   // The threshold 0.0001 for step acceptance
   // or rejection appears in More's paper. This
   // changes are related to Trac ticket #742.
-  // 
+  //
   if(ratio <= 0.0001 && fs.number_iteration > 1) {
     step_diverged = true;
     if(fs.number_divergent + 1 > max_divergence) {
@@ -114,33 +111,31 @@ void ConnorConvergence::convergence_check(
 
 // See base class for description of this function.
 
-void ConnorConvergence::evaluate_quality(FitStatistic& fit_stat,
-         const blitz::Array<double, 1>& Residual,
-         const blitz::Array<double, 1>& Residual_cov_diag)
+void ConnorConvergence::evaluate_quality(
+    FitStatistic& fit_stat, const blitz::Array<double, 1>& Residual,
+    const blitz::Array<double, 1>& Residual_cov_diag)
 {
-  if (not fit_stat.fit_succeeded)
+  if(not fit_stat.fit_succeeded)
     throw Exception("Can not evaulate quality when the fit has not succeeded");
-
 
   int quality_count = 0;
   int nband = 0;
   for(int i = 0; i < fm->num_channels(); ++i) {
     boost::optional<blitz::Range> pr = fm->stacked_pixel_range(i);
     if(pr) {
-      double chisq_m = fit_stat.chisq_measure_norm(Residual(*pr), 
-                                                   Residual_cov_diag(*pr));
+      double chisq_m =
+          fit_stat.chisq_measure_norm(Residual(*pr), Residual_cov_diag(*pr));
       ++nband;
       if(chisq_m < max_chisq)
         quality_count++;
     }
   }
-  
-  if (quality_count == nband)
+
+  if(quality_count == nband)
     fit_stat.outcome = FitStatistic::CONVERGE_ALL_BAND_OK;
   else
     fit_stat.outcome = FitStatistic::CONVERGE_NOT_ALL_BAND_OK;
 }
-
 
 //-----------------------------------------------------------------------
 /// Print description of object.

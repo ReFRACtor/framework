@@ -5,21 +5,21 @@
 #include "linear_interpolate.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class calculates the solar absorption spectrum.
 
   This particular implementation reads a table of values, and
   interpolates to give a value.
 *******************************************************************/
 
-class SolarAbsorptionTable : public SolarAbsorptionSpectrum {  
+class SolarAbsorptionTable : public SolarAbsorptionSpectrum {
 public:
   SolarAbsorptionTable(const HdfFile& Hdf_static_input,
-			 const std::string& Hdf_group);
+                       const std::string& Hdf_group);
   virtual ~SolarAbsorptionTable() {}
   void print(std::ostream& Os) const override;
-  Spectrum solar_absorption_spectrum(
-     const SpectralDomain& spec_domain) const override;
+  Spectrum
+  solar_absorption_spectrum(const SpectralDomain& spec_domain) const override;
 private:
   Unit domain_unit;
   LinearInterpolate<double, double> table;
@@ -29,11 +29,10 @@ private:
   SolarAbsorptionTable() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
   template<class Archive>
-  void save(Archive & ar, const unsigned int version) const;
-  template<class Archive>
-  void load(Archive & ar, const unsigned int version);
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 }
 

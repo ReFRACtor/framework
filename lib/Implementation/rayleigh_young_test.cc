@@ -20,10 +20,11 @@ BOOST_AUTO_TEST_CASE(cross_section)
   boost::shared_ptr<Temperature> t = config_temperature;
   DoubleWithUnit lat(77.1828918457, units::deg);
   DoubleWithUnit height(416, units::m);
-  std::vector<boost::shared_ptr<Altitude> > alt;
-  alt.push_back(boost::shared_ptr<Altitude>(new AltitudeHydrostatic(p, t, lat, height)));
+  std::vector<boost::shared_ptr<Altitude>> alt;
+  alt.push_back(
+      boost::shared_ptr<Altitude>(new AltitudeHydrostatic(p, t, lat, height)));
   RayleighYoung r(p, alt, constant);
- 
+
   DoubleWithUnit c = r.cross_section(DoubleWithUnit(532, units::nm));
   BOOST_CHECK_CLOSE(c.convert(Unit("m^2")).value, 5.14127e-31, 1e-4);
 }
@@ -35,11 +36,13 @@ BOOST_AUTO_TEST_CASE(basic)
   boost::shared_ptr<Temperature> t = config_temperature;
   DoubleWithUnit lat(77.1828918457, units::deg);
   DoubleWithUnit height(416, units::m);
-  std::vector<boost::shared_ptr<Altitude> > alt;
-  alt.push_back(boost::shared_ptr<Altitude>(new AltitudeHydrostatic(p, t, lat, height)));
+  std::vector<boost::shared_ptr<Altitude>> alt;
+  alt.push_back(
+      boost::shared_ptr<Altitude>(new AltitudeHydrostatic(p, t, lat, height)));
   RayleighYoung r(p, alt, constant);
- 
-  IfstreamCs expt_data(test_data_dir() + "expected/rayleigh_young/optical_depth");
+
+  IfstreamCs expt_data(test_data_dir() +
+                       "expected/rayleigh_young/optical_depth");
 
   Array<double, 1> od_expect(18);
   expt_data >> od_expect;
@@ -51,7 +54,8 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(jacobian)
 {
-  Rayleigh& r = *(dynamic_cast<const AtmosphereStandard&>(*config_atmosphere).rayleigh_ptr());
+  Rayleigh& r = *(dynamic_cast<const AtmosphereStandard&>(*config_atmosphere)
+                      .rayleigh_ptr());
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(sv.state().copy());
 
@@ -64,10 +68,10 @@ BOOST_AUTO_TEST_CASE(jacobian)
     svn(i) += epsilon(i);
     sv.update_state(svn);
     Array<double, 1> jacfd(rgrid0.shape());
-    jacfd = (r.optical_depth_each_layer(12929.94, 0).value() - rgrid0)
-      / epsilon(i);
-    if(false) {                        // Can turn this off to dump values,
-                                // if needed for debugging
+    jacfd =
+        (r.optical_depth_each_layer(12929.94, 0).value() - rgrid0) / epsilon(i);
+    if(false) { // Can turn this off to dump values,
+                // if needed for debugging
       double diff = max(abs(jac(Range::all(), i) - jacfd));
       if(diff > 0)
         std::cerr << i << ": " << jac(Range::all(), i) << "\n"

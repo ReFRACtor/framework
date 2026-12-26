@@ -6,12 +6,12 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void DispersionPolynomial::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void DispersionPolynomial::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArraySampleGrid)
-    & FP_NVP(coeff_unit) & FP_NVP_(band_name) & FP_NVP_(variable_values)
-    & FP_NVP(spectral_index);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArraySampleGrid) &
+      FP_NVP(coeff_unit) & FP_NVP_(band_name) & FP_NVP_(variable_values) &
+      FP_NVP(spectral_index);
 }
 
 FP_IMPLEMENT(DispersionPolynomial);
@@ -22,19 +22,19 @@ FP_IMPLEMENT(DispersionPolynomial);
 
 // Emulate old constructor that included flags by using a mapping class
 // Return object at most generic level for Lua
-boost::shared_ptr<SampleGrid> disp_poly_flagged_create(const blitz::Array<double, 1>& Coeff, 
-                                                       const blitz::Array<bool, 1> Flag,
-                                                       const std::string& Coeff_unit_name,
-                                                       const blitz::Array<double, 1>& Var_values,
-                                                       const std::string& Band_name)
+boost::shared_ptr<SampleGrid> disp_poly_flagged_create(
+    const blitz::Array<double, 1>& Coeff, const blitz::Array<bool, 1> Flag,
+    const std::string& Coeff_unit_name,
+    const blitz::Array<double, 1>& Var_values, const std::string& Band_name)
 {
-    boost::shared_ptr<StateMapping> mapping =
-        boost::make_shared<StateMappingAtIndexes>(Flag);
+  boost::shared_ptr<StateMapping> mapping =
+      boost::make_shared<StateMappingAtIndexes>(Flag);
 
-    boost::shared_ptr<DispersionPolynomial> disp_poly = 
-        boost::make_shared<DispersionPolynomial>(Coeff, Coeff_unit_name, Var_values, Band_name, mapping);
+  boost::shared_ptr<DispersionPolynomial> disp_poly =
+      boost::make_shared<DispersionPolynomial>(Coeff, Coeff_unit_name,
+                                               Var_values, Band_name, mapping);
 
-    return disp_poly;
+  return disp_poly;
 }
 
 // clang-format off
@@ -51,21 +51,19 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-/// Units passed separately. Deprecated, use the constructor that takes
-/// an ArrayWithUnit.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    /// Units passed separately. Deprecated, use the constructor that takes
+    /// an ArrayWithUnit.
+    //-----------------------------------------------------------------------
 
-DispersionPolynomial::DispersionPolynomial(const blitz::Array<double, 1>& Coeff, 
-                                           const Unit& Coeff_unit,
-                                           const blitz::Array<double, 1>& Var_values,
-                                           const std::string& Band_name,
-                                           boost::shared_ptr<StateMapping> Mapping)
-: coeff_unit(Coeff_unit),
-  band_name_(Band_name),
-  variable_values_(Var_values),
-  spectral_index(Var_values.rows())
+    DispersionPolynomial::DispersionPolynomial(
+        const blitz::Array<double, 1>& Coeff, const Unit& Coeff_unit,
+        const blitz::Array<double, 1>& Var_values, const std::string& Band_name,
+        boost::shared_ptr<StateMapping> Mapping)
+  : coeff_unit(Coeff_unit),
+band_name_(Band_name), variable_values_(Var_values),
+spectral_index(Var_values.rows())
 {
   SubStateVectorArray<SampleGrid>::init(Coeff, Mapping);
   initialize();
@@ -73,20 +71,17 @@ DispersionPolynomial::DispersionPolynomial(const blitz::Array<double, 1>& Coeff,
 
 //-----------------------------------------------------------------------
 /// Constructor.
-/// Pass units by string for use by Lua based unit testing. Consider this 
+/// Pass units by string for use by Lua based unit testing. Consider this
 /// constructor deprecated.
 //-----------------------------------------------------------------------
 
-DispersionPolynomial::DispersionPolynomial(const blitz::Array<double, 1>& Coeff, 
-                                           const std::string& Coeff_unit_name,
-                                           const blitz::Array<double, 1>& Var_values,
-                                           const std::string& Band_name,
-                                           boost::shared_ptr<StateMapping> Mapping)
+DispersionPolynomial::DispersionPolynomial(
+    const blitz::Array<double, 1>& Coeff, const std::string& Coeff_unit_name,
+    const blitz::Array<double, 1>& Var_values, const std::string& Band_name,
+    boost::shared_ptr<StateMapping> Mapping)
 
-: coeff_unit(Coeff_unit_name),
-  band_name_(Band_name),
-  variable_values_(Var_values),
-  spectral_index(Var_values.rows())
+  : coeff_unit(Coeff_unit_name), band_name_(Band_name),
+    variable_values_(Var_values), spectral_index(Var_values.rows())
 {
   SubStateVectorArray<SampleGrid>::init(Coeff, Mapping);
   initialize();
@@ -96,26 +91,25 @@ DispersionPolynomial::DispersionPolynomial(const blitz::Array<double, 1>& Coeff,
 /// Preferred constructor.
 //-----------------------------------------------------------------------
 
-DispersionPolynomial::DispersionPolynomial(const ArrayWithUnit<double, 1>& Coeff, 
-                                           const blitz::Array<double, 1>& Var_values,
-                                           const std::string& Band_name,
-                                           boost::shared_ptr<StateMapping> Mapping)
-: coeff_unit(Coeff.units),
-  band_name_(Band_name),
-  variable_values_(Var_values),
-  spectral_index(Var_values.rows())
+DispersionPolynomial::DispersionPolynomial(
+    const ArrayWithUnit<double, 1>& Coeff,
+    const blitz::Array<double, 1>& Var_values, const std::string& Band_name,
+    boost::shared_ptr<StateMapping> Mapping)
+  : coeff_unit(Coeff.units), band_name_(Band_name),
+    variable_values_(Var_values), spectral_index(Var_values.rows())
 {
   SubStateVectorArray<SampleGrid>::init(Coeff.value, Mapping);
   initialize();
 }
 
 // Initialize class internals
-void DispersionPolynomial::initialize() {
+void DispersionPolynomial::initialize()
+{
   // Initialize spectral_index to have the values 1....n
   firstIndex i1;
   spectral_index = i1 + 1;
 }
- 
+
 // See base class for description.
 std::string DispersionPolynomial::state_vector_name_i(int i) const
 {
@@ -130,18 +124,19 @@ std::string DispersionPolynomial::state_vector_name_i(int i) const
 }
 
 // See base class for description.
-SpectralDomain
-DispersionPolynomial::pixel_grid() const
+SpectralDomain DispersionPolynomial::pixel_grid() const
 {
   ArrayAd<double, 1> poly_vals = mapping->mapped_state(coeff);
   Poly1d spectral_poly = Poly1d(poly_vals, false);
-  ArrayAd<double, 1> index_array_ad(variable_values_, poly_vals.number_variable());
+  ArrayAd<double, 1> index_array_ad(variable_values_,
+                                    poly_vals.number_variable());
   index_array_ad.jacobian() = 0;
-  SpectralDomain sample_grid = SpectralDomain(spectral_poly(index_array_ad), spectral_index, coeff_unit);
+  SpectralDomain sample_grid =
+      SpectralDomain(spectral_poly(index_array_ad), spectral_index, coeff_unit);
   return sample_grid;
 }
 
-void DispersionPolynomial::print(std::ostream& Os) const 
+void DispersionPolynomial::print(std::ostream& Os) const
 {
   Os << "DispersionPolynomial for band " << band_name_ << "\n"
      << "  Coeff:    (";

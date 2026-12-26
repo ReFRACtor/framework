@@ -10,30 +10,29 @@ namespace FullPhysics {
 
 class ObservationLevel1b : public Observation {
 public:
-    ObservationLevel1b(const boost::shared_ptr<Level1b>& level_1b,
-            const boost::shared_ptr<Instrument> &instrument,
-            const boost::shared_ptr<ForwardModelSpectralGrid>& spectral_grids);
+  ObservationLevel1b(
+      const boost::shared_ptr<Level1b>& level_1b,
+      const boost::shared_ptr<Instrument>& instrument,
+      const boost::shared_ptr<ForwardModelSpectralGrid>& spectral_grids);
 
-    int num_channels() const override;
+  int num_channels() const override;
 
-    SpectralDomain spectral_domain(int sensor_index) const override;
+  SpectralDomain spectral_domain(int sensor_index) const override;
 
-    Spectrum radiance(int sensor_index, bool skip_jacobian = false) const override;
+  Spectrum radiance(int sensor_index,
+                    bool skip_jacobian = false) const override;
 
-    void print(std::ostream& Os) const override
-    {
-        Os << "ObservationLevel1b";
-    }
+  void print(std::ostream& Os) const override { Os << "ObservationLevel1b"; }
 
 private:
-    boost::shared_ptr<Level1b> l1b;
-    boost::shared_ptr<Instrument> inst;
-    boost::shared_ptr<ForwardModelSpectralGrid> grids;
+  boost::shared_ptr<Level1b> l1b;
+  boost::shared_ptr<Instrument> inst;
+  boost::shared_ptr<ForwardModelSpectralGrid> grids;
 
-    ObservationLevel1b() = default;
-    friend class boost::serialization::access;
-    template<class Archive>
-    void serialize(Archive & ar, const unsigned int version);
+  ObservationLevel1b() = default;
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

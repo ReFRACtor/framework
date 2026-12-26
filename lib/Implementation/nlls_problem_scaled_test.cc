@@ -54,9 +54,9 @@ BOOST_AUTO_TEST_CASE(size_check)
   boost::shared_ptr<BardNLLSProblem> p = boost::make_shared<BardNLLSProblem>();
   Array<double, 1> s(2);
   s = 1.0;
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (NLLSProblemScaled(s, p),
-     "Parameter size 3 Parameter space scaling diagonal matrix size 2");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      NLLSProblemScaled(s, p),
+      "Parameter size 3 Parameter space scaling diagonal matrix size 2");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

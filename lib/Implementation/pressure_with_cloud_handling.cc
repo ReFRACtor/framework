@@ -7,13 +7,13 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void PressureWithCloudHandling::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
+void PressureWithCloudHandling::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Pressure)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(GenericObjectWithCloudHandling)
-    & FP_NVP_(pressure_clear) 
-    & FP_NVP_(cloud_pressure_level);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Pressure) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(GenericObjectWithCloudHandling) &
+      FP_NVP_(pressure_clear) & FP_NVP_(cloud_pressure_level);
 }
 
 FP_IMPLEMENT(PressureWithCloudHandling);
@@ -22,12 +22,11 @@ FP_IMPLEMENT(PressureWithCloudHandling);
 /// Nominal Constructor.
 //-----------------------------------------------------------------------
 
-PressureWithCloudHandling::PressureWithCloudHandling
-(const boost::shared_ptr<Pressure> Press_clear,
- double Cloud_pressure_level, bool Do_cloud)
-: GenericObjectWithCloudHandling(Do_cloud),
-  pressure_clear_(Press_clear),
-  cloud_pressure_level_(Cloud_pressure_level)
+PressureWithCloudHandling::PressureWithCloudHandling(
+    const boost::shared_ptr<Pressure> Press_clear, double Cloud_pressure_level,
+    bool Do_cloud)
+  : GenericObjectWithCloudHandling(Do_cloud), pressure_clear_(Press_clear),
+    cloud_pressure_level_(Cloud_pressure_level)
 {
   check_cloud_pressure_level(Cloud_pressure_level);
   pressure_clear_->add_observer(*this);
@@ -63,7 +62,8 @@ void PressureWithCloudHandling::print(std::ostream& Os) const
 
 void PressureWithCloudHandling::calc_pressure_grid() const
 {
-  ArrayAdWithUnit<double, 1> full = pressure_clear_->pressure_grid(Pressure::NATIVE_ORDER);
+  ArrayAdWithUnit<double, 1> full =
+      pressure_clear_->pressure_grid(Pressure::NATIVE_ORDER);
   cache.pgrid.units = full.units;
 
   if(!do_cloud()) {
@@ -82,15 +82,14 @@ void PressureWithCloudHandling::calc_pressure_grid() const
 
     // if cloud_pressure_level_ is negative or very low
     //  blitz::Range(0,i-1) will be empty
-    if (i == 0) {
+    if(i == 0) {
       std::stringstream err_msg;
-      err_msg << "Cloud pressure level too low: "
-              << cloud_pressure_level_
+      err_msg << "Cloud pressure level too low: " << cloud_pressure_level_
               << " . Pressure grid would be empty.";
       throw Exception(err_msg.str());
     }
 
-    cache.pgrid.value.reference( full.value(blitz::Range(0,i-1)) );
+    cache.pgrid.value.reference(full.value(blitz::Range(0, i - 1)));
 
   } else {
     // decreasing pressure
@@ -103,15 +102,13 @@ void PressureWithCloudHandling::calc_pressure_grid() const
 
     // if cloud_pressure_level_ is negative or very low
     //  blitz::Range(i+1,blitz::toEnd) will be empty
-    if (i == full.rows() - 1) {
+    if(i == full.rows() - 1) {
       std::stringstream err_msg;
-      err_msg << "Cloud pressure level too low: "
-              << cloud_pressure_level_
+      err_msg << "Cloud pressure level too low: " << cloud_pressure_level_
               << " . Pressure grid would be empty.";
       throw Exception(err_msg.str());
     }
 
-    cache.pgrid.value.reference( full.value(blitz::Range(i+1,blitz::toEnd)) );
-
+    cache.pgrid.value.reference(full.value(blitz::Range(i + 1, blitz::toEnd)));
   }
 }

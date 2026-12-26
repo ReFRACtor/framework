@@ -6,13 +6,13 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void GroundWithCloudHandling::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void GroundWithCloudHandling::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Ground)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverGround)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(GenericObjectWithCloudHandling)
-    & FP_NVP_(ground_clear)  & FP_NVP_(ground_cloud);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Ground) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverGround) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(GenericObjectWithCloudHandling) &
+      FP_NVP_(ground_clear) & FP_NVP_(ground_cloud);
 }
 
 FP_IMPLEMENT(GroundWithCloudHandling);
@@ -20,20 +20,20 @@ FP_IMPLEMENT(GroundWithCloudHandling);
 //-----------------------------------------------------------------------
 /// Constructor
 //-----------------------------------------------------------------------
-  
-GroundWithCloudHandling::GroundWithCloudHandling
-(const boost::shared_ptr<Ground>& Ground_clear,
- const boost::shared_ptr<Ground>& Ground_cloud,
- bool Do_cloud)
-: GenericObjectWithCloudHandling(Do_cloud),
-  ground_clear_(Ground_clear), ground_cloud_(Ground_cloud)
+
+GroundWithCloudHandling::GroundWithCloudHandling(
+    const boost::shared_ptr<Ground>& Ground_clear,
+    const boost::shared_ptr<Ground>& Ground_cloud, bool Do_cloud)
+  : GenericObjectWithCloudHandling(Do_cloud), ground_clear_(Ground_clear),
+    ground_cloud_(Ground_cloud)
 {
   ground_clear_->add_observer(*this);
   ground_cloud_->add_observer(*this);
 }
 
-ArrayAd<double, 1> GroundWithCloudHandling::surface_parameter
-(const double wn, const int spec_index) const
+ArrayAd<double, 1>
+GroundWithCloudHandling::surface_parameter(const double wn,
+                                           const int spec_index) const
 {
   if(do_cloud())
     return ground_cloud_->surface_parameter(wn, spec_index);

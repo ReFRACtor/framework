@@ -6,24 +6,22 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void AbscoHdf::serialize(Archive & ar,
-			const unsigned int version)
+void AbscoHdf::serialize(Archive& ar, const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Absco)
-    & FP_NVP(cache_nline) & FP_NVP_(itype) & FP_NVP(hfile)
-    & FP_NVP(sb) & FP_NVP_(table_scale);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Absco) & FP_NVP(cache_nline) &
+      FP_NVP_(itype) & FP_NVP(hfile) & FP_NVP(sb) & FP_NVP_(table_scale);
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void AbscoHdf::save([[maybe_unused]] Archive & a,
-		    [[maybe_unused]] const unsigned int version) const
+void AbscoHdf::save([[maybe_unused]] Archive& a,
+                    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void AbscoHdf::load([[maybe_unused]] Archive & ar,
-		    [[maybe_unused]] const unsigned int version)
+void AbscoHdf::load([[maybe_unused]] Archive& ar,
+                    [[maybe_unused]] const unsigned int version)
 {
   load_file();
 }
@@ -33,22 +31,24 @@ FP_IMPLEMENT(AbscoHdf);
 #ifdef HAVE_LUA
 #include "register_lua.h"
 namespace FullPhysics {
-void register_lua_AbscoHdf(lua_State *ls) { \
-luabind::module(ls) [ 
-luabind::class_<AbscoHdf,Absco,boost::shared_ptr<GasAbsorption> >
-("AbscoHdf")
-.def(luabind::constructor<const std::string&>())
-.def(luabind::constructor<const std::string&,double>())
-.def(luabind::constructor<const std::string&,const SpectralBound&, 
-     const std::vector<double>&>())
-];}
+void register_lua_AbscoHdf(lua_State* ls)
+{
+  luabind::module(
+      ls)[luabind::class_<AbscoHdf, Absco, boost::shared_ptr<GasAbsorption>>(
+              "AbscoHdf")
+              .def(luabind::constructor<const std::string&>())
+              .def(luabind::constructor<const std::string&, double>())
+              .def(
+                  luabind::constructor<const std::string&, const SpectralBound&,
+                                       const std::vector<double>&>())];
+}
 }
 #endif
 
 //-----------------------------------------------------------------------
 /// Read the given Absco file. You can optionally set the number of
 /// lines of data to cache, and a scaling to apply to the underlying
-/// table. 
+/// table.
 //-----------------------------------------------------------------------
 
 AbscoHdf::AbscoHdf(const std::string& Fname, double Table_scale,
@@ -61,13 +61,13 @@ AbscoHdf::AbscoHdf(const std::string& Fname, double Table_scale,
 //-----------------------------------------------------------------------
 /// Read the given Absco file. You can optionally set the number of
 /// lines of data to cache, and a scaling to apply to the underlying
-/// table. 
+/// table.
 //-----------------------------------------------------------------------
 
-AbscoHdf::AbscoHdf(const std::string& Fname, 
+AbscoHdf::AbscoHdf(const std::string& Fname,
                    const SpectralBound& Spectral_bound,
-                   const std::vector<double>& Table_scale,
-                   int Cache_nline, InterpolationType Itype)
+                   const std::vector<double>& Table_scale, int Cache_nline,
+                   InterpolationType Itype)
   : itype_(Itype)
 {
   load_file(Fname, Spectral_bound, Table_scale, Cache_nline);
@@ -91,7 +91,7 @@ void AbscoHdf::load_file(const std::string& Fname)
 /// certain uses where changing the absco table can be useful.
 //-----------------------------------------------------------------------
 
-void AbscoHdf::load_file(const std::string& Fname, double Table_scale, 
+void AbscoHdf::load_file(const std::string& Fname, double Table_scale,
                          int Cache_nline)
 {
   SpectralBound empty;
@@ -106,7 +106,7 @@ void AbscoHdf::load_file(const std::string& Fname, double Table_scale,
 /// certain uses where changing the absco table can be useful.
 //-----------------------------------------------------------------------
 
-void AbscoHdf::load_file(const std::string& Fname, 
+void AbscoHdf::load_file(const std::string& Fname,
                          const SpectralBound& Spectral_bound,
                          const std::vector<double>& Table_scale,
                          int Cache_nline)
@@ -122,10 +122,10 @@ void AbscoHdf::load_file(const std::string& Fname,
 //-----------------------------------------------------------------------
 /// Internal reading of file, once we have set up our internal variables.
 //-----------------------------------------------------------------------
- 
+
 void AbscoHdf::load_file()
-{  
-  if(sb.number_spectrometer() > 0 && 
+{
+  if(sb.number_spectrometer() > 0 &&
      static_cast<int>(table_scale_.size()) != sb.number_spectrometer()) {
     Exception e;
     e << "Table_scale size needs to match the number of spectrometers\n"
@@ -133,7 +133,8 @@ void AbscoHdf::load_file()
       << "  Number spectrometer: " << sb.number_spectrometer();
     throw e;
   }
-  if(sb.number_spectrometer() ==0 && static_cast<int>(table_scale_.size()) != 1) {
+  if(sb.number_spectrometer() == 0 &&
+     static_cast<int>(table_scale_.size()) != 1) {
     Exception e;
     e << "Table_scale size needs to be exactly 1\n"
       << "  Table_scale size: " << table_scale_.size() << "\n";
@@ -145,13 +146,13 @@ void AbscoHdf::load_file()
   cache_float_ubound = 0;
 
   // Reset caches
-  read_cache_float.resize(0,0,0,0);
-  read_cache_double.resize(0,0,0,0);
+  read_cache_float.resize(0, 0, 0, 0);
+  read_cache_double.resize(0, 0, 0, 0);
 
   // Read optional metadata
-  if (hfile->has_object("Extent_Range")) {
-      extent_range.reference(hfile->read_field<double, 2>("Extent_Range"));
-      extent_index.reference(hfile->read_field<int, 2>("Extent_Index"));
+  if(hfile->has_object("Extent_Range")) {
+    extent_range.reference(hfile->read_field<double, 2>("Extent_Range"));
+    extent_index.reference(hfile->read_field<int, 2>("Extent_Index"));
   }
 
   // Read data fields
@@ -165,7 +166,7 @@ void AbscoHdf::load_file()
   std::string t = hfile->read_field<std::string>("Gas_Index");
   field_name = std::string("Gas_") + t.c_str() + "_Absorption";
   // Determine if data is float or double. We use this to optimize the
-  // read. 
+  // read.
   H5::DataSet d = hfile->h5_file().openDataSet(field_name);
   if(d.getDataType().getSize() == 4)
     is_float_ = true;
@@ -180,8 +181,8 @@ void AbscoHdf::load_file()
     // are reading a 3D file.
   }
   if(bindex == "")
-    ;                                // Nothing to do
-  else if(bindex == "01")        
+    ; // Nothing to do
+  else if(bindex == "01")
     // This is HITRAN index 01, which is H2O. This is documented in
     // HITRAN papers, such as "The HITRAN 2008 molecular spectroscopic
     // database", Journal of Quantitative Spectroscopy and Radiative
@@ -190,15 +191,14 @@ void AbscoHdf::load_file()
   else {
     Exception e;
     e << "Right now we only support H2O as a broadener (HITRAN index \"01\"). "
-      << "File " << hfile->file_name() << " has index of \""
-      << bindex << "\"";
+      << "File " << hfile->file_name() << " has index of \"" << bindex << "\"";
     throw e;
   }
 
   if(bname.size() > 0)
-    bvmr.push_back(hfile->read_field<double, 1>("Broadener_" + bindex + "_VMR").copy());
+    bvmr.push_back(
+        hfile->read_field<double, 1>("Broadener_" + bindex + "_VMR").copy());
 }
-
 
 //-----------------------------------------------------------------------
 /// Find the array locations where the wavenumber is contained If no
@@ -221,41 +221,42 @@ void AbscoHdf::wn_extent(double Wn_in, double& X, double& Y) const
 
 const std::pair<double*, double*> AbscoHdf::wn_extent(double Wn_in) const
 {
-    if (extent_range.rows() > 0) {
-        // Find first valid range and return
-        for (int range_idx = 0; range_idx < extent_range.rows(); range_idx++) {
-            if (extent_range(range_idx, 0) <= Wn_in && Wn_in <= extent_range(range_idx, 1)) {
-                int beg_idx = extent_index(range_idx, 0);
-                int end_idx = extent_index(range_idx, 1);
-                // Remove const to satisfy std::pair constructor
-                double* beg_loc = const_cast<double*>(&wngrid(beg_idx));
-                double* end_loc = const_cast<double*>(&wngrid(end_idx));
-                return std::pair<double*, double*>(beg_loc, end_loc);
-            }
-        }
-
-        // If nothing matches in loop above then the wave number was not
-        // found within one of the ranges
-        Exception err;
-        err << "The ABSCO file " << hfile->file_name() 
-            << " does not have an extent that contains the wavenumber: "
-            << std::setprecision(8) << Wn_in;
-        throw err;
-    } else {
-        double* wnback = const_cast<double *>(&wngrid(wngrid.rows() - 1));
-
-        if (Wn_in >= *wnfront && Wn_in <= *wnback) {
-            return std::pair<double*, double*>(wnfront, wnback);
-        } else {
-            Exception err;
-            err << "The ASBCO file " << hfile->file_name() << "\n"
-                << " does not have data for wavenumber: " << Wn_in;
-            throw err;
-        }
+  if(extent_range.rows() > 0) {
+    // Find first valid range and return
+    for(int range_idx = 0; range_idx < extent_range.rows(); range_idx++) {
+      if(extent_range(range_idx, 0) <= Wn_in &&
+         Wn_in <= extent_range(range_idx, 1)) {
+        int beg_idx = extent_index(range_idx, 0);
+        int end_idx = extent_index(range_idx, 1);
+        // Remove const to satisfy std::pair constructor
+        double* beg_loc = const_cast<double*>(&wngrid(beg_idx));
+        double* end_loc = const_cast<double*>(&wngrid(end_idx));
+        return std::pair<double*, double*>(beg_loc, end_loc);
+      }
     }
+
+    // If nothing matches in loop above then the wave number was not
+    // found within one of the ranges
+    Exception err;
+    err << "The ABSCO file " << hfile->file_name()
+        << " does not have an extent that contains the wavenumber: "
+        << std::setprecision(8) << Wn_in;
+    throw err;
+  } else {
+    double* wnback = const_cast<double*>(&wngrid(wngrid.rows() - 1));
+
+    if(Wn_in >= *wnfront && Wn_in <= *wnback) {
+      return std::pair<double*, double*>(wnfront, wnback);
+    } else {
+      Exception err;
+      err << "The ASBCO file " << hfile->file_name() << "\n"
+          << " does not have data for wavenumber: " << Wn_in;
+      throw err;
+    }
+  }
 }
 
-double AbscoHdf::table_scale(double wn) const 
+double AbscoHdf::table_scale(double wn) const
 {
   if(sb.number_spectrometer() > 0) {
     int index = sb.spectral_index(DoubleWithUnit(wn, "cm^-1"));
@@ -269,17 +270,17 @@ double AbscoHdf::table_scale(double wn) const
 // See base class for description
 bool AbscoHdf::have_data(double wn) const
 {
-    try {
-      // If wn_extent does not exception, then we know we have
-      // a wavenumber that falls with in a range, no need to check again
-      // now just check that the table scale for a wn is non zero
-      wn_extent(wn);
-      return table_scale(wn) > 0.0;
-    } catch (const Exception& e) {
-      // If there is an exception that means wn_extent did 
-      // not find a valid wavenumber
-      return false;
-    }
+  try {
+    // If wn_extent does not exception, then we know we have
+    // a wavenumber that falls with in a range, no need to check again
+    // now just check that the table scale for a wn is non zero
+    wn_extent(wn);
+    return table_scale(wn) > 0.0;
+  } catch(const Exception& e) {
+    // If there is an exception that means wn_extent did
+    // not find a valid wavenumber
+    return false;
+  }
 }
 
 // Calculate the wn index number of the data.
@@ -288,7 +289,7 @@ int AbscoHdf::wn_index(double Wn_in) const
   // This will throw an exception if it can not find the wavenumber's locations
   auto extent = wn_extent(Wn_in);
 
-  double *wnptr = std::lower_bound(extent.first, extent.second, Wn_in);
+  double* wnptr = std::lower_bound(extent.first, extent.second, Wn_in);
   double f;
   if(wnptr == extent.first)
     f = 1.0;
@@ -309,7 +310,7 @@ int AbscoHdf::wn_index(double Wn_in) const
       << *this << "\n";
     throw e;
   }
-  if(f < 0.5)                        // First point is closest.
+  if(f < 0.5) // First point is closest.
     --wnptr;
   return static_cast<int>(wnptr - wnfront);
 }
@@ -318,10 +319,9 @@ int AbscoHdf::wn_index(double Wn_in) const
 Array<double, 3> AbscoHdf::read_double(double Wn_in) const
 {
   int wi = wn_index(Wn_in);
-  if(wi < cache_double_lbound ||
-     wi >= cache_double_ubound)
+  if(wi < cache_double_lbound || wi >= cache_double_ubound)
     swap<double>(wi);
-  return read_cache<double>()(Range::all(), Range::all(), Range::all(), 
+  return read_cache<double>()(Range::all(), Range::all(), Range::all(),
                               wi - cache_double_lbound);
 }
 
@@ -329,10 +329,9 @@ Array<double, 3> AbscoHdf::read_double(double Wn_in) const
 Array<float, 3> AbscoHdf::read_float(double Wn_in) const
 {
   int wi = wn_index(Wn_in);
-  if(wi < cache_float_lbound ||
-     wi >= cache_float_ubound)
+  if(wi < cache_float_lbound || wi >= cache_float_ubound)
     swap<float>(wi);
-  return read_cache<float>()(Range::all(), Range::all(), Range::all(), 
+  return read_cache<float>()(Range::all(), Range::all(), Range::all(),
                              wi - cache_float_lbound);
 }
 
@@ -344,30 +343,31 @@ Array<float, 3> AbscoHdf::read_float(double Wn_in) const
 template<class T> void AbscoHdf::swap(int i) const
 {
   // First time through, set up space for cache.
- if(read_cache<T>().extent(fourthDim) == 0)
-      read_cache<T>().resize(tgrid.rows(), tgrid.cols(),
-			     (number_broadener() > 0 ? number_broadener_vmr(0) :
-			      1), cache_nline);
+  if(read_cache<T>().extent(fourthDim) == 0)
+    read_cache<T>().resize(
+        tgrid.rows(), tgrid.cols(),
+        (number_broadener() > 0 ? number_broadener_vmr(0) : 1), cache_nline);
   int nl = read_cache<T>().extent(fourthDim);
   // Either read 3d or 4d data. We tell which kind by whether or not
   // we have a number_broadener_vmr() > 0 or not.
   TinyVector<int, 4> start, size;
   start = 0, 0, 0, (i / nl) * nl;
-  size = tgrid.rows(), tgrid.cols(), (number_broadener() > 0 ? number_broadener_vmr(0) : 1),
-    std::min(nl, wngrid.rows() - start(3));
+  size = tgrid.rows(), tgrid.cols(),
+  (number_broadener() > 0 ? number_broadener_vmr(0) : 1),
+  std::min(nl, wngrid.rows() - start(3));
   bound_set<T>((i / nl) * nl, size(3));
   if(number_broadener() > 0) {
     // 4d case
-    read_cache<T>()(Range::all(), Range::all(), Range::all(), Range(0, size(3) - 1)) =
-      hfile->read_field<T, 4>(field_name, start, size);
+    read_cache<T>()(Range::all(), Range::all(), Range::all(),
+                    Range(0, size(3) - 1)) =
+        hfile->read_field<T, 4>(field_name, start, size);
   } else {
     // 3d case
     TinyVector<int, 3> start2, size2;
     start2 = 0, 0, (i / nl) * nl;
-    size2 = tgrid.rows(), tgrid.cols(),
-      std::min(nl, wngrid.rows() - start(3));
+    size2 = tgrid.rows(), tgrid.cols(), std::min(nl, wngrid.rows() - start(3));
     read_cache<T>()(Range::all(), Range::all(), 0, Range(0, size(3) - 1)) =
-      hfile->read_field<T, 3>(field_name, start2, size2);
+        hfile->read_field<T, 3>(field_name, start2, size2);
   }
 }
 
@@ -375,7 +375,7 @@ void AbscoHdf::print(std::ostream& Os) const
 {
   Os << "AbscoHdf" << "\n"
      << "  File name:    " << hfile->file_name() << "\n";
-  if(sb.number_spectrometer() ==0)
+  if(sb.number_spectrometer() == 0)
     Os << "  Scale factor: " << table_scale_[0] << "\n";
   else {
     Os << "  Scale factor: [";

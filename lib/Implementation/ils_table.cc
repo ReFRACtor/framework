@@ -4,41 +4,42 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-template <class Lint> template<class Archive>
-void IlsTable<Lint>::serialize(Archive & ar,
-			const unsigned int version)
+template<class Lint>
+template<class Archive>
+void IlsTable<Lint>::serialize(Archive& ar, const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(IlsFunction)
-    & FP_NVP_(band_name);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(IlsFunction) & FP_NVP_(band_name);
   if(version < 1) {
     // Written by 1.x, nothing used it
     std::string hdf_band_name_;
-    ar & FP_NVP_(hdf_band_name);
+    ar& FP_NVP_(hdf_band_name);
   }
-  ar & FP_NVP(from_hdf_file) & FP_NVP(hdf_file_name) & FP_NVP(hdf_group);
+  ar& FP_NVP(from_hdf_file) & FP_NVP(hdf_file_name) & FP_NVP(hdf_group);
   boost::serialization::split_member(ar, *this, version);
 }
 
-template <class Lint>  template<class Archive>
-void IlsTable<Lint>::save(Archive &ar,
-			  [[maybe_unused]] const unsigned int version) const
+template<class Lint>
+template<class Archive>
+void IlsTable<Lint>::save(Archive& ar,
+                          [[maybe_unused]] const unsigned int version) const
 {
   // This is pretty sizable to write and read. If we got the data from
   // an HdfFile then skip this and we'll reread on load. Otherwise,
   // save the data.
   if(!from_hdf_file)
-    ar & FP_NVP(interpolate_wavenumber)
-      & FP_NVP_(wavenumber) & FP_NVP_(delta_lambda) & FP_NVP_(response);
-    // Rather than saving this, we recreate it.    
-    // & FP_NVP(delta_lambda_to_response)
+    ar& FP_NVP(interpolate_wavenumber) & FP_NVP_(wavenumber) &
+        FP_NVP_(delta_lambda) & FP_NVP_(response);
+  // Rather than saving this, we recreate it.
+  // & FP_NVP(delta_lambda_to_response)
 }
-template <class Lint>   template<class Archive>
-void IlsTable<Lint>::load(Archive &ar,
-			  [[maybe_unused]] const unsigned int version)
+template<class Lint>
+template<class Archive>
+void IlsTable<Lint>::load(Archive& ar,
+                          [[maybe_unused]] const unsigned int version)
 {
   if(!from_hdf_file) {
-    ar & FP_NVP(interpolate_wavenumber)
-      & FP_NVP_(wavenumber) & FP_NVP_(delta_lambda) & FP_NVP_(response);
+    ar& FP_NVP(interpolate_wavenumber) & FP_NVP_(wavenumber) &
+        FP_NVP_(delta_lambda) & FP_NVP_(response);
     create_delta_lambda_to_response(wavenumber_, delta_lambda_, response_);
   } else {
     HdfFile f(hdf_file_name);
@@ -87,44 +88,43 @@ REGISTER_LUA_END()
 
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor, which reads the ILS information from a HDF file. We
-/// determine the HDF group to read as Hdf_group + "/ILS_" +
-/// (spec_index + 1), e.g., "Instrument/ILS/ILS_1". We then read the
-/// fields delta_lambda, wavenumber, response and function_type
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Constructor, which reads the ILS information from a HDF file. We
+    /// determine the HDF group to read as Hdf_group + "/ILS_" +
+    /// (spec_index + 1), e.g., "Instrument/ILS/ILS_1". We then read the
+    /// fields delta_lambda, wavenumber, response and function_type
+    //-----------------------------------------------------------------------
 
-template<class Lint>
-IlsTable<Lint>::IlsTable(const HdfFile& Hdf_static_input, int Spec_index,
-                         const std::string& Band_name,
-                         const std::string& Hdf_group)
-: band_name_(Band_name),
-  from_hdf_file(true),
-  hdf_file_name(Hdf_static_input.file_name())
+    template<class Lint>
+    IlsTable<Lint>::IlsTable(const HdfFile& Hdf_static_input, int Spec_index,
+                             const std::string& Band_name,
+                             const std::string& Hdf_group)
+  : band_name_(Band_name),
+from_hdf_file(true), hdf_file_name(Hdf_static_input.file_name())
 {
-  hdf_group = Hdf_group + "/ILS_" + 
-    boost::lexical_cast<std::string>(Spec_index + 1);
+  hdf_group =
+      Hdf_group + "/ILS_" + boost::lexical_cast<std::string>(Spec_index + 1);
   init_from_file(Hdf_static_input);
 }
 
 template<class Lint>
 void IlsTable<Lint>::init_from_file(const HdfFile& Hdf_static_input)
 {
-  Array<double, 1> wavenumber
-    (Hdf_static_input.read_field<double, 1>(hdf_group + "/wavenumber"));
-  Array<double, 2> delta_lambda
-    (Hdf_static_input.read_field<double, 2>(hdf_group + "/delta_lambda"));
-  Array<double, 2> response
-    (Hdf_static_input.read_field<double, 2>(hdf_group + "/response"));
-  std::string ftype = 
-    Hdf_static_input.read_field<std::string>(hdf_group + "/function_type");
+  Array<double, 1> wavenumber(
+      Hdf_static_input.read_field<double, 1>(hdf_group + "/wavenumber"));
+  Array<double, 2> delta_lambda(
+      Hdf_static_input.read_field<double, 2>(hdf_group + "/delta_lambda"));
+  Array<double, 2> response(
+      Hdf_static_input.read_field<double, 2>(hdf_group + "/response"));
+  std::string ftype =
+      Hdf_static_input.read_field<std::string>(hdf_group + "/function_type");
   if(ftype == "table")
     interpolate_wavenumber = false;
   else if(ftype == "interpol")
     interpolate_wavenumber = true;
   else {
     Exception e;
-    e << "Unrecognized function_type given in the file " 
+    e << "Unrecognized function_type given in the file "
       << Hdf_static_input.file_name() << " HDF group " << hdf_group
       << ". The value was '" << ftype << "'. This should be one of "
       << "'table' or 'interpol'";
@@ -134,10 +134,10 @@ void IlsTable<Lint>::init_from_file(const HdfFile& Hdf_static_input)
 }
 
 template<class Lint>
-void IlsTable<Lint>::create_delta_lambda_to_response
-(const blitz::Array<double, 1>& Wavenumber, 
- const blitz::Array<double, 2>& Delta_lambda, 
- const blitz::Array<double, 2>& Response)
+void IlsTable<Lint>::create_delta_lambda_to_response(
+    const blitz::Array<double, 1>& Wavenumber,
+    const blitz::Array<double, 2>& Delta_lambda,
+    const blitz::Array<double, 2>& Response)
 {
   wavenumber_.reference(Wavenumber.copy());
   delta_lambda_.reference(Delta_lambda.copy());
@@ -146,22 +146,20 @@ void IlsTable<Lint>::create_delta_lambda_to_response
   delta_lambda_to_response.clear();
   for(int i = 0; i < Wavenumber.rows(); ++i) {
     // Create AutoDerivative version of these arrays, for use by the
-    // interpolator. 
-    Array<ad, 1> 
-      delta_lambda(arrad(Delta_lambda(i, Range::all())).to_array()),
-      response(arrad(Response(i, Range::all())).to_array());
-    delta_lambda_to_response[Wavenumber(i)] = 
-      Lint(delta_lambda.begin(), delta_lambda.end(), response.begin(),
-           LinearInterpolate<ad, ad>::OUT_OF_RANGE_EXTRAPOLATE);
+    // interpolator.
+    Array<ad, 1> delta_lambda(arrad(Delta_lambda(i, Range::all())).to_array()),
+        response(arrad(Response(i, Range::all())).to_array());
+    delta_lambda_to_response[Wavenumber(i)] =
+        Lint(delta_lambda.begin(), delta_lambda.end(), response.begin(),
+             LinearInterpolate<ad, ad>::OUT_OF_RANGE_EXTRAPOLATE);
   }
 }
 
 // See base class for description
 template<class Lint>
-void IlsTable<Lint>::ils
-(const AutoDerivative<double>& wn_center,
- const blitz::Array<double, 1>& wn,
- ArrayAd<double, 1>& res) const
+void IlsTable<Lint>::ils(const AutoDerivative<double>& wn_center,
+                         const blitz::Array<double, 1>& wn,
+                         ArrayAd<double, 1>& res) const
 {
   // Note that this function is a bottleneck, so we have written this
   // for speed at the expense of some clarity.
@@ -200,25 +198,25 @@ void IlsTable<Lint>::ils
         double v = res(i).value();
         res(i).value_ref() = (1 - f.value()) * v + f.value() * t.value();
         res(i).gradient_ref() *= (1 - f.value());
-        res(i).gradient_ref() += f.gradient() * (t.value() -  v) +
-          f.value() * t.gradient();
+        res(i).gradient_ref() +=
+            f.gradient() * (t.value() - v) + f.value() * t.gradient();
       }
     }
   }
 }
 
-template<class Lint>
-void IlsTable<Lint>::print(std::ostream& Os) const 
+template<class Lint> void IlsTable<Lint>::print(std::ostream& Os) const
 {
   Os << "IlsTable for band " << band_name() << "\n"
-     << "  Interpolate wavenumber: " << (interpolate_wavenumber ? "true" : "false");
+     << "  Interpolate wavenumber: "
+     << (interpolate_wavenumber ? "true" : "false");
   if(from_hdf_file)
     Os << "\n"
        << "  Hdf file name:          " << hdf_file_name << "\n"
        << "  Hdf group:              " << hdf_group;
 }
 
-
-template class FullPhysics::IlsTable<FullPhysics::LinearInterpolate<FullPhysics::AutoDerivative<double>, FullPhysics::AutoDerivative<double> > >;
-template class FullPhysics::IlsTable<FullPhysics::LinearLogInterpolate<FullPhysics::AutoDerivative<double>, FullPhysics::AutoDerivative<double> > >;
-
+template class FullPhysics::IlsTable<FullPhysics::LinearInterpolate<
+    FullPhysics::AutoDerivative<double>, FullPhysics::AutoDerivative<double>>>;
+template class FullPhysics::IlsTable<FullPhysics::LinearLogInterpolate<
+    FullPhysics::AutoDerivative<double>, FullPhysics::AutoDerivative<double>>>;

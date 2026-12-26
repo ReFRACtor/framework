@@ -3,23 +3,24 @@
 #include "ils_function.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This is an ILS function that is a Gaussian.
 *******************************************************************/
 class IlsGaussian : virtual public IlsFunction {
 public:
-//-----------------------------------------------------------------------
-/// Constructor.
-//-----------------------------------------------------------------------
-  IlsGaussian(double a, const std::string& Band_name) 
-    : band_name_(Band_name)
-  { gamma = a / sqrt(2); }
+  //-----------------------------------------------------------------------
+  /// Constructor.
+  //-----------------------------------------------------------------------
+  IlsGaussian(double a, const std::string& Band_name) : band_name_(Band_name)
+  {
+    gamma = a / sqrt(2);
+  }
   virtual ~IlsGaussian() {}
 
-  void ils
-  (const AutoDerivative<double>& wn_center,
-   const blitz::Array<double, 1>& wn, ArrayAd<double, 1>& res) const override;
-  void print(std::ostream& os) const override {os << "IlsGaussian";}
+  void ils(const AutoDerivative<double>& wn_center,
+           const blitz::Array<double, 1>& wn,
+           ArrayAd<double, 1>& res) const override;
+  void print(std::ostream& os) const override { os << "IlsGaussian"; }
   std::string band_name() const override { return band_name_; }
 private:
   double gamma;
@@ -27,7 +28,7 @@ private:
   IlsGaussian() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

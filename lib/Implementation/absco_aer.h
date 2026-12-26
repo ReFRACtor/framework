@@ -6,9 +6,8 @@
 #include <blitz/array.h>
 #include <vector>
 
-
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class is used to read the absco tables. This reads the HDF
   version of the files.
 
@@ -41,26 +40,25 @@ namespace FullPhysics {
   values that we have absco data for. But we mention this to avoid
   confusion.
 *******************************************************************/
-class AbscoAer: public Absco {
+class AbscoAer : public Absco {
 public:
-  enum InterpolationType : int {THROW_ERROR_IF_NOT_ON_WN_GRID=0,
-			  NEAREST_NEIGHBOR_WN=1,
-			  INTERPOLATE_WN=2};
-  AbscoAer(const std::string& Fname, double Table_scale = 1.0, 
-	   int Cache_nline = 5000,
-	   InterpolationType Itype = THROW_ERROR_IF_NOT_ON_WN_GRID);
-  AbscoAer(const std::string& Fname, 
-	   const SpectralBound& Spectral_bound,
-	   const std::vector<double>& Table_scale,
-	   int Cache_nline = 5000,
-	   InterpolationType Itype = THROW_ERROR_IF_NOT_ON_WN_GRID);
+  enum InterpolationType : int {
+    THROW_ERROR_IF_NOT_ON_WN_GRID = 0,
+    NEAREST_NEIGHBOR_WN = 1,
+    INTERPOLATE_WN = 2
+  };
+  AbscoAer(const std::string& Fname, double Table_scale = 1.0,
+           int Cache_nline = 5000,
+           InterpolationType Itype = THROW_ERROR_IF_NOT_ON_WN_GRID);
+  AbscoAer(const std::string& Fname, const SpectralBound& Spectral_bound,
+           const std::vector<double>& Table_scale, int Cache_nline = 5000,
+           InterpolationType Itype = THROW_ERROR_IF_NOT_ON_WN_GRID);
   void load_file(const std::string& Fname);
   void load_file(const std::string& Fname, double Table_scale,
-		 int Cache_nline = 5000);
-  void load_file(const std::string& Fname, 
-		 const SpectralBound& Spectral_bound,
-		 const std::vector<double>& Table_scale,
-		 int Cache_nline = 5000);
+                 int Cache_nline = 5000);
+  void load_file(const std::string& Fname, const SpectralBound& Spectral_bound,
+                 const std::vector<double>& Table_scale,
+                 int Cache_nline = 5000);
   virtual ~AbscoAer() {}
   int number_broadener() const override
   {
@@ -77,44 +75,44 @@ public:
     return bvmr[static_cast<std::size_t>(Broadener_index)];
   }
 
-//-----------------------------------------------------------------------
-/// Return interpolation type for how we handle wave numbers not on
-/// the wave number grid.
-//-----------------------------------------------------------------------
-  
-  InterpolationType interpolation_type() const {return itype_;}
+  //-----------------------------------------------------------------------
+  /// Return interpolation type for how we handle wave numbers not on
+  /// the wave number grid.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Set interpolation type for how we handle wave numbers not on
-/// the wave number grid.
-//-----------------------------------------------------------------------
+  InterpolationType interpolation_type() const { return itype_; }
 
-  void interpolation_type(InterpolationType Itype) {itype_ = Itype;}
-  
+  //-----------------------------------------------------------------------
+  /// Set interpolation type for how we handle wave numbers not on
+  /// the wave number grid.
+  //-----------------------------------------------------------------------
+
+  void interpolation_type(InterpolationType Itype) { itype_ = Itype; }
+
   virtual const std::pair<double*, double*> wn_extent(double Wn_in) const;
   virtual void wn_extent(double Wn_in, double& X, double& Y) const;
   double table_scale(double wn) const override;
-  blitz::Array<double, 1> pressure_grid() const override {return pgrid;}
+  blitz::Array<double, 1> pressure_grid() const override { return pgrid; }
 
-//-----------------------------------------------------------------------
-/// Return the temperature grid for this Absco file. This is
-/// number_layer() x number_temperature() in size. 
-///
-/// This is in Kelvin.
-///
-/// Note that the temperature is on layers for the absco file rather
-/// than levels like the AbscoHdf. Nothing special needs to be done
-/// about that, the temperature_grid() is just the temperature values
-/// that we have absco data for. But we mention this to avoid confusion.
-//-----------------------------------------------------------------------
-  
-  blitz::Array<double, 2> temperature_grid() const override {return tgrid;}
+  //-----------------------------------------------------------------------
+  /// Return the temperature grid for this Absco file. This is
+  /// number_layer() x number_temperature() in size.
+  ///
+  /// This is in Kelvin.
+  ///
+  /// Note that the temperature is on layers for the absco file rather
+  /// than levels like the AbscoHdf. Nothing special needs to be done
+  /// about that, the temperature_grid() is just the temperature values
+  /// that we have absco data for. But we mention this to avoid confusion.
+  //-----------------------------------------------------------------------
+
+  blitz::Array<double, 2> temperature_grid() const override { return tgrid; }
   blitz::Array<double, 1> wavenumber_grid() const { return wngrid; }
   bool have_data(double wn) const override;
   int wn_index(double Wn_in) const;
   int wn_index(double Wn_in, double& F) const;
-  bool is_float() const override { return is_float_;}
-  virtual std::string file_name() const { return hfile->file_name(); } 
+  bool is_float() const override { return is_float_; }
+  virtual std::string file_name() const { return hfile->file_name(); }
   void print(std::ostream& Os) const override;
 
   blitz::Array<double, 3> read_double(double wn) const override;
@@ -126,7 +124,7 @@ private:
   bool is_float_;
   int cache_nline;
   InterpolationType itype_;
-  std::vector<blitz::Array<double, 1> > bvmr;
+  std::vector<blitz::Array<double, 1>> bvmr;
   boost::shared_ptr<HdfFile> hfile;
   mutable int cache_double_lbound;
   mutable int cache_double_ubound;
@@ -150,22 +148,25 @@ private:
   blitz::Array<int, 2> extent_index;
   // This just points to front of wn. We store this here so
   // don't need to keep calculating this.
-  double *wnfront;
+  double* wnfront;
   AbscoAer() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
   template<class Archive>
-  void save(Archive & ar, const unsigned int version) const;
-  template<class Archive>
-  void load(Archive & ar, const unsigned int version);
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 
 template<> inline blitz::Array<double, 5>& AbscoAer::read_cache<double>() const
-{ return read_cache_double; }
+{
+  return read_cache_double;
+}
 
 template<> inline blitz::Array<float, 5>& AbscoAer::read_cache<float>() const
-{ return read_cache_float; }
+{
+  return read_cache_float;
+}
 
 template<> inline void AbscoAer::bound_set<double>(int lbound, int sz) const
 {

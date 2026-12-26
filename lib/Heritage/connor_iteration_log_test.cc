@@ -6,7 +6,8 @@ using namespace FullPhysics;
 using namespace blitz;
 
 // Defined in connor_iteration_log.cc (for the Lua interface)
-void iter_log_add_as_observer(ConnorIterationLog& iter_log, ConnorSolver& solver);
+void iter_log_add_as_observer(ConnorIterationLog& iter_log,
+                              ConnorSolver& solver);
 
 BOOST_FIXTURE_TEST_SUITE(connor_iteration_log, SolverFinishedFixture)
 

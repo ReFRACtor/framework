@@ -84,41 +84,77 @@ const double wn = 13000.0;
 //-----------------------------------------------------------------------
 
 ArrayAd<double, 1> ad_pressure(const Pressure& P)
-{ return P.pressure_grid().value; }
+{
+  return P.pressure_grid().value;
+}
 ArrayAd<double, 1> ad_temperature(const Temperature& T, const Pressure& P)
-{ return T.temperature_grid(P).value; }
+{
+  return T.temperature_grid(P).value;
+}
 ArrayAd<double, 1> ad_vmr(const AbsorberVmr& V, const Pressure& P)
-{ return V.vmr_grid(P); }
+{
+  return V.vmr_grid(P);
+}
 ArrayAd<double, 1> ad_altitude(const Altitude& A, const Pressure& P)
-{ return A.altitude_grid(P).value; }
+{
+  return A.altitude_grid(P).value;
+}
 ArrayAd<double, 1> ad_absorber(const Absorber& A)
-{ return flatten(A.optical_depth_each_layer(wn, 0)); }
+{
+  return flatten(A.optical_depth_each_layer(wn, 0));
+}
 ArrayAd<double, 1> ad_aerosol_extinction(const Aerosol& A)
-{ return flatten(A.extinction_optical_depth_each_layer(wn)); }
+{
+  return flatten(A.extinction_optical_depth_each_layer(wn));
+}
 ArrayAd<double, 1> ad_aerosol_scattering(const Aerosol& A)
-{ return flatten(A.scattering_optical_depth_each_layer(wn)); }
+{
+  return flatten(A.scattering_optical_depth_each_layer(wn));
+}
 ArrayAd<double, 1> ad_aerosol_property(const AerosolProperty& A)
-{ return A.extinction_coefficient_each_layer(wn); }
+{
+  return A.extinction_coefficient_each_layer(wn);
+}
 ArrayAd<double, 1> ad_aerosol_ext(const AerosolExtinctionImpBase& A)
-{ return A.aerosol_extinction(); }
+{
+  return A.aerosol_extinction();
+}
 ArrayAd<double, 1> ad_rayleigh(const Rayleigh& R)
-{ return R.optical_depth_each_layer(wn, 0); }
+{
+  return R.optical_depth_each_layer(wn, 0);
+}
 ArrayAd<double, 1> ad_ground(const Ground& G)
-{ return G.surface_parameter(wn, 0); }
+{
+  return G.surface_parameter(wn, 0);
+}
 ArrayAd<double, 1> ad_atm_od(const RtAtmosphere& A)
-{ return A.optical_depth_wrt_state_vector(wn, 0); }
+{
+  return A.optical_depth_wrt_state_vector(wn, 0);
+}
 ArrayAd<double, 1> ad_atm_ssa(const RtAtmosphere& A)
-{ return A.single_scattering_albedo_wrt_state_vector(wn, 0); }
+{
+  return A.single_scattering_albedo_wrt_state_vector(wn, 0);
+}
 ArrayAd<double, 1> ad_rt(const RadiativeTransferSingleWn& R)
-{ return R.stokes_and_jacobian_single_wn(wn, 0); }
+{
+  return R.stokes_and_jacobian_single_wn(wn, 0);
+}
 Array<double, 1> rt_value(const RadiativeTransferSingleWn& R)
-{ return R.stokes_single_wn(wn, 0); }
+{
+  return R.stokes_single_wn(wn, 0);
+}
 ArrayAd<double, 1> ad_sample_grid(const SampleGrid& S)
-{ return S.sample_grid().data_ad(); }
+{
+  return S.sample_grid().data_ad();
+}
 ArrayAd<double, 1> ad_instrument(const Instrument& I)
-{ return I.pixel_spectral_domain(0).data_ad(); }
+{
+  return I.pixel_spectral_domain(0).data_ad();
+}
 ArrayAd<double, 1> ad_stokes(const StokesCoefficient& S)
-{ return flatten(S.stokes_coefficient()); }
+{
+  return flatten(S.stokes_coefficient());
+}
 ArrayAd<double, 1> ad_scalar(const AutoDerivative<double>& V)
 {
   ArrayAd<double, 1> r(1, V.number_variable());
@@ -171,9 +207,12 @@ void run_table(StateVector& Sv, const Array<double, 1>& X,
 {
   auto start = std::chrono::steady_clock::now();
   check_state_vector_jacobian(Sv, X, Step, T);
-  BOOST_TEST_MESSAGE("derivative table of " << T.size() << " entries "
-     << std::chrono::duration<double>(std::chrono::steady_clock::now()
-                                      - start).count() << " s");
+  BOOST_TEST_MESSAGE(
+      "derivative table of "
+      << T.size() << " entries "
+      << std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
+             .count()
+      << " s");
 }
 
 // The fixture's stokes coefficients (those its RTs use), for the RTs
@@ -181,8 +220,9 @@ void run_table(StateVector& Sv, const Array<double, 1>& X,
 Array<double, 2> rt_stokes_coefficient(const ConfigurationFixture& F)
 {
   auto r = boost::dynamic_pointer_cast<LsiRt>(F.config_rt);
-  auto low = boost::dynamic_pointer_cast<RadiativeTransferFixedStokesCoefficient>
-    (r->low_stream_radiative_transfer());
+  auto low =
+      boost::dynamic_pointer_cast<RadiativeTransferFixedStokesCoefficient>(
+          r->low_stream_radiative_transfer());
   return low->stokes_coefficient()->stokes_coefficient().value().copy();
 }
 
@@ -221,7 +261,7 @@ Array<double, 1> attach(StateVector& Sv, const boost::shared_ptr<T>& Obj)
   return Array<double, 1>(Obj->coefficient().value().copy());
 }
 
-Array<double, 1> concat(const std::vector<Array<double, 1> >& V)
+Array<double, 1> concat(const std::vector<Array<double, 1>>& V)
 {
   int n = 0;
   for(const auto& a : V)
@@ -243,7 +283,10 @@ ArrayWithUnit<double, 1> ref_points()
   return r;
 }
 
-std::vector<std::string> band_names() { return {"ABO2", "WCO2", "SCO2"}; }
+std::vector<std::string> band_names()
+{
+  return {"ABO2", "WCO2", "SCO2"};
+}
 
 boost::shared_ptr<PressureSigma> hand_pressure()
 {
@@ -271,36 +314,44 @@ BOOST_AUTO_TEST_CASE(atmosphere)
   auto aer = boost::dynamic_pointer_cast<AerosolOptical>(atm->aerosol_ptr());
   BOOST_REQUIRE(aer);
   std::vector<DerivativeEntry> tab = {
-    {"PressureSigma", [&] { return ad_pressure(*p); }, 1e-6, 1e-6},
-    {"TemperatureMet", [&] { return ad_temperature(*t, *p); }, 1e-5, 1e-7},
-    {"AbsorberVmrLevel CO2", [&] { return ad_vmr(*abs->absorber_vmr("CO2"), *p); },
-     1e-5, 1e-12},
-    {"AbsorberVmrMet H2O", [&] { return ad_vmr(*abs->absorber_vmr("H2O"), *p); },
-     1e-5, 1e-12},
-    {"AltitudeHydrostatic", [&] { return ad_altitude(*atm->altitude_ptr()[0], *p); },
-     1e-5, 1e-6},
-    // The surface pressure column of the optical depths agrees to about
-    // 5e-4 (the others to 1e-6), hence 1e-3 here and below. Bug 157,
-    // accepted by the maintainer 2026-12-13: AbsorberAbsco::tau_gas_der
-    // differentiates the exact layer integral, the finite difference the
-    // quadrature on sublayer points that move with the surface pressure
-    // (script/bug_hunt/surface_pressure_fd_probe.py shows the gap shrink
-    // with more sublayers).
-    {"AbsorberAbsco", [&] { return ad_absorber(*abs); }, 1e-3, 1e-10},
-    {"AerosolOptical extinction", [&] { return ad_aerosol_extinction(*aer); },
-     1e-4, 1e-10},
-    {"AerosolOptical scattering", [&] { return ad_aerosol_scattering(*aer); },
-     1e-4, 1e-10},
-    {"AerosolShapeGaussian", [&] { return ad_aerosol_ext(
-        *boost::dynamic_pointer_cast<AerosolExtinctionImpBase>
-        (aer->aerosol_extinction(0))); }, 1e-4, 1e-10},
-    {"AerosolPropertyHdf", [&] { return ad_aerosol_property(*aer->aerosol_property(0)); },
-     1e-4, 1e-10},
-    {"RayleighYoung", [&] { return ad_rayleigh(*atm->rayleigh_ptr()); }, 1e-4, 1e-10},
-    {"GroundLambertian", [&] { return ad_ground(*atm->ground()); }, 1e-6, 1e-10},
-    {"AtmosphereStandard optical depth", [&] { return ad_atm_od(*atm); }, 1e-3, 1e-10},
-    {"AtmosphereStandard single scattering albedo",
-     [&] { return ad_atm_ssa(*atm); }, 2e-3, 1e-10},
+      {"PressureSigma", [&] { return ad_pressure(*p); }, 1e-6, 1e-6},
+      {"TemperatureMet", [&] { return ad_temperature(*t, *p); }, 1e-5, 1e-7},
+      {"AbsorberVmrLevel CO2",
+       [&] { return ad_vmr(*abs->absorber_vmr("CO2"), *p); }, 1e-5, 1e-12},
+      {"AbsorberVmrMet H2O",
+       [&] { return ad_vmr(*abs->absorber_vmr("H2O"), *p); }, 1e-5, 1e-12},
+      {"AltitudeHydrostatic",
+       [&] { return ad_altitude(*atm->altitude_ptr()[0], *p); }, 1e-5, 1e-6},
+      // The surface pressure column of the optical depths agrees to about
+      // 5e-4 (the others to 1e-6), hence 1e-3 here and below. Bug 157,
+      // accepted by the maintainer 2026-12-13: AbsorberAbsco::tau_gas_der
+      // differentiates the exact layer integral, the finite difference the
+      // quadrature on sublayer points that move with the surface pressure
+      // (script/bug_hunt/surface_pressure_fd_probe.py shows the gap shrink
+      // with more sublayers).
+      {"AbsorberAbsco", [&] { return ad_absorber(*abs); }, 1e-3, 1e-10},
+      {"AerosolOptical extinction", [&] { return ad_aerosol_extinction(*aer); },
+       1e-4, 1e-10},
+      {"AerosolOptical scattering", [&] { return ad_aerosol_scattering(*aer); },
+       1e-4, 1e-10},
+      {"AerosolShapeGaussian",
+       [&] {
+         return ad_aerosol_ext(
+             *boost::dynamic_pointer_cast<AerosolExtinctionImpBase>(
+                 aer->aerosol_extinction(0)));
+       },
+       1e-4, 1e-10},
+      {"AerosolPropertyHdf",
+       [&] { return ad_aerosol_property(*aer->aerosol_property(0)); }, 1e-4,
+       1e-10},
+      {"RayleighYoung", [&] { return ad_rayleigh(*atm->rayleigh_ptr()); }, 1e-4,
+       1e-10},
+      {"GroundLambertian", [&] { return ad_ground(*atm->ground()); }, 1e-6,
+       1e-10},
+      {"AtmosphereStandard optical depth", [&] { return ad_atm_od(*atm); },
+       1e-3, 1e-10},
+      {"AtmosphereStandard single scattering albedo",
+       [&] { return ad_atm_ssa(*atm); }, 2e-3, 1e-10},
   };
   run_table(*config_state_vector, config_state_vector->state().copy(),
             sample_columns(epsilon), tab);
@@ -318,12 +369,13 @@ BOOST_AUTO_TEST_CASE(rt)
   auto atm = boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
   auto lsi = boost::dynamic_pointer_cast<LsiRt>(config_rt);
   BOOST_REQUIRE(atm && lsi);
-  auto low = boost::dynamic_pointer_cast<RadiativeTransferSingleWn>
-    (lsi->low_stream_radiative_transfer());
-  auto hres = boost::dynamic_pointer_cast<HresWrapper>
-    (lsi->high_stream_radiative_transfer());
+  auto low = boost::dynamic_pointer_cast<RadiativeTransferSingleWn>(
+      lsi->low_stream_radiative_transfer());
+  auto hres = boost::dynamic_pointer_cast<HresWrapper>(
+      lsi->high_stream_radiative_transfer());
   BOOST_REQUIRE(low && hres);
-  auto high = boost::dynamic_pointer_cast<RadiativeTransferSingleWn>(hres->rt());
+  auto high =
+      boost::dynamic_pointer_cast<RadiativeTransferSingleWn>(hres->rt());
   BOOST_REQUIRE(high);
   // The RTs the two LRadRt wrap.
   auto low_lrad = boost::dynamic_pointer_cast<LRadRt>(low);
@@ -331,10 +383,12 @@ BOOST_AUTO_TEST_CASE(rt)
   BOOST_REQUIRE(low_lrad && high_lrad);
   auto low_under = low_lrad->radiative_transfer();
   auto high_under = high_lrad->radiative_transfer();
-  auto stokes = boost::make_shared<StokesCoefficientConstant>
-    (rt_stokes_coefficient(*this));
+  auto stokes = boost::make_shared<StokesCoefficientConstant>(
+      rt_stokes_coefficient(*this));
   Array<double, 1> sza(3), zen(3), azm(3);
-  sza = 30; zen = 10; azm = 20;
+  sza = 30;
+  zen = 10;
+  azm = 20;
   auto fo = boost::make_shared<FirstOrderRt>(atm, stokes, sza, zen, azm, 8, 16);
   // The tolerances: 1e-3 of each column's largest derivative (the
   // surface pressure column agrees to about 5e-4, as the absorber's own
@@ -342,12 +396,12 @@ BOOST_AUTO_TEST_CASE(rt)
   // rounding error of a difference of radiances of about 0.1 over the
   // aerosol step of 1e-8.
   std::vector<DerivativeEntry> tab = {
-    {"TwostreamRt", [&] { return ad_rt(*low_under); }, 1e-3, 2e-9,
-     [&] { return rt_value(*low_under); }},
-    {"LidortRt", [&] { return ad_rt(*high_under); }, 1e-3, 2e-9,
-     [&] { return rt_value(*high_under); }},
-    {"FirstOrderRt", [&] { return ad_rt(*fo); }, 1e-3, 2e-9,
-     [&] { return rt_value(*fo); }},
+      {"TwostreamRt", [&] { return ad_rt(*low_under); }, 1e-3, 2e-9,
+       [&] { return rt_value(*low_under); }},
+      {"LidortRt", [&] { return ad_rt(*high_under); }, 1e-3, 2e-9,
+       [&] { return rt_value(*high_under); }},
+      {"FirstOrderRt", [&] { return ad_rt(*fo); }, 1e-3, 2e-9,
+       [&] { return rt_value(*fo); }},
   };
   run_table(*config_state_vector, config_state_vector->state().copy(),
             sample_columns(epsilon), tab);
@@ -362,20 +416,22 @@ BOOST_AUTO_TEST_CASE(vlidort_rt)
 {
   auto atm = boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
   BOOST_REQUIRE(atm);
-  auto stokes = boost::make_shared<StokesCoefficientConstant>
-    (rt_stokes_coefficient(*this));
+  auto stokes = boost::make_shared<StokesCoefficientConstant>(
+      rt_stokes_coefficient(*this));
   Array<double, 1> sza(3), zen(3), azm(3);
-  sza = 30; zen = 10; azm = 20;
-  auto vl = boost::make_shared<VlidortRt>(atm, stokes, sza, zen, azm, false,
-                                          4, 8, false);
+  sza = 30;
+  zen = 10;
+  azm = 20;
+  auto vl = boost::make_shared<VlidortRt>(atm, stokes, sza, zen, azm, false, 4,
+                                          8, false);
   // The columns of two aerosol types, where it shows.
   Array<double, 1> step(epsilon.shape());
   step = 0;
   for(int j = 23; j < 29; ++j)
     step(j) = epsilon(j);
-  run_table(*config_state_vector, config_state_vector->state().copy(), step, {
-      {"VlidortRt", [&] { return ad_rt(*vl); }, 1e-3, 2e-9,
-       [&] { return rt_value(*vl); }}});
+  run_table(*config_state_vector, config_state_vector->state().copy(), step,
+            {{"VlidortRt", [&] { return ad_rt(*vl); }, 1e-3, 2e-9,
+              [&] { return rt_value(*vl); }}});
 }
 
 // bug 87: LRadRt's Jacobian with respect to the Lambertian albedo
@@ -393,12 +449,13 @@ BOOST_AUTO_TEST_CASE(l_rad_rt, *boost::unit_test::expected_failures(6))
 {
   auto lsi = boost::dynamic_pointer_cast<LsiRt>(config_rt);
   BOOST_REQUIRE(lsi);
-  auto low = boost::dynamic_pointer_cast<RadiativeTransferSingleWn>
-    (lsi->low_stream_radiative_transfer());
-  auto hres = boost::dynamic_pointer_cast<HresWrapper>
-    (lsi->high_stream_radiative_transfer());
+  auto low = boost::dynamic_pointer_cast<RadiativeTransferSingleWn>(
+      lsi->low_stream_radiative_transfer());
+  auto hres = boost::dynamic_pointer_cast<HresWrapper>(
+      lsi->high_stream_radiative_transfer());
   BOOST_REQUIRE(low && hres);
-  auto high = boost::dynamic_pointer_cast<RadiativeTransferSingleWn>(hres->rt());
+  auto high =
+      boost::dynamic_pointer_cast<RadiativeTransferSingleWn>(hres->rt());
   BOOST_REQUIRE(high);
   // Two columns only: an LRadRt evaluation also computes the optical
   // properties at the edges of the band, about 1 s each in Debug.
@@ -406,17 +463,18 @@ BOOST_AUTO_TEST_CASE(l_rad_rt, *boost::unit_test::expected_failures(6))
   step = 0;
   for(int j : {34, 35})
     step(j) = epsilon(j);
-  run_table(*config_state_vector, config_state_vector->state().copy(), step, {
-      {"LRadRt (low streams)", [&] { return ad_rt(*low); }, 1e-3, 2e-9,
-       [&] { return rt_value(*low); }},
-      {"LRadRt (high streams)", [&] { return ad_rt(*high); }, 1e-3, 2e-9,
-       [&] { return rt_value(*high); }}});
+  run_table(*config_state_vector, config_state_vector->state().copy(), step,
+            {{"LRadRt (low streams)", [&] { return ad_rt(*low); }, 1e-3, 2e-9,
+              [&] { return rt_value(*low); }},
+             {"LRadRt (high streams)", [&] { return ad_rt(*high); }, 1e-3, 2e-9,
+              [&] { return rt_value(*high); }}});
   check_expected_failures(6);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
 
-BOOST_FIXTURE_TEST_SUITE(derivative_all_instrument, LambertianConfigurationFixture)
+BOOST_FIXTURE_TEST_SUITE(derivative_all_instrument,
+                         LambertianConfigurationFixture)
 
 // Origin: plan FT3(c)
 BOOST_AUTO_TEST_CASE(instrument)
@@ -425,20 +483,24 @@ BOOST_AUTO_TEST_CASE(instrument)
   BOOST_REQUIRE(inst);
   auto ils = boost::dynamic_pointer_cast<IlsGrating>(inst->ils(0));
   BOOST_REQUIRE(ils);
-  auto fm = boost::dynamic_pointer_cast<StandardForwardModel>(config_forward_model);
+  auto fm =
+      boost::dynamic_pointer_cast<StandardForwardModel>(config_forward_model);
   BOOST_REQUIRE(fm);
   int nvar = config_state_vector->observer_claimed_size();
   const ForwardModelSpectralGrid& g = *fm->spectral_grid();
   std::vector<DerivativeEntry> tab = {
-    {"DispersionPolynomial", [&] { return ad_sample_grid(*ils->sample_grid()); },
-     1e-6, 1e-10},
-    {"IlsInstrument", [&] { return ad_instrument(*inst); }, 1e-6, 1e-10},
+      {"DispersionPolynomial",
+       [&] { return ad_sample_grid(*ils->sample_grid()); }, 1e-6, 1e-10},
+      {"IlsInstrument", [&] { return ad_instrument(*inst); }, 1e-6, 1e-10},
   };
   // The band's spectrum effects (solar model, instrument Doppler), applied
   // to a sample spectrum with a Jacobian.
   for(auto e : fm->spectrum_effect()[0])
-    tab.push_back({e->name(), [e, nvar, &g] {
-        return ad_spectrum_effect(*e, nvar, g, Unit("sr^-1")); }, 1e-6, 1e-10});
+    tab.push_back({e->name(),
+                   [e, nvar, &g] {
+                     return ad_spectrum_effect(*e, nvar, g, Unit("sr^-1"));
+                   },
+                   1e-6, 1e-10});
   run_table(*config_state_vector, config_state_vector->state().copy(),
             sample_columns(epsilon), tab);
 }
@@ -458,26 +520,29 @@ BOOST_AUTO_TEST_CASE(fluorescence_effect)
   // A 0.1 cm^-1 wide sampling (fluorescence_effect_test uses 1 cm^-1): the
   // effect computes the O2 column at each point of the high resolution
   // grid, and the full grid would take minutes here.
-  auto samp = boost::make_shared<SimpleFixedSpectrumSampling>
-    (12930.15, 12930.25, 0.01, 12930.15, 12930.25, 0.01,
-     12930.15, 12930.25, 0.01);
+  auto samp = boost::make_shared<SimpleFixedSpectrumSampling>(
+      12930.15, 12930.25, 0.01, 12930.15, 12930.25, 0.01, 12930.15, 12930.25,
+      0.01);
   ForwardModelSpectralGrid g(config_instrument, config_spectral_window, samp);
-  SpectralDomain sd = samp->spectral_domain(0, lowres_grid(0),
-                                            high_res_extension(0));
+  SpectralDomain sd =
+      samp->spectral_domain(0, lowres_grid(0), high_res_extension(0));
   int nvar = config_state_vector->observer_claimed_size();
   // The fixture's retrieval unit (its configuration's cov_unit), so the
   // conversion factor is 1.
   Unit u("ph / s / m^2 / micron sr^-1");
   std::vector<DerivativeEntry> tab = {
-    {"FluorescenceEffect", [&] {
-        // 0, so the value is the fluorescence alone (with 1 here, the
-        // finite difference would be the rounding error of 1)
-        ArrayAd<double, 1> r(sd.data().rows(), nvar);
-        r.value() = 0.0;
-        r.jacobian() = 0;
-        Spectrum s(sd, SpectralRange(r, u));
-        config_fluor->apply_effect(s, g);
-        return s.spectral_range().data_ad(); }, 1e-5, 1e-12},
+      {"FluorescenceEffect",
+       [&] {
+         // 0, so the value is the fluorescence alone (with 1 here, the
+         // finite difference would be the rounding error of 1)
+         ArrayAd<double, 1> r(sd.data().rows(), nvar);
+         r.value() = 0.0;
+         r.jacobian() = 0;
+         Spectrum s(sd, SpectralRange(r, u));
+         config_fluor->apply_effect(s, g);
+         return s.spectral_range().data_ad();
+       },
+       1e-5, 1e-12},
   };
   // The fluorescence coefficients (the last elements of this fixture's
   // state vector), and those the O2 column depends on.
@@ -488,8 +553,8 @@ BOOST_AUTO_TEST_CASE(fluorescence_effect)
   int nf = config_fluor->coefficient().rows();
   for(int j = nvar - nf; j < nvar; ++j)
     steps(j) = epsilon(j);
-  run_table(*config_state_vector, config_state_vector->state().copy(),
-            steps, tab);
+  run_table(*config_state_vector, config_state_vector->state().copy(), steps,
+            tab);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -506,69 +571,69 @@ BOOST_AUTO_TEST_CASE(ground)
   Array<double, 1> r(3);
   r = 1.331, 1.332, 1.334;
   Array<double, 2> lamb(3, 2);
-  lamb = 0.1, 1e-4,
-         0.2, 1e-4,
-         0.3, 1e-4;
+  lamb = 0.1, 1e-4, 0.2, 1e-4, 0.3, 1e-4;
   Array<double, 2> brdf(3, 7);
   for(int i = 0; i < 3; ++i) {
-    brdf(i, 0) = 1.0; brdf(i, 1) = 0.1 + 0.02 * i; brdf(i, 2) = 0.05;
-    brdf(i, 3) = 0.75; brdf(i, 4) = 0.3; brdf(i, 5) = 1.0; brdf(i, 6) = 1e-4;
+    brdf(i, 0) = 1.0;
+    brdf(i, 1) = 0.1 + 0.02 * i;
+    brdf(i, 2) = 0.05;
+    brdf(i, 3) = 0.75;
+    brdf(i, 4) = 0.3;
+    brdf(i, 5) = 1.0;
+    brdf(i, 6) = 1e-4;
   }
   Array<double, 2> rossli(3, 3);
-  rossli = 0.1, 0.05, 0.02,
-           0.2, 0.05, 0.02,
-           0.3, 0.05, 0.02;
+  rossli = 0.1, 0.05, 0.02, 0.2, 0.05, 0.02, 0.3, 0.05, 0.02;
   Array<double, 2> emis(3, 2);
-  emis = 0.9, 1e-3,
-         0.8, 2e-3,
-         0.7, 3e-3;
+  emis = 0.9, 1e-3, 0.8, 2e-3, 0.7, 3e-3;
   ArrayWithUnit<double, 1> pts;
   pts.value.resize(3);
   pts.value = 12900, 13000.5, 13100;
   pts.units = units::inv_cm;
   Array<double, 1> pv(3);
   pv = 0.1, 0.2, 0.3;
-  std::vector<std::pair<std::string, boost::shared_ptr<Ground> > > grounds = {
-    {"GroundLambertian", boost::make_shared<GroundLambertian>(lamb, ref_points(),
-                                                             band_names())},
-    {"GroundCoxmunk", boost::make_shared<GroundCoxmunk>(7.0, r)},
-    {"GroundBrdfVeg", boost::make_shared<GroundBrdfVeg>(brdf, ref_points(),
-                                                       band_names())},
-    {"GroundBrdfSoil", boost::make_shared<GroundBrdfSoil>(brdf, ref_points(),
-                                                         band_names())},
-    {"GroundRossLi", boost::make_shared<GroundRossLi>(rossli, ref_points(),
-                                                     band_names())},
-    {"GroundEmissivityPolynomial",
-     boost::make_shared<GroundEmissivityPolynomial>(emis, ref_points(),
-                                                    band_names())},
-    {"GroundLambertianPiecewise",
-     boost::make_shared<GroundLambertianPiecewise>(pts, pv)},
-    {"GroundEmissivityPiecewise",
-     boost::make_shared<GroundEmissivityPiecewise>(pts, pv)},
+  std::vector<std::pair<std::string, boost::shared_ptr<Ground>>> grounds = {
+      {"GroundLambertian",
+       boost::make_shared<GroundLambertian>(lamb, ref_points(), band_names())},
+      {"GroundCoxmunk", boost::make_shared<GroundCoxmunk>(7.0, r)},
+      {"GroundBrdfVeg",
+       boost::make_shared<GroundBrdfVeg>(brdf, ref_points(), band_names())},
+      {"GroundBrdfSoil",
+       boost::make_shared<GroundBrdfSoil>(brdf, ref_points(), band_names())},
+      {"GroundRossLi",
+       boost::make_shared<GroundRossLi>(rossli, ref_points(), band_names())},
+      {"GroundEmissivityPolynomial",
+       boost::make_shared<GroundEmissivityPolynomial>(emis, ref_points(),
+                                                      band_names())},
+      {"GroundLambertianPiecewise",
+       boost::make_shared<GroundLambertianPiecewise>(pts, pv)},
+      {"GroundEmissivityPiecewise",
+       boost::make_shared<GroundEmissivityPiecewise>(pts, pv)},
   };
   for(auto& g : grounds) {
     StateVector sv;
-    auto gi = boost::dynamic_pointer_cast<SubStateVectorArray<Ground> >(g.second);
+    auto gi =
+        boost::dynamic_pointer_cast<SubStateVectorArray<Ground>>(g.second);
     BOOST_REQUIRE(gi);
     Array<double, 1> x = attach(sv, gi);
     auto gp = g.second;
-    run_table(sv, x, relative_step(x), {{g.first, [gp] {
-            return ad_ground(*gp); }, 1e-5, 1e-10}});
+    run_table(sv, x, relative_step(x),
+              {{g.first, [gp] { return ad_ground(*gp); }, 1e-5, 1e-10}});
   }
   // The two that hold other grounds: the parts on one state vector.
   {
     StateVector sv;
     auto c = boost::make_shared<GroundCoxmunk>(7.0, r);
-    auto l = boost::make_shared<GroundLambertian>(lamb, ref_points(),
-                                                  band_names());
+    auto l =
+        boost::make_shared<GroundLambertian>(lamb, ref_points(), band_names());
     Array<double, 1> x = concat({attach(sv, c), attach(sv, l)});
     auto cl = boost::make_shared<GroundCoxmunkPlusLambertian>(c, l);
     auto wc = boost::make_shared<GroundWithCloudHandling>(c, l);
-    run_table(sv, x, relative_step(x), {
-        {"GroundCoxmunkPlusLambertian", [cl] { return ad_ground(*cl); },
-         1e-5, 1e-10},
-        {"GroundWithCloudHandling", [wc] { return ad_ground(*wc); },
-         1e-5, 1e-10}});
+    run_table(sv, x, relative_step(x),
+              {{"GroundCoxmunkPlusLambertian", [cl] { return ad_ground(*cl); },
+                1e-5, 1e-10},
+               {"GroundWithCloudHandling", [wc] { return ad_ground(*wc); },
+                1e-5, 1e-10}});
   }
 }
 
@@ -583,17 +648,18 @@ BOOST_AUTO_TEST_CASE(atmosphere_parts)
   auto alev = boost::make_shared<AerosolExtinctionLevel>(p, al, "Kahn_2b");
   auto alog = boost::make_shared<AerosolExtinctionLog>(p, al, "Kahn_2b");
   auto pcl = boost::make_shared<PressureWithCloudHandling>(p, 60000, true);
-  Array<double, 1> x = concat({attach(sv, p), attach(sv, alev),
-        attach(sv, alog)});
-  run_table(sv, x, relative_step(x), {
-      {"PressureSigma", [p] { return ad_pressure(*p); }, 1e-6, 1e-6},
-      {"AerosolExtinctionLevel", [alev] { return ad_aerosol_ext(*alev); },
-       1e-6, 1e-12},
-      {"AerosolExtinctionLog", [alog] { return ad_aerosol_ext(*alog); },
-       1e-6, 1e-12},
-      {"PressureWithCloudHandling", [pcl] { return ad_pressure(*pcl); },
-       1e-6, 1e-6},
-  });
+  Array<double, 1> x =
+      concat({attach(sv, p), attach(sv, alev), attach(sv, alog)});
+  run_table(sv, x, relative_step(x),
+            {
+                {"PressureSigma", [p] { return ad_pressure(*p); }, 1e-6, 1e-6},
+                {"AerosolExtinctionLevel",
+                 [alev] { return ad_aerosol_ext(*alev); }, 1e-6, 1e-12},
+                {"AerosolExtinctionLog",
+                 [alog] { return ad_aerosol_ext(*alog); }, 1e-6, 1e-12},
+                {"PressureWithCloudHandling",
+                 [pcl] { return ad_pressure(*pcl); }, 1e-6, 1e-6},
+            });
 }
 
 // Origin: plan FT3(c)
@@ -610,10 +676,11 @@ BOOST_AUTO_TEST_CASE(temperature_level)
   auto t = boost::make_shared<TemperatureLevel>(tl, p);
   auto toff = boost::make_shared<TemperatureLevelOffset>(p, tl, 1.5);
   Array<double, 1> x = concat({attach(sv, p), attach(sv, t), attach(sv, toff)});
-  run_table(sv, x, relative_step(x), {
-      {"TemperatureLevel", [t, p] { return ad_temperature(*t, *p); }, 1e-6, 1e-8},
-      {"TemperatureLevelOffset", [toff, p] { return ad_temperature(*toff, *p); },
-       1e-6, 1e-8}});
+  run_table(sv, x, relative_step(x),
+            {{"TemperatureLevel", [t, p] { return ad_temperature(*t, *p); },
+              1e-6, 1e-8},
+             {"TemperatureLevelOffset",
+              [toff, p] { return ad_temperature(*toff, *p); }, 1e-6, 1e-8}});
 }
 
 // Origin: plan FT3(c)
@@ -621,58 +688,70 @@ BOOST_AUTO_TEST_CASE(other_state_elements)
 {
   StateVector sv;
   Array<double, 2> sp(3, 4);
-  sp = 0.5, 0.5, 0, 0,
-       0.5, 0.4, 0, 0,
-       0.5, 0.3, 0, 0;
+  sp = 0.5, 0.5, 0, 0, 0.5, 0.4, 0, 0, 0.5, 0.3, 0, 0;
   Array<double, 1> f(3), sc(2), coeff(2);
   f = 0.1, 0.2, 0.3;
   sc = 1.1, 1.2;
   coeff = 1.1, 0.01;
   ArrayWithUnit<double, 1> st, pc;
-  st.value.resize(2); st.value = 290, 295; st.units = units::K;
-  pc.value.resize(2); pc.value = 50000, 60000; pc.units = units::Pa;
+  st.value.resize(2);
+  st.value = 290, 295;
+  st.units = units::K;
+  pc.value.resize(2);
+  pc.value = 50000, 60000;
+  pc.units = units::Pa;
   auto stokes = boost::make_shared<StokesCoefficientFraction>(sp, f);
   auto surft = boost::make_shared<SurfaceTemperatureDirect>(st);
   auto pcloud = boost::make_shared<PcloudDirect>(pc);
   auto scloud = boost::make_shared<ScaleCloudDirect>(sc);
   auto cfrac = boost::make_shared<CloudFractionFromState>(0.35);
   auto c3d = boost::make_shared<Cloud3dEffect>(0.01, 1e-4, "ABO2");
-  auto rsv = boost::make_shared<RadianceScalingSvFit>
-    (coeff, DoubleWithUnit(0.77, units::micron), "ABO2");
-  auto rsm = boost::make_shared<RadianceScalingSvMusesFit>
-    (coeff, DoubleWithUnit(0.77, units::micron), "ABO2");
+  auto rsv = boost::make_shared<RadianceScalingSvFit>(
+      coeff, DoubleWithUnit(0.77, units::micron), "ABO2");
+  auto rsm = boost::make_shared<RadianceScalingSvMusesFit>(
+      coeff, DoubleWithUnit(0.77, units::micron), "ABO2");
   ArrayWithUnit<double, 1> w;
   w.value.resize(5);
   w.value = 0.1, 0.2, 0.3, 0.2, 0.1;
   w.units = Unit("W / cm^2 / sr / cm^-1");
   auto eof = boost::make_shared<EmpiricalOrthogonalFunction>(1.5, w, 1, "ABO2");
-  Array<double, 1> x = concat({attach(sv, stokes), attach(sv, surft),
-        attach(sv, pcloud), attach(sv, scloud), attach(sv, cfrac),
-        attach(sv, c3d), attach(sv, rsv), attach(sv, rsm), attach(sv, eof)});
+  Array<double, 1> x =
+      concat({attach(sv, stokes), attach(sv, surft), attach(sv, pcloud),
+              attach(sv, scloud), attach(sv, cfrac), attach(sv, c3d),
+              attach(sv, rsv), attach(sv, rsm), attach(sv, eof)});
   int nvar = x.rows();
   ForwardModelSpectralGrid g;
-  run_table(sv, x, relative_step(x), {
-      {"StokesCoefficientFraction", [stokes] { return ad_stokes(*stokes); },
-       1e-6, 1e-12},
-      {"SurfaceTemperatureDirect", [surft] {
-          return ad_scalar(surft->surface_temperature(1).value); }, 1e-6, 1e-10},
-      {"PcloudDirect", [pcloud] {
-          return ad_scalar(pcloud->pressure_cloud(1).value); }, 1e-6, 1e-6},
-      {"ScaleCloudDirect", [scloud] {
-          return ad_scalar(scloud->scale_cloud(1)); }, 1e-6, 1e-12},
-      {"CloudFractionFromState", [cfrac] {
-          return ad_scalar(cfrac->cloud_fraction()); }, 1e-6, 1e-12},
-      {"Cloud3dEffect", [c3d, nvar, &g] {
-          return ad_spectrum_effect(*c3d, nvar, g,
-                                    Unit("W / cm^2 / sr / cm^-1")); },
-       1e-6, 1e-12},
-      {"RadianceScalingSvFit", [rsv, nvar] {
-          return ad_instrument_correction(*rsv, nvar); }, 1e-6, 1e-12},
-      {"RadianceScalingSvMusesFit", [rsm, nvar] {
-          return ad_instrument_correction(*rsm, nvar); }, 1e-6, 1e-12},
-      {"EmpiricalOrthogonalFunction", [eof, nvar] {
-          return ad_instrument_correction(*eof, nvar); }, 1e-6, 1e-12},
-  });
+  run_table(
+      sv, x, relative_step(x),
+      {
+          {"StokesCoefficientFraction", [stokes] { return ad_stokes(*stokes); },
+           1e-6, 1e-12},
+          {"SurfaceTemperatureDirect",
+           [surft] { return ad_scalar(surft->surface_temperature(1).value); },
+           1e-6, 1e-10},
+          {"PcloudDirect",
+           [pcloud] { return ad_scalar(pcloud->pressure_cloud(1).value); },
+           1e-6, 1e-6},
+          {"ScaleCloudDirect",
+           [scloud] { return ad_scalar(scloud->scale_cloud(1)); }, 1e-6, 1e-12},
+          {"CloudFractionFromState",
+           [cfrac] { return ad_scalar(cfrac->cloud_fraction()); }, 1e-6, 1e-12},
+          {"Cloud3dEffect",
+           [c3d, nvar, &g] {
+             return ad_spectrum_effect(*c3d, nvar, g,
+                                       Unit("W / cm^2 / sr / cm^-1"));
+           },
+           1e-6, 1e-12},
+          {"RadianceScalingSvFit",
+           [rsv, nvar] { return ad_instrument_correction(*rsv, nvar); }, 1e-6,
+           1e-12},
+          {"RadianceScalingSvMusesFit",
+           [rsm, nvar] { return ad_instrument_correction(*rsm, nvar); }, 1e-6,
+           1e-12},
+          {"EmpiricalOrthogonalFunction",
+           [eof, nvar] { return ad_instrument_correction(*eof, nvar); }, 1e-6,
+           1e-12},
+      });
 }
 
 // The state mappings are functions of the retrieval values alone.
@@ -682,45 +761,57 @@ BOOST_AUTO_TEST_CASE(state_mapping)
   Array<double, 1> off(3);
   off = 1, 2, 3;
   Array<double, 2> basis(3, 2);
-  basis = 1, 0,
-          0.5, 0.5,
-          0, 1;
+  basis = 1, 0, 0.5, 0.5, 0, 1;
   auto p = hand_pressure();
   Array<double, 1> a(3), b(3);
   a = 0;
   b = 0.1, 0.5, 1.0;
   auto pfrom = boost::make_shared<PressureSigma>(a, b, 98000.0);
-  std::vector<boost::shared_ptr<StateMapping> > comp = {
-    boost::make_shared<StateMappingLog>(),
-    boost::make_shared<StateMappingScale>(2.0, off)};
-  std::vector<std::tuple<std::string, boost::shared_ptr<StateMapping>, int> > tab = {
-    std::make_tuple("StateMappingLinear", boost::make_shared<StateMappingLinear>(), 3),
-    std::make_tuple("StateMappingLog", boost::make_shared<StateMappingLog>(), 3),
-    std::make_tuple("StateMappingOffset", boost::make_shared<StateMappingOffset>(0.5, off), 1),
-    std::make_tuple("StateMappingScale", boost::make_shared<StateMappingScale>(1.5, off), 1),
-    std::make_tuple("StateMappingBasisMatrix",
-                    boost::make_shared<StateMappingBasisMatrix>(basis), 2),
-    std::make_tuple("StateMappingComposite",
-                    boost::make_shared<StateMappingComposite>(comp), 1),
-    std::make_tuple("StateMappingGaussian",
-                    boost::make_shared<StateMappingGaussian>(p, true), 3),
-    std::make_tuple("StateMappingInterpolateLinearLinear",
-                    boost::make_shared<StateMappingInterpolateLinearLinear>(p, pfrom), 3),
-    std::make_tuple("StateMappingInterpolateLinearLog",
-                    boost::make_shared<StateMappingInterpolateLinearLog>(p, pfrom), 3),
-    std::make_tuple("StateMappingInterpolateLogLinear",
-                    boost::make_shared<StateMappingInterpolateLogLinear>(p, pfrom), 3),
-    std::make_tuple("StateMappingInterpolateLogLog",
-                    boost::make_shared<StateMappingInterpolateLogLog>(p, pfrom), 3),
-  };
+  std::vector<boost::shared_ptr<StateMapping>> comp = {
+      boost::make_shared<StateMappingLog>(),
+      boost::make_shared<StateMappingScale>(2.0, off)};
+  std::vector<std::tuple<std::string, boost::shared_ptr<StateMapping>, int>>
+      tab = {
+          std::make_tuple("StateMappingLinear",
+                          boost::make_shared<StateMappingLinear>(), 3),
+          std::make_tuple("StateMappingLog",
+                          boost::make_shared<StateMappingLog>(), 3),
+          std::make_tuple("StateMappingOffset",
+                          boost::make_shared<StateMappingOffset>(0.5, off), 1),
+          std::make_tuple("StateMappingScale",
+                          boost::make_shared<StateMappingScale>(1.5, off), 1),
+          std::make_tuple("StateMappingBasisMatrix",
+                          boost::make_shared<StateMappingBasisMatrix>(basis),
+                          2),
+          std::make_tuple("StateMappingComposite",
+                          boost::make_shared<StateMappingComposite>(comp), 1),
+          std::make_tuple("StateMappingGaussian",
+                          boost::make_shared<StateMappingGaussian>(p, true), 3),
+          std::make_tuple(
+              "StateMappingInterpolateLinearLinear",
+              boost::make_shared<StateMappingInterpolateLinearLinear>(p, pfrom),
+              3),
+          std::make_tuple(
+              "StateMappingInterpolateLinearLog",
+              boost::make_shared<StateMappingInterpolateLinearLog>(p, pfrom),
+              3),
+          std::make_tuple(
+              "StateMappingInterpolateLogLinear",
+              boost::make_shared<StateMappingInterpolateLogLinear>(p, pfrom),
+              3),
+          std::make_tuple(
+              "StateMappingInterpolateLogLog",
+              boost::make_shared<StateMappingInterpolateLogLog>(p, pfrom), 3),
+      };
   for(const auto& e : tab) {
     auto m = std::get<1>(e);
     int n = std::get<2>(e);
     Array<double, 1> x(n);
     for(int i = 0; i < n; ++i)
       x(i) = 0.8 + 0.3 * i;
-    check_derivative_array([m](const ArrayAd<double, 1>& X) {
-        return m->mapped_state(X); }, x, 1e-6, 1e-6, std::get<0>(e));
+    check_derivative_array(
+        [m](const ArrayAd<double, 1>& X) { return m->mapped_state(X); }, x,
+        1e-6, 1e-6, std::get<0>(e));
   }
 }
 

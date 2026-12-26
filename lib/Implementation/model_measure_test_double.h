@@ -25,9 +25,13 @@ class TestModelState : public SubStateVectorObserver {
 public:
   TestModelState(int N) : SubStateVectorObserver(N) {}
   virtual ~TestModelState() {}
-  void update_sub_state(const ArrayAd<double, 1>& Sv_sub,
-                                [[maybe_unused]] const blitz::Array<double, 2>& Cov) override
-  { x.reference(Sv_sub.copy()); ++nupdate; }
+  void
+  update_sub_state(const ArrayAd<double, 1>& Sv_sub,
+                   [[maybe_unused]] const blitz::Array<double, 2>& Cov) override
+  {
+    x.reference(Sv_sub.copy());
+    ++nupdate;
+  }
   ArrayAd<double, 1> sub_state_vector_values() const override { return x; }
   virtual void print(std::ostream& Os) const { Os << "TestModelState"; }
   ArrayAd<double, 1> x;
@@ -50,14 +54,18 @@ public:
                          bool Constant_radiance = false)
     : state(State), a(A.copy()), b(B.copy()), q(Q.copy()), wn(Wn.copy()),
       units(Units), constant_radiance(Constant_radiance)
-  {}
+  {
+  }
   virtual ~TestLinearForwardModel() {}
   void setup_grid() override {}
   int num_channels() const override { return 1; }
-  SpectralDomain spectral_domain([[maybe_unused]] int Sensor_index) const override
-  { return SpectralDomain(wn, Unit("cm^-1")); }
+  SpectralDomain
+  spectral_domain([[maybe_unused]] int Sensor_index) const override
+  {
+    return SpectralDomain(wn, Unit("cm^-1"));
+  }
   Spectrum radiance([[maybe_unused]] int Sensor_index,
-                            bool Skip_jacobian = false) const override
+                    bool Skip_jacobian = false) const override
   {
     ++ncall;
     const ArrayAd<double, 1>& x = state->x;
@@ -75,7 +83,9 @@ public:
     return Spectrum(spectral_domain(0), SpectralRange(y, units));
   }
   void print(std::ostream& Os) const override
-  { Os << "TestLinearForwardModel"; }
+  {
+    Os << "TestLinearForwardModel";
+  }
   boost::shared_ptr<TestModelState> state;
   blitz::Array<double, 2> a;
   blitz::Array<double, 1> b, q, wn;
@@ -98,17 +108,21 @@ public:
                   const blitz::Array<double, 1>& Wn,
                   const Unit& Units = Unit("W / cm^2 / sr / cm^-1"),
                   const boost::shared_ptr<TestModelState>& State =
-                  boost::shared_ptr<TestModelState>(),
+                      boost::shared_ptr<TestModelState>(),
                   const blitz::Array<double, 2>& C = blitz::Array<double, 2>())
-    : y(Y.copy()), unc(Unc.copy()), wn(Wn.copy()), units(Units),
-      state(State), c(C.copy())
-  {}
+    : y(Y.copy()), unc(Unc.copy()), wn(Wn.copy()), units(Units), state(State),
+      c(C.copy())
+  {
+  }
   virtual ~TestObservation() {}
   int num_channels() const override { return 1; }
-  SpectralDomain spectral_domain([[maybe_unused]] int Sensor_index) const override
-  { return SpectralDomain(wn, Unit("cm^-1")); }
+  SpectralDomain
+  spectral_domain([[maybe_unused]] int Sensor_index) const override
+  {
+    return SpectralDomain(wn, Unit("cm^-1"));
+  }
   Spectrum radiance([[maybe_unused]] int Sensor_index,
-                            bool Skip_jacobian = false) const override
+                    bool Skip_jacobian = false) const override
   {
     if(!state)
       return Spectrum(spectral_domain(0), SpectralRange(y, units, unc));

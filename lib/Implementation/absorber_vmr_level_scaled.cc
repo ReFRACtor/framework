@@ -8,9 +8,10 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void AbsorberVmrLevelScaled::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
+void AbsorberVmrLevelScaled::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(AbsorberVmrLevel);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(AbsorberVmrLevel);
 }
 
 FP_IMPLEMENT(AbsorberVmrLevelScaled);
@@ -27,18 +28,23 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-//-----------------------------------------------------------------------
-AbsorberVmrLevelScaled::AbsorberVmrLevelScaled(const boost::shared_ptr<Pressure>& Press,
- const blitz::Array<double, 1>& Vmr_profile,
- double Scale,                         
- const std::string& Gas_name)
-: AbsorberVmrLevel(Press, Vmr_profile, Gas_name, boost::make_shared<StateMappingScale>(Scale, Vmr_profile.copy()))
-{ 
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    //-----------------------------------------------------------------------
+    AbsorberVmrLevelScaled::AbsorberVmrLevelScaled(
+        const boost::shared_ptr<Pressure>& Press,
+        const blitz::Array<double, 1>& Vmr_profile, double Scale,
+        const std::string& Gas_name)
+  : AbsorberVmrLevel(
+        Press, Vmr_profile, Gas_name,
+        boost::make_shared<StateMappingScale>(Scale, Vmr_profile.copy()))
+{
 }
 
-double AbsorberVmrLevelScaled::scale_factor() const { return coeff(0).value(); }
+double AbsorberVmrLevelScaled::scale_factor() const
+{
+  return coeff(0).value();
+}
 
 std::string AbsorberVmrLevelScaled::state_vector_name_i(int coeff_idx) const
 {

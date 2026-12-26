@@ -55,7 +55,8 @@ template<class T, int N> void check_type_rank(const TinyVector<int, N>& Shape)
   Array<T, N> a = filled<T, N>(Shape);
   Array<T, N> r = round_trip(a);
   BOOST_CHECK(all(r.shape() == a.shape()));
-  BOOST_CHECK_MESSAGE(all(r == a), "rank " << N << " type " << typeid(T).name());
+  BOOST_CHECK_MESSAGE(all(r == a),
+                      "rank " << N << " type " << typeid(T).name());
   // Empty array
   Array<T, N> e;
   Array<T, N> er = round_trip(e);
@@ -118,8 +119,7 @@ BOOST_AUTO_TEST_CASE(auto_derivative_1d)
 BOOST_AUTO_TEST_CASE(layouts)
 {
   Array<double, 2> cm(2, 3, ColumnMajorArray<2>());
-  cm = 1, 2, 3,
-       4, 5, 6;
+  cm = 1, 2, 3, 4, 5, 6;
   Array<double, 2> r = round_trip(cm);
   BOOST_CHECK_MATRIX_CLOSE(r, cm);
   BOOST_CHECK(r.isStorageContiguous());
@@ -215,8 +215,7 @@ template<class T, int N> void save_load(const Array<T, N>& A, Array<T, N>& Res)
 BOOST_AUTO_TEST_CASE(load_into_existing_storage)
 {
   Array<double, 2> a(2, 3);
-  a = 0, 1, 2,
-      10, 11, 12;
+  a = 0, 1, 2, 10, 11, 12;
   Array<double, 2> cm(1, 1, ColumnMajorArray<2>());
   save_load(a, cm);
   BOOST_CHECK_MATRIX_CLOSE(cm, a);
@@ -271,9 +270,12 @@ BOOST_AUTO_TEST_CASE(auto_derivative_every_rank)
   Array<AutoDerivative<double>, 4> a4(2, 1, 2, 1);
   Array<AutoDerivative<double>, 5> a5(1, 2, 1, 2, 2);
   int k = 0;
-  for(auto& x : a3) x = ad(k++);
-  for(auto& x : a4) x = ad(k++);
-  for(auto& x : a5) x = ad(k++);
+  for(auto& x : a3)
+    x = ad(k++);
+  for(auto& x : a4)
+    x = ad(k++);
+  for(auto& x : a5)
+    x = ad(k++);
   check(a3, round_trip(a3));
   check(a4, round_trip(a4));
   check(a5, round_trip(a5));

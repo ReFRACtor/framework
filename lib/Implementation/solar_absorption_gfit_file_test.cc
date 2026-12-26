@@ -22,9 +22,10 @@ bool safe_to_call_fortran(const std::string& Fname, int Ncp)
     return false;
   }
   long size = in.tellg();
-  if(Fname.size() < 3 || Fname.substr(Fname.size() - 3) != "108" ||
-     size <= 0 || size % 108 != 0) {
-    BOOST_ERROR("solar line list " << Fname << " has size " << size
+  if(Fname.size() < 3 || Fname.substr(Fname.size() - 3) != "108" || size <= 0 ||
+     size % 108 != 0) {
+    BOOST_ERROR("solar line list "
+                << Fname << " has size " << size
                 << ", not a multiple of the record length 108");
     return false;
   }
@@ -49,16 +50,18 @@ BOOST_AUTO_TEST_CASE(no_fortran)
   std::ostringstream os;
   os << s;
   BOOST_CHECK(os.str().find("Solar Absorption GFIT File") != std::string::npos);
-  BOOST_CHECK(os.str().find("Fraction solar diameter: 0.5") != std::string::npos);
+  BOOST_CHECK(os.str().find("Fraction solar diameter: 0.5") !=
+              std::string::npos);
   SolarAbsorptionGfitFile sdef(test_data_dir() + line_list);
   BOOST_CHECK_EQUAL(sdef.fraction_solar_diameter(), 1.0);
   if(!have_serialize_supported())
     return;
   boost::shared_ptr<SolarAbsorptionGfitFile> sp =
-    boost::make_shared<SolarAbsorptionGfitFile>(test_data_dir() + line_list, 0.5);
+      boost::make_shared<SolarAbsorptionGfitFile>(test_data_dir() + line_list,
+                                                  0.5);
   std::string d = serialize_write_string(sp);
   boost::shared_ptr<SolarAbsorptionGfitFile> sr =
-    serialize_read_string<SolarAbsorptionGfitFile>(d);
+      serialize_read_string<SolarAbsorptionGfitFile>(d);
   BOOST_CHECK_EQUAL(sr->fraction_solar_diameter(), 0.5);
   BOOST_CHECK_EQUAL(serialize_write_string(sr), d);
 }
@@ -72,7 +75,8 @@ BOOST_AUTO_TEST_CASE(no_fortran)
 BOOST_AUTO_TEST_CASE(absorption_real_path)
 {
   Array<double, 1> wn, sabs_expt;
-  IfstreamCs abs_expected_file(test_data_dir() + "/expected/solar_absorption_gfit_file/absorption");
+  IfstreamCs abs_expected_file(
+      test_data_dir() + "/expected/solar_absorption_gfit_file/absorption");
   abs_expected_file >> wn >> sabs_expt;
   std::string fname = test_data_dir() + line_list;
   if(!safe_to_call_fortran(fname, wn.rows()))
@@ -87,8 +91,8 @@ BOOST_AUTO_TEST_CASE(absorption_real_path)
   // The same grid in micron gives the same spectrum: the reader converts
   // to wavenumber
   Array<double, 1> um(1e4 / wn);
-  Spectrum s2 = sol_abs_file.solar_absorption_spectrum
-    (SpectralDomain(um, units::micron));
+  Spectrum s2 =
+      sol_abs_file.solar_absorption_spectrum(SpectralDomain(um, units::micron));
   BOOST_CHECK_MATRIX_CLOSE_TOL(s2.spectral_range().data(), res, 1e-6);
 }
 
@@ -131,9 +135,13 @@ BOOST_AUTO_TEST_CASE(bad_line_list_is_an_exception)
   wn = 5000.0, 5000.01, 5000.02;
   SpectralDomain sd(wn, units::inv_cm);
   std::string missing = test_data_dir() + "in/no_such_solar_list.108";
-  BOOST_CHECK_EQUAL(status_in_child([&] {
-    SolarAbsorptionGfitFile(missing, 1.0).solar_absorption_spectrum(sd); },
-      "no_such_solar_list.108"), 10);
+  BOOST_CHECK_EQUAL(
+      status_in_child(
+          [&] {
+            SolarAbsorptionGfitFile(missing, 1.0).solar_absorption_spectrum(sd);
+          },
+          "no_such_solar_list.108"),
+      10);
   // A file whose size isn't a multiple of 108
   std::string bad_size = "solar_absorption_gfit_bad_size.108";
   {
@@ -141,9 +149,13 @@ BOOST_AUTO_TEST_CASE(bad_line_list_is_an_exception)
     out << "not a line list\n";
   }
   add_file_to_cleanup(bad_size);
-  BOOST_CHECK_EQUAL(status_in_child([&] {
-    SolarAbsorptionGfitFile(bad_size, 1.0).solar_absorption_spectrum(sd); },
-      "not divisible by the record length 108"), 10);
+  BOOST_CHECK_EQUAL(status_in_child(
+                        [&] {
+                          SolarAbsorptionGfitFile(bad_size, 1.0)
+                              .solar_absorption_spectrum(sd);
+                        },
+                        "not divisible by the record length 108"),
+                    10);
   // A record length other than 108 in the name
   std::string bad_reclen = "solar_absorption_gfit_bad_reclen.100";
   {
@@ -151,9 +163,13 @@ BOOST_AUTO_TEST_CASE(bad_line_list_is_an_exception)
     out << std::string(200, ' ');
   }
   add_file_to_cleanup(bad_reclen);
-  BOOST_CHECK_EQUAL(status_in_child([&] {
-    SolarAbsorptionGfitFile(bad_reclen, 1.0).solar_absorption_spectrum(sd); },
-      "record length 100"), 10);
+  BOOST_CHECK_EQUAL(status_in_child(
+                        [&] {
+                          SolarAbsorptionGfitFile(bad_reclen, 1.0)
+                              .solar_absorption_spectrum(sd);
+                        },
+                        "record length 100"),
+                    10);
   // A name that doesn't end in the record length
   std::string no_reclen = "solar_absorption_gfit_no_reclen.txt";
   {
@@ -161,16 +177,24 @@ BOOST_AUTO_TEST_CASE(bad_line_list_is_an_exception)
     out << std::string(216, ' ');
   }
   add_file_to_cleanup(no_reclen);
-  BOOST_CHECK_EQUAL(status_in_child([&] {
-    SolarAbsorptionGfitFile(no_reclen, 1.0).solar_absorption_spectrum(sd); },
-      "record length"), 10);
+  BOOST_CHECK_EQUAL(status_in_child(
+                        [&] {
+                          SolarAbsorptionGfitFile(no_reclen, 1.0)
+                              .solar_absorption_spectrum(sd);
+                        },
+                        "record length"),
+                    10);
   // Fewer than two points: no grid spacing
   Array<double, 1> wn1(1);
   wn1 = 5000.0;
   SpectralDomain sd1(wn1, units::inv_cm);
-  BOOST_CHECK_EQUAL(status_in_child([&] {
-    SolarAbsorptionGfitFile(missing, 1.0).solar_absorption_spectrum(sd1); },
-      "at least 2 spectral points"), 10);
+  BOOST_CHECK_EQUAL(status_in_child(
+                        [&] {
+                          SolarAbsorptionGfitFile(missing, 1.0)
+                              .solar_absorption_spectrum(sd1);
+                        },
+                        "at least 2 spectral points"),
+                    10);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

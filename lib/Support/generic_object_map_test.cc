@@ -69,8 +69,8 @@ BOOST_AUTO_TEST_CASE(write_full_disk)
             xml ? serialize_write(f, obj) : serialize_write_binary(f, obj),
             std::runtime_error, [&](const std::runtime_error& e) {
               const std::string w = e.what();
-              return w.find("Trouble writing file " + f + ": No space left on device")
-                != std::string::npos;
+              return w.find("Trouble writing file " + f +
+                            ": No space left on device") != std::string::npos;
             });
       }
     }

@@ -6,11 +6,11 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void GenericObjectWithCloudHandling::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void GenericObjectWithCloudHandling::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(GenericObjectWithCloudHandling);
-  ar & FP_NVP_(do_cloud);
+  ar& FP_NVP_(do_cloud);
 }
 
 FP_IMPLEMENT(GenericObjectWithCloudHandling);

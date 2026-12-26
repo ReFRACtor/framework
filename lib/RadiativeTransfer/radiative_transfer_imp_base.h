@@ -4,7 +4,7 @@
 #include "sub_state_vector_array.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   As a design principle, we have each base class with the absolutely
   minimum interface needed for use from the rest of the system. This
   allows us to support any future code that supports this minimum 
@@ -13,41 +13,45 @@ namespace FullPhysics {
   However, almost always you will want to derive from this class 
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
-class RadiativeTransferImpBase: public SubStateVectorArray<RadiativeTransferRetrievable> {
+class RadiativeTransferImpBase
+  : public SubStateVectorArray<RadiativeTransferRetrievable> {
 public:
   virtual ~RadiativeTransferImpBase() {}
- 
-//-----------------------------------------------------------------------
-/// For the sake of being able to return a Spectrum class from Python
-/// The reflectance_ptr method here serves the purpose that the radiance
-/// method normally would. The reflectance method in this implementation
-/// simply calls the reflectance_ptr method for doing the actual work.
-//-----------------------------------------------------------------------
 
-  virtual boost::shared_ptr<Spectrum> reflectance_ptr(const SpectralDomain& Spec_domain, int Spec_index, 
-						   bool Skip_jacobian = false) const = 0;
+  //-----------------------------------------------------------------------
+  /// For the sake of being able to return a Spectrum class from Python
+  /// The reflectance_ptr method here serves the purpose that the radiance
+  /// method normally would. The reflectance method in this implementation
+  /// simply calls the reflectance_ptr method for doing the actual work.
+  //-----------------------------------------------------------------------
 
-  Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index, 
-			    bool Skip_jacobian = false) const override
+  virtual boost::shared_ptr<Spectrum>
+  reflectance_ptr(const SpectralDomain& Spec_domain, int Spec_index,
+                  bool Skip_jacobian = false) const = 0;
+
+  Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index,
+                       bool Skip_jacobian = false) const override
   {
     Spectrum res = *reflectance_ptr(Spec_domain, Spec_index, Skip_jacobian);
     return res;
   }
 
-  void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const override
-  { Os << "RadiativeTransferImpBase"; }
+  void print(std::ostream& Os,
+             [[maybe_unused]] bool Short_form = false) const override
+  {
+    Os << "RadiativeTransferImpBase";
+  }
 
 protected:
-
-//-----------------------------------------------------------------------
-/// Default constructor, derived class should call init if they use this
-/// constructor.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Default constructor, derived class should call init if they use this
+  /// constructor.
+  //-----------------------------------------------------------------------
   RadiativeTransferImpBase() {}
 
-//-----------------------------------------------------------------------
-/// Constructor that sets the coefficient() values.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Constructor that sets the coefficient() values.
+  //-----------------------------------------------------------------------
   RadiativeTransferImpBase(const blitz::Array<double, 1>& Coeff)
   {
     init(Coeff);
@@ -56,9 +60,10 @@ protected:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<RadiativeTransferRetrievable> SubStateVectorArrayRadiativeTransferRetrievable;
+typedef SubStateVectorArray<RadiativeTransferRetrievable>
+    SubStateVectorArrayRadiativeTransferRetrievable;
 }
 
 FP_EXPORT_KEY(RadiativeTransferImpBase);

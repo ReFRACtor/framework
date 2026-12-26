@@ -9,15 +9,29 @@ using namespace blitz;
 
 // double 1d
 double blitz_double_array_1d_read(const Array<double, 1>& V, int i)
-{ range_check(i, 0, V.rows()); return V(i); }
-blitz::Array<double, 1> blitz_double_array_1d_slice(const Array<double, 1>& V, Range i)
-{ return V(i); }
+{
+  range_check(i, 0, V.rows());
+  return V(i);
+}
+blitz::Array<double, 1> blitz_double_array_1d_slice(const Array<double, 1>& V,
+                                                    Range i)
+{
+  return V(i);
+}
 void blitz_double_array_1d_set_i(Array<double, 1>& V, int i, double v)
-{ range_check(i, 0, V.rows()); V(i) = v; }
+{
+  range_check(i, 0, V.rows());
+  V(i) = v;
+}
 void blitz_double_array_1d_set_r_val(Array<double, 1>& V, Range r, double v)
-{ V(r) = v; }
-void blitz_double_array_1d_set_r_arr(Array<double, 1>& V, Range r, Array<double, 1>& v)
-{ V(r) = v; }
+{
+  V(r) = v;
+}
+void blitz_double_array_1d_set_r_arr(Array<double, 1>& V, Range r,
+                                     Array<double, 1>& v)
+{
+  V(r) = v;
+}
 
 std::string blitz_double_array_1d_tostring(const Array<double, 1>& V)
 {
@@ -28,11 +42,19 @@ std::string blitz_double_array_1d_tostring(const Array<double, 1>& V)
 
 // int 1d
 int blitz_int_array_1d_read(const Array<int, 1>& V, int i)
-{ range_check(i, 0, V.rows()); return V(i); }
+{
+  range_check(i, 0, V.rows());
+  return V(i);
+}
 void blitz_int_array_1d_set_i(Array<int, 1>& V, int i, int v)
-{ range_check(i, 0, V.rows()); V(i) = v; }
+{
+  range_check(i, 0, V.rows());
+  V(i) = v;
+}
 void blitz_int_array_1d_set_r(Array<int, 1>& V, Range r, int v)
-{ V(r) = v; }
+{
+  V(r) = v;
+}
 
 std::string blitz_int_array_1d_tostring(const Array<int, 1>& V)
 {
@@ -43,11 +65,19 @@ std::string blitz_int_array_1d_tostring(const Array<int, 1>& V)
 
 // bool 1d
 bool blitz_bool_array_1d_read(const Array<bool, 1>& V, int i)
-{ range_check(i, 0, V.rows()); return V(i); }
+{
+  range_check(i, 0, V.rows());
+  return V(i);
+}
 void blitz_bool_array_1d_set_i(Array<bool, 1>& V, int i, bool v)
-{ range_check(i, 0, V.rows()); V(i) = v; }
+{
+  range_check(i, 0, V.rows());
+  V(i) = v;
+}
 void blitz_bool_array_1d_set_r(Array<bool, 1>& V, Range r, bool v)
-{ V(r) = v; }
+{
+  V(r) = v;
+}
 
 std::string blitz_bool_array_1d_tostring(const Array<bool, 1>& V)
 {
@@ -58,33 +88,67 @@ std::string blitz_bool_array_1d_tostring(const Array<bool, 1>& V)
 
 // double 2d
 double blitz_double_array_2d_read(const Array<double, 2>& V, int i, int j)
-{ range_check(i, 0, V.rows()); 
-  range_check(j, 0, V.cols()); 
-  return V(i, j); }
-blitz::Array<double, 2> blitz_double_array_2d_slice_rr(const Array<double, 2>& V, Range i, Range j)
-{ return V(i, j); }
-blitz::Array<double, 1> blitz_double_array_2d_slice_ir(const Array<double, 2>& V, int i, Range j)
-{ range_check(i, 0, V.rows()); return V(i, j); }
-blitz::Array<double, 1> blitz_double_array_2d_slice_ri(const Array<double, 2>& V, Range i, int j)
-{ range_check(j, 0, V.cols()); return V(i, j); }
+{
+  range_check(i, 0, V.rows());
+  range_check(j, 0, V.cols());
+  return V(i, j);
+}
+blitz::Array<double, 2>
+blitz_double_array_2d_slice_rr(const Array<double, 2>& V, Range i, Range j)
+{
+  return V(i, j);
+}
+blitz::Array<double, 1>
+blitz_double_array_2d_slice_ir(const Array<double, 2>& V, int i, Range j)
+{
+  range_check(i, 0, V.rows());
+  return V(i, j);
+}
+blitz::Array<double, 1>
+blitz_double_array_2d_slice_ri(const Array<double, 2>& V, Range i, int j)
+{
+  range_check(j, 0, V.cols());
+  return V(i, j);
+}
 
 void blitz_double_array_2d_set_ii(Array<double, 2>& V, int i, int j, double v)
-{ range_check(i, 0, V.rows()); 
-  range_check(j, 0, V.cols()); 
-  V(i, j) = v; }
+{
+  range_check(i, 0, V.rows());
+  range_check(j, 0, V.cols());
+  V(i, j) = v;
+}
 void blitz_double_array_2d_set_ri(Array<double, 2>& V, Range i, int j, double v)
-{ range_check(j, 0, V.cols()); 
-  V(i, j) = v; }
+{
+  range_check(j, 0, V.cols());
+  V(i, j) = v;
+}
 void blitz_double_array_2d_set_ir(Array<double, 2>& V, int i, Range j, double v)
-{ range_check(i, 0, V.rows()); V(i, j) = v; }
-void blitz_double_array_2d_set_rr(Array<double, 2>& V, Range i, Range j, double v)
-{ V(i, j) = v; }
-void blitz_double_array_2d_set_arr_ri(Array<double, 2>& V, Range i, int j, Array<double, 1> v)
-{ range_check(j, 0, V.cols()); V(i, j) = v; }
-void blitz_double_array_2d_set_arr_ir(Array<double, 2>& V, int i, Range j, Array<double, 1> v)
-{ range_check(i, 0, V.rows()); V(i, j) = v; }
-void blitz_double_array_2d_set_arr_rr(Array<double, 2>& V, Range i, Range j, Array<double, 2> v)
-{ V(i, j) = v; }
+{
+  range_check(i, 0, V.rows());
+  V(i, j) = v;
+}
+void blitz_double_array_2d_set_rr(Array<double, 2>& V, Range i, Range j,
+                                  double v)
+{
+  V(i, j) = v;
+}
+void blitz_double_array_2d_set_arr_ri(Array<double, 2>& V, Range i, int j,
+                                      Array<double, 1> v)
+{
+  range_check(j, 0, V.cols());
+  V(i, j) = v;
+}
+void blitz_double_array_2d_set_arr_ir(Array<double, 2>& V, int i, Range j,
+                                      Array<double, 1> v)
+{
+  range_check(i, 0, V.rows());
+  V(i, j) = v;
+}
+void blitz_double_array_2d_set_arr_rr(Array<double, 2>& V, Range i, Range j,
+                                      Array<double, 2> v)
+{
+  V(i, j) = v;
+}
 
 std::string blitz_double_array_2d_tostring(const Array<double, 2>& V)
 {
@@ -95,35 +159,66 @@ std::string blitz_double_array_2d_tostring(const Array<double, 2>& V)
 
 // int 2d
 int blitz_int_array_2d_read(const Array<int, 2>& V, int i, int j)
-{ range_check(i, 0, V.rows()); 
-  range_check(j, 0, V.cols()); 
-  return V(i, j); }
-blitz::Array<int, 2> blitz_int_array_2d_slice_rr(const Array<int, 2>& V, Range i, Range j)
-{ return V(i, j); }
-blitz::Array<int, 1> blitz_int_array_2d_slice_ir(const Array<int, 2>& V, int i, Range j)
-{ range_check(i, 0, V.rows()); 
-  return V(i, j); }
-blitz::Array<int, 1> blitz_int_array_2d_slice_ri(const Array<int, 2>& V, Range i, int j)
-{ range_check(j, 0, V.cols()); 
-  return V(i, j); }
+{
+  range_check(i, 0, V.rows());
+  range_check(j, 0, V.cols());
+  return V(i, j);
+}
+blitz::Array<int, 2> blitz_int_array_2d_slice_rr(const Array<int, 2>& V,
+                                                 Range i, Range j)
+{
+  return V(i, j);
+}
+blitz::Array<int, 1> blitz_int_array_2d_slice_ir(const Array<int, 2>& V, int i,
+                                                 Range j)
+{
+  range_check(i, 0, V.rows());
+  return V(i, j);
+}
+blitz::Array<int, 1> blitz_int_array_2d_slice_ri(const Array<int, 2>& V,
+                                                 Range i, int j)
+{
+  range_check(j, 0, V.cols());
+  return V(i, j);
+}
 
 void blitz_int_array_2d_set_ii(Array<int, 2>& V, int i, int j, int v)
-{ range_check(i, 0, V.rows()); 
-  range_check(j, 0, V.cols()); 
-  V(i, j) = v; }
+{
+  range_check(i, 0, V.rows());
+  range_check(j, 0, V.cols());
+  V(i, j) = v;
+}
 void blitz_int_array_2d_set_ri(Array<int, 2>& V, Range i, int j, int v)
-{range_check(j, 0, V.cols()); 
-  V(i, j) = v; }
+{
+  range_check(j, 0, V.cols());
+  V(i, j) = v;
+}
 void blitz_int_array_2d_set_ir(Array<int, 2>& V, int i, Range j, int v)
-{ range_check(i, 0, V.rows()); V(i, j) = v; }
+{
+  range_check(i, 0, V.rows());
+  V(i, j) = v;
+}
 void blitz_int_array_2d_set_rr(Array<int, 2>& V, Range i, Range j, int v)
-{ V(i, j) = v; }
-void blitz_int_array_2d_set_arr_ri(Array<int, 2>& V, Range i, int j, Array<int, 1> v)
-{ range_check(j, 0, V.cols()); V(i, j) = v; }
-void blitz_int_array_2d_set_arr_ir(Array<int, 2>& V, int i, Range j, Array<int, 1> v)
-{ range_check(i, 0, V.rows()); V(i, j) = v; }
-void blitz_int_array_2d_set_arr_rr(Array<int, 2>& V, Range i, Range j, Array<int, 2> v)
-{ V(i, j) = v; }
+{
+  V(i, j) = v;
+}
+void blitz_int_array_2d_set_arr_ri(Array<int, 2>& V, Range i, int j,
+                                   Array<int, 1> v)
+{
+  range_check(j, 0, V.cols());
+  V(i, j) = v;
+}
+void blitz_int_array_2d_set_arr_ir(Array<int, 2>& V, int i, Range j,
+                                   Array<int, 1> v)
+{
+  range_check(i, 0, V.rows());
+  V(i, j) = v;
+}
+void blitz_int_array_2d_set_arr_rr(Array<int, 2>& V, Range i, Range j,
+                                   Array<int, 2> v)
+{
+  V(i, j) = v;
+}
 
 std::string blitz_int_array_2d_tostring(const Array<int, 2>& V)
 {
@@ -134,36 +229,66 @@ std::string blitz_int_array_2d_tostring(const Array<int, 2>& V)
 
 // bool 2d
 bool blitz_bool_array_2d_read(const Array<bool, 2>& V, int i, int j)
-{ range_check(i, 0, V.rows()); 
-  range_check(j, 0, V.cols()); 
-  return V(i, j); }
-blitz::Array<bool, 2> blitz_bool_array_2d_slice_rr(const Array<bool, 2>& V, Range i, Range j)
-{ return V(i, j); }
-blitz::Array<bool, 1> blitz_bool_array_2d_slice_ir(const Array<bool, 2>& V, int i, Range j)
-{ range_check(i, 0, V.rows()); 
-  return V(i, j); }
-blitz::Array<bool, 1> blitz_bool_array_2d_slice_ri(const Array<bool, 2>& V, Range i, int j)
-{ range_check(j, 0, V.cols()); 
-  return V(i, j); }
+{
+  range_check(i, 0, V.rows());
+  range_check(j, 0, V.cols());
+  return V(i, j);
+}
+blitz::Array<bool, 2> blitz_bool_array_2d_slice_rr(const Array<bool, 2>& V,
+                                                   Range i, Range j)
+{
+  return V(i, j);
+}
+blitz::Array<bool, 1> blitz_bool_array_2d_slice_ir(const Array<bool, 2>& V,
+                                                   int i, Range j)
+{
+  range_check(i, 0, V.rows());
+  return V(i, j);
+}
+blitz::Array<bool, 1> blitz_bool_array_2d_slice_ri(const Array<bool, 2>& V,
+                                                   Range i, int j)
+{
+  range_check(j, 0, V.cols());
+  return V(i, j);
+}
 
 void blitz_bool_array_2d_set_ii(Array<bool, 2>& V, int i, int j, bool v)
-{ range_check(i, 0, V.rows()); 
-  range_check(j, 0, V.cols()); 
-  V(i, j) = v; }
+{
+  range_check(i, 0, V.rows());
+  range_check(j, 0, V.cols());
+  V(i, j) = v;
+}
 void blitz_bool_array_2d_set_ri(Array<bool, 2>& V, Range i, int j, bool v)
-{ range_check(j, 0, V.cols()); 
-  V(i, j) = v; }
+{
+  range_check(j, 0, V.cols());
+  V(i, j) = v;
+}
 void blitz_bool_array_2d_set_ir(Array<bool, 2>& V, int i, Range j, bool v)
-{ range_check(i, 0, V.rows()); 
-  V(i, j) = v; }
+{
+  range_check(i, 0, V.rows());
+  V(i, j) = v;
+}
 void blitz_bool_array_2d_set_rr(Array<bool, 2>& V, Range i, Range j, bool v)
-{ V(i, j) = v; }
-void blitz_bool_array_2d_set_arr_ri(Array<bool, 2>& V, Range i, int j, Array<bool, 1> v)
-{ range_check(j, 0, V.cols()); V(i, j) = v; }
-void blitz_bool_array_2d_set_arr_ir(Array<bool, 2>& V, int i, Range j, Array<bool, 1> v)
-{ range_check(i, 0, V.rows()); V(i, j) = v; }
-void blitz_bool_array_2d_set_arr_rr(Array<bool, 2>& V, Range i, Range j, Array<bool, 2> v)
-{ V(i, j) = v; }
+{
+  V(i, j) = v;
+}
+void blitz_bool_array_2d_set_arr_ri(Array<bool, 2>& V, Range i, int j,
+                                    Array<bool, 1> v)
+{
+  range_check(j, 0, V.cols());
+  V(i, j) = v;
+}
+void blitz_bool_array_2d_set_arr_ir(Array<bool, 2>& V, int i, Range j,
+                                    Array<bool, 1> v)
+{
+  range_check(i, 0, V.rows());
+  V(i, j) = v;
+}
+void blitz_bool_array_2d_set_arr_rr(Array<bool, 2>& V, Range i, Range j,
+                                    Array<bool, 2> v)
+{
+  V(i, j) = v;
+}
 
 std::string blitz_bool_array_2d_tostring(const Array<bool, 2>& V)
 {
@@ -173,155 +298,318 @@ std::string blitz_bool_array_2d_tostring(const Array<bool, 2>& V)
 }
 
 // double 3d
-double blitz_double_array_3d_read(const Array<double, 3>& V, int i, int j, int k)
-{ return V(i, j, k); }
+double blitz_double_array_3d_read(const Array<double, 3>& V, int i, int j,
+                                  int k)
+{
+  return V(i, j, k);
+}
 
-blitz::Array<double, 3> blitz_double_array_3d_slice_rrr(const Array<double, 3>& V, Range i, Range j, Range k)
-{ return V(i, j, k); }
-blitz::Array<double, 2> blitz_double_array_3d_slice_irr(const Array<double, 3>& V, int i, Range j, Range k)
-{ return V(i, j, k); }
-blitz::Array<double, 2> blitz_double_array_3d_slice_rir(const Array<double, 3>& V, Range i, int j, Range k)
-{ return V(i, j, k); }
-blitz::Array<double, 2> blitz_double_array_3d_slice_rri(const Array<double, 3>& V, Range i, Range j, int k)
-{ return V(i, j, k); }
+blitz::Array<double, 3>
+blitz_double_array_3d_slice_rrr(const Array<double, 3>& V, Range i, Range j,
+                                Range k)
+{
+  return V(i, j, k);
+}
+blitz::Array<double, 2>
+blitz_double_array_3d_slice_irr(const Array<double, 3>& V, int i, Range j,
+                                Range k)
+{
+  return V(i, j, k);
+}
+blitz::Array<double, 2>
+blitz_double_array_3d_slice_rir(const Array<double, 3>& V, Range i, int j,
+                                Range k)
+{
+  return V(i, j, k);
+}
+blitz::Array<double, 2>
+blitz_double_array_3d_slice_rri(const Array<double, 3>& V, Range i, Range j,
+                                int k)
+{
+  return V(i, j, k);
+}
 
-blitz::Array<double, 1> blitz_double_array_3d_slice_rii(const Array<double, 3>& V, Range i, int j, int k)
-{ return V(i, j, k); }
-blitz::Array<double, 1> blitz_double_array_3d_slice_iri(const Array<double, 3>& V, int i, Range j, int k)
-{ return V(i, j, k); }
-blitz::Array<double, 1> blitz_double_array_3d_slice_iir(const Array<double, 3>& V, int i, int j, Range k)
-{ return V(i, j, k); }
+blitz::Array<double, 1>
+blitz_double_array_3d_slice_rii(const Array<double, 3>& V, Range i, int j,
+                                int k)
+{
+  return V(i, j, k);
+}
+blitz::Array<double, 1>
+blitz_double_array_3d_slice_iri(const Array<double, 3>& V, int i, Range j,
+                                int k)
+{
+  return V(i, j, k);
+}
+blitz::Array<double, 1>
+blitz_double_array_3d_slice_iir(const Array<double, 3>& V, int i, int j,
+                                Range k)
+{
+  return V(i, j, k);
+}
 
+void blitz_double_array_3d_set_rrr(Array<double, 3>& V, Range i, Range j,
+                                   Range k, double v)
+{
+  V(i, j, k) = v;
+}
 
-void blitz_double_array_3d_set_rrr(Array<double, 3>& V, Range i, Range j, Range k, double v)
-{ V(i, j, k) = v; }
+void blitz_double_array_3d_set_irr(Array<double, 3>& V, int i, Range j, Range k,
+                                   double v)
+{
+  V(i, j, k) = v;
+}
+void blitz_double_array_3d_set_rir(Array<double, 3>& V, Range i, int j, Range k,
+                                   double v)
+{
+  V(i, j, k) = v;
+}
+void blitz_double_array_3d_set_rri(Array<double, 3>& V, Range i, Range j, int k,
+                                   double v)
+{
+  V(i, j, k) = v;
+}
 
-void blitz_double_array_3d_set_irr(Array<double, 3>& V, int i, Range j, Range k, double v)
-{ V(i, j, k) = v; }
-void blitz_double_array_3d_set_rir(Array<double, 3>& V, Range i, int j, Range k, double v)
-{ V(i, j, k) = v; }
-void blitz_double_array_3d_set_rri(Array<double, 3>& V, Range i, Range j, int k, double v)
-{ V(i, j, k) = v; }
+void blitz_double_array_3d_set_iir(Array<double, 3>& V, int i, int j, Range k,
+                                   double v)
+{
+  V(i, j, k) = v;
+}
+void blitz_double_array_3d_set_iri(Array<double, 3>& V, int i, Range j, int k,
+                                   double v)
+{
+  V(i, j, k) = v;
+}
+void blitz_double_array_3d_set_rii(Array<double, 3>& V, Range i, int j, int k,
+                                   double v)
+{
+  V(i, j, k) = v;
+}
 
-void blitz_double_array_3d_set_iir(Array<double, 3>& V, int i, int j, Range k, double v)
-{ V(i, j, k) = v; }
-void blitz_double_array_3d_set_iri(Array<double, 3>& V, int i, Range j, int k, double v)
-{ V(i, j, k) = v; }
-void blitz_double_array_3d_set_rii(Array<double, 3>& V, Range i, int j, int k, double v)
-{ V(i, j, k) = v; }
+void blitz_double_array_3d_set_iii(Array<double, 3>& V, int i, int j, int k,
+                                   double v)
+{
+  V(i, j, k) = v;
+}
 
-void blitz_double_array_3d_set_iii(Array<double, 3>& V, int i, int j, int k, double v)
-{ V(i, j, k) = v; }
+void blitz_double_array_3d_set_arr_rrr(Array<double, 3>& V, Range i, Range j,
+                                       Range k, Array<double, 3> v)
+{
+  V(i, j, k) = v;
+}
 
-void blitz_double_array_3d_set_arr_rrr(Array<double, 3>& V, Range i, Range j, Range k, Array<double, 3> v)
-{ V(i, j, k) = v; }
+void blitz_double_array_3d_set_arr_irr(Array<double, 3>& V, int i, Range j,
+                                       Range k, Array<double, 2> v)
+{
+  V(i, j, k) = v;
+}
+void blitz_double_array_3d_set_arr_rir(Array<double, 3>& V, Range i, int j,
+                                       Range k, Array<double, 2> v)
+{
+  V(i, j, k) = v;
+}
+void blitz_double_array_3d_set_arr_rri(Array<double, 3>& V, Range i, Range j,
+                                       int k, Array<double, 2> v)
+{
+  V(i, j, k) = v;
+}
 
-void blitz_double_array_3d_set_arr_irr(Array<double, 3>& V, int i, Range j, Range k, Array<double, 2> v)
-{ V(i, j, k) = v; }
-void blitz_double_array_3d_set_arr_rir(Array<double, 3>& V, Range i, int j, Range k, Array<double, 2> v)
-{ V(i, j, k) = v; }
-void blitz_double_array_3d_set_arr_rri(Array<double, 3>& V, Range i, Range j, int k, Array<double, 2> v)
-{ V(i, j, k) = v; }
-
-void blitz_double_array_3d_set_arr_iir(Array<double, 3>& V, int i, int j, Range k, Array<double, 1> v)
-{ V(i, j, k) = v; }
-void blitz_double_array_3d_set_arr_iri(Array<double, 3>& V, int i, Range j, int k, Array<double, 1> v)
-{ V(i, j, k) = v; }
-void blitz_double_array_3d_set_arr_rii(Array<double, 3>& V, Range i, int j, int k, Array<double, 1> v)
-{ V(i, j, k) = v; }
+void blitz_double_array_3d_set_arr_iir(Array<double, 3>& V, int i, int j,
+                                       Range k, Array<double, 1> v)
+{
+  V(i, j, k) = v;
+}
+void blitz_double_array_3d_set_arr_iri(Array<double, 3>& V, int i, Range j,
+                                       int k, Array<double, 1> v)
+{
+  V(i, j, k) = v;
+}
+void blitz_double_array_3d_set_arr_rii(Array<double, 3>& V, Range i, int j,
+                                       int k, Array<double, 1> v)
+{
+  V(i, j, k) = v;
+}
 
 std::string blitz_double_array_3d_tostring(const Array<double, 3>& V)
 {
   std::ostringstream os;
-  os << "Array<double, 3>: "<< V;
+  os << "Array<double, 3>: " << V;
   return os.str();
 }
 
 // int 3d
 int blitz_int_array_3d_read(const Array<int, 3>& V, int i, int j, int k)
-{ return V(i, j, k); }
+{
+  return V(i, j, k);
+}
 
-blitz::Array<int, 3> blitz_int_array_3d_slice_rrr(const Array<int, 3>& V, Range i, Range j, Range k)
-{ return V(i, j, k); }
-blitz::Array<int, 2> blitz_int_array_3d_slice_irr(const Array<int, 3>& V, int i, Range j, Range k)
-{ return V(i, j, k); }
-blitz::Array<int, 2> blitz_int_array_3d_slice_rir(const Array<int, 3>& V, Range i, int j, Range k)
-{ return V(i, j, k); }
-blitz::Array<int, 2> blitz_int_array_3d_slice_rri(const Array<int, 3>& V, Range i, Range j, int k)
-{ return V(i, j, k); }
+blitz::Array<int, 3> blitz_int_array_3d_slice_rrr(const Array<int, 3>& V,
+                                                  Range i, Range j, Range k)
+{
+  return V(i, j, k);
+}
+blitz::Array<int, 2> blitz_int_array_3d_slice_irr(const Array<int, 3>& V, int i,
+                                                  Range j, Range k)
+{
+  return V(i, j, k);
+}
+blitz::Array<int, 2> blitz_int_array_3d_slice_rir(const Array<int, 3>& V,
+                                                  Range i, int j, Range k)
+{
+  return V(i, j, k);
+}
+blitz::Array<int, 2> blitz_int_array_3d_slice_rri(const Array<int, 3>& V,
+                                                  Range i, Range j, int k)
+{
+  return V(i, j, k);
+}
 
-blitz::Array<int, 1> blitz_int_array_3d_slice_rii(const Array<int, 3>& V, Range i, int j, int k)
-{ return V(i, j, k); }
-blitz::Array<int, 1> blitz_int_array_3d_slice_iri(const Array<int, 3>& V, int i, Range j, int k)
-{ return V(i, j, k); }
-blitz::Array<int, 1> blitz_int_array_3d_slice_iir(const Array<int, 3>& V, int i, int j, Range k)
-{ return V(i, j, k); }
+blitz::Array<int, 1> blitz_int_array_3d_slice_rii(const Array<int, 3>& V,
+                                                  Range i, int j, int k)
+{
+  return V(i, j, k);
+}
+blitz::Array<int, 1> blitz_int_array_3d_slice_iri(const Array<int, 3>& V, int i,
+                                                  Range j, int k)
+{
+  return V(i, j, k);
+}
+blitz::Array<int, 1> blitz_int_array_3d_slice_iir(const Array<int, 3>& V, int i,
+                                                  int j, Range k)
+{
+  return V(i, j, k);
+}
 
+void blitz_int_array_3d_set_rrr(Array<int, 3>& V, Range i, Range j, Range k,
+                                int v)
+{
+  V(i, j, k) = v;
+}
 
-void blitz_int_array_3d_set_rrr(Array<int, 3>& V, Range i, Range j, Range k, int v)
-{ V(i, j, k) = v; }
-
-void blitz_int_array_3d_set_irr(Array<int, 3>& V, int i, Range j, Range k, int v)
-{ V(i, j, k) = v; }
-void blitz_int_array_3d_set_rir(Array<int, 3>& V, Range i, int j, Range k, int v)
-{ V(i, j, k) = v; }
-void blitz_int_array_3d_set_rri(Array<int, 3>& V, Range i, Range j, int k, int v)
-{ V(i, j, k) = v; }
+void blitz_int_array_3d_set_irr(Array<int, 3>& V, int i, Range j, Range k,
+                                int v)
+{
+  V(i, j, k) = v;
+}
+void blitz_int_array_3d_set_rir(Array<int, 3>& V, Range i, int j, Range k,
+                                int v)
+{
+  V(i, j, k) = v;
+}
+void blitz_int_array_3d_set_rri(Array<int, 3>& V, Range i, Range j, int k,
+                                int v)
+{
+  V(i, j, k) = v;
+}
 
 void blitz_int_array_3d_set_iir(Array<int, 3>& V, int i, int j, Range k, int v)
-{ V(i, j, k) = v; }
+{
+  V(i, j, k) = v;
+}
 void blitz_int_array_3d_set_iri(Array<int, 3>& V, int i, Range j, int k, int v)
-{ V(i, j, k) = v; }
+{
+  V(i, j, k) = v;
+}
 void blitz_int_array_3d_set_rii(Array<int, 3>& V, Range i, int j, int k, int v)
-{ V(i, j, k) = v; }
+{
+  V(i, j, k) = v;
+}
 
 void blitz_int_array_3d_set_iii(Array<int, 3>& V, int i, int j, int k, int v)
-{ V(i, j, k) = v; }
+{
+  V(i, j, k) = v;
+}
 
-void blitz_int_array_3d_set_arr_rrr(Array<int, 3>& V, Range i, Range j, Range k, Array<int, 3> v)
-{ V(i, j, k) = v; }
+void blitz_int_array_3d_set_arr_rrr(Array<int, 3>& V, Range i, Range j, Range k,
+                                    Array<int, 3> v)
+{
+  V(i, j, k) = v;
+}
 
-void blitz_int_array_3d_set_arr_irr(Array<int, 3>& V, int i, Range j, Range k, Array<int, 2> v)
-{ V(i, j, k) = v; }
-void blitz_int_array_3d_set_arr_rir(Array<int, 3>& V, Range i, int j, Range k, Array<int, 2> v)
-{ V(i, j, k) = v; }
-void blitz_int_array_3d_set_arr_rri(Array<int, 3>& V, Range i, Range j, int k, Array<int, 2> v)
-{ V(i, j, k) = v; }
+void blitz_int_array_3d_set_arr_irr(Array<int, 3>& V, int i, Range j, Range k,
+                                    Array<int, 2> v)
+{
+  V(i, j, k) = v;
+}
+void blitz_int_array_3d_set_arr_rir(Array<int, 3>& V, Range i, int j, Range k,
+                                    Array<int, 2> v)
+{
+  V(i, j, k) = v;
+}
+void blitz_int_array_3d_set_arr_rri(Array<int, 3>& V, Range i, Range j, int k,
+                                    Array<int, 2> v)
+{
+  V(i, j, k) = v;
+}
 
-void blitz_int_array_3d_set_arr_iir(Array<int, 3>& V, int i, int j, Range k, Array<int, 1> v)
-{ V(i, j, k) = v; }
-void blitz_int_array_3d_set_arr_iri(Array<int, 3>& V, int i, Range j, int k, Array<int, 1> v)
-{ V(i, j, k) = v; }
-void blitz_int_array_3d_set_arr_rii(Array<int, 3>& V, Range i, int j, int k, Array<int, 1> v)
-{ V(i, j, k) = v; }
+void blitz_int_array_3d_set_arr_iir(Array<int, 3>& V, int i, int j, Range k,
+                                    Array<int, 1> v)
+{
+  V(i, j, k) = v;
+}
+void blitz_int_array_3d_set_arr_iri(Array<int, 3>& V, int i, Range j, int k,
+                                    Array<int, 1> v)
+{
+  V(i, j, k) = v;
+}
+void blitz_int_array_3d_set_arr_rii(Array<int, 3>& V, Range i, int j, int k,
+                                    Array<int, 1> v)
+{
+  V(i, j, k) = v;
+}
 
 std::string blitz_int_array_3d_tostring(const Array<int, 3>& V)
 {
   std::ostringstream os;
-  os << "Array<int, 3>: "<< V;
+  os << "Array<int, 3>: " << V;
   return os.str();
 }
 
 // bool 3d
 bool blitz_bool_array_3d_read(const Array<bool, 1>& V, int i, int j, int k)
-{ return V(i, j, k); }
+{
+  return V(i, j, k);
+}
 
 void blitz_bool_array_3d_set_iii(Array<bool, 3>& V, int i, int j, int k, bool v)
-{ V(i, j, k) = v; }
-void blitz_bool_array_3d_set_iir(Array<bool, 3>& V, int i, int j, Range k, bool v)
-{ V(i, j, k) = v; }
-void blitz_bool_array_3d_set_iri(Array<bool, 3>& V, int i, Range j, int k, bool v)
-{ V(i, j, k) = v; }
-void blitz_bool_array_3d_set_irr(Array<bool, 3>& V, int i, Range j, Range k, bool v)
-{ V(i, j, k) = v; }
-void blitz_bool_array_3d_set_rii(Array<bool, 3>& V, Range i, int j, int k, bool v)
-{ V(i, j, k) = v; }
-void blitz_bool_array_3d_set_rir(Array<bool, 3>& V, Range i, int j, Range k, bool v)
-{ V(i, j, k) = v; }
-void blitz_bool_array_3d_set_rri(Array<bool, 3>& V, Range i, Range j, int k, bool v)
-{ V(i, j, k) = v; }
-void blitz_bool_array_3d_set_rrr(Array<bool, 3>& V, Range i, Range j, Range k, bool v)
-{ V(i, j, k) = v; }
+{
+  V(i, j, k) = v;
+}
+void blitz_bool_array_3d_set_iir(Array<bool, 3>& V, int i, int j, Range k,
+                                 bool v)
+{
+  V(i, j, k) = v;
+}
+void blitz_bool_array_3d_set_iri(Array<bool, 3>& V, int i, Range j, int k,
+                                 bool v)
+{
+  V(i, j, k) = v;
+}
+void blitz_bool_array_3d_set_irr(Array<bool, 3>& V, int i, Range j, Range k,
+                                 bool v)
+{
+  V(i, j, k) = v;
+}
+void blitz_bool_array_3d_set_rii(Array<bool, 3>& V, Range i, int j, int k,
+                                 bool v)
+{
+  V(i, j, k) = v;
+}
+void blitz_bool_array_3d_set_rir(Array<bool, 3>& V, Range i, int j, Range k,
+                                 bool v)
+{
+  V(i, j, k) = v;
+}
+void blitz_bool_array_3d_set_rri(Array<bool, 3>& V, Range i, Range j, int k,
+                                 bool v)
+{
+  V(i, j, k) = v;
+}
+void blitz_bool_array_3d_set_rrr(Array<bool, 3>& V, Range i, Range j, Range k,
+                                 bool v)
+{
+  V(i, j, k) = v;
+}
 
 std::string blitz_bool_array_3d_tostring(const Array<bool, 3>& V)
 {
@@ -331,384 +619,777 @@ std::string blitz_bool_array_3d_tostring(const Array<bool, 3>& V)
 }
 
 // double 4d
-int blitz_double_array_4d_extent_4(const Array<double, 4>& V) {
+int blitz_double_array_4d_extent_4(const Array<double, 4>& V)
+{
   return V.extent(fourthDim);
 }
 
-double blitz_double_array_4d_read(const Array<double, 4>& V, int i, int j, int k, int l)
-{ return V(i, j, k, l); }
+double blitz_double_array_4d_read(const Array<double, 4>& V, int i, int j,
+                                  int k, int l)
+{
+  return V(i, j, k, l);
+}
 
-blitz::Array<double, 4> blitz_double_array_4d_slice_rrrr(const Array<double, 4>& V, Range i, Range j, Range k, Range l)
-{ return V(i, j, k, l); }
+blitz::Array<double, 4>
+blitz_double_array_4d_slice_rrrr(const Array<double, 4>& V, Range i, Range j,
+                                 Range k, Range l)
+{
+  return V(i, j, k, l);
+}
 
-blitz::Array<double, 3> blitz_double_array_4d_slice_irrr(const Array<double, 4>& V, int i, Range j, Range k, Range l)
-{ return V(i, j, k, l); }
-blitz::Array<double, 3> blitz_double_array_4d_slice_rirr(const Array<double, 4>& V, Range i, int j, Range k, Range l)
-{ return V(i, j, k, l); }
-blitz::Array<double, 3> blitz_double_array_4d_slice_rrir(const Array<double, 4>& V, Range i, Range j, int k, Range l)
-{ return V(i, j, k, l); }
-blitz::Array<double, 3> blitz_double_array_4d_slice_rrri(const Array<double, 4>& V, Range i, Range j, Range k, int l)
-{ return V(i, j, k, l); }
+blitz::Array<double, 3>
+blitz_double_array_4d_slice_irrr(const Array<double, 4>& V, int i, Range j,
+                                 Range k, Range l)
+{
+  return V(i, j, k, l);
+}
+blitz::Array<double, 3>
+blitz_double_array_4d_slice_rirr(const Array<double, 4>& V, Range i, int j,
+                                 Range k, Range l)
+{
+  return V(i, j, k, l);
+}
+blitz::Array<double, 3>
+blitz_double_array_4d_slice_rrir(const Array<double, 4>& V, Range i, Range j,
+                                 int k, Range l)
+{
+  return V(i, j, k, l);
+}
+blitz::Array<double, 3>
+blitz_double_array_4d_slice_rrri(const Array<double, 4>& V, Range i, Range j,
+                                 Range k, int l)
+{
+  return V(i, j, k, l);
+}
 
-blitz::Array<double, 2> blitz_double_array_4d_slice_iirr(const Array<double, 4>& V, int i, int j, Range k, Range l)
-{ return V(i, j, k, l); }
-blitz::Array<double, 2> blitz_double_array_4d_slice_riir(const Array<double, 4>& V, Range i, int j, int k, Range l)
-{ return V(i, j, k, l); }
-blitz::Array<double, 2> blitz_double_array_4d_slice_rrii(const Array<double, 4>& V, Range i, Range j, int k, int l)
-{ return V(i, j, k, l); }
-blitz::Array<double, 2> blitz_double_array_4d_slice_irir(const Array<double, 4>& V, int i, Range j, int k, Range l)
-{ return V(i, j, k, l); }
-blitz::Array<double, 2> blitz_double_array_4d_slice_irri(const Array<double, 4>& V, int i, Range j, Range k, int l)
-{ return V(i, j, k, l); }
-blitz::Array<double, 2> blitz_double_array_4d_slice_riri(const Array<double, 4>& V, Range i, int j, Range k, int l)
-{ return V(i, j, k, l); }
+blitz::Array<double, 2>
+blitz_double_array_4d_slice_iirr(const Array<double, 4>& V, int i, int j,
+                                 Range k, Range l)
+{
+  return V(i, j, k, l);
+}
+blitz::Array<double, 2>
+blitz_double_array_4d_slice_riir(const Array<double, 4>& V, Range i, int j,
+                                 int k, Range l)
+{
+  return V(i, j, k, l);
+}
+blitz::Array<double, 2>
+blitz_double_array_4d_slice_rrii(const Array<double, 4>& V, Range i, Range j,
+                                 int k, int l)
+{
+  return V(i, j, k, l);
+}
+blitz::Array<double, 2>
+blitz_double_array_4d_slice_irir(const Array<double, 4>& V, int i, Range j,
+                                 int k, Range l)
+{
+  return V(i, j, k, l);
+}
+blitz::Array<double, 2>
+blitz_double_array_4d_slice_irri(const Array<double, 4>& V, int i, Range j,
+                                 Range k, int l)
+{
+  return V(i, j, k, l);
+}
+blitz::Array<double, 2>
+blitz_double_array_4d_slice_riri(const Array<double, 4>& V, Range i, int j,
+                                 Range k, int l)
+{
+  return V(i, j, k, l);
+}
 
-blitz::Array<double, 1> blitz_double_array_4d_slice_iiir(const Array<double, 4>& V, int i, int j, int k, Range l)
-{ return V(i, j, k, l); }
-blitz::Array<double, 1> blitz_double_array_4d_slice_riii(const Array<double, 4>& V, Range i, int j, int k, int l)
-{ return V(i, j, k, l); }
+blitz::Array<double, 1>
+blitz_double_array_4d_slice_iiir(const Array<double, 4>& V, int i, int j, int k,
+                                 Range l)
+{
+  return V(i, j, k, l);
+}
+blitz::Array<double, 1>
+blitz_double_array_4d_slice_riii(const Array<double, 4>& V, Range i, int j,
+                                 int k, int l)
+{
+  return V(i, j, k, l);
+}
 
-void blitz_double_array_4d_set_rrrr(Array<double, 4>& V, Range i, Range j, Range k, Range l, double v)
-{ V(i, j, k, l) = v; }
+void blitz_double_array_4d_set_rrrr(Array<double, 4>& V, Range i, Range j,
+                                    Range k, Range l, double v)
+{
+  V(i, j, k, l) = v;
+}
 
-void blitz_double_array_4d_set_irrr(Array<double, 4>& V, int i, Range j, Range k, Range l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_rirr(Array<double, 4>& V, Range i, int j, Range k, Range l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_rrir(Array<double, 4>& V, Range i, Range j, int k, Range l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_rrri(Array<double, 4>& V, Range i, Range j, Range k, int l, double v)
-{ V(i, j, k, l) = v; }
+void blitz_double_array_4d_set_irrr(Array<double, 4>& V, int i, Range j,
+                                    Range k, Range l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_rirr(Array<double, 4>& V, Range i, int j,
+                                    Range k, Range l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_rrir(Array<double, 4>& V, Range i, Range j,
+                                    int k, Range l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_rrri(Array<double, 4>& V, Range i, Range j,
+                                    Range k, int l, double v)
+{
+  V(i, j, k, l) = v;
+}
 
-void blitz_double_array_4d_set_iirr(Array<double, 4>& V, int i, int j, Range k, Range l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_riir(Array<double, 4>& V, Range i, int j, int k, Range l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_rrii(Array<double, 4>& V, Range i, Range j, int k, int l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_irir(Array<double, 4>& V, int i, Range j, int k, Range l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_irri(Array<double, 4>& V, int i, Range j, Range k, int l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_riri(Array<double, 4>& V, Range i, int j, Range k, int l, double v)
-{ V(i, j, k, l) = v; }
+void blitz_double_array_4d_set_iirr(Array<double, 4>& V, int i, int j, Range k,
+                                    Range l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_riir(Array<double, 4>& V, Range i, int j, int k,
+                                    Range l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_rrii(Array<double, 4>& V, Range i, Range j,
+                                    int k, int l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_irir(Array<double, 4>& V, int i, Range j, int k,
+                                    Range l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_irri(Array<double, 4>& V, int i, Range j,
+                                    Range k, int l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_riri(Array<double, 4>& V, Range i, int j,
+                                    Range k, int l, double v)
+{
+  V(i, j, k, l) = v;
+}
 
-void blitz_double_array_4d_set_riii(Array<double, 4>& V, Range i, int j, int k, int l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_irii(Array<double, 4>& V, int i, Range j, int k, int l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_iiri(Array<double, 4>& V, int i, int j, Range k, int l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_iiir(Array<double, 4>& V, int i, int j, int k, Range l, double v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_iiii(Array<double, 4>& V, int i, int j, int k, int l, double v)
-{ V(i, j, k, l) = v; }
+void blitz_double_array_4d_set_riii(Array<double, 4>& V, Range i, int j, int k,
+                                    int l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_irii(Array<double, 4>& V, int i, Range j, int k,
+                                    int l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_iiri(Array<double, 4>& V, int i, int j, Range k,
+                                    int l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_iiir(Array<double, 4>& V, int i, int j, int k,
+                                    Range l, double v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_iiii(Array<double, 4>& V, int i, int j, int k,
+                                    int l, double v)
+{
+  V(i, j, k, l) = v;
+}
 
-void blitz_double_array_4d_set_arr_irrr(Array<double, 4>& V, int i, Range j, Range k, Range l, Array<double, 3>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_rirr(Array<double, 4>& V, Range i, int j, Range k, Range l, Array<double, 3>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_rrir(Array<double, 4>& V, Range i, Range j, int k, Range l, Array<double, 3>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_rrri(Array<double, 4>& V, Range i, Range j, Range k, int l, Array<double, 3>& v)
-{ V(i, j, k, l) = v; }
+void blitz_double_array_4d_set_arr_irrr(Array<double, 4>& V, int i, Range j,
+                                        Range k, Range l, Array<double, 3>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_rirr(Array<double, 4>& V, Range i, int j,
+                                        Range k, Range l, Array<double, 3>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_rrir(Array<double, 4>& V, Range i, Range j,
+                                        int k, Range l, Array<double, 3>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_rrri(Array<double, 4>& V, Range i, Range j,
+                                        Range k, int l, Array<double, 3>& v)
+{
+  V(i, j, k, l) = v;
+}
 
-void blitz_double_array_4d_set_arr_iirr(Array<double, 4>& V, int i, int j, Range k, Range l, Array<double, 2>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_riir(Array<double, 4>& V, Range i, int j, int k, Range l, Array<double, 2>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_rrii(Array<double, 4>& V, Range i, Range j, int k, int l, Array<double, 2>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_irir(Array<double, 4>& V, int i, Range j, int k, Range l, Array<double, 2>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_irri(Array<double, 4>& V, int i, Range j, Range k, int l, Array<double, 2>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_riri(Array<double, 4>& V, Range i, int j, Range k, int l, Array<double, 2>& v)
-{ V(i, j, k, l) = v; }
+void blitz_double_array_4d_set_arr_iirr(Array<double, 4>& V, int i, int j,
+                                        Range k, Range l, Array<double, 2>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_riir(Array<double, 4>& V, Range i, int j,
+                                        int k, Range l, Array<double, 2>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_rrii(Array<double, 4>& V, Range i, Range j,
+                                        int k, int l, Array<double, 2>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_irir(Array<double, 4>& V, int i, Range j,
+                                        int k, Range l, Array<double, 2>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_irri(Array<double, 4>& V, int i, Range j,
+                                        Range k, int l, Array<double, 2>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_riri(Array<double, 4>& V, Range i, int j,
+                                        Range k, int l, Array<double, 2>& v)
+{
+  V(i, j, k, l) = v;
+}
 
-void blitz_double_array_4d_set_arr_riii(Array<double, 4>& V, Range i, int j, int k, int l, Array<double, 1>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_irii(Array<double, 4>& V, int i, Range j, int k, int l, Array<double, 1>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_iiri(Array<double, 4>& V, int i, int j, Range k, int l, Array<double, 1>& v)
-{ V(i, j, k, l) = v; }
-void blitz_double_array_4d_set_arr_iiir(Array<double, 4>& V, int i, int j, int k, Range l, Array<double, 1>& v)
-{ V(i, j, k, l) = v; }
+void blitz_double_array_4d_set_arr_riii(Array<double, 4>& V, Range i, int j,
+                                        int k, int l, Array<double, 1>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_irii(Array<double, 4>& V, int i, Range j,
+                                        int k, int l, Array<double, 1>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_iiri(Array<double, 4>& V, int i, int j,
+                                        Range k, int l, Array<double, 1>& v)
+{
+  V(i, j, k, l) = v;
+}
+void blitz_double_array_4d_set_arr_iiir(Array<double, 4>& V, int i, int j,
+                                        int k, Range l, Array<double, 1>& v)
+{
+  V(i, j, k, l) = v;
+}
 
 std::string blitz_double_array_4d_tostring(const Array<double, 4>& V)
 {
   std::ostringstream os;
-  os << "Array<double, 4>: "<< V;
+  os << "Array<double, 4>: " << V;
   return os.str();
-} 
+}
 // double 5d
-int blitz_double_array_5d_extent_4(const Array<double, 5>& V) {
+int blitz_double_array_5d_extent_4(const Array<double, 5>& V)
+{
   return V.extent(fourthDim);
 }
 
-int blitz_double_array_5d_extent_5(const Array<double, 5>& V) {
+int blitz_double_array_5d_extent_5(const Array<double, 5>& V)
+{
   return V.extent(fifthDim);
 }
 
-double blitz_double_array_5d_read(const Array<double, 5>& V, int i, int j, int k, int l, int m)
-{ return V(i, j, k, l, m); }
+double blitz_double_array_5d_read(const Array<double, 5>& V, int i, int j,
+                                  int k, int l, int m)
+{
+  return V(i, j, k, l, m);
+}
 
-blitz::Array<double, 5> blitz_double_array_5d_slice_rrrrr(const Array<double, 5>& V, Range i, Range j, Range k, Range l, Range m)
-{ return V(i, j, k, l, m); }
+blitz::Array<double, 5>
+blitz_double_array_5d_slice_rrrrr(const Array<double, 5>& V, Range i, Range j,
+                                  Range k, Range l, Range m)
+{
+  return V(i, j, k, l, m);
+}
 
-blitz::Array<double, 4> blitz_double_array_5d_slice_irrrr(const Array<double, 5>& V, int i, Range j, Range k, Range l, Range m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 4> blitz_double_array_5d_slice_rirrr(const Array<double, 5>& V, Range i, int j, Range k, Range l, Range m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 4> blitz_double_array_5d_slice_rrirr(const Array<double, 5>& V, Range i, Range j, int k, Range l, Range m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 4> blitz_double_array_5d_slice_rrrir(const Array<double, 5>& V, Range i, Range j, Range k, int l, Range m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 4> blitz_double_array_5d_slice_rrrri(const Array<double, 5>& V, Range i, Range j, Range k, Range l, int m)
-{ return V(i, j, k, l, m); }
+blitz::Array<double, 4>
+blitz_double_array_5d_slice_irrrr(const Array<double, 5>& V, int i, Range j,
+                                  Range k, Range l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 4>
+blitz_double_array_5d_slice_rirrr(const Array<double, 5>& V, Range i, int j,
+                                  Range k, Range l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 4>
+blitz_double_array_5d_slice_rrirr(const Array<double, 5>& V, Range i, Range j,
+                                  int k, Range l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 4>
+blitz_double_array_5d_slice_rrrir(const Array<double, 5>& V, Range i, Range j,
+                                  Range k, int l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 4>
+blitz_double_array_5d_slice_rrrri(const Array<double, 5>& V, Range i, Range j,
+                                  Range k, Range l, int m)
+{
+  return V(i, j, k, l, m);
+}
 
-blitz::Array<double, 3> blitz_double_array_5d_slice_iirrr(const Array<double, 5>& V, int i, int j, Range k, Range l, Range m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 3> blitz_double_array_5d_slice_irirr(const Array<double, 5>& V, int i, Range j, int k, Range l, Range m) 
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 3> blitz_double_array_5d_slice_irrir(const Array<double, 5>& V, int i, Range j, Range k, int l, Range m) 
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 3> blitz_double_array_5d_slice_irrri(const Array<double, 5>& V, int i, Range j, Range k, Range l, int m) 
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 3> blitz_double_array_5d_slice_riirr(const Array<double, 5>& V, Range i, int j, int k, Range l, Range m) 
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 3> blitz_double_array_5d_slice_ririr(const Array<double, 5>& V, Range i, int j, Range k, int l, Range m) 
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 3> blitz_double_array_5d_slice_rirri(const Array<double, 5>& V, Range i, int j, Range k, Range l, int m) 
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 3> blitz_double_array_5d_slice_rriir(const Array<double, 5>& V, Range i, Range j, int k, int l, Range m) 
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 3> blitz_double_array_5d_slice_rriri(const Array<double, 5>& V, Range i, Range j, int k, Range l, int m) 
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 3> blitz_double_array_5d_slice_rrrii(const Array<double, 5>& V, Range i, Range j, Range k, int l, int m) 
-{ return V(i, j, k, l, m); }
+blitz::Array<double, 3>
+blitz_double_array_5d_slice_iirrr(const Array<double, 5>& V, int i, int j,
+                                  Range k, Range l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 3>
+blitz_double_array_5d_slice_irirr(const Array<double, 5>& V, int i, Range j,
+                                  int k, Range l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 3>
+blitz_double_array_5d_slice_irrir(const Array<double, 5>& V, int i, Range j,
+                                  Range k, int l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 3>
+blitz_double_array_5d_slice_irrri(const Array<double, 5>& V, int i, Range j,
+                                  Range k, Range l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 3>
+blitz_double_array_5d_slice_riirr(const Array<double, 5>& V, Range i, int j,
+                                  int k, Range l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 3>
+blitz_double_array_5d_slice_ririr(const Array<double, 5>& V, Range i, int j,
+                                  Range k, int l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 3>
+blitz_double_array_5d_slice_rirri(const Array<double, 5>& V, Range i, int j,
+                                  Range k, Range l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 3>
+blitz_double_array_5d_slice_rriir(const Array<double, 5>& V, Range i, Range j,
+                                  int k, int l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 3>
+blitz_double_array_5d_slice_rriri(const Array<double, 5>& V, Range i, Range j,
+                                  int k, Range l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 3>
+blitz_double_array_5d_slice_rrrii(const Array<double, 5>& V, Range i, Range j,
+                                  Range k, int l, int m)
+{
+  return V(i, j, k, l, m);
+}
 
-blitz::Array<double, 2> blitz_double_array_5d_slice_rriii(const Array<double, 5>& V, Range i, Range j, int k, int l, int m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 2> blitz_double_array_5d_slice_ririi(const Array<double, 5>& V, Range i, int j, Range k, int l, int m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 2> blitz_double_array_5d_slice_riiri(const Array<double, 5>& V, Range i, int j, int k, Range l, int m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 2> blitz_double_array_5d_slice_irrii(const Array<double, 5>& V, int i, Range j, Range k, int l, int m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 2> blitz_double_array_5d_slice_iriri(const Array<double, 5>& V, int i, Range j, int k, Range l, int m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 2> blitz_double_array_5d_slice_iirri(const Array<double, 5>& V, int i, int j, Range k, Range l, int m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 2> blitz_double_array_5d_slice_iirir(const Array<double, 5>& V, int i, int j, Range k, int l, Range m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 2> blitz_double_array_5d_slice_riiir(const Array<double, 5>& V, Range i, int j, int k, int l, Range m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 2> blitz_double_array_5d_slice_iriir(const Array<double, 5>& V, int i, Range j, int k, int l, Range m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 2> blitz_double_array_5d_slice_iiirr(const Array<double, 5>& V, int i, int j, int k, Range l, Range m)
-{ return V(i, j, k, l, m); }
+blitz::Array<double, 2>
+blitz_double_array_5d_slice_rriii(const Array<double, 5>& V, Range i, Range j,
+                                  int k, int l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 2>
+blitz_double_array_5d_slice_ririi(const Array<double, 5>& V, Range i, int j,
+                                  Range k, int l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 2>
+blitz_double_array_5d_slice_riiri(const Array<double, 5>& V, Range i, int j,
+                                  int k, Range l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 2>
+blitz_double_array_5d_slice_irrii(const Array<double, 5>& V, int i, Range j,
+                                  Range k, int l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 2>
+blitz_double_array_5d_slice_iriri(const Array<double, 5>& V, int i, Range j,
+                                  int k, Range l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 2>
+blitz_double_array_5d_slice_iirri(const Array<double, 5>& V, int i, int j,
+                                  Range k, Range l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 2>
+blitz_double_array_5d_slice_iirir(const Array<double, 5>& V, int i, int j,
+                                  Range k, int l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 2>
+blitz_double_array_5d_slice_riiir(const Array<double, 5>& V, Range i, int j,
+                                  int k, int l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 2>
+blitz_double_array_5d_slice_iriir(const Array<double, 5>& V, int i, Range j,
+                                  int k, int l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 2>
+blitz_double_array_5d_slice_iiirr(const Array<double, 5>& V, int i, int j,
+                                  int k, Range l, Range m)
+{
+  return V(i, j, k, l, m);
+}
 
-blitz::Array<double, 1> blitz_double_array_5d_slice_iirii(const Array<double, 5>& V, int i, int j, Range k, int l, int m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 1> blitz_double_array_5d_slice_iiiri(const Array<double, 5>& V, int i, int j, int k, Range l, int m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 1> blitz_double_array_5d_slice_iiiir(const Array<double, 5>& V, int i, int j, int k, int l, Range m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 1> blitz_double_array_5d_slice_riiii(const Array<double, 5>& V, Range i, int j, int k, int l, int m)
-{ return V(i, j, k, l, m); }
-blitz::Array<double, 1> blitz_double_array_5d_slice_iriii(const Array<double, 5>& V, int i, Range j, int k, int l, int m)
-{ return V(i, j, k, l, m); }
+blitz::Array<double, 1>
+blitz_double_array_5d_slice_iirii(const Array<double, 5>& V, int i, int j,
+                                  Range k, int l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 1>
+blitz_double_array_5d_slice_iiiri(const Array<double, 5>& V, int i, int j,
+                                  int k, Range l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 1>
+blitz_double_array_5d_slice_iiiir(const Array<double, 5>& V, int i, int j,
+                                  int k, int l, Range m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 1>
+blitz_double_array_5d_slice_riiii(const Array<double, 5>& V, Range i, int j,
+                                  int k, int l, int m)
+{
+  return V(i, j, k, l, m);
+}
+blitz::Array<double, 1>
+blitz_double_array_5d_slice_iriii(const Array<double, 5>& V, int i, Range j,
+                                  int k, int l, int m)
+{
+  return V(i, j, k, l, m);
+}
 
+void blitz_double_array_5d_set_iiiii(Array<double, 5>& V, int i, int j, int k,
+                                     int l, int m, double v)
+{
+  V(i, j, k, l, m) = v;
+}
 
-void blitz_double_array_5d_set_iiiii(Array<double, 5>& V, int i, int j, int k, int l, int m, double v)
-{ V(i, j, k, l, m) = v; }
+void blitz_double_array_5d_set_rrrrr_val(Array<double, 5>& V, Range i, Range j,
+                                         Range k, Range l, Range m, double v)
+{
+  V(i, j, k, l, m) = v;
+}
 
-void blitz_double_array_5d_set_rrrrr_val(Array<double, 5>& V, Range i, Range j, Range k, Range l, Range m, double v)
-{ V(i, j, k, l, m) = v; }
+void blitz_double_array_5d_set_rrrrr_arr(Array<double, 5>& V, Range i, Range j,
+                                         Range k, Range l, Range m,
+                                         blitz::Array<double, 5> v)
+{
+  V(i, j, k, l, m) = v;
+}
 
-void blitz_double_array_5d_set_rrrrr_arr(Array<double, 5>& V, Range i, Range j, Range k, Range l, Range m, blitz::Array<double, 5> v)
-{ V(i, j, k, l, m) = v; }
+void blitz_double_array_5d_set_irrrr(Array<double, 5>& V, int i, Range j,
+                                     Range k, Range l, Range m,
+                                     blitz::Array<double, 4> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_rirrr(Array<double, 5>& V, Range i, int j,
+                                     Range k, Range l, Range m,
+                                     blitz::Array<double, 4> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_rrirr(Array<double, 5>& V, Range i, Range j,
+                                     int k, Range l, Range m,
+                                     blitz::Array<double, 4> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_rrrir(Array<double, 5>& V, Range i, Range j,
+                                     Range k, int l, Range m,
+                                     blitz::Array<double, 4> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_rrrri(Array<double, 5>& V, Range i, Range j,
+                                     Range k, Range l, int m,
+                                     blitz::Array<double, 4> v)
+{
+  V(i, j, k, l, m) = v;
+}
 
-void blitz_double_array_5d_set_irrrr(Array<double, 5>& V, int i, Range j, Range k, Range l, Range m, blitz::Array<double, 4> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_rirrr(Array<double, 5>& V, Range i, int j, Range k, Range l, Range m, blitz::Array<double, 4> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_rrirr(Array<double, 5>& V, Range i, Range j, int k, Range l, Range m, blitz::Array<double, 4> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_rrrir(Array<double, 5>& V, Range i, Range j, Range k, int l, Range m, blitz::Array<double, 4> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_rrrri(Array<double, 5>& V, Range i, Range j, Range k, Range l, int m, blitz::Array<double, 4> v)
-{ V(i, j, k, l, m) = v; }
+void blitz_double_array_5d_set_iirrr(Array<double, 5>& V, int i, int j, Range k,
+                                     Range l, Range m,
+                                     blitz::Array<double, 3> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_irirr(Array<double, 5>& V, int i, Range j, int k,
+                                     Range l, Range m,
+                                     blitz::Array<double, 3> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_irrir(Array<double, 5>& V, int i, Range j,
+                                     Range k, int l, Range m,
+                                     blitz::Array<double, 3> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_irrri(Array<double, 5>& V, int i, Range j,
+                                     Range k, Range l, int m,
+                                     blitz::Array<double, 3> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_riirr(Array<double, 5>& V, Range i, int j, int k,
+                                     Range l, Range m,
+                                     blitz::Array<double, 3> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_ririr(Array<double, 5>& V, Range i, int j,
+                                     Range k, int l, Range m,
+                                     blitz::Array<double, 3> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_rirri(Array<double, 5>& V, Range i, int j,
+                                     Range k, Range l, int m,
+                                     blitz::Array<double, 3> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_rriir(Array<double, 5>& V, Range i, Range j,
+                                     int k, int l, Range m,
+                                     blitz::Array<double, 3> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_rriri(Array<double, 5>& V, Range i, Range j,
+                                     int k, Range l, int m,
+                                     blitz::Array<double, 3> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_rrrii(Array<double, 5>& V, Range i, Range j,
+                                     Range k, int l, int m,
+                                     blitz::Array<double, 3> v)
+{
+  V(i, j, k, l, m) = v;
+}
 
-void blitz_double_array_5d_set_iirrr(Array<double, 5>& V, int i, int j, Range k, Range l, Range m, blitz::Array<double, 3> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_irirr(Array<double, 5>& V, int i, Range j, int k, Range l, Range m, blitz::Array<double, 3> v) 
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_irrir(Array<double, 5>& V, int i, Range j, Range k, int l, Range m, blitz::Array<double, 3> v) 
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_irrri(Array<double, 5>& V, int i, Range j, Range k, Range l, int m, blitz::Array<double, 3> v) 
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_riirr(Array<double, 5>& V, Range i, int j, int k, Range l, Range m, blitz::Array<double, 3> v) 
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_ririr(Array<double, 5>& V, Range i, int j, Range k, int l, Range m, blitz::Array<double, 3> v) 
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_rirri(Array<double, 5>& V, Range i, int j, Range k, Range l, int m, blitz::Array<double, 3> v) 
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_rriir(Array<double, 5>& V, Range i, Range j, int k, int l, Range m, blitz::Array<double, 3> v) 
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_rriri(Array<double, 5>& V, Range i, Range j, int k, Range l, int m, blitz::Array<double, 3> v) 
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_rrrii(Array<double, 5>& V, Range i, Range j, Range k, int l, int m, blitz::Array<double, 3> v) 
-{ V(i, j, k, l, m) = v; }
+void blitz_double_array_5d_set_rriii(Array<double, 5>& V, Range i, Range j,
+                                     int k, int l, int m,
+                                     blitz::Array<double, 2> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_ririi(Array<double, 5>& V, Range i, int j,
+                                     Range k, int l, int m,
+                                     blitz::Array<double, 2> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_riiri(Array<double, 5>& V, Range i, int j, int k,
+                                     Range l, int m, blitz::Array<double, 2> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_irrii(Array<double, 5>& V, int i, Range j,
+                                     Range k, int l, int m,
+                                     blitz::Array<double, 2> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_iriri(Array<double, 5>& V, int i, Range j, int k,
+                                     Range l, int m, blitz::Array<double, 2> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_iirri(Array<double, 5>& V, int i, int j, Range k,
+                                     Range l, int m, blitz::Array<double, 2> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_iirir(Array<double, 5>& V, int i, int j, Range k,
+                                     int l, Range m, blitz::Array<double, 2> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_riiir(Array<double, 5>& V, Range i, int j, int k,
+                                     int l, Range m, blitz::Array<double, 2> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_iriir(Array<double, 5>& V, int i, Range j, int k,
+                                     int l, Range m, blitz::Array<double, 2> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_iiirr(Array<double, 5>& V, int i, int j, int k,
+                                     Range l, Range m,
+                                     blitz::Array<double, 2> v)
+{
+  V(i, j, k, l, m) = v;
+}
 
-void blitz_double_array_5d_set_rriii(Array<double, 5>& V, Range i, Range j, int k, int l, int m, blitz::Array<double, 2> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_ririi(Array<double, 5>& V, Range i, int j, Range k, int l, int m, blitz::Array<double, 2> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_riiri(Array<double, 5>& V, Range i, int j, int k, Range l, int m, blitz::Array<double, 2> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_irrii(Array<double, 5>& V, int i, Range j, Range k, int l, int m, blitz::Array<double, 2> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_iriri(Array<double, 5>& V, int i, Range j, int k, Range l, int m, blitz::Array<double, 2> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_iirri(Array<double, 5>& V, int i, int j, Range k, Range l, int m, blitz::Array<double, 2> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_iirir(Array<double, 5>& V, int i, int j, Range k, int l, Range m, blitz::Array<double, 2> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_riiir(Array<double, 5>& V, Range i, int j, int k, int l, Range m, blitz::Array<double, 2> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_iriir(Array<double, 5>& V, int i, Range j, int k, int l, Range m, blitz::Array<double, 2> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_iiirr(Array<double, 5>& V, int i, int j, int k, Range l, Range m, blitz::Array<double, 2> v)
-{ V(i, j, k, l, m) = v; }
-
-void blitz_double_array_5d_set_iirii(Array<double, 5>& V, int i, int j, Range k, int l, int m, blitz::Array<double, 1> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_iiiri(Array<double, 5>& V, int i, int j, int k, Range l, int m, blitz::Array<double, 1> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_iiiir(Array<double, 5>& V, int i, int j, int k, int l, Range m, blitz::Array<double, 1> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_riiii(Array<double, 5>& V, Range i, int j, int k, int l, int m, blitz::Array<double, 1> v)
-{ V(i, j, k, l, m) = v; }
-void blitz_double_array_5d_set_iriii(Array<double, 5>& V, int i, Range j, int k, int l, int m, blitz::Array<double, 1> v)
-{ V(i, j, k, l, m) = v; }
+void blitz_double_array_5d_set_iirii(Array<double, 5>& V, int i, int j, Range k,
+                                     int l, int m, blitz::Array<double, 1> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_iiiri(Array<double, 5>& V, int i, int j, int k,
+                                     Range l, int m, blitz::Array<double, 1> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_iiiir(Array<double, 5>& V, int i, int j, int k,
+                                     int l, Range m, blitz::Array<double, 1> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_riiii(Array<double, 5>& V, Range i, int j, int k,
+                                     int l, int m, blitz::Array<double, 1> v)
+{
+  V(i, j, k, l, m) = v;
+}
+void blitz_double_array_5d_set_iriii(Array<double, 5>& V, int i, Range j, int k,
+                                     int l, int m, blitz::Array<double, 1> v)
+{
+  V(i, j, k, l, m) = v;
+}
 
 std::string blitz_double_array_5d_tostring(const Array<double, 5>& V)
 {
   std::ostringstream os;
-  os << "Array<double, 5>: "<< V;
+  os << "Array<double, 5>: " << V;
   return os.str();
 }
 
 // Math operations
 
-template <class Vt>
-Vt blitz_oper_add_double(const Vt& Arr, const double v) {
-  Vt res( Arr + v );
+template<class Vt> Vt blitz_oper_add_double(const Vt& Arr, const double v)
+{
+  Vt res(Arr + v);
   return res;
 }
 
-template <class Vt>
-Vt double_oper_add_blitz(const double v, const Vt& Arr) {
-  Vt res( v + Arr );
+template<class Vt> Vt double_oper_add_blitz(const double v, const Vt& Arr)
+{
+  Vt res(v + Arr);
   return res;
 }
 
-template <class Vt>
-Vt blitz_oper_add_array(const Vt& Arr, const Vt v) {
-  Vt res( Arr + v );
+template<class Vt> Vt blitz_oper_add_array(const Vt& Arr, const Vt v)
+{
+  Vt res(Arr + v);
   return res;
 }
 
-template <class Vt>
-Vt blitz_oper_sub_double(const Vt& Arr, const double v) {
-  Vt res( Arr - v );
+template<class Vt> Vt blitz_oper_sub_double(const Vt& Arr, const double v)
+{
+  Vt res(Arr - v);
   return res;
 }
 
-template <class Vt>
-Vt double_oper_sub_blitz(const double v, const Vt& Arr) {
-  Vt res( v - Arr );
+template<class Vt> Vt double_oper_sub_blitz(const double v, const Vt& Arr)
+{
+  Vt res(v - Arr);
   return res;
 }
 
-template <class Vt>
-Vt blitz_oper_sub_array(const Vt& Arr, const Vt v) {
-  Vt res( Arr - v );
+template<class Vt> Vt blitz_oper_sub_array(const Vt& Arr, const Vt v)
+{
+  Vt res(Arr - v);
   return res;
 }
 
-template <class Vt>
-Vt blitz_oper_mul_double(const Vt& Arr, const double v) {
-  Vt res( Arr * v );
+template<class Vt> Vt blitz_oper_mul_double(const Vt& Arr, const double v)
+{
+  Vt res(Arr * v);
   return res;
 }
 
-template <class Vt>
-Vt double_oper_mul_blitz(const double v, const Vt& Arr) {
-  Vt res( v * Arr );
+template<class Vt> Vt double_oper_mul_blitz(const double v, const Vt& Arr)
+{
+  Vt res(v * Arr);
   return res;
 }
 
-template <class Vt>
-Vt blitz_oper_mul_array(const Vt& Arr, const Vt v) {
-  Vt res( Arr * v );
+template<class Vt> Vt blitz_oper_mul_array(const Vt& Arr, const Vt v)
+{
+  Vt res(Arr * v);
   return res;
 }
 
-template <class Vt>
-Vt blitz_oper_div_double(const Vt& Arr, const double v) {
-  Vt res( Arr / v );
+template<class Vt> Vt blitz_oper_div_double(const Vt& Arr, const double v)
+{
+  Vt res(Arr / v);
   return res;
 }
 
-template <class Vt>
-Vt double_oper_div_blitz(const double v, const Vt& Arr) {
-  Vt res( v / Arr );
+template<class Vt> Vt double_oper_div_blitz(const double v, const Vt& Arr)
+{
+  Vt res(v / Arr);
   return res;
 }
 
-template <class Vt>
-Vt blitz_oper_div_array(const Vt& Arr, const Vt& v) {
-  Vt res( Arr / v );
+template<class Vt> Vt blitz_oper_div_array(const Vt& Arr, const Vt& v)
+{
+  Vt res(Arr / v);
   return res;
 }
 
-template <class Vt>
-double blitz_sum(const Vt& Arr) {
+template<class Vt> double blitz_sum(const Vt& Arr)
+{
   return sum(Arr);
 }
 
-template <class Vt>
-double blitz_product(const Vt& Arr) {
+template<class Vt> double blitz_product(const Vt& Arr)
+{
   return product(Arr);
 }
 
-template <class Vt>
-double blitz_mean(const Vt& Arr) {
+template<class Vt> double blitz_mean(const Vt& Arr)
+{
   return mean(Arr);
 }
 
-template <class Vt>
-double blitz_min(const Vt& Arr) {
+template<class Vt> double blitz_min(const Vt& Arr)
+{
   return min(Arr);
 }
 
-template <class Vt>
-double blitz_max(const Vt& Arr) {
+template<class Vt> double blitz_max(const Vt& Arr)
+{
   return max(Arr);
 }
 
-template <class Vt>
-Vt blitz_log(const Vt& Arr) {
-  Vt res( log(Arr) );
+template<class Vt> Vt blitz_log(const Vt& Arr)
+{
+  Vt res(log(Arr));
   return res;
 }
 
-template <class Vt>
-Vt blitz_exp(const Vt& Arr) {
-  Vt res( exp(Arr) );
+template<class Vt> Vt blitz_exp(const Vt& Arr)
+{
+  Vt res(exp(Arr));
   return res;
 }
 
@@ -1132,4 +1813,4 @@ REGISTER_LUA_CLASS_NAME(Range, Range)
  luabind::value("toEnd", (int) blitz::toEnd)
 ]
 REGISTER_LUA_END()
-// clang-format on
+    // clang-format on

@@ -5,11 +5,11 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void SpectrumSamplingFixedSpacing::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void SpectrumSamplingFixedSpacing::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumSampling)
-    & FP_NVP(spec_spacing);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumSampling) &
+      FP_NVP(spec_spacing);
 }
 
 FP_IMPLEMENT(SpectrumSamplingFixedSpacing);
@@ -23,11 +23,10 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-// See base class for description.
-SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain
-(int spec_index,
- const SpectralDomain& Lowres_grid, 
- const DoubleWithUnit& Edge_extension) const
+    // See base class for description.
+    SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain(
+        int spec_index, const SpectralDomain& Lowres_grid,
+        const DoubleWithUnit& Edge_extension) const
 {
   range_check(spec_index, 0, spec_spacing.rows());
 
@@ -40,12 +39,12 @@ SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain
   DoubleWithUnit sp = spec_spacing(spec_index);
 
   // Make sure low res grid and ils half width have commensurate units
-  if (!u_orig.is_commensurate(Edge_extension.units)) {
+  if(!u_orig.is_commensurate(Edge_extension.units)) {
     std::stringstream err_msg;
     err_msg << "Low res grid units:" << std::endl
-          << u_orig << std::endl
-          << "are not commensurate with ils half width units:" << std::endl
-          << Edge_extension.units;
+            << u_orig << std::endl
+            << "are not commensurate with ils half width units:" << std::endl
+            << Edge_extension.units;
     throw Exception(err_msg.str());
   }
 
@@ -71,23 +70,23 @@ SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain
     // Pick the smaller point of +/- since due to conversion
     // to the original units and units not being commensurate
     // one or the other could be the larger value
-    DoubleWithUnit begval = 
-      min( (lres_conv[0].convert_wave(u_orig) - Edge_extension).
-         convert_wave(u_comp), 
-         (lres_conv[0].convert_wave(u_orig) + Edge_extension).
-         convert_wave(u_comp) );
+    DoubleWithUnit begval =
+        min((lres_conv[0].convert_wave(u_orig) - Edge_extension)
+                .convert_wave(u_comp),
+            (lres_conv[0].convert_wave(u_orig) + Edge_extension)
+                .convert_wave(u_comp));
 
     // Value for for first iteration of loop
     int smax = static_cast<int>(floor(begval / sp).value);
 
-    DoubleWithUnit fpoint = smax * sp;   
+    DoubleWithUnit fpoint = smax * sp;
     hres.push_back(fpoint.convert_wave(u_orig).value);
 
     BOOST_FOREACH(DoubleWithUnit v, lres_conv) {
-      DoubleWithUnit minusval = (v.convert_wave(u_orig) - Edge_extension).
-      convert_wave(u_comp);
-      DoubleWithUnit plusval  = (v.convert_wave(u_orig) + Edge_extension).
-      convert_wave(u_comp);
+      DoubleWithUnit minusval =
+          (v.convert_wave(u_orig) - Edge_extension).convert_wave(u_comp);
+      DoubleWithUnit plusval =
+          (v.convert_wave(u_orig) + Edge_extension).convert_wave(u_comp);
 
       // Pick values appropriately accounting for ordering change
       // due to conversion of units back and forth
@@ -114,6 +113,6 @@ SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain
   Array<double, 1> dv(static_cast<int>(hres.size()));
   std::copy(hres.begin(), hres.end(), dv.begin());
   SpectralDomain fixed_grid = SpectralDomain(dv, u_orig);
- 
+
   return fixed_grid;
 }

@@ -2,18 +2,15 @@
 #define MODEL_MEASURE_BARD_H
 #include <model_measure.h>
 
-
 namespace FullPhysics {
 /******************************************************************
   This class implements what is common to 
     - "maximum a posteriori" for Bard, and
     - "maximum likelihood" for Bard
 *******************************************************************/
-class ModelMeasureBard : 
-  virtual public ModelMeasure {
+class ModelMeasureBard : virtual public ModelMeasure {
 
 public:
-
   virtual ~ModelMeasureBard() {}
 
   void model_eval() override;
@@ -24,26 +21,24 @@ public:
 
   int expected_parameter_size() const override { return 3; }
 
-//-----------------------------------------------------------------------
-/// Print description of object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Print description of object.
+  //-----------------------------------------------------------------------
 
-  void print(std::ostream& Os) const override 
-  { Os << "ModelMeasureBard"; }
+  void print(std::ostream& Os) const override { Os << "ModelMeasureBard"; }
 
 
 protected:
-
-//-----------------------------------------------------------------------
-/// Constructor
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Constructor
+  //-----------------------------------------------------------------------
 
   ModelMeasureBard() {}
 
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

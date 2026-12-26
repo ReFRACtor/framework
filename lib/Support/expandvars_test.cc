@@ -17,8 +17,10 @@ BOOST_AUTO_TEST_CASE(basic)
 {
   setenv("REFRACTOR_EXPANDVARS_TEST_A", "/a/b", 1);
   setenv("REFRACTOR_EXPANDVARS_TEST_B", "c", 1);
-  BOOST_CHECK_EQUAL(expandvars("${REFRACTOR_EXPANDVARS_TEST_A}/hi/${REFRACTOR_EXPANDVARS_TEST_B}"),
-		    "/a/b/hi/c");
+  BOOST_CHECK_EQUAL(
+      expandvars(
+          "${REFRACTOR_EXPANDVARS_TEST_A}/hi/${REFRACTOR_EXPANDVARS_TEST_B}"),
+      "/a/b/hi/c");
   BOOST_CHECK_EQUAL(expandvars("$REFRACTOR_EXPANDVARS_TEST_B"), "c");
   // ~ is the home directory, when there is one
   const char* home = getenv("HOME");
@@ -38,8 +40,8 @@ BOOST_AUTO_TEST_CASE(no_words)
   unsetenv("REFRACTOR_EXPANDVARS_TEST_UNSET");
   BOOST_CHECK_EQUAL(expandvars("${REFRACTOR_EXPANDVARS_TEST_UNSET}"), "");
   // A syntax error is still an Exception naming the string
-  CHECK_THROW_EXCEPTION_CONTAINS(expandvars("a|b"), "expandvars failed for string 'a|b'");
+  CHECK_THROW_EXCEPTION_CONTAINS(expandvars("a|b"),
+                                 "expandvars failed for string 'a|b'");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-

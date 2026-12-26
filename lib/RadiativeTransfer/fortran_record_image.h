@@ -29,7 +29,7 @@ void check_fortran_record_image(const T& Obj, const std::string& Data,
                                 const std::string& Rt_name)
 {
   boost::filesystem::path f = boost::filesystem::temp_directory_path() /
-    boost::filesystem::unique_path();
+                              boost::filesystem::unique_path();
   Obj.write_fortran_file(f.string());
   std::size_t sz = boost::filesystem::file_size(f);
   boost::filesystem::remove(f);

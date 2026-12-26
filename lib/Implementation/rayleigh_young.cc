@@ -5,10 +5,10 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void RayleighYoung::serialize(Archive & ar,
-				 [[maybe_unused]] const unsigned int version)
+void RayleighYoung::serialize(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(RayleighImpBase);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RayleighImpBase);
 }
 
 FP_IMPLEMENT(RayleighYoung);
@@ -24,14 +24,13 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-extern "C" {
-    void rayleigh_wrap(const double* wn,
-                       const double* depolar_fact,
-                       const double* a,
-                       const double* b,
-                       double* rayleigh_cross_section);
-    /* depolar_fact depolarization factor for air is 0.02790 (young, 1980) */
-    /* a and b are wavelength dependence coefficients for the refractive index
+            extern "C"
+{
+  void rayleigh_wrap(const double* wn, const double* depolar_fact,
+                     const double* a, const double* b,
+                     double* rayleigh_cross_section);
+  /* depolar_fact depolarization factor for air is 0.02790 (young, 1980) */
+  /* a and b are wavelength dependence coefficients for the refractive index
          (allen, 1964) (note: wavelengths must be in microns)
          For Earth, a = 2.871e-04, b = 5.67e-03 */
 }
@@ -39,10 +38,11 @@ extern "C" {
 //-----------------------------------------------------------------------
 /// Constructor.
 //-----------------------------------------------------------------------
-RayleighYoung::RayleighYoung(const boost::shared_ptr<Pressure>& Pres,
-                             const std::vector<boost::shared_ptr<Altitude> >& Alt,
-                             const boost::shared_ptr<Constant>& C)
-    : RayleighImpBase(Pres, Alt, C)
+RayleighYoung::RayleighYoung(
+    const boost::shared_ptr<Pressure>& Pres,
+    const std::vector<boost::shared_ptr<Altitude>>& Alt,
+    const boost::shared_ptr<Constant>& C)
+  : RayleighImpBase(Pres, Alt, C)
 {
 }
 
@@ -53,15 +53,14 @@ RayleighYoung::RayleighYoung(const boost::shared_ptr<Pressure>& Pres,
 
 DoubleWithUnit RayleighYoung::cross_section(const DoubleWithUnit& W) const
 {
-    double wn = W.convert_wave(units::inv_cm).value;
+  double wn = W.convert_wave(units::inv_cm).value;
 
-    const double a = constants->rayleigh_a().value;
-    const double b = constants->rayleigh_b().value;
-    const double depolar_fact = constants->rayleigh_depolarization_factor();
+  const double a = constants->rayleigh_a().value;
+  const double b = constants->rayleigh_b().value;
+  const double depolar_fact = constants->rayleigh_depolarization_factor();
 
-    double rayleigh_cross_section;
-    rayleigh_wrap(&wn, &depolar_fact, &a, &b, &rayleigh_cross_section);
+  double rayleigh_cross_section;
+  rayleigh_wrap(&wn, &depolar_fact, &a, &b, &rayleigh_cross_section);
 
-    return DoubleWithUnit(rayleigh_cross_section, Unit("m^2"));
+  return DoubleWithUnit(rayleigh_cross_section, Unit("m^2"));
 }
-

@@ -35,9 +35,9 @@ public:
   double windspeed_v() const override { return 4.0; }
   double pl(int i) const { return p(i); }
   double t(int i) const { return tt(i); }
+  using Meteorology::pressure_levels;
   using Meteorology::specific_humidity;
   using Meteorology::temperature;
-  using Meteorology::pressure_levels;
 private:
   Array<double, 1> p, sh, tt;
 };
@@ -63,7 +63,7 @@ BOOST_AUTO_TEST_CASE(level_1b_signal_and_print)
   Array<double, 1> d = l->radiance(0).data();
   BOOST_CHECK_CLOSE(some.value, (d(2) + d(5) + d(7)) / 3.0, 1e-10);
   boost::shared_ptr<ExampleLevel1b> e =
-    fixture_find<ExampleLevel1b>(lamb, "ExampleLevel1b");
+      fixture_find<ExampleLevel1b>(lamb, "ExampleLevel1b");
   BOOST_CHECK_EQUAL(base_print<Level1bSampleCoefficient>(*e),
                     "Level1bSampleCoefficient");
 }
@@ -76,11 +76,13 @@ BOOST_AUTO_TEST_CASE(meteorology)
   TestMet m;
   Array<double, 1> grid(4);
   grid = 80000.0, 60000.0, 45000.0, 20000.0;
-  REFRACTOR_CHECK_SNAPSHOT("specific_humidity", m.Meteorology::specific_humidity(grid));
+  REFRACTOR_CHECK_SNAPSHOT("specific_humidity",
+                           m.Meteorology::specific_humidity(grid));
   REFRACTOR_CHECK_SNAPSHOT("vmr_h2o", m.Meteorology::vmr("H2O", grid));
   REFRACTOR_CHECK_SNAPSHOT("temperature", m.Meteorology::temperature(grid));
-  CHECK_THROW_EXCEPTION_CONTAINS(m.Meteorology::vmr("XX", grid),
-     "Can not return VMR species XX handling has not been defined.");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      m.Meteorology::vmr("XX", grid),
+      "Can not return VMR species XX handling has not been defined.");
   // At a level the profile is the value there
   Array<double, 1> at(1);
   at = m.pl(3);
@@ -91,14 +93,16 @@ BOOST_AUTO_TEST_CASE(meteorology)
                    "20091009203401");
   BOOST_CHECK_CLOSE(f.Meteorology::windspeed(),
                     sqrt(f.windspeed_u() * f.windspeed_u() +
-                         f.windspeed_v() * f.windspeed_v()), 1e-10);
+                         f.windspeed_v() * f.windspeed_v()),
+                    1e-10);
   REFRACTOR_CHECK_SNAPSHOT("example_windspeed", f.Meteorology::windspeed());
   // Origin: plan FT9 step 4f, bug list row 160: ExampleMetFile returns
   // a new array from each pressure_levels() call; interpolating took
   // begin() and end() from two of them and aborted in Debug.
   Array<double, 1> plev = f.pressure_levels();
   Array<double, 1> tprof = f.temperature();
-  LogLogInterpolate<double, double> texpect(plev.begin(), plev.end(), tprof.begin());
+  LogLogInterpolate<double, double> texpect(plev.begin(), plev.end(),
+                                            tprof.begin());
   Array<double, 1> tgrid = f.Meteorology::temperature(grid);
   BOOST_REQUIRE_EQUAL(tgrid.rows(), grid.rows());
   for(int i = 0; i < grid.rows(); ++i)
@@ -113,7 +117,7 @@ BOOST_AUTO_TEST_CASE(spectral_window_apply)
   // The window of the fixture is in sample indexes, (90, 925) for the
   // first spectrometer
   boost::shared_ptr<SpectralWindow> w =
-    fixture_find<SpectralWindow>(lamb, "SpectralWindowRange");
+      fixture_find<SpectralWindow>(lamb, "SpectralWindowRange");
   BOOST_CHECK_EQUAL(base_print<SpectralWindow>(*w), "SpectralWindow");
   const int n = 1000;
   Array<double, 1> wl(n), unc(n);
@@ -136,8 +140,10 @@ BOOST_AUTO_TEST_CASE(spectral_window_apply)
   BOOST_CHECK_EQUAL(a.spectral_domain().sample_index()(0), 90);
   REFRACTOR_CHECK_SNAPSHOT("apply_domain", a.spectral_domain().data());
   REFRACTOR_CHECK_SNAPSHOT("apply_range", a.spectral_range().data());
-  REFRACTOR_CHECK_SNAPSHOT("apply_uncertainty", a.spectral_range().uncertainty());
-  REFRACTOR_CHECK_SNAPSHOT("apply_jacobian", a.spectral_range().data_ad().jacobian());
+  REFRACTOR_CHECK_SNAPSHOT("apply_uncertainty",
+                           a.spectral_range().uncertainty());
+  REFRACTOR_CHECK_SNAPSHOT("apply_jacobian",
+                           a.spectral_range().data_ad().jacobian());
   // Sample indexes but no uncertainty
   Spectrum s2(SpectralDomain(wl, si, units::micron),
               SpectralRange(r, units::dimensionless));

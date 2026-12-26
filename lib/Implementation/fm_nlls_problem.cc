@@ -6,12 +6,12 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void FmNLLSProblem::serialize(Archive & ar,
-			      [[maybe_unused]] const unsigned int version)
+void FmNLLSProblem::serialize(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblem)
-    & FP_NVP(fm) & FP_NVP(statev) & FP_NVP(rad) & FP_NVP(x_a)
-    & FP_NVP(se_sqrt_inv) & FP_NVP(sa_sqrt_inv);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblem) & FP_NVP(fm) &
+      FP_NVP(statev) & FP_NVP(rad) & FP_NVP(x_a) & FP_NVP(se_sqrt_inv) &
+      FP_NVP(sa_sqrt_inv);
 }
 
 FP_IMPLEMENT(FmNLLSProblem);
@@ -20,14 +20,13 @@ FP_IMPLEMENT(FmNLLSProblem);
 /// Constructor.
 //-----------------------------------------------------------------------
 
-FmNLLSProblem::FmNLLSProblem
-(const boost::shared_ptr<ForwardModel>& Fm,
- const boost::shared_ptr<StateVector>& Sv,
- const Array<double, 1>& Rad,
- const Array<double, 1>& Rad_uncer,
- const Array<double, 1> X_apriori,
- const Array<double, 2> Apriori_cov)
-: fm(Fm), statev(Sv), rad(Rad.copy()), x_a(X_apriori.copy())
+FmNLLSProblem::FmNLLSProblem(const boost::shared_ptr<ForwardModel>& Fm,
+                             const boost::shared_ptr<StateVector>& Sv,
+                             const Array<double, 1>& Rad,
+                             const Array<double, 1>& Rad_uncer,
+                             const Array<double, 1> X_apriori,
+                             const Array<double, 2> Apriori_cov)
+  : fm(Fm), statev(Sv), rad(Rad.copy()), x_a(X_apriori.copy())
 {
   if(Rad.rows() != Rad_uncer.rows()) {
     Exception err;
@@ -39,27 +38,29 @@ FmNLLSProblem::FmNLLSProblem
      Apriori_cov.rows() != Apriori_cov.cols()) {
     Exception err;
     err << "Apriori_cov needs to be square, and the same size a X_apriori. "
-        << "Apriori_cov is " << Apriori_cov.rows() << " x " << Apriori_cov.cols()
-        << " and X_apriori has " << X_apriori.rows() << " values";
+        << "Apriori_cov is " << Apriori_cov.rows() << " x "
+        << Apriori_cov.cols() << " and X_apriori has " << X_apriori.rows()
+        << " values";
     throw err;
   }
   se_sqrt_inv.resize(Rad_uncer.shape());
   se_sqrt_inv = 1 / Rad_uncer;
-  sa_sqrt_inv.
-    reference(generalized_inverse(cholesky_decomposition(Apriori_cov)));
+  sa_sqrt_inv.reference(
+      generalized_inverse(cholesky_decomposition(Apriori_cov)));
 }
 
 // See base class for description.
 Array<double, 1> FmNLLSProblem::residual()
 {
   assert_parameter_set_correctly();
-  firstIndex i1; secondIndex i2;
+  firstIndex i1;
+  secondIndex i2;
   Array<double, 1> res(rad.rows() + sa_sqrt_inv.rows());
   Range r1(0, rad.rows() - 1);
   Range r2(rad.rows(), res.rows() - 1);
   statev->update_state(X);
-  res(r1) = (fm->radiance_all(true).spectral_range().data() - rad) * 
-    se_sqrt_inv;
+  res(r1) =
+      (fm->radiance_all(true).spectral_range().data() - rad) * se_sqrt_inv;
   res(r2) = sum(sa_sqrt_inv(i1, i2) * (X(i2) - x_a(i2)));
   return res;
 }
@@ -68,9 +69,10 @@ Array<double, 1> FmNLLSProblem::residual()
 Array<double, 2> FmNLLSProblem::jacobian()
 {
   assert_parameter_set_correctly();
-  firstIndex i1; secondIndex i2; thirdIndex i3;
-  Array<double, 2> res(rad.rows() + sa_sqrt_inv.rows(),
-		       sa_sqrt_inv.cols());
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
+  Array<double, 2> res(rad.rows() + sa_sqrt_inv.rows(), sa_sqrt_inv.cols());
   Range r1(0, rad.rows() - 1);
   Range r2(rad.rows(), res.rows() - 1);
   statev->update_state(X);

@@ -4,10 +4,10 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void ForwardModel::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void ForwardModel::serialize(Archive& ar,
+                             [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StackedRadianceMixin);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StackedRadianceMixin);
 }
 
 FP_IMPLEMENT(ForwardModel);

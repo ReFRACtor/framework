@@ -68,10 +68,10 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   Array<double, 1> t(2);
   t = 290, 300;
-  auto st = boost::make_shared<SurfaceTemperatureDirect>
-    (ArrayWithUnit<double, 1>(t, units::K));
-  auto r = serialize_read_string<SurfaceTemperatureDirect>
-    (serialize_write_string(st));
+  auto st = boost::make_shared<SurfaceTemperatureDirect>(
+      ArrayWithUnit<double, 1>(t, units::K));
+  auto r = serialize_read_string<SurfaceTemperatureDirect>(
+      serialize_write_string(st));
   BOOST_CHECK_CLOSE(r->surface_temperature(1).value.value(), 300.0, 1e-12);
   BOOST_CHECK_EQUAL(r->surface_temperature(1).units.name(), units::K.name());
 }

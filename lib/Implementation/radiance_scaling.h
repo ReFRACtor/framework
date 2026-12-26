@@ -9,7 +9,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
  This abstract class provides the generic capabilities for 
  applying a radiance scaling to a Radiance.
 
@@ -24,9 +24,7 @@ class RadianceScaling : virtual public InstrumentCorrection,
                         public Printable<RadianceScaling> {
 
 public:
-
-  RadianceScaling(const DoubleWithUnit& Band_ref,
-                  const std::string& Band_name) 
+  RadianceScaling(const DoubleWithUnit& Band_ref, const std::string& Band_name)
     : offset(0), band_ref(Band_ref), band_name(Band_name)
   {
     // Put in a sane default value
@@ -37,41 +35,43 @@ public:
 
   // Create a RadianceScaling
   RadianceScaling(const ArrayAd<double, 1>& Scaling_coeff,
-                  const DoubleWithUnit& Band_ref,
-                  const std::string& Band_name) 
-    : scaling_coeff(Scaling_coeff),
-      offset(0), band_ref(Band_ref), band_name(Band_name)
-  { 
+                  const DoubleWithUnit& Band_ref, const std::string& Band_name)
+    : scaling_coeff(Scaling_coeff), offset(0), band_ref(Band_ref),
+      band_name(Band_name)
+  {
   }
 
   RadianceScaling(const ArrayAd<double, 1>& Scaling_coeff,
                   const AutoDerivative<double> Offset,
-                  const DoubleWithUnit& Band_ref,
-                  const std::string& Band_name) 
-    : scaling_coeff(Scaling_coeff),
-      offset(Offset), band_ref(Band_ref), band_name(Band_name)
-  { 
+                  const DoubleWithUnit& Band_ref, const std::string& Band_name)
+    : scaling_coeff(Scaling_coeff), offset(Offset), band_ref(Band_ref),
+      band_name(Band_name)
+  {
   }
-
 
   virtual ~RadianceScaling() {};
 
   void print(std::ostream& Os) const override;
 
-  /// Apply scaling and offset coefficients to Radiance 
-  virtual void apply_scaling(const SpectralDomain& Grid, SpectralRange& Radiance) const;
+  /// Apply scaling and offset coefficients to Radiance
+  virtual void apply_scaling(const SpectralDomain& Grid,
+                             SpectralRange& Radiance) const;
 
   //-----------------------------------------------------------------------
   /// Return radiance scaling coefficients for the output file
   //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> radiance_scaling_coeff() const { return scaling_coeff.value(); }
+  virtual blitz::Array<double, 1> radiance_scaling_coeff() const
+  {
+    return scaling_coeff.value();
+  }
 
   //-----------------------------------------------------------------------
   /// Return radiance scaling coefficients uncertainty for the output file
   //-----------------------------------------------------------------------
 
-  virtual blitz::Array<double, 1> radiance_scaling_coeff_uncertainty() const = 0;
+  virtual blitz::Array<double, 1>
+  radiance_scaling_coeff_uncertainty() const = 0;
 
   //-----------------------------------------------------------------------
   /// Return radiance scaling offset for the output file
@@ -82,8 +82,7 @@ public:
 protected:
   RadianceScaling() : offset(0) {}
   void init(const ArrayAd<double, 1>& Scaling_coeff,
-	    const DoubleWithUnit& Band_ref,
-	    const std::string& Band_name) 
+            const DoubleWithUnit& Band_ref, const std::string& Band_name)
   {
     scaling_coeff.reference(Scaling_coeff);
     band_ref = Band_ref;
@@ -97,7 +96,7 @@ protected:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

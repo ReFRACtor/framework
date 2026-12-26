@@ -6,10 +6,10 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void Level1bSampleCoefficient::serialize(Archive & ar,
-					 [[maybe_unused]] const unsigned int version)
+void Level1bSampleCoefficient::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b);
 }
 
 FP_IMPLEMENT(Level1bSampleCoefficient);
@@ -26,16 +26,16 @@ blitz::Array<double, 2> level_1b_s_coeffs(const Level1bSampleCoefficient& Lev1)
   return res;
 }
 
-ArrayWithUnit<double, 2> level_1b_s_coeffs_with_unit(const Level1bSampleCoefficient& Lev1)
+ArrayWithUnit<double, 2>
+level_1b_s_coeffs_with_unit(const Level1bSampleCoefficient& Lev1)
 {
   int nparam = Lev1.spectral_coefficient(0).value.rows();
   Unit units = Lev1.spectral_coefficient(0).units;
   blitz::Array<double, 2> res(Lev1.number_spectrometer(), nparam);
   for(int i = 0; i < res.rows(); ++i)
     res(i, blitz::Range::all()) = Lev1.spectral_coefficient(i).value;
-  return ArrayWithUnit<double,2>(res, units);
+  return ArrayWithUnit<double, 2>(res, units);
 }
-
 
 #include "register_lua.h"
 // clang-format off
@@ -58,13 +58,15 @@ REGISTER_LUA_END()
 
 #endif
 
-SpectralDomain Level1bSampleCoefficient::sample_grid(int sensor_index) const {
-    ArrayWithUnit<double, 1> spec_coeffs = this->spectral_coefficient(sensor_index);
-    Array<double, 1> var_values = this->spectral_variable(sensor_index);
+            SpectralDomain
+    Level1bSampleCoefficient::sample_grid(int sensor_index) const
+{
+  ArrayWithUnit<double, 1> spec_coeffs =
+      this->spectral_coefficient(sensor_index);
+  Array<double, 1> var_values = this->spectral_variable(sensor_index);
 
-    Poly1d spectral_poly = Poly1d(spec_coeffs.value, false);
-    SpectralDomain sample_grid = SpectralDomain(spectral_poly(var_values), spec_coeffs.units);
-    return sample_grid;
+  Poly1d spectral_poly = Poly1d(spec_coeffs.value, false);
+  SpectralDomain sample_grid =
+      SpectralDomain(spectral_poly(var_values), spec_coeffs.units);
+  return sample_grid;
 }
-
-

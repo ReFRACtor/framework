@@ -11,7 +11,7 @@ BOOST_FIXTURE_TEST_SUITE(dispersion_polynomial, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic)
 {
   Array<double, 1> coeff(3);
-  coeff = 1,2,3;
+  coeff = 1, 2, 3;
   Array<double, 1> var(10);
   firstIndex i1;
   var = i1 + 1;
@@ -31,7 +31,7 @@ BOOST_AUTO_TEST_CASE(gosat)
   DispersionPolynomial d(coeff, units::inv_cm, var, "Test band");
   StateVector sv;
   sv.add_observer(d);
-  Array<double,1> x(2);
+  Array<double, 1> x(2);
   x = coeff;
   sv.update_state(x);
   ArrayAd<double, 1> res(d.pixel_grid().data_ad());
@@ -56,7 +56,7 @@ BOOST_AUTO_TEST_CASE(gosat)
     jacfd = (pwn_pl - pwn_mn) / epsilon(i);
     BOOST_CHECK_MATRIX_CLOSE_TOL(jacfd, jac(Range::all(), i), 1e-6);
   }
-}  
+}
 
 // Origin: plan FT9 step 4c
 BOOST_AUTO_TEST_CASE(constructors_and_identifier)
@@ -93,16 +93,16 @@ BOOST_AUTO_TEST_CASE(constructor_mapping)
   Array<bool, 1> flag(3);
   flag = true, false, true;
   DispersionPolynomial dref(coeff, units::inv_cm, var, "Test band");
-  std::vector<boost::shared_ptr<DispersionPolynomial> > dl = {
-    boost::make_shared<DispersionPolynomial>
-    (coeff, units::inv_cm, var, "Test band",
-     boost::make_shared<StateMappingAtIndexes>(flag)),
-    boost::make_shared<DispersionPolynomial>
-    (coeff, "cm^-1", var, "Test band",
-     boost::make_shared<StateMappingAtIndexes>(flag)),
-    boost::make_shared<DispersionPolynomial>
-    (ArrayWithUnit<double, 1>(coeff, units::inv_cm), var, "Test band",
-     boost::make_shared<StateMappingAtIndexes>(flag))};
+  std::vector<boost::shared_ptr<DispersionPolynomial>> dl = {
+      boost::make_shared<DispersionPolynomial>(
+          coeff, units::inv_cm, var, "Test band",
+          boost::make_shared<StateMappingAtIndexes>(flag)),
+      boost::make_shared<DispersionPolynomial>(
+          coeff, "cm^-1", var, "Test band",
+          boost::make_shared<StateMappingAtIndexes>(flag)),
+      boost::make_shared<DispersionPolynomial>(
+          ArrayWithUnit<double, 1>(coeff, units::inv_cm), var, "Test band",
+          boost::make_shared<StateMappingAtIndexes>(flag))};
   for(auto& d : dl) {
     BOOST_CHECK_EQUAL(d->state_mapping()->name(), "at_indexes");
     BOOST_CHECK_EQUAL(d->coefficient().rows(), 2);

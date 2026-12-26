@@ -9,16 +9,13 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-void compare_lidort_2stream(boost::shared_ptr<RtAtmosphere>& atmosphere, 
-                            const boost::shared_ptr<StokesCoefficient>& stokes_coefs,
-                            boost::shared_ptr<StateVector>& state_vector,
-                            blitz::Array<double, 1>& sza, 
-                            blitz::Array<double, 1>& zen, 
-                            blitz::Array<double, 1>& azm, 
-                            blitz::Array<double, 1>& wn_arr,
-                            bool do_deltam,
-                            bool debug_output)
-{ 
+void compare_lidort_2stream(
+    boost::shared_ptr<RtAtmosphere>& atmosphere,
+    const boost::shared_ptr<StokesCoefficient>& stokes_coefs,
+    boost::shared_ptr<StateVector>& state_vector, blitz::Array<double, 1>& sza,
+    blitz::Array<double, 1>& zen, blitz::Array<double, 1>& azm,
+    blitz::Array<double, 1>& wn_arr, bool do_deltam, bool debug_output)
+{
   int nstreams = 1;
   int nmoms = 3;
   bool do_multiple_scattering_only = true;
@@ -26,16 +23,22 @@ void compare_lidort_2stream(boost::shared_ptr<RtAtmosphere>& atmosphere,
 
   // Set up LIDORT
   boost::shared_ptr<LidortRt> lidort_rt;
-  lidort_rt.reset(new LidortRt(atmosphere, stokes_coefs, sza, zen, azm, pure_nadir,
-                               nstreams, nmoms, do_multiple_scattering_only));
+  lidort_rt.reset(new LidortRt(atmosphere, stokes_coefs, sza, zen, azm,
+                               pure_nadir, nstreams, nmoms,
+                               do_multiple_scattering_only));
 
   lidort_rt->rt_driver()->set_plane_parallel();
 
-  lidort_rt->rt_driver()->lidort_interface()->lidort_modin().mbool().ts_do_deltam_scaling(do_deltam);
+  lidort_rt->rt_driver()
+      ->lidort_interface()
+      ->lidort_modin()
+      .mbool()
+      .ts_do_deltam_scaling(do_deltam);
 
   // Set up 2stream
   boost::shared_ptr<TwostreamRt> twostream_rt;
-  twostream_rt.reset(new TwostreamRt(atmosphere, stokes_coefs, sza, zen, azm, false));
+  twostream_rt.reset(
+      new TwostreamRt(atmosphere, stokes_coefs, sza, zen, azm, false));
 
   twostream_rt->rt_driver()->twostream_interface()->do_plane_parallel(true);
 
@@ -53,64 +56,71 @@ void compare_lidort_2stream(boost::shared_ptr<RtAtmosphere>& atmosphere,
               << "ts_rad = " << ts_rad_jac.value()(all, 0) << std::endl;
   }
 
-  BOOST_CHECK_MATRIX_CLOSE_TOL(lid_rad_jac.value()(all, 0), ts_rad_jac.value()(all, 0), 1e-8);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(lid_rad_jac.value()(all, 0),
+                               ts_rad_jac.value()(all, 0), 1e-8);
 
   for(int jac_idx = 0; jac_idx < ts_rad_jac.jacobian().depth(); jac_idx++) {
     if(debug_output) {
-      std::cerr << jac_idx << ": " << state_vector->state_vector_name()(jac_idx) << std::endl;
+      std::cerr << jac_idx << ": " << state_vector->state_vector_name()(jac_idx)
+                << std::endl;
       std::cerr << jac_idx << " -- l: ";
-      for(int wn_idx = 0; wn_idx < lid_rad_jac.jacobian().rows(); wn_idx++)      
+      for(int wn_idx = 0; wn_idx < lid_rad_jac.jacobian().rows(); wn_idx++)
         std::cerr << lid_rad_jac.jacobian()(wn_idx, 0, jac_idx) << " ";
       std::cerr << std::endl << jac_idx << " -- t: ";
-      for(int wn_idx = 0; wn_idx < ts_rad_jac.jacobian().rows(); wn_idx++)      
+      for(int wn_idx = 0; wn_idx < ts_rad_jac.jacobian().rows(); wn_idx++)
         std::cerr << ts_rad_jac.jacobian()(wn_idx, 0, jac_idx) << " ";
       std::cerr << std::endl;
     }
-    BOOST_CHECK_MATRIX_CLOSE_TOL(lid_rad_jac.jacobian()(all, 0, jac_idx), ts_rad_jac.jacobian()(all, 0, jac_idx), 1e-8);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(lid_rad_jac.jacobian()(all, 0, jac_idx),
+                                 ts_rad_jac.jacobian()(all, 0, jac_idx), 1e-8);
   }
 }
 
 BOOST_FIXTURE_TEST_SUITE(twostream_rt_lambertian, LidortLambertianFixture)
 
 BOOST_AUTO_TEST_CASE(comparison)
-{ 
+{
   // Delta-m on
-  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector, sza, zen, azm, wn_arr, false, false);
+  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector,
+                         sza, zen, azm, wn_arr, false, false);
 
   // Delta-m off
-  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector, sza, zen, azm, wn_arr, true, false);
+  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector,
+                         sza, zen, azm, wn_arr, true, false);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-
 
 BOOST_FIXTURE_TEST_SUITE(twostream_rt_coxmunk, LidortCoxmunkFixture)
 
 BOOST_AUTO_TEST_CASE(comparison)
-{ 
+{
   // Delta-m on
-  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector, sza, zen, azm, wn_arr, true, false);
+  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector,
+                         sza, zen, azm, wn_arr, true, false);
 
   // Delta-m off
-  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector, sza, zen, azm, wn_arr, false, false);
+  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector,
+                         sza, zen, azm, wn_arr, false, false);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
 
-
-BOOST_FIXTURE_TEST_SUITE(twostream_rt_coxmunk_plus_lambertian, LidortCoxmunkPlusLambertianFixture)
+BOOST_FIXTURE_TEST_SUITE(twostream_rt_coxmunk_plus_lambertian,
+                         LidortCoxmunkPlusLambertianFixture)
 
 BOOST_AUTO_TEST_CASE(comparison)
-{ 
+{
   // Delta-m on
-  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector, sza, zen, azm, wn_arr, true, false);
+  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector,
+                         sza, zen, azm, wn_arr, true, false);
 
   // Delta-m off
-  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector, sza, zen, azm, wn_arr, false, false);
+  compare_lidort_2stream(config_atmosphere, stokes_coefs, config_state_vector,
+                         sza, zen, azm, wn_arr, false, false);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-
 
 //=======================================================================
 // TwostreamRt with several viewing geometries in one call (observation
@@ -121,18 +131,23 @@ BOOST_AUTO_TEST_SUITE_END()
 
 namespace {
 
-boost::shared_ptr<TwostreamRt> twostream_multi_view_rt(LidortLambertianFixture& f, bool plane_parallel,
-                                                       double sza, double zen, double azm)
+boost::shared_ptr<TwostreamRt>
+twostream_multi_view_rt(LidortLambertianFixture& f, bool plane_parallel,
+                        double sza, double zen, double azm)
 {
   int n = f.config_atmosphere->number_spectrometer();
   Array<double, 1> s(n), z(n), a(n);
-  s = sza; z = zen; a = azm;
-  boost::shared_ptr<TwostreamRt> rt(new TwostreamRt(f.config_atmosphere, f.stokes_coefs, s, z, a, false));
+  s = sza;
+  z = zen;
+  a = azm;
+  boost::shared_ptr<TwostreamRt> rt(
+      new TwostreamRt(f.config_atmosphere, f.stokes_coefs, s, z, a, false));
   rt->rt_driver()->twostream_interface()->do_plane_parallel(plane_parallel);
   return rt;
 }
 
-void check_twostream_multi_view_rt(LidortLambertianFixture& f, bool plane_parallel)
+void check_twostream_multi_view_rt(LidortLambertianFixture& f,
+                                   bool plane_parallel)
 {
   Lidort_Pars p = Lidort_Pars::instance();
   int nmax = std::min(std::min(p.maxbeams(), p.max_user_streams()),
@@ -147,23 +162,28 @@ void check_twostream_multi_view_rt(LidortLambertianFixture& f, bool plane_parall
   Array<double, 1> azm(azm_all(Range(0, nview - 1)).copy());
   double wn = f.wn_arr(0);
   int spec = 0;
-  boost::shared_ptr<TwostreamRt> rt = twostream_multi_view_rt(f, plane_parallel, sza(0), zen(0), azm(0));
-  Array<double, 2> v_mv(rt->stokes_multi_view_single_wn(wn, spec, sza, zen, azm));
-  ArrayAd<double, 2> j_mv(rt->stokes_and_jacobian_multi_view_single_wn(wn, spec, sza, zen, azm));
+  boost::shared_ptr<TwostreamRt> rt =
+      twostream_multi_view_rt(f, plane_parallel, sza(0), zen(0), azm(0));
+  Array<double, 2> v_mv(
+      rt->stokes_multi_view_single_wn(wn, spec, sza, zen, azm));
+  ArrayAd<double, 2> j_mv(
+      rt->stokes_and_jacobian_multi_view_single_wn(wn, spec, sza, zen, azm));
   BOOST_CHECK_EQUAL(v_mv.rows(), zen.rows());
   BOOST_CHECK_EQUAL(v_mv.cols(), rt->number_stokes());
 
   Range ra = Range::all();
   const double tol = 1e-12;
   for(int v = 0; v < zen.rows(); ++v) {
-    boost::shared_ptr<TwostreamRt> rt1 = twostream_multi_view_rt(f, plane_parallel, sza(0), zen(v), azm(v));
+    boost::shared_ptr<TwostreamRt> rt1 =
+        twostream_multi_view_rt(f, plane_parallel, sza(0), zen(v), azm(v));
     Array<double, 1> v1(rt1->stokes_single_wn(wn, spec));
     ArrayAd<double, 1> j1(rt1->stokes_and_jacobian_single_wn(wn, spec));
     double scale = max(abs(v1));
     BOOST_CHECK_MATRIX_CLOSE_TOL(v1, v_mv(v, ra), tol * scale);
     BOOST_CHECK_MATRIX_CLOSE_TOL(j1.value(), j_mv.value()(v, ra), tol * scale);
     Array<double, 2> jac_mv(j_mv.jacobian()(v, ra, ra));
-    BOOST_CHECK_MATRIX_CLOSE_TOL(j1.jacobian(), jac_mv, tol * max(abs(j1.jacobian())));
+    BOOST_CHECK_MATRIX_CLOSE_TOL(j1.jacobian(), jac_mv,
+                                 tol * max(abs(j1.jacobian())));
     // H2O scaling (20), temperature offset (22), aerosol (23) and surface
     // albedo (35) Jacobians are present at this wavenumber
     BOOST_CHECK(fabs(j1.jacobian()(0, 20)) > 0);
@@ -173,8 +193,10 @@ void check_twostream_multi_view_rt(LidortLambertianFixture& f, bool plane_parall
   }
 
   // The single geometry methods still use the constructor geometry
-  boost::shared_ptr<TwostreamRt> rt0 = twostream_multi_view_rt(f, plane_parallel, sza(0), zen(0), azm(0));
-  BOOST_CHECK(all(rt->stokes_single_wn(wn, spec) == rt0->stokes_single_wn(wn, spec)));
+  boost::shared_ptr<TwostreamRt> rt0 =
+      twostream_multi_view_rt(f, plane_parallel, sza(0), zen(0), azm(0));
+  BOOST_CHECK(
+      all(rt->stokes_single_wn(wn, spec) == rt0->stokes_single_wn(wn, spec)));
 }
 
 }
@@ -207,10 +229,13 @@ BOOST_AUTO_TEST_CASE(call_geometry)
   FeDisableException disable_fp;
   double wn = wn_arr(0);
   int spec = 0;
-  boost::shared_ptr<TwostreamRt> rt = twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
+  boost::shared_ptr<TwostreamRt> rt =
+      twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
   // Reference: one object per geometry
-  boost::shared_ptr<TwostreamRt> rt_a = twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
-  boost::shared_ptr<TwostreamRt> rt_b = twostream_multi_view_rt(*this, false, 30.0, 40.0, 150.0);
+  boost::shared_ptr<TwostreamRt> rt_a =
+      twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
+  boost::shared_ptr<TwostreamRt> rt_b =
+      twostream_multi_view_rt(*this, false, 30.0, 40.0, 150.0);
   Array<double, 1> v_a(rt_a->stokes_single_wn(wn, spec));
   ArrayAd<double, 1> j_a(rt_a->stokes_and_jacobian_single_wn(wn, spec));
   Array<double, 1> v_b(rt_b->stokes_single_wn(wn, spec));
@@ -222,9 +247,12 @@ BOOST_AUTO_TEST_CASE(call_geometry)
     bool is_a = (k == 0 || k == 2);
     Array<double, 1>& v = is_a ? v_a : v_b;
     ArrayAd<double, 1>& j = is_a ? j_a : j_b;
-    double sza_k = is_a ? 45.0 : 30.0, zen_k = is_a ? 19.0 : 40.0, azm_k = is_a ? 82.5 : 150.0;
-    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza_k, zen_k, azm_k) == v));
-    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, sza_k, zen_k, azm_k));
+    double sza_k = is_a ? 45.0 : 30.0, zen_k = is_a ? 19.0 : 40.0,
+           azm_k = is_a ? 82.5 : 150.0;
+    BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, sza_k, zen_k,
+                                                       azm_k) == v));
+    ArrayAd<double, 1> jc(rt->stokes_and_jacobian_single_wn_with_geometry(
+        wn, spec, sza_k, zen_k, azm_k));
     BOOST_CHECK(all(jc.value() == j.value()));
     BOOST_CHECK(all(jc.jacobian() == j.jacobian()));
   }
@@ -232,16 +260,20 @@ BOOST_AUTO_TEST_CASE(call_geometry)
   // The geometry of the constructor is still used by the other methods,
   // also straight after a call with another geometry
   BOOST_CHECK(all(rt->stokes_single_wn(wn, spec) == v_a));
-  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
+  BOOST_CHECK(all(
+      rt->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
   ArrayAd<double, 1> j_c(rt->stokes_and_jacobian_single_wn(wn, spec));
   BOOST_CHECK(all(j_c.value() == j_a.value()));
   BOOST_CHECK(all(j_c.jacobian() == j_a.jacobian()));
 
   // An object built without a geometry gives the same with the geometry in
   // the call, and refuses the calls that have no geometry
-  boost::shared_ptr<TwostreamRt> rt0(new TwostreamRt(config_atmosphere, stokes_coefs, false));
-  BOOST_CHECK(all(rt0->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
-  BOOST_CHECK(all(rt0->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
+  boost::shared_ptr<TwostreamRt> rt0(
+      new TwostreamRt(config_atmosphere, stokes_coefs, false));
+  BOOST_CHECK(all(
+      rt0->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  BOOST_CHECK(all(
+      rt0->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
   BOOST_CHECK_THROW(rt0->stokes_single_wn(wn, spec), Exception);
   BOOST_CHECK_THROW(rt0->stokes_and_jacobian_single_wn(wn, spec), Exception);
 
@@ -249,29 +281,44 @@ BOOST_AUTO_TEST_CASE(call_geometry)
   // next call with the geometry of the previous one has to set it again.
   // It works on an object without a default geometry as well.
   Array<double, 1> mv_sza(1), mv_zen(1), mv_azm(1);
-  mv_sza = 30.0; mv_zen = 40.0; mv_azm = 150.0;
-  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
-  Array<double, 2> mv(rt->stokes_multi_view_single_wn(wn, spec, mv_sza, mv_zen, mv_azm));
-  BOOST_CHECK(all(rt0->stokes_multi_view_single_wn(wn, spec, mv_sza, mv_zen, mv_azm) == mv));
-  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
-  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
+  mv_sza = 30.0;
+  mv_zen = 40.0;
+  mv_azm = 150.0;
+  BOOST_CHECK(all(
+      rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  Array<double, 2> mv(
+      rt->stokes_multi_view_single_wn(wn, spec, mv_sza, mv_zen, mv_azm));
+  BOOST_CHECK(all(rt0->stokes_multi_view_single_wn(wn, spec, mv_sza, mv_zen,
+                                                   mv_azm) == mv));
+  BOOST_CHECK(all(
+      rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  BOOST_CHECK(all(
+      rt->stokes_single_wn_with_geometry(wn, spec, 30.0, 40.0, 150.0) == v_b));
 
   // A spectrometer index out of range is refused by the calls without angles
   BOOST_CHECK_THROW(rt->stokes_single_wn(wn, 5), Exception);
   BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn(wn, -1), Exception);
 
   // Bad angles are refused, and the next call is not affected
-  BOOST_CHECK_THROW(rt->stokes_single_wn_with_geometry(wn, spec, 95.0, 19.0, 82.5), Exception);
-  BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn_with_geometry(wn, spec, 45.0, 19.0, 400.0), Exception);
-  BOOST_CHECK_THROW(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, -1.0, 82.5), Exception);
-  BOOST_CHECK(all(rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
+  BOOST_CHECK_THROW(
+      rt->stokes_single_wn_with_geometry(wn, spec, 95.0, 19.0, 82.5),
+      Exception);
+  BOOST_CHECK_THROW(rt->stokes_and_jacobian_single_wn_with_geometry(
+                        wn, spec, 45.0, 19.0, 400.0),
+                    Exception);
+  BOOST_CHECK_THROW(
+      rt->stokes_single_wn_with_geometry(wn, spec, 45.0, -1.0, 82.5),
+      Exception);
+  BOOST_CHECK(all(
+      rt->stokes_single_wn_with_geometry(wn, spec, 45.0, 19.0, 82.5) == v_a));
 }
 
 // Origin: plan FT9 step 4d
 BOOST_AUTO_TEST_CASE(number_stream_and_snapshot)
 {
   FeDisableException disable_fp;
-  boost::shared_ptr<TwostreamRt> rt = twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
+  boost::shared_ptr<TwostreamRt> rt =
+      twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
   BOOST_CHECK_EQUAL(rt->number_stream(), 1);
   // The A band, inside the reduced and the full ABSCO tables
   ArrayAd<double, 1> st(rt->stokes_and_jacobian_single_wn(13145.0, 0));
@@ -285,42 +332,51 @@ BOOST_AUTO_TEST_CASE(argument_checks)
   Array<double, 1> one(1), three(3);
   one = 30.0;
   three = 30.0;
-  CHECK_THROW_EXCEPTION_CONTAINS(TwostreamRt(config_atmosphere, stokes_coefs, one, three, three, false),
-     "Sza, Zen, and Atm all need to be size number_spectrometer()");
-  CHECK_THROW_EXCEPTION_CONTAINS(TwostreamRt(config_atmosphere, stokes_coefs, three, three, one, false),
-     "Sza, Zen, and Atm all need to be size number_spectrometer()");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      TwostreamRt(config_atmosphere, stokes_coefs, one, three, three, false),
+      "Sza, Zen, and Atm all need to be size number_spectrometer()");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      TwostreamRt(config_atmosphere, stokes_coefs, three, three, one, false),
+      "Sza, Zen, and Atm all need to be size number_spectrometer()");
   // A multi-view call has as many azimuths as zeniths
-  boost::shared_ptr<TwostreamRt> rt = twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
+  boost::shared_ptr<TwostreamRt> rt =
+      twostream_multi_view_rt(*this, false, 45.0, 19.0, 82.5);
   Array<double, 1> two(2);
   two = 10.0, 20.0;
-  CHECK_THROW_EXCEPTION_CONTAINS(rt->stokes_multi_view_single_wn(13145.0, 0, one, two, one),
-                                 "Zen and Azm need to be the same size");
-  CHECK_THROW_EXCEPTION_CONTAINS(rt->stokes_and_jacobian_multi_view_single_wn(13145.0, 0, one, two, one),
-                                 "Zen and Azm need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      rt->stokes_multi_view_single_wn(13145.0, 0, one, two, one),
+      "Zen and Azm need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      rt->stokes_and_jacobian_multi_view_single_wn(13145.0, 0, one, two, one),
+      "Zen and Azm need to be the same size");
   // And none include thermal emission
   TwostreamRt rt_thermal(config_atmosphere, stokes_coefs, false, true, true);
   Array<double, 1> az1(1), ze1(1);
   az1 = 10.0;
   ze1 = 20.0;
-  CHECK_THROW_EXCEPTION_CONTAINS(rt_thermal.stokes_multi_view_single_wn(13145.0, 0, one, ze1, az1),
-                                 "Multi-view calls do not include thermal emission");
-  CHECK_THROW_EXCEPTION_CONTAINS(rt_thermal.stokes_and_jacobian_multi_view_single_wn(13145.0, 0, one, ze1, az1),
-                                 "Multi-view calls do not include thermal emission");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      rt_thermal.stokes_multi_view_single_wn(13145.0, 0, one, ze1, az1),
+      "Multi-view calls do not include thermal emission");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      rt_thermal.stokes_and_jacobian_multi_view_single_wn(13145.0, 0, one, ze1,
+                                                          az1),
+      "Multi-view calls do not include thermal emission");
 }
 
 // Origin: plan FT9 step 4g
 BOOST_AUTO_TEST_CASE(no_ground)
 {
   boost::shared_ptr<AtmosphereStandard> atm =
-    boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
+      boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
   BOOST_REQUIRE(atm);
-  boost::shared_ptr<AtmosphereStandard> atm_no_ground
-    (new AtmosphereStandard(atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
-                            atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
-                            atm->altitude_ptr(), atm->constant_ptr()));
+  boost::shared_ptr<AtmosphereStandard> atm_no_ground(new AtmosphereStandard(
+      atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
+      atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
+      atm->altitude_ptr(), atm->constant_ptr()));
   // The RT object asks for the surface type as it is built
-  CHECK_THROW_EXCEPTION_CONTAINS(TwostreamRt(atm_no_ground, stokes_coefs, false),
-                                 "Need to have a ground to determine surface_type");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      TwostreamRt(atm_no_ground, stokes_coefs, false),
+      "Need to have a ground to determine surface_type");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -74,91 +74,106 @@ namespace FullPhysics {
   that if needed in the future - we really do have function names here
   that lie.
 *******************************************************************/
-class MaxAPosterioriSqrtConstraint : 
-    virtual public MaxAPosteriori, virtual public ModelMeasureStandard,
+class MaxAPosterioriSqrtConstraint
+  : virtual public MaxAPosteriori,
+    virtual public ModelMeasureStandard,
     public Observable<MaxAPosterioriSqrtConstraint> {
 public:
-  MaxAPosterioriSqrtConstraint(const boost::shared_ptr<ForwardModel>& fm,
-          const boost::shared_ptr<Observation>& observation, 
-          const boost::shared_ptr<StateVector>& state_vector,
-          const blitz::Array<double, 1> a_priori_params,
-          const blitz::Array<double, 2> sqrt_constraint,
-          const boost::shared_ptr<StateMapping>& in_map = boost::make_shared<StateMappingLinear>());
-
-  MaxAPosterioriSqrtConstraint(const std::vector<boost::shared_ptr<ForwardModel> >& fm,
-          const std::vector<boost::shared_ptr<Observation> >& observation, 
-          const boost::shared_ptr<StateVector>& state_vector,
-          const blitz::Array<double, 1> a_priori_params,
-          const blitz::Array<double, 2> sqrt_constraint,
-          const boost::shared_ptr<StateMapping>& in_map =
+  MaxAPosterioriSqrtConstraint(
+      const boost::shared_ptr<ForwardModel>& fm,
+      const boost::shared_ptr<Observation>& observation,
+      const boost::shared_ptr<StateVector>& state_vector,
+      const blitz::Array<double, 1> a_priori_params,
+      const blitz::Array<double, 2> sqrt_constraint,
+      const boost::shared_ptr<StateMapping>& in_map =
           boost::make_shared<StateMappingLinear>());
-  
+
+  MaxAPosterioriSqrtConstraint(
+      const std::vector<boost::shared_ptr<ForwardModel>>& fm,
+      const std::vector<boost::shared_ptr<Observation>>& observation,
+      const boost::shared_ptr<StateVector>& state_vector,
+      const blitz::Array<double, 1> a_priori_params,
+      const blitz::Array<double, 2> sqrt_constraint,
+      const boost::shared_ptr<StateMapping>& in_map =
+          boost::make_shared<StateMappingLinear>());
+
   virtual ~MaxAPosterioriSqrtConstraint() {}
 
-  void add_observer(Observer<MaxAPosterioriSqrtConstraint>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<MaxAPosterioriSqrtConstraint>& Obs) override 
-  { remove_observer_do(Obs, *this);}
-  
-//-----------------------------------------------------------------------
-/// Jacobian on full state grid (K_x in nomenclature of TES paper)
-//-----------------------------------------------------------------------
-  
-  virtual blitz::Array<double, 2> jacobian_fm()
-  { jacobian_eval(); return K_x.copy(); }
+  void add_observer(Observer<MaxAPosterioriSqrtConstraint>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<MaxAPosterioriSqrtConstraint>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
-//-----------------------------------------------------------------------
-/// Measurment jacobian on full state grid (K_x in nomenclature of TES paper)
-//-----------------------------------------------------------------------
-  
+  //-----------------------------------------------------------------------
+  /// Jacobian on full state grid (K_x in nomenclature of TES paper)
+  //-----------------------------------------------------------------------
+
+  virtual blitz::Array<double, 2> jacobian_fm()
+  {
+    jacobian_eval();
+    return K_x.copy();
+  }
+
+  //-----------------------------------------------------------------------
+  /// Measurment jacobian on full state grid (K_x in nomenclature of TES paper)
+  //-----------------------------------------------------------------------
+
   virtual blitz::Array<double, 2> measurement_jacobian_fm()
-  { measurement_jacobian_eval(); return msrmnt_jacobian_x.copy(); }
-  
-//-----------------------------------------------------------------------
-/// Jacobian of model - measurement on full state grid.
-//-----------------------------------------------------------------------
+  {
+    measurement_jacobian_eval();
+    return msrmnt_jacobian_x.copy();
+  }
+
+  //-----------------------------------------------------------------------
+  /// Jacobian of model - measurement on full state grid.
+  //-----------------------------------------------------------------------
 
   virtual blitz::Array<double, 2> model_measure_diff_jacobian_fm();
-  
-//-----------------------------------------------------------------------
-/// StateMapping to go to and from
-//-----------------------------------------------------------------------
 
-  const boost::shared_ptr<StateMapping>& mapping() const
-  { return mapping_;}
+  //-----------------------------------------------------------------------
+  /// StateMapping to go to and from
+  //-----------------------------------------------------------------------
+
+  const boost::shared_ptr<StateMapping>& mapping() const { return mapping_; }
 
   void parameters(const blitz::Array<double, 1>& x) override;
   blitz::Array<double, 1> parameters() const override
-  { return ModelMeasureStandard::parameters(); }
-  
+  {
+    return ModelMeasureStandard::parameters();
+  }
+
   int expected_parameter_size() const override { return Xa.rows(); }
 
-  void get_state(bool& msrmnt_is_const_v,
-		 blitz::Array<double, 1>& M_v,
-		 blitz::Array<double, 2>& K_v,
-		 blitz::Array<double, 1>& msrmnt_v,
-		 blitz::Array<double, 2>& msrmnt_jacobian_v,
-		 blitz::Array<double, 2>& K_x_v,
-		 blitz::Array<double, 2>& msrmnt_jacobian_x_v) const;
-  
-  void set_state(const bool& msrmnt_is_const_v,
-		 const blitz::Array<double, 1>& M_v,
-		 const blitz::Array<double, 2>& K_v,
-		 const blitz::Array<double, 1>& msrmnt_v,
-		 const blitz::Array<double, 2>& msrmnt_jacobian_v,
-		 const blitz::Array<double, 2>& K_x_v,
-		 const blitz::Array<double, 2>& msrmnt_jacobian_x_v);
-		 
-		 
-//-----------------------------------------------------------------------
-/// Print description of object.
-//-----------------------------------------------------------------------
+  void get_state(bool& msrmnt_is_const_v, blitz::Array<double, 1>& M_v,
+                 blitz::Array<double, 2>& K_v,
+                 blitz::Array<double, 1>& msrmnt_v,
+                 blitz::Array<double, 2>& msrmnt_jacobian_v,
+                 blitz::Array<double, 2>& K_x_v,
+                 blitz::Array<double, 2>& msrmnt_jacobian_x_v) const;
 
-  void print(std::ostream& Os) const override 
-  { Os << "MaxAPosterioriSqrtConstraint"; }
+  void set_state(const bool& msrmnt_is_const_v,
+                 const blitz::Array<double, 1>& M_v,
+                 const blitz::Array<double, 2>& K_v,
+                 const blitz::Array<double, 1>& msrmnt_v,
+                 const blitz::Array<double, 2>& msrmnt_jacobian_v,
+                 const blitz::Array<double, 2>& K_x_v,
+                 const blitz::Array<double, 2>& msrmnt_jacobian_x_v);
+
+  //-----------------------------------------------------------------------
+  /// Print description of object.
+  //-----------------------------------------------------------------------
+
+  void print(std::ostream& Os) const override
+  {
+    Os << "MaxAPosterioriSqrtConstraint";
+  }
 
 protected:
-  void radiance_from_fm(bool skip_check=false) override;
+  void radiance_from_fm(bool skip_check = false) override;
   void measurement_eval() override;
 private:
   blitz::Array<double, 2> K_x;
@@ -167,7 +182,7 @@ private:
   MaxAPosterioriSqrtConstraint() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

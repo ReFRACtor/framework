@@ -6,39 +6,41 @@
 #include "state_mapping_linear.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class implements a Coxmunk ground type. 
 *******************************************************************/
-class GroundCoxmunk: virtual public GroundImpBase {
+class GroundCoxmunk : virtual public GroundImpBase {
 public:
   GroundCoxmunk(const double Windspeed,
                 const blitz::Array<double, 1>& Refr_index,
-                boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
+                boost::shared_ptr<StateMapping> Mapping =
+                    boost::make_shared<StateMappingLinear>());
 
   SpurrBrdfType spurr_brdf_type() const override
-  { return SpurrBrdfType::COXMUNK; }
-  ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const override;
+  {
+    return SpurrBrdfType::COXMUNK;
+  }
+  ArrayAd<double, 1> surface_parameter(const double wn,
+                                       const int spec_index) const override;
 
   virtual const AutoDerivative<double> windspeed() const;
 
   virtual double refractive_index(const int Spec_idx) const;
-  
 
   std::string sub_state_identifier() const override { return "ground/coxmunk"; }
 
   std::string state_vector_name_i(int i) const override;
 
   void print(std::ostream& Os) const override;
-  
+
   void update_sub_state_hook() override;
 
 private:
-
   blitz::Array<double, 1> refractive_index_;
   GroundCoxmunk() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

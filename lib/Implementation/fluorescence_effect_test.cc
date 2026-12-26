@@ -29,17 +29,16 @@ BOOST_AUTO_TEST_CASE(creation)
   DoubleWithUnit reference_wn(13245.0, units::inv_cm);
   Unit conv_unit("W / cm^2 / sr / cm^-1");
   Array<double, 2> stokes_coeff_v(4, 3);
-  stokes_coeff_v = 
-      1, 0, 0, 0,
-      1, 0, 0, 0,
-      1, 0, 0, 0;
-  boost::shared_ptr<StokesCoefficient> stokes_coeff
-    (new StokesCoefficientConstant(stokes_coeff_v));
-  FluorescenceEffect fluor_created(coeff, config_atmosphere, stokes_coeff, lza, spec_index, reference_wn, conv_unit);
+  stokes_coeff_v = 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0;
+  boost::shared_ptr<StokesCoefficient> stokes_coeff(
+      new StokesCoefficientConstant(stokes_coeff_v));
+  FluorescenceEffect fluor_created(coeff, config_atmosphere, stokes_coeff, lza,
+                                   spec_index, reference_wn, conv_unit);
 
-  BOOST_CHECK_MATRIX_CLOSE(config_fluor->coefficient().value(), fluor_created.coefficient().value());
+  BOOST_CHECK_MATRIX_CLOSE(config_fluor->coefficient().value(),
+                           fluor_created.coefficient().value());
 }
-  
+
 BOOST_AUTO_TEST_CASE(small_range)
 {
   Array<double, 1> coeff(2);
@@ -49,81 +48,84 @@ BOOST_AUTO_TEST_CASE(small_range)
   DoubleWithUnit reference_wn(13245.0, units::inv_cm);
   Unit conv_unit("W / cm^2 / sr / cm^-1");
 
-  // Loop over small range of wavenumbers 
-  boost::shared_ptr<SpectrumSampling> spec_samp
-    (new SimpleFixedSpectrumSampling(12930.15, 12931.14, 0.01,
-                                 12930.15, 12931.14, 0.01,
-                                 12930.15, 12931.14, 0.01) );
-  ForwardModelSpectralGrid fg(config_instrument, config_spectral_window, spec_samp);
+  // Loop over small range of wavenumbers
+  boost::shared_ptr<SpectrumSampling> spec_samp(new SimpleFixedSpectrumSampling(
+      12930.15, 12931.14, 0.01, 12930.15, 12931.14, 0.01, 12930.15, 12931.14,
+      0.01));
+  ForwardModelSpectralGrid fg(config_instrument, config_spectral_window,
+                              spec_samp);
   int num_jac = 2;
-  SpectralDomain sd = spec_samp->spectral_domain(0, lowres_grid(0), high_res_extension(0));
+  SpectralDomain sd =
+      spec_samp->spectral_domain(0, lowres_grid(0), high_res_extension(0));
   ArrayAd<double, 1> spec_range(sd.data().rows(), num_jac);
   spec_range.value() = 0.0;
   spec_range.jacobian() = 0.0;
 
   // Units as they weould be after solar model SpectrumEffect has run before FluorescenceEffect
-  Unit rad_units("ph / s / m^2 / micron W / (cm^-1) / (ph / (s) / (micron)) sr^-1");
+  Unit rad_units(
+      "ph / s / m^2 / micron W / (cm^-1) / (ph / (s) / (micron)) sr^-1");
   Spectrum spec(sd, SpectralRange(spec_range, rad_units));
 
   Array<double, 2> stokes_coeff_v(4, 3);
-  stokes_coeff_v =
-      1, 0, 0, 0,
-      1, 0, 0, 0,
-      1, 0, 0, 0;
+  stokes_coeff_v = 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0;
 
-  boost::shared_ptr<StokesCoefficient> stokes_coeff
-    (new StokesCoefficientConstant(stokes_coeff_v));
+  boost::shared_ptr<StokesCoefficient> stokes_coeff(
+      new StokesCoefficientConstant(stokes_coeff_v));
   // We copy the atmosphere. This has the effect of creating an
   // atmosphere in the same state, but not attached to a state
   // vector. Since we are going to create our own state vector
   // shortly, this is what we want.
   boost::shared_ptr<AtmosphereStandard> config_atm_oco =
-    boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
+      boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
   boost::shared_ptr<AtmosphereStandard> atm =
-    detached_copy(config_atm_oco, config_state_vector);
-  FluorescenceEffect fluor_created(coeff,
-                                   atm, stokes_coeff, lza,
-                                   spec_index, reference_wn, conv_unit);
+      detached_copy(config_atm_oco, config_state_vector);
+  FluorescenceEffect fluor_created(coeff, atm, stokes_coeff, lza, spec_index,
+                                   reference_wn, conv_unit);
 
   // Set up statevector stuff so that we can properly
   // test the jacobians going through our created fluorescence
   // class
   StateVector sv;
   sv.add_observer(fluor_created);
-  Array<double,1> x(num_jac);
-  x(Range(0,1)) = coeff(Range::all()); 
+  Array<double, 1> x(num_jac);
+  x(Range(0, 1)) = coeff(Range::all());
   sv.update_state(x);
-  
+
   fluor_created.apply_effect(spec, fg);
 
-  IfstreamCs expt_contrib_file(test_data_dir() + "expected/fluorescence_effect/fluor_contrib");
+  IfstreamCs expt_contrib_file(test_data_dir() +
+                               "expected/fluorescence_effect/fluor_contrib");
   Array<double, 1> expt_contrib;
   expt_contrib_file >> expt_contrib;
 
-  BOOST_CHECK_MATRIX_CLOSE_TOL(fluor_created.contribution().value(), expt_contrib, 1e-12);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(spec.spectral_range().data_ad().value(), expt_contrib, 1e-12);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(fluor_created.contribution().value(),
+                               expt_contrib, 1e-12);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(spec.spectral_range().data_ad().value(),
+                               expt_contrib, 1e-12);
 
-  IfstreamCs expt_jac_file(test_data_dir() + "expected/fluorescence_effect/fluor_contrib_jacobian");
+  IfstreamCs expt_jac_file(
+      test_data_dir() + "expected/fluorescence_effect/fluor_contrib_jacobian");
   Array<double, 2> expt_jacobian;
   expt_jac_file >> expt_jacobian;
 
-  BOOST_CHECK_MATRIX_CLOSE_TOL(fluor_created.contribution().jacobian(), expt_jacobian, 1e-8);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(fluor_created.contribution().jacobian(),
+                               expt_jacobian, 1e-8);
 }
 
 BOOST_AUTO_TEST_CASE(timing)
 {
   REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
-  ForwardModelSpectralGrid fg(config_instrument, config_spectral_window, config_spectrum_sampling);
+  ForwardModelSpectralGrid fg(config_instrument, config_spectral_window,
+                              config_spectrum_sampling);
   RtAtmosphere& atm = *config_atmosphere;
-  SpectralDomain sd = config_spectrum_sampling->
-    spectral_domain(0, lowres_grid(0), high_res_extension(0));
+  SpectralDomain sd = config_spectrum_sampling->spectral_domain(
+      0, lowres_grid(0), high_res_extension(0));
   blitz::Array<double, 1> wn_arr(sd.data());
 
   for(int i = 0; i < wn_arr.rows(); i++) {
     ArrayAd<double, 1> od = atm.optical_depth_wrt_rt(wn_arr(i), 0);
     if(i % 1000 == 0)
-      std::cerr << "Done with " << i << "\n"
-                << atm.timer_info() << "\n";
+      std::cerr << "Done with " << i << "\n" << atm.timer_info() << "\n";
   }
 
   // As many Jacobian columns as the configuration's state vector (the
@@ -142,7 +144,7 @@ BOOST_AUTO_TEST_CASE(timing)
   // apply_effect threw "Units that are not commensurate".
   Unit conv_unit("ph / s / m^2 / micron sr^-1");
   Spectrum spec(SpectralDomain(wn_arr), SpectralRange(spec_range, conv_unit));
- 
+
   AccumulatedTimer tm("FluorescenceEffect");
   {
     FunctionTimer ft = tm.function_timer();
@@ -151,7 +153,6 @@ BOOST_AUTO_TEST_CASE(timing)
   std::cerr << tm << "\n";
   // The fluorescence was added to the zero spectrum
   BOOST_CHECK(max(abs(spec.spectral_range().data())) > 0);
-
 }
 
 namespace {
@@ -165,22 +166,24 @@ public:
                                                     12930.15, 12931.14, 0.01));
     fg.reset(new ForwardModelSpectralGrid(F.config_instrument,
                                           F.config_spectral_window, spec_samp));
-    sd = spec_samp->spectral_domain(0, F.lowres_grid(0), F.high_res_extension(0));
+    sd = spec_samp->spectral_domain(0, F.lowres_grid(0),
+                                    F.high_res_extension(0));
     Array<double, 2> stokes_coeff_v(3, 4);
-    stokes_coeff_v = 1, 0, 0, 0,
-                     1, 0, 0, 0,
-                     1, 0, 0, 0;
+    stokes_coeff_v = 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0;
     stokes_coeff.reset(new StokesCoefficientConstant(stokes_coeff_v));
-    atm = detached_copy(boost::dynamic_pointer_cast<AtmosphereStandard>
-                        (F.config_atmosphere), F.config_state_vector);
+    atm = detached_copy(
+        boost::dynamic_pointer_cast<AtmosphereStandard>(F.config_atmosphere),
+        F.config_state_vector);
   }
-  boost::shared_ptr<FluorescenceEffect> create(const Array<double, 1>& Coeff,
-     const boost::shared_ptr<StateMapping>& Map = boost::make_shared<StateMappingLinear>())
+  boost::shared_ptr<FluorescenceEffect>
+  create(const Array<double, 1>& Coeff,
+         const boost::shared_ptr<StateMapping>& Map =
+             boost::make_shared<StateMappingLinear>())
   {
-    return boost::make_shared<FluorescenceEffect>
-      (Coeff, atm, stokes_coeff, DoubleWithUnit(0, units::deg), 0,
-       DoubleWithUnit(13245.0, units::inv_cm), Unit("W / cm^2 / sr / cm^-1"),
-       Map);
+    return boost::make_shared<FluorescenceEffect>(
+        Coeff, atm, stokes_coeff, DoubleWithUnit(0, units::deg), 0,
+        DoubleWithUnit(13245.0, units::inv_cm), Unit("W / cm^2 / sr / cm^-1"),
+        Map);
   }
   // The effect applied to a zero spectrum with N Jacobian columns
   Spectrum apply(const FluorescenceEffect& F, int N)
@@ -188,7 +191,8 @@ public:
     ArrayAd<double, 1> r(sd.data().rows(), N);
     r.value() = 0;
     r.jacobian() = 0;
-    Spectrum spec(sd, SpectralRange(r, Unit("ph / s / m^2 / micron W / (cm^-1) / (ph / (s) / (micron)) sr^-1")));
+    Spectrum spec(sd, SpectralRange(r, Unit("ph / s / m^2 / micron W / (cm^-1) "
+                                            "/ (ph / (s) / (micron)) sr^-1")));
     F.apply_effect(spec, *fg);
     return spec;
   }
@@ -220,11 +224,12 @@ BOOST_AUTO_TEST_CASE(names_and_accessors)
   Array<double, 1> x(2);
   x = -2e-9, 0.002;
   Array<double, 2> cov(2, 2);
-  cov = 4e-20, 0,
-        0, 9e-8;
+  cov = 4e-20, 0, 0, 9e-8;
   sv.update_state(x, cov);
-  BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "Fluorescence Surface Coefficient 1");
-  BOOST_CHECK_EQUAL(sv.state_vector_name()(1), "Fluorescence Surface Coefficient 2");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(0),
+                    "Fluorescence Surface Coefficient 1");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(1),
+                    "Fluorescence Surface Coefficient 2");
   BOOST_CHECK_EQUAL(f->fluorescence_at_reference(), -2e-9);
   BOOST_CHECK_EQUAL(f->fluorescence_slope(), 0.002);
   BOOST_CHECK_CLOSE(f->fluorescence_at_reference_uncertainty(), 2e-10, 1e-10);
@@ -236,7 +241,8 @@ BOOST_AUTO_TEST_CASE(names_and_accessors)
   x(0) *= 2;
   sv.update_state(x, cov);
   Array<double, 1> c2(s.apply(*f, 2).spectral_range().data().copy());
-  BOOST_CHECK_MATRIX_CLOSE_TOL(c2, (Array<double, 1>(2.0 * c1)), 1e-12 * max(abs(c2)));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(c2, (Array<double, 1>(2.0 * c1)),
+                               1e-12 * max(abs(c2)));
 }
 
 // Origin: FT4 part 2; F0 step 9, bug 122. FluorescenceEffect took a
@@ -251,7 +257,7 @@ BOOST_AUTO_TEST_CASE(log_mapping)
   coeff = 1.35039e-09, 0.0016;
   boost::shared_ptr<FluorescenceEffect> flin = s.create(coeff);
   boost::shared_ptr<FluorescenceEffect> flog =
-    s.create(coeff, boost::make_shared<StateMappingLog>());
+      s.create(coeff, boost::make_shared<StateMappingLog>());
   // The retrieval view is the log, as the mapping says
   BOOST_CHECK_CLOSE(flog->coefficient().value()(0), log(coeff(0)), 1e-10);
   BOOST_CHECK_CLOSE(flog->fluorescence_at_reference(), coeff(0), 1e-8);
@@ -272,9 +278,11 @@ BOOST_AUTO_TEST_CASE(print_and_subobjects)
   BOOST_CHECK(os.str().find("FluorescenceEffect") == 0);
   BOOST_CHECK(os.str().find("Zenith angle") != std::string::npos);
   BOOST_CHECK(check_snapshot("print", os.str()));
-  std::vector<boost::shared_ptr<GenericObject> > sub = config_fluor->subobject_list();
+  std::vector<boost::shared_ptr<GenericObject>> sub =
+      config_fluor->subobject_list();
   BOOST_REQUIRE_EQUAL(sub.size(), 2u);
-  BOOST_CHECK(sub[0] == boost::dynamic_pointer_cast<GenericObject>(config_atmosphere));
+  BOOST_CHECK(sub[0] ==
+              boost::dynamic_pointer_cast<GenericObject>(config_atmosphere));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

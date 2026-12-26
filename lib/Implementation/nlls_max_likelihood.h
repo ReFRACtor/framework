@@ -10,90 +10,83 @@ namespace FullPhysics {
   This class casts a maximum likelihood problem into the
   Nonlinear Least Squares problem.
 *******************************************************************/
-class NLLSMaxLikelihood : 
-    virtual public NLLSProblem, virtual public NLLSProblemState {
+class NLLSMaxLikelihood : virtual public NLLSProblem,
+                          virtual public NLLSProblemState {
 
 public:
-
-//-----------------------------------------------------------------------
-/// Constructor
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Constructor
+  //-----------------------------------------------------------------------
 
   NLLSMaxLikelihood(const boost::shared_ptr<MaxLikelihood>& ml)
     : NLLSProblem(), NLLSProblemState(), ML(ml)
-  {}
+  {
+  }
 
   virtual ~NLLSMaxLikelihood() {}
 
-
-//-----------------------------------------------------------------------
-/// Return the residual of the NLLS problem
-/// at the current set point
-/// 
-/// \return Residual
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return the residual of the NLLS problem
+  /// at the current set point
+  ///
+  /// \return Residual
+  //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> residual() override;
 
-
-//-----------------------------------------------------------------------
-/// Return the Jacobian of the residual of the NLLS problem
-/// at the current set point.
-///
-/// \return The Jacobian of the cost function.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return the Jacobian of the residual of the NLLS problem
+  /// at the current set point.
+  ///
+  /// \return The Jacobian of the cost function.
+  //-----------------------------------------------------------------------
 
   blitz::Array<double, 2> jacobian() override;
 
+  //-----------------------------------------------------------------------
+  /// Return the size of the residual that will be returned by residual()
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Return the size of the residual that will be returned by residual()
-//-----------------------------------------------------------------------
+  int residual_size() const override { return ML->measurement_size(); }
 
-  int residual_size() const override
-  { return ML->measurement_size(); }
-
-
-//-----------------------------------------------------------------------
-/// Return the size of the parameter X.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return the size of the parameter X.
+  //-----------------------------------------------------------------------
 
   int expected_parameter_size() const override
-  { return ML->expected_parameter_size(); }
+  {
+    return ML->expected_parameter_size();
+  }
 
-
-//-----------------------------------------------------------------------
-/// Sets the problem at a new point in the parameter space.
-/// 
-/// \param x Input value
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Sets the problem at a new point in the parameter space.
+  ///
+  /// \param x Input value
+  //-----------------------------------------------------------------------
 
   void parameters(const blitz::Array<double, 1>& x) override;
 
-
-//-----------------------------------------------------------------------
-/// Just returns the current values of parameters.
-/// This method is redefined here (see the root base
-/// class) because of a compiler bug; otherwise, there
-/// should be no need for its redefinition.
-/// 
-/// \return Current parameter values
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Just returns the current values of parameters.
+  /// This method is redefined here (see the root base
+  /// class) because of a compiler bug; otherwise, there
+  /// should be no need for its redefinition.
+  ///
+  /// \return Current parameter values
+  //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> parameters() const override
-  { return NLLSProblemState::parameters(); }
+  {
+    return NLLSProblemState::parameters();
+  }
 
+  boost::shared_ptr<MaxLikelihood> max_likelihood() { return ML; }
 
-  boost::shared_ptr<MaxLikelihood> max_likelihood()
-  { return ML; }
+  //-----------------------------------------------------------------------
+  /// Print description of object.
+  //-----------------------------------------------------------------------
 
-
-//-----------------------------------------------------------------------
-/// Print description of object.
-//-----------------------------------------------------------------------
-
-  void print(std::ostream& Os) const override 
-  { Os << "NLLSMaxLikelihood"; }
+  void print(std::ostream& Os) const override { Os << "NLLSMaxLikelihood"; }
 
 
 protected:
@@ -102,7 +95,7 @@ protected:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 FP_EXPORT_KEY(NLLSMaxLikelihood);

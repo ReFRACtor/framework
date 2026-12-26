@@ -6,7 +6,7 @@
 #include <vector>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This spectrum sampling creates a grid that begins the nearest
   edge extension amount before the low resolution grid beginning
   point and uniformly increases along some spacing until one
@@ -39,22 +39,24 @@ namespace FullPhysics {
 class UniformSpectrumSampling : public SpectrumSampling {
 public:
   UniformSpectrumSampling(const ArrayWithUnit<double, 1>& Spec_spacing)
-    : SpectrumSampling(Spec_spacing.rows()), spec_spacing(Spec_spacing) { }
-   
-  virtual ~UniformSpectrumSampling() { }
-  
-  SpectralDomain spectral_domain(int spec_index,
-					 const SpectralDomain& Lowres_grid, 
-					 const DoubleWithUnit& Edge_extension) const override;
+    : SpectrumSampling(Spec_spacing.rows()), spec_spacing(Spec_spacing)
+  {
+  }
+
+  virtual ~UniformSpectrumSampling() {}
+
+  SpectralDomain
+  spectral_domain(int spec_index, const SpectralDomain& Lowres_grid,
+                  const DoubleWithUnit& Edge_extension) const override;
 
   void print(std::ostream& Os) const override;
-   
+
 private:
   ArrayWithUnit<double, 1> spec_spacing;
   UniformSpectrumSampling() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

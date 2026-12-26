@@ -20,7 +20,7 @@ BOOST_AUTO_TEST_CASE(table)
   Array<double, 1> wn, response_expected;
   expected >> wn_center_val >> wn >> response_expected;
   Array<double, 1> grad(2);
-  grad = 1,0.1;
+  grad = 1, 0.1;
   AutoDerivative<double> wn_center(wn_center_val, grad);
   ArrayAd<double, 1> response;
   ils.ils(wn_center, wn, response);
@@ -31,7 +31,8 @@ BOOST_AUTO_TEST_CASE(table)
   BOOST_CHECK_MATRIX_CLOSE(response.jacobian()(Range::all(), 0),
                            (response2.value() - response.value()) / epsilon);
   BOOST_CHECK_MATRIX_CLOSE(response.jacobian()(Range::all(), 1),
-                           (response2.value() - response.value()) / epsilon * 0.1);
+                           (response2.value() - response.value()) / epsilon *
+                               0.1);
 }
 
 // Repeat tests from above, but with the function_type set to interpol
@@ -45,7 +46,7 @@ BOOST_AUTO_TEST_CASE(interpol)
   Array<double, 1> wn, response_expected;
   expected >> wn_center_val >> wn >> response_expected;
   Array<double, 1> grad(2);
-  grad = 1,0.1;
+  grad = 1, 0.1;
   AutoDerivative<double> wn_center(wn_center_val, grad);
   ArrayAd<double, 1> response;
   ils.ils(wn_center, wn, response);
@@ -56,9 +57,11 @@ BOOST_AUTO_TEST_CASE(interpol)
   // Typical value of jacobian is 0.001, so 1e-6 is about 0.1% difference
   // with finite difference which is perfectly reasonable.
   BOOST_CHECK_MATRIX_CLOSE_TOL(response.jacobian()(Range::all(), 0),
-          (response2.value() - response.value()) / epsilon, 1e-6);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(response.jacobian()(Range::all(), 1),
-          (response2.value() - response.value()) / epsilon * 0.1, 1e-6);
+                               (response2.value() - response.value()) / epsilon,
+                               1e-6);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(
+      response.jacobian()(Range::all(), 1),
+      (response2.value() - response.value()) / epsilon * 0.1, 1e-6);
 }
 
 // Make sure can use a table where values are interpreted in log space
@@ -73,7 +76,7 @@ BOOST_AUTO_TEST_CASE(log_table)
   Array<double, 1> wl, response_expected;
   expected >> center_val >> wl >> response_expected;
   Array<double, 1> grad(2);
-  grad = 1,0.1;
+  grad = 1, 0.1;
   AutoDerivative<double> wl_center(center_val, grad);
   ArrayAd<double, 1> response;
   ils.ils(wl_center, wl, response);
@@ -86,18 +89,19 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
   boost::shared_ptr<IlsTableLinear> ils =
-    boost::make_shared<IlsTableLinear>(hf, 0, "A-Band");
+      boost::make_shared<IlsTableLinear>(hf, 0, "A-Band");
   std::string d = serialize_write_string(ils);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<IlsTableLinear> ils_r = serialize_read_string<IlsTableLinear>(d);
+  boost::shared_ptr<IlsTableLinear> ils_r =
+      serialize_read_string<IlsTableLinear>(d);
   BOOST_CHECK_EQUAL(ils_r->band_name(), "A-Band");
   IfstreamCs expected(test_data_dir() + "expected/ils_table/table");
   double wn_center_val;
   Array<double, 1> wn, response_expected;
   expected >> wn_center_val >> wn >> response_expected;
   Array<double, 1> grad(2);
-  grad = 1,0.1;
+  grad = 1, 0.1;
   AutoDerivative<double> wn_center(wn_center_val, grad);
   ArrayAd<double, 1> response;
   ils_r->ils(wn_center, wn, response);
@@ -108,7 +112,8 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_MATRIX_CLOSE(response.jacobian()(Range::all(), 0),
                            (response2.value() - response.value()) / epsilon);
   BOOST_CHECK_MATRIX_CLOSE(response.jacobian()(Range::all(), 1),
-                           (response2.value() - response.value()) / epsilon * 0.1);
+                           (response2.value() - response.value()) / epsilon *
+                               0.1);
 }
 // Origin: plan FT4, triage D5 (refractor-muses constructs IlsTable).
 // The table given as arrays, with and without interpolation in
@@ -122,15 +127,15 @@ template<class T> T triangle_table(bool Interp)
   Array<double, 1> wn(2);
   Array<double, 2> dl(2, 5), resp(2, 5);
   wn = 1000, 1010;
-  dl = -1, -0.5, 0, 0.5, 1,
-       -2, -1, 0, 1, 2;
-  resp = 0, 0.5, 1, 0.5, 0,
-         0, 0.5, 1, 0.5, 0;
+  dl = -1, -0.5, 0, 0.5, 1, -2, -1, 0, 1, 2;
+  resp = 0, 0.5, 1, 0.5, 0, 0, 0.5, 1, 0.5, 0;
   return T(wn, dl, resp, "Band 1", Interp);
 }
 
 double tri(double X, double Half)
-{ return std::max(0.0, 1 - std::abs(X) / Half); }
+{
+  return std::max(0.0, 1 - std::abs(X) / Half);
+}
 }
 
 BOOST_AUTO_TEST_CASE(arrays)
@@ -171,8 +176,9 @@ BOOST_AUTO_TEST_CASE(interpolate_wavenumber)
   ArrayAd<double, 1> r;
   ils.ils(AutoDerivative<double>(c), wn, r);
   for(int i = 0; i < wn.rows(); ++i)
-    BOOST_CHECK_CLOSE(r.value()(i) + 1, 0.25 * tri(wn(i) - c, 1) +
-                      0.75 * tri(wn(i) - c, 2) + 1, 1e-10);
+    BOOST_CHECK_CLOSE(r.value()(i) + 1,
+                      0.25 * tri(wn(i) - c, 1) + 0.75 * tri(wn(i) - c, 2) + 1,
+                      1e-10);
   // Past the last table wavenumber there is nothing to interpolate to.
   Array<double, 1> wn2(wn + 3.5);
   ils.ils(AutoDerivative<double>(1011.0), wn2, r);
@@ -181,20 +187,22 @@ BOOST_AUTO_TEST_CASE(interpolate_wavenumber)
   // The derivative with respect to the center, through both the shift
   // and the interpolation weight, at points away from the corners.
   for(int i = 0; i < wn.rows(); ++i)
-    check_derivative([&](const std::vector<AutoDerivative<double> >& X) {
-        ArrayAd<double, 1> rr;
-        ils.ils(X[0], wn, rr);
-        // A copy: rr(i) refers into rr, gone when the lambda returns.
-        return AutoDerivative<double>(rr(i)); }, {1007.45}, 1e-6, 1e-6,
-      "IlsTable, interpolated");
+    check_derivative(
+        [&](const std::vector<AutoDerivative<double>>& X) {
+          ArrayAd<double, 1> rr;
+          ils.ils(X[0], wn, rr);
+          // A copy: rr(i) refers into rr, gone when the lambda returns.
+          return AutoDerivative<double>(rr(i));
+        },
+        {1007.45}, 1e-6, 1e-6, "IlsTable, interpolated");
 }
 
 BOOST_AUTO_TEST_CASE(arrays_serialization)
 {
   if(!have_serialize_supported())
     return;
-  auto ils = boost::make_shared<IlsTableLinear>
-    (triangle_table<IlsTableLinear>(true));
+  auto ils =
+      boost::make_shared<IlsTableLinear>(triangle_table<IlsTableLinear>(true));
   auto r = serialize_read_string<IlsTableLinear>(serialize_write_string(ils));
   BOOST_CHECK_MATRIX_CLOSE(r->response(), ils->response());
   BOOST_CHECK_MATRIX_CLOSE(r->delta_lambda(), ils->delta_lambda());

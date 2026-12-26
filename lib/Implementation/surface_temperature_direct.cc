@@ -3,30 +3,32 @@
 
 using namespace FullPhysics;
 
-
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(SurfaceTemperature,
-				 SubStateVectorArraySurfaceTemperature);
+                                 SubStateVectorArraySurfaceTemperature);
 
 template<class Archive>
-void SurfaceTemperatureDirect::serialize(Archive & ar,
-					 [[maybe_unused]] const unsigned int version)
+void SurfaceTemperatureDirect::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArraySurfaceTemperature)
-    & FP_NVP(units);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(
+      SubStateVectorArraySurfaceTemperature) &
+      FP_NVP(units);
 }
 
 FP_IMPLEMENT(SurfaceTemperatureDirect);
 
-
-SurfaceTemperatureDirect::SurfaceTemperatureDirect(const ArrayWithUnit<double, 1>& surf_temp, boost::shared_ptr<StateMapping> in_map)
+SurfaceTemperatureDirect::SurfaceTemperatureDirect(
+    const ArrayWithUnit<double, 1>& surf_temp,
+    boost::shared_ptr<StateMapping> in_map)
 {
-    // Save units seperately so it can not be saved into the state vector coefficients
-    units = surf_temp.units;
+  // Save units seperately so it can not be saved into the state vector coefficients
+  units = surf_temp.units;
 
-    init(surf_temp.value, in_map);
+  init(surf_temp.value, in_map);
 }
 
-AutoDerivativeWithUnit<double> SurfaceTemperatureDirect::surface_temperature(int sensor_index) const
+AutoDerivativeWithUnit<double>
+SurfaceTemperatureDirect::surface_temperature(int sensor_index) const
 {
   return AutoDerivativeWithUnit<double>(mapped_state()(sensor_index), units);
 }

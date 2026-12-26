@@ -8,11 +8,11 @@
 #ifdef ARRAY_AD_DIAGNOSTIC
 #define ARRAY_AD_DIAGNOSTIC_MSG std::cerr << "In " << __LINE__ << "\n"
 #else
-#define ARRAY_AD_DIAGNOSTIC_MSG 
+#define ARRAY_AD_DIAGNOSTIC_MSG
 #endif
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   The AutoDerivative<T> works well, and it works with blitz if you 
   create a blitz::Array<AutoDerivative<T>, D>, however the performance
   tends to be a bit poor for larger Arrays because of all the 
@@ -36,34 +36,30 @@ namespace FullPhysics {
   
 *******************************************************************/
 
-template<class T, int D> class ArrayAd : public GenericObject
-{
+template<class T, int D> class ArrayAd : public GenericObject {
 public:
   ArrayAd(const blitz::Array<AutoDerivative<T>, D>& V)
-    : val(V.shape()), jac(FullPhysics::jacobian(V)), 
-      is_const(false) 
-  { 
+    : val(V.shape()), jac(FullPhysics::jacobian(V)), is_const(false)
+  {
     ARRAY_AD_DIAGNOSTIC_MSG;
-    if(number_variable() ==0)
+    if(number_variable() == 0)
       resize(V.shape(), 0);
     val = blitz::value(V);
   }
-  ArrayAd(const ArrayAd<T, D>& V)
-    : val(V.val), jac(V.jac), is_const(V.is_const) 
-  { 
+  ArrayAd(const ArrayAd<T, D>& V) : val(V.val), jac(V.jac), is_const(V.is_const)
+  {
     ARRAY_AD_DIAGNOSTIC_MSG;
   }
   ArrayAd(const ArrayAd<T, D>& V, bool Force_copy)
     : val(Force_copy ? V.val.copy() : V.val),
-      jac(Force_copy ? V.jac.copy() : V.jac),
-      is_const(V.is_const) 
-  { 
+      jac(Force_copy ? V.jac.copy() : V.jac), is_const(V.is_const)
+  {
     ARRAY_AD_DIAGNOSTIC_MSG;
   }
   ArrayAd& operator=(const ArrayAd<T, D>& V)
-  { 
+  {
     ARRAY_AD_DIAGNOSTIC_MSG;
-    if(val.rows() ==0) { // Special handling for new empty objects
+    if(val.rows() == 0) { // Special handling for new empty objects
       val.reference(V.val.copy());
       jac.reference(V.jac.copy());
       is_const = V.is_const;
@@ -71,25 +67,25 @@ public:
       // This is such a common error, add a check here. Checked before
       // anything is written, so the object is unchanged after a throw.
       if(!V.is_const && number_variable() != V.number_variable()) {
-	Exception e;
-	e << "Trying to assign Jacobian with " << V.number_variable() 
-	  << " variables to size " << number_variable() << "\n";
-	throw e;
+        Exception e;
+        e << "Trying to assign Jacobian with " << V.number_variable()
+          << " variables to size " << number_variable() << "\n";
+        throw e;
       }
-      val = V.val; 
+      val = V.val;
       if(V.is_const) {
-	if(!is_const)
-	  jac = 0;
+        if(!is_const)
+          jac = 0;
       } else {
-	jac = V.jac;
+        jac = V.jac;
       }
     }
     return *this;
   }
-  ArrayAd(const blitz::Array<T, D>& Val, const blitz::Array<T, D+1>& Jac, 
-	  bool Is_const = false, bool Force_copy = false)
-    : val(Force_copy ? Val.copy() : Val), 
-      jac(Force_copy ? Jac.copy() : Jac), is_const(Is_const) 
+  ArrayAd(const blitz::Array<T, D>& Val, const blitz::Array<T, D + 1>& Jac,
+          bool Is_const = false, bool Force_copy = false)
+    : val(Force_copy ? Val.copy() : Val), jac(Force_copy ? Jac.copy() : Jac),
+      is_const(Is_const)
   {
     ARRAY_AD_DIAGNOSTIC_MSG;
     // An empty Jacobian means no variables, whatever its other extents
@@ -97,27 +93,30 @@ public:
       for(int i = 0; i < D; ++i)
         if(jac.extent(i) != val.extent(i)) {
           Exception e;
-          e << "Jacobian of shape " << jac.shape() << " doesn't go with a value of shape "
-            << val.shape() << ": its first " << D << " extents must be the value's";
+          e << "Jacobian of shape " << jac.shape()
+            << " doesn't go with a value of shape " << val.shape()
+            << ": its first " << D << " extents must be the value's";
           throw e;
         }
     if(jac.extent(D) == 0) {
       is_const = true;
       blitz::TinyVector<int, D + 1> s2;
       for(int i = 0; i < D; ++i)
-	s2(static_cast<unsigned int>(i)) = val.shape()(static_cast<unsigned int>(i));
+        s2(static_cast<unsigned int>(i)) =
+            val.shape()(static_cast<unsigned int>(i));
       s2(D) = 1;
       jac.resize(s2);
       jac = 0;
     }
   }
   ArrayAd(const blitz::Array<T, D>& Val, bool Force_copy = false)
-    : val(Force_copy ? Val.copy() : Val), is_const(true) 
+    : val(Force_copy ? Val.copy() : Val), is_const(true)
   {
     ARRAY_AD_DIAGNOSTIC_MSG;
     blitz::TinyVector<int, D + 1> s2;
     for(int i = 0; i < D; ++i)
-      s2(static_cast<unsigned int>(i)) = val.shape()(static_cast<unsigned int>(i));
+      s2(static_cast<unsigned int>(i)) =
+          val.shape()(static_cast<unsigned int>(i));
     s2(D) = 1;
     jac.resize(s2);
     jac = 0;
@@ -127,42 +126,42 @@ public:
   {
     blitz::TinyVector<int, D + 1> s2;
     for(int i = 0; i < D; ++i)
-      s2(static_cast<unsigned int>(i)) = val.shape()(static_cast<unsigned int>(i));
+      s2(static_cast<unsigned int>(i)) =
+          val.shape()(static_cast<unsigned int>(i));
     s2(D) = nvar;
     jac.resize(s2);
     if(is_const)
       jac = 0;
   }
-  ArrayAd() :val(0), jac(0,1), is_const(false) {}
+  ArrayAd() : val(0), jac(0, 1), is_const(false) {}
   ArrayAd(int n1, int nvar)
-    : val(n1), jac(n1, std::max(nvar, 1)), is_const(nvar == 0) 
+    : val(n1), jac(n1, std::max(nvar, 1)), is_const(nvar == 0)
   {
     if(is_const)
       jac = 0;
   }
   ArrayAd(int n1, int n2, int nvar)
-    : val(n1, n2), jac(n1, n2, std::max(nvar, 1)), is_const(nvar == 0) 
+    : val(n1, n2), jac(n1, n2, std::max(nvar, 1)), is_const(nvar == 0)
   {
     if(is_const)
       jac = 0;
   }
   ArrayAd(int n1, int n2, int n3, int nvar)
-    : val(n1, n2, n3), jac(n1, n2, n3, std::max(nvar, 1)), 
-      is_const(nvar == 0) 
+    : val(n1, n2, n3), jac(n1, n2, n3, std::max(nvar, 1)), is_const(nvar == 0)
   {
     if(is_const)
       jac = 0;
   }
   ArrayAd(int n1, int n2, int n3, int n4, int nvar)
-    : val(n1, n2, n3, n4), jac(n1, n2, n3, n4, std::max(nvar, 1)), 
-      is_const(nvar == 0) 
+    : val(n1, n2, n3, n4), jac(n1, n2, n3, n4, std::max(nvar, 1)),
+      is_const(nvar == 0)
   {
     if(is_const)
       jac = 0;
   }
   ArrayAd(int n1, int n2, int n3, int n4, int n5, int nvar)
-    : val(n1, n2, n3, n4, n5), jac(n1, n2, n3, n4, n5, std::max(nvar, 1)), 
-      is_const(nvar == 0) 
+    : val(n1, n2, n3, n4, n5), jac(n1, n2, n3, n4, n5, std::max(nvar, 1)),
+      is_const(nvar == 0)
   {
     if(is_const)
       jac = 0;
@@ -185,16 +184,17 @@ public:
       return;
     blitz::TinyVector<int, D + 1> s2;
     for(int i = 0; i < D; ++i)
-      s2(static_cast<unsigned int>(i)) = val.shape()(static_cast<unsigned int>(i));
+      s2(static_cast<unsigned int>(i)) =
+          val.shape()(static_cast<unsigned int>(i));
     s2(D) = std::max(nvar, 1);
     jac.resize(s2);
     jac = 0;
-    is_const = (nvar ==0);
+    is_const = (nvar == 0);
   }
   void resize(const blitz::TinyVector<int, D>& Shape, int nvar)
   {
     val.resize(Shape);
-    is_const = (nvar ==0);
+    is_const = (nvar == 0);
     blitz::TinyVector<int, D + 1> s2;
     for(int i = 0; i < D; ++i)
       s2(static_cast<unsigned int>(i)) = Shape(static_cast<unsigned int>(i));
@@ -204,195 +204,212 @@ public:
       jac = 0;
   }
   void resize(int n1, int nvar)
-  { 
-    val.resize(n1); jac.resize(n1, std::max(nvar, 1)); 
-    is_const = (nvar == 0); 
+  {
+    val.resize(n1);
+    jac.resize(n1, std::max(nvar, 1));
+    is_const = (nvar == 0);
     if(is_const)
       jac = 0;
   }
   void resize(int n1, int n2, int nvar)
-  { 
-    val.resize(n1, n2); jac.resize(n1, n2, std::max(nvar, 1)); 
-    is_const = (nvar == 0); 
+  {
+    val.resize(n1, n2);
+    jac.resize(n1, n2, std::max(nvar, 1));
+    is_const = (nvar == 0);
     if(is_const)
       jac = 0;
   }
   void resize(int n1, int n2, int n3, int nvar)
-  { 
-    val.resize(n1, n2, n3); jac.resize(n1, n2, n3, std::max(nvar, 1)); 
-    is_const = (nvar == 0); 
+  {
+    val.resize(n1, n2, n3);
+    jac.resize(n1, n2, n3, std::max(nvar, 1));
+    is_const = (nvar == 0);
     if(is_const)
       jac = 0;
   }
   void resize(int n1, int n2, int n3, int n4, int nvar)
-  { 
-    val.resize(n1, n2, n3, n4); 
-    jac.resize(n1, n2, n3, n4, std::max(nvar, 1)); 
-    is_const = (nvar == 0); 
+  {
+    val.resize(n1, n2, n3, n4);
+    jac.resize(n1, n2, n3, n4, std::max(nvar, 1));
+    is_const = (nvar == 0);
     if(is_const)
       jac = 0;
   }
   void resize(int n1, int n2, int n3, int n4, int n5, int nvar)
-  { 
-    val.resize(n1, n2, n3, n4, n5); 
-    jac.resize(n1, n2, n3, n4, n5, std::max(nvar, 1)); 
-    is_const = (nvar == 0); 
+  {
+    val.resize(n1, n2, n3, n4, n5);
+    jac.resize(n1, n2, n3, n4, n5, std::max(nvar, 1));
+    is_const = (nvar == 0);
     if(is_const)
       jac = 0;
   }
   AutoDerivativeRef<T> operator()(int i1)
-  { 
+  {
     if(is_const)
       return AutoDerivativeRef<T>(val(i1));
     else
-      return AutoDerivativeRef<T>(val(i1), 
-				  jac(i1, blitz::Range::all())); 
+      return AutoDerivativeRef<T>(val(i1), jac(i1, blitz::Range::all()));
   }
   AutoDerivativeRef<T> operator()(int i1, int i2)
-  { 
+  {
     if(is_const)
       return AutoDerivativeRef<T>(val(i1, i2));
     else
       return AutoDerivativeRef<T>(val(i1, i2),
-				  jac(i1, i2, blitz::Range::all())); 
+                                  jac(i1, i2, blitz::Range::all()));
   }
   AutoDerivativeRef<T> operator()(int i1, int i2, int i3)
-  { 
+  {
     if(is_const)
       return AutoDerivativeRef<T>(val(i1, i2, i3));
     else
-      return AutoDerivativeRef<T>(val(i1, i2, i3), 
-				  jac(i1, i2, i3, blitz::Range::all())); 
+      return AutoDerivativeRef<T>(val(i1, i2, i3),
+                                  jac(i1, i2, i3, blitz::Range::all()));
   }
   AutoDerivativeRef<T> operator()(int i1, int i2, int i3, int i4)
-  { 
+  {
     if(is_const)
       return AutoDerivativeRef<T>(val(i1, i2, i3, i4));
     else
-      return AutoDerivativeRef<T>(val(i1, i2, i3, i4), 
-				  jac(i1, i2, i3, i4, blitz::Range::all())); 
+      return AutoDerivativeRef<T>(val(i1, i2, i3, i4),
+                                  jac(i1, i2, i3, i4, blitz::Range::all()));
   }
   AutoDerivativeRef<T> operator()(int i1, int i2, int i3, int i4, int i5)
-  { 
+  {
     if(is_const)
       return AutoDerivativeRef<T>(val(i1, i2, i3, i4, i5));
     else
-      return AutoDerivativeRef<T>(val(i1, i2, i3, i4, i5), 
-				  jac(i1, i2, i3, i4, i5, blitz::Range::all())); 
+      return AutoDerivativeRef<T>(val(i1, i2, i3, i4, i5),
+                                  jac(i1, i2, i3, i4, i5, blitz::Range::all()));
   }
   AutoDerivative<T> operator()(int i1) const
-  { 
+  {
     if(is_const)
       return AutoDerivative<T>(val(i1));
     else
-      return AutoDerivative<T>(val(i1), 
-			       jac(i1, blitz::Range::all())); 
+      return AutoDerivative<T>(val(i1), jac(i1, blitz::Range::all()));
   }
   AutoDerivative<T> operator()(int i1, int i2) const
-  { 
+  {
     if(is_const)
       return AutoDerivative<T>(val(i1, i2));
     else
-      return AutoDerivative<T>(val(i1, i2),
-			       jac(i1, i2, blitz::Range::all())); 
+      return AutoDerivative<T>(val(i1, i2), jac(i1, i2, blitz::Range::all()));
   }
   AutoDerivative<T> operator()(int i1, int i2, int i3) const
-  { 
+  {
     if(is_const)
       return AutoDerivative<T>(val(i1, i2, i3));
     else
-      return AutoDerivative<T>(val(i1, i2, i3), 
-			       jac(i1, i2, i3, blitz::Range::all())); 
+      return AutoDerivative<T>(val(i1, i2, i3),
+                               jac(i1, i2, i3, blitz::Range::all()));
   }
   AutoDerivative<T> operator()(int i1, int i2, int i3, int i4) const
-  { 
+  {
     if(is_const)
       return AutoDerivative<T>(val(i1, i2, i3, i4));
     else
-      return AutoDerivative<T>(val(i1, i2, i3, i4), 
-			       jac(i1, i2, i3, i4, blitz::Range::all())); 
+      return AutoDerivative<T>(val(i1, i2, i3, i4),
+                               jac(i1, i2, i3, i4, blitz::Range::all()));
   }
   AutoDerivative<T> operator()(int i1, int i2, int i3, int i4, int i5) const
-  { 
+  {
     if(is_const)
       return AutoDerivative<T>(val(i1, i2, i3, i4, i5));
     else
-      return AutoDerivative<T>(val(i1, i2, i3, i4, i5), 
-			       jac(i1, i2, i3, i4, i5, blitz::Range::all())); 
+      return AutoDerivative<T>(val(i1, i2, i3, i4, i5),
+                               jac(i1, i2, i3, i4, i5, blitz::Range::all()));
   }
-  const blitz::Array<T, D>& value() const {return val;}
-  const blitz::Array<T, D+1> jacobian() const 
+  const blitz::Array<T, D>& value() const { return val; }
+  const blitz::Array<T, D + 1> jacobian() const
   {
     if(is_const)
-      return blitz::Array<T, D+1>();
+      return blitz::Array<T, D + 1>();
     return jac;
   }
-  blitz::Array<T, D>& value() {return val;}
-  blitz::Array<T, D+1>& jacobian() 
-  { return jac;}
+  blitz::Array<T, D>& value() { return val; }
+  blitz::Array<T, D + 1>& jacobian() { return jac; }
 
   blitz::Array<AutoDerivative<T>, D> to_array() const
-  { if(!is_const)
-      return auto_derivative(val, jac); 
+  {
+    if(!is_const)
+      return auto_derivative(val, jac);
     blitz::Array<AutoDerivative<T>, D> res(val.shape());
     res = auto_derivative(val);
     return res;
   }
-  
+
   ArrayAd& operator=(const blitz::Array<T, D>& V)
-  {  ARRAY_AD_DIAGNOSTIC_MSG; val = V; jac = 0; return *this; }
+  {
+    ARRAY_AD_DIAGNOSTIC_MSG;
+    val = V;
+    jac = 0;
+    return *this;
+  }
   ArrayAd& operator=(const T& V)
-  { ARRAY_AD_DIAGNOSTIC_MSG; val = V; jac = 0; return *this; }
+  {
+    ARRAY_AD_DIAGNOSTIC_MSG;
+    val = V;
+    jac = 0;
+    return *this;
+  }
   ArrayAd& operator=(const AutoDerivative<T>& V)
-  { ARRAY_AD_DIAGNOSTIC_MSG; 
-    val = V.value(); 
+  {
+    ARRAY_AD_DIAGNOSTIC_MSG;
+    val = V.value();
     blitz::IndexPlaceholder<D> ig;
     if(!is_constant())
-      jac = V.gradient()(ig); 
-    return *this; 
+      jac = V.gradient()(ig);
+    return *this;
   }
   ArrayAd<T, 1> operator()(const blitz::Range& r1) const
   {
     return ArrayAd<T, 1>(val(r1), jac(r1, blitz::Range::all()), is_const);
   }
   template<typename T1, typename T2>
-  ArrayAd<T,blitz::SliceInfo<T,T1,T2>::rank> operator()(T1 r1, T2 r2) const
+  ArrayAd<T, blitz::SliceInfo<T, T1, T2>::rank> operator()(T1 r1, T2 r2) const
   {
-    return ArrayAd<T, blitz::SliceInfo<T,T1,T2>::rank>
-      (val(r1, r2), jac(r1, r2, blitz::Range::all()), is_const);
+    return ArrayAd<T, blitz::SliceInfo<T, T1, T2>::rank>(
+        val(r1, r2), jac(r1, r2, blitz::Range::all()), is_const);
   }
   template<typename T1, typename T2, typename T3>
-  ArrayAd<T,blitz::SliceInfo<T,T1,T2,T3>::rank> 
-  operator()(T1 r1, T2 r2, T3 r3) const
+  ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3>::rank> operator()(T1 r1, T2 r2,
+                                                               T3 r3) const
   {
-    return ArrayAd<T, blitz::SliceInfo<T,T1,T2,T3>::rank>
-      (val(r1, r2, r3), jac(r1, r2, r3, blitz::Range::all()), is_const);
+    return ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3>::rank>(
+        val(r1, r2, r3), jac(r1, r2, r3, blitz::Range::all()), is_const);
   }
   template<typename T1, typename T2, typename T3, typename T4>
-  ArrayAd<T,blitz::SliceInfo<T,T1,T2,T3,T4>::rank> 
+  ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3, T4>::rank>
   operator()(T1 r1, T2 r2, T3 r3, T4 r4) const
   {
-    return ArrayAd<T, blitz::SliceInfo<T,T1,T2,T3,T4>::rank>
-      (val(r1, r2, r3, r4), jac(r1, r2, r3, r4, blitz::Range::all()),
-       is_const);
+    return ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3, T4>::rank>(
+        val(r1, r2, r3, r4), jac(r1, r2, r3, r4, blitz::Range::all()),
+        is_const);
   }
   template<typename T1, typename T2, typename T3, typename T4, typename T5>
-  ArrayAd<T,blitz::SliceInfo<T,T1,T2,T3,T4,T5>::rank> 
+  ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3, T4, T5>::rank>
   operator()(T1 r1, T2 r2, T3 r3, T4 r4, T5 r5) const
   {
-    return ArrayAd<T, blitz::SliceInfo<T,T1,T2,T3,T4,T5>::rank>
-      (val(r1, r2, r3, r4, r5), jac(r1, r2, r3, r4, r5, blitz::Range::all()),
-       is_const);
+    return ArrayAd<T, blitz::SliceInfo<T, T1, T2, T3, T4, T5>::rank>(
+        val(r1, r2, r3, r4, r5), jac(r1, r2, r3, r4, r5, blitz::Range::all()),
+        is_const);
   }
-  int rows() const {return val.rows();}
-  int cols() const {return val.cols();}
-  int depth() const {return val.depth();}
-  bool is_constant() const {return is_const;}
+  int rows() const { return val.rows(); }
+  int cols() const { return val.cols(); }
+  int depth() const { return val.depth(); }
+  bool is_constant() const { return is_const; }
   void reference(const ArrayAd<T, D>& V)
-  { val.reference(V.val); jac.reference(V.jac); is_const = V.is_const;}
+  {
+    val.reference(V.val);
+    jac.reference(V.jac);
+    is_const = V.is_const;
+  }
   ArrayAd<T, D> copy() const
-  { return ArrayAd<T,D>(val.copy(), jac.copy(), is_const); }
-  int number_variable() const 
+  {
+    return ArrayAd<T, D>(val.copy(), jac.copy(), is_const);
+  }
+  int number_variable() const
   {
     if(is_const)
       return 0;
@@ -412,33 +429,35 @@ public:
     os << "ArrayAd:\n" << *this;
     return os.str();
   }
-  friend std::ostream& operator<<(std::ostream& os,
-				  const ArrayAd<T, D>& V)
-  { os << V.val << "\n" << V.jac << "\n"; return os;}
+  friend std::ostream& operator<<(std::ostream& os, const ArrayAd<T, D>& V)
+  {
+    os << V.val << "\n" << V.jac << "\n";
+    return os;
+  }
   friend std::istream& operator>>(std::istream& is, ArrayAd<T, D>& V)
-  { is >> V.val >> V.jac; return is; }
+  {
+    is >> V.val >> V.jac;
+    return is;
+  }
 
   /// We define != in terms of this operator.
   //-----------------------------------------------------------------------
   inline bool operator==(const ArrayAd<T, D>& A) const
   {
-      // Shapes first: comparing arrays of different shapes element by
-      // element reads out of bounds.
-      return blitz::all(A.val.shape() == this->val.shape()) &&
-             blitz::all(A.jac.shape() == this->jac.shape()) &&
-             blitz::all(A.val == this->val) &&
-             blitz::all(A.jac == this->jac);
+    // Shapes first: comparing arrays of different shapes element by
+    // element reads out of bounds.
+    return blitz::all(A.val.shape() == this->val.shape()) &&
+           blitz::all(A.jac.shape() == this->jac.shape()) &&
+           blitz::all(A.val == this->val) && blitz::all(A.jac == this->jac);
   }
-  inline bool operator!=(const ArrayAd<T, D>& A) const
-  { return !(A == *this);  }
+  inline bool operator!=(const ArrayAd<T, D>& A) const { return !(A == *this); }
   ArrayAd<T, D> reverse(int dimension) const
   {
     blitz::Array<T, D> v(value());
     if(is_const)
-      return ArrayAd<T,D>(v.reverse(dimension));
-    blitz::Array<T, D+1> j(jacobian());
-    return ArrayAd<T, D>(v.reverse(dimension),
-			 j.reverse(dimension));
+      return ArrayAd<T, D>(v.reverse(dimension));
+    blitz::Array<T, D + 1> j(jacobian());
+    return ArrayAd<T, D>(v.reverse(dimension), j.reverse(dimension));
   }
   /// Reverse the ArrayAd, and generate copy so the data is
   /// contiguous in ascending order if needed.
@@ -448,9 +467,9 @@ public:
     blitz::Array<T, D> v2(value());
     v = v2.reverse(dimension);
     if(is_const)
-      return ArrayAd<T,D>(v);
-    blitz::Array<T, D+1> j(jacobian().shape());
-    blitz::Array<T, D+1> j2(jacobian());
+      return ArrayAd<T, D>(v);
+    blitz::Array<T, D + 1> j(jacobian().shape());
+    blitz::Array<T, D + 1> j2(jacobian());
     j = j2.reverse(dimension);
     return ArrayAd<T, D>(v, j);
   }
@@ -460,13 +479,13 @@ private:
   bool is_const;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-typedef ArrayAd<double, 1>  ArrayAd_double_1;
-typedef ArrayAd<double, 2>  ArrayAd_double_2;
-typedef ArrayAd<double, 3>  ArrayAd_double_3;
-typedef ArrayAd<double, 4>  ArrayAd_double_4;
+typedef ArrayAd<double, 1> ArrayAd_double_1;
+typedef ArrayAd<double, 2> ArrayAd_double_2;
+typedef ArrayAd<double, 3> ArrayAd_double_3;
+typedef ArrayAd<double, 4> ArrayAd_double_4;
 }
 
 FP_EXPORT_KEY(ArrayAd_double_1);
@@ -475,4 +494,3 @@ FP_EXPORT_KEY(ArrayAd_double_3);
 FP_EXPORT_KEY(ArrayAd_double_4);
 
 #endif
-

@@ -12,28 +12,28 @@ BOOST_FIXTURE_TEST_SUITE(linear_interpolate, GlobalFixture)
 BOOST_AUTO_TEST_CASE(linear_interpolate_2_point)
 {
   Array<double, 1> y0(3), y1(3);
-  y0 = 1,2,3;
-  y1 = 5,7,8;
-  LinearInterpolate2Point<double, Array<double, 1> > interp(0, y0, 2, y1);
+  y0 = 1, 2, 3;
+  y1 = 5, 7, 8;
+  LinearInterpolate2Point<double, Array<double, 1>> interp(0, y0, 2, y1);
   BOOST_CHECK_MATRIX_CLOSE(interp(1), (y0 + y1) / 2);
 }
 
 BOOST_AUTO_TEST_CASE(linear_interpolate)
 {
   Array<double, 1> y0(3), y1(3), y2(3);
-  y0 = 1,2,3;
-  y1 = 5,7,8;
-  y2 = 20,21,22;
+  y0 = 1, 2, 3;
+  y1 = 5, 7, 8;
+  y2 = 20, 21, 22;
   std::vector<double> xvec;
-  std::vector<Array<double, 1> > yvec;
+  std::vector<Array<double, 1>> yvec;
   xvec.push_back(0);
   yvec.push_back(y0);
   xvec.push_back(2);
   yvec.push_back(y1);
   xvec.push_back(6);
   yvec.push_back(y2);
-  LinearInterpolate<double, Array<double, 1> > interp(xvec.begin(), xvec.end(), 
-						      yvec.begin());
+  LinearInterpolate<double, Array<double, 1>> interp(xvec.begin(), xvec.end(),
+                                                     yvec.begin());
   BOOST_CHECK_MATRIX_CLOSE(interp(1), (y0 + y1) / 2);
   BOOST_CHECK_MATRIX_CLOSE(interp(4), (y1 + y2) / 2);
   BOOST_CHECK_MATRIX_CLOSE(interp(7), y1 + (y2 - y1) / (6 - 2) * (7 - 2));
@@ -44,15 +44,15 @@ BOOST_AUTO_TEST_CASE(out_of_range)
   Array<double, 1> x(3), y(3);
   x = 1, 2, 3;
   y = 1, 2, 3;
-  LinearInterpolate<double, double> 
-    i1(x.begin(), x.end(), y.begin(), 
-       LinearInterpolate<double, double>::OUT_OF_RANGE_ERROR);
-  LinearInterpolate<double, double> 
-    i2(x.begin(), x.end(), y.begin(), 
-       LinearInterpolate<double, double>::OUT_OF_RANGE_EXTRAPOLATE);
-  LinearInterpolate<double, double> 
-    i3(x.begin(), x.end(), y.begin(), 
-       LinearInterpolate<double, double>::OUT_OF_RANGE_CLIP);
+  LinearInterpolate<double, double> i1(
+      x.begin(), x.end(), y.begin(),
+      LinearInterpolate<double, double>::OUT_OF_RANGE_ERROR);
+  LinearInterpolate<double, double> i2(
+      x.begin(), x.end(), y.begin(),
+      LinearInterpolate<double, double>::OUT_OF_RANGE_EXTRAPOLATE);
+  LinearInterpolate<double, double> i3(
+      x.begin(), x.end(), y.begin(),
+      LinearInterpolate<double, double>::OUT_OF_RANGE_CLIP);
   BOOST_CHECK_THROW(i1(0), Exception);
   BOOST_CHECK_THROW(i1(4), Exception);
   BOOST_CHECK_CLOSE(i2(0), 0, 1e-8);
@@ -64,9 +64,9 @@ BOOST_AUTO_TEST_CASE(out_of_range)
 BOOST_AUTO_TEST_CASE(no_value)
 {
   Array<double, 1> x(0), y(0);
-  LinearInterpolate<double, double> 
-    i1(x.begin(), x.end(), y.begin(), 
-       LinearInterpolate<double, double>::OUT_OF_RANGE_ERROR);
+  LinearInterpolate<double, double> i1(
+      x.begin(), x.end(), y.begin(),
+      LinearInterpolate<double, double>::OUT_OF_RANGE_ERROR);
   BOOST_CHECK_THROW(i1(1), Exception);
 }
 
@@ -75,15 +75,15 @@ BOOST_AUTO_TEST_CASE(one_value)
   Array<double, 1> x(1), y(1);
   x = 1;
   y = 1;
-  LinearInterpolate<double, double> 
-    i1(x.begin(), x.end(), y.begin(), 
-       LinearInterpolate<double, double>::OUT_OF_RANGE_ERROR);
-  LinearInterpolate<double, double> 
-    i2(x.begin(), x.end(), y.begin(), 
-       LinearInterpolate<double, double>::OUT_OF_RANGE_EXTRAPOLATE);
-  LinearInterpolate<double, double> 
-    i3(x.begin(), x.end(), y.begin(), 
-       LinearInterpolate<double, double>::OUT_OF_RANGE_CLIP);
+  LinearInterpolate<double, double> i1(
+      x.begin(), x.end(), y.begin(),
+      LinearInterpolate<double, double>::OUT_OF_RANGE_ERROR);
+  LinearInterpolate<double, double> i2(
+      x.begin(), x.end(), y.begin(),
+      LinearInterpolate<double, double>::OUT_OF_RANGE_EXTRAPOLATE);
+  LinearInterpolate<double, double> i3(
+      x.begin(), x.end(), y.begin(),
+      LinearInterpolate<double, double>::OUT_OF_RANGE_CLIP);
   BOOST_CHECK_CLOSE(i1(1), 1, 1e-8);
   BOOST_CHECK_THROW(i1(0), Exception);
   BOOST_CHECK_THROW(i1(2), Exception);
@@ -96,9 +96,9 @@ BOOST_AUTO_TEST_CASE(one_value)
 BOOST_AUTO_TEST_CASE(serialize)
 {
   Array<double, 1> y0(3), y1(3), y2(3);
-  y0 = 1,2,3;
-  y1 = 5,7,8;
-  y2 = 20,21,22;
+  y0 = 1, 2, 3;
+  y1 = 5, 7, 8;
+  y2 = 20, 21, 22;
   std::vector<double> xvec;
   std::vector<double> yvec;
   xvec.push_back(0);
@@ -107,14 +107,14 @@ BOOST_AUTO_TEST_CASE(serialize)
   yvec.push_back(5);
   xvec.push_back(6);
   yvec.push_back(20);
-  boost::shared_ptr<LinearInterpolate<double, double> > interp =
-    boost::make_shared<LinearInterpolate<double, double> >
-    (xvec.begin(), xvec.end(), yvec.begin());
+  boost::shared_ptr<LinearInterpolate<double, double>> interp =
+      boost::make_shared<LinearInterpolate<double, double>>(
+          xvec.begin(), xvec.end(), yvec.begin());
   std::string d = serialize_write_string(interp);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<LinearInterpolate<double, double> > interpr =
-    serialize_read_string<LinearInterpolate<double, double>  >(d);
+  boost::shared_ptr<LinearInterpolate<double, double>> interpr =
+      serialize_read_string<LinearInterpolate<double, double>>(d);
   BOOST_CHECK_CLOSE((*interp)(1), (*interpr)(1), 1e-8);
   BOOST_CHECK_CLOSE((*interp)(4), (*interpr)(4), 1e-8);
   BOOST_CHECK_CLOSE((*interp)(7), (*interpr)(7), 1e-8);
@@ -131,12 +131,12 @@ BOOST_AUTO_TEST_CASE(return_1_point_and_serialize)
   Array<double, 1> x(1), y(1);
   x = 1;
   y = 4;
-  boost::shared_ptr<LinearInterpolate<double, double> > interp =
-    boost::make_shared<LinearInterpolate<double, double> >
-    (x.begin(), x.end(), y.begin());
+  boost::shared_ptr<LinearInterpolate<double, double>> interp =
+      boost::make_shared<LinearInterpolate<double, double>>(x.begin(), x.end(),
+                                                            y.begin());
   std::string d = serialize_write_string(interp);
-  boost::shared_ptr<LinearInterpolate<double, double> > interpr =
-    serialize_read_string<LinearInterpolate<double, double> >(d);
+  boost::shared_ptr<LinearInterpolate<double, double>> interpr =
+      serialize_read_string<LinearInterpolate<double, double>>(d);
   BOOST_CHECK_EQUAL((*interpr)(3), 4.0);
 }
 
@@ -179,8 +179,9 @@ BOOST_AUTO_TEST_CASE(auto_derivative_constant_first_point)
   x2.push_back(AD(2.0, 0, 3));
   y2.push_back(AD(1.0));
   y2.push_back(AD(2.0));
-  CHECK_THROW_EXCEPTION_CONTAINS((LinearInterpolate<AD, AD>(x2.begin(), x2.end(), y2.begin())),
-                                 "All X and Y need to have the same number of variables");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      (LinearInterpolate<AD, AD>(x2.begin(), x2.end(), y2.begin())),
+      "All X and Y need to have the same number of variables");
 }
 
 // Origin: plan FT9 step 4f, bug list row 149
@@ -190,9 +191,9 @@ BOOST_AUTO_TEST_CASE(out_of_range_message)
   Array<double, 1> x(3), y(3);
   x = 1, 2, 3;
   y = 1, 2, 3;
-  LinearInterpolate<double, double>
-    i1(x.begin(), x.end(), y.begin(),
-       LinearInterpolate<double, double>::OUT_OF_RANGE_ERROR);
+  LinearInterpolate<double, double> i1(
+      x.begin(), x.end(), y.begin(),
+      LinearInterpolate<double, double>::OUT_OF_RANGE_ERROR);
   CHECK_THROW_EXCEPTION_CONTAINS(i1(0), "[1, 3]");
   CHECK_THROW_EXCEPTION_CONTAINS(i1(4), "[1, 3]");
   typedef AutoDerivative<double> AD;
@@ -215,7 +216,8 @@ BOOST_AUTO_TEST_CASE(argument_checks)
   x = 1, 2;
   y = 1, 2;
   xd = 2, 1;
-  CHECK_THROW_EXCEPTION_CONTAINS(LI(xd.begin(), xd.end(), y.begin()), "X needs to be sorted");
+  CHECK_THROW_EXCEPTION_CONTAINS(LI(xd.begin(), xd.end(), y.begin()),
+                                 "X needs to be sorted");
   // A behavior for out of range that isn't one of them
   LI::BehaviorOutOfRange bad = static_cast<LI::BehaviorOutOfRange>(99);
   LI li(x.begin(), x.end(), y.begin(), bad);
@@ -233,8 +235,9 @@ BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
     std::vector<AD> x, y;
     x.push_back(AD(1.0, 0, 2));
     y.push_back(AD(1.0, 0, 3));
-    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()),
-       "x0 and y0 need  to have the same number of variables");
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        LI(x.begin(), x.end(), y.begin()),
+        "x0 and y0 need  to have the same number of variables");
   }
   // Several points: all of them have the most variables of any
   {
@@ -243,8 +246,9 @@ BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
     x.push_back(AD(2.0));
     y.push_back(AD(1.0, 0, 2));
     y.push_back(AD(2.0, 0, 3));
-    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()),
-       "All X and Y need to have the same number of variables");
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        LI(x.begin(), x.end(), y.begin()),
+        "All X and Y need to have the same number of variables");
   }
   {
     std::vector<AD> x, y;
@@ -252,8 +256,9 @@ BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
     x.push_back(AD(2.0, 0, 2));
     y.push_back(AD(1.0));
     y.push_back(AD(2.0));
-    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()),
-       "All X and Y need to have the same number of variables");
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        LI(x.begin(), x.end(), y.begin()),
+        "All X and Y need to have the same number of variables");
   }
   {
     std::vector<AD> x, y;
@@ -261,8 +266,9 @@ BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
     x.push_back(AD(2.0));
     y.push_back(AD(1.0, 0, 3));
     y.push_back(AD(2.0, 0, 2));
-    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()),
-       "All X and Y need to have the same number of variables");
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        LI(x.begin(), x.end(), y.begin()),
+        "All X and Y need to have the same number of variables");
   }
   // Sorted x
   {
@@ -271,13 +277,14 @@ BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
     x.push_back(AD(1.0));
     y.push_back(AD(1.0));
     y.push_back(AD(2.0));
-    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()), "X needs to be sorted");
+    CHECK_THROW_EXCEPTION_CONTAINS(LI(x.begin(), x.end(), y.begin()),
+                                   "X needs to be sorted");
   }
   // No points, and a behavior for out of range that isn't one of them
   std::vector<AD> none;
   LI empty(none.begin(), none.end(), none.begin());
-  CHECK_THROW_EXCEPTION_CONTAINS(empty(AD(1.0)),
-     "Can not interpolate since interpolation map is empty.");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      empty(AD(1.0)), "Can not interpolate since interpolation map is empty.");
   std::vector<AD> x, y;
   x.push_back(AD(1.0));
   x.push_back(AD(2.0));

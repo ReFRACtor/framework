@@ -7,24 +7,28 @@
 #include "state_mapping_linear.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class implements a emissivity as a ground type using
   a polynomial per band to model the change in emissivity
   over the channels.
 *******************************************************************/
-class GroundEmissivityPolynomial: virtual public GroundImpBase {
+class GroundEmissivityPolynomial : virtual public GroundImpBase {
 public:
-
   GroundEmissivityPolynomial(const blitz::Array<double, 2>& Spec_coeffs,
                              const ArrayWithUnit<double, 1>& Ref_points,
                              const std::vector<std::string>& Desc_band_names,
-                             boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
+                             boost::shared_ptr<StateMapping> Mapping =
+                                 boost::make_shared<StateMappingLinear>());
 
   SpurrBrdfType spurr_brdf_type() const override
-  { return SpurrBrdfType::EMISSIVITY; }
-  ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const override;
+  {
+    return SpurrBrdfType::EMISSIVITY;
+  }
+  ArrayAd<double, 1> surface_parameter(const double wn,
+                                       const int spec_index) const override;
 
-  virtual const AutoDerivative<double> emissivity(const DoubleWithUnit wave_point, const int spec_index) const;
+  virtual const AutoDerivative<double>
+  emissivity(const DoubleWithUnit wave_point, const int spec_index) const;
 
   virtual int number_spectrometer() const
   {
@@ -35,8 +39,10 @@ public:
     return mapping->mapped_state(coeff).value().rows() / number_spectrometer();
   }
 
-  virtual const ArrayAd<double, 1> emiss_coefficients(const int spec_index) const;
-  virtual const blitz::Array<double, 2> emiss_covariance(const int spec_index) const;
+  virtual const ArrayAd<double, 1>
+  emiss_coefficients(const int spec_index) const;
+  virtual const blitz::Array<double, 2>
+  emiss_covariance(const int spec_index) const;
 
   /// Center wavelength that spectrally dependent parameter is referenced to
   virtual const DoubleWithUnit reference_point(const int spec_index) const
@@ -54,7 +60,6 @@ public:
 
   void print(std::ostream& Os) const override;
 protected:
-
   GroundEmissivityPolynomial(const blitz::Array<double, 1>& Spec_coeffs,
                              const ArrayWithUnit<double, 1>& Ref_points,
                              const std::vector<std::string>& Desc_band_names,
@@ -66,7 +71,7 @@ private:
   std::vector<std::string> desc_band_names;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

@@ -5,11 +5,10 @@ using namespace FullPhysics;
 
 template<class Archive>
 void Aerosol::serialize(Archive& ar,
-			 [[maybe_unused]] const unsigned int version)
+                        [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableAerosol);
-    
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableAerosol);
 }
 
 FP_IMPLEMENT(Aerosol);
@@ -28,4 +27,3 @@ REGISTER_LUA_END()
 //-----------------------------------------------------------------------
 
 AccumulatedTimer Aerosol::timer("Aerosol");
-

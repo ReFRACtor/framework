@@ -11,27 +11,15 @@ using namespace blitz;
 
 template<class Archive>
 void ConnorSolver::serialize(Archive& ar,
-                         [[maybe_unused]] const unsigned int version)
+                             [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(ConnorSolver);
-  ar
-    & FP_NVP_(save_test_data)
-    & FP_NVP(se) 
-    & FP_NVP(k) 
-    & FP_NVP(kt_se_m1_k) 
-    & FP_NVP(gamma)
-    & FP_NVP_(gamma_last_step) 
-    & FP_NVP(fstat)
-    & FP_NVP(apriori_cov_scaled)
-    & FP_NVP(sa_m1_scaled) 
-    & FP_NVP(sigma_ap)
-    & FP_NVP(x_a)
-    & FP_NVP(x_i) 
-    & FP_NVP_(residual) 
-    & FP_NVP(dx)
-    & FP_NVP_(cost_function) 
-    & FP_NVP_(convergence_check)
-    & FP_NVP(gamma_initial);
+  ar& FP_NVP_(save_test_data) & FP_NVP(se) & FP_NVP(k) & FP_NVP(kt_se_m1_k) &
+      FP_NVP(gamma) & FP_NVP_(gamma_last_step) & FP_NVP(fstat) &
+      FP_NVP(apriori_cov_scaled) & FP_NVP(sa_m1_scaled) & FP_NVP(sigma_ap) &
+      FP_NVP(x_a) & FP_NVP(x_i) & FP_NVP_(residual) & FP_NVP(dx) &
+      FP_NVP_(cost_function) & FP_NVP_(convergence_check) &
+      FP_NVP(gamma_initial);
 }
 
 FP_IMPLEMENT(ConnorSolver);
@@ -42,20 +30,11 @@ void ConnorSolverState::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(ConnorSolverState);
-  ar & FP_NVP_(x_i)
-    & FP_NVP_(x_a)
-    & FP_NVP_(apriori_cov_scaled)
-    & FP_NVP_(sa_m1_scaled)
-    & FP_NVP_(sigma_ap)
-    & FP_NVP_(gamma)
-    & FP_NVP_(gamma_last_step)
-    & FP_NVP_(gamma_initial)
-    & FP_NVP_(residual)
-    & FP_NVP_(se)
-    & FP_NVP_(k)
-    & FP_NVP_(kt_se_m1_k)
-    & FP_NVP_(dx)
-    & FP_NVP_(fstat);
+  ar& FP_NVP_(x_i) & FP_NVP_(x_a) & FP_NVP_(apriori_cov_scaled) &
+      FP_NVP_(sa_m1_scaled) & FP_NVP_(sigma_ap) & FP_NVP_(gamma) &
+      FP_NVP_(gamma_last_step) & FP_NVP_(gamma_initial) & FP_NVP_(residual) &
+      FP_NVP_(se) & FP_NVP_(k) & FP_NVP_(kt_se_m1_k) & FP_NVP_(dx) &
+      FP_NVP_(fstat);
 }
 
 FP_IMPLEMENT(ConnorSolverState);
@@ -74,16 +53,16 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-// Note that we have the various equations here in Latex. This is
-// fairly unreadable as text comments, but if you view the doxgyen
-// documentation created by this it gives a nicely formatted output.
+    // Note that we have the various equations here in Latex. This is
+    // fairly unreadable as text comments, but if you view the doxgyen
+    // documentation created by this it gives a nicely formatted output.
 
-//-----------------------------------------------------------------------
-/// Factor to determine if we treat a singular factor as 0. This is
-/// Rcond in solve_least_squares routine.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Factor to determine if we treat a singular factor as 0. This is
+    /// Rcond in solve_least_squares routine.
+    //-----------------------------------------------------------------------
 
-double ConnorSolver::rcond = 1e-12;
+    double ConnorSolver::rcond = 1e-12;
 
 //-----------------------------------------------------------------------
 /// Save state to a ConnorSolverState object. This is similar to
@@ -95,16 +74,16 @@ double ConnorSolver::rcond = 1e-12;
 
 boost::shared_ptr<ConnorSolverState> ConnorSolver::state() const
 {
-  return boost::shared_ptr<ConnorSolverState>
-    (new ConnorSolverState(x_i, x_a, apriori_cov_scaled, sa_m1_scaled,
-                           sigma_ap, gamma, gamma_last_step_, gamma_initial,
-                           residual_, se, k, kt_se_m1_k, dx, fstat));
+  return boost::shared_ptr<ConnorSolverState>(
+      new ConnorSolverState(x_i, x_a, apriori_cov_scaled, sa_m1_scaled,
+                            sigma_ap, gamma, gamma_last_step_, gamma_initial,
+                            residual_, se, k, kt_se_m1_k, dx, fstat));
 }
 
 //-----------------------------------------------------------------------
 /// Set the state of the ConnorSolver from a previously created
 /// ConnorSolverState. This is like from_stream, but works better with
-/// Python. 
+/// Python.
 //-----------------------------------------------------------------------
 
 void ConnorSolver::state(const boost::shared_ptr<ConnorSolverState>& S)
@@ -166,25 +145,14 @@ void ConnorSolver::to_stream(std::ostream& Os) const
 }
 
 //-----------------------------------------------------------------------
-/// Restore state of object previous saved with "to_stream". 
+/// Restore state of object previous saved with "to_stream".
 //-----------------------------------------------------------------------
 
 void ConnorSolver::from_stream(std::istream& is)
 {
-  is >> x_i 
-     >> x_a
-     >> apriori_cov_scaled
-     >> sa_m1_scaled
-     >> sigma_ap
-     >> gamma
-     >> gamma_last_step_
-     >> gamma_initial
-     >> residual_
-     >> se
-     >> k
-     >> kt_se_m1_k
-     >> dx
-     >> fstat;
+  is >> x_i >> x_a >> apriori_cov_scaled >> sa_m1_scaled >> sigma_ap >> gamma >>
+      gamma_last_step_ >> gamma_initial >> residual_ >> se >> k >> kt_se_m1_k >>
+      dx >> fstat;
 }
 
 //-----------------------------------------------------------------------
@@ -202,21 +170,22 @@ void ConnorSolver::from_stream(std::istream& is)
 //-----------------------------------------------------------------------
 
 bool ConnorSolver::solve(const blitz::Array<double, 1>& Initial_guess,
-                         const blitz::Array<double, 1>& Apriori, 
+                         const blitz::Array<double, 1>& Apriori,
                          const blitz::Array<double, 2>& Apriori_cov)
 
 {
   using namespace blitz;
-  firstIndex i1; secondIndex i2;
-  
-// Check for consistent data.
+  firstIndex i1;
+  secondIndex i2;
+
+  // Check for consistent data.
   if(Initial_guess.rows() != Apriori.rows())
     throw Exception("Intitial guess and Apriori must be the same size");
   if(Apriori.rows() != Apriori_cov.rows() ||
      Apriori.rows() != Apriori_cov.cols())
     throw Exception("Apriori and Apriori_cov must be the same size");
 
-// Initialize variables from input data
+  // Initialize variables from input data
 
   x_i.reference(Initial_guess.copy());
   x_a.reference(Apriori.copy());
@@ -227,7 +196,7 @@ bool ConnorSolver::solve(const blitz::Array<double, 1>& Initial_guess,
   apriori_cov_scaled.resize(Apriori_cov.shape());
   apriori_cov_scaled = Apriori_cov(i1, i2) / (sigma_ap(i1) * sigma_ap(i2));
 
-// Do Levenberg-Marquardt solution.
+  // Do Levenberg-Marquardt solution.
 
   bool has_converged = false;
   convergence_check()->initialize_check();
@@ -248,15 +217,14 @@ bool ConnorSolver::solve(const blitz::Array<double, 1>& Initial_guess,
     }
     first = false;
     do_inversion();
-    
+
     bool step_diverged, convergence_failed;
     gamma_last_step_ = gamma;
-    convergence_check()->convergence_check(fstat_last, fstat,
-                                         has_converged,
-                                         convergence_failed,
-                                         gamma, step_diverged);
-    if(convergence_failed) {        // Return failure to converge if check
-                                // tells us to.
+    convergence_check()->convergence_check(fstat_last, fstat, has_converged,
+                                           convergence_failed, gamma,
+                                           step_diverged);
+    if(convergence_failed) { // Return failure to converge if check
+                             // tells us to.
       fstat.fit_succeeded = false;
       notify_update_do(*this);
       return false;
@@ -268,7 +236,8 @@ bool ConnorSolver::solve(const blitz::Array<double, 1>& Initial_guess,
       se.resize(se_last.shape());
       residual_.resize(residual_last.shape());
       k.resize(k_last.shape());
-      x_i = x_i_last; se = se_last, residual_ = residual_last, k = k_last;
+      x_i = x_i_last;
+      se = se_last, residual_ = residual_last, k = k_last;
       do_inversion();
       fstat.number_iteration -= 1;
       fstat.number_divergent += 1;
@@ -278,7 +247,10 @@ bool ConnorSolver::solve(const blitz::Array<double, 1>& Initial_guess,
       se_last.resize(se.shape());
       residual_last.resize(residual_.shape());
       k_last.resize(k.shape());
-      x_i_last = x_i; se_last = se; residual_last = residual_; k_last = k;
+      x_i_last = x_i;
+      se_last = se;
+      residual_last = residual_;
+      k_last = k;
       fstat_last = fstat;
     }
 
@@ -296,10 +268,13 @@ bool ConnorSolver::solve(const blitz::Array<double, 1>& Initial_guess,
 //-----------------------------------------------------------------------
 
 void ConnorSolver::test_do_inversion(const std::string& Fname,
-                                     blitz::Array<double, 1>& Dx, 
+                                     blitz::Array<double, 1>& Dx,
                                      blitz::Array<double, 2>& Kt_se_m1_k)
 {
-  firstIndex i1; secondIndex i2; thirdIndex i3; fourthIndex i4;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
+  fourthIndex i4;
   IfstreamCs in(Fname);
   from_stream(in);
 
@@ -308,8 +283,7 @@ void ConnorSolver::test_do_inversion(const std::string& Fname,
   Kt_se_m1_k.reference(kt_se_m1_k);
 }
 
-
-/****************************************************************//**
+/****************************************************************/ /**
    This does an inversion step. For this we solve the system
 
     \f[ \left((1+\gamma) \mathbf{S}_a^{-1} + 
@@ -348,29 +322,31 @@ void ConnorSolver::test_do_inversion(const std::string& Fname,
 void ConnorSolver::do_inversion()
 {
   using namespace blitz;
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
 
-//-----------------------------------------------------------------------
-// Calculate kt_se_m1_k, which we keep around to use in the error
-// analysis calculation
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // Calculate kt_se_m1_k, which we keep around to use in the error
+  // analysis calculation
+  //-----------------------------------------------------------------------
 
   kt_se_m1_k.resize(k.cols(), k.cols());
-  kt_se_m1_k = sum(k(i3,i1) / se(i3) * k(i3, i2), i3);
+  kt_se_m1_k = sum(k(i3, i1) / se(i3) * k(i3, i2), i3);
 
-//-----------------------------------------------------------------------
-// The Jacobian may have a column that is all zero (e.g., it is
-// ignoring a parameter). In that case we want the entire lhs of the
-// equation to be zero for that row/col, so we don't update that
-// parameter. Without this, the least squares solution would tend to
-// force us to move the parameter to the apriori value.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // The Jacobian may have a column that is all zero (e.g., it is
+  // ignoring a parameter). In that case we want the entire lhs of the
+  // equation to be zero for that row/col, so we don't update that
+  // parameter. Without this, the least squares solution would tend to
+  // force us to move the parameter to the apriori value.
+  //-----------------------------------------------------------------------
 
   Array<double, 1> zero_unused_parm_v = zero_unused_parm();
 
-//-----------------------------------------------------------------------
-// Calculate the left hand side of the equation.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // Calculate the left hand side of the equation.
+  //-----------------------------------------------------------------------
 
   Array<double, 2> lhs(sigma_ap.rows(), sigma_ap.rows());
   Array<double, 1> rhs(lhs.rows());
@@ -378,30 +354,30 @@ void ConnorSolver::do_inversion()
   Array<bool, 1> zero_unused_flag(zero_unused_parm_v.shape());
   zero_unused_flag = (zero_unused_parm_v < 1e-8);
   sa_m1_scaled = generalized_inverse(apriori_cov_scaled, zero_unused_flag);
-  lhs = ( ((1 + gamma) * sa_m1_scaled(i1, i2) + 
-           sigma_ap(i1) * kt_se_m1_k(i1, i2) * sigma_ap(i2)) *
-          zero_unused_parm_v(i1) * zero_unused_parm_v(i2));
+  lhs = (((1 + gamma) * sa_m1_scaled(i1, i2) +
+          sigma_ap(i1) * kt_se_m1_k(i1, i2) * sigma_ap(i2)) *
+         zero_unused_parm_v(i1) * zero_unused_parm_v(i2));
 
-//-----------------------------------------------------------------------
-// Calculate the right hand side of the equation. Note the "-"
-// before residual is because the residual is F(x) - y, but we have
-// y - F(x) in our equation.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // Calculate the right hand side of the equation. Note the "-"
+  // before residual is because the residual is F(x) - y, but we have
+  // y - F(x) in our equation.
+  //-----------------------------------------------------------------------
 
-  rhs = sigma_ap(i1) * sum(k(i2, i1) * (-residual_(i2)) / se(i2),i2) + 
-    sum(sa_m1_scaled(i1, i2) * (x_a(i2) - x_i(i2)) / sigma_ap(i2), i2);
+  rhs = sigma_ap(i1) * sum(k(i2, i1) * (-residual_(i2)) / se(i2), i2) +
+        sum(sa_m1_scaled(i1, i2) * (x_a(i2) - x_i(i2)) / sigma_ap(i2), i2);
 
-//-----------------------------------------------------------------------
-// Solve equation, and scale back to give the final answer.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // Solve equation, and scale back to give the final answer.
+  //-----------------------------------------------------------------------
 
   dx.resize(lhs.cols());
   Array<double, 1> dxscale = solve_least_squares(lhs, rhs, rcond);
   dx = sigma_ap * dxscale;
 
-//-----------------------------------------------------------------------
-// Calculate the fit statistics.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // Calculate the fit statistics.
+  //-----------------------------------------------------------------------
 
   fstat.d_sigma_sq = sum(dxscale * rhs);
   // The jacobian may have degenerate rows, if so we don't want to
@@ -409,26 +385,26 @@ void ConnorSolver::do_inversion()
   // defined in terms of parameters that actually can vary.
   int d_sigma_sq_numrow = count(max(abs(kt_se_m1_k), i2) > 1e-20);
   fstat.d_sigma_sq_scaled = fstat.d_sigma_sq / d_sigma_sq_numrow;
-  fstat.chisq_apriori = sum(((x_a - x_i) / sigma_ap(i1) * 
-                             sum(sa_m1_scaled(i1, i2) * 
-                                 (x_a(i2) - x_i(i2)) / sigma_ap(i2), i2))
-                            * zero_unused_parm_v(i1));
+  fstat.chisq_apriori =
+      sum(((x_a - x_i) / sigma_ap(i1) *
+           sum(sa_m1_scaled(i1, i2) * (x_a(i2) - x_i(i2)) / sigma_ap(i2), i2)) *
+          zero_unused_parm_v(i1));
   fstat.chisq_measured = sum(residual_ * residual_ / se);
 
-//-----------------------------------------------------------------------
-// Forecast what residual and state vector will be in next
-// iteration, assuming cost function is fully linear.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // Forecast what residual and state vector will be in next
+  // iteration, assuming cost function is fully linear.
+  //-----------------------------------------------------------------------
 
   Array<double, 1> residual_fc = residual_.copy();
   residual_fc += sum(k(i1, i2) * dx(i2), i2);
   Array<double, 1> x_i_fc = x_i.copy();
   x_i_fc += dx;
 
-  fstat.chisq_apriori_fc = sum(((x_a - x_i_fc) / sigma_ap(i1) * 
-                                sum(sa_m1_scaled(i1, i2) * 
-                                    (x_a(i2) - x_i_fc(i2)) / sigma_ap(i2), i2))
-                               * zero_unused_parm_v(i1));
+  fstat.chisq_apriori_fc = sum(
+      ((x_a - x_i_fc) / sigma_ap(i1) *
+       sum(sa_m1_scaled(i1, i2) * (x_a(i2) - x_i_fc(i2)) / sigma_ap(i2), i2)) *
+      zero_unused_parm_v(i1));
   fstat.chisq_measured_fc = sum(residual_fc * residual_fc / se);
 }
 
@@ -439,7 +415,8 @@ void ConnorSolver::do_inversion()
 
 Array<double, 2> ConnorSolver::aposteriori_covariance_scaled() const
 {
-  firstIndex i1; secondIndex i2;
+  firstIndex i1;
+  secondIndex i2;
   Array<double, 2> t(sa_m1_scaled.shape());
   Array<double, 1> zero_unused_parm_v = zero_unused_parm();
   Array<bool, 1> zero_unused_flag(zero_unused_parm_v.shape());
@@ -456,7 +433,8 @@ Array<double, 2> ConnorSolver::aposteriori_covariance_scaled() const
 
 Array<double, 2> ConnorSolver::aposteriori_covariance() const
 {
-  firstIndex i1; secondIndex i2;
+  firstIndex i1;
+  secondIndex i2;
   Array<double, 2> ascale(aposteriori_covariance_scaled());
   Array<double, 2> res(ascale.shape());
   res = ascale * sigma_ap(i1) * sigma_ap(i2);
@@ -469,7 +447,7 @@ Array<double, 2> ConnorSolver::aposteriori_covariance() const
 /// we may want to do something more sophisticated in the future).
 //-----------------------------------------------------------------------
 
-blitz::Array<double, 1> ConnorSolver::x_solution_zero_unused() const 
+blitz::Array<double, 1> ConnorSolver::x_solution_zero_unused() const
 {
   Array<double, 1> res(x_i * zero_unused_parm());
   return res;
@@ -481,12 +459,16 @@ blitz::Array<double, 1> ConnorSolver::x_solution_zero_unused() const
 
 Array<double, 2> ConnorSolver::averaging_kernel() const
 {
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   Array<double, 2> res(sa_m1_scaled.shape());
 
-  res = zero_unused_parm()(i1) * sigma_ap(i1) * 
-    sum(aposteriori_covariance_scaled()(i1, i3) * 
-        sigma_ap(i3) * kt_se_m1_k(i3, i2), i3) * zero_unused_parm()(i2);
+  res = zero_unused_parm()(i1) * sigma_ap(i1) *
+        sum(aposteriori_covariance_scaled()(i1, i3) * sigma_ap(i3) *
+                kt_se_m1_k(i3, i2),
+            i3) *
+        zero_unused_parm()(i2);
   return res;
 }
 
@@ -505,7 +487,7 @@ blitz::Array<double, 1> ConnorSolver::x_solution_uncertainty() const
     // but negative. To avoid nan, just set these to 0
     if(cov(i, i) > 0)
       res(i) = sqrt(cov(i, i)) * zero_unused_parm_v(i);
-    else 
+    else
       res(i) = 0.0;
   return res;
 }
@@ -514,9 +496,11 @@ blitz::Array<double, 1> ConnorSolver::x_solution_uncertainty() const
 /// Array that is 0 where we are not using a parameter, and 1 elsewhere.
 //-----------------------------------------------------------------------
 
-Array<double, 1> ConnorSolver::zero_unused_parm() const 
+Array<double, 1> ConnorSolver::zero_unused_parm() const
 {
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   Array<double, 1> res(sigma_ap.rows());
   res = where(max(abs(kt_se_m1_k), i2) <= 1e-20, 0, 1);
   return res;
@@ -528,7 +512,9 @@ Array<double, 1> ConnorSolver::zero_unused_parm() const
 
 Array<double, 2> ConnorSolver::apriori_covariance() const
 {
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   Array<double, 2> res(apriori_cov_scaled.shape());
   res = apriori_cov_scaled * sigma_ap(i1) * sigma_ap(i2);
   return res;

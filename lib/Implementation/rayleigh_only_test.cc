@@ -8,7 +8,11 @@ using namespace blitz;
 
 class RayleighOnlyConfigurationFixture : public SerializedConfigurationFixture {
 public:
-    RayleighOnlyConfigurationFixture() : SerializedConfigurationFixture("rayleigh_only_example_config.bin.gz") { ; }
+  RayleighOnlyConfigurationFixture()
+    : SerializedConfigurationFixture("rayleigh_only_example_config.bin.gz")
+  {
+    ;
+  }
 };
 
 BOOST_FIXTURE_TEST_SUITE(rayleigh_only, RayleighOnlyConfigurationFixture)
@@ -18,14 +22,17 @@ BOOST_AUTO_TEST_CASE(radiance_and_jacobian)
   Array<double, 1> wn_arr(10);
   wn_arr = 12930, 12940, 12950, 12960, 12970, 12980, 12990, 13000, 13010, 13020;
 
-  ArrayAd<double, 1> refl_rayleigh = config_rt->reflectance(wn_arr, 0).spectral_range().data_ad();
+  ArrayAd<double, 1> refl_rayleigh =
+      config_rt->reflectance(wn_arr, 0).spectral_range().data_ad();
 
-  if (false) {
+  if(false) {
     // Regenerate expected values
     std::ofstream out(test_data_dir() + "expected/rayleigh_only/reflectance");
     out << std::setprecision(20) << std::scientific;
-    out << "# reflectance value" << std::endl << refl_rayleigh.value() << std::endl;
-    out << "# reflectance jacobian" << std::endl << refl_rayleigh.jacobian() << std::endl;
+    out << "# reflectance value" << std::endl
+        << refl_rayleigh.value() << std::endl;
+    out << "# reflectance jacobian" << std::endl
+        << refl_rayleigh.jacobian() << std::endl;
   }
 
   IfstreamCs expt_data(test_data_dir() + "expected/rayleigh_only/reflectance");

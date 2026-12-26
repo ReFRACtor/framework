@@ -9,18 +9,17 @@
 namespace FullPhysics {
 class ConnorCostFunction : public CostFunction {
 public:
-  ConnorCostFunction(
-          const boost::shared_ptr<StateVector>& Sv, 
-          const boost::shared_ptr<ForwardModel>& fm, 
-          const boost::shared_ptr<Observation>& inst_meas)
+  ConnorCostFunction(const boost::shared_ptr<StateVector>& Sv,
+                     const boost::shared_ptr<ForwardModel>& fm,
+                     const boost::shared_ptr<Observation>& inst_meas)
     : statev(Sv), forward_model(fm), meas(inst_meas)
   {
   }
   virtual ~ConnorCostFunction() {}
   void cost_function(const blitz::Array<double, 1>& X,
-                        blitz::Array<double, 1>& Residual,
-                        blitz::Array<double, 1>& Se,
-                        blitz::Array<double, 2>& Jacobian) const override
+                     blitz::Array<double, 1>& Residual,
+                     blitz::Array<double, 1>& Se,
+                     blitz::Array<double, 2>& Jacobian) const override
   {
     using namespace blitz;
     statev->update_state(X);
@@ -39,10 +38,7 @@ public:
     Jacobian.reference(rad_mod.data_ad().jacobian());
   }
   const boost::shared_ptr<Observation> observation() const { return meas; }
-  void print(std::ostream& Os) const override
-  {
-    Os << "ConnorCostFunction";
-  }
+  void print(std::ostream& Os) const override { Os << "ConnorCostFunction"; }
 private:
   boost::shared_ptr<StateVector> statev;
   boost::shared_ptr<ForwardModel> forward_model;
@@ -52,7 +48,7 @@ private:
 
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

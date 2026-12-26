@@ -4,7 +4,7 @@
 #include "array_ad.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
  A one-dimensional polynomial class.
 
  A convenience class, used to encapsulate "natural" operations on
@@ -20,11 +20,14 @@ namespace FullPhysics {
 *******************************************************************/
 class Poly1d : public Printable<Poly1d> {
 public:
-
   //-----------------------------------------------------------------------
   /// The polynomial's coefficients, in decreasing powers.
   //-----------------------------------------------------------------------
-  Poly1d(const ArrayAd<double, 1>& Coefficients, const bool Decreasing_order = true) : coeffs_(Coefficients), decreasing_order_(Decreasing_order) {}
+  Poly1d(const ArrayAd<double, 1>& Coefficients,
+         const bool Decreasing_order = true)
+    : coeffs_(Coefficients), decreasing_order_(Decreasing_order)
+  {
+  }
 
   //-----------------------------------------------------------------------
   /// Evaluate polynomial for a value
@@ -35,14 +38,13 @@ public:
   //-----------------------------------------------------------------------
   /// Evaluate polynomial for an array
   //-----------------------------------------------------------------------
-  blitz::Array<double,1> operator()(const blitz::Array<double,1>& Arr) const;
+  blitz::Array<double, 1> operator()(const blitz::Array<double, 1>& Arr) const;
   ArrayAd<double, 1> operator()(const ArrayAd<double, 1>& Arr) const;
-  
+
   virtual void print(std::ostream& Os) const;
 
 private:
-
-  blitz::Array<int,1> eval_indexes() const;
+  blitz::Array<int, 1> eval_indexes() const;
 
   ArrayAd<double, 1> coeffs_;
   bool decreasing_order_;

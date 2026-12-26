@@ -7,7 +7,7 @@
 
 namespace FullPhysics {
 class CompositeInitialGuess;
-/****************************************************************//**
+/****************************************************************/ /**
   Class that builds a portion of the state vector.
 
   We use a std::vector here rather than a blitz::Array just because it
@@ -20,70 +20,69 @@ class InitialGuessBuilder : public Printable<InitialGuessBuilder> {
 public:
   virtual ~InitialGuessBuilder() {}
 
-//-----------------------------------------------------------------------
-/// Called when we get attached to a CompositeInitialGuess. The default 
-/// is to do nothing, but derived classes can override this if desired.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Called when we get attached to a CompositeInitialGuess. The default
+  /// is to do nothing, but derived classes can override this if desired.
+  //-----------------------------------------------------------------------
 
-  virtual void attach_notify([[maybe_unused]] CompositeInitialGuess& Comp_ig)
-  { }
+  virtual void attach_notify([[maybe_unused]] CompositeInitialGuess& Comp_ig) {}
 
-//-----------------------------------------------------------------------
-/// Number of elements we will be adding to the state vector. 0 is a legal
-/// value, if we are changing elements but not adding any.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Number of elements we will be adding to the state vector. 0 is a legal
+  /// value, if we are changing elements but not adding any.
+  //-----------------------------------------------------------------------
 
   virtual int number_element() const = 0;
 
-//-----------------------------------------------------------------------
-/// Called when we need this class to do its part in setting up the
-/// initial state vector. 
-///
-/// \param v State vector that should be updated in place.
-/// \param index Since we are often adding to the end of the state
-///     vector, index is passed in. This is the sum of the
-///     number_elements() of all the 
-///     InitialGuessBuilder that appear before this object in the list.
-//-----------------------------------------------------------------------  
+  //-----------------------------------------------------------------------
+  /// Called when we need this class to do its part in setting up the
+  /// initial state vector.
+  ///
+  /// \param v State vector that should be updated in place.
+  /// \param index Since we are often adding to the end of the state
+  ///     vector, index is passed in. This is the sum of the
+  ///     number_elements() of all the
+  ///     InitialGuessBuilder that appear before this object in the list.
+  //-----------------------------------------------------------------------
 
-  virtual void build_initial_value(blitz::Array<double, 1>& v, int index) 
-    const = 0;
+  virtual void build_initial_value(blitz::Array<double, 1>& v,
+                                   int index) const = 0;
 
-//-----------------------------------------------------------------------
-/// Called when we need this class to do its part in setting up the
-/// apriori state vector. 
-///
-/// \param v State vector that should be updated in place.
-/// \param index Since we are often adding to the end of the state
-///     vector, index is passed in. This is the sum of the
-///     number_elements() of all the 
-///     InitialGuessBuilder that appear before this object in the list.
-//-----------------------------------------------------------------------  
+  //-----------------------------------------------------------------------
+  /// Called when we need this class to do its part in setting up the
+  /// apriori state vector.
+  ///
+  /// \param v State vector that should be updated in place.
+  /// \param index Since we are often adding to the end of the state
+  ///     vector, index is passed in. This is the sum of the
+  ///     number_elements() of all the
+  ///     InitialGuessBuilder that appear before this object in the list.
+  //-----------------------------------------------------------------------
 
   virtual void build_apriori(blitz::Array<double, 1>& v, int index) const = 0;
 
-//-----------------------------------------------------------------------
-/// Called when we need this class to do its part in setting up the
-/// covariance matrix for the a priori state
-/// vector. 
-///
-/// \param m State vector that should be updated in place.
-/// \param index Since we are often adding to the end of the state
-///     vector, index is passed in. This is the sum of the
-///     number_elements() of all the 
-///     InitialGuessBuilder that appear before this object in the list.
-//-----------------------------------------------------------------------  
+  //-----------------------------------------------------------------------
+  /// Called when we need this class to do its part in setting up the
+  /// covariance matrix for the a priori state
+  /// vector.
+  ///
+  /// \param m State vector that should be updated in place.
+  /// \param index Since we are often adding to the end of the state
+  ///     vector, index is passed in. This is the sum of the
+  ///     number_elements() of all the
+  ///     InitialGuessBuilder that appear before this object in the list.
+  //-----------------------------------------------------------------------
 
-  virtual void build_apriori_covariance(blitz::Array<double, 2>& m, 
-					int index) const = 0;
-  virtual void print(std::ostream& Os) const {Os << "InitialGuessBuilder";}
+  virtual void build_apriori_covariance(blitz::Array<double, 2>& m,
+                                        int index) const = 0;
+  virtual void print(std::ostream& Os) const { Os << "InitialGuessBuilder"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
   A common way to create an initial guess is to have other classes
   responsible for portions of the state vector (e.g., an Atmosphere
   class creates the portion of the initial guess that handles the
@@ -103,8 +102,7 @@ private:
   use this to nest initial guess builders.
 *******************************************************************/
 
-class CompositeInitialGuess : public InitialGuess,
-			      public InitialGuessBuilder {
+class CompositeInitialGuess : public InitialGuess, public InitialGuessBuilder {
 public:
   virtual ~CompositeInitialGuess() {}
   blitz::Array<double, 1> initial_guess() const override;
@@ -113,15 +111,15 @@ public:
   void print(std::ostream& Os) const override;
   int number_element() const override;
 
-  void build_initial_value(blitz::Array<double, 1>& v, int index) 
-    const override;
+  void build_initial_value(blitz::Array<double, 1>& v,
+                           int index) const override;
   void build_apriori(blitz::Array<double, 1>& v, int index) const override;
-  void build_apriori_covariance(blitz::Array<double, 2>& m, 
-					int index) const override;
+  void build_apriori_covariance(blitz::Array<double, 2>& m,
+                                int index) const override;
 
-//-----------------------------------------------------------------------
-/// Add a builder to the build list.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Add a builder to the build list.
+  //-----------------------------------------------------------------------
 
   void add_builder(const boost::shared_ptr<InitialGuessBuilder>& B)
   {
@@ -129,9 +127,9 @@ public:
     B->attach_notify(*this);
   }
 
-//-----------------------------------------------------------------------
-/// Remove a builder to the build list.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Remove a builder to the build list.
+  //-----------------------------------------------------------------------
 
   void remove_builder(const boost::shared_ptr<InitialGuessBuilder>& B)
   {
@@ -139,10 +137,10 @@ public:
   }
   CompositeInitialGuess() {}
 private:
-  std::list<boost::shared_ptr<InitialGuessBuilder> > blist;
+  std::list<boost::shared_ptr<InitialGuessBuilder>> blist;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

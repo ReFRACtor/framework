@@ -4,58 +4,66 @@
 #include "spectrum.h"
 
 namespace FullPhysics {
-  class ForwardModelSpectralGrid;
+class ForwardModelSpectralGrid;
 
-/****************************************************************//**
+/****************************************************************/ /**
   This class models models any effects that need to be applied
   to high resolution spectra after the radiative transfer model
   has finished its work.
 *******************************************************************/
 
 class SpectrumEffect : public Printable<SpectrumEffect>,
-		       virtual public StateVectorObserver,
-		       public Observable<SpectrumEffect> {
+                       virtual public StateVectorObserver,
+                       public Observable<SpectrumEffect> {
 public:
   virtual ~SpectrumEffect() {}
 
-  void add_observer(Observer<SpectrumEffect>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<SpectrumEffect>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void add_observer(Observer<SpectrumEffect>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<SpectrumEffect>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
-//-----------------------------------------------------------------------
-/// Apply correction to spectrum in place. 
-/// We pass in the forward model grids used. A class can use this to 
-/// optimize its calculation, see for example FluorescenceEffect.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Apply correction to spectrum in place.
+  /// We pass in the forward model grids used. A class can use this to
+  /// optimize its calculation, see for example FluorescenceEffect.
+  //-----------------------------------------------------------------------
 
-  virtual void apply_effect(Spectrum& Spec, 
-	    const ForwardModelSpectralGrid& Forward_model_grid) const = 0;
+  virtual void
+  apply_effect(Spectrum& Spec,
+               const ForwardModelSpectralGrid& Forward_model_grid) const = 0;
 
-//-----------------------------------------------------------------------
-/// Name of spectrum effect, for use when outputting effects of effect
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Name of spectrum effect, for use when outputting effects of effect
+  //-----------------------------------------------------------------------
 
   virtual std::string name() const = 0;
 
-//-----------------------------------------------------------------------
-/// We have some fairly nested object hierarchies. It can be useful to
-/// be able to search this for things (e.g., which Pressure object is
-/// used by a ForwardModel?). This returns a list of subobjects
-/// "owned" by this object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// We have some fairly nested object hierarchies. It can be useful to
+  /// be able to search this for things (e.g., which Pressure object is
+  /// used by a ForwardModel?). This returns a list of subobjects
+  /// "owned" by this object.
+  //-----------------------------------------------------------------------
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  virtual std::vector<boost::shared_ptr<GenericObject>> subobject_list() const
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     return res;
   }
-  virtual void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const
-  { Os << "SpectrumEffect";}
+  virtual void print(std::ostream& Os,
+                     [[maybe_unused]] bool Short_form = false) const
+  {
+    Os << "SpectrumEffect";
+  }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

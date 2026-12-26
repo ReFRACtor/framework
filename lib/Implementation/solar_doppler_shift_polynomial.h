@@ -7,7 +7,7 @@
 #include "default_constant.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class handles the solar Doppler stretch to calculate the shift
   of the solar lines with respect to the telluric lines.
 
@@ -16,58 +16,58 @@ namespace FullPhysics {
 *******************************************************************/
 class SolarDopplerShiftPolynomial : public SolarDopplerShift {
 public:
-  SolarDopplerShiftPolynomial(const Time& t, 
-                              const DoubleWithUnit& lat, 
+  SolarDopplerShiftPolynomial(const Time& t, const DoubleWithUnit& lat,
                               const DoubleWithUnit& sol_zen,
-                              const DoubleWithUnit& sol_az, 
+                              const DoubleWithUnit& sol_az,
                               const DoubleWithUnit& elevation,
                               const Constant& constant = DefaultConstant(),
                               bool apply_doppler_shift = true);
-  SolarDopplerShiftPolynomial(double Doppler_shift,
-                              const Time& t, 
+  SolarDopplerShiftPolynomial(double Doppler_shift, const Time& t,
                               const Constant& constant = DefaultConstant(),
                               bool apply_doppler_shift = true);
 
   virtual ~SolarDopplerShiftPolynomial() {}
 
-//-----------------------------------------------------------------------
-/// Print description of object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Print description of object.
+  //-----------------------------------------------------------------------
 
   void print(std::ostream& Os) const override;
-  DoubleWithUnit solar_distance() const override {return solar_distance_;}
-  SpectralDomain doppler_stretch(
-     const SpectralDomain& Spec_domain) const override;
+  DoubleWithUnit solar_distance() const override { return solar_distance_; }
+  SpectralDomain
+  doppler_stretch(const SpectralDomain& Spec_domain) const override;
 
-//-----------------------------------------------------------------------
-/// Velocity of the center of the earth to the center of the sun. 
-/// Positive means they are getting farther apart. This does *not*
-/// include the rotation of the earth.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Velocity of the center of the earth to the center of the sun.
+  /// Positive means they are getting farther apart. This does *not*
+  /// include the rotation of the earth.
+  //-----------------------------------------------------------------------
 
-  DoubleWithUnit solar_velocity() const {return solar_velocity_;}
+  DoubleWithUnit solar_velocity() const { return solar_velocity_; }
 
-//-----------------------------------------------------------------------
-/// Total velocity, including rotation of earth.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Total velocity, including rotation of earth.
+  //-----------------------------------------------------------------------
 
   DoubleWithUnit total_velocity() const
-  { return solar_velocity_ + doppler_rot_earth_sun_; }
+  {
+    return solar_velocity_ + doppler_rot_earth_sun_;
+  }
 
-  double doppler_shift() const {return doppler_shift_;}
-  
+  double doppler_shift() const { return doppler_shift_; }
+
 private:
   DoubleWithUnit solar_distance_; ///< Earth-Sun distance
   DoubleWithUnit solar_velocity_;
-  DoubleWithUnit doppler_rot_earth_sun_; 
-  double doppler_shift_;         ///< Doppler shift factor.
-  bool apply_doppler_shift_;         ///< If true, apply doppler shift.
+  DoubleWithUnit doppler_rot_earth_sun_;
+  double doppler_shift_;     ///< Doppler shift factor.
+  bool apply_doppler_shift_; ///< If true, apply doppler shift.
   bool calculated_doppler_shift;
   void calc_solar_distance(const Constant& constant, const Time& t);
   SolarDopplerShiftPolynomial() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
 }

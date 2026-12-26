@@ -31,12 +31,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
+    //-----------------------------------------------------------------------
+    /// Return the instance of the Logger.
+    //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Return the instance of the Logger.
-//-----------------------------------------------------------------------
-
-Logger& Logger::instance()
+    Logger& Logger::instance()
 {
   static Logger l;
   return l;
@@ -63,15 +62,16 @@ void LogImp::write(log_level l, const std::string& v)
 }
 
 extern "C" {
-  void lg_write_log_wrap(const int* level, const char* s, const int* s_len);
+void lg_write_log_wrap(const int* level, const char* s, const int* s_len);
 }
 
 void lg_write_log_wrap(const int* level, const char* s, const int* s_len)
 {
-  Logger::log(LogImp::log_level(*level)) << std::string(s, static_cast<std::size_t>(*s_len)) << "\n";
+  Logger::log(LogImp::log_level(*level))
+      << std::string(s, static_cast<std::size_t>(*s_len)) << "\n";
 
   // Throw exception here since a FATAL from fortran code really indicates
   // that codes should have ended
-  if (*level == LogImp::FATAL)
+  if(*level == LogImp::FATAL)
     throw Exception(std::string(s, static_cast<std::size_t>(*s_len)));
 }

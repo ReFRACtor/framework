@@ -7,36 +7,32 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void SpurrRt::serialize(Archive & ar,
-			const unsigned int version)
+void SpurrRt::serialize(Archive& ar, const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransferSingleWn)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverRtAtmosphere)
-    & FP_NVP(do_solar_sources)
-    & FP_NVP(do_thermal_emission) & FP_NVP_(ground)
-    & FP_NVP(sza) & FP_NVP(zen)
-    & FP_NVP(azm);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransferSingleWn) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverRtAtmosphere) &
+      FP_NVP(do_solar_sources) & FP_NVP(do_thermal_emission) & FP_NVP_(ground) &
+      FP_NVP(sza) & FP_NVP(zen) & FP_NVP(azm);
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void SpurrRt::save(Archive &ar,
-		   [[maybe_unused]] const unsigned int version) const
+void SpurrRt::save(Archive& ar,
+                   [[maybe_unused]] const unsigned int version) const
 {
   bool rt_serialized = SpurrRt::serialize_full_state;
-  ar & FP_NVP(rt_serialized);
+  ar& FP_NVP(rt_serialized);
   if(rt_serialized)
-    ar & FP_NVP_(rt_driver);
+    ar& FP_NVP_(rt_driver);
 }
 
 template<class Archive>
-void SpurrRt::load(Archive &ar,
-		   [[maybe_unused]] const unsigned int version) 
+void SpurrRt::load(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   bool rt_serialized;
-  ar & FP_NVP(rt_serialized);
+  ar& FP_NVP(rt_serialized);
   if(rt_serialized)
-    ar & FP_NVP_(rt_driver);
+    ar& FP_NVP_(rt_driver);
 }
 
 FP_IMPLEMENT(SpurrRt);
@@ -65,19 +61,17 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
                  const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
                  const blitz::Array<double, 1>& Sza,
                  const blitz::Array<double, 1>& Zen,
-                 const blitz::Array<double, 1>& Azm,
-                 const bool do_solar,
+                 const blitz::Array<double, 1>& Azm, const bool do_solar,
                  const bool do_thermal)
-: RadiativeTransferSingleWn(Stokes_coef, Atm),
-  do_solar_sources(do_solar), do_thermal_emission(do_thermal),
-  ground_(Atm->ground()),
-  sza(Sza.copy()), zen(Zen.copy()), azm(Azm.copy()),
-  alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0), geo_azm(0)
+  : RadiativeTransferSingleWn(Stokes_coef, Atm), do_solar_sources(do_solar),
+    do_thermal_emission(do_thermal), ground_(Atm->ground()), sza(Sza.copy()),
+    zen(Zen.copy()), azm(Azm.copy()), alt_spec_index_cache(-1),
+    geo_valid(false), geo_sza(0), geo_zen(0), geo_azm(0)
 {
   if(sza.rows() != number_spectrometer() ||
-     zen.rows() != number_spectrometer() ||
-     azm.rows() != number_spectrometer())
-    throw Exception("Sza, Zen, and Atm all need to be size number_spectrometer()");
+     zen.rows() != number_spectrometer() || azm.rows() != number_spectrometer())
+    throw Exception(
+        "Sza, Zen, and Atm all need to be size number_spectrometer()");
   for(int i = 0; i < number_spectrometer(); ++i) {
     range_check(sza(i), 0.0, 90.0);
     range_check_inclusive(azm(i), 0.0, 360.0);
@@ -98,13 +92,11 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
 
 SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
                  const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
-                 const bool do_solar,
-                 const bool do_thermal)
-: RadiativeTransferSingleWn(Stokes_coef, Atm),
-  do_solar_sources(do_solar), do_thermal_emission(do_thermal),
-  ground_(Atm->ground()),
-  sza(), zen(), azm(),
-  alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0), geo_azm(0)
+                 const bool do_solar, const bool do_thermal)
+  : RadiativeTransferSingleWn(Stokes_coef, Atm), do_solar_sources(do_solar),
+    do_thermal_emission(do_thermal), ground_(Atm->ground()), sza(), zen(),
+    azm(), alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0),
+    geo_azm(0)
 {
   atm->add_observer(*this);
 }
@@ -117,7 +109,8 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
 void SpurrRt::check_default_geometry() const
 {
   if(sza.rows() == 0)
-    throw Exception("This RT object was built without a geometry; use stokes_single_wn_with_geometry (or the multi-view calls)");
+    throw Exception("This RT object was built without a geometry; use "
+                    "stokes_single_wn_with_geometry (or the multi-view calls)");
 }
 
 //-----------------------------------------------------------------------
@@ -132,7 +125,8 @@ void SpurrRt::update_altitude(int spec_index) const
   alt_spec_index_cache = spec_index;
 
   // Set layers into LIDORT inputs
-  Array<double, 1> atm_alt(atm->altitude(spec_index).convert(units::km).value.value());
+  Array<double, 1> atm_alt(
+      atm->altitude(spec_index).convert(units::km).value.value());
 
   rt_driver_->setup_height_grid(atm_alt);
   if(dump_data)
@@ -172,27 +166,32 @@ void SpurrRt::update_geometry(double Sza, double Zen, double Azm) const
   geo_azm = Azm;
   geo_valid = true;
   if(dump_data)
-    std::cout << "# Geometry:\n" << Sza << "\n"
-              << Azm << "\n"
-              << Zen << "\n";
+    std::cout << "# Geometry:\n" << Sza << "\n" << Azm << "\n" << Zen << "\n";
 }
 
 // See base class for description of this
-Array<double,1> SpurrRt::stokes_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+Array<double, 1> SpurrRt::stokes_single_wn(
+    double Wn, int Spec_index,
+    const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   check_default_geometry();
   range_check(Spec_index, 0, sza.rows());
-  return stokes_geometry(Wn, Spec_index, sza(Spec_index), zen(Spec_index), azm(Spec_index), Opt_prop);
+  return stokes_geometry(Wn, Spec_index, sza(Spec_index), zen(Spec_index),
+                         azm(Spec_index), Opt_prop);
 }
 
 // See header for description of this
-Array<double,1> SpurrRt::stokes_single_wn_with_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+Array<double, 1> SpurrRt::stokes_single_wn_with_geometry(
+    double Wn, int Spec_index, double Sza, double Zen, double Azm,
+    const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   check_geometry(Sza, Zen, Azm);
   return stokes_geometry(Wn, Spec_index, Sza, Zen, Azm, Opt_prop);
 }
 
-Array<double,1> SpurrRt::stokes_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+Array<double, 1> SpurrRt::stokes_geometry(
+    double Wn, int Spec_index, double Sza, double Zen, double Azm,
+    const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   // Obtain Wn and Spec_index dependent inputs
   Range ra(Range::all());
@@ -201,15 +200,20 @@ Array<double,1> SpurrRt::stokes_geometry(double Wn, int Spec_index, double Sza, 
   Array<double, 1> od_in, ssa_in;
   Array<double, 3> pf;
   if(Opt_prop) {
-    od_in.reference( Opt_prop->total_optical_depth().value() );
-    ssa_in.reference( Opt_prop->total_single_scattering_albedo().value() );
-    if (number_moment() > 0)
-      pf.reference( Opt_prop->total_phase_function_moments(number_moment(), nscatt).value() );
+    od_in.reference(Opt_prop->total_optical_depth().value());
+    ssa_in.reference(Opt_prop->total_single_scattering_albedo().value());
+    if(number_moment() > 0)
+      pf.reference(
+          Opt_prop->total_phase_function_moments(number_moment(), nscatt)
+              .value());
   } else {
-    od_in.reference( atm->optical_depth_wrt_rt(Wn, Spec_index).value() );
-    ssa_in.reference( atm->single_scattering_albedo_wrt_rt(Wn, Spec_index).value() );
-    if (number_moment() > 0)
-      pf.reference( atm->phase_function_moments_wrt_rt(Wn, Spec_index, number_moment(), nscatt).value() );
+    od_in.reference(atm->optical_depth_wrt_rt(Wn, Spec_index).value());
+    ssa_in.reference(
+        atm->single_scattering_albedo_wrt_rt(Wn, Spec_index).value());
+    if(number_moment() > 0)
+      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index,
+                                                      number_moment(), nscatt)
+                       .value());
   }
 
   // Update user levels if necessary
@@ -220,13 +224,18 @@ Array<double,1> SpurrRt::stokes_geometry(double Wn, int Spec_index, double Sza, 
 
   // Updae thermal emission inputs if enabled
   if(do_thermal_emission) {
-      rt_driver_->setup_thermal_inputs(atm->surface_blackbody(Wn, Spec_index).value(), atm->atmosphere_blackbody(Wn, Spec_index).value());
+    rt_driver_->setup_thermal_inputs(
+        atm->surface_blackbody(Wn, Spec_index).value(),
+        atm->atmosphere_blackbody(Wn, Spec_index).value());
   }
 
   // Set up BRDF inputs, here we throw away the jacobian
   // value of the surface parameters
-  ArrayAd<double, 1> surface_parameters(atm->ground()->surface_parameter(Wn, Spec_index));
-  ArrayAd<double, 1> lidort_surface = rt_driver_->brdf_driver()->setup_brdf_inputs(surface_type(), surface_parameters);
+  ArrayAd<double, 1> surface_parameters(
+      atm->ground()->surface_parameter(Wn, Spec_index));
+  ArrayAd<double, 1> lidort_surface =
+      rt_driver_->brdf_driver()->setup_brdf_inputs(surface_type(),
+                                                   surface_parameters);
 
   // Set up LIDORT inputs and run
   rt_driver_->setup_optical_inputs(od_in, ssa_in, pf);
@@ -238,36 +247,45 @@ Array<double,1> SpurrRt::stokes_geometry(double Wn, int Spec_index, double Sza, 
   Array<double, 1> stokes_in(rt_driver_->get_intensity());
   Array<double, 1> stokes_out(number_stokes());
   stokes_out = 0;
-  stokes_out(Range(0, stokes_in.rows()-1)) = stokes_in;
+  stokes_out(Range(0, stokes_in.rows() - 1)) = stokes_in;
 
   // Check for NaN values
-  for (int sidx = 0; sidx < stokes_in.rows(); sidx++) {
-      if(std::isnan(stokes_out(sidx))) {
-        Exception err_msg;
-        err_msg << "SpurrRt encountered a NaN in the radiance for stokes index: " << sidx;
-        throw err_msg;
-      }
+  for(int sidx = 0; sidx < stokes_in.rows(); sidx++) {
+    if(std::isnan(stokes_out(sidx))) {
+      Exception err_msg;
+      err_msg << "SpurrRt encountered a NaN in the radiance for stokes index: "
+              << sidx;
+      throw err_msg;
+    }
   }
 
   return stokes_out;
 }
 
 // See base class for description of this
-ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn(
+    double Wn, int Spec_index,
+    const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   check_default_geometry();
   range_check(Spec_index, 0, sza.rows());
-  return stokes_and_jacobian_geometry(Wn, Spec_index, sza(Spec_index), zen(Spec_index), azm(Spec_index), Opt_prop);
+  return stokes_and_jacobian_geometry(Wn, Spec_index, sza(Spec_index),
+                                      zen(Spec_index), azm(Spec_index),
+                                      Opt_prop);
 }
 
 // See header for description of this
-ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn_with_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn_with_geometry(
+    double Wn, int Spec_index, double Sza, double Zen, double Azm,
+    const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   check_geometry(Sza, Zen, Azm);
   return stokes_and_jacobian_geometry(Wn, Spec_index, Sza, Zen, Azm, Opt_prop);
 }
 
-ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm, const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(
+    double Wn, int Spec_index, double Sza, double Zen, double Azm,
+    const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
 
   // Obtain Wn and Spec_index dependent inputs
@@ -275,18 +293,20 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(double Wn, int Spec_ind
   int nscatt = rt_driver_->number_scattering_matrix_elements();
   ArrayAd<double, 1> od, ssa;
   ArrayAd<double, 3> pf;
-  Array<double, 3> jac_iv(0,0,0);
+  Array<double, 3> jac_iv(0, 0, 0);
   if(Opt_prop) {
     od.reference(Opt_prop->total_optical_depth());
     ssa.reference(Opt_prop->total_single_scattering_albedo());
-    if (number_moment() > 0)
-      pf.reference(Opt_prop->total_phase_function_moments(number_moment(), nscatt));
+    if(number_moment() > 0)
+      pf.reference(
+          Opt_prop->total_phase_function_moments(number_moment(), nscatt));
     jac_iv.reference(Opt_prop->intermediate_jacobian());
   } else {
     od.reference(atm->optical_depth_wrt_rt(Wn, Spec_index));
     ssa.reference(atm->single_scattering_albedo_wrt_rt(Wn, Spec_index));
-    if (number_moment() > 0)
-      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index, number_moment(), nscatt));
+    if(number_moment() > 0)
+      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index,
+                                                      number_moment(), nscatt));
     jac_iv.reference(atm->intermediate_jacobian(Wn, Spec_index));
   }
 
@@ -300,27 +320,34 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(double Wn, int Spec_ind
   AutoDerivative<double> surface_bb;
   ArrayAd<double, 1> atmos_bb;
   if(do_thermal_emission) {
-      surface_bb = atm->surface_blackbody(Wn, Spec_index);
-      atmos_bb = atm->atmosphere_blackbody(Wn, Spec_index);
-      rt_driver_->setup_thermal_inputs(surface_bb.value(), atmos_bb.value());
+    surface_bb = atm->surface_blackbody(Wn, Spec_index);
+    atmos_bb = atm->atmosphere_blackbody(Wn, Spec_index);
+    rt_driver_->setup_thermal_inputs(surface_bb.value(), atmos_bb.value());
   }
 
   // Setup surface
-  ArrayAd<double, 1> surface_parameters(atm->ground()->surface_parameter(Wn, Spec_index));
-  ArrayAd<double, 1> lidort_surface = rt_driver_->brdf_driver()->setup_brdf_inputs(surface_type(), surface_parameters);
+  ArrayAd<double, 1> surface_parameters(
+      atm->ground()->surface_parameter(Wn, Spec_index));
+  ArrayAd<double, 1> lidort_surface =
+      rt_driver_->brdf_driver()->setup_brdf_inputs(surface_type(),
+                                                   surface_parameters);
 
   // Set up LIDORT inputs and run
   rt_driver_->setup_optical_inputs(od.value(), ssa.value(), pf.value());
 
   bool do_surface_pd = !surface_parameters.is_constant();
-  if(dump_data &&
-    fabs(Wn - 13050.47) < 0.005)
+  if(dump_data && fabs(Wn - 13050.47) < 0.005)
     std::cout << "# Surface type:\n " << surface_type() << "\n"
-              << "# Surface paramters:\n" << surface_parameters << "\n"
-              << "# Od:\n" << od << "\n"
-              << "# SSA:\n" << ssa << "\n"
-              << "# PF:\n" << pf << "\n"
-              << "# Do surface pd:\n" << do_surface_pd << "\n";
+              << "# Surface paramters:\n"
+              << surface_parameters << "\n"
+              << "# Od:\n"
+              << od << "\n"
+              << "# SSA:\n"
+              << ssa << "\n"
+              << "# PF:\n"
+              << pf << "\n"
+              << "# Do surface pd:\n"
+              << do_surface_pd << "\n";
 
   rt_driver_->setup_linear_inputs(od, ssa, pf, do_surface_pd);
   rt_driver_->calculate_rt();
@@ -332,11 +359,12 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(double Wn, int Spec_ind
   Array<double, 2> jac_surf_param;
   Array<double, 1> jac_surf_temp;
   Array<double, 2> jac_atm_temp;
-  rt_driver_->copy_jacobians(jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
+  rt_driver_->copy_jacobians(jac_atm, jac_surf_param, jac_surf_temp,
+                             jac_atm_temp);
 
-  return state_vector_jacobian(rad_driver, jac_atm, jac_surf_param, jac_surf_temp,
-                               jac_atm_temp, jac_iv, lidort_surface, do_surface_pd,
-                               surface_bb, atmos_bb);
+  return state_vector_jacobian(
+      rad_driver, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp, jac_iv,
+      lidort_surface, do_surface_pd, surface_bb, atmos_bb);
 }
 
 //-----------------------------------------------------------------------
@@ -352,17 +380,13 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(double Wn, int Spec_ind
 /// copy_jacobians.
 //-----------------------------------------------------------------------
 
-ArrayAd<double, 1> SpurrRt::state_vector_jacobian
-(const Array<double, 1>& rad_driver,
- const Array<double, 3>& jac_atm,
- const Array<double, 2>& jac_surf_param,
- const Array<double, 1>& jac_surf_temp,
- const Array<double, 2>& jac_atm_temp,
- const Array<double, 3>& jac_iv,
- const ArrayAd<double, 1>& lidort_surface,
- bool do_surface_pd,
- const AutoDerivative<double>& surface_bb,
- const ArrayAd<double, 1>& atmos_bb) const
+ArrayAd<double, 1> SpurrRt::state_vector_jacobian(
+    const Array<double, 1>& rad_driver, const Array<double, 3>& jac_atm,
+    const Array<double, 2>& jac_surf_param,
+    const Array<double, 1>& jac_surf_temp, const Array<double, 2>& jac_atm_temp,
+    const Array<double, 3>& jac_iv, const ArrayAd<double, 1>& lidort_surface,
+    bool do_surface_pd, const AutoDerivative<double>& surface_bb,
+    const ArrayAd<double, 1>& atmos_bb) const
 {
   ArrayAd<double, 1> rad_jac(number_stokes(), jac_iv.depth());
   rad_jac = 0;
@@ -376,63 +400,67 @@ ArrayAd<double, 1> SpurrRt::state_vector_jacobian
   Array<double, 2> atmos_bb_jac(atmos_bb.jacobian());
   int n_surf = min(jac_surf_param.rows(), surface_jac.rows());
 
-  for (int stokes_idx = 0; stokes_idx < rad_driver.rows(); stokes_idx++) {
+  for(int stokes_idx = 0; stokes_idx < rad_driver.rows(); stokes_idx++) {
 
-      Array<double, 1> jac(jac_iv.depth());
-      for(int st_idx = 0; st_idx < jac.rows(); ++st_idx) {
-        double val = 0;
+    Array<double, 1> jac(jac_iv.depth());
+    for(int st_idx = 0; st_idx < jac.rows(); ++st_idx) {
+      double val = 0;
 
-        // dimensions swapped on jac_iv and jac_atm
-        // jac_atm is njac x nlayer 
-        // jac_iv  is nlayer x njac
-        for(int lay_idx = 0; lay_idx < jac_iv_l.rows(); ++lay_idx) {
-          for(int var_idx = 0; var_idx < jac_iv_l.cols(); ++var_idx) {
-            val += jac_atm_l(var_idx, lay_idx, stokes_idx) * jac_iv_l(lay_idx, var_idx, st_idx);
-          }
+      // dimensions swapped on jac_iv and jac_atm
+      // jac_atm is njac x nlayer
+      // jac_iv  is nlayer x njac
+      for(int lay_idx = 0; lay_idx < jac_iv_l.rows(); ++lay_idx) {
+        for(int var_idx = 0; var_idx < jac_iv_l.cols(); ++var_idx) {
+          val += jac_atm_l(var_idx, lay_idx, stokes_idx) *
+                 jac_iv_l(lay_idx, var_idx, st_idx);
         }
-
-        // Blackbody is on levels (nlayer + 1), not layers; looping over
-        // layers above dropped the surface-level atmospheric emission term.
-        if(do_thermal_emission and !atmos_bb.is_constant()) {
-          for(int lev_idx = 0; lev_idx < atmos_bb.rows(); ++lev_idx)
-            val += jac_atm_temp(lev_idx, stokes_idx) * atmos_bb_jac(lev_idx, st_idx);
-        }
-
-        if(do_surface_pd) {
-          // The min() here ensures that we only loop over the number of parameters that
-          // either the RT or source parameters both have
-          // LIDORT will have a jac_surf_param larger insize (hardcoded allocation) than 
-          // lidort_surface.jacobian()
-          // 2stream has a jac_surf_param smaller than lidort_surface because due to the way
-          // it is set up no parameter index is available for shadowing when using
-          // coxmunk mode
-          for(int m = 0; m < n_surf; ++m) {
-            val += jac_surf_param(m, stokes_idx) * surface_jac(m, st_idx);
-          }
-        }
-
-        if(do_thermal_emission and !surface_bb.is_constant()) {
-          val += surface_bb.gradient()(st_idx) * jac_surf_temp(stokes_idx);
-        }
-
-        jac(st_idx) = val;
       }
 
-      // Assign value for each stokes index
-      rad_jac(stokes_idx) = AutoDerivative<double>(rad_driver(stokes_idx), jac);
-
-      // Check for NaN from lidort
-      if(std::isnan(rad_driver(stokes_idx))) {
-        Exception err_msg;
-        err_msg << "SpurrRt encountered a NaN in the radiance for stokes index: " << stokes_idx;
-        throw err_msg;
+      // Blackbody is on levels (nlayer + 1), not layers; looping over
+      // layers above dropped the surface-level atmospheric emission term.
+      if(do_thermal_emission and !atmos_bb.is_constant()) {
+        for(int lev_idx = 0; lev_idx < atmos_bb.rows(); ++lev_idx)
+          val +=
+              jac_atm_temp(lev_idx, stokes_idx) * atmos_bb_jac(lev_idx, st_idx);
       }
 
-      if(any(blitz_isnan(jac))) {
-        Exception err_msg;
-        err_msg << "SpurrRt encountered a NaN in the jacobian for stokes index" << stokes_idx;
-        throw err_msg;
+      if(do_surface_pd) {
+        // The min() here ensures that we only loop over the number of parameters that
+        // either the RT or source parameters both have
+        // LIDORT will have a jac_surf_param larger insize (hardcoded allocation) than
+        // lidort_surface.jacobian()
+        // 2stream has a jac_surf_param smaller than lidort_surface because due to the way
+        // it is set up no parameter index is available for shadowing when using
+        // coxmunk mode
+        for(int m = 0; m < n_surf; ++m) {
+          val += jac_surf_param(m, stokes_idx) * surface_jac(m, st_idx);
+        }
       }
+
+      if(do_thermal_emission and !surface_bb.is_constant()) {
+        val += surface_bb.gradient()(st_idx) * jac_surf_temp(stokes_idx);
+      }
+
+      jac(st_idx) = val;
+    }
+
+    // Assign value for each stokes index
+    rad_jac(stokes_idx) = AutoDerivative<double>(rad_driver(stokes_idx), jac);
+
+    // Check for NaN from lidort
+    if(std::isnan(rad_driver(stokes_idx))) {
+      Exception err_msg;
+      err_msg << "SpurrRt encountered a NaN in the radiance for stokes index: "
+              << stokes_idx;
+      throw err_msg;
+    }
+
+    if(any(blitz_isnan(jac))) {
+      Exception err_msg;
+      err_msg << "SpurrRt encountered a NaN in the jacobian for stokes index"
+              << stokes_idx;
+      throw err_msg;
+    }
   }
 
   return rad_jac;
@@ -460,12 +488,10 @@ void SpurrRt::update_multi_view_geometry(const Array<double, 1>& Sza,
 }
 
 // See header for description of this
-Array<double, 2> SpurrRt::stokes_multi_view_single_wn
-(double Wn, int Spec_index,
- const Array<double, 1>& Sza,
- const Array<double, 1>& Zen,
- const Array<double, 1>& Azm,
- const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+Array<double, 2> SpurrRt::stokes_multi_view_single_wn(
+    double Wn, int Spec_index, const Array<double, 1>& Sza,
+    const Array<double, 1>& Zen, const Array<double, 1>& Azm,
+    const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   if(do_thermal_emission)
     throw Exception("Multi-view calls do not include thermal emission");
@@ -473,22 +499,30 @@ Array<double, 2> SpurrRt::stokes_multi_view_single_wn
   Array<double, 1> od_in, ssa_in;
   Array<double, 3> pf;
   if(Opt_prop) {
-    od_in.reference( Opt_prop->total_optical_depth().value() );
-    ssa_in.reference( Opt_prop->total_single_scattering_albedo().value() );
-    if (number_moment() > 0)
-      pf.reference( Opt_prop->total_phase_function_moments(number_moment(), nscatt).value() );
+    od_in.reference(Opt_prop->total_optical_depth().value());
+    ssa_in.reference(Opt_prop->total_single_scattering_albedo().value());
+    if(number_moment() > 0)
+      pf.reference(
+          Opt_prop->total_phase_function_moments(number_moment(), nscatt)
+              .value());
   } else {
-    od_in.reference( atm->optical_depth_wrt_rt(Wn, Spec_index).value() );
-    ssa_in.reference( atm->single_scattering_albedo_wrt_rt(Wn, Spec_index).value() );
-    if (number_moment() > 0)
-      pf.reference( atm->phase_function_moments_wrt_rt(Wn, Spec_index, number_moment(), nscatt).value() );
+    od_in.reference(atm->optical_depth_wrt_rt(Wn, Spec_index).value());
+    ssa_in.reference(
+        atm->single_scattering_albedo_wrt_rt(Wn, Spec_index).value());
+    if(number_moment() > 0)
+      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index,
+                                                      number_moment(), nscatt)
+                       .value());
   }
 
   update_altitude(Spec_index);
   update_multi_view_geometry(Sza, Zen, Azm);
 
-  ArrayAd<double, 1> surface_parameters(atm->ground()->surface_parameter(Wn, Spec_index));
-  ArrayAd<double, 1> lidort_surface = rt_driver_->brdf_driver()->setup_brdf_inputs(surface_type(), surface_parameters);
+  ArrayAd<double, 1> surface_parameters(
+      atm->ground()->surface_parameter(Wn, Spec_index));
+  ArrayAd<double, 1> lidort_surface =
+      rt_driver_->brdf_driver()->setup_brdf_inputs(surface_type(),
+                                                   surface_parameters);
 
   rt_driver_->setup_optical_inputs(od_in, ssa_in, pf);
   rt_driver_->clear_linear_inputs();
@@ -497,45 +531,48 @@ Array<double, 2> SpurrRt::stokes_multi_view_single_wn
   Array<double, 2> stokes_in(rt_driver_->get_multi_view_intensity());
   Array<double, 2> stokes_out(stokes_in.rows(), number_stokes());
   stokes_out = 0;
-  stokes_out(Range::all(), Range(0, stokes_in.cols()-1)) = stokes_in;
+  stokes_out(Range::all(), Range(0, stokes_in.cols() - 1)) = stokes_in;
   if(any(blitz_isnan(stokes_out)))
     throw Exception("SpurrRt encountered a NaN in the multi-view radiance");
   return stokes_out;
 }
 
 // See header for description of this
-ArrayAd<double, 2> SpurrRt::stokes_and_jacobian_multi_view_single_wn
-(double Wn, int Spec_index,
- const Array<double, 1>& Sza,
- const Array<double, 1>& Zen,
- const Array<double, 1>& Azm,
- const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+ArrayAd<double, 2> SpurrRt::stokes_and_jacobian_multi_view_single_wn(
+    double Wn, int Spec_index, const Array<double, 1>& Sza,
+    const Array<double, 1>& Zen, const Array<double, 1>& Azm,
+    const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   if(do_thermal_emission)
     throw Exception("Multi-view calls do not include thermal emission");
   int nscatt = rt_driver_->number_scattering_matrix_elements();
   ArrayAd<double, 1> od, ssa;
   ArrayAd<double, 3> pf;
-  Array<double, 3> jac_iv(0,0,0);
+  Array<double, 3> jac_iv(0, 0, 0);
   if(Opt_prop) {
     od.reference(Opt_prop->total_optical_depth());
     ssa.reference(Opt_prop->total_single_scattering_albedo());
-    if (number_moment() > 0)
-      pf.reference(Opt_prop->total_phase_function_moments(number_moment(), nscatt));
+    if(number_moment() > 0)
+      pf.reference(
+          Opt_prop->total_phase_function_moments(number_moment(), nscatt));
     jac_iv.reference(Opt_prop->intermediate_jacobian());
   } else {
     od.reference(atm->optical_depth_wrt_rt(Wn, Spec_index));
     ssa.reference(atm->single_scattering_albedo_wrt_rt(Wn, Spec_index));
-    if (number_moment() > 0)
-      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index, number_moment(), nscatt));
+    if(number_moment() > 0)
+      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index,
+                                                      number_moment(), nscatt));
     jac_iv.reference(atm->intermediate_jacobian(Wn, Spec_index));
   }
 
   update_altitude(Spec_index);
   update_multi_view_geometry(Sza, Zen, Azm);
 
-  ArrayAd<double, 1> surface_parameters(atm->ground()->surface_parameter(Wn, Spec_index));
-  ArrayAd<double, 1> lidort_surface = rt_driver_->brdf_driver()->setup_brdf_inputs(surface_type(), surface_parameters);
+  ArrayAd<double, 1> surface_parameters(
+      atm->ground()->surface_parameter(Wn, Spec_index));
+  ArrayAd<double, 1> lidort_surface =
+      rt_driver_->brdf_driver()->setup_brdf_inputs(surface_type(),
+                                                   surface_parameters);
 
   rt_driver_->setup_optical_inputs(od.value(), ssa.value(), pf.value());
   bool do_surface_pd = !surface_parameters.is_constant();
@@ -547,7 +584,8 @@ ArrayAd<double, 2> SpurrRt::stokes_and_jacobian_multi_view_single_wn
   Array<double, 3> jac_surf_param;
   Array<double, 2> jac_surf_temp;
   Array<double, 3> jac_atm_temp;
-  rt_driver_->copy_multi_view_jacobians(jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
+  rt_driver_->copy_multi_view_jacobians(jac_atm, jac_surf_param, jac_surf_temp,
+                                        jac_atm_temp);
 
   Range ra = Range::all();
   int ngeom = rad_driver.rows();
@@ -556,10 +594,10 @@ ArrayAd<double, 2> SpurrRt::stokes_and_jacobian_multi_view_single_wn
   ArrayAd<double, 1> no_atmos_bb;
   for(int g = 0; g < ngeom; ++g) {
     // The thermal terms are not used, thermal emission is excluded above
-    ArrayAd<double, 1> r = state_vector_jacobian(rad_driver(g, ra), jac_atm(g, ra, ra, ra),
-                                                 jac_surf_param(g, ra, ra), Array<double, 1>(),
-                                                 Array<double, 2>(), jac_iv, lidort_surface,
-                                                 do_surface_pd, no_surface_bb, no_atmos_bb);
+    ArrayAd<double, 1> r = state_vector_jacobian(
+        rad_driver(g, ra), jac_atm(g, ra, ra, ra), jac_surf_param(g, ra, ra),
+        Array<double, 1>(), Array<double, 2>(), jac_iv, lidort_surface,
+        do_surface_pd, no_surface_bb, no_atmos_bb);
     res.value()(g, ra) = r.value();
     res.jacobian()(g, ra, ra) = r.jacobian();
   }

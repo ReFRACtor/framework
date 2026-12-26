@@ -7,7 +7,7 @@
 #include "array_with_unit.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This gives the upper and lower bounds of the SpectralWindow.
 
   Lower_bound and upper_bound are just meant to give a rough idea of
@@ -24,80 +24,88 @@ namespace FullPhysics {
 
 class SpectralBound : public Printable<SpectralBound> {
 public:
-//-----------------------------------------------------------------------
-/// Default constructor.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Default constructor.
+  //-----------------------------------------------------------------------
 
-  SpectralBound() { }
+  SpectralBound() {}
 
   SpectralBound(const std::vector<DoubleWithUnit>& Lower_bound,
-		const std::vector<DoubleWithUnit>& Upper_bound);
+                const std::vector<DoubleWithUnit>& Upper_bound);
   SpectralBound(const ArrayWithUnit<double, 2>& Bound);
   virtual ~SpectralBound() = default;
   SpectralBound(const SpectralBound&) = default;
   SpectralBound& operator=(const SpectralBound&) = default;
 
-//-----------------------------------------------------------------------
-/// Number of spectrometers.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Number of spectrometers.
+  //-----------------------------------------------------------------------
 
   int number_spectrometer() const { return static_cast<int>(lower_b.size()); }
 
-//-----------------------------------------------------------------------
-/// Center between lower_bound and upper_bound. Turns out we need this
-/// often enough to be worth wrapping in a function.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Center between lower_bound and upper_bound. Turns out we need this
+  /// often enough to be worth wrapping in a function.
+  //-----------------------------------------------------------------------
 
   DoubleWithUnit center(int Spec_index, const Unit& U) const
   {
-    return ((lower_bound(Spec_index) + upper_bound(Spec_index)) / 2.0).
-      convert_wave(U);
+    return ((lower_bound(Spec_index) + upper_bound(Spec_index)) / 2.0)
+        .convert_wave(U);
   }
 
-//-----------------------------------------------------------------------
-/// Lower bound of window slot.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Lower bound of window slot.
+  //-----------------------------------------------------------------------
 
-  DoubleWithUnit lower_bound(int Spec_index) const 
+  DoubleWithUnit lower_bound(int Spec_index) const
   {
     range_check(Spec_index, 0, number_spectrometer());
     return lower_b[static_cast<std::size_t>(Spec_index)];
   }
 
-//-----------------------------------------------------------------------
-/// Lower bound but with a unit conversion first in case the conversion
-/// reverses ordering.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Lower bound but with a unit conversion first in case the conversion
+  /// reverses ordering.
+  //-----------------------------------------------------------------------
 
   DoubleWithUnit lower_bound(int Spec_index, const Unit& U) const
   {
     range_check(Spec_index, 0, number_spectrometer());
-    return DoubleWithUnit(std::min(upper_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value,
-				   lower_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value),
-			  U);
+    return DoubleWithUnit(
+        std::min(
+            upper_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value,
+            lower_b[static_cast<std::size_t>(Spec_index)]
+                .convert_wave(U)
+                .value),
+        U);
   }
 
-//-----------------------------------------------------------------------
-/// Upper bound of window slot.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Upper bound of window slot.
+  //-----------------------------------------------------------------------
 
-  DoubleWithUnit upper_bound(int Spec_index) const 
+  DoubleWithUnit upper_bound(int Spec_index) const
   {
     range_check(Spec_index, 0, number_spectrometer());
     return upper_b[static_cast<std::size_t>(Spec_index)];
   }
 
-//-----------------------------------------------------------------------
-/// Upper bound but with a unit conversion first in case the conversion
-/// reverses ordering.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Upper bound but with a unit conversion first in case the conversion
+  /// reverses ordering.
+  //-----------------------------------------------------------------------
 
   DoubleWithUnit upper_bound(int Spec_index, const Unit& U) const
   {
     range_check(Spec_index, 0, number_spectrometer());
-    return DoubleWithUnit(std::max(upper_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value,
-				   lower_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value),
-			  U);
+    return DoubleWithUnit(
+        std::max(
+            upper_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value,
+            lower_b[static_cast<std::size_t>(Spec_index)]
+                .convert_wave(U)
+                .value),
+        U);
   }
 
   int spectral_index(const DoubleWithUnit& W) const;
@@ -106,7 +114,7 @@ private:
   std::vector<DoubleWithUnit> lower_b, upper_b;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

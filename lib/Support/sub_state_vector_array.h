@@ -7,14 +7,14 @@
 #include <boost/make_shared.hpp>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   It is common to have a class that is an Observable with a set of
   coefficients, a subset of which are updated by changes to the
   StateVector. This class captures this common behavior.
 *******************************************************************/
-template<class Base> class SubStateVectorArray:
-    virtual public Base,
-    virtual public SubStateVectorObserver {
+template<class Base>
+class SubStateVectorArray : virtual public Base,
+                            virtual public SubStateVectorObserver {
 public:
   // Note, we use to have constructors for SubStateVectorArray that
   // turn around and call init. Turns out this was causing a problem,
@@ -45,66 +45,68 @@ public:
     init(no_coeff);
   }
 
-  void init
-  (const blitz::Array<double, 1>& Coeff,
-   boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>())
+  void init(const blitz::Array<double, 1>& Coeff,
+            boost::shared_ptr<StateMapping> in_map =
+                boost::make_shared<StateMappingLinear>())
   {
     if(Coeff.rows() != 0)
       coeff.reference(in_map->retrieval_state(Coeff.copy()));
 
     mapping = in_map;
-    
+
     state_vector_observer_initialize(coeff.rows());
   }
-  
+
   //-----------------------------------------------------------------------
   /// Special case when Coeff has exactly one row.
   //-----------------------------------------------------------------------
-  void init(double Coeff,
-            boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>())
+  void init(double Coeff, boost::shared_ptr<StateMapping> in_map =
+                              boost::make_shared<StateMappingLinear>())
   {
     blitz::Array<double, 1> coeff_t(1);
     blitz::Array<bool, 1> used_t(1);
     coeff_t(0) = Coeff;
     init(coeff_t, in_map);
-  }  
+  }
 
   virtual ~SubStateVectorArray() {}
 
   //-----------------------------------------------------------------------
   /// Return state vector name for ith entry in coeff.
   //-----------------------------------------------------------------------
-  
+
   virtual std::string state_vector_name_i(int i) const
   {
     return "Coeff" + boost::lexical_cast<std::string>(i + 1);
   }
 
-  void state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const override
+  void
+  state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const override
   {
-    for (int i = 0; i < coeff.rows(); ++i) {
+    for(int i = 0; i < coeff.rows(); ++i) {
       Sv_name(i) = state_vector_name_i(mapping->state_vector_name_index(i));
     }
   }
-  
-  void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov) override
+
+  void update_sub_state(const ArrayAd<double, 1>& Sv_sub,
+                        const blitz::Array<double, 2>& Cov) override
   {
     // Kept so a hook that rejects the new values (e.g. a negative
     // windspeed) leaves the object as it was, not half updated.
     ArrayAd<double, 1> coeff_old(coeff.copy());
     blitz::Array<double, 2> cov_old(cov);
-    if (Sv_sub.rows() > 0) {
+    if(Sv_sub.rows() > 0) {
       cov.reference(Cov.copy());
       coeff.resize_number_variable(Sv_sub.number_variable());
-      
-     for(int i = 0; i < coeff.rows(); ++i) {
-       coeff(i) = Sv_sub(i);
-     }
+
+      for(int i = 0; i < coeff.rows(); ++i) {
+        coeff(i) = Sv_sub(i);
+      }
     } else {
-      cov.resize(0,0);
+      cov.resize(0, 0);
       coeff.resize_number_variable(0);
     }
-    
+
     try {
       update_sub_state_hook();
     } catch(...) {
@@ -122,68 +124,58 @@ public:
   /// Hook for anything a derived class needs to do after coefficient is
   /// updated and before notify_update. Default is nothing.
   //-----------------------------------------------------------------------
-  virtual void update_sub_state_hook()
-  {
-  }
+  virtual void update_sub_state_hook() {}
 
   //-----------------------------------------------------------------------
   /// The retrieval view of the coefficients.
   //-----------------------------------------------------------------------
-  
-  const ArrayAd<double, 1>& coefficient() const
-  {
-    return coeff;
-  }
+
+  const ArrayAd<double, 1>& coefficient() const { return coeff; }
 
   //-----------------------------------------------------------------------
   /// The forward model view of the coefficients with the mapping applied.
   //-----------------------------------------------------------------------
 
   ArrayAd<double, 1> mapped_state() const
-  { return state_mapping()->mapped_state(coefficient()); }
-  
-  ArrayAd<double, 1> sub_state_vector_values() const override
   {
-    return coeff;
+    return state_mapping()->mapped_state(coefficient());
   }
+
+  ArrayAd<double, 1> sub_state_vector_values() const override { return coeff; }
 
   const boost::shared_ptr<StateMapping> state_mapping() const
   {
     return mapping;
   }
-  
-  const blitz::Array<double, 2>& statevector_covariance() const
-  {
-    return cov;
-  }
-  
+
+  const blitz::Array<double, 2>& statevector_covariance() const { return cov; }
+
 protected:
-  
   //-----------------------------------------------------------------------
   /// Coefficients.
   //-----------------------------------------------------------------------
-  
+
   ArrayAd<double, 1> coeff;
-  
+
   //-----------------------------------------------------------------------
   /// Last covariance matrix updated from the StateVector. If we haven't
   /// updated yet, this will be a 0x0 array.
   //-----------------------------------------------------------------------
   blitz::Array<double, 2> cov;
-        
+
   //-----------------------------------------------------------------------
   /// StateMapping from internal coefficients to coefficients exposed to retrieval
   //-----------------------------------------------------------------------
   boost::shared_ptr<StateMapping> mapping;
-        
+
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-template<class Base, class ObservableBase> class SubStateVectorArray2:
-    virtual public Base,
-    virtual public SubStateVectorObserver {
+template<class Base, class ObservableBase>
+class SubStateVectorArray2 : virtual public Base,
+                             virtual public SubStateVectorObserver {
 public:
   // Note, we use to have constructors for SubStateVectorArray that
   // turn around and call init. Turns out this was causing a problem,
@@ -214,66 +206,68 @@ public:
     init(no_coeff);
   }
 
-  void init
-  (const blitz::Array<double, 1>& Coeff,
-   boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>())
+  void init(const blitz::Array<double, 1>& Coeff,
+            boost::shared_ptr<StateMapping> in_map =
+                boost::make_shared<StateMappingLinear>())
   {
     if(Coeff.rows() != 0)
       coeff.reference(in_map->retrieval_state(Coeff.copy()));
 
     mapping = in_map;
-    
+
     state_vector_observer_initialize(coeff.rows());
   }
-  
+
   //-----------------------------------------------------------------------
   /// Special case when Coeff has exactly one row.
   //-----------------------------------------------------------------------
-  void init(double Coeff,
-            boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>())
+  void init(double Coeff, boost::shared_ptr<StateMapping> in_map =
+                              boost::make_shared<StateMappingLinear>())
   {
     blitz::Array<double, 1> coeff_t(1);
     blitz::Array<bool, 1> used_t(1);
     coeff_t(0) = Coeff;
     init(coeff_t, in_map);
-  }  
+  }
 
   virtual ~SubStateVectorArray2() {}
 
   //-----------------------------------------------------------------------
   /// Return state vector name for ith entry in coeff.
   //-----------------------------------------------------------------------
-  
+
   virtual std::string state_vector_name_i(int i) const
   {
     return "Coeff" + boost::lexical_cast<std::string>(i + 1);
   }
 
-  void state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const override
+  void
+  state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const override
   {
-    for (int i = 0; i < coeff.rows(); ++i) {
+    for(int i = 0; i < coeff.rows(); ++i) {
       Sv_name(i) = state_vector_name_i(mapping->state_vector_name_index(i));
     }
   }
-  
-  void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov) override
+
+  void update_sub_state(const ArrayAd<double, 1>& Sv_sub,
+                        const blitz::Array<double, 2>& Cov) override
   {
     // Kept so a hook that rejects the new values (e.g. a negative
     // windspeed) leaves the object as it was, not half updated.
     ArrayAd<double, 1> coeff_old(coeff.copy());
     blitz::Array<double, 2> cov_old(cov);
-    if (Sv_sub.rows() > 0) {
+    if(Sv_sub.rows() > 0) {
       cov.reference(Cov.copy());
       coeff.resize_number_variable(Sv_sub.number_variable());
-      
-     for(int i = 0; i < coeff.rows(); ++i) {
-       coeff(i) = Sv_sub(i);
-     }
+
+      for(int i = 0; i < coeff.rows(); ++i) {
+        coeff(i) = Sv_sub(i);
+      }
     } else {
-      cov.resize(0,0);
+      cov.resize(0, 0);
       coeff.resize_number_variable(0);
     }
-    
+
     try {
       update_sub_state_hook();
     } catch(...) {
@@ -291,88 +285,80 @@ public:
   /// Hook for anything a derived class needs to do after coefficient is
   /// updated and before notify_update. Default is nothing.
   //-----------------------------------------------------------------------
-  virtual void update_sub_state_hook()
-  {
-  }
+  virtual void update_sub_state_hook() {}
 
   //-----------------------------------------------------------------------
   /// The retrieval view of the coefficients.
   //-----------------------------------------------------------------------
-  
-  const ArrayAd<double, 1>& coefficient() const
-  {
-    return coeff;
-  }
+
+  const ArrayAd<double, 1>& coefficient() const { return coeff; }
 
   //-----------------------------------------------------------------------
   /// The forward model view of the coefficients with the mapping applied.
   //-----------------------------------------------------------------------
 
   ArrayAd<double, 1> mapped_state() const
-  { return state_mapping()->mapped_state(coefficient()); }
-  
-  ArrayAd<double, 1> sub_state_vector_values() const override
   {
-    return coeff;
+    return state_mapping()->mapped_state(coefficient());
   }
+
+  ArrayAd<double, 1> sub_state_vector_values() const override { return coeff; }
 
   const boost::shared_ptr<StateMapping> state_mapping() const
   {
     return mapping;
   }
-  
-  const blitz::Array<double, 2>& statevector_covariance() const
-  {
-    return cov;
-  }
-  
+
+  const blitz::Array<double, 2>& statevector_covariance() const { return cov; }
+
 protected:
-  
   //-----------------------------------------------------------------------
   /// Coefficients.
   //-----------------------------------------------------------------------
-  
+
   ArrayAd<double, 1> coeff;
-  
+
   //-----------------------------------------------------------------------
   /// Last covariance matrix updated from the StateVector. If we haven't
   /// updated yet, this will be a 0x0 array.
   //-----------------------------------------------------------------------
   blitz::Array<double, 2> cov;
-        
+
   //-----------------------------------------------------------------------
   /// StateMapping from internal coefficients to coefficients exposed to retrieval
   //-----------------------------------------------------------------------
   boost::shared_ptr<StateMapping> mapping;
-        
+
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 
-#define SUB_STATE_VECTOR_ARRAY_SERIALIZE(Base, Type) \
-template<> template<class Archive> \
-void SubStateVectorArray<Base>::serialize(Archive & ar, [[maybe_unused]] \
-                                          const unsigned int version) \
-{ \
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorObserver) \
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Base) \
-    & FP_NVP(coeff) & FP_NVP(cov) & FP_NVP(mapping); \
-} \
-\
-FP_IMPLEMENT(Type);
+#define SUB_STATE_VECTOR_ARRAY_SERIALIZE(Base, Type)                           \
+  template<>                                                                   \
+  template<class Archive>                                                      \
+  void SubStateVectorArray<Base>::serialize(                                   \
+      Archive& ar, [[maybe_unused]] const unsigned int version)                \
+  {                                                                            \
+    ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorObserver) &          \
+        BOOST_SERIALIZATION_BASE_OBJECT_NVP(Base) & FP_NVP(coeff) &            \
+        FP_NVP(cov) & FP_NVP(mapping);                                         \
+  }                                                                            \
+                                                                               \
+  FP_IMPLEMENT(Type);
 
-#define SUB_STATE_VECTOR_ARRAY2_SERIALIZE(Base, ObservableBase, Type)	\
-template<> template<class Archive> \
-void SubStateVectorArray2<Base,ObservableBase>::serialize(Archive & ar,		[[maybe_unused]] \
-                                          const unsigned int version) \
-{ \
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorObserver) \
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Base) \
-    & FP_NVP(coeff) & FP_NVP(cov) & FP_NVP(mapping); \
-} \
-\
-FP_IMPLEMENT(Type);
+#define SUB_STATE_VECTOR_ARRAY2_SERIALIZE(Base, ObservableBase, Type)          \
+  template<>                                                                   \
+  template<class Archive>                                                      \
+  void SubStateVectorArray2<Base, ObservableBase>::serialize(                  \
+      Archive& ar, [[maybe_unused]] const unsigned int version)                \
+  {                                                                            \
+    ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorObserver) &          \
+        BOOST_SERIALIZATION_BASE_OBJECT_NVP(Base) & FP_NVP(coeff) &            \
+        FP_NVP(cov) & FP_NVP(mapping);                                         \
+  }                                                                            \
+                                                                               \
+  FP_IMPLEMENT(Type);
 
 #endif

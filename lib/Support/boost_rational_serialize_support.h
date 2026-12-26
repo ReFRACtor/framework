@@ -6,14 +6,12 @@
 // we'll go ahead and define one.
 #include <boost/rational.hpp>
 namespace boost {
-  namespace serialization {
-    template <typename Archive, typename T>
-    void save(Archive& ar, const boost::rational<T>& R,
-	      const unsigned int version);
-    template <typename Archive, typename T>
-    void load(Archive& ar, boost::rational<T>& R,
-	      const unsigned int version);
-  }
+namespace serialization {
+template<typename Archive, typename T>
+void save(Archive& ar, const boost::rational<T>& R, const unsigned int version);
+template<typename Archive, typename T>
+void load(Archive& ar, boost::rational<T>& R, const unsigned int version);
+}
 }
 
 typedef boost::rational<int> boost_rational_int;

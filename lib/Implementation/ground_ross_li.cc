@@ -13,14 +13,13 @@ using namespace blitz;
 const int GroundRossLi::NUMBER_PARAMS;
 
 template<class Archive>
-void GroundRossLi::serialize(Archive & ar,
-                             const unsigned int version)
+void GroundRossLi::serialize(Archive& ar, const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase)
-     & FP_NVP(reference_points) & FP_NVP(desc_band_names);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase) &
+      FP_NVP(reference_points) & FP_NVP(desc_band_names);
   // Version 0 (before the scaled option) has no scaled_ and is the standard kernel
   if(version > 0)
-    ar & FP_NVP_(scaled);
+    ar& FP_NVP_(scaled);
 }
 
 FP_IMPLEMENT(GroundRossLi);
@@ -32,18 +31,18 @@ FP_IMPLEMENT(GroundRossLi);
 /// band in the order Kiso, Kvol, Kgeo (see the class description).
 //-----------------------------------------------------------------------
 
-GroundRossLi::GroundRossLi
-(const blitz::Array<double, 2>& Coeffs,
- const ArrayWithUnit<double, 1>& Ref_points,
- const std::vector<std::string>& Desc_band_names,
- boost::shared_ptr<StateMapping> Mapping,
- bool Scaled)
-: reference_points(Ref_points), desc_band_names(Desc_band_names), scaled_(Scaled)
+GroundRossLi::GroundRossLi(const blitz::Array<double, 2>& Coeffs,
+                           const ArrayWithUnit<double, 1>& Ref_points,
+                           const std::vector<std::string>& Desc_band_names,
+                           boost::shared_ptr<StateMapping> Mapping, bool Scaled)
+  : reference_points(Ref_points), desc_band_names(Desc_band_names),
+    scaled_(Scaled)
 {
   if(Coeffs.cols() != NUMBER_PARAMS) {
     Exception err_msg;
     err_msg << "Number of parameters in Coeffs: " << Coeffs.cols()
-            << " is not the " << NUMBER_PARAMS << " expected (Kiso, Kvol, Kgeo)";
+            << " is not the " << NUMBER_PARAMS
+            << " expected (Kiso, Kvol, Kgeo)";
     throw err_msg;
   }
   if(Coeffs.rows() != static_cast<int>(Desc_band_names.size())) {
@@ -67,16 +66,17 @@ GroundRossLi::GroundRossLi
   // Flatten arrays for state vector
   init(Array<double, 1>(coeffs.dataFirst(),
                         TinyVector<int, 1>(Coeffs.rows() * Coeffs.cols()),
-                        blitz::neverDeleteData), Mapping);
+                        blitz::neverDeleteData),
+       Mapping);
 }
 
 // Protected constructor that matches the dimensionality of the coeff array
-GroundRossLi::GroundRossLi
-(const blitz::Array<double, 1>& Spec_coeffs,
- const ArrayWithUnit<double, 1>& Ref_points,
- const std::vector<std::string>& Desc_band_names,
- boost::shared_ptr<StateMapping> Mapping, bool Scaled)
-: reference_points(Ref_points), desc_band_names(Desc_band_names), scaled_(Scaled)
+GroundRossLi::GroundRossLi(const blitz::Array<double, 1>& Spec_coeffs,
+                           const ArrayWithUnit<double, 1>& Ref_points,
+                           const std::vector<std::string>& Desc_band_names,
+                           boost::shared_ptr<StateMapping> Mapping, bool Scaled)
+  : reference_points(Ref_points), desc_band_names(Desc_band_names),
+    scaled_(Scaled)
 {
   SubStateVectorArray<Ground>::init(Spec_coeffs, Mapping);
 }
@@ -91,8 +91,9 @@ ArrayAd<double, 1> GroundRossLi::weights_flat() const
 /// The weights are the same at every wavenumber of a band.
 //-----------------------------------------------------------------------
 
-ArrayAd<double, 1> GroundRossLi::surface_parameter
-([[maybe_unused]] const double wn, const int spec_index) const
+ArrayAd<double, 1>
+GroundRossLi::surface_parameter([[maybe_unused]] const double wn,
+                                const int spec_index) const
 {
   range_check(spec_index, 0, number_spectrometer());
   ArrayAd<double, 1> w = weights_flat();
@@ -123,18 +124,21 @@ const AutoDerivative<double> GroundRossLi::kgeo(int spec_index) const
 
 std::string GroundRossLi::state_vector_name_i(int i) const
 {
-  static const char* names[NUMBER_PARAMS] = { "Kiso", "Kvol", "Kgeo" };
+  static const char* names[NUMBER_PARAMS] = {"Kiso", "Kvol", "Kgeo"};
   int b_idx = int(i / NUMBER_PARAMS);
   int c_idx = i - NUMBER_PARAMS * b_idx;
-  return "Ground Ross-Li " + desc_band_names[static_cast<std::size_t>(b_idx)] + " " + names[c_idx];
+  return "Ground Ross-Li " + desc_band_names[static_cast<std::size_t>(b_idx)] +
+         " " + names[c_idx];
 }
 
 void GroundRossLi::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
-  Os << "GroundRossLi (" << (scaled_ ? "scaled RTLS" : "standard RTLS") << "):" << std::endl;
+  Os << "GroundRossLi (" << (scaled_ ? "scaled RTLS" : "standard RTLS")
+     << "):" << std::endl;
   for(int b_idx = 0; b_idx < number_spectrometer(); b_idx++)
-    opad << "Band: " << desc_band_names[static_cast<std::size_t>(b_idx)] << std::endl
+    opad << "Band: " << desc_band_names[static_cast<std::size_t>(b_idx)]
+         << std::endl
          << "Kiso: " << kiso(b_idx).value() << std::endl
          << "Kvol: " << kvol(b_idx).value() << std::endl
          << "Kgeo: " << kgeo(b_idx).value() << std::endl

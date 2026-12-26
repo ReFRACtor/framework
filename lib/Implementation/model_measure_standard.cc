@@ -1,32 +1,32 @@
 #include <model_measure_standard.h>
 #include "fp_serialize_support.h"
 
-
 using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void ModelMeasureStandard::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void ModelMeasureStandard::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModelMeasure)
-    & FP_NVP(fm) & FP_NVP(obs) & FP_NVP(sv);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModelMeasure) & FP_NVP(fm) &
+      FP_NVP(obs) & FP_NVP(sv);
 }
 
 FP_IMPLEMENT(ModelMeasureStandard);
 
-
 // Function to append a second array at the bottom of an existing
 // array.
 
-template<class T> void append_array(blitz::Array<T, 1>& A, const blitz::Array<T, 1>& A_to_append)
+template<class T>
+void append_array(blitz::Array<T, 1>& A, const blitz::Array<T, 1>& A_to_append)
 {
-  Range r_to(A.rows(), A.rows() + A_to_append.rows()-1);
+  Range r_to(A.rows(), A.rows() + A_to_append.rows() - 1);
   A.resizeAndPreserve(A.rows() + A_to_append.rows());
   A(r_to) = A_to_append(Range::all());
 }
 
-template<class T> void append_array(blitz::Array<T, 2>& A, const blitz::Array<T, 2>& A_to_append)
+template<class T>
+void append_array(blitz::Array<T, 2>& A, const blitz::Array<T, 2>& A_to_append)
 {
   if(A.cols() != A_to_append.cols()) {
     Exception e("Matrices need to have the same number of column\n");
@@ -34,16 +34,15 @@ template<class T> void append_array(blitz::Array<T, 2>& A, const blitz::Array<T,
       << "  A_to_append.cols(): " << A_to_append.cols() << "\n";
     throw e;
   }
-  Range r_to(A.rows(), A.rows() + A_to_append.rows()-1);
+  Range r_to(A.rows(), A.rows() + A_to_append.rows() - 1);
   A.resizeAndPreserve(A.rows() + A_to_append.rows(), A.cols());
   A(r_to, Range::all()) = A_to_append(Range::all(), Range::all());
 }
 
-
-ModelMeasureStandard::ModelMeasureStandard
-(const boost::shared_ptr<ForwardModel>& forward_model, 
- const boost::shared_ptr<Observation>& observation, 
- const boost::shared_ptr<StateVector>& state_vector)
+ModelMeasureStandard::ModelMeasureStandard(
+    const boost::shared_ptr<ForwardModel>& forward_model,
+    const boost::shared_ptr<Observation>& observation,
+    const boost::shared_ptr<StateVector>& state_vector)
   : sv(state_vector)
 {
   fm.push_back(forward_model);
@@ -51,17 +50,18 @@ ModelMeasureStandard::ModelMeasureStandard
   msrmnt_does_not_change = false;
 }
 
-ModelMeasureStandard::ModelMeasureStandard
-(const std::vector<boost::shared_ptr<ForwardModel> >& forward_model, 
- const std::vector<boost::shared_ptr<Observation> >& observation, 
- const boost::shared_ptr<StateVector>& state_vector)
+ModelMeasureStandard::ModelMeasureStandard(
+    const std::vector<boost::shared_ptr<ForwardModel>>& forward_model,
+    const std::vector<boost::shared_ptr<Observation>>& observation,
+    const boost::shared_ptr<StateVector>& state_vector)
   : fm(forward_model), obs(observation), sv(state_vector)
 {
   if(forward_model.size() < 1)
     throw Exception("Need to have at least one forward model.");
   if(forward_model.size() != observation.size())
-    throw Exception("forward_model and observation vectors need to be the same size");
-  
+    throw Exception(
+        "forward_model and observation vectors need to be the same size");
+
   msrmnt_does_not_change = false;
 }
 
@@ -83,9 +83,10 @@ void ModelMeasureStandard::measurement_eval()
   if(!s0.data_ad().is_constant())
     msrmnt_jacobian.reference(s0.data_ad().jacobian());
   for(int i = 1; i < static_cast<int>(obs.size()); ++i) {
-    SpectralRange s1 = obs[static_cast<std::size_t>(i)]->radiance_all().spectral_range();
+    SpectralRange s1 =
+        obs[static_cast<std::size_t>(i)]->radiance_all().spectral_range();
     append_array(msrmnt, s1.data());
-    Range r_to(Se.rows(), msrmnt.rows()-1);
+    Range r_to(Se.rows(), msrmnt.rows() - 1);
     // Some of the observations might have a zero sized jacobian, so
     // handle combining
     if(msrmnt_is_const && !s1.data_ad().is_constant()) {
@@ -96,13 +97,13 @@ void ModelMeasureStandard::measurement_eval()
       msrmnt_is_const = false;
     } else {
       if(!msrmnt_is_const && s1.data_ad().is_constant()) {
-	msrmnt_jacobian.resizeAndPreserve(msrmnt.rows(),
-					  msrmnt_jacobian.cols());
-	msrmnt_jacobian(r_to, rall) = 0;
+        msrmnt_jacobian.resizeAndPreserve(msrmnt.rows(),
+                                          msrmnt_jacobian.cols());
+        msrmnt_jacobian(r_to, rall) = 0;
       } else if(!s1.data_ad().is_constant()) {
-	Array<double, 2> j2(s1.data_ad().jacobian());
-	append_array(msrmnt_jacobian, j2);
-	msrmnt_is_const = false;
+        Array<double, 2> j2(s1.data_ad().jacobian());
+        append_array(msrmnt_jacobian, j2);
+        msrmnt_is_const = false;
       }
     }
     Array<double, 1> a3(sqr(s1.uncertainty()));
@@ -117,9 +118,13 @@ void ModelMeasureStandard::measurement_eval()
 
 void ModelMeasureStandard::measurement_error_cov_eval()
 {
-  Array<double, 1> se(sqr(obs[0]->radiance_all().spectral_range().uncertainty()));
+  Array<double, 1> se(
+      sqr(obs[0]->radiance_all().spectral_range().uncertainty()));
   for(int i = 1; i < static_cast<int>(obs.size()); ++i) {
-    Array<double, 1> a(sqr(obs[static_cast<std::size_t>(i)]->radiance_all().spectral_range().uncertainty()));
+    Array<double, 1> a(sqr(obs[static_cast<std::size_t>(i)]
+                               ->radiance_all()
+                               .spectral_range()
+                               .uncertainty()));
     append_array(se, a);
   }
   // No observation has an uncertainty: leave Se empty, as measurement_eval
@@ -147,13 +152,11 @@ void ModelMeasureStandard::model_eval()
     radiance_from_fm();
 }
 
-
 void ModelMeasureStandard::jacobian_eval()
 {
   if(K.size() <= 0)
     radiance_from_fm();
 }
-
 
 void ModelMeasureStandard::model_jacobian_eval()
 {
@@ -165,7 +168,6 @@ int ModelMeasureStandard::expected_parameter_size() const
 {
   return sv->observer_claimed_size();
 }
-
 
 void ModelMeasureStandard::radiance_from_fm(bool skip_check)
 {
@@ -179,10 +181,11 @@ void ModelMeasureStandard::radiance_from_fm(bool skip_check)
   if(!rad_mod.data_ad().is_constant())
     K.reference(rad_mod.data_ad().jacobian());
   for(int i = 1; i < static_cast<int>(obs.size()); ++i) {
-    SpectralRange s1 = obs[static_cast<std::size_t>(i)]->radiance_all().spectral_range();
+    SpectralRange s1 =
+        obs[static_cast<std::size_t>(i)]->radiance_all().spectral_range();
     Spectrum s2 = fm[static_cast<std::size_t>(i)]->radiance_all(false);
     SpectralRange s3 = s2.spectral_range().convert(s1.units());
-    Range r_to(M.rows(), M.rows() + s3.data_ad().value().rows()-1);
+    Range r_to(M.rows(), M.rows() + s3.data_ad().value().rows() - 1);
     append_array(M, s3.data_ad().value());
     if(k_const && !s3.data_ad().is_constant()) {
       Array<double, 2> j2(s3.data_ad().jacobian());
@@ -192,12 +195,12 @@ void ModelMeasureStandard::radiance_from_fm(bool skip_check)
       k_const = false;
     } else {
       if(!k_const && s3.data_ad().is_constant()) {
-	K.resizeAndPreserve(M.rows(), K.cols());
-	K(r_to,rall)  = 0;
+        K.resizeAndPreserve(M.rows(), K.cols());
+        K(r_to, rall) = 0;
       } else if(!s3.data_ad().is_constant()) {
-	Array<double, 2> j2(s3.data_ad().jacobian());
-	append_array(K, j2);
-	k_const = false;
+        Array<double, 2> j2(s3.data_ad().jacobian());
+        append_array(K, j2);
+        k_const = false;
       }
     }
   }
@@ -213,10 +216,11 @@ void ModelMeasureStandard::radiance_from_fm(bool skip_check)
 
 void ModelMeasureStandard::parameters(const blitz::Array<double, 1>& x)
 {
-  //  This check is needed because it is not obvious 
+  //  This check is needed because it is not obvious
   //  whether or not the Forward Model does caching.
   //
-  if(!parameters_different(x)) return;
+  if(!parameters_different(x))
+    return;
   ModelMeasure::parameters(x);
   sv->update_state(x);
 }

@@ -4,60 +4,40 @@ using namespace FullPhysics;
 #include "register_lua.h"
 typedef luabind::object (LuaCallback::*f0)();
 typedef luabind::object (LuaCallback::*f1)(const luabind::object&);
-typedef luabind::object (LuaCallback::*f2)(const luabind::object&, 
-					   const luabind::object&);
-typedef luabind::object (LuaCallback::*f3)(const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&);
-typedef luabind::object (LuaCallback::*f4)(const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&);
-typedef luabind::object (LuaCallback::*f5)(const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&);
-typedef luabind::object (LuaCallback::*f6)(const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&);
-typedef luabind::object (LuaCallback::*f7)(const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&);
-typedef luabind::object (LuaCallback::*f8)(const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&);
-typedef luabind::object (LuaCallback::*f9)(const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&);
-typedef luabind::object (LuaCallback::*f10)(const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&, 
-					   const luabind::object&);
+typedef luabind::object (LuaCallback::*f2)(const luabind::object&,
+                                           const luabind::object&);
+typedef luabind::object (LuaCallback::*f3)(const luabind::object&,
+                                           const luabind::object&,
+                                           const luabind::object&);
+typedef luabind::object (LuaCallback::*f4)(const luabind::object&,
+                                           const luabind::object&,
+                                           const luabind::object&,
+                                           const luabind::object&);
+typedef luabind::object (LuaCallback::*f5)(const luabind::object&,
+                                           const luabind::object&,
+                                           const luabind::object&,
+                                           const luabind::object&,
+                                           const luabind::object&);
+typedef luabind::object (LuaCallback::*f6)(
+    const luabind::object&, const luabind::object&, const luabind::object&,
+    const luabind::object&, const luabind::object&, const luabind::object&);
+typedef luabind::object (LuaCallback::*f7)(
+    const luabind::object&, const luabind::object&, const luabind::object&,
+    const luabind::object&, const luabind::object&, const luabind::object&,
+    const luabind::object&);
+typedef luabind::object (LuaCallback::*f8)(
+    const luabind::object&, const luabind::object&, const luabind::object&,
+    const luabind::object&, const luabind::object&, const luabind::object&,
+    const luabind::object&, const luabind::object&);
+typedef luabind::object (LuaCallback::*f9)(
+    const luabind::object&, const luabind::object&, const luabind::object&,
+    const luabind::object&, const luabind::object&, const luabind::object&,
+    const luabind::object&, const luabind::object&, const luabind::object&);
+typedef luabind::object (LuaCallback::*f10)(
+    const luabind::object&, const luabind::object&, const luabind::object&,
+    const luabind::object&, const luabind::object&, const luabind::object&,
+    const luabind::object&, const luabind::object&, const luabind::object&,
+    const luabind::object&);
 // clang-format off
 REGISTER_LUA_CLASS(LuaCallback)
 .def("__call", (f0) &LuaCallback::__call)

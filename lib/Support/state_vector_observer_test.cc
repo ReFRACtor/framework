@@ -10,9 +10,10 @@ class TestSub : public SubStateVectorObserver {
 public:
   TestSub() : SubStateVectorObserver(2) {}
   void update_sub_state([[maybe_unused]] const ArrayAd<double, 1>& Sv_sub,
-                                [[maybe_unused]] const Array<double, 2>& Cov) override {}
-  ArrayAd<double, 1> sub_state_vector_values() const override
-  { return sv_sub; }
+                        [[maybe_unused]] const Array<double, 2>& Cov) override
+  {
+  }
+  ArrayAd<double, 1> sub_state_vector_values() const override { return sv_sub; }
   virtual void print(std::ostream& Os) const { Os << "TestSub"; }
 };
 }
@@ -37,8 +38,9 @@ BOOST_AUTO_TEST_CASE(sv_name)
   BOOST_CHECK_EQUAL(names(0), "first");
   BOOST_CHECK_EQUAL(names(1), "y");
   Array<std::string, 1> bad(3);
-  CHECK_THROW_EXCEPTION_CONTAINS(t.StateVectorObserver::state_vector_name(sv, bad),
-                                 "sv_name_ and Sv_name need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      t.StateVectorObserver::state_vector_name(sv, bad),
+      "sv_name_ and Sv_name need to be the same size");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

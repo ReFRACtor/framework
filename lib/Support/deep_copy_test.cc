@@ -14,8 +14,8 @@ BOOST_FIXTURE_TEST_SUITE(deep_copy_object, LambertianConfigurationFixture)
 BOOST_AUTO_TEST_CASE(null_pointer)
 {
   BOOST_CHECK(!deep_copy(boost::shared_ptr<Pressure>()));
-  BOOST_CHECK(!detached_copy(boost::shared_ptr<Pressure>(),
-                             config_state_vector));
+  BOOST_CHECK(
+      !detached_copy(boost::shared_ptr<Pressure>(), config_state_vector));
 }
 
 // The parts of an atmosphere share one Pressure, and so do the copy's
@@ -85,8 +85,9 @@ BOOST_AUTO_TEST_CASE(copy_with_state_vector)
 // atmosphere's, and those two columns were wrong.)
 BOOST_AUTO_TEST_CASE(detached_atmosphere_jacobian)
 {
-  auto atm = detached_copy(boost::dynamic_pointer_cast<AtmosphereStandard>
-                           (config_atmosphere), config_state_vector);
+  auto atm = detached_copy(
+      boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere),
+      config_state_vector);
   StateVector sv;
   sv.add_observer(*atm);
   atm->attach_children_to_sv(sv);
@@ -125,8 +126,10 @@ BOOST_AUTO_TEST_CASE(detached_atmosphere_jacobian)
     double err = max(abs(fd - jac(Range::all(), v)));
     double big = std::max(max(abs(fd)), max(abs(jac(Range::all(), v))));
     BOOST_CHECK_MESSAGE(err <= 1e-4 * big + 1e-10 / h * max(abs(od.value())),
-      "column " << v << " (" << name << "): largest "
-      "difference " << err << " of " << big);
+                        "column " << v << " (" << name
+                                  << "): largest "
+                                     "difference "
+                                  << err << " of " << big);
   }
   BOOST_CHECK_EQUAL(nshared, 2);
 }

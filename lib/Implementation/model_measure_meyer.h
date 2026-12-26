@@ -2,18 +2,15 @@
 #define MODEL_MEASURE_MEYER_H
 #include <model_measure.h>
 
-
 namespace FullPhysics {
 /******************************************************************
   This class implements what is common to 
     - "maximum a posteriori" for Meyer, and
     - "maximum likelihood" for Meyer
 *******************************************************************/
-class ModelMeasureMeyer : 
-  virtual public ModelMeasure {
+class ModelMeasureMeyer : virtual public ModelMeasure {
 
 public:
-
   virtual ~ModelMeasureMeyer() {}
 
   void model_eval() override;
@@ -24,26 +21,24 @@ public:
 
   int expected_parameter_size() const override { return 3; }
 
-//-----------------------------------------------------------------------
-/// Print description of object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Print description of object.
+  //-----------------------------------------------------------------------
 
-  void print(std::ostream& Os) const override 
-  { Os << "ModelMeasureMeyer"; }
+  void print(std::ostream& Os) const override { Os << "ModelMeasureMeyer"; }
 
 
 protected:
-
-//-----------------------------------------------------------------------
-/// Constructor
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Constructor
+  //-----------------------------------------------------------------------
 
   ModelMeasureMeyer() {}
 
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

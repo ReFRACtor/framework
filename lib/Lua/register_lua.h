@@ -18,7 +18,7 @@ extern "C" {
 #include "lua_state.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class handles the registration of luabind class wrappers with
   Lua.
 
@@ -107,47 +107,63 @@ namespace FullPhysics {
 
 class RegisterLua {
 public:
-  static int add_file_and_line(lua_State *ls);
-  static void register_lua(lua_State *ls);
+  static int add_file_and_line(lua_State* ls);
+  static void register_lua(lua_State* ls);
 };
 
 // luabind takes a member function through Boost.FunctionTypes, which can't
 // take one that is noexcept (part of the function's type since C++17), as
 // std::vector's size() and pop_back() are. Register these instead.
 template<class V> typename V::size_type lua_vector_size(const V& Vec)
-{ return Vec.size(); }
+{
+  return Vec.size();
+}
 template<class V> void lua_vector_pop_back(V& Vec)
-{ Vec.pop_back(); }
+{
+  Vec.pop_back();
+}
 }
 
-#define REGISTER_LUA_LIST(X) \
-void register_lua_##X(lua_State*); register_lua_##X(ls)
+#define REGISTER_LUA_LIST(X)                                                   \
+  void register_lua_##X(lua_State*);                                           \
+  register_lua_##X(ls)
 
-
-#define REGISTER_LUA_CLASS(X) \
-namespace FullPhysics { \
-void register_lua_##X(lua_State *ls) { \
- LuabindObject::base_bridge.push_back(boost::shared_ptr<BridgeLuabindAndGenericBase>(new BridgeLuabindAndGeneric< X >)); \
+#define REGISTER_LUA_CLASS(X)                                                  \
+  namespace FullPhysics {                                                      \
+  void register_lua_##X(lua_State* ls)                                         \
+  {                                                                            \
+    LuabindObject::base_bridge.push_back(                                      \
+        boost::shared_ptr<BridgeLuabindAndGenericBase>(                        \
+            new BridgeLuabindAndGeneric<X>));                                  \
 luabind::module(ls) [ luabind::class_< X,boost::shared_ptr< X > >(#X) \
 .def("__tostring", &X::print_to_string)
 
-#define REGISTER_LUA_CLASS_NAME_WITH_GENERIC_OBJECT_BASE(X, Y) \
-namespace FullPhysics { \
-void register_lua_##Y(lua_State *ls) { \
- LuabindObject::base_bridge.push_back(boost::shared_ptr<BridgeLuabindAndGenericBase>(new BridgeLuabindAndGeneric< X >)); \
+#define REGISTER_LUA_CLASS_NAME_WITH_GENERIC_OBJECT_BASE(X, Y)                 \
+  namespace FullPhysics {                                                      \
+  void register_lua_##Y(lua_State* ls)                                         \
+  {                                                                            \
+    LuabindObject::base_bridge.push_back(                                      \
+        boost::shared_ptr<BridgeLuabindAndGenericBase>(                        \
+            new BridgeLuabindAndGeneric<X>));                                  \
 luabind::module(ls) [ luabind::class_< X,boost::shared_ptr< X > >(#Y)
 
-#define REGISTER_LUA_CLASS_NAME(X, Y)		\
-namespace FullPhysics { \
-void register_lua_##Y(lua_State *ls) { \
+#define REGISTER_LUA_CLASS_NAME(X, Y)                                          \
+  namespace FullPhysics {                                                      \
+  void register_lua_##Y(lua_State* ls)                                         \
+  {                                                                            \
 luabind::module(ls) [ luabind::class_< X,boost::shared_ptr< X > >(#Y)
 
-#define REGISTER_LUA_END() ]; } }
+#define REGISTER_LUA_END() ];                                                  \
+  }                                                                            \
+  }
 
-#define REGISTER_LUA_DERIVED_CLASS(X, Y) \
-namespace FullPhysics { \
-void register_lua_##X(lua_State *ls) { \
- LuabindObject::base_bridge.push_back(boost::shared_ptr<BridgeLuabindAndGenericBase>(new BridgeLuabindAndGeneric< Y >)); \
+#define REGISTER_LUA_DERIVED_CLASS(X, Y)                                       \
+  namespace FullPhysics {                                                      \
+  void register_lua_##X(lua_State* ls)                                         \
+  {                                                                            \
+    LuabindObject::base_bridge.push_back(                                      \
+        boost::shared_ptr<BridgeLuabindAndGenericBase>(                        \
+            new BridgeLuabindAndGeneric<Y>));                                  \
 luabind::module(ls) [ luabind::class_<X,Y,boost::shared_ptr<Y> >(#X)
 
 #endif

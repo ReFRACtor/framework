@@ -4,7 +4,7 @@
 #include "spectrum_sampling.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This generates a spectrum sampling that covers all the high
   resolution points needed to create the spectral domain covered by
   the given Instrument, subject to the given low resolution grid. For
@@ -42,21 +42,25 @@ namespace FullPhysics {
 class SpectrumSamplingFixedSpacing : public SpectrumSampling {
 public:
   SpectrumSamplingFixedSpacing(const ArrayWithUnit<double, 1>& Spec_spacing)
-    : SpectrumSampling(Spec_spacing.rows()), spec_spacing(Spec_spacing) { }
+    : SpectrumSampling(Spec_spacing.rows()), spec_spacing(Spec_spacing)
+  {
+  }
 
   virtual ~SpectrumSamplingFixedSpacing() {}
-  SpectralDomain spectral_domain(int spec_index,
-		 const SpectralDomain& Lowres_grid, 
-		 const DoubleWithUnit& Edge_extension) const override;
-  void print(std::ostream& Os) const override 
-  { Os << "SpectrumSamplingFixedSpacing\n"
-       << "  Spacing: " << spec_spacing << "\n";}
+  SpectralDomain
+  spectral_domain(int spec_index, const SpectralDomain& Lowres_grid,
+                  const DoubleWithUnit& Edge_extension) const override;
+  void print(std::ostream& Os) const override
+  {
+    Os << "SpectrumSamplingFixedSpacing\n"
+       << "  Spacing: " << spec_spacing << "\n";
+  }
 private:
   ArrayWithUnit<double, 1> spec_spacing;
   SpectrumSamplingFixedSpacing() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

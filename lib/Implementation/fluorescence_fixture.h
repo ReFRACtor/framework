@@ -6,17 +6,18 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-class FluorescenceFixture: public SerializedConfigurationFixture {
+class FluorescenceFixture : public SerializedConfigurationFixture {
 public:
-    FluorescenceFixture() : SerializedConfigurationFixture("fluorescence_example_config.bin.gz")
-    {
-        config_fluor = obj_map->get<FluorescenceEffect>("fluorescence");
-      
-        if (!config_fluor) {
-            throw Exception("Could not cast SpectrumEffect into FluorescenceEffect");
-        }
-    }
+  FluorescenceFixture()
+    : SerializedConfigurationFixture("fluorescence_example_config.bin.gz")
+  {
+    config_fluor = obj_map->get<FluorescenceEffect>("fluorescence");
 
-    virtual ~FluorescenceFixture() {}
-    boost::shared_ptr<FluorescenceEffect> config_fluor;
+    if(!config_fluor) {
+      throw Exception("Could not cast SpectrumEffect into FluorescenceEffect");
+    }
+  }
+
+  virtual ~FluorescenceFixture() {}
+  boost::shared_ptr<FluorescenceEffect> config_fluor;
 };

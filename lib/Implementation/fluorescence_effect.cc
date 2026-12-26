@@ -7,13 +7,12 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void FluorescenceEffect::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void FluorescenceEffect::serialize(Archive& ar,
+                                   [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase)
-    & FP_NVP(lza) & FP_NVP(reference) & FP_NVP(retrieval_unit)
-    & FP_NVP(spec_index) & FP_NVP(f_contrib_ad) & FP_NVP(atm_oco)
-    & FP_NVP(stokes_coef);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase) & FP_NVP(lza) &
+      FP_NVP(reference) & FP_NVP(retrieval_unit) & FP_NVP(spec_index) &
+      FP_NVP(f_contrib_ad) & FP_NVP(atm_oco) & FP_NVP(stokes_coef);
 }
 
 FP_IMPLEMENT(FluorescenceEffect);
@@ -32,26 +31,24 @@ REGISTER_LUA_DERIVED_CLASS(FluorescenceEffect, SpectrumEffect)
 REGISTER_LUA_END()
 // clang-format on
 #endif
-  
-FluorescenceEffect::FluorescenceEffect
-(const blitz::Array<double, 1>& Coeff,
- const boost::shared_ptr<RtAtmosphere>& Atm,
- const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
- const DoubleWithUnit& Lza, 
- const int Spec_index,
- const DoubleWithUnit& Reference,
- const Unit& Retrieval_unit,
- const boost::shared_ptr<StateMapping> Mapping) 
-: SpectrumEffectImpBase(Coeff, Mapping),
-  lza(Lza), reference(Reference), retrieval_unit(Retrieval_unit), 
-  spec_index(Spec_index), stokes_coef(Stokes_coef)
+
+        FluorescenceEffect::FluorescenceEffect(
+            const blitz::Array<double, 1>& Coeff,
+            const boost::shared_ptr<RtAtmosphere>& Atm,
+            const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+            const DoubleWithUnit& Lza, const int Spec_index,
+            const DoubleWithUnit& Reference, const Unit& Retrieval_unit,
+            const boost::shared_ptr<StateMapping> Mapping)
+  : SpectrumEffectImpBase(Coeff, Mapping),
+lza(Lza), reference(Reference), retrieval_unit(Retrieval_unit),
+spec_index(Spec_index), stokes_coef(Stokes_coef)
 {
   // We need to use the AtmosphereStandard specific interfaces
   atm_oco = boost::dynamic_pointer_cast<AtmosphereStandard>(Atm);
 }
 
-void FluorescenceEffect::apply_effect(Spectrum& Spec,
-	      const ForwardModelSpectralGrid& Forward_model_grid) const
+void FluorescenceEffect::apply_effect(
+    Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const
 {
   AccumulatedTimer tm("FluorescenceEffect");
   {
@@ -60,13 +57,16 @@ void FluorescenceEffect::apply_effect(Spectrum& Spec,
     double lza_sec = 1.0 / cos(lza.convert(units::rad).value);
     double reference_wn = reference.convert_wave(units::inv_cm).value;
 
-    Logger::info() << "Adding fluorescence to band: " + boost::lexical_cast<std::string>(spec_index + 1) + "\n";
+    Logger::info() << "Adding fluorescence to band: " +
+                          boost::lexical_cast<std::string>(spec_index + 1) +
+                          "\n";
 
     // Radiance array of spectrum to add fluoresence to
     ArrayAd<double, 1>& rt_solar_rad = Spec.spectral_range().data_ad();
 
     // Access fluoresence retireved values in the correct units
-    double conv_factor = FullPhysics::conversion(retrieval_unit, Spec.spectral_range().units());
+    double conv_factor =
+        FullPhysics::conversion(retrieval_unit, Spec.spectral_range().units());
     ArrayAd<double, 1> fcoeff = mapped_state();
     AutoDerivative<double> fs_ref = fcoeff(0) * conv_factor;
     AutoDerivative<double> slope = fcoeff(1);
@@ -75,52 +75,62 @@ void FluorescenceEffect::apply_effect(Spectrum& Spec,
     // Must use same grid as used in RT and interpolated later (if needed) so that points
     // match up correctly when doing final addition
     Array<double, 1> spec_samp_wn =
-      Forward_model_grid.high_resolution_grid(spec_index).wavenumber();
+        Forward_model_grid.high_resolution_grid(spec_index).wavenumber();
     ArrayAd<double, 1> fluor_effect_rt;
 
     // Calculate fluorescence contribution that matches what would have been calculated if done inside RT
     for(int wn_idx = 0; wn_idx < spec_samp_wn.rows(); wn_idx++) {
-      AutoDerivative<double> o2_col_abs = atm_oco->column_optical_depth(spec_samp_wn(wn_idx), spec_index, "O2");
+      AutoDerivative<double> o2_col_abs =
+          atm_oco->column_optical_depth(spec_samp_wn(wn_idx), spec_index, "O2");
 
-      AutoDerivative<double> f_surf = fs_ref * (1.0 + slope * (spec_samp_wn(wn_idx) - reference_wn));
-      if(wn_idx ==0) {
-          fluor_effect_rt.resize(spec_samp_wn.rows(),
-                                 std::max(f_surf.number_variable(), o2_col_abs.number_variable()));
+      AutoDerivative<double> f_surf =
+          fs_ref * (1.0 + slope * (spec_samp_wn(wn_idx) - reference_wn));
+      if(wn_idx == 0) {
+        fluor_effect_rt.resize(
+            spec_samp_wn.rows(),
+            std::max(f_surf.number_variable(), o2_col_abs.number_variable()));
       }
-      fluor_effect_rt(wn_idx) = f_surf * exp(-1 * o2_col_abs * lza_sec);     
+      fluor_effect_rt(wn_idx) = f_surf * exp(-1 * o2_col_abs * lza_sec);
     }
-    
-    Spectrum f_contrib_spectrum(Forward_model_grid.high_resolution_grid(spec_index), SpectralRange(fluor_effect_rt, Spec.spectral_range().units()));
-    
+
+    Spectrum f_contrib_spectrum(
+        Forward_model_grid.high_resolution_grid(spec_index),
+        SpectralRange(fluor_effect_rt, Spec.spectral_range().units()));
+
     // Interpolate to obtain contribution we should add to rt radiances which have been interpolated and solar
     // doppler shifted
-    Spectrum fluor_effect_interpolated = Forward_model_grid.interpolate_spectrum(f_contrib_spectrum, spec_index);
+    Spectrum fluor_effect_interpolated =
+        Forward_model_grid.interpolate_spectrum(f_contrib_spectrum, spec_index);
 
     // Save interpolated fluoresence contribution for use in output products
-    f_contrib_ad.reference(fluor_effect_interpolated.spectral_range().data_ad());
+    f_contrib_ad.reference(
+        fluor_effect_interpolated.spectral_range().data_ad());
 
     // Check that interpolated fluorescence and radiances agree in size
-    if (rt_solar_rad.rows() != f_contrib_ad.rows()) {
+    if(rt_solar_rad.rows() != f_contrib_ad.rows()) {
       std::stringstream err_msg;
-      err_msg << "Interpolated fluorescence size: " << f_contrib_ad.rows() 
+      err_msg << "Interpolated fluorescence size: " << f_contrib_ad.rows()
               << " does not match radiance size: " << rt_solar_rad.rows();
       throw Exception(err_msg.str());
     }
 
     // Add fluorescence contribution to radiances
-    if(rt_solar_rad.number_variable() == 0 && f_contrib_ad.number_variable() > 0) {
+    if(rt_solar_rad.number_variable() == 0 &&
+       f_contrib_ad.number_variable() > 0) {
       rt_solar_rad.resize_number_variable(f_contrib_ad.number_variable());
     }
 
     for(int wn_idx = 0; wn_idx < rt_solar_rad.rows(); wn_idx++) {
-      rt_solar_rad(wn_idx) = rt_solar_rad(wn_idx) + 
-	stokes_coef->stokes_coefficient()(spec_index, 0) * f_contrib_ad(wn_idx);
+      rt_solar_rad(wn_idx) = rt_solar_rad(wn_idx) +
+                             stokes_coef->stokes_coefficient()(spec_index, 0) *
+                                 f_contrib_ad(wn_idx);
     }
   }
   Logger::info() << tm << "\n";
 }
 
-void FluorescenceEffect::print(std::ostream& Os, [[maybe_unused]] bool Short_form) const
+void FluorescenceEffect::print(std::ostream& Os,
+                               [[maybe_unused]] bool Short_form) const
 {
   OstreamPad opad(Os, "  ");
   Os << "FluorescenceEffect" << std::endl

@@ -10,7 +10,7 @@
 #include <boost/optional.hpp>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This runs a Radiative Transfer code to determine the reflectance for a
   given set of wavelengths.
 
@@ -29,87 +29,93 @@ class RadiativeTransfer : public Printable<RadiativeTransfer> {
 public:
   virtual ~RadiativeTransfer() {}
 
-//-----------------------------------------------------------------------
-/// Number of stokes parameters we will return in stokes and 
-/// stokes_and_jacobian.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Number of stokes parameters we will return in stokes and
+  /// stokes_and_jacobian.
+  //-----------------------------------------------------------------------
 
   virtual int number_stokes() const = 0;
 
-//-----------------------------------------------------------------------
-/// Number of spectrometer we have.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Number of spectrometer we have.
+  //-----------------------------------------------------------------------
 
   virtual int number_spectrometer() const = 0;
 
-//-----------------------------------------------------------------------
-/// Calculate reflectance for the given set of wavenumbers/wavelengths.
-///
-/// \param Spec_domain List of wavenumber/wavelength to calculate for.
-/// \param Spec_index The Spectral index
-/// \param Skip_jacobian If true, don't do the Jacobian
-/// calculation. Often this is significantly faster to calculate.
-/// \return The set of reflectance values.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Calculate reflectance for the given set of wavenumbers/wavelengths.
+  ///
+  /// \param Spec_domain List of wavenumber/wavelength to calculate for.
+  /// \param Spec_index The Spectral index
+  /// \param Skip_jacobian If true, don't do the Jacobian
+  /// calculation. Often this is significantly faster to calculate.
+  /// \return The set of reflectance values.
+  //-----------------------------------------------------------------------
 
-  virtual Spectrum reflectance
-  (const SpectralDomain& Spec_domain, int Spec_index, 
-   bool Skip_jacobian = false) const = 0;
+  virtual Spectrum reflectance(const SpectralDomain& Spec_domain,
+                               int Spec_index,
+                               bool Skip_jacobian = false) const = 0;
 
-//-----------------------------------------------------------------------
-/// Calculate stokes vector for the given set of wavenumbers/wavelengths. 
-///
-/// \param Spec_domain List of wavenumber/wavelength to calculate for.
-/// \param Spec_index The Spectral index
-/// \return The set of stokes coefficients. This is
-///      Spec_domain.data().rows() x number_stokes() in size.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Calculate stokes vector for the given set of wavenumbers/wavelengths.
+  ///
+  /// \param Spec_domain List of wavenumber/wavelength to calculate for.
+  /// \param Spec_index The Spectral index
+  /// \return The set of stokes coefficients. This is
+  ///      Spec_domain.data().rows() x number_stokes() in size.
+  //-----------------------------------------------------------------------
 
   virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-					 int Spec_index) const = 0;
+                                         int Spec_index) const = 0;
 
-//-----------------------------------------------------------------------
-/// Calculate stokes vector for the given set of
-/// wavenumbers/wavelengths. This also calculates the Jacobian of the
-/// stokes with respect to the state vector elements.
-///
-/// \param Spec_domain List of wavenumber/wavelength to calculate for.
-/// \param Spec_index The Spectral index
-/// \return The set of stokes coefficients, along with derivatives with
-///   respect to the state vector elements. This is
-///   Spec_domain.data().rows() x number_stokes() in size.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Calculate stokes vector for the given set of
+  /// wavenumbers/wavelengths. This also calculates the Jacobian of the
+  /// stokes with respect to the state vector elements.
+  ///
+  /// \param Spec_domain List of wavenumber/wavelength to calculate for.
+  /// \param Spec_index The Spectral index
+  /// \return The set of stokes coefficients, along with derivatives with
+  ///   respect to the state vector elements. This is
+  ///   Spec_domain.data().rows() x number_stokes() in size.
+  //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 2> stokes_and_jacobian
-  (const SpectralDomain& Spec_domain, int Spec_index) const = 0;
+  virtual ArrayAd<double, 2>
+  stokes_and_jacobian(const SpectralDomain& Spec_domain,
+                      int Spec_index) const = 0;
 
-//-----------------------------------------------------------------------
-/// Print to stream.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Print to stream.
+  //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os, [[maybe_unused]] bool Short_form = false) const 
-  { Os << "RadiativeTransfer";}
+  virtual void print(std::ostream& Os,
+                     [[maybe_unused]] bool Short_form = false) const
+  {
+    Os << "RadiativeTransfer";
+  }
 
-//-----------------------------------------------------------------------
-/// We have some fairly nested object hierarchies. It can be useful to
-/// be able to search this for things (e.g., which Pressure object is
-/// used by a ForwardModel?). This returns a list of subobjects
-/// "owned" by this object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// We have some fairly nested object hierarchies. It can be useful to
+  /// be able to search this for things (e.g., which Pressure object is
+  /// used by a ForwardModel?). This returns a list of subobjects
+  /// "owned" by this object.
+  //-----------------------------------------------------------------------
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  virtual std::vector<boost::shared_ptr<GenericObject>> subobject_list() const
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     return res;
   }
 protected:
   static AccumulatedTimer timer;
-  boost::shared_ptr<boost::timer::progress_display> progress_display(const 
-           blitz::Array<double, 1>& wn, boost::optional<std::string> message = boost::optional<std::string>()) const;
-private:  
+  boost::shared_ptr<boost::timer::progress_display>
+  progress_display(const blitz::Array<double, 1>& wn,
+                   boost::optional<std::string> message =
+                       boost::optional<std::string>()) const;
+private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
 }

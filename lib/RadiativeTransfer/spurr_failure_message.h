@@ -4,7 +4,7 @@
 #include <string>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   The reasons LIDORT, VLIDORT and their BRDF supplements give for a
   failure, for the exception that the masters' run() throws. Only
   what the Fortran filled in: no empty fields and no status codes. The
@@ -15,10 +15,10 @@ namespace FullPhysics {
 /// action, a calculation failure its message and traces. success is
 /// the solver's value for a status without error.
 std::string spurr_failure_message(const Spurr_Exception_Handling_Base& status,
-				  int success);
+                                  int success);
 
 /// The output messages of a BRDF supplement
-std::string spurr_failure_message
-(const Spurr_Brdf_Output_Exception_Handling_Base& status);
+std::string
+spurr_failure_message(const Spurr_Brdf_Output_Exception_Handling_Base& status);
 }
 #endif

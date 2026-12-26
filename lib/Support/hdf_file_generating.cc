@@ -15,16 +15,16 @@ void HdfFileGenerating::close()
     hdf_file_.reset();
     int status = rename((fname + ".generating").c_str(), fname.c_str());
     if(status != 0)
-      throw Exception("Trouble renaming the file " + fname + 
-		      ".generating to " + fname);
+      throw Exception("Trouble renaming the file " + fname + ".generating to " +
+                      fname);
   }
 }
 
 HdfFile& HdfFileGenerating::hdf_file()
 {
   if(!hdf_file_) {
-  // Ok if this fails, we just want to remove any file that might be
-  // in the way
+    // Ok if this fails, we just want to remove any file that might be
+    // in the way
     remove(fname.c_str());
     // Create with ".generating", which we remove when done creating file.
     hdf_file_.reset(new HdfFile(fname + ".generating", HdfFile::CREATE));
@@ -54,6 +54,6 @@ void HdfFileGenerating::abandon()
 
 void HdfFileGenerating::print(std::ostream& Os) const
 {
-  Os << "HdfFileGenerating: \n" 
+  Os << "HdfFileGenerating: \n"
      << "  File name: " << fname << "\n";
 }

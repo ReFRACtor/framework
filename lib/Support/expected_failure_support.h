@@ -13,13 +13,16 @@
 namespace FullPhysics {
 inline void check_expected_failures(unsigned long N)
 {
-  unsigned long failed = boost::unit_test::results_collector.results
-    (boost::unit_test::framework::current_test_case().p_id)
-    .p_assertions_failed;
+  unsigned long failed =
+      boost::unit_test::results_collector
+          .results(boost::unit_test::framework::current_test_case().p_id)
+          .p_assertions_failed;
   if(failed < N)
-    BOOST_FAIL("Only " << failed << " of the " << N << " expected failures: "
-               "if the bug is fixed, remove the expected_failures marker, "
-               "this call and the bug comment");
+    BOOST_FAIL(
+        "Only " << failed << " of the " << N
+                << " expected failures: "
+                   "if the bug is fixed, remove the expected_failures marker, "
+                   "this call and the bug comment");
 }
 }
 #endif

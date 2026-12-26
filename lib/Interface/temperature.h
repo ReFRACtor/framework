@@ -7,7 +7,7 @@
 #include "pressure.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maintains the temperature portion of the state.
 
   Other objects may depend on the temperature, and should be updated
@@ -20,54 +20,58 @@ namespace FullPhysics {
   a description.
 *******************************************************************/
 class Temperature : public Printable<Temperature>,
-		    virtual public StateVectorObserver,
-		    public Observable<Temperature> {
+                    virtual public StateVectorObserver,
+                    public Observable<Temperature> {
 public:
   virtual ~Temperature() {}
-  void add_observer(Observer<Temperature>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<Temperature>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void add_observer(Observer<Temperature>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<Temperature>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
-//-----------------------------------------------------------------------
-/// The temperature can vary quickly over a small pressure range,
-/// e.g. at the tropopause and stratopause. It is important that this
-/// structure is included in anything using the temperature, e.g., the
-/// integration does to calculate the optical depth of a layer in
-/// AbsorberAbsco. 
-///
-/// This supplied "important" pressures where something interesting in
-/// the temperature may be happening. 
-///
-/// The default is that there are not important pressures, but a
-/// derived class can override this, e.g. give the ECMWF pressure
-/// levels.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// The temperature can vary quickly over a small pressure range,
+  /// e.g. at the tropopause and stratopause. It is important that this
+  /// structure is included in anything using the temperature, e.g., the
+  /// integration does to calculate the optical depth of a layer in
+  /// AbsorberAbsco.
+  ///
+  /// This supplied "important" pressures where something interesting in
+  /// the temperature may be happening.
+  ///
+  /// The default is that there are not important pressures, but a
+  /// derived class can override this, e.g. give the ECMWF pressure
+  /// levels.
+  //-----------------------------------------------------------------------
 
-  virtual ArrayWithUnit<double, 1> important_pressure_level() const 
+  virtual ArrayWithUnit<double, 1> important_pressure_level() const
   {
     blitz::Array<double, 1> empty;
     return ArrayWithUnit<double, 1>(empty, units::Pa);
   }
 
-//-----------------------------------------------------------------------
-/// Return the temperature at the given pressure (in Pascals)
-///
-/// This is in Kelvin.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return the temperature at the given pressure (in Pascals)
+  ///
+  /// This is in Kelvin.
+  //-----------------------------------------------------------------------
 
-  virtual AutoDerivativeWithUnit<double> 
+  virtual AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const = 0;
 
-  virtual ArrayAdWithUnit<double, 1> temperature_grid(const Pressure& P,
+  virtual ArrayAdWithUnit<double, 1> temperature_grid(
+      const Pressure& P,
       Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
 
-  virtual void print(std::ostream& Os) const
-  { Os << "Temperature";}
+  virtual void print(std::ostream& Os) const { Os << "Temperature"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

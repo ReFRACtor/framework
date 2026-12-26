@@ -6,8 +6,8 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void Level1b::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void Level1b::serialize(Archive& ar,
+                        [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Level1b);
 
@@ -17,14 +17,14 @@ void Level1b::serialize(Archive & ar,
   // *always* have base classes do something, so we can add stuff in
   // the future w/o breaking a bunch of code.
   std::string p = "empty";
-  ar & FP_NVP2("placeholder", p);
+  ar& FP_NVP2("placeholder", p);
 }
 
 FP_IMPLEMENT(Level1b);
 
 #ifdef HAVE_LUA
 
-// Convenience function to give us solar zenith, relative azimuth, 
+// Convenience function to give us solar zenith, relative azimuth,
 // stokes_coefficents, and sounding azimuth in different forms for Lua
 
 blitz::Array<double, 1> level_1b_sza(const Level1b& Lev1)
@@ -80,22 +80,28 @@ blitz::Array<double, 1> level_1b_radiance(const Level1b& Lev1, int Spec_index)
   return Lev1.radiance(Spec_index).data();
 }
 
-blitz::Array<double, 1> level_1b_uncertainty(const Level1b& Lev1, int Spec_index)
+blitz::Array<double, 1> level_1b_uncertainty(const Level1b& Lev1,
+                                             int Spec_index)
 {
   return Lev1.radiance(Spec_index).uncertainty();
 }
 
-ArrayWithUnit<double, 1> level_1b_uncertainty_with_unit(const Level1b& Lev1, int Spec_index)
+ArrayWithUnit<double, 1> level_1b_uncertainty_with_unit(const Level1b& Lev1,
+                                                        int Spec_index)
 {
-  return ArrayWithUnit<double, 1>(Lev1.radiance(Spec_index).uncertainty(), Lev1.radiance(Spec_index).units());
+  return ArrayWithUnit<double, 1>(Lev1.radiance(Spec_index).uncertainty(),
+                                  Lev1.radiance(Spec_index).units());
 }
 
-ArrayWithUnit<double, 1> level_1b_radiance_with_unit(const Level1b& Lev1, int Spec_index)
+ArrayWithUnit<double, 1> level_1b_radiance_with_unit(const Level1b& Lev1,
+                                                     int Spec_index)
 {
-  return ArrayWithUnit<double, 1>(Lev1.radiance(Spec_index).data(), Lev1.radiance(Spec_index).units());
+  return ArrayWithUnit<double, 1>(Lev1.radiance(Spec_index).data(),
+                                  Lev1.radiance(Spec_index).units());
 }
 
-SpectralRange level_1b_radiance_spectral_range(const Level1b& Lev1, int Spec_index)
+SpectralRange level_1b_radiance_spectral_range(const Level1b& Lev1,
+                                               int Spec_index)
 {
   return Lev1.radiance(Spec_index);
 }
@@ -149,9 +155,10 @@ int level_1b_dayofyear(const Level1b& Lev1, int i)
   return to_tm(t).tm_yday;
 }
 
-DoubleWithUnit l1b_signal_no_indexes(const boost::shared_ptr<Level1b>& l1b, int Spec_index)
+DoubleWithUnit l1b_signal_no_indexes(const boost::shared_ptr<Level1b>& l1b,
+                                     int Spec_index)
 {
-    return l1b->signal(Spec_index, std::vector<int>());
+  return l1b->signal(Spec_index, std::vector<int>());
 }
 
 #include "register_lua.h"
@@ -201,59 +208,64 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-// Azimuth is modified because the convention used by the OCO L1B file is to
-// take both solar and observation angles as viewed from an observer
-// standing in the FOV.  In this convention, the convention for glint
-// would be a relative azimuth difference of 180 degrees, as the
-// spacecraft and sun would be on opposite sides of the sky. However, the
-// radiative transfer convention is that the azimuth angles must be the
-// same for glint (it is "follow the photons" convention). However, we'd
-// like the solar azimuth to not be changed, so as to continue to agree
-// with zenith, so this change of the observation azimuth has the effect
-// of putting everything in a "reverse follow-the-photons" convention,
-// where we look from the satellite to the FOV, then from the FOV to the
-// sun.  Note that because of an old historical reason, however, both
-// zenith angles remain > 0 and < 90, even in the RT convention.
+    // Azimuth is modified because the convention used by the OCO L1B file is to
+    // take both solar and observation angles as viewed from an observer
+    // standing in the FOV.  In this convention, the convention for glint
+    // would be a relative azimuth difference of 180 degrees, as the
+    // spacecraft and sun would be on opposite sides of the sky. However, the
+    // radiative transfer convention is that the azimuth angles must be the
+    // same for glint (it is "follow the photons" convention). However, we'd
+    // like the solar azimuth to not be changed, so as to continue to agree
+    // with zenith, so this change of the observation azimuth has the effect
+    // of putting everything in a "reverse follow-the-photons" convention,
+    // where we look from the satellite to the FOV, then from the FOV to the
+    // sun.  Note that because of an old historical reason, however, both
+    // zenith angles remain > 0 and < 90, even in the RT convention.
 
-DoubleWithUnit Level1b::relative_azimuth(int Spec_index) const
+    DoubleWithUnit Level1b::relative_azimuth(int Spec_index) const
 {
-    Unit orig_unit = sounding_azimuth(Spec_index).units;
-    double res = (180 + sounding_azimuth(Spec_index).convert(units::deg).value) - 
-        solar_azimuth(Spec_index).convert(units::deg).value;
+  Unit orig_unit = sounding_azimuth(Spec_index).units;
+  double res = (180 + sounding_azimuth(Spec_index).convert(units::deg).value) -
+               solar_azimuth(Spec_index).convert(units::deg).value;
 
-    if (res > 360)
-        res -= 360;
-    else if(res < 0)
-        res += 360;
-      
-    return DoubleWithUnit(res, units::deg).convert(orig_unit);
+  if(res > 360)
+    res -= 360;
+  else if(res < 0)
+    res += 360;
+
+  return DoubleWithUnit(res, units::deg).convert(orig_unit);
 }
 
-DoubleWithUnit Level1b::signal(int Spec_index, const std::vector<int>& Sample_indexes) const
+DoubleWithUnit Level1b::signal(int Spec_index,
+                               const std::vector<int>& Sample_indexes) const
 {
-    // Basically a copy of what is in ErrorAnalysis::signal
-    FeDisableException disable_fp;
-    const int nrad = 10;
-    SpectralRange rad(radiance(Spec_index));
-  
-    if(rad.data().rows() ==0) {
-        return DoubleWithUnit(0, rad.units());
+  // Basically a copy of what is in ErrorAnalysis::signal
+  FeDisableException disable_fp;
+  const int nrad = 10;
+  SpectralRange rad(radiance(Spec_index));
+
+  if(rad.data().rows() == 0) {
+    return DoubleWithUnit(0, rad.units());
+  }
+
+  // Copy either the whole data if no sample index list is used
+  // or only selected samples indexes listed in Sample_indexes
+  Array<double, 1> used_rad;
+  if(Sample_indexes.size() == 0) {
+    used_rad.resize(rad.data().rows());
+    used_rad = rad.data();
+  } else {
+    used_rad.resize(static_cast<int>(Sample_indexes.size()));
+    for(int samp_idx = 0; samp_idx < static_cast<int>(Sample_indexes.size());
+        samp_idx++) {
+      used_rad(samp_idx) =
+          rad.data()(Sample_indexes[static_cast<std::size_t>(samp_idx)]);
     }
-  
-    // Copy either the whole data if no sample index list is used
-    // or only selected samples indexes listed in Sample_indexes
-    Array<double, 1> used_rad;
-    if (Sample_indexes.size() == 0) {
-        used_rad.resize(rad.data().rows());
-        used_rad = rad.data();
-    } else {
-        used_rad.resize(static_cast<int>(Sample_indexes.size()));
-        for(int samp_idx = 0; samp_idx < static_cast<int>(Sample_indexes.size()); samp_idx++) {
-            used_rad(samp_idx) = rad.data()(Sample_indexes[static_cast<std::size_t>(samp_idx)]);
-        }
-    }
-    std::sort(used_rad.data(), used_rad.data() + used_rad.rows()); // Min to max value
-    used_rad.reverseSelf(firstDim);     // Now max to min value
-    Range avg_range(0, std::min(nrad - 1, used_rad.rows() - 1));
-    return DoubleWithUnit(sum(used_rad(avg_range) / avg_range.length()), rad.units());
+  }
+  std::sort(used_rad.data(),
+            used_rad.data() + used_rad.rows()); // Min to max value
+  used_rad.reverseSelf(firstDim);               // Now max to min value
+  Range avg_range(0, std::min(nrad - 1, used_rad.rows() - 1));
+  return DoubleWithUnit(sum(used_rad(avg_range) / avg_range.length()),
+                        rad.units());
 }

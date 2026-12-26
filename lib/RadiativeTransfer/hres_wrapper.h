@@ -3,7 +3,7 @@
 #include "radiative_transfer_single_wn.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   For timing purposes, it can be useful to separate out the high
   resolution radiative transfer vs. the low resolution. Valgrind
   lumps them all together, since it is organized by function call
@@ -16,24 +16,28 @@ namespace FullPhysics {
   lists this as separate.
 *******************************************************************/
 
-class HresWrapper : public RadiativeTransferSingleWn
-{
+class HresWrapper : public RadiativeTransferSingleWn {
 public:
   HresWrapper(const boost::shared_ptr<RadiativeTransferSingleWn>& Rt)
-    : RadiativeTransferSingleWn(Rt->stokes_coefficient(), 
-				Rt->atmosphere_ptr()),
-      rt_(Rt) {}
+    : RadiativeTransferSingleWn(Rt->stokes_coefficient(), Rt->atmosphere_ptr()),
+      rt_(Rt)
+  {
+  }
   virtual ~HresWrapper() {}
   int number_stokes() const override { return rt_->number_stokes(); }
   int number_stream() const override { return rt_->number_stream(); }
-  blitz::Array<double, 1> stokes_single_wn
-  (double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const override;
-  ArrayAd<double, 1> stokes_and_jacobian_single_wn
-  (double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const override;
-  virtual boost::shared_ptr<RadiativeTransfer> rt() const {return rt_;}
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  blitz::Array<double, 1>
+  stokes_single_wn(double Wn, int Spec_index,
+                   const boost::shared_ptr<OpticalProperties>& Opt_prop =
+                       NULL) const override;
+  ArrayAd<double, 1> stokes_and_jacobian_single_wn(
+      double Wn, int Spec_index,
+      const boost::shared_ptr<OpticalProperties>& Opt_prop =
+          NULL) const override;
+  virtual boost::shared_ptr<RadiativeTransfer> rt() const { return rt_; }
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     res.push_back(rt_);
     return res;
   }
@@ -42,7 +46,7 @@ private:
   HresWrapper() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

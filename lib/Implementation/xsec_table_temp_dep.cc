@@ -5,56 +5,71 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-
 template<class Archive>
-void XSecTableTempDep::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
+void XSecTableTempDep::serialize(Archive& ar,
+                                 [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(XSecTableImpBase);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(XSecTableImpBase);
 }
 
 FP_IMPLEMENT(XSecTableTempDep);
 
-
-XSecTableTempDep::XSecTableTempDep(const ArrayWithUnit<double, 1>& Spectral_grid, const ArrayWithUnit<double, 2>& XSec_values, double Conversion_factor)
-: XSecTableImpBase(Spectral_grid, XSec_values, Conversion_factor)
+XSecTableTempDep::XSecTableTempDep(
+    const ArrayWithUnit<double, 1>& Spectral_grid,
+    const ArrayWithUnit<double, 2>& XSec_values, double Conversion_factor)
+  : XSecTableImpBase(Spectral_grid, XSec_values, Conversion_factor)
 {
 }
 
-ArrayAdWithUnit<double, 1> XSecTableTempDep::optical_depth_each_layer_unweighted(DoubleWithUnit spectral_point, ArrayAdWithUnit<double, 1> gas_density_levels, ArrayAdWithUnit<double, 1> temperature_levels) const
+ArrayAdWithUnit<double, 1>
+XSecTableTempDep::optical_depth_each_layer_unweighted(
+    DoubleWithUnit spectral_point,
+    ArrayAdWithUnit<double, 1> gas_density_levels,
+    ArrayAdWithUnit<double, 1> temperature_levels) const
 {
-    if (temperature_levels.units != units::K) {
-        Exception err;
-        err << "Expected temperature levels to be in units of K instead of: " << temperature_levels.units;
-        throw err;
-    }
-    
-    DoubleWithUnit xsec_value = cross_section_value(spectral_point);
-    ArrayWithUnit<double, 1> coeffs = cross_section_coefficients(spectral_point);
+  if(temperature_levels.units != units::K) {
+    Exception err;
+    err << "Expected temperature levels to be in units of K instead of: "
+        << temperature_levels.units;
+    throw err;
+  }
 
-    if (coeffs.rows() < 2) {
-        Exception err;
-        err << "Only " << coeffs.rows() << " cross section coefficients returned, need at least 2";
-        throw err;
-    } else if(coeffs.rows() > 2) {
-        Logger::warning() << "Temperature dependant cross section data only needs 2 coefficients, but data with " << coeffs.rows() << " passed.";
-    }
+  DoubleWithUnit xsec_value = cross_section_value(spectral_point);
+  ArrayWithUnit<double, 1> coeffs = cross_section_coefficients(spectral_point);
 
-    double c1 = coeffs.value(0);
-    double c2 = coeffs.value(1);
+  if(coeffs.rows() < 2) {
+    Exception err;
+    err << "Only " << coeffs.rows()
+        << " cross section coefficients returned, need at least 2";
+    throw err;
+  } else if(coeffs.rows() > 2) {
+    Logger::warning() << "Temperature dependant cross section data only needs "
+                         "2 coefficients, but data with "
+                      << coeffs.rows() << " passed.";
+  }
 
-    ArrayAd<double, 1> gas_od(gas_density_levels.rows() - 1, gas_density_levels.number_variable());
+  double c1 = coeffs.value(0);
+  double c2 = coeffs.value(1);
 
-    for (int lay_idx = 0; lay_idx < gas_od.rows(); lay_idx++) {
-        // Convert K to Celsius
-        AutoDerivative<double> temp1 = temperature_levels.value(lay_idx) - 273.15;
-        AutoDerivative<double> temp2 = temperature_levels.value(lay_idx+1) - 273.15;
+  ArrayAd<double, 1> gas_od(gas_density_levels.rows() - 1,
+                            gas_density_levels.number_variable());
 
-        AutoDerivative<double> xsec1 = xsec_value.value + temp1 * c1 + temp1*temp1 * c2;
-        AutoDerivative<double> xsec2 = xsec_value.value + temp2 * c1 + temp2*temp2 * c2;
+  for(int lay_idx = 0; lay_idx < gas_od.rows(); lay_idx++) {
+    // Convert K to Celsius
+    AutoDerivative<double> temp1 = temperature_levels.value(lay_idx) - 273.15;
+    AutoDerivative<double> temp2 =
+        temperature_levels.value(lay_idx + 1) - 273.15;
 
-        gas_od(lay_idx) = (gas_density_levels.value(lay_idx) * xsec1 + gas_density_levels.value(lay_idx+1) * xsec2) * 0.5;
-    }
+    AutoDerivative<double> xsec1 =
+        xsec_value.value + temp1 * c1 + temp1 * temp1 * c2;
+    AutoDerivative<double> xsec2 =
+        xsec_value.value + temp2 * c1 + temp2 * temp2 * c2;
 
-    return ArrayAdWithUnit<double, 1>(gas_od, gas_density_levels.units * xsec_value.units);
+    gas_od(lay_idx) = (gas_density_levels.value(lay_idx) * xsec1 +
+                       gas_density_levels.value(lay_idx + 1) * xsec2) *
+                      0.5;
+  }
+
+  return ArrayAdWithUnit<double, 1>(gas_od, gas_density_levels.units *
+                                                xsec_value.units);
 }
-

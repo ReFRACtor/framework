@@ -23,9 +23,12 @@ void round_trip(const SerializeInstance& E)
   } catch(const std::exception& ex) {
     BOOST_ERROR("Round trip of " << E.name << " threw: " << ex.what());
   }
-  BOOST_TEST_MESSAGE("round trip " << E.name << " "
-     << std::chrono::duration<double>(std::chrono::steady_clock::now()
-                                      - start).count() << " s");
+  BOOST_TEST_MESSAGE("round trip "
+                     << E.name << " "
+                     << std::chrono::duration<double>(
+                            std::chrono::steady_clock::now() - start)
+                            .count()
+                     << " s");
 }
 
 void print_names_class(const SerializeInstance& E)
@@ -37,8 +40,8 @@ void print_names_class(const SerializeInstance& E)
     BOOST_CHECK_MESSAGE(!s.empty(), "Empty print for " << E.name);
     // "*": a value type, whose print is the value (12.5 km)
     BOOST_CHECK_MESSAGE(nm == "*" || s.find(nm) != std::string::npos,
-                        "Print of " << E.name << " doesn't contain \""
-                        << nm << "\": " << s.substr(0, 200));
+                        "Print of " << E.name << " doesn't contain \"" << nm
+                                    << "\": " << s.substr(0, 200));
   } catch(const std::exception& ex) {
     BOOST_ERROR("Printing " << E.name << " threw: " << ex.what());
   }
@@ -81,42 +84,81 @@ BOOST_AUTO_TEST_CASE(table_sanity)
   for(const auto& e : serialize_instances())
     if(!e.round_trip_in.empty())
       BOOST_CHECK_MESSAGE(names.count(e.round_trip_in),
-                          e.name << " is round tripped in "
-                          << e.round_trip_in << ", which isn't an entry");
+                          e.name << " is round tripped in " << e.round_trip_in
+                                 << ", which isn't an entry");
 }
 
 // Origin: plan FT3(a)
-BOOST_AUTO_TEST_CASE(round_trip_support) { round_trip_area("support"); }
+BOOST_AUTO_TEST_CASE(round_trip_support)
+{
+  round_trip_area("support");
+}
 // Origin: plan FT3(a)
 BOOST_AUTO_TEST_CASE(round_trip_state_mapping)
-{ round_trip_area("state_mapping"); }
+{
+  round_trip_area("state_mapping");
+}
 // Origin: plan FT3(a)
-BOOST_AUTO_TEST_CASE(round_trip_fixture) { round_trip_area("fixture"); }
+BOOST_AUTO_TEST_CASE(round_trip_fixture)
+{
+  round_trip_area("fixture");
+}
 // Origin: plan FT3(a)
 BOOST_AUTO_TEST_CASE(round_trip_implementation)
-{ round_trip_area("implementation"); }
+{
+  round_trip_area("implementation");
+}
 // Origin: plan FT3(a)
-BOOST_AUTO_TEST_CASE(round_trip_solver) { round_trip_area("solver"); }
+BOOST_AUTO_TEST_CASE(round_trip_solver)
+{
+  round_trip_area("solver");
+}
 // Origin: plan FT3(a)
-BOOST_AUTO_TEST_CASE(round_trip_rt) { round_trip_area("rt"); }
+BOOST_AUTO_TEST_CASE(round_trip_rt)
+{
+  round_trip_area("rt");
+}
 
-BOOST_AUTO_TEST_CASE(round_trip_heritage) { round_trip_area("heritage"); }
+BOOST_AUTO_TEST_CASE(round_trip_heritage)
+{
+  round_trip_area("heritage");
+}
 
 // Origin: plan FT3(b)
-BOOST_AUTO_TEST_CASE(print_support) { print_area("support"); }
+BOOST_AUTO_TEST_CASE(print_support)
+{
+  print_area("support");
+}
 // Origin: plan FT3(b)
-BOOST_AUTO_TEST_CASE(print_state_mapping) { print_area("state_mapping"); }
+BOOST_AUTO_TEST_CASE(print_state_mapping)
+{
+  print_area("state_mapping");
+}
 // Origin: plan FT3(b)
-BOOST_AUTO_TEST_CASE(print_fixture) { print_area("fixture"); }
+BOOST_AUTO_TEST_CASE(print_fixture)
+{
+  print_area("fixture");
+}
 // Origin: plan FT3(b)
 BOOST_AUTO_TEST_CASE(print_implementation)
-{ print_area("implementation"); }
+{
+  print_area("implementation");
+}
 // Origin: plan FT3(b)
-BOOST_AUTO_TEST_CASE(print_solver) { print_area("solver"); }
+BOOST_AUTO_TEST_CASE(print_solver)
+{
+  print_area("solver");
+}
 // Origin: plan FT3(b)
-BOOST_AUTO_TEST_CASE(print_rt) { print_area("rt"); }
+BOOST_AUTO_TEST_CASE(print_rt)
+{
+  print_area("rt");
+}
 
-BOOST_AUTO_TEST_CASE(print_heritage) { print_area("heritage"); }
+BOOST_AUTO_TEST_CASE(print_heritage)
+{
+  print_area("heritage");
+}
 
 // Every class named in the serialized test data has a table entry, so
 // the table follows the fixtures when they gain a class. The names are
@@ -126,33 +168,33 @@ BOOST_AUTO_TEST_CASE(print_heritage) { print_area("heritage"); }
 BOOST_AUTO_TEST_CASE(fixture_classes_in_table)
 {
   const char* files[] = {
-    "configuration_fixture/lambertian_example_config.bin.gz",
-    "configuration_fixture/coxmunk_example_config.bin.gz",
-    "configuration_fixture/coxmunk_lambertian_example_config.bin.gz",
-    "configuration_fixture/brdf_veg_example_config.bin.gz",
-    "configuration_fixture/brdf_soil_example_config.bin.gz",
-    "configuration_fixture/fluorescence_example_config.bin.gz",
-    "configuration_fixture/two_broadener_example_config.bin.gz",
-    "configuration_fixture/rayleigh_only_example_config.bin.gz",
-    "uv_atmosphere/uv_atmosphere.bin.gz",
-    "forward_model/omi_underlying_forward_model.xml"};
+      "configuration_fixture/lambertian_example_config.bin.gz",
+      "configuration_fixture/coxmunk_example_config.bin.gz",
+      "configuration_fixture/coxmunk_lambertian_example_config.bin.gz",
+      "configuration_fixture/brdf_veg_example_config.bin.gz",
+      "configuration_fixture/brdf_soil_example_config.bin.gz",
+      "configuration_fixture/fluorescence_example_config.bin.gz",
+      "configuration_fixture/two_broadener_example_config.bin.gz",
+      "configuration_fixture/rayleigh_only_example_config.bin.gz",
+      "uv_atmosphere/uv_atmosphere.bin.gz",
+      "forward_model/omi_underlying_forward_model.xml"};
   std::set<std::string> names;
   for(const auto& e : serialize_instances())
     names.insert(e.name);
   // The caches are members of the class named, held by a pointer that
   // has no accessor; they are round tripped inside its archive.
   std::set<std::string> not_in_table = {
-    "AltitudeHydrostaticCache",   // AltitudeHydrostatic
-    "PressureImpBaseCache",       // PressureImpBase (PressureSigma)
-    "TemperatureImpBaseCache",    // TemperatureImpBase (TemperatureMet)
-    "AbsorberXSecCache",          // AbsorberXSec
-    "ChapmanBoaRTCache",          // ChapmanBoaRT
+      "AltitudeHydrostaticCache", // AltitudeHydrostatic
+      "PressureImpBaseCache",     // PressureImpBase (PressureSigma)
+      "TemperatureImpBaseCache",  // TemperatureImpBase (TemperatureMet)
+      "AbsorberXSecCache",        // AbsorberXSec
+      "ChapmanBoaRTCache",        // ChapmanBoaRT
   };
   for(auto f : files)
     for(const auto& n : archive_class_names(f))
       BOOST_CHECK_MESSAGE(names.count(n) || not_in_table.count(n),
                           "Class " << n << " of " << f
-                          << " has no serialize_instances entry");
+                                   << " has no serialize_instances entry");
 }
 
 // The classes whose name was found in the archives above, for the
@@ -170,10 +212,9 @@ BOOST_AUTO_TEST_CASE(classes_in_archives)
   for(const auto& e : serialize_instances())
     os2 << e.name << " ";
   BOOST_TEST_MESSAGE("Table entries (" << serialize_instances().size()
-                     << "): " << os2.str());
+                                       << "): " << os2.str());
   BOOST_CHECK(serialize_classes_seen().size() > 0);
 }
-
 
 //-----------------------------------------------------------------------
 // The entries that show a bug, each in a case that passes today and
@@ -228,9 +269,9 @@ BOOST_AUTO_TEST_CASE(round_trip_chapman_boa_rt)
 // Origin: plan FT3(b), F0 step 9 (print overrides) and bug 79
 BOOST_AUTO_TEST_CASE(print_spectrum_effect_overrides)
 {
-  for(auto n : {"InstrumentDoppler", "FluorescenceEffect",
-        "RamanSiorisEffect", "Cloud3dEffect", "SolarAbsorptionAndContinuum",
-        "SolarReferenceSpectrum"})
+  for(auto n : {"InstrumentDoppler", "FluorescenceEffect", "RamanSiorisEffect",
+                "Cloud3dEffect", "SolarAbsorptionAndContinuum",
+                "SolarReferenceSpectrum"})
     print_names_class(serialize_instance(n));
 }
 
@@ -250,9 +291,15 @@ BOOST_AUTO_TEST_SUITE_END()
 BOOST_FIXTURE_TEST_SUITE(serialize_all_rt_interface, GlobalFixture)
 
 // Origin: plan FT3(a)
-BOOST_AUTO_TEST_CASE(round_trip) { round_trip_area("rt_interface"); }
+BOOST_AUTO_TEST_CASE(round_trip)
+{
+  round_trip_area("rt_interface");
+}
 // Origin: plan FT3(b)
-BOOST_AUTO_TEST_CASE(print) { print_area("rt_interface"); }
+BOOST_AUTO_TEST_CASE(print)
+{
+  print_area("rt_interface");
+}
 
 // Origin: plan FT9 step 4g
 BOOST_AUTO_TEST_CASE(lookup_errors)
@@ -260,18 +307,21 @@ BOOST_AUTO_TEST_CASE(lookup_errors)
   const std::string f = "lambertian_example_config.bin.gz";
   CHECK_THROW_EXCEPTION_CONTAINS(serialize_instance("NoSuchClass"),
                                  "No serialize_instances entry NoSuchClass");
-  CHECK_THROW_EXCEPTION_CONTAINS(archive_class_names("no_such_dir/no_such_file.bin.gz"),
-                                 "Can't open ");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      archive_class_names("no_such_dir/no_such_file.bin.gz"), "Can't open ");
   // A fixture file that isn't there, and one object that isn't there
-  CHECK_THROW_EXCEPTION_CONTAINS(fixture_object<GenericObject>(f, "no_such_key"),
-                                 "Fixture " + f + " has no object no_such_key of the expected type");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      fixture_object<GenericObject>(f, "no_such_key"),
+      "Fixture " + f + " has no object no_such_key of the expected type");
   CHECK_THROW_EXCEPTION_CONTAINS(fixture_find<GenericObject>(f, "NoSuchClass"),
-                                 "Fixture " + f + " has no object of class NoSuchClass");
+                                 "Fixture " + f +
+                                     " has no object of class NoSuchClass");
   // The class is there but of another type
   CHECK_THROW_EXCEPTION_CONTAINS(fixture_find<Pressure>(f, "GroundLambertian"),
                                  "isn't of the expected type");
-  CHECK_THROW_EXCEPTION_CONTAINS(checked_cast<Pressure>(boost::shared_ptr<GenericObject>(), "Thing"),
-                                 "Thing is not of the expected type");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      checked_cast<Pressure>(boost::shared_ptr<GenericObject>(), "Thing"),
+      "Thing is not of the expected type");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

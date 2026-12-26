@@ -16,15 +16,16 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor for a derived class that has no MaxAPosteriori.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Constructor for a derived class that has no MaxAPosteriori.
+    //-----------------------------------------------------------------------
 
-ErrorAnalysis::ErrorAnalysis(const boost::shared_ptr<RtAtmosphere>& Atm,
-                             const boost::shared_ptr<ForwardModel>& Fm,
-                             const boost::shared_ptr<Observation>& inst_meas)
-    : fm(Fm), atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)),
-      meas(inst_meas)
+    ErrorAnalysis::ErrorAnalysis(
+        const boost::shared_ptr<RtAtmosphere>& Atm,
+        const boost::shared_ptr<ForwardModel>& Fm,
+        const boost::shared_ptr<Observation>& inst_meas)
+  : fm(Fm),
+atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)), meas(inst_meas)
 {
 }
 
@@ -35,13 +36,13 @@ ErrorAnalysis::ErrorAnalysis(const boost::shared_ptr<RtAtmosphere>& Atm,
 /// Lua (which has much more limited knowledge of the class structure).
 //-----------------------------------------------------------------------
 
-ErrorAnalysis::ErrorAnalysis(const boost::shared_ptr<MaxAPosteriori>& Max_a_posteriori,
-                             const boost::shared_ptr<RtAtmosphere>& Atm,
-                             const boost::shared_ptr<ForwardModel>& Fm,
-                             const boost::shared_ptr<Observation>& inst_meas)
-    : fm(Fm), max_a_posteriori(Max_a_posteriori),
-      atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)),
-      meas(inst_meas)
+ErrorAnalysis::ErrorAnalysis(
+    const boost::shared_ptr<MaxAPosteriori>& Max_a_posteriori,
+    const boost::shared_ptr<RtAtmosphere>& Atm,
+    const boost::shared_ptr<ForwardModel>& Fm,
+    const boost::shared_ptr<Observation>& inst_meas)
+  : fm(Fm), max_a_posteriori(Max_a_posteriori),
+    atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)), meas(inst_meas)
 {
 }
 
@@ -51,7 +52,7 @@ ErrorAnalysis::ErrorAnalysis(const boost::shared_ptr<MaxAPosteriori>& Max_a_post
 
 int ErrorAnalysis::num_channels() const
 {
-    return fm->num_channels();
+  return fm->num_channels();
 }
 
 //-----------------------------------------------------------------------
@@ -60,7 +61,7 @@ int ErrorAnalysis::num_channels() const
 
 blitz::Array<double, 1> ErrorAnalysis::residual() const
 {
-    return max_a_posteriori->model_measure_diff();
+  return max_a_posteriori->model_measure_diff();
 }
 
 //-----------------------------------------------------------------------
@@ -69,12 +70,12 @@ blitz::Array<double, 1> ErrorAnalysis::residual() const
 
 blitz::Array<double, 1> ErrorAnalysis::modeled_radiance() const
 {
-    if(residual().rows() == 0) {
-        return blitz::Array<double, 1>(0);
-    }
+  if(residual().rows() == 0) {
+    return blitz::Array<double, 1>(0);
+  }
 
-    return blitz::Array<double, 1>
-           (residual() + meas->radiance_all().spectral_range().data());
+  return blitz::Array<double, 1>(residual() +
+                                 meas->radiance_all().spectral_range().data());
 }
 
 //-----------------------------------------------------------------------
@@ -86,19 +87,19 @@ blitz::Array<double, 1> ErrorAnalysis::modeled_radiance() const
 
 double ErrorAnalysis::signal_level(int band) const
 {
-    FeDisableException disable_fp;
-    const int nrad = 10;
-    SpectralRange rad(meas->radiance(band).spectral_range());
+  FeDisableException disable_fp;
+  const int nrad = 10;
+  SpectralRange rad(meas->radiance(band).spectral_range());
 
-    if(rad.data().rows() == 0) {
-        return 0;
-    }
+  if(rad.data().rows() == 0) {
+    return 0;
+  }
 
-    Array<double, 1> r(rad.data().copy());
-    std::sort(r.data(), r.data() + r.rows()); // Min to max value
-    r.reverseSelf(firstDim);       // Now max to min value
-    Range r2(0, std::min(nrad - 1, r.rows() - 1));
-    return sum(r(r2) / r2.length());
+  Array<double, 1> r(rad.data().copy());
+  std::sort(r.data(), r.data() + r.rows()); // Min to max value
+  r.reverseSelf(firstDim);                  // Now max to min value
+  Range r2(0, std::min(nrad - 1, r.rows() - 1));
+  return sum(r(r2) / r2.length());
 }
 
 //-----------------------------------------------------------------------
@@ -108,17 +109,17 @@ double ErrorAnalysis::signal_level(int band) const
 /// @cond
 class DataRow {
 public:
-    DataRow(int R, double V) : row(R), value(V) {}
-    int row;
-    double value;
+  DataRow(int R, double V) : row(R), value(V) {}
+  int row;
+  double value;
 };
 
 class DataRowCompare {
 public:
-    bool operator()(const DataRow& D1, const DataRow& D2) const
-    {
-        return D1.value > D2.value;
-    }
+  bool operator()(const DataRow& D1, const DataRow& D2) const
+  {
+    return D1.value > D2.value;
+  }
 };
 
 /// @endcond
@@ -132,29 +133,29 @@ public:
 
 double ErrorAnalysis::noise_level(int band) const
 {
-    FeDisableException disable_fp;
-    const int nrad = 10;
-    SpectralRange rad(meas->radiance(band).spectral_range());
+  FeDisableException disable_fp;
+  const int nrad = 10;
+  SpectralRange rad(meas->radiance(band).spectral_range());
 
-    if(rad.data().rows() < nrad || rad.uncertainty().rows() < nrad) {
-        return 0;
-    }
+  if(rad.data().rows() < nrad || rad.uncertainty().rows() < nrad) {
+    return 0;
+  }
 
-    std::vector<DataRow> dr;
-    dr.reserve(static_cast<std::size_t>(rad.data().rows()));
+  std::vector<DataRow> dr;
+  dr.reserve(static_cast<std::size_t>(rad.data().rows()));
 
-    for(int i = 0; i < rad.data().rows(); ++i) {
-        dr.push_back(DataRow(i, rad.data()(i)));
-    }
+  for(int i = 0; i < rad.data().rows(); ++i) {
+    dr.push_back(DataRow(i, rad.data()(i)));
+  }
 
-    std::sort(dr.begin(), dr.end(), DataRowCompare()); // Max to min value
-    double sum_noise = 0;
+  std::sort(dr.begin(), dr.end(), DataRowCompare()); // Max to min value
+  double sum_noise = 0;
 
-    for(int i = 0; i < nrad; ++i) {
-        sum_noise += rad.uncertainty()(dr[static_cast<std::size_t>(i)].row);
-    }
+  for(int i = 0; i < nrad; ++i) {
+    sum_noise += rad.uncertainty()(dr[static_cast<std::size_t>(i)].row);
+  }
 
-    return sum_noise / nrad;
+  return sum_noise / nrad;
 }
 
 //-----------------------------------------------------------------------
@@ -163,7 +164,7 @@ double ErrorAnalysis::noise_level(int band) const
 
 blitz::Array<double, 2> ErrorAnalysis::aposteriori_covariance() const
 {
-    return max_a_posteriori->a_posteriori_covariance();
+  return max_a_posteriori->a_posteriori_covariance();
 }
 
 //-----------------------------------------------------------------------
@@ -172,7 +173,7 @@ blitz::Array<double, 2> ErrorAnalysis::aposteriori_covariance() const
 
 blitz::Array<double, 2> ErrorAnalysis::apriori_covariance() const
 {
-    return max_a_posteriori->a_priori_cov();
+  return max_a_posteriori->a_priori_cov();
 }
 
 //-----------------------------------------------------------------------
@@ -181,9 +182,8 @@ blitz::Array<double, 2> ErrorAnalysis::apriori_covariance() const
 
 blitz::Array<double, 2> ErrorAnalysis::averaging_kernel() const
 {
-    return max_a_posteriori->averaging_kernel();
+  return max_a_posteriori->averaging_kernel();
 }
-
 
 //-----------------------------------------------------------------------
 /// Return the sum of the squares of the residual for the given band.
@@ -191,20 +191,20 @@ blitz::Array<double, 2> ErrorAnalysis::averaging_kernel() const
 
 double ErrorAnalysis::residual_sum_sq(int Band) const
 {
-    FeDisableException disable_fp;
-    boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
+  FeDisableException disable_fp;
+  boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
 
-    if(!pr) {
-        return 0;
-    }
+  if(!pr) {
+    return 0;
+  }
 
-    blitz::Array<double, 1> res(residual());
+  blitz::Array<double, 1> res(residual());
 
-    if(res.rows() == 0) {
-        return 0;
-    }
+  if(res.rows() == 0) {
+    return 0;
+  }
 
-    return sum(res(*pr) * res(*pr));
+  return sum(res(*pr) * res(*pr));
 }
 
 //-----------------------------------------------------------------------
@@ -213,14 +213,14 @@ double ErrorAnalysis::residual_sum_sq(int Band) const
 
 double ErrorAnalysis::residual_mean_sq(int Band) const
 {
-    FeDisableException disable_fp;
-    boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
+  FeDisableException disable_fp;
+  boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
 
-    if(!pr) {
-        return 0;
-    }
+  if(!pr) {
+    return 0;
+  }
 
-    return sqrt(residual_sum_sq(Band) / pr->length());
+  return sqrt(residual_sum_sq(Band) / pr->length());
 }
 
 //-----------------------------------------------------------------------
@@ -229,20 +229,21 @@ double ErrorAnalysis::residual_mean_sq(int Band) const
 
 double ErrorAnalysis::reduced_chisq(int Band) const
 {
-    FeDisableException disable_fp;
-    boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
+  FeDisableException disable_fp;
+  boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
 
-    if(!pr) {
-        return 0;
-    }
+  if(!pr) {
+    return 0;
+  }
 
-    blitz::Array<double, 1> res(max_a_posteriori->uncert_weighted_model_measure_diff());
+  blitz::Array<double, 1> res(
+      max_a_posteriori->uncert_weighted_model_measure_diff());
 
-    if(!res.rows()) {
-        return 0;
-    }
+  if(!res.rows()) {
+    return 0;
+  }
 
-    return sum(res(*pr) * res(*pr)) / pr->length();
+  return sum(res(*pr) * res(*pr)) / pr->length();
 }
 
 //-----------------------------------------------------------------------
@@ -251,31 +252,32 @@ double ErrorAnalysis::reduced_chisq(int Band) const
 
 double ErrorAnalysis::relative_residual_mean_sq(int Band) const
 {
-    FeDisableException disable_fp;
-    boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
+  FeDisableException disable_fp;
+  boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
 
-    if(!pr) {
-        return 0;
-    }
+  if(!pr) {
+    return 0;
+  }
 
-    double result = residual_mean_sq(Band);
-    return result ? (result / signal_level(Band)) : 0;
+  double result = residual_mean_sq(Band);
+  return result ? (result / signal_level(Band)) : 0;
 }
 
 //-----------------------------------------------------------------------
 /// return chisq_measure_norm for the given data.
 //-----------------------------------------------------------------------
 
-double ErrorAnalysis::chisq_measure_norm(const blitz::Array<double, 1>& Residual,
-                                         const blitz::Array<double, 1>& Residual_cov_diag) const
+double ErrorAnalysis::chisq_measure_norm(
+    const blitz::Array<double, 1>& Residual,
+    const blitz::Array<double, 1>& Residual_cov_diag) const
 {
-    FeDisableException disable_fp;
+  FeDisableException disable_fp;
 
-    if (residual().rows() == 0) {
-        return 0;
-    }
+  if(residual().rows() == 0) {
+    return 0;
+  }
 
-    return sum(Residual * Residual / Residual_cov_diag) / Residual.rows();
+  return sum(Residual * Residual / Residual_cov_diag) / Residual.rows();
 }
 
 //-----------------------------------------------------------------------
@@ -287,6 +289,6 @@ double ErrorAnalysis::chisq_measure_norm(const blitz::Array<double, 1>& Residual
 
 double ErrorAnalysis::degrees_of_freedom() const
 {
-    FeDisableException disable_fp;
-    return sum(averaging_kernel()(i1, i1));
+  FeDisableException disable_fp;
+  return sum(averaging_kernel()(i1, i1));
 }

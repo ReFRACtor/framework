@@ -8,8 +8,9 @@ namespace {
 // Removes each line's text from the first Comment_start to its end.
 class CommentFilter : public boost::iostreams::line_filter {
 public:
-  CommentFilter(const std::string& Comment_start)
-    : comment_start(Comment_start) {}
+  CommentFilter(const std::string& Comment_start) : comment_start(Comment_start)
+  {
+  }
 private:
   std::string do_filter(const std::string& Line) override
   {
@@ -26,9 +27,9 @@ private:
 /// skipped.
 //-----------------------------------------------------------------------
 
-IfstreamCs::IfstreamCs(const std::string& Fname, const std::string& 
-		       Comment_start)
-: FilteringIstream(Fname)
+IfstreamCs::IfstreamCs(const std::string& Fname,
+                       const std::string& Comment_start)
+  : FilteringIstream(Fname)
 {
   sb.push(CommentFilter(Comment_start));
   if(Fname.ends_with(".gz"))

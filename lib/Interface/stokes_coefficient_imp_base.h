@@ -4,7 +4,7 @@
 #include "sub_state_vector_array.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   As a design principle, we have each base class with the absolutely
   minimum interface needed for use from the rest of the system. This
   allows us to support any future code that supports this minimum 
@@ -23,49 +23,55 @@ namespace FullPhysics {
   PressureImpBase sets things up. But most of the time, you'll want
   to derive from this class.
 *******************************************************************/
-class StokesCoefficientImpBase:
-    virtual public SubStateVectorArray<StokesCoefficient> {
+class StokesCoefficientImpBase
+  : virtual public SubStateVectorArray<StokesCoefficient> {
 public:
   virtual ~StokesCoefficientImpBase() {}
   ArrayAd<double, 2> stokes_coefficient() const override
-  { fill_cache(); return stokes_coeff; }
-  void update_sub_state_hook() override 
-  { cache_stale = true; }
+  {
+    fill_cache();
+    return stokes_coeff;
+  }
+  void update_sub_state_hook() override { cache_stale = true; }
 
   void print(std::ostream& Os) const override
-  { Os << "StokesCoefficientImpBase"; }
+  {
+    Os << "StokesCoefficientImpBase";
+  }
 protected:
-//-----------------------------------------------------------------------
-/// If this is true, the recalculate the stokes_coeff the next time we
-/// need it.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// If this is true, the recalculate the stokes_coeff the next time we
+  /// need it.
+  //-----------------------------------------------------------------------
   mutable bool cache_stale;
 
-//-----------------------------------------------------------------------
-/// The cached stokes coefficient. This should be filled in by derived
-/// classes when calc_stokes_coeff() is called.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// The cached stokes coefficient. This should be filled in by derived
+  /// classes when calc_stokes_coeff() is called.
+  //-----------------------------------------------------------------------
   mutable ArrayAd<double, 2> stokes_coeff;
 
-//-----------------------------------------------------------------------
-/// Derived classes should provide a function to fill in pgrid when this is 
-/// called.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Derived classes should provide a function to fill in pgrid when this is
+  /// called.
+  //-----------------------------------------------------------------------
   virtual void calc_stokes_coeff() const = 0;
 
-//-----------------------------------------------------------------------
-/// Default constructor, derived class should call init if they use this
-/// constructor.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Default constructor, derived class should call init if they use this
+  /// constructor.
+  //-----------------------------------------------------------------------
 
-  StokesCoefficientImpBase() : cache_stale(true) { }
+  StokesCoefficientImpBase() : cache_stale(true) {}
 
-//-----------------------------------------------------------------------
-/// Constructor that sets the coefficient() values.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Constructor that sets the coefficient() values.
+  //-----------------------------------------------------------------------
   StokesCoefficientImpBase(const blitz::Array<double, 1>& Coeff)
     : cache_stale(true)
-  { init(Coeff); }
+  {
+    init(Coeff);
+  }
 private:
   void fill_cache() const
   {
@@ -78,9 +84,10 @@ private:
   }
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
-typedef SubStateVectorArray<StokesCoefficient> SubStateVectorArrayStokesCoefficient;
+typedef SubStateVectorArray<StokesCoefficient>
+    SubStateVectorArrayStokesCoefficient;
 }
 
 FP_EXPORT_KEY(StokesCoefficientImpBase);

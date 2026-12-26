@@ -14,22 +14,24 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This is the forward model used form GOSAT/OCO. This is fairly
   general, we may want to rename this at some point if we use it for
   other instruments.
 *******************************************************************/
 
-class StandardForwardModel : public ForwardModel,
-			     public Observable<boost::shared_ptr<NamedSpectrum> > {
+class StandardForwardModel
+  : public ForwardModel,
+    public Observable<boost::shared_ptr<NamedSpectrum>> {
 public:
   StandardForwardModel(
-		       const boost::shared_ptr<Instrument>& Inst,
-		       const boost::shared_ptr<SpectralWindow>& Spectral_window,
-		       const boost::shared_ptr<RadiativeTransfer>& Rt,
-		       const boost::shared_ptr<SpectrumSampling>& Spectrum_sampling,
-		       const std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >& Spectrum_effect =
-		       std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >());
+      const boost::shared_ptr<Instrument>& Inst,
+      const boost::shared_ptr<SpectralWindow>& Spectral_window,
+      const boost::shared_ptr<RadiativeTransfer>& Rt,
+      const boost::shared_ptr<SpectrumSampling>& Spectrum_sampling,
+      const std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>>&
+          Spectrum_effect =
+              std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>>());
 
   virtual ~StandardForwardModel() {}
 
@@ -38,49 +40,40 @@ public:
     g.reset(new ForwardModelSpectralGrid(inst, swin, spectrum_sampling_));
   }
 
-  int num_channels() const override
-  {
-    return swin->number_spectrometer();
-  }
+  int num_channels() const override { return swin->number_spectrometer(); }
 
   SpectralDomain spectral_domain(int sensor_index) const override
   {
     if(!g) {
-      throw Exception ("setup_grid needs to be called before calling spectral_domain");
+      throw Exception(
+          "setup_grid needs to be called before calling spectral_domain");
     }
 
     return g->low_resolution_grid(sensor_index);
   }
 
-  Spectrum radiance(int sensor_index, bool Skip_jacobian = false) const override;
+  Spectrum radiance(int sensor_index,
+                    bool Skip_jacobian = false) const override;
 
   void print(std::ostream& Os) const override;
 
   // These are useful for python, so make available here.
-  const std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > >& spectrum_effect() const
+  const std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>>&
+  spectrum_effect() const
   {
     return spec_effect;
   }
 
-  const boost::shared_ptr<Instrument>& instrument() const
-  {
-    return inst;
-  }
+  const boost::shared_ptr<Instrument>& instrument() const { return inst; }
 
-  void instrument(const boost::shared_ptr<Instrument>& V)
-  {
-    inst = V;
-  }
+  void instrument(const boost::shared_ptr<Instrument>& V) { inst = V; }
 
   const boost::shared_ptr<SpectralWindow>& spectral_window() const
   {
     return swin;
   }
 
-  void spectral_window(const boost::shared_ptr<SpectralWindow>& V)
-  {
-    swin = V;
-  }
+  void spectral_window(const boost::shared_ptr<SpectralWindow>& V) { swin = V; }
 
   const boost::shared_ptr<RadiativeTransfer>& radiative_transfer() const
   {
@@ -101,7 +94,8 @@ public:
     spectrum_sampling_ = V;
   }
 
-virtual Spectrum apply_spectrum_corrections(const Spectrum& highres_spec, int sensor_index) const;
+  virtual Spectrum apply_spectrum_corrections(const Spectrum& highres_spec,
+                                              int sensor_index) const;
 
   const boost::shared_ptr<ForwardModelSpectralGrid>& spectral_grid() const
   {
@@ -114,24 +108,25 @@ virtual Spectrum apply_spectrum_corrections(const Spectrum& highres_spec, int se
   }
 
   /// Required observable functions
-  void add_observer(Observer<boost::shared_ptr<NamedSpectrum> > & Obs) override
+  void add_observer(Observer<boost::shared_ptr<NamedSpectrum>>& Obs) override
   {
     add_observer_do(Obs);
   }
 
-  void remove_observer(Observer<boost::shared_ptr<NamedSpectrum> >& Obs) override
+  void remove_observer(Observer<boost::shared_ptr<NamedSpectrum>>& Obs) override
   {
     remove_observer_do(Obs);
   }
 
-  void notify_spectrum_update(const Spectrum& updated_spec, const std::string& spec_name, int sensor_index) const;
+  void notify_spectrum_update(const Spectrum& updated_spec,
+                              const std::string& spec_name,
+                              int sensor_index) const;
 
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override;
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override;
 protected:
   StandardForwardModel() {}
 private:
-  std::vector<std::vector<boost::shared_ptr<SpectrumEffect> > > spec_effect;
+  std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>> spec_effect;
   boost::shared_ptr<Instrument> inst;
   boost::shared_ptr<SpectralWindow> swin;
   boost::shared_ptr<RadiativeTransfer> rt;
@@ -139,7 +134,7 @@ private:
   boost::shared_ptr<ForwardModelSpectralGrid> g;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

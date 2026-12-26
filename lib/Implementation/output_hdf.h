@@ -4,7 +4,7 @@
 #include "hdf_file_generating.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This write the output of the Level 2 Full physics. This particular
   implementation writes out a HDF5 file.
 
@@ -45,24 +45,26 @@ namespace FullPhysics {
 
 class OutputHdf : public OutputTemplate<OutputHdf> {
 public:
-  OutputHdf(const std::string& Fname, int Num_level, int Statevector_size, 
-	    int Num_aerosol, int Number_band);
-  OutputHdf(const boost::shared_ptr<HdfFileGenerating>& H, int Num_level, 
-	    int Statevector_size, int Num_aerosol, int Number_band);
+  OutputHdf(const std::string& Fname, int Num_level, int Statevector_size,
+            int Num_aerosol, int Number_band);
+  OutputHdf(const boost::shared_ptr<HdfFileGenerating>& H, int Num_level,
+            int Statevector_size, int Num_aerosol, int Number_band);
   virtual ~OutputHdf() {}
-  void print(std::ostream& Os) const override {Os << "OutputHdf";}
+  void print(std::ostream& Os) const override { Os << "OutputHdf"; }
 protected:
   void start_write() override;
   void end_because_of_error() override;
-  template<class T> void write_data_t(const std::string& Dataset_name,
-				      T Val);
-  template<class T> void write_data_t(const std::string& Dataset_name,
-				      const blitz::Array<T, 1>& Val);
-  template<class T> void write_data_t(const std::string& Dataset_name,
-				      const blitz::Array<T, 2>& Val);
-  template<class T> void write_data_t(const std::string& Dataset_name,
-				      const blitz::Array<T, 3>& Val);
-  friend class OutputTemplate<OutputHdf>; 
+  template<class T> void write_data_t(const std::string& Dataset_name, T Val);
+  template<class T>
+  void write_data_t(const std::string& Dataset_name,
+                    const blitz::Array<T, 1>& Val);
+  template<class T>
+  void write_data_t(const std::string& Dataset_name,
+                    const blitz::Array<T, 2>& Val);
+  template<class T>
+  void write_data_t(const std::string& Dataset_name,
+                    const blitz::Array<T, 3>& Val);
+  friend class OutputTemplate<OutputHdf>;
 private:
   int num_level, statevector_size, num_aerosol, num_band;
   boost::shared_ptr<HdfFileGenerating> h;

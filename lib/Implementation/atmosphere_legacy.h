@@ -17,7 +17,7 @@
 #include "altitude.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maintains the atmosphere portion of the state, and uses
   this to set up the atmosphere and ground information needed to run
   the Radiative transfer code.
@@ -38,8 +38,8 @@ namespace FullPhysics {
   doc/LIDORT_Jacobian.pdf
 *******************************************************************/
 class AtmosphereLegacy : public RtAtmosphere,
-                      public Observer<Aerosol>, 
-                      public Observer<Pressure> {
+                         public Observer<Aerosol>,
+                         public Observer<Pressure> {
 public:
   // Supply all atmospheric consituent classes
   AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
@@ -50,9 +50,9 @@ public:
                    const boost::shared_ptr<RelativeHumidity>& rhv,
                    const boost::shared_ptr<Ground>& groundv,
                    const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
-                   const std::vector<boost::shared_ptr<Altitude> >& altv,
+                   const std::vector<boost::shared_ptr<Altitude>>& altv,
                    const boost::shared_ptr<Constant>& C);
- 
+
   // No surface temperature
   AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
                    const boost::shared_ptr<Pressure>& pressurev,
@@ -61,7 +61,7 @@ public:
                    const boost::shared_ptr<Aerosol>& aerosolv,
                    const boost::shared_ptr<RelativeHumidity>& rhv,
                    const boost::shared_ptr<Ground>& groundv,
-                   const std::vector<boost::shared_ptr<Altitude> >& altv,
+                   const std::vector<boost::shared_ptr<Altitude>>& altv,
                    const boost::shared_ptr<Constant>& C);
 
   // No ground, no surface temperature
@@ -71,7 +71,7 @@ public:
                    const boost::shared_ptr<Rayleigh>& rayleighv,
                    const boost::shared_ptr<Aerosol>& aerosolv,
                    const boost::shared_ptr<RelativeHumidity>& rhv,
-                   const std::vector<boost::shared_ptr<Altitude> >& altv,
+                   const std::vector<boost::shared_ptr<Altitude>>& altv,
                    const boost::shared_ptr<Constant>& C);
 
   // No aerosol
@@ -82,7 +82,7 @@ public:
                    const boost::shared_ptr<RelativeHumidity>& rhv,
                    const boost::shared_ptr<Ground>& groundv,
                    const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
-                   const std::vector<boost::shared_ptr<Altitude> >& altv,
+                   const std::vector<boost::shared_ptr<Altitude>>& altv,
                    const boost::shared_ptr<Constant>& C);
 
   // No aerosol, no surface temperature
@@ -92,7 +92,7 @@ public:
                    const boost::shared_ptr<Rayleigh>& rayleighv,
                    const boost::shared_ptr<RelativeHumidity>& rhv,
                    const boost::shared_ptr<Ground>& groundv,
-                   const std::vector<boost::shared_ptr<Altitude> >& altv,
+                   const std::vector<boost::shared_ptr<Altitude>>& altv,
                    const boost::shared_ptr<Constant>& C);
 
   // No ground, aerosol or surface temperature
@@ -101,20 +101,24 @@ public:
                    const boost::shared_ptr<Temperature>& temperaturev,
                    const boost::shared_ptr<Rayleigh>& rayleighv,
                    const boost::shared_ptr<RelativeHumidity>& Rh,
-                   const std::vector<boost::shared_ptr<Altitude> >& altv,
+                   const std::vector<boost::shared_ptr<Altitude>>& altv,
                    const boost::shared_ptr<Constant>& C);
 
   virtual ~AtmosphereLegacy() {}
   ArrayAdWithUnit<double, 1> altitude(int spec_index) const override;
-  int number_spectrometer() const override {return static_cast<int>(alt.size());}
-  int number_layer() const override 
+  int number_spectrometer() const override
+  {
+    return static_cast<int>(alt.size());
+  }
+  int number_layer() const override
   {
     if(nlay < 0)
       nlay = pressure->number_layer();
     return nlay;
   }
-  AutoDerivative<double> 
-  column_optical_depth(double wn, int spec_index, const std::string& Gas_name) const override
+  AutoDerivative<double>
+  column_optical_depth(double wn, int spec_index,
+                       const std::string& Gas_name) const override
   {
     int gas_index = absorber->gas_index(Gas_name);
     if(gas_index < 0) {
@@ -122,11 +126,11 @@ public:
       e << "Gas named " << Gas_name << " is not in the absorber";
       throw e;
     }
-    if (totaltaug_cache) {
+    if(totaltaug_cache) {
       // The cache holds one sensor's values: fill_cache empties it for
       // another sensor.
-      if (spec_index != spec_index_tau_cache ||
-          not totaltaug_cache->is_valid(wn))
+      if(spec_index != spec_index_tau_cache ||
+         not totaltaug_cache->is_valid(wn))
         fill_cache(wn, spec_index);
 
       return (*totaltaug_cache)[wn](gas_index);
@@ -135,29 +139,31 @@ public:
       return totaltaug(gas_index);
     }
   }
-  virtual boost::shared_ptr<ArrayAdCache<double, double, 1> >& column_optical_depth_cache()
+  virtual boost::shared_ptr<ArrayAdCache<double, double, 1>>&
+  column_optical_depth_cache()
   {
     return totaltaug_cache;
   };
-  ArrayAd<double, 1> 
-    optical_depth_wrt_rt(double wn, int spec_index) const override
+  ArrayAd<double, 1> optical_depth_wrt_rt(double wn,
+                                          int spec_index) const override
   {
     fill_cache(wn, spec_index);
     return tau;
   }
-  ArrayAd<double, 1> 
-    single_scattering_albedo_wrt_rt(double wn, int spec_index) const override
+  ArrayAd<double, 1>
+  single_scattering_albedo_wrt_rt(double wn, int spec_index) const override
   {
     fill_cache(wn, spec_index);
     return omega;
   }
   ArrayAd<double, 3>
-  phase_function_moments_wrt_rt(double wn, int spec_index, int nummom = -1, int numscat = -1) const override
+  phase_function_moments_wrt_rt(double wn, int spec_index, int nummom = -1,
+                                int numscat = -1) const override
   {
     fill_cache(wn, spec_index);
     return scattering_moment_common(wn, nummom, numscat);
   }
-  virtual ArrayAd<double, 1> 
+  virtual ArrayAd<double, 1>
   optical_depth_wrt_rt(double wn, [[maybe_unused]] int spec_index,
                        const ArrayAd<double, 2>& iv) const
   {
@@ -165,7 +171,7 @@ public:
     calc_rt_parameters(wn, iv);
     return tau;
   }
-  virtual ArrayAd<double, 1> 
+  virtual ArrayAd<double, 1>
   single_scattering_albedo_wrt_rt(double wn, [[maybe_unused]] int spec_index,
                                   const ArrayAd<double, 2>& iv) const
   {
@@ -174,9 +180,8 @@ public:
     return omega;
   }
   virtual ArrayAd<double, 3>
-  phase_function_moments_wrt_rt(double wn, [[maybe_unused]] int spec_index, 
-                                const ArrayAd<double, 2>& iv,
-                                int nummom = -1, 
+  phase_function_moments_wrt_rt(double wn, [[maybe_unused]] int spec_index,
+                                const ArrayAd<double, 2>& iv, int nummom = -1,
                                 int numscat = -1) const
   {
     FunctionTimer ft(timer.function_timer());
@@ -184,15 +189,14 @@ public:
     return scattering_moment_common(wn, nummom, numscat);
   }
 
+  ArrayAd<double, 1> atmosphere_blackbody(double wn,
+                                          int spec_index) const override;
 
-  ArrayAd<double, 1>
-    atmosphere_blackbody(double wn, int spec_index) const override;
+  AutoDerivative<double> surface_blackbody(double wn,
+                                           int spec_index) const override;
 
-  AutoDerivative<double>
-    surface_blackbody(double wn, int spec_index) const override;
-
-  virtual ArrayAd<double, 2>
-    intermediate_variable(double wn, int spec_index) const
+  virtual ArrayAd<double, 2> intermediate_variable(double wn,
+                                                   int spec_index) const
   {
     fill_cache(wn, spec_index);
     return intermediate_v;
@@ -202,54 +206,74 @@ public:
   /// in computing optical properties on every call, this function is not optimized since
   /// it is not intended of use, use AtmosphereStandard instead if you need access
   /// to OpticalProperties
-  boost::shared_ptr<OpticalProperties> optical_properties(double wn, int spec_index) const override;
+  boost::shared_ptr<OpticalProperties>
+  optical_properties(double wn, int spec_index) const override;
 
-  const boost::shared_ptr<Ground> ground() const override {return ground_ptr;}
+  const boost::shared_ptr<Ground> ground() const override { return ground_ptr; }
 
   // Use the state vector observer routines to update the length of the
   // state vector size used internally to allocated intermediate variables
   void notify_add(StateVector& Sv) override
-  { sv_jac_size = static_cast<int>(Sv.state_with_derivative().number_variable()); }
-  void notify_remove(StateVector& Sv) override 
-  { sv_jac_size = static_cast<int>(Sv.state_with_derivative().number_variable()); }
+  {
+    sv_jac_size =
+        static_cast<int>(Sv.state_with_derivative().number_variable());
+  }
+  void notify_remove(StateVector& Sv) override
+  {
+    sv_jac_size =
+        static_cast<int>(Sv.state_with_derivative().number_variable());
+  }
   void notify_update(const StateVector& Sv) override
-  { notify_update_do(*this); sv_jac_size = static_cast<int>(Sv.state_with_derivative().number_variable()); }
+  {
+    notify_update_do(*this);
+    sv_jac_size =
+        static_cast<int>(Sv.state_with_derivative().number_variable());
+  }
 
   void print(std::ostream& Os) const override;
   void notify_update(const Aerosol& A) override;
-  void notify_update([[maybe_unused]] const Pressure& P) override
-  { nlay = -1; }
+  void notify_update([[maybe_unused]] const Pressure& P) override { nlay = -1; }
 
   std::string timer_info() const override;
 
-  const boost::shared_ptr<Pressure>& pressure_ptr() const {return pressure;}
-  const boost::shared_ptr<Absorber>& absorber_ptr() const {return absorber;}
-  const boost::shared_ptr<Temperature>& temperature_ptr() const 
-  {return temperature;}
-  const boost::shared_ptr<Aerosol>& aerosol_ptr() const {return aerosol;}
+  const boost::shared_ptr<Pressure>& pressure_ptr() const { return pressure; }
+  const boost::shared_ptr<Absorber>& absorber_ptr() const { return absorber; }
+  const boost::shared_ptr<Temperature>& temperature_ptr() const
+  {
+    return temperature;
+  }
+  const boost::shared_ptr<Aerosol>& aerosol_ptr() const { return aerosol; }
   void set_aerosol(boost::shared_ptr<Aerosol>& new_aerosol, StateVector& Sv);
   const boost::shared_ptr<RelativeHumidity>& relative_humidity_ptr() const
-  { return rh; }
-  const boost::shared_ptr<Constant>& constant_ptr() const {return constant;}
-  const boost::shared_ptr<Rayleigh>& rayleigh_ptr() const {return rayleigh;}
-  const std::vector<boost::shared_ptr<Altitude> >& altitude_ptr() const
-  { return alt;}
+  {
+    return rh;
+  }
+  const boost::shared_ptr<Constant>& constant_ptr() const { return constant; }
+  const boost::shared_ptr<Rayleigh>& rayleigh_ptr() const { return rayleigh; }
+  const std::vector<boost::shared_ptr<Altitude>>& altitude_ptr() const
+  {
+    return alt;
+  }
   const boost::shared_ptr<Altitude>& altitude_ptr(int Spec_index) const
-  { range_check(Spec_index, 0, number_spectrometer()); return alt[static_cast<std::size_t>(Spec_index)];}
+  {
+    range_check(Spec_index, 0, number_spectrometer());
+    return alt[static_cast<std::size_t>(Spec_index)];
+  }
 
-//-----------------------------------------------------------------------
-/// Indicate we have rayleigh only atmosphere, i.e., we don't have any
-/// aerosol content.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Indicate we have rayleigh only atmosphere, i.e., we don't have any
+  /// aerosol content.
+  //-----------------------------------------------------------------------
 
-  bool rayleigh_only_atmosphere() const {
-      return !aerosol || aerosol->number_particle() == 0;
+  bool rayleigh_only_atmosphere() const
+  {
+    return !aerosol || aerosol->number_particle() == 0;
   }
 
   void attach_children_to_sv(StateVector& statev);
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     if(absorber)
       res.push_back(absorber);
     if(pressure)
@@ -272,9 +296,8 @@ public:
       res.push_back(i);
     return res;
   }
-  
-private:
 
+private:
   boost::shared_ptr<Absorber> absorber;
   boost::shared_ptr<Pressure> pressure;
   boost::shared_ptr<Temperature> temperature;
@@ -289,7 +312,7 @@ private:
   // spectrometer we are using, because they see different ground
   // locations and this location enters into the hydrostatic equations
   // that determine the gravity and altitude constants.
-  std::vector<boost::shared_ptr<Altitude> > alt;
+  std::vector<boost::shared_ptr<Altitude>> alt;
   int sv_jac_size;
 
   // We cache the last calculation of these values
@@ -308,14 +331,14 @@ private:
   // Items that might need to be cached for access
   // outside of say the radiative transfer loop, without
   // causing everything else to be recalculated
-  boost::shared_ptr<ArrayAdCache<double, double, 1> > totaltaug_cache;
+  boost::shared_ptr<ArrayAdCache<double, double, 1>> totaltaug_cache;
 
   void initialize();
   void calc_rt_parameters(double wn, const ArrayAd<double, 2>& iv) const;
   void calc_intermediate_variable(double wn, int spec_index) const;
   bool fill_cache(double wn, int spec_index) const;
-  ArrayAd<double, 3> scattering_moment_common(double wn,
-    int nummom, int numscat) const;
+  ArrayAd<double, 3> scattering_moment_common(double wn, int nummom,
+                                              int numscat) const;
 };
 }
 #endif

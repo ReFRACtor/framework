@@ -12,25 +12,40 @@ namespace {
 // defaults of the multi-view methods. It keeps the geometry it was given.
 class OneGeometryDriver : public SpurrRtDriver {
 public:
-  OneGeometryDriver(bool With_thermal = false) : sza_(-1), azm_(-1), zen_(-1), with_thermal_(With_thermal)
+  OneGeometryDriver(bool With_thermal = false)
+    : sza_(-1), azm_(-1), zen_(-1), with_thermal_(With_thermal)
   {
     brdf_driver_ = boost::make_shared<TwostreamBrdfDriver>(LAMBERTIAN);
     brdf_driver_->initialize_brdf_inputs(LAMBERTIAN);
   }
   void setup_height_grid(const Array<double, 1>&) override {}
   void setup_geometry(double sza, double azm, double zen) override
-  { sza_ = sza; azm_ = azm; zen_ = zen; }
+  {
+    sza_ = sza;
+    azm_ = azm;
+    zen_ = zen;
+  }
   void setup_thermal_inputs(double, const Array<double, 1>&) override {}
   void setup_optical_inputs(const Array<double, 1>&, const Array<double, 1>&,
-                                    const Array<double, 3>&) override {}
+                            const Array<double, 3>&) override
+  {
+  }
   void clear_linear_inputs() override {}
   void setup_linear_inputs(const ArrayAd<double, 1>&, const ArrayAd<double, 1>&,
-                                   const ArrayAd<double, 3>&, bool) override {}
+                           const ArrayAd<double, 3>&, bool) override
+  {
+  }
   void calculate_rt() const override {}
   const Array<double, 1> get_intensity() const override
-  { Array<double, 1> r(2); r = 1.5, 2.5; return r; }
-  void copy_jacobians(Array<double, 3>& jac_atm, Array<double, 2>& jac_surf_params,
-                              Array<double, 1>& jac_surf_temp, Array<double, 2>& jac_atm_temp) const override
+  {
+    Array<double, 1> r(2);
+    r = 1.5, 2.5;
+    return r;
+  }
+  void copy_jacobians(Array<double, 3>& jac_atm,
+                      Array<double, 2>& jac_surf_params,
+                      Array<double, 1>& jac_surf_temp,
+                      Array<double, 2>& jac_atm_temp) const override
   {
     jac_atm.resize(3, 2, 2);
     jac_atm = 1;
@@ -63,7 +78,9 @@ BOOST_AUTO_TEST_CASE(default_multi_view)
   // Nothing to do with the atmosphere by default
   d.notify_update(*config_atmosphere);
   Array<double, 1> sza(1), azm(1), zen(1);
-  sza = 30.0; azm = 100.0; zen = 20.0;
+  sza = 30.0;
+  azm = 100.0;
+  zen = 20.0;
   d.setup_multi_view_geometry(sza, azm, zen);
   BOOST_CHECK_EQUAL(d.sza_, 30.0);
   BOOST_CHECK_EQUAL(d.azm_, 100.0);
@@ -104,10 +121,12 @@ BOOST_AUTO_TEST_CASE(default_multi_view_checks)
   two = 10.0, 20.0;
   CHECK_THROW_EXCEPTION_CONTAINS(d.setup_multi_view_geometry(one, one, two),
                                  "azm and zen need to be the same size");
-  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_multi_view_geometry(one, two, two),
-                                 "This RT driver only computes one geometry per call");
-  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_multi_view_geometry(two, one, one),
-                                 "This RT driver only computes one geometry per call");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      d.setup_multi_view_geometry(one, two, two),
+      "This RT driver only computes one geometry per call");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      d.setup_multi_view_geometry(two, one, one),
+      "This RT driver only computes one geometry per call");
   // Nothing was set up by the refused calls
   BOOST_CHECK_EQUAL(d.sza_, -1.0);
 }

@@ -4,72 +4,42 @@
 
 using namespace FullPhysics;
 
-
 ////////
 // Serialization functions of Fo_Dtwpgeometry_Master
 template<class Archive>
 void Fo_Dtwpgeometry_Master::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Fo_Dtwpgeometry_Master);
-    ar 
-       & FP_NVP_(maxgeoms)
-       & FP_NVP_(maxlayers)
-       & FP_NVP_(maxpartials)
-       & FP_NVP_(maxfine)
-       & FP_NVP_(dtr)
-       & FP_NVP_(eradius)
-       & FP_NVP_(do_upwelling)
-       & FP_NVP_(do_planpar)
-       & FP_NVP_(do_enhanced_ps)
-       & FP_NVP_(do_partials)
-       & FP_NVP_(ngeoms)
-       & FP_NVP_(nlayers)
-       & FP_NVP_(npartials)
-       & FP_NVP_(nfine)
-       & FP_NVP_(partial_layeridx)
-       & FP_NVP_(heights)
-       & FP_NVP_(alpha_boa)
-       & FP_NVP_(partial_heights)
-       & FP_NVP_(mu1)
-       & FP_NVP_(radii)
-       & FP_NVP_(losw_paths)
-       & FP_NVP_(alpha)
-       & FP_NVP_(sina)
-       & FP_NVP_(cosa)
-       & FP_NVP_(radii_p)
-       & FP_NVP_(losp_paths)
-       & FP_NVP_(alpha_p)
-       & FP_NVP_(sina_p)
-       & FP_NVP_(cosa_p)
-       & FP_NVP_(nfinedivs)
-       & FP_NVP_(xfine)
-       & FP_NVP_(wfine)
-       & FP_NVP_(radiifine)
-       & FP_NVP_(alphafine)
-       & FP_NVP_(sinfine)
-       & FP_NVP_(cosfine)
-       & FP_NVP_(nfinedivs_p)
-       & FP_NVP_(xfine_p)
-       & FP_NVP_(wfine_p)
-       & FP_NVP_(radiifine_p)
-       & FP_NVP_(alphafine_p)
-       & FP_NVP_(sinfine_p)
-       & FP_NVP_(cosfine_p)
-       & FP_NVP_(fail)
-       & FP_NVP_(message)
-       & FP_NVP_(trace);
+  ar& FP_NVP_(maxgeoms) & FP_NVP_(maxlayers) & FP_NVP_(maxpartials) &
+      FP_NVP_(maxfine) & FP_NVP_(dtr) & FP_NVP_(eradius) &
+      FP_NVP_(do_upwelling) & FP_NVP_(do_planpar) & FP_NVP_(do_enhanced_ps) &
+      FP_NVP_(do_partials) & FP_NVP_(ngeoms) & FP_NVP_(nlayers) &
+      FP_NVP_(npartials) & FP_NVP_(nfine) & FP_NVP_(partial_layeridx) &
+      FP_NVP_(heights) & FP_NVP_(alpha_boa) & FP_NVP_(partial_heights) &
+      FP_NVP_(mu1) & FP_NVP_(radii) & FP_NVP_(losw_paths) & FP_NVP_(alpha) &
+      FP_NVP_(sina) & FP_NVP_(cosa) & FP_NVP_(radii_p) & FP_NVP_(losp_paths) &
+      FP_NVP_(alpha_p) & FP_NVP_(sina_p) & FP_NVP_(cosa_p) &
+      FP_NVP_(nfinedivs) & FP_NVP_(xfine) & FP_NVP_(wfine) &
+      FP_NVP_(radiifine) & FP_NVP_(alphafine) & FP_NVP_(sinfine) &
+      FP_NVP_(cosfine) & FP_NVP_(nfinedivs_p) & FP_NVP_(xfine_p) &
+      FP_NVP_(wfine_p) & FP_NVP_(radiifine_p) & FP_NVP_(alphafine_p) &
+      FP_NVP_(sinfine_p) & FP_NVP_(cosfine_p) & FP_NVP_(fail) &
+      FP_NVP_(message) & FP_NVP_(trace);
 
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void Fo_Dtwpgeometry_Master::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
+void Fo_Dtwpgeometry_Master::save(
+    [[maybe_unused]] Archive& a,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Dtwpgeometry_Master::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
+void Fo_Dtwpgeometry_Master::load([[maybe_unused]] Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -103,96 +73,45 @@ template<class Archive>
 void Fo_Sswpgeometry_Master::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Fo_Sswpgeometry_Master);
-    ar 
-       & FP_NVP_(maxgeoms)
-       & FP_NVP_(maxszas)
-       & FP_NVP_(maxvzas)
-       & FP_NVP_(maxazms)
-       & FP_NVP_(maxlayers)
-       & FP_NVP_(maxpartials)
-       & FP_NVP_(maxfine)
-       & FP_NVP_(do_obsgeom)
-       & FP_NVP_(do_doublet)
-       & FP_NVP_(do_chapman)
-       & FP_NVP_(do_planpar)
-       & FP_NVP_(do_enhanced_ps)
-       & FP_NVP_(do_partials)
-       & FP_NVP_(ngeoms)
-       & FP_NVP_(nszas)
-       & FP_NVP_(nvzas)
-       & FP_NVP_(nazms)
-       & FP_NVP_(nlayers)
-       & FP_NVP_(nfine)
-       & FP_NVP_(npartials)
-       & FP_NVP_(partial_layeridx)
-       & FP_NVP_(dtr)
-       & FP_NVP_(pie)
-       & FP_NVP_(vsign)
-       & FP_NVP_(eradius)
-       & FP_NVP_(nv_offset)
-       & FP_NVP_(na_offset)
-       & FP_NVP_(nd_offset)
-       & FP_NVP_(heights)
-       & FP_NVP_(partial_heights)
-       & FP_NVP_(obsgeom_boa)
-       & FP_NVP_(alpha_boa)
-       & FP_NVP_(theta_boa)
-       & FP_NVP_(phi_boa)
-       & FP_NVP_(donadir)
-       & FP_NVP_(raycon)
-       & FP_NVP_(mu0)
-       & FP_NVP_(mu1)
-       & FP_NVP_(cosscat)
-       & FP_NVP_(radii)
-       & FP_NVP_(losw_paths)
-       & FP_NVP_(alpha)
-       & FP_NVP_(sina)
-       & FP_NVP_(cosa)
-       & FP_NVP_(sunpaths)
-       & FP_NVP_(ntraverse)
-       & FP_NVP_(chapfacs)
-       & FP_NVP_(theta_all)
-       & FP_NVP_(radii_p)
-       & FP_NVP_(losp_paths)
-       & FP_NVP_(alpha_p)
-       & FP_NVP_(sina_p)
-       & FP_NVP_(cosa_p)
-       & FP_NVP_(sunpaths_p)
-       & FP_NVP_(ntraverse_p)
-       & FP_NVP_(chapfacs_p)
-       & FP_NVP_(nfinedivs)
-       & FP_NVP_(xfine)
-       & FP_NVP_(wfine)
-       & FP_NVP_(radiifine)
-       & FP_NVP_(alphafine)
-       & FP_NVP_(sinfine)
-       & FP_NVP_(cosfine)
-       & FP_NVP_(sunpathsfine)
-       & FP_NVP_(ntraversefine)
-       & FP_NVP_(nfinedivs_p)
-       & FP_NVP_(xfine_p)
-       & FP_NVP_(wfine_p)
-       & FP_NVP_(radiifine_p)
-       & FP_NVP_(alphafine_p)
-       & FP_NVP_(sinfine_p)
-       & FP_NVP_(cosfine_p)
-       & FP_NVP_(sunpathsfine_p)
-       & FP_NVP_(ntraversefine_p)
-       & FP_NVP_(fail)
-       & FP_NVP_(message)
-       & FP_NVP_(trace);
+  ar& FP_NVP_(maxgeoms) & FP_NVP_(maxszas) & FP_NVP_(maxvzas) &
+      FP_NVP_(maxazms) & FP_NVP_(maxlayers) & FP_NVP_(maxpartials) &
+      FP_NVP_(maxfine) & FP_NVP_(do_obsgeom) & FP_NVP_(do_doublet) &
+      FP_NVP_(do_chapman) & FP_NVP_(do_planpar) & FP_NVP_(do_enhanced_ps) &
+      FP_NVP_(do_partials) & FP_NVP_(ngeoms) & FP_NVP_(nszas) & FP_NVP_(nvzas) &
+      FP_NVP_(nazms) & FP_NVP_(nlayers) & FP_NVP_(nfine) & FP_NVP_(npartials) &
+      FP_NVP_(partial_layeridx) & FP_NVP_(dtr) & FP_NVP_(pie) & FP_NVP_(vsign) &
+      FP_NVP_(eradius) & FP_NVP_(nv_offset) & FP_NVP_(na_offset) &
+      FP_NVP_(nd_offset) & FP_NVP_(heights) & FP_NVP_(partial_heights) &
+      FP_NVP_(obsgeom_boa) & FP_NVP_(alpha_boa) & FP_NVP_(theta_boa) &
+      FP_NVP_(phi_boa) & FP_NVP_(donadir) & FP_NVP_(raycon) & FP_NVP_(mu0) &
+      FP_NVP_(mu1) & FP_NVP_(cosscat) & FP_NVP_(radii) & FP_NVP_(losw_paths) &
+      FP_NVP_(alpha) & FP_NVP_(sina) & FP_NVP_(cosa) & FP_NVP_(sunpaths) &
+      FP_NVP_(ntraverse) & FP_NVP_(chapfacs) & FP_NVP_(theta_all) &
+      FP_NVP_(radii_p) & FP_NVP_(losp_paths) & FP_NVP_(alpha_p) &
+      FP_NVP_(sina_p) & FP_NVP_(cosa_p) & FP_NVP_(sunpaths_p) &
+      FP_NVP_(ntraverse_p) & FP_NVP_(chapfacs_p) & FP_NVP_(nfinedivs) &
+      FP_NVP_(xfine) & FP_NVP_(wfine) & FP_NVP_(radiifine) &
+      FP_NVP_(alphafine) & FP_NVP_(sinfine) & FP_NVP_(cosfine) &
+      FP_NVP_(sunpathsfine) & FP_NVP_(ntraversefine) & FP_NVP_(nfinedivs_p) &
+      FP_NVP_(xfine_p) & FP_NVP_(wfine_p) & FP_NVP_(radiifine_p) &
+      FP_NVP_(alphafine_p) & FP_NVP_(sinfine_p) & FP_NVP_(cosfine_p) &
+      FP_NVP_(sunpathsfine_p) & FP_NVP_(ntraversefine_p) & FP_NVP_(fail) &
+      FP_NVP_(message) & FP_NVP_(trace);
 
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void Fo_Sswpgeometry_Master::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
+void Fo_Sswpgeometry_Master::save(
+    [[maybe_unused]] Archive& a,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Sswpgeometry_Master::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
+void Fo_Sswpgeometry_Master::load([[maybe_unused]] Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -239,109 +158,54 @@ template<class Archive>
 void Fo_Scalarss_Rtcalcs_I::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Fo_Scalarss_Rtcalcs_I);
-    ar 
-       & FP_NVP_(maxgeoms)
-       & FP_NVP_(maxlayers)
-       & FP_NVP_(maxpartials)
-       & FP_NVP_(maxfine)
-       & FP_NVP_(maxmoments_input)
-       & FP_NVP_(max_user_levels)
-       & FP_NVP_(do_deltam_scaling)
-       & FP_NVP_(do_phasfunc)
-       & FP_NVP_(do_partials)
-       & FP_NVP_(do_planpar)
-       & FP_NVP_(do_enhanced_ps)
-       & FP_NVP_(flux)
-       & FP_NVP_(do_sources_dn)
-       & FP_NVP_(do_sources_dn_p)
-       & FP_NVP_(ngeoms)
-       & FP_NVP_(nlayers)
-       & FP_NVP_(nfinedivs)
-       & FP_NVP_(nmoments_input)
-       & FP_NVP_(n_user_levels)
-       & FP_NVP_(user_levels)
-       & FP_NVP_(npartials)
-       & FP_NVP_(nfinedivs_p)
-       & FP_NVP_(partial_outindex)
-       & FP_NVP_(partial_outflag)
-       & FP_NVP_(partial_layeridx)
-       & FP_NVP_(extinction)
-       & FP_NVP_(deltaus)
-       & FP_NVP_(omega)
-       & FP_NVP_(truncfac)
-       & FP_NVP_(phasmoms)
-       & FP_NVP_(phasfunc_dn)
-       & FP_NVP_(mu1)
-       & FP_NVP_(legpoly_dn)
-       & FP_NVP_(losw_paths)
-       & FP_NVP_(losp_paths)
-       & FP_NVP_(xfine)
-       & FP_NVP_(wfine)
-       & FP_NVP_(sunpaths)
-       & FP_NVP_(ntraverse)
-       & FP_NVP_(sunpathsfine)
-       & FP_NVP_(ntraversefine)
-       & FP_NVP_(xfine_p)
-       & FP_NVP_(wfine_p)
-       & FP_NVP_(sunpaths_p)
-       & FP_NVP_(ntraverse_p)
-       & FP_NVP_(sunpathsfine_p)
-       & FP_NVP_(ntraversefine_p)
-       & FP_NVP_(intensity_dn)
-       & FP_NVP_(cumsource_dn)
-       & FP_NVP_(lostrans_dn)
-       & FP_NVP_(do_surface_leaving)
-       & FP_NVP_(do_water_leaving)
-       & FP_NVP_(do_sources_up)
-       & FP_NVP_(do_sources_up_p)
-       & FP_NVP_(phasfunc_up)
-       & FP_NVP_(reflec)
-       & FP_NVP_(slterm)
-       & FP_NVP_(mu0)
-       & FP_NVP_(legpoly_up)
-       & FP_NVP_(intensity_up)
-       & FP_NVP_(intensity_db)
-       & FP_NVP_(cumsource_up)
-       & FP_NVP_(cumtrans)
-       & FP_NVP_(lostrans_up)
-       & FP_NVP_(do_upwelling)
-       & FP_NVP_(do_dnwelling)
-       & FP_NVP_(xfine_up)
-       & FP_NVP_(wfine_up)
-       & FP_NVP_(sunpaths_up)
-       & FP_NVP_(ntraverse_up)
-       & FP_NVP_(sunpathsfine_up)
-       & FP_NVP_(ntraversefine_up)
-       & FP_NVP_(xfine_dn)
-       & FP_NVP_(wfine_dn)
-       & FP_NVP_(sunpaths_dn)
-       & FP_NVP_(ntraverse_dn)
-       & FP_NVP_(sunpathsfine_dn)
-       & FP_NVP_(ntraversefine_dn)
-       & FP_NVP_(xfine_up_p)
-       & FP_NVP_(wfine_up_p)
-       & FP_NVP_(sunpaths_up_p)
-       & FP_NVP_(ntraverse_up_p)
-       & FP_NVP_(sunpathsfine_up_p)
-       & FP_NVP_(ntraversefine_up_p)
-       & FP_NVP_(xfine_dn_p)
-       & FP_NVP_(wfine_dn_p)
-       & FP_NVP_(sunpaths_dn_p)
-       & FP_NVP_(ntraverse_dn_p)
-       & FP_NVP_(sunpathsfine_dn_p)
-       & FP_NVP_(ntraversefine_dn_p);
+  ar& FP_NVP_(maxgeoms) & FP_NVP_(maxlayers) & FP_NVP_(maxpartials) &
+      FP_NVP_(maxfine) & FP_NVP_(maxmoments_input) & FP_NVP_(max_user_levels) &
+      FP_NVP_(do_deltam_scaling) & FP_NVP_(do_phasfunc) & FP_NVP_(do_partials) &
+      FP_NVP_(do_planpar) & FP_NVP_(do_enhanced_ps) & FP_NVP_(flux) &
+      FP_NVP_(do_sources_dn) & FP_NVP_(do_sources_dn_p) & FP_NVP_(ngeoms) &
+      FP_NVP_(nlayers) & FP_NVP_(nfinedivs) & FP_NVP_(nmoments_input) &
+      FP_NVP_(n_user_levels) & FP_NVP_(user_levels) & FP_NVP_(npartials) &
+      FP_NVP_(nfinedivs_p) & FP_NVP_(partial_outindex) &
+      FP_NVP_(partial_outflag) & FP_NVP_(partial_layeridx) &
+      FP_NVP_(extinction) & FP_NVP_(deltaus) & FP_NVP_(omega) &
+      FP_NVP_(truncfac) & FP_NVP_(phasmoms) & FP_NVP_(phasfunc_dn) &
+      FP_NVP_(mu1) & FP_NVP_(legpoly_dn) & FP_NVP_(losw_paths) &
+      FP_NVP_(losp_paths) & FP_NVP_(xfine) & FP_NVP_(wfine) &
+      FP_NVP_(sunpaths) & FP_NVP_(ntraverse) & FP_NVP_(sunpathsfine) &
+      FP_NVP_(ntraversefine) & FP_NVP_(xfine_p) & FP_NVP_(wfine_p) &
+      FP_NVP_(sunpaths_p) & FP_NVP_(ntraverse_p) & FP_NVP_(sunpathsfine_p) &
+      FP_NVP_(ntraversefine_p) & FP_NVP_(intensity_dn) & FP_NVP_(cumsource_dn) &
+      FP_NVP_(lostrans_dn) & FP_NVP_(do_surface_leaving) &
+      FP_NVP_(do_water_leaving) & FP_NVP_(do_sources_up) &
+      FP_NVP_(do_sources_up_p) & FP_NVP_(phasfunc_up) & FP_NVP_(reflec) &
+      FP_NVP_(slterm) & FP_NVP_(mu0) & FP_NVP_(legpoly_up) &
+      FP_NVP_(intensity_up) & FP_NVP_(intensity_db) & FP_NVP_(cumsource_up) &
+      FP_NVP_(cumtrans) & FP_NVP_(lostrans_up) & FP_NVP_(do_upwelling) &
+      FP_NVP_(do_dnwelling) & FP_NVP_(xfine_up) & FP_NVP_(wfine_up) &
+      FP_NVP_(sunpaths_up) & FP_NVP_(ntraverse_up) & FP_NVP_(sunpathsfine_up) &
+      FP_NVP_(ntraversefine_up) & FP_NVP_(xfine_dn) & FP_NVP_(wfine_dn) &
+      FP_NVP_(sunpaths_dn) & FP_NVP_(ntraverse_dn) & FP_NVP_(sunpathsfine_dn) &
+      FP_NVP_(ntraversefine_dn) & FP_NVP_(xfine_up_p) & FP_NVP_(wfine_up_p) &
+      FP_NVP_(sunpaths_up_p) & FP_NVP_(ntraverse_up_p) &
+      FP_NVP_(sunpathsfine_up_p) & FP_NVP_(ntraversefine_up_p) &
+      FP_NVP_(xfine_dn_p) & FP_NVP_(wfine_dn_p) & FP_NVP_(sunpaths_dn_p) &
+      FP_NVP_(ntraverse_dn_p) & FP_NVP_(sunpathsfine_dn_p) &
+      FP_NVP_(ntraversefine_dn_p);
 
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void Fo_Scalarss_Rtcalcs_I::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
+void Fo_Scalarss_Rtcalcs_I::save(
+    [[maybe_unused]] Archive& a,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Scalarss_Rtcalcs_I::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
+void Fo_Scalarss_Rtcalcs_I::load([[maybe_unused]] Archive& ar,
+                                 [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -407,138 +271,68 @@ void Fo_Scalarss_Rtcalcs_I::load([[maybe_unused]] Archive & ar, [[maybe_unused]]
 ////////
 // Serialization functions of Fo_Scalarss_Rtcalcs_Ilps
 template<class Archive>
-void Fo_Scalarss_Rtcalcs_Ilps::serialize(Archive& ar, const unsigned int version)
+void Fo_Scalarss_Rtcalcs_Ilps::serialize(Archive& ar,
+                                         const unsigned int version)
 {
   FP_GENERIC_BASE(Fo_Scalarss_Rtcalcs_Ilps);
-    ar 
-       & FP_NVP_(maxgeoms)
-       & FP_NVP_(maxlayers)
-       & FP_NVP_(maxpartials)
-       & FP_NVP_(maxfine)
-       & FP_NVP_(maxmoments_input)
-       & FP_NVP_(max_user_levels)
-       & FP_NVP_(max_atmoswfs)
-       & FP_NVP_(do_deltam_scaling)
-       & FP_NVP_(do_phasfunc)
-       & FP_NVP_(do_partials)
-       & FP_NVP_(do_planpar)
-       & FP_NVP_(do_enhanced_ps)
-       & FP_NVP_(flux)
-       & FP_NVP_(do_sources_dn)
-       & FP_NVP_(do_sources_dn_p)
-       & FP_NVP_(do_profilewfs)
-       & FP_NVP_(lvaryflags)
-       & FP_NVP_(lvarynums)
-       & FP_NVP_(lvarymoms)
-       & FP_NVP_(ngeoms)
-       & FP_NVP_(nlayers)
-       & FP_NVP_(nfinedivs)
-       & FP_NVP_(nmoments_input)
-       & FP_NVP_(n_user_levels)
-       & FP_NVP_(user_levels)
-       & FP_NVP_(npartials)
-       & FP_NVP_(nfinedivs_p)
-       & FP_NVP_(partial_outindex)
-       & FP_NVP_(partial_outflag)
-       & FP_NVP_(partial_layeridx)
-       & FP_NVP_(extinction)
-       & FP_NVP_(deltaus)
-       & FP_NVP_(omega)
-       & FP_NVP_(truncfac)
-       & FP_NVP_(phasmoms)
-       & FP_NVP_(phasfunc_dn)
-       & FP_NVP_(l_extinction)
-       & FP_NVP_(l_deltaus)
-       & FP_NVP_(l_omega)
-       & FP_NVP_(l_truncfac)
-       & FP_NVP_(l_phasmoms)
-       & FP_NVP_(l_phasfunc_dn)
-       & FP_NVP_(mu1)
-       & FP_NVP_(legpoly_dn)
-       & FP_NVP_(losw_paths)
-       & FP_NVP_(losp_paths)
-       & FP_NVP_(xfine)
-       & FP_NVP_(wfine)
-       & FP_NVP_(sunpaths)
-       & FP_NVP_(ntraverse)
-       & FP_NVP_(sunpathsfine)
-       & FP_NVP_(ntraversefine)
-       & FP_NVP_(xfine_p)
-       & FP_NVP_(wfine_p)
-       & FP_NVP_(sunpaths_p)
-       & FP_NVP_(ntraverse_p)
-       & FP_NVP_(sunpathsfine_p)
-       & FP_NVP_(ntraversefine_p)
-       & FP_NVP_(intensity_dn)
-       & FP_NVP_(lp_jacobians_dn)
-       & FP_NVP_(lostrans_dn)
-       & FP_NVP_(lp_lostrans_dn)
-       & FP_NVP_(max_surfacewfs)
-       & FP_NVP_(max_sleavewfs)
-       & FP_NVP_(do_surface_leaving)
-       & FP_NVP_(do_water_leaving)
-       & FP_NVP_(do_sources_up)
-       & FP_NVP_(do_sources_up_p)
-       & FP_NVP_(do_surfacewfs)
-       & FP_NVP_(do_sleavewfs)
-       & FP_NVP_(n_reflecwfs)
-       & FP_NVP_(n_sleavewfs)
-       & FP_NVP_(n_surfacewfs)
-       & FP_NVP_(phasfunc_up)
-       & FP_NVP_(reflec)
-       & FP_NVP_(slterm)
-       & FP_NVP_(l_phasfunc_up)
-       & FP_NVP_(ls_reflec)
-       & FP_NVP_(lssl_slterm)
-       & FP_NVP_(mu0)
-       & FP_NVP_(legpoly_up)
-       & FP_NVP_(intensity_up)
-       & FP_NVP_(intensity_db)
-       & FP_NVP_(lp_jacobians_up)
-       & FP_NVP_(lp_jacobians_db)
-       & FP_NVP_(ls_jacobians_db)
-       & FP_NVP_(cumtrans)
-       & FP_NVP_(lostrans_up)
-       & FP_NVP_(lp_cumtrans)
-       & FP_NVP_(lp_lostrans_up)
-       & FP_NVP_(do_upwelling)
-       & FP_NVP_(do_dnwelling)
-       & FP_NVP_(xfine_up)
-       & FP_NVP_(wfine_up)
-       & FP_NVP_(sunpaths_up)
-       & FP_NVP_(ntraverse_up)
-       & FP_NVP_(sunpathsfine_up)
-       & FP_NVP_(ntraversefine_up)
-       & FP_NVP_(xfine_dn)
-       & FP_NVP_(wfine_dn)
-       & FP_NVP_(sunpaths_dn)
-       & FP_NVP_(ntraverse_dn)
-       & FP_NVP_(sunpathsfine_dn)
-       & FP_NVP_(ntraversefine_dn)
-       & FP_NVP_(xfine_up_p)
-       & FP_NVP_(wfine_up_p)
-       & FP_NVP_(sunpaths_up_p)
-       & FP_NVP_(ntraverse_up_p)
-       & FP_NVP_(sunpathsfine_up_p)
-       & FP_NVP_(ntraversefine_up_p)
-       & FP_NVP_(xfine_dn_p)
-       & FP_NVP_(wfine_dn_p)
-       & FP_NVP_(sunpaths_dn_p)
-       & FP_NVP_(ntraverse_dn_p)
-       & FP_NVP_(sunpathsfine_dn_p)
-       & FP_NVP_(ntraversefine_dn_p);
+  ar& FP_NVP_(maxgeoms) & FP_NVP_(maxlayers) & FP_NVP_(maxpartials) &
+      FP_NVP_(maxfine) & FP_NVP_(maxmoments_input) & FP_NVP_(max_user_levels) &
+      FP_NVP_(max_atmoswfs) & FP_NVP_(do_deltam_scaling) &
+      FP_NVP_(do_phasfunc) & FP_NVP_(do_partials) & FP_NVP_(do_planpar) &
+      FP_NVP_(do_enhanced_ps) & FP_NVP_(flux) & FP_NVP_(do_sources_dn) &
+      FP_NVP_(do_sources_dn_p) & FP_NVP_(do_profilewfs) & FP_NVP_(lvaryflags) &
+      FP_NVP_(lvarynums) & FP_NVP_(lvarymoms) & FP_NVP_(ngeoms) &
+      FP_NVP_(nlayers) & FP_NVP_(nfinedivs) & FP_NVP_(nmoments_input) &
+      FP_NVP_(n_user_levels) & FP_NVP_(user_levels) & FP_NVP_(npartials) &
+      FP_NVP_(nfinedivs_p) & FP_NVP_(partial_outindex) &
+      FP_NVP_(partial_outflag) & FP_NVP_(partial_layeridx) &
+      FP_NVP_(extinction) & FP_NVP_(deltaus) & FP_NVP_(omega) &
+      FP_NVP_(truncfac) & FP_NVP_(phasmoms) & FP_NVP_(phasfunc_dn) &
+      FP_NVP_(l_extinction) & FP_NVP_(l_deltaus) & FP_NVP_(l_omega) &
+      FP_NVP_(l_truncfac) & FP_NVP_(l_phasmoms) & FP_NVP_(l_phasfunc_dn) &
+      FP_NVP_(mu1) & FP_NVP_(legpoly_dn) & FP_NVP_(losw_paths) &
+      FP_NVP_(losp_paths) & FP_NVP_(xfine) & FP_NVP_(wfine) &
+      FP_NVP_(sunpaths) & FP_NVP_(ntraverse) & FP_NVP_(sunpathsfine) &
+      FP_NVP_(ntraversefine) & FP_NVP_(xfine_p) & FP_NVP_(wfine_p) &
+      FP_NVP_(sunpaths_p) & FP_NVP_(ntraverse_p) & FP_NVP_(sunpathsfine_p) &
+      FP_NVP_(ntraversefine_p) & FP_NVP_(intensity_dn) &
+      FP_NVP_(lp_jacobians_dn) & FP_NVP_(lostrans_dn) &
+      FP_NVP_(lp_lostrans_dn) & FP_NVP_(max_surfacewfs) &
+      FP_NVP_(max_sleavewfs) & FP_NVP_(do_surface_leaving) &
+      FP_NVP_(do_water_leaving) & FP_NVP_(do_sources_up) &
+      FP_NVP_(do_sources_up_p) & FP_NVP_(do_surfacewfs) &
+      FP_NVP_(do_sleavewfs) & FP_NVP_(n_reflecwfs) & FP_NVP_(n_sleavewfs) &
+      FP_NVP_(n_surfacewfs) & FP_NVP_(phasfunc_up) & FP_NVP_(reflec) &
+      FP_NVP_(slterm) & FP_NVP_(l_phasfunc_up) & FP_NVP_(ls_reflec) &
+      FP_NVP_(lssl_slterm) & FP_NVP_(mu0) & FP_NVP_(legpoly_up) &
+      FP_NVP_(intensity_up) & FP_NVP_(intensity_db) & FP_NVP_(lp_jacobians_up) &
+      FP_NVP_(lp_jacobians_db) & FP_NVP_(ls_jacobians_db) & FP_NVP_(cumtrans) &
+      FP_NVP_(lostrans_up) & FP_NVP_(lp_cumtrans) & FP_NVP_(lp_lostrans_up) &
+      FP_NVP_(do_upwelling) & FP_NVP_(do_dnwelling) & FP_NVP_(xfine_up) &
+      FP_NVP_(wfine_up) & FP_NVP_(sunpaths_up) & FP_NVP_(ntraverse_up) &
+      FP_NVP_(sunpathsfine_up) & FP_NVP_(ntraversefine_up) & FP_NVP_(xfine_dn) &
+      FP_NVP_(wfine_dn) & FP_NVP_(sunpaths_dn) & FP_NVP_(ntraverse_dn) &
+      FP_NVP_(sunpathsfine_dn) & FP_NVP_(ntraversefine_dn) &
+      FP_NVP_(xfine_up_p) & FP_NVP_(wfine_up_p) & FP_NVP_(sunpaths_up_p) &
+      FP_NVP_(ntraverse_up_p) & FP_NVP_(sunpathsfine_up_p) &
+      FP_NVP_(ntraversefine_up_p) & FP_NVP_(xfine_dn_p) & FP_NVP_(wfine_dn_p) &
+      FP_NVP_(sunpaths_dn_p) & FP_NVP_(ntraverse_dn_p) &
+      FP_NVP_(sunpathsfine_dn_p) & FP_NVP_(ntraversefine_dn_p);
 
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void Fo_Scalarss_Rtcalcs_Ilps::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
+void Fo_Scalarss_Rtcalcs_Ilps::save(
+    [[maybe_unused]] Archive& a,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Scalarss_Rtcalcs_Ilps::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
+void Fo_Scalarss_Rtcalcs_Ilps::load([[maybe_unused]] Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -622,29 +416,24 @@ template<class Archive>
 void Fo_Scalarss_Spherfuncs::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Fo_Scalarss_Spherfuncs);
-    ar 
-       & FP_NVP_(maxmoments)
-       & FP_NVP_(maxgeoms)
-       & FP_NVP_(nmoments)
-       & FP_NVP_(ngeoms)
-       & FP_NVP_(starter)
-       & FP_NVP_(do_spherfunc)
-       & FP_NVP_(cosscat)
-       & FP_NVP_(df1)
-       & FP_NVP_(df2)
-       & FP_NVP_(ss_pleg);
+  ar& FP_NVP_(maxmoments) & FP_NVP_(maxgeoms) & FP_NVP_(nmoments) &
+      FP_NVP_(ngeoms) & FP_NVP_(starter) & FP_NVP_(do_spherfunc) &
+      FP_NVP_(cosscat) & FP_NVP_(df1) & FP_NVP_(df2) & FP_NVP_(ss_pleg);
 
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void Fo_Scalarss_Spherfuncs::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
+void Fo_Scalarss_Spherfuncs::save(
+    [[maybe_unused]] Archive& a,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Scalarss_Spherfuncs::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
+void Fo_Scalarss_Spherfuncs::load([[maybe_unused]] Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -657,81 +446,42 @@ template<class Archive>
 void Fo_Thermal_Rtcalcs_I::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Fo_Thermal_Rtcalcs_I);
-    ar 
-       & FP_NVP_(maxgeoms)
-       & FP_NVP_(maxlayers)
-       & FP_NVP_(maxpartials)
-       & FP_NVP_(maxfine)
-       & FP_NVP_(max_user_levels)
-       & FP_NVP_(do_thermset)
-       & FP_NVP_(do_deltam_scaling)
-       & FP_NVP_(do_partials)
-       & FP_NVP_(do_planpar)
-       & FP_NVP_(do_enhanced_ps)
-       & FP_NVP_(do_sources_dn)
-       & FP_NVP_(do_sources_dn_p)
-       & FP_NVP_(ngeoms)
-       & FP_NVP_(nlayers)
-       & FP_NVP_(nfinedivs)
-       & FP_NVP_(n_user_levels)
-       & FP_NVP_(user_levels)
-       & FP_NVP_(npartials)
-       & FP_NVP_(nfinedivs_p)
-       & FP_NVP_(partial_outindex)
-       & FP_NVP_(partial_outflag)
-       & FP_NVP_(partial_layeridx)
-       & FP_NVP_(bb_input)
-       & FP_NVP_(extinction)
-       & FP_NVP_(deltaus)
-       & FP_NVP_(omega)
-       & FP_NVP_(truncfac)
-       & FP_NVP_(mu1)
-       & FP_NVP_(losw_paths)
-       & FP_NVP_(losp_paths)
-       & FP_NVP_(xfine)
-       & FP_NVP_(wfine)
-       & FP_NVP_(hfine)
-       & FP_NVP_(xfine_p)
-       & FP_NVP_(wfine_p)
-       & FP_NVP_(hfine_p)
-       & FP_NVP_(intensity_dta_dn)
-       & FP_NVP_(cumsource_dn)
-       & FP_NVP_(tcom1)
-       & FP_NVP_(do_sources_up)
-       & FP_NVP_(do_sources_up_p)
-       & FP_NVP_(surfbb)
-       & FP_NVP_(user_emissivity)
-       & FP_NVP_(intensity_dta_up)
-       & FP_NVP_(intensity_dts)
-       & FP_NVP_(cumsource_up)
-       & FP_NVP_(lostrans_up)
-       & FP_NVP_(lostrans_up_p)
-       & FP_NVP_(do_upwelling)
-       & FP_NVP_(do_dnwelling)
-       & FP_NVP_(xfine_up)
-       & FP_NVP_(wfine_up)
-       & FP_NVP_(hfine_up)
-       & FP_NVP_(xfine_dn)
-       & FP_NVP_(wfine_dn)
-       & FP_NVP_(hfine_dn)
-       & FP_NVP_(xfine_up_p)
-       & FP_NVP_(wfine_up_p)
-       & FP_NVP_(hfine_up_p)
-       & FP_NVP_(xfine_dn_p)
-       & FP_NVP_(wfine_dn_p)
-       & FP_NVP_(hfine_dn_p);
+  ar& FP_NVP_(maxgeoms) & FP_NVP_(maxlayers) & FP_NVP_(maxpartials) &
+      FP_NVP_(maxfine) & FP_NVP_(max_user_levels) & FP_NVP_(do_thermset) &
+      FP_NVP_(do_deltam_scaling) & FP_NVP_(do_partials) & FP_NVP_(do_planpar) &
+      FP_NVP_(do_enhanced_ps) & FP_NVP_(do_sources_dn) &
+      FP_NVP_(do_sources_dn_p) & FP_NVP_(ngeoms) & FP_NVP_(nlayers) &
+      FP_NVP_(nfinedivs) & FP_NVP_(n_user_levels) & FP_NVP_(user_levels) &
+      FP_NVP_(npartials) & FP_NVP_(nfinedivs_p) & FP_NVP_(partial_outindex) &
+      FP_NVP_(partial_outflag) & FP_NVP_(partial_layeridx) & FP_NVP_(bb_input) &
+      FP_NVP_(extinction) & FP_NVP_(deltaus) & FP_NVP_(omega) &
+      FP_NVP_(truncfac) & FP_NVP_(mu1) & FP_NVP_(losw_paths) &
+      FP_NVP_(losp_paths) & FP_NVP_(xfine) & FP_NVP_(wfine) & FP_NVP_(hfine) &
+      FP_NVP_(xfine_p) & FP_NVP_(wfine_p) & FP_NVP_(hfine_p) &
+      FP_NVP_(intensity_dta_dn) & FP_NVP_(cumsource_dn) & FP_NVP_(tcom1) &
+      FP_NVP_(do_sources_up) & FP_NVP_(do_sources_up_p) & FP_NVP_(surfbb) &
+      FP_NVP_(user_emissivity) & FP_NVP_(intensity_dta_up) &
+      FP_NVP_(intensity_dts) & FP_NVP_(cumsource_up) & FP_NVP_(lostrans_up) &
+      FP_NVP_(lostrans_up_p) & FP_NVP_(do_upwelling) & FP_NVP_(do_dnwelling) &
+      FP_NVP_(xfine_up) & FP_NVP_(wfine_up) & FP_NVP_(hfine_up) &
+      FP_NVP_(xfine_dn) & FP_NVP_(wfine_dn) & FP_NVP_(hfine_dn) &
+      FP_NVP_(xfine_up_p) & FP_NVP_(wfine_up_p) & FP_NVP_(hfine_up_p) &
+      FP_NVP_(xfine_dn_p) & FP_NVP_(wfine_dn_p) & FP_NVP_(hfine_dn_p);
 
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void Fo_Thermal_Rtcalcs_I::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
+void Fo_Thermal_Rtcalcs_I::save(
+    [[maybe_unused]] Archive& a,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Thermal_Rtcalcs_I::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
+void Fo_Thermal_Rtcalcs_I::load([[maybe_unused]] Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -777,98 +527,49 @@ template<class Archive>
 void Fo_Thermal_Rtcalcs_Ilps::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Fo_Thermal_Rtcalcs_Ilps);
-    ar 
-       & FP_NVP_(maxgeoms)
-       & FP_NVP_(maxlayers)
-       & FP_NVP_(maxpartials)
-       & FP_NVP_(maxfine)
-       & FP_NVP_(max_user_levels)
-       & FP_NVP_(max_atmoswfs)
-       & FP_NVP_(do_thermset)
-       & FP_NVP_(do_deltam_scaling)
-       & FP_NVP_(do_partials)
-       & FP_NVP_(do_planpar)
-       & FP_NVP_(do_enhanced_ps)
-       & FP_NVP_(do_sources_dn)
-       & FP_NVP_(do_sources_dn_p)
-       & FP_NVP_(do_profilewfs)
-       & FP_NVP_(lvaryflags)
-       & FP_NVP_(lvarynums)
-       & FP_NVP_(ngeoms)
-       & FP_NVP_(nlayers)
-       & FP_NVP_(nfinedivs)
-       & FP_NVP_(n_user_levels)
-       & FP_NVP_(user_levels)
-       & FP_NVP_(npartials)
-       & FP_NVP_(nfinedivs_p)
-       & FP_NVP_(partial_outindex)
-       & FP_NVP_(partial_outflag)
-       & FP_NVP_(partial_layeridx)
-       & FP_NVP_(bb_input)
-       & FP_NVP_(extinction)
-       & FP_NVP_(deltaus)
-       & FP_NVP_(omega)
-       & FP_NVP_(truncfac)
-       & FP_NVP_(l_extinction)
-       & FP_NVP_(l_deltaus)
-       & FP_NVP_(l_omega)
-       & FP_NVP_(l_truncfac)
-       & FP_NVP_(mu1)
-       & FP_NVP_(losw_paths)
-       & FP_NVP_(losp_paths)
-       & FP_NVP_(xfine)
-       & FP_NVP_(wfine)
-       & FP_NVP_(hfine)
-       & FP_NVP_(xfine_p)
-       & FP_NVP_(wfine_p)
-       & FP_NVP_(hfine_p)
-       & FP_NVP_(intensity_dta_dn)
-       & FP_NVP_(lp_jacobians_dta_dn)
-       & FP_NVP_(tcom1)
-       & FP_NVP_(l_tcom1)
-       & FP_NVP_(max_surfacewfs)
-       & FP_NVP_(do_sources_up)
-       & FP_NVP_(do_sources_up_p)
-       & FP_NVP_(do_surfacewfs)
-       & FP_NVP_(n_surfacewfs)
-       & FP_NVP_(surfbb)
-       & FP_NVP_(user_emissivity)
-       & FP_NVP_(ls_user_emissivity)
-       & FP_NVP_(intensity_dta_up)
-       & FP_NVP_(intensity_dts)
-       & FP_NVP_(lp_jacobians_dta_up)
-       & FP_NVP_(lp_jacobians_dts_up)
-       & FP_NVP_(ls_jacobians_dts)
-       & FP_NVP_(lostrans_up)
-       & FP_NVP_(lostrans_up_p)
-       & FP_NVP_(l_lostrans_up)
-       & FP_NVP_(l_lostrans_up_p)
-       & FP_NVP_(do_upwelling)
-       & FP_NVP_(do_dnwelling)
-       & FP_NVP_(xfine_up)
-       & FP_NVP_(wfine_up)
-       & FP_NVP_(hfine_up)
-       & FP_NVP_(xfine_dn)
-       & FP_NVP_(wfine_dn)
-       & FP_NVP_(hfine_dn)
-       & FP_NVP_(xfine_up_p)
-       & FP_NVP_(wfine_up_p)
-       & FP_NVP_(hfine_up_p)
-       & FP_NVP_(xfine_dn_p)
-       & FP_NVP_(wfine_dn_p)
-       & FP_NVP_(hfine_dn_p);
+  ar& FP_NVP_(maxgeoms) & FP_NVP_(maxlayers) & FP_NVP_(maxpartials) &
+      FP_NVP_(maxfine) & FP_NVP_(max_user_levels) & FP_NVP_(max_atmoswfs) &
+      FP_NVP_(do_thermset) & FP_NVP_(do_deltam_scaling) & FP_NVP_(do_partials) &
+      FP_NVP_(do_planpar) & FP_NVP_(do_enhanced_ps) & FP_NVP_(do_sources_dn) &
+      FP_NVP_(do_sources_dn_p) & FP_NVP_(do_profilewfs) & FP_NVP_(lvaryflags) &
+      FP_NVP_(lvarynums) & FP_NVP_(ngeoms) & FP_NVP_(nlayers) &
+      FP_NVP_(nfinedivs) & FP_NVP_(n_user_levels) & FP_NVP_(user_levels) &
+      FP_NVP_(npartials) & FP_NVP_(nfinedivs_p) & FP_NVP_(partial_outindex) &
+      FP_NVP_(partial_outflag) & FP_NVP_(partial_layeridx) & FP_NVP_(bb_input) &
+      FP_NVP_(extinction) & FP_NVP_(deltaus) & FP_NVP_(omega) &
+      FP_NVP_(truncfac) & FP_NVP_(l_extinction) & FP_NVP_(l_deltaus) &
+      FP_NVP_(l_omega) & FP_NVP_(l_truncfac) & FP_NVP_(mu1) &
+      FP_NVP_(losw_paths) & FP_NVP_(losp_paths) & FP_NVP_(xfine) &
+      FP_NVP_(wfine) & FP_NVP_(hfine) & FP_NVP_(xfine_p) & FP_NVP_(wfine_p) &
+      FP_NVP_(hfine_p) & FP_NVP_(intensity_dta_dn) &
+      FP_NVP_(lp_jacobians_dta_dn) & FP_NVP_(tcom1) & FP_NVP_(l_tcom1) &
+      FP_NVP_(max_surfacewfs) & FP_NVP_(do_sources_up) &
+      FP_NVP_(do_sources_up_p) & FP_NVP_(do_surfacewfs) &
+      FP_NVP_(n_surfacewfs) & FP_NVP_(surfbb) & FP_NVP_(user_emissivity) &
+      FP_NVP_(ls_user_emissivity) & FP_NVP_(intensity_dta_up) &
+      FP_NVP_(intensity_dts) & FP_NVP_(lp_jacobians_dta_up) &
+      FP_NVP_(lp_jacobians_dts_up) & FP_NVP_(ls_jacobians_dts) &
+      FP_NVP_(lostrans_up) & FP_NVP_(lostrans_up_p) & FP_NVP_(l_lostrans_up) &
+      FP_NVP_(l_lostrans_up_p) & FP_NVP_(do_upwelling) & FP_NVP_(do_dnwelling) &
+      FP_NVP_(xfine_up) & FP_NVP_(wfine_up) & FP_NVP_(hfine_up) &
+      FP_NVP_(xfine_dn) & FP_NVP_(wfine_dn) & FP_NVP_(hfine_dn) &
+      FP_NVP_(xfine_up_p) & FP_NVP_(wfine_up_p) & FP_NVP_(hfine_up_p) &
+      FP_NVP_(xfine_dn_p) & FP_NVP_(wfine_dn_p) & FP_NVP_(hfine_dn_p);
 
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void Fo_Thermal_Rtcalcs_Ilps::save([[maybe_unused]] Archive & a, [[maybe_unused]] const unsigned int version) const
+void Fo_Thermal_Rtcalcs_Ilps::save(
+    [[maybe_unused]] Archive& a,
+    [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void Fo_Thermal_Rtcalcs_Ilps::load([[maybe_unused]] Archive & ar, [[maybe_unused]] const unsigned int version)
+void Fo_Thermal_Rtcalcs_Ilps::load([[maybe_unused]] Archive& ar,
+                                   [[maybe_unused]] const unsigned int version)
 {
   // The arrays come back from serialization in C order. We need them
   // in fortran order, so change them to that.
@@ -925,4 +626,3 @@ FP_IMPLEMENT(Fo_Scalarss_Rtcalcs_Ilps);
 FP_IMPLEMENT(Fo_Scalarss_Spherfuncs);
 FP_IMPLEMENT(Fo_Thermal_Rtcalcs_I);
 FP_IMPLEMENT(Fo_Thermal_Rtcalcs_Ilps);
-

@@ -3,22 +3,20 @@
 #include <max_likelihood.h>
 #include <model_measure_bard.h>
 
-
 namespace FullPhysics {
 
 class BardMLProblem : virtual public MaxLikelihood,
-		      virtual public ModelMeasureBard {
+                      virtual public ModelMeasureBard {
 public:
-  BardMLProblem(const blitz::Array<double, 1>& measurement, 
+  BardMLProblem(const blitz::Array<double, 1>& measurement,
                 const blitz::Array<double, 1>& measurement_error_cov);
   virtual ~BardMLProblem() {}
-  void print(std::ostream& Os) const override
-  { Os << "BardMLProblem"; }
+  void print(std::ostream& Os) const override { Os << "BardMLProblem"; }
 private:
   BardMLProblem() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

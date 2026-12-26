@@ -3,30 +3,29 @@
 #include "fp_serialize_support.h"
 #include <gsl_mdm.h>
 #include <cost_minimizer_gsl.h>
-#include<cmath>
+#include <cmath>
 #include <memory>
-
 
 using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void CostMinimizerGSL::serialize(Archive & ar,
-				 [[maybe_unused]] const unsigned int version)
+void CostMinimizerGSL::serialize(Archive& ar,
+                                 [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(CostMinimizer)
-    & FP_NVP(Size_tol) & FP_NVP(Initial_step_size);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CostMinimizer) & FP_NVP(Size_tol) &
+      FP_NVP(Initial_step_size);
 }
 
 FP_IMPLEMENT(CostMinimizerGSL);
 
-
-
-boost::shared_ptr<IterativeSolver> cost_minimizer_gsl_create(
-                  const boost::shared_ptr<CostFunc>& cost, int max_cost_function_calls,
-                  double size_tol, const Array<double,1>& init_step_size, bool vrbs)
+boost::shared_ptr<IterativeSolver>
+cost_minimizer_gsl_create(const boost::shared_ptr<CostFunc>& cost,
+                          int max_cost_function_calls, double size_tol,
+                          const Array<double, 1>& init_step_size, bool vrbs)
 {
-  return boost::shared_ptr<IterativeSolver>(new CostMinimizerGSL( cost, max_cost_function_calls, size_tol, init_step_size, vrbs ));
+  return boost::shared_ptr<IterativeSolver>(new CostMinimizerGSL(
+      cost, max_cost_function_calls, size_tol, init_step_size, vrbs));
 }
 
 #ifdef HAVE_LUA
@@ -45,43 +44,41 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-
-
-
-void print_state( unsigned int iter, gsl_multimin_fminimizer * s, int status)
+        void print_state(unsigned int iter, gsl_multimin_fminimizer* s,
+                         int status)
 {
-  printf( "Solver '%s';  iter = %3u;  c(x) = %g;  gsl status = %s\n",
-          gsl_multimin_fminimizer_name(s), iter,
-          gsl_multimin_fminimizer_minimum(s), gsl_strerror(static_cast<int>(status)) );
+  printf("Solver '%s';  iter = %3u;  c(x) = %g;  gsl status = %s\n",
+         gsl_multimin_fminimizer_name(s), iter,
+         gsl_multimin_fminimizer_minimum(s),
+         gsl_strerror(static_cast<int>(status)));
 
-  printf( "Where x is\n" );
-  (void) gsl_vector_fprintf(stdout, gsl_multimin_fminimizer_x(s), "%25.14lf");
+  printf("Where x is\n");
+  (void)gsl_vector_fprintf(stdout, gsl_multimin_fminimizer_x(s), "%25.14lf");
 
-  printf( "Average distance from the simplex center to its vertices = %25.10lf\n",
-          gsl_multimin_fminimizer_size(s) );
+  printf(
+      "Average distance from the simplex center to its vertices = %25.10lf\n",
+      gsl_multimin_fminimizer_size(s));
 
-  printf( "\n" );
+  printf("\n");
 }
 
-
-
 CostMinimizerGSL::CostMinimizerGSL(const boost::shared_ptr<CostFunc>& p,
-                                   int max_cost_function_calls, double size_tol, 
-                                   const Array<double,1>& init_step_size,
+                                   int max_cost_function_calls, double size_tol,
+                                   const Array<double, 1>& init_step_size,
                                    bool vrbs)
-  : CostMinimizer(p, max_cost_function_calls, vrbs),
-    Size_tol(size_tol), Initial_step_size(init_step_size)
+  : CostMinimizer(p, max_cost_function_calls, vrbs), Size_tol(size_tol),
+    Initial_step_size(init_step_size)
 {
-  if( (init_step_size.size() > 0) &&
-      (static_cast<int>(init_step_size.size()) != p->expected_parameter_size())) {
+  if((init_step_size.size() > 0) && (static_cast<int>(init_step_size.size()) !=
+                                     p->expected_parameter_size())) {
     Exception e;
-    e << "If initial-step-size provided, its size must be equal to the expected-parameter-size:\n"
+    e << "If initial-step-size provided, its size must be equal to the "
+         "expected-parameter-size:\n"
       << " Initial-step-size: " << init_step_size.size() << "\n"
       << " Expected-parameter-size: " << p->expected_parameter_size() << "\n";
     throw e;
   }
 }
-
 
 void CostMinimizerGSL::solve()
 {
@@ -89,7 +86,7 @@ void CostMinimizerGSL::solve()
   gsl_multimin_function f = gsl_get_mdm(&(*P));
 
   // select the solver
-  const gsl_multimin_fminimizer_type * T = get_gsl_multimin_fminimizer();
+  const gsl_multimin_fminimizer_type* T = get_gsl_multimin_fminimizer();
 
   // for gsl status
   int gsl_status = GSL_FAILURE;
@@ -98,22 +95,25 @@ void CostMinimizerGSL::solve()
   // Owned here so they are freed however solve() ends, an exception
   // from the cost function included.
   std::unique_ptr<gsl_multimin_fminimizer, void (*)(gsl_multimin_fminimizer*)>
-    s_owner(gsl_multimin_fminimizer_alloc(T, f.n), gsl_multimin_fminimizer_free);
-  gsl_multimin_fminimizer *s = s_owner.get();
+      s_owner(gsl_multimin_fminimizer_alloc(T, f.n),
+              gsl_multimin_fminimizer_free);
+  gsl_multimin_fminimizer* s = s_owner.get();
 
   blitz::Array<double, 1> X(P->parameters());
 
-  std::unique_ptr<gsl_vector, void (*)(gsl_vector*)>
-    ss_owner(gsl_vector_alloc(f.n), gsl_vector_free);
-  gsl_vector *ss = ss_owner.get();
+  std::unique_ptr<gsl_vector, void (*)(gsl_vector*)> ss_owner(
+      gsl_vector_alloc(f.n), gsl_vector_free);
+  gsl_vector* ss = ss_owner.get();
   bool ss_initialized = false;
   //
-  if( ss ) {
+  if(ss) {
     //  Choosing a good initial step-size is in itself a
     //  research topic.
 
     if(Initial_step_size.size() > 0) {
-      ss_initialized = (gsl_vector_memcpy(ss, GslVector(Initial_step_size).gsl()) == GSL_SUCCESS);
+      ss_initialized =
+          (gsl_vector_memcpy(ss, GslVector(Initial_step_size).gsl()) ==
+           GSL_SUCCESS);
     } else {
 
       // Here is a simple choice.
@@ -122,8 +122,8 @@ void CostMinimizerGSL::solve()
 
       // Another common choice.
       //
-//      for( size_t i=0; i<f.n; i++ )
-//        gsl_vector_set( ss, i, (X(i)==0.0)?0.00025:0.05 );
+      //      for( size_t i=0; i<f.n; i++ )
+      //        gsl_vector_set( ss, i, (X(i)==0.0)?0.00025:0.05 );
 
       ss_initialized = true;
     }
@@ -131,8 +131,9 @@ void CostMinimizerGSL::solve()
 
   int num_step = 0;
   stat = UNTRIED;
-  if( s && ss_initialized )
-    if( !(gsl_status = gsl_multimin_fminimizer_set(s, &f, GslVector(X).gsl(), ss)) ) {
+  if(s && ss_initialized)
+    if(!(gsl_status =
+             gsl_multimin_fminimizer_set(s, &f, GslVector(X).gsl(), ss))) {
       stat = CONTINUE;
       do {
         num_step++;
@@ -151,12 +152,13 @@ void CostMinimizerGSL::solve()
         // minimum or some other reason.
         //
         gsl_status = gsl_multimin_fminimizer_iterate(s);
-        if( (gsl_status != GSL_SUCCESS) && (gsl_status != GSL_ENOPROG) ) {
+        if((gsl_status != GSL_SUCCESS) && (gsl_status != GSL_ENOPROG)) {
           stat = ERROR;
           break;
         }
 
-        gsl_status_s = gsl_multimin_test_size(gsl_multimin_fminimizer_size(s), Size_tol);
+        gsl_status_s =
+            gsl_multimin_test_size(gsl_multimin_fminimizer_size(s), Size_tol);
         if(gsl_status_s == GSL_SUCCESS) {
           stat = SUCCESS;
           break;
@@ -167,8 +169,10 @@ void CostMinimizerGSL::solve()
           break;
         }
 
-        if( verbose ) print_state(static_cast<unsigned int>(num_step), s, gsl_status_s);
-      } while (gsl_status_s == GSL_CONTINUE && P->num_cost_evaluations() < max_cost_f_calls);
+        if(verbose)
+          print_state(static_cast<unsigned int>(num_step), s, gsl_status_s);
+      } while(gsl_status_s == GSL_CONTINUE &&
+              P->num_cost_evaluations() < max_cost_f_calls);
     }
 
   // The following two lines are only for recording purpose.
@@ -176,7 +180,7 @@ void CostMinimizerGSL::solve()
   record_cost_at_accepted_point(P->cost());
   record_accepted_point(P->parameters());
 
-  if( verbose && (stat != CONTINUE) )
-    print_state( static_cast<unsigned int>(num_step), s, ((stat == ERROR)?gsl_status:gsl_status_s) );
-
+  if(verbose && (stat != CONTINUE))
+    print_state(static_cast<unsigned int>(num_step), s,
+                ((stat == ERROR) ? gsl_status : gsl_status_s));
 }

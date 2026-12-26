@@ -6,11 +6,11 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void InstrumentDoppler::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void InstrumentDoppler::serialize(Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase)
-    & FP_NVP(vel_units);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase) &
+      FP_NVP(vel_units);
 }
 
 FP_IMPLEMENT(InstrumentDoppler);
@@ -19,20 +19,22 @@ FP_IMPLEMENT(InstrumentDoppler);
 #include "register_lua.h"
 #include "state_mapping_at_indexes.h"
 
-boost::shared_ptr<SpectrumEffect> instrument_doppler_create(const double Relative_velocity_value,
-                                                            const std::string& Relative_velocity_units,
-                                                            bool retrieved)
+boost::shared_ptr<SpectrumEffect>
+instrument_doppler_create(const double Relative_velocity_value,
+                          const std::string& Relative_velocity_units,
+                          bool retrieved)
 {
-    blitz::Array<bool, 1> Flag(1);
-    Flag(0) = retrieved;
+  blitz::Array<bool, 1> Flag(1);
+  Flag(0) = retrieved;
 
-    boost::shared_ptr<StateMapping> mapping =
-        boost::make_shared<StateMappingAtIndexes>(Flag);
+  boost::shared_ptr<StateMapping> mapping =
+      boost::make_shared<StateMappingAtIndexes>(Flag);
 
-    boost::shared_ptr<InstrumentDoppler> inst_doppl =
-        boost::make_shared<InstrumentDoppler>(Relative_velocity_value, Relative_velocity_units, mapping);
+  boost::shared_ptr<InstrumentDoppler> inst_doppl =
+      boost::make_shared<InstrumentDoppler>(Relative_velocity_value,
+                                            Relative_velocity_units, mapping);
 
-    return inst_doppl;
+  return inst_doppl;
 }
 
 // clang-format off
@@ -46,8 +48,10 @@ REGISTER_LUA_DERIVED_CLASS(InstrumentDoppler, SpectrumEffect)
 REGISTER_LUA_END()
 // clang-format on
 #endif
- 
-InstrumentDoppler::InstrumentDoppler(const DoubleWithUnit& Relative_velocity, boost::shared_ptr<StateMapping> Mapping)
+
+        InstrumentDoppler::InstrumentDoppler(
+            const DoubleWithUnit& Relative_velocity,
+            boost::shared_ptr<StateMapping> Mapping)
   : vel_units(Relative_velocity.units)
 {
   Array<double, 1> c(1);
@@ -57,7 +61,7 @@ InstrumentDoppler::InstrumentDoppler(const DoubleWithUnit& Relative_velocity, bo
 
 InstrumentDoppler::InstrumentDoppler(const double Relative_velocity_value,
                                      const std::string& Relative_velocity_units,
-                                     boost::shared_ptr<StateMapping> Mapping) 
+                                     boost::shared_ptr<StateMapping> Mapping)
   : vel_units(Relative_velocity_units)
 {
   Array<double, 1> c(1);
@@ -65,7 +69,9 @@ InstrumentDoppler::InstrumentDoppler(const double Relative_velocity_value,
   init(c, Mapping);
 }
 
-void InstrumentDoppler::apply_effect(Spectrum& Spec, [[maybe_unused]] const ForwardModelSpectralGrid& Forward_model_grid) const
+void InstrumentDoppler::apply_effect(
+    Spectrum& Spec,
+    [[maybe_unused]] const ForwardModelSpectralGrid& Forward_model_grid) const
 {
   // Compute the wavelengths of the object in (2) in the spacecraft frame of reference.
   // Let v_ei be the relative velocity between earth and the instrument (=spacecraft).
@@ -77,25 +83,26 @@ void InstrumentDoppler::apply_effect(Spectrum& Spec, [[maybe_unused]] const Forw
   const SpectralDomain& sd = Spec.spectral_domain();
   ArrayAd<double, 1> doppler_val = mapping->mapped_state(coefficient());
   AutoDerivative<double> factor =
-    1.0 + doppler_val(0) / OldConstant::speed_of_light.value;
+      1.0 + doppler_val(0) / OldConstant::speed_of_light.value;
   Array<AutoDerivative<double>, 1> shifted(sd.data().rows());
   for(int w_idx = 0; w_idx < shifted.rows(); w_idx++) {
-    if (sd.type_preference() == SpectralDomain::PREFER_WAVELENGTH)
+    if(sd.type_preference() == SpectralDomain::PREFER_WAVELENGTH)
       shifted(w_idx) = sd.data_ad()(w_idx) / factor;
     else
       shifted(w_idx) = sd.data_ad()(w_idx) * factor;
   }
   if(sd.sample_index().rows() > 0)
-    Spec.spectral_domain() = SpectralDomain(ArrayAd<double, 1>(shifted),
-                                            sd.sample_index().copy(),
-                                            sd.units());
+    Spec.spectral_domain() = SpectralDomain(
+        ArrayAd<double, 1>(shifted), sd.sample_index().copy(), sd.units());
   else
-    Spec.spectral_domain() = SpectralDomain(ArrayAd<double, 1>(shifted),
-                                            sd.units());
+    Spec.spectral_domain() =
+        SpectralDomain(ArrayAd<double, 1>(shifted), sd.units());
 }
 
-void InstrumentDoppler::print(std::ostream& Os, [[maybe_unused]] bool Short_form) const
+void InstrumentDoppler::print(std::ostream& Os,
+                              [[maybe_unused]] bool Short_form) const
 {
   Os << "InstrumentDoppler" << std::endl
-     << "   Relative velocity: " << coefficient().value() << " " << vel_units << std::endl;
+     << "   Relative velocity: " << coefficient().value() << " " << vel_units
+     << std::endl;
 }

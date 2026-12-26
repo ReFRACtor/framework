@@ -6,20 +6,19 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void AltitudeHydrostaticCache::serialize(Archive & ar,
-				    [[maybe_unused]] const unsigned int version)
+void AltitudeHydrostaticCache::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(CacheInvalidatedObserver);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CacheInvalidatedObserver);
 }
 
 template<class Archive>
-void AltitudeHydrostatic::serialize(Archive & ar,
-				    [[maybe_unused]] const unsigned int version)
+void AltitudeHydrostatic::serialize(Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Altitude)
-    & FP_NVP(latitude) & FP_NVP(surface_height)
-    & FP_NVP(cache)
-    & FP_NVP(p) & FP_NVP(t) & FP_NVP(num_sublayer);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Altitude) & FP_NVP(latitude) &
+      FP_NVP(surface_height) & FP_NVP(cache) & FP_NVP(p) & FP_NVP(t) &
+      FP_NVP(num_sublayer);
   cache->set_owner(this);
 }
 
@@ -38,10 +37,14 @@ REGISTER_LUA_END()
 
 #endif
 
-
-inline double sqr(double x) {return x * x;}
-inline AutoDerivative<double> sqr(const AutoDerivative<double>& x) 
-{return x * x;}
+            inline double sqr(double x)
+{
+  return x * x;
+}
+inline AutoDerivative<double> sqr(const AutoDerivative<double>& x)
+{
+  return x * x;
+}
 
 //-----------------------------------------------------------------------
 /// This is a direct transliteration of the old Fortran code to
@@ -74,37 +77,40 @@ inline AutoDerivative<double> sqr(const AutoDerivative<double>& x)
 ///  variation coming entirely from the variation of surface r with latitude.
 //-----------------------------------------------------------------------
 
-AutoDerivative<double> AltitudeHydrostatic::gravity_calc(double gdlat, 
-                                                         AutoDerivative<double> altit) const
+AutoDerivative<double>
+AltitudeHydrostatic::gravity_calc(double gdlat,
+                                  AutoDerivative<double> altit) const
 {
-  double gclat;                        // geocentric latitude (radians)
-  AutoDerivative<double> radius; 
-                                // radial distance (metres)
-  AutoDerivative<double> ff,hh;
-                                // scratch variables
+  double gclat; // geocentric latitude (radians)
+  AutoDerivative<double> radius;
+  // radial distance (metres)
+  AutoDerivative<double> ff, hh;
+  // scratch variables
 
-  const double d2r=3.14159265/180;
-  const double gm=3.9862216e+14;
-  const double omega=7.292116E-05;
-  const double con=.006738;
-  const double shc=1.6235e-03;
-  const double eqrad=6378178;
-  const double ge=gm/sqr(eqrad); // = gravity at Re
+  const double d2r = 3.14159265 / 180;
+  const double gm = 3.9862216e+14;
+  const double omega = 7.292116E-05;
+  const double con = .006738;
+  const double shc = 1.6235e-03;
+  const double eqrad = 6378178;
+  const double ge = gm / sqr(eqrad); // = gravity at Re
 
-//  Convert from geodetic latitude (GDLAT) to geocentric latitude (GCLAT).
-  gclat=atan(tan(d2r*gdlat)/(1+con));  // radians
-  radius=1000*altit+eqrad/sqrt(1.+con*sqr(sin(gclat)));
-  ff=sqr(radius/eqrad);
-  hh=radius*sqr(omega);
-  return (ge*(1-shc*(3*sqr(sin(gclat))-1)/ff)/ff-hh*sqr(cos(gclat)))
-    *(1+0.5*sqr(sin(gclat)*cos(gclat)*(hh/ge+2*shc/sqr(ff))));
+  //  Convert from geodetic latitude (GDLAT) to geocentric latitude (GCLAT).
+  gclat = atan(tan(d2r * gdlat) / (1 + con)); // radians
+  radius = 1000 * altit + eqrad / sqrt(1. + con * sqr(sin(gclat)));
+  ff = sqr(radius / eqrad);
+  hh = radius * sqr(omega);
+  return (ge * (1 - shc * (3 * sqr(sin(gclat)) - 1) / ff) / ff -
+          hh * sqr(cos(gclat))) *
+         (1 +
+          0.5 * sqr(sin(gclat) * cos(gclat) * (hh / ge + 2 * shc / sqr(ff))));
 }
 
 //-----------------------------------------------------------------------
 /// Solve the hydrostatic equation to find the altitude and
 /// gravitational acceleration at each pressure level.
 ///
-/// Gravity is calculated on a finer grid (sublayers) in order to 
+/// Gravity is calculated on a finer grid (sublayers) in order to
 /// create a smoother gravity profile
 ///
 /// Greater accuracy would be obtained by using Tvbar instead of Tbar
@@ -114,70 +120,75 @@ AutoDerivative<double> AltitudeHydrostatic::gravity_calc(double gdlat,
 /// Where shbar would be calculated in a similar manner to pbar, tbar
 //-----------------------------------------------------------------------
 
-void AltitudeHydrostatic::altitude_calc
-(const ArrayAdWithUnit<double, 1>& press_grid, 
- const ArrayAdWithUnit<double, 1>& temp_grid) const
+void AltitudeHydrostatic::altitude_calc(
+    const ArrayAdWithUnit<double, 1>& press_grid,
+    const ArrayAdWithUnit<double, 1>& temp_grid) const
 {
   // Gas constant for dry air, in J g^{-1} K^{-1}
-  const double Rd = OldConstant::gas_constant / OldConstant::molar_weight_dry_air;
+  const double Rd =
+      OldConstant::gas_constant / OldConstant::molar_weight_dry_air;
 
   //const double epsilon = OldConstant::molar_weight_water / OldConstant::molar_weight_dry_air;
   // constant used in calculating virtual temp, ~0.61.
   // Would be used if had access to specific humidity in this routine
   //const double eps2 = (1.0-epsilon)/epsilon;
 
-  Array<AutoDerivative<double>, 1> pg(press_grid.convert(units::Pa).value.to_array());
+  Array<AutoDerivative<double>, 1> pg(
+      press_grid.convert(units::Pa).value.to_array());
   ArrayAd<double, 1> tg(temp_grid.convert(units::K).value);
 
-  ArrayAd<double, 1> altv(press_grid.value.rows(), 
-                          std::max(press_grid.number_variable(),
-                                   temp_grid.number_variable()));
+  ArrayAd<double, 1> altv(
+      press_grid.value.rows(),
+      std::max(press_grid.number_variable(), temp_grid.number_variable()));
 
-  ArrayAd<double, 1> psublayer((press_grid.rows()-1)*num_sublayer, press_grid.number_variable());
-  ArrayAd<double, 1> gravv((altv.rows()-1)*num_sublayer, altv.number_variable());
+  ArrayAd<double, 1> psublayer((press_grid.rows() - 1) * num_sublayer,
+                               press_grid.number_variable());
+  ArrayAd<double, 1> gravv((altv.rows() - 1) * num_sublayer,
+                           altv.number_variable());
 
   // Calculate altitude and gravity at surface using known altitude
-  altv(altv.rows() - 1) = (surface_height.value < 0 ? 0 : 
-                           surface_height.convert(units::km).value);
+  altv(altv.rows() - 1) =
+      (surface_height.value < 0 ? 0 : surface_height.convert(units::km).value);
 
   // Calculate altitude and gravity constant
   for(int lev_idx = pg.rows() - 1; lev_idx > 0; lev_idx--) {
-    AutoDerivative<double> dp = (pg(lev_idx-1) - pg(lev_idx)) / num_sublayer;
-    AutoDerivative<double> dt = (tg(lev_idx-1) - tg(lev_idx)) / num_sublayer;
+    AutoDerivative<double> dp = (pg(lev_idx - 1) - pg(lev_idx)) / num_sublayer;
+    AutoDerivative<double> dt = (tg(lev_idx - 1) - tg(lev_idx)) / num_sublayer;
     AutoDerivative<double> zlo = altv(lev_idx);
     for(int sub_count = 0; sub_count < num_sublayer; sub_count++) {
-      int sub_idx = (lev_idx-1) * num_sublayer + num_sublayer - sub_count - 1;
-      AutoDerivative<double> plo = pg(lev_idx) + sub_count * dp; 
+      int sub_idx = (lev_idx - 1) * num_sublayer + num_sublayer - sub_count - 1;
+      AutoDerivative<double> plo = pg(lev_idx) + sub_count * dp;
       psublayer(sub_idx) = plo + 0.5 * dp;
-      AutoDerivative<double> logratio = log( plo / ( plo + dp ) );
+      AutoDerivative<double> logratio = log(plo / (plo + dp));
 
       AutoDerivative<double> tlo = tg(lev_idx) + sub_count * dt;
       AutoDerivative<double> tbar = tlo + 0.5 * dt;
 
       gravv(sub_idx) = gravity_calc(latitude.convert(units::deg).value, zlo);
       AutoDerivative<double> dz = (Rd * tbar / gravv(sub_idx)) * logratio;
-      gravv(sub_idx) = gravity_calc(latitude.convert(units::deg).value, zlo+0.5*dz);
-      zlo = zlo + dz; 
+      gravv(sub_idx) =
+          gravity_calc(latitude.convert(units::deg).value, zlo + 0.5 * dz);
+      zlo = zlo + dz;
     }
-    altv(lev_idx-1) = zlo; 
+    altv(lev_idx - 1) = zlo;
   }
 
-  std::vector<AutoDerivative<double> > plevlist;
-  std::vector<AutoDerivative<double> > altlist;
+  std::vector<AutoDerivative<double>> plevlist;
+  std::vector<AutoDerivative<double>> altlist;
   for(int i = 0; i < pg.rows(); ++i) {
     plevlist.push_back(pg(i));
     altlist.push_back(altv(i));
   }
-  std::vector<AutoDerivative<double> > playlist;
-  std::vector<AutoDerivative<double> > glist;
+  std::vector<AutoDerivative<double>> playlist;
+  std::vector<AutoDerivative<double>> glist;
   for(int i = 0; i < psublayer.rows(); ++i) {
     playlist.push_back(psublayer(i));
     glist.push_back(gravv(i));
   }
-  cache->alt = boost::make_shared<AltitudeHydrostaticCache::lin_type>
-    (plevlist.begin(), plevlist.end(), altlist.begin());
-  cache->grav = boost::make_shared<AltitudeHydrostaticCache::lin_type>
-    (playlist.begin(), playlist.end(), glist.begin());
+  cache->alt = boost::make_shared<AltitudeHydrostaticCache::lin_type>(
+      plevlist.begin(), plevlist.end(), altlist.begin());
+  cache->grav = boost::make_shared<AltitudeHydrostaticCache::lin_type>(
+      playlist.begin(), playlist.end(), glist.begin());
 }
 
 //-----------------------------------------------------------------------
@@ -185,14 +196,12 @@ void AltitudeHydrostatic::altitude_calc
 /// and height in meters.
 //-----------------------------------------------------------------------
 
-AltitudeHydrostatic::AltitudeHydrostatic
-(const boost::shared_ptr<Pressure>& P, const boost::shared_ptr<Temperature>& T,
- const DoubleWithUnit& Latitude, const DoubleWithUnit& Surface_height, const int Num_sublayer)
-: latitude(Latitude),
-  surface_height(Surface_height),
-  p(P),
-  t(T),
-  num_sublayer(Num_sublayer)
+AltitudeHydrostatic::AltitudeHydrostatic(
+    const boost::shared_ptr<Pressure>& P,
+    const boost::shared_ptr<Temperature>& T, const DoubleWithUnit& Latitude,
+    const DoubleWithUnit& Surface_height, const int Num_sublayer)
+  : latitude(Latitude), surface_height(Surface_height), p(P), t(T),
+    num_sublayer(Num_sublayer)
 {
   cache = boost::make_shared<AltitudeHydrostaticCache>();
   cache->set_owner(this);
@@ -213,7 +222,6 @@ void AltitudeHydrostaticCache::fill_cache(const AltitudeHydrostatic& A)
   Array<AutoDerivative<double>, 1> tgrid(pgrid.rows());
   for(int i = 0; i < tgrid.rows(); ++i)
     tgrid(i) = A.t->temperature(pgrid(i)).convert(units::K).value;
-  A.altitude_calc(pgrid, ArrayAdWithUnit<double, 1>(ArrayAd<double, 1>(tgrid),
-						    units::K));
+  A.altitude_calc(
+      pgrid, ArrayAdWithUnit<double, 1>(ArrayAd<double, 1>(tgrid), units::K));
 }
-

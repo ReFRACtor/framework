@@ -5,11 +5,11 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void StokesCoefficientConstant::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void StokesCoefficientConstant::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StokesCoefficient)
-    & FP_NVP(stokes_coeff);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StokesCoefficient) &
+      FP_NVP(stokes_coeff);
 }
 
 FP_IMPLEMENT(StokesCoefficientConstant);
@@ -23,11 +23,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-//-----------------------------------------------------------------------
-StokesCoefficientConstant::StokesCoefficientConstant
-(const blitz::Array<double, 2>& Stokes_coeff)
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    //-----------------------------------------------------------------------
+    StokesCoefficientConstant::StokesCoefficientConstant(
+        const blitz::Array<double, 2>& Stokes_coeff)
 {
   stokes_coeff.resize(Stokes_coeff.shape(), 0);
   stokes_coeff = Stokes_coeff;
@@ -40,4 +40,3 @@ void StokesCoefficientConstant::print(std::ostream& Os) const
   opad << stokes_coefficient().value();
   opad.strict_sync();
 }
-

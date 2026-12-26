@@ -5,7 +5,7 @@
 #include "log_interpolate.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This does a Low Stream Interpolator correction to another
   RadiativeTransfer object. There is a paper in the doc directory "LSI
   Paper.pdf" which describes this algorithm. Note that the paper
@@ -21,50 +21,60 @@ class LsiRt : public RadiativeTransferFixedStokesCoefficient {
 public:
   LsiRt(const boost::shared_ptr<RadiativeTransferSingleWn>& Low_stream_rt,
         const boost::shared_ptr<RadiativeTransferSingleWn>& High_stream_rt,
-        const std::string& Lsi_fname, 
+        const std::string& Lsi_fname,
         double Water_vapor_fraction_threshold = 0.8);
   LsiRt(const boost::shared_ptr<RadiativeTransferSingleWn>& Low_stream_rt,
         const boost::shared_ptr<RadiativeTransferSingleWn>& High_stream_rt,
-        const HdfFile& Config_file,
-        const std::string& Lsi_group = "LSI",
+        const HdfFile& Config_file, const std::string& Lsi_group = "LSI",
         double Water_vapor_fraction_threshold = 0.8);
   virtual ~LsiRt() {}
-  int number_stokes() const override
-  { return high_stream_rt->number_stokes(); }
-  blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const override;
-  ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain, int Spec_index) const override;
-  virtual ArrayAd<double, 2> correction_only(const SpectralDomain& Spec_domain, int Spec_index) const;
+  int number_stokes() const override { return high_stream_rt->number_stokes(); }
+  blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
+                                 int Spec_index) const override;
+  ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,
+                                         int Spec_index) const override;
+  virtual ArrayAd<double, 2> correction_only(const SpectralDomain& Spec_domain,
+                                             int Spec_index) const;
   void print(std::ostream& Os, bool Short_form = false) const override;
-  boost::shared_ptr<RadiativeTransfer> low_stream_radiative_transfer() const { return low_stream_rt; }
-  boost::shared_ptr<RadiativeTransfer> high_stream_radiative_transfer() const { return high_stream_rt; }
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override
-  { std::vector<boost::shared_ptr<GenericObject> > res
-      = RadiativeTransferFixedStokesCoefficient::subobject_list();
+  boost::shared_ptr<RadiativeTransfer> low_stream_radiative_transfer() const
+  {
+    return low_stream_rt;
+  }
+  boost::shared_ptr<RadiativeTransfer> high_stream_radiative_transfer() const
+  {
+    return high_stream_rt;
+  }
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res =
+        RadiativeTransferFixedStokesCoefficient::subobject_list();
     res.push_back(low_stream_rt);
     res.push_back(high_stream_rt);
     return res;
   }
 private:
-  void calc_correction(const SpectralDomain& Spec_domain, int Spec_index, bool Calc_jacobian, bool Skip_stokes_calc) const;
+  void calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
+                       bool Calc_jacobian, bool Skip_stokes_calc) const;
   boost::shared_ptr<RadiativeTransferSingleWn> low_stream_rt, high_stream_rt;
-  std::vector<std::vector<double> > optical_depth_boundary;
+  std::vector<std::vector<double>> optical_depth_boundary;
   std::vector<std::string> main_gas;
   double wv_threshold;
   mutable blitz::Array<double, 2> stokes_only;
   mutable ArrayAd<double, 2> stokes_and_jac;
   mutable ArrayAd<double, 1> gas_opd;
   mutable blitz::Array<int, 1> wv_index;
-  typedef LinearInterpolate<AutoDerivative<double>, 
-       blitz::Array<AutoDerivative<double>, 1> > linear_interp_type;
-  typedef LogLinearInterpolate<AutoDerivative<double>, 
-       blitz::Array<AutoDerivative<double>, 1> > log_linear_interp_type;
+  typedef LinearInterpolate<AutoDerivative<double>,
+                            blitz::Array<AutoDerivative<double>, 1>>
+      linear_interp_type;
+  typedef LogLinearInterpolate<AutoDerivative<double>,
+                               blitz::Array<AutoDerivative<double>, 1>>
+      log_linear_interp_type;
   mutable std::vector<linear_interp_type> linear_interp;
   mutable std::vector<log_linear_interp_type> log_linear_interp;
   LsiRt() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

@@ -56,7 +56,8 @@ int main(int Argc, char* Argv[])
   GlobalFixture fixture;
   if(!golden_platform_is_reference())
     std::cerr << "Warning: the golden archives are compared on Linux x86_64 "
-      "only; this is " << golden_platform() << std::endl;
+                 "only; this is "
+              << golden_platform() << std::endl;
   int nwritten = 0, nfail = 0;
   for(const auto& g : golden_generated_groups())
     for(const auto& e : golden_entries(g)) {
@@ -84,7 +85,8 @@ int main(int Argc, char* Argv[])
   if(nfail > 0)
     std::cout << ", " << nfail << " failed";
   std::cout << ". Check git status and git diff (new files to add, "
-    "removed entries to delete: golden_archive/no_orphan_files lists them)."
+               "removed entries to delete: golden_archive/no_orphan_files "
+               "lists them)."
             << std::endl;
   return nfail > 0 ? 1 : 0;
 }

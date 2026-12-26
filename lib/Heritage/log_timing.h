@@ -6,7 +6,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This is a helper class that logs basic timing information to the
   Logger.
 *******************************************************************/
@@ -16,7 +16,7 @@ public:
   LogTiming();
   virtual ~LogTiming() {};
   void notify_update(const ConnorSolver& Solver) override;
-  virtual void print(std::ostream& Os) const { Os << "LogTiming";}
+  virtual void print(std::ostream& Os) const { Os << "LogTiming"; }
   virtual void write_to_log(const std::string& Prefix = "") const;
 private:
   int number_divergent;

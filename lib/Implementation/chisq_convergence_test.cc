@@ -13,8 +13,8 @@ BOOST_AUTO_TEST_CASE(basic)
   bool has_converged, convergence_failed, step_diverged;
   double gamma = 0.0;
   fs2.number_iteration = 1;
-  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, 
-			 gamma, step_diverged);
+  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, gamma,
+                         step_diverged);
   BOOST_CHECK_EQUAL(has_converged, false);
   BOOST_CHECK_EQUAL(convergence_failed, false);
   BOOST_CHECK_EQUAL(step_diverged, false);
@@ -22,8 +22,8 @@ BOOST_AUTO_TEST_CASE(basic)
   fs2.chisq_measured = 0.1;
   fs1.chisq_measured = 1.0;
   fs2.number_iteration = 2;
-  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, 
-			 gamma, step_diverged);
+  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, gamma,
+                         step_diverged);
   BOOST_CHECK_EQUAL(has_converged, false);
   BOOST_CHECK_EQUAL(convergence_failed, false);
   BOOST_CHECK_EQUAL(step_diverged, false);
@@ -31,31 +31,31 @@ BOOST_AUTO_TEST_CASE(basic)
   gamma = 0.0;
   fs2.chisq_measured = 1.0;
   fs1.chisq_measured = 0.1;
-  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, 
-			 gamma, step_diverged);
+  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, gamma,
+                         step_diverged);
   BOOST_CHECK_EQUAL(has_converged, false);
   BOOST_CHECK_EQUAL(convergence_failed, false);
   BOOST_CHECK_EQUAL(step_diverged, true);
   BOOST_CHECK_CLOSE(1.0 + gamma, 10.0, 1e-8);
   gamma = 0.0;
   fs2.number_iteration = 50;
-  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, 
-			 gamma, step_diverged);
+  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, gamma,
+                         step_diverged);
   BOOST_CHECK_EQUAL(has_converged, false);
   BOOST_CHECK_EQUAL(convergence_failed, true);
   BOOST_CHECK_EQUAL(step_diverged, false);
   BOOST_CHECK_CLOSE(1.0 + gamma, 1.0, 1e-8);
   fs2.chisq_measured = 1e-8;
   fs2.number_iteration = 2;
-  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, 
-			 gamma, step_diverged);
+  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, gamma,
+                         step_diverged);
   BOOST_CHECK_EQUAL(has_converged, true);
   BOOST_CHECK_EQUAL(convergence_failed, false);
   BOOST_CHECK_EQUAL(step_diverged, false);
   BOOST_CHECK_CLOSE(1.0 + gamma, 1.0, 1e-8);
   fs2.chisq_measured = fs1.chisq_measured * 0.99999999;
-  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, 
-			 gamma, step_diverged);
+  conv.convergence_check(fs1, fs2, has_converged, convergence_failed, gamma,
+                         step_diverged);
   BOOST_CHECK_EQUAL(has_converged, true);
   BOOST_CHECK_EQUAL(convergence_failed, false);
   BOOST_CHECK_EQUAL(step_diverged, false);
@@ -79,15 +79,18 @@ BOOST_AUTO_TEST_CASE(evaluate_quality)
   c = 1, 1;
   // A fit that failed has no quality
   fs.fit_succeeded = false;
-  CHECK_THROW_EXCEPTION_CONTAINS(conv.evaluate_quality(fs, r, c),
-                                 "Can not evaulate quality when the fit has not succeeded");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      conv.evaluate_quality(fs, r, c),
+      "Can not evaulate quality when the fit has not succeeded");
   fs.fit_succeeded = true;
   fs.chisq_measured = 0.5;
   conv.evaluate_quality(fs, r, c);
-  BOOST_CHECK_EQUAL(static_cast<int>(fs.outcome), static_cast<int>(FitStatistic::CONVERGE_ALL_BAND_OK));
+  BOOST_CHECK_EQUAL(static_cast<int>(fs.outcome),
+                    static_cast<int>(FitStatistic::CONVERGE_ALL_BAND_OK));
   fs.chisq_measured = 2.0;
   conv.evaluate_quality(fs, r, c);
-  BOOST_CHECK_EQUAL(static_cast<int>(fs.outcome), static_cast<int>(FitStatistic::CONVERGE_NOT_ALL_BAND_OK));
+  BOOST_CHECK_EQUAL(static_cast<int>(fs.outcome),
+                    static_cast<int>(FitStatistic::CONVERGE_NOT_ALL_BAND_OK));
 }
 
 // Origin: F0 step 9, bug 163
@@ -99,8 +102,9 @@ BOOST_AUTO_TEST_CASE(drop_factor_range)
   BOOST_CHECK_NO_THROW(ChisqConvergence(0.001, 0.0, 10));
   CHECK_THROW_EXCEPTION_CONTAINS(ChisqConvergence(0.001, 1.5, 10), "1.5");
   CHECK_THROW_EXCEPTION_CONTAINS(ChisqConvergence(0.001, -0.5, 10), "-0.5");
-  BOOST_CHECK_THROW(ChisqConvergence(0.001, std::numeric_limits<double>::quiet_NaN(), 10),
-                    Exception);
+  BOOST_CHECK_THROW(
+      ChisqConvergence(0.001, std::numeric_limits<double>::quiet_NaN(), 10),
+      Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -5,11 +5,10 @@ using namespace FullPhysics;
 
 template<class Archive>
 void Temperature::serialize(Archive& ar,
-			 [[maybe_unused]] const unsigned int version)
+                            [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableTemperature);
-    
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableTemperature);
 }
 
 FP_IMPLEMENT(Temperature);
@@ -27,8 +26,9 @@ REGISTER_LUA_END()
 /// Return temperature at the pressure grid.
 //-----------------------------------------------------------------------
 
-ArrayAdWithUnit<double, 1> Temperature::temperature_grid(const Pressure& P, Pressure::PressureGridType Gtype) 
-const
+ArrayAdWithUnit<double, 1>
+Temperature::temperature_grid(const Pressure& P,
+                              Pressure::PressureGridType Gtype) const
 {
   ArrayAdWithUnit<double, 1> pgrid = P.pressure_grid(Gtype);
   blitz::Array<AutoDerivative<double>, 1> res(pgrid.rows());

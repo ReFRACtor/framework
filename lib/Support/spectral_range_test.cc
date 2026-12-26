@@ -34,8 +34,10 @@ BOOST_AUTO_TEST_CASE(spectrum_size_check)
   Array<double, 1> d(3), r(2);
   d = 1.0, 2.0, 3.0;
   r = 1.0, 2.0;
-  CHECK_THROW_EXCEPTION_CONTAINS(Spectrum(SpectralDomain(d, units::micron), SpectralRange(r, units::dimensionless)),
-     "Spectral domain and range aren't the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      Spectrum(SpectralDomain(d, units::micron),
+               SpectralRange(r, units::dimensionless)),
+      "Spectral domain and range aren't the same size");
 }
 
 // An uncertainty is as long as the data, or empty; setting the data
@@ -48,7 +50,8 @@ BOOST_AUTO_TEST_CASE(uncertainty_size_checked)
   Array<double, 1> u2(2);
   u2 = 0.1;
   BOOST_CHECK_THROW(SpectralRange(d, Unit("W"), u2), Exception);
-  BOOST_CHECK_THROW((SpectralRange(ArrayAd<double, 1>(d), Unit("W"), u2)), Exception);
+  BOOST_CHECK_THROW((SpectralRange(ArrayAd<double, 1>(d), Unit("W"), u2)),
+                    Exception);
   Array<double, 1> u3(3);
   u3 = 0.1;
   SpectralRange r(d, Unit("W"), u3);

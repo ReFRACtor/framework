@@ -4,10 +4,10 @@ using namespace FullPhysics;
 
 template<class Archive>
 void SpectralBound::serialize(Archive& ar,
-			      [[maybe_unused]] const unsigned int version)
+                              [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpectralBound);
-  ar & FP_NVP(lower_b) & FP_NVP(upper_b);
+  ar& FP_NVP(lower_b) & FP_NVP(upper_b);
 }
 
 FP_IMPLEMENT(SpectralBound);
@@ -24,20 +24,18 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    //-----------------------------------------------------------------------
 
-SpectralBound::SpectralBound
-(const std::vector<DoubleWithUnit>& Lower_bound,
- const std::vector<DoubleWithUnit>& Upper_bound
- )
-:lower_b(Lower_bound), upper_b(Upper_bound)
+    SpectralBound::SpectralBound(const std::vector<DoubleWithUnit>& Lower_bound,
+                                 const std::vector<DoubleWithUnit>& Upper_bound)
+  : lower_b(Lower_bound),
+upper_b(Upper_bound)
 {
   if(lower_b.size() != upper_b.size())
     throw Exception("Lower bound and upper bound need to be the same size");
-  for(std::vector<DoubleWithUnit>::size_type i = 0;
-      i < lower_b.size(); ++i)
+  for(std::vector<DoubleWithUnit>::size_type i = 0; i < lower_b.size(); ++i)
     if(lower_b[i].value > upper_b[i].convert_wave(lower_b[i].units).value)
       throw Exception("Lower bound needs to be less than upper bound");
 }
@@ -48,7 +46,7 @@ SpectralBound::SpectralBound
 
 SpectralBound::SpectralBound(const ArrayWithUnit<double, 2>& Bound)
 {
-  if(Bound.cols() != 2) 
+  if(Bound.cols() != 2)
     throw Exception("Bound must have cols of 2");
   for(int i = 0; i < Bound.rows(); ++i) {
     if(Bound(i, 0).value > Bound(i, 1).value)

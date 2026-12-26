@@ -12,9 +12,9 @@
 using namespace FullPhysics;
 
 namespace {
-std::vector<std::pair<std::string, std::string> >& skipped_list()
+std::vector<std::pair<std::string, std::string>>& skipped_list()
 {
-  static std::vector<std::pair<std::string, std::string> > res;
+  static std::vector<std::pair<std::string, std::string>> res;
   return res;
 }
 }
@@ -22,12 +22,12 @@ std::vector<std::pair<std::string, std::string> >& skipped_list()
 void FullPhysics::skip_test_case(const std::string& Reason)
 {
   std::string name =
-    boost::unit_test::framework::current_test_case().full_name();
+      boost::unit_test::framework::current_test_case().full_name();
   skipped_list().emplace_back(name, Reason);
   std::cout << "SKIPPED: " << name << ": " << Reason << "\n" << std::flush;
 }
 
-const std::vector<std::pair<std::string, std::string> >&
+const std::vector<std::pair<std::string, std::string>>&
 FullPhysics::skipped_test_cases()
 {
   return skipped_list();
@@ -37,7 +37,7 @@ FullPhysics::skipped_test_cases()
 /// Setup for all unit tests.
 //-----------------------------------------------------------------------
 
-GlobalFixture::GlobalFixture() 
+GlobalFixture::GlobalFixture()
 {
   // Turn on floating point exceptions, so we don't silently do things
   // like divide by 0.
@@ -62,7 +62,7 @@ GlobalFixture::~GlobalFixture()
 
   // Remove all files in the cleanup list.
   BOOST_FOREACH(const std::string& Fname, cleanup_list) {
-    unlink(Fname.c_str());	// Ignore status, ok if cleanup fails.
+    unlink(Fname.c_str()); // Ignore status, ok if cleanup fails.
   }
 }
 
@@ -90,17 +90,18 @@ std::string GlobalFixture::input_dir() const
   // This should get set in set_default_value, but just in case
   // something odd happens print an error message.
   if(!srcdir)
-    BOOST_FAIL("To run this test, you must set the 'abs_top_srcdir' environment\n"
-               "variable to the top of the source tree. This is automatically\n"
-               "done if you are running 'make check', but you need to\n"
-               "manually set this if you are running outside of make (e.g.,\n"
-               "running in a debugger");
+    BOOST_FAIL(
+        "To run this test, you must set the 'abs_top_srcdir' environment\n"
+        "variable to the top of the source tree. This is automatically\n"
+        "done if you are running 'make check', but you need to\n"
+        "manually set this if you are running outside of make (e.g.,\n"
+        "running in a debugger");
   return std::string(srcdir) + "/input/";
 }
 
 //-----------------------------------------------------------------------
 /// Directory where test data is. This already includes the trailing
-/// slash, so you can just do test_data_data() + "foo.txt" in your 
+/// slash, so you can just do test_data_data() + "foo.txt" in your
 /// unit tests.
 //-----------------------------------------------------------------------
 
@@ -110,16 +111,17 @@ std::string GlobalFixture::test_data_dir() const
   // This should get set in set_default_value, but just in case
   // something odd happens print an error message.
   if(!srcdir)
-    BOOST_FAIL("To run this test, you must set the 'abs_top_srcdir' environment\n"
-	       "variable to the top of the source tree. This is automatically\n"
-	       "done if you are running 'make check', but you need to\n"
-	       "manually set this if you are running outside of make (e.g.,\n"
-	       "running in a debugger");
+    BOOST_FAIL(
+        "To run this test, you must set the 'abs_top_srcdir' environment\n"
+        "variable to the top of the source tree. This is automatically\n"
+        "done if you are running 'make check', but you need to\n"
+        "manually set this if you are running outside of make (e.g.,\n"
+        "running in a debugger");
   return std::string(srcdir) + "/test/unit/data/";
 }
 
 //-----------------------------------------------------------------------
-/// Location of absco table. 
+/// Location of absco table.
 //-----------------------------------------------------------------------
 
 std::string GlobalFixture::absco_data_dir() const
@@ -129,10 +131,10 @@ std::string GlobalFixture::absco_data_dir() const
   // something odd happens print an error message.
   if(!srcdir)
     BOOST_FAIL("To run this test, you must set the 'abscodir' environment\n"
-	       "variable to the top of the source tree. This is automatically\n"
-	       "done if you are running 'make check', but you need to\n"
-	       "manually set this if you are running outside of make (e.g.,\n"
-	       "running in a debugger");
+               "variable to the top of the source tree. This is automatically\n"
+               "done if you are running 'make check', but you need to\n"
+               "manually set this if you are running outside of make (e.g.,\n"
+               "running in a debugger");
   return std::string(srcdir);
 }
 
@@ -148,10 +150,10 @@ std::string GlobalFixture::oss_run_dir() const
   // something odd happens print an error message.
   if(!srcdir)
     BOOST_FAIL("To run this test, you must set the 'ossdir' environment\n"
-         "variable to the top of the source tree. This is automatically\n"
-         "done if you are running 'make check', but you need to\n"
-         "manually set this if you are running outside of make (e.g.,\n"
-         "running in a debugger");
+               "variable to the top of the source tree. This is automatically\n"
+               "done if you are running 'make check', but you need to\n"
+               "manually set this if you are running outside of make (e.g.,\n"
+               "running in a debugger");
   return std::string(srcdir) + "/run/";
 }
 
@@ -168,11 +170,9 @@ std::string GlobalFixture::oss_data_dir() const
   // something odd happens print an error message.
   if(!srcdir)
     BOOST_FAIL("To run this test, you must set the 'oss_data_dir' environment\n"
-         "variable to the top of the source tree. This is automatically\n"
-         "done if you are running 'make check', but you need to\n"
-         "manually set this if you are running outside of make (e.g.,\n"
-         "running in a debugger");
+               "variable to the top of the source tree. This is automatically\n"
+               "done if you are running 'make check', but you need to\n"
+               "manually set this if you are running outside of make (e.g.,\n"
+               "running in a debugger");
   return std::string(srcdir) + "/";
 }
-
-

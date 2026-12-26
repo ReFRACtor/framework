@@ -19,70 +19,77 @@ using namespace blitz;
 
 BOOST_FIXTURE_TEST_SUITE(connor_cost_function, LambertianConfigurationFixture)
 
-void check_cost_func(const boost::shared_ptr<ConnorCostFunction>& cost_func, const boost::shared_ptr<StateVector>& state_vector, const string& test_data_dir)
+void check_cost_func(const boost::shared_ptr<ConnorCostFunction>& cost_func,
+                     const boost::shared_ptr<StateVector>& state_vector,
+                     const string& test_data_dir)
 {
-    Array<double, 1> state_vec(state_vector->state().copy());
+  Array<double, 1> state_vec(state_vector->state().copy());
 
-    Array<double, 1> residual;
-    Array<double, 1> se;
-    Array<double, 2> jacobian;
+  Array<double, 1> residual;
+  Array<double, 1> se;
+  Array<double, 2> jacobian;
 
-    cost_func->cost_function(state_vec, residual, se, jacobian);
+  cost_func->cost_function(state_vec, residual, se, jacobian);
 
-    Array<double, 1> residual_expt;
-    Array<double, 1> se_expt;
-    Array<double, 2> jacobian_expt;
+  Array<double, 1> residual_expt;
+  Array<double, 1> se_expt;
+  Array<double, 2> jacobian_expt;
 
-    // Writes out expected values when updates are needed
-    if (false) {
-        std::ofstream out(test_data_dir + "expected/connor_cost_function/all_pixels");
-        out << std::setprecision(20) << std::scientific;
-        out << "# residual" << std::endl << residual << std::endl;
-        out << "# se" << std::endl << se << std::endl;
-        out << "# jacobian" << std::endl << jacobian << std::endl;
-    }
+  // Writes out expected values when updates are needed
+  if(false) {
+    std::ofstream out(test_data_dir +
+                      "expected/connor_cost_function/all_pixels");
+    out << std::setprecision(20) << std::scientific;
+    out << "# residual" << std::endl << residual << std::endl;
+    out << "# se" << std::endl << se << std::endl;
+    out << "# jacobian" << std::endl << jacobian << std::endl;
+  }
 
-    IfstreamCs fm_cost_expected(test_data_dir + "expected/connor_cost_function/all_pixels");
-    fm_cost_expected >> residual_expt >> se_expt >> jacobian_expt;
+  IfstreamCs fm_cost_expected(test_data_dir +
+                              "expected/connor_cost_function/all_pixels");
+  fm_cost_expected >> residual_expt >> se_expt >> jacobian_expt;
 
-    // These have really big numbers in them, so adjust the tolerances
-    // here to be more in line with the size (e.g., we don't want to
-    // compare 1e23 to be with 1e-8 of the expected value).
+  // These have really big numbers in them, so adjust the tolerances
+  // here to be more in line with the size (e.g., we don't want to
+  // compare 1e23 to be with 1e-8 of the expected value).
 
-    // Numbers like 1e18
-    BOOST_CHECK_MATRIX_CLOSE_TOL(residual_expt, residual, 1e18*1e-6);
-    // Numbers like 1e34
-    BOOST_CHECK_MATRIX_CLOSE_TOL(se_expt, se, 1e34*1e-6);
-    // Number like 1e26
-    BOOST_CHECK_MATRIX_CLOSE_TOL(jacobian_expt, jacobian, 1e26*1e-6);
+  // Numbers like 1e18
+  BOOST_CHECK_MATRIX_CLOSE_TOL(residual_expt, residual, 1e18 * 1e-6);
+  // Numbers like 1e34
+  BOOST_CHECK_MATRIX_CLOSE_TOL(se_expt, se, 1e34 * 1e-6);
+  // Number like 1e26
+  BOOST_CHECK_MATRIX_CLOSE_TOL(jacobian_expt, jacobian, 1e26 * 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(all_pixels)
 {
-    REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
-    turn_on_logger();             // Have log output show up.
+  REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
+  turn_on_logger(); // Have log output show up.
 
-    boost::shared_ptr<ConnorCostFunction> fm_cost_func(new ConnorCostFunction(config_state_vector, config_forward_model, config_observation));
+  boost::shared_ptr<ConnorCostFunction> fm_cost_func(new ConnorCostFunction(
+      config_state_vector, config_forward_model, config_observation));
 
-    check_cost_func(fm_cost_func, config_state_vector, test_data_dir());
+  check_cost_func(fm_cost_func, config_state_vector, test_data_dir());
 }
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
-  turn_on_logger();             // Have log output show up.
+  turn_on_logger(); // Have log output show up.
 
   if(!have_serialize_supported())
     return;
-    
-  boost::shared_ptr<ConnorCostFunction> fm_cost_func_orig(new ConnorCostFunction(config_state_vector, config_forward_model, config_observation));
+
+  boost::shared_ptr<ConnorCostFunction> fm_cost_func_orig(
+      new ConnorCostFunction(config_state_vector, config_forward_model,
+                             config_observation));
 
   std::string serial_str = serialize_write_string(fm_cost_func_orig);
-  boost::shared_ptr<ConnorCostFunction> fm_cost_func_read = serialize_read_string<ConnorCostFunction>(serial_str);
+  boost::shared_ptr<ConnorCostFunction> fm_cost_func_read =
+      serialize_read_string<ConnorCostFunction>(serial_str);
 
   check_cost_func(fm_cost_func_read, config_state_vector, test_data_dir());
 }
-
 
 // Quick versions of all_pixels and serialization (plan FT9 step 3): the
 // configuration's state vector, RT (LsiRt), instrument, spectrum
@@ -115,24 +122,23 @@ quick_cost_function(ConfigurationFixture& F)
   ArrayWithUnit<double, 3> swind;
   swind.units = units::inv_cm;
   swind.value.resize(3, 1, 2);
-  swind.value = 13144.0, 13145.2,
-                0, 0,
-                0, 0;
+  swind.value = 13144.0, 13145.2, 0, 0, 0, 0;
   auto swin = boost::make_shared<SpectralWindowRange>(swind);
   DoubleWithUnit ext(6e-5, units::micron);
   F.config_instrument = F.instrument_with_extension(0, ext);
-  auto cfm = boost::dynamic_pointer_cast<StandardForwardModel>
-    (F.config_forward_model);
+  auto cfm =
+      boost::dynamic_pointer_cast<StandardForwardModel>(F.config_forward_model);
   BOOST_REQUIRE(cfm);
-  auto fm = boost::make_shared<StandardForwardModel>
-    (F.config_instrument, swin, F.config_rt, quick_spectrum_sampling(),
-     cfm->spectrum_effect());
+  auto fm = boost::make_shared<StandardForwardModel>(
+      F.config_instrument, swin, F.config_rt, quick_spectrum_sampling(),
+      cfm->spectrum_effect());
   fm->setup_grid();
-  Array<double, 1> hres = fm->spectral_grid()->high_resolution_grid(0).wavenumber();
+  Array<double, 1> hres =
+      fm->spectral_grid()->high_resolution_grid(0).wavenumber();
   BOOST_CHECK(min(hres) > 13139.2);
   BOOST_CHECK(max(hres) < 13149.1);
-  auto obs = boost::make_shared<ObservationLevel1b>
-    (F.config_level_1b, F.config_instrument, fm->spectral_grid());
+  auto obs = boost::make_shared<ObservationLevel1b>(
+      F.config_level_1b, F.config_instrument, fm->spectral_grid());
   return boost::make_shared<ConnorCostFunction>(F.config_state_vector, fm, obs);
 }
 
@@ -173,7 +179,8 @@ BOOST_AUTO_TEST_CASE(serialization_quick)
   // same serialize functions.
   std::string serial_str = serialize_write_binary(cf_orig);
   boost::shared_ptr<ConnorCostFunction> cf_read =
-    boost::dynamic_pointer_cast<ConnorCostFunction>(serialize_read_binary(serial_str));
+      boost::dynamic_pointer_cast<ConnorCostFunction>(
+          serialize_read_binary(serial_str));
   BOOST_REQUIRE(cf_read);
   // The read cost function updates its own copy of the state vector,
   // to the values of the configuration's.
@@ -191,13 +198,11 @@ class ConnorSmallProblem {
 public:
   ConnorSmallProblem()
     : sv(boost::make_shared<StateVector>()),
-      state(boost::make_shared<TestModelState>(2)),
-      a(3, 2), b(3), q(3), wn(3), y(3), unc(3)
+      state(boost::make_shared<TestModelState>(2)), a(3, 2), b(3), q(3), wn(3),
+      y(3), unc(3)
   {
     sv->add_observer(*state);
-    a = 1, 2,
-        0, 1,
-        3, -1;
+    a = 1, 2, 0, 1, 3, -1;
     b = 0.5, -1, 2;
     q = 0;
     wn = 1000, 1001, 1002;
@@ -207,8 +212,8 @@ public:
     // the cost function converts.
     Array<double, 2> am(a * 1e4);
     Array<double, 1> bm(b * 1e4);
-    fm = boost::make_shared<TestLinearForwardModel>
-      (state, am, bm, q, wn, Unit("W / m^2 / sr / cm^-1"));
+    fm = boost::make_shared<TestLinearForwardModel>(
+        state, am, bm, q, wn, Unit("W / m^2 / sr / cm^-1"));
     obs = boost::make_shared<TestObservation>(y, unc, wn);
   }
   boost::shared_ptr<StateVector> sv;
@@ -247,25 +252,24 @@ BOOST_FIXTURE_TEST_CASE(small_linear_problem_solved, GlobalFixture)
   // solution (closed form, numpy; see connor_solver_test.cc).
   ConnorSmallProblem p;
   auto cf = boost::make_shared<ConnorCostFunction>(p.sv, p.fm, p.obs);
-  ConnorSolver cs(cf, boost::make_shared<ConnorConvergence>(p.fm, 1e-6, 10,
-                                                            4, 1.0));
+  ConnorSolver cs(
+      cf, boost::make_shared<ConnorConvergence>(p.fm, 1e-6, 10, 4, 1.0));
   Array<double, 1> xa(2);
   Array<double, 2> sa(2, 2);
   xa = 0.5, 1.5;
-  sa = 4, 2,
-       2, 5;
+  sa = 4, 2, 2, 5;
   BOOST_CHECK(cs.solve(xa, xa, sa));
   Array<double, 1> xexpect(2);
   xexpect = 0.5916849548890516, 1.976956839795172;
   BOOST_CHECK_MATRIX_CLOSE_TOL(cs.x_solution(), xexpect, 1e-10);
-  BOOST_CHECK_EQUAL(cs.outcome_flag(), static_cast<int>(FitStatistic::CONVERGE_ALL_BAND_OK));
+  BOOST_CHECK_EQUAL(cs.outcome_flag(),
+                    static_cast<int>(FitStatistic::CONVERGE_ALL_BAND_OK));
 }
 
 BOOST_FIXTURE_TEST_CASE(no_uncertainty, GlobalFixture)
 {
   ConnorSmallProblem p;
-  auto obs = boost::make_shared<TestObservation>(p.y, Array<double, 1>(),
-                                                 p.wn);
+  auto obs = boost::make_shared<TestObservation>(p.y, Array<double, 1>(), p.wn);
   ConnorCostFunction cf(p.sv, p.fm, obs);
   Array<double, 1> x(2), r, se;
   Array<double, 2> k;

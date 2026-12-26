@@ -4,15 +4,13 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void NLLSSolver::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void NLLSSolver::serialize(Archive& ar,
+                           [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(IterativeSolverDer)
-    & FP_NVP(P);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(IterativeSolverDer) & FP_NVP(P);
 }
 
 FP_IMPLEMENT(NLLSSolver);
-
 
 #ifdef HAVE_LUA
 #include "register_lua.h"

@@ -5,21 +5,25 @@
 #include "auto_derivative.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class represents the scale of cloud log thickness under 
   observation. 
 *******************************************************************/
 class ScaleCloud : public Printable<ScaleCloud>,
-			   virtual public StateVectorObserver,
-			   public Observable<ScaleCloud> {
+                   virtual public StateVectorObserver,
+                   public Observable<ScaleCloud> {
 public:
   virtual ~ScaleCloud() {}
 
-  void add_observer(Observer<ScaleCloud>& Obs) override 
-  { add_observer_do(Obs, *this);}
+  void add_observer(Observer<ScaleCloud>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
 
-  void remove_observer(Observer<ScaleCloud>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void remove_observer(Observer<ScaleCloud>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
   //-----------------------------------------------------------------------
   /// Return the scale to cloud.
@@ -27,12 +31,11 @@ public:
 
   virtual AutoDerivative<double> scale_cloud(int sensor_index) const = 0;
 
-  virtual void print(std::ostream& Os) const
-  { Os << "ScaleCloud";}
+  virtual void print(std::ostream& Os) const { Os << "ScaleCloud"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 FP_EXPORT_KEY(ScaleCloud);

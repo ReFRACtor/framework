@@ -2,15 +2,15 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-SUB_STATE_VECTOR_ARRAY_SERIALIZE(InstrumentCorrection, SubStateVectorArrayInstrumentCorrection);
+SUB_STATE_VECTOR_ARRAY_SERIALIZE(InstrumentCorrection,
+                                 SubStateVectorArrayInstrumentCorrection);
 
 template<class Archive>
-void InstrumentCorrection::serialize(Archive& ar,
-			 [[maybe_unused]] const unsigned int version)
+void InstrumentCorrection::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableInstrumentCorrection);
-    
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableInstrumentCorrection);
 }
 
 FP_IMPLEMENT(InstrumentCorrection);

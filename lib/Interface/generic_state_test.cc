@@ -77,7 +77,8 @@ BOOST_AUTO_TEST_CASE(serialization)
   Array<double, 1> c(2);
   c = 2, 3;
   g->init(c, boost::make_shared<StateMappingLog>());
-  auto r = serialize_read_string<GenericStateImpBase>(serialize_write_string(g));
+  auto r =
+      serialize_read_string<GenericStateImpBase>(serialize_write_string(g));
   BOOST_CHECK_MATRIX_CLOSE(r->coefficient().value(), g->coefficient().value());
   BOOST_CHECK_EQUAL(r->state_mapping()->name(), "log");
 }

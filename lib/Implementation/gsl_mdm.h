@@ -6,8 +6,7 @@
 
 #include <cost_func.h>
 
+double gsl_mdm_c(const gsl_vector* x, void* data);
+gsl_multimin_function gsl_get_mdm(const FullPhysics::CostFunc* cost);
 
-double gsl_mdm_c(const gsl_vector *x, void *data);
-gsl_multimin_function gsl_get_mdm(const FullPhysics::CostFunc *cost);
-
-#endif  /* GSL_MDM_H */
+#endif /* GSL_MDM_H */

@@ -29,8 +29,7 @@ inline boost::shared_ptr<T> deep_copy(const boost::shared_ptr<T>& Obj)
 {
   if(!Obj)
     return boost::shared_ptr<T>();
-  auto res =
-    serialize_read_binary_string<T>(serialize_write_binary(Obj));
+  auto res = serialize_read_binary_string<T>(serialize_write_binary(Obj));
   if(!res)
     throw Exception("deep_copy: the object read back has another type");
   return res;

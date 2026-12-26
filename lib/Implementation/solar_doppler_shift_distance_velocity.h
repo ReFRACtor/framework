@@ -7,7 +7,7 @@
 #include "default_constant.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class handles the solar Doppler stretch to calculate the shift
   of the solar lines with respect to the telluric lines.
 
@@ -16,42 +16,45 @@ namespace FullPhysics {
 *******************************************************************/
 class SolarDopplerShiftDistanceVelocity : public SolarDopplerShift {
 public:
-  SolarDopplerShiftDistanceVelocity(const DoubleWithUnit& Solar_distance, 
-		       const DoubleWithUnit& Solar_relative_velocity,
-		       bool Apply_doppler_shift = true);
+  SolarDopplerShiftDistanceVelocity(
+      const DoubleWithUnit& Solar_distance,
+      const DoubleWithUnit& Solar_relative_velocity,
+      bool Apply_doppler_shift = true);
 
   virtual ~SolarDopplerShiftDistanceVelocity() {}
 
-//-----------------------------------------------------------------------
-/// Print description of object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Print description of object.
+  //-----------------------------------------------------------------------
 
   void print(std::ostream& Os) const override;
-  DoubleWithUnit solar_distance() const override {return solar_distance_;}
-  SpectralDomain doppler_stretch(
-     const SpectralDomain& Spec_domain) const override;
+  DoubleWithUnit solar_distance() const override { return solar_distance_; }
+  SpectralDomain
+  doppler_stretch(const SpectralDomain& Spec_domain) const override;
 
-//-----------------------------------------------------------------------
-/// Velocity of the sounding to the center of the sun.  Positive means
-/// they are getting farther apart. This does include the rotation of 
-/// the earth (cf solar_velocity in SolarDopplerShiftPolynomial which
-/// does *not* include rotation of earth)
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Velocity of the sounding to the center of the sun.  Positive means
+  /// they are getting farther apart. This does include the rotation of
+  /// the earth (cf solar_velocity in SolarDopplerShiftPolynomial which
+  /// does *not* include rotation of earth)
+  //-----------------------------------------------------------------------
 
-  DoubleWithUnit solar_relative_velocity() const 
-  {return solar_relative_velocity_;}
+  DoubleWithUnit solar_relative_velocity() const
+  {
+    return solar_relative_velocity_;
+  }
 
-  double doppler_shift() const {return doppler_shift_;}
-  
+  double doppler_shift() const { return doppler_shift_; }
+
 private:
   DoubleWithUnit solar_distance_; ///< Earth-Sun distance
   DoubleWithUnit solar_relative_velocity_;
-  double doppler_shift_;         ///< Doppler shift factor.
-  bool apply_doppler_shift_;         ///< If true, apply doppler shift.
+  double doppler_shift_;     ///< Doppler shift factor.
+  bool apply_doppler_shift_; ///< If true, apply doppler shift.
   SolarDopplerShiftDistanceVelocity() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
 }

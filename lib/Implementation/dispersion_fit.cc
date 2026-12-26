@@ -18,37 +18,44 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-// Old hard coded values:
-// line position of strong, isolated solar line
-//const static double ABAND_SOLAR_LINE = 12985.16325e0;
-// this takes into account the offset of the GOSAT band 1 ILS.
-//const static double ABAND_ILS_OFFSET = 0.203e0; 
-// search range
-//const static double ABAND_DISP_SEARCH_RANGE[] = { 12983.0, 12988.0 };
-//const static double DISPERSION_OFFSET_SCALING[] = { 1, 0.48, 0.38 };
+    // Old hard coded values:
+    // line position of strong, isolated solar line
+    //const static double ABAND_SOLAR_LINE = 12985.16325e0;
+    // this takes into account the offset of the GOSAT band 1 ILS.
+    //const static double ABAND_ILS_OFFSET = 0.203e0;
+    // search range
+    //const static double ABAND_DISP_SEARCH_RANGE[] = { 12983.0, 12988.0 };
+    //const static double DISPERSION_OFFSET_SCALING[] = { 1, 0.48, 0.38 };
 
-// For solar doppler correction
-const static double CON = 6.73951496e-03; // parameter for calculating geocentric from geodetic latitude
-const static double EARTH_ROT_SPD = 2.0*OldConstant::pi/86164.09054e0; // earth angular rotation frequency [1/sec]
+    // For solar doppler correction
+    const static double CON =
+    6.73951496e-03; // parameter for calculating geocentric from geodetic latitude
+const static double EARTH_ROT_SPD =
+    2.0 * OldConstant::pi /
+    86164.09054e0; // earth angular rotation frequency [1/sec]
 const static double RADIUS = 6378.137e0; // Earth equatorial radius, in km
 
 //-----------------------------------------------------------------------
 /// Initialize class with data needed to perform fit
 //-----------------------------------------------------------------------
 
-DispersionFit::DispersionFit(const boost::shared_ptr<Level1bSampleCoefficient>& Level1b)
-: l1b(Level1b)
+DispersionFit::DispersionFit(
+    const boost::shared_ptr<Level1bSampleCoefficient>& Level1b)
+  : l1b(Level1b)
 {
 }
 
-blitz::Array<double, 2> DispersionFit::fit(const blitz::Array<double, 2> disp_initial, 
-					   const DoubleWithUnit& aband_solar_line_location,
-					   const DoubleWithUnit& aband_solar_line_width,
-					   const DoubleWithUnit& aband_search_width,
-					   const DoubleWithUnit& aband_ils_offset,
-					   const ArrayWithUnit<double, 1>& offset_scaling) const
+blitz::Array<double, 2>
+DispersionFit::fit(const blitz::Array<double, 2> disp_initial,
+                   const DoubleWithUnit& aband_solar_line_location,
+                   const DoubleWithUnit& aband_solar_line_width,
+                   const DoubleWithUnit& aband_search_width,
+                   const DoubleWithUnit& aband_ils_offset,
+                   const ArrayWithUnit<double, 1>& offset_scaling) const
 {
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   Range ra = Range::all();
 
   // Data where solar line is present
@@ -58,7 +65,10 @@ blitz::Array<double, 2> DispersionFit::fit(const blitz::Array<double, 2> disp_in
   double wn_s0 = aband_solar_line_location.value + aband_ils_offset.value;
 
   // Calculate the Speed of Earth center towards sun
-  double V_cen = 497.2 * sin((l1b->time(0).frac_day_of_year() - 4.1) / 365.25 * 2 * OldConstant::pi); // simple approximate model, good to ~ 10 m/s.
+  double V_cen =
+      497.2 *
+      sin((l1b->time(0).frac_day_of_year() - 4.1) / 365.25 * 2 *
+          OldConstant::pi); // simple approximate model, good to ~ 10 m/s.
 
   // Calculate the rotational component of the solar doppler velocity
   double sza_r = l1b->solar_zenith(0).convert(Unit("rad")).value;
@@ -66,20 +76,22 @@ blitz::Array<double, 2> DispersionFit::fit(const blitz::Array<double, 2> disp_in
   double lat_r = l1b->latitude(0).convert(Unit("rad")).value;
   double geo_lat = atan(tan(lat_r) / (1.0 + CON));
   double Rloc = 1000.0 * RADIUS / sqrt(1.0 + CON * std::pow(sin(geo_lat), 2));
-  double V_rot = -EARTH_ROT_SPD * Rloc * sin(sza_r) * cos(saz_r - 0.5 * OldConstant::pi) * cos(geo_lat);
+  double V_rot = -EARTH_ROT_SPD * Rloc * sin(sza_r) *
+                 cos(saz_r - 0.5 * OldConstant::pi) * cos(geo_lat);
 
   double solar_doppler_velocity = V_cen + V_rot;
-  
+
   // Modify position of strong solar line to include solar doppler shift
   // takes into account the solar doppler shift
-  double wn_s = wn_s0 * (1.0e0 - solar_doppler_velocity / OldConstant::speed_of_light.value);
+  double wn_s = wn_s0 * (1.0e0 - solar_doppler_velocity /
+                                     OldConstant::speed_of_light.value);
 
   // Create aband dispersion array, 1 indexed
   // Coeffs are in reverse order from that Poly1d expects
   Array<double, 1> aband_wn(aband_data.rows());
-  Poly1d aband_poly(disp_initial(0, ra).reverse(firstDim)); 
+  Poly1d aband_poly(disp_initial(0, ra).reverse(firstDim));
   for(int pix = 0; pix < aband_wn.rows(); pix++)
-    aband_wn(pix) = aband_poly(pix+1);
+    aband_wn(pix) = aband_poly(pix + 1);
 
   // (2) CONSTRUCT THE X, Y FUNCTION TO FIT
   //
@@ -92,11 +104,14 @@ blitz::Array<double, 2> DispersionFit::fit(const blitz::Array<double, 2> disp_in
   double srch_hi = aband_solar_line_location.value + aband_search_width.value;
   const double* wn_beg = aband_wn.dataFirst();
   const double* wn_end = wn_beg + aband_wn.rows();
-  int srch_beg = static_cast<int>(std::lower_bound(wn_beg, wn_end, srch_lo) - wn_beg);
-  int srch_end = static_cast<int>(std::upper_bound(wn_beg, wn_end, srch_hi) - wn_beg);
-  if (srch_end <= srch_beg) {
+  int srch_beg =
+      static_cast<int>(std::lower_bound(wn_beg, wn_end, srch_lo) - wn_beg);
+  int srch_end =
+      static_cast<int>(std::upper_bound(wn_beg, wn_end, srch_hi) - wn_beg);
+  if(srch_end <= srch_beg) {
     Exception err;
-    err << "Could not find any points in the aband dispersion which encompass the fitting search window ["
+    err << "Could not find any points in the aband dispersion which encompass "
+           "the fitting search window ["
         << srch_lo << ", " << srch_hi << "]";
     throw err;
   }
@@ -104,11 +119,12 @@ blitz::Array<double, 2> DispersionFit::fit(const blitz::Array<double, 2> disp_in
   Array<double, 1> srch_wn(aband_wn(srch_range));
   Array<double, 1> srch_data(aband_data(srch_range));
 
-  Array<double, 1> x( srch_wn - wn_s );
+  Array<double, 1> x(srch_wn - wn_s);
 
   double mxmeas = max(srch_data); // maximum value
   double m2 = max(mxmeas - srch_data);
-  Array<double, 1> y( (mxmeas - srch_data) / m2 ); // this should look like a gaussian
+  Array<double, 1> y((mxmeas - srch_data) /
+                     m2); // this should look like a gaussian
 
   double cont_mean = 0;
   int cont_count = 0;
@@ -120,26 +136,26 @@ blitz::Array<double, 2> DispersionFit::fit(const blitz::Array<double, 2> disp_in
   }
   cont_mean = cont_mean / cont_count;
 
-  y = y - cont_mean; // subtract off the "continuum"
+  y = y - cont_mean;        // subtract off the "continuum"
   int pos = maxIndex(y)(0); // pos = index of the maximum value of y
-  double fg = -x(pos);  // first-guess value of spectral shift
+  double fg = -x(pos);      // first-guess value of spectral shift
 
   // (3) PERFORM A SIMPLE FIT ASSUMING A PERFECTLY LINEAR MODEL
   //     MODEL IS A GAUSSIAN WITH SIGMA=0.2 CM^-1
   //     FIT PARAMETERS ARE AMPLITUDE AND CENTER OF THE GAUSSIAN
   Array<double, 2> K(y.rows(), 2);
   double sig2 = aband_solar_line_width.value;
-  Array<double, 1> ygauss( exp(-pow2(x + fg) / (2.0 * sig2)) );
+  Array<double, 1> ygauss(exp(-pow2(x + fg) / (2.0 * sig2)));
 
   K(ra, 0) = ygauss;
   K(ra, 1) = -ygauss / sig2 * (x + fg);
 
   // Note that KtK is a 2x2 symmetric matrix and can be inverted analytically if desired.
   // form matrix (Kt K)^{-1} Kt
-  Array<double, 2> Kt( K.transpose(secondDim, firstDim) );
+  Array<double, 2> Kt(K.transpose(secondDim, firstDim));
 
   // Kt * K, matrix multiplication using blitz tensor notaion
-  Array<double, 2> KtK( sum(Kt(i1, i3) * K(i3, i2), i3) ); 
+  Array<double, 2> KtK(sum(Kt(i1, i3) * K(i3, i2), i3));
   Array<double, 2> KtK_m1 = generalized_inverse(KtK);
   Array<double, 1> yminusg(y - ygauss);
   Array<double, 1> Kty(sum(Kt(i1, i2) * yminusg(i2), i2));
@@ -153,17 +169,17 @@ blitz::Array<double, 2> DispersionFit::fit(const blitz::Array<double, 2> disp_in
 
   if(0) {
     std::cerr << "#sig2 = " << std::endl
-	      << sig2 << std::endl
-	      << "# x = " << std::endl
-	      << x << std::endl
-	      << "# y = " << std::endl
-	      << y << std::endl
-	      << "# fit = " <<std::endl
-	      << fit << std::endl
-	      << "# offset_scaling = "<<std::endl
-	      << offset_scaling.value << std::endl
-	      << "# aband_shift = " << std::endl
-	      << aband_shift << std::endl;
+              << sig2 << std::endl
+              << "# x = " << std::endl
+              << x << std::endl
+              << "# y = " << std::endl
+              << y << std::endl
+              << "# fit = " << std::endl
+              << fit << std::endl
+              << "# offset_scaling = " << std::endl
+              << offset_scaling.value << std::endl
+              << "# aband_shift = " << std::endl
+              << aband_shift << std::endl;
     // Output to plot stuff like so:
     // pyplot.plot(x, y) # measured data
     // yfit = fit[0]* numpy.exp(-(x+fit[1])**2/ (2.0*sig2))

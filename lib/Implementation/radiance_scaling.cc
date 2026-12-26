@@ -8,19 +8,20 @@ using namespace blitz;
 
 template<class Archive>
 void RadianceScaling::serialize(Archive& ar,
-			 [[maybe_unused]] const unsigned int version)
+                                [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(InstrumentCorrection)
-    & FP_NVP(scaling_coeff) & FP_NVP(offset) & FP_NVP(band_ref)
-    & FP_NVP(band_name);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(InstrumentCorrection) &
+      FP_NVP(scaling_coeff) & FP_NVP(offset) & FP_NVP(band_ref) &
+      FP_NVP(band_name);
 }
 
 FP_IMPLEMENT(RadianceScaling);
 
-void RadianceScaling::apply_scaling(const SpectralDomain& Grid, SpectralRange& Radiance) const
+void RadianceScaling::apply_scaling(const SpectralDomain& Grid,
+                                    SpectralRange& Radiance) const
 {
   double band_ref_conv = band_ref.convert_wave(Grid.units()).value;
-  if(Radiance.data_ad().number_variable() == 0) { 
+  if(Radiance.data_ad().number_variable() == 0) {
     Poly1d scaling_poly(scaling_coeff.value(), false);
 
     for(int i = 0; i < Radiance.data().rows(); ++i) {
@@ -32,11 +33,11 @@ void RadianceScaling::apply_scaling(const SpectralDomain& Grid, SpectralRange& R
     Poly1d scaling_poly(scaling_coeff, false);
 
     for(int i = 0; i < Radiance.data_ad().rows(); ++i) {
-      AutoDerivative<double> scale_factor(scaling_poly(Grid.data_ad()(i) - band_ref_conv));
+      AutoDerivative<double> scale_factor(
+          scaling_poly(Grid.data_ad()(i) - band_ref_conv));
       Radiance.data_ad()(i) = Radiance.data_ad()(i) * scale_factor + offset;
     }
   }
-
 }
 
 void RadianceScaling::print(std::ostream& Os) const

@@ -14,9 +14,16 @@
 
 namespace FullPhysics {
 
-blitz::Array<double, 1> compute_raman_sioris(double solar_zenith, double viewing_zenith, double scattering_angle, double albedo, bool do_upwelling, const blitz::Array<double, 1> &temperature_layers, const blitz::Array<double, 1>& air_number_density, const SpectralDomain &grid, const SpectralDomain &grid_out, const blitz::Array<double, 1> &solar_irradiance, const blitz::Array<double, 2> &total_optical_depth);
+blitz::Array<double, 1>
+compute_raman_sioris(double solar_zenith, double viewing_zenith,
+                     double scattering_angle, double albedo, bool do_upwelling,
+                     const blitz::Array<double, 1>& temperature_layers,
+                     const blitz::Array<double, 1>& air_number_density,
+                     const SpectralDomain& grid, const SpectralDomain& grid_out,
+                     const blitz::Array<double, 1>& solar_irradiance,
+                     const blitz::Array<double, 2>& total_optical_depth);
 
-/****************************************************************//**
+/****************************************************************/ /**
  Implements adding the effect of Raman scattering using code
  originally by Christopher Sioris to compute the effect. There
  is a retrievable scale factor that accounts for the effect of
@@ -60,53 +67,63 @@ class RamanSiorisEffect : virtual public SpectrumEffectImpBase,
                           public Observer<Pressure> {
 
 public:
-  RamanSiorisEffect(const SpectralDomain&
-                    Solar_and_odepth_spec_domain,
-                    double scale_factor,
-                    int sensor_index, 
-                    const DoubleWithUnit& solar_zenith, 
-                    const DoubleWithUnit& observation_zenith, 
+  RamanSiorisEffect(const SpectralDomain& Solar_and_odepth_spec_domain,
+                    double scale_factor, int sensor_index,
+                    const DoubleWithUnit& solar_zenith,
+                    const DoubleWithUnit& observation_zenith,
                     const DoubleWithUnit& relative_azimuth,
-                    const boost::shared_ptr<AtmosphereStandard>& atmosphere, 
+                    const boost::shared_ptr<AtmosphereStandard>& atmosphere,
                     const boost::shared_ptr<SolarModel>& solar_model,
-                    const boost::shared_ptr<StateMapping> mapping = boost::make_shared<StateMappingLinear>(),
+                    const boost::shared_ptr<StateMapping> mapping =
+                        boost::make_shared<StateMappingLinear>(),
                     bool do_upwelling = true);
 
   /// The "edge" we need to the desired range of the Raman calculation
   static const double raman_edge_wavenumber;
-  void apply_effect(Spectrum& Spec, const ForwardModelSpectralGrid& Forward_model_grid) const override;
+  void apply_effect(
+      Spectrum& Spec,
+      const ForwardModelSpectralGrid& Forward_model_grid) const override;
 
-  void notify_update(const Pressure& pressure) override { compute_temp_layers(pressure); };
+  void notify_update(const Pressure& pressure) override
+  {
+    compute_temp_layers(pressure);
+  };
   void notify_update(const StateVector& Sv) override
   {
     // Call base notify to handle SV stuff
     SubStateVectorObserver::notify_update(Sv);
   };
 
-  std::string sub_state_identifier() const override 
-  { return "raman_sioris_" + boost::lexical_cast<std::string>(sensor_index_ + 1); }
+  std::string sub_state_identifier() const override
+  {
+    return "raman_sioris_" +
+           boost::lexical_cast<std::string>(sensor_index_ + 1);
+  }
 
   std::string state_vector_name_i([[maybe_unused]] int i) const override
-  { return "Raman Sioris Scale Factor, Channel #" + boost::lexical_cast<std::string>(sensor_index_ + 1); }
+  {
+    return "Raman Sioris Scale Factor, Channel #" +
+           boost::lexical_cast<std::string>(sensor_index_ + 1);
+  }
 
   virtual void print(std::ostream& Os, bool Short_form = false) const override;
 
   std::string name() const override { return "raman_sioris"; }
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     res.push_back(atmosphere_);
     res.push_back(solar_model_);
     return res;
-  } 
+  }
 
 protected:
-
   RamanSiorisEffect() {}
-  void apply_raman_effect(Spectrum& Spec, const blitz::Array<double, 1>& temp_layers, const double albedo) const;
+  void apply_raman_effect(Spectrum& Spec,
+                          const blitz::Array<double, 1>& temp_layers,
+                          const double albedo) const;
 
 private:
-
   void compute_temp_layers(const Pressure& pressure) const;
   double evaluate_albedo(double wn, int cindex) const;
 
@@ -128,11 +145,10 @@ private:
 
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
   template<class Archive>
-  void save(Archive & ar, const unsigned int version) const;
-  template<class Archive>
-  void load(Archive & ar, const unsigned int version);
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 
 }

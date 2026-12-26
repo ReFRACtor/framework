@@ -5,11 +5,11 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void StokesCoefficientFraction::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void StokesCoefficientFraction::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StokesCoefficientImpBase)
-    & FP_NVP(stokes_coeff_parallel);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StokesCoefficientImpBase) &
+      FP_NVP(stokes_coeff_parallel);
 }
 
 FP_IMPLEMENT(StokesCoefficientFraction);
@@ -24,17 +24,18 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-//-----------------------------------------------------------------------
-StokesCoefficientFraction::StokesCoefficientFraction
-(const blitz::Array<double, 2>& Stokes_coeff_parallel,
- const blitz::Array<double, 1>& Coeffs)
-: stokes_coeff_parallel(Stokes_coeff_parallel.copy())
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    //-----------------------------------------------------------------------
+    StokesCoefficientFraction::StokesCoefficientFraction(
+        const blitz::Array<double, 2>& Stokes_coeff_parallel,
+        const blitz::Array<double, 1>& Coeffs)
+  : stokes_coeff_parallel(Stokes_coeff_parallel.copy())
 {
   if(stokes_coeff_parallel.rows() != Coeffs.rows()) {
     Exception err;
-    err << "Stokes_coeff_parallel and Coeff need to have the same number of rows, they have "
+    err << "Stokes_coeff_parallel and Coeff need to have the same number of "
+           "rows, they have "
         << stokes_coeff_parallel.rows() << " and " << Coeffs.rows();
     throw err;
   }

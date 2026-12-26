@@ -21,26 +21,20 @@ class MaxAPosterioriStandardFixture : public GlobalFixture {
 public:
   MaxAPosterioriStandardFixture()
     : sv(boost::make_shared<StateVector>()),
-      state(boost::make_shared<TestModelState>(2)),
-      a(3, 2), b(3), q(3), wn(3), y(3), unc(3), c(3, 2), x(2), xa(2),
-      sa(2, 2)
+      state(boost::make_shared<TestModelState>(2)), a(3, 2), b(3), q(3), wn(3),
+      y(3), unc(3), c(3, 2), x(2), xa(2), sa(2, 2)
   {
     sv->add_observer(*state);
-    a = 1, 2,
-        0, 1,
-        3, -1;
+    a = 1, 2, 0, 1, 3, -1;
     b = 0.5, -1, 2;
     q = 0;
     wn = 1000, 1001, 1002;
     y = 5, 1.5, 2;
     unc = 0.5, 1, 2;
-    c = 0.1, 0,
-        0, 0.2,
-        0.3, 0.4;
+    c = 0.1, 0, 0, 0.2, 0.3, 0.4;
     x = 1, 2;
     xa = 0.5, 1.5;
-    sa = 4, 2,
-         2, 5;
+    sa = 4, 2, 2, 5;
   }
   boost::shared_ptr<MaxAPosterioriStandard>
   map(bool Nonlinear = false, bool Measurement_depends_on_state = false)
@@ -51,8 +45,8 @@ public:
     auto fm = boost::make_shared<TestLinearForwardModel>(state, a, b, qv, wn);
     boost::shared_ptr<TestObservation> obs;
     if(Measurement_depends_on_state)
-      obs = boost::make_shared<TestObservation>
-        (y, unc, wn, Unit("W / cm^2 / sr / cm^-1"), state, c);
+      obs = boost::make_shared<TestObservation>(
+          y, unc, wn, Unit("W / cm^2 / sr / cm^-1"), state, c);
     else
       obs = boost::make_shared<TestObservation>(y, unc, wn);
     return boost::make_shared<MaxAPosterioriStandard>(fm, obs, sv, xa, sa);
@@ -87,7 +81,8 @@ Array<double, 2> residual_fd(NLLSMaxAPosteriori& P, const Array<double, 1>& X,
 }
 }
 
-BOOST_FIXTURE_TEST_SUITE(max_a_posteriori_standard, MaxAPosterioriStandardFixture)
+BOOST_FIXTURE_TEST_SUITE(max_a_posteriori_standard,
+                         MaxAPosterioriStandardFixture)
 
 BOOST_AUTO_TEST_CASE(a_priori)
 {
@@ -95,10 +90,8 @@ BOOST_AUTO_TEST_CASE(a_priori)
   BOOST_CHECK_MATRIX_CLOSE(m->a_priori_params(), xa);
   BOOST_CHECK_MATRIX_CLOSE(m->a_priori_cov(), sa);
   Array<double, 2> l(2, 2), linv(2, 2);
-  l = 2, 0,
-      1, 2;
-  linv = 0.5, 0,
-         -0.25, 0.5;
+  l = 2, 0, 1, 2;
+  linv = 0.5, 0, -0.25, 0.5;
   BOOST_CHECK_MATRIX_CLOSE(m->a_priori_cov_chol(), l);
   BOOST_CHECK_MATRIX_CLOSE(m->a_priori_cov_chol_inv(), linv);
   Array<double, 1> unc_expect(2);
@@ -123,21 +116,16 @@ BOOST_AUTO_TEST_CASE(hand_computed)
   aug = 1, -0.5, 0.5, 0.25, 0.125;
   BOOST_CHECK_MATRIX_CLOSE(m->weighted_model_measure_diff_aug(), aug);
   Array<double, 2> jaug(5, 2);
-  jaug = 2, 4,
-         0, 1,
-         1.5, -0.5,
-         0.5, 0,
-         -0.25, 0.5;
+  jaug = 2, 4, 0, 1, 1.5, -0.5, 0.5, 0, -0.25, 0.5;
   BOOST_CHECK_MATRIX_CLOSE(m->weighted_jacobian_aug(), jaug);
   // (K^T Se^-1 K + Sa^-1)^-1 = [17.5 -7.125; -7.125 6.5625] / 64.078125
   Array<double, 2> spost(2, 2);
-  spost = 17.5, -7.125,
-          -7.125, 6.5625;
+  spost = 17.5, -7.125, -7.125, 6.5625;
   spost /= 64.078125;
   BOOST_CHECK_MATRIX_CLOSE_TOL(m->a_posteriori_covariance(), spost, 1e-12);
   Array<double, 2> ak(2, 2);
-  ak = 0.9007559131919046, 0.06193611314313624,
-       0.0475493782004389, 0.960497439648866;
+  ak = 0.9007559131919046, 0.06193611314313624, 0.0475493782004389,
+  0.960497439648866;
   BOOST_CHECK_MATRIX_CLOSE_TOL(m->averaging_kernel(), ak, 1e-12);
   Array<double, 1> post_unc(2);
   post_unc = 0.522593648015464, 0.3200219451143804;
@@ -182,8 +170,8 @@ BOOST_AUTO_TEST_CASE(a_posteriori_measurement_depends_on_state)
   auto m = map(false, true);
   m->parameters(x);
   Array<double, 2> spost(2, 2);
-  spost = 0.3112430740357373, -0.10977675741306496,
-          -0.10977675741306502, 0.09625612905305457;
+  spost = 0.3112430740357373, -0.10977675741306496, -0.10977675741306502,
+  0.09625612905305457;
   BOOST_CHECK_MATRIX_CLOSE_TOL(m->a_posteriori_covariance(), spost, 1e-12);
 }
 
@@ -198,13 +186,14 @@ BOOST_AUTO_TEST_CASE(averaging_kernel_measurement_depends_on_state)
   auto m = map(false, true);
   m->parameters(x);
   Array<double, 2> ak(2, 2);
-  ak = 0.8890144446871991, 0.06634957360773422,
-       0.04633725282321458, 0.962213873060103;
+  ak = 0.8890144446871991, 0.06634957360773422, 0.04633725282321458,
+  0.962213873060103;
   BOOST_CHECK_MATRIX_CLOSE_TOL(m->averaging_kernel(), ak, 1e-10);
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   Array<double, 2> sainv(2, 2);
-  sainv = 0.3125, -0.125,
-          -0.125, 0.25;
+  sainv = 0.3125, -0.125, -0.125, 0.25;
   Array<double, 2> spost = m->a_posteriori_covariance();
   Array<double, 2> expect(2, 2);
   expect = -sum(spost(i1, i3) * sainv(i3, i2), i3);
@@ -243,10 +232,11 @@ BOOST_AUTO_TEST_CASE(averaging_kernel_identity)
 {
   auto m = map(true);
   m->parameters(x);
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   Array<double, 2> sainv(2, 2);
-  sainv = 0.3125, -0.125,
-          -0.125, 0.25;
+  sainv = 0.3125, -0.125, -0.125, 0.25;
   Array<double, 2> spost = m->a_posteriori_covariance();
   Array<double, 2> expect(2, 2);
   expect = -sum(spost(i1, i3) * sainv(i3, i2), i3);
@@ -276,10 +266,9 @@ BOOST_AUTO_TEST_CASE(errors)
   BOOST_CHECK_THROW(MaxAPosterioriStandard(fm, obs, sv, empty, empty2),
                     Exception);
   // The vector form checks the same.
-  std::vector<boost::shared_ptr<ForwardModel> > fmv = {fm};
-  std::vector<boost::shared_ptr<Observation> > obsv = {obs};
-  BOOST_CHECK_THROW(MaxAPosterioriStandard(fmv, obsv, sv, xa3, sa3),
-                    Exception);
+  std::vector<boost::shared_ptr<ForwardModel>> fmv = {fm};
+  std::vector<boost::shared_ptr<Observation>> obsv = {obs};
+  BOOST_CHECK_THROW(MaxAPosterioriStandard(fmv, obsv, sv, xa3, sa3), Exception);
   MaxAPosterioriStandard m(fmv, obsv, sv, xa, sa);
   m.parameters(x);
   Array<double, 1> mexpect(3);

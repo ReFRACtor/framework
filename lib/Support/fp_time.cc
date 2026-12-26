@@ -6,12 +6,11 @@ using namespace FullPhysics;
 using namespace boost::posix_time;
 using namespace boost::gregorian;
 
-
 template<class Archive>
-void Time::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
+void Time::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Time);
-  ar & FP_NVP_(unix_time);
+  ar& FP_NVP_(unix_time);
 }
 
 FP_IMPLEMENT(Time);
@@ -22,9 +21,9 @@ FP_IMPLEMENT(Time);
 
 Time::Time(const boost::posix_time::ptime& t)
 {
-  const ptime epoch(date(1970,1,1), time_duration(0,0,0,0));
-  unix_time_ = static_cast<double>((t - epoch).ticks()) / 
-    (static_cast<double>(time_duration::ticks_per_second()));
+  const ptime epoch(date(1970, 1, 1), time_duration(0, 0, 0, 0));
+  unix_time_ = static_cast<double>((t - epoch).ticks()) /
+               (static_cast<double>(time_duration::ticks_per_second()));
 }
 
 //-----------------------------------------------------------------------
@@ -33,11 +32,13 @@ Time::Time(const boost::posix_time::ptime& t)
 
 Time::operator boost::posix_time::ptime() const
 {
-  return ptime(date(1970,1,1), 
-    time_duration(0,0,0,
-     static_cast<long>(floor(unix_time() * time_duration::ticks_per_second() + 0.5))));
+  return ptime(
+      date(1970, 1, 1),
+      time_duration(
+          0, 0, 0,
+          static_cast<long>(
+              floor(unix_time() * time_duration::ticks_per_second() + 0.5))));
 }
-
 
 //-----------------------------------------------------------------------
 /// Calculate the fractional day of the year. This is the number of
@@ -48,8 +49,9 @@ Time::operator boost::posix_time::ptime() const
 double Time::frac_day_of_year() const
 {
   ptime pt(*this);
-  return pt.date().day_of_year() + static_cast<double>(pt.time_of_day().total_microseconds()) /
-    (24 * 60 * 60 * 1e6);
+  return pt.date().day_of_year() +
+         static_cast<double>(pt.time_of_day().total_microseconds()) /
+             (24 * 60 * 60 * 1e6);
 }
 
 //-----------------------------------------------------------------------
@@ -60,12 +62,14 @@ double Time::frac_day_of_year() const
 double Time::frac_year() const
 {
   ptime pt(*this);
-  // Fractional part of the year. Do it this way to account for leap years 
+  // Fractional part of the year. Do it this way to account for leap years
   // Use total_microseconds for greater precision
-  double frac = double(( pt - ptime(date(pt.date().year(), 1, 1)) ).total_microseconds()) /
-      double(( ptime(date(pt.date().year(), 12, 31)) - ptime(date(pt.date().year(), 1, 1)) ).total_microseconds());
+  double frac =
+      double((pt - ptime(date(pt.date().year(), 1, 1))).total_microseconds()) /
+      double((ptime(date(pt.date().year(), 12, 31)) -
+              ptime(date(pt.date().year(), 1, 1)))
+                 .total_microseconds());
   return pt.date().year() + frac;
-
 }
 
 //-----------------------------------------------------------------------

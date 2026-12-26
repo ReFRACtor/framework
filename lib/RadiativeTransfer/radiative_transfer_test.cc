@@ -23,7 +23,8 @@ public:
   virtual ~TestRt() {}
   int number_stokes() const override { return 1; }
   int number_spectrometer() const override { return 1; }
-  boost::shared_ptr<Spectrum> reflectance_ptr(const SpectralDomain& D, int, bool) const override
+  boost::shared_ptr<Spectrum> reflectance_ptr(const SpectralDomain& D, int,
+                                              bool) const override
   {
     Array<double, 1> r(D.data().rows());
     r = coefficient().value()(0);
@@ -35,8 +36,11 @@ public:
     r = coefficient().value()(0);
     return r;
   }
-  ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& D, int) const override
-  { return ArrayAd<double, 2>(stokes(D, 0)); }
+  ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& D,
+                                         int) const override
+  {
+    return ArrayAd<double, 2>(stokes(D, 0));
+  }
   std::string sub_state_identifier() const override { return "test_rt"; }
 };
 }
@@ -48,7 +52,8 @@ BOOST_AUTO_TEST_CASE(base_defaults)
 {
   // What RadiativeTransfer itself prints and lists (the qualified calls
   // run its version, which LidortRt overrides)
-  BOOST_CHECK_EQUAL(base_print<RadiativeTransfer>(*lidort_rt), "RadiativeTransfer");
+  BOOST_CHECK_EQUAL(base_print<RadiativeTransfer>(*lidort_rt),
+                    "RadiativeTransfer");
   BOOST_CHECK_EQUAL(lidort_rt->RadiativeTransfer::subobject_list().size(), 0u);
 }
 
@@ -56,7 +61,7 @@ BOOST_AUTO_TEST_CASE(base_defaults)
 BOOST_AUTO_TEST_CASE(fixed_stokes_coefficient_observers)
 {
   FeDisableException disable_fp;
-  CountObserver<std::vector<boost::shared_ptr<NamedSpectrum> > > c;
+  CountObserver<std::vector<boost::shared_ptr<NamedSpectrum>>> c;
   lidort_rt->RadiativeTransferFixedStokesCoefficient::add_observer(c);
   // The A band, inside the reduced and the full ABSCO tables
   Array<double, 1> wn(1);
@@ -75,8 +80,10 @@ BOOST_AUTO_TEST_CASE(imp_base_and_retrievable)
   coeff = 0.25;
   TestRt rt(coeff);
   BOOST_CHECK_EQUAL(rt.coefficient().rows(), 1);
-  BOOST_CHECK_EQUAL(base_print<RadiativeTransferImpBase>(rt), "RadiativeTransferImpBase");
-  BOOST_CHECK_EQUAL(base_print<RadiativeTransferRetrievable>(rt), "RadiativeTransferRetrievable");
+  BOOST_CHECK_EQUAL(base_print<RadiativeTransferImpBase>(rt),
+                    "RadiativeTransferImpBase");
+  BOOST_CHECK_EQUAL(base_print<RadiativeTransferRetrievable>(rt),
+                    "RadiativeTransferRetrievable");
   std::ostringstream os;
   os << rt;
   BOOST_CHECK_EQUAL(os.str(), "RadiativeTransferImpBase");

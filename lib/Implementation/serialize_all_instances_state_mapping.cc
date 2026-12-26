@@ -59,72 +59,84 @@ check_mapping(int N)
 template<class M>
 void add_interp(SerializeInstanceTable& T, const std::string& Name)
 {
-  add_object<M>(T, "state_mapping", Name,
-    [] { return boost::make_shared<M>(press_to(), press_from()); },
-    check_mapping(5)).print_name = "StateMapping";
+  add_object<M>(
+      T, "state_mapping", Name,
+      [] { return boost::make_shared<M>(press_to(), press_from()); },
+      check_mapping(5))
+      .print_name = "StateMapping";
 }
 }
 
 // None of the state mappings has a print of its own: each prints
 // "StateMapping" (StateMapping::print), which is what the print test
 // checks for.
-void FullPhysics::add_serialize_instances_state_mapping(SerializeInstanceTable& T)
+void FullPhysics::add_serialize_instances_state_mapping(
+    SerializeInstanceTable& T)
 {
-  add_object<StateMappingLinear>(T, "state_mapping", "StateMappingLinear",
-    [] { return boost::make_shared<StateMappingLinear>(); }, check_mapping(3));
-  add_object<StateMappingLog>(T, "state_mapping", "StateMappingLog",
-    [] { return boost::make_shared<StateMappingLog>(); }, check_mapping(3));
-  add_object<StateMappingOffset>(T, "state_mapping", "StateMappingOffset",
-    [] {
-      Array<double, 1> o(3);
-      o = 1, 2, 3;
-      return boost::make_shared<StateMappingOffset>(0.5, o);
-    }, check_mapping(1));
-  add_object<StateMappingScale>(T, "state_mapping", "StateMappingScale",
-    [] {
-      Array<double, 1> o(3);
-      o = 1, 2, 3;
-      return boost::make_shared<StateMappingScale>(1.5, o);
-    }, check_mapping(1));
-  add_object<StateMappingAtIndexes>(T, "state_mapping", "StateMappingAtIndexes",
-    [] {
-      Array<int, 1> ind(2);
-      ind = 0, 2;
-      return boost::make_shared<StateMappingAtIndexes>(ind);
-    },
-    [](const StateMappingAtIndexes& A, const StateMappingAtIndexes& B) {
-      BOOST_CHECK_EQUAL(A.name(), B.name());
-      BOOST_CHECK(all(A.retrieval_indexes() == B.retrieval_indexes()));
-    });
-  add_object<StateMappingBasisMatrix>(T, "state_mapping",
-                                      "StateMappingBasisMatrix",
-    [] {
-      Array<double, 2> b(3, 2);
-      b = 1, 0,
-          0.5, 0.5,
-          0, 1;
-      return boost::make_shared<StateMappingBasisMatrix>(b);
-    }, check_mapping(2));
-  add_object<StateMappingComposite>(T, "state_mapping", "StateMappingComposite",
-    [] {
-      Array<double, 1> o(3);
-      o = 1, 2, 3;
-      std::vector<boost::shared_ptr<StateMapping> > m;
-      m.push_back(boost::make_shared<StateMappingLog>());
-      m.push_back(boost::make_shared<StateMappingScale>(2.0, o));
-      return boost::make_shared<StateMappingComposite>(m);
-    }, check_mapping(1));
-  add_object<StateMappingGaussian>(T, "state_mapping", "StateMappingGaussian",
-    [] { return boost::make_shared<StateMappingGaussian>(press_to(), true); },
-    check_mapping(3));
-  add_interp<StateMappingInterpolateLinearLinear>(T,
-                                  "StateMappingInterpolateLinearLinear");
-  add_interp<StateMappingInterpolateLinearLog>(T,
-                                  "StateMappingInterpolateLinearLog");
-  add_interp<StateMappingInterpolateLogLinear>(T,
-                                  "StateMappingInterpolateLogLinear");
-  add_interp<StateMappingInterpolateLogLog>(T,
-                                  "StateMappingInterpolateLogLog");
+  add_object<StateMappingLinear>(
+      T, "state_mapping", "StateMappingLinear",
+      [] { return boost::make_shared<StateMappingLinear>(); },
+      check_mapping(3));
+  add_object<StateMappingLog>(
+      T, "state_mapping", "StateMappingLog",
+      [] { return boost::make_shared<StateMappingLog>(); }, check_mapping(3));
+  add_object<StateMappingOffset>(
+      T, "state_mapping", "StateMappingOffset",
+      [] {
+        Array<double, 1> o(3);
+        o = 1, 2, 3;
+        return boost::make_shared<StateMappingOffset>(0.5, o);
+      },
+      check_mapping(1));
+  add_object<StateMappingScale>(
+      T, "state_mapping", "StateMappingScale",
+      [] {
+        Array<double, 1> o(3);
+        o = 1, 2, 3;
+        return boost::make_shared<StateMappingScale>(1.5, o);
+      },
+      check_mapping(1));
+  add_object<StateMappingAtIndexes>(
+      T, "state_mapping", "StateMappingAtIndexes",
+      [] {
+        Array<int, 1> ind(2);
+        ind = 0, 2;
+        return boost::make_shared<StateMappingAtIndexes>(ind);
+      },
+      [](const StateMappingAtIndexes& A, const StateMappingAtIndexes& B) {
+        BOOST_CHECK_EQUAL(A.name(), B.name());
+        BOOST_CHECK(all(A.retrieval_indexes() == B.retrieval_indexes()));
+      });
+  add_object<StateMappingBasisMatrix>(
+      T, "state_mapping", "StateMappingBasisMatrix",
+      [] {
+        Array<double, 2> b(3, 2);
+        b = 1, 0, 0.5, 0.5, 0, 1;
+        return boost::make_shared<StateMappingBasisMatrix>(b);
+      },
+      check_mapping(2));
+  add_object<StateMappingComposite>(
+      T, "state_mapping", "StateMappingComposite",
+      [] {
+        Array<double, 1> o(3);
+        o = 1, 2, 3;
+        std::vector<boost::shared_ptr<StateMapping>> m;
+        m.push_back(boost::make_shared<StateMappingLog>());
+        m.push_back(boost::make_shared<StateMappingScale>(2.0, o));
+        return boost::make_shared<StateMappingComposite>(m);
+      },
+      check_mapping(1));
+  add_object<StateMappingGaussian>(
+      T, "state_mapping", "StateMappingGaussian",
+      [] { return boost::make_shared<StateMappingGaussian>(press_to(), true); },
+      check_mapping(3));
+  add_interp<StateMappingInterpolateLinearLinear>(
+      T, "StateMappingInterpolateLinearLinear");
+  add_interp<StateMappingInterpolateLinearLog>(
+      T, "StateMappingInterpolateLinearLog");
+  add_interp<StateMappingInterpolateLogLinear>(
+      T, "StateMappingInterpolateLogLinear");
+  add_interp<StateMappingInterpolateLogLog>(T, "StateMappingInterpolateLogLog");
   for(auto& e : T)
     if(e.area == "state_mapping")
       e.print_name = "StateMapping";

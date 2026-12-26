@@ -35,8 +35,8 @@ std::string file_name(const std::string& Name)
 {
   std::string r = Name;
   for(char& c : r)
-    if(!(std::isalnum(static_cast<unsigned char>(c)) || c == '_' ||
-         c == '-' || c == '.'))
+    if(!(std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '-' ||
+         c == '.'))
       c = '_';
   return r;
 }
@@ -56,8 +56,7 @@ std::string absco_dir()
 // isn't a string start and is left alone.
 //-----------------------------------------------------------------------
 
-std::string replace_string_prefix(const std::string& A,
-                                  const std::string& From,
+std::string replace_string_prefix(const std::string& A, const std::string& From,
                                   const std::string& To)
 {
   if(From.empty())
@@ -123,8 +122,8 @@ template<class T> std::string xml_write_value(const T& V)
   return os.str();
 }
 
-template<class T> GoldenEntry member_entry(const std::string& Name,
-                                           std::function<T()> Make)
+template<class T>
+GoldenEntry member_entry(const std::string& Name, std::function<T()> Make)
 {
   GoldenEntry e;
   e.path = "member/" + Name;
@@ -143,11 +142,23 @@ template<class T> GoldenEntry member_entry(const std::string& Name,
 
 // Element k of a sample array: different values, some not exactly
 // representable (so the archive shows the precision written).
-template<class T> T element(int K) { return static_cast<T>(K % 7 - 2); }
-template<> double element<double>(int K) { return 0.1 * K - 1.25; }
-template<> bool element<bool>(int K) { return K % 3 != 0; }
-template<> char element<char>(int K) { return static_cast<char>('a' + K % 26); }
-template<> AutoDerivative<double> element<AutoDerivative<double> >(int K)
+template<class T> T element(int K)
+{
+  return static_cast<T>(K % 7 - 2);
+}
+template<> double element<double>(int K)
+{
+  return 0.1 * K - 1.25;
+}
+template<> bool element<bool>(int K)
+{
+  return K % 3 != 0;
+}
+template<> char element<char>(int K)
+{
+  return static_cast<char>('a' + K % 26);
+}
+template<> AutoDerivative<double> element<AutoDerivative<double>>(int K)
 {
   // Gradient of size 2, with the variable K % 2 set; every third one
   // has no gradient.
@@ -177,16 +188,16 @@ template<class T, int D> Array<T, D> sample_array()
   return a;
 }
 
-template<class T, int D> void add_array(std::vector<GoldenEntry>& Res,
-                                        const std::string& Type)
+template<class T, int D>
+void add_array(std::vector<GoldenEntry>& Res, const std::string& Type)
 {
-  Res.push_back(member_entry<Array<T, D> >
-                ("blitz_" + Type + "_" + std::to_string(D) + "d",
-                 [] { return sample_array<T, D>(); }));
+  Res.push_back(
+      member_entry<Array<T, D>>("blitz_" + Type + "_" + std::to_string(D) + "d",
+                                [] { return sample_array<T, D>(); }));
 }
 
-template<class T> void add_ranks_1_to_5(std::vector<GoldenEntry>& Res,
-                                        const std::string& Type)
+template<class T>
+void add_ranks_1_to_5(std::vector<GoldenEntry>& Res, const std::string& Type)
 {
   add_array<T, 1>(Res, Type);
   add_array<T, 2>(Res, Type);
@@ -218,57 +229,55 @@ std::vector<GoldenEntry> member_entries()
   // Storage orders and views. What is written is the values in C order
   // (to_c_order), so these read back as C-order arrays with base 0; their
   // rewrite gives the same bytes.
-  res.push_back(member_entry<Array<double, 2> >("blitz_double_2d_column_major",
-    [] {
-      Array<double, 2> a(3, 2, ColumnMajorArray<2>());
-      a = sample_array<double, 2>();
-      return a;
-    }));
-  res.push_back(member_entry<Array<double, 3> >("blitz_double_3d_column_major",
-    [] {
-      Array<double, 3> a(3, 2, 2, ColumnMajorArray<3>());
-      a = sample_array<double, 3>();
-      return a;
-    }));
-  res.push_back(member_entry<Array<int, 2> >("blitz_int_2d_column_major",
-    [] {
-      Array<int, 2> a(3, 2, ColumnMajorArray<2>());
-      a = sample_array<int, 2>();
-      return a;
-    }));
-  res.push_back(member_entry<Array<double, 2> >("blitz_double_2d_strided",
-    [] {
-      Array<double, 2> big(4, 6);
-      for(int i = 0; i < 4; ++i)
-        for(int j = 0; j < 6; ++j)
-          big(i, j) = 10 * i + j;
-      Array<double, 2> a(big(Range(0, 2, 2), Range(1, 5, 2)));
-      return a;
-    }));
+  res.push_back(
+      member_entry<Array<double, 2>>("blitz_double_2d_column_major", [] {
+        Array<double, 2> a(3, 2, ColumnMajorArray<2>());
+        a = sample_array<double, 2>();
+        return a;
+      }));
+  res.push_back(
+      member_entry<Array<double, 3>>("blitz_double_3d_column_major", [] {
+        Array<double, 3> a(3, 2, 2, ColumnMajorArray<3>());
+        a = sample_array<double, 3>();
+        return a;
+      }));
+  res.push_back(member_entry<Array<int, 2>>("blitz_int_2d_column_major", [] {
+    Array<int, 2> a(3, 2, ColumnMajorArray<2>());
+    a = sample_array<int, 2>();
+    return a;
+  }));
+  res.push_back(member_entry<Array<double, 2>>("blitz_double_2d_strided", [] {
+    Array<double, 2> big(4, 6);
+    for(int i = 0; i < 4; ++i)
+      for(int j = 0; j < 6; ++j)
+        big(i, j) = 10 * i + j;
+    Array<double, 2> a(big(Range(0, 2, 2), Range(1, 5, 2)));
+    return a;
+  }));
   // An array with a nonzero base can't be saved (the archive has no
   // base): blitz_array_serialize_support/nonzero_base.
-  res.push_back(member_entry<Array<double, 2> >("blitz_double_2d_empty",
-    [] { return Array<double, 2>(); }));
-  res.push_back(member_entry<Array<AutoDerivative<double>, 1> >
-                ("blitz_auto_derivative_1d_empty",
-    [] { return Array<AutoDerivative<double>, 1>(); }));
+  res.push_back(member_entry<Array<double, 2>>(
+      "blitz_double_2d_empty", [] { return Array<double, 2>(); }));
+  res.push_back(member_entry<Array<AutoDerivative<double>, 1>>(
+      "blitz_auto_derivative_1d_empty",
+      [] { return Array<AutoDerivative<double>, 1>(); }));
 
   // The other member types with serialization support of their own.
-  res.push_back(member_entry<boost::rational<int> >("rational_int",
-    [] { return boost::rational<int>(-3, 7); }));
-  res.push_back(member_entry<boost::optional<double> >("optional_double_set",
-    [] { return boost::optional<double>(0.1); }));
-  res.push_back(member_entry<boost::optional<double> >("optional_double_empty",
-    [] { return boost::optional<double>(); }));
-  res.push_back(member_entry<boost::optional<int> >("optional_int_empty",
-    [] { return boost::optional<int>(); }));
-  res.push_back(member_entry<boost::array<double, 7> >("boost_array_double_7",
-    [] {
-      boost::array<double, 7> a = {{1, 0.1, -2, 3.5, 1e-30, 1e30, 0}};
-      return a;
-    }));
-  res.push_back(member_entry<std::vector<double> >("vector_double",
-    [] { return std::vector<double>{0.1, -2, 1e300}; }));
+  res.push_back(member_entry<boost::rational<int>>(
+      "rational_int", [] { return boost::rational<int>(-3, 7); }));
+  res.push_back(member_entry<boost::optional<double>>(
+      "optional_double_set", [] { return boost::optional<double>(0.1); }));
+  res.push_back(member_entry<boost::optional<double>>(
+      "optional_double_empty", [] { return boost::optional<double>(); }));
+  res.push_back(member_entry<boost::optional<int>>(
+      "optional_int_empty", [] { return boost::optional<int>(); }));
+  res.push_back(
+      member_entry<boost::array<double, 7>>("boost_array_double_7", [] {
+        boost::array<double, 7> a = {{1, 0.1, -2, 3.5, 1e-30, 1e30, 0}};
+        return a;
+      }));
+  res.push_back(member_entry<std::vector<double>>(
+      "vector_double", [] { return std::vector<double>{0.1, -2, 1e300}; }));
   return res;
 }
 
@@ -305,13 +314,13 @@ std::vector<GoldenEntry> class_entries()
     };
     e.to_xml = [](const std::string& S) {
       boost::shared_ptr<GenericObject> obj =
-        serialize_read_binary(golden_denormalize(S));
+          serialize_read_binary(golden_denormalize(S));
       return golden_normalize_xml(serialize_write_string(obj));
     };
     e.machine_dependent = se.fresh_write_machine_dependent;
     const auto& opt = golden_optional_paths();
     e.needs_optional_data =
-      std::find(opt.begin(), opt.end(), e.path) != opt.end();
+        std::find(opt.begin(), opt.end(), e.path) != opt.end();
     res.push_back(e);
   }
   return res;
@@ -323,10 +332,11 @@ std::vector<GoldenEntry> class_entries()
 std::vector<GoldenEntry> fixture_entries()
 {
   std::vector<GoldenEntry> res;
-  for(std::string f : {"brdf_soil_example_config", "brdf_veg_example_config",
-        "coxmunk_example_config", "coxmunk_lambertian_example_config",
-        "fluorescence_example_config", "lambertian_example_config",
-        "rayleigh_only_example_config", "two_broadener_example_config"}) {
+  for(std::string f :
+      {"brdf_soil_example_config", "brdf_veg_example_config",
+       "coxmunk_example_config", "coxmunk_lambertian_example_config",
+       "fluorescence_example_config", "lambertian_example_config",
+       "rayleigh_only_example_config", "two_broadener_example_config"}) {
     GoldenEntry e;
     e.path = "configuration_fixture/" + f;
     e.file = serialize_test_data_dir() + "in/" + e.path + ".bin.gz";
@@ -396,8 +406,8 @@ bool FullPhysics::golden_platform_is_reference()
 bool FullPhysics::golden_rt_dimensions_are_reference()
 {
   return Lidort_Pars::instance().max_user_relazms() == 3 &&
-    VLidort_Pars::instance().max_user_vzangles() == 1 &&
-    VLidort_Pars::instance().max_user_relazms() == 1;
+         VLidort_Pars::instance().max_user_vzangles() == 1 &&
+         VLidort_Pars::instance().max_user_relazms() == 1;
 }
 
 bool FullPhysics::golden_other_rt_dimensions(const GoldenEntry& E,
@@ -407,7 +417,7 @@ bool FullPhysics::golden_other_rt_dimensions(const GoldenEntry& E,
     E.rewrite(Archive);
   } catch(const std::exception& ex) {
     return std::string(ex.what()).find("written by a build with other") !=
-      std::string::npos;
+           std::string::npos;
   }
   return false;
 }
@@ -423,14 +433,15 @@ std::string FullPhysics::golden_normalize(const std::string& Archive)
 std::string FullPhysics::golden_denormalize(const std::string& Archive)
 {
   std::string r =
-    replace_string_prefix(Archive, data_token, serialize_test_data_dir());
+      replace_string_prefix(Archive, data_token, serialize_test_data_dir());
   return replace_string_prefix(r, absco_token, absco_dir());
 }
 
 std::string FullPhysics::golden_normalize_xml(const std::string& Xml)
 {
   std::string a = absco_dir();
-  std::string r = a.empty() ? Xml : boost::replace_all_copy(Xml, a, absco_token);
+  std::string r =
+      a.empty() ? Xml : boost::replace_all_copy(Xml, a, absco_token);
   return boost::replace_all_copy(r, serialize_test_data_dir(), data_token);
 }
 
@@ -451,7 +462,8 @@ bool FullPhysics::golden_read(const std::string& Fname, std::string& Data)
 void FullPhysics::golden_write(const std::string& Fname,
                                const std::string& Data)
 {
-  std::filesystem::create_directories(std::filesystem::path(Fname).parent_path());
+  std::filesystem::create_directories(
+      std::filesystem::path(Fname).parent_path());
   std::ofstream out(Fname, std::ios::binary | std::ios::trunc);
   if(!out)
     throw Exception("Can't write " + Fname);
@@ -473,7 +485,7 @@ std::string FullPhysics::golden_explain(const GoldenEntry& E,
                                         const std::string& Got)
 {
   std::filesystem::path dir =
-    std::filesystem::temp_directory_path() / "refractor_golden_archive";
+      std::filesystem::temp_directory_path() / "refractor_golden_archive";
   std::filesystem::create_directories(dir);
   std::string base = (dir / file_name(E.path)).string();
   std::ostringstream os;
@@ -501,7 +513,7 @@ std::string FullPhysics::golden_explain(const GoldenEntry& E,
     std::string d = golden_difference(xc, xn);
     if(d.empty())
       os << "the two are the same as XML: the difference is in what only "
-        "the binary archive holds (archive version, class or object ids)";
+            "the binary archive holds (archive version, class or object ids)";
     else
       os << d;
   }
@@ -528,12 +540,14 @@ std::string FullPhysics::golden_difference(const std::string& Expected,
       l = l.substr(0, 300) + "...";
     return l;
   };
-  long line = 1 + std::count(Expected.begin(),
-                             Expected.begin() + static_cast<long>(std::min(pos, Expected.size())),
-                             '\n');
+  long line =
+      1 + std::count(Expected.begin(),
+                     Expected.begin() +
+                         static_cast<long>(std::min(pos, Expected.size())),
+                     '\n');
   std::string cls;
-  std::size_t c = Expected.rfind("class_name=\"",
-                                 std::min(pos, Expected.size()));
+  std::size_t c =
+      Expected.rfind("class_name=\"", std::min(pos, Expected.size()));
   if(c != std::string::npos) {
     std::size_t b = c + 12;
     std::size_t e = Expected.find('"', b);
@@ -553,5 +567,6 @@ std::string FullPhysics::golden_difference(const std::string& Expected,
 std::string FullPhysics::golden_generate_command()
 {
   return "ninja golden_archive_generator && ninja golden_archive_generate "
-    "(REFRACTOR_GOLDEN_FILTER='<regex on the path>' for some entries only)";
+         "(REFRACTOR_GOLDEN_FILTER='<regex on the path>' for some entries "
+         "only)";
 }

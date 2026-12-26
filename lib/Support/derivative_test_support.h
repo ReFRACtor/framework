@@ -25,11 +25,12 @@ namespace FullPhysics {
 
 /// Function of several scalar variables, returning a scalar.
 typedef std::function<AutoDerivative<double>(
-    const std::vector<AutoDerivative<double> >&)> ScalarAdFunction;
+    const std::vector<AutoDerivative<double>>&)>
+    ScalarAdFunction;
 
 /// Function of an array of variables, returning an array.
 typedef std::function<ArrayAd<double, 1>(const ArrayAd<double, 1>&)>
-ArrayAdFunction;
+    ArrayAdFunction;
 
 //-----------------------------------------------------------------------
 /// Compare a Jacobian Calc (from AutoDerivative, or a formula) with a
@@ -47,12 +48,10 @@ ArrayAdFunction;
 /// relative to its column's scale.
 //-----------------------------------------------------------------------
 
-inline double check_jacobian(const blitz::Array<double, 2>& Calc,
-                             const blitz::Array<double, 2>& Fd,
-                             double Rel_tol, double Abs_tol,
-                             const std::string& Msg = "",
-                             const std::vector<std::string>& Col_name =
-                             std::vector<std::string>())
+inline double check_jacobian(
+    const blitz::Array<double, 2>& Calc, const blitz::Array<double, 2>& Fd,
+    double Rel_tol, double Abs_tol, const std::string& Msg = "",
+    const std::vector<std::string>& Col_name = std::vector<std::string>())
 {
   BOOST_REQUIRE_MESSAGE(
       Calc.rows() == Fd.rows() && Calc.cols() == Fd.cols() && Calc.size() > 0,
@@ -70,18 +69,21 @@ inline double check_jacobian(const blitz::Array<double, 2>& Calc,
       // Report the first few failures in full, then only count them, so
       // a wrong column doesn't print thousands of lines.
       if(!ok && ++nbad <= 10)
-        BOOST_ERROR(Msg << ": d f(" << i << ") / d x(" << j << ") is "
-                    << Calc(i, j) << ", finite difference gives "
-                    << Fd(i, j) << " (column scale " << scale << ")"
-                    << (j < static_cast<int>(Col_name.size()) ? ", x(j) is " +
-                        Col_name[static_cast<std::size_t>(j)] : std::string()));
+        BOOST_ERROR(
+            Msg << ": d f(" << i << ") / d x(" << j << ") is " << Calc(i, j)
+                << ", finite difference gives " << Fd(i, j) << " (column scale "
+                << scale << ")"
+                << (j < static_cast<int>(Col_name.size())
+                        ? ", x(j) is " + Col_name[static_cast<std::size_t>(j)]
+                        : std::string()));
       if(scale > 0)
         worst = std::max(worst, err / scale);
     }
   }
   if(nbad > 10)
-    BOOST_ERROR(Msg << ": " << nbad << " elements of the Jacobian differ "
-                "from the finite difference (the first 10 shown)");
+    BOOST_ERROR(Msg << ": " << nbad
+                    << " elements of the Jacobian differ "
+                       "from the finite difference (the first 10 shown)");
   BOOST_TEST_MESSAGE(Msg << ": largest error relative to its column " << worst);
   return worst;
 }
@@ -103,38 +105,39 @@ inline double check_derivative(const ScalarAdFunction& F,
                                const std::string& Msg = "")
 {
   int n = static_cast<int>(X.size());
-  std::vector<AutoDerivative<double> > xad;
+  std::vector<AutoDerivative<double>> xad;
   for(int i = 0; i < n; ++i)
     xad.push_back(AutoDerivative<double>(X[static_cast<std::size_t>(i)], i, n));
   AutoDerivative<double> f = F(xad);
   BOOST_REQUIRE_MESSAGE(f.number_variable() == n || f.number_variable() == 0,
                         Msg << ": gradient has wrong number of variables "
-                        << f.number_variable() << " expected " << n);
-  std::vector<AutoDerivative<double> > xconst;
+                            << f.number_variable() << " expected " << n);
+  std::vector<AutoDerivative<double>> xconst;
   for(int i = 0; i < n; ++i)
     xconst.push_back(AutoDerivative<double>(X[static_cast<std::size_t>(i)]));
   double fv = F(xconst).value();
   BOOST_CHECK_MESSAGE(std::abs(f.value() - fv) <= 1e-12 * (1 + std::abs(fv)),
                       Msg << ": value with derivative " << f.value()
-                      << " differs from value without " << fv);
+                          << " differs from value without " << fv);
   blitz::Array<double, 2> calc(1, n), fd(1, n);
   double scale = 0;
   for(int j = 0; j < n; ++j) {
     double h = Step * std::max(1.0, std::abs(X[static_cast<std::size_t>(j)]));
-    std::vector<AutoDerivative<double> > xp = xconst, xm = xconst;
-    xp[static_cast<std::size_t>(j)] = AutoDerivative<double>(X[static_cast<std::size_t>(j)] + h);
-    xm[static_cast<std::size_t>(j)] = AutoDerivative<double>(X[static_cast<std::size_t>(j)] - h);
+    std::vector<AutoDerivative<double>> xp = xconst, xm = xconst;
+    xp[static_cast<std::size_t>(j)] =
+        AutoDerivative<double>(X[static_cast<std::size_t>(j)] + h);
+    xm[static_cast<std::size_t>(j)] =
+        AutoDerivative<double>(X[static_cast<std::size_t>(j)] - h);
     fd(0, j) = (F(xp).value() - F(xm).value()) / (2 * h);
     calc(0, j) = (f.number_variable() == 0 ? 0.0 : f.gradient()(j));
     scale = std::max(scale, std::abs(fd(0, j)));
   }
   // One scale for all the variables (geocal's check_derivative).
   for(int j = 0; j < n; ++j)
-    BOOST_CHECK_MESSAGE(std::abs(calc(0, j) - fd(0, j)) <=
-                        Rel_tol * scale + 1e-10,
-                        Msg << ": derivative wrt variable " << j << " is "
-                        << calc(0, j) << ", finite difference gives "
-                        << fd(0, j));
+    BOOST_CHECK_MESSAGE(
+        std::abs(calc(0, j) - fd(0, j)) <= Rel_tol * scale + 1e-10,
+        Msg << ": derivative wrt variable " << j << " is " << calc(0, j)
+            << ", finite difference gives " << fd(0, j));
   return scale;
 }
 
@@ -148,8 +151,7 @@ inline double check_derivative(const ScalarAdFunction& F,
 
 inline double check_derivative_array(const ArrayAdFunction& F,
                                      const blitz::Array<double, 1>& X,
-                                     double Rel_tol = 1e-6,
-                                     double Step = 1e-6,
+                                     double Rel_tol = 1e-6, double Step = 1e-6,
                                      const std::string& Msg = "")
 {
   int n = X.rows();
@@ -161,7 +163,7 @@ inline double check_derivative_array(const ArrayAdFunction& F,
   ArrayAd<double, 1> f = F(xad);
   BOOST_REQUIRE_MESSAGE(f.number_variable() == n || f.is_constant(),
                         Msg << ": Jacobian has " << f.number_variable()
-                        << " variables, expected " << n);
+                            << " variables, expected " << n);
   int m = f.rows();
   blitz::Array<double, 2> calc(m, n), fd(m, n);
   double scale = 0;
@@ -219,11 +221,11 @@ struct StateVectorJacobianCheck {
 /// which in a Debug build is many times faster.
 //-----------------------------------------------------------------------
 
-inline void check_state_vector_jacobian
-(StateVector& Sv, const blitz::Array<double, 1>& X,
- const blitz::Array<double, 1>& Step,
- const std::vector<StateVectorJacobianCheck>& Checks,
- bool Fd_without_jacobian = true)
+inline void
+check_state_vector_jacobian(StateVector& Sv, const blitz::Array<double, 1>& X,
+                            const blitz::Array<double, 1>& Step,
+                            const std::vector<StateVectorJacobianCheck>& Checks,
+                            bool Fd_without_jacobian = true)
 {
   using blitz::Range;
   int n = X.rows();
@@ -231,7 +233,8 @@ inline void check_state_vector_jacobian
   int nchk = static_cast<int>(Checks.size());
   Sv.update_state(X);
   blitz::Array<double, 2> cov(Sv.state_covariance().copy());
-  std::vector<blitz::Array<double, 2> > calc(static_cast<std::size_t>(nchk)), fd(static_cast<std::size_t>(nchk));
+  std::vector<blitz::Array<double, 2>> calc(static_cast<std::size_t>(nchk)),
+      fd(static_cast<std::size_t>(nchk));
   std::vector<bool> ok(static_cast<std::size_t>(nchk), true);
   for(int c = 0; c < nchk; ++c) {
     const auto& e = Checks[static_cast<std::size_t>(c)];
@@ -240,8 +243,10 @@ inline void check_state_vector_jacobian
       int m = f.rows();
       if(m == 0 || !(f.number_variable() == n || f.is_constant())) {
         BOOST_ERROR(e.name << ": " << m << " values with a Jacobian of "
-                    << f.number_variable() << " variables, the state "
-                    "vector has " << n);
+                           << f.number_variable()
+                           << " variables, the state "
+                              "vector has "
+                           << n);
         ok[static_cast<std::size_t>(c)] = false;
         continue;
       }
@@ -249,10 +254,11 @@ inline void check_state_vector_jacobian
       // finite difference would be of another function.
       if(e.value) {
         blitz::Array<double, 1> v(e.value().copy());
-        BOOST_CHECK_MESSAGE(v.rows() == m &&
-           max(abs(v - f.value())) <= 1e-10 * (1 + max(abs(f.value()))),
-           e.name << ": the value function differs from the value with "
-           "the Jacobian");
+        BOOST_CHECK_MESSAGE(
+            v.rows() == m &&
+                max(abs(v - f.value())) <= 1e-10 * (1 + max(abs(f.value()))),
+            e.name << ": the value function differs from the value with "
+                      "the Jacobian");
       }
       calc[static_cast<std::size_t>(c)].resize(m, n);
       fd[static_cast<std::size_t>(c)].resize(m, n);
@@ -270,18 +276,20 @@ inline void check_state_vector_jacobian
       Sv.update_state(ArrayAd<double, 1>(Xv), cov);
     else
       Sv.update_state(Xv);
-    std::vector<blitz::Array<double, 1> > res(static_cast<std::size_t>(nchk));
+    std::vector<blitz::Array<double, 1>> res(static_cast<std::size_t>(nchk));
     for(int c = 0; c < nchk; ++c)
       if(ok[static_cast<std::size_t>(c)]) {
         const auto& e = Checks[static_cast<std::size_t>(c)];
         try {
           if(e.value)
-            res[static_cast<std::size_t>(c)].reference(blitz::Array<double, 1>(e.value().copy()));
+            res[static_cast<std::size_t>(c)].reference(
+                blitz::Array<double, 1>(e.value().copy()));
           else
-            res[static_cast<std::size_t>(c)].reference(blitz::Array<double, 1>(e.f().value().copy()));
+            res[static_cast<std::size_t>(c)].reference(
+                blitz::Array<double, 1>(e.f().value().copy()));
         } catch(const std::exception& ex) {
           BOOST_ERROR(e.name << " threw in the finite difference: "
-                      << ex.what());
+                             << ex.what());
           ok[static_cast<std::size_t>(c)] = false;
         }
       }
@@ -293,16 +301,23 @@ inline void check_state_vector_jacobian
     blitz::Array<double, 1> xp(X.copy()), xm(X.copy());
     xp(j) += Step(j);
     xm(j) -= Step(j);
-    std::vector<blitz::Array<double, 1> > fp = values_at(xp);
-    std::vector<blitz::Array<double, 1> > fm = values_at(xm);
+    std::vector<blitz::Array<double, 1>> fp = values_at(xp);
+    std::vector<blitz::Array<double, 1>> fm = values_at(xm);
     for(int c = 0; c < nchk; ++c)
       if(ok[static_cast<std::size_t>(c)]) {
-        if(fp[static_cast<std::size_t>(c)].rows() != calc[static_cast<std::size_t>(c)].rows() || fm[static_cast<std::size_t>(c)].rows() != calc[static_cast<std::size_t>(c)].rows()) {
-          BOOST_ERROR(Checks[static_cast<std::size_t>(c)].name << ": the number of values changed");
+        if(fp[static_cast<std::size_t>(c)].rows() !=
+               calc[static_cast<std::size_t>(c)].rows() ||
+           fm[static_cast<std::size_t>(c)].rows() !=
+               calc[static_cast<std::size_t>(c)].rows()) {
+          BOOST_ERROR(Checks[static_cast<std::size_t>(c)].name
+                      << ": the number of values changed");
           ok[static_cast<std::size_t>(c)] = false;
           continue;
         }
-        fd[static_cast<std::size_t>(c)](Range::all(), j) = (fp[static_cast<std::size_t>(c)] - fm[static_cast<std::size_t>(c)]) / (2 * Step(j));
+        fd[static_cast<std::size_t>(c)](Range::all(), j) =
+            (fp[static_cast<std::size_t>(c)] -
+             fm[static_cast<std::size_t>(c)]) /
+            (2 * Step(j));
       }
   }
   Sv.update_state(X);
@@ -316,21 +331,27 @@ inline void check_state_vector_jacobian
       for(int j = 0; j < n; ++j)
         if(Step(j) == 0)
           calc[static_cast<std::size_t>(c)](Range::all(), j) = 0;
-      check_jacobian(calc[static_cast<std::size_t>(c)], fd[static_cast<std::size_t>(c)], Checks[static_cast<std::size_t>(c)].rel_tol, Checks[static_cast<std::size_t>(c)].abs_tol,
+      check_jacobian(calc[static_cast<std::size_t>(c)],
+                     fd[static_cast<std::size_t>(c)],
+                     Checks[static_cast<std::size_t>(c)].rel_tol,
+                     Checks[static_cast<std::size_t>(c)].abs_tol,
                      Checks[static_cast<std::size_t>(c)].name, names);
     }
 }
 
 /// One function.
-inline void check_state_vector_jacobian
-(StateVector& Sv, const blitz::Array<double, 1>& X,
- const blitz::Array<double, 1>& Step,
- const std::function<ArrayAd<double, 1>()>& F,
- double Rel_tol, double Abs_tol, const std::string& Msg = "")
+inline void
+check_state_vector_jacobian(StateVector& Sv, const blitz::Array<double, 1>& X,
+                            const blitz::Array<double, 1>& Step,
+                            const std::function<ArrayAd<double, 1>()>& F,
+                            double Rel_tol, double Abs_tol,
+                            const std::string& Msg = "")
 {
-  check_state_vector_jacobian(Sv, X, Step,
-     std::vector<StateVectorJacobianCheck>{{Msg, F, Rel_tol, Abs_tol,
-         std::function<blitz::Array<double, 1>()>()}});
+  check_state_vector_jacobian(
+      Sv, X, Step,
+      std::vector<StateVectorJacobianCheck>{
+          {Msg, F, Rel_tol, Abs_tol,
+           std::function<blitz::Array<double, 1>()>()}});
 }
 
 //-----------------------------------------------------------------------
@@ -340,7 +361,8 @@ inline void check_state_vector_jacobian
 
 template<int D> inline ArrayAd<double, 1> flatten(const ArrayAd<double, D>& A)
 {
-  ArrayAd<double, 1> res(static_cast<int>(A.value().size()), A.number_variable());
+  ArrayAd<double, 1> res(static_cast<int>(A.value().size()),
+                         A.number_variable());
   int i = 0;
   // Copy so the storage order is row-major whatever A's is.
   blitz::Array<double, D> v(A.value().shape());

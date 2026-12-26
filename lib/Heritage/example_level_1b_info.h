@@ -8,28 +8,27 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This is an example L1B reader that reads a HDF formatted file
   that corresponds one-to-one with the expected interface.
 *******************************************************************/
 
-class ExampleLevel1bInfo: public Level1bInfo {
+class ExampleLevel1bInfo : public Level1bInfo {
 public:
   ExampleLevel1bInfo(const boost::shared_ptr<HdfFile>& input_file);
   ExampleLevel1bInfo(const std::string& input_filename);
-    
+
   std::vector<boost::shared_ptr<Level1b>> level1b_list() override;
-  const boost::shared_ptr<HdfFile>& input() const { return input_;}
+  const boost::shared_ptr<HdfFile>& input() const { return input_; }
   void print(std::ostream& Os) const override { Os << "ExampleLevel1bInfo"; }
-    
+
 private:
   boost::shared_ptr<HdfFile> input_;
   ExampleLevel1bInfo() {}
   const std::string group_name = "Level1b";
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
-
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

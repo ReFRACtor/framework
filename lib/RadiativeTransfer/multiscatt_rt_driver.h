@@ -5,14 +5,14 @@
 #include "spurr_interface_types.h"
 #include "spurr_interface_masters.h"
 
-/****************************************************************//**
+/****************************************************************/ /**
   Contains classes to abstract away details of the common behaviors
   for setting up LIDORT and VLIDORT multiple scattering code
 *******************************************************************/
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   Abstracts away set up of LIDORT and VLIDOR Radiative Transfer 
   software from Rob Spurr into a simpler common inteface to 
   reduce duplication of the setup to both multiple scattering codes.
@@ -21,9 +21,10 @@ namespace FullPhysics {
 class MultiScattRtDriver : public SpurrRtDriver {
 
 public:
-
-  MultiScattRtDriver(bool do_solar = true, bool do_thermal = false) :
-    SpurrRtDriver(do_solar, do_thermal) {}
+  MultiScattRtDriver(bool do_solar = true, bool do_thermal = false)
+    : SpurrRtDriver(do_solar, do_thermal)
+  {
+  }
 
   virtual int number_moment() const;
   virtual int number_stream() const;
@@ -40,7 +41,8 @@ public:
 
   void notify_update(const RtAtmosphere& atm) override;
 
-  void setup_sphericity(blitz::Array<double, 1> zen, bool do_multi_scatt_only, bool pure_nadir);
+  void setup_sphericity(blitz::Array<double, 1> zen, bool do_multi_scatt_only,
+                        bool pure_nadir);
   void set_plane_parallel();
   void set_pseudo_spherical();
   void set_plane_parallel_plus_ss_correction();
@@ -50,9 +52,11 @@ public:
   void setup_geometry(double sza, double azm, double zen) override;
   int number_geometry() const override;
 
-  void setup_thermal_inputs(double surface_bb, const blitz::Array<double, 1>& atmosphere_bb) override;
+  void
+  setup_thermal_inputs(double surface_bb,
+                       const blitz::Array<double, 1>& atmosphere_bb) override;
 
-  void setup_optical_inputs(const blitz::Array<double, 1>& od, 
+  void setup_optical_inputs(const blitz::Array<double, 1>& od,
                             const blitz::Array<double, 1>& ssa,
                             const blitz::Array<double, 3>& pf) override;
 
@@ -64,15 +68,18 @@ public:
 
   void calculate_rt() const override;
 
-  virtual const boost::shared_ptr<Spurr_Lps_Masters_Base> rt_interface() const = 0;
-  virtual const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base> brdf_interface() const = 0;
+  virtual const boost::shared_ptr<Spurr_Lps_Masters_Base>
+  rt_interface() const = 0;
+  virtual const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base>
+  brdf_interface() const = 0;
 
 protected:
-
   virtual void initialize_interface(int nstream, int nmoment) = 0;
 
   virtual void initialize_brdf(int surface_type);
-  virtual void initialize_rt(int nstream, int nmoment, bool do_solar_sources, bool do_thermal_emission, bool do_thermal_scattering);
+  virtual void initialize_rt(int nstream, int nmoment, bool do_solar_sources,
+                             bool do_thermal_emission,
+                             bool do_thermal_scattering);
 
   void setup_doublet_geometry(const blitz::Array<double, 1>& sza,
                               const blitz::Array<double, 1>& azm,
@@ -84,20 +91,23 @@ protected:
 
   /// 0-based index of the output direction (up or down) in RT outputs
   int output_direction_index() const
-  { return (downwelling() ? rt_pars_->dnidx() : rt_pars_->upidx()) - 1; }
+  {
+    return (downwelling() ? rt_pars_->dnidx() : rt_pars_->upidx()) - 1;
+  }
 
   boost::shared_ptr<Spurr_Pars_Base> rt_pars_;
 
 private:
-
   int surface_type_;
   bool do_multi_scatt_only_;
   bool pure_nadir_;
 
   friend class boost::serialization::access;
-  template<class Archive> void serialize(Archive & ar, const unsigned int version);
-  template<class Archive> void save(Archive & ar, const unsigned int version) const;
-  template<class Archive> void load(Archive & ar, const unsigned int version);
+  template<class Archive>
+  void serialize(Archive& ar, const unsigned int version);
+  template<class Archive>
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 
 }

@@ -7,7 +7,7 @@
 #include <boost/shared_ptr.hpp>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This gives the Aerosol properties for an Aerosol. This particular
   implementation reads the Aerosol properties from the HDF group in
   a HDF file. The fields "wave_number", "extinction_coefficient",
@@ -25,37 +25,37 @@ namespace FullPhysics {
 class AerosolPropertyRhHdf : public AerosolPropertyImpBase {
 public:
   AerosolPropertyRhHdf(const HdfFile& F, const std::string& Group_name,
-		       const boost::shared_ptr<Pressure>& Press,
-		       const boost::shared_ptr<RelativeHumidity>& Rh);
+                       const boost::shared_ptr<Pressure>& Press,
+                       const boost::shared_ptr<RelativeHumidity>& Rh);
   virtual ~AerosolPropertyRhHdf() {}
-  ArrayAd<double, 1> extinction_coefficient_each_layer(double wn) 
-    const override;
-  virtual ArrayAd<double, 1> extinction_coefficient_each_layer_not_used(double wn) 
-    const;
-  ArrayAd<double, 1> scattering_coefficient_each_layer(double wn)
-    const override;
-  virtual ArrayAd<double, 1> scattering_coefficient_each_layer_not_used(double wn)
-    const;
-  ArrayAd<double, 3> 
-  phase_function_moment_each_layer(double wn, int nmom = -1, 
-				   int nscatt = -1) const override;
-  ArrayAd<double, 3> 
-  phase_function_moment_each_layer_not_used(double wn, int nmom = -1, 
-					    int nscatt = -1) const;
+  ArrayAd<double, 1>
+  extinction_coefficient_each_layer(double wn) const override;
+  virtual ArrayAd<double, 1>
+  extinction_coefficient_each_layer_not_used(double wn) const;
+  ArrayAd<double, 1>
+  scattering_coefficient_each_layer(double wn) const override;
+  virtual ArrayAd<double, 1>
+  scattering_coefficient_each_layer_not_used(double wn) const;
+  ArrayAd<double, 3>
+  phase_function_moment_each_layer(double wn, int nmom = -1,
+                                   int nscatt = -1) const override;
+  ArrayAd<double, 3>
+  phase_function_moment_each_layer_not_used(double wn, int nmom = -1,
+                                            int nscatt = -1) const;
   void print(std::ostream& Os) const override;
 private:
   boost::shared_ptr<Pressure> press;
   boost::shared_ptr<RelativeHumidity> rh;
-  std::vector<AutoDerivative<double> > rh_val;
+  std::vector<AutoDerivative<double>> rh_val;
   std::vector<double> rh_val_d; // Temporary
-  std::vector<boost::shared_ptr<LinearInterpolate<double, double> > > qext;
-  std::vector<boost::shared_ptr<LinearInterpolate<double, double> > > qscat;
-  std::vector<boost::shared_ptr<ScatteringMomentInterpolate> > pf;
+  std::vector<boost::shared_ptr<LinearInterpolate<double, double>>> qext;
+  std::vector<boost::shared_ptr<LinearInterpolate<double, double>>> qscat;
+  std::vector<boost::shared_ptr<ScatteringMomentInterpolate>> pf;
   std::string hdf_file, hdf_group;
   AerosolPropertyRhHdf() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

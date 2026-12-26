@@ -12,8 +12,8 @@ BOOST_AUTO_TEST_CASE(decreasing_order)
   coeffs.value() = 1, 2, 3;
   blitz::Array<double, 2> jacobian(coeffs.jacobian());
   jacobian = 0.0;
-  for (int j = 0 ; j < coeffs.rows(); j++) {
-    jacobian(j,j) = 1.0;
+  for(int j = 0; j < coeffs.rows(); j++) {
+    jacobian(j, j) = 1.0;
   }
 
   AutoDerivative<double> val(0.5);
@@ -27,9 +27,8 @@ BOOST_AUTO_TEST_CASE(decreasing_order)
   BOOST_CHECK_CLOSE(res.gradient()(1), val.value(), 1e-12);
   BOOST_CHECK_CLOSE(res.gradient()(2), 1, 1e-12);
 
-  BOOST_CHECK_EQUAL(poly.print_to_string(), 
-		    "Poly1d : Polynomial: 1x^2 + 2x + 3");
-  
+  BOOST_CHECK_EQUAL(poly.print_to_string(),
+                    "Poly1d : Polynomial: 1x^2 + 2x + 3");
 }
 
 BOOST_AUTO_TEST_CASE(increasing_order)
@@ -38,8 +37,8 @@ BOOST_AUTO_TEST_CASE(increasing_order)
   coeffs.value() = 3, 2, 1;
   blitz::Array<double, 2> jacobian(coeffs.jacobian());
   jacobian = 0.0;
-  for (int j = 0 ; j < coeffs.rows(); j++) {
-    jacobian(j,j) = 1.0;
+  for(int j = 0; j < coeffs.rows(); j++) {
+    jacobian(j, j) = 1.0;
   }
 
   AutoDerivative<double> val(0.5);
@@ -53,10 +52,8 @@ BOOST_AUTO_TEST_CASE(increasing_order)
   BOOST_CHECK_CLOSE(res.gradient()(1), val.value(), 1e-12);
   BOOST_CHECK_CLOSE(res.gradient()(0), 1, 1e-12);
 
-  BOOST_CHECK_EQUAL(poly.print_to_string(), 
-		    "Poly1d : Polynomial: 1x^2 + 2x + 3");
-  
+  BOOST_CHECK_EQUAL(poly.print_to_string(),
+                    "Poly1d : Polynomial: 1x^2 + 2x + 3");
 }
-
 
 BOOST_AUTO_TEST_SUITE_END()

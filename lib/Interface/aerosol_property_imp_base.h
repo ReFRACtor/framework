@@ -6,7 +6,7 @@
 #include <boost/lexical_cast.hpp>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   As a design principle, we have each base class with the absolutely
   minimum interface needed for use from the rest of the system. This
   allows us to support any future code that supports this minimum 
@@ -15,41 +15,45 @@ namespace FullPhysics {
   However, almost always you will want to derive from this class 
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
-class AerosolPropertyImpBase:
-    virtual public SubStateVectorArray<AerosolProperty>
-{
+class AerosolPropertyImpBase
+  : virtual public SubStateVectorArray<AerosolProperty> {
 public:
   virtual ~AerosolPropertyImpBase() {}
-  ArrayAd<double,1> extinction_coefficient_each_layer(double wn) 
-    const override = 0;
-  ArrayAd<double, 1> scattering_coefficient_each_layer(double wn)
-    const override = 0;
-  ArrayAd<double, 3> 
-  phase_function_moment_each_layer(double wn, int nmom = -1, 
-				   int nscatt = -1) const override = 0;
+  ArrayAd<double, 1>
+  extinction_coefficient_each_layer(double wn) const override = 0;
+  ArrayAd<double, 1>
+  scattering_coefficient_each_layer(double wn) const override = 0;
+  ArrayAd<double, 3>
+  phase_function_moment_each_layer(double wn, int nmom = -1,
+                                   int nscatt = -1) const override = 0;
 
-  std::string sub_state_identifier() const override { return "aerosol/property"; }
-
-  std::string state_vector_name_i(int i) const override 
+  std::string sub_state_identifier() const override
   {
-      return "Aerosol Property Coeff " + boost::lexical_cast<std::string>(i + 1);
+    return "aerosol/property";
+  }
+
+  std::string state_vector_name_i(int i) const override
+  {
+    return "Aerosol Property Coeff " + boost::lexical_cast<std::string>(i + 1);
   }
   void print(std::ostream& Os) const override
-  { Os << "AerosolPropertyImpBase"; }
+  {
+    Os << "AerosolPropertyImpBase";
+  }
 
-//-----------------------------------------------------------------------
-/// Returns the value of the coefficients used to generate the aerosol
-/// property
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Returns the value of the coefficients used to generate the aerosol
+  /// property
+  //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> aerosol_parameter() const
   {
     return coefficient().value();
   }
 
-//-----------------------------------------------------------------------
-/// Returns the uncertainty of the aerosol type coefficients
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Returns the uncertainty of the aerosol type coefficients
+  //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> aerosol_parameter_uncertainty() const
   {
@@ -58,7 +62,7 @@ public:
     blitz::Array<double, 1> uncert(coefficient().rows());
     uncert = 0.0;
     for(int i = 0; i < sv_cov_sub.rows(); i++)
-      uncert(i) = (sv_cov_sub(i,i) > 0 ? sqrt(sv_cov_sub(i, i)) : 0.0);
+      uncert(i) = (sv_cov_sub(i, i) > 0 ? sqrt(sv_cov_sub(i, i)) : 0.0);
     return uncert;
   }
 
@@ -67,25 +71,25 @@ protected:
   // this like we have in AerosolExtinctionImpBase.
   // mutable bool cache_stale;
 
-//-----------------------------------------------------------------------
-/// Initialize object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Initialize object.
+  //-----------------------------------------------------------------------
 
   void init(const blitz::Array<double, 1>& Coeff)
-  { 
+  {
     SubStateVectorArray<AerosolProperty>::init(Coeff);
   }
 
-//-----------------------------------------------------------------------
-/// Default constructor, derived class should call init if they use this
-/// constructor.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Default constructor, derived class should call init if they use this
+  /// constructor.
+  //-----------------------------------------------------------------------
 
-  AerosolPropertyImpBase() { }
+  AerosolPropertyImpBase() {}
 
-//-----------------------------------------------------------------------
-/// Constructor that sets the coefficient() values.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Constructor that sets the coefficient() values.
+  //-----------------------------------------------------------------------
   AerosolPropertyImpBase(const blitz::Array<double, 1>& Coeff)
   {
     SubStateVectorArray<AerosolProperty>::init(Coeff);
@@ -93,7 +97,7 @@ protected:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 typedef SubStateVectorArray<AerosolProperty> SubStateVectorArrayAerosolProperty;
 }

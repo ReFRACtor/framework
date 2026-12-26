@@ -23,10 +23,9 @@ using namespace blitz;
 /// \return The vector X, which is a N vector
 //-----------------------------------------------------------------------
 
-Array<double, 1> 
-FullPhysics::solve_least_squares(const blitz::Array<double, 2>& A, 
-                                 const blitz::Array<double, 1>& B, 
-                                 double Rcond)
+Array<double, 1>
+FullPhysics::solve_least_squares(const blitz::Array<double, 2>& A,
+                                 const blitz::Array<double, 1>& B, double Rcond)
 {
   int n = A.cols();
   Array<double, 1> s;
@@ -44,16 +43,16 @@ FullPhysics::solve_least_squares(const blitz::Array<double, 2>& A,
   GslVector bgsl(const_cast<Array<double, 1>&>(B));
   Array<double, 1> x(n);
   GslVector xgsl(x);
-  int status = gsl_linalg_SV_solve(ugsl.gsl(), vgsl.gsl(), sgsl.gsl(), 
+  int status = gsl_linalg_SV_solve(ugsl.gsl(), vgsl.gsl(), sgsl.gsl(),
                                    bgsl.gsl(), xgsl.gsl());
   gsl_check(status);
   return xgsl.blitz_array();
 }
 
 //-----------------------------------------------------------------------
-/// This finds the least squares solution to the overdetermined 
-/// system A x = b where the matrix A has more rows than columns. 
-/// The least squares solution minimizes the Euclidean norm of the 
+/// This finds the least squares solution to the overdetermined
+/// system A x = b where the matrix A has more rows than columns.
+/// The least squares solution minimizes the Euclidean norm of the
 /// residual, ||Ax - b||.
 /// The solution is determined using a QR decomposition of A.
 ///
@@ -62,8 +61,8 @@ FullPhysics::solve_least_squares(const blitz::Array<double, 2>& A,
 /// \return The vector X, which is a N vector
 //-----------------------------------------------------------------------
 
-Array<double, 1> 
-FullPhysics::solve_least_squares_qr(const blitz::Array<double, 2>& A, 
+Array<double, 1>
+FullPhysics::solve_least_squares_qr(const blitz::Array<double, 2>& A,
                                     const blitz::Array<double, 1>& B)
 {
   GslMatrix Agsl(const_cast<Array<double, 2>&>(A));
@@ -74,16 +73,17 @@ FullPhysics::solve_least_squares_qr(const blitz::Array<double, 2>& A,
   tau.resize(min(A.rows(), A.cols()));
   GslVector taugsl(tau);
 
-  int status = gsl_linalg_QR_decomp (Agsl.gsl(), taugsl.gsl());
+  int status = gsl_linalg_QR_decomp(Agsl.gsl(), taugsl.gsl());
   gsl_check(status);
- 
+
   Array<double, 1> X(A.cols());
   GslVector Xgsl(X);
 
   Array<double, 1> residual(A.rows());
   GslVector residualgsl(residual);
 
-  status = gsl_linalg_QR_lssolve (Agsl.gsl(), taugsl.gsl(), Bgsl.gsl(), Xgsl.gsl(), residualgsl.gsl());
+  status = gsl_linalg_QR_lssolve(Agsl.gsl(), taugsl.gsl(), Bgsl.gsl(),
+                                 Xgsl.gsl(), residualgsl.gsl());
   gsl_check(status);
 
   return Xgsl.blitz_array();
@@ -100,9 +100,8 @@ FullPhysics::solve_least_squares_qr(const blitz::Array<double, 2>& A,
 /// \param VT On exit, V^T matrix
 //-----------------------------------------------------------------------
 
-void FullPhysics::svd(const blitz::Array<double, 2>& A, 
-                      blitz::Array<double, 1>& S,
-                      blitz::Array<double, 2>& U, 
+void FullPhysics::svd(const blitz::Array<double, 2>& A,
+                      blitz::Array<double, 1>& S, blitz::Array<double, 2>& U,
                       blitz::Array<double, 2>& VT)
 {
   int m = A.rows();
@@ -111,16 +110,16 @@ void FullPhysics::svd(const blitz::Array<double, 2>& A,
   if(m == 0)
     throw Exception("svd called on 0 size matrix");
   S.resize(n);
-  U.reference(Array<double,2>(A.shape()));
-  U = A;                        // This is calculated in place.
-  VT.reference(Array<double,2>(shape(n,n)));
+  U.reference(Array<double, 2>(A.shape()));
+  U = A; // This is calculated in place.
+  VT.reference(Array<double, 2>(shape(n, n)));
   Array<double, 1> work(n);
   GslMatrix ugsl(U);
   GslVector sgsl(S);
   GslMatrix vtgsl(VT);
   GslVector workgsl(work);
-  int status = gsl_linalg_SV_decomp(ugsl.gsl(), vtgsl.gsl(), sgsl.gsl(), 
-                                    workgsl.gsl());
+  int status =
+      gsl_linalg_SV_decomp(ugsl.gsl(), vtgsl.gsl(), sgsl.gsl(), workgsl.gsl());
   gsl_check(status);
   VT.transposeSelf(secondDim, firstDim);
 }
@@ -130,21 +129,22 @@ void FullPhysics::svd(const blitz::Array<double, 2>& A,
 /// the same as the inverse, except that if A is rank deficient we set
 /// the SVD value to 0.
 ///
-/// \param A Matrix to get inverse of 
+/// \param A Matrix to get inverse of
 /// \param Rcond We set singular values < Rcond * max singular value
 /// to 0.
 //-----------------------------------------------------------------------
 
-Array<double, 2> FullPhysics::generalized_inverse(const 
-          blitz::Array<double, 2>& A, double Rcond)
+Array<double, 2>
+FullPhysics::generalized_inverse(const blitz::Array<double, 2>& A, double Rcond)
 {
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   blitz::Array<double, 1> s;
   blitz::Array<double, 2> u, vt;
   svd(A, s, u, vt);
   Array<double, 2> res(vt.cols(), u.rows());
-  res = sum(where(s(i3) > s(0) * Rcond, vt(i3, i1) * u(i2, i3) / s(i3), 0), 
-            i3);
+  res = sum(where(s(i3) > s(0) * Rcond, vt(i3, i1) * u(i2, i3) / s(i3), 0), i3);
   return res;
 }
 
@@ -156,26 +156,30 @@ Array<double, 2> FullPhysics::generalized_inverse(const
 /// This variation takes a boolean array indicating which parameters
 /// are to be held at zero.
 ///
-/// \param A Matrix to get inverse of 
+/// \param A Matrix to get inverse of
 /// \param Zero_unused Boolean array indicating parameters that are
 ///   unused and should be held to zero
 /// \param Rcond We set singular values < Rcond * max singular value
 ///     to 0.
 //-----------------------------------------------------------------------
 
-Array<double, 2> FullPhysics::generalized_inverse(const 
-                  blitz::Array<double, 2>& A, const blitz::Array<bool, 1>& Zero_unused, 
-                  double Rcond)
+Array<double, 2>
+FullPhysics::generalized_inverse(const blitz::Array<double, 2>& A,
+                                 const blitz::Array<bool, 1>& Zero_unused,
+                                 double Rcond)
 {
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   if(A.rows() != A.cols())
-    throw Exception("This version of generalized_inverse can only be used with square matrix");
+    throw Exception("This version of generalized_inverse can only be used with "
+                    "square matrix");
   blitz::Array<double, 1> s;
   blitz::Array<double, 2> u, vt;
   int num_zero = count(Zero_unused);
   blitz::Array<double, 2> asub(A.rows() - num_zero, A.cols() - num_zero);
   int isub = 0;
-  for(int i = 0; i < A.rows(); ++i) 
+  for(int i = 0; i < A.rows(); ++i)
     if(!Zero_unused(i)) {
       int jsub = 0;
       for(int j = 0; j < A.cols(); ++j)
@@ -187,17 +191,17 @@ Array<double, 2> FullPhysics::generalized_inverse(const
     }
   svd(asub, s, u, vt);
   Array<double, 2> ressub(vt.cols(), u.rows());
-  ressub = sum(where(s(i3) > s(0) * Rcond, vt(i3, i1) * u(i2, i3) / s(i3), 0), 
-               i3);
+  ressub =
+      sum(where(s(i3) > s(0) * Rcond, vt(i3, i1) * u(i2, i3) / s(i3), 0), i3);
   Array<double, 2> res(A.shape());
   res = 0;
   isub = 0;
-  for(int i = 0; i < A.rows(); ++i) 
+  for(int i = 0; i < A.rows(); ++i)
     if(!Zero_unused(i)) {
       int jsub = 0;
       for(int j = 0; j < A.cols(); ++j)
         if(!Zero_unused(j)) {
-          res(i,j) = ressub(isub, jsub);
+          res(i, j) = ressub(isub, jsub);
           ++jsub;
         }
       ++isub;
@@ -205,13 +209,13 @@ Array<double, 2> FullPhysics::generalized_inverse(const
   return res;
 }
 
-
 //-----------------------------------------------------------------------
-/// This calculates the Cholesky Decompostion of A so that 
+/// This calculates the Cholesky Decompostion of A so that
 /// A = L L^T. This returns L. A must be symmetric positive definite.
 //-----------------------------------------------------------------------
 
-blitz::Array<double, 2> FullPhysics::cholesky_decomposition(const blitz::Array<double, 2>& A)
+blitz::Array<double, 2>
+FullPhysics::cholesky_decomposition(const blitz::Array<double, 2>& A)
 {
   Array<double, 2> t(A.shape());
   GslMatrix rgsl(t);
@@ -225,25 +229,33 @@ blitz::Array<double, 2> FullPhysics::cholesky_decomposition(const blitz::Array<d
   return res;
 }
 
-blitz::Array<double, 2> FullPhysics::multifit_covar(const blitz::Array<double, 2>& J, double Eps_rel)
+blitz::Array<double, 2>
+FullPhysics::multifit_covar(const blitz::Array<double, 2>& J, double Eps_rel)
 {
   Array<double, 2> covar(J.cols(), J.cols());
-  int status = gsl_multifit_covar(GslMatrix(const_cast< Array<double, 2>& >(J)).gsl(), Eps_rel, GslMatrix(covar).gsl());
+  int status =
+      gsl_multifit_covar(GslMatrix(const_cast<Array<double, 2>&>(J)).gsl(),
+                         Eps_rel, GslMatrix(covar).gsl());
   gsl_check(status);
   return covar;
 }
 
-bool FullPhysics::multifit_test_gradient(const blitz::Array<double, 1>& g, double Eps_abs)
+bool FullPhysics::multifit_test_gradient(const blitz::Array<double, 1>& g,
+                                         double Eps_abs)
 {
-  return gsl_multifit_test_gradient(GslVector(const_cast< Array<double, 1>& >(g)).gsl(), Eps_abs) == GSL_SUCCESS;
+  return gsl_multifit_test_gradient(
+             GslVector(const_cast<Array<double, 1>&>(g)).gsl(), Eps_abs) ==
+         GSL_SUCCESS;
 }
 
-bool FullPhysics::multifit_test_delta(
-    const blitz::Array<double, 1>& dx, const blitz::Array<double, 1>& x, double Eps_abs, double Eps_rel)
+bool FullPhysics::multifit_test_delta(const blitz::Array<double, 1>& dx,
+                                      const blitz::Array<double, 1>& x,
+                                      double Eps_abs, double Eps_rel)
 {
-  return gsl_multifit_test_delta( GslVector(const_cast< Array<double, 1>& >(dx)).gsl(), 
-                                  GslVector(const_cast< Array<double, 1>& >(x)).gsl(), 
-                                  Eps_abs, Eps_rel) == GSL_SUCCESS;
+  return gsl_multifit_test_delta(
+             GslVector(const_cast<Array<double, 1>&>(dx)).gsl(),
+             GslVector(const_cast<Array<double, 1>&>(x)).gsl(), Eps_abs,
+             Eps_rel) == GSL_SUCCESS;
 }
 
 /*@}*/

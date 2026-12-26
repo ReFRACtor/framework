@@ -5,7 +5,7 @@
 #include "pressure.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
    This calculates the relative humidity. This is a straight forward
    calculation from the H2O AbsorberVmr, Temperature, and Pressure. 
    There is no existing class that this obviously goes to, so we 
@@ -13,9 +13,9 @@ namespace FullPhysics {
 *******************************************************************/
 class RelativeHumidity : public Printable<RelativeHumidity> {
 public:
-  RelativeHumidity(const boost::shared_ptr<Absorber>& Abs, 
-		   const boost::shared_ptr<Temperature>& Temp,
-		   const boost::shared_ptr<Pressure>& Press);
+  RelativeHumidity(const boost::shared_ptr<Absorber>& Abs,
+                   const boost::shared_ptr<Temperature>& Temp,
+                   const boost::shared_ptr<Pressure>& Press);
   virtual ~RelativeHumidity() {}
   void print(std::ostream& Os) const;
   ArrayAd<double, 1> relative_humidity_grid() const;
@@ -29,7 +29,7 @@ private:
   RelativeHumidity() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 FP_EXPORT_KEY(RelativeHumidity);

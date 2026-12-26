@@ -6,17 +6,17 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   Common behavior of LIDORT and VLIDORT BRDF drivers
  *******************************************************************/
 
 class MultiScattBrdfDriver : public SpurrBrdfDriver {
 public:
-
   virtual ~MultiScattBrdfDriver() = default;
 
   /// Interface to the underlying BRDF interface
-  virtual const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base> brdf_interface() const = 0;
+  virtual const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base>
+  brdf_interface() const = 0;
 
   void setup_geometry(double sza, double azm, double zen) override;
   virtual void setup_multi_view_geometry(const blitz::Array<double, 1>& sza,
@@ -46,22 +46,22 @@ protected:
   void n_kernel_factor_wfs(const int n_factors) override;
   void n_kernel_params_wfs(const int n_params) override;
   void n_surface_wfs(const int n_wfs) override;
-  void do_kparams_derivs(const int kernel_index, const bool do_kparams) override;
+  void do_kparams_derivs(const int kernel_index,
+                         const bool do_kparams) override;
   void do_shadow_effect(const bool do_shadow) const override;
 
-  void initialize_kernel_parameters(const int kernel_index,
-                                            const int which_brdf,
-                                            const bool lambertian_flag,
-                                            const int n_brdf_parameters,
-                                            const bool do_factor_wfs,
-                                            const blitz::Array<bool, 1>& do_params_wfs) override;
+  void initialize_kernel_parameters(
+      const int kernel_index, const int which_brdf, const bool lambertian_flag,
+      const int n_brdf_parameters, const bool do_factor_wfs,
+      const blitz::Array<bool, 1>& do_params_wfs) override;
 
 private:
-
   friend class boost::serialization::access;
-  template<class Archive> void serialize(Archive & ar, const unsigned int version);
-  template<class Archive> void save(Archive & ar, const unsigned int version) const;
-  template<class Archive> void load(Archive & ar, const unsigned int version);
+  template<class Archive>
+  void serialize(Archive& ar, const unsigned int version);
+  template<class Archive>
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 
 }

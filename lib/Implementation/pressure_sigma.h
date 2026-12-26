@@ -6,51 +6,58 @@
 #include "pressure_imp_base.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maintains the pressure portion of the state. This
   particular implementation use pressure sigma levels to determine 
   the pressure levels as the surface pressure changes.
 *******************************************************************/
 class PressureSigma : virtual public PressureImpBase {
 public:
-  PressureSigma(const blitz::Array<double, 1>& A,
-                const blitz::Array<double, 1>& B,
-                double Surface_pressure,
-		Pressure::TypePreference Tpref = Pressure::PREFER_INCREASING_PRESSURE);
+  PressureSigma(
+      const blitz::Array<double, 1>& A, const blitz::Array<double, 1>& B,
+      double Surface_pressure,
+      Pressure::TypePreference Tpref = Pressure::PREFER_INCREASING_PRESSURE);
 
-  PressureSigma(const blitz::Array<double, 1>& Pressure_grid,
-                double Surface_pressure,
-		Pressure::TypePreference Tpref = Pressure::PREFER_INCREASING_PRESSURE);
+  PressureSigma(
+      const blitz::Array<double, 1>& Pressure_grid, double Surface_pressure,
+      Pressure::TypePreference Tpref = Pressure::PREFER_INCREASING_PRESSURE);
 
   virtual ~PressureSigma() {}
 
-//-----------------------------------------------------------------------
-/// Return the current surface pressure uncertainty. This is in Pascals.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return the current surface pressure uncertainty. This is in Pascals.
+  //-----------------------------------------------------------------------
 
-  double surface_pressure_uncertainty() const 
-  {return (cov(0, 0) < 0 ? 0.0 : sqrt(cov(0, 0))); }
+  double surface_pressure_uncertainty() const
+  {
+    return (cov(0, 0) < 0 ? 0.0 : sqrt(cov(0, 0)));
+  }
 
-//-----------------------------------------------------------------------
-/// Set the surface pressure. This is in Pascals.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Set the surface pressure. This is in Pascals.
+  //-----------------------------------------------------------------------
 
-  void set_surface_pressure(const AutoDerivative<double>& Surface_pressure) 
+  void set_surface_pressure(const AutoDerivative<double>& Surface_pressure)
   {
     coeff(0) = Surface_pressure;
     cache.invalidate_cache();
     Observable<Pressure>::notify_update_do(*this);
   }
-  
+
   void set_levels_from_grid(const blitz::Array<double, 1>& Pressure_grid);
- 
+
   void print(std::ostream& Os) const override;
 
-  std::string sub_state_identifier() const override { return "surface_pressure"; } 
+  std::string sub_state_identifier() const override
+  {
+    return "surface_pressure";
+  }
   std::string state_vector_name_i([[maybe_unused]] int i) const override
-  { return "Surface Pressure (Pascals)"; }
-  const blitz::Array<double, 1>& a() const {return a_;}
-  const blitz::Array<double, 1>& b() const {return b_;}
+  {
+    return "Surface Pressure (Pascals)";
+  }
+  const blitz::Array<double, 1>& a() const { return a_; }
+  const blitz::Array<double, 1>& b() const { return b_; }
 protected:
   void calc_pressure_grid() const override;
 private:
@@ -58,7 +65,7 @@ private:
   PressureSigma() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

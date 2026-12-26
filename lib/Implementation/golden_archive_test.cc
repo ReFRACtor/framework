@@ -47,9 +47,11 @@ bool skip_other_rt_dimensions(const GoldenEntry& E, const std::string& Golden)
   if(golden_rt_dimensions_are_reference() ||
      !golden_other_rt_dimensions(E, Golden))
     return false;
-  BOOST_TEST_MESSAGE("Skipping " << E.path << ": it holds a LIDORT or VLIDORT "
-                     "record image written with the reference maxima, which "
-                     "this build's can't read");
+  BOOST_TEST_MESSAGE("Skipping "
+                     << E.path
+                     << ": it holds a LIDORT or VLIDORT "
+                        "record image written with the reference maxima, which "
+                        "this build's can't read");
   return true;
 }
 
@@ -61,12 +63,13 @@ void check_fresh_write(const std::string& Group)
     std::string golden;
     if(!golden_read(e.file, golden)) {
       if(e.needs_optional_data)
-        BOOST_TEST_MESSAGE("No golden archive for " << e.path
+        BOOST_TEST_MESSAGE("No golden archive for "
+                           << e.path
                            << " (needs data not every machine has; "
-                           "generate it where the data is)");
+                              "generate it where the data is)");
       else
-        BOOST_ERROR("No golden archive " << e.file
-                    << ". For a new entry, run " << golden_generate_command());
+        BOOST_ERROR("No golden archive " << e.file << ". For a new entry, run "
+                                         << golden_generate_command());
       continue;
     }
     if(!e.machine_dependent.empty()) {
@@ -78,19 +81,20 @@ void check_fresh_write(const std::string& Group)
     try {
       std::string a = e.write();
       bool same = (a == golden);
-      BOOST_CHECK_MESSAGE(same, "Archive of " << e.path << " differs from "
-                          << e.file << ":\n"
-                          << (same ? std::string() : golden_explain(e, golden, a))
-                          << "\nIf the change is intended, run "
-                          << golden_generate_command()
-                          << " and say so in the commit message.");
+      BOOST_CHECK_MESSAGE(
+          same, "Archive of "
+                    << e.path << " differs from " << e.file << ":\n"
+                    << (same ? std::string() : golden_explain(e, golden, a))
+                    << "\nIf the change is intended, run "
+                    << golden_generate_command()
+                    << " and say so in the commit message.");
       ++n;
     } catch(const std::exception& ex) {
       BOOST_ERROR("Writing " << e.path << " threw: " << ex.what());
     }
   }
   BOOST_TEST_MESSAGE(Group << ": " << n << " compared, " << nskip
-                     << " machine dependent");
+                           << " machine dependent");
   BOOST_CHECK(n > 0);
 }
 
@@ -108,9 +112,10 @@ void check_rewrite(const std::string& Group)
     try {
       std::string a = e.rewrite(golden);
       bool same = (a == golden);
-      BOOST_CHECK_MESSAGE(same, "Reading and writing " << e.file
-                          << " again gives other bytes:\n"
-                          << (same ? std::string() : golden_explain(e, golden, a)));
+      BOOST_CHECK_MESSAGE(
+          same, "Reading and writing "
+                    << e.file << " again gives other bytes:\n"
+                    << (same ? std::string() : golden_explain(e, golden, a)));
       ++n;
     } catch(const std::exception& ex) {
       BOOST_ERROR("Rewriting " << e.file << " threw: " << ex.what());
@@ -125,8 +130,9 @@ BOOST_FIXTURE_TEST_SUITE(golden_archive, GlobalFixture)
 // Origin: plan F0 step 6
 BOOST_AUTO_TEST_CASE(fresh_write)
 {
-  REFRACTOR_SKIP_UNLESS(golden_platform_is_reference(),
-    "binary golden archives are compared on Linux x86_64 only");
+  REFRACTOR_SKIP_UNLESS(
+      golden_platform_is_reference(),
+      "binary golden archives are compared on Linux x86_64 only");
   check_fresh_write("member");
   check_fresh_write("class");
 }
@@ -156,11 +162,14 @@ BOOST_AUTO_TEST_CASE(no_orphan_files)
     if(!std::filesystem::exists(dir))
       continue;
     for(const auto& f : std::filesystem::directory_iterator(dir)) {
-      std::string name = golden_archive_dir() + g + "/" +
-        f.path().filename().string();
-      BOOST_CHECK_MESSAGE(files.count(name),
-                          "Golden archive " << name << " has no entry "
-                          "(golden_archive.cc, serialize_all_instances*.cc)");
+      std::string name =
+          golden_archive_dir() + g + "/" + f.path().filename().string();
+      BOOST_CHECK_MESSAGE(
+          files.count(name),
+          "Golden archive "
+              << name
+              << " has no entry "
+                 "(golden_archive.cc, serialize_all_instances*.cc)");
       ++n;
     }
   }
@@ -176,8 +185,10 @@ BOOST_AUTO_TEST_CASE(no_orphan_files)
 BOOST_AUTO_TEST_CASE(archive_with_null_observer_entries_reads)
 {
   std::string old;
-  BOOST_REQUIRE(golden_read(test_data_dir() +
-     "in/serialization/pressure_sigma_null_observer_entries.bin.gz", old));
+  BOOST_REQUIRE(golden_read(
+      test_data_dir() +
+          "in/serialization/pressure_sigma_null_observer_entries.bin.gz",
+      old));
   int n = 0;
   for(const auto& e : golden_entries("class")) {
     if(e.path != "class/PressureSigma")
@@ -188,9 +199,11 @@ BOOST_AUTO_TEST_CASE(archive_with_null_observer_entries_reads)
     BOOST_CHECK(old != golden);
     BOOST_CHECK(old.size() > golden.size());
     std::string a = e.rewrite(old);
-    BOOST_CHECK_MESSAGE(a == golden, "The old archive written again differs from "
-                        << e.file << ":\n"
-                        << (a == golden ? std::string() : golden_explain(e, golden, a)));
+    BOOST_CHECK_MESSAGE(
+        a == golden,
+        "The old archive written again differs from "
+            << e.file << ":\n"
+            << (a == golden ? std::string() : golden_explain(e, golden, a)));
   }
   BOOST_CHECK_EQUAL(n, 1);
 }
@@ -228,19 +241,24 @@ BOOST_AUTO_TEST_CASE(rewrite_same_content)
         continue;
       ++byte_differences;
       std::string d = golden_difference(e.to_xml(golden), e.to_xml(a));
-      BOOST_CHECK_MESSAGE(d.empty(), "Reading and writing " << e.file
-                          << " again changes what it holds:\n"
-                          << (d.empty() ? std::string() : golden_explain(e, golden, a)));
+      BOOST_CHECK_MESSAGE(
+          d.empty(),
+          "Reading and writing "
+              << e.file << " again changes what it holds:\n"
+              << (d.empty() ? std::string() : golden_explain(e, golden, a)));
     } catch(const std::exception& ex) {
       BOOST_ERROR("Rewriting " << e.file << " threw: " << ex.what());
     }
   }
   BOOST_CHECK_EQUAL(n, 8);
   BOOST_CHECK_MESSAGE(byte_differences == known_byte_differences,
-                      byte_differences << " configuration fixtures rewrite to "
-                      "other bytes, " << known_byte_differences << " expected "
-                      "(the ones written by the older Boost): update "
-                      "known_byte_differences");
+                      byte_differences
+                          << " configuration fixtures rewrite to "
+                             "other bytes, "
+                          << known_byte_differences
+                          << " expected "
+                             "(the ones written by the older Boost): update "
+                             "known_byte_differences");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

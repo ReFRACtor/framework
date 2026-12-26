@@ -15,13 +15,13 @@ public:
   TestObserver() : data(0) {}
   virtual ~TestObserver() {}
   void notify_update(const Pressure& P) override
-  { data = static_cast<int>(P.surface_pressure_value()); };
-  int data;
-  template<class Archive>
-  void serialize(Archive & ar, const unsigned int)
   {
-    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure)
-      & FP_NVP(data);
+    data = static_cast<int>(P.surface_pressure_value());
+  };
+  int data;
+  template<class Archive> void serialize(Archive& ar, const unsigned int)
+  {
+    ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure) & FP_NVP(data);
   }
 };
 }
@@ -36,11 +36,12 @@ BOOST_AUTO_TEST_CASE(basic)
 {
   StateVector sv;
   Array<double, 1> a(3), b(3);
-  a = 0; b = 0.3, 0.6, 1.0;
+  a = 0;
+  b = 0.3, 0.6, 1.0;
   double psurf = 10;
-  PressureSigma p(a,b, psurf);
-  PressureSigma p2(a.reverse(blitz::firstDim),b.reverse(blitz::firstDim),
-		   psurf, Pressure::PREFER_DECREASING_PRESSURE);
+  PressureSigma p(a, b, psurf);
+  PressureSigma p2(a.reverse(blitz::firstDim), b.reverse(blitz::firstDim),
+                   psurf, Pressure::PREFER_DECREASING_PRESSURE);
   Array<double, 1> press_grid_expect(3);
   press_grid_expect = 3, 6, 10;
   Array<double, 1> press_grid_expect2(3);
@@ -49,12 +50,23 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_CLOSE(p2.surface_pressure().value.value(), psurf, 1e-4);
   BOOST_CHECK_MATRIX_CLOSE(p.pressure_grid().value.value(), press_grid_expect);
   BOOST_CHECK_MATRIX_CLOSE(p2.pressure_grid().value.value(), press_grid_expect);
-  BOOST_CHECK_MATRIX_CLOSE(p.pressure_grid(Pressure::INCREASING_PRESSURE).value.value(), press_grid_expect);
-  BOOST_CHECK_MATRIX_CLOSE(p.pressure_grid(Pressure::DECREASING_PRESSURE).value.value(), press_grid_expect2);
-  BOOST_CHECK_MATRIX_CLOSE(p.pressure_grid(Pressure::NATIVE_ORDER).value.value(), press_grid_expect);
-  BOOST_CHECK_MATRIX_CLOSE(p2.pressure_grid(Pressure::INCREASING_PRESSURE).value.value(), press_grid_expect);
-  BOOST_CHECK_MATRIX_CLOSE(p2.pressure_grid(Pressure::DECREASING_PRESSURE).value.value(), press_grid_expect2);
-  BOOST_CHECK_MATRIX_CLOSE(p2.pressure_grid(Pressure::NATIVE_ORDER).value.value(), press_grid_expect2);
+  BOOST_CHECK_MATRIX_CLOSE(
+      p.pressure_grid(Pressure::INCREASING_PRESSURE).value.value(),
+      press_grid_expect);
+  BOOST_CHECK_MATRIX_CLOSE(
+      p.pressure_grid(Pressure::DECREASING_PRESSURE).value.value(),
+      press_grid_expect2);
+  BOOST_CHECK_MATRIX_CLOSE(
+      p.pressure_grid(Pressure::NATIVE_ORDER).value.value(), press_grid_expect);
+  BOOST_CHECK_MATRIX_CLOSE(
+      p2.pressure_grid(Pressure::INCREASING_PRESSURE).value.value(),
+      press_grid_expect);
+  BOOST_CHECK_MATRIX_CLOSE(
+      p2.pressure_grid(Pressure::DECREASING_PRESSURE).value.value(),
+      press_grid_expect2);
+  BOOST_CHECK_MATRIX_CLOSE(
+      p2.pressure_grid(Pressure::NATIVE_ORDER).value.value(),
+      press_grid_expect2);
   sv.add_observer(p);
   Array<double, 1> x(1);
   x = 20;
@@ -69,9 +81,11 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(!have_serialize_supported())
     return;
   Array<double, 1> a(3), b(3);
-  a = 0; b = 0.3, 0.6, 1.0;
+  a = 0;
+  b = 0.3, 0.6, 1.0;
   double psurf = 10;
-  boost::shared_ptr<PressureSigma> p = boost::make_shared<PressureSigma>(a,b, psurf);
+  boost::shared_ptr<PressureSigma> p =
+      boost::make_shared<PressureSigma>(a, b, psurf);
   boost::shared_ptr<TestObserver> pobs = boost::make_shared<TestObserver>();
   p->add_observer(*pobs);
   std::string d = serialize_write_string(p);
@@ -81,8 +95,11 @@ BOOST_AUTO_TEST_CASE(serialization)
   Array<double, 1> press_grid_expect(3);
   press_grid_expect = 3, 6, 10;
   BOOST_CHECK_CLOSE(pr->surface_pressure().value.value(), psurf, 1e-4);
-  BOOST_CHECK_MATRIX_CLOSE(pr->pressure_grid().value.value(), press_grid_expect);
-  BOOST_CHECK_MATRIX_CLOSE(pr->pressure_grid(Pressure::NATIVE_ORDER).value.value(), press_grid_expect);
+  BOOST_CHECK_MATRIX_CLOSE(pr->pressure_grid().value.value(),
+                           press_grid_expect);
+  BOOST_CHECK_MATRIX_CLOSE(
+      pr->pressure_grid(Pressure::NATIVE_ORDER).value.value(),
+      press_grid_expect);
   // Since TestObserver wasn't serialized, shouldn't have a connection
   // with pr.
   pr->set_surface_pressure(100);
@@ -95,10 +112,11 @@ BOOST_AUTO_TEST_CASE(serialization2)
   if(!have_serialize_supported())
     return;
   Array<double, 1> a(3), b(3);
-  a = 0; b = 0.3, 0.6, 1.0;
+  a = 0;
+  b = 0.3, 0.6, 1.0;
   double psurf = 10;
   boost::shared_ptr<GenericObjectMap> m =
-    boost::make_shared<GenericObjectMap>();
+      boost::make_shared<GenericObjectMap>();
   (*m)["p"] = boost::make_shared<PressureSigma>(a, b, psurf);
   (*m)["pobs"] = boost::make_shared<TestObserver>();
   m->get<PressureSigma>("p")->add_observer(*m->get<TestObserver>("pobs"));
@@ -106,16 +124,21 @@ BOOST_AUTO_TEST_CASE(serialization2)
   if(false)
     std::cerr << d;
   boost::shared_ptr<GenericObjectMap> mr =
-    serialize_read_string<GenericObjectMap>(d);
+      serialize_read_string<GenericObjectMap>(d);
   Array<double, 1> press_grid_expect(3);
   press_grid_expect = 3, 6, 10;
-  BOOST_CHECK_CLOSE(mr->get<PressureSigma>("p")->surface_pressure().value.value(), psurf, 1e-4);
-  BOOST_CHECK_MATRIX_CLOSE(mr->get<PressureSigma>("p")->pressure_grid().value.value(), press_grid_expect);
+  BOOST_CHECK_CLOSE(
+      mr->get<PressureSigma>("p")->surface_pressure().value.value(), psurf,
+      1e-4);
+  BOOST_CHECK_MATRIX_CLOSE(
+      mr->get<PressureSigma>("p")->pressure_grid().value.value(),
+      press_grid_expect);
   // Since TestObserver was serialized, we should have a connection
   // with tsr->p.
   mr->get<PressureSigma>("p")->set_surface_pressure(100);
   BOOST_CHECK(fabs(mr->get<TestObserver>("pobs")->data -
-	   mr->get<PressureSigma>("p")->surface_pressure_value()) < 1e-4);
+                   mr->get<PressureSigma>("p")->surface_pressure_value()) <
+              1e-4);
 }
 
 BOOST_AUTO_TEST_CASE(serialization3)
@@ -124,9 +147,11 @@ BOOST_AUTO_TEST_CASE(serialization3)
   if(!have_serialize_supported())
     return;
   Array<double, 1> a(3), b(3);
-  a = 0; b = 1.0, 0.6, 0.3;
+  a = 0;
+  b = 1.0, 0.6, 0.3;
   double psurf = 10;
-  boost::shared_ptr<PressureSigma> p = boost::make_shared<PressureSigma>(a,b, psurf, Pressure::PREFER_DECREASING_PRESSURE);
+  boost::shared_ptr<PressureSigma> p = boost::make_shared<PressureSigma>(
+      a, b, psurf, Pressure::PREFER_DECREASING_PRESSURE);
   boost::shared_ptr<TestObserver> pobs = boost::make_shared<TestObserver>();
   p->add_observer(*pobs);
   std::string d = serialize_write_string(p);
@@ -138,14 +163,16 @@ BOOST_AUTO_TEST_CASE(serialization3)
   Array<double, 1> press_grid_expect2(3);
   press_grid_expect2 = 10, 6, 3;
   BOOST_CHECK_CLOSE(pr->surface_pressure().value.value(), psurf, 1e-4);
-  BOOST_CHECK_MATRIX_CLOSE(pr->pressure_grid().value.value(), press_grid_expect);
-  BOOST_CHECK_MATRIX_CLOSE(pr->pressure_grid(Pressure::NATIVE_ORDER).value.value(), press_grid_expect2);
+  BOOST_CHECK_MATRIX_CLOSE(pr->pressure_grid().value.value(),
+                           press_grid_expect);
+  BOOST_CHECK_MATRIX_CLOSE(
+      pr->pressure_grid(Pressure::NATIVE_ORDER).value.value(),
+      press_grid_expect2);
   // Since TestObserver wasn't serialized, shouldn't have a connection
   // with pr.
   pr->set_surface_pressure(100);
   BOOST_CHECK(fabs(pobs->data - pr->surface_pressure_value()) > 1e-4);
 }
-
 
 // BOOST_AUTO_TEST_CASE(jacobian)
 // {
@@ -177,7 +204,8 @@ BOOST_AUTO_TEST_CASE(serialization3)
 BOOST_AUTO_TEST_CASE(accessors)
 {
   Array<double, 1> a(3), b(3);
-  a = 0; b = 0.3, 0.6, 1.0;
+  a = 0;
+  b = 0.3, 0.6, 1.0;
   PressureSigma p(a, b, 10.0);
   BOOST_CHECK_EQUAL(p.sub_state_identifier(), "surface_pressure");
   BOOST_CHECK(check_snapshot("sub_state_identifier", p.sub_state_identifier()));
@@ -199,25 +227,27 @@ BOOST_AUTO_TEST_CASE(accessors)
 BOOST_AUTO_TEST_CASE(grid_checks)
 {
   Array<double, 1> a(3), b(3), a2(2);
-  a = 0; b = 0.3, 0.6, 1.0;
+  a = 0;
+  b = 0.3, 0.6, 1.0;
   a2 = 0, 0;
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (PressureSigma(a2, b, 10.0),
-     "A and B need to be the same size in PressureSigma constructor");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      PressureSigma(a2, b, 10.0),
+      "A and B need to be the same size in PressureSigma constructor");
   // The preferred order is checked when the grid is calculated
   Array<double, 1> a3(3), b3(3);
   a3 = 0, 100, 0;
   b3 = 0.3, 0.6, 1.0;
   PressureSigma p_inc(a3, b3, 10.0);
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (p_inc.pressure_grid(),
-     "At level 2 pressure is smaller: (1 * 10 + 0) = 10 than the value at the previous level: (0.6 * 10 + 100) = 106");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      p_inc.pressure_grid(),
+      "At level 2 pressure is smaller: (1 * 10 + 0) = 10 than the value at the "
+      "previous level: (0.6 * 10 + 100) = 106");
   PressureSigma p_dec(a3.reverse(blitz::firstDim), b3.reverse(blitz::firstDim),
                       10.0, Pressure::PREFER_DECREASING_PRESSURE);
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (p_dec.pressure_grid(),
-     "At level 1 pressure is larger: (0.6 * 10 + 100) = 106 than the value at the previous level: (1 * 10 + 0) = 10");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      p_dec.pressure_grid(),
+      "At level 1 pressure is larger: (0.6 * 10 + 100) = 106 than the value at "
+      "the previous level: (1 * 10 + 0) = 10");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-

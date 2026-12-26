@@ -3,13 +3,14 @@
 
 using namespace FullPhysics;
 
-template<class T, int D> template<class Archive>
-void ArrayWithUnit<T, D>::serialize(Archive & ar,
-			      [[maybe_unused]] const unsigned int version)
+template<class T, int D>
+template<class Archive>
+void ArrayWithUnit<T, D>::serialize(Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
 {
   boost::serialization::void_cast_register<ArrayWithUnit<T, D>,
-					   GenericObject>();
-  ar & FP_NVP(value) & FP_NVP(units);
+                                           GenericObject>();
+  ar& FP_NVP(value) & FP_NVP(units);
 }
 
 FP_IMPLEMENT(ArrayWithUnit_double_1);
@@ -21,32 +22,36 @@ FP_IMPLEMENT(ArrayWithUnit_double_4);
 #include "register_lua.h"
 
 DoubleWithUnit awu_double_1d_read(const ArrayWithUnit<double, 1>& V, int i)
-{ return V(i); }
-DoubleWithUnit awu_double_2d_read(const ArrayWithUnit<double, 1>& V, int i, int j)
-{ return V(i, j); }
-DoubleWithUnit awu_double_3d_read(const ArrayWithUnit<double, 1>& V, int i, int j, int k)
-{ return V(i, j, k); }
+{
+  return V(i);
+}
+DoubleWithUnit awu_double_2d_read(const ArrayWithUnit<double, 1>& V, int i,
+                                  int j)
+{
+  return V(i, j);
+}
+DoubleWithUnit awu_double_3d_read(const ArrayWithUnit<double, 1>& V, int i,
+                                  int j, int k)
+{
+  return V(i, j, k);
+}
 
-template <class A>
-std::string array_with_unit_tostring(const A& V)
+template<class A> std::string array_with_unit_tostring(const A& V)
 {
   std::ostringstream os;
   os << V;
   return os.str();
 }
 
-template <class A>
-std::string array_with_unit_unit_get(const A& V)
+template<class A> std::string array_with_unit_unit_get(const A& V)
 {
   return V.units.name();
 }
 
-template <class A>
-void array_with_unit_unit_set(A& V, std::string& Unit_name)
+template<class A> void array_with_unit_unit_set(A& V, std::string& Unit_name)
 {
   V.units = Unit(Unit_name);
 }
-
 
 typedef ArrayWithUnit<double, 1> awud1;
 typedef ArrayWithUnit<double, 2> awud2;

@@ -7,7 +7,8 @@
 namespace FullPhysics {
 
 double planck(double wn, double temperature);
-AutoDerivative<double> planck(double wn, double temperature, blitz::Array<double, 1>& gradient);
+AutoDerivative<double> planck(double wn, double temperature,
+                              blitz::Array<double, 1>& gradient);
 
 }
 

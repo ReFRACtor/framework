@@ -4,13 +4,12 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-
 template<class Archive>
-void SampleGridSpectralDomain::serialize(Archive & ar,
-                                  [[maybe_unused]] const unsigned int version)
+void SampleGridSpectralDomain::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SampleGridImpBase)
-    & FP_NVP(spec_domain) & FP_NVP_(band_name);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SampleGridImpBase) &
+      FP_NVP(spec_domain) & FP_NVP_(band_name);
 }
 
 FP_IMPLEMENT(SampleGridSpectralDomain);
@@ -25,35 +24,35 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    //-----------------------------------------------------------------------
 
-SampleGridSpectralDomain::SampleGridSpectralDomain(const SpectralDomain& Spec_domain, const std::string& Band_name)
-    : band_name_(Band_name)
+    SampleGridSpectralDomain::SampleGridSpectralDomain(
+        const SpectralDomain& Spec_domain, const std::string& Band_name)
+  : band_name_(Band_name)
 {
-    // Create index array for spectral domain if not already present
-    if (Spec_domain.sample_index().rows() == 0) {
-        blitz::Array<int, 1> spectral_index(Spec_domain.data().rows());
-        for(int i = 0; i < spectral_index.rows(); ++i) {
-            spectral_index(i) = i + 1;
-        }
-        spec_domain = SpectralDomain(Spec_domain.data(), spectral_index, Spec_domain.units());
+  // Create index array for spectral domain if not already present
+  if(Spec_domain.sample_index().rows() == 0) {
+    blitz::Array<int, 1> spectral_index(Spec_domain.data().rows());
+    for(int i = 0; i < spectral_index.rows(); ++i) {
+      spectral_index(i) = i + 1;
     }
-    else {
-        spec_domain = Spec_domain;
-    }
+    spec_domain =
+        SpectralDomain(Spec_domain.data(), spectral_index, Spec_domain.units());
+  } else {
+    spec_domain = Spec_domain;
+  }
 }
 
 // See base class for description.
-SpectralDomain
-SampleGridSpectralDomain::sample_grid() const
+SpectralDomain SampleGridSpectralDomain::sample_grid() const
 {
-    return spec_domain;
+  return spec_domain;
 }
 
 void SampleGridSpectralDomain::print(std::ostream& Os) const
 {
-    Os << "SampleGridSpectralDomain for band " << band_name_ << "\n"
-       << "  Spectral Domain:  " << spec_domain.data() << "\n";
+  Os << "SampleGridSpectralDomain for band " << band_name_ << "\n"
+     << "  Spectral Domain:  " << spec_domain.data() << "\n";
 }

@@ -6,7 +6,8 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-BOOST_FIXTURE_TEST_SUITE(radiance_scaling_sv_fit, LambertianConfigurationFixture)
+BOOST_FIXTURE_TEST_SUITE(radiance_scaling_sv_fit,
+                         LambertianConfigurationFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
@@ -15,12 +16,12 @@ BOOST_AUTO_TEST_CASE(basic)
   DoubleWithUnit band_ref(0.77, "cm^-1");
   std::string band_name = "ABand";
   RadianceScalingSvFit rs1 = RadianceScalingSvFit(coeff, band_ref, band_name);
-  
+
   SpectralDomain pixel_grid = config_instrument->pixel_spectral_domain(0);
   std::vector<int> pixel_list;
   for(int i = 0; i < pixel_grid.data().rows(); i++)
     pixel_list.push_back(i);
-  
+
   blitz::Array<double, 1> radiance_data(pixel_grid.data().shape());
   radiance_data = 1.0;
   SpectralRange radiance(radiance_data, Unit());
@@ -44,21 +45,23 @@ BOOST_AUTO_TEST_CASE(basic)
   // test the jacobians going through radiance scaling
   StateVector sv;
   sv.add_observer(rs2);
-  Array<double,1> x(5);
-  x(Range(0,1)) = coeff(Range::all()); 
+  Array<double, 1> x(5);
+  x(Range(0, 1)) = coeff(Range::all());
   sv.update_state(x);
 
   rs2.apply_correction(pixel_grid, pixel_list, radiance2);
 
   double band_ref_conv = band_ref.convert_wave(pixel_grid.units()).value;
-  
+
   for(int i = 0; i < pixel_grid.data().rows(); i++)
-    rad_expect(i) = coeff(0) + coeff(1) * (pixel_grid.data()(i) - band_ref_conv);
+    rad_expect(i) =
+        coeff(0) + coeff(1) * (pixel_grid.data()(i) - band_ref_conv);
   BOOST_CHECK_MATRIX_CLOSE_TOL(radiance2.data(), rad_expect, 1e-8);
-  
+
   for(int i = 0; i < pixel_grid.data().rows(); i++) {
     BOOST_CHECK_CLOSE(radiance2.data_ad().jacobian()(i, 0), 1, 1e-7);
-    BOOST_CHECK_CLOSE(radiance2.data_ad().jacobian()(i, 1), pixel_grid.data()(i) - band_ref_conv, 1e-7);
+    BOOST_CHECK_CLOSE(radiance2.data_ad().jacobian()(i, 1),
+                      pixel_grid.data()(i) - band_ref_conv, 1e-7);
   }
 }
 
@@ -70,16 +73,18 @@ BOOST_AUTO_TEST_CASE(serialization)
   coeff = 0.5, 0.0;
   DoubleWithUnit band_ref(0.77, "cm^-1");
   std::string band_name = "ABand";
-  boost::shared_ptr<RadianceScalingSvFit> rs = boost::make_shared<RadianceScalingSvFit>(coeff, band_ref, band_name);
+  boost::shared_ptr<RadianceScalingSvFit> rs =
+      boost::make_shared<RadianceScalingSvFit>(coeff, band_ref, band_name);
   std::string d = serialize_write_string(rs);
   if(false)
     std::cerr << d;
-  boost::shared_ptr<RadianceScalingSvFit> rsr = serialize_read_string<RadianceScalingSvFit>(d);
+  boost::shared_ptr<RadianceScalingSvFit> rsr =
+      serialize_read_string<RadianceScalingSvFit>(d);
   SpectralDomain pixel_grid = config_instrument->pixel_spectral_domain(0);
   std::vector<int> pixel_list;
   for(int i = 0; i < pixel_grid.data().rows(); i++)
     pixel_list.push_back(i);
-  
+
   blitz::Array<double, 1> radiance_data(pixel_grid.data().shape());
   radiance_data = 1.0;
   SpectralRange radiance(radiance_data, Unit());
@@ -106,13 +111,13 @@ BOOST_AUTO_TEST_CASE(names_and_uncertainty)
   blitz::Array<double, 1> x(3);
   x = 0.9, 0.2, 0.03;
   blitz::Array<double, 2> cov(3, 3);
-  cov = 0.01, 0, 0,
-        0, 0.04, 0,
-        0, 0, 0.09;
+  cov = 0.01, 0, 0, 0, 0.04, 0, 0, 0, 0.09;
   sv.update_state(x, cov);
   BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "Radiance Scaling ABand Scale");
-  BOOST_CHECK_EQUAL(sv.state_vector_name()(1), "Radiance Scaling ABand Slope, Ref: 13000 cm^-1");
-  BOOST_CHECK_EQUAL(sv.state_vector_name()(2), "Radiance Scaling ABand Coefficient 3");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(1),
+                    "Radiance Scaling ABand Slope, Ref: 13000 cm^-1");
+  BOOST_CHECK_EQUAL(sv.state_vector_name()(2),
+                    "Radiance Scaling ABand Coefficient 3");
   BOOST_CHECK_MATRIX_CLOSE(rs.radiance_scaling_coeff(), x);
   blitz::Array<double, 1> unc(3);
   unc = 0.1, 0.2, 0.3;

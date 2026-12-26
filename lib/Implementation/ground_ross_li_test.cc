@@ -15,14 +15,14 @@ BOOST_FIXTURE_TEST_SUITE(ground_ross_li, GlobalFixture)
 static boost::shared_ptr<GroundRossLi> make_ground()
 {
   Array<double, 2> coeffs(2, 3);
-  coeffs = 0.04, 0.02, 0.01,
-           0.30, 0.15, 0.05;
+  coeffs = 0.04, 0.02, 0.01, 0.30, 0.15, 0.05;
   Array<double, 1> ref(2);
   ref = 0.46, 0.86;
   std::vector<std::string> names;
   names.push_back("B1");
   names.push_back("B2");
-  return boost::make_shared<GroundRossLi>(coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names);
+  return boost::make_shared<GroundRossLi>(
+      coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names);
 }
 
 BOOST_AUTO_TEST_CASE(type_and_parameters)
@@ -32,7 +32,8 @@ BOOST_AUTO_TEST_CASE(type_and_parameters)
   sv.add_observer(*g);
   sv.update_state(g->coefficient().value());
 
-  BOOST_CHECK_EQUAL(static_cast<int>(g->spurr_brdf_type()), static_cast<int>(SpurrBrdfType::ROSSLI));
+  BOOST_CHECK_EQUAL(static_cast<int>(g->spurr_brdf_type()),
+                    static_cast<int>(SpurrBrdfType::ROSSLI));
   BOOST_CHECK_EQUAL(g->number_spectrometer(), 2);
 
   // surface_parameter is Kiso, Kvol, Kgeo of the band, at any wavenumber
@@ -75,7 +76,8 @@ BOOST_AUTO_TEST_CASE(names_and_copy)
   BOOST_CHECK_EQUAL(g->state_vector_name_i(5), "Ground Ross-Li B2 Kgeo");
 
   boost::shared_ptr<Ground> c = deep_copy(g);
-  BOOST_CHECK_EQUAL(static_cast<int>(c->spurr_brdf_type()), static_cast<int>(SpurrBrdfType::ROSSLI));
+  BOOST_CHECK_EQUAL(static_cast<int>(c->spurr_brdf_type()),
+                    static_cast<int>(SpurrBrdfType::ROSSLI));
   BOOST_CHECK_CLOSE(c->surface_parameter(11500, 1).value()(2), 0.05, 1e-10);
 }
 
@@ -88,7 +90,9 @@ BOOST_AUTO_TEST_CASE(wrong_shape_is_refused)
   std::vector<std::string> names;
   names.push_back("B1");
   names.push_back("B2");
-  BOOST_CHECK_THROW(GroundRossLi(coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names), Exception);
+  BOOST_CHECK_THROW(
+      GroundRossLi(coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names),
+      Exception);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)
@@ -124,7 +128,8 @@ BOOST_AUTO_TEST_CASE(scaled_and_reference_point)
   GroundRossLi s(coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names,
                  boost::make_shared<StateMappingLinear>(), true);
   BOOST_CHECK(s.scaled());
-  BOOST_CHECK_EQUAL(static_cast<int>(s.spurr_brdf_type()), static_cast<int>(SpurrBrdfType::ROSSLI_SCALED));
+  BOOST_CHECK_EQUAL(static_cast<int>(s.spurr_brdf_type()),
+                    static_cast<int>(SpurrBrdfType::ROSSLI_SCALED));
 }
 
 // Origin: plan FT9 step 4g
@@ -136,14 +141,18 @@ BOOST_AUTO_TEST_CASE(constructor_size_checks)
   ref = 0.46, 0.86;
   Array<double, 1> ref1(1);
   ref1 = 0.46;
-  std::vector<std::string> names3 = { "B1", "B2", "B3" };
-  std::vector<std::string> names2 = { "B1", "B2" };
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (GroundRossLi(coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names3),
-     "Number of spectrometers in Coeffs: 2 does not match the number in Desc_band_names: 3");
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (GroundRossLi(coeffs, ArrayWithUnit<double, 1>(ref1, units::micron), names2),
-     "Number of spectrometers in Ref_points: 1 does not match the number in Desc_band_names: 2");
+  std::vector<std::string> names3 = {"B1", "B2", "B3"};
+  std::vector<std::string> names2 = {"B1", "B2"};
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      GroundRossLi(coeffs, ArrayWithUnit<double, 1>(ref, units::micron),
+                   names3),
+      "Number of spectrometers in Coeffs: 2 does not match the number in "
+      "Desc_band_names: 3");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      GroundRossLi(coeffs, ArrayWithUnit<double, 1>(ref1, units::micron),
+                   names2),
+      "Number of spectrometers in Ref_points: 1 does not match the number in "
+      "Desc_band_names: 2");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

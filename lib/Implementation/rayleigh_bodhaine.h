@@ -5,7 +5,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   USES Bodhaine et al. (1999) parameterization of rayleigh scattering
   Bodhaine et al., 1999, Journ. Atm. Oc. Tech., 16(11), 1854-1861.
 
@@ -24,24 +24,21 @@ namespace FullPhysics {
  The result is then the Rayleigh cross section in cm^2 per molecule of
  air.
 *******************************************************************/
-class RayleighBodhaine: public RayleighImpBase {
+class RayleighBodhaine : public RayleighImpBase {
 public:
-    RayleighBodhaine(const boost::shared_ptr<Pressure>& Pres,
-                     const std::vector<boost::shared_ptr<Altitude> >& Alt,
-                     const boost::shared_ptr<Constant>& C);
+  RayleighBodhaine(const boost::shared_ptr<Pressure>& Pres,
+                   const std::vector<boost::shared_ptr<Altitude>>& Alt,
+                   const boost::shared_ptr<Constant>& C);
 
-    DoubleWithUnit cross_section(const DoubleWithUnit& W) const override;
+  DoubleWithUnit cross_section(const DoubleWithUnit& W) const override;
 
-    void print(std::ostream& Os) const override
-    {
-        Os << "RayleighBodhaine";
-    }
+  void print(std::ostream& Os) const override { Os << "RayleighBodhaine"; }
 
 private:
   RayleighBodhaine() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 FP_EXPORT_KEY(RayleighBodhaine);

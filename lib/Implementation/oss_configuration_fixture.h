@@ -13,7 +13,7 @@
 #include "oss_interface.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   The OSS tests' input and reference. The input
   (test/unit/data/in/oss/oss_airs_input.h5) is a plain atmosphere for
   the AIRS OSS files of refractor_test_data/OSP/OSS_FM (oss_data_dir());
@@ -26,7 +26,7 @@ namespace FullPhysics {
   float) and as framework objects for OssForwardModel (the usual
   framework order, top of the atmosphere first).
 *******************************************************************/
-class OssConfigurationFixture: public GlobalFixture {
+class OssConfigurationFixture : public GlobalFixture {
 public:
   OssConfigurationFixture();
   ~OssConfigurationFixture() = default;
@@ -62,12 +62,11 @@ public:
   bool config_lambertian;
 
   boost::shared_ptr<OssFixedInputs>
-  fixed_inputs(const std::vector<std::string>& Gas_names,
-	       int Num_surf_points,
-	       const std::vector<boost::shared_ptr<SpectralDomain>>&
-	       Channel_domains) const;
+  fixed_inputs(const std::vector<std::string>& Gas_names, int Num_surf_points,
+               const std::vector<boost::shared_ptr<SpectralDomain>>&
+                   Channel_domains) const;
   void check_outputs(const OssModifiedOutputs& Out,
-		     const std::string& Group) const;
+                     const std::string& Group) const;
 };
 }
 #endif

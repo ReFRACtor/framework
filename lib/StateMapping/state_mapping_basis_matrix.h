@@ -8,9 +8,8 @@
 #include "array_ad.h"
 #include "state_mapping.h"
 
-
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class implements a mapping going from a retrieval to a forward
   model grid using a basis matrix. This is what muses_py does - this
   is somewhat like and alternative to doing a gaussian shape retrieval
@@ -19,16 +18,17 @@ namespace FullPhysics {
 
   For additional information see docs for StateMapping class.
 *******************************************************************/
-class StateMappingBasisMatrix : public StateMapping  {
+class StateMappingBasisMatrix : public StateMapping {
 public:
   StateMappingBasisMatrix(const blitz::Array<double, 2> Basis_matrix);
   StateMappingBasisMatrix(const blitz::Array<double, 2> Basis_matrix,
-			  const blitz::Array<double, 2>& Inverse_basis_matrix);
+                          const blitz::Array<double, 2>& Inverse_basis_matrix);
   virtual ~StateMappingBasisMatrix() {}
-  
-  ArrayAd<double, 1> mapped_state(const ArrayAd<double, 1>& retrieval_values) const override;
-  ArrayAd<double, 1> retrieval_state
-  (const ArrayAd<double, 1>& initial_values) const override;
+
+  ArrayAd<double, 1>
+  mapped_state(const ArrayAd<double, 1>& retrieval_values) const override;
+  ArrayAd<double, 1>
+  retrieval_state(const ArrayAd<double, 1>& initial_values) const override;
   std::string name() const override { return "basis matrix"; }
 
   //-----------------------------------------------------------------------
@@ -39,22 +39,23 @@ public:
   /// When comparing with py_retrieve, note that this is the transpose
   /// of the basis matrix it uses.
   //-----------------------------------------------------------------------
-    
-  const blitz::Array<double, 2>& basis_matrix() const
-  { return basis_matrix_; }
-  
+
+  const blitz::Array<double, 2>& basis_matrix() const { return basis_matrix_; }
+
   //-----------------------------------------------------------------------
   /// Inverse of basis matrix, which goes from the forward model grid
   /// to the model grid.
   //-----------------------------------------------------------------------
   const blitz::Array<double, 2>& inverse_basis_matrix() const
-  { return inverse_basis_matrix_;}
+  {
+    return inverse_basis_matrix_;
+  }
 private:
   blitz::Array<double, 2> basis_matrix_, inverse_basis_matrix_;
   friend class boost::serialization::access;
   StateMappingBasisMatrix() {}
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

@@ -2,13 +2,14 @@
 #include "fp_serialize_support.h"
 using namespace FullPhysics;
 
-SUB_STATE_VECTOR_ARRAY_SERIALIZE(SpectrumEffect, SubStateVectorArraySpectrumEffect);
+SUB_STATE_VECTOR_ARRAY_SERIALIZE(SpectrumEffect,
+                                 SubStateVectorArraySpectrumEffect);
 
 template<class Archive>
-void SpectrumEffectImpBase::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void SpectrumEffectImpBase::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArraySpectrumEffect);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArraySpectrumEffect);
 }
 
 FP_IMPLEMENT(SpectrumEffectImpBase);

@@ -1,21 +1,18 @@
 #include <nlls_max_likelihood.h>
 #include "fp_serialize_support.h"
 
-
 using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void NLLSMaxLikelihood::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void NLLSMaxLikelihood::serialize(Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblem)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblemState)
-    & FP_NVP(ML);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblem) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblemState) & FP_NVP(ML);
 }
 
 FP_IMPLEMENT(NLLSMaxLikelihood);
-
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
@@ -28,14 +25,12 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-
-
-Array<double, 1> NLLSMaxLikelihood::residual()
+        Array<double, 1> NLLSMaxLikelihood::residual()
 {
-  if(R.size() <= 0) { 
+  if(R.size() <= 0) {
 
     assert_parameter_set_correctly();
-//    ML.set_parameters(X);  // If everything implemented correctly, there should be no need for this.
+    //    ML.set_parameters(X);  // If everything implemented correctly, there should be no need for this.
 
     //  For some mathematical models it is just practical to compute
     //  the model and its Jacobian at the same time.  Here, we want to
@@ -48,33 +43,31 @@ Array<double, 1> NLLSMaxLikelihood::residual()
     bool j_computed_after = ML->jacobean_computed();
 
     //  If the model Jacobian is computed as well when the model
-    //  is computed, here we may as well compute the NLLS problem 
-    //  residual Jacobian, which is not the same as the model Jacobian.  
+    //  is computed, here we may as well compute the NLLS problem
+    //  residual Jacobian, which is not the same as the model Jacobian.
     //  Usually the computation of the model Jacobian is much more
     //  expensive than the computation of the residual Jacobian based
     //  on the model Jacobian.
     //
-    if( (!j_computed_before) && j_computed_after ) {
+    if((!j_computed_before) && j_computed_after) {
       increment_num_der1_evaluations();
       J.reference(ML->uncert_weighted_jacobian());
     }
 
     //  Compute the NLLS problem residual.
     //
-    increment_num_cost_evaluations();  
+    increment_num_cost_evaluations();
     R.reference(ML->uncert_weighted_model_measure_diff());
-
   }
   return R.copy();
 }
-
 
 Array<double, 2> NLLSMaxLikelihood::jacobian()
 {
   if(J.size() <= 0) {
 
     assert_parameter_set_correctly();
-//    ML.parameters(X);
+    //    ML.parameters(X);
 
     //  For some mathematical models it is just practical to compute
     //  the model and its Jacobian at the same time.  Here, we want to
@@ -87,12 +80,12 @@ Array<double, 2> NLLSMaxLikelihood::jacobian()
     bool m_computed_after = ML->model_computed();
 
     //  If the model is computed as well when the model Jacobian
-    //  is computed, here we may as well compute the NLLS problem 
+    //  is computed, here we may as well compute the NLLS problem
     //  residual, which is not the same as the model.  Usually the
     //  computation of the model is much more expensive than the
     //  computation of the residual based on the model.
     //
-    if( (!m_computed_before) && m_computed_after ) {
+    if((!m_computed_before) && m_computed_after) {
       increment_num_cost_evaluations();
       R.reference(ML->uncert_weighted_model_measure_diff());
     }
@@ -101,11 +94,9 @@ Array<double, 2> NLLSMaxLikelihood::jacobian()
     //
     increment_num_der1_evaluations();
     J.reference(ML->uncert_weighted_jacobian());
-
   }
   return J.copy();
 }
-
 
 void NLLSMaxLikelihood::parameters(const blitz::Array<double, 1>& x)
 {

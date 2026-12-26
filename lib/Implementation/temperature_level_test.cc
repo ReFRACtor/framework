@@ -16,25 +16,34 @@ public:
   {
     test_temp.resize(19);
     test_temp = 244.2, 214.553, 218.029, 222.544, 218.341, 221.37, 227.38,
-      233.493, 239.376, 244.52, 248.708, 251.979, 254.537, 256.655, 258.521,
-      260.155, 261.747, 261.732, 258.598;
+    233.493, 239.376, 244.52, 248.708, 251.979, 254.537, 256.655, 258.521,
+    260.155, 261.747, 261.732, 258.598;
 
     if(pressure->type_preference() == Pressure::PREFER_INCREASING_PRESSURE)
       temp_lev.reset(new TemperatureLevel(test_temp, pressure));
     else
-      temp_lev.reset(new TemperatureLevel(test_temp.reverse(blitz::firstDim), pressure));
+      temp_lev.reset(
+          new TemperatureLevel(test_temp.reverse(blitz::firstDim), pressure));
   }
 
-  void check_results(const boost::shared_ptr<TemperatureLevel>& check_obj) {
+  void check_results(const boost::shared_ptr<TemperatureLevel>& check_obj)
+  {
     for(int i = 0; i < test_temp.rows() - 1; ++i) {
       // Check interpolation by simply picking a pressure between two levels for
       // a simple check
-      AutoDerivativeWithUnit<double> grid_pressure_1 = pressure->pressure_grid()(i);
-      AutoDerivativeWithUnit<double> grid_pressure_2 = pressure->pressure_grid()(i+1);
-      AutoDerivativeWithUnit<double> check_pressure((grid_pressure_1.value + grid_pressure_2.value)/2, grid_pressure_1.units);
-      double expt_temperature = (test_temp(i) + test_temp(i+1)) / 2;
+      AutoDerivativeWithUnit<double> grid_pressure_1 =
+          pressure->pressure_grid()(i);
+      AutoDerivativeWithUnit<double> grid_pressure_2 =
+          pressure->pressure_grid()(i + 1);
+      AutoDerivativeWithUnit<double> check_pressure(
+          (grid_pressure_1.value + grid_pressure_2.value) / 2,
+          grid_pressure_1.units);
+      double expt_temperature = (test_temp(i) + test_temp(i + 1)) / 2;
 
-      BOOST_CHECK_CLOSE(check_obj->temperature(check_pressure).convert(units::K).value.value(), expt_temperature, 1e-8);
+      BOOST_CHECK_CLOSE(check_obj->temperature(check_pressure)
+                            .convert(units::K)
+                            .value.value(),
+                        expt_temperature, 1e-8);
     }
   }
 
@@ -47,12 +56,12 @@ BOOST_FIXTURE_TEST_SUITE(temperature_level, MetDataFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  
+
   TemperatureLevelTest temp_test(pressure);
 
   StateVector sv;
   sv.add_observer(*temp_test.temp_lev);
-  
+
   temp_test.check_results(temp_test.temp_lev);
   sv.update_state(temp_test.test_temp);
   std::cerr << sv << "\n";
@@ -61,12 +70,12 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(reversed)
 {
-  
+
   TemperatureLevelTest temp_test(pressure_reverse);
 
   StateVector sv;
   sv.add_observer(*temp_test.temp_lev);
-  
+
   temp_test.check_results(temp_test.temp_lev);
   sv.update_state(temp_test.test_temp.reverse(blitz::firstDim));
   std::cerr << sv << "\n";
@@ -78,7 +87,8 @@ BOOST_AUTO_TEST_CASE(serialization)
   TemperatureLevelTest temp_test(pressure);
 
   std::string serial_str = serialize_write_string(temp_test.temp_lev);
-  boost::shared_ptr<TemperatureLevel> temp_lev_read = serialize_read_string<TemperatureLevel>(serial_str);
+  boost::shared_ptr<TemperatureLevel> temp_lev_read =
+      serialize_read_string<TemperatureLevel>(serial_str);
 
   temp_test.check_results(temp_lev_read);
 }
@@ -97,20 +107,30 @@ BOOST_AUTO_TEST_CASE(pressure_changed_alone,
                      *boost::unit_test::expected_failures(2))
 {
   Array<double, 1> a(3), b(3), t(3);
-  a = 0; b = 0.3, 0.6, 1.0;
+  a = 0;
+  b = 0.3, 0.6, 1.0;
   t = 200, 250, 300;
   boost::shared_ptr<PressureSigma> p(new PressureSigma(a, b, 1000));
   TemperatureLevel tl(t, p);
   // Levels 300, 600, 1000 Pa: halfway between the first two is 225 K
-  BOOST_CHECK_CLOSE(tl.temperature(AutoDerivativeWithUnit<double>(450, units::Pa)).value.value(), 225.0, 1e-10);
+  BOOST_CHECK_CLOSE(
+      tl.temperature(AutoDerivativeWithUnit<double>(450, units::Pa))
+          .value.value(),
+      225.0, 1e-10);
   // Levels 600, 1200, 2000 Pa
   p->set_surface_pressure(2000);
   BOOST_CHECK_CLOSE(p->pressure_grid().value.value()(1), 1200, 1e-10);
   // A temperature at a level is the level's value; halfway between the
   // first two is 225 K. Both are read on the old grid now (287.5 K, and
   // 325 K extrapolated).
-  BOOST_CHECK_CLOSE(tl.temperature(AutoDerivativeWithUnit<double>(900, units::Pa)).value.value(), 225.0, 1e-10);
-  BOOST_CHECK_CLOSE(tl.temperature(AutoDerivativeWithUnit<double>(1200, units::Pa)).value.value(), 250.0, 1e-10);
+  BOOST_CHECK_CLOSE(
+      tl.temperature(AutoDerivativeWithUnit<double>(900, units::Pa))
+          .value.value(),
+      225.0, 1e-10);
+  BOOST_CHECK_CLOSE(
+      tl.temperature(AutoDerivativeWithUnit<double>(1200, units::Pa))
+          .value.value(),
+      250.0, 1e-10);
   check_expected_failures(2);
 }
 
@@ -120,7 +140,8 @@ BOOST_AUTO_TEST_CASE(pressure_changed_alone,
 BOOST_AUTO_TEST_CASE(pressure_and_temperature_updated_together)
 {
   Array<double, 1> a(3), b(3), t(3);
-  a = 0; b = 0.3, 0.6, 1.0;
+  a = 0;
+  b = 0.3, 0.6, 1.0;
   t = 200, 250, 300;
   boost::shared_ptr<PressureSigma> p(new PressureSigma(a, b, 1000));
   boost::shared_ptr<TemperatureLevel> tl(new TemperatureLevel(t, p));
@@ -130,11 +151,20 @@ BOOST_AUTO_TEST_CASE(pressure_and_temperature_updated_together)
   Array<double, 1> x(4);
   x = 1000, 200, 250, 300;
   sv.update_state(x);
-  BOOST_CHECK_CLOSE(tl->temperature(AutoDerivativeWithUnit<double>(450, units::Pa)).value.value(), 225.0, 1e-10);
+  BOOST_CHECK_CLOSE(
+      tl->temperature(AutoDerivativeWithUnit<double>(450, units::Pa))
+          .value.value(),
+      225.0, 1e-10);
   x(0) = 2000;
   sv.update_state(x);
-  BOOST_CHECK_CLOSE(tl->temperature(AutoDerivativeWithUnit<double>(900, units::Pa)).value.value(), 225.0, 1e-10);
-  BOOST_CHECK_CLOSE(tl->temperature(AutoDerivativeWithUnit<double>(1200, units::Pa)).value.value(), 250.0, 1e-10);
+  BOOST_CHECK_CLOSE(
+      tl->temperature(AutoDerivativeWithUnit<double>(900, units::Pa))
+          .value.value(),
+      225.0, 1e-10);
+  BOOST_CHECK_CLOSE(
+      tl->temperature(AutoDerivativeWithUnit<double>(1200, units::Pa))
+          .value.value(),
+      250.0, 1e-10);
 }
 
 // Origin: plan FT9 step 4c
@@ -142,10 +172,12 @@ BOOST_AUTO_TEST_CASE(profiles_and_identifier)
 {
   TemperatureLevelTest temp_test(pressure);
   const TemperatureLevel& tl = *temp_test.temp_lev;
-  BOOST_CHECK(check_snapshot("sub_state_identifier", tl.sub_state_identifier()));
+  BOOST_CHECK(
+      check_snapshot("sub_state_identifier", tl.sub_state_identifier()));
   BOOST_CHECK_MATRIX_CLOSE(tl.temperature_profile(), temp_test.test_temp);
-  BOOST_CHECK_MATRIX_CLOSE(tl.pressure_profile(),
-       pressure->pressure_grid(Pressure::NATIVE_ORDER).value.value());
+  BOOST_CHECK_MATRIX_CLOSE(
+      tl.pressure_profile(),
+      pressure->pressure_grid(Pressure::NATIVE_ORDER).value.value());
   ArrayWithUnit<double, 1> ipl = tl.important_pressure_level();
   BOOST_CHECK(ipl.units == units::Pa);
   BOOST_CHECK_MATRIX_CLOSE(ipl.value, tl.pressure_profile());
@@ -157,22 +189,23 @@ BOOST_AUTO_TEST_CASE(grid_checks)
 {
   // The temperature levels have to match the pressure levels
   Array<double, 1> a(3), b(3), t2(2), t1(1), a1(1), b1(1);
-  a = 0; b = 0.3, 0.6, 1.0;
+  a = 0;
+  b = 0.3, 0.6, 1.0;
   t2 = 200, 250;
   boost::shared_ptr<PressureSigma> p(new PressureSigma(a, b, 1000));
   TemperatureLevel tl(t2, p);
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (tl.temperature(AutoDerivativeWithUnit<double>(450, units::Pa)),
-     "Size of pressure grid: 3 != size of temperature levels: 2");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      tl.temperature(AutoDerivativeWithUnit<double>(450, units::Pa)),
+      "Size of pressure grid: 3 != size of temperature levels: 2");
   // and there have to be two of them
-  a1 = 0; b1 = 1.0;
+  a1 = 0;
+  b1 = 1.0;
   t1 = 200;
   boost::shared_ptr<PressureSigma> p1(new PressureSigma(a1, b1, 1000));
   TemperatureLevel tl1(t1, p1);
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (tl1.temperature(AutoDerivativeWithUnit<double>(450, units::Pa)),
-     "Must have at least 2 pressure level");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      tl1.temperature(AutoDerivativeWithUnit<double>(450, units::Pa)),
+      "Must have at least 2 pressure level");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-

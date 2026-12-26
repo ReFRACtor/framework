@@ -30,8 +30,10 @@ BOOST_AUTO_TEST_CASE(rename_failure)
   {
     HdfFileGenerating h("hdf_file_generating_dir");
     h.hdf_file().write_field("/Value", 1.5);
-    CHECK_THROW_EXCEPTION_CONTAINS(h.close(),
-       "Trouble renaming the file hdf_file_generating_dir.generating to hdf_file_generating_dir");
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        h.close(),
+        "Trouble renaming the file hdf_file_generating_dir.generating to "
+        "hdf_file_generating_dir");
     h.abandon();
   }
   rmdir("hdf_file_generating_dir/sub");

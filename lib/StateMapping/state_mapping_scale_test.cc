@@ -22,7 +22,8 @@ BOOST_AUTO_TEST_CASE(basic)
   expt = 2, 4, 6;
   BOOST_CHECK_MATRIX_CLOSE_TOL(m.mapped_state(ArrayAd<double, 1>(rv)).value(),
                                expt, 1e-12);
-  BOOST_CHECK_EQUAL(m.retrieval_state(ArrayAd<double, 1>(scalee)).value()(0), 0.5);
+  BOOST_CHECK_EQUAL(m.retrieval_state(ArrayAd<double, 1>(scalee)).value()(0),
+                    0.5);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -4,7 +4,7 @@
 #include "meteorology.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maps the state vector to the absorber VMR on each
   level.
 
@@ -14,9 +14,8 @@ namespace FullPhysics {
 class AbsorberVmrMet : virtual public AbsorberVmrScaled {
 public:
   AbsorberVmrMet(const boost::shared_ptr<Meteorology>& Met_file,
-		   const boost::shared_ptr<Pressure>& Press,
-		   double Scale,                         
-		   const std::string& Gas_name);
+                 const boost::shared_ptr<Pressure>& Press, double Scale,
+                 const std::string& Gas_name);
   virtual ~AbsorberVmrMet() {}
 
   void print(std::ostream& Os) const override;
@@ -33,7 +32,7 @@ public:
 
   //-----------------------------------------------------------------------
   /// Pressure levels that humidity is on from MET, used to write
-  /// to output file 
+  /// to output file
   //-----------------------------------------------------------------------
   blitz::Array<double, 1> pressure_profile() const override;
 
@@ -43,7 +42,7 @@ private:
   boost::shared_ptr<Meteorology> met;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

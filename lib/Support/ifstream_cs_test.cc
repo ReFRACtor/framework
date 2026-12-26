@@ -20,7 +20,8 @@ BOOST_AUTO_TEST_CASE(basic_test)
 
 BOOST_AUTO_TEST_CASE(compressed_test)
 {
-  IfstreamCs in(test_data_dir() + "in/ifstream/ifstream_cs_test.compressed.txt.gz");
+  IfstreamCs in(test_data_dir() +
+                "in/ifstream/ifstream_cs_test.compressed.txt.gz");
   int i;
   in >> i;
   BOOST_CHECK_EQUAL(i, 1);

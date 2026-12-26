@@ -6,11 +6,10 @@ using namespace blitz;
 
 template<class Archive>
 void Absorber::serialize(Archive& ar,
-			 [[maybe_unused]] const unsigned int version)
+                         [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableAbsorber);
-    
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableAbsorber);
 }
 
 FP_IMPLEMENT(Absorber);
@@ -28,11 +27,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Timer for optical_depth_each_layer.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Timer for optical_depth_each_layer.
+    //-----------------------------------------------------------------------
 
-AccumulatedTimer Absorber::timer("Absorber optical_depth_each_layer");
+    AccumulatedTimer Absorber::timer("Absorber optical_depth_each_layer");
 
 //-----------------------------------------------------------------------
 /// Map a gas name to the index number it appears in
@@ -47,5 +46,3 @@ int Absorber::gas_index(const std::string& Name) const
       return i;
   return -1;
 }
-
-

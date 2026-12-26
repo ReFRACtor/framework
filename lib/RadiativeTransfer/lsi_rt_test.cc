@@ -14,8 +14,8 @@ BOOST_FIXTURE_TEST_SUITE(lsi_rt, LidortLowHighLambertianFixture)
 BOOST_AUTO_TEST_CASE(err_est)
 {
   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
-  turn_on_logger();                // Have log output show up.
-  
+  turn_on_logger(); // Have log output show up.
+
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   IfstreamCs expected_data(test_data_dir() + "expected/lsi_rt/lsi_expected");
   LsiRt rt(low_rt, high_rt, config);
@@ -30,19 +30,21 @@ BOOST_AUTO_TEST_CASE(err_est)
   Logger::info() << low_rt->atmosphere_ptr()->timer_info();
   Array<double, 1> err_est_expect;
   expected_data >> err_est_expect;
-  if(false) {                   // Write to output, if we need to
-                                // regenerate expected values.
+  if(false) { // Write to output, if we need to
+              // regenerate expected values.
     ofstream out_expt(test_data_dir() + "expected/lsi_rt/lsi_expected");
-    out_expt << std::setprecision(20) << std::scientific 
+    out_expt << std::setprecision(20) << std::scientific
              << err_calc.value()(Range::all(), 0) << std::endl;
   }
   if(false) {
     for(int i = 0; i < err_est_expect.rows(); i++) {
-      std::cerr << "[" << i << "]: e: " << err_est_expect(i) << " c: " << err_calc.value()(i, 0) 
-                << " d: " << (err_est_expect(i) - err_calc.value()(i, 0)) << std::endl;
+      std::cerr << "[" << i << "]: e: " << err_est_expect(i)
+                << " c: " << err_calc.value()(i, 0)
+                << " d: " << (err_est_expect(i) - err_calc.value()(i, 0))
+                << std::endl;
     }
   }
-  BOOST_CHECK_MATRIX_CLOSE_TOL(err_calc.value()(Range::all(), 0), 
+  BOOST_CHECK_MATRIX_CLOSE_TOL(err_calc.value()(Range::all(), 0),
                                err_est_expect, 1e-7);
 }
 
@@ -53,7 +55,8 @@ BOOST_AUTO_TEST_CASE(err_est_jac)
   // calculation are done by AutoDerivative anyways which
   // automatically calculates this. But we can turn this test on if
   // needed.
-  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(),
+                        really_long_test_skip_reason);
 
   HdfFile c(test_data_dir() + "lua/example_static_input.h5");
   IfstreamCs expected_data(test_data_dir() + "expected/lsi_rt/lsi_expected");
@@ -83,14 +86,17 @@ BOOST_AUTO_TEST_CASE(err_est_jac)
     Array<double, 2> jacfd(err_est.shape());
     jacfd = (rt.correction_only(wn_arr, spec_index).value() - e0) / epsilon(i);
     Array<double, 2> diff(jac(Range::all(), Range::all(), i) - jacfd);
-    if(false) {                 // Can turn this on to dump values,
-                                // if needed for debugging
-      if(max(abs(diff)) !=0) {
-        std::cerr << i << ": " 
-            << "jac_a = " << jac(Range::all(), Range::all(), i) << std::endl
-            << "jac_fd = " << jacfd << std::endl
-            << "abs_diff = " << max(abs(diff)) << " "
-            << "rel_diff = " << max(abs(where(abs(jacfd) < 1e-15, 0, diff/jacfd))) << "\n";
+    if(false) { // Can turn this on to dump values,
+                // if needed for debugging
+      if(max(abs(diff)) != 0) {
+        std::cerr << i << ": "
+                  << "jac_a = " << jac(Range::all(), Range::all(), i)
+                  << std::endl
+                  << "jac_fd = " << jacfd << std::endl
+                  << "abs_diff = " << max(abs(diff)) << " "
+                  << "rel_diff = "
+                  << max(abs(where(abs(jacfd) < 1e-15, 0, diff / jacfd)))
+                  << "\n";
       }
     }
     BOOST_CHECK(max(abs(diff)) < 3e-4);
@@ -104,9 +110,10 @@ BOOST_AUTO_TEST_CASE(stokes)
   // err_est. We need a test to make sure that the actual calculation
   // is ok, but given the time it takes to run this we don't need to
   // generally do so.
-  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
-  turn_on_logger();                // Have log output show up.
-  
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(),
+                        really_long_test_skip_reason);
+  turn_on_logger(); // Have log output show up.
+
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   IfstreamCs expected_data(test_data_dir() + "expected/lsi_rt/stokes");
   LsiRt rt(low_rt, high_rt, config);
@@ -117,22 +124,22 @@ BOOST_AUTO_TEST_CASE(stokes)
   wn_i = 0;
   for(double wn = 12929.94; wn <= 13210.15; wn += 0.01, ++wn_i)
     wn_arr(wn_i) = wn;
-  Array<double, 1> refl = rt.reflectance(wn_arr, 0, true).spectral_range().data();
+  Array<double, 1> refl =
+      rt.reflectance(wn_arr, 0, true).spectral_range().data();
   Array<double, 1> refl_expect;
   expected_data >> refl_expect;
-  BOOST_CHECK_MATRIX_CLOSE(refl(Range(9,19)), refl_expect);
+  BOOST_CHECK_MATRIX_CLOSE(refl(Range(9, 19)), refl_expect);
   expected_data >> refl_expect;
-  BOOST_CHECK_MATRIX_CLOSE(refl(Range(15999,16009)), refl_expect);
-  if(false) {                   // Write to output, if we need to
-                                // regenerate expected values.
+  BOOST_CHECK_MATRIX_CLOSE(refl(Range(15999, 16009)), refl_expect);
+  if(false) { // Write to output, if we need to
+              // regenerate expected values.
     std::ofstream out_expt(test_data_dir() + "expected/lsi_rt/stokes");
-    out_expt << std::setprecision(20) << std::scientific
-             << "# refl Range(9,19)" << std::endl
-             << std::scientific << refl(Range(9,19)) << std::endl
+    out_expt << std::setprecision(20) << std::scientific << "# refl Range(9,19)"
+             << std::endl
+             << std::scientific << refl(Range(9, 19)) << std::endl
              << "# refl Range(15999,16009)" << std::endl
-             << std::scientific << refl(Range(15999,16009)) << std::endl;
+             << std::scientific << refl(Range(15999, 16009)) << std::endl;
   }
-
 }
 
 BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
@@ -142,8 +149,9 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
   // err_est. We need a test to make sure that the actual calculation
   // is ok, but given the time it takes to run this we don't need to
   // generally do so.
-  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(), really_long_test_skip_reason);
-  turn_on_logger();                // Have log output show up.
+  REFRACTOR_SKIP_UNLESS(really_long_tests_enabled(),
+                        really_long_test_skip_reason);
+  turn_on_logger(); // Have log output show up.
 
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   IfstreamCs expected_data(test_data_dir() + "expected/lsi_rt/stokes");
@@ -155,21 +163,22 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
   wn_i = 0;
   for(double wn = 12929.94; wn <= 13210.15; wn += 0.01, ++wn_i)
     wn_arr(wn_i) = wn;
-  ArrayAd<double, 1> refl = rt.reflectance(wn_arr, 0).spectral_range().data_ad();
+  ArrayAd<double, 1> refl =
+      rt.reflectance(wn_arr, 0).spectral_range().data_ad();
   Array<double, 1> refl_expect;
   expected_data >> refl_expect;
-  BOOST_CHECK_MATRIX_CLOSE(refl.value()(Range(9,19)), refl_expect);
+  BOOST_CHECK_MATRIX_CLOSE(refl.value()(Range(9, 19)), refl_expect);
   expected_data >> refl_expect;
-  BOOST_CHECK_MATRIX_CLOSE(refl.value()(Range(15999,16009)), refl_expect);
-  if(false) {                        // Write to output, if we need to
-                                // regenerate expected values.
+  BOOST_CHECK_MATRIX_CLOSE(refl.value()(Range(15999, 16009)), refl_expect);
+  if(false) { // Write to output, if we need to
+              // regenerate expected values.
     std::cerr.precision(20);
     std::cerr << "# refl Range(9,19)" << std::endl
-              << std::scientific << refl.value()(Range(9,19)) << std::endl
+              << std::scientific << refl.value()(Range(9, 19)) << std::endl
               << "# refl Range(15999,16009)" << std::endl
-              << std::scientific << refl.value()(Range(15999,16009)) << std::endl;
+              << std::scientific << refl.value()(Range(15999, 16009))
+              << std::endl;
   }
-
 }
 
 // This next text is in response to Ticket #939. When we run the LSI
@@ -180,11 +189,13 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
 BOOST_AUTO_TEST_CASE(lsi_run_twice)
 {
   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
-  turn_on_logger();            // Have log output show up.
-  int band = 1;                       // Look at weak CO2 
+  turn_on_logger(); // Have log output show up.
+  int band = 1;     // Look at weak CO2
   SpectralDomain spec_domain = highres_grid(band);
-  ArrayAd<double, 1> refl = config_rt->reflectance(spec_domain,band).spectral_range().data_ad();
-  ArrayAd<double, 1> refl2 = config_rt->reflectance(spec_domain,band).spectral_range().data_ad();
+  ArrayAd<double, 1> refl =
+      config_rt->reflectance(spec_domain, band).spectral_range().data_ad();
+  ArrayAd<double, 1> refl2 =
+      config_rt->reflectance(spec_domain, band).spectral_range().data_ad();
   BOOST_CHECK_MATRIX_CLOSE(refl.jacobian(), refl2.jacobian());
 }
 
@@ -240,10 +251,10 @@ BOOST_AUTO_TEST_CASE(err_est_jac_quick)
   // A few state elements instead of all 47: the parts of the atmosphere
   // the A band sees (not the CO2), and the A band's albedo.
   Array<std::string, 1> nm = sv.state_vector_name();
-  std::vector<std::string> names =
-    {"H2O Scaling factor", "Surface Pressure", "Temperature Offset",
-     "Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2",
-     "Ground Lambertian A-Band Albedo Parm 1"};
+  std::vector<std::string> names = {
+      "H2O Scaling factor", "Surface Pressure", "Temperature Offset",
+      "Aerosol kahn_2b gaussian_log Aerosol Ext for Press Lvl 2",
+      "Ground Lambertian A-Band Albedo Parm 1"};
   for(const auto& n : names) {
     int i = -1;
     for(int j = 0; j < nm.rows() && i < 0; ++j)
@@ -257,7 +268,8 @@ BOOST_AUTO_TEST_CASE(err_est_jac_quick)
     jacfd = (rt.correction_only(wn_arr, spec_index).value() - e0) / epsilon(i);
     Array<double, 2> diff(jac(Range::all(), Range::all(), i) - jacfd);
     BOOST_CHECK_MESSAGE(max(abs(diff)) < 3e-4, n << ": Jacobian differs from "
-                        "the finite difference by " << max(abs(diff)));
+                                                    "the finite difference by "
+                                                 << max(abs(diff)));
   }
   sv.update_state(sv0);
 }
@@ -267,7 +279,8 @@ BOOST_AUTO_TEST_CASE(stokes_quick)
   // Origin: plan FT9 step 3, quick version of stokes
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   LsiRt rt(low_rt, high_rt, config);
-  Array<double, 1> refl = rt.reflectance(quick_a_band_wn(), 0, true).spectral_range().data();
+  Array<double, 1> refl =
+      rt.reflectance(quick_a_band_wn(), 0, true).spectral_range().data();
   REFRACTOR_CHECK_SNAPSHOT("reflectance", refl);
 }
 
@@ -276,7 +289,8 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian_quick)
   // Origin: plan FT9 step 3, quick version of stokes_and_jacobian
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   LsiRt rt(low_rt, high_rt, config);
-  ArrayAd<double, 1> refl = rt.reflectance(quick_a_band_wn(), 0).spectral_range().data_ad();
+  ArrayAd<double, 1> refl =
+      rt.reflectance(quick_a_band_wn(), 0).spectral_range().data_ad();
   check_snapshot_ad("reflectance", refl);
   // The same value as without the Jacobian
   REFRACTOR_CHECK_SNAPSHOT("lsi_rt/stokes_quick/reflectance", refl.value());
@@ -289,8 +303,10 @@ BOOST_AUTO_TEST_CASE(lsi_run_twice_quick)
   // grid of the long case: the reduced ABSCO tables hold almost nothing
   // there, and the configuration's RT takes 0.15 s a wavenumber.
   SpectralDomain spec_domain(quick_wn(13145.0, 13145.1, 0.01), units::inv_cm);
-  ArrayAd<double, 1> refl = config_rt->reflectance(spec_domain, 0).spectral_range().data_ad();
-  ArrayAd<double, 1> refl2 = config_rt->reflectance(spec_domain, 0).spectral_range().data_ad();
+  ArrayAd<double, 1> refl =
+      config_rt->reflectance(spec_domain, 0).spectral_range().data_ad();
+  ArrayAd<double, 1> refl2 =
+      config_rt->reflectance(spec_domain, 0).spectral_range().data_ad();
   BOOST_CHECK_MATRIX_CLOSE(refl.jacobian(), refl2.jacobian());
   BOOST_CHECK_MATRIX_CLOSE(refl.value(), refl2.value());
   check_snapshot_ad("reflectance", refl);
@@ -307,8 +323,8 @@ BOOST_AUTO_TEST_CASE(text_configuration)
     std::ofstream out("lsi_rt_text_config.txt");
     out << std::setprecision(17);
     for(int i = 0; i < mg.rows(); ++i) {
-      Array<double, 1> b =
-        config.read_field<double, 1>("/LSI/optical_depth_boundary_" + std::to_string(i + 1));
+      Array<double, 1> b = config.read_field<double, 1>(
+          "/LSI/optical_depth_boundary_" + std::to_string(i + 1));
       out << mg(i) << " " << b.rows() << "\n";
       for(int j = 0; j < b.rows(); ++j)
         out << b(j) << " ";
@@ -325,8 +341,10 @@ BOOST_AUTO_TEST_CASE(text_configuration)
   os << rt_text;
   BOOST_CHECK(os.str().find("LsiRt") != std::string::npos);
   Array<double, 1> wn(quick_wn(13145.0, 13145.04, 0.01));
-  Array<double, 1> r_text(rt_text.reflectance(wn, 0, true).spectral_range().data());
-  Array<double, 1> r_hdf(rt_hdf.reflectance(wn, 0, true).spectral_range().data());
+  Array<double, 1> r_text(
+      rt_text.reflectance(wn, 0, true).spectral_range().data());
+  Array<double, 1> r_hdf(
+      rt_hdf.reflectance(wn, 0, true).spectral_range().data());
   BOOST_CHECK(all(r_text == r_hdf));
   REFRACTOR_CHECK_SNAPSHOT("reflectance", r_text);
 }
@@ -341,8 +359,9 @@ BOOST_AUTO_TEST_CASE(short_configuration)
     out << "o2 2\n1.0 10.0\nweak_co2 3\n1.0\n";
   }
   add_file_to_cleanup("lsi_rt_short_config.txt");
-  CHECK_THROW_EXCEPTION_CONTAINS(LsiRt rt(low_rt, high_rt, "lsi_rt_short_config.txt"),
-                                 "the data for spectrometer 1 is missing or malformed");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      LsiRt rt(low_rt, high_rt, "lsi_rt_short_config.txt"),
+      "the data for spectrometer 1 is missing or malformed");
   {
     HdfFile h("lsi_rt_short_config.h5", HdfFile::CREATE);
     add_file_to_cleanup("lsi_rt_short_config.h5");
@@ -356,8 +375,9 @@ BOOST_AUTO_TEST_CASE(short_configuration)
     h.write_field("/LSI/optical_depth_boundary_3", b);
   }
   HdfFile hread("lsi_rt_short_config.h5");
-  CHECK_THROW_EXCEPTION_CONTAINS(LsiRt rt(low_rt, high_rt, hread, "/LSI"),
-                                 "main_gas has 1 entries, but there are 3 spectrometers");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      LsiRt rt(low_rt, high_rt, hread, "/LSI"),
+      "main_gas has 1 entries, but there are 3 spectrometers");
 }
 
 // Origin: plan FT9 step 4g
@@ -366,17 +386,23 @@ BOOST_AUTO_TEST_CASE(configuration_checks)
   // Low and high stream RT with a different number of Stokes parameters
   blitz::Array<double, 2> one_stokes_v(3, 1);
   one_stokes_v = 1.0;
-  boost::shared_ptr<StokesCoefficient> one_stokes(new StokesCoefficientConstant(one_stokes_v));
-  boost::shared_ptr<LidortRt> low1(new LidortRt(config_atmosphere, one_stokes, sza, zen, azm, pure_nadir, nstreams_low, nmoms_low, true));
+  boost::shared_ptr<StokesCoefficient> one_stokes(
+      new StokesCoefficientConstant(one_stokes_v));
+  boost::shared_ptr<LidortRt> low1(new LidortRt(config_atmosphere, one_stokes,
+                                                sza, zen, azm, pure_nadir,
+                                                nstreams_low, nmoms_low, true));
   BOOST_REQUIRE(low1->number_stokes() != high_rt->number_stokes());
   CHECK_THROW_EXCEPTION_CONTAINS(LsiRt(low1, high_rt, "lsi_rt_not_there.txt"),
-     "Low stream and high stream need to have the same number of stokes parameters");
+                                 "Low stream and high stream need to have the "
+                                 "same number of stokes parameters");
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   CHECK_THROW_EXCEPTION_CONTAINS(LsiRt(low1, high_rt, config),
-     "Low stream and high stream need to have the same number of stokes parameters");
+                                 "Low stream and high stream need to have the "
+                                 "same number of stokes parameters");
   // A file that isn't there
-  CHECK_THROW_EXCEPTION_CONTAINS(LsiRt(low_rt, high_rt, "lsi_rt_not_there.txt"),
-                                 "Trouble reading LSI file lsi_rt_not_there.txt");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      LsiRt(low_rt, high_rt, "lsi_rt_not_there.txt"),
+      "Trouble reading LSI file lsi_rt_not_there.txt");
 }
 
 // Origin: plan FT9 step 4g
@@ -385,20 +411,25 @@ BOOST_AUTO_TEST_CASE(aerosol_needs_to_be_optical)
   // The LSI correction takes the aerosol from the atmosphere of the low
   // stream RT. Without aerosol there is none to convert.
   boost::shared_ptr<AtmosphereStandard> atm =
-    boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
+      boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
   BOOST_REQUIRE(atm);
-  boost::shared_ptr<AtmosphereStandard> atm_no_aerosol
-    (new AtmosphereStandard(atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
-                            atm->rayleigh_ptr(), atm->relative_humidity_ptr(), atm->ground(),
-                            atm->altitude_ptr(), atm->constant_ptr()));
-  boost::shared_ptr<LidortRt> low(new LidortRt(atm_no_aerosol, stokes_coefs, sza, zen, azm, pure_nadir, nstreams_low, nmoms_low, true));
-  boost::shared_ptr<LidortRt> high(new LidortRt(atm_no_aerosol, stokes_coefs, sza, zen, azm, pure_nadir, nstreams_high, nmoms_high, true));
+  boost::shared_ptr<AtmosphereStandard> atm_no_aerosol(new AtmosphereStandard(
+      atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
+      atm->rayleigh_ptr(), atm->relative_humidity_ptr(), atm->ground(),
+      atm->altitude_ptr(), atm->constant_ptr()));
+  boost::shared_ptr<LidortRt> low(new LidortRt(atm_no_aerosol, stokes_coefs,
+                                               sza, zen, azm, pure_nadir,
+                                               nstreams_low, nmoms_low, true));
+  boost::shared_ptr<LidortRt> high(
+      new LidortRt(atm_no_aerosol, stokes_coefs, sza, zen, azm, pure_nadir,
+                   nstreams_high, nmoms_high, true));
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   LsiRt rt(low, high, config);
   Array<double, 1> wn(1);
   wn = 13145.0;
-  CHECK_THROW_EXCEPTION_CONTAINS(rt.correction_only(wn, 0),
-                                 "Failed to convert aerosol class to AerosolOptical");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      rt.correction_only(wn, 0),
+      "Failed to convert aerosol class to AerosolOptical");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -58,11 +58,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Index numbers used in Intermediate variables.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Index numbers used in Intermediate variables.
+    //-----------------------------------------------------------------------
 
-const int taug_index = 0;
+    const int taug_index = 0;
 const int taur_index = 1;
 const int taua_0_index = 2;
 
@@ -81,25 +81,21 @@ const int taua_0_index = 2;
 /// * Surface temperature
 //-----------------------------------------------------------------------
 
-AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
-                                   const boost::shared_ptr<Pressure>& pressurev,
-                                   const boost::shared_ptr<Temperature>& temperaturev,
-                                   const boost::shared_ptr<Rayleigh>& rayleighv,
-                                   const boost::shared_ptr<Aerosol>& aerosolv,
-                                   const boost::shared_ptr<RelativeHumidity>& rhv,
-                                   const boost::shared_ptr<Ground>& groundv,
-                                   const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
-                                   const std::vector<boost::shared_ptr<Altitude> >& altv,
-                                   const boost::shared_ptr<Constant>& C)
+AtmosphereLegacy::AtmosphereLegacy(
+    const boost::shared_ptr<Absorber>& absorberv,
+    const boost::shared_ptr<Pressure>& pressurev,
+    const boost::shared_ptr<Temperature>& temperaturev,
+    const boost::shared_ptr<Rayleigh>& rayleighv,
+    const boost::shared_ptr<Aerosol>& aerosolv,
+    const boost::shared_ptr<RelativeHumidity>& rhv,
+    const boost::shared_ptr<Ground>& groundv,
+    const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
+    const std::vector<boost::shared_ptr<Altitude>>& altv,
+    const boost::shared_ptr<Constant>& C)
   : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
-    aerosol(aerosolv), rh(rhv), ground_ptr(groundv),
-    rayleigh(rayleighv),
-    surface_temp(surface_tempv),
-    constant(C), alt(altv), 
-    sv_jac_size(0),
-    wn_tau_cache(-1),
-    spec_index_tau_cache(-1),
-    nlay(-1)
+    aerosol(aerosolv), rh(rhv), ground_ptr(groundv), rayleigh(rayleighv),
+    surface_temp(surface_tempv), constant(C), alt(altv), sv_jac_size(0),
+    wn_tau_cache(-1), spec_index_tau_cache(-1), nlay(-1)
 {
   initialize();
 }
@@ -109,22 +105,20 @@ AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
 /// components except for surface temperature.
 //-----------------------------------------------------------------------
 
-AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
-                                   const boost::shared_ptr<Pressure>& pressurev,
-                                   const boost::shared_ptr<Temperature>& temperaturev,
-                                   const boost::shared_ptr<Rayleigh>& rayleighv,
-                                   const boost::shared_ptr<Aerosol>& aerosolv,
-                                   const boost::shared_ptr<RelativeHumidity>& rhv,
-                                   const boost::shared_ptr<Ground>& groundv,
-                                   const std::vector<boost::shared_ptr<Altitude> >& altv,
-                                   const boost::shared_ptr<Constant>& C)
-  : absorber(absorberv), pressure(pressurev), temperature(temperaturev), 
+AtmosphereLegacy::AtmosphereLegacy(
+    const boost::shared_ptr<Absorber>& absorberv,
+    const boost::shared_ptr<Pressure>& pressurev,
+    const boost::shared_ptr<Temperature>& temperaturev,
+    const boost::shared_ptr<Rayleigh>& rayleighv,
+    const boost::shared_ptr<Aerosol>& aerosolv,
+    const boost::shared_ptr<RelativeHumidity>& rhv,
+    const boost::shared_ptr<Ground>& groundv,
+    const std::vector<boost::shared_ptr<Altitude>>& altv,
+    const boost::shared_ptr<Constant>& C)
+  : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
     aerosol(aerosolv), rh(rhv), ground_ptr(groundv), rayleigh(rayleighv),
-    constant(C), alt(altv), 
-    sv_jac_size(0),
-    wn_tau_cache(-1),
-    spec_index_tau_cache(-1),
-    nlay(-1)
+    constant(C), alt(altv), sv_jac_size(0), wn_tau_cache(-1),
+    spec_index_tau_cache(-1), nlay(-1)
 {
   initialize();
 }
@@ -134,21 +128,18 @@ AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
 /// components except for ground and surface temperature.
 ///-----------------------------------------------------------------------
 
-AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
-                                   const boost::shared_ptr<Pressure>& pressurev,
-                                   const boost::shared_ptr<Temperature>& temperaturev,
-                                   const boost::shared_ptr<Rayleigh>& rayleighv,
-                                   const boost::shared_ptr<Aerosol>& aerosolv,
-                                   const boost::shared_ptr<RelativeHumidity>& rhv,
-                                   const std::vector<boost::shared_ptr<Altitude> >& altv,
-                                   const boost::shared_ptr<Constant>& C)
-  : absorber(absorberv), pressure(pressurev), temperature(temperaturev), 
-    aerosol(aerosolv), rh(rhv), rayleigh(rayleighv),
-    constant(C), alt(altv), 
-    sv_jac_size(0),
-    wn_tau_cache(-1),
-    spec_index_tau_cache(-1),
-    nlay(-1)
+AtmosphereLegacy::AtmosphereLegacy(
+    const boost::shared_ptr<Absorber>& absorberv,
+    const boost::shared_ptr<Pressure>& pressurev,
+    const boost::shared_ptr<Temperature>& temperaturev,
+    const boost::shared_ptr<Rayleigh>& rayleighv,
+    const boost::shared_ptr<Aerosol>& aerosolv,
+    const boost::shared_ptr<RelativeHumidity>& rhv,
+    const std::vector<boost::shared_ptr<Altitude>>& altv,
+    const boost::shared_ptr<Constant>& C)
+  : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
+    aerosol(aerosolv), rh(rhv), rayleigh(rayleighv), constant(C), alt(altv),
+    sv_jac_size(0), wn_tau_cache(-1), spec_index_tau_cache(-1), nlay(-1)
 {
   initialize();
 }
@@ -158,23 +149,20 @@ AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
 /// components except for aerosol
 ///-----------------------------------------------------------------------
 
-AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
-                                   const boost::shared_ptr<Pressure>& pressurev,
-                                   const boost::shared_ptr<Temperature>& temperaturev,
-                                   const boost::shared_ptr<Rayleigh>& rayleighv,
-                                   const boost::shared_ptr<RelativeHumidity>& rhv,
-                                   const boost::shared_ptr<Ground>& groundv,
-                                   const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
-                                   const std::vector<boost::shared_ptr<Altitude> >& altv,
-                                   const boost::shared_ptr<Constant>& C)
-  : absorber(absorberv), pressure(pressurev), temperature(temperaturev), 
+AtmosphereLegacy::AtmosphereLegacy(
+    const boost::shared_ptr<Absorber>& absorberv,
+    const boost::shared_ptr<Pressure>& pressurev,
+    const boost::shared_ptr<Temperature>& temperaturev,
+    const boost::shared_ptr<Rayleigh>& rayleighv,
+    const boost::shared_ptr<RelativeHumidity>& rhv,
+    const boost::shared_ptr<Ground>& groundv,
+    const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
+    const std::vector<boost::shared_ptr<Altitude>>& altv,
+    const boost::shared_ptr<Constant>& C)
+  : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
     rh(rhv), ground_ptr(groundv), rayleigh(rayleighv),
-    surface_temp(surface_tempv),
-    constant(C), alt(altv), 
-    sv_jac_size(0),
-    wn_tau_cache(-1),
-    spec_index_tau_cache(-1),
-    nlay(-1)
+    surface_temp(surface_tempv), constant(C), alt(altv), sv_jac_size(0),
+    wn_tau_cache(-1), spec_index_tau_cache(-1), nlay(-1)
 {
   initialize();
 }
@@ -184,21 +172,18 @@ AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
 /// components except for aerosol and surface temperature
 ///-----------------------------------------------------------------------
 
-AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
-                                   const boost::shared_ptr<Pressure>& pressurev,
-                                   const boost::shared_ptr<Temperature>& temperaturev,
-                                   const boost::shared_ptr<Rayleigh>& rayleighv,
-                                   const boost::shared_ptr<RelativeHumidity>& rhv,
-                                   const boost::shared_ptr<Ground>& groundv,
-                                   const std::vector<boost::shared_ptr<Altitude> >& altv,
-                                   const boost::shared_ptr<Constant>& C)
-  : absorber(absorberv), pressure(pressurev), temperature(temperaturev), 
-    rh(rhv), ground_ptr(groundv), rayleigh(rayleighv),
-    constant(C), alt(altv), 
-    sv_jac_size(0),
-    wn_tau_cache(-1),
-    spec_index_tau_cache(-1),
-    nlay(-1)
+AtmosphereLegacy::AtmosphereLegacy(
+    const boost::shared_ptr<Absorber>& absorberv,
+    const boost::shared_ptr<Pressure>& pressurev,
+    const boost::shared_ptr<Temperature>& temperaturev,
+    const boost::shared_ptr<Rayleigh>& rayleighv,
+    const boost::shared_ptr<RelativeHumidity>& rhv,
+    const boost::shared_ptr<Ground>& groundv,
+    const std::vector<boost::shared_ptr<Altitude>>& altv,
+    const boost::shared_ptr<Constant>& C)
+  : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
+    rh(rhv), ground_ptr(groundv), rayleigh(rayleighv), constant(C), alt(altv),
+    sv_jac_size(0), wn_tau_cache(-1), spec_index_tau_cache(-1), nlay(-1)
 {
   initialize();
 }
@@ -208,18 +193,17 @@ AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
 /// components except for ground, aerosol and surface temperature
 //-----------------------------------------------------------------------
 
-AtmosphereLegacy::AtmosphereLegacy(const boost::shared_ptr<Absorber>& absorberv,
-                                   const boost::shared_ptr<Pressure>& pressurev,
-                                   const boost::shared_ptr<Temperature>& temperaturev,
-                                   const boost::shared_ptr<Rayleigh>& rayleighv,
-                                   const boost::shared_ptr<RelativeHumidity>& rhv,
-                                   const std::vector<boost::shared_ptr<Altitude> >& altv,
-                                   const boost::shared_ptr<Constant>& C)
-  : absorber(absorberv), pressure(pressurev), temperature(temperaturev), 
+AtmosphereLegacy::AtmosphereLegacy(
+    const boost::shared_ptr<Absorber>& absorberv,
+    const boost::shared_ptr<Pressure>& pressurev,
+    const boost::shared_ptr<Temperature>& temperaturev,
+    const boost::shared_ptr<Rayleigh>& rayleighv,
+    const boost::shared_ptr<RelativeHumidity>& rhv,
+    const std::vector<boost::shared_ptr<Altitude>>& altv,
+    const boost::shared_ptr<Constant>& C)
+  : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
     rh(rhv), rayleigh(rayleighv), constant(C), alt(altv), sv_jac_size(0),
-    wn_tau_cache(-1), 
-    spec_index_tau_cache(-1),
-    nlay(-1)
+    wn_tau_cache(-1), spec_index_tau_cache(-1), nlay(-1)
 {
   initialize();
 }
@@ -231,7 +215,8 @@ void AtmosphereLegacy::initialize()
   if(!pressure)
     throw Exception("Pressure is not allowed to be null in AtmosphereLegacy");
   if(!temperature)
-    throw Exception("Temperature is not allowed to be null in AtmosphereLegacy");
+    throw Exception(
+        "Temperature is not allowed to be null in AtmosphereLegacy");
   BOOST_FOREACH(const boost::shared_ptr<Altitude>& a, alt)
     if(!a)
       throw Exception("Altitude is not allowed to be null in AtmosphereLegacy");
@@ -241,30 +226,32 @@ void AtmosphereLegacy::initialize()
   }
   pressure->add_observer(*this);
 
-  column_optical_depth_cache().reset( new ArrayAdMapCache<double, double, 1>() );
+  column_optical_depth_cache().reset(new ArrayAdMapCache<double, double, 1>());
 }
 
 //-----------------------------------------------------------------------
-/// Changes the aerosol class used. Notifies the relevant obsevers 
+/// Changes the aerosol class used. Notifies the relevant obsevers
 /// and invalidates the cache
 //-----------------------------------------------------------------------
 
-void AtmosphereLegacy::set_aerosol(boost::shared_ptr<Aerosol>& new_aerosol, StateVector& Sv) {
-    // Remove observers from old aerosol instance
-    Sv.remove_observer(*aerosol);
+void AtmosphereLegacy::set_aerosol(boost::shared_ptr<Aerosol>& new_aerosol,
+                                   StateVector& Sv)
+{
+  // Remove observers from old aerosol instance
+  Sv.remove_observer(*aerosol);
 
-    // Switch to new instance
-    aerosol = new_aerosol;
+  // Switch to new instance
+  aerosol = new_aerosol;
 
-    // Register observers
-    aerosol->add_observer(*this);
+  // Register observers
+  aerosol->add_observer(*this);
 
-    // Run notify update so gradient is set up correctly
-    aerosol->notify_update(Sv);
+  // Run notify update so gradient is set up correctly
+  aerosol->notify_update(Sv);
 
-    // Invalidate caches
-    wn_tau_cache = -1;
-    spec_index_tau_cache = -1;
+  // Invalidate caches
+  wn_tau_cache = -1;
+  spec_index_tau_cache = -1;
 }
 
 //-----------------------------------------------------------------------
@@ -273,20 +260,24 @@ void AtmosphereLegacy::set_aerosol(boost::shared_ptr<Aerosol>& new_aerosol, Stat
 /// after frac_aer and frac_ray have been filled in.
 //-----------------------------------------------------------------------
 
-ArrayAd<double, 3> 
-AtmosphereLegacy::scattering_moment_common(double wn, int nummom, int numscat) const
+ArrayAd<double, 3> AtmosphereLegacy::scattering_moment_common(double wn,
+                                                              int nummom,
+                                                              int numscat) const
 {
   FunctionTimer ft(timer.function_timer());
-  firstIndex i1; secondIndex i2; thirdIndex i3; fourthIndex i4;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
+  fourthIndex i4;
   Array<double, 2> coefsr(RayleighGreekMoment::array());
   Range ra(Range::all());
 
   // If we don't have any Aerosol (i.e., a Rayleigh atmosphere only),
   // then calculating the scattering matrix is considerably
-  // simpler. 
+  // simpler.
   //
   // This special case is simple enough that it is worth while
-  // handling separately. 
+  // handling separately.
   if(rayleigh_only_atmosphere()) {
     Range r1, r2;
     int s2;
@@ -315,11 +306,11 @@ AtmosphereLegacy::scattering_moment_common(double wn, int nummom, int numscat) c
   } else {
     // Handle case where we do have aerosol.
     Range r1(0, coefsr.rows() - 1);
-    ArrayAd<double, 3> 
-      pf(aerosol->pf_mom(wn, frac_aer, nummom, numscat));
+    ArrayAd<double, 3> pf(aerosol->pf_mom(wn, frac_aer, nummom, numscat));
     Range r2(0, coefsr.rows() - 1);
-    pf.value()(r2,ra,ra) += frac_ray.value()(i2) * coefsr(i1,i3);
-    pf.jacobian()(r2,ra,ra,ra) += frac_ray.jacobian()(i2,i4) * coefsr(i1,i3);
+    pf.value()(r2, ra, ra) += frac_ray.value()(i2) * coefsr(i1, i3);
+    pf.jacobian()(r2, ra, ra, ra) +=
+        frac_ray.jacobian()(i2, i4) * coefsr(i1, i3);
     pf(0, ra, 0) = 1;
     return pf;
   } // End handling of atmosphere with aerosol.
@@ -337,7 +328,7 @@ std::string AtmosphereLegacy::timer_info() const
 //-----------------------------------------------------------------------
 /// For performance, we cache some data as we calculate it. This
 /// becomes stale when the aerosol is changed, so we observe aerosol
-/// and mark the cache when it changes. 
+/// and mark the cache when it changes.
 //-----------------------------------------------------------------------
 
 void AtmosphereLegacy::notify_update([[maybe_unused]] const Aerosol& A)
@@ -349,19 +340,18 @@ void AtmosphereLegacy::notify_update([[maybe_unused]] const Aerosol& A)
 //-----------------------------------------------------------------------
 /// This handles filling the various cached variables. We first check
 /// to see if these values are already cached, if so then we skip the
-/// calculation. 
+/// calculation.
 /// Returns true if cache is filled, otherwise returns false
 //-----------------------------------------------------------------------
 
 bool AtmosphereLegacy::fill_cache(double wn, int spec_index) const
 {
-  if(fabs(wn - wn_tau_cache) < 1e-6 &&
-     spec_index == spec_index_tau_cache)
+  if(fabs(wn - wn_tau_cache) < 1e-6 && spec_index == spec_index_tau_cache)
     return true;
-  
+
   // If spectrometer changes then erase totaltaug cache
   if(spec_index != spec_index_tau_cache) {
-    if (totaltaug_cache)
+    if(totaltaug_cache)
       totaltaug_cache->clear();
     spec_index_tau_cache = spec_index;
   }
@@ -370,7 +360,7 @@ bool AtmosphereLegacy::fill_cache(double wn, int spec_index) const
   FunctionTimer ft(timer.function_timer());
   calc_intermediate_variable(wn, spec_index);
   calc_rt_parameters(wn, intermediate_v);
-  
+
   return false;
 }
 
@@ -379,45 +369,48 @@ bool AtmosphereLegacy::fill_cache(double wn, int spec_index) const
 /// it naturally falls out of this calculation.
 //-----------------------------------------------------------------------
 
-void AtmosphereLegacy::calc_intermediate_variable(double wn, int spec_index) 
-const
+void AtmosphereLegacy::calc_intermediate_variable(double wn,
+                                                  int spec_index) const
 {
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   Range ra(Range::all());
   range_check(spec_index, 0, number_spectrometer());
 
-//-----------------------------------------------------------------------
-// We set up the intermediate variables to be taug, taur, and taua_i
-// for each aerosol. To keep things straight, we create the
-// variables taug, taur, and taua_i which just point to the right
-// parts of the Intermediate variables.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // We set up the intermediate variables to be taug, taur, and taua_i
+  // for each aerosol. To keep things straight, we create the
+  // variables taug, taur, and taua_i which just point to the right
+  // parts of the Intermediate variables.
+  //-----------------------------------------------------------------------
 
-  intermediate_v.resize(number_layer(), 
-			2 + (aerosol ? aerosol->number_particle() : 0),
-			sv_jac_size);
+  intermediate_v.resize(number_layer(),
+                        2 + (aerosol ? aerosol->number_particle() : 0),
+                        sv_jac_size);
   ArrayAd<double, 1> taug(intermediate_v(ra, taug_index));
   ArrayAd<double, 1> taur_iv(intermediate_v(ra, taur_index));
   ArrayAd<double, 2> taua_i;
   if(!rayleigh_only_atmosphere()) {
-    Range taua_r(taua_0_index, taua_0_index + 
-		 (aerosol ? aerosol->number_particle() - 1 : 0));
+    Range taua_r(taua_0_index,
+                 taua_0_index + (aerosol ? aerosol->number_particle() - 1 : 0));
     taua_i.reference(intermediate_v(ra, taua_r));
   }
-  
-//-----------------------------------------------------------------------
-// Now, fill in taur and taug. We also fill in totaltaug which is the
-// sum over all the layers for each gas absorber. This is needed for
-// calculating column_optical_depth_main_gas() and
-// column_optical_depth_water_vapor().
-//-----------------------------------------------------------------------
+
+  //-----------------------------------------------------------------------
+  // Now, fill in taur and taug. We also fill in totaltaug which is the
+  // sum over all the layers for each gas absorber. This is needed for
+  // calculating column_optical_depth_main_gas() and
+  // column_optical_depth_water_vapor().
+  //-----------------------------------------------------------------------
 
   if(taur_iv.is_constant())
-    taur_iv.value() = rayleigh->optical_depth_each_layer(wn, spec_index).value();
+    taur_iv.value() =
+        rayleigh->optical_depth_each_layer(wn, spec_index).value();
   else
     taur_iv = rayleigh->optical_depth_each_layer(wn, spec_index);
   ArrayAd<double, 2> taug_i =
-    absorber->optical_depth_each_layer(wn, spec_index);
+      absorber->optical_depth_each_layer(wn, spec_index);
 
   totaltaug.resize(taug_i.cols(), taug_i.number_variable());
   totaltaug.value() = sum(taug_i.value()(i2, i1), i2);
@@ -436,9 +429,9 @@ const
   else
     taug.jacobian() = 0;
 
-//-----------------------------------------------------------------------
-/// Add in aerosol, if we have any.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Add in aerosol, if we have any.
+  //-----------------------------------------------------------------------
   if(aerosol) {
     if(taua_i.is_constant())
       taua_i.value() = aerosol->extinction_optical_depth_each_layer(wn).value();
@@ -450,9 +443,9 @@ const
 //-----------------------------------------------------------------------
 /// This calculates the optical depth, single scatter albedo, and
 /// fractions used to calculate the scattering_moment for the given
-/// wave number. 
+/// wave number.
 ///
-/// These calculations are coupled enough that it makes sense to do them 
+/// These calculations are coupled enough that it makes sense to do them
 /// at the same time.
 ///
 /// \param wn The wave number to calculate parameters for.
@@ -461,10 +454,12 @@ const
 ///    something passed into this class.
 //-----------------------------------------------------------------------
 
-void AtmosphereLegacy::calc_rt_parameters
-(double wn, const ArrayAd<double, 2>& iv) const
+void AtmosphereLegacy::calc_rt_parameters(double wn,
+                                          const ArrayAd<double, 2>& iv) const
 {
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   Range ra(Range::all());
   tau.resize(number_layer(), iv.cols());
   omega.resize(tau.shape(), tau.number_variable());
@@ -473,8 +468,8 @@ void AtmosphereLegacy::calc_rt_parameters
   ArrayAd<double, 1> taug(iv(ra, taug_index));
   ArrayAd<double, 1> taur_iv(iv(ra, taur_index));
   tau.value() = taur_iv.value() + taug.value();
-  tau.jacobian() = 1;		// We just add all the taus together
-				// to get total tau.
+  tau.jacobian() = 1; // We just add all the taus together
+  // to get total tau.
 
   // We need taur with derivatives with respect to the intermediate
   // variables in a few different places, so store here
@@ -484,56 +479,61 @@ void AtmosphereLegacy::calc_rt_parameters
   ArrayAd<double, 1> taur_wrt_iv(taur_iv.value(), scratch.copy());
   scratch(ra, taur_index) = 0;
 
-//-----------------------------------------------------------------------
-/// Add in aerosol, if we have any, and use to finish up tau, omega,
-/// frac_aer and frac_ray.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Add in aerosol, if we have any, and use to finish up tau, omega,
+  /// frac_aer and frac_ray.
+  //-----------------------------------------------------------------------
 
   if(!rayleigh_only_atmosphere()) {
-    Range taua_r(taua_0_index, taua_0_index + (aerosol ? aerosol->number_particle() - 1 : 0));
+    Range taua_r(taua_0_index,
+                 taua_0_index + (aerosol ? aerosol->number_particle() - 1 : 0));
 
     ArrayAd<double, 2> taua_i(iv(ra, taua_r));
     tau.value() += sum(taua_i.value(), i2);
 
-    ArrayAd<double, 2> aersc(aerosol->scattering_optical_depth_each_layer(wn).value(), iv.cols());
+    ArrayAd<double, 2> aersc(
+        aerosol->scattering_optical_depth_each_layer(wn).value(), iv.cols());
     aersc.jacobian() = 0;
     for(int aer_idx = 0; aer_idx < aersc.cols(); ++aer_idx) {
       int jac_idx = taua_0_index + aer_idx;
-      aersc.jacobian()(ra, aer_idx, jac_idx) = 
-        where(taua_i.value()(ra, aer_idx) != 0, aersc.value()(ra, aer_idx) / taua_i.value()(ra, aer_idx), 0.0);
+      aersc.jacobian()(ra, aer_idx, jac_idx) =
+          where(taua_i.value()(ra, aer_idx) != 0,
+                aersc.value()(ra, aer_idx) / taua_i.value()(ra, aer_idx), 0.0);
     }
 
     frac_aer.resize(aersc.shape(), iv.cols());
     ArrayAd<double, 1> ssasum(taur_wrt_iv.copy());
 
     // Because this is a bottle neck, we have explicit expressions for
-    // the Jacobians here. This is just the simple chain rule 
+    // the Jacobians here. This is just the simple chain rule
 
     ssasum.value() += sum(aersc.value(), i2);
     ssasum.jacobian() += sum(aersc.jacobian()(i1, i3, i2), i3);
 
     frac_aer.value() = aersc.value() / ssasum.value()(i1);
     frac_aer.jacobian() = aersc.jacobian() / ssasum.value()(i1) -
-      aersc.value()(i1,i2) / (ssasum.value()(i1) * ssasum.value()(i1)) * 
-      ssasum.jacobian()(i1, i3);
+                          aersc.value()(i1, i2) /
+                              (ssasum.value()(i1) * ssasum.value()(i1)) *
+                              ssasum.jacobian()(i1, i3);
 
     frac_ray.value() = taur_wrt_iv.value() / ssasum.value();
     frac_ray.jacobian() = taur_wrt_iv.jacobian() / ssasum.value()(i1) -
-      taur_wrt_iv.value()(i1) / (ssasum.value()(i1) * ssasum.value()(i1)) *
-      ssasum.jacobian();
+                          taur_wrt_iv.value()(i1) /
+                              (ssasum.value()(i1) * ssasum.value()(i1)) *
+                              ssasum.jacobian();
 
     omega.value() = ssasum.value() / tau.value();
     omega.jacobian() = ssasum.jacobian() / tau.value()(i1) -
-      ssasum.value()(i1) / (tau.value()(i1) * tau.value()(i1)) *
-      tau.jacobian();
+                       ssasum.value()(i1) /
+                           (tau.value()(i1) * tau.value()(i1)) * tau.jacobian();
   } else {
     // Note this is ok that frac_ray and frac_aer don't get updated on
-    // this branch of the logic, if you look at scattering_moment you'll see 
+    // this branch of the logic, if you look at scattering_moment you'll see
     // these value won't get used.
     omega.value() = taur_wrt_iv.value() / tau.value();
     omega.jacobian() = taur_wrt_iv.jacobian() / tau.value()(i1) -
-      taur_wrt_iv.value()(i1) / (tau.value()(i1) * tau.value()(i1)) *
-      tau.jacobian();
+                       taur_wrt_iv.value()(i1) /
+                           (tau.value()(i1) * tau.value()(i1)) * tau.jacobian();
   }
 }
 //
@@ -545,7 +545,10 @@ ArrayAdWithUnit<double, 1> AtmosphereLegacy::altitude(int spec_index) const
   Array<AutoDerivative<double>, 1> res(p.rows());
   Unit u = alt[static_cast<std::size_t>(spec_index)]->altitude(p(0)).units;
   for(int i = 0; i < res.rows(); ++i)
-    res(i) = alt[static_cast<std::size_t>(spec_index)]->altitude(p(i)).convert(u).value;
+    res(i) = alt[static_cast<std::size_t>(spec_index)]
+                 ->altitude(p(i))
+                 .convert(u)
+                 .value;
   return ArrayAdWithUnit<double, 1>(ArrayAd<double, 1>(res), u);
 }
 
@@ -553,43 +556,55 @@ ArrayAdWithUnit<double, 1> AtmosphereLegacy::altitude(int spec_index) const
 /// The atmospheric thermal blackbody values per level.
 //-----------------------------------------------------------------------
 
-ArrayAd<double, 1> AtmosphereLegacy::atmosphere_blackbody(double wn, [[maybe_unused]] int spec_index) const
+ArrayAd<double, 1>
+AtmosphereLegacy::atmosphere_blackbody(double wn,
+                                       [[maybe_unused]] int spec_index) const
 {
-    ArrayAdWithUnit<double, 1> temp_grid = temperature->temperature_grid(*pressure);
+  ArrayAdWithUnit<double, 1> temp_grid =
+      temperature->temperature_grid(*pressure);
 
-    ArrayAd<double, 1> black_body(temp_grid.rows(), temp_grid.number_variable());
+  ArrayAd<double, 1> black_body(temp_grid.rows(), temp_grid.number_variable());
 
-    for(int lev_idx = 0; lev_idx < temp_grid.rows(); lev_idx++) {
-        double temp_K = temp_grid(lev_idx).convert(Unit("K")).value.value();
-        black_body(lev_idx) = planck(wn, temp_K, temp_grid(lev_idx).value.gradient());
-    }
+  for(int lev_idx = 0; lev_idx < temp_grid.rows(); lev_idx++) {
+    double temp_K = temp_grid(lev_idx).convert(Unit("K")).value.value();
+    black_body(lev_idx) =
+        planck(wn, temp_K, temp_grid(lev_idx).value.gradient());
+  }
 
-    return black_body;
+  return black_body;
 }
 
 //-----------------------------------------------------------------------
-/// The surface thermal blackbody. 
+/// The surface thermal blackbody.
 //-----------------------------------------------------------------------
 
-AutoDerivative<double> AtmosphereLegacy::surface_blackbody(double wn, int spec_index) const
+AutoDerivative<double> AtmosphereLegacy::surface_blackbody(double wn,
+                                                           int spec_index) const
 {
-    if (!surface_temp) {
-        Exception error;
-        error << "Cannot compute surface_blackbody, atmosphere was constructed without a surface tempererature object.";
-        throw error;
-    }
+  if(!surface_temp) {
+    Exception error;
+    error << "Cannot compute surface_blackbody, atmosphere was constructed "
+             "without a surface tempererature object.";
+    throw error;
+  }
 
-    double surf_temp_K = surface_temp->surface_temperature(spec_index).convert(Unit("K")).value.value();
-    Array<double, 1> surf_temp_grad = surface_temp->surface_temperature(spec_index).value.gradient();
-    return planck(wn, surf_temp_K, surf_temp_grad);
+  double surf_temp_K = surface_temp->surface_temperature(spec_index)
+                           .convert(Unit("K"))
+                           .value.value();
+  Array<double, 1> surf_temp_grad =
+      surface_temp->surface_temperature(spec_index).value.gradient();
+  return planck(wn, surf_temp_K, surf_temp_grad);
 }
 
-boost::shared_ptr<OpticalProperties> AtmosphereLegacy::optical_properties(double wn, int spec_index) const
+boost::shared_ptr<OpticalProperties>
+AtmosphereLegacy::optical_properties(double wn, int spec_index) const
 {
-    boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop(new OpticalPropertiesWrtRt());
-    opt_prop->initialize(DoubleWithUnit(wn, units::inv_cm), spec_index, absorber, rayleigh, aerosol, sv_jac_size);
+  boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop(
+      new OpticalPropertiesWrtRt());
+  opt_prop->initialize(DoubleWithUnit(wn, units::inv_cm), spec_index, absorber,
+                       rayleigh, aerosol, sv_jac_size);
 
-    return opt_prop;
+  return opt_prop;
 }
 
 void AtmosphereLegacy::print(std::ostream& Os) const
@@ -640,9 +655,10 @@ void AtmosphereLegacy::attach_children_to_sv(StateVector& statev)
 
   // Need to reattach the atmosphere components to the SV one by one as done in the Lua config and in the same order
   statev.add_observer(*this->absorber_ptr());
-  for (int spec_idx = 0; spec_idx < this->absorber_ptr()->number_species(); spec_idx++) {
-     std::string gas_name = this->absorber_ptr()->gas_name(spec_idx);
-     statev.add_observer(*this->absorber_ptr()->absorber_vmr(gas_name));
+  for(int spec_idx = 0; spec_idx < this->absorber_ptr()->number_species();
+      spec_idx++) {
+    std::string gas_name = this->absorber_ptr()->gas_name(spec_idx);
+    statev.add_observer(*this->absorber_ptr()->absorber_vmr(gas_name));
   }
 
   statev.add_observer(*this->pressure_ptr());
@@ -650,9 +666,11 @@ void AtmosphereLegacy::attach_children_to_sv(StateVector& statev)
 
   if(this->aerosol_ptr()) {
     statev.add_observer(*this->aerosol_ptr());
-    for (int aer_idx = 0; aer_idx < this->aerosol_ptr()->number_particle(); aer_idx++) {
-      boost::shared_ptr<AerosolOptical> aer_optical(boost::dynamic_pointer_cast<AerosolOptical>(this->aerosol_ptr()));
-      if (aer_optical) {
+    for(int aer_idx = 0; aer_idx < this->aerosol_ptr()->number_particle();
+        aer_idx++) {
+      boost::shared_ptr<AerosolOptical> aer_optical(
+          boost::dynamic_pointer_cast<AerosolOptical>(this->aerosol_ptr()));
+      if(aer_optical) {
         statev.add_observer(*aer_optical->aerosol_extinction(aer_idx));
         statev.add_observer(*aer_optical->aerosol_property(aer_idx));
       }
@@ -661,7 +679,5 @@ void AtmosphereLegacy::attach_children_to_sv(StateVector& statev)
 
   if(this->ground()) {
     statev.add_observer(*this->ground());
-  } 
+  }
 }
-
-

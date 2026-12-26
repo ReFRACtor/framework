@@ -5,7 +5,7 @@
 #include "spectral_range.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This is a full spectrum, which contains a SpectralRange and
   SpectralDomain. The SpectralRange has a value, possibly with
   associated Jacobian and/or uncertainty, and units. The
@@ -15,32 +15,34 @@ namespace FullPhysics {
   sounding names. See \ref spectrumdoxygen for a description of each
   of these.
 *******************************************************************/
-class Spectrum: public Printable<Spectrum> {
+class Spectrum : public Printable<Spectrum> {
 public:
-  Spectrum(const SpectralDomain& Spec_domain, 
-	   const SpectralRange& Spec_range);
+  Spectrum(const SpectralDomain& Spec_domain, const SpectralRange& Spec_range);
 
-//-----------------------------------------------------------------------
-/// Spectral domain (i.e., wavenumber or wavelength).
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Spectral domain (i.e., wavenumber or wavelength).
+  //-----------------------------------------------------------------------
 
-  const SpectralDomain& spectral_domain() const {return spec_domain_;}
-  SpectralDomain& spectral_domain() {return spec_domain_;}
+  const SpectralDomain& spectral_domain() const { return spec_domain_; }
+  SpectralDomain& spectral_domain() { return spec_domain_; }
 
-//-----------------------------------------------------------------------
-/// Spectral range (e.g, radiance values)
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Spectral range (e.g, radiance values)
+  //-----------------------------------------------------------------------
 
-  const SpectralRange& spectral_range() const {return spec_range_;}
-  SpectralRange& spectral_range() {return spec_range_;}
+  const SpectralRange& spectral_range() const { return spec_range_; }
+  SpectralRange& spectral_range() { return spec_range_; }
 
-//-----------------------------------------------------------------------
-/// Clones object into a new copy
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Clones object into a new copy
+  //-----------------------------------------------------------------------
 
-  const Spectrum clone() const { return Spectrum(spec_domain_.clone(), spec_range_.clone()); }
+  const Spectrum clone() const
+  {
+    return Spectrum(spec_domain_.clone(), spec_range_.clone());
+  }
 
-  void print(std::ostream& Os) const { Os << "Spectrum";}
+  void print(std::ostream& Os) const { Os << "Spectrum"; }
 
   /// Default constructor needed for SWIG
   Spectrum() {}
@@ -53,7 +55,7 @@ private:
   SpectralRange spec_range_;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

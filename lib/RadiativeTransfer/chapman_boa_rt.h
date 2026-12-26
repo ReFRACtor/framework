@@ -10,8 +10,7 @@
 namespace FullPhysics {
 class ChapmanBoaRT;
 
-class ChapmanBoaRTCache : public CalculationCacheIndexed<ChapmanBoaRT>
-{
+class ChapmanBoaRTCache : public CalculationCacheIndexed<ChapmanBoaRT> {
 public:
   ChapmanBoaRTCache() {}
   virtual ~ChapmanBoaRTCache() {}
@@ -20,45 +19,51 @@ public:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
-  
-/****************************************************************//**
+
+/****************************************************************/ /**
 *******************************************************************/
 
 class ChapmanBoaRT : public RadiativeTransfer {
 public:
   ChapmanBoaRT(const boost::shared_ptr<AtmosphereStandard>& Atm,
-  	       const blitz::Array<double, 1>& Sza);
+               const blitz::Array<double, 1>& Sza);
 
   ChapmanBoaRT(const boost::shared_ptr<AtmosphereStandard>& Atm,
-	       const blitz::Array<double, 1>& Sza, 
-	       const SpectralBound& Spec_bound);
+               const blitz::Array<double, 1>& Sza,
+               const SpectralBound& Spec_bound);
 
   virtual ~ChapmanBoaRT() {}
 
   int number_stokes() const override { return 1; }
 
   int number_spectrometer() const override
-  { return sza.extent(blitz::firstDim);}
+  {
+    return sza.extent(blitz::firstDim);
+  }
 
   //-----------------------------------------------------------------------
   /// Pointer to the Atmosphere class we are using.
   //-----------------------------------------------------------------------
 
-  const boost::shared_ptr<AtmosphereStandard>& atmosphere_ptr() const {return atm;}
+  const boost::shared_ptr<AtmosphereStandard>& atmosphere_ptr() const
+  {
+    return atm;
+  }
 
   // See description in base class
-  Spectrum reflectance
-  (const SpectralDomain& Spec_domain, int Spec_index, 
-   bool Skip_jacobian = false) const override;
-  blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const override;
-  ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain, int Spec_index) const override;
- 
+  Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index,
+                       bool Skip_jacobian = false) const override;
+  blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
+                                 int Spec_index) const override;
+  ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,
+                                         int Spec_index) const override;
+
   void print(std::ostream& Os, bool Short_form = false) const override;
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     res.push_back(atm);
     return res;
   }
@@ -67,7 +72,7 @@ private:
   // The caches can't be copied (CacheInvalidatedObserver), so they are
   // held by pointer: the vector doesn't move them, and the atmosphere's
   // weak_ptr to each stays valid.
-  mutable std::vector<std::unique_ptr<ChapmanBoaRTCache> > cache;
+  mutable std::vector<std::unique_ptr<ChapmanBoaRTCache>> cache;
 
   /// Window range for use when picking refraction method
   SpectralBound spec_bound;
@@ -82,11 +87,10 @@ private:
   ChapmanBoaRT() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
   template<class Archive>
-  void save(Archive & ar, const unsigned int version) const;
-  template<class Archive>
-  void load(Archive & ar, const unsigned int version);
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 }
 

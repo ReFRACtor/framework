@@ -73,20 +73,21 @@ const Pressure& press(const std::string& F)
   return *fixture_object<Pressure>(F, "pressure");
 }
 
-template<class T> SerializeInstance&
-add_fx(SerializeInstanceTable& Tab, const std::string& Fname,
-       const std::string& Cls)
+template<class T>
+SerializeInstance& add_fx(SerializeInstanceTable& Tab, const std::string& Fname,
+                          const std::string& Cls)
 {
   return add_object<T>(Tab, "fixture", Cls,
-                [Fname, Cls] { return fixture_find<T>(Fname, Cls); });
+                       [Fname, Cls] { return fixture_find<T>(Fname, Cls); });
 }
 
-template<class T, class Compare> SerializeInstance&
-add_fx(SerializeInstanceTable& Tab, const std::string& Fname,
-       const std::string& Cls, Compare Cmp)
+template<class T, class Compare>
+SerializeInstance& add_fx(SerializeInstanceTable& Tab, const std::string& Fname,
+                          const std::string& Cls, Compare Cmp)
 {
-  return add_object<T>(Tab, "fixture", Cls,
-                [Fname, Cls] { return fixture_find<T>(Fname, Cls); }, Cmp);
+  return add_object<T>(
+      Tab, "fixture", Cls, [Fname, Cls] { return fixture_find<T>(Fname, Cls); },
+      Cmp);
 }
 
 void check_ground(const Ground& A, const Ground& B)
@@ -121,128 +122,149 @@ void FullPhysics::add_serialize_instances_fixture(SerializeInstanceTable& T)
   // archive. The classes marked round_trip_in it below take a second or
   // more each on their own, so they are round tripped here only.
   const std::string whole = "GenericObjectMap_fixture";
-  add_object<GenericObjectMap>(T, "fixture", whole,
-    [] {
-      return boost::const_pointer_cast<GenericObjectMap>
-        (boost::shared_ptr<const GenericObjectMap>(&fixture_map(lamb),
-                                     [](const GenericObjectMap*) {}));
-    },
-    [](const GenericObjectMap& A, const GenericObjectMap& B) {
-      BOOST_CHECK(A.keys() == B.keys());
-      auto ra = boost::dynamic_pointer_cast<LsiRt>(A.get_generic("rt"));
-      auto rb = boost::dynamic_pointer_cast<LsiRt>(B.get_generic("rt"));
-      BOOST_REQUIRE(ra && rb);
-      check_rt_single_wn(*boost::dynamic_pointer_cast<RadiativeTransferSingleWn>
-                         (ra->low_stream_radiative_transfer()),
-                         *boost::dynamic_pointer_cast<RadiativeTransferSingleWn>
-                         (rb->low_stream_radiative_transfer()));
-      auto sa = boost::dynamic_pointer_cast<StateVector>(A.get_generic("state_vector"));
-      auto sb = boost::dynamic_pointer_cast<StateVector>(B.get_generic("state_vector"));
-      BOOST_CHECK_MATRIX_CLOSE(sa->state(), sb->state());
-      BOOST_CHECK(all(sa->state_vector_name() == sb->state_vector_name()));
-    }).print_name = "GenericObjectMap";
+  add_object<GenericObjectMap>(
+      T, "fixture", whole,
+      [] {
+        return boost::const_pointer_cast<GenericObjectMap>(
+            boost::shared_ptr<const GenericObjectMap>(
+                &fixture_map(lamb), [](const GenericObjectMap*) {}));
+      },
+      [](const GenericObjectMap& A, const GenericObjectMap& B) {
+        BOOST_CHECK(A.keys() == B.keys());
+        auto ra = boost::dynamic_pointer_cast<LsiRt>(A.get_generic("rt"));
+        auto rb = boost::dynamic_pointer_cast<LsiRt>(B.get_generic("rt"));
+        BOOST_REQUIRE(ra && rb);
+        check_rt_single_wn(
+            *boost::dynamic_pointer_cast<RadiativeTransferSingleWn>(
+                ra->low_stream_radiative_transfer()),
+            *boost::dynamic_pointer_cast<RadiativeTransferSingleWn>(
+                rb->low_stream_radiative_transfer()));
+        auto sa = boost::dynamic_pointer_cast<StateVector>(
+            A.get_generic("state_vector"));
+        auto sb = boost::dynamic_pointer_cast<StateVector>(
+            B.get_generic("state_vector"));
+        BOOST_CHECK_MATRIX_CLOSE(sa->state(), sb->state());
+        BOOST_CHECK(all(sa->state_vector_name() == sb->state_vector_name()));
+      })
+      .print_name = "GenericObjectMap";
 
-  add_fx<AtmosphereStandard>(T, lamb, "AtmosphereStandard",
-    [](const AtmosphereStandard& A, const AtmosphereStandard& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.optical_depth_wrt_rt(wn, 0).value(),
-                               B.optical_depth_wrt_rt(wn, 0).value());
-      BOOST_CHECK_MATRIX_CLOSE(A.single_scattering_albedo_wrt_rt(wn, 0).value(),
-                               B.single_scattering_albedo_wrt_rt(wn, 0).value());
-    });
+  add_fx<AtmosphereStandard>(
+      T, lamb, "AtmosphereStandard",
+      [](const AtmosphereStandard& A, const AtmosphereStandard& B) {
+        BOOST_CHECK_MATRIX_CLOSE(A.optical_depth_wrt_rt(wn, 0).value(),
+                                 B.optical_depth_wrt_rt(wn, 0).value());
+        BOOST_CHECK_MATRIX_CLOSE(
+            A.single_scattering_albedo_wrt_rt(wn, 0).value(),
+            B.single_scattering_albedo_wrt_rt(wn, 0).value());
+      });
   // A state vector written alone comes back without its observers (they
   // are held by weak_ptr, kept only when the observer is in the same
   // archive), so without the names of its elements.
   {
-    auto& e = add_object<StateVector>(T, "fixture", "StateVector",
-      [] { return fixture_object<StateVector>(lamb, "state_vector"); });
+    auto& e = add_object<StateVector>(T, "fixture", "StateVector", [] {
+      return fixture_object<StateVector>(lamb, "state_vector");
+    });
     e.round_trip_in = whole;
-    e.print_name = "*";     // A table of the state, no name
+    e.print_name = "*"; // A table of the state, no name
   }
-  add_fx<PressureSigma>(T, lamb, "PressureSigma",
-    [](const Pressure& A, const Pressure& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.pressure_grid().value.value(),
-                               B.pressure_grid().value.value());
-      BOOST_CHECK_MATRIX_CLOSE(A.pressure_grid().value.jacobian(),
-                               B.pressure_grid().value.jacobian());
-    });
+  add_fx<PressureSigma>(
+      T, lamb, "PressureSigma", [](const Pressure& A, const Pressure& B) {
+        BOOST_CHECK_MATRIX_CLOSE(A.pressure_grid().value.value(),
+                                 B.pressure_grid().value.value());
+        BOOST_CHECK_MATRIX_CLOSE(A.pressure_grid().value.jacobian(),
+                                 B.pressure_grid().value.jacobian());
+      });
   add_fx<TemperatureMet>(T, lamb, "TemperatureMet",
-    [](const Temperature& A, const Temperature& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.temperature_grid(press(lamb)).value.value(),
+                         [](const Temperature& A, const Temperature& B) {
+                           BOOST_CHECK_MATRIX_CLOSE(
+                               A.temperature_grid(press(lamb)).value.value(),
                                B.temperature_grid(press(lamb)).value.value());
-    });
-  add_fx<AbsorberAbsco>(T, lamb, "AbsorberAbsco",
-    [](const Absorber& A, const Absorber& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.optical_depth_each_layer(wn, 0).value(),
-                               B.optical_depth_each_layer(wn, 0).value());
-    });
+                         });
+  add_fx<AbsorberAbsco>(
+      T, lamb, "AbsorberAbsco", [](const Absorber& A, const Absorber& B) {
+        BOOST_CHECK_MATRIX_CLOSE(A.optical_depth_each_layer(wn, 0).value(),
+                                 B.optical_depth_each_layer(wn, 0).value());
+      });
   add_fx<AbsorberVmrLevel>(T, lamb, "AbsorberVmrLevel", check_vmr(lamb));
   add_fx<AbsorberVmrMet>(T, lamb, "AbsorberVmrMet", check_vmr(lamb));
-  add_fx<AbscoHdf>(T, lamb, "AbscoHdf",
-    [](const AbscoHdf& A, const AbscoHdf& B) {
-      BOOST_CHECK_EQUAL(A.file_name(), B.file_name());
-      BOOST_CHECK_MATRIX_CLOSE(A.pressure_grid(), B.pressure_grid());
-    });
-  add_fx<AerosolOptical>(T, lamb, "AerosolOptical",
-    [](const Aerosol& A, const Aerosol& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.extinction_optical_depth_each_layer(wn).value(),
-                               B.extinction_optical_depth_each_layer(wn).value());
-    });
-  add_fx<AerosolShapeGaussian>(T, lamb, "AerosolShapeGaussian",
-    [](const AerosolExtinction& A, const AerosolExtinction& B) {
-      BOOST_CHECK_EQUAL(A.aerosol_name(), B.aerosol_name());
-      BOOST_CHECK_CLOSE(A.extinction_for_layer(5).value(),
-                        B.extinction_for_layer(5).value(), 1e-10);
-    }).print_name = "AerosolExtinctionLevel";
-  add_fx<AerosolPropertyHdf>(T, lamb, "AerosolPropertyHdf",
-    [](const AerosolProperty& A, const AerosolProperty& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.extinction_coefficient_each_layer(wn).value(),
-                               B.extinction_coefficient_each_layer(wn).value());
-    });
-  add_fx<AltitudeHydrostatic>(T, lamb, "AltitudeHydrostatic",
-    [](const Altitude& A, const Altitude& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.altitude_grid(press(lamb)).value.value(),
-                               B.altitude_grid(press(lamb)).value.value());
-    });
-  add_fx<RayleighYoung>(T, lamb, "RayleighYoung",
-    [](const Rayleigh& A, const Rayleigh& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.optical_depth_each_layer(wn, 0).value(),
-                               B.optical_depth_each_layer(wn, 0).value());
-    });
-  add_fx<RelativeHumidity>(T, lamb, "RelativeHumidity",
-    [](const RelativeHumidity& A, const RelativeHumidity& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.relative_humidity_grid().value(),
-                               B.relative_humidity_grid().value());
-    });
+  add_fx<AbscoHdf>(
+      T, lamb, "AbscoHdf", [](const AbscoHdf& A, const AbscoHdf& B) {
+        BOOST_CHECK_EQUAL(A.file_name(), B.file_name());
+        BOOST_CHECK_MATRIX_CLOSE(A.pressure_grid(), B.pressure_grid());
+      });
+  add_fx<AerosolOptical>(
+      T, lamb, "AerosolOptical", [](const Aerosol& A, const Aerosol& B) {
+        BOOST_CHECK_MATRIX_CLOSE(
+            A.extinction_optical_depth_each_layer(wn).value(),
+            B.extinction_optical_depth_each_layer(wn).value());
+      });
+  add_fx<AerosolShapeGaussian>(
+      T, lamb, "AerosolShapeGaussian",
+      [](const AerosolExtinction& A, const AerosolExtinction& B) {
+        BOOST_CHECK_EQUAL(A.aerosol_name(), B.aerosol_name());
+        BOOST_CHECK_CLOSE(A.extinction_for_layer(5).value(),
+                          B.extinction_for_layer(5).value(), 1e-10);
+      })
+      .print_name = "AerosolExtinctionLevel";
+  add_fx<AerosolPropertyHdf>(
+      T, lamb, "AerosolPropertyHdf",
+      [](const AerosolProperty& A, const AerosolProperty& B) {
+        BOOST_CHECK_MATRIX_CLOSE(
+            A.extinction_coefficient_each_layer(wn).value(),
+            B.extinction_coefficient_each_layer(wn).value());
+      });
+  add_fx<AltitudeHydrostatic>(
+      T, lamb, "AltitudeHydrostatic", [](const Altitude& A, const Altitude& B) {
+        BOOST_CHECK_MATRIX_CLOSE(A.altitude_grid(press(lamb)).value.value(),
+                                 B.altitude_grid(press(lamb)).value.value());
+      });
+  add_fx<RayleighYoung>(
+      T, lamb, "RayleighYoung", [](const Rayleigh& A, const Rayleigh& B) {
+        BOOST_CHECK_MATRIX_CLOSE(A.optical_depth_each_layer(wn, 0).value(),
+                                 B.optical_depth_each_layer(wn, 0).value());
+      });
+  add_fx<RelativeHumidity>(
+      T, lamb, "RelativeHumidity",
+      [](const RelativeHumidity& A, const RelativeHumidity& B) {
+        BOOST_CHECK_MATRIX_CLOSE(A.relative_humidity_grid().value(),
+                                 B.relative_humidity_grid().value());
+      });
   add_fx<GroundLambertian>(T, lamb, "GroundLambertian", check_ground);
-  add_fx<ExampleLevel1b>(T, lamb, "ExampleLevel1b",
-    [](const Level1b& A, const Level1b& B) {
-      BOOST_CHECK_CLOSE(A.latitude(0).value, B.latitude(0).value, 1e-12);
-      BOOST_CHECK_MATRIX_CLOSE(A.radiance(0).data(), B.radiance(0).data());
-    }).print_name = "ExampleL1b";
+  add_fx<ExampleLevel1b>(
+      T, lamb, "ExampleLevel1b",
+      [](const Level1b& A, const Level1b& B) {
+        BOOST_CHECK_CLOSE(A.latitude(0).value, B.latitude(0).value, 1e-12);
+        BOOST_CHECK_MATRIX_CLOSE(A.radiance(0).data(), B.radiance(0).data());
+      })
+      .print_name = "ExampleL1b";
   add_fx<DispersionPolynomial>(T, lamb, "DispersionPolynomial",
-    [](const SampleGrid& A, const SampleGrid& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.sample_grid().data(), B.sample_grid().data());
-    });
-  add_fx<SpectralWindowRange>(T, lamb, "SpectralWindowRange",
-    [](const SpectralWindow& A, const SpectralWindow& B) {
-      BOOST_CHECK_CLOSE(A.spectral_bound().upper_bound(0).value,
-                        B.spectral_bound().upper_bound(0).value, 1e-12);
-    });
-  add_fx<SpectrumSamplingFixedSpacing>(T, lamb,
-                                       "SpectrumSamplingFixedSpacing");
-  add_fx<StokesCoefficientConstant>(T, lamb, "StokesCoefficientConstant",
-    [](const StokesCoefficient& A, const StokesCoefficient& B) {
-      BOOST_CHECK_MATRIX_CLOSE(A.stokes_coefficient().value(),
-                               B.stokes_coefficient().value());
-    });
+                               [](const SampleGrid& A, const SampleGrid& B) {
+                                 BOOST_CHECK_MATRIX_CLOSE(
+                                     A.sample_grid().data(),
+                                     B.sample_grid().data());
+                               });
+  add_fx<SpectralWindowRange>(
+      T, lamb, "SpectralWindowRange",
+      [](const SpectralWindow& A, const SpectralWindow& B) {
+        BOOST_CHECK_CLOSE(A.spectral_bound().upper_bound(0).value,
+                          B.spectral_bound().upper_bound(0).value, 1e-12);
+      });
+  add_fx<SpectrumSamplingFixedSpacing>(T, lamb, "SpectrumSamplingFixedSpacing");
+  add_fx<StokesCoefficientConstant>(
+      T, lamb, "StokesCoefficientConstant",
+      [](const StokesCoefficient& A, const StokesCoefficient& B) {
+        BOOST_CHECK_MATRIX_CLOSE(A.stokes_coefficient().value(),
+                                 B.stokes_coefficient().value());
+      });
   add_fx<SolarAbsorptionAndContinuum>(T, lamb, "SolarAbsorptionAndContinuum");
   add_fx<SolarAbsorptionTable>(T, lamb, "SolarAbsorptionTable");
   add_fx<SolarContinuumTable>(T, lamb, "SolarContinuumTable");
-  add_fx<SolarDopplerShiftPolynomial>(T, lamb, "SolarDopplerShiftPolynomial",
-    [](const SolarDopplerShift& A, const SolarDopplerShift& B) {
-      BOOST_CHECK_CLOSE(A.solar_distance().value, B.solar_distance().value,
-                        1e-12);
-    });
+  add_fx<SolarDopplerShiftPolynomial>(
+      T, lamb, "SolarDopplerShiftPolynomial",
+      [](const SolarDopplerShift& A, const SolarDopplerShift& B) {
+        BOOST_CHECK_CLOSE(A.solar_distance().value, B.solar_distance().value,
+                          1e-12);
+      });
   add_fx<InstrumentDoppler>(T, lamb, "InstrumentDoppler");
   add_fx<LRadDriver>(T, lamb, "LRadDriver");
   {
@@ -254,15 +276,15 @@ void FullPhysics::add_serialize_instances_fixture(SerializeInstanceTable& T)
     e.fresh_write_machine_dependent = "Fortran unformatted record image";
   }
   add_fx<HresWrapper>(T, lamb, "HresWrapper").print_name =
-    "StokesCoefficientConstant";
+      "StokesCoefficientConstant";
   // The classes of the lambertian fixture whose own archive holds most
   // of the graph, or large tables.
-  add_fx<StandardForwardModel>(T, lamb, "StandardForwardModel")
-    .round_trip_in = whole;
-  add_fx<ObservationLevel1b>(T, lamb, "ObservationLevel1b")
-    .round_trip_in = whole;
+  add_fx<StandardForwardModel>(T, lamb, "StandardForwardModel").round_trip_in =
+      whole;
+  add_fx<ObservationLevel1b>(T, lamb, "ObservationLevel1b").round_trip_in =
+      whole;
   add_fx<ForwardModelSpectralGrid>(T, lamb, "ForwardModelSpectralGrid")
-    .round_trip_in = whole;
+      .round_trip_in = whole;
   add_fx<IlsInstrument>(T, lamb, "IlsInstrument").round_trip_in = whole;
   add_fx<IlsGrating>(T, lamb, "IlsGrating").round_trip_in = whole;
   {

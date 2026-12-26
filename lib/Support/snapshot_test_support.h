@@ -81,9 +81,10 @@ inline void make_dirs(const std::string& Path)
 inline std::string test_case_path()
 {
   const boost::unit_test::test_case& tc =
-    boost::unit_test::framework::current_test_case();
+      boost::unit_test::framework::current_test_case();
   const boost::unit_test::test_suite& ts =
-    boost::unit_test::framework::get<boost::unit_test::test_suite>(tc.p_parent_id);
+      boost::unit_test::framework::get<boost::unit_test::test_suite>(
+          tc.p_parent_id);
   return std::string(ts.p_name.get()) + "/" + std::string(tc.p_name.get());
 }
 
@@ -129,8 +130,9 @@ inline bool read(const std::string& Name, Snapshot& S, std::string& Err)
   std::string fname = file_name(Name);
   std::ifstream in(fname);
   if(!in) {
-    Err = "no snapshot file " + fname + " (run with REFRACTOR_UPDATE_SNAPSHOTS=1 "
-      "to write it, then review and commit it)";
+    Err = "no snapshot file " + fname +
+          " (run with REFRACTOR_UPDATE_SNAPSHOTS=1 "
+          "to write it, then review and commit it)";
     return false;
   }
   std::string kind;
@@ -185,15 +187,18 @@ compare(const std::string& Name, const Snapshot& Got, double Tol)
   if(exp.is_string) {
     if(exp.text == Got.text)
       return true;
-    res.message() << "snapshot " << Name << " changed:\nexpected:\n" << exp.text
-                  << "\ngot:\n" << Got.text;
+    res.message() << "snapshot " << Name << " changed:\nexpected:\n"
+                  << exp.text << "\ngot:\n"
+                  << Got.text;
     return res;
   }
   if(exp.shape != Got.shape) {
     res.message() << "snapshot " << Name << " changed shape: expected (";
-    for(int e : exp.shape) res.message() << " " << e;
+    for(int e : exp.shape)
+      res.message() << " " << e;
     res.message() << " ), got (";
-    for(int e : Got.shape) res.message() << " " << e;
+    for(int e : Got.shape)
+      res.message() << " " << e;
     res.message() << " )";
     return res;
   }
@@ -204,9 +209,9 @@ compare(const std::string& Name, const Snapshot& Got, double Tol)
   double allowed = Tol * scale + std::numeric_limits<double>::min();
   for(std::size_t i = 0; i < exp.data.size(); ++i) {
     double e = exp.data[i], g = Got.data[i];
-    bool ok = (std::isnan(e) && std::isnan(g)) ||
-      (std::isinf(e) && e == g) ||
-      (std::isfinite(e) && std::isfinite(g) && std::abs(g - e) <= allowed);
+    bool ok =
+        (std::isnan(e) && std::isnan(g)) || (std::isinf(e) && e == g) ||
+        (std::isfinite(e) && std::isfinite(g) && std::abs(g - e) <= allowed);
     if(!ok) {
       res.message() << "snapshot " << Name << " changed at flat index " << i
                     << ": expected " << std::setprecision(17) << e << ", got "
@@ -232,8 +237,7 @@ inline Snapshot make(const std::string& V)
   return s;
 }
 
-template<class T, int N>
-inline Snapshot make(const blitz::Array<T, N>& A)
+template<class T, int N> inline Snapshot make(const blitz::Array<T, N>& A)
 {
   Snapshot s;
   for(int i = 0; i < N; ++i)
@@ -246,11 +250,10 @@ inline Snapshot make(const blitz::Array<T, N>& A)
   return s;
 }
 
-template<class E>
-inline Snapshot make(const blitz::_bz_ArrayExpr<E>& A)
+template<class E> inline Snapshot make(const blitz::_bz_ArrayExpr<E>& A)
 {
   return make(blitz::Array<typename blitz::_bz_ArrayExpr<E>::T_numtype,
-              blitz::_bz_ArrayExpr<E>::rank_>(A));
+                           blitz::_bz_ArrayExpr<E>::rank_>(A));
 }
 
 } // namespace SnapshotDetail
@@ -270,7 +273,8 @@ check_snapshot(const std::string& Name, const T& Value, double Tol = 1e-10)
 
 template<int N>
 inline void check_snapshot_ad(const std::string& Name,
-                              const ArrayAd<double, N>& Value, double Tol = 1e-10)
+                              const ArrayAd<double, N>& Value,
+                              double Tol = 1e-10)
 {
   BOOST_CHECK(check_snapshot(Name + "_value", Value.value(), Tol));
   BOOST_CHECK(check_snapshot(Name + "_jacobian", Value.jacobian(), Tol));
@@ -286,9 +290,9 @@ inline void check_snapshot_ad(const std::string& Name,
 
 } // namespace FullPhysics
 
-#define REFRACTOR_CHECK_SNAPSHOT(Name, Value)                           \
+#define REFRACTOR_CHECK_SNAPSHOT(Name, Value)                                  \
   BOOST_CHECK(FullPhysics::check_snapshot(Name, Value))
-#define REFRACTOR_CHECK_SNAPSHOT_TOL(Name, Value, Tol)                  \
+#define REFRACTOR_CHECK_SNAPSHOT_TOL(Name, Value, Tol)                         \
   BOOST_CHECK(FullPhysics::check_snapshot(Name, Value, Tol))
 
 #endif

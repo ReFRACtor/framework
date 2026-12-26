@@ -15,7 +15,8 @@ BOOST_AUTO_TEST_CASE(log_and_observe)
   // A small solver stands in for the retrieval; the log only reads the
   // accepted points and the cost, and names the elements from the
   // state vector
-  Array<double, 1> x0(2); x0 = 1.0, 1.0;
+  Array<double, 1> x0(2);
+  x0 = 1.0, 1.0;
   boost::shared_ptr<BrownNLLSProblem> nlls(new BrownNLLSProblem);
   nlls->parameters(x0);
   NLLSSolverGSL solver(nlls, 100, 1e-5, 1e-5, 1e-5, false);

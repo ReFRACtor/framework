@@ -18,21 +18,26 @@ public:
   TestObs() {}
   TestObs(const Array<double, 1>& C) : ObservationSvImpBase(C) {}
   TestObs(const Array<double, 1>& C, boost::shared_ptr<StateMapping> M)
-    : ObservationSvImpBase(C, M) {}
+    : ObservationSvImpBase(C, M)
+  {
+  }
   void do_init(const Array<double, 1>& C) { init(C); }
   virtual ~TestObs() {}
   int num_channels() const override { return 1; }
   SpectralDomain spectral_domain(int) const override
-  { return SpectralDomain(Array<double, 1>(), units::micron); }
-  Spectrum radiance(int, bool = false) const override
-  { return Spectrum(); }
+  {
+    return SpectralDomain(Array<double, 1>(), units::micron);
+  }
+  Spectrum radiance(int, bool = false) const override { return Spectrum(); }
   std::string sub_state_identifier() const override { return "test_obs"; }
 };
 
 class TestNoise : public NoiseModel {
 public:
   Array<double, 1> uncertainty(int, const Array<double, 1>& R) const override
-  { return R.copy(); }
+  {
+    return R.copy();
+  }
 };
 }
 
@@ -45,7 +50,8 @@ BOOST_AUTO_TEST_CASE(observation_sv_imp_base)
   c = 1.5, 2.5;
   TestObs a(c);
   BOOST_CHECK_EQUAL(base_print<ObservationSv>(a), "ObservationSv");
-  BOOST_CHECK_EQUAL(base_print<ObservationSvImpBase>(a), "ObservationSvImpBase");
+  BOOST_CHECK_EQUAL(base_print<ObservationSvImpBase>(a),
+                    "ObservationSvImpBase");
   check_add_remove_observer<Observation>(a);
   TestObs b;
   b.do_init(c);

@@ -5,7 +5,7 @@
 #include "pressure.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maps the state vector to the aerosol extinction on each
   level.
 
@@ -19,33 +19,35 @@ namespace FullPhysics {
   class for a description.
 *******************************************************************/
 class AerosolExtinction : public Printable<AerosolExtinction>,
-			  virtual public StateVectorObserver,
-			  public Observable<AerosolExtinction> {
+                          virtual public StateVectorObserver,
+                          public Observable<AerosolExtinction> {
 public:
   virtual ~AerosolExtinction() {}
-  void add_observer(Observer<AerosolExtinction>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<AerosolExtinction>& Obs) override 
-  { remove_observer_do(Obs, *this);}
-  
+  void add_observer(Observer<AerosolExtinction>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<AerosolExtinction>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
-//-----------------------------------------------------------------------
-/// Extinction for given layer.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Extinction for given layer.
+  //-----------------------------------------------------------------------
 
   virtual AutoDerivative<double> extinction_for_layer(int i) const = 0;
 
-//-----------------------------------------------------------------------
-/// Name of aerosol. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Name of aerosol.
+  //-----------------------------------------------------------------------
   virtual std::string aerosol_name() const = 0;
 
-  virtual void print(std::ostream& Os) const
-  { Os << "AerosolExtinction";}
+  virtual void print(std::ostream& Os) const { Os << "AerosolExtinction"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 
@@ -53,4 +55,3 @@ FP_EXPORT_KEY(AerosolExtinction);
 FP_EXPORT_OBSERVER_KEY(AerosolExtinction);
 
 #endif
-

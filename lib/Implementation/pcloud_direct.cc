@@ -3,30 +3,29 @@
 
 using namespace FullPhysics;
 
-
-SUB_STATE_VECTOR_ARRAY_SERIALIZE(Pcloud,
-				 SubStateVectorArrayPcloud);
+SUB_STATE_VECTOR_ARRAY_SERIALIZE(Pcloud, SubStateVectorArrayPcloud);
 
 template<class Archive>
-void PcloudDirect::serialize(Archive & ar,
-					 [[maybe_unused]] const unsigned int version)
+void PcloudDirect::serialize(Archive& ar,
+                             [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayPcloud)
-    & FP_NVP(units);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayPcloud) &
+      FP_NVP(units);
 }
 
 FP_IMPLEMENT(PcloudDirect);
 
-
-PcloudDirect::PcloudDirect(const ArrayWithUnit<double, 1>& pcloud, boost::shared_ptr<StateMapping> in_map)
+PcloudDirect::PcloudDirect(const ArrayWithUnit<double, 1>& pcloud,
+                           boost::shared_ptr<StateMapping> in_map)
 {
-    // Save units seperately so it can not be saved into the state vector coefficients
-    units = pcloud.units;
+  // Save units seperately so it can not be saved into the state vector coefficients
+  units = pcloud.units;
 
-    init(pcloud.value, in_map);
+  init(pcloud.value, in_map);
 }
 
-AutoDerivativeWithUnit<double> PcloudDirect::pressure_cloud(int sensor_index) const
+AutoDerivativeWithUnit<double>
+PcloudDirect::pressure_cloud(int sensor_index) const
 {
   return AutoDerivativeWithUnit<double>(mapped_state()(sensor_index), units);
 }

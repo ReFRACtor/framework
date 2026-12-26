@@ -4,7 +4,7 @@
 #include <boost/shared_ptr.hpp>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   To avoid creating files when an error occurs, we create the file
   with the name ".generating" appended. Only after the file has been
   fully rewritten to we rename it without the ".generating" extension
@@ -15,12 +15,12 @@ namespace FullPhysics {
 
 class HdfFileGenerating : public Printable<HdfFileGenerating> {
 public:
-//-----------------------------------------------------------------------
-/// Create a HDF file with the given name. This should *not* have the
-/// ".generating" added, we add this in this class.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Create a HDF file with the given name. This should *not* have the
+  /// ".generating" added, we add this in this class.
+  //-----------------------------------------------------------------------
 
-  HdfFileGenerating(const std::string& Fname) : fname (Fname) {}
+  HdfFileGenerating(const std::string& Fname) : fname(Fname) {}
   virtual ~HdfFileGenerating() { close(); }
   void close();
   HdfFile& hdf_file();

@@ -13,20 +13,16 @@ BOOST_FIXTURE_TEST_SUITE(state_vector, GlobalFixture)
 
 class StateVectorTest : public SubStateVectorObserver {
 public:
-  StateVectorTest()
-    : SubStateVectorObserver(3)
-  {
-  }
+  StateVectorTest() : SubStateVectorObserver(3) {}
   virtual ~StateVectorTest() {}
-  void update_sub_state
-  (const ArrayAd<double, 1>& Sv_sub,
-   [[maybe_unused]] const blitz::Array<double, 2>& Cov) override
+  void
+  update_sub_state(const ArrayAd<double, 1>& Sv_sub,
+                   [[maybe_unused]] const blitz::Array<double, 2>& Cov) override
   {
     x.reference(Sv_sub.value());
   }
   // Pure virtual since the file was last built
-  ArrayAd<double, 1> sub_state_vector_values() const override
-  { return sv_sub; }
+  ArrayAd<double, 1> sub_state_vector_values() const override { return sv_sub; }
   blitz::Array<double, 1> x;
   virtual void print(std::ostream& Os) const { Os << "StateVectorTest"; }
 };
@@ -35,14 +31,18 @@ public:
 class SelfRemovingNameObserver : public StateVectorObserver {
 public:
   SelfRemovingNameObserver() : n(0) {}
-  void state_vector_name(const StateVector& Sv,
-                                 [[maybe_unused]] blitz::Array<std::string, 1>& Sv_name) const override
+  void state_vector_name(
+      const StateVector& Sv,
+      [[maybe_unused]] blitz::Array<std::string, 1>& Sv_name) const override
   {
     ++n;
-    const_cast<StateVector&>(Sv).remove_observer
-      (const_cast<SelfRemovingNameObserver&>(*this));
+    const_cast<StateVector&>(Sv).remove_observer(
+        const_cast<SelfRemovingNameObserver&>(*this));
   }
-  virtual void print(std::ostream& Os) const { Os << "SelfRemovingNameObserver"; }
+  virtual void print(std::ostream& Os) const
+  {
+    Os << "SelfRemovingNameObserver";
+  }
   mutable int n;
 };
 
@@ -100,16 +100,12 @@ BOOST_AUTO_TEST_CASE(covariance_and_jacobian)
   // No covariance given: identity, and the Jacobian is the identity
   sv.update_state(x);
   blitz::Array<double, 2> ident(3, 3);
-  ident = 1, 0, 0,
-          0, 1, 0,
-          0, 0, 1;
+  ident = 1, 0, 0, 0, 1, 0, 0, 0, 1;
   BOOST_CHECK_MATRIX_CLOSE(sv.state_covariance(), ident);
   BOOST_CHECK_MATRIX_CLOSE(sv.state_with_derivative().jacobian(), ident);
   // A covariance given is copied, and kept by a later update without one
   blitz::Array<double, 2> cov(3, 3);
-  cov = 4, 1, 0,
-        1, 5, 0,
-        0, 0, 6;
+  cov = 4, 1, 0, 1, 5, 0, 0, 0, 6;
   sv.update_state(x, cov);
   cov(0, 0) = 99;
   BOOST_CHECK_EQUAL(sv.state_covariance()(0, 0), 4);
@@ -121,9 +117,7 @@ BOOST_AUTO_TEST_CASE(covariance_and_jacobian)
   BOOST_CHECK_THROW(sv.update_state(x, cov2), Exception);
   ArrayAd<double, 1> xad(3, 2);
   xad.value() = 7, 8, 9;
-  xad.jacobian() = 1, 0,
-                   0, 1,
-                   1, 1;
+  xad.jacobian() = 1, 0, 0, 1, 1, 1;
   BOOST_CHECK_THROW(sv.update_state(xad, cov2), Exception);
   // An ArrayAd state keeps its Jacobian, copied
   sv.update_state(xad, ident);

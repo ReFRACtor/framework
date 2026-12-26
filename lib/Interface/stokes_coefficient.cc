@@ -5,11 +5,10 @@ using namespace FullPhysics;
 
 template<class Archive>
 void StokesCoefficient::serialize(Archive& ar,
-			 [[maybe_unused]] const unsigned int version)
+                                  [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableStokesCoefficient);
-    
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableStokesCoefficient);
 }
 
 FP_IMPLEMENT(StokesCoefficient);
@@ -28,4 +27,3 @@ REGISTER_LUA_CLASS(StokesCoefficient)
 REGISTER_LUA_END()
 // clang-format on
 #endif
-

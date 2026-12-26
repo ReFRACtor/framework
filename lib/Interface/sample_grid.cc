@@ -3,14 +3,12 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-
 template<class Archive>
 void SampleGrid::serialize(Archive& ar,
-			 [[maybe_unused]] const unsigned int version)
+                           [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver)
-    & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableSampleGrid);
-    
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
+      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableSampleGrid);
 }
 
 FP_IMPLEMENT(SampleGrid);
@@ -36,4 +34,3 @@ REGISTER_LUA_END()
 // clang-format on
 
 #endif
-

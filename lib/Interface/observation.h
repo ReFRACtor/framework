@@ -6,7 +6,7 @@
 #include "observer.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This is the observed data, e.g. the L1B measured radiance data from
   the OCO-2 instrument. This can be compared against the radiance
   from a ForwardModel during a retrieval.
@@ -29,14 +29,18 @@ namespace FullPhysics {
  *******************************************************************/
 
 class Observation : public StackedRadianceMixin,
-		    public Observable<Observation> {
+                    public Observable<Observation> {
 public:
   virtual ~Observation() {}
-  
-  void add_observer(Observer<Observation>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<Observation>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+
+  void add_observer(Observer<Observation>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<Observation>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
   /// Number of spectral channels
   int num_channels() const override = 0;
@@ -49,16 +53,14 @@ public:
   /// \param sensor_index Band to give value for
   /// \param skip_jacobian If true, don't do the Jacobian
   /// \return The set of radiances, possibly empty.
-  Spectrum radiance(int sensor_index, bool skip_jacobian = false) const override = 0;
+  Spectrum radiance(int sensor_index,
+                    bool skip_jacobian = false) const override = 0;
 
-  void print(std::ostream& Os) const override
-  {
-    Os << "Observation";
-  }
+  void print(std::ostream& Os) const override { Os << "Observation"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

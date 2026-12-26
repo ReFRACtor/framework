@@ -4,7 +4,7 @@
 #include <iostream>
 using namespace FullPhysics;
 
-class LogImpTest : public LogImp{
+class LogImpTest : public LogImp {
 public:
   virtual ~LogImpTest() {}
   void flush([[maybe_unused]] log_level l) override
@@ -12,7 +12,7 @@ public:
     res = os.str();
     os.str("");
   }
-  std::ostream* stream() override {return 0;}
+  std::ostream* stream() override { return 0; }
   std::string res;
 };
 BOOST_FIXTURE_TEST_SUITE(logger_test, GlobalFixture)
@@ -29,10 +29,9 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(i->res, "Blah 5\n");
 }
 
-
 // Origin: plan FT9 step 4a
 extern "C" {
-  void lg_write_log_wrap(const int* level, const char* s, const int* s_len);
+void lg_write_log_wrap(const int* level, const char* s, const int* s_len);
 }
 
 BOOST_AUTO_TEST_CASE(timer_and_fortran_wrapper)
@@ -46,7 +45,8 @@ BOOST_AUTO_TEST_CASE(timer_and_fortran_wrapper)
   lg_write_log_wrap(&level, msg, &len);
   BOOST_CHECK_EQUAL(i->res, "from fortran\n");
   level = LogImp::FATAL;
-  CHECK_THROW_EXCEPTION_CONTAINS(lg_write_log_wrap(&level, msg, &len), "from fortran");
+  CHECK_THROW_EXCEPTION_CONTAINS(lg_write_log_wrap(&level, msg, &len),
+                                 "from fortran");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

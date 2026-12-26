@@ -9,11 +9,11 @@ using namespace FullPhysics;
 /// Globals table.
 //-----------------------------------------------------------------------
 
-LuabindObject LuaState::globals() 
+LuabindObject LuaState::globals()
 {
   luabind::object obj = luabind::globals(lua_state());
   boost::shared_ptr<LuaState> ls(new LuaState(lsimp));
-  return LuabindObject(obj, ls); 
+  return LuabindObject(obj, ls);
 }
 
 //-----------------------------------------------------------------------
@@ -24,7 +24,7 @@ LuabindObject LuaState::registry()
 {
   luabind::object obj = luabind::registry(lua_state());
   boost::shared_ptr<LuaState> ls(new LuaState(lsimp));
-  return LuabindObject(obj, ls); 
+  return LuabindObject(obj, ls);
 }
 
 //-----------------------------------------------------------------------
@@ -35,13 +35,12 @@ LuabindObject LuaState::registry()
 /// the directory we happen to be running in.
 //-----------------------------------------------------------------------
 
-boost::shared_ptr<LuaState> 
-LuaState::load_file(const std::string& Fname)
+boost::shared_ptr<LuaState> LuaState::load_file(const std::string& Fname)
 {
   // Lua may cause floating point exceptions when loading the
   // configuration file. This is because it may copy garbage value,
   // which are never used. By chance, the garbage values may cause a
-  // overflow. We suspend floating point exceptions when loading. 
+  // overflow. We suspend floating point exceptions when loading.
   FeDisableException disable_fp;
   size_t t = Fname.find_last_of("/");
   std::string dirbase;
@@ -68,12 +67,12 @@ LuaState::load_file(const std::string& Fname)
 //-----------------------------------------------------------------------
 
 LuaState::LuaState(const std::string& Dir_name)
-: lsimp(new LuaStateImp(luaL_newstate(), Dir_name))
+  : lsimp(new LuaStateImp(luaL_newstate(), Dir_name))
 {
-  
+
   DirChange d(base_dir_name());
-  luaL_openlibs(lua_state()); 
-  luabind::open(lua_state());  
+  luaL_openlibs(lua_state());
+  luabind::open(lua_state());
   RegisterLua::register_lua(lua_state());
 }
 
@@ -95,7 +94,7 @@ void LuaState::do_file(const std::string& Fname)
     // If we are here, then there is an error message on the stack
     Exception e;
     e << "Lua error: " << lua_tostring(lua_state(), -1) << "\n";
-    lua_pop(lua_state(), 1);		// Remove error message from stack.
+    lua_pop(lua_state(), 1); // Remove error message from stack.
     throw e;
   }
 }
@@ -112,7 +111,7 @@ void LuaState::run(const std::string& S)
     // If we are here, then there is an error message on the stack
     Exception e;
     e << "Lua error: " << lua_tostring(lua_state(), -1) << "\n";
-    lua_pop(lua_state(), 1);		// Remove error message from stack.
+    lua_pop(lua_state(), 1); // Remove error message from stack.
     throw e;
   }
 }

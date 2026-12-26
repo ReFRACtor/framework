@@ -5,10 +5,10 @@ using namespace blitz;
 using namespace FullPhysics;
 
 template<class Archive>
-void OpticalPropertiesInitBase::serialize(Archive & ar,
-					 [[maybe_unused]] const unsigned int version)
+void OpticalPropertiesInitBase::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(OpticalPropertiesImpBase);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(OpticalPropertiesImpBase);
 }
 
 FP_IMPLEMENT(OpticalPropertiesInitBase);
@@ -20,22 +20,23 @@ FP_IMPLEMENT(OpticalPropertiesInitBase);
 /// \param gas_od Gas Absorber optical depth for each layer and gas particle type (\f$\tau_{gas,lp}\f$)
 //-----------------------------------------------------------------------
 
-void OpticalPropertiesInitBase::initialize(const ArrayAd<double, 1>& rayleigh_od, 
-                                           const ArrayAd<double, 2>& gas_od,
-                                           const int num_jacobians)
+void OpticalPropertiesInitBase::initialize(
+    const ArrayAd<double, 1>& rayleigh_od, const ArrayAd<double, 2>& gas_od,
+    const int num_jacobians)
 {
-    // Empty objects, no aerosols
-    ArrayAd<double, 2> aerosol_ext_od;
-    ArrayAd<double, 2> aerosol_sca_od;
-    boost::shared_ptr<AerosolPhaseFunctionHelper> aer_pf_helper;
+  // Empty objects, no aerosols
+  ArrayAd<double, 2> aerosol_ext_od;
+  ArrayAd<double, 2> aerosol_sca_od;
+  boost::shared_ptr<AerosolPhaseFunctionHelper> aer_pf_helper;
 
-    initialize_with_jacobians(rayleigh_od, gas_od, aerosol_ext_od, aerosol_sca_od, aer_pf_helper, num_jacobians);
+  initialize_with_jacobians(rayleigh_od, gas_od, aerosol_ext_od, aerosol_sca_od,
+                            aer_pf_helper, num_jacobians);
 
-    assert_sizes();
+  assert_sizes();
 
-    clear_phase_function_caches();
+  clear_phase_function_caches();
 
-    initialized = true;
+  initialized = true;
 }
 
 //-----------------------------------------------------------------------
@@ -47,22 +48,24 @@ void OpticalPropertiesInitBase::initialize(const ArrayAd<double, 1>& rayleigh_od
 /// \param aerosol_sca_od Aerosol scattering optical depth for each layer and aerosol particle type (\f$\tau_{aer\_sca,lp}\f$)
 //-----------------------------------------------------------------------
 
-void OpticalPropertiesInitBase::initialize(const ArrayAd<double, 1>& rayleigh_od, 
-                                           const ArrayAd<double, 2>& gas_od,
-                                           const ArrayAd<double, 2>& aerosol_ext_od,
-                                           const ArrayAd<double, 2>& aerosol_sca_od,
-                                           const std::vector<ArrayAd<double, 3> >& aerosol_pf_moments,
-                                           const int num_jacobians)
+void OpticalPropertiesInitBase::initialize(
+    const ArrayAd<double, 1>& rayleigh_od, const ArrayAd<double, 2>& gas_od,
+    const ArrayAd<double, 2>& aerosol_ext_od,
+    const ArrayAd<double, 2>& aerosol_sca_od,
+    const std::vector<ArrayAd<double, 3>>& aerosol_pf_moments,
+    const int num_jacobians)
 {
-    boost::shared_ptr<AerosolPhaseFunctionHelper> aer_pf_helper(new AerosolPhaseFunctionPassThruHelper(aerosol_pf_moments));
+  boost::shared_ptr<AerosolPhaseFunctionHelper> aer_pf_helper(
+      new AerosolPhaseFunctionPassThruHelper(aerosol_pf_moments));
 
-    initialize_with_jacobians(rayleigh_od, gas_od, aerosol_ext_od, aerosol_sca_od, aer_pf_helper, num_jacobians);
+  initialize_with_jacobians(rayleigh_od, gas_od, aerosol_ext_od, aerosol_sca_od,
+                            aer_pf_helper, num_jacobians);
 
-    assert_sizes();
+  assert_sizes();
 
-    clear_phase_function_caches();
+  clear_phase_function_caches();
 
-    initialized = true;
+  initialized = true;
 }
 
 //-----------------------------------------------------------------------
@@ -70,38 +73,40 @@ void OpticalPropertiesInitBase::initialize(const ArrayAd<double, 1>& rayleigh_od
 /// at a specific spectral point for a given instrument channel.
 //-----------------------------------------------------------------------
 
-void OpticalPropertiesInitBase::initialize(const DoubleWithUnit spectral_point,
-                                           const int sensor_index,
-                                           const boost::shared_ptr<Absorber>& absorber,
-                                           const boost::shared_ptr<Rayleigh>& rayleigh,
-                                           const boost::shared_ptr<Aerosol>& aerosol,
-                                           const int num_jacobians)
+void OpticalPropertiesInitBase::initialize(
+    const DoubleWithUnit spectral_point, const int sensor_index,
+    const boost::shared_ptr<Absorber>& absorber,
+    const boost::shared_ptr<Rayleigh>& rayleigh,
+    const boost::shared_ptr<Aerosol>& aerosol, const int num_jacobians)
 {
 
-    double wn = spectral_point.convert_wave(units::inv_cm).value;
+  double wn = spectral_point.convert_wave(units::inv_cm).value;
 
-    ArrayAd<double, 1> rayleigh_od(rayleigh->optical_depth_each_layer(wn, sensor_index));
-    ArrayAd<double, 2> gas_od;
-    if(absorber->number_species() > 0)
-      gas_od.reference(absorber->optical_depth_each_layer(wn, sensor_index));
+  ArrayAd<double, 1> rayleigh_od(
+      rayleigh->optical_depth_each_layer(wn, sensor_index));
+  ArrayAd<double, 2> gas_od;
+  if(absorber->number_species() > 0)
+    gas_od.reference(absorber->optical_depth_each_layer(wn, sensor_index));
 
-    ArrayAd<double, 2> aerosol_ext_od;
-    ArrayAd<double, 2> aerosol_sca_od;
+  ArrayAd<double, 2> aerosol_ext_od;
+  ArrayAd<double, 2> aerosol_sca_od;
 
-    boost::shared_ptr<AerosolPhaseFunctionHelper> aer_pf_helper;
+  boost::shared_ptr<AerosolPhaseFunctionHelper> aer_pf_helper;
 
-    if (aerosol) {
-        aerosol_ext_od.reference(aerosol->extinction_optical_depth_each_layer(wn));
-        aerosol_sca_od.reference(aerosol->scattering_optical_depth_each_layer(wn));
+  if(aerosol) {
+    aerosol_ext_od.reference(aerosol->extinction_optical_depth_each_layer(wn));
+    aerosol_sca_od.reference(aerosol->scattering_optical_depth_each_layer(wn));
 
-        aer_pf_helper.reset(new AerosolPhaseFunctionComputeHelper(spectral_point, aerosol));
-    }
+    aer_pf_helper.reset(
+        new AerosolPhaseFunctionComputeHelper(spectral_point, aerosol));
+  }
 
-    initialize_with_jacobians(rayleigh_od, gas_od, aerosol_ext_od, aerosol_sca_od, aer_pf_helper, num_jacobians);
+  initialize_with_jacobians(rayleigh_od, gas_od, aerosol_ext_od, aerosol_sca_od,
+                            aer_pf_helper, num_jacobians);
 
-    assert_sizes();
+  assert_sizes();
 
-    clear_phase_function_caches();
+  clear_phase_function_caches();
 
-    initialized = true;
+  initialized = true;
 }

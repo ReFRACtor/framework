@@ -8,11 +8,11 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void SolarContinuumPolynomial::serialize(Archive & ar,
-					 [[maybe_unused]] const unsigned int version)
+void SolarContinuumPolynomial::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarContinuumSpectrum)
-    & FP_NVP(param) & FP_NVP(convert_from_photon);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarContinuumSpectrum) &
+      FP_NVP(param) & FP_NVP(convert_from_photon);
 }
 
 FP_IMPLEMENT(SolarContinuumPolynomial);
@@ -27,18 +27,18 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor. There are two conventions used for the reported solar
-/// spectrum. For OCO, we give the results as ph/s/m^2/micron, while
-/// for GOSAT we convert using the number of photons at each
-/// wavenumber to give W/m^2/cm^-1. You can choose the convention used
-/// by specifying if we Convert_from_photon or not.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Constructor. There are two conventions used for the reported solar
+    /// spectrum. For OCO, we give the results as ph/s/m^2/micron, while
+    /// for GOSAT we convert using the number of photons at each
+    /// wavenumber to give W/m^2/cm^-1. You can choose the convention used
+    /// by specifying if we Convert_from_photon or not.
+    //-----------------------------------------------------------------------
 
-SolarContinuumPolynomial::SolarContinuumPolynomial(
-const ArrayWithUnit<double, 1>& Param,
-bool Convert_from_photon)
-: param(Param), convert_from_photon(Convert_from_photon)
+    SolarContinuumPolynomial::SolarContinuumPolynomial(
+        const ArrayWithUnit<double, 1>& Param, bool Convert_from_photon)
+  : param(Param),
+convert_from_photon(Convert_from_photon)
 {
   using namespace units;
   range_min_check(static_cast<int>(Param.value.size()), 1);
@@ -63,9 +63,9 @@ void SolarContinuumPolynomial::print(std::ostream& Os) const
 
 // See base class for description.
 Spectrum SolarContinuumPolynomial::solar_continuum_spectrum(
-  const SpectralDomain& spec_domain) const
+    const SpectralDomain& spec_domain) const
 {
-  // The polynomial is in terms of the wavelength in microns. 
+  // The polynomial is in terms of the wavelength in microns.
   Array<double, 1> wl = spec_domain.wavelength();
 
   // Calculate polynomial in wl

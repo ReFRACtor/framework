@@ -6,7 +6,7 @@
 #include <blitz/array.h>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This gives the Aerosol properties for an Aerosol.
 
   Our current AerosolProperty - AerosolPropertyHdf - doesn't make any
@@ -24,56 +24,59 @@ namespace FullPhysics {
   class for a description.
 *******************************************************************/
 class AerosolProperty : public Printable<AerosolProperty>,
-			virtual public StateVectorObserver,
-			public Observable<AerosolProperty> {
+                        virtual public StateVectorObserver,
+                        public Observable<AerosolProperty> {
 public:
   virtual ~AerosolProperty() {}
-  void add_observer(Observer<AerosolProperty>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<AerosolProperty>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void add_observer(Observer<AerosolProperty>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<AerosolProperty>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
-//-----------------------------------------------------------------------
-/// Return extinction coefficient for the given wave number, for each
-/// layer. 
-/// \param wn - Wavenumber
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return extinction coefficient for the given wave number, for each
+  /// layer.
+  /// \param wn - Wavenumber
+  //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> extinction_coefficient_each_layer(double wn) 
-    const = 0;
+  virtual ArrayAd<double, 1>
+  extinction_coefficient_each_layer(double wn) const = 0;
 
-//-----------------------------------------------------------------------
-/// Return scattering coefficient for the given wave number for each layer.
-/// \param wn - Wavenumber
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return scattering coefficient for the given wave number for each layer.
+  /// \param wn - Wavenumber
+  //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> scattering_coefficient_each_layer(double wn)
-    const = 0;
+  virtual ArrayAd<double, 1>
+  scattering_coefficient_each_layer(double wn) const = 0;
 
-//-----------------------------------------------------------------------
-/// Return phase function moments for the given wave number for each layer.
-///
-/// Note that we use the de Rooij convention for the scattering matrix
-/// moments. 
-///
-/// \param wn Wavenumber
-/// \param nmom Optional number of moments to return. Default is all
-///     moments.
-/// \param nscatt Optional number of scattering elements to
-///     return. Default is all of them.
-/// \return Phase function moment. This is nmom + 1 x nlayer x number
-/// scattering elements. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return phase function moments for the given wave number for each layer.
+  ///
+  /// Note that we use the de Rooij convention for the scattering matrix
+  /// moments.
+  ///
+  /// \param wn Wavenumber
+  /// \param nmom Optional number of moments to return. Default is all
+  ///     moments.
+  /// \param nscatt Optional number of scattering elements to
+  ///     return. Default is all of them.
+  /// \return Phase function moment. This is nmom + 1 x nlayer x number
+  /// scattering elements.
+  //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 3> 
-  phase_function_moment_each_layer(double wn, int nmom = -1, 
-				   int nscatt = -1) const = 0;
-  virtual void print(std::ostream& Os) const
-  { Os << "AerosolProperty";}
+  virtual ArrayAd<double, 3>
+  phase_function_moment_each_layer(double wn, int nmom = -1,
+                                   int nscatt = -1) const = 0;
+  virtual void print(std::ostream& Os) const { Os << "AerosolProperty"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

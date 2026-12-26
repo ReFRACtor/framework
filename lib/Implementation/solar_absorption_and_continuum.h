@@ -7,7 +7,7 @@
 #include <boost/shared_ptr.hpp>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This applies a solar model to radiances to model the incoming solar
   irradiance.
 
@@ -24,74 +24,86 @@ namespace FullPhysics {
 
 class SolarAbsorptionAndContinuum : public virtual SolarModel {
 public:
-//-----------------------------------------------------------------------
-/// Create a SolarModel that uses the given doppler shift, absorption
-/// spectrum, and continuum spectrum.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Create a SolarModel that uses the given doppler shift, absorption
+  /// spectrum, and continuum spectrum.
+  //-----------------------------------------------------------------------
 
   SolarAbsorptionAndContinuum(
-     const boost::shared_ptr<SolarDopplerShift>& doppler_shiftv, 
-     const boost::shared_ptr<SolarAbsorptionSpectrum>& absorption_spectrumv,
-     const boost::shared_ptr<SolarContinuumSpectrum>& continuum_spectrumv)
+      const boost::shared_ptr<SolarDopplerShift>& doppler_shiftv,
+      const boost::shared_ptr<SolarAbsorptionSpectrum>& absorption_spectrumv,
+      const boost::shared_ptr<SolarContinuumSpectrum>& continuum_spectrumv)
     : doppler_shift_(doppler_shiftv),
       absorption_spectrum_(absorption_spectrumv),
       continuum_spectrum_(continuum_spectrumv)
-  {}
+  {
+  }
 
   virtual ~SolarAbsorptionAndContinuum() {}
 
+  //-----------------------------------------------------------------------
+  /// The SolarDopplerShift object used by this class.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// The SolarDopplerShift object used by this class.
-//-----------------------------------------------------------------------
+  const SolarDopplerShift& doppler_shift() const { return *doppler_shift_; }
 
-  const SolarDopplerShift& doppler_shift() const {return *doppler_shift_;}
+  //-----------------------------------------------------------------------
+  /// The SolarDopplerShift object used by this class, as a ptr.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// The SolarDopplerShift object used by this class, as a ptr.
-//-----------------------------------------------------------------------
+  const boost::shared_ptr<SolarDopplerShift>& doppler_shift_ptr() const
+  {
+    return doppler_shift_;
+  }
 
-  const boost::shared_ptr<SolarDopplerShift>& doppler_shift_ptr() const 
-  {return doppler_shift_;}
+  //-----------------------------------------------------------------------
+  /// The SolarAbsorptionSpectrum object used by this class.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// The SolarAbsorptionSpectrum object used by this class.
-//-----------------------------------------------------------------------
+  const SolarAbsorptionSpectrum& absorption_spectrum() const
+  {
+    return *absorption_spectrum_;
+  }
 
-  const SolarAbsorptionSpectrum& absorption_spectrum() const 
-  {return *absorption_spectrum_;}
+  //-----------------------------------------------------------------------
+  /// The SolarAbsorptionSpectrum object used by this class, as a ptr.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// The SolarAbsorptionSpectrum object used by this class, as a ptr.
-//-----------------------------------------------------------------------
+  const boost::shared_ptr<SolarAbsorptionSpectrum>&
+  absorption_spectrum_ptr() const
+  {
+    return absorption_spectrum_;
+  }
 
-  const boost::shared_ptr<SolarAbsorptionSpectrum>& absorption_spectrum_ptr() 
-    const {return absorption_spectrum_;}
+  //-----------------------------------------------------------------------
+  /// The SolarContinuumSpectrum object used by this class.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// The SolarContinuumSpectrum object used by this class.
-//-----------------------------------------------------------------------
+  const SolarContinuumSpectrum& continuum_spectrum() const
+  {
+    return *continuum_spectrum_;
+  }
 
-  const SolarContinuumSpectrum& continuum_spectrum() const 
-  {return *continuum_spectrum_;}
+  //-----------------------------------------------------------------------
+  /// The SolarContinuumSpectrum object used by this class, as a ptr.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// The SolarContinuumSpectrum object used by this class, as a ptr.
-//-----------------------------------------------------------------------
-
-  const boost::shared_ptr<SolarContinuumSpectrum>& continuum_spectrum_ptr() 
-    const {return continuum_spectrum_;}
+  const boost::shared_ptr<SolarContinuumSpectrum>&
+  continuum_spectrum_ptr() const
+  {
+    return continuum_spectrum_;
+  }
   void print(std::ostream& Os, bool Short_form = false) const override;
   Spectrum solar_spectrum(const SpectralDomain& Spec_domain) const override;
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     res.push_back(doppler_shift_);
     res.push_back(absorption_spectrum_);
     res.push_back(continuum_spectrum_);
     return res;
   }
-  
+
 private:
   boost::shared_ptr<SolarDopplerShift> doppler_shift_;
   boost::shared_ptr<SolarAbsorptionSpectrum> absorption_spectrum_;
@@ -99,7 +111,7 @@ private:
   SolarAbsorptionAndContinuum() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

@@ -46,8 +46,8 @@ blitz::Array<T, N> row_major(const blitz::Array<T, N>& A)
   for(int i = 0; i < N; ++i)
     if(A.lbound(i) != 0) {
       FullPhysics::Exception e;
-      e << "Can't serialize a blitz::Array with a nonzero base (lbound("
-        << i << ") = " << A.lbound(i)
+      e << "Can't serialize a blitz::Array with a nonzero base (lbound(" << i
+        << ") = " << A.lbound(i)
         << "): the archive format doesn't record the base";
       throw e;
     }

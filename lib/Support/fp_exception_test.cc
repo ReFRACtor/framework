@@ -15,11 +15,11 @@ BOOST_AUTO_TEST_CASE(basic_test)
 
   BOOST_CHECK(std::string(e.what()).substr(0, expt_val1.size()) == expt_val1);
 
-  if(false)			// Print out backtrace. Since this has
-				// things like addresses in it, this
-				// isn't a repeatable test we can
-				// do. But we can inspect the results
-				// visually if desired.
+  if(false) // Print out backtrace. Since this has
+    // things like addresses in it, this
+    // isn't a repeatable test we can
+    // do. But we can inspect the results
+    // visually if desired.
     std::cerr << boost::trace(e);
   Exception e2;
   e2 << "Test " << 5;
@@ -50,7 +50,7 @@ BOOST_AUTO_TEST_CASE(long_chain)
     << "  N5: " << n5 << "\n"
     << "  N6: " << n6 << "\n";
   std::string expt = "Data out of range\n  N1: 1\n  N2: 2\n  N3: 3\n"
-    "  N4: 4\n  N5: 5\n  N6: 6\n\n\nBacktrace:";
+                     "  N4: 4\n  N5: 5\n  N6: 6\n\n\nBacktrace:";
   BOOST_CHECK_EQUAL(std::string(e.what()).substr(0, expt.size()), expt);
   // append is the same as <<
   Exception e2;
@@ -150,8 +150,10 @@ BOOST_AUTO_TEST_CASE(range_checks_bounds)
   // Other types of the value
   range_check(0.0, 0.0, 1.0);
   range_check(std::nextafter(1.0, 0.0), 0.0, 1.0);
-  CHECK_THROW_EXCEPTION_CONTAINS(range_check(1.0, 0.0, 1.0), "Must be less than: 1");
-  CHECK_THROW_EXCEPTION_CONTAINS(range_check(-1e-300, 0.0, 1.0), "Minimum allowed: 0");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(1.0, 0.0, 1.0),
+                                 "Must be less than: 1");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(-1e-300, 0.0, 1.0),
+                                 "Minimum allowed: 0");
   range_check(5L, 5L, 6L);
   CHECK_THROW_EXCEPTION_CONTAINS(range_check(6L, 5L, 6L), "Value:           6");
   // range_min_check: the minimum is allowed, there is no upper bound
@@ -160,17 +162,21 @@ BOOST_AUTO_TEST_CASE(range_checks_bounds)
   CHECK_THROW_EXCEPTION_CONTAINS(range_min_check(0, 1), "Value:           0");
   CHECK_THROW_EXCEPTION_CONTAINS(range_min_check(0, 1), "Minimum allowed: 1");
   range_min_check(0.5, 0.5);
-  CHECK_THROW_EXCEPTION_CONTAINS(range_min_check(std::nextafter(0.5, 0.0), 0.5), "Minimum allowed: 0.5");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_min_check(std::nextafter(0.5, 0.0), 0.5),
+                                 "Minimum allowed: 0.5");
   // range_max_check: the maximum is not allowed, there is no lower bound
   range_max_check(4, 5);
   range_max_check(-1000000, 5);
   CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(5, 5), "Must be less than: 5");
   CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(6, 5), "Value:           6");
   range_max_check(std::nextafter(0.5, 0.0), 0.5);
-  CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(0.5, 0.5), "Must be less than: 0.5");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(0.5, 0.5),
+                                 "Must be less than: 0.5");
   // The message names where the check is
-  CHECK_THROW_EXCEPTION_CONTAINS(range_check(9, 0, 3), "Out of range error in file ");
-  CHECK_THROW_EXCEPTION_CONTAINS(range_check(9, 0, 3), "fp_exception_test.cc at line ");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(9, 0, 3),
+                                 "Out of range error in file ");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(9, 0, 3),
+                                 "fp_exception_test.cc at line ");
   // The three give the same Exception
   BOOST_CHECK_THROW(range_check(9, 0, 3), Exception);
   BOOST_CHECK_THROW(range_min_check(-9, 0), Exception);
@@ -203,7 +209,8 @@ BOOST_AUTO_TEST_CASE(short_message)
   // follows it.
   Exception e4(e2);
   e4 << "yz";
-  BOOST_CHECK_EQUAL(std::string(e4.what()).substr(0, 3 + bt.size()), "xyz" + bt);
+  BOOST_CHECK_EQUAL(std::string(e4.what()).substr(0, 3 + bt.size()),
+                    "xyz" + bt);
 }
 
 // Origin: F1 before starting (the ASan check), bug 221. Each what() built

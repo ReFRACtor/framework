@@ -13,14 +13,10 @@ BOOST_AUTO_TEST_CASE(basic)
   HdfFile h(test_data_dir() + "../../../input/common/input/l2_solar_model.h5");
   SolarContinuumTable s(h, "/Solar/Continuum/Continuum_1");
   blitz::Array<double, 1> wn(6);
-  wn = 12929.919173650407,
-    12979.909093131146,
-    13029.909012595777,
-    13079.908932060409,
-    13129.908851525041,
-    13179.908770989672;
-  blitz::Array<double, 1> 
-    res(s.solar_continuum_spectrum(wn).spectral_range().data());
+  wn = 12929.919173650407, 12979.909093131146, 13029.909012595777,
+  13079.908932060409, 13129.908851525041, 13179.908770989672;
+  blitz::Array<double, 1> res(
+      s.solar_continuum_spectrum(wn).spectral_range().data());
   BOOST_CHECK_CLOSE(res(0), 0.074169317782375899, 1e-8);
   BOOST_CHECK_CLOSE(res(1), 0.074112833998416228, 1e-8);
   BOOST_CHECK_CLOSE(res(2), 0.074054291569607758, 1e-8);
@@ -51,8 +47,12 @@ BOOST_AUTO_TEST_CASE(table_checks)
     h.write_attribute("Bad_size/spectrum/Units", "ph / s / m^2 / micron");
   }
   HdfFile f(fname);
-  CHECK_THROW_EXCEPTION_CONTAINS(SolarContinuumTable(f, "Bad_units", false), "Solar continuum spectrum units need to be commensurate with ph / (s * m * m * micron)");
-  CHECK_THROW_EXCEPTION_CONTAINS(SolarContinuumTable(f, "Bad_size", false), "wavenumber and spectrum need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(SolarContinuumTable(f, "Bad_units", false),
+                                 "Solar continuum spectrum units need to be "
+                                 "commensurate with ph / (s * m * m * micron)");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      SolarContinuumTable(f, "Bad_size", false),
+      "wavenumber and spectrum need to be the same size");
   std::remove(fname.c_str());
 }
 

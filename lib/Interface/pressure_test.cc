@@ -23,9 +23,12 @@ const std::string lamb = "lambertian_example_config.bin.gz";
 // of the surface pressure, which is the one coefficient.
 class TestPressure : public PressureImpBase {
 public:
-  TestPressure(const Array<double, 1>& C,
-               Pressure::TypePreference T = Pressure::PREFER_INCREASING_PRESSURE)
-    : PressureImpBase(C, T) {}
+  TestPressure(
+      const Array<double, 1>& C,
+      Pressure::TypePreference T = Pressure::PREFER_INCREASING_PRESSURE)
+    : PressureImpBase(C, T)
+  {
+  }
   virtual ~TestPressure() {}
 protected:
   void calc_pressure_grid() const override
@@ -44,7 +47,9 @@ class TestTemperature : public TemperatureImpBase {
 public:
   TestTemperature(const Array<double, 1>& C,
                   const boost::shared_ptr<Pressure>& P)
-    : TemperatureImpBase(C, P) {}
+    : TemperatureImpBase(C, P)
+  {
+  }
   virtual ~TestTemperature() {}
 protected:
   void calc_temperature_grid() const override
@@ -58,13 +63,25 @@ protected:
 // sizes given
 class TestTemperatureOffsetSized : public TemperatureOffset {
 public:
-  TestTemperatureOffsetSized(const boost::shared_ptr<Pressure>& P, int Npress, int Ntemp)
-    : TemperatureOffset(P, 0.0), npress(Npress), ntemp(Ntemp) {}
+  TestTemperatureOffsetSized(const boost::shared_ptr<Pressure>& P, int Npress,
+                             int Ntemp)
+    : TemperatureOffset(P, 0.0), npress(Npress), ntemp(Ntemp)
+  {
+  }
   virtual ~TestTemperatureOffsetSized() {}
   Array<double, 1> temperature_profile() const override
-  { Array<double, 1> r(ntemp); r = 270.0; return r; }
+  {
+    Array<double, 1> r(ntemp);
+    r = 270.0;
+    return r;
+  }
   Array<double, 1> pressure_profile() const override
-  { Array<double, 1> r(npress); for(int i = 0; i < npress; ++i) r(i) = 1e4 * (i + 1); return r; }
+  {
+    Array<double, 1> r(npress);
+    for(int i = 0; i < npress; ++i)
+      r(i) = 1e4 * (i + 1);
+    return r;
+  }
 private:
   int npress, ntemp;
 };
@@ -76,7 +93,7 @@ BOOST_FIXTURE_TEST_SUITE(pressure, GlobalFixture)
 BOOST_AUTO_TEST_CASE(altitude_defaults)
 {
   boost::shared_ptr<Altitude> a =
-    fixture_find<Altitude>(lamb, "AltitudeHydrostatic");
+      fixture_find<Altitude>(lamb, "AltitudeHydrostatic");
   BOOST_CHECK_EQUAL(base_print<Altitude>(*a), "Altitude");
   check_add_remove_observer<Altitude>(*a);
 }
@@ -109,7 +126,7 @@ BOOST_AUTO_TEST_CASE(pressure_imp_base)
 BOOST_AUTO_TEST_CASE(temperature_defaults)
 {
   boost::shared_ptr<Temperature> t =
-    fixture_find<Temperature>(lamb, "TemperatureMet");
+      fixture_find<Temperature>(lamb, "TemperatureMet");
   BOOST_CHECK_EQUAL(base_print<Temperature>(*t), "Temperature");
   check_add_remove_observer<Temperature>(*t);
   // The default of the base class, not the override
@@ -134,7 +151,7 @@ BOOST_AUTO_TEST_CASE(temperature_imp_base)
 BOOST_AUTO_TEST_CASE(temperature_offset)
 {
   boost::shared_ptr<TemperatureOffset> t0 =
-    fixture_find<TemperatureOffset>(lamb, "TemperatureMet");
+      fixture_find<TemperatureOffset>(lamb, "TemperatureMet");
   // Origin: plan FT9 step 4f, bug list row 158 (the snapshot held a
   // trailing newline)
   REFRACTOR_CHECK_SNAPSHOT("print", base_print<TemperatureOffset>(*t0));
@@ -176,12 +193,13 @@ BOOST_AUTO_TEST_CASE(temperature_offset_profile_checks)
   AutoDerivativeWithUnit<double> pr(5e4, units::Pa);
   // The temperature profile has a value for each pressure level
   TestTemperatureOffsetSized bad(p, 3, 2);
-  CHECK_THROW_EXCEPTION_CONTAINS(bad.temperature(pr),
-     "Size of pressure grid: 3 != size of temperature levels: 2");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      bad.temperature(pr),
+      "Size of pressure grid: 3 != size of temperature levels: 2");
   // And the interpolation needs two of them
   TestTemperatureOffsetSized one(p, 1, 1);
   CHECK_THROW_EXCEPTION_CONTAINS(one.temperature(pr),
-     "Must have at least 2 pressure level");
+                                 "Must have at least 2 pressure level");
 }
 
 // Origin: F0 step 9, bug 63: the caches of PressureImpBase and
@@ -191,16 +209,18 @@ BOOST_AUTO_TEST_CASE(temperature_offset_profile_checks)
 // no cast to GenericObject
 BOOST_AUTO_TEST_CASE(caches_written_as_generic_object)
 {
-  boost::shared_ptr<GenericObject> pc = boost::make_shared<PressureImpBaseCache>();
-  boost::shared_ptr<GenericObject> tc = boost::make_shared<TemperatureImpBaseCache>();
-  BOOST_CHECK(serialize_read_string<PressureImpBaseCache>
-              (serialize_write_string(pc)));
-  BOOST_CHECK(serialize_read_string<TemperatureImpBaseCache>
-              (serialize_write_string(tc)));
-  BOOST_CHECK(serialize_read_binary_string<PressureImpBaseCache>
-              (serialize_write_binary(pc)));
-  BOOST_CHECK(serialize_read_binary_string<TemperatureImpBaseCache>
-              (serialize_write_binary(tc)));
+  boost::shared_ptr<GenericObject> pc =
+      boost::make_shared<PressureImpBaseCache>();
+  boost::shared_ptr<GenericObject> tc =
+      boost::make_shared<TemperatureImpBaseCache>();
+  BOOST_CHECK(
+      serialize_read_string<PressureImpBaseCache>(serialize_write_string(pc)));
+  BOOST_CHECK(serialize_read_string<TemperatureImpBaseCache>(
+      serialize_write_string(tc)));
+  BOOST_CHECK(serialize_read_binary_string<PressureImpBaseCache>(
+      serialize_write_binary(pc)));
+  BOOST_CHECK(serialize_read_binary_string<TemperatureImpBaseCache>(
+      serialize_write_binary(tc)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

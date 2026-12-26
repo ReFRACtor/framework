@@ -30,7 +30,7 @@ BOOST_FIXTURE_TEST_SUITE(rayleigh, GlobalFixture)
 BOOST_AUTO_TEST_CASE(rayleigh_prints)
 {
   boost::shared_ptr<RayleighImpBase> r =
-    fixture_find<RayleighImpBase>(lamb, "RayleighYoung");
+      fixture_find<RayleighImpBase>(lamb, "RayleighYoung");
   BOOST_CHECK_EQUAL(base_print<Rayleigh>(*r), "Rayleigh");
   BOOST_CHECK_EQUAL(base_print<RayleighImpBase>(*r), "RayleighImpBase");
 }
@@ -39,7 +39,7 @@ BOOST_AUTO_TEST_CASE(rayleigh_prints)
 BOOST_AUTO_TEST_CASE(gas_absorption_defaults)
 {
   boost::shared_ptr<GasAbsorption> g =
-    fixture_find<GasAbsorption>(lamb, "AbscoHdf");
+      fixture_find<GasAbsorption>(lamb, "AbscoHdf");
   BOOST_CHECK_EQUAL(base_print<GasAbsorption>(*g), "GasAbsorption");
   // The default of the base class, not the override
   BOOST_CHECK_EQUAL(g->GasAbsorption::number_broadener(), 0);
@@ -64,7 +64,7 @@ BOOST_AUTO_TEST_CASE(cloud_and_initial_guess_prints)
 BOOST_AUTO_TEST_CASE(rt_atmosphere_defaults)
 {
   boost::shared_ptr<RtAtmosphere> a =
-    fixture_find<RtAtmosphere>(lamb, "AtmosphereStandard");
+      fixture_find<RtAtmosphere>(lamb, "AtmosphereStandard");
   BOOST_CHECK_EQUAL(base_print<RtAtmosphere>(*a), "RtAtmosphere");
   BOOST_CHECK_EQUAL(a->RtAtmosphere::subobject_list().size(), 0u);
   check_add_remove_observer<RtAtmosphere>(*a);
@@ -111,8 +111,10 @@ BOOST_AUTO_TEST_CASE(xsec_table_value_checks)
   short_values.value.resize(4, 1);
   short_values.value = 1e-20;
   short_values.units = Unit("cm^2");
-  CHECK_THROW_EXCEPTION_CONTAINS(XSecTableSimple(g, short_values, 1e20),
-     "The number of cross section values: 4 must be the same as the number of spectral grid values: 5");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      XSecTableSimple(g, short_values, 1e20),
+      "The number of cross section values: 4 must be the same as the number of "
+      "spectral grid values: 5");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

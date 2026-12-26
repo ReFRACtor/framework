@@ -8,33 +8,31 @@ BOOST_FIXTURE_TEST_SUITE(simple_fixed_spectrum_sampling, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  SimpleFixedSpectrumSampling t(1.0,4.99,0.5);
+  SimpleFixedSpectrumSampling t(1.0, 4.99, 0.5);
   Array<double, 1> t_expect(9);
   t_expect = 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5;
   BOOST_CHECK_EQUAL(t.number_spectrometer(), 1);
-  SpectralDomain dummy;		// Not used by SimpleFixedSpectrumSampling
+  SpectralDomain dummy; // Not used by SimpleFixedSpectrumSampling
   DoubleWithUnit dummy2;
-  BOOST_CHECK_MATRIX_CLOSE(t.spectral_domain(0, dummy, dummy2).wavenumber(), 
-			   t_expect);
+  BOOST_CHECK_MATRIX_CLOSE(t.spectral_domain(0, dummy, dummy2).wavenumber(),
+                           t_expect);
 }
 
 BOOST_AUTO_TEST_CASE(threespect)
 {
-  SimpleFixedSpectrumSampling t(1.0,4.99,0.5,
-			    1.0+1,4.99+1,0.5,
-			    1.0+2,4.99+2,0.5
-			    );
+  SimpleFixedSpectrumSampling t(1.0, 4.99, 0.5, 1.0 + 1, 4.99 + 1, 0.5, 1.0 + 2,
+                                4.99 + 2, 0.5);
   Array<double, 1> t_expect(9);
   t_expect = 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5;
   BOOST_CHECK_EQUAL(t.number_spectrometer(), 3);
-  SpectralDomain dummy;		// Not used by SimpleFixedSpectrumSampling
+  SpectralDomain dummy; // Not used by SimpleFixedSpectrumSampling
   DoubleWithUnit dummy2;
-  BOOST_CHECK_MATRIX_CLOSE(t.spectral_domain(0, dummy, dummy2).wavenumber(), 
-			   t_expect);
-  BOOST_CHECK_MATRIX_CLOSE(t.spectral_domain(1, dummy, dummy2).wavenumber(), 
-			   t_expect + 1);
-  BOOST_CHECK_MATRIX_CLOSE(t.spectral_domain(2, dummy, dummy2).wavenumber(), 
-			   t_expect + 2);
+  BOOST_CHECK_MATRIX_CLOSE(t.spectral_domain(0, dummy, dummy2).wavenumber(),
+                           t_expect);
+  BOOST_CHECK_MATRIX_CLOSE(t.spectral_domain(1, dummy, dummy2).wavenumber(),
+                           t_expect + 1);
+  BOOST_CHECK_MATRIX_CLOSE(t.spectral_domain(2, dummy, dummy2).wavenumber(),
+                           t_expect + 2);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

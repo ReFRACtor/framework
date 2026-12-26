@@ -6,24 +6,22 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void AbscoCoeff::serialize(Archive & ar,
-			const unsigned int version)
+void AbscoCoeff::serialize(Archive& ar, const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Absco)
-    & FP_NVP(cache_nline) & FP_NVP(hfile)
-    & FP_NVP(sb) & FP_NVP_(table_scale);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Absco) & FP_NVP(cache_nline) &
+      FP_NVP(hfile) & FP_NVP(sb) & FP_NVP_(table_scale);
   boost::serialization::split_member(ar, *this, version);
 }
 
 template<class Archive>
-void AbscoCoeff::save([[maybe_unused]] Archive & a,
-		    [[maybe_unused]] const unsigned int version) const
+void AbscoCoeff::save([[maybe_unused]] Archive& a,
+                      [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 template<class Archive>
-void AbscoCoeff::load([[maybe_unused]] Archive & ar,
-		    [[maybe_unused]] const unsigned int version)
+void AbscoCoeff::load([[maybe_unused]] Archive& ar,
+                      [[maybe_unused]] const unsigned int version)
 {
   load_file();
 }
@@ -33,11 +31,11 @@ FP_IMPLEMENT(AbscoCoeff);
 //-----------------------------------------------------------------------
 /// Read the given Absco file. You can optionally set the number of
 /// lines of data to cache, and a scaling to apply to the underlying
-/// table. 
+/// table.
 //-----------------------------------------------------------------------
 
 AbscoCoeff::AbscoCoeff(const std::string& Fname, double Table_scale,
-                   int Cache_nline)
+                       int Cache_nline)
 {
   load_file(Fname, Table_scale, Cache_nline);
 }
@@ -45,13 +43,12 @@ AbscoCoeff::AbscoCoeff(const std::string& Fname, double Table_scale,
 //-----------------------------------------------------------------------
 /// Read the given Absco file. You can optionally set the number of
 /// lines of data to cache, and a scaling to apply to the underlying
-/// table. 
+/// table.
 //-----------------------------------------------------------------------
 
-AbscoCoeff::AbscoCoeff(const std::string& Fname, 
-		       const SpectralBound& Spectral_bound,
-		       const std::vector<double>& Table_scale,
-		       int Cache_nline)
+AbscoCoeff::AbscoCoeff(const std::string& Fname,
+                       const SpectralBound& Spectral_bound,
+                       const std::vector<double>& Table_scale, int Cache_nline)
 {
   load_file(Fname, Spectral_bound, Table_scale, Cache_nline);
 }
@@ -74,8 +71,8 @@ void AbscoCoeff::load_file(const std::string& Fname)
 /// certain uses where changing the absco table can be useful.
 //-----------------------------------------------------------------------
 
-void AbscoCoeff::load_file(const std::string& Fname, double Table_scale, 
-                         int Cache_nline)
+void AbscoCoeff::load_file(const std::string& Fname, double Table_scale,
+                           int Cache_nline)
 {
   SpectralBound empty;
   std::vector<double> tscale;
@@ -89,10 +86,10 @@ void AbscoCoeff::load_file(const std::string& Fname, double Table_scale,
 /// certain uses where changing the absco table can be useful.
 //-----------------------------------------------------------------------
 
-void AbscoCoeff::load_file(const std::string& Fname, 
-                         const SpectralBound& Spectral_bound,
-                         const std::vector<double>& Table_scale,
-                         int Cache_nline)
+void AbscoCoeff::load_file(const std::string& Fname,
+                           const SpectralBound& Spectral_bound,
+                           const std::vector<double>& Table_scale,
+                           int Cache_nline)
 {
   sb = Spectral_bound;
   std::vector<double> tcopy(Table_scale);
@@ -105,10 +102,10 @@ void AbscoCoeff::load_file(const std::string& Fname,
 //-----------------------------------------------------------------------
 /// Internal reading of file, once we have set up our internal variables.
 //-----------------------------------------------------------------------
- 
+
 void AbscoCoeff::load_file()
-{  
-  if(sb.number_spectrometer() > 0 && 
+{
+  if(sb.number_spectrometer() > 0 &&
      static_cast<int>(table_scale_.size()) != sb.number_spectrometer()) {
     Exception e;
     e << "Table_scale size needs to match the number of spectrometers\n"
@@ -116,7 +113,8 @@ void AbscoCoeff::load_file()
       << "  Number spectrometer: " << sb.number_spectrometer();
     throw e;
   }
-  if(sb.number_spectrometer() ==0 && static_cast<int>(table_scale_.size()) != 1) {
+  if(sb.number_spectrometer() == 0 &&
+     static_cast<int>(table_scale_.size()) != 1) {
     Exception e;
     e << "Table_scale size needs to be exactly 1\n"
       << "  Table_scale size: " << table_scale_.size() << "\n";
@@ -132,14 +130,14 @@ void AbscoCoeff::load_file()
   read_cache_double.reference(blitz::Array<double, 2>());
 
   // Read optional metadata
-  if (hfile->has_object("Extent_Ranges")) {
-      extent_range.reference(hfile->read_field<double, 2>("Extent_Ranges"));
-      extent_index.reference(hfile->read_field<int, 2>("Extent_Indices"));
+  if(hfile->has_object("Extent_Ranges")) {
+    extent_range.reference(hfile->read_field<double, 2>("Extent_Ranges"));
+    extent_index.reference(hfile->read_field<int, 2>("Extent_Indices"));
   }
 
   // Read data fields
   ArrayWithUnit<double, 2> pgrid_unit =
-    hfile->read_field_with_unit<double, 2>("P_layer").convert(Unit("Pa"));
+      hfile->read_field_with_unit<double, 2>("P_layer").convert(Unit("Pa"));
   // Note that P_layer only has data where the temperature is also
   // available. So go through each layer and find the first P_layer
   // that is finite. We then save that value.
@@ -147,9 +145,9 @@ void AbscoCoeff::load_file()
   for(int i = 0; i < pgrid_unit.rows(); ++i) {
     bool have_value = false;
     for(int j = 0; j < pgrid_unit.cols(); ++j) {
-      if(!have_value && isfinite(pgrid_unit.value(i,j))) {
-	pgrid(i) = pgrid_unit.value(i,j);
-	have_value = true;
+      if(!have_value && isfinite(pgrid_unit.value(i, j))) {
+        pgrid(i) = pgrid_unit.value(i, j);
+        have_value = true;
       }
     }
     if(!have_value) {
@@ -159,19 +157,21 @@ void AbscoCoeff::load_file()
     }
   }
   ArrayWithUnit<double, 2> tgrid_unit =
-    hfile->read_field_with_unit<double, 2>("T_layer").convert(Unit("K"));
+      hfile->read_field_with_unit<double, 2>("T_layer").convert(Unit("K"));
   tgrid.reference(tgrid_unit.value);
   ArrayWithUnit<double, 1> sg =
-    hfile->read_field_with_unit<double, 1>("Spectral_Grid").convert_wave(Unit("cm^-1"));
+      hfile->read_field_with_unit<double, 1>("Spectral_Grid")
+          .convert_wave(Unit("cm^-1"));
   wngrid.reference(sg.value);
   wnfront = &wngrid(0);
-  cross_sec_coeff.reference(hfile->read_field<double, 3>("Cross_Section_coeffs"));
+  cross_sec_coeff.reference(
+      hfile->read_field<double, 3>("Cross_Section_coeffs"));
 
   // This may have a "\0" in it, so we create a string twice, the
   // second one ends at the first "\0".
   field_name = "Cross_Section_repvecs";
   // Determine if data is float or double. We use this to optimize the
-  // read. 
+  // read.
   H5::DataSet d = hfile->h5_file().openDataSet(field_name);
   if(d.getDataType().getSize() == 4)
     is_float_ = true;
@@ -180,12 +180,12 @@ void AbscoCoeff::load_file()
   if(hfile->has_object("H2O_VMR")) {
     bname.push_back("h2o");
     bvmr.push_back(hfile->read_field<double, 1>("H2O_VMR").copy());
-  } if(hfile->has_object("O2_VMR")) {
+  }
+  if(hfile->has_object("O2_VMR")) {
     bname.push_back("o2");
     bvmr.push_back(hfile->read_field<double, 1>("O2_VMR").copy());
   }
 }
-
 
 //-----------------------------------------------------------------------
 /// Find the array locations where the wavenumber is contained If no
@@ -208,41 +208,42 @@ void AbscoCoeff::wn_extent(double Wn_in, double& X, double& Y) const
 
 const std::pair<double*, double*> AbscoCoeff::wn_extent(double Wn_in) const
 {
-    if (extent_range.rows() > 0) {
-        // Find first valid range and return
-        for (int range_idx = 0; range_idx < extent_range.rows(); range_idx++) {
-            if (extent_range(range_idx, 0) <= Wn_in && Wn_in <= extent_range(range_idx, 1)) {
-                int beg_idx = extent_index(range_idx, 0);
-                int end_idx = extent_index(range_idx, 1);
-                // Remove const to satisfy std::pair constructor
-                double* beg_loc = const_cast<double*>(&wngrid(beg_idx));
-                double* end_loc = const_cast<double*>(&wngrid(end_idx));
-                return std::pair<double*, double*>(beg_loc, end_loc);
-            }
-        }
-
-        // If nothing matches in loop above then the wave number was not
-        // found within one of the ranges
-        Exception err;
-        err << "The ABSCO file " << hfile->file_name() 
-            << " does not have an extent that contains the wavenumber: "
-            << std::setprecision(8) << Wn_in;
-        throw err;
-    } else {
-        double* wnback = const_cast<double *>(&wngrid(wngrid.rows() - 1));
-
-        if (Wn_in >= *wnfront && Wn_in <= *wnback) {
-            return std::pair<double*, double*>(wnfront, wnback);
-        } else {
-            Exception err;
-            err << "The ASBCO file " << hfile->file_name() << "\n"
-                << " does not have data for wavenumber: " << Wn_in;
-            throw err;
-        }
+  if(extent_range.rows() > 0) {
+    // Find first valid range and return
+    for(int range_idx = 0; range_idx < extent_range.rows(); range_idx++) {
+      if(extent_range(range_idx, 0) <= Wn_in &&
+         Wn_in <= extent_range(range_idx, 1)) {
+        int beg_idx = extent_index(range_idx, 0);
+        int end_idx = extent_index(range_idx, 1);
+        // Remove const to satisfy std::pair constructor
+        double* beg_loc = const_cast<double*>(&wngrid(beg_idx));
+        double* end_loc = const_cast<double*>(&wngrid(end_idx));
+        return std::pair<double*, double*>(beg_loc, end_loc);
+      }
     }
+
+    // If nothing matches in loop above then the wave number was not
+    // found within one of the ranges
+    Exception err;
+    err << "The ABSCO file " << hfile->file_name()
+        << " does not have an extent that contains the wavenumber: "
+        << std::setprecision(8) << Wn_in;
+    throw err;
+  } else {
+    double* wnback = const_cast<double*>(&wngrid(wngrid.rows() - 1));
+
+    if(Wn_in >= *wnfront && Wn_in <= *wnback) {
+      return std::pair<double*, double*>(wnfront, wnback);
+    } else {
+      Exception err;
+      err << "The ASBCO file " << hfile->file_name() << "\n"
+          << " does not have data for wavenumber: " << Wn_in;
+      throw err;
+    }
+  }
 }
 
-double AbscoCoeff::table_scale(double wn) const 
+double AbscoCoeff::table_scale(double wn) const
 {
   if(sb.number_spectrometer() > 0) {
     int index = sb.spectral_index(DoubleWithUnit(wn, "cm^-1"));
@@ -256,26 +257,26 @@ double AbscoCoeff::table_scale(double wn) const
 // See base class for description
 bool AbscoCoeff::have_data(double wn) const
 {
-    try {
-      // If wn_extent does not exception, then we know we have
-      // a wavenumber that falls with in a range, no need to check again
-      // now just check that the table scale for a wn is non zero
-      wn_extent(wn);
-      return table_scale(wn) > 0.0;
-    } catch (const Exception& e) {
-      // If there is an exception that means wn_extent did 
-      // not find a valid wavenumber
-      return false;
-    }
+  try {
+    // If wn_extent does not exception, then we know we have
+    // a wavenumber that falls with in a range, no need to check again
+    // now just check that the table scale for a wn is non zero
+    wn_extent(wn);
+    return table_scale(wn) > 0.0;
+  } catch(const Exception& e) {
+    // If there is an exception that means wn_extent did
+    // not find a valid wavenumber
+    return false;
+  }
 }
 
 // Calculate the wn index number of the data.
-void AbscoCoeff::wn_index(double Wn_in, int& Wn_index, double & F) const
+void AbscoCoeff::wn_index(double Wn_in, int& Wn_index, double& F) const
 {
   // This will throw an exception if it can not find the wavenumber's locations
   auto extent = wn_extent(Wn_in);
 
-  double *wnptr = std::lower_bound(extent.first, extent.second, Wn_in);
+  double* wnptr = std::lower_bound(extent.first, extent.second, Wn_in);
   if(wnptr == extent.first) {
     F = 0.0;
     Wn_index = 0;
@@ -289,20 +290,23 @@ void AbscoCoeff::wn_index(double Wn_in, int& Wn_index, double & F) const
 // See base class for description
 Array<double, 3> AbscoCoeff::read_double(double Wn_in) const
 {
-  firstIndex i1; secondIndex i2; thirdIndex i3;
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
   double f;
   int wi;
   wn_index(Wn_in, wi, f);
-  if(wi < cache_double_lbound ||
-     wi >= cache_double_ubound ||
-     ((wi+1) < wngrid.rows() &&
-      (wi+1) >= cache_double_ubound))
+  if(wi < cache_double_lbound || wi >= cache_double_ubound ||
+     ((wi + 1) < wngrid.rows() && (wi + 1) >= cache_double_ubound))
     swap<double>(wi);
-  Array<double, 1> repvecs = read_cache<double>()(Range::all(), wi - cache_double_lbound);
-  Array<double, 1> repvecs2 = read_cache<double>()(Range::all(), wi+1 - cache_double_lbound);
+  Array<double, 1> repvecs =
+      read_cache<double>()(Range::all(), wi - cache_double_lbound);
+  Array<double, 1> repvecs2 =
+      read_cache<double>()(Range::all(), wi + 1 - cache_double_lbound);
   Array<double, 3> res(number_layer(), number_temperature(), 1);
-  res(Range::all(), Range::all(), 0) =
-    sum((repvecs(i3) * (1-f) + repvecs2(i3) * f) * cross_sec_coeff(i3, i2, i1), i3);
+  res(Range::all(), Range::all(), 0) = sum(
+      (repvecs(i3) * (1 - f) + repvecs2(i3) * f) * cross_sec_coeff(i3, i2, i1),
+      i3);
   return res;
 }
 
@@ -316,12 +320,10 @@ Array<float, 3> AbscoCoeff::read_float(double Wn_in) const
   double f;
   int wi;
   wn_index(Wn_in, wi, f);
-  if(wi < cache_float_lbound ||
-     wi >= cache_float_ubound ||
-     ((wi+1) < wngrid.rows() &&
-      (wi+1) >= cache_float_ubound))
+  if(wi < cache_float_lbound || wi >= cache_float_ubound ||
+     ((wi + 1) < wngrid.rows() && (wi + 1) >= cache_float_ubound))
     swap<float>(wi);
-  return read_cache<float>()(Range::all(), Range::all(), Range::all(), 
+  return read_cache<float>()(Range::all(), Range::all(), Range::all(),
                              wi - cache_float_lbound);
 }
 
@@ -343,14 +345,14 @@ template<class T> void AbscoCoeff::swap(int i) const
   size = cross_sec_coeff.rows(), std::min(nl, wngrid.rows() - start(1));
   bound_set<T>((i / cache_nline) * cache_nline, size(1));
   read_cache<T>()(Range::all(), Range(0, size(1) - 1)) =
-    hfile->read_field<T, 2>(field_name, start, size);
+      hfile->read_field<T, 2>(field_name, start, size);
 }
 
 void AbscoCoeff::print(std::ostream& Os) const
 {
   Os << "AbscoCoeff" << "\n"
      << "  File name:    " << hfile->file_name() << "\n";
-  if(sb.number_spectrometer() ==0)
+  if(sb.number_spectrometer() == 0)
     Os << "  Scale factor: " << table_scale_[0] << "\n";
   else {
     Os << "  Scale factor: [";

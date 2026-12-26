@@ -12,7 +12,7 @@
 #include "max_a_posteriori.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
    Before running L2 full physics, we need to create the solver that
    we will be using.
 
@@ -25,51 +25,51 @@ class L2FpConfiguration : public Printable<L2FpConfiguration> {
 public:
   virtual ~L2FpConfiguration() {}
 
-//-----------------------------------------------------------------------
-/// Logger to use.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Logger to use.
+  //-----------------------------------------------------------------------
 
   virtual boost::shared_ptr<LogImp> logger() const = 0;
 
-//-----------------------------------------------------------------------
-/// Forward model. Everything should be initialized to the initial guess.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Forward model. Everything should be initialized to the initial guess.
+  //-----------------------------------------------------------------------
 
   virtual boost::shared_ptr<ForwardModel> forward_model() const = 0;
 
-//-----------------------------------------------------------------------
-/// Solver.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Solver.
+  //-----------------------------------------------------------------------
 
   virtual boost::shared_ptr<ConnorSolver> solver() const = 0;
 
-//-----------------------------------------------------------------------
-/// Iterative solver.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Iterative solver.
+  //-----------------------------------------------------------------------
 
   virtual boost::shared_ptr<IterativeSolver> iterative_solver() const = 0;
 
-//-----------------------------------------------------------------------
-/// Maximum a posteriori.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Maximum a posteriori.
+  //-----------------------------------------------------------------------
 
   virtual boost::shared_ptr<MaxAPosteriori> max_a_posteriori() const = 0;
 
-//-----------------------------------------------------------------------
-/// Initial guess.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Initial guess.
+  //-----------------------------------------------------------------------
 
   virtual boost::shared_ptr<InitialGuess> initial_guess() const = 0;
 
-//-----------------------------------------------------------------------
-/// Create output, for both a normal run and for an error run (either
-/// or both can be null if we don't want output).
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Create output, for both a normal run and for an error run (either
+  /// or both can be null if we don't want output).
+  //-----------------------------------------------------------------------
 
   virtual void output(boost::shared_ptr<Output>& Regular_output,
-		      boost::shared_ptr<Output>& Error_output) const = 0;
+                      boost::shared_ptr<Output>& Error_output) const = 0;
 
-  virtual void print(std::ostream& Os) const {Os << "L2FpConfiguration";}
+  virtual void print(std::ostream& Os) const { Os << "L2FpConfiguration"; }
 };
 }
 #endif

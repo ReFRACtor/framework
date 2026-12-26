@@ -12,7 +12,7 @@ BOOST_AUTO_TEST_CASE(sorted_check)
   std::vector<double> wn_ok = {1.0, 2.0, 3.0};
   std::vector<double> wn_bad = {1.0, 3.0, 2.0};
   std::vector<double> wn_same = {1.0, 1.0, 2.0};
-  std::vector<Array<double, 2> > pf;
+  std::vector<Array<double, 2>> pf;
   for(int i = 0; i < 3; ++i) {
     pf.push_back(Array<double, 2>(2, 1));
     pf.back() = 1.0 + i;
@@ -20,13 +20,13 @@ BOOST_AUTO_TEST_CASE(sorted_check)
   // Interpolation between the first two points
   ScatteringMomentInterpolate ok(wn_ok.begin(), wn_ok.end(), pf.begin());
   BOOST_CHECK_CLOSE(ok(1.5)(0, 0), 1.5, 1e-10);
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (ScatteringMomentInterpolate(wn_bad.begin(), wn_bad.end(), pf.begin()),
-     "X needs to be sorted");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      ScatteringMomentInterpolate(wn_bad.begin(), wn_bad.end(), pf.begin()),
+      "X needs to be sorted");
   // Equal points are refused too
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (ScatteringMomentInterpolate(wn_same.begin(), wn_same.end(), pf.begin()),
-     "X needs to be sorted");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      ScatteringMomentInterpolate(wn_same.begin(), wn_same.end(), pf.begin()),
+      "X needs to be sorted");
 }
 
 // Origin: F0 step 9, bug 83. Asking for as many moments as the table
@@ -47,7 +47,8 @@ BOOST_AUTO_TEST_CASE(number_moments)
   BOOST_CHECK_MATRIX_CLOSE(s(13000), mid);
   // nummom is the highest moment, so nummom + 1 rows
   for(int nummom = 0; nummom < 6; ++nummom) {
-    BOOST_TEST_CONTEXT("nummom " << nummom) {
+    BOOST_TEST_CONTEXT("nummom " << nummom)
+    {
       Array<double, 2> r = s(13000, nummom);
       BOOST_CHECK_EQUAL(r.rows(), nummom + 1);
       BOOST_CHECK_EQUAL(r.cols(), 6);
@@ -66,7 +67,7 @@ BOOST_AUTO_TEST_CASE(number_moments)
   }
   // Through ScatteringMomentInterpolate
   std::vector<double> wn = {12900, 13100};
-  std::vector<Array<double, 2> > pf = {p1, p2};
+  std::vector<Array<double, 2>> pf = {p1, p2};
   ScatteringMomentInterpolate si(wn.begin(), wn.end(), pf.begin());
   Array<double, 2> r = si(13000, 3);
   BOOST_CHECK_EQUAL(r.rows(), 4);

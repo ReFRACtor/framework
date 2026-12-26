@@ -25,7 +25,8 @@ std::string FullPhysics::expandvars(const std::string& Fin)
     wordfree(&r);
   if(status != 0) {
     Exception e;
-    e << "expandvars failed for string '" << Fin << "' (wordexp error " << status << ")";
+    e << "expandvars failed for string '" << Fin << "' (wordexp error "
+      << status << ")";
     throw e;
   }
   // No words (an empty string, or an unset variable) expands to an

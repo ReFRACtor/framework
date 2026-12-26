@@ -7,23 +7,22 @@ using namespace blitz;
 using namespace H5;
 
 template<class Archive>
-void HdfFile::serialize(Archive & ar,
-			const unsigned int version)
+void HdfFile::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(HdfFile);
-  ar & FP_NVP(fname) & FP_NVP_(mode);
+  ar& FP_NVP(fname) & FP_NVP_(mode);
   boost::serialization::split_member(ar, *this, version);
 }
 template<class Archive>
-void HdfFile::save([[maybe_unused]] Archive & ar,
-		   [[maybe_unused]] const unsigned int version) const
+void HdfFile::save([[maybe_unused]] Archive& ar,
+                   [[maybe_unused]] const unsigned int version) const
 {
   // Nothing more to do
 }
 
 template<class Archive>
-void HdfFile::load([[maybe_unused]] Archive & ar,
-		   [[maybe_unused]] const unsigned int version) 
+void HdfFile::load([[maybe_unused]] Archive& ar,
+                   [[maybe_unused]] const unsigned int version)
 {
   init();
 }
@@ -42,7 +41,8 @@ std::string hdf_file_read_string(const HdfFile& h, const std::string& fname)
   return h.read_field<std::string>(fname);
 }
 
-std::vector<std::string> hdf_file_read_string_vector(const HdfFile& h, const std::string& fname)
+std::vector<std::string> hdf_file_read_string_vector(const HdfFile& h,
+                                                     const std::string& fname)
 {
   blitz::Array<std::string, 1> str_arr = h.read_field<std::string, 1>(fname);
   std::vector<std::string> result;
@@ -51,12 +51,14 @@ std::vector<std::string> hdf_file_read_string_vector(const HdfFile& h, const std
   return result;
 }
 
-std::vector<std::string> hdf_file_read_string_vector_row(const HdfFile& h, const std::string& fname, [[maybe_unused]] int row)
+std::vector<std::string>
+hdf_file_read_string_vector_row(const HdfFile& h, const std::string& fname,
+                                [[maybe_unused]] int row)
 {
   blitz::Array<std::string, 2> str_arr = h.read_field<std::string, 2>(fname);
   std::vector<std::string> result;
   for(int i = 0; i < str_arr.cols(); i++)
-    result.push_back(str_arr(0,i));
+    result.push_back(str_arr(0, i));
   return result;
 }
 
@@ -80,78 +82,73 @@ double hdf_file_read_double_scalar(const HdfFile& h, const std::string& gname)
   return h.read_field<double>(gname);
 }
 
-Array<double, 1> hdf_file_read_double_1d(const HdfFile& h, 
+Array<double, 1> hdf_file_read_double_1d(const HdfFile& h,
                                          const std::string& fname)
 {
   return h.read_field<double, 1>(fname);
 }
 
-double hdf_file_read_double_1d_i(const HdfFile& h, 
-                                 const std::string& fname,
+double hdf_file_read_double_1d_i(const HdfFile& h, const std::string& fname,
                                  int I)
 {
-  blitz::TinyVector<int,1> start;
-  blitz::TinyVector<int,1> sz;  
+  blitz::TinyVector<int, 1> start;
+  blitz::TinyVector<int, 1> sz;
   start = I;
   sz = 1;
   return h.read_field<double, 1>(fname, start, sz)(0);
 }
 
-ArrayWithUnit<double, 1> hdf_file_read_double_with_unit_1d(const HdfFile& h, 
-                                                           const std::string& fname)
+ArrayWithUnit<double, 1>
+hdf_file_read_double_with_unit_1d(const HdfFile& h, const std::string& fname)
 {
   return h.read_field_with_unit<double, 1>(fname);
 }
 
-
-Array<double, 2> hdf_file_read_double_2d(const HdfFile& h, 
+Array<double, 2> hdf_file_read_double_2d(const HdfFile& h,
                                          const std::string& fname)
 {
   return h.read_field<double, 2>(fname);
 }
 
-double hdf_file_read_double_2d_i(const HdfFile& h, 
-                               const std::string& fname,
-                               int I, int J)
+double hdf_file_read_double_2d_i(const HdfFile& h, const std::string& fname,
+                                 int I, int J)
 {
-  blitz::TinyVector<int,2> start;
-  blitz::TinyVector<int,2> sz;  
+  blitz::TinyVector<int, 2> start;
+  blitz::TinyVector<int, 2> sz;
   start = I, J;
   sz = 1, 1;
   return h.read_field<double, 2>(fname, start, sz)(0, 0);
 }
 
-ArrayWithUnit<double, 2> hdf_file_read_double_with_unit_2d(const HdfFile& h, 
-                                                           const std::string& fname)
+ArrayWithUnit<double, 2>
+hdf_file_read_double_with_unit_2d(const HdfFile& h, const std::string& fname)
 {
   return h.read_field_with_unit<double, 2>(fname);
 }
 
-
-Array<double, 3> hdf_file_read_double_3d(const HdfFile& h, 
+Array<double, 3> hdf_file_read_double_3d(const HdfFile& h,
                                          const std::string& fname)
 {
   return h.read_field<double, 3>(fname);
 }
 
-double hdf_file_read_double_3d_i(const HdfFile& h, 
-                               const std::string& fname,
-                               int I, int J, int K)
+double hdf_file_read_double_3d_i(const HdfFile& h, const std::string& fname,
+                                 int I, int J, int K)
 {
-  blitz::TinyVector<int,3> start;
-  blitz::TinyVector<int,3> sz;  
+  blitz::TinyVector<int, 3> start;
+  blitz::TinyVector<int, 3> sz;
   start = I, J, K;
   sz = 1, 1, 1;
   return h.read_field<double, 3>(fname, start, sz)(0, 0, 0);
 }
 
-ArrayWithUnit<double, 3> hdf_file_read_double_with_unit_3d(const HdfFile& h, 
-                                         const std::string& fname)
+ArrayWithUnit<double, 3>
+hdf_file_read_double_with_unit_3d(const HdfFile& h, const std::string& fname)
 {
   return h.read_field_with_unit<double, 3>(fname);
 }
 
-Array<double, 4> hdf_file_read_double_4d(const HdfFile& h, 
+Array<double, 4> hdf_file_read_double_4d(const HdfFile& h,
                                          const std::string& fname)
 {
   return h.read_field<double, 4>(fname);
@@ -164,85 +161,78 @@ Array<double, 3> hdf_file_read_double_4d_sounding(const HdfFile& h,
                                                   int Sounding_num)
 {
   TinyVector<int, 4> shp = h.read_shape<4>(fname);
-  TinyVector<int,4> start;
-  TinyVector<int,4> sz;  
+  TinyVector<int, 4> start;
+  TinyVector<int, 4> sz;
   start = 0, Sounding_num, 0, 0;
   sz = shp(0), 1, shp(2), shp(3);
-  return h.read_field<double, 4>(fname, start, sz)(Range::all(), 0, 
+  return h.read_field<double, 4>(fname, start, sz)(Range::all(), 0,
                                                    Range::all(), Range::all());
 }
 
-
-double hdf_file_read_double_4d_i(const HdfFile& h, 
-                               const std::string& fname,
-                               int I, int J, int K, int L)
+double hdf_file_read_double_4d_i(const HdfFile& h, const std::string& fname,
+                                 int I, int J, int K, int L)
 {
-  blitz::TinyVector<int,4> start;
-  blitz::TinyVector<int,4> sz;  
+  blitz::TinyVector<int, 4> start;
+  blitz::TinyVector<int, 4> sz;
   start = I, J, K, L;
   sz = 1, 1, 1, 1;
   return h.read_field<double, 4>(fname, start, sz)(0, 0, 0, 0);
 }
 
-Array<double, 5> hdf_file_read_double_5d(const HdfFile& h, 
+Array<double, 5> hdf_file_read_double_5d(const HdfFile& h,
                                          const std::string& fname)
 {
   return h.read_field<double, 5>(fname);
 }
 
-Array<double, 1> hdf_file_apriori(const HdfFile& h, 
-                                  const std::string& gname)
+Array<double, 1> hdf_file_apriori(const HdfFile& h, const std::string& gname)
 {
   return h.read_field<double, 1>(gname + "/a_priori");
 }
 
-ArrayWithUnit<double, 1> hdf_file_apriori_with_unit(const HdfFile& h, 
+ArrayWithUnit<double, 1> hdf_file_apriori_with_unit(const HdfFile& h,
                                                     const std::string& gname)
 {
   return h.read_field_with_unit<double, 1>(gname + "/a_priori");
 }
 
-Array<double, 1> hdf_file_apriori2(const HdfFile& h, 
-                                   const std::string& gname,
+Array<double, 1> hdf_file_apriori2(const HdfFile& h, const std::string& gname,
                                    int row)
 {
   return h.read_field<double, 2>(gname + "/a_priori")(row, Range::all());
 }
 
-Array<double, 1> hdf_file_apriori3(const HdfFile& h, 
-                                   const std::string& gname,
+Array<double, 1> hdf_file_apriori3(const HdfFile& h, const std::string& gname,
                                    int row, int col)
 {
   return h.read_field<double, 3>(gname + "/a_priori")(row, col, Range::all());
 }
 
-ArrayWithUnit<double, 1> hdf_file_apriori2_with_unit(const HdfFile& h, 
-                                                     const std::string& gname,
-                                                     int row)
+ArrayWithUnit<double, 1>
+hdf_file_apriori2_with_unit(const HdfFile& h, const std::string& gname, int row)
 {
-  ArrayWithUnit<double, 1> res = h.read_field_with_unit<double, 2>(gname + "/a_priori")(row, Range::all());
+  ArrayWithUnit<double, 1> res =
+      h.read_field_with_unit<double, 2>(gname + "/a_priori")(row, Range::all());
   return res;
 }
 
-Array<double, 2> hdf_file_covariance(const HdfFile& h, 
-                                     const std::string& gname)
+Array<double, 2> hdf_file_covariance(const HdfFile& h, const std::string& gname)
 {
   return h.read_field<double, 2>(gname + "/covariance");
 }
 
-Array<double, 2> hdf_file_covariance2(const HdfFile& h, 
-                                      const std::string& gname,
-                                      int row)
+Array<double, 2> hdf_file_covariance2(const HdfFile& h,
+                                      const std::string& gname, int row)
 {
-  return h.read_field<double, 3>(gname + "/covariance")(row, Range::all(), 
+  return h.read_field<double, 3>(gname + "/covariance")(row, Range::all(),
                                                         Range::all());
 }
 
-Array<double, 2> hdf_file_covariance3(const HdfFile& h, 
-                                      const std::string& gname,
-                                      int row, int col)
+Array<double, 2> hdf_file_covariance3(const HdfFile& h,
+                                      const std::string& gname, int row,
+                                      int col)
 {
-  return h.read_field<double, 4>(gname + "/covariance")(row, col, Range::all(), 
+  return h.read_field<double, 4>(gname + "/covariance")(row, col, Range::all(),
                                                         Range::all());
 }
 
@@ -282,19 +272,20 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Open the given file with the given mode. Note that we call
-/// expandvars on the Fname, so you can use all the standard shell
-/// expansions in the file (e.g., "$abscodir/blah"). This can be
-/// particular useful for serialization where you might serialize a
-/// HdfFile on one system and load it on another. If the file name
-/// include environment variables the expansion will work from one
-/// system to the other (e.g., "/machine1/absco" and
-/// "/machine2/otherpath/absco")
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Open the given file with the given mode. Note that we call
+    /// expandvars on the Fname, so you can use all the standard shell
+    /// expansions in the file (e.g., "$abscodir/blah"). This can be
+    /// particular useful for serialization where you might serialize a
+    /// HdfFile on one system and load it on another. If the file name
+    /// include environment variables the expansion will work from one
+    /// system to the other (e.g., "/machine1/absco" and
+    /// "/machine2/otherpath/absco")
+    //-----------------------------------------------------------------------
 
-HdfFile::HdfFile(const std::string& Fname, Mode M)
-: fname(Fname), mode_(M)
+    HdfFile::HdfFile(const std::string& Fname, Mode M)
+  : fname(Fname),
+mode_(M)
 {
   init();
 }
@@ -316,49 +307,50 @@ void HdfFile::init()
   case CREATE:
     flag = H5F_ACC_TRUNC;
     break;
-  default:
-    {
-      Exception e;
-      e << "Unknown HdfFile mode " << static_cast<int>(mode_);
-      throw e;
-    }
+  default: {
+    Exception e;
+    e << "Unknown HdfFile mode " << static_cast<int>(mode_);
+    throw e;
   }
-  H5::Exception::dontPrint();        // We'll report exceptions ourself,
-                                // don't have HDF library print
-                                // Warning messages.
+  }
+  H5::Exception::dontPrint(); // We'll report exceptions ourself,
+                              // don't have HDF library print
+                              // Warning messages.
   try {
 
     FileAccPropList file_access = FileAccPropList();
     file_access.setFcloseDegree(H5F_CLOSE_SEMI);
 
-    h.reset(new H5File(expandvars(fname), flag,
-		       FileCreatPropList::DEFAULT, file_access));
+    h.reset(new H5File(expandvars(fname), flag, FileCreatPropList::DEFAULT,
+                       file_access));
   } catch(const H5::Exception& e) {
     Exception en;
-    en << "While trying to open file '" << fname 
+    en << "While trying to open file '" << fname
        << "' a HDF 5 Exception thrown:\n"
        << "  " << e.getDetailMsg();
     throw en;
   }
 }
-    
+
 //-----------------------------------------------------------------------
 /// Determine if Dataname contains a group, and if it does then create
 /// it if we haven't already done so.
 //-----------------------------------------------------------------------
 
 // In HDF5 1.10: "CommonFG will be deprecated in future releases. In 1.10.1, most member functions are moved to H5Location."
-#if H5_VERSION_GE(1,10,1)
-void HdfFile::create_group_if_needed(const std::string& Dataname, H5::H5Location& Parent)
+#if H5_VERSION_GE(1, 10, 1)
+void HdfFile::create_group_if_needed(const std::string& Dataname,
+                                     H5::H5Location& Parent)
 #else
-void HdfFile::create_group_if_needed(const std::string& Dataname, H5::CommonFG& Parent)
+void HdfFile::create_group_if_needed(const std::string& Dataname,
+                                     H5::CommonFG& Parent)
 #endif
 {
   size_t i = Dataname.find_first_of('/');
-  if(i ==std::string::npos)
+  if(i == std::string::npos)
     return;
-  if(i ==0)                        // If "/" is at beginning, then just
-                                // strip it off
+  if(i == 0) // If "/" is at beginning, then just
+             // strip it off
     create_group_if_needed(Dataname.substr(i + 1), Parent);
   else {
     std::string gname = Dataname.substr(0, i);
@@ -386,7 +378,7 @@ bool HdfFile::is_group(const std::string& Objname) const
 //-----------------------------------------------------------------------
 
 // In HDF5 1.10: "CommonFG will be deprecated in future releases. In 1.10.1, most member functions are moved to H5Location."
-#if H5_VERSION_GE(1,10,1)
+#if H5_VERSION_GE(1, 10, 1)
 bool HdfFile::is_present(const std::string& Objname,
                          const H5::H5Location& Parent) const
 {
@@ -439,10 +431,10 @@ H5::Attribute HdfFile::open_attribute(const std::string& Aname) const
   }
   std::string gname = Aname.substr(0, i);
   std::string aname = Aname.substr(i + 1);
-  
+
   // Add slash for root so attributes can be succesfully pulled out of the root file level group
-  if (gname.length() == 0) {
-      gname = "/";
+  if(gname.length() == 0) {
+    gname = "/";
   }
 
   if(is_group(gname)) {
@@ -465,8 +457,7 @@ Unit HdfFile::read_units(const std::string& Dataname) const
   // has a older "Unit" attribute. Provide limited support for this
   // older format, so we can read the older data. This support can go
   // away in the future when we don't need this support any longer.
-  if(has_attribute(Dataname + "/Unit") &&
-     !has_attribute(Dataname + "/Units")) {
+  if(has_attribute(Dataname + "/Unit") && !has_attribute(Dataname + "/Units")) {
     std::string u = read_attribute<std::string>(Dataname + "/Unit");
     if(u == "Rotation_deg")
       res = units::deg;
@@ -479,8 +470,8 @@ Unit HdfFile::read_units(const std::string& Dataname) const
     else if(u == "Wavelength_microns")
       res = units::micron;
     else
-      throw Exception("Unrecognized unit '" + u + " found for attribute "
-                      + Dataname + "/Unit");
+      throw Exception("Unrecognized unit '" + u + " found for attribute " +
+                      Dataname + "/Unit");
     // netcdf files use the name "units", so check for this first.
   } else if(has_attribute(Dataname + "/units")) {
     std::string t = read_attribute<std::string>(Dataname + "/units");
@@ -501,8 +492,9 @@ Unit HdfFile::read_units(const std::string& Dataname) const
 /// Create a new attribute
 //-----------------------------------------------------------------------
 
-H5::Attribute HdfFile::create_attribute(const std::string& Aname, 
-                const H5::DataSpace& Ds, const H5::DataType& P)
+H5::Attribute HdfFile::create_attribute(const std::string& Aname,
+                                        const H5::DataSpace& Ds,
+                                        const H5::DataType& P)
 {
   size_t i = Aname.find_last_of('/');
   if(i == std::string::npos) {
@@ -534,8 +526,7 @@ H5::Attribute HdfFile::create_attribute(const std::string& Aname,
 //-----------------------------------------------------------------------
 
 void HdfFile::dimension_metadata(const std::string& Name,
-                                 const std::string& Description,
-                                 int Size)
+                                 const std::string& Description, int Size)
 {
   write_attribute("/Dimensions/" + Name + "/Size", Size);
   write_attribute("/Dimensions/" + Name + "/Description", Description);
@@ -579,8 +570,7 @@ void HdfFile::shape_metadata(const std::string& Name, const std::string& Dim1,
 //-----------------------------------------------------------------------
 
 void HdfFile::shape_metadata(const std::string& Name, const std::string& Dim1,
-                             const std::string& Dim2,
-                             const std::string& Dim3)
+                             const std::string& Dim2, const std::string& Dim3)
 {
   write_attribute("/Shapes/" + Name + "/Rank", 3);
   std::vector<std::string> dim;
@@ -602,15 +592,15 @@ void HdfFile::shape_metadata(const std::string& Name, const std::string& Dim1,
 
 void HdfFile::write_type(const std::string& Dataname, const H5::DataType& P)
 {
-  if(P ==PredType::NATIVE_INT32)
+  if(P == PredType::NATIVE_INT32)
     write_attribute(Dataname + "/Type", "Int32");
-  else if(P ==PredType::NATIVE_FLOAT)
+  else if(P == PredType::NATIVE_FLOAT)
     write_attribute(Dataname + "/Type", "Float32");
   // we just ignore this if we don't recognize the type.
 }
 
 void HdfFile::print(std::ostream& Os) const
 {
-  Os << "HdfFile: \n" 
+  Os << "HdfFile: \n"
      << "  File name: " << file_name() << "\n";
 }

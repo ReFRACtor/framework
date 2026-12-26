@@ -5,7 +5,7 @@
 #include "observer.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   Most of our state element follow the same pattern - some basic
   set of coefficients that possibly map to a StateVector, and some
   basic summary of things calculated from the coefficients (possibly
@@ -21,49 +21,51 @@ namespace FullPhysics {
   to C++ (e.g., a python only class uses the GenericState.
 *******************************************************************/
 class GenericState : public Printable<GenericState>,
-		     virtual public StateVectorObserver,
-		     public Observable<GenericState> {
+                     virtual public StateVectorObserver,
+                     public Observable<GenericState> {
 public:
   // Pure, so this stays an abstract class: Boost serialization writes a
   // pointer to an abstract class differently, and archives depend on it.
   virtual ~GenericState() = 0;
 
-  void add_observer(Observer<GenericState>& Obs) override 
-  { add_observer_do(Obs, *this);}
+  void add_observer(Observer<GenericState>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
 
-  void remove_observer(Observer<GenericState>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void remove_observer(Observer<GenericState>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
-  virtual void print(std::ostream& Os) const
-  { Os << "GenericState";}
+  virtual void print(std::ostream& Os) const { Os << "GenericState"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-inline GenericState::~GenericState() {}
+inline GenericState::~GenericState()
+{
+}
 
-class GenericStateImpBase :
-    virtual public SubStateVectorArray<GenericState> {
+class GenericStateImpBase : virtual public SubStateVectorArray<GenericState> {
 public:
   GenericStateImpBase() {}
   virtual ~GenericStateImpBase() {}
 
-  std::string sub_state_identifier() const override
-  { return "generic_state"; }
+  std::string sub_state_identifier() const override { return "generic_state"; }
   std::string state_vector_name_i(int i) const override;
-  void print(std::ostream& Os) const override
-  { Os << "GenericStateImpBase";}
+  void print(std::ostream& Os) const override { Os << "GenericStateImpBase"; }
 
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 typedef SubStateVectorArray<GenericState> SubStateVectorArrayGenericState;
 }
-  
+
 FP_EXPORT_KEY(GenericState);
 FP_EXPORT_OBSERVER_KEY(GenericState);
 FP_EXPORT_KEY(GenericStateImpBase)

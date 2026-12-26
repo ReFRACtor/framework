@@ -13,20 +13,23 @@
 using namespace FullPhysics;
 using namespace blitz;
 
-bool check_brdf_inputs(boost::shared_ptr<VLidortRtDriver>& vlidort_driver) {
+bool check_brdf_inputs(boost::shared_ptr<VLidortRtDriver>& vlidort_driver)
+{
   VLidort_Vbrdf_Sup_Accessories vbrdf_check = VLidort_Vbrdf_Sup_Accessories(
       vlidort_driver->vlidort_interface()->vlidort_fixin_ptr(),
       vlidort_driver->vlidort_interface()->vlidort_modin_ptr(),
       vlidort_driver->vlidort_brdf_interface()->vbrdf_sup_in_ptr());
   vbrdf_check.vbrdf_input_check();
 
-  VLidort_Exception_Handling& vbrdf_check_status = vbrdf_check.vlidort_vbrdfcheck_status();
+  VLidort_Exception_Handling& vbrdf_check_status =
+      vbrdf_check.vlidort_vbrdfcheck_status();
   VLidort_Pars vlid_pars = VLidort_Pars::instance();
 
-  if (vbrdf_check_status.ts_status_inputcheck() != vlid_pars.vlidort_success())
+  if(vbrdf_check_status.ts_status_inputcheck() != vlid_pars.vlidort_success())
     std::cerr << vbrdf_check_status << std::endl;
 
-  return vbrdf_check_status.ts_status_inputcheck() == vlid_pars.vlidort_success();
+  return vbrdf_check_status.ts_status_inputcheck() ==
+         vlid_pars.vlidort_success();
 }
 
 //=======================================================================
@@ -36,12 +39,12 @@ bool check_brdf_inputs(boost::shared_ptr<VLidortRtDriver>& vlidort_driver) {
 
 BOOST_FIXTURE_TEST_SUITE(vlidort_driver_lambertian_solar, GlobalFixture)
 
-class Fixture1 : public VLidortDriverLambertianFixture
-{
+class Fixture1 : public VLidortDriverLambertianFixture {
 public:
   Fixture1() : VLidortDriverLambertianFixture(1) {}
 
-  void run_test(boost::shared_ptr<VLidortRtDriver>& driver) {
+  void run_test(boost::shared_ptr<VLidortRtDriver>& driver)
+  {
     Array<double, 1> refl_calc;
     Array<double, 1> refl_expected(1);
 
@@ -49,50 +52,51 @@ public:
     // Surface only
     surface_params(0) = 1.0;
 
-    taur = 1.0e-6/nlayer;
-    taug = 1.0e-6/nlayer;
+    taur = 1.0e-6 / nlayer;
+    taug = 1.0e-6 / nlayer;
 
     od = taur + taug;
     ssa.value() = taur / od.value();
 
-    refl_calc.reference(driver->reflectance_calculate(heights, sza(0), zen(0), azm(0),
-                                                      surface_type, surface_params,
-                                                      od.value(), ssa.value(), pf.value()));
+    refl_calc.reference(driver->reflectance_calculate(
+        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        od.value(), ssa.value(), pf.value()));
 
     // Surface only = 1/pi. Tolerance is a percentage difference.
-    refl_expected = 1/OldConstant::pi * surface_params(0);
+    refl_expected = 1 / OldConstant::pi * surface_params(0);
     BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-3);
 
     ////////////////
     // Gas + Surface
     surface_params(0) = 1.0;
 
-    taur = 1.0e-6/nlayer;
-    taug = 1.0/nlayer;
+    taur = 1.0e-6 / nlayer;
+    taug = 1.0 / nlayer;
 
     od = taur + taug;
     ssa.value() = taur / od.value();
 
-    refl_calc.reference(driver->reflectance_calculate(heights, sza(0), zen(0), azm(0),
-                                                      surface_type, surface_params,
-                                                      od.value(), ssa.value(), pf.value()));
+    refl_calc.reference(driver->reflectance_calculate(
+        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        od.value(), ssa.value(), pf.value()));
 
-    refl_expected = 1/OldConstant::pi * exp(-1/cos(sza(0))) * exp(-1/cos(zen(0)));
+    refl_expected =
+        1 / OldConstant::pi * exp(-1 / cos(sza(0))) * exp(-1 / cos(zen(0)));
     BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-3);
 
     ////////////////
     // Rayleigh only
     surface_params(0) = 0.0;
 
-    taur = 2.0e-2/nlayer;
-    taug = 1.0e-6/nlayer;
+    taur = 2.0e-2 / nlayer;
+    taug = 1.0e-6 / nlayer;
 
     od = taur + taug;
     ssa.value() = taur / od.value();
 
-    refl_calc.reference(driver->reflectance_calculate(heights, sza(0), zen(0), azm(0),
-                                                      surface_type, surface_params,
-                                                      od.value(), ssa.value(), pf.value()));
+    refl_calc.reference(driver->reflectance_calculate(
+        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        od.value(), ssa.value(), pf.value()));
 
     // Expected value from VLIDORT, this is not going to agree to infinite
     // precision. Tolerance is a percentage.
@@ -112,8 +116,9 @@ BOOST_AUTO_TEST_CASE(unsupported_number_of_stokes)
 {
   Array<double, 1> zen0(1);
   zen0 = 35.0;
-  CHECK_THROW_EXCEPTION_CONTAINS(VLidortRtDriver(4, 8, false, LAMBERTIAN, zen0, false, 2),
-                                 "VLIDORT nstokes must be 1, 3 or 4");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      VLidortRtDriver(4, 8, false, LAMBERTIAN, zen0, false, 2),
+      "VLIDORT nstokes must be 1, 3 or 4");
 }
 
 BOOST_AUTO_TEST_CASE(serialization)
@@ -125,7 +130,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(false)
     std::cerr << d;
   boost::shared_ptr<VLidortRtDriver> driver_r =
-    serialize_read_string<VLidortRtDriver>(d);
+      serialize_read_string<VLidortRtDriver>(d);
   t.run_test(driver_r);
 }
 
@@ -142,12 +147,12 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(vlidort_driver_lambertian_thermal, GlobalFixture)
 
-class Fixture1 : public VLidortDriverLambertianThermalFixture
-{
+class Fixture1 : public VLidortDriverLambertianThermalFixture {
 public:
   Fixture1() : VLidortDriverLambertianThermalFixture(1) {}
 
-  void run_test(boost::shared_ptr<VLidortRtDriver>& driver) {
+  void run_test(boost::shared_ptr<VLidortRtDriver>& driver)
+  {
     Array<double, 1> refl_calc(1);
     Array<double, 1> refl_expt(1);
 
@@ -167,16 +172,15 @@ public:
     // Thermal surface only
     surface_params(0) = 0.1;
 
-    taur = 1.0e-6/nlayer;
-    taug = 1.0e-6/nlayer;
+    taur = 1.0e-6 / nlayer;
+    taug = 1.0e-6 / nlayer;
 
     od = taur + taug;
     ssa.value() = taur / od.value();
 
-    refl_calc = driver->reflectance_calculate(heights, sza(0), azm(0), zen(0),
-                                              surface_type, surface_params,
-                                              od.value(), ssa.value(), pf.value(),
-                                              bb_surface, bb_atm);
+    refl_calc = driver->reflectance_calculate(
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
+        od.value(), ssa.value(), pf.value(), bb_surface, bb_atm);
 
     // Expected values calculated offline in VLIDORT (results.1.log)
     refl_expt = 0.12476970639470732;
@@ -186,16 +190,15 @@ public:
     // Thermal gas + surface
     surface_params(0) = 0.1;
 
-    taur = 1.0e-6/nlayer;
-    taug = 1.0/nlayer;
+    taur = 1.0e-6 / nlayer;
+    taug = 1.0 / nlayer;
 
     od = taur + taug;
     ssa.value() = taur / od.value();
 
-    refl_calc = driver->reflectance_calculate(heights, sza(0), azm(0), zen(0),
-                                              surface_type, surface_params,
-                                              od.value(), ssa.value(), pf.value(),
-                                              bb_surface, bb_atm);
+    refl_calc = driver->reflectance_calculate(
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
+        od.value(), ssa.value(), pf.value(), bb_surface, bb_atm);
 
     refl_expt = 0.13751414471789294;
     BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expt, refl_calc, 1e-5);
@@ -204,16 +207,15 @@ public:
     // Thermal rayleigh only, no surface, no gas
     surface_params(0) = 0.9;
 
-    taur = 2.0e-2/nlayer;
-    taug = 1.0e-6/nlayer;
+    taur = 2.0e-2 / nlayer;
+    taug = 1.0e-6 / nlayer;
 
     od = taur + taug;
     ssa.value() = taur / od.value();
 
-    refl_calc = driver->reflectance_calculate(heights, sza(0), azm(0), zen(0),
-                                              surface_type, surface_params,
-                                              od.value(), ssa.value(), pf.value(),
-                                              bb_surface, bb_atm);
+    refl_calc = driver->reflectance_calculate(
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
+        od.value(), ssa.value(), pf.value(), bb_surface, bb_atm);
 
     refl_expt = 1.3966249402729437e-2;
     BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expt, refl_calc, 1e-5);
@@ -246,8 +248,8 @@ BOOST_AUTO_TEST_CASE(blackbody_jacobian_fd)
   // atmospheric emission back up: this isolates the surface and atmospheric
   // blackbody weighting functions so each analytic Jacobian can be compared
   // against a clean finite difference.
-  double taur = 1.0e-6/t.nlayer;
-  double taug = 1.0/t.nlayer;
+  double taur = 1.0e-6 / t.nlayer;
+  double taug = 1.0 / t.nlayer;
 
   ArrayAd<double, 1> od(t.nlayer, 1), ssa(t.nlayer, 1);
   od.value() = taur + taug;
@@ -268,8 +270,8 @@ BOOST_AUTO_TEST_CASE(blackbody_jacobian_fd)
   Array<double, 1> jac_surf_temp;
 
   t.vlidort_driver->reflectance_and_jacobian_calculate(
-      t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surface,
-      od, ssa, pf, refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp,
+      t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surface, od, ssa,
+      pf, refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp,
       bb_surface, bb_atm);
 
   double pert = 1e-3;
@@ -277,8 +279,9 @@ BOOST_AUTO_TEST_CASE(blackbody_jacobian_fd)
   // Surface blackbody jacobian
   {
     Array<double, 1> refl_pert(t.vlidort_driver->reflectance_calculate(
-        t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surface.value(),
-        od.value(), ssa.value(), pf.value(), bb_surface + pert, bb_atm));
+        t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type,
+        surface.value(), od.value(), ssa.value(), pf.value(), bb_surface + pert,
+        bb_atm));
     for(int s = 0; s < refl.rows(); ++s) {
       double jac_fd = (refl_pert(s) - refl(s)) / pert;
       BOOST_CHECK_CLOSE(jac_surf_temp(s), jac_fd, 1e-2);
@@ -290,8 +293,9 @@ BOOST_AUTO_TEST_CASE(blackbody_jacobian_fd)
     Array<double, 1> bb_atm_pert(bb_atm.copy());
     bb_atm_pert(lev) += pert;
     Array<double, 1> refl_pert(t.vlidort_driver->reflectance_calculate(
-        t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surface.value(),
-        od.value(), ssa.value(), pf.value(), bb_surface, bb_atm_pert));
+        t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type,
+        surface.value(), od.value(), ssa.value(), pf.value(), bb_surface,
+        bb_atm_pert));
     for(int s = 0; s < refl.rows(); ++s) {
       double jac_fd = (refl_pert(s) - refl(s)) / pert;
       BOOST_CHECK_CLOSE(jac_atm_temp(lev, s), jac_fd, 1e-2);
@@ -305,8 +309,8 @@ BOOST_AUTO_TEST_CASE(blackbody_jacobian_fd)
 // configuration. Both fixtures share geometry, streams, layering and surface.
 BOOST_AUTO_TEST_CASE(lidort_consistency)
 {
-  Fixture1 vt;                                 // VLIDORT nstokes=1 thermal
-  LidortDriverLambertianThermalFixture lt;     // LIDORT thermal, same config
+  Fixture1 vt;                             // VLIDORT nstokes=1 thermal
+  LidortDriverLambertianThermalFixture lt; // LIDORT thermal, same config
 
   double wn = 568.69;
   double temperature = 290.0;
@@ -315,19 +319,19 @@ BOOST_AUTO_TEST_CASE(lidort_consistency)
   bb_atm = planck(wn, temperature);
 
   // (surface albedo, taur, taug) for the three thermal scenarios.
-  double scen[3][3] = { {0.1, 1.0e-6, 1.0e-6},
-                        {0.1, 1.0e-6, 1.0},
-                        {0.9, 2.0e-2, 1.0e-6} };
+  double scen[3][3] = {
+      {0.1, 1.0e-6, 1.0e-6}, {0.1, 1.0e-6, 1.0}, {0.9, 2.0e-2, 1.0e-6}};
 
   for(int i = 0; i < 3; ++i) {
     double albedo = scen[i][0];
-    double taur = scen[i][1]/vt.nlayer;
-    double taug = scen[i][2]/vt.nlayer;
+    double taur = scen[i][1] / vt.nlayer;
+    double taug = scen[i][2] / vt.nlayer;
     double od_v = taur + taug;
     double ssa_v = taur / od_v;
 
     Array<double, 1> od1(1), ssa1(1);
-    od1 = od_v; ssa1 = ssa_v;
+    od1 = od_v;
+    ssa1 = ssa_v;
 
     vt.surface_params(0) = albedo;
     Array<double, 1> refl_v(vt.vlidort_driver->reflectance_calculate(
@@ -352,7 +356,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   if(false)
     std::cerr << d;
   boost::shared_ptr<VLidortRtDriver> driver_r =
-    serialize_read_string<VLidortRtDriver>(d);
+      serialize_read_string<VLidortRtDriver>(d);
   t.run_test(driver_r);
 }
 
@@ -370,10 +374,9 @@ BOOST_AUTO_TEST_CASE(thermal_downwelling)
   double bb = planck(568.69, 290.0);
   Array<double, 1> bb_atm(vt.nlayer + 1);
   bb_atm = bb;
-  double scen[3][4] = {
-    {0.1, 1.0e-6, 1.0e-6, 2.0101793968e-07},
-    {0.1, 1.0e-6, 1.0,    8.7632813980e-02},
-    {0.9, 2.0e-2, 1.0e-6, 1.3981092762e-04} };
+  double scen[3][4] = {{0.1, 1.0e-6, 1.0e-6, 2.0101793968e-07},
+                       {0.1, 1.0e-6, 1.0, 8.7632813980e-02},
+                       {0.9, 2.0e-2, 1.0e-6, 1.3981092762e-04}};
   for(int i = 0; i < 3; ++i) {
     Array<double, 1> od1(1), ssa1(1);
     od1 = scen[i][1] + scen[i][2];
@@ -400,12 +403,12 @@ BOOST_AUTO_TEST_CASE(thermal_jacobian_matrix_fd)
                              lambertian_test_surfaces(), {0});
   // nlayers > 2 takes the general-case BVP setup paths
   check_thermal_jacobians_fd(*t.vlidort_driver, t.pf.value(), t.surface_type,
-                             lambertian_test_surfaces(), {0}, true, true,
-                             1e-2, 1e-6, 1e-6, 5);
+                             lambertian_test_surfaces(), {0}, true, true, 1e-2,
+                             1e-6, 1e-6, 5);
   // Anisotropic scattering exercises the higher moments in the thermal
   // particular solution (VLIDORT was passed the wrong Pi matrix there)
-  check_thermal_jacobians_fd(*t.vlidort_driver, hg_phase_function(t.pf.value()), t.surface_type,
-                             lambertian_test_surfaces(), {0});
+  check_thermal_jacobians_fd(*t.vlidort_driver, hg_phase_function(t.pf.value()),
+                             t.surface_type, lambertian_test_surfaces(), {0});
 }
 
 // Thermal emission over a Cox-Munk surface, and LIDORT/VLIDORT agreement
@@ -415,13 +418,16 @@ BOOST_AUTO_TEST_CASE(thermal_coxmunk_jacobian_fd)
   Fixture1 t;
   Array<double, 1> zen(1);
   zen = 0.0;
-  VLidortRtDriver d(t.nstreams, t.nmoms, false, COXMUNK, zen, false, 1, false, true);
+  VLidortRtDriver d(t.nstreams, t.nmoms, false, COXMUNK, zen, false, 1, false,
+                    true);
   d.vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
   d.set_plane_parallel();
-  check_thermal_jacobians_fd(d, t.pf.value(), COXMUNK, coxmunk_test_surfaces(), {0, 1, 2});
+  check_thermal_jacobians_fd(d, t.pf.value(), COXMUNK, coxmunk_test_surfaces(),
+                             {0, 1, 2});
 
   LidortDriverLambertianThermalFixture lt;
-  LidortRtDriver l(lt.nstreams, lt.nmoms, false, COXMUNK, zen, false, false, true);
+  LidortRtDriver l(lt.nstreams, lt.nmoms, false, COXMUNK, zen, false, false,
+                   true);
   l.lidort_interface()->lidort_modin().mbool().ts_do_deltam_scaling(false);
   l.set_plane_parallel();
   double bb = planck(568.69, 290.0);
@@ -431,10 +437,12 @@ BOOST_AUTO_TEST_CASE(thermal_coxmunk_jacobian_fd)
   od = 0.5;
   ssa = 0.02;
   for(auto& sp : coxmunk_test_surfaces()) {
-    Array<double, 1> rv(d.reflectance_calculate(t.heights, t.sza(0), t.azm(0), t.zen(0),
-        COXMUNK, sp, od, ssa, t.pf.value(), bb, bb_atm));
-    Array<double, 1> rl(l.reflectance_calculate(lt.heights, lt.sza(0), lt.zen(0), lt.azm(0),
-        COXMUNK, sp, od, ssa, lt.pf.value(), bb, bb_atm));
+    Array<double, 1> rv(d.reflectance_calculate(t.heights, t.sza(0), t.azm(0),
+                                                t.zen(0), COXMUNK, sp, od, ssa,
+                                                t.pf.value(), bb, bb_atm));
+    Array<double, 1> rl(l.reflectance_calculate(
+        lt.heights, lt.sza(0), lt.zen(0), lt.azm(0), COXMUNK, sp, od, ssa,
+        lt.pf.value(), bb, bb_atm));
     BOOST_CHECK_CLOSE(rv(0), rl(0), 1e-4);
     // Thermal radiance must lie between the black-surface limits
     BOOST_CHECK(rv(0) > 0 && rv(0) < bb);
@@ -453,12 +461,12 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(vlidort_driver_vector_thermal, GlobalFixture)
 
-class Fixture1 : public VLidortDriverVectorThermalFixture
-{
+class Fixture1 : public VLidortDriverVectorThermalFixture {
 public:
   Fixture1() : VLidortDriverVectorThermalFixture(3) {}
 
-  void run_test(boost::shared_ptr<VLidortRtDriver>& driver) {
+  void run_test(boost::shared_ptr<VLidortRtDriver>& driver)
+  {
     double wn = 568.69;
     double temperature = 290.0;
     double bb_surface = planck(wn, temperature);
@@ -477,15 +485,14 @@ public:
     // single scattering of a hemispherically isotropic field produces zero Q
     // at m=0. The SOS solution agrees with refractor to ~1e-4 relative in I
     // (residual is the 4-stream discretization) and gives |Q| ~ 1e-9.
-    double scen[3][4] = {
-      {0.1, 1.0e-6, 1.0e-6, 1.2476969568e-01},
-      {0.1, 1.0e-6, 1.0,    1.3773578071e-01},
-      {0.9, 2.0e-2, 1.0e-6, 1.3935331446e-02} };
+    double scen[3][4] = {{0.1, 1.0e-6, 1.0e-6, 1.2476969568e-01},
+                         {0.1, 1.0e-6, 1.0, 1.3773578071e-01},
+                         {0.9, 2.0e-2, 1.0e-6, 1.3935331446e-02}};
 
     for(int i = 0; i < 3; ++i) {
       surface_params(0) = scen[i][0];
-      double taur_i = scen[i][1]/nlayer;
-      double taug_i = scen[i][2]/nlayer;
+      double taur_i = scen[i][1] / nlayer;
+      double taug_i = scen[i][2] / nlayer;
       od = taur_i + taug_i;
       ssa.value() = taur_i / od.value();
 
@@ -501,8 +508,8 @@ public:
 
       // I includes the multiply-scattered thermal field in the Rayleigh
       // scenario (~3% above direct transmission alone).
-      BOOST_CHECK_CLOSE(s(0), scen[i][3], 0.05);   // I, percent
-      BOOST_CHECK_SMALL(s(1), 1e-8);               // Q ~ 0 (see above)
+      BOOST_CHECK_CLOSE(s(0), scen[i][3], 0.05); // I, percent
+      BOOST_CHECK_SMALL(s(1), 1e-8);             // Q ~ 0 (see above)
     }
   }
 };
@@ -520,7 +527,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   Fixture1 t;
   std::string d = serialize_write_string(t.vlidort_driver);
   boost::shared_ptr<VLidortRtDriver> driver_r =
-    serialize_read_string<VLidortRtDriver>(d);
+      serialize_read_string<VLidortRtDriver>(d);
   t.run_test(driver_r);
 }
 
@@ -534,17 +541,17 @@ BOOST_AUTO_TEST_CASE(thermal_downwelling_iqu)
   double bb = planck(568.69, 290.0);
   Array<double, 1> bb_atm(t.nlayer + 1);
   bb_atm = bb;
-  double scen[3][4] = {
-    {0.1, 1.0e-6, 1.0e-6, 2.4539755368e-07},
-    {0.1, 1.0e-6, 1.0,    9.7736091015e-02},
-    {0.9, 2.0e-2, 1.0e-6, 1.7031009666e-04} };
+  double scen[3][4] = {{0.1, 1.0e-6, 1.0e-6, 2.4539755368e-07},
+                       {0.1, 1.0e-6, 1.0, 9.7736091015e-02},
+                       {0.9, 2.0e-2, 1.0e-6, 1.7031009666e-04}};
   for(int i = 0; i < 3; ++i) {
     t.surface_params(0) = scen[i][0];
     t.od = (scen[i][1] + scen[i][2]) / t.nlayer;
     t.ssa.value() = scen[i][1] / (scen[i][1] + scen[i][2]);
     Array<double, 1> s(t.vlidort_driver->reflectance_calculate(
-        t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, t.surface_params,
-        t.od.value(), t.ssa.value(), t.pf.value(), bb, bb_atm));
+        t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type,
+        t.surface_params, t.od.value(), t.ssa.value(), t.pf.value(), bb,
+        bb_atm));
     BOOST_CHECK_CLOSE(s(0), scen[i][3], 0.5);
     BOOST_CHECK_SMALL(s(1), 1e-8);
     BOOST_CHECK_SMALL(s(2), 1e-8);
@@ -560,12 +567,12 @@ BOOST_AUTO_TEST_CASE(thermal_jacobian_matrix_fd)
                              lambertian_test_surfaces(), {0});
   // nlayers > 2 takes the general-case BVP setup paths
   check_thermal_jacobians_fd(*t.vlidort_driver, t.pf.value(), t.surface_type,
-                             lambertian_test_surfaces(), {0}, true, true,
-                             1e-2, 1e-6, 1e-6, 5);
+                             lambertian_test_surfaces(), {0}, true, true, 1e-2,
+                             1e-6, 1e-6, 5);
   // Anisotropic scattering exercises the higher moments in the thermal
   // particular solution (VLIDORT was passed the wrong Pi matrix there)
-  check_thermal_jacobians_fd(*t.vlidort_driver, hg_phase_function(t.pf.value()), t.surface_type,
-                             lambertian_test_surfaces(), {0});
+  check_thermal_jacobians_fd(*t.vlidort_driver, hg_phase_function(t.pf.value()),
+                             t.surface_type, lambertian_test_surfaces(), {0});
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -584,31 +591,38 @@ BOOST_FIXTURE_TEST_SUITE(vlidort_driver_vector, GlobalFixture)
 
 enum Sphericity { PLANE_PARALLEL, PSEUDO_SPHERICAL, LINE_OF_SIGHT };
 
-void set_sphericity(boost::shared_ptr<VLidortRtDriver>& driver, Sphericity mode) {
+void set_sphericity(boost::shared_ptr<VLidortRtDriver>& driver, Sphericity mode)
+{
   switch(mode) {
-  case PLANE_PARALLEL:   driver->set_plane_parallel(); break;
-  case PSEUDO_SPHERICAL: driver->set_pseudo_spherical(); break;
-  case LINE_OF_SIGHT:    driver->set_line_of_sight(); break;
+  case PLANE_PARALLEL:
+    driver->set_plane_parallel();
+    break;
+  case PSEUDO_SPHERICAL:
+    driver->set_pseudo_spherical();
+    break;
+  case LINE_OF_SIGHT:
+    driver->set_line_of_sight();
+    break;
   }
 }
 
 void run_vector_test(VLidortDriverVectorFixture& t, Sphericity mode,
-                     const blitz::Array<double, 1>& stokes_expected, double tol) {
+                     const blitz::Array<double, 1>& stokes_expected, double tol)
+{
   set_sphericity(t.vlidort_driver, mode);
 
   // Pure Rayleigh atmosphere, black surface (albedo 0).
   t.surface_params(0) = 0.0;
 
-  t.taur = 2.0e-2/t.nlayer;
-  t.taug = 1.0e-6/t.nlayer;
+  t.taur = 2.0e-2 / t.nlayer;
+  t.taug = 1.0e-6 / t.nlayer;
 
   t.od = t.taur + t.taug;
   t.ssa.value() = t.taur / t.od.value();
 
   // reflectance_calculate signature is (height, sza, azm, zen, ...)
   Array<double, 1> stokes_calc(t.vlidort_driver->reflectance_calculate(
-      t.heights, t.sza(0), t.azm(0), t.zen(0),
-      t.surface_type, t.surface_params,
+      t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, t.surface_params,
       t.od.value(), t.ssa.value(), t.pf.value()));
 
   BOOST_CHECK_EQUAL(stokes_calc.rows(), stokes_expected.rows());
@@ -637,7 +651,8 @@ BOOST_AUTO_TEST_CASE(plane_parallel_nstokes_4)
 {
   VLidortDriverVectorFixture t(4);
   Array<double, 1> e(4);
-  e = 1.6821888550731530e-03, -1.5663936556101861e-04, -1.2398207619582389e-03, 0.0;
+  e = 1.6821888550731530e-03, -1.5663936556101861e-04, -1.2398207619582389e-03,
+  0.0;
   run_vector_test(t, PLANE_PARALLEL, e, 1e-7);
 }
 
@@ -687,7 +702,8 @@ BOOST_AUTO_TEST_CASE(eigensolver_converges_for_absorbing_layer)
   zen = 35.0;
   boost::shared_ptr<VLidortRtDriver> driver(
       new VLidortRtDriver(nstream, nmoms, false, LAMBERTIAN, zen, false, 3));
-  driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
+  driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(
+      false);
   driver->set_plane_parallel();
 
   Array<double, 1> heights(2);
@@ -697,7 +713,7 @@ BOOST_AUTO_TEST_CASE(eigensolver_converges_for_absorbing_layer)
   Array<double, 1> od(1), ssa(1);
   od = 0.009014126486406357;
   ssa = 0.9719169161634205;
-  // De Rooij moments, l = 0, 1, 2, of the scene's Rayleigh scattering 
+  // De Rooij moments, l = 0, 1, 2, of the scene's Rayleigh scattering
   Array<double, 3> pf(3, 1, 6);
   pf = 0.0;
   pf(0, 0, 0) = 1.0;
@@ -707,14 +723,14 @@ BOOST_AUTO_TEST_CASE(eigensolver_converges_for_absorbing_layer)
   pf(2, 0, 1) = 2.8761773262981407e+00;
   pf(2, 0, 4) = 1.1741944765321404e+00;
 
-  Array<double, 1> stokes(driver->reflectance_calculate(heights, 45.0, 60.0, 35.0, LAMBERTIAN,
-                                                        surface_params, od, ssa, pf));
+  Array<double, 1> stokes(driver->reflectance_calculate(
+      heights, 45.0, 60.0, 35.0, LAMBERTIAN, surface_params, od, ssa, pf));
   BOOST_CHECK_EQUAL(stokes.rows(), 3);
   Array<double, 1> expected(3);
-  expected = 7.403625140295395e-04, -6.605276620484950e-05, -5.219118491278733e-04;
+  expected = 7.403625140295395e-04, -6.605276620484950e-05,
+  -5.219118491278733e-04;
   BOOST_CHECK_MATRIX_CLOSE_TOL(expected, stokes, 1e-7);
 }
-
 
 BOOST_AUTO_TEST_SUITE_END()
 
@@ -746,7 +762,7 @@ BOOST_AUTO_TEST_CASE(atmospheric_jacobian_fd)
   pf.jacobian() = 0.0;
 
   ArrayAd<double, 1> surface(1, 1);
-  surface.value()(0) = 0.0;   // black surface
+  surface.value()(0) = 0.0; // black surface
   surface.jacobian()(0, 0) = 0.0;
 
   Array<double, 1> refl;
@@ -755,8 +771,8 @@ BOOST_AUTO_TEST_CASE(atmospheric_jacobian_fd)
   Array<double, 1> jac_surf_temp;
 
   t.vlidort_driver->reflectance_and_jacobian_calculate(
-      t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surface,
-      od, ssa, pf, refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
+      t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surface, od, ssa,
+      pf, refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
 
   // Finite difference: perturb od value only.
   double pert = 1e-7;
@@ -795,8 +811,8 @@ void check_surface_jacobian(double albedo)
   Array<double, 1> jac_surf_temp;
 
   t.vlidort_driver->reflectance_and_jacobian_calculate(
-      t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surface,
-      t.od, t.ssa, t.pf, refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
+      t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surface, t.od,
+      t.ssa, t.pf, refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
 
   // Finite difference: perturb the albedo.
   double pert = 1e-7;
@@ -842,7 +858,9 @@ BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
   t.pf = 0.0;
   t.pf.value()(0, Range::all(), 0) = 1.0;
   t.pf.value()(2, Range::all(), 0) = 0.5;
-  t.sza = 50.0; t.zen = 20.0; t.azm = 40.0;
+  t.sza = 50.0;
+  t.zen = 20.0;
+  t.azm = 40.0;
   double taur = 0.2, taug = 1.0e-4, pert = 1.0e-5;
   auto radiance = [&](double g) {
     Array<double, 1> od(t.nlayer), ssa(t.nlayer), sp(1);
@@ -851,8 +869,9 @@ BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
       od(i) = taur + g;
       ssa(i) = taur / od(i);
     }
-    return t.vlidort_driver->reflectance_calculate(t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, sp,
-                                                   od, ssa, t.pf.value())(0);
+    return t.vlidort_driver->reflectance_calculate(
+        t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, sp, od, ssa,
+        t.pf.value())(0);
   };
   BOOST_CHECK(taur / (taur + taug) > 0.999);
   ArrayAd<double, 1> od(t.nlayer, 1), ssa(t.nlayer, 1), surf(1, 1);
@@ -869,8 +888,9 @@ BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
   Array<double, 3> jac_atm;
   Array<double, 2> jac_surf_param, jac_atm_temp;
   Array<double, 1> jac_surf_temp;
-  t.vlidort_driver->reflectance_and_jacobian_calculate(t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surf,
-                                                       od, ssa, t.pf, refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
+  t.vlidort_driver->reflectance_and_jacobian_calculate(
+      t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, surf, od, ssa,
+      t.pf, refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
   double fd = (radiance(taug + pert) - radiance(taug - pert)) / (2 * pert);
   BOOST_CHECK_CLOSE(jac_atm(0, 0, 0) + jac_atm(0, 1, 0), fd, 1.0);
 }
@@ -902,18 +922,21 @@ bool multi_view_built()
 }
 
 const std::string multi_view_skip_reason =
-  "VLIDORT built with fewer than 5 viewing geometries "
-  "(VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)";
+    "VLIDORT built with fewer than 5 viewing geometries "
+    "(VLIDORT_MAX_USER_VZANGLES, VLIDORT_MAX_USER_RELAZMS < 5)";
 
 class MultiViewScene {
 public:
   MultiViewScene(int Nstokes, int Surface_type)
-    : nstokes(Nstokes), surface_type(Surface_type), nstream(8), nmom(16), nlay(3)
+    : nstokes(Nstokes), surface_type(Surface_type), nstream(8), nmom(16),
+      nlay(3)
   {
     Array<double, 1> zen0(1);
     zen0 = 35.0;
-    driver.reset(new VLidortRtDriver(nstream, nmom, false, surface_type, zen0, false, nstokes));
-    driver->vlidort_interface()->vlidort_fixin().cont().ts_fourier_accuracy(0.0);
+    driver.reset(new VLidortRtDriver(nstream, nmom, false, surface_type, zen0,
+                                     false, nstokes));
+    driver->vlidort_interface()->vlidort_fixin().cont().ts_fourier_accuracy(
+        0.0);
 
     heights.resize(nlay + 1);
     heights = 60.0, 20.0, 5.0, 0.0;
@@ -976,15 +999,16 @@ public:
     Array<double, 3> jac_surf_mv, jac_atm_temp_mv;
     Array<double, 2> jac_surf_temp_mv;
     ArrayAd<double, 1> surf_mv(surface.copy());
-    driver->reflectance_and_jacobian_multi_view_calculate
-      (heights, sza, azm, zen, surface_type, surf_mv, od, ssa, pf,
-       refl_mv, jac_atm_mv, jac_surf_mv, jac_surf_temp_mv, jac_atm_temp_mv);
+    driver->reflectance_and_jacobian_multi_view_calculate(
+        heights, sza, azm, zen, surface_type, surf_mv, od, ssa, pf, refl_mv,
+        jac_atm_mv, jac_surf_mv, jac_surf_temp_mv, jac_atm_temp_mv);
     BOOST_CHECK_EQUAL(driver->number_geometry(), zen.rows());
     BOOST_CHECK_EQUAL(refl_mv.rows(), zen.rows());
     BOOST_CHECK_EQUAL(refl_mv.cols(), nstokes);
 
-    Array<double, 2> refl_value_mv(driver->reflectance_multi_view_calculate
-       (heights, sza, azm, zen, surface_type, surface.value(), od.value(), ssa.value(), pf.value()));
+    Array<double, 2> refl_value_mv(driver->reflectance_multi_view_calculate(
+        heights, sza, azm, zen, surface_type, surface.value(), od.value(),
+        ssa.value(), pf.value()));
 
     Range ra = Range::all();
     for(int v = 0; v < zen.rows(); ++v) {
@@ -993,9 +1017,9 @@ public:
       Array<double, 2> jac_surf, jac_atm_temp;
       Array<double, 1> jac_surf_temp;
       ArrayAd<double, 1> surf(surface.copy());
-      driver->reflectance_and_jacobian_calculate
-        (heights, sza(0), azm(v), zen(v), surface_type, surf, od, ssa, pf,
-         refl, jac_atm, jac_surf, jac_surf_temp, jac_atm_temp);
+      driver->reflectance_and_jacobian_calculate(
+          heights, sza(0), azm(v), zen(v), surface_type, surf, od, ssa, pf,
+          refl, jac_atm, jac_surf, jac_surf_temp, jac_atm_temp);
       BOOST_CHECK_EQUAL(driver->number_geometry(), 1);
       double scale = max(abs(refl));
       BOOST_CHECK_MATRIX_CLOSE_TOL(refl, refl_mv(v, ra), tol * scale);
@@ -1019,7 +1043,6 @@ public:
 
 // Round off: relative to the largest value of the compared array
 const double multi_view_tol = 1e-12;
-
 
 }
 
@@ -1064,45 +1087,58 @@ BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
 {
   MultiViewScene s(1, LAMBERTIAN);
   s.driver->set_pseudo_spherical();
-  Array<double, 1> r1(s.driver->reflectance_calculate(s.heights, s.sza(0), s.azm(1), s.zen(1), s.surface_type,
-                      s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+  Array<double, 1> r1(s.driver->reflectance_calculate(
+      s.heights, s.sza(0), s.azm(1), s.zen(1), s.surface_type,
+      s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
   // With the default dimensions only one view fits
   int nv = multi_view_built() ? s.zen.rows() : 1;
-  Array<double, 1> zen_v(s.zen(Range(0, nv - 1))), azm_v(s.azm(Range(0, nv - 1)));
-  Array<double, 2> rmv(s.driver->reflectance_multi_view_calculate(s.heights, s.sza, azm_v, zen_v, s.surface_type,
-                      s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+  Array<double, 1> zen_v(s.zen(Range(0, nv - 1))),
+      azm_v(s.azm(Range(0, nv - 1)));
+  Array<double, 2> rmv(s.driver->reflectance_multi_view_calculate(
+      s.heights, s.sza, azm_v, zen_v, s.surface_type, s.surface.value(),
+      s.od.value(), s.ssa.value(), s.pf.value()));
   BOOST_CHECK_EQUAL(rmv.rows(), nv);
-  Array<double, 1> r2(s.driver->reflectance_calculate(s.heights, s.sza(0), s.azm(1), s.zen(1), s.surface_type,
-                      s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+  Array<double, 1> r2(s.driver->reflectance_calculate(
+      s.heights, s.sza(0), s.azm(1), s.zen(1), s.surface_type,
+      s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
   BOOST_CHECK_EQUAL(s.driver->number_geometry(), 1);
   BOOST_CHECK(all(r1 == r2));
   Array<double, 1> sza1(1), zen1(1), azm1(1);
-  sza1 = s.sza(0); zen1 = s.zen(1); azm1 = s.azm(1);
-  Array<double, 2> r3(s.driver->reflectance_multi_view_calculate(s.heights, sza1, azm1, zen1, s.surface_type,
-                      s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
-  BOOST_CHECK_MATRIX_CLOSE_TOL(r1, r3(0, Range::all()), multi_view_tol * max(abs(r1)));
+  sza1 = s.sza(0);
+  zen1 = s.zen(1);
+  azm1 = s.azm(1);
+  Array<double, 2> r3(s.driver->reflectance_multi_view_calculate(
+      s.heights, sza1, azm1, zen1, s.surface_type, s.surface.value(),
+      s.od.value(), s.ssa.value(), s.pf.value()));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(r1, r3(0, Range::all()),
+                               multi_view_tol * max(abs(r1)));
 }
 
 // More than one solar zenith angle: each with every view
 BOOST_AUTO_TEST_CASE(two_solar_angles)
 {
-  REFRACTOR_SKIP_UNLESS(VLidort_Pars::instance().max_szangles() >= 2,
-                        "VLIDORT built with one solar zenith angle (VLIDORT_MAX_SZANGLES < 2)");
+  REFRACTOR_SKIP_UNLESS(
+      VLidort_Pars::instance().max_szangles() >= 2,
+      "VLIDORT built with one solar zenith angle (VLIDORT_MAX_SZANGLES < 2)");
   MultiViewScene s(1, LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   Array<double, 1> sza(2);
   sza = 30.0, 60.0;
   // With the default dimensions only one view fits
   int nv = multi_view_built() ? s.zen.rows() : 1;
-  Array<double, 1> zen_v(s.zen(Range(0, nv - 1))), azm_v(s.azm(Range(0, nv - 1)));
-  Array<double, 2> rmv(s.driver->reflectance_multi_view_calculate(s.heights, sza, azm_v, zen_v, s.surface_type,
-                       s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+  Array<double, 1> zen_v(s.zen(Range(0, nv - 1))),
+      azm_v(s.azm(Range(0, nv - 1)));
+  Array<double, 2> rmv(s.driver->reflectance_multi_view_calculate(
+      s.heights, sza, azm_v, zen_v, s.surface_type, s.surface.value(),
+      s.od.value(), s.ssa.value(), s.pf.value()));
   BOOST_CHECK_EQUAL(rmv.rows(), 2 * nv);
   for(int i = 0; i < 2; ++i)
     for(int v = 0; v < nv; ++v) {
-      Array<double, 1> r(s.driver->reflectance_calculate(s.heights, sza(i), s.azm(v), s.zen(v), s.surface_type,
-                         s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
-      BOOST_CHECK_MATRIX_CLOSE_TOL(r, rmv(i * nv + v, Range::all()), multi_view_tol * max(abs(r)));
+      Array<double, 1> r(s.driver->reflectance_calculate(
+          s.heights, sza(i), s.azm(v), s.zen(v), s.surface_type,
+          s.surface.value(), s.od.value(), s.ssa.value(), s.pf.value()));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(r, rmv(i * nv + v, Range::all()),
+                                   multi_view_tol * max(abs(r)));
     }
 }
 
@@ -1113,7 +1149,9 @@ BOOST_AUTO_TEST_CASE(thermal_not_allowed)
   zen0 = 35.0;
   VLidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false, 1, false, true);
   Array<double, 1> sza(1), zen(2), azm(2);
-  sza = 30.0; zen = 10.0, 20.0; azm = 0.0, 90.0;
+  sza = 30.0;
+  zen = 10.0, 20.0;
+  azm = 0.0, 90.0;
   BOOST_CHECK_THROW(d.setup_multi_view_geometry(sza, azm, zen), Exception);
 }
 
@@ -1123,8 +1161,10 @@ BOOST_AUTO_TEST_CASE(too_many_views)
   MultiViewScene s(1, LAMBERTIAN);
   int n = VLidort_Pars::instance().max_user_vzangles() + 1;
   Array<double, 1> zen(n), azm(n);
-  zen = 10.0; azm = 0.0;
-  BOOST_CHECK_THROW(s.driver->setup_multi_view_geometry(s.sza, azm, zen), Exception);
+  zen = 10.0;
+  azm = 0.0;
+  BOOST_CHECK_THROW(s.driver->setup_multi_view_geometry(s.sza, azm, zen),
+                    Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

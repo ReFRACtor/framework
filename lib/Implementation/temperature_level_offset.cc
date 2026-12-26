@@ -7,11 +7,11 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void TemperatureLevelOffset::serialize(Archive& ar,
-			 [[maybe_unused]] const unsigned int version)
+void TemperatureLevelOffset::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureOffset)
-    & FP_NVP(temp_levels);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureOffset) &
+      FP_NVP(temp_levels);
 }
 
 FP_IMPLEMENT(TemperatureLevelOffset);
@@ -27,19 +27,19 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Create an Temperature. 
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Create an Temperature.
+    //-----------------------------------------------------------------------
 
-TemperatureLevelOffset::TemperatureLevelOffset
-(const boost::shared_ptr<Pressure>& Press,
- const blitz::Array<double, 1>& Temp_levels,
- double Temp_offset)
-: TemperatureOffset(Press, Temp_offset), temp_levels(Temp_levels)
+    TemperatureLevelOffset::TemperatureLevelOffset(
+        const boost::shared_ptr<Pressure>& Press,
+        const blitz::Array<double, 1>& Temp_levels, double Temp_offset)
+  : TemperatureOffset(Press, Temp_offset),
+temp_levels(Temp_levels)
 {
 }
 
-void TemperatureLevelOffset::print(std::ostream& Os) const 
+void TemperatureLevelOffset::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
   Os << "TemperatureLevelOffset:\n"

@@ -6,10 +6,10 @@ using namespace blitz;
 
 template<class Archive>
 void SpectralRange::serialize(Archive& ar,
-			      [[maybe_unused]] const unsigned int version)
+                              [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(SpectralRange);
-  ar & FP_NVP_(data) & FP_NVP_(units) & FP_NVP_(uncertainty);
+  ar& FP_NVP_(data) & FP_NVP_(units) & FP_NVP_(uncertainty);
 }
 
 FP_IMPLEMENT(SpectralRange);
@@ -25,11 +25,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Convert to given units.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Convert to given units.
+    //-----------------------------------------------------------------------
 
-SpectralRange SpectralRange::convert(const Unit& R) const
+    SpectralRange SpectralRange::convert(const Unit& R) const
 {
   double conv = FullPhysics::conversion(units_, R);
   Array<double, 1> dv(data_.value().shape()), uncer(uncertainty_.shape());

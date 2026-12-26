@@ -6,12 +6,15 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void EmpiricalOrthogonalFunction::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
+void EmpiricalOrthogonalFunction::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayInstrumentCorrection)
-    & FP_NVP(band_name) & FP_NVP(hdf_group) & FP_NVP_(order) & FP_NVP_(sounding_number)
-    & FP_NVP_(spec_index) & FP_NVP_(eof_depend_on_sounding_number)
-    & FP_NVP_(eof_scale_uncertainty) & FP_NVP_(scale_to_stddev) & FP_NVP_(eof);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(
+      SubStateVectorArrayInstrumentCorrection) &
+      FP_NVP(band_name) & FP_NVP(hdf_group) & FP_NVP_(order) &
+      FP_NVP_(sounding_number) & FP_NVP_(spec_index) &
+      FP_NVP_(eof_depend_on_sounding_number) & FP_NVP_(eof_scale_uncertainty) &
+      FP_NVP_(scale_to_stddev) & FP_NVP_(eof);
 }
 
 FP_IMPLEMENT(EmpiricalOrthogonalFunction);
@@ -21,18 +24,16 @@ FP_IMPLEMENT(EmpiricalOrthogonalFunction);
 // Luabind is restricted to 10 arguments in a function. The
 // constructor for EmpiricalOrthogonalFunction takes too many. As an easy
 // workaround, just stuff a number of the values into an array.
-boost::shared_ptr<InstrumentCorrection> eof_create(
-const HdfFile& Hdf_static_input,
-const ArrayWithUnit<double, 1>& Uncertainty,
-const std::string& Band_name,
-const std::string& Hdf_group,
-const blitz::Array<double, 1>& Val)
+boost::shared_ptr<InstrumentCorrection>
+eof_create(const HdfFile& Hdf_static_input,
+           const ArrayWithUnit<double, 1>& Uncertainty,
+           const std::string& Band_name, const std::string& Hdf_group,
+           const blitz::Array<double, 1>& Val)
 {
-  return boost::make_shared<EmpiricalOrthogonalFunction>
-    (Val(0), Hdf_static_input, Uncertainty,
-     static_cast<int>(Val(1)), static_cast<int>(Val(2)),
-     static_cast<int>(Val(3)),
-     Band_name, Hdf_group, Val(4));
+  return boost::make_shared<EmpiricalOrthogonalFunction>(
+      Val(0), Hdf_static_input, Uncertainty, static_cast<int>(Val(1)),
+      static_cast<int>(Val(2)), static_cast<int>(Val(3)), Band_name, Hdf_group,
+      Val(4));
 }
 // clang-format off
 REGISTER_LUA_DERIVED_CLASS(EmpiricalOrthogonalFunction, InstrumentCorrection)
@@ -48,63 +49,54 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-///
-/// \param Coeff - Initial value of scale factor
-/// \param Disp - Dispersion.
-/// \param Hdf_static_input - File to read data from.
-/// \param Spec_index - Spectral index number to for
-/// \param Sounding_number - The footprint index (e.g., 0 to 7 for
-///     OCO). The EOF might be indexed by sounding number, or it might 
-///     not. If it isn't
-/// \param Order - Order of the eigenvector (e.g., first order
-///    correction, second order correction, etc.)
-/// \param Band_name - Name of band
-/// \param Hdf_group - The HDF group to read.
-///
-/// This read the empirical orthogonal function (EOF) from an HDF
-/// file. We read the field Hdf_group + "/EOF" + order + "_waveform" +
-/// (spec_index + 1),
-/// e.g. "Instrument/EmpiricalOrthogonalFunction/EOF_1_waveform_1".
-///
-/// This table has two columns, the first is the wavenumber and the
-/// second is the eof at that wavenumber. We then do a
-/// linear interpolation between wavenumbers to get the full waveform.
-///
-/// Note that we *require* the Units attribute to be set. This gives
-/// the units that the table is in, which may not be the normal SI
-/// units we use in the Instrument. 
-//-----------------------------------------------------------------------
-  
-EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
-(double Coeff, 
- const SampleGrid& Disp,
- const HdfFile& Hdf_static_input,
- int Spec_index,
- int Sounding_number,
- int Order,
- const std::string& Band_name,
- const std::string& Hdf_group)
-: band_name(Band_name),
-  hdf_group(Hdf_group),
-  order_(Order),
-  sounding_number_(Sounding_number),
-  spec_index_(Spec_index),
-  eof_scale_uncertainty_(false),
-  scale_to_stddev_(-1)
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    ///
+    /// \param Coeff - Initial value of scale factor
+    /// \param Disp - Dispersion.
+    /// \param Hdf_static_input - File to read data from.
+    /// \param Spec_index - Spectral index number to for
+    /// \param Sounding_number - The footprint index (e.g., 0 to 7 for
+    ///     OCO). The EOF might be indexed by sounding number, or it might
+    ///     not. If it isn't
+    /// \param Order - Order of the eigenvector (e.g., first order
+    ///    correction, second order correction, etc.)
+    /// \param Band_name - Name of band
+    /// \param Hdf_group - The HDF group to read.
+    ///
+    /// This read the empirical orthogonal function (EOF) from an HDF
+    /// file. We read the field Hdf_group + "/EOF" + order + "_waveform" +
+    /// (spec_index + 1),
+    /// e.g. "Instrument/EmpiricalOrthogonalFunction/EOF_1_waveform_1".
+    ///
+    /// This table has two columns, the first is the wavenumber and the
+    /// second is the eof at that wavenumber. We then do a
+    /// linear interpolation between wavenumbers to get the full waveform.
+    ///
+    /// Note that we *require* the Units attribute to be set. This gives
+    /// the units that the table is in, which may not be the normal SI
+    /// units we use in the Instrument.
+    //-----------------------------------------------------------------------
+
+    EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
+        double Coeff, const SampleGrid& Disp, const HdfFile& Hdf_static_input,
+        int Spec_index, int Sounding_number, int Order,
+        const std::string& Band_name, const std::string& Hdf_group)
+  : band_name(Band_name),
+hdf_group(Hdf_group), order_(Order), sounding_number_(Sounding_number),
+spec_index_(Spec_index), eof_scale_uncertainty_(false), scale_to_stddev_(-1)
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;
-  std::string fldname = hdf_group + "/EOF_"
-    + boost::lexical_cast<std::string>(Order) +
-    "_waveform_" 
-    + boost::lexical_cast<std::string>(Spec_index + 1);
+  std::string fldname = hdf_group + "/EOF_" +
+                        boost::lexical_cast<std::string>(Order) + "_waveform_" +
+                        boost::lexical_cast<std::string>(Spec_index + 1);
   ArrayWithUnit<double, 2> table;
 
-  if (!Hdf_static_input.has_object(fldname)) {
+  if(!Hdf_static_input.has_object(fldname)) {
     Exception err_msg;
-    err_msg << "EOF file " << Hdf_static_input.file_name() << " has no dataset named " << fldname;
+    err_msg << "EOF file " << Hdf_static_input.file_name()
+            << " has no dataset named " << fldname;
     throw err_msg;
   }
 
@@ -113,18 +105,19 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
   DataSpace ds = d.getSpace();
   if(ds.getSimpleExtentNdims() == 3) {
     ArrayWithUnit<double, 3> full_table =
-      Hdf_static_input.read_field_with_unit<double, 3>(fldname);
+        Hdf_static_input.read_field_with_unit<double, 3>(fldname);
 
-    if (Sounding_number < 0 || Sounding_number >= full_table.rows()) {
+    if(Sounding_number < 0 || Sounding_number >= full_table.rows()) {
       Exception err_msg;
-      err_msg  << "Sounding number: " << Sounding_number
-        << " out of range of number of EOF sounding data: " << full_table.rows();
+      err_msg << "Sounding number: " << Sounding_number
+              << " out of range of number of EOF sounding data: "
+              << full_table.rows();
       throw err_msg;
     }
 
     table.units = full_table.units;
-    table.value.reference(full_table.value(Sounding_number, Range::all(),
-					   Range::all()));
+    table.value.reference(
+        full_table.value(Sounding_number, Range::all(), Range::all()));
     eof_depend_on_sounding_number_ = true;
   } else {
     table = Hdf_static_input.read_field_with_unit<double, 2>(fldname);
@@ -134,15 +127,16 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
   // "cm^-1". This is for backwards compatibility.
   Unit wave_unit("cm^-1");
   if(Hdf_static_input.has_attribute(fldname + "/WaveUnits"))
-    wave_unit = Unit(Hdf_static_input.read_attribute<std::string>(fldname + "/WaveUnits"));
-    
+    wave_unit = Unit(
+        Hdf_static_input.read_attribute<std::string>(fldname + "/WaveUnits"));
+
   // Separate columns
   Array<double, 1> wn(table.value(Range::all(), 0));
   Array<double, 1> waveform(table.value(Range::all(), 1));
   // Set up interpolation
-  LinearInterpolate<double, double> 
-    waveform_interpolate(wn.begin(), wn.end(), waveform.begin(),
-			 LinearInterpolate<double, double>::OUT_OF_RANGE_CLIP);
+  LinearInterpolate<double, double> waveform_interpolate(
+      wn.begin(), wn.end(), waveform.begin(),
+      LinearInterpolate<double, double>::OUT_OF_RANGE_CLIP);
   Array<double, 1> pixel_grid = Disp.pixel_grid().convert_wave(wave_unit);
   eof_.units = table.units;
   eof_.value.resize(pixel_grid.shape());
@@ -154,13 +148,13 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
 /// Constructor. This is similar to the other constructor, except we
 /// are reading data where the EOF is *not* indexed by
 /// wavenumber. Instead, we have the EOF supplied for every
-/// sample_index. 
+/// sample_index.
 ///
 /// \param Coeff - Initial value of scale factor
 /// \param Hdf_static_input - File to read data from.
 /// \param Spec_index - Spectral index number to for
 /// \param Sounding_number - The footprint index (e.g., 0 to 7 for
-///     OCO). The EOF might be indexed by sounding number, or it might 
+///     OCO). The EOF might be indexed by sounding number, or it might
 ///     not. If it isn't
 /// \param Order - Order of the eigenvector (e.g., first order
 ///    correction, second order correction, etc.)
@@ -178,42 +172,34 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
 ///
 /// Note that we *require* the Units attribute to be set. This gives
 /// the units that the table is in, which may not be the normal SI
-/// units we use in the Instrument. 
+/// units we use in the Instrument.
 //-----------------------------------------------------------------------
-  
-EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
-(double Coeff, 
- const HdfFile& Hdf_static_input,
- int Spec_index,
- int Sounding_number,
- int Order,
- const std::string& Band_name,
- const std::string& Hdf_group)
-: band_name(Band_name),
-  hdf_group(Hdf_group),
-  order_(Order),
-  sounding_number_(Sounding_number),
-  spec_index_(Spec_index),
-  eof_scale_uncertainty_(false),
-  scale_to_stddev_(-1)
+
+EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
+    double Coeff, const HdfFile& Hdf_static_input, int Spec_index,
+    int Sounding_number, int Order, const std::string& Band_name,
+    const std::string& Hdf_group)
+  : band_name(Band_name), hdf_group(Hdf_group), order_(Order),
+    sounding_number_(Sounding_number), spec_index_(Spec_index),
+    eof_scale_uncertainty_(false), scale_to_stddev_(-1)
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;
-  std::string fldname = hdf_group + "/EOF_"
-    + boost::lexical_cast<std::string>(Order) +
-    "_waveform_" 
-    + boost::lexical_cast<std::string>(Spec_index + 1);
+  std::string fldname = hdf_group + "/EOF_" +
+                        boost::lexical_cast<std::string>(Order) + "_waveform_" +
+                        boost::lexical_cast<std::string>(Spec_index + 1);
   // Determine if we have a sounding number index.
   DataSet d = Hdf_static_input.h5_file().openDataSet(fldname);
   DataSpace ds = d.getSpace();
   if(ds.getSimpleExtentNdims() == 2) {
     ArrayWithUnit<double, 2> full_table =
-      Hdf_static_input.read_field_with_unit<double, 2>(fldname);
+        Hdf_static_input.read_field_with_unit<double, 2>(fldname);
 
-    if (Sounding_number < 0 || Sounding_number >= full_table.rows()) {
+    if(Sounding_number < 0 || Sounding_number >= full_table.rows()) {
       Exception err_msg;
-      err_msg  << "Sounding number: " << Sounding_number
-        << " out of range of number of EOF sounding data: " << full_table.rows();
+      err_msg << "Sounding number: " << Sounding_number
+              << " out of range of number of EOF sounding data: "
+              << full_table.rows();
       throw err_msg;
     }
 
@@ -246,7 +232,7 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
 ///    contains units.
 /// \param Spec_index - Spectral index number to for
 /// \param Sounding_number - The footprint index (e.g., 0 to 7 for
-///     OCO). The EOF might be indexed by sounding number, or it might 
+///     OCO). The EOF might be indexed by sounding number, or it might
 ///     not. If it isn't
 /// \param Order - Order of the eigenvector (e.g., first order
 ///    correction, second order correction, etc.)
@@ -266,42 +252,33 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
 /// table has 2 columns where the second one is the sounding_number
 /// (so it depends on the footprint).
 //-----------------------------------------------------------------------
-  
-EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
-(double Coeff, 
- const HdfFile& Hdf_static_input,
- const ArrayWithUnit<double, 1>& Uncertainty,
- int Spec_index,
- int Sounding_number,
- int Order,
- const std::string& Band_name,
- const std::string& Hdf_group,
- double Scale_to_stddev)
-: band_name(Band_name),
-  hdf_group(Hdf_group),
-  order_(Order),
-  sounding_number_(Sounding_number),
-  spec_index_(Spec_index),
-  eof_scale_uncertainty_(true),
-  scale_to_stddev_(Scale_to_stddev)
+
+EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
+    double Coeff, const HdfFile& Hdf_static_input,
+    const ArrayWithUnit<double, 1>& Uncertainty, int Spec_index,
+    int Sounding_number, int Order, const std::string& Band_name,
+    const std::string& Hdf_group, double Scale_to_stddev)
+  : band_name(Band_name), hdf_group(Hdf_group), order_(Order),
+    sounding_number_(Sounding_number), spec_index_(Spec_index),
+    eof_scale_uncertainty_(true), scale_to_stddev_(Scale_to_stddev)
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;
-  std::string fldname = hdf_group + "/EOF_"
-    + boost::lexical_cast<std::string>(Order) +
-    "_waveform_" 
-    + boost::lexical_cast<std::string>(Spec_index + 1);
+  std::string fldname = hdf_group + "/EOF_" +
+                        boost::lexical_cast<std::string>(Order) + "_waveform_" +
+                        boost::lexical_cast<std::string>(Spec_index + 1);
   // Determine if we have a sounding number index.
   DataSet d = Hdf_static_input.h5_file().openDataSet(fldname);
   DataSpace ds = d.getSpace();
   if(ds.getSimpleExtentNdims() == 2) {
     Array<double, 2> full_table =
-      Hdf_static_input.read_field<double, 2>(fldname);
+        Hdf_static_input.read_field<double, 2>(fldname);
 
-    if (Sounding_number < 0 || Sounding_number >= full_table.rows()) {
+    if(Sounding_number < 0 || Sounding_number >= full_table.rows()) {
       Exception err_msg;
-      err_msg  << "Sounding number: " << Sounding_number
-        << " out of range of number of EOF sounding data: " << full_table.rows();
+      err_msg << "Sounding number: " << Sounding_number
+              << " out of range of number of EOF sounding data: "
+              << full_table.rows();
       throw err_msg;
     }
 
@@ -314,36 +291,41 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction
     eof_depend_on_sounding_number_ = false;
   }
 
-  if (eof_.value.rows() != Uncertainty.value.rows()) {
+  if(eof_.value.rows() != Uncertainty.value.rows()) {
     Exception err_msg;
     err_msg << "Number of EOF values: " << eof_.value.rows()
-      << " does not match number of uncertainty values: " << Uncertainty.value.rows();
+            << " does not match number of uncertainty values: "
+            << Uncertainty.value.rows();
     throw err_msg;
   }
 
   eof_.value = eof_.value * Uncertainty.value;
   // Scale eof so stddev is the given value
-  double s = scale_to_stddev_ / sqrt(sum(sqr(eof_.value - mean(eof_.value))) /
-				     static_cast<double>(eof_.value.size() - 1));
+  double s =
+      scale_to_stddev_ / sqrt(sum(sqr(eof_.value - mean(eof_.value))) /
+                              static_cast<double>(eof_.value.size() - 1));
   eof_.value = eof_.value * s;
 }
 
-void EmpiricalOrthogonalFunction::apply_correction
-([[maybe_unused]] const SpectralDomain& Pixel_grid,
- const std::vector<int>& Pixel_list,
- SpectralRange& Radiance) const
+void EmpiricalOrthogonalFunction::apply_correction(
+    [[maybe_unused]] const SpectralDomain& Pixel_grid,
+    const std::vector<int>& Pixel_list, SpectralRange& Radiance) const
 {
   ArrayWithUnit<double, 1> eofv = eof_.convert(Radiance.units());
   if(Radiance.data_ad().number_variable() == 0) {
     for(int i = 0; i < Radiance.data().rows(); ++i) {
-      range_check(Pixel_list[static_cast<std::size_t>(i)], 0, eofv.value.rows());
-      Radiance.data()(i) += coeff.value()(0) * eofv.value(Pixel_list[static_cast<std::size_t>(i)]);
+      range_check(Pixel_list[static_cast<std::size_t>(i)], 0,
+                  eofv.value.rows());
+      Radiance.data()(i) += coeff.value()(0) *
+                            eofv.value(Pixel_list[static_cast<std::size_t>(i)]);
     }
   } else {
     for(int i = 0; i < Radiance.data_ad().rows(); ++i) {
-      range_check(Pixel_list[static_cast<std::size_t>(i)], 0, eofv.value.rows());
-      Radiance.data_ad()(i) = Radiance.data_ad()(i) +
-	coeff(0) * eofv.value(Pixel_list[static_cast<std::size_t>(i)]);
+      range_check(Pixel_list[static_cast<std::size_t>(i)], 0,
+                  eofv.value.rows());
+      Radiance.data_ad()(i) =
+          Radiance.data_ad()(i) +
+          coeff(0) * eofv.value(Pixel_list[static_cast<std::size_t>(i)]);
     }
   }
 }
@@ -355,7 +337,7 @@ void EmpiricalOrthogonalFunction::print(std::ostream& Os) const
      << "  HDF group:                 " << hdf_group << "\n"
      << "  Order:                     " << order_ << "\n"
      << "  Sounding number:           " << sounding_number_ << "\n"
-     << "  Depend on sounding number: " 
+     << "  Depend on sounding number: "
      << (eof_depend_on_sounding_number_ ? "yes" : "no") << "\n"
      << "  Scale by uncertainty:      "
      << (eof_scale_uncertainty_ ? "yes" : "no") << "\n"

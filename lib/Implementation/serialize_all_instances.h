@@ -110,11 +110,12 @@ void clear_fixture_cache();
 
 /// One object of a fixture file, cast to T (throws if it is missing or
 /// of another type).
-template<class T> boost::shared_ptr<T>
-fixture_object(const std::string& Fname, const std::string& Key)
+template<class T>
+boost::shared_ptr<T> fixture_object(const std::string& Fname,
+                                    const std::string& Key)
 {
   boost::shared_ptr<T> res =
-    boost::dynamic_pointer_cast<T>(fixture_map(Fname).get_generic(Key));
+      boost::dynamic_pointer_cast<T>(fixture_map(Fname).get_generic(Key));
   if(!res)
     throw Exception("Fixture " + Fname + " has no object " + Key +
                     " of the expected type");
@@ -131,13 +132,14 @@ boost::shared_ptr<GenericObject> fixture_root(const std::string& Relpath);
 /// class name without the namespace (e.g., "PressureSigma",
 /// "LinearInterpolate2Point<double, double>"). The graph is walked
 /// through subobject_list, the state mappings and a few accessors.
-const std::map<std::string, boost::shared_ptr<GenericObject> >&
+const std::map<std::string, boost::shared_ptr<GenericObject>>&
 fixture_classes(const std::string& Fname);
 
 /// The object of class Class_name in fixture Fname, cast to T (throws
 /// if there is none).
-template<class T> boost::shared_ptr<T>
-fixture_find(const std::string& Fname, const std::string& Class_name)
+template<class T>
+boost::shared_ptr<T> fixture_find(const std::string& Fname,
+                                  const std::string& Class_name)
 {
   const auto& m = fixture_classes(Fname);
   auto i = m.find(Class_name);
@@ -146,14 +148,16 @@ fixture_find(const std::string& Fname, const std::string& Class_name)
                     Class_name);
   boost::shared_ptr<T> res = boost::dynamic_pointer_cast<T>(i->second);
   if(!res)
-    throw Exception("Fixture object " + Class_name + " isn't of the "
+    throw Exception("Fixture object " + Class_name +
+                    " isn't of the "
                     "expected type");
   return res;
 }
 
 /// Cast, throwing if the object is of another type.
-template<class T, class S> boost::shared_ptr<T>
-checked_cast(const boost::shared_ptr<S>& V, const std::string& What)
+template<class T, class S>
+boost::shared_ptr<T> checked_cast(const boost::shared_ptr<S>& V,
+                                  const std::string& What)
 {
   boost::shared_ptr<T> res = boost::dynamic_pointer_cast<T>(V);
   if(!res)
@@ -186,14 +190,14 @@ struct PrintRank0 : PrintRank1 {};
 
 template<class T>
 auto serialize_instance_print_os(const T& V, PrintRank0)
-  -> decltype(V.print_to_string())
+    -> decltype(V.print_to_string())
 {
   return V.print_to_string();
 }
 
 template<class T>
 auto serialize_instance_print_os(const T& V, PrintRank1)
-  -> decltype(V.print(std::cout), std::string())
+    -> decltype(V.print(std::cout), std::string())
 {
   std::ostringstream os;
   V.print(os);
@@ -222,9 +226,8 @@ template<class T> std::string serialize_instance_print(const T& V)
 
 template<class T, class Factory, class Compare>
 SerializeInstance& add_object(SerializeInstanceTable& Tab,
-                              const std::string& Area,
-                              const std::string& Name, Factory F,
-                              Compare Cmp)
+                              const std::string& Area, const std::string& Name,
+                              Factory F, Compare Cmp)
 {
   SerializeInstance s;
   s.name = Name;
@@ -238,19 +241,20 @@ SerializeInstance& add_object(SerializeInstanceTable& Tab,
   s.check = [Name, make, Cmp](const std::string& Archive) {
     boost::shared_ptr<T> orig = make();
     boost::shared_ptr<T> rt =
-      boost::dynamic_pointer_cast<T>(serialize_read_binary(Archive));
+        boost::dynamic_pointer_cast<T>(serialize_read_binary(Archive));
     BOOST_REQUIRE_MESSAGE(rt, "Read back of " << Name << " failed");
     boost::shared_ptr<GenericObject> g = rt;
     std::string again = serialize_write_binary(g);
     long d = first_difference(Archive, again);
-    BOOST_CHECK_MESSAGE(d < 0, "Archive of " << Name << " written again "
-                        "after reading differs from the first one at byte "
-                        << d << " of " << Archive.size() << " and "
-                        << again.size());
+    BOOST_CHECK_MESSAGE(
+        d < 0, "Archive of "
+                   << Name
+                   << " written again "
+                      "after reading differs from the first one at byte "
+                   << d << " of " << Archive.size() << " and " << again.size());
     BOOST_CHECK_MESSAGE(serialize_instance_print(*orig) ==
-                        serialize_instance_print(*rt),
-                        "Printed text differs after round trip for "
-                        << Name);
+                            serialize_instance_print(*rt),
+                        "Printed text differs after round trip for " << Name);
     Cmp(*orig, *rt);
   };
   s.rewrite = [](const std::string& Archive) {
@@ -263,8 +267,8 @@ SerializeInstance& add_object(SerializeInstanceTable& Tab,
 
 template<class T, class Factory>
 SerializeInstance& add_object(SerializeInstanceTable& Tab,
-                              const std::string& Area,
-                              const std::string& Name, Factory F)
+                              const std::string& Area, const std::string& Name,
+                              Factory F)
 {
   return add_object<T>(Tab, Area, Name, F, [](const T&, const T&) {});
 }

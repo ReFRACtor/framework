@@ -8,12 +8,12 @@ BOOST_FIXTURE_TEST_SUITE(printable, GlobalFixture)
 
 class Test : public Printable<Test> {
 public:
-  void print(std::ostream& Os) const {Os << "Test";}
+  void print(std::ostream& Os) const { Os << "Test"; }
 };
 
 class TestNewline : public Printable<TestNewline> {
 public:
-  void print(std::ostream& Os) const {Os << "Test\n";}
+  void print(std::ostream& Os) const { Os << "Test\n"; }
 };
 
 BOOST_AUTO_TEST_CASE(basic_test)

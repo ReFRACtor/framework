@@ -23,7 +23,8 @@ BOOST_AUTO_TEST_CASE(record_image_of_other_dimensions_throws)
   m->write_fortran_file(f.string());
   std::uint64_t sz = boost::filesystem::file_size(f);
   std::string image(sz, '\0');
-  std::ifstream(f.string(), std::ios::binary).read(&image[0], static_cast<std::streamsize>(sz));
+  std::ifstream(f.string(), std::ios::binary)
+      .read(&image[0], static_cast<std::streamsize>(sz));
   boost::filesystem::remove(f);
   std::string a = serialize_write_binary(m);
   // The image is stored as its length (8 bytes) followed by its bytes
@@ -34,13 +35,13 @@ BOOST_AUTO_TEST_CASE(record_image_of_other_dimensions_throws)
   std::uint64_t shorter = sz - 8;
   std::memcpy(&a[pos], &shorter, sizeof(shorter));
   a.erase(pos + 8 + shorter, 8);
-  BOOST_CHECK_EXCEPTION(serialize_read_binary(a), Exception,
-    [&](const Exception& e) {
-      std::string w = e.what();
-      return w.find("VLidort_Lps_Masters") != std::string::npos &&
-        w.find("written by a build with other VLIDORT dimensions") !=
-        std::string::npos;
-    });
+  BOOST_CHECK_EXCEPTION(
+      serialize_read_binary(a), Exception, [&](const Exception& e) {
+        std::string w = e.what();
+        return w.find("VLidort_Lps_Masters") != std::string::npos &&
+               w.find("written by a build with other VLIDORT dimensions") !=
+                   std::string::npos;
+      });
   // The unchanged archive still reads
   BOOST_CHECK_NO_THROW(serialize_read_binary(serialize_write_binary(m)));
 }

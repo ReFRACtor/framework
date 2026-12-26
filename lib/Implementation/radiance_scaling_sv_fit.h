@@ -7,41 +7,43 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   Implements a fitted radiance scaling correction. This correction
   is retrieved by the state vector.
 *******************************************************************/
 
-class RadianceScalingSvFit : public RadianceScaling, 
+class RadianceScalingSvFit : public RadianceScaling,
                              public SubStateVectorArray<InstrumentCorrection> {
 public:
-//-----------------------------------------------------------------------
-/// Constructor.
-///
-/// \param Coeff - Initial value of scale factor
-/// \param Band_ref - The wavenumber/wavelength that the scaling
-///    coefficients are relative to.
-/// \param Band_name - Name of band
-//-----------------------------------------------------------------------
-  
-  RadianceScalingSvFit(const blitz::Array<double, 1>& Coeff, 
-                        const DoubleWithUnit& Band_ref,
-                        const std::string& Band_name)
+  //-----------------------------------------------------------------------
+  /// Constructor.
+  ///
+  /// \param Coeff - Initial value of scale factor
+  /// \param Band_ref - The wavenumber/wavelength that the scaling
+  ///    coefficients are relative to.
+  /// \param Band_name - Name of band
+  //-----------------------------------------------------------------------
+
+  RadianceScalingSvFit(const blitz::Array<double, 1>& Coeff,
+                       const DoubleWithUnit& Band_ref,
+                       const std::string& Band_name)
   {
     RadianceScaling::init(Coeff, Band_ref, Band_name);
     SubStateVectorArray<InstrumentCorrection>::init(Coeff);
-  } 
+  }
 
   virtual ~RadianceScalingSvFit() {}
 
-  std::string sub_state_identifier() const override { return "radiance_scaling_sv_fit"; } 
+  std::string sub_state_identifier() const override
+  {
+    return "radiance_scaling_sv_fit";
+  }
 
   std::string state_vector_name_i(int i) const override;
 
-  void apply_correction
-  (const SpectralDomain& Pixel_grid,
-   const std::vector<int>& Pixel_list,
-   SpectralRange& Radiance) const override;
+  void apply_correction(const SpectralDomain& Pixel_grid,
+                        const std::vector<int>& Pixel_list,
+                        SpectralRange& Radiance) const override;
   void print(std::ostream& Os) const override;
 
   void notify_update(const StateVector& Sv) override
@@ -54,11 +56,11 @@ public:
   };
 
   //-----------------------------------------------------------------------
-  /// Assumed uncertainty of radiance scaling coefficients 
+  /// Assumed uncertainty of radiance scaling coefficients
   //-----------------------------------------------------------------------
 
-  blitz::Array<double, 1> radiance_scaling_coeff_uncertainty() const override 
-  { 
+  blitz::Array<double, 1> radiance_scaling_coeff_uncertainty() const override
+  {
     blitz::Array<double, 1> res(sv_cov_sub.rows());
     if(res.rows() <= 0) {
       res.resize(1);
@@ -66,7 +68,7 @@ public:
     }
     for(int idx = 0; idx < sv_cov_sub.rows(); idx++) {
       double cov_val = sv_cov_sub(idx, idx);
-      res(idx) = (cov_val < 0 ? 0 : sqrt(cov_val)); 
+      res(idx) = (cov_val < 0 ? 0 : sqrt(cov_val));
     }
     return res;
   }
@@ -74,7 +76,7 @@ private:
   RadianceScalingSvFit() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

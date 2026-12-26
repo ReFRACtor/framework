@@ -13,11 +13,9 @@ namespace FullPhysics {
     - "maximum a posteriori" for a standard forward model, and
     - "maximum likelihood" for a standard forward model
 *******************************************************************/
-class ModelMeasureStandard : 
-  virtual public ModelMeasure {
+class ModelMeasureStandard : virtual public ModelMeasure {
 
 public:
-
   virtual ~ModelMeasureStandard() {}
 
   void model_eval() override;
@@ -28,53 +26,55 @@ public:
 
   int expected_parameter_size() const override;
 
-
-//-----------------------------------------------------------------------
-/// Sets the problem at a new point in the parameter space.
-/// 
-/// \param x Input value
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Sets the problem at a new point in the parameter space.
+  ///
+  /// \param x Input value
+  //-----------------------------------------------------------------------
 
   void parameters(const blitz::Array<double, 1>& x) override;
 
-
-//-----------------------------------------------------------------------
-/// Just returns the current values of parameters.
-/// This method is redefined here (see the root base
-/// class) because of a compiler bug; otherwise, there
-/// should be no need for its redefinition.
-/// 
-/// \return Current parameter values
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Just returns the current values of parameters.
+  /// This method is redefined here (see the root base
+  /// class) because of a compiler bug; otherwise, there
+  /// should be no need for its redefinition.
+  ///
+  /// \return Current parameter values
+  //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> parameters() const override
-  { return ModelMeasure::parameters(); }
+  {
+    return ModelMeasure::parameters();
+  }
 
+  //-----------------------------------------------------------------------
+  /// Print description of object.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Print description of object.
-//-----------------------------------------------------------------------
+  void print(std::ostream& Os) const override { Os << "ModelMeasureStandard"; }
 
-  void print(std::ostream& Os) const override 
-  { Os << "ModelMeasureStandard"; }
+  //-----------------------------------------------------------------------
+  /// Underlying forward model.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Underlying forward model.
-//-----------------------------------------------------------------------
+  const std::vector<boost::shared_ptr<ForwardModel>>& forward_model() const
+  {
+    return fm;
+  }
 
-  const std::vector<boost::shared_ptr<ForwardModel> >& forward_model() const
-  { return fm; }
+  //-----------------------------------------------------------------------
+  /// Underlying observation.
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Underlying observation.
-//-----------------------------------------------------------------------
+  const std::vector<boost::shared_ptr<Observation>>& observation() const
+  {
+    return obs;
+  }
 
-  const std::vector<boost::shared_ptr<Observation> >& observation() const
-  { return obs; }
-
-//-----------------------------------------------------------------------
-/// Underlying 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Underlying
+  //-----------------------------------------------------------------------
 
   const boost::shared_ptr<StateVector>& state_vector() const { return sv; };
 
@@ -83,25 +83,30 @@ public:
 protected:
   void measurement_error_cov_eval();
 
-//-----------------------------------------------------------------------
-/// Constructor
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Constructor
+  //-----------------------------------------------------------------------
 
-  ModelMeasureStandard(const boost::shared_ptr<ForwardModel>& forward_model, const boost::shared_ptr<Observation>& observation, const boost::shared_ptr<StateVector>& state_vector);
+  ModelMeasureStandard(const boost::shared_ptr<ForwardModel>& forward_model,
+                       const boost::shared_ptr<Observation>& observation,
+                       const boost::shared_ptr<StateVector>& state_vector);
 
-  ModelMeasureStandard(const std::vector<boost::shared_ptr<ForwardModel> >& forward_model, const std::vector<boost::shared_ptr<Observation> >& observation, const boost::shared_ptr<StateVector>& state_vector);
-  
+  ModelMeasureStandard(
+      const std::vector<boost::shared_ptr<ForwardModel>>& forward_model,
+      const std::vector<boost::shared_ptr<Observation>>& observation,
+      const boost::shared_ptr<StateVector>& state_vector);
+
   ModelMeasureStandard() {}
 
-  virtual void radiance_from_fm(bool skip_check=false);
+  virtual void radiance_from_fm(bool skip_check = false);
 
-  std::vector<boost::shared_ptr<ForwardModel> > fm;
-  std::vector<boost::shared_ptr<Observation> > obs;
+  std::vector<boost::shared_ptr<ForwardModel>> fm;
+  std::vector<boost::shared_ptr<Observation>> obs;
   boost::shared_ptr<StateVector> sv;
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

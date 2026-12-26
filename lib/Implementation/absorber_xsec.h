@@ -19,130 +19,128 @@ namespace FullPhysics {
 class AbsorberXSec;
 class AbsorberXSecCache : public CalculationCache<AbsorberXSec> {
 public:
-    AbsorberXSecCache() = default;
-    ~AbsorberXSecCache() = default;
+  AbsorberXSecCache() = default;
+  ~AbsorberXSecCache() = default;
 
-    void fill_cache(const AbsorberXSec& absorber) override;
+  void fill_cache(const AbsorberXSec& absorber) override;
 
-    // pressure / temperature grid computed from Pressure / Temperature objects
-    ArrayAdWithUnit<double, 1> pgrid;
-    ArrayAdWithUnit<double, 1> tgrid;
+  // pressure / temperature grid computed from Pressure / Temperature objects
+  ArrayAdWithUnit<double, 1> pgrid;
+  ArrayAdWithUnit<double, 1> tgrid;
 
-    // Height of each layer, the difference in the level altitude values
-    std::vector<ArrayAdWithUnit<double, 1> > height_delta_layer;
+  // Height of each layer, the difference in the level altitude values
+  std::vector<ArrayAdWithUnit<double, 1>> height_delta_layer;
 
-    // Density values
-    ArrayAdWithUnit<double, 1> air_density;
-    ArrayAdWithUnit<double, 2> gas_density;
+  // Density values
+  ArrayAdWithUnit<double, 1> air_density;
+  ArrayAdWithUnit<double, 2> gas_density;
 
 private:
-    void cache_height_delta(const boost::shared_ptr<Pressure>& press, const std::vector<boost::shared_ptr<Altitude> >& alt); 
-    void cache_total_air_number_density_level();
-    void cache_gas_number_density_level(const boost::shared_ptr<Pressure>& press, const std::vector<boost::shared_ptr<AbsorberVmr> >& vmr);
+  void cache_height_delta(const boost::shared_ptr<Pressure>& press,
+                          const std::vector<boost::shared_ptr<Altitude>>& alt);
+  void cache_total_air_number_density_level();
+  void cache_gas_number_density_level(
+      const boost::shared_ptr<Pressure>& press,
+      const std::vector<boost::shared_ptr<AbsorberVmr>>& vmr);
 
-    friend class boost::serialization::access;
-    template<class Archive> void serialize(Archive & ar, const unsigned int version);
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
   This class maintains the absorber portion of the state. This
   particular implementation uses UV Cross Section (XSec) tables.
 *******************************************************************/
 
-class AbsorberXSec: virtual public Absorber {
+class AbsorberXSec : virtual public Absorber {
 public:
-    AbsorberXSec(const std::vector<boost::shared_ptr<AbsorberVmr> > Vmr,
-                 const boost::shared_ptr<Pressure>& Press,
-                 const boost::shared_ptr<Temperature>& Temp,
-                 const std::vector<boost::shared_ptr<Altitude> >& Alt,
-                 const std::vector<boost::shared_ptr<XSecTable> >& XSec_tables);
+  AbsorberXSec(const std::vector<boost::shared_ptr<AbsorberVmr>> Vmr,
+               const boost::shared_ptr<Pressure>& Press,
+               const boost::shared_ptr<Temperature>& Temp,
+               const std::vector<boost::shared_ptr<Altitude>>& Alt,
+               const std::vector<boost::shared_ptr<XSecTable>>& XSec_tables);
 
-    virtual ~AbsorberXSec() = default;
+  virtual ~AbsorberXSec() = default;
 
-    int number_species() const override
-    {
-        return static_cast<int>(vmr.size());
-    }
-    virtual int number_spectrometer() const
-    {
-        return static_cast<int>(alt.size());
-    }
-    virtual int number_layer() const
-    {
-        return press->number_layer();
-    }
-    std::string gas_name(int Species_index) const override
-    {
-        range_check(Species_index, 0, number_species());
-        return vmr[static_cast<std::size_t>(Species_index)]->gas_name();
-    }
+  int number_species() const override { return static_cast<int>(vmr.size()); }
+  virtual int number_spectrometer() const
+  {
+    return static_cast<int>(alt.size());
+  }
+  virtual int number_layer() const { return press->number_layer(); }
+  std::string gas_name(int Species_index) const override
+  {
+    range_check(Species_index, 0, number_species());
+    return vmr[static_cast<std::size_t>(Species_index)]->gas_name();
+  }
 
-    //-----------------------------------------------------------------------
-    /// Number density of air at each level boundary 
-    //-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Number density of air at each level boundary
+  //-----------------------------------------------------------------------
 
-    virtual ArrayAdWithUnit<double, 1> total_air_number_density_level() const;
+  virtual ArrayAdWithUnit<double, 1> total_air_number_density_level() const;
 
-    //-----------------------------------------------------------------------
-    /// Number density of gas molecules at each level boundary
-    //-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Number density of gas molecules at each level boundary
+  //-----------------------------------------------------------------------
 
-    virtual ArrayAdWithUnit<double, 2> gas_number_density_level() const;
+  virtual ArrayAdWithUnit<double, 2> gas_number_density_level() const;
 
-    //-----------------------------------------------------------------------
-    // See base class description 
-    //-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // See base class description
+  //-----------------------------------------------------------------------
 
-    ArrayAdWithUnit<double, 1> total_air_number_density_layer(int spec_index) const override;
+  ArrayAdWithUnit<double, 1>
+  total_air_number_density_layer(int spec_index) const override;
 
-    //-----------------------------------------------------------------------
-    // See base class description 
-    //-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // See base class description
+  //-----------------------------------------------------------------------
 
-    ArrayAdWithUnit<double, 2> gas_number_density_layer(int spec_index) const override;
+  ArrayAdWithUnit<double, 2>
+  gas_number_density_layer(int spec_index) const override;
 
-    //-----------------------------------------------------------------------
-    // See base class description 
-    //-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  // See base class description
+  //-----------------------------------------------------------------------
 
-    ArrayAd<double, 2> optical_depth_each_layer(double wn, int spec_index) const override;
+  ArrayAd<double, 2> optical_depth_each_layer(double wn,
+                                              int spec_index) const override;
 
-    void print(std::ostream& Os) const override;
-    boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& Gas_name) const override;
-    virtual boost::shared_ptr<XSecTable> xsec_table(const std::string& Gas_name) const;
+  void print(std::ostream& Os) const override;
+  boost::shared_ptr<AbsorberVmr>
+  absorber_vmr(const std::string& Gas_name) const override;
+  virtual boost::shared_ptr<XSecTable>
+  xsec_table(const std::string& Gas_name) const;
 
-    const boost::shared_ptr<Pressure> pressure() const
-    {
-        return press;
-    }
+  const boost::shared_ptr<Pressure> pressure() const { return press; }
 
-    const boost::shared_ptr<Temperature> temperature() const
-    {
-        return temp;
-    }
+  const boost::shared_ptr<Temperature> temperature() const { return temp; }
 
 protected:
   // Directors with swig seems to need to have this available
   AbsorberXSec() = default;
 private:
-    // Objects used to calculate the optical depth
-    boost::shared_ptr<Pressure> press;
-    boost::shared_ptr<Temperature> temp;
-    std::vector<boost::shared_ptr<Altitude> > alt;
-    std::vector<boost::shared_ptr<AbsorberVmr> > vmr;
+  // Objects used to calculate the optical depth
+  boost::shared_ptr<Pressure> press;
+  boost::shared_ptr<Temperature> temp;
+  std::vector<boost::shared_ptr<Altitude>> alt;
+  std::vector<boost::shared_ptr<AbsorberVmr>> vmr;
 
-    // Filenames contain cross section data
-    std::vector<boost::shared_ptr<XSecTable> > xsec_tables;
+  // Filenames contain cross section data
+  std::vector<boost::shared_ptr<XSecTable>> xsec_tables;
 
-    // Cached values that only get recomputed when the cache is invalidated
-    friend AbsorberXSecCache;
-    mutable AbsorberXSecCache cache;
+  // Cached values that only get recomputed when the cache is invalidated
+  friend AbsorberXSecCache;
+  mutable AbsorberXSecCache cache;
 
-    friend class boost::serialization::access;
-    template<class Archive> void serialize(Archive & ar, const unsigned int version);
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-} // namespace FullPhysics  
+} // namespace FullPhysics
 
 FP_EXPORT_KEY(AbsorberXSecCache);
 FP_EXPORT_KEY(AbsorberXSec);

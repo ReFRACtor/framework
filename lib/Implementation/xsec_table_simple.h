@@ -5,24 +5,28 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
  Implements computation of cross section values from a table that
  does not include temperature dependance. Hence there is only a 
  set of directly applicable cross section values in the table.
 *******************************************************************/
 
-class XSecTableSimple: public XSecTableImpBase {
+class XSecTableSimple : public XSecTableImpBase {
 public:
-    XSecTableSimple(const ArrayWithUnit<double, 1>& Spectral_grid, const ArrayWithUnit<double, 2>& XSec_values, double Conversion_factor);
+  XSecTableSimple(const ArrayWithUnit<double, 1>& Spectral_grid,
+                  const ArrayWithUnit<double, 2>& XSec_values,
+                  double Conversion_factor);
 
-    ArrayAdWithUnit<double, 1> optical_depth_each_layer_unweighted(DoubleWithUnit spectral_point, ArrayAdWithUnit<double, 1> gas_density_levels, ArrayAdWithUnit<double, 1> temperature_levels) const override;
+  ArrayAdWithUnit<double, 1> optical_depth_each_layer_unweighted(
+      DoubleWithUnit spectral_point,
+      ArrayAdWithUnit<double, 1> gas_density_levels,
+      ArrayAdWithUnit<double, 1> temperature_levels) const override;
 
 private:
-
-    XSecTableSimple() = default;
-    friend class boost::serialization::access;
-    template<class Archive>
-    void serialize(Archive & ar, const unsigned int version);
+  XSecTableSimple() = default;
+  friend class boost::serialization::access;
+  template<class Archive>
+  void serialize(Archive& ar, const unsigned int version);
 };
 
 }

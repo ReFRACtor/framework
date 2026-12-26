@@ -3,12 +3,12 @@
 #include "temperature_offset.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maintains the temperature portion of the state. This
   particular implementation uses the temperature from LEVEL file
   (interpolated to the current pressure grid), along with an offset.
 *******************************************************************/
-class TemperatureLevelOffset: virtual public TemperatureOffset {
+class TemperatureLevelOffset : virtual public TemperatureOffset {
 public:
   TemperatureLevelOffset(const boost::shared_ptr<Pressure>& Press,
                          const blitz::Array<double, 1>& Temp_levels,
@@ -19,19 +19,26 @@ public:
   //-----------------------------------------------------------------------
   /// Temperature from profile, used to write to output file
   //-----------------------------------------------------------------------
-  blitz::Array<double, 1> temperature_profile() const override { return temp_levels; }
+  blitz::Array<double, 1> temperature_profile() const override
+  {
+    return temp_levels;
+  }
   blitz::Array<double, 1> pressure_profile() const override
-  { return press->pressure_grid(Pressure::NATIVE_ORDER).value.value(); }
+  {
+    return press->pressure_grid(Pressure::NATIVE_ORDER).value.value();
+  }
 
 protected:
   ArrayAd<double, 1> pressure_profile_ad() const override
-  { return press->pressure_grid(Pressure::NATIVE_ORDER).value; }
+  {
+    return press->pressure_grid(Pressure::NATIVE_ORDER).value;
+  }
 private:
   blitz::Array<double, 1> temp_levels;
   TemperatureLevelOffset() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 FP_EXPORT_KEY(TemperatureLevelOffset);

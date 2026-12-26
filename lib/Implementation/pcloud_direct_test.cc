@@ -73,9 +73,9 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   Array<double, 1> p(2);
   p = 500, 700;
-  auto pc = boost::make_shared<PcloudDirect>
-    (ArrayWithUnit<double, 1>(p, Unit("hPa")),
-     boost::make_shared<StateMappingLog>());
+  auto pc =
+      boost::make_shared<PcloudDirect>(ArrayWithUnit<double, 1>(p, Unit("hPa")),
+                                       boost::make_shared<StateMappingLog>());
   auto r = serialize_read_string<PcloudDirect>(serialize_write_string(pc));
   BOOST_CHECK_CLOSE(r->pressure_cloud(1).value.value(), 700.0, 1e-10);
   BOOST_CHECK_EQUAL(r->pressure_cloud(1).units.name(), Unit("hPa").name());

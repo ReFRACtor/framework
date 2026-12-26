@@ -19,16 +19,17 @@ BOOST_AUTO_TEST_CASE(matches_refractor_muses)
 {
   REFRACTOR_SKIP_UNLESS(have_oss_data, no_oss_data_reason);
   OssMasters oss(fixed_inputs(gas_names, modified_inputs->surf_grid.rows(),
-			      sensor_domains));
+                              sensor_domains));
   oss.init();
   Array<double, 1> freq_oss = reference->read_field<double, 1>("/freq_oss");
   BOOST_CHECK_EQUAL(oss.fixed_outputs->num_chan, freq_oss.rows());
   BOOST_CHECK_MATRIX_CLOSE_TOL(oss.fixed_outputs->full_spectral_point.value,
-			       freq_oss, 1e-3);
+                               freq_oss, 1e-3);
   for(int s = 0; s < 2; ++s) {
-    BOOST_TEST_CONTEXT("sensor " << s) {
+    BOOST_TEST_CONTEXT("sensor " << s)
+    {
       check_outputs(*oss.run_fwd_model(s, modified_inputs),
-		    "sensor_" + std::to_string(s));
+                    "sensor_" + std::to_string(s));
     }
   }
 }
@@ -59,10 +60,11 @@ BOOST_AUTO_TEST_CASE(gas_name_padding)
     g.resize(6, ' ');
     padded.push_back(g);
   }
-  auto fi = fixed_inputs(padded, modified_inputs->surf_grid.rows(),
-			 sensor_domains);
+  auto fi =
+      fixed_inputs(padded, modified_inputs->surf_grid.rows(), sensor_domains);
   BOOST_CHECK_EQUAL(fi->oss_gas_names->substrlen, 6);
-  BOOST_CHECK_EQUAL(fixed_inputs(gas_names, 1, sensor_domains)->oss_gas_names->substrlen, 3);
+  BOOST_CHECK_EQUAL(
+      fixed_inputs(gas_names, 1, sensor_domains)->oss_gas_names->substrlen, 3);
   OssMasters oss(fi);
   oss.init();
   check_outputs(*oss.run_fwd_model(1, modified_inputs), "sensor_1");
@@ -75,11 +77,11 @@ BOOST_AUTO_TEST_CASE(reinitialize)
   REFRACTOR_SKIP_UNLESS(have_oss_data, no_oss_data_reason);
   {
     OssMasters oss(fixed_inputs(gas_names, modified_inputs->surf_grid.rows(),
-				{sensor_domains[1]}));
+                                {sensor_domains[1]}));
     oss.init();
   }
   OssMasters oss(fixed_inputs(gas_names, modified_inputs->surf_grid.rows(),
-			      sensor_domains));
+                              sensor_domains));
   oss.init();
   check_outputs(*oss.run_fwd_model(0, modified_inputs), "sensor_0");
 }
@@ -91,7 +93,7 @@ BOOST_AUTO_TEST_CASE(input_sizes_checked)
 {
   REFRACTOR_SKIP_UNLESS(have_oss_data, no_oss_data_reason);
   OssMasters oss(fixed_inputs(gas_names, modified_inputs->surf_grid.rows(),
-			      sensor_domains));
+                              sensor_domains));
   oss.init();
   const OssModifiedInputs& m = *modified_inputs;
   Array<float, 1> short_p(m.pressure.value(Range(0, num_level - 2)).copy());
@@ -101,10 +103,10 @@ BOOST_AUTO_TEST_CASE(input_sizes_checked)
   Array<float, 1> short_emis(emis(Range(1, toEnd)).copy());
   Array<float, 2> vmr(m.vmr_gas.value.copy());
   auto inputs = [&](Array<float, 1>& P, Array<float, 1>& E) {
-    return boost::make_shared<OssModifiedInputs>
-      (P, temp, m.skin_temp.value, vmr, E, refl, m.scale_cld.value,
-       m.pressure_cld.value, ext, sg, cg, m.obs_zen_ang.value,
-       m.sol_zen_ang.value, m.lat.value, m.surf_alt.value, m.lambertian);
+    return boost::make_shared<OssModifiedInputs>(
+        P, temp, m.skin_temp.value, vmr, E, refl, m.scale_cld.value,
+        m.pressure_cld.value, ext, sg, cg, m.obs_zen_ang.value,
+        m.sol_zen_ang.value, m.lat.value, m.surf_alt.value, m.lambertian);
   };
   Array<float, 1> p(m.pressure.value.copy());
   BOOST_CHECK_THROW(oss.run_fwd_model(0, inputs(short_p, emis)), Exception);

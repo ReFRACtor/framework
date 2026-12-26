@@ -6,33 +6,37 @@
 #include "array_with_unit.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class represents the pressure of the cloud center under observation. 
 *******************************************************************/
 class Pcloud : public Printable<Pcloud>,
-	       virtual public StateVectorObserver,
-	       public Observable<Pcloud> {
+               virtual public StateVectorObserver,
+               public Observable<Pcloud> {
 public:
   virtual ~Pcloud() {}
 
-  void add_observer(Observer<Pcloud>& Obs) override 
-  { add_observer_do(Obs, *this);}
+  void add_observer(Observer<Pcloud>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
 
-  void remove_observer(Observer<Pcloud>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void remove_observer(Observer<Pcloud>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
   //-----------------------------------------------------------------------
   /// Return pressure of the top of the cloud
   //-----------------------------------------------------------------------
 
-  virtual AutoDerivativeWithUnit<double> pressure_cloud(int sensor_index) const = 0;
+  virtual AutoDerivativeWithUnit<double>
+  pressure_cloud(int sensor_index) const = 0;
 
-  virtual void print(std::ostream& Os) const
-  { Os << "Pcloud";}
+  virtual void print(std::ostream& Os) const { Os << "Pcloud"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 FP_EXPORT_KEY(Pcloud);

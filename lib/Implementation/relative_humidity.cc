@@ -5,11 +5,11 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void RelativeHumidity::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void RelativeHumidity::serialize(Archive& ar,
+                                 [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(RelativeHumidity);
-  ar & FP_NVP(absorber) & FP_NVP(temp) & FP_NVP(press) & FP_NVP(c);
+  ar& FP_NVP(absorber) & FP_NVP(temp) & FP_NVP(press) & FP_NVP(c);
 }
 
 FP_IMPLEMENT(RelativeHumidity);
@@ -25,16 +25,17 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    //-----------------------------------------------------------------------
 
-RelativeHumidity::RelativeHumidity
-(const boost::shared_ptr<Absorber>& Abs, 
- const boost::shared_ptr<Temperature>& Temp,
- const boost::shared_ptr<Pressure>& Press)
-  : absorber(Abs), temp(Temp), press(Press)
-{ 
+    RelativeHumidity::RelativeHumidity(
+        const boost::shared_ptr<Absorber>& Abs,
+        const boost::shared_ptr<Temperature>& Temp,
+        const boost::shared_ptr<Pressure>& Press)
+  : absorber(Abs),
+temp(Temp), press(Press)
+{
   DefaultConstant cs;
   c = (cs.molar_weight_dry_air() / cs.molar_weight_water()).value;
 }
@@ -64,7 +65,7 @@ void RelativeHumidity::print(std::ostream& Os) const
 ArrayAd<double, 1> RelativeHumidity::specific_humidity_grid() const
 {
   blitz::Array<AutoDerivative<double>, 1> vgrid =
-    absorber->absorber_vmr("H2O")->vmr_grid(*press).to_array();
+      absorber->absorber_vmr("H2O")->vmr_grid(*press).to_array();
   blitz::Array<AutoDerivative<double>, 1> shgrid(vgrid.rows());
   shgrid = vgrid / (c + vgrid);
   return ArrayAd<double, 1>(shgrid);
@@ -77,19 +78,20 @@ ArrayAd<double, 1> RelativeHumidity::specific_humidity_grid() const
 ArrayAd<double, 1> RelativeHumidity::relative_humidity_grid() const
 {
   // This comes Suniti. Not sure of a reference for this.
-  blitz::Array<AutoDerivative<double>, 1> pgrid = 
-    press->pressure_grid().convert(Unit("Pa")).value.to_array();
+  blitz::Array<AutoDerivative<double>, 1> pgrid =
+      press->pressure_grid().convert(Unit("Pa")).value.to_array();
   blitz::Array<AutoDerivative<double>, 1> shgrid =
-    specific_humidity_grid().to_array();
+      specific_humidity_grid().to_array();
   blitz::Array<AutoDerivative<double>, 1> tgrid =
-    temp->temperature_grid(*press).convert(Unit("K")).value.to_array();
+      temp->temperature_grid(*press).convert(Unit("K")).value.to_array();
   blitz::Array<AutoDerivative<double>, 1> res(pgrid.rows());
-  res = 0.263 * pgrid * shgrid * exp(-17.67*(tgrid-273.16)/(tgrid-29.65));
+  res =
+      0.263 * pgrid * shgrid * exp(-17.67 * (tgrid - 273.16) / (tgrid - 29.65));
   return ArrayAd<double, 1>(res);
 }
 
 //-----------------------------------------------------------------------
-/// Relative humidity for each layer. This is just the average of the 
+/// Relative humidity for each layer. This is just the average of the
 /// 2 levels.
 //-----------------------------------------------------------------------
 
@@ -98,6 +100,6 @@ ArrayAd<double, 1> RelativeHumidity::relative_humidity_layer() const
   ArrayAd<double, 1> rh_lev = relative_humidity_grid();
   ArrayAd<double, 1> res(rh_lev.rows() - 1, rh_lev.number_variable());
   for(int i = 0; i < res.rows(); ++i)
-    res(i) = (rh_lev(i) + rh_lev(i+1)) / 2.0;
+    res(i) = (rh_lev(i) + rh_lev(i + 1)) / 2.0;
   return res;
 }

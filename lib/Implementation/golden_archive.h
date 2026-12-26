@@ -104,7 +104,8 @@ bool golden_platform_is_reference();
 bool golden_rt_dimensions_are_reference();
 /// True when reading Archive throws because it holds a Fortran record
 /// image written with other RT maxima (check_fortran_record_image).
-bool golden_other_rt_dimensions(const GoldenEntry& E, const std::string& Archive);
+bool golden_other_rt_dimensions(const GoldenEntry& E,
+                                const std::string& Archive);
 
 /// Replace the test data and ABSCO directories at the start of the
 /// strings of a binary archive by their tokens, and back.

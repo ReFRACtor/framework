@@ -2,114 +2,112 @@
 #define FP_EXCEPTION_H
 #include "printable.h"
 #include <boost/backtrace.hpp>
-#include <sstream>                // Definition of ostringstream.
+#include <sstream> // Definition of ostringstream.
 #include <gsl/gsl_errno.h>
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This is the base of the exception hierarchy for Full Physics code. 
   This can be written to like a stream to contain information about the
   exception. This is derived from the standard library std::exception
 *******************************************************************/
 
-class Exception: public std::exception, public Printable<Exception>,
-                 public boost::backtrace {
+class Exception : public std::exception,
+                  public Printable<Exception>,
+                  public boost::backtrace {
 public:
-//-----------------------------------------------------------------------
-/// Default constructor. Can give an optional string describing
-/// the error.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Default constructor. Can give an optional string describing
+  /// the error.
+  //-----------------------------------------------------------------------
 
-  Exception(const std::string& W = "")
+  Exception(const std::string& W = "") { s_ << W; }
+
+  //-----------------------------------------------------------------------
+  /// Copy constructor.
+  //-----------------------------------------------------------------------
+
+  Exception(const Exception& E) : boost::backtrace(E)
   {
-    s_ << W;
+    try {
+      s_ << E.s_.str();
+    } catch(...) { // Ignore all errors.
+    }
   }
 
-//-----------------------------------------------------------------------
-/// Copy constructor.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Destructor.
+  //-----------------------------------------------------------------------
 
-    Exception(const Exception& E)
-      : boost::backtrace(E)
-    {
-      try {
-        s_ << E.s_.str();
-      } catch(...) {                // Ignore all errors.
-      }
-    }
+  virtual ~Exception() throw() {}
 
-//-----------------------------------------------------------------------
-/// Destructor.
-//-----------------------------------------------------------------------
-    
-    virtual ~Exception() throw() {}
+  //-----------------------------------------------------------------------
+  /// Write to exception what() string. Normally used through
+  /// operator<< (see below): e << x is the same as e.append(x).
+  //-----------------------------------------------------------------------
 
-//-----------------------------------------------------------------------
-/// Write to exception what() string. Normally used through
-/// operator<< (see below): e << x is the same as e.append(x).
-//-----------------------------------------------------------------------
-    
-    template<class T> inline Exception& append(const T& V)
-    {
-      s_ << V;
-      // The message changed: what() builds its text again (a pointer it
-      // gave out before may be invalidated by this non-const call only)
-      scratch_.clear();
-      return *this;
-    }
+  template<class T> inline Exception& append(const T& V)
+  {
+    s_ << V;
+    // The message changed: what() builds its text again (a pointer it
+    // gave out before may be invalidated by this non-const call only)
+    scratch_.clear();
+    return *this;
+  }
 
-//-----------------------------------------------------------------------
-/// Print out description of object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Print out description of object.
+  //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const 
+  virtual void print(std::ostream& Os) const
   {
     Os << "Full Physics Exception:\n"
-       << "=========================\n" 
+       << "=========================\n"
        << s_.str() << "\n"
-       << "=========================\n" 
+       << "=========================\n"
        << "Backtrace:\n"
-       << "=========================\n" 
+       << "=========================\n"
        << boost::trace(*this) << "\n"
        << "=========================\n";
   }
 
-//-----------------------------------------------------------------------
-/// Description of what the error is.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Description of what the error is.
+  //-----------------------------------------------------------------------
 
-    const char* what() const throw() override
-    {
+  const char* what() const throw() override
+  {
 
-//-----------------------------------------------------------------------
-// We can't just do *.str().c_str(), because the temporary variable
-// returned by str() disappears when we exit this function. Instead,
-// we use a scratch variable that has the lifetime of this object. It is
-// built once: what() is const, so the pointer one call returns must
-// stay valid through the next call (a caller may hold both).
-//-----------------------------------------------------------------------
-      if(!scratch_.empty())
-        return scratch_.c_str();
-      try {
-        std::ostringstream tmp_ss;
-        tmp_ss << s_.str() << "\n\n"
-               << "Backtrace:\n"
-               << boost::trace(*this);
-        scratch_ = tmp_ss.str();
-      } catch(...) {             // If an error condition occurs,
-                                // ignore it. what() must not return
-                                // a null pointer (printing it, or
-                                // SWIG's PyErr_SetString, would
-                                // dereference it), so give a fixed
-                                // string instead.
-        return "FullPhysics::Exception (the error message could not be formatted)";
-      }
+    //-----------------------------------------------------------------------
+    // We can't just do *.str().c_str(), because the temporary variable
+    // returned by str() disappears when we exit this function. Instead,
+    // we use a scratch variable that has the lifetime of this object. It is
+    // built once: what() is const, so the pointer one call returns must
+    // stay valid through the next call (a caller may hold both).
+    //-----------------------------------------------------------------------
+    if(!scratch_.empty())
       return scratch_.c_str();
+    try {
+      std::ostringstream tmp_ss;
+      tmp_ss << s_.str() << "\n\n"
+             << "Backtrace:\n"
+             << boost::trace(*this);
+      scratch_ = tmp_ss.str();
+    } catch(...) { // If an error condition occurs,
+                   // ignore it. what() must not return
+                   // a null pointer (printing it, or
+                   // SWIG's PyErr_SetString, would
+                   // dereference it), so give a fixed
+                   // string instead.
+      return "FullPhysics::Exception (the error message could not be "
+             "formatted)";
     }
-  private:
-    std::ostringstream s_;
-    mutable std::string scratch_;
+    return scratch_.c_str();
+  }
+private:
+  std::ostringstream s_;
+  mutable std::string scratch_;
 };
 
 //-----------------------------------------------------------------------
@@ -146,16 +144,14 @@ template<class T> inline Exception& operator<<(Exception& E, const T& V)
 /// Range check
 //-----------------------------------------------------------------------
 
-template <class T> inline void range_check_template(
-const T&           Val,                // Value to be checked.
-const T&           Min,                // Minimum allowed value.
-const T&           Max,                // Upper bound, excluded (Val < Max).
-const char*        File,
-int                Line
-)
+template<class T>
+inline void
+range_check_template(const T& Val, // Value to be checked.
+                     const T& Min, // Minimum allowed value.
+                     const T& Max, // Upper bound, excluded (Val < Max).
+                     const char* File, int Line)
 {
-  if(Val < Min ||
-     !(Val < Max)) {
+  if(Val < Min || !(Val < Max)) {
     Exception e;
     e << "Out of range error in file " << File << " at line " << Line << "\n"
       << "Value:           " << Val << "\n"
@@ -169,8 +165,8 @@ int                Line
 /// Range check
 //-----------------------------------------------------------------------
 
-#define range_check(V, Min, Max) \
-      FullPhysics::range_check_template(V, Min, Max, __FILE__, __LINE__)
+#define range_check(V, Min, Max)                                               \
+  FullPhysics::range_check_template(V, Min, Max, __FILE__, __LINE__)
 
 //-----------------------------------------------------------------------
 /// Range check with both ends allowed, for a range whose maximum is a
@@ -178,13 +174,12 @@ int                Line
 /// tested with !=, which unlike < raises no floating point exception.
 //-----------------------------------------------------------------------
 
-template <class T> inline void range_check_inclusive_template(
-const T&           Val,                // Value to be checked.
-const T&           Min,                // Minimum allowed value.
-const T&           Max,                // Maximum allowed value.
-const char*        File,
-int                Line
-)
+template<class T>
+inline void
+range_check_inclusive_template(const T& Val, // Value to be checked.
+                               const T& Min, // Minimum allowed value.
+                               const T& Max, // Maximum allowed value.
+                               const char* File, int Line)
 {
   if(Val != Val || Val < Min || Val > Max) {
     Exception e;
@@ -196,19 +191,17 @@ int                Line
   }
 }
 
-#define range_check_inclusive(V, Min, Max) \
-      FullPhysics::range_check_inclusive_template(V, Min, Max, __FILE__, __LINE__)
+#define range_check_inclusive(V, Min, Max)                                     \
+  FullPhysics::range_check_inclusive_template(V, Min, Max, __FILE__, __LINE__)
 
 //-----------------------------------------------------------------------
 /// Range check
 //-----------------------------------------------------------------------
 
-template <class T> inline void range_min_check_template(
-const T&           Val,                // Value to be checked.
-const T&           Min,                // Minimum allowed value.
-const char*        File,
-int                Line
-)
+template<class T>
+inline void range_min_check_template(const T& Val, // Value to be checked.
+                                     const T& Min, // Minimum allowed value.
+                                     const char* File, int Line)
 {
   if(Val < Min) {
     Exception e;
@@ -223,19 +216,18 @@ int                Line
 /// Range check
 //-----------------------------------------------------------------------
 
-#define range_min_check(V, Min) \
-      FullPhysics::range_min_check_template(V, Min, __FILE__, __LINE__)
+#define range_min_check(V, Min)                                                \
+  FullPhysics::range_min_check_template(V, Min, __FILE__, __LINE__)
 
 //-----------------------------------------------------------------------
 /// Range check
 //-----------------------------------------------------------------------
 
-template <class T> inline void range_max_check_template(
-const T&           Val,                // Value to be checked.
-const T&           Max,                // Upper bound, excluded (Val < Max).
-const char*        File,
-int                Line
-)
+template<class T>
+inline void
+range_max_check_template(const T& Val, // Value to be checked.
+                         const T& Max, // Upper bound, excluded (Val < Max).
+                         const char* File, int Line)
 {
   if(!(Val < Max)) {
     Exception e;
@@ -250,8 +242,8 @@ int                Line
 /// Range check
 //-----------------------------------------------------------------------
 
-#define range_max_check(V, Max) \
-      FullPhysics::range_max_check_template(V, Max, __FILE__, __LINE__)
+#define range_max_check(V, Max)                                                \
+  FullPhysics::range_max_check_template(V, Max, __FILE__, __LINE__)
 
 //-----------------------------------------------------------------------
 /// Turn off gsl errors abort
@@ -266,11 +258,7 @@ inline void no_gsl_abort()
 /// Check for gsl errors
 //-----------------------------------------------------------------------
 
-inline void gsl_check_func
-(int status,
-const char* File,
-int Line
-)
+inline void gsl_check_func(int status, const char* File, int Line)
 {
   if(status != 0) {
     Exception e;
@@ -284,8 +272,8 @@ int Line
 /// GSL check
 //-----------------------------------------------------------------------
 
-#define gsl_check(status) \
-      FullPhysics::gsl_check_func(status, __FILE__, __LINE__)
+#define gsl_check(status)                                                      \
+  FullPhysics::gsl_check_func(status, __FILE__, __LINE__)
 
 }
 /*@}*/

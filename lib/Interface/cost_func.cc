@@ -4,11 +4,11 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void CostFunc::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void CostFunc::serialize(Archive& ar,
+                         [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(ProblemState)
-    & FP_NVP(mssg) & FP_NVP(c_count);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ProblemState) & FP_NVP(mssg) &
+      FP_NVP(c_count);
 }
 
 FP_IMPLEMENT(CostFunc);
@@ -21,13 +21,14 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-
-
-const char * CostFunc::message_str() const
+const char* CostFunc::message_str() const
 {
-  switch( mssg ) {
-  case SOLVED: return "SOLVED";
-  case ERROR: return "ERROR";
-  default: return "NONE";
+  switch(mssg) {
+  case SOLVED:
+    return "SOLVED";
+  case ERROR:
+    return "ERROR";
+  default:
+    return "NONE";
   }
 }

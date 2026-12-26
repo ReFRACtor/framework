@@ -20,26 +20,28 @@ BOOST_FIXTURE_TEST_SUITE(empirical_orthogonal_function, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  std::vector<std::vector<boost::shared_ptr<InstrumentCorrection> > > corr(3);
+  std::vector<std::vector<boost::shared_ptr<InstrumentCorrection>>> corr(3);
 
   HdfFile hf_ils(test_data_dir() + "in/ils/ils_linear_table.h5");
   HdfFile hf_eof(test_data_dir() + "in/eof/eof.h5");
   Array<double, 1> disp_coeff(2);
 
-  boost::shared_ptr<IlsTableLinear> ils_tab(new IlsTableLinear(hf_ils, 0, "A-Band"));
+  boost::shared_ptr<IlsTableLinear> ils_tab(
+      new IlsTableLinear(hf_ils, 0, "A-Band"));
 
   disp_coeff = 1.28695614e+04, 1.99492886e-01;
   firstIndex i1;
   Array<double, 1> disp_var_1(1805);
   disp_var_1 = i1 + 1;
 
-  boost::shared_ptr<DispersionPolynomial>
-    d(new DispersionPolynomial(disp_coeff, units::inv_cm, disp_var_1, ils_tab->band_name()));
+  boost::shared_ptr<DispersionPolynomial> d(new DispersionPolynomial(
+      disp_coeff, units::inv_cm, disp_var_1, ils_tab->band_name()));
 
-  std::vector<boost::shared_ptr<Ils> > ils;
+  std::vector<boost::shared_ptr<Ils>> ils;
   ils.push_back(boost::shared_ptr<Ils>(new IlsGrating(d, ils_tab)));
-  boost::shared_ptr<EmpiricalOrthogonalFunction> 
-    eof(new EmpiricalOrthogonalFunction(1.0, *d, hf_eof, 0, 0, 1, ils_tab->band_name()));
+  boost::shared_ptr<EmpiricalOrthogonalFunction> eof(
+      new EmpiricalOrthogonalFunction(1.0, *d, hf_eof, 0, 0, 1,
+                                      ils_tab->band_name()));
   corr[0].push_back(eof);
 
   ils_tab.reset(new IlsTableLinear(hf_ils, 1, "WC-Band"));
@@ -48,7 +50,8 @@ BOOST_AUTO_TEST_CASE(basic)
   Array<double, 1> disp_var_2(3508);
   disp_var_2 = i1 + 1;
 
-  d.reset(new DispersionPolynomial(disp_coeff, units::inv_cm, disp_var_2, ils_tab->band_name()));
+  d.reset(new DispersionPolynomial(disp_coeff, units::inv_cm, disp_var_2,
+                                   ils_tab->band_name()));
 
   ils.push_back(boost::shared_ptr<Ils>(new IlsGrating(d, ils_tab)));
 
@@ -58,14 +61,15 @@ BOOST_AUTO_TEST_CASE(basic)
   Array<double, 1> disp_var_3(2005);
   disp_var_3 = i1 + 1;
 
-  d.reset(new DispersionPolynomial(disp_coeff, units::inv_cm, disp_var_3, ils_tab->band_name()));
+  d.reset(new DispersionPolynomial(disp_coeff, units::inv_cm, disp_var_3,
+                                   ils_tab->band_name()));
   ils.push_back(boost::shared_ptr<Ils>(new IlsGrating(d, ils_tab)));
 
   IlsInstrument inst(ils, corr);
   StateVector sv;
   sv.add_observer(inst);
-  Array<double,1> x(5);
-  x = 1.28695614e+04, 5.74982835e+03,4.74980283e+03,1.0,0;
+  Array<double, 1> x(5);
+  x = 1.28695614e+04, 5.74982835e+03, 4.74980283e+03, 1.0, 0;
   sv.update_state(x);
 
   std::vector<int> plist;
@@ -82,47 +86,53 @@ BOOST_AUTO_TEST_CASE(basic)
     rad_out_expect(i) += eof->eof().value(plist[static_cast<std::size_t>(i)]);
 
   SpectralDomain sd(wn_in, units::inv_cm);
-  SpectralRange sr(rad_hres_in, Unit("W / cm^2 / sr / cm^-1")); 
-  BOOST_CHECK_MATRIX_CLOSE(inst.apply_instrument_model(Spectrum(sd, sr),
-                                                       plist, 0).
-                           spectral_range().data(), rad_out_expect);
+  SpectralRange sr(rad_hres_in, Unit("W / cm^2 / sr / cm^-1"));
+  BOOST_CHECK_MATRIX_CLOSE(
+      inst.apply_instrument_model(Spectrum(sd, sr), plist, 0)
+          .spectral_range()
+          .data(),
+      rad_out_expect);
 
   Array<double, 2> jac_rad_fake(rad_hres_in.rows(), 5);
   jac_rad_fake = 0;
   jac_rad_fake(Range::all(), 4) = rad_hres_in;
   ArrayAd<double, 1> rad_hres_in2(rad_hres_in, jac_rad_fake);
-  SpectralRange sr2(rad_hres_in2, Unit("W / cm^2 / sr / cm^-1")); 
-  BOOST_CHECK_MATRIX_CLOSE(inst.apply_instrument_model(Spectrum(sd, sr2),
-                                                       plist, 0).
-                           spectral_range().data(), rad_out_expect);
-  Array<double, 2> jac = inst.apply_instrument_model(Spectrum(sd, sr2),
-                                                     plist, 0).
-    spectral_range().data_ad().jacobian();
-  Array<double, 1> v0 = inst.apply_instrument_model(Spectrum(sd, sr2),
-                                                    plist, 0).
-    spectral_range().data();
+  SpectralRange sr2(rad_hres_in2, Unit("W / cm^2 / sr / cm^-1"));
+  BOOST_CHECK_MATRIX_CLOSE(
+      inst.apply_instrument_model(Spectrum(sd, sr2), plist, 0)
+          .spectral_range()
+          .data(),
+      rad_out_expect);
+  Array<double, 2> jac =
+      inst.apply_instrument_model(Spectrum(sd, sr2), plist, 0)
+          .spectral_range()
+          .data_ad()
+          .jacobian();
+  Array<double, 1> v0 = inst.apply_instrument_model(Spectrum(sd, sr2), plist, 0)
+                            .spectral_range()
+                            .data();
   double epsilon = 1e-3;
   x(0) += epsilon;
   sv.update_state(x);
-  Array<double, 1> v1 = inst.apply_instrument_model(Spectrum(sd, sr2),
-                                                    plist, 0).
-    spectral_range().data();
+  Array<double, 1> v1 = inst.apply_instrument_model(Spectrum(sd, sr2), plist, 0)
+                            .spectral_range()
+                            .data();
   Array<double, 2> jacd(jac.shape());
   jacd = 0;
   jacd(Range::all(), 0) = (v1 - v0) / epsilon;
   x(0) -= epsilon;
   x(3) += epsilon;
   sv.update_state(x);
-  Array<double, 1> v2 = inst.apply_instrument_model(Spectrum(sd, sr2),
-                                                    plist, 0).
-    spectral_range().data();
+  Array<double, 1> v2 = inst.apply_instrument_model(Spectrum(sd, sr2), plist, 0)
+                            .spectral_range()
+                            .data();
   jacd(Range::all(), 3) = (v2 - v0) / epsilon;
   x(3) -= epsilon;
   sv.update_state(x);
   rad_hres_in2.value() *= 1 + epsilon;
-  Array<double, 1> v3 = inst.apply_instrument_model(Spectrum(sd, sr2),
-                                                    plist, 0).
-    spectral_range().data();
+  Array<double, 1> v3 = inst.apply_instrument_model(Spectrum(sd, sr2), plist, 0)
+                            .spectral_range()
+                            .data();
   jacd(Range::all(), 4) = (v3 - v0) / epsilon;
   BOOST_CHECK_MATRIX_CLOSE(jac, jacd);
 }
@@ -161,9 +171,7 @@ std::string write_eof_file()
   f.write_attribute("Eof/EOF_2_waveform_2/Units", "W / cm^2 / sr / cm^-1");
   Array<double, 2> table(3, 2);
   // Wavelengths of 1000 to 1002 cm^-1 in nm, decreasing wavenumber.
-  table = 1e7 / 1002.0, 30,
-          1e7 / 1001.0, 20,
-          1e7 / 1000.0, 10;
+  table = 1e7 / 1002.0, 30, 1e7 / 1001.0, 20, 1e7 / 1000.0, 10;
   f.write_field("Grid/EOF_1_waveform_1", table);
   f.write_attribute("Grid/EOF_1_waveform_1/Units", "W / cm^2 / sr / cm^-1");
   f.write_attribute("Grid/EOF_1_waveform_1/WaveUnits", "nm");
@@ -185,9 +193,9 @@ BOOST_AUTO_TEST_CASE(apply_correction_and_jacobian)
   BOOST_CHECK_EQUAL(eof.order(), 1);
   BOOST_CHECK_CLOSE(eof.scale(), 0.5, 1e-12);
   BOOST_CHECK_EQUAL(eof.hdf_group_name(), "N/A");
-  BOOST_CHECK_EQUAL(eof.state_vector_name_i(0), "EOF order 1 scale factor Band A");
-  BOOST_CHECK_MATRIX_CLOSE(eof.eof().value,
-                           A1(test_waveform().value * 0.5));
+  BOOST_CHECK_EQUAL(eof.state_vector_name_i(0),
+                    "EOF order 1 scale factor Band A");
+  BOOST_CHECK_MATRIX_CLOSE(eof.eof().value, A1(test_waveform().value * 0.5));
   // No state vector yet: no uncertainty.
   BOOST_CHECK_EQUAL(eof.scale_uncertainty(), 0.0);
   std::vector<int> plist = {1, 3, 4};
@@ -234,8 +242,7 @@ BOOST_AUTO_TEST_CASE(read_waveform)
   HdfFile f(fname);
   // Sounding dependent (2D field): the row for the sounding.
   EmpiricalOrthogonalFunction e1(1.0, f, 0, 1, 1, "B1", "Eof");
-  BOOST_CHECK_MATRIX_CLOSE(e1.eof().value,
-                           A1(test_waveform().value * 2));
+  BOOST_CHECK_MATRIX_CLOSE(e1.eof().value, A1(test_waveform().value * 2));
   BOOST_CHECK_EQUAL(e1.sub_state_identifier(), "eof_1_1");
   BOOST_CHECK(e1.print_to_string().find("Depend on sounding number: yes") !=
               std::string::npos);
@@ -275,10 +282,12 @@ BOOST_AUTO_TEST_CASE(scale_by_uncertainty)
   // Uncertainty of another size.
   ArrayWithUnit<double, 1> unc5(Array<double, 1>(u(Range(0, 4)).copy()),
                                 rad_unit);
-  BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, f, unc5, 0, 0, 1, "B1",
-                                                "Eof", stddev), Exception);
-  BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, f, unc, 0, 3, 1, "B1",
-                                                "Eof", stddev), Exception);
+  BOOST_CHECK_THROW(
+      EmpiricalOrthogonalFunction(1.0, f, unc5, 0, 0, 1, "B1", "Eof", stddev),
+      Exception);
+  BOOST_CHECK_THROW(
+      EmpiricalOrthogonalFunction(1.0, f, unc, 0, 3, 1, "B1", "Eof", stddev),
+      Exception);
 }
 
 BOOST_AUTO_TEST_CASE(interpolate_to_sample_grid)
@@ -302,8 +311,8 @@ BOOST_AUTO_TEST_CASE(interpolate_to_sample_grid)
       expect(i) = tv(2);
     else {
       int k = (x < tnm(1) ? 0 : 1);
-      expect(i) = tv(k) + (tv(k + 1) - tv(k)) * (x - tnm(k)) /
-        (tnm(k + 1) - tnm(k));
+      expect(i) =
+          tv(k) + (tv(k + 1) - tv(k)) * (x - tnm(k)) / (tnm(k + 1) - tnm(k));
     }
   }
   BOOST_CHECK_MATRIX_CLOSE_TOL(e.eof().value, expect, 1e-9);
@@ -314,11 +323,13 @@ BOOST_AUTO_TEST_CASE(interpolate_to_sample_grid)
   expect = 4, 4.5, 5.25, 6;
   BOOST_CHECK_MATRIX_CLOSE(e3.eof().value, expect);
   BOOST_CHECK_EQUAL(e3.sub_state_identifier(), "eof_1_2");
-  BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, grid, f, 1, 2, 1, "B2",
-                                                "Grid3"), Exception);
+  BOOST_CHECK_THROW(
+      EmpiricalOrthogonalFunction(1.0, grid, f, 1, 2, 1, "B2", "Grid3"),
+      Exception);
   // No such field.
-  BOOST_CHECK_THROW(EmpiricalOrthogonalFunction(1.0, grid, f, 4, 0, 1, "B2",
-                                                "Grid"), Exception);
+  BOOST_CHECK_THROW(
+      EmpiricalOrthogonalFunction(1.0, grid, f, 4, 0, 1, "B2", "Grid"),
+      Exception);
 }
 
 // Origin: F0 step 6 (golden archives), bug 116. The constructor from a
@@ -334,16 +345,17 @@ BOOST_AUTO_TEST_CASE(interpolate_to_sample_grid)
 BOOST_AUTO_TEST_CASE(waveform_constructor_initializes_members)
 {
 #ifdef __OPTIMIZE__
-  REFRACTOR_SKIP_UNLESS(false, "an optimized build removes the memory fill this probe needs");
+  REFRACTOR_SKIP_UNLESS(
+      false, "an optimized build removes the memory fill this probe needs");
 #endif
   std::string id[2];
   unsigned char fill[2] = {0x00, 0x7f};
   for(int k = 0; k < 2; ++k) {
     alignas(EmpiricalOrthogonalFunction) unsigned char
-      buf[sizeof(EmpiricalOrthogonalFunction)];
+        buf[sizeof(EmpiricalOrthogonalFunction)];
     std::memset(buf, fill[k], sizeof(buf));
-    auto* e = new(buf) EmpiricalOrthogonalFunction(1.0, test_waveform(), 1,
-                                                   "B1");
+    auto* e =
+        new(buf) EmpiricalOrthogonalFunction(1.0, test_waveform(), 1, "B1");
     id[k] = e->sub_state_identifier();
     e->~EmpiricalOrthogonalFunction();
   }
@@ -360,8 +372,8 @@ BOOST_AUTO_TEST_CASE(copy_keeps_members)
   Array<double, 1> u(6);
   u = 1, 2, 3, 4, 5, 6;
   ArrayWithUnit<double, 1> unc(u, rad_unit);
-  auto eptr = boost::make_shared<EmpiricalOrthogonalFunction>
-    (1.0, f, unc, 1, 0, 2, "B2", "Eof", 2.5);
+  auto eptr = boost::make_shared<EmpiricalOrthogonalFunction>(
+      1.0, f, unc, 1, 0, 2, "B2", "Eof", 2.5);
   EmpiricalOrthogonalFunction& e = *eptr;
   BOOST_CHECK_EQUAL(e.sub_state_identifier(), "eof_2_2");
   auto ce = deep_copy(eptr);
@@ -372,5 +384,3 @@ BOOST_AUTO_TEST_CASE(copy_keeps_members)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-
-

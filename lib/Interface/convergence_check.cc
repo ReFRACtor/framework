@@ -4,7 +4,7 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void ConvergenceCheck::serialize(Archive & ar,
+void ConvergenceCheck::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(ConvergenceCheck);
@@ -15,19 +15,19 @@ void ConvergenceCheck::serialize(Archive & ar,
   // *always* have base classes do something, so we can add stuff in
   // the future w/o breaking a bunch of code.
   std::string p = "empty";
-  ar & FP_NVP2("placeholder", p);
+  ar& FP_NVP2("placeholder", p);
 }
 
 template<class Archive>
-void FitStatistic::serialize(Archive & ar,
+void FitStatistic::serialize(Archive& ar,
                              [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(FitStatistic);
-  ar & FP_NVP(fit_succeeded) & FP_NVP(outcome)
-    & FP_NVP(number_iteration) & FP_NVP(number_divergent)
-    & FP_NVP(d_sigma_sq) & FP_NVP(d_sigma_sq_scaled)
-    & FP_NVP(chisq_apriori) & FP_NVP(chisq_measured)
-    & FP_NVP(chisq_apriori_fc) & FP_NVP(chisq_measured_fc);
+  ar& FP_NVP(fit_succeeded) & FP_NVP(outcome) & FP_NVP(number_iteration) &
+      FP_NVP(number_divergent) & FP_NVP(d_sigma_sq) &
+      FP_NVP(d_sigma_sq_scaled) & FP_NVP(chisq_apriori) &
+      FP_NVP(chisq_measured) & FP_NVP(chisq_apriori_fc) &
+      FP_NVP(chisq_measured_fc);
 }
 
 FP_IMPLEMENT(ConvergenceCheck);
@@ -61,4 +61,3 @@ void FitStatistic::print(std::ostream& Os) const
      << "  gamma2:            " << gamma2() << "\n"
      << "  gamma2_fc:         " << gamma2_fc() << "\n";
 }
-

@@ -8,10 +8,10 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void AerosolExtinctionLevel::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void AerosolExtinctionLevel::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(AerosolExtinctionImpBase);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(AerosolExtinctionImpBase);
 }
 
 FP_IMPLEMENT(AerosolExtinctionLevel);

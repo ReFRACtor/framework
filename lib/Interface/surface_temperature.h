@@ -6,7 +6,7 @@
 #include "array_with_unit.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class represents the surface of the temperature under 
   observation. This is different than the temperature of the 
   atmosphere near the surface.
@@ -16,16 +16,20 @@ namespace FullPhysics {
   unnecessay when doing near infrared or ultraviolet computations.
 *******************************************************************/
 class SurfaceTemperature : public Printable<SurfaceTemperature>,
-			   virtual public StateVectorObserver,
-			   public Observable<SurfaceTemperature> {
+                           virtual public StateVectorObserver,
+                           public Observable<SurfaceTemperature> {
 public:
   virtual ~SurfaceTemperature() {}
 
-  void add_observer(Observer<SurfaceTemperature>& Obs) override 
-  { add_observer_do(Obs, *this);}
+  void add_observer(Observer<SurfaceTemperature>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
 
-  void remove_observer(Observer<SurfaceTemperature>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void remove_observer(Observer<SurfaceTemperature>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
   //-----------------------------------------------------------------------
   /// Return the temperature of the surface. This is different than the
@@ -33,14 +37,14 @@ public:
   /// the temperature grid.
   //-----------------------------------------------------------------------
 
-  virtual AutoDerivativeWithUnit<double> surface_temperature(int sensor_index) const = 0;
+  virtual AutoDerivativeWithUnit<double>
+  surface_temperature(int sensor_index) const = 0;
 
-  virtual void print(std::ostream& Os) const
-  { Os << "SurfaceTemperature";}
+  virtual void print(std::ostream& Os) const { Os << "SurfaceTemperature"; }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 FP_EXPORT_KEY(SurfaceTemperature);

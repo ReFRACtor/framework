@@ -50,7 +50,8 @@ BOOST_AUTO_TEST_CASE(detects_changes)
   b = a;
   b(1, 0) = std::numeric_limits<double>::quiet_NaN();
   BOOST_CHECK(!compare("snapshot_test_support/matches/array", make(b), 1e-10));
-  BOOST_CHECK(!compare("snapshot_test_support/matches/text", make(std::string("line one\n")), 1e-10));
+  BOOST_CHECK(!compare("snapshot_test_support/matches/text",
+                       make(std::string("line one\n")), 1e-10));
   BOOST_CHECK(!compare("no_such_snapshot", make(1.0), 1e-10));
   BOOST_CHECK(!compare("snapshot_test_support/matches/text", make(1.0), 1e-10));
 }

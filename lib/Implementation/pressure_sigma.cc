@@ -7,10 +7,11 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void PressureSigma::serialize(Archive & ar, [[maybe_unused]] const unsigned int version)
+void PressureSigma::serialize(Archive& ar,
+                              [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(PressureImpBase)
-    & FP_NVP_(a) & FP_NVP_(b);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(PressureImpBase) & FP_NVP_(a) &
+      FP_NVP_(b);
 }
 
 FP_IMPLEMENT(PressureSigma);
@@ -28,37 +29,39 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    //-----------------------------------------------------------------------
 
-PressureSigma::PressureSigma(const blitz::Array<double, 1>& A,
-                             const blitz::Array<double, 1>& B,
-                             double Surface_pressure,
-			     Pressure::TypePreference Tpref)
-: a_(A.copy()), b_(B.copy())
+    PressureSigma::PressureSigma(const blitz::Array<double, 1>& A,
+                                 const blitz::Array<double, 1>& B,
+                                 double Surface_pressure,
+                                 Pressure::TypePreference Tpref)
+  : a_(A.copy()),
+b_(B.copy())
 {
   if(A.rows() != B.rows())
-    throw Exception("A and B need to be the same size in PressureSigma constructor");
+    throw Exception(
+        "A and B need to be the same size in PressureSigma constructor");
 
   type_preference_ = Tpref;
   blitz::Array<double, 1> val(1);
   val(0) = Surface_pressure;
   init(val);
   cov.resize(1, 1);
-  cov(0,0) = 1;
+  cov(0, 0) = 1;
 }
 
 //-----------------------------------------------------------------------
 /// Constructor.
-/// Creates A and B parameters from the pressure grid passed in. 
+/// Creates A and B parameters from the pressure grid passed in.
 /// A becomes all 0 of the same size as Pressure_grid
 /// B becomes Pressure_grid / Pressure_grid[-1]
 //-----------------------------------------------------------------------
 
 PressureSigma::PressureSigma(const blitz::Array<double, 1>& Pressure_grid,
                              double Surface_pressure,
-			     Pressure::TypePreference Tpref)
+                             Pressure::TypePreference Tpref)
 {
   type_preference_ = Tpref;
   set_levels_from_grid(Pressure_grid);
@@ -67,16 +70,17 @@ PressureSigma::PressureSigma(const blitz::Array<double, 1>& Pressure_grid,
   val(0) = Surface_pressure;
   init(val);
   cov.resize(1, 1);
-  cov(0,0) = 1;
+  cov(0, 0) = 1;
 }
 
 //-----------------------------------------------------------------------
-/// Creates A and B parameters from the pressure grid passed in. 
+/// Creates A and B parameters from the pressure grid passed in.
 /// A becomes all 0 of the same size as Pressure_grid
 /// B becomes Pressure_grid / Pressure_grid[-1]
 //-----------------------------------------------------------------------
 
-void PressureSigma::set_levels_from_grid(const blitz::Array<double, 1>& Pressure_grid)
+void PressureSigma::set_levels_from_grid(
+    const blitz::Array<double, 1>& Pressure_grid)
 {
   a_.resize(Pressure_grid.rows());
   a_ = 0.0;
@@ -84,10 +88,10 @@ void PressureSigma::set_levels_from_grid(const blitz::Array<double, 1>& Pressure
   b_.resize(Pressure_grid.rows());
   b_ = Pressure_grid;
   if(type_preference_ == Pressure::PREFER_INCREASING_PRESSURE)
-    b_ = b_ / Pressure_grid(Pressure_grid.rows()-1);
+    b_ = b_ / Pressure_grid(Pressure_grid.rows() - 1);
   else
     b_ = b_ / Pressure_grid(0);
-  
+
   Observable<Pressure>::notify_update_do(*this);
 }
 
@@ -118,36 +122,26 @@ void PressureSigma::calc_pressure_grid() const
     // Since so many linear interpolations rely on this, this error
     // message will make more sense than what would be throw otherwise:
     // X needs to be sorted
-    if(type_preference() == Pressure::PREFER_INCREASING_PRESSURE &&
-       i > 0 &&
-       cache.pgrid.value(i-1).value() > cache.pgrid.value(i).value()) {
+    if(type_preference() == Pressure::PREFER_INCREASING_PRESSURE && i > 0 &&
+       cache.pgrid.value(i - 1).value() > cache.pgrid.value(i).value()) {
       stringstream err_msg;
-      err_msg << "At level " << i << " pressure is smaller: " 
-	      << "(" 
-	      << b_(i) << " * " << coeff(0).value() << " + " << a_(i)
-	      << ") = "
-	      << cache.pgrid.value(i).value()
-	      << " than the value at the previous level: " 
-	      << "(" 
-	      << b_(i-1) << " * " << coeff(0).value() << " + " << a_(i-1)
-	      << ") = "
-	      << cache.pgrid.value(i-1).value();
+      err_msg << "At level " << i << " pressure is smaller: "
+              << "(" << b_(i) << " * " << coeff(0).value() << " + " << a_(i)
+              << ") = " << cache.pgrid.value(i).value()
+              << " than the value at the previous level: "
+              << "(" << b_(i - 1) << " * " << coeff(0).value() << " + "
+              << a_(i - 1) << ") = " << cache.pgrid.value(i - 1).value();
       throw Exception(err_msg.str());
     }
-    if(type_preference() == Pressure::PREFER_DECREASING_PRESSURE &&
-       i > 0 &&
-       cache.pgrid.value(i-1).value() < cache.pgrid.value(i).value()) {
+    if(type_preference() == Pressure::PREFER_DECREASING_PRESSURE && i > 0 &&
+       cache.pgrid.value(i - 1).value() < cache.pgrid.value(i).value()) {
       stringstream err_msg;
-      err_msg << "At level " << i << " pressure is larger: " 
-	      << "(" 
-	      << b_(i) << " * " << coeff(0).value() << " + " << a_(i)
-	      << ") = "
-	      << cache.pgrid.value(i).value()
-	      << " than the value at the previous level: " 
-	      << "(" 
-	      << b_(i-1) << " * " << coeff(0).value() << " + " << a_(i-1)
-	      << ") = "
-	      << cache.pgrid.value(i-1).value();
+      err_msg << "At level " << i << " pressure is larger: "
+              << "(" << b_(i) << " * " << coeff(0).value() << " + " << a_(i)
+              << ") = " << cache.pgrid.value(i).value()
+              << " than the value at the previous level: "
+              << "(" << b_(i - 1) << " * " << coeff(0).value() << " + "
+              << a_(i - 1) << ") = " << cache.pgrid.value(i - 1).value();
       throw Exception(err_msg.str());
     }
   }
@@ -159,8 +153,10 @@ void PressureSigma::print(std::ostream& Os) const
   Os << "PressureSigma:\n"
      << "  Surface pressure:    " << surface_pressure().value.value() << "\n"
      << "  Type preference:     "
-     << (type_preference() == Pressure::PREFER_INCREASING_PRESSURE ?
-	 "Increasing pressure" : "Decreasing pressure") << "\n"
+     << (type_preference() == Pressure::PREFER_INCREASING_PRESSURE
+             ? "Increasing pressure"
+             : "Decreasing pressure")
+     << "\n"
      << "  a: \n";
   opad << a() << "\n";
   opad.strict_sync();
@@ -168,4 +164,3 @@ void PressureSigma::print(std::ostream& Os) const
   opad << b() << "\n";
   opad.strict_sync();
 }
-

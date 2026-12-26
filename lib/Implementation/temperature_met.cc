@@ -8,10 +8,9 @@ using namespace blitz;
 
 template<class Archive>
 void TemperatureMet::serialize(Archive& ar,
-			 [[maybe_unused]] const unsigned int version)
+                               [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureOffset)
-    & FP_NVP(met);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureOffset) & FP_NVP(met);
 }
 
 FP_IMPLEMENT(TemperatureMet);
@@ -27,19 +26,19 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Create an Temperature. 
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Create an Temperature.
+    //-----------------------------------------------------------------------
 
-TemperatureMet::TemperatureMet
-(const boost::shared_ptr<Meteorology>& Met_file,
- const boost::shared_ptr<Pressure>& Press,
- double Temp_offset)
-: TemperatureOffset(Press, Temp_offset), met(Met_file)
+    TemperatureMet::TemperatureMet(
+        const boost::shared_ptr<Meteorology>& Met_file,
+        const boost::shared_ptr<Pressure>& Press, double Temp_offset)
+  : TemperatureOffset(Press, Temp_offset),
+met(Met_file)
 {
 }
 
-void TemperatureMet::print(std::ostream& Os) const 
+void TemperatureMet::print(std::ostream& Os) const
 {
   OstreamPad opad(Os, "    ");
   Os << "TemperatureMet:\n"

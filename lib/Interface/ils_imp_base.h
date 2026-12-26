@@ -7,7 +7,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
  Base class to inherit from to simplify the task of implementing 
  most of the necessary Ils behavior. Inheriting classes need to 
  define the apply_ils methods.
@@ -18,7 +18,8 @@ public:
   //-----------------------------------------------------------------------
   /// Constructor.
   //-----------------------------------------------------------------------
-  IlsImpBase(const boost::shared_ptr<SampleGrid>& Sample_grid, const DoubleWithUnit& High_res_extension)
+  IlsImpBase(const boost::shared_ptr<SampleGrid>& Sample_grid,
+             const DoubleWithUnit& High_res_extension)
     : sample_grid_(Sample_grid), high_res_extension_(High_res_extension)
   {
     sample_grid_->add_observer(*this);
@@ -31,20 +32,17 @@ public:
     notify_update_do(*this);
   }
 
-  blitz::Array<double, 1> apply_ils
-  (const blitz::Array<double, 1>& High_resolution_wave_number,
-   const blitz::Array<double, 1>& High_resolution_radiance,
-   const std::vector<int>& Pixel_list) const override = 0;
+  blitz::Array<double, 1>
+  apply_ils(const blitz::Array<double, 1>& High_resolution_wave_number,
+            const blitz::Array<double, 1>& High_resolution_radiance,
+            const std::vector<int>& Pixel_list) const override = 0;
 
-  ArrayAd<double, 1> apply_ils
-  (const blitz::Array<double, 1>& High_resolution_wave_number,
-   const ArrayAd<double, 1>& High_resolution_radiance,
-   const std::vector<int>& Pixel_list) const override = 0;
+  ArrayAd<double, 1>
+  apply_ils(const blitz::Array<double, 1>& High_resolution_wave_number,
+            const ArrayAd<double, 1>& High_resolution_radiance,
+            const std::vector<int>& Pixel_list) const override = 0;
 
-  void print(std::ostream& Os) const override
-  {
-    Os << "IlsImpBase";
-  }
+  void print(std::ostream& Os) const override { Os << "IlsImpBase"; }
 
   SpectralDomain pixel_grid() const override
   {
@@ -58,7 +56,7 @@ public:
   //-----------------------------------------------------------------------
   /// Underlying SampleGrid object
   //-----------------------------------------------------------------------
-  boost::shared_ptr<SampleGrid> sample_grid() const {return sample_grid_; }
+  boost::shared_ptr<SampleGrid> sample_grid() const { return sample_grid_; }
 
 protected:
   IlsImpBase() {}
@@ -67,38 +65,46 @@ private:
   DoubleWithUnit high_res_extension_;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
-/****************************************************************//**
+/****************************************************************/ /**
   Handle the degenerate case when we don't want to apply a ILS, this
   just returns the high resolution spectrum without change.
 *******************************************************************/
-  
-class IdentityIls: public IlsImpBase {
+
+class IdentityIls : public IlsImpBase {
 public:
   //-----------------------------------------------------------------------
   /// Constructor. The high resolution extension is 0, in the given unit.
   //-----------------------------------------------------------------------
   IdentityIls(const boost::shared_ptr<SampleGrid>& Sample_grid,
               const Unit& Extension_unit = units::nm)
-    : IlsImpBase(Sample_grid, DoubleWithUnit(0, Extension_unit)) {}
-  blitz::Array<double, 1> apply_ils
-  ([[maybe_unused]] const blitz::Array<double, 1>& High_resolution_wave_number,
-   const blitz::Array<double, 1>& High_resolution_radiance,
-   [[maybe_unused]] const std::vector<int>& Pixel_list) const override 
-  { return High_resolution_radiance; }
-  ArrayAd<double, 1> apply_ils
-  ([[maybe_unused]] const blitz::Array<double, 1>& High_resolution_wave_number,
-   const ArrayAd<double, 1>& High_resolution_radiance,
-   [[maybe_unused]] const std::vector<int>& Pixel_list) const override
-  { return High_resolution_radiance; }
+    : IlsImpBase(Sample_grid, DoubleWithUnit(0, Extension_unit))
+  {
+  }
+  blitz::Array<double, 1>
+  apply_ils([[maybe_unused]] const blitz::Array<double, 1>&
+                High_resolution_wave_number,
+            const blitz::Array<double, 1>& High_resolution_radiance,
+            [[maybe_unused]] const std::vector<int>& Pixel_list) const override
+  {
+    return High_resolution_radiance;
+  }
+  ArrayAd<double, 1>
+  apply_ils([[maybe_unused]] const blitz::Array<double, 1>&
+                High_resolution_wave_number,
+            const ArrayAd<double, 1>& High_resolution_radiance,
+            [[maybe_unused]] const std::vector<int>& Pixel_list) const override
+  {
+    return High_resolution_radiance;
+  }
 private:
   IdentityIls() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
-};  
+  void serialize(Archive& ar, const unsigned int version);
+};
 }
 FP_EXPORT_KEY(IdentityIls);
 FP_EXPORT_KEY(IlsImpBase);

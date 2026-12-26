@@ -8,7 +8,7 @@
 
 namespace FullPhysics {
 class Temperature;
-/****************************************************************//**
+/****************************************************************/ /**
    The class handles the calculation of the altitude and gravity
    constants. 
 
@@ -20,35 +20,39 @@ class Temperature;
 class Altitude : public Observable<Altitude>, public Printable<Altitude> {
 public:
   virtual ~Altitude() {}
-  void add_observer(Observer<Altitude>& Obs) override 
-  { add_observer_do(Obs, *this);}
-  void remove_observer(Observer<Altitude>& Obs) override 
-  { remove_observer_do(Obs, *this);}
+  void add_observer(Observer<Altitude>& Obs) override
+  {
+    add_observer_do(Obs, *this);
+  }
+  void remove_observer(Observer<Altitude>& Obs) override
+  {
+    remove_observer_do(Obs, *this);
+  }
 
-//-----------------------------------------------------------------------
-/// Return altitude grid for the given pressure.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Return altitude grid for the given pressure.
+  //-----------------------------------------------------------------------
 
-  virtual AutoDerivativeWithUnit<double> 
+  virtual AutoDerivativeWithUnit<double>
   altitude(const AutoDerivativeWithUnit<double>& P) const = 0;
 
-  virtual ArrayAdWithUnit<double, 1> altitude_grid(const Pressure& P,
+  virtual ArrayAdWithUnit<double, 1> altitude_grid(
+      const Pressure& P,
       Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
-  
-//-----------------------------------------------------------------------
-/// Return gravity constant for the given pressure. 
-//-----------------------------------------------------------------------
 
-  virtual AutoDerivativeWithUnit<double> 
-  gravity(const AutoDerivativeWithUnit<double>& P) 
-    const = 0;
+  //-----------------------------------------------------------------------
+  /// Return gravity constant for the given pressure.
+  //-----------------------------------------------------------------------
 
-  virtual void print(std::ostream& Os) const { Os << "Altitude";}
+  virtual AutoDerivativeWithUnit<double>
+  gravity(const AutoDerivativeWithUnit<double>& P) const = 0;
+
+  virtual void print(std::ostream& Os) const { Os << "Altitude"; }
 
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

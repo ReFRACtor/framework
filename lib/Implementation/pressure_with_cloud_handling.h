@@ -6,7 +6,7 @@
 #include "generic_object_with_cloud_handling.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class is an adapter, than takes an existing clear Pressure
   object and handles support for working with cloudy data. If the
   variable "do_cloud" is false, then we just act like the clear
@@ -32,16 +32,18 @@ public:
     Observable<Pressure>::notify_update_do(*this);
   }
 
-//-----------------------------------------------------------------------
-/// The clear pressure object
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// The clear pressure object
+  //-----------------------------------------------------------------------
 
   const boost::shared_ptr<Pressure> pressure_clear() const
-  { return pressure_clear_; }
+  {
+    return pressure_clear_;
+  }
 
-//-----------------------------------------------------------------------
-/// Cloud pressure level, is Pascals
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Cloud pressure level, is Pascals
+  //-----------------------------------------------------------------------
 
   double cloud_pressure_level() const { return cloud_pressure_level_; }
   void cloud_pressure_level(double P)
@@ -52,7 +54,7 @@ public:
     Observable<Pressure>::notify_update_do(*this);
   }
 
-  void notify_update([[maybe_unused]] const Pressure& P ) override
+  void notify_update([[maybe_unused]] const Pressure& P) override
   {
     // Forward notification from pressure_clear to anything
     // observing this object.
@@ -77,7 +79,7 @@ private:
   PressureWithCloudHandling() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

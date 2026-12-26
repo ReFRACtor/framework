@@ -4,7 +4,7 @@
 #include "lua_state.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
    This is an implementation of L2FpConfiguration that uses Lua. Note 
    that this class is very specific to the L2 Full Physics main, with 
    a minimal interface. A more general class LuaFile may be of more 
@@ -39,32 +39,36 @@ namespace FullPhysics {
 
 class L2FpConfigurationLua : public L2FpConfiguration {
 public:
-//-----------------------------------------------------------------------
-/// Read the given Lua configuration file. See the class description for
-/// what this file needs to define.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Read the given Lua configuration file. See the class description for
+  /// what this file needs to define.
+  //-----------------------------------------------------------------------
 
-  L2FpConfigurationLua(const std::string& Fname, 
-		       const std::string& Out_file = "out.h5")
-    : ls(LuaState::load_file(Fname)), output_name_(Out_file) {}
+  L2FpConfigurationLua(const std::string& Fname,
+                       const std::string& Out_file = "out.h5")
+    : ls(LuaState::load_file(Fname)), output_name_(Out_file)
+  {
+  }
 
-//-----------------------------------------------------------------------
-/// Take a LuaState that we've already generated the configuration
-/// stuff (e.g., this was created in python script). See the class
-/// description for what this state needs to define.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Take a LuaState that we've already generated the configuration
+  /// stuff (e.g., this was created in python script). See the class
+  /// description for what this state needs to define.
+  //-----------------------------------------------------------------------
 
-  L2FpConfigurationLua(const boost::shared_ptr<LuaState>& Ls, 
-		       const std::string& Out_file = "out.h5")
-    : ls(Ls), output_name_(Out_file) {}
-  
-//-----------------------------------------------------------------------
-/// Parse the arguments passed to the executable to set up
-/// configuration. 
-//-----------------------------------------------------------------------
+  L2FpConfigurationLua(const boost::shared_ptr<LuaState>& Ls,
+                       const std::string& Out_file = "out.h5")
+    : ls(Ls), output_name_(Out_file)
+  {
+  }
+
+  //-----------------------------------------------------------------------
+  /// Parse the arguments passed to the executable to set up
+  /// configuration.
+  //-----------------------------------------------------------------------
 
   L2FpConfigurationLua(int Argc, char** Argv)
-    : ls(LuaState::load_file(Argc > 0 ? Argv[0] :  "config.lua")), 
+    : ls(LuaState::load_file(Argc > 0 ? Argv[0] : "config.lua")),
       output_name_(Argc > 1 ? Argv[1] : "out.h5")
   {
   }
@@ -73,17 +77,17 @@ public:
   {
     return ls->globals()["logger"].value_ptr<LogImp>();
   }
-  virtual boost::shared_ptr<ForwardModel> forward_model() const 
+  virtual boost::shared_ptr<ForwardModel> forward_model() const
   {
     return ls->globals()["forward_model"].value_ptr<ForwardModel>();
   }
-  virtual boost::shared_ptr<StateVector> state_vector() const 
+  virtual boost::shared_ptr<StateVector> state_vector() const
   {
     return ls->globals()["state_vector"].value_ptr<StateVector>();
   }
   virtual boost::shared_ptr<ConnorSolver> solver() const
   {
-    if (not ls->globals()["solver"].is_nil())
+    if(not ls->globals()["solver"].is_nil())
       return ls->globals()["solver"].value_ptr<ConnorSolver>();
     else
       return boost::shared_ptr<ConnorSolver>();
@@ -93,13 +97,13 @@ public:
     return ls->globals()["initial_guess"].value_ptr<InitialGuess>();
   }
   virtual void output(boost::shared_ptr<Output>& Regular_output,
-		      boost::shared_ptr<Output>& Error_output) const;
+                      boost::shared_ptr<Output>& Error_output) const;
   virtual void print(std::ostream& Os) const { Os << "L2FpConfigurationLua"; }
-  LuaState& lua_state() {return *ls;}
+  LuaState& lua_state() { return *ls; }
 
   virtual boost::shared_ptr<IterativeSolver> iterative_solver() const
   {
-    if (not ls->globals()["iterative_solver"].is_nil())
+    if(not ls->globals()["iterative_solver"].is_nil())
       return ls->globals()["iterative_solver"].value_ptr<IterativeSolver>();
     return boost::shared_ptr<IterativeSolver>();
   }
@@ -111,11 +115,11 @@ public:
     return boost::shared_ptr<MaxAPosteriori>();
   }
 
-//-----------------------------------------------------------------------
-/// Output file name.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Output file name.
+  //-----------------------------------------------------------------------
 
-  const std::string& output_name() const {return output_name_;}
+  const std::string& output_name() const { return output_name_; }
   void output_name(const std::string& F) { output_name_ = F; }
 private:
   boost::shared_ptr<LuaState> ls;

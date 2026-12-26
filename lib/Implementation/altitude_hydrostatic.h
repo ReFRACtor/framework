@@ -9,8 +9,7 @@
 
 namespace FullPhysics {
 class AltitudeHydrostatic;
-class AltitudeHydrostaticCache : public CalculationCache<AltitudeHydrostatic>
-{
+class AltitudeHydrostaticCache : public CalculationCache<AltitudeHydrostatic> {
 public:
   AltitudeHydrostaticCache() : owner(0) {}
   virtual ~AltitudeHydrostaticCache() {}
@@ -19,8 +18,8 @@ public:
   // anything that depends on them, so tell the observers of the altitude.
   void invalidate_cache() override;
   void set_owner(const AltitudeHydrostatic* Owner) { owner = Owner; }
-  typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double> >
-    lin_type;
+  typedef LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>>
+      lin_type;
   boost::shared_ptr<lin_type> alt;
   boost::shared_ptr<lin_type> grav;
 private:
@@ -29,10 +28,10 @@ private:
   const AltitudeHydrostatic* owner;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
-  
-/****************************************************************//**
+
+/****************************************************************/ /**
   This class handles the calculation of the altitude an gravity
   constants, automatically updating with the surface pressure or
   temperature profile is updated.
@@ -41,27 +40,29 @@ private:
 
   \todo reference for this? (ATB?)
 *******************************************************************/
-class AltitudeHydrostatic : public Altitude
-{
+class AltitudeHydrostatic : public Altitude {
 public:
   AltitudeHydrostatic(const boost::shared_ptr<Pressure>& P,
                       const boost::shared_ptr<Temperature>& T,
-                      const DoubleWithUnit& Latitude, 
+                      const DoubleWithUnit& Latitude,
                       const DoubleWithUnit& Surface_height,
                       const int Num_sublayer = 10);
   virtual ~AltitudeHydrostatic() {};
-  AutoDerivativeWithUnit<double> altitude(const AutoDerivativeWithUnit<double>& P) const override
+  AutoDerivativeWithUnit<double>
+  altitude(const AutoDerivativeWithUnit<double>& P) const override
   {
     cache->fill_cache_if_needed(*this);
     AutoDerivativeWithUnit<double> p_pas = P.convert(units::Pa);
-    return AutoDerivativeWithUnit<double>((*cache->alt)(p_pas.value), units::km); 
+    return AutoDerivativeWithUnit<double>((*cache->alt)(p_pas.value),
+                                          units::km);
   }
 
-  AutoDerivativeWithUnit<double> gravity(const AutoDerivativeWithUnit<double>& P) const override
+  AutoDerivativeWithUnit<double>
+  gravity(const AutoDerivativeWithUnit<double>& P) const override
   {
     cache->fill_cache_if_needed(*this);
     AutoDerivativeWithUnit<double> p_pas = P.convert(units::Pa);
-    return AutoDerivativeWithUnit<double>((*cache->grav)(p_pas.value), "m/s^2"); 
+    return AutoDerivativeWithUnit<double>((*cache->grav)(p_pas.value), "m/s^2");
   }
 
   void print(std::ostream& Os) const override { Os << "AltitudeHydrostatic"; }
@@ -73,15 +74,14 @@ private:
   boost::shared_ptr<Pressure> p;
   boost::shared_ptr<Temperature> t;
   int num_sublayer;
-  AutoDerivative<double> 
-  gravity_calc(double gdlat, AutoDerivative<double> altit) const;
-  void altitude_calc
-  (const ArrayAdWithUnit<double, 1>& press_grid,  
-   const ArrayAdWithUnit<double, 1>& temp_grid) const;
+  AutoDerivative<double> gravity_calc(double gdlat,
+                                      AutoDerivative<double> altit) const;
+  void altitude_calc(const ArrayAdWithUnit<double, 1>& press_grid,
+                     const ArrayAdWithUnit<double, 1>& temp_grid) const;
   AltitudeHydrostatic() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 
 }

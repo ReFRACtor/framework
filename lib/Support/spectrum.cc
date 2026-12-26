@@ -4,10 +4,10 @@ using namespace FullPhysics;
 
 template<class Archive>
 void Spectrum::serialize(Archive& ar,
-			      [[maybe_unused]] const unsigned int version)
+                         [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(Spectrum);
-  ar & FP_NVP_(spec_domain) & FP_NVP_(spec_range);
+  ar& FP_NVP_(spec_domain) & FP_NVP_(spec_range);
 }
 
 FP_IMPLEMENT(Spectrum);
@@ -24,16 +24,16 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Constructor.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Constructor.
+    //-----------------------------------------------------------------------
 
-Spectrum::Spectrum(const SpectralDomain& Spec_domain, 
-		   const SpectralRange& Spec_range)
-: spec_domain_(Spec_domain), spec_range_(Spec_range)
+    Spectrum::Spectrum(const SpectralDomain& Spec_domain,
+                       const SpectralRange& Spec_range)
+  : spec_domain_(Spec_domain),
+spec_range_(Spec_range)
 {
-  if(spectral_domain().data().rows() !=
-     spectral_range().data().rows()) {
+  if(spectral_domain().data().rows() != spectral_range().data().rows()) {
     Exception e;
     e << "Spectral domain and range aren't the same size\n"
       << "  Spectral domain size: " << spectral_domain().data().rows() << "\n"

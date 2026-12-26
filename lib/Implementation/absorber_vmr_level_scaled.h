@@ -3,7 +3,7 @@
 #include "absorber_vmr_level.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This class maps the state vector to the absorber VMR on each
   level.
 
@@ -14,8 +14,7 @@ class AbsorberVmrLevelScaled : virtual public AbsorberVmrLevel {
 public:
   AbsorberVmrLevelScaled(const boost::shared_ptr<Pressure>& Press,
                          const blitz::Array<double, 1>& Vmr_profile,
-                         double Scale,                         
-                         const std::string& Gas_name);
+                         double Scale, const std::string& Gas_name);
   virtual ~AbsorberVmrLevelScaled() {}
   virtual double scale_factor() const;
   std::string state_vector_name_i(int coeff_idx) const override;
@@ -24,7 +23,7 @@ protected:
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

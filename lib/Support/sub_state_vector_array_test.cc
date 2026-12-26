@@ -17,7 +17,9 @@ public:
   virtual ~TestTemperature() {}
   AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const override
-  { return AutoDerivativeWithUnit<double>(Press.value, units::K); }
+  {
+    return AutoDerivativeWithUnit<double>(Press.value, units::K);
+  }
 };
 
 // Smallest concrete ObservationSv: two channels of three and two points.
@@ -25,8 +27,10 @@ class TestObservationSv : public ObservationSvImpBase {
 public:
   TestObservationSv(const Array<double, 1>& Coeff,
                     boost::shared_ptr<StateMapping> M =
-                    boost::make_shared<StateMappingLinear>())
-  { init(Coeff, M); }
+                        boost::make_shared<StateMappingLinear>())
+  {
+    init(Coeff, M);
+  }
   virtual ~TestObservationSv() {}
   int num_channels() const override { return 2; }
   SpectralDomain spectral_domain(int i) const override
@@ -38,7 +42,8 @@ public:
       w = 4.0, 5.0;
     return SpectralDomain(w, units::micron);
   }
-  Spectrum radiance(int i, [[maybe_unused]] bool skip_jacobian = false) const override
+  Spectrum radiance(int i,
+                    [[maybe_unused]] bool skip_jacobian = false) const override
   {
     int n = spectral_domain(i).rows();
     ArrayAd<double, 1> r(n, 1);
@@ -78,7 +83,7 @@ BOOST_AUTO_TEST_CASE(array2_of_observation)
   Array<double, 1> c(2);
   c = 1.0, 2.0;
   boost::shared_ptr<StateMapping> m =
-    boost::make_shared<StateMappingOffset>(0.5, c);
+      boost::make_shared<StateMappingOffset>(0.5, c);
   TestObservationSv o(c, m);
   BOOST_CHECK_EQUAL(o.state_vector_name_i(0), "Coeff1");
   BOOST_CHECK(o.state_mapping() == m);

@@ -6,7 +6,7 @@
 #include "stacked_radiance_mixin.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
 The forward model represents the encapsulation of modeling
 spectra from an atmospheric state then applying instrument
 specific effects to it.
@@ -43,26 +43,27 @@ public:
   /// \return The set of radiances, possibly empty.
   //-----------------------------------------------------------------------
 
-  Spectrum radiance(int sensor_index, bool skip_jacobian = false) const override = 0;
+  Spectrum radiance(int sensor_index,
+                    bool skip_jacobian = false) const override = 0;
 
   void print(std::ostream& Os) const override { Os << "ForwardModel"; }
 
-//-----------------------------------------------------------------------
-/// We have some fairly nested object hierarchies. It can be useful to
-/// be able to search this for things (e.g., which Pressure object is
-/// used by a ForwardModel?). This returns a list of subobjects
-/// "owned" by this object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// We have some fairly nested object hierarchies. It can be useful to
+  /// be able to search this for things (e.g., which Pressure object is
+  /// used by a ForwardModel?). This returns a list of subobjects
+  /// "owned" by this object.
+  //-----------------------------------------------------------------------
 
-  virtual std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  virtual std::vector<boost::shared_ptr<GenericObject>> subobject_list() const
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     return res;
   }
 private:
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

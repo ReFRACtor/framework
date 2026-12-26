@@ -7,12 +7,11 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void InitialGuessValue::serialize(Archive & ar,
-				    [[maybe_unused]] const unsigned int version)
+void InitialGuessValue::serialize(Archive& ar,
+                                  [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(InitialGuessBuilder)
-    & FP_NVP_(apriori) & FP_NVP_(initial_guess)
-    & FP_NVP_(apriori_covariance);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(InitialGuessBuilder) &
+      FP_NVP_(apriori) & FP_NVP_(initial_guess) & FP_NVP_(apriori_covariance);
 }
 
 FP_IMPLEMENT(InitialGuessValue);
@@ -24,27 +23,35 @@ typedef void (InitialGuessValue::*a2)(const blitz::Array<double, 1>&);
 typedef const blitz::Array<double, 2>& (InitialGuessValue::*b1)(void) const;
 typedef void (InitialGuessValue::*b2)(const blitz::Array<double, 2>&);
 double initial_guess_value_apriori_double_get(const InitialGuessValue& ig)
-{ return ig.apriori()(0); }
-void initial_guess_value_apriori_double_set(InitialGuessValue& ig, 
-					      double val)
-{ Array<double, 1> v(1);
+{
+  return ig.apriori()(0);
+}
+void initial_guess_value_apriori_double_set(InitialGuessValue& ig, double val)
+{
+  Array<double, 1> v(1);
   v(0) = val;
   ig.apriori(v);
 }
 double initial_guess_value_initial_guess_double_get(const InitialGuessValue& ig)
-{ return ig.initial_guess()(0); }
-void initial_guess_value_initial_guess_double_set(InitialGuessValue& ig, 
-					      double val)
-{ Array<double, 1> v(1);
+{
+  return ig.initial_guess()(0);
+}
+void initial_guess_value_initial_guess_double_set(InitialGuessValue& ig,
+                                                  double val)
+{
+  Array<double, 1> v(1);
   v(0) = val;
   ig.initial_guess(v);
 }
 double initial_guess_value_apriori_cov_double_get(const InitialGuessValue& ig)
-{ return ig.apriori_covariance()(0, 0); }
-void initial_guess_value_apriori_cov_double_set(InitialGuessValue& ig, 
-					      double val)
-{ Array<double, 2> v(1,1);
-  v(0,0) = val;
+{
+  return ig.apriori_covariance()(0, 0);
+}
+void initial_guess_value_apriori_cov_double_set(InitialGuessValue& ig,
+                                                double val)
+{
+  Array<double, 2> v(1, 1);
+  v(0, 0) = val;
   ig.apriori_covariance(v);
 }
 
@@ -78,18 +85,17 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-//-----------------------------------------------------------------------
-/// Subset a value to include only those elements where Flag is true.
-//-----------------------------------------------------------------------
+    //-----------------------------------------------------------------------
+    /// Subset a value to include only those elements where Flag is true.
+    //-----------------------------------------------------------------------
 
-void InitialGuessValue::apriori_subset
-(const blitz::Array<bool, 1>& Flag, 
- const blitz::Array<double, 1>& V)
+    void InitialGuessValue::apriori_subset(const blitz::Array<bool, 1>& Flag,
+                                           const blitz::Array<double, 1>& V)
 {
   if(Flag.rows() != V.rows()) {
     std::stringstream err_msg;
-    err_msg << "Flag and apriori need to be same size. "
-	    << Flag.rows() << " != " << V.rows();
+    err_msg << "Flag and apriori need to be same size. " << Flag.rows()
+            << " != " << V.rows();
     throw Exception(err_msg.str());
   }
   apriori_.resize(count(Flag));
@@ -103,14 +109,13 @@ void InitialGuessValue::apriori_subset
 /// Subset a value to include only those elements where Flag is true.
 //-----------------------------------------------------------------------
 
-void InitialGuessValue::initial_guess_subset
-(const blitz::Array<bool, 1>& Flag, 
- const blitz::Array<double, 1>& V)
+void InitialGuessValue::initial_guess_subset(const blitz::Array<bool, 1>& Flag,
+                                             const blitz::Array<double, 1>& V)
 {
   if(Flag.rows() != V.rows()) {
     std::stringstream err_msg;
-    err_msg << "Flag and initial guess need to be same size. "
-            << Flag.rows() << " != " << V.rows();
+    err_msg << "Flag and initial guess need to be same size. " << Flag.rows()
+            << " != " << V.rows();
     throw Exception(err_msg.str());
   }
   initial_guess_.resize(count(Flag));
@@ -124,15 +129,13 @@ void InitialGuessValue::initial_guess_subset
 /// Subset a value to include only those elements where Flag is true.
 //-----------------------------------------------------------------------
 
-void InitialGuessValue::apriori_covariance_subset
-(const blitz::Array<bool, 1>& Flag, 
- const blitz::Array<double, 2>& V)
+void InitialGuessValue::apriori_covariance_subset(
+    const blitz::Array<bool, 1>& Flag, const blitz::Array<double, 2>& V)
 {
-  if(Flag.rows() != V.rows() ||
-     Flag.rows() != V.cols()) {
+  if(Flag.rows() != V.rows() || Flag.rows() != V.cols()) {
     std::stringstream err_msg;
-    err_msg << "Flag and covariance need to be same size. "
-	    << Flag.rows() << " != " << "[ " << V.rows() << ", " << V.cols() << " ]";
+    err_msg << "Flag and covariance need to be same size. " << Flag.rows()
+            << " != " << "[ " << V.rows() << ", " << V.cols() << " ]";
     throw Exception(err_msg.str());
   }
 
@@ -142,14 +145,14 @@ void InitialGuessValue::apriori_covariance_subset
     if(Flag(i)) {
       int ind2 = 0;
       for(int j = 0; j < V.cols(); ++j)
-	if(Flag(j))
-	  apriori_covariance_(ind1, ind2++) = V(i, j);
+        if(Flag(j))
+          apriori_covariance_(ind1, ind2++) = V(i, j);
       ++ind1;
     }
 }
 
-void InitialGuessValue::build_initial_value(blitz::Array<double, 1>& v, 
-					    int index) const
+void InitialGuessValue::build_initial_value(blitz::Array<double, 1>& v,
+                                            int index) const
 {
   if(number_element() == 0)
     return;
@@ -162,23 +165,23 @@ void InitialGuessValue::build_initial_value(blitz::Array<double, 1>& v,
   v(Range(index, index + number_element() - 1)) = initial_guess();
 }
 
-void InitialGuessValue::build_apriori(blitz::Array<double, 1>& v, 
-				      int index) const
+void InitialGuessValue::build_apriori(blitz::Array<double, 1>& v,
+                                      int index) const
 {
   if(number_element() == 0)
     return;
   v(Range(index, index + number_element() - 1)) = apriori();
 }
 
-void InitialGuessValue::build_apriori_covariance(blitz::Array<double, 2>& m, 
-						 int index) const
+void InitialGuessValue::build_apriori_covariance(blitz::Array<double, 2>& m,
+                                                 int index) const
 {
   if(number_element() == 0)
     return;
   if(apriori_covariance().rows() != number_element() ||
      apriori_covariance().cols() != number_element()) {
     Exception e;
-    e << "apriori_covariance() in InitialGuessValue has " 
+    e << "apriori_covariance() in InitialGuessValue has "
       << apriori_covariance().rows() << " x " << apriori_covariance().cols()
       << " elements, but apriori has " << number_element();
     throw e;
@@ -187,11 +190,14 @@ void InitialGuessValue::build_apriori_covariance(blitz::Array<double, 2>& m,
   m(r, r) = apriori_covariance();
 }
 
-void InitialGuessValue::print(std::ostream& Os) const 
+void InitialGuessValue::print(std::ostream& Os) const
 {
   Os << "InitialGuessValue:\n";
   OstreamPad opad(Os, "  ");
-  Os << "Apriori:\n" << apriori() << "\n"
-     << "Initial guess:\n" << initial_guess() << "\n"
-     << "Covariance:\n" << apriori_covariance() << "\n";
+  Os << "Apriori:\n"
+     << apriori() << "\n"
+     << "Initial guess:\n"
+     << initial_guess() << "\n"
+     << "Covariance:\n"
+     << apriori_covariance() << "\n";
 }

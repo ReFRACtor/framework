@@ -5,7 +5,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   A common StateVectorObserver just "owns" a subset of the
   StateVector. This class gives the common behavior for this case.
 
@@ -24,42 +24,46 @@ class SubStateVectorObserver : virtual public StateVectorObserver {
 public:
   virtual ~SubStateVectorObserver() {}
   void notify_update(const StateVector& Sv) override;
-  void state_vector_name(const StateVector& Sv, 
-			  blitz::Array<std::string, 1>& Sv_name) const override;
+  void state_vector_name(const StateVector& Sv,
+                         blitz::Array<std::string, 1>& Sv_name) const override;
 
-//-----------------------------------------------------------------------
-/// Starting index of state vector used by this object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Starting index of state vector used by this object.
+  //-----------------------------------------------------------------------
 
-  int state_vector_start_index() const {return pstart; }
+  int state_vector_start_index() const { return pstart; }
 
-//-----------------------------------------------------------------------
-/// Length of the sub set of the state vector used by this object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Length of the sub set of the state vector used by this object.
+  //-----------------------------------------------------------------------
 
-  int sub_vector_size() const {return plen; }
+  int sub_vector_size() const { return plen; }
 
-//-----------------------------------------------------------------------
-/// Called by update_state with the subset of the state vector used by
-/// this class. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Called by update_state with the subset of the state vector used by
+  /// this class.
+  //-----------------------------------------------------------------------
 
-  virtual void update_sub_state(
-    const ArrayAd<double, 1>& Sv_sub,
-    const blitz::Array<double, 2>& Cov_sub) = 0;
+  virtual void update_sub_state(const ArrayAd<double, 1>& Sv_sub,
+                                const blitz::Array<double, 2>& Cov_sub) = 0;
 
-//-----------------------------------------------------------------------
-/// Called by state_vector_name with the subset of the Sv_name used by
-/// this class. The default function doesn't change anything, but
-/// derived classes can overide this.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Called by state_vector_name with the subset of the Sv_name used by
+  /// this class. The default function doesn't change anything, but
+  /// derived classes can overide this.
+  //-----------------------------------------------------------------------
 
-  virtual void state_vector_name_sub([[maybe_unused]] blitz::Array<std::string, 1>& Sv_name) const { ; }
+  virtual void state_vector_name_sub(
+      [[maybe_unused]] blitz::Array<std::string, 1>& Sv_name) const
+  {
+    ;
+  }
 
   void notify_add(StateVector& Sv) override
-  { 
+  {
     if(pstart != -1)
-      throw Exception("A SubStateVectorObserver can only be attached to one state vector");
+      throw Exception(
+          "A SubStateVectorObserver can only be attached to one state vector");
     pstart = Sv.observer_claimed_size();
     Sv.observer_claimed_size(pstart + plen);
   }
@@ -95,24 +99,22 @@ public:
 
   //-----------------------------------------------------------------------
   /// Return a string to identify this retrieval component that manages
-  /// part of the state, this name should be all lower case and seperate 
+  /// part of the state, this name should be all lower case and seperate
   /// parts with a /. For example, an aerosol
   /// named strat would be named as:
   ///   aerosol/strat.
   /// A gas named CO2 would be named like this:
   ///   absorber/co2
-  /// The name is intended to be used for looking up retrieval values 
+  /// The name is intended to be used for looking up retrieval values
   /// for a configuration system. Classes that have the same type of inputs
   /// should have the same name.
   //-----------------------------------------------------------------------
 
-  virtual std::string sub_state_identifier() const {
-      return "unknown/not_set";
-  }
+  virtual std::string sub_state_identifier() const { return "unknown/not_set"; }
 
   //-----------------------------------------------------------------------
   /// The current portion of values from the state vector managed by this
-  /// component. 
+  /// component.
   /// Before retrieval starts this would be the initial guess. But they will
   /// change based on updates to the state vector.
   //-----------------------------------------------------------------------
@@ -120,66 +122,64 @@ public:
   virtual ArrayAd<double, 1> sub_state_vector_values() const = 0;
 
 protected:
-//-----------------------------------------------------------------------
-/// Take the given number of state vector parameters. We determine
-/// where the starting point to use is when we attach to the state
-/// vector. 
-///
-/// Note that it is perfectly legal for Plen to be 0, that just means
-/// we don't have any parameters. This is a useful edge case that we
-/// support. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Take the given number of state vector parameters. We determine
+  /// where the starting point to use is when we attach to the state
+  /// vector.
+  ///
+  /// Note that it is perfectly legal for Plen to be 0, that just means
+  /// we don't have any parameters. This is a useful edge case that we
+  /// support.
+  //-----------------------------------------------------------------------
 
-  SubStateVectorObserver(int Plen)
-  : pstart(-1)
+  SubStateVectorObserver(int Plen) : pstart(-1)
   {
     state_vector_observer_initialize(Plen);
   }
 
-//-----------------------------------------------------------------------
-/// Default constructor. Derived classes should call initialize before
-/// finishing there constructor.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Default constructor. Derived classes should call initialize before
+  /// finishing there constructor.
+  //-----------------------------------------------------------------------
 
   SubStateVectorObserver() : pstart(-1), plen(0) {}
 
   void state_vector_observer_initialize(int Plen);
 
-//-----------------------------------------------------------------------
-/// The last full state vector we have been updated with, saved for
-/// reference by derived class
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// The last full state vector we have been updated with, saved for
+  /// reference by derived class
+  //-----------------------------------------------------------------------
   ArrayAd<double, 1> sv_full;
 
-//-----------------------------------------------------------------------
-/// The last full covariance matrix we have been with, saved for
-/// reference by derived class.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// The last full covariance matrix we have been with, saved for
+  /// reference by derived class.
+  //-----------------------------------------------------------------------
   blitz::Array<double, 2> sv_cov_full;
 
-//-----------------------------------------------------------------------
-/// The subset of sv_full that is "owned" by this class, what was
-/// passed through update_sub_state. Saved for reference by derived
-/// class. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// The subset of sv_full that is "owned" by this class, what was
+  /// passed through update_sub_state. Saved for reference by derived
+  /// class.
+  //-----------------------------------------------------------------------
   ArrayAd<double, 1> sv_sub;
 
-//-----------------------------------------------------------------------
-/// The subset of cov_full that is "owned" by this class, what was
-/// passed through update_sub_state. Saved for reference by derived
-/// class. 
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// The subset of cov_full that is "owned" by this class, what was
+  /// passed through update_sub_state. Saved for reference by derived
+  /// class.
+  //-----------------------------------------------------------------------
   blitz::Array<double, 2> sv_cov_sub;
 private:
   int pstart;
   int plen;
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
   template<class Archive>
-  void save(Archive & ar, const unsigned int version) const;
-  template<class Archive>
-  void load(Archive & ar, const unsigned int version);
+  void save(Archive& ar, const unsigned int version) const;
+  template<class Archive> void load(Archive& ar, const unsigned int version);
 };
 }
 

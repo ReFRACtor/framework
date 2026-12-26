@@ -8,11 +8,11 @@ using namespace std;
 using namespace blitz;
 
 template<class Archive>
-void NonuniformSpectrumSampling::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void NonuniformSpectrumSampling::serialize(
+    Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumSampling)
-    & FP_NVP(interpolated_sampling) & FP_NVP(spec_domain);
+  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumSampling) &
+      FP_NVP(interpolated_sampling) & FP_NVP(spec_domain);
 }
 
 FP_IMPLEMENT(NonuniformSpectrumSampling);
@@ -29,18 +29,16 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
+    //-----------------------------------------------------------------------
+    /// Constructor. This creates a grid with no assumption made
+    /// on the uniformity of the spacing.
+    //-----------------------------------------------------------------------
 
-
-//-----------------------------------------------------------------------
-/// Constructor. This creates a grid with no assumption made
-/// on the uniformity of the spacing.
-//-----------------------------------------------------------------------
-
-NonuniformSpectrumSampling::NonuniformSpectrumSampling(
-const SpectralDomain& Grid,
-const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling
-)
-: SpectrumSampling(1), interpolated_sampling(Interpolated_sampling)
+    NonuniformSpectrumSampling::NonuniformSpectrumSampling(
+        const SpectralDomain& Grid,
+        const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling)
+  : SpectrumSampling(1),
+interpolated_sampling(Interpolated_sampling)
 {
   spec_domain.push_back(sort_sd(Grid));
 }
@@ -51,23 +49,21 @@ const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling
 //-----------------------------------------------------------------------
 
 NonuniformSpectrumSampling::NonuniformSpectrumSampling(
-const SpectralDomain& Grid1,
-const SpectralDomain& Grid2,
-const SpectralDomain& Grid3,
-const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling
-)
-: SpectrumSampling(3), interpolated_sampling(Interpolated_sampling)
+    const SpectralDomain& Grid1, const SpectralDomain& Grid2,
+    const SpectralDomain& Grid3,
+    const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling)
+  : SpectrumSampling(3), interpolated_sampling(Interpolated_sampling)
 {
   spec_domain.push_back(sort_sd(Grid1));
   spec_domain.push_back(sort_sd(Grid2));
   spec_domain.push_back(sort_sd(Grid3));
 }
 
-SpectralDomain NonuniformSpectrumSampling::sort_sd
-(const SpectralDomain& In) const
+SpectralDomain
+NonuniformSpectrumSampling::sort_sd(const SpectralDomain& In) const
 {
   Array<double, 1> res(In.data().copy());
-  sort(res.data(), res.data()+res.size());
+  sort(res.data(), res.data() + res.size());
   return SpectralDomain(res, In.units());
 }
 
@@ -75,8 +71,8 @@ SpectralDomain NonuniformSpectrumSampling::sort_sd
 /// Print to stream.
 //-----------------------------------------------------------------------
 
-void NonuniformSpectrumSampling::print(std::ostream& Os) const 
-{ 
+void NonuniformSpectrumSampling::print(std::ostream& Os) const
+{
   OstreamPad opad(Os, "    ");
   Os << "NonuniformSpectrumSampling\n";
   Os << "  Uniform spectrum sampling:\n";
@@ -88,20 +84,24 @@ void NonuniformSpectrumSampling::print(std::ostream& Os) const
          << "     Nonuniform RT grid not provided, using uniform grid for RT\n";
     else
       Os << "  Band " << i + 1 << ":\n"
-         << "     grid_start: " << spec_domain[static_cast<std::size_t>(i)].data()(0) << "\n"
-         << "     grid_end:   " << spec_domain[static_cast<std::size_t>(i)].data()(spec_domain[static_cast<std::size_t>(i)].data().rows() - 1) << "\n"
-         << "     grid_points: " << spec_domain[static_cast<std::size_t>(i)].data().rows() << "\n";
+         << "     grid_start: "
+         << spec_domain[static_cast<std::size_t>(i)].data()(0) << "\n"
+         << "     grid_end:   "
+         << spec_domain[static_cast<std::size_t>(i)].data()(
+                spec_domain[static_cast<std::size_t>(i)].data().rows() - 1)
+         << "\n"
+         << "     grid_points: "
+         << spec_domain[static_cast<std::size_t>(i)].data().rows() << "\n";
 }
 
 // See base class for description
-SpectralDomain NonuniformSpectrumSampling::spectral_domain
-(int spec_index,
- const SpectralDomain& Lowres_grid, 
- const DoubleWithUnit& Edge_extension) const
+SpectralDomain NonuniformSpectrumSampling::spectral_domain(
+    int spec_index, const SpectralDomain& Lowres_grid,
+    const DoubleWithUnit& Edge_extension) const
 {
   range_check(spec_index, 0, number_spectrometer());
-  SpectralDomain ispec = interpolated_sampling->
-    spectral_domain(spec_index, Lowres_grid, Edge_extension);
+  SpectralDomain ispec = interpolated_sampling->spectral_domain(
+      spec_index, Lowres_grid, Edge_extension);
   // If we aren't actually doing nonuniform sampling, just return the
   // spectral domain we want to sample to.
   if(spec_domain[static_cast<std::size_t>(spec_index)].data().rows() == 0)
@@ -112,13 +112,15 @@ SpectralDomain NonuniformSpectrumSampling::spectral_domain
   typedef std::map<double, bool>::value_type val_type;
   BOOST_FOREACH(double x, ispec.data())
     res[x] = false;
-  BOOST_FOREACH(double x, spec_domain[static_cast<std::size_t>(spec_index)].convert_wave(ispec.units())) {
+  BOOST_FOREACH(double x,
+                spec_domain[static_cast<std::size_t>(spec_index)].convert_wave(
+                    ispec.units())) {
     it_type i = res.lower_bound(x);
     if(i != res.begin()) {
       it_type i2 = i;
       --i2;
       if(fabs(x - (*i2).first) < fabs(x - (*i).first))
-	i = i2;
+        i = i2;
     }
     (*i).second = true;
   }
@@ -127,6 +129,7 @@ SpectralDomain NonuniformSpectrumSampling::spectral_domain
   BOOST_FOREACH(const val_type& i, res)
     if(i.second)
       resx.push_back(i.first);
-  Array<double, 1> sd(&resx[0], shape(static_cast<int>(resx.size())), duplicateData);
+  Array<double, 1> sd(&resx[0], shape(static_cast<int>(resx.size())),
+                      duplicateData);
   return SpectralDomain(sd, ispec.units());
 }

@@ -11,27 +11,22 @@ BOOST_AUTO_TEST_CASE(basic)
 {
   StateVector sv;
   Array<double, 2> coeff(3, 4);
-  coeff = 
-    1, 2, 3, 4,
-    5, 6, 7, 8,
-    9, 10, 11, 12;
+  coeff = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12;
   Array<double, 1> f(3);
   f = 0.1, 0.2, 0.3;
   StokesCoefficientFraction s(coeff, f);
   Array<double, 2> coeff_expect(3, 4);
-  coeff_expect = 
-    1, (1-2 * 0.1) *2, (1-2 * 0.1) *3, 4,
-    5, (1-2 * 0.2) *6, (1-2 * 0.2) *7, 8,
-    9, (1-2 * 0.3) *10, (1-2 * 0.3) *11, 12;
+  coeff_expect = 1, (1 - 2 * 0.1) * 2, (1 - 2 * 0.1) * 3, 4, 5,
+  (1 - 2 * 0.2) * 6, (1 - 2 * 0.2) * 7, 8, 9, (1 - 2 * 0.3) * 10,
+  (1 - 2 * 0.3) * 11, 12;
   BOOST_CHECK_MATRIX_CLOSE(s.stokes_coefficient().value(), coeff_expect);
   sv.add_observer(s);
   Array<double, 1> x(3);
   x = 0.4, 0.5, 0.6;
   sv.update_state(x);
-  coeff_expect = 
-    1, (1-2 * 0.4) *2, (1-2 * 0.4) *3, 4,
-    5, (1-2 * 0.5) *6, (1-2 * 0.5) *7, 8,
-    9, (1-2 * 0.6) *10, (1-2 * 0.6) *11, 12;
+  coeff_expect = 1, (1 - 2 * 0.4) * 2, (1 - 2 * 0.4) * 3, 4, 5,
+  (1 - 2 * 0.5) * 6, (1 - 2 * 0.5) * 7, 8, 9, (1 - 2 * 0.6) * 10,
+  (1 - 2 * 0.6) * 11, 12;
   BOOST_CHECK_MATRIX_CLOSE(s.stokes_coefficient().value(), coeff_expect);
 }
 
@@ -41,8 +36,7 @@ BOOST_AUTO_TEST_CASE(basic)
 BOOST_AUTO_TEST_CASE(names_and_uncertainty)
 {
   Array<double, 2> coeff(2, 4);
-  coeff = 1, 2, 3, 4,
-          5, 6, 7, 8;
+  coeff = 1, 2, 3, 4, 5, 6, 7, 8;
   Array<double, 1> f(2);
   f = 0.1, 0.2;
   StokesCoefficientFraction s(coeff, f);
@@ -52,8 +46,7 @@ BOOST_AUTO_TEST_CASE(names_and_uncertainty)
   StateVector sv;
   sv.add_observer(s);
   Array<double, 2> cov(2, 2);
-  cov = 0.04, 0,
-        0, 0.09;
+  cov = 0.04, 0, 0, 0.09;
   sv.update_state(f, cov);
   BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "Parallel Polarization Band 1");
   BOOST_CHECK_EQUAL(sv.state_vector_name()(1), "Parallel Polarization Band 2");
@@ -75,8 +68,9 @@ BOOST_AUTO_TEST_CASE(too_few_columns)
   coeff = 1, 2, 3, 4, 5, 6;
   Array<double, 1> f(3);
   f = 0.1, 0.2, 0.3;
-  CHECK_THROW_EXCEPTION_CONTAINS(StokesCoefficientFraction s(coeff, f),
-                                 "Stokes_coeff_parallel has 2 columns, it needs at least 3");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      StokesCoefficientFraction s(coeff, f),
+      "Stokes_coeff_parallel has 2 columns, it needs at least 3");
 }
 
 // Origin: plan FT9 step 4c
@@ -85,12 +79,11 @@ BOOST_AUTO_TEST_CASE(serialize_write)
   // Only the writing: reading it back is bug 82 (the round trip of
   // serialize_all)
   Array<double, 2> coeff(2, 4);
-  coeff = 1, 2, 3, 4,
-          5, 6, 7, 8;
+  coeff = 1, 2, 3, 4, 5, 6, 7, 8;
   Array<double, 1> f(2);
   f = 0.1, 0.2;
   boost::shared_ptr<StokesCoefficientFraction> sp =
-    boost::make_shared<StokesCoefficientFraction>(coeff, f);
+      boost::make_shared<StokesCoefficientFraction>(coeff, f);
   BOOST_CHECK(serialize_write_string(sp).size() > 0);
   StokesCoefficientFraction& s = *sp;
   BOOST_CHECK_EQUAL(s.state_vector_name_i(0), "Parallel Polarization Band 1");
@@ -103,10 +96,9 @@ BOOST_AUTO_TEST_CASE(row_check)
   coeff = 1;
   Array<double, 1> f(2);
   f = 0.1, 0.2;
-  CHECK_THROW_EXCEPTION_CONTAINS
-    (StokesCoefficientFraction s(coeff, f),
-     "Stokes_coeff_parallel and Coeff need to have the same number of rows, they have 3 and 2");
+  CHECK_THROW_EXCEPTION_CONTAINS(StokesCoefficientFraction s(coeff, f),
+                                 "Stokes_coeff_parallel and Coeff need to have "
+                                 "the same number of rows, they have 3 and 2");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-

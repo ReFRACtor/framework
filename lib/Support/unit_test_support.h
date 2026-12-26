@@ -59,15 +59,15 @@ is_finite_value(const T&)
   return true;
 }
 
-template<class T>
-inline bool is_finite_value(const std::complex<T>& V)
+template<class T> inline bool is_finite_value(const std::complex<T>& V)
 {
   return std::isfinite(V.real()) && std::isfinite(V.imag());
 }
 
 template<class TA, class TB>
 inline typename std::enable_if<std::is_arithmetic<TA>::value &&
-                               std::is_arithmetic<TB>::value, double>::type
+                                   std::is_arithmetic<TB>::value,
+                               double>::type
 abs_difference(const TA& A, const TB& B)
 {
   return std::abs(static_cast<double>(A) - static_cast<double>(B));
@@ -75,7 +75,8 @@ abs_difference(const TA& A, const TB& B)
 
 template<class TA, class TB>
 inline typename std::enable_if<!(std::is_arithmetic<TA>::value &&
-                                 std::is_arithmetic<TB>::value), double>::type
+                                 std::is_arithmetic<TB>::value),
+                               double>::type
 abs_difference(const TA& A, const TB& B)
 {
   return std::abs(A - B);
@@ -172,9 +173,9 @@ matrix_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
 /// that expects an empty result checks its size instead.
 //-----------------------------------------------------------------------
 
-#define BOOST_CHECK_MATRIX_CLOSE_TOL(A, B, tol)                         \
-  BOOST_CHECK(FullPhysics::UnitTestDetail::matrix_close(                \
-      FullPhysics::UnitTestDetail::as_array(A),                         \
+#define BOOST_CHECK_MATRIX_CLOSE_TOL(A, B, tol)                                \
+  BOOST_CHECK(FullPhysics::UnitTestDetail::matrix_close(                       \
+      FullPhysics::UnitTestDetail::as_array(A),                                \
       FullPhysics::UnitTestDetail::as_array(B), tol))
 #define BOOST_CHECK_MATRIX_CLOSE(A, B) BOOST_CHECK_MATRIX_CLOSE_TOL(A, B, 1e-8)
 
@@ -207,24 +208,25 @@ jacobian_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
 } // namespace UnitTestDetail
 } // namespace FullPhysics
 
-#define BOOST_CHECK_ARRAYAD_CLOSE_TOL(A, B, tol)                         \
-  do {                                                                  \
-    BOOST_CHECK_MATRIX_CLOSE_TOL((A).value(), (B).value(), tol);        \
-    BOOST_CHECK(FullPhysics::UnitTestDetail::jacobian_close(            \
-        (A).jacobian(), (B).jacobian(), tol));                          \
+#define BOOST_CHECK_ARRAYAD_CLOSE_TOL(A, B, tol)                               \
+  do {                                                                         \
+    BOOST_CHECK_MATRIX_CLOSE_TOL((A).value(), (B).value(), tol);               \
+    BOOST_CHECK(FullPhysics::UnitTestDetail::jacobian_close(                   \
+        (A).jacobian(), (B).jacobian(), tol));                                 \
   } while(false)
-#define BOOST_CHECK_ARRAYAD_CLOSE(A, B) BOOST_CHECK_ARRAYAD_CLOSE_TOL(A, B, 1e-8)
+#define BOOST_CHECK_ARRAYAD_CLOSE(A, B)                                        \
+  BOOST_CHECK_ARRAYAD_CLOSE_TOL(A, B, 1e-8)
 
 //-----------------------------------------------------------------------
 /// Throw Exception, with string the given value.
 //-----------------------------------------------------------------------
 
-#define CHECK_THROW_EXCEPTION( S , V ) \
-  try { \
-    S; \
-    BOOST_ERROR("Exception was not thrown"); \
-  } catch(const FullPhysics::Exception& E) {	\
-    BOOST_CHECK_EQUAL(std::string(E.what()), std::string(V)) ;	\
+#define CHECK_THROW_EXCEPTION(S, V)                                            \
+  try {                                                                        \
+    S;                                                                         \
+    BOOST_ERROR("Exception was not thrown");                                   \
+  } catch(const FullPhysics::Exception& E) {                                   \
+    BOOST_CHECK_EQUAL(std::string(E.what()), std::string(V));                  \
   }
 
 //-----------------------------------------------------------------------
@@ -233,22 +235,26 @@ jacobian_close(const blitz::Array<TA, NA>& A, const blitz::Array<TB, NB>& B,
 /// the rest of it, e.g. the file and line a range_check gives).
 //-----------------------------------------------------------------------
 
-#define CHECK_THROW_EXCEPTION_CONTAINS( S , V ) \
-  try { \
-    S; \
-    BOOST_ERROR("Exception was not thrown"); \
-  } catch(const FullPhysics::Exception& E) {	\
-    const std::string what_message_(E.what()); \
-    BOOST_CHECK_MESSAGE(what_message_.find(V) != std::string::npos, \
-                        "message \"" << what_message_ << "\" does not contain \"" \
-                        << V << "\""); \
+#define CHECK_THROW_EXCEPTION_CONTAINS(S, V)                                   \
+  try {                                                                        \
+    S;                                                                         \
+    BOOST_ERROR("Exception was not thrown");                                   \
+  } catch(const FullPhysics::Exception& E) {                                   \
+    const std::string what_message_(E.what());                                 \
+    BOOST_CHECK_MESSAGE(what_message_.find(V) != std::string::npos,            \
+                        "message \"" << what_message_                          \
+                                     << "\" does not contain \"" << V          \
+                                     << "\"");                                 \
   }
 
 template<class T, int N>
-inline void compare_shapes(const blitz::Array<T, N>& A, const blitz::Array<T, N>& B) {
-    if( product(A.shape()) != product(B.shape()) ) {
-        std::cerr << "Shapes of arrays do not match: " << A.shape() << " vs. " << B.shape() << std::endl;
-    }
+inline void compare_shapes(const blitz::Array<T, N>& A,
+                           const blitz::Array<T, N>& B)
+{
+  if(product(A.shape()) != product(B.shape())) {
+    std::cerr << "Shapes of arrays do not match: " << A.shape() << " vs. "
+              << B.shape() << std::endl;
+  }
 }
 
 //-----------------------------------------------------------------------
@@ -256,17 +262,23 @@ inline void compare_shapes(const blitz::Array<T, N>& A, const blitz::Array<T, N>
 //-----------------------------------------------------------------------
 
 template<class T>
-inline void compare_item_by_item(const blitz::Array<T, 1>& A, const blitz::Array<T, 1>& B, double tol, bool show_all=false) {
-    compare_shapes(A, B);
-    double max = 0;
-    for(int i = 0; i < A.extent(blitz::firstDim); i++) {
-        double diff = fabs(A(i) - B(i));
-        if (diff > max) { max = diff; }
-        if( diff >= tol or show_all ) {
-            std::cerr << "@[" << i << "] " << A(i) << " != " << B(i) << " -- " << diff << std::endl;
-        }
+inline void compare_item_by_item(const blitz::Array<T, 1>& A,
+                                 const blitz::Array<T, 1>& B, double tol,
+                                 bool show_all = false)
+{
+  compare_shapes(A, B);
+  double max = 0;
+  for(int i = 0; i < A.extent(blitz::firstDim); i++) {
+    double diff = fabs(A(i) - B(i));
+    if(diff > max) {
+      max = diff;
     }
-    std::cerr << "Maximum difference = " << max << std::endl;
+    if(diff >= tol or show_all) {
+      std::cerr << "@[" << i << "] " << A(i) << " != " << B(i) << " -- " << diff
+                << std::endl;
+    }
+  }
+  std::cerr << "Maximum difference = " << max << std::endl;
 }
 
 //-----------------------------------------------------------------------
@@ -274,19 +286,25 @@ inline void compare_item_by_item(const blitz::Array<T, 1>& A, const blitz::Array
 //-----------------------------------------------------------------------
 
 template<class T>
-inline void compare_item_by_item(const blitz::Array<T, 2>& A, const blitz::Array<T, 2>& B, double tol, bool show_all=false) {
-    compare_shapes(A, B);
-    double max = 0;
-    for(int i = 0; i < A.extent(blitz::firstDim); i++) {
-        for(int j = 0; j < A.extent(blitz::secondDim); j++) {
-            double diff = fabs(A(i,j) - B(i,j));
-            if (diff > max) { max = diff; }
-            if( diff >= tol or show_all ) {
-                std::cerr << "@[" << i << ", " << j << "] " << A(i,j) << " != " << B(i,j) << " -- " << diff << std::endl;
-            }
-        }
+inline void compare_item_by_item(const blitz::Array<T, 2>& A,
+                                 const blitz::Array<T, 2>& B, double tol,
+                                 bool show_all = false)
+{
+  compare_shapes(A, B);
+  double max = 0;
+  for(int i = 0; i < A.extent(blitz::firstDim); i++) {
+    for(int j = 0; j < A.extent(blitz::secondDim); j++) {
+      double diff = fabs(A(i, j) - B(i, j));
+      if(diff > max) {
+        max = diff;
+      }
+      if(diff >= tol or show_all) {
+        std::cerr << "@[" << i << ", " << j << "] " << A(i, j)
+                  << " != " << B(i, j) << " -- " << diff << std::endl;
+      }
     }
-    std::cerr << "Maximum difference = " << max << std::endl;
+  }
+  std::cerr << "Maximum difference = " << max << std::endl;
 }
 
 //-----------------------------------------------------------------------
@@ -294,21 +312,27 @@ inline void compare_item_by_item(const blitz::Array<T, 2>& A, const blitz::Array
 //-----------------------------------------------------------------------
 
 template<class T>
-inline void compare_item_by_item(const blitz::Array<T, 3>& A, const blitz::Array<T, 3>& B, double tol, bool show_all=false) {
-    compare_shapes(A, B);
-    double max = 0;
-    for(int i = 0; i < A.extent(blitz::firstDim); i++) {
-        for(int j = 0; j < A.extent(blitz::secondDim); j++) {
-            for(int k = 0; k < A.extent(blitz::thirdDim); k++) {
-                double diff = fabs(A(i,j,k) - B(i,j,k));
-                if (diff > max) { max = diff; }
-                if( diff >= tol or show_all ) {
-                    std::cerr << "@[" << i << ", " << j << ", " << k << "] " << A(i,j,k) << " != " << B(i,j,k) << " -- " << diff << std::endl;
-                }
-            }
+inline void compare_item_by_item(const blitz::Array<T, 3>& A,
+                                 const blitz::Array<T, 3>& B, double tol,
+                                 bool show_all = false)
+{
+  compare_shapes(A, B);
+  double max = 0;
+  for(int i = 0; i < A.extent(blitz::firstDim); i++) {
+    for(int j = 0; j < A.extent(blitz::secondDim); j++) {
+      for(int k = 0; k < A.extent(blitz::thirdDim); k++) {
+        double diff = fabs(A(i, j, k) - B(i, j, k));
+        if(diff > max) {
+          max = diff;
         }
+        if(diff >= tol or show_all) {
+          std::cerr << "@[" << i << ", " << j << ", " << k << "] " << A(i, j, k)
+                    << " != " << B(i, j, k) << " -- " << diff << std::endl;
+        }
+      }
     }
-    std::cerr << "Maximum difference = " << max << std::endl;
+  }
+  std::cerr << "Maximum difference = " << max << std::endl;
 }
 
 //-----------------------------------------------------------------------
@@ -316,23 +340,30 @@ inline void compare_item_by_item(const blitz::Array<T, 3>& A, const blitz::Array
 //-----------------------------------------------------------------------
 
 template<class T>
-inline void compare_item_by_item(const blitz::Array<T, 4>& A, const blitz::Array<T, 4>& B, double tol, bool show_all=false) {
-    compare_shapes(A, B);
-    double max = 0;
-    for(int i = 0; i < A.extent(blitz::firstDim); i++) {
-        for(int j = 0; j < A.extent(blitz::secondDim); j++) {
-            for(int k = 0; k < A.extent(blitz::thirdDim); k++) {
-                for(int m = 0; m < A.extent(blitz::fourthDim); m++) {
-                    double diff = fabs(A(i,j,k,m) - B(i,j,k,m));
-                    if (diff > max) { max = diff; }
-                    if( diff >= tol or show_all ) {
-                        std::cerr << "@[" << i << ", " << j << ", " << k << ", " << m << "] " << A(i,j,k,m) << " != " << B(i,j,k,m) << " -- " << diff << std::endl;
-                    }
-                }
-            }
+inline void compare_item_by_item(const blitz::Array<T, 4>& A,
+                                 const blitz::Array<T, 4>& B, double tol,
+                                 bool show_all = false)
+{
+  compare_shapes(A, B);
+  double max = 0;
+  for(int i = 0; i < A.extent(blitz::firstDim); i++) {
+    for(int j = 0; j < A.extent(blitz::secondDim); j++) {
+      for(int k = 0; k < A.extent(blitz::thirdDim); k++) {
+        for(int m = 0; m < A.extent(blitz::fourthDim); m++) {
+          double diff = fabs(A(i, j, k, m) - B(i, j, k, m));
+          if(diff > max) {
+            max = diff;
+          }
+          if(diff >= tol or show_all) {
+            std::cerr << "@[" << i << ", " << j << ", " << k << ", " << m
+                      << "] " << A(i, j, k, m) << " != " << B(i, j, k, m)
+                      << " -- " << diff << std::endl;
+          }
         }
+      }
     }
-    std::cerr << "Maximum difference = " << max << std::endl;
+  }
+  std::cerr << "Maximum difference = " << max << std::endl;
 }
 
 //-----------------------------------------------------------------------
@@ -367,12 +398,12 @@ inline void compare_item_by_item(const blitz::Array<T, 4>& A, const blitz::Array
 /// * boost::unit_test::disabled() instead.
 //-----------------------------------------------------------------------
 
-#define REFRACTOR_SKIP_UNLESS(Cond, Reason)                            \
-  do {                                                                 \
-    if(!(Cond)) {                                                      \
-      FullPhysics::skip_test_case(Reason);                             \
-      return;                                                          \
-    }                                                                  \
+#define REFRACTOR_SKIP_UNLESS(Cond, Reason)                                    \
+  do {                                                                         \
+    if(!(Cond)) {                                                              \
+      FullPhysics::skip_test_case(Reason);                                     \
+      return;                                                                  \
+    }                                                                          \
   } while(false)
 
 //-----------------------------------------------------------------------
@@ -385,7 +416,8 @@ inline void compare_item_by_item(const blitz::Array<T, 4>& A, const blitz::Array
 
 inline bool long_tests_enabled()
 {
-  return std::getenv("L2_FP_LONG_CHECK") || std::getenv("L2_FP_REALLY_LONG_CHECK");
+  return std::getenv("L2_FP_LONG_CHECK") ||
+         std::getenv("L2_FP_REALLY_LONG_CHECK");
 }
 
 inline bool really_long_tests_enabled()
@@ -399,10 +431,10 @@ inline bool timing_tests_enabled()
 }
 
 const char* const long_test_skip_reason =
-  "long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set";
+    "long test, runs with L2_FP_LONG_CHECK or L2_FP_REALLY_LONG_CHECK set";
 const char* const really_long_test_skip_reason =
-  "really long test, runs with L2_FP_REALLY_LONG_CHECK set";
+    "really long test, runs with L2_FP_REALLY_LONG_CHECK set";
 const char* const timing_test_skip_reason =
-  "timing test, runs with L2_FP_TIMING_CHECK set";
+    "timing test, runs with L2_FP_TIMING_CHECK set";
 
 #endif

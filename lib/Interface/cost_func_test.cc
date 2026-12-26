@@ -48,12 +48,22 @@ public:
   TestQuad() {}
   virtual ~TestQuad() {}
   int expected_parameter_size() const override { return 2; }
-  double cost() override { increment_num_cost_evaluations(); return 0.5 * sum(X * X); }
+  double cost() override
+  {
+    increment_num_cost_evaluations();
+    return 0.5 * sum(X * X);
+  }
   Array<double, 1> gradient() override
-  { increment_num_der1_evaluations(); return X.copy(); }
+  {
+    increment_num_der1_evaluations();
+    return X.copy();
+  }
   void set_message(message_t M) { mssg = M; }
   void set_counts(int C, int D)
-  { set_num_cost_evaluations(C); set_num_der1_evaluations(D); }
+  {
+    set_num_cost_evaluations(C);
+    set_num_der1_evaluations(D);
+  }
 };
 
 class ExposedProblemState : public ProblemState {
@@ -121,8 +131,12 @@ boost::shared_ptr<BardNLLSProblem> bard()
 // here), so the Jacobian of the difference is checked for size
 class VariableMeasurement : public BardMLProblem {
 public:
-  VariableMeasurement(const Array<double, 1>& Meas, const Array<double, 1>& Uncer)
-    : BardMLProblem(Meas, Uncer) { msrmnt_is_const = false; }
+  VariableMeasurement(const Array<double, 1>& Meas,
+                      const Array<double, 1>& Uncer)
+    : BardMLProblem(Meas, Uncer)
+  {
+    msrmnt_is_const = false;
+  }
 };
 }
 
@@ -176,14 +190,14 @@ BOOST_AUTO_TEST_CASE(cost_func_states)
   // The class through the generic archive
   boost::shared_ptr<GenericObject> g = boost::make_shared<CostFuncDiffState>(s);
   boost::shared_ptr<CostFuncDiffState> r =
-    boost::dynamic_pointer_cast<CostFuncDiffState>
-    (serialize_read_binary(serialize_write_binary(g)));
+      boost::dynamic_pointer_cast<CostFuncDiffState>(
+          serialize_read_binary(serialize_write_binary(g)));
   BOOST_REQUIRE(r);
   BOOST_CHECK_MATRIX_CLOSE_TOL(r->parameters(), vec(1.0, 2.0), 1e-12);
   boost::shared_ptr<GenericObject> g2 = boost::make_shared<CostFuncState>(s);
   boost::shared_ptr<CostFuncState> r2 =
-    boost::dynamic_pointer_cast<CostFuncState>
-    (serialize_read_binary(serialize_write_binary(g2)));
+      boost::dynamic_pointer_cast<CostFuncState>(
+          serialize_read_binary(serialize_write_binary(g2)));
   BOOST_REQUIRE(r2);
   BOOST_CHECK_MATRIX_CLOSE_TOL(r2->parameters(), vec(1.0, 2.0), 1e-12);
 }
@@ -257,14 +271,14 @@ BOOST_AUTO_TEST_CASE(nlls_problem_and_solvers)
   boost::shared_ptr<BardNLLSProblem> p = bard();
   BOOST_CHECK_EQUAL(base_print<NLLSProblem>(*p), "NLLSProblem");
   boost::shared_ptr<NLLSSolverGSL> s =
-    boost::make_shared<NLLSSolverGSL>(p, 100);
+      boost::make_shared<NLLSSolverGSL>(p, 100);
   BOOST_CHECK_EQUAL(base_print<NLLSSolver>(*s), "NLLSSolver");
   BOOST_CHECK_EQUAL(base_print<IterativeSolverDer>(*s), "IterativeSolverDer");
   BOOST_CHECK_EQUAL(base_print<IterativeSolver>(*s), "IterativeSolver");
   BOOST_CHECK(s->NLLSSolver::problem() == p);
   check_add_remove_observer<IterativeSolver>(*s);
   boost::shared_ptr<CostMinimizerGSL> m =
-    boost::make_shared<CostMinimizerGSL>(p, 100);
+      boost::make_shared<CostMinimizerGSL>(p, 100);
   BOOST_CHECK_EQUAL(base_print<CostMinimizer>(*m), "CostMinimizer");
   check_add_remove_observer<IterativeSolver>(*m);
 }
@@ -290,8 +304,8 @@ BOOST_AUTO_TEST_CASE(iterative_solver_status)
 BOOST_AUTO_TEST_CASE(model_measure_prints)
 {
   Array<double, 1> meas(15), unc15(15);
-  meas = 0.14, 0.18, 0.22, 0.25, 0.29, 0.32, 0.35, 0.39, 0.37, 0.58, 0.73,
-    0.96, 1.34, 2.10, 4.39;
+  meas = 0.14, 0.18, 0.22, 0.25, 0.29, 0.32, 0.35, 0.39, 0.37, 0.58, 0.73, 0.96,
+  1.34, 2.10, 4.39;
   unc15 = 1.0;
   BardMLProblem ml(meas, unc15);
   BOOST_CHECK_EQUAL(base_print<MaxLikelihood>(ml), "MaxLikelihood");
@@ -323,8 +337,8 @@ BOOST_AUTO_TEST_CASE(model_measure_prints)
 // Origin: plan FT9 step 4b
 BOOST_AUTO_TEST_CASE(convergence_and_fit_statistic)
 {
-  ConnorConvergence c(fixture_object<ForwardModel>(lamb, "forward_model"),
-                      2.0, 7, 2, 1.4);
+  ConnorConvergence c(fixture_object<ForwardModel>(lamb, "forward_model"), 2.0,
+                      7, 2, 1.4);
   BOOST_CHECK_EQUAL(base_print<ConvergenceCheck>(c), "ConvergenceCheck");
   FitStatistic fs;
   Array<double, 1> r(3), m(3);
@@ -338,8 +352,8 @@ BOOST_AUTO_TEST_CASE(convergence_and_fit_statistic)
 BOOST_AUTO_TEST_CASE(model_measure_checks)
 {
   Array<double, 1> meas(15), unc15(15);
-  meas = 0.14, 0.18, 0.22, 0.25, 0.29, 0.32, 0.35, 0.39, 0.37, 0.58, 0.73,
-    0.96, 1.34, 2.10, 4.39;
+  meas = 0.14, 0.18, 0.22, 0.25, 0.29, 0.32, 0.35, 0.39, 0.37, 0.58, 0.73, 0.96,
+  1.34, 2.10, 4.39;
   unc15 = 1.0;
   BardMLProblem ml(meas, unc15);
   // The measurement and its covariance
@@ -348,26 +362,32 @@ BOOST_AUTO_TEST_CASE(model_measure_checks)
   CHECK_THROW_EXCEPTION_CONTAINS(ml.set_measurement(none, none),
                                  "The size of measurement data array is zero.");
   CHECK_THROW_EXCEPTION_CONTAINS(ml.set_measurement(meas, short_unc),
-     "Measured data and the related diagonal error covariance matrix need to be the same size.");
+                                 "Measured data and the related diagonal error "
+                                 "covariance matrix need to be the same size.");
   // The Jacobian of the model has the rows of the measurement and a
   // column for each parameter
   Array<double, 2> k_rows(14, ml.expected_parameter_size());
   k_rows = 0.0;
-  CHECK_THROW_EXCEPTION_CONTAINS(ml.assert_jacobian_correct(k_rows),
-     "Model Jacobian and measurement error covariance matrix must have the same number of rows.");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      ml.assert_jacobian_correct(k_rows),
+      "Model Jacobian and measurement error covariance matrix must have the "
+      "same number of rows.");
   Array<double, 2> k_cols(15, ml.expected_parameter_size() + 1);
   k_cols = 0.0;
   CHECK_THROW_EXCEPTION_CONTAINS(ml.assert_jacobian_correct(k_cols),
-     "The number of model Jacobian columns must equal the number of parameters.");
+                                 "The number of model Jacobian columns must "
+                                 "equal the number of parameters.");
   // A measurement with a Jacobian that doesn't match the model's
   VariableMeasurement v(meas, unc15);
   Array<double, 1> x(3);
   x = 1.0, 1.0, 1.0;
   v.parameters(x);
-  CHECK_THROW_EXCEPTION_CONTAINS(v.model_measure_diff_jacobian(),
-     "Model jacobian and measurement jacobian need to be the same size");
-  CHECK_THROW_EXCEPTION_CONTAINS(v.uncert_weighted_jacobian(),
-     "Model jacobian and measurement jacobian need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      v.model_measure_diff_jacobian(),
+      "Model jacobian and measurement jacobian need to be the same size");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      v.uncert_weighted_jacobian(),
+      "Model jacobian and measurement jacobian need to be the same size");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

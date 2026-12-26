@@ -3,8 +3,8 @@
 using namespace FullPhysics;
 
 template<class Archive>
-void IlsFunction::serialize(Archive & ar,
-			[[maybe_unused]] const unsigned int version)
+void IlsFunction::serialize(Archive& ar,
+                            [[maybe_unused]] const unsigned int version)
 {
   FP_GENERIC_BASE(IlsFunction);
 
@@ -14,7 +14,7 @@ void IlsFunction::serialize(Archive & ar,
   // *always* have base classes do something, so we can add stuff in
   // the future w/o breaking a bunch of code.
   std::string p = "empty";
-  ar & FP_NVP2("placeholder", p);
+  ar& FP_NVP2("placeholder", p);
 }
 
 FP_IMPLEMENT(IlsFunction);

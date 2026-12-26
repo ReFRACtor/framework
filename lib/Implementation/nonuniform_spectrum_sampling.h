@@ -6,7 +6,7 @@
 #include <vector>
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This is a simple SpectrumSampling that is just a nonuniform
   sampling.
 
@@ -30,34 +30,40 @@ namespace FullPhysics {
 *******************************************************************/
 class NonuniformSpectrumSampling : public SpectrumSampling {
 public:
-  NonuniformSpectrumSampling(const SpectralDomain& Grid,
-     const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling);
-  NonuniformSpectrumSampling(const SpectralDomain& Grid1,
-     const SpectralDomain& Grid2,
-     const SpectralDomain& Grid3,
-     const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling);
+  NonuniformSpectrumSampling(
+      const SpectralDomain& Grid,
+      const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling);
+  NonuniformSpectrumSampling(
+      const SpectralDomain& Grid1, const SpectralDomain& Grid2,
+      const SpectralDomain& Grid3,
+      const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling);
 
   virtual ~NonuniformSpectrumSampling() {}
 
-  SpectralDomain spectral_domain_interpolated(int Spec_index, 
-		 const SpectralDomain& Lowres_grid, 
-		 const DoubleWithUnit& Edge_extension) const override
-  { return interpolated_sampling->
-      spectral_domain(Spec_index, Lowres_grid, Edge_extension); }
-  SpectralDomain spectral_domain(int spec_index,
-		 const SpectralDomain& Lowres_grid, 
-		 const DoubleWithUnit& Edge_extension) const override;
+  SpectralDomain spectral_domain_interpolated(
+      int Spec_index, const SpectralDomain& Lowres_grid,
+      const DoubleWithUnit& Edge_extension) const override
+  {
+    return interpolated_sampling->spectral_domain(Spec_index, Lowres_grid,
+                                                  Edge_extension);
+  }
+  SpectralDomain
+  spectral_domain(int spec_index, const SpectralDomain& Lowres_grid,
+                  const DoubleWithUnit& Edge_extension) const override;
 
   bool need_interpolation(int Spec_index) const override
-  { return (spec_domain[static_cast<std::size_t>(Spec_index)].data().rows() > 0); }
+  {
+    return (spec_domain[static_cast<std::size_t>(Spec_index)].data().rows() >
+            0);
+  }
   void print(std::ostream& Os) const override;
-  std::vector<boost::shared_ptr<GenericObject> >
-  subobject_list() const override
-  { std::vector<boost::shared_ptr<GenericObject> > res;
+  std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
+  {
+    std::vector<boost::shared_ptr<GenericObject>> res;
     res.push_back(interpolated_sampling);
     return res;
   }
-  
+
 private:
   SpectralDomain sort_sd(const SpectralDomain& In) const;
   boost::shared_ptr<SpectrumSampling> interpolated_sampling;
@@ -65,7 +71,7 @@ private:
   NonuniformSpectrumSampling() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 

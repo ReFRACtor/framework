@@ -7,7 +7,7 @@
 #include "fe_disable_exception.h"
 
 namespace FullPhysics {
-/****************************************************************//**
+/****************************************************************/ /**
   This calculates a variety of values to help with the error analysis
   of a Level 2 Full Physics Run.
 
@@ -33,61 +33,58 @@ namespace FullPhysics {
 
 class ErrorAnalysis : public Printable<ErrorAnalysis> {
 public:
-    ErrorAnalysis(const boost::shared_ptr<MaxAPosteriori>& Max_a_posteriori,
-                  const boost::shared_ptr<RtAtmosphere>& Atm,
-                  const boost::shared_ptr<ForwardModel>& Fm,
-                  const boost::shared_ptr<Observation>& inst_meas);
-    virtual ~ErrorAnalysis() {}
+  ErrorAnalysis(const boost::shared_ptr<MaxAPosteriori>& Max_a_posteriori,
+                const boost::shared_ptr<RtAtmosphere>& Atm,
+                const boost::shared_ptr<ForwardModel>& Fm,
+                const boost::shared_ptr<Observation>& inst_meas);
+  virtual ~ErrorAnalysis() {}
 
-    int num_channels() const;
+  int num_channels() const;
 
-    virtual blitz::Array<double, 1> residual() const;
-    blitz::Array<double, 1> modeled_radiance() const;
+  virtual blitz::Array<double, 1> residual() const;
+  blitz::Array<double, 1> modeled_radiance() const;
 
-    double signal_level(int band) const;
-    double noise_level(int band) const;
+  double signal_level(int band) const;
+  double noise_level(int band) const;
 
-    virtual blitz::Array<double, 2> aposteriori_covariance() const;
-    virtual blitz::Array<double, 2> apriori_covariance() const;
+  virtual blitz::Array<double, 2> aposteriori_covariance() const;
+  virtual blitz::Array<double, 2> apriori_covariance() const;
 
-    virtual blitz::Array<double, 2> averaging_kernel() const;
+  virtual blitz::Array<double, 2> averaging_kernel() const;
 
-    double residual_sum_sq(int Band) const;
-    double residual_mean_sq(int Band) const;
+  double residual_sum_sq(int Band) const;
+  double residual_mean_sq(int Band) const;
 
-    virtual double reduced_chisq(int Band) const;
+  virtual double reduced_chisq(int Band) const;
 
-    double relative_residual_mean_sq(int Band) const;
+  double relative_residual_mean_sq(int Band) const;
 
-    double chisq_measure_norm(const blitz::Array<double, 1>& Residual,
-                              const blitz::Array<double, 1>& Residual_cov_diag) const;
+  double
+  chisq_measure_norm(const blitz::Array<double, 1>& Residual,
+                     const blitz::Array<double, 1>& Residual_cov_diag) const;
 
-    double degrees_of_freedom() const;
+  double degrees_of_freedom() const;
 
-    virtual void print(std::ostream& Os) const
-    {
-        Os << "ErrorAnalysis";
-    }
+  virtual void print(std::ostream& Os) const { Os << "ErrorAnalysis"; }
 protected:
-    /// For a derived class that has no MaxAPosteriori: it must override
-    /// every virtual function.
-    ErrorAnalysis(const boost::shared_ptr<RtAtmosphere>& Atm,
-                  const boost::shared_ptr<ForwardModel>& Fm,
-                  const boost::shared_ptr<Observation>& inst_meas);
+  /// For a derived class that has no MaxAPosteriori: it must override
+  /// every virtual function.
+  ErrorAnalysis(const boost::shared_ptr<RtAtmosphere>& Atm,
+                const boost::shared_ptr<ForwardModel>& Fm,
+                const boost::shared_ptr<Observation>& inst_meas);
 
-    boost::shared_ptr<ForwardModel> fm;
+  boost::shared_ptr<ForwardModel> fm;
 
 private:
+  boost::shared_ptr<MaxAPosteriori> max_a_posteriori;
+  boost::shared_ptr<AtmosphereStandard> atm;
+  boost::shared_ptr<Observation> meas;
 
-    boost::shared_ptr<MaxAPosteriori> max_a_posteriori;
-    boost::shared_ptr<AtmosphereStandard> atm;
-    boost::shared_ptr<Observation> meas;
-
-    // Used in a lot of places, so define once here.
-    blitz::firstIndex i1;
-    blitz::secondIndex i2;
-    blitz::thirdIndex i3;
-    blitz::fourthIndex i4;
+  // Used in a lot of places, so define once here.
+  blitz::firstIndex i1;
+  blitz::secondIndex i2;
+  blitz::thirdIndex i3;
+  blitz::fourthIndex i4;
 };
 }
 #endif

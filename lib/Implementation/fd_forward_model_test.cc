@@ -34,8 +34,10 @@ int sv_index(const StateVector& Sv, const std::string& N)
 BOOST_AUTO_TEST_CASE(jacobian_against_analytic)
 {
   SmallWindowFm s(*this);
-  int ia1 = sv_index(*config_state_vector, "Ground Lambertian A-Band Albedo Parm 1");
-  int ia2 = sv_index(*config_state_vector, "Ground Lambertian A-Band Albedo Parm 2");
+  int ia1 =
+      sv_index(*config_state_vector, "Ground Lambertian A-Band Albedo Parm 1");
+  int ia2 =
+      sv_index(*config_state_vector, "Ground Lambertian A-Band Albedo Parm 2");
   int ico2 = sv_index(*config_state_vector, "CO2");
   int n = config_state_vector->state().rows();
   Array<double, 1> x0 = config_state_vector->state().copy();
@@ -50,7 +52,8 @@ BOOST_AUTO_TEST_CASE(jacobian_against_analytic)
     FdForwardModel fd(s.fm, config_state_vector, perturb);
     Spectrum fdr = fd.radiance(0);
     config_state_vector->update_state(x0);
-    BOOST_CHECK(fdr.spectral_range().units() == analytic.spectral_range().units());
+    BOOST_CHECK(fdr.spectral_range().units() ==
+                analytic.spectral_range().units());
     BOOST_CHECK_MATRIX_CLOSE_TOL(fdr.spectral_domain().data(),
                                  analytic.spectral_domain().data(), 1e-12);
     // The value is the unperturbed radiance
@@ -104,12 +107,15 @@ BOOST_AUTO_TEST_CASE(jacobian_against_analytic)
 BOOST_AUTO_TEST_CASE(two_elements_perturbed)
 {
   SmallWindowFm s(*this);
-  int ia1 = sv_index(*config_state_vector, "Ground Lambertian A-Band Albedo Parm 1");
-  int ia2 = sv_index(*config_state_vector, "Ground Lambertian A-Band Albedo Parm 2");
+  int ia1 =
+      sv_index(*config_state_vector, "Ground Lambertian A-Band Albedo Parm 1");
+  int ia2 =
+      sv_index(*config_state_vector, "Ground Lambertian A-Band Albedo Parm 2");
   BOOST_REQUIRE(ia1 < ia2);
   int n = config_state_vector->state().rows();
   Array<double, 1> x0 = config_state_vector->state().copy();
-  Array<double, 2> ja(s.fm->radiance(0).spectral_range().data_ad().jacobian().copy());
+  Array<double, 2> ja(
+      s.fm->radiance(0).spectral_range().data_ad().jacobian().copy());
   Array<double, 1> perturb(n);
   perturb = 0;
   perturb(ia1) = epsilon(ia1);

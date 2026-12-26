@@ -8,7 +8,7 @@ namespace FullPhysics {
 // fairly unreadable as text comments, but if you view the doxgyen
 // documentation created by this it gives a nicely formatted output.
 
-/****************************************************************//**
+/****************************************************************/ /**
   This class calculates the solar absorption spectrum.
 
   This particular implementation reads the GFIT format absorption line
@@ -78,19 +78,19 @@ namespace FullPhysics {
    passed in.
 *******************************************************************/
 
-class SolarAbsorptionGfitFile : public SolarAbsorptionSpectrum {  
+class SolarAbsorptionGfitFile : public SolarAbsorptionSpectrum {
 public:
   SolarAbsorptionGfitFile(const std::string& Line_list_file,
                           double Fraction_solar_diameter = 1.0);
   virtual ~SolarAbsorptionGfitFile() {}
   void print(std::ostream& Os) const override;
-  Spectrum solar_absorption_spectrum(
-     const SpectralDomain& spec_domain) const override;
+  Spectrum
+  solar_absorption_spectrum(const SpectralDomain& spec_domain) const override;
 
   //-----------------------------------------------------------------------
   /// Fraction of solar diameter that we view.
   //-----------------------------------------------------------------------
-  double fraction_solar_diameter() const {return fraction_solar_diameter_;}
+  double fraction_solar_diameter() const { return fraction_solar_diameter_; }
 
 private:
   std::string line_list_file_;
@@ -98,7 +98,7 @@ private:
   SolarAbsorptionGfitFile() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 FP_EXPORT_KEY(SolarAbsorptionGfitFile);

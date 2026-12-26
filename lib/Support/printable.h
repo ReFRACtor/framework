@@ -6,7 +6,7 @@
 
 namespace FullPhysics {
 
-/****************************************************************//**
+/****************************************************************/ /**
   This is a Mixin for classes that can be printed. 
   
   There are two different functions we want to use for printing. For
@@ -24,10 +24,10 @@ namespace FullPhysics {
 
 template<class T> class Printable : public virtual GenericObject {
 public:
-//-----------------------------------------------------------------------
-/// Print to string. This is primarily useful for SWIG wrappers to
-/// this class, e.g. __str__ in Python.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Print to string. This is primarily useful for SWIG wrappers to
+  /// this class, e.g. __str__ in Python.
+  //-----------------------------------------------------------------------
 
   std::string print_to_string() const
   {
@@ -62,13 +62,16 @@ public:
     else
       static_cast<const T*>(this)->print(Os);
   }
-  
-//-----------------------------------------------------------------------
-/// Print to stream.
-//-----------------------------------------------------------------------
+
+  //-----------------------------------------------------------------------
+  /// Print to stream.
+  //-----------------------------------------------------------------------
 
   friend std::ostream& operator<<(std::ostream& Os, const T& P)
-  { P.print_wrapper(Os); return Os;}
+  {
+    P.print_wrapper(Os);
+    return Os;
+  }
 };
 }
 #endif

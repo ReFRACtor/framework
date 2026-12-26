@@ -7,37 +7,39 @@ namespace FullPhysics {
 /******************************************************************
   This class implements "maximum a posteriori" for a standard forward model
 *******************************************************************/
-class MaxAPosterioriStandard : 
-  virtual public MaxAPosteriori, virtual public ModelMeasureStandard {
+class MaxAPosterioriStandard : virtual public MaxAPosteriori,
+                               virtual public ModelMeasureStandard {
 
 public:
-
   MaxAPosterioriStandard(const boost::shared_ptr<ForwardModel>& fm,
-          const boost::shared_ptr<Observation>& observation, 
-          const boost::shared_ptr<StateVector>& state_vector,
-          const blitz::Array<double, 1> a_priori_params,
-          const blitz::Array<double, 2> a_priori_cov);
+                         const boost::shared_ptr<Observation>& observation,
+                         const boost::shared_ptr<StateVector>& state_vector,
+                         const blitz::Array<double, 1> a_priori_params,
+                         const blitz::Array<double, 2> a_priori_cov);
 
-  MaxAPosterioriStandard(const std::vector<boost::shared_ptr<ForwardModel> >& fm,
-          const std::vector<boost::shared_ptr<Observation> >& observation, 
-          const boost::shared_ptr<StateVector>& state_vector,
-          const blitz::Array<double, 1> a_priori_params,
-          const blitz::Array<double, 2> a_priori_cov);
-  
+  MaxAPosterioriStandard(
+      const std::vector<boost::shared_ptr<ForwardModel>>& fm,
+      const std::vector<boost::shared_ptr<Observation>>& observation,
+      const boost::shared_ptr<StateVector>& state_vector,
+      const blitz::Array<double, 1> a_priori_params,
+      const blitz::Array<double, 2> a_priori_cov);
+
   virtual ~MaxAPosterioriStandard() {}
 
-//-----------------------------------------------------------------------
-/// Print description of object.
-//-----------------------------------------------------------------------
+  //-----------------------------------------------------------------------
+  /// Print description of object.
+  //-----------------------------------------------------------------------
 
-  void print(std::ostream& Os) const override 
-  { Os << "MaxAPosterioriStandard"; }
+  void print(std::ostream& Os) const override
+  {
+    Os << "MaxAPosterioriStandard";
+  }
 
 private:
   MaxAPosterioriStandard() {}
   friend class boost::serialization::access;
   template<class Archive>
-  void serialize(Archive & ar, const unsigned int version);
+  void serialize(Archive& ar, const unsigned int version);
 };
 }
 
