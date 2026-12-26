@@ -79,6 +79,25 @@ foreach(input_swig_file ${SWIG_INTERFACE_FILES})
     set_source_files_properties(${build_swig_file} PROPERTIES SWIG_FLAGS "-Wall;-interface;_${module_name};-module;${module_name};-cpperraswarn")
 endforeach()
 
+# Delete what a .i file that is gone left in this build directory. ninja
+# (its clean too) only knows today's files, and an old module installed
+# again makes "import refractor.framework" fail.
+file(GLOB _swig_generated RELATIVE ${CMAKE_SWIG_OUTDIR}
+     ${CMAKE_SWIG_OUTDIR}/*.py ${CMAKE_SWIG_OUTDIR}/*PYTHON_wrap.*)
+foreach(f ${_swig_generated})
+  string(REGEX REPLACE "(PYTHON_wrap\\..*|\\.py)$" "" m ${f})
+  if(NOT m IN_LIST SWIG_MODULE_NAMES)
+    message(STATUS "Removing ${f}, generated from a .i file that is gone")
+    file(REMOVE ${CMAKE_SWIG_OUTDIR}/${f})
+  endif()
+endforeach()
+file(GLOB _swig_generated RELATIVE ${CMAKE_CURRENT_BINARY_DIR}/doc ${CMAKE_CURRENT_BINARY_DIR}/doc/*)
+foreach(m ${_swig_generated})
+  if(NOT m IN_LIST SWIG_MODULE_NAMES)
+    file(REMOVE_RECURSE ${CMAKE_CURRENT_BINARY_DIR}/doc/${m})
+  endif()
+endforeach()
+
 # Use C++ mode for SWIG
 set_source_files_properties(${BUILD_USED_SWIG_FILES} PROPERTIES CPLUSPLUS ON)
 
@@ -182,6 +201,13 @@ configure_file (
     "${CMAKE_CURRENT_SOURCE_DIR}/version.py.in"
     "${CMAKE_CURRENT_BINARY_DIR}/version.py"
 )
+
+# The Python files are copied afresh, so a deleted module isn't installed
+# again from here or from pip's build/lib.
+install(CODE "
+  file(GLOB _old \"${PYTHON_SWIG_DIR}/*.py\")
+  file(REMOVE_RECURSE \${_old} \"${CMAKE_CURRENT_BINARY_DIR}/build\")
+")
 
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/version.py" DESTINATION ${PYTHON_SWIG_DIR})
 

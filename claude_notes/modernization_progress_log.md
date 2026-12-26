@@ -3065,12 +3065,14 @@ version 0, so archives of 1.x load: `ils_table/read_version_0` reads four writte
 and writing the committed ones with the new library, not by running the configurations again. Contents equal as XML;
 each configuration is 92 bytes shorter, the three `hdf_band_name` strings (44) and the six empty ones of `IlsImpBase` (48).
 
-**In a build directory used in place, delete the generated wrappers after `.i` files are deleted:** the old ones stay in
-`bindings/python/{swig,refractor/framework_swig,build/lib,doc}`, are installed again, and `import refractor.framework`
-fails. Done by hand in `build-debug`; the other build directories need it, or a clean rebuild (`ci_local.sh --clean`).
+**The wrappers of deleted `.i` files** stayed in a build directory (`ninja clean` doesn't know them), were installed again,
+and `import refractor.framework` failed: seen in `build-debug`, cleaned by hand, and in Release after `ci_local.sh --clean`
+(every Python test module failed to import). `bindings/python/CMakeLists.txt` now deletes them when it configures and copies the
+installed Python files afresh, so no build directory needs anything by hand.
 
 **Checked** (Debug, all commits): C++ 286 suites, 5 of them skipped, none failed; Python 2597 passed, 11 skipped, 109
 xfailed. Public Python names lost: the deleted ones and names that had leaked in through imports.
 The Lua configuration (`ci_local.sh lua`) builds and its C++ tests pass; its warnings step has never had a baseline
-(`debug-lua_warnings.txt`), so the script reports it failed. The release, sanitizer, clang and other configurations
-have not been run since step 2b: that is for the end of the phase.
+(`debug-lua_warnings.txt`), so the script reports it failed. **Release** (clean build; its environment brought to the lock first): no new warning, the C++
+tests pass, Python 2592 passed, 16 skipped, 109 xfailed, run by hand after the wrapper fix. The sanitizer, clang and other
+configurations have not been run since step 2b: that is for the end of the phase.
