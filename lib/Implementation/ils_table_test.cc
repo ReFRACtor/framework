@@ -1,3 +1,6 @@
+#include "ils_fast_apply.h"
+#include "ils_gaussian.h"
+#include "ils_imp_base.h"
 #include "ils_table.h"
 #include "unit_test_support.h"
 #include "derivative_test_support.h"
@@ -10,9 +13,8 @@ BOOST_FIXTURE_TEST_SUITE(ils_table, GlobalFixture)
 BOOST_AUTO_TEST_CASE(table)
 {
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  IlsTableLinear ils(hf, 0, "A-Band", "o2");
+  IlsTableLinear ils(hf, 0, "A-Band");
   BOOST_CHECK_EQUAL(ils.band_name(), "A-Band");
-  BOOST_CHECK_EQUAL(ils.hdf_band_name(), "o2");
   IfstreamCs expected(test_data_dir() + "expected/ils_table/table");
   double wn_center_val;
   Array<double, 1> wn, response_expected;
@@ -36,9 +38,8 @@ BOOST_AUTO_TEST_CASE(table)
 BOOST_AUTO_TEST_CASE(interpol)
 {
   HdfFile hf(test_data_dir() + "in/ils/ils_interpol.h5");
-  IlsTableLinear ils(hf, 0, "A-Band", "o2");
+  IlsTableLinear ils(hf, 0, "A-Band");
   BOOST_CHECK_EQUAL(ils.band_name(), "A-Band");
-  BOOST_CHECK_EQUAL(ils.hdf_band_name(), "o2");
   IfstreamCs expected(test_data_dir() + "expected/ils_table/interpol");
   double wn_center_val;
   Array<double, 1> wn, response_expected;
@@ -65,9 +66,8 @@ BOOST_AUTO_TEST_CASE(log_table)
 {
   // Use OCO ILS values
   HdfFile hf(test_data_dir() + "in/ils/ils_log_table.h5");
-  IlsTableLog ils(hf, 0, "A-Band", "o2");
+  IlsTableLog ils(hf, 0, "A-Band");
   BOOST_CHECK_EQUAL(ils.band_name(), "A-Band");
-  BOOST_CHECK_EQUAL(ils.hdf_band_name(), "o2");
   IfstreamCs expected(test_data_dir() + "expected/ils_table/log_table");
   double center_val;
   Array<double, 1> wl, response_expected;
@@ -86,13 +86,12 @@ BOOST_AUTO_TEST_CASE(serialization)
     return;
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
   boost::shared_ptr<IlsTableLinear> ils =
-    boost::make_shared<IlsTableLinear>(hf, 0, "A-Band", "o2");
+    boost::make_shared<IlsTableLinear>(hf, 0, "A-Band");
   std::string d = serialize_write_string(ils);
   if(false)
     std::cerr << d;
   boost::shared_ptr<IlsTableLinear> ils_r = serialize_read_string<IlsTableLinear>(d);
   BOOST_CHECK_EQUAL(ils_r->band_name(), "A-Band");
-  BOOST_CHECK_EQUAL(ils_r->hdf_band_name(), "o2");
   IfstreamCs expected(test_data_dir() + "expected/ils_table/table");
   double wn_center_val;
   Array<double, 1> wn, response_expected;
@@ -127,7 +126,7 @@ template<class T> T triangle_table(bool Interp)
        -2, -1, 0, 1, 2;
   resp = 0, 0.5, 1, 0.5, 0,
          0, 0.5, 1, 0.5, 0;
-  return T(wn, dl, resp, "Band 1", "b1", Interp);
+  return T(wn, dl, resp, "Band 1", Interp);
 }
 
 double tri(double X, double Half)
@@ -138,7 +137,6 @@ BOOST_AUTO_TEST_CASE(arrays)
 {
   IlsTableLinear ils = triangle_table<IlsTableLinear>(false);
   BOOST_CHECK_EQUAL(ils.band_name(), "Band 1");
-  BOOST_CHECK_EQUAL(ils.hdf_band_name(), "b1");
   BOOST_CHECK_EQUAL(ils.wavenumber().rows(), 2);
   BOOST_CHECK_EQUAL(ils.delta_lambda().cols(), 5);
   BOOST_CHECK_CLOSE(ils.response()(1, 3), 0.5, 1e-12);
@@ -213,11 +211,47 @@ BOOST_AUTO_TEST_CASE(arrays_serialization)
 BOOST_AUTO_TEST_CASE(hdf_print)
 {
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  IlsTableLinear ils(hf, 0, "A-Band", "o2");
+  IlsTableLinear ils(hf, 0, "A-Band");
   BOOST_CHECK(ils.print_to_string().find("ils_linear_table.h5") !=
               std::string::npos);
   BOOST_CHECK(ils.print_to_string().find("Instrument/ILS") !=
               std::string::npos);
+}
+
+// Archives written before hdf_band_name was deleted (class version 0)
+// still read, with the members after it in place.
+// Origin: plan F1 step 2b
+BOOST_AUTO_TEST_CASE(read_version_0)
+{
+  std::string d = test_data_dir() + "in/ils/version_0/";
+  Array<double, 1> wn(5);
+  wn = 12999.9, 12999.95, 13000, 13000.05, 13000.1;
+  AutoDerivative<double> center(13000.0);
+  ArrayAd<double, 1> r(5, 0), expected(5, 0);
+
+  auto g = serialize_read_binary<IlsGaussian>(d + "IlsGaussian.bin.gz");
+  BOOST_CHECK_EQUAL(g->band_name(), "ABO2");
+  g->ils(center, wn, r);
+  IlsGaussian(0.5, "ABO2").ils(center, wn, expected);
+  BOOST_CHECK_MATRIX_CLOSE(r.value(), expected.value());
+
+  auto t = serialize_read_binary<IlsTableLog>(d + "IlsTableLog.bin.gz");
+  BOOST_CHECK_EQUAL(t->band_name(), "ABO2");
+  BOOST_CHECK_EQUAL(t->wavenumber().rows(), 2);
+  BOOST_CHECK_CLOSE(t->wavenumber()(1), 13100.0, 1e-10);
+  BOOST_CHECK_CLOSE(t->response()(1, 1), 1.0, 1e-10);
+
+  auto f = serialize_read_binary<IlsFastApply>(d + "IlsFastApply.bin.gz");
+  BOOST_CHECK_EQUAL(f->band_name(), "ABO2");
+  std::vector<int> pixel_list = {0, 1};
+  Array<double, 1> hres(6), rad(6);
+  hres = 12950, 12950.1, 12950.2, 12950.3, 12950.4, 12950.5;
+  rad = 1.0, 1.2, 1.4, 1.6, 1.8, 2.0;
+  BOOST_CHECK_EQUAL(f->apply_ils(hres, rad, pixel_list).rows(), 2);
+
+  auto id = serialize_read_binary<IdentityIls>(d + "IdentityIls.bin.gz");
+  BOOST_CHECK(id->sample_grid());
+  BOOST_CHECK(id->pixel_grid().data().rows() > 0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

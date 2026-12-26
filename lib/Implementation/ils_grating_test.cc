@@ -20,7 +20,7 @@ BOOST_AUTO_TEST_CASE(basic)
   boost::shared_ptr<DispersionPolynomial>
     d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band", "o2"));
+  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band"));
   IlsGrating ils(d, ils_func);
 
   StateVector sv;
@@ -80,7 +80,7 @@ BOOST_AUTO_TEST_CASE(two_point_window)
   boost::shared_ptr<DispersionPolynomial>
     d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band", "o2"));
+  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band"));
   double ext = 0.1;
   IlsGrating ils(d, ils_func, DoubleWithUnit(ext, units::inv_cm));
   std::vector<int> plist;
@@ -119,7 +119,7 @@ BOOST_AUTO_TEST_CASE(size_mismatch_message)
   boost::shared_ptr<DispersionPolynomial>
     d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band", "o2"));
+  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band"));
   IlsGrating ils(d, ils_func);
   std::vector<int> plist(1, 403);
   Array<double, 1> wn(3), rad(2);
@@ -144,7 +144,7 @@ BOOST_AUTO_TEST_CASE(no_variables)
   boost::shared_ptr<DispersionPolynomial>
     d(new DispersionPolynomial(coeff, units::inv_cm, var, "Test band"));
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band", "o2"));
+  boost::shared_ptr<IlsTableLinear> ils_func(new IlsTableLinear(hf, 0, "A-Band"));
   IlsGrating ils(d, ils_func);
   std::vector<int> plist;
   for(int i = 403; i <= 414; ++i)

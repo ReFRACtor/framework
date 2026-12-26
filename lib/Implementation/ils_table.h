@@ -51,17 +51,16 @@ public:
   IlsTable(const blitz::Array<double, 1>& Wavenumber, 
            const blitz::Array<double, 2>& Delta_lambda, 
            const blitz::Array<double, 2>& Response,
-           const std::string& Band_name, const std::string& Hdf_band_name,
+           const std::string& Band_name,
            bool Interpolate_wavenumber = false)
     : band_name_(Band_name), 
-      hdf_band_name_(Hdf_band_name), 
       interpolate_wavenumber(Interpolate_wavenumber),
       from_hdf_file(false)
   { 
     create_delta_lambda_to_response(Wavenumber, Delta_lambda, Response); 
   }
   IlsTable(const HdfFile& Hdf_static_input, int Spec_index, 
-           const std::string& Band_name, const std::string& Hdf_band_name,
+           const std::string& Band_name,
            const std::string& Hdf_group = "Instrument/ILS");
 
   virtual ~IlsTable() {}
@@ -72,7 +71,6 @@ public:
 
   virtual void print(std::ostream& Os) const;
   virtual std::string band_name() const {return band_name_;}
-  virtual std::string hdf_band_name() const { return hdf_band_name_;}
   
   /// Accessors for retrieving arrays used to create table
   virtual blitz::Array<double, 1> wavenumber() const { return wavenumber_; }
@@ -102,7 +100,7 @@ private:
   blitz::Array<double, 2> delta_lambda_;
   blitz::Array<double, 2> response_;
 
-  std::string band_name_, hdf_band_name_;
+  std::string band_name_;
   bool interpolate_wavenumber;
   
   // Stash some information for print out with print
@@ -126,4 +124,6 @@ typedef IlsTable<LinearLogInterpolate<AutoDerivative<double>, AutoDerivative<dou
 
 FP_EXPORT_KEY(IlsTableLinear);
 FP_EXPORT_KEY(IlsTableLog);
+FP_CLASS_VERSION(IlsTableLinear, 1);
+FP_CLASS_VERSION(IlsTableLog, 1);
 #endif

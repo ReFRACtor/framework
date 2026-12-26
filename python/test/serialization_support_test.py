@@ -11,7 +11,7 @@ def test_cxx_serialization():
                              np.arange(1,1806,1).astype(np.double),
                              "Test band")
     hf = HdfFile(unit_test_data + "in/ils/ils_linear_table.h5")
-    ils_func = IlsTableLinear(hf, 0, "A-Band", "o2")
+    ils_func = IlsTableLinear(hf, 0, "A-Band")
     ils = IlsGrating(d, ils_func)
     t = serialize_write_string(ils)
     ilsr = serialize_read_generic_string(t)

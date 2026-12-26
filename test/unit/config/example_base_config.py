@@ -89,7 +89,6 @@ def base_config(**kwargs):
         'common': {
             'creator': creator.base.SaveToCommon,
             'desc_band_name': static_value("Common/desc_band_name", dtype=str),
-            'hdf_band_name': static_value("Common/hdf_band_name", dtype=str),
             'band_reference': {
                 'creator': creator.value.ArrayWithUnit,
                 'value': static_value("Common/band_reference_point"),

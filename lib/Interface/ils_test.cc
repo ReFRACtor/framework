@@ -30,7 +30,6 @@ BOOST_AUTO_TEST_CASE(ils_function_defaults)
   boost::shared_ptr<IlsFunction> f =
     fixture_find<IlsFunction>(lamb, "IlsTableLinear");
   BOOST_CHECK_EQUAL(base_print<IlsFunction>(*f), "IlsFunction");
-  BOOST_CHECK_EQUAL(f->IlsFunction::hdf_band_name(), f->band_name());
 }
 
 // Origin: plan FT9 step 4b
@@ -42,8 +41,6 @@ BOOST_AUTO_TEST_CASE(ils_imp_base)
     boost::make_shared<SampleGridSpectralDomain>
     (SpectralDomain(w, units::micron), "ABO2");
   IdentityIls ils(sg);
-  BOOST_CHECK_EQUAL(ils.band_name(), "");
-  BOOST_CHECK_EQUAL(ils.hdf_band_name(), "");
   BOOST_CHECK_CLOSE(ils.high_res_extension().value, 0.0, 1e-12);
   BOOST_CHECK_EQUAL(ils.high_res_extension().units.name(),
                     units::nm.name());

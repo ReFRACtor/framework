@@ -427,10 +427,6 @@ class PyIlsFunction(rf.IlsFunction):
         hit("band_name")
         return "Test band"
 
-    def hdf_band_name(self):
-        hit("hdf_band_name")
-        return "Test"
-
 
 class PyAltitude(rf.Altitude):
     def __init__(self, base):

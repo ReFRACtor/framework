@@ -41,7 +41,7 @@ def static_input():
 
 
 def ils_linear_table():
-    return rf.IlsTableLinear(rf.HdfFile(_DATA + "in/ils/ils_linear_table.h5"), 0, "A-Band", "o2")
+    return rf.IlsTableLinear(rf.HdfFile(_DATA + "in/ils/ils_linear_table.h5"), 0, "A-Band")
 
 
 def met():
@@ -115,10 +115,10 @@ FACTORY = {
     "GroundWithCloudHandling": lambda c: rf.GroundWithCloudHandling(c.any(rf.Ground), c.any(rf.Ground)),
     "IdentityIls": lambda c: rf.IdentityIls(sample_grid_domain()),
     "IdentitySpectrumSampling": lambda c: rf.IdentitySpectrumSampling(3),
-    "IlsGaussian": lambda c: rf.IlsGaussian(1.0, "A-Band", "o2"),
+    "IlsGaussian": lambda c: rf.IlsGaussian(1.0, "A-Band"),
     "IlsGrating": lambda c: rf.IlsGrating(disp(), ils_linear_table()),
     "IlsTableLinear": lambda c: ils_linear_table(),
-    "IlsTableLog": lambda c: rf.IlsTableLog(rf.HdfFile(_DATA + "in/ils/ils_log_table.h5"), 0, "A-Band", "o2"),
+    "IlsTableLog": lambda c: rf.IlsTableLog(rf.HdfFile(_DATA + "in/ils/ils_log_table.h5"), 0, "A-Band"),
     "InstrumentDoppler": lambda c: rf.InstrumentDoppler(rf.DoubleWithUnit(0.0, "m/s")),
     "Level1bCache": lambda c: rf.Level1bCache(l1b()),
     # Origin: F0 step 9a, bug 184: abstract in the wrapper until their .i
@@ -282,7 +282,7 @@ FACTORY3 = {
     "ErrorAnalysis": lambda c: rf.ErrorAnalysis(c.build("MaxAPosterioriStandard"), c.any(rf.RtAtmosphere), c.any(rf.ForwardModel), c.any(rf.Observation)),
     "IlsFastApply": lambda c: rf.IlsFastApply(
         np.ones((2, 2)), np.ones((8, 2)), np.zeros((8, 2)), np.array([0, 1], dtype=np.int32), sample_grid_domain(),
-        rf.DoubleWithUnit(0.0, "cm^-1"), "A-Band", "o2"),
+        rf.DoubleWithUnit(0.0, "cm^-1"), "A-Band"),
     "LRadRtFixedStokesCoefficient": lambda c: rf.LRadRtFixedStokesCoefficient(
         c.any(rf.RadiativeTransferFixedStokesCoefficient), c.any(rf.RtAtmosphere), 4, c.any(rf.SpectralBound), *rt_args(c)[2:], True),
     "PCARt": lambda c: rf.PCARt(c.any(rf.AtmosphereStandard), "O2", rf.PCABinning.UVVSWIR_V3, 5, 2, *rt_args(c)[1:], 4, 4),

@@ -19,7 +19,7 @@ BOOST_AUTO_TEST_CASE(basic)
 {
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
   Array<double, 1> disp_coeff(2);
-  boost::shared_ptr<IlsTableLinear> ils_tab(new IlsTableLinear(hf, 0, "A-Band", "o2"));
+  boost::shared_ptr<IlsTableLinear> ils_tab(new IlsTableLinear(hf, 0, "A-Band"));
 
   disp_coeff = 1.28695614e+04, 1.99492886e-01;
   firstIndex i1;
@@ -32,7 +32,7 @@ BOOST_AUTO_TEST_CASE(basic)
   std::vector<boost::shared_ptr<Ils> > ils;
   ils.push_back(boost::shared_ptr<Ils>(new IlsGrating(d, ils_tab)));
   
-  ils_tab.reset(new IlsTableLinear(hf, 1, "WC-Band", "weak_co2"));
+  ils_tab.reset(new IlsTableLinear(hf, 1, "WC-Band"));
 
   disp_coeff = 5.74982835e+03, 1.99492886e-01;
   Array<double, 1> disp_var_2(3508);
@@ -41,7 +41,7 @@ BOOST_AUTO_TEST_CASE(basic)
   d.reset(new DispersionPolynomial(disp_coeff, units::inv_cm, disp_var_2, ils_tab->band_name()));
   ils.push_back(boost::shared_ptr<Ils>(new IlsGrating(d, ils_tab)));
 
-  ils_tab.reset(new IlsTableLinear(hf, 2, "SC-Band", "strong_co2"));
+  ils_tab.reset(new IlsTableLinear(hf, 2, "SC-Band"));
 
   disp_coeff = 4.74980283e+03, 1.99492886e-01;
   Array<double, 1> disp_var_3(2005);
@@ -123,7 +123,7 @@ BOOST_FIXTURE_TEST_SUITE(ils_instrument_static, LambertianConfigurationFixture)
 BOOST_AUTO_TEST_CASE(basic_static_test)
 {
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  boost::shared_ptr<IlsTableLinear> ils_tab(new IlsTableLinear(hf, 0, "A-Band", "o2"));
+  boost::shared_ptr<IlsTableLinear> ils_tab(new IlsTableLinear(hf, 0, "A-Band"));
   IfstreamCs sd_in_data(test_data_dir() + "expected/dispersion_polynomial/gosat");
   Array<double, 1> pwn_in;
   sd_in_data >> pwn_in;
@@ -183,7 +183,7 @@ BOOST_FIXTURE_TEST_SUITE(ils_instrument_diff_static, LambertianConfigurationFixt
 BOOST_AUTO_TEST_CASE(basic_static_different_units_test)
 {
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
-  boost::shared_ptr<IlsTableLinear> ils_tab(new IlsTableLinear(hf, 0, "A-Band", "o2"));
+  boost::shared_ptr<IlsTableLinear> ils_tab(new IlsTableLinear(hf, 0, "A-Band"));
   IfstreamCs sd_in_data(test_data_dir() + "expected/dispersion_polynomial/gosat");
   Array<double, 1> pwn_in;
   sd_in_data >> pwn_in;

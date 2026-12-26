@@ -9,8 +9,13 @@ void IlsTable<Lint>::serialize(Archive & ar,
 			const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(IlsFunction)
-    & FP_NVP_(band_name) & FP_NVP_(hdf_band_name)
-    & FP_NVP(from_hdf_file) & FP_NVP(hdf_file_name) & FP_NVP(hdf_group);
+    & FP_NVP_(band_name);
+  if(version < 1) {
+    // Written by 1.x, nothing used it
+    std::string hdf_band_name_;
+    ar & FP_NVP_(hdf_band_name);
+  }
+  ar & FP_NVP(from_hdf_file) & FP_NVP(hdf_file_name) & FP_NVP(hdf_group);
   boost::serialization::split_member(ar, *this, version);
 }
 
@@ -49,15 +54,15 @@ FP_IMPLEMENT(IlsTableLog);
 REGISTER_LUA_DERIVED_CLASS(IlsTableLinear, IlsFunction)
 .def(luabind::constructor<const HdfFile&,
                           const int,
-                          const std::string&, const std::string&,
+                          const std::string&,
                           const std::string&>())
 .def(luabind::constructor<const HdfFile&,
                           const int,
-                          const std::string&, const std::string&>())
+                          const std::string&>())
 .def(luabind::constructor<const blitz::Array<double, 1>&,
                           const blitz::Array<double, 2>&,
                           const blitz::Array<double, 2>&,
-                          const std::string&, const std::string&,
+                          const std::string&,
                           bool>())
 .def("band_name", &IlsTableLinear::band_name)
 REGISTER_LUA_END()
@@ -65,15 +70,15 @@ REGISTER_LUA_END()
 REGISTER_LUA_DERIVED_CLASS(IlsTableLog, IlsFunction)
 .def(luabind::constructor<const HdfFile&,
                           const int,
-                          const std::string&, const std::string&,
+                          const std::string&,
                           const std::string&>())
 .def(luabind::constructor<const HdfFile&,
                           const int,
-                          const std::string&, const std::string&>())
+                          const std::string&>())
 .def(luabind::constructor<const blitz::Array<double, 1>&,
                           const blitz::Array<double, 2>&,
                           const blitz::Array<double, 2>&,
-                          const std::string&, const std::string&,
+                          const std::string&,
                           bool>())
 .def("band_name", &IlsTableLog::band_name)
 REGISTER_LUA_END()
@@ -84,15 +89,14 @@ REGISTER_LUA_END()
 /// Constructor, which reads the ILS information from a HDF file. We
 /// determine the HDF group to read as Hdf_group + "/ILS_" +
 /// (spec_index + 1), e.g., "Instrument/ILS/ILS_1". We then read the
-/// fields delta_lambda, wavenumber, response, band_name, hdf_band_name,
-/// and function_type
+/// fields delta_lambda, wavenumber, response and function_type
 //-----------------------------------------------------------------------
 
 template<class Lint>
 IlsTable<Lint>::IlsTable(const HdfFile& Hdf_static_input, int Spec_index,
-                         const std::string& Band_name, const std::string& Hdf_band_name,
+                         const std::string& Band_name,
                          const std::string& Hdf_group)
-: band_name_(Band_name), hdf_band_name_(Hdf_band_name),
+: band_name_(Band_name),
   from_hdf_file(true),
   hdf_file_name(Hdf_static_input.file_name())
 {

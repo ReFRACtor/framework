@@ -14,7 +14,12 @@ void IlsFastApply::serialize(Archive & ar, const unsigned int version)
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Ils)
     & FP_NVP(scaled_uh_isrf) & FP_NVP(extract_indices)
     & FP_NVP(sample_grid) & FP_NVP_(high_res_extension)
-    & FP_NVP_(band_name) & FP_NVP_(hdf_band_name);
+    & FP_NVP_(band_name);
+  if(version < 1) {
+    // Written by 1.x, nothing used it
+    std::string hdf_band_name_;
+    ar & FP_NVP_(hdf_band_name);
+  }
   boost::serialization::split_member(ar, *this, version);
 }
 
@@ -55,9 +60,9 @@ IlsFastApply::IlsFastApply(const blitz::Array<double, 2>& Scaled_uh_isrf,
                            const blitz::Array<int, 1>& Extract_indices,
                            const boost::shared_ptr<SampleGrid>& Sample_grid,
                            const DoubleWithUnit& High_res_extension,
-                           const std::string& Band_name, const std::string& Hdf_band_name)
+                           const std::string& Band_name)
 :   sample_grid(Sample_grid), high_res_extension_(High_res_extension),
-    band_name_(Band_name), hdf_band_name_(Hdf_band_name)
+    band_name_(Band_name)
 {
     // Some sanity checking on input array sizes
     if (Scaled_uh_isrf.rows() != Extract_indices.rows()) {

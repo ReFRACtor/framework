@@ -45,18 +45,6 @@ public:
 //-----------------------------------------------------------------------
 
   virtual std::string band_name() const = 0;
-
-//-----------------------------------------------------------------------
-/// In general, the name used in HDF files for a particular band is
-/// similar but not identical to the more human readable band_name.
-/// For example, with GOSAT we use the HDF field name "weak_co2", but
-/// the band name is "WC-Band". This gives the HDF name to use.
-///
-/// The default implementation just returns the same string as the
-/// band name.
-//-----------------------------------------------------------------------
-
-  virtual std::string hdf_band_name() const { return band_name();}
   virtual void print(std::ostream& os) const { os << "IlsFunction";}
 private:
   friend class boost::serialization::access;

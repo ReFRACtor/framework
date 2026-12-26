@@ -22,7 +22,7 @@ public:
                  const blitz::Array<int, 1>& Extract_indices,
                  const boost::shared_ptr<SampleGrid>& Sample_grid,
                  const DoubleWithUnit& High_res_extension,
-                 const std::string& Band_name, const std::string& Hdf_band_name);
+                 const std::string& Band_name);
     virtual ~IlsFastApply();
     virtual blitz::Array<double, 1> apply_ils(const blitz::Array<double, 1>& high_resolution_wave_number,
                                               const blitz::Array<double, 1>& high_resolution_radiance,

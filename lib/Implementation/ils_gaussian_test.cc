@@ -8,9 +8,8 @@ BOOST_FIXTURE_TEST_SUITE(ils_gaussian, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(basic)
 {
-  IlsGaussian ils(2.0, "Test band", "tb");
+  IlsGaussian ils(2.0, "Test band");
   BOOST_CHECK_EQUAL(ils.band_name(), "Test band");
-  BOOST_CHECK_EQUAL(ils.hdf_band_name(), "tb");
   IfstreamCs expected(test_data_dir() + "expected/ils_gaussian/basic");
   double wn_center_val;
   Array<double, 1> wn, response_expected;

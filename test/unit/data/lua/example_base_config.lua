@@ -32,7 +32,6 @@ function ils_table_creator:create()
     local wavenumber, delta_lambda, response_name
     local res = {}
     for idx = 0, self.config.number_pixel:rows() - 1 do
-        local hdf_band_name = self.config.common.hdf_band_name:value(idx)
         local desc_band_name = self.config.common.desc_band_name:value(idx)
 
         -- Delta lambda
@@ -47,7 +46,7 @@ function ils_table_creator:create()
         -- of these per spectrometer
         wavenumber = self.config.dispersion[idx+1]:pixel_grid():data()
 
-        res[idx+1] = IlsTableLog(wavenumber, delta_lambda, response, desc_band_name, hdf_band_name, interpolate)
+        res[idx+1] = IlsTableLog(wavenumber, delta_lambda, response, desc_band_name, interpolate)
     end
     return res
 end
@@ -133,7 +132,6 @@ ExampleBaseConfig = ConfigCommon:new {
         creator = ConfigCommon.standard_forward_model,
         common = {
             desc_band_name = ConfigCommon.hdf_read_string_vector("Common/desc_band_name"),
-            hdf_band_name = ConfigCommon.hdf_read_string_vector("Common/hdf_band_name"),
             band_reference = ConfigCommon.hdf_read_double_with_unit_1d("Common/band_reference_point"),
             creator = ConfigCommon.table_function_eval,
         },

@@ -151,7 +151,6 @@ class IlsTable(Creator):
     wavenumber = param.Choice(param.Array(dims=3), param.Iterable(np.ndarray), default=None, required=False)
 
     dispersion = param.Iterable(rf.SampleGrid)
-    hdf_band_name = param.Iterable(str)
     desc_band_name = param.Iterable(str)
     interpolate = param.Scalar(bool, default=False)
     log_space = param.Scalar(bool, default=False)
@@ -173,7 +172,6 @@ class IlsTable(Creator):
 
         dispersion = self.dispersion()
         desc_band_name = self.desc_band_name()
-        hdf_band_name = self.hdf_band_name()
         interpolate = self.interpolate()
 
         if self.log_space():
@@ -193,10 +191,10 @@ class IlsTable(Creator):
 
             if combined:
                 ils_func.append(IlsClass(chan_wn, delta_lambda[chan_idx, :, :], response[chan_idx, :, :],
-                                          desc_band_name[chan_idx], hdf_band_name[chan_idx], interpolate))
+                                          desc_band_name[chan_idx], interpolate))
             else:
                 ils_func.append(IlsClass(chan_wn, delta_lambda[chan_idx], response[chan_idx],
-                                          desc_band_name[chan_idx], hdf_band_name[chan_idx], interpolate))
+                                          desc_band_name[chan_idx], interpolate))
 
         return ils_func
 
@@ -204,19 +202,17 @@ class IlsTable(Creator):
 class IlsGaussian(Creator):
 
     hwhm = param.ArrayWithUnit(dims=1)
-    hdf_band_name = param.Iterable(str)
     desc_band_name = param.Iterable(str)
     num_channels = param.Scalar(int)
 
     def create(self, **kwargs):
 
         hwhm = self.hwhm()
-        hdf_band_name = self.hdf_band_name()
         desc_band_name = self.desc_band_name()
 
         ils_func = []
         for chan_idx in range(self.num_channels()):
-            ils_func.append(rf.IlsGaussian(hwhm.value[chan_idx], desc_band_name[chan_idx], hdf_band_name[chan_idx]))
+            ils_func.append(rf.IlsGaussian(hwhm.value[chan_idx], desc_band_name[chan_idx]))
 
         return ils_func
 

@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_CASE(omi_muses_case)
     boost::shared_ptr<SampleGridSpectralDomain> samp_grid(new SampleGridSpectralDomain(conv_sd, band_name));
 
     // Create IlsFastApply object
-    IlsFastApply ils = IlsFastApply(scaled_uh_isrf, svh_isrf_fft_real, svh_isrf_fft_imag, extract_indices, samp_grid, high_res_ext, band_name, band_name);
+    IlsFastApply ils = IlsFastApply(scaled_uh_isrf, svh_isrf_fft_real, svh_isrf_fft_imag, extract_indices, samp_grid, high_res_ext, band_name);
 
     // Create a pixel list that references all samples on the convolved grid
     std::vector<int> pixel_list;
@@ -121,7 +121,7 @@ struct FastApplyCase {
   IlsFastApply ils() const
   {
     return IlsFastApply(uh, kr, ki, extract, grid,
-                        DoubleWithUnit(0.3, units::nm), "Band_1", "b1");
+                        DoubleWithUnit(0.3, units::nm), "Band_1");
   }
   int n, nhr, npix, nsv;
   Array<double, 2> uh, kr, ki, kern;
@@ -135,7 +135,7 @@ BOOST_AUTO_TEST_CASE(direct_convolution)
 {
   FastApplyCase c;
   auto ils = boost::make_shared<IlsFastApply>(c.uh, c.kr, c.ki, c.extract,
-                c.grid, DoubleWithUnit(0.3, units::nm), "Band_1", "b1");
+                c.grid, DoubleWithUnit(0.3, units::nm), "Band_1");
   std::vector<int> plist = {0, 1, 2, 3, 4};
   Array<double, 1> wn(c.nhr);
   wn = 20000 - tensor::i;
@@ -160,7 +160,6 @@ BOOST_AUTO_TEST_CASE(direct_convolution)
                 plist), 1e-12);
   // The accessors and the copy.
   BOOST_CHECK_EQUAL(ils->band_name(), "Band_1");
-  BOOST_CHECK_EQUAL(ils->hdf_band_name(), "b1");
   BOOST_CHECK_MATRIX_CLOSE(ils->pixel_grid().data(), c.grid->pixel_grid().data());
   BOOST_CHECK_CLOSE(ils->high_res_extension().value, 0.3, 1e-12);
   boost::shared_ptr<Ils> cl = deep_copy(ils);
@@ -175,20 +174,18 @@ BOOST_AUTO_TEST_CASE(bad_input)
   DoubleWithUnit ext(0.3, units::nm);
   Array<int, 1> ex4(4);
   ex4 = 10, 15, 20, 25;
-  BOOST_CHECK_THROW(IlsFastApply(c.uh, c.kr, c.ki, ex4, c.grid, ext, "B", "b"),
+  BOOST_CHECK_THROW(IlsFastApply(c.uh, c.kr, c.ki, ex4, c.grid, ext, "B"),
                     Exception);
   Array<double, 2> kr1(c.n, 1), kr_short(c.n - 1, 2);
   kr1 = 0;
   kr_short = 0;
-  BOOST_CHECK_THROW(IlsFastApply(c.uh, kr1, kr1, c.extract, c.grid, ext, "B",
-                                 "b"), Exception);
+  BOOST_CHECK_THROW(IlsFastApply(c.uh, kr1, kr1, c.extract, c.grid, ext, "B"), Exception);
   BOOST_CHECK_THROW(IlsFastApply(c.uh, c.kr, kr_short, c.extract, c.grid, ext,
-                                 "B", "b"), Exception);
-  BOOST_CHECK_THROW(IlsFastApply(c.uh, c.kr, kr1, c.extract, c.grid, ext, "B",
-                                 "b"), Exception);
+                                 "B"), Exception);
+  BOOST_CHECK_THROW(IlsFastApply(c.uh, c.kr, kr1, c.extract, c.grid, ext, "B"), Exception);
   // The pixel list must have every pixel.
   auto ils = boost::make_shared<IlsFastApply>(c.uh, c.kr, c.ki, c.extract,
-                                              c.grid, ext, "B", "b");
+                                              c.grid, ext, "B");
   Array<double, 1> wn(c.nhr);
   wn = 1;
   std::vector<int> plist = {0, 1, 2};

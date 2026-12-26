@@ -13,8 +13,7 @@ namespace FullPhysics {
 
 class IlsGaussian : public IlsFunction {
 public:
-  IlsGaussian(double a, const std::string& Band_name, 
-	      const std::string& Hdf_band_name);
+  IlsGaussian(double a, const std::string& Band_name);
   virtual void ils
   (const AutoDerivative<double>& wn_center,
    const blitz::Array<double, 1>& wn, ArrayAd<double, 1>& OUTPUT) const;

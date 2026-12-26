@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_CASE(basic)
   HdfFile hf_eof(test_data_dir() + "in/eof/eof.h5");
   Array<double, 1> disp_coeff(2);
 
-  boost::shared_ptr<IlsTableLinear> ils_tab(new IlsTableLinear(hf_ils, 0, "A-Band", "o2"));
+  boost::shared_ptr<IlsTableLinear> ils_tab(new IlsTableLinear(hf_ils, 0, "A-Band"));
 
   disp_coeff = 1.28695614e+04, 1.99492886e-01;
   firstIndex i1;
@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_CASE(basic)
     eof(new EmpiricalOrthogonalFunction(1.0, *d, hf_eof, 0, 0, 1, ils_tab->band_name()));
   corr[0].push_back(eof);
 
-  ils_tab.reset(new IlsTableLinear(hf_ils, 1, "WC-Band", "weak_co2"));
+  ils_tab.reset(new IlsTableLinear(hf_ils, 1, "WC-Band"));
 
   disp_coeff = 5.74982835e+03, 1.99492886e-01;
   Array<double, 1> disp_var_2(3508);
@@ -52,7 +52,7 @@ BOOST_AUTO_TEST_CASE(basic)
 
   ils.push_back(boost::shared_ptr<Ils>(new IlsGrating(d, ils_tab)));
 
-  ils_tab.reset(new IlsTableLinear(hf_ils, 2, "SC-Band", "strong_co2"));
+  ils_tab.reset(new IlsTableLinear(hf_ils, 2, "SC-Band"));
 
   disp_coeff = 4.74980283e+03, 1.99492886e-01;
   Array<double, 1> disp_var_3(2005);

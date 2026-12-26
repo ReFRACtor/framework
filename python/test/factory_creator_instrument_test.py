@@ -24,7 +24,6 @@ def dispersion(lam, spec_win=None):
 def ils_tables(lam, **kw):
     dl, resp = ils_arrays()
     cfg = dict(delta_lambda=dl, response=resp, dispersion=lam["dispersion"],
-               hdf_band_name=["o2", "weak_co2", "strong_co2"],
                desc_band_name=bands, num_channels=3)
     cfg.update(kw)
     return build(creator.instrument.IlsTable, **cfg)
@@ -124,7 +123,7 @@ def test_ils_table_combined_arrays(lam):
     assert isinstance(ils[0], rf.IlsTableLinear)
     assert isinstance(ils[0], rf.IlsFunction)
     assert ils[0].band_name == "A-Band"
-    assert ils[2].hdf_band_name == "strong_co2"
+    assert ils[2].band_name == "SC-Band"
     assert isinstance(ils_tables(lam, log_space=True)[0], rf.IlsTableLog)
 
 
@@ -146,7 +145,6 @@ def test_ils_gaussian(lam):
     ils = build(creator.instrument.IlsGaussian,
                 hwhm=rf.ArrayWithUnit_double_1(np.array([0.1, 0.2, 0.3]),
                                                "cm^-1"),
-                hdf_band_name=["o2", "weak_co2", "strong_co2"],
                 desc_band_name=bands, num_channels=3)
     assert len(ils) == 3
     assert isinstance(ils[1], rf.IlsGaussian)

@@ -27,7 +27,6 @@ public:
   // Needed for directors, can not use %python_attribute here or else there will
   // be missing symbol problems in the director
   virtual std::string band_name() const = 0;
-  virtual std::string hdf_band_name() const;
   %pickle_serialization();
 };
 }

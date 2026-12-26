@@ -69,7 +69,7 @@ public:
                  const blitz::Array<int, 1>& Extract_indices,
                  const boost::shared_ptr<SampleGrid>& Sample_grid,
                  const DoubleWithUnit& High_res_extension,
-                 const std::string& Band_name, const std::string& Hdf_band_name);
+                 const std::string& Band_name);
   
     virtual ~IlsFastApply();
 
@@ -102,9 +102,6 @@ public:
     virtual std::string band_name() const 
     { return band_name_; }
   
-    virtual std::string hdf_band_name() const 
-    { return hdf_band_name_; }
-  
     virtual SpectralDomain pixel_grid() const
     { return sample_grid->pixel_grid(); }
   
@@ -118,7 +115,7 @@ private:
     blitz::Array<int, 1> extract_indices;
     boost::shared_ptr<SampleGrid> sample_grid;
     DoubleWithUnit high_res_extension_;
-    std::string band_name_, hdf_band_name_;
+    std::string band_name_;
     
     int fft_size;
     gsl_fft_complex_wavetable *fft_wavetable;
@@ -136,4 +133,5 @@ private:
 }
 
 FP_EXPORT_KEY(IlsFastApply);
+FP_CLASS_VERSION(IlsFastApply, 1);
 #endif

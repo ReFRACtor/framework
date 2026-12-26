@@ -11,9 +11,8 @@ public:
 //-----------------------------------------------------------------------
 /// Constructor.
 //-----------------------------------------------------------------------
-  IlsGaussian(double a, const std::string& Band_name, 
-	      const std::string& Hdf_band_name) 
-    : band_name_(Band_name), hdf_band_name_(Hdf_band_name)
+  IlsGaussian(double a, const std::string& Band_name) 
+    : band_name_(Band_name)
   { gamma = a / sqrt(2); }
   virtual ~IlsGaussian() {}
 
@@ -22,10 +21,9 @@ public:
    const blitz::Array<double, 1>& wn, ArrayAd<double, 1>& res) const;
   virtual void print(std::ostream& os) const {os << "IlsGaussian";}
   virtual std::string band_name() const { return band_name_; }
-  virtual std::string hdf_band_name() const {return hdf_band_name_;}
 private:
   double gamma;
-  std::string band_name_, hdf_band_name_;
+  std::string band_name_;
   IlsGaussian() {}
   friend class boost::serialization::access;
   template<class Archive>
@@ -165,4 +163,5 @@ void ils_coefs(double wn_center, Array<double,1> wn,
 */
 
 FP_EXPORT_KEY(IlsGaussian);
+FP_CLASS_VERSION(IlsGaussian, 1);
 #endif

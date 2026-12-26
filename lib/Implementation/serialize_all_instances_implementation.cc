@@ -428,7 +428,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
          B.solar_continuum_spectrum(sd).spectral_range().data(), 1e-20);
     });
   add_object<IlsGaussian>(T, a, "IlsGaussian",
-    [] { return boost::make_shared<IlsGaussian>(0.5, "ABO2", "o2"); });
+    [] { return boost::make_shared<IlsGaussian>(0.5, "ABO2"); });
   add_object<IlsTableLog>(T, a, "IlsTableLog",
     [] {
       Array<double, 1> w(2);
@@ -438,7 +438,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
            -0.1, 0, 0.1;
       r = 0.1, 1, 0.1,
           0.1, 1, 0.1;
-      return boost::make_shared<IlsTableLog>(w, dl, r, "ABO2", "o2");
+      return boost::make_shared<IlsTableLog>(w, dl, r, "ABO2");
     }).print_name = "IlsTable";
   add_object<UniformSpectrumSampling>(T, a, "UniformSpectrumSampling",
     [] {
@@ -556,7 +556,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
       return boost::make_shared<IlsFastApply>
         (uh, re, im, ind, boost::make_shared<SampleGridSpectralDomain>
          (sample_spectrum(2).spectral_domain(), "ABO2"),
-         DoubleWithUnit(0.5, units::inv_cm), "ABO2", "o2");
+         DoubleWithUnit(0.5, units::inv_cm), "ABO2");
     },
     [](const IlsFastApply& A, const IlsFastApply& B) {
       Array<double, 1> wn(6), rad(6);
@@ -569,7 +569,7 @@ void FullPhysics::add_serialize_instances_implementation(SerializeInstanceTable&
                                B.apply_ils(wn, rad, pl));
       BOOST_CHECK_CLOSE(A.high_res_extension().value,
                         B.high_res_extension().value, 1e-12);
-      BOOST_CHECK_EQUAL(A.hdf_band_name(), B.hdf_band_name());
+      BOOST_CHECK_EQUAL(A.band_name(), B.band_name());
     });
   add_object<AerosolPropertyRhHdf>(T, a, "AerosolPropertyRhHdf",
     [] {

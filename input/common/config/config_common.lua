@@ -934,8 +934,7 @@ function ConfigCommon.ils_table:create()
    end
    for i=1,self.config.number_pixel:rows() do
       local desc_band_name = self.config.common.desc_band_name:value(i-1)
-      local hdf_band_name = self.config.common.hdf_band_name:value(i-1)
-      res[i] = IlsTableLinear(self.config:h(), i - 1, desc_band_name, hdf_band_name, hdf_group)
+      res[i] = IlsTableLinear(self.config:h(), i - 1, desc_band_name, hdf_group)
    end
    return res
 end

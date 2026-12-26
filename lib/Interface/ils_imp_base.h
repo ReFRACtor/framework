@@ -46,14 +46,6 @@ public:
     Os << "IlsImpBase";
   }
 
-  virtual std::string band_name() const
-  {
-    return desc_band_name_;
-  }
-  virtual std::string hdf_band_name() const
-  {
-    return hdf_band_name_;
-  }
   virtual SpectralDomain pixel_grid() const
   {
     return sample_grid_->pixel_grid();
@@ -73,7 +65,6 @@ protected:
 private:
   boost::shared_ptr<SampleGrid> sample_grid_;
   DoubleWithUnit high_res_extension_;
-  std::string desc_band_name_, hdf_band_name_;
   friend class boost::serialization::access;
   template<class Archive>
   void serialize(Archive & ar, const unsigned int version);
@@ -111,4 +102,5 @@ private:
 }
 FP_EXPORT_KEY(IdentityIls);
 FP_EXPORT_KEY(IlsImpBase);
+FP_CLASS_VERSION(IlsImpBase, 1);
 #endif

@@ -15,17 +15,16 @@ public:
   IlsTableLinear(const blitz::Array<double, 1>& Wavenumber, 
                  const blitz::Array<double, 2>& Delta_lambda, 
                  const blitz::Array<double, 2>& Response,
-                 const std::string& Band_name, const std::string& Hdf_band_name,
+                 const std::string& Band_name,
                  bool Interpolate_wavenumber = false);
   IlsTableLinear(const HdfFile& Hdf_static_input, int Spec_index,
-                 const std::string& Band_name, const std::string& Hdf_band_name,
+                 const std::string& Band_name,
                  const std::string& Hdf_group = "Instrument/ILS");
   virtual void ils
   (const AutoDerivative<double>& wn_center,
    const blitz::Array<double, 1>& wn, ArrayAd<double, 1>& OUTPUT) const;
 
   %python_attribute(band_name, std::string)
-  %python_attribute(hdf_band_name, std::string)
 
   %python_attribute(wavenumber, blitz::Array<double, 1>)
   %python_attribute(delta_lambda, blitz::Array<double, 2>)
@@ -42,17 +41,16 @@ public:
   IlsTableLog(const blitz::Array<double, 1>& Wavenumber, 
               const blitz::Array<double, 2>& Delta_lambda, 
               const blitz::Array<double, 2>& Response,
-              const std::string& Band_name, const std::string& Hdf_band_name,
+              const std::string& Band_name,
               bool Interpolate_wavenumber = false);
   IlsTableLog(const HdfFile& Hdf_static_input, int Spec_index,
-              const std::string& Band_name, const std::string& Hdf_band_name,
+              const std::string& Band_name,
               const std::string& Hdf_group = "Instrument/ILS");
   virtual void ils
   (const AutoDerivative<double>& wn_center,
    const blitz::Array<double, 1>& wn, ArrayAd<double, 1>& OUTPUT) const;
 
   %python_attribute(band_name, std::string)
-  %python_attribute(hdf_band_name, std::string)
 
   %python_attribute(wavenumber, blitz::Array<double, 1>)
   %python_attribute(delta_lambda, blitz::Array<double, 2>)
