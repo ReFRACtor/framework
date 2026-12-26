@@ -65,6 +65,7 @@ set(TEST_SOURCES
     fstream_compress_test.cc
     global_fixture.cc
     generic_object_map_test.cc
+    hdf_file_generating_test.cc
     hdf_file_test.cc
     ifstream_cs_test.cc
     linear_algebra_test.cc

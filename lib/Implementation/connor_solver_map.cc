@@ -30,7 +30,7 @@ boost::shared_ptr<IterativeSolver> connor_solver_map_create(
 	          double Gamma_initial)
 {
   const boost::shared_ptr<NLLSMaxAPosteriori> nlls_map(boost::dynamic_pointer_cast<NLLSMaxAPosteriori>(NLLS_MAP));
-  return boost::shared_ptr<IterativeSolver>(new ConnorSolverMAP(nlls_map, Convergence_check, max_cost_function_calls, Gamma_initial));
+  return boost::shared_ptr<IterativeSolver>(new ConnorSolverMAP(nlls_map, Convergence_check, max_cost_function_calls, false, Gamma_initial));
 }
 
 #ifdef HAVE_LUA

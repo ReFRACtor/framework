@@ -21,7 +21,7 @@ public:
 //-----------------------------------------------------------------------
 
   HdfFileGenerating(const std::string& Fname) : fname (Fname) {}
-  virtual ~HdfFileGenerating() { close(); }
+  virtual ~HdfFileGenerating();
   void close();
   HdfFile& hdf_file();
   void abandon();

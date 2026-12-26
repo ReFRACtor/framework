@@ -12,6 +12,8 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
   where the ground or the thermal emission varies with wavenumber, for example an albedo with a slope (169).
   refractor-muses uses `PCARt` by default for OMI and TROPOMI: its retrievals change a little (ozone by at most 0.02%
   in its `test_two_tropomi`).
+* Lua: `ConnorSolverMAP.create` uses its initial gamma. It was taken as the `vrbs` argument, so the solver started from
+  a gamma of 0 (232).
 * Jacobians that were wrong: `VlidortRt` with respect to the aerosol (86), `TemperatureLevel` and
   `TemperatureLevelOffset` with respect to the surface pressure (85), the Raman effect for a spectrum that has no
   Jacobian yet (31), and `FdForwardModel` with more than one element perturbed (121).
@@ -39,6 +41,8 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
 
 ### Errors where there was none, or a crash
 
+* `HdfFileGenerating`'s destructor (the output files) logs an error when it can't close the file or give it its final
+  name. It threw, which ended the process; `close()` still throws (233).
 * **`AbscoInterpolator` throws if it isn't given one broadener VMR for each broadener of the table**. With too many it
   read past the end of the array; with too few it treated the table as having one broadener (131).
 * `PressureSigma` throws for a surface pressure or coefficient that isn't finite; it accepted a NaN (102).

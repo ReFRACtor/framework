@@ -1,6 +1,23 @@
 #include "hdf_file_generating.h"
+#include "logger.h"
 
 using namespace FullPhysics;
+
+//-----------------------------------------------------------------------
+/// Closes the file. An error is only logged, a destructor can't throw:
+/// call close() to find out about one.
+//-----------------------------------------------------------------------
+
+HdfFileGenerating::~HdfFileGenerating()
+{
+  try {
+    close();
+  } catch(const std::exception& e) {
+    Logger::error() << "Closing " << fname << ": " << e.what() << "\n";
+  } catch(...) { // H5::Exception isn't a std::exception
+    Logger::error() << "Trouble closing " << fname << "\n";
+  }
+}
 
 //-----------------------------------------------------------------------
 /// Close a file, changing the name to the final name. This is
