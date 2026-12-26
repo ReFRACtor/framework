@@ -1016,7 +1016,7 @@ class CharWrapper(VariableWrapper):
         for dim_idx in range(self.num_dim()):
             dim_index_var = "dim_%d_idx" % dim_idx
             if dim_idx == 0:
-                copy_code.append("%s.reserve(static_cast<std::size_t>(%s.extent(0)));" % (dest_name, src_name))
+                copy_code.append(f"{dest_name}.reserve(static_cast<std::size_t>({src_name}.extent(0)));")
             arr_index_str += "%s, " % dim_index_var
             copy_code.append(
                 "  "*dim_idx + \

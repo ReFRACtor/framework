@@ -32,7 +32,7 @@ SpectralDomain UniformSpectrumSampling::spectral_domain(
 
   // Convert low res grid values to same units as spacing, in sorted order
   std::vector<double> lowres_conv;
-  BOOST_FOREACH(double v, Lowres_grid.data()) {
+  for(double v : Lowres_grid.data()) {
     lowres_conv.push_back(
         DoubleWithUnit(v, Lowres_grid.units()).convert_wave(u_grid).value);
   }

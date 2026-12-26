@@ -208,6 +208,14 @@ from the plan's table when the bindings change.
   when the file is missing, its size isn't a multiple of the record length, the record length in its name isn't
   108 (or isn't a number), or fewer than two spectral points are asked for. The Fortran reader used to end the
   whole process (with status 0, after printing a line) in each of these cases.
+* C++ constructors that take one argument are `explicit`, except those of the types used as numbers (`ArrayAd`,
+  `AutoDerivative`, `DoubleWithUnit`, their variants with units, `GslMatrix`, `GslVector`), `Time`, `Unit`
+  and `SpectralDomain`: name the type where a value was converted silently. Python isn't affected.
+* `GroundLambertian`, `GroundEmissivityPolynomial`, `GroundRossLi` and the `GroundBrdf` classes take the right
+  coefficients from a table in Fortran order, a slice or a reversed one. They read it as if it were in C order, with no
+  error. `NonuniformSpectrumSampling` and `ErrorAnalysis.signal_level` no longer write outside of a reversed array.
+* `HdfFileGenerating`'s destructor logs an error when it can't close or rename the file; the exception it threw ended the
+  process. `close()` still throws.
 * A LIDORT or VLIDORT failure (`LidortRt`, `VlidortRt`, their drivers, and the `*_Masters` classes' `run`) raises
   an exception with the reason: the input check's messages and actions, or the calculation's message and traces. The
   message had only the file and line, and the reason was printed to stderr; it no longer is. The status codes are in
@@ -272,6 +280,8 @@ Nothing in framework or refractor-muses used these, unless noted.
 
 ## Changed results
 
+* Lua: `ConnorSolverMAP.create` uses its initial gamma. It was taken as the `vrbs` argument, and the solver started from
+  a gamma of 0.
 * `StateMappingGaussian` (the Gaussian aerosol shape) raised "Size of gradient in AutoDerivative doesn't match"
   when the pressure carried derivatives (attached to a state vector) and the shape's coefficients did not (the
   shape not retrieved). It now returns the profile with the pressure's derivatives.

@@ -27,7 +27,7 @@ RayleighImpBase::RayleighImpBase(
   : constants(C), pres(Pres), alt(Alt), cache_is_stale(true)
 {
   pres->add_observer(*this);
-  BOOST_FOREACH(boost::shared_ptr<Altitude>& a, alt) {
+  for(boost::shared_ptr<Altitude>& a : alt) {
     a->add_observer(*this);
   }
 }

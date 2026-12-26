@@ -65,6 +65,7 @@ hdf_file(F.file_name()), hdf_group(Group_name)
     qscat.push_back(boost::make_shared<LinearInterpolate<double, double>>(
         wn.begin(), wn.end(), qscatvt.begin()));
     std::vector<Array<double, 2>> pf_vec;
+    pf_vec.reserve(static_cast<std::size_t>(pfv.rows()));
     for(int j = 0; j < pfv.rows(); ++j)
       pf_vec.push_back(Array<double, 2>(pfv(j, i, Range::all(), Range::all())));
     pf.push_back(boost::make_shared<ScatteringMomentInterpolate>(
@@ -85,6 +86,7 @@ AerosolPropertyRhHdf::extinction_coefficient_each_layer_not_used(
     double wn) const
 {
   std::vector<AutoDerivative<double>> qextv;
+  qextv.reserve(rh_val.size());
   for(std::size_t i = 0; i < rh_val.size(); ++i)
     qextv.push_back((*qext[i])(wn));
   LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>> lin(
@@ -100,6 +102,7 @@ ArrayAd<double, 1>
 AerosolPropertyRhHdf::extinction_coefficient_each_layer(double wn) const
 {
   std::vector<double> qextv;
+  qextv.reserve(rh_val.size());
   for(std::size_t i = 0; i < rh_val.size(); ++i)
     qextv.push_back((*qext[i])(wn));
   LinearInterpolate<double, double> lin(rh_val_d.begin(), rh_val_d.end(),
@@ -124,6 +127,7 @@ AerosolPropertyRhHdf::scattering_coefficient_each_layer_not_used(
     double wn) const
 {
   std::vector<AutoDerivative<double>> qscatv;
+  qscatv.reserve(rh_val.size());
   for(std::size_t i = 0; i < rh_val.size(); ++i)
     qscatv.push_back((*qscat[i])(wn));
   LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>> lin(
@@ -139,6 +143,7 @@ ArrayAd<double, 1>
 AerosolPropertyRhHdf::scattering_coefficient_each_layer(double wn) const
 {
   std::vector<double> qscatv;
+  qscatv.reserve(rh_val.size());
   for(std::size_t i = 0; i < rh_val.size(); ++i)
     qscatv.push_back((*qscat[i])(wn));
   LinearInterpolate<double, double> lin(rh_val_d.begin(), rh_val_d.end(),

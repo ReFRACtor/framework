@@ -438,6 +438,7 @@ PCAEigenSolverFortran::PCAEigenSolverFortran(
 std::vector<blitz::Array<double, 1>> PCAEigenSolverFortran::data_mean() const
 {
   std::vector<blitz::Array<double, 1>> result;
+  result.reserve(static_cast<std::size_t>(atmos_mean_.cols()));
   for(int ivar = 0; ivar < atmos_mean_.cols(); ivar++) {
     result.push_back(Array<double, 1>(atmos_mean_(Range::all(), ivar)));
   }

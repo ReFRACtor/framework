@@ -449,7 +449,7 @@ double AerosolOptical::aerosol_optical_depth_total(double pmin,
 std::vector<std::string> AerosolOptical::aerosol_name() const
 {
   std::vector<std::string> res;
-  BOOST_FOREACH(const boost::shared_ptr<AerosolExtinction>& i, aext)
+  for(const boost::shared_ptr<AerosolExtinction>& i : aext)
     res.push_back(i->aerosol_name());
   return res;
 }

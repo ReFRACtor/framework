@@ -19,6 +19,7 @@ BOOST_AUTO_TEST_CASE(basic)
 
   SpectralDomain pixel_grid = config_instrument->pixel_spectral_domain(0);
   std::vector<int> pixel_list;
+  pixel_list.reserve(static_cast<std::size_t>(pixel_grid.data().rows()));
   for(int i = 0; i < pixel_grid.data().rows(); i++)
     pixel_list.push_back(i);
 
@@ -82,6 +83,7 @@ BOOST_AUTO_TEST_CASE(serialization)
       serialize_read_string<RadianceScalingSvFit>(d);
   SpectralDomain pixel_grid = config_instrument->pixel_spectral_domain(0);
   std::vector<int> pixel_list;
+  pixel_list.reserve(static_cast<std::size_t>(pixel_grid.data().rows()));
   for(int i = 0; i < pixel_grid.data().rows(); i++)
     pixel_list.push_back(i);
 

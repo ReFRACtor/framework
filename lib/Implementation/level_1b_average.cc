@@ -1,6 +1,5 @@
 #include "level_1b_average.h"
 #include "fp_serialize_support.h"
-#include <boost/foreach.hpp>
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -31,7 +30,7 @@ REGISTER_LUA_END()
 DoubleWithUnit Level1bAverage::relative_velocity(int Spec_index) const
 {
   DoubleWithUnit sum(0, l1b[0]->relative_velocity(Spec_index).units);
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
+  for(const boost::shared_ptr<Level1b>& f : l1b)
     sum += f->relative_velocity(Spec_index);
   return sum / (static_cast<int>(l1b.size()));
 }
@@ -50,7 +49,7 @@ SpectralDomain Level1bAverage::sample_grid(int Spec_index) const
 DoubleWithUnit Level1bAverage::latitude(int i) const
 {
   DoubleWithUnit sum(0, l1b[0]->latitude(i).units);
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
+  for(const boost::shared_ptr<Level1b>& f : l1b)
     sum += f->latitude(i);
   return sum / (static_cast<int>(l1b.size()));
 }
@@ -58,7 +57,7 @@ DoubleWithUnit Level1bAverage::latitude(int i) const
 DoubleWithUnit Level1bAverage::longitude(int i) const
 {
   DoubleWithUnit sum(0, l1b[0]->longitude(i).units);
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
+  for(const boost::shared_ptr<Level1b>& f : l1b)
     sum += f->longitude(i);
   return sum / (static_cast<int>(l1b.size()));
 }
@@ -66,7 +65,7 @@ DoubleWithUnit Level1bAverage::longitude(int i) const
 DoubleWithUnit Level1bAverage::sounding_zenith(int i) const
 {
   DoubleWithUnit sum(0, l1b[0]->sounding_zenith(i).units);
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
+  for(const boost::shared_ptr<Level1b>& f : l1b)
     sum += f->sounding_zenith(i);
   return sum / (static_cast<int>(l1b.size()));
 }
@@ -74,7 +73,7 @@ DoubleWithUnit Level1bAverage::sounding_zenith(int i) const
 DoubleWithUnit Level1bAverage::sounding_azimuth(int i) const
 {
   DoubleWithUnit sum(0, l1b[0]->sounding_azimuth(1).units);
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
+  for(const boost::shared_ptr<Level1b>& f : l1b)
     sum += f->sounding_azimuth(i);
   return sum / (static_cast<int>(l1b.size()));
 }
@@ -83,7 +82,7 @@ Array<double, 1> Level1bAverage::stokes_coefficient(int i) const
 {
   Array<double, 1> res(l1b[0]->stokes_coefficient(i).rows());
   res = 0;
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
+  for(const boost::shared_ptr<Level1b>& f : l1b)
     res += f->stokes_coefficient(i);
   res /= static_cast<int>(l1b.size());
   return res;
@@ -92,7 +91,7 @@ Array<double, 1> Level1bAverage::stokes_coefficient(int i) const
 DoubleWithUnit Level1bAverage::solar_zenith(int i) const
 {
   DoubleWithUnit sum(0, l1b[0]->solar_zenith(i).units);
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
+  for(const boost::shared_ptr<Level1b>& f : l1b)
     sum += f->solar_zenith(i);
   return sum / (static_cast<int>(l1b.size()));
 }
@@ -100,7 +99,7 @@ DoubleWithUnit Level1bAverage::solar_zenith(int i) const
 DoubleWithUnit Level1bAverage::solar_azimuth(int i) const
 {
   DoubleWithUnit sum(0, l1b[0]->solar_azimuth(i).units);
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
+  for(const boost::shared_ptr<Level1b>& f : l1b)
     sum += f->solar_azimuth(i);
   return sum / (static_cast<int>(l1b.size()));
 }
@@ -108,7 +107,7 @@ DoubleWithUnit Level1bAverage::solar_azimuth(int i) const
 DoubleWithUnit Level1bAverage::altitude(int i) const
 {
   DoubleWithUnit sum(0, l1b[0]->altitude(i).units);
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b)
+  for(const boost::shared_ptr<Level1b>& f : l1b)
     sum += f->altitude(i);
   return sum / (static_cast<int>(l1b.size()));
 }
@@ -142,7 +141,7 @@ template<typename T>
 bool Level1bAverage::check_field_equal(T&& check_field) const
 {
   auto first_result = std::bind(check_field, l1b[0])();
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b) {
+  for(const boost::shared_ptr<Level1b>& f : l1b) {
     if(std::bind(check_field, f)() != first_result) {
       return false;
     }
@@ -154,7 +153,7 @@ template<typename T>
 bool Level1bAverage::check_field_equal(T&& check_field, int arg1) const
 {
   auto first_result = std::bind(check_field, l1b[0], arg1)();
-  BOOST_FOREACH(const boost::shared_ptr<Level1b>& f, l1b) {
+  for(const boost::shared_ptr<Level1b>& f : l1b) {
     if(std::bind(check_field, f, arg1)() != first_result) {
       return false;
     }

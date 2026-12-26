@@ -147,6 +147,7 @@ double AbsorberAbsco::optical_depth_each_layer_direct_integrate(
   std::vector<double> bp;
   Array<double, 1> imp =
       temp->important_pressure_level().convert(units::Pa).value;
+  bp.reserve(static_cast<std::size_t>(imp.rows()));
   for(int i = 0; i < imp.rows(); ++i)
     bp.push_back(imp(i));
   return intg.integrate(f, press_grid.value.value()(Layer_index),
@@ -325,7 +326,7 @@ void AbsorberAbsco::create_sublayer() const
     Array<double, 1> p1g_sparse(static_cast<int>(nzero_col.size()));
     Array<double, 1> p2g_sparse(p1g_sparse.shape());
     int k = 0;
-    BOOST_FOREACH(int j, nzero_col) {
+    for(int j : nzero_col) {
       p1g_sparse(k) = p1g(j);
       p2g_sparse(k) = p2g(j);
       ++k;
@@ -393,7 +394,7 @@ void AbsorberAbsco::fill_tau_gas_cache() const
     int k = 0;
     Array<double, 4> ijac(jac.rows(), jac.cols(), jac.depth(),
                           static_cast<int>(nz.size()));
-    BOOST_FOREACH(int m, nz) {
+    for(int m : nz) {
       ijac(ra, ra, ra, k) = jac(ra, ra, ra, m);
       ++k;
     }
@@ -440,7 +441,7 @@ void AbsorberAbsco::fill_tau_gas_cache() const
   int k = 0;
   tsub_sjac = 0;
   broadener_vmr_sjac = 0;
-  BOOST_FOREACH(int m, absco_nonzero_column) {
+  for(int m : absco_nonzero_column) {
     if(!tsub.value.is_constant())
       tsub_sjac(ra, k) = tsub.value.jacobian()(ra, m);
     if(!broadener_vmr.value.is_constant())
@@ -625,22 +626,20 @@ ArrayAd<double, 2> AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
 
         // Zero out taug so we can add in the jacobian. Note that the
         // rest of the Jacobian is already zero from when we sized it.
-        BOOST_FOREACH(int m,
-                      pressure_nonzero_column[static_cast<std::size_t>(j)])
+        for(int m : pressure_nonzero_column[static_cast<std::size_t>(j)])
           jacv(m) = 0;
 
-        BOOST_FOREACH(int m, absco_nonzero_column)
+        for(int m : absco_nonzero_column)
           jacv(m) = 0;
 
         // Can skip integrand_nonzero_column because we do that first,
         // and just assign to it.
 
-        // BOOST_FOREACH(int m, integrand_nonzero_column[j])
+        // for(int m : integrand_nonzero_column[j])
         //   jacv(m) = 0;
 
         int k = 0;
-        BOOST_FOREACH(int m,
-                      integrand_nonzero_column[static_cast<std::size_t>(j)]) {
+        for(int m : integrand_nonzero_column[static_cast<std::size_t>(j)]) {
           Array<double, 1> intjac(
               integrand_jac[static_cast<std::size_t>(j)](spec_index, i, ra, k));
           jacv(m) = sum(av.value() * intjac *
@@ -649,7 +648,7 @@ ArrayAd<double, 2> AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
         }
 
         k = 0;
-        BOOST_FOREACH(int m, absco_nonzero_column) {
+        for(int m : absco_nonzero_column) {
           Array<double, 1> avjac(av.jacobian()(ra, k));
           jacv(m) +=
               sum(avjac * piv * weight[static_cast<std::size_t>(j)].value);
@@ -668,8 +667,7 @@ ArrayAd<double, 2> AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
         int ilast = av.rows() - 1;
         int ifirst = 0;
         k = 0;
-        BOOST_FOREACH(int m,
-                      pressure_nonzero_column[static_cast<std::size_t>(j)]) {
+        for(int m : pressure_nonzero_column[static_cast<std::size_t>(j)]) {
           jacv(m) += av.value()(ilast) * piv(ilast) *
                          p1_grad[static_cast<std::size_t>(j)](k) -
                      av.value()(ifirst) * piv(ifirst) *
@@ -709,14 +707,14 @@ AbsorberAbsco::AbsorberAbsco(
   Range ra(Range::all());
   press->add_observer(*this);
   temp->add_observer(*this);
-  BOOST_FOREACH(boost::shared_ptr<Altitude>& a, alt)
+  for(boost::shared_ptr<Altitude>& a : alt)
     a->add_observer(*this);
-  BOOST_FOREACH(boost::shared_ptr<AbsorberVmr>& a, vmr)
+  for(boost::shared_ptr<AbsorberVmr>& a : vmr)
     a->add_observer(*this);
   h2o_index = gas_index("H2O");
   o2_index = gas_index("O2");
   // Right now, we only support H2O, O2 as a broadener.
-  BOOST_FOREACH(boost::shared_ptr<GasAbsorption>& ga, gas_absorption) {
+  for(boost::shared_ptr<GasAbsorption>& ga : gas_absorption) {
     for(int i = 0; i < ga->number_broadener(); ++i)
       if(ga->broadener_name(i) != "h2o" && ga->broadener_name(i) != "o2") {
         Exception e;

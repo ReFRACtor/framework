@@ -65,7 +65,7 @@ public:
   int state_vector_name_index(const int retrieval_state_index) const override
   {
     int initial_index = retrieval_state_index;
-    BOOST_FOREACH(boost::shared_ptr<StateMapping> map, mappings) {
+    for(const boost::shared_ptr<StateMapping>& map : mappings) {
       initial_index = map->state_vector_name_index(initial_index);
     }
     return initial_index;

@@ -51,8 +51,8 @@ void state_vector_add_observer_spec_effect(
     StateVector& Sv,
     std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>>& se)
 {
-  BOOST_FOREACH(std::vector<boost::shared_ptr<SpectrumEffect>>& i, se) {
-    BOOST_FOREACH(boost::shared_ptr<SpectrumEffect>& j, i)
+  for(std::vector<boost::shared_ptr<SpectrumEffect>>& i : se) {
+    for(boost::shared_ptr<SpectrumEffect>& j : i)
       Sv.add_observer(*j);
   }
 }
@@ -61,8 +61,8 @@ void state_vector_add_observer_inst_corr(
     StateVector& Sv,
     std::vector<std::vector<boost::shared_ptr<InstrumentCorrection>>>& se)
 {
-  BOOST_FOREACH(std::vector<boost::shared_ptr<InstrumentCorrection>>& i, se) {
-    BOOST_FOREACH(boost::shared_ptr<InstrumentCorrection>& j, i)
+  for(std::vector<boost::shared_ptr<InstrumentCorrection>>& i : se) {
+    for(boost::shared_ptr<InstrumentCorrection>& j : i)
       Sv.add_observer(*j);
   }
 }
@@ -112,7 +112,7 @@ void state_vector_add_observer_disp(StateVector& Sv, SampleGrid& disp)
 
 void state_vector_print_names(StateVector& Sv)
 {
-  BOOST_FOREACH(const std::string& s, Sv.state_vector_name())
+  for(const std::string& s : Sv.state_vector_name())
     std::cout << s << "\n";
 }
 

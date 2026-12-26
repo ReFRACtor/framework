@@ -323,14 +323,13 @@ BOOST_AUTO_TEST_CASE(timing)
   // Read through all the data, to make sure it doesn't take to long.
   boost::timer::cpu_timer tm;
   std::cerr << "Starting read of all data\n";
-  int j = 0;
   AbscoHdf f(absco_data_dir() +
              "/legacy/o2_v151005_cia_mlawer_v151005r1_narrow.h5");
-  for(double i = 12929.94; i < 13210.15; i += 0.01, j++) {
+  for(int j = 0; j < 28021; ++j) {
     if(j % 1000 == 0)
       std::cerr << "Reading " << j << "\n"
                 << "Total time: " << tm.format() << "\n";
-    f.read<float, 3>(i);
+    f.read<float, 3>(12929.94 + j * 0.01);
   }
   std::cerr << "Done\n"
             << "Total time: " << tm.format() << "\n";

@@ -110,4 +110,29 @@ BOOST_AUTO_TEST_CASE(max_a_posteriori_values)
                     2 - post(0, 0) * 0.25 - post(1, 1) * 0.2, 1e-9);
 }
 
+// Origin: F1 step 5, bug 234
+BOOST_AUTO_TEST_CASE(signal_level_reversed)
+{
+  // More samples than the 10 that are averaged, stored backwards
+  Array<double, 2> a(12, 2), sa(2, 2);
+  Array<double, 1> b(12), q(12), wn(12), y(12), unc(12), xa(2);
+  a = 1;
+  b = 0;
+  q = 0;
+  wn = 13000 + tensor::i;
+  y = 1 + tensor::i;
+  unc = 1;
+  xa = 1;
+  sa = 1, 0, 0, 1;
+  auto state = boost::make_shared<TestModelState>(2);
+  auto sv = boost::make_shared<StateVector>();
+  sv->add_observer(*state);
+  auto fm = boost::make_shared<TestLinearForwardModel>(state, a, b, q, wn);
+  auto obs = boost::make_shared<TestObservation>(
+      Array<double, 1>(y.reverse(firstDim)), unc, wn);
+  auto map = boost::make_shared<MaxAPosterioriStandard>(fm, obs, sv, xa, sa);
+  ErrorAnalysis ea(map, config_atmosphere, fm, obs);
+  BOOST_CHECK_CLOSE(ea.signal_level(0), 7.5, 1e-10); // mean of 3 to 12
+}
+
 BOOST_AUTO_TEST_SUITE_END()

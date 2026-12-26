@@ -9,6 +9,18 @@
 
 using namespace FullPhysics;
 using namespace blitz;
+namespace {
+// Wavenumbers from Start to End, Step apart
+Array<double, 1> wn_grid(double Start, double End, double Step)
+{
+  int n = static_cast<int>(std::round((End - Start) / Step)) + 1;
+  Array<double, 1> wn(n);
+  for(int i = 0; i < n; ++i)
+    wn(i) = Start + i * Step;
+  return wn;
+}
+}
+
 BOOST_FIXTURE_TEST_SUITE(lsi_rt, LidortLowHighLambertianFixture)
 
 BOOST_AUTO_TEST_CASE(err_est)
@@ -19,13 +31,7 @@ BOOST_AUTO_TEST_CASE(err_est)
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   IfstreamCs expected_data(test_data_dir() + "expected/lsi_rt/lsi_expected");
   LsiRt rt(low_rt, high_rt, config);
-  int wn_i = 0;
-  for(double wn = 12929.94; wn <= 13210.15; wn += 0.01)
-    wn_i += 1;
-  Array<double, 1> wn_arr(wn_i);
-  wn_i = 0;
-  for(double wn = 12929.94; wn <= 13210.15; wn += 0.01, ++wn_i)
-    wn_arr(wn_i) = wn;
+  Array<double, 1> wn_arr(wn_grid(12929.94, 13210.14, 0.01));
   ArrayAd<double, 2> err_calc = rt.correction_only(wn_arr, 0);
   Logger::info() << low_rt->atmosphere_ptr()->timer_info();
   Array<double, 1> err_est_expect;
@@ -67,13 +73,7 @@ BOOST_AUTO_TEST_CASE(err_est_jac)
   sv.update_state(sv0);
 
   int spec_index = 0;
-  int wn_i = 0;
-  for(double wn = 13000.0; wn <= 13000.1; wn += 0.01)
-    wn_i += 1;
-  Array<double, 1> wn_arr(wn_i);
-  wn_i = 0;
-  for(double wn = 13000.0; wn <= 13000.1; wn += 0.01, ++wn_i)
-    wn_arr(wn_i) = wn;
+  Array<double, 1> wn_arr(wn_grid(13000.0, 13000.09, 0.01));
 
   ArrayAd<double, 2> err_est = rt.correction_only(wn_arr, spec_index);
   Array<double, 2> e0(err_est.shape());
@@ -116,13 +116,7 @@ BOOST_AUTO_TEST_CASE(stokes)
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   IfstreamCs expected_data(test_data_dir() + "expected/lsi_rt/stokes");
   LsiRt rt(low_rt, high_rt, config);
-  int wn_i = 0;
-  for(double wn = 12929.94; wn <= 13210.15; wn += 0.01)
-    wn_i += 1;
-  Array<double, 1> wn_arr(wn_i);
-  wn_i = 0;
-  for(double wn = 12929.94; wn <= 13210.15; wn += 0.01, ++wn_i)
-    wn_arr(wn_i) = wn;
+  Array<double, 1> wn_arr(wn_grid(12929.94, 13210.14, 0.01));
   Array<double, 1> refl =
       rt.reflectance(wn_arr, 0, true).spectral_range().data();
   Array<double, 1> refl_expect;
@@ -155,13 +149,7 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian)
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   IfstreamCs expected_data(test_data_dir() + "expected/lsi_rt/stokes");
   LsiRt rt(low_rt, high_rt, config);
-  int wn_i = 0;
-  for(double wn = 12929.94; wn <= 13210.15; wn += 0.01)
-    wn_i += 1;
-  Array<double, 1> wn_arr(wn_i);
-  wn_i = 0;
-  for(double wn = 12929.94; wn <= 13210.15; wn += 0.01, ++wn_i)
-    wn_arr(wn_i) = wn;
+  Array<double, 1> wn_arr(wn_grid(12929.94, 13210.14, 0.01));
   ArrayAd<double, 1> refl =
       rt.reflectance(wn_arr, 0).spectral_range().data_ad();
   Array<double, 1> refl_expect;
@@ -205,20 +193,10 @@ BOOST_AUTO_TEST_CASE(lsi_run_twice)
 // The values are snapshots of today's code (bug 10, the long cases'
 // expected files predating 48356a2d, didn't change them).
 namespace {
-// Wavenumbers Start, Start + Step, ... up to End.
-Array<double, 1> quick_wn(double Start, double End, double Step)
-{
-  int n = static_cast<int>(std::round((End - Start) / Step)) + 1;
-  Array<double, 1> wn(n);
-  for(int i = 0; i < n; ++i)
-    wn(i) = Start + i * Step;
-  return wn;
-}
-
 // 131 wavenumbers 0.05 cm^-1 apart (the long cases use 0.01)
 Array<double, 1> quick_a_band_wn()
 {
-  return quick_wn(13141.1, 13147.6, 0.05);
+  return wn_grid(13141.1, 13147.6, 0.05);
 }
 }
 
@@ -241,7 +219,7 @@ BOOST_AUTO_TEST_CASE(err_est_jac_quick)
   sv.update_state(sv0);
   int spec_index = 0;
   // 11 wavenumbers 0.01 cm^-1 apart, as the long case
-  Array<double, 1> wn_arr(quick_wn(13145.0, 13145.1, 0.01));
+  Array<double, 1> wn_arr(wn_grid(13145.0, 13145.1, 0.01));
   ArrayAd<double, 2> err_est = rt.correction_only(wn_arr, spec_index);
   check_snapshot_ad("err_est", err_est);
   Array<double, 2> e0(err_est.value().copy());
@@ -300,7 +278,7 @@ BOOST_AUTO_TEST_CASE(lsi_run_twice_quick)
   // wavenumbers of the A band, not the weak CO2 band's high resolution
   // grid of the long case: the reduced ABSCO tables hold almost nothing
   // there, and the configuration's RT takes 0.15 s a wavenumber.
-  SpectralDomain spec_domain(quick_wn(13145.0, 13145.1, 0.01), units::inv_cm);
+  SpectralDomain spec_domain(wn_grid(13145.0, 13145.1, 0.01), units::inv_cm);
   ArrayAd<double, 1> refl =
       config_rt->reflectance(spec_domain, 0).spectral_range().data_ad();
   ArrayAd<double, 1> refl2 =
@@ -338,7 +316,7 @@ BOOST_AUTO_TEST_CASE(text_configuration)
   std::ostringstream os;
   os << rt_text;
   BOOST_CHECK(os.str().contains("LsiRt"));
-  Array<double, 1> wn(quick_wn(13145.0, 13145.04, 0.01));
+  Array<double, 1> wn(wn_grid(13145.0, 13145.04, 0.01));
   Array<double, 1> r_text(
       rt_text.reflectance(wn, 0, true).spectral_range().data());
   Array<double, 1> r_hdf(

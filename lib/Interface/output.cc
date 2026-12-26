@@ -1,6 +1,5 @@
 #include "output.h"
 #include "fp_serialize_support.h"
-#include <boost/foreach.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -84,7 +83,7 @@ void Output::write()
   try {
     start_write();
     using vtype = std::map<std::string, boost::any>::value_type;
-    BOOST_FOREACH(vtype& p, func)
+    for(vtype& p : func)
       pass_to_write(p.first, &p.second);
     end_write();
   } catch(...) {
@@ -108,7 +107,7 @@ void Output::write_best_attempt()
   try {
     start_write();
     using vtype = std::map<std::string, boost::any>::value_type;
-    BOOST_FOREACH(vtype& p, func)
+    for(vtype& p : func)
       try {
         pass_to_write(p.first, &p.second);
       } catch(...) { // Ignore all errors

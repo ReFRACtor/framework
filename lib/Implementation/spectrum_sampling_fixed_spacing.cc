@@ -52,7 +52,7 @@ REGISTER_LUA_END()
   // Convert to same units as spacing for the purpose of gridding
   // Make sure data is sorted in ascending order.
   std::vector<DoubleWithUnit> lres_conv;
-  BOOST_FOREACH(double v, Lowres_grid.data())
+  for(double v : Lowres_grid.data())
     lres_conv.push_back(DoubleWithUnit(v, u_orig).convert_wave(u_comp));
   std::ranges::sort(lres_conv);
 
@@ -83,7 +83,7 @@ REGISTER_LUA_END()
     DoubleWithUnit fpoint = smax * sp;
     hres.push_back(fpoint.convert_wave(u_orig).value);
 
-    BOOST_FOREACH(DoubleWithUnit v, lres_conv) {
+    for(const DoubleWithUnit& v : lres_conv) {
       DoubleWithUnit minusval =
           (v.convert_wave(u_orig) - Edge_extension).convert_wave(u_comp);
       DoubleWithUnit plusval =

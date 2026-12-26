@@ -1,6 +1,7 @@
 #include "ground_ross_li.h"
 #include "global_fixture.h"
 #include "unit_test_support.h"
+#include "array_layout_test_support.h"
 #include "state_vector.h"
 #include "spurr_brdf_types.h"
 #include "state_mapping_linear.h"
@@ -155,6 +156,24 @@ BOOST_AUTO_TEST_CASE(constructor_size_checks)
                    names2),
       "Number of spectrometers in Ref_points: 1 does not match the number in "
       "Desc_band_names: 2");
+}
+
+// The coefficients are the same however the array is stored
+// Origin: F1 step 5, bug 234
+BOOST_AUTO_TEST_CASE(coefficient_layout)
+{
+  Array<double, 2> c(2, 3);
+  c = 10 * tensor::i + tensor::j + 1;
+  Array<double, 1> expect(2 * 3);
+  expect = 10 * (tensor::i / 3) + tensor::i % 3 + 1;
+  Array<double, 1> ref(2);
+  ref = 0.77, 1.6;
+  ArrayWithUnit<double, 1> ref_points(ref, units::micron);
+  std::vector<std::string> names = {"A", "B"};
+  for(const Array<double, 2>& a : array_layouts(c)) {
+    BOOST_CHECK_MATRIX_CLOSE(
+        GroundRossLi(a, ref_points, names).coefficient().value(), expect);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

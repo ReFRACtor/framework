@@ -1,7 +1,6 @@
 #include "fp_gsl_integrate.h"
 #include "fp_exception.h"
 #include <algorithm>
-#include <boost/foreach.hpp>
 using namespace FullPhysics;
 
 //-----------------------------------------------------------------------
@@ -121,7 +120,7 @@ void GslIntegrate::integrate_err_est(const boost::function<double(double)>& F,
   gf.params = const_cast<boost::function<double(double)>*>(&F);
   std::vector<double> bp;
   bp.push_back(xmin);
-  BOOST_FOREACH(double x, breakpoints)
+  for(double x : breakpoints)
     if(x > xmin && x < xmax)
       bp.push_back(x);
   bp.push_back(xmax);

@@ -1,6 +1,5 @@
 #include "composite_initial_guess.h"
 #include "fp_serialize_support.h"
-#include <boost/foreach.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -69,7 +68,7 @@ REGISTER_LUA_END()
 {
   blitz::Array<double, 1> res(number_element());
   int index = 0;
-  BOOST_FOREACH(const boost::shared_ptr<InitialGuessBuilder>& v, blist) {
+  for(const boost::shared_ptr<InitialGuessBuilder>& v : blist) {
     v->build_initial_value(res, index);
     index += v->number_element();
   }
@@ -83,7 +82,7 @@ REGISTER_LUA_END()
 int CompositeInitialGuess::number_element() const
 {
   int res = 0;
-  BOOST_FOREACH(const boost::shared_ptr<InitialGuessBuilder>& v, blist)
+  for(const boost::shared_ptr<InitialGuessBuilder>& v : blist)
     res += v->number_element();
   return res;
 }
@@ -96,7 +95,7 @@ blitz::Array<double, 1> CompositeInitialGuess::apriori() const
 {
   blitz::Array<double, 1> res(number_element());
   int index = 0;
-  BOOST_FOREACH(const boost::shared_ptr<InitialGuessBuilder>& v, blist) {
+  for(const boost::shared_ptr<InitialGuessBuilder>& v : blist) {
     v->build_apriori(res, index);
     index += v->number_element();
   }
@@ -114,7 +113,7 @@ blitz::Array<double, 2> CompositeInitialGuess::apriori_covariance() const
   blitz::Array<double, 2> res(n, n, blitz::ColumnMajorArray<2>());
   res = 0.0;
   int index = 0;
-  BOOST_FOREACH(const boost::shared_ptr<InitialGuessBuilder>& v, blist) {
+  for(const boost::shared_ptr<InitialGuessBuilder>& v : blist) {
     v->build_apriori_covariance(res, index);
     index += v->number_element();
   }

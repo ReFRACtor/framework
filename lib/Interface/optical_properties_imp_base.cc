@@ -764,6 +764,8 @@ AerosolPhaseFunctionComputeHelper::phase_function_moments_per_particle(
 {
   // Copy out aerosol phase function moments
   std::vector<ArrayAd<double, 3>> aerosol_pf_moments;
+  aerosol_pf_moments.reserve(
+      static_cast<std::size_t>(aerosol_->number_particle()));
   for(int p_idx = 0; p_idx < aerosol_->number_particle(); ++p_idx) {
     aerosol_pf_moments.push_back(
         aerosol_->pf_mom(wn, p_idx, num_moments, num_scattering));

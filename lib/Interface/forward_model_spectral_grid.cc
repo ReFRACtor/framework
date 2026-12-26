@@ -117,6 +117,7 @@ Spectrum ForwardModelSpectralGrid::interpolate_spectrum(const Spectrum& Spec_in,
     res.value()(i) = interp(ispec_dom(i));
   if(res.number_variable() > 0) {
     std::vector<Array<double, 1>> yvec;
+    yvec.reserve(static_cast<std::size_t>(spec_in_dom.rows()));
     for(int i = 0; i < spec_in_dom.rows(); ++i)
       yvec.push_back(Spec_in.spectral_range().data_ad().jacobian()(i, ra));
     LinearInterpolate<double, Array<double, 1>> jacinterp(

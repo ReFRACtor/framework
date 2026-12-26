@@ -102,8 +102,8 @@ StandardForwardModel::apply_spectrum_corrections(const Spectrum& highres_spec,
   notify_spectrum_update(highres_spec_intepolated, "high_res_interpolated",
                          sensor_index);
 
-  BOOST_FOREACH(const boost::shared_ptr<SpectrumEffect>& i,
-                spec_effect[static_cast<std::size_t>(sensor_index)]) {
+  for(const boost::shared_ptr<SpectrumEffect>& i :
+      spec_effect[static_cast<std::size_t>(sensor_index)]) {
     if(i) {
       i->apply_effect(highres_spec_intepolated, *g);
       notify_spectrum_update(highres_spec_intepolated,
@@ -143,8 +143,8 @@ void StandardForwardModel::print(std::ostream& Os) const
 
   for(int i = 0; i < num_channels(); ++i) {
     Os << "  Spectrum Effect[" << i << "]:\n";
-    BOOST_FOREACH(boost::shared_ptr<SpectrumEffect> se,
-                  spec_effect[static_cast<std::size_t>(i)]) {
+    for(const boost::shared_ptr<SpectrumEffect>& se :
+        spec_effect[static_cast<std::size_t>(i)]) {
       if(se)
         opad << *se << "\n";
     }
@@ -156,8 +156,8 @@ std::vector<boost::shared_ptr<GenericObject>>
 StandardForwardModel::subobject_list() const
 {
   std::vector<boost::shared_ptr<GenericObject>> res;
-  BOOST_FOREACH(auto i, spec_effect) {
-    BOOST_FOREACH(auto j, i) {
+  for(const auto& i : spec_effect) {
+    for(const auto& j : i) {
       res.push_back(j);
     }
   }

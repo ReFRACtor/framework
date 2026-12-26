@@ -7,7 +7,6 @@
 #include "ostream_pad.h"
 #include "rayleigh_young.h"
 
-#include <boost/foreach.hpp>
 #include <cmath>
 
 #include "optical_properties_wrt_rt.h"
@@ -217,7 +216,7 @@ void AtmosphereLegacy::initialize()
   if(!temperature)
     throw Exception(
         "Temperature is not allowed to be null in AtmosphereLegacy");
-  BOOST_FOREACH(const boost::shared_ptr<Altitude>& a, alt)
+  for(const boost::shared_ptr<Altitude>& a : alt)
     if(!a)
       throw Exception("Altitude is not allowed to be null in AtmosphereLegacy");
 

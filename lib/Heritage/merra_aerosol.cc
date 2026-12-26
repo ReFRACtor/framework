@@ -116,7 +116,7 @@ prop_fname(Aerosol_property.file_name()), lat(Latitude), lon(Longitude)
       double peak_width = aod_gauss(2, i);
       if(aod > Max_aod)
         aod = Max_aod;
-      std::string aname = comp_name(i);
+      const std::string& aname = comp_name(i);
       Array<double, 1> coeff(3);
       if(linear_aod)
         coeff = aod, peak_height, peak_width;

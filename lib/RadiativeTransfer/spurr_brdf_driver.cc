@@ -120,13 +120,6 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf)
     break;
   case BREONVEG:
   case BREONSOIL:
-    n_brdf_parameters = 1;
-
-    do_factor_wfs = true;
-
-    do_params_wfs.resize(n_brdf_parameters);
-    do_params_wfs(0) = false;
-    break;
   case ROSSTHICK:
   case ROSSTHICK_SCALED:
     // No free parameters. The solver code still wants one slot

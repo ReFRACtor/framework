@@ -62,7 +62,7 @@ Spectrum StackedRadianceMixin::radiance_all(bool skip_jacobian) const
   int nrow = 0;
   int nvar = 0;
   bool have_uncertainty = true;
-  BOOST_FOREACH(const Spectrum& s, sall) {
+  for(const Spectrum& s : sall) {
     nrow += s.spectral_domain().data().rows();
     if(!s.spectral_range().data_ad().is_constant()) {
       if(nvar == 0)
@@ -132,7 +132,7 @@ SpectralDomain StackedRadianceMixin::spectral_domain_all() const
         "Measured radiance Spectrum empty, pixel ranges must be empty");
 
   int nrow = 0;
-  BOOST_FOREACH(const SpectralDomain& s, sall)
+  for(const SpectralDomain& s : sall)
     nrow += s.data().rows();
   Unit ud;
 

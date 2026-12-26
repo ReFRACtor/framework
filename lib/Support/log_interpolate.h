@@ -3,7 +3,6 @@
 #include "linear_interpolate.h"
 #include <vector>
 #include <boost/shared_ptr.hpp>
-#include <boost/foreach.hpp>
 #include <cmath>
 
 namespace FullPhysics {
@@ -33,7 +32,7 @@ public:
                        BehaviorOutOfRange Out_of_range = BehaviorOutOfRange(0))
   {
     std::vector<TX> xval(xstart, xend);
-    BOOST_FOREACH(TX& x, xval)
+    for(TX& x : xval)
       x = std::log(x);
     interp = LinearInterpolate<TX, TY>(xval.begin(), xval.end(), ystart,
                                        Out_of_range);

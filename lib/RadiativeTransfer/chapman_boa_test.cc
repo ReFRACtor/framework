@@ -71,6 +71,7 @@ BOOST_AUTO_TEST_CASE(tester)
   ////////
   // Check refractive geometry with pseudo-spherical correction
   std::vector<boost::shared_ptr<AtmRefractiveIndex>> refr_index;
+  refr_index.reserve(static_cast<std::size_t>(n_szangles));
   for(int beam_idx = 0; beam_idx < n_szangles; beam_idx++)
     refr_index.push_back(
         boost::shared_ptr<AtmRefractiveIndex>(new SimpleRefractiveIndex(

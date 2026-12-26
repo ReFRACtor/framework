@@ -79,6 +79,7 @@ BOOST_AUTO_TEST_CASE(low_resolution_grid)
                               config_spectrum_sampling);
 
   std::vector<SpectralDomain> lgrid_calc;
+  lgrid_calc.reserve(static_cast<std::size_t>(fg.number_spectrometer()));
   for(int spec_idx = 0; spec_idx < fg.number_spectrometer(); spec_idx++) {
     lgrid_calc.push_back(fg.low_resolution_grid(spec_idx).data());
   }
@@ -101,6 +102,7 @@ BOOST_AUTO_TEST_CASE(high_resolution_grid)
                               config_spectrum_sampling);
 
   std::vector<SpectralDomain> hgrid_calc;
+  hgrid_calc.reserve(static_cast<std::size_t>(fg.number_spectrometer()));
   for(int spec_idx = 0; spec_idx < fg.number_spectrometer(); spec_idx++) {
     hgrid_calc.push_back(fg.high_resolution_grid(spec_idx).data());
   }
@@ -122,6 +124,7 @@ BOOST_AUTO_TEST_CASE(high_resolution_interpolated_grid)
                               config_spectrum_sampling);
 
   std::vector<SpectralDomain> hgrid_interp_calc;
+  hgrid_interp_calc.reserve(static_cast<std::size_t>(fg.number_spectrometer()));
   for(int spec_idx = 0; spec_idx < fg.number_spectrometer(); spec_idx++) {
     hgrid_interp_calc.push_back(
         fg.high_resolution_interpolated_grid(spec_idx).data());
@@ -144,6 +147,7 @@ BOOST_AUTO_TEST_CASE(pixel_grid)
                               config_spectrum_sampling);
 
   std::vector<std::vector<int>> plist_expt;
+  plist_expt.reserve(static_cast<std::size_t>(fg.number_spectrometer()));
   for(int spec_idx = 0; spec_idx < fg.number_spectrometer(); spec_idx++) {
     plist_expt.push_back(fg.pixel_list(spec_idx));
   }

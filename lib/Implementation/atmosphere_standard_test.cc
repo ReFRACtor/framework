@@ -749,10 +749,10 @@ BOOST_AUTO_TEST_CASE(optical_depth_timing)
 {
   REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
   RtAtmosphere& atm = *config_atmosphere;
-  int i = 0;
-  for(double wn = 12929.94; wn <= 13210.15; wn += 0.01) {
+  for(int i = 1; i <= 28021; ++i) {
+    double wn = 12929.93 + i * 0.01;
     ArrayAd<double, 1> od = atm.optical_depth_wrt_rt(wn, 0);
-    if(++i % 1000 == 0)
+    if(i % 1000 == 0)
       std::cerr << "Done with " << i << "\n" << atm.timer_info() << "\n";
   }
 }

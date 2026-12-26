@@ -55,6 +55,7 @@ BOOST_AUTO_TEST_CASE(omi_muses_case)
 
   // Create a pixel list that references all samples on the convolved grid
   std::vector<int> pixel_list;
+  pixel_list.reserve(static_cast<std::size_t>(conv_expt_grid.rows()));
   for(int i = 0; i < conv_expt_grid.rows(); i++) {
     pixel_list.push_back(i);
   }

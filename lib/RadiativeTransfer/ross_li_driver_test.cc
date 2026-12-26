@@ -329,9 +329,9 @@ BOOST_AUTO_TEST_CASE(scaled_kernel_values)
 BOOST_AUTO_TEST_CASE(lyapustin_2023_kernel_against_paper_formulas)
 {
   double max_below = 0, max_above = 0, max_fv = 0;
-  for(double sza = 0; sza <= 80; sza += 5)
-    for(double vza = 0; vza <= 80; vza += 5)
-      for(double azm = 0; azm <= 360; azm += 20) {
+  for(int sza = 0; sza <= 80; sza += 5)
+    for(int vza = 0; vza <= 80; vza += 5)
+      for(int azm = 0; azm <= 360; azm += 20) {
         double fv, fg;
         lyapustin_2023_kernels(cos(sza * PI / 180.0), cos(vza * PI / 180.0),
                                azm, fv, fg);

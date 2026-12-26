@@ -1,6 +1,5 @@
 #include "dispersion_polynomial.h"
 #include "spectral_window_range.h"
-#include <boost/foreach.hpp>
 #include "hdf_file.h"
 #include "unit_test_support.h"
 #include "snapshot_test_support.h"

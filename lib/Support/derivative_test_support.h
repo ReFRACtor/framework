@@ -105,6 +105,7 @@ inline double check_derivative(const ScalarAdFunction& F,
 {
   int n = static_cast<int>(X.size());
   std::vector<AutoDerivative<double>> xad;
+  xad.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
     xad.push_back(AutoDerivative<double>(X[static_cast<std::size_t>(i)], i, n));
   AutoDerivative<double> f = F(xad);
@@ -112,6 +113,7 @@ inline double check_derivative(const ScalarAdFunction& F,
                         Msg << ": gradient has wrong number of variables "
                             << f.number_variable() << " expected " << n);
   std::vector<AutoDerivative<double>> xconst;
+  xconst.reserve(static_cast<std::size_t>(n));
   for(int i = 0; i < n; ++i)
     xconst.push_back(AutoDerivative<double>(X[static_cast<std::size_t>(i)]));
   double fv = F(xconst).value();
@@ -322,6 +324,7 @@ check_state_vector_jacobian(StateVector& Sv, const blitz::Array<double, 1>& X,
   Sv.update_state(X);
   std::vector<std::string> names;
   blitz::Array<std::string, 1> nm = Sv.state_vector_name();
+  names.reserve(static_cast<std::size_t>(nm.rows()));
   for(int j = 0; j < nm.rows(); ++j)
     names.push_back(nm(j));
   for(int c = 0; c < nchk; ++c)

@@ -2,7 +2,6 @@
 #include "fp_serialize_support.h"
 #include "fp_exception.h"
 #include "ostream_pad.h"
-#include <boost/foreach.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;

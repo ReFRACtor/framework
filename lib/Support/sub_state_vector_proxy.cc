@@ -27,8 +27,8 @@ void SubStateVectorProxy::initialize(
   proxied_observers = Proxied;
 
   int total_len = 0;
-  BOOST_FOREACH(boost::shared_ptr<SubStateVectorObserver> curr_obs,
-                proxied_observers) {
+  for(const boost::shared_ptr<SubStateVectorObserver>& curr_obs :
+      proxied_observers) {
     total_len += curr_obs->sub_vector_size();
   }
   state_vector_observer_initialize(total_len);
@@ -43,8 +43,8 @@ void SubStateVectorProxy::update_sub_state(
     const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov_sub)
 {
   int offset = 0;
-  BOOST_FOREACH(boost::shared_ptr<SubStateVectorObserver> curr_obs,
-                proxied_observers) {
+  for(const boost::shared_ptr<SubStateVectorObserver>& curr_obs :
+      proxied_observers) {
     Range prox_range(offset, offset + curr_obs->sub_vector_size() - 1);
     curr_obs->update_sub_state(Sv_sub(prox_range),
                                Cov_sub(prox_range, prox_range));
@@ -61,8 +61,8 @@ void SubStateVectorProxy::state_vector_name_sub(
     blitz::Array<std::string, 1>& Sv_name) const
 {
   int offset = 0;
-  BOOST_FOREACH(boost::shared_ptr<SubStateVectorObserver> curr_obs,
-                proxied_observers) {
+  for(const boost::shared_ptr<SubStateVectorObserver>& curr_obs :
+      proxied_observers) {
     Range prox_range(offset, offset + curr_obs->sub_vector_size() - 1);
     blitz::Array<std::string, 1> prox_name(Sv_name(prox_range));
     curr_obs->state_vector_name_sub(prox_name);
@@ -78,16 +78,16 @@ void SubStateVectorProxy::state_vector_name_sub(
 ArrayAd<double, 1> SubStateVectorProxy::sub_state_vector_values() const
 {
   int values_len = 0;
-  BOOST_FOREACH(boost::shared_ptr<SubStateVectorObserver> curr_obs,
-                proxied_observers) {
+  for(const boost::shared_ptr<SubStateVectorObserver>& curr_obs :
+      proxied_observers) {
     values_len += curr_obs->sub_vector_size();
   }
 
   ArrayAd<double, 1> combined_values(values_len, 0);
 
   int offset = 0;
-  BOOST_FOREACH(boost::shared_ptr<SubStateVectorObserver> curr_obs,
-                proxied_observers) {
+  for(const boost::shared_ptr<SubStateVectorObserver>& curr_obs :
+      proxied_observers) {
     values_len += curr_obs->sub_vector_size();
     Range prox_range(offset, offset + curr_obs->sub_vector_size() - 1);
 

@@ -160,11 +160,11 @@ public:
     std::vector<boost::shared_ptr<GenericObject>> res;
     res.push_back(press);
     res.push_back(temp);
-    BOOST_FOREACH(auto i, alt)
+    for(const auto& i : alt)
       res.push_back(i);
-    BOOST_FOREACH(auto i, vmr)
+    for(const auto& i : vmr)
       res.push_back(i);
-    BOOST_FOREACH(auto i, gas_absorption)
+    for(const auto& i : gas_absorption)
       res.push_back(i);
     res.push_back(c);
     return res;

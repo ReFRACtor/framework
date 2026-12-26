@@ -4,7 +4,6 @@
 #include "printable.h"
 #include <boost/shared_ptr.hpp>
 #include <boost/weak_ptr.hpp>
-#include <boost/foreach.hpp>
 #include <list>
 #include <vector>
 #include <iostream>
@@ -259,13 +258,13 @@ public:
     // Copy out shared_ptrs into a seperate list since olist will be
     // acted upon and have items removed as we iterate
     std::vector<boost::shared_ptr<Observer<T>>> obs_pointers;
-    BOOST_FOREACH(boost::weak_ptr<Observer<T>>& obs_ref, olist) {
+    for(boost::weak_ptr<Observer<T>>& obs_ref : olist) {
       boost::shared_ptr<Observer<T>> obs_ptr = obs_ref.lock();
       if(obs_ptr)
         obs_pointers.push_back(obs_ptr);
     }
     std::vector<boost::shared_ptr<CacheInvalidatedObserver>> cobs_pointers;
-    BOOST_FOREACH(boost::weak_ptr<CacheInvalidatedObserver>& cobs_ref, colist) {
+    for(boost::weak_ptr<CacheInvalidatedObserver>& cobs_ref : colist) {
       boost::shared_ptr<CacheInvalidatedObserver> cobs_ptr = cobs_ref.lock();
       if(cobs_ptr)
         cobs_pointers.push_back(cobs_ptr);
@@ -273,11 +272,10 @@ public:
 
     // Remove each observer with copied list of pointers, olist will
     // be updated on each call to remove_observer
-    BOOST_FOREACH(boost::shared_ptr<Observer<T>>& obs_ptr, obs_pointers) {
+    for(boost::shared_ptr<Observer<T>>& obs_ptr : obs_pointers) {
       remove_observer(*obs_ptr);
     }
-    BOOST_FOREACH(boost::shared_ptr<CacheInvalidatedObserver>& cobs_ptr,
-                  cobs_pointers) {
+    for(boost::shared_ptr<CacheInvalidatedObserver>& cobs_ptr : cobs_pointers) {
       remove_cache_invalidated_observer(*cobs_ptr);
     }
   }

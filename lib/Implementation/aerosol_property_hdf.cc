@@ -48,6 +48,7 @@ hdf_group(Group_name)
   qscat.reset(new LinearInterpolate<double, double>(wn.begin(), wn.end(),
                                                     qscatv.begin()));
   std::vector<Array<double, 2>> pf_vec;
+  pf_vec.reserve(static_cast<std::size_t>(pfv.rows()));
   for(int i = 0; i < pfv.rows(); ++i)
     pf_vec.push_back(Array<double, 2>(pfv(i, Range::all(), Range::all())));
   pf.reset(

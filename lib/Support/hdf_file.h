@@ -290,7 +290,8 @@ public:
     // The C interface: a destructor can't let the C++ one's exceptions out
     hid_t space = H5Screate_simple(1, &n, nullptr);
     if(space >= 0) {
-      H5Treclaim(type.getId(), space, H5P_DEFAULT, ptr.data());
+      H5Treclaim(type.getId(), space, H5P_DEFAULT,
+                 static_cast<void*>(ptr.data()));
       H5Sclose(space);
     }
   }
@@ -364,7 +365,7 @@ HdfFile::read_attribute<std::vector<std::string>>(
     StrType ftype = a.getStrType();
     if(ftype.isVariableStr()) {
       HdfVlenStrings buf(static_cast<std::size_t>(nelem));
-      a.read(buf.mem_type(), buf.data());
+      a.read(buf.mem_type(), static_cast<void*>(buf.data()));
       for(int i = 0; i < nelem; ++i)
         res[static_cast<std::size_t>(i)] = buf.str(static_cast<std::size_t>(i));
     } else {
@@ -521,7 +522,7 @@ public:
       blitz::Array<std::string, D> result_data(dims2);
       if(dt.isVariableStr()) {
         HdfVlenStrings buf(result_data.size());
-        d.read(buf.data(), buf.mem_type());
+        d.read(static_cast<void*>(buf.data()), buf.mem_type());
         std::size_t k = 0;
         typename blitz::Array<std::string, D>::iterator i2;
         for(i2 = result_data.begin(); i2 != result_data.end(); ++i2, ++k)
@@ -577,7 +578,7 @@ public:
       blitz::Array<std::string, D> result_data(Size);
       if(dt.isVariableStr()) {
         HdfVlenStrings buf(result_data.size());
-        d.read(buf.data(), buf.mem_type(), ms, ds);
+        d.read(static_cast<void*>(buf.data()), buf.mem_type(), ms, ds);
         std::size_t k = 0;
         typename blitz::Array<std::string, D>::iterator i2;
         for(i2 = result_data.begin(); i2 != result_data.end(); ++i2, ++k)
@@ -847,7 +848,7 @@ inline void HdfFile::write_attribute<std::vector<std::string>>(
     for(int i = 0; i < nelem; ++i)
       ptr[static_cast<std::size_t>(i)] =
           Data[static_cast<std::size_t>(i)].c_str();
-    a.write(st, &(*ptr.begin()));
+    a.write(st, static_cast<const void*>(ptr.data()));
   } catch(const H5::Exception& e) {
     Exception en;
     en << "While writing attribute " << Aname << " for the file '" << fname
@@ -888,7 +889,7 @@ inline void HdfFile::write_field(const std::string& Dataname,
     typename blitz::Array<const char*, D>::iterator i2 = data3.begin();
     for(i1 = data2.begin(); i1 != data2.end(); ++i1, ++i2)
       *i2 = i1->c_str();
-    d.write(data3.dataFirst(), st);
+    d.write(static_cast<const void*>(data3.dataFirst()), st);
     write_attribute(Dataname + "/Type", "VarLenStr");
   } catch(const H5::Exception& e) {
     Exception en;
@@ -1013,7 +1014,7 @@ inline void HdfFile::write_field(const std::string& Dataname,
     StrType st(PredType::C_S1, H5T_VARIABLE);
     DataSet d = h->createDataSet(Dataname, st, ds);
     const char* data2 = Data.c_str();
-    d.write(&data2, st);
+    d.write(static_cast<const void*>(&data2), st);
     write_attribute(Dataname + "/Type", "VarLenStr");
   } catch(const H5::Exception& e) {
     Exception en;

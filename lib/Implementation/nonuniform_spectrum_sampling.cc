@@ -62,7 +62,9 @@ NonuniformSpectrumSampling::NonuniformSpectrumSampling(
 SpectralDomain
 NonuniformSpectrumSampling::sort_sd(const SpectralDomain& In) const
 {
-  Array<double, 1> res(In.data().copy());
+  // Not In.data().copy(): the copy of a reversed array is reversed too
+  Array<double, 1> res(In.data().shape());
+  res = In.data();
   sort(res.data(), res.data() + res.size());
   return SpectralDomain(res, In.units());
 }
@@ -110,11 +112,10 @@ SpectralDomain NonuniformSpectrumSampling::spectral_domain(
   std::map<double, bool> res;
   using it_type = std::map<double, bool>::iterator;
   using val_type = std::map<double, bool>::value_type;
-  BOOST_FOREACH(double x, ispec.data())
+  for(double x : ispec.data())
     res[x] = false;
-  BOOST_FOREACH(double x,
-                spec_domain[static_cast<std::size_t>(spec_index)].convert_wave(
-                    ispec.units())) {
+  for(double x : spec_domain[static_cast<std::size_t>(spec_index)].convert_wave(
+          ispec.units())) {
     it_type i = res.lower_bound(x);
     if(i != res.begin()) {
       it_type i2 = i;
@@ -126,7 +127,7 @@ SpectralDomain NonuniformSpectrumSampling::spectral_domain(
   }
   // And use those points to make up the spectral domain.
   std::vector<double> resx;
-  BOOST_FOREACH(const val_type& i, res)
+  for(const val_type& i : res)
     if(i.second)
       resx.push_back(i.first);
   Array<double, 1> sd(&resx[0], shape(static_cast<int>(resx.size())),

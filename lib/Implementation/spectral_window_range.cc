@@ -2,7 +2,6 @@
 #include "sample_grid.h"
 #include "fp_exception.h"
 #include "fp_serialize_support.h"
-#include <boost/foreach.hpp>
 #include <boost/lexical_cast.hpp>
 
 using namespace FullPhysics;

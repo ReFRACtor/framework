@@ -266,7 +266,7 @@ public:
       res.push_back(surface_temp);
     if(constant)
       res.push_back(constant);
-    BOOST_FOREACH(auto i, alt)
+    for(const auto& i : alt)
       res.push_back(i);
     return res;
   }

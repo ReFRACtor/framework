@@ -145,9 +145,9 @@ public:
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
   {
     std::vector<boost::shared_ptr<GenericObject>> res;
-    BOOST_FOREACH(auto i, aext)
+    for(const auto& i : aext)
       res.push_back(i);
-    BOOST_FOREACH(auto i, aprop)
+    for(const auto& i : aprop)
       res.push_back(i);
     res.push_back(press);
     res.push_back(rh);

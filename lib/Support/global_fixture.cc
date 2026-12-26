@@ -1,6 +1,5 @@
 #include "global_fixture.h"
 #include <boost/test/unit_test.hpp>
-#include <boost/foreach.hpp>
 #include <cstdlib>
 #include <sys/types.h>
 #include <dirent.h>
@@ -61,7 +60,7 @@ GlobalFixture::~GlobalFixture()
   Logger::set_implementation(nullptr);
 
   // Remove all files in the cleanup list.
-  BOOST_FOREACH(const std::string& Fname, cleanup_list) {
+  for(const std::string& Fname : cleanup_list) {
     unlink(Fname.c_str()); // Ignore status, ok if cleanup fails.
   }
 }

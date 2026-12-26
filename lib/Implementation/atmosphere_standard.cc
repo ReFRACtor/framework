@@ -1,7 +1,6 @@
 #include "atmosphere_standard.h"
 #include "fp_serialize_support.h"
 
-#include <boost/foreach.hpp>
 #include <cmath>
 
 #include "constant.h"
@@ -233,7 +232,7 @@ void AtmosphereStandard::initialize()
         "Temperature is not allowed to be null in AtmosphereStandard");
   temperature->add_cache_invalidated_observer(*this);
 
-  BOOST_FOREACH(const boost::shared_ptr<Altitude>& a, alt) {
+  for(const boost::shared_ptr<Altitude>& a : alt) {
     if(!a)
       throw Exception(
           "Altitude is not allowed to be null in AtmosphereStandard");

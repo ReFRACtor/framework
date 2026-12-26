@@ -110,7 +110,7 @@ void OutputHdfIteration::close()
   using vt =
       std::map<std::string,
                boost::shared_ptr<OutputHdfIterationHelperBase>>::value_type;
-  BOOST_FOREACH(vt& p, data)
+  for(vt& p : data)
     p.second->write();
   h.reset();
 }

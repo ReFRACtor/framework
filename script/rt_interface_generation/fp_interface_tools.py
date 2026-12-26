@@ -51,7 +51,8 @@ def c_member_lines(arg_dict):
     lines = []
     for line in c_decl_lines(arg_dict).split("\n"):
         if re.match(r"(int|bool|double|float) \w+;$", line):
-            line = line[:-1] + " = %s;" % {"bool": "false", "int": "0"}.get(line.split()[0], "0.0")
+            value = {"bool": "false", "int": "0"}.get(line.split()[0], "0.0")
+            line = f"{line[:-1]} = {value};"
         lines.append(line)
     return "\n".join(lines)
 

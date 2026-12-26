@@ -4,7 +4,6 @@
 #include "printable.h"
 #include <cmath>
 #include <boost/operators.hpp>
-#include <boost/foreach.hpp>
 
 // Because of the way blitz expands things, we need to declare these
 // functions before including blitz.
@@ -521,7 +520,7 @@ template<class T>
 inline blitz::Array<T, 2> jacobian(const blitz::Array<AutoDerivative<T>, 1>& Ad)
 {
   int nvar = 0;
-  BOOST_FOREACH(const AutoDerivative<T>& v, Ad)
+  for(const AutoDerivative<T>& v : Ad)
     if(!v.is_constant()) {
       nvar = v.number_variable();
       break;
@@ -541,7 +540,7 @@ template<class T>
 inline blitz::Array<T, 3> jacobian(const blitz::Array<AutoDerivative<T>, 2>& Ad)
 {
   int nvar = 0;
-  BOOST_FOREACH(const AutoDerivative<T>& v, Ad)
+  for(const AutoDerivative<T>& v : Ad)
     if(!v.is_constant()) {
       nvar = v.number_variable();
       break;
@@ -562,7 +561,7 @@ template<class T>
 inline blitz::Array<T, 4> jacobian(const blitz::Array<AutoDerivative<T>, 3>& Ad)
 {
   int nvar = 0;
-  BOOST_FOREACH(const AutoDerivative<T>& v, Ad)
+  for(const AutoDerivative<T>& v : Ad)
     if(!v.is_constant()) {
       nvar = v.number_variable();
       break;
@@ -584,7 +583,7 @@ template<class T>
 inline blitz::Array<T, 5> jacobian(const blitz::Array<AutoDerivative<T>, 4>& Ad)
 {
   int nvar = 0;
-  BOOST_FOREACH(const AutoDerivative<T>& v, Ad)
+  for(const AutoDerivative<T>& v : Ad)
     if(!v.is_constant()) {
       nvar = v.number_variable();
       break;

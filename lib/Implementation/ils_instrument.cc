@@ -1,7 +1,6 @@
 #include "ils_instrument.h"
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
-#include <boost/foreach.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -49,11 +48,10 @@ inst_corr(Instrument_correction)
         << inst_corr.size();
     throw err;
   }
-  BOOST_FOREACH(boost::shared_ptr<Ils> i, ils_)
+  for(const boost::shared_ptr<Ils>& i : ils_)
     i->add_observer(*this);
-  BOOST_FOREACH(std::vector<boost::shared_ptr<InstrumentCorrection>>& i,
-                inst_corr) {
-    BOOST_FOREACH(boost::shared_ptr<InstrumentCorrection>& j, i)
+  for(std::vector<boost::shared_ptr<InstrumentCorrection>>& i : inst_corr) {
+    for(boost::shared_ptr<InstrumentCorrection>& j : i)
       j->add_observer(*this);
   }
 }
@@ -109,8 +107,8 @@ IlsInstrument::apply_instrument_model(const Spectrum& High_resolution_spectrum,
             hres_sd->data(), hres_sr->data(), Pixel_list);
     res_sr = SpectralRange(rad, hres_sr->units());
   }
-  BOOST_FOREACH(const boost::shared_ptr<InstrumentCorrection>& i,
-                inst_corr[static_cast<std::size_t>(Spec_index)]) {
+  for(const boost::shared_ptr<InstrumentCorrection>& i :
+      inst_corr[static_cast<std::size_t>(Spec_index)]) {
     if(i) {
       i->apply_correction(
           ils_[static_cast<std::size_t>(Spec_index)]->pixel_grid(), Pixel_list,
@@ -128,8 +126,8 @@ void IlsInstrument::print(std::ostream& Os) const
   for(int i = 0; i < number_spectrometer(); ++i) {
     Os << "  Channel " << (i + 1) << ":\n";
     opad << *ils_[static_cast<std::size_t>(i)] << "\n";
-    BOOST_FOREACH(boost::shared_ptr<InstrumentCorrection> ic,
-                  inst_corr[static_cast<std::size_t>(i)]) {
+    for(const boost::shared_ptr<InstrumentCorrection>& ic :
+        inst_corr[static_cast<std::size_t>(i)]) {
       if(ic)
         opad << *ic << "\n";
     }
@@ -141,10 +139,10 @@ std::vector<boost::shared_ptr<GenericObject>>
 IlsInstrument::subobject_list() const
 {
   std::vector<boost::shared_ptr<GenericObject>> res;
-  BOOST_FOREACH(auto i, ils_)
+  for(const auto& i : ils_)
     res.push_back(i);
-  BOOST_FOREACH(auto i, inst_corr) {
-    BOOST_FOREACH(auto j, i)
+  for(const auto& i : inst_corr) {
+    for(const auto& j : i)
       res.push_back(j);
   }
   return res;

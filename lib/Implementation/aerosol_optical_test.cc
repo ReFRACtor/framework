@@ -60,6 +60,7 @@ boost::shared_ptr<AerosolOptical> fresh_copy(const AerosolOptical& A)
 {
   std::vector<boost::shared_ptr<AerosolExtinction>> aext;
   std::vector<boost::shared_ptr<AerosolProperty>> aprop;
+  aext.reserve(static_cast<std::size_t>(A.number_particle()));
   for(int i = 0; i < A.number_particle(); ++i) {
     aext.push_back(A.aerosol_extinction(i));
     aprop.push_back(A.aerosol_property(i));
@@ -118,6 +119,7 @@ BOOST_AUTO_TEST_CASE(constructor_size_message)
       boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
   std::vector<boost::shared_ptr<AerosolExtinction>> aext;
   std::vector<boost::shared_ptr<AerosolProperty>> aprop;
+  aext.reserve(static_cast<std::size_t>(a->number_particle()));
   for(int i = 0; i < a->number_particle(); ++i)
     aext.push_back(a->aerosol_extinction(i));
   aprop.push_back(a->aerosol_property(0));
