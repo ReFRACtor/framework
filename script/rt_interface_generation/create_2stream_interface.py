@@ -2,7 +2,7 @@
 
 import os
 
-import fparser.api
+import fparser.one.parsefortran
 
 from fp_interface_tools import *
 
@@ -19,8 +19,8 @@ args = parser.parse_args()
 
 TWOSTREAM_MAIN_DIR = args.twostream_path
 MASTER_FILE_MODULES = {
-    os.path.join(TWOSTREAM_MAIN_DIR, '2stream_lps_master.f90'): 'twostream_lps_master_m',
     os.path.join(TWOSTREAM_MAIN_DIR, '2stream_ls_brdf_supplement.f90'): 'twostream_ls_brdf_supplement_m',
+    os.path.join(TWOSTREAM_MAIN_DIR, '2stream_lps_master.f90'): 'twostream_lps_master_m',
     }
 
 MASTERS_IGNORE_ROUTINES = ( 'twostream_lps_fourier_master', 

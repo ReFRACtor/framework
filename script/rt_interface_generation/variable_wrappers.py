@@ -1,7 +1,7 @@
 import re
 
-from fparser import typedecl_statements as ftypes
-from fparser.base_classes import Variable
+from fparser.one import typedecl_statements as ftypes
+from fparser.common.base_classes import Variable
 
 from collections import OrderedDict
 from collections.abc import Iterable
@@ -103,7 +103,7 @@ def get_decl_mapping(variable_obj, mapping_dict, **fmt_vals):
         if bit_size == None:
             bit_size = KIND_TYPE_BIT_MAPPING.get(var_kind, None)
         if bit_size == None:
-            bit_size = variable_obj.typedecl.get_bit_size()
+            bit_size = variable_obj.typedecl.get_byte_size() * 8
         mapped_val = mapped_val[bit_size]
 
     if "dim" not in fmt_vals:

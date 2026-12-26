@@ -2,8 +2,9 @@ import os
 import re
 from collections import OrderedDict
 
-from fparser import typedecl_statements as ftypes
-from fparser import api as fapi, block_statements as block
+from fparser.one import typedecl_statements as ftypes
+from fparser import api as fapi
+from fparser.one import block_statements as block
 
 from fp_interface_tools import parse_master_files
 from variable_wrappers import get_class_name, TypeWrapper

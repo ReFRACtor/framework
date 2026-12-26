@@ -4,9 +4,9 @@ import re
 from io import StringIO
 from collections import OrderedDict
 
-from fparser import typedecl_statements as ftypes
-from fparser import statements 
-from fparser.base_classes import Variable
+from fparser.one import typedecl_statements as ftypes
+from fparser.one import statements 
+from fparser.common.base_classes import Variable
 
 from variable_wrappers import *
 

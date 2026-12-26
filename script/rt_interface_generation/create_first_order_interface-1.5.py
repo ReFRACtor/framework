@@ -2,7 +2,7 @@
 
 import os
 
-import fparser.api
+import fparser.one.parsefortran
 
 from fp_interface_tools import *
 

@@ -4,8 +4,9 @@ from string import Formatter
 
 from collections.abc import Iterable
 
-from fparser import typedecl_statements as ftypes, api as fapi
-from fparser.base_classes import Variable
+from fparser import api as fapi
+from fparser.one import typedecl_statements as ftypes
+from fparser.common.base_classes import Variable
 
 from jinja2 import Environment, FileSystemLoader
 
@@ -81,8 +82,8 @@ def write_fortran_master_modules(filename, master_classes, template_fn="interfac
 
 def write_cpp_master_classes(h_filename, i_filename, master_classes, 
                              types_filename=None, has_read_write=True,
-                             h_template_fn="interface_masters.h", 
-                             i_template_fn="interface_masters.i",
+                             h_template_fn="interface_masters_flat.h", 
+                             i_template_fn="interface_masters_flat.i",
                              no_abstract_base=[],
                              addl_includes=[], addl_swig=[]):
 

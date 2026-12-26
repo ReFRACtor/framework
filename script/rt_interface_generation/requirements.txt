@@ -1,4 +1,0 @@
-numpy
-wheel
-Jinja2
-git+https://github.com/pearu/f2py.git#egg=f2py
