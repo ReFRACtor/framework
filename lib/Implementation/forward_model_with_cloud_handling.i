@@ -65,7 +65,6 @@ public:
   %python_attribute(num_channels, int);
   virtual SpectralDomain spectral_domain(int sensor_index) const;
   virtual void setup_grid();
-  virtual SpectralDomain::TypePreference spectral_domain_type_preference() const;
   
   virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false) const; 
   void set_do_cloud(bool do_cloud) const; 

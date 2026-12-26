@@ -132,8 +132,6 @@ public:
   virtual int num_channels() const { return fmodel_->num_channels(); }
   virtual SpectralDomain spectral_domain(int sensor_index) const
   { return fmodel_->spectral_domain(sensor_index); }
-  virtual SpectralDomain::TypePreference spectral_domain_type_preference()
-    const { return fmodel_->spectral_domain_type_preference(); }
   virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false)
     const;
   virtual void print(std::ostream& Os) const;

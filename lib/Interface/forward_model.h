@@ -35,13 +35,6 @@ public:
   virtual SpectralDomain spectral_domain(int sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
-  /// Type preference for spectral domain. This may seem an odd thing to
-  /// have a function for, but this is needed by ForwardModelOutput.
-  //-----------------------------------------------------------------------
-
-  virtual SpectralDomain::TypePreference spectral_domain_type_preference() const = 0;
-
-  //-----------------------------------------------------------------------
   /// Spectrum for the given spectral band. Note that this may be empty.
   ///
   /// \param sensor_index Band to give value for

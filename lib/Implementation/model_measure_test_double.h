@@ -56,8 +56,6 @@ public:
   virtual int num_channels() const { return 1; }
   virtual SpectralDomain spectral_domain(int UNUSED(Sensor_index)) const
   { return SpectralDomain(wn, Unit("cm^-1")); }
-  virtual SpectralDomain::TypePreference spectral_domain_type_preference()
-    const { return SpectralDomain::PREFER_WAVENUMBER; }
   virtual Spectrum radiance(int UNUSED(Sensor_index),
                             bool Skip_jacobian = false) const
   {

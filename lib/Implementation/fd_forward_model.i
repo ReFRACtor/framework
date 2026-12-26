@@ -16,7 +16,6 @@ public:
   virtual SpectralDomain spectral_domain(int sensor_index) const;
   virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false) const;
   virtual void setup_grid();
-  virtual SpectralDomain::TypePreference spectral_domain_type_preference() const;
   %python_attribute(state_vector, boost::shared_ptr<StateVector>);
   %pickle_serialization();
 };

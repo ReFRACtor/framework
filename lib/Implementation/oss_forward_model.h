@@ -41,9 +41,6 @@ public:
     { return channel_domains.empty() ? 1 : (int) channel_domains.size(); }
 
     virtual SpectralDomain spectral_domain(int Spec_index) const;
-    virtual SpectralDomain::TypePreference spectral_domain_type_preference() const {
-        return SpectralDomain::PREFER_WAVENUMBER;
-    }
     virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false) const;
     virtual void setup_retrieval(const boost::shared_ptr<OssRetrievalFlags>& Retrieval_flags);
     virtual void print(std::ostream& Os) const { Os << "OssForwardModel"; }

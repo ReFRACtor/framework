@@ -52,11 +52,6 @@ public:
     return g->low_resolution_grid(sensor_index);
   }
 
-  virtual SpectralDomain::TypePreference spectral_domain_type_preference() const
-  {
-    return inst->pixel_spectral_domain(0).type_preference();
-  }
-
   virtual Spectrum radiance(int sensor_index, bool Skip_jacobian = false) const;
 
   virtual void print(std::ostream& Os) const;

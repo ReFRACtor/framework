@@ -614,7 +614,7 @@ def test_rt_subclass_deepcopy_pickle_and_extra_keyword():
 class MusesFmLike(rf.ForwardModel):
     # muses: python/refractor/muses_py_fm/muses_forward_model.py:50,206; muses/compare_forward_model.py:17;
     # muses/forward_model_combine.py:38. _v_num_channels, spectral_domain and radiance are implemented;
-    # spectral_domain_type_preference never; setup_grid is a `pass` or a forward (DR13: stays a deprecated
+    # setup_grid is a `pass` or a forward (DR13: stays a deprecated
     # no-op for one release).
     def __init__(self, scale=1.0):
         super().__init__()
@@ -642,8 +642,8 @@ class WithSetupGrid(MusesFmLike):
 def _make_fm_class():
     return MusesFmLike, WithSetupGrid
 # Origin: plan FT6, DR13
-# muses: python/refractor/muses_py_fm/muses_forward_model.py:167 (setup_grid is `pass`); five pure virtuals,
-# four defined: spectral_domain_type_preference is left undefined
+# muses: python/refractor/muses_py_fm/muses_forward_model.py:167 (setup_grid is `pass`); the pure virtual
+# setup_grid is left undefined
 def test_forward_model_leaving_pure_virtuals_undefined_is_used_through_the_ones_defined():
     Fm, FmWithSetup = _make_fm_class()
     fm = Fm(2.0)
@@ -654,8 +654,6 @@ def test_forward_model_leaving_pure_virtuals_undefined_is_used_through_the_ones_
     assert fm.radiance(1).spectral_range.data == pytest.approx([2, 4, 6])
     with pytest.raises(RuntimeError, match="pure virtual"):
         fm.setup_grid()
-    with pytest.raises(RuntimeError, match="pure virtual"):
-        fm.spectral_domain_type_preference()
     f2 = FmWithSetup()
     f2.setup_grid()
     assert f2.setup_called == 1

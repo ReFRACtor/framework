@@ -426,9 +426,6 @@ BOOST_FIXTURE_TEST_CASE(small_window_behaviour, LambertianConfigurationFixture)
   BOOST_CHECK(fm.radiative_transfer() == s.rt);
   BOOST_CHECK(fm.spectrum_sampling() == config_spectrum_sampling);
   BOOST_CHECK(fm.spectral_grid());
-  BOOST_CHECK_EQUAL(fm.spectral_domain_type_preference(),
-                    config_instrument->pixel_spectral_domain(0)
-                    .type_preference());
   // The pixels of the window, and only band 0 has any.
   SpectralDomain sd = fm.spectral_domain(0);
   BOOST_CHECK(sd.data().rows() > 0);

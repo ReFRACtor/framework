@@ -164,10 +164,6 @@ class PyForwardModel(rf.ForwardModel):
     def setup_grid(self):
         hit("setup_grid")
 
-    def spectral_domain_type_preference(self):
-        hit("spectral_domain_type_preference")
-        return rf.SpectralDomain.PREFER_WAVENUMBER
-
 
 class PyObservation(rf.Observation):
     """The data of the solver scenarios: A X_TRUE with an uncertainty"""
@@ -786,10 +782,6 @@ class PyStandardForwardModel(rf.StandardForwardModel):
         hit("spectral_domain")
         return super().spectral_domain(i)
 
-    def spectral_domain_type_preference(self):
-        hit("spectral_domain_type_preference")
-        return super().spectral_domain_type_preference()
-
     def _v_num_channels(self):
         hit("_v_num_channels")
         return super()._v_num_channels()
@@ -1044,10 +1036,9 @@ def _std_fm():
         fd.setup_grid()
         fd.num_channels
         fd.spectral_domain(0)
-        fd.spectral_domain_type_preference()
         fd.radiance(0)
 
-    return Case(fm, fd, run, {"radiance", "setup_grid", "spectral_domain", "spectral_domain_type_preference", "_v_num_channels"}, "radiance")
+    return Case(fm, fd, run, {"radiance", "setup_grid", "spectral_domain", "_v_num_channels"}, "radiance")
 
 
 @scenario("ObservationSvImpBase")

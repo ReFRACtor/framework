@@ -1,6 +1,5 @@
 #include "forward_model_spectral_grid.h"
 #include "unit_test_support.h"
-#include "expected_failure_support.h"
 #include "spectral_window_range.h"
 #include "serialized_configuration_fixture.h"
 #include <fstream>
@@ -214,13 +213,9 @@ BOOST_AUTO_TEST_CASE(interpolate_spectrum)
 }
 
 // Origin: plan FT4, DR4 (design review 2026-12-07). A band with no
-// sample in the window: low_resolution_grid gives an empty domain, built
-// with SpectralDomain's default unit (forward_model_spectral_grid.cc:37,
-// cm^-1) whatever the instrument's. The ruling: the empty domain has the
-// unit of the band's pixel grid, as a band with samples does; fixed with
-// the deletion of spectral_domain_type_preference (F1 step 2b). Until
-// then the unit check is an expected failure.
-BOOST_AUTO_TEST_CASE(empty_band_unit, *boost::unit_test::expected_failures(1))
+// sample in the window: the grids are empty, in the unit of the band's
+// pixel grid (it was cm^-1 whatever the instrument's).
+BOOST_AUTO_TEST_CASE(empty_band_unit)
 {
     ArrayWithUnit<double, 3> swind;
     swind.units = units::inv_cm;
@@ -243,7 +238,8 @@ BOOST_AUTO_TEST_CASE(empty_band_unit, *boost::unit_test::expected_failures(1))
     BOOST_CHECK_MESSAGE(empty.units() == inst_unit,
                         "empty band's domain is in " << empty.units().name()
                         << ", the instrument's in " << inst_unit.name());
-    check_expected_failures(1);
+    BOOST_CHECK(fg.high_resolution_grid(1).units() == inst_unit);
+    BOOST_CHECK(fg.high_resolution_interpolated_grid(1).units() == inst_unit);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

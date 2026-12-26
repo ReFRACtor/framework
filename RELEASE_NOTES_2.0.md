@@ -237,6 +237,7 @@ Nothing in framework or refractor-muses used these, unless noted.
 * `state_used` of `AbsorberVmr`, `GroundImpBase` and `ObservationSvImpBase` (it aborted, or wrote before an array, for an object not attached to a state vector). `state_vector_start_index` and `sub_vector_size` say which elements an object uses.
 * `RtAtmosphere.reset_timer`. `timer_info` stays; it counts from the start of the process.
 * The C++ alias `Dispersion` and `dispersion.h`. Use `SampleGrid`.
+* `ForwardModel.spectral_domain_type_preference`. Every `SpectralDomain` has `type_preference`. A band with no sample in the spectral window now gives an empty domain in the unit of the instrument (it was cm^-1 whatever the instrument used).
 
 ## Changed results
 

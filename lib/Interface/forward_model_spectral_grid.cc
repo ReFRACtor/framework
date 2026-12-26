@@ -21,7 +21,8 @@ REGISTER_LUA_END()
 #endif
 
 //-----------------------------------------------------------------------
-/// The low resolution grid.
+/// The low resolution grid. For a band with no sample in the window it
+/// is empty, in the unit of the instrument's pixel grid.
 //-----------------------------------------------------------------------
 
   SpectralDomain ForwardModelSpectralGrid::low_resolution_grid(int Spec_index) const
@@ -32,7 +33,7 @@ REGISTER_LUA_END()
     if (plist.size() > 0) {
         return spectral_window->apply(inst->pixel_spectral_domain(Spec_index), Spec_index);
     } else {
-        return SpectralDomain(blitz::Array<double, 1>(0));
+        return SpectralDomain(blitz::Array<double, 1>(0), inst->pixel_spectral_domain(Spec_index).units());
     }
   }
 
@@ -48,7 +49,7 @@ REGISTER_LUA_END()
     if (plist.size() > 0) {
         return spectrum_sampling->spectral_domain(Spec_index, low_resolution_grid(Spec_index), inst->high_res_extension(Spec_index));
     } else {
-        return SpectralDomain(blitz::Array<double, 1>(0));
+        return SpectralDomain(blitz::Array<double, 1>(0), inst->pixel_spectral_domain(Spec_index).units());
     }
   }
 
@@ -64,7 +65,7 @@ REGISTER_LUA_END()
     if (plist.size() > 0) {
         return spectrum_sampling->spectral_domain_interpolated(Spec_index, low_resolution_grid(Spec_index), inst->high_res_extension(Spec_index));
     } else {
-        return SpectralDomain(blitz::Array<double, 1>(0));
+        return SpectralDomain(blitz::Array<double, 1>(0), inst->pixel_spectral_domain(Spec_index).units());
     }
   }
 

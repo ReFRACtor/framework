@@ -94,8 +94,6 @@ public:
   virtual int num_channels() const { return 1; }
   virtual SpectralDomain spectral_domain(int) const
   { return SpectralDomain(wn, units::inv_cm); }
-  virtual SpectralDomain::TypePreference spectral_domain_type_preference()
-    const { return SpectralDomain::PREFER_WAVENUMBER; }
   virtual Spectrum radiance(int, bool Skip_jacobian = false) const
   {
     const Array<double, 2>& a = sw->do_cloud() ? acloud : aclear;
@@ -199,8 +197,6 @@ BOOST_AUTO_TEST_CASE(delegation)
   BOOST_CHECK_EQUAL(c.ufm->nsetup, 1);
   BOOST_CHECK_EQUAL(fm.num_channels(), 1);
   BOOST_CHECK_MATRIX_CLOSE(fm.spectral_domain(0).data(), c.ufm->wn);
-  BOOST_CHECK_EQUAL(fm.spectral_domain_type_preference(),
-                    SpectralDomain::PREFER_WAVENUMBER);
   BOOST_CHECK(fm.underlying_forward_model() == c.ufm);
   BOOST_CHECK(fm.cloud_fraction() == c.cf);
   BOOST_CHECK_EQUAL((int) fm.cloud_handling_vector().size(), 1);

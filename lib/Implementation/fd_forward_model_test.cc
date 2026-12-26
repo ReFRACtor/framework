@@ -82,8 +82,6 @@ BOOST_AUTO_TEST_CASE(jacobian_against_analytic)
   BOOST_CHECK(fd.state_vector() == config_state_vector);
   BOOST_CHECK_EQUAL(fd.subobject_list().size(), 2u);
   // Origin: plan FT9 step 4c
-  BOOST_CHECK_EQUAL((int) fd.spectral_domain_type_preference(),
-                    (int) s.fm->spectral_domain_type_preference());
   BOOST_CHECK_NO_THROW(fd.setup_grid());
   // Skip_jacobian goes straight to the wrapped model
   Spectrum noj = fd.radiance(0, true);
