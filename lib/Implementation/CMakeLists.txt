@@ -26,7 +26,6 @@ set(DIR_SOURCES
     brown_nlls_problem.cc
     chisq_convergence.cc
     cloud_3d_effect.cc
-    composite_perturbation.cc
     connor_convergence.cc
     connor_cost_function.cc
     connor_iteration_log.cc
@@ -162,7 +161,6 @@ set(TEST_SOURCES
     chisq_convergence_test.cc
     cloud_3d_effect_test.cc
     composite_initial_guess_full_guess_test.cc
-    composite_perturbation_test.cc
     connor_convergence_test.cc
     connor_cost_function_test.cc
     connor_iteration_log_test.cc

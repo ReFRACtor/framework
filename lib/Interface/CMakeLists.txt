@@ -55,7 +55,6 @@ set(DIR_SOURCES
     optical_properties_init_base.cc
     output.cc
     pcloud.cc
-    perturbation.cc
     pressure.cc
     pressure_imp_base.cc
     problem_state.cc
