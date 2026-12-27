@@ -12,7 +12,7 @@ template<class Archive>
 void IlsGrating::serialize(Archive& ar,
                            [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(IlsImpBase) & FP_NVP(ils_func);
+  ar& FP_BASE_OBJECT_NVP(IlsImpBase) & FP_NVP(ils_func);
 }
 
 FP_IMPLEMENT(IlsGrating);

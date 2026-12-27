@@ -11,7 +11,7 @@ using namespace blitz;
 template<class Archive>
 void IlsFastApply::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Ils) & FP_NVP(scaled_uh_isrf) &
+  ar& FP_BASE_OBJECT_NVP(Ils) & FP_NVP(scaled_uh_isrf) &
       FP_NVP(extract_indices) & FP_NVP(sample_grid) &
       FP_NVP_(high_res_extension) & FP_NVP_(band_name);
   if(version < 1) {
@@ -19,7 +19,7 @@ void IlsFastApply::serialize(Archive& ar, const unsigned int version)
     std::string hdf_band_name_;
     ar& FP_NVP_(hdf_band_name);
   }
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

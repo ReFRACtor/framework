@@ -20,9 +20,7 @@ public:
   //-----------------------------------------------------------------------
   boost::function<AutoDerivative<double>(AutoDerivative<double>)> tgrid;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -92,9 +90,7 @@ protected:
 
   boost::shared_ptr<Pressure> press;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 using SubStateVectorArrayTemperature = SubStateVectorArray<Temperature>;
 }

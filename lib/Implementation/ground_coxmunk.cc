@@ -10,8 +10,7 @@ template<class Archive>
 void GroundCoxmunk::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase) &
-      FP_NVP_(refractive_index);
+  ar& FP_BASE_OBJECT_NVP(GroundImpBase) & FP_NVP_(refractive_index);
 }
 
 FP_IMPLEMENT(GroundCoxmunk);

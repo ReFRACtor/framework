@@ -96,9 +96,7 @@ protected:
   mutable blitz::Array<double, 1> brdf_factors;
   mutable blitz::Array<double, 2> brdf_params;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

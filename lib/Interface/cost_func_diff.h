@@ -210,9 +210,7 @@ protected:
 
 private:
   int d_count{0};
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

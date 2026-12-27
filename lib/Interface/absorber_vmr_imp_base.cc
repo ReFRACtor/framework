@@ -9,7 +9,7 @@ template<class Archive>
 void AbsorberVmrImpBase::serialize(Archive& ar,
                                    [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayAbsorberVmr) &
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayAbsorberVmr) &
       FP_NVP(mapped_pressure) & FP_NVP_(gas_name);
 }
 

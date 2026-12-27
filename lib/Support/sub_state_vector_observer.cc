@@ -11,9 +11,9 @@ void SubStateVectorObserver::serialize(Archive& ar, const unsigned int version)
   // sv_cov_full. So we don't store a copy of this, instead we store
   // the original data and then in load set up these variable to point
   // to this data.
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
-      FP_NVP(sv_full) & FP_NVP(sv_cov_full) & FP_NVP(pstart) & FP_NVP(plen);
-  boost::serialization::split_member(ar, *this, version);
+  ar& FP_BASE_OBJECT_NVP(StateVectorObserver) & FP_NVP(sv_full) &
+      FP_NVP(sv_cov_full) & FP_NVP(pstart) & FP_NVP(plen);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

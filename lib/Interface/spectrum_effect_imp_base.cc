@@ -9,7 +9,7 @@ template<class Archive>
 void SpectrumEffectImpBase::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArraySpectrumEffect);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArraySpectrumEffect);
 }
 
 FP_IMPLEMENT(SpectrumEffectImpBase);

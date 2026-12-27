@@ -10,16 +10,15 @@ template<class Archive>
 void ChapmanBoaRTCache::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CacheInvalidatedObserver) &
-      FP_NVP(chapman_boa);
+  ar& FP_BASE_OBJECT_NVP(CacheInvalidatedObserver) & FP_NVP(chapman_boa);
 }
 
 template<class Archive>
 void ChapmanBoaRT::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransfer) &
-      FP_NVP(spec_bound) & FP_NVP(atm) & FP_NVP(sza);
-  boost::serialization::split_member(ar, *this, version);
+  ar& FP_BASE_OBJECT_NVP(RadiativeTransfer) & FP_NVP(spec_bound) & FP_NVP(atm) &
+      FP_NVP(sza);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

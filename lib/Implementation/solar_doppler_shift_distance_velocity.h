@@ -52,9 +52,7 @@ private:
   double doppler_shift_ = 0.0;       ///< Doppler shift factor.
   bool apply_doppler_shift_ = false; ///< If true, apply doppler shift.
   SolarDopplerShiftDistanceVelocity() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

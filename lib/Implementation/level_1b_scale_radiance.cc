@@ -8,8 +8,7 @@ template<class Archive>
 void Level1bScaleRadiance::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b) & FP_NVP(l1b) &
-      FP_NVP(scaling);
+  ar& FP_BASE_OBJECT_NVP(Level1b) & FP_NVP(l1b) & FP_NVP(scaling);
 }
 
 FP_IMPLEMENT(Level1bScaleRadiance);

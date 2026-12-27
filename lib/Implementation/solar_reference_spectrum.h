@@ -61,9 +61,7 @@ private:
   LinearInterpolate<double, double> ref_spec_interp;
   boost::shared_ptr<SolarDopplerShift> doppler_shift_;
   SolarReferenceSpectrum() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -91,9 +91,7 @@ private:
   StateMappingComposite() { ; }
 
   std::vector<boost::shared_ptr<StateMapping>> mappings;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

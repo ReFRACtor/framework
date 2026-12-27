@@ -168,9 +168,7 @@ protected:
   //-----------------------------------------------------------------------
   boost::shared_ptr<StateMapping> mapping;
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 template<class Base, class ObservableBase>
@@ -329,9 +327,7 @@ protected:
   //-----------------------------------------------------------------------
   boost::shared_ptr<StateMapping> mapping;
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 
@@ -341,9 +337,9 @@ protected:
   void SubStateVectorArray<Base>::serialize(                                   \
       Archive& ar, [[maybe_unused]] const unsigned int version)                \
   {                                                                            \
-    ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorObserver) &          \
-        BOOST_SERIALIZATION_BASE_OBJECT_NVP(Base) & FP_NVP(coeff) &            \
-        FP_NVP(cov) & FP_NVP(mapping);                                         \
+    ar& FP_BASE_OBJECT_NVP(SubStateVectorObserver) &                           \
+        FP_BASE_OBJECT_NVP(Base) & FP_NVP(coeff) & FP_NVP(cov) &               \
+        FP_NVP(mapping);                                                       \
   }                                                                            \
                                                                                \
   FP_IMPLEMENT(Type);
@@ -354,9 +350,9 @@ protected:
   void SubStateVectorArray2<Base, ObservableBase>::serialize(                  \
       Archive& ar, [[maybe_unused]] const unsigned int version)                \
   {                                                                            \
-    ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorObserver) &          \
-        BOOST_SERIALIZATION_BASE_OBJECT_NVP(Base) & FP_NVP(coeff) &            \
-        FP_NVP(cov) & FP_NVP(mapping);                                         \
+    ar& FP_BASE_OBJECT_NVP(SubStateVectorObserver) &                           \
+        FP_BASE_OBJECT_NVP(Base) & FP_NVP(coeff) & FP_NVP(cov) &               \
+        FP_NVP(mapping);                                                       \
   }                                                                            \
                                                                                \
   FP_IMPLEMENT(Type);

@@ -11,8 +11,7 @@ template<class Archive>
 void ExampleMetFile::serialize(Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Meteorology) & FP_NVP_(input) &
-      FP_NVP_(data_index);
+  ar& FP_BASE_OBJECT_NVP(Meteorology) & FP_NVP_(input) & FP_NVP_(data_index);
 }
 
 FP_IMPLEMENT(ExampleMetFile);

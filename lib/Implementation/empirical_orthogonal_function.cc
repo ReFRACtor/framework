@@ -9,8 +9,7 @@ template<class Archive>
 void EmpiricalOrthogonalFunction::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(
-      SubStateVectorArrayInstrumentCorrection) &
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayInstrumentCorrection) &
       FP_NVP(band_name) & FP_NVP(hdf_group) & FP_NVP_(order) &
       FP_NVP_(sounding_number) & FP_NVP_(spec_index) &
       FP_NVP_(eof_depend_on_sounding_number) & FP_NVP_(eof_scale_uncertainty) &

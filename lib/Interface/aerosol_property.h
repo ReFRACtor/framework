@@ -74,9 +74,7 @@ public:
                                    int nscatt = -1) const = 0;
   virtual void print(std::ostream& Os) const { Os << "AerosolProperty"; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

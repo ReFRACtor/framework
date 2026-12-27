@@ -8,8 +8,8 @@ template<class Archive>
 void SampleGridSpectralDomain::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SampleGridImpBase) &
-      FP_NVP(spec_domain) & FP_NVP_(band_name);
+  ar& FP_BASE_OBJECT_NVP(SampleGridImpBase) & FP_NVP(spec_domain) &
+      FP_NVP_(band_name);
 }
 
 FP_IMPLEMENT(SampleGridSpectralDomain);

@@ -8,10 +8,9 @@ using namespace blitz;
 template<class Archive>
 void GroundPiecewise::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase) &
-      FP_NVP_(spectral_points);
+  ar& FP_BASE_OBJECT_NVP(GroundImpBase) & FP_NVP_(spectral_points);
   // ground_interp isn't saved, load() recreates it.
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

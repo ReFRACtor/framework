@@ -8,9 +8,7 @@ template<class Archive>
 void RadiativeTransferSingleWn::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(
-      RadiativeTransferFixedStokesCoefficient) &
-      FP_NVP(atm);
+  ar& FP_BASE_OBJECT_NVP(RadiativeTransferFixedStokesCoefficient) & FP_NVP(atm);
 }
 
 FP_IMPLEMENT(RadiativeTransferSingleWn);

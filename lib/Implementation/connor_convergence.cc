@@ -19,9 +19,8 @@ template<class Archive>
 void ConnorConvergence::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ConvergenceCheck) & FP_NVP(fm) &
-      FP_NVP(threshold) & FP_NVP(max_iteration) & FP_NVP(max_divergence) &
-      FP_NVP(max_chisq);
+  ar& FP_BASE_OBJECT_NVP(ConvergenceCheck) & FP_NVP(fm) & FP_NVP(threshold) &
+      FP_NVP(max_iteration) & FP_NVP(max_divergence) & FP_NVP(max_chisq);
 }
 
 FP_IMPLEMENT(ConnorConvergence);

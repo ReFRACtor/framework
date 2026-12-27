@@ -47,9 +47,7 @@ protected:
       const boost::shared_ptr<AerosolPhaseFunctionHelper>& aer_pf_helper,
       const int num_jacobians = -1) = 0;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

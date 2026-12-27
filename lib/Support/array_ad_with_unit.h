@@ -116,9 +116,7 @@ public:
     return ArrayAdWithUnit<T, D>(value.copy(), units);
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 using ArrayAdWithUnit_double_1 = ArrayAdWithUnit<double, 1>;

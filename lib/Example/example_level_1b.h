@@ -106,9 +106,7 @@ private:
   int data_index_ = 0;
   ExampleLevel1b() = default;
   const std::string group_name = "Level1b";
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -10,8 +10,8 @@ template<class Archive>
 void MaxAPosteriori::serialize(Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModelMeasure) & FP_NVP(Xa) &
-      FP_NVP(Sa) & FP_NVP(Sa_chol) & FP_NVP(Sa_chol_inv);
+  ar& FP_BASE_OBJECT_NVP(ModelMeasure) & FP_NVP(Xa) & FP_NVP(Sa) &
+      FP_NVP(Sa_chol) & FP_NVP(Sa_chol_inv);
 }
 
 FP_IMPLEMENT(MaxAPosteriori);

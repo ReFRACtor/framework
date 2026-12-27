@@ -99,7 +99,7 @@ private:
   template<class Archive>
   void serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
   {
-    ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NoiseModel) & FP_NVP(scale);
+    ar& FP_BASE_OBJECT_NVP(NoiseModel) & FP_NVP(scale);
   }
 };
 }

@@ -508,9 +508,7 @@ public:
 private:
   T val;
   blitz::Array<T, 1> grad;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 //-----------------------------------------------------------------------

@@ -10,7 +10,7 @@ template<class Archive>
 void StokesCoefficientImpBase::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayStokesCoefficient);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayStokesCoefficient);
 }
 
 FP_IMPLEMENT(StokesCoefficientImpBase);

@@ -54,9 +54,7 @@ public:
 private:
   ArrayWithUnit<double, 1> spec_spacing;
   UniformSpectrumSampling() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -8,9 +8,9 @@ template<class Archive>
 void SolarDopplerShiftDistanceVelocity::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarDopplerShift) &
-      FP_NVP_(solar_distance) & FP_NVP_(solar_relative_velocity) &
-      FP_NVP_(doppler_shift) & FP_NVP_(apply_doppler_shift);
+  ar& FP_BASE_OBJECT_NVP(SolarDopplerShift) & FP_NVP_(solar_distance) &
+      FP_NVP_(solar_relative_velocity) & FP_NVP_(doppler_shift) &
+      FP_NVP_(apply_doppler_shift);
 }
 
 FP_IMPLEMENT(SolarDopplerShiftDistanceVelocity);

@@ -11,23 +11,22 @@ template<class Archive>
 void GroundBrdf::serialize(Archive& ar,
                            [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase) &
-      FP_NVP(reference_points) & FP_NVP(desc_band_names) &
-      FP_NVP(num_weight_params) & FP_NVP(num_coeff);
+  ar& FP_BASE_OBJECT_NVP(GroundImpBase) & FP_NVP(reference_points) &
+      FP_NVP(desc_band_names) & FP_NVP(num_weight_params) & FP_NVP(num_coeff);
 }
 
 template<class Archive>
 void GroundBrdfVeg::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundBrdf);
+  ar& FP_BASE_OBJECT_NVP(GroundBrdf);
 }
 
 template<class Archive>
 void GroundBrdfSoil::serialize(Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundBrdf);
+  ar& FP_BASE_OBJECT_NVP(GroundBrdf);
 }
 
 FP_IMPLEMENT(GroundBrdf);

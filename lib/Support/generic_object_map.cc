@@ -10,7 +10,7 @@ void GenericObjectMap::serialize(Archive& ar,
   FP_GENERIC_BASE(GenericObjectMap);
   using MapGenericObject =
       std::map<std::string, boost::shared_ptr<GenericObject>>;
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(MapGenericObject);
+  ar& FP_BASE_OBJECT_NVP(MapGenericObject);
 }
 
 FP_IMPLEMENT(GenericObjectMap);

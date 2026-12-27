@@ -72,9 +72,7 @@ private:
   std::vector<boost::shared_ptr<Ils>> ils_;
   std::vector<std::vector<boost::shared_ptr<InstrumentCorrection>>> inst_corr;
   IlsInstrument() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

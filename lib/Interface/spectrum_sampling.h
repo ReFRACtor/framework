@@ -94,9 +94,7 @@ protected:
 
   int nspectrometer = 0; //< Derived classes should set this.
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -120,9 +118,7 @@ public:
   }
 private:
   IdentitySpectrumSampling() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

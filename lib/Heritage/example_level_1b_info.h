@@ -26,9 +26,7 @@ private:
   boost::shared_ptr<HdfFile> input_;
   ExampleLevel1bInfo() = default;
   const std::string group_name = "Level1b";
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

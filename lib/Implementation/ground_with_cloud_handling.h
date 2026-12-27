@@ -57,9 +57,7 @@ private:
   boost::shared_ptr<Ground> ground_clear_;
   boost::shared_ptr<Ground> ground_cloud_;
   GroundWithCloudHandling() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

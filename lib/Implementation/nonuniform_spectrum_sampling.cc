@@ -11,8 +11,8 @@ template<class Archive>
 void NonuniformSpectrumSampling::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumSampling) &
-      FP_NVP(interpolated_sampling) & FP_NVP(spec_domain);
+  ar& FP_BASE_OBJECT_NVP(SpectrumSampling) & FP_NVP(interpolated_sampling) &
+      FP_NVP(spec_domain);
 }
 
 FP_IMPLEMENT(NonuniformSpectrumSampling);

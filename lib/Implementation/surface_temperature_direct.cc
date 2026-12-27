@@ -10,9 +10,7 @@ template<class Archive>
 void SurfaceTemperatureDirect::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(
-      SubStateVectorArraySurfaceTemperature) &
-      FP_NVP(units);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArraySurfaceTemperature) & FP_NVP(units);
 }
 
 FP_IMPLEMENT(SurfaceTemperatureDirect);

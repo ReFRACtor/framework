@@ -179,9 +179,7 @@ protected:
   boost::shared_ptr<NLLSProblemScaled> scaled_p;
   ConnorSolverMAP() = default;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

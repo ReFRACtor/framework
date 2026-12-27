@@ -80,9 +80,7 @@ public:
 
   void print(std::ostream& Os) const { Os << value << " " << units.name(); }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 using AutoDerivativeWithUnitDouble = AutoDerivativeWithUnit<double>;
 }

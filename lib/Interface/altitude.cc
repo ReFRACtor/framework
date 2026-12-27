@@ -7,7 +7,7 @@ template<class Archive>
 void Altitude::serialize(Archive& ar,
                          [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableAltitude);
+  ar& FP_BASE_OBJECT_NVP(ObservableAltitude);
 }
 
 FP_IMPLEMENT(Altitude);

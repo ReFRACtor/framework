@@ -7,8 +7,8 @@ template<class Archive>
 void Aerosol::serialize(Archive& ar,
                         [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableAerosol);
+  ar& FP_BASE_OBJECT_NVP(StateVectorObserver) &
+      FP_BASE_OBJECT_NVP(ObservableAerosol);
 }
 
 FP_IMPLEMENT(Aerosol);

@@ -10,8 +10,8 @@ template<class Archive>
 void InitialGuessValue::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(InitialGuessBuilder) &
-      FP_NVP_(apriori) & FP_NVP_(initial_guess) & FP_NVP_(apriori_covariance);
+  ar& FP_BASE_OBJECT_NVP(InitialGuessBuilder) & FP_NVP_(apriori) &
+      FP_NVP_(initial_guess) & FP_NVP_(apriori_covariance);
 }
 
 FP_IMPLEMENT(InitialGuessValue);

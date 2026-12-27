@@ -76,9 +76,7 @@ protected:
   }
   NLLSSolverGSLSM() : FDF_params(gsl_multifit_nlinear_default_parameters()) {}
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 }; // class NLLSProblemGSLSM
 
 }

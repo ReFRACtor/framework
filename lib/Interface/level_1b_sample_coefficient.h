@@ -70,9 +70,7 @@ public:
     Os << "Level1bSampleCoefficient";
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 } // End of FullPhysics namespace
 

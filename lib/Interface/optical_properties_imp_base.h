@@ -35,9 +35,7 @@ public:
     Os << "AerosolPhaseFunctionHelper";
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -59,9 +57,7 @@ public:
 private:
   std::vector<ArrayAd<double, 3>> aerosol_pf_moments_in;
   AerosolPhaseFunctionPassThruHelper() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -83,9 +79,7 @@ private:
   double wn = 0.0;
   boost::shared_ptr<Aerosol> aerosol_;
   AerosolPhaseFunctionComputeHelper() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -308,9 +302,7 @@ protected:
   ArrayAd<double, 1> atmosphere_blackbody_;
   AutoDerivative<double> surface_blackbody_;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

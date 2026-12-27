@@ -7,8 +7,8 @@ template<class Archive>
 void FdForwardModel::serialize(Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ForwardModel) & FP_NVP(real_fm) &
-      FP_NVP(statev) & FP_NVP(perturb);
+  ar& FP_BASE_OBJECT_NVP(ForwardModel) & FP_NVP(real_fm) & FP_NVP(statev) &
+      FP_NVP(perturb);
 }
 
 FP_IMPLEMENT(FdForwardModel);

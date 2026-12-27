@@ -11,7 +11,7 @@ using namespace blitz;
 template<class Archive>
 void Absco::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GasAbsorption);
+  ar& FP_BASE_OBJECT_NVP(GasAbsorption);
 }
 
 FP_IMPLEMENT(Absco);

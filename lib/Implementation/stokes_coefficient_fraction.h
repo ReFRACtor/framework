@@ -45,9 +45,7 @@ protected:
 private:
   blitz::Array<double, 2> stokes_coeff_parallel;
   StokesCoefficientFraction() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

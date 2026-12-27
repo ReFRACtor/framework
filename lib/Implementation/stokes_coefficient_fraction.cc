@@ -8,7 +8,7 @@ template<class Archive>
 void StokesCoefficientFraction::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StokesCoefficientImpBase) &
+  ar& FP_BASE_OBJECT_NVP(StokesCoefficientImpBase) &
       FP_NVP(stokes_coeff_parallel);
 }
 

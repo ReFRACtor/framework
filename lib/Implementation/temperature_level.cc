@@ -14,7 +14,7 @@ template<class Archive>
 void TemperatureLevel::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureImpBase);
+  ar& FP_BASE_OBJECT_NVP(TemperatureImpBase);
 }
 
 FP_IMPLEMENT(TemperatureLevel);

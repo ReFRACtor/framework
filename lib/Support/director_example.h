@@ -40,9 +40,7 @@ protected:
 private:
   int value_to_add_ = 0;
   std::string name_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -73,9 +71,7 @@ public:
 private:
   boost::weak_ptr<DirectorExample> a_;
   DirectorExampleWeakPtr() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -133,9 +129,7 @@ private:
   boost::shared_ptr<DirectorExample> value_;
   std::vector<int> t_;
   std::vector<std::vector<int>> t2_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

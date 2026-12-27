@@ -33,7 +33,7 @@ void Brdf_Lin_Sup_Masters::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Brdf_Lin_Sup_Masters);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -71,7 +71,7 @@ void Brdf_Sup_Masters::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Brdf_Sup_Masters);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -109,7 +109,7 @@ void Lidort_Inputs::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Lidort_Inputs);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -147,7 +147,7 @@ void Lidort_Masters::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Lidort_Masters);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -185,7 +185,7 @@ void Lidort_L_Inputs::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Lidort_L_Inputs);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -223,7 +223,7 @@ void Lidort_Lcs_Masters::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Lidort_Lcs_Masters);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -261,7 +261,7 @@ void Lidort_Lps_Masters::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(Lidort_Lps_Masters);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -300,7 +300,7 @@ void Lidort_Brdf_Sup_Accessories::serialize(Archive& ar,
 {
   FP_GENERIC_BASE(Lidort_Brdf_Sup_Accessories);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

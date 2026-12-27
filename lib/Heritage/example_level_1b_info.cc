@@ -9,7 +9,7 @@ template<class Archive>
 void ExampleLevel1bInfo::serialize(Archive& ar,
                                    [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1bInfo) & FP_NVP_(input);
+  ar& FP_BASE_OBJECT_NVP(Level1bInfo) & FP_NVP_(input);
 }
 
 FP_IMPLEMENT(ExampleLevel1bInfo);

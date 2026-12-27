@@ -542,12 +542,7 @@ private:
 
   // Serialization support
   Fo_Dtwpgeometry_Master() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 //-----------------------------------------------------------------------
@@ -1371,12 +1366,7 @@ private:
 
   // Serialization support
   Fo_Sswpgeometry_Master() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 //-----------------------------------------------------------------------
@@ -2625,12 +2615,7 @@ private:
 
   // Serialization support
   Fo_Scalarss_Rtcalcs_I() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 //-----------------------------------------------------------------------
@@ -4223,12 +4208,7 @@ private:
 
   // Serialization support
   Fo_Scalarss_Rtcalcs_Ilps() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 //-----------------------------------------------------------------------
@@ -4348,12 +4328,7 @@ private:
 
   // Serialization support
   Fo_Scalarss_Spherfuncs() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 //-----------------------------------------------------------------------
@@ -5197,12 +5172,7 @@ private:
 
   // Serialization support
   Fo_Thermal_Rtcalcs_I() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 //-----------------------------------------------------------------------
@@ -6278,12 +6248,7 @@ private:
 
   // Serialization support
   Fo_Thermal_Rtcalcs_Ilps() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 }

@@ -8,8 +8,8 @@ template<class Archive>
 void MaxAPosterioriStandard::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModelMeasureStandard) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(MaxAPosteriori);
+  ar& FP_BASE_OBJECT_NVP(ModelMeasureStandard) &
+      FP_BASE_OBJECT_NVP(MaxAPosteriori);
 }
 
 FP_IMPLEMENT(MaxAPosterioriStandard);

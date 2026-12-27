@@ -10,7 +10,7 @@ template<class Archive>
 void SolarAbsorptionAndContinuum::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarModel) & FP_NVP_(doppler_shift) &
+  ar& FP_BASE_OBJECT_NVP(SolarModel) & FP_NVP_(doppler_shift) &
       FP_NVP_(absorption_spectrum) & FP_NVP_(continuum_spectrum);
 }
 

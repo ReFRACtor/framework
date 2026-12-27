@@ -9,7 +9,7 @@ template<class Archive>
 void ScaleCloudDirect::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayScaleCloud);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayScaleCloud);
 }
 
 FP_IMPLEMENT(ScaleCloudDirect);

@@ -11,8 +11,8 @@ template<class Archive>
 void NLLSSolverGSLSM::serialize(Archive& ar,
                                 [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSSolver) & FP_NVP(X_tol) &
-      FP_NVP(G_tol) & FP_NVP(F_tol);
+  ar& FP_BASE_OBJECT_NVP(NLLSSolver) & FP_NVP(X_tol) & FP_NVP(G_tol) &
+      FP_NVP(F_tol);
   // Note that we can't easily serialize FDF_params. Because this
   // contains function pointers, I don't even think we could serialize
   // this even in princple. We could pull out a number of the non function

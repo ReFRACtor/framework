@@ -8,8 +8,7 @@ template<class Archive>
 void MeyerMLProblem::serialize(Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModelMeasureMeyer) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(MaxLikelihood);
+  ar& FP_BASE_OBJECT_NVP(ModelMeasureMeyer) & FP_BASE_OBJECT_NVP(MaxLikelihood);
 }
 
 FP_IMPLEMENT(MeyerMLProblem);

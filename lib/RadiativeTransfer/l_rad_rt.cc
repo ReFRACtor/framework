@@ -9,7 +9,7 @@ template<class Archive>
 void LRadRtBase::serialize(Archive& ar,
                            [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverRtAtmosphere) & FP_NVP_(atm) &
+  ar& FP_BASE_OBJECT_NVP(ObserverRtAtmosphere) & FP_NVP_(atm) &
       FP_NVP_(ground) & FP_NVP(use_first_order_scatt_calc) &
       FP_NVP(do_second_order) & FP_NVP(sza) & FP_NVP(zen) & FP_NVP(azm) &
       FP_NVP(wmin) & FP_NVP(wmax) & FP_NVP(driver);
@@ -21,11 +21,11 @@ void LRadRt::serialize(Archive& ar, const unsigned int version)
   if(version == 0) {
     // We didn't have LRadRtBase originally, so use the older
     // interface for older data
-    ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransferSingleWn) &
-        BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverRtAtmosphere) &
-        FP_NVP_(ground) & FP_NVP(use_first_order_scatt_calc) &
-        FP_NVP(do_second_order) & FP_NVP(sza) & FP_NVP(zen) & FP_NVP(azm) &
-        FP_NVP(wmin) & FP_NVP(wmax) & FP_NVP(rt) & FP_NVP(driver);
+    ar& FP_BASE_OBJECT_NVP(RadiativeTransferSingleWn) &
+        FP_BASE_OBJECT_NVP(ObserverRtAtmosphere) & FP_NVP_(ground) &
+        FP_NVP(use_first_order_scatt_calc) & FP_NVP(do_second_order) &
+        FP_NVP(sza) & FP_NVP(zen) & FP_NVP(azm) & FP_NVP(wmin) & FP_NVP(wmax) &
+        FP_NVP(rt) & FP_NVP(driver);
     // Because of the inheritance structure, LRadRtBase doesn't have
     // access to the atm in the RadiativeTransferSingleWn. So we have
     // a copy, which we need to make explicit because the Old
@@ -33,19 +33,16 @@ void LRadRt::serialize(Archive& ar, const unsigned int version)
     atm_ = atm;
     return;
   }
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(LRadRtBase) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransferSingleWn) &
-      FP_NVP(rt);
+  ar& FP_BASE_OBJECT_NVP(LRadRtBase) &
+      FP_BASE_OBJECT_NVP(RadiativeTransferSingleWn) & FP_NVP(rt);
 }
 
 template<class Archive>
 void LRadRtFixedStokesCoefficient::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(LRadRtBase) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(
-          RadiativeTransferFixedStokesCoefficient) &
-      FP_NVP(rt);
+  ar& FP_BASE_OBJECT_NVP(LRadRtBase) &
+      FP_BASE_OBJECT_NVP(RadiativeTransferFixedStokesCoefficient) & FP_NVP(rt);
 }
 
 FP_IMPLEMENT(LRadRtBase);

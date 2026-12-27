@@ -10,7 +10,7 @@ template<class Archive>
 void TemperatureMet::serialize(Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureOffset) & FP_NVP(met);
+  ar& FP_BASE_OBJECT_NVP(TemperatureOffset) & FP_NVP(met);
 }
 
 FP_IMPLEMENT(TemperatureMet);

@@ -11,7 +11,7 @@ void HdfFile::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(HdfFile);
   ar& FP_NVP(fname) & FP_NVP_(mode);
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 template<class Archive>
 void HdfFile::save([[maybe_unused]] Archive& ar,

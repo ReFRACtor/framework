@@ -10,9 +10,9 @@ template<class Archive>
 void SolarContinuumTable::serialize(Archive& ar,
                                     [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarContinuumSpectrum) &
-      FP_NVP(domain_unit) & FP_NVP(range_unit) & FP_NVP(table) &
-      FP_NVP(convert_from_photon) & FP_NVP(hdf_file_name) & FP_NVP(hdf_group);
+  ar& FP_BASE_OBJECT_NVP(SolarContinuumSpectrum) & FP_NVP(domain_unit) &
+      FP_NVP(range_unit) & FP_NVP(table) & FP_NVP(convert_from_photon) &
+      FP_NVP(hdf_file_name) & FP_NVP(hdf_group);
 }
 
 FP_IMPLEMENT(SolarContinuumTable);

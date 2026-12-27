@@ -11,9 +11,8 @@ using namespace blitz;
 template<class Archive>
 void PCARt::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(
-      RadiativeTransferFixedStokesCoefficient) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverRtAtmosphere)
+  ar& FP_BASE_OBJECT_NVP(RadiativeTransferFixedStokesCoefficient) &
+      FP_BASE_OBJECT_NVP(ObserverRtAtmosphere)
 
       & FP_NVP(atm) & FP_NVP(primary_absorber) & FP_NVP(bin_method) &
       FP_NVP(num_bins) & FP_NVP(num_eofs) & FP_NVP(num_gas) &

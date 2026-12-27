@@ -9,9 +9,8 @@ template<class Archive>
 void RadiativeTransferFixedStokesCoefficient::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransfer) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableNamedSpectrumPtrVec) &
-      FP_NVP(stokes_coef);
+  ar& FP_BASE_OBJECT_NVP(RadiativeTransfer) &
+      FP_BASE_OBJECT_NVP(ObservableNamedSpectrumPtrVec) & FP_NVP(stokes_coef);
 }
 
 FP_IMPLEMENT(RadiativeTransferFixedStokesCoefficient);

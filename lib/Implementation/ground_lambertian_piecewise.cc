@@ -10,7 +10,7 @@ template<class Archive>
 void GroundLambertianPiecewise::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundPiecewise);
+  ar& FP_BASE_OBJECT_NVP(GroundPiecewise);
 }
 
 FP_IMPLEMENT(GroundLambertianPiecewise);

@@ -35,7 +35,7 @@ void {{ master.class_name }}::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE({{ master.class_name }});
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

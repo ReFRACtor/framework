@@ -12,8 +12,8 @@ template<class Archive>
 void GroundEmissivityPolynomial::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase) &
-      FP_NVP(reference_points) & FP_NVP(desc_band_names);
+  ar& FP_BASE_OBJECT_NVP(GroundImpBase) & FP_NVP(reference_points) &
+      FP_NVP(desc_band_names);
 }
 
 FP_IMPLEMENT(GroundEmissivityPolynomial);

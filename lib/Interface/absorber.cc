@@ -8,8 +8,8 @@ template<class Archive>
 void Absorber::serialize(Archive& ar,
                          [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableAbsorber);
+  ar& FP_BASE_OBJECT_NVP(StateVectorObserver) &
+      FP_BASE_OBJECT_NVP(ObservableAbsorber);
 }
 
 FP_IMPLEMENT(Absorber);

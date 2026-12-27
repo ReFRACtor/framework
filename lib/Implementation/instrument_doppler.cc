@@ -9,8 +9,7 @@ template<class Archive>
 void InstrumentDoppler::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase) &
-      FP_NVP(vel_units);
+  ar& FP_BASE_OBJECT_NVP(SpectrumEffectImpBase) & FP_NVP(vel_units);
 }
 
 FP_IMPLEMENT(InstrumentDoppler);

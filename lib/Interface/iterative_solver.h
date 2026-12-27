@@ -272,9 +272,7 @@ protected:
 private:
   std::vector<blitz::Array<double, 1>> Accepted_points;
   std::vector<double> Cost_at_accepted_points;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

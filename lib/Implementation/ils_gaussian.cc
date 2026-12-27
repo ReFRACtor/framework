@@ -6,8 +6,7 @@ using namespace blitz;
 template<class Archive>
 void IlsGaussian::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(IlsFunction) & FP_NVP(gamma) &
-      FP_NVP_(band_name);
+  ar& FP_BASE_OBJECT_NVP(IlsFunction) & FP_NVP(gamma) & FP_NVP_(band_name);
   if(version < 1) {
     // Written by 1.x, nothing used it
     std::string hdf_band_name_;

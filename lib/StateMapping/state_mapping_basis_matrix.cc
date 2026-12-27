@@ -8,8 +8,8 @@ template<class Archive>
 void StateMappingBasisMatrix::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateMapping) &
-      FP_NVP_(basis_matrix) & FP_NVP_(inverse_basis_matrix);
+  ar& FP_BASE_OBJECT_NVP(StateMapping) & FP_NVP_(basis_matrix) &
+      FP_NVP_(inverse_basis_matrix);
 }
 
 FP_IMPLEMENT(StateMappingBasisMatrix);

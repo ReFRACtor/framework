@@ -199,10 +199,7 @@ private:
   friend class boost::serialization::access;
   template<class Archive> void serialize(Archive& ar, const unsigned int)
   {
-    ar& boost::serialization::make_nvp(
-        "Observable",
-        boost::serialization::base_object<Observable<ObservableLoadTest>>(
-            *this)) &
+    ar& FP_NVP2("Observable", FP_BASE_OBJECT(Observable<ObservableLoadTest>)) &
         FP_NVP_(v);
   }
 };
@@ -227,18 +224,12 @@ private:
   friend class boost::serialization::access;
   template<class Archive> void save(Archive& ar, const unsigned int) const
   {
-    ar << boost::serialization::make_nvp(
-              "Observer",
-              boost::serialization::base_object<Observer<ObservableLoadTest>>(
-                  *this))
+    ar << FP_NVP2("Observer", FP_BASE_OBJECT(Observer<ObservableLoadTest>))
        << FP_NVP(observed);
   }
   template<class Archive> void load(Archive& ar, const unsigned int)
   {
-    ar >> boost::serialization::make_nvp(
-              "Observer",
-              boost::serialization::base_object<Observer<ObservableLoadTest>>(
-                  *this)) >>
+    ar >> FP_NVP2("Observer", FP_BASE_OBJECT(Observer<ObservableLoadTest>)) >>
         FP_NVP(observed);
     observed->add_observer(*this);
   }

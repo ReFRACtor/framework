@@ -149,9 +149,7 @@ private:
   // this class, except make it available to StateVectorObservers when
   // they are attached.
   int pstart{0};
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

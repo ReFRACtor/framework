@@ -7,7 +7,7 @@ template<class Archive>
 void StateVectorObserver::serialize(Archive& ar,
                                     [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverStateVector);
+  ar& FP_BASE_OBJECT_NVP(ObserverStateVector);
 }
 
 FP_IMPLEMENT(StateVectorObserver);

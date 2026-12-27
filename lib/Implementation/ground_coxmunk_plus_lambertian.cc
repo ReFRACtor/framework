@@ -9,8 +9,7 @@ template<class Archive>
 void GroundCoxmunkPlusLambertian::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Ground) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorProxy) &
+  ar& FP_BASE_OBJECT_NVP(Ground) & FP_BASE_OBJECT_NVP(SubStateVectorProxy) &
       FP_NVP_(coxmunk) & FP_NVP_(lambertian);
 }
 

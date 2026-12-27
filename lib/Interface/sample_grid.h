@@ -43,9 +43,7 @@ public:
   virtual SpectralDomain pixel_grid() const { return this->sample_grid(); }
   virtual void print(std::ostream& Os) const { Os << "SampleGrid"; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -8,7 +8,7 @@ template<class Archive>
 void OpticalPropertiesWrtRt::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(OpticalPropertiesInitBase);
+  ar& FP_BASE_OBJECT_NVP(OpticalPropertiesInitBase);
 }
 
 FP_IMPLEMENT(OpticalPropertiesWrtRt);

@@ -26,9 +26,7 @@ private:
   double gamma = 0.0;
   std::string band_name_;
   IlsGaussian() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

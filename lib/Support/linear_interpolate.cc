@@ -15,13 +15,11 @@ template<class Archive>
 void Return1Point<TX, TY>::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  boost::serialization::void_cast_register<Return1Point<TX, TY>,
-                                           InterpolatePoint<TX, TY>>();
+  register_serialized_base<Return1Point<TX, TY>, InterpolatePoint<TX, TY>>();
   // InterpolatePoint isn't a GenericObject, so the cast above doesn't
   // lead there: register it too, for writing through a GenericObject
   // pointer.
-  boost::serialization::void_cast_register<Return1Point<TX, TY>,
-                                           GenericObject>();
+  register_serialized_base<Return1Point<TX, TY>, GenericObject>();
   ar& FP_NVP_(x0) & FP_NVP_(y0);
 }
 
@@ -30,13 +28,12 @@ template<class Archive>
 void LinearInterpolate2Point<TX, TY>::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  boost::serialization::void_cast_register<LinearInterpolate2Point<TX, TY>,
-                                           InterpolatePoint<TX, TY>>();
+  register_serialized_base<LinearInterpolate2Point<TX, TY>,
+                           InterpolatePoint<TX, TY>>();
   // InterpolatePoint isn't a GenericObject, so the cast above doesn't
   // lead there: register it too, for writing through a GenericObject
   // pointer.
-  boost::serialization::void_cast_register<LinearInterpolate2Point<TX, TY>,
-                                           GenericObject>();
+  register_serialized_base<LinearInterpolate2Point<TX, TY>, GenericObject>();
   ar& FP_NVP_(x0) & FP_NVP_(x1) & FP_NVP_(y0) & FP_NVP_(delta_y0);
 }
 
@@ -45,8 +42,7 @@ template<class Archive>
 void LinearInterpolate<TX, TY>::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  boost::serialization::void_cast_register<LinearInterpolate<TX, TY>,
-                                           GenericObject>();
+  register_serialized_base<LinearInterpolate<TX, TY>, GenericObject>();
   ar& FP_NVP(inter) & FP_NVP(out_of_range);
 }
 

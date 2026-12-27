@@ -9,11 +9,10 @@ template<class Archive>
 void MaxAPosterioriSqrtConstraint::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModelMeasureStandard) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(MaxAPosteriori) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(
-          ObservableMaxAPosterioriSqrtConstraint) &
-      FP_NVP(K_x) & FP_NVP(msrmnt_jacobian_x) & FP_NVP_(mapping);
+  ar& FP_BASE_OBJECT_NVP(ModelMeasureStandard) &
+      FP_BASE_OBJECT_NVP(MaxAPosteriori) &
+      FP_BASE_OBJECT_NVP(ObservableMaxAPosterioriSqrtConstraint) & FP_NVP(K_x) &
+      FP_NVP(msrmnt_jacobian_x) & FP_NVP_(mapping);
 }
 
 FP_IMPLEMENT(MaxAPosterioriSqrtConstraint);

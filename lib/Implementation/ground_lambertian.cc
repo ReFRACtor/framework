@@ -11,8 +11,8 @@ using namespace blitz;
 template<class Archive>
 void GroundLambertian::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase) &
-      FP_NVP(reference_points) & FP_NVP(desc_band_names);
+  ar& FP_BASE_OBJECT_NVP(GroundImpBase) & FP_NVP(reference_points) &
+      FP_NVP(desc_band_names);
   // Older version didn't have the polynomial_unit_, instead it
   // was always inv_cm
   if(version > 0)

@@ -43,9 +43,7 @@ public:
   void sv_name(const std::vector<std::string>& V) { sv_name_ = V; }
 private:
   std::vector<std::string> sv_name_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -8,7 +8,7 @@ template<class Archive>
 void RayleighYoung::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RayleighImpBase);
+  ar& FP_BASE_OBJECT_NVP(RayleighImpBase);
 }
 
 FP_IMPLEMENT(RayleighYoung);

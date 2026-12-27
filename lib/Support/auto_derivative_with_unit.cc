@@ -8,8 +8,7 @@ template<class Archive>
 void AutoDerivativeWithUnit<T>::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  boost::serialization::void_cast_register<AutoDerivativeWithUnit<T>,
-                                           GenericObject>();
+  register_serialized_base<AutoDerivativeWithUnit<T>, GenericObject>();
   ar& FP_NVP(value) & FP_NVP(units);
 }
 

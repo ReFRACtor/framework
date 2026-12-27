@@ -9,10 +9,9 @@ template<class Archive>
 void IlsInstrument::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Instrument) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverIls) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverInstrumentCorrection) &
-      FP_NVP_(ils) & FP_NVP(inst_corr);
+  ar& FP_BASE_OBJECT_NVP(Instrument) & FP_BASE_OBJECT_NVP(ObserverIls) &
+      FP_BASE_OBJECT_NVP(ObserverInstrumentCorrection) & FP_NVP_(ils) &
+      FP_NVP(inst_corr);
 }
 
 FP_IMPLEMENT(IlsInstrument);

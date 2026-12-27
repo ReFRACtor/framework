@@ -9,7 +9,7 @@ template<class Archive>
 void CostFuncDiff::serialize(Archive& ar,
                              [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CostFunc) & FP_NVP(d_count);
+  ar& FP_BASE_OBJECT_NVP(CostFunc) & FP_NVP(d_count);
 }
 
 FP_IMPLEMENT(CostFuncDiff);

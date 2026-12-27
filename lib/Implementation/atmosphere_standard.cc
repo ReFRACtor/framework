@@ -18,17 +18,16 @@ using namespace blitz;
 template<class Archive>
 void AtmosphereStandard::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RtAtmosphere) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverAerosol) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure);
+  ar& FP_BASE_OBJECT_NVP(RtAtmosphere) & FP_BASE_OBJECT_NVP(ObserverAerosol) &
+      FP_BASE_OBJECT_NVP(ObserverPressure);
   // Older version didn't ObserverAbsorber.
   if(version > 0)
-    ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverAbsorber);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CacheInvalidatedObserver) &
-      FP_NVP(absorber) & FP_NVP(pressure) & FP_NVP(temperature) &
-      FP_NVP(aerosol) & FP_NVP(rh) & FP_NVP(ground_ptr) & FP_NVP(rayleigh) &
-      FP_NVP(surface_temp) & FP_NVP(constant) & FP_NVP(alt) &
-      FP_NVP(sv_jac_size) & FP_NVP(nlay) & FP_NVP(can_cache_channel);
+    ar& FP_BASE_OBJECT_NVP(ObserverAbsorber);
+  ar& FP_BASE_OBJECT_NVP(CacheInvalidatedObserver) & FP_NVP(absorber) &
+      FP_NVP(pressure) & FP_NVP(temperature) & FP_NVP(aerosol) & FP_NVP(rh) &
+      FP_NVP(ground_ptr) & FP_NVP(rayleigh) & FP_NVP(surface_temp) &
+      FP_NVP(constant) & FP_NVP(alt) & FP_NVP(sv_jac_size) & FP_NVP(nlay) &
+      FP_NVP(can_cache_channel);
 }
 
 FP_IMPLEMENT(AtmosphereStandard);

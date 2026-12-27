@@ -109,9 +109,7 @@ private:
 
   std::vector<boost::shared_ptr<SampleGrid>> disp_;
   SpectralWindowRange() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

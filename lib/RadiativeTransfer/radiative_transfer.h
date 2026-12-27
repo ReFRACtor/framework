@@ -113,9 +113,7 @@ protected:
                    boost::optional<std::string> message =
                        boost::optional<std::string>()) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

@@ -13,9 +13,8 @@ using namespace blitz;
 template<class Archive>
 void MultiScattBrdfDriver::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpurrBrdfDriver) & FP_NVP_(nstream) &
-      FP_NVP_(nmoment);
-  boost::serialization::split_member(ar, *this, version);
+  ar& FP_BASE_OBJECT_NVP(SpurrBrdfDriver) & FP_NVP_(nstream) & FP_NVP_(nmoment);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

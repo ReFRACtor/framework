@@ -77,9 +77,7 @@ public:
                                         int index) const = 0;
   virtual void print(std::ostream& Os) const { Os << "InitialGuessBuilder"; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -138,9 +136,7 @@ public:
   CompositeInitialGuess() = default;
 private:
   std::list<boost::shared_ptr<InitialGuessBuilder>> blist;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

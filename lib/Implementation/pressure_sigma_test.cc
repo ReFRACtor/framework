@@ -21,7 +21,7 @@ public:
   int data{0};
   template<class Archive> void serialize(Archive& ar, const unsigned int)
   {
-    ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure) & FP_NVP(data);
+    ar& FP_BASE_OBJECT_NVP(ObserverPressure) & FP_NVP(data);
   }
 };
 }

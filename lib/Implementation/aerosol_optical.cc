@@ -11,12 +11,10 @@ template<class Archive>
 void AerosolOptical::serialize(Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Aerosol) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverAerosolExtinction) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverAerosolProperty) &
-      FP_NVP(aext) & FP_NVP(aprop) & FP_NVP(press) & FP_NVP(rh) &
-      FP_NVP_(reference_wn);
+  ar& FP_BASE_OBJECT_NVP(Aerosol) & FP_BASE_OBJECT_NVP(ObserverPressure) &
+      FP_BASE_OBJECT_NVP(ObserverAerosolExtinction) &
+      FP_BASE_OBJECT_NVP(ObserverAerosolProperty) & FP_NVP(aext) &
+      FP_NVP(aprop) & FP_NVP(press) & FP_NVP(rh) & FP_NVP_(reference_wn);
 }
 
 FP_IMPLEMENT(AerosolOptical);

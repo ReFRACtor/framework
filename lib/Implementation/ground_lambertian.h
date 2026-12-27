@@ -80,9 +80,7 @@ private:
   ArrayWithUnit<double, 1> reference_points;
   std::vector<std::string> desc_band_names;
   Unit polynomial_unit_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

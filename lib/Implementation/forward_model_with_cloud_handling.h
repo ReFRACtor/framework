@@ -51,9 +51,7 @@ public:
     Os << "Cloud Fraction: " << cloud_fraction();
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 using SubStateVectorArrayCloudFraction = SubStateVectorArray<CloudFraction>;
@@ -91,9 +89,7 @@ public:
   }
 private:
   CloudFractionFromState() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -201,9 +197,7 @@ private:
   std::vector<boost::shared_ptr<GenericObjectWithCloudHandling>>
       cloud_handling_vector_;
   ForwardModelWithCloudHandling() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

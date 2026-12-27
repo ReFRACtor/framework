@@ -111,9 +111,7 @@ private:
   boost::array<boost::rational<int>, number_base_unit> base_unit_powers_;
   double conversion_to_si_ = 0.0;
   std::string name_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 Unit pow(const Unit& Dunit, const boost::rational<int>& Exponent);

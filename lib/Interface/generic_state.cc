@@ -7,8 +7,8 @@ template<class Archive>
 void GenericState::serialize(Archive& ar,
                              [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableGenericState);
+  ar& FP_BASE_OBJECT_NVP(StateVectorObserver) &
+      FP_BASE_OBJECT_NVP(ObservableGenericState);
 }
 
 SUB_STATE_VECTOR_ARRAY_SERIALIZE(GenericState, SubStateVectorArrayGenericState);
@@ -17,7 +17,7 @@ template<class Archive>
 void GenericStateImpBase::serialize(Archive& ar,
                                     [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayGenericState);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayGenericState);
 }
 
 FP_IMPLEMENT(GenericStateImpBase);

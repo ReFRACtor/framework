@@ -344,9 +344,7 @@ protected:
   static double rcond;
   ConnorSolver() = default;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -412,9 +410,7 @@ private:
   blitz::Array<double, 1> dx_;
   FitStatistic fstat_;
   ConnorSolverState() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 inline std::istream& operator>>(std::istream& Is, ConnorSolver& Solve)

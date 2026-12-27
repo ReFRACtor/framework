@@ -14,14 +14,13 @@ void PressureImpBaseCache::serialize(
   // cast to GenericObject: register ours, for writing through a
   // GenericObject pointer.
   FP_GENERIC_BASE(PressureImpBaseCache);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalculationCache);
+  ar& FP_BASE_OBJECT_NVP(CalculationCache);
 }
 
 template<class Archive>
 void PressureImpBase::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayPressure) &
-      FP_NVP(cache);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayPressure) & FP_NVP(cache);
   // Older version didn't have the type_preference_, instead it
   // was always PREFER_INCREASING_PRESSURE
   if(version > 0)

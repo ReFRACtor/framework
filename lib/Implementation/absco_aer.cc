@@ -10,9 +10,9 @@ using namespace blitz;
 template<class Archive>
 void AbscoAer::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Absco) & FP_NVP(cache_nline) &
-      FP_NVP_(itype) & FP_NVP(hfile) & FP_NVP(sb) & FP_NVP_(table_scale);
-  boost::serialization::split_member(ar, *this, version);
+  ar& FP_BASE_OBJECT_NVP(Absco) & FP_NVP(cache_nline) & FP_NVP_(itype) &
+      FP_NVP(hfile) & FP_NVP(sb) & FP_NVP_(table_scale);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

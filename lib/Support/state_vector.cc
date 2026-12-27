@@ -11,8 +11,8 @@ template<class Archive>
 void StateVector::serialize(Archive& ar,
                             [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableStateVector) & FP_NVP_(x) &
-      FP_NVP_(cov) & FP_NVP(pstart);
+  ar& FP_BASE_OBJECT_NVP(ObservableStateVector) & FP_NVP_(x) & FP_NVP_(cov) &
+      FP_NVP(pstart);
   // Not 100% sure we want to keep pstart. For now we'll do that, but
   // may need to revisit this. Might want it reset to 1?
 }

@@ -6,12 +6,12 @@ using namespace FullPhysics;
 template<class Archive>
 void Observation::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StackedRadianceMixin);
+  ar& FP_BASE_OBJECT_NVP(StackedRadianceMixin);
   // Older version wasn't an observable. If we don't load anything,
   // then none of the observable stuff is set up, which is actually
   // what we want to older serialization
   if(version > 0)
-    ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableObservation);
+    ar& FP_BASE_OBJECT_NVP(ObservableObservation);
 }
 
 FP_IMPLEMENT(Observation);

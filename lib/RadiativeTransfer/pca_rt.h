@@ -180,9 +180,7 @@ private:
   mutable boost::shared_ptr<PCABinning> pca_bin;
   mutable std::vector<boost::shared_ptr<PCAEigenSolver>> pca_solvers;
   PCARt() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

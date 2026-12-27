@@ -7,8 +7,7 @@ template<class Archive>
 void HresWrapper::serialize(Archive& ar,
                             [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransferSingleWn) &
-      FP_NVP_(rt);
+  ar& FP_BASE_OBJECT_NVP(RadiativeTransferSingleWn) & FP_NVP_(rt);
 }
 
 FP_IMPLEMENT(HresWrapper);

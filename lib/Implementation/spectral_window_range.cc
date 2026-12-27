@@ -11,7 +11,7 @@ template<class Archive>
 void SpectralWindowRange::serialize(Archive& ar,
                                     [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectralWindow) & FP_NVP_(range) &
+  ar& FP_BASE_OBJECT_NVP(SpectralWindow) & FP_NVP_(range) &
       FP_NVP_(bad_sample_mask) & FP_NVP_(disp);
 }
 

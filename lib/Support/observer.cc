@@ -10,7 +10,7 @@ void CacheInvalidatedObserver::serialize(Archive& ar,
   FP_GENERIC_BASE(CacheInvalidatedObserver);
   std::string p = "empty";
   ar& FP_NVP2("placeholder", p);
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

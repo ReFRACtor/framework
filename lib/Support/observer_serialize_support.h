@@ -40,7 +40,7 @@ observer_entries_to_write(const std::list<boost::weak_ptr<T>>& Lst)
     FP_GENERIC_BASE(Observer##NAME);                                           \
     std::string p = "empty";                                                   \
     ar& FP_NVP2("placeholder", p);                                             \
-    boost::serialization::split_member(ar, *this, version);                    \
+    FP_SPLIT_SAVE_LOAD(ar, version);                                           \
   }                                                                            \
   template<>                                                                   \
   template<class Archive>                                                      \
@@ -58,7 +58,7 @@ observer_entries_to_write(const std::list<boost::weak_ptr<T>>& Lst)
   void Observable##NAME::serialize(Archive& ar, const unsigned int version)    \
   {                                                                            \
     FP_GENERIC_BASE(Observable##NAME);                                         \
-    boost::serialization::split_member(ar, *this, version);                    \
+    FP_SPLIT_SAVE_LOAD(ar, version);                                           \
   }                                                                            \
   template<>                                                                   \
   template<class Archive>                                                      \

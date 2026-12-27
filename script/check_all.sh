@@ -40,6 +40,8 @@
 #             script/rt_interface_generation (script/check_rt_interface.sh)
 #   heritage  active code uses nothing of lib/Heritage or the Python heritage
 #             subpackage (script/check_heritage_includes.py)
+#   engine-names  class code names Boost.Serialization only through the FP_
+#             macros (script/check_engine_names.py)
 #   ruff      ruff check of every tracked python file outside thirdparty/,
 #             the programs without a .py suffix included, against
 #             script/check_all_baseline/ruff_findings.txt
@@ -290,6 +292,14 @@ if [ "$style" = yes ] && [ -n "$first" ]; then
   else
     echo "$res"
     add_summary "$name" heritage "$(($(date +%s) - t0))" "FAILED: active code uses heritage code (script/check_heritage_includes.py)"
+    status=1
+  fi
+  t0=$(date +%s)
+  if res=$(python3 "$srcdir/script/check_engine_names.py" 2>&1); then
+    add_summary "$name" engine-names "$(($(date +%s) - t0))" "$res"
+  else
+    echo "$res"
+    add_summary "$name" engine-names "$(($(date +%s) - t0))" "FAILED: active code uses engine-names code (script/check_heritage_includes.py)"
     status=1
   fi
   t0=$(date +%s)

@@ -43,9 +43,7 @@ private:
       const boost::shared_ptr<Pressure>& press,
       const std::vector<boost::shared_ptr<AbsorberVmr>>& vmr);
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -135,9 +133,7 @@ private:
   friend AbsorberXSecCache;
   mutable AbsorberXSecCache cache;
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 } // namespace FullPhysics

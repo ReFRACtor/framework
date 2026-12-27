@@ -40,9 +40,7 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "GenericState"; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 inline GenericState::~GenericState() = default;
@@ -57,9 +55,7 @@ public:
   void print(std::ostream& Os) const override { Os << "GenericStateImpBase"; }
 
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 using SubStateVectorArrayGenericState = SubStateVectorArray<GenericState>;
 }

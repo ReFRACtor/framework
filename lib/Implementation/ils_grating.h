@@ -48,9 +48,7 @@ private:
   AutoDerivative<double> integrate(const blitz::Array<double, 1>& x,
                                    const ArrayAd<double, 1>& y) const;
   IlsGrating() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

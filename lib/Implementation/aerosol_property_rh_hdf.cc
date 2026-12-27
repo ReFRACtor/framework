@@ -9,10 +9,9 @@ template<class Archive>
 void AerosolPropertyRhHdf::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(AerosolPropertyImpBase) &
-      FP_NVP(press) & FP_NVP(rh) & FP_NVP(rh_val) & FP_NVP(rh_val_d) &
-      FP_NVP(qext) & FP_NVP(qscat) & FP_NVP(pf) & FP_NVP(hdf_file) &
-      FP_NVP(hdf_group);
+  ar& FP_BASE_OBJECT_NVP(AerosolPropertyImpBase) & FP_NVP(press) & FP_NVP(rh) &
+      FP_NVP(rh_val) & FP_NVP(rh_val_d) & FP_NVP(qext) & FP_NVP(qscat) &
+      FP_NVP(pf) & FP_NVP(hdf_file) & FP_NVP(hdf_group);
 }
 
 FP_IMPLEMENT(AerosolPropertyRhHdf);

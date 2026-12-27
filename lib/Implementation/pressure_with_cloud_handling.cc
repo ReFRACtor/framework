@@ -10,9 +10,8 @@ template<class Archive>
 void PressureWithCloudHandling::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Pressure) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(GenericObjectWithCloudHandling) &
+  ar& FP_BASE_OBJECT_NVP(Pressure) & FP_BASE_OBJECT_NVP(ObserverPressure) &
+      FP_BASE_OBJECT_NVP(GenericObjectWithCloudHandling) &
       FP_NVP_(pressure_clear) & FP_NVP_(cloud_pressure_level);
 }
 

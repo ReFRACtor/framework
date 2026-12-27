@@ -6,8 +6,8 @@ template<class Archive>
 void Instrument::serialize(Archive& ar,
                            [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableInstrument);
+  ar& FP_BASE_OBJECT_NVP(StateVectorObserver) &
+      FP_BASE_OBJECT_NVP(ObservableInstrument);
 }
 
 FP_IMPLEMENT(Instrument);

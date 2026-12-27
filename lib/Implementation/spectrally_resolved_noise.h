@@ -37,9 +37,7 @@ private:
   boost::shared_ptr<NoiseModel> base_model_;
   mutable std::vector<blitz::Array<double, 1>> band_noise_coeffs_;
   SpectrallyResolvedNoise() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

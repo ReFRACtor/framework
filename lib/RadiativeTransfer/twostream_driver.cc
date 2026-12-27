@@ -20,9 +20,8 @@ const double SSA_LIMIT = 0.9999999;
 template<class Archive>
 void TwostreamBrdfDriver::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpurrBrdfDriver) &
-      FP_NVP_(twostream_brdf);
-  boost::serialization::split_member(ar, *this, version);
+  ar& FP_BASE_OBJECT_NVP(SpurrBrdfDriver) & FP_NVP_(twostream_brdf);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -43,10 +42,9 @@ void TwostreamBrdfDriver::load([[maybe_unused]] Archive& ar,
 template<class Archive>
 void TwostreamRtDriver::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpurrRtDriver) &
-      FP_NVP_(surface_type) & FP_NVP_(do_fullquadrature) &
-      FP_NVP_(twostream_interface);
-  boost::serialization::split_member(ar, *this, version);
+  ar& FP_BASE_OBJECT_NVP(SpurrRtDriver) & FP_NVP_(surface_type) &
+      FP_NVP_(do_fullquadrature) & FP_NVP_(twostream_interface);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

@@ -65,9 +65,7 @@ private:
   bool calculated_doppler_shift = false;
   void calc_solar_distance(const Constant& constant, const Time& t);
   SolarDopplerShiftPolynomial() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

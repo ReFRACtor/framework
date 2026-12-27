@@ -7,8 +7,7 @@ template<class Archive>
 void CostFunc::serialize(Archive& ar,
                          [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ProblemState) & FP_NVP(mssg) &
-      FP_NVP(c_count);
+  ar& FP_BASE_OBJECT_NVP(ProblemState) & FP_NVP(mssg) & FP_NVP(c_count);
 }
 
 FP_IMPLEMENT(CostFunc);

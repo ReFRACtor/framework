@@ -16,8 +16,8 @@ const int GroundRossLi::NUMBER_PARAMS;
 template<class Archive>
 void GroundRossLi::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(GroundImpBase) &
-      FP_NVP(reference_points) & FP_NVP(desc_band_names);
+  ar& FP_BASE_OBJECT_NVP(GroundImpBase) & FP_NVP(reference_points) &
+      FP_NVP(desc_band_names);
   // Version 0 (before the scaled option) has no scaled_ and is the standard kernel
   if(version > 0)
     ar& FP_NVP_(scaled);

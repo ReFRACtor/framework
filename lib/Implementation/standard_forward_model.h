@@ -132,9 +132,7 @@ private:
   boost::shared_ptr<RadiativeTransfer> rt;
   boost::shared_ptr<SpectrumSampling> spectrum_sampling_;
   boost::shared_ptr<ForwardModelSpectralGrid> g;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

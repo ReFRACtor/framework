@@ -114,9 +114,7 @@ protected:
   int num_coeff = 0;
 
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 class GroundBrdfVeg : virtual public GroundBrdf {
@@ -152,9 +150,7 @@ private:
   {
   }
   GroundBrdfVeg() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 class GroundBrdfSoil : virtual public GroundBrdf {
@@ -190,9 +186,7 @@ private:
   {
   }
   GroundBrdfSoil() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 } // End of namespace

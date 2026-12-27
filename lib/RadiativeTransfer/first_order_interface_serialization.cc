@@ -26,7 +26,7 @@ void Fo_Dtwpgeometry_Master::serialize(Archive& ar, const unsigned int version)
       FP_NVP_(sinfine_p) & FP_NVP_(cosfine_p) & FP_NVP_(fail) &
       FP_NVP_(message) & FP_NVP_(trace);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -98,7 +98,7 @@ void Fo_Sswpgeometry_Master::serialize(Archive& ar, const unsigned int version)
       FP_NVP_(sunpathsfine_p) & FP_NVP_(ntraversefine_p) & FP_NVP_(fail) &
       FP_NVP_(message) & FP_NVP_(trace);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -192,7 +192,7 @@ void Fo_Scalarss_Rtcalcs_I::serialize(Archive& ar, const unsigned int version)
       FP_NVP_(ntraverse_dn_p) & FP_NVP_(sunpathsfine_dn_p) &
       FP_NVP_(ntraversefine_dn_p);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -319,7 +319,7 @@ void Fo_Scalarss_Rtcalcs_Ilps::serialize(Archive& ar,
       FP_NVP_(sunpaths_dn_p) & FP_NVP_(ntraverse_dn_p) &
       FP_NVP_(sunpathsfine_dn_p) & FP_NVP_(ntraversefine_dn_p);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -420,7 +420,7 @@ void Fo_Scalarss_Spherfuncs::serialize(Archive& ar, const unsigned int version)
       FP_NVP_(ngeoms) & FP_NVP_(starter) & FP_NVP_(do_spherfunc) &
       FP_NVP_(cosscat) & FP_NVP_(df1) & FP_NVP_(df2) & FP_NVP_(ss_pleg);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -468,7 +468,7 @@ void Fo_Thermal_Rtcalcs_I::serialize(Archive& ar, const unsigned int version)
       FP_NVP_(xfine_up_p) & FP_NVP_(wfine_up_p) & FP_NVP_(hfine_up_p) &
       FP_NVP_(xfine_dn_p) & FP_NVP_(wfine_dn_p) & FP_NVP_(hfine_dn_p);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -556,7 +556,7 @@ void Fo_Thermal_Rtcalcs_Ilps::serialize(Archive& ar, const unsigned int version)
       FP_NVP_(xfine_up_p) & FP_NVP_(wfine_up_p) & FP_NVP_(hfine_up_p) &
       FP_NVP_(xfine_dn_p) & FP_NVP_(wfine_dn_p) & FP_NVP_(hfine_dn_p);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

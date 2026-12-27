@@ -23,8 +23,8 @@ template<class Archive>
 void CompositeInitialGuess::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(InitialGuessBuilder) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(InitialGuess) & FP_NVP(blist);
+  ar& FP_BASE_OBJECT_NVP(InitialGuessBuilder) &
+      FP_BASE_OBJECT_NVP(InitialGuess) & FP_NVP(blist);
 }
 
 FP_IMPLEMENT(InitialGuessBuilder);

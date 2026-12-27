@@ -13,8 +13,7 @@ template<class Archive>
 void AbsorberVmrLevel::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(AbsorberVmrImpBase) &
-      FP_NVP(coeff_pressure);
+  ar& FP_BASE_OBJECT_NVP(AbsorberVmrImpBase) & FP_NVP(coeff_pressure);
 }
 
 FP_IMPLEMENT(AbsorberVmrLevel);

@@ -8,12 +8,12 @@ using namespace blitz;
 template<class Archive>
 void SolarAbsorptionTable::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarAbsorptionSpectrum)
+  ar& FP_BASE_OBJECT_NVP(SolarAbsorptionSpectrum)
       // table is pretty large, so we don't save it. Instead, we reread
       // the file
       // & FP_NVP(domain_unit) & FP_NVP(table)
       & FP_NVP(hdf_file_name) & FP_NVP(hdf_group);
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

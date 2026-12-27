@@ -205,9 +205,7 @@ public:
        << units << "\n";
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 using ArrayWithUnit_double_1 = ArrayWithUnit<double, 1>;
 using ArrayWithUnit_double_2 = ArrayWithUnit<double, 2>;

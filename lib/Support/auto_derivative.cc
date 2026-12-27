@@ -8,7 +8,7 @@ template<class Archive>
 void AutoDerivative<T>::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
-  boost::serialization::void_cast_register<AutoDerivative<T>, GenericObject>();
+  register_serialized_base<AutoDerivative<T>, GenericObject>();
   ar& FP_NVP(val) & FP_NVP(grad);
 }
 

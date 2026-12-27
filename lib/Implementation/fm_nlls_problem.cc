@@ -9,9 +9,8 @@ template<class Archive>
 void FmNLLSProblem::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblem) & FP_NVP(fm) &
-      FP_NVP(statev) & FP_NVP(rad) & FP_NVP(x_a) & FP_NVP(se_sqrt_inv) &
-      FP_NVP(sa_sqrt_inv);
+  ar& FP_BASE_OBJECT_NVP(NLLSProblem) & FP_NVP(fm) & FP_NVP(statev) &
+      FP_NVP(rad) & FP_NVP(x_a) & FP_NVP(se_sqrt_inv) & FP_NVP(sa_sqrt_inv);
 }
 
 FP_IMPLEMENT(FmNLLSProblem);

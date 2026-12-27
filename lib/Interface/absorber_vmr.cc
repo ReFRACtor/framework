@@ -7,8 +7,8 @@ template<class Archive>
 void AbsorberVmr::serialize(Archive& ar,
                             [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableAbsorberVmr);
+  ar& FP_BASE_OBJECT_NVP(StateVectorObserver) &
+      FP_BASE_OBJECT_NVP(ObservableAbsorberVmr);
 }
 
 FP_IMPLEMENT(AbsorberVmr);

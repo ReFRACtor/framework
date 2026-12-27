@@ -641,9 +641,7 @@ protected:
   blitz::Array<double, 2> msrmnt_jacobian;
   blitz::Array<double, 1> Se;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

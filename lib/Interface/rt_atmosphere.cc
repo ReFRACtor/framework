@@ -8,8 +8,8 @@ template<class Archive>
 void RtAtmosphere::serialize(Archive& ar,
                              [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableRtAtmosphere);
+  ar& FP_BASE_OBJECT_NVP(StateVectorObserver) &
+      FP_BASE_OBJECT_NVP(ObservableRtAtmosphere);
 }
 
 FP_IMPLEMENT(RtAtmosphere);

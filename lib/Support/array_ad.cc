@@ -8,7 +8,7 @@ template<class Archive>
 void ArrayAd<T, D>::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  boost::serialization::void_cast_register<ArrayAd<T, D>, GenericObject>();
+  register_serialized_base<ArrayAd<T, D>, GenericObject>();
   ar& FP_NVP(val) & FP_NVP(jac) & FP_NVP(is_const);
 }
 

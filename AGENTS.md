@@ -248,6 +248,14 @@ From the FT2 sitting (2026-12-07, the progress log has the detail):
 5. Add a `foo_test.cc` next to the source and list it in `TEST_SOURCES` in the same `CMakeLists.txt`
 6. Update Python configuration if needed
 
+### Serialization
+
+Class code reaches Boost.Serialization through framework's macros only (`script/check_engine_names.py` checks):
+`FP_SERIALIZABLE();` in the private part of the class (`FP_SERIALIZABLE_SPLIT();` for `save` and `load`,
+`FP_SERIALIZABLE_WITH_SPLIT();` for all three), `FP_EXPORT_KEY(Name);` after it; in the `.cc`, `serialize()` with
+`FP_BASE_OBJECT_NVP(Base)` and `FP_NVP(member)`, then `FP_IMPLEMENT(Name);`. Add the class to
+`serialize_all_instances_*.cc`.
+
 ### Debugging Fortran/C++ Interface Issues
 
 - Check memory layout: Fortran is column-major, C++ (Blitz++) can be either

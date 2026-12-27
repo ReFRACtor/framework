@@ -88,9 +88,7 @@ public:
 private:
   blitz::Array<double, 1> apriori_, initial_guess_;
   blitz::Array<double, 2> apriori_covariance_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 FP_EXPORT_KEY(InitialGuessValue);

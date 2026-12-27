@@ -9,7 +9,7 @@ template<class Archive>
 void StateMappingGaussian::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateMapping) & FP_NVP(map_name) &
+  ar& FP_BASE_OBJECT_NVP(StateMapping) & FP_NVP(map_name) &
       FP_NVP_(min_desired) & FP_NVP(linear_total) & FP_NVP(press);
 }
 

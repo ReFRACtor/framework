@@ -96,9 +96,7 @@ private:
   std::string line_list_file_;
   double fraction_solar_diameter_ = 0.0;
   SolarAbsorptionGfitFile() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 FP_EXPORT_KEY(SolarAbsorptionGfitFile);

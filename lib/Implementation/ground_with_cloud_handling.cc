@@ -9,9 +9,8 @@ template<class Archive>
 void GroundWithCloudHandling::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Ground) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverGround) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(GenericObjectWithCloudHandling) &
+  ar& FP_BASE_OBJECT_NVP(Ground) & FP_BASE_OBJECT_NVP(ObserverGround) &
+      FP_BASE_OBJECT_NVP(GenericObjectWithCloudHandling) &
       FP_NVP_(ground_clear) & FP_NVP_(ground_cloud);
 }
 

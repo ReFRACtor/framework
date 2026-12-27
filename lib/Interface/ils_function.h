@@ -50,9 +50,7 @@ public:
   virtual std::string band_name() const = 0;
   virtual void print(std::ostream& os) const { os << "IlsFunction"; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

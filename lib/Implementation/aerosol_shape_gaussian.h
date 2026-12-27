@@ -34,9 +34,7 @@ public:
 
 private:
   AerosolShapeGaussian() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 FP_EXPORT_KEY(AerosolShapeGaussian);

@@ -6,10 +6,10 @@ template<class Archive>
 void Level1bCache::serialize(Archive& ar,
                              [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b) & FP_NVP(lat) & FP_NVP(lon) &
-      FP_NVP(szen) & FP_NVP(sazm) & FP_NVP(solzen) & FP_NVP(solazm) &
-      FP_NVP(alt) & FP_NVP(rvel) & FP_NVP(stk_coeff) & FP_NVP(samp_grid) &
-      FP_NVP(tm) & FP_NVP(rad);
+  ar& FP_BASE_OBJECT_NVP(Level1b) & FP_NVP(lat) & FP_NVP(lon) & FP_NVP(szen) &
+      FP_NVP(sazm) & FP_NVP(solzen) & FP_NVP(solazm) & FP_NVP(alt) &
+      FP_NVP(rvel) & FP_NVP(stk_coeff) & FP_NVP(samp_grid) & FP_NVP(tm) &
+      FP_NVP(rad);
 }
 
 FP_IMPLEMENT(Level1bCache);

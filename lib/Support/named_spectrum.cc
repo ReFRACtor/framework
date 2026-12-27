@@ -6,8 +6,7 @@ template<class Archive>
 void NamedSpectrum::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Spectrum) & FP_NVP_(name) &
-      FP_NVP_(index);
+  ar& FP_BASE_OBJECT_NVP(Spectrum) & FP_NVP_(name) & FP_NVP_(index);
 }
 
 FP_IMPLEMENT(NamedSpectrum);

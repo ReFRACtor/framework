@@ -33,7 +33,7 @@ void VBrdf_Linsup_Masters::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(VBrdf_Linsup_Masters);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -71,7 +71,7 @@ void VBrdf_Sup_Masters::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(VBrdf_Sup_Masters);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -109,7 +109,7 @@ void VLidort_Inputs::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(VLidort_Inputs);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -147,7 +147,7 @@ void VLidort_Masters::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(VLidort_Masters);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -185,7 +185,7 @@ void VLidort_L_Inputs::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(VLidort_L_Inputs);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -223,7 +223,7 @@ void VLidort_Lcs_Masters::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(VLidort_Lcs_Masters);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -261,7 +261,7 @@ void VLidort_Lps_Masters::serialize(Archive& ar, const unsigned int version)
 {
   FP_GENERIC_BASE(VLidort_Lps_Masters);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -300,7 +300,7 @@ void VLidort_Vbrdf_Sup_Accessories::serialize(Archive& ar,
 {
   FP_GENERIC_BASE(VLidort_Vbrdf_Sup_Accessories);
 
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

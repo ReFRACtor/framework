@@ -116,9 +116,7 @@ private:
   blitz::Array<AutoDerivative<double>, 1> toa_nadir_szangles_;
   blitz::Array<AutoDerivative<double>, 1> toa_entry_szangles_;
   ChapmanBOA() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -114,9 +114,7 @@ private:
   // Specific implementation cast version of brdf_driver()
   boost::shared_ptr<LidortBrdfDriver> l_brdf_driver;
   FirstOrderDriver() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

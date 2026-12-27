@@ -9,7 +9,7 @@ template<class Archive>
 void NLLSProblemScaled::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblem) & FP_NVP(S) & FP_NVP(P);
+  ar& FP_BASE_OBJECT_NVP(NLLSProblem) & FP_NVP(S) & FP_NVP(P);
 }
 
 FP_IMPLEMENT(NLLSProblemScaled);

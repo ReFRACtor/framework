@@ -11,7 +11,7 @@ template<class Archive>
 void AbsorberVmrScaled::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(AbsorberVmrImpBase);
+  ar& FP_BASE_OBJECT_NVP(AbsorberVmrImpBase);
 }
 
 FP_IMPLEMENT(AbsorberVmrScaled);

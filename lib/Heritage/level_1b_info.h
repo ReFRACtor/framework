@@ -92,9 +92,7 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "Level1bInfo"; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

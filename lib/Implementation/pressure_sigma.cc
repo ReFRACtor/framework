@@ -10,8 +10,7 @@ template<class Archive>
 void PressureSigma::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(PressureImpBase) & FP_NVP_(a) &
-      FP_NVP_(b);
+  ar& FP_BASE_OBJECT_NVP(PressureImpBase) & FP_NVP_(a) & FP_NVP_(b);
 }
 
 FP_IMPLEMENT(PressureSigma);

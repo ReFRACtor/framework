@@ -9,7 +9,7 @@ template<class Archive>
 void Level1bSampleCoefficient::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b);
+  ar& FP_BASE_OBJECT_NVP(Level1b);
 }
 
 FP_IMPLEMENT(Level1bSampleCoefficient);

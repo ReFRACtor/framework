@@ -10,7 +10,7 @@ template<class Archive>
 void FluorescenceEffect::serialize(Archive& ar,
                                    [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase) & FP_NVP(lza) &
+  ar& FP_BASE_OBJECT_NVP(SpectrumEffectImpBase) & FP_NVP(lza) &
       FP_NVP(reference) & FP_NVP(retrieval_unit) & FP_NVP(spec_index) &
       FP_NVP(f_contrib_ad) & FP_NVP(atm_oco) & FP_NVP(stokes_coef);
 }

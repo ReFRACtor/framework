@@ -10,9 +10,8 @@ template<class Archive>
 void AerosolExtinctionImpBase::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(
-      SubStateVectorArrayAerosolExtinction) &
-      FP_NVP(press) & FP_NVP_(aerosol_name);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayAerosolExtinction) & FP_NVP(press) &
+      FP_NVP_(aerosol_name);
 }
 
 FP_IMPLEMENT(AerosolExtinctionImpBase);

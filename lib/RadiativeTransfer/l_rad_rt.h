@@ -117,9 +117,7 @@ protected:
   mutable int alt_spec_index_cache;
   void update_altitude(int spec_index) const;
   LRadRtBase() : alt_spec_index_cache(-1) {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -178,9 +176,7 @@ private:
   // Underlying RT that we are applying correction for.
   boost::shared_ptr<RadiativeTransferSingleWn> rt;
   LRadRt() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -224,9 +220,7 @@ private:
   // Underlying RT that we are applying correction for.
   boost::shared_ptr<RadiativeTransferFixedStokesCoefficient> rt;
   LRadRtFixedStokesCoefficient() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

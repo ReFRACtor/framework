@@ -63,7 +63,7 @@ void LRadDriver::serialize(Archive& ar, const unsigned int version)
       FP_NVP(enhanced_ps);
   // Note all the arrays are initialized on first use, so we don't
   // need to store them.
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

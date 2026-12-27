@@ -13,7 +13,7 @@ template<class Archive>
 void SolarReferenceSpectrum::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarModel) & FP_NVP(ref_spec_orig) &
+  ar& FP_BASE_OBJECT_NVP(SolarModel) & FP_NVP(ref_spec_orig) &
       FP_NVP(ref_spec_interp) & FP_NVP_(doppler_shift);
 }
 

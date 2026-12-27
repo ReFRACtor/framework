@@ -23,9 +23,7 @@ public:
   virtual const TX& x_max() const = 0;
   virtual TY operator()(const TX& x) const = 0;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -48,9 +46,7 @@ private:
   TX x0_{};
   TY y0_{};
   Return1Point() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 template<class TX, class TY> class LinearInterpolate2Point;
@@ -85,9 +81,7 @@ private:
   TY y0_{};
   TY delta_y0_{};
   LinearInterpolate2Point() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 template<class TX, class TY> class LinearInterpolate;
@@ -212,9 +206,7 @@ public:
 private:
   std::map<TX, boost::shared_ptr<InterpolatePoint<TX, TY>>> inter;
   BehaviorOutOfRange out_of_range = OUT_OF_RANGE_EXTRAPOLATE;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 using InterpolatePoint_double_double = InterpolatePoint<double, double>;

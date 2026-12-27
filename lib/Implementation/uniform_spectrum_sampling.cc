@@ -10,8 +10,7 @@ template<class Archive>
 void UniformSpectrumSampling::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumSampling) &
-      FP_NVP(spec_spacing);
+  ar& FP_BASE_OBJECT_NVP(SpectrumSampling) & FP_NVP(spec_spacing);
 }
 
 FP_IMPLEMENT(UniformSpectrumSampling);

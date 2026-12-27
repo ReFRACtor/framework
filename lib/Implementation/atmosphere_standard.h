@@ -319,9 +319,7 @@ private:
   bool fill_cache(double wn, int spec_index) const;
   void invalidate_local_cache() const;
   AtmosphereStandard();
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -9,9 +9,9 @@ template<class Archive>
 void ModelMeasure::serialize(Archive& ar,
                              [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModelState) &
-      FP_NVP(msrmnt_does_not_change) & FP_NVP(msrmnt_is_const) &
-      FP_NVP(msrmnt) & FP_NVP(msrmnt_jacobian) & FP_NVP(Se);
+  ar& FP_BASE_OBJECT_NVP(ModelState) & FP_NVP(msrmnt_does_not_change) &
+      FP_NVP(msrmnt_is_const) & FP_NVP(msrmnt) & FP_NVP(msrmnt_jacobian) &
+      FP_NVP(Se);
 }
 
 FP_IMPLEMENT(ModelMeasure);

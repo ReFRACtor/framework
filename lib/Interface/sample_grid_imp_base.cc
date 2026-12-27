@@ -9,7 +9,7 @@ template<class Archive>
 void SampleGridImpBase::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArraySampleGrid);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArraySampleGrid);
 }
 
 FP_IMPLEMENT(SampleGridImpBase);

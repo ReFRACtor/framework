@@ -169,9 +169,7 @@ private:
   void fill_cache() const;
   mutable int nvar;
   AerosolOptical() : cache_is_stale(true), nlay(-1), nvar(-1) {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

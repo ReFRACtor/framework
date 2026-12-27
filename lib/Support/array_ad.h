@@ -479,9 +479,7 @@ private:
   blitz::Array<T, D> val;
   blitz::Array<T, D + 1> jac;
   bool is_const;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 using ArrayAd_double_1 = ArrayAd<double, 1>;

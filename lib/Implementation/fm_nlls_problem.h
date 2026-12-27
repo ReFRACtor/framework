@@ -32,9 +32,7 @@ private:
   blitz::Array<double, 1> se_sqrt_inv;
   blitz::Array<double, 2> sa_sqrt_inv;
   FmNLLSProblem() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

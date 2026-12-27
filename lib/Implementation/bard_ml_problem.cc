@@ -8,8 +8,7 @@ template<class Archive>
 void BardMLProblem::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModelMeasureBard) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(MaxLikelihood);
+  ar& FP_BASE_OBJECT_NVP(ModelMeasureBard) & FP_BASE_OBJECT_NVP(MaxLikelihood);
 }
 
 FP_IMPLEMENT(BardMLProblem);

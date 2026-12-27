@@ -30,9 +30,7 @@ private:
   boost::shared_ptr<ForwardModelSpectralGrid> grids;
 
   ObservationLevel1b() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

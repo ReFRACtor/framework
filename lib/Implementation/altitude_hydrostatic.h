@@ -26,9 +26,7 @@ private:
   // The altitude this is the cache of, not owned. Not serialized, AltitudeHydrostatic sets it
   // when it is created and loaded.
   const AltitudeHydrostatic* owner{nullptr};
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -79,9 +77,7 @@ private:
   void altitude_calc(const ArrayAdWithUnit<double, 1>& press_grid,
                      const ArrayAdWithUnit<double, 1>& temp_grid) const;
   AltitudeHydrostatic() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

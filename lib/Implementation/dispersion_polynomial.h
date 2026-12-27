@@ -97,9 +97,7 @@ private:
   // Very similar to index_array, but always 1 based.
   blitz::Array<int, 1> spectral_index;
   DispersionPolynomial() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -71,9 +71,7 @@ private:
   // Name of the HDF group to read from
   const std::string group_name = "Meteorology";
   ExampleMetFile() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

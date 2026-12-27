@@ -8,10 +8,9 @@ template<class Archive>
 void RayleighImpBase::serialize(Archive& ar,
                                 [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverAltitude) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(Rayleigh) & FP_NVP(constants) &
-      FP_NVP(pres) & FP_NVP(alt);
+  ar& FP_BASE_OBJECT_NVP(ObserverPressure) &
+      FP_BASE_OBJECT_NVP(ObserverAltitude) & FP_BASE_OBJECT_NVP(Rayleigh) &
+      FP_NVP(constants) & FP_NVP(pres) & FP_NVP(alt);
 }
 
 FP_IMPLEMENT(RayleighImpBase);

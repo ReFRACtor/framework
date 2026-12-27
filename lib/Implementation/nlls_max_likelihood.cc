@@ -8,8 +8,8 @@ template<class Archive>
 void NLLSMaxLikelihood::serialize(Archive& ar,
                                   [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblem) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblemState) & FP_NVP(ML);
+  ar& FP_BASE_OBJECT_NVP(NLLSProblem) & FP_BASE_OBJECT_NVP(NLLSProblemState) &
+      FP_NVP(ML);
 }
 
 FP_IMPLEMENT(NLLSMaxLikelihood);

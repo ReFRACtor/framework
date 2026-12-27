@@ -7,7 +7,7 @@ template<class Archive>
 void StateMappingAtIndexes::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateMapping) & FP_NVP(full_state) &
+  ar& FP_BASE_OBJECT_NVP(StateMapping) & FP_NVP(full_state) &
       FP_NVP_(retrieval_indexes);
 }
 

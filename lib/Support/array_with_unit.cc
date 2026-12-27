@@ -8,8 +8,7 @@ template<class Archive>
 void ArrayWithUnit<T, D>::serialize(Archive& ar,
                                     [[maybe_unused]] const unsigned int version)
 {
-  boost::serialization::void_cast_register<ArrayWithUnit<T, D>,
-                                           GenericObject>();
+  register_serialized_base<ArrayWithUnit<T, D>, GenericObject>();
   ar& FP_NVP(value) & FP_NVP(units);
 }
 

@@ -8,9 +8,9 @@ template<class Archive>
 void ChisqConvergence::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ConvergenceCheck) &
-      FP_NVP_(stopping_criteria) & FP_NVP_(dropf) & FP_NVP_(boostf) &
-      FP_NVP_(min_chisq) & FP_NVP_(max_iteration);
+  ar& FP_BASE_OBJECT_NVP(ConvergenceCheck) & FP_NVP_(stopping_criteria) &
+      FP_NVP_(dropf) & FP_NVP_(boostf) & FP_NVP_(min_chisq) &
+      FP_NVP_(max_iteration);
 }
 
 FP_IMPLEMENT(ChisqConvergence);

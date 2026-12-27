@@ -9,7 +9,7 @@ template<class Archive>
 void DefaultConstant::serialize(Archive& ar,
                                 [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Constant);
+  ar& FP_BASE_OBJECT_NVP(Constant);
 }
 
 FP_IMPLEMENT(DefaultConstant);

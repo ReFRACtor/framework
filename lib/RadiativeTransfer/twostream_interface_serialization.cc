@@ -29,7 +29,7 @@ void Twostream_Ls_Brdf_Supplement::serialize(Archive& ar,
       FP_NVP_(ubrdf_f) & FP_NVP_(emissivity) & FP_NVP_(ls_brdf_f_0) &
       FP_NVP_(ls_brdf_f) & FP_NVP_(ls_ubrdf_f) & FP_NVP_(ls_emissivity) &
       FP_NVP_(status_brdfsup) & FP_NVP_(message) & FP_NVP_(action);
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>
@@ -101,7 +101,7 @@ void Twostream_Lps_Master::serialize(Archive& ar, const unsigned int version)
       FP_NVP_(c_nmessages) & FP_NVP_(c_messages) & FP_NVP_(c_actions) &
       FP_NVP_(status_execution) & FP_NVP_(e_message) & FP_NVP_(e_trace_1) &
       FP_NVP_(e_trace_2);
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

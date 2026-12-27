@@ -44,9 +44,7 @@ public:
 private:
   boost::shared_ptr<RadiativeTransferSingleWn> rt_;
   HresWrapper() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

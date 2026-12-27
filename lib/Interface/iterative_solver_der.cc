@@ -7,8 +7,7 @@ template<class Archive>
 void IterativeSolverDer::serialize(Archive& ar,
                                    [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(IterativeSolver) &
-      FP_NVP(Gradient_at_accepted_points);
+  ar& FP_BASE_OBJECT_NVP(IterativeSolver) & FP_NVP(Gradient_at_accepted_points);
 }
 
 FP_IMPLEMENT(IterativeSolverDer);

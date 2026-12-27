@@ -11,7 +11,7 @@ template<class Archive>
 void AerosolExtinctionLevel::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(AerosolExtinctionImpBase);
+  ar& FP_BASE_OBJECT_NVP(AerosolExtinctionImpBase);
 }
 
 FP_IMPLEMENT(AerosolExtinctionLevel);

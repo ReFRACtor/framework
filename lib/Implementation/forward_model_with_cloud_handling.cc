@@ -15,23 +15,23 @@ template<class Archive>
 void CloudFraction::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableCloudFraction);
+  ar& FP_BASE_OBJECT_NVP(StateVectorObserver) &
+      FP_BASE_OBJECT_NVP(ObservableCloudFraction);
 }
 
 template<class Archive>
 void CloudFractionFromState::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayCloudFraction);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayCloudFraction);
 }
 
 template<class Archive>
 void ForwardModelWithCloudHandling::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ForwardModel) &
-      FP_NVP_(cloud_handling_vector) & FP_NVP_(fmodel) & FP_NVP_(cfrac);
+  ar& FP_BASE_OBJECT_NVP(ForwardModel) & FP_NVP_(cloud_handling_vector) &
+      FP_NVP_(fmodel) & FP_NVP_(cfrac);
 }
 
 FP_IMPLEMENT(CloudFraction);

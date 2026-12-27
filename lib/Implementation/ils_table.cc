@@ -8,14 +8,14 @@ template<class Lint>
 template<class Archive>
 void IlsTable<Lint>::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(IlsFunction) & FP_NVP_(band_name);
+  ar& FP_BASE_OBJECT_NVP(IlsFunction) & FP_NVP_(band_name);
   if(version < 1) {
     // Written by 1.x, nothing used it
     std::string hdf_band_name_;
     ar& FP_NVP_(hdf_band_name);
   }
   ar& FP_NVP(from_hdf_file) & FP_NVP(hdf_file_name) & FP_NVP(hdf_group);
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Lint>

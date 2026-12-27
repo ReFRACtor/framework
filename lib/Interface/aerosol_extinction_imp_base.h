@@ -140,9 +140,7 @@ private:
     cache_stale = false;
   }
   std::string aerosol_name_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 using SubStateVectorArrayAerosolExtinction =
     SubStateVectorArray<AerosolExtinction>;

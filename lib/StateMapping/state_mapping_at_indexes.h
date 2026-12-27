@@ -87,9 +87,7 @@ private:
   // Which indexes to include in the retrieval
   blitz::Array<int, 1> retrieval_indexes_;
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

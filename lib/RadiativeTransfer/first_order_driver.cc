@@ -14,7 +14,7 @@ template<class Archive>
 void FirstOrderDriver::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpurrRtDriver) & FP_NVP_(num_layers) &
+  ar& FP_BASE_OBJECT_NVP(SpurrRtDriver) & FP_NVP_(num_layers) &
       FP_NVP_(num_moments) & FP_NVP_(num_streams) & FP_NVP_(surface_type) &
       FP_NVP(height_diffs) & FP_NVP(geometry) & FP_NVP(legendre) &
       FP_NVP_(solar_interface) & FP_NVP(dt_geometry) &

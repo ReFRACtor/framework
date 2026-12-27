@@ -11,8 +11,8 @@ template<class Archive>
 void NLLSSolverGSL::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSSolver) & FP_NVP(Dx_tol_abs) &
-      FP_NVP(Dx_tol_rel) & FP_NVP(G_tol);
+  ar& FP_BASE_OBJECT_NVP(NLLSSolver) & FP_NVP(Dx_tol_abs) & FP_NVP(Dx_tol_rel) &
+      FP_NVP(G_tol);
 }
 
 FP_IMPLEMENT(NLLSSolverGSL);

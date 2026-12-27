@@ -9,8 +9,7 @@ template<class Archive>
 void SubStateVectorProxy::serialize(Archive& ar,
                                     [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorObserver) &
-      FP_NVP(proxied_observers);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorObserver) & FP_NVP(proxied_observers);
 }
 
 FP_IMPLEMENT(SubStateVectorProxy);

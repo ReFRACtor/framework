@@ -9,10 +9,10 @@ template<class Archive>
 void StandardForwardModel::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ForwardModel) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableNamedSpectrumPtr) &
-      FP_NVP(spec_effect) & FP_NVP(inst) & FP_NVP(swin) & FP_NVP(rt) &
-      FP_NVP_(spectrum_sampling) & FP_NVP(g);
+  ar& FP_BASE_OBJECT_NVP(ForwardModel) &
+      FP_BASE_OBJECT_NVP(ObservableNamedSpectrumPtr) & FP_NVP(spec_effect) &
+      FP_NVP(inst) & FP_NVP(swin) & FP_NVP(rt) & FP_NVP_(spectrum_sampling) &
+      FP_NVP(g);
 }
 
 FP_IMPLEMENT(StandardForwardModel);

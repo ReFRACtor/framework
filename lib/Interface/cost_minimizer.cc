@@ -7,7 +7,7 @@ template<class Archive>
 void CostMinimizer::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(IterativeSolver) & FP_NVP(P);
+  ar& FP_BASE_OBJECT_NVP(IterativeSolver) & FP_NVP(P);
 }
 
 FP_IMPLEMENT(CostMinimizer);

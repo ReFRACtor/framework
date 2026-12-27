@@ -82,12 +82,7 @@ private:
   // exactly the same lifetime as the containing object.
   boost::shared_ptr<Observer> this_obj;
   friend class Observable<T>;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -125,12 +120,7 @@ protected:
   // Shared ptr that we can use to get weak_ptr to. This object has
   // exactly the same lifetime as the containing object.
   boost::shared_ptr<CacheInvalidatedObserver> this_obj_;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 /****************************************************************/ /**
@@ -448,12 +438,7 @@ protected:
     merge_loaded(colist, Loaded_colist,
                  [](CacheInvalidatedObserver* p) { return CPointerEqual(p); });
   }
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 }
 

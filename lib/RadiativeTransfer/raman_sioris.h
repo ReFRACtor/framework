@@ -143,12 +143,7 @@ private:
   boost::shared_ptr<AtmosphereStandard> atmosphere_;
   boost::shared_ptr<SolarModel> solar_model_;
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
-  template<class Archive>
-  void save(Archive& ar, const unsigned int version) const;
-  template<class Archive> void load(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 }

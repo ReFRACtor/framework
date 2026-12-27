@@ -71,9 +71,7 @@ protected:
 private:
   void init_interpolation(const ArrayWithUnit<double, 2>& xsec_values);
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

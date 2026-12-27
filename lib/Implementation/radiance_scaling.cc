@@ -10,9 +10,8 @@ template<class Archive>
 void RadianceScaling::serialize(Archive& ar,
                                 [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(InstrumentCorrection) &
-      FP_NVP(scaling_coeff) & FP_NVP(offset) & FP_NVP(band_ref) &
-      FP_NVP(band_name);
+  ar& FP_BASE_OBJECT_NVP(InstrumentCorrection) & FP_NVP(scaling_coeff) &
+      FP_NVP(offset) & FP_NVP(band_ref) & FP_NVP(band_name);
 }
 
 FP_IMPLEMENT(RadianceScaling);

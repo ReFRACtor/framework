@@ -13,7 +13,7 @@ template<class Archive>
 void ConnorSolverMAP::serialize(Archive& ar,
                                 [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSSolver) & FP_NVP(gamma) &
+  ar& FP_BASE_OBJECT_NVP(NLLSSolver) & FP_NVP(gamma) &
       FP_NVP_(gamma_last_step) & FP_NVP(fstat) & FP_NVP(dx) &
       FP_NVP_(convergence_check) & FP_NVP(gamma_initial);
 }

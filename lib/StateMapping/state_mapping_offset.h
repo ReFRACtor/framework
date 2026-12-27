@@ -52,9 +52,7 @@ private:
   double initial_offset_ = 0.0;
   blitz::Array<double, 1> offsetee_; // values being offset
   StateMappingOffset() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -180,9 +180,7 @@ private:
   blitz::Array<double, 2> msrmnt_jacobian_x;
   boost::shared_ptr<StateMapping> mapping_;
   MaxAPosterioriSqrtConstraint() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

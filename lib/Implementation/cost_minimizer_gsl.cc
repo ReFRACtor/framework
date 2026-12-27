@@ -13,7 +13,7 @@ template<class Archive>
 void CostMinimizerGSL::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CostMinimizer) & FP_NVP(Size_tol) &
+  ar& FP_BASE_OBJECT_NVP(CostMinimizer) & FP_NVP(Size_tol) &
       FP_NVP(Initial_step_size);
 }
 

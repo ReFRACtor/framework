@@ -8,8 +8,7 @@ template<class Archive>
 void StateMappingInterpolate<Interp>::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateMapping) & FP_NVP(press_to) &
-      FP_NVP(press_from);
+  ar& FP_BASE_OBJECT_NVP(StateMapping) & FP_NVP(press_to) & FP_NVP(press_from);
 }
 
 FP_IMPLEMENT(StateMappingInterpolateLinearLinear);

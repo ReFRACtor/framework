@@ -8,8 +8,7 @@ template<class Archive>
 void ModelMeasureStandard::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ModelMeasure) & FP_NVP(fm) &
-      FP_NVP(obs) & FP_NVP(sv);
+  ar& FP_BASE_OBJECT_NVP(ModelMeasure) & FP_NVP(fm) & FP_NVP(obs) & FP_NVP(sv);
 }
 
 FP_IMPLEMENT(ModelMeasureStandard);

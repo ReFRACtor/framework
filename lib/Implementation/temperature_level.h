@@ -55,9 +55,7 @@ protected:
   void calc_temperature_grid() const override;
 private:
   TemperatureLevel() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

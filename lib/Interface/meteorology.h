@@ -99,9 +99,7 @@ protected:
       const blitz::Array<double, 1>& Profile,
       const blitz::Array<double, 1>& Dest_pressure_levels) const;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -8,8 +8,7 @@ template<class Archive>
 void MeyerNLLSProblem::serialize(Archive& ar,
                                  [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblem) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSProblemState);
+  ar& FP_BASE_OBJECT_NVP(NLLSProblem) & FP_BASE_OBJECT_NVP(NLLSProblemState);
 }
 
 FP_IMPLEMENT(MeyerNLLSProblem);

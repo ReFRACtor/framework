@@ -9,8 +9,7 @@ template<class Archive>
 void Cloud3dEffect::serialize(Archive& ar,
                               [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase) &
-      FP_NVP(band_name);
+  ar& FP_BASE_OBJECT_NVP(SpectrumEffectImpBase) & FP_NVP(band_name);
 }
 
 FP_IMPLEMENT(Cloud3dEffect);

@@ -40,9 +40,7 @@ protected:
   AbsorberVmrMet() = default;
 private:
   boost::shared_ptr<Meteorology> met;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -61,9 +61,7 @@ private:
   Cloud3dEffect() = default;
   std::string band_name;
 
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -17,13 +17,13 @@ const double RamanSiorisEffect::raman_edge_wavenumber = 218;
 template<class Archive>
 void RamanSiorisEffect::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SpectrumEffectImpBase) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverPressure) &
+  ar& FP_BASE_OBJECT_NVP(SpectrumEffectImpBase) &
+      FP_BASE_OBJECT_NVP(ObserverPressure) &
       FP_NVP_(solar_and_odepth_spec_domain) & FP_NVP_(sensor_index) &
       FP_NVP_(do_upwelling) & FP_NVP_(solar_zenith) & FP_NVP_(obs_zenith) &
       FP_NVP_(relative_azimuth) & FP_NVP_(scattering_angle) &
       FP_NVP_(atmosphere) & FP_NVP_(solar_model);
-  boost::serialization::split_member(ar, *this, version);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

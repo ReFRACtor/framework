@@ -14,15 +14,15 @@ void TemperatureImpBaseCache::serialize(
   // cast to GenericObject: register ours, for writing through a
   // GenericObject pointer.
   FP_GENERIC_BASE(TemperatureImpBaseCache);
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(CalculationCache);
+  ar& FP_BASE_OBJECT_NVP(CalculationCache);
 }
 
 template<class Archive>
 void TemperatureImpBase::serialize(Archive& ar,
                                    [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayTemperature) &
-      FP_NVP(cache) & FP_NVP(press);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayTemperature) & FP_NVP(cache) &
+      FP_NVP(press);
 }
 
 FP_IMPLEMENT(TemperatureImpBase);

@@ -6,8 +6,8 @@ using namespace FullPhysics;
 template<class Archive>
 void Pcloud::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(StateVectorObserver) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservablePcloud);
+  ar& FP_BASE_OBJECT_NVP(StateVectorObserver) &
+      FP_BASE_OBJECT_NVP(ObservablePcloud);
 }
 
 FP_IMPLEMENT(Pcloud);

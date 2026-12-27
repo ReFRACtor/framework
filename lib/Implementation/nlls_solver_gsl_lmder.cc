@@ -7,7 +7,7 @@ template<class Archive>
 void NLLSSolverGSLLMDER::serialize(Archive& ar,
                                    [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(NLLSSolverGSL);
+  ar& FP_BASE_OBJECT_NVP(NLLSSolverGSL);
 }
 
 FP_IMPLEMENT(NLLSSolverGSLLMDER);

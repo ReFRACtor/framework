@@ -7,8 +7,8 @@ template<class Archive>
 void ApplyInstrumentUnits::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(InstrumentCorrection) &
-      FP_NVP(spectral_units) & FP_NVP(scaling);
+  ar& FP_BASE_OBJECT_NVP(InstrumentCorrection) & FP_NVP(spectral_units) &
+      FP_NVP(scaling);
 }
 
 FP_IMPLEMENT(ApplyInstrumentUnits);

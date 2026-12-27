@@ -291,9 +291,7 @@ private:
   ArrayAdWithUnit<double, 2> subset_broadener(const ArrayAd<double, 2> bvmr,
                                               const Absco& a) const;
   AbsorberAbsco() : cache_tau_gas_stale(true) {}
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

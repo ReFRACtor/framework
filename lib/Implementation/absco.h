@@ -192,9 +192,7 @@ private:
   mutable std::vector<int> tstart_offset;
   mutable std::vector<std::vector<double>> bgrid;
   void fill_pgrid_tgrid_and_bgrid() const;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 template<>

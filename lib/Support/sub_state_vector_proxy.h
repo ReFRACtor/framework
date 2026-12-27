@@ -30,9 +30,7 @@ protected:
       const std::vector<boost::shared_ptr<SubStateVectorObserver>>& Proxied);
 private:
   std::vector<boost::shared_ptr<SubStateVectorObserver>> proxied_observers;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 FP_EXPORT_KEY(SubStateVectorProxy);

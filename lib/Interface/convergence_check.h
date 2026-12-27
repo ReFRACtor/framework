@@ -175,9 +175,7 @@ public:
     return residual_abs_rms(Residual) / (sum(Rad_measure) / Rad_measure.rows());
   }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 inline std::istream& operator>>(std::istream& Is, FitStatistic& Fstat)
@@ -254,9 +252,7 @@ public:
 
   virtual void print(std::ostream& Os) const { Os << "ConvergenceCheck"; }
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

@@ -9,8 +9,7 @@ template<class Archive>
 void PcloudDirect::serialize(Archive& ar,
                              [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayPcloud) &
-      FP_NVP(units);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayPcloud) & FP_NVP(units);
 }
 
 FP_IMPLEMENT(PcloudDirect);

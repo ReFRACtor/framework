@@ -10,7 +10,7 @@ template<class Archive>
 void AerosolPropertyImpBase::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SubStateVectorArrayAerosolProperty);
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayAerosolProperty);
 }
 
 FP_IMPLEMENT(AerosolPropertyImpBase);

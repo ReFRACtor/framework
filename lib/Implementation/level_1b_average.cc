@@ -7,7 +7,7 @@ template<class Archive>
 void Level1bAverage::serialize(Archive& ar,
                                [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(Level1b) & FP_NVP(l1b);
+  ar& FP_BASE_OBJECT_NVP(Level1b) & FP_NVP(l1b);
 }
 
 FP_IMPLEMENT(Level1bAverage);

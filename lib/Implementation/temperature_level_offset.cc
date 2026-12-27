@@ -10,8 +10,7 @@ template<class Archive>
 void TemperatureLevelOffset::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(TemperatureOffset) &
-      FP_NVP(temp_levels);
+  ar& FP_BASE_OBJECT_NVP(TemperatureOffset) & FP_NVP(temp_levels);
 }
 
 FP_IMPLEMENT(TemperatureLevelOffset);

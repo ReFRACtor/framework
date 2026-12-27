@@ -24,9 +24,7 @@ private:
   ArrayWithUnit<double, 1> param;
   bool convert_from_photon = false;
   SolarContinuumPolynomial() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

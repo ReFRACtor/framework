@@ -142,9 +142,7 @@ private:
   double scale_to_stddev_ = 0.0;
   ArrayWithUnit<double, 1> eof_;
   EmpiricalOrthogonalFunction() = default;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 

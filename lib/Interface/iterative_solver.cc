@@ -7,9 +7,9 @@ template<class Archive>
 void IterativeSolver::serialize(Archive& ar,
                                 [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObservableIterativeSolver) &
-      FP_NVP(max_cost_f_calls) & FP_NVP(verbose) & FP_NVP(stat) &
-      FP_NVP(Accepted_points) & FP_NVP(Cost_at_accepted_points);
+  ar& FP_BASE_OBJECT_NVP(ObservableIterativeSolver) & FP_NVP(max_cost_f_calls) &
+      FP_NVP(verbose) & FP_NVP(stat) & FP_NVP(Accepted_points) &
+      FP_NVP(Cost_at_accepted_points);
 }
 
 FP_IMPLEMENT(IterativeSolver);

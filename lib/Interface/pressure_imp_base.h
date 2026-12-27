@@ -17,9 +17,7 @@ public:
   void fill_cache(const PressureImpBase& P) override;
   ArrayAdWithUnit<double, 1> pgrid;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 /****************************************************************/ /**
@@ -86,9 +84,7 @@ protected:
   }
 private:
   friend PressureImpBaseCache;
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 using SubStateVectorArrayPressure = SubStateVectorArray<Pressure>;
 }

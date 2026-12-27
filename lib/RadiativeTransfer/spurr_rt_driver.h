@@ -176,9 +176,7 @@ protected:
   /// Spurr BRDF class interface class to use
   mutable boost::shared_ptr<SpurrBrdfDriver> brdf_driver_;
 private:
-  friend class boost::serialization::access;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 
 }

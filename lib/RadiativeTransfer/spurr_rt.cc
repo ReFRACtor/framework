@@ -9,11 +9,11 @@ using namespace blitz;
 template<class Archive>
 void SpurrRt::serialize(Archive& ar, const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(RadiativeTransferSingleWn) &
-      BOOST_SERIALIZATION_BASE_OBJECT_NVP(ObserverRtAtmosphere) &
-      FP_NVP(do_solar_sources) & FP_NVP(do_thermal_emission) & FP_NVP_(ground) &
-      FP_NVP(sza) & FP_NVP(zen) & FP_NVP(azm);
-  boost::serialization::split_member(ar, *this, version);
+  ar& FP_BASE_OBJECT_NVP(RadiativeTransferSingleWn) &
+      FP_BASE_OBJECT_NVP(ObserverRtAtmosphere) & FP_NVP(do_solar_sources) &
+      FP_NVP(do_thermal_emission) & FP_NVP_(ground) & FP_NVP(sza) &
+      FP_NVP(zen) & FP_NVP(azm);
+  FP_SPLIT_SAVE_LOAD(ar, version);
 }
 
 template<class Archive>

@@ -9,8 +9,8 @@ template<class Archive>
 void SolarAbsorptionGfitFile::serialize(
     Archive& ar, [[maybe_unused]] const unsigned int version)
 {
-  ar& BOOST_SERIALIZATION_BASE_OBJECT_NVP(SolarAbsorptionSpectrum) &
-      FP_NVP_(line_list_file) & FP_NVP_(fraction_solar_diameter);
+  ar& FP_BASE_OBJECT_NVP(SolarAbsorptionSpectrum) & FP_NVP_(line_list_file) &
+      FP_NVP_(fraction_solar_diameter);
 }
 
 FP_IMPLEMENT(SolarAbsorptionGfitFile);

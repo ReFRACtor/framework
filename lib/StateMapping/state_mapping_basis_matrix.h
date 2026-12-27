@@ -52,10 +52,8 @@ public:
   }
 private:
   blitz::Array<double, 2> basis_matrix_, inverse_basis_matrix_;
-  friend class boost::serialization::access;
   StateMappingBasisMatrix() = default;
-  template<class Archive>
-  void serialize(Archive& ar, const unsigned int version);
+  FP_SERIALIZABLE();
 };
 }
 
