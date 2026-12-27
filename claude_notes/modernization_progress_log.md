@@ -3253,3 +3253,16 @@ library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583
 * **A formatting fault of step 4**: the first function after a Lua registration was indented as if it continued it, in 98
   files. `StatementMacros: [REGISTER_LUA_END]` cures it; a commit of its own, layout only.
 * **Done**: clean build (890 files), 290 of 290 C++ suites (5 skipped), Python 2616 passed, 11 skipped, 109 xfailed, every row of `check_all.sh debug` ok.
+
+## 2026-12-26: F1 step 7, the configuration header
+
+* `refractor_config.h` was a symbolic link to `fp_config.h`; it is the one real file now (the SWIG module's start-up code
+  needs `<module>_config.h`), and `fp_config.h` is gone. refractor-muses uses neither. It defines `SWIG_MAPPER_NAMESPACE`,
+  `SWIG_HAVE_BOOST_SERIALIZATION` and the rules library's two names for them; the definitions on the two targets' compile
+  lines and the copies in three files are gone.
+* `HAVE_FEENABLEEXCEPT` and `HAVE_LUA` stay on the compile lines (step 9 has the directory-wide definitions). No `HAVE_*`
+  selects SWIG modules here, so geocal's trap (modules dropping out silently) doesn't apply.
+* `FeDisableException` was inline in an installed header and tested `HAVE_FEENABLEEXCEPT`, so outside framework it did
+  nothing: moved into the library, with a test. `CXX_PYTHON_RULES_NB_PACKAGE` comes with the extension module (F5).
+* **Done**: clean build (892 files), 291 suites, Python 2616 passed, 11 skipped, 109 xfailed, every row of `check_all.sh debug`
+  ok; a program outside framework compiles against the installed headers without a definition, links and runs.

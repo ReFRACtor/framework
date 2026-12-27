@@ -2092,7 +2092,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
 subclass gets a constructor from `std::string` (the rules library's default `Raise` throws `T(message)` only
 when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6):** the "double free when printing in
    Ruby" workaround in `Printable` and `Exception`: the rewrite says whether it still has a reason.
-7. **Configuration header.** `fp_config.h` and `refractor_config.h` become one small installed header with only
+7. *Done 2026-12-26* (progress log). **Configuration header.** `fp_config.h` and `refractor_config.h` become one small installed header with only
    project macros, carrying `CXX_PYTHON_RULES_NAMESPACE` (today `-DSWIG_MAPPER_NAMESPACE=FullPhysics` on two
    targets only, so an installed header used without it is wrong) and the serialization macro.
    **The rules library's nanobind header also needs `CXX_PYTHON_RULES_NB_PACKAGE`** (`#error` without it,
