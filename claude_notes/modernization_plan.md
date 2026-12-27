@@ -2061,7 +2061,7 @@ independent answer. Evaluation and numbers: `ft9_coverage_extension_2026-12-08.m
    reference into a temporary in a chained call (`f().g()`); list the range expressions and look at them
    before converting. `performance-for-range-copy` and `-Wrange-loop-construct` then find loop variables
    that are copied (`chapman_boa_rt.cc`'s `BOOST_FOREACH(auto i, cache)` is one, §3.2).
-6. **`Exception` and `Printable`**, copied from the skeleton's `skeleton_exception.{h,cc}` and `printable.h`:
+6. *Done 2026-12-26* (progress log). **`Exception` and `Printable`**, copied from the skeleton's `skeleton_exception.{h,cc}` and `printable.h`:
    `std::stacktrace` with the Boost.Stacktrace fallback (a CMake check as in the skeleton's `CMakeLists.txt`,
    `-lstdc++exp` with `-Wl,--exclude-libs,libstdc++exp.a` on the library's own link line, since geocal and
    framework may share one Python); message, location and trace in shared copy-on-write data so copies can't

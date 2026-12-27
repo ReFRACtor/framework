@@ -3233,3 +3233,23 @@ library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583
 * **Done**: clean build (890 files), 290 of 290 C++ suites (5 skipped), Python 2616 passed, 11 skipped, 109 xfailed; warnings
   baseline unchanged; `lint.sh` on 551 files: no findings; format, heritage, rt-files and ruff ok. Checks that wait are in
   `.clang-tidy`'s header: two for step 6, the others for F4 and F5.
+
+## 2026-12-26: F1 step 6, `Exception` and `Printable`
+
+* `fp_exception.{h,cc}` and `printable.h` follow the skeleton's. framework's own parts kept: "Must be less than" for an
+  excluded maximum (bug 153), `range_check_inclusive` refusing a NaN, `no_gsl_abort`, `print_parent` (Python uses it).
+* Derived classes (DR30): `TypeError`, `IndexException` (the skeleton's names), `ValueException` and `FileException`, each with
+  the constructor from a string. The range checks still throw `Exception`: many check a value, not an index; F5 step 5a
+  decides with the mapping to Python.
+* `what()` has no trace; `stacktrace()` is bound to Python in the meantime (`FpException`). An exception the library throws
+  reaches Python as a `RuntimeError` with the message only, so its trace can't be seen from Python until F5 step 5a.
+* `lib/Support/boost` deleted. DR6's "double free when printing in Ruby" workaround isn't in the code any more: nothing to do.
+* `std::stacktrace` with `-lstdc++exp`, `--exclude-libs` (no `__glibcxx_backtrace` symbol exported);
+  `-DREFRACTOR_STD_STACKTRACE=OFF` forces Boost.Stacktrace (tried on a small program only, not a full build: phase end).
+  The first trace in the debug build from Python: 1.6 s and 170 MB, nothing after (geocal: 200 ms, 59 MB). It is only paid
+  when the text is asked for.
+* `Observable`'s constructor is protected, not private: `T` is what the observers are told about, not always the derived class.
+* The full run found two tests that needed the old text (`planck_test.cc` matched the empty line before the trace).
+* **A formatting fault of step 4**: the first function after a Lua registration was indented as if it continued it, in 98
+  files. `StatementMacros: [REGISTER_LUA_END]` cures it; a commit of its own, layout only.
+* **Done**: clean build (890 files), 290 of 290 C++ suites (5 skipped), Python 2616 passed, 11 skipped, 109 xfailed, every row of `check_all.sh debug` ok.
