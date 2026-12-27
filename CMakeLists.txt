@@ -86,6 +86,9 @@ set(REFRACTOR_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wold-style-cast
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   list(APPEND REFRACTOR_WARNINGS -Wduplicated-cond -Wduplicated-branches
     -Wlogical-op)
+elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  # -Wpedantic's warning about __COUNTER__, which Boost.Test's macros use
+  list(APPEND REFRACTOR_WARNINGS -Wno-c2y-extensions)
 endif()
 option(REFRACTOR_WERROR "Treat warnings in framework's own C++ as errors" OFF)
 if(REFRACTOR_WERROR)

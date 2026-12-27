@@ -142,13 +142,13 @@ BOOST_AUTO_TEST_CASE(range_check_caller)
   std::size_t n = 3;
   BOOST_CHECK_NO_THROW(range_check(n, 0, 10));
   BOOST_CHECK_THROW(range_check(n, 0, 3), Exception);
+  // Outside the macro: gcc and clang differ on the line of its arguments
   const unsigned int line = std::source_location::current().line() + 1;
-  BOOST_CHECK_EXCEPTION(range_check(5, 0, 2), Exception,
-                        [&](const Exception& e) {
-                          return e.source_location().line() == line &&
-                                 std::string(e.what()).contains(
-                                     std::format("at line {}\n", line));
-                        });
+  auto out_of_range = [] { range_check(5, 0, 2); };
+  BOOST_CHECK_EXCEPTION(out_of_range(), Exception, [&](const Exception& e) {
+    return e.source_location().line() == line &&
+           std::string(e.what()).contains(std::format("at line {}\n", line));
+  });
 }
 
 // Origin: plan FT9 step 4f, bug list row 153: the upper bound is
