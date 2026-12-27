@@ -172,12 +172,27 @@ install(CODE "
   file(REMOVE_RECURSE \"${_pip_src_dir}\")
   file(COPY \"${_pyproject}\" \"${CMAKE_SOURCE_DIR}/LICENSE.txt\" DESTINATION \"${_pip_src_dir}\")
 ")
+# The data of input/ is refractor/framework/data in the package, found by
+# refractor.framework.input.paths
+file(GLOB _data CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/input/common/input/*
+  ${CMAKE_SOURCE_DIR}/input/cross_sections)
 if(PIP_DEVELOP_MODE)
+  # Links in the source tree (.gitignore has them), where the package then is
+  set(_data_dir ${CMAKE_SOURCE_DIR}/python/refractor/framework/data)
+  install(CODE "
+    file(MAKE_DIRECTORY \"${_data_dir}\")
+    foreach(f IN ITEMS ${_data})
+      cmake_path(GET f FILENAME name)
+      file(CREATE_LINK \"\${f}\" \"${_data_dir}/\${name}\" SYMBOLIC)
+    endforeach()
+  ")
   install(CODE "file(CREATE_LINK \"${CMAKE_SOURCE_DIR}/python\" \"${_pip_src_dir}/python\" SYMBOLIC)")
 else()
   install(CODE "
     file(COPY \"${CMAKE_SOURCE_DIR}/python\" DESTINATION \"${_pip_src_dir}\"
-         PATTERN \"__pycache__\" EXCLUDE PATTERN \"*.egg-info\" EXCLUDE)
+         PATTERN \"__pycache__\" EXCLUDE PATTERN \"*.egg-info\" EXCLUDE
+         REGEX \"/framework/data$\" EXCLUDE)
+    file(COPY ${_data} DESTINATION \"${_pip_src_dir}/python/refractor/framework/data\")
   ")
 endif()
 install(CODE "execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install ${_pip_args} ${_pip_src_dir} COMMAND_ERROR_IS_FATAL ANY)")

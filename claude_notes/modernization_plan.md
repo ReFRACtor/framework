@@ -2221,7 +2221,7 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
 12c. *Done 2026-12-26* (progress log). **`run_rf_config.py` as an entry point** (2026-12-07, triage E, DR7): kept, with the executor and
     `output/`, in the `heritage` subpackage (step 2c), as a `[project.scripts]` entry whose `main()` lives in
     the package; FT5's end-to-end test runs a retrieval through it on an example configuration.
-12c. **Standard directory names** (added 2026-12-08, the maintainer: "at the end of the plan we should use the
+12c. *Done 2026-12-26* (progress log). **Standard directory names** (added 2026-12-08, the maintainer: "at the end of the plan we should use the
     standard name"; while so much else changes). After step 2b's deletions, one commit:
     * **`python/test/` becomes `python/tests/`**, the common convention (pytest's and the packaging guides'
       layout) and geocal's name (`python/tests/`). Change `test/CMakeLists.txt` (the `python_pytest` test),
@@ -2238,7 +2238,7 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
       (developer tools) beside `bin/` (installed programs), `doc/`, `test/` for the C++ and full tests, and
       `lib/`'s CamelCase directories (`Interface`, `Implementation`, ...; renaming them would touch every include
       path and the generated RT interface for no gain).
-13. **Data found from the package, not from the environment** (§16.2). `input/` is installed inside the
+13. *Done 2026-12-26* (progress log). **Data found from the package, not from the environment** (§16.2). `input/` is installed inside the
     Python package (`refractor/framework/data/`, 87 MB) instead of `<prefix>/etc/refractor`, and one function
     in `refractor.framework.input.paths` returns its directory: `REFRACTOR_INPUT_PATH` if set (kept as an
     override), otherwise the package's own directory through `importlib.resources`. The two Python users
@@ -4330,6 +4330,7 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_2_0` builds in the docker CI until F5 |
 | F5 | `nanobind` added (no `mdspan` package, §7); `swig` removed (`doxygen` stays: the docstrings are generated from it at build time); the install target removes `refractor/framework_swig` and the stale files under `site-packages/refractor/`; the recipe's `RefractorTargets.cmake` `sed` checked against the new exported targets |
 | F1 | The recipe and `build_conda*.txt`: `-DREFRACTOR_INSTALL_SDK=ON` if the default is ever not enough; the `sed` on `$PREFIX/cmake/RefractorTargets.cmake` **has to go**: the file is in `lib/cmake/Refractor` since F1 step 9a (2026-12-26) and has no absolute path, so the `sed` would stop the recipe on a missing file (check by building the package and running `test/sdk_consumer/run.sh` against it) |
+| F1 | The recipe's `scripts/activate.sh` and `deactivate.sh`: `REFRACTOR_INPUT_PATH` and `REFRACTOR_TEMPLATE_PATH` **have to go**. The data is in the package since F1 step 13 (2026-12-26) and the variable overrides that, so the old setting would name a directory that isn't there |
 | F5 | `scikit-build-core` added to `linux/pixi.toml` and the recipe's host requirements. The recipe keeps a CMake build directory, because it runs the C++ unit tests (§0); the Python package is then installed from that directory by `cmake --install` (decided from the skeleton's P10, 2026-11-23: `pip install` reusing the directory reconfigures and rebuilds it; F5 step 6a), which writes the `dist-info` itself. The conda package contains the SDK either way, inside the Python package (§16.3), so the recipe has no `include/`, `cmake/` or `lib/librefractor.so` to list. `setup_fp_env.sh`, `extra_for_setup` and the activate and deactivate scripts are deleted |
 | F7 | The wheel target (§16.5): `auditwheel` and `patchelf` added to `linux/pixi.toml`; a Makefile target that runs framework's `script/build_wheel.sh` and one that runs the bare-container test, beside `install-refractor-framework`. While both forms exist the conda `refractor-muses` package goes on depending on the conda `refractor-framework` package |
 | After F5 | The recipe's pinned commit moves to a `develop_2_0` commit only together with a refractor-muses that has been ported (out of scope here) |

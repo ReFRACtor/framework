@@ -78,13 +78,13 @@ ninja test_all                                   # C++ test binary (excluded fro
 ./test/test_all --log_level=test_suite --run_test=<suite>[/<test_case>]
 CTEST_PARALLEL_LEVEL=20 CTEST_OUTPUT_ON_FAILURE=1 ninja all_test   # everything (needs install)
 ninja unit_test          # C++ only (ctest -R ^unit[/_]), then the skip check (script/test_suites.py skips) unless RUN_TESTS is set
-ninja python_test        # pytest on python/test/ (runs install first)
+ninja python_test        # pytest on python/tests/ (runs install first)
 ninja full_test          # full tests in test/full/
 RUN_TESTS=<regex> ninja all_test    # test/ctest_wrap.sh passes this as ctest -R
 ```
 
 - C++ unit tests live next to the code as `lib/*/foo_test.cc` (fixtures in `*_fixture.h/.cc`), each listed in the `target_sources(refractor_test_objects ...)` of that directory's `CMakeLists.txt`. `test/unit/` has only the `test_all.cc` driver and test data. Each Boost suite is a ctest named `unit/<suite>`.
-- `test/ctest_wrap.sh` sets `abscodir`, `srcdir` and `LUA_PATH`; `test/pytest_wrap.sh` sources `<prefix>/setup_fp_env.sh` (sets `REFRACTOR_INPUT_PATH`, `abscodir`, `PYTHONPATH`, `LD_LIBRARY_PATH`) before running pytest. Do the same when running `test_all` or `pytest` by hand.
+- `test/ctest_wrap.sh` sets `abscodir`, `srcdir` and `LUA_PATH`; `test/pytest_wrap.sh` sources `<prefix>/setup_fp_env.sh` (sets `abscodir`, `PYTHONPATH`, `LD_LIBRARY_PATH`) before running pytest. Do the same when running `test_all` or `pytest` by hand.
 - Without full-size ABSCO tables (`MUSES_ABSCO_DIR`, `/data2/smythdata/Absco` here) many unit tests fail; the default `ABSCO_DIR` points at reduced tables in `test/unit/data/in/absco`.
 - Long/timing tests are skipped unless `L2_FP_LONG_CHECK`, `L2_FP_REALLY_LONG_CHECK` or `L2_FP_TIMING_CHECK` is set.
 
@@ -146,7 +146,7 @@ lib/
 └── *.i                 # Common SWIG interface files (fp_common.i, fp_shared_ptr.i)
 
 python/refractor/framework/  # Core Python framework code (config, factory, director, executor, ...)
-python/test/                 # Python tests (pytest)
+python/tests/                 # Python tests (pytest)
 
 test/
 ├── unit/              # test_all.cc driver + test data (C++ tests themselves are lib/*/*_test.cc)
@@ -325,4 +325,4 @@ Use clangd for C++ questions (who calls this, what overrides this virtual, where
   built in place from `thirdparty/` on every `ninja` (edits are picked up, no copy to sync) and installed over the conda files
   in the env's `lib/` at build time. After changing a `*_pars.f90.in`, make sure refractor's `*_interface_*.F90` objects are
   recompiled too (ninja may not track the `.mod` files an ExternalProject writes; delete those objects if in doubt).
-- Python tests: `abscodir=<test_data>/framework/absco pytest python/test` using the env python (`ABSCODIR` is read too).
+- Python tests: `abscodir=<test_data>/framework/absco pytest python/tests` using the env python (`ABSCODIR` is read too).

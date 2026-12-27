@@ -3343,3 +3343,14 @@ compare them in turn. Whether the option stays is with the maintainer.
   `solar_merged_20160127.108`, which isn't in framework. Without "planck", which was a stub. The table now ends at the last measured point.
 * **`script/hdf5_summary.py`** (12a), git's textconv driver, `make -C env git-hdf5-diff`. Also tried: a netCDF file, and a commit
   whose LFS object can't be fetched (git stops; `--no-textconv` is the way out). h5py, not netCDF4.
+
+## 2026-12-26: F1 steps 12c (directory names) and 13, data in the package
+
+* **`python/test` is `python/tests`** (the notes keep the old name; `env/*/pixi.toml`'s comments change with step 14's
+  environment update). `support/` went with step 12b.
+* **Data:** `input/common/input` and `input/cross_sections` are installed by pip as `refractor/framework/data`, so
+  `pip uninstall` removes them. `refractor.framework.input.paths.input_path()` finds them (`REFRACTOR_INPUT_PATH` first);
+  the absorber creators take the name from there. An editable install makes links in the source's
+  `python/refractor/framework/data` (ignored by git), since the package is there.
+* The loop over `input/{fts,gosat,oco}` went: those directories don't exist.
+* The supplement's activation script still sets the variable to the old directory: §9 has the row.

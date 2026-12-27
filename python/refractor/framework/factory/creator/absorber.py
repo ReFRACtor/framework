@@ -7,10 +7,11 @@ import numpy as np
 from .base import Creator, ParamPassThru
 from .util import ExtendedFormatter
 from .. import param
+from ...input.paths import reference_atmosphere_filename
 
 import refractor.framework as rf
 
-DEFAULT_REFERENCE_ATM_FILENAME = os.path.join(os.environ.get("REFRACTOR_INPUT_PATH", "$ENV{REFRACTOR_INPUT_PATH}"), "reference_atmosphere.h5")
+DEFAULT_REFERENCE_ATM_FILENAME = reference_atmosphere_filename
 
 class ReferenceAtmFileMixin(object):
 

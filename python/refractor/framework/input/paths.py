@@ -1,15 +1,20 @@
+import importlib.resources
 import os
 
+
+def input_path():
+    '''The directory of framework's data files: the environment variable
+    REFRACTOR_INPUT_PATH if it is set, otherwise the data directory
+    installed in the package.'''
+    path = os.environ.get("REFRACTOR_INPUT_PATH")
+    if path:
+        return path
+    return str(importlib.resources.files("refractor.framework") / "data")
+
+
+refractor_input_path = input_path()
+
 ####
-
-# Paths from environment variables
-# Use these to decouple this environment variable from value itself.
-# We can change the variables or do additional work here without breaking
-# usage of the filenames.
-
-refractor_input_path = os.environ.get('REFRACTOR_INPUT_PATH', './')
-
-#### 
 
 # General data files
 

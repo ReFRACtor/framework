@@ -62,6 +62,10 @@ from the plan's table when the bindings change.
   `l2_solar_model.h5`. It replaces `support/utils/create_solar_tables.py`, which no longer ran, and takes the bands on
   the command line, not from a configuration.
 * The library is `librefractor.so.2` (`librefractor.so` is a link to it): code linked with 1.x has to be linked again.
+* The data files are in the Python package, `refractor/framework/data`, and found there: `REFRACTOR_INPUT_PATH` is needed no
+  longer, and still overrides the directory if it is set. **Remove a setting of it to `<prefix>/etc/refractor/input`** (an
+  old conda activation script has one), which no longer exists. The Lua configuration stays in `etc/refractor/config`; a
+  Lua configuration that takes data from `../input` beside it has to name the package's directory.
 * The licences are installed, in `share/licenses/refractor-framework`.
 
 ## API changes

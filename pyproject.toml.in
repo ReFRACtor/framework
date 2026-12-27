@@ -33,3 +33,8 @@ package-dir = {"" = "python"}
 [tool.setuptools.packages.find]
 where = ["python"]
 include = ["refractor.*"]
+# Not packages of their own, though they have no __init__.py either
+exclude = ["refractor.framework.data*"]
+
+[tool.setuptools.package-data]
+"refractor.framework" = ["data/**/*"]
