@@ -6,7 +6,6 @@ set(DIR_SOURCES
     auto_derivative.cc
     auto_derivative_with_unit.cc
     blitz_array_serialize_support.cc
-    boost/backtrace.cpp
     boost_rational_serialize_support.cc
     constant.cc
     constants.F90
@@ -15,6 +14,7 @@ set(DIR_SOURCES
     double_with_unit.cc
     expandvars.cc
     float_with_unit.h
+    fp_exception.cc
     fp_gsl_integrate.cc
     fp_gsl_matrix.cc
     fp_time.cc

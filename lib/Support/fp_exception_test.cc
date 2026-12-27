@@ -1,137 +1,79 @@
 #include "fp_exception.h"
 #include "unit_test_support.h"
 #include <cmath>
-#include <iostream>
+#include <format>
+#include <iomanip>
+#include <limits>
+#include <source_location>
+#include <string_view>
+#include <type_traits>
 
 using namespace FullPhysics;
 
+namespace {
+template<class T> void check_derived()
+{
+  static_assert(std::is_constructible_v<T, std::string>);
+  static_assert(std::is_nothrow_copy_constructible_v<T>);
+  T e("start");
+  Exception& r = (e << " here " << 3 << " and " << 4.5);
+  BOOST_CHECK(&r == &e);
+  BOOST_CHECK_EQUAL(std::string(e.what()), "start here 3 and 4.5");
+  BOOST_CHECK_THROW(throw e, T);
+  BOOST_CHECK_THROW(throw e, Exception);
+  BOOST_CHECK_EQUAL(std::string(T("Line {}", 5).what()), "Line 5");
+}
+}
+
 BOOST_FIXTURE_TEST_SUITE(fp_exception, GlobalFixture)
 
-BOOST_AUTO_TEST_CASE(basic_test)
+// Origin: plan F1 step 6 (the skeleton's test)
+BOOST_AUTO_TEST_CASE(basic)
 {
-  Exception e("test");
-
-  std::string expt_val1 = "test\n\nBacktrace:";
-
-  BOOST_CHECK(std::string(e.what()).substr(0, expt_val1.size()) == expt_val1);
-
-  if(false) // Print out backtrace. Since this has
-    // things like addresses in it, this
-    // isn't a repeatable test we can
-    // do. But we can inspect the results
-    // visually if desired.
-    std::cerr << boost::trace(e);
+  Exception e("x");
+  BOOST_CHECK_EQUAL(std::string(e.what()), "x");
   Exception e2;
-  e2 << "Test " << 5;
-
-  std::string expt_val2 = "Test 5\n\nBacktrace:";
-  BOOST_CHECK(std::string(e2.what()).substr(0, expt_val2.size()) == expt_val2);
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "");
+  e2 << "Value " << 1 << " " << 2.5;
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "Value 1 2.5");
+  Exception e3("start ");
+  e3 << "more";
+  BOOST_CHECK_EQUAL(std::string(e3.what()), "start more");
 }
 
-// A class derived from Exception, for the test below (framework's
-// library has none at present).
-class DerivedTestException : public Exception {
-public:
-  explicit DerivedTestException(const std::string& W = "") : Exception(W) {}
-};
-
-BOOST_AUTO_TEST_CASE(long_chain)
+// Origin: plan F1 step 6 (the skeleton's test)
+BOOST_AUTO_TEST_CASE(copy)
 {
-  // operator<< is a free function so long chains compile quickly with
-  // gcc's -fsanitize=vptr (see fp_exception.h). A chain as long as the
-  // one in absco_hdf.cc, 20 <<.
-  int n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6;
-  Exception e;
-  e << "Data out of range\n"
-    << "  N1: " << n1 << "\n"
-    << "  N2: " << n2 << "\n"
-    << "  N3: " << n3 << "\n"
-    << "  N4: " << n4 << "\n"
-    << "  N5: " << n5 << "\n"
-    << "  N6: " << n6 << "\n";
-  std::string expt = "Data out of range\n  N1: 1\n  N2: 2\n  N3: 3\n"
-                     "  N4: 4\n  N5: 5\n  N6: 6\n\n\nBacktrace:";
-  BOOST_CHECK_EQUAL(std::string(e.what()).substr(0, expt.size()), expt);
-  // append is the same as <<
-  Exception e2;
-  e2.append("a").append(1);
-  e2 << 2.5;
-  std::string expt2 = "a12.5\n\nBacktrace:";
-  BOOST_CHECK_EQUAL(std::string(e2.what()).substr(0, expt2.size()), expt2);
+  Exception e("a message");
+  Exception e2(e);
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "a message");
+  e2 << " changed";
+  BOOST_CHECK_EQUAL(std::string(e.what()), "a message");
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "a message changed");
 }
 
-BOOST_AUTO_TEST_CASE(derived_chain)
+// The message alone, with no stack trace (it is stacktrace()).
+// Origin: plan F1 step 6 (DR30)
+BOOST_AUTO_TEST_CASE(print)
 {
-  // << on a derived class returns the same object, which is still the
-  // derived class, and is thrown as that class.
-  DerivedTestException d("start");
-  Exception& r = (d << " here " << 3 << " and " << 4.5);
-  BOOST_CHECK(&r == &d);
-  BOOST_CHECK(dynamic_cast<DerivedTestException*>(&r) != nullptr);
-  std::string expt = "start here 3 and 4.5\n\nBacktrace:";
-  BOOST_CHECK_EQUAL(std::string(d.what()).substr(0, expt.size()), expt);
-  try {
-    throw d;
-  } catch(const DerivedTestException& e) {
-    BOOST_CHECK_EQUAL(std::string(e.what()).substr(0, expt.size()), expt);
-  } catch(...) {
-    BOOST_ERROR("Should have caught DerivedTestException");
-  }
+  Exception e("x");
+  BOOST_CHECK_EQUAL(e.print_to_string(), "Full Physics Exception:\n"
+                                         "=========================\n"
+                                         "x\n"
+                                         "=========================\n");
 }
 
-BOOST_AUTO_TEST_CASE(range)
+// Origin: plan F1 step 6 (the skeleton's test)
+BOOST_AUTO_TEST_CASE(throw_catch)
 {
-  range_check(2, 1, 3);
   try {
-    range_check(4, 1, 3);
-    BOOST_ERROR("Should have thrown exception");
-  } catch(const Exception& e) {
-    BOOST_CHECK(true);
+    Exception e;
+    e << "Thrown " << 3;
+    throw e;
+  } catch(const std::exception& e) {
+    BOOST_CHECK_EQUAL(std::string(e.what()), "Thrown 3");
   }
-  try {
-    range_check(0, 1, 3);
-    BOOST_ERROR("Should have thrown exception");
-  } catch(const Exception& e) {
-    BOOST_CHECK(true);
-  }
-  range_min_check(4, 1);
-  try {
-    range_min_check(0, 1);
-    BOOST_ERROR("Should have thrown exception");
-  } catch(const Exception& e) {
-    BOOST_CHECK(true);
-  }
-  range_max_check(4, 5);
-  try {
-    range_max_check(6, 5);
-    BOOST_ERROR("Should have thrown exception");
-  } catch(const Exception& e) {
-    BOOST_CHECK(true);
-  }
-}
-
-// Origin: plan FT9 step 4a
-BOOST_AUTO_TEST_CASE(print_and_backtrace)
-{
-  Exception e("print me");
-  std::string s = e.print_to_string();
-  BOOST_CHECK(s.contains("Full Physics Exception"));
-  BOOST_CHECK(s.contains("print me"));
-  boost::backtrace bt(8);
-  BOOST_CHECK(bt.stack_size() > 0);
-  BOOST_CHECK(!bt.trace().empty());
-  no_gsl_abort();
-}
-
-// Origin: plan FT9 step 4f, bug list row 153: the upper bound is
-// excluded (most callers check an index against a size), and the message
-// has to say so rather than call it the maximum allowed
-BOOST_AUTO_TEST_CASE(range_message)
-{
-  CHECK_THROW_EXCEPTION_CONTAINS(range_check(3, 1, 3), "Must be less than: 3");
-  CHECK_THROW_EXCEPTION_CONTAINS(range_check(0, 1, 3), "Minimum allowed: 1");
-  CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(5, 5), "Must be less than: 5");
-  range_check(1, 1, 3);
+  BOOST_CHECK_THROW(throw Exception("x"), Exception);
 }
 
 // Origin: plan FT9 step 4g
@@ -156,6 +98,15 @@ BOOST_AUTO_TEST_CASE(range_checks_bounds)
                                  "Minimum allowed: 0");
   range_check(5L, 5L, 6L);
   CHECK_THROW_EXCEPTION_CONTAINS(range_check(6L, 5L, 6L), "Value:           6");
+  // range_check_inclusive: both ends are allowed, a NaN isn't
+  range_check_inclusive(90.0, 0.0, 90.0);
+  range_check_inclusive(0.0, 0.0, 90.0);
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      range_check_inclusive(std::nextafter(90.0, 91.0), 0.0, 90.0),
+      "Maximum allowed: 90");
+  BOOST_CHECK_THROW(range_check_inclusive(
+                        std::numeric_limits<double>::quiet_NaN(), 0.0, 90.0),
+                    Exception);
   // range_min_check: the minimum is allowed, there is no upper bound
   range_min_check(1, 1);
   range_min_check(1000000, 1);
@@ -183,52 +134,192 @@ BOOST_AUTO_TEST_CASE(range_checks_bounds)
   BOOST_CHECK_THROW(range_max_check(9, 3), Exception);
 }
 
+// The type comes from the value, the limits convert to it; the error is
+// reported at the caller's line.
+// Origin: plan F1 step 6 (the skeleton's test)
+BOOST_AUTO_TEST_CASE(range_check_caller)
+{
+  std::size_t n = 3;
+  BOOST_CHECK_NO_THROW(range_check(n, 0, 10));
+  BOOST_CHECK_THROW(range_check(n, 0, 3), Exception);
+  const unsigned int line = std::source_location::current().line() + 1;
+  BOOST_CHECK_EXCEPTION(range_check(5, 0, 2), Exception,
+                        [&](const Exception& e) {
+                          return e.source_location().line() == line &&
+                                 std::string(e.what()).contains(
+                                     std::format("at line {}\n", line));
+                        });
+}
+
+// Origin: plan FT9 step 4f, bug list row 153: the upper bound is
+// excluded (most callers check an index against a size), and the message
+// has to say so rather than call it the maximum allowed
+BOOST_AUTO_TEST_CASE(range_message)
+{
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(3, 1, 3), "Must be less than: 3");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_check(0, 1, 3), "Minimum allowed: 1");
+  CHECK_THROW_EXCEPTION_CONTAINS(range_max_check(5, 5), "Must be less than: 5");
+  range_check(1, 1, 3);
+}
+
 // Origin: plan FT9 step 4g
-BOOST_AUTO_TEST_CASE(gsl_check)
+BOOST_AUTO_TEST_CASE(gsl_error)
 {
-  gsl_check_func(0, "file.cc", 12);
-  CHECK_THROW_EXCEPTION_CONTAINS(gsl_check_func(GSL_EDOM, "file.cc", 12),
-                                 "GSL error in file file.cc at line 12");
-  CHECK_THROW_EXCEPTION_CONTAINS(gsl_check_func(GSL_EDOM, "file.cc", 12),
-                                 "GSL error: input domain error");
+  BOOST_CHECK_NO_THROW(gsl_check(0));
+  BOOST_CHECK_EXCEPTION(
+      gsl_check(GSL_EDOM), Exception, [&](const Exception& e) {
+        const std::string w(e.what());
+        return w.starts_with("GSL error in file ") &&
+               w.contains(std::format("fp_exception_test.cc at line {}\n",
+                                      e.source_location().line())) &&
+               w.contains("GSL error: input domain error");
+      });
+  no_gsl_abort();
 }
 
-// An exception's message is what was written to it, however short.
-// Origin: F0 step 9, bug 194
-BOOST_AUTO_TEST_CASE(short_message)
+// Origin: plan F1 step 6 (the skeleton's test)
+BOOST_AUTO_TEST_CASE(format_constructor)
 {
-  std::string bt = "\n\nBacktrace:";
-  Exception e("ab");
-  BOOST_CHECK_EQUAL(std::string(e.what()).substr(0, 2 + bt.size()), "ab" + bt);
+  Exception e("x = {}, y = {:.2f}, s = {}", 1, 2.5, "str");
+  BOOST_CHECK_EQUAL(std::string(e.what()), "x = 1, y = 2.50, s = str");
+  // With no arguments the string is used as is, not as a format string.
+  Exception e2("{} 100% literal");
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "{} 100% literal");
+  // << still appends after the format constructor.
+  e << " more";
+  BOOST_CHECK_EQUAL(std::string(e.what()), "x = 1, y = 2.50, s = str more");
+  try {
+    throw Exception("Line {} out of range [0, {})", 10, 5);
+  } catch(const std::exception& ex) {
+    BOOST_CHECK_EQUAL(std::string(ex.what()), "Line 10 out of range [0, 5)");
+  }
+  // A Printable object as a format argument.
+  Exception e3("{}", Exception("inner"));
+  BOOST_CHECK_EQUAL(std::string(e3.what()),
+                    Exception("inner").print_to_string());
+}
+
+// Origin: plan F1 step 6 (the skeleton's test)
+BOOST_AUTO_TEST_CASE(manipulators)
+{
+  // Stream state carries over between <<, as on a stream.
+  Exception e;
+  e << std::setprecision(3) << 3.14159 << " " << 2.71828;
+  BOOST_CHECK_EQUAL(std::string(e.what()), "3.14 2.72");
   Exception e2;
-  e2 << "x";
-  BOOST_CHECK_EQUAL(std::string(e2.what()).substr(0, 1 + bt.size()), "x" + bt);
+  e2 << std::hex << 255 << " " << 16 << std::dec << " " << 16;
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "ff 10 16");
   Exception e3;
-  BOOST_CHECK_EQUAL(std::string(e3.what()).substr(0, bt.size()), bt);
-  // A copy keeps the message, and what is written to it afterwards
-  // follows it.
-  Exception e4(e2);
-  e4 << "yz";
-  BOOST_CHECK_EQUAL(std::string(e4.what()).substr(0, 3 + bt.size()),
-                    "xyz" + bt);
+  e3 << "[" << std::setw(4) << 7 << "]" << std::setfill('0') << std::setw(3)
+     << 5;
+  BOOST_CHECK_EQUAL(std::string(e3.what()), "[   7]005");
+  // The defaults are a fresh stream's.
+  Exception e4;
+  e4 << 1.0 / 3 << " " << true;
+  BOOST_CHECK_EQUAL(std::string(e4.what()), "0.333333 1");
 }
 
-// Origin: F1 before starting (the ASan check), bug 221. Each what() built
-// its text again and freed the buffer the previous call returned, so
-// holding one what() while calling it again read freed memory (a
-// BOOST_CHECK_MESSAGE that called e.what() in its condition and its
-// message, blitz_array_serialize_support_test.cc). The text is built
-// once and changes only when the message does.
-BOOST_AUTO_TEST_CASE(what_stays_valid)
+// Origin: plan F1 step 6 (the skeleton's test)
+BOOST_AUTO_TEST_CASE(source_location)
 {
+  int line = __LINE__ + 1;
+  Exception e("x");
+  BOOST_CHECK_EQUAL(e.source_location().line(), line);
+  BOOST_CHECK(std::string_view(e.source_location().file_name())
+                  .ends_with("fp_exception_test.cc"));
+  line = __LINE__ + 1;
+  Exception e2("x = {}", 1);
+  BOOST_CHECK_EQUAL(e2.source_location().line(), line);
+  BOOST_CHECK(std::string_view(e2.source_location().file_name())
+                  .ends_with("fp_exception_test.cc"));
+  line = __LINE__ + 1;
+  Exception e3;
+  BOOST_CHECK_EQUAL(e3.source_location().line(), line);
+  // A copy keeps the original location.
+  Exception e4(e2); // NOLINT(performance-unnecessary-copy-initialization)
+  BOOST_CHECK_EQUAL(e4.source_location().line(), e2.source_location().line());
+}
+
+// Origin: plan F1 step 6 (the skeleton's test)
+BOOST_AUTO_TEST_CASE(stacktrace)
+{
+  BOOST_CHECK(Exception::capture_stacktrace());
+  Exception e("x");
+  std::string st = e.stacktrace();
+  BOOST_CHECK(!st.empty());
+  BOOST_CHECK(st.starts_with(" 0# "));
+  // A copy has the same stack trace.
+  Exception e2(e); // NOLINT(performance-unnecessary-copy-initialization)
+  BOOST_CHECK_EQUAL(e2.stacktrace(), st);
+  // Turned off, nothing is captured. Restore the default afterwards.
+  Exception::capture_stacktrace(false);
+  Exception e3("x");
+  Exception::capture_stacktrace(true);
+  BOOST_CHECK_EQUAL(e3.stacktrace(), "");
+  BOOST_CHECK(!Exception("y").stacktrace().empty());
+}
+
+// Origin: plan F1 step 6 (the skeleton's test)
+BOOST_AUTO_TEST_CASE(copy_shares_message)
+{
+  // Copying can't throw (the data is shared), and appending to a copy
+  // doesn't change the original (copy on write).
+  static_assert(std::is_nothrow_copy_constructible_v<Exception> &&
+                std::is_nothrow_copy_assignable_v<Exception>);
   Exception e("first");
-  const char* p1 = e.what();
-  const char* p2 = e.what();
-  BOOST_CHECK(p1 == p2);
-  BOOST_CHECK_EQUAL(std::string(p1).substr(0, 5), "first");
-  // Writing to the exception (a non-const call) gives the new text
-  e << " second";
-  BOOST_CHECK_EQUAL(std::string(e.what()).substr(0, 12), "first second");
+  Exception e2 = e;
+  BOOST_CHECK(e2.what() == e.what());
+  e2 << " second";
+  BOOST_CHECK_EQUAL(std::string(e.what()), "first");
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "first second");
+  // A move copies, so the moved-from exception still works.
+  Exception e3 = std::move(e2); // NOLINT(performance-move-const-arg)
+  BOOST_CHECK_EQUAL(std::string(e3.what()), "first second");
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "first second"); // NOLINT
+}
+
+// Origin: plan F1 step 6 (the skeleton's test)
+BOOST_AUTO_TEST_CASE(long_chain)
+{
+  // operator<< is a free function so long chains compile quickly with
+  // gcc's -fsanitize=vptr (see fp_exception.h). A 22 << chain, the
+  // length that took geocal's sanitizer build hours with the member
+  // operator<<.
+  int lstart = 1, sstart = 2, nline = 3, nsamp = 4, nl = 5, ns = 6;
+  Exception e;
+  e << "Data out of range\n"
+    << "  Lstart: " << lstart << "\n"
+    << "  Sstart: " << sstart << "\n"
+    << "  Nline:  " << nline << "\n"
+    << "  Nsamp:  " << nsamp << "\n"
+    << "  Raster number line: " << nl << "\n"
+    << "  Raster number sample: " << ns << "\n"
+    << "  End\n";
+  BOOST_CHECK_EQUAL(std::string(e.what()),
+                    "Data out of range\n  Lstart: 1\n  Sstart: 2\n"
+                    "  Nline:  3\n  Nsamp:  4\n  Raster number line: 5\n"
+                    "  Raster number sample: 6\n  End\n");
+  // append is the same as <<
+  Exception e2;
+  e2.append("a").append(1);
+  e2 << 2.5;
+  BOOST_CHECK_EQUAL(std::string(e2.what()), "a12.5");
+  // << on a derived class, which then is still thrown as that class.
+  TypeError te("none");
+  te << " here " << 3;
+  BOOST_CHECK_EQUAL(std::string(te.what()), "none here 3");
+  BOOST_CHECK_THROW(throw te, TypeError);
+}
+
+// The derived classes are thrown as themselves, are caught as an Exception,
+// and have the constructor from a string the Python bindings need.
+// Origin: plan F1 step 6 (DR30)
+BOOST_AUTO_TEST_CASE(derived_classes)
+{
+  check_derived<TypeError>();
+  check_derived<IndexException>();
+  check_derived<ValueException>();
+  check_derived<FileException>();
 }
 
 BOOST_AUTO_TEST_SUITE_END()

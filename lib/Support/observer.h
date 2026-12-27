@@ -194,8 +194,12 @@ protected:
   this if we change our minds over time.
 *******************************************************************/
 template<class T> class Observable : public virtual GenericObject {
-public:
+protected:
+  // Not private with T a friend: T is what the observers are told about, which
+  // isn't always the derived class (Observable<CloudFraction>).
+  // NOLINTNEXTLINE(bugprone-crtp-constructor-accessibility)
   Observable() = default;
+public:
   ~Observable() override = default;
 
   //-----------------------------------------------------------------------

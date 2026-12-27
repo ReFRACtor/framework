@@ -214,6 +214,17 @@ from the plan's table when the bindings change.
 * `GroundLambertian`, `GroundEmissivityPolynomial`, `GroundRossLi` and the `GroundBrdf` classes take the right
   coefficients from a table in Fortran order, a slice or a reversed one. They read it as if it were in C order, with no
   error. `NonuniformSpectrumSampling` and `ErrorAnalysis.signal_level` no longer write outside of a reversed array.
+* An `Exception`'s message (`what()`, and the message of the Python exception) no longer ends in a stack trace. The trace
+  is `Exception::stacktrace()`, with function names, files and lines where the build has debug information;
+  `Exception::capture_stacktrace(false)` turns it off. `boost/backtrace.hpp`, `boost::trace` and the base class
+  `boost::backtrace` are gone.
+* New classes derived from `Exception`: `TypeError`, `IndexException`, `ValueException` and `FileException`. The library
+  still throws `Exception` nearly everywhere; code moves to them as it is changed.
+* An `Exception` can be made from a format string, `Exception("Line {} out of range", ln)`, and anything `Printable`
+  works with `std::format`.
+* `range_check`, `range_check_inclusive`, `range_min_check`, `range_max_check` and `gsl_check` are functions in
+  `FullPhysics`, not macros: code outside that namespace has to name it.
+* `Printable<T>` can only be a base of `T` itself.
 * C++ classes that clean up a resource (`IlsFastApply`, `HdfFileGenerating`, `OutputHdfIteration`, `GlobalFixture` and
   others) can't be copied, and the `*ImpBase` and problem state classes can't be assigned: a copy freed the resource a
   second time.

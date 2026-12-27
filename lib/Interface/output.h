@@ -360,6 +360,10 @@ protected:
   {
     (static_cast<T*>(this))->write_data_t(Dataset_name, Val);
   }
+private:
+  // Only T can derive from OutputTemplate<T>, which casts itself to a T.
+  OutputTemplate() = default;
+  friend T;
 };
 
 class OutputDouble : public GenericObject {

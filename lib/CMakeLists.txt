@@ -56,6 +56,38 @@ target_compile_options(refractor PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${REFRACTOR_W
 target_compile_definitions(refractor PRIVATE SWIG_MAPPER_NAMESPACE=FullPhysics)
 target_compile_definitions(refractor PRIVATE SWIG_HAVE_BOOST_SERIALIZATION)
 
+# Exception::stacktrace() uses std::stacktrace when it links (with -lstdc++exp
+# for gcc, and --exclude-libs so that static library's symbols stay out of
+# librefractor's exports: geocal's library has them too, and both can be in one
+# Python), else Boost.Stacktrace (addresses and exported names).
+# -DREFRACTOR_STD_STACKTRACE=OFF forces the fallback.
+option(REFRACTOR_STD_STACKTRACE "Use std::stacktrace for Exception::stacktrace() when it works" ON)
+if(REFRACTOR_STD_STACKTRACE)
+    include(CheckCXXSourceCompiles)
+    set(stacktrace_source
+        "#include <stacktrace>\n#include <string>\nint main() { return std::to_string(std::stacktrace::current()).empty(); }\n")
+    set(stacktrace_link "")
+    set(CMAKE_REQUIRED_LINK_OPTIONS "")
+    check_cxx_source_compiles("${stacktrace_source}" STACKTRACE_LINKS_ALONE)
+    if(NOT STACKTRACE_LINKS_ALONE)
+        set(CMAKE_REQUIRED_LIBRARIES stdc++exp)
+        set(CMAKE_REQUIRED_LINK_OPTIONS -Wl,--exclude-libs,libstdc++exp.a)
+        check_cxx_source_compiles("${stacktrace_source}" STACKTRACE_LINKS_STDCXXEXP)
+        if(STACKTRACE_LINKS_STDCXXEXP)
+            set(stacktrace_link stdc++exp)
+            target_link_options(refractor PRIVATE ${CMAKE_REQUIRED_LINK_OPTIONS})
+        endif()
+    endif()
+    unset(CMAKE_REQUIRED_LIBRARIES)
+    unset(CMAKE_REQUIRED_LINK_OPTIONS)
+    if(STACKTRACE_LINKS_ALONE OR STACKTRACE_LINKS_STDCXXEXP)
+        target_compile_definitions(refractor PRIVATE FP_HAVE_STD_STACKTRACE)
+    endif()
+    target_link_libraries(refractor ${stacktrace_link})
+endif()
+# dladdr, in both versions of the stack trace
+target_link_libraries(refractor ${CMAKE_DL_LIBS})
+
 
 # Expose to the parent scope
 set(FP_INCLUDES ${FP_INCLUDES} PARENT_SCOPE)

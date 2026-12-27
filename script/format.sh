@@ -16,7 +16,7 @@ if [ "$1" = --check ]; then
 fi
 top=$(cd "${1:-$(dirname "$0")/..}" && pwd) || exit 1
 cd "$top" || exit 1
-mapfile -t files < <(git ls-files 'lib/*.cc' 'lib/*.h' 'test/*.cc' 'test/*.h' | grep -v '^lib/Support/boost/')
+mapfile -t files < <(git ls-files 'lib/*.cc' 'lib/*.h' 'test/*.cc' 'test/*.h')
 [ "${#files[@]}" -gt 0 ] || { echo "FAILED: no files found in $top"; exit 1; }
 if [ "$check" = no ]; then
   printf '%s\0' "${files[@]}" | xargs -0 -P 6 -n 40 clang-format -i || exit 1

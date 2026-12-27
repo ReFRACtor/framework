@@ -2,7 +2,10 @@
 #define PRINTABLE_H
 #include "generic_object.h"
 #include "ostream_pad.h"
+#include <format>
 #include <sstream>
+#include <string>
+#include <string_view>
 
 namespace FullPhysics {
 
@@ -19,7 +22,12 @@ namespace FullPhysics {
   "print(ostream& Os)".
 
   Classes T that want to be printable in both C++ and other languages
-  should derive from Printable<T>, and then define print(ostream& Os). 
+  should derive from Printable<T>, and then define print(ostream& Os):
+  "virtual void print(std::ostream& Os) const" in the first class that
+  has it, and with "override" in classes derived from that one.
+
+  std::format("{}", foo) gives the same text as "<<" (see the
+  std::formatter at the end of this file).
 *******************************************************************/
 
 template<class T> class Printable : public virtual GenericObject {
@@ -72,6 +80,41 @@ public:
     P.print_wrapper(Os);
     return Os;
   }
+private:
+  // Only T can derive from Printable<T> (so class A : Printable<B> is an
+  // error, not a class that prints as a B).
+  Printable() = default;
+  friend T;
+};
+
+//-----------------------------------------------------------------------
+/// Anything that can be printed with "<<" through Printable: a class
+/// derived from Printable<T>, or from a class that is, which has
+/// print(std::ostream&).
+//-----------------------------------------------------------------------
+
+template<class T>
+concept PrintableObject = requires(const T& V, std::ostream& Os) {
+  V.print_wrapper(Os);
+  V.print(Os);
 };
 }
+
+//-----------------------------------------------------------------------
+/// std::format support for Printable classes, the same text as "<<".
+/// This reuses the std::string_view formatter, so width, fill and
+/// alignment work (e.g. "{:>20}").
+//-----------------------------------------------------------------------
+
+// A specialization of std::formatter for a program-defined type, which the
+// standard allows.
+template<FullPhysics::PrintableObject T>
+// NOLINTNEXTLINE(bugprone-std-namespace-modification)
+struct std::formatter<T, char> : std::formatter<std::string_view, char> {
+  auto format(const T& V, std::format_context& Ctx) const
+  {
+    return std::formatter<std::string_view, char>::format(V.print_to_string(),
+                                                          Ctx);
+  }
+};
 #endif

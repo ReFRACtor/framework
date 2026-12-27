@@ -18,9 +18,12 @@ namespace FullPhysics {
   class Exception : public GenericObject {
   public:
     Exception(const std::string& W);
+    std::string stacktrace() const;
+    static void capture_stacktrace(bool V);
+    static bool capture_stacktrace();
     std::string print_to_string() const;
     std::string print_parent() const;
-    const char* what();
+    const char* what() const;
   };
 
 void no_gsl_abort();

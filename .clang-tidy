@@ -7,9 +7,6 @@
 #   (Output::write_best_attempt and the like).
 # Waiting for a later step of claude_notes/modernization_plan.md, which
 # switches them on:
-# - F1 step 6 (Exception and Printable from the skeleton):
-#   bugprone-exception-copy-constructor-throws and
-#   bugprone-crtp-constructor-accessibility.
 # - F4 (std::shared_ptr): modernize-make-shared, which doesn't see Boost's.
 # - F5, they change signatures the Python bindings and Lua name:
 #   modernize-pass-by-value, modernize-avoid-c-arrays and
@@ -26,8 +23,6 @@ Checks: >
   -bugprone-easily-swappable-parameters,
   -bugprone-empty-catch,
   -bugprone-throwing-static-initialization,
-  -bugprone-exception-copy-constructor-throws,
-  -bugprone-crtp-constructor-accessibility,
   readability-container-contains,
   readability-redundant-*,
   -readability-redundant-access-specifiers,
@@ -64,4 +59,4 @@ CheckOptions:
 # Report on our headers too, but not on generated wrappers, vendored code or
 # copies of upstream code or of the shared rules.
 HeaderFilterRegex: '.*/lib/(Example|Heritage|Implementation|Interface|Lua|RadiativeTransfer|StateMapping|Support)/.*'
-ExcludeHeaderFilterRegex: '.*/(bindings|thirdparty|swig_rules)/.*|.*/Support/boost/.*'
+ExcludeHeaderFilterRegex: '.*/(bindings|thirdparty|swig_rules)/.*'

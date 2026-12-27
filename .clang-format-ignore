@@ -3,4 +3,3 @@
 thirdparty/**
 bindings/**
 swig_rules/**
-lib/Support/boost/**

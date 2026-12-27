@@ -1,3 +1,5 @@
 # git blame --ignore-revs-file .git-blame-ignore-revs (or git config blame.ignoreRevsFile)
 # clang-format of lib/ and test/ (plan F1 step 4)
 6d5774df1ec4e910eb88f9d52be82b4835d47c91
+# The function after a Lua registration (F1 step 6)
+c972491d232b249970b2b0480523de95b27b07b9

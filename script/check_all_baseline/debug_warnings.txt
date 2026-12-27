@@ -64,6 +64,4 @@
 7	lib/RadiativeTransfer/pca_fortran/pca_eigensolvers.f90: warning: CHARACTER expression will be truncated in assignment (1/32) at (1) [-Wcharacter-truncation]
 4	lib/RadiativeTransfer/pca_fortran/pca_eigensolvers.f90: warning: CHARACTER expression will be truncated in assignment (1/35) at (1) [-Wcharacter-truncation]
 1	lib/RadiativeTransfer/radiative_transfer_imp_base.h: warning: 'virtual void FullPhysics::RadiativeTransferImpBase::print(std::ostream&, bool) const' was hidden [-Woverloaded-virtual=]
-1	lib/Support/boost/backtrace.cpp: warning: conversion from 'long int' to 'unsigned int' may change value [-Wconversion]
-2	lib/Support/boost/backtrace.cpp: warning: use of old-style cast to 'char*' [-Wold-style-cast]
 1	lib/Support/observer.h: warning: 'virtual void FullPhysics::CacheInvalidatedObserver::cache_valid_flag(bool)' was hidden [-Woverloaded-virtual=]

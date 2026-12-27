@@ -1,6 +1,8 @@
+#include "fp_exception.h"
 #include "printable.h"
 #include "unit_test_support.h"
 #include "snapshot_test_support.h"
+#include <format>
 
 using namespace FullPhysics;
 
@@ -53,6 +55,18 @@ BOOST_AUTO_TEST_CASE(print_short_text)
 {
   BOOST_CHECK_EQUAL(PrintOneChar().print_to_string(), std::string("x"));
   BOOST_CHECK_EQUAL(PrintOneChar().print_parent(), std::string("    x"));
+}
+
+// std::format gives the text of "<<", with the options of a string.
+// Origin: plan F1 step 6 (the skeleton's Printable)
+BOOST_AUTO_TEST_CASE(format)
+{
+  Test t;
+  BOOST_CHECK_EQUAL(std::format("{}", t), "Test");
+  BOOST_CHECK_EQUAL(std::format("[{:>6}]", t), "[  Test]");
+  // As an argument of an exception's message
+  BOOST_CHECK_EQUAL(std::string(Exception("Bad value {}", t).what()),
+                    "Bad value Test");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
