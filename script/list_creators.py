@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """List every Creator subclass of refractor.framework.factory.creator, by
 module, with whether framework's configurations (test/unit/config/*.py) or
-Python tests (python/test/*.py) use it, and whether a creator test
-(python/test/factory_creator_<module>_test.py) names it.
+Python tests (python/tests/*.py) use it, and whether a creator test
+(python/tests/factory_creator_<module>_test.py) names it.
 
 Run with the environment's python (the package is the installed one):
     python script/list_creators.py [--summary]
@@ -49,7 +49,7 @@ def creators():
 
 def main():
     config_text = read_all(os.path.join(TOP, "test/unit/config"))
-    test_dir = os.path.join(TOP, "python/test")
+    test_dir = os.path.join(TOP, "python/tests")
     test_text = ""
     creator_test_text = {}
     for fname in sorted(os.listdir(test_dir)):

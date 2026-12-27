@@ -131,7 +131,7 @@ EOF
      bash ../pytest_wrap.sh -n "$pytest_workers" --basetemp="$outdir/pytest_tmp" \
          --cov --cov-config="$outdir/coveragerc" \
          --cov-report=json:"$outdir/py.json" \
-         "$srcdir/python/test" > "$outdir/python_test.log" 2>&1) || \
+         "$srcdir/python/tests" > "$outdir/python_test.log" 2>&1) || \
         echo "Some python tests failed, see $outdir/python_test.log"
     echo "python tests took $(( $(date +%s) - start )) s"
     if grep -q "node down" "$outdir/python_test.log"; then

@@ -5,7 +5,7 @@ using namespace FullPhysics;
 
 BOOST_FIXTURE_TEST_SUITE(director_example, GlobalFixture)
 
-// Origin: plan FT9 step 4a (the python side is python/test/director_example_test.py)
+// Origin: plan FT9 step 4a (the python side is python/tests/director_example_test.py)
 BOOST_AUTO_TEST_CASE(accessors)
 {
   boost::shared_ptr<DirectorExample> a =

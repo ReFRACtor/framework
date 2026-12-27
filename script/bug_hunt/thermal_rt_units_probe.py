@@ -3,7 +3,7 @@
 # RadiativeTransferFixedStokesCoefficient::reflectance labels its result sr^-1 whatever the sources; with
 # thermal emission on, LIDORT's thermal source is the blackbody in W/m^2/sr/cm^-1 (planck.cc), so the thermal
 # part of the "reflectance" is a radiance in those units. The probe runs LidortRt on the Lambertian configuration
-# fixture's atmosphere with a surface temperature (as python/test/thermal_rt_test.py does), solar only, thermal
+# fixture's atmosphere with a surface temperature (as python/tests/thermal_rt_test.py does), solar only, thermal
 # only and both, prints the labels and the values beside planck(wn, 290 K), then puts the thermal-only RT in a
 # StandardForwardModel with the fixture's instrument, with and without the fixture's spectrum effects (solar model
 # and Doppler), and prints the label of the radiance after the instrument.

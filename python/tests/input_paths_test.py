@@ -40,12 +40,26 @@ def test_paths_from_the_environment():
     assert p["conv"] == {"O3": 1e20, "CHOCHO": 5e18}
 
 
-# Origin: plan FT5 (A17): without the variable the paths are relative
-def test_paths_without_the_environment_variable():
-    p = paths_in_subprocess(None)
-    assert p["path"] == "./"
-    assert p["aer"] == "./l2_aerosol_combined.h5"
-    assert p["xs_base"] == "./cross_sections"
+# Origin: plan F1 step 13: without the variable, the data in the package
+@pytest.mark.parametrize("value", [None, ""])
+def test_paths_without_the_environment_variable(value):
+    p = paths_in_subprocess(value)
+    assert p["path"] == os.path.join(os.path.dirname(rf.__file__), "data")
+    for fname in (p["aer"], p["ref"], *p["xs"].values()):
+        assert os.path.isfile(fname), fname
+
+
+# Origin: plan F1 step 13: a creator finds the reference atmosphere
+def test_creator_without_the_environment_variable():
+    env = {k: v for k, v in os.environ.items() if k != "REFRACTOR_INPUT_PATH"}
+    code = ("import refractor.framework.factory.creator.absorber as a, refractor.framework as rf\n"
+            "class Mixin(a.ReferenceAtmFileMixin):\n"
+            "    def reference_atm_file(self): return None\n"
+            "f = Mixin().ref_atm_data()\n"
+            "print(f.file_name)\n")
+    out = subprocess.run([sys.executable, "-c", code], env=env, check=True,
+                         capture_output=True, text=True).stdout
+    assert out.strip() == os.path.join(os.path.dirname(rf.__file__), "data/reference_atmosphere.h5")
 
 
 # Origin: plan FT5 (A17): the names are in the package namespace the way
@@ -55,7 +69,3 @@ def test_names_are_exported():
     assert isinstance(rf.cross_section_filenames, dict)
     assert isinstance(rf.cross_section_file_conversion_factors, dict)
     assert rf.cross_section_filenames["O3"].endswith(".dat")
-    # the installed environment sets REFRACTOR_INPUT_PATH
-    if os.environ.get("REFRACTOR_INPUT_PATH"):
-        assert rf.cross_section_filenames["H2O"].startswith(
-            os.environ["REFRACTOR_INPUT_PATH"])

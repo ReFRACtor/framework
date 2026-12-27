@@ -161,199 +161,199 @@
 1	python/refractor/framework/version_util.py: UP029 Unnecessary builtin import: `str`
 1	python/refractor/framework/version_util.py: UP031 Use format specifiers instead of percent format
 1	python/refractor/framework/version_util.py: UP036 Version block is outdated for minimum Python version
-1	python/test/absco_aer_valid_range_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/absco_coeff_test.py: F401 [*] `numpy` imported but unused
-1	python/test/absco_coeff_test.py: F401 [*] `pickle` imported but unused
-1	python/test/absco_coeff_test.py: F401 [*] `scipy.interpolate` imported but unused
-1	python/test/absco_coeff_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/absco_hdf_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/absorber_absco_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/atmosphere_standard_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/compare_with_none_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	python/test/director_example_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/director_example_test.py: RUF012 Mutable default value for class attribute
-6	python/test/director_example_test.py: SIM115 Use a context manager for opening files
-1	python/test/double_with_unit_test.py: I001 [*] Import block is un-sorted or un-formatted
-2	python/test/downstream_contract_test.py: B018 Found useless expression. Either assign it to a variable or remove it.
-1	python/test/downstream_contract_test.py: F841 Local variable `tables` is assigned to but never used
-1	python/test/downstream_contract_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/downstream_contract_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-2	python/test/downstream_contract_test.py: RUF059 Unpacked variable `Fm` is never used
-1	python/test/downstream_contract_test.py: UP031 Use format specifiers instead of percent format
-1	python/test/exception_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/executor_config_test.py: I001 [*] Import block is un-sorted or un-formatted
-6	python/test/factory_creator_absorber_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-1	python/test/factory_creator_absorber_test.py: F841 Local variable `n` is assigned to but never used
-3	python/test/factory_creator_atmosphere_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-1	python/test/factory_creator_base_test.py: B018 Found useless expression. Either assign it to a variable or remove it.
-1	python/test/factory_creator_base_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/factory_creator_base_test.py: UP004 [*] Class `Marker` inherits from `object`
-1	python/test/factory_creator_cloud_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-2	python/test/factory_creator_ground_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-1	python/test/factory_creator_ground_test.py: I001 [*] Import block is un-sorted or un-formatted
-3	python/test/factory_creator_instrument_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-1	python/test/factory_creator_modifier_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/factory_creator_retrieval_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-1	python/test/factory_creator_retrieval_test.py: RUF015 Prefer `next(iter(c.retrieval_components.values()))` over single element slice
-1	python/test/factory_creator_retrieval_test.py: UP004 [*] Class `FakeComponent` inherits from `object`
-1	python/test/factory_creator_rt_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-2	python/test/factory_creator_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/factory_param_test.py: F401 [*] `test_support.creator_support.creator` imported but unused
-1	python/test/factory_param_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/factory_test.py: F841 Local variable `config_inst` is assigned to but never used
-1	python/test/factory_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/factory_test.py: UP004 [*] Class `TestClass` inherits from `object`
-1	python/test/generic_object_extend_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/ground_ross_li_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-1	python/test/ground_ross_li_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/hdf_file_test.py: F401 [*] `shutil` imported but unused
-1	python/test/hdf_file_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/hdf_file_test.py: SIM115 Use a context manager for opening files
-1	python/test/heritage_configuration_interface_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-2	python/test/heritage_configuration_interface_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/heritage_legacy_connor_solver_test.py: F401 [*] `factory_creator_retrieval_test.fresh` imported but unused
-4	python/test/heritage_legacy_connor_solver_test.py: F811 Redefinition of unused `fresh` from line 9: `fresh` redefined here
-1	python/test/heritage_legacy_connor_solver_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/heritage_output_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/heritage_output_test.py: RUF012 Mutable default value for class attribute
-4	python/test/heritage_strategy_executor_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
-1	python/test/heritage_strategy_executor_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/heritage_strategy_executor_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	python/test/heritage_strategy_executor_test.py: RUF015 Prefer `next(c for c in cfg.calls if c[0] == "sv.update_state")` over single element slice
-2	python/test/heritage_strategy_executor_test.py: UP031 Use format specifiers instead of percent format
-1	python/test/heritage_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	python/test/input_paths_test.py: PERF102 When using only the values of a dict use the `values()` method
-1	python/test/instrument_doppler_test.py: F841 Local variable `fm` is assigned to but never used
-1	python/test/instrument_doppler_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/lidort_multi_view_test.py: B017 Do not assert blind exception: `Exception`
-1	python/test/lidort_multi_view_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/lidort_rt_test.py: F401 [*] `test_support.crash_support.run_python` imported but unused
-1	python/test/lidort_rt_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/lua_test.py: F401 [*] `os` imported but unused
-1	python/test/lua_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/none_argument_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/observation_director_test.py: BLE001 Do not catch blind exception: `Exception`
-1	python/test/observation_director_test.py: EXE001 Shebang is present but file is not executable
-1	python/test/observation_director_test.py: F401 [*] `numpy` imported but unused
-1	python/test/observation_director_test.py: F401 `refractor.framework_swig.unit` imported but unused; consider using `importlib.util.find_spec` to test for availability
-2	python/test/observation_director_test.py: F541 [*] f-string without any placeholders
-2	python/test/observation_director_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/observer_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	python/test/oss_forward_model_spectral_grid_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/oss_forward_model_test.py: I001 [*] Import block is un-sorted or un-formatted
-4	python/test/pca_eigensolver_test.py: F841 Local variable `pca_solver` is assigned to but never used
-1	python/test/pca_eigensolver_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/pressure_sigma_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/raman_sioris_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/raman_sioris_test.py: RUF015 Prefer `next(...)` over single element slice
-1	python/test/raman_sioris_test.py: RUF059 Unpacked variable `apply` is never used
-1	python/test/raman_sioris_test.py: RUF059 Unpacked variable `atm` is never used
-1	python/test/raman_sioris_test.py: RUF059 Unpacked variable `make_effect` is never used
-1	python/test/rayleigh_greek_moment_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/serialization_support_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/serialization_support_test.py: UP031 Use format specifiers instead of percent format
-3	python/test/serialization_test.py: B015 Pointless comparison at end of function scope. Did you mean to return the expression result?
-1	python/test/serialization_test.py: F841 Local variable `f2` is assigned to but never used
-1	python/test/serialization_test.py: I001 [*] Import block is un-sorted or un-formatted
-2	python/test/serialization_test.py: LOG015 `info()` call on root logger
-1	python/test/serialization_test.py: SIM115 Use a context manager for opening files
-1	python/test/serialization_test.py: UP004 [*] Class `BaseForTesting` inherits from `object`
-1	python/test/serialization_test.py: UP004 [*] Class `TestOpticalPropertiesWrtRt` inherits from `object`
-1	python/test/serialization_test.py: UP004 [*] Class `TestRelativeHumidity` inherits from `object`
-1	python/test/serialization_test.py: UP004 [*] Class `TestSolarAbsorptionAndContinuum` inherits from `object`
-2	python/test/serialization_test.py: UP031 Use format specifiers instead of percent format
-2	python/test/serialization_test.py: UP032 [*] Use f-string instead of `format` call
-1	python/test/shelve_xml_bin_test.py: I001 [*] Import block is un-sorted or un-formatted
-6	python/test/shelve_xml_bin_test.py: SIM115 Use a context manager for opening files
-1	python/test/snapshot_support_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/solar_doppler_shift_polynomial_test.py: F401 [*] `datetime` imported but unused
-1	python/test/solar_doppler_shift_polynomial_test.py: F401 [*] `os` imported but unused
-1	python/test/solar_doppler_shift_polynomial_test.py: F401 [*] `time` imported but unused
-1	python/test/solar_doppler_shift_polynomial_test.py: I001 Import block is un-sorted or un-formatted
-1	python/test/solver_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/spectral_domain_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/spectral_fit_sample_grid_test.py: I001 [*] Import block is un-sorted or un-formatted
-3	python/test/spurr_call_geometry_test.py: B017 Do not assert blind exception: `Exception`
-1	python/test/spurr_call_geometry_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/state_vector_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/swig_array_test.py: F841 Local variable `rep` is assigned to but never used
-1	python/test/swig_array_test.py: F841 Local variable `shape` is assigned to but never used
-1	python/test/swig_array_test.py: I001 [*] Import block is un-sorted or un-formatted
-3	python/test/swig_array_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-7	python/test/swig_array_test.py: RUF059 Unpacked variable `cls` is never used
-6	python/test/swig_array_test.py: RUF059 Unpacked variable `dim` is never used
-5	python/test/swig_array_test.py: RUF059 Unpacked variable `name` is never used
-8	python/test/swig_array_test.py: RUF059 Unpacked variable `o` is never used
-1	python/test/swig_array_test.py: RUF059 Unpacked variable `r` is never used
-1	python/test/swig_array_test.py: RUF059 Unpacked variable `shape` is never used
-1	python/test/swig_array_test.py: RUF059 Unpacked variable `typ` is never used
-1	python/test/swig_cast_test.py: B018 Found useless expression. Either assign it to a variable or remove it.
-1	python/test/swig_cast_test.py: F401 [*] `builtins.object` imported but unused
-1	python/test/swig_cast_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/swig_cast_test.py: UP029 Unnecessary builtin import: `object`
-1	python/test/swig_cast_test.py: UP031 Use format specifiers instead of percent format
-2	python/test/swig_director_test.py: B018 Found useless expression. Either assign it to a variable or remove it.
-1	python/test/swig_director_test.py: BLE001 Do not catch blind exception: `BaseException`
-1	python/test/swig_director_test.py: ISC004 Unparenthesized implicit string concatenation in collection
-4	python/test/swig_director_test.py: RUF059 Unpacked variable `mp` is never used
-5	python/test/swig_director_test.py: RUF059 Unpacked variable `sv` is never used
-1	python/test/swig_interface_test.py: F401 [*] `os` imported but unused
-1	python/test/swig_interface_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/swig_pickle_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/swig_shelve_test.py: F401 [*] `os` imported but unused
-1	python/test/swig_shelve_test.py: F841 Local variable `e_info` is assigned to but never used
-1	python/test/swig_shelve_test.py: F841 Local variable `psigma2` is assigned to but never used
-1	python/test/swig_shelve_test.py: I001 [*] Import block is un-sorted or un-formatted
-4	python/test/swig_shelve_test.py: SIM115 Use a context manager for opening files
-1	python/test/swig_smoke_test.py: B017 Do not assert blind exception: `Exception`
-2	python/test/swig_smoke_test.py: BLE001 Do not catch blind exception: `Exception`
-1	python/test/swig_smoke_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	python/test/swig_smoke_test.py: UP031 Use format specifiers instead of percent format
-2	python/test/swig_vector_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	python/test/swig_vector_test.py: RUF059 Unpacked variable `els` is never used
-2	python/test/swig_vector_test.py: RUF059 Unpacked variable `kind` is never used
-2	python/test/swig_vector_test.py: UP031 Use format specifiers instead of percent format
-1	python/test/test_support/__init__.py: F401 `.snapshot.check_snapshot` imported but unused; consider removing, adding to `__all__`, or using a redundant alias
-1	python/test/test_support/__init__.py: F401 `.snapshot.snapshot` imported but unused; consider removing, adding to `__all__`, or using a redundant alias
-1	python/test/test_support/__init__.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/test_support/__init__.py: UP010 [*] Unnecessary `__future__` import `absolute_import` for target Python version
-1	python/test/test_support/approx.py: I001 [*] Import block is un-sorted or un-formatted
-3	python/test/test_support/approx.py: SIM101 Multiple `isinstance` calls for `expected`, merge into a single call
-9	python/test/test_support/approx.py: UP031 Use format specifiers instead of percent format
-1	python/test/test_support/crash_support.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	python/test/test_support/crash_support.py: SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
-1	python/test/test_support/crash_support.py: UP033 [*] Use `@functools.cache` instead of `@functools.lru_cache(maxsize=None)`
-1	python/test/test_support/creator_support.py: F401 [*] `numpy` imported but unused
-1	python/test/test_support/creator_support.py: F401 [*] `refractor.framework.factory.param` imported but unused
-1	python/test/test_support/creator_support.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/test_support/sample_data.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/test_support/snapshot.py: FURB122 [*] Use of `f.write` in a for loop
-2	python/test/test_support/swig_class_table.py: FURB167 [*] Use of regular expression alias `re.S`
-1	python/test/test_support/swig_director_table.py: C401 Unnecessary generator (rewrite as a set comprehension)
-1	python/test/test_support/swig_director_table.py: F841 Local variable `obs_text` is assigned to but never used
-2	python/test/test_support/swig_director_table.py: FURB167 [*] Use of regular expression alias `re.S`
-2	python/test/test_support/swig_director_table.py: RUF015 Prefer `next(...)` over single element slice
-2	python/test/test_support/swig_smoke_table.py: BLE001 Do not catch blind exception: `Exception`
-1	python/test/test_support/swig_smoke_table.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/test_support/swig_smoke_table.py: S110 `try`-`except`-`pass` detected, consider logging the exception
-1	python/test/test_support/swig_smoke_table.py: S112 `try`-`except`-`continue` detected, consider logging the exception
-1	python/test/test_support/swig_smoke_table.py: SIM118 Use `key in dict` instead of `key in dict.keys()`
-1	python/test/test_support/test_support.py: F401 [*] `numpy` imported but unused
-1	python/test/test_support/test_support.py: F401 [*] `subprocess` imported but unused
-1	python/test/test_support/test_support.py: F401 [*] `sys` imported but unused
-1	python/test/test_support/test_support.py: F401 [*] `unittest.SkipTest` imported but unused
-1	python/test/test_support/test_support.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/thermal_rt_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/thermal_rt_test.py: RUF015 Prefer `next(...)` over single element slice
-1	python/test/thermal_rt_test.py: RUF059 Unpacked variable `sv` is never used
-1	python/test/thermal_rt_test.py: RUF059 Unpacked variable `x0` is never used
-1	python/test/twostream_multi_view_test.py: B017 Do not assert blind exception: `Exception`
-1	python/test/twostream_multi_view_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/twostream_rt_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/test/version_util_test.py: I001 [*] Import block is un-sorted or un-formatted
-2	python/test/version_util_test.py: PLW1510 `subprocess.run` without explicit `check` argument
-1	python/test/version_util_test.py: UP031 Use format specifiers instead of percent format
-1	python/test/vlidort_multi_view_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/absco_aer_valid_range_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/absco_coeff_test.py: F401 [*] `numpy` imported but unused
+1	python/tests/absco_coeff_test.py: F401 [*] `pickle` imported but unused
+1	python/tests/absco_coeff_test.py: F401 [*] `scipy.interpolate` imported but unused
+1	python/tests/absco_coeff_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/absco_hdf_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/absorber_absco_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/atmosphere_standard_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/compare_with_none_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+1	python/tests/director_example_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/director_example_test.py: RUF012 Mutable default value for class attribute
+6	python/tests/director_example_test.py: SIM115 Use a context manager for opening files
+1	python/tests/double_with_unit_test.py: I001 [*] Import block is un-sorted or un-formatted
+2	python/tests/downstream_contract_test.py: B018 Found useless expression. Either assign it to a variable or remove it.
+1	python/tests/downstream_contract_test.py: F841 Local variable `tables` is assigned to but never used
+1	python/tests/downstream_contract_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/downstream_contract_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+2	python/tests/downstream_contract_test.py: RUF059 Unpacked variable `Fm` is never used
+1	python/tests/downstream_contract_test.py: UP031 Use format specifiers instead of percent format
+1	python/tests/exception_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/executor_config_test.py: I001 [*] Import block is un-sorted or un-formatted
+6	python/tests/factory_creator_absorber_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+1	python/tests/factory_creator_absorber_test.py: F841 Local variable `n` is assigned to but never used
+3	python/tests/factory_creator_atmosphere_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+1	python/tests/factory_creator_base_test.py: B018 Found useless expression. Either assign it to a variable or remove it.
+1	python/tests/factory_creator_base_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/factory_creator_base_test.py: UP004 [*] Class `Marker` inherits from `object`
+1	python/tests/factory_creator_cloud_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+2	python/tests/factory_creator_ground_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+1	python/tests/factory_creator_ground_test.py: I001 [*] Import block is un-sorted or un-formatted
+3	python/tests/factory_creator_instrument_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+1	python/tests/factory_creator_modifier_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/factory_creator_retrieval_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+1	python/tests/factory_creator_retrieval_test.py: RUF015 Prefer `next(iter(c.retrieval_components.values()))` over single element slice
+1	python/tests/factory_creator_retrieval_test.py: UP004 [*] Class `FakeComponent` inherits from `object`
+1	python/tests/factory_creator_rt_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+2	python/tests/factory_creator_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/factory_param_test.py: F401 [*] `test_support.creator_support.creator` imported but unused
+1	python/tests/factory_param_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/factory_test.py: F841 Local variable `config_inst` is assigned to but never used
+1	python/tests/factory_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/factory_test.py: UP004 [*] Class `TestClass` inherits from `object`
+1	python/tests/generic_object_extend_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/ground_ross_li_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+1	python/tests/ground_ross_li_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/hdf_file_test.py: F401 [*] `shutil` imported but unused
+1	python/tests/hdf_file_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/hdf_file_test.py: SIM115 Use a context manager for opening files
+1	python/tests/heritage_configuration_interface_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+2	python/tests/heritage_configuration_interface_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/heritage_legacy_connor_solver_test.py: F401 [*] `factory_creator_retrieval_test.fresh` imported but unused
+4	python/tests/heritage_legacy_connor_solver_test.py: F811 Redefinition of unused `fresh` from line 9: `fresh` redefined here
+1	python/tests/heritage_legacy_connor_solver_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/heritage_output_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/heritage_output_test.py: RUF012 Mutable default value for class attribute
+4	python/tests/heritage_strategy_executor_test.py: C408 Unnecessary `dict()` call (rewrite as a literal)
+1	python/tests/heritage_strategy_executor_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/heritage_strategy_executor_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+1	python/tests/heritage_strategy_executor_test.py: RUF015 Prefer `next(c for c in cfg.calls if c[0] == "sv.update_state")` over single element slice
+2	python/tests/heritage_strategy_executor_test.py: UP031 Use format specifiers instead of percent format
+1	python/tests/heritage_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+1	python/tests/input_paths_test.py: PERF102 When using only the values of a dict use the `values()` method
+1	python/tests/instrument_doppler_test.py: F841 Local variable `fm` is assigned to but never used
+1	python/tests/instrument_doppler_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/lidort_multi_view_test.py: B017 Do not assert blind exception: `Exception`
+1	python/tests/lidort_multi_view_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/lidort_rt_test.py: F401 [*] `test_support.crash_support.run_python` imported but unused
+1	python/tests/lidort_rt_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/lua_test.py: F401 [*] `os` imported but unused
+1	python/tests/lua_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/none_argument_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/observation_director_test.py: BLE001 Do not catch blind exception: `Exception`
+1	python/tests/observation_director_test.py: EXE001 Shebang is present but file is not executable
+1	python/tests/observation_director_test.py: F401 [*] `numpy` imported but unused
+1	python/tests/observation_director_test.py: F401 `refractor.framework_swig.unit` imported but unused; consider using `importlib.util.find_spec` to test for availability
+2	python/tests/observation_director_test.py: F541 [*] f-string without any placeholders
+2	python/tests/observation_director_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/observer_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+1	python/tests/oss_forward_model_spectral_grid_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/oss_forward_model_test.py: I001 [*] Import block is un-sorted or un-formatted
+4	python/tests/pca_eigensolver_test.py: F841 Local variable `pca_solver` is assigned to but never used
+1	python/tests/pca_eigensolver_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/pressure_sigma_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/raman_sioris_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/raman_sioris_test.py: RUF015 Prefer `next(...)` over single element slice
+1	python/tests/raman_sioris_test.py: RUF059 Unpacked variable `apply` is never used
+1	python/tests/raman_sioris_test.py: RUF059 Unpacked variable `atm` is never used
+1	python/tests/raman_sioris_test.py: RUF059 Unpacked variable `make_effect` is never used
+1	python/tests/rayleigh_greek_moment_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/serialization_support_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/serialization_support_test.py: UP031 Use format specifiers instead of percent format
+3	python/tests/serialization_test.py: B015 Pointless comparison at end of function scope. Did you mean to return the expression result?
+1	python/tests/serialization_test.py: F841 Local variable `f2` is assigned to but never used
+1	python/tests/serialization_test.py: I001 [*] Import block is un-sorted or un-formatted
+2	python/tests/serialization_test.py: LOG015 `info()` call on root logger
+1	python/tests/serialization_test.py: SIM115 Use a context manager for opening files
+1	python/tests/serialization_test.py: UP004 [*] Class `BaseForTesting` inherits from `object`
+1	python/tests/serialization_test.py: UP004 [*] Class `TestOpticalPropertiesWrtRt` inherits from `object`
+1	python/tests/serialization_test.py: UP004 [*] Class `TestRelativeHumidity` inherits from `object`
+1	python/tests/serialization_test.py: UP004 [*] Class `TestSolarAbsorptionAndContinuum` inherits from `object`
+2	python/tests/serialization_test.py: UP031 Use format specifiers instead of percent format
+2	python/tests/serialization_test.py: UP032 [*] Use f-string instead of `format` call
+1	python/tests/shelve_xml_bin_test.py: I001 [*] Import block is un-sorted or un-formatted
+6	python/tests/shelve_xml_bin_test.py: SIM115 Use a context manager for opening files
+1	python/tests/snapshot_support_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/solar_doppler_shift_polynomial_test.py: F401 [*] `datetime` imported but unused
+1	python/tests/solar_doppler_shift_polynomial_test.py: F401 [*] `os` imported but unused
+1	python/tests/solar_doppler_shift_polynomial_test.py: F401 [*] `time` imported but unused
+1	python/tests/solar_doppler_shift_polynomial_test.py: I001 Import block is un-sorted or un-formatted
+1	python/tests/solver_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/spectral_domain_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/spectral_fit_sample_grid_test.py: I001 [*] Import block is un-sorted or un-formatted
+3	python/tests/spurr_call_geometry_test.py: B017 Do not assert blind exception: `Exception`
+1	python/tests/spurr_call_geometry_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/state_vector_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/swig_array_test.py: F841 Local variable `rep` is assigned to but never used
+1	python/tests/swig_array_test.py: F841 Local variable `shape` is assigned to but never used
+1	python/tests/swig_array_test.py: I001 [*] Import block is un-sorted or un-formatted
+3	python/tests/swig_array_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+7	python/tests/swig_array_test.py: RUF059 Unpacked variable `cls` is never used
+6	python/tests/swig_array_test.py: RUF059 Unpacked variable `dim` is never used
+5	python/tests/swig_array_test.py: RUF059 Unpacked variable `name` is never used
+8	python/tests/swig_array_test.py: RUF059 Unpacked variable `o` is never used
+1	python/tests/swig_array_test.py: RUF059 Unpacked variable `r` is never used
+1	python/tests/swig_array_test.py: RUF059 Unpacked variable `shape` is never used
+1	python/tests/swig_array_test.py: RUF059 Unpacked variable `typ` is never used
+1	python/tests/swig_cast_test.py: B018 Found useless expression. Either assign it to a variable or remove it.
+1	python/tests/swig_cast_test.py: F401 [*] `builtins.object` imported but unused
+1	python/tests/swig_cast_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/swig_cast_test.py: UP029 Unnecessary builtin import: `object`
+1	python/tests/swig_cast_test.py: UP031 Use format specifiers instead of percent format
+2	python/tests/swig_director_test.py: B018 Found useless expression. Either assign it to a variable or remove it.
+1	python/tests/swig_director_test.py: BLE001 Do not catch blind exception: `BaseException`
+1	python/tests/swig_director_test.py: ISC004 Unparenthesized implicit string concatenation in collection
+4	python/tests/swig_director_test.py: RUF059 Unpacked variable `mp` is never used
+5	python/tests/swig_director_test.py: RUF059 Unpacked variable `sv` is never used
+1	python/tests/swig_interface_test.py: F401 [*] `os` imported but unused
+1	python/tests/swig_interface_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/swig_pickle_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/swig_shelve_test.py: F401 [*] `os` imported but unused
+1	python/tests/swig_shelve_test.py: F841 Local variable `e_info` is assigned to but never used
+1	python/tests/swig_shelve_test.py: F841 Local variable `psigma2` is assigned to but never used
+1	python/tests/swig_shelve_test.py: I001 [*] Import block is un-sorted or un-formatted
+4	python/tests/swig_shelve_test.py: SIM115 Use a context manager for opening files
+1	python/tests/swig_smoke_test.py: B017 Do not assert blind exception: `Exception`
+2	python/tests/swig_smoke_test.py: BLE001 Do not catch blind exception: `Exception`
+1	python/tests/swig_smoke_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+1	python/tests/swig_smoke_test.py: UP031 Use format specifiers instead of percent format
+2	python/tests/swig_vector_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+1	python/tests/swig_vector_test.py: RUF059 Unpacked variable `els` is never used
+2	python/tests/swig_vector_test.py: RUF059 Unpacked variable `kind` is never used
+2	python/tests/swig_vector_test.py: UP031 Use format specifiers instead of percent format
+1	python/tests/test_support/__init__.py: F401 `.snapshot.check_snapshot` imported but unused; consider removing, adding to `__all__`, or using a redundant alias
+1	python/tests/test_support/__init__.py: F401 `.snapshot.snapshot` imported but unused; consider removing, adding to `__all__`, or using a redundant alias
+1	python/tests/test_support/__init__.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/test_support/__init__.py: UP010 [*] Unnecessary `__future__` import `absolute_import` for target Python version
+1	python/tests/test_support/approx.py: I001 [*] Import block is un-sorted or un-formatted
+3	python/tests/test_support/approx.py: SIM101 Multiple `isinstance` calls for `expected`, merge into a single call
+9	python/tests/test_support/approx.py: UP031 Use format specifiers instead of percent format
+1	python/tests/test_support/crash_support.py: PLW1510 `subprocess.run` without explicit `check` argument
+1	python/tests/test_support/crash_support.py: SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+1	python/tests/test_support/crash_support.py: UP033 [*] Use `@functools.cache` instead of `@functools.lru_cache(maxsize=None)`
+1	python/tests/test_support/creator_support.py: F401 [*] `numpy` imported but unused
+1	python/tests/test_support/creator_support.py: F401 [*] `refractor.framework.factory.param` imported but unused
+1	python/tests/test_support/creator_support.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/test_support/sample_data.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/test_support/snapshot.py: FURB122 [*] Use of `f.write` in a for loop
+2	python/tests/test_support/swig_class_table.py: FURB167 [*] Use of regular expression alias `re.S`
+1	python/tests/test_support/swig_director_table.py: C401 Unnecessary generator (rewrite as a set comprehension)
+1	python/tests/test_support/swig_director_table.py: F841 Local variable `obs_text` is assigned to but never used
+2	python/tests/test_support/swig_director_table.py: FURB167 [*] Use of regular expression alias `re.S`
+2	python/tests/test_support/swig_director_table.py: RUF015 Prefer `next(...)` over single element slice
+2	python/tests/test_support/swig_smoke_table.py: BLE001 Do not catch blind exception: `Exception`
+1	python/tests/test_support/swig_smoke_table.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/test_support/swig_smoke_table.py: S110 `try`-`except`-`pass` detected, consider logging the exception
+1	python/tests/test_support/swig_smoke_table.py: S112 `try`-`except`-`continue` detected, consider logging the exception
+1	python/tests/test_support/swig_smoke_table.py: SIM118 Use `key in dict` instead of `key in dict.keys()`
+1	python/tests/test_support/test_support.py: F401 [*] `numpy` imported but unused
+1	python/tests/test_support/test_support.py: F401 [*] `subprocess` imported but unused
+1	python/tests/test_support/test_support.py: F401 [*] `sys` imported but unused
+1	python/tests/test_support/test_support.py: F401 [*] `unittest.SkipTest` imported but unused
+1	python/tests/test_support/test_support.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/thermal_rt_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/thermal_rt_test.py: RUF015 Prefer `next(...)` over single element slice
+1	python/tests/thermal_rt_test.py: RUF059 Unpacked variable `sv` is never used
+1	python/tests/thermal_rt_test.py: RUF059 Unpacked variable `x0` is never used
+1	python/tests/twostream_multi_view_test.py: B017 Do not assert blind exception: `Exception`
+1	python/tests/twostream_multi_view_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/twostream_rt_test.py: I001 [*] Import block is un-sorted or un-formatted
+1	python/tests/version_util_test.py: I001 [*] Import block is un-sorted or un-formatted
+2	python/tests/version_util_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+1	python/tests/version_util_test.py: UP031 Use format specifiers instead of percent format
+1	python/tests/vlidort_multi_view_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	script/bug_hunt/absco_aer_memory_probe.py: SIM115 Use a context manager for opening files
 1	script/bug_hunt/fixture_load_memory_probe.py: SIM115 Use a context manager for opening files
 1	script/bug_hunt/fixture_reload_memory_probe.py: SIM115 Use a context manager for opening files

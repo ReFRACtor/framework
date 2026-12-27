@@ -233,7 +233,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 // (plan FT9 step 3): the same forward model (LsiRt, the solar model) on
 // the A band's pixels from 13143 to 13145.5 cm^-1 instead of 12950 to
 // 13190, a high resolution spacing of 0.05 cm^-1 instead of 0.01, with the ILS half width cut to 6e-5 um (about 1 cm^-1, as
-// python/test/executor_retrieval_test.py) so that the high resolution grid
+// python/tests/executor_retrieval_test.py) so that the high resolution grid
 // stays inside the wavenumbers of the reduced ABSCO tables
 // (test/unit/data/in/absco, 13139.14 to 13149.13 cm^-1 in the A band) and
 // the reduced and the full tables give the same values. Snapshots of
@@ -241,7 +241,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 // 48356a2d, didn't change them).
 namespace {
 // The configuration's SpectrumSamplingFixedSpacing with 0.05 cm^-1
-// instead of 0.01 (as python/test/executor_retrieval_test.py): a fifth of
+// instead of 0.01 (as python/tests/executor_retrieval_test.py): a fifth of
 // the RT calculations.
 boost::shared_ptr<SpectrumSampling> quick_spectrum_sampling()
 {

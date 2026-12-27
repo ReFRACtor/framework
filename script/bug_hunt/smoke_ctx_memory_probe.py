@@ -2,7 +2,7 @@
 question 69, 2026-12-19: collecting swig_smoke_test.py took 4.6 GB, held
 for the whole session and paid again by every pytest-xdist worker.)
 
-Run from python/test inside the environment (setup_fp_env.sh sourced):
+Run from python/tests inside the environment (setup_fp_env.sh sourced):
   python <this file>
 """
 import ctypes

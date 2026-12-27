@@ -1,5 +1,5 @@
 # The director classes of the .i files, generated at test time, and the
-# committed table of what python/test/swig_director_test.py does with each
+# committed table of what python/tests/swig_director_test.py does with each
 # (plan FT3(e)).
 #
 # Generated: every %feature("director") in lib/**/*.i, with the Python name
@@ -96,7 +96,7 @@ def kept():
     return [d for d in directors() if d["name"] not in LOSES_TRAMPOLINE]
 
 
-# For each class that keeps its trampoline: None if python/test/
+# For each class that keeps its trampoline: None if python/tests/
 # swig_director_test.py has a scenario of the same name for it (a Python
 # subclass, a C++ caller, and the generic tests), else why not. A scenario
 # that is held by a strict xfail (a bug found by building it) says so in

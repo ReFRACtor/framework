@@ -128,7 +128,7 @@ Downwelling output (an up-looking observer at the bottom of the atmosphere):
 - Downwelling radiances are checked against the SOS solver and a closed-form
   result, along with LIDORT↔VLIDORT and FO↔LIDORT consistency.
 - Cox-Munk emissivity is checked between FO and LIDORT.
-- `python/test/thermal_rt_test.py` runs integration-level state-vector Jacobian
+- `python/tests/thermal_rt_test.py` runs integration-level state-vector Jacobian
   FD checks through `LidortRt`, `VlidortRt` and `FirstOrderRt`.
 
 ## 6. Known remaining limitations

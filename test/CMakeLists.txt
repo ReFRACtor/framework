@@ -180,7 +180,7 @@ if(BUILD_PYTHON_BINDING)
     file(MAKE_DIRECTORY ${PYTEST_TEST_RUN_DIR})
 
     add_test(NAME python_pytest 
-        COMMAND ${PYTEST_WRAP} ${PROJECT_SOURCE_DIR}/python/test
+        COMMAND ${PYTEST_WRAP} ${PROJECT_SOURCE_DIR}/python/tests
         WORKING_DIRECTORY ${PYTEST_TEST_RUN_DIR})
     # The whole python suite takes 5 to 30 minutes; past this it is stopped
     # (a hang must not run for hours unseen)

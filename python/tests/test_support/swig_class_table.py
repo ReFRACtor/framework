@@ -3,7 +3,7 @@
 # the %python_attribute names declared in its body (and in %extend blocks),
 # and every %template(vector_*) instantiation.
 #
-# Used by python/test/swig_smoke_test.py and swig_vector_test.py. After F5
+# Used by python/tests/swig_smoke_test.py and swig_vector_test.py. After F5
 # deletes the .i files the list is frozen as a committed file (plan FT3(d)).
 import os
 import re

@@ -2,7 +2,7 @@
 """Writes the golden shelves, the part of the golden archives
 (lib/Implementation/golden_archive.h) written through the Python bindings:
 an archive holding Python subclass objects (director serialization) and a
-.json shelf of a C++ object. python/test/swig_shelve_test.py reads them
+.json shelf of a C++ object. python/tests/swig_shelve_test.py reads them
 back and compares.
 
     write_golden_shelves.py [<output directory>]
@@ -17,7 +17,7 @@ import sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 top = os.path.realpath(os.path.join(here, "../../.."))
-# The objects come from python/test/test_support, so the pickle of the
+# The objects come from python/tests/test_support, so the pickle of the
 # Python subclass names the module the tests import
 sys.path.insert(0, os.path.join(top, "python", "test"))
 

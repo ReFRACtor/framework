@@ -1,4 +1,4 @@
-# The committed tables of python/test/swig_smoke_test.py (plan FT3(d)).
+# The committed tables of python/tests/swig_smoke_test.py (plan FT3(d)).
 #
 # The list of classes comes from the .i files (swig_class_table.py). Every
 # wrapped class that has a constructor in this build is either

@@ -29,7 +29,7 @@
 //               (optional, rational, boost::array, vector), on their own
 //     python/   shelves written through the Python bindings
 //               (test/unit/serialization/write_golden_shelves.py, checked
-//               by python/test/swig_shelve_test.py)
+//               by python/tests/swig_shelve_test.py)
 //   test/unit/data/in/configuration_fixture/*.bin.gz
 //               the configuration fixtures are their own golden files:
 //               each is read and rewritten, no copies are kept

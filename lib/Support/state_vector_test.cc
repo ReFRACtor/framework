@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_CASE(bad_data)
 }
 
 // Origin: plan FT4, FT4's general list (Observer and StateVector, the
-// C++ side; python/test/observer_test.py has the Python side). The
+// C++ side; python/tests/observer_test.py has the Python side). The
 // covariance, the Jacobian of the state, the claimed size and names.
 BOOST_AUTO_TEST_CASE(covariance_and_jacobian)
 {

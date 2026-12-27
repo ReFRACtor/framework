@@ -1,4 +1,4 @@
-# Tests of the snapshot helper, python/test/test_support/snapshot.py.
+# Tests of the snapshot helper, python/tests/test_support/snapshot.py.
 from test_support import *
 from test_support.snapshot import update_mode, _write, _read
 import numpy as np
