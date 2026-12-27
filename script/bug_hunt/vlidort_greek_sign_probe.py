@@ -23,7 +23,6 @@ import sys
 
 import h5py
 import numpy as np
-
 import refractor.framework as rf
 
 TOP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")

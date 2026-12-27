@@ -235,8 +235,7 @@
 1	python/tests/state_vector_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/tests/swig_array_test.py: F841 Local variable `rep` is assigned to but never used
 1	python/tests/swig_array_test.py: F841 Local variable `shape` is assigned to but never used
-1	python/tests/swig_array_test.py: I001 [*] Import block is un-sorted or un-formatted
-3	python/tests/swig_array_test.py: PLW1510 `subprocess.run` without explicit `check` argument
+2	python/tests/swig_array_test.py: PLW1510 `subprocess.run` without explicit `check` argument
 7	python/tests/swig_array_test.py: RUF059 Unpacked variable `cls` is never used
 6	python/tests/swig_array_test.py: RUF059 Unpacked variable `dim` is never used
 5	python/tests/swig_array_test.py: RUF059 Unpacked variable `name` is never used
@@ -251,7 +250,6 @@
 1	python/tests/swig_cast_test.py: UP031 Use format specifiers instead of percent format
 2	python/tests/swig_director_test.py: B018 Found useless expression. Either assign it to a variable or remove it.
 1	python/tests/swig_director_test.py: BLE001 Do not catch blind exception: `BaseException`
-1	python/tests/swig_director_test.py: ISC004 Unparenthesized implicit string concatenation in collection
 4	python/tests/swig_director_test.py: RUF059 Unpacked variable `mp` is never used
 5	python/tests/swig_director_test.py: RUF059 Unpacked variable `sv` is never used
 1	python/tests/swig_interface_test.py: F401 [*] `os` imported but unused
@@ -379,7 +377,7 @@
 2	script/rt_interface_generation/variable_wrappers.py: RUF059 Unpacked variable `return_name` is never used
 3	script/rt_interface_generation/variable_wrappers.py: RUF059 Unpacked variable `return_type` is never used
 6	script/rt_interface_generation/variable_wrappers.py: TRY002 Create your own exception
-54	script/rt_interface_generation/variable_wrappers.py: UP031 Use format specifiers instead of percent format
+55	script/rt_interface_generation/variable_wrappers.py: UP031 Use format specifiers instead of percent format
 24	script/rt_interface_generation/variable_wrappers.py: UP032 [*] Use f-string instead of `format` call
 1	script/rt_interface_generation/vlidort_config.py: ISC004 Unparenthesized implicit string concatenation in collection
 1	script/rt_interface_generation/vlidort_parse.py: I001 [*] Import block is un-sorted or un-formatted
