@@ -105,6 +105,7 @@ Companion documents:
 * **Checks:** `check_all.sh` has rows for the format, the RT files, heritage, engine names, the SDK, the generated
   imports, clang-tidy and the director classes; `ci_local.sh` a `nobindings` configuration, and it reports `oss` as
   skipped where the OSS data files are missing.
+* **Coverage** (`coverage_f1_end_2026-12-27.md`): hand-written C++ 93.0% by the C++ tests alone, the Python package 97.3%.
 * **`maintain_1.12`** has the backports (T28) and its review's fixes, at `9e5d08bc`, not pushed.
 * **The golden files are written with Boost 1.92** (archive library version 20). Boost 1.93, in the canary `newest`,
   writes 21, so `golden_archive` fails there though every old archive reads correctly. **Owner:** the step that moves

@@ -3399,3 +3399,6 @@ compare them in turn. Whether the option stays is with the maintainer.
   correctly (`env_update_third_party_checks.md`).
 * **The late fixes** are `b76dbdcc` and `424a0430`. The sanitizer build of them: all C++ suites, 2679 Python tests, no
   report. The new `directors` step can't load a sanitizer build's library and is left out there (`8383207a`).
+* **On the final tree** every configuration passes its clean build and tests, but for the canary (Boost 1.93's archive number
+  only). Coverage `coverage_f1_end_2026-12-27.md`. `REFRACTOR_STD_STACKTRACE=OFF` builds and passes the exception tests.
+  `PIP_DEVELOP_MODE=ON` was run through CMake for the first time and works; so does going back to OFF.
