@@ -132,6 +132,8 @@ public:
   void observer_claimed_size(int Pstart) { pstart = Pstart; }
 
 private:
+  void check_finite(const blitz::Array<double, 1>& X,
+                    const blitz::Array<double, 2>* Cov) const;
   ArrayAd<double, 1> x_;
   blitz::Array<double, 2> cov_;
 

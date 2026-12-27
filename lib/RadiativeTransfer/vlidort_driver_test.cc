@@ -656,6 +656,37 @@ BOOST_AUTO_TEST_CASE(plane_parallel_nstokes_4)
   run_vector_test(t, PLANE_PARALLEL, e, 1e-7);
 }
 
+// The slots of VLIDORT's Greek matrix and their signs, as VLIDORT's
+// F-matrix supplement documents them (vfzmat_Master.f90). b2 is 0 for
+// Rayleigh, so the reference values above don't see its signs.
+// Origin: bug 193; script/bug_hunt/vlidort_greek_sign_probe.py compares with
+// the supplement itself
+BOOST_AUTO_TEST_CASE(greek_matrix_convention)
+{
+  VLidortDriverVectorFixture t(4);
+  t.surface_params(0) = 0.0;
+  t.taur = 2.0e-2 / t.nlayer;
+  t.taug = 1.0e-6 / t.nlayer;
+  t.od = t.taur + t.taug;
+  t.ssa.value() = t.taur / t.od.value();
+  Array<double, 3> pf(t.pf.value().copy());
+  pf(2, Range::all(), 5) = 0.01; // b2
+  Array<double, 1> iquv(t.vlidort_driver->reflectance_calculate(
+      t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type, t.surface_params,
+      t.od.value(), t.ssa.value(), pf));
+  BOOST_CHECK_EQUAL(iquv.rows(), 4);
+  Array<double, 3> greek(t.vlidort_driver->vlidort_interface()
+                             ->vlidort_fixin()
+                             .optical()
+                             .ts_phasmoms_total_input());
+  const int l = 2, lay = 0;
+  // Row by row, a1, a2, a3, a4, b1, b2 = pf(l, lay, 0 to 5)
+  Array<double, 1> expect(16);
+  expect = pf(l, lay, 0), -pf(l, lay, 4), 0, 0, -pf(l, lay, 4), pf(l, lay, 1),
+  0, 0, 0, 0, pf(l, lay, 2), -pf(l, lay, 5), 0, 0, pf(l, lay, 5), pf(l, lay, 3);
+  BOOST_CHECK_MATRIX_CLOSE(greek(l, lay, Range(0, 15)), expect);
+}
+
 // ---- Pseudo-spherical (reference mode 1) ----
 
 BOOST_AUTO_TEST_CASE(pseudo_spherical_nstokes_1)

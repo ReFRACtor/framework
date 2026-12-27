@@ -9,7 +9,7 @@ int OssRetrievalFlags::num_total_flags() const
 
   num_flags += temp_levels_.rows();
 
-  num_flags += blitz::sum(skin_temp_sensors_);
+  num_flags += static_cast<int>(blitz::sum(skin_temp_sensors_));
 
   for(const Array<int, 1>& gas_level : gas_levels_) {
     if(gas_level.rows()) {

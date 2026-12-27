@@ -37,8 +37,8 @@ void AerosolPhaseFunctionComputeHelper::serialize(
 }
 
 template<class Archive>
-void OpticalPropertiesImpBase::serialize(
-    Archive& ar, [[maybe_unused]] const unsigned int version)
+void OpticalPropertiesImpBase::serialize(Archive& ar,
+                                         const unsigned int version)
 {
   ar& FP_BASE_OBJECT_NVP(OpticalProperties) & FP_NVP(initialized) &
       FP_NVP_(gas_optical_depth_per_particle) &
@@ -46,9 +46,14 @@ void OpticalPropertiesImpBase::serialize(
       FP_NVP_(aerosol_extinction_optical_depth_per_particle) &
       FP_NVP_(aerosol_scattering_optical_depth_per_particle) &
       FP_NVP_(aerosol_phase_function_helper) &
-      FP_NVP_(gas_optical_depth_per_layer) & FP_NVP_(intermediate_jacobian) &
-      FP_NVP_(surface_reflective_parameters) & FP_NVP_(atmosphere_blackbody) &
-      FP_NVP_(surface_blackbody);
+      FP_NVP_(gas_optical_depth_per_layer) & FP_NVP_(intermediate_jacobian);
+  // Members that were never set, until version 1
+  if(version < 1) {
+    ArrayAd<double, 1> surface_reflective_parameters, atmosphere_blackbody;
+    AutoDerivative<double> surface_blackbody;
+    ar& FP_NVP(surface_reflective_parameters) & FP_NVP(atmosphere_blackbody) &
+        FP_NVP(surface_blackbody);
+  }
 }
 
 FP_IMPLEMENT(AerosolPhaseFunctionHelper);

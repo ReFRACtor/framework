@@ -83,6 +83,49 @@ BOOST_AUTO_TEST_CASE(bad_data)
   sv.update_state(x);
 }
 
+// A state that isn't finite is refused before anything changes: the state
+// vector and every observer keep what they had.
+// Origin: bug 102, triage T20
+BOOST_AUTO_TEST_CASE(not_finite)
+{
+  StateVector sv;
+  StateVectorTest t1, t2;
+  sv.add_observer(t1);
+  sv.add_observer(t2);
+  Array<double, 1> x(6), bad(6);
+  Array<double, 2> cov(6, 6), bad_cov(6, 6);
+  x = 1, 2, 3, 4, 5, 6;
+  cov = 0;
+  for(int i = 0; i < 6; ++i)
+    cov(i, i) = i + 1;
+  sv.update_state(x, cov);
+  auto unchanged = [&] {
+    BOOST_CHECK_MATRIX_CLOSE(sv.state(), x);
+    BOOST_CHECK_MATRIX_CLOSE(sv.state_covariance(), cov);
+    BOOST_CHECK_MATRIX_CLOSE(t1.x, x(Range(0, 2)));
+    BOOST_CHECK_MATRIX_CLOSE(t2.x, x(Range(3, 5)));
+  };
+  for(double v : {std::numeric_limits<double>::quiet_NaN(),
+                  std::numeric_limits<double>::infinity()}) {
+    bad = 10, 20, 30, 40, v, 60;
+    std::string msg =
+        "the new value of element 4 (" + sv.state_vector_name()(4) + ") is ";
+    CHECK_THROW_EXCEPTION_CONTAINS(sv.update_state(bad), msg);
+    unchanged();
+    CHECK_THROW_EXCEPTION_CONTAINS(sv.update_state(bad, cov), msg);
+    unchanged();
+    ArrayAd<double, 1> bad_ad(bad);
+    CHECK_THROW_EXCEPTION_CONTAINS(sv.update_state(bad_ad, cov), msg);
+    unchanged();
+    bad_cov = cov;
+    bad_cov(1, 1) = v;
+    bad = 10, 20, 30, 40, 50, 60;
+    CHECK_THROW_EXCEPTION_CONTAINS(sv.update_state(bad, bad_cov),
+                                   "the new variance of element 1 (");
+    unchanged();
+  }
+}
+
 // Origin: plan FT4, FT4's general list (Observer and StateVector, the
 // C++ side; python/tests/observer_test.py has the Python side). The
 // covariance, the Jacobian of the state, the claimed size and names.

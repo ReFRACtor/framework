@@ -36,6 +36,10 @@ namespace {
 const int greek_slot[8] = {0, 1, 4, 5, 10, 11, 14, 15};
 // 0-based de-Rooij element feeding each masked entry
 const int derooij_elem[8] = {0, 4, 4, 1, 2, 5, 5, 3};
+// The sign it is taken with, VLIDORT's convention for its input
+// (vsup/vfzmat/vfzmat_Master.f90): the off diagonal (1,2) and (2,1) both have
+// -b1, while (3,4) has -b2 and (4,3) +b2
+const double derooij_sign[8] = {1, -1, -1, 1, 1, -1, 1, 1};
 
 int num_greek_entries(int nstokes)
 {
@@ -181,15 +185,12 @@ void VLidortRtDriver::setup_phase_function(const blitz::Array<double, 3>& pf)
     if(rk >= n_avail)
       continue;
     Array<double, 2> src(pf(rmom, rlay, rk));
-    // b1 (de-Rooij element index 4) uses the opposite sign convention from
-    // the VLIDORT greek off-diagonal (1,2)/(2,1) slots.
-    double sign = (rk == 4) ? -1.0 : 1.0;
     if(gk == 0)
       // (1,1) element: floor small/zero values so VLIDORT does not choke,
       // exactly as the LIDORT driver does for phasmoms_total_input.
       greekmat(rmom, rlay, gk) = where(abs(src) > 1e-11, src, 1e-11);
     else
-      greekmat(rmom, rlay, gk) = sign * src;
+      greekmat(rmom, rlay, gk) = derooij_sign[k] * src;
   }
 }
 
@@ -265,7 +266,7 @@ void VLidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
     // l_greekmat and pf carry jacobian data in different dimensions, so loop
     // over the jacobian index. VLIDORT stores the linearization as the
     // relative derivative (dGreek/dx)/Greek. The sign setup_phase_function
-    // gives the b1 element cancels in that ratio. Where a greek element is zero
+    // gives an element cancels in that ratio. Where a greek element is zero
     // (common for the higher scattering-matrix elements at many moments) the
     // relative derivative is taken to be zero to avoid a 0/0 -> NaN.
     Array<double, 3> pf_jac(pf.jacobian()(rall, rall, rk, rall));

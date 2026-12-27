@@ -397,11 +397,13 @@ def test_oss_forward_model_creator_builds(lam):
     assert rad.value[0::20] == approx(y, rel=1e-6)
     assert rad.jacobian.shape == (len(ref["freq_oss"]), 2 * nlev)
     xk_temp = ref["clear/xk_temp"][:]
+    # OSS's is by the logarithm of the VMR, the forward model's by the VMR (bug 211)
     xk_gas = ref["clear/xk_out_gas"][:]
+    vmr = absorber[0].vmr_profile
     for lev in (0, nlev // 2, nlev - 1):
         oss_lev = nlev - 1 - lev
         assert rad.jacobian[0::20, lev] == approx(xk_temp[:, oss_lev], rel=1e-5, abs=1e-12)
-        assert rad.jacobian[0::20, nlev + lev] == approx(xk_gas[0, :, oss_lev], rel=1e-5, abs=1e-12)
+        assert rad.jacobian[0::20, nlev + lev] == approx(xk_gas[0, :, oss_lev] / vmr[lev], rel=1e-5, abs=1e-12 / vmr[lev])
 
 
 # Origin: plan FT5 (A15, A17): the OSS inputs are checked before any file

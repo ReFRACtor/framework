@@ -138,6 +138,37 @@ public:
     return state_mapping()->mapped_state(coefficient());
   }
 
+  //-----------------------------------------------------------------------
+  /// The covariance of mapped_state(), J C J^T with the covariance C of
+  /// the retrieved coefficients and the derivative J of the mapping by
+  /// them. 0 for an element that isn't retrieved. Empty if there is no
+  /// covariance.
+  //-----------------------------------------------------------------------
+
+  blitz::Array<double, 2> mapped_state_covariance() const
+  {
+    const blitz::Array<double, 2>& c = statevector_covariance();
+    if(c.rows() == 0 || c.cols() == 0)
+      return blitz::Array<double, 2>(0, 0);
+    ArrayAd<double, 1> x(coefficient().rows(), c.rows());
+    x.value() = coefficient().value();
+    x.jacobian() = 0;
+    for(int i = 0; i < x.rows(); ++i)
+      x.jacobian()(i, i) = 1;
+    ArrayAd<double, 1> m = state_mapping()->mapped_state(x);
+    blitz::Array<double, 2> res(m.rows(), m.rows());
+    res = 0;
+    if(m.is_constant())
+      return res;
+    const blitz::Array<double, 2> jac(m.jacobian());
+    for(int i = 0; i < res.rows(); ++i)
+      for(int j = 0; j < res.cols(); ++j)
+        for(int k = 0; k < c.rows(); ++k)
+          for(int l = 0; l < c.cols(); ++l)
+            res(i, j) += jac(i, k) * c(k, l) * jac(j, l);
+    return res;
+  }
+
   ArrayAd<double, 1> sub_state_vector_values() const override { return coeff; }
 
   const boost::shared_ptr<StateMapping> state_mapping() const
@@ -293,6 +324,37 @@ public:
   ArrayAd<double, 1> mapped_state() const
   {
     return state_mapping()->mapped_state(coefficient());
+  }
+
+  //-----------------------------------------------------------------------
+  /// The covariance of mapped_state(), J C J^T with the covariance C of
+  /// the retrieved coefficients and the derivative J of the mapping by
+  /// them. 0 for an element that isn't retrieved. Empty if there is no
+  /// covariance.
+  //-----------------------------------------------------------------------
+
+  blitz::Array<double, 2> mapped_state_covariance() const
+  {
+    const blitz::Array<double, 2>& c = statevector_covariance();
+    if(c.rows() == 0 || c.cols() == 0)
+      return blitz::Array<double, 2>(0, 0);
+    ArrayAd<double, 1> x(coefficient().rows(), c.rows());
+    x.value() = coefficient().value();
+    x.jacobian() = 0;
+    for(int i = 0; i < x.rows(); ++i)
+      x.jacobian()(i, i) = 1;
+    ArrayAd<double, 1> m = state_mapping()->mapped_state(x);
+    blitz::Array<double, 2> res(m.rows(), m.rows());
+    res = 0;
+    if(m.is_constant())
+      return res;
+    const blitz::Array<double, 2> jac(m.jacobian());
+    for(int i = 0; i < res.rows(); ++i)
+      for(int j = 0; j < res.cols(); ++j)
+        for(int k = 0; k < c.rows(); ++k)
+          for(int l = 0; l < c.cols(); ++l)
+            res(i, j) += jac(i, k) * c(k, l) * jac(j, l);
+    return res;
   }
 
   ArrayAd<double, 1> sub_state_vector_values() const override { return coeff; }

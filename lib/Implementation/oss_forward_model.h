@@ -15,6 +15,15 @@
 namespace FullPhysics {
 /****************************************************************/ /**
   This a forward model class that wraps the AER OSS Forward Model
+
+  The columns of the radiance's Jacobian are the elements the
+  OssRetrievalFlags name: the temperature, the skin temperature, the
+  gases and the emissivity or reflectivity, in that order. If the
+  objects are attached to a state vector, it must have these elements
+  in this order, and the columns are the derivatives by them (through
+  the state mapping, e.g. of a logarithmic VMR). If not, they are the
+  derivatives by the temperature, the VMR (not its logarithm, which is
+  OSS's own) and the emissivity or reflectivity themselves.
 *******************************************************************/
 
 class OssForwardModel : public ForwardModel,
@@ -34,28 +43,30 @@ public:
       std::vector<boost::shared_ptr<SpectralDomain>> channel_domains =
           std::vector<boost::shared_ptr<SpectralDomain>>(),
       int Max_chans = 20000);
-  virtual void setup_grid();
+  void setup_grid() override;
 
   /// One sensor per channel domain given to the constructor, or one
   /// with every OSS channel.
-  virtual int num_channels() const
+  int num_channels() const override
   {
-    return channel_domains.empty() ? 1 : (int)channel_domains.size();
+    return channel_domains.empty() ? 1
+                                   : static_cast<int>(channel_domains.size());
   }
 
-  virtual SpectralDomain spectral_domain(int Spec_index) const;
-  virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false) const;
+  SpectralDomain spectral_domain(int Spec_index) const override;
+  Spectrum radiance(int sensor_index,
+                    bool skip_jacobian = false) const override;
   virtual void
   setup_retrieval(const boost::shared_ptr<OssRetrievalFlags>& Retrieval_flags);
-  virtual void print(std::ostream& Os) const { Os << "OssForwardModel"; }
+  void print(std::ostream& Os) const override { Os << "OssForwardModel"; }
 
   /// Required observable functions
-  virtual void add_observer(Observer<boost::shared_ptr<NamedSpectrum>>& Obs)
+  void add_observer(Observer<boost::shared_ptr<NamedSpectrum>>& Obs) override
   {
     add_observer_do(Obs);
   }
 
-  virtual void remove_observer(Observer<boost::shared_ptr<NamedSpectrum>>& Obs)
+  void remove_observer(Observer<boost::shared_ptr<NamedSpectrum>>& Obs) override
   {
     remove_observer_do(Obs);
   }

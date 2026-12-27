@@ -108,24 +108,14 @@ GroundEmissivityPolynomial::emiss_covariance(const int spec_index) const
 {
   range_check(spec_index, 0, number_spectrometer());
 
-  // Return empty array if covariance is empty due to not being retrieved
-  if(product(statevector_covariance().shape()) == 0) {
-    return Array<double, 2>(0, 0);
-  }
-
+  // Empty if the ground isn't retrieved
+  Array<double, 2> mapped_cov(mapped_state_covariance());
+  if(mapped_cov.rows() == 0)
+    return mapped_cov;
   int num_params = number_params();
   int offset = num_params * spec_index;
-
-  blitz::Array<double, 2> res(num_params, num_params);
-
-  for(int param_a = 0; param_a < num_params; param_a++) {
-    for(int param_b = 0; param_b < num_params; param_b++) {
-      res(param_a, param_b) =
-          statevector_covariance()(offset + param_a, offset + param_b);
-    }
-  }
-
-  return res;
+  Range r(offset, offset + num_params - 1);
+  return Array<double, 2>(mapped_cov(r, r).copy());
 }
 
 std::string GroundEmissivityPolynomial::state_vector_name_i(int i) const

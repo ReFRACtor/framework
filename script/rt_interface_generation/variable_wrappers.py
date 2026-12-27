@@ -524,6 +524,8 @@ class VariableWrapper(Variable):
 
         set_code = []
         for a_name, s_name in zip(arg_decls.keys(), store_decls.keys()):
+            if self.is_array():
+                set_code.append('check_fortran_array_shape("%s", %s, %s);' % (self.accessor_name, s_name, a_name))
             set_code.append("%s = %s;" % (s_name, a_name))
     
         return self.c_routine(self.c_set_accessor_sig(accessor_name), set_code)
@@ -1265,6 +1267,11 @@ class LogicalIntWrapper(LogicalWrapper):
             # A one dimensional array may be shorter than the Fortran one, only its elements are set then
             one_dim = self.num_dim() == 1
             set_code = [
+                '{check}("{name}", {var_name}, {set_var_name});'. \
+                    format(check="check_fortran_array_fits" if one_dim else "check_fortran_array_shape",
+                           name=self.accessor_name,
+                           var_name=self.c_store_var_name,
+                           set_var_name=self.c_arg_var_name),
                 "blitz::Array<int,{num_dim}> as_int({var_name}.shape());". \
                     format(var_name=self.c_arg_var_name if one_dim else self.c_store_var_name,
                            num_dim=self.num_dim()),

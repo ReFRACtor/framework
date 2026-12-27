@@ -49,12 +49,13 @@ def test_nan_is_refused(ctor):
         eval(ctor, {"rf": rf, "np": np})
 
 
-# Origin: F0 step 9, bug 102: a NaN surface pressure set through the state
-# vector is refused when the grid is made
+# A NaN surface pressure doesn't reach the pressure through the state vector,
+# which refuses it.
+# Origin: F0 step 9, bug 102; triage T20
 def test_nan_from_the_state_vector_is_refused():
     p = rf.PressureSigma([0, 0], [0.5, 1.0], 10.0)
     sv = rf.StateVector()
     sv.add_observer(p)
-    sv.update_state([float("nan")])
-    with pytest.raises(RuntimeError, match="Pressure at level 0 is not finite"):
-        p.pressure_grid()
+    with pytest.raises(RuntimeError, match="not a finite number"):
+        sv.update_state([float("nan")])
+    assert p.surface_pressure_value == 10.0

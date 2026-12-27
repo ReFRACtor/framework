@@ -12,7 +12,7 @@
 # undefined sanitizer) or from a C assert (no NDEBUG) is an access outside an
 # array in a build without those checks: undefined behaviour, which may crash,
 # return garbage or write over other memory. Those tests skip in such a build
-# (skip_unless_blitz_checks, skip_unless_c_asserts) instead of asserting one
+# (skip_unless_c_asserts) instead of asserting one
 # outcome of undefined behaviour.
 import functools
 import mmap
@@ -75,26 +75,10 @@ def _swig_wrap_contains(marker):
             return m.find(marker) >= 0
 
 
-def have_blitz_checks():
-    """True if the installed SWIG wrapper was built with Blitz++'s range
-    checks (BZ_DEBUG). Their message text is compiled in only then; reading it
-    from the library doesn't depend on any bug still being there, as a probe
-    that indexes out of range would."""
-    return _swig_wrap_contains(b"Possible range for index")
-
-
 def have_c_asserts():
     """True if the installed SWIG wrapper calls assert() (built without
     NDEBUG): it imports __assert_fail only then."""
     return _swig_wrap_contains(b"__assert_fail")
-
-
-def skip_unless_blitz_checks(what):
-    """Skip a test whose crash is a Blitz++ range check: without the checks
-    the access outside the array is undefined behaviour (what describes it)."""
-    if not have_blitz_checks():
-        pytest.skip(f"build without Blitz++ range checks (BZ_DEBUG): {what} is "
-                    "undefined behaviour there, not a reliable crash")
 
 
 def skip_unless_c_asserts(what):

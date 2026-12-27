@@ -1,4 +1,5 @@
 #include "state_vector.h"
+#include <cmath>
 #include "spectrum_effect.h"
 #include "fp_exception.h"
 #include <boost/lexical_cast.hpp>
@@ -151,12 +152,38 @@ REGISTER_LUA_END()
 #endif
 
 //-----------------------------------------------------------------------
+/// Refuse a state that isn't finite, or a covariance with a variance that
+/// isn't, before anything is stored: an observer that throws in the middle
+/// of the notification would leave some observers with the new state and
+/// some with the old one.
+//-----------------------------------------------------------------------
+
+void StateVector::check_finite(const blitz::Array<double, 1>& X,
+                               const blitz::Array<double, 2>* Cov) const
+{
+  for(int i = 0; i < X.rows(); ++i) {
+    bool x_bad = !std::isfinite(X(i));
+    if(!x_bad && (!Cov || std::isfinite((*Cov)(i, i))))
+      continue;
+    Array<std::string, 1> name(state_vector_name());
+    Exception e;
+    e << "StateVector: the new " << (x_bad ? "value" : "variance")
+      << " of element " << i << " ("
+      << (i < name.rows() ? name(i) : std::string("no name")) << ") is "
+      << (x_bad ? X(i) : (*Cov)(i, i))
+      << ", not a finite number. The state is unchanged.";
+    throw e;
+  }
+}
+
+//-----------------------------------------------------------------------
 /// Update the state vector. This version sets the covariance to a
 /// dummy identity matrix that is the same size as state().
 //-----------------------------------------------------------------------
 
 void StateVector::update_state(const blitz::Array<double, 1>& X)
 {
+  check_finite(X, nullptr);
   x_.resize(X.rows(), X.rows());
   x_.value() = X;
   x_.jacobian() = 0;
@@ -191,6 +218,7 @@ void StateVector::update_state(const blitz::Array<double, 1>& X,
         "X and Cov need to be the same size when updating the StateVector");
   }
 
+  check_finite(X, &Cov);
   x_.resize(X.rows(), X.rows());
   x_.value() = X;
   x_.jacobian() = 0;
@@ -216,6 +244,7 @@ void StateVector::update_state(const ArrayAd<double, 1>& X,
         "X and Cov need to be the same size when updating the StateVector");
   }
 
+  check_finite(X.value(), &Cov);
   x_.reference(X.copy());
   cov_.reference(Cov.copy());
   notify_update_do(*this);

@@ -75,10 +75,10 @@ OssConfigurationFixture::OssConfigurationFixture()
       press_pa, press_pa(press_pa.rows() - 1));
   config_temperature = boost::make_shared<TemperatureLevel>(
       reversed(temperature), config_pressure);
-  for(int g = 0; g < (int)gas_names.size(); ++g) {
+  for(int g = 0; g < static_cast<int>(gas_names.size()); ++g) {
     Array<float, 1> v(vmr_gas(g, Range::all()));
     config_vmr.push_back(boost::make_shared<AbsorberVmrLevel>(
-        config_pressure, reversed(v), gas_names[g]));
+        config_pressure, reversed(v), gas_names[static_cast<std::size_t>(g)]));
   }
   Array<double, 1> st(1);
   st = skin_temp;

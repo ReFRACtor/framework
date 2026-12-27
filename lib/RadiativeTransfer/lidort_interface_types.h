@@ -5,6 +5,7 @@
 #include <boost/shared_ptr.hpp>
 
 #include "fp_exception.h"
+#include "fortran_array_shape.h"
 #include "fortran_string.h"
 #include "spurr_interface_types.h"
 
@@ -685,6 +686,9 @@ public:
   void bs_do_kernel_factor_wfs(
       const blitz::Array<bool, 1>& bs_do_kernel_factor_wfs_in) override
   {
+    check_fortran_array_fits("bs_do_kernel_factor_wfs",
+                             bs_do_kernel_factor_wfs_,
+                             bs_do_kernel_factor_wfs_in);
     blitz::Array<int, 1> as_int(bs_do_kernel_factor_wfs_in.shape());
     as_int =
         blitz::where(bs_do_kernel_factor_wfs_in == true, FORTRAN_TRUE_INT, 0);
@@ -702,6 +706,9 @@ public:
   void bs_do_kernel_params_wfs(
       const blitz::Array<bool, 2>& bs_do_kernel_params_wfs_in) override
   {
+    check_fortran_array_shape("bs_do_kernel_params_wfs",
+                              bs_do_kernel_params_wfs_,
+                              bs_do_kernel_params_wfs_in);
     blitz::Array<int, 2> as_int(bs_do_kernel_params_wfs_.shape());
     as_int =
         blitz::where(bs_do_kernel_params_wfs_in == true, FORTRAN_TRUE_INT, 0);
@@ -718,6 +725,8 @@ public:
   void bs_do_kparams_derivs(
       const blitz::Array<bool, 1>& bs_do_kparams_derivs_in) override
   {
+    check_fortran_array_fits("bs_do_kparams_derivs", bs_do_kparams_derivs_,
+                             bs_do_kparams_derivs_in);
     blitz::Array<int, 1> as_int(bs_do_kparams_derivs_in.shape());
     as_int = blitz::where(bs_do_kparams_derivs_in == true, FORTRAN_TRUE_INT, 0);
     blitz::Range rdata(0, as_int.rows() - 1);
@@ -930,6 +939,7 @@ public:
 
   void bs_ls_brdf_f(const blitz::Array<double, 4>& bs_ls_brdf_f_in)
   {
+    check_fortran_array_shape("bs_ls_brdf_f", bs_ls_brdf_f_, bs_ls_brdf_f_in);
     bs_ls_brdf_f_ = bs_ls_brdf_f_in;
   }
 
@@ -940,6 +950,8 @@ public:
 
   void bs_ls_brdf_f_0(const blitz::Array<double, 4>& bs_ls_brdf_f_0_in)
   {
+    check_fortran_array_shape("bs_ls_brdf_f_0", bs_ls_brdf_f_0_,
+                              bs_ls_brdf_f_0_in);
     bs_ls_brdf_f_0_ = bs_ls_brdf_f_0_in;
   }
 
@@ -951,6 +963,8 @@ public:
   void
   bs_ls_dbounce_brdfunc(const blitz::Array<double, 4>& bs_ls_dbounce_brdfunc_in)
   {
+    check_fortran_array_shape("bs_ls_dbounce_brdfunc", bs_ls_dbounce_brdfunc_,
+                              bs_ls_dbounce_brdfunc_in);
     bs_ls_dbounce_brdfunc_ = bs_ls_dbounce_brdfunc_in;
   }
 
@@ -961,6 +975,8 @@ public:
 
   void bs_ls_emissivity(const blitz::Array<double, 2>& bs_ls_emissivity_in)
   {
+    check_fortran_array_shape("bs_ls_emissivity", bs_ls_emissivity_,
+                              bs_ls_emissivity_in);
     bs_ls_emissivity_ = bs_ls_emissivity_in;
   }
 
@@ -971,6 +987,8 @@ public:
 
   void bs_ls_user_brdf_f(const blitz::Array<double, 4>& bs_ls_user_brdf_f_in)
   {
+    check_fortran_array_shape("bs_ls_user_brdf_f", bs_ls_user_brdf_f_,
+                              bs_ls_user_brdf_f_in);
     bs_ls_user_brdf_f_ = bs_ls_user_brdf_f_in;
   }
 
@@ -982,6 +1000,8 @@ public:
   void
   bs_ls_user_brdf_f_0(const blitz::Array<double, 4>& bs_ls_user_brdf_f_0_in)
   {
+    check_fortran_array_shape("bs_ls_user_brdf_f_0", bs_ls_user_brdf_f_0_,
+                              bs_ls_user_brdf_f_0_in);
     bs_ls_user_brdf_f_0_ = bs_ls_user_brdf_f_0_in;
   }
 
@@ -993,6 +1013,8 @@ public:
   void
   bs_ls_user_emissivity(const blitz::Array<double, 2>& bs_ls_user_emissivity_in)
   {
+    check_fortran_array_shape("bs_ls_user_emissivity", bs_ls_user_emissivity_,
+                              bs_ls_user_emissivity_in);
     bs_ls_user_emissivity_ = bs_ls_user_emissivity_in;
   }
 
@@ -1303,6 +1325,7 @@ public:
 
   void bs_beam_szas(const blitz::Array<double, 1>& bs_beam_szas_in) override
   {
+    check_fortran_array_shape("bs_beam_szas", bs_beam_szas_, bs_beam_szas_in);
     bs_beam_szas_ = bs_beam_szas_in;
   }
 
@@ -1314,6 +1337,8 @@ public:
   void
   bs_brdf_factors(const blitz::Array<double, 1>& bs_brdf_factors_in) override
   {
+    check_fortran_array_shape("bs_brdf_factors", bs_brdf_factors_,
+                              bs_brdf_factors_in);
     bs_brdf_factors_ = bs_brdf_factors_in;
   }
 
@@ -1344,6 +1369,8 @@ public:
   void bs_brdf_parameters(
       const blitz::Array<double, 2>& bs_brdf_parameters_in) override
   {
+    check_fortran_array_shape("bs_brdf_parameters", bs_brdf_parameters_,
+                              bs_brdf_parameters_in);
     bs_brdf_parameters_ = bs_brdf_parameters_in;
   }
 
@@ -1589,6 +1616,9 @@ public:
   void bs_lambertian_kernel_flag(
       const blitz::Array<bool, 1>& bs_lambertian_kernel_flag_in) override
   {
+    check_fortran_array_fits("bs_lambertian_kernel_flag",
+                             bs_lambertian_kernel_flag_,
+                             bs_lambertian_kernel_flag_in);
     blitz::Array<int, 1> as_int(bs_lambertian_kernel_flag_in.shape());
     as_int =
         blitz::where(bs_lambertian_kernel_flag_in == true, FORTRAN_TRUE_INT, 0);
@@ -1614,6 +1644,8 @@ public:
   void bs_n_brdf_parameters(
       const blitz::Array<int, 1>& bs_n_brdf_parameters_in) override
   {
+    check_fortran_array_shape("bs_n_brdf_parameters", bs_n_brdf_parameters_,
+                              bs_n_brdf_parameters_in);
     bs_n_brdf_parameters_ = bs_n_brdf_parameters_in;
   }
 
@@ -1705,6 +1737,8 @@ public:
   void bs_user_angles_input(
       const blitz::Array<double, 1>& bs_user_angles_input_in) override
   {
+    check_fortran_array_shape("bs_user_angles_input", bs_user_angles_input_,
+                              bs_user_angles_input_in);
     bs_user_angles_input_ = bs_user_angles_input_in;
   }
 
@@ -1716,6 +1750,8 @@ public:
   void
   bs_user_doublets(const blitz::Array<double, 2>& bs_user_doublets_in) override
   {
+    check_fortran_array_shape("bs_user_doublets", bs_user_doublets_,
+                              bs_user_doublets_in);
     bs_user_doublets_ = bs_user_doublets_in;
   }
 
@@ -1727,6 +1763,8 @@ public:
   void
   bs_user_obsgeoms(const blitz::Array<double, 2>& bs_user_obsgeoms_in) override
   {
+    check_fortran_array_shape("bs_user_obsgeoms", bs_user_obsgeoms_,
+                              bs_user_obsgeoms_in);
     bs_user_obsgeoms_ = bs_user_obsgeoms_in;
   }
 
@@ -1738,6 +1776,8 @@ public:
   void
   bs_user_relazms(const blitz::Array<double, 1>& bs_user_relazms_in) override
   {
+    check_fortran_array_shape("bs_user_relazms", bs_user_relazms_,
+                              bs_user_relazms_in);
     bs_user_relazms_ = bs_user_relazms_in;
   }
 
@@ -1758,6 +1798,8 @@ public:
 
   void bs_which_brdf(const blitz::Array<int, 1>& bs_which_brdf_in) override
   {
+    check_fortran_array_shape("bs_which_brdf", bs_which_brdf_,
+                              bs_which_brdf_in);
     bs_which_brdf_ = bs_which_brdf_in;
   }
 
@@ -1768,6 +1810,7 @@ public:
 
   void bs_winddir(const blitz::Array<double, 1>& bs_winddir_in) override
   {
+    check_fortran_array_shape("bs_winddir", bs_winddir_, bs_winddir_in);
     bs_winddir_ = bs_winddir_in;
   }
 
@@ -2160,6 +2203,7 @@ public:
 
   void bs_brdf_f(const blitz::Array<double, 3>& bs_brdf_f_in)
   {
+    check_fortran_array_shape("bs_brdf_f", bs_brdf_f_, bs_brdf_f_in);
     bs_brdf_f_ = bs_brdf_f_in;
   }
 
@@ -2167,6 +2211,7 @@ public:
 
   void bs_brdf_f_0(const blitz::Array<double, 3>& bs_brdf_f_0_in)
   {
+    check_fortran_array_shape("bs_brdf_f_0", bs_brdf_f_0_, bs_brdf_f_0_in);
     bs_brdf_f_0_ = bs_brdf_f_0_in;
   }
 
@@ -2187,6 +2232,8 @@ public:
 
   void bs_bsa_kernels(const blitz::Array<double, 1>& bs_bsa_kernels_in) override
   {
+    check_fortran_array_shape("bs_bsa_kernels", bs_bsa_kernels_,
+                              bs_bsa_kernels_in);
     bs_bsa_kernels_ = bs_bsa_kernels_in;
   }
 
@@ -2197,6 +2244,8 @@ public:
 
   void bs_dbounce_brdfunc(const blitz::Array<double, 3>& bs_dbounce_brdfunc_in)
   {
+    check_fortran_array_shape("bs_dbounce_brdfunc", bs_dbounce_brdfunc_,
+                              bs_dbounce_brdfunc_in);
     bs_dbounce_brdfunc_ = bs_dbounce_brdfunc_in;
   }
 
@@ -2207,6 +2256,8 @@ public:
 
   void bs_emissivity(const blitz::Array<double, 1>& bs_emissivity_in)
   {
+    check_fortran_array_shape("bs_emissivity", bs_emissivity_,
+                              bs_emissivity_in);
     bs_emissivity_ = bs_emissivity_in;
   }
 
@@ -2217,6 +2268,8 @@ public:
 
   void bs_user_brdf_f(const blitz::Array<double, 3>& bs_user_brdf_f_in)
   {
+    check_fortran_array_shape("bs_user_brdf_f", bs_user_brdf_f_,
+                              bs_user_brdf_f_in);
     bs_user_brdf_f_ = bs_user_brdf_f_in;
   }
 
@@ -2227,6 +2280,8 @@ public:
 
   void bs_user_brdf_f_0(const blitz::Array<double, 3>& bs_user_brdf_f_0_in)
   {
+    check_fortran_array_shape("bs_user_brdf_f_0", bs_user_brdf_f_0_,
+                              bs_user_brdf_f_0_in);
     bs_user_brdf_f_0_ = bs_user_brdf_f_0_in;
   }
 
@@ -2237,6 +2292,8 @@ public:
 
   void bs_user_emissivity(const blitz::Array<double, 1>& bs_user_emissivity_in)
   {
+    check_fortran_array_shape("bs_user_emissivity", bs_user_emissivity_,
+                              bs_user_emissivity_in);
     bs_user_emissivity_ = bs_user_emissivity_in;
   }
 
@@ -2257,6 +2314,8 @@ public:
 
   void bs_wsa_kernels(const blitz::Array<double, 1>& bs_wsa_kernels_in) override
   {
+    check_fortran_array_shape("bs_wsa_kernels", bs_wsa_kernels_,
+                              bs_wsa_kernels_in);
     bs_wsa_kernels_ = bs_wsa_kernels_in;
   }
 
@@ -2875,6 +2934,7 @@ public:
 
   void sl_beam_szas(const blitz::Array<double, 1>& sl_beam_szas_in) override
   {
+    check_fortran_array_shape("sl_beam_szas", sl_beam_szas_, sl_beam_szas_in);
     sl_beam_szas_ = sl_beam_szas_in;
   }
 
@@ -3069,6 +3129,7 @@ public:
 
   void sl_fl_epoch(const blitz::Array<int, 1>& sl_fl_epoch_in) override
   {
+    check_fortran_array_shape("sl_fl_epoch", sl_fl_epoch_, sl_fl_epoch_in);
     sl_fl_epoch_ = sl_fl_epoch_in;
   }
 
@@ -3080,6 +3141,8 @@ public:
   void sl_fl_inputgaussians(
       const blitz::Array<double, 2>& sl_fl_inputgaussians_in) override
   {
+    check_fortran_array_shape("sl_fl_inputgaussians", sl_fl_inputgaussians_,
+                              sl_fl_inputgaussians_in);
     sl_fl_inputgaussians_ = sl_fl_inputgaussians_in;
   }
 
@@ -3206,6 +3269,8 @@ public:
   void sl_user_angles_input(
       const blitz::Array<double, 1>& sl_user_angles_input_in) override
   {
+    check_fortran_array_shape("sl_user_angles_input", sl_user_angles_input_,
+                              sl_user_angles_input_in);
     sl_user_angles_input_ = sl_user_angles_input_in;
   }
 
@@ -3217,6 +3282,8 @@ public:
   void
   sl_user_doublets(const blitz::Array<double, 2>& sl_user_doublets_in) override
   {
+    check_fortran_array_shape("sl_user_doublets", sl_user_doublets_,
+                              sl_user_doublets_in);
     sl_user_doublets_ = sl_user_doublets_in;
   }
 
@@ -3228,6 +3295,8 @@ public:
   void
   sl_user_obsgeoms(const blitz::Array<double, 2>& sl_user_obsgeoms_in) override
   {
+    check_fortran_array_shape("sl_user_obsgeoms", sl_user_obsgeoms_,
+                              sl_user_obsgeoms_in);
     sl_user_obsgeoms_ = sl_user_obsgeoms_in;
   }
 
@@ -3239,6 +3308,8 @@ public:
   void
   sl_user_relazms(const blitz::Array<double, 1>& sl_user_relazms_in) override
   {
+    check_fortran_array_shape("sl_user_relazms", sl_user_relazms_,
+                              sl_user_relazms_in);
     sl_user_relazms_ = sl_user_relazms_in;
   }
 
@@ -3259,6 +3330,7 @@ public:
 
   void sl_winddir(const blitz::Array<double, 1>& sl_winddir_in) override
   {
+    check_fortran_array_shape("sl_winddir", sl_winddir_, sl_winddir_in);
     sl_winddir_ = sl_winddir_in;
   }
 
@@ -3602,6 +3674,8 @@ public:
   void ts_layer_vary_flag(
       const blitz::Array<bool, 1>& ts_layer_vary_flag_in) override
   {
+    check_fortran_array_fits("ts_layer_vary_flag", ts_layer_vary_flag_,
+                             ts_layer_vary_flag_in);
     blitz::Array<int, 1> as_int(ts_layer_vary_flag_in.shape());
     as_int = blitz::where(ts_layer_vary_flag_in == true, FORTRAN_TRUE_INT, 0);
     blitz::Range rdata(0, as_int.rows() - 1);
@@ -3616,6 +3690,8 @@ public:
   void ts_layer_vary_number(
       const blitz::Array<int, 1>& ts_layer_vary_number_in) override
   {
+    check_fortran_array_shape("ts_layer_vary_number", ts_layer_vary_number_,
+                              ts_layer_vary_number_in);
     ts_layer_vary_number_ = ts_layer_vary_number_in;
   }
 
@@ -3805,6 +3881,8 @@ public:
   void ts_l_deltau_vert_input(
       const blitz::Array<double, 2>& ts_l_deltau_vert_input_in) override
   {
+    check_fortran_array_shape("ts_l_deltau_vert_input", ts_l_deltau_vert_input_,
+                              ts_l_deltau_vert_input_in);
     ts_l_deltau_vert_input_ = ts_l_deltau_vert_input_in;
   }
 
@@ -3816,6 +3894,8 @@ public:
   void ts_l_omega_total_input(
       const blitz::Array<double, 2>& ts_l_omega_total_input_in) override
   {
+    check_fortran_array_shape("ts_l_omega_total_input", ts_l_omega_total_input_,
+                              ts_l_omega_total_input_in);
     ts_l_omega_total_input_ = ts_l_omega_total_input_in;
   }
 
@@ -3827,6 +3907,8 @@ public:
   void ts_l_phasfunc_input_dn(
       const blitz::Array<double, 3>& ts_l_phasfunc_input_dn_in)
   {
+    check_fortran_array_shape("ts_l_phasfunc_input_dn", ts_l_phasfunc_input_dn_,
+                              ts_l_phasfunc_input_dn_in);
     ts_l_phasfunc_input_dn_ = ts_l_phasfunc_input_dn_in;
   }
 
@@ -3838,6 +3920,8 @@ public:
   void ts_l_phasfunc_input_up(
       const blitz::Array<double, 3>& ts_l_phasfunc_input_up_in)
   {
+    check_fortran_array_shape("ts_l_phasfunc_input_up", ts_l_phasfunc_input_up_,
+                              ts_l_phasfunc_input_up_in);
     ts_l_phasfunc_input_up_ = ts_l_phasfunc_input_up_in;
   }
 
@@ -3849,6 +3933,9 @@ public:
   void ts_l_phasmoms_total_input(
       const blitz::Array<double, 3>& ts_l_phasmoms_total_input_in)
   {
+    check_fortran_array_shape("ts_l_phasmoms_total_input",
+                              ts_l_phasmoms_total_input_,
+                              ts_l_phasmoms_total_input_in);
     ts_l_phasmoms_total_input_ = ts_l_phasmoms_total_input_in;
   }
 
@@ -4553,6 +4640,8 @@ public:
 
   void ts_abbwfs_fluxes(const blitz::Array<double, 4>& ts_abbwfs_fluxes_in)
   {
+    check_fortran_array_shape("ts_abbwfs_fluxes", ts_abbwfs_fluxes_,
+                              ts_abbwfs_fluxes_in);
     ts_abbwfs_fluxes_ = ts_abbwfs_fluxes_in;
   }
 
@@ -4564,6 +4653,8 @@ public:
   void
   ts_abbwfs_jacobians(const blitz::Array<double, 4>& ts_abbwfs_jacobians_in)
   {
+    check_fortran_array_shape("ts_abbwfs_jacobians", ts_abbwfs_jacobians_,
+                              ts_abbwfs_jacobians_in);
     ts_abbwfs_jacobians_ = ts_abbwfs_jacobians_in;
   }
 
@@ -4575,6 +4666,8 @@ public:
   void ts_albmed_fluxes_colwf(
       const blitz::Array<double, 2>& ts_albmed_fluxes_colwf_in)
   {
+    check_fortran_array_shape("ts_albmed_fluxes_colwf", ts_albmed_fluxes_colwf_,
+                              ts_albmed_fluxes_colwf_in);
     ts_albmed_fluxes_colwf_ = ts_albmed_fluxes_colwf_in;
   }
 
@@ -4586,6 +4679,9 @@ public:
   void ts_albmed_fluxes_profwf(
       const blitz::Array<double, 3>& ts_albmed_fluxes_profwf_in)
   {
+    check_fortran_array_shape("ts_albmed_fluxes_profwf",
+                              ts_albmed_fluxes_profwf_,
+                              ts_albmed_fluxes_profwf_in);
     ts_albmed_fluxes_profwf_ = ts_albmed_fluxes_profwf_in;
   }
 
@@ -4597,6 +4693,8 @@ public:
   void
   ts_albmed_user_colwf(const blitz::Array<double, 2>& ts_albmed_user_colwf_in)
   {
+    check_fortran_array_shape("ts_albmed_user_colwf", ts_albmed_user_colwf_,
+                              ts_albmed_user_colwf_in);
     ts_albmed_user_colwf_ = ts_albmed_user_colwf_in;
   }
 
@@ -4608,6 +4706,8 @@ public:
   void
   ts_albmed_user_profwf(const blitz::Array<double, 3>& ts_albmed_user_profwf_in)
   {
+    check_fortran_array_shape("ts_albmed_user_profwf", ts_albmed_user_profwf_,
+                              ts_albmed_user_profwf_in);
     ts_albmed_user_profwf_ = ts_albmed_user_profwf_in;
   }
 
@@ -4615,6 +4715,7 @@ public:
 
   void ts_columnwf(const blitz::Array<double, 4>& ts_columnwf_in)
   {
+    check_fortran_array_shape("ts_columnwf", ts_columnwf_, ts_columnwf_in);
     ts_columnwf_ = ts_columnwf_in;
   }
 
@@ -4626,6 +4727,8 @@ public:
   void ts_dnflux_direct_colwf(
       const blitz::Array<double, 3>& ts_dnflux_direct_colwf_in)
   {
+    check_fortran_array_shape("ts_dnflux_direct_colwf", ts_dnflux_direct_colwf_,
+                              ts_dnflux_direct_colwf_in);
     ts_dnflux_direct_colwf_ = ts_dnflux_direct_colwf_in;
   }
 
@@ -4637,6 +4740,9 @@ public:
   void ts_dnflux_direct_profwf(
       const blitz::Array<double, 4>& ts_dnflux_direct_profwf_in)
   {
+    check_fortran_array_shape("ts_dnflux_direct_profwf",
+                              ts_dnflux_direct_profwf_,
+                              ts_dnflux_direct_profwf_in);
     ts_dnflux_direct_profwf_ = ts_dnflux_direct_profwf_in;
   }
 
@@ -4648,6 +4754,9 @@ public:
   void ts_dnmeani_direct_colwf(
       const blitz::Array<double, 3>& ts_dnmeani_direct_colwf_in)
   {
+    check_fortran_array_shape("ts_dnmeani_direct_colwf",
+                              ts_dnmeani_direct_colwf_,
+                              ts_dnmeani_direct_colwf_in);
     ts_dnmeani_direct_colwf_ = ts_dnmeani_direct_colwf_in;
   }
 
@@ -4659,6 +4768,9 @@ public:
   void ts_dnmeani_direct_profwf(
       const blitz::Array<double, 4>& ts_dnmeani_direct_profwf_in)
   {
+    check_fortran_array_shape("ts_dnmeani_direct_profwf",
+                              ts_dnmeani_direct_profwf_,
+                              ts_dnmeani_direct_profwf_in);
     ts_dnmeani_direct_profwf_ = ts_dnmeani_direct_profwf_in;
   }
 
@@ -4670,6 +4782,8 @@ public:
   void
   ts_flux_diffuse_colwf(const blitz::Array<double, 4>& ts_flux_diffuse_colwf_in)
   {
+    check_fortran_array_shape("ts_flux_diffuse_colwf", ts_flux_diffuse_colwf_,
+                              ts_flux_diffuse_colwf_in);
     ts_flux_diffuse_colwf_ = ts_flux_diffuse_colwf_in;
   }
 
@@ -4681,6 +4795,8 @@ public:
   void ts_flux_diffuse_profwf(
       const blitz::Array<double, 5>& ts_flux_diffuse_profwf_in)
   {
+    check_fortran_array_shape("ts_flux_diffuse_profwf", ts_flux_diffuse_profwf_,
+                              ts_flux_diffuse_profwf_in);
     ts_flux_diffuse_profwf_ = ts_flux_diffuse_profwf_in;
   }
 
@@ -4691,6 +4807,8 @@ public:
 
   void ts_lc_layer_mssts(const blitz::Array<double, 3>& ts_lc_layer_mssts_in)
   {
+    check_fortran_array_shape("ts_lc_layer_mssts", ts_lc_layer_mssts_,
+                              ts_lc_layer_mssts_in);
     ts_lc_layer_mssts_ = ts_lc_layer_mssts_in;
   }
 
@@ -4701,6 +4819,8 @@ public:
 
   void ts_lc_lostrans(const blitz::Array<double, 3>& ts_lc_lostrans_in)
   {
+    check_fortran_array_shape("ts_lc_lostrans", ts_lc_lostrans_,
+                              ts_lc_lostrans_in);
     ts_lc_lostrans_ = ts_lc_lostrans_in;
   }
 
@@ -4711,6 +4831,8 @@ public:
 
   void ts_lc_surf_mssts(const blitz::Array<double, 2>& ts_lc_surf_mssts_in)
   {
+    check_fortran_array_shape("ts_lc_surf_mssts", ts_lc_surf_mssts_,
+                              ts_lc_surf_mssts_in);
     ts_lc_surf_mssts_ = ts_lc_surf_mssts_in;
   }
 
@@ -4721,6 +4843,8 @@ public:
 
   void ts_lp_layer_mssts(const blitz::Array<double, 4>& ts_lp_layer_mssts_in)
   {
+    check_fortran_array_shape("ts_lp_layer_mssts", ts_lp_layer_mssts_,
+                              ts_lp_layer_mssts_in);
     ts_lp_layer_mssts_ = ts_lp_layer_mssts_in;
   }
 
@@ -4731,6 +4855,8 @@ public:
 
   void ts_lp_lostrans(const blitz::Array<double, 3>& ts_lp_lostrans_in)
   {
+    check_fortran_array_shape("ts_lp_lostrans", ts_lp_lostrans_,
+                              ts_lp_lostrans_in);
     ts_lp_lostrans_ = ts_lp_lostrans_in;
   }
 
@@ -4741,6 +4867,8 @@ public:
 
   void ts_lp_surf_mssts(const blitz::Array<double, 3>& ts_lp_surf_mssts_in)
   {
+    check_fortran_array_shape("ts_lp_surf_mssts", ts_lp_surf_mssts_,
+                              ts_lp_surf_mssts_in);
     ts_lp_surf_mssts_ = ts_lp_surf_mssts_in;
   }
 
@@ -4752,6 +4880,8 @@ public:
   void ts_meani_diffuse_colwf(
       const blitz::Array<double, 4>& ts_meani_diffuse_colwf_in)
   {
+    check_fortran_array_shape("ts_meani_diffuse_colwf", ts_meani_diffuse_colwf_,
+                              ts_meani_diffuse_colwf_in);
     ts_meani_diffuse_colwf_ = ts_meani_diffuse_colwf_in;
   }
 
@@ -4763,6 +4893,9 @@ public:
   void ts_meani_diffuse_profwf(
       const blitz::Array<double, 5>& ts_meani_diffuse_profwf_in)
   {
+    check_fortran_array_shape("ts_meani_diffuse_profwf",
+                              ts_meani_diffuse_profwf_,
+                              ts_meani_diffuse_profwf_in);
     ts_meani_diffuse_profwf_ = ts_meani_diffuse_profwf_in;
   }
 
@@ -4774,6 +4907,9 @@ public:
   void ts_planetary_sbterm_colwf(
       const blitz::Array<double, 1>& ts_planetary_sbterm_colwf_in)
   {
+    check_fortran_array_shape("ts_planetary_sbterm_colwf",
+                              ts_planetary_sbterm_colwf_,
+                              ts_planetary_sbterm_colwf_in);
     ts_planetary_sbterm_colwf_ = ts_planetary_sbterm_colwf_in;
   }
 
@@ -4785,6 +4921,9 @@ public:
   void ts_planetary_sbterm_profwf(
       const blitz::Array<double, 2>& ts_planetary_sbterm_profwf_in)
   {
+    check_fortran_array_shape("ts_planetary_sbterm_profwf",
+                              ts_planetary_sbterm_profwf_,
+                              ts_planetary_sbterm_profwf_in);
     ts_planetary_sbterm_profwf_ = ts_planetary_sbterm_profwf_in;
   }
 
@@ -4796,6 +4935,9 @@ public:
   void ts_planetary_transterm_colwf(
       const blitz::Array<double, 2>& ts_planetary_transterm_colwf_in)
   {
+    check_fortran_array_shape("ts_planetary_transterm_colwf",
+                              ts_planetary_transterm_colwf_,
+                              ts_planetary_transterm_colwf_in);
     ts_planetary_transterm_colwf_ = ts_planetary_transterm_colwf_in;
   }
 
@@ -4807,6 +4949,9 @@ public:
   void ts_planetary_transterm_profwf(
       const blitz::Array<double, 3>& ts_planetary_transterm_profwf_in)
   {
+    check_fortran_array_shape("ts_planetary_transterm_profwf",
+                              ts_planetary_transterm_profwf_,
+                              ts_planetary_transterm_profwf_in);
     ts_planetary_transterm_profwf_ = ts_planetary_transterm_profwf_in;
   }
 
@@ -4814,6 +4959,7 @@ public:
 
   void ts_profilewf(const blitz::Array<double, 5>& ts_profilewf_in)
   {
+    check_fortran_array_shape("ts_profilewf", ts_profilewf_, ts_profilewf_in);
     ts_profilewf_ = ts_profilewf_in;
   }
 
@@ -4824,6 +4970,8 @@ public:
 
   void ts_transbeam_colwf(const blitz::Array<double, 2>& ts_transbeam_colwf_in)
   {
+    check_fortran_array_shape("ts_transbeam_colwf", ts_transbeam_colwf_,
+                              ts_transbeam_colwf_in);
     ts_transbeam_colwf_ = ts_transbeam_colwf_in;
   }
 
@@ -4835,6 +4983,8 @@ public:
   void
   ts_transbeam_profwf(const blitz::Array<double, 3>& ts_transbeam_profwf_in)
   {
+    check_fortran_array_shape("ts_transbeam_profwf", ts_transbeam_profwf_,
+                              ts_transbeam_profwf_in);
     ts_transbeam_profwf_ = ts_transbeam_profwf_in;
   }
 
@@ -4846,6 +4996,8 @@ public:
   void ts_trnmed_fluxes_colwf(
       const blitz::Array<double, 2>& ts_trnmed_fluxes_colwf_in)
   {
+    check_fortran_array_shape("ts_trnmed_fluxes_colwf", ts_trnmed_fluxes_colwf_,
+                              ts_trnmed_fluxes_colwf_in);
     ts_trnmed_fluxes_colwf_ = ts_trnmed_fluxes_colwf_in;
   }
 
@@ -4857,6 +5009,9 @@ public:
   void ts_trnmed_fluxes_profwf(
       const blitz::Array<double, 3>& ts_trnmed_fluxes_profwf_in)
   {
+    check_fortran_array_shape("ts_trnmed_fluxes_profwf",
+                              ts_trnmed_fluxes_profwf_,
+                              ts_trnmed_fluxes_profwf_in);
     ts_trnmed_fluxes_profwf_ = ts_trnmed_fluxes_profwf_in;
   }
 
@@ -4868,6 +5023,8 @@ public:
   void
   ts_trnmed_user_colwf(const blitz::Array<double, 2>& ts_trnmed_user_colwf_in)
   {
+    check_fortran_array_shape("ts_trnmed_user_colwf", ts_trnmed_user_colwf_,
+                              ts_trnmed_user_colwf_in);
     ts_trnmed_user_colwf_ = ts_trnmed_user_colwf_in;
   }
 
@@ -4879,6 +5036,8 @@ public:
   void
   ts_trnmed_user_profwf(const blitz::Array<double, 3>& ts_trnmed_user_profwf_in)
   {
+    check_fortran_array_shape("ts_trnmed_user_profwf", ts_trnmed_user_profwf_,
+                              ts_trnmed_user_profwf_in);
     ts_trnmed_user_profwf_ = ts_trnmed_user_profwf_in;
   }
 
@@ -5381,6 +5540,8 @@ public:
   void ts_flux_diffuse_surfwf(
       const blitz::Array<double, 4>& ts_flux_diffuse_surfwf_in)
   {
+    check_fortran_array_shape("ts_flux_diffuse_surfwf", ts_flux_diffuse_surfwf_,
+                              ts_flux_diffuse_surfwf_in);
     ts_flux_diffuse_surfwf_ = ts_flux_diffuse_surfwf_in;
   }
 
@@ -5391,6 +5552,8 @@ public:
 
   void ts_ls_layer_mssts(const blitz::Array<double, 3>& ts_ls_layer_mssts_in)
   {
+    check_fortran_array_shape("ts_ls_layer_mssts", ts_ls_layer_mssts_,
+                              ts_ls_layer_mssts_in);
     ts_ls_layer_mssts_ = ts_ls_layer_mssts_in;
   }
 
@@ -5401,6 +5564,8 @@ public:
 
   void ts_ls_surf_mssts(const blitz::Array<double, 2>& ts_ls_surf_mssts_in)
   {
+    check_fortran_array_shape("ts_ls_surf_mssts", ts_ls_surf_mssts_,
+                              ts_ls_surf_mssts_in);
     ts_ls_surf_mssts_ = ts_ls_surf_mssts_in;
   }
 
@@ -5412,6 +5577,9 @@ public:
   void ts_meani_diffuse_surfwf(
       const blitz::Array<double, 4>& ts_meani_diffuse_surfwf_in)
   {
+    check_fortran_array_shape("ts_meani_diffuse_surfwf",
+                              ts_meani_diffuse_surfwf_,
+                              ts_meani_diffuse_surfwf_in);
     ts_meani_diffuse_surfwf_ = ts_meani_diffuse_surfwf_in;
   }
 
@@ -5422,6 +5590,8 @@ public:
 
   void ts_sbbwfs_fluxes(const blitz::Array<double, 3>& ts_sbbwfs_fluxes_in)
   {
+    check_fortran_array_shape("ts_sbbwfs_fluxes", ts_sbbwfs_fluxes_,
+                              ts_sbbwfs_fluxes_in);
     ts_sbbwfs_fluxes_ = ts_sbbwfs_fluxes_in;
   }
 
@@ -5433,6 +5603,8 @@ public:
   void
   ts_sbbwfs_jacobians(const blitz::Array<double, 3>& ts_sbbwfs_jacobians_in)
   {
+    check_fortran_array_shape("ts_sbbwfs_jacobians", ts_sbbwfs_jacobians_,
+                              ts_sbbwfs_jacobians_in);
     ts_sbbwfs_jacobians_ = ts_sbbwfs_jacobians_in;
   }
 
@@ -5440,6 +5612,7 @@ public:
 
   void ts_surfacewf(const blitz::Array<double, 4>& ts_surfacewf_in)
   {
+    check_fortran_array_shape("ts_surfacewf", ts_surfacewf_, ts_surfacewf_in);
     ts_surfacewf_ = ts_surfacewf_in;
   }
 
@@ -5728,6 +5901,7 @@ public:
 
   void ts_ls_brdf_f(const blitz::Array<double, 4>& ts_ls_brdf_f_in)
   {
+    check_fortran_array_shape("ts_ls_brdf_f", ts_ls_brdf_f_, ts_ls_brdf_f_in);
     ts_ls_brdf_f_ = ts_ls_brdf_f_in;
   }
 
@@ -5738,6 +5912,8 @@ public:
 
   void ts_ls_brdf_f_0(const blitz::Array<double, 4>& ts_ls_brdf_f_0_in)
   {
+    check_fortran_array_shape("ts_ls_brdf_f_0", ts_ls_brdf_f_0_,
+                              ts_ls_brdf_f_0_in);
     ts_ls_brdf_f_0_ = ts_ls_brdf_f_0_in;
   }
 
@@ -5748,6 +5924,8 @@ public:
 
   void ts_ls_emissivity(const blitz::Array<double, 2>& ts_ls_emissivity_in)
   {
+    check_fortran_array_shape("ts_ls_emissivity", ts_ls_emissivity_,
+                              ts_ls_emissivity_in);
     ts_ls_emissivity_ = ts_ls_emissivity_in;
   }
 
@@ -5759,6 +5937,8 @@ public:
   void
   ts_ls_exactdb_brdfunc(const blitz::Array<double, 4>& ts_ls_exactdb_brdfunc_in)
   {
+    check_fortran_array_shape("ts_ls_exactdb_brdfunc", ts_ls_exactdb_brdfunc_,
+                              ts_ls_exactdb_brdfunc_in);
     ts_ls_exactdb_brdfunc_ = ts_ls_exactdb_brdfunc_in;
   }
 
@@ -5769,6 +5949,8 @@ public:
 
   void ts_ls_user_brdf_f(const blitz::Array<double, 4>& ts_ls_user_brdf_f_in)
   {
+    check_fortran_array_shape("ts_ls_user_brdf_f", ts_ls_user_brdf_f_,
+                              ts_ls_user_brdf_f_in);
     ts_ls_user_brdf_f_ = ts_ls_user_brdf_f_in;
   }
 
@@ -5780,6 +5962,8 @@ public:
   void
   ts_ls_user_brdf_f_0(const blitz::Array<double, 4>& ts_ls_user_brdf_f_0_in)
   {
+    check_fortran_array_shape("ts_ls_user_brdf_f_0", ts_ls_user_brdf_f_0_,
+                              ts_ls_user_brdf_f_0_in);
     ts_ls_user_brdf_f_0_ = ts_ls_user_brdf_f_0_in;
   }
 
@@ -5791,6 +5975,8 @@ public:
   void
   ts_ls_user_emissivity(const blitz::Array<double, 2>& ts_ls_user_emissivity_in)
   {
+    check_fortran_array_shape("ts_ls_user_emissivity", ts_ls_user_emissivity_,
+                              ts_ls_user_emissivity_in);
     ts_ls_user_emissivity_ = ts_ls_user_emissivity_in;
   }
 
@@ -5977,6 +6163,8 @@ public:
 
   void ts_lssl_slterm_f_0(const blitz::Array<double, 4>& ts_lssl_slterm_f_0_in)
   {
+    check_fortran_array_shape("ts_lssl_slterm_f_0", ts_lssl_slterm_f_0_,
+                              ts_lssl_slterm_f_0_in);
     ts_lssl_slterm_f_0_ = ts_lssl_slterm_f_0_in;
   }
 
@@ -5988,6 +6176,9 @@ public:
   void ts_lssl_slterm_isotropic(
       const blitz::Array<double, 2>& ts_lssl_slterm_isotropic_in)
   {
+    check_fortran_array_shape("ts_lssl_slterm_isotropic",
+                              ts_lssl_slterm_isotropic_,
+                              ts_lssl_slterm_isotropic_in);
     ts_lssl_slterm_isotropic_ = ts_lssl_slterm_isotropic_in;
   }
 
@@ -5999,6 +6190,9 @@ public:
   void ts_lssl_slterm_userangles(
       const blitz::Array<double, 4>& ts_lssl_slterm_userangles_in)
   {
+    check_fortran_array_shape("ts_lssl_slterm_userangles",
+                              ts_lssl_slterm_userangles_,
+                              ts_lssl_slterm_userangles_in);
     ts_lssl_slterm_userangles_ = ts_lssl_slterm_userangles_in;
   }
 
@@ -6010,6 +6204,9 @@ public:
   void ts_lssl_user_slterm_f_0(
       const blitz::Array<double, 4>& ts_lssl_user_slterm_f_0_in)
   {
+    check_fortran_array_shape("ts_lssl_user_slterm_f_0",
+                              ts_lssl_user_slterm_f_0_,
+                              ts_lssl_user_slterm_f_0_in);
     ts_lssl_user_slterm_f_0_ = ts_lssl_user_slterm_f_0_in;
   }
 
@@ -6152,6 +6349,8 @@ public:
 
   void ts_columnwf_db(const blitz::Array<double, 3>& ts_columnwf_db_in)
   {
+    check_fortran_array_shape("ts_columnwf_db", ts_columnwf_db_,
+                              ts_columnwf_db_in);
     ts_columnwf_db_ = ts_columnwf_db_in;
   }
 
@@ -6162,6 +6361,8 @@ public:
 
   void ts_columnwf_ss(const blitz::Array<double, 4>& ts_columnwf_ss_in)
   {
+    check_fortran_array_shape("ts_columnwf_ss", ts_columnwf_ss_,
+                              ts_columnwf_ss_in);
     ts_columnwf_ss_ = ts_columnwf_ss_in;
   }
 
@@ -6172,6 +6373,8 @@ public:
 
   void ts_profilewf_db(const blitz::Array<double, 4>& ts_profilewf_db_in)
   {
+    check_fortran_array_shape("ts_profilewf_db", ts_profilewf_db_,
+                              ts_profilewf_db_in);
     ts_profilewf_db_ = ts_profilewf_db_in;
   }
 
@@ -6182,6 +6385,8 @@ public:
 
   void ts_profilewf_ss(const blitz::Array<double, 5>& ts_profilewf_ss_in)
   {
+    check_fortran_array_shape("ts_profilewf_ss", ts_profilewf_ss_,
+                              ts_profilewf_ss_in);
     ts_profilewf_ss_ = ts_profilewf_ss_in;
   }
 
@@ -6311,6 +6516,8 @@ public:
 
   void ts_surfacewf_db(const blitz::Array<double, 3>& ts_surfacewf_db_in)
   {
+    check_fortran_array_shape("ts_surfacewf_db", ts_surfacewf_db_,
+                              ts_surfacewf_db_in);
     ts_surfacewf_db_ = ts_surfacewf_db_in;
   }
 
@@ -6713,6 +6920,8 @@ public:
 
   void ts_albmed_fluxes(const blitz::Array<double, 1>& ts_albmed_fluxes_in)
   {
+    check_fortran_array_shape("ts_albmed_fluxes", ts_albmed_fluxes_,
+                              ts_albmed_fluxes_in);
     ts_albmed_fluxes_ = ts_albmed_fluxes_in;
   }
 
@@ -6723,6 +6932,8 @@ public:
 
   void ts_albmed_user(const blitz::Array<double, 1>& ts_albmed_user_in)
   {
+    check_fortran_array_shape("ts_albmed_user", ts_albmed_user_,
+                              ts_albmed_user_in);
     ts_albmed_user_ = ts_albmed_user_in;
   }
 
@@ -6730,6 +6941,7 @@ public:
 
   void ts_contribs(const blitz::Array<double, 2>& ts_contribs_in)
   {
+    check_fortran_array_shape("ts_contribs", ts_contribs_, ts_contribs_in);
     ts_contribs_ = ts_contribs_in;
   }
 
@@ -6740,6 +6952,8 @@ public:
 
   void ts_dnflux_direct(const blitz::Array<double, 2>& ts_dnflux_direct_in)
   {
+    check_fortran_array_shape("ts_dnflux_direct", ts_dnflux_direct_,
+                              ts_dnflux_direct_in);
     ts_dnflux_direct_ = ts_dnflux_direct_in;
   }
 
@@ -6750,6 +6964,8 @@ public:
 
   void ts_dnmeani_direct(const blitz::Array<double, 2>& ts_dnmeani_direct_in)
   {
+    check_fortran_array_shape("ts_dnmeani_direct", ts_dnmeani_direct_,
+                              ts_dnmeani_direct_in);
     ts_dnmeani_direct_ = ts_dnmeani_direct_in;
   }
 
@@ -6760,6 +6976,8 @@ public:
 
   void ts_flux_diffuse(const blitz::Array<double, 3>& ts_flux_diffuse_in)
   {
+    check_fortran_array_shape("ts_flux_diffuse", ts_flux_diffuse_,
+                              ts_flux_diffuse_in);
     ts_flux_diffuse_ = ts_flux_diffuse_in;
   }
 
@@ -6771,6 +6989,8 @@ public:
   void
   ts_fourier_saved(const blitz::Array<int, 1>& ts_fourier_saved_in) override
   {
+    check_fortran_array_shape("ts_fourier_saved", ts_fourier_saved_,
+                              ts_fourier_saved_in);
     ts_fourier_saved_ = ts_fourier_saved_in;
   }
 
@@ -6778,6 +6998,7 @@ public:
 
   void ts_intensity(const blitz::Array<double, 3>& ts_intensity_in)
   {
+    check_fortran_array_shape("ts_intensity", ts_intensity_, ts_intensity_in);
     ts_intensity_ = ts_intensity_in;
   }
 
@@ -6788,6 +7009,8 @@ public:
 
   void ts_layer_mssts(const blitz::Array<double, 2>& ts_layer_mssts_in)
   {
+    check_fortran_array_shape("ts_layer_mssts", ts_layer_mssts_,
+                              ts_layer_mssts_in);
     ts_layer_mssts_ = ts_layer_mssts_in;
   }
 
@@ -6798,6 +7021,7 @@ public:
 
   void ts_lostrans(const blitz::Array<double, 2>& ts_lostrans_in) override
   {
+    check_fortran_array_shape("ts_lostrans", ts_lostrans_, ts_lostrans_in);
     ts_lostrans_ = ts_lostrans_in;
   }
 
@@ -6808,6 +7032,8 @@ public:
 
   void ts_meani_diffuse(const blitz::Array<double, 3>& ts_meani_diffuse_in)
   {
+    check_fortran_array_shape("ts_meani_diffuse", ts_meani_diffuse_,
+                              ts_meani_diffuse_in);
     ts_meani_diffuse_ = ts_meani_diffuse_in;
   }
 
@@ -6828,6 +7054,7 @@ public:
 
   void ts_pathgeoms(const blitz::Array<double, 2>& ts_pathgeoms_in) override
   {
+    check_fortran_array_shape("ts_pathgeoms", ts_pathgeoms_, ts_pathgeoms_in);
     ts_pathgeoms_ = ts_pathgeoms_in;
   }
 
@@ -6849,6 +7076,8 @@ public:
   void ts_planetary_transterm(
       const blitz::Array<double, 1>& ts_planetary_transterm_in)
   {
+    check_fortran_array_shape("ts_planetary_transterm", ts_planetary_transterm_,
+                              ts_planetary_transterm_in);
     ts_planetary_transterm_ = ts_planetary_transterm_in;
   }
 
@@ -6860,6 +7089,8 @@ public:
   void ts_solarbeam_boatrans(
       const blitz::Array<double, 1>& ts_solarbeam_boatrans_in) override
   {
+    check_fortran_array_shape("ts_solarbeam_boatrans", ts_solarbeam_boatrans_,
+                              ts_solarbeam_boatrans_in);
     ts_solarbeam_boatrans_ = ts_solarbeam_boatrans_in;
   }
 
@@ -6877,6 +7108,8 @@ public:
 
   void ts_surf_mssts(const blitz::Array<double, 1>& ts_surf_mssts_in)
   {
+    check_fortran_array_shape("ts_surf_mssts", ts_surf_mssts_,
+                              ts_surf_mssts_in);
     ts_surf_mssts_ = ts_surf_mssts_in;
   }
 
@@ -6887,6 +7120,8 @@ public:
 
   void ts_trans1_beam(const blitz::Array<double, 1>& ts_trans1_beam_in)
   {
+    check_fortran_array_shape("ts_trans1_beam", ts_trans1_beam_,
+                              ts_trans1_beam_in);
     ts_trans1_beam_ = ts_trans1_beam_in;
   }
 
@@ -6897,6 +7132,8 @@ public:
 
   void ts_trans1_user(const blitz::Array<double, 1>& ts_trans1_user_in)
   {
+    check_fortran_array_shape("ts_trans1_user", ts_trans1_user_,
+                              ts_trans1_user_in);
     ts_trans1_user_ = ts_trans1_user_in;
   }
 
@@ -6907,6 +7144,8 @@ public:
 
   void ts_trnmed_fluxes(const blitz::Array<double, 1>& ts_trnmed_fluxes_in)
   {
+    check_fortran_array_shape("ts_trnmed_fluxes", ts_trnmed_fluxes_,
+                              ts_trnmed_fluxes_in);
     ts_trnmed_fluxes_ = ts_trnmed_fluxes_in;
   }
 
@@ -6917,6 +7156,8 @@ public:
 
   void ts_trnmed_user(const blitz::Array<double, 1>& ts_trnmed_user_in)
   {
+    check_fortran_array_shape("ts_trnmed_user", ts_trnmed_user_,
+                              ts_trnmed_user_in);
     ts_trnmed_user_ = ts_trnmed_user_in;
   }
 
@@ -7222,6 +7463,8 @@ public:
   void
   ts_wladjusted_direct(const blitz::Array<double, 3>& ts_wladjusted_direct_in)
   {
+    check_fortran_array_shape("ts_wladjusted_direct", ts_wladjusted_direct_,
+                              ts_wladjusted_direct_in);
     ts_wladjusted_direct_ = ts_wladjusted_direct_in;
   }
 
@@ -7233,6 +7476,8 @@ public:
   void ts_wladjusted_f_ords_0(
       const blitz::Array<double, 3>& ts_wladjusted_f_ords_0_in)
   {
+    check_fortran_array_shape("ts_wladjusted_f_ords_0", ts_wladjusted_f_ords_0_,
+                              ts_wladjusted_f_ords_0_in);
     ts_wladjusted_f_ords_0_ = ts_wladjusted_f_ords_0_in;
   }
 
@@ -7244,6 +7489,8 @@ public:
   void ts_wladjusted_f_user_0(
       const blitz::Array<double, 3>& ts_wladjusted_f_user_0_in)
   {
+    check_fortran_array_shape("ts_wladjusted_f_user_0", ts_wladjusted_f_user_0_,
+                              ts_wladjusted_f_user_0_in);
     ts_wladjusted_f_user_0_ = ts_wladjusted_f_user_0_in;
   }
 
@@ -7255,6 +7502,9 @@ public:
   void ts_wladjusted_isotropic(
       const blitz::Array<double, 1>& ts_wladjusted_isotropic_in)
   {
+    check_fortran_array_shape("ts_wladjusted_isotropic",
+                              ts_wladjusted_isotropic_,
+                              ts_wladjusted_isotropic_in);
     ts_wladjusted_isotropic_ = ts_wladjusted_isotropic_in;
   }
 
@@ -7960,6 +8210,7 @@ public:
 
   void ts_brdf_f(const blitz::Array<double, 3>& ts_brdf_f_in)
   {
+    check_fortran_array_shape("ts_brdf_f", ts_brdf_f_, ts_brdf_f_in);
     ts_brdf_f_ = ts_brdf_f_in;
   }
 
@@ -7967,6 +8218,7 @@ public:
 
   void ts_brdf_f_0(const blitz::Array<double, 3>& ts_brdf_f_0_in)
   {
+    check_fortran_array_shape("ts_brdf_f_0", ts_brdf_f_0_, ts_brdf_f_0_in);
     ts_brdf_f_0_ = ts_brdf_f_0_in;
   }
 
@@ -7977,6 +8229,8 @@ public:
 
   void ts_emissivity(const blitz::Array<double, 1>& ts_emissivity_in)
   {
+    check_fortran_array_shape("ts_emissivity", ts_emissivity_,
+                              ts_emissivity_in);
     ts_emissivity_ = ts_emissivity_in;
   }
 
@@ -7987,6 +8241,8 @@ public:
 
   void ts_exactdb_brdfunc(const blitz::Array<double, 3>& ts_exactdb_brdfunc_in)
   {
+    check_fortran_array_shape("ts_exactdb_brdfunc", ts_exactdb_brdfunc_,
+                              ts_exactdb_brdfunc_in);
     ts_exactdb_brdfunc_ = ts_exactdb_brdfunc_in;
   }
 
@@ -7997,6 +8253,8 @@ public:
 
   void ts_user_brdf_f(const blitz::Array<double, 3>& ts_user_brdf_f_in)
   {
+    check_fortran_array_shape("ts_user_brdf_f", ts_user_brdf_f_,
+                              ts_user_brdf_f_in);
     ts_user_brdf_f_ = ts_user_brdf_f_in;
   }
 
@@ -8007,6 +8265,8 @@ public:
 
   void ts_user_brdf_f_0(const blitz::Array<double, 3>& ts_user_brdf_f_0_in)
   {
+    check_fortran_array_shape("ts_user_brdf_f_0", ts_user_brdf_f_0_,
+                              ts_user_brdf_f_0_in);
     ts_user_brdf_f_0_ = ts_user_brdf_f_0_in;
   }
 
@@ -8017,6 +8277,8 @@ public:
 
   void ts_user_emissivity(const blitz::Array<double, 1>& ts_user_emissivity_in)
   {
+    check_fortran_array_shape("ts_user_emissivity", ts_user_emissivity_,
+                              ts_user_emissivity_in);
     ts_user_emissivity_ = ts_user_emissivity_in;
   }
 
@@ -8195,6 +8457,8 @@ public:
 
   void ts_slterm_f_0(const blitz::Array<double, 3>& ts_slterm_f_0_in)
   {
+    check_fortran_array_shape("ts_slterm_f_0", ts_slterm_f_0_,
+                              ts_slterm_f_0_in);
     ts_slterm_f_0_ = ts_slterm_f_0_in;
   }
 
@@ -8206,6 +8470,8 @@ public:
   void
   ts_slterm_isotropic(const blitz::Array<double, 1>& ts_slterm_isotropic_in)
   {
+    check_fortran_array_shape("ts_slterm_isotropic", ts_slterm_isotropic_,
+                              ts_slterm_isotropic_in);
     ts_slterm_isotropic_ = ts_slterm_isotropic_in;
   }
 
@@ -8217,6 +8483,8 @@ public:
   void
   ts_slterm_userangles(const blitz::Array<double, 3>& ts_slterm_userangles_in)
   {
+    check_fortran_array_shape("ts_slterm_userangles", ts_slterm_userangles_,
+                              ts_slterm_userangles_in);
     ts_slterm_userangles_ = ts_slterm_userangles_in;
   }
 
@@ -8227,6 +8495,8 @@ public:
 
   void ts_user_slterm_f_0(const blitz::Array<double, 3>& ts_user_slterm_f_0_in)
   {
+    check_fortran_array_shape("ts_user_slterm_f_0", ts_user_slterm_f_0_,
+                              ts_user_slterm_f_0_in);
     ts_user_slterm_f_0_ = ts_user_slterm_f_0_in;
   }
 
@@ -8357,6 +8627,8 @@ public:
 
   void ts_contribs_ss(const blitz::Array<double, 2>& ts_contribs_ss_in)
   {
+    check_fortran_array_shape("ts_contribs_ss", ts_contribs_ss_,
+                              ts_contribs_ss_in);
     ts_contribs_ss_ = ts_contribs_ss_in;
   }
 
@@ -8367,6 +8639,8 @@ public:
 
   void ts_intensity_db(const blitz::Array<double, 2>& ts_intensity_db_in)
   {
+    check_fortran_array_shape("ts_intensity_db", ts_intensity_db_,
+                              ts_intensity_db_in);
     ts_intensity_db_ = ts_intensity_db_in;
   }
 
@@ -8377,6 +8651,8 @@ public:
 
   void ts_intensity_ss(const blitz::Array<double, 3>& ts_intensity_ss_in)
   {
+    check_fortran_array_shape("ts_intensity_ss", ts_intensity_ss_,
+                              ts_intensity_ss_in);
     ts_intensity_ss_ = ts_intensity_ss_in;
   }
 
@@ -8672,6 +8948,8 @@ public:
   void ts_do_albtrn_media(
       const blitz::Array<bool, 1>& ts_do_albtrn_media_in) override
   {
+    check_fortran_array_fits("ts_do_albtrn_media", ts_do_albtrn_media_,
+                             ts_do_albtrn_media_in);
     blitz::Array<int, 1> as_int(ts_do_albtrn_media_in.shape());
     as_int = blitz::where(ts_do_albtrn_media_in == true, FORTRAN_TRUE_INT, 0);
     blitz::Range rdata(0, as_int.rows() - 1);
@@ -9449,6 +9727,7 @@ public:
 
   void ts_finegrid(const blitz::Array<int, 1>& ts_finegrid_in) override
   {
+    check_fortran_array_shape("ts_finegrid", ts_finegrid_, ts_finegrid_in);
     ts_finegrid_ = ts_finegrid_in;
   }
 
@@ -9459,6 +9738,8 @@ public:
 
   void ts_height_grid(const blitz::Array<double, 1>& ts_height_grid_in) override
   {
+    check_fortran_array_shape("ts_height_grid", ts_height_grid_,
+                              ts_height_grid_in);
     ts_height_grid_ = ts_height_grid_in;
   }
 
@@ -9470,6 +9751,8 @@ public:
   void
   ts_pressure_grid(const blitz::Array<double, 1>& ts_pressure_grid_in) override
   {
+    check_fortran_array_shape("ts_pressure_grid", ts_pressure_grid_,
+                              ts_pressure_grid_in);
     ts_pressure_grid_ = ts_pressure_grid_in;
   }
 
@@ -9491,6 +9774,8 @@ public:
   void ts_temperature_grid(
       const blitz::Array<double, 1>& ts_temperature_grid_in) override
   {
+    check_fortran_array_shape("ts_temperature_grid", ts_temperature_grid_,
+                              ts_temperature_grid_in);
     ts_temperature_grid_ = ts_temperature_grid_in;
   }
 
@@ -9648,6 +9933,8 @@ public:
   void ts_deltau_vert_input(
       const blitz::Array<double, 1>& ts_deltau_vert_input_in) override
   {
+    check_fortran_array_shape("ts_deltau_vert_input", ts_deltau_vert_input_,
+                              ts_deltau_vert_input_in);
     ts_deltau_vert_input_ = ts_deltau_vert_input_in;
   }
 
@@ -9669,6 +9956,8 @@ public:
   void
   ts_phasfunc_input_dn(const blitz::Array<double, 2>& ts_phasfunc_input_dn_in)
   {
+    check_fortran_array_shape("ts_phasfunc_input_dn", ts_phasfunc_input_dn_,
+                              ts_phasfunc_input_dn_in);
     ts_phasfunc_input_dn_ = ts_phasfunc_input_dn_in;
   }
 
@@ -9680,6 +9969,8 @@ public:
   void
   ts_phasfunc_input_up(const blitz::Array<double, 2>& ts_phasfunc_input_up_in)
   {
+    check_fortran_array_shape("ts_phasfunc_input_up", ts_phasfunc_input_up_,
+                              ts_phasfunc_input_up_in);
     ts_phasfunc_input_up_ = ts_phasfunc_input_up_in;
   }
 
@@ -9691,6 +9982,9 @@ public:
   void ts_phasmoms_total_input(
       const blitz::Array<double, 2>& ts_phasmoms_total_input_in)
   {
+    check_fortran_array_shape("ts_phasmoms_total_input",
+                              ts_phasmoms_total_input_,
+                              ts_phasmoms_total_input_in);
     ts_phasmoms_total_input_ = ts_phasmoms_total_input_in;
   }
 
@@ -9712,6 +10006,8 @@ public:
   void ts_thermal_bb_input(
       const blitz::Array<double, 1>& ts_thermal_bb_input_in) override
   {
+    check_fortran_array_shape("ts_thermal_bb_input", ts_thermal_bb_input_,
+                              ts_thermal_bb_input_in);
     ts_thermal_bb_input_ = ts_thermal_bb_input_in;
   }
 
@@ -10914,6 +11210,7 @@ public:
 
   void ts_beam_szas(const blitz::Array<double, 1>& ts_beam_szas_in) override
   {
+    check_fortran_array_shape("ts_beam_szas", ts_beam_szas_, ts_beam_szas_in);
     ts_beam_szas_ = ts_beam_szas_in;
   }
 
@@ -11100,6 +11397,8 @@ public:
   void ts_user_angles_input(
       const blitz::Array<double, 1>& ts_user_angles_input_in) override
   {
+    check_fortran_array_shape("ts_user_angles_input", ts_user_angles_input_,
+                              ts_user_angles_input_in);
     ts_user_angles_input_ = ts_user_angles_input_in;
   }
 
@@ -11111,6 +11410,8 @@ public:
   void
   ts_user_doublets(const blitz::Array<double, 2>& ts_user_doublets_in) override
   {
+    check_fortran_array_shape("ts_user_doublets", ts_user_doublets_,
+                              ts_user_doublets_in);
     ts_user_doublets_ = ts_user_doublets_in;
   }
 
@@ -11121,6 +11422,8 @@ public:
 
   void ts_user_levels(const blitz::Array<double, 1>& ts_user_levels_in) override
   {
+    check_fortran_array_shape("ts_user_levels", ts_user_levels_,
+                              ts_user_levels_in);
     ts_user_levels_ = ts_user_levels_in;
   }
 
@@ -11132,6 +11435,8 @@ public:
   void ts_user_obsgeoms_input(
       const blitz::Array<double, 2>& ts_user_obsgeoms_input_in) override
   {
+    check_fortran_array_shape("ts_user_obsgeoms_input", ts_user_obsgeoms_input_,
+                              ts_user_obsgeoms_input_in);
     ts_user_obsgeoms_input_ = ts_user_obsgeoms_input_in;
   }
 
@@ -11143,6 +11448,8 @@ public:
   void
   ts_user_relazms(const blitz::Array<double, 1>& ts_user_relazms_in) override
   {
+    check_fortran_array_shape("ts_user_relazms", ts_user_relazms_,
+                              ts_user_relazms_in);
     ts_user_relazms_ = ts_user_relazms_in;
   }
 
@@ -11371,6 +11678,8 @@ public:
   void ts_omega_total_input(
       const blitz::Array<double, 1>& ts_omega_total_input_in) override
   {
+    check_fortran_array_shape("ts_omega_total_input", ts_omega_total_input_,
+                              ts_omega_total_input_in);
     ts_omega_total_input_ = ts_omega_total_input_in;
   }
 

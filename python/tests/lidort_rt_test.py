@@ -61,12 +61,26 @@ def test_geometry_of_the_wrong_size(lambertian_objects):
 # Origin: plan FT7: angles outside 0..90 (or NaN) are refused when the RT is
 # made or run, naming the value; a spectrometer index outside the atmosphere's
 @require_serialize
-@pytest.mark.parametrize("kw", [{"sza": 100.0}, {"sza": 90.0}, {"sza": -45.0}, {"sza": np.nan}, {"zen": 200.0}])
+@pytest.mark.parametrize("kw", [{"sza": 100.0}, {"sza": 90.0}, {"sza": -45.0}, {"sza": np.nan}])
 def test_angle_out_of_range(lambertian_objects, kw):
     n = lambertian_objects.atmosphere.number_spectrometer
     arg = {k: np.full(n, v) for k, v in kw.items()}
     with pytest.raises(RuntimeError, match="Out of range error"):
         make_rt(lambertian_objects, **arg).stokes_single_wn(WN, 0, None)
+
+
+# A viewing zenith of 90 is refused too, though LIDORT takes it: a horizontal
+# view has no solution in a plane parallel atmosphere.
+# Origin: plan FT7; bug 163, triage T19
+@require_serialize
+@pytest.mark.parametrize("zen", [90.0, 200.0, -1.0, np.nan])
+def test_viewing_zenith_out_of_range(lambertian_objects, zen):
+    n = lambertian_objects.atmosphere.number_spectrometer
+    with pytest.raises(RuntimeError, match="viewing zenith angle is .* less than 90"):
+        make_rt(lambertian_objects, zen=np.full(n, zen)).stokes_single_wn(WN, 0, None)
+    rt = make_rt(lambertian_objects)
+    with pytest.raises(RuntimeError, match="viewing zenith angle is"):
+        rt.stokes_multi_view_single_wn(WN, 0, np.array([45.0]), np.array([zen]), np.array([0.0]), None)
 
 
 # Origin: F0 step 9, bug 163: an azimuth of 360 degrees is the same as 0

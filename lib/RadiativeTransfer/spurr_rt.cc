@@ -75,7 +75,7 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
   for(int i = 0; i < number_spectrometer(); ++i) {
     range_check(sza(i), 0.0, 90.0);
     range_check_inclusive(azm(i), 0.0, 360.0);
-    range_check(zen(i), 0.0, 90.0);
+    check_view_zenith(zen(i));
   }
 
   // Watch atmosphere for changes, so we clear cache if needed.
@@ -141,7 +141,7 @@ void SpurrRt::check_geometry(double Sza, double Zen, double Azm)
 {
   range_check(Sza, 0.0, 90.0);
   range_check_inclusive(Azm, 0.0, 360.0);
-  range_check(Zen, 0.0, 90.0);
+  check_view_zenith(Zen);
 }
 
 //-----------------------------------------------------------------------
@@ -478,7 +478,7 @@ void SpurrRt::update_multi_view_geometry(const Array<double, 1>& Sza,
   for(int i = 0; i < Sza.rows(); ++i)
     range_check(Sza(i), 0.0, 90.0);
   for(int i = 0; i < Zen.rows(); ++i) {
-    range_check(Zen(i), 0.0, 90.0);
+    check_view_zenith(Zen(i));
     range_check_inclusive(Azm(i), 0.0, 360.0);
   }
   geo_valid = false;

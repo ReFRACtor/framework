@@ -39,22 +39,22 @@ void check_rows(const std::string& Name, int Rows, int Expected,
 
 void OssMasters::init(double spec_domain_tolerance)
 {
-  int num_gases = fixed_inputs->gas_names.size();
+  int num_gases = static_cast<int>(fixed_inputs->gas_names.size());
   boost::shared_ptr<StringVectorToChar> oss_gases = fixed_inputs->oss_gas_names;
   int len_gas_substr = oss_gases->substrlen;
   std::string oss_gas_str = oss_gases->c_str;
 
-  int num_jacob = fixed_inputs->gas_jacobian_names.size();
+  int num_jacob = static_cast<int>(fixed_inputs->gas_jacobian_names.size());
   boost::shared_ptr<StringVectorToChar> oss_gas_jacob =
       fixed_inputs->oss_gas_jacobian_names;
   int len_jacob_substr = oss_gas_jacob->substrlen;
   std::string oss_gas_jacob_str = oss_gas_jacob->c_str;
 
-  int sel_file_sz = fixed_inputs->sel_file.length();
-  int od_file_sz = fixed_inputs->od_file.length();
-  int sol_file_sz = fixed_inputs->sol_file.length();
-  int fix_file_sz = fixed_inputs->fix_file.length();
-  int ch_sel_file_sz = fixed_inputs->ch_sel_file.length();
+  int sel_file_sz = static_cast<int>(fixed_inputs->sel_file.length());
+  int od_file_sz = static_cast<int>(fixed_inputs->od_file.length());
+  int sol_file_sz = static_cast<int>(fixed_inputs->sol_file.length());
+  int fix_file_sz = static_cast<int>(fixed_inputs->fix_file.length());
+  int ch_sel_file_sz = static_cast<int>(fixed_inputs->ch_sel_file.length());
   int num_vert_lev = fixed_inputs->num_vert_lev;
   int num_surf_points = fixed_inputs->num_surf_points;
   float min_extinct_cld =
@@ -87,8 +87,8 @@ void OssMasters::init(double spec_domain_tolerance)
   std::vector<std::vector<int>> spec_pt_idxs;
   std::vector<ArrayWithUnit<float, 1>> sensor_spectral_point;
   if(fixed_inputs->channel_domains.size()) {
-    for(int sensor_num = 0; sensor_num < fixed_inputs->channel_domains.size();
-        sensor_num++) {
+    for(std::size_t sensor_num = 0;
+        sensor_num < fixed_inputs->channel_domains.size(); sensor_num++) {
       std::vector<int> sensor_spec_pt_idx;
       for(double wavenumber :
           fixed_inputs->channel_domains[sensor_num]->wavenumber()) {
@@ -112,19 +112,21 @@ void OssMasters::init(double spec_domain_tolerance)
         }
       }
       spec_pt_idxs.push_back(sensor_spec_pt_idx);
-      blitz::Array<float, 1> sensor_point(int(sensor_spec_pt_idx.size()));
+      blitz::Array<float, 1> sensor_point(
+          static_cast<int>(sensor_spec_pt_idx.size()));
       for(int i = 0; i < sensor_point.rows(); ++i)
-        sensor_point(i) = full_spectral_point.value(sensor_spec_pt_idx[i] - 1);
+        sensor_point(i) = full_spectral_point.value(
+            sensor_spec_pt_idx[static_cast<std::size_t>(i)] - 1);
       sensor_spectral_point.push_back(
           ArrayWithUnit<float, 1>(sensor_point, full_spectral_point.units));
       int oss_chan_idx;
-      int num_sensor_spec_pt = sensor_spec_pt_idx.size();
+      int num_sensor_spec_pt = static_cast<int>(sensor_spec_pt_idx.size());
       cpploadchanselect(num_sensor_spec_pt, sensor_spec_pt_idx.data(),
                         oss_chan_idx);
       // std::cout << "Channel set loaded for sensor " << sensor_num << " at OSS channel idx " << oss_chan_idx << "\n";
     }
   } else { // Add all spectral points to a single sensor
-    std::vector<int> sensor_spec_pt_idx(num_chan);
+    std::vector<int> sensor_spec_pt_idx(static_cast<std::size_t>(num_chan));
     // fortran interface says channel idx starts at 1
     std::iota(sensor_spec_pt_idx.begin(), sensor_spec_pt_idx.end(), 1);
     int oss_chan_idx;
@@ -142,7 +144,7 @@ OssMasters::run_fwd_model(int Channel_index,
                           boost::shared_ptr<OssModifiedInputs> Modified_inputs)
 {
   int num_vert_lev = fixed_inputs->num_vert_lev;
-  int num_gas = fixed_inputs->gas_names.size();
+  int num_gas = static_cast<int>(fixed_inputs->gas_names.size());
   float skin_temp = Modified_inputs->skin_temp.convert(units::K).value;
   int num_surf_grid = Modified_inputs->surf_grid.rows();
   float scale_cld =
@@ -154,7 +156,7 @@ OssMasters::run_fwd_model(int Channel_index,
   float lat = Modified_inputs->lat.convert(units::deg).value;
   float surf_alt = Modified_inputs->surf_alt.convert(units::m).value;
   int is_lambertian = Modified_inputs->lambertian;
-  int num_gas_jacob = fixed_inputs->gas_jacobian_names.size();
+  int num_gas_jacob = static_cast<int>(fixed_inputs->gas_jacobian_names.size());
 
   Channel_index++; // OSS channel indexes start at 1
   cppsetchanselect(Channel_index);

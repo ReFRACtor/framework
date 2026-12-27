@@ -1,5 +1,7 @@
 #include "ground_emissivity_polynomial.h"
 #include "snapshot_test_support.h"
+#include "state_mapping_at_indexes.h"
+#include "state_mapping_log.h"
 #include "unit_test_support.h"
 #include "array_layout_test_support.h"
 #include "fp_exception.h"
@@ -136,6 +138,50 @@ BOOST_AUTO_TEST_CASE(covariance)
   BOOST_CHECK_CLOSE(c1(0, 0), cov(3, 3), 1e-10);
   BOOST_CHECK_CLOSE(c1(1, 2), cov(4, 5), 1e-10);
   REFRACTOR_CHECK_SNAPSHOT("emiss_covariance_1", c1);
+}
+
+// The covariance is the one of the coefficients the class works with, not of
+// what is retrieved: J C J^T
+// Origin: bug 191, triage T11 and handoff question 29
+BOOST_AUTO_TEST_CASE(covariance_with_a_mapping)
+{
+  Array<double, 2> coeffs(2, 2);
+  coeffs = 0.5, 0.01, 0.6, 0.02;
+  Array<double, 1> ref(2);
+  ref = 900, 1000;
+  std::vector<std::string> names = {"A", "B"};
+  auto make = [&](const boost::shared_ptr<StateMapping>& m) {
+    return boost::make_shared<GroundEmissivityPolynomial>(
+        coeffs, ArrayWithUnit<double, 1>(ref, units::inv_cm), names, m);
+  };
+  // The logarithm is retrieved: d c = c d(log c)
+  boost::shared_ptr<GroundEmissivityPolynomial> g =
+      make(boost::make_shared<StateMappingLog>());
+  ArrayAd<double, 1> x(g->coefficient().copy());
+  Array<double, 2> cov(x.rows(), x.rows());
+  for(int i = 0; i < x.rows(); ++i)
+    for(int j = 0; j < x.rows(); ++j)
+      cov(i, j) = (i == j ? 0.1 * (i + 1) : 0.01);
+  g->update_sub_state(x, cov);
+  Array<double, 2> c1(g->emiss_covariance(1));
+  Array<double, 2> e1(2, 2);
+  e1 = 0.6 * 0.3 * 0.6, 0.6 * 0.01 * 0.02, 0.02 * 0.01 * 0.6, 0.02 * 0.4 * 0.02;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(c1, e1, 1e-12);
+
+  // Only the second coefficient of the first band and the first of the second
+  Array<int, 1> index(2);
+  index = 1, 2;
+  g = make(boost::make_shared<StateMappingAtIndexes>(index));
+  ArrayAd<double, 1> x2(g->coefficient().copy());
+  BOOST_REQUIRE_EQUAL(x2.rows(), 2);
+  Array<double, 2> cov2(2, 2);
+  cov2 = 4, 1, 1, 9;
+  g->update_sub_state(x2, cov2);
+  Array<double, 2> e2(2, 2);
+  e2 = 0, 0, 0, 4;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(g->emiss_covariance(0), e2, 1e-12);
+  e2 = 9, 0, 0, 0;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(g->emiss_covariance(1), e2, 1e-12);
 }
 
 // Origin: plan FT9 step 4g

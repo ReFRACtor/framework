@@ -233,14 +233,23 @@ void FullPhysics::add_serialize_instances_rt(SerializeInstanceTable& T)
   add_object<VBrdf_Sup_Masters>(T, fi, "VBrdf_Sup_Masters", [] {
     return boost::make_shared<VBrdf_Sup_Masters>();
   });
-  // bug 84: Lidort_Brdf_Sup_Accessories and
-  // VLidort_Vbrdf_Sup_Accessories can't be read back: the default
-  // constructor Boost loads with leaves the input pointers null
-  // (lidort_interface_masters.h:2025, vlidort_interface_masters.h:2081)
-  // and load() -> read_fortran_file dereferences them (abort on px != 0).
-  // A crash can't be an expected failure, so the two classes aren't in
-  // the table. Shown by
-  //   script/bug_hunt/serialize_round_trip_probe.cc (./probe accessories)
+  // bug 84: made with inputs, read back through the default constructor
+  add_object<Lidort_Brdf_Sup_Accessories>(
+      T, fi, "Lidort_Brdf_Sup_Accessories", [] {
+        auto brdf = boost::make_shared<Brdf_Sup_Inputs>();
+        auto fixin = boost::make_shared<Lidort_Fixed_Inputs>();
+        auto modin = boost::make_shared<Lidort_Modified_Inputs>();
+        return boost::make_shared<Lidort_Brdf_Sup_Accessories>(brdf, fixin,
+                                                               modin);
+      });
+  add_object<VLidort_Vbrdf_Sup_Accessories>(
+      T, fi, "VLidort_Vbrdf_Sup_Accessories", [] {
+        auto brdf = boost::make_shared<VBrdf_Sup_Inputs>();
+        auto fixin = boost::make_shared<VLidort_Fixed_Inputs>();
+        auto modin = boost::make_shared<VLidort_Modified_Inputs>();
+        return boost::make_shared<VLidort_Vbrdf_Sup_Accessories>(fixin, modin,
+                                                                 brdf);
+      });
   // first_order_interface_serialization.cc, with the sizes FirstOrderDriver
   // uses for one geometry and 5 layers.
   const int geo = 1, lay = 5, part = 1, fine = 4, mom = 8, ulev = 1, wfs = 3;

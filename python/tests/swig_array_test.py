@@ -27,7 +27,7 @@ import numpy as np
 import pytest
 from refractor import framework as rf
 from test_support import *
-from test_support.crash_support import assert_crashed, skip_unless_blitz_checks, skip_under_asan
+from test_support.crash_support import assert_crashed, skip_under_asan
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -248,22 +248,29 @@ def test_wrong_dtype_into_bool_is_nonzero():
     assert list(r) == [True, False, True, True]
 
 
-# bug 66: crash. The setters of the LIDORT/VLIDORT interface
-# structures assign into the existing Fortran array without checking the
-# shape (lidort_interface_types.h:1213, `bs_beam_szas_ = bs_beam_szas_in;`, the
-# same in vlidort_interface_types.h:1340 and for every array member): Blitz
-# aborts in a Debug build, and a smaller array is read past its end in a
-# Release build. Changed 2026-12-08: skips in a build without Blitz's checks.
+# bug 66: the setters of the LIDORT, VLIDORT and 2stream interface
+# classes copied into the existing array without checking the shape: Blitz ended
+# the process in a Debug build, and another build read past the end of the smaller array.
 # Origin: plan FT3(g)
 @pytest.mark.parametrize("n", [2, 7])
-def test_setter_with_the_wrong_shape_aborts(n):
-    skip_unless_blitz_checks("the shape mismatch")
-    r = subprocess.run([sys.executable, "-c", textwrap.dedent(f"""
-        import numpy as np
-        import refractor.framework as rf
-        rf.Brdf_Sup_Inputs().bs_beam_szas(np.arange({n}.0))
-        """)], capture_output=True, text=True)
-    assert_crashed(r, "Shape check failed")
+def test_setter_with_the_wrong_shape(n):
+    inp = rf.Brdf_Sup_Inputs()
+    before = np.array(inp.bs_beam_szas())
+    with pytest.raises(RuntimeError, match=rf"bs_beam_szas: the array given has the shape \(?{n}\)?, it must be"):
+        inp.bs_beam_szas(np.arange(float(n)))
+    assert np.array_equal(inp.bs_beam_szas(), before)
+    inp.bs_beam_szas(np.arange(float(len(before))))
+    assert np.array_equal(inp.bs_beam_szas(), np.arange(float(len(before))))
+
+
+# A logical array may be given shorter than the Fortran one, not longer
+def test_logical_setter_that_does_not_fit():
+    inp = rf.Brdf_Sup_Inputs()
+    n = len(inp.bs_lambertian_kernel_flag())
+    inp.bs_lambertian_kernel_flag(np.array([True]))
+    assert inp.bs_lambertian_kernel_flag()[0]
+    with pytest.raises(RuntimeError, match=f"has {n + 1} elements, there is room for {n}"):
+        inp.bs_lambertian_kernel_flag(np.ones(n + 1, dtype=bool))
 
 
 # bug 68: crash. The arrays of the Fortran structures point to memory

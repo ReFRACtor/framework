@@ -34,7 +34,9 @@ public:
 
   //-----------------------------------------------------------------------
   /// Returns the value of the coefficients used to generate the aerosol
-  /// extinction
+  /// extinction as they are retrieved, before the state
+  /// mapping (e.g. the logarithm of the extinction). aerosol_extinction() and
+  /// extinction_for_layer() give the extinction itself.
   //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> aerosol_parameter() const
@@ -43,7 +45,8 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// Returns the uncertainty of the aerosol type coefficients
+  /// Returns the uncertainty of aerosol_parameter(), so before the state
+  /// mapping too
   //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> aerosol_parameter_uncertainty() const

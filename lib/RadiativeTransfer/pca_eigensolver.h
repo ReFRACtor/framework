@@ -7,6 +7,13 @@
 
 namespace FullPhysics {
 
+/****************************************************************/ /**
+  The eigenvectors of binned optical properties.
+
+  Not serialized, on purpose: it holds one calculation's results, which
+  PCARt makes again for each and doesn't write.
+*******************************************************************/
+
 class PCAEigenSolver : public virtual GenericObject {
 public:
   /// Returns the lograithmic mean of the input data averaged over their second dimension

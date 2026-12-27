@@ -4,6 +4,8 @@
 // Origin: F0 step 9, bug 183 (a sibling): a second inclusion checks the
 // include guard
 #include "ground_fixture.h"
+#include "state_mapping_at_indexes.h"
+#include "state_mapping_log.h"
 #include "unit_test_support.h"
 #include "array_layout_test_support.h"
 #include "state_vector.h"
@@ -86,6 +88,50 @@ BOOST_AUTO_TEST_CASE(accessors_and_unit_constructor)
   BOOST_CHECK_EQUAL(c2.rows(), 2);
   BOOST_CHECK_CLOSE(c2(0, 0), 5.0, 1e-10);
   BOOST_CHECK_CLOSE(c2(1, 1), 6.0, 1e-10);
+}
+
+// The covariance is the one of the coefficients the class works with, not of
+// what is retrieved: J C J^T
+// Origin: bug 191, triage T11 and handoff question 29
+BOOST_AUTO_TEST_CASE(covariance_with_a_mapping)
+{
+  Array<double, 2> coeffs(2, 2);
+  coeffs = 0.5, 0.01, 0.6, 0.02;
+  Array<double, 1> ref(2);
+  ref = 0.77, 1.6;
+  std::vector<std::string> names = {"A", "B"};
+  auto make = [&](const boost::shared_ptr<StateMapping>& m) {
+    return boost::make_shared<GroundLambertian>(
+        coeffs, ArrayWithUnit<double, 1>(ref, units::micron), names, m);
+  };
+  // The logarithm is retrieved: d c = c d(log c)
+  boost::shared_ptr<GroundLambertian> g =
+      make(boost::make_shared<StateMappingLog>());
+  ArrayAd<double, 1> x(g->coefficient().copy());
+  Array<double, 2> cov(x.rows(), x.rows());
+  for(int i = 0; i < x.rows(); ++i)
+    for(int j = 0; j < x.rows(); ++j)
+      cov(i, j) = (i == j ? 0.1 * (i + 1) : 0.01);
+  g->update_sub_state(x, cov);
+  Array<double, 2> c1(g->albedo_covariance(1));
+  Array<double, 2> e1(2, 2);
+  e1 = 0.6 * 0.3 * 0.6, 0.6 * 0.01 * 0.02, 0.02 * 0.01 * 0.6, 0.02 * 0.4 * 0.02;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(c1, e1, 1e-12);
+
+  // Only the second coefficient of the first band and the first of the second
+  Array<int, 1> index(2);
+  index = 1, 2;
+  g = make(boost::make_shared<StateMappingAtIndexes>(index));
+  ArrayAd<double, 1> x2(g->coefficient().copy());
+  BOOST_REQUIRE_EQUAL(x2.rows(), 2);
+  Array<double, 2> cov2(2, 2);
+  cov2 = 4, 1, 1, 9;
+  g->update_sub_state(x2, cov2);
+  Array<double, 2> e2(2, 2);
+  e2 = 0, 0, 0, 4;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(g->albedo_covariance(0), e2, 1e-12);
+  e2 = 9, 0, 0, 0;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(g->albedo_covariance(1), e2, 1e-12);
 }
 
 // Origin: plan FT9 step 4g

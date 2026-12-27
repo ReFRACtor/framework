@@ -4,6 +4,7 @@
 #include <blitz/array.h>
 
 #include "fp_exception.h"
+#include "fortran_array_shape.h"
 #include "fortran_string.h"
 
 /* Written by script/rt_interface_generation/create_first_order_interface-1.5.py from templates/interface_masters_flat.h: do not edit */
@@ -207,6 +208,8 @@ public:
 
   void partial_layeridx(const blitz::Array<int, 1>& partial_layeridx_in)
   {
+    check_fortran_array_shape("partial_layeridx", partial_layeridx_,
+                              partial_layeridx_in);
     partial_layeridx_ = partial_layeridx_in;
   }
 
@@ -214,6 +217,7 @@ public:
 
   void heights(const blitz::Array<double, 1>& heights_in)
   {
+    check_fortran_array_shape("heights", heights_, heights_in);
     heights_ = heights_in;
   }
 
@@ -221,6 +225,7 @@ public:
 
   void alpha_boa(const blitz::Array<double, 1>& alpha_boa_in)
   {
+    check_fortran_array_shape("alpha_boa", alpha_boa_, alpha_boa_in);
     alpha_boa_ = alpha_boa_in;
   }
 
@@ -231,6 +236,8 @@ public:
 
   void partial_heights(const blitz::Array<double, 1>& partial_heights_in)
   {
+    check_fortran_array_shape("partial_heights", partial_heights_,
+                              partial_heights_in);
     partial_heights_ = partial_heights_in;
   }
 
@@ -238,26 +245,43 @@ public:
 
   const blitz::Array<double, 1>& radii() const { return radii_; }
 
-  void radii(const blitz::Array<double, 1>& radii_in) { radii_ = radii_in; }
+  void radii(const blitz::Array<double, 1>& radii_in)
+  {
+    check_fortran_array_shape("radii", radii_, radii_in);
+    radii_ = radii_in;
+  }
 
   const blitz::Array<double, 2>& losw_paths() const { return losw_paths_; }
 
   const blitz::Array<double, 2>& alpha() const { return alpha_; }
 
-  void alpha(const blitz::Array<double, 2>& alpha_in) { alpha_ = alpha_in; }
+  void alpha(const blitz::Array<double, 2>& alpha_in)
+  {
+    check_fortran_array_shape("alpha", alpha_, alpha_in);
+    alpha_ = alpha_in;
+  }
 
   const blitz::Array<double, 2>& sina() const { return sina_; }
 
-  void sina(const blitz::Array<double, 2>& sina_in) { sina_ = sina_in; }
+  void sina(const blitz::Array<double, 2>& sina_in)
+  {
+    check_fortran_array_shape("sina", sina_, sina_in);
+    sina_ = sina_in;
+  }
 
   const blitz::Array<double, 2>& cosa() const { return cosa_; }
 
-  void cosa(const blitz::Array<double, 2>& cosa_in) { cosa_ = cosa_in; }
+  void cosa(const blitz::Array<double, 2>& cosa_in)
+  {
+    check_fortran_array_shape("cosa", cosa_, cosa_in);
+    cosa_ = cosa_in;
+  }
 
   const blitz::Array<double, 1>& radii_p() const { return radii_p_; }
 
   void radii_p(const blitz::Array<double, 1>& radii_p_in)
   {
+    check_fortran_array_shape("radii_p", radii_p_, radii_p_in);
     radii_p_ = radii_p_in;
   }
 
@@ -267,36 +291,55 @@ public:
 
   void alpha_p(const blitz::Array<double, 2>& alpha_p_in)
   {
+    check_fortran_array_shape("alpha_p", alpha_p_, alpha_p_in);
     alpha_p_ = alpha_p_in;
   }
 
   const blitz::Array<double, 2>& sina_p() const { return sina_p_; }
 
-  void sina_p(const blitz::Array<double, 2>& sina_p_in) { sina_p_ = sina_p_in; }
+  void sina_p(const blitz::Array<double, 2>& sina_p_in)
+  {
+    check_fortran_array_shape("sina_p", sina_p_, sina_p_in);
+    sina_p_ = sina_p_in;
+  }
 
   const blitz::Array<double, 2>& cosa_p() const { return cosa_p_; }
 
-  void cosa_p(const blitz::Array<double, 2>& cosa_p_in) { cosa_p_ = cosa_p_in; }
+  void cosa_p(const blitz::Array<double, 2>& cosa_p_in)
+  {
+    check_fortran_array_shape("cosa_p", cosa_p_, cosa_p_in);
+    cosa_p_ = cosa_p_in;
+  }
 
   const blitz::Array<int, 2>& nfinedivs() const { return nfinedivs_; }
 
   void nfinedivs(const blitz::Array<int, 2>& nfinedivs_in)
   {
+    check_fortran_array_shape("nfinedivs", nfinedivs_, nfinedivs_in);
     nfinedivs_ = nfinedivs_in;
   }
 
   const blitz::Array<double, 3>& xfine() const { return xfine_; }
 
-  void xfine(const blitz::Array<double, 3>& xfine_in) { xfine_ = xfine_in; }
+  void xfine(const blitz::Array<double, 3>& xfine_in)
+  {
+    check_fortran_array_shape("xfine", xfine_, xfine_in);
+    xfine_ = xfine_in;
+  }
 
   const blitz::Array<double, 3>& wfine() const { return wfine_; }
 
-  void wfine(const blitz::Array<double, 3>& wfine_in) { wfine_ = wfine_in; }
+  void wfine(const blitz::Array<double, 3>& wfine_in)
+  {
+    check_fortran_array_shape("wfine", wfine_, wfine_in);
+    wfine_ = wfine_in;
+  }
 
   const blitz::Array<double, 3>& radiifine() const { return radiifine_; }
 
   void radiifine(const blitz::Array<double, 3>& radiifine_in)
   {
+    check_fortran_array_shape("radiifine", radiifine_, radiifine_in);
     radiifine_ = radiifine_in;
   }
 
@@ -304,6 +347,7 @@ public:
 
   void alphafine(const blitz::Array<double, 3>& alphafine_in)
   {
+    check_fortran_array_shape("alphafine", alphafine_, alphafine_in);
     alphafine_ = alphafine_in;
   }
 
@@ -311,6 +355,7 @@ public:
 
   void sinfine(const blitz::Array<double, 3>& sinfine_in)
   {
+    check_fortran_array_shape("sinfine", sinfine_, sinfine_in);
     sinfine_ = sinfine_in;
   }
 
@@ -318,6 +363,7 @@ public:
 
   void cosfine(const blitz::Array<double, 3>& cosfine_in)
   {
+    check_fortran_array_shape("cosfine", cosfine_, cosfine_in);
     cosfine_ = cosfine_in;
   }
 
@@ -325,6 +371,7 @@ public:
 
   void nfinedivs_p(const blitz::Array<int, 2>& nfinedivs_p_in)
   {
+    check_fortran_array_shape("nfinedivs_p", nfinedivs_p_, nfinedivs_p_in);
     nfinedivs_p_ = nfinedivs_p_in;
   }
 
@@ -332,6 +379,7 @@ public:
 
   void xfine_p(const blitz::Array<double, 3>& xfine_p_in)
   {
+    check_fortran_array_shape("xfine_p", xfine_p_, xfine_p_in);
     xfine_p_ = xfine_p_in;
   }
 
@@ -339,6 +387,7 @@ public:
 
   void wfine_p(const blitz::Array<double, 3>& wfine_p_in)
   {
+    check_fortran_array_shape("wfine_p", wfine_p_, wfine_p_in);
     wfine_p_ = wfine_p_in;
   }
 
@@ -346,6 +395,7 @@ public:
 
   void radiifine_p(const blitz::Array<double, 3>& radiifine_p_in)
   {
+    check_fortran_array_shape("radiifine_p", radiifine_p_, radiifine_p_in);
     radiifine_p_ = radiifine_p_in;
   }
 
@@ -353,6 +403,7 @@ public:
 
   void alphafine_p(const blitz::Array<double, 3>& alphafine_p_in)
   {
+    check_fortran_array_shape("alphafine_p", alphafine_p_, alphafine_p_in);
     alphafine_p_ = alphafine_p_in;
   }
 
@@ -360,6 +411,7 @@ public:
 
   void sinfine_p(const blitz::Array<double, 3>& sinfine_p_in)
   {
+    check_fortran_array_shape("sinfine_p", sinfine_p_, sinfine_p_in);
     sinfine_p_ = sinfine_p_in;
   }
 
@@ -367,6 +419,7 @@ public:
 
   void cosfine_p(const blitz::Array<double, 3>& cosfine_p_in)
   {
+    check_fortran_array_shape("cosfine_p", cosfine_p_, cosfine_p_in);
     cosfine_p_ = cosfine_p_in;
   }
 
@@ -836,6 +889,8 @@ public:
 
   void partial_layeridx(const blitz::Array<int, 1>& partial_layeridx_in)
   {
+    check_fortran_array_shape("partial_layeridx", partial_layeridx_,
+                              partial_layeridx_in);
     partial_layeridx_ = partial_layeridx_in;
   }
 
@@ -859,6 +914,7 @@ public:
 
   void nv_offset(const blitz::Array<int, 1>& nv_offset_in)
   {
+    check_fortran_array_shape("nv_offset", nv_offset_, nv_offset_in);
     nv_offset_ = nv_offset_in;
   }
 
@@ -866,6 +922,7 @@ public:
 
   void na_offset(const blitz::Array<int, 2>& na_offset_in)
   {
+    check_fortran_array_shape("na_offset", na_offset_, na_offset_in);
     na_offset_ = na_offset_in;
   }
 
@@ -873,6 +930,7 @@ public:
 
   void nd_offset(const blitz::Array<int, 1>& nd_offset_in)
   {
+    check_fortran_array_shape("nd_offset", nd_offset_, nd_offset_in);
     nd_offset_ = nd_offset_in;
   }
 
@@ -880,6 +938,7 @@ public:
 
   void heights(const blitz::Array<double, 1>& heights_in)
   {
+    check_fortran_array_shape("heights", heights_, heights_in);
     heights_ = heights_in;
   }
 
@@ -890,6 +949,8 @@ public:
 
   void partial_heights(const blitz::Array<double, 1>& partial_heights_in)
   {
+    check_fortran_array_shape("partial_heights", partial_heights_,
+                              partial_heights_in);
     partial_heights_ = partial_heights_in;
   }
 
@@ -897,6 +958,7 @@ public:
 
   void obsgeom_boa(const blitz::Array<double, 2>& obsgeom_boa_in)
   {
+    check_fortran_array_shape("obsgeom_boa", obsgeom_boa_, obsgeom_boa_in);
     obsgeom_boa_ = obsgeom_boa_in;
   }
 
@@ -904,6 +966,7 @@ public:
 
   void alpha_boa(const blitz::Array<double, 1>& alpha_boa_in)
   {
+    check_fortran_array_shape("alpha_boa", alpha_boa_, alpha_boa_in);
     alpha_boa_ = alpha_boa_in;
   }
 
@@ -911,6 +974,7 @@ public:
 
   void theta_boa(const blitz::Array<double, 1>& theta_boa_in)
   {
+    check_fortran_array_shape("theta_boa", theta_boa_, theta_boa_in);
     theta_boa_ = theta_boa_in;
   }
 
@@ -918,6 +982,7 @@ public:
 
   void phi_boa(const blitz::Array<double, 1>& phi_boa_in)
   {
+    check_fortran_array_shape("phi_boa", phi_boa_, phi_boa_in);
     phi_boa_ = phi_boa_in;
   }
 
@@ -925,12 +990,17 @@ public:
 
   void donadir(const blitz::Array<bool, 1>& donadir_in)
   {
+    check_fortran_array_shape("donadir", donadir_, donadir_in);
     donadir_ = donadir_in;
   }
 
   const blitz::Array<double, 1>& raycon() const { return raycon_; }
 
-  void raycon(const blitz::Array<double, 1>& raycon_in) { raycon_ = raycon_in; }
+  void raycon(const blitz::Array<double, 1>& raycon_in)
+  {
+    check_fortran_array_shape("raycon", raycon_, raycon_in);
+    raycon_ = raycon_in;
+  }
 
   const blitz::Array<double, 1>& mu0() const { return mu0_; }
 
@@ -940,21 +1010,37 @@ public:
 
   const blitz::Array<double, 1>& radii() const { return radii_; }
 
-  void radii(const blitz::Array<double, 1>& radii_in) { radii_ = radii_in; }
+  void radii(const blitz::Array<double, 1>& radii_in)
+  {
+    check_fortran_array_shape("radii", radii_, radii_in);
+    radii_ = radii_in;
+  }
 
   const blitz::Array<double, 2>& losw_paths() const { return losw_paths_; }
 
   const blitz::Array<double, 2>& alpha() const { return alpha_; }
 
-  void alpha(const blitz::Array<double, 2>& alpha_in) { alpha_ = alpha_in; }
+  void alpha(const blitz::Array<double, 2>& alpha_in)
+  {
+    check_fortran_array_shape("alpha", alpha_, alpha_in);
+    alpha_ = alpha_in;
+  }
 
   const blitz::Array<double, 2>& sina() const { return sina_; }
 
-  void sina(const blitz::Array<double, 2>& sina_in) { sina_ = sina_in; }
+  void sina(const blitz::Array<double, 2>& sina_in)
+  {
+    check_fortran_array_shape("sina", sina_, sina_in);
+    sina_ = sina_in;
+  }
 
   const blitz::Array<double, 2>& cosa() const { return cosa_; }
 
-  void cosa(const blitz::Array<double, 2>& cosa_in) { cosa_ = cosa_in; }
+  void cosa(const blitz::Array<double, 2>& cosa_in)
+  {
+    check_fortran_array_shape("cosa", cosa_, cosa_in);
+    cosa_ = cosa_in;
+  }
 
   const blitz::Array<double, 3>& sunpaths() const { return sunpaths_; }
 
@@ -968,6 +1054,7 @@ public:
 
   void radii_p(const blitz::Array<double, 1>& radii_p_in)
   {
+    check_fortran_array_shape("radii_p", radii_p_, radii_p_in);
     radii_p_ = radii_p_in;
   }
 
@@ -977,16 +1064,25 @@ public:
 
   void alpha_p(const blitz::Array<double, 2>& alpha_p_in)
   {
+    check_fortran_array_shape("alpha_p", alpha_p_, alpha_p_in);
     alpha_p_ = alpha_p_in;
   }
 
   const blitz::Array<double, 2>& sina_p() const { return sina_p_; }
 
-  void sina_p(const blitz::Array<double, 2>& sina_p_in) { sina_p_ = sina_p_in; }
+  void sina_p(const blitz::Array<double, 2>& sina_p_in)
+  {
+    check_fortran_array_shape("sina_p", sina_p_, sina_p_in);
+    sina_p_ = sina_p_in;
+  }
 
   const blitz::Array<double, 2>& cosa_p() const { return cosa_p_; }
 
-  void cosa_p(const blitz::Array<double, 2>& cosa_p_in) { cosa_p_ = cosa_p_in; }
+  void cosa_p(const blitz::Array<double, 2>& cosa_p_in)
+  {
+    check_fortran_array_shape("cosa_p", cosa_p_, cosa_p_in);
+    cosa_p_ = cosa_p_in;
+  }
 
   const blitz::Array<double, 3>& sunpaths_p() const { return sunpaths_p_; }
 
@@ -998,21 +1094,31 @@ public:
 
   void nfinedivs(const blitz::Array<int, 2>& nfinedivs_in)
   {
+    check_fortran_array_shape("nfinedivs", nfinedivs_, nfinedivs_in);
     nfinedivs_ = nfinedivs_in;
   }
 
   const blitz::Array<double, 3>& xfine() const { return xfine_; }
 
-  void xfine(const blitz::Array<double, 3>& xfine_in) { xfine_ = xfine_in; }
+  void xfine(const blitz::Array<double, 3>& xfine_in)
+  {
+    check_fortran_array_shape("xfine", xfine_, xfine_in);
+    xfine_ = xfine_in;
+  }
 
   const blitz::Array<double, 3>& wfine() const { return wfine_; }
 
-  void wfine(const blitz::Array<double, 3>& wfine_in) { wfine_ = wfine_in; }
+  void wfine(const blitz::Array<double, 3>& wfine_in)
+  {
+    check_fortran_array_shape("wfine", wfine_, wfine_in);
+    wfine_ = wfine_in;
+  }
 
   const blitz::Array<double, 3>& radiifine() const { return radiifine_; }
 
   void radiifine(const blitz::Array<double, 3>& radiifine_in)
   {
+    check_fortran_array_shape("radiifine", radiifine_, radiifine_in);
     radiifine_ = radiifine_in;
   }
 
@@ -1020,6 +1126,7 @@ public:
 
   void alphafine(const blitz::Array<double, 3>& alphafine_in)
   {
+    check_fortran_array_shape("alphafine", alphafine_, alphafine_in);
     alphafine_ = alphafine_in;
   }
 
@@ -1027,6 +1134,7 @@ public:
 
   void sinfine(const blitz::Array<double, 3>& sinfine_in)
   {
+    check_fortran_array_shape("sinfine", sinfine_, sinfine_in);
     sinfine_ = sinfine_in;
   }
 
@@ -1034,6 +1142,7 @@ public:
 
   void cosfine(const blitz::Array<double, 3>& cosfine_in)
   {
+    check_fortran_array_shape("cosfine", cosfine_, cosfine_in);
     cosfine_ = cosfine_in;
   }
 
@@ -1045,6 +1154,7 @@ public:
 
   void nfinedivs_p(const blitz::Array<int, 2>& nfinedivs_p_in)
   {
+    check_fortran_array_shape("nfinedivs_p", nfinedivs_p_, nfinedivs_p_in);
     nfinedivs_p_ = nfinedivs_p_in;
   }
 
@@ -1052,6 +1162,7 @@ public:
 
   void xfine_p(const blitz::Array<double, 3>& xfine_p_in)
   {
+    check_fortran_array_shape("xfine_p", xfine_p_, xfine_p_in);
     xfine_p_ = xfine_p_in;
   }
 
@@ -1059,6 +1170,7 @@ public:
 
   void wfine_p(const blitz::Array<double, 3>& wfine_p_in)
   {
+    check_fortran_array_shape("wfine_p", wfine_p_, wfine_p_in);
     wfine_p_ = wfine_p_in;
   }
 
@@ -1066,6 +1178,7 @@ public:
 
   void radiifine_p(const blitz::Array<double, 3>& radiifine_p_in)
   {
+    check_fortran_array_shape("radiifine_p", radiifine_p_, radiifine_p_in);
     radiifine_p_ = radiifine_p_in;
   }
 
@@ -1073,6 +1186,7 @@ public:
 
   void alphafine_p(const blitz::Array<double, 3>& alphafine_p_in)
   {
+    check_fortran_array_shape("alphafine_p", alphafine_p_, alphafine_p_in);
     alphafine_p_ = alphafine_p_in;
   }
 
@@ -1080,6 +1194,7 @@ public:
 
   void sinfine_p(const blitz::Array<double, 3>& sinfine_p_in)
   {
+    check_fortran_array_shape("sinfine_p", sinfine_p_, sinfine_p_in);
     sinfine_p_ = sinfine_p_in;
   }
 
@@ -1087,6 +1202,7 @@ public:
 
   void cosfine_p(const blitz::Array<double, 3>& cosfine_p_in)
   {
+    check_fortran_array_shape("cosfine_p", cosfine_p_, cosfine_p_in);
     cosfine_p_ = cosfine_p_in;
   }
 
@@ -1757,6 +1873,8 @@ public:
 
   void do_sources_dn(const blitz::Array<bool, 2>& do_sources_dn_in)
   {
+    check_fortran_array_shape("do_sources_dn", do_sources_dn_,
+                              do_sources_dn_in);
     do_sources_dn_ = do_sources_dn_in;
   }
 
@@ -1767,6 +1885,8 @@ public:
 
   void do_sources_dn_p(const blitz::Array<bool, 2>& do_sources_dn_p_in)
   {
+    check_fortran_array_shape("do_sources_dn_p", do_sources_dn_p_,
+                              do_sources_dn_p_in);
     do_sources_dn_p_ = do_sources_dn_p_in;
   }
 
@@ -1778,6 +1898,7 @@ public:
 
   void nfinedivs(const blitz::Array<int, 2>& nfinedivs_in)
   {
+    check_fortran_array_shape("nfinedivs", nfinedivs_, nfinedivs_in);
     nfinedivs_ = nfinedivs_in;
   }
 
@@ -1789,6 +1910,7 @@ public:
 
   void user_levels(const blitz::Array<int, 1>& user_levels_in)
   {
+    check_fortran_array_shape("user_levels", user_levels_, user_levels_in);
     user_levels_ = user_levels_in;
   }
 
@@ -1798,6 +1920,7 @@ public:
 
   void nfinedivs_p(const blitz::Array<int, 2>& nfinedivs_p_in)
   {
+    check_fortran_array_shape("nfinedivs_p", nfinedivs_p_, nfinedivs_p_in);
     nfinedivs_p_ = nfinedivs_p_in;
   }
 
@@ -1808,6 +1931,8 @@ public:
 
   void partial_outindex(const blitz::Array<int, 1>& partial_outindex_in)
   {
+    check_fortran_array_shape("partial_outindex", partial_outindex_,
+                              partial_outindex_in);
     partial_outindex_ = partial_outindex_in;
   }
 
@@ -1818,6 +1943,8 @@ public:
 
   void partial_outflag(const blitz::Array<bool, 1>& partial_outflag_in)
   {
+    check_fortran_array_shape("partial_outflag", partial_outflag_,
+                              partial_outflag_in);
     partial_outflag_ = partial_outflag_in;
   }
 
@@ -1828,6 +1955,8 @@ public:
 
   void partial_layeridx(const blitz::Array<int, 1>& partial_layeridx_in)
   {
+    check_fortran_array_shape("partial_layeridx", partial_layeridx_,
+                              partial_layeridx_in);
     partial_layeridx_ = partial_layeridx_in;
   }
 
@@ -1835,6 +1964,7 @@ public:
 
   void extinction(const blitz::Array<double, 1>& extinction_in)
   {
+    check_fortran_array_shape("extinction", extinction_, extinction_in);
     extinction_ = extinction_in;
   }
 
@@ -1842,17 +1972,23 @@ public:
 
   void deltaus(const blitz::Array<double, 1>& deltaus_in)
   {
+    check_fortran_array_shape("deltaus", deltaus_, deltaus_in);
     deltaus_ = deltaus_in;
   }
 
   const blitz::Array<double, 1>& omega() const { return omega_; }
 
-  void omega(const blitz::Array<double, 1>& omega_in) { omega_ = omega_in; }
+  void omega(const blitz::Array<double, 1>& omega_in)
+  {
+    check_fortran_array_shape("omega", omega_, omega_in);
+    omega_ = omega_in;
+  }
 
   const blitz::Array<double, 1>& truncfac() const { return truncfac_; }
 
   void truncfac(const blitz::Array<double, 1>& truncfac_in)
   {
+    check_fortran_array_shape("truncfac", truncfac_, truncfac_in);
     truncfac_ = truncfac_in;
   }
 
@@ -1860,6 +1996,7 @@ public:
 
   void phasmoms(const blitz::Array<double, 2>& phasmoms_in)
   {
+    check_fortran_array_shape("phasmoms", phasmoms_, phasmoms_in);
     phasmoms_ = phasmoms_in;
   }
 
@@ -1867,17 +2004,23 @@ public:
 
   void phasfunc_dn(const blitz::Array<double, 2>& phasfunc_dn_in)
   {
+    check_fortran_array_shape("phasfunc_dn", phasfunc_dn_, phasfunc_dn_in);
     phasfunc_dn_ = phasfunc_dn_in;
   }
 
   const blitz::Array<double, 1>& mu1() const { return mu1_; }
 
-  void mu1(const blitz::Array<double, 1>& mu1_in) { mu1_ = mu1_in; }
+  void mu1(const blitz::Array<double, 1>& mu1_in)
+  {
+    check_fortran_array_shape("mu1", mu1_, mu1_in);
+    mu1_ = mu1_in;
+  }
 
   const blitz::Array<double, 2>& legpoly_dn() const { return legpoly_dn_; }
 
   void legpoly_dn(const blitz::Array<double, 2>& legpoly_dn_in)
   {
+    check_fortran_array_shape("legpoly_dn", legpoly_dn_, legpoly_dn_in);
     legpoly_dn_ = legpoly_dn_in;
   }
 
@@ -1885,6 +2028,7 @@ public:
 
   void losw_paths(const blitz::Array<double, 2>& losw_paths_in)
   {
+    check_fortran_array_shape("losw_paths", losw_paths_, losw_paths_in);
     losw_paths_ = losw_paths_in;
   }
 
@@ -1892,21 +2036,31 @@ public:
 
   void losp_paths(const blitz::Array<double, 2>& losp_paths_in)
   {
+    check_fortran_array_shape("losp_paths", losp_paths_, losp_paths_in);
     losp_paths_ = losp_paths_in;
   }
 
   const blitz::Array<double, 3>& xfine() const { return xfine_; }
 
-  void xfine(const blitz::Array<double, 3>& xfine_in) { xfine_ = xfine_in; }
+  void xfine(const blitz::Array<double, 3>& xfine_in)
+  {
+    check_fortran_array_shape("xfine", xfine_, xfine_in);
+    xfine_ = xfine_in;
+  }
 
   const blitz::Array<double, 3>& wfine() const { return wfine_; }
 
-  void wfine(const blitz::Array<double, 3>& wfine_in) { wfine_ = wfine_in; }
+  void wfine(const blitz::Array<double, 3>& wfine_in)
+  {
+    check_fortran_array_shape("wfine", wfine_, wfine_in);
+    wfine_ = wfine_in;
+  }
 
   const blitz::Array<double, 3>& sunpaths() const { return sunpaths_; }
 
   void sunpaths(const blitz::Array<double, 3>& sunpaths_in)
   {
+    check_fortran_array_shape("sunpaths", sunpaths_, sunpaths_in);
     sunpaths_ = sunpaths_in;
   }
 
@@ -1914,6 +2068,7 @@ public:
 
   void ntraverse(const blitz::Array<int, 2>& ntraverse_in)
   {
+    check_fortran_array_shape("ntraverse", ntraverse_, ntraverse_in);
     ntraverse_ = ntraverse_in;
   }
 
@@ -1921,6 +2076,7 @@ public:
 
   void sunpathsfine(const blitz::Array<double, 4>& sunpathsfine_in)
   {
+    check_fortran_array_shape("sunpathsfine", sunpathsfine_, sunpathsfine_in);
     sunpathsfine_ = sunpathsfine_in;
   }
 
@@ -1928,6 +2084,8 @@ public:
 
   void ntraversefine(const blitz::Array<int, 3>& ntraversefine_in)
   {
+    check_fortran_array_shape("ntraversefine", ntraversefine_,
+                              ntraversefine_in);
     ntraversefine_ = ntraversefine_in;
   }
 
@@ -1935,6 +2093,7 @@ public:
 
   void xfine_p(const blitz::Array<double, 3>& xfine_p_in)
   {
+    check_fortran_array_shape("xfine_p", xfine_p_, xfine_p_in);
     xfine_p_ = xfine_p_in;
   }
 
@@ -1942,6 +2101,7 @@ public:
 
   void wfine_p(const blitz::Array<double, 3>& wfine_p_in)
   {
+    check_fortran_array_shape("wfine_p", wfine_p_, wfine_p_in);
     wfine_p_ = wfine_p_in;
   }
 
@@ -1949,6 +2109,7 @@ public:
 
   void sunpaths_p(const blitz::Array<double, 3>& sunpaths_p_in)
   {
+    check_fortran_array_shape("sunpaths_p", sunpaths_p_, sunpaths_p_in);
     sunpaths_p_ = sunpaths_p_in;
   }
 
@@ -1956,6 +2117,7 @@ public:
 
   void ntraverse_p(const blitz::Array<int, 2>& ntraverse_p_in)
   {
+    check_fortran_array_shape("ntraverse_p", ntraverse_p_, ntraverse_p_in);
     ntraverse_p_ = ntraverse_p_in;
   }
 
@@ -1966,6 +2128,8 @@ public:
 
   void sunpathsfine_p(const blitz::Array<double, 4>& sunpathsfine_p_in)
   {
+    check_fortran_array_shape("sunpathsfine_p", sunpathsfine_p_,
+                              sunpathsfine_p_in);
     sunpathsfine_p_ = sunpathsfine_p_in;
   }
 
@@ -1976,6 +2140,8 @@ public:
 
   void ntraversefine_p(const blitz::Array<int, 3>& ntraversefine_p_in)
   {
+    check_fortran_array_shape("ntraversefine_p", ntraversefine_p_,
+                              ntraversefine_p_in);
     ntraversefine_p_ = ntraversefine_p_in;
   }
 
@@ -2003,6 +2169,8 @@ public:
 
   void do_sources_up(const blitz::Array<bool, 2>& do_sources_up_in)
   {
+    check_fortran_array_shape("do_sources_up", do_sources_up_,
+                              do_sources_up_in);
     do_sources_up_ = do_sources_up_in;
   }
 
@@ -2013,6 +2181,8 @@ public:
 
   void do_sources_up_p(const blitz::Array<bool, 2>& do_sources_up_p_in)
   {
+    check_fortran_array_shape("do_sources_up_p", do_sources_up_p_,
+                              do_sources_up_p_in);
     do_sources_up_p_ = do_sources_up_p_in;
   }
 
@@ -2020,25 +2190,39 @@ public:
 
   void phasfunc_up(const blitz::Array<double, 2>& phasfunc_up_in)
   {
+    check_fortran_array_shape("phasfunc_up", phasfunc_up_, phasfunc_up_in);
     phasfunc_up_ = phasfunc_up_in;
   }
 
   const blitz::Array<double, 1>& reflec() const { return reflec_; }
 
-  void reflec(const blitz::Array<double, 1>& reflec_in) { reflec_ = reflec_in; }
+  void reflec(const blitz::Array<double, 1>& reflec_in)
+  {
+    check_fortran_array_shape("reflec", reflec_, reflec_in);
+    reflec_ = reflec_in;
+  }
 
   const blitz::Array<double, 1>& slterm() const { return slterm_; }
 
-  void slterm(const blitz::Array<double, 1>& slterm_in) { slterm_ = slterm_in; }
+  void slterm(const blitz::Array<double, 1>& slterm_in)
+  {
+    check_fortran_array_shape("slterm", slterm_, slterm_in);
+    slterm_ = slterm_in;
+  }
 
   const blitz::Array<double, 1>& mu0() const { return mu0_; }
 
-  void mu0(const blitz::Array<double, 1>& mu0_in) { mu0_ = mu0_in; }
+  void mu0(const blitz::Array<double, 1>& mu0_in)
+  {
+    check_fortran_array_shape("mu0", mu0_, mu0_in);
+    mu0_ = mu0_in;
+  }
 
   const blitz::Array<double, 2>& legpoly_up() const { return legpoly_up_; }
 
   void legpoly_up(const blitz::Array<double, 2>& legpoly_up_in)
   {
+    check_fortran_array_shape("legpoly_up", legpoly_up_, legpoly_up_in);
     legpoly_up_ = legpoly_up_in;
   }
 
@@ -2070,6 +2254,7 @@ public:
 
   void xfine_up(const blitz::Array<double, 3>& xfine_up_in)
   {
+    check_fortran_array_shape("xfine_up", xfine_up_, xfine_up_in);
     xfine_up_ = xfine_up_in;
   }
 
@@ -2077,6 +2262,7 @@ public:
 
   void wfine_up(const blitz::Array<double, 3>& wfine_up_in)
   {
+    check_fortran_array_shape("wfine_up", wfine_up_, wfine_up_in);
     wfine_up_ = wfine_up_in;
   }
 
@@ -2084,6 +2270,7 @@ public:
 
   void sunpaths_up(const blitz::Array<double, 3>& sunpaths_up_in)
   {
+    check_fortran_array_shape("sunpaths_up", sunpaths_up_, sunpaths_up_in);
     sunpaths_up_ = sunpaths_up_in;
   }
 
@@ -2091,6 +2278,7 @@ public:
 
   void ntraverse_up(const blitz::Array<int, 2>& ntraverse_up_in)
   {
+    check_fortran_array_shape("ntraverse_up", ntraverse_up_, ntraverse_up_in);
     ntraverse_up_ = ntraverse_up_in;
   }
 
@@ -2101,6 +2289,8 @@ public:
 
   void sunpathsfine_up(const blitz::Array<double, 4>& sunpathsfine_up_in)
   {
+    check_fortran_array_shape("sunpathsfine_up", sunpathsfine_up_,
+                              sunpathsfine_up_in);
     sunpathsfine_up_ = sunpathsfine_up_in;
   }
 
@@ -2111,6 +2301,8 @@ public:
 
   void ntraversefine_up(const blitz::Array<int, 3>& ntraversefine_up_in)
   {
+    check_fortran_array_shape("ntraversefine_up", ntraversefine_up_,
+                              ntraversefine_up_in);
     ntraversefine_up_ = ntraversefine_up_in;
   }
 
@@ -2118,6 +2310,7 @@ public:
 
   void xfine_dn(const blitz::Array<double, 3>& xfine_dn_in)
   {
+    check_fortran_array_shape("xfine_dn", xfine_dn_, xfine_dn_in);
     xfine_dn_ = xfine_dn_in;
   }
 
@@ -2125,6 +2318,7 @@ public:
 
   void wfine_dn(const blitz::Array<double, 3>& wfine_dn_in)
   {
+    check_fortran_array_shape("wfine_dn", wfine_dn_, wfine_dn_in);
     wfine_dn_ = wfine_dn_in;
   }
 
@@ -2132,6 +2326,7 @@ public:
 
   void sunpaths_dn(const blitz::Array<double, 3>& sunpaths_dn_in)
   {
+    check_fortran_array_shape("sunpaths_dn", sunpaths_dn_, sunpaths_dn_in);
     sunpaths_dn_ = sunpaths_dn_in;
   }
 
@@ -2139,6 +2334,7 @@ public:
 
   void ntraverse_dn(const blitz::Array<int, 2>& ntraverse_dn_in)
   {
+    check_fortran_array_shape("ntraverse_dn", ntraverse_dn_, ntraverse_dn_in);
     ntraverse_dn_ = ntraverse_dn_in;
   }
 
@@ -2149,6 +2345,8 @@ public:
 
   void sunpathsfine_dn(const blitz::Array<double, 4>& sunpathsfine_dn_in)
   {
+    check_fortran_array_shape("sunpathsfine_dn", sunpathsfine_dn_,
+                              sunpathsfine_dn_in);
     sunpathsfine_dn_ = sunpathsfine_dn_in;
   }
 
@@ -2159,6 +2357,8 @@ public:
 
   void ntraversefine_dn(const blitz::Array<int, 3>& ntraversefine_dn_in)
   {
+    check_fortran_array_shape("ntraversefine_dn", ntraversefine_dn_,
+                              ntraversefine_dn_in);
     ntraversefine_dn_ = ntraversefine_dn_in;
   }
 
@@ -2166,6 +2366,7 @@ public:
 
   void xfine_up_p(const blitz::Array<double, 3>& xfine_up_p_in)
   {
+    check_fortran_array_shape("xfine_up_p", xfine_up_p_, xfine_up_p_in);
     xfine_up_p_ = xfine_up_p_in;
   }
 
@@ -2173,6 +2374,7 @@ public:
 
   void wfine_up_p(const blitz::Array<double, 3>& wfine_up_p_in)
   {
+    check_fortran_array_shape("wfine_up_p", wfine_up_p_, wfine_up_p_in);
     wfine_up_p_ = wfine_up_p_in;
   }
 
@@ -2183,6 +2385,8 @@ public:
 
   void sunpaths_up_p(const blitz::Array<double, 3>& sunpaths_up_p_in)
   {
+    check_fortran_array_shape("sunpaths_up_p", sunpaths_up_p_,
+                              sunpaths_up_p_in);
     sunpaths_up_p_ = sunpaths_up_p_in;
   }
 
@@ -2190,6 +2394,8 @@ public:
 
   void ntraverse_up_p(const blitz::Array<int, 2>& ntraverse_up_p_in)
   {
+    check_fortran_array_shape("ntraverse_up_p", ntraverse_up_p_,
+                              ntraverse_up_p_in);
     ntraverse_up_p_ = ntraverse_up_p_in;
   }
 
@@ -2200,6 +2406,8 @@ public:
 
   void sunpathsfine_up_p(const blitz::Array<double, 4>& sunpathsfine_up_p_in)
   {
+    check_fortran_array_shape("sunpathsfine_up_p", sunpathsfine_up_p_,
+                              sunpathsfine_up_p_in);
     sunpathsfine_up_p_ = sunpathsfine_up_p_in;
   }
 
@@ -2210,6 +2418,8 @@ public:
 
   void ntraversefine_up_p(const blitz::Array<int, 3>& ntraversefine_up_p_in)
   {
+    check_fortran_array_shape("ntraversefine_up_p", ntraversefine_up_p_,
+                              ntraversefine_up_p_in);
     ntraversefine_up_p_ = ntraversefine_up_p_in;
   }
 
@@ -2217,6 +2427,7 @@ public:
 
   void xfine_dn_p(const blitz::Array<double, 3>& xfine_dn_p_in)
   {
+    check_fortran_array_shape("xfine_dn_p", xfine_dn_p_, xfine_dn_p_in);
     xfine_dn_p_ = xfine_dn_p_in;
   }
 
@@ -2224,6 +2435,7 @@ public:
 
   void wfine_dn_p(const blitz::Array<double, 3>& wfine_dn_p_in)
   {
+    check_fortran_array_shape("wfine_dn_p", wfine_dn_p_, wfine_dn_p_in);
     wfine_dn_p_ = wfine_dn_p_in;
   }
 
@@ -2234,6 +2446,8 @@ public:
 
   void sunpaths_dn_p(const blitz::Array<double, 3>& sunpaths_dn_p_in)
   {
+    check_fortran_array_shape("sunpaths_dn_p", sunpaths_dn_p_,
+                              sunpaths_dn_p_in);
     sunpaths_dn_p_ = sunpaths_dn_p_in;
   }
 
@@ -2241,6 +2455,8 @@ public:
 
   void ntraverse_dn_p(const blitz::Array<int, 2>& ntraverse_dn_p_in)
   {
+    check_fortran_array_shape("ntraverse_dn_p", ntraverse_dn_p_,
+                              ntraverse_dn_p_in);
     ntraverse_dn_p_ = ntraverse_dn_p_in;
   }
 
@@ -2251,6 +2467,8 @@ public:
 
   void sunpathsfine_dn_p(const blitz::Array<double, 4>& sunpathsfine_dn_p_in)
   {
+    check_fortran_array_shape("sunpathsfine_dn_p", sunpathsfine_dn_p_,
+                              sunpathsfine_dn_p_in);
     sunpathsfine_dn_p_ = sunpathsfine_dn_p_in;
   }
 
@@ -2261,6 +2479,8 @@ public:
 
   void ntraversefine_dn_p(const blitz::Array<int, 3>& ntraversefine_dn_p_in)
   {
+    check_fortran_array_shape("ntraversefine_dn_p", ntraversefine_dn_p_,
+                              ntraversefine_dn_p_in);
     ntraversefine_dn_p_ = ntraversefine_dn_p_in;
   }
 
@@ -3107,6 +3327,8 @@ public:
 
   void do_sources_dn(const blitz::Array<bool, 2>& do_sources_dn_in)
   {
+    check_fortran_array_shape("do_sources_dn", do_sources_dn_,
+                              do_sources_dn_in);
     do_sources_dn_ = do_sources_dn_in;
   }
 
@@ -3117,6 +3339,8 @@ public:
 
   void do_sources_dn_p(const blitz::Array<bool, 2>& do_sources_dn_p_in)
   {
+    check_fortran_array_shape("do_sources_dn_p", do_sources_dn_p_,
+                              do_sources_dn_p_in);
     do_sources_dn_p_ = do_sources_dn_p_in;
   }
 
@@ -3131,6 +3355,7 @@ public:
 
   void lvaryflags(const blitz::Array<bool, 1>& lvaryflags_in)
   {
+    check_fortran_array_shape("lvaryflags", lvaryflags_, lvaryflags_in);
     lvaryflags_ = lvaryflags_in;
   }
 
@@ -3138,6 +3363,7 @@ public:
 
   void lvarynums(const blitz::Array<int, 1>& lvarynums_in)
   {
+    check_fortran_array_shape("lvarynums", lvarynums_, lvarynums_in);
     lvarynums_ = lvarynums_in;
   }
 
@@ -3145,6 +3371,7 @@ public:
 
   void lvarymoms(const blitz::Array<bool, 2>& lvarymoms_in)
   {
+    check_fortran_array_shape("lvarymoms", lvarymoms_, lvarymoms_in);
     lvarymoms_ = lvarymoms_in;
   }
 
@@ -3156,6 +3383,7 @@ public:
 
   void nfinedivs(const blitz::Array<int, 2>& nfinedivs_in)
   {
+    check_fortran_array_shape("nfinedivs", nfinedivs_, nfinedivs_in);
     nfinedivs_ = nfinedivs_in;
   }
 
@@ -3167,6 +3395,7 @@ public:
 
   void user_levels(const blitz::Array<int, 1>& user_levels_in)
   {
+    check_fortran_array_shape("user_levels", user_levels_, user_levels_in);
     user_levels_ = user_levels_in;
   }
 
@@ -3176,6 +3405,7 @@ public:
 
   void nfinedivs_p(const blitz::Array<int, 2>& nfinedivs_p_in)
   {
+    check_fortran_array_shape("nfinedivs_p", nfinedivs_p_, nfinedivs_p_in);
     nfinedivs_p_ = nfinedivs_p_in;
   }
 
@@ -3186,6 +3416,8 @@ public:
 
   void partial_outindex(const blitz::Array<int, 1>& partial_outindex_in)
   {
+    check_fortran_array_shape("partial_outindex", partial_outindex_,
+                              partial_outindex_in);
     partial_outindex_ = partial_outindex_in;
   }
 
@@ -3196,6 +3428,8 @@ public:
 
   void partial_outflag(const blitz::Array<bool, 1>& partial_outflag_in)
   {
+    check_fortran_array_shape("partial_outflag", partial_outflag_,
+                              partial_outflag_in);
     partial_outflag_ = partial_outflag_in;
   }
 
@@ -3206,6 +3440,8 @@ public:
 
   void partial_layeridx(const blitz::Array<int, 1>& partial_layeridx_in)
   {
+    check_fortran_array_shape("partial_layeridx", partial_layeridx_,
+                              partial_layeridx_in);
     partial_layeridx_ = partial_layeridx_in;
   }
 
@@ -3213,6 +3449,7 @@ public:
 
   void extinction(const blitz::Array<double, 1>& extinction_in)
   {
+    check_fortran_array_shape("extinction", extinction_, extinction_in);
     extinction_ = extinction_in;
   }
 
@@ -3220,17 +3457,23 @@ public:
 
   void deltaus(const blitz::Array<double, 1>& deltaus_in)
   {
+    check_fortran_array_shape("deltaus", deltaus_, deltaus_in);
     deltaus_ = deltaus_in;
   }
 
   const blitz::Array<double, 1>& omega() const { return omega_; }
 
-  void omega(const blitz::Array<double, 1>& omega_in) { omega_ = omega_in; }
+  void omega(const blitz::Array<double, 1>& omega_in)
+  {
+    check_fortran_array_shape("omega", omega_, omega_in);
+    omega_ = omega_in;
+  }
 
   const blitz::Array<double, 1>& truncfac() const { return truncfac_; }
 
   void truncfac(const blitz::Array<double, 1>& truncfac_in)
   {
+    check_fortran_array_shape("truncfac", truncfac_, truncfac_in);
     truncfac_ = truncfac_in;
   }
 
@@ -3238,6 +3481,7 @@ public:
 
   void phasmoms(const blitz::Array<double, 2>& phasmoms_in)
   {
+    check_fortran_array_shape("phasmoms", phasmoms_, phasmoms_in);
     phasmoms_ = phasmoms_in;
   }
 
@@ -3245,6 +3489,7 @@ public:
 
   void phasfunc_dn(const blitz::Array<double, 2>& phasfunc_dn_in)
   {
+    check_fortran_array_shape("phasfunc_dn", phasfunc_dn_, phasfunc_dn_in);
     phasfunc_dn_ = phasfunc_dn_in;
   }
 
@@ -3252,6 +3497,7 @@ public:
 
   void l_extinction(const blitz::Array<double, 2>& l_extinction_in)
   {
+    check_fortran_array_shape("l_extinction", l_extinction_, l_extinction_in);
     l_extinction_ = l_extinction_in;
   }
 
@@ -3259,6 +3505,7 @@ public:
 
   void l_deltaus(const blitz::Array<double, 2>& l_deltaus_in)
   {
+    check_fortran_array_shape("l_deltaus", l_deltaus_, l_deltaus_in);
     l_deltaus_ = l_deltaus_in;
   }
 
@@ -3266,6 +3513,7 @@ public:
 
   void l_omega(const blitz::Array<double, 2>& l_omega_in)
   {
+    check_fortran_array_shape("l_omega", l_omega_, l_omega_in);
     l_omega_ = l_omega_in;
   }
 
@@ -3273,6 +3521,7 @@ public:
 
   void l_truncfac(const blitz::Array<double, 2>& l_truncfac_in)
   {
+    check_fortran_array_shape("l_truncfac", l_truncfac_, l_truncfac_in);
     l_truncfac_ = l_truncfac_in;
   }
 
@@ -3280,6 +3529,7 @@ public:
 
   void l_phasmoms(const blitz::Array<double, 3>& l_phasmoms_in)
   {
+    check_fortran_array_shape("l_phasmoms", l_phasmoms_, l_phasmoms_in);
     l_phasmoms_ = l_phasmoms_in;
   }
 
@@ -3290,17 +3540,24 @@ public:
 
   void l_phasfunc_dn(const blitz::Array<double, 3>& l_phasfunc_dn_in)
   {
+    check_fortran_array_shape("l_phasfunc_dn", l_phasfunc_dn_,
+                              l_phasfunc_dn_in);
     l_phasfunc_dn_ = l_phasfunc_dn_in;
   }
 
   const blitz::Array<double, 1>& mu1() const { return mu1_; }
 
-  void mu1(const blitz::Array<double, 1>& mu1_in) { mu1_ = mu1_in; }
+  void mu1(const blitz::Array<double, 1>& mu1_in)
+  {
+    check_fortran_array_shape("mu1", mu1_, mu1_in);
+    mu1_ = mu1_in;
+  }
 
   const blitz::Array<double, 2>& legpoly_dn() const { return legpoly_dn_; }
 
   void legpoly_dn(const blitz::Array<double, 2>& legpoly_dn_in)
   {
+    check_fortran_array_shape("legpoly_dn", legpoly_dn_, legpoly_dn_in);
     legpoly_dn_ = legpoly_dn_in;
   }
 
@@ -3308,6 +3565,7 @@ public:
 
   void losw_paths(const blitz::Array<double, 2>& losw_paths_in)
   {
+    check_fortran_array_shape("losw_paths", losw_paths_, losw_paths_in);
     losw_paths_ = losw_paths_in;
   }
 
@@ -3315,21 +3573,31 @@ public:
 
   void losp_paths(const blitz::Array<double, 2>& losp_paths_in)
   {
+    check_fortran_array_shape("losp_paths", losp_paths_, losp_paths_in);
     losp_paths_ = losp_paths_in;
   }
 
   const blitz::Array<double, 3>& xfine() const { return xfine_; }
 
-  void xfine(const blitz::Array<double, 3>& xfine_in) { xfine_ = xfine_in; }
+  void xfine(const blitz::Array<double, 3>& xfine_in)
+  {
+    check_fortran_array_shape("xfine", xfine_, xfine_in);
+    xfine_ = xfine_in;
+  }
 
   const blitz::Array<double, 3>& wfine() const { return wfine_; }
 
-  void wfine(const blitz::Array<double, 3>& wfine_in) { wfine_ = wfine_in; }
+  void wfine(const blitz::Array<double, 3>& wfine_in)
+  {
+    check_fortran_array_shape("wfine", wfine_, wfine_in);
+    wfine_ = wfine_in;
+  }
 
   const blitz::Array<double, 3>& sunpaths() const { return sunpaths_; }
 
   void sunpaths(const blitz::Array<double, 3>& sunpaths_in)
   {
+    check_fortran_array_shape("sunpaths", sunpaths_, sunpaths_in);
     sunpaths_ = sunpaths_in;
   }
 
@@ -3337,6 +3605,7 @@ public:
 
   void ntraverse(const blitz::Array<int, 2>& ntraverse_in)
   {
+    check_fortran_array_shape("ntraverse", ntraverse_, ntraverse_in);
     ntraverse_ = ntraverse_in;
   }
 
@@ -3344,6 +3613,7 @@ public:
 
   void sunpathsfine(const blitz::Array<double, 4>& sunpathsfine_in)
   {
+    check_fortran_array_shape("sunpathsfine", sunpathsfine_, sunpathsfine_in);
     sunpathsfine_ = sunpathsfine_in;
   }
 
@@ -3351,6 +3621,8 @@ public:
 
   void ntraversefine(const blitz::Array<int, 3>& ntraversefine_in)
   {
+    check_fortran_array_shape("ntraversefine", ntraversefine_,
+                              ntraversefine_in);
     ntraversefine_ = ntraversefine_in;
   }
 
@@ -3358,6 +3630,7 @@ public:
 
   void xfine_p(const blitz::Array<double, 3>& xfine_p_in)
   {
+    check_fortran_array_shape("xfine_p", xfine_p_, xfine_p_in);
     xfine_p_ = xfine_p_in;
   }
 
@@ -3365,6 +3638,7 @@ public:
 
   void wfine_p(const blitz::Array<double, 3>& wfine_p_in)
   {
+    check_fortran_array_shape("wfine_p", wfine_p_, wfine_p_in);
     wfine_p_ = wfine_p_in;
   }
 
@@ -3372,6 +3646,7 @@ public:
 
   void sunpaths_p(const blitz::Array<double, 3>& sunpaths_p_in)
   {
+    check_fortran_array_shape("sunpaths_p", sunpaths_p_, sunpaths_p_in);
     sunpaths_p_ = sunpaths_p_in;
   }
 
@@ -3379,6 +3654,7 @@ public:
 
   void ntraverse_p(const blitz::Array<int, 2>& ntraverse_p_in)
   {
+    check_fortran_array_shape("ntraverse_p", ntraverse_p_, ntraverse_p_in);
     ntraverse_p_ = ntraverse_p_in;
   }
 
@@ -3389,6 +3665,8 @@ public:
 
   void sunpathsfine_p(const blitz::Array<double, 4>& sunpathsfine_p_in)
   {
+    check_fortran_array_shape("sunpathsfine_p", sunpathsfine_p_,
+                              sunpathsfine_p_in);
     sunpathsfine_p_ = sunpathsfine_p_in;
   }
 
@@ -3399,6 +3677,8 @@ public:
 
   void ntraversefine_p(const blitz::Array<int, 3>& ntraversefine_p_in)
   {
+    check_fortran_array_shape("ntraversefine_p", ntraversefine_p_,
+                              ntraversefine_p_in);
     ntraversefine_p_ = ntraversefine_p_in;
   }
 
@@ -3438,6 +3718,8 @@ public:
 
   void do_sources_up(const blitz::Array<bool, 2>& do_sources_up_in)
   {
+    check_fortran_array_shape("do_sources_up", do_sources_up_,
+                              do_sources_up_in);
     do_sources_up_ = do_sources_up_in;
   }
 
@@ -3448,6 +3730,8 @@ public:
 
   void do_sources_up_p(const blitz::Array<bool, 2>& do_sources_up_p_in)
   {
+    check_fortran_array_shape("do_sources_up_p", do_sources_up_p_,
+                              do_sources_up_p_in);
     do_sources_up_p_ = do_sources_up_p_in;
   }
 
@@ -3477,16 +3761,25 @@ public:
 
   void phasfunc_up(const blitz::Array<double, 2>& phasfunc_up_in)
   {
+    check_fortran_array_shape("phasfunc_up", phasfunc_up_, phasfunc_up_in);
     phasfunc_up_ = phasfunc_up_in;
   }
 
   const blitz::Array<double, 1>& reflec() const { return reflec_; }
 
-  void reflec(const blitz::Array<double, 1>& reflec_in) { reflec_ = reflec_in; }
+  void reflec(const blitz::Array<double, 1>& reflec_in)
+  {
+    check_fortran_array_shape("reflec", reflec_, reflec_in);
+    reflec_ = reflec_in;
+  }
 
   const blitz::Array<double, 1>& slterm() const { return slterm_; }
 
-  void slterm(const blitz::Array<double, 1>& slterm_in) { slterm_ = slterm_in; }
+  void slterm(const blitz::Array<double, 1>& slterm_in)
+  {
+    check_fortran_array_shape("slterm", slterm_, slterm_in);
+    slterm_ = slterm_in;
+  }
 
   const blitz::Array<double, 3>& l_phasfunc_up() const
   {
@@ -3495,6 +3788,8 @@ public:
 
   void l_phasfunc_up(const blitz::Array<double, 3>& l_phasfunc_up_in)
   {
+    check_fortran_array_shape("l_phasfunc_up", l_phasfunc_up_,
+                              l_phasfunc_up_in);
     l_phasfunc_up_ = l_phasfunc_up_in;
   }
 
@@ -3502,6 +3797,7 @@ public:
 
   void ls_reflec(const blitz::Array<double, 2>& ls_reflec_in)
   {
+    check_fortran_array_shape("ls_reflec", ls_reflec_, ls_reflec_in);
     ls_reflec_ = ls_reflec_in;
   }
 
@@ -3509,17 +3805,23 @@ public:
 
   void lssl_slterm(const blitz::Array<double, 2>& lssl_slterm_in)
   {
+    check_fortran_array_shape("lssl_slterm", lssl_slterm_, lssl_slterm_in);
     lssl_slterm_ = lssl_slterm_in;
   }
 
   const blitz::Array<double, 1>& mu0() const { return mu0_; }
 
-  void mu0(const blitz::Array<double, 1>& mu0_in) { mu0_ = mu0_in; }
+  void mu0(const blitz::Array<double, 1>& mu0_in)
+  {
+    check_fortran_array_shape("mu0", mu0_, mu0_in);
+    mu0_ = mu0_in;
+  }
 
   const blitz::Array<double, 2>& legpoly_up() const { return legpoly_up_; }
 
   void legpoly_up(const blitz::Array<double, 2>& legpoly_up_in)
   {
+    check_fortran_array_shape("legpoly_up", legpoly_up_, legpoly_up_in);
     legpoly_up_ = legpoly_up_in;
   }
 
@@ -3571,6 +3873,7 @@ public:
 
   void xfine_up(const blitz::Array<double, 3>& xfine_up_in)
   {
+    check_fortran_array_shape("xfine_up", xfine_up_, xfine_up_in);
     xfine_up_ = xfine_up_in;
   }
 
@@ -3578,6 +3881,7 @@ public:
 
   void wfine_up(const blitz::Array<double, 3>& wfine_up_in)
   {
+    check_fortran_array_shape("wfine_up", wfine_up_, wfine_up_in);
     wfine_up_ = wfine_up_in;
   }
 
@@ -3585,6 +3889,7 @@ public:
 
   void sunpaths_up(const blitz::Array<double, 3>& sunpaths_up_in)
   {
+    check_fortran_array_shape("sunpaths_up", sunpaths_up_, sunpaths_up_in);
     sunpaths_up_ = sunpaths_up_in;
   }
 
@@ -3592,6 +3897,7 @@ public:
 
   void ntraverse_up(const blitz::Array<int, 2>& ntraverse_up_in)
   {
+    check_fortran_array_shape("ntraverse_up", ntraverse_up_, ntraverse_up_in);
     ntraverse_up_ = ntraverse_up_in;
   }
 
@@ -3602,6 +3908,8 @@ public:
 
   void sunpathsfine_up(const blitz::Array<double, 4>& sunpathsfine_up_in)
   {
+    check_fortran_array_shape("sunpathsfine_up", sunpathsfine_up_,
+                              sunpathsfine_up_in);
     sunpathsfine_up_ = sunpathsfine_up_in;
   }
 
@@ -3612,6 +3920,8 @@ public:
 
   void ntraversefine_up(const blitz::Array<int, 3>& ntraversefine_up_in)
   {
+    check_fortran_array_shape("ntraversefine_up", ntraversefine_up_,
+                              ntraversefine_up_in);
     ntraversefine_up_ = ntraversefine_up_in;
   }
 
@@ -3619,6 +3929,7 @@ public:
 
   void xfine_dn(const blitz::Array<double, 3>& xfine_dn_in)
   {
+    check_fortran_array_shape("xfine_dn", xfine_dn_, xfine_dn_in);
     xfine_dn_ = xfine_dn_in;
   }
 
@@ -3626,6 +3937,7 @@ public:
 
   void wfine_dn(const blitz::Array<double, 3>& wfine_dn_in)
   {
+    check_fortran_array_shape("wfine_dn", wfine_dn_, wfine_dn_in);
     wfine_dn_ = wfine_dn_in;
   }
 
@@ -3633,6 +3945,7 @@ public:
 
   void sunpaths_dn(const blitz::Array<double, 3>& sunpaths_dn_in)
   {
+    check_fortran_array_shape("sunpaths_dn", sunpaths_dn_, sunpaths_dn_in);
     sunpaths_dn_ = sunpaths_dn_in;
   }
 
@@ -3640,6 +3953,7 @@ public:
 
   void ntraverse_dn(const blitz::Array<int, 2>& ntraverse_dn_in)
   {
+    check_fortran_array_shape("ntraverse_dn", ntraverse_dn_, ntraverse_dn_in);
     ntraverse_dn_ = ntraverse_dn_in;
   }
 
@@ -3650,6 +3964,8 @@ public:
 
   void sunpathsfine_dn(const blitz::Array<double, 4>& sunpathsfine_dn_in)
   {
+    check_fortran_array_shape("sunpathsfine_dn", sunpathsfine_dn_,
+                              sunpathsfine_dn_in);
     sunpathsfine_dn_ = sunpathsfine_dn_in;
   }
 
@@ -3660,6 +3976,8 @@ public:
 
   void ntraversefine_dn(const blitz::Array<int, 3>& ntraversefine_dn_in)
   {
+    check_fortran_array_shape("ntraversefine_dn", ntraversefine_dn_,
+                              ntraversefine_dn_in);
     ntraversefine_dn_ = ntraversefine_dn_in;
   }
 
@@ -3667,6 +3985,7 @@ public:
 
   void xfine_up_p(const blitz::Array<double, 3>& xfine_up_p_in)
   {
+    check_fortran_array_shape("xfine_up_p", xfine_up_p_, xfine_up_p_in);
     xfine_up_p_ = xfine_up_p_in;
   }
 
@@ -3674,6 +3993,7 @@ public:
 
   void wfine_up_p(const blitz::Array<double, 3>& wfine_up_p_in)
   {
+    check_fortran_array_shape("wfine_up_p", wfine_up_p_, wfine_up_p_in);
     wfine_up_p_ = wfine_up_p_in;
   }
 
@@ -3684,6 +4004,8 @@ public:
 
   void sunpaths_up_p(const blitz::Array<double, 3>& sunpaths_up_p_in)
   {
+    check_fortran_array_shape("sunpaths_up_p", sunpaths_up_p_,
+                              sunpaths_up_p_in);
     sunpaths_up_p_ = sunpaths_up_p_in;
   }
 
@@ -3691,6 +4013,8 @@ public:
 
   void ntraverse_up_p(const blitz::Array<int, 2>& ntraverse_up_p_in)
   {
+    check_fortran_array_shape("ntraverse_up_p", ntraverse_up_p_,
+                              ntraverse_up_p_in);
     ntraverse_up_p_ = ntraverse_up_p_in;
   }
 
@@ -3701,6 +4025,8 @@ public:
 
   void sunpathsfine_up_p(const blitz::Array<double, 4>& sunpathsfine_up_p_in)
   {
+    check_fortran_array_shape("sunpathsfine_up_p", sunpathsfine_up_p_,
+                              sunpathsfine_up_p_in);
     sunpathsfine_up_p_ = sunpathsfine_up_p_in;
   }
 
@@ -3711,6 +4037,8 @@ public:
 
   void ntraversefine_up_p(const blitz::Array<int, 3>& ntraversefine_up_p_in)
   {
+    check_fortran_array_shape("ntraversefine_up_p", ntraversefine_up_p_,
+                              ntraversefine_up_p_in);
     ntraversefine_up_p_ = ntraversefine_up_p_in;
   }
 
@@ -3718,6 +4046,7 @@ public:
 
   void xfine_dn_p(const blitz::Array<double, 3>& xfine_dn_p_in)
   {
+    check_fortran_array_shape("xfine_dn_p", xfine_dn_p_, xfine_dn_p_in);
     xfine_dn_p_ = xfine_dn_p_in;
   }
 
@@ -3725,6 +4054,7 @@ public:
 
   void wfine_dn_p(const blitz::Array<double, 3>& wfine_dn_p_in)
   {
+    check_fortran_array_shape("wfine_dn_p", wfine_dn_p_, wfine_dn_p_in);
     wfine_dn_p_ = wfine_dn_p_in;
   }
 
@@ -3735,6 +4065,8 @@ public:
 
   void sunpaths_dn_p(const blitz::Array<double, 3>& sunpaths_dn_p_in)
   {
+    check_fortran_array_shape("sunpaths_dn_p", sunpaths_dn_p_,
+                              sunpaths_dn_p_in);
     sunpaths_dn_p_ = sunpaths_dn_p_in;
   }
 
@@ -3742,6 +4074,8 @@ public:
 
   void ntraverse_dn_p(const blitz::Array<int, 2>& ntraverse_dn_p_in)
   {
+    check_fortran_array_shape("ntraverse_dn_p", ntraverse_dn_p_,
+                              ntraverse_dn_p_in);
     ntraverse_dn_p_ = ntraverse_dn_p_in;
   }
 
@@ -3752,6 +4086,8 @@ public:
 
   void sunpathsfine_dn_p(const blitz::Array<double, 4>& sunpathsfine_dn_p_in)
   {
+    check_fortran_array_shape("sunpathsfine_dn_p", sunpathsfine_dn_p_,
+                              sunpathsfine_dn_p_in);
     sunpathsfine_dn_p_ = sunpathsfine_dn_p_in;
   }
 
@@ -3762,6 +4098,8 @@ public:
 
   void ntraversefine_dn_p(const blitz::Array<int, 3>& ntraversefine_dn_p_in)
   {
+    check_fortran_array_shape("ntraversefine_dn_p", ntraversefine_dn_p_,
+                              ntraversefine_dn_p_in);
     ntraversefine_dn_p_ = ntraversefine_dn_p_in;
   }
 
@@ -4262,16 +4600,25 @@ public:
 
   void cosscat(const blitz::Array<double, 1>& cosscat_in)
   {
+    check_fortran_array_shape("cosscat", cosscat_, cosscat_in);
     cosscat_ = cosscat_in;
   }
 
   const blitz::Array<double, 1>& df1() const { return df1_; }
 
-  void df1(const blitz::Array<double, 1>& df1_in) { df1_ = df1_in; }
+  void df1(const blitz::Array<double, 1>& df1_in)
+  {
+    check_fortran_array_shape("df1", df1_, df1_in);
+    df1_ = df1_in;
+  }
 
   const blitz::Array<double, 1>& df2() const { return df2_; }
 
-  void df2(const blitz::Array<double, 1>& df2_in) { df2_ = df2_in; }
+  void df2(const blitz::Array<double, 1>& df2_in)
+  {
+    check_fortran_array_shape("df2", df2_, df2_in);
+    df2_ = df2_in;
+  }
 
   const blitz::Array<double, 2>& ss_pleg() const { return ss_pleg_; }
 
@@ -4600,6 +4947,8 @@ public:
 
   void do_sources_dn(const blitz::Array<bool, 2>& do_sources_dn_in)
   {
+    check_fortran_array_shape("do_sources_dn", do_sources_dn_,
+                              do_sources_dn_in);
     do_sources_dn_ = do_sources_dn_in;
   }
 
@@ -4610,6 +4959,8 @@ public:
 
   void do_sources_dn_p(const blitz::Array<bool, 2>& do_sources_dn_p_in)
   {
+    check_fortran_array_shape("do_sources_dn_p", do_sources_dn_p_,
+                              do_sources_dn_p_in);
     do_sources_dn_p_ = do_sources_dn_p_in;
   }
 
@@ -4621,6 +4972,7 @@ public:
 
   void nfinedivs(const blitz::Array<int, 2>& nfinedivs_in)
   {
+    check_fortran_array_shape("nfinedivs", nfinedivs_, nfinedivs_in);
     nfinedivs_ = nfinedivs_in;
   }
 
@@ -4630,6 +4982,7 @@ public:
 
   void user_levels(const blitz::Array<int, 1>& user_levels_in)
   {
+    check_fortran_array_shape("user_levels", user_levels_, user_levels_in);
     user_levels_ = user_levels_in;
   }
 
@@ -4639,6 +4992,7 @@ public:
 
   void nfinedivs_p(const blitz::Array<int, 2>& nfinedivs_p_in)
   {
+    check_fortran_array_shape("nfinedivs_p", nfinedivs_p_, nfinedivs_p_in);
     nfinedivs_p_ = nfinedivs_p_in;
   }
 
@@ -4649,6 +5003,8 @@ public:
 
   void partial_outindex(const blitz::Array<int, 1>& partial_outindex_in)
   {
+    check_fortran_array_shape("partial_outindex", partial_outindex_,
+                              partial_outindex_in);
     partial_outindex_ = partial_outindex_in;
   }
 
@@ -4659,6 +5015,8 @@ public:
 
   void partial_outflag(const blitz::Array<bool, 1>& partial_outflag_in)
   {
+    check_fortran_array_shape("partial_outflag", partial_outflag_,
+                              partial_outflag_in);
     partial_outflag_ = partial_outflag_in;
   }
 
@@ -4669,6 +5027,8 @@ public:
 
   void partial_layeridx(const blitz::Array<int, 1>& partial_layeridx_in)
   {
+    check_fortran_array_shape("partial_layeridx", partial_layeridx_,
+                              partial_layeridx_in);
     partial_layeridx_ = partial_layeridx_in;
   }
 
@@ -4676,6 +5036,7 @@ public:
 
   void bb_input(const blitz::Array<double, 1>& bb_input_in)
   {
+    check_fortran_array_shape("bb_input", bb_input_, bb_input_in);
     bb_input_ = bb_input_in;
   }
 
@@ -4683,6 +5044,7 @@ public:
 
   void extinction(const blitz::Array<double, 1>& extinction_in)
   {
+    check_fortran_array_shape("extinction", extinction_, extinction_in);
     extinction_ = extinction_in;
   }
 
@@ -4690,28 +5052,39 @@ public:
 
   void deltaus(const blitz::Array<double, 1>& deltaus_in)
   {
+    check_fortran_array_shape("deltaus", deltaus_, deltaus_in);
     deltaus_ = deltaus_in;
   }
 
   const blitz::Array<double, 1>& omega() const { return omega_; }
 
-  void omega(const blitz::Array<double, 1>& omega_in) { omega_ = omega_in; }
+  void omega(const blitz::Array<double, 1>& omega_in)
+  {
+    check_fortran_array_shape("omega", omega_, omega_in);
+    omega_ = omega_in;
+  }
 
   const blitz::Array<double, 1>& truncfac() const { return truncfac_; }
 
   void truncfac(const blitz::Array<double, 1>& truncfac_in)
   {
+    check_fortran_array_shape("truncfac", truncfac_, truncfac_in);
     truncfac_ = truncfac_in;
   }
 
   const blitz::Array<double, 1>& mu1() const { return mu1_; }
 
-  void mu1(const blitz::Array<double, 1>& mu1_in) { mu1_ = mu1_in; }
+  void mu1(const blitz::Array<double, 1>& mu1_in)
+  {
+    check_fortran_array_shape("mu1", mu1_, mu1_in);
+    mu1_ = mu1_in;
+  }
 
   const blitz::Array<double, 2>& losw_paths() const { return losw_paths_; }
 
   void losw_paths(const blitz::Array<double, 2>& losw_paths_in)
   {
+    check_fortran_array_shape("losw_paths", losw_paths_, losw_paths_in);
     losw_paths_ = losw_paths_in;
   }
 
@@ -4719,25 +5092,39 @@ public:
 
   void losp_paths(const blitz::Array<double, 2>& losp_paths_in)
   {
+    check_fortran_array_shape("losp_paths", losp_paths_, losp_paths_in);
     losp_paths_ = losp_paths_in;
   }
 
   const blitz::Array<double, 3>& xfine() const { return xfine_; }
 
-  void xfine(const blitz::Array<double, 3>& xfine_in) { xfine_ = xfine_in; }
+  void xfine(const blitz::Array<double, 3>& xfine_in)
+  {
+    check_fortran_array_shape("xfine", xfine_, xfine_in);
+    xfine_ = xfine_in;
+  }
 
   const blitz::Array<double, 3>& wfine() const { return wfine_; }
 
-  void wfine(const blitz::Array<double, 3>& wfine_in) { wfine_ = wfine_in; }
+  void wfine(const blitz::Array<double, 3>& wfine_in)
+  {
+    check_fortran_array_shape("wfine", wfine_, wfine_in);
+    wfine_ = wfine_in;
+  }
 
   const blitz::Array<double, 3>& hfine() const { return hfine_; }
 
-  void hfine(const blitz::Array<double, 3>& hfine_in) { hfine_ = hfine_in; }
+  void hfine(const blitz::Array<double, 3>& hfine_in)
+  {
+    check_fortran_array_shape("hfine", hfine_, hfine_in);
+    hfine_ = hfine_in;
+  }
 
   const blitz::Array<double, 3>& xfine_p() const { return xfine_p_; }
 
   void xfine_p(const blitz::Array<double, 3>& xfine_p_in)
   {
+    check_fortran_array_shape("xfine_p", xfine_p_, xfine_p_in);
     xfine_p_ = xfine_p_in;
   }
 
@@ -4745,6 +5132,7 @@ public:
 
   void wfine_p(const blitz::Array<double, 3>& wfine_p_in)
   {
+    check_fortran_array_shape("wfine_p", wfine_p_, wfine_p_in);
     wfine_p_ = wfine_p_in;
   }
 
@@ -4752,6 +5140,7 @@ public:
 
   void hfine_p(const blitz::Array<double, 3>& hfine_p_in)
   {
+    check_fortran_array_shape("hfine_p", hfine_p_, hfine_p_in);
     hfine_p_ = hfine_p_in;
   }
 
@@ -4764,12 +5153,18 @@ public:
 
   const blitz::Array<double, 2>& tcom1() const { return tcom1_; }
 
-  void tcom1(const blitz::Array<double, 2>& tcom1_in) { tcom1_ = tcom1_in; }
+  void tcom1(const blitz::Array<double, 2>& tcom1_in)
+  {
+    check_fortran_array_shape("tcom1", tcom1_, tcom1_in);
+    tcom1_ = tcom1_in;
+  }
 
   const blitz::Array<bool, 2>& do_sources_up() const { return do_sources_up_; }
 
   void do_sources_up(const blitz::Array<bool, 2>& do_sources_up_in)
   {
+    check_fortran_array_shape("do_sources_up", do_sources_up_,
+                              do_sources_up_in);
     do_sources_up_ = do_sources_up_in;
   }
 
@@ -4780,6 +5175,8 @@ public:
 
   void do_sources_up_p(const blitz::Array<bool, 2>& do_sources_up_p_in)
   {
+    check_fortran_array_shape("do_sources_up_p", do_sources_up_p_,
+                              do_sources_up_p_in);
     do_sources_up_p_ = do_sources_up_p_in;
   }
 
@@ -4794,6 +5191,8 @@ public:
 
   void user_emissivity(const blitz::Array<double, 1>& user_emissivity_in)
   {
+    check_fortran_array_shape("user_emissivity", user_emissivity_,
+                              user_emissivity_in);
     user_emissivity_ = user_emissivity_in;
   }
 
@@ -4834,6 +5233,7 @@ public:
 
   void xfine_up(const blitz::Array<double, 3>& xfine_up_in)
   {
+    check_fortran_array_shape("xfine_up", xfine_up_, xfine_up_in);
     xfine_up_ = xfine_up_in;
   }
 
@@ -4841,6 +5241,7 @@ public:
 
   void wfine_up(const blitz::Array<double, 3>& wfine_up_in)
   {
+    check_fortran_array_shape("wfine_up", wfine_up_, wfine_up_in);
     wfine_up_ = wfine_up_in;
   }
 
@@ -4848,6 +5249,7 @@ public:
 
   void hfine_up(const blitz::Array<double, 3>& hfine_up_in)
   {
+    check_fortran_array_shape("hfine_up", hfine_up_, hfine_up_in);
     hfine_up_ = hfine_up_in;
   }
 
@@ -4855,6 +5257,7 @@ public:
 
   void xfine_dn(const blitz::Array<double, 3>& xfine_dn_in)
   {
+    check_fortran_array_shape("xfine_dn", xfine_dn_, xfine_dn_in);
     xfine_dn_ = xfine_dn_in;
   }
 
@@ -4862,6 +5265,7 @@ public:
 
   void wfine_dn(const blitz::Array<double, 3>& wfine_dn_in)
   {
+    check_fortran_array_shape("wfine_dn", wfine_dn_, wfine_dn_in);
     wfine_dn_ = wfine_dn_in;
   }
 
@@ -4869,6 +5273,7 @@ public:
 
   void hfine_dn(const blitz::Array<double, 3>& hfine_dn_in)
   {
+    check_fortran_array_shape("hfine_dn", hfine_dn_, hfine_dn_in);
     hfine_dn_ = hfine_dn_in;
   }
 
@@ -4876,6 +5281,7 @@ public:
 
   void xfine_up_p(const blitz::Array<double, 3>& xfine_up_p_in)
   {
+    check_fortran_array_shape("xfine_up_p", xfine_up_p_, xfine_up_p_in);
     xfine_up_p_ = xfine_up_p_in;
   }
 
@@ -4883,6 +5289,7 @@ public:
 
   void wfine_up_p(const blitz::Array<double, 3>& wfine_up_p_in)
   {
+    check_fortran_array_shape("wfine_up_p", wfine_up_p_, wfine_up_p_in);
     wfine_up_p_ = wfine_up_p_in;
   }
 
@@ -4890,6 +5297,7 @@ public:
 
   void hfine_up_p(const blitz::Array<double, 3>& hfine_up_p_in)
   {
+    check_fortran_array_shape("hfine_up_p", hfine_up_p_, hfine_up_p_in);
     hfine_up_p_ = hfine_up_p_in;
   }
 
@@ -4897,6 +5305,7 @@ public:
 
   void xfine_dn_p(const blitz::Array<double, 3>& xfine_dn_p_in)
   {
+    check_fortran_array_shape("xfine_dn_p", xfine_dn_p_, xfine_dn_p_in);
     xfine_dn_p_ = xfine_dn_p_in;
   }
 
@@ -4904,6 +5313,7 @@ public:
 
   void wfine_dn_p(const blitz::Array<double, 3>& wfine_dn_p_in)
   {
+    check_fortran_array_shape("wfine_dn_p", wfine_dn_p_, wfine_dn_p_in);
     wfine_dn_p_ = wfine_dn_p_in;
   }
 
@@ -4911,6 +5321,7 @@ public:
 
   void hfine_dn_p(const blitz::Array<double, 3>& hfine_dn_p_in)
   {
+    check_fortran_array_shape("hfine_dn_p", hfine_dn_p_, hfine_dn_p_in);
     hfine_dn_p_ = hfine_dn_p_in;
   }
 
@@ -5510,6 +5921,8 @@ public:
 
   void do_sources_dn(const blitz::Array<bool, 2>& do_sources_dn_in)
   {
+    check_fortran_array_shape("do_sources_dn", do_sources_dn_,
+                              do_sources_dn_in);
     do_sources_dn_ = do_sources_dn_in;
   }
 
@@ -5520,6 +5933,8 @@ public:
 
   void do_sources_dn_p(const blitz::Array<bool, 2>& do_sources_dn_p_in)
   {
+    check_fortran_array_shape("do_sources_dn_p", do_sources_dn_p_,
+                              do_sources_dn_p_in);
     do_sources_dn_p_ = do_sources_dn_p_in;
   }
 
@@ -5534,6 +5949,7 @@ public:
 
   void lvaryflags(const blitz::Array<bool, 1>& lvaryflags_in)
   {
+    check_fortran_array_shape("lvaryflags", lvaryflags_, lvaryflags_in);
     lvaryflags_ = lvaryflags_in;
   }
 
@@ -5541,6 +5957,7 @@ public:
 
   void lvarynums(const blitz::Array<int, 1>& lvarynums_in)
   {
+    check_fortran_array_shape("lvarynums", lvarynums_, lvarynums_in);
     lvarynums_ = lvarynums_in;
   }
 
@@ -5552,6 +5969,7 @@ public:
 
   void nfinedivs(const blitz::Array<int, 2>& nfinedivs_in)
   {
+    check_fortran_array_shape("nfinedivs", nfinedivs_, nfinedivs_in);
     nfinedivs_ = nfinedivs_in;
   }
 
@@ -5561,6 +5979,7 @@ public:
 
   void user_levels(const blitz::Array<int, 1>& user_levels_in)
   {
+    check_fortran_array_shape("user_levels", user_levels_, user_levels_in);
     user_levels_ = user_levels_in;
   }
 
@@ -5570,6 +5989,7 @@ public:
 
   void nfinedivs_p(const blitz::Array<int, 2>& nfinedivs_p_in)
   {
+    check_fortran_array_shape("nfinedivs_p", nfinedivs_p_, nfinedivs_p_in);
     nfinedivs_p_ = nfinedivs_p_in;
   }
 
@@ -5580,6 +6000,8 @@ public:
 
   void partial_outindex(const blitz::Array<int, 1>& partial_outindex_in)
   {
+    check_fortran_array_shape("partial_outindex", partial_outindex_,
+                              partial_outindex_in);
     partial_outindex_ = partial_outindex_in;
   }
 
@@ -5590,6 +6012,8 @@ public:
 
   void partial_outflag(const blitz::Array<bool, 1>& partial_outflag_in)
   {
+    check_fortran_array_shape("partial_outflag", partial_outflag_,
+                              partial_outflag_in);
     partial_outflag_ = partial_outflag_in;
   }
 
@@ -5600,6 +6024,8 @@ public:
 
   void partial_layeridx(const blitz::Array<int, 1>& partial_layeridx_in)
   {
+    check_fortran_array_shape("partial_layeridx", partial_layeridx_,
+                              partial_layeridx_in);
     partial_layeridx_ = partial_layeridx_in;
   }
 
@@ -5607,6 +6033,7 @@ public:
 
   void bb_input(const blitz::Array<double, 1>& bb_input_in)
   {
+    check_fortran_array_shape("bb_input", bb_input_, bb_input_in);
     bb_input_ = bb_input_in;
   }
 
@@ -5614,6 +6041,7 @@ public:
 
   void extinction(const blitz::Array<double, 1>& extinction_in)
   {
+    check_fortran_array_shape("extinction", extinction_, extinction_in);
     extinction_ = extinction_in;
   }
 
@@ -5621,17 +6049,23 @@ public:
 
   void deltaus(const blitz::Array<double, 1>& deltaus_in)
   {
+    check_fortran_array_shape("deltaus", deltaus_, deltaus_in);
     deltaus_ = deltaus_in;
   }
 
   const blitz::Array<double, 1>& omega() const { return omega_; }
 
-  void omega(const blitz::Array<double, 1>& omega_in) { omega_ = omega_in; }
+  void omega(const blitz::Array<double, 1>& omega_in)
+  {
+    check_fortran_array_shape("omega", omega_, omega_in);
+    omega_ = omega_in;
+  }
 
   const blitz::Array<double, 1>& truncfac() const { return truncfac_; }
 
   void truncfac(const blitz::Array<double, 1>& truncfac_in)
   {
+    check_fortran_array_shape("truncfac", truncfac_, truncfac_in);
     truncfac_ = truncfac_in;
   }
 
@@ -5639,6 +6073,7 @@ public:
 
   void l_extinction(const blitz::Array<double, 2>& l_extinction_in)
   {
+    check_fortran_array_shape("l_extinction", l_extinction_, l_extinction_in);
     l_extinction_ = l_extinction_in;
   }
 
@@ -5646,6 +6081,7 @@ public:
 
   void l_deltaus(const blitz::Array<double, 2>& l_deltaus_in)
   {
+    check_fortran_array_shape("l_deltaus", l_deltaus_, l_deltaus_in);
     l_deltaus_ = l_deltaus_in;
   }
 
@@ -5653,6 +6089,7 @@ public:
 
   void l_omega(const blitz::Array<double, 2>& l_omega_in)
   {
+    check_fortran_array_shape("l_omega", l_omega_, l_omega_in);
     l_omega_ = l_omega_in;
   }
 
@@ -5660,17 +6097,23 @@ public:
 
   void l_truncfac(const blitz::Array<double, 2>& l_truncfac_in)
   {
+    check_fortran_array_shape("l_truncfac", l_truncfac_, l_truncfac_in);
     l_truncfac_ = l_truncfac_in;
   }
 
   const blitz::Array<double, 1>& mu1() const { return mu1_; }
 
-  void mu1(const blitz::Array<double, 1>& mu1_in) { mu1_ = mu1_in; }
+  void mu1(const blitz::Array<double, 1>& mu1_in)
+  {
+    check_fortran_array_shape("mu1", mu1_, mu1_in);
+    mu1_ = mu1_in;
+  }
 
   const blitz::Array<double, 2>& losw_paths() const { return losw_paths_; }
 
   void losw_paths(const blitz::Array<double, 2>& losw_paths_in)
   {
+    check_fortran_array_shape("losw_paths", losw_paths_, losw_paths_in);
     losw_paths_ = losw_paths_in;
   }
 
@@ -5678,25 +6121,39 @@ public:
 
   void losp_paths(const blitz::Array<double, 2>& losp_paths_in)
   {
+    check_fortran_array_shape("losp_paths", losp_paths_, losp_paths_in);
     losp_paths_ = losp_paths_in;
   }
 
   const blitz::Array<double, 3>& xfine() const { return xfine_; }
 
-  void xfine(const blitz::Array<double, 3>& xfine_in) { xfine_ = xfine_in; }
+  void xfine(const blitz::Array<double, 3>& xfine_in)
+  {
+    check_fortran_array_shape("xfine", xfine_, xfine_in);
+    xfine_ = xfine_in;
+  }
 
   const blitz::Array<double, 3>& wfine() const { return wfine_; }
 
-  void wfine(const blitz::Array<double, 3>& wfine_in) { wfine_ = wfine_in; }
+  void wfine(const blitz::Array<double, 3>& wfine_in)
+  {
+    check_fortran_array_shape("wfine", wfine_, wfine_in);
+    wfine_ = wfine_in;
+  }
 
   const blitz::Array<double, 3>& hfine() const { return hfine_; }
 
-  void hfine(const blitz::Array<double, 3>& hfine_in) { hfine_ = hfine_in; }
+  void hfine(const blitz::Array<double, 3>& hfine_in)
+  {
+    check_fortran_array_shape("hfine", hfine_, hfine_in);
+    hfine_ = hfine_in;
+  }
 
   const blitz::Array<double, 3>& xfine_p() const { return xfine_p_; }
 
   void xfine_p(const blitz::Array<double, 3>& xfine_p_in)
   {
+    check_fortran_array_shape("xfine_p", xfine_p_, xfine_p_in);
     xfine_p_ = xfine_p_in;
   }
 
@@ -5704,6 +6161,7 @@ public:
 
   void wfine_p(const blitz::Array<double, 3>& wfine_p_in)
   {
+    check_fortran_array_shape("wfine_p", wfine_p_, wfine_p_in);
     wfine_p_ = wfine_p_in;
   }
 
@@ -5711,6 +6169,7 @@ public:
 
   void hfine_p(const blitz::Array<double, 3>& hfine_p_in)
   {
+    check_fortran_array_shape("hfine_p", hfine_p_, hfine_p_in);
     hfine_p_ = hfine_p_in;
   }
 
@@ -5726,12 +6185,17 @@ public:
 
   const blitz::Array<double, 2>& tcom1() const { return tcom1_; }
 
-  void tcom1(const blitz::Array<double, 2>& tcom1_in) { tcom1_ = tcom1_in; }
+  void tcom1(const blitz::Array<double, 2>& tcom1_in)
+  {
+    check_fortran_array_shape("tcom1", tcom1_, tcom1_in);
+    tcom1_ = tcom1_in;
+  }
 
   const blitz::Array<double, 3>& l_tcom1() const { return l_tcom1_; }
 
   void l_tcom1(const blitz::Array<double, 3>& l_tcom1_in)
   {
+    check_fortran_array_shape("l_tcom1", l_tcom1_, l_tcom1_in);
     l_tcom1_ = l_tcom1_in;
   }
 
@@ -5741,6 +6205,8 @@ public:
 
   void do_sources_up(const blitz::Array<bool, 2>& do_sources_up_in)
   {
+    check_fortran_array_shape("do_sources_up", do_sources_up_,
+                              do_sources_up_in);
     do_sources_up_ = do_sources_up_in;
   }
 
@@ -5751,6 +6217,8 @@ public:
 
   void do_sources_up_p(const blitz::Array<bool, 2>& do_sources_up_p_in)
   {
+    check_fortran_array_shape("do_sources_up_p", do_sources_up_p_,
+                              do_sources_up_p_in);
     do_sources_up_p_ = do_sources_up_p_in;
   }
 
@@ -5774,6 +6242,8 @@ public:
 
   void user_emissivity(const blitz::Array<double, 1>& user_emissivity_in)
   {
+    check_fortran_array_shape("user_emissivity", user_emissivity_,
+                              user_emissivity_in);
     user_emissivity_ = user_emissivity_in;
   }
 
@@ -5784,6 +6254,8 @@ public:
 
   void ls_user_emissivity(const blitz::Array<double, 2>& ls_user_emissivity_in)
   {
+    check_fortran_array_shape("ls_user_emissivity", ls_user_emissivity_,
+                              ls_user_emissivity_in);
     ls_user_emissivity_ = ls_user_emissivity_in;
   }
 
@@ -5847,6 +6319,7 @@ public:
 
   void xfine_up(const blitz::Array<double, 3>& xfine_up_in)
   {
+    check_fortran_array_shape("xfine_up", xfine_up_, xfine_up_in);
     xfine_up_ = xfine_up_in;
   }
 
@@ -5854,6 +6327,7 @@ public:
 
   void wfine_up(const blitz::Array<double, 3>& wfine_up_in)
   {
+    check_fortran_array_shape("wfine_up", wfine_up_, wfine_up_in);
     wfine_up_ = wfine_up_in;
   }
 
@@ -5861,6 +6335,7 @@ public:
 
   void hfine_up(const blitz::Array<double, 3>& hfine_up_in)
   {
+    check_fortran_array_shape("hfine_up", hfine_up_, hfine_up_in);
     hfine_up_ = hfine_up_in;
   }
 
@@ -5868,6 +6343,7 @@ public:
 
   void xfine_dn(const blitz::Array<double, 3>& xfine_dn_in)
   {
+    check_fortran_array_shape("xfine_dn", xfine_dn_, xfine_dn_in);
     xfine_dn_ = xfine_dn_in;
   }
 
@@ -5875,6 +6351,7 @@ public:
 
   void wfine_dn(const blitz::Array<double, 3>& wfine_dn_in)
   {
+    check_fortran_array_shape("wfine_dn", wfine_dn_, wfine_dn_in);
     wfine_dn_ = wfine_dn_in;
   }
 
@@ -5882,6 +6359,7 @@ public:
 
   void hfine_dn(const blitz::Array<double, 3>& hfine_dn_in)
   {
+    check_fortran_array_shape("hfine_dn", hfine_dn_, hfine_dn_in);
     hfine_dn_ = hfine_dn_in;
   }
 
@@ -5889,6 +6367,7 @@ public:
 
   void xfine_up_p(const blitz::Array<double, 3>& xfine_up_p_in)
   {
+    check_fortran_array_shape("xfine_up_p", xfine_up_p_, xfine_up_p_in);
     xfine_up_p_ = xfine_up_p_in;
   }
 
@@ -5896,6 +6375,7 @@ public:
 
   void wfine_up_p(const blitz::Array<double, 3>& wfine_up_p_in)
   {
+    check_fortran_array_shape("wfine_up_p", wfine_up_p_, wfine_up_p_in);
     wfine_up_p_ = wfine_up_p_in;
   }
 
@@ -5903,6 +6383,7 @@ public:
 
   void hfine_up_p(const blitz::Array<double, 3>& hfine_up_p_in)
   {
+    check_fortran_array_shape("hfine_up_p", hfine_up_p_, hfine_up_p_in);
     hfine_up_p_ = hfine_up_p_in;
   }
 
@@ -5910,6 +6391,7 @@ public:
 
   void xfine_dn_p(const blitz::Array<double, 3>& xfine_dn_p_in)
   {
+    check_fortran_array_shape("xfine_dn_p", xfine_dn_p_, xfine_dn_p_in);
     xfine_dn_p_ = xfine_dn_p_in;
   }
 
@@ -5917,6 +6399,7 @@ public:
 
   void wfine_dn_p(const blitz::Array<double, 3>& wfine_dn_p_in)
   {
+    check_fortran_array_shape("wfine_dn_p", wfine_dn_p_, wfine_dn_p_in);
     wfine_dn_p_ = wfine_dn_p_in;
   }
 
@@ -5924,6 +6407,7 @@ public:
 
   void hfine_dn_p(const blitz::Array<double, 3>& hfine_dn_p_in)
   {
+    check_fortran_array_shape("hfine_dn_p", hfine_dn_p_, hfine_dn_p_in);
     hfine_dn_p_ = hfine_dn_p_in;
   }
 

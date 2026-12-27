@@ -3,6 +3,24 @@
 #include "rt_atmosphere.h"
 
 namespace FullPhysics {
+//-----------------------------------------------------------------------
+/// Check the zenith angle of a view, in degrees. 90 is refused although
+/// LIDORT takes it: a horizontal view never leaves the layer it is in, so
+/// a plane parallel atmosphere has no solution for it, and the correction
+/// of FluorescenceEffect divides by the angle's cosine.
+//-----------------------------------------------------------------------
+
+inline void check_view_zenith(double Zen)
+{
+  if(Zen >= 0.0 && Zen < 90.0)
+    return;
+  Exception e;
+  e << "The viewing zenith angle is " << Zen
+    << " degrees, it must be at least 0 and less than 90 (a horizontal view "
+    << "has no solution in a plane parallel atmosphere)";
+  throw e;
+}
+
 /****************************************************************/ /**
   This is a RadiativeTransfer that supplies an interface that can be
   called for a single wavenumber. 

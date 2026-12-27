@@ -31,13 +31,14 @@ def test_add_observer_wrong_type():
         sv.remove_observer(rf.StateVector())
 
 
-# Origin: plan FT7: a state vector with no observers keeps whatever it is
-# given, NaN included (nothing checks that a state is finite)
-def test_update_with_no_observers_accepts_anything():
+# A state that isn't finite is refused, also with no observers (until F1 a
+# state vector without them kept it).
+# Origin: plan FT7; triage T20
+def test_update_with_no_observers_refuses_nan():
     sv = rf.StateVector()
-    sv.update_state(np.array([np.nan, 1.0]))
-    assert np.isnan(sv.state[0]) and sv.state[1] == 1.0
-    assert sv.state_covariance.shape in ((0, 0), (2, 2))
+    with pytest.raises(RuntimeError, match="the new value of element 0 .*not a finite number"):
+        sv.update_state(np.array([np.nan, 1.0]))
+    assert len(sv.state) == 0
 
 
 # Origin: plan FT7: a state vector from a configuration refuses an update
@@ -50,19 +51,17 @@ def test_update_too_short(lambertian_objects):
         sv.update_state(sv.state, np.eye(5))
 
 
-# Origin: plan FT7: NaN in an update goes to the components (here the
-# surface pressure becomes NaN). Changed F0 step 9 (bug 102): no longer
-# without an error: an observer that makes the pressure grid during the
-# notification raises (PressureSigma refuses a level that isn't finite), so
-# update_state raises, as does asking for the pressure; a finite update
-# afterwards puts things right
+# NaN in an update is refused before any component is told: each keeps its
+# state (bug 102: the pressure raised in the middle of the notification, and
+# what came before it had the NaN).
+# Origin: plan FT7; F0 step 9, bug 102; triage T20
 @require_serialize
-def test_update_with_nan_reaches_the_components(lambertian_objects):
+def test_update_with_nan_changes_nothing(lambertian_objects):
     sv = lambertian_objects.state_vector
     old = np.array(sv.state)
-    with pytest.raises(RuntimeError, match="Pressure at level 0 is not finite"):
+    p = lambertian_objects.pressure.surface_pressure_value
+    with pytest.raises(RuntimeError, match="the new value of element 0 .*The state is unchanged"):
         sv.update_state(np.full(len(sv.state), np.nan))
-    with pytest.raises(RuntimeError, match="Pressure at level 0 is not finite"):
-        _ = lambertian_objects.pressure.surface_pressure_value
-    sv.update_state(old)
+    assert np.array_equal(sv.state, old)
+    assert lambertian_objects.pressure.surface_pressure_value == p
     assert np.all(np.isfinite(lambertian_objects.pressure.pressure_grid().value.value))

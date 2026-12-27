@@ -98,6 +98,10 @@ private:
   out whatever we can, ignoring all errors. This can results in
   partial files, but in the case of a diagnostic file whatever we can
   get is better than nothing.
+
+  Only the base class is serialized, not the functions registered or
+  the classes that write: an Output is made for one run, and a function
+  can't be written.
 *******************************************************************/
 
 class Output : public Printable<Output> {

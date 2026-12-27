@@ -4,6 +4,7 @@
 #include "fp_exception.h"
 #include "logger.h"
 #include "ifstream_cs.h"
+#include <cmath>
 #include <fstream>
 
 using namespace FullPhysics;
@@ -93,6 +94,11 @@ void ConnorSolverMAP::solve()
   record_accepted_point(P->parameters());
   record_gradient_at_accepted_point(P->gradient());
 
+  // A residual or Jacobian that isn't finite (a model that gives NaN)
+  // leaves no step to compute, as in NLLSSolverLM
+  if(!problem_is_finite())
+    return;
+
   while(!has_converged) {
     fstat.number_iteration += 1;
     do_inversion();
@@ -125,6 +131,8 @@ void ConnorSolverMAP::solve()
 
     scaled_p->parameters(
         scaled_p->scale_parameters(Array<double, 1>(map->parameters() + dx)));
+    if(!problem_is_finite())
+      return; // stat is ERROR
     if(!step_diverged) {
       // The following three lines are only for recording purpose.
       //
@@ -138,6 +146,24 @@ void ConnorSolverMAP::solve()
   convergence_check()->evaluate_quality(fstat, map->model_measure_diff(),
                                         map->measurement_error_cov());
   // true;
+}
+
+//-----------------------------------------------------------------------
+/// True if the residual and the Jacobian have no NaN and no infinity.
+//-----------------------------------------------------------------------
+
+bool ConnorSolverMAP::problem_is_finite() const
+{
+  const Array<double, 1> res(P->residual());
+  for(int i = 0; i < res.rows(); ++i)
+    if(!std::isfinite(res(i)))
+      return false;
+  const Array<double, 2> jac(P->jacobian());
+  for(int i = 0; i < jac.rows(); ++i)
+    for(int j = 0; j < jac.cols(); ++j)
+      if(!std::isfinite(jac(i, j)))
+        return false;
+  return true;
 }
 
 /****************************************************************/ /**

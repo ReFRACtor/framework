@@ -53,7 +53,8 @@ public:
 
   inline ScalarWithUnit<T> convert(const Unit& R) const
   {
-    return ScalarWithUnit<T>(value * FullPhysics::conversion(units, R), R);
+    return ScalarWithUnit<T>(
+        static_cast<T>(value * FullPhysics::conversion(units, R)), R);
   }
 
   //-----------------------------------------------------------------------

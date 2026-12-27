@@ -6,6 +6,7 @@
 #include <blitz/array.h>
 
 #include "fp_exception.h"
+#include "fortran_array_shape.h"
 #include "fortran_string.h"
 {{ includes(addl_includes) }}
 
@@ -96,7 +97,13 @@ private:
   {{ def.attribute_decls|c_member_lines|indent(2) }}
 
   // Serialization support
-  {% if def.n_constructor_args > 0 %}{{ master.class_name }}() = default;{% endif %}
+  {% if def.n_constructor_args > 0 %}// Everything read_fortran_file fills in, for load()
+  {{ master.class_name }}()
+  {
+    {% for attr in master.attributes if attr.is_f_type("Type") -%}
+    {{ attr.c_store_var_name }}.reset( new {{ attr.class_name() }}() );
+    {% endfor %}
+  }{% endif %}
   FP_SERIALIZABLE_WITH_SPLIT();
 };
 

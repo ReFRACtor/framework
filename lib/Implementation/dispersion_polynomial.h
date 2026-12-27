@@ -35,46 +35,6 @@ public:
                        boost::shared_ptr<StateMapping> Mapping =
                            boost::make_shared<StateMappingLinear>());
 
-  //-----------------------------------------------------------------------
-  /// Dispersion offset. This is just coeff(0), but we wrap this for use
-  /// by DispersionPolynomialOutput
-  //-----------------------------------------------------------------------
-
-  double dispersion_offset() const { return coeff.value()(0); }
-
-  //-----------------------------------------------------------------------
-  /// Dispersion spacing. This is just coeff(1), but we wrap this for use
-  /// by DispersionPolynomialOutput
-  //-----------------------------------------------------------------------
-
-  double dispersion_spacing() const { return coeff.value()(1); }
-
-  //-----------------------------------------------------------------------
-  /// Dispersion offset uncertainty. This is just sqrt(Cov(0,0)), but we
-  /// wrap this for use  by DispersionPolynomialOutput
-  //-----------------------------------------------------------------------
-
-  double dispersion_offset_uncertainty() const
-  {
-    if(sv_cov_sub.rows() < 1)
-      return 0;
-    double t = sv_cov_sub(0, 0);
-    return (t < 0 ? 0 : sqrt(t));
-  }
-
-  //-----------------------------------------------------------------------
-  /// Dispersion spacing uncertainty. This is just sqrt(Cov(1,1)), but we
-  /// wrap this for use  by DispersionPolynomialOutput
-  //-----------------------------------------------------------------------
-
-  double dispersion_spacing_uncertainty() const
-  {
-    if(sv_cov_sub.rows() < 2)
-      return 0;
-    double t = sv_cov_sub(1, 1);
-    return (t < 0 ? 0 : sqrt(t));
-  }
-
   std::string sub_state_identifier() const override
   {
     return "dispersion/" + band_name_;

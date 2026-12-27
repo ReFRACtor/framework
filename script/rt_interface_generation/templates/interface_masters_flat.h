@@ -6,6 +6,7 @@
 #include <blitz/array.h>
 
 #include "fp_exception.h"
+#include "fortran_array_shape.h"
 #include "fortran_string.h"
 {{ includes(addl_includes) }}
 

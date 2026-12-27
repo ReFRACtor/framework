@@ -309,6 +309,17 @@ from the plan's table when the bindings change.
   says "Unknown HdfFile mode N" (it said "This shouldn't happen").
 * `Lidort_Pars` and `VLidort_Pars` have `rossthick_scaled_idx` and `lisparse_scaled_idx`, and the VLIDORT masters have
   `print_parent` in Python, as the LIDORT ones.
+* The array setters of the LIDORT, VLIDORT, 2stream and first order interface classes raise a `RuntimeError` when
+  the array given hasn't the shape of the one it is copied into. A Debug build ended the process, another build
+  read or wrote past the end of the smaller array. A one-dimensional logical array of LIDORT or VLIDORT may still be shorter.
+* `Lidort_Brdf_Sup_Accessories` and `VLidort_Vbrdf_Sup_Accessories` can be read back from an archive (it ended the process).
+* `StateVector.update_state` refuses a value or a variance that isn't a finite number, naming the element, before it
+  changes anything. A NaN went to the components, and one that raised left the others with it.
+* A Python class derived from `TemperatureImpBase` no longer needs its own `temperature_grid` and
+  `important_pressure_level`, nor one from `SubStateVectorArrayInstrumentCorrection` its own `notify_update`,
+  `notify_add`, `notify_remove` and `state_vector_name`: calling the C++ version from C++ ended in a `RecursionError`.
+* `ConnorSolverMAP` ends with the status `ERROR` when the model's residual or Jacobian isn't finite, as `NLLSSolverLM` does.
+* A viewing zenith angle of 90 degrees or more is refused with a message that gives the reason.
 * A BRDF supplement (LIDORT's, VLIDORT's, 2stream's) that refuses its input now throws, with the supplement's message.
   Before, `run()` returned and the calculation went on with whatever the outputs held.
 * C++: `print` of `Spectrum`, `NamedSpectrum`, `RelativeHumidity`, `Logger` and `LogImp` is `const`; `set` of the
@@ -340,6 +351,8 @@ Nothing in framework or refractor-muses used these, unless noted.
 * The C++ alias `Dispersion` and `dispersion.h`. Use `SampleGrid`.
 * `ForwardModel.spectral_domain_type_preference`. Every `SpectralDomain` has `type_preference`. A band with no sample in the spectral window now gives an empty domain in the unit of the instrument (it was cm^-1 whatever the instrument used).
 * The setters `Ils.high_res_extension(extension)` and `Instrument.high_res_extension(i, extension)`; the getters stay. `IdentityIls` takes the unit of its (zero) extension as a second argument: `IdentityIls(sample_grid, Unit("cm^-1"))`, nm by default. The other `Ils` classes take the extension in their constructor.
+* C++: `DispersionPolynomial`'s `dispersion_offset`, `dispersion_spacing` and their `_uncertainty` functions. Use
+  `coefficient()` and `statevector_covariance()`.
 * `clone()` on the components (`Pressure`, `Temperature`, `Absorber`, `Ground`, `Ils`, `RadiativeTransfer`, `StateMapping` and the rest). Use `copy.deepcopy` in Python, or `deep_copy` and `detached_copy` (`deep_copy.h`) in C++; these keep parts that are shared shared, which `clone()` did not. A `clone` your own Python class defines is no longer needed, and does no harm. `Spectrum`, `SpectralRange` and `SpectralDomain` keep theirs.
 * `hdf_band_name`, the second name of a band: the member of `IlsFunction`, `IlsTableLinear`, `IlsTableLog`, `IlsGaussian`, `IlsFastApply` and `IlsImpBase`, the constructor argument of the four that took it, and the parameter of the creators `IlsTable` and `IlsGaussian`. `IlsImpBase.band_name`, always empty, goes too. Remove the argument after the band name. Most old calls fail with a `TypeError`, but look for `IlsTableLinear(file, index, band, hdf_band)` (or `IlsTableLog`): the last string is now taken as the HDF group, and the group is then not found. In C++, two string literals given to the constructor from arrays compile, the second as `Interpolate_wavenumber`. Archives written by 1.x still read. refractor-muses passes the argument in `refractor_fm_object_creator.py` lines 420 (`IlsFastApply`) and 481 (`IlsTableLinear`), and `omi/config/base_config.py` sets it.
 
@@ -363,6 +376,9 @@ Nothing in framework or refractor-muses used these, unless noted.
   pressure (and anything else that moves the pressure levels) was wrong: each level's temperature had a derivative
   of the profile's slope times the level's movement, where its value doesn't change. Now 0, as the value. Only a
   retrieval of the surface pressure together with one of these temperatures sees it.
+* `VlidortRt` (and the VLIDORT driver) with nstokes 4 and an aerosol: the element b2 of the scattering matrix had the
+  wrong sign in one of its two places, (3,4), against VLIDORT's convention. V changes, and through it slightly I, Q and U.
+  nstokes 1 and 3, and Rayleigh scattering alone, don't use b2.
 * `VlidortRt` (and the VLIDORT driver) with nstokes 3 or 4: the Jacobian with respect to the aerosol was wrong
   (Q and U by up to a factor of 100 and of the wrong sign, I by 0.6 to 2%): the derivative of the b1 element was
   given VLIDORT with the wrong sign. Radiances are unchanged.
@@ -414,7 +430,13 @@ Nothing in framework or refractor-muses used these, unless noted.
   down while the pressure and temperature went from the surface up (the radiance was far off), and took the
   Jacobian columns of the retrieved levels at OSS's level index, not framework's. The creator
   `OssForwardModel` gave each retrieved level the index of the level below it, and a retrieved ground the index 1
-  for every point.
+  for every point. `OssForwardModel`'s Jacobian is by the state vector, through each object's state mapping: the
+  gases' columns were by the logarithm of the VMR whatever the state was, and the emissivity's left out that the
+  reflectivity changes with it. A `GroundLambertianPiecewise`'s reflectivity was given to OSS as the emissivity.
+* `GroundLambertian.albedo_covariance` and `GroundEmissivityPolynomial.emiss_covariance` with a state mapping: the
+  covariance is that of the coefficients `albedo_coefficients` and `emiss_coefficients` give, 0 for one that isn't
+  retrieved. It was the retrieved state's (with a logarithm, that of the logarithm; with a subset, of the wrong
+  coefficients). Unchanged without a mapping.
 * `HdfFile` no longer leaks memory reading variable length strings (`read_field` of strings, every rank, and
   `read_attribute` of a vector of strings): each string HDF5 allocated was left behind, e.g. by every `LsiRt`
   constructed. A variable length string element that was never written reads as an empty string (it was undefined

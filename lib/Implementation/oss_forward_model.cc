@@ -1,8 +1,47 @@
 #include "oss_forward_model.h"
-#include <boost/fusion/include/any.hpp>
+#include "ground_lambertian_piecewise.h"
 
 using namespace FullPhysics;
 using namespace blitz;
+
+namespace {
+//-----------------------------------------------------------------------
+/// The Jacobian columns of one retrieved quantity (a profile, the skin
+/// temperature or the emissivity), starting at column First_col of Jac.
+///
+/// Dy_dq is the radiance's derivative by the quantity, channel x
+/// element. With Q attached to a state vector its Jacobian gives the
+/// columns, whatever mapping or interpolation lies between. Without,
+/// the columns are the derivatives by the elements Index themselves.
+//-----------------------------------------------------------------------
+
+void fill_jacobian(const Array<double, 2>& Dy_dq, const ArrayAd<double, 1>& Q,
+                   const Array<int, 1>& Index, int First_col,
+                   const std::string& Name, Array<double, 2>& Jac)
+{
+  if(!Q.is_constant() && Q.number_variable() != Jac.cols()) {
+    Exception e;
+    e << "OssForwardModel: the state vector of " << Name << " has "
+      << Q.number_variable() << " elements, the retrieval flags give "
+      << Jac.cols();
+    throw e;
+  }
+  for(int i = 0; i < Index.rows(); ++i) {
+    int col = First_col + i;
+    if(Q.is_constant()) {
+      range_check(Index(i), 0, Dy_dq.cols());
+      Jac(Range::all(), col) = Dy_dq(Range::all(), Index(i));
+      continue;
+    }
+    Jac(Range::all(), col) = 0;
+    for(int j = 0; j < Dy_dq.cols(); ++j) {
+      double dq_dx = Q.jacobian()(j, col);
+      if(dq_dx != 0)
+        Jac(Range::all(), col) += Dy_dq(Range::all(), j) * dq_dx;
+    }
+  }
+}
+}
 
 OssForwardModel::OssForwardModel(
     const std::vector<boost::shared_ptr<AbsorberVmr>>& Vmr,
@@ -20,12 +59,12 @@ OssForwardModel::OssForwardModel(
     skin_temperature(Skin_temperature), ground(Ground_),
     obs_zen_ang(Obs_zen_ang), sol_zen_ang(Sol_zen_ang), lat(Lat),
     surf_alt(Surf_alt), lambertian(Lambertian), sel_file(Sel_file),
-    sel_file_sz(Sel_file.length()), od_file(Od_file),
-    od_file_sz(Od_file.length()), sol_file(Sol_file),
-    sol_file_sz(Sol_file.length()), fix_file(Fix_file),
-    fix_file_sz(Fix_file.length()), ch_sel_file(Ch_sel_file),
-    ch_sel_file_sz(Ch_sel_file.length()), channel_domains(Channel_domains),
-    max_chans(Max_chans), is_setup(false)
+    sel_file_sz(static_cast<int>(Sel_file.length())), od_file(Od_file),
+    od_file_sz(static_cast<int>(Od_file.length())), sol_file(Sol_file),
+    sol_file_sz(static_cast<int>(Sol_file.length())), fix_file(Fix_file),
+    fix_file_sz(static_cast<int>(Fix_file.length())), ch_sel_file(Ch_sel_file),
+    ch_sel_file_sz(static_cast<int>(Ch_sel_file.length())),
+    max_chans(Max_chans), channel_domains(Channel_domains), is_setup(false)
 {
 }
 
@@ -35,7 +74,7 @@ void OssForwardModel::setup_grid()
   std::vector<std::string> gas_names;
   std::vector<std::string> gas_jacobian_names;
 
-  for(int gas_index = 0; gas_index < vmr.size(); gas_index++) {
+  for(std::size_t gas_index = 0; gas_index < vmr.size(); gas_index++) {
     gas_names.push_back(vmr[gas_index]->gas_name());
     if(retrieval_flags && retrieval_flags->gas_levels()[gas_index].rows()) {
       gas_jacobian_names.push_back(vmr[gas_index]->gas_name());
@@ -70,19 +109,21 @@ SpectralDomain OssForwardModel::spectral_domain(int Spec_index) const
     return SpectralDomain(center_spectral_point);
   // The channels of this sensor, which are what radiance returns
   const ArrayWithUnit<float, 1>& p =
-      oss_master->fixed_outputs->sensor_spectral_point[Spec_index];
+      oss_master->fixed_outputs
+          ->sensor_spectral_point[static_cast<std::size_t>(Spec_index)];
   Array<double, 1> wn(cast<double>(p.value));
   return SpectralDomain(ArrayWithUnit<double, 1>(wn, p.units));
 }
 
-Spectrum OssForwardModel::radiance(int sensor_index, bool skip_jacobian) const
+Spectrum OssForwardModel::radiance(int sensor_index,
+                                   [[maybe_unused]] bool skip_jacobian) const
 {
   if(!is_setup) {
     throw Exception(
         "Call setup_grid() to initialize before asking for radiances.");
   }
   // OSS takes its profiles from the surface up; the Jacobians it returns
-  // are in that order too (oss_level below).
+  // are in that order too (oss_levels below).
   ArrayAdWithUnit<double, 1> pressure_grid =
       pressure->pressure_grid(Pressure::DECREASING_PRESSURE)
           .convert(units::mbar);
@@ -93,28 +134,38 @@ Spectrum OssForwardModel::radiance(int sensor_index, bool skip_jacobian) const
           .convert(units::K);
   Array<float, 1> oss_temperature(cast<float>(temperature_grid.value.value()));
 
-  float oss_skin_temp = skin_temperature->surface_temperature(sensor_index)
-                            .convert(units::K)
-                            .value.value();
+  AutoDerivative<double> skin_temp =
+      skin_temperature->surface_temperature(sensor_index)
+          .convert(units::K)
+          .value;
+  float oss_skin_temp = static_cast<float>(skin_temp.value());
 
-  Array<float, 2> vmr_gas(vmr.size(), pressure->number_level());
-  for(int gas_index = 0; gas_index < vmr.size(); gas_index++) {
-    vmr_gas(gas_index, Range::all()) =
-        cast<float>(vmr[gas_index]
-                        ->vmr_grid(*pressure, Pressure::DECREASING_PRESSURE)
-                        .value());
+  Array<float, 2> vmr_gas(static_cast<int>(vmr.size()),
+                          pressure->number_level());
+  std::vector<ArrayAd<double, 1>> vmr_grid;
+  for(std::size_t gas_index = 0; gas_index < vmr.size(); gas_index++) {
+    vmr_grid.push_back(
+        vmr[gas_index]->vmr_grid(*pressure, Pressure::DECREASING_PRESSURE));
+    vmr_gas(static_cast<int>(gas_index), Range::all()) =
+        cast<float>(vmr_grid[gas_index].value());
   }
 
   ArrayWithUnit<double, 1> surface_grid =
       ground->spectral_points().convert(units::inv_cm);
   Array<float, 1> oss_surface_grid(
       cast<float>(surface_grid.value(Range::all())));
+  // The parameter of a Lambertian ground is its reflectivity
+  bool is_reflectivity =
+      boost::dynamic_pointer_cast<GroundLambertianPiecewise>(ground) != nullptr;
+  std::vector<AutoDerivative<double>> surface_value;
   Array<float, 1> oss_emiss(surface_grid.value.rows());
   for(int point_index = 0; point_index < surface_grid.value.rows();
       point_index++) {
-    oss_emiss(point_index) = static_cast<float>(
-        ground->surface_parameter(surface_grid.value(point_index), sensor_index)
-            .value()(0));
+    AutoDerivative<double> v = ground->surface_parameter(
+        surface_grid.value(point_index), sensor_index)(0);
+    surface_value.push_back(v);
+    oss_emiss(point_index) =
+        static_cast<float>(is_reflectivity ? 1.0 - v.value() : v.value());
   }
   Array<float, 1> oss_refl(1.0 - oss_emiss);
 
@@ -153,20 +204,26 @@ Spectrum OssForwardModel::radiance(int sensor_index, bool skip_jacobian) const
 
     res.resize(rad.rows(), num_state_variables);
     /* Fill in jacobians according to retrieval flags */
+    Range ra = Range::all();
+    Array<double, 2> jac(res.jacobian());
     // The flags give framework's level indexes (top of the atmosphere
-    // first), OSS's Jacobians go from the surface up.
+    // first), OSS's Jacobians go from the surface up, as do the profiles
+    // it was given.
     int num_level = pressure->number_level();
-    auto oss_level = [&](int level) {
-      range_check(level, 0, num_level);
-      return num_level - 1 - level;
+    auto oss_levels = [&](const Array<int, 1>& Level) {
+      Array<int, 1> r(Level.rows());
+      for(int i = 0; i < r.rows(); ++i) {
+        range_check(Level(i), 0, num_level);
+        r(i) = num_level - 1 - Level(i);
+      }
+      return r;
     };
     int sv_idx = 0;
-    for(const int& temp_level : retrieval_flags->temp_levels()) {
-      // std::cout << "Retrieving temp level " << temp_level << "\n";
-      res.jacobian()(Range::all(), sv_idx) =
-          modified_outputs->xk_temp.value(Range::all(), oss_level(temp_level));
-      sv_idx++;
-    }
+    Array<int, 1> temp_levels(oss_levels(retrieval_flags->temp_levels()));
+    fill_jacobian(
+        Array<double, 2>(cast<double>(modified_outputs->xk_temp.value)),
+        temperature_grid.value, temp_levels, sv_idx, "the temperature", jac);
+    sv_idx += temp_levels.rows();
 
     Array<bool, 1> skin_temp_sensors(retrieval_flags->skin_temp_sensors());
     for(int skin_temp_sensor_idx = 0;
@@ -176,46 +233,71 @@ Spectrum OssForwardModel::radiance(int sensor_index, bool skip_jacobian) const
         // If we are not currently modeling the radiance for a given sensor channel
         // then set the jacobians to zero since it still is part of the retrieval
         // vector structure
+        jac(ra, sv_idx) = 0.0;
         if(sensor_index == skin_temp_sensor_idx) {
-          res.jacobian()(Range::all(), sv_idx) =
-              modified_outputs->xk_tskin.value;
-        } else {
-          res.jacobian()(Range::all(), sv_idx) = 0.0;
+          Array<double, 2> dy_dq(rad.rows(), 1);
+          dy_dq(ra, 0) = cast<double>(modified_outputs->xk_tskin.value);
+          ArrayAd<double, 1> q(1, skin_temp.number_variable());
+          q(0) = skin_temp;
+          Array<int, 1> index(1);
+          index = 0;
+          fill_jacobian(dy_dq, q, index, sv_idx, "the skin temperature", jac);
         }
         sv_idx++;
       }
     }
 
     int gas_jacob_index = 0;
-    for(const Array<int, 1>& gas_levels_for_gas :
-        retrieval_flags->gas_levels()) {
-      if(gas_levels_for_gas.rows()) {
-        for(const int& gas_level : gas_levels_for_gas) {
-          // std::cout << "Retrieving level " << gas_level << " of gas jacobian " << gas_jacob_index << "\n";
-          res.jacobian()(Range::all(), sv_idx) =
-              modified_outputs->xk_out_gas.value(gas_jacob_index, Range::all(),
-                                                 oss_level(gas_level));
-          sv_idx++;
+    std::vector<Array<int, 1>> gas_levels(retrieval_flags->gas_levels());
+    for(std::size_t gas_index = 0; gas_index < gas_levels.size(); ++gas_index) {
+      if(gas_levels[gas_index].rows() == 0)
+        continue;
+      // OSS's derivative is by the logarithm of the VMR
+      const Array<double, 1>& v = vmr_grid[gas_index].value();
+      Array<double, 2> dy_dvmr(rad.rows(), num_level);
+      for(int i = 0; i < num_level; ++i) {
+        if(v(i) == 0) {
+          Exception e;
+          e << "OssForwardModel: " << vmr[gas_index]->gas_name()
+            << " is retrieved and has a VMR of 0 at a level, where OSS has no "
+            << "derivative (it is by the logarithm of the VMR)";
+          throw e;
         }
-        gas_jacob_index++;
+        dy_dvmr(ra, i) = cast<double>(modified_outputs->xk_out_gas.value(
+                             gas_jacob_index, ra, i)) /
+                         v(i);
       }
+      fill_jacobian(dy_dvmr, vmr_grid[gas_index],
+                    oss_levels(gas_levels[gas_index]), sv_idx,
+                    "the VMR of " + vmr[gas_index]->gas_name(), jac);
+      sv_idx += gas_levels[gas_index].rows();
+      gas_jacob_index++;
     }
 
-    int num_surf_grid = modified_outputs->xk_em.value.cols();
-    for(const int& surf_point : retrieval_flags->emissivity_flags()) {
-      range_check(surf_point, 0, num_surf_grid);
-      // std::cout << "Retrieving emissivity surface point " << surf_point << "\n";
-      res.jacobian()(Range::all(), sv_idx) =
-          modified_outputs->xk_em.value(Range::all(), surf_point);
-      sv_idx++;
-    }
-    for(const int& surf_point : retrieval_flags->reflectivity_flags()) {
-      range_check(surf_point, 0, num_surf_grid);
-      // std::cout << "Retrieving reflectivity surface point " << surf_point << "\n";
-      res.jacobian()(Range::all(), sv_idx) =
-          modified_outputs->xk_rf.value(Range::all(), surf_point);
-      sv_idx++;
-    }
+    // OSS has a derivative by the emissivity and one by the reflectivity,
+    // each with the other kept; here the two always add up to 1.
+    Array<double, 2> dy_demis(cast<double>(modified_outputs->xk_em.value) -
+                              cast<double>(modified_outputs->xk_rf.value));
+    int num_var = 0;
+    for(const auto& v : surface_value)
+      num_var = std::max(num_var, v.number_variable());
+    ArrayAd<double, 1> q(static_cast<int>(surface_value.size()), num_var);
+    for(std::size_t i = 0; i < surface_value.size(); ++i)
+      q(static_cast<int>(i)) = surface_value[i];
+    // The ground is one or the other. Without a state vector its flags
+    // stand for that quantity.
+    Array<int, 1> emis_points(retrieval_flags->emissivity_flags());
+    Array<int, 1> refl_points(retrieval_flags->reflectivity_flags());
+    if((emis_points.rows() > 0 && is_reflectivity && !q.is_constant()) ||
+       (refl_points.rows() > 0 && !is_reflectivity && !q.is_constant()))
+      throw Exception("OssForwardModel: the retrieval flags have the "
+                      "emissivity of a ground that gives the reflectivity, or "
+                      "the reverse");
+    fill_jacobian(dy_demis, q, emis_points, sv_idx, "the emissivity", jac);
+    sv_idx += emis_points.rows();
+    fill_jacobian(Array<double, 2>(-dy_demis), q, refl_points, sv_idx,
+                  "the reflectivity", jac);
+    sv_idx += refl_points.rows();
 
     if(sv_idx != num_state_variables) {
       throw Exception("Number of counted SV elements and actually assigned "

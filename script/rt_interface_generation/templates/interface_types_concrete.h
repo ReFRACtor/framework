@@ -7,6 +7,7 @@
 #include <boost/shared_ptr.hpp>
 
 #include "fp_exception.h"
+#include "fortran_array_shape.h"
 #include "fortran_string.h"
 {{ includes(addl_includes) }}
 

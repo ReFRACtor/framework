@@ -286,13 +286,6 @@ protected:
   // For conversion from jacobians wrt internal value to wrt input values
   // Size is num_layers x num_intermediate_jacobians x num_input_jacobians
   blitz::Array<double, 3> intermediate_jacobian_;
-
-  // Reflective surface
-  ArrayAd<double, 1> surface_reflective_parameters_;
-
-  // Thermal surface
-  ArrayAd<double, 1> atmosphere_blackbody_;
-  AutoDerivative<double> surface_blackbody_;
 private:
   FP_SERIALIZABLE();
 };
@@ -303,3 +296,4 @@ FP_EXPORT_KEY(AerosolPhaseFunctionHelper);
 FP_EXPORT_KEY(AerosolPhaseFunctionPassThruHelper);
 FP_EXPORT_KEY(AerosolPhaseFunctionComputeHelper);
 FP_EXPORT_KEY(OpticalPropertiesImpBase);
+FP_CLASS_VERSION(OpticalPropertiesImpBase, 1);

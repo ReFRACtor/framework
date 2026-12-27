@@ -4,6 +4,7 @@
 #include <blitz/array.h>
 
 #include "fp_exception.h"
+#include "fortran_array_shape.h"
 #include "fortran_string.h"
 #include "lidort_interface_types.h"
 #include "spurr_interface_masters.h"
@@ -2096,7 +2097,16 @@ private:
   boost::shared_ptr<Lidort_Sup_Inout> lidort_sup_;
 
   // Serialization support
-  Lidort_Brdf_Sup_Accessories() = default;
+  // Everything read_fortran_file fills in, for load()
+  Lidort_Brdf_Sup_Accessories()
+  {
+    brdf_sup_in_.reset(new Brdf_Sup_Inputs());
+    lidort_fixin_.reset(new Lidort_Fixed_Inputs());
+    lidort_modin_.reset(new Lidort_Modified_Inputs());
+    lidort_brdfcheck_status_.reset(new Lidort_Exception_Handling());
+    brdf_sup_out_.reset(new Brdf_Sup_Outputs());
+    lidort_sup_.reset(new Lidort_Sup_Inout());
+  }
   FP_SERIALIZABLE_WITH_SPLIT();
 };
 

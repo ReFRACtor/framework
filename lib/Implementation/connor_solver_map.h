@@ -129,6 +129,7 @@ public:
   // documentation in general).
 protected:
   void do_inversion();
+  bool problem_is_finite() const;
 
   //-----------------------------------------------------------------------
   /// If this isn't an empty string, save to this file in the first

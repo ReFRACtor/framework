@@ -1,4 +1,7 @@
 #include "connor_solver_map.h"
+#include <cmath>
+#include <limits>
+#include "fe_disable_exception.h"
 #include "chisq_convergence.h"
 #include "nlls_max_a_posteriori.h"
 #include "max_a_posteriori.h"
@@ -26,12 +29,18 @@ public:
   {
   }
   int expected_parameter_size() const override { return 5; }
+  /// The model gives this for one value, from evaluation number bad_from on
+  double bad_value = 0;
+  int bad_from = -1;
+  int num_eval = 0;
   void model_eval() override
   {
     const Array<double, 1>& x = parameters();
     M.resize(10);
     M = x(0) * x(0), x(1) * x(1), x(2) * x(2), x(3) * x(3), x(4) * x(4),
     x(0) + x(1), x(1) + x(2), 2 * x(1) + x(3), 2 * x(3) - x(4), 2 * x(2) + x(3);
+    if(bad_from >= 0 && num_eval++ >= bad_from)
+      M(4) = bad_value;
   }
   void jacobian_eval() override
   {
@@ -53,7 +62,8 @@ public:
   }
 };
 
-boost::shared_ptr<NLLSMaxAPosteriori> make_problem()
+boost::shared_ptr<NLLSMaxAPosteriori> make_problem(double Bad_value = 0,
+                                                   int Bad_from = -1)
 {
   Array<double, 1> msr(10), cov(10), apriori(5);
   Array<double, 2> apriori_cov(5, 5);
@@ -63,8 +73,10 @@ boost::shared_ptr<NLLSMaxAPosteriori> make_problem()
   apriori_cov = 0;
   for(int i = 0; i < 5; ++i)
     apriori_cov(i, i) = 1;
-  boost::shared_ptr<MaxAPosteriori> map =
+  boost::shared_ptr<MapProblem> map =
       boost::make_shared<MapProblem>(msr, cov, apriori, apriori_cov);
+  map->bad_value = Bad_value;
+  map->bad_from = Bad_from;
   boost::shared_ptr<NLLSMaxAPosteriori> nlls =
       boost::make_shared<NLLSMaxAPosteriori>(map);
   Array<double, 1> x0(5);
@@ -103,6 +115,29 @@ BOOST_AUTO_TEST_CASE(solve)
   REFRACTOR_CHECK_SNAPSHOT_TOL("chisq_measured",
                                cs.fit_statistic().chisq_measured, 1e-6);
   BOOST_CHECK_EQUAL(cs.print_to_string(), "ConnorSolverMAP");
+}
+
+// A model that gives a value that isn't finite, at the start or after some
+// steps, ends the solver at once with ERROR, as NLLSSolverLM does. The trap for
+// invalid operations is off: the cost is calculated before the check.
+// Origin: bug 101, triage T22
+BOOST_AUTO_TEST_CASE(model_not_finite)
+{
+  FeDisableException disable_fp;
+  for(double v : {std::numeric_limits<double>::quiet_NaN(),
+                  std::numeric_limits<double>::infinity()})
+    for(int from : {0, 2}) {
+      boost::shared_ptr<NLLSMaxAPosteriori> nlls = make_problem(v, from);
+      ConnorSolverMAP cs(nlls, boost::make_shared<ChisqConvergence>(), 100);
+      cs.solve();
+      BOOST_CHECK_EQUAL(static_cast<int>(cs.status()),
+                        static_cast<int>(IterativeSolver::ERROR));
+      BOOST_CHECK(!cs.fit_statistic().fit_succeeded);
+      BOOST_CHECK_LE(cs.number_iteration(), from);
+      Array<double, 1> x(nlls->parameters());
+      for(int i = 0; i < x.rows(); ++i)
+        BOOST_CHECK(std::isfinite(x(i)));
+    }
 }
 
 // Origin: plan FT9 step 4c
