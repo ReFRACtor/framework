@@ -1,6 +1,6 @@
 #ifndef COST_FUNC_H
 #define COST_FUNC_H
-#include <problem_state.h>
+#include "problem_state.h"
 
 namespace FullPhysics {
 

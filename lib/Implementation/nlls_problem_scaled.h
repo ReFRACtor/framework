@@ -1,6 +1,6 @@
 #ifndef NLLS_PROBLEM_SCALEDH
 #define NLLS_PROBLEM_SCALEDH
-#include <nlls_problem.h>
+#include "nlls_problem.h"
 #include <boost/shared_ptr.hpp>
 
 namespace FullPhysics {

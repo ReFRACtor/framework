@@ -1,6 +1,6 @@
 #ifndef MAX_LIKELIHOOD_H
 #define MAX_LIKELIHOOD_H
-#include <model_measure.h>
+#include "model_measure.h"
 
 namespace FullPhysics {
 

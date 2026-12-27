@@ -1,6 +1,6 @@
 #ifndef FM_NLLS_PROBLEM
 #define FM_NLLS_PROBLEM
-#include <nlls_problem.h>
+#include "nlls_problem.h"
 #include "state_vector.h"
 #include "forward_model.h"
 #include <boost/shared_ptr.hpp>

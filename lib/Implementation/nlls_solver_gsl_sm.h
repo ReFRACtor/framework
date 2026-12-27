@@ -2,7 +2,7 @@
 #define NLLS_SOLVER_GSL_SM_H
 
 #include <gsl/gsl_multifit_nlinear.h>
-#include <nlls_solver.h>
+#include "nlls_solver.h"
 
 namespace FullPhysics {
 

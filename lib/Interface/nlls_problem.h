@@ -1,6 +1,6 @@
 #ifndef NLLS_PROBLEM_H
 #define NLLS_PROBLEM_H
-#include <cost_func_diff.h>
+#include "cost_func_diff.h"
 
 namespace FullPhysics {
 

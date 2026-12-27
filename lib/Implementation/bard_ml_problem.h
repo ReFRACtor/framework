@@ -1,7 +1,7 @@
 #ifndef BARD_ML_PROBLEM
 #define BARD_ML_PROBLEM
-#include <max_likelihood.h>
-#include <model_measure_bard.h>
+#include "max_likelihood.h"
+#include "model_measure_bard.h"
 
 namespace FullPhysics {
 

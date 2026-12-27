@@ -1,6 +1,6 @@
 #ifndef NLLS_SOLVER_GSL_LMDER_H
 #define NLLS_SOLVER_GSL_LMDER_H
-#include <nlls_solver_gsl.h>
+#include "nlls_solver_gsl.h"
 
 namespace FullPhysics {
 /******************************************************************

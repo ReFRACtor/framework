@@ -1,7 +1,7 @@
 #ifndef COST_MINIMIZER_GSL_H
 #define COST_MINIMIZER_GSL_H
 #include <gsl/gsl_multimin.h>
-#include <cost_minimizer.h>
+#include "cost_minimizer.h"
 
 namespace FullPhysics {
 /******************************************************************

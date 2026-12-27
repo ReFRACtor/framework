@@ -1,6 +1,6 @@
 #ifndef COST_FUNC_DIFF_STATE_H
 #define COST_FUNC_DIFF_STATE_H
-#include <cost_func_state.h>
+#include "cost_func_state.h"
 
 namespace FullPhysics {
 

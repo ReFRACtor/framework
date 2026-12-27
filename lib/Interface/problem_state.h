@@ -1,6 +1,6 @@
 #ifndef PROBLEM_STATE_H
 #define PROBLEM_STATE_H
-#include <printable.h>
+#include "printable.h"
 #include <blitz/array.h>
 
 namespace FullPhysics {

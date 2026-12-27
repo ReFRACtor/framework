@@ -1,7 +1,7 @@
 #ifndef MAX_A_POSTERIORI_STANDARD_H
 #define MAX_A_POSTERIORI_STANDARD_H
-#include <max_a_posteriori.h>
-#include <model_measure_standard.h>
+#include "max_a_posteriori.h"
+#include "model_measure_standard.h"
 
 namespace FullPhysics {
 /******************************************************************

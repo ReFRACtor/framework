@@ -1,11 +1,11 @@
 #ifndef CONNOR_SOLVER_MAP_H
 #define CONNOR_SOLVER_MAP_H
-#include <nlls_solver.h>
-#include <nlls_max_a_posteriori.h>
-#include <nlls_problem_scaled.h>
-#include <max_a_posteriori.h>
-#include <convergence_check.h>
-#include <observer.h>
+#include "nlls_solver.h"
+#include "nlls_max_a_posteriori.h"
+#include "nlls_problem_scaled.h"
+#include "max_a_posteriori.h"
+#include "convergence_check.h"
+#include "observer.h"
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
 

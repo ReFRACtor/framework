@@ -1,8 +1,8 @@
 #ifndef NLLS_MAX_A_POSTERIORI_H
 #define NLLS_MAX_A_POSTERIORI_H
-#include <max_a_posteriori.h>
-#include <nlls_problem.h>
-#include <nlls_problem_state.h>
+#include "max_a_posteriori.h"
+#include "nlls_problem.h"
+#include "nlls_problem_state.h"
 #include <boost/shared_ptr.hpp>
 
 namespace FullPhysics {

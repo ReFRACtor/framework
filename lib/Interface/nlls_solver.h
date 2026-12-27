@@ -1,7 +1,7 @@
 #ifndef NLLS_SOLVER_H
 #define NLLS_SOLVER_H
-#include <iterative_solver_der.h>
-#include <nlls_problem.h>
+#include "iterative_solver_der.h"
+#include "nlls_problem.h"
 
 namespace FullPhysics {
 

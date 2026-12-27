@@ -4,7 +4,7 @@
 #include <gsl/gsl_vector.h>
 #include <gsl/gsl_matrix.h>
 #include <gsl/gsl_multifit_nlinear.h>
-#include <nlls_problem.h>
+#include "nlls_problem.h"
 
 int gsl_sm_lsp_f(const gsl_vector* x, void* data, gsl_vector* f);
 int gsl_sm_lsp_j(const gsl_vector* x, void* data, gsl_matrix* j);

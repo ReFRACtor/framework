@@ -1,6 +1,6 @@
 #ifndef MAX_A_POSTERIORI_H
 #define MAX_A_POSTERIORI_H
-#include <model_measure.h>
+#include "model_measure.h"
 
 namespace FullPhysics {
 

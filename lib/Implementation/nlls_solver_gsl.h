@@ -1,7 +1,7 @@
 #ifndef NLLS_SOLVER_GSL_H
 #define NLLS_SOLVER_GSL_H
 #include <gsl/gsl_multifit_nlin.h>
-#include <nlls_solver.h>
+#include "nlls_solver.h"
 
 namespace FullPhysics {
 /******************************************************************

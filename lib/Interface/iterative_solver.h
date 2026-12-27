@@ -1,10 +1,10 @@
 #ifndef ITERATIVE_SOLVER_H
 #define ITERATIVE_SOLVER_H
 #include <vector>
-#include <printable.h>
+#include "printable.h"
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
-#include <cost_func.h>
+#include "cost_func.h"
 #include "observer.h"
 
 namespace FullPhysics {

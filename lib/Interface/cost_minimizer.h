@@ -1,7 +1,7 @@
 #ifndef COST_MINIMIZER_H
 #define COST_MINIMIZER_H
-#include <iterative_solver.h>
-#include <cost_func.h>
+#include "iterative_solver.h"
+#include "cost_func.h"
 
 namespace FullPhysics {
 
