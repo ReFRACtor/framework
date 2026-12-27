@@ -60,11 +60,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Return the initial state vector to use.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Return the initial state vector to use.
+//-----------------------------------------------------------------------
 
-    blitz::Array<double, 1> CompositeInitialGuess::initial_guess() const
+blitz::Array<double, 1> CompositeInitialGuess::initial_guess() const
 {
   blitz::Array<double, 1> res(number_element());
   int index = 0;

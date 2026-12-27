@@ -25,11 +25,9 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        MaxAPosteriori::MaxAPosteriori(
-            const blitz::Array<double, 1>& a_priori_params,
-            const blitz::Array<double, 2>& a_priori_cov)
-  : Xa(a_priori_params.copy()),
-Sa(a_priori_cov.copy())
+MaxAPosteriori::MaxAPosteriori(const blitz::Array<double, 1>& a_priori_params,
+                               const blitz::Array<double, 2>& a_priori_cov)
+  : Xa(a_priori_params.copy()), Sa(a_priori_cov.copy())
 {
   if(Xa.rows() <= 0)
     throw Exception("The size of the a priori parameter values array is zero.");

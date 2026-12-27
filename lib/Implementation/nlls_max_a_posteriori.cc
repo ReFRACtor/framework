@@ -25,7 +25,7 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-            Array<double, 1> NLLSMaxAPosteriori::residual()
+Array<double, 1> NLLSMaxAPosteriori::residual()
 {
   if(R.size() <= 0) {
 

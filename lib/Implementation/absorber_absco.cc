@@ -54,16 +54,17 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //----------------------------------------------------------------
-    /// This is the portion of the optical depth calculation integrand
-    /// that is independent on the wave number. We separate this out
-    /// because we can calculate this portion once and cache it.
-    /// This only changes if the Pressure, Temperature, Altitude, or VMR has
-    /// changed (e.g., the state vector is updated).
-    //----------------------------------------------------------------
+//----------------------------------------------------------------
+/// This is the portion of the optical depth calculation integrand
+/// that is independent on the wave number. We separate this out
+/// because we can calculate this portion once and cache it.
+/// This only changes if the Pressure, Temperature, Altitude, or VMR has
+/// changed (e.g., the state vector is updated).
+//----------------------------------------------------------------
 
-    AutoDerivativeWithUnit<double> AbsorberAbsco::integrand_independent_wn(
-        int Spec_index, int Species_index, const DoubleWithUnit& P) const
+AutoDerivativeWithUnit<double>
+AbsorberAbsco::integrand_independent_wn(int Spec_index, int Species_index,
+                                        const DoubleWithUnit& P) const
 {
   return vmr_func(Species_index, P) * c->avogadro_constant() /
          (gravity_func(Spec_index, P) *

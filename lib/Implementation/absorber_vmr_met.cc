@@ -29,16 +29,14 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
 
-    AbsorberVmrMet::AbsorberVmrMet(
-        const boost::shared_ptr<Meteorology>& Met_file,
-        const boost::shared_ptr<Pressure>& Press, double Scale,
-        const std::string& Gas_name)
-  : AbsorberVmrScaled(Press, Scale, Gas_name),
-met(Met_file)
+AbsorberVmrMet::AbsorberVmrMet(const boost::shared_ptr<Meteorology>& Met_file,
+                               const boost::shared_ptr<Pressure>& Press,
+                               double Scale, const std::string& Gas_name)
+  : AbsorberVmrScaled(Press, Scale, Gas_name), met(Met_file)
 {
   std::string gname = gas_name();
   boost::to_upper(gname);

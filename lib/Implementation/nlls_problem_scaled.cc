@@ -39,10 +39,9 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        NLLSProblemScaled::NLLSProblemScaled(
-            const Array<double, 1>& s, const boost::shared_ptr<NLLSProblem>& p)
-  : NLLSProblem(),
-S(s.copy()), P(p)
+NLLSProblemScaled::NLLSProblemScaled(const Array<double, 1>& s,
+                                     const boost::shared_ptr<NLLSProblem>& p)
+  : NLLSProblem(), S(s.copy()), P(p)
 {
   if(s.rows() != P->expected_parameter_size()) {
     Exception e;

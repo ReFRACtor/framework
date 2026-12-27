@@ -23,25 +23,25 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Create a SolarDopplerShiftDistanceVelocity.
-    ///
-    /// \param Solar_distance The distance between observed surface and sun
-    /// \param Solar_relative_velocity The velocity of the sun along the
-    ///    observed sounding location/sun vector. This includes the
-    ///    rotation of the earth. Positive indicates the sun is moving
-    ///    away from the point.
-    /// \param Apply_doppler_shift Indicates if we should apply the
-    ///    doppler shift or not. If this is false, then we just
-    ///    pass the wave numbers through unchanged in doppler_stretch.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Create a SolarDopplerShiftDistanceVelocity.
+///
+/// \param Solar_distance The distance between observed surface and sun
+/// \param Solar_relative_velocity The velocity of the sun along the
+///    observed sounding location/sun vector. This includes the
+///    rotation of the earth. Positive indicates the sun is moving
+///    away from the point.
+/// \param Apply_doppler_shift Indicates if we should apply the
+///    doppler shift or not. If this is false, then we just
+///    pass the wave numbers through unchanged in doppler_stretch.
+//-----------------------------------------------------------------------
 
-    SolarDopplerShiftDistanceVelocity::SolarDopplerShiftDistanceVelocity(
-        const DoubleWithUnit& Solar_distance,
-        const DoubleWithUnit& Solar_relative_velocity, bool Apply_doppler_shift)
+SolarDopplerShiftDistanceVelocity::SolarDopplerShiftDistanceVelocity(
+    const DoubleWithUnit& Solar_distance,
+    const DoubleWithUnit& Solar_relative_velocity, bool Apply_doppler_shift)
   : solar_distance_(Solar_distance),
-solar_relative_velocity_(Solar_relative_velocity),
-apply_doppler_shift_(Apply_doppler_shift)
+    solar_relative_velocity_(Solar_relative_velocity),
+    apply_doppler_shift_(Apply_doppler_shift)
 {
   doppler_shift_ = (solar_relative_velocity_ / OldConstant::speed_of_light)
                        .convert(units::dimensionless)

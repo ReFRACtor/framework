@@ -26,9 +26,9 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-            GroundCoxmunk::GroundCoxmunk(
-                double Windspeed, const blitz::Array<double, 1>& Refr_index,
-                boost::shared_ptr<StateMapping> Mapping)
+GroundCoxmunk::GroundCoxmunk(double Windspeed,
+                             const blitz::Array<double, 1>& Refr_index,
+                             boost::shared_ptr<StateMapping> Mapping)
   : refractive_index_(Refr_index)
 {
   SubStateVectorArray<Ground>::init(Windspeed, Mapping);

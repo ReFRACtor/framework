@@ -78,47 +78,47 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor. Note that we can run in two modes, either we are
-    /// doing a polarization correction to an underlying multi-scatter RT
-    /// code, or we are just doing a single-scatter calculation in the
-    /// LRad alone. This constructor sets up for the mult-scatter
-    /// correction.
-    ///
-    /// \param Rt RT to apply polarization correction to.
-    /// \param Spec_bound Spectral window bounds for each spectrometer.
-    /// \param Sza Solar zenith angle. This is in degrees, and should be
-    ///     in the range 0 to 90, and have size number_spectrometer()
-    /// \param Zen Zenith angle (degrees), in range 0 to 90, and have size
-    ///      number_spectrometer()
-    /// \param Azm Azimuth angle (degrees), in range 0 to 360, and have size
-    ///      number_spectrometer()
-    /// \param Pure_nadir If true then scene is purely nadir
-    /// \param Use_first_order_scatt_calc Use the first order of scattering
-    ///      calculation from LRad since it is a faster calculation than
-    ///      by most other radiative transfers. If using two RTs together
-    ///      the other RT must only calculate the multiple scattering component
-    ///      of the stokes vector.
-    /// \param Do_second_order If true, we do second order corrections
-    /// \param Spectrum_spacing The spectrum spacing
-    /// \param ps_mode Which pseudo spherical mode to use:
-    ///        REGULAR, ENHANCED, PLANE_PARALLEL, DETECT
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor. Note that we can run in two modes, either we are
+/// doing a polarization correction to an underlying multi-scatter RT
+/// code, or we are just doing a single-scatter calculation in the
+/// LRad alone. This constructor sets up for the mult-scatter
+/// correction.
+///
+/// \param Rt RT to apply polarization correction to.
+/// \param Spec_bound Spectral window bounds for each spectrometer.
+/// \param Sza Solar zenith angle. This is in degrees, and should be
+///     in the range 0 to 90, and have size number_spectrometer()
+/// \param Zen Zenith angle (degrees), in range 0 to 90, and have size
+///      number_spectrometer()
+/// \param Azm Azimuth angle (degrees), in range 0 to 360, and have size
+///      number_spectrometer()
+/// \param Pure_nadir If true then scene is purely nadir
+/// \param Use_first_order_scatt_calc Use the first order of scattering
+///      calculation from LRad since it is a faster calculation than
+///      by most other radiative transfers. If using two RTs together
+///      the other RT must only calculate the multiple scattering component
+///      of the stokes vector.
+/// \param Do_second_order If true, we do second order corrections
+/// \param Spectrum_spacing The spectrum spacing
+/// \param ps_mode Which pseudo spherical mode to use:
+///        REGULAR, ENHANCED, PLANE_PARALLEL, DETECT
+//-----------------------------------------------------------------------
 
-    LRadRt::LRadRt(const boost::shared_ptr<RadiativeTransferSingleWn>& Rt,
-                   const SpectralBound& Spec_bound,
-                   const blitz::Array<double, 1>& Sza,
-                   const blitz::Array<double, 1>& Zen,
-                   const blitz::Array<double, 1>& Azm, bool Pure_nadir,
-                   bool Use_first_order_scatt_calc, bool Do_second_order,
-                   double Spectrum_spacing, const LRadDriver::PsMode Ps_mode)
+LRadRt::LRadRt(const boost::shared_ptr<RadiativeTransferSingleWn>& Rt,
+               const SpectralBound& Spec_bound,
+               const blitz::Array<double, 1>& Sza,
+               const blitz::Array<double, 1>& Zen,
+               const blitz::Array<double, 1>& Azm, bool Pure_nadir,
+               bool Use_first_order_scatt_calc, bool Do_second_order,
+               double Spectrum_spacing, const LRadDriver::PsMode Ps_mode)
   : RadiativeTransferSingleWn(Rt->stokes_coefficient(), Rt->atmosphere_ptr()),
-LRadRtBase(Rt->atmosphere_ptr(), Spec_bound, Sza, Zen, Azm, Pure_nadir,
-           Rt->number_stokes(), Use_first_order_scatt_calc, Do_second_order,
-           Rt->number_stream(), Spectrum_spacing, Ps_mode,
-           true // Use TMS correction, have RT
-           ),
-rt(Rt)
+    LRadRtBase(Rt->atmosphere_ptr(), Spec_bound, Sza, Zen, Azm, Pure_nadir,
+               Rt->number_stokes(), Use_first_order_scatt_calc, Do_second_order,
+               Rt->number_stream(), Spectrum_spacing, Ps_mode,
+               true // Use TMS correction, have RT
+               ),
+    rt(Rt)
 {
 }
 

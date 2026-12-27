@@ -23,11 +23,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
-    StokesCoefficientConstant::StokesCoefficientConstant(
-        const blitz::Array<double, 2>& Stokes_coeff)
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
+StokesCoefficientConstant::StokesCoefficientConstant(
+    const blitz::Array<double, 2>& Stokes_coeff)
 {
   stokes_coeff.resize(Stokes_coeff.shape(), 0);
   stokes_coeff = Stokes_coeff;

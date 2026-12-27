@@ -48,8 +48,8 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    // Threshold for switching from log linear to linear interpolation.
-    const double log_threshold = 100;
+// Threshold for switching from log linear to linear interpolation.
+const double log_threshold = 100;
 
 //-----------------------------------------------------------------------
 /// Create a object that uses the low stream RT + LSI corrections

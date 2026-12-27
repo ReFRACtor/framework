@@ -61,11 +61,9 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        ChapmanBoaRT::ChapmanBoaRT(
-            const boost::shared_ptr<AtmosphereStandard>& Atm,
-            const blitz::Array<double, 1>& Sza)
-  : atm(Atm),
-sza(Sza)
+ChapmanBoaRT::ChapmanBoaRT(const boost::shared_ptr<AtmosphereStandard>& Atm,
+                           const blitz::Array<double, 1>& Sza)
+  : atm(Atm), sza(Sza)
 {
   init();
 }

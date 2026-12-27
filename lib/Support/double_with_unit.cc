@@ -38,13 +38,14 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Variation of convert_wave that also handles the units of
-    /// sample_index.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Variation of convert_wave that also handles the units of
+/// sample_index.
+//-----------------------------------------------------------------------
 
-    DoubleWithUnit DoubleWithUnit::convert_wave(
-        const Unit& R, const SpectralDomain& Pixel_grid) const
+DoubleWithUnit
+DoubleWithUnit::convert_wave(const Unit& R,
+                             const SpectralDomain& Pixel_grid) const
 {
   if(units.is_commensurate(units::sample_index)) {
     int ind = static_cast<int>(round(value)) - 1;

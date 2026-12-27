@@ -208,21 +208,21 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    // Azimuth is modified because the convention used by the OCO L1B file is to
-    // take both solar and observation angles as viewed from an observer
-    // standing in the FOV.  In this convention, the convention for glint
-    // would be a relative azimuth difference of 180 degrees, as the
-    // spacecraft and sun would be on opposite sides of the sky. However, the
-    // radiative transfer convention is that the azimuth angles must be the
-    // same for glint (it is "follow the photons" convention). However, we'd
-    // like the solar azimuth to not be changed, so as to continue to agree
-    // with zenith, so this change of the observation azimuth has the effect
-    // of putting everything in a "reverse follow-the-photons" convention,
-    // where we look from the satellite to the FOV, then from the FOV to the
-    // sun.  Note that because of an old historical reason, however, both
-    // zenith angles remain > 0 and < 90, even in the RT convention.
+// Azimuth is modified because the convention used by the OCO L1B file is to
+// take both solar and observation angles as viewed from an observer
+// standing in the FOV.  In this convention, the convention for glint
+// would be a relative azimuth difference of 180 degrees, as the
+// spacecraft and sun would be on opposite sides of the sky. However, the
+// radiative transfer convention is that the azimuth angles must be the
+// same for glint (it is "follow the photons" convention). However, we'd
+// like the solar azimuth to not be changed, so as to continue to agree
+// with zenith, so this change of the observation azimuth has the effect
+// of putting everything in a "reverse follow-the-photons" convention,
+// where we look from the satellite to the FOV, then from the FOV to the
+// sun.  Note that because of an old historical reason, however, both
+// zenith angles remain > 0 and < 90, even in the RT convention.
 
-    DoubleWithUnit Level1b::relative_azimuth(int Spec_index) const
+DoubleWithUnit Level1b::relative_azimuth(int Spec_index) const
 {
   Unit orig_unit = sounding_azimuth(Spec_index).units;
   double res = (180 + sounding_azimuth(Spec_index).convert(units::deg).value) -

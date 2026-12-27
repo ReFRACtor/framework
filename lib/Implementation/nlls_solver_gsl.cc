@@ -40,8 +40,7 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        void print_state(unsigned int iter, gsl_multifit_fdfsolver* s,
-                         int status)
+void print_state(unsigned int iter, gsl_multifit_fdfsolver* s, int status)
 {
   double c = gsl_blas_dnrm2(gsl_multifit_fdfsolver_residual(s));
   printf("Solver '%s';  iter = %3u;  (|f(x)|^2)/2 = %g;  status = %s\n",

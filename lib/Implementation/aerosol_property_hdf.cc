@@ -25,15 +25,14 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Read the given group in the given file for the aerosol properties.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Read the given group in the given file for the aerosol properties.
+//-----------------------------------------------------------------------
 
-    AerosolPropertyHdf::AerosolPropertyHdf(
-        const HdfFile& F, const std::string& Group_name,
-        const boost::shared_ptr<Pressure>& Press)
-  : hdf_file(F.file_name()),
-hdf_group(Group_name)
+AerosolPropertyHdf::AerosolPropertyHdf(const HdfFile& F,
+                                       const std::string& Group_name,
+                                       const boost::shared_ptr<Pressure>& Press)
+  : hdf_file(F.file_name()), hdf_group(Group_name)
 {
   press = Press;
   Array<double, 1> wn(F.read_field<double, 1>(Group_name + "/wave_number"));

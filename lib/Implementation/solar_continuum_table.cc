@@ -27,19 +27,19 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor. There are two conventions used for the reported solar
-    /// spectrum. For OCO, we give the results as ph/s/m^2/micron, while
-    /// for GOSAT we convert using the number of photons at each
-    /// wavenumber to give W/m^2/cm^-1. You can choose the convention used
-    /// by specifying if we Convert_from_photon or not.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor. There are two conventions used for the reported solar
+/// spectrum. For OCO, we give the results as ph/s/m^2/micron, while
+/// for GOSAT we convert using the number of photons at each
+/// wavenumber to give W/m^2/cm^-1. You can choose the convention used
+/// by specifying if we Convert_from_photon or not.
+//-----------------------------------------------------------------------
 
-    SolarContinuumTable::SolarContinuumTable(const HdfFile& F,
-                                             const std::string& Hdf_group,
-                                             bool Convert_from_photon)
-  : convert_from_photon(Convert_from_photon),
-hdf_file_name(F.file_name()), hdf_group(Hdf_group)
+SolarContinuumTable::SolarContinuumTable(const HdfFile& F,
+                                         const std::string& Hdf_group,
+                                         bool Convert_from_photon)
+  : convert_from_photon(Convert_from_photon), hdf_file_name(F.file_name()),
+    hdf_group(Hdf_group)
 {
   ArrayWithUnit<double, 1> sdom =
       F.read_field_with_unit<double, 1>(Hdf_group + "/wavenumber");

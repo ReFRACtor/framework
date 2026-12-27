@@ -45,14 +45,13 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor. The units indicate if the data passed in is
-    /// wavenumber (1/Length) or wavelength (Length)
-    //-----------------------------------------------------------------------
-    SpectralDomain::SpectralDomain(const ArrayAd<double, 1>& Data,
-                                   const Unit& Units)
-  : data_(Data),
-units_(Units)
+//-----------------------------------------------------------------------
+/// Constructor. The units indicate if the data passed in is
+/// wavenumber (1/Length) or wavelength (Length)
+//-----------------------------------------------------------------------
+SpectralDomain::SpectralDomain(const ArrayAd<double, 1>& Data,
+                               const Unit& Units)
+  : data_(Data), units_(Units)
 {
   if(!Units.is_commensurate(units::micron) &&
      !Units.is_commensurate(units::inv_cm)) {

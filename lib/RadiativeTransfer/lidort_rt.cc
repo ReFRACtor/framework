@@ -65,35 +65,35 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    ///
-    /// \param Atm The atmpsphere to use
-    /// \param Stokes_coef The Stokes coefficients.
-    /// \param Sza Solar zenith angle. This is in degrees, and should be
-    ///     in the range 0 to 90, and have size number_spectrometer()
-    /// \param Zen Zenith angle (degrees), in range 0 to 90, and have size
-    ///      number_spectrometer()
-    /// \param Azm Azimuth angle (degrees), in range 0 to 360, and have size
-    ///      number_spectrometer()
-    /// \param Pure_nadir Flag for controlling azimuth dependence in the
-    ///      output LIDORT will complain if user zenith is 0 and this is
-    ///      not set, when not using ss correction mode
-    /// \param Number_streams Number of streams to use
-    /// \param Number_moments Number of moments to use in phase function (-1 to use
-    ///     full resolution
-    /// \param Do_multi_scatt_only Whether to do multiple scattering calculations
-    ///     only
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+///
+/// \param Atm The atmpsphere to use
+/// \param Stokes_coef The Stokes coefficients.
+/// \param Sza Solar zenith angle. This is in degrees, and should be
+///     in the range 0 to 90, and have size number_spectrometer()
+/// \param Zen Zenith angle (degrees), in range 0 to 90, and have size
+///      number_spectrometer()
+/// \param Azm Azimuth angle (degrees), in range 0 to 360, and have size
+///      number_spectrometer()
+/// \param Pure_nadir Flag for controlling azimuth dependence in the
+///      output LIDORT will complain if user zenith is 0 and this is
+///      not set, when not using ss correction mode
+/// \param Number_streams Number of streams to use
+/// \param Number_moments Number of moments to use in phase function (-1 to use
+///     full resolution
+/// \param Do_multi_scatt_only Whether to do multiple scattering calculations
+///     only
+//-----------------------------------------------------------------------
 
-    LidortRt::LidortRt(const boost::shared_ptr<RtAtmosphere>& Atm,
-                       const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
-                       const blitz::Array<double, 1>& Sza,
-                       const blitz::Array<double, 1>& Zen,
-                       const blitz::Array<double, 1>& Azm, bool Pure_nadir,
-                       int Number_streams, int Number_moments,
-                       bool Do_multi_scatt_only, bool Do_solar_sources,
-                       bool Do_thermal_emission, bool Do_thermal_scattering)
+LidortRt::LidortRt(const boost::shared_ptr<RtAtmosphere>& Atm,
+                   const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+                   const blitz::Array<double, 1>& Sza,
+                   const blitz::Array<double, 1>& Zen,
+                   const blitz::Array<double, 1>& Azm, bool Pure_nadir,
+                   int Number_streams, int Number_moments,
+                   bool Do_multi_scatt_only, bool Do_solar_sources,
+                   bool Do_thermal_emission, bool Do_thermal_scattering)
   : SpurrRt(Atm, Stokes_coef, Sza, Zen, Azm, Do_solar_sources,
             Do_thermal_emission)
 {

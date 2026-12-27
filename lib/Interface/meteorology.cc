@@ -52,8 +52,8 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        Array<double, 1> Meteorology::specific_humidity(
-            const Array<double, 1>& Pressure_level) const
+Array<double, 1>
+Meteorology::specific_humidity(const Array<double, 1>& Pressure_level) const
 {
   return interpolate_to_grid(specific_humidity(), Pressure_level);
 }

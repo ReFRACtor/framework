@@ -49,9 +49,8 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        InstrumentDoppler::InstrumentDoppler(
-            const DoubleWithUnit& Relative_velocity,
-            boost::shared_ptr<StateMapping> Mapping)
+InstrumentDoppler::InstrumentDoppler(const DoubleWithUnit& Relative_velocity,
+                                     boost::shared_ptr<StateMapping> Mapping)
   : vel_units(Relative_velocity.units)
 {
   Array<double, 1> c(1);

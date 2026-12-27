@@ -29,16 +29,15 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
 
-    PressureSigma::PressureSigma(const blitz::Array<double, 1>& A,
-                                 const blitz::Array<double, 1>& B,
-                                 double Surface_pressure,
-                                 Pressure::TypePreference Tpref)
-  : a_(A.copy()),
-b_(B.copy())
+PressureSigma::PressureSigma(const blitz::Array<double, 1>& A,
+                             const blitz::Array<double, 1>& B,
+                             double Surface_pressure,
+                             Pressure::TypePreference Tpref)
+  : a_(A.copy()), b_(B.copy())
 {
   if(A.rows() != B.rows())
     throw Exception(

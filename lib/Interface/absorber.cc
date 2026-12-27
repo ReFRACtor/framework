@@ -27,11 +27,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Timer for optical_depth_each_layer.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Timer for optical_depth_each_layer.
+//-----------------------------------------------------------------------
 
-    AccumulatedTimer Absorber::timer("Absorber optical_depth_each_layer");
+AccumulatedTimer Absorber::timer("Absorber optical_depth_each_layer");
 
 //-----------------------------------------------------------------------
 /// Map a gas name to the index number it appears in

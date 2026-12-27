@@ -26,14 +26,14 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    /// \param input_file HDF file with meteological data
-    /// \param observation_id Identifier string that is present in the observation_ids dataset
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+/// \param input_file HDF file with meteological data
+/// \param observation_id Identifier string that is present in the observation_ids dataset
+//-----------------------------------------------------------------------
 
-    ExampleMetFile::ExampleMetFile(const boost::shared_ptr<HdfFile>& input_file,
-                                   const std::string& observation_id)
+ExampleMetFile::ExampleMetFile(const boost::shared_ptr<HdfFile>& input_file,
+                               const std::string& observation_id)
   : input_(input_file)
 {
   ExampleObservationId<std::string> obs_id(input_file, "observation_ids",

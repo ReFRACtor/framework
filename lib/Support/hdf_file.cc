@@ -272,20 +272,18 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Open the given file with the given mode. Note that we call
-    /// expandvars on the Fname, so you can use all the standard shell
-    /// expansions in the file (e.g., "$abscodir/blah"). This can be
-    /// particular useful for serialization where you might serialize a
-    /// HdfFile on one system and load it on another. If the file name
-    /// include environment variables the expansion will work from one
-    /// system to the other (e.g., "/machine1/absco" and
-    /// "/machine2/otherpath/absco")
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Open the given file with the given mode. Note that we call
+/// expandvars on the Fname, so you can use all the standard shell
+/// expansions in the file (e.g., "$abscodir/blah"). This can be
+/// particular useful for serialization where you might serialize a
+/// HdfFile on one system and load it on another. If the file name
+/// include environment variables the expansion will work from one
+/// system to the other (e.g., "/machine1/absco" and
+/// "/machine2/otherpath/absco")
+//-----------------------------------------------------------------------
 
-    HdfFile::HdfFile(const std::string& Fname, Mode M)
-  : fname(Fname),
-mode_(M)
+HdfFile::HdfFile(const std::string& Fname, Mode M) : fname(Fname), mode_(M)
 {
   init();
 }

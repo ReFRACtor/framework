@@ -24,13 +24,12 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-            extern "C"
-{
-  void rayleigh_wrap(const double* wn, const double* depolar_fact,
-                     const double* a, const double* b,
-                     double* rayleigh_cross_section);
-  /* depolar_fact depolarization factor for air is 0.02790 (young, 1980) */
-  /* a and b are wavelength dependence coefficients for the refractive index
+extern "C" {
+void rayleigh_wrap(const double* wn, const double* depolar_fact,
+                   const double* a, const double* b,
+                   double* rayleigh_cross_section);
+/* depolar_fact depolarization factor for air is 0.02790 (young, 1980) */
+/* a and b are wavelength dependence coefficients for the refractive index
          (allen, 1964) (note: wavelengths must be in microns)
          For Earth, a = 2.871e-04, b = 5.67e-03 */
 }

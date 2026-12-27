@@ -42,46 +42,44 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    /// \param Merra_climatology The Merra climatology file
-    /// \param Aerosol_property The Aerosol property file
-    /// \param Latitude The latitude of the ground point
-    /// \param Longitude The longitude of the ground point
-    /// \param Press The Pressure object that gives the pressure grid.
-    /// \param Rh The RelativeHumidity object that gives the relative humidity.
-    /// \param Aerosol_cov The covariance matrix to use for each Aerosol.
-    /// \param Max_aod Maximum AOD cap for each composite type
-    /// \param Exp_aod Threshold for explained fraction of AOD
-    /// \param Min_types Minimum number of types to be selected
-    /// \param Max_types Maximum number of types to be selected
-    /// \param Linear_aod If true, then use linear aod rather than
-    ///    logarithmic aod.
-    /// \param Relative_humidity_aerosol If true, then use AerosolPropertyRhHdf
-    ///   instead of AerosolPropertyHdf which includes interpolation
-    ///    by relative humidity.
-    /// \param Max_residual Maximum resdidual in total AOD (either >
-    ///    threshold of fraction or < max residual will suffice
-    /// \param Reference_wn The wavenumber that Aext is given for. This
-    ///    is optional, the default value matches the reference band given
-    ///    in the ATB.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+/// \param Merra_climatology The Merra climatology file
+/// \param Aerosol_property The Aerosol property file
+/// \param Latitude The latitude of the ground point
+/// \param Longitude The longitude of the ground point
+/// \param Press The Pressure object that gives the pressure grid.
+/// \param Rh The RelativeHumidity object that gives the relative humidity.
+/// \param Aerosol_cov The covariance matrix to use for each Aerosol.
+/// \param Max_aod Maximum AOD cap for each composite type
+/// \param Exp_aod Threshold for explained fraction of AOD
+/// \param Min_types Minimum number of types to be selected
+/// \param Max_types Maximum number of types to be selected
+/// \param Linear_aod If true, then use linear aod rather than
+///    logarithmic aod.
+/// \param Relative_humidity_aerosol If true, then use AerosolPropertyRhHdf
+///   instead of AerosolPropertyHdf which includes interpolation
+///    by relative humidity.
+/// \param Max_residual Maximum resdidual in total AOD (either >
+///    threshold of fraction or < max residual will suffice
+/// \param Reference_wn The wavenumber that Aext is given for. This
+///    is optional, the default value matches the reference band given
+///    in the ATB.
+//-----------------------------------------------------------------------
 
-    MerraAerosol::MerraAerosol(const HdfFile& Merra_climatology,
-                               const HdfFile& Aerosol_property,
-                               DoubleWithUnit Latitude,
-                               DoubleWithUnit Longitude,
-                               const boost::shared_ptr<Pressure>& Press,
-                               const boost::shared_ptr<RelativeHumidity>& Rh,
-                               const blitz::Array<double, 2>& Aerosol_cov,
-                               double Max_aod, double Exp_aod, int Min_types,
-                               int Max_types, bool Linear_aod,
-                               bool Relative_humidity_aerosol,
-                               double Max_residual, double Reference_wn)
-  : linear_aod(Linear_aod),
-rh_aerosol(Relative_humidity_aerosol), press(Press), rh(Rh),
-ref_wn(Reference_wn), merra_fname(Merra_climatology.file_name()),
-prop_fname(Aerosol_property.file_name()), lat(Latitude), lon(Longitude)
+MerraAerosol::MerraAerosol(const HdfFile& Merra_climatology,
+                           const HdfFile& Aerosol_property,
+                           DoubleWithUnit Latitude, DoubleWithUnit Longitude,
+                           const boost::shared_ptr<Pressure>& Press,
+                           const boost::shared_ptr<RelativeHumidity>& Rh,
+                           const blitz::Array<double, 2>& Aerosol_cov,
+                           double Max_aod, double Exp_aod, int Min_types,
+                           int Max_types, bool Linear_aod,
+                           bool Relative_humidity_aerosol, double Max_residual,
+                           double Reference_wn)
+  : linear_aod(Linear_aod), rh_aerosol(Relative_humidity_aerosol), press(Press),
+    rh(Rh), ref_wn(Reference_wn), merra_fname(Merra_climatology.file_name()),
+    prop_fname(Aerosol_property.file_name()), lat(Latitude), lon(Longitude)
 {
   int lat_ind = file_index(Merra_climatology, "Latitude", Latitude);
   int lon_ind = file_index(Merra_climatology, "Longitude", Longitude, true);

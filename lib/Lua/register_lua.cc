@@ -99,14 +99,14 @@ REGISTER_LUA_CLASS(Unit)
 .def("conversion_to_si", &Unit::conversion_to_si)
 .def("is_commensurate", &Unit::is_commensurate)
 REGISTER_LUA_END()
-    // clang-format on
+// clang-format on
 
-    //-----------------------------------------------------------------------
-    /// Place all the classes that have registered with Lua into the given
-    /// instance of Lua.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Place all the classes that have registered with Lua into the given
+/// instance of Lua.
+//-----------------------------------------------------------------------
 
-    int RegisterLua::add_file_and_line(lua_State* L)
+int RegisterLua::add_file_and_line(lua_State* L)
 {
   lua_Debug d;
   lua_getstack(L, 1, &d);

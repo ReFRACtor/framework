@@ -32,13 +32,13 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Apply a spectral window to a SpectralDomain, returning the
-    /// possibly empty part of the domain that passes through the window.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Apply a spectral window to a SpectralDomain, returning the
+/// possibly empty part of the domain that passes through the window.
+//-----------------------------------------------------------------------
 
-    SpectralDomain SpectralWindow::apply(const SpectralDomain& Grid,
-                                         int Spec_index) const
+SpectralDomain SpectralWindow::apply(const SpectralDomain& Grid,
+                                     int Spec_index) const
 {
   std::vector<int> gi = grid_indexes(Grid, Spec_index);
   Array<double, 1> res(static_cast<int>(gi.size()));

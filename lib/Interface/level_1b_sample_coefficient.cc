@@ -58,8 +58,7 @@ REGISTER_LUA_END()
 
 #endif
 
-            SpectralDomain
-    Level1bSampleCoefficient::sample_grid(int sensor_index) const
+SpectralDomain Level1bSampleCoefficient::sample_grid(int sensor_index) const
 {
   ArrayWithUnit<double, 1> spec_coeffs =
       this->spectral_coefficient(sensor_index);

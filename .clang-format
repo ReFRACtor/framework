@@ -42,3 +42,6 @@ SpaceAfterTemplateKeyword: false
 SpaceBeforeParens: Never
 Standard: c++20
 UseTab: Never
+# framework's own: without it the first function after a Lua registration is
+# indented as if it continued it.
+StatementMacros: [REGISTER_LUA_END]

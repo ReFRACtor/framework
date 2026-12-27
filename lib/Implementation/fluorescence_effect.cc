@@ -32,16 +32,16 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        FluorescenceEffect::FluorescenceEffect(
-            const blitz::Array<double, 1>& Coeff,
-            const boost::shared_ptr<RtAtmosphere>& Atm,
-            const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
-            const DoubleWithUnit& Lza, const int Spec_index,
-            const DoubleWithUnit& Reference, const Unit& Retrieval_unit,
-            const boost::shared_ptr<StateMapping> Mapping)
-  : SpectrumEffectImpBase(Coeff, Mapping),
-lza(Lza), reference(Reference), retrieval_unit(Retrieval_unit),
-spec_index(Spec_index), stokes_coef(Stokes_coef)
+FluorescenceEffect::FluorescenceEffect(
+    const blitz::Array<double, 1>& Coeff,
+    const boost::shared_ptr<RtAtmosphere>& Atm,
+    const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+    const DoubleWithUnit& Lza, const int Spec_index,
+    const DoubleWithUnit& Reference, const Unit& Retrieval_unit,
+    const boost::shared_ptr<StateMapping> Mapping)
+  : SpectrumEffectImpBase(Coeff, Mapping), lza(Lza), reference(Reference),
+    retrieval_unit(Retrieval_unit), spec_index(Spec_index),
+    stokes_coef(Stokes_coef)
 {
   // We need to use the AtmosphereStandard specific interfaces
   atm_oco = boost::dynamic_pointer_cast<AtmosphereStandard>(Atm);

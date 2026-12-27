@@ -59,10 +59,10 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    // For debugging purposes, it can be useful to dump out the input
-    // used by this class. We'll leave this code in place, in case we
-    // need it again, but normally this turned off.
-    const bool dump_data = false;
+// For debugging purposes, it can be useful to dump out the input
+// used by this class. We'll leave this code in place, in case we
+// need it again, but normally this turned off.
+const bool dump_data = false;
 
 //-----------------------------------------------------------------------
 /// Constructor.

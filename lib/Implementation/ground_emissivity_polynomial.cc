@@ -29,13 +29,12 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-            GroundEmissivityPolynomial::GroundEmissivityPolynomial(
-                const blitz::Array<double, 2>& Spec_coeffs,
-                const ArrayWithUnit<double, 1>& Ref_points,
-                const std::vector<std::string>& Desc_band_names,
-                boost::shared_ptr<StateMapping> Mapping)
-  : reference_points(Ref_points),
-desc_band_names(Desc_band_names)
+GroundEmissivityPolynomial::GroundEmissivityPolynomial(
+    const blitz::Array<double, 2>& Spec_coeffs,
+    const ArrayWithUnit<double, 1>& Ref_points,
+    const std::vector<std::string>& Desc_band_names,
+    boost::shared_ptr<StateMapping> Mapping)
+  : reference_points(Ref_points), desc_band_names(Desc_band_names)
 {
   if(Spec_coeffs.rows() != Ref_points.rows()) {
     Exception err_msg;

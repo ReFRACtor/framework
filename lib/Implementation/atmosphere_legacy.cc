@@ -57,11 +57,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Index numbers used in Intermediate variables.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Index numbers used in Intermediate variables.
+//-----------------------------------------------------------------------
 
-    const int taug_index = 0;
+const int taug_index = 0;
 const int taur_index = 1;
 const int taua_0_index = 2;
 

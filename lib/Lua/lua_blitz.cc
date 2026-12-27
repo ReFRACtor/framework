@@ -1813,4 +1813,4 @@ REGISTER_LUA_CLASS_NAME(Range, Range)
  luabind::value("toEnd", (int) blitz::toEnd)
 ]
 REGISTER_LUA_END()
-    // clang-format on
+// clang-format on

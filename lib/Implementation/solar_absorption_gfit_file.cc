@@ -25,11 +25,10 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        extern "C"
-{
-  void solar_pts(const int* lunr, const char* filename, const int* filename_len,
-                 const double* fzero, const double* grid, const double* frac,
-                 double* spts, const int* ncp, int* status);
+extern "C" {
+void solar_pts(const int* lunr, const char* filename, const int* filename_len,
+               const double* fzero, const double* grid, const double* frac,
+               double* spts, const int* ncp, int* status);
 }
 
 //-----------------------------------------------------------------------

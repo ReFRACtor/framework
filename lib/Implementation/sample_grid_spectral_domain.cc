@@ -24,12 +24,12 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
 
-    SampleGridSpectralDomain::SampleGridSpectralDomain(
-        const SpectralDomain& Spec_domain, const std::string& Band_name)
+SampleGridSpectralDomain::SampleGridSpectralDomain(
+    const SpectralDomain& Spec_domain, const std::string& Band_name)
   : band_name_(Band_name)
 {
   // Create index array for spectral domain if not already present

@@ -24,10 +24,10 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    // See base class for description.
-    SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain(
-        int spec_index, const SpectralDomain& Lowres_grid,
-        const DoubleWithUnit& Edge_extension) const
+// See base class for description.
+SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain(
+    int spec_index, const SpectralDomain& Lowres_grid,
+    const DoubleWithUnit& Edge_extension) const
 {
   range_check(spec_index, 0, spec_spacing.rows());
 

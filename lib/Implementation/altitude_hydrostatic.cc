@@ -37,7 +37,7 @@ REGISTER_LUA_END()
 
 #endif
 
-            inline double sqr(double x)
+inline double sqr(double x)
 {
   return x * x;
 }

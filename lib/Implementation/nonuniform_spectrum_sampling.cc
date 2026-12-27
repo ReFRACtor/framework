@@ -29,16 +29,15 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor. This creates a grid with no assumption made
-    /// on the uniformity of the spacing.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor. This creates a grid with no assumption made
+/// on the uniformity of the spacing.
+//-----------------------------------------------------------------------
 
-    NonuniformSpectrumSampling::NonuniformSpectrumSampling(
-        const SpectralDomain& Grid,
-        const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling)
-  : SpectrumSampling(1),
-interpolated_sampling(Interpolated_sampling)
+NonuniformSpectrumSampling::NonuniformSpectrumSampling(
+    const SpectralDomain& Grid,
+    const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling)
+  : SpectrumSampling(1), interpolated_sampling(Interpolated_sampling)
 {
   spec_domain.push_back(sort_sd(Grid));
 }

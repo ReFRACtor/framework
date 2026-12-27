@@ -51,19 +51,18 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    /// Units passed separately. Deprecated, use the constructor that takes
-    /// an ArrayWithUnit.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+/// Units passed separately. Deprecated, use the constructor that takes
+/// an ArrayWithUnit.
+//-----------------------------------------------------------------------
 
-    DispersionPolynomial::DispersionPolynomial(
-        const blitz::Array<double, 1>& Coeff, const Unit& Coeff_unit,
-        const blitz::Array<double, 1>& Var_values, const std::string& Band_name,
-        boost::shared_ptr<StateMapping> Mapping)
-  : coeff_unit(Coeff_unit),
-band_name_(Band_name), variable_values_(Var_values),
-spectral_index(Var_values.rows())
+DispersionPolynomial::DispersionPolynomial(
+    const blitz::Array<double, 1>& Coeff, const Unit& Coeff_unit,
+    const blitz::Array<double, 1>& Var_values, const std::string& Band_name,
+    boost::shared_ptr<StateMapping> Mapping)
+  : coeff_unit(Coeff_unit), band_name_(Band_name), variable_values_(Var_values),
+    spectral_index(Var_values.rows())
 {
   SubStateVectorArray<SampleGrid>::init(Coeff, Mapping);
   initialize();

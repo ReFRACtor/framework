@@ -24,14 +24,13 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
 
-    SpectralBound::SpectralBound(const std::vector<DoubleWithUnit>& Lower_bound,
-                                 const std::vector<DoubleWithUnit>& Upper_bound)
-  : lower_b(Lower_bound),
-upper_b(Upper_bound)
+SpectralBound::SpectralBound(const std::vector<DoubleWithUnit>& Lower_bound,
+                             const std::vector<DoubleWithUnit>& Upper_bound)
+  : lower_b(Lower_bound), upper_b(Upper_bound)
 {
   if(lower_b.size() != upper_b.size())
     throw Exception("Lower bound and upper bound need to be the same size");

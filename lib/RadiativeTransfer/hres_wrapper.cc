@@ -32,10 +32,10 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    // See base class for description
-    blitz::Array<double, 1> HresWrapper::stokes_single_wn(
-        double Wn, int Spec_index,
-        const boost::shared_ptr<OpticalProperties>& Opt_prop) const
+// See base class for description
+blitz::Array<double, 1> HresWrapper::stokes_single_wn(
+    double Wn, int Spec_index,
+    const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   return rt_->stokes_single_wn(Wn, Spec_index, Opt_prop);
 }

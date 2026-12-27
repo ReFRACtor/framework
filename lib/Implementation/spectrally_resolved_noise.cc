@@ -25,13 +25,13 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Add noise coefficents for a given band index. The coefficeints
-    /// per band do not need to be added in any particular order
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Add noise coefficents for a given band index. The coefficeints
+/// per band do not need to be added in any particular order
+//-----------------------------------------------------------------------
 
-    void SpectrallyResolvedNoise::set_noise_coefficients(
-        int Spec_index, const blitz::Array<double, 1> Noise_coeff)
+void SpectrallyResolvedNoise::set_noise_coefficients(
+    int Spec_index, const blitz::Array<double, 1> Noise_coeff)
 {
   if(static_cast<int>(band_noise_coeffs_.size()) <= Spec_index)
     band_noise_coeffs_.resize(static_cast<std::size_t>(Spec_index) + 1);

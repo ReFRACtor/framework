@@ -28,13 +28,13 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
-    AbsorberVmrLevelScaled::AbsorberVmrLevelScaled(
-        const boost::shared_ptr<Pressure>& Press,
-        const blitz::Array<double, 1>& Vmr_profile, double Scale,
-        const std::string& Gas_name)
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
+AbsorberVmrLevelScaled::AbsorberVmrLevelScaled(
+    const boost::shared_ptr<Pressure>& Press,
+    const blitz::Array<double, 1>& Vmr_profile, double Scale,
+    const std::string& Gas_name)
   : AbsorberVmrLevel(
         Press, Vmr_profile, Gas_name,
         boost::make_shared<StateMappingScale>(Scale, Vmr_profile.copy()))

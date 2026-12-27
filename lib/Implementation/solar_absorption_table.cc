@@ -45,12 +45,12 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Read the given file for the solar absorption spectrum.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Read the given file for the solar absorption spectrum.
+//-----------------------------------------------------------------------
 
-    SolarAbsorptionTable::SolarAbsorptionTable(const HdfFile& F,
-                                               const std::string& Hdf_group)
+SolarAbsorptionTable::SolarAbsorptionTable(const HdfFile& F,
+                                           const std::string& Hdf_group)
 {
   init(F, Hdf_group);
 }

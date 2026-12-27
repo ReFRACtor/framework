@@ -32,22 +32,22 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Construct a new window from the supplied information. We take
-    /// an array, which is number_spectrometer x number_microwindow x
-    /// 2. For a particular microwindow, we have 2 values, a lower and
-    /// upper range.
-    ///
-    /// Note that we require the number of microwindows to be same for all
-    /// the spectrometers. This is just for convenience, it makes a
-    /// simpler interface. It is perfectly ok to have microwindow
-    /// with ranges of 0 to 0 - so you can simple set the number of
-    /// microwindows to whatever the maximum number is and use null range
-    /// microwindows for microwindows that aren't needed.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Construct a new window from the supplied information. We take
+/// an array, which is number_spectrometer x number_microwindow x
+/// 2. For a particular microwindow, we have 2 values, a lower and
+/// upper range.
+///
+/// Note that we require the number of microwindows to be same for all
+/// the spectrometers. This is just for convenience, it makes a
+/// simpler interface. It is perfectly ok to have microwindow
+/// with ranges of 0 to 0 - so you can simple set the number of
+/// microwindows to whatever the maximum number is and use null range
+/// microwindows for microwindows that aren't needed.
+//-----------------------------------------------------------------------
 
-    SpectralWindowRange::SpectralWindowRange(
-        const ArrayWithUnit<double, 3>& Microwindow_ranges)
+SpectralWindowRange::SpectralWindowRange(
+    const ArrayWithUnit<double, 3>& Microwindow_ranges)
   : range_(Microwindow_ranges)
 {
   if(range_.value.depth() != 2) {

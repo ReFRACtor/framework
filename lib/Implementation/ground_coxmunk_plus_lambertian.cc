@@ -40,11 +40,10 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        GroundCoxmunkPlusLambertian::GroundCoxmunkPlusLambertian(
-            const boost::shared_ptr<GroundCoxmunk>& Coxmunk,
-            const boost::shared_ptr<GroundLambertian>& Lambertian)
-  : coxmunk_(Coxmunk),
-lambertian_(Lambertian)
+GroundCoxmunkPlusLambertian::GroundCoxmunkPlusLambertian(
+    const boost::shared_ptr<GroundCoxmunk>& Coxmunk,
+    const boost::shared_ptr<GroundLambertian>& Lambertian)
+  : coxmunk_(Coxmunk), lambertian_(Lambertian)
 {
   std::vector<boost::shared_ptr<SubStateVectorObserver>> proxied;
   proxied.emplace_back(coxmunk_);

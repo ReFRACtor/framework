@@ -24,14 +24,13 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
 
-    Spectrum::Spectrum(const SpectralDomain& Spec_domain,
-                       const SpectralRange& Spec_range)
-  : spec_domain_(Spec_domain),
-spec_range_(Spec_range)
+Spectrum::Spectrum(const SpectralDomain& Spec_domain,
+                   const SpectralRange& Spec_range)
+  : spec_domain_(Spec_domain), spec_range_(Spec_range)
 {
   if(spectral_domain().data().rows() != spectral_range().data().rows()) {
     Exception e;

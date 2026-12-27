@@ -85,12 +85,12 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Subset a value to include only those elements where Flag is true.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Subset a value to include only those elements where Flag is true.
+//-----------------------------------------------------------------------
 
-    void InitialGuessValue::apriori_subset(const blitz::Array<bool, 1>& Flag,
-                                           const blitz::Array<double, 1>& V)
+void InitialGuessValue::apriori_subset(const blitz::Array<bool, 1>& Flag,
+                                       const blitz::Array<double, 1>& V)
 {
   if(Flag.rows() != V.rows()) {
     std::stringstream err_msg;

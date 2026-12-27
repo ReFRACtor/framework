@@ -27,13 +27,14 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Calculate uncertainty, using underlying model except where we have
-    /// bad samples, where we set this to a fixed value.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Calculate uncertainty, using underlying model except where we have
+/// bad samples, where we set this to a fixed value.
+//-----------------------------------------------------------------------
 
-    blitz::Array<double, 1> BadSampleNoiseModel::uncertainty(
-        int Spec_index, const blitz::Array<double, 1>& Radiance) const
+blitz::Array<double, 1>
+BadSampleNoiseModel::uncertainty(int Spec_index,
+                                 const blitz::Array<double, 1>& Radiance) const
 {
   range_check(Spec_index, 0, bad_sample_mask_.rows());
   blitz::Array<double, 1> uncer =

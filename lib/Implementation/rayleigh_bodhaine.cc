@@ -26,13 +26,13 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
-    RayleighBodhaine::RayleighBodhaine(
-        const boost::shared_ptr<Pressure>& Pres,
-        const std::vector<boost::shared_ptr<Altitude>>& Alt,
-        const boost::shared_ptr<Constant>& C)
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
+RayleighBodhaine::RayleighBodhaine(
+    const boost::shared_ptr<Pressure>& Pres,
+    const std::vector<boost::shared_ptr<Altitude>>& Alt,
+    const boost::shared_ptr<Constant>& C)
   : RayleighImpBase(Pres, Alt, C)
 {
 }

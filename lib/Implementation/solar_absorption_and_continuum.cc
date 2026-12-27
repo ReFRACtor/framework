@@ -27,12 +27,12 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Print description of object.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Print description of object.
+//-----------------------------------------------------------------------
 
-    void SolarAbsorptionAndContinuum::print(
-        std::ostream& Os, [[maybe_unused]] bool Short_form) const
+void SolarAbsorptionAndContinuum::print(std::ostream& Os,
+                                        [[maybe_unused]] bool Short_form) const
 {
   Os << "SolarAbsorptionAndContinuum:\n";
   OstreamPad opad(Os, "  ");

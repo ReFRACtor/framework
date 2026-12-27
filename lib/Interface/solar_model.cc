@@ -22,15 +22,15 @@ REGISTER_LUA_END()
 
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Apply the solar model.
-    ///
-    /// \param Spec Spectrum without solar model applied. This is per
-    ///          solid angle, e.g., sr^-1 (RT code generates "sun-normalized" output)
-    /// \return Spectrum with solar model applied.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Apply the solar model.
+///
+/// \param Spec Spectrum without solar model applied. This is per
+///          solid angle, e.g., sr^-1 (RT code generates "sun-normalized" output)
+/// \return Spectrum with solar model applied.
+//-----------------------------------------------------------------------
 
-    Spectrum SolarModel::apply_solar_model(const Spectrum& Spec) const
+Spectrum SolarModel::apply_solar_model(const Spectrum& Spec) const
 {
   if(!Spec.spectral_range().units().is_commensurate(units::inv_sr)) {
     Exception e;

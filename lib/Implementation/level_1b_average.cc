@@ -21,7 +21,7 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-            int Level1bAverage::number_spectrometer() const
+int Level1bAverage::number_spectrometer() const
 {
   assert_field_equal(&Level1b::number_spectrometer, "number_spectrometer");
   return l1b[0]->number_spectrometer();

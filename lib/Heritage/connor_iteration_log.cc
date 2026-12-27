@@ -19,7 +19,7 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        void ConnorIterationLog::notify_update(const ConnorSolver& solver)
+void ConnorIterationLog::notify_update(const ConnorSolver& solver)
 {
   blitz::Array<std::string, 1> sv_names = sv_obj->state_vector_name();
   blitz::Array<double, 1> dx(solver.x_update().copy());

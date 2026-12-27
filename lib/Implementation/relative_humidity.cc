@@ -25,16 +25,14 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
 
-    RelativeHumidity::RelativeHumidity(
-        const boost::shared_ptr<Absorber>& Abs,
-        const boost::shared_ptr<Temperature>& Temp,
-        const boost::shared_ptr<Pressure>& Press)
-  : absorber(Abs),
-temp(Temp), press(Press)
+RelativeHumidity::RelativeHumidity(const boost::shared_ptr<Absorber>& Abs,
+                                   const boost::shared_ptr<Temperature>& Temp,
+                                   const boost::shared_ptr<Pressure>& Press)
+  : absorber(Abs), temp(Temp), press(Press)
 {
   DefaultConstant cs;
   c = (cs.molar_weight_dry_air() / cs.molar_weight_water()).value;

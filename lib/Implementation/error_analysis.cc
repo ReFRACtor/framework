@@ -17,16 +17,15 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor for a derived class that has no MaxAPosteriori.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor for a derived class that has no MaxAPosteriori.
+//-----------------------------------------------------------------------
 
-    ErrorAnalysis::ErrorAnalysis(
-        const boost::shared_ptr<RtAtmosphere>& Atm,
-        const boost::shared_ptr<ForwardModel>& Fm,
-        const boost::shared_ptr<Observation>& inst_meas)
-  : fm(Fm),
-atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)), meas(inst_meas)
+ErrorAnalysis::ErrorAnalysis(const boost::shared_ptr<RtAtmosphere>& Atm,
+                             const boost::shared_ptr<ForwardModel>& Fm,
+                             const boost::shared_ptr<Observation>& inst_meas)
+  : fm(Fm), atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)),
+    meas(inst_meas)
 {
 }
 

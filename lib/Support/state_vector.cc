@@ -150,12 +150,12 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Update the state vector. This version sets the covariance to a
-    /// dummy identity matrix that is the same size as state().
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Update the state vector. This version sets the covariance to a
+/// dummy identity matrix that is the same size as state().
+//-----------------------------------------------------------------------
 
-    void StateVector::update_state(const blitz::Array<double, 1>& X)
+void StateVector::update_state(const blitz::Array<double, 1>& X)
 {
   x_.resize(X.rows(), X.rows());
   x_.value() = X;

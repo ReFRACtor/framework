@@ -33,19 +33,19 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
 
-    StandardForwardModel::StandardForwardModel(
-        const boost::shared_ptr<Instrument>& Inst,
-        const boost::shared_ptr<SpectralWindow>& Spectral_window,
-        const boost::shared_ptr<RadiativeTransfer>& Rt,
-        const boost::shared_ptr<SpectrumSampling>& Spectrum_sampling,
-        const std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>>&
-            Spectrum_effect)
-  : spec_effect(Spectrum_effect),
-inst(Inst), swin(Spectral_window), rt(Rt), spectrum_sampling_(Spectrum_sampling)
+StandardForwardModel::StandardForwardModel(
+    const boost::shared_ptr<Instrument>& Inst,
+    const boost::shared_ptr<SpectralWindow>& Spectral_window,
+    const boost::shared_ptr<RadiativeTransfer>& Rt,
+    const boost::shared_ptr<SpectrumSampling>& Spectrum_sampling,
+    const std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>>&
+        Spectrum_effect)
+  : spec_effect(Spectrum_effect), inst(Inst), swin(Spectral_window), rt(Rt),
+    spectrum_sampling_(Spectrum_sampling)
 {
   if(spec_effect.empty()) {
     spec_effect.resize(static_cast<std::size_t>(num_channels()));

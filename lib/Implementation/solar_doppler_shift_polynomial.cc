@@ -46,15 +46,15 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// This is the only place that uses the library CppAD. We have removed
-    /// the library, but copy this class here to use. This can easily be
-    /// replaced at some point, but for now I don't want to mess with
-    /// rewriting and testing the polynomial.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// This is the only place that uses the library CppAD. We have removed
+/// the library, but copy this class here to use. This can easily be
+/// replaced at some point, but for now I don't want to mess with
+/// rewriting and testing the polynomial.
+//-----------------------------------------------------------------------
 
-    template<class Type, class Vector>
-    Type Poly(size_t k, const Vector& a, const Type& z)
+template<class Type, class Vector>
+Type Poly(size_t k, const Vector& a, const Type& z)
 {
   size_t i;
   size_t d = a.size() - 1;

@@ -28,10 +28,9 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-            AerosolExtinctionLog::AerosolExtinctionLog(
-                const boost::shared_ptr<Pressure>& Press,
-                const blitz::Array<double, 1>& Aext,
-                const std::string& Aerosol_name)
+AerosolExtinctionLog::AerosolExtinctionLog(
+    const boost::shared_ptr<Pressure>& Press,
+    const blitz::Array<double, 1>& Aext, const std::string& Aerosol_name)
   : AerosolExtinctionLevel(Press, Aext, Aerosol_name,
                            boost::make_shared<StateMappingLog>())
 {

@@ -27,15 +27,14 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Create an Temperature.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Create an Temperature.
+//-----------------------------------------------------------------------
 
-    TemperatureLevelOffset::TemperatureLevelOffset(
-        const boost::shared_ptr<Pressure>& Press,
-        const blitz::Array<double, 1>& Temp_levels, double Temp_offset)
-  : TemperatureOffset(Press, Temp_offset),
-temp_levels(Temp_levels)
+TemperatureLevelOffset::TemperatureLevelOffset(
+    const boost::shared_ptr<Pressure>& Press,
+    const blitz::Array<double, 1>& Temp_levels, double Temp_offset)
+  : TemperatureOffset(Press, Temp_offset), temp_levels(Temp_levels)
 {
 }
 

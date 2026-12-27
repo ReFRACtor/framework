@@ -43,16 +43,16 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    // temp_avg_window is the number of points before and after the current temperature value
-    // to average among
+// temp_avg_window is the number of points before and after the current temperature value
+// to average among
 
-    GasVmrApriori::GasVmrApriori(const boost::shared_ptr<Meteorology>& Met_file,
-                                 const boost::shared_ptr<Level1b>& L1b_file,
-                                 const boost::shared_ptr<Altitude>& altitude,
-                                 const HdfFile& reference_file,
-                                 const std::string& hdf_group,
-                                 const std::string& Gas_name,
-                                 const int temp_avg_window)
+GasVmrApriori::GasVmrApriori(const boost::shared_ptr<Meteorology>& Met_file,
+                             const boost::shared_ptr<Level1b>& L1b_file,
+                             const boost::shared_ptr<Altitude>& altitude,
+                             const HdfFile& reference_file,
+                             const std::string& hdf_group,
+                             const std::string& Gas_name,
+                             const int temp_avg_window)
 {
   blitz::Array<double, 1> met_press = Met_file->pressure_levels();
   blitz::Array<double, 1> met_temp = Met_file->temperature();

@@ -44,8 +44,7 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        void print_state(unsigned int iter, gsl_multimin_fminimizer* s,
-                         int status)
+void print_state(unsigned int iter, gsl_multimin_fminimizer* s, int status)
 {
   printf("Solver '%s';  iter = %3u;  c(x) = %g;  gsl status = %s\n",
          gsl_multimin_fminimizer_name(s), iter,

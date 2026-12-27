@@ -53,16 +53,16 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    // Note that we have the various equations here in Latex. This is
-    // fairly unreadable as text comments, but if you view the doxgyen
-    // documentation created by this it gives a nicely formatted output.
+// Note that we have the various equations here in Latex. This is
+// fairly unreadable as text comments, but if you view the doxgyen
+// documentation created by this it gives a nicely formatted output.
 
-    //-----------------------------------------------------------------------
-    /// Factor to determine if we treat a singular factor as 0. This is
-    /// Rcond in solve_least_squares routine.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Factor to determine if we treat a singular factor as 0. This is
+/// Rcond in solve_least_squares routine.
+//-----------------------------------------------------------------------
 
-    double ConnorSolver::rcond = 1e-12;
+double ConnorSolver::rcond = 1e-12;
 
 //-----------------------------------------------------------------------
 /// Save state to a ConnorSolverState object. This is similar to

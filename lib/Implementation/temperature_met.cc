@@ -26,15 +26,14 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Create an Temperature.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Create an Temperature.
+//-----------------------------------------------------------------------
 
-    TemperatureMet::TemperatureMet(
-        const boost::shared_ptr<Meteorology>& Met_file,
-        const boost::shared_ptr<Pressure>& Press, double Temp_offset)
-  : TemperatureOffset(Press, Temp_offset),
-met(Met_file)
+TemperatureMet::TemperatureMet(const boost::shared_ptr<Meteorology>& Met_file,
+                               const boost::shared_ptr<Pressure>& Press,
+                               double Temp_offset)
+  : TemperatureOffset(Press, Temp_offset), met(Met_file)
 {
 }
 

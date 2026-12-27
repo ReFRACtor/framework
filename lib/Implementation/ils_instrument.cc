@@ -28,16 +28,15 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
 
-    IlsInstrument::IlsInstrument(
-        const std::vector<boost::shared_ptr<Ils>>& Ils_list,
-        const std::vector<std::vector<boost::shared_ptr<InstrumentCorrection>>>&
-            Instrument_correction)
-  : ils_(Ils_list),
-inst_corr(Instrument_correction)
+IlsInstrument::IlsInstrument(
+    const std::vector<boost::shared_ptr<Ils>>& Ils_list,
+    const std::vector<std::vector<boost::shared_ptr<InstrumentCorrection>>>&
+        Instrument_correction)
+  : ils_(Ils_list), inst_corr(Instrument_correction)
 {
   if(inst_corr.empty())
     inst_corr.resize(ils_.size());

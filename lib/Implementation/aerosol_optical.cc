@@ -43,25 +43,24 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Create an aerosol.
-    /// \param Aext Aerosol extinction for each aerosol.
-    /// \param Aerosol_prop Aerosol properties for each aerosol.
-    /// \param Press The Pressure object that gives the pressure grid.
-    /// \param Rh The RelativeHumidity object that gives the relative humidity.
-    /// \param Reference_wn The wavenumber that Aext is given for. This
-    ///    is optional, the default value matches the reference band given
-    ///    in the ATB.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Create an aerosol.
+/// \param Aext Aerosol extinction for each aerosol.
+/// \param Aerosol_prop Aerosol properties for each aerosol.
+/// \param Press The Pressure object that gives the pressure grid.
+/// \param Rh The RelativeHumidity object that gives the relative humidity.
+/// \param Reference_wn The wavenumber that Aext is given for. This
+///    is optional, the default value matches the reference band given
+///    in the ATB.
+//-----------------------------------------------------------------------
 
-    AerosolOptical::AerosolOptical(
-        const std::vector<boost::shared_ptr<AerosolExtinction>>& Aext,
-        const std::vector<boost::shared_ptr<AerosolProperty>>& Aerosol_prop,
-        const boost::shared_ptr<Pressure>& Press,
-        const boost::shared_ptr<RelativeHumidity>& Rh, double Reference_wn)
-  : aext(Aext),
-aprop(Aerosol_prop), press(Press), rh(Rh), reference_wn_(Reference_wn),
-cache_is_stale(true), nlay(-1), nvar(-1)
+AerosolOptical::AerosolOptical(
+    const std::vector<boost::shared_ptr<AerosolExtinction>>& Aext,
+    const std::vector<boost::shared_ptr<AerosolProperty>>& Aerosol_prop,
+    const boost::shared_ptr<Pressure>& Press,
+    const boost::shared_ptr<RelativeHumidity>& Rh, double Reference_wn)
+  : aext(Aext), aprop(Aerosol_prop), press(Press), rh(Rh),
+    reference_wn_(Reference_wn), cache_is_stale(true), nlay(-1), nvar(-1)
 {
   if(static_cast<int>(aprop.size()) != number_particle()) {
     Exception err;

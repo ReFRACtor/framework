@@ -31,12 +31,12 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Return the vmr on the pressure grid.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Return the vmr on the pressure grid.
+//-----------------------------------------------------------------------
 
-    ArrayAd<double, 1> AbsorberVmr::vmr_grid(
-        const Pressure& P, Pressure::PressureGridType Gtype) const
+ArrayAd<double, 1> AbsorberVmr::vmr_grid(const Pressure& P,
+                                         Pressure::PressureGridType Gtype) const
 {
   ArrayAd<double, 1> pgrid = P.pressure_grid(Gtype).convert(Unit("Pa")).value;
   blitz::Array<AutoDerivative<double>, 1> res(pgrid.rows());

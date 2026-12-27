@@ -143,7 +143,7 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    /****************************************************************/ /**
+/****************************************************************/ /**
   Constructor that defines coefficients in a 2d array:
   Num_spectrometer * num_coeff
   Each row has the num_coeff BRDF parameters for a spectrometer.
@@ -158,12 +158,11 @@ REGISTER_LUA_END()
   5+n-1: Weight coefficent n
  *******************************************************************/
 
-    GroundBrdf::GroundBrdf(const blitz::Array<double, 2>& Coeffs,
-                           const ArrayWithUnit<double, 1>& Ref_points,
-                           const std::vector<std::string>& Desc_band_names,
-                           boost::shared_ptr<StateMapping> Mapping)
-  : reference_points(Ref_points),
-desc_band_names(Desc_band_names)
+GroundBrdf::GroundBrdf(const blitz::Array<double, 2>& Coeffs,
+                       const ArrayWithUnit<double, 1>& Ref_points,
+                       const std::vector<std::string>& Desc_band_names,
+                       boost::shared_ptr<StateMapping> Mapping)
+  : reference_points(Ref_points), desc_band_names(Desc_band_names)
 {
   if(Coeffs.cols() < NUM_BRDF_PARAMS + 1) {
     Exception err_msg;

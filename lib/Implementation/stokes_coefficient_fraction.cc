@@ -24,12 +24,12 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    //-----------------------------------------------------------------------
-    StokesCoefficientFraction::StokesCoefficientFraction(
-        const blitz::Array<double, 2>& Stokes_coeff_parallel,
-        const blitz::Array<double, 1>& Coeffs)
+//-----------------------------------------------------------------------
+/// Constructor.
+//-----------------------------------------------------------------------
+StokesCoefficientFraction::StokesCoefficientFraction(
+    const blitz::Array<double, 2>& Stokes_coeff_parallel,
+    const blitz::Array<double, 1>& Coeffs)
   : stokes_coeff_parallel(Stokes_coeff_parallel.copy())
 {
   if(stokes_coeff_parallel.rows() != Coeffs.rows()) {

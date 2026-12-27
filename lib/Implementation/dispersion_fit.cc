@@ -18,17 +18,17 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    // Old hard coded values:
-    // line position of strong, isolated solar line
-    //const static double ABAND_SOLAR_LINE = 12985.16325e0;
-    // this takes into account the offset of the GOSAT band 1 ILS.
-    //const static double ABAND_ILS_OFFSET = 0.203e0;
-    // search range
-    //const static double ABAND_DISP_SEARCH_RANGE[] = { 12983.0, 12988.0 };
-    //const static double DISPERSION_OFFSET_SCALING[] = { 1, 0.48, 0.38 };
+// Old hard coded values:
+// line position of strong, isolated solar line
+//const static double ABAND_SOLAR_LINE = 12985.16325e0;
+// this takes into account the offset of the GOSAT band 1 ILS.
+//const static double ABAND_ILS_OFFSET = 0.203e0;
+// search range
+//const static double ABAND_DISP_SEARCH_RANGE[] = { 12983.0, 12988.0 };
+//const static double DISPERSION_OFFSET_SCALING[] = { 1, 0.48, 0.38 };
 
-    // For solar doppler correction
-    const static double CON =
+// For solar doppler correction
+const static double CON =
     6.73951496e-03; // parameter for calculating geocentric from geodetic latitude
 const static double EARTH_ROT_SPD =
     2.0 * OldConstant::pi /

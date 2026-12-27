@@ -27,11 +27,10 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        IlsGrating::IlsGrating(const boost::shared_ptr<SampleGrid>& Sample_grid,
-                               const boost::shared_ptr<IlsFunction>& Ils_func,
-                               const DoubleWithUnit& Ils_half_width)
-  : IlsImpBase(Sample_grid, Ils_half_width),
-ils_func(Ils_func)
+IlsGrating::IlsGrating(const boost::shared_ptr<SampleGrid>& Sample_grid,
+                       const boost::shared_ptr<IlsFunction>& Ils_func,
+                       const DoubleWithUnit& Ils_half_width)
+  : IlsImpBase(Sample_grid, Ils_half_width), ils_func(Ils_func)
 {
 }
 

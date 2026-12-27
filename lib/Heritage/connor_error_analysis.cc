@@ -14,17 +14,16 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor. As for ErrorAnalysis, Atm must be an AtmosphereStandard.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor. As for ErrorAnalysis, Atm must be an AtmosphereStandard.
+//-----------------------------------------------------------------------
 
-    ConnorErrorAnalysis::ConnorErrorAnalysis(
-        const boost::shared_ptr<ConnorSolver>& Solver,
-        const boost::shared_ptr<RtAtmosphere>& Atm,
-        const boost::shared_ptr<ForwardModel>& Fm,
-        const boost::shared_ptr<Observation>& Inst_meas)
-  : ErrorAnalysis(Atm, Fm, Inst_meas),
-solver(Solver)
+ConnorErrorAnalysis::ConnorErrorAnalysis(
+    const boost::shared_ptr<ConnorSolver>& Solver,
+    const boost::shared_ptr<RtAtmosphere>& Atm,
+    const boost::shared_ptr<ForwardModel>& Fm,
+    const boost::shared_ptr<Observation>& Inst_meas)
+  : ErrorAnalysis(Atm, Fm, Inst_meas), solver(Solver)
 {
 }
 

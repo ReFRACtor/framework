@@ -28,9 +28,8 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        ExampleLevel1b::ExampleLevel1b(
-            const boost::shared_ptr<HdfFile>& input_file,
-            const std::string& observation_id)
+ExampleLevel1b::ExampleLevel1b(const boost::shared_ptr<HdfFile>& input_file,
+                               const std::string& observation_id)
   : input_(input_file)
 {
   ExampleObservationId<std::string> obs_id(input_file, "observation_ids",

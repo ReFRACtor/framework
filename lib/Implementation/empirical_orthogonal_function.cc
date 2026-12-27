@@ -49,42 +49,42 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Constructor.
-    ///
-    /// \param Coeff - Initial value of scale factor
-    /// \param Disp - Dispersion.
-    /// \param Hdf_static_input - File to read data from.
-    /// \param Spec_index - Spectral index number to for
-    /// \param Sounding_number - The footprint index (e.g., 0 to 7 for
-    ///     OCO). The EOF might be indexed by sounding number, or it might
-    ///     not. If it isn't
-    /// \param Order - Order of the eigenvector (e.g., first order
-    ///    correction, second order correction, etc.)
-    /// \param Band_name - Name of band
-    /// \param Hdf_group - The HDF group to read.
-    ///
-    /// This read the empirical orthogonal function (EOF) from an HDF
-    /// file. We read the field Hdf_group + "/EOF" + order + "_waveform" +
-    /// (spec_index + 1),
-    /// e.g. "Instrument/EmpiricalOrthogonalFunction/EOF_1_waveform_1".
-    ///
-    /// This table has two columns, the first is the wavenumber and the
-    /// second is the eof at that wavenumber. We then do a
-    /// linear interpolation between wavenumbers to get the full waveform.
-    ///
-    /// Note that we *require* the Units attribute to be set. This gives
-    /// the units that the table is in, which may not be the normal SI
-    /// units we use in the Instrument.
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Constructor.
+///
+/// \param Coeff - Initial value of scale factor
+/// \param Disp - Dispersion.
+/// \param Hdf_static_input - File to read data from.
+/// \param Spec_index - Spectral index number to for
+/// \param Sounding_number - The footprint index (e.g., 0 to 7 for
+///     OCO). The EOF might be indexed by sounding number, or it might
+///     not. If it isn't
+/// \param Order - Order of the eigenvector (e.g., first order
+///    correction, second order correction, etc.)
+/// \param Band_name - Name of band
+/// \param Hdf_group - The HDF group to read.
+///
+/// This read the empirical orthogonal function (EOF) from an HDF
+/// file. We read the field Hdf_group + "/EOF" + order + "_waveform" +
+/// (spec_index + 1),
+/// e.g. "Instrument/EmpiricalOrthogonalFunction/EOF_1_waveform_1".
+///
+/// This table has two columns, the first is the wavenumber and the
+/// second is the eof at that wavenumber. We then do a
+/// linear interpolation between wavenumbers to get the full waveform.
+///
+/// Note that we *require* the Units attribute to be set. This gives
+/// the units that the table is in, which may not be the normal SI
+/// units we use in the Instrument.
+//-----------------------------------------------------------------------
 
-    EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
-        double Coeff, const SampleGrid& Disp, const HdfFile& Hdf_static_input,
-        int Spec_index, int Sounding_number, int Order,
-        const std::string& Band_name, const std::string& Hdf_group)
-  : band_name(Band_name),
-hdf_group(Hdf_group), order_(Order), sounding_number_(Sounding_number),
-spec_index_(Spec_index), scale_to_stddev_(-1)
+EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
+    double Coeff, const SampleGrid& Disp, const HdfFile& Hdf_static_input,
+    int Spec_index, int Sounding_number, int Order,
+    const std::string& Band_name, const std::string& Hdf_group)
+  : band_name(Band_name), hdf_group(Hdf_group), order_(Order),
+    sounding_number_(Sounding_number), spec_index_(Spec_index),
+    scale_to_stddev_(-1)
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;

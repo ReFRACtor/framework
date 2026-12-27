@@ -76,37 +76,36 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-    //-----------------------------------------------------------------------
-    /// Create an an Atmosphere with all available components:
-    ///
-    /// Required:
-    /// * Pressure
-    /// * Temperature
-    /// * Rayleigh
-    /// * Relative Humdity
-    /// * Altitude
-    ///
-    /// Optional:
-    /// * Aerosol
-    /// * Ground
-    /// * Surface temperature
-    //-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+/// Create an an Atmosphere with all available components:
+///
+/// Required:
+/// * Pressure
+/// * Temperature
+/// * Rayleigh
+/// * Relative Humdity
+/// * Altitude
+///
+/// Optional:
+/// * Aerosol
+/// * Ground
+/// * Surface temperature
+//-----------------------------------------------------------------------
 
-    AtmosphereStandard::AtmosphereStandard(
-        const boost::shared_ptr<Absorber>& absorberv,
-        const boost::shared_ptr<Pressure>& pressurev,
-        const boost::shared_ptr<Temperature>& temperaturev,
-        const boost::shared_ptr<Rayleigh>& rayleighv,
-        const boost::shared_ptr<Aerosol>& aerosolv,
-        const boost::shared_ptr<RelativeHumidity>& rhv,
-        const boost::shared_ptr<Ground>& groundv,
-        const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
-        const std::vector<boost::shared_ptr<Altitude>>& altv,
-        const boost::shared_ptr<Constant>& C)
-  : absorber(absorberv),
-pressure(pressurev), temperature(temperaturev), aerosol(aerosolv), rh(rhv),
-ground_ptr(groundv), rayleigh(rayleighv), surface_temp(surface_tempv),
-constant(C), alt(altv), nlay(-1)
+AtmosphereStandard::AtmosphereStandard(
+    const boost::shared_ptr<Absorber>& absorberv,
+    const boost::shared_ptr<Pressure>& pressurev,
+    const boost::shared_ptr<Temperature>& temperaturev,
+    const boost::shared_ptr<Rayleigh>& rayleighv,
+    const boost::shared_ptr<Aerosol>& aerosolv,
+    const boost::shared_ptr<RelativeHumidity>& rhv,
+    const boost::shared_ptr<Ground>& groundv,
+    const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
+    const std::vector<boost::shared_ptr<Altitude>>& altv,
+    const boost::shared_ptr<Constant>& C)
+  : absorber(absorberv), pressure(pressurev), temperature(temperaturev),
+    aerosol(aerosolv), rh(rhv), ground_ptr(groundv), rayleigh(rayleighv),
+    surface_temp(surface_tempv), constant(C), alt(altv), nlay(-1)
 {
   initialize();
 }

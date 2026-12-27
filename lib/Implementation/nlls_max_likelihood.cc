@@ -25,7 +25,7 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        Array<double, 1> NLLSMaxLikelihood::residual()
+Array<double, 1> NLLSMaxLikelihood::residual()
 {
   if(R.size() <= 0) {
 

@@ -27,12 +27,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-        ObservationLevel1b::ObservationLevel1b(
-            const boost::shared_ptr<Level1b>& level_1b,
-            const boost::shared_ptr<Instrument>& instrument,
-            const boost::shared_ptr<ForwardModelSpectralGrid>& spectral_grids)
-  : l1b(level_1b),
-inst(instrument), grids(spectral_grids)
+ObservationLevel1b::ObservationLevel1b(
+    const boost::shared_ptr<Level1b>& level_1b,
+    const boost::shared_ptr<Instrument>& instrument,
+    const boost::shared_ptr<ForwardModelSpectralGrid>& spectral_grids)
+  : l1b(level_1b), inst(instrument), grids(spectral_grids)
 {
 }
 
