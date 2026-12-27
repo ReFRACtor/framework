@@ -53,5 +53,9 @@ def main():
     else:
         exc.execute_retrieval(args.step_index)
 
+
+__all__ = ["main"]
+
+
 if __name__ == "__main__":
     main()

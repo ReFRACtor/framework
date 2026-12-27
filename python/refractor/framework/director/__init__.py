@@ -1,16 +1,21 @@
-import os as _os
-import re as _re
-import glob as _glob
+"""Python classes derived from C++ ones."""
+# The block between <AUTOGEN_INIT> and </AUTOGEN_INIT> is written by mkinit from
+# the modules' __all__: run script/update_init.sh after a change of a module's
+# __all__, or a module added or removed (python/tests/init_test.py fails until then).
 
-for _i in _glob.glob(_os.path.dirname(__file__) + "/*.py"):
-    mname = _os.path.basename(_i).split('.')[0]
-    # Don't load ipython, which is ipython magic extensions, or unit tests
-    if(not mname == "ipython" and
-       not mname == "cython_try" and
-       not _re.search('_test', mname)):
-        exec("from .%s import *" % mname)
-
-del _i
-del _re
-del _os
-del _glob
+# isort: off
+# <AUTOGEN_INIT>
+from .oss_forward_model import (
+    OSSForwardModel,
+)
+from .oss_forward_model_spectral_grid import (
+    OSSForwardModelSpectralGrid,
+)
+from .spectral_fit import (
+    SpectralFitSampleGrid,
+)
+from .spectrum_effect_none import (
+    SpectrumEffectNone,
+)
+# </AUTOGEN_INIT>
+# isort: on

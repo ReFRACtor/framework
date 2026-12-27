@@ -421,3 +421,25 @@ class AbsorberXSec(AbsorberBase):
             xsec_tables.append(gas_def['cross_section'])
 
         return rf.AbsorberXSec(vmrs, self.pressure(), self.temperature(), self.altitude(), xsec_tables)
+
+
+__all__ = [
+    "DEFAULT_REFERENCE_ATM_FILENAME",
+    "AbscoAer",
+    "AbscoCreator",
+    "AbscoInterpolationOption",
+    "AbscoLegacy",
+    "AbsorberAbsco",
+    "AbsorberBase",
+    "AbsorberGasDefinition",
+    "AbsorberVmrLevel",
+    "AbsorberVmrLevelScaled",
+    "AbsorberVmrMet",
+    "AbsorberVmrOnly",
+    "AbsorberXSec",
+    "CrossSectionGasDefinition",
+    "CrossSectionTableAscii",
+    "GasVmrApriori",
+    "GasVmrAprioriMetL1b",
+    "ReferenceAtmFileMixin",
+]

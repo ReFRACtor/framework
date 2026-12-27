@@ -1,5 +1,4 @@
 import numpy as np
-import netCDF4
 
 from .base import Creator
 from .. import param
@@ -39,6 +38,8 @@ class LoadValuesFromHDF(Creator):
 
         values = {}
 
+        # Here, so that the other creators do without it
+        import netCDF4
         contents = netCDF4.Dataset(self.filename(), "r")
 
         def extract_datasets(group, values):
@@ -60,3 +61,10 @@ class NamedCommonValue(Creator):
     def create(self, **kwargs):
         self.register_parameter(self.name(), param.AnyValue())
         return self.param(self.name())
+
+
+__all__ = [
+    "ArrayWithUnit",
+    "LoadValuesFromHDF",
+    "NamedCommonValue",
+]

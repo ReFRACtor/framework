@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("scipy")
+
 import pickle
 import os.path
 

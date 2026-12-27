@@ -32,6 +32,9 @@
 #             build without BUILD_PYTHON_BINDING.
 #   editable  the python package installs in editable mode
 #             (test/editable_install.sh); only for the build "debug"
+#   no-optional  the python tests again with the optional packages made
+#             unimportable (script/no_optional_packages): each passes or
+#             skips; only for the build "debug"
 #   golden    the golden archive suites (unit/golden_archive and
 #             unit/golden_archive_fixture) are C++ suites, so unit_test runs
 #             them; this row says whether both ran and passed (they need
@@ -47,6 +50,8 @@
 #             subpackage (script/check_heritage_includes.py)
 #   engine-names  class code names Boost.Serialization only through the FP_
 #             macros (script/check_engine_names.py)
+#   init      the generated imports of the python package's __init__.py files
+#             are up to date (script/update_init.sh --check)
 #   ruff      ruff check of every tracked python file outside thirdparty/,
 #             the programs without a .py suffix included, against
 #             script/check_all_baseline/ruff_findings.txt
@@ -270,6 +275,13 @@ for name in "$@"; do
       add_summary "$name" pytests "" "$(junit_counts "$xml")"
       if [ "$name" = debug ]; then
         step "$name" editable "'$srcdir/test/editable_install.sh' \"\$CONDA_PREFIX/bin/python\" '$build/editable_install' '$build/bindings/python/framework_pyproject/pyproject.toml'" || true
+        # First that the blocking works: a run that blocked nothing can't pass
+        nolog=$build/check_all_no-optional.log
+        step "$name" no-optional "export PYTHONPATH='$srcdir/script/no_optional_packages'
+          python -c 'import importlib.util as u, sys; sys.exit(u.find_spec(\"netCDF4\") is not None)' ||
+            { echo 'netCDF4 can still be imported'; exit 1; }
+          cd test && bash ctest_wrap.sh -R python_pytest -V" &&
+          add_summary "$name" no-opt-n "" "$(grep -oE '[0-9]+ passed.*' "$nolog" | tail -n 1)"
       fi
     elif [ "$python" = yes ]; then
       add_summary "$name" python "" "skipped: BUILD_PYTHON_BINDING is off in this build"
@@ -324,6 +336,15 @@ if [ "$style" = yes ] && [ -n "$first" ]; then
     add_summary "$name" rt-files "$(($(date +%s) - t0))" "$(tail -n 1 "$log")"
   else
     add_summary "$name" rt-files "$(($(date +%s) - t0))" "$(tail -n 1 "$log") (see $log)"
+    status=1
+  fi
+  t0=$(date +%s)
+  log=$area/build-$name/check_all_init.log
+  if env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM=dumb PATH="$pixi_dir:/usr/bin:/bin" \
+    pixi run --manifest-path "$area/pixi-env-$name" bash "$srcdir/script/update_init.sh" --check > "$log" 2>&1; then
+    add_summary "$name" init "$(($(date +%s) - t0))" ok
+  else
+    add_summary "$name" init "$(($(date +%s) - t0))" "$(tail -n 1 "$log") (see $log)"
     status=1
   fi
   # Every tracked python file outside thirdparty/, and the programs without

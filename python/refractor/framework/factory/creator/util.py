@@ -60,3 +60,10 @@ def ObjectCapture(capture_class):
             return self.captured_object
 
     return ObjectCaptureCreator
+
+
+__all__ = [
+    "ExtendedFormatter",
+    "ObjectCapture",
+    "as_vector_string",
+]

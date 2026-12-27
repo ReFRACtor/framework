@@ -83,3 +83,6 @@ class OutputBase(object):
         var_obj[:] = stringtochar(np.array(string_list, dtype="S{}".format(max_str_len)))
 
         return var_obj
+
+
+__all__ = ["OutputBase"]

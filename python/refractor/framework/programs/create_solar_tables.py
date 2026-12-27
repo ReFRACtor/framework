@@ -140,5 +140,11 @@ def main(args=None):
         parser.error(str(e))
 
 
+__all__ = [
+    "create_solar_tables",
+    "main",
+]
+
+
 if __name__ == "__main__":
     main()

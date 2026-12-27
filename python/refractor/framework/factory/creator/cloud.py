@@ -109,3 +109,11 @@ class ForwardModelWithCloudHandling(ForwardModel):
         fm_cloud.spectral_grid = fm_clear.spectral_grid
 
         return fm_cloud
+
+
+__all__ = [
+    "AtmosphereWithCloudHandling",
+    "ForwardModelWithCloudHandling",
+    "GroundWithCloudHandling",
+    "PressureWithCloudHandling",
+]

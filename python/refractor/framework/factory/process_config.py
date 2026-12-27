@@ -14,3 +14,6 @@ def process_config(config_def):
     config_creator = creator_class(config_def)
 
     return config_creator()
+
+
+__all__ = ["process_config"]

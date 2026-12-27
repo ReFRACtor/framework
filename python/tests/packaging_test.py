@@ -47,6 +47,7 @@ def test_license_in_prefix():
 
 def test_entry_points():
     '''Each program's function can be imported'''
+    pytest.importorskip("netCDF4")
     ep = [e for e in metadata.distribution("refractor-framework").entry_points
           if e.group == "console_scripts"]
     assert "run_rf_config" in [e.name for e in ep]

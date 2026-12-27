@@ -3,9 +3,12 @@
 import subprocess
 import sys
 
+import pytest
+
 
 # Origin: F1 step 2c: heritage code is imported by name, never with the package
 def test_not_imported_with_the_package():
+    pytest.importorskip("netCDF4")
     code = ("import sys\n"
             "import refractor.framework as rf\n"
             "assert not [m for m in sys.modules if m.startswith('refractor.framework.heritage')]\n"

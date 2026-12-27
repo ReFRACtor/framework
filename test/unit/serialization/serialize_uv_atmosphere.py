@@ -5,7 +5,7 @@ import sys
 import logging
 
 from refractor import framework as rf
-from refractor.framework import load_config_module, find_config_function
+from refractor.framework.executor import load_config_module, find_config_function
 from refractor.framework.factory import process_config
 from refractor.framework import write_shelve
 

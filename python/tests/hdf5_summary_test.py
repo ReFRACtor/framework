@@ -1,5 +1,9 @@
 # script/hdf5_summary.py, git's textconv driver for HDF5 files.
 # Origin: plan F1 step 12a
+import pytest
+
+pytest.importorskip("h5py")
+
 import os
 import subprocess
 import sys

@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("netCDF4")
+
 import numpy as np
 import pytest
 import refractor.framework as rf

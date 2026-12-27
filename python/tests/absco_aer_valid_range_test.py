@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("netCDF4")
+
 import os.path
 import shutil
 

@@ -2249,7 +2249,7 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
     `setup_fp_env.sh` then sets nothing the Python package needs; it is removed in F5 step 6 with the
     layout change, when `test/pytest_wrap.sh` stops sourcing it. A test runs a creator that needs
     `reference_atmosphere.h5` with `REFRACTOR_INPUT_PATH` unset.
-14. **The package's namespace** (added 2026-12-07; DR34, DR36; **ruled the same day: "geocal's way with
+14. *Done 2026-12-27* (progress log). **The package's namespace** (added 2026-12-07; DR34, DR36; **ruled the same day: "geocal's way with
     `mkinit`, and one addition"**). `refractor.framework`
     has 877 names today: 717 from the bindings, 50 defined in Python, and 110 leaks (`rf.np`, `rf.os`,
     `rf.plt`, `rf.netCDF4`, `rf.rf`, `rf.str`, submodules under bare names such as `rf.atmosphere` for

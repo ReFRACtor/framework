@@ -191,3 +191,15 @@ class SolarContinuumTable(Creator):
             continuum.append( rf.SolarContinuumTable(solar_file, "/Solar/Continuum/Continuum_%d" % (chan_index + 1), 
                 self.convert_from_photon()) )
         return continuum
+
+
+__all__ = [
+    "SolarAbsorptionAndContinuum",
+    "SolarAbsorptionTable",
+    "SolarContinuumTable",
+    "SolarDopplerShiftDistanceVelocity",
+    "SolarDopplerShiftPolynomial",
+    "SolarDopplerShiftPolynomialFromL1b",
+    "SolarReferenceSpectrum",
+    "SolarReferenceSpectrumAsciiFile",
+]

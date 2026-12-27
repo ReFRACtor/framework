@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("h5py")
+
 import h5py
 
 from test_support import *

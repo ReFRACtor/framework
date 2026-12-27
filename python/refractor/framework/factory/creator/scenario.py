@@ -67,3 +67,6 @@ class ScenarioFromL1b(Creator):
             self.common_store[config_name] = value
 
         return scenario_values
+
+
+__all__ = ["ScenarioFromL1b"]

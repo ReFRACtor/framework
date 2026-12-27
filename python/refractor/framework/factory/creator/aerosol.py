@@ -101,3 +101,12 @@ class AerosolPropertyHdf(Creator):
             prop_name = self.prop_name()
 
         return rf.AerosolPropertyHdf(aerosol_file, prop_name + "/Properties", self.pressure())
+
+
+__all__ = [
+    "AerosolDefinition",
+    "AerosolOptical",
+    "AerosolProfileExtinction",
+    "AerosolPropertyHdf",
+    "AerosolShapeGaussian",
+]

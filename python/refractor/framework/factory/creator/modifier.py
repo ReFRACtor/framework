@@ -100,3 +100,12 @@ def clear_singleton_objects():
             data_store.clear()
         else:
             raise ValueError("Unknown object store type, it should be a dictionary")
+
+
+__all__ = [
+    "clear_singleton_objects",
+    "object_stores",
+    "singleton",
+    "singleton_captured_objects",
+    "singleton_instances",
+]

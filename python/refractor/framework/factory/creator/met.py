@@ -15,3 +15,6 @@ class ValueFromMet(Creator):
 
         field_val = getattr(self.met(), self.field())
         return field_val
+
+
+__all__ = ["ValueFromMet"]

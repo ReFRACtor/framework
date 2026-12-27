@@ -1,6 +1,10 @@
 # Tests of refractor.framework.heritage.configuration_interface: the
 # interface's defaults, the choice of a configuration class or function, and
 # ConfigurationCreator's properties and output attachment. Plan FT9 step 5.
+import pytest
+
+pytest.importorskip("netCDF4")
+
 from types import SimpleNamespace as NS
 
 import numpy as np

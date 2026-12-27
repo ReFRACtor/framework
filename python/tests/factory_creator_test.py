@@ -20,7 +20,8 @@ example_config_names = ["lambertian", "coxmunk", "coxmunk_lambertian",
                         "fluorescence", "rayleigh_only"]
 
 def example_config(name):
-    from refractor.framework import load_config_module, find_config_function
+    pytest.importorskip("h5py")    # the example configurations read with it
+    from refractor.framework.executor import load_config_module, find_config_function
     fname = os.path.join(os.path.dirname(__file__),
                          f"../../test/unit/config/{name}_example_config.py")
     return find_config_function(load_config_module(fname))()

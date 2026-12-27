@@ -51,3 +51,6 @@ class SpectralFitSampleGrid(rf.SampleGridImpBase):
         ]
 
         return coeff_names[i]
+
+
+__all__ = ["SpectralFitSampleGrid"]

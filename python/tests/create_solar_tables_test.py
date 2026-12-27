@@ -6,6 +6,9 @@ import sysconfig
 
 import numpy as np
 import pytest
+
+pytest.importorskip("netCDF4")
+
 import refractor.framework as rf
 from pytest import approx
 from refractor.framework.input import paths

@@ -320,3 +320,19 @@ class ApplyInstrumentUnits(Creator):
     def create(self, sensor_index=None, channel_name=None, **kwargs):
 
        return rf.ApplyInstrumentUnits(self.units(), self.scale_factor())
+
+
+__all__ = [
+    "ApplyInstrumentUnits",
+    "DispersionPolynomial",
+    "EmpiricalOrthogonalFunction",
+    "IlsGaussian",
+    "IlsGratingInstrument",
+    "IlsTable",
+    "InstrumentCorrectionList",
+    "InstrumentDoppler",
+    "RadianceScaling",
+    "SampleGridCreator",
+    "SampleGridSpectralDomain",
+    "SpectralFitSampleGridCreator",
+]

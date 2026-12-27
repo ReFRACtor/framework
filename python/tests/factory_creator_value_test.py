@@ -26,6 +26,7 @@ def test_array_with_unit_creator_bad_input():
 
 # Origin: plan FT5 (A15)
 def test_load_values_from_hdf():
+    pytest.importorskip("netCDF4")
     fname = os.path.join(example_config_dir, "example_covariance.h5")
     v = build(creator.value.LoadValuesFromHDF, filename=fname)
     assert isinstance(v, dict)

@@ -34,3 +34,9 @@ class RayleighBodhaine(Creator):
         constants = self.constants()
         
         return rf.RayleighBodhaine(pressure, altitude, constants)
+
+
+__all__ = [
+    "RayleighBodhaine",
+    "RayleighYoung",
+]

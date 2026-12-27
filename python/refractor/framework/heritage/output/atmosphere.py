@@ -108,3 +108,10 @@ class AtmosphereOutputSimulation(AtmosphereOutputBase):
         super().__init__(output, step_index, atmosphere)
 
         self.output_atmosphere(None)
+
+
+__all__ = [
+    "AtmosphereOutputBase",
+    "AtmosphereOutputRetrieval",
+    "AtmosphereOutputSimulation",
+]

@@ -1,5 +1,9 @@
 # End to end: a whole retrieval driven from Python through the executor,
 # the way the program run_rf_config does (plan FT5, DR7).
+import pytest
+
+pytest.importorskip("netCDF4")
+
 import re
 import subprocess
 import sysconfig
@@ -31,7 +35,7 @@ run_rf_config = os.path.join(sysconfig.get_path("scripts"), "run_rf_config")
 config_file = """
 import numpy as np
 from refractor import framework as rf
-from refractor.framework import load_config_module, find_config_function
+from refractor.framework.executor import load_config_module, find_config_function
 from refractor.framework.config import refractor_config
 from refractor.framework.factory import creator
 

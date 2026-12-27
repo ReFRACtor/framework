@@ -15,3 +15,6 @@ class OSSForwardModelSpectralGrid(rf.ForwardModelSpectralGrid):
 
     def high_resolution_grid(self, spec_index):
         return self.oss_sd
+
+
+__all__ = ["OSSForwardModelSpectralGrid"]

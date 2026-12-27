@@ -1,5 +1,6 @@
 from test_support import *
-from test_support.creator_support import creator, param, rf, np, pytest
+import refractor.framework as rf
+from test_support.creator_support import creator, param, np, pytest
 
 
 # Origin: plan FT5 (A16), then F0 step 9a (bug 202, the maintainer's ruling

@@ -1,7 +1,7 @@
 import sys
 
 from test_support import *
-from refractor.framework import (load_config_module, find_config_function,
+from refractor.framework.executor import (load_config_module, find_config_function,
                                  find_strategy_function)
 from refractor.framework.executor.config import (NoConfigFoundError,
                                                  MultipleConfigFoundError,
@@ -154,6 +154,7 @@ def test_config_class_and_marker(tmp_path):
 # Origin: plan FT5 (A16): the example configurations are found by the
 # same path
 def test_example_config_files_load():
+    pytest.importorskip("h5py")    # the example configurations read with it
     d = os.path.join(os.path.dirname(__file__), "../../test/unit/config")
     for name in ("lambertian", "coxmunk", "fluorescence"):
         m = load_config_module(os.path.join(d, f"{name}_example_config.py"))

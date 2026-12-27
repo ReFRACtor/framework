@@ -167,6 +167,14 @@ def binary_version(binary_filename):
     else:
         return None
 
+
+__all__ = [
+    "VersionError",
+    "binary_version",
+    "source_version",
+]
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Please supply a path to a Git or Subversion repository", file=sys.stderr)

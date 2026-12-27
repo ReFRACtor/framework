@@ -181,3 +181,9 @@ class ObservationRadianceOutput(rf.ObserverIterativeSolver, OutputBase):
         group = self.output.createGroup(group_name)
 
         self.write_sample_list(group)
+
+
+__all__ = [
+    "ForwardModelRadianceOutput",
+    "ObservationRadianceOutput",
+]

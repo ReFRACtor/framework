@@ -1,6 +1,7 @@
 import gzip
 import os
 import platform
+from pathlib import Path
 import re
 import sys
 import time
@@ -133,6 +134,8 @@ def test_json_shelve_non_string_keys(isolated_dir):
 @require_serialize
 @pytest.mark.parametrize("ext", ["xml", "bin", "json"])
 def test_read_shelve_runs_extra_python_init(isolated_dir, ext):
+    if ext == "json" and not have_jsonpickle:
+        pytest.skip("jsonpickle isn't installed")
     import os
     psigma = rf.PressureSigma([0, 0, 0], [0.3, 0.6, 1.0], 10)
     os.mkdir("sub")
@@ -140,9 +143,18 @@ def test_read_shelve_runs_extra_python_init(isolated_dir, ext):
     with open("sub/extra_python_init.py", "w") as f:
         f.write("open('init_ran.txt', 'a').write('x')\n")
     cwd = os.getcwd()
-    p2 = read_shelve("sub/psigma." + ext)
+    p2 = read_shelve("sub/psigma." + ext, run_init=True)
     assert os.getcwd() == cwd
     assert open("sub/init_ran.txt").read() == "x"
+    # Once in a process, until the file changes
+    read_shelve("sub/psigma." + ext, run_init=True)
+    ran = Path("sub/init_ran.txt")
+    assert ran.read_text() == "x"
+    # Its functions see its other names (they didn't: it ran inside read_shelve)
+    with open("sub/extra_python_init.py", "w") as f:
+        f.write("import os\ndef f(): return os.getcwd()\nopen('init_ran.txt', 'w').write(f())\n")
+    read_shelve("sub/psigma." + ext, run_init=True)
+    assert ran.read_text() == os.path.realpath("sub")
     assert p2.b == approx(psigma.b)
 
 
@@ -155,6 +167,8 @@ def test_read_shelve_runs_extra_python_init_key(isolated_dir):
                  "open('init_ran.txt', 'a').write('y')\n")
     write_shelve("data.db:value", [1, 2])
     assert read_shelve("data.db:value") == [1, 2]
+    assert not os.path.exists("init_ran.txt")
+    assert read_shelve("data.db:value", run_init=True) == [1, 2]
     assert open("init_ran.txt").read() == "y"
     d = SQLiteShelf("data.db", "r")
     assert sorted(d.keys()) == ["_extra_python_init", "value"]

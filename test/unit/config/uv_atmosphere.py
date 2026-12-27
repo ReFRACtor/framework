@@ -5,7 +5,8 @@ from copy import deepcopy
 import numpy as np
 
 from refractor import framework as rf
-from refractor.framework import creator, refractor_config
+from refractor.framework.config import refractor_config
+from refractor.framework.factory import creator
 from refractor.framework import cross_section_filenames, cross_section_file_conversion_factors
 
 profile_filename = os.path.join(os.path.dirname(__file__), '../data/in/uv_atmosphere/Profiles_9_2006726_1500.dat')

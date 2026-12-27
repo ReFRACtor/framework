@@ -1,6 +1,10 @@
 # Tests of the netCDF output classes of refractor.framework.heritage.output, driven
 # directly with small stand-in objects (the end-to-end retrieval's output
 # file is checked in heritage_strategy_executor_test.py). Plan FT9 step 5.
+import pytest
+
+pytest.importorskip("netCDF4")
+
 from types import SimpleNamespace as NS
 
 import numpy as np

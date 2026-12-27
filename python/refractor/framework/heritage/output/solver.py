@@ -113,3 +113,6 @@ class SolverIterationOutput(rf.ObserverIterativeSolver, OutputBase):
                 gradient = solver_group.createVariable("gradient", float, (sv_dim,))
 
             gradient[...] = grad_at_iter
+
+
+__all__ = ["SolverIterationOutput"]

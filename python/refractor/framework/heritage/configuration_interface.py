@@ -228,3 +228,9 @@ class ConfigurationCreator(ConfigurationInterface):
 
                 sv_out = StateVectorOutputRetrieval(output, step_index, self.state_vector)
                 self.solver.add_observer_and_keep_reference(sv_out)
+
+
+__all__ = [
+    "ConfigurationCreator",
+    "ConfigurationInterface",
+]

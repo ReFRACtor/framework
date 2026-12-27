@@ -220,6 +220,13 @@ git-hdf5-diff: check-env
 	git -C $(SRC_DIR) config diff.lfs.textconv \
 	  "'$(ENV_DIR)/.pixi/envs/default/bin/python' '$(SRC_DIR)/script/hdf5_summary.py'"
 
+# Write the generated imports of the python package's __init__.py files, from
+# the modules' __all__ (script/update_init.sh)
+# ------------------------------------------------------------
+.PHONY: update-init
+update-init: check-env
+	$(CLEAN_ENV) pixi run --manifest-path $(ENV_DIR) bash $(SRC_DIR)/script/update_init.sh
+
 # Configure a CMake build directory that installs into the environment.
 # Then: cd $(BUILD_DIR) && pixi run --manifest-path $(ENV_DIR) ninja all install
 # ------------------------------------------------------------

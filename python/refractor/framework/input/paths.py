@@ -52,3 +52,16 @@ cross_section_file_conversion_factors = {
     "O3":     1e20,
     "CHOCHO": 5e18,
 }
+
+
+__all__ = [
+    "aerosol_properties_filename",
+    "cross_section_base_path",
+    "cross_section_file_conversion_factors",
+    "cross_section_filenames",
+    "reference_atmosphere_filename",
+    "refractor_input_path",
+    "solar_continuum_param_filename",
+    "solar_line_list_filename",
+    "solar_solspec_filename",
+]

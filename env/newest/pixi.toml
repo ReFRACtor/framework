@@ -48,9 +48,8 @@ vlidort = "*"
 # Python and what framework's python code and tests use.
 python = ">=3.14"
 pip = "*"
-# setup.py installs the python package, with pip's --no-build-isolation,
-# so the environment's setuptools is the build backend (until F1 step 12
-# replaces setup.py).
+# pip installs the python package with --no-build-isolation, so the
+# environment's setuptools is the build backend.
 setuptools = "*"
 wheel = "*"
 numpy = "*"
@@ -63,7 +62,7 @@ filelock = "*"
 statsmodels = "*"
 pytz = "*"
 # (Pinned below 8.2 until FT0 group A2, 2026-12-06, took the private pytest
-# import out of python/test/test_support/approx.py.)
+# import out of python/tests/test_support/approx.py.)
 pytest = "*"
 pytest-xdist = "*"
 pytest-cov = "*"

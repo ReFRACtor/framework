@@ -85,7 +85,10 @@ def test_extra_python_init(tmp_path, name, monkeypatch):
         "import os\n"
         "os.environ['FT5_EXTRA_INIT_CWD'] = os.getcwd()\n")
     monkeypatch.delenv("FT5_EXTRA_INIT_CWD", raising=False)
+    # Only if it is asked for (plan F1 step 14, DR36)
     read_shelve(str(tmp_path / name))
+    assert "FT5_EXTRA_INIT_CWD" not in os.environ
+    read_shelve(str(tmp_path / name), run_init=True)
     assert os.environ["FT5_EXTRA_INIT_CWD"] == os.path.realpath(tmp_path)
 
 
@@ -93,7 +96,7 @@ def test_extra_python_init(tmp_path, name, monkeypatch):
 def test_no_extra_python_init(tmp_path, monkeypatch):
     write_shelve(str(tmp_path / "p.bin"), psigma())
     monkeypatch.delenv("FT5_EXTRA_INIT_CWD", raising=False)
-    read_shelve(str(tmp_path / "p.bin"))
+    read_shelve(str(tmp_path / "p.bin"), run_init=True)
     assert "FT5_EXTRA_INIT_CWD" not in os.environ
 
 

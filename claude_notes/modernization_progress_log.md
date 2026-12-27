@@ -3354,3 +3354,22 @@ compare them in turn. Whether the option stays is with the maintainer.
   `python/refractor/framework/data` (ignored by git), since the package is there.
 * The loop over `input/{fts,gosat,oco}` went: those directories don't exist.
 * The supplement's activation script still sets the variable to the old directory: §9 has the row.
+
+## 2026-12-27: F1 step 14, the package's namespace
+
+* **`__all__`** in every module; the `__init__.py` blocks are generated: `script/update_init.sh`, `make -C env update-init`,
+  `--check` as `check_all.sh`'s step `init` and in `python/tests/init_test.py`. `mkinit` doesn't look into subpackages, so
+  the top level's names from `director` and `input` are in its tail by hand; the tests compare them with the modules.
+* **Namespace:** 827 names before, 779 after, none new but `__private__`, no other type or defining module changed. Gone: the
+  configuration layer's names (in their subpackages), leaked modules and loop variables, `VersionError`, `source_version`,
+  `binary_version` (`version_util`), `input_path` (`input.paths`). `import refractor.framework` loads 884 modules (950) and
+  none of netCDF4, matplotlib, scipy, h5py. `rf.director`, `rf.input` stay.
+* `load_config_module`, `find_config_function` and `process_config` are reached from refractor-muses only by
+  `tests/unit/raman_effect_test.py`, which goes or is rewritten with `omi/config` (DR8, §9).
+* **`read_shelve(f, run_init=False)`** (DR36's F1 part). The key has the file's size too: a file changed twice within the
+  clock's tick kept its modification time in the test.
+* **`script/no_optional_packages`**, `check_all.sh`'s step `no-optional`: blocks matplotlib, netCDF4, scipy, h5py, jsonpickle.
+  `LoadValuesFromHDF` imports netCDF4 when it runs, so the factory does without it.
+* `ruff.toml` (new) only allows the imports in the package's `__init__.py`; the rules are F7's.
+* The comments in `env/*/pixi.toml` that named `setup.py` and `python/test` are corrected; each environment takes them at
+  its next `update-env`.

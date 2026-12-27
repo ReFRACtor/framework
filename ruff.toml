@@ -1,0 +1,4 @@
+# Only what the default rules get wrong here
+[lint.per-file-ignores]
+# These files import names to export them
+"python/refractor/framework/**/__init__.py" = ["F401", "F403"]

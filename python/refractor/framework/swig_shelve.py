@@ -16,6 +16,7 @@ import sys
 from collections.abc import MutableMapping as DictMixin
 
 import pickle
+import runpy
 import sqlite3
 import os.path
 import refractor.framework_swig.serialize_function as rf
@@ -78,7 +79,21 @@ def _shelve_name(f, func):
     return f, (fname, key)
 
 
-def read_shelve(f):
+# The extra_python_init.py files run in this process, as (path, modification
+# time, size)
+_extra_python_init_run = set()
+
+
+def _run_extra_python_init(fname):
+    """Run the file, once until it changes, with its own globals"""
+    st = os.stat(fname)
+    key = (fname, st.st_mtime_ns, st.st_size)
+    if key not in _extra_python_init_run:
+        runpy.run_path(fname, run_name="extra_python_init")
+        _extra_python_init_run.add(key)
+
+
+def read_shelve(f, run_init=False):
     '''This handles reading a value from a shelve file. The string f should
     be of the form file_name:key, file_name.xml, file_name.xml.gz,
     file_name.bin, file_name.bin.gz or file_name.json. We 
@@ -97,12 +112,12 @@ def read_shelve(f):
     are sometimes preferable. We use jsonpickle for reading these
     files.
 
-    Note that it can be useful to execute python code before using
-    a shelve file, e.g., we are using python modules not already 
-    included in AFIDS. If the special key "_extra_python_init" is 
-    found, we execute the code found there. This can do things like 
-    import modules. For xml, bin and json files, we look for the file 
-    "extra_python_init.py" found in the same directory.
+    Classes that are not framework's own may need a module imported before
+    the file can be read. With run_init=True we first run the file
+    "extra_python_init.py" in the same directory, if there is one (once in
+    a process, unless it changes), or for a file_name:key the code under
+    the key "_extra_python_init". This runs code from beside the data, so
+    it is off by default.
 
     Because we often use relative names for files, we first chdir to 
     the same directory as the database file (if different than the current
@@ -116,27 +131,24 @@ def read_shelve(f):
     try:
         if(dirn):
             os.chdir(dirn)
+        if run_init and db_key is None and os.path.exists("extra_python_init.py"):
+            _run_extra_python_init(os.path.realpath("extra_python_init.py"))
         f2, ext = os.path.splitext(f)
         if(ext != ".gz"):
             f2 = f
         if(os.path.splitext(f2)[1] == ".xml"):
-            if(os.path.exists("extra_python_init.py")):
-                exec(open("extra_python_init.py").read())
             return rf.serialize_read_generic(fb)
         if(os.path.splitext(f2)[1] == ".bin"):
-            if(os.path.exists("extra_python_init.py")):
-                exec(open("extra_python_init.py").read())
             return rf.serialize_read_binary_generic(fb)
         if(os.path.splitext(f)[1] == ".json"):
-            if(os.path.exists("extra_python_init.py")):
-                exec(open("extra_python_init.py").read())
             if(have_jsonpickle):
                 return jsonpickle.decode(open(fb).read(), keys=True)
             else:
                 raise RuntimeError("Use of .json file requires jsonpickle package to be installed")
         t = SQLiteShelf(fb, "r")
-        if("_extra_python_init" in list(t.keys())):
-            exec(t["_extra_python_init"])
+        if run_init and "_extra_python_init" in t:
+            # Its own globals, as extra_python_init.py has
+            exec(t["_extra_python_init"], {"__name__": "extra_python_init"})
         return t[db_key[1]]
     finally:
         os.chdir(curdir)
@@ -287,6 +299,11 @@ class SQLiteShelf(DictMixin):
     def __iter__(self):
         raise RuntimeError("Not implemented yet")
 
-__all__ = ["read_shelve", "shelve_time_after", "write_shelve", "SQLiteShelf",
-           "have_jsonpickle"]
+__all__ = [
+    "SQLiteShelf",
+    "have_jsonpickle",
+    "read_shelve",
+    "shelve_time_after",
+    "write_shelve",
+]
            

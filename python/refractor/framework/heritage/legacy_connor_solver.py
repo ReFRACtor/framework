@@ -64,3 +64,6 @@ class LegacyConnorSolver(Creator):
         solver.add_observer_and_keep_reference(iter_log)
 
         return solver
+
+
+__all__ = ["LegacyConnorSolver"]

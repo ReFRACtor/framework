@@ -109,7 +109,18 @@ from the plan's table when the bindings change.
   StrategyExecutor`; the modules are `heritage.strategy_executor` and `heritage.configuration_interface`), the output
   classes (`refractor.framework.output` is `refractor.framework.heritage.output`), and the creator
   `creator.retrieval.LegacyConnorSolver` (`heritage.LegacyConnorSolver`). `load_config_module` and the rest of
-  `executor/config.py` stay.
+  `executor/config.py` stay in `refractor.framework.executor`.
+* **`import refractor.framework` gives the C++ classes, the Python classes of `director`, the shelve functions and the data
+  file names, and nothing else.** The configuration layer is imported from its subpackages:
+  `from refractor.framework.factory import creator, param, process_config`,
+  `from refractor.framework.config import refractor_config, strategy_list`,
+  `from refractor.framework.executor import load_config_module, find_config_function`. These were also `rf.creator`,
+  `rf.process_config` and so on, or `from refractor.framework import creator`. Modules that leaked in are gone too
+  (`rf.np`, `rf.os`, `rf.re`, ...), and from a star import: import `numpy` yourself. netCDF4 is imported only by what
+  uses it.
+* **`read_shelve` no longer runs an `extra_python_init.py` it finds beside the file** (or the code under the key
+  `_extra_python_init` of a sqlite shelve): pass `run_init=True` for that. The file then runs once in a process until it
+  changes, not at every read, and with its own globals, so its functions see its imports.
 * The executor's `ConfigurationCreator` (what `StrategyExecutor` and `run_rf_config.py` make from a configuration
   function) raises a `TypeError` naming `ConnorSolverMAP` when the configuration's solver is a `ConnorSolver`
   (made by `LegacyConnorSolver`). Such a solver isn't an `IterativeSolver`, so it was never

@@ -161,3 +161,6 @@ class OSSForwardModel(rf.StandardForwardModel):
 
     def desc(self):
         return self.__str__()
+
+
+__all__ = ["OSSForwardModel"]

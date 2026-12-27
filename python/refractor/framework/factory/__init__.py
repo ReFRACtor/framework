@@ -1,18 +1,35 @@
-import os as _os
-import re as _re
-import glob as _glob
+"""Objects made from a configuration: process_config makes them with the creators
+in creator, whose parameters are the classes of param."""
+# The block between <AUTOGEN_INIT> and </AUTOGEN_INIT> is written by mkinit from
+# the modules' __all__: run script/update_init.sh after a change of a module's
+# __all__, or a module added or removed (python/tests/init_test.py fails until then).
 
-for _i in _glob.glob(_os.path.dirname(__file__) + "/*.py"):
-    mname = _os.path.basename(_i).split('.')[0]
-    # Don't load ipython, which is ipython magic extensions, or unit tests
-    if(not mname == "ipython" and
-       not mname == "cython_try" and
-       not _re.search('_test', mname)):
-        exec("from .%s import *" % mname)
+# For mkinit: imported below the block
+__private__ = ["creator"]
 
+# isort: off
+# <AUTOGEN_INIT>
+from .param import (
+    AnyValue,
+    Array,
+    ArrayWithUnit,
+    Choice,
+    ConfigParam,
+    Dict,
+    DoubleWithUnit,
+    InstanceOf,
+    Iterable,
+    NoneValue,
+    ObjectVector,
+    ParamError,
+    Scalar,
+)
+from .process_config import (
+    process_config,
+)
+# </AUTOGEN_INIT>
+# isort: on
+
+# After param, whose ArrayWithUnit is not the creator of that name
+from . import creator, param
 from .creator import *
-
-del _i
-del _re
-del _os
-del _glob

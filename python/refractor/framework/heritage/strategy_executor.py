@@ -223,3 +223,6 @@ class StrategyExecutor(object):
             del config_inst
 
         logger.info("Simulation execution finished")
+
+
+__all__ = ["StrategyExecutor"]

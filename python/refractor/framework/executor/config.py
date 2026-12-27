@@ -87,3 +87,13 @@ def find_strategy_function(module):
     "Finds the item in a ReFRACtor configuration tagged as a strategy function"
     
     return find_marked_uniq_function(module, STRATEGY_MARKER)
+
+
+__all__ = [
+    "MultipleConfigFoundError",
+    "NoConfigFoundError",
+    "find_config_function",
+    "find_marked_uniq_function",
+    "find_strategy_function",
+    "load_config_module",
+]

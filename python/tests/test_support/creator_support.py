@@ -7,7 +7,10 @@ import warnings
 import numpy as np
 import pytest
 
-from refractor import framework as rf
+# The tests take rf from here with their star import
+import refractor.framework as rf  # noqa: F401
+
+from refractor.framework.executor import find_config_function, load_config_module
 from refractor.framework.factory import creator, param
 from refractor.framework.factory.creator import base as creator_base
 
@@ -22,8 +25,9 @@ unit_test_dir = os.path.join(os.path.dirname(__file__),
 
 
 def example_config(name="lambertian"):
+    pytest.importorskip("h5py")    # the example configurations read with it
     fname = os.path.join(example_config_dir, f"{name}_example_config.py")
-    return rf.find_config_function(rf.load_config_module(fname))()
+    return find_config_function(load_config_module(fname))()
 
 
 _store_cache = {}

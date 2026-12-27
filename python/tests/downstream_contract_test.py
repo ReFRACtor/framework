@@ -71,7 +71,10 @@ TEST_ONLY_NAMES = frozenset((
 # Reached only by omi/config, removed on purpose (plan DR8): listed, not asserted.
 #   rf.MusesUipSimConfig, rf.strategy_list; and the import forms `from refractor.framework import creator,
 #   refractor_config` and `from refractor.framework.factory import creator, param`
-REMOVED_ON_PURPOSE = frozenset(("MusesUipSimConfig", "strategy_list"))
+# load_config_module, find_config_function and process_config: only in tests/unit/raman_effect_test.py, one of
+#   omi/config's two tests; since F1 step 14 they are in refractor.framework.executor and .factory
+REMOVED_ON_PURPOSE = frozenset(("MusesUipSimConfig", "strategy_list", "load_config_module", "find_config_function",
+                                "process_config"))
 REMOVED_FROM_IMPORTS = frozenset(("creator", "refractor_config"))
 
 # Only in comments of refractor-muses (muses/muses_oss_atmosphere.py:86 "rf.ArrayAd like we typically do",
@@ -80,8 +83,7 @@ COMMENT_ONLY = frozenset(("ArrayAd", "SubStateVectorArray"))
 
 # Names reached beyond the bound classes (plan FT6 "After the sitting", DR34).
 MODULE_LEVEL_NAMES = ["cross_section_filenames", "cross_section_file_conversion_factors", "director",
-                      "write_shelve", "read_shelve", "load_config_module", "find_config_function",
-                      "process_config"]
+                      "write_shelve", "read_shelve"]
 
 # The bases refractor-muses (python/ and tests/) subclasses in Python: (base, where).
 SUBCLASSED_BASES = [
@@ -163,14 +165,15 @@ def test_names_counts():
     assert len(USED_NAMES) == 116
     assert len(USED_NAMES | TEST_ONLY_NAMES) == 136
     assert not (USED_NAMES & TEST_ONLY_NAMES)
-    assert REMOVED_ON_PURPOSE <= USED_NAMES and COMMENT_ONLY <= USED_NAMES
+    assert REMOVED_ON_PURPOSE <= USED_NAMES | TEST_ONLY_NAMES and COMMENT_ONLY <= USED_NAMES
 
 
 # Origin: plan FT6, F1 step 2b, DR8
 # The names refractor-muses reaches only from omi/config (removed on purpose, DR8) are not contract names, and
 # so is not asserted that they exist; here only that the list has not grown without a decision.
 def test_removed_on_purpose_names_are_the_listed_ones():
-    assert REMOVED_ON_PURPOSE == {"MusesUipSimConfig", "strategy_list"}
+    assert REMOVED_ON_PURPOSE == {"MusesUipSimConfig", "strategy_list", "load_config_module",
+                                  "find_config_function", "process_config"}
     assert REMOVED_FROM_IMPORTS == {"creator", "refractor_config"}
 
 
