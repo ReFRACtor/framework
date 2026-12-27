@@ -140,12 +140,14 @@ lib/
 ├── RadiativeTransfer/  # RT-specific code (LIDORT, 2Stream, etc.)
 ├── StateMapping/       # State vector mapping system
 ├── Support/            # Utility classes (units, arrays, logger, etc.)
+├── Heritage/           # Code kept for history or compatibility
 ├── Lua/                # Lua configuration support
 ├── Example/            # Example code
 ├── swig_rules/         # SWIG helper rules
 └── *.i                 # Common SWIG interface files (fp_common.i, fp_shared_ptr.i)
 
-python/refractor/framework/  # Core Python framework code (config, factory, director, executor, ...)
+python/refractor/framework/  # Core Python framework code: config, factory, executor, heritage and programs are
+                              # imported by name, director and input with the package
 python/tests/                 # Python tests (pytest)
 
 test/
@@ -223,6 +225,8 @@ From geocal's and the skeleton's sessions, where each was hit at least once (mod
 - A reviewer's claim is not a fact until it is checked: reproduce the crash or the number, repeat the grep, look on `maintain_1.12`, search the plan for an earlier decision (geocal's fresh review, 2026-12-06: of ten findings rated high two stayed high, and about thirty claims were wrong). A review has a verifier pass by sessions that didn't write the reports, and "no caller" is checked again on the day a deletion is made (plan §1 rule 14).
 - A fix covers the siblings: the other overloads, the classes that copied the pattern, the wrapper, the deprecated twin, each with its test (plan §1 rule 15).
 - Comments in library code give the reason, not a finding or step number; `Origin:` comments belong in tests (plan §1 rule 17).
+- Two builds' timings are compared by running them in alternation, several times each: a short test an hour apart
+  differs by 3% with the same program (F1 step 9). Check which `librefractor.so` each one loads.
 - A new test goes beside what it tests (`<class or module>_test.py`, or the class's `foo_test.cc`), never in a file named after the step or session that found it, with an `# Origin:` (or `// Origin:`) comment naming the plan step and bug-list row (geocal, 2026-12-06: it spent a day moving 36% of its Python test code out of session-named files).
 - A sub-agent adding a package to an environment may do so only if no existing package changes: compare `pixi list` before and after, and restore and report otherwise (geocal's code quality follow-up). A planned environment update (new versions) is a step of its own and follows `claude_notes/env_update_third_party_checks.md`.
 - When work stops before a phase ends, write a handoff note in `claude_notes/` (where things stand, the queue in order, numbered open questions for the maintainer); the next session resumes from it.
@@ -257,6 +261,17 @@ Settings go on targets, never on directories (`include_directories`, `add_defini
 `cmake/Config/RefractorConfig.cmake.in`; `test/sdk_consumer` (the `sdk` row of `check_all.sh`) fails without it. An
 installed header can include only installed headers, by bare name in quotes; headers only the tests use are left out
 of the install in `lib/CMakeLists.txt`.
+
+### Python names
+
+Every module ends with a plain `__all__`. The imports in the `__init__.py` files are generated from them: run
+`make -C env update-init` after changing one (`check_all.sh`'s step `init` and `python/tests/init_test.py` check).
+`import refractor.framework` must not load netCDF4, matplotlib or scipy.
+
+### Generated files
+
+The RT interface files (`*_interface*` of LIDORT, VLIDORT, 2stream and the first order code) are written by
+`script/rt_interface_generation`: change its templates and run `script/check_rt_interface.sh --write`, never the files.
 
 ### Serialization
 

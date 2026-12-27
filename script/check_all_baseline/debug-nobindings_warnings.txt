@@ -57,5 +57,3 @@
 10	lib/RadiativeTransfer/pca_fortran/pca_eigensolvers.f90: warning: CHARACTER expression will be truncated in assignment (1/31) at (1) [-Wcharacter-truncation]
 7	lib/RadiativeTransfer/pca_fortran/pca_eigensolvers.f90: warning: CHARACTER expression will be truncated in assignment (1/32) at (1) [-Wcharacter-truncation]
 4	lib/RadiativeTransfer/pca_fortran/pca_eigensolvers.f90: warning: CHARACTER expression will be truncated in assignment (1/35) at (1) [-Wcharacter-truncation]
-1	thirdparty/vlidort-2.8/vlidort_main/regular/vlidort_aux.f90: warning: Fortran 2018 deleted feature: Shared DO termination label 600 at (1)
-1	thirdparty/vlidort-2.8/vlidort_main/regular/vlidort_aux.f90: warning: Fortran 2018 deleted feature: Shared DO termination label 620 at (1)

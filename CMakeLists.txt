@@ -389,6 +389,7 @@ if(REFRACTOR_INSTALL_SDK)
         "${PROJECT_BINARY_DIR}/RefractorConfig.cmake"
         "${PROJECT_BINARY_DIR}/RefractorConfigVersion.cmake"
         cmake/Modules/FindBlitz.cmake
+        $<$<BOOL:${HAVE_LUA}>:${PROJECT_SOURCE_DIR}/cmake/Modules/FindLuabind.cmake>
         DESTINATION ${REFRACTOR_CMAKE_DIR} COMPONENT sdk)
     install(EXPORT RefractorTargets NAMESPACE refractor::
         DESTINATION ${REFRACTOR_CMAKE_DIR} COMPONENT sdk)

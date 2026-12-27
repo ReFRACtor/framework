@@ -3373,3 +3373,10 @@ compare them in turn. Whether the option stays is with the maintainer.
 * `ruff.toml` (new) only allows the imports in the package's `__init__.py`; the rules are F7's.
 * The comments in `env/*/pixi.toml` that named `setup.py` and `python/test` are corrected; each environment takes them at
   its next `update-env`.
+
+## 2026-12-27: F1, the phase-end checks
+
+* **The installed CMake package of a Lua build** didn't link: the Lua headers it installs use luabind, which the exported
+  target doesn't name (`check_all.sh`'s `sdk` step, added after the last Lua build). `RefractorConfig.cmake` now finds Lua and
+  Luabind (`FindLuabind.cmake` installed beside it) and adds them.
+* The Lua build has a warnings baseline: 385 kinds, 274 of them in `lib/Lua` (kept compile only).

@@ -16,12 +16,25 @@ find_dependency(GSL)
 find_dependency(HDF5 COMPONENTS C CXX)
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_dependency(Threads)
-# FindBlitz.cmake is installed beside this file
+# FindBlitz.cmake and FindLuabind.cmake are installed beside this file
 list(PREPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
 find_dependency(Blitz)
+set(Refractor_HAVE_LUA "@HAVE_LUA@")
+if(Refractor_HAVE_LUA)
+    find_dependency(Lua 5.2)
+    find_dependency(Luabind)
+endif()
 list(POP_FRONT CMAKE_MODULE_PATH)
 
 include("${CMAKE_CURRENT_LIST_DIR}/RefractorTargets.cmake")
+
+# The headers of a library with Lua support use Lua and Luabind, which have no
+# targets the exported one could name
+if(Refractor_HAVE_LUA)
+    target_include_directories(refractor::refractor SYSTEM INTERFACE ${LUABIND_INCLUDE_DIRS})
+    target_link_libraries(refractor::refractor INTERFACE ${LUABIND_LIBRARIES})
+    target_compile_definitions(refractor::refractor INTERFACE HAVE_LUA)
+endif()
 
 # The version of the shared Python binding rules the library was built with.
 # Code that binds framework's types to Python has to use its own copy at the
