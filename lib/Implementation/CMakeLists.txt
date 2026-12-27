@@ -1,5 +1,4 @@
-# Files in the current directory to include in the library
-set(DIR_SOURCES
+target_sources(refractor PRIVATE
     absco.cc
     absco_aer.cc
     absco_coeff.cc
@@ -130,7 +129,7 @@ set(DIR_SOURCES
     xsec_table_temp_dep.cc
 )
 
-set(TEST_SOURCES
+target_sources(refractor_test_objects PRIVATE
     absco_aer_test.cc
     absco_coeff_test.cc
     absco_hdf_test.cc
@@ -263,39 +262,20 @@ set(TEST_SOURCES
     xsec_table_temp_dep_test.cc
 )
 
-# Full path already included
-file(GLOB_RECURSE SWIG_SOURCES *.i)
-# We remove globbed OSS files below if not building OSS
-list(APPEND SWIG_INTERFACE_FILES ${SWIG_SOURCES})
-
+# The AER OSS classes are only in a build with REFRACTOR_OSS
 if(OSS_FOUND)
     message(STATUS "Adding AER OSS FM to sources")
-    list(APPEND DIR_SOURCES oss_forward_model.cc)
-    list(APPEND DIR_SOURCES oss_interface.cc)
-    list(APPEND DIR_SOURCES oss_retrieval_flags.cc)
-    list(APPEND TEST_SOURCES oss_configuration_fixture.cc)
-    list(APPEND TEST_SOURCES oss_forward_model_test.cc)
-    list(APPEND TEST_SOURCES oss_interface_test.cc)
+    target_sources(refractor PRIVATE
+        oss_forward_model.cc
+        oss_interface.cc
+        oss_retrieval_flags.cc
+    )
+    target_sources(refractor_test_objects PRIVATE
+        oss_configuration_fixture.cc
+        oss_forward_model_test.cc
+        oss_interface_test.cc
+    )
+    refractor_swig_files()
 else()
-    list(REMOVE_ITEM SWIG_INTERFACE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/oss_forward_model.i)
-    list(REMOVE_ITEM SWIG_INTERFACE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/oss_interface.i)
-    list(REMOVE_ITEM SWIG_INTERFACE_FILES ${CMAKE_CURRENT_SOURCE_DIR}/oss_retrieval_flags.i)
-    list(REMOVE_ITEM SWIG_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/oss_forward_model.i)
-    list(REMOVE_ITEM SWIG_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/oss_interface.i)
-    list(REMOVE_ITEM SWIG_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/oss_retrieval_flags.i)
+    refractor_swig_files(EXCLUDE oss_forward_model.i oss_interface.i oss_retrieval_flags.i)
 endif()
-
-# Add current source directory to source file names
-foreach(source_name ${DIR_SOURCES})
-    set(FP_SOURCE_FILES ${FP_SOURCE_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/${source_name})
-endforeach(source_name)
-
-foreach(source_name ${TEST_SOURCES})
-    set(FP_TEST_FILES ${FP_TEST_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/${source_name})
-endforeach(source_name)
-
-# Expose the list of source files to the parent cmake file
-set(FP_SOURCE_FILES ${FP_SOURCE_FILES} PARENT_SCOPE)
-set(FP_TEST_FILES ${FP_TEST_FILES} PARENT_SCOPE)
-set(SWIG_INTERFACE_FILES ${SWIG_INTERFACE_FILES} PARENT_SCOPE)
-

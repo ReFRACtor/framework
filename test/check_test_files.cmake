@@ -6,7 +6,7 @@
 #         -DCONDITIONS_ON=<list> -P check_test_files.cmake
 #
 # BUILT_LIST is the file test/CMakeLists.txt writes at configure time with
-# the test sources it compiles (FP_TEST_FILES), one per line. CONDITIONS_ON
+# the test sources it compiles (target refractor_test_objects), one per line. CONDITIONS_ON
 # lists the conditions of tests_not_built.txt that are on in this
 # configuration, separated by commas. Fails on:
 #   - a test file on disk that is neither built nor listed;
@@ -60,7 +60,7 @@ foreach(f IN LISTS on_disk)
   endif()
   list(FIND listed "${f}" j)
   if(j EQUAL -1)
-    message("${f} is in no TEST_SOURCES (not compiled into test_all) and not in test/unit/tests_not_built.txt")
+    message("${f} is in no target_sources(refractor_test_objects ...) (not compiled into test_all) and not in test/unit/tests_not_built.txt")
     math(EXPR bad "${bad} + 1")
   endif()
 endforeach()

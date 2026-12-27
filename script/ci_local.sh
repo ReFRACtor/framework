@@ -36,14 +36,19 @@
 # passed: "newest" is the canary, reported but not blocking (a failure there
 # is a finding to look at and record: compiler or library news).
 #
-# The sanitizer, coverage and clang builds (asan, coverage, clang16) run only
-# when named: the plan has them run by hand at the end of each phase and
+# The sanitizer, coverage, clang and no-Python builds (asan, coverage, clang16,
+# nobindings) run only when named: the plan has them run by hand at the end of each phase and
 # before a review pass (geocal's sanitizer test run took 24 minutes against
 # 20 seconds).
 # In asan a suite's time limit is four hours (one elsewhere; the top
 # CMakeLists.txt), and the golden archive suites run with ASan's fast
 # unwinder (test/run_suite.sh.in): with the full one unit/golden_archive
 # passed the hour.
+# Options with no configuration here: BUILD_THIRDPARTY_RT=no (env/Makefile)
+# until the conda RT packages are rebuilt from this source (they are older
+# than thirdparty/); THIRDPARTY_DEBUG, a debugging aid for the RT code; the
+# LIDORT_MAX* and VLIDORT_MAX* dimensions beyond multiview's, which are sized
+# to a user's problem.
 # A -Werror build is not here yet (plan F1 step 3).
 set -u
 
@@ -55,7 +60,7 @@ SRC=$(cd "$(dirname "$0")/.." && pwd)
 AREA=$("$SRC/script/build_area.sh") || exit 2
 
 ALL_CONFIGS="default release multiview minimums lua oss style newest"
-OPTIONAL_CONFIGS="asan coverage clang16"
+OPTIONAL_CONFIGS="asan coverage clang16 nobindings"
 CANARY_CONFIGS="newest"
 
 # config -> the env/Makefile arguments that name its build
@@ -71,6 +76,7 @@ config_make_args() {
     coverage) echo "BUILD_TYPE=Debug VARIANT=coverage" ;;
     clang16) echo "BUILD_TYPE=Debug VARIANT=clang16" ;;
     oss) echo "BUILD_TYPE=Debug VARIANT=oss" ;;
+    nobindings) echo "BUILD_TYPE=Debug VARIANT=nobindings" ;;
   esac
 }
 
@@ -87,6 +93,7 @@ config_build() {
     coverage) echo debug-coverage ;;
     clang16) echo debug-clang16 ;;
     oss) echo debug-oss ;;
+    nobindings) echo debug-nobindings ;;
   esac
 }
 
@@ -124,6 +131,7 @@ config_doc() {
     asan) echo "by hand: Debug, REFRACTOR_SANITIZERS=address,undefined: build and tests" ;;
     coverage) echo "by hand: Debug, REFRACTOR_COVERAGE: build and tests (script/coverage.sh for the report)" ;;
     clang16) echo "by hand: Debug, env/clang16: C and C++ with clang 22 on gcc 16's libstdc++: build, warnings, tests" ;;
+    nobindings) echo "by hand: Debug, BUILD_PYTHON_BINDING=OFF: build, C++ tests, the installed library alone" ;;
     oss) echo "Debug, env/oss (muses-oss; REFRACTOR_OSS): the AER OSS classes built, C++ and python tests against refractor_test_data/OSP/OSS_FM" ;;
   esac
 }

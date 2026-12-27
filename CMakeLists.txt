@@ -53,11 +53,17 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
   endif(DEBUG_FFLAGS)
 endif(CMAKE_BUILD_TYPE STREQUAL "Debug")
 
+# How framework's own code is compiled and linked: the library, the tests and
+# the SWIG wrapper link this target (privately, so none of it reaches code
+# built against the library). The code thirdparty/ builds doesn't.
+add_library(refractor_build_options INTERFACE)
+
 # A debug build without conda's DEBUG_CXXFLAGS: CMake starts CMAKE_CXX_FLAGS
 # from CXXFLAGS, which in a conda environment have -O2, and adds only -g for
 # Debug. Use -Og then, as DEBUG_CXXFLAGS do.
 if(CMAKE_CXX_FLAGS MATCHES "(^| )-O[1-3s]( |$)")
-  add_compile_options($<$<AND:$<CONFIG:Debug>,$<COMPILE_LANGUAGE:C,CXX>>:-Og>)
+  target_compile_options(refractor_build_options INTERFACE
+    $<$<AND:$<CONFIG:Debug>,$<COMPILE_LANGUAGE:C,CXX>>:-Og>)
 endif()
 
 # libstdc++'s checks of preconditions (operator[] in range, front() of a
@@ -65,7 +71,8 @@ endif()
 # their cost is within the run-to-run noise.
 option(REFRACTOR_GLIBCXX_ASSERTIONS "Compile framework's C++ with libstdc++'s precondition checks (_GLIBCXX_ASSERTIONS)" ON)
 if(REFRACTOR_GLIBCXX_ASSERTIONS)
-  add_compile_definitions($<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX_ASSERTIONS>)
+  target_compile_definitions(refractor_build_options INTERFACE
+    $<$<COMPILE_LANGUAGE:CXX>:_GLIBCXX_ASSERTIONS>)
 endif()
 
 # Warnings for framework's own C++ (the library and test_all, not the SWIG
@@ -96,7 +103,8 @@ endif()
 # we explicitely turn of openmp even if the flag is initially turn it on.
 
 if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
-  add_definitions("-fno-openmp")
+  target_compile_options(refractor_build_options INTERFACE
+    $<$<COMPILE_LANGUAGE:Fortran>:-fno-openmp>)
 endif(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
 
 # Another annoying thing Anaconda does on the mac is add
@@ -126,9 +134,9 @@ endif()
 
 # Give every library and program we link a GNU Build ID, so a test can tell
 # whether it loads the librefractor.so just built or an older installed one
-# (test/check_build_id.sh). add_link_options needs CMake 3.13.
+# (test/check_build_id.sh).
 if(NOT APPLE)
-  add_link_options(-Wl,--build-id)
+  target_link_options(refractor_build_options INTERFACE -Wl,--build-id)
 endif()
 
 # Sanitizers: -DREFRACTOR_SANITIZERS=ON for AddressSanitizer and
@@ -137,8 +145,8 @@ endif()
 # own build directory and environment prefix (an ASan librefractor.so
 # installed in a shared prefix breaks every other build's python import).
 #
-# * Only the C and C++ code built here gets the flags, through
-#   add_compile_options/add_link_options. Never through CMAKE_*_FLAGS:
+# * Only the C and C++ code built here gets the flags, through the target
+#   refractor_sanitizers. Never through CMAKE_*_FLAGS:
 #   thirdparty/ passes CMAKE_Fortran_FLAGS on to the RT libraries it builds
 #   (LIDORT, VLIDORT, 2stream). Fortran isn't instrumented at all, neither
 #   those vendored libraries nor lib/'s own Fortran (mostly vendored RT code
@@ -160,11 +168,12 @@ if(REFRACTOR_SANITIZERS STREQUAL "ON")
 elseif(REFRACTOR_SANITIZERS MATCHES "^(OFF|NO|FALSE|0)$")
   set(REFRACTOR_SANITIZERS "" CACHE STRING "" FORCE)
 endif()
-# The compile options added, kept so bindings/python can take them off the
-# SWIG wrapper (REFRACTOR_SANITIZER_COMPILE_OPTIONS), and what it gets instead
-# (REFRACTOR_SANITIZER_WRAPPER_OPTIONS: address only).
-set(REFRACTOR_SANITIZER_COMPILE_OPTIONS "")
-set(REFRACTOR_SANITIZER_WRAPPER_OPTIONS "")
+# The library and the tests link refractor_sanitizers, the SWIG wrapper
+# refractor_wrapper_sanitizers: compiled with address only (if it is one of
+# them), but linked with all the runtimes, which librefractor.so needs. Both
+# are empty without sanitizers.
+add_library(refractor_sanitizers INTERFACE)
+add_library(refractor_wrapper_sanitizers INTERFACE)
 set(REFRACTOR_SANITIZER_PRELOAD "")
 if(REFRACTOR_SANITIZERS)
   set(_rf_san_flags -fsanitize=${REFRACTOR_SANITIZERS} -fno-omit-frame-pointer)
@@ -177,16 +186,14 @@ if(REFRACTOR_SANITIZERS)
   if(NOT REFRACTOR_SANITIZERS_LINK)
     message(FATAL_ERROR "${CMAKE_CXX_COMPILER} can't build with ${_rf_san_flags}")
   endif()
-  set(_rf_c_cxx "$<OR:$<COMPILE_LANGUAGE:C>,$<COMPILE_LANGUAGE:CXX>>")
-  foreach(_rf_flag ${_rf_san_flags})
-    list(APPEND REFRACTOR_SANITIZER_COMPILE_OPTIONS "$<${_rf_c_cxx}:${_rf_flag}>")
-  endforeach()
-  add_compile_options(${REFRACTOR_SANITIZER_COMPILE_OPTIONS})
-  add_link_options(${_rf_san_flags})
+  target_compile_options(refractor_sanitizers INTERFACE
+    "$<$<COMPILE_LANGUAGE:C,CXX>:${_rf_san_flags}>")
+  target_link_options(refractor_sanitizers INTERFACE ${_rf_san_flags})
   if(",${REFRACTOR_SANITIZERS}," MATCHES ",address,")
-    set(REFRACTOR_SANITIZER_WRAPPER_OPTIONS "$<${_rf_c_cxx}:-fsanitize=address>"
-      "$<${_rf_c_cxx}:-fno-omit-frame-pointer>")
+    target_compile_options(refractor_wrapper_sanitizers INTERFACE
+      "$<$<COMPILE_LANGUAGE:C,CXX>:-fsanitize=address;-fno-omit-frame-pointer>")
   endif()
+  target_link_options(refractor_wrapper_sanitizers INTERFACE ${_rf_san_flags})
   foreach(_rf_san address:asan undefined:ubsan)
     string(REPLACE ":" ";" _rf_san ${_rf_san})
     list(GET _rf_san 0 _rf_san_name)
@@ -233,12 +240,19 @@ endif()
 # Test coverage: -DREFRACTOR_COVERAGE=ON builds the code built here (C, C++
 # and lib/'s Fortran, not the RT libraries thirdparty/ builds) with -O0 -g
 # --coverage, after the build type's flags so -O0 wins. As for the
-# sanitizers, add_compile_options, not CMAKE_*_FLAGS. The report
-# (script/coverage.sh) comes with FT1.
+# sanitizers, not through CMAKE_*_FLAGS. script/coverage.sh makes the report.
 option(REFRACTOR_COVERAGE "Build for test coverage (-O0 --coverage)" OFF)
 if(REFRACTOR_COVERAGE)
-  add_compile_options(-O0 -g --coverage)
-  add_link_options(--coverage)
+  target_compile_options(refractor_build_options INTERFACE -O0 -g --coverage)
+  target_link_options(refractor_build_options INTERFACE --coverage)
+endif()
+
+# glibc's checks of buffer sizes in the optimized builds. Conda means every
+# compile to have them, but its flag is in CPPFLAGS, which CMake doesn't read.
+# Not with the sanitizers, which have their own checks of the same calls.
+if(NOT REFRACTOR_SANITIZERS AND NOT REFRACTOR_COVERAGE)
+  target_compile_options(refractor_build_options INTERFACE
+    "$<$<AND:$<CONFIG:Release,RelWithDebInfo>,$<COMPILE_LANGUAGE:C,CXX>>:-U_FORTIFY_SOURCE;-D_FORTIFY_SOURCE=2>")
 endif()
 
 # When we are using debug mode, turn on the blitz range checking, but not
@@ -249,10 +263,6 @@ if(",${REFRACTOR_SANITIZERS}," MATCHES ",(undefined|vptr),")
 else()
   set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -DBZ_DEBUG")
 endif()
-
-# Blitz wants pthreads
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
-
 
 # use, i.e. don't skip the full RPATH for the build tree
 SET(CMAKE_SKIP_BUILD_RPATH  FALSE)
@@ -295,7 +305,7 @@ INCLUDE (CheckFunctionExists)
 set(CMAKE_REQUIRED_LIBRARIES ${CMAKE_REQUIRED_LIBRARIES} m)
 check_function_exists(feenableexcept HAVE_FEENABLEEXCEPT)
 if(HAVE_FEENABLEEXCEPT)
-    add_definitions(-DHAVE_FEENABLEEXCEPT)
+    target_compile_definitions(refractor_build_options INTERFACE HAVE_FEENABLEEXCEPT)
 endif()
 
 # For modules not available in standard cmake modules
@@ -319,7 +329,7 @@ execute_process(COMMAND python ${PROJECT_SOURCE_DIR}/support/refractor/framework
 
 # Place compiled Fortran modules into a common directory
 set_property(GLOBAL PROPERTY Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/modules)
-include_directories(${CMAKE_BINARY_DIR}/modules)
+target_include_directories(refractor_build_options INTERFACE ${CMAKE_BINARY_DIR}/modules)
 
 # Create install directory to silence a warning message about having a
 # nonexistent directory on the include line
@@ -328,31 +338,13 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/modules)
 # Add thirdparty packages to build
 add_subdirectory(thirdparty)
 
-# Blitz's bzconfig.h includes blitz/llvm/bzconfig.h under clang, which
-# conda-forge's libblitz doesn't install (its build only made the gnu one).
-# The gnu configuration describes clang as well, so a header in the build
-# directory forwards to it. Only for this build: the installed
-# RefractorConfig.cmake doesn't name it.
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND BLITZ_INCLUDE_DIR
-   AND NOT EXISTS "${BLITZ_INCLUDE_DIR}/blitz/llvm/bzconfig.h"
-   AND EXISTS "${BLITZ_INCLUDE_DIR}/blitz/gnu/bzconfig.h")
-  set(_rf_blitz_shim "${CMAKE_BINARY_DIR}/blitz_clang_shim")
-  file(WRITE "${_rf_blitz_shim}/blitz/llvm/bzconfig.h"
-    "// Written by CMake: conda-forge's libblitz has no clang configuration\n#include <blitz/gnu/bzconfig.h>\n")
-  include_directories(SYSTEM "${_rf_blitz_shim}")
-  message(STATUS "Blitz has no blitz/llvm/bzconfig.h: clang uses its gnu one (${_rf_blitz_shim})")
-endif()
+# The C++ SDK: the headers, the .i files and the CMake package
+# (find_package(Refractor), then link refractor::refractor), the install
+# component "sdk"
+option(REFRACTOR_INSTALL_SDK "Install the headers and the CMake package" ON)
 
 # Set up the refractor library
 add_subdirectory(lib)
-
-# Add thirdparty dependencies to refractor library
-add_dependencies(refractor thirdparty)
-
-# Add the binary tree to the search path for include files so that we will find version.h
-# Also include paths set from lib/ dir
-include_directories(${PROJECT_BINARY_DIR} ${FP_INCLUDES})
-include_directories(SYSTEM ${THIRDPARTY_INCLUDES})
 
 # Include Lua configs and input rules
 add_subdirectory(input)
@@ -367,9 +359,6 @@ endif()
 # Install support utils
 install(DIRECTORY "support/utils/" DESTINATION bin
     USE_SOURCE_PERMISSIONS)
-
-# Install cmake modules
-install(DIRECTORY "cmake/Modules" DESTINATION cmake)
 
 # Build documentation for project
 add_subdirectory(doc)
@@ -388,40 +377,23 @@ configure_file (
 
 install(FILES "${PROJECT_BINARY_DIR}/setup_fp_env.sh" DESTINATION "${CMAKE_INSTALL_PREFIX}")
 
-# Set up cmake project config file install and include locations 
-set(INSTALL_CMAKE_DIR "${CMAKE_INSTALL_PREFIX}/cmake")
-set(INSTALL_INCLUDE_DIR "${CMAKE_INSTALL_PREFIX}/include")
-set(INSTALL_SHARE_DIR "${CMAKE_INSTALL_PREFIX}/share")
-
-# Add refractor (and python if building) targets to the build-tree export set
-if(BUILD_PYTHON_BINDING) 
-    export(TARGETS refractor swig_wrap FILE "${PROJECT_BINARY_DIR}/RefractorTargets.cmake")
-else()
-    export(TARGETS refractor FILE "${PROJECT_BINARY_DIR}/RefractorTargets.cmake")
+# The CMake package: test/sdk_consumer is a project that uses it
+if(REFRACTOR_INSTALL_SDK)
+    include(CMakePackageConfigHelpers)
+    set(REFRACTOR_CMAKE_DIR lib/cmake/Refractor)
+    configure_package_config_file(cmake/Config/RefractorConfig.cmake.in
+        "${PROJECT_BINARY_DIR}/RefractorConfig.cmake"
+        INSTALL_DESTINATION ${REFRACTOR_CMAKE_DIR})
+    write_basic_package_version_file("${PROJECT_BINARY_DIR}/RefractorConfigVersion.cmake"
+        VERSION ${REFRACTOR_MAJOR_VERSION} COMPATIBILITY SameMajorVersion)
+    install(FILES
+        "${PROJECT_BINARY_DIR}/RefractorConfig.cmake"
+        "${PROJECT_BINARY_DIR}/RefractorConfigVersion.cmake"
+        cmake/Modules/FindBlitz.cmake
+        DESTINATION ${REFRACTOR_CMAKE_DIR} COMPONENT sdk)
+    install(EXPORT RefractorTargets NAMESPACE refractor::
+        DESTINATION ${REFRACTOR_CMAKE_DIR} COMPONENT sdk)
 endif()
-export(PACKAGE Refractor)
-
-# Create the RefractorConfig.cmake and RefractorConfigVersion.cmake files
-file(RELATIVE_PATH REL_INCLUDE_DIR "${INSTALL_CMAKE_DIR}" "${INSTALL_INCLUDE_DIR}")
-file(RELATIVE_PATH REL_SHARE_DIR "${INSTALL_CMAKE_DIR}" "${INSTALL_SHARE_DIR}")
-# ... for the build tree
-set(CONF_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}" "${PROJECT_BINARY_DIR}")
-configure_file(cmake/Config/RefractorConfig.cmake.in "${PROJECT_BINARY_DIR}/RefractorConfig.cmake" @ONLY)
-# ... for the install tree
-set(CONF_INCLUDE_DIRS "\${REFRACTOR_CMAKE_DIR}/${REL_INCLUDE_DIR}/refractor"
-  "\${REFRACTOR_CMAKE_DIR}/${REL_SHARE_DIR}/refractor/swig"
-   ${THIRDPARTY_INCLUDES})
-configure_file(cmake/Config/RefractorConfig.cmake.in "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/RefractorConfig.cmake" @ONLY)
-# ... for both
-configure_file(cmake/Config/RefractorConfigVersion.cmake.in  "${PROJECT_BINARY_DIR}/RefractorConfigVersion.cmake" @ONLY)
-
-# Install RefractorConfig.cmake and RefractorConfigVersion.cmake
-install(FILES
-  "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/RefractorConfig.cmake"
-  "${PROJECT_BINARY_DIR}/RefractorConfigVersion.cmake"
-  DESTINATION "${INSTALL_CMAKE_DIR}")
-# Install the export set for use with the install-tree
-install(EXPORT RefractorTargets DESTINATION  "${INSTALL_CMAKE_DIR}")
 
 # Install "binaries" from bin/
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/bin/ DESTINATION bin

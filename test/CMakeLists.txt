@@ -1,11 +1,6 @@
 # Enable ctest
 enable_testing()
 
-if(HAVE_LUA)
-    # Direct source code to include Lua support
-    add_definitions(-DHAVE_LUA)
-endif()
-
 # Find some binaries needed by the tests, create a wrapper using these paths
 find_program(MAKE_BIN make)
 find_program(H5LS_BIN h5ls)
@@ -23,22 +18,20 @@ configure_file (
     "${CMAKE_CURRENT_BINARY_DIR}/global_fixture_default.cc"
 )
 
-set(FP_TEST_FILES ${FP_TEST_FILES} "${CMAKE_CURRENT_BINARY_DIR}/global_fixture_default.cc")
+target_sources(refractor_test_objects PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/global_fixture_default.cc")
 
 # Define the LIDORT and VLIDORT compilation option variables into macros so they can be used by other
 # pieces of the code. These are defined and loaded in the thirdparty cmake file
-add_definitions(-DLIDORT_MAXLAYER=${LIDORT_MAXLAYER} -DLIDORT_MAXATMOSWFS=${LIDORT_MAXATMOSWFS}
-                -DLIDORT_MAXBEAMS=${LIDORT_MAXBEAMS} -DLIDORT_MAX_USER_STREAMS=${LIDORT_MAX_USER_STREAMS}
-                -DLIDORT_MAX_USER_RELAZMS=${LIDORT_MAX_USER_RELAZMS})
-add_definitions(-DVLIDORT_MAXLAYER=${VLIDORT_MAXLAYER} -DVLIDORT_MAXATMOSWFS=${VLIDORT_MAXATMOSWFS}
-                -DVLIDORT_MAX_SZANGLES=${VLIDORT_MAX_SZANGLES} -DVLIDORT_MAX_USER_VZANGLES=${VLIDORT_MAX_USER_VZANGLES}
-                -DVLIDORT_MAX_USER_RELAZMS=${VLIDORT_MAX_USER_RELAZMS})
+foreach(dim LIDORT_MAXLAYER LIDORT_MAXATMOSWFS LIDORT_MAXBEAMS LIDORT_MAX_USER_STREAMS LIDORT_MAX_USER_RELAZMS
+        VLIDORT_MAXLAYER VLIDORT_MAXATMOSWFS VLIDORT_MAX_SZANGLES VLIDORT_MAX_USER_VZANGLES VLIDORT_MAX_USER_RELAZMS)
+    target_compile_definitions(refractor_test_objects PUBLIC ${dim}=${${dim}})
+endforeach()
 
 # Under some conditions we need to explicitly link to libstdc++ for a successfull test_all build
 find_library(LIB_STDCPP NAMES stdc++)
 if(NOT ${LIB_STDCPP} MATCHES "-NOTFOUND")
     message(STATUS "Linking with libstdc++: ${LIB_STDCPP}")
-    list(APPEND FP_LIBRARIES ${LIB_STDCPP})
+    target_link_libraries(refractor_test_objects PUBLIC ${LIB_STDCPP})
 else()
     message(WARNING "Could not find libstdc++")
 endif()
@@ -56,14 +49,13 @@ if(CMAKE_EXE_LINKER_FLAGS)
 endif()
 
 #####
-# The test sources, compiled once into an object library that test_all and
+# The test sources, compiled once into an object library (made in
+# lib/CMakeLists.txt, where its sources are) that test_all and
 # golden_archive_generator both link (the generator uses the
 # serialize_instances table and the fixture helpers, which are test code).
 # Neither is in the all target.
-add_library(refractor_test_objects OBJECT ${FP_TEST_FILES})
-set_target_properties(refractor_test_objects PROPERTIES EXCLUDE_FROM_ALL TRUE)
-target_link_libraries(refractor_test_objects PUBLIC refractor ${FP_LIBRARIES} ${THIRDPARTY_LIBRARIES})
-target_include_directories(refractor_test_objects PUBLIC ${SWIG_INCLUDE_DIR})
+target_link_libraries(refractor_test_objects PUBLIC refractor refractor_build_options
+  refractor_sanitizers refractor_thirdparty refractor_lua)
 target_compile_options(refractor_test_objects PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${REFRACTOR_WARNINGS}>)
 
 function(refractor_test_program name main_source)
@@ -112,7 +104,8 @@ set_property(DIRECTORY APPEND PROPERTY TEST_INCLUDE_FILES
 # Every lib/**/*_test.cc is compiled into test_all or listed in
 # unit/tests_not_built.txt (check_test_files.cmake). The list of the test
 # sources built, and the conditions of tests_not_built.txt that are on here:
-string(REPLACE ";" "\n" _test_files_built "${FP_TEST_FILES}")
+get_target_property(_test_files_built refractor_test_objects SOURCES)
+string(REPLACE ";" "\n" _test_files_built "${_test_files_built}")
 file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/test_files_built.txt "${_test_files_built}\n")
 file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/unit/tests_not_built.txt _not_built_lines)
 set(_test_conditions_on "")

@@ -83,7 +83,7 @@ ninja full_test          # full tests in test/full/
 RUN_TESTS=<regex> ninja all_test    # test/ctest_wrap.sh passes this as ctest -R
 ```
 
-- C++ unit tests live next to the code as `lib/*/foo_test.cc` (fixtures in `*_fixture.h/.cc`), each listed in `TEST_SOURCES` of that directory's `CMakeLists.txt`. `test/unit/` has only the `test_all.cc` driver and test data. Each Boost suite is a ctest named `unit/<suite>`.
+- C++ unit tests live next to the code as `lib/*/foo_test.cc` (fixtures in `*_fixture.h/.cc`), each listed in the `target_sources(refractor_test_objects ...)` of that directory's `CMakeLists.txt`. `test/unit/` has only the `test_all.cc` driver and test data. Each Boost suite is a ctest named `unit/<suite>`.
 - `test/ctest_wrap.sh` sets `abscodir`, `srcdir` and `LUA_PATH`; `test/pytest_wrap.sh` sources `<prefix>/setup_fp_env.sh` (sets `REFRACTOR_INPUT_PATH`, `abscodir`, `PYTHONPATH`, `LD_LIBRARY_PATH`) before running pytest. Do the same when running `test_all` or `pytest` by hand.
 - Without full-size ABSCO tables (`MUSES_ABSCO_DIR`, `/data2/smythdata/Absco` here) many unit tests fail; the default `ABSCO_DIR` points at reduced tables in `test/unit/data/in/absco`.
 - Long/timing tests are skipped unless `L2_FP_LONG_CHECK`, `L2_FP_REALLY_LONG_CHECK` or `L2_FP_TIMING_CHECK` is set.
@@ -244,9 +244,19 @@ From the FT2 sitting (2026-12-07, the progress log has the detail):
 1. Define interface in `lib/Interface/` if not exists
 2. Implement in `lib/Implementation/`
 3. Add SWIG bindings (`.i` file) for Python access — `.i` files are globbed automatically
-4. Add the `.cc` to `DIR_SOURCES` in that subdirectory's `CMakeLists.txt` (e.g. `lib/Implementation/CMakeLists.txt`); sources are listed explicitly, not globbed
-5. Add a `foo_test.cc` next to the source and list it in `TEST_SOURCES` in the same `CMakeLists.txt`
+4. Add the `.cc` to `target_sources(refractor ...)` in that subdirectory's `CMakeLists.txt` (e.g. `lib/Implementation/CMakeLists.txt`); sources are listed explicitly, not globbed
+5. Add a `foo_test.cc` next to the source and list it in `target_sources(refractor_test_objects ...)` in the same `CMakeLists.txt`
 6. Update Python configuration if needed
+
+### CMake targets
+
+Settings go on targets, never on directories (`include_directories`, `add_definitions`) or in `CMAKE_CXX_FLAGS`:
+`refractor_build_options` (how framework's own code is compiled: the library, the tests, the SWIG wrapper),
+`refractor_sanitizers`, `refractor_thirdparty` (libraries only framework's own code needs), `refractor_lua`, and
+`refractor` itself, `PUBLIC` for what its headers use. A new `PUBLIC` library also needs a `find_dependency` in
+`cmake/Config/RefractorConfig.cmake.in`; `test/sdk_consumer` (the `sdk` row of `check_all.sh`) fails without it. An
+installed header can include only installed headers, by bare name in quotes; headers only the tests use are left out
+of the install in `lib/CMakeLists.txt`.
 
 ### Serialization
 

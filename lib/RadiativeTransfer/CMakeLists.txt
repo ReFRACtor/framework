@@ -1,5 +1,4 @@
-# Files in the current directory to include in the library
-set(DIR_SOURCES
+target_sources(refractor PRIVATE
     brdf_functions.F90
     chapman_boa.cc
     chapman_boa_rt.cc
@@ -70,8 +69,7 @@ set(DIR_SOURCES
     vlidort_interface_types_io.F90
 )
 
-
-set(TEST_SOURCES
+target_sources(refractor_test_objects PRIVATE
     pca_fortran/pca_correction.f90
     pca_fortran/pca_correction_plus.f90
     chapman_boa_rt_test.cc
@@ -109,23 +107,7 @@ set(TEST_SOURCES
     vlidort_interface_types_test.cc
 )
 
-# Full path already included
-file(GLOB_RECURSE SWIG_SOURCES *.i)
-list(APPEND SWIG_INTERFACE_FILES ${SWIG_SOURCES})
-
-# Add current source directory to source file names
-foreach(source_name ${DIR_SOURCES})
-    set(FP_SOURCE_FILES ${FP_SOURCE_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/${source_name})
-endforeach(source_name)
-
-foreach(source_name ${TEST_SOURCES})
-    set(FP_TEST_FILES ${FP_TEST_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/${source_name})
-endforeach(source_name)
-
-# Expose the list of source files to the parent cmake file
-set(FP_SOURCE_FILES ${FP_SOURCE_FILES} PARENT_SCOPE)
-set(FP_TEST_FILES ${FP_TEST_FILES} PARENT_SCOPE)
-set(SWIG_INTERFACE_FILES ${SWIG_INTERFACE_FILES} PARENT_SCOPE)
+refractor_swig_files()
 
 # The *_interface* files here are written by script/rt_interface_generation and
 # committed. This writes them again in the source tree, after a change of the

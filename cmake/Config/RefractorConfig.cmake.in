@@ -1,36 +1,31 @@
-# - Config file for the Refractor package
-# It defines the following variables
-#  REFRACTOR_INCLUDE_DIRS     - include directories for Refractor
-#  REFRACTOR_LIBRARIES        - libraries to link against
-#  REFRACTOR_PYTHON_LIBRARIES - python libraries to link against (if built)
+# CMake package of the framework library: find_package(Refractor), then link
+# refractor::refractor and include the headers as "refractor/x.h".
+#
+# It isn't a stable ABI (Blitz, Boost and std types are in the headers): build
+# with the compiler and libraries framework was built with, in practice in the
+# same conda environment.
+@PACKAGE_INIT@
 
-# Store whether python bindings built
-set(BUILD_PYTHON_BINDING @BUILD_PYTHON_BINDING@)
+include(CMakeFindDependencyMacro)
 
-# Compute paths
-get_filename_component(REFRACTOR_CMAKE_DIR "${CMAKE_CURRENT_LIST_FILE}" PATH)
-set(REFRACTOR_INCLUDE_DIRS "@CONF_INCLUDE_DIRS@")
+# What the exported target names. Imported targets are found, not written here
+# as paths, so the package can move with its environment.
+find_dependency(Boost 1.72 CONFIG COMPONENTS date_time iostreams filesystem system serialization timer)
+find_dependency(Eigen3 CONFIG)
+find_dependency(GSL)
+find_dependency(HDF5 COMPONENTS C CXX)
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_dependency(Threads)
+# FindBlitz.cmake is installed beside this file
+list(PREPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
+find_dependency(Blitz)
+list(POP_FRONT CMAKE_MODULE_PATH)
 
-# Our library dependencies (contains definitions for IMPORTED targets)
-if(NOT TARGET refractor AND NOT Refractor_BINARY_DIR)
-  include("${REFRACTOR_CMAKE_DIR}/RefractorTargets.cmake")
-endif()
+include("${CMAKE_CURRENT_LIST_DIR}/RefractorTargets.cmake")
 
-# These are IMPORTED targets created by RefractorTargets.cmake
-link_directories(${REFRACTOR_CMAKE_DIR}/../lib)
-set(REFRACTOR_LIBRARIES refractor)
+# The version of the shared Python binding rules the library was built with.
+# Code that binds framework's types to Python has to use its own copy at the
+# same version. Empty until framework has those rules.
+set(Refractor_CXX_PYTHON_RULES_VERSION "@CXX_PYTHON_RULES_VERSION@")
 
-if( Refractor_FIND_COMPONENTS )
-  list(FIND Refractor_FIND_COMPONENTS "python" _index)
-  if (${_index} GREATER -1)
-    if(${BUILD_PYTHON_BINDING})
-	  set(Refractor_python_FOUND 1)
-      set(REFRACTOR_PYTHON_LIBRARIES "${REFRACTOR_CMAKE_DIR}/../@PYTHON_INSTALL_DIR@/refractor/framework_swig/_swig_wrap.so")
-	else()
-	  message(FATAL_ERROR "ReFRACtor python bindings not built.")
-    endif()
-  endif()
-else()
-  message("Note: ReFRACtor python component not selected in find_package()")
-endif()
-
+check_required_components(Refractor)

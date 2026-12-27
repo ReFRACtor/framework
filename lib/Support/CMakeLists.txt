@@ -1,5 +1,4 @@
-# Files in the current directory to include in the library
-set(DIR_SOURCES
+target_sources(refractor PRIVATE
     array_ad.cc
     array_ad_with_unit.cc
     array_with_unit.cc
@@ -48,7 +47,7 @@ set(DIR_SOURCES
     unit.cc
 )
 
-set(TEST_SOURCES
+target_sources(refractor_test_objects PRIVATE
     accumulated_timer_test.cc
     angle_util_test.cc
     array_ad_with_unit_test.cc
@@ -100,20 +99,4 @@ set(TEST_SOURCES
     snapshot_test_support_test.cc
 )
 
-# Full path already included
-file(GLOB_RECURSE SWIG_SOURCES *.i)
-list(APPEND SWIG_INTERFACE_FILES ${SWIG_SOURCES})
-
-# Add current source directory to source file names
-foreach(source_name ${DIR_SOURCES})
-    set(FP_SOURCE_FILES ${FP_SOURCE_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/${source_name})
-endforeach(source_name)
-
-foreach(source_name ${TEST_SOURCES})
-    set(FP_TEST_FILES ${FP_TEST_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/${source_name})
-endforeach(source_name)
-
-# Expose the list of source files to the parent cmake file
-set(FP_SOURCE_FILES ${FP_SOURCE_FILES} PARENT_SCOPE)
-set(FP_TEST_FILES ${FP_TEST_FILES} PARENT_SCOPE)
-set(SWIG_INTERFACE_FILES ${SWIG_INTERFACE_FILES} PARENT_SCOPE)
+refractor_swig_files()

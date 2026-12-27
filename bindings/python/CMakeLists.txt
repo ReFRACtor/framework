@@ -2,12 +2,7 @@
 # before the libs (i.e., the order is important). Otherwise this finds
 # the system python for libraries but uses conda for the interpreter, which
 # of course causes problems. This goes away if you do this in the other order.
-find_package(Python3 3.7 REQUIRED COMPONENTS Interpreter Development)
-include_directories(${Python3_INCLUDE_DIRS})
-
-# Find NumPy
-find_package(NumPy REQUIRED)
-include_directories(${NUMPY_INCLUDE_DIRS})
+find_package(Python3 3.7 REQUIRED COMPONENTS Interpreter Development NumPy)
 
 # Find SWIG, need at least 4.0.2 because of bugs in
 # 3.0.12 related to shared pointers
@@ -19,11 +14,9 @@ find_package(Doxygen)
 # Generate swig output into the binary directory
 set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/swig)
 
-# Include /lib directory since it also contains some *.i files
-# Inlcude SWIG distribution Python *.i files, including top level dir SWIG_DIR is incorrect
-include_directories(${PROJECT_SOURCE_DIR}/lib ${SWIG_DIR}/python ${SWIG_INCLUDE_DIR})
+# The .i files to wrap, set by the CMakeLists.txt files in the lib/ directory
+get_property(SWIG_INTERFACE_FILES GLOBAL PROPERTY REFRACTOR_SWIG_INTERFACE_FILES)
 
-# ${SWIG_INTERFACE_FILES} is defined by CMakeLists.txt files in the lib/ directory
 # Use SWIG to update generated SWIG files if necessary and to build the library
 message(STATUS "Using SWIG directly to build Python bindings")
 
@@ -114,32 +107,28 @@ set(SWIG_USE_SWIG_DEPENDENCIES TRUE)
 # Create refractor SWIG library
 swig_add_library(swig_wrap TYPE SHARED LANGUAGE python SOURCES ${BUILD_USED_SWIG_FILES} ${CMAKE_SWIG_OUTDIR}/swig_wrap.cc)
 
-# With -DREFRACTOR_SANITIZERS (top level CMakeLists.txt), the wrapper gets
-# ASan only: take the full sanitizer flags off this target and give it
-# -fsanitize=address (if address is one of them). UBSan on 300 generated
-# modules is slow to compile and checks little of framework's own code. It
-# is still linked with all the sanitizers' runtimes (librefractor.so needs
-# them).
-if(REFRACTOR_SANITIZER_COMPILE_OPTIONS)
-  get_target_property(_swig_wrap_opts swig_wrap COMPILE_OPTIONS)
-  list(REMOVE_ITEM _swig_wrap_opts ${REFRACTOR_SANITIZER_COMPILE_OPTIONS})
-  list(APPEND _swig_wrap_opts ${REFRACTOR_SANITIZER_WRAPPER_OPTIONS})
-  set_target_properties(swig_wrap PROPERTIES COMPILE_OPTIONS "${_swig_wrap_opts}")
-endif()
+# Where SWIG looks for .i files: beside the code, in lib/ itself and in SWIG's
+# own library (SWIG_DIR alone is not enough)
+get_property(_swig_dirs GLOBAL PROPERTY REFRACTOR_SWIG_INCLUDE_DIRS)
+set_property(TARGET swig_wrap PROPERTY SWIG_INCLUDE_DIRECTORIES ${_swig_dirs} ${SWIG_DIR}/python)
+target_include_directories(swig_wrap PRIVATE ${PROJECT_SOURCE_DIR}/lib ${SWIG_DIR}/python)
 
-# Link with main library, which is also called refractor!
-
+target_link_libraries(swig_wrap PRIVATE refractor refractor_build_options
+  refractor_wrapper_sanitizers refractor_lua Python3::NumPy)
 if(APPLE)
   # Compiling with python causes a problem on the Mac using conda.
   # See https://github.com/pytorch/pytorch/commit/73f6715f4725a0723d8171d3131e09ac7abf0666
   # The symbols get resolved when loaded into python, so this doesn't cause
   # a problem.
-  target_link_libraries(swig_wrap refractor)
-  set_target_properties(swig_wrap PROPERTIES LINK_FLAGS "-undefined dynamic_lookup")
+  target_link_libraries(swig_wrap PRIVATE Python3::Module)
+  target_link_options(swig_wrap PRIVATE -undefined dynamic_lookup)
 else()
-  target_link_libraries(swig_wrap ${Python3_LIBRARIES} refractor)
-endif(APPLE)
-  
+  target_link_libraries(swig_wrap PRIVATE Python3::Python)
+endif()
+
+# Generated code, so its unused parameters aren't ours to fix
+target_compile_options(swig_wrap PRIVATE -Wno-unused-parameter)
+
 # Ensure that only this module has access to the SWIG type information
 target_compile_definitions(swig_wrap PRIVATE SWIG_TYPE_TABLE=refractor)
 
@@ -202,7 +191,7 @@ install(CODE "
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/version.py" DESTINATION ${PYTHON_SWIG_DIR})
 
 # Install SWIG Python code into refractor/framework_swig/
-install(TARGETS swig_wrap EXPORT RefractorTargets DESTINATION ${PYTHON_SWIG_DIR})
+install(TARGETS swig_wrap DESTINATION ${PYTHON_SWIG_DIR})
 install(DIRECTORY ${CMAKE_SWIG_OUTDIR}/ DESTINATION ${PYTHON_SWIG_DIR}
     FILES_MATCHING PATTERN "*.py")
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/swig_rules/python/" DESTINATION ${PYTHON_SWIG_DIR}
@@ -227,6 +216,3 @@ set(Python3_EXECUTABLE ${Python3_EXECUTABLE} PARENT_SCOPE)
 # Make a custom target to allow doing: make python
 # Make sure it gets called during the all target
 add_custom_target(python ALL DEPENDS swig_wrap)
-
-# Suppress some warning in SWIG code, since we don't generate this ourselves
-add_definitions("-Wno-unused-parameter")

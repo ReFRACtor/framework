@@ -11,6 +11,19 @@ from the plan's table when the bindings change.
 * Boost.Serialization is required: framework's code no longer has `#ifdef FP_HAVE_BOOST_SERIALIZATION` guards
   (there was no way to build without it already: `fp_config.h` always defined the macro). `refractor_config.h` still
   defines it, for code outside framework that tests it.
+* **The CMake package is new.** `find_package(Refractor)` gives the target `refractor::refractor`; link it, and it brings
+  its include directories, C++23, `-pthread` and the libraries framework's headers use (Blitz, Boost, Eigen, GSL, HDF5).
+  It is in `lib/cmake/Refractor` (before, `cmake/`), names no path of the machine it was built on, and replaces the
+  variables `REFRACTOR_INCLUDE_DIRS`, `REFRACTOR_LIBRARIES` and `REFRACTOR_PYTHON_LIBRARIES`, the `python` component and
+  the installed `cmake/Modules`. The SWIG module is no longer one of its targets.
+  * C++ code that uses framework **includes its headers as `#include "refractor/x.h"`**, not `"x.h"`. framework's own
+    headers go on including each other by bare name.
+  * Headers only framework's unit tests use (`derivative_test_support.h`, `serialize_all_instances.h` and others) are not
+    installed, nor Lua's in a build without Lua.
+  * Installing over an older framework leaves its files: delete `cmake/`, `include/refractor/` and
+    `share/refractor/swig/` in the prefix first (CMake can find the old package before the new one).
+  * `-DREFRACTOR_INSTALL_SDK=OFF` leaves out the headers, `.i` files and CMake package (install component `sdk`).
+* Release builds have `_FORTIFY_SOURCE=2`, glibc's checks of buffer sizes.
 * Macros for a serialized class: `FP_SERIALIZABLE()`, `FP_SERIALIZABLE_SPLIT()`, `FP_SERIALIZABLE_WITH_SPLIT()`,
   `FP_BASE_OBJECT_NVP`, `FP_SPLIT_SAVE_LOAD` and `register_serialized_base`, in place of Boost's names. The archives are
   the same; code outside framework that uses Boost's names still works.

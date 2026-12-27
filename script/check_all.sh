@@ -22,11 +22,16 @@
 #             script/check_all_baseline/NAME_warnings.txt; only new ones
 #             fail (script/compare_findings.py: line numbers are left out,
 #             so moving code doesn't fail it)
+#   sdk       a project outside the build uses the installed library through
+#             find_package(Refractor) (test/sdk_consumer), with this build's
+#             compiler
 #   unit_test ninja unit_test (the C++ suites and the expected-skips check)
 #   python    the python tests (ctest's python_pytest), with a junit file,
 #             check_all_pytest.xml in the build directory, for
 #             script/compare_pytest.py. Left out with --no-python, and in a
 #             build without BUILD_PYTHON_BINDING.
+#   editable  the python package installs in editable mode
+#             (test/editable_install.sh); only for the build "debug"
 #   golden    the golden archive suites (unit/golden_archive and
 #             unit/golden_archive_fixture) are C++ suites, so unit_test runs
 #             them; this row says whether both ran and passed (they need
@@ -248,6 +253,13 @@ for name in "$@"; do
       check_findings "$name" warnings "$basedir/${name}_warnings.txt" "$note" \
         "$build/check_all_build.log" "$build/check_all_install.log"
     fi
+    if ! grep -q '^REFRACTOR_INSTALL_SDK:BOOL=OFF' "$build/CMakeCache.txt"; then
+      # A library built with sanitizers needs its users to have them too
+      cxx=$(sed -n 's/^CMAKE_CXX_COMPILER:[A-Z]*=//p' "$build/CMakeCache.txt")
+      san=$(sed -n 's/^REFRACTOR_SANITIZERS:[A-Z]*=//p' "$build/CMakeCache.txt")
+      step "$name" sdk "'$srcdir/test/sdk_consumer/run.sh' \"\$CONDA_PREFIX/lib/cmake/Refractor\" \
+        '$build/sdk_consumer' '$cxx' '${san:+-fsanitize=$san}'" || true
+    fi
     step "$name" unit_test "CTEST_PARALLEL_LEVEL=$jobs ninja unit_test" || true
     if [ "$python" = yes ] && grep -q '^BUILD_PYTHON_BINDING:BOOL=ON' "$build/CMakeCache.txt"; then
       xml=$build/check_all_pytest.xml
@@ -256,6 +268,9 @@ for name in "$@"; do
         "cd test && PYTEST_ADDOPTS='--junitxml=$xml' bash ctest_wrap.sh -R python_pytest --output-on-failure"
       # The counts, on a line of their own (the step's row is already out).
       add_summary "$name" pytests "" "$(junit_counts "$xml")"
+      if [ "$name" = debug ]; then
+        step "$name" editable "'$srcdir/test/editable_install.sh' \"\$CONDA_PREFIX/bin/python\" '$build/editable_install'" || true
+      fi
     elif [ "$python" = yes ]; then
       add_summary "$name" python "" "skipped: BUILD_PYTHON_BINDING is off in this build"
     fi

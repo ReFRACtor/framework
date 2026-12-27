@@ -3,6 +3,17 @@ enable_language(Fortran)
 
 include(ExternalProject)
 
+# Make the imported targets found below visible in all of the project, not only
+# in this directory
+set(CMAKE_FIND_PACKAGE_TARGETS_GLOBAL ON)
+
+# What framework's own code links but code built against framework doesn't
+# need: the RT libraries, the Fortran runtime, AER OSS. The rest is named where
+# the refractor library is made (lib/CMakeLists.txt).
+add_library(refractor_thirdparty INTERFACE)
+# Lua support: empty without it
+add_library(refractor_lua INTERFACE)
+
 find_program(CMAKE_LIBTOOL NAMES glibtool libtool)
 find_program(CMAKE_INSTALL NAMES ginstall install)
 
@@ -14,7 +25,8 @@ endif()
 set(THIRDPARTY_BIN_DIR ${THIRDPARTY_INSTALL_PREFIX}/bin)
 set(THIRDPARTY_LIB_DIR ${THIRDPARTY_INSTALL_PREFIX}/lib)
 set(THIRDPARTY_INCLUDE_DIR ${THIRDPARTY_INSTALL_PREFIX}/include)
-list(APPEND THIRDPARTY_INCLUDES ${THIRDPARTY_INCLUDE_DIR})
+# The RT libraries' Fortran modules, when they aren't built here
+target_include_directories(refractor_thirdparty SYSTEM INTERFACE ${THIRDPARTY_INCLUDE_DIR})
 
 # Create install directory to silence a warning message about having a
 # nonexistent directory on the include line
@@ -57,13 +69,13 @@ if(${CMAKE_Fortran_COMPILER_ID} STREQUAL "GNU")
     find_library(LIB_QUADMATH NAMES quadmath libquadmath)
     if(NOT ${LIB_QUADMATH} MATCHES "-NOTFOUND")
         message(STATUS "Linking with libquadmath: ${LIB_QUADMATH}")
-        list(APPEND THIRDPARTY_LIBRARIES ${LIB_QUADMATH})
+        target_link_libraries(refractor_thirdparty INTERFACE ${LIB_QUADMATH})
     endif()
 
     find_library(LIB_GFORTRAN NAMES gfortran libgfortran)
     if(NOT ${LIB_GFORTRAN} MATCHES "-NOTFOUND")
         message(STATUS "Linking with libgfortran: ${LIB_GFORTRAN}")
-        list(APPEND THIRDPARTY_LIBRARIES ${LIB_GFORTRAN})
+        target_link_libraries(refractor_thirdparty INTERFACE ${LIB_GFORTRAN})
     endif()
 endif()
 
@@ -73,54 +85,18 @@ endif()
 # Set up GSL
 # Use hint GSL_ROOT_DIR to specify directory containing GSL
 find_package(GSL REQUIRED)
-list(APPEND THIRDPARTY_INCLUDES ${GSL_INCLUDE_DIRS})
-list(APPEND THIRDPARTY_LIBRARIES ${GSL_LIBRARIES})
 
 if(GSL_VERSION VERSION_LESS 2.2.1)
     message(FATAL_ERROR "GSL version >= 2.2.1 required, found ${GSL_VERSION}")
 endif()
 
-# Some thirdparty packages (e.g. HDF5, Boost) ship their own CMake package
-# config when installed via conda-forge. Instead of setting their "_LIBRARIES"
-# variable to library file paths, these configs set it to the names of
-# IMPORTED targets (e.g. "hdf5-shared", "Boost::regex"). Those imported
-# targets are only visible in this directory scope and its subdirectories by
-# default, so sibling directories (e.g. lib/, test/) that consume
-# THIRDPARTY_LIBRARIES via PARENT_SCOPE can't see them. For targets with no
-# "::" in the name, CMake silently falls back to passing the name as a
-# literal -l flag instead of erroring, which fails to link since e.g. there's
-# no libhdf5-shared.so. Promote all such targets (and anything they
-# transitively link against) to global so they resolve everywhere.
-function(_promote_import_target_global target_name)
-    if(TARGET ${target_name})
-        get_target_property(_is_global ${target_name} IMPORTED_GLOBAL)
-        if(NOT _is_global)
-            set_target_properties(${target_name} PROPERTIES IMPORTED_GLOBAL TRUE)
-        endif()
-        get_target_property(_link_libs ${target_name} INTERFACE_LINK_LIBRARIES)
-        if(_link_libs)
-            foreach(_dep ${_link_libs})
-                _promote_import_target_global(${_dep})
-            endforeach()
-        endif()
-    endif()
-endfunction()
-
 # Set up HDF5 using the C and C++ bindings
 find_package(HDF5 REQUIRED COMPONENTS C CXX)
 
-foreach(_hdf5_lib ${HDF5_LIBRARIES})
-    _promote_import_target_global(${_hdf5_lib})
-endforeach()
-
-# Different versionso of FindHDF5 may use one or the other of these variable naems, with
-# newer versions saying that HDF5_C_INCLUDE_DIRS deprecates the other
-if(HDF5_C_INCLUDE_DIRS)
-    list(APPEND THIRDPARTY_INCLUDES ${HDF5_C_INCLUDE_DIRS})
-else()
-    list(APPEND THIRDPARTY_INCLUDES ${HDF5_C_INCLUDE_DIR})
-endif()
-list(APPEND THIRDPARTY_LIBRARIES ${HDF5_LIBRARIES})
+# Blitz wants pthreads. The flag, not only the library: -pthread also defines
+# _REENTRANT.
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
 
 # Set up Boost
 
@@ -145,11 +121,6 @@ if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
 find_package(Boost 1.72 REQUIRED COMPONENTS date_time iostreams filesystem system serialization timer)
-foreach(_boost_lib ${Boost_LIBRARIES})
-    _promote_import_target_global(${_boost_lib})
-endforeach()
-list(APPEND THIRDPARTY_INCLUDES ${Boost_INCLUDE_DIRS})
-list(APPEND THIRDPARTY_LIBRARIES ${Boost_LIBRARIES})
 
 # boost timer depends on librt, which for some reason don't get added
 # by the find package. Look for this, and if we find it add it in.
@@ -157,12 +128,11 @@ list(APPEND THIRDPARTY_LIBRARIES ${Boost_LIBRARIES})
 find_library(LIB_RT NAMES rt librt)
 if(NOT ${LIB_RT} MATCHES "-NOTFOUND")
   message(STATUS "Linking with librt: ${LIB_RT}")
-  list(APPEND THIRDPARTY_LIBRARIES ${LIB_RT})
+  target_link_libraries(refractor_thirdparty INTERFACE ${LIB_RT})
 endif()
 
 # Set up Eigen
-find_package(Eigen REQUIRED)
-list(APPEND THIRDPARTY_INCLUDES ${EIGEN_INCLUDE_DIRS})
+find_package(Eigen3 REQUIRED CONFIG)
 
 # AER OSS (the muses-oss conda package's liboss), only when asked for: the
 # supplement's environments have the package for refractor-muses, and a build
@@ -176,8 +146,8 @@ else()
 endif()
 if(OSS_FOUND)
     message(STATUS "AER OSS FM will be built.")
-    list(APPEND THIRDPARTY_INCLUDES ${OSS_INCLUDE_DIRS})
-    list(APPEND THIRDPARTY_LIBRARIES ${OSS_LIBRARIES})
+    target_include_directories(refractor_thirdparty SYSTEM INTERFACE ${OSS_INCLUDE_DIRS})
+    target_link_libraries(refractor_thirdparty INTERFACE ${OSS_LIBRARIES})
 else()
     message(STATUS "Note: NOT building OSS specific modules")
 endif()
@@ -186,17 +156,18 @@ set(OSS_FOUND ${OSS_FOUND} PARENT_SCOPE)
 
 ################################################
 # Configure packages we will possibly build here
-find_package(Blitz)
-if(BLITZ_FOUND AND (NOT BUILD_BLITZ))
-    list(APPEND THIRDPARTY_INCLUDES ${BLITZ_INCLUDE_DIR})
-    list(APPEND THIRDPARTY_LIBRARIES ${BLITZ_LIBRARIES})
-else()
+if(NOT BUILD_BLITZ)
+    find_package(Blitz)
+endif()
+if(NOT TARGET Blitz::Blitz)
     message(STATUS "Building blitz from source")
     include(blitz/blitz.cmake)
     list(APPEND THIRDPARTY_TARGETS blitz)
-    list(APPEND THIRDPARTY_LIBRARIES ${THIRDPARTY_LIB_DIR}/libblitz${CMAKE_SHARED_LIBRARY_SUFFIX})
-    # Override the value put into the CACHE by find_package
-    set(BLITZ_INCLUDE_DIR ${THIRDPARTY_INCLUDE_DIR} CACHE PATH "Location of blitz includes" FORCE)
+    add_library(Blitz::Blitz UNKNOWN IMPORTED GLOBAL)
+    set_target_properties(Blitz::Blitz PROPERTIES
+        IMPORTED_LOCATION ${THIRDPARTY_LIB_DIR}/libblitz${CMAKE_SHARED_LIBRARY_SUFFIX}
+        INTERFACE_INCLUDE_DIRECTORIES ${THIRDPARTY_INCLUDE_DIR})
+    add_dependencies(Blitz::Blitz blitz)
 endif()
 
 # A Lua found here is used only if Lua support is on (luabind found or
@@ -210,7 +181,7 @@ elseif(BUILD_LUA)
     include(lua/lua.cmake)
     set(LUA_LIBRARIES ${THIRDPARTY_LIB_DIR}/liblua${CMAKE_SHARED_LIBRARY_SUFFIX} CACHE PATH "Built lua libraries" FORCE)
     list(APPEND THIRDPARTY_TARGETS lua)
-    list(APPEND THIRDPARTY_LIBRARIES ${THIRDPARTY_LIB_DIR}/liblua${CMAKE_SHARED_LIBRARY_SUFFIX})
+    target_link_libraries(refractor_lua INTERFACE ${THIRDPARTY_LIB_DIR}/liblua${CMAKE_SHARED_LIBRARY_SUFFIX})
 
     # Override the value put into the CACHE by find_package
     set(LUA_INCLUDE_DIR ${THIRDPARTY_INCLUDE_DIR} CACHE PATH "Location of Lua includes" FORCE)
@@ -220,12 +191,13 @@ endif()
 
 find_package(Luabind)
 if(_rf_found_lua AND (LUABIND_FOUND OR BUILD_LUABIND))
-    list(APPEND THIRDPARTY_INCLUDES ${LUA_INCLUDE_DIR})
-    list(APPEND THIRDPARTY_LIBRARIES ${LUA_LIBRARIES})
+    target_include_directories(refractor_lua SYSTEM INTERFACE ${LUA_INCLUDE_DIR})
+    target_link_libraries(refractor_lua INTERFACE ${LUA_LIBRARIES})
 endif()
 if(LUABIND_FOUND AND (NOT BUILD_LUABIND))
-    list(APPEND THIRDPARTY_INCLUDES ${LUABIND_INCLUDE_DIRS}) 
-    list(APPEND THIRDPARTY_LIBRARIES ${LUABIND_LIBRARIES})
+    target_include_directories(refractor_lua SYSTEM INTERFACE ${LUABIND_INCLUDE_DIRS})
+    target_link_libraries(refractor_lua INTERFACE ${LUABIND_LIBRARIES})
+    target_compile_definitions(refractor_lua INTERFACE HAVE_LUA)
 
     set(HAVE_LUA TRUE PARENT_SCOPE)
 elseif(BUILD_LUABIND)
@@ -236,7 +208,9 @@ elseif(BUILD_LUABIND)
         add_dependencies(luabind lua)
     endif()
     list(APPEND THIRDPARTY_TARGETS luabind)
-    list(APPEND THIRDPARTY_LIBRARIES ${THIRDPARTY_LIB_DIR}/libluabind${CMAKE_SHARED_LIBRARY_SUFFIX})
+    target_include_directories(refractor_lua SYSTEM INTERFACE ${THIRDPARTY_INCLUDE_DIR})
+    target_link_libraries(refractor_lua INTERFACE ${THIRDPARTY_LIB_DIR}/libluabind${CMAKE_SHARED_LIBRARY_SUFFIX})
+    target_compile_definitions(refractor_lua INTERFACE HAVE_LUA)
 
     set(HAVE_LUA TRUE PARENT_SCOPE)
 else()
@@ -246,12 +220,12 @@ endif()
 
 find_package(Twostream)
 if(TWOSTREAM_FOUND AND (NOT BUILD_TWOSTREAM))
-    list(APPEND THIRDPARTY_LIBRARIES ${TWOSTREAM_LIBRARIES})
+    target_link_libraries(refractor_thirdparty INTERFACE ${TWOSTREAM_LIBRARIES})
 else()
     message(STATUS "Building 2stream from source")
     include(2stream/2stream.cmake)
     list(APPEND THIRDPARTY_TARGETS twostream)
-    list(APPEND THIRDPARTY_LIBRARIES ${THIRDPARTY_LIB_DIR}/libtwostream${CMAKE_SHARED_LIBRARY_SUFFIX})
+    target_link_libraries(refractor_thirdparty INTERFACE ${THIRDPARTY_LIB_DIR}/libtwostream${CMAKE_SHARED_LIBRARY_SUFFIX})
 endif()
 
 # Duplicates the setting of these properties as done in lidort-*/CMakeLists.txt
@@ -309,13 +283,13 @@ endif()
 
 find_package(Lidort)
 if(LIDORT_FOUND AND (NOT BUILD_LIDORT))
-    list(APPEND THIRDPARTY_LIBRARIES ${LIDORT_LIBRARIES})
+    target_link_libraries(refractor_thirdparty INTERFACE ${LIDORT_LIBRARIES})
     message(STATUS "Using installed LIDORT, the LIDORT_MAX* dimension options do not apply to it")
 else()
     message(STATUS "Building lidort from source")
     include(lidort-3.8/lidort.cmake)
     list(APPEND THIRDPARTY_TARGETS lidort)
-    list(APPEND THIRDPARTY_LIBRARIES ${THIRDPARTY_LIB_DIR}/liblidort${CMAKE_SHARED_LIBRARY_SUFFIX})
+    target_link_libraries(refractor_thirdparty INTERFACE ${THIRDPARTY_LIB_DIR}/liblidort${CMAKE_SHARED_LIBRARY_SUFFIX})
 endif()
 
 # Duplicates the setting of these properties as done in vlidort-*/CMakeLists.txt
@@ -374,13 +348,13 @@ endif()
 
 find_package(Vlidort)
 if(VLIDORT_FOUND AND (NOT BUILD_VLIDORT))
-    list(APPEND THIRDPARTY_LIBRARIES ${VLIDORT_LIBRARIES})
+    target_link_libraries(refractor_thirdparty INTERFACE ${VLIDORT_LIBRARIES})
     message(STATUS "Using installed VLIDORT, the VLIDORT_MAX_* dimension options do not apply to it")
 else()
     message(STATUS "Building vlidort from source")
     include(vlidort-2.8/vlidort.cmake)
     list(APPEND THIRDPARTY_TARGETS vlidort)
-    list(APPEND THIRDPARTY_LIBRARIES ${THIRDPARTY_LIB_DIR}/libvlidort${CMAKE_SHARED_LIBRARY_SUFFIX})
+    target_link_libraries(refractor_thirdparty INTERFACE ${THIRDPARTY_LIB_DIR}/libvlidort${CMAKE_SHARED_LIBRARY_SUFFIX})
 endif()
 
 # Custom target that makes it easier to compile all third party independently
@@ -391,5 +365,3 @@ set(THIRDPARTY_INSTALL_PREFIX ${THIRDPARTY_INSTALL_PREFIX} PARENT_SCOPE)
 set(THIRDPARTY_BIN_DIR ${THIRDPARTY_BIN_DIR} PARENT_SCOPE)
 set(THIRDPARTY_LIB_DIR ${THIRDPARTY_LIB_DIR} PARENT_SCOPE)
 set(THIRDPARTY_INCLUDE_DIR ${THIRDPARTY_INCLUDE_DIR} PARENT_SCOPE)
-set(THIRDPARTY_INCLUDES ${THIRDPARTY_INCLUDES} PARENT_SCOPE) 
-set(THIRDPARTY_LIBRARIES ${THIRDPARTY_LIBRARIES} PARENT_SCOPE)

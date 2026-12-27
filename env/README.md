@@ -54,7 +54,7 @@ documentation as that directory. A build directory or environment can't be moved
 **An environment is never deleted by `configure`.** It is made when missing; `configure` stops when its
 manifest or lock differs from the committed one (`check-env`), and says to run `update-env` (in place) or
 `recreate-env`, which deletes the environment *and its build directory* (objects built against the old packages)
-and makes the environment again. `VARIANT` takes `asan`, `coverage`, `multiview`, `lua`, `clang16` or `oss` (the last three have their own environments, below), which set their own CMake options; other
+and makes the environment again. `VARIANT` takes `asan`, `coverage`, `multiview`, `lua`, `clang16`, `oss` (these three have their own environments, below) or `nobindings` (the C++ library without the Python bindings), which set their own CMake options; other
 options go in `CMAKE_EXTRA`.
 
 To move to newer packages: `make -C env update-env PIXI_LOCKED=no` (Debug's environment by default; this
@@ -131,7 +131,8 @@ before a review pass, not in `ci_local.sh`'s default set (`script/ci_local.sh cl
   `CMakeLists.txt` drops it when the compiler is clang.
 - Blitz's `bzconfig.h` includes `blitz/llvm/bzconfig.h` under clang, and conda-forge's `libblitz` has only the gnu
   one: `CMakeLists.txt` writes a forwarding header into `<build>/blitz_clang_shim` (only when the package has
-  none, and not named in the installed `RefractorConfig.cmake`).
+  none; `cmake/Modules/FindBlitz.cmake`, which is installed with the CMake package, does the same for code
+  built against framework with clang).
 
 ### The OSS configuration
 

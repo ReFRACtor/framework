@@ -51,7 +51,7 @@ BUILD_TYPE=Debug
 # lua (the Lua compile check, which has its own environment, lua/) or clang16
 # (the C and C++ built with clang 22 against gcc 16's libstdc++, its own
 # environment clang16/) or oss (the AER OSS classes, with the muses-oss
-# package, its own environment oss/). Other options go in CMAKE_EXTRA.
+# package, its own environment oss/) or nobindings (no Python bindings). Other options go in CMAKE_EXTRA.
 VARIANT=
 BUILD_NAME=$(shell echo $(BUILD_TYPE) | tr A-Z a-z)$(if $(VARIANT),-$(VARIANT))$(if $(ENV_NAME),-$(ENV_NAME))
 BUILD_DIR=$(BUILD_AREA)/build-$(BUILD_NAME)
@@ -150,9 +150,11 @@ VARIANT_OPTIONS_clang16=-DCMAKE_C_COMPILER=$$CONDA_PREFIX/bin/x86_64-conda-linux
 # The AER OSS classes (plan F0 step 2a): oss/'s environment has the muses-oss
 # package (liboss.so and its Fortran modules), which FindOSS.cmake finds there.
 VARIANT_OPTIONS_oss=-DREFRACTOR_OSS=ON -DOSS_DIR=$$CONDA_PREFIX -DOSS_DATA_DIR=$(OSS_DATA_DIR) -DREFRACTOR_TEST_VARIANT=oss
-ifeq '$(filter $(VARIANT),asan coverage multiview lua clang16 oss)$(VARIANT)' '$(VARIANT)'
+# The C++ library alone, without the Python bindings
+VARIANT_OPTIONS_nobindings=-DBUILD_PYTHON_BINDING=OFF
+ifeq '$(filter $(VARIANT),asan coverage multiview lua clang16 oss nobindings)$(VARIANT)' '$(VARIANT)'
   ifneq '$(VARIANT)' ''
-    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage, multiview, lua, clang16, oss or nothing)
+    $(error Unknown VARIANT "$(VARIANT)": use asan, coverage, multiview, lua, clang16, oss, nobindings or nothing)
   endif
 endif
 

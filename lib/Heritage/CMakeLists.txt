@@ -1,7 +1,6 @@
 # Code kept for history or compatibility, see README
 
-# Files in the current directory to include in the library
-set(DIR_SOURCES
+target_sources(refractor PRIVATE
     composite_initial_guess.cc
     connor_cost_function.cc
     connor_error_analysis.cc
@@ -17,7 +16,7 @@ set(DIR_SOURCES
     output_hdf_iteration.cc
 )
 
-set(TEST_SOURCES
+target_sources(refractor_test_objects PRIVATE
     composite_initial_guess_test.cc
     connor_cost_function_test.cc
     connor_error_analysis_test.cc
@@ -32,20 +31,4 @@ set(TEST_SOURCES
     solver_finished_fixture.cc
 )
 
-# Full path already included
-file(GLOB_RECURSE SWIG_SOURCES *.i)
-list(APPEND SWIG_INTERFACE_FILES ${SWIG_SOURCES})
-
-# Add current source directory to source file names
-foreach(source_name ${DIR_SOURCES})
-    set(FP_SOURCE_FILES ${FP_SOURCE_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/${source_name})
-endforeach(source_name)
-
-foreach(source_name ${TEST_SOURCES})
-    set(FP_TEST_FILES ${FP_TEST_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/${source_name})
-endforeach(source_name)
-
-# Expose the list of source files to the parent cmake file
-set(FP_SOURCE_FILES ${FP_SOURCE_FILES} PARENT_SCOPE)
-set(FP_TEST_FILES ${FP_TEST_FILES} PARENT_SCOPE)
-set(SWIG_INTERFACE_FILES ${SWIG_INTERFACE_FILES} PARENT_SCOPE)
+refractor_swig_files()
