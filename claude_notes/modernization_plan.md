@@ -1,7 +1,11 @@
 # ReFRACtor framework: modernization plan
 
-**Date:** 2026-11-10, last revised 2026-12-12. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
-**Status (2026-12-12): Phase F0 ended on 2026-12-11 and waits for the maintainer's review**; F1 starts after it
+**Date:** 2026-11-10, last revised 2026-12-27. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
+**Status (2026-12-27): Phase F1 is done and waits for the maintainer's review.** The handoff note is
+`f1_handoff_2026-12-27.md` (where things stand, the results of the phase-end checks, the queue, the questions). Every
+numbered step of F1 is done (each says so in §5); the plan review at the phase end found rulings of 2026-12-13 that
+had never been written into a step, and they were carried out then (progress log, "2026-12-27: F1, the phase-end
+checks"). Next: review pass 1, then Phase FD. **Earlier status (2026-12-12), kept:** Phase F0 ended on 2026-12-11 and waited for the maintainer's review; F1 starts after it
 (the handoff note `f0_handoff_2026-12-10.md`: where things stand, the queue, questions 29 to 55 and, from the
 phase-end plan review and the sync of 2026-12-12 (§13.11), 56 on). Every F0 step is done but two parts left on
 purpose (step 8's tag and kept SWIG build, before F4; bug 124's tolerance, a question). The bug list has 218 rows,
@@ -89,7 +93,27 @@ Companion documents:
   path that isn't in its `claude_notes/` is there. Its `claude_notes/README.md` is the index. Its Phase 10
   tools (`script/bug_hunt/`) left its tree on 2026-12-05, at tag `bug-hunt-final` (local).
 
-## Current state and open items (2026-12-12, end of F0)
+## Current state and open items (2026-12-27, end of F1)
+
+**Phase F1 is done and waits for the maintainer's review** (`f1_handoff_2026-12-27.md`). In short:
+
+* **What F1 changed:** the dead code and what FT2 ruled out deleted (`clone()`, the MUSES files, `RadiantDriver`);
+  `lib/Heritage` and the Python `heritage` subpackage; the RT interface generator in the repository; the warning
+  options with `-Wconversion`, clang-format, clang-tidy; `Exception` and `Printable` as the skeleton's; one
+  configuration header; the serialization macros; CMake targets and an installed C++ SDK; `pyproject.toml`, the data
+  files inside the package, generated `__init__.py` imports. `RELEASE_NOTES_2.0.md` has what a user sees.
+* **Checks:** `check_all.sh` has rows for the format, the RT files, heritage, engine names, the SDK, the generated
+  imports, clang-tidy and the director classes; `ci_local.sh` a `nobindings` configuration, and it reports `oss` as
+  skipped where the OSS data files are missing.
+* **`maintain_1.12`** has the backports (T28) and its review's fixes, at `9e5d08bc`, not pushed.
+* **The golden files are written with Boost 1.92** (archive library version 20). Boost 1.93, in the canary `newest`,
+  writes 21, so `golden_archive` fails there though every old archive reads correctly. **Owner:** the step that moves
+  the default environment to Boost 1.93 regenerates them (`env_update_third_party_checks.md`).
+
+**Next** (from §4): the maintainer's review of F1; review pass 1; Phase FD (FD0's sample first; the last backport batch
+before it); then F2.
+
+**The record of the end of F0 (2026-12-12), kept.**
 
 **Phase F0 ended on 2026-12-11 and waits for the maintainer's review** (plan review of 2026-12-12, §4; the
 handoff note is `f0_handoff_2026-12-10.md`). Phases FT (FT0 to FT9) and F0 (steps 1 to 10, with 2a, 4a, 6a, 8a,
@@ -157,11 +181,11 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | ~~FT2 decisions: the triage table (test, delete, accept; five questions)~~ | **Done 2026-12-07** (the FT2 sitting; the table's last column) |
 | ~~The design decisions DR2 to DR37 and Q34, Q36 to Q41~~ | **Done 2026-12-07**: every row ruled (the review's §4, last column; §0's rows of that day; §12). Phase FD's steps and the DR items in F1 and F5 now say what was ruled |
 | The old `rt_interface_generation` repository: a last commit pointing to framework, once the 2.0 changes are merged to `master` (Q25; outside this plan, end of §5) | Maintainer, after the plan; the last phase's handoff note reminds |
-| Removing `clone()` (DR1, decided 2026-12-07) | F1 step 2b; until then nothing new is written on it (no test of it in FT3 to FT7, no `clone()` for a new class) |
+| ~~Removing `clone()` (DR1, decided 2026-12-07)~~ **Done 2026-12-25** (`ff144c14`) | F1 step 2b; until then nothing new is written on it (no test of it in FT3 to FT7, no `clone()` for a new class) |
 | Telling James McDuffie what the sitting decided that touches his work (`clone()` going, his `GroundRossLi::clone` included; DR11, DR15, DR16, DR18, DR13, DR29; `rt_driver_compare`/`_scenario` deleted; DR37 not taken) and asking him six questions, each with the default taken if he has no view: `james_mcduffie_list_2026-12-07.md` | Maintainer; nothing waits for his answer |
 | ~~Bug 15 (the comparison macro)~~ | **Done 2026-12-07**: geocal's `matrix_close`; no test site newly failed (progress log) |
 | ~~Bug 23 (the `LidortRt` creator; whether the `.bin.gz` fixtures can be regenerated)~~ | **Done 2026-12-07**: fixed; seven of the eight configuration fixtures and `uv_atmosphere` regenerate and load in `test_all`. Found on the way: bugs 36 (the albedo initial guess, fixed) and 38 (`ConnorSolver`'s uninitialized `gamma`, fixed) |
-| **Bug 37: the fluorescence fixture can't be regenerated** (the creator's Python `SpectrumEffectNone` placeholder is serialized as a SWIG director, which C++ can't load; `None` in its place crashes the binding) | ~~Maintainer~~ **Ruled 2026-12-08** (FT phase-end review): `None` made to work in the binding at F5 step 5 (DR32); until then the fixture script writes null pointers, as the committed fixture holds. **Not yet in the fixture writer** (handoff question 52): F1 "Before starting", before step 2b regenerates the fixtures |
+| ~~The fixture writer's part~~ (**done 2026-12-18**); the rest open: **Bug 37: the fluorescence fixture can't be regenerated** (the creator's Python `SpectrumEffectNone` placeholder is serialized as a SWIG director, which C++ can't load; `None` in its place crashes the binding) | ~~Maintainer~~ **Ruled 2026-12-08** (FT phase-end review): `None` made to work in the binding at F5 step 5 (DR32); until then the fixture script writes null pointers, as the committed fixture holds. In the fixture writer since 2026-12-18 (handoff question 52; it was): F1 "Before starting", before step 2b regenerates the fixtures |
 | ~~The "probe first" rows (the stale optical-depth cache of the review's §5, bugs 27, 29, 31)~~ | **Done 2026-12-07**: all four confirmed by probes (the cache is bug 39), each held by a strict `xfail` test; the fixes have the owners their rows name |
 | ~~Bugs 10 to 12: are the long cases' expected values stale, or the code wrong?~~ | **Done 2026-12-10** (F0 step 8a found the cause, step 9 fixed: the expected files predated `48356a2d`, regenerated; no code change) |
 | ~~Bugs 4, 5, 7, 8, 9, 13, 16 to 20, 22, 24 to 26, 31, 32, 34: open, each with its row~~ | **Done 2026-12-10** (F0 steps 9 and 9a): all fixed but 32, partly fixed; its rest (`copy.copy` and `copy.deepcopy` of `AutoDerivativeDouble`) is F5 step 5a with DR31 |
@@ -176,12 +200,18 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | The skeleton sample for the state mixin (DR25, Q36): framework's real virtual-base shape bound with nanobind, about a day; **since 2026-12-12 with a second form to try, geocal's 7.3 experiment** (the second base held as a member and forwarded; §13.11, FD0) | Before Phase FD (FD0); both forms (question 59, 2026-12-13) |
 | ~~geocal's design groups (its `CODE_QUALITY_ANALYSIS_2.0.md` §10, groups 2 to 6) have no answer yet~~ **Answered 2026-12-11** (groups 2 to 6 there, 7 to 9 in its `code_quality_review_2026_12_07.md` §9); DR29 (b) (lower snake case keywords) and DR30 (python exception classes, `RuntimeError` subclasses) carried out in geocal (`c24ea7892`, `7d9139202`, 2026-12-12) | **Read at the sync of 2026-12-12 (§13.11)**; framework's side in F1 steps 3 and 6, F5 steps 1, 5a |
 | geocal's review of its own plan (geocal `48ffc157f`, 2026-12-07): §10 of its `code_quality_followup_lessons_for_framework.md` **was read** by the sub-agents of rounds 5 and 6 for the rows DR29, DR30 and DR36 (progress log, 2026-12-07). The rules-library defects it lists (`None` inside a list argument, a member returned by value reaching Python as a view, a writable view from a `const vector<shared_ptr>&` getter, an unbound trampoline override name, an `int*`/`double*` output buffer bound directly, a Blitz member shared between copies) are not checked in framework's copy; **two are fixed in the rules library since 2026-12-12** (BA6, `None` in a list only for `.none()` arguments; BA8, a by-value array that shares its block is copied; skeleton `a65cc4a`, §13.11); the others not checked there | F5 step 0's rehearsal (its list, the tests stay); read at the sync of 2026-12-12 (§13.11) |
-| ~~`pixi-env-release`, `-asan`, `-coverage`, `-multiview` are still on the python 3.13 lock~~ The environments against their locks (checked 2026-12-12, package lists of each `pixi-env-*/pixi.lock` against `env/*/pixi.lock`): `debug`, `release`, `debug-asan`, `-minimums`, `-lua`, `-clang16` and `-oss` are at the lock; **`debug-coverage` and `debug-multiview` are not** (the RT package builds before 2026-12-09); the four measurement builds `release-{base,assert,hardened,hardrest}` (F0 step 4a) are stale too | coverage and multiview: brought to the lock (`make -C env update-env BUILD_TYPE=Debug VARIANT=...`) by F1's "Before starting" before their phase-end runs (handoff question 54); the four measurement builds: the maintainer (question 46: delete) |
-| The phase-end checks F0 didn't make on its final tree: clang (last at step 5), ASan (before bugs 189 (e), 215, 217 and 55's changes), and minimums, multiview, newest and coverage (not since before step 9, so no F0-end coverage baseline) | F1, "Before starting" (first item); heavy, so each when the machine is free (a geocal session is live, 2026-12-12) |
+| **Done 2026-12-18 to 19** (all at the lock, the stale ones deleted): ~~`pixi-env-release`, `-asan`, `-coverage`, `-multiview` are still on the python 3.13 lock~~ The environments against their locks (checked 2026-12-12, package lists of each `pixi-env-*/pixi.lock` against `env/*/pixi.lock`): `debug`, `release`, `debug-asan`, `-minimums`, `-lua`, `-clang16` and `-oss` are at the lock; **`debug-coverage` and `debug-multiview` are not** (the RT package builds before 2026-12-09); the four measurement builds `release-{base,assert,hardened,hardrest}` (F0 step 4a) are stale too | coverage and multiview: brought to the lock (`make -C env update-env BUILD_TYPE=Debug VARIANT=...`) by F1's "Before starting" before their phase-end runs (handoff question 54); the four measurement builds: the maintainer (question 46: delete) |
+| ~~F0's missing phase-end checks~~ **Done 2026-12-18 to 19** (progress log; coverage in `coverage_f0_end_2026-12-19.md`): clang (last at step 5), ASan (before bugs 189 (e), 215, 217 and 55's changes), and minimums, multiview, newest and coverage (not since before step 9, so no F0-end coverage baseline) | F1, "Before starting" (first item); heavy, so each when the machine is free (a geocal session is live, 2026-12-12) |
 | F0 step 6's "count the coverage of the corpus by member type": no record of it (the `member/` archives cover the Blitz element types, ranks and storage orders, `optional`, strings and vectors, but nobody counted the serialized members by type) | F3, "Before starting" (where geocal found its gaps) |
 | F0 step 6's XML copies of the configuration fixtures: 78 MB, outside the repository (`../framework-build/golden_fixture_xml_2026-12-09/`) | **Kept outside** (the maintainer, 2026-12-13, handoff question 44): the "before" side of the fixture regeneration before F1 step 2b (question 52); **deleted at the end of FD**, once that and FD's regeneration are recorded |
 | `BUILD_THIRDPARTY_RT=no` (F0 step 2): back to the conda RT packages once they are rebuilt from `develop_2_0`; no step owns it | Maintainer (handoff question 45); proposed owner: F1 step 9 (CMake), with the supplement's package rebuild |
 | The supplement's `build_conda*.txt` and `muses-env` are no longer framework's development path; the supplement still builds framework that way for MUSES (`BUILD_FRAMEWORK=yes`) | Nothing to do now; F0 step 2 says what changes there |
+| **From F1, for the shared rules** (the skeleton takes them; F5 step 1 copies back): bugs 223 and 227, the `-Wshadow` line and the tidy change in `weak_ptr_serialize_support.cc`, the XML archive exception of Boost 1.93 in `serialize_function.cc` | F5 step 0 (before the rules are copied from the skeleton); the maintainer pushes the skeleton |
+| **From F1:** bug 225 (an array with an odd stride) | F5 step 5 (nanobind's array casters replace the rule) |
+| **From F1:** bugs 229 (`InstrumentDoppler`'s Jacobian) and 235 (`RayleighGreekMoment`'s static) | FD4 |
+| **From F1:** `UNUSED` in the docstrings of `check_all_baseline/swig_era/api_full.txt`; `pytest_wrap.sh` doesn't set `LUA_PATH` | F5 step 8 (the snapshot is replaced there); the first Python test that needs Lua |
+| **From F1:** no licence text of their own for LIDORT, 2stream and `l_rad_fortran` in the package | Maintainer (the authors have to say), before F7 publishes a wheel |
+| **From F1:** "Porting refractor-muses" in `RELEASE_NOTES_2.0.md` is empty | The step that first breaks refractor-muses' code; at the latest F5's end (§9 has the list) |
 | A `jpl_master` push from the maintainer | Merged into `develop_2_0` as its own step when it comes (§1) |
 
 **Reminders** (things to push or pull elsewhere, kept as geocal's §12 is; §13.7): **geocal's rules library
@@ -284,6 +314,7 @@ maintained until then, gets its last commit pointing to framework (§0, Q25; end
 | Value types off `GenericObject` (2026-12-15) | **No framework type moves in 2.0.** geocal moves three (`Time`, `ImageCoordinate`, `FrameCoordinate`: its C7) and the rules library gets the support for it; framework's gain would be small (its `GenericObject` is one virtual destructor, about a pointer an object, not measured; the bulk data is in Blitz arrays) against a stand-in, golden files, a C++ break and a Lua check for each type. What framework does take at F5 is the rest of that support: the marks, the copy rule and the sweep script (`geocal_c7_value_types_read_2026-12-15.md`). **`ArrayAdWithUnit` at the Python boundary is not a value, as `ArrayAd`** (both `is_not_value_type`: its copy shares, `ArrayWithUnit`'s is deep and needs nothing), **and their arrays are read only from Python** (the maintainer's suggestion; the rules library's views are read only unless the getter returns a non-const reference, so `value` and `jacobian` are bound from the const getters). Left for F5: step 0 surveys the 26 functions that return an `ArrayAdWithUnit` by value for the ones that hand out a member or a cache, and then whether such a result is copied when its Blitz block is shared (as the rules library does for a bare array); step 5a (DR31) looks at the writes that don't go through numpy (`ArrayAd.__setitem__`, `ArrayAdWithUnit`'s `value` setter) |
 | From the sync with geocal (2026-12-18; handoff questions 61 to 65, §13.12) | **`__repr__` at F5:** the whole print for the value types and small classes, the first line of the print for the rest, settled at F5 step 0's rehearsal. **Deprecated Python names: no general alias rule**; only framework's own warning class, an error in framework's own test run, for the deprecations that exist. **OSS: a `rf.have_oss` flag** (F5 step 5a); whether the OSS classes are always compiled and bound is decided at F5 step 0, with which build makes the API snapshot. **Installed headers get a `refractor/` prefix**: the package exports `include`, downstream writes `#include "refractor/x.h"` (F1 step 9a). **`lib/fmodel_create.py` is deleted** with F1 step 2b's items |
 | Commits | For this plan's work: commit as the work goes, several commits per phase as needed, never push. **Stop at the end of each phase for review.** **The backports to `maintain_1.12` (T28) are committed on that branch too** (2026-12-19), never pushed. Everything else in the repository stays stage-only (`AGENTS.md`) |
+| Models for the reviews (2026-12-27) | **Fable** for the readers, the design reviewers and the reviewer of the tests in review passes 1, 2 and 3 and Phase FR; **Opus** for the verifiers; a cheaper model for reruns (§5, review pass 1) |
 
 Phases here are named F-something so they can't be confused with the skeleton's S/R/F/T/E steps or geocal's
 numbered phases. Where a step is the same as one of theirs, the step names it instead of repeating it.
@@ -2329,6 +2360,9 @@ The header files get their own clang-tidy run (geocal's first run had skipped th
 and for Phase FR.** geocal's first review of its finished tree (seven readers, no verifier) found about 60
 items; its second, three days later, found 188 more, and its lessons note says why:
 
+* **Which model does what (the maintainer, 2026-12-27; review passes 1, 2 and 3 and Phase FR).** Fable for the bug
+  readers, the design reviewers and the reviewer of the tests: a few per pass, one area each. Opus for the
+  verifiers, so a different model judges the findings. A cheaper model for routine reruns.
 * **Design reviewers beside the bug readers.** geocal's three (the core abstractions, the concrete families
   and layout, the Python API and its downstream use) found the themes that explained the bugs. The
   maintainer's instruction there: "bugs are fine, and should be noted, but should not be the only thing the
@@ -3297,7 +3331,7 @@ Details of the design are in §6. Steps:
 ### Review pass 2
 
 The binding files, the rules library, the Python package and the build, as the skeleton's second review.
-Run as review pass 1 says ("How a review pass is run": design reviewers, here for the Python API as a user
+Run as review pass 1 says ("How a review pass is run": the models named there, design reviewers, here for the Python API as a user
 meets it; a reviewer for the tests as tests; verifiers). Two things geocal's bindings reviewer found by
 reading that no sweep had: a reference to a non-copyable class returned with the default policy (an abort),
 and a trampoline that looks up a name Python can't define; and the reviewer had read 45 of 227 binding
@@ -3440,7 +3474,7 @@ not only when the wheel changes: geocal's found eleven tests that needed an opti
 The boundaries: I/O errors, the environments actually built (the lock, the canary, the Lua compile check), copied files against their
 sources, star imports, the conda package built by the supplement's recipe and tested in a fresh environment,
 the pip install in a fresh environment, the SDK consumer test and the wheel in a bare container (§16).
-Run as review pass 1 says. Added 2026-12-07 from geocal's build reviewer (§13.10): each guard script
+Run as review pass 1 says, with the models named there. Added 2026-12-07 from geocal's build reviewer (§13.10): each guard script
 (`check_binding_names.py`, the sweeps, the engine-name check) is run once on an empty tree and must fail
 there, not report "0 findings" (three of geocal's passed); the Python suite is run once in an environment
 without the optional packages (twelve of geocal's tests needed one and didn't skip); the prefix is searched
@@ -3672,7 +3706,7 @@ its fix phase; the review then found about 60 items its phases had missed, one o
    over; what exists only because of SWIG, Lua's old needs or the old build; what the notes, `AGENTS.md`,
    `CLAUDE.md` and `RELEASE_NOTES_2.0.md` state that is no longer true. **The readers of the bindings and of
    the interface classes also read refractor-muses from its source repository** (as the 2026-12-07 review
-   did, §3.3): what it stubs, wraps, patches or works around says which API exists only because of SWIG. Readers on the stronger model, one area
+   did, §3.3): what it stubs, wraps, patches or works around says which API exists only because of SWIG. Readers on Fable (models: "How a review pass is run", review pass 1), one area
    each, findings in groups (bugs, C++, bindings, Python, build, docs, tests) with file and line. geocal's
    groups and decision table (`archive/CODE_QUALITY_ANALYSIS_2.0_2026-12-03.md` §12) are the form.
    **Changed 2026-12-07 (§13.10):** that form is the review of 2026-12-03, which had seven readers and no
@@ -5223,6 +5257,7 @@ installed headers: yes; F1 step 9a), 65 (`lib/fmodel_create.py`: deleted with F1
 | 2026-12-15 | geocal's C7 value types read (§0, §13.10) | `geocal_c7_value_types_read_2026-12-15.md`. Ruled: no framework type moves off `GenericObject` in 2.0; `ArrayAdWithUnit` not a value at the Python boundary, as `ArrayAd`, arrays read only from Python |
 | 2026-12-18 | Sync with geocal and the skeleton (§13.12) | geocal's code quality follow-up steps 4 to 13, C7, Embree and its handoff audit; the skeleton to `65e5413`: the copy at `a75abcb` or later with a `rules-sync` check, the value type sweep, `finish_module`, `__repr__`, the zero-argument sweep, the limited API check, an omission audit and tool checks of the snapshot and the guide before the tag; the P5 row struck. Handoff questions 61 to 65 |
 | 2026-12-18 | Questions 61 to 65 answered (§0) | The first line of the print as the repr of the classes that aren't value types (F5 steps 0, 5a); no alias rule for old Python names, a warning class for the existing deprecations; `rf.have_oss`; installed headers as `refractor/x.h` (F1 step 9a); `lib/fmodel_create.py` deleted with F1 step 2b |
+| 2026-12-27 | Plan review at F1's end | The header's status, "Current state and open items" and the open items' owners brought up to date; F1's leftovers given owners; the rulings of 2026-12-13 that no step held carried out (progress log); `_FORTIFY_SOURCE=2` stays in Release (the maintainer) |
 
 ## 15. Lua: what keeping it costs
 

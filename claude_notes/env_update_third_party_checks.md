@@ -40,3 +40,11 @@ rerun `script/make_oss_reference.py` in a supplement `muses-env` with that versi
 explain any difference from the committed `test/unit/data/expected/oss_interface/oss_airs_reference.h5` before
 taking the new one. Both sides call the same `liboss`; the test checks framework's wrapper against
 refractor-muses' `MusesOssHandle`.
+
+**The golden archives and Boost** (F1's phase end, 2026-12-27): each Boost release may raise the library version written
+in every archive (1.92 writes 20, 1.93 writes 21), so `golden_archive`'s byte comparison fails at the first build with
+the new one, and Python tests that write the same bytes with it. Before regenerating them (`ninja
+golden_archive_generator && ninja golden_archive_generate`), check that the old archives still read, and that the
+new ones differ only in that number (their XML forms are the same but for `version=`). Boost 1.93 also reports a damaged
+XML archive with another exception class (`xml_archive_exception`; `serialize_function.cc` knows both). After that,
+older Boost can't read the new files: the `minimums` configuration's Boost has to be at least the one that wrote them.

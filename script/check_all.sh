@@ -268,7 +268,10 @@ for name in "$@"; do
       step "$name" sdk "'$srcdir/test/sdk_consumer/run.sh' \"\$CONDA_PREFIX/lib/cmake/Refractor\" \
         '$build/sdk_consumer' '$cxx' '${san:+-fsanitize=$san}'" || true
     fi
-    if grep -q '^BUILD_PYTHON_BINDING:BOOL=ON' "$build/CMakeCache.txt"; then
+    # Not with sanitizers: python would need their runtime preloaded, and the
+    # wrappers are the same as in the other builds
+    if grep -q '^BUILD_PYTHON_BINDING:BOOL=ON' "$build/CMakeCache.txt" &&
+       ! grep -q '^REFRACTOR_SANITIZERS:[A-Z]*=.' "$build/CMakeCache.txt"; then
       step "$name" directors "source \$CONDA_PREFIX/setup_fp_env.sh; python '$srcdir/script/director_virtual_check.py' --build '$build' '$srcdir'" || true
     fi
     step "$name" unit_test "CTEST_PARALLEL_LEVEL=$jobs ninja unit_test" || true
