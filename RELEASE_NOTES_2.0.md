@@ -11,6 +11,9 @@ from the plan's table when the bindings change.
 * Boost.Serialization is required: framework's code no longer has `#ifdef FP_HAVE_BOOST_SERIALIZATION` guards
   (there was no way to build without it already: `fp_config.h` always defined the macro). `refractor_config.h` still
   defines it, for code outside framework that tests it.
+* Macros for a serialized class: `FP_SERIALIZABLE()`, `FP_SERIALIZABLE_SPLIT()`, `FP_SERIALIZABLE_WITH_SPLIT()`,
+  `FP_BASE_OBJECT_NVP`, `FP_SPLIT_SAVE_LOAD` and `register_serialized_base`, in place of Boost's names. The archives are
+  the same; code outside framework that uses Boost's names still works.
 * `refractor_config.h` is the one configuration header; `fp_config.h`, the same file under another name, is gone. It now defines
   `SWIG_MAPPER_NAMESPACE` too, so code that uses framework's installed headers doesn't have to (a definition as
   `FullPhysics` is harmless).

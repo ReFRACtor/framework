@@ -299,7 +299,7 @@ if [ "$style" = yes ] && [ -n "$first" ]; then
     add_summary "$name" engine-names "$(($(date +%s) - t0))" "$res"
   else
     echo "$res"
-    add_summary "$name" engine-names "$(($(date +%s) - t0))" "FAILED: active code uses engine-names code (script/check_heritage_includes.py)"
+    add_summary "$name" engine-names "$(($(date +%s) - t0))" "FAILED: class code names Boost.Serialization (script/check_engine_names.py)"
     status=1
   fi
   t0=$(date +%s)

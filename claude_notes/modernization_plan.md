@@ -2104,7 +2104,7 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
    macros move to a private build header that include must follow, or the conditional modules silently drop
    out of the Python package while the C++ tests still pass; and release builds define
    `BOOST_DISABLE_ASSERTS` empty on the command line.
-8. **Serialization macro layer** (skeleton E2, E3; needs F0 step 6): `FP_SERIALIZABLE()`, `_SPLIT()`,
+8. *Done 2026-12-26* (progress log). **Serialization macro layer** (skeleton E2, E3; needs F0 step 6): `FP_SERIALIZABLE()`, `_SPLIT()`,
    `_WITH_SPLIT()`, `FP_BASE_OBJECT_NVP`, `FP_SPLIT_SAVE_LOAD`, applied to the whole tree with
    `script/serialize_macros.py --prefix FP` (the skeleton's estimate: about 640 lines in 260 files;
    `FP_OBSERVER_SERIALIZE` needs the same hand edit as the skeleton's observer macro). In geocal the script

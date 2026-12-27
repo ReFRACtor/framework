@@ -3266,3 +3266,14 @@ library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583
   nothing: moved into the library, with a test. `CXX_PYTHON_RULES_NB_PACKAGE` comes with the extension module (F5).
 * **Done**: clean build (892 files), 291 suites, Python 2616 passed, 11 skipped, 109 xfailed, every row of `check_all.sh debug`
   ok; a program outside framework compiles against the installed headers without a definition, links and runs.
+
+## 2026-12-26: F1 step 8, the serialization macros
+
+* `script/serialize_macros.py` (the skeleton's): 674 changes in 486 files, the RT generator's templates included (the generated
+  files then come out the same as converted). By hand: `FP_OBSERVER_SERIALIZE`, `state_mapping_basis_matrix.h`, three
+  test classes in `observer_test.cc`.
+* `script/check_engine_names.py` with framework's list of ten files that may name Boost; a row of `check_all.sh`
+  (`engine-names`, with the quick checks).
+* **Golden archives byte for byte** (`fresh_write`, `rewrite_identical` and the eight fixtures). The docstring files are the
+  same but for one entry of a private `serialize`.
+* **Done**: clean build (892 files), 291 suites, Python 2616 passed, 11 skipped, 109 xfailed, every row of `check_all.sh debug` ok.
