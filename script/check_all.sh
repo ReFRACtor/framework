@@ -25,6 +25,9 @@
 #   sdk       a project outside the build uses the installed library through
 #             find_package(Refractor) (test/sdk_consumer), with this build's
 #             compiler
+#   directors  the virtual functions of the classes Python can derive from
+#             are the ones SWIG routes to Python
+#             (script/director_virtual_check.py)
 #   unit_test ninja unit_test (the C++ suites and the expected-skips check)
 #   python    the python tests (ctest's python_pytest), with a junit file,
 #             check_all_pytest.xml in the build directory, for
@@ -264,6 +267,9 @@ for name in "$@"; do
       san=$(sed -n 's/^REFRACTOR_SANITIZERS:[A-Z]*=//p' "$build/CMakeCache.txt")
       step "$name" sdk "'$srcdir/test/sdk_consumer/run.sh' \"\$CONDA_PREFIX/lib/cmake/Refractor\" \
         '$build/sdk_consumer' '$cxx' '${san:+-fsanitize=$san}'" || true
+    fi
+    if grep -q '^BUILD_PYTHON_BINDING:BOOL=ON' "$build/CMakeCache.txt"; then
+      step "$name" directors "source \$CONDA_PREFIX/setup_fp_env.sh; python '$srcdir/script/director_virtual_check.py' --build '$build' '$srcdir'" || true
     fi
     step "$name" unit_test "CTEST_PARALLEL_LEVEL=$jobs ninja unit_test" || true
     if [ "$python" = yes ] && grep -q '^BUILD_PYTHON_BINDING:BOOL=ON' "$build/CMakeCache.txt"; then

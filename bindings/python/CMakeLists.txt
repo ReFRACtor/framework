@@ -131,6 +131,9 @@ target_compile_options(swig_wrap PRIVATE -Wno-unused-parameter)
 # clang's false positives in SWIG's directors, and the overloads a director hides
 target_compile_options(swig_wrap PRIVATE
   "$<$<CXX_COMPILER_ID:Clang>:-Wno-sometimes-uninitialized;-Wno-overloaded-virtual>")
+# The casts of function pointers in SWIG's Python runtime (gone with SWIG)
+target_compile_options(swig_wrap PRIVATE -Wno-cast-function-type
+  "$<$<CXX_COMPILER_ID:Clang>:-Wno-cast-function-type-mismatch>")
 
 # Ensure that only this module has access to the SWIG type information
 target_compile_definitions(swig_wrap PRIVATE SWIG_TYPE_TABLE=refractor)

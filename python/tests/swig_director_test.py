@@ -1217,11 +1217,7 @@ def _obs_spectrum_vector():
 
 # scenarios that a strict xfail holds: name -> (reason, whether the pickle
 # test is held too). Each has its own test of the bug below.
-XFAIL_SCENARIO = {
-    "SubStateVectorArrayInstrumentCorrection": (
-        "bug 106: the director of SubStateVectorArray<InstrumentCorrection> declares none of the state "
-        "functions (no %sub_state_virtual_func), so state_vector.add_observer(python subclass) ends in RecursionError", True),
-}
+XFAIL_SCENARIO = {}
 
 # What pickling the Python subclass does, where it is not a round trip
 PICKLE_EXPECT = {
@@ -1235,6 +1231,7 @@ PICKLE_EXPECT = {
 PICKLE_XFAIL = {
     "Observation": "bug 110: Observation.i has no %fp_director_serialization, pickling a Python subclass "
                    "raises 'unregistered class'",
+    "SubStateVectorArrayInstrumentCorrection": "bug 106: the template isn't registered for serialization",
     "NLLSMaxAPosteriori": "bug 110: the problem holds a Python Observation, which cannot be pickled",
 }
 
@@ -1474,6 +1471,104 @@ def test_absorber_vmr_imp_base_vmr_grid_override():
     od = ab.optical_depth_each_layer(1.5, 0)
     assert "vmr_grid" in CALLS
     assert np.all(np.isfinite(od.value))
+
+
+# The other functions with a default in C++ that a Python class may override:
+# C++ calls the override. script/director_virtual_check.py checks that SWIG's
+# directors have them all.
+# Origin: bug 107, handoff question 30
+def test_pressure_max_number_level_override():
+    class PyMaxLevel(PyPressure):
+        def _v_max_number_level(self):
+            hit("_v_max_number_level")
+            return 17
+
+    assert rf.PressureWithCloudHandling(PyPressure(), 5e4).max_number_level == 5
+    assert rf.PressureWithCloudHandling(PyMaxLevel(), 5e4).max_number_level == 17
+    assert "_v_max_number_level" in CALLS
+
+
+def test_temperature_grid_override():
+    c = cfg()
+
+    class PyGrid(PyTemperature):
+        def temperature_grid(self, p, gtype=rf.Pressure.INCREASING_PRESSURE):
+            hit("temperature_grid")
+            return self.base.temperature_grid(p, gtype)
+
+    vmr = rf.AbsorberVmrLevel(c.pressure, np.full(c.pressure.number_level, 1e-6), "CO2")
+    table = rf.XSecTableSimple(sst.awu1([1.0, 2.0], "cm^-1"), rf.ArrayWithUnit_double_2(np.ones((2, 2)), "cm^2"), 1.0)
+    od = [rf.AbsorberXSec([vmr], c.pressure, t, [c.atmosphere.altitude_obj[0]], [table]).optical_depth_each_layer(1.5, 0).value
+          for t in (PyTemperature(c.temperature, c.pressure), PyGrid(c.temperature, c.pressure))]
+    assert CALLS.count("temperature_grid") > 0
+    assert od[0] == pytest.approx(od[1])
+
+
+def test_temperature_important_pressure_level_override():
+    c = cfg()
+
+    class PyLevels(PyTemperature):
+        def _v_important_pressure_level(self):
+            hit("_v_important_pressure_level")
+            return sst.awu1([3e4, 6e4], "Pa")
+
+    vmr = rf.AbsorberVmrLevel(c.pressure, np.full(c.pressure.number_level, 1e-6), "CO2")
+    absco = rf.AbscoAer(_DATA + "in/absco/aer/CO2_06200-06201_v0.0_init.nc")
+    ab = rf.AbsorberAbsco([vmr], c.pressure, PyLevels(c.temperature, c.pressure), [c.atmosphere.altitude_obj[0]], [absco],
+                          c.atmosphere.constant)
+    assert np.all(np.isfinite(ab.optical_depth_each_layer(6200.5, 0).value))
+    assert "_v_important_pressure_level" in CALLS
+
+
+# A Python subclass that doesn't override them: C++ gets the C++ version (it
+# called itself without end)
+def test_temperature_defaults():
+    c = cfg()
+    t = PyTemperature(c.temperature, c.pressure)
+    assert t.temperature_grid(c.pressure).value.value == pytest.approx(c.temperature.temperature_grid(c.pressure).value.value)
+    assert len(t.important_pressure_level.value) == 0
+    rh = rf.RelativeHumidity(c.absorber, t, c.pressure)
+    assert np.all(np.isfinite(rh.relative_humidity_grid.value))
+
+
+# Origin: bug 106, handoff question 30
+def test_substate_vector_array_attached_to_a_state_vector():
+    c = PySubStateCorrection()
+    sv = rf.StateVector()
+    sv.add_observer(c)
+    sv.update_state(np.array([0.25]))
+    assert c.coefficient.value == pytest.approx([0.25])
+    assert list(sv.state_vector_name) == ["pysubstate 0"]
+    sv.remove_observer(c)
+
+
+def test_level_1b_sample_grid_override():
+    # PyLevel1b overrides sample_grid, which Level1bSampleCoefficient has
+    b = PyLevel1b(cfg().level_1b)
+    grid = rf.Level1bAverage([b]).sample_grid(0)
+    assert "sample_grid" in CALLS
+    assert np.array_equal(grid.data, b.base.sample_grid(0).data)
+
+
+def test_radiance_all_overrides():
+    class PyObsAll(PyObservation):
+        def radiance_all(self, skip_jacobian=False):
+            hit("obs radiance_all")
+            return rf.Spectrum(sd5(), rf.SpectralRange(3 * A_MAT @ X_TRUE, UNIT, np.full(5, 0.02)))
+
+    class PyFmAll(PyStandardForwardModel):
+        def radiance_all(self, skip_jacobian=False):
+            hit("fm radiance_all")
+            return rf.Spectrum(sd5(), rf.SpectralRange(rf.ArrayAd_double_1(2 * A_MAT @ X_TRUE, 2 * A_MAT), UNIT))
+
+    fm = PyFmAll(rf.IlsInstrument([rf.IdentityIls(rf.SampleGridSpectralDomain(SD, "Test band"))]), WINDOW, PyRt(),
+                 rf.IdentitySpectrumSampling(1))
+    _, m, sv = harness(fm=fm, obs=PyObsAll())
+    m.parameters = np.ones(sv.observer_claimed_size)
+    assert m.measurement == pytest.approx(3 * A_MAT @ X_TRUE)
+    assert "obs radiance_all" in CALLS
+    assert m.model == pytest.approx(2 * A_MAT @ X_TRUE)
+    assert "fm radiance_all" in CALLS
 
 
 # Origin: plan FT3(e), DR10. GasAbsorption keeps its trampoline but nothing in

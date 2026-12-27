@@ -63,6 +63,11 @@ ALL_CONFIGS="default release multiview minimums lua oss style newest"
 OPTIONAL_CONFIGS="asan coverage clang16 nobindings"
 CANARY_CONFIGS="newest"
 
+# Where env/Makefile (and Makefile.local) says the OSS data files are; the
+# oss configuration is skipped, and reported so, without them.
+OSS_DATA=$(make -s --no-print-directory -C "$SRC/env" \
+  --eval 'print-oss-data: ; @echo $(OSS_DATA_DIR)' print-oss-data)
+
 # config -> the env/Makefile arguments that name its build
 config_make_args() {
   case $1 in
@@ -196,6 +201,11 @@ for c in "${configs[@]}"; do
   log=$run/$c.log
   start=$(date +%s)
   echo "ci_local: $c ($(config_doc "$c"))"
+  if [ "$c" = oss ] && [ ! -d "$OSS_DATA" ]; then
+    echo "ci_local: oss skipped: no OSS data files ($OSS_DATA; set OSS_DATA_DIR)"
+    table+=$'\n'$(printf '%-10s %-18s %-16s %-8s %s' "$c" "build-$(config_build "$c")" skipped 0s "no OSS data files")
+    continue
+  fi
   if prepare "$c" "$log"; then
     jobs_args=()
     dj=$(config_default_jobs "$c")

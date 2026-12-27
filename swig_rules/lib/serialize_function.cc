@@ -16,6 +16,7 @@
 #include <cstring>
 #include <fcntl.h>
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
+#include <boost/archive/xml_archive_exception.hpp>
 #include <boost/archive/polymorphic_xml_iarchive.hpp>
 #include <boost/archive/polymorphic_xml_oarchive.hpp>
 #include <boost/archive/polymorphic_binary_iarchive.hpp>
@@ -405,7 +406,10 @@ static boost::shared_ptr<GenericObject> read_file(const std::string& Fname)
       throw fail(std::string("input stream error") +
                  (errno != 0 ? ": " + std::generic_category().message(errno) :
                   std::string()));
-    if(e.code == boost::archive::archive_exception::invalid_signature)
+    // Boost 1.93 reports text that isn't XML with an exception of its own,
+    // earlier versions as an input stream error
+    if(e.code == boost::archive::archive_exception::invalid_signature ||
+       dynamic_cast<const boost::archive::xml_archive_exception*>(&e))
       throw fail(e.what());
     // E.g. "unregistered class": the file is an archive, of something
     // this program can't make

@@ -24,6 +24,12 @@ public:
   virtual void state_vector_name_sub(blitz::Array<std::string, 1>& Sv_name) const;
   virtual void update_sub_state(const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov);
   virtual void update_sub_state_hook();
+  // For a director of this class: without them a call of the C++ version
+  // from C++ never ends
+  virtual void state_vector_name(const StateVector& Sv, blitz::Array<std::string, 1>& Sv_name) const;
+  virtual void notify_update(const StateVector& Observed_object);
+  virtual void notify_add(StateVector& Observed_object);
+  virtual void notify_remove(StateVector& Observed_object);
   %python_attribute(coefficient, ArrayAd<double, 1>);
   %python_attribute(mapped_state, ArrayAd<double, 1>);
   %python_attribute(state_mapping, const boost::shared_ptr<StateMapping>);

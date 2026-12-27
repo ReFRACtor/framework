@@ -46,6 +46,9 @@ public:
   virtual ~TemperatureImpBase();
   virtual AutoDerivativeWithUnit<double> 
   temperature(const AutoDerivativeWithUnit<double>& Press) const;
+  %python_attribute(important_pressure_level, virtual ArrayWithUnit<double, 1>);
+  virtual ArrayAdWithUnit<double, 1> temperature_grid(const Pressure& P,
+      Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
 
   %sub_state_virtual_func(Temperature);
   virtual std::string desc() const;
