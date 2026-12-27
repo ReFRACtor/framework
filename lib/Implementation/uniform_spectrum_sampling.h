@@ -1,5 +1,4 @@
-#ifndef UNIFORM_SPECTRUM_SAMPLING_H
-#define UNIFORM_SPECTRUM_SAMPLING_H
+#pragma once
 
 #include "spectrum_sampling.h"
 #include "fp_exception.h"
@@ -43,8 +42,6 @@ public:
   {
   }
 
-  ~UniformSpectrumSampling() override = default;
-
   SpectralDomain
   spectral_domain(int spec_index, const SpectralDomain& Lowres_grid,
                   const DoubleWithUnit& Edge_extension) const override;
@@ -59,4 +56,3 @@ private:
 }
 
 FP_EXPORT_KEY(UniformSpectrumSampling);
-#endif

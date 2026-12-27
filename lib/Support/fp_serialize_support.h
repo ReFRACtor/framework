@@ -1,5 +1,4 @@
-#ifndef FP_SERIALIZE_SUPPORT_H
-#define FP_SERIALIZE_SUPPORT_H
+#pragma once
 // This contains various support routines for *implementing* the boost
 // serialization (as opposed to *using*  the serialization
 #include "refractor_config.h"
@@ -97,4 +96,3 @@ using boost::archive::polymorphic_oarchive;
 
 #include "blitz_array_serialize_support.h"
 #include "observer_serialize_support.h"
-#endif

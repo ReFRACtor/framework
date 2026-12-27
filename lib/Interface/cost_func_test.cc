@@ -46,7 +46,6 @@ Array<double, 1> vec(double A, double B)
 class TestQuad : public CostFuncDiff {
 public:
   TestQuad() = default;
-  ~TestQuad() override = default;
   int expected_parameter_size() const override { return 2; }
   double cost() override
   {
@@ -114,7 +113,6 @@ public:
 class TestSolver : public IterativeSolver {
 public:
   TestSolver() = default;
-  ~TestSolver() override = default;
   void solve() override {}
   void set_status(status_t S) { stat = S; }
 };

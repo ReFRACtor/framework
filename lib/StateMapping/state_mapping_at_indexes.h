@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_AT_INDEXES_H
-#define STATE_MAPPING_AT_INDEXES_H
+#pragma once
 
 #include "state_mapping.h"
 #include "array_ad.h"
@@ -16,8 +15,6 @@ namespace FullPhysics {
 *******************************************************************/
 class StateMappingAtIndexes : public StateMapping {
 public:
-  ~StateMappingAtIndexes() override = default;
-
   //-----------------------------------------------------------------------
   /// Create using an array of indexes into the full state of those locations
   /// that should be included in the retrieval state
@@ -92,4 +89,3 @@ private:
 }
 
 FP_EXPORT_KEY(StateMappingAtIndexes);
-#endif

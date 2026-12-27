@@ -1,5 +1,4 @@
-#ifndef ARRAY_WITH_UNIT_H
-#define ARRAY_WITH_UNIT_H
+#pragma once
 #include "printable.h"
 #include "unit.h"
 #include "double_with_unit.h"
@@ -216,4 +215,3 @@ FP_EXPORT_KEY(ArrayWithUnit_double_1);
 FP_EXPORT_KEY(ArrayWithUnit_double_2);
 FP_EXPORT_KEY(ArrayWithUnit_double_3);
 FP_EXPORT_KEY(ArrayWithUnit_double_4);
-#endif

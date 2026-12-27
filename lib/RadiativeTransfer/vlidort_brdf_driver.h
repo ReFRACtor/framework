@@ -1,5 +1,4 @@
-#ifndef VLIDORT_BRDF_DRIVER_H
-#define VLIDORT_BRDF_DRIVER_H
+#pragma once
 
 #include "multiscatt_brdf_driver.h"
 #include "vlidort_interface_masters.h"
@@ -13,7 +12,6 @@ namespace FullPhysics {
 class VLidortBrdfDriver : public MultiScattBrdfDriver {
 public:
   VLidortBrdfDriver(int nstream, int nmoment);
-  ~VLidortBrdfDriver() override = default;
 
   /// Interface to the underlying BRDF interface, implements required interface
   const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base>
@@ -39,5 +37,3 @@ private:
 }
 
 FP_EXPORT_KEY(VLidortBrdfDriver);
-
-#endif

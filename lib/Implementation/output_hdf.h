@@ -1,5 +1,4 @@
-#ifndef OUTPUT_HDF_H
-#define OUTPUT_HDF_H
+#pragma once
 #include "output.h"
 #include "hdf_file_generating.h"
 
@@ -49,7 +48,6 @@ public:
             int Num_aerosol, int Number_band);
   OutputHdf(const boost::shared_ptr<HdfFileGenerating>& H, int Num_level,
             int Statevector_size, int Num_aerosol, int Number_band);
-  ~OutputHdf() override = default;
   void print(std::ostream& Os) const override { Os << "OutputHdf"; }
 protected:
   void start_write() override;
@@ -73,4 +71,3 @@ private:
   void initialize();
 };
 }
-#endif

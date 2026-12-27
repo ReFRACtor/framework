@@ -32,6 +32,14 @@ The framework also has other unique features. It contains an auto derivative sys
 
 The software is a fork of the [RtRetrievalFramework](https://github.com/nasa/RtRetrievalFramework) originally created for JPL's OCO, ACOS and OCO-2 projects for Level-2 processing (NASA NTR-49044).
 
+Threads
+-------
+
+Run one retrieval per process. The radiative transfer codes as built (LIDORT, VLIDORT, 2stream) and some of the
+framework's own caches, timers and its logger are not reentrant, so two threads can't calculate at the same time, even
+with separate objects. To use several cores, run several processes. Classes that hold such shared state say so under
+"Thread safety" in their comments.
+
 Documentation
 -------------
 

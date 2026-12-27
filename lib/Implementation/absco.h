@@ -1,5 +1,4 @@
-#ifndef ABSCO_H
-#define ABSCO_H
+#pragma once
 #include "gas_absorption.h"
 #include "array_ad_with_unit.h"
 #include "array_with_unit.h"
@@ -19,11 +18,10 @@ class Absco;
 
 class AbscoInterpolator : public Printable<AbscoInterpolator> {
 public:
-  AbscoInterpolator(const boost::shared_ptr<Absco>& A,
+  AbscoInterpolator(const boost::shared_ptr<const Absco>& A,
                     const ArrayWithUnit<double, 1>& Press,
                     const ArrayAdWithUnit<double, 1>& Temp,
                     const ArrayAdWithUnit<double, 2>& Broadener_vmr);
-  ~AbscoInterpolator() override = default;
   virtual void print(std::ostream& Os) const { Os << "AbscoInterpolator"; }
 
   blitz::Array<double, 1> absorption_cross_section_noderiv(double wn) const;
@@ -45,7 +43,7 @@ private:
   {
     return !have_no_broadner() && fb.rows() == 2;
   }
-  boost::shared_ptr<Absco> absco;
+  boost::shared_ptr<const Absco> absco;
   blitz::Array<double, 1> p;     // This is in Pascals
   bool p_reversed;               // True if p goes from high to low
                                  // rather than low to high
@@ -68,8 +66,6 @@ private:
 *******************************************************************/
 class Absco : public GasAbsorption {
 public:
-  ~Absco() override = default;
-
   //-----------------------------------------------------------------------
   /// Scale to apply to underlying ABSCO data to get the
   /// absorption_cross_section. This allows empirical corrections to be
@@ -227,4 +223,3 @@ inline bool AbscoInterpolator::have_no_broadner() const
 }
 
 FP_EXPORT_KEY(Absco);
-#endif

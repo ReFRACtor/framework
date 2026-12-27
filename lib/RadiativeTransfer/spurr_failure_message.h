@@ -1,5 +1,4 @@
-#ifndef SPURR_FAILURE_MESSAGE_H
-#define SPURR_FAILURE_MESSAGE_H
+#pragma once
 #include "spurr_interface_types.h"
 #include <string>
 
@@ -21,4 +20,3 @@ std::string spurr_failure_message(const Spurr_Exception_Handling_Base& status,
 std::string
 spurr_failure_message(const Spurr_Brdf_Output_Exception_Handling_Base& status);
 }
-#endif

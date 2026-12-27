@@ -1,5 +1,4 @@
-#ifndef ILS_INSTRUMENT_H
-#define ILS_INSTRUMENT_H
+#pragma once
 #include "instrument.h"
 #include "ils.h"
 #include "instrument_correction.h"
@@ -21,7 +20,6 @@ public:
       const std::vector<std::vector<boost::shared_ptr<InstrumentCorrection>>>&
           Instrument_correction = std::vector<
               std::vector<boost::shared_ptr<InstrumentCorrection>>>());
-  ~IlsInstrument() override = default;
   int number_spectrometer() const override
   {
     return static_cast<int>(ils_.size());
@@ -77,4 +75,3 @@ private:
 }
 
 FP_EXPORT_KEY(IlsInstrument);
-#endif

@@ -1,5 +1,4 @@
-#ifndef PCA_RT_H
-#define PCA_RT_H
+#pragma once
 
 #include "radiative_transfer_fixed_stokes_coefficient.h"
 
@@ -59,8 +58,6 @@ public:
         bool do_thermal_emission = false, bool do_3M_correction = false,
         const boost::shared_ptr<RadiativeTransferSingleWn>& First_order_rt =
             nullptr);
-
-  ~PCARt() override = default;
 
   void notify_update(const RtAtmosphere& atm) override;
 
@@ -185,4 +182,3 @@ private:
 }
 
 FP_EXPORT_KEY(PCARt);
-#endif

@@ -1,5 +1,4 @@
-#ifndef RAYLEIGH_IMP_BASE_H
-#define RAYLEIGH_IMP_BASE_H
+#pragma once
 
 #include "rayleigh.h"
 
@@ -58,4 +57,3 @@ private:
 }
 
 FP_EXPORT_KEY(RayleighImpBase);
-#endif

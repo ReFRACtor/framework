@@ -20,7 +20,6 @@ class TestRt : public RadiativeTransferImpBase {
 public:
   TestRt() = default;
   explicit TestRt(const Array<double, 1>& C) : RadiativeTransferImpBase(C) {}
-  ~TestRt() override = default;
   int number_stokes() const override { return 1; }
   int number_spectrometer() const override { return 1; }
   boost::shared_ptr<Spectrum> reflectance_ptr(const SpectralDomain& D, int,

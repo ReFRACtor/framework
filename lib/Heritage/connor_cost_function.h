@@ -1,5 +1,4 @@
-#ifndef CONNOR_COST_FUNCTION
-#define CONNOR_COST_FUNCTION
+#pragma once
 #include "cost_function.h"
 #include "state_vector.h"
 #include "forward_model.h"
@@ -15,7 +14,6 @@ public:
     : statev(Sv), forward_model(fm), meas(inst_meas)
   {
   }
-  ~ConnorCostFunction() override = default;
   void cost_function(const blitz::Array<double, 1>& X,
                      blitz::Array<double, 1>& Residual,
                      blitz::Array<double, 1>& Se,
@@ -51,5 +49,3 @@ private:
 }
 
 FP_EXPORT_KEY(ConnorCostFunction);
-
-#endif

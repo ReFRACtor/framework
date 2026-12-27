@@ -26,7 +26,6 @@ public:
     sh = 0.0001, 0.0005, 0.002, 0.005, 0.008;
     tt = 220.0, 245.0, 265.0, 280.0, 290.0;
   }
-  ~TestMet() override = default;
   Array<double, 1> pressure_levels() const override { return p; }
   Array<double, 1> specific_humidity() const override { return sh; }
   Array<double, 1> temperature() const override { return tt; }

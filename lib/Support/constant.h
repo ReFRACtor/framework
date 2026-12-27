@@ -1,5 +1,4 @@
-#ifndef CONSTANT_H
-#define CONSTANT_H
+#pragma once
 #include "double_with_unit.h"
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -10,7 +9,6 @@ on the planet we are working on (e.g., Venus).
 *******************************************************************/
 class Constant : public Printable<Constant> {
 public:
-  ~Constant() override = default;
   virtual void print(std::ostream& Os) const = 0;
 
   //-----------------------------------------------------------------------
@@ -59,5 +57,3 @@ private:
 }
 
 FP_EXPORT_KEY(Constant);
-
-#endif

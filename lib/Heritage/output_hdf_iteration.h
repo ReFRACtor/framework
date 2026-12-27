@@ -1,5 +1,4 @@
-#ifndef OUTPUT_HDF_ITERATION_H
-#define OUTPUT_HDF_ITERATION_H
+#pragma once
 #include "output.h"
 #include "hdf_file_generating.h"
 #include "connor_solver.h"
@@ -55,4 +54,3 @@ private:
   std::string iteration_group;
 };
 }
-#endif

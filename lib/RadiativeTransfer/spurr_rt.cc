@@ -194,7 +194,6 @@ Array<double, 1> SpurrRt::stokes_geometry(
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   // Obtain Wn and Spec_index dependent inputs
-  Range ra(Range::all());
 
   int nscatt = rt_driver_->number_scattering_matrix_elements();
   Array<double, 1> od_in, ssa_in;
@@ -289,7 +288,6 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(
 {
 
   // Obtain Wn and Spec_index dependent inputs
-  Range ra(Range::all());
   int nscatt = rt_driver_->number_scattering_matrix_elements();
   ArrayAd<double, 1> od, ssa;
   ArrayAd<double, 3> pf;

@@ -132,8 +132,7 @@ DoubleWithUnit Absco::absorption_cross_section(
   b.units = Broadener_vmr.units;
   b.value.resize(Broadener_vmr.rows(), 1, 0);
   b.value(ra, 0) = Broadener_vmr.value;
-  boost::shared_ptr<Absco> self_ptr = to_ptr(const_cast<Absco&>(*this));
-  AbscoInterpolator aint(self_ptr, p, t, b);
+  AbscoInterpolator aint(to_ptr(*this), p, t, b);
   return DoubleWithUnit(aint.absorption_cross_section_noderiv(Wn)(0), "cm^2");
 }
 
@@ -156,8 +155,7 @@ AutoDerivativeWithUnit<double> Absco::absorption_cross_section(
   b.units = Broadener_vmr.units;
   b.value.resize(Broadener_vmr.rows(), 1, Broadener_vmr.number_variable());
   b.value(ra, 0) = Broadener_vmr.value;
-  boost::shared_ptr<Absco> self_ptr = to_ptr(const_cast<Absco&>(*this));
-  AbscoInterpolator aint(self_ptr, p, t, b);
+  AbscoInterpolator aint(to_ptr(*this), p, t, b);
   return AutoDerivativeWithUnit<double>(
       aint.absorption_cross_section_deriv(Wn)(0), "cm^2");
 }
@@ -174,7 +172,8 @@ AutoDerivativeWithUnit<double> Absco::absorption_cross_section(
 ///   tables will make use of this information.
 //-----------------------------------------------------------------------
 AbscoInterpolator::AbscoInterpolator(
-    const boost::shared_ptr<Absco>& A, const ArrayWithUnit<double, 1>& Press,
+    const boost::shared_ptr<const Absco>& A,
+    const ArrayWithUnit<double, 1>& Press,
     const ArrayAdWithUnit<double, 1>& Temp,
     const ArrayAdWithUnit<double, 2>& Broadener_vmr)
   : absco(A), ip(Press.rows()), itp1(Press.rows()), itp2(Press.rows()),
@@ -321,7 +320,6 @@ template<class T>
 ArrayAd<double, 1>
 AbscoInterpolator::absorption_cross_section_deriv_calc(double wn) const
 {
-  Range ra(Range::all());
   if(have_no_broadner() || have_one_broadner()) {
     Array<T, 3> a(absco->read<T, 3>(wn));
     // Turns out that jacobian calculation is faster if we use pointers.

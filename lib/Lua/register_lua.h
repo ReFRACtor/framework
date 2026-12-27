@@ -1,5 +1,4 @@
-#ifndef REGISTER_LUA_H
-#define REGISTER_LUA_H
+#pragma once
 
 extern "C" {
 #include <lua.h>
@@ -165,5 +164,3 @@ luabind::module(ls) [ luabind::class_< X,boost::shared_ptr< X > >(#Y)
         boost::shared_ptr<BridgeLuabindAndGenericBase>(                        \
             new BridgeLuabindAndGeneric<Y>));                                  \
 luabind::module(ls) [ luabind::class_<X,Y,boost::shared_ptr<Y> >(#X)
-
-#endif

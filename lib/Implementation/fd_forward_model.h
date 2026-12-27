@@ -1,5 +1,4 @@
-#ifndef FD_FORWARD_MODEL_H
-#define FD_FORWARD_MODEL_H
+#pragma once
 #include "forward_model.h"
 #include "state_vector.h"
 
@@ -20,7 +19,6 @@ public:
   FdForwardModel(const boost::shared_ptr<ForwardModel>& Real_Forward_model,
                  const boost::shared_ptr<StateVector>& Sv,
                  const blitz::Array<double, 1>& Perturbation);
-  ~FdForwardModel() override = default;
   virtual boost::shared_ptr<StateVector> state_vector() const { return statev; }
   void print(std::ostream& Os) const override { Os << "FdForwardModel"; }
   Spectrum radiance(int Spec_index, bool Skip_jacobian = false) const override;
@@ -47,4 +45,3 @@ private:
 }
 
 FP_EXPORT_KEY(FdForwardModel);
-#endif

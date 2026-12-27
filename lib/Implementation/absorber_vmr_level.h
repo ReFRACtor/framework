@@ -1,5 +1,4 @@
-#ifndef ABSORBER_VMR_LEVEL_H
-#define ABSORBER_VMR_LEVEL_H
+#pragma once
 
 #include "absorber_vmr_imp_base.h"
 
@@ -20,7 +19,6 @@ public:
                        boost::make_shared<StateMappingLinear>(),
                    const boost::shared_ptr<Pressure>& Coeff_Press = nullptr);
 
-  ~AbsorberVmrLevel() override = default;
   void print(std::ostream& Os) const override;
   std::string sub_state_identifier() const override
   {
@@ -55,4 +53,3 @@ private:
 }
 
 FP_EXPORT_KEY(AbsorberVmrLevel);
-#endif

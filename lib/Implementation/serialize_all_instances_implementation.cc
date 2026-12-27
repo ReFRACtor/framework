@@ -608,14 +608,14 @@ void FullPhysics::add_serialize_instances_implementation(
             DoubleWithUnit(0.5, units::inv_cm), "ABO2");
       },
       [](const IlsFastApply& A, const IlsFastApply& B) {
-        Array<double, 1> wn(6), rad(6);
+        Array<double, 1> grid(6), rad(6);
         for(int i = 0; i < 6; ++i) {
-          wn(i) = 12950 + 0.1 * i;
+          grid(i) = 12950 + 0.1 * i;
           rad(i) = 1.0 + 0.2 * i;
         }
         std::vector<int> pl = {0, 1};
-        BOOST_CHECK_MATRIX_CLOSE(A.apply_ils(wn, rad, pl),
-                                 B.apply_ils(wn, rad, pl));
+        BOOST_CHECK_MATRIX_CLOSE(A.apply_ils(grid, rad, pl),
+                                 B.apply_ils(grid, rad, pl));
         BOOST_CHECK_CLOSE(A.high_res_extension().value,
                           B.high_res_extension().value, 1e-12);
         BOOST_CHECK_EQUAL(A.band_name(), B.band_name());

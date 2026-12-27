@@ -1,5 +1,4 @@
-#ifndef OPTICAL_PROPERTIES_H
-#define OPTICAL_PROPERTIES_H
+#pragma once
 #include "printable.h"
 #include "array_ad.h"
 
@@ -173,4 +172,3 @@ private:
 }
 
 FP_EXPORT_KEY(OpticalProperties);
-#endif

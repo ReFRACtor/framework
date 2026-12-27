@@ -1,5 +1,4 @@
-#ifndef STATE_VECTOR_OBSERVER
-#define STATE_VECTOR_OBSERVER
+#pragma once
 
 #include "state_vector.h"
 
@@ -15,7 +14,6 @@ namespace FullPhysics {
 class StateVectorObserver : public Observer<StateVector> {
 public:
   StateVectorObserver() = default;
-  ~StateVectorObserver() override = default;
 
   //-----------------------------------------------------------------------
   /// Update any portion of the list of the state vector names that
@@ -48,5 +46,3 @@ private:
 }
 
 FP_EXPORT_KEY(StateVectorObserver);
-
-#endif

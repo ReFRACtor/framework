@@ -1,5 +1,4 @@
-#ifndef ABSCO_COEFF_H
-#define ABSCO_COEFF_H
+#pragma once
 #include "absco.h"
 #include "hdf_file.h"
 #include "spectral_bound.h"
@@ -33,7 +32,6 @@ public:
   void load_file(const std::string& Fname, const SpectralBound& Spectral_bound,
                  const std::vector<double>& Table_scale,
                  int Cache_nline = 5000);
-  ~AbscoCoeff() override = default;
   int number_broadener() const override
   {
     return static_cast<int>(bname.size());
@@ -48,7 +46,7 @@ public:
     range_check(Broadener_index, 0, number_broadener());
     return bvmr[static_cast<std::size_t>(Broadener_index)];
   }
-  virtual const std::pair<double*, double*> wn_extent(double Wn_in) const;
+  virtual std::pair<const double*, const double*> wn_extent(double Wn_in) const;
   virtual void wn_extent(double Wn_in, double& X, double& Y) const;
   double table_scale(double wn) const override;
   blitz::Array<double, 1> pressure_grid() const override { return pgrid; }
@@ -89,7 +87,7 @@ private:
   blitz::Array<int, 2> extent_index;
   // This just points to front of wn. We store this here so
   // don't need to keep calculating this.
-  double* wnfront = nullptr;
+  const double* wnfront = nullptr;
   AbscoCoeff() = default;
   FP_SERIALIZABLE_WITH_SPLIT();
 };
@@ -120,4 +118,3 @@ template<> inline void AbscoCoeff::bound_set<float>(int lbound, int sz) const
 }
 
 FP_EXPORT_KEY(AbscoCoeff);
-#endif

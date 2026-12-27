@@ -1,5 +1,4 @@
-#ifndef LOG_INTERPOLATE_H
-#define LOG_INTERPOLATE_H
+#pragma once
 #include "linear_interpolate.h"
 #include <vector>
 #include <boost/shared_ptr.hpp>
@@ -208,4 +207,3 @@ private:
 };
 
 }
-#endif

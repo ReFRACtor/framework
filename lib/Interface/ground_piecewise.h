@@ -1,5 +1,4 @@
-#ifndef GROUND_PIECEWISE_H
-#define GROUND_PIECEWISE_H
+#pragma once
 
 #include "ground_imp_base.h"
 #include "array_with_unit.h"
@@ -52,4 +51,3 @@ private:
 }
 
 FP_EXPORT_KEY(GroundPiecewise);
-#endif

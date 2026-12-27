@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_LINEAR_H
-#define STATE_MAPPING_LINEAR_H
+#pragma once
 
 #include "state_mapping.h"
 #include "array_ad.h"
@@ -13,8 +12,6 @@ namespace FullPhysics {
 *******************************************************************/
 class StateMappingLinear : public StateMapping {
 public:
-  ~StateMappingLinear() override = default;
-
   //-----------------------------------------------------------------------
   /// Default Constructor.
   //-----------------------------------------------------------------------
@@ -53,4 +50,3 @@ private:
 }
 
 FP_EXPORT_KEY(StateMappingLinear);
-#endif

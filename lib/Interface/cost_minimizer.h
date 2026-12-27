@@ -1,5 +1,4 @@
-#ifndef COST_MINIMIZER_H
-#define COST_MINIMIZER_H
+#pragma once
 #include "iterative_solver.h"
 #include "cost_func.h"
 
@@ -44,8 +43,6 @@ public:
   {
   }
 
-  ~CostMinimizer() override = default;
-
   //-----------------------------------------------------------------------
   /// \brief Prints description of object.
   //-----------------------------------------------------------------------
@@ -62,4 +59,3 @@ private:
 }
 
 FP_EXPORT_KEY(CostMinimizer);
-#endif

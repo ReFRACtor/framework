@@ -1,5 +1,4 @@
-#ifndef RADIATIVE_TRANSFER_IMP_BASE_H
-#define RADIATIVE_TRANSFER_IMP_BASE_H
+#pragma once
 #include "radiative_transfer_retrievable.h"
 #include "sub_state_vector_array.h"
 
@@ -16,8 +15,6 @@ namespace FullPhysics {
 class RadiativeTransferImpBase
   : public SubStateVectorArray<RadiativeTransferRetrievable> {
 public:
-  ~RadiativeTransferImpBase() override = default;
-
   //-----------------------------------------------------------------------
   /// For the sake of being able to return a Spectrum class from Python
   /// The reflectance_ptr method here serves the purpose that the radiance
@@ -66,4 +63,3 @@ using SubStateVectorArrayRadiativeTransferRetrievable =
 
 FP_EXPORT_KEY(RadiativeTransferImpBase);
 FP_EXPORT_KEY(SubStateVectorArrayRadiativeTransferRetrievable);
-#endif

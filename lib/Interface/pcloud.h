@@ -1,5 +1,4 @@
-#ifndef PCLOUD_H
-#define PCLOUD_H
+#pragma once
 #include "state_vector_observer.h"
 #include "observer.h"
 #include "auto_derivative_with_unit.h"
@@ -13,8 +12,6 @@ class Pcloud : public Printable<Pcloud>,
                virtual public StateVectorObserver,
                public Observable<Pcloud> {
 public:
-  ~Pcloud() override = default;
-
   void add_observer(Observer<Pcloud>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -39,4 +36,3 @@ private:
 }
 FP_EXPORT_KEY(Pcloud);
 FP_EXPORT_OBSERVER_KEY(Pcloud);
-#endif

@@ -1,5 +1,4 @@
-#ifndef SCALAR_WITH_UNIT_H
-#define SCALAR_WITH_UNIT_H
+#pragma once
 #include "printable.h"
 #include "unit.h"
 #include <cmath>
@@ -105,6 +104,7 @@ inline bool operator==(const FullPhysics::ScalarWithUnit<T>& A,
 //-----------------------------------------------------------------------
 /// Math functions.
 //-----------------------------------------------------------------------
+// In namespace std for Blitz's array expressions, see auto_derivative.h
 namespace std {
 // Math functions are in std:: namespace.
 template<class T>
@@ -149,5 +149,3 @@ max(const FullPhysics::ScalarWithUnit<T>& x,
 }
 
 }
-
-#endif

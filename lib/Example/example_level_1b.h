@@ -1,5 +1,4 @@
-#ifndef EXAMPLE_L1B_H
-#define EXAMPLE_L1B_H
+#pragma once
 
 #include "level_1b_sample_coefficient.h"
 #include "hdf_file.h"
@@ -19,7 +18,6 @@ public:
                  const std::string& observation_id);
   ExampleLevel1b(const std::string& input_filename,
                  const std::string& observation_id);
-  ~ExampleLevel1b() override = default;
 
   int number_spectrometer() const override;
   int number_sample(int i) const override;
@@ -111,4 +109,3 @@ private:
 }
 
 FP_EXPORT_KEY(ExampleLevel1b)
-#endif

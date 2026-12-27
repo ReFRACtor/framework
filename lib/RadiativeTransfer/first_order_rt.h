@@ -1,5 +1,4 @@
-#ifndef FIRST_ORDER_RT_H
-#define FIRST_ORDER_RT_H
+#pragma once
 
 #include "first_order_driver.h"
 #include "spurr_rt.h"
@@ -53,4 +52,3 @@ private:
 
 FP_EXPORT_KEY(FirstOrderRt);
 FP_CLASS_VERSION(FirstOrderRt, 1);
-#endif

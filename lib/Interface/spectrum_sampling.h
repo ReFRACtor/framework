@@ -1,5 +1,4 @@
-#ifndef SPECTRUM_SAMPLING_H
-#define SPECTRUM_SAMPLING_H
+#pragma once
 
 #include "printable.h"
 #include "spectral_domain.h"
@@ -17,8 +16,6 @@ namespace FullPhysics {
 *******************************************************************/
 class SpectrumSampling : public Printable<SpectrumSampling> {
 public:
-  ~SpectrumSampling() override = default;
-
   //-----------------------------------------------------------------------
   /// Number of spectrometers we have.
   //-----------------------------------------------------------------------
@@ -105,7 +102,6 @@ private:
 class IdentitySpectrumSampling : public SpectrumSampling {
 public:
   explicit IdentitySpectrumSampling(int nspec) : SpectrumSampling(nspec) {}
-  ~IdentitySpectrumSampling() override = default;
   SpectralDomain spectral_domain(
       [[maybe_unused]] int spec_index, const SpectralDomain& Lowres_grid,
       [[maybe_unused]] const DoubleWithUnit& Edge_extension) const override
@@ -125,4 +121,3 @@ private:
 
 FP_EXPORT_KEY(SpectrumSampling);
 FP_EXPORT_KEY(IdentitySpectrumSampling);
-#endif

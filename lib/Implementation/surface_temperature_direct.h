@@ -1,5 +1,4 @@
-#ifndef SURFACE_TEMPERATURE_DIRECT_H
-#define SURFACE_TEMPERATURE_DIRECT_H
+#pragma once
 
 #include "surface_temperature.h"
 #include "sub_state_vector_array.h"
@@ -18,7 +17,6 @@ public:
       const ArrayWithUnit<double, 1>& surf_temp,
       boost::shared_ptr<StateMapping> in_map =
           boost::make_shared<StateMappingLinear>());
-  ~SurfaceTemperatureDirect() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the temperature of the surface. This is different than the
@@ -50,4 +48,3 @@ using SubStateVectorArraySurfaceTemperature =
 
 FP_EXPORT_KEY(SurfaceTemperatureDirect)
 FP_EXPORT_KEY(SubStateVectorArraySurfaceTemperature);
-#endif

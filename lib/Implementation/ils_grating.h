@@ -1,5 +1,4 @@
-#ifndef ILS_GRATING_H
-#define ILS_GRATING_H
+#pragma once
 #include "ils_imp_base.h"
 #include "ils_function.h"
 #include "sample_grid.h"
@@ -22,8 +21,6 @@ public:
       const boost::shared_ptr<SampleGrid>& Sample_grid,
       const boost::shared_ptr<IlsFunction>& Ils_func,
       const DoubleWithUnit& Ils_half_width = DoubleWithUnit(20, units::inv_cm));
-
-  ~IlsGrating() override = default;
 
   blitz::Array<double, 1>
   apply_ils(const blitz::Array<double, 1>& High_resolution_wave_number,
@@ -53,4 +50,3 @@ private:
 }
 
 FP_EXPORT_KEY(IlsGrating);
-#endif

@@ -1,5 +1,4 @@
-#ifndef RAMAN_SIORIS_H
-#define RAMAN_SIORIS_H
+#pragma once
 
 #include <boost/shared_ptr.hpp>
 #include <blitz/array.h>
@@ -148,4 +147,3 @@ private:
 
 }
 FP_EXPORT_KEY(RamanSiorisEffect);
-#endif

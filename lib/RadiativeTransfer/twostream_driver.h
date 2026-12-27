@@ -1,5 +1,4 @@
-#ifndef TWOSTREAM_DRIVER_H
-#define TWOSTREAM_DRIVER_H
+#pragma once
 
 #include "spurr_rt_driver.h"
 #include "twostream_interface.h"
@@ -13,7 +12,6 @@ namespace FullPhysics {
 class TwostreamBrdfDriver : public SpurrBrdfDriver {
 public:
   explicit TwostreamBrdfDriver(int surface_type);
-  ~TwostreamBrdfDriver() override = default;
 
   void setup_geometry(double sza, double azm, double zen) override;
 
@@ -138,4 +136,3 @@ protected:
 
 FP_EXPORT_KEY(TwostreamBrdfDriver);
 FP_EXPORT_KEY(TwostreamRtDriver);
-#endif

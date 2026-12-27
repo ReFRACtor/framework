@@ -1,5 +1,4 @@
-#ifndef SERIALIZE_ALL_INSTANCES_H
-#define SERIALIZE_ALL_INSTANCES_H
+#pragma once
 // Table of one test instance per serializable class (geocal's
 // serialize_all_instances, adapted to framework).
 //
@@ -273,4 +272,3 @@ SerializeInstance& add_object(SerializeInstanceTable& Tab,
   return add_object<T>(Tab, Area, Name, F, [](const T&, const T&) {});
 }
 }
-#endif

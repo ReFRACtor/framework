@@ -223,4 +223,39 @@ BOOST_AUTO_TEST_CASE(jacobian_shape_checked)
   BOOST_CHECK_EQUAL(c.number_variable(), 2);
 }
 
+// A Blitz array shares its data when copied and copies the elements when
+// assigned, so a class with one as a member can't be swapped, sorted or erased
+// by value: std::swap leaves the same values in both. AutoDerivative copies
+// its gradient, so it can. If this fails, the Blitz rule has changed for the
+// better; until then nothing may reorder such values.
+// Origin: plan F1 step 10, the Blitz copy rule
+BOOST_AUTO_TEST_CASE(swap_by_value)
+{
+  struct HoldsArray {
+    Array<double, 1> a;
+  };
+  HoldsArray h1{Array<double, 1>(2)};
+  HoldsArray h2{Array<double, 1>(2)};
+  h1.a = 1;
+  h2.a = 2;
+  std::swap(h1, h2);
+  BOOST_CHECK_EQUAL(h1.a(0), 2);
+  BOOST_CHECK_EQUAL(h2.a(0), 2);
+
+  Array<double, 1> v1(2), v2(2);
+  v1 = 1;
+  v2 = 2;
+  ArrayAd<double, 1> a1(v1), a2(v2);
+  std::swap(a1, a2);
+  BOOST_CHECK_EQUAL(a1.value()(0), 2);
+  BOOST_CHECK_EQUAL(a2.value()(0), 2);
+
+  AutoDerivative<double> d1(1.0, 0, 2), d2(2.0, 1, 2);
+  std::swap(d1, d2);
+  BOOST_CHECK_EQUAL(d1.value(), 2.0);
+  BOOST_CHECK_EQUAL(d2.value(), 1.0);
+  BOOST_CHECK_EQUAL(d1.gradient()(1), 1.0);
+  BOOST_CHECK_EQUAL(d2.gradient()(0), 1.0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -2123,13 +2123,13 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
    files**; left are the 152 lines of the support files and one line for a person
    (`state_mapping_basis_matrix.h:56`, a constructor between the `friend` line and `serialize`). Golden archives byte for
    byte before and after (a macro rewrite should change nothing, so here a difference is a bug). Then `script/check_engine_names.py` with framework's allow-list.
-9. **CMake to targets.** `target_include_directories`, `target_compile_definitions`, `target_link_libraries`
+9. *Done 2026-12-26* (progress log). **CMake to targets.** `target_include_directories`, `target_compile_definitions`, `target_link_libraries`
    with imported targets instead of directory-scope settings and `PARENT_SCOPE` lists; `FILE_SET HEADERS` for the
    install; drop `FindNumPy.cmake` and `FindEigen.cmake`; keep the installed CMake package for downstream but
    export real targets (`refractor::refractor`). ~~Put the nine NLLS test problems in the test target if nothing
    in Python needs them.~~ Not taken (2026-12-07, triage C4 with D2 and DR2): the test problems and
    `MaxLikelihood` stay in the library with the rest of the solver framework. This prepares F5, where `nanobind_add_module` wants a clean library target.
-9a. **The C++ SDK as an install component** (§0, §16.3). The headers, the library's development files and
+9a. *Done 2026-12-26* (progress log). **The C++ SDK as an install component** (§0, §16.3). The headers, the library's development files and
    the CMake package go in `COMPONENT sdk`, installed when `REFRACTOR_INSTALL_SDK` is on (the default; only
    the wheel target turns it off, §16.5). Repair the CMake package so it works without the
    recipe's `sed`: no absolute paths of the build machine, `find_dependency` for what the exported target
@@ -2159,7 +2159,7 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
    including file first). `test/sdk_consumer/` includes by the prefixed names and is compiled with nothing but
    what the package exports, so a bare include fails there. A row of the upgrade guide (§6.9); the instrument
    repositories' C++ changes its includes (not counted).
-10. **Class design idioms** through step 5's checks: `explicit`, default member initializers, rule of zero,
+10. *Done 2026-12-26* (progress log). **Class design idioms** through step 5's checks: `explicit`, default member initializers, rule of zero,
     `#pragma once` (also stops guard clashes with geocal's headers of the same name: `printable.h`,
     `generic_object.h`, `observer.h`), `mutable` instead of `const_cast`, `GenericObject` copy protected,
     `[[nodiscard]]` on the `serialize_read*` family. geocal's numbers for scale (2026-11-12): 257 headers to
@@ -2171,7 +2171,7 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
     clang-tidy suppression (`bugprone-std-namespace-modification`; `cert-dcl58-cpp` is the same check) on
     those blocks only. geocal has the same overloads for its `AutoDerivative`, came to the same reason
     ("Blitz calls `std::sqrt` and the like qualified") and did the same, with one NOLINT block.
-11. **"Thread safety:" lines** in class comments, only for the classes that hold statics
+11. *Done 2026-12-26* (progress log). **"Thread safety:" lines** in class comments, only for the classes that hold statics
     (`AccumulatedTimer` users, `ConnorSolver::rcond`, `Logger`, `rayleigh_greek_moment`'s cache), and one
     statement in the README that framework is one retrieval per process because the RT codes as built, and
     framework's own caches, are not reentrant (F8). Threading is deferred (§0), so no sweep over every class.
@@ -4329,7 +4329,7 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | F0 | Lua: nothing in the released package (§0). Remove `-DLUABIND_ROOT_DIR=$PREFIX` from the recipe, which names a luabind the package never had. The Lua compile check's environment is separate (a `luabind` package in the channel is one way to make it, not required) |
 | F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_2_0` builds in the docker CI until F5 |
 | F5 | `nanobind` added (no `mdspan` package, §7); `swig` removed (`doxygen` stays: the docstrings are generated from it at build time); the install target removes `refractor/framework_swig` and the stale files under `site-packages/refractor/`; the recipe's `RefractorTargets.cmake` `sed` checked against the new exported targets |
-| F1 | The recipe and `build_conda*.txt`: `-DREFRACTOR_INSTALL_SDK=ON` if the default is ever not enough; the `sed` on `RefractorTargets.cmake` removed once F1 step 9a's package needs none (check by building the package and running the consumer test against it) |
+| F1 | The recipe and `build_conda*.txt`: `-DREFRACTOR_INSTALL_SDK=ON` if the default is ever not enough; the `sed` on `$PREFIX/cmake/RefractorTargets.cmake` **has to go**: the file is in `lib/cmake/Refractor` since F1 step 9a (2026-12-26) and has no absolute path, so the `sed` would stop the recipe on a missing file (check by building the package and running `test/sdk_consumer/run.sh` against it) |
 | F5 | `scikit-build-core` added to `linux/pixi.toml` and the recipe's host requirements. The recipe keeps a CMake build directory, because it runs the C++ unit tests (§0); the Python package is then installed from that directory by `cmake --install` (decided from the skeleton's P10, 2026-11-23: `pip install` reusing the directory reconfigures and rebuilds it; F5 step 6a), which writes the `dist-info` itself. The conda package contains the SDK either way, inside the Python package (§16.3), so the recipe has no `include/`, `cmake/` or `lib/librefractor.so` to list. `setup_fp_env.sh`, `extra_for_setup` and the activate and deactivate scripts are deleted |
 | F7 | The wheel target (§16.5): `auditwheel` and `patchelf` added to `linux/pixi.toml`; a Makefile target that runs framework's `script/build_wheel.sh` and one that runs the bare-container test, beside `install-refractor-framework`. While both forms exist the conda `refractor-muses` package goes on depending on the conda `refractor-framework` package |
 | After F5 | The recipe's pinned commit moves to a `develop_2_0` commit only together with a refractor-muses that has been ported (out of scope here) |

@@ -1,5 +1,4 @@
-#ifndef OLD_CONSTANT_H
-#define OLD_CONSTANT_H
+#pragma once
 #include "double_with_unit.h"
 
 /****************************************************************/ /**
@@ -74,5 +73,3 @@ const Unit AU("AU", 1.49597870691e11 * units::m);
 const DoubleWithUnit planck(6.6260693e-34, units::J* units::s);
 
 }
-
-#endif

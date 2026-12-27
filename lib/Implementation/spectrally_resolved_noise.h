@@ -1,5 +1,4 @@
-#ifndef SPECTRALLY_RESOLVED_NOISE_H
-#define SPECTRALLY_RESOLVED_NOISE_H
+#pragma once
 
 #include "noise_model.h"
 #include <boost/shared_ptr.hpp>
@@ -42,4 +41,3 @@ private:
 }
 
 FP_EXPORT_KEY(SpectrallyResolvedNoise);
-#endif

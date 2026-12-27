@@ -1,5 +1,4 @@
-#ifndef GROUND_EMISSIVITY_POLYNOMIAL_H
-#define GROUND_EMISSIVITY_POLYNOMIAL_H
+#pragma once
 
 #include "ground_imp_base.h"
 
@@ -74,4 +73,3 @@ private:
 }
 
 FP_EXPORT_KEY(GroundEmissivityPolynomial);
-#endif

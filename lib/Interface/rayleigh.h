@@ -1,5 +1,4 @@
-#ifndef RAYLEIGH_H
-#define RAYLEIGH_H
+#pragma once
 
 #include <boost/shared_ptr.hpp>
 
@@ -29,5 +28,3 @@ private:
 }
 
 FP_EXPORT_KEY(Rayleigh);
-
-#endif

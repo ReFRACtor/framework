@@ -1,5 +1,4 @@
-#ifndef FILTERING_FSTREAM_H
-#define FILTERING_FSTREAM_H
+#pragma once
 #include <fstream>
 #include <boost/iostreams/filtering_stream.hpp>
 
@@ -13,7 +12,6 @@ namespace FullPhysics {
 
 class FilteringOstream : public std::ostream {
 public:
-  ~FilteringOstream() override = default;
 protected:
   //-----------------------------------------------------------------------
   /// Constructor. This opens the given file and sets up the stream
@@ -48,7 +46,6 @@ protected:
 
 class FilteringIstream : public std::istream {
 public:
-  ~FilteringIstream() override = default;
 protected:
   //-----------------------------------------------------------------------
   /// Constructor. This opens the given file and sets up the stream
@@ -74,4 +71,3 @@ protected:
   boost::iostreams::filtering_istreambuf sb;
 };
 }
-#endif

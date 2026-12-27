@@ -1,5 +1,4 @@
-#ifndef REFERENCE_VMR_APRIORI_H
-#define REFERENCE_VMR_APRIORI_H
+#pragma once
 
 #include <blitz/array.h>
 #include "fp_time.h"
@@ -69,5 +68,3 @@ private:
   Time obs_time;
 };
 }
-
-#endif

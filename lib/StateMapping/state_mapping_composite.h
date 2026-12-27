@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_COMPOSITE_H
-#define STATE_MAPPING_COMPOSITE_H
+#pragma once
 
 #include "state_mapping.h"
 #include "array_ad.h"
@@ -18,8 +17,6 @@ namespace FullPhysics {
 *******************************************************************/
 class StateMappingComposite : public StateMapping {
 public:
-  ~StateMappingComposite() override = default;
-
   //-----------------------------------------------------------------------
   /// Default Constructor.
   //-----------------------------------------------------------------------
@@ -96,4 +93,3 @@ private:
 }
 
 FP_EXPORT_KEY(StateMappingComposite);
-#endif

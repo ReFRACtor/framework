@@ -1,5 +1,4 @@
-#ifndef ALTITUDE_HYDROSTATIC_H
-#define ALTITUDE_HYDROSTATIC_H
+#pragma once
 #include "altitude.h"
 #include "pressure.h"
 #include "temperature.h"
@@ -12,7 +11,6 @@ class AltitudeHydrostatic;
 class AltitudeHydrostaticCache : public CalculationCache<AltitudeHydrostatic> {
 public:
   AltitudeHydrostaticCache() = default;
-  ~AltitudeHydrostaticCache() override = default;
   void fill_cache(const AltitudeHydrostatic& A) override;
   // The pressure or temperature changed: the altitude and gravity values are stale, and so is
   // anything that depends on them, so tell the observers of the altitude.
@@ -45,7 +43,6 @@ public:
                       const DoubleWithUnit& Latitude,
                       const DoubleWithUnit& Surface_height,
                       const int Num_sublayer = 10);
-  ~AltitudeHydrostatic() override = default;
   AutoDerivativeWithUnit<double>
   altitude(const AutoDerivativeWithUnit<double>& P) const override
   {
@@ -84,4 +81,3 @@ private:
 
 FP_EXPORT_KEY(AltitudeHydrostaticCache);
 FP_EXPORT_KEY(AltitudeHydrostatic);
-#endif

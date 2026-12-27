@@ -1,5 +1,4 @@
-#ifndef MAX_A_POSTERIORI_H
-#define MAX_A_POSTERIORI_H
+#pragma once
 #include "model_measure.h"
 
 namespace FullPhysics {
@@ -27,8 +26,6 @@ public:
 
   MaxAPosteriori(const blitz::Array<double, 1>& a_priori_params,
                  const blitz::Array<double, 2>& a_priori_cov);
-
-  ~MaxAPosteriori() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Returns the a priori values (knowledge) of the parameters.
@@ -446,4 +443,3 @@ private:
 }
 
 FP_EXPORT_KEY(MaxAPosteriori);
-#endif

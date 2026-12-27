@@ -1,5 +1,4 @@
-#ifndef GOLDEN_ARCHIVE_H
-#define GOLDEN_ARCHIVE_H
+#pragma once
 // The golden archives: committed archives that detect a change in what
 // framework writes. A change in an archive is often a bug (a member
 // dropped, the order of members changed, a tracking change) that a round
@@ -136,4 +135,3 @@ std::string golden_explain(const GoldenEntry& E, const std::string& Expected,
 /// The command that regenerates the golden files, for messages.
 std::string golden_generate_command();
 }
-#endif

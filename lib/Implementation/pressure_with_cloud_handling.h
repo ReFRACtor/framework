@@ -1,5 +1,4 @@
-#ifndef PRESSURE_WITH_CLOUD_HANDLING_H
-#define PRESSURE_WITH_CLOUD_HANDLING_H
+#pragma once
 #include "observer.h"
 #include "fp_exception.h"
 #include "pressure_imp_base.h"
@@ -23,8 +22,6 @@ class PressureWithCloudHandling : virtual public PressureImpBase,
 public:
   PressureWithCloudHandling(const boost::shared_ptr<Pressure> Press_clear,
                             double Cloud_pressure_level, bool do_cloud = false);
-
-  ~PressureWithCloudHandling() override = default;
 
   void notify_do_cloud_update() override
   {
@@ -82,4 +79,3 @@ private:
 }
 
 FP_EXPORT_KEY(PressureWithCloudHandling);
-#endif

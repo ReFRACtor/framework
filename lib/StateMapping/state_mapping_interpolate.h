@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_INTERPOLATE_H
-#define STATE_MAPPING_INTERPOLATE_H
+#pragma once
 
 #include "state_mapping.h"
 
@@ -22,8 +21,6 @@ namespace FullPhysics {
 template<template<class TX, class TY> class Interp>
 class StateMappingInterpolate : public StateMapping {
 public:
-  ~StateMappingInterpolate() override = default;
-
   //-----------------------------------------------------------------------
   /// Default Constructor.
   //-----------------------------------------------------------------------
@@ -115,5 +112,3 @@ FP_EXPORT_KEY(StateMappingInterpolateLinearLinear);
 FP_EXPORT_KEY(StateMappingInterpolateLogLinear);
 FP_EXPORT_KEY(StateMappingInterpolateLogLog);
 FP_EXPORT_KEY(StateMappingInterpolateLinearLog);
-
-#endif

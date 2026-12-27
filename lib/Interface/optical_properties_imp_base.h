@@ -1,5 +1,4 @@
-#ifndef OPTICAL_PROP_IMP_BASE_H
-#define OPTICAL_PROP_IMP_BASE_H
+#pragma once
 
 #include "optical_properties.h"
 
@@ -22,7 +21,6 @@ class AerosolPhaseFunctionHelper
   : public Printable<AerosolPhaseFunctionHelper> {
 public:
   AerosolPhaseFunctionHelper() = default;
-  ~AerosolPhaseFunctionHelper() override = default;
   virtual const std::vector<ArrayAd<double, 3>>
   phase_function_moments_per_particle(int num_moments = -1,
                                       int num_scattering = -1) const = 0;
@@ -92,12 +90,6 @@ private:
 class OpticalPropertiesImpBase : public virtual OpticalProperties {
 public:
   OpticalPropertiesImpBase() = default;
-
-  //-----------------------------------------------------------------------
-  /// Deconstructor
-  //-----------------------------------------------------------------------
-
-  ~OpticalPropertiesImpBase() override = default;
 
   //-----------------------------------------------------------------------
   /// Sizes of types of information stored
@@ -311,4 +303,3 @@ FP_EXPORT_KEY(AerosolPhaseFunctionHelper);
 FP_EXPORT_KEY(AerosolPhaseFunctionPassThruHelper);
 FP_EXPORT_KEY(AerosolPhaseFunctionComputeHelper);
 FP_EXPORT_KEY(OpticalPropertiesImpBase);
-#endif

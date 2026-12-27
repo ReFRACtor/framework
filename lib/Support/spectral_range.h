@@ -1,5 +1,4 @@
-#ifndef SPECTRAL_RANGE_H
-#define SPECTRAL_RANGE_H
+#pragma once
 #include "printable.h"
 #include "unit.h"
 #include "array_with_unit.h"
@@ -154,4 +153,3 @@ private:
 }
 
 FP_EXPORT_KEY(SpectralRange);
-#endif

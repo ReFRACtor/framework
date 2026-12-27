@@ -1,5 +1,4 @@
-#ifndef STOKES_COEFFICIENT_IMP_BASE_H
-#define STOKES_COEFFICIENT_IMP_BASE_H
+#pragma once
 #include "stokes_coefficient.h"
 #include "sub_state_vector_array.h"
 
@@ -26,7 +25,6 @@ namespace FullPhysics {
 class StokesCoefficientImpBase
   : virtual public SubStateVectorArray<StokesCoefficient> {
 public:
-  ~StokesCoefficientImpBase() override = default;
   ArrayAd<double, 2> stokes_coefficient() const override
   {
     fill_cache();
@@ -90,4 +88,3 @@ using SubStateVectorArrayStokesCoefficient =
 
 FP_EXPORT_KEY(StokesCoefficientImpBase);
 FP_EXPORT_KEY(SubStateVectorArrayStokesCoefficient);
-#endif

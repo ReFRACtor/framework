@@ -29,7 +29,6 @@ public:
     : SpectrumEffectImpBase(C, boost::make_shared<StateMappingLinear>())
   {
   }
-  ~TestEffect() override = default;
   void apply_effect(Spectrum&, const ForwardModelSpectralGrid&) const override
   {
   }
@@ -41,7 +40,6 @@ public:
 class TestGrid : public SampleGridImpBase {
 public:
   explicit TestGrid(const Array<double, 1>& C) : SampleGridImpBase(C) {}
-  ~TestGrid() override = default;
   SpectralDomain sample_grid() const override
   {
     return SpectralDomain(coeff.value(), units::micron);

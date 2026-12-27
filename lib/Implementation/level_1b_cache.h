@@ -1,5 +1,4 @@
-#ifndef LEVEL_1B_CACHE_H
-#define LEVEL_1B_CACHE_H
+#pragma once
 #include "level_1b.h"
 #include <vector>
 namespace FullPhysics {
@@ -25,7 +24,6 @@ public:
                const std::vector<boost::shared_ptr<SpectralDomain>>& Samp_grid,
                const std::vector<boost::shared_ptr<Time>>& Tm,
                const std::vector<boost::shared_ptr<SpectralRange>>& Rad);
-  ~Level1bCache() override = default;
   void print(std::ostream& Os) const override { Os << "Level1bCache"; }
   int number_spectrometer() const override
   {
@@ -248,4 +246,3 @@ private:
 }
 
 FP_EXPORT_KEY(Level1bCache);
-#endif

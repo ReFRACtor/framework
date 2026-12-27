@@ -1,5 +1,4 @@
-#ifndef MULTISCATT_BRDF_DRIVER_H
-#define MULTISCATT_BRDF_DRIVER_H
+#pragma once
 
 #include "spurr_brdf_driver.h"
 #include "spurr_interface_masters.h"
@@ -12,8 +11,6 @@ namespace FullPhysics {
 
 class MultiScattBrdfDriver : public SpurrBrdfDriver {
 public:
-  ~MultiScattBrdfDriver() override = default;
-
   /// Interface to the underlying BRDF interface
   virtual const boost::shared_ptr<Spurr_Brdf_Lin_Sup_Masters_Base>
   brdf_interface() const = 0;
@@ -62,5 +59,3 @@ private:
 }
 
 FP_EXPORT_KEY(MultiScattBrdfDriver);
-
-#endif

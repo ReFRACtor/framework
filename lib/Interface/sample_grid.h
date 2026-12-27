@@ -1,5 +1,4 @@
-#ifndef SAMPLE_GRID_H
-#define SAMPLE_GRID_H
+#pragma once
 
 #include "state_vector_observer.h"
 #include "observer.h"
@@ -15,7 +14,6 @@ class SampleGrid : public Printable<SampleGrid>,
                    virtual public StateVectorObserver,
                    public Observable<SampleGrid> {
 public:
-  ~SampleGrid() override = default;
   void add_observer(Observer<SampleGrid>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -49,4 +47,3 @@ private:
 
 FP_EXPORT_KEY(SampleGrid);
 FP_EXPORT_OBSERVER_KEY(SampleGrid);
-#endif

@@ -1,5 +1,4 @@
-#ifndef COMPOSITE_INITIAL_GUESS_H
-#define COMPOSITE_INITIAL_GUESS_H
+#pragma once
 #include "initial_guess.h"
 #include <vector>
 #include <list>
@@ -18,8 +17,6 @@ class CompositeInitialGuess;
 
 class InitialGuessBuilder : public Printable<InitialGuessBuilder> {
 public:
-  ~InitialGuessBuilder() override = default;
-
   //-----------------------------------------------------------------------
   /// Called when we get attached to a CompositeInitialGuess. The default
   /// is to do nothing, but derived classes can override this if desired.
@@ -102,7 +99,6 @@ private:
 
 class CompositeInitialGuess : public InitialGuess, public InitialGuessBuilder {
 public:
-  ~CompositeInitialGuess() override = default;
   blitz::Array<double, 1> initial_guess() const override;
   blitz::Array<double, 1> apriori() const override;
   blitz::Array<double, 2> apriori_covariance() const override;
@@ -142,4 +138,3 @@ private:
 
 FP_EXPORT_KEY(InitialGuessBuilder);
 FP_EXPORT_KEY(CompositeInitialGuess);
-#endif

@@ -1,5 +1,4 @@
-#ifndef ATMOSPHERE_FIXTURE_H
-#define ATMOSPHERE_FIXTURE_H
+#pragma once
 #include "serialized_configuration_fixture.h"
 #include "atmosphere_standard.h"
 #include "state_vector.h"
@@ -45,4 +44,3 @@ public:
 };
 
 }
-#endif

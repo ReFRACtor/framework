@@ -16,7 +16,6 @@ using namespace blitz;
 class ObservableTest : public Observable<ObservableTest> {
 public:
   ObservableTest() = default;
-  ~ObservableTest() override = default;
   int v() const { return v_; }
   void v(int newv)
   {
@@ -38,14 +37,12 @@ private:
 class CacheInvalidatedObserverTest : public CacheInvalidatedObserver {
 public:
   CacheInvalidatedObserverTest() = default;
-  ~CacheInvalidatedObserverTest() override = default;
   bool& cachev() { return cache_valid; }
 };
 
 class ObserverTest : public Observer<ObservableTest> {
 public:
   ObserverTest() = default;
-  ~ObserverTest() override = default;
   int myv() { return myv_; }
   void notify_update(const ObservableTest& T) override { myv_ = T.v(); }
 private:
@@ -179,7 +176,6 @@ namespace FullPhysics {
 class ObservableLoadTest : public Observable<ObservableLoadTest> {
 public:
   explicit ObservableLoadTest(int V = 0) : v_(V) {}
-  ~ObservableLoadTest() override = default;
   int v() const { return v_; }
   void v(int newv)
   {
@@ -216,7 +212,6 @@ public:
   {
     observed->add_observer(*this);
   }
-  ~ObserverLoadTest() override = default;
   void notify_update(const ObservableLoadTest&) override { ++count; }
   int count = 0;
   boost::shared_ptr<ObservableLoadTest> observed;

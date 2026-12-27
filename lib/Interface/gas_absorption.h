@@ -1,5 +1,4 @@
-#ifndef GAS_ABSORPTION_H
-#define GAS_ABSORPTION_H
+#pragma once
 #include "printable.h"
 #include "double_with_unit.h"
 #include "array_with_unit.h"
@@ -15,8 +14,6 @@ namespace FullPhysics {
 *******************************************************************/
 class GasAbsorption : public Printable<GasAbsorption> {
 public:
-  ~GasAbsorption() override = default;
-
   //-----------------------------------------------------------------------
   /// Return true if we have data for the given wave number. A
   /// particular gas might not have absorption coefficients for all
@@ -84,4 +81,3 @@ private:
 }
 
 FP_EXPORT_KEY(GasAbsorption);
-#endif

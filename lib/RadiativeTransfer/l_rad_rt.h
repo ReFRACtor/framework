@@ -1,5 +1,4 @@
-#ifndef L_RAD_RT_H
-#define L_RAD_RT_H
+#pragma once
 
 #include "radiative_transfer_single_wn.h"
 #include "rt_atmosphere.h"
@@ -36,7 +35,6 @@ public:
              double Spectrum_spacing = 0.01,
              const LRadDriver::PsMode ps_mode = LRadDriver::DETECT,
              bool Use_tms_correction = true);
-  ~LRadRtBase() override = default;
   virtual int number_stokes() const { return driver->number_stokes(); }
   virtual int number_stream() const { return driver->number_stream(); }
 
@@ -228,4 +226,3 @@ FP_EXPORT_KEY(LRadRtBase);
 FP_EXPORT_KEY(LRadRt);
 FP_EXPORT_KEY(LRadRtFixedStokesCoefficient);
 FP_CLASS_VERSION(LRadRt, 1);
-#endif

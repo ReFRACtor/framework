@@ -1,5 +1,4 @@
-#ifndef MODEL_MEASURE_STANDARD_H
-#define MODEL_MEASURE_STANDARD_H
+#pragma once
 #include "model_measure.h"
 #include "forward_model.h"
 #include "observation.h"
@@ -16,8 +15,6 @@ namespace FullPhysics {
 class ModelMeasureStandard : virtual public ModelMeasure {
 
 public:
-  ~ModelMeasureStandard() override = default;
-
   void model_eval() override;
 
   void jacobian_eval() override;
@@ -109,4 +106,3 @@ private:
 }
 
 FP_EXPORT_KEY(ModelMeasureStandard);
-#endif

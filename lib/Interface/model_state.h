@@ -1,5 +1,4 @@
-#ifndef MODEL_STATE_H
-#define MODEL_STATE_H
+#pragma once
 #include "problem_state.h"
 
 namespace FullPhysics {
@@ -97,4 +96,3 @@ private:
 }
 
 FP_EXPORT_KEY(ModelState);
-#endif

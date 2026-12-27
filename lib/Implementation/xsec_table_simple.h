@@ -1,5 +1,4 @@
-#ifndef XSEC_TABLE_SIMPLE_H
-#define XSEC_TABLE_SIMPLE_H
+#pragma once
 
 #include "xsec_table_imp_base.h"
 
@@ -30,5 +29,3 @@ private:
 }
 
 FP_EXPORT_KEY(XSecTableSimple);
-
-#endif

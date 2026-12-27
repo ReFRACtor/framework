@@ -1,5 +1,4 @@
-#ifndef TEMPERATURE_LEVEL_OFFSET_H
-#define TEMPERATURE_LEVEL_OFFSET_H
+#pragma once
 #include "temperature_offset.h"
 
 namespace FullPhysics {
@@ -13,7 +12,6 @@ public:
   TemperatureLevelOffset(const boost::shared_ptr<Pressure>& Press,
                          const blitz::Array<double, 1>& Temp_levels,
                          double Temp_offset);
-  ~TemperatureLevelOffset() override = default;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -40,4 +38,3 @@ private:
 };
 }
 FP_EXPORT_KEY(TemperatureLevelOffset);
-#endif

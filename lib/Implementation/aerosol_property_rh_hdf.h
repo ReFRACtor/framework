@@ -1,5 +1,4 @@
-#ifndef AEROSOL_PROPERTY_RH_HDF_H
-#define AEROSOL_PROPERTY_RH_HDF_H
+#pragma once
 #include "aerosol_property_imp_base.h"
 #include "hdf_file.h"
 #include "linear_interpolate.h"
@@ -27,7 +26,6 @@ public:
   AerosolPropertyRhHdf(const HdfFile& F, const std::string& Group_name,
                        const boost::shared_ptr<Pressure>& Press,
                        const boost::shared_ptr<RelativeHumidity>& Rh);
-  ~AerosolPropertyRhHdf() override = default;
   ArrayAd<double, 1>
   extinction_coefficient_each_layer(double wn) const override;
   virtual ArrayAd<double, 1>
@@ -58,4 +56,3 @@ private:
 }
 
 FP_EXPORT_KEY(AerosolPropertyRhHdf);
-#endif

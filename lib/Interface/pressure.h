@@ -1,5 +1,4 @@
-#ifndef PRESSURE_H
-#define PRESSURE_H
+#pragma once
 #include "state_vector_observer.h"
 #include "observer.h"
 #include "array_ad_with_unit.h"
@@ -54,7 +53,6 @@ public:
     DECREASING_PRESSURE = 1,
     NATIVE_ORDER = 2
   };
-  ~Pressure() override = default;
   void add_observer(Observer<Pressure>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -127,4 +125,3 @@ private:
 
 FP_EXPORT_KEY(Pressure);
 FP_EXPORT_OBSERVER_KEY(Pressure);
-#endif

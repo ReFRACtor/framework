@@ -1,5 +1,4 @@
-#ifndef TEMPERATURE_OFFSET_H
-#define TEMPERATURE_OFFSET_H
+#pragma once
 #include "temperature_imp_base.h"
 
 namespace FullPhysics {
@@ -12,7 +11,6 @@ class TemperatureOffset : virtual public TemperatureImpBase {
 public:
   TemperatureOffset(const boost::shared_ptr<Pressure>& Press,
                     double Temp_offset);
-  ~TemperatureOffset() override = default;
   void print(std::ostream& Os) const override;
 
   std::string sub_state_identifier() const override
@@ -64,5 +62,3 @@ private:
 }
 
 FP_EXPORT_KEY(TemperatureOffset);
-
-#endif

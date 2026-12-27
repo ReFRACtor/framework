@@ -1,5 +1,4 @@
-#ifndef ILS_FUNCTION_H
-#define ILS_FUNCTION_H
+#pragma once
 #include "printable.h"
 #include "array_ad.h"
 #include <blitz/array.h>
@@ -55,4 +54,3 @@ private:
 }
 
 FP_EXPORT_KEY(IlsFunction);
-#endif

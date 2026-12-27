@@ -1,5 +1,4 @@
-#ifndef LUA_CONFIGURATION_FIXTURE_H
-#define LUA_CONFIGURATION_FIXTURE_H
+#pragma once
 
 #include "configuration_fixture.h"
 #include "lua_state.h"
@@ -49,7 +48,6 @@ class LuaCoxmunkConfigurationFixture : public LuaConfigurationFixture {
 public:
   LuaCoxmunkConfigurationFixture(
       const std::string& Config_file = "config_coxmunk.lua");
-  virtual ~LuaCoxmunkConfigurationFixture() {}
 };
 
 /****************************************************************/ /**
@@ -66,7 +64,6 @@ public:
     : LuaConfigurationFixture("config_coxmunk+lamb.lua")
   {
   }
-  virtual ~LuaCoxmunkPlusLambertianConfigurationFixture() {}
 };
 
 /****************************************************************/ /**
@@ -82,7 +79,6 @@ public:
     : LuaConfigurationFixture("config_brdf_veg.lua")
   {
   }
-  virtual ~LuaBrdfVegConfigurationFixture() {}
 };
 
 /****************************************************************/ /**
@@ -98,7 +94,6 @@ public:
     : LuaConfigurationFixture("config_brdf_soil.lua")
   {
   }
-  virtual ~LuaBrdfSoilConfigurationFixture() {}
 };
 
 /****************************************************************/ /**
@@ -114,7 +109,5 @@ public:
     : LuaConfigurationFixture("config_two_broadener.lua")
   {
   }
-  virtual ~LuaTwoBroadenerConfigurationFixture() {}
 };
 }
-#endif

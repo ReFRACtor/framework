@@ -1,5 +1,4 @@
-#ifndef SOLAR_ABSORPTION_GFIT_FILE_H
-#define SOLAR_ABSORPTION_GFIT_FILE_H
+#pragma once
 #include "solar_absorption_spectrum.h"
 
 namespace FullPhysics {
@@ -82,7 +81,6 @@ class SolarAbsorptionGfitFile : public SolarAbsorptionSpectrum {
 public:
   explicit SolarAbsorptionGfitFile(const std::string& Line_list_file,
                                    double Fraction_solar_diameter = 1.0);
-  ~SolarAbsorptionGfitFile() override = default;
   void print(std::ostream& Os) const override;
   Spectrum
   solar_absorption_spectrum(const SpectralDomain& spec_domain) const override;
@@ -100,4 +98,3 @@ private:
 };
 }
 FP_EXPORT_KEY(SolarAbsorptionGfitFile);
-#endif

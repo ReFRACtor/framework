@@ -1,5 +1,4 @@
-#ifndef SNAPSHOT_TEST_SUPPORT_H
-#define SNAPSHOT_TEST_SUPPORT_H
+#pragma once
 #include "array_ad.h"
 #include "auto_derivative.h"
 #include <boost/test/unit_test.hpp>
@@ -294,5 +293,3 @@ inline void check_snapshot_ad(const std::string& Name,
   BOOST_CHECK(FullPhysics::check_snapshot(Name, Value))
 #define REFRACTOR_CHECK_SNAPSHOT_TOL(Name, Value, Tol)                         \
   BOOST_CHECK(FullPhysics::check_snapshot(Name, Value, Tol))
-
-#endif

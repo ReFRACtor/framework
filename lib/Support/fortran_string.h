@@ -1,5 +1,4 @@
-#ifndef FORTRAN_STRING_H
-#define FORTRAN_STRING_H
+#pragma once
 #include <string>
 #include <blitz/array.h>
 
@@ -16,4 +15,3 @@ inline std::string fortran_string(const blitz::Array<char, 1>& A)
   return s.substr(0, s.find('\0'));
 }
 }
-#endif

@@ -29,7 +29,6 @@ public:
     : PressureImpBase(C, T)
   {
   }
-  ~TestPressure() override = default;
 protected:
   void calc_pressure_grid() const override
   {
@@ -50,7 +49,6 @@ public:
     : TemperatureImpBase(C, P)
   {
   }
-  ~TestTemperature() override = default;
 protected:
   void calc_temperature_grid() const override
   {
@@ -68,7 +66,6 @@ public:
     : TemperatureOffset(P, 0.0), npress(Npress), ntemp(Ntemp)
   {
   }
-  ~TestTemperatureOffsetSized() override = default;
   Array<double, 1> temperature_profile() const override
   {
     Array<double, 1> r(ntemp);

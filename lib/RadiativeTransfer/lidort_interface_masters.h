@@ -1,5 +1,4 @@
-#ifndef LIDORT_INTERFACE_MASTERS_H
-#define LIDORT_INTERFACE_MASTERS_H
+#pragma once
 
 #include <iostream>
 #include <blitz/array.h>
@@ -52,8 +51,6 @@ public:
     brdf_linsup_out_.reset(new Brdf_Linsup_Outputs());
     brdf_sup_outputstatus_.reset(new Brdf_Output_Exception_Handling());
   }
-
-  ~Brdf_Lin_Sup_Masters() override = default;
 
   Brdf_Sup_Inputs& brdf_sup_in() { return *brdf_sup_in_; }
 
@@ -328,8 +325,6 @@ public:
     brdf_sup_outputstatus_.reset(new Brdf_Output_Exception_Handling());
   }
 
-  ~Brdf_Sup_Masters() override = default;
-
   Brdf_Sup_Inputs& brdf_sup_in() { return *brdf_sup_in_; }
 
   const Brdf_Sup_Inputs& brdf_sup_in() const { return *brdf_sup_in_; }
@@ -542,8 +537,6 @@ public:
     lidort_inputstatus_.reset(new Lidort_Input_Exception_Handling());
   }
 
-  ~Lidort_Inputs() override = default;
-
   Lidort_Sup_Inout& lidort_sup() { return *lidort_sup_; }
 
   const Lidort_Sup_Inout& lidort_sup() const { return *lidort_sup_; }
@@ -749,8 +742,6 @@ public:
     lidort_out_.reset(new Lidort_Outputs());
   }
 
-  ~Lidort_Masters() override = default;
-
   Lidort_Fixed_Inputs& lidort_fixin() { return *lidort_fixin_; }
 
   const Lidort_Fixed_Inputs& lidort_fixin() const { return *lidort_fixin_; }
@@ -948,8 +939,6 @@ public:
     lidort_linmodin_.reset(new Lidort_Modified_Lininputs());
     lidort_inputstatus_.reset(new Lidort_Input_Exception_Handling());
   }
-
-  ~Lidort_L_Inputs() override = default;
 
   Lidort_Linsup_Inout& lidort_linsup() { return *lidort_linsup_; }
 
@@ -1230,8 +1219,6 @@ public:
     lidort_linsup_.reset(new Lidort_Linsup_Inout());
     lidort_linout_.reset(new Lidort_Linoutputs());
   }
-
-  ~Lidort_Lcs_Masters() override = default;
 
   Lidort_Fixed_Inputs& lidort_fixin() { return *lidort_fixin_; }
 
@@ -1557,8 +1544,6 @@ public:
     lidort_linsup_.reset(new Lidort_Linsup_Inout());
     lidort_linout_.reset(new Lidort_Linoutputs());
   }
-
-  ~Lidort_Lps_Masters() override = default;
 
   Lidort_Fixed_Inputs& lidort_fixin() { return *lidort_fixin_; }
 
@@ -1889,8 +1874,6 @@ public:
     lidort_sup_.reset(new Lidort_Sup_Inout());
   }
 
-  ~Lidort_Brdf_Sup_Accessories() override = default;
-
   Brdf_Sup_Inputs& brdf_sup_in() { return *brdf_sup_in_; }
 
   const Brdf_Sup_Inputs& brdf_sup_in() const { return *brdf_sup_in_; }
@@ -2128,5 +2111,3 @@ FP_EXPORT_KEY(Lidort_L_Inputs)
 FP_EXPORT_KEY(Lidort_Lcs_Masters)
 FP_EXPORT_KEY(Lidort_Lps_Masters)
 FP_EXPORT_KEY(Lidort_Brdf_Sup_Accessories)
-
-#endif

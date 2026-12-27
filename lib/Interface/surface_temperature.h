@@ -1,5 +1,4 @@
-#ifndef SURFACE_TEMPERATURE_H
-#define SURFACE_TEMPERATURE_H
+#pragma once
 #include "state_vector_observer.h"
 #include "observer.h"
 #include "auto_derivative_with_unit.h"
@@ -19,8 +18,6 @@ class SurfaceTemperature : public Printable<SurfaceTemperature>,
                            virtual public StateVectorObserver,
                            public Observable<SurfaceTemperature> {
 public:
-  ~SurfaceTemperature() override = default;
-
   void add_observer(Observer<SurfaceTemperature>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -47,4 +44,3 @@ private:
 }
 FP_EXPORT_KEY(SurfaceTemperature);
 FP_EXPORT_OBSERVER_KEY(SurfaceTemperature);
-#endif

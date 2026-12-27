@@ -1,5 +1,4 @@
-#ifndef ERROR_ANALYSIS_H
-#define ERROR_ANALYSIS_H
+#pragma once
 #include "max_a_posteriori.h"
 #include "atmosphere_standard.h"
 #include "forward_model.h"
@@ -37,7 +36,6 @@ public:
                 const boost::shared_ptr<RtAtmosphere>& Atm,
                 const boost::shared_ptr<ForwardModel>& Fm,
                 const boost::shared_ptr<Observation>& inst_meas);
-  ~ErrorAnalysis() override = default;
 
   int num_channels() const;
 
@@ -87,4 +85,3 @@ private:
   blitz::fourthIndex i4;
 };
 }
-#endif

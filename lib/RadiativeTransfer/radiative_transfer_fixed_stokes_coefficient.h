@@ -1,5 +1,4 @@
-#ifndef RADIATIVE_TRANSFER_FIXED_STOKES_COEFFICIENT_H
-#define RADIATIVE_TRANSFER_FIXED_STOKES_COEFFICIENT_H
+#pragma once
 #include "radiative_transfer.h"
 #include "observer.h"
 #include "named_spectrum.h"
@@ -15,8 +14,6 @@ class RadiativeTransferFixedStokesCoefficient
   : public RadiativeTransfer,
     public Observable<std::vector<boost::shared_ptr<NamedSpectrum>>> {
 public:
-  ~RadiativeTransferFixedStokesCoefficient() override = default;
-
   //-----------------------------------------------------------------------
   /// Stokes coefficients used to go from Stokes vector to scalar
   /// reflectance.
@@ -89,4 +86,3 @@ private:
 }
 
 FP_EXPORT_KEY(RadiativeTransferFixedStokesCoefficient);
-#endif

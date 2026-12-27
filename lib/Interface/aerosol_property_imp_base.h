@@ -1,5 +1,4 @@
-#ifndef AEROSOL_PROPERTY_IMP_BASE_H
-#define AEROSOL_PROPERTY_IMP_BASE_H
+#pragma once
 
 #include "aerosol_property.h"
 #include "sub_state_vector_array.h"
@@ -18,7 +17,6 @@ namespace FullPhysics {
 class AerosolPropertyImpBase
   : virtual public SubStateVectorArray<AerosolProperty> {
 public:
-  ~AerosolPropertyImpBase() override = default;
   ArrayAd<double, 1>
   extinction_coefficient_each_layer(double wn) const override = 0;
   ArrayAd<double, 1>
@@ -102,5 +100,3 @@ using SubStateVectorArrayAerosolProperty = SubStateVectorArray<AerosolProperty>;
 
 FP_EXPORT_KEY(AerosolPropertyImpBase);
 FP_EXPORT_KEY(SubStateVectorArrayAerosolProperty);
-
-#endif

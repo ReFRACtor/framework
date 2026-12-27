@@ -1,5 +1,4 @@
-#ifndef TWOSTREAM_INTERFACE_H
-#define TWOSTREAM_INTERFACE_H
+#pragma once
 
 #include <iostream>
 #include <blitz/array.h>
@@ -133,8 +132,6 @@ public:
     action_ = '\0';
     // Initialize type pointers
   }
-
-  ~Twostream_Ls_Brdf_Supplement() override = default;
 
   const int& maxbeams() const { return maxbeams_; }
 
@@ -780,8 +777,6 @@ public:
     e_trace_2_ = '\0';
     // Initialize type pointers
   }
-
-  ~Twostream_Lps_Master() override = default;
 
   const int& maxlayers() const { return maxlayers_; }
 
@@ -1824,5 +1819,3 @@ private:
 // Serialization support
 FP_EXPORT_KEY(Twostream_Ls_Brdf_Supplement)
 FP_EXPORT_KEY(Twostream_Lps_Master)
-
-#endif

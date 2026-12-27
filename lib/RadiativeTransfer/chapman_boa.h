@@ -1,5 +1,4 @@
-#ifndef CHAPMAN_BOA_H
-#define CHAPMAN_BOA_H
+#pragma once
 
 #include <blitz/array.h>
 #include <vector>
@@ -121,4 +120,3 @@ private:
 }
 
 FP_EXPORT_KEY(ChapmanBOA);
-#endif

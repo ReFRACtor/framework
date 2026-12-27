@@ -1,5 +1,4 @@
-#ifndef OPTICAL_PROP_WRT_INPUT_H
-#define OPTICAL_PROP_WRT_INPUT_H
+#pragma once
 
 #include "optical_properties_init_base.h"
 
@@ -28,4 +27,3 @@ private:
 }
 
 FP_EXPORT_KEY(OpticalPropertiesWrtInput);
-#endif

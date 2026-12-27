@@ -1,5 +1,4 @@
-#ifndef FP_GSL_INTEGRATE_H
-#define FP_GSL_INTEGRATE_H
+#pragma once
 #include <boost/function.hpp>
 #include <boost/utility.hpp>
 #include <gsl/gsl_integration.h>
@@ -40,4 +39,3 @@ private:
 };
 
 }
-#endif

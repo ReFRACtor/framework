@@ -1,5 +1,4 @@
-#ifndef SOLAR_DOPPLER_SHIFT_POLYNOMIAL_H
-#define SOLAR_DOPPLER_SHIFT_POLYNOMIAL_H
+#pragma once
 #include "solar_doppler_shift.h"
 #include "fp_time.h"
 #include "double_with_unit.h"
@@ -25,8 +24,6 @@ public:
   SolarDopplerShiftPolynomial(double Doppler_shift, const Time& t,
                               const Constant& constant = DefaultConstant(),
                               bool apply_doppler_shift = true);
-
-  ~SolarDopplerShiftPolynomial() override = default;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -71,4 +68,3 @@ private:
 }
 
 FP_EXPORT_KEY(SolarDopplerShiftPolynomial);
-#endif

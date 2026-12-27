@@ -1,5 +1,4 @@
-#ifndef XSEC_TABLE_TEMP_DEP_H
-#define XSEC_TABLE_TEMP_DEP_H
+#pragma once
 
 #include "xsec_table_imp_base.h"
 
@@ -33,5 +32,3 @@ private:
 }
 
 FP_EXPORT_KEY(XSecTableTempDep);
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef GROUND_H
-#define GROUND_H
+#pragma once
 #include "state_vector_observer.h"
 #include "observer.h"
 #include "auto_derivative.h"
@@ -24,7 +23,6 @@ class Ground : public Printable<Ground>,
                virtual public StateVectorObserver,
                public Observable<Ground> {
 public:
-  ~Ground() override = default;
   void add_observer(Observer<Ground>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -63,4 +61,3 @@ private:
 
 FP_EXPORT_KEY(Ground);
 FP_EXPORT_OBSERVER_KEY(Ground);
-#endif

@@ -1,5 +1,4 @@
-#ifndef L2_FP_CONFIGURATION_H
-#define L2_FP_CONFIGURATION_H
+#pragma once
 #include "printable.h"
 #include "forward_model.h"
 #include "state_vector.h"
@@ -23,8 +22,6 @@ namespace FullPhysics {
 
 class L2FpConfiguration : public Printable<L2FpConfiguration> {
 public:
-  virtual ~L2FpConfiguration() {}
-
   //-----------------------------------------------------------------------
   /// Logger to use.
   //-----------------------------------------------------------------------
@@ -72,4 +69,3 @@ public:
   virtual void print(std::ostream& Os) const { Os << "L2FpConfiguration"; }
 };
 }
-#endif

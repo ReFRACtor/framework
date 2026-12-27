@@ -1,5 +1,4 @@
-#ifndef GROUND_LAMBERTIAN_PIECEWISE_H
-#define GROUND_LAMBERTIAN_PIECEWISE_H
+#pragma once
 
 #include "ground_piecewise.h"
 
@@ -33,4 +32,3 @@ private:
 }
 
 FP_EXPORT_KEY(GroundLambertianPiecewise);
-#endif

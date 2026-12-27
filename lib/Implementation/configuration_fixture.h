@@ -1,5 +1,4 @@
-#ifndef CONFIGURATION_FIXTURE_H
-#define CONFIGURATION_FIXTURE_H
+#pragma once
 
 #include "absorber.h"
 #include "aerosol_optical.h"
@@ -103,4 +102,3 @@ protected:
 };
 
 }
-#endif

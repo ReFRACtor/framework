@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_H
-#define STATE_MAPPING_H
+#pragma once
 #include "array_ad.h"
 #include "pressure.h"
 #include <string>
@@ -83,4 +82,3 @@ inline StateMapping::~StateMapping() = default;
 }
 
 FP_EXPORT_KEY(StateMapping);
-#endif

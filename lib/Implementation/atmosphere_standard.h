@@ -1,5 +1,4 @@
-#ifndef ATMOSPHERE_STANDARD_H
-#define ATMOSPHERE_STANDARD_H
+#pragma once
 
 #include "rt_atmosphere.h"
 
@@ -106,8 +105,6 @@ public:
                      const boost::shared_ptr<RelativeHumidity>& Rh,
                      const std::vector<boost::shared_ptr<Altitude>>& altv,
                      const boost::shared_ptr<Constant>& C);
-
-  ~AtmosphereStandard() override = default;
 
   ArrayAdWithUnit<double, 1> altitude(int spec_index) const override;
 
@@ -325,4 +322,3 @@ private:
 
 FP_EXPORT_KEY(AtmosphereStandard);
 FP_CLASS_VERSION(AtmosphereStandard, 1);
-#endif

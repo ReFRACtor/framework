@@ -1,5 +1,4 @@
-#ifndef LIDORT_RT_DRIVER_H
-#define LIDORT_RT_DRIVER_H
+#pragma once
 
 #include "multiscatt_rt_driver.h"
 #include "lidort_brdf_driver.h"
@@ -92,5 +91,3 @@ private:
 }
 
 FP_EXPORT_KEY(LidortRtDriver);
-
-#endif

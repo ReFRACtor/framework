@@ -1,5 +1,4 @@
-#ifndef BIN_MAP_H
-#define BIN_MAP_H
+#pragma once
 #include <map>
 
 namespace FullPhysics {
@@ -87,4 +86,3 @@ private:
   std::map<double, T> val;
 };
 }
-#endif

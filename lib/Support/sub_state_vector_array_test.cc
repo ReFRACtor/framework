@@ -14,7 +14,6 @@ namespace {
 class TestTemperature : public SubStateVectorArray<Temperature> {
 public:
   explicit TestTemperature(const Array<double, 1>& Coeff) { init(Coeff); }
-  ~TestTemperature() override = default;
   AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const override
   {
@@ -31,7 +30,6 @@ public:
   {
     init(Coeff, M);
   }
-  ~TestObservationSv() override = default;
   int num_channels() const override { return 2; }
   SpectralDomain spectral_domain(int i) const override
   {

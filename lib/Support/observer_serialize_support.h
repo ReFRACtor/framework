@@ -1,5 +1,4 @@
-#ifndef OBSERVER_SERIALIZE_SUPPORT_H
-#define OBSERVER_SERIALIZE_SUPPORT_H
+#pragma once
 #include "observer.h"
 #include "fp_serialize_support.h"
 #include <list>
@@ -81,5 +80,3 @@ observer_entries_to_write(const std::list<boost::weak_ptr<T>>& Lst)
   }                                                                            \
   FP_IMPLEMENT(Observer##NAME);                                                \
   FP_IMPLEMENT(Observable##NAME);
-
-#endif

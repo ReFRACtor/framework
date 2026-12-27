@@ -1,5 +1,4 @@
-#ifndef RT_ATMOSPHERE_H
-#define RT_ATMOSPHERE_H
+#pragma once
 #include "state_vector_observer.h"
 #include "observer.h"
 #include "array_ad_with_unit.h"
@@ -41,13 +40,17 @@ namespace FullPhysics {
   a timer in this class. This class keeps track of the time used in
   the atmosphere calculations. Other classes can make use of
   this information for logging if desired.
+
+  Thread safety: the timer is one static object, shared by every
+  instance and changed without a lock by the calculations, const ones
+  included, so two threads can't calculate at the same time even with
+  separate objects.
 *******************************************************************/
 
 class RtAtmosphere : public Printable<RtAtmosphere>,
                      virtual public StateVectorObserver,
                      public Observable<RtAtmosphere> {
 public:
-  ~RtAtmosphere() override = default;
   static AccumulatedTimer timer;
   void add_observer(Observer<RtAtmosphere>& Obs) override
   {
@@ -260,4 +263,3 @@ private:
 
 FP_EXPORT_KEY(RtAtmosphere);
 FP_EXPORT_OBSERVER_KEY(RtAtmosphere);
-#endif

@@ -1,5 +1,4 @@
-#ifndef OBSERVER_COUNT_TEST_SUPPORT_H
-#define OBSERVER_COUNT_TEST_SUPPORT_H
+#pragma once
 // Test helper (plan FT9 step 4b): an Observer<T> that counts the
 // messages it gets, and a check that add_observer and remove_observer
 // of an Observable reach it.
@@ -39,4 +38,3 @@ template<class T, class Obj> std::string base_print(const Obj& O)
   return os.str();
 }
 }
-#endif

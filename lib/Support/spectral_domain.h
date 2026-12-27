@@ -1,5 +1,4 @@
-#ifndef SPECTRAL_DOMAIN_H
-#define SPECTRAL_DOMAIN_H
+#pragma once
 #include "printable.h"
 #include "unit.h"
 #include "array_ad.h"
@@ -154,4 +153,3 @@ private:
 }
 
 FP_EXPORT_KEY(SpectralDomain);
-#endif

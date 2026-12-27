@@ -1,5 +1,4 @@
-#ifndef LOGGER_H
-#define LOGGER_H
+#pragma once
 #include "printable.h"
 #include <boost/shared_ptr.hpp>
 #include <sstream>
@@ -11,7 +10,6 @@ class AccumulatedTimer;
 *******************************************************************/
 class LogImp : public Printable<LogImp> {
 public:
-  ~LogImp() override = default;
   // A fixed underlying type makes any int (one from Python, say) a valid
   // value, so the check for a value that is none of these is defined.
   enum log_level : int {
@@ -76,6 +74,10 @@ private:
   directly access it through instance, but normally you just do things
   like "Logger::debug() << 'My debug message\n'". Data is flushed when
   a "\n" is encountered, you should end all messages with "\n".
+
+  Thread safety: none. There is one logger for the process, and writing
+  to it, setting its implementation and its timer all change it without
+  a lock.
 *******************************************************************/
 
 class Logger : public Printable<Logger> {
@@ -146,4 +148,3 @@ private:
 };
 
 }
-#endif

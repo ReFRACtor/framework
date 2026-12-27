@@ -1,5 +1,4 @@
-#ifndef LUA_CALLBACK_H
-#define LUA_CALLBACK_H
+#pragma once
 #include "printable.h"
 #include "lua_state.h"
 
@@ -11,7 +10,6 @@ namespace FullPhysics {
 class LuaCallback : public Printable<LuaCallback> {
 public:
   LuaCallback(const LuaState& Ls) : ls(new LuaState(Ls)) {}
-  virtual ~LuaCallback() {}
   virtual void print(std::ostream& Os) const { Os << "LuaCallback"; }
   virtual boost::shared_ptr<LuabindObject>
   call(const boost::shared_ptr<LuabindObject>& Obj1,
@@ -190,4 +188,3 @@ private:
 };
 
 }
-#endif

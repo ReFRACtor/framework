@@ -1,5 +1,4 @@
-#ifndef VLIDORT_RT_H
-#define VLIDORT_RT_H
+#pragma once
 
 #include "vlidort_rt_driver.h"
 #include "spurr_rt.h"
@@ -59,4 +58,3 @@ private:
 }
 
 FP_EXPORT_KEY(VlidortRt);
-#endif

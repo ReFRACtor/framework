@@ -1,5 +1,4 @@
-#ifndef SPECTRAL_BOUND_H
-#define SPECTRAL_BOUND_H
+#pragma once
 #include "printable.h"
 #include <vector>
 #include "fp_exception.h"
@@ -117,4 +116,3 @@ private:
 }
 
 FP_EXPORT_KEY(SpectralBound);
-#endif

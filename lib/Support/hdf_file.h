@@ -1,5 +1,4 @@
-#ifndef HDF_FILE_H
-#define HDF_FILE_H
+#pragma once
 #include "printable.h"
 #include "fp_exception.h"
 #include "linear_algebra.h"
@@ -42,7 +41,6 @@ public:
   // value, so the check for a value that is none of these is defined.
   enum Mode : int { READ, CREATE, READ_WRITE };
   explicit HdfFile(const std::string& Fname, Mode M = READ);
-  ~HdfFile() override = default;
 
   //-----------------------------------------------------------------------
   /// Check to see if an object (such as a Dataset) is in the file.
@@ -1075,4 +1073,3 @@ inline void HdfFile::write_field(const std::string& Dataname, const T& Data,
 }
 
 FP_EXPORT_KEY(HdfFile);
-#endif

@@ -1,5 +1,4 @@
-#ifndef CONNOR_SOLVER_MAP_H
-#define CONNOR_SOLVER_MAP_H
+#pragma once
 #include "nlls_solver.h"
 #include "nlls_max_a_posteriori.h"
 #include "nlls_problem_scaled.h"
@@ -47,6 +46,10 @@ namespace FullPhysics {
   This class is an Observable, any registered Observer will get
   notified after each iteration of the solver. This can be used to do
   things like add iteration output or extra logging.
+
+  Thread safety: rcond is a static member shared by every solver. Nothing
+  changes it after it is initialized, so it doesn't stop two solvers from
+  running at once.
 *******************************************************************/
 
 class ConnorSolverMAP : virtual public NLLSSolver {
@@ -67,7 +70,6 @@ public:
       map(NLLS_MAP->max_a_posteriori()) // for convenience
   {
   }
-  ~ConnorSolverMAP() override = default;
 
   void solve() override;
 
@@ -184,4 +186,3 @@ private:
 }
 
 FP_EXPORT_KEY(ConnorSolverMAP);
-#endif

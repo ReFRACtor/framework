@@ -1,5 +1,4 @@
-#ifndef ILS_SVD_FFT_H
-#define ILS_SVD_FFT_H
+#pragma once
 #include "ils.h"
 #include "sample_grid.h"
 #include <gsl/gsl_fft_complex.h>
@@ -135,4 +134,3 @@ private:
 
 FP_EXPORT_KEY(IlsFastApply);
 FP_CLASS_VERSION(IlsFastApply, 1);
-#endif

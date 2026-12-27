@@ -1,5 +1,4 @@
-#ifndef STOKES_COEFFICIENT_H
-#define STOKES_COEFFICIENT_H
+#pragma once
 #include "state_vector_observer.h"
 #include "observer.h"
 #include "array_ad.h"
@@ -13,7 +12,6 @@ class StokesCoefficient : public Printable<StokesCoefficient>,
                           virtual public StateVectorObserver,
                           public Observable<StokesCoefficient> {
 public:
-  ~StokesCoefficient() override = default;
   void add_observer(Observer<StokesCoefficient>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -42,4 +40,3 @@ private:
 }
 FP_EXPORT_KEY(StokesCoefficient);
 FP_EXPORT_OBSERVER_KEY(StokesCoefficient);
-#endif

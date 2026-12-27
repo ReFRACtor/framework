@@ -1,5 +1,4 @@
-#ifndef ABSORBER_VMR_IMP_BASE_H
-#define ABSORBER_VMR_IMP_BASE_H
+#pragma once
 #include "absorber_vmr.h"
 #include "sub_state_vector_array.h"
 #include "state_mapping_linear.h"
@@ -17,7 +16,6 @@ namespace FullPhysics {
 *******************************************************************/
 class AbsorberVmrImpBase : virtual public SubStateVectorArray<AbsorberVmr> {
 public:
-  ~AbsorberVmrImpBase() override = default;
   std::string gas_name() const override { return gas_name_; }
   AutoDerivative<double>
   volume_mixing_ratio(const AutoDerivative<double>& P) const override
@@ -96,4 +94,3 @@ using SubStateVectorArrayAbsorberVmr = SubStateVectorArray<AbsorberVmr>;
 
 FP_EXPORT_KEY(AbsorberVmrImpBase);
 FP_EXPORT_KEY(SubStateVectorArrayAbsorberVmr);
-#endif

@@ -1,5 +1,4 @@
-#ifndef GROUND_WITH_CLOUD_HANDLING_H
-#define GROUND_WITH_CLOUD_HANDLING_H
+#pragma once
 
 #include "ground.h"
 #include "generic_object_with_cloud_handling.h"
@@ -18,7 +17,6 @@ public:
   GroundWithCloudHandling(const boost::shared_ptr<Ground>& Ground_clear,
                           const boost::shared_ptr<Ground>& Ground_cloud,
                           bool Do_cloud = false);
-  ~GroundWithCloudHandling() override = default;
 
   void notify_do_cloud_update() override
   {
@@ -62,4 +60,3 @@ private:
 }
 
 FP_EXPORT_KEY(GroundWithCloudHandling);
-#endif

@@ -1,5 +1,4 @@
-#ifndef SPURR_RT_DRIVER_H
-#define SPURR_RT_DRIVER_H
+#pragma once
 
 #include <boost/shared_ptr.hpp>
 #include <blitz/array.h>
@@ -182,5 +181,3 @@ private:
 }
 
 FP_EXPORT_KEY(SpurrRtDriver);
-
-#endif

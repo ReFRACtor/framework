@@ -1,5 +1,4 @@
-#ifndef COST_FUNC_H
-#define COST_FUNC_H
+#pragma once
 #include "problem_state.h"
 
 namespace FullPhysics {
@@ -45,8 +44,6 @@ public:
   //-----------------------------------------------------------------------
 
   CostFunc() = default;
-
-  ~CostFunc() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief The cost function
@@ -203,4 +200,3 @@ private:
 }
 
 FP_EXPORT_KEY(CostFunc);
-#endif

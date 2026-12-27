@@ -1,5 +1,4 @@
-#ifndef NLLS_SOLVER_H
-#define NLLS_SOLVER_H
+#pragma once
 #include "iterative_solver_der.h"
 #include "nlls_problem.h"
 
@@ -45,8 +44,6 @@ public:
 
   virtual const boost::shared_ptr<NLLSProblem> problem() const { return P; };
 
-  ~NLLSSolver() override = default;
-
   //-----------------------------------------------------------------------
   /// Prints description of object.
   //-----------------------------------------------------------------------
@@ -63,4 +60,3 @@ private:
 }
 
 FP_EXPORT_KEY(NLLSSolver);
-#endif

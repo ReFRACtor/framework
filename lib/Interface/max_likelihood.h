@@ -1,5 +1,4 @@
-#ifndef MAX_LIKELIHOOD_H
-#define MAX_LIKELIHOOD_H
+#pragma once
 #include "model_measure.h"
 
 namespace FullPhysics {
@@ -21,8 +20,6 @@ public:
 
   MaxLikelihood() = default;
 
-  ~MaxLikelihood() override = default;
-
   //-----------------------------------------------------------------------
   /// \brief Prints description of object.
   //-----------------------------------------------------------------------
@@ -38,4 +35,3 @@ private:
 }
 
 FP_EXPORT_KEY(MaxLikelihood);
-#endif

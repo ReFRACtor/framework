@@ -1,5 +1,4 @@
-#ifndef BARD_ML_PROBLEM
-#define BARD_ML_PROBLEM
+#pragma once
 #include "max_likelihood.h"
 #include "model_measure_bard.h"
 
@@ -10,7 +9,6 @@ class BardMLProblem : virtual public MaxLikelihood,
 public:
   BardMLProblem(const blitz::Array<double, 1>& measurement,
                 const blitz::Array<double, 1>& measurement_error_cov);
-  ~BardMLProblem() override = default;
   void print(std::ostream& Os) const override { Os << "BardMLProblem"; }
 private:
   BardMLProblem() = default;
@@ -19,4 +17,3 @@ private:
 }
 
 FP_EXPORT_KEY(BardMLProblem);
-#endif

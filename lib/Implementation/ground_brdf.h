@@ -1,5 +1,4 @@
-#ifndef GROUND_BREON_H
-#define GROUND_BREON_H
+#pragma once
 
 #include "ground_imp_base.h"
 #include "auto_derivative.h"
@@ -194,4 +193,3 @@ private:
 FP_EXPORT_KEY(GroundBrdf);
 FP_EXPORT_KEY(GroundBrdfVeg);
 FP_EXPORT_KEY(GroundBrdfSoil);
-#endif

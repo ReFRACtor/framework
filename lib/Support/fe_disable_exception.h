@@ -1,5 +1,4 @@
-#ifndef FE_DISABLE_EXCEPTION_H
-#define FE_DISABLE_EXCEPTION_H
+#pragma once
 #include <fenv.h>
 
 namespace FullPhysics {
@@ -30,4 +29,3 @@ private:
 };
 
 }
-#endif

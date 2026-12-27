@@ -1,5 +1,4 @@
-#ifndef L_RAD_DRIVER_H
-#define L_RAD_DRIVER_H
+#pragma once
 
 #include <boost/noncopyable.hpp>
 #include <blitz/array.h>
@@ -166,4 +165,3 @@ private:
 }
 
 FP_EXPORT_KEY(LRadDriver);
-#endif

@@ -1,5 +1,4 @@
-#ifndef MAX_A_POSTERIORI_STANDARD_H
-#define MAX_A_POSTERIORI_STANDARD_H
+#pragma once
 #include "max_a_posteriori.h"
 #include "model_measure_standard.h"
 
@@ -24,8 +23,6 @@ public:
       const blitz::Array<double, 1> a_priori_params,
       const blitz::Array<double, 2> a_priori_cov);
 
-  ~MaxAPosterioriStandard() override = default;
-
   //-----------------------------------------------------------------------
   /// Print description of object.
   //-----------------------------------------------------------------------
@@ -42,4 +39,3 @@ private:
 }
 
 FP_EXPORT_KEY(MaxAPosterioriStandard);
-#endif

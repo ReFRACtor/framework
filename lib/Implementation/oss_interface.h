@@ -1,5 +1,4 @@
-#ifndef OSS_INTERFACE_H
-#define OSS_INTERFACE_H
+#pragma once
 
 #include <string>
 #include <vector>
@@ -245,4 +244,3 @@ public:
   boost::shared_ptr<OssFixedOutputs> fixed_outputs;
 };
 }
-#endif

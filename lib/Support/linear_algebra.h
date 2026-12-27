@@ -1,5 +1,4 @@
-#ifndef LINEAR_ALGEBRA_H
-#define LINEAR_ALGEBRA_H
+#pragma once
 #include <blitz/array.h>
 #include <limits>
 
@@ -218,5 +217,3 @@ bool multifit_test_delta(
 
 /*@}*/
 }
-
-#endif

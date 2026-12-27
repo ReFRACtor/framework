@@ -1,5 +1,4 @@
-#ifndef FIRST_ORDER_INTERFACE_H
-#define FIRST_ORDER_INTERFACE_H
+#pragma once
 
 #include <iostream>
 #include <blitz/array.h>
@@ -151,8 +150,6 @@ public:
     trace_ = '\0';
     // Initialize type pointers
   }
-
-  ~Fo_Dtwpgeometry_Master() override = default;
 
   const int& maxgeoms() const { return maxgeoms_; }
 
@@ -773,8 +770,6 @@ public:
     trace_ = '\0';
     // Initialize type pointers
   }
-
-  ~Fo_Sswpgeometry_Master() override = default;
 
   const int& maxgeoms() const { return maxgeoms_; }
 
@@ -1709,8 +1704,6 @@ public:
     ntraversefine_dn_p_ = 0;
     // Initialize type pointers
   }
-
-  ~Fo_Scalarss_Rtcalcs_I() override = default;
 
   const int& maxgeoms() const { return maxgeoms_; }
 
@@ -3060,8 +3053,6 @@ public:
     // Initialize type pointers
   }
 
-  ~Fo_Scalarss_Rtcalcs_Ilps() override = default;
-
   const int& maxgeoms() const { return maxgeoms_; }
 
   const int& maxlayers() const { return maxlayers_; }
@@ -4248,8 +4239,6 @@ public:
     // Initialize type pointers
   }
 
-  ~Fo_Scalarss_Spherfuncs() override = default;
-
   const int& maxmoments() const { return maxmoments_; }
 
   const int& maxgeoms() const { return maxgeoms_; }
@@ -4564,8 +4553,6 @@ public:
     hfine_dn_p_ = 0;
     // Initialize type pointers
   }
-
-  ~Fo_Thermal_Rtcalcs_I() override = default;
 
   const int& maxgeoms() const { return maxgeoms_; }
 
@@ -5475,8 +5462,6 @@ public:
     // Initialize type pointers
   }
 
-  ~Fo_Thermal_Rtcalcs_Ilps() override = default;
-
   const int& maxgeoms() const { return maxgeoms_; }
 
   const int& maxlayers() const { return maxlayers_; }
@@ -6261,5 +6246,3 @@ FP_EXPORT_KEY(Fo_Scalarss_Rtcalcs_Ilps)
 FP_EXPORT_KEY(Fo_Scalarss_Spherfuncs)
 FP_EXPORT_KEY(Fo_Thermal_Rtcalcs_I)
 FP_EXPORT_KEY(Fo_Thermal_Rtcalcs_Ilps)
-
-#endif

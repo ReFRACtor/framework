@@ -1,5 +1,4 @@
-#ifndef SPECTRUM_EFFECT_H
-#define SPECTRUM_EFFECT_H
+#pragma once
 #include "state_vector_observer.h"
 #include "spectrum.h"
 
@@ -16,8 +15,6 @@ class SpectrumEffect : public Printable<SpectrumEffect>,
                        virtual public StateVectorObserver,
                        public Observable<SpectrumEffect> {
 public:
-  ~SpectrumEffect() override = default;
-
   void add_observer(Observer<SpectrumEffect>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -67,4 +64,3 @@ private:
 
 FP_EXPORT_KEY(SpectrumEffect);
 FP_EXPORT_OBSERVER_KEY(SpectrumEffect);
-#endif

@@ -1,5 +1,4 @@
-#ifndef RELATIVE_HUMIDITY_H
-#define RELATIVE_HUMIDITY_H
+#pragma once
 #include "absorber.h"
 #include "temperature.h"
 #include "pressure.h"
@@ -16,7 +15,6 @@ public:
   RelativeHumidity(const boost::shared_ptr<Absorber>& Abs,
                    const boost::shared_ptr<Temperature>& Temp,
                    const boost::shared_ptr<Pressure>& Press);
-  ~RelativeHumidity() override = default;
   void print(std::ostream& Os) const;
   ArrayAd<double, 1> relative_humidity_grid() const;
   ArrayAd<double, 1> relative_humidity_layer() const;
@@ -31,4 +29,3 @@ private:
 };
 }
 FP_EXPORT_KEY(RelativeHumidity);
-#endif

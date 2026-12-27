@@ -1,5 +1,4 @@
-#ifndef FP_TIME_H
-#define FP_TIME_H
+#pragma once
 #include "printable.h"
 #include <boost/operators.hpp>
 #include <boost/date_time/posix_time/posix_time.hpp>
@@ -162,5 +161,3 @@ inline bool operator==(const Time& T1, const Time& T2)
 }
 
 FP_EXPORT_KEY(Time);
-
-#endif

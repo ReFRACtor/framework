@@ -1,5 +1,4 @@
-#ifndef COST_MINIMIZER_GSL_H
-#define COST_MINIMIZER_GSL_H
+#pragma once
 #include <gsl/gsl_multimin.h>
 #include "cost_minimizer.h"
 
@@ -27,8 +26,6 @@ public:
       const blitz::Array<double, 1>& init_step_size = blitz::Array<double, 1>(),
       bool vrbs = false);
 
-  ~CostMinimizerGSL() override = default;
-
   void solve() override;
 
   //-----------------------------------------------------------------------
@@ -52,4 +49,3 @@ private:
 }
 
 FP_EXPORT_KEY(CostMinimizerGSL);
-#endif

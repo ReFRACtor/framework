@@ -1,5 +1,4 @@
-#ifndef LSI_RT_H
-#define LSI_RT_H
+#pragma once
 #include "radiative_transfer_single_wn.h"
 #include "hdf_file.h"
 #include "log_interpolate.h"
@@ -27,7 +26,6 @@ public:
         const boost::shared_ptr<RadiativeTransferSingleWn>& High_stream_rt,
         const HdfFile& Config_file, const std::string& Lsi_group = "LSI",
         double Water_vapor_fraction_threshold = 0.8);
-  ~LsiRt() override = default;
   int number_stokes() const override { return high_stream_rt->number_stokes(); }
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
                                  int Spec_index) const override;
@@ -77,4 +75,3 @@ private:
 }
 
 FP_EXPORT_KEY(LsiRt);
-#endif

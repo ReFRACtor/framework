@@ -15,7 +15,6 @@ public:
   {
   }
 
-  ~MaxLikelihoodTest() override = default;
   void model_eval() override { M.reference(Mdl); }
   void jacobian_eval() override { K.reference(Mdl_jac); }
   int expected_parameter_size() const override { return 3; }

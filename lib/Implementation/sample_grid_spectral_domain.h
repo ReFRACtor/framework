@@ -1,5 +1,4 @@
-#ifndef SAMPLE_GRID_SPECTRAL_DOMAIN_H
-#define SAMPLE_GRID_SPECTRAL_DOMAIN_H
+#pragma once
 #include "sample_grid_imp_base.h"
 #include "spectral_domain.h"
 #include "unit.h"
@@ -21,8 +20,6 @@ public:
   SampleGridSpectralDomain(const SpectralDomain& Spec_domain,
                            const std::string& Band_name);
 
-  ~SampleGridSpectralDomain() override = default;
-
   std::string sub_state_identifier() const override
   {
     return "sample_grid/" + band_name_;
@@ -37,6 +34,5 @@ private:
   FP_SERIALIZABLE();
 };
 }
-#endif
 
 FP_EXPORT_KEY(SampleGridSpectralDomain);

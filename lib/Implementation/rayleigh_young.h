@@ -1,5 +1,4 @@
-#ifndef RAYLEIGH_YOUNG_H
-#define RAYLEIGH_YOUNG_H
+#pragma once
 
 #include "rayleigh_imp_base.h"
 
@@ -28,4 +27,3 @@ private:
 };
 }
 FP_EXPORT_KEY(RayleighYoung);
-#endif

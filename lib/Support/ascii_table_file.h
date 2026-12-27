@@ -1,5 +1,4 @@
-#ifndef ASCII_TABLE_FILE_H
-#define ASCII_TABLE_FILE_H
+#pragma once
 
 #include <blitz/array.h>
 #include <iostream>
@@ -23,8 +22,6 @@ public:
 
   explicit AsciiTableFile(const std::string& filename, int skip_rows = 0);
 
-  ~AsciiTableFile() override = default;
-
   virtual void print(std::ostream& Os) const;
 
   virtual const blitz::Array<double, 2> data() const { return data_; }
@@ -35,5 +32,3 @@ protected:
   virtual void read_data(std::istream& stream);
 };
 }
-
-#endif

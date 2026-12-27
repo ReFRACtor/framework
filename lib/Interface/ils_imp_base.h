@@ -1,5 +1,4 @@
-#ifndef ILS_IMP_BASE_H
-#define ILS_IMP_BASE_H
+#pragma once
 
 #include "double_with_unit.h"
 #include "sample_grid.h"
@@ -24,8 +23,6 @@ public:
   {
     sample_grid_->add_observer(*this);
   }
-
-  ~IlsImpBase() override = default;
 
   void notify_update([[maybe_unused]] const SampleGrid& D) override
   {
@@ -105,4 +102,3 @@ private:
 FP_EXPORT_KEY(IdentityIls);
 FP_EXPORT_KEY(IlsImpBase);
 FP_CLASS_VERSION(IlsImpBase, 1);
-#endif

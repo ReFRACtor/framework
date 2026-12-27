@@ -1,7 +1,6 @@
 {% from "constructor_def.macro" import constructor -%}
 {% from "include_array.macro" import includes -%}
-#ifndef {{ file_name|upper }}_H
-#define {{ file_name|upper }}_H
+#pragma once
 
 #include <iostream>
 #include <blitz/array.h>
@@ -45,7 +44,10 @@ protected:
 {% if pars_wrapper -%}
 class {{ pars_wrapper.abstract_name }} {
 public:
+  {{ pars_wrapper.abstract_name }}() = default;
   virtual ~{{ pars_wrapper.abstract_name }}() = default;
+  {{ pars_wrapper.abstract_name }}(const {{ pars_wrapper.abstract_name }}&) = default;
+  {{ pars_wrapper.abstract_name }}& operator=(const {{ pars_wrapper.abstract_name }}&) = default;
 
   {% for var in pars_wrapper.variables -%}
   virtual {{ var.c_get_accessor_sig()|indent(2) }} = 0;
@@ -63,8 +65,6 @@ public:
   {{ type.abstract_name }}() = default;
 
   explicit {{ type.abstract_name }}(void* allocated_f_type_c) : {{ type_base_class_name }}(allocated_f_type_c) { ; }
-
-  ~{{ type.abstract_name }}() override = default;
 
   {% for var in type.abstract_variables -%}
   {% if var.is_f_type("Type") -%}
@@ -95,4 +95,3 @@ public:
 {% endfor %}
 
 }
-#endif

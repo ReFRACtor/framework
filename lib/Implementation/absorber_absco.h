@@ -1,5 +1,4 @@
-#ifndef ABSORBER_ABSCO_H
-#define ABSORBER_ABSCO_H
+#pragma once
 #include "absorber.h"
 #include "absorber_vmr.h"
 #include "state_vector.h"
@@ -32,7 +31,6 @@ public:
       const std::vector<boost::shared_ptr<Altitude>>& Alt,
       const std::vector<boost::shared_ptr<GasAbsorption>>& Gas_absorption,
       const boost::shared_ptr<Constant>& C, int Nsub = 10);
-  ~AbsorberAbsco() override = default;
   // We use attach_notify to directly attach the various object that
   // AbsorberAbsco contains. This means we don't need to do anything with
   // changes to the StateVector in this class, it is already handled
@@ -296,4 +294,3 @@ private:
 }
 
 FP_EXPORT_KEY(AbsorberAbsco);
-#endif

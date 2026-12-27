@@ -1,5 +1,4 @@
-#ifndef PRESSURE_IMP_BASE_H
-#define PRESSURE_IMP_BASE_H
+#pragma once
 #include "pressure.h"
 #include "sub_state_vector_array.h"
 #include "calculation_cache.h"
@@ -13,7 +12,6 @@ class PressureImpBase;
 class PressureImpBaseCache : public CalculationCache<PressureImpBase> {
 public:
   PressureImpBaseCache() = default;
-  ~PressureImpBaseCache() override = default;
   void fill_cache(const PressureImpBase& P) override;
   ArrayAdWithUnit<double, 1> pgrid;
 private:
@@ -41,7 +39,6 @@ private:
 *******************************************************************/
 class PressureImpBase : virtual public SubStateVectorArray<Pressure> {
 public:
-  ~PressureImpBase() override = default;
   ArrayAdWithUnit<double, 1>
   pressure_grid(Pressure::PressureGridType Gtype =
                     Pressure::INCREASING_PRESSURE) const override;
@@ -93,4 +90,3 @@ FP_EXPORT_KEY(PressureImpBaseCache);
 FP_EXPORT_KEY(PressureImpBase);
 FP_CLASS_VERSION(PressureImpBase, 1);
 FP_EXPORT_KEY(SubStateVectorArrayPressure);
-#endif

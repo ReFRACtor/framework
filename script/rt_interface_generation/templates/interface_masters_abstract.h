@@ -1,7 +1,6 @@
 {% from "constructor_def.macro" import constructor -%}
 {% from "include_array.macro" import includes -%}
-#ifndef {{ file_name|upper }}_H
-#define {{ file_name|upper }}_H
+#pragma once
 
 #include <iostream>
 #include <blitz/array.h>
@@ -18,7 +17,6 @@ namespace FullPhysics {
 class {{ master.abstract_name }} : public Printable<{{ master.abstract_name }}> {
 
 public:
-  ~{{ master.abstract_name }}() override = default;
 
   {% for attr in master.abstract_attributes -%}
   {% if not attr.accessor_return_const and not attr.accessor_method_const -%}
@@ -56,4 +54,3 @@ public:
 
 {% endfor -%}
 }
-#endif

@@ -1,5 +1,4 @@
-#ifndef TEMPERATURE_IMP_BASE_H
-#define TEMPERATURE_IMP_BASE_H
+#pragma once
 #include "temperature.h"
 #include "sub_state_vector_array.h"
 #include "calculation_cache.h"
@@ -10,7 +9,6 @@ class TemperatureImpBase;
 class TemperatureImpBaseCache : public CalculationCache<TemperatureImpBase> {
 public:
   TemperatureImpBaseCache() = default;
-  ~TemperatureImpBaseCache() override = default;
   void fill_cache(const TemperatureImpBase& T) override;
 
   //-----------------------------------------------------------------------
@@ -34,7 +32,6 @@ private:
 *******************************************************************/
 class TemperatureImpBase : virtual public SubStateVectorArray<Temperature> {
 public:
-  ~TemperatureImpBase() override = default;
   AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const override
   {
@@ -97,4 +94,3 @@ using SubStateVectorArrayTemperature = SubStateVectorArray<Temperature>;
 FP_EXPORT_KEY(TemperatureImpBase);
 FP_EXPORT_KEY(TemperatureImpBaseCache);
 FP_EXPORT_KEY(SubStateVectorArrayTemperature);
-#endif

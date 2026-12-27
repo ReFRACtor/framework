@@ -1,6 +1,7 @@
 #include "vlidort_interface_masters.h"
 #include "unit_test_support.h"
 #include "serialize_function.h"
+#include <tuple>
 #include <boost/filesystem.hpp>
 #include <cstdint>
 #include <cstring>
@@ -36,13 +37,14 @@ BOOST_AUTO_TEST_CASE(record_image_of_other_dimensions_throws)
   std::memcpy(&a[pos], &shorter, sizeof(shorter));
   a.erase(pos + 8 + shorter, 8);
   BOOST_CHECK_EXCEPTION(
-      serialize_read_binary(a), Exception, [&](const Exception& e) {
+      std::ignore = serialize_read_binary(a), Exception,
+      [&](const Exception& e) {
         std::string w = e.what();
         return w.contains("VLidort_Lps_Masters") &&
                w.contains("written by a build with other VLIDORT dimensions");
       });
   // The unchanged archive still reads
-  BOOST_CHECK_NO_THROW(serialize_read_binary(serialize_write_binary(m)));
+  BOOST_CHECK(serialize_read_binary(serialize_write_binary(m)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

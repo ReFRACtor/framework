@@ -1,5 +1,4 @@
-#ifndef THERMAL_JACOBIAN_CHECK_H
-#define THERMAL_JACOBIAN_CHECK_H
+#pragma once
 
 #include "spurr_rt_driver.h"
 #include "unit_test_support.h"
@@ -161,4 +160,3 @@ inline std::vector<blitz::Array<double, 1>> coxmunk_test_surfaces()
 }
 
 }
-#endif

@@ -1,5 +1,4 @@
-#ifndef UNIT_H
-#define UNIT_H
+#pragma once
 #include "printable.h"
 #include <boost/rational.hpp>
 #include <boost/array.hpp>
@@ -175,5 +174,3 @@ const Unit kW("kW", 1e3 * W);
 }
 
 FP_EXPORT_KEY(Unit);
-
-#endif

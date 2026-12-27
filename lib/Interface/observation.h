@@ -1,5 +1,4 @@
-#ifndef OBSERVATION_H
-#define OBSERVATION_H
+#pragma once
 
 #include "printable.h"
 #include "stacked_radiance_mixin.h"
@@ -31,8 +30,6 @@ namespace FullPhysics {
 class Observation : public StackedRadianceMixin,
                     public Observable<Observation> {
 public:
-  ~Observation() override = default;
-
   void add_observer(Observer<Observation>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -65,4 +62,3 @@ private:
 FP_EXPORT_KEY(Observation);
 FP_CLASS_VERSION(Observation, 1);
 FP_EXPORT_OBSERVER_KEY(Observation);
-#endif

@@ -1,5 +1,4 @@
-#ifndef EXAMPLE_MET_FILE_H
-#define EXAMPLE_MET_FILE_H
+#pragma once
 #include "meteorology.h"
 #include "hdf_file.h"
 
@@ -16,7 +15,6 @@ public:
                  const std::string& observation_id);
   ExampleMetFile(const std::string& input_filename,
                  const std::string& observation_id);
-  ~ExampleMetFile() override = default;
 
   // Define how to read various items
   using Meteorology::pressure_levels;
@@ -76,4 +74,3 @@ private:
 }
 
 FP_EXPORT_KEY(ExampleMetFile)
-#endif

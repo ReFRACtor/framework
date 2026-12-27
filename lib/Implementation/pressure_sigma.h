@@ -1,5 +1,4 @@
-#ifndef PRESSURE_SIGMA_H
-#define PRESSURE_SIGMA_H
+#pragma once
 #include "state_vector.h"
 #include "observer.h"
 #include "fp_exception.h"
@@ -21,8 +20,6 @@ public:
   PressureSigma(
       const blitz::Array<double, 1>& Pressure_grid, double Surface_pressure,
       Pressure::TypePreference Tpref = Pressure::PREFER_INCREASING_PRESSURE);
-
-  ~PressureSigma() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the current surface pressure uncertainty. This is in Pascals.
@@ -68,4 +65,3 @@ private:
 }
 
 FP_EXPORT_KEY(PressureSigma);
-#endif

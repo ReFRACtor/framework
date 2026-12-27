@@ -1,5 +1,4 @@
-#ifndef EXPECTED_FAILURE_SUPPORT_H
-#define EXPECTED_FAILURE_SUPPORT_H
+#pragma once
 // A test case that shows a recorded bug is marked
 // *boost::unit_test::expected_failures(N), so the suite passes while the
 // bug is there. Boost also passes such a case when it has fewer failures
@@ -25,4 +24,3 @@ inline void check_expected_failures(unsigned long N)
                    "this call and the bug comment");
 }
 }
-#endif

@@ -1,5 +1,4 @@
-#ifndef ABSORBER_XSEC_H
-#define ABSORBER_XSEC_H
+#pragma once
 #include <vector>
 
 #include "fp_exception.h"
@@ -20,7 +19,6 @@ class AbsorberXSec;
 class AbsorberXSecCache : public CalculationCache<AbsorberXSec> {
 public:
   AbsorberXSecCache() = default;
-  ~AbsorberXSecCache() override = default;
 
   void fill_cache(const AbsorberXSec& absorber) override;
 
@@ -58,8 +56,6 @@ public:
                const boost::shared_ptr<Temperature>& Temp,
                const std::vector<boost::shared_ptr<Altitude>>& Alt,
                const std::vector<boost::shared_ptr<XSecTable>>& XSec_tables);
-
-  ~AbsorberXSec() override = default;
 
   int number_species() const override { return static_cast<int>(vmr.size()); }
   virtual int number_spectrometer() const
@@ -140,4 +136,3 @@ private:
 
 FP_EXPORT_KEY(AbsorberXSecCache);
 FP_EXPORT_KEY(AbsorberXSec);
-#endif

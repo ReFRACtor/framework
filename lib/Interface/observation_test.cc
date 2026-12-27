@@ -22,7 +22,6 @@ public:
   {
   }
   void do_init(const Array<double, 1>& C) { init(C); }
-  ~TestObs() override = default;
   int num_channels() const override { return 1; }
   SpectralDomain spectral_domain(int) const override
   {

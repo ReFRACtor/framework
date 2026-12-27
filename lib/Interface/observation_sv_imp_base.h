@@ -1,5 +1,4 @@
-#ifndef OBSERVATION_SV_IMP_BASE_H
-#define OBSERVATION_SV_IMP_BASE_H
+#pragma once
 #include "observation_sv.h"
 #include "sub_state_vector_array.h"
 
@@ -52,4 +51,3 @@ using SubStateVectorArrayObservationSv =
 
 FP_EXPORT_KEY(ObservationSvImpBase);
 FP_EXPORT_KEY(SubStateVectorArrayObservationSv);
-#endif

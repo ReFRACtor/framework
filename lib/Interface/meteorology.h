@@ -1,5 +1,4 @@
-#ifndef METEOROLOGY_H
-#define METEOROLOGY_H
+#pragma once
 #include "hdf_file.h"
 #include "array_ad.h"
 #include "printable.h"
@@ -13,8 +12,6 @@ namespace FullPhysics {
 
 class Meteorology : public Printable<Meteorology> {
 public:
-  ~Meteorology() override = default;
-
   //-----------------------------------------------------------------------
   /// Pressure levels in Pascals used for provided meteorological data
   //-----------------------------------------------------------------------
@@ -104,5 +101,3 @@ private:
 }
 
 FP_EXPORT_KEY(Meteorology);
-
-#endif

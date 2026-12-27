@@ -1,5 +1,4 @@
-#ifndef IFSTREAM_CS_H
-#define IFSTREAM_CS_H
+#pragma once
 #include "filtering_fstream.h"
 
 namespace FullPhysics {
@@ -18,7 +17,5 @@ class IfstreamCs : public FilteringIstream {
 public:
   explicit IfstreamCs(const std::string& Fname,
                       const std::string& Comment_start = "#");
-  ~IfstreamCs() override = default;
 };
 }
-#endif

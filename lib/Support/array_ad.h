@@ -1,5 +1,4 @@
-#ifndef ARRAY_AD_H
-#define ARRAY_AD_H
+#pragma once
 #include "auto_derivative.h"
 #include "fp_exception.h"
 
@@ -492,5 +491,3 @@ FP_EXPORT_KEY(ArrayAd_double_1);
 FP_EXPORT_KEY(ArrayAd_double_2);
 FP_EXPORT_KEY(ArrayAd_double_3);
 FP_EXPORT_KEY(ArrayAd_double_4);
-
-#endif

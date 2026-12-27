@@ -1,5 +1,4 @@
-#ifndef AEROSOL_EXTINCTION_H
-#define AEROSOL_EXTINCTION_H
+#pragma once
 #include "state_vector_observer.h"
 #include "auto_derivative.h"
 #include "pressure.h"
@@ -22,7 +21,6 @@ class AerosolExtinction : public Printable<AerosolExtinction>,
                           virtual public StateVectorObserver,
                           public Observable<AerosolExtinction> {
 public:
-  ~AerosolExtinction() override = default;
   void add_observer(Observer<AerosolExtinction>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -51,5 +49,3 @@ private:
 
 FP_EXPORT_KEY(AerosolExtinction);
 FP_EXPORT_OBSERVER_KEY(AerosolExtinction);
-
-#endif

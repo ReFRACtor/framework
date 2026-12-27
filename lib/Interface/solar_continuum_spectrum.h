@@ -1,5 +1,4 @@
-#ifndef SOLAR_CONTINUUM_SPECTRUM_H
-#define SOLAR_CONTINUUM_SPECTRUM_H
+#pragma once
 #include "printable.h"
 #include "spectrum.h"
 
@@ -9,8 +8,6 @@ namespace FullPhysics {
 *******************************************************************/
 class SolarContinuumSpectrum : public Printable<SolarContinuumSpectrum> {
 public:
-  ~SolarContinuumSpectrum() override = default;
-
   //-----------------------------------------------------------------------
   /// This calculate the solar continuum spectrum. This calculates this
   /// at an Earth-Sun distance of 1 AU, this needs to be scaled by the
@@ -34,4 +31,3 @@ private:
 }
 
 FP_EXPORT_KEY(SolarContinuumSpectrum);
-#endif

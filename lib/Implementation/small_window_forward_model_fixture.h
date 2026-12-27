@@ -1,5 +1,4 @@
-#ifndef SMALL_WINDOW_FORWARD_MODEL_FIXTURE_H
-#define SMALL_WINDOW_FORWARD_MODEL_FIXTURE_H
+#pragma once
 // Test support: a StandardForwardModel on a 3 cm^-1 window of the A band
 // of a configuration fixture. The RT is a small stand-in whose
 // reflectance is the fixture ground's albedo times a smooth function of
@@ -81,4 +80,3 @@ public:
   boost::shared_ptr<StandardForwardModel> fm;
 };
 }
-#endif

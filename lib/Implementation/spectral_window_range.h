@@ -1,5 +1,4 @@
-#ifndef SPECTRAL_WINDOW_RANGE_H
-#define SPECTRAL_WINDOW_RANGE_H
+#pragma once
 
 #include "spectral_window.h"
 #include "array_with_unit.h"
@@ -28,8 +27,6 @@ public:
   SpectralWindowRange(
       const ArrayWithUnit<double, 3>& Microwindow_ranges,
       const std::vector<blitz::Array<bool, 1>>& Bad_sample_mask);
-
-  ~SpectralWindowRange() override = default;
 
   //-----------------------------------------------------------------------
   /// The Dispersion is optional. If supplied, we can convert from
@@ -115,4 +112,3 @@ private:
 }
 
 FP_EXPORT_KEY(SpectralWindowRange);
-#endif

@@ -1,5 +1,4 @@
-#ifndef INSTRUMENT_H
-#define INSTRUMENT_H
+#pragma once
 #include "printable.h"
 #include "spectral_window.h"
 #include "array_ad.h"
@@ -18,8 +17,6 @@ class Instrument : public Printable<Instrument>,
                    virtual public StateVectorObserver,
                    public Observable<Instrument> {
 public:
-  ~Instrument() override = default;
-
   void add_observer(Observer<Instrument>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -69,4 +66,3 @@ private:
 
 FP_EXPORT_KEY(Instrument);
 FP_EXPORT_OBSERVER_KEY(Instrument);
-#endif

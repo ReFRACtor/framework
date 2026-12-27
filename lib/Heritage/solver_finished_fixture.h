@@ -1,5 +1,4 @@
-#ifndef SOLVER_FINISHED_FIXTURE_H
-#define SOLVER_FINISHED_FIXTURE_H
+#pragma once
 
 #include "global_fixture.h"
 #include "serialized_configuration_fixture.h"
@@ -23,7 +22,6 @@ namespace FullPhysics {
 class SolverFinishedFixture : public LambertianConfigurationFixture {
 public:
   SolverFinishedFixture();
-  ~SolverFinishedFixture() override = default;
   boost::shared_ptr<ErrorAnalysis> error_analysis;
   boost::shared_ptr<ConnorSolver> solver;
   blitz::Array<double, 1> initial_sv;
@@ -31,4 +29,3 @@ public:
   blitz::Array<double, 2> apriori_cov;
 };
 }
-#endif

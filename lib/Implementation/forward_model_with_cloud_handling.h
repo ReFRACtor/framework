@@ -1,5 +1,4 @@
-#ifndef FORWARD_MODEL_WITH_CLOUD_HANDLING_H
-#define FORWARD_MODEL_WITH_CLOUD_HANDLING_H
+#pragma once
 #include "forward_model.h"
 #include "sub_state_vector_array.h"
 #include "generic_object_with_cloud_handling.h"
@@ -18,7 +17,6 @@ class CloudFraction : public Printable<CloudFraction>,
                       public Observable<CloudFraction> {
 public:
   CloudFraction() = default;
-  ~CloudFraction() override = default;
   void add_observer(Observer<CloudFraction>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -65,7 +63,6 @@ public:
   {
     init(Cfrac, Mapping);
   }
-  ~CloudFractionFromState() override = default;
   std::string sub_state_identifier() const override { return "cloud_fraction"; }
   std::string state_vector_name_i([[maybe_unused]] int i) const override
   {
@@ -123,7 +120,6 @@ public:
   {
     cloud_handling_vector_.push_back(Obj);
   }
-  ~ForwardModelWithCloudHandling() override = default;
   void setup_grid() override { fmodel_->setup_grid(); }
   int num_channels() const override { return fmodel_->num_channels(); }
   SpectralDomain spectral_domain(int sensor_index) const override
@@ -206,4 +202,3 @@ FP_EXPORT_KEY(CloudFraction);
 FP_EXPORT_OBSERVER_KEY(CloudFraction);
 FP_EXPORT_KEY(CloudFractionFromState);
 FP_EXPORT_KEY(SubStateVectorArrayCloudFraction);
-#endif

@@ -1,5 +1,4 @@
-#ifndef SOLAR_MODEL_H
-#define SOLAR_MODEL_H
+#pragma once
 #include "printable.h"
 #include "array_ad.h"
 #include "spectrum.h"
@@ -14,7 +13,6 @@ namespace FullPhysics {
 
 class SolarModel : public SpectrumEffect {
 public:
-  ~SolarModel() override = default;
   virtual Spectrum apply_solar_model(const Spectrum& Spec) const;
 
   //-----------------------------------------------------------------------
@@ -51,4 +49,3 @@ private:
 }
 
 FP_EXPORT_KEY(SolarModel);
-#endif

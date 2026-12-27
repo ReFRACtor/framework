@@ -1,5 +1,4 @@
-#ifndef NLLS_SOLVER_GSL_SM_H
-#define NLLS_SOLVER_GSL_SM_H
+#pragma once
 
 #include <gsl/gsl_multifit_nlinear.h>
 #include "nlls_solver.h"
@@ -52,8 +51,6 @@ public:
   {
   }
 
-  ~NLLSSolverGSLSM() override = default;
-
   void solve() override;
 
   //-----------------------------------------------------------------------
@@ -82,4 +79,3 @@ private:
 }
 
 FP_EXPORT_KEY(NLLSSolverGSLSM);
-#endif

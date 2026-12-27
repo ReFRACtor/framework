@@ -1,5 +1,4 @@
-#ifndef RADIATIVE_TRANSFER_H
-#define RADIATIVE_TRANSFER_H
+#pragma once
 #include "printable.h"
 #include "accumulated_timer.h"
 #include "array_ad.h"
@@ -23,12 +22,15 @@ namespace FullPhysics {
   If the Radiative Transfer code is scalar, then you can either set
   the number_stokes() to 1 and return I, or just set the terms other
   than I to 0.
+
+  Thread safety: the timer is one static object, shared by every
+  instance and changed without a lock by the calculations, const ones
+  included, so two threads can't calculate at the same time even with
+  separate objects.
 *******************************************************************/
 
 class RadiativeTransfer : public Printable<RadiativeTransfer> {
 public:
-  ~RadiativeTransfer() override = default;
-
   //-----------------------------------------------------------------------
   /// Number of stokes parameters we will return in stokes and
   /// stokes_and_jacobian.
@@ -119,4 +121,3 @@ private:
 }
 
 FP_EXPORT_KEY(RadiativeTransfer);
-#endif

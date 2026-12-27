@@ -1,5 +1,4 @@
-#ifndef INSTRUMENT_CORRECTION_H
-#define INSTRUMENT_CORRECTION_H
+#pragma once
 #include "state_vector_observer.h"
 #include "sub_state_vector_array.h"
 #include "spectral_range.h"
@@ -17,8 +16,6 @@ class InstrumentCorrection : public Printable<InstrumentCorrection>,
                              virtual public StateVectorObserver,
                              public Observable<InstrumentCorrection> {
 public:
-  ~InstrumentCorrection() override = default;
-
   void add_observer(Observer<InstrumentCorrection>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -59,4 +56,3 @@ using SubStateVectorArrayInstrumentCorrection =
 FP_EXPORT_KEY(InstrumentCorrection);
 FP_EXPORT_OBSERVER_KEY(InstrumentCorrection);
 FP_EXPORT_KEY(SubStateVectorArrayInstrumentCorrection);
-#endif

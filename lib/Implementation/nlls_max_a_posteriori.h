@@ -1,5 +1,4 @@
-#ifndef NLLS_MAX_A_POSTERIORI_H
-#define NLLS_MAX_A_POSTERIORI_H
+#pragma once
 #include "max_a_posteriori.h"
 #include "nlls_problem.h"
 #include "nlls_problem_state.h"
@@ -22,8 +21,6 @@ public:
     : NLLSProblem(), NLLSProblemState(), MAP(map)
   {
   }
-
-  ~NLLSMaxAPosteriori() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the residual of the NLLS problem
@@ -101,4 +98,3 @@ private:
 }
 
 FP_EXPORT_KEY(NLLSMaxAPosteriori);
-#endif

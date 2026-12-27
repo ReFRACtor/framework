@@ -1,5 +1,4 @@
-#ifndef VLIDORT_INTERFACE_MASTERS_H
-#define VLIDORT_INTERFACE_MASTERS_H
+#pragma once
 
 #include <iostream>
 #include <blitz/array.h>
@@ -52,8 +51,6 @@ public:
     vbrdf_linsup_out_.reset(new VBrdf_Linsup_Outputs());
     vbrdf_sup_outputstatus_.reset(new VBrdf_Output_Exception_Handling());
   }
-
-  ~VBrdf_Linsup_Masters() override = default;
 
   VBrdf_Sup_Inputs& vbrdf_sup_in() { return *vbrdf_sup_in_; }
 
@@ -339,8 +336,6 @@ public:
     vbrdf_sup_outputstatus_.reset(new VBrdf_Output_Exception_Handling());
   }
 
-  ~VBrdf_Sup_Masters() override = default;
-
   VBrdf_Sup_Inputs& vbrdf_sup_in() { return *vbrdf_sup_in_; }
 
   const VBrdf_Sup_Inputs& vbrdf_sup_in() const { return *vbrdf_sup_in_; }
@@ -566,8 +561,6 @@ public:
     vlidort_inputstatus_.reset(new VLidort_Input_Exception_Handling());
   }
 
-  ~VLidort_Inputs() override = default;
-
   VLidort_Sup_Inout& vlidort_sup() { return *vlidort_sup_; }
 
   const VLidort_Sup_Inout& vlidort_sup() const { return *vlidort_sup_; }
@@ -780,8 +773,6 @@ public:
     vlidort_out_.reset(new VLidort_Outputs());
   }
 
-  ~VLidort_Masters() override = default;
-
   VLidort_Fixed_Inputs& vlidort_fixin() { return *vlidort_fixin_; }
 
   const VLidort_Fixed_Inputs& vlidort_fixin() const { return *vlidort_fixin_; }
@@ -989,8 +980,6 @@ public:
     vlidort_linmodin_.reset(new VLidort_Modified_Lininputs());
     vlidort_inputstatus_.reset(new VLidort_Input_Exception_Handling());
   }
-
-  ~VLidort_L_Inputs() override = default;
 
   VLidort_Linsup_Inout& vlidort_linsup() { return *vlidort_linsup_; }
 
@@ -1277,8 +1266,6 @@ public:
     vlidort_linsup_.reset(new VLidort_Linsup_Inout());
     vlidort_linout_.reset(new VLidort_Linoutputs());
   }
-
-  ~VLidort_Lcs_Masters() override = default;
 
   VLidort_Fixed_Inputs& vlidort_fixin() { return *vlidort_fixin_; }
 
@@ -1613,8 +1600,6 @@ public:
     vlidort_linsup_.reset(new VLidort_Linsup_Inout());
     vlidort_linout_.reset(new VLidort_Linoutputs());
   }
-
-  ~VLidort_Lps_Masters() override = default;
 
   VLidort_Fixed_Inputs& vlidort_fixin() { return *vlidort_fixin_; }
 
@@ -1952,8 +1937,6 @@ public:
     vlidort_vbrdfcheck_status_.reset(new VLidort_Exception_Handling());
   }
 
-  ~VLidort_Vbrdf_Sup_Accessories() override = default;
-
   VBrdf_Sup_Outputs& vbrdf_sup_out() { return *vbrdf_sup_out_; }
 
   const VBrdf_Sup_Outputs& vbrdf_sup_out() const { return *vbrdf_sup_out_; }
@@ -2200,5 +2183,3 @@ FP_EXPORT_KEY(VLidort_L_Inputs)
 FP_EXPORT_KEY(VLidort_Lcs_Masters)
 FP_EXPORT_KEY(VLidort_Lps_Masters)
 FP_EXPORT_KEY(VLidort_Vbrdf_Sup_Accessories)
-
-#endif

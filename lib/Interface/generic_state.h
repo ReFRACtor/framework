@@ -1,5 +1,4 @@
-#ifndef GENERIC_STATE_H
-#define GENERIC_STATE_H
+#pragma once
 #include "state_vector_observer.h"
 #include "sub_state_vector_array.h"
 #include "observer.h"
@@ -48,7 +47,6 @@ inline GenericState::~GenericState() = default;
 class GenericStateImpBase : virtual public SubStateVectorArray<GenericState> {
 public:
   GenericStateImpBase() = default;
-  ~GenericStateImpBase() override = default;
 
   std::string sub_state_identifier() const override { return "generic_state"; }
   std::string state_vector_name_i(int i) const override;
@@ -64,5 +62,3 @@ FP_EXPORT_KEY(GenericState);
 FP_EXPORT_OBSERVER_KEY(GenericState);
 FP_EXPORT_KEY(GenericStateImpBase)
 FP_EXPORT_KEY(SubStateVectorArrayGenericState);
-
-#endif

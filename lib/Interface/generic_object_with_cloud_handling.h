@@ -1,5 +1,4 @@
-#ifndef GENERIC_OBJECT_WITH_CLOUD_HANDLING_H
-#define GENERIC_OBJECT_WITH_CLOUD_HANDLING_H
+#pragma once
 #include "printable.h"
 
 namespace FullPhysics {
@@ -17,7 +16,6 @@ public:
     : do_cloud_(Do_cloud)
   {
   }
-  ~GenericObjectWithCloudHandling() override = default;
 
   //-----------------------------------------------------------------------
   /// If true, then do cloud retrieval, otherwise do clear.
@@ -48,4 +46,3 @@ private:
 }
 
 FP_EXPORT_KEY(GenericObjectWithCloudHandling);
-#endif

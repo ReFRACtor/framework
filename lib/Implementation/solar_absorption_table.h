@@ -1,5 +1,4 @@
-#ifndef SOLAR_ABSORPTION_TABLE_H
-#define SOLAR_ABSORPTION_TABLE_H
+#pragma once
 #include "solar_absorption_spectrum.h"
 #include "hdf_file.h"
 #include "linear_interpolate.h"
@@ -16,7 +15,6 @@ class SolarAbsorptionTable : public SolarAbsorptionSpectrum {
 public:
   SolarAbsorptionTable(const HdfFile& Hdf_static_input,
                        const std::string& Hdf_group);
-  ~SolarAbsorptionTable() override = default;
   void print(std::ostream& Os) const override;
   Spectrum
   solar_absorption_spectrum(const SpectralDomain& spec_domain) const override;
@@ -32,4 +30,3 @@ private:
 }
 
 FP_EXPORT_KEY(SolarAbsorptionTable);
-#endif

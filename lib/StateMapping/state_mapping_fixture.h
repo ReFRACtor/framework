@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_FIXTURE_H
-#define STATE_MAPPING_FIXTURE_H
+#pragma once
 
 #include "pressure_sigma.h"
 
@@ -30,5 +29,3 @@ public:
 };
 
 }
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef CHISQ_CONVERGENCE_H
-#define CHISQ_CONVERGENCE_H
+#pragma once
 #include "convergence_check.h"
 
 namespace FullPhysics {
@@ -18,7 +17,6 @@ public:
   explicit ChisqConvergence(double stopping_criteria = 0.001,
                             double dropf = 0.1, double boostf = 10,
                             double min_chisq = 0.01, int max_iteration = 50);
-  ~ChisqConvergence() override = default;
   void convergence_check(const FitStatistic& fit_stat_last,
                          FitStatistic& fit_stat, bool& has_converged,
                          bool& convergence_failed, double& gamma,
@@ -35,4 +33,3 @@ private:
 }
 
 FP_EXPORT_KEY(ChisqConvergence);
-#endif

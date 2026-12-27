@@ -1,5 +1,4 @@
-#ifndef SOLAR_ABSORPTION_SPECTRUM_H
-#define SOLAR_ABSORPTION_SPECTRUM_H
+#pragma once
 #include "printable.h"
 #include "spectrum.h"
 
@@ -10,8 +9,6 @@ namespace FullPhysics {
 
 class SolarAbsorptionSpectrum : public Printable<SolarAbsorptionSpectrum> {
 public:
-  ~SolarAbsorptionSpectrum() override = default;
-
   //-----------------------------------------------------------------------
   /// This calculates the solar absorption spectrum.
   ///
@@ -36,4 +33,3 @@ private:
 }
 
 FP_EXPORT_KEY(SolarAbsorptionSpectrum);
-#endif

@@ -1,5 +1,4 @@
-#ifndef EMPIRICAL_ORTHOGONAL_FUNCTION_H
-#define EMPIRICAL_ORTHOGONAL_FUNCTION_H
+#pragma once
 
 #include "sample_grid.h"
 #include "instrument_correction.h"
@@ -70,7 +69,6 @@ public:
       int Sounding_number, int Order, const std::string& Band_name,
       const std::string& Hdf_group = "Instrument/EmpiricalOrthogonalFunction",
       double Scale_to_stddev = 1e19);
-  ~EmpiricalOrthogonalFunction() override = default;
 
   std::string sub_state_identifier() const override
   {
@@ -147,4 +145,3 @@ private:
 }
 
 FP_EXPORT_KEY(EmpiricalOrthogonalFunction);
-#endif

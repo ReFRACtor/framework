@@ -1,5 +1,4 @@
-#ifndef NLLS_SOLVER_LM_H
-#define NLLS_SOLVER_LM_H
+#pragma once
 
 #include <Eigen/Dense>
 #include "nlls_solver.h"
@@ -134,12 +133,6 @@ public:
                bool vrbs = false);
 
   //-----------------------------------------------------------------------
-  ///  \brief Destructor
-  //-----------------------------------------------------------------------
-
-  ~NLLSSolverLM() override = default;
-
-  //-----------------------------------------------------------------------
   ///  \brief The method that solves the optimization problem.
   ///
   ///  Read the comments on IterativeSolver::solve().
@@ -264,5 +257,3 @@ private:
 }; // class NLLSProblemLM
 
 } // namespace FullPhysics
-
-#endif

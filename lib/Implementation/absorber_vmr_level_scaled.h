@@ -1,5 +1,4 @@
-#ifndef ABSORBER_VMR_LEVEL_SCALED_H
-#define ABSORBER_VMR_LEVEL_SCALED_H
+#pragma once
 #include "absorber_vmr_level.h"
 
 namespace FullPhysics {
@@ -15,7 +14,6 @@ public:
   AbsorberVmrLevelScaled(const boost::shared_ptr<Pressure>& Press,
                          const blitz::Array<double, 1>& Vmr_profile,
                          double Scale, const std::string& Gas_name);
-  ~AbsorberVmrLevelScaled() override = default;
   virtual double scale_factor() const;
   std::string state_vector_name_i(int coeff_idx) const override;
 protected:
@@ -26,4 +24,3 @@ private:
 }
 
 FP_EXPORT_KEY(AbsorberVmrLevelScaled);
-#endif

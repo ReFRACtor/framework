@@ -1,5 +1,4 @@
-#ifndef NAMED_SPECTRUM_H
-#define NAMED_SPECTRUM_H
+#pragma once
 
 #include "spectrum.h"
 #include "observer.h"
@@ -68,4 +67,3 @@ FP_EXPORT_KEY(NamedSpectrum);
 FP_EXPORT_OBSERVER_KEY(NamedSpectrum);
 FP_EXPORT_OBSERVER_KEY(NamedSpectrumPtr);
 FP_EXPORT_OBSERVER_KEY(NamedSpectrumPtrVec);
-#endif

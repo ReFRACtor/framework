@@ -1,5 +1,4 @@
-#ifndef OUTPUT_H
-#define OUTPUT_H
+#pragma once
 #include "printable.h"
 #include <boost/function.hpp>
 #include <blitz/array.h>
@@ -103,7 +102,6 @@ private:
 
 class Output : public Printable<Output> {
 public:
-  ~Output() override = default;
   virtual void print(std::ostream& Os) const { Os << "Output"; }
 
   //-----------------------------------------------------------------------
@@ -275,7 +273,6 @@ private:
 *******************************************************************/
 template<class T> class OutputTemplate : public Output {
 public:
-  ~OutputTemplate() override = default;
 protected:
   void write_data(const std::string& Dataset_name, int Val) override
   {
@@ -367,24 +364,20 @@ private:
 class OutputDouble : public GenericObject {
 public:
   OutputDouble() = default;
-  ~OutputDouble() override = default;
   virtual double f() const = 0;
 };
 
 class OutputBlitz1d : public GenericObject {
 public:
   OutputBlitz1d() = default;
-  ~OutputBlitz1d() override = default;
   virtual blitz::Array<double, 1> f() const = 0;
 };
 
 class OutputBlitz2d : public GenericObject {
 public:
   OutputBlitz2d() = default;
-  ~OutputBlitz2d() override = default;
   virtual blitz::Array<double, 2> f() const = 0;
 };
 }
 
 FP_EXPORT_KEY(Output);
-#endif

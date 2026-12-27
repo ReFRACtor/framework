@@ -1,5 +1,4 @@
-#ifndef SAMPLE_GRID_IMP_BASE_H
-#define SAMPLE_GRID_IMP_BASE_H
+#pragma once
 #include "sample_grid.h"
 #include "sub_state_vector_array.h"
 
@@ -50,4 +49,3 @@ using SubStateVectorArraySampleGrid = SubStateVectorArray<SampleGrid>;
 
 FP_EXPORT_KEY(SampleGridImpBase);
 FP_EXPORT_KEY(SubStateVectorArraySampleGrid);
-#endif

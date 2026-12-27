@@ -1,5 +1,4 @@
-#ifndef DERIVATIVE_TEST_SUPPORT_H
-#define DERIVATIVE_TEST_SUPPORT_H
+#pragma once
 // Helpers for unit tests of functions that calculate derivatives using
 // AutoDerivative or ArrayAd (geocal's derivative_test_support.h, adapted
 // to C++14 and framework's StateVector). These compare the derivative a
@@ -395,4 +394,3 @@ inline ArrayAd<double, 1> flatten(const ArrayAd<double, 1>& A)
 }
 
 } // namespace FullPhysics
-#endif

@@ -1,5 +1,4 @@
-#ifndef INSTRUMENT_DOPPLER_H
-#define INSTRUMENT_DOPPLER_H
+#pragma once
 
 #include <boost/lexical_cast.hpp>
 #include <boost/shared_ptr.hpp>
@@ -49,4 +48,3 @@ private:
 }
 
 FP_EXPORT_KEY(InstrumentDoppler);
-#endif

@@ -1,5 +1,4 @@
-#ifndef PCA_EIGENSOLVER_H
-#define PCA_EIGENSOLVER_H
+#pragma once
 
 #include <vector>
 #include <blitz/array.h>
@@ -10,8 +9,6 @@ namespace FullPhysics {
 
 class PCAEigenSolver : public virtual GenericObject {
 public:
-  ~PCAEigenSolver() override = default;
-
   /// Returns the lograithmic mean of the input data averaged over their second dimension
   /// Each array in the vector will have the size of the first dimension of the data
   /// given to the class originally in the corresponding data index.
@@ -104,5 +101,3 @@ private:
 };
 
 }
-
-#endif

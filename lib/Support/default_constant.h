@@ -1,5 +1,4 @@
-#ifndef DEFAULT_CONSTANT_H
-#define DEFAULT_CONSTANT_H
+#pragma once
 #include "constant.h"
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -10,7 +9,6 @@ unit tests where we just need reasonable values.
 class DefaultConstant : public Constant {
 public:
   DefaultConstant() = default;
-  ~DefaultConstant() override = default;
   void print(std::ostream& Os) const override
   {
     Os << "Default constants for Earth";
@@ -101,4 +99,3 @@ private:
 }
 
 FP_EXPORT_KEY(DefaultConstant);
-#endif

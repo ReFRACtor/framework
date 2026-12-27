@@ -1,5 +1,4 @@
-#ifndef BOOST_RATIONAL_SERIALIZE_SUPPORT_H
-#define BOOST_RATIONAL_SERIALIZE_SUPPORT_H
+#pragma once
 #include "fp_serialize_support.h"
 
 // boost::rational doesn't already have a serialization defined, so
@@ -16,5 +15,3 @@ void load(Archive& ar, boost::rational<T>& R, const unsigned int version);
 using boost_rational_int = boost::rational<int>;
 
 BOOST_SERIALIZATION_SPLIT_FREE(boost_rational_int);
-
-#endif

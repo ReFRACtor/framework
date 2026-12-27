@@ -1,5 +1,4 @@
-#ifndef REFR_INDEX_H
-#define REFR_INDEX_H
+#pragma once
 
 #include <blitz/array.h>
 #include "auto_derivative.h"
@@ -111,7 +110,6 @@ public:
 class SimpleRefractiveIndex : public AtmRefractiveIndex {
 
 public:
-  ~SimpleRefractiveIndex() override = default;
   SimpleRefractiveIndex(double bwpar,
                         const blitz::Array<AutoDerivative<double>, 1>& press,
                         const blitz::Array<AutoDerivative<double>, 1>& temp);
@@ -150,7 +148,6 @@ public:
                      const blitz::Array<AutoDerivative<double>, 1>& temp,
                      const blitz::Array<AutoDerivative<double>, 1>& co2_vmr,
                      const blitz::Array<AutoDerivative<double>, 1>& h2o_vmr);
-  ~OcoRefractiveIndex() override = default;
   int number_level() const override { return press_.rows(); }
   AutoDerivative<double> at_level(int level_index) const override;
   AutoDerivative<double>
@@ -170,5 +167,3 @@ private:
 };
 
 }
-
-#endif

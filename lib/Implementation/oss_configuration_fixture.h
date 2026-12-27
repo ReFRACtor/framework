@@ -1,5 +1,4 @@
-#ifndef OSS_CONFIGURATION_FIXTURE_H
-#define OSS_CONFIGURATION_FIXTURE_H
+#pragma once
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
 #include <boost/make_shared.hpp>
@@ -69,4 +68,3 @@ public:
                      const std::string& Group) const;
 };
 }
-#endif

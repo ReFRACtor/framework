@@ -1,5 +1,4 @@
-#ifndef COST_FUNC_DIFF_STATE_H
-#define COST_FUNC_DIFF_STATE_H
+#pragma once
 #include "cost_func_state.h"
 
 namespace FullPhysics {
@@ -82,4 +81,3 @@ private:
 }
 
 FP_EXPORT_KEY(CostFuncDiffState);
-#endif

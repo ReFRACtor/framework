@@ -1,5 +1,4 @@
-#ifndef POLYNOMIAL_EVAL_H
-#define POLYNOMIAL_EVAL_H
+#pragma once
 
 #include "array_ad.h"
 
@@ -51,4 +50,3 @@ private:
 };
 
 }
-#endif

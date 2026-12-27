@@ -1,5 +1,4 @@
-#ifndef DEEP_COPY_H
-#define DEEP_COPY_H
+#pragma once
 #include "serialize_function.h"
 #include "fp_exception.h"
 #include "generic_object_map.h"
@@ -56,4 +55,3 @@ detached_copy(const boost::shared_ptr<T>& Obj,
 }
 
 }
-#endif

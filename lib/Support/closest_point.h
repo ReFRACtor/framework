@@ -1,5 +1,4 @@
-#ifndef CLOSEST_POINT
-#define CLOSEST_POINT
+#pragma once
 
 #include <blitz/array.h>
 
@@ -31,5 +30,3 @@ blitz::Array<int, 1> closest_point(const blitz::Array<T1, 1>& target,
 }
 
 }
-
-#endif

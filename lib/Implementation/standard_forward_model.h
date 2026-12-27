@@ -1,5 +1,4 @@
-#ifndef STANDARD_FORWARD_MODEL_H
-#define STANDARD_FORWARD_MODEL_H
+#pragma once
 
 #include "forward_model.h"
 #include "forward_model_spectral_grid.h"
@@ -32,8 +31,6 @@ public:
       const std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>>&
           Spectrum_effect =
               std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>>());
-
-  ~StandardForwardModel() override = default;
 
   void setup_grid() override
   {
@@ -137,4 +134,3 @@ private:
 }
 
 FP_EXPORT_KEY(StandardForwardModel);
-#endif

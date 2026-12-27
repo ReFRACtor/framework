@@ -1,5 +1,4 @@
-#ifndef CHAPMAN_BOA_RT_H
-#define CHAPMAN_BOA_RT_H
+#pragma once
 #include "radiative_transfer.h"
 #include "atmosphere_standard.h"
 #include "chapman_boa.h"
@@ -13,7 +12,6 @@ class ChapmanBoaRT;
 class ChapmanBoaRTCache : public CalculationCacheIndexed<ChapmanBoaRT> {
 public:
   ChapmanBoaRTCache() = default;
-  ~ChapmanBoaRTCache() override = default;
   void fill_cache(const ChapmanBoaRT& C, int Spec_index) override;
   boost::shared_ptr<ChapmanBOA> chapman_boa;
 private:
@@ -31,8 +29,6 @@ public:
   ChapmanBoaRT(const boost::shared_ptr<AtmosphereStandard>& Atm,
                const blitz::Array<double, 1>& Sza,
                const SpectralBound& Spec_bound);
-
-  ~ChapmanBoaRT() override = default;
 
   int number_stokes() const override { return 1; }
 
@@ -88,4 +84,3 @@ private:
 }
 
 FP_EXPORT_KEY(ChapmanBoaRT);
-#endif

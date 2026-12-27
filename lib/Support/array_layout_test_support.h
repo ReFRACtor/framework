@@ -1,5 +1,4 @@
-#ifndef ARRAY_LAYOUT_TEST_SUPPORT_H
-#define ARRAY_LAYOUT_TEST_SUPPORT_H
+#pragma once
 #include <blitz/array.h>
 #include <vector>
 
@@ -30,4 +29,3 @@ std::vector<blitz::Array<T, 2>> array_layouts(const blitz::Array<T, 2>& M)
   return {c, fortran, sliced, reversed};
 }
 }
-#endif

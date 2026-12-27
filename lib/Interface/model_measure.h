@@ -1,5 +1,4 @@
-#ifndef MODEL_MEASURE_H
-#define MODEL_MEASURE_H
+#pragma once
 #include "model_state.h"
 
 namespace FullPhysics {
@@ -68,8 +67,6 @@ public:
   //-----------------------------------------------------------------------
 
   ModelMeasure() : msrmnt_does_not_change(true), msrmnt_is_const(true) {}
-
-  ~ModelMeasure() override = default;
 
   void clear() override
   {
@@ -646,4 +643,3 @@ private:
 }
 
 FP_EXPORT_KEY(ModelMeasure);
-#endif

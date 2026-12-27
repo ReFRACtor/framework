@@ -1,5 +1,4 @@
-#ifndef CALCULATION_CACHE_H
-#define CALCULATION_CACHE_H
+#pragma once
 #include "observer.h"
 
 namespace FullPhysics {
@@ -11,7 +10,6 @@ namespace FullPhysics {
 template<class T> class CalculationCache : public CacheInvalidatedObserver {
 public:
   CalculationCache() = default;
-  ~CalculationCache() override = default;
   void fill_cache_if_needed(const T& Owner_Obj)
   {
     if(cache_valid)
@@ -34,7 +32,6 @@ template<class T>
 class CalculationCacheIndexed : public CacheInvalidatedObserver {
 public:
   CalculationCacheIndexed() = default;
-  ~CalculationCacheIndexed() override = default;
   void fill_cache_if_needed(const T& Owner_Obj, int Index)
   {
     if(cache_valid)
@@ -48,5 +45,3 @@ private:
   // go straight to CacheInvalidatedObserver
 };
 }
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef PRINTABLE_H
-#define PRINTABLE_H
+#pragma once
 #include "generic_object.h"
 #include "ostream_pad.h"
 #include <format>
@@ -117,4 +116,3 @@ struct std::formatter<T, char> : std::formatter<std::string_view, char> {
                                                           Ctx);
   }
 };
-#endif

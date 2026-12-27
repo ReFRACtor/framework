@@ -1,5 +1,4 @@
-#ifndef SPURR_BRDF_TYPES_H
-#define SPURR_BRDF_TYPES_H
+#pragma once
 
 namespace FullPhysics {
 
@@ -38,5 +37,3 @@ enum SpurrBrdfType : int {
 };
 
 }
-
-#endif

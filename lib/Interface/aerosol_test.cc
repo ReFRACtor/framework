@@ -24,7 +24,6 @@ public:
     : AerosolExtinctionImpBase("Test", C, P)
   {
   }
-  ~TestAext() override = default;
   std::string model_short_name() const override { return "test"; }
   std::string sub_state_identifier() const override { return "test_aext"; }
   AutoDerivative<double> tot_aod() const
@@ -45,7 +44,6 @@ public:
   // The default constructor, then init
   TestAprop() = default;
   void do_init(const Array<double, 1>& C) { init(C); }
-  ~TestAprop() override = default;
   ArrayAd<double, 1> extinction_coefficient_each_layer(double) const override
   {
     return ArrayAd<double, 1>();

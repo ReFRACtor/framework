@@ -291,6 +291,10 @@ from the plan's table when the bindings change.
   type classes (`Lidort_Fixed_Boolean`, ...) can't be copied, take a reference (in Python, `Brdf_Sup_Inputs(other)`
   is a `TypeError`; it ended the process with a double free); the macros `UNUSED` and
   `UNUSED_FUNCTION` are gone, use `[[maybe_unused]]`.
+* C++: `AbscoHdf`, `AbscoAer` and `AbscoCoeff`'s `wn_extent(wn)` returns `std::pair<const double*, const double*>` (it was
+  `const std::pair<double*, double*>`), and `AbscoInterpolator` takes a `shared_ptr<const Absco>`. A `GenericObject` can be
+  copied only as part of a derived class. The results of `serialize_read` and its variants are `[[nodiscard]]`. Python is
+  unaffected.
 
 ### Removed
 

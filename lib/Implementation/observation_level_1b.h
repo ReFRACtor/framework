@@ -1,5 +1,4 @@
-#ifndef OBSERVATION_LEVEL_1B_H
-#define OBSERVATION_LEVEL_1B_H
+#pragma once
 
 #include "observation.h"
 #include "level_1b.h"
@@ -35,5 +34,3 @@ private:
 }
 
 FP_EXPORT_KEY(ObservationLevel1b);
-
-#endif

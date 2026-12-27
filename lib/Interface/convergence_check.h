@@ -1,5 +1,4 @@
-#ifndef CONVERGENCE_CHECK_H
-#define CONVERGENCE_CHECK_H
+#pragma once
 #include "printable.h"
 #include <blitz/array.h>
 
@@ -190,7 +189,6 @@ inline std::istream& operator>>(std::istream& Is, FitStatistic& Fstat)
 class ConvergenceCheck : public Printable<ConvergenceCheck> {
 public:
   ConvergenceCheck() = default;
-  ~ConvergenceCheck() override = default;
 
   //-----------------------------------------------------------------------
   /// Check for the convergence of a Solver, or if we have taken a
@@ -258,4 +256,3 @@ private:
 
 FP_EXPORT_KEY(FitStatistic);
 FP_EXPORT_KEY(ConvergenceCheck);
-#endif

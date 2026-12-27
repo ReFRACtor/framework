@@ -1,5 +1,4 @@
-#ifndef AEROSOL_EXTINCTION_LOG_H
-#define AEROSOL_EXTINCTION_LOG_H
+#pragma once
 
 #include "aerosol_extinction_level.h"
 #include "pressure.h"
@@ -28,8 +27,6 @@ public:
                        const blitz::Array<double, 1>& Aext,
                        const std::string& Aerosol_name);
 
-  ~AerosolExtinctionLog() override = default;
-
 protected:
   AerosolExtinctionLog() = default;
 private:
@@ -38,4 +35,3 @@ private:
 }
 
 FP_EXPORT_KEY(AerosolExtinctionLog);
-#endif

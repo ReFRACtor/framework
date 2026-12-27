@@ -1,5 +1,4 @@
-#ifndef FORTRAN_RECORD_IMAGE_H
-#define FORTRAN_RECORD_IMAGE_H
+#pragma once
 #include "fp_exception.h"
 #include <boost/filesystem.hpp>
 #include <cstddef>
@@ -44,4 +43,3 @@ void check_fortran_record_image(const T& Obj, const std::string& Data,
   }
 }
 }
-#endif

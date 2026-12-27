@@ -1,5 +1,4 @@
-#ifndef FM_NLLS_PROBLEM
-#define FM_NLLS_PROBLEM
+#pragma once
 #include "nlls_problem.h"
 #include "state_vector.h"
 #include "forward_model.h"
@@ -18,7 +17,6 @@ public:
                 const blitz::Array<double, 1>& Rad_uncer,
                 const blitz::Array<double, 1> X_apriori,
                 const blitz::Array<double, 2> Apriori_cov);
-  ~FmNLLSProblem() override = default;
   int residual_size() const override { return rad.rows() + x_a.rows(); }
   int expected_parameter_size() const override { return x_a.rows(); }
   blitz::Array<double, 1> residual() override;
@@ -37,4 +35,3 @@ private:
 }
 
 FP_EXPORT_KEY(FmNLLSProblem);
-#endif

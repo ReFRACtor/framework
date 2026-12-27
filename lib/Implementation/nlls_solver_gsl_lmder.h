@@ -1,5 +1,4 @@
-#ifndef NLLS_SOLVER_GSL_LMDER_H
-#define NLLS_SOLVER_GSL_LMDER_H
+#pragma once
 #include "nlls_solver_gsl.h"
 
 namespace FullPhysics {
@@ -32,8 +31,6 @@ public:
     init(p, max_cost_function_calls, dx_tol_abs, dx_tol_rel, g_tol, vrbs);
   }
 
-  ~NLLSSolverGSLLMDER() override = default;
-
   //-----------------------------------------------------------------------
   /// Print description of object.
   //-----------------------------------------------------------------------
@@ -51,4 +48,3 @@ private:
 };
 }
 FP_EXPORT_KEY(NLLSSolverGSLLMDER);
-#endif

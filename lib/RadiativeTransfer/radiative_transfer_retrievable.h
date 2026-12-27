@@ -1,5 +1,4 @@
-#ifndef RADIATIVE_TRANSFER_RETRIEVABLE_H
-#define RADIATIVE_TRANSFER_RETRIEVABLE_H
+#pragma once
 
 #include "state_vector_observer.h"
 #include "observer.h"
@@ -17,7 +16,6 @@ class RadiativeTransferRetrievable
     public Observable<RadiativeTransferRetrievable> {
 public:
   RadiativeTransferRetrievable() = default;
-  ~RadiativeTransferRetrievable() override = default;
 
   void add_observer(Observer<RadiativeTransferRetrievable>& Obs) override
   {
@@ -45,4 +43,3 @@ private:
 
 FP_EXPORT_KEY(RadiativeTransferRetrievable);
 FP_EXPORT_OBSERVER_KEY(RadiativeTransferRetrievable);
-#endif

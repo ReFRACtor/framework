@@ -1,5 +1,4 @@
-#ifndef GAS_VMR_APRIORI_H
-#define GAS_VMR_APRIORI_H
+#pragma once
 
 #include <blitz/array.h>
 
@@ -74,5 +73,3 @@ private:
 };
 
 }
-
-#endif

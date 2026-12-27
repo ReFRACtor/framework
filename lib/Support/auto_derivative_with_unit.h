@@ -1,5 +1,4 @@
-#ifndef AUTO_DERIVATIVE_WITH_UNIT_H
-#define AUTO_DERIVATIVE_WITH_UNIT_H
+#pragma once
 #include "printable.h"
 #include "auto_derivative.h"
 #include "double_with_unit.h"
@@ -85,4 +84,3 @@ private:
 using AutoDerivativeWithUnitDouble = AutoDerivativeWithUnit<double>;
 }
 FP_EXPORT_KEY(AutoDerivativeWithUnitDouble);
-#endif

@@ -1,5 +1,4 @@
-#ifndef GROUND_COXMUNK_PLUS_LAMB_H
-#define GROUND_COXMUNK_PLUS_LAMB_H
+#pragma once
 
 #include "ground_lambertian.h"
 #include "ground_coxmunk.h"
@@ -51,4 +50,3 @@ private:
 }
 
 FP_EXPORT_KEY(GroundCoxmunkPlusLambertian);
-#endif

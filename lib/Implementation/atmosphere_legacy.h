@@ -1,5 +1,4 @@
-#ifndef ATMOSPHERE_LEGACY_H
-#define ATMOSPHERE_LEGACY_H
+#pragma once
 
 #include "rt_atmosphere.h"
 
@@ -104,7 +103,6 @@ public:
                    const std::vector<boost::shared_ptr<Altitude>>& altv,
                    const boost::shared_ptr<Constant>& C);
 
-  ~AtmosphereLegacy() override = default;
   ArrayAdWithUnit<double, 1> altitude(int spec_index) const override;
   int number_spectrometer() const override
   {
@@ -338,4 +336,3 @@ private:
                                               int numscat) const;
 };
 }
-#endif

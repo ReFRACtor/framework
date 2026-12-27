@@ -25,7 +25,6 @@ public:
     : ModelMeasure(Msrmnt, Cov), MaxAPosteriori(Apriori, Apriori_cov)
   {
   }
-  ~MapProblem() override = default;
   int expected_parameter_size() const override { return 5; }
   void model_eval() override
   {

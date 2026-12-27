@@ -10,7 +10,6 @@ using namespace blitz;
 class PrintNotify : public Observer<Pressure> {
 public:
   PrintNotify() = default;
-  ~PrintNotify() override = default;
   void notify_update(const Pressure& P) override
   {
     std::cerr << "Notify_update: " << P << "\n";

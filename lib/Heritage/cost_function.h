@@ -1,5 +1,4 @@
-#ifndef COST_FUNCTION_H
-#define COST_FUNCTION_H
+#pragma once
 #include "printable.h"
 #include <blitz/array.h>
 
@@ -9,8 +8,6 @@ namespace FullPhysics {
 *******************************************************************/
 class CostFunction : public Printable<CostFunction> {
 public:
-  ~CostFunction() override = default;
-
   //-----------------------------------------------------------------------
   /// For the given value of X, calculate the residuals and jacobians.
   ///
@@ -40,4 +37,3 @@ private:
 };
 }
 FP_EXPORT_KEY(CostFunction);
-#endif

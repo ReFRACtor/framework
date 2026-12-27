@@ -1,5 +1,4 @@
-#ifndef CONNOR_SOLVER_H
-#define CONNOR_SOLVER_H
+#pragma once
 #include "cost_function.h"
 #include "convergence_check.h"
 #include "observer.h"
@@ -49,6 +48,10 @@ namespace FullPhysics {
   This class is an Observable, any registered Observer will get
   notified after each iteration of the solver. This can be used to do
   things like add iteration output or extra logging.
+
+  Thread safety: rcond is a static member shared by every solver. Nothing
+  changes it after it is initialized, so it doesn't stop two solvers from
+  running at once.
 *******************************************************************/
 
 class ConnorSolverState;
@@ -72,7 +75,6 @@ public:
       convergence_check_(Conv), gamma_initial(Gamma_initial)
   {
   }
-  ~ConnorSolver() override = default;
 
   void add_observer(Observer<ConnorSolver>& Obs) override
   {
@@ -375,7 +377,6 @@ public:
       fstat_(Fstat)
   {
   }
-  ~ConnorSolverState() override = default;
   void print(std::ostream& Os) const { Os << "ConnorSolverState"; }
   const blitz::Array<double, 1>& x_i() const { return x_i_; }
   const blitz::Array<double, 1>& x_a() const { return x_a_; }
@@ -425,4 +426,3 @@ FP_EXPORT_KEY(ConnorSolver);
 FP_EXPORT_OBSERVER_KEY(ConnorSolver);
 
 FP_EXPORT_KEY(ConnorSolverState);
-#endif

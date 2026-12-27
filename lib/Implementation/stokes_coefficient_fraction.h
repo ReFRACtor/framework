@@ -1,5 +1,4 @@
-#ifndef STOKES_COEFFICIENT_FRACTION_H
-#define STOKES_COEFFICIENT_FRACTION_H
+#pragma once
 
 #include "stokes_coefficient_imp_base.h"
 #include <boost/lexical_cast.hpp>
@@ -15,7 +14,6 @@ public:
   StokesCoefficientFraction(
       const blitz::Array<double, 2>& Stokes_coeff_parallel,
       const blitz::Array<double, 1>& Coeffs);
-  ~StokesCoefficientFraction() override = default;
   void print(std::ostream& Os) const override;
   std::string sub_state_identifier() const override
   {
@@ -50,4 +48,3 @@ private:
 }
 
 FP_EXPORT_KEY(StokesCoefficientFraction);
-#endif

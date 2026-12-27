@@ -1,5 +1,4 @@
-#ifndef PCLOUD_DIRECT_H
-#define PCLOUD_DIRECT_H
+#pragma once
 
 #include "pcloud.h"
 #include "sub_state_vector_array.h"
@@ -16,7 +15,6 @@ public:
   explicit PcloudDirect(const ArrayWithUnit<double, 1>& pcloud,
                         boost::shared_ptr<StateMapping> in_map =
                             boost::make_shared<StateMappingLinear>());
-  ~PcloudDirect() override = default;
 
   AutoDerivativeWithUnit<double>
   pressure_cloud(int sensor_index) const override;
@@ -36,4 +34,3 @@ using SubStateVectorArrayPcloud = SubStateVectorArray<Pcloud>;
 
 FP_EXPORT_KEY(PcloudDirect)
 FP_EXPORT_KEY(SubStateVectorArrayPcloud);
-#endif

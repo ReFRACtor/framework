@@ -1,5 +1,4 @@
-#ifndef SPECTRUM_SAMPLING_FIXED_SPACING_H
-#define SPECTRUM_SAMPLING_FIXED_SPACING_H
+#pragma once
 
 #include "spectrum_sampling.h"
 
@@ -47,7 +46,6 @@ public:
   {
   }
 
-  ~SpectrumSamplingFixedSpacing() override = default;
   SpectralDomain
   spectral_domain(int spec_index, const SpectralDomain& Lowres_grid,
                   const DoubleWithUnit& Edge_extension) const override;
@@ -64,4 +62,3 @@ private:
 }
 
 FP_EXPORT_KEY(SpectrumSamplingFixedSpacing);
-#endif

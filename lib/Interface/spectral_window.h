@@ -1,5 +1,4 @@
-#ifndef SPECTRAL_WINDOW_H
-#define SPECTRAL_WINDOW_H
+#pragma once
 
 #include "printable.h"
 #include <blitz/array.h>
@@ -26,8 +25,6 @@ namespace FullPhysics {
 *******************************************************************/
 class SpectralWindow : public Printable<SpectralWindow> {
 public:
-  ~SpectralWindow() override = default;
-
   SpectralDomain apply(const SpectralDomain& Grid, int Spec_index) const;
   Spectrum apply(const Spectrum& Spec, int Spec_index) const;
 
@@ -58,4 +55,3 @@ private:
 }
 
 FP_EXPORT_KEY(SpectralWindow);
-#endif

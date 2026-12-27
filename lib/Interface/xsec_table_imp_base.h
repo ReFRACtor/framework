@@ -1,5 +1,4 @@
-#ifndef XSEC_TABLE_IMP_BASE_H
-#define XSEC_TABLE_IMP_BASE_H
+#pragma once
 
 #include "xsec_table.h"
 
@@ -77,5 +76,3 @@ private:
 }
 
 FP_EXPORT_KEY(XSecTableImpBase);
-
-#endif

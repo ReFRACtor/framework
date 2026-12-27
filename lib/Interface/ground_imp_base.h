@@ -1,5 +1,4 @@
-#ifndef GROUND_IMP_BASE_H
-#define GROUND_IMP_BASE_H
+#pragma once
 #include "ground.h"
 #include "sub_state_vector_array.h"
 
@@ -49,4 +48,3 @@ using SubStateVectorArrayGround = SubStateVectorArray<Ground>;
 
 FP_EXPORT_KEY(GroundImpBase);
 FP_EXPORT_KEY(SubStateVectorArrayGround);
-#endif

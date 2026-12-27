@@ -1,5 +1,4 @@
-#ifndef SUB_STATE_VECTOR_OBSERVER_H
-#define SUB_STATE_VECTOR_OBSERVER_H
+#pragma once
 
 #include "state_vector_observer.h"
 
@@ -22,7 +21,6 @@ namespace FullPhysics {
 
 class SubStateVectorObserver : virtual public StateVectorObserver {
 public:
-  ~SubStateVectorObserver() override = default;
   void notify_update(const StateVector& Sv) override;
   void state_vector_name(const StateVector& Sv,
                          blitz::Array<std::string, 1>& Sv_name) const override;
@@ -179,5 +177,3 @@ private:
 }
 
 FP_EXPORT_KEY(SubStateVectorObserver);
-
-#endif

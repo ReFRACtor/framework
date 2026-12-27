@@ -1,5 +1,4 @@
-#ifndef ILS_H
-#define ILS_H
+#pragma once
 #include "state_vector_observer.h"
 #include "double_with_unit.h"
 #include "spectral_domain.h"
@@ -14,8 +13,6 @@ class Ils : public Printable<Ils>,
             virtual public StateVectorObserver,
             public Observable<Ils> {
 public:
-  ~Ils() override = default;
-
   void add_observer(Observer<Ils>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -87,5 +84,3 @@ private:
 
 FP_EXPORT_KEY(Ils);
 FP_EXPORT_OBSERVER_KEY(Ils);
-
-#endif

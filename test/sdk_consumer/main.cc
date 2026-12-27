@@ -74,8 +74,8 @@ int main()
   blitz::Array<double, 1> x(1);
   x = 2.0;
   check(m2->name() == "consumer" &&
-            std::abs(m2->mapped_state(ArrayAd<double, 1>(x))(0).value() -
-                     6.0) < 1e-12,
+            std::abs(m2->mapped_state(ArrayAd<double, 1>(x))(0).value() - 6.0) <
+                1e-12,
         "a class of this program written and read as StateMapping");
 
   bool caught = false;

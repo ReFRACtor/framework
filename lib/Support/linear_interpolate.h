@@ -1,5 +1,4 @@
-#ifndef LINEAR_INTERPOLATE_H
-#define LINEAR_INTERPOLATE_H
+#pragma once
 #include "printable.h"
 #include "fp_exception.h"
 #include "auto_derivative.h"
@@ -241,4 +240,3 @@ FP_EXPORT_KEY(LinearInterpolate_double_double);
 // FP_EXPORT_KEY(Return1Point_double_auto_derivative_double);
 // FP_EXPORT_KEY(LinearInterpolate2Point_double_auto_derivative_double);
 // FP_EXPORT_KEY(LinearInterpolate_double_auto_derivative_double);
-#endif

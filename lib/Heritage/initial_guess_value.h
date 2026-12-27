@@ -1,5 +1,4 @@
-#ifndef INITIAL_GUESS_VALUE_H
-#define INITIAL_GUESS_VALUE_H
+#pragma once
 #include "composite_initial_guess.h"
 
 namespace FullPhysics {
@@ -14,7 +13,6 @@ namespace FullPhysics {
 class InitialGuessValue : public InitialGuessBuilder {
 public:
   InitialGuessValue() = default;
-  ~InitialGuessValue() override = default;
   int number_element() const override { return apriori_.rows(); }
   void build_initial_value(blitz::Array<double, 1>& v,
                            int index) const override;
@@ -92,4 +90,3 @@ private:
 };
 }
 FP_EXPORT_KEY(InitialGuessValue);
-#endif

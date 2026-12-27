@@ -52,7 +52,6 @@ public:
 
     BOOST_CHECK_EQUAL(gas_names.size(), ref_vmr.cols());
   }
-  ~RefVmrFixture() override = default;
 
   Array<double, 2> ref_vmr;
   std::vector<std::string> gas_names;

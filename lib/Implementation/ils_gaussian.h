@@ -1,5 +1,4 @@
-#ifndef ILS_GAUSSIAN_H
-#define ILS_GAUSSIAN_H
+#pragma once
 #include "ils_function.h"
 
 namespace FullPhysics {
@@ -15,7 +14,6 @@ public:
   {
     gamma = a / std::numbers::sqrt2;
   }
-  ~IlsGaussian() override = default;
 
   void ils(const AutoDerivative<double>& wn_center,
            const blitz::Array<double, 1>& wn,
@@ -163,4 +161,3 @@ void ils_coefs(double wn_center, Array<double,1> wn,
 
 FP_EXPORT_KEY(IlsGaussian);
 FP_CLASS_VERSION(IlsGaussian, 1);
-#endif

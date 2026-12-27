@@ -1,5 +1,4 @@
-#ifndef STOKES_COEFFICIENT_CONSTANT_H
-#define STOKES_COEFFICIENT_CONSTANT_H
+#pragma once
 #include "stokes_coefficient.h"
 
 namespace FullPhysics {
@@ -12,7 +11,6 @@ class StokesCoefficientConstant : public StokesCoefficient {
 public:
   explicit StokesCoefficientConstant(
       const blitz::Array<double, 2>& Stokes_coeff);
-  ~StokesCoefficientConstant() override = default;
   void print(std::ostream& Os) const override;
   ArrayAd<double, 2> stokes_coefficient() const override
   {
@@ -35,4 +33,3 @@ private:
 }
 
 FP_EXPORT_KEY(StokesCoefficientConstant);
-#endif

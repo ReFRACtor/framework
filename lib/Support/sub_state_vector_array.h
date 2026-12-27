@@ -1,5 +1,4 @@
-#ifndef SUB_STATE_VECTOR_ARRAY_H
-#define SUB_STATE_VECTOR_ARRAY_H
+#pragma once
 #include "sub_state_vector_observer.h"
 #include "state_mapping_linear.h"
 #include <blitz/array.h>
@@ -68,8 +67,6 @@ public:
     coeff_t(0) = Coeff;
     init(coeff_t, in_map);
   }
-
-  ~SubStateVectorArray() override = default;
 
   //-----------------------------------------------------------------------
   /// Return state vector name for ith entry in coeff.
@@ -228,8 +225,6 @@ public:
     init(coeff_t, in_map);
   }
 
-  ~SubStateVectorArray2() override = default;
-
   //-----------------------------------------------------------------------
   /// Return state vector name for ith entry in coeff.
   //-----------------------------------------------------------------------
@@ -356,5 +351,3 @@ protected:
   }                                                                            \
                                                                                \
   FP_IMPLEMENT(Type);
-
-#endif

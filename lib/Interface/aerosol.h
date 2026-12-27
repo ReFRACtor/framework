@@ -1,5 +1,4 @@
-#ifndef AEROSOL_H
-#define AEROSOL_H
+#pragma once
 #include "state_vector_observer.h"
 #include "accumulated_timer.h"
 #include "pressure.h"
@@ -19,13 +18,17 @@ namespace FullPhysics {
   instance AerosolOptical, so the functions are what AtmosphereStandard
   needs. But we may perhaps want to modify this in the future to be
   more general. 
+
+  Thread safety: the timer is one static object, shared by every
+  instance and changed without a lock by the calculations, const ones
+  included, so two threads can't calculate at the same time even with
+  separate objects.
 *******************************************************************/
 
 class Aerosol : public Printable<Aerosol>,
                 virtual public StateVectorObserver,
                 public Observable<Aerosol> {
 public:
-  ~Aerosol() override = default;
   // Used as a convenience to collect timing information to report in
   // logging
   static AccumulatedTimer timer;
@@ -125,4 +128,3 @@ private:
 
 FP_EXPORT_KEY(Aerosol);
 FP_EXPORT_OBSERVER_KEY(Aerosol);
-#endif

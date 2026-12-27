@@ -1,5 +1,4 @@
-#ifndef MODEL_MEASURE_BARD_H
-#define MODEL_MEASURE_BARD_H
+#pragma once
 #include "model_measure.h"
 
 namespace FullPhysics {
@@ -11,8 +10,6 @@ namespace FullPhysics {
 class ModelMeasureBard : virtual public ModelMeasure {
 
 public:
-  ~ModelMeasureBard() override = default;
-
   void model_eval() override;
 
   void jacobian_eval() override;
@@ -41,4 +38,3 @@ private:
 }
 
 FP_EXPORT_KEY(ModelMeasureBard);
-#endif

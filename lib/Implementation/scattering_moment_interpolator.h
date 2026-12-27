@@ -1,5 +1,4 @@
-#ifndef SCATTER_MOMENT_INTERPOLATOR_H
-#define SCATTER_MOMENT_INTERPOLATOR_H
+#pragma once
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
 #include <map>
@@ -119,4 +118,3 @@ private:
 
 FP_EXPORT_KEY(ScatteringMomentInterpolate2Point);
 FP_EXPORT_KEY(ScatteringMomentInterpolate);
-#endif

@@ -1,5 +1,4 @@
-#ifndef VLIDORT_INTERFACE_TYPES_H
-#define VLIDORT_INTERFACE_TYPES_H
+#pragma once
 
 #include <iostream>
 #include <blitz/array.h>
@@ -12235,4 +12234,3 @@ private:
 };
 
 }
-#endif

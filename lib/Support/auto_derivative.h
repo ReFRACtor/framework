@@ -1,5 +1,4 @@
-#ifndef AUTO_DERIVATIVE_H
-#define AUTO_DERIVATIVE_H
+#pragma once
 #include "fp_exception.h"
 #include "printable.h"
 #include <cmath>
@@ -10,7 +9,10 @@
 namespace FullPhysics {
 template<class T> class AutoDerivative;
 }
-// So that Blitz's array expressions find them
+// Overloads in namespace std, which the C++ standard doesn't allow. They are
+// here on purpose: Blitz's math functors (sqrt of an array and the like) call
+// std::sqrt by its qualified name, so an overload in FullPhysics, which
+// argument-dependent lookup would find, is never looked for.
 // NOLINTBEGIN(bugprone-std-namespace-modification)
 namespace std { // Math functions are in std:: namespace.
 FullPhysics::AutoDerivative<double>
@@ -691,7 +693,7 @@ using AutoDerivativeDouble = AutoDerivative<double>;
 //-----------------------------------------------------------------------
 /// Math functions.
 //-----------------------------------------------------------------------
-// So that Blitz's array expressions find them
+// In namespace std for Blitz's array expressions, see the top of this file
 // NOLINTBEGIN(bugprone-std-namespace-modification)
 namespace std { // Math functions are in std:: namespace.
 
@@ -888,5 +890,3 @@ pow2(const FullPhysics::AutoDerivative<double>& base)
 }
 
 FP_EXPORT_KEY(AutoDerivativeDouble);
-
-#endif

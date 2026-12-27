@@ -244,6 +244,7 @@ undecided, yes, no, not applicable.
 | 232 | Lua: `ConnorSolverMAP.create(..., Gamma_initial)` passed the initial gamma as the constructor's argument before it, `vrbs`, so the solver started from gamma 0 (and was verbose for any other value) | C++ `connor_solver_map/create_gamma_initial` | F1 step 5, 2026-12-26 (`bugprone-narrowing-conversions`) | fixed | | ported 2026-12-26 (`e626a0ae`; the maintainer the same day), changes results of Lua configurations with a gamma |
 | 233 | `HdfFileGenerating`'s destructor renames the file and throws if it can't: an exception out of a destructor ends the process | C++ `hdf_file_generating/rename_failure` | F1 step 5, 2026-12-26 (`bugprone-exception-escape`) | fixed: the destructor logs the error, `close()` still throws | | ported 2026-12-26 (`e626a0ae`; the maintainer the same day), crash |
 | 234 | Arrays read through a raw pointer as if stored in C order. The ground classes (`GroundLambertian`, `GroundEmissivityPolynomial`, `GroundRossLi`, `GroundBrdf*`) took wrong coefficients, silently, from a Fortran-ordered or sliced table, and read outside of a reversed one. `NonuniformSpectrumSampling` and `ErrorAnalysis::signal_level` sorted outside of a reversed array (Blitz's `copy()` keeps the direction) | C++ `ground_*/coefficient_layout`, `ground_brdf/kernel_parameter_layout`, `nonuniform_spectrum_sampling/reversed_grid`, `error_analysis/signal_level_reversed`, `linear_algebra/flatten_c_order_test` | F1 step 5, 2026-12-26 (the search for sorts of array holders) | fixed: `flatten_c_order`, copies into a new array | refractor-muses passes C-ordered tables | ported 2026-12-26 (`9e5d08bc`; the maintainer the same day), wrong results |
+| 235 | `RayleighGreekMoment::array(depolar_fact)` calculates its array on the first call and returns that one ever after, so a second call with another depolarization factor gets the first one's array | none yet (`l_rad_driver_test.cc:322` asks for 0.03 and gets 0.0279 when the whole suite runs) | F1 step 11, 2026-12-26 (reading the static) | open; the class comment says it | none in the library, which only uses the default factor | not proposed |
 
 ## 2026-11-24: the framework development environment (FT0, environment)
 
@@ -3277,3 +3278,47 @@ library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583
 * **Golden archives byte for byte** (`fresh_write`, `rewrite_identical` and the eight fixtures). The docstring files are the
   same but for one entry of a private `serialize`.
 * **Done**: clean build (892 files), 291 suites, Python 2616 passed, 11 skipped, 109 xfailed, every row of `check_all.sh debug` ok.
+
+## 2026-12-26: F1 steps 9 and 9a, CMake targets and the C++ SDK
+
+* **Targets:** `refractor`, `refractor_test_objects` (now made in `lib/`, where its sources are),
+  `refractor_build_options`, `refractor_sanitizers`, `refractor_wrapper_sanitizers`, `refractor_thirdparty`,
+  `refractor_lua`; no directory settings or `PARENT_SCOPE` lists but `swig_rules/`'s own (shared, F5 deletes it).
+  Imported targets for all but the RT libraries, which stay library files behind `refractor_thirdparty`.
+* **Shown to change nothing:** each of the 893 objects has the same flags (but `-fno-openmp`, now Fortran's only; Python's
+  and numpy's headers as system headers; an unused include directory), and the 60,410 exported symbols, the libraries
+  each binary needs, and the 883 SWIG output files are identical.
+* **Not `FILE_SET HEADERS`** (the plan asked for it): installing one puts `include/refractor` itself on the user's
+  include path, against question 64's `refractor/x.h`.
+* **`test/sdk_consumer`** found, each fixed: 78 files including framework's own headers as `<x.h>`; installed headers
+  that need test-only headers; three that only compile in a SWIG wrapper (now in `share/refractor/swig`); no way for the
+  linker to find LIDORT and libgfortran (`-rpath-link` in the package; conda's `LDFLAGS` hide it). It fails on a package
+  without `find_dependency(GSL)`, with `include/refractor` exported, and with an absolute path. It passes with clang.
+* `check_all.sh` rows `sdk` (every build) and `editable` (question 45 (2)); `ci_local.sh nobindings` (45 (1)); the options
+  with no configuration have their reasons in `ci_local.sh` (45 (3), (4)).
+* **Checks:** debug clean, every row ok (892 files, 291 suites, Python 2616). clang16: SDK, Python (2612) and golden ok; one
+  C++ test failed, `fp_exception/range_check_caller` (gcc and clang differ on the line of a macro's argument; the test
+  fixed), and new warnings since step 2b (Boost.Test's `__COUNTER__`, off for clang; two deprecated copies, fixed in step
+  10; one shadowed name). nobindings: C++, SDK and golden ok, its first warnings baseline written.
+
+**Question 43, `_FORTIFY_SOURCE=2` in Release, timed** (best of 5, the Dec 25 library against one with steps 9 and 10):
+the forward model +0.5%, Python -1.0%, `absco_hdf/timing` +3.4%, `ils_instrument_timing/timing` +3.0%, the rest within
+1.5%. Then the same source with and without the option, run in turn: `absco_hdf` 0.0% (12 each), ILS +1.3% (8 each; the
+ranges overlap), forward model +0.5% (3 each, inside the spread). So the option isn't `absco_hdf`'s 17 ms; that cause is
+**open**. Whether the option stays is with the maintainer.
+
+## 2026-12-26: F1 steps 10 and 11, class design idioms and thread safety
+
+* **`#pragma once`** in every header of `lib/` and the RT templates (`swig_rules/`'s are shared and keep their guards).
+* **Rule of zero:** 370 `~X() override = default;` removed, and the empty bodies in the Lua and OSS classes. Kept where the
+  class has its own copy operations. The script that did it missed the four class templates among those (`ArrayAd`,
+  `ArrayAdWithUnit`, `ArrayWithUnit`, `AutoDerivative`); clang-tidy's special-member check found them, put back.
+* **The Blitz copy rule** pinned by `array_ad/swap_by_value`. Nothing in `lib/` sorts, swaps or erases array holders by value.
+* **`GenericObject`'s copy is protected** (the skeleton's form). **`[[nodiscard]]`** on `serialize_read*`, in the shared
+  `swig_rules/lib/serialize_function.h` as the skeleton has it; two tests ignored the result.
+* **`const_cast`:** `Observable`'s lists are `mutable`, the Absco grid pointers `const double*` (`wn_extent` too, a virtual
+  function: release note), `AbscoInterpolator` holds a `const Absco`. What is left goes to GSL, `std::stacktrace` and
+  Fortran functions that take non-const pointers, and two tests.
+* **`namespace std` overloads:** the reason is at the top of `auto_derivative.h`.
+* **Step 11:** "Thread safety:" in the four classes with a static timer, `AccumulatedTimer`, `Logger`, the two Connor solvers
+  (`rcond` is static but never changed), `SpurrRt` and `RayleighGreekMoment`; "Threads" in the README. Bug 235 found.

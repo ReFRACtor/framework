@@ -1,5 +1,4 @@
-#ifndef ABSORBER_H
-#define ABSORBER_H
+#pragma once
 #include "absorber_vmr.h"
 #include "state_vector_observer.h"
 #include "observer.h"
@@ -23,12 +22,16 @@ class Altitude;
   a timer in this class. This class keeps track of the time used in
   the optical_depth_each_layer function. Other classes can make use of
   this information for logging if desired.
+
+  Thread safety: the timer is one static object, shared by every
+  instance and changed without a lock by the calculations, const ones
+  included, so two threads can't calculate at the same time even with
+  separate objects.
 *******************************************************************/
 class Absorber : public Printable<Absorber>,
                  virtual public StateVectorObserver,
                  public Observable<Absorber> {
 public:
-  ~Absorber() override = default;
   static AccumulatedTimer timer;
   void add_observer(Observer<Absorber>& Obs) override
   {
@@ -121,4 +124,3 @@ private:
 
 FP_EXPORT_KEY(Absorber);
 FP_EXPORT_OBSERVER_KEY(Absorber);
-#endif

@@ -1,5 +1,4 @@
-#ifndef NLLS_SOLVER_GSL_H
-#define NLLS_SOLVER_GSL_H
+#pragma once
 #include <gsl/gsl_multifit_nlin.h>
 #include "nlls_solver.h"
 
@@ -31,8 +30,6 @@ public:
       Dx_tol_rel(dx_tol_rel), G_tol(g_tol)
   {
   }
-
-  ~NLLSSolverGSL() override = default;
 
   void solve() override;
 
@@ -72,4 +69,3 @@ private:
 }
 
 FP_EXPORT_KEY(NLLSSolverGSL);
-#endif

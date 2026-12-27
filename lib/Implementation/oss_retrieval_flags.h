@@ -1,5 +1,4 @@
-#ifndef OSS_RETRIEVAL_FLAGS_H
-#define OSS_RETRIEVAL_FLAGS_H
+#pragma once
 
 #include <vector>
 #include <blitz/array.h>
@@ -24,8 +23,6 @@ public:
       reflectivity_flags_(Reflectivity_flags)
   {
   }
-
-  virtual ~OssRetrievalFlags() {}
 
   const blitz::Array<int, 1> temp_levels() const { return temp_levels_; }
   const blitz::Array<bool, 1> skin_temp_sensors() const
@@ -62,5 +59,3 @@ private:
   /* TODO: Add support for clouds */
 };
 }
-
-#endif

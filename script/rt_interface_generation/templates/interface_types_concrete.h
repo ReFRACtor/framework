@@ -1,7 +1,6 @@
 {% from "constructor_def.macro" import constructor -%}
 {% from "include_array.macro" import includes -%}
-#ifndef {{ file_name|upper }}_H
-#define {{ file_name|upper }}_H
+#pragma once
 
 #include <iostream>
 #include <blitz/array.h>
@@ -158,4 +157,3 @@ private:
 {% endfor %}
 
 }
-#endif

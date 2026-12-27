@@ -1,5 +1,4 @@
-#ifndef LEVEL_1B_INFO_H
-#define LEVEL_1B_INFO_H
+#pragma once
 
 #include "fp_time.h"
 #include "level_1b.h"
@@ -68,8 +67,6 @@ public:
   static DoubleWithUnit obs_distance(boost::shared_ptr<Level1b>, double lat,
                                      double lon, int spec_index = 0);
 
-  ~Level1bInfo() override = default;
-
 private:
   //-----------------------------------------------------------------------
   /// Internal comparator for use in sorting level1b observations by lat/lon
@@ -98,5 +95,3 @@ private:
 }
 
 FP_EXPORT_KEY(Level1bInfo);
-
-#endif

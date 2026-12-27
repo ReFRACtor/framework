@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_BASIS_MATRIX_H
-#define STATE_MAPPING_BASIS_MATRIX_H
+#pragma once
 
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
@@ -23,7 +22,6 @@ public:
   explicit StateMappingBasisMatrix(const blitz::Array<double, 2> Basis_matrix);
   StateMappingBasisMatrix(const blitz::Array<double, 2> Basis_matrix,
                           const blitz::Array<double, 2>& Inverse_basis_matrix);
-  ~StateMappingBasisMatrix() override = default;
 
   ArrayAd<double, 1>
   mapped_state(const ArrayAd<double, 1>& retrieval_values) const override;
@@ -58,5 +56,3 @@ private:
 }
 
 FP_EXPORT_KEY(StateMappingBasisMatrix);
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef RADIANCE_SCALING_LINEAR_FIT_H
-#define RADIANCE_SCALING_LINEAR_FIT_H
+#pragma once
 #include "radiance_scaling.h"
 #include "double_with_unit.h"
 #include "spectral_range.h"
@@ -34,8 +33,6 @@ public:
   {
   }
 
-  ~RadianceScalingLinearFit() override = default;
-
   void apply_correction(const SpectralDomain& Pixel_grid,
                         const std::vector<int>& Pixel_list,
                         SpectralRange& Radiance) const override;
@@ -61,4 +58,3 @@ private:
 }
 
 FP_EXPORT_KEY(RadianceScalingLinearFit);
-#endif

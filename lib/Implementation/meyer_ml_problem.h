@@ -1,5 +1,4 @@
-#ifndef MEYER_ML_PROBLEM
-#define MEYER_ML_PROBLEM
+#pragma once
 #include "max_likelihood.h"
 #include "model_measure_meyer.h"
 
@@ -10,7 +9,6 @@ class MeyerMLProblem : virtual public MaxLikelihood,
 public:
   MeyerMLProblem(const blitz::Array<double, 1>& measurement,
                  const blitz::Array<double, 1>& measurement_error_cov);
-  ~MeyerMLProblem() override = default;
   void print(std::ostream& Os) const override { Os << "MeyerMLProblem"; }
 private:
   MeyerMLProblem() = default;
@@ -19,4 +17,3 @@ private:
 }
 
 FP_EXPORT_KEY(MeyerMLProblem);
-#endif

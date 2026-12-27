@@ -1,5 +1,4 @@
-#ifndef SCALE_CLOUD_DIRECT_H
-#define SCALE_CLOUD_DIRECT_H
+#pragma once
 
 #include "scale_cloud.h"
 #include "sub_state_vector_array.h"
@@ -15,7 +14,6 @@ public:
   explicit ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud,
                             boost::shared_ptr<StateMapping> in_map =
                                 boost::make_shared<StateMappingLinear>());
-  ~ScaleCloudDirect() override = default;
 
   AutoDerivative<double> scale_cloud(int sensor_index) const override;
 
@@ -33,4 +31,3 @@ using SubStateVectorArrayScaleCloud = SubStateVectorArray<ScaleCloud>;
 
 FP_EXPORT_KEY(ScaleCloudDirect)
 FP_EXPORT_KEY(SubStateVectorArrayScaleCloud);
-#endif

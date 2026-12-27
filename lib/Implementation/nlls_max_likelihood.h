@@ -1,5 +1,4 @@
-#ifndef NLLS_MAX_LIKELIHOOD_H
-#define NLLS_MAX_LIKELIHOOD_H
+#pragma once
 #include "max_likelihood.h"
 #include "nlls_problem.h"
 #include "nlls_problem_state.h"
@@ -22,8 +21,6 @@ public:
     : NLLSProblem(), NLLSProblemState(), ML(ml)
   {
   }
-
-  ~NLLSMaxLikelihood() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the residual of the NLLS problem
@@ -97,4 +94,3 @@ private:
 };
 }
 FP_EXPORT_KEY(NLLSMaxLikelihood);
-#endif

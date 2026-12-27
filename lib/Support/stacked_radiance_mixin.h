@@ -1,5 +1,4 @@
-#ifndef STACKED_RADIANCE_MIXIN_H
-#define STACKED_RADIANCE_MIXIN_H
+#pragma once
 
 #include "spectral_domain.h"
 #include "spectrum.h"
@@ -10,8 +9,6 @@ namespace FullPhysics {
 
 class StackedRadianceMixin : public Printable<StackedRadianceMixin> {
 public:
-  ~StackedRadianceMixin() override = default;
-
   //-----------------------------------------------------------------------
   /// Number of spectral channels
   //-----------------------------------------------------------------------
@@ -72,4 +69,3 @@ private:
 }
 
 FP_EXPORT_KEY(StackedRadianceMixin);
-#endif

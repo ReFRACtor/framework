@@ -1,5 +1,4 @@
-#ifndef SIMPLE_FIXED_SPECTRUM_SAMPLING_H
-#define SIMPLE_FIXED_SPECTRUM_SAMPLING_H
+#pragma once
 
 #include "spectrum_sampling.h"
 #include "fp_exception.h"
@@ -22,8 +21,6 @@ public:
                               double wn_start3, double wn_end3,
                               double wn_step3);
 
-  ~SimpleFixedSpectrumSampling() override = default;
-
   //-----------------------------------------------------------------------
   /// Wave numbers to use for the given spectrometer.
   //-----------------------------------------------------------------------
@@ -44,4 +41,3 @@ private:
 }
 
 FP_EXPORT_KEY(SimpleFixedSpectrumSampling);
-#endif

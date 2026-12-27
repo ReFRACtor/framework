@@ -1,5 +1,4 @@
-#ifndef STRING_VECTOR_TO_CHAR_H
-#define STRING_VECTOR_TO_CHAR_H
+#pragma once
 #include <vector>
 #include <string>
 #include "generic_object.h"
@@ -23,4 +22,3 @@ private:
   std::string str_vec_to_c_str(std::vector<std::string> names) const;
 };
 }
-#endif

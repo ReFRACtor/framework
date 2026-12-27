@@ -10,7 +10,6 @@ BOOST_FIXTURE_TEST_SUITE(composite_initial_guess, GlobalFixture)
 class InitialGuessBuilderTest : public InitialGuessBuilder {
 public:
   InitialGuessBuilderTest(int start, int num) : s(start), n(num) {}
-  ~InitialGuessBuilderTest() override = default;
   int number_element() const override { return n; }
   void build_initial_value(blitz::Array<double, 1>& v, int index) const override
   {

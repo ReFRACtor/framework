@@ -1,5 +1,4 @@
-#ifndef ABSORBER_VMR_SCALED_H
-#define ABSORBER_VMR_SCALED_H
+#pragma once
 #include "absorber_vmr_imp_base.h"
 
 namespace FullPhysics {
@@ -15,7 +14,6 @@ public:
   AbsorberVmrScaled(const boost::shared_ptr<Pressure>& Press, double Scale,
                     const std::string& Gas_name);
 
-  ~AbsorberVmrScaled() override = default;
   void print(std::ostream& Os) const override;
 
   std::string sub_state_identifier() const override
@@ -66,4 +64,3 @@ private:
 }
 
 FP_EXPORT_KEY(AbsorberVmrScaled);
-#endif

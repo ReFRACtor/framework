@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_OFFSET_H
-#define STATE_MAPPING_OFFSET_H
+#pragma once
 
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
@@ -23,8 +22,6 @@ public:
 
   StateMappingOffset(double Offset, blitz::Array<double, 1> Offsetee)
     : map_name("offset"), initial_offset_(Offset), offsetee_(Offsetee) {};
-
-  ~StateMappingOffset() override = default;
 
   double initial_offset() const { return initial_offset_; }
   const blitz::Array<double, 1>& offsetee() const { return offsetee_; }
@@ -57,4 +54,3 @@ private:
 }
 
 FP_EXPORT_KEY(StateMappingOffset);
-#endif

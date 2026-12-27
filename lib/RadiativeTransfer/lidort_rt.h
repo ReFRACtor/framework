@@ -1,5 +1,4 @@
-#ifndef LIDORT_RT_H
-#define LIDORT_RT_H
+#pragma once
 
 #include "lidort_rt_driver.h"
 #include "spurr_rt.h"
@@ -56,4 +55,3 @@ private:
 }
 
 FP_EXPORT_KEY(LidortRt);
-#endif

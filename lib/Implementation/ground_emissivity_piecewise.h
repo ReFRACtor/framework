@@ -1,5 +1,4 @@
-#ifndef GROUND_EMISSIVITY_PIECEWISE_H
-#define GROUND_EMISSIVITY_PIECEWISE_H
+#pragma once
 
 #include "ground_piecewise.h"
 
@@ -32,4 +31,3 @@ private:
 };
 }
 FP_EXPORT_KEY(GroundEmissivityPiecewise);
-#endif

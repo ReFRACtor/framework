@@ -1,5 +1,4 @@
-#ifndef SOLAR_DOPPLER_SHIFT_L1B_H
-#define SOLAR_DOPPLER_SHIFT_L1B_H
+#pragma once
 #include "solar_doppler_shift.h"
 #include "fp_time.h"
 #include "double_with_unit.h"
@@ -20,8 +19,6 @@ public:
       const DoubleWithUnit& Solar_distance,
       const DoubleWithUnit& Solar_relative_velocity,
       bool Apply_doppler_shift = true);
-
-  ~SolarDopplerShiftDistanceVelocity() override = default;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -58,4 +55,3 @@ private:
 }
 
 FP_EXPORT_KEY(SolarDopplerShiftDistanceVelocity);
-#endif

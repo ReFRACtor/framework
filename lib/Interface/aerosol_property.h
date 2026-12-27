@@ -1,5 +1,4 @@
-#ifndef AEROSOL_PROPERTY_H
-#define AEROSOL_PROPERTY_H
+#pragma once
 #include "state_vector_observer.h"
 #include "pressure.h"
 #include "relative_humidity.h"
@@ -27,7 +26,6 @@ class AerosolProperty : public Printable<AerosolProperty>,
                         virtual public StateVectorObserver,
                         public Observable<AerosolProperty> {
 public:
-  ~AerosolProperty() override = default;
   void add_observer(Observer<AerosolProperty>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -80,4 +78,3 @@ private:
 
 FP_EXPORT_KEY(AerosolProperty);
 FP_EXPORT_OBSERVER_KEY(AerosolProperty);
-#endif

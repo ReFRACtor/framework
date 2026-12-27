@@ -1,5 +1,4 @@
-#ifndef LUABIND_OBJECT_H
-#define LUABIND_OBJECT_H
+#pragma once
 #include "printable.h"
 #include "register_lua.h"
 #include "fp_exception.h"
@@ -21,7 +20,7 @@ class LuabindObject;
 *******************************************************************/
 class BridgeLuabindAndGenericBase {
 public:
-  virtual ~BridgeLuabindAndGenericBase() {}
+  virtual ~BridgeLuabindAndGenericBase() = default;
 
   //-----------------------------------------------------------------------
   /// Create a LuabindObject from the given type, or return a null
@@ -97,8 +96,6 @@ public:
     : ls(V.lua_state()), obj(V.object())
   {
   }
-
-  virtual ~LuabindObject() {}
 
   void print(std::ostream& Os) const { Os << "LuabindObject"; }
 
@@ -476,7 +473,6 @@ template<class T>
 class BridgeLuabindAndGeneric : public BridgeLuabindAndGenericBase {
 public:
   BridgeLuabindAndGeneric() {}
-  virtual ~BridgeLuabindAndGeneric() {}
   virtual boost::shared_ptr<LuabindObject>
   luabind_object(const boost::shared_ptr<LuaState>& Ls,
                  const boost::shared_ptr<GenericObject>& Obj) const
@@ -519,4 +515,3 @@ public:
 };
 
 }
-#endif

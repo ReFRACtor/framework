@@ -1,5 +1,4 @@
-#ifndef HDF_FILE_GENERATING_H
-#define HDF_FILE_GENERATING_H
+#pragma once
 #include "hdf_file.h"
 #include <boost/shared_ptr.hpp>
 
@@ -33,4 +32,3 @@ private:
   boost::shared_ptr<HdfFile> hdf_file_;
 };
 }
-#endif

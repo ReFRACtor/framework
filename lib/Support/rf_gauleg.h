@@ -1,5 +1,4 @@
-#ifndef RF_GAULEG_H
-#define RF_GAULEG_H
+#pragma once
 
 #include <blitz/array.h>
 #include "auto_derivative.h"
@@ -11,5 +10,3 @@ void rf_gauleg(AutoDerivative<double> X1, AutoDerivative<double> X2,
                blitz::Array<AutoDerivative<double>, 1>& W, int KNUM);
 
 }
-
-#endif

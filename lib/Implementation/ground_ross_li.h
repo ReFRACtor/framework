@@ -1,5 +1,4 @@
-#ifndef GROUND_ROSS_LI_H
-#define GROUND_ROSS_LI_H
+#pragma once
 
 #include "ground_imp_base.h"
 
@@ -122,4 +121,3 @@ private:
 
 FP_EXPORT_KEY(GroundRossLi);
 FP_CLASS_VERSION(GroundRossLi, 1);
-#endif

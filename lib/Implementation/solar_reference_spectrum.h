@@ -1,5 +1,4 @@
-#ifndef SOLAR_REF_SPEC_H
-#define SOLAR_REF_SPEC_H
+#pragma once
 
 #include <boost/shared_ptr.hpp>
 
@@ -30,8 +29,6 @@ public:
   explicit SolarReferenceSpectrum(
       const boost::shared_ptr<Spectrum>& reference_spectrum,
       const boost::shared_ptr<SolarDopplerShift>& doppler_shift = nullptr);
-
-  ~SolarReferenceSpectrum() override = default;
 
   //-----------------------------------------------------------------------
   /// The SolarDopplerShift object used by this class.
@@ -66,4 +63,3 @@ private:
 }
 
 FP_EXPORT_KEY(SolarReferenceSpectrum);
-#endif

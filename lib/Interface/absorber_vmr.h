@@ -1,5 +1,4 @@
-#ifndef ABSORBER_VMR_H
-#define ABSORBER_VMR_H
+#pragma once
 #include "state_vector_observer.h"
 #include "auto_derivative.h"
 #include "pressure.h"
@@ -18,7 +17,6 @@ class AbsorberVmr : public Printable<AbsorberVmr>,
                     virtual public StateVectorObserver,
                     public Observable<AbsorberVmr> {
 public:
-  ~AbsorberVmr() override = default;
   void add_observer(Observer<AbsorberVmr>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -56,4 +54,3 @@ private:
 
 FP_EXPORT_KEY(AbsorberVmr);
 FP_EXPORT_OBSERVER_KEY(AbsorberVmr);
-#endif

@@ -1,5 +1,4 @@
-#ifndef BAD_SAMPLE_NOISE_MODEL_H
-#define BAD_SAMPLE_NOISE_MODEL_H
+#pragma once
 #include "noise_model.h"
 #include <boost/shared_ptr.hpp>
 
@@ -53,4 +52,3 @@ private:
 }
 
 FP_EXPORT_KEY(BadSampleNoiseModel);
-#endif

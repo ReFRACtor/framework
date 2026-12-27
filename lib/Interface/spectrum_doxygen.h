@@ -1,3 +1,4 @@
+#pragma once
 namespace FullPhysics {
 /*! \page spectrumdoxygen Spectrum related classes
  

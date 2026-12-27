@@ -1,5 +1,4 @@
-#ifndef SPECTRUM_EFFECT_IMP_BASE_H
-#define SPECTRUM_EFFECT_IMP_BASE_H
+#pragma once
 #include "spectrum_effect.h"
 #include "sub_state_vector_array.h"
 
@@ -16,8 +15,6 @@ namespace FullPhysics {
 class SpectrumEffectImpBase
   : virtual public SubStateVectorArray<SpectrumEffect> {
 public:
-  ~SpectrumEffectImpBase() override = default;
-
   void print(std::ostream& Os,
              [[maybe_unused]] bool Short_form = false) const override
   {
@@ -55,4 +52,3 @@ using SubStateVectorArraySpectrumEffect = SubStateVectorArray<SpectrumEffect>;
 
 FP_EXPORT_KEY(SpectrumEffectImpBase);
 FP_EXPORT_KEY(SubStateVectorArraySpectrumEffect);
-#endif

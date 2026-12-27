@@ -6,7 +6,6 @@ using namespace FullPhysics;
 
 class LogImpTest : public LogImp {
 public:
-  ~LogImpTest() override = default;
   void flush([[maybe_unused]] log_level l) override
   {
     res = os.str();

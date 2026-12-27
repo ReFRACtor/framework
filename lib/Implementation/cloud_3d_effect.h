@@ -1,5 +1,4 @@
-#ifndef CLOUD_3D_EFFECT_H
-#define CLOUD_3D_EFFECT_H
+#pragma once
 
 #include <boost/lexical_cast.hpp>
 #include <boost/shared_ptr.hpp>
@@ -66,4 +65,3 @@ private:
 }
 
 FP_EXPORT_KEY(Cloud3dEffect);
-#endif

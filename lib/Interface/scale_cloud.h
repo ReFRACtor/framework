@@ -1,5 +1,4 @@
-#ifndef SCALE_CLOUD_H
-#define SCALE_CLOUD_H
+#pragma once
 #include "state_vector_observer.h"
 #include "observer.h"
 #include "auto_derivative.h"
@@ -13,8 +12,6 @@ class ScaleCloud : public Printable<ScaleCloud>,
                    virtual public StateVectorObserver,
                    public Observable<ScaleCloud> {
 public:
-  ~ScaleCloud() override = default;
-
   void add_observer(Observer<ScaleCloud>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -38,4 +35,3 @@ private:
 }
 FP_EXPORT_KEY(ScaleCloud);
 FP_EXPORT_OBSERVER_KEY(ScaleCloud);
-#endif

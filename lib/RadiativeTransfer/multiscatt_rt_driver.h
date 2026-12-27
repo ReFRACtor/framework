@@ -1,5 +1,4 @@
-#ifndef MULTISCATT_RT_DRIVER_H
-#define MULTISCATT_RT_DRIVER_H
+#pragma once
 
 #include "spurr_rt_driver.h"
 #include "spurr_interface_types.h"
@@ -108,5 +107,3 @@ private:
 }
 
 FP_EXPORT_KEY(MultiScattRtDriver);
-
-#endif

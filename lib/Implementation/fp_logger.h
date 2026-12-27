@@ -1,5 +1,4 @@
-#ifndef FP_LOGGER_H
-#define FP_LOGGER_H
+#pragma once
 #include "logger.h"
 #include <iostream>
 
@@ -19,12 +18,9 @@ public:
     : verbosity_level_(Verbosity_level)
   {
   }
-  ~FpLogger() override = default;
   void flush(log_level l) override;
   std::ostream* stream() override { return &std::cout; }
 private:
   int verbosity_level_;
 };
 }
-
-#endif

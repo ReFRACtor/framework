@@ -1,5 +1,4 @@
-#ifndef ANGLE_UTIL_H
-#define ANGLE_UTIL_H
+#pragma once
 
 #include <math.h>
 
@@ -26,5 +25,3 @@ DoubleWithUnit scattering_angle(const DoubleWithUnit& observation_zenith_angle,
   return DoubleWithUnit(sca_deg, units::deg);
 }
 }
-
-#endif

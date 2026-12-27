@@ -1,5 +1,4 @@
-#ifndef LEVEL_1B_SAMPLE_COEFFICIENT_H
-#define LEVEL_1B_SAMPLE_COEFFICIENT_H
+#pragma once
 #include "level_1b.h"
 #include "spectral_domain.h"
 #include "array_ad.h"
@@ -24,8 +23,6 @@ namespace FullPhysics {
 class Level1bSampleCoefficient : public Level1b {
 
 public:
-  ~Level1bSampleCoefficient() override = default;
-
   //-----------------------------------------------------------------------
   /// Number of samples of data corresponding to the sample_grid size for
   //  a given instrument channel
@@ -75,5 +72,3 @@ private:
 } // End of FullPhysics namespace
 
 FP_EXPORT_KEY(Level1bSampleCoefficient);
-
-#endif

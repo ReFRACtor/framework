@@ -1,5 +1,4 @@
-#ifndef DISPERSION_FIT_H
-#define DISPERSION_FIT_H
+#pragma once
 #include "level_1b_sample_coefficient.h"
 
 namespace FullPhysics {
@@ -37,4 +36,3 @@ private:
   mutable blitz::Array<double, 1> shift_;
 };
 }
-#endif

@@ -1,5 +1,4 @@
-#ifndef SPURR_RT_H
-#define SPURR_RT_H
+#pragma once
 
 #include "spurr_rt_driver.h"
 #include "radiative_transfer_single_wn.h"
@@ -11,6 +10,10 @@ namespace FullPhysics {
 /****************************************************************/ /**
   Abstract Interface for Rt classes based on Spurr driver 
   implementations
+
+  Thread safety: none. The LIDORT family's Fortran keeps work arrays of
+  its own, and serialize_full_state is one flag for the process, so only
+  one thread can use these classes, even with separate objects.
  *******************************************************************/
 
 class SpurrRt : public RadiativeTransferSingleWn,
@@ -209,4 +212,3 @@ private:
 }
 
 FP_EXPORT_KEY(SpurrRt);
-#endif

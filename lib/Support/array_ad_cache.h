@@ -1,5 +1,4 @@
-#ifndef ARRAY_AD_CACHE_H
-#define ARRAY_AD_CACHE_H
+#pragma once
 
 #include <map>
 #include "array_ad.h"
@@ -32,7 +31,6 @@ template<class K, class T, int D>
 class ArrayAdMapCache : public ArrayAdCache<K, T, D> {
 public:
   ArrayAdMapCache() = default;
-  ~ArrayAdMapCache() override = default;
   ArrayAd<T, D> operator[](const K& key) const override
   {
     typename std::map<K, ArrayAd<T, D>>::const_iterator value_it;
@@ -184,5 +182,3 @@ private:
 };
 
 }
-
-#endif

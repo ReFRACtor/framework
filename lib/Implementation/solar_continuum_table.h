@@ -1,5 +1,4 @@
-#ifndef SOLAR_CONTINUUM_TABLE_H
-#define SOLAR_CONTINUUM_TABLE_H
+#pragma once
 #include "hdf_file.h"
 #include "solar_continuum_spectrum.h"
 #include "linear_interpolate.h"
@@ -17,7 +16,6 @@ class SolarContinuumTable : public SolarContinuumSpectrum {
 public:
   SolarContinuumTable(const HdfFile& F, const std::string& Hdf_group,
                       bool Convert_from_photon = true);
-  ~SolarContinuumTable() override = default;
   void print(std::ostream& Os) const override;
   Spectrum
   solar_continuum_spectrum(const SpectralDomain& spec_domain) const override;
@@ -33,4 +31,3 @@ private:
 }
 
 FP_EXPORT_KEY(SolarContinuumTable);
-#endif

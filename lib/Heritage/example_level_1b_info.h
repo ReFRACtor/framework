@@ -1,5 +1,4 @@
-#ifndef EXAMPLE_L1B_INFO_H
-#define EXAMPLE_L1B_INFO_H
+#pragma once
 
 #include <memory>
 #include "hdf_file.h"
@@ -31,4 +30,3 @@ private:
 }
 
 FP_EXPORT_KEY(ExampleLevel1bInfo);
-#endif

@@ -1,5 +1,4 @@
-#ifndef SOLAR_DOPPLER_SHIFT_H
-#define SOLAR_DOPPLER_SHIFT_H
+#pragma once
 #include "printable.h"
 #include "double_with_unit.h"
 #include "spectral_domain.h"
@@ -12,8 +11,6 @@ namespace FullPhysics {
 *******************************************************************/
 class SolarDopplerShift : public Printable<SolarDopplerShift> {
 public:
-  ~SolarDopplerShift() override = default;
-
   //-----------------------------------------------------------------------
   /// Return Earth-Sun distance.
   /// \return Earth-Sun distance.
@@ -36,4 +33,3 @@ private:
 }
 
 FP_EXPORT_KEY(SolarDopplerShift);
-#endif

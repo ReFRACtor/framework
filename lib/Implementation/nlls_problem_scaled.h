@@ -1,5 +1,4 @@
-#ifndef NLLS_PROBLEM_SCALEDH
-#define NLLS_PROBLEM_SCALEDH
+#pragma once
 #include "nlls_problem.h"
 #include <boost/shared_ptr.hpp>
 
@@ -18,8 +17,6 @@ public:
 
   NLLSProblemScaled(const blitz::Array<double, 1>& s,
                     const boost::shared_ptr<NLLSProblem>& p);
-
-  ~NLLSProblemScaled() override = default;
 
   //-----------------------------------------------------------------------
   /// Return the residual of the scaled NLLS problem
@@ -114,4 +111,3 @@ private:
 };
 }
 FP_EXPORT_KEY(NLLSProblemScaled);
-#endif

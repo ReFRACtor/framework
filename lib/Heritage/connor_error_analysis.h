@@ -1,5 +1,4 @@
-#ifndef CONNOR_ERROR_ANALYSIS_H
-#define CONNOR_ERROR_ANALYSIS_H
+#pragma once
 #include "connor_solver.h"
 #include "error_analysis.h"
 
@@ -16,7 +15,6 @@ public:
                       const boost::shared_ptr<RtAtmosphere>& Atm,
                       const boost::shared_ptr<ForwardModel>& Fm,
                       const boost::shared_ptr<Observation>& Inst_meas);
-  ~ConnorErrorAnalysis() override = default;
   blitz::Array<double, 1> residual() const override
   {
     return solver->residual();
@@ -39,4 +37,3 @@ private:
   boost::shared_ptr<ConnorSolver> solver;
 };
 }
-#endif

@@ -526,7 +526,6 @@ Array<double, 2> AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
   firstIndex i1;
   secondIndex i2;
   thirdIndex i3;
-  Range ra(Range::all());
   fill_tau_gas_cache(); // Calculate part independent of wn if
   // needed.
 
@@ -704,7 +703,6 @@ AbsorberAbsco::AbsorberAbsco(
       << "   Gas_absorption size: " << Gas_absorption.size() << "\n";
     throw e;
   }
-  Range ra(Range::all());
   press->add_observer(*this);
   temp->add_observer(*this);
   for(boost::shared_ptr<Altitude>& a : alt)

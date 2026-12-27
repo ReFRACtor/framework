@@ -1,5 +1,4 @@
-#ifndef VLIDORT_RT_DRIVER_H
-#define VLIDORT_RT_DRIVER_H
+#pragma once
 
 #include "multiscatt_rt_driver.h"
 #include "vlidort_brdf_driver.h"
@@ -101,5 +100,3 @@ private:
 }
 
 FP_EXPORT_KEY(VLidortRtDriver);
-
-#endif

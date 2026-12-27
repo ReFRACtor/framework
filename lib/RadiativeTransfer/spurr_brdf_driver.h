@@ -1,5 +1,4 @@
-#ifndef SPURR_BRDF_DRIVER_H
-#define SPURR_BRDF_DRIVER_H
+#pragma once
 
 #include <boost/shared_ptr.hpp>
 #include <blitz/array.h>
@@ -102,5 +101,3 @@ private:
 }
 
 FP_EXPORT_KEY(SpurrBrdfDriver);
-
-#endif

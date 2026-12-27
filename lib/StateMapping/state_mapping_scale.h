@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_SCALE_H
-#define STATE_MAPPING_SCALE_H
+#pragma once
 
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
@@ -25,7 +24,6 @@ public:
   {
   }
 
-  ~StateMappingScale() override = default;
   double initial_scale_factor() const { return initial_scale_factor_; }
   const blitz::Array<double, 1>& scalee() const { return scalee_; }
 
@@ -58,5 +56,3 @@ private:
 }
 
 FP_EXPORT_KEY(StateMappingScale);
-
-#endif

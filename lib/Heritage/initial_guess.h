@@ -1,5 +1,4 @@
-#ifndef INITIAL_GUESS_H
-#define INITIAL_GUESS_H
+#pragma once
 #include "printable.h"
 #include <blitz/array.h>
 
@@ -11,8 +10,6 @@ namespace FullPhysics {
 *******************************************************************/
 class InitialGuess : public Printable<InitialGuess> {
 public:
-  ~InitialGuess() override = default;
-
   //-----------------------------------------------------------------------
   /// Return the initial state vector to use.
   //-----------------------------------------------------------------------
@@ -42,4 +39,3 @@ private:
 }
 
 FP_EXPORT_KEY(InitialGuess);
-#endif

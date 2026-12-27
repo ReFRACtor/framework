@@ -1,5 +1,4 @@
-#ifndef RADIATIVE_TRANSFER_SINGLE_WN_H
-#define RADIATIVE_TRANSFER_SINGLE_WN_H
+#pragma once
 #include "radiative_transfer_fixed_stokes_coefficient.h"
 #include "rt_atmosphere.h"
 
@@ -21,7 +20,6 @@ namespace FullPhysics {
 class RadiativeTransferSingleWn
   : public RadiativeTransferFixedStokesCoefficient {
 public:
-  ~RadiativeTransferSingleWn() override = default;
   boost::shared_ptr<RtAtmosphere> atmosphere_ptr() const { return atm; }
 
   //-----------------------------------------------------------------------
@@ -111,4 +109,3 @@ private:
 };
 }
 FP_EXPORT_KEY(RadiativeTransferSingleWn);
-#endif

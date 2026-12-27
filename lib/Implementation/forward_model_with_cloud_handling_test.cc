@@ -16,7 +16,6 @@ using namespace blitz;
 
 class PrintSpectrum : public Observer<boost::shared_ptr<NamedSpectrum>> {
 public:
-  ~PrintSpectrum() override = default;
   void notify_update(const boost::shared_ptr<NamedSpectrum>& S) override
   {
     std::cerr << S->name() << ": " << S->spectral_range().data() << "\n";

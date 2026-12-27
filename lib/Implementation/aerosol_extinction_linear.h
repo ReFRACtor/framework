@@ -1,5 +1,4 @@
-#ifndef AEROSOL_EXTINCTION_LINEAR_H
-#define AEROSOL_EXTINCTION_LINEAR_H
+#pragma once
 
 #include "aerosol_extinction_level.h"
 #include <boost/lexical_cast.hpp>
@@ -27,8 +26,6 @@ public:
                           const blitz::Array<double, 1>& Aext,
                           const std::string& Aerosol_name);
 
-  ~AerosolExtinctionLinear() override = default;
-
 protected:
   AerosolExtinctionLinear() = default;
 private:
@@ -37,4 +34,3 @@ private:
 }
 
 FP_EXPORT_KEY(AerosolExtinctionLinear);
-#endif

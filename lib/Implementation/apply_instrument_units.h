@@ -1,5 +1,4 @@
-#ifndef APPLY_INSTRUMENT_UNITS_H
-#define APPLY_INSTRUMENT_UNITS_H
+#pragma once
 
 #include "instrument_correction.h"
 
@@ -37,5 +36,3 @@ private:
 }
 
 FP_EXPORT_KEY(ApplyInstrumentUnits);
-
-#endif

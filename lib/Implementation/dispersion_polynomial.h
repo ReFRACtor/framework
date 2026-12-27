@@ -1,5 +1,4 @@
-#ifndef DISPERSION_POLYNOMIAL_H
-#define DISPERSION_POLYNOMIAL_H
+#pragma once
 #include "sample_grid_imp_base.h"
 #include "unit.h"
 #include "polynomial_eval.h"
@@ -35,7 +34,6 @@ public:
                        const std::string& Band_name,
                        boost::shared_ptr<StateMapping> Mapping =
                            boost::make_shared<StateMappingLinear>());
-  ~DispersionPolynomial() override = default;
 
   //-----------------------------------------------------------------------
   /// Dispersion offset. This is just coeff(0), but we wrap this for use
@@ -102,4 +100,3 @@ private:
 }
 
 FP_EXPORT_KEY(DispersionPolynomial);
-#endif

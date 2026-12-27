@@ -1,5 +1,4 @@
-#ifndef PLANCK_H
-#define PLANCK_H
+#pragma once
 
 #include "auto_derivative.h"
 
@@ -11,5 +10,3 @@ AutoDerivative<double> planck(double wn, double temperature,
                               blitz::Array<double, 1>& gradient);
 
 }
-
-#endif

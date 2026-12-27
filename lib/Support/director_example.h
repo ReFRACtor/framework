@@ -1,5 +1,4 @@
-#ifndef DIRECTOR_EXAMPLE_H
-#define DIRECTOR_EXAMPLE_H
+#pragma once
 #include "printable.h"
 #include <boost/shared_ptr.hpp>
 #include <boost/weak_ptr.hpp>
@@ -53,7 +52,6 @@ public:
     : a_(V)
   {
   }
-  ~DirectorExampleWeakPtr() override = default;
   void print(std::ostream& Os) const
   {
     Os << "----------------------\n";
@@ -136,4 +134,3 @@ private:
 FP_EXPORT_KEY(DirectorExample);
 FP_EXPORT_KEY(DirectorExampleWeakPtr);
 FP_EXPORT_KEY(DirectorExampleUser);
-#endif

@@ -1,5 +1,4 @@
-#ifndef TEMPERATURE_H
-#define TEMPERATURE_H
+#pragma once
 #include "state_vector_observer.h"
 #include "observer.h"
 #include "auto_derivative.h"
@@ -23,7 +22,6 @@ class Temperature : public Printable<Temperature>,
                     virtual public StateVectorObserver,
                     public Observable<Temperature> {
 public:
-  ~Temperature() override = default;
   void add_observer(Observer<Temperature>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -75,5 +73,3 @@ private:
 
 FP_EXPORT_KEY(Temperature);
 FP_EXPORT_OBSERVER_KEY(Temperature);
-
-#endif

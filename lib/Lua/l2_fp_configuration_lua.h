@@ -1,5 +1,4 @@
-#ifndef L2_FP_CONFIGURATION_LUA_H
-#define L2_FP_CONFIGURATION_LUA_H
+#pragma once
 #include "l2_fp_configuration.h"
 #include "lua_state.h"
 
@@ -72,7 +71,6 @@ public:
       output_name_(Argc > 1 ? Argv[1] : "out.h5")
   {
   }
-  virtual ~L2FpConfigurationLua() {}
   virtual boost::shared_ptr<LogImp> logger() const
   {
     return ls->globals()["logger"].value_ptr<LogImp>();
@@ -127,4 +125,3 @@ private:
   mutable boost::shared_ptr<Output> out_iteration;
 };
 }
-#endif

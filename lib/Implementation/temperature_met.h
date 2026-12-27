@@ -1,5 +1,4 @@
-#ifndef TEMPERATURE_MET_H
-#define TEMPERATURE_MET_H
+#pragma once
 #include "temperature_offset.h"
 #include "meteorology.h"
 
@@ -13,7 +12,6 @@ class TemperatureMet : virtual public TemperatureOffset {
 public:
   TemperatureMet(const boost::shared_ptr<Meteorology>& Met_file,
                  const boost::shared_ptr<Pressure>& Press, double Temp_offset);
-  ~TemperatureMet() override = default;
   void print(std::ostream& Os) const override;
 
   //-----------------------------------------------------------------------
@@ -42,4 +40,3 @@ private:
 };
 }
 FP_EXPORT_KEY(TemperatureMet);
-#endif

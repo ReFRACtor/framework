@@ -1,5 +1,4 @@
-#ifndef VLIDORT_FIXTURE_H
-#define VLIDORT_FIXTURE_H
+#pragma once
 
 #include "serialized_configuration_fixture.h"
 #include "vlidort_rt.h"
@@ -53,7 +52,6 @@ public:
 class VLidortDriverLambertianFixture : public VLidortDriverCommonFixture {
 public:
   explicit VLidortDriverLambertianFixture(int nstokes = 3);
-  ~VLidortDriverLambertianFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -68,7 +66,6 @@ class VLidortDriverLambertianThermalFixture
   : public VLidortDriverCommonFixture {
 public:
   explicit VLidortDriverLambertianThermalFixture(int nstokes = 1);
-  ~VLidortDriverLambertianThermalFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -83,7 +80,6 @@ public:
 class VLidortDriverVectorThermalFixture : public VLidortDriverCommonFixture {
 public:
   explicit VLidortDriverVectorThermalFixture(int nstokes = 3);
-  ~VLidortDriverVectorThermalFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -93,7 +89,6 @@ public:
 class VLidortDriverCoxmunkFixture : public VLidortDriverCommonFixture {
 public:
   explicit VLidortDriverCoxmunkFixture(int nstokes = 3);
-  ~VLidortDriverCoxmunkFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -103,7 +98,6 @@ public:
 class VLidortDriverRossLiFixture : public VLidortDriverCommonFixture {
 public:
   explicit VLidortDriverRossLiFixture(int nstokes = 1);
-  ~VLidortDriverRossLiFixture() override = default;
 };
 
 /****************************************************************/ /**
@@ -116,8 +110,6 @@ public:
 class VLidortDriverVectorFixture : public VLidortDriverCommonFixture {
 public:
   explicit VLidortDriverVectorFixture(int nstokes = 3);
-  ~VLidortDriverVectorFixture() override = default;
 };
 
 }
-#endif

@@ -1,5 +1,4 @@
-#ifndef NOISE_MODEL_H
-#define NOISE_MODEL_H
+#pragma once
 #include <blitz/array.h>
 #include <stdint.h>
 #include "printable.h"
@@ -12,8 +11,6 @@ namespace FullPhysics {
 *******************************************************************/
 class NoiseModel : public Printable<NoiseModel> {
 public:
-  ~NoiseModel() override = default;
-
   //-----------------------------------------------------------------------
   /// Uncertainty on radiance, for given spectral band.
   //-----------------------------------------------------------------------
@@ -34,4 +31,3 @@ private:
 }
 
 FP_EXPORT_KEY(NoiseModel);
-#endif

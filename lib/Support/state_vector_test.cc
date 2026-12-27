@@ -14,7 +14,6 @@ BOOST_FIXTURE_TEST_SUITE(state_vector, GlobalFixture)
 class StateVectorTest : public SubStateVectorObserver {
 public:
   StateVectorTest() : SubStateVectorObserver(3) {}
-  ~StateVectorTest() override = default;
   void
   update_sub_state(const ArrayAd<double, 1>& Sv_sub,
                    [[maybe_unused]] const blitz::Array<double, 2>& Cov) override

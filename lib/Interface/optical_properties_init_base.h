@@ -1,5 +1,4 @@
-#ifndef OPTICAL_PROP_INIT_BASE_H
-#define OPTICAL_PROP_INIT_BASE_H
+#pragma once
 
 #include "optical_properties_imp_base.h"
 
@@ -17,8 +16,6 @@ namespace FullPhysics {
 class OpticalPropertiesInitBase : public virtual OpticalPropertiesImpBase {
 public:
   OpticalPropertiesInitBase() : OpticalPropertiesImpBase() {}
-
-  ~OpticalPropertiesInitBase() override = default;
 
   virtual void initialize(const ArrayAd<double, 1>& rayleigh_od,
                           const ArrayAd<double, 2>& gas_od,
@@ -53,4 +50,3 @@ private:
 }
 
 FP_EXPORT_KEY(OpticalPropertiesInitBase);
-#endif

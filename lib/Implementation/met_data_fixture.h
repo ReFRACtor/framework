@@ -1,5 +1,4 @@
-#ifndef MET_DATA_FIXTURE
-#define MET_DATA_FIXTURE
+#pragma once
 
 #include "global_fixture.h"
 #include "unit_test_support.h"
@@ -16,5 +15,3 @@ public:
   boost::shared_ptr<Pressure> pressure_reverse;
   MetDataFixture();
 };
-
-#endif

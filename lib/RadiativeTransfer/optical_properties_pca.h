@@ -1,5 +1,4 @@
-#ifndef OPTICAL_PROP_PCA_H
-#define OPTICAL_PROP_PCA_H
+#pragma once
 
 #include "optical_properties_wrt_rt.h"
 #include "aerosol_optical.h"
@@ -42,4 +41,3 @@ private:
 }
 
 FP_EXPORT_KEY(OpticalPropertiesPca);
-#endif

@@ -1,5 +1,4 @@
-#ifndef COST_FUNC_DIFF_H
-#define COST_FUNC_DIFF_H
+#pragma once
 #include "cost_func.h"
 
 namespace FullPhysics {
@@ -27,8 +26,6 @@ public:
   //-----------------------------------------------------------------------
 
   CostFuncDiff() : CostFunc() {}
-
-  ~CostFuncDiff() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief The gradient of the cost function
@@ -215,4 +212,3 @@ private:
 }
 
 FP_EXPORT_KEY(CostFuncDiff);
-#endif

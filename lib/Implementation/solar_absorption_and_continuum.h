@@ -1,5 +1,4 @@
-#ifndef SOLAR_ABSORPTION_AND_CONTINUUM_H
-#define SOLAR_ABSORPTION_AND_CONTINUUM_H
+#pragma once
 #include "solar_model.h"
 #include "solar_doppler_shift.h"
 #include "solar_absorption_spectrum.h"
@@ -38,8 +37,6 @@ public:
       continuum_spectrum_(continuum_spectrumv)
   {
   }
-
-  ~SolarAbsorptionAndContinuum() override = default;
 
   //-----------------------------------------------------------------------
   /// The SolarDopplerShift object used by this class.
@@ -114,4 +111,3 @@ private:
 }
 
 FP_EXPORT_KEY(SolarAbsorptionAndContinuum);
-#endif

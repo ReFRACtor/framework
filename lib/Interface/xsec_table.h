@@ -1,5 +1,4 @@
-#ifndef XSEC_TABLE_H
-#define XSEC_TABLE_H
+#pragma once
 
 #include <boost/shared_ptr.hpp>
 
@@ -41,5 +40,3 @@ private:
 }
 
 FP_EXPORT_KEY(XSecTable);
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef GENERIC_OBJECT_MAP_H
-#define GENERIC_OBJECT_MAP_H
+#pragma once
 #include "printable.h"
 #include <boost/shared_ptr.hpp>
 #include <algorithm>
@@ -34,7 +33,6 @@ class GenericObjectMap
     public std::map<std::string, boost::shared_ptr<GenericObject>> {
 public:
   GenericObjectMap() = default;
-  ~GenericObjectMap() override = default;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -92,4 +90,3 @@ public:
 }
 
 FP_EXPORT_KEY(GenericObjectMap);
-#endif

@@ -1,5 +1,4 @@
-#ifndef PCA_BINNING_H
-#define PCA_BINNING_H
+#pragma once
 
 #include <boost/shared_ptr.hpp>
 
@@ -27,7 +26,6 @@ public:
                  optical_properties,
              const Method bin_method, const int num_bins,
              const int primary_absorber_index);
-  ~PCABinning() override = default;
 
   /// Number of spectral points in each bin
   const blitz::Array<int, 1> num_bin_points() const { return num_bin_points_; }
@@ -53,5 +51,3 @@ private:
 };
 
 }
-
-#endif

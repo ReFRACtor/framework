@@ -1,5 +1,4 @@
-#ifndef SUB_STATE_VECTOR_PROXY_H
-#define SUB_STATE_VECTOR_PROXY_H
+#pragma once
 
 #include "sub_state_vector_observer.h"
 
@@ -16,7 +15,6 @@ namespace FullPhysics {
 class SubStateVectorProxy : virtual public SubStateVectorObserver {
 
 public:
-  ~SubStateVectorProxy() override = default;
   void update_sub_state(const ArrayAd<double, 1>& Sv_sub,
                         const blitz::Array<double, 2>& Cov_sub) override;
   void
@@ -34,4 +32,3 @@ private:
 };
 }
 FP_EXPORT_KEY(SubStateVectorProxy);
-#endif

@@ -1,5 +1,4 @@
-#ifndef SPECTRUM_H
-#define SPECTRUM_H
+#pragma once
 
 #include "spectral_domain.h"
 #include "spectral_range.h"
@@ -58,4 +57,3 @@ private:
 }
 
 FP_EXPORT_KEY(Spectrum);
-#endif

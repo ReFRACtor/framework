@@ -1,5 +1,4 @@
-#ifndef LEVEL_1B_H
-#define LEVEL_1B_H
+#pragma once
 #include "fp_time.h"
 #include "printable.h"
 #include "double_with_unit.h"
@@ -14,8 +13,6 @@ namespace FullPhysics {
 *******************************************************************/
 class Level1b : public Printable<Level1b> {
 public:
-  ~Level1b() override = default;
-
   //-----------------------------------------------------------------------
   /// Number of spectrometers.
   //-----------------------------------------------------------------------
@@ -159,4 +156,3 @@ private:
 } // End of FullPhysics namespace
 
 FP_EXPORT_KEY(Level1b);
-#endif

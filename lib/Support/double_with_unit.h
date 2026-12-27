@@ -1,5 +1,4 @@
-#ifndef DOUBLE_WITH_UNIT_H
-#define DOUBLE_WITH_UNIT_H
+#pragma once
 #include "printable.h"
 #include "unit.h"
 #include <cmath>
@@ -108,7 +107,7 @@ inline bool operator==(const FullPhysics::DoubleWithUnit& A,
 //-----------------------------------------------------------------------
 /// Math functions.
 //-----------------------------------------------------------------------
-// So that Blitz's array expressions find them
+// In namespace std for Blitz's array expressions, see auto_derivative.h
 // NOLINTBEGIN(bugprone-std-namespace-modification)
 namespace std {
 // Math functions are in std:: namespace.
@@ -147,5 +146,3 @@ inline FullPhysics::DoubleWithUnit max(const FullPhysics::DoubleWithUnit& x,
 // NOLINTEND(bugprone-std-namespace-modification)
 
 FP_EXPORT_KEY(DoubleWithUnit);
-
-#endif

@@ -1,5 +1,4 @@
-#ifndef CONNOR_ITER_LOG_H
-#define CONNOR_ITER_LOG_H
+#pragma once
 #include "connor_solver.h"
 #include "state_vector.h"
 #include "logger.h"
@@ -30,4 +29,3 @@ private:
   boost::shared_ptr<StateVector> sv_obj;
 };
 }
-#endif

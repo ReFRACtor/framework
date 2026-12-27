@@ -22,7 +22,6 @@ public:
     : AbsorberVmrImpBase("CO2", C, P)
   {
   }
-  ~TestVmr() override = default;
 protected:
   void calc_vmr() const override
   {
@@ -38,7 +37,6 @@ public:
     : AbsorberVmrScaled(P, Scale, "CO2"), press(P)
   {
   }
-  ~TestVmrScaled() override = default;
   Array<double, 1> vmr_profile() const override
   {
     Array<double, 1> r(press->number_level());
@@ -59,7 +57,6 @@ public:
     : AbsorberVmrScaled(P, 1.0, "CO2"), npress(Npress), nvmr(Nvmr)
   {
   }
-  ~TestVmrScaledSized() override = default;
   Array<double, 1> vmr_profile() const override
   {
     Array<double, 1> r(nvmr);

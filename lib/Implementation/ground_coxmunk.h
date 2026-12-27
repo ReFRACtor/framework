@@ -1,5 +1,4 @@
-#ifndef GROUND_COXMUNK_H
-#define GROUND_COXMUNK_H
+#pragma once
 
 #include "ground_imp_base.h"
 #include "auto_derivative.h"
@@ -43,4 +42,3 @@ private:
 }
 
 FP_EXPORT_KEY(GroundCoxmunk);
-#endif

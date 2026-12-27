@@ -1,5 +1,4 @@
-#ifndef ILS_TABLE_H
-#define ILS_TABLE_H
+#pragma once
 #include "ils_function.h"
 #include "hdf_file.h"
 #include "linear_interpolate.h"
@@ -60,7 +59,6 @@ public:
            const std::string& Band_name,
            const std::string& Hdf_group = "Instrument/ILS");
 
-  ~IlsTable() override = default;
   void ils(const AutoDerivative<double>& wn_center,
            const blitz::Array<double, 1>& wn,
            ArrayAd<double, 1>& res) const override;
@@ -119,4 +117,3 @@ FP_EXPORT_KEY(IlsTableLinear);
 FP_EXPORT_KEY(IlsTableLog);
 FP_CLASS_VERSION(IlsTableLinear, 1);
 FP_CLASS_VERSION(IlsTableLog, 1);
-#endif

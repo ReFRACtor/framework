@@ -1,5 +1,4 @@
-#ifndef TEMPERATURE_LEVEL_H
-#define TEMPERATURE_LEVEL_H
+#pragma once
 
 #include "temperature_imp_base.h"
 
@@ -16,8 +15,6 @@ public:
                    const boost::shared_ptr<Pressure>& Press,
                    boost::shared_ptr<StateMapping> Map =
                        boost::make_shared<StateMappingLinear>());
-
-  ~TemperatureLevel() override = default;
 
   void print(std::ostream& Os) const override;
 
@@ -60,5 +57,3 @@ private:
 }
 
 FP_EXPORT_KEY(TemperatureLevel);
-
-#endif

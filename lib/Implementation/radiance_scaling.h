@@ -1,5 +1,4 @@
-#ifndef RADIANCE_SCALING_H
-#define RADIANCE_SCALING_H
+#pragma once
 
 #include "instrument_correction.h"
 #include "double_with_unit.h"
@@ -49,8 +48,6 @@ public:
   {
   }
 
-  ~RadianceScaling() override = default;
-
   void print(std::ostream& Os) const override;
 
   /// Apply scaling and offset coefficients to Radiance
@@ -99,4 +96,3 @@ private:
 }
 
 FP_EXPORT_KEY(RadianceScaling);
-#endif

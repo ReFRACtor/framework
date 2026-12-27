@@ -1,5 +1,4 @@
-#ifndef ITERATIVE_SOLVER_DER_H
-#define ITERATIVE_SOLVER_DER_H
+#pragma once
 #include "iterative_solver.h"
 #include "cost_func_diff.h"
 
@@ -34,8 +33,6 @@ public:
     : IterativeSolver(max_cost_function_calls, vrbs)
   {
   }
-
-  ~IterativeSolverDer() override = default;
 
   //-----------------------------------------------------------------------
   /// \brief Returns a vector (std) of gradients evaluated
@@ -98,4 +95,3 @@ private:
 }
 
 FP_EXPORT_KEY(IterativeSolverDer);
-#endif

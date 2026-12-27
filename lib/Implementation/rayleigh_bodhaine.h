@@ -1,5 +1,4 @@
-#ifndef RAYLEIGH_BODHAINE_H
-#define RAYLEIGH_BODHAINE_H
+#pragma once
 
 #include "rayleigh_imp_base.h"
 
@@ -40,4 +39,3 @@ private:
 };
 }
 FP_EXPORT_KEY(RayleighBodhaine);
-#endif

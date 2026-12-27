@@ -1,7 +1,5 @@
-#ifndef FLOAT_WITH_UNIT_H
-#define FLOAT_WITH_UNIT_H
+#pragma once
 #include "scalar_with_unit.h"
 namespace FullPhysics {
 using FloatWithUnit = ScalarWithUnit<float>;
 }
-#endif

@@ -1,5 +1,4 @@
-#ifndef GLOBAL_FIXTURE_H
-#define GLOBAL_FIXTURE_H
+#pragma once
 #include <string>
 #include <utility>
 #include <vector>
@@ -48,4 +47,3 @@ private:
   std::vector<std::string> cleanup_list;
 };
 }
-#endif

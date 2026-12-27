@@ -1,5 +1,4 @@
-#ifndef EXAMPLE_OBSERVATION_ID_H
-#define EXAMPLE_OBSERVATION_ID_H
+#pragma once
 
 #include <boost/shared_ptr.hpp>
 #include "hdf_file.h"
@@ -20,4 +19,3 @@ private:
 };
 
 }
-#endif

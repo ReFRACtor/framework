@@ -211,7 +211,7 @@ void AbscoHdf::load_file()
 
 void AbscoHdf::wn_extent(double Wn_in, double& X, double& Y) const
 {
-  std::pair<double*, double*> t = wn_extent(Wn_in);
+  std::pair<const double*, const double*> t = wn_extent(Wn_in);
   X = *t.first;
   Y = *t.second;
 }
@@ -222,7 +222,7 @@ void AbscoHdf::wn_extent(double Wn_in, double& X, double& Y) const
 /// absco array.
 //-----------------------------------------------------------------------
 
-const std::pair<double*, double*> AbscoHdf::wn_extent(double Wn_in) const
+std::pair<const double*, const double*> AbscoHdf::wn_extent(double Wn_in) const
 {
   if(extent_range.rows() > 0) {
     // Find first valid range and return
@@ -231,10 +231,9 @@ const std::pair<double*, double*> AbscoHdf::wn_extent(double Wn_in) const
          Wn_in <= extent_range(range_idx, 1)) {
         int beg_idx = extent_index(range_idx, 0);
         int end_idx = extent_index(range_idx, 1);
-        // Remove const to satisfy std::pair constructor
-        double* beg_loc = const_cast<double*>(&wngrid(beg_idx));
-        double* end_loc = const_cast<double*>(&wngrid(end_idx));
-        return std::pair<double*, double*>(beg_loc, end_loc);
+        const double* beg_loc = &wngrid(beg_idx);
+        const double* end_loc = &wngrid(end_idx);
+        return std::pair<const double*, const double*>(beg_loc, end_loc);
       }
     }
 
@@ -246,10 +245,10 @@ const std::pair<double*, double*> AbscoHdf::wn_extent(double Wn_in) const
         << std::setprecision(8) << Wn_in;
     throw err;
   } else {
-    double* wnback = const_cast<double*>(&wngrid(wngrid.rows() - 1));
+    const double* wnback = &wngrid(wngrid.rows() - 1);
 
     if(Wn_in >= *wnfront && Wn_in <= *wnback) {
-      return std::pair<double*, double*>(wnfront, wnback);
+      return std::pair<const double*, const double*>(wnfront, wnback);
     } else {
       Exception err;
       err << "The ASBCO file " << hfile->file_name() << "\n"
@@ -292,7 +291,7 @@ int AbscoHdf::wn_index(double Wn_in) const
   // This will throw an exception if it can not find the wavenumber's locations
   auto extent = wn_extent(Wn_in);
 
-  double* wnptr = std::lower_bound(extent.first, extent.second, Wn_in);
+  const double* wnptr = std::lower_bound(extent.first, extent.second, Wn_in);
   double f;
   if(wnptr == extent.first)
     f = 1.0;

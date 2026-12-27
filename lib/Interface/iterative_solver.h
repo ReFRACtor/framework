@@ -1,5 +1,4 @@
-#ifndef ITERATIVE_SOLVER_H
-#define ITERATIVE_SOLVER_H
+#pragma once
 #include <vector>
 #include "printable.h"
 #include <blitz/array.h>
@@ -70,8 +69,6 @@ public:
     : max_cost_f_calls(max_cost_function_calls), verbose(vrbs), stat(UNTRIED)
   {
   }
-
-  ~IterativeSolver() override = default;
 
   //-----------------------------------------------------------------------
   // Observers can be be registered to get notified for each accepted
@@ -278,5 +275,3 @@ private:
 
 FP_EXPORT_KEY(IterativeSolver);
 FP_EXPORT_OBSERVER_KEY(IterativeSolver);
-
-#endif

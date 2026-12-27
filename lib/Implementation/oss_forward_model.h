@@ -1,5 +1,4 @@
-#ifndef OSS_FORWARD_MODEL_H
-#define OSS_FORWARD_MODEL_H
+#pragma once
 
 #include "forward_model.h"
 #include "absorber_vmr.h"
@@ -35,7 +34,6 @@ public:
       std::vector<boost::shared_ptr<SpectralDomain>> channel_domains =
           std::vector<boost::shared_ptr<SpectralDomain>>(),
       int Max_chans = 20000);
-  virtual ~OssForwardModel() {}
   virtual void setup_grid();
 
   /// One sensor per channel domain given to the constructor, or one
@@ -100,4 +98,3 @@ private:
   bool is_setup;
 };
 }
-#endif

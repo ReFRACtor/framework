@@ -1,5 +1,4 @@
-#ifndef FP_EXCEPTION_H
-#define FP_EXCEPTION_H
+#pragma once
 #include "printable.h"
 #include <concepts>
 #include <exception>
@@ -410,4 +409,3 @@ gsl_check(int Status,
 }
 }
 /*@}*/
-#endif

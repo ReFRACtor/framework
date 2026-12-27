@@ -1,5 +1,4 @@
-#ifndef AEROSOL_EXTINCTION_IMP_BASE_H
-#define AEROSOL_EXTINCTION_IMP_BASE_H
+#pragma once
 #include "aerosol_extinction.h"
 #include "sub_state_vector_array.h"
 #include "state_mapping_linear.h"
@@ -17,7 +16,6 @@ namespace FullPhysics {
 class AerosolExtinctionImpBase
   : virtual public SubStateVectorArray<AerosolExtinction> {
 public:
-  ~AerosolExtinctionImpBase() override = default;
   std::string aerosol_name() const override { return aerosol_name_; }
   virtual ArrayAd<double, 1> aerosol_extinction(
       Pressure::PressureGridType Gtype = Pressure::INCREASING_PRESSURE) const;
@@ -148,4 +146,3 @@ using SubStateVectorArrayAerosolExtinction =
 
 FP_EXPORT_KEY(AerosolExtinctionImpBase);
 FP_EXPORT_KEY(SubStateVectorArrayAerosolExtinction);
-#endif

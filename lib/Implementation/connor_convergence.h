@@ -1,5 +1,4 @@
-#ifndef CONNOR_CONVERGENCE_H
-#define CONNOR_CONVERGENCE_H
+#pragma once
 #include "convergence_check.h"
 #include "forward_model.h"
 #include <boost/shared_ptr.hpp>
@@ -15,7 +14,6 @@ class ConnorConvergence : public ConvergenceCheck {
 public:
   ConnorConvergence(const boost::shared_ptr<ForwardModel>& Fm, double Threshold,
                     int Max_iteration, int Max_divergence, double Max_chisq);
-  ~ConnorConvergence() override = default;
   void convergence_check(const FitStatistic& fit_stat_last,
                          FitStatistic& fit_stat, bool& has_converged,
                          bool& convergence_failed, double& gamma,
@@ -42,5 +40,3 @@ private:
 }
 
 FP_EXPORT_KEY(ConnorConvergence);
-
-#endif

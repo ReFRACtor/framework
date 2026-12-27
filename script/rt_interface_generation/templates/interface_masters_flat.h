@@ -1,7 +1,6 @@
 {% from "constructor_def.macro" import constructor -%}
 {% from "include_array.macro" import includes -%}
-#ifndef {{ file_name|upper }}_H
-#define {{ file_name|upper }}_H
+#pragma once
 
 #include <iostream>
 #include <blitz/array.h>
@@ -43,8 +42,6 @@ public:
     {{ attr.c_store_var_name }}.reset( new {{ attr.class_name() }}() );
     {% endfor %}
   }
-
-  ~{{ master.class_name }}() override = default;
 
   {% for attr in master.attributes -%}
   {% if not attr.accessor_return_const and not attr.accessor_method_const -%}
@@ -105,4 +102,3 @@ private:
 {% for master in master_classes -%}
 FP_EXPORT_KEY({{ master.class_name }})
 {% endfor %}
-#endif

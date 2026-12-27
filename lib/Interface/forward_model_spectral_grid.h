@@ -1,5 +1,4 @@
-#ifndef FORWARD_MODEL_SPECTRAL_GRID_H
-#define FORWARD_MODEL_SPECTRAL_GRID_H
+#pragma once
 #include "printable.h"
 #include "spectrum.h"
 #include "instrument.h"
@@ -36,7 +35,6 @@ public:
       spectrum_sampling(Spectrum_sampling) {};
 
   ForwardModelSpectralGrid() = default;
-  ~ForwardModelSpectralGrid() override = default;
   // The grid functions are virtual so a Python subclass (a SWIG
   // director) can change them for the C++ code that uses the grid,
   // including the functions here that call each other.
@@ -98,4 +96,3 @@ private:
 }
 
 FP_EXPORT_KEY(ForwardModelSpectralGrid);
-#endif

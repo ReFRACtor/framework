@@ -1,5 +1,4 @@
-#ifndef FORWARD_MODEL_H
-#define FORWARD_MODEL_H
+#pragma once
 
 #include "printable.h"
 #include "spectrum.h"
@@ -13,8 +12,6 @@ specific effects to it.
 *******************************************************************/
 class ForwardModel : public StackedRadianceMixin {
 public:
-  ~ForwardModel() override = default;
-
   //-----------------------------------------------------------------------
   /// This notifies the forward model that it should setup the grid
   //-----------------------------------------------------------------------
@@ -66,4 +63,3 @@ private:
 }
 
 FP_EXPORT_KEY(ForwardModel);
-#endif

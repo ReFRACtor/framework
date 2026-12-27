@@ -1,5 +1,4 @@
-#ifndef COST_FUNC_STATE_H
-#define COST_FUNC_STATE_H
+#pragma once
 #include "problem_state.h"
 
 namespace FullPhysics {
@@ -87,4 +86,3 @@ private:
 }
 
 FP_EXPORT_KEY(CostFuncState);
-#endif

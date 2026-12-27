@@ -1,5 +1,4 @@
-#ifndef ACCUMULATED_TIMER_H
-#define ACCUMULATED_TIMER_H
+#pragma once
 #include "printable.h"
 #include "logger.h"
 #include <boost/shared_ptr.hpp>
@@ -15,6 +14,9 @@ class FunctionTimerR;
   spent in multiple calls to a function. You get a function timer from
   this class, which keeps track of the time that object exists and
   adds it to the elapsed time.
+
+  Thread safety: none. The elapsed time is changed through const
+  functions without a lock, so one timer can't be used from two threads.
 *******************************************************************/
 class AccumulatedTimer : public Printable<AccumulatedTimer> {
 public:
@@ -106,4 +108,3 @@ inline FunctionTimer AccumulatedTimer::function_timer(bool Auto_log) const
   return FunctionTimer(*this, Auto_log);
 }
 }
-#endif

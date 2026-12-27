@@ -1,5 +1,4 @@
-#ifndef AEROSOL_SHAPE_GAUSSIAN_H
-#define AEROSOL_SHAPE_GAUSSIAN_H
+#pragma once
 
 #include "aerosol_extinction_level.h"
 #include "pressure.h"
@@ -30,12 +29,9 @@ public:
                        const blitz::Array<double, 1>& Coeffs,
                        const std::string& Aerosol_name, const bool Linear_AOD);
 
-  ~AerosolShapeGaussian() override = default;
-
 private:
   AerosolShapeGaussian() = default;
   FP_SERIALIZABLE();
 };
 }
 FP_EXPORT_KEY(AerosolShapeGaussian);
-#endif

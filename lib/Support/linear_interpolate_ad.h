@@ -1,5 +1,4 @@
-#ifndef LINEAR_INTERPOLATE_AD_H
-#define LINEAR_INTERPOLATE_AD_H
+#pragma once
 #include "linear_interpolate.h"
 #include "auto_derivative.h"
 #include <iostream>
@@ -278,4 +277,3 @@ private:
   int nvar = 0;
 };
 }
-#endif

@@ -1,5 +1,4 @@
-#ifndef ABSORBER_VMR_MET_H
-#define ABSORBER_VMR_MET_H
+#pragma once
 #include "absorber_vmr_scaled.h"
 #include "meteorology.h"
 
@@ -16,7 +15,6 @@ public:
   AbsorberVmrMet(const boost::shared_ptr<Meteorology>& Met_file,
                  const boost::shared_ptr<Pressure>& Press, double Scale,
                  const std::string& Gas_name);
-  ~AbsorberVmrMet() override = default;
 
   void print(std::ostream& Os) const override;
 
@@ -45,4 +43,3 @@ private:
 }
 
 FP_EXPORT_KEY(AbsorberVmrMet);
-#endif

@@ -1,5 +1,4 @@
-#ifndef RADIANCE_SCALING_MUSES_FITTED_H
-#define RADIANCE_SCALING_MUSES_FITTED_H
+#pragma once
 #include "radiance_scaling.h"
 #include "double_with_unit.h"
 #include "instrument_correction.h"
@@ -35,8 +34,6 @@ public:
     RadianceScaling::init(Coeff, Band_ref, Band_name);
     SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   }
-
-  ~RadianceScalingSvMusesFit() override = default;
 
   std::string sub_state_identifier() const override
   {
@@ -86,4 +83,3 @@ private:
 }
 
 FP_EXPORT_KEY(RadianceScalingSvMusesFit);
-#endif

@@ -1,5 +1,4 @@
-#ifndef POWELL_SINGULAR_NLLS_PROBLEM
-#define POWELL_SINGULAR_NLLS_PROBLEM
+#pragma once
 #include "nlls_problem.h"
 #include "nlls_problem_state.h"
 
@@ -9,7 +8,6 @@ class PowellSingularNLLSProblem : virtual public NLLSProblem,
                                   virtual public NLLSProblemState {
 public:
   PowellSingularNLLSProblem() : NLLSProblem() {}
-  ~PowellSingularNLLSProblem() override = default;
   int residual_size() const override { return 4; }
   int expected_parameter_size() const override { return 4; }
   blitz::Array<double, 1> residual() override;
@@ -20,5 +18,3 @@ public:
   }
 };
 }
-
-#endif

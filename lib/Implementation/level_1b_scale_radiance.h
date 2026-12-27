@@ -1,5 +1,4 @@
-#ifndef LEVEL_1B_SCALE_RADIANCE_H
-#define LEVEL_1B_SCALE_RADIANCE_H
+#pragma once
 #include "level_1b.h"
 #include <boost/shared_ptr.hpp>
 #include <vector>
@@ -17,8 +16,6 @@ public:
     : l1b(L1b), scaling(Scaling)
   {
   }
-
-  ~Level1bScaleRadiance() override = default;
 
   int number_spectrometer() const override
   {
@@ -80,4 +77,3 @@ private:
 }
 
 FP_EXPORT_KEY(Level1bScaleRadiance);
-#endif

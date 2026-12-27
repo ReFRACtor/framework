@@ -1,5 +1,4 @@
-#ifndef UNIT_TEST_SUPPORT_H
-#define UNIT_TEST_SUPPORT_H
+#pragma once
 #include "global_fixture.h"
 #include "serialize_function.h"
 #include "ifstream_cs.h"
@@ -431,5 +430,3 @@ const char* const really_long_test_skip_reason =
     "really long test, runs with L2_FP_REALLY_LONG_CHECK set";
 const char* const timing_test_skip_reason =
     "timing test, runs with L2_FP_TIMING_CHECK set";
-
-#endif

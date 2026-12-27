@@ -39,7 +39,6 @@ public:
         lidort_rt->number_stokes(), true);
     check_tol = 1e-6;
   }
-  ~LRadLambertianFixture() override = default;
 
   double check_tol;
   boost::shared_ptr<LRadRt> rt_first_order;
@@ -74,7 +73,6 @@ public:
                    pure_nadir, lidort_rt->number_stokes(), true));
     check_tol = 1e-6;
   }
-  ~LRadCoxmunkFixture() override = default;
 
   double check_tol;
   boost::shared_ptr<LRadRt> rt_first_order;

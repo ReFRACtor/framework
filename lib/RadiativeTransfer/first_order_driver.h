@@ -1,5 +1,4 @@
-#ifndef FO_DRIVER_H
-#define FO_DRIVER_H
+#pragma once
 
 #include "spurr_rt_driver.h"
 #include "first_order_interface.h"
@@ -120,5 +119,3 @@ private:
 }
 
 FP_EXPORT_KEY(FirstOrderDriver);
-
-#endif

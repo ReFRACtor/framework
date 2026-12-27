@@ -1,5 +1,4 @@
-#ifndef LUA_STATE_H
-#define LUA_STATE_H
+#pragma once
 #include "printable.h"
 #include "register_lua.h"
 #include <boost/noncopyable.hpp>
@@ -27,7 +26,6 @@ public:
 class LuaState : public Printable<LuaState> {
 public:
   LuaState(const std::string& Dir_name = "./");
-  virtual ~LuaState() {}
   void print(std::ostream& Os) const { Os << "LuaState"; }
 
   static boost::shared_ptr<LuaState> load_file(const std::string& Fname);
@@ -55,4 +53,3 @@ private:
 
 // This needs to get defined after LuaState.
 #include "luabind_object.h"
-#endif

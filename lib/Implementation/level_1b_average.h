@@ -1,5 +1,4 @@
-#ifndef LEVEL_1B_AVERAGE_H
-#define LEVEL_1B_AVERAGE_H
+#pragma once
 #include "level_1b.h"
 #include <boost/shared_ptr.hpp>
 #include <functional>
@@ -17,7 +16,6 @@ public:
     : l1b(Data)
   {
   }
-  ~Level1bAverage() override = default;
   int number_spectrometer() const override;
   DoubleWithUnit relative_velocity(int Spec_index) const override;
   Time time(int Spec_index) const override;
@@ -48,4 +46,3 @@ private:
 }
 
 FP_EXPORT_KEY(Level1bAverage);
-#endif

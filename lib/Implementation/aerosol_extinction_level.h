@@ -1,5 +1,4 @@
-#ifndef AEROSOL_EXTINCTION_LEVEL_H
-#define AEROSOL_EXTINCTION_LEVEL_H
+#pragma once
 
 #include "aerosol_extinction_imp_base.h"
 #include "state_mapping_linear.h"
@@ -35,7 +34,6 @@ public:
   {
     init(Aerosol_name, Aext, Press, in_map);
   }
-  ~AerosolExtinctionLevel() override = default;
 
   std::string sub_state_identifier() const override
   {
@@ -63,4 +61,3 @@ private:
 }
 
 FP_EXPORT_KEY(AerosolExtinctionLevel);
-#endif

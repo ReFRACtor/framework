@@ -1,5 +1,4 @@
-#ifndef GENERIC_OBJECT_H
-#define GENERIC_OBJECT_H
+#pragma once
 #include "refractor_config.h"
 
 #include <boost/serialization/access.hpp>
@@ -45,12 +44,19 @@ namespace FullPhysics {
   everything can be cast to. This class doesn't provide any
   functionality, other than allowing casts.
 *******************************************************************/
+// Copy without move on purpose (see the protected members).
+// NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
 class GenericObject {
 public:
+  GenericObject() = default;
   // Have a virtual member function, which forces RTTI information to
   // be available.
-  GenericObject() = default;
   virtual ~GenericObject() = default;
+
+protected:
+  // Copying only as part of a derived class, so a derived object can't be
+  // sliced through a GenericObject&. No move operations: this is a virtual
+  // base, where a move assignment can run more than once, so a move copies.
   GenericObject(const GenericObject&) = default;
   GenericObject& operator=(const GenericObject&) = default;
 private:
@@ -59,4 +65,3 @@ private:
 }
 
 FP_EXPORT_KEY(GenericObject);
-#endif

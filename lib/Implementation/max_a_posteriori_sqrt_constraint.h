@@ -1,5 +1,4 @@
-#ifndef MAX_A_POSTERIORI_SQRT_CONSTRAINT_H
-#define MAX_A_POSTERIORI_SQRT_CONSTRAINT_H
+#pragma once
 #include "max_a_posteriori.h"
 #include "model_measure_standard.h"
 #include "state_mapping_linear.h"
@@ -97,8 +96,6 @@ public:
       const boost::shared_ptr<StateMapping>& in_map =
           boost::make_shared<StateMappingLinear>());
 
-  ~MaxAPosterioriSqrtConstraint() override = default;
-
   void add_observer(Observer<MaxAPosterioriSqrtConstraint>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -186,4 +183,3 @@ private:
 
 FP_EXPORT_KEY(MaxAPosterioriSqrtConstraint);
 FP_EXPORT_OBSERVER_KEY(MaxAPosterioriSqrtConstraint);
-#endif

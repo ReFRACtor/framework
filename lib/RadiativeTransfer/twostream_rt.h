@@ -1,5 +1,4 @@
-#ifndef TWOSTREAM_RT_H
-#define TWOSTREAM_RT_H
+#pragma once
 
 #include "twostream_driver.h"
 #include "spurr_rt.h"
@@ -54,4 +53,3 @@ private:
 }
 
 FP_EXPORT_KEY(TwostreamRt);
-#endif

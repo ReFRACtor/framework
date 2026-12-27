@@ -1,5 +1,4 @@
-#ifndef FREUDENSTEIN_ROTH_NLLS_PROBLEM
-#define FREUDENSTEIN_ROTH_NLLS_PROBLEM
+#pragma once
 #include "nlls_problem.h"
 #include "nlls_problem_state.h"
 
@@ -9,7 +8,6 @@ class FreudensteinRothNLLSProblem : virtual public NLLSProblem,
                                     virtual public NLLSProblemState {
 public:
   FreudensteinRothNLLSProblem() : NLLSProblem() {}
-  ~FreudensteinRothNLLSProblem() override = default;
   int residual_size() const override { return 2; }
   int expected_parameter_size() const override { return 2; }
   blitz::Array<double, 1> residual() override;
@@ -20,5 +18,3 @@ public:
   }
 };
 }
-
-#endif

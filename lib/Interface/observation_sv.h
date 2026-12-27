@@ -1,5 +1,4 @@
-#ifndef OBSERVATION_SV_H
-#define OBSERVATION_SV_H
+#pragma once
 #include "state_vector_observer.h"
 #include "observation.h"
 #include "spectrum.h"
@@ -33,8 +32,6 @@ namespace FullPhysics {
 class ObservationSv : virtual public Observation,
                       virtual public StateVectorObserver {
 public:
-  ~ObservationSv() override = default;
-
   void print(std::ostream& Os) const override { Os << "ObservationSv"; }
 protected:
   ObservationSv() = default;
@@ -44,4 +41,3 @@ private:
 }
 
 FP_EXPORT_KEY(ObservationSv);
-#endif

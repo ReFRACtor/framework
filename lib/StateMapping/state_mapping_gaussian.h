@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_GAUSSIAN_H
-#define STATE_MAPPING_GAUSSIAN_H
+#pragma once
 
 #include <blitz/array.h>
 
@@ -22,7 +21,6 @@ class StateMappingGaussian : public StateMapping {
 public:
   StateMappingGaussian(const boost::shared_ptr<Pressure>& in_press,
                        bool Linear_Total, double Min_Desired = 1e-9);
-  ~StateMappingGaussian() override = default;
 
   //-----------------------------------------------------------------------
   /// Whether this mapping uses a linear total parameter (alternative is log)
@@ -62,4 +60,3 @@ private:
 }
 
 FP_EXPORT_KEY(StateMappingGaussian);
-#endif

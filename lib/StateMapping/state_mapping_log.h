@@ -1,5 +1,4 @@
-#ifndef STATE_MAPPING_LOG_H
-#define STATE_MAPPING_LOG_H
+#pragma once
 
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
@@ -21,7 +20,6 @@ public:
   //-----------------------------------------------------------------------
 
   StateMappingLog() = default;
-  ~StateMappingLog() override = default;
 
   ArrayAd<double, 1>
   mapped_state(const ArrayAd<double, 1>& retrieval_values) const override
@@ -49,5 +47,3 @@ private:
 }
 
 FP_EXPORT_KEY(StateMappingLog);
-
-#endif

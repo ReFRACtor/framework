@@ -1,5 +1,4 @@
-#ifndef AEROSOL_OPTICAL_H
-#define AEROSOL_OPTICAL_H
+#pragma once
 #include "aerosol.h"
 #include "aerosol_property.h"
 #include "aerosol_extinction.h"
@@ -23,7 +22,6 @@ public:
       const boost::shared_ptr<Pressure>& Press,
       const boost::shared_ptr<RelativeHumidity>& Rh,
       double Reference_wn = 1e4 / 0.755);
-  ~AerosolOptical() override = default;
   void notify_update(const StateVector& Sv) override
   {
     nvar = Sv.state_with_derivative().number_variable();
@@ -174,4 +172,3 @@ private:
 }
 
 FP_EXPORT_KEY(AerosolOptical);
-#endif

@@ -1,5 +1,4 @@
-#ifndef NONUNIFORM_SPECTRUM_SAMPLING_H
-#define NONUNIFORM_SPECTRUM_SAMPLING_H
+#pragma once
 #include <boost/shared_ptr.hpp>
 #include "spectrum_sampling.h"
 #include "fp_exception.h"
@@ -38,8 +37,6 @@ public:
       const SpectralDomain& Grid3,
       const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling);
 
-  ~NonuniformSpectrumSampling() override = default;
-
   SpectralDomain spectral_domain_interpolated(
       int Spec_index, const SpectralDomain& Lowres_grid,
       const DoubleWithUnit& Edge_extension) const override
@@ -74,4 +71,3 @@ private:
 }
 
 FP_EXPORT_KEY(NonuniformSpectrumSampling);
-#endif

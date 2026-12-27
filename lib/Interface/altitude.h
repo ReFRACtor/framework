@@ -1,5 +1,4 @@
-#ifndef ALTITUDE_H
-#define ALTITUDE_H
+#pragma once
 #include "observer.h"
 #include "array_ad.h"
 #include "auto_derivative_with_unit.h"
@@ -19,7 +18,6 @@ class Temperature;
 *******************************************************************/
 class Altitude : public Observable<Altitude>, public Printable<Altitude> {
 public:
-  ~Altitude() override = default;
   void add_observer(Observer<Altitude>& Obs) override
   {
     add_observer_do(Obs, *this);
@@ -56,4 +54,3 @@ private:
 
 FP_EXPORT_KEY(Altitude);
 FP_EXPORT_OBSERVER_KEY(Altitude);
-#endif

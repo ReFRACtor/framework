@@ -1,5 +1,4 @@
-#ifndef PROBLEM_STATE_H
-#define PROBLEM_STATE_H
+#pragma once
 #include "printable.h"
 #include <blitz/array.h>
 
@@ -205,4 +204,3 @@ protected:
 }
 
 FP_EXPORT_KEY(ProblemState);
-#endif

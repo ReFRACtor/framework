@@ -1,5 +1,4 @@
-#ifndef REFRACTOR_CONFIG_H
-#define REFRACTOR_CONFIG_H
+#pragma once
 // framework's configuration, included by the installed headers (through
 // generic_object.h), so code built against framework sees the same
 // definitions as the library. It has only macros that name this project
@@ -18,4 +17,3 @@
 #define SWIG_HAVE_BOOST_SERIALIZATION 1
 #define CXX_PYTHON_RULES_NAMESPACE FullPhysics
 #define CXX_PYTHON_RULES_HAVE_BOOST_SERIALIZATION 1
-#endif

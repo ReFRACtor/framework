@@ -1,5 +1,4 @@
-#ifndef STATE_VECTOR_H
-#define STATE_VECTOR_H
+#pragma once
 #include "printable.h"
 #include "observer.h"
 #include "array_ad.h"
@@ -17,7 +16,6 @@ class StateVector : public Printable<StateVector>,
                     public Observable<StateVector> {
 public:
   StateVector() = default;
-  ~StateVector() override = default;
 
   void add_observer(Observer<StateVector>& Obs) override
   {
@@ -155,4 +153,3 @@ private:
 
 FP_EXPORT_KEY(StateVector);
 FP_EXPORT_OBSERVER_KEY(StateVector);
-#endif

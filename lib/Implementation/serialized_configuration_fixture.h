@@ -1,5 +1,4 @@
-#ifndef SERIALIZED_CONFIGURATION_FIXTURE_H
-#define SERIALIZED_CONFIGURATION_FIXTURE_H
+#pragma once
 
 #include "configuration_fixture.h"
 #include "fp_exception.h"
@@ -15,8 +14,6 @@ namespace FullPhysics {
 class SerializedConfigurationFixture : public ConfigurationFixture {
 public:
   explicit SerializedConfigurationFixture(const std::string& Serialized_file);
-
-  ~SerializedConfigurationFixture() override = default;
 
 protected:
   void init_variables() override;
@@ -85,4 +82,3 @@ public:
 };
 
 }
-#endif

@@ -1,5 +1,4 @@
-#ifndef NLLS_PROBLEM_STATE_H
-#define NLLS_PROBLEM_STATE_H
+#pragma once
 #include "problem_state.h"
 
 namespace FullPhysics {
@@ -109,4 +108,3 @@ private:
 }
 
 FP_EXPORT_KEY(NLLSProblemState);
-#endif

@@ -1,5 +1,4 @@
-#ifndef HRES_WRAPPER_H
-#define HRES_WRAPPER_H
+#pragma once
 #include "radiative_transfer_single_wn.h"
 
 namespace FullPhysics {
@@ -23,7 +22,6 @@ public:
       rt_(Rt)
   {
   }
-  ~HresWrapper() override = default;
   int number_stokes() const override { return rt_->number_stokes(); }
   int number_stream() const override { return rt_->number_stream(); }
   blitz::Array<double, 1>
@@ -49,4 +47,3 @@ private:
 }
 
 FP_EXPORT_KEY(HresWrapper)
-#endif

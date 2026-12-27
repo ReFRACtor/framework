@@ -1,5 +1,4 @@
-#ifndef ARRAY_AD_WITH_UNIT_H
-#define ARRAY_AD_WITH_UNIT_H
+#pragma once
 #include "array_ad.h"
 #include "auto_derivative_with_unit.h"
 #include "unit.h"
@@ -129,4 +128,3 @@ FP_EXPORT_KEY(ArrayAdWithUnit_double_1);
 FP_EXPORT_KEY(ArrayAdWithUnit_double_2);
 FP_EXPORT_KEY(ArrayAdWithUnit_double_3);
 FP_EXPORT_KEY(ArrayAdWithUnit_double_4);
-#endif

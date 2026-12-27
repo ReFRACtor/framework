@@ -1,5 +1,4 @@
-#ifndef OBSERVER_H
-#define OBSERVER_H
+#pragma once
 #include "null_deleter.h"
 #include "printable.h"
 #include <boost/shared_ptr.hpp>
@@ -281,7 +280,7 @@ protected:
   //-----------------------------------------------------------------------
   void notify_update_do(const T& Self) const
   {
-    const_cast<Observable<T>*>(this)->clean_dead_ptr();
+    clean_dead_ptr();
     // Walk copies: an observer may add or remove observers (itself
     // included) when notified, which changes the lists.
     auto ol = olist;
@@ -393,14 +392,16 @@ protected:
   //-----------------------------------------------------------------------
   /// Remove any dead pointers.
   //-----------------------------------------------------------------------
-  void clean_dead_ptr()
+  void clean_dead_ptr() const
   {
     PointerDead p;
     olist.remove_if(p);
     colist.remove_if(p);
   }
-  std::list<boost::weak_ptr<Observer<T>>> olist;
-  std::list<boost::weak_ptr<CacheInvalidatedObserver>> colist;
+  // Mutable, because notifying the observers, which a const object does, drops
+  // those that are gone
+  mutable std::list<boost::weak_ptr<Observer<T>>> olist;
+  mutable std::list<boost::weak_ptr<CacheInvalidatedObserver>> colist;
   std::vector<boost::shared_ptr<Observer<T>>> ref_list;
 
   //-----------------------------------------------------------------------
@@ -451,4 +452,3 @@ protected:
   FP_EXPORT_KEY(Observable##NAME);
 
 FP_EXPORT_KEY(CacheInvalidatedObserver);
-#endif
