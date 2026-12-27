@@ -1,10 +1,3 @@
-from __future__ import print_function
-try:
-    from builtins import str
-except ImportError:
-    # We might not have future installed yet, but this means we are using python 2.7 and 
-    # can ignore this
-    pass
 import re
 import os
 import sys

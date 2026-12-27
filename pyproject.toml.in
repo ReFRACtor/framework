@@ -1,0 +1,35 @@
+# framework's Python code, python/refractor/framework. CMake writes
+# pyproject.toml from this file into the build directory, with the version from
+# CMakeLists.txt, and installs from there (bindings/python/CMakeLists.txt). The
+# SWIG bindings are a package of their own, bindings/python/pyproject.toml.in.
+
+[build-system]
+requires = ["setuptools >= 77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "refractor-framework"
+version = "@REFRACTOR_MAJOR_VERSION@"
+description = "ReFRACtor Framework"
+authors = [{name = "James McDuffie", email = "James.McDuffie@jpl.nasa.gov"}]
+license = "BSD-3-Clause"
+license-files = ["LICENSE.txt"]
+requires-python = ">=3.13"
+# What the package imports
+dependencies = ["jsonpickle", "netcdf4", "numpy"]
+
+[project.optional-dependencies]
+# What the tests import besides
+test = ["filelock", "h5py", "pytest"]
+
+[project.scripts]
+create_solar_tables = "refractor.framework.programs.create_solar_tables:main"
+run_rf_config = "refractor.framework.heritage.run_rf_config:main"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+
+# refractor/ is a namespace package, so it has no __init__.py
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["refractor.*"]

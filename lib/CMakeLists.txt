@@ -106,6 +106,12 @@ if(REFRACTOR_STD_STACKTRACE)
     endif()
 endif()
 
+# librefractor.so.2: code linked with one major release doesn't load another's
+string(REGEX MATCH "^[0-9]+" _soversion "${REFRACTOR_MAJOR_VERSION}")
+set_target_properties(refractor PROPERTIES
+    VERSION ${REFRACTOR_MAJOR_VERSION}
+    SOVERSION ${_soversion})
+
 #####
 # Install
 install(TARGETS refractor

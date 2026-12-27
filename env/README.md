@@ -57,6 +57,10 @@ manifest or lock differs from the committed one (`check-env`), and says to run `
 and makes the environment again. `VARIANT` takes `asan`, `coverage`, `multiview`, `lua`, `clang16`, `oss` (these three have their own environments, below) or `nobindings` (the C++ library without the Python bindings), which set their own CMake options; other
 options go in `CMAKE_EXTRA`.
 
+`make -C env git-hdf5-diff` makes `git diff`, `show` and `log -p` say what changed in the HDF5 and netCDF files kept in LFS
+(one line for each dataset and attribute, from `script/hdf5_summary.py`), in this clone only. It needs the files' contents:
+for a commit whose LFS objects aren't here and can't be fetched, use `git log -p --no-textconv`.
+
 To move to newer packages: `make -C env update-env PIXI_LOCKED=no` (Debug's environment by default; this
 solves the whole manifest again, so compare `pixi list` before and after), build and test, then `make -C env
 update-lock`; the other builds' environments then follow the lock with `make -C env update-env BUILD_TYPE=...`.

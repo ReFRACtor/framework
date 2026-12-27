@@ -1,8 +1,8 @@
 # End to end: a whole retrieval driven from Python through the executor,
-# the way bin/run_rf_config.py does (plan FT5, DR7).
+# the way the program run_rf_config does (plan FT5, DR7).
 import re
 import subprocess
-import sys
+import sysconfig
 
 from netCDF4 import Dataset, chartostring
 
@@ -13,8 +13,8 @@ from refractor.framework.heritage import StrategyExecutor
 from refractor.framework.heritage.configuration_interface import \
     ConfigurationCreator
 
-run_rf_config_py = os.path.join(os.path.dirname(__file__),
-                                "../../bin/run_rf_config.py")
+# The installed program (the entry point in pyproject.toml.in)
+run_rf_config = os.path.join(sysconfig.get_path("scripts"), "run_rf_config")
 
 # A configuration file of the kind run_rf_config takes: the lambertian
 # example with a small spectral window (24 samples of the A band, a high
@@ -84,7 +84,7 @@ def retrieval_run(tmp_path_factory):
     cfg = tmp_path / "small_retrieval_config.py"
     cfg.write_text(config_file % {"example": example_config_file})
     out = tmp_path / "retrieval_output.nc"
-    r = subprocess.run([sys.executable, run_rf_config_py, str(cfg),
+    r = subprocess.run([run_rf_config, str(cfg),
                         "-o", str(out)], capture_output=True, text=True,
                        timeout=900, cwd=tmp_path)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]

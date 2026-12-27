@@ -269,7 +269,7 @@ for name in "$@"; do
       # The counts, on a line of their own (the step's row is already out).
       add_summary "$name" pytests "" "$(junit_counts "$xml")"
       if [ "$name" = debug ]; then
-        step "$name" editable "'$srcdir/test/editable_install.sh' \"\$CONDA_PREFIX/bin/python\" '$build/editable_install'" || true
+        step "$name" editable "'$srcdir/test/editable_install.sh' \"\$CONDA_PREFIX/bin/python\" '$build/editable_install' '$build/bindings/python/framework_pyproject/pyproject.toml'" || true
       fi
     elif [ "$python" = yes ]; then
       add_summary "$name" python "" "skipped: BUILD_PYTHON_BINDING is off in this build"

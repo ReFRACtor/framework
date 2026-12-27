@@ -326,7 +326,7 @@ endif()
 set(OSS_DATA_DIR "" CACHE PATH "Directory of the OSS data files (refractor_test_data/OSP/OSS_FM), for the OSS tests")
 
 # Obtain the CM version of the source code
-execute_process(COMMAND python ${PROJECT_SOURCE_DIR}/support/refractor/framework/version_util.py ${PROJECT_SOURCE_DIR}
+execute_process(COMMAND python ${PROJECT_SOURCE_DIR}/python/refractor/framework/version_util.py ${PROJECT_SOURCE_DIR}
     OUTPUT_VARIABLE REFRACTOR_CM_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE
 )
 
@@ -358,10 +358,6 @@ option(PIP_DEVELOP_MODE "Install Python in editable mode" OFF)
 if(BUILD_PYTHON_BINDING) 
     add_subdirectory(bindings/python)
 endif()
-
-# Install support utils
-install(DIRECTORY "support/utils/" DESTINATION bin
-    USE_SOURCE_PERMISSIONS)
 
 # Build documentation for project
 add_subdirectory(doc)
@@ -398,10 +394,20 @@ if(REFRACTOR_INSTALL_SDK)
         DESTINATION ${REFRACTOR_CMAKE_DIR} COMPONENT sdk)
 endif()
 
-# Install "binaries" from bin/
-install(DIRECTORY ${PROJECT_SOURCE_DIR}/bin/ DESTINATION bin
-    USE_SOURCE_PERMISSIONS
-    FILES_MATCHING PATTERN "*.py")
+# The licences: framework's, and those of the RT codes this build installs
+set(_licenses share/licenses/refractor-framework)
+set(_rt_licenses thirdparty/vlidort-2.8/docs)
+install(FILES LICENSE.txt DESTINATION ${_licenses})
+if(BUILD_LIDORT OR BUILD_VLIDORT OR BUILD_TWOSTREAM)
+    install(FILES ${_rt_licenses}/GNU_General_3p0.txt DESTINATION ${_licenses}/thirdparty)
+endif()
+if(BUILD_VLIDORT)
+    install(FILES
+        ${_rt_licenses}/VLIDORT_2.8.3_License_statement.txt
+        ${_rt_licenses}/FO_1.5.3_License_statement.txt
+        ${_rt_licenses}/LAPACK_Modified_BSD_License.txt
+        DESTINATION ${_licenses}/thirdparty)
+endif()
 
 # "ninja format" formats framework's C++ in the source tree, "ninja
 # format-check" fails if a file isn't formatted. They need the clang-format of

@@ -16,6 +16,11 @@ refractor_input_path = os.environ.get('REFRACTOR_INPUT_PATH', './')
 aerosol_properties_filename = os.path.join(refractor_input_path, "l2_aerosol_combined.h5")
 reference_atmosphere_filename = os.path.join(refractor_input_path, "reference_atmosphere.h5")
 
+# Inputs of the program create_solar_tables
+solar_line_list_filename = os.path.join(refractor_input_path, "solar_merged.108")
+solar_solspec_filename = os.path.join(refractor_input_path, "solspec.composite.atl1_1.txt")
+solar_continuum_param_filename = os.path.join(refractor_input_path, "solar_continuum_params.h5")
+
 ####
 
 # Cross section related paths

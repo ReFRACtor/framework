@@ -160,19 +160,23 @@ set(_pip_args "--prefix ${CMAKE_INSTALL_PREFIX} ${_pip_args}")
 # Install non SWIG Python code into refractor/
 # pip builds in place, which would leave build/ and an egg-info in the source tree,
 # shared by every build directory (a deleted module then stays in build/lib and is
-# installed again). So a non editable install is made from a fresh copy of what
-# setup.py needs (itself, the CMakeLists.txt it reads the version from, and python/)
-# in this build directory. An editable install has to use the source tree itself.
+# installed again). So the install is made from a directory of this build, with the
+# pyproject.toml, the licence and a fresh copy of python/. For an editable install
+# python/ is a link to the source tree's.
 # --no-deps --no-build-isolation: never go to the network, use the environment's setuptools.
 set(_pip_args "--no-deps --no-build-isolation ${_pip_args}")
+set(_pip_src_dir ${CMAKE_CURRENT_BINARY_DIR}/pip_src)
+set(_pyproject ${CMAKE_CURRENT_BINARY_DIR}/framework_pyproject/pyproject.toml)
+configure_file(${CMAKE_SOURCE_DIR}/pyproject.toml.in ${_pyproject} @ONLY)
+install(CODE "
+  file(REMOVE_RECURSE \"${_pip_src_dir}\")
+  file(COPY \"${_pyproject}\" \"${CMAKE_SOURCE_DIR}/LICENSE.txt\" DESTINATION \"${_pip_src_dir}\")
+")
 if(PIP_DEVELOP_MODE)
-  set(_pip_src_dir ${CMAKE_SOURCE_DIR})
+  install(CODE "file(CREATE_LINK \"${CMAKE_SOURCE_DIR}/python\" \"${_pip_src_dir}/python\" SYMBOLIC)")
 else()
-  set(_pip_src_dir ${CMAKE_CURRENT_BINARY_DIR}/pip_src)
   install(CODE "
-    file(REMOVE_RECURSE \"${_pip_src_dir}\")
-    file(COPY \"${CMAKE_SOURCE_DIR}/setup.py\" \"${CMAKE_SOURCE_DIR}/CMakeLists.txt\" \"${CMAKE_SOURCE_DIR}/python\"
-         DESTINATION \"${_pip_src_dir}\"
+    file(COPY \"${CMAKE_SOURCE_DIR}/python\" DESTINATION \"${_pip_src_dir}\"
          PATTERN \"__pycache__\" EXCLUDE PATTERN \"*.egg-info\" EXCLUDE)
   ")
 endif()
@@ -183,12 +187,16 @@ configure_file (
     "${CMAKE_CURRENT_SOURCE_DIR}/version.py.in"
     "${CMAKE_CURRENT_BINARY_DIR}/version.py"
 )
+configure_file(pyproject.toml.in ${CMAKE_CURRENT_BINARY_DIR}/pyproject.toml @ONLY)
+configure_file(${CMAKE_SOURCE_DIR}/LICENSE.txt ${CMAKE_CURRENT_BINARY_DIR}/LICENSE.txt COPYONLY)
 
 # The Python files are copied afresh, so a deleted module isn't installed
 # again from here or from pip's build/lib.
+# setup.py: a build directory made before pyproject.toml.in still has one, and
+# setuptools would run it.
 install(CODE "
   file(GLOB _old \"${PYTHON_SWIG_DIR}/*.py\")
-  file(REMOVE_RECURSE \${_old} \"${CMAKE_CURRENT_BINARY_DIR}/build\")
+  file(REMOVE_RECURSE \${_old} \"${CMAKE_CURRENT_BINARY_DIR}/build\" \"${CMAKE_CURRENT_BINARY_DIR}/setup.py\")
 ")
 
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/version.py" DESTINATION ${PYTHON_SWIG_DIR})
@@ -199,8 +207,7 @@ install(DIRECTORY ${CMAKE_SWIG_OUTDIR}/ DESTINATION ${PYTHON_SWIG_DIR}
     FILES_MATCHING PATTERN "*.py")
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/swig_rules/python/" DESTINATION ${PYTHON_SWIG_DIR}
     FILES_MATCHING PATTERN "*.py")
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/setup.py" DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
-  
+
 install(FILES "${CMAKE_SOURCE_DIR}/swig_rules/__init__.py" DESTINATION ${PYTHON_SWIG_DIR})
 install(FILES "${CMAKE_SOURCE_DIR}/swig_rules/all.py" DESTINATION ${PYTHON_SWIG_DIR})
 

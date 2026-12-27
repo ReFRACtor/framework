@@ -211,6 +211,15 @@ update-lock:
 	sed "s|$(CONDA_PACKAGE_DIR)|fake-muses-conda-channel|"g $(ENV_DIR)/pixi.toml > $(PIXI_LOCK_DIR)/pixi.toml
 	sed "s|$(CONDA_PACKAGE_DIR)|fake-muses-conda-channel|"g $(ENV_DIR)/pixi.lock > $(PIXI_LOCK_DIR)/pixi.lock
 
+# Have git diff, show and log -p say what changed in the HDF5 files kept in
+# LFS (diff=lfs in .gitattributes), with this environment's python. Writes to
+# this clone's .git/config; undo: git config --remove-section diff.lfs
+# ------------------------------------------------------------
+.PHONY: git-hdf5-diff
+git-hdf5-diff: check-env
+	git -C $(SRC_DIR) config diff.lfs.textconv \
+	  "'$(ENV_DIR)/.pixi/envs/default/bin/python' '$(SRC_DIR)/script/hdf5_summary.py'"
+
 # Configure a CMake build directory that installs into the environment.
 # Then: cd $(BUILD_DIR) && pixi run --manifest-path $(ENV_DIR) ninja all install
 # ------------------------------------------------------------

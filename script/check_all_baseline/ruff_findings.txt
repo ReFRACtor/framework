@@ -1,6 +1,3 @@
-1	bin/run_rf_config.py: I001 [*] Import block is un-sorted or un-formatted
-1	bindings/python/setup.py: I001 [*] Import block is un-sorted or un-formatted
-1	bindings/python/setup.py: S102 Use of `exec` detected
 2	python/refractor/framework/__init__.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/__init__.py: S102 Use of `exec` detected
 1	python/refractor/framework/__init__.py: SIM201 Use `mname != "cython_try"` instead of `not mname == "cython_try"`
@@ -434,17 +431,6 @@
 1	script/usercustomize.py: I001 [*] Import block is un-sorted or un-formatted
 2	script/watch_jobs.py: PLW1510 `subprocess.run` without explicit `check` argument
 2	script/watch_jobs.py: SIM115 Use a context manager for opening files
-1	setup.py: I001 [*] Import block is un-sorted or un-formatted
-1	support/utils/create_solar_tables.py: F401 [*] `sys` imported but unused
-2	support/utils/create_solar_tables.py: I001 [*] Import block is un-sorted or un-formatted
-5	support/utils/create_solar_tables.py: LOG015 `debug()` call on root logger
-1	support/utils/create_solar_tables.py: RUF012 Mutable default value for class attribute
-1	support/utils/create_solar_tables.py: S102 Use of `exec` detected
-1	support/utils/create_solar_tables.py: SIM115 Use a context manager for opening files
-1	support/utils/create_solar_tables.py: SIM118 Use `key not in dict` instead of `key not in dict.keys()`
-1	support/utils/create_solar_tables.py: TRY002 Create your own exception
-1	support/utils/create_solar_tables.py: UP004 [*] Class `SolarTablesFile` inherits from `object`
-7	support/utils/create_solar_tables.py: UP031 Use format specifiers instead of percent format
 1	swig_rules/__init__.py: I001 [*] Import block is un-sorted or un-formatted
 1	swig_rules/__init__.py: S102 Use of `exec` detected
 1	swig_rules/all.py: I001 [*] Import block is un-sorted or un-formatted

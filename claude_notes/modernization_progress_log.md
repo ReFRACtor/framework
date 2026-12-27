@@ -3304,8 +3304,10 @@ library code, none in other projects' headers. `-Wsuggest-override` 2,809 (1,583
 **Question 43, `_FORTIFY_SOURCE=2` in Release, timed** (best of 5, the Dec 25 library against one with steps 9 and 10):
 the forward model +0.5%, Python -1.0%, `absco_hdf/timing` +3.4%, `ils_instrument_timing/timing` +3.0%, the rest within
 1.5%. Then the same source with and without the option, run in turn: `absco_hdf` 0.0% (12 each), ILS +1.3% (8 each; the
-ranges overlap), forward model +0.5% (3 each, inside the spread). So the option isn't `absco_hdf`'s 17 ms; that cause is
-**open**. Whether the option stays is with the maintainer.
+ranges overlap), forward model +0.5% (3 each, inside the spread). `absco_hdf`'s 17 ms were
+not a slowdown: the Dec 25 source (`6574d03b`) built again and run in turn with the new one gives +0.7% (3 ms, 2 of them the
+program's start), ILS +2.3% (of which the option about 1.3). Runs of short tests taken an hour apart differ by 3%:
+compare them in turn. Whether the option stays is with the maintainer.
 
 ## 2026-12-26: F1 steps 10 and 11, class design idioms and thread safety
 
@@ -3322,3 +3324,22 @@ ranges overlap), forward model +0.5% (3 each, inside the spread). So the option 
 * **`namespace std` overloads:** the reason is at the top of `auto_derivative.h`.
 * **Step 11:** "Thread safety:" in the four classes with a static timer, `AccumulatedTimer`, `Logger`, the two Connor solvers
   (`rcond` is static but never changed), `SpurrRt` and `RayleighGreekMoment`; "Threads" in the README. Bug 235 found.
+
+## 2026-12-26: F1 steps 12, 12a, 12b and the first 12c, packaging and programs
+
+* **`pyproject.toml.in`** at the top and in `bindings/python`, filled in by CMake in the build directory, where pip then
+  installs from; both `setup.py` deleted. The setuptools backend can't read the number from `CMakeLists.txt` by itself, so
+  the file is generated, not `dynamic`. An editable install has a link to the source's `python/` there.
+  `refractor.framework.__version__` added.
+* **Licences** in the `.dist-info` and `share/licenses/refractor-framework` (`thirdparty/` in it: VLIDORT's, the first order
+  code's, LAPACK's and the GPL 3, for the RT codes a build installs). LIDORT's and 2stream's sources name a GNU licence but
+  have no text of their own; `l_rad_fortran` has none.
+* **`librefractor.so.2`** (`SOVERSION`).
+* **Programs:** `run_rf_config` (module in `heritage`), `create_solar_tables` (new subpackage `programs`). `bin/` and
+  `support/` are gone.
+* **`create_solar_tables`** (12b): bands on the command line. The old script's SOLSPEC value was right and its unit wrong
+  (the file is W/m^2/micron). The absorption's lines are
+  where `l2_solar_model.h5` has them, but some depths differ by up to 0.04: that file was made from
+  `solar_merged_20160127.108`, which isn't in framework. Without "planck", which was a stub. The table now ends at the last measured point.
+* **`script/hdf5_summary.py`** (12a), git's textconv driver, `make -C env git-hdf5-diff`. Also tried: a netCDF file, and a commit
+  whose LFS object can't be fetched (git stops; `--no-textconv` is the way out). h5py, not netCDF4.

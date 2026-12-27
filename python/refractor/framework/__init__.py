@@ -3,6 +3,7 @@
 # much of anything we can do. If there was any reason to change this in
 # the future we could put some kind of conditional in here.
 from refractor.framework_swig.all import *
+from refractor.framework_swig.version import __version__  # noqa: F401
 have_refractor_framework_swig = True
 
 import os as _os

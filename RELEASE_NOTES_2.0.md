@@ -53,6 +53,16 @@ from the plan's table when the bindings change.
 * The LIDORT, VLIDORT, 2stream and first order interface files (`lib/RadiativeTransfer/*_interface*`) are written by
   `script/rt_interface_generation`, which was a repository of its own. Don't edit them: change the templates and run
   `script/check_rt_interface.sh --write` (or `ninja rt_interface`). A build doesn't need the generator.
+* The Python packages are described by `pyproject.toml` files, which CMake writes with the release number in them;
+  `setup.py` is gone, so `pip install .` at the top of the source no longer works. Install with CMake.
+  `refractor.framework.__version__` is new. Python 3.13 or later is required.
+* The program `run_rf_config.py` is now `run_rf_config`, an entry point of the package. Delete a `bin/run_rf_config.py` left
+  from an earlier install.
+* New program `create_solar_tables`: writes the solar absorption and continuum of given bands to a file like
+  `l2_solar_model.h5`. It replaces `support/utils/create_solar_tables.py`, which no longer ran, and takes the bands on
+  the command line, not from a configuration.
+* The library is `librefractor.so.2` (`librefractor.so` is a link to it): code linked with 1.x has to be linked again.
+* The licences are installed, in `share/licenses/refractor-framework`.
 
 ## API changes
 

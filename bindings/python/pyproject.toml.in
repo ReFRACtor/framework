@@ -1,0 +1,23 @@
+# framework's SWIG bindings, refractor/framework_swig. CMake writes
+# pyproject.toml from this file into the build directory, where the bindings
+# are built, and installs from there.
+
+[build-system]
+requires = ["setuptools >= 77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "refractor-framework-swig"
+version = "@REFRACTOR_MAJOR_VERSION@"
+description = "ReFRACtor Framework SWIG code"
+authors = [{name = "James McDuffie", email = "James.McDuffie@jpl.nasa.gov"}]
+license = "BSD-3-Clause"
+license-files = ["LICENSE.txt"]
+requires-python = ">=3.13"
+dependencies = ["refractor-framework == @REFRACTOR_MAJOR_VERSION@"]
+
+[tool.setuptools.packages.find]
+include = ["refractor.*"]
+
+[tool.setuptools.package-data]
+"*" = ["_swig_wrap.so"]

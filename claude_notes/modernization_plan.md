@@ -2175,7 +2175,7 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
     (`AccumulatedTimer` users, `ConnorSolver::rcond`, `Logger`, `rayleigh_greek_moment`'s cache), and one
     statement in the README that framework is one retrieval per process because the RT codes as built, and
     framework's own caches, are not reentrant (F8). Threading is deferred (§0), so no sweep over every class.
-12. **Packaging metadata.** (The build backend changes in F5 step 6, §16.4: here the file is metadata, written
+12. *Done 2026-12-26* (progress log). **Packaging metadata.** (The build backend changes in F5 step 6, §16.4: here the file is metadata, written
     so that only `[build-system]` and `[tool.scikit-build]` change then.) One `pyproject.toml` per Python package with `[project]`, the real version (from
     CMake), `requires-python >= 3.13`, true dependencies (no `future`, `six`, `pytest`, `setuptools`); delete the
     `setup.py` files (decided, §0). CMake stays the one place the number is written: either `pyproject.toml` is
@@ -2199,7 +2199,7 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
     with `readelf -d`), and after the first install with it, look for stale `librefractor.so*` in every
     prefix and for instructions naming the old file (geocal found its old soname still installed beside the
     new one).
-12a. **An HDF5 diff driver for git in place of `h5diff_git_wrap`** (2026-12-07, triage E). The old wrapper is
+12a. *Done 2026-12-26* (progress log). **An HDF5 diff driver for git in place of `h5diff_git_wrap`** (2026-12-07, triage E). The old wrapper is
     not connected (`.gitattributes` has `diff=lfs`, no driver is configured) and calls the Ruby `compare_hdf`
     for everything under `test/`; both are deleted (step 2b). The wish stands: `git diff` should show what
     changed in an HDF5 file. In its place: a summary script under `script/`, used as a `textconv` driver
@@ -2207,7 +2207,7 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
     max, mean and a checksum, and passing other LFS types through. Tried in a scratch repository at the sitting
     (git 2.56, git-lfs 3.7.1): git hands the driver the real file, not the LFS pointer, for `diff`, `show` and
     `log -p`. Not tried: an LFS object that has to be fetched; the `.nc` files.
-12b. **A solar tables program in place of `support/utils/create_solar_tables.py`** (2026-12-07, triage E:
+12b. *Done 2026-12-26* (progress log). **A solar tables program in place of `support/utils/create_solar_tables.py`** (2026-12-07, triage E:
     "we probably need the functionality, but not necessarily that particular program"). Tried at the sitting
     on a scratch copy: the old script runs after five patches (6.8 s for three bands; absorption agrees with
     `l2_solar_model.h5`, continuum 1 to 3% lower), two of them not small (no configuration defines
@@ -2218,7 +2218,7 @@ when `T` has one), and the names follow geocal's (F5 step 5a). **Also here (DR6)
     `solar_merged.108` and the SOLSPEC file are installed (§16.6); **a test runs it on two short bands and reads
     the result with `SolarAbsorptionTable` and `SolarContinuumTable`**. The "planck" stub is dropped or written.
     The old script is deleted when this is in (step 2b's list).
-12c. **`run_rf_config.py` as an entry point** (2026-12-07, triage E, DR7): kept, with the executor and
+12c. *Done 2026-12-26* (progress log). **`run_rf_config.py` as an entry point** (2026-12-07, triage E, DR7): kept, with the executor and
     `output/`, in the `heritage` subpackage (step 2c), as a `[project.scripts]` entry whose `main()` lives in
     the package; FT5's end-to-end test runs a retrieval through it on an example configuration.
 12c. **Standard directory names** (added 2026-12-08, the maintainer: "at the end of the plan we should use the

@@ -1,9 +1,10 @@
-#!/usr/bin/env python3
-
-import sys
+'''The program run_rf_config: run a retrieval or a simulation from a
+configuration file.'''
 import logging
+import sys
 
 from refractor.framework.heritage import StrategyExecutor
+
 
 def main():
 

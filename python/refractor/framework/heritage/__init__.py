@@ -6,7 +6,8 @@ imported with refractor.framework, import it by name:
 
 StrategyExecutor, ConfigurationInterface, ConfigurationCreator and output
     Run a retrieval or a simulation described by a configuration file and
-    a strategy file, and write the results (bin/run_rf_config.py).
+    a strategy file, and write the results (the program
+    run_rf_config, run_rf_config.py here).
 LegacyConnorSolver
     Creator of the old ConnorSolver. creator.retrieval.ConnorSolverMAP is
     the active version.

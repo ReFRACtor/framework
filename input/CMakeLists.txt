@@ -17,6 +17,9 @@ install(DIRECTORY common/input/ DESTINATION ${INPUT_INSTALL_PREFIX}/input
     FILES_MATCHING PATTERN "*.h5"
         PATTERN "aerosol" EXCLUDE
         PATTERN "solar" EXCLUDE)
+# What the program create_solar_tables reads
+install(FILES common/input/solar_merged.108 common/input/solspec.composite.atl1_1.txt
+    DESTINATION ${INPUT_INSTALL_PREFIX}/input)
 
 # Instrument specific configs and inputs
 foreach(sub_dir fts gosat oco)
