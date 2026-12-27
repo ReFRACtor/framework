@@ -14,6 +14,7 @@ set(DIR_SOURCES
     double_with_unit.cc
     expandvars.cc
     float_with_unit.h
+    fe_disable_exception.cc
     fp_exception.cc
     fp_gsl_integrate.cc
     fp_gsl_matrix.cc
@@ -64,6 +65,7 @@ set(TEST_SOURCES
     deep_copy_test.cc
     director_example_test.cc
     expandvars_test.cc
+    fe_disable_exception_test.cc
     fp_exception_test.cc
     fp_gsl_integrate_test.cc
     fp_gsl_matrix_test.cc

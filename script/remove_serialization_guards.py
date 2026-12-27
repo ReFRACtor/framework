@@ -2,7 +2,7 @@
 """F0 step 7 (claude_notes/modernization_plan.md): remove framework's
 "#ifdef FP_HAVE_BOOST_SERIALIZATION" guards, keeping the guarded code and
 dropping an "#else" branch (framework always builds with serialization;
-fp_config.h still defines the macro for code outside framework).
+refractor_config.h still defines the macro for code outside framework).
 
     remove_serialization_guards.py FILE ...
 

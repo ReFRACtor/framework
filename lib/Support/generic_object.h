@@ -1,6 +1,6 @@
 #ifndef GENERIC_OBJECT_H
 #define GENERIC_OBJECT_H
-#include "fp_config.h"
+#include "refractor_config.h"
 
 namespace boost::serialization {
 class access;

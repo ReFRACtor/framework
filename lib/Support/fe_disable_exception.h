@@ -20,28 +20,13 @@ namespace FullPhysics {
 
 class FeDisableException {
 public:
-  FeDisableException()
-  {
-    // Mac doesn't have this function, even though it is a C99
-    // function. We check for this during configuration.
-#ifdef HAVE_FEENABLEEXCEPT
-    fegetexceptflag(&initial_flag, FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW);
-    initial_trap = fedisableexcept(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW);
-#endif
-  }
-  ~FeDisableException()
-  {
-#ifdef HAVE_FEENABLEEXCEPT
-    feclearexcept(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW);
-    fesetexceptflag(&initial_flag, FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW);
-    feenableexcept(initial_trap);
-#endif
-  }
+  FeDisableException();
+  ~FeDisableException();
   FeDisableException(const FeDisableException&) = delete;
   FeDisableException& operator=(const FeDisableException&) = delete;
 private:
   fexcept_t initial_flag{};
-  int initial_trap;
+  int initial_trap = 0;
 };
 
 }

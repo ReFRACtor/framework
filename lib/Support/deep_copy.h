@@ -1,8 +1,5 @@
 #ifndef DEEP_COPY_H
 #define DEEP_COPY_H
-#ifndef SWIG_MAPPER_NAMESPACE
-#define SWIG_MAPPER_NAMESPACE FullPhysics
-#endif
 #include "serialize_function.h"
 #include "fp_exception.h"
 #include "generic_object_map.h"

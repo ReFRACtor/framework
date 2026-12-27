@@ -4,7 +4,7 @@
 // Boost serialization of blitz::Array<T, N>, for *implementing* the
 // serialization of classes with blitz arrays (as opposed to *using* the
 // serialization).
-#include "fp_config.h"
+#include "refractor_config.h"
 #include <boost/serialization/split_free.hpp>
 #include <string>
 

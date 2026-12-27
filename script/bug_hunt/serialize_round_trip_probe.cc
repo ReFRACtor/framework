@@ -35,7 +35,6 @@
 #include "stokes_coefficient_fraction.h"
 #include "scattering_moment_interpolator.h"
 #include "lidort_interface_masters.h"
-#define SWIG_MAPPER_NAMESPACE FullPhysics
 #include "serialize_function.h"
 #include <boost/make_shared.hpp>
 #include <iostream>

@@ -5,7 +5,7 @@
 // simple example of this.
 
 %{
-#define SWIG_MAPPER_NAMESPACE FullPhysics
+#include "refractor_config.h"
 %}
 
 %include "shared_ptr_type_mapper.i"
