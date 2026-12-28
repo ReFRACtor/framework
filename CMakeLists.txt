@@ -402,9 +402,17 @@ install(FILES LICENSE.txt DESTINATION ${_licenses})
 if(BUILD_LIDORT OR BUILD_VLIDORT OR BUILD_TWOSTREAM)
     install(FILES ${_rt_licenses}/GNU_General_3p0.txt DESTINATION ${_licenses}/thirdparty)
 endif()
+if(BUILD_LIDORT)
+    install(FILES thirdparty/lidort-3.8/docs/LIDORT_3.8.3_License_statement.txt
+        DESTINATION ${_licenses}/thirdparty)
+endif()
 if(BUILD_VLIDORT)
+    install(FILES ${_rt_licenses}/VLIDORT_2.8.3_License_statement.txt
+        DESTINATION ${_licenses}/thirdparty)
+endif()
+# Both have the first order code and LAPACK routines in them
+if(BUILD_LIDORT OR BUILD_VLIDORT)
     install(FILES
-        ${_rt_licenses}/VLIDORT_2.8.3_License_statement.txt
         ${_rt_licenses}/FO_1.5.3_License_statement.txt
         ${_rt_licenses}/LAPACK_Modified_BSD_License.txt
         DESTINATION ${_licenses}/thirdparty)

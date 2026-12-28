@@ -19,6 +19,21 @@ The first order code has no library or package of its own: it is compiled into `
 still built from thirdparty/" means this (left as is: changing that file makes `check-env` stop every existing
 environment).
 
+## Licences of the RT codes
+
+| Code | Licence | Text |
+|---|---|---|
+| LIDORT 3.8.3 | GPL 3 or later (Robert Spurr, RT Solutions) | `lidort-3.8/docs/LIDORT_3.8.3_License_statement.txt`, copied from the notice in its sources |
+| VLIDORT 2.8.3, the first order code, their LAPACK routines | GPL 3 or later; modified BSD for LAPACK | `vlidort-2.8/docs/` |
+| `l_rad` (`lib/RadiativeTransfer/l_rad_fortran`) | framework's: written at JPL (Vijay Natraj) as part of ReFRACtor's development (the maintainer, 2026-12-27). Its sources carry no notice of their own | `LICENSE.txt` |
+| 2stream 2.4 | framework's, as `l_rad` (the maintainer, 2026-12-27). **To settle:** the headers of its sources, see below | `LICENSE.txt` |
+
+Both codes were published by NASA in <https://github.com/nasa/RtRetrievalFramework> under Caltech's BSD licence, the
+text `LICENSE.txt` has here. Its history and framework's both begin with the import of 2015-12-16, which has both codes
+already, so neither shows where they came from. 2stream's headers, there since that import, name Robert Spurr (RT
+Solutions) as first author and Vijay Natraj as second, and say that it "comes with a GNU-style license".
+Until that is settled the GPL text is installed with 2stream too, as before.
+
 ## The RT packages are stale
 
 The three RT packages were built from framework commits older than `thirdparty/` (the second `rifle` merge,
