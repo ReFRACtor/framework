@@ -26,13 +26,14 @@ environment).
 | LIDORT 3.8.3 | GPL 3 or later (Robert Spurr, RT Solutions) | `lidort-3.8/docs/LIDORT_3.8.3_License_statement.txt`, copied from the notice in its sources |
 | VLIDORT 2.8.3, the first order code, their LAPACK routines | GPL 3 or later; modified BSD for LAPACK | `vlidort-2.8/docs/` |
 | `l_rad` (`lib/RadiativeTransfer/l_rad_fortran`) | framework's: written at JPL (Vijay Natraj) as part of ReFRACtor's development (the maintainer, 2026-12-27). Its sources carry no notice of their own | `LICENSE.txt` |
-| 2stream 2.4 | framework's, as `l_rad` (the maintainer, 2026-12-27). **To settle:** the headers of its sources, see below | `LICENSE.txt` |
+| 2stream 2.4 | GPL 3 (Robert Spurr, RT Solutions, and Vijay Natraj; the maintainer, 2026-12-27) | `vlidort-2.8/docs/GNU_General_3p0.txt`; the evidence is below |
 
-Both codes were published by NASA in <https://github.com/nasa/RtRetrievalFramework> under Caltech's BSD licence, the
-text `LICENSE.txt` has here. Its history and framework's both begin with the import of 2015-12-16, which has both codes
-already, so neither shows where they came from. 2stream's headers, there since that import, name Robert Spurr (RT
-Solutions) as first author and Vijay Natraj as second, and say that it "comes with a GNU-style license".
-What else is known of 2stream (looked up 2026-12-27) points to GPL 3:
+NASA published `l_rad` and 2stream in <https://github.com/nasa/RtRetrievalFramework>, whose `LICENSE.txt` is Caltech's
+BSD licence, as here. Its history and framework's both begin with the import of 2015-12-16, which has both codes already.
+2stream's headers, there since that import, name Robert Spurr as first author and Vijay Natraj as second, and say that it
+"comes with a GNU-style license".
+
+Why GPL 3 for 2stream (looked up 2026-12-27):
 
 * Vijay Natraj's own repository, <https://github.com/vnatraj1/2S-ESS> (2022), has the same 2stream 2.4 (21 of our 32 files
   are identical but for spacing, the other 11 differ in places) under the GPL 3. Its README: "originally developed by Robert
