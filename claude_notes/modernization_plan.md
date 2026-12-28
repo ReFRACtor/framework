@@ -211,7 +211,7 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | **From F1:** bug 225 (an array with an odd stride) | F5 step 5 (nanobind's array casters replace the rule) |
 | **From F1:** bugs 229 (`InstrumentDoppler`'s Jacobian) and 235 (`RayleighGreekMoment`'s static) | FD4 |
 | **From F1:** `UNUSED` in the docstrings of `check_all_baseline/swig_era/api_full.txt`; `pytest_wrap.sh` doesn't set `LUA_PATH` | F5 step 8 (the snapshot is replaced there); the first Python test that needs Lua |
-| **From F1:** 2stream's licence. LIDORT's statement (GPL 3, from its sources) is installed, `l_rad` has framework's licence, and the maintainer says 2stream too (2026-12-27), but its headers say "GNU-style license" with Robert Spurr as first author (`thirdparty/README.md`) | Maintainer (a word from Vijay Natraj), before F7 publishes a wheel |
+| **From F1:** 2stream's licence. LIDORT's statement (GPL 3, from its sources) is installed, `l_rad` has framework's licence, and the maintainer says 2stream too (2026-12-27), but its headers say "GNU-style license" with Robert Spurr as first author and Vijay Natraj's own repository has the same code under the GPL 3 (`thirdparty/README.md`) | Maintainer (GPL 3 or not), before F7 publishes a wheel |
 | **From F1:** "Porting refractor-muses" in `RELEASE_NOTES_2.0.md` is empty | The step that first breaks refractor-muses' code; at the latest F5's end (§9 has the list) |
 | A `jpl_master` push from the maintainer | Merged into `develop_2_0` as its own step when it comes (§1) |
 

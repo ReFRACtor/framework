@@ -32,7 +32,16 @@ Both codes were published by NASA in <https://github.com/nasa/RtRetrievalFramewo
 text `LICENSE.txt` has here. Its history and framework's both begin with the import of 2015-12-16, which has both codes
 already, so neither shows where they came from. 2stream's headers, there since that import, name Robert Spurr (RT
 Solutions) as first author and Vijay Natraj as second, and say that it "comes with a GNU-style license".
-Until that is settled the GPL text is installed with 2stream too, as before.
+What else is known of 2stream (looked up 2026-12-27) points to GPL 3:
+
+* Vijay Natraj's own repository, <https://github.com/vnatraj1/2S-ESS> (2022), has the same 2stream 2.4 (21 of our 32 files
+  are identical but for spacing, the other 11 differ in places) under the GPL 3. Its README: "originally developed by Robert
+  Spurr (RT Solutions, Inc.) and optimized by Vijay Natraj".
+* The paper: R. Spurr and V. Natraj, "A linearized two-stream radiative transfer code for fast approximation of
+  multiple-scatter fields", JQSRT 112, 2630-2637, 2011, doi:10.1016/j.jqsrt.2011.06.014. The work was done for JPL's OCO
+  project; it says the code "is in the public domain, and may be obtained free of charge" from Robert Spurr.
+
+The GPL text is installed with 2stream, as before.
 
 ## The RT packages are stale
 
