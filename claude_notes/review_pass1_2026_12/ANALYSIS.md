@@ -126,7 +126,8 @@ the rest of DF13. A5: measured in FD5.
    creators a convenience on top (DR7 keeps them); a first page and one runnable example before the 2.0 release. Default: yes.
 9. **Unknown configuration keys (DP3)** given to a creator raise an error in place of being ignored. Default: yes.
    `RelativeAzimuthFromLevel1b` (P15) is repaired, not deleted.
-10. **Logging (DP9)** goes to stderr, not stdout, by default. Default: yes.
+10. **Logging (DP9).** In Python, framework's messages go to Python's `logging` (`refractor.framework`) by default, in place of INFO lines on
+    stdout (three for each `radiance` call); by `logging`'s own default only warnings and errors then show. C++ programs are unchanged. Default: yes.
 11. **`Output` and `OutputHdf` to Heritage (DC13):** used only by Lua and Heritage. Default: yes.
 12. **Deletions, item by item** (A25, A17's `set_aerosol`, S28's dead templates, B6, P19's `full` test target): a list with use and history follows. **I21, B10:**
     `ErrorAnalysis` loses the atmosphere argument it never uses (API break). Default: yes to the second.
