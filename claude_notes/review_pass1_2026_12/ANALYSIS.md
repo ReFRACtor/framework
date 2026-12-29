@@ -81,7 +81,8 @@ Where a verifier gave a different cure from the reviewer's, the verifier's is ta
    (release notes for I6 and I9), I10, I13, I15, I16, I18, I20, I22, I3 (refuse), I23 (the guard only), I24.
 5. **Support and atmosphere.** S3, S16, S7 (= A13), S6, S8, S9, S10(a), S12 (= A23), S15 (the `uncaught_exceptions()` form), S20, S21, S22, S23, S24,
    S25, S27, S28 (repair the overload with callers), S29, S30; A6 to A9, A11, A12(b), A14, A16, A17, A18, A20, A22's comment, A24, A26, A19's comments; B5.
-6. **Python package.** P1, P5 (refuse; refractor-muses told first; §9 row), P2 to P4 (with the two `_dispatch` calls), P7 to P10 (the small
+6. **Python package.** P1, P5 (an error only when the RT returns variables, a Jacobian is asked for and `jacobian_ids` is empty: refractor-muses' SWIR list
+   may be empty, and `radiance(0, True)` without ids goes on working; that session was told 2026-12-28 and found no live user; §9 row), P2 to P4 (with the two `_dispatch` calls), P7 to P10 (the small
    halves), P16, P17 (`IlsGaussian`: release note), P23; `Level1bCache.number_spectrometer`, `averaging_kernel` bound, the logger's leak, `Time` compared
    (and added to DR31's list for F5), B11(DP), B16(DP).
 7. **Tooling and documentation.** P11 (before the next `ci_local.sh`), P13, P14, P19 to P22, DC12's includes, B7.
