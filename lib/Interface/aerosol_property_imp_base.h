@@ -32,7 +32,7 @@ public:
 
   std::string state_vector_name_i(int i) const override
   {
-    return "Aerosol Property Coeff " + boost::lexical_cast<std::string>(i + 1);
+    return "Aerosol Property Coeff " + std::to_string(i + 1);
   }
   void print(std::ostream& Os) const override
   {

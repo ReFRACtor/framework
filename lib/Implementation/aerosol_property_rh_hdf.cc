@@ -6,12 +6,18 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void AerosolPropertyRhHdf::serialize(
-    Archive& ar, [[maybe_unused]] const unsigned int version)
+void AerosolPropertyRhHdf::serialize(Archive& ar, const unsigned int version)
 {
-  ar& FP_BASE_OBJECT_NVP(AerosolPropertyImpBase) & FP_NVP(press) & FP_NVP(rh) &
-      FP_NVP(rh_val) & FP_NVP(rh_val_d) & FP_NVP(qext) & FP_NVP(qscat) &
-      FP_NVP(pf) & FP_NVP(hdf_file) & FP_NVP(hdf_group);
+  ar& FP_BASE_OBJECT_NVP(AerosolPropertyImpBase) & FP_NVP(press) & FP_NVP(rh);
+  if(version < 1) {
+    // These archives have the values a second time, with an unused derivative
+    std::vector<AutoDerivative<double>> rh_val_ad;
+    ar& FP_NVP2("rh_val", rh_val_ad) & FP_NVP2("rh_val_d", rh_val);
+  } else {
+    ar& FP_NVP(rh_val);
+  }
+  ar& FP_NVP(qext) & FP_NVP(qscat) & FP_NVP(pf) & FP_NVP(hdf_file) &
+      FP_NVP(hdf_group);
 }
 
 FP_IMPLEMENT(AerosolPropertyRhHdf);
@@ -54,8 +60,7 @@ AerosolPropertyRhHdf::AerosolPropertyRhHdf(
   Array<double, 1> qscatvt(qscatv.rows());
   Array<double, 1> qextvt(qextv.rows());
   for(int i = 0; i < rhv.rows(); ++i) {
-    rh_val.emplace_back(rhv(i));
-    rh_val_d.push_back(rhv(i));
+    rh_val.push_back(rhv(i));
     qscatvt = qscatv(Range::all(), i);
     qextvt = qextv(Range::all(), i);
     qext.push_back(boost::make_shared<LinearInterpolate<double, double>>(
@@ -80,30 +85,13 @@ AerosolPropertyRhHdf::AerosolPropertyRhHdf(
 // the retrieval, but we'll do this to try things out.
 
 ArrayAd<double, 1>
-AerosolPropertyRhHdf::extinction_coefficient_each_layer_not_used(
-    double wn) const
-{
-  std::vector<AutoDerivative<double>> qextv;
-  qextv.reserve(rh_val.size());
-  for(std::size_t i = 0; i < rh_val.size(); ++i)
-    qextv.emplace_back((*qext[i])(wn));
-  LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>> lin(
-      rh_val.begin(), rh_val.end(), qextv.begin());
-  ArrayAd<double, 1> rhl = rh->relative_humidity_layer();
-  blitz::Array<AutoDerivative<double>, 1> res(rhl.rows());
-  for(int i = 0; i < res.rows(); ++i)
-    res(i) = lin(rhl(i));
-  return ArrayAd<double, 1>(res);
-}
-
-ArrayAd<double, 1>
 AerosolPropertyRhHdf::extinction_coefficient_each_layer(double wn) const
 {
   std::vector<double> qextv;
   qextv.reserve(rh_val.size());
   for(std::size_t i = 0; i < rh_val.size(); ++i)
     qextv.push_back((*qext[i])(wn));
-  LinearInterpolate<double, double> lin(rh_val_d.begin(), rh_val_d.end(),
+  LinearInterpolate<double, double> lin(rh_val.begin(), rh_val.end(),
                                         qextv.begin());
   blitz::Array<double, 1> rhl = rh->relative_humidity_layer().value();
   blitz::Array<double, 1> res(rhl.rows());
@@ -121,30 +109,13 @@ AerosolPropertyRhHdf::extinction_coefficient_each_layer(double wn) const
 // the retrieval, but we'll do this to try things out.
 
 ArrayAd<double, 1>
-AerosolPropertyRhHdf::scattering_coefficient_each_layer_not_used(
-    double wn) const
-{
-  std::vector<AutoDerivative<double>> qscatv;
-  qscatv.reserve(rh_val.size());
-  for(std::size_t i = 0; i < rh_val.size(); ++i)
-    qscatv.emplace_back((*qscat[i])(wn));
-  LinearInterpolate<AutoDerivative<double>, AutoDerivative<double>> lin(
-      rh_val.begin(), rh_val.end(), qscatv.begin());
-  ArrayAd<double, 1> rhl = rh->relative_humidity_layer();
-  blitz::Array<AutoDerivative<double>, 1> res(rhl.rows());
-  for(int i = 0; i < res.rows(); ++i)
-    res(i) = lin(rhl(i));
-  return ArrayAd<double, 1>(res);
-}
-
-ArrayAd<double, 1>
 AerosolPropertyRhHdf::scattering_coefficient_each_layer(double wn) const
 {
   std::vector<double> qscatv;
   qscatv.reserve(rh_val.size());
   for(std::size_t i = 0; i < rh_val.size(); ++i)
     qscatv.push_back((*qscat[i])(wn));
-  LinearInterpolate<double, double> lin(rh_val_d.begin(), rh_val_d.end(),
+  LinearInterpolate<double, double> lin(rh_val.begin(), rh_val.end(),
                                         qscatv.begin());
   blitz::Array<double, 1> rhl = rh->relative_humidity_layer().value();
   blitz::Array<double, 1> res(rhl.rows());
@@ -160,34 +131,6 @@ AerosolPropertyRhHdf::scattering_coefficient_each_layer(double wn) const
 // this jacobian out. Not clear what if any impact this will have on
 // the retrieval, but we'll do this to try things out.
 ArrayAd<double, 3>
-AerosolPropertyRhHdf::phase_function_moment_each_layer_not_used(
-    double wn, int nmom, int nscatt) const
-{
-  firstIndex i1;
-  secondIndex i2;
-  thirdIndex i3;
-  fourthIndex i4;
-  std::vector<blitz::Array<AutoDerivative<double>, 2>> pfv;
-  for(std::size_t i = 0; i < rh_val.size(); ++i) {
-    blitz::Array<double, 2> t((*pf[i])(wn, nmom, nscatt));
-    blitz::Array<AutoDerivative<double>, 2> t2(t.shape());
-    for(int j = 0; j < t2.rows(); ++j)
-      for(int k = 0; k < t2.cols(); ++k)
-        t2(j, k) = t(j, k);
-    pfv.push_back(t2);
-  }
-  LinearInterpolate<AutoDerivative<double>,
-                    blitz::Array<AutoDerivative<double>, 2>>
-      lin(rh_val.begin(), rh_val.end(), pfv.begin());
-  ArrayAd<double, 1> rhl = rh->relative_humidity_layer();
-  blitz::Array<AutoDerivative<double>, 3> res(
-      pfv[0].rows(), press->number_layer(), pfv[1].cols());
-  for(int i = 0; i < res.cols(); ++i)
-    res(Range::all(), i, Range::all()) = lin(rhl(i));
-  return ArrayAd<double, 3>(res);
-}
-
-ArrayAd<double, 3>
 AerosolPropertyRhHdf::phase_function_moment_each_layer(double wn, int nmom,
                                                        int nscatt) const
 {
@@ -201,10 +144,10 @@ AerosolPropertyRhHdf::phase_function_moment_each_layer(double wn, int nmom,
     pfv.push_back(t);
   }
   LinearInterpolate<double, blitz::Array<double, 2>> lin(
-      rh_val_d.begin(), rh_val_d.end(), pfv.begin());
+      rh_val.begin(), rh_val.end(), pfv.begin());
   blitz::Array<double, 1> rhl = rh->relative_humidity_layer().value();
   blitz::Array<double, 3> res(pfv[0].rows(), press->number_layer(),
-                              pfv[1].cols());
+                              pfv[0].cols());
   for(int i = 0; i < res.cols(); ++i)
     res(Range::all(), i, Range::all()) = lin(rhl(i));
   return ArrayAd<double, 3>(res);

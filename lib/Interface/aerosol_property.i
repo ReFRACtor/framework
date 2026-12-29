@@ -13,7 +13,6 @@
 %import "pressure.i"
 %import "sub_state_vector_array.i"
 %import "absorber.i"
-%import "relative_humidity.i"
 
 %template(vector_aerosol_property) std::vector<boost::shared_ptr<FullPhysics::AerosolProperty> >;
 %fp_shared_ptr(FullPhysics::AerosolProperty)

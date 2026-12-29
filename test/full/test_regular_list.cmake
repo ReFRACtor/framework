@@ -1,3 +1,0 @@
-list(APPEND FULL_TEST_REGULAR_LIST
-    sample
-)
