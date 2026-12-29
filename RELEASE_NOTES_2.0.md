@@ -8,6 +8,8 @@ from the plan's table when the bindings change.
 
 * C++23 is required (C++14 before), and Boost's `regex` library is no longer used.
 * CMake 3.27 or newer is required (3.13 before).
+* CMake refuses Boost older than 1.92 and, for the bindings, python older than 3.13 (1.72 and 3.7 before): the oldest
+  versions that are tested.
 * Boost.Serialization is required: framework's code no longer has `#ifdef FP_HAVE_BOOST_SERIALIZATION` guards
   (there was no way to build without it already: `fp_config.h` always defined the macro). `refractor_config.h` still
   defines it, for code outside framework that tests it.
@@ -331,6 +333,38 @@ from the plan's table when the bindings change.
   `const std::pair<double*, double*>`), and `AbscoInterpolator` takes a `shared_ptr<const Absco>`. A `GenericObject` can be
   copied only as part of a derived class. The results of `serialize_read` and its variants are `[[nodiscard]]`. Python is
   unaffected.
+* An unknown key in a configuration block is an error (`ParamError`); it was ignored. A creator of your own that reads keys it has no parameter for must set `open_keys = True` in its class.
+* The messages of the C++ code go to Python's `logging`, logger `refractor.framework`, not to stdout. Use `logging.basicConfig(level=logging.INFO)` to see the progress messages, or
+  `rf.FpLogger.turn_on_logger()` for the old output. The radiative transfer's progress bar isn't shown with Python's logging. The loggers `factory.creator.*` are now `refractor.framework.factory.creator.*`.
+* `SVObserverComponents`: a component's full name in `include`, `exclude` or `order` means that component only ("CO" no longer selects "CO2"), and `order` accepts the short names too.
+* `OSSForwardModel` raises an error if a Jacobian is asked for without `jacobian_ids`; it returned uninitialized numbers. It prints nothing.
+* The `IlsGaussian` creator's `hwhm` is now `two_sigma`, which is what it always was: twice the standard deviation of the
+  Gaussian, not its half width at half maximum (1.177 standard deviations). Rename the key and keep the number to get the same
+  results. If your number is a true half width at half maximum, multiply it by 1.699. The creator converts it to the unit of the
+  pixel grid and refuses a unit it can't convert; the unit was ignored.
+* The `IlsTable` creator takes a combined two-dimensional `wavenumber` array.
+* `RelativeAzimuthFromLevel1b` is right for a Level 1B whose azimuth isn't in degrees. `BrdfWeightFromContinuum` converts its angles and leaves its input unchanged.
+* `singleton` keeps its objects by module and class name, so two creators of the same name don't share one; code that looks in the storage by name must use the new key or pass `key`.
+* Creators given lists of different lengths, a file without data or a missing name raise a `ParamError` that says so; some silently used the shorter list.
+* `ErrorAnalysis` and `ConnorErrorAnalysis` are constructed without the atmosphere, which they never used: leave out that argument (C++,
+  Python and Lua).
+* Deleted, with no user found: `AtmosphereStandard::set_aerosol` and `AtmosphereLegacy::set_aerosol`, and the C++ functions
+  `AerosolPropertyRhHdf::*_not_used` (archives of `AerosolPropertyRhHdf` written before still load).
+* `ScalarWithUnit::convert_wave` with a pixel grid is in the library (using it was a link error), and a default constructed
+  `ScalarWithUnit` is 0. `ArrayWithUnit` can be subset by one index and two ranges.
+* `Output` and `OutputHdf` moved to `lib/Heritage`. Their names and the installed headers (`refractor/output.h`) are the same.
+* The heritage `StrategyExecutor` closes its output file after `execute_retrieval` and `execute_simulation` (it stayed open, and
+  unreadable for others, until the executor was deleted), so a call of `executor.output.close()` after them is an error now. A later
+  run adds to the file. The steps passed in are no longer changed.
+* `version_util.source_version` returns a string (it was `bytes`), and `None` for a directory that is no clone. The version compiled in
+  from such a directory is "unknown"; it was empty.
+* `state_mapping.h` no longer includes `pressure.h`, and `aerosol.h` and `aerosol_property.h` no longer include
+  `relative_humidity.h` (none of them used it); `state_mapping.i`, `aerosol.i` and `aerosol_property.i` no longer
+  import those either. C++ code or an `.i` file that got `Pressure`, `Temperature`, `Absorber`, `RelativeHumidity`
+  or `ArrayWithUnit` that way includes (or imports) the one it uses.
+* The SDK no longer installs headers whose code isn't in the library: `golden_archive.h`, and `oss_*.h` unless built with `REFRACTOR_OSS`.
+* `rf.Time` can be compared, sorted and hashed by value. `GenericObjectMap[key]` raises `KeyError` for a missing key; it returned `None`. `Level1bCache.number_spectrometer()` is a method, as in the other
+  `Level1b` classes. `MaxAPosteriori.averaging_kernel` is available in Python.
 
 ### Removed
 
@@ -394,6 +428,8 @@ Nothing in framework or refractor-muses used these, unless noted.
 * `AbscoAer` with `INTERPOLATE_WN`: a wavenumber between the last line of a cache block and the next (every 5000
   lines with the default cache) read one line past the cache (a Debug build aborted; an optimized one used whatever
   was there). It now interpolates between the right lines.
+* `PCABinning` and `PCARt` with the binning method `UVVSWIR_V3` work when bins of fewer than 30 points are merged: that was an
+  abort or an error about the number of bin points, and with fewer than 30 points in all it wrote outside its arrays.
 * `PCARt`: the per-point RT calculations used the wavenumber truncated to an integer, so whatever depends on the
   wavenumber outside the optical properties (a surface albedo slope, its Jacobian) was taken at the wrong
   wavenumber, up to 1 cm^-1 off. In the test configuration the Jacobian with respect to the albedo slope changed by
@@ -446,6 +482,90 @@ Nothing in framework or refractor-muses used these, unless noted.
   `Level1b` hands out its own storage (a `Level1bCache`), each call changed that `Level1b`'s radiance, and the
   average drifted call by call (the first call was right). It now leaves the first `Level1b` alone and gives the
   same average every call.
+* `AbsorberXSec` tells what depends on it when the pressure, temperature, altitude or a VMR changes, as `AbsorberAbsco`
+  does, and `AtmosphereStandard` drops its cached optical properties when one of its parts says it changed. Before, an
+  atmosphere with cross sections kept its old optical depths after such a change unless the atmosphere itself was
+  attached to the state vector, and always after a change made without a state vector.
+* An `AbsorberXSec` read from an archive (pickled, copied with `copy.deepcopy`) follows its pressure, temperature,
+  altitudes and VMRs again. It kept the densities of its first calculation, also for the cloudy half of a
+  `ForwardModelWithCloudHandling`. Archives written before are read right too.
+* A `PressureWithCloudHandling` read from an archive has the order (`type_preference`) of its clear pressure. With a
+  decreasing grid it came back as increasing, so `pressure_grid()` was reversed and a forward model raised "X needs to be
+  sorted". Archives written before are read right too.
+* `FirstOrderDriver` keeps `do_deltam_scaling` in an archive (class version 1). It came back switched off, which changed
+  the radiance by some percent. An archive written before reads as switched on, the default.
+* An `HdfFile` opened with `CREATE` and read from an archive opens its file with `READ`. It created the file again,
+  which emptied it.
+* `LRadRt`: the surface Jacobian is right when the object's first call was without Jacobians (`skip_jacobian`, `stokes`).
+  Every Jacobian of such an object had its surface part transposed. Without l_rad's first order calculation, Q and U no longer
+  add up over the calls.
+* An RT object can be used with a surface that changes its type between calls (a Cox-Munk ground with a Lambertian cloud).
+  LIDORT, VLIDORT, 2stream, the first order code and l_rad kept the kernels, or the type, of the first call.
+* `TwostreamRt` with thermal emission uses the emissivity of its own spectral point (it was that of the point before, zero for
+  the first) and has Jacobians by the surface temperature and the atmosphere's temperatures. Its surface Jacobian was NaN for a
+  surface with a zero albedo or an emissivity of 1.
+* A driver used directly forgets the phase function moments of an earlier call that had more of them.
+* `LsiRt.stokes` and `stokes_and_jacobian` return arrays of their own; a later call changed an earlier result.
+* The cloud creators work: `ForwardModelWithCloudHandling` switches the pressure and the ground to the cloud. It calculated the
+  clear scene twice, so the cloud fraction, pressure and albedo had no effect. **Every configuration made with these creators
+  gives another radiance.** The temperature, VMR and aerosol creators give the profiles the clear pressure. The creator raises an
+  error if the forward model has nothing to switch.
+* The creators `NLLSSolverGSLLMSDER`, `NLLSSolverGSLLMDER`, `NLLSSolverLM` and `ConnorSolverMAP` start at the initial guess. They
+  started at the a priori whenever the two differed.
+* `LogTiming` prints seconds of wall clock time.
+* The RT drivers, l_rad, the Raman code and the PCA classes refuse input they can't use (sizes that don't match, NaN, too many
+  moments or bins, too few surface parameters, a geometry that fails, zeros in PCA data) with an error that names it. They went on
+  with wrong numbers, wrote past an array or never returned.
+* The refractive index of moist air (`refr_index_vn`, `OcoRefractiveIndex`, and with them `ChapmanBoaRT`): the water vapor's
+  part was 3.25 times too small in the 1.6 and 2.06 micron bands, and in the 0.76 micron band the water was added to dry air of
+  the full density. n - 1 changes by about the mole fraction of the water, up to 1.2% in the test's atmosphere, and
+  `ChapmanBoaRT`'s reflectance there by 5e-5 of its value.
+* `Time.frac_year` divided by one day too few. It is smaller now, by up to one day at the end of the year. The a priori VMRs of
+  `ReferenceVmrApriori` change by up to 2.3e-4 of their value (CO2 in the unit test's profile).
+* A cross section (`XSecTable`, used by `AbsorberXSec`) asked for outside of its table is an error that names the gas, the range and
+  the point. It was extrapolated, down to negative optical depths.
+* File names given to `HdfFile`, `HdfFile.is_hdf` and `HdfFileGenerating`: only a leading `~`, `$VAR` and `${VAR}` are expanded,
+  once. They went through the shell, which cut a name at a blank, refused parentheses and ran commands. A variable that isn't
+  set is an error (it was an empty string).
+* `HdfFileGenerating` keeps an existing file until the new one is complete, and drops the new one when an exception ends it.
+* `SpectralDomain.add_padding` extends both ends by at least the padding. On an uneven grid the end with the finer spacing got too little.
+* `AbsorberAbsco` finds water and oxygen also when they are named "h2o" and "o2": the dry air column and the broadening change for
+  a configuration that did so.
+* `AerosolOptical`'s Jacobian for an aerosol property that depends on the state (no class in framework), `GroundBrdf`'s covariance
+  when only some of the parameters are retrieved, `AbscoCoeff` at the first wavenumber of every extent but the first (it gave
+  the table's first row), `scattering_angle` at exact backscatter (NaN), `PressureSigma.set_levels_from_grid` (it kept the old grid)
+  and a second `load_file` of an ABSCO object (it added to the first table) are right now.
+* Removing a `GroundCoxmunkPlusLambertian` from its state vector no longer reads out of bounds, a state update tells its observers,
+  and it works when the wind speed isn't retrieved. `remove_observer` leaves an observer of another object alone.
+* `ExampleLevel1b`'s default units are m for the altitude and m/s for the relative velocity.
+* Names of state vector elements, `Time.to_string` and XML archives no longer depend on the program's locale. Unchanged in the default one.
+* Errors where there was a wrong number, memory read out of bounds or an abort: a scalar `HdfFile.read_field` of a dataset with
+  several elements, `StateMappingGaussian` with an even number of coefficients or fewer than 3, `AbsorberAbsco` with `nsub` below
+  2, an ABSCO cache of less than one line, `planck` at 0 K, a `Meteorology` profile of the wrong size or with a value that isn't
+  positive, an ASCII table with rows of different lengths, a tropopause outside of the profile, a sensor or particle index out
+  of range.
+* `Unit` can be used in a set and as a dictionary's key, and `planck` with a gradient can be called from Python.
+* `IlsTable` gives no response beyond its table. It extrapolated from the last two points. Results change where the ILS half width
+  is larger than the table: about 1e-5 of the radiance and up to 2e-4 of the dispersion's Jacobian in the example configuration. A center
+  below the first or above the last wavenumber of the table uses that row.
+* The Jacobian by the dispersion, an EOF or a radiance scaling is no longer lost when the high resolution radiance has no Jacobian (a
+  step that retrieves only instrument parameters).
+* `SolarAbsorptionTable`, `SolarContinuumTable` and `SolarReferenceSpectrum` raise an error outside of their range (they extrapolated),
+  and `SolarAbsorptionGfitFile` for a grid with a gap.
+* `UniformSpectrumSampling`'s edge extension and an ILS half width have to be in units of the grid's kind, wavenumber or wavelength. They were converted as if they
+  were a position. `SolarContinuumPolynomial` checks its units.
+* Solvers. A NaN at a point that is tried rejects the step in `NLLSSolverLM` (it never returned) and `NLLSSolverGSLSM` (it reported
+  `SUCCESS`). A solver that can't take any step reports `STALLED`, not `SUCCESS`, unless the gradient is small. The GSL solvers
+  and `CostMinimizerGSL` leave the problem at the best point, not at the one tried last, and need as many residuals as parameters.
+  `ConnorSolverMAP` records only accepted points and can be used after a load.
+* `ConnorSolverMAP`'s last constructor argument, `Fname_test_data`, is gone.
+* `SpectralWindowRange` applies the bad sample mask by the sample index (it was by position), and `spectral_bound` leaves out the
+  microwindows of 0 to 0.
+* `Level1bAverage` averages angles across 360 degrees right, `Level1bCache.set_radiance` for some pixels converts the units and keeps the
+  uncertainty, `InstrumentDoppler` converts its velocity to m/s, and `IdentityIls` keeps the order of descending pixels.
+* `FdForwardModel` takes negative steps and restores the state after an error. `FmNLLSProblem`'s a priori residual was one number.
+* `OutputHdf.write` can be called once: a second call destroyed the first one's file.
+* The state vector name of a radiance scaling slope ends in "Ref: 0.77 micron" (the number had trailing zeros).
 
 ## Porting refractor-muses
 
