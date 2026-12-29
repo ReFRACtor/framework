@@ -127,11 +127,15 @@ struct Step {
 };
 std::vector<Step> make_steps(double Wn1, double Wn2)
 {
-  return {{.name = "radiance", .wn = Wn1, .cloud = false, .jacobian = false},
-          {.name = "jacobian", .wn = Wn1, .cloud = false, .jacobian = true},
-          {.name = "other wavenumber", .wn = Wn2, .cloud = false, .jacobian = false},
-          {.name = "cloud", .wn = Wn1, .cloud = true, .jacobian = false},
-          {.name = "cloud jacobian", .wn = Wn2, .cloud = true, .jacobian = true}};
+  return {
+      {.name = "radiance", .wn = Wn1, .cloud = false, .jacobian = false},
+      {.name = "jacobian", .wn = Wn1, .cloud = false, .jacobian = true},
+      {.name = "other wavenumber",
+       .wn = Wn2,
+       .cloud = false,
+       .jacobian = false},
+      {.name = "cloud", .wn = Wn1, .cloud = true, .jacobian = false},
+      {.name = "cloud jacobian", .wn = Wn2, .cloud = true, .jacobian = true}};
 }
 const std::vector<Step> solar_steps = make_steps(1e7 / 320, 1e7 / 310);
 const std::vector<Step> thermal_steps = make_steps(1e7 / 11000, 1e7 / 9500);
