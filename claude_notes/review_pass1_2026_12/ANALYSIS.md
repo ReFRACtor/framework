@@ -5,7 +5,8 @@ notes; nine verifiers on Opus checked the reports with the notes, the plan and `
 unedited: `<area>.md` and `<area>_verify.md`. **The verifier's word wins.** This file is the lead's summary; an ID names the
 report (S support, A atmosphere, I instrument and solver, R radiative transfer, P Python and build, DC, DF, DP design, T tests; V.. found by a
 verifier). B1 to B10 without a mark are DF's, DP's have (DP); V1 is DF's, V1(T) the tests'; V2 = R11, VDP1 = A2. The fix plan was reviewed by another
-session (`reports/fix_plan_review.md`, 24 corrections, taken here). Status: **the decisions in §4 are open.**
+session (`reports/fix_plan_review.md`, 24 corrections, taken here). Status: **decisions 1, 2, 3, 5 and 6 ruled 2026-12-28, all as the
+default; the others are open.**
 
 ## 1. The picture
 
@@ -98,6 +99,8 @@ the rest of DF13. A5: measured in FD5.
 (locale, sizes, half-built copies, damaged archives, names with blanks) were made by the readers of S, A and I; what they left goes to FB.
 
 ## 4. Decisions for the maintainer, each with a default
+
+**Ruled 2026-12-28: 1, 2, 3, 5 and 6, yes to each default** (the backports committed on `maintain_1.12`, not pushed).
 
 1. **Backports to 1.12.** *Reopens "no last backport batch" of 2026-12-28, for faults found since.* Default in: A1 with A2 (its `load()` only, not DP2);
    R1; I2 with VI-1 and I19; I7; P1; P5 (refractor-muses told first); S3, S7, S16 (memory, abort); R18; the logger's leak. Out: I1 (four
