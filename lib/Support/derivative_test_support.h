@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -190,6 +191,13 @@ inline double check_derivative_array(const ArrayAdFunction& F,
 /// value with its Jacobian with respect to the state vector; Value, if
 /// given, the value alone (cheaper, e.g. an RT's stokes in place of
 /// stokes_and_jacobian), used for the finite difference.
+///
+/// Nonzero lists the columns (state vector elements) the value is known
+/// to depend on: the entry fails if the largest finite difference of one
+/// isn't above abs_tol. Without it a column where nothing happens (CO2 in
+/// a band it doesn't absorb in) passes as 0 against 0. An entry in which
+/// every column stepped is zero compares nothing and fails, unless
+/// zero_because says why that is right (and fails if that isn't so).
 //-----------------------------------------------------------------------
 
 struct StateVectorJacobianCheck {
@@ -198,7 +206,51 @@ struct StateVectorJacobianCheck {
   double rel_tol;
   double abs_tol;
   std::function<blitz::Array<double, 1>()> value = {};
+  std::vector<int> nonzero = {};
+  std::string zero_because = {};
 };
+
+//-----------------------------------------------------------------------
+/// The columns with something to compare: what
+/// StateVectorJacobianCheck::nonzero and zero_because say, checked with
+/// the finite difference Fd (n columns, those with Step 0 left out).
+//-----------------------------------------------------------------------
+
+inline void check_nonzero_columns(const StateVectorJacobianCheck& Check,
+                                  const blitz::Array<double, 2>& Calc,
+                                  const blitz::Array<double, 2>& Fd,
+                                  const blitz::Array<double, 1>& Step)
+{
+  bool any = false;
+  std::ostringstream os;
+  for(int j = 0; j < Fd.cols(); ++j)
+    if(Step(j) != 0) {
+      double scale = max(abs(Fd(blitz::Range::all(), j)));
+      any = any || scale > 0 || max(abs(Calc(blitz::Range::all(), j))) > 0;
+      os << " " << j << ": " << scale;
+    }
+  BOOST_TEST_MESSAGE(Check.name << ": largest finite difference by column"
+                                << os.str());
+  for(int j : Check.nonzero) {
+    BOOST_REQUIRE_MESSAGE(j >= 0 && j < Fd.cols() && Step(j) != 0,
+                          Check.name << ": column " << j
+                                     << " should not be zero, but isn't "
+                                        "stepped");
+    BOOST_CHECK_MESSAGE(
+        max(abs(Fd(blitz::Range::all(), j))) > Check.abs_tol,
+        Check.name << ": the finite difference with respect to x(" << j
+                   << ") is not above the absolute tolerance " << Check.abs_tol
+                   << ", so the column isn't checked");
+  }
+  if(Check.zero_because.empty())
+    BOOST_CHECK_MESSAGE(any, Check.name << ": every column is zero, so nothing "
+                                           "is compared");
+  else
+    BOOST_CHECK_MESSAGE(!any, Check.name
+                                  << ": the Jacobian isn't zero, though it "
+                                     "should be because "
+                                  << Check.zero_because);
+}
 
 //-----------------------------------------------------------------------
 /// The framework form: the derivative with respect to a StateVector.
@@ -332,6 +384,9 @@ check_state_vector_jacobian(StateVector& Sv, const blitz::Array<double, 1>& X,
       for(int j = 0; j < n; ++j)
         if(Step(j) == 0)
           calc[static_cast<std::size_t>(c)](Range::all(), j) = 0;
+      check_nonzero_columns(Checks[static_cast<std::size_t>(c)],
+                            calc[static_cast<std::size_t>(c)],
+                            fd[static_cast<std::size_t>(c)], Step);
       check_jacobian(calc[static_cast<std::size_t>(c)],
                      fd[static_cast<std::size_t>(c)],
                      Checks[static_cast<std::size_t>(c)].rel_tol,

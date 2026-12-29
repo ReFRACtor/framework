@@ -7,6 +7,7 @@
 #include <cerrno>
 #include <cmath>
 #include <cstdlib>
+#include <format>
 #include <fstream>
 #include <iomanip>
 #include <limits>
@@ -33,11 +34,35 @@
 /// instead of comparing (and says so in the log); commit the files and
 /// review the diff. A missing file fails with that hint.
 ///
-/// Numbers compare with a relative tolerance scaled by the largest
-/// expected magnitude, |a - e| <= Tol * max(|e|) (default 1e-10), plus an
-/// absolute floor for an all-zero array: builds differ in the last
-/// digits (Debug, Release, -O0, sanitizers, compilers). Shapes must
-/// match exactly; NaN matches only NaN. Strings compare exactly.
+/// Numbers compare with a relative tolerance, |a - e| <= Tol * scale
+/// (default 1e-10): builds differ in the last digits (Debug, Release, -O0,
+/// sanitizers, compilers). The scale is the largest expected magnitude:
+///
+///  - of the whole array for a scalar or a rank 1 array;
+///  - of each column of the last axis for rank 2 and more. The last axis
+///    of a Jacobian is the state vector, whose columns differ by ten and
+///    more orders of magnitude: one scale for the array would leave all
+///    but the largest unchecked. A column that is zero must stay zero.
+///
+/// A rank 1 array with one element per state vector element has the same
+/// problem and no column to take a scale from. Give the scale of every
+/// element (an array of the value's shape) with
+///
+///     REFRACTOR_CHECK_SNAPSHOT_SCALE("state", x, 1e-6, sigma);
+///
+/// the a priori sigma for a state, 1 / sigma for a gradient, the variance
+/// itself for a variance, sqrt(C_ii C_jj) for a covariance
+/// (covariance_scale). Not each element's own size where some elements
+/// are only rounding noise.
+///
+/// A Jacobian that went through an RT keeps fewer digits than the 1e-10:
+/// a change of the state in the last place moves some columns by 2e-10 of
+/// their largest element. Use rt_jacobian_tol (1e-8) for those:
+///
+///     check_snapshot_ad("stokes", stk, 1e-10, rt_jacobian_tol);
+///
+/// Shapes and the number of values in the file must match exactly; NaN
+/// matches only NaN. Strings compare exactly.
 ///
 /// Make snapshot values with the reduced ABSCO tables in
 /// test/unit/data/in/absco (the default configuration), so the test
@@ -124,6 +149,62 @@ inline void write(const std::string& Name, const Snapshot& S)
   BOOST_TEST_MESSAGE("Wrote snapshot " << fname);
 }
 
+// The contents of a snapshot file. False, with the reason in Err, unless it
+// is complete: a file cut short would otherwise compare only what is left.
+inline bool parse(std::istream& In, const std::string& Fname, Snapshot& S,
+                  std::string& Err)
+{
+  std::string kind;
+  std::getline(In, kind);
+  if(kind == "string") {
+    S.is_string = true;
+    std::ostringstream os;
+    os << In.rdbuf();
+    S.text = os.str();
+    return true;
+  }
+  std::istringstream hs(kind);
+  std::string word;
+  hs >> word;
+  if(word != "shape") {
+    Err = "snapshot file " + Fname + " doesn't start with 'shape' or 'string'";
+    return false;
+  }
+  std::size_t size = 1;
+  while(hs >> word) {
+    char* end = nullptr;
+    long e = std::strtol(word.c_str(), &end, 10);
+    if(*end != '\0' || e < 0 || e > std::numeric_limits<int>::max()) {
+      Err = std::format("snapshot file {} has a bad shape: {}", Fname, kind);
+      return false;
+    }
+    S.shape.push_back(static_cast<int>(e));
+    size *= static_cast<std::size_t>(e);
+  }
+  std::string line;
+  while(std::getline(In, line)) {
+    if(line.find_first_not_of(" \t\r") == std::string::npos)
+      continue;
+    // istream can't read "nan" or "inf"; strtod can
+    char* end = nullptr;
+    S.data.push_back(std::strtod(line.c_str(), &end));
+    if(end == line.c_str() ||
+       std::string(end).find_first_not_of(" \t\r") != std::string::npos) {
+      Err = std::format("snapshot file {} has a line that isn't a number: {}",
+                        Fname, line);
+      return false;
+    }
+  }
+  if(S.data.size() != size) {
+    std::ostringstream os;
+    os << "snapshot file " << Fname << " has " << S.data.size()
+       << " values, its shape needs " << size;
+    Err = os.str();
+    return false;
+  }
+  return true;
+}
+
 inline bool read(const std::string& Name, Snapshot& S, std::string& Err)
 {
   std::string fname = file_name(Name);
@@ -134,38 +215,42 @@ inline bool read(const std::string& Name, Snapshot& S, std::string& Err)
           "to write it, then review and commit it)";
     return false;
   }
-  std::string kind;
-  std::getline(in, kind);
-  if(kind == "string") {
-    S.is_string = true;
-    std::ostringstream os;
-    os << in.rdbuf();
-    S.text = os.str();
-    return true;
-  }
-  std::istringstream hs(kind);
-  std::string word;
-  hs >> word;
-  if(word != "shape") {
-    Err = "snapshot file " + fname + " doesn't start with 'shape' or 'string'";
-    return false;
-  }
-  int e;
-  while(hs >> e)
-    S.shape.push_back(e);
-  std::string line;
-  while(std::getline(in, line)) {
-    if(line.empty())
-      continue;
-    // istream can't read "nan" or "inf"; strtod can
-    S.data.push_back(std::strtod(line.c_str(), nullptr));
-  }
-  return true;
+  return parse(in, fname, S, Err);
 }
 
-inline boost::test_tools::assertion_result
-compare(const std::string& Name, const Snapshot& Got, double Tol)
+// What the tolerance of each element is relative to: the largest expected
+// magnitude of its column of the last axis (rank 2 and more) or of the array.
+inline std::vector<double> default_scale(const Snapshot& Expected)
 {
+  std::size_t ncol = Expected.shape.size() >= 2
+                         ? static_cast<std::size_t>(Expected.shape.back())
+                         : 1;
+  std::vector<double> col(ncol, 0.0), res(Expected.data.size());
+  for(std::size_t i = 0; i < Expected.data.size(); ++i)
+    if(std::isfinite(Expected.data[i]))
+      col[i % ncol] = std::max(col[i % ncol], std::abs(Expected.data[i]));
+  for(std::size_t i = 0; i < res.size(); ++i)
+    res[i] = col[i % ncol];
+  return res;
+}
+
+// Scale, when given, has the shape of the value.
+inline boost::test_tools::assertion_result
+compare(const std::string& Name, const Snapshot& Got, double Tol,
+        const Snapshot* Scale = nullptr)
+{
+  if(Scale) {
+    bool ok = !Got.is_string && !Scale->is_string && Scale->shape == Got.shape;
+    for(double v : Scale->data)
+      ok = ok && std::isfinite(v) && v >= 0;
+    if(!ok) {
+      boost::test_tools::assertion_result res(false);
+      res.message() << "snapshot " << Name
+                    << ": the scale isn't finite, not negative and of the "
+                       "value's shape";
+      return res;
+    }
+  }
   if(update_mode()) {
     write(Name, Got);
     return true;
@@ -201,13 +286,10 @@ compare(const std::string& Name, const Snapshot& Got, double Tol)
     res.message() << " )";
     return res;
   }
-  double scale = 0;
-  for(double v : exp.data)
-    if(std::isfinite(v))
-      scale = std::max(scale, std::abs(v));
-  double allowed = Tol * scale + std::numeric_limits<double>::min();
+  std::vector<double> scale = Scale ? Scale->data : default_scale(exp);
   for(std::size_t i = 0; i < exp.data.size(); ++i) {
     double e = exp.data[i], g = Got.data[i];
+    double allowed = Tol * scale[i] + std::numeric_limits<double>::min();
     bool ok =
         (std::isnan(e) && std::isnan(g)) || (std::isinf(e) && e == g) ||
         (std::isfinite(e) && std::isfinite(g) && std::abs(g - e) <= allowed);
@@ -257,6 +339,20 @@ template<class E> inline Snapshot make(const blitz::_bz_ArrayExpr<E>& A)
 
 } // namespace SnapshotDetail
 
+/// The tolerance for a Jacobian that went through an RT, see above.
+inline constexpr double rt_jacobian_tol = 1e-8;
+
+/// sqrt(C_ii C_jj), the scale of the element (i, j) of a covariance.
+inline blitz::Array<double, 2>
+covariance_scale(const blitz::Array<double, 2>& Cov)
+{
+  blitz::Array<double, 2> res(Cov.shape());
+  for(int i = 0; i < Cov.rows(); ++i)
+    for(int j = 0; j < Cov.cols(); ++j)
+      res(i, j) = std::sqrt(Cov(i, i)) * std::sqrt(Cov(j, j));
+  return res;
+}
+
 //-----------------------------------------------------------------------
 /// Check Value (a double, a string, a blitz array or expression) against
 /// the snapshot Name of this test case. ArrayAd and AutoDerivative have
@@ -270,13 +366,32 @@ check_snapshot(const std::string& Name, const T& Value, double Tol = 1e-10)
   return SnapshotDetail::compare(Name, SnapshotDetail::make(Value), Tol);
 }
 
+/// The same with the scale of each element, an array of the value's shape.
+template<class T, class S>
+inline boost::test_tools::assertion_result
+check_snapshot(const std::string& Name, const T& Value, double Tol,
+               const S& Scale)
+{
+  SnapshotDetail::Snapshot s = SnapshotDetail::make(Scale);
+  return SnapshotDetail::compare(Name, SnapshotDetail::make(Value), Tol, &s);
+}
+
+/// Tol is for the value, Jac_tol for the Jacobian.
+template<int N>
+inline void check_snapshot_ad(const std::string& Name,
+                              const ArrayAd<double, N>& Value, double Tol,
+                              double Jac_tol)
+{
+  BOOST_CHECK(check_snapshot(Name + "_value", Value.value(), Tol));
+  BOOST_CHECK(check_snapshot(Name + "_jacobian", Value.jacobian(), Jac_tol));
+}
+
 template<int N>
 inline void check_snapshot_ad(const std::string& Name,
                               const ArrayAd<double, N>& Value,
                               double Tol = 1e-10)
 {
-  BOOST_CHECK(check_snapshot(Name + "_value", Value.value(), Tol));
-  BOOST_CHECK(check_snapshot(Name + "_jacobian", Value.jacobian(), Tol));
+  check_snapshot_ad(Name, Value, Tol, Tol);
 }
 
 inline void check_snapshot_ad(const std::string& Name,
@@ -284,7 +399,9 @@ inline void check_snapshot_ad(const std::string& Name,
                               double Tol = 1e-10)
 {
   BOOST_CHECK(check_snapshot(Name + "_value", Value.value(), Tol));
-  BOOST_CHECK(check_snapshot(Name + "_gradient", Value.gradient(), Tol));
+  // Every element is a column of its own, as in the Jacobian of an ArrayAd
+  BOOST_CHECK(check_snapshot(Name + "_gradient", Value.gradient(), Tol,
+                             blitz::abs(Value.gradient())));
 }
 
 } // namespace FullPhysics
@@ -293,3 +410,5 @@ inline void check_snapshot_ad(const std::string& Name,
   BOOST_CHECK(FullPhysics::check_snapshot(Name, Value))
 #define REFRACTOR_CHECK_SNAPSHOT_TOL(Name, Value, Tol)                         \
   BOOST_CHECK(FullPhysics::check_snapshot(Name, Value, Tol))
+#define REFRACTOR_CHECK_SNAPSHOT_SCALE(Name, Value, Tol, Scale)                \
+  BOOST_CHECK(FullPhysics::check_snapshot(Name, Value, Tol, Scale))

@@ -115,7 +115,7 @@ FACTORY = {
     "CompositeInitialGuess": lambda c: composite_initial_guess(),
     "ConnorConvergence": lambda c: rf.ConnorConvergence(c.any(rf.ForwardModel), 2.0, 7, 2, 1.4),
     "ConnorCostFunction": lambda c: rf.ConnorCostFunction(c.any(rf.StateVector), c.any(rf.ForwardModel), c.any(rf.Observation)),
-    "ConnorErrorAnalysis": lambda c: rf.ConnorErrorAnalysis(c.build("ConnorSolver"), c.any(rf.RtAtmosphere), c.any(rf.ForwardModel), c.any(rf.Observation)),
+    "ConnorErrorAnalysis": lambda c: rf.ConnorErrorAnalysis(c.build("ConnorSolver"), c.any(rf.ForwardModel), c.any(rf.Observation)),
     "ConnorSolver": lambda c: rf.ConnorSolver(c.build("ConnorCostFunction"), c.build("ConnorConvergence"), 10.0),
     "ConnorSolverState": lambda c: c.build("ConnorSolver").state,
     "ConnorIterationLog": lambda c: rf.ConnorIterationLog(c.any(rf.StateVector)),
@@ -147,7 +147,7 @@ FACTORY = {
     "ScaleCloudDirect": lambda c: rf.ScaleCloudDirect(d1(1.0)),
     "SimpleFixedSpectrumSampling": lambda c: rf.SimpleFixedSpectrumSampling(1.0, 2.0, 0.1, 3.0, 4.0, 0.1, 5.0, 6.0, 0.1),
     "SolarAbsorptionGfitFile": lambda c: rf.SolarAbsorptionGfitFile(_INPUT + "common/input/solar/solar_merged.108", 1.0),
-    "SolarContinuumPolynomial": lambda c: rf.SolarContinuumPolynomial(awu1([1.0, 0.1], "dimensionless")),
+    "SolarContinuumPolynomial": lambda c: rf.SolarContinuumPolynomial(awu1([1.0, 0.1], "ph / (s * m^2 * micron)")),
     "SolarDopplerShiftDistanceVelocity": lambda c: rf.SolarDopplerShiftDistanceVelocity(rf.DoubleWithUnit(1.5e11, "m"), rf.DoubleWithUnit(100.0, "m/s")),
     "SpectralRange": lambda c: rf.SpectralRange(np.linspace(1.0, 2.0, 11), rf.Unit("W / cm^2 / sr / cm^-1")),
     "Spectrum": lambda c: spectrum(),
@@ -231,7 +231,7 @@ FACTORY2 = {
     "SolarAbsorptionAndContinuum": lambda c: rf.SolarAbsorptionAndContinuum(
         rf.SolarDopplerShiftDistanceVelocity(rf.DoubleWithUnit(1.5e11, "m"), rf.DoubleWithUnit(100.0, "m/s")),
         rf.SolarAbsorptionTable(rf.HdfFile(_INPUT + "common/input/l2_solar_model.h5"), "Solar/Absorption/Absorption_1"),
-        rf.SolarContinuumPolynomial(awu1([1.0, 0.1]))),
+        rf.SolarContinuumPolynomial(awu1([1.0, 0.1], "ph / (s * m^2 * micron)"))),
     "SolarAbsorptionTable": lambda c: rf.SolarAbsorptionTable(
         rf.HdfFile(_INPUT + "common/input/l2_solar_model.h5"), "Solar/Absorption/Absorption_1"),
     "SolarReferenceSpectrum": lambda c: rf.SolarReferenceSpectrum(spectrum()),
@@ -294,7 +294,7 @@ FACTORY3 = {
         c.any(rf.RelativeHumidity), c.any(rf.Ground), [c.any(rf.Altitude)], c.any(rf.Constant)),
     "BadSampleNoiseModel": lambda c: rf.BadSampleNoiseModel(c.any(rf.NoiseModel), np.zeros((2, 2), dtype=bool), 1.0),
     "ConnorSolverMAP": lambda c: rf.ConnorSolverMAP(rf.NLLSMaxAPosteriori(c.build("MaxAPosterioriStandard")), c.build("ConnorConvergence"), 10),
-    "ErrorAnalysis": lambda c: rf.ErrorAnalysis(c.build("MaxAPosterioriStandard"), c.any(rf.RtAtmosphere), c.any(rf.ForwardModel), c.any(rf.Observation)),
+    "ErrorAnalysis": lambda c: rf.ErrorAnalysis(c.build("MaxAPosterioriStandard"), c.any(rf.ForwardModel), c.any(rf.Observation)),
     "IlsFastApply": lambda c: rf.IlsFastApply(
         np.ones((2, 2)), np.ones((8, 2)), np.zeros((8, 2)), np.array([0, 1], dtype=np.int32), sample_grid_domain(),
         rf.DoubleWithUnit(0.0, "cm^-1"), "A-Band"),
@@ -383,6 +383,7 @@ UPDATE_FIRST_ATTRIBUTE = {
         ("MaxAPosteriori", "cov_weighted_parameter_a_priori_diff"),
         ("MaxAPosteriori", "weighted_model_measure_diff_aug"),
         ("MaxAPosteriori", "a_posteriori_covariance"),
+        ("MaxAPosteriori", "averaging_kernel"),
         ("MaxAPosteriori", "param_a_posteriori_uncertainty"),
     ]
 }

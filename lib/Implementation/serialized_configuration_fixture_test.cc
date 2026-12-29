@@ -9,7 +9,9 @@
 using namespace blitz;
 using namespace FullPhysics;
 
-int DEBUG = false;
+namespace {
+const bool DEBUG = false;
+}
 
 void check_valid_objects(const ConfigurationFixture& fixture)
 {
@@ -62,12 +64,16 @@ void check_epsilon(const ConfigurationFixture& fixture)
   BOOST_CHECK_MATRIX_CLOSE(epsilon_expected, fixture.epsilon);
 }
 
+// Names_must_match is false for the Lua configurations, which name the CO2
+// elements and the aerosols differently.
 void compare_state_vector(const Array<double, 1>& sv_expt,
                           const Array<double, 1>& sv_test,
                           const Array<std::string, 1>& names_expt,
-                          const Array<std::string, 1>& names_test)
+                          const Array<std::string, 1>& names_test,
+                          bool Names_must_match)
 {
-  BOOST_CHECK_EQUAL(sv_expt.rows(), sv_test.rows());
+  BOOST_REQUIRE_EQUAL(sv_expt.rows(), sv_test.rows());
+  BOOST_REQUIRE_EQUAL(names_expt.rows(), names_test.rows());
 
   for(int sv_idx = 0; sv_idx < sv_test.rows(); sv_idx++) {
     if(DEBUG) {
@@ -76,44 +82,44 @@ void compare_state_vector(const Array<double, 1>& sv_expt,
                 << sv_idx << " Serial: " << names_test(sv_idx) << " = "
                 << sv_test(sv_idx) << '\n';
     }
+    if(Names_must_match)
+      BOOST_CHECK_EQUAL(names_expt(sv_idx), names_test(sv_idx));
     BOOST_CHECK_CLOSE(sv_expt(sv_idx), sv_test(sv_idx), 1e-8);
   }
 }
 
 #ifdef HAVE_LUA
 void check_state_vs_lua(const SerializedConfigurationFixture& ser_fixture,
-                        const LuaConfigurationFixture& lua_fixture,
-                        const std::string& expected_name,
-                        const std::string& test_data_dir)
+                        const LuaConfigurationFixture& lua_fixture)
 {
-
-  // Overwrite expected values for when Lua is not enabled
-  if(false) {
-    ofstream out(test_data_dir +
-                 "expected/serialized_configuration_fixture/state_vector_" +
-                 expected_name);
-    out << std::setprecision(20) << std::scientific;
-    out << "# " << expected_name << " state_vector state" << std::endl;
-    out << lua_fixture.config_state_vector->state() << std::endl;
-    out << "# " << expected_name << " state_vector names" << std::endl;
-    for(int sv_idx = 0;
-        sv_idx < lua_fixture.config_state_vector->state().rows(); sv_idx++) {
-      out << lua_fixture.config_state_vector->state_vector_name()(sv_idx)
-          << std::endl;
-    }
-  }
-
   compare_state_vector(lua_fixture.config_state_vector->state(),
                        ser_fixture.config_state_vector->state(),
                        lua_fixture.config_state_vector->state_vector_name(),
-                       ser_fixture.config_state_vector->state_vector_name());
+                       ser_fixture.config_state_vector->state_vector_name(),
+                       false);
 }
 #endif
 
+// Origin: review pass 1, T9 (the names were read and not compared)
 void check_state_vs_expected(const SerializedConfigurationFixture& ser_fixture,
                              const std::string& expected_name,
                              const std::string& test_data_dir)
 {
+  // Set to true to update the expected results
+  if(false) {
+    std::ofstream out(
+        test_data_dir +
+        "expected/serialized_configuration_fixture/state_vector_" +
+        expected_name);
+    const StateVector& sv = *ser_fixture.config_state_vector;
+    out << std::setprecision(20) << std::scientific;
+    out << "# " << expected_name << " state_vector state\n"
+        << sv.state() << "\n"
+        << "# " << expected_name << " state_vector names\n";
+    for(int sv_idx = 0; sv_idx < sv.state().rows(); sv_idx++)
+      out << sv.state_vector_name()(sv_idx) << "\n";
+  }
+
   IfstreamCs expt_data(
       test_data_dir +
       "expected/serialized_configuration_fixture/state_vector_" +
@@ -138,9 +144,9 @@ void check_state_vs_expected(const SerializedConfigurationFixture& ser_fixture,
     names_expt(sv_idx) = line;
   }
 
-  compare_state_vector(state_expt, ser_fixture.config_state_vector->state(),
-                       names_expt,
-                       ser_fixture.config_state_vector->state_vector_name());
+  compare_state_vector(
+      state_expt, ser_fixture.config_state_vector->state(), names_expt,
+      ser_fixture.config_state_vector->state_vector_name(), true);
 }
 
 /****************************************************************/ /**
@@ -152,9 +158,6 @@ BOOST_FIXTURE_TEST_SUITE(lambertian_configuration_fixture,
 
 BOOST_AUTO_TEST_CASE(valid_objects)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_valid_objects(*this);
 }
 
@@ -172,20 +175,14 @@ BOOST_AUTO_TEST_CASE(retrieval_arrays)
 
 BOOST_AUTO_TEST_CASE(epsilon_check)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_epsilon(*this);
 }
 
 BOOST_AUTO_TEST_CASE(state_check)
 {
-  if(!have_serialize_supported())
-    return;
-
 #ifdef HAVE_LUA
   LuaConfigurationFixture lua_fixture = LuaConfigurationFixture();
-  check_state_vs_lua(*this, lua_fixture, "lambertian", test_data_dir());
+  check_state_vs_lua(*this, lua_fixture);
 #endif
   check_state_vs_expected(*this, "lambertian", test_data_dir());
 }
@@ -201,28 +198,19 @@ BOOST_FIXTURE_TEST_SUITE(coxmunk_configuration_fixture,
 
 BOOST_AUTO_TEST_CASE(valid_objects)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_valid_objects(*this);
 }
 
 BOOST_AUTO_TEST_CASE(epsilon_check)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_epsilon(*this);
 }
 
 BOOST_AUTO_TEST_CASE(state_check)
 {
-  if(!have_serialize_supported())
-    return;
-
 #ifdef HAVE_LUA
   LuaCoxmunkConfigurationFixture lua_fixture = LuaCoxmunkConfigurationFixture();
-  check_state_vs_lua(*this, lua_fixture, "coxmunk", test_data_dir());
+  check_state_vs_lua(*this, lua_fixture);
 #endif
   check_state_vs_expected(*this, "coxmunk", test_data_dir());
 }
@@ -238,29 +226,20 @@ BOOST_FIXTURE_TEST_SUITE(coxmunk_lambertian_configuration_fixture,
 
 BOOST_AUTO_TEST_CASE(valid_objects)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_valid_objects(*this);
 }
 
 BOOST_AUTO_TEST_CASE(epsilon_check)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_epsilon(*this);
 }
 
 BOOST_AUTO_TEST_CASE(state_check)
 {
-  if(!have_serialize_supported())
-    return;
-
 #ifdef HAVE_LUA
   LuaCoxmunkPlusLambertianConfigurationFixture lua_fixture =
       LuaCoxmunkPlusLambertianConfigurationFixture();
-  check_state_vs_lua(*this, lua_fixture, "coxmunk_lambertian", test_data_dir());
+  check_state_vs_lua(*this, lua_fixture);
 #endif
   check_state_vs_expected(*this, "coxmunk_lambertian", test_data_dir());
 }
@@ -276,28 +255,19 @@ BOOST_FIXTURE_TEST_SUITE(brdf_veg_configuration_fixture,
 
 BOOST_AUTO_TEST_CASE(valid_objects)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_valid_objects(*this);
 }
 
 BOOST_AUTO_TEST_CASE(epsilon_check)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_epsilon(*this);
 }
 
 BOOST_AUTO_TEST_CASE(state_check)
 {
-  if(!have_serialize_supported())
-    return;
-
 #ifdef HAVE_LUA
   LuaBrdfVegConfigurationFixture lua_fixture = LuaBrdfVegConfigurationFixture();
-  check_state_vs_lua(*this, lua_fixture, "brdf_veg", test_data_dir());
+  check_state_vs_lua(*this, lua_fixture);
 #endif
   check_state_vs_expected(*this, "brdf_veg", test_data_dir());
 }
@@ -313,29 +283,20 @@ BOOST_FIXTURE_TEST_SUITE(brdf_soil_configuration_fixture,
 
 BOOST_AUTO_TEST_CASE(valid_objects)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_valid_objects(*this);
 }
 
 BOOST_AUTO_TEST_CASE(epsilon_check)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_epsilon(*this);
 }
 
 BOOST_AUTO_TEST_CASE(state_check)
 {
-  if(!have_serialize_supported())
-    return;
-
 #ifdef HAVE_LUA
   LuaBrdfSoilConfigurationFixture lua_fixture =
       LuaBrdfSoilConfigurationFixture();
-  check_state_vs_lua(*this, lua_fixture, "brdf_soil", test_data_dir());
+  check_state_vs_lua(*this, lua_fixture);
 #endif
   check_state_vs_expected(*this, "brdf_soil", test_data_dir());
 }
@@ -351,29 +312,20 @@ BOOST_FIXTURE_TEST_SUITE(two_broadener_configuration_fixture,
 
 BOOST_AUTO_TEST_CASE(valid_objects)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_valid_objects(*this);
 }
 
 BOOST_AUTO_TEST_CASE(epsilon_check)
 {
-  if(!have_serialize_supported())
-    return;
-
   check_epsilon(*this);
 }
 
 BOOST_AUTO_TEST_CASE(state_check)
 {
-  if(!have_serialize_supported())
-    return;
-
 #ifdef HAVE_LUA
   LuaTwoBroadenerConfigurationFixture lua_fixture =
       LuaTwoBroadenerConfigurationFixture();
-  check_state_vs_lua(*this, lua_fixture, "two_broadener", test_data_dir());
+  check_state_vs_lua(*this, lua_fixture);
 #endif
   check_state_vs_expected(*this, "two_broadener", test_data_dir());
 }

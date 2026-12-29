@@ -41,3 +41,5 @@ vlidort_rt_multi_view_vector/pseudo_spherical: VLIDORT built with fewer than 5 v
 ? absco_coeff/basic: coeff/NO2_19840-37879_v0.0_init_new.nc not found under abscodir (the full ABSCO tables)
 ? absco_coeff/serialization: coeff/NO2_19840-37879_v0.0_init_new.nc not found under abscodir (the full ABSCO tables)
 ? empirical_orthogonal_function/waveform_constructor_initializes_members: an optimized build removes the memory fill this probe needs
+? ground_emissivity_piecewise/state_vector_name_other_locale: the locale de_DE.UTF-8 is not installed
+? ground_lambertian_piecewise/state_vector_name_other_locale: the locale de_DE.UTF-8 is not installed
