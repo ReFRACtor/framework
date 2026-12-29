@@ -1,5 +1,7 @@
 #pragma once
 #include "printable.h"
+#include "fp_exception.h"
+#include <type_traits>
 #include <boost/function.hpp>
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
@@ -25,7 +27,14 @@ public:
     blitz::Array<T, 1> res(fullsize);
     res = fill;
     blitz::Array<T, 1> t = f();
-    res(blitz::Range(0, t.rows() - 1)) = t;
+    if(t.rows() > fullsize) {
+      Exception e;
+      e << "Output data has " << t.rows() << " levels, more than the full size "
+        << fullsize;
+      throw e;
+    }
+    if(t.rows() > 0)
+      res(blitz::Range(0, t.rows() - 1)) = t;
     return res;
   }
 private:
@@ -46,7 +55,14 @@ public:
     blitz::Array<T, 2> res(fullsize);
     res = fill;
     blitz::Array<T, 2> t = f();
-    res(blitz::Range(0, t.rows() - 1), blitz::Range(0, t.rows() - 1)) = t;
+    if(t.rows() > fullsize || t.cols() > fullsize) {
+      Exception e;
+      e << "Output data has " << t.rows() << " x " << t.cols()
+        << " levels, more than the full size " << fullsize;
+      throw e;
+    }
+    if(t.rows() > 0 && t.cols() > 0)
+      res(blitz::Range(0, t.rows() - 1), blitz::Range(0, t.cols() - 1)) = t;
     return res;
   }
 private:
@@ -106,6 +122,25 @@ private:
 
 class Output : public Printable<Output> {
 public:
+  //-----------------------------------------------------------------------
+  /// True for the types write_data has a function for: what a data source
+  /// may return.
+  //-----------------------------------------------------------------------
+
+  template<class T> static constexpr bool is_supported_type()
+  {
+    if constexpr(std::is_same_v<T, int64_t>)
+      return true;
+    else if constexpr(requires {
+                        typename T::T_numtype;
+                        T::rank_;
+                      })
+      return is_supported_element<typename T::T_numtype>() && T::rank_ >= 1 &&
+             T::rank_ <= 3;
+    else
+      return is_supported_element<T>();
+  }
+
   virtual void print(std::ostream& Os) const { Os << "Output"; }
 
   //-----------------------------------------------------------------------
@@ -201,6 +236,8 @@ public:
   void register_data_source(const std::string& Dataset_name,
                             boost::function<T> f)
   {
+    static_assert(is_supported_type<typename boost::function<T>::result_type>(),
+                  "Output has no write_data for this type");
     func[Dataset_name] = f;
   }
   void write();
@@ -261,6 +298,11 @@ protected:
   virtual void write_data(const std::string& Dataset_name,
                           const blitz::Array<double, 3>& Val) = 0;
 private:
+  template<class T> static constexpr bool is_supported_element()
+  {
+    return std::is_same_v<T, int> || std::is_same_v<T, double> ||
+           std::is_same_v<T, std::string> || std::is_same_v<T, const char*>;
+  }
   template<class T>
   void pass_to_write_t(const std::string& Dataset_name, boost::any* D);
   void pass_to_write(const std::string& Dataset_name, boost::any* D);

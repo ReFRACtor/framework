@@ -47,7 +47,6 @@ target_sources(refractor PRIVATE
     optical_properties.cc
     optical_properties_imp_base.cc
     optical_properties_init_base.cc
-    output.cc
     pcloud.cc
     pressure.cc
     pressure_imp_base.cc
@@ -91,7 +90,6 @@ target_sources(refractor_test_objects PRIVATE
     rayleigh_test.cc
     solar_model_test.cc
     observation_test.cc
-    output_test.cc
 )
 
 refractor_swig_files()

@@ -51,6 +51,7 @@ public:
   void print(std::ostream& Os) const override { Os << "OutputHdf"; }
 protected:
   void start_write() override;
+  void end_write() override { is_written = true; }
   void end_because_of_error() override;
   template<class T> void write_data_t(const std::string& Dataset_name, T Val);
   template<class T>
@@ -66,6 +67,8 @@ protected:
 private:
   int num_level, statevector_size, num_aerosol, num_band;
   boost::shared_ptr<HdfFileGenerating> h;
+  // The file has a complete set of data, which a second write mustn't touch
+  bool is_written = false;
   void write_dimension_metadata();
   void write_shape_metadata();
   void initialize();

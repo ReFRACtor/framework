@@ -168,4 +168,35 @@ BOOST_AUTO_TEST_CASE(dimension_checks)
                                  "Num_aerosol = 5 violates this assumption.");
 }
 
+// A second write failed on the fields that were there, and the clean up
+// after that error deleted the file of the first.
+// Origin: review pass 1, I13
+BOOST_AUTO_TEST_CASE(second_write)
+{
+  {
+    OutputHdf h("output_hdf_twice.h5", 20, 112, 5, 3);
+    add_file_to_cleanup("output_hdf_twice.h5");
+    h.register_data_source("/Test/C1", 7);
+    h.write();
+    CHECK_THROW_EXCEPTION_CONTAINS(h.write(), "the file is written already");
+    h.write_best_attempt();
+  }
+  HdfFile hread("output_hdf_twice.h5");
+  BOOST_CHECK_EQUAL(hread.read_field<int>("/Test/C1"), 7);
+}
+
+// An atmosphere without aerosols was refused
+// Origin: review pass 1, I13
+BOOST_AUTO_TEST_CASE(no_aerosol)
+{
+  {
+    OutputHdf h("output_hdf_no_aerosol.h5", 20, 112, 0, 3);
+    add_file_to_cleanup("output_hdf_no_aerosol.h5");
+    h.register_data_source("/Test/C1", 7);
+    h.write();
+  }
+  HdfFile hread("output_hdf_no_aerosol.h5");
+  BOOST_CHECK_EQUAL(hread.read_field<int>("/Test/C1"), 7);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

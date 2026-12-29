@@ -15,6 +15,11 @@ ConnorErrorAnalysis
 ConnorIterationLog, LogTiming, OutputHdfIteration
     Observers of a ConnorSolver: log each iteration, log the time taken,
     write each iteration to the output file.
+Output, OutputHdf
+    Classes register what they can supply, and it is written to an HDF 5
+    file at the end of a retrieval or after an error. The Lua
+    configuration uses it; from Python, the instrument projects write
+    their own output.
 InitialGuess, InitialGuessBuilder, CompositeInitialGuess, InitialGuessValue
     Initial guess, a priori and covariance put together from the parts of
     the state vector, as the Lua configuration does. The Python

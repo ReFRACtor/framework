@@ -2,6 +2,7 @@
 #include "output.h"
 #include "observer_count_test_support.h"
 #include "snapshot_test_support.h"
+#include "fp_exception.h"
 
 using namespace FullPhysics;
 
@@ -205,6 +206,48 @@ BOOST_AUTO_TEST_CASE(output_template)
   BOOST_CHECK_EQUAL(b1.f().rows(), 2);
   OutputBlitz2dTest b2;
   BOOST_CHECK_EQUAL(b2.f().cols(), 2);
+}
+
+// A data source of a type without a write_data (bool, float) was left out
+// of the file without a word. It doesn't compile now.
+// Origin: review pass 1, I13
+BOOST_AUTO_TEST_CASE(supported_types)
+{
+  static_assert(Output::is_supported_type<int>());
+  static_assert(Output::is_supported_type<int64_t>());
+  static_assert(Output::is_supported_type<double>());
+  static_assert(Output::is_supported_type<std::string>());
+  static_assert(Output::is_supported_type<const char*>());
+  static_assert(Output::is_supported_type<blitz::Array<double, 3>>());
+  static_assert(Output::is_supported_type<blitz::Array<std::string, 1>>());
+  static_assert(!Output::is_supported_type<bool>());
+  static_assert(!Output::is_supported_type<float>());
+  static_assert(!Output::is_supported_type<blitz::Array<int64_t, 1>>());
+  static_assert(!Output::is_supported_type<blitz::Array<double, 4>>());
+  BOOST_CHECK(!Output::is_supported_type<bool>());
+}
+
+// Origin: review pass 1, I24
+BOOST_AUTO_TEST_CASE(level_pad_sizes)
+{
+  using blitz::Array;
+  Array<double, 1> d(3);
+  d = 1, 2, 3;
+  Array<double, 2> d2(2, 3);
+  d2 = 1, 2, 3, 4, 5, 6;
+  auto f = [d] { return d; };
+  auto f2 = [d2] { return d2; };
+  Array<double, 1> p(LevelPad<double>(f, -1, 4)());
+  BOOST_CHECK_EQUAL(p(2), 3);
+  BOOST_CHECK_EQUAL(p(3), -1);
+  Array<double, 2> p2(LevelPad2<double>(f2, -1, 4)());
+  BOOST_CHECK_EQUAL(p2(1, 2), 6);
+  BOOST_CHECK_EQUAL(p2(2, 0), -1);
+  BOOST_CHECK_EQUAL(p2(0, 3), -1);
+  CHECK_THROW_EXCEPTION_CONTAINS(LevelPad<double>(f, -1, 2)(),
+                                 "more than the full size 2");
+  CHECK_THROW_EXCEPTION_CONTAINS(LevelPad2<double>(f2, -1, 2)(),
+                                 "2 x 3 levels, more than the full size 2");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

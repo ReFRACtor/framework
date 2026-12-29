@@ -35,7 +35,8 @@ OutputHdf::OutputHdf(const boost::shared_ptr<HdfFileGenerating>& H,
 void OutputHdf::initialize()
 {
   range_min_check(num_level, 1);
-  range_min_check(num_aerosol, 1);
+  // An atmosphere without aerosols is fine
+  range_min_check(num_aerosol, 0);
 
   // See discussion in output_hdf.h for explanation of this check.
 
@@ -57,13 +58,17 @@ void OutputHdf::initialize()
 
 void OutputHdf::start_write()
 {
+  if(is_written)
+    throw Exception("OutputHdf: the file is written already, it can be "
+                    "written only once");
   write_dimension_metadata();
   write_shape_metadata();
 }
 
 void OutputHdf::end_because_of_error()
 {
-  h->abandon();
+  if(!is_written)
+    h->abandon();
 }
 
 //-----------------------------------------------------------------------

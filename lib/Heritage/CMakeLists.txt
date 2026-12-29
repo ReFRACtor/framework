@@ -13,6 +13,8 @@ target_sources(refractor PRIVATE
     level_1b_info.cc
     log_timing.cc
     merra_aerosol.cc
+    output.cc
+    output_hdf.cc
     output_hdf_iteration.cc
 )
 
@@ -27,6 +29,8 @@ target_sources(refractor_test_objects PRIVATE
     log_timing_test.cc
     merra_aerosol_test.cc
     output_hdf_iteration_test.cc
+    output_hdf_test.cc
+    output_test.cc
     serialize_all_instances_heritage.cc
     solver_finished_fixture.cc
 )
