@@ -23,8 +23,8 @@ ENV_NAME=
 
 # Where the environments and the build directories go: one environment per
 # build directory, since a build installs into its environment and its tests
-# load the installed librefractor.so and RT libraries (test_all's RPATH has
-# the environment's lib/ first). Two builds sharing one environment would
+# load the installed RT libraries and, in python, the installed
+# librefractor.so (test_all loads the build directory's). Two builds sharing one environment would
 # each test whichever was installed last. ENV_DIR and BUILD_DIR are named
 # after the build: pixi-env-debug and build-debug, pixi-env-release-minimums
 # and build-release-minimums, pixi-env-debug-asan (VARIANT=asan) and so on.
@@ -208,8 +208,14 @@ check-env: create-env
 # Copy the environment's manifest and lock back here
 # ------------------------------------------------------------
 update-lock:
-	sed "s|$(CONDA_PACKAGE_DIR)|fake-muses-conda-channel|"g $(ENV_DIR)/pixi.toml > $(PIXI_LOCK_DIR)/pixi.toml
-	sed "s|$(CONDA_PACKAGE_DIR)|fake-muses-conda-channel|"g $(ENV_DIR)/pixi.lock > $(PIXI_LOCK_DIR)/pixi.lock
+	@test -f "$(PIXI_LOCK_DIR)/pixi.lock" || { echo "$(PIXI_LOCK_DIR) has no lock, on purpose (the canary)"; exit 1; }
+	@for f in pixi.toml pixi.lock; do \
+	  test -s "$(ENV_DIR)/$$f" || { echo "$(ENV_DIR)/$$f is missing or empty: is it the right BUILD_TYPE and VARIANT?"; exit 1; }; \
+	done
+	@for f in pixi.toml pixi.lock; do \
+	  sed "s|$(CONDA_PACKAGE_DIR)|fake-muses-conda-channel|g" "$(ENV_DIR)/$$f" > "$(PIXI_LOCK_DIR)/$$f.new" && \
+	    mv -f "$(PIXI_LOCK_DIR)/$$f.new" "$(PIXI_LOCK_DIR)/$$f" || { rm -f "$(PIXI_LOCK_DIR)/$$f.new"; exit 1; }; \
+	done
 
 # Have git diff, show and log -p say what changed in the HDF5 files kept in
 # LFS (diff=lfs in .gitattributes), with this environment's python. Writes to

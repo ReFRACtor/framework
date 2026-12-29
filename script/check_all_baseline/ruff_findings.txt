@@ -1,5 +1,4 @@
 1	python/refractor/framework/__init__.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/director/oss_forward_model.py: B006 Do not use mutable data structures for argument defaults
 1	python/refractor/framework/director/oss_forward_model.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/director/oss_forward_model_spectral_grid.py: F401 [*] `numpy` imported but unused
 1	python/refractor/framework/director/oss_forward_model_spectral_grid.py: I001 [*] Import block is un-sorted or un-formatted
@@ -9,7 +8,6 @@
 1	python/refractor/framework/executor/config.py: I001 [*] Import block is un-sorted or un-formatted
 2	python/refractor/framework/executor/config.py: UP032 [*] Use f-string instead of `format` call
 1	python/refractor/framework/factory/creator/absorber.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/factory/creator/absorber.py: PIE794 Class field `reference_atm_file` is defined multiple times
 1	python/refractor/framework/factory/creator/absorber.py: UP004 [*] Class `ReferenceAtmFileMixin` inherits from `object`
 17	python/refractor/framework/factory/creator/absorber.py: UP031 Use format specifiers instead of percent format
 6	python/refractor/framework/factory/creator/absorber.py: UP032 [*] Use f-string instead of `format` call
@@ -30,13 +28,11 @@
 1	python/refractor/framework/factory/creator/cloud.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/common.py: F401 [*] `..param` imported but unused
 1	python/refractor/framework/factory/creator/common.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/factory/creator/forward_model.py: F841 Local variable `absorber` is assigned to but never used
 1	python/refractor/framework/factory/creator/forward_model.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/forward_model.py: PERF402 Use `list` or `list.copy` to create a copy of a list
-1	python/refractor/framework/factory/creator/forward_model.py: TRY002 Create your own exception
 1	python/refractor/framework/factory/creator/forward_model.py: UP004 [*] Class `PerChannelMixin` inherits from `object`
 3	python/refractor/framework/factory/creator/forward_model.py: UP031 Use format specifiers instead of percent format
-2	python/refractor/framework/factory/creator/forward_model.py: UP032 [*] Use f-string instead of `format` call
+1	python/refractor/framework/factory/creator/forward_model.py: UP032 [*] Use f-string instead of `format` call
 1	python/refractor/framework/factory/creator/ground.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/refractor/framework/factory/creator/ground.py: UP004 [*] Class `BrdfIndexes` inherits from `object`
 4	python/refractor/framework/factory/creator/ground.py: UP032 [*] Use f-string instead of `format` call
@@ -100,8 +96,6 @@
 4	python/refractor/framework/heritage/output/solver.py: UP032 [*] Use f-string instead of `format` call
 1	python/refractor/framework/heritage/output/state_vector.py: I001 [*] Import block is un-sorted or un-formatted
 4	python/refractor/framework/heritage/output/state_vector.py: UP032 [*] Use f-string instead of `format` call
-1	python/refractor/framework/heritage/strategy_executor.py: F401 [*] `os` imported but unused
-1	python/refractor/framework/heritage/strategy_executor.py: F401 [*] `sys` imported but unused
 1	python/refractor/framework/heritage/strategy_executor.py: I001 [*] Import block is un-sorted or un-formatted
 5	python/refractor/framework/heritage/strategy_executor.py: TRY002 Create your own exception
 1	python/refractor/framework/heritage/strategy_executor.py: UP004 [*] Class `StrategyExecutor` inherits from `object`
@@ -111,13 +105,7 @@
 2	python/refractor/framework/swig_shelve.py: PYI006 Use `<` or `>=` for `sys.version_info` comparisons
 1	python/refractor/framework/swig_shelve.py: S102 Use of `exec` detected
 2	python/refractor/framework/swig_shelve.py: UP036 Version block is outdated for minimum Python version
-1	python/refractor/framework/version_util.py: BLE001 Do not catch blind exception: `Exception`
 1	python/refractor/framework/version_util.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/refractor/framework/version_util.py: PYI006 Use `<` or `>=` for `sys.version_info` comparisons
-1	python/refractor/framework/version_util.py: RUF059 Unpacked variable `fname` is never used
-1	python/refractor/framework/version_util.py: SIM201 Use `first_line.find(b"Major version:") != 0` instead of `not first_line.find(b"Major version:") == 0`
-1	python/refractor/framework/version_util.py: UP031 Use format specifiers instead of percent format
-1	python/refractor/framework/version_util.py: UP036 Version block is outdated for minimum Python version
 1	python/tests/absco_aer_valid_range_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/tests/absco_coeff_test.py: F401 [*] `numpy` imported but unused
 1	python/tests/absco_coeff_test.py: F401 [*] `pickle` imported but unused
@@ -157,7 +145,6 @@
 2	python/tests/factory_creator_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/tests/factory_param_test.py: F401 [*] `test_support.creator_support.creator` imported but unused
 1	python/tests/factory_param_test.py: I001 [*] Import block is un-sorted or un-formatted
-1	python/tests/factory_test.py: F841 Local variable `config_inst` is assigned to but never used
 1	python/tests/factory_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/tests/factory_test.py: UP004 [*] Class `TestClass` inherits from `object`
 1	python/tests/generic_object_extend_test.py: I001 [*] Import block is un-sorted or un-formatted
@@ -198,7 +185,7 @@
 1	python/tests/observer_test.py: PLW1510 `subprocess.run` without explicit `check` argument
 1	python/tests/oss_forward_model_spectral_grid_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/tests/oss_forward_model_test.py: I001 [*] Import block is un-sorted or un-formatted
-4	python/tests/pca_eigensolver_test.py: F841 Local variable `pca_solver` is assigned to but never used
+3	python/tests/pca_eigensolver_test.py: F841 Local variable `pca_solver` is assigned to but never used
 1	python/tests/pca_eigensolver_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/tests/pressure_sigma_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/tests/raman_sioris_test.py: I001 [*] Import block is un-sorted or un-formatted
@@ -210,16 +197,13 @@
 1	python/tests/serialization_support_test.py: I001 [*] Import block is un-sorted or un-formatted
 1	python/tests/serialization_support_test.py: UP031 Use format specifiers instead of percent format
 3	python/tests/serialization_test.py: B015 Pointless comparison at end of function scope. Did you mean to return the expression result?
-1	python/tests/serialization_test.py: F841 Local variable `f2` is assigned to but never used
 1	python/tests/serialization_test.py: I001 [*] Import block is un-sorted or un-formatted
 2	python/tests/serialization_test.py: LOG015 `info()` call on root logger
-1	python/tests/serialization_test.py: SIM115 Use a context manager for opening files
 1	python/tests/serialization_test.py: UP004 [*] Class `BaseForTesting` inherits from `object`
 1	python/tests/serialization_test.py: UP004 [*] Class `TestOpticalPropertiesWrtRt` inherits from `object`
 1	python/tests/serialization_test.py: UP004 [*] Class `TestRelativeHumidity` inherits from `object`
 1	python/tests/serialization_test.py: UP004 [*] Class `TestSolarAbsorptionAndContinuum` inherits from `object`
 2	python/tests/serialization_test.py: UP031 Use format specifiers instead of percent format
-2	python/tests/serialization_test.py: UP032 [*] Use f-string instead of `format` call
 1	python/tests/shelve_xml_bin_test.py: I001 [*] Import block is un-sorted or un-formatted
 6	python/tests/shelve_xml_bin_test.py: SIM115 Use a context manager for opening files
 1	python/tests/snapshot_support_test.py: I001 [*] Import block is un-sorted or un-formatted

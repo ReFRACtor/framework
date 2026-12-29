@@ -21,8 +21,8 @@ installed over the packages' files in the environment. `BUILD_THIRDPARTY_RT=no` 
     pixi run --manifest-path ../pixi-env-debug ninja test_all
 
 **Each build directory has its own environment** (`pixi-env-<build>` beside `build-<build>`). A build installs
-into its environment, and its tests load the installed `librefractor.so` and RT libraries (`test_all`'s RPATH has
-the environment's `lib/` first), so two builds sharing an environment would each test whichever was installed
+into its environment, and its tests load the installed RT libraries and, in python, the installed `librefractor.so`
+(`test_all` loads the build directory's), so two builds sharing an environment would each test whichever was installed
 last. `VARIANT=<name>` (with its options in `CMAKE_EXTRA`) names a variant of a build type, such as `asan`, `coverage` or
 `multiview`: `build-debug-asan` and `pixi-env-debug-asan`. `multiview` builds VLIDORT with 5 viewing zenith angles
 and 5 relative azimuths (`VLIDORT_MAX_USER_VZANGLES`, `VLIDORT_MAX_USER_RELAZMS`; both default to 1; the variant also
@@ -79,7 +79,7 @@ variant (`VARIANT=lua` uses `lua/`); `ENV_NAME` can't be given with it.
 
 | Directory | Purpose | Locked |
 |---|---|---|
-| `linux/` | Default: gcc 16, Boost 1.92, python 3.13 (the minimums), SWIG, the RT packages, gcovr, clang-tools 22 | yes |
+| `linux/` | Default: gcc 16, Boost 1.92, python 3.14, SWIG, the RT packages, gcovr, clang-tools 22 | yes |
 | `minimums/` | The oldest versions framework supports: python 3.13, gcc 16, Boost 1.92 (copied from `linux/` on 2026-12-06, before `linux/` moved to python 3.14). `make -C env configure ENV_NAME=minimums` | yes |
 | `newest/` | The canary (plan F0 step 2): `linux/`'s packages with no lock and no `exclude-newer`, python, clang and the compilers (floor 16) left free, so it is solved for conda-forge's newest packages. Reported, not blocking. `make -C env configure ENV_NAME=newest`, then `script/test_build.sh debug-newest`; `make -C env recreate-env ENV_NAME=newest` solves it again (an existing environment is not solved again by `configure`). First run 2026-12-08 (python 3.15.2, clang 23, gsl 2.9, otherwise as `linux/`): everything passes, C++ 283 of 283 (36 expected skips), python 2425 passed, 6 skipped, 184 xfailed; new are about 300 warnings `'_POSIX_C_SOURCE' redefined` (python 3.15's `pyconfig.h` has 202405L, HDF5's CMake target 200809L) | no |
 | `clang16/` | The clang configuration (plan F0 step 5): `linux/`'s lock plus conda-forge's `clang` and `clangxx` 22 (nine packages added, none changed). `make -C env configure VARIANT=clang16` | yes |

@@ -27,9 +27,9 @@ findings are gone (so the baseline can be updated: a gone finding left in
 the baseline would let a new one of the same kind in unnoticed).
 
 geocal's version has a list of directories where any warning is new,
-baseline or not (its own code, clean since its Phase 2). framework starts
-with about 10,000 warnings in its own code (F0, 2026-12-09), so ZERO_TOLERANCE
-is empty: F1 step 3 adds each directory once it is clean.
+baseline or not (its own code, clean since its Phase 2). Here ZERO_TOLERANCE
+has the directories without a warning in any configuration's baseline; add a
+directory once the last of its findings is gone from all of them.
 
 Used by script/check_all.sh for compiler warnings and ruff findings.
 Adapted from geocal's script/compare_findings.py.
@@ -63,9 +63,9 @@ SRCDIRS = tuple(
         [os.path.dirname(SCRIPT_DIR), os.path.realpath(os.path.dirname(SCRIPT_DIR))]
     )
 )
-# Directories where any warning counts as new, baseline or not. Empty until
-# F1 step 3 makes framework's code clean (see the docstring).
-ZERO_TOLERANCE: tuple[str, ...] = ()
+# Directories where any warning counts as new, baseline or not (see the
+# docstring).
+ZERO_TOLERANCE: tuple[str, ...] = ("lib/StateMapping/",)
 
 
 @functools.cache

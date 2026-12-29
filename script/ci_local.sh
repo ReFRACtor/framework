@@ -106,7 +106,7 @@ config_build() {
 # configuration.
 config_check_args() {
   case $1 in
-    style) echo "--style-only" ;;
+    style) echo "--style-only --lint" ;;
     # The Lua compile check (plan section 15.6): compiling is what is
     # required; the C++ tests run too, the python ones don't (three Lua
     # from python failures, env/README.md).
@@ -132,7 +132,7 @@ config_doc() {
     minimums) echo "Debug, env/minimums (python 3.13, gcc 16, Boost 1.92): build and tests" ;;
     newest) echo "canary: Debug, env/newest (no lock, newest conda-forge): build and tests" ;;
     lua) echo "Lua compile check: Debug, env/lua (lua, luabind; HAVE_LUA): build, C++ tests" ;;
-    style) echo "format, heritage, RT interface files, ruff against its baseline; in debug's environment (clang-tidy is in the debug check)" ;;
+    style) echo "format, heritage, RT interface files, ruff against its baseline; clang-tidy against its baseline; in debug's environment and build directory" ;;
     asan) echo "by hand: Debug, REFRACTOR_SANITIZERS=address,undefined: build and tests" ;;
     coverage) echo "by hand: Debug, REFRACTOR_COVERAGE: build and tests (script/coverage.sh for the report)" ;;
     clang16) echo "by hand: Debug, env/clang16: C and C++ with clang 22 on gcc 16's libstdc++: build, warnings, tests" ;;

@@ -18,8 +18,6 @@ from refractor.framework.factory import creator as creator_pkg
 from refractor.framework.factory.creator.base import Creator
 
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# The 9 MUSES and GMAO creators, deleted in F1 step 2b (DR8): no test.
-DELETED_MODULES = ("muses", "gmao")
 
 
 def read_all(pattern_dir, suffix=".py"):
@@ -74,18 +72,16 @@ def main():
         print("%-12s %-40s %-6s %-6s %s" % ("module", "creator", "config",
                                             "tests", "creator test"))
         for mname, cname, c, t, ct in rows:
-            note = ("deleted (F1 2b)" if mname in DELETED_MODULES else
-                    "yes" if ct else "NO")
+            note = "yes" if ct else "NO"
             print("%-12s %-40s %-6s %-6s %s" % (mname, cname,
                                                 "yes" if c else "-",
                                                 "yes" if t else "-", note))
-    live = [r for r in rows if r[0] not in DELETED_MODULES]
-    print("total %d; deleted (muses, gmao) %d; to test %d; "
+    print("total %d; "
           "used by a configuration %d; used by a test %d; named in a "
           "creator test %d; without a creator test %d" %
-          (len(rows), len(rows) - len(live), len(live),
-           sum(r[2] for r in live), sum(r[3] for r in live),
-           sum(r[4] for r in live), sum(not r[4] for r in live)))
+          (len(rows),
+           sum(r[2] for r in rows), sum(r[3] for r in rows),
+           sum(r[4] for r in rows), sum(not r[4] for r in rows)))
 
 
 if __name__ == "__main__":

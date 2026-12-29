@@ -1,32 +1,20 @@
-export REFRACTOR_INSTALL_PATH=@CMAKE_INSTALL_PREFIX@
+export REFRACTOR_INSTALL_PATH="@CMAKE_INSTALL_PREFIX@"
 
 refr_etc_path=$REFRACTOR_INSTALL_PATH/etc/refractor
 
-export abscodir=@ABSCO_DIR@
+export abscodir="@ABSCO_DIR@"
 # Empty unless built with REFRACTOR_OSS (the OSS tests read it)
-export oss_data_dir=@OSS_DATA_DIR@
+export oss_data_dir="@OSS_DATA_DIR@"
 
+export PATH="${PATH:+$PATH:}$REFRACTOR_INSTALL_PATH/bin"
+
+# Empty when framework is built without the Python bindings
 if [ -n "@PYTHON_INSTALL_DIR@" ]; then
     refr_python_path=$REFRACTOR_INSTALL_PATH/@PYTHON_INSTALL_DIR@
+    export LD_LIBRARY_PATH="$refr_python_path/refractor/framework_swig${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export PYTHONPATH="$refr_python_path${PYTHONPATH:+:$PYTHONPATH}"
 fi
-
-if [ -n "$PATH" ]; then
-  export PATH=$PATH:$REFRACTOR_INSTALL_PATH/bin
-else
-  export PATH=$REFRACTOR_INSTALL_PATH/bin
-fi
-
-if [ -n "$LD_LIBRARY_PATH" ]; then
-  export LD_LIBRARY_PATH=$REFRACTOR_INSTALL_PATH/lib:$refr_python_path/refractor/framework_swig:$LD_LIBRARY_PATH
-else
-  export LD_LIBRARY_PATH=$REFRACTOR_INSTALL_PATH/lib:$refr_python_path/refractor/framework_swig
-fi
-
-if [ -n "$PYTHONPATH" ]; then
-  export PYTHONPATH=$refr_python_path:$PYTHONPATH
-else
-  export PYTHONPATH=$refr_python_path
-fi
+export LD_LIBRARY_PATH="$REFRACTOR_INSTALL_PATH/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 if [ -n "$LUA_PATH" ]; then
     export LUA_PATH="$refr_etc_path/config/?.lua;$LUA_PATH"

@@ -25,6 +25,8 @@
 #   sdk       a project outside the build uses the installed library through
 #             find_package(Refractor) (test/sdk_consumer), with this build's
 #             compiler
+#   headers   the code of every installed header is in the library
+#             (script/check_installed_headers.py)
 #   directors  the virtual functions of the classes Python can derive from
 #             are the ones SWIG routes to Python
 #             (script/director_virtual_check.py)
@@ -119,7 +121,7 @@ fi
 srcdir=$(cd "$(dirname "$0")/.." && pwd)
 area=$("$srcdir/script/build_area.sh") || exit 2
 basedir=$srcdir/script/check_all_baseline
-compare="python3 $srcdir/script/compare_findings.py"
+compare=(python3 "$srcdir/script/compare_findings.py")
 pixi_dir=$(dirname "$(command -v pixi)")
 mkdir -p "$basedir"
 status=0
@@ -172,12 +174,12 @@ check_findings() {
   shift 4
   local out
   if [ "$update" = yes ]; then
-    $compare extract "$@" > "$base"
+    "${compare[@]}" extract "$@" > "$base"
     add_summary "$name" "$st" "" "baseline written: $(wc -l < "$base") kinds, $(awk -F'\t' '{s+=$1} END {print s+0}' "$base") places${note:+; $note}"
   elif [ ! -f "$base" ]; then
     add_summary "$name" "$st" "" "FAILED: no baseline $base (run with --update-baseline, and --clean for warnings)"
     status=1
-  elif out=$($compare compare "$base" "$@"); then
+  elif out=$("${compare[@]}" compare "$base" "$@"); then
     add_summary "$name" "$st" "" "ok ($(echo "$out" | tail -1))${note:+; $note}"
   else
     local new=${1%/*}/check_all_${st}_new.txt
@@ -267,6 +269,7 @@ for name in "$@"; do
       san=$(sed -n 's/^REFRACTOR_SANITIZERS:[A-Z]*=//p' "$build/CMakeCache.txt")
       step "$name" sdk "'$srcdir/test/sdk_consumer/run.sh' \"\$CONDA_PREFIX/lib/cmake/Refractor\" \
         '$build/sdk_consumer' '$cxx' '${san:+-fsanitize=$san}'" || true
+      step "$name" headers "python '$srcdir/script/check_installed_headers.py' '$build'" || true
     fi
     # Not with sanitizers: python would need their runtime preloaded, and the
     # wrappers are the same as in the other builds

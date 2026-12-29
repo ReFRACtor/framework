@@ -120,7 +120,7 @@ endif()
 if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
-find_package(Boost 1.72 REQUIRED COMPONENTS date_time iostreams filesystem system serialization timer)
+find_package(Boost 1.92 REQUIRED COMPONENTS date_time iostreams filesystem system serialization timer)
 
 # boost timer depends on librt, which for some reason don't get added
 # by the find package. Look for this, and if we find it add it in.

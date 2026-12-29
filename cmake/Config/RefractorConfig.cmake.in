@@ -10,7 +10,7 @@ include(CMakeFindDependencyMacro)
 
 # What the exported target names. Imported targets are found, not written here
 # as paths, so the package can move with its environment.
-find_dependency(Boost 1.72 CONFIG COMPONENTS date_time iostreams filesystem system serialization timer)
+find_dependency(Boost 1.92 CONFIG COMPONENTS date_time iostreams filesystem system serialization timer)
 find_dependency(Eigen3 CONFIG)
 find_dependency(GSL)
 find_dependency(HDF5 COMPONENTS C CXX)

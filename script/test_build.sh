@@ -43,5 +43,9 @@ jobs=${NINJA_JOBS:-11}
 run build "ninja -j $jobs all && ninja -j $jobs install && ninja -j $jobs test_all" || true
 [ $status -eq 0 ] || exit $status
 run unit_test "CTEST_PARALLEL_LEVEL=${CTEST_PARALLEL_LEVEL:-11} ninja unit_test"
-run python "cd test && bash ctest_wrap.sh -R python_pytest --output-on-failure"
+if grep -q '^BUILD_PYTHON_BINDING:BOOL=ON' "$build/CMakeCache.txt"; then
+  run python "cd test && bash ctest_wrap.sh -R python_pytest --output-on-failure"
+else
+  echo "$name python: skipped (built without the python bindings)"
+fi
 exit $status

@@ -326,9 +326,19 @@ endif()
 set(OSS_DATA_DIR "" CACHE PATH "Directory of the OSS data files (refractor_test_data/OSP/OSS_FM), for the OSS tests")
 
 # Obtain the CM version of the source code
-execute_process(COMMAND python ${PROJECT_SOURCE_DIR}/python/refractor/framework/version_util.py ${PROJECT_SOURCE_DIR}
+# (the configured python when one is given; find_package(Python3) comes later)
+if(Python3_EXECUTABLE)
+    set(_version_python ${Python3_EXECUTABLE})
+else()
+    set(_version_python python3)
+endif()
+execute_process(COMMAND ${_version_python} ${PROJECT_SOURCE_DIR}/python/refractor/framework/version_util.py ${PROJECT_SOURCE_DIR}
     OUTPUT_VARIABLE REFRACTOR_CM_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE
+    RESULT_VARIABLE _version_result
 )
+if(NOT _version_result EQUAL 0 OR REFRACTOR_CM_VERSION STREQUAL "")
+    set(REFRACTOR_CM_VERSION "unknown")
+endif()
 
 # Place compiled Fortran modules into a common directory
 set_property(GLOBAL PROPERTY Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/modules)
@@ -372,6 +382,7 @@ add_subdirectory(test)
 configure_file (
     "${PROJECT_SOURCE_DIR}/script/setup_fp_env.sh.in"
     "${PROJECT_BINARY_DIR}/setup_fp_env.sh"
+    @ONLY
 )
 
 install(FILES "${PROJECT_BINARY_DIR}/setup_fp_env.sh" DESTINATION "${CMAKE_INSTALL_PREFIX}")

@@ -79,7 +79,6 @@ ninja test_all                                   # C++ test binary (excluded fro
 CTEST_PARALLEL_LEVEL=20 CTEST_OUTPUT_ON_FAILURE=1 ninja all_test   # everything (needs install)
 ninja unit_test          # C++ only (ctest -R ^unit[/_]), then the skip check (script/test_suites.py skips) unless RUN_TESTS is set
 ninja python_test        # pytest on python/tests/ (runs install first)
-ninja full_test          # full tests in test/full/
 RUN_TESTS=<regex> ninja all_test    # test/ctest_wrap.sh passes this as ctest -R
 ```
 
@@ -152,10 +151,9 @@ python/tests/                 # Python tests (pytest)
 
 test/
 ├── unit/              # test_all.cc driver + test data (C++ tests themselves are lib/*/*_test.cc)
-├── full/              # Full integration tests (list in full/test_regular_list.cmake)
 └── offline/           # Offline tests
 
-bindings/python/       # Generated SWIG Python bindings (build output)
+bindings/python/       # CMake and packaging sources of the SWIG Python bindings (the generated code goes to the build directory)
 ```
 
 ### Key Components
@@ -293,7 +291,7 @@ Class code reaches Boost.Serialization through framework's macros only (`script/
 - Interfaces defined in `.i` files (one per header typically)
 - Include `fp_shared_ptr.i` for shared pointer support
 - Use `%feature("notabstract")` for pure virtual classes used as interfaces
-- Rebuild: `make swig_wrap` then reinstall Python package
+- Rebuild: `ninja swig_wrap`, then `ninja install`
 - SWIG Python files generated in `build/*/bindings/python/`
 
 ### Unit System
@@ -325,7 +323,7 @@ Use clangd for C++ questions (who calls this, what overrides this virtual, where
 
 ## Notes
 
-- ABSCO tables are large (~GBs) and distributed separately. `link-absco.sh` creates symlinks from `~/refractor/absco` or `~/refractor-dev/absco`.
+- ABSCO tables are large (~GBs) and distributed separately; `ABSCO_DIR` (CMake, `env/Makefile.local`) says where they are.
 - Conda environment recommended for dependencies (HDF5, GSL, Boost, etc.)
 - The framework is designed to be extended by instrument-specific adaptations in separate repositories.
 - Forked from NASA's RtRetrievalFramework (OCO/OCO-2 heritage)

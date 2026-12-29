@@ -2,7 +2,7 @@
 # before the libs (i.e., the order is important). Otherwise this finds
 # the system python for libraries but uses conda for the interpreter, which
 # of course causes problems. This goes away if you do this in the other order.
-find_package(Python3 3.7 REQUIRED COMPONENTS Interpreter Development NumPy)
+find_package(Python3 3.13 REQUIRED COMPONENTS Interpreter Development NumPy)
 
 # Find SWIG, need at least 4.0.2 because of bugs in
 # 3.0.12 related to shared pointers

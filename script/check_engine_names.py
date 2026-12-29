@@ -76,7 +76,7 @@ def main():
     )
     ap.add_argument(
         "--dirs",
-        default="lib,cxx_python_rules",
+        default="lib",
         help="comma separated, relative to root",
     )
     ap.add_argument(
@@ -86,6 +86,9 @@ def main():
         help="allowed file (replaces the table at the top of the script when given)",
     )
     args = ap.parse_args()
+    for d in args.dirs.split(","):
+        if not (Path(args.root) / d).is_dir():
+            ap.error(f"no directory {d} in {args.root}")
     allowed = set(args.allow) if args.allow else set(ALLOWED)
     bad = check(Path(args.root), args.dirs.split(","), allowed)
     if bad:

@@ -123,6 +123,11 @@ install(TARGETS refractor
 # would put include/refractor on the include path of code built against the
 # library, which is to include "refractor/x.h".
 if(REFRACTOR_INSTALL_SDK)
+    # The OSS classes are only in a build with REFRACTOR_OSS
+    set(_oss_headers "")
+    if(NOT OSS_FOUND)
+        set(_oss_headers PATTERN "oss_*.h" EXCLUDE)
+    endif()
     foreach(sub_dir IN LISTS refractor_dirs)
         # Lua's need Luabind, which only a build with Lua has
         if(sub_dir STREQUAL "Lua" AND NOT HAVE_LUA)
@@ -141,6 +146,8 @@ if(REFRACTOR_INSTALL_SDK)
                 PATTERN "serialize_all_instances.h" EXCLUDE
                 PATTERN "thermal_jacobian_check.h" EXCLUDE
                 PATTERN "ascii_table_file.h" EXCLUDE
+                PATTERN "golden_archive.h" EXCLUDE
+                ${_oss_headers}
                 PATTERN "spectrum_doxygen.h" EXCLUDE
                 PATTERN "l_rad_fortran" EXCLUDE
                 PATTERN "pca_fortran" EXCLUDE)
