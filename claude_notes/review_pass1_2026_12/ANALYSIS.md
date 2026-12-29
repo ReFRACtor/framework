@@ -4,7 +4,8 @@ Nine reviewers on Fable (five for bugs, three for the design, one for the tests)
 notes; nine verifiers on Opus checked the reports with the notes, the plan and `maintain_1.12`. The reports are in `reports/`,
 unedited: `<area>.md` and `<area>_verify.md`. **The verifier's word wins.** This file is the lead's summary; an ID names the
 report (S support, A atmosphere, I instrument and solver, R radiative transfer, P Python and build, DC, DF, DP design, T tests; V.. found by a
-verifier). Status: **fix plan written, being reviewed; the decisions below are open.**
+verifier). B1 to B10 without a mark are DF's, DP's have (DP); V1 is DF's, V1(T) the tests'; V2 = R11, VDP1 = A2. The fix plan was reviewed by another
+session (`reports/fix_plan_review.md`, 24 corrections, taken here). Status: **the decisions in §4 are open.**
 
 ## 1. The picture
 
@@ -13,7 +14,7 @@ verifier). Status: **fix plan written, being reviewed; the decisions below are o
   don't know the atmosphere, the generated Fortran layer. Nobody asks for a rewrite.
 * **The main paths are right.** Jacobians compared with finite differences agree there; LIDORT, VLIDORT, first order and l_rad agree with
   the same Stokes signs.
-* **No finding checked was wrong as a whole**; many reach less far than written. Three findings (two faults) stay high.
+* **No finding checked was wrong as a whole**; many reach less far than written. Three faults stay high.
   Nearly all library faults checked are in 1.12 too; what the 2.0 work brought in is in the tests, the scripts and the documentation.
 
 **Five themes explain most of the bugs:**
@@ -40,62 +41,83 @@ verifier). Status: **fix plan written, being reviewed; the decisions below are o
 | V1 | the cloud creator's forward model never switches its pressure and ground to the cloud | framework's creators; **fix with R4** | yes |
 | R2, R3 | 2stream thermal: emissivity of the previous call; no thermal Jacobian | nobody turns it on | yes |
 | R7, R18 | first order driver loses delta-M in a load; `LsiRt::stokes` returns its own work array | full state archives; a kept result | yes |
-| I1 | instrument Jacobians lost when the radiance has none; SUCCESS with elements that never moved | a step fitting only EOF, scaling or dispersion; refractor-muses' OMI and TROPOMI classes could | yes |
-| I2, VI-1 | `NLLSSolverLM` never ends on a NaN at a trial point; `NLLSSolverGSLSM` says SUCCESS at a NaN | framework's creator, `omi/config` | yes |
+| I1 | instrument Jacobians lost when the radiance has none; SUCCESS with elements that never moved | a step fitting only EOF, scaling, dispersion or the cloud fraction; refractor-muses' OMI and TROPOMI classes could | yes |
+| I2, VI-1 | `NLLSSolverLM` never ends on a NaN at a trial point; `NLLSSolverGSLSM` says SUCCESS at a NaN | `NLLSSolverLM`: framework's creator, `omi/config`; the other has no creator | yes |
 | I4 | radiance scaling drops the pixel grid's Jacobian | dispersion retrieved with scaling | yes |
 | I7 | `spectral_bound` counts (0, 0) windows; the wrong band's ABSCO scale can be picked | framework's `MicroWindowRanges` creator | yes |
-| I8 | widths converted as positions | extension given in another unit | yes |
+| I8 | widths converted as positions | the `IlsGrating` half width or an extension given in another unit | yes |
+| B2 | driver settings lost by a load: 48 to 54% for plane parallel, 5 to 10% for downwelling, silent | users of the public setters; refractor-muses' reloaded RT throws | yes |
 | P1 | the four MAP solver creators start at the a priori, not the initial guess | creators only | yes |
 | P5 | Python OSS forward model: Jacobian from uninitialized memory without `jacobian_ids` | `tropomi_fm_object_creator.py:410` calls it so | yes |
 | P11 | `ci_local.sh` never runs clang-tidy | the check itself | no |
 | S1, S2, S3 | `HdfFile`: a load empties a `CREATE` file; names go through the shell's expansion; a scalar read has no size check | small | yes |
 | S7, S14, S16 | removing a state vector proxy aborts; `frac_year` divides by one day too few; `StateMappingGaussian` returns uninitialized memory for one coefficient | small | yes |
 | A7, A10 | aerosol property Jacobian; cross sections negative just outside their table | no built-in class; any window at a table's edge | yes |
-| DC1, DC3, DC7 | stale level caches; shared `StateMappingAtIndexes`; gradient lengths | Phase FD rows, decision 6 | yes |
+| DC1 (= A4), DC3, DC7 | stale level caches; shared `StateMappingAtIndexes`; gradient lengths | Phase FD rows, decision 6 | yes |
 | T1, V1(T), T2, T5, T13 | tests that wouldn't notice: small Jacobian columns, the retrieved state, Rayleigh, CO2, no closed loop | the tests FD relies on | partly |
 
 ## 3. Fix plan
 
 Rules as always: a test that fails first; the siblings; an `Origin` comment; a bug-list row (from 237); a header or CMake change
-gets a clean build; results that change go into the release notes. Where a verifier gave a different cure from the reviewer's,
-the verifier's is taken (A1, S11, S15, S28, R3, T13). Batches, in order:
+gets a clean build; results that change go into the release notes; a fix that changes an archive says so and regenerates the golden files.
+Where a verifier gave a different cure from the reviewer's, the verifier's is taken (A1, S11, S15, S28, R3, T13). Batches, in order:
 
-1. **Tests that would notice** (first, so the later batches are measured by them): T1 with V1(T) and T4 (a scale per column;
-   a scale argument for states, variances and covariances; RT Jacobians at 1e-8), T2 with its third site, T3, T5 with T6 (4820 cm^-1), T13
-   (a closed loop from `quick_cost_function` and `retrieval_run`), then T7, T9, T11, T12, T14. T10 at the next environment update.
-2. **Loaded objects:** A1 with A2 and DP2 in one commit, R7, S1. Test: every state change on an object and on its loaded copy.
-3. **RT state between calls:** the helper that compares a reused RT with a new one (varied order and input, archive round trip,
-   earlier results compared again at the end), then R1, R2 with R3, R4 with V1 and R11, R5, R6, R18, R10, R12, R13, R8, R9, R14 to R17, R21.
-   R4's half that moves the read of the type to first use is FD3 step 1 brought forward for these drivers.
-4. **Instrument and solvers:** I1 with I4, I7, I8, I2 with VI-1 and I19, I11, I12, I6, I5(a), I9, I10, I13, I15, I16, I18, I20 to I22,
-   I3 (refuse), I23, I24.
-5. **Support and atmosphere:** S3, S16, S7, S6, S8, S9, S10(a), S12, S15, S20, S21, S28; A6 to A9, A11, A12(b), A13, A14, A16 to A21,
-   A22's comment, A23 to A26; B5, B6, B9, B10.
-6. **Python package:** P1, P5 (refuse), P2 to P4, P7 to P10, P16, P17, P23; `Level1bCache.number_spectrometer`, `averaging_kernel`
-   bound, the logger's leak, `Time` compared, `python/test.sh`.
-7. **Tooling and documentation:** P11 (before the next `ci_local.sh`), P13, P14, P19 to P22, R19, R20, DC12's includes, B7.
+1. **Tests that would notice** (first, so the later batches are measured by them): T1 with V1(T) and T4 (a scale per column; a scale
+   argument for states, gradients, variances and covariances; RT Jacobians at 1e-8; checked on Release and the sanitizer build too), T2 with
+   its third site, T3, T5 with T6 (4820 cm^-1), T13 (a closed loop from `quick_cost_function` and `retrieval_run`: H2O, pressure, albedo,
+   dispersion; the A band has no CO2 information), then T7, T9 (name lists regenerated), T11, T12, T14. T10 at the next environment update.
+2. **Loaded objects.** One commit, no archive change, old pickles repaired: A1 (`type_preference()` overridden, `PressureImpBase::pressure_grid`
+   calls the virtual), A2 (a `load()` that registers the cache again), DP2 with A3 (the cache notifies through an owner, `invalidate_cache()`
+   empties the atmosphere's caches). Test: every state change and a cloud toggle, on an object and its loaded copy, the pressure
+   in decreasing order too. Then R7 (**class version raised**, old archives load with `true`) and S1.
+3. **RT state between calls.** The helper that compares a reused RT with a new one (varied order and input, archive round trip, earlier
+   results compared again at the end) with R19's missing tests; R1; R2 with R3; R4 in all RTs, `LRadRtBase` too, with R11; **then V1 together
+   with the first half of DC1 (the temperature, VMR and aerosol creators take the clear pressure) and A27's guard**: V1 alone would
+   replace "no cloud at all" by a wrong cloudy half. V1 changes every creator configuration with a cloud: release note. Then R5, R6, R18, R10,
+   R12, R8 (refuse a zero), R9 (refuse too many bins), R14 to R17, R20 (= B9). R4 brings FD3 step 1 forward for these drivers.
+4. **Instrument and solvers.** I1 with I4 (a `Skip_jacobian` run then carries a partial Jacobian until FD4, bug 166: time it), I7 (an empty band
+   stays (0, 0)), I8, I2 with VI-1 and I19 (with the GSL solver's rejected end point), I11 (1: document the call limit), I12, I6, I5(a), I9
+   (release notes for I6 and I9), I10, I13, I15, I16, I18, I20, I22, I3 (refuse), I23 (the guard only), I24.
+5. **Support and atmosphere.** S3, S16, S7 (= A13), S6, S8, S9, S10(a), S12 (= A23), S15 (the `uncaught_exceptions()` form), S20, S21, S22, S23, S24,
+   S25, S27, S28 (repair the overload with callers), S29, S30; A6 to A9, A11, A12(b), A14, A16, A17, A18, A20, A22's comment, A24, A26, A19's comments; B5.
+6. **Python package.** P1, P5 (refuse; refractor-muses told first; §9 row), P2 to P4 (with the two `_dispatch` calls), P7 to P10 (the small
+   halves), P16, P17 (`IlsGaussian`: release note), P23; `Level1bCache.number_spectrometer`, `averaging_kernel` bound, the logger's leak, `Time` compared
+   (and added to DR31's list for F5), B11(DP), B16(DP).
+7. **Tooling and documentation.** P11 (before the next `ci_local.sh`), P13, P14, P19 to P22, DC12's includes, B7.
 
-**Left, with the reason:** P6, B7(DP), B8(DP): dropped at F5 step 8. P12: F5 step 6a. P24, S17, S18, S26, S11(b), DP7: F5.
-S4, S5, S13, S11(a), I14(a), I5(b), DF3, B3, B8(DF): Phase FD's own rows. A5: measured in FD5. DC4's leak: FB.
+**After the rulings of §4:** S2 with `is_hdf` and I13.3, S14, A15 with VA1 (own commit), A10 in batch 5; I17 in batch 4; DP3, P15 and DP9's default in batch 6;
+DC13 as its own commit.
 
-**Still to run in this pass:** the wide clang-tidy probe over sources and headers (report only), when the machine is free.
+**Left, with the reason.** *Dropped at F5 step 8:* P6, B7(DP), B8(DP). *F5:* P12 (step 6a), P24, S17, S18, S26, S11(b), S15's binding, S23's `svd`, DP7,
+R13 (bug 33), B2(DP), B4(DP), B6(DP), B12(DP), DC8 (DR30), `ObserverGround` and its siblings as directors (DR10), A19's meaning (DR17). *F7:* P18, P9's accessor,
+P10's registry. *Phase FD's rows:* S11(a), I14(a), I5(b), DF3, B3, B8, R21 (DR16), A21 (bug 165), DP4(a) (FD8), DF13's first and fifth.
+*FB:* DC4's leak and error status. *Lua:* R22. *Advised against by the verifier or only if cheap:* S10(b), (c), DC10, DC11's unit, `subobject_list`, DF2b,
+the rest of DF13. A5: measured in FD5.
+
+**Still to run in this pass:** the wide clang-tidy probe over sources and headers (report only), when the machine is free. The plan's boundary probes
+(locale, sizes, half-built copies, damaged archives, names with blanks) were made by the readers of S, A and I; what they left goes to FB.
 
 ## 4. Decisions for the maintainer, each with a default
 
-1. **Backports to 1.12.** Default: A1 with A2 and DP2; R1; I1; I2 with VI-1; I7; P1; P5. The rest stays out: no user reaches it, or it fails
-   with an error. The 1.12 builds are kept until this is answered.
-2. **File names (S2).** `HdfFile` expands a leading `~`, `$VAR` and `${VAR}` itself and takes everything else literally: blanks work,
-   `$(...)` and wildcards no longer do. An unset variable is an error that names it. Default: yes.
+1. **Backports to 1.12.** *Reopens "no last backport batch" of 2026-12-28, for faults found since.* Default in: A1 with A2 (its `load()` only, not DP2);
+   R1; I2 with VI-1 and I19; I7; P1; P5 (refractor-muses told first); S3, S7, S16 (memory, abort); R18; the logger's leak. Out: I1 (four
+   classes, and it changes what a run without Jacobians returns and costs; noted as a known problem instead), and the rest. Reviewed on the old branch by
+   another session. The 1.12 builds are kept until this is done.
+2. **File names (S2).** `HdfFile` (and `is_hdf`) expands a leading `~`, `$VAR` and `${VAR}` itself, once, and takes everything else literally: blanks work,
+   `$(...)`, wildcards and backslash escapes no longer do. An unset variable is an error that names it. Release note. Default: yes.
 3. **Numbers that move.** `frac_year` (S14: 1e-5 to 1e-4 of the a priori VMR) and the refractive index of moist air (A15, VA1: 1.7% and 3%
    of the refractivity at 3% water; only `ChapmanBoaRT`'s ray bending). Default: fix both on 2.0, each with a release note.
-4. **Outside a table (A10, I17).** Cross sections: an error naming the table's range, checked at evaluation, in place of extrapolation;
-   it could stop a configuration that runs a little over an edge today. `IlsTable`: zero response beyond the table. Default: both.
-5. **RT settings and archives (B2, DF1).** The public driver settings (plane parallel, downwelling) are saved with the
-   constructor's; flags written directly into the Fortran types give a warning when saved without `serialize_full_state`. With FD4. Default: yes.
-6. **Additions to ruled FD steps.** FD1: the gradient length check (DC7). FD2: a mapping with state is copied when a component takes it (DC3).
-   FD3: the VMR and Gaussian aerosol caches with bug 30, after the creators take the clear pressure (DC1). FD: components stop storing the whole
-   state and covariance (DC6). DR31: `Time`. Default: all.
-7. **Geometry arguments (DF4, T3).** `LRadDriver` takes (sza, zen, azm), every other driver (sza, azm, zen), all bare degrees. A small
+4. **Outside a table (A10, I17, I24.7).** Cross sections: an error naming gas, table and range, at evaluation, with a small tolerance at the edge. No
+   live configuration was found that leaves a table (refractor-muses' `omi/config`, to be removed, does with H2O). `IlsTable`: zero beyond the table, after looking at
+   refractor-muses' TROPOMI band 7 table. Solar tables: the same error. Default: yes.
+5. **RT settings and archives (B2, DF1).** The public driver settings (plane parallel, downwelling) are saved with the constructor's, in four RT
+   classes (class versions raised, with FD4); flags written directly into the Fortran types give a warning when saved without `serialize_full_state`, also in
+   each refractor-muses capture. The smaller form: DR32 refused an options struct. Default: yes.
+6. **Additions to ruled FD steps.** FD1: the gradient length check (DC7, timed), names in the archive (S13), S4, S5, a size check before any observer is updated
+   (DC2), B15(DP). FD2: a mapping with state is copied when a component takes it (DC3; `obj.state_mapping` is then not the object given). FD3: the VMR and
+   Gaussian aerosol caches with bug 30 (DC1's second half), and what a Gaussian aerosol means under a cloud. FD: components stop archiving the whole state and
+   covariance (DC6; archives change). FD5: A12(a), DF12. FD7: DC9's test, I14(b). Default: all.
+7. **Geometry arguments (DF4).** The RT classes and `LRadDriver` take (sza, zen, azm), every other driver (sza, azm, zen), all bare degrees. A small
    geometry type for the drivers in FD4, agreed with James McDuffie. Default: yes, new row.
 8. **How a system is put together (DP1, DP11).** Say in the documentation that constructing the objects directly is the main way and the
    creators a convenience on top (DR7 keeps them); a first page and one runnable example before the 2.0 release. Default: yes.
@@ -103,5 +125,10 @@ S4, S5, S13, S11(a), I14(a), I5(b), DF3, B3, B8(DF): Phase FD's own rows. A5: me
    `RelativeAzimuthFromLevel1b` (P15) is repaired, not deleted.
 10. **Logging (DP9)** goes to stderr, not stdout, by default. Default: yes.
 11. **`Output` and `OutputHdf` to Heritage (DC13):** used only by Lua and Heritage. Default: yes.
-12. **Rulings the reviewers would have made otherwise,** without knowing them: DF5 (DR15), DF7(b), (c) (C4, B5), DF9 (§15.6), DF10 (bug 184), DC4's
-    `message_t` (DR2), DC5 (DR19), DC9's aliasing (DR26), DC11 (DR29 (c)), T8 (FT9: the long cases stay). Default: all rulings stand.
+12. **Deletions, item by item** (A25, A17's `set_aerosol`, S28's dead templates, B6, P19's `full` test target): a list with use and history follows. **I21, B10:**
+    `ErrorAnalysis` loses the atmosphere argument it never uses (API break). Default: yes to the second.
+13. **New recommendations nobody has ruled.** DF7(d), a script that checks that installed headers have their code: yes. DF11, DP5, DP6, DP8: questions for F5's
+    rehearsal. DF6, DF8, DP10, DP12: after 2.0.
+14. **Rulings the reviewers would have made otherwise,** without knowing them: DF5 (DR15), DF7(b), (c) (C4, B5), DF9 (§15.6), DF10 (bug 184), DC1 step 2 (DR24), DC2's
+    private setter (DR21), DC4's `message_t` (DR2), DC5 (DR19), DC9's aliasing (DR26), DC11's and DP4's band names (DR29 (c)), DC12's move (F5 step 1), DP1's
+    move of the factory (DR7), DP10's `version_util.py` (D6), DF1's struct (DR32), A22's quadrature (bug 157), T8 (FT9: the long cases stay). Default: all stand.
