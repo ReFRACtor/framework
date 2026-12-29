@@ -643,12 +643,12 @@ auto_derivative(const blitz::Array<double, 2>& Val,
                 const blitz::Array<double, 3>& Jac)
 {
   blitz::Array<AutoDerivative<double>, 2> res(Val.shape());
-  if(Val.rows() != Jac.rows() || Val.cols() != Jac.rows()) {
+  if(Val.rows() != Jac.rows() || Val.cols() != Jac.cols()) {
     Exception e("Val and Jac need to have the same number of rows and cols.");
     e << "Val rows: " << Val.rows() << "\n"
       << "Val cols: " << Val.cols() << "\n"
       << "Jac rows: " << Jac.rows() << "\n"
-      << "Jac cols: " << Jac.rows() << "\n";
+      << "Jac cols: " << Jac.cols() << "\n";
     throw e;
   }
 
@@ -674,7 +674,7 @@ auto_derivative(const blitz::Array<double, 3>& Val,
       << "Val cols: " << Val.cols() << "\n"
       << "Val depth: " << Val.depth() << "\n"
       << "Jac rows: " << Jac.rows() << "\n"
-      << "Jac cols: " << Jac.rows() << "\n"
+      << "Jac cols: " << Jac.cols() << "\n"
       << "Jac depth: " << Jac.depth() << "\n";
     throw e;
   }

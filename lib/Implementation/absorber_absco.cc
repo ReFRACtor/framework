@@ -6,6 +6,7 @@
 #include "old_constant.h"
 #include "ostream_pad.h"
 #include "absco.h"
+#include <boost/algorithm/string/predicate.hpp>
 #include <boost/lexical_cast.hpp>
 #include <boost/bind/bind.hpp>
 
@@ -574,8 +575,10 @@ Array<double, 2> AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
 /// edges' derivatives), not of the quadrature on the sublayer points,
 /// which move with the surface pressure. The two differ by the
 /// derivative of the quadrature error, so a finite difference of
-/// tau_gas agrees with this column only to about 5e-4 of its size (the
-/// other columns to 1e-6). This is accepted, not a bug.
+/// tau_gas agrees with this column only to the accuracy of the
+/// quadrature: about 5e-4 of its size for 20 levels, some percent for
+/// layers of 200 hPa, less with more sublayers (the other columns agree
+/// to 1e-6). This is accepted, not a bug.
 //----------------------------------------------------------------
 
 ArrayAd<double, 2> AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
@@ -684,6 +687,18 @@ ArrayAd<double, 2> AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
 
 //-----------------------------------------------------------------------
 /// Create an absorber.
+///
+/// \param Vmr The volume mixing ratio of each gas. Water and oxygen are
+///   found by name, "H2O" and "O2" in upper or lower case.
+/// \param Press The pressure
+/// \param Temp The temperature
+/// \param Alt The altitude, for each spectrometer
+/// \param Gas_absorption The absorption table of each gas, in the order
+///   of Vmr
+/// \param C The constants
+/// \param Nsub The number of sublayers a layer is divided into for the
+///   integral. Simpson's rule takes them in pairs, so this needs to be at
+///   least 2 and an odd number is rounded down.
 //-----------------------------------------------------------------------
 
 AbsorberAbsco::AbsorberAbsco(
@@ -703,14 +718,28 @@ AbsorberAbsco::AbsorberAbsco(
       << "   Gas_absorption size: " << Gas_absorption.size() << "\n";
     throw e;
   }
+  if(nsub < 2) {
+    Exception e;
+    e << "Nsub, the number of sublayers in a layer, needs to be at least 2, "
+      << "but it is " << nsub;
+    throw e;
+  }
   press->add_observer(*this);
   temp->add_observer(*this);
   for(boost::shared_ptr<Altitude>& a : alt)
     a->add_observer(*this);
   for(boost::shared_ptr<AbsorberVmr>& a : vmr)
     a->add_observer(*this);
-  h2o_index = gas_index("H2O");
-  o2_index = gas_index("O2");
+  // Without case, as AbsorberVmrMet takes the name: a "h2o" that isn't found
+  // would leave out the water in the dry air column and the broadening.
+  h2o_index = -1;
+  o2_index = -1;
+  for(int i = 0; i < number_species(); ++i) {
+    if(h2o_index < 0 && boost::iequals(gas_name(i), "H2O"))
+      h2o_index = i;
+    if(o2_index < 0 && boost::iequals(gas_name(i), "O2"))
+      o2_index = i;
+  }
   // Right now, we only support H2O, O2 as a broadener.
   for(boost::shared_ptr<GasAbsorption>& ga : gas_absorption) {
     for(int i = 0; i < ga->number_broadener(); ++i)
@@ -768,9 +797,14 @@ ArrayAdWithUnit<double, 1> AbsorberAbsco::specific_humidity_layer() const
 
 //-----------------------------------------------------------------------
 /// This is a helper function to compute the common part of the
-/// dry air mass and wet air mass routines.
-/// It returns dry air molecular density (per square meter) in the case
-/// where there is no water vapor.
+/// dry air mass and wet air mass routines: the pressure difference of
+/// the layer over gravity and the molar weight of dry air, so the
+/// molecules the layer would have if all of its mass were dry air.
+///
+/// Only without water vapor is this the number of molecules in the
+/// layer. With water it is more than dry_air_number_density_layer (by the
+/// specific humidity) and less than wet_air_number_density_layer, which
+/// is the real total.
 /// Returns units of molecules m^-2
 ///
 /// Renamed from: dry_air_molecular_density_layer

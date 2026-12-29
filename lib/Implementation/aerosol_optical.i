@@ -24,10 +24,11 @@ public:
                  const std::vector<boost::shared_ptr<AerosolProperty> >& Aerosol_prop,
                  const boost::shared_ptr<Pressure>& Press,
                  const boost::shared_ptr<RelativeHumidity>& Rh,
-                 double Reference_wn);
+                 double Reference_wn = 1e4 / 0.755);
   virtual ArrayAd<double, 2> extinction_optical_depth_each_layer(double wn) const;
   virtual ArrayAd<double, 2> scattering_optical_depth_each_layer(double wn) const;
-  virtual ArrayAd<double, 3> pf_mom(double wn, int pindex) const;
+  virtual ArrayAd<double, 3> pf_mom(double wn, int pindex, int nummom = -1,
+                                     int numscat = -1) const;
   virtual blitz::Array<double, 3> pf_mom(double wn, 
                                  const blitz::Array<double, 2>& frac_aer) const;
   virtual ArrayAd<double, 3> pf_mom(double wn, 

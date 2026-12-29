@@ -55,8 +55,6 @@ BOOST_AUTO_TEST_CASE(equality_test)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   boost::shared_ptr<Unit> u = boost::make_shared<Unit>("m / (kg s)^2");
   std::string d = serialize_write_string(u);
   if(false)

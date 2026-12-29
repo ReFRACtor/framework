@@ -56,4 +56,22 @@ BOOST_AUTO_TEST_CASE(increasing_order)
                     "Poly1d : Polynomial: 1x^2 + 2x + 3");
 }
 
+// Origin: review pass 1, S24
+BOOST_AUTO_TEST_CASE(constant_grid)
+{
+  ArrayAd<double, 1> c(2, 2);
+  c.value() = 3, 5;
+  c.jacobian() = 1, 0, 0, 1;
+  Poly1d p(c, false);
+  ArrayAd<double, 1> x(2, 0);
+  x.value() = 10, 20;
+  ArrayAd<double, 1> r(p(x));
+  Array<double, 1> v(2);
+  v = 53, 103;
+  Array<double, 2> j(2, 2);
+  j = 1, 10, 1, 20;
+  BOOST_CHECK_MATRIX_CLOSE(r.value(), v);
+  BOOST_CHECK_MATRIX_CLOSE(r.jacobian(), j);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

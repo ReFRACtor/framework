@@ -7,7 +7,6 @@
 %}
 %base_import(aerosol_property_imp_base)
 %import "hdf_file.i"
-%import "relative_humidity.i"
 %fp_shared_ptr(FullPhysics::AerosolPropertyHdf)
 namespace FullPhysics {
 class AerosolPropertyHdf : public AerosolPropertyImpBase {

@@ -107,4 +107,21 @@ BOOST_AUTO_TEST_CASE(od_checks)
       "Expected temperature levels to be in units of K instead of");
 }
 
+// Origin: review pass 1, A10
+BOOST_AUTO_TEST_CASE(outside_of_table)
+{
+  // The grid is in wavenumbers here
+  Array<double, 1> grid(3);
+  grid = 30000.0, 31000.0, 32000.0;
+  Array<double, 2> v(3, 3);
+  v = 1e-20;
+  XSecTableTempDep t(ArrayWithUnit<double, 1>(grid, units::inv_cm),
+                     ArrayWithUnit<double, 2>(v, Unit("cm^2")), 1.0);
+  DoubleWithUnit pt(340.0, Unit("nm"));
+  CHECK_THROW_EXCEPTION_CONTAINS(t.cross_section_value(pt),
+                                 "has data from 30000 to 32000");
+  CHECK_THROW_EXCEPTION_CONTAINS(t.cross_section_coefficients(pt),
+                                 "has data from 30000 to 32000");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

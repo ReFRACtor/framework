@@ -137,4 +137,48 @@ BOOST_AUTO_TEST_CASE(apriori_calc)
   }
 }
 
+namespace {
+ReferenceVmrApriori profile_apriori(const Array<double, 1>& P,
+                                    const Array<double, 1>& Alt,
+                                    const Array<double, 1>& T)
+{
+  return ReferenceVmrApriori(P, Alt, T, Alt, 35.0,
+                             Time::parse_time("2005-01-01T00:00:00"), 15.0,
+                             45.0, Time::parse_time("2004-07-21T20:41:11"));
+}
+}
+
+// Origin: review pass 1, A16
+BOOST_AUTO_TEST_CASE(profile_ends_above_tropopause)
+{
+  // The search for 2 km without a change went on above the highest level
+  Array<double, 1> p(12), z(12), t(12);
+  for(int i = 0; i < 12; ++i) {
+    z(i) = i;
+    p(i) = 100000 * std::exp(-z(i) / 7.0);
+    t(i) = 290 - 6.5 * std::min(i, 9);
+  }
+  double ztrop = profile_apriori(p, z, t).model_tropopause_altitude().value;
+  BOOST_CHECK(ztrop > 8.5 && ztrop < 9.6);
+  // With nothing above the first layer that is isothermal it can't be told
+  t(10) = 290 - 6.5 * 10;
+  t(11) = t(10);
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      profile_apriori(p, z, t).model_tropopause_altitude(),
+      "Can not determine the tropopause altitude");
+}
+
+// Origin: review pass 1, A16
+BOOST_AUTO_TEST_CASE(profile_without_tropopause)
+{
+  // Nothing between 450 and 75 hPa
+  Array<double, 1> p(5), z(5), t(5);
+  p = 100000, 90000, 80000, 70000, 50000;
+  z = 0, 1, 2, 3, 5.5;
+  t = 290, 284, 277, 270, 255;
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      profile_apriori(p, z, t).model_tropopause_altitude(),
+      "Can not determine the tropopause altitude");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

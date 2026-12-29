@@ -39,6 +39,9 @@ public:
     return "ground/coxmunk_plus_lambertian";
   }
 
+  void update_sub_state(const ArrayAd<double, 1>& Sv_sub,
+                        const blitz::Array<double, 2>& Cov_sub) override;
+
   void print(std::ostream& Os) const override;
 
 private:

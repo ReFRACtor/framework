@@ -4,6 +4,8 @@
 #include "optical_properties_imp_base.h"
 #include "sub_state_vector_array.h"
 #include "rayleigh.h"
+#include "absorber.h"
+#include "temperature.h"
 #include "altitude.h"
 %}
 

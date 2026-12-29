@@ -80,6 +80,8 @@ PressureSigma::PressureSigma(const blitz::Array<double, 1>& Pressure_grid,
 void PressureSigma::set_levels_from_grid(
     const blitz::Array<double, 1>& Pressure_grid)
 {
+  if(Pressure_grid.rows() == 0)
+    throw Exception("PressureSigma: the pressure grid is empty");
   a_.resize(Pressure_grid.rows());
   a_ = 0.0;
 
@@ -90,6 +92,7 @@ void PressureSigma::set_levels_from_grid(
   else
     b_ = b_ / Pressure_grid(0);
 
+  cache.invalidate_cache();
   Observable<Pressure>::notify_update_do(*this);
 }
 

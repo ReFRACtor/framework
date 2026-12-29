@@ -1,5 +1,6 @@
 #include "fp_time.h"
 #include <cmath>
+#include <format>
 #include "fp_serialize_support.h"
 
 using namespace FullPhysics;
@@ -41,9 +42,9 @@ Time::operator boost::posix_time::ptime() const
 }
 
 //-----------------------------------------------------------------------
-/// Calculate the fractional day of the year. This is the number of
-/// days, including the fractional part of the time of day, since
-/// midnight January 1 of the year.
+/// Calculate the fractional day of the year. This is the day of the
+/// year, counted from 1, plus the fractional part of the time of day:
+/// midnight January 1 is 1.0, noon January 1 is 1.5.
 //-----------------------------------------------------------------------
 
 double Time::frac_day_of_year() const
@@ -56,7 +57,7 @@ double Time::frac_day_of_year() const
 
 //-----------------------------------------------------------------------
 /// Calculate the fractional year. This is the year plus the fractional
-/// part of it.
+/// part of it, from 0 at midnight January 1 to 1 a year later.
 //-----------------------------------------------------------------------
 
 double Time::frac_year() const
@@ -66,7 +67,7 @@ double Time::frac_year() const
   // Use total_microseconds for greater precision
   double frac =
       double((pt - ptime(date(pt.date().year(), 1, 1))).total_microseconds()) /
-      double((ptime(date(pt.date().year(), 12, 31)) -
+      double((ptime(date(pt.date().year() + 1, 1, 1)) -
               ptime(date(pt.date().year(), 1, 1)))
                  .total_microseconds());
   return pt.date().year() + frac;
@@ -96,8 +97,17 @@ Time Time::parse_time(const std::string& Time_string)
 
 std::string Time::to_string() const
 {
-  std::string t = to_iso_extended_string(ptime(*this));
-  // ptime doesn't write exactly CCSDS format. Massage this to make it
-  // the right format.
+  // Not to_iso_extended_string, which writes the numbers as the global
+  // locale does (12:00:00.500.000 in a German one).
+  const ptime pt(*this);
+  const auto ymd = pt.date().year_month_day();
+  const time_duration tod = pt.time_of_day();
+  std::string t = std::format(
+      "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}", static_cast<int>(ymd.year),
+      static_cast<int>(ymd.month.as_number()), static_cast<int>(ymd.day),
+      tod.hours(), tod.minutes(), tod.seconds());
+  if(tod.fractional_seconds() != 0)
+    t += std::format(".{:0{}}", tod.fractional_seconds(),
+                     static_cast<int>(time_duration::num_fractional_digits()));
   return t + "Z";
 }

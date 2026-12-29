@@ -180,6 +180,20 @@ public:
     throw Exception("Don't support 2 broadners");
   }
 
+protected:
+  //-----------------------------------------------------------------------
+  /// Forget the copy of the grids that AbscoInterpolator uses. A derived
+  /// class that reads a new table calls this.
+  //-----------------------------------------------------------------------
+
+  void clear_grid_cache()
+  {
+    pgrid.clear();
+    tgrid.clear();
+    tstart_offset.clear();
+    bgrid.clear();
+  }
+
 private:
   double interpol(double X, const std::vector<double>& Xv, int& i,
                   double& df_dx) const;

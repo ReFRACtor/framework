@@ -57,9 +57,6 @@ BOOST_AUTO_TEST_CASE(name_index)
 
 BOOST_AUTO_TEST_CASE(serialize)
 {
-  if(!have_serialize_supported())
-    return;
-
   boost::shared_ptr<StateMappingInterpolateLogLog> map_interp =
       boost::make_shared<StateMappingInterpolateLogLog>(press_to, press_from);
   boost::shared_ptr<StateMappingLog> map_log =

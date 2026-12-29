@@ -124,8 +124,6 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   std::string NO2_absco_coeff_path =
       absco_data_dir() + "/coeff/NO2_19840-37879_v0.0_init_new.nc";
   REFRACTOR_SKIP_UNLESS(
@@ -165,4 +163,106 @@ BOOST_AUTO_TEST_CASE(serialization)
         ar->absorption_cross_section(19858.94, pv(i), tv(i), bva).value, 1e-4);
   }
 }
+namespace {
+// A table with the wavenumbers 1000, 1001, ... 1009 and a cross section of
+// 1, 2, ... 10 (1e-20 cm^2) at the top pressure and twice that at 1000 hPa.
+void write_coeff_table(const std::string& Fname, double Top_pressure,
+                       bool With_extent, bool With_broadener)
+{
+  HdfFile h(Fname, HdfFile::CREATE);
+  Array<double, 2> p(2, 2), t(2, 2), rep(1, 10);
+  p = Top_pressure, Top_pressure, 100000, 100000;
+  t = 200, 300, 200, 300;
+  Array<double, 1> wn(10);
+  for(int i = 0; i < 10; ++i) {
+    wn(i) = 1000 + i;
+    rep(0, i) = (i + 1) * 1e-20;
+  }
+  Array<double, 3> coeff(1, 2, 2);
+  coeff(0, Range::all(), 0) = 1;
+  coeff(0, Range::all(), 1) = 2;
+  h.write_field("P_layer", p);
+  h.write_attribute("P_layer/Units", std::string("Pa"));
+  h.write_field("T_layer", t);
+  h.write_attribute("T_layer/Units", std::string("K"));
+  h.write_field("Spectral_Grid", wn);
+  h.write_attribute("Spectral_Grid/Units", std::string("cm^-1"));
+  h.write_field("Cross_Section_coeffs", coeff);
+  h.write_field("Cross_Section_repvecs", rep);
+  if(With_extent) {
+    Array<double, 2> er(2, 2);
+    er = 1000, 1004, 1005, 1009;
+    Array<int, 2> ei(2, 2);
+    ei = 0, 4, 5, 9;
+    h.write_field("Extent_Ranges", er);
+    h.write_field("Extent_Indices", ei);
+  }
+  if(With_broadener) {
+    Array<double, 1> b(2);
+    b = 0, 0.05;
+    h.write_field("H2O_VMR", b);
+  }
+}
+}
+
+// Origin: review pass 1, A6
+BOOST_AUTO_TEST_CASE(start_of_extent)
+{
+  add_file_to_cleanup("absco_coeff_extent.nc");
+  write_coeff_table("absco_coeff_extent.nc", 10000, true, false);
+  AbscoCoeff f("absco_coeff_extent.nc");
+  int wi;
+  double frac;
+  // The first point of the second extent gave the first point of the table
+  f.wn_index(1005, wi, frac);
+  BOOST_CHECK_EQUAL(wi, 5);
+  BOOST_CHECK_EQUAL(frac, 0.0);
+  BOOST_CHECK_CLOSE(f.read_double(1005)(0, 0, 0), 6e-20, 1e-10);
+  BOOST_CHECK_CLOSE(f.read_double(1000)(0, 0, 0), 1e-20, 1e-10);
+  BOOST_CHECK_CLOSE(f.read_double(1005.5)(0, 0, 0), 6.5e-20, 1e-10);
+}
+
+// Origin: review pass 1, A18
+BOOST_AUTO_TEST_CASE(load_another_file)
+{
+  add_file_to_cleanup("absco_coeff_first.nc");
+  add_file_to_cleanup("absco_coeff_second.nc");
+  add_file_to_cleanup("absco_coeff_third.nc");
+  write_coeff_table("absco_coeff_first.nc", 10000, true, false);
+  write_coeff_table("absco_coeff_second.nc", 10000, false, true);
+  write_coeff_table("absco_coeff_third.nc", 50000, false, false);
+  AbscoCoeff f("absco_coeff_first.nc");
+  DoubleWithUnit p(60000, "Pa"), t(250, "K");
+  Array<double, 1> b(1);
+  b = 0;
+  ArrayWithUnit<double, 1> bv(b, units::dimensionless);
+  BOOST_CHECK_CLOSE(f.absorption_cross_section(1002, p, t, bv).value,
+                    3e-20 * (1 + 50000.0 / 90000), 1e-8);
+  // Between two extents there is no data
+  BOOST_CHECK(!f.have_data(1004.5));
+  f.load_file("absco_coeff_second.nc");
+  BOOST_CHECK(f.have_data(1004.5));
+  BOOST_CHECK_EQUAL(f.number_broadener(), 1);
+  // The broadener was added a second time
+  f.load_file("absco_coeff_second.nc");
+  BOOST_CHECK_EQUAL(f.number_broadener(), 1);
+  f.load_file("absco_coeff_third.nc");
+  BOOST_CHECK_EQUAL(f.number_broadener(), 0);
+  // The pressure grid was still that of the first file
+  BOOST_CHECK_CLOSE(f.absorption_cross_section(1002, p, t, bv).value,
+                    3e-20 * (1 + 10000.0 / 50000), 1e-8);
+}
+
+// Origin: review pass 1, A17
+BOOST_AUTO_TEST_CASE(cache_size)
+{
+  add_file_to_cleanup("absco_coeff_cache.nc");
+  write_coeff_table("absco_coeff_cache.nc", 10000, false, false);
+  // Was a division by zero at the first read
+  CHECK_THROW_EXCEPTION_CONTAINS(AbscoCoeff("absco_coeff_cache.nc", 1.0, 0),
+                                 "Cache_nline needs to be at least 1");
+  AbscoCoeff f("absco_coeff_cache.nc", 1.0, 1);
+  BOOST_CHECK_CLOSE(f.read_double(1005)(0, 0, 0), 6e-20, 1e-10);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

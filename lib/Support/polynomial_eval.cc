@@ -1,4 +1,5 @@
 #include "polynomial_eval.h"
+#include <algorithm>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -29,7 +30,9 @@ Poly1d::operator()(const AutoDerivative<double>& Value) const
 
 ArrayAd<double, 1> Poly1d::operator()(const ArrayAd<double, 1>& Arr) const
 {
-  ArrayAd<double, 1> res(Arr.rows(), Arr.number_variable());
+  // Either of the two can be the constant one
+  ArrayAd<double, 1> res(
+      Arr.rows(), std::max(Arr.number_variable(), coeffs_.number_variable()));
   for(int arr_idx = 0; arr_idx < res.rows(); arr_idx++)
     res(arr_idx) = (*this)(Arr(arr_idx));
   return res;

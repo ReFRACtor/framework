@@ -131,7 +131,8 @@ DoubleWithUnit Absco::absorption_cross_section(
   t.value(0) = Temp.value;
   b.units = Broadener_vmr.units;
   b.value.resize(Broadener_vmr.rows(), 1, 0);
-  b.value(ra, 0) = Broadener_vmr.value;
+  if(Broadener_vmr.rows() > 0)
+    b.value(ra, 0) = Broadener_vmr.value;
   AbscoInterpolator aint(to_ptr(*this), p, t, b);
   return DoubleWithUnit(aint.absorption_cross_section_noderiv(Wn)(0), "cm^2");
 }
@@ -154,7 +155,8 @@ AutoDerivativeWithUnit<double> Absco::absorption_cross_section(
   t.value(0) = Temp.value;
   b.units = Broadener_vmr.units;
   b.value.resize(Broadener_vmr.rows(), 1, Broadener_vmr.number_variable());
-  b.value(ra, 0) = Broadener_vmr.value;
+  if(Broadener_vmr.rows() > 0)
+    b.value(ra, 0) = Broadener_vmr.value;
   AbscoInterpolator aint(to_ptr(*this), p, t, b);
   return AutoDerivativeWithUnit<double>(
       aint.absorption_cross_section_deriv(Wn)(0), "cm^2");
@@ -169,7 +171,8 @@ AutoDerivativeWithUnit<double> Absco::absorption_cross_section(
 /// \param Temp Set of Temperatures. Should be same size as
 ///    press.
 /// \param Broadener_vmr Set of Broadner VMR (e.g., H2O VMR). Not all
-///   tables will make use of this information.
+///   tables will make use of this information. It can have no rows if
+///   the table has no broadener.
 //-----------------------------------------------------------------------
 AbscoInterpolator::AbscoInterpolator(
     const boost::shared_ptr<const Absco>& A,
@@ -177,15 +180,19 @@ AbscoInterpolator::AbscoInterpolator(
     const ArrayAdWithUnit<double, 1>& Temp,
     const ArrayAdWithUnit<double, 2>& Broadener_vmr)
   : absco(A), ip(Press.rows()), itp1(Press.rows()), itp2(Press.rows()),
-    ib(Broadener_vmr.rows(), Press.rows()),
-    ib2(Broadener_vmr.rows(), Press.rows()), dftp1_dt(Press.rows()),
-    dftp2_dt(Press.rows()), fp(Press.rows()), ftp1(Press.rows()),
-    ftp2(Press.rows()), dfb_db(Broadener_vmr.rows(), Press.rows()),
-    fb(Broadener_vmr.rows(), Press.rows()),
+    // A table without broadener is handled as one with a single value,
+    // so there is always at least one row.
+    ib(std::max(Broadener_vmr.rows(), 1), Press.rows()),
+    ib2(std::max(Broadener_vmr.rows(), 1), Press.rows()),
+    dftp1_dt(Press.rows()), dftp2_dt(Press.rows()), fp(Press.rows()),
+    ftp1(Press.rows()), ftp2(Press.rows()),
+    dfb_db(std::max(Broadener_vmr.rows(), 1), Press.rows()),
+    fb(std::max(Broadener_vmr.rows(), 1), Press.rows()),
     res(Press.rows(), std::max(Temp.value.number_variable(),
                                Broadener_vmr.value.number_variable()))
 {
-  if(Press.rows() != Temp.rows() || Press.rows() != Broadener_vmr.cols()) {
+  if(Press.rows() != Temp.rows() ||
+     (Broadener_vmr.rows() > 0 && Press.rows() != Broadener_vmr.cols())) {
     Exception err;
     err << "Pressure, Temperature, and Broadener_vmr arrays needs to be the "
            "same size. "
@@ -195,7 +202,13 @@ AbscoInterpolator::AbscoInterpolator(
   }
   p.reference(Press.convert(units::Pa).value);
   t.reference(Temp.convert(units::K).value);
-  b.reference(Broadener_vmr.convert(units::dimensionless).value);
+  if(Broadener_vmr.rows() > 0)
+    b.reference(Broadener_vmr.convert(units::dimensionless).value);
+  else {
+    b.resize(1, Press.rows(), Broadener_vmr.value.number_variable());
+    b.value() = 0;
+    b.jacobian() = 0;
+  }
   t_jac.reference(to_c_order(t.jacobian()));
   b_jac.reference(to_c_order(b.jacobian()));
 

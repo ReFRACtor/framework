@@ -3,6 +3,8 @@
 #include "unit_test_support.h"
 #include "array_layout_test_support.h"
 #include "snapshot_test_support.h"
+#include "state_mapping_at_indexes.h"
+#include "state_vector.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -261,6 +263,48 @@ BOOST_AUTO_TEST_CASE(kernel_parameter_layout)
                     GroundBrdfVeg::kernel_value_at_params(p, 30, 20, 10));
   BOOST_CHECK_EQUAL(GroundBrdfSoil::kernel_value_at_params(sliced, 30, 20, 10),
                     GroundBrdfSoil::kernel_value_at_params(p, 30, 20, 10));
+}
+
+// Origin: review pass 1, A8
+BOOST_AUTO_TEST_CASE(covariance_of_part_of_the_parameters)
+{
+  // Two bands of seven parameters, four of each retrieved
+  Array<double, 2> coeffs(2, 7);
+  coeffs = 0.5;
+  Array<double, 1> ref(2);
+  ref = 13000, 6200;
+  Array<bool, 1> flag(14);
+  flag = false;
+  for(int b = 0; b < 2; ++b)
+    for(int i : {0, 1, 2, 5})
+      flag(7 * b + i) = true;
+  GroundBrdfSoil g(coeffs, ArrayWithUnit<double, 1>(ref, units::inv_cm),
+                   {"A", "B"}, boost::make_shared<StateMappingAtIndexes>(flag));
+  StateVector sv;
+  sv.add_observer(g);
+  Array<double, 1> x(8);
+  x = 0.5;
+  Array<double, 2> cov(8, 8);
+  cov = 0;
+  for(int i = 0; i < 8; ++i)
+    cov(i, i) = i + 1;
+  cov(4, 7) = cov(7, 4) = 0.5;
+  sv.update_state(x, cov);
+  Array<double, 2> e0(7, 7), e1(7, 7);
+  e0 = 0;
+  e1 = 0;
+  e0(0, 0) = 1;
+  e0(1, 1) = 2;
+  e0(2, 2) = 3;
+  e0(5, 5) = 4;
+  e1(0, 0) = 5;
+  e1(1, 1) = 6;
+  e1(2, 2) = 7;
+  e1(5, 5) = 8;
+  e1(0, 5) = e1(5, 0) = 0.5;
+  // Band 0 had variances of band 1, band 1 was out of bounds
+  BOOST_CHECK_MATRIX_CLOSE(g.brdf_covariance(0), e0);
+  BOOST_CHECK_MATRIX_CLOSE(g.brdf_covariance(1), e1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

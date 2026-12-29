@@ -6,8 +6,9 @@
 
 namespace FullPhysics {
 /****************************************************************/ /**
- Implements a direct representation of the surface temperature
- in the atmospheric state from the supplied value.
+ Implements a direct representation of the cloud scaling (the
+ effective cloud fraction) in the state from the supplied value for
+ each sensor.
 *******************************************************************/
 class ScaleCloudDirect : virtual public SubStateVectorArray<ScaleCloud> {
 public:

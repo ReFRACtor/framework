@@ -59,4 +59,27 @@ BOOST_AUTO_TEST_CASE(pressure_with_derivatives)
   BOOST_CHECK_MATRIX_CLOSE(res.value(), expect);
 }
 
+// Origin: review pass 1, S16. One coefficient gave a profile made of what was
+// in memory, a fourth was ignored.
+BOOST_AUTO_TEST_CASE(number_of_coefficients)
+{
+  Array<double, 1> a(3), b(3);
+  a = 0;
+  b = 0.1, 0.5, 1.0;
+  boost::shared_ptr<PressureSigma> press(new PressureSigma(a, b, 1000.0));
+  StateMappingGaussian m(press, true);
+  for(int n : {0, 1, 2, 4, 6}) {
+    ArrayAd<double, 1> c(n, 0);
+    c.value() = 0.1;
+    CHECK_THROW_EXCEPTION_CONTAINS(m.mapped_state(c),
+                                   "3, 5, 7 ... coefficients, not");
+  }
+  for(int n : {3, 5}) {
+    ArrayAd<double, 1> c(n, 0);
+    c.value() = 0.1;
+    BOOST_CHECK_CLOSE(m.total_optical_depth(m.mapped_state(c)).value(), 0.1,
+                      1e-8);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

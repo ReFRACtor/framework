@@ -322,4 +322,11 @@ BOOST_AUTO_TEST_CASE(derived_classes)
   check_derived<FileException>();
 }
 
+// Origin: review pass 1, S30
+BOOST_AUTO_TEST_CASE(range_min_check_nan)
+{
+  BOOST_CHECK_THROW(range_min_check(std::nan(""), 0.0), FullPhysics::Exception);
+  BOOST_CHECK_NO_THROW(range_min_check(0.0, 0.0));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

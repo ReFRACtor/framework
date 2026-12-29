@@ -131,8 +131,6 @@ BOOST_AUTO_TEST_CASE(print_and_serialize)
   BOOST_CHECK(os.str().contains("InitialGuessValue"));
   BOOST_CHECK(os.str().contains("Apriori"));
   BOOST_CHECK(os.str().contains("Covariance"));
-  if(!have_serialize_supported())
-    return;
   boost::shared_ptr<CompositeInitialGuess> c(new CompositeInitialGuess);
   c->add_builder(ig);
   std::string d = serialize_write_string(c);

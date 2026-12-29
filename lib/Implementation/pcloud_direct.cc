@@ -26,7 +26,9 @@ PcloudDirect::PcloudDirect(const ArrayWithUnit<double, 1>& pcloud,
 AutoDerivativeWithUnit<double>
 PcloudDirect::pressure_cloud(int sensor_index) const
 {
-  return AutoDerivativeWithUnit<double>(mapped_state()(sensor_index), units);
+  ArrayAd<double, 1> v(mapped_state());
+  range_check(sensor_index, 0, v.rows());
+  return AutoDerivativeWithUnit<double>(v(sensor_index), units);
 }
 
 std::string PcloudDirect::state_vector_name_i(int i) const

@@ -3,6 +3,7 @@
 #include <sstream>
 #include "state_vector.h"
 #include "state_mapping_at_indexes.h"
+#include <clocale>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -115,6 +116,25 @@ BOOST_AUTO_TEST_CASE(mapping_changes_size)
   BOOST_CHECK_THROW(GroundLambertianPiecewise(
                         ArrayWithUnit<double, 1>(wn2, units::inv_cm), v),
                     Exception);
+}
+
+// Origin: review pass 1, A23
+BOOST_AUTO_TEST_CASE(state_vector_name_other_locale)
+{
+  Array<double, 1> x(3), v(3);
+  x = 1000, 12345.5, 13000.25;
+  v = 0.5;
+  GroundLambertianPiecewise g(ArrayWithUnit<double, 1>(x, units::inv_cm), v);
+  const std::string old = std::setlocale(LC_NUMERIC, nullptr);
+  REFRACTOR_SKIP_UNLESS(std::setlocale(LC_NUMERIC, "de_DE.UTF-8") != nullptr,
+                        "the locale de_DE.UTF-8 is not installed");
+  std::string n0 = g.state_vector_name_i(0), n1 = g.state_vector_name_i(1),
+              n2 = g.state_vector_name_i(2);
+  std::setlocale(LC_NUMERIC, old.c_str());
+  const std::string& u = units::inv_cm.name();
+  BOOST_CHECK_EQUAL(n0, "Ground Lambertian Piecewise at 1000 " + u);
+  BOOST_CHECK_EQUAL(n1, "Ground Lambertian Piecewise at 12345.5 " + u);
+  BOOST_CHECK_EQUAL(n2, "Ground Lambertian Piecewise at 13000.25 " + u);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

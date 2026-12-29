@@ -81,7 +81,6 @@ target_sources(refractor PRIVATE
     observation_level_1b.cc
     optical_properties_wrt_input.cc
     optical_properties_wrt_rt.cc
-    output_hdf.cc
     pcloud_direct.cc
     planck.F90
     planck.cc
@@ -210,7 +209,6 @@ target_sources(refractor_test_objects PRIVATE
     nonuniform_spectrum_sampling_test.cc
     observation_level_1b_test.cc
     optical_properties_test.cc
-    output_hdf_test.cc
     pcloud_direct_test.cc
     planck_test.cc
     pressure_sigma_test.cc

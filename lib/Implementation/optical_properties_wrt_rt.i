@@ -3,6 +3,8 @@
 %{
 #include "optical_properties_wrt_rt.h"
 #include "sub_state_vector_array.h"
+#include "absorber.h"
+#include "temperature.h"
 #include "altitude.h"
 %}
 

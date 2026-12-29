@@ -37,6 +37,9 @@ public:
   /// Return the table cross section value at the given spectral point
   /// The value returned is interpolated from the table's grid. A conversion
   /// factor is applied.
+  ///
+  /// It is an error if the point is outside of the table: continuing the
+  /// line through the last two values soon gives a negative cross section.
   //-----------------------------------------------------------------------
 
   virtual const DoubleWithUnit
@@ -69,6 +72,7 @@ protected:
 
 private:
   void init_interpolation(const ArrayWithUnit<double, 2>& xsec_values);
+  double table_point(const DoubleWithUnit& spectral_point) const;
 
   FP_SERIALIZABLE();
 };

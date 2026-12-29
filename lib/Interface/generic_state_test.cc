@@ -71,8 +71,6 @@ BOOST_AUTO_TEST_CASE(log_mapping)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   auto g = boost::make_shared<GenericStateImpBase>();
   Array<double, 1> c(2);
   c = 2, 3;

@@ -67,9 +67,6 @@ BOOST_AUTO_TEST_CASE(log_linear)
 
 BOOST_AUTO_TEST_CASE(serialize)
 {
-  if(!have_serialize_supported())
-    return;
-
   boost::shared_ptr<StateMappingInterpolateLinearLinear> map_interp_orig =
       boost::make_shared<StateMappingInterpolateLinearLinear>(press_to,
                                                               press_from);

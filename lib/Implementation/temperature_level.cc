@@ -4,7 +4,6 @@
 #include "fp_serialize_support.h"
 
 #include <boost/bind/bind.hpp>
-#include <boost/lexical_cast.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -76,8 +75,7 @@ void TemperatureLevel::calc_temperature_grid() const
 // See base class for description of this function.
 std::string TemperatureLevel::state_vector_name_i(int i) const
 {
-  return "Temperature (Kelvin) for Press Lvl " +
-         boost::lexical_cast<std::string>(i + 1);
+  return "Temperature (Kelvin) for Press Lvl " + std::to_string(i + 1);
 }
 
 void TemperatureLevel::print(std::ostream& Os) const

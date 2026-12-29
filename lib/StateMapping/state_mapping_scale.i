@@ -6,7 +6,6 @@
 
 %base_import(state_mapping)
 %import "array_ad.i"
-%import "pressure.i"
 %fp_shared_ptr(FullPhysics::StateMappingScale);
 
 namespace FullPhysics {

@@ -35,7 +35,7 @@ public:
   std::string state_vector_name_i(int i) const override = 0;
 
   void print(std::ostream& Os) const override { Os << "GroundPiecewise"; }
-  GroundPiecewise(const GroundPiecewise& V) = default;
+  GroundPiecewise(const GroundPiecewise&) = delete;
   GroundPiecewise& operator=(const GroundPiecewise&) = delete;
   ~GroundPiecewise() override = default;
 protected:

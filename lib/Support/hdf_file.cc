@@ -24,6 +24,9 @@ template<class Archive>
 void HdfFile::load([[maybe_unused]] Archive& ar,
                    [[maybe_unused]] const unsigned int version)
 {
+  // Creating the file again would empty the one that was written
+  if(mode_ == CREATE)
+    mode_ = READ;
   init();
 }
 
@@ -274,8 +277,10 @@ REGISTER_LUA_END()
 
 //-----------------------------------------------------------------------
 /// Open the given file with the given mode. Note that we call
-/// expandvars on the Fname, so you can use all the standard shell
-/// expansions in the file (e.g., "$abscodir/blah"). This can be
+/// expandvars on the Fname, so you can use environment variables and a
+/// leading ~ in the file name (e.g., "$abscodir/blah"). Anything else
+/// in the name is taken as it is, a variable that isn't set is an
+/// error. READ_WRITE needs a file that exists. The expansion can be
 /// particular useful for serialization where you might serialize a
 /// HdfFile on one system and load it on another. If the file name
 /// include environment variables the expansion will work from one
@@ -468,9 +473,9 @@ Unit HdfFile::read_units(const std::string& Dataname) const
     else if(u == "Wavelength_microns")
       res = units::micron;
     else
-      throw Exception("Unrecognized unit '" + u + " found for attribute " +
+      throw Exception("Unrecognized unit '" + u + "' found for attribute " +
                       Dataname + "/Unit");
-    // netcdf files use the name "units", so check for this first.
+    // netcdf files use the name "units", so check for this before "Units".
   } else if(has_attribute(Dataname + "/units")) {
     std::string t = read_attribute<std::string>(Dataname + "/units");
     // The absco_aer data oddly uses cm-1 to mean cm^-1. Handle this

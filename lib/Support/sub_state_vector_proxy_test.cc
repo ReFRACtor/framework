@@ -76,4 +76,43 @@ BOOST_AUTO_TEST_CASE(proxy)
   BOOST_CHECK_EQUAL(b->v.value()(0), 3);
 }
 
+// Origin: review pass 1, S7. Both ended the process in a debug build.
+BOOST_AUTO_TEST_CASE(removed_from_state_vector)
+{
+  boost::shared_ptr<TestSub> a(new TestSub(2, "a", false));
+  boost::shared_ptr<TestSub> b(new TestSub(3, "b", true));
+  TestProxy p(a, b);
+  StateVector sv;
+  sv.add_observer(p);
+  Array<double, 1> x(5);
+  x = 1, 2, 3, 4, 5;
+  sv.update_state(x);
+  sv.remove_observer(p);
+  BOOST_CHECK_EQUAL(a->v.rows(), 0);
+  BOOST_CHECK_EQUAL(b->v.rows(), 0);
+}
+
+// Origin: review pass 1, S7
+BOOST_AUTO_TEST_CASE(proxied_without_elements)
+{
+  boost::shared_ptr<TestSub> a(new TestSub(0, "a", false));
+  boost::shared_ptr<TestSub> b(new TestSub(3, "b", true));
+  for(bool empty_first : {true, false}) {
+    TestProxy p(empty_first ? a : b, empty_first ? b : a);
+    StateVector sv;
+    sv.add_observer(p);
+    BOOST_CHECK_EQUAL(sv.observer_claimed_size(), 3);
+    Array<double, 1> x(3);
+    x = 1, 2, 3;
+    sv.update_state(x);
+    BOOST_CHECK_EQUAL(a->v.rows(), 0);
+    BOOST_CHECK_EQUAL(b->v.value()(2), 3);
+    BOOST_CHECK_EQUAL(sv.state_vector_name()(0), "b0");
+    BOOST_CHECK_EQUAL(p.sub_state_vector_values().rows(), 3);
+    BOOST_CHECK_EQUAL(p.sub_state_vector_values().number_variable(), 2);
+    sv.remove_observer(p);
+    BOOST_CHECK_EQUAL(b->v.rows(), 0);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

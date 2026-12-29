@@ -38,8 +38,6 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   blitz::Array<double, 2> spec_coeff(3, 1);
   spec_coeff(0, 0) = 0.8;
   spec_coeff(1, 0) = 0.8;

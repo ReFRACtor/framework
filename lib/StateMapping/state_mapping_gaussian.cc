@@ -17,10 +17,12 @@ FP_IMPLEMENT(StateMappingGaussian);
 
 //-----------------------------------------------------------------------
 /// Constructor.
-/// \param Press Pressure object used for defining pressure levels
-/// \param Linear_AOD Specifies whether the first gaussian parameter
+/// \param in_press Pressure object used for defining pressure levels
+/// \param Linear_Total Specifies whether the first gaussian parameter
 ///   that represents the desired total is in linear space if true,
 ///   logarithmic space if false.
+/// \param Min_Desired Smallest total that is used, for a coefficient
+///   that asks for less.
 //-----------------------------------------------------------------------
 
 StateMappingGaussian::StateMappingGaussian(
@@ -53,12 +55,21 @@ StateMappingGaussian::total_optical_depth(ArrayAd<double, 1> component) const
 }
 
 //-----------------------------------------------------------------------
-/// Calculation of forward model view of coeffs with mapping applied
+/// Calculation of forward model view of coeffs with mapping applied.
+/// The coefficients are the total, and a center and width for each
+/// Gaussian; any other number of them is an error.
 //-----------------------------------------------------------------------
 
 ArrayAd<double, 1> StateMappingGaussian::mapped_state(
     const ArrayAd<double, 1>& updated_coeff) const
 {
+  if(updated_coeff.rows() < 3 || updated_coeff.rows() % 2 == 0) {
+    Exception e;
+    e << "StateMappingGaussian needs the total and then a center and a width "
+      << "for each Gaussian, so 3, 5, 7 ... coefficients, not "
+      << updated_coeff.rows();
+    throw e;
+  }
   ArrayAd<double, 1> pressure_grid = press->pressure_grid().value;
   AutoDerivative<double> surface_press = press->surface_pressure().value;
   // The pressure may have derivatives when the coefficients have none
@@ -83,8 +94,6 @@ ArrayAd<double, 1> StateMappingGaussian::mapped_state(
 
   int ngaussians = ((updated_coeff.rows() - 1) / 2);
 
-  component.resize(press->number_level(), nvar);
-  component.resize_number_variable(nvar);
   component.jacobian() = 0;
 
   for(int g_idx = 0; g_idx < ngaussians; g_idx++) {
@@ -108,8 +117,9 @@ ArrayAd<double, 1> StateMappingGaussian::mapped_state(
   AutoDerivative<double> scaling_N;
 
   // Protect against a divide by zero
-  if(total_optical_depth(component).value() != 0.0)
-    scaling_N = desired_val / total_optical_depth(component);
+  const AutoDerivative<double> total = total_optical_depth(component);
+  if(total.value() != 0.0)
+    scaling_N = desired_val / total;
   else
     scaling_N = 0.0;
 

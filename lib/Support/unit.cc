@@ -28,8 +28,8 @@ Unit::Unit(const std::string& Name, double Conversion_to_si,
            const boost::rational<int>& Length_power,
            const boost::rational<int>& Mass_power,
            const boost::rational<int>& Time_power,
-           const boost::rational<int>& Current_power,
            const boost::rational<int>& Temperature_power,
+           const boost::rational<int>& Current_power,
            const boost::rational<int>& Amount_power,
            const boost::rational<int>& Luminous_intensity_power,
            const boost::rational<int>& Solid_angle_power,
@@ -41,8 +41,8 @@ Unit::Unit(const std::string& Name, double Conversion_to_si,
   base_unit_powers_[0] = Length_power;
   base_unit_powers_[1] = Mass_power;
   base_unit_powers_[2] = Time_power;
-  base_unit_powers_[3] = Current_power;
-  base_unit_powers_[4] = Temperature_power;
+  base_unit_powers_[3] = Temperature_power;
+  base_unit_powers_[4] = Current_power;
   base_unit_powers_[5] = Amount_power;
   base_unit_powers_[6] = Luminous_intensity_power;
   base_unit_powers_[7] = Solid_angle_power;

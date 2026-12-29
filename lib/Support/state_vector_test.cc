@@ -4,8 +4,10 @@
 #include "fp_exception.h"
 #include "unit_test_support.h"
 #include "expected_failure_support.h"
+#include "pressure_sigma.h"
 #include <iostream>
 #include <sstream>
+#include <locale>
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -291,6 +293,48 @@ BOOST_AUTO_TEST_CASE(observer_removes_itself_in_state_vector_name)
   sv.state_vector_name();
   BOOST_CHECK_EQUAL(o1.n, 1);
   BOOST_CHECK_EQUAL(o2.n, 1);
+}
+
+// Origin: review pass 1, S6. An observer of another state vector was
+// detached from it.
+BOOST_AUTO_TEST_CASE(remove_observer_of_another)
+{
+  Array<double, 1> a(2), b(2), x(1);
+  a = 0, 0;
+  b = 0.1, 1;
+  PressureSigma p(a, b, 1e5);
+  StateVector sv1, sv2;
+  sv1.add_observer(p);
+  sv2.remove_observer(p);
+  BOOST_CHECK_EQUAL(p.state_vector_start_index(), 0);
+  sv2.remove_observer(p, true);
+  BOOST_CHECK_EQUAL(p.state_vector_start_index(), 0);
+  x = 9e4;
+  sv1.update_state(x);
+  BOOST_CHECK_EQUAL(p.surface_pressure().value.value(), 9e4);
+  sv1.remove_observer(p);
+  BOOST_CHECK_EQUAL(p.state_vector_start_index(), -1);
+}
+
+namespace {
+struct ThousandsDot : std::numpunct<char> {
+  char do_thousands_sep() const override { return '.'; }
+  std::string do_grouping() const override { return "\3"; }
+};
+}
+
+// Origin: review pass 1, S12
+BOOST_AUTO_TEST_CASE(default_name_other_locale)
+{
+  StateVector sv;
+  Array<double, 1> x(1200);
+  x = 0;
+  sv.update_state(x);
+  const std::locale old =
+      std::locale::global(std::locale(std::locale(), new ThousandsDot));
+  std::string n = sv.state_vector_name()(1199);
+  std::locale::global(old);
+  BOOST_CHECK_EQUAL(n, "State vector 1200");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

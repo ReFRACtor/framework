@@ -27,6 +27,9 @@ public:
 
   double surface_pressure_uncertainty() const
   {
+    // Empty once the pressure is taken out of the state vector
+    if(cov.rows() == 0)
+      return 0.0;
     return (cov(0, 0) < 0 ? 0.0 : sqrt(cov(0, 0)));
   }
 

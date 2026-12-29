@@ -3,6 +3,8 @@
 #include "unit_test_support.h"
 #include "fp_serialize_support.h"
 #include "ascii_table_file.h"
+#include "fe_disable_exception.h"
+#include <cmath>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -74,6 +76,41 @@ BOOST_AUTO_TEST_CASE(serialization)
   check_xsec_simple(xsec_reconstructed,
                     test_data_dir() +
                         "expected/cross_section/no2_xsec_interp_value.dat");
+}
+
+// Origin: review pass 1, A10
+BOOST_AUTO_TEST_CASE(outside_of_table)
+{
+  Array<double, 1> grid(3);
+  grid = 300.0, 320.0, 340.0;
+  Array<double, 2> v(3, 1);
+  v = 3e-20, 2e-20, 1e-21;
+  XSecTableSimple t(ArrayWithUnit<double, 1>(grid, Unit("nm")),
+                    ArrayWithUnit<double, 2>(v, Unit("cm^2")), 1.0);
+  // The slope of the last interval gave a negative cross section at 345 nm
+  for(double x : {299.0, 345.0, std::nan("")}) {
+    DoubleWithUnit pt(x, Unit("nm"));
+    // Comparing with a NaN is an invalid operation
+    const FeDisableException disable_fp;
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        t.cross_section_value(pt),
+        "The cross section table has data from 300 to 340 nm, but it is asked "
+        "for");
+  }
+  ArrayAdWithUnit<double, 1> dens(ArrayAd<double, 1>(3, 0), Unit("cm^-3"));
+  dens.value.value() = 1e18;
+  CHECK_THROW_EXCEPTION_CONTAINS(t.optical_depth_each_layer_unweighted(
+                                     DoubleWithUnit(341.0, "nm"), dens, dens),
+                                 "from 300 to 340 nm");
+  // The ends belong to the table, also when they went through a wavenumber in
+  // single precision
+  for(double x : {300.0, 340.0}) {
+    float wn = static_cast<float>(
+        DoubleWithUnit(x, "nm").convert_wave(units::inv_cm).value);
+    DoubleWithUnit pt(wn, "cm^-1");
+    BOOST_CHECK_CLOSE(t.cross_section_value(pt).value, x < 320 ? 3e-20 : 1e-21,
+                      1e-2);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

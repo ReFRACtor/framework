@@ -28,7 +28,9 @@ SurfaceTemperatureDirect::SurfaceTemperatureDirect(
 AutoDerivativeWithUnit<double>
 SurfaceTemperatureDirect::surface_temperature(int sensor_index) const
 {
-  return AutoDerivativeWithUnit<double>(mapped_state()(sensor_index), units);
+  ArrayAd<double, 1> v(mapped_state());
+  range_check(sensor_index, 0, v.rows());
+  return AutoDerivativeWithUnit<double>(v(sensor_index), units);
 }
 
 std::string SurfaceTemperatureDirect::state_vector_name_i(int i) const

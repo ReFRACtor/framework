@@ -43,8 +43,7 @@ public:
   std::string state_vector_name_i(int i) const override
   {
     return "Aerosol " + aerosol_name() + " " + mapping->name() +
-           " Aerosol Ext for Press Lvl " +
-           boost::lexical_cast<std::string>(i + 1);
+           " Aerosol Ext for Press Lvl " + std::to_string(i + 1);
   }
 
   std::string model_short_name() const override

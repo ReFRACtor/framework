@@ -182,11 +182,12 @@ AerosolOptical::extinction_optical_depth_each_layer(double wn) const
     }
     Array<double, 1> v(res.value()(ra, i));
     Array<double, 2> jac(res.jacobian()(ra, i, ra));
-    v *= t.value();
+    // The Jacobian first, it needs v without the factor t
     if(t.is_constant())
       jac = t.value()(i1) * jac(i1, i2);
     else
       jac = t.value()(i1) * jac(i1, i2) + v(i1) * t.jacobian()(i1, i2);
+    v *= t.value();
   }
   return res;
 }
@@ -237,11 +238,12 @@ AerosolOptical::scattering_optical_depth_each_layer(double wn) const
     }
     Array<double, 1> v(res.value()(ra, i));
     Array<double, 2> jac(res.jacobian()(ra, i, ra));
-    v *= t.value();
+    // The Jacobian first, it needs v without the factor t
     if(t.is_constant())
       jac = t.value()(i1) * jac(i1, i2);
     else
       jac = t.value()(i1) * jac(i1, i2) + v(i1) * t.jacobian()(i1, i2);
+    v *= t.value();
   }
   return res;
 }
@@ -395,6 +397,7 @@ ArrayAd<double, 3> AerosolOptical::pf_mom(double wn,
 double AerosolOptical::aerosol_optical_depth(int aer_idx, double pmin,
                                              double pmax) const
 {
+  range_check(aer_idx, 0, number_particle());
   double res = 0.0;
   Array<double, 1> pgrid(
       press->pressure_grid().convert(units::Pa).value.value());

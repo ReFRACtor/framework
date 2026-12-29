@@ -43,4 +43,12 @@ BOOST_AUTO_TEST_CASE(basic_test)
   BOOST_CHECK_EQUAL(a3(6), 2);
 }
 
+// Origin: review pass 1, S30
+BOOST_AUTO_TEST_CASE(closest_point_empty)
+{
+  blitz::Array<double, 1> t(0);
+  CHECK_THROW_EXCEPTION_CONTAINS(closest_point(t, 1.0),
+                                 "closest_point needs at least one point");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

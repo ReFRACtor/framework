@@ -9,6 +9,9 @@ namespace FullPhysics {
    calculation from the H2O AbsorberVmr, Temperature, and Pressure. 
    There is no existing class that this obviously goes to, so we 
    just pull this out into its own class.
+
+   The relative humidity is in percent (0 to 100), the specific humidity
+   is a mass fraction.
 *******************************************************************/
 class RelativeHumidity : public Printable<RelativeHumidity> {
 public:

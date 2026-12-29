@@ -86,7 +86,7 @@ public:
                 elif len(sel_vals.shape) == 3:
                     return ArrayWithUnit_double_3(sel_vals, self.units)
                 else:
-                    raise NonImplementedError("__getitem__ limited to extracting slices of up to 3 dimensions")
+                    raise NotImplementedError("__getitem__ limited to extracting slices of up to 3 dimensions")
 
         def __setitem__(self, index, val):
             raise NotImplementedError("Setting values not yet implemented as it would require multiple data copies")

@@ -75,4 +75,16 @@ BOOST_AUTO_TEST_CASE(number_moments)
   BOOST_CHECK(all(r(3, Range::all()) == 0));
 }
 
+// Origin: review pass 1, A17
+BOOST_AUTO_TEST_CASE(one_wave_number)
+{
+  // The first use was a segmentation fault
+  std::vector<double> wn(1, 13000.0);
+  std::vector<Array<double, 2>> pf(1, Array<double, 2>(3, 1));
+  pf[0] = 1;
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      ScatteringMomentInterpolate(wn.begin(), wn.end(), pf.begin()),
+      "at least two wave numbers");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

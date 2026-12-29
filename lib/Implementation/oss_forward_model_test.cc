@@ -254,4 +254,42 @@ BOOST_AUTO_TEST_CASE(state_vector_that_does_not_fit)
                                      " elements, the retrieval flags give 2");
 }
 
+// A state vector with the elements in another order than the flags gave
+// columns of zeros without a word
+// Origin: review pass 1, I23
+BOOST_AUTO_TEST_CASE(state_vector_in_another_order)
+{
+  REFRACTOR_SKIP_UNLESS(have_oss_data, no_oss_data_reason);
+  OssForwardModel fm(config_vmr, config_pressure, config_temperature,
+                     config_skin_temperature, config_ground, config_obs_zen_ang,
+                     config_sol_zen_ang, config_lat, config_surf_alt,
+                     config_lambertian, sel_file, od_file, sol_file, fix_file,
+                     "NULL", {sensor_domains[0]});
+  Array<int, 1> levels(num_level), none(0);
+  levels = tensor::i;
+  Array<bool, 1> skin_temp(1);
+  skin_temp = true;
+  fm.setup_retrieval(boost::make_shared<OssRetrievalFlags>(
+      levels, skin_temp, std::vector<Array<int, 1>>(gas_names.size()), none,
+      none));
+  fm.setup_grid();
+  Array<double, 1> temp(
+      config_temperature
+          ->temperature_grid(*config_pressure, Pressure::INCREASING_PRESSURE)
+          .value.value()
+          .copy());
+  // The flags have the temperature first
+  Array<double, 1> x(num_level + 1);
+  x(0) = config_skin_temperature->surface_temperature(0).value.value();
+  x(Range(1, num_level)) = temp;
+  StateVector sv;
+  sv.add_observer(*config_skin_temperature);
+  sv.add_observer(*config_temperature);
+  sv.update_state(x);
+  CHECK_THROW_EXCEPTION_CONTAINS(fm.radiance(0),
+                                 "must have the order of the flags");
+  sv.remove_observer(*config_skin_temperature);
+  sv.remove_observer(*config_temperature);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

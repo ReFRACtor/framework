@@ -2,6 +2,7 @@
 #include "aerosol.h"
 #include "aerosol_property.h"
 #include "aerosol_extinction.h"
+#include "relative_humidity.h"
 #include <limits>
 #include <vector>
 #include <algorithm>

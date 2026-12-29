@@ -138,8 +138,14 @@ BOOST_AUTO_TEST_CASE(array_assignment)
   Array<double, 1> b(2);
   b = 1, 2;
   a = 2;
+  BOOST_CHECK_EQUAL(a(1).value(), 2);
   a = a + b;
+  BOOST_CHECK_EQUAL(a(0).value(), 3);
+  BOOST_CHECK_EQUAL(a(1).value(), 4);
   a = cast<AutoDerivative<double>>(b);
+  BOOST_CHECK_EQUAL(a(0).value(), 1);
+  BOOST_CHECK_EQUAL(a(1).value(), 2);
+  BOOST_CHECK(a(1).is_constant());
 }
 
 // Origin: plan FT9 step 4a

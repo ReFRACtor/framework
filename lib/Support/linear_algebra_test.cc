@@ -260,4 +260,20 @@ BOOST_AUTO_TEST_CASE(flatten_c_order_test)
   }
 }
 
+// Origin: review pass 1, S23. The decomposition was left in A.
+BOOST_AUTO_TEST_CASE(least_squares_qr_keeps_input)
+{
+  Array<double, 2> a(3, 2);
+  a = 1, 2, 3, 4, 5, 7;
+  Array<double, 1> b(3);
+  b = 1, 2, 3;
+  Array<double, 2> a0(a.copy());
+  Array<double, 1> b0(b.copy());
+  Array<double, 1> x1(solve_least_squares_qr(a, b));
+  BOOST_CHECK_EQUAL(max(abs(a - a0)), 0);
+  BOOST_CHECK_EQUAL(max(abs(b - b0)), 0);
+  Array<double, 1> x2(solve_least_squares_qr(a, b));
+  BOOST_CHECK_MATRIX_CLOSE(x1, x2);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

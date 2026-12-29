@@ -18,8 +18,8 @@ using namespace blitz;
 /// \param A a M x N matrix, which may be rank deficient.
 /// \param B the right hand side, a M vector
 /// \param Rcond a singular value <= Rcond * max singular value is
-///     treated as 0. You can pass Rcond < 0 to use machine precision
-///     if desired.
+///     treated as 0. With Rcond < 0 only a singular value that is
+///     exactly 0 is.
 /// \return The vector X, which is a N vector
 //-----------------------------------------------------------------------
 
@@ -65,7 +65,9 @@ Array<double, 1>
 FullPhysics::solve_least_squares_qr(const blitz::Array<double, 2>& A,
                                     const blitz::Array<double, 1>& B)
 {
-  GslMatrix Agsl(const_cast<Array<double, 2>&>(A));
+  // A copy, the decomposition is calculated in place
+  Array<double, 2> a(A.copy());
+  GslMatrix Agsl(a);
   GslVector Bgsl(const_cast<Array<double, 1>&>(B));
 
   // tau must be the min(M, N)
@@ -92,7 +94,7 @@ FullPhysics::solve_least_squares_qr(const blitz::Array<double, 2>& A,
 //-----------------------------------------------------------------------
 /// Compute the SVD decomposition of a matrix A = U * SIGMA * V^T
 ///
-/// \param A Matrix to get decomposition for.
+/// \param A M x N matrix to get decomposition for, with M >= N.
 /// \param S On exit, Singular values
 /// \param U On exit, U matrix. Note that this is the "thin" version
 ///        of U, this is M x N rather than M x M. The "full" version
@@ -129,7 +131,7 @@ void FullPhysics::svd(const blitz::Array<double, 2>& A,
 /// the same as the inverse, except that if A is rank deficient we set
 /// the SVD value to 0.
 ///
-/// \param A Matrix to get inverse of
+/// \param A M x N matrix to get inverse of, with M >= N
 /// \param Rcond We set singular values < Rcond * max singular value
 /// to 0.
 //-----------------------------------------------------------------------
@@ -156,7 +158,7 @@ FullPhysics::generalized_inverse(const blitz::Array<double, 2>& A, double Rcond)
 /// This variation takes a boolean array indicating which parameters
 /// are to be held at zero.
 ///
-/// \param A Matrix to get inverse of
+/// \param A M x N matrix to get inverse of, with M >= N
 /// \param Zero_unused Boolean array indicating parameters that are
 ///   unused and should be held to zero
 /// \param Rcond We set singular values < Rcond * max singular value

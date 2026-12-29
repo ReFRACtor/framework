@@ -28,10 +28,10 @@ public:
              const std::vector<double>& Table_scale, int Cache_nline = 50000);
   void load_file(const std::string& Fname);
   void load_file(const std::string& Fname, double Table_scale,
-                 int Cache_nline = 5000);
+                 int Cache_nline = 50000);
   void load_file(const std::string& Fname, const SpectralBound& Spectral_bound,
                  const std::vector<double>& Table_scale,
-                 int Cache_nline = 5000);
+                 int Cache_nline = 50000);
   int number_broadener() const override
   {
     return static_cast<int>(bname.size());

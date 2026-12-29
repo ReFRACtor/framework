@@ -3,7 +3,6 @@
 #include "fp_serialize_support.h"
 #include "polynomial_eval.h"
 #include "ostream_pad.h"
-#include <boost/lexical_cast.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -124,7 +123,7 @@ std::string GroundEmissivityPolynomial::state_vector_name_i(int i) const
   int c_idx = i - number_params() * b_idx;
   return "Ground Emissivity Polynomial " +
          desc_band_names[static_cast<std::size_t>(b_idx)] + " Parm " +
-         boost::lexical_cast<std::string>(c_idx + 1);
+         std::to_string(c_idx + 1);
 }
 
 void GroundEmissivityPolynomial::print(std::ostream& Os) const

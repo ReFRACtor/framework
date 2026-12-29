@@ -1,6 +1,7 @@
 %include "fp_common.i"
 
 %{
+#include <sstream>
 #include "unit.h"
 %}
 
@@ -16,8 +17,8 @@ public:
 	      const boost::rational<int>& Length_power,
 	      const boost::rational<int>& Mass_power,
 	      const boost::rational<int>& Time_power,
-	      const boost::rational<int>& Current_power,
 	      const boost::rational<int>& Temperature_power,
+	      const boost::rational<int>& Current_power,
 	      const boost::rational<int>& Amount_power,
 	      const boost::rational<int>& Luminous_intensity_power,
 	      const boost::rational<int>& Solid_angle_power,
@@ -48,6 +49,13 @@ public:
     { return X / *$self;}
     Unit __pow__(int X) 
     { return FullPhysics::pow(*$self,  X);}
+    std::string _hash_key() const
+    {
+      std::ostringstream os;
+      for(const auto& p : $self->base_unit_powers())
+        os << p.numerator() << "/" << p.denominator() << " ";
+      return os.str();
+    }
   }
   %pickle_serialization();
   %pythoncode {
@@ -56,6 +64,11 @@ def __eq__(self, other):
     if not isinstance(other, Unit):
         return NotImplemented
     return self._eq(other)
+
+def __hash__(self):
+    """Only the powers of the base units: units are equal within a tolerance on the
+    conversion factor, so it can't be a part of the hash."""
+    return hash(self._hash_key())
   }
 };
 

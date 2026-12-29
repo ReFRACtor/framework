@@ -145,6 +145,11 @@ void AbscoAer::load_file()
       << "  Table_scale size: " << table_scale_.size() << "\n";
     throw e;
   }
+  if(cache_nline < 1) {
+    Exception e;
+    e << "Cache_nline needs to be at least 1, but it is " << cache_nline;
+    throw e;
+  }
   cache_double_lbound = 0;
   cache_double_ubound = 0;
   cache_float_lbound = 0;
@@ -153,6 +158,14 @@ void AbscoAer::load_file()
   // Reset caches
   read_cache_float.resize(0, 0, 0, 0, 0);
   read_cache_double.resize(0, 0, 0, 0, 0);
+
+  // An object can be given another file, which doesn't have to have the
+  // broadeners, the extents or the grids of the one before.
+  bname.clear();
+  bvmr.clear();
+  extent_range.resize(0, 0);
+  extent_index.resize(0, 0);
+  clear_grid_cache();
 
   // Read optional metadata
   if(hfile->has_object("Extent_Ranges")) {
@@ -190,8 +203,6 @@ void AbscoAer::load_file()
   wngrid.reference(sg.value);
   wnfront = &wngrid(0);
 
-  // This may have a "\0" in it, so we create a string twice, the
-  // second one ends at the first "\0".
   field_name = "Cross_Section";
   // Determine if data is float or double. We use this to optimize the
   // read.

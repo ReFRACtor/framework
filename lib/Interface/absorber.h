@@ -64,7 +64,13 @@ public:
   virtual int gas_index(const std::string& Name) const;
 
   //-----------------------------------------------------------------------
-  /// Total number density of air for each layer including dry and water
+  /// Total number density of air for each layer.
+  ///
+  /// The classes don't agree on the water: for AbsorberXSec this is the
+  /// ideal gas's number of molecules, dry air and water, while for
+  /// AbsorberAbsco it is the mass of the layer expressed in molecules of dry
+  /// air, which is between the dry and the total number.
+  ///
   /// Units will be in inverse squared distance, for instance cm^-2 or m^-2
   //-----------------------------------------------------------------------
 
@@ -72,9 +78,8 @@ public:
   total_air_number_density_layer(int spec_index) const = 0;
 
   //-----------------------------------------------------------------------
-  /// Per gas number density of air for each layer. This is essentially
-  /// the total_air_number_density_layer value multiplied by the gas VMR
-  /// giving the proportion of the VMR to total. This is the value multiplied
+  /// Number density of each gas for each layer. This is essentially
+  /// the number density of air multiplied by the gas VMR. This is the value multiplied
   /// by cross section value to give optical depth for each molecule.
   /// Dimensioned as: N_Layer x N_Particle
   /// Units will be in inverse squared distance, for instance cm^-2 or m^-2

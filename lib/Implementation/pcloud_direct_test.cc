@@ -69,8 +69,6 @@ BOOST_AUTO_TEST_CASE(log_mapping)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Array<double, 1> p(2);
   p = 500, 700;
   auto pc =
@@ -80,6 +78,16 @@ BOOST_AUTO_TEST_CASE(serialization)
   BOOST_CHECK_CLOSE(r->pressure_cloud(1).value.value(), 700.0, 1e-10);
   BOOST_CHECK_EQUAL(r->pressure_cloud(1).units.name(), Unit("hPa").name());
   BOOST_CHECK_EQUAL(r->state_mapping()->name(), "log");
+}
+
+// Origin: review pass 1, A17
+BOOST_AUTO_TEST_CASE(sensor_index_out_of_range)
+{
+  Array<double, 1> p(1);
+  p = 500;
+  PcloudDirect pc(ArrayWithUnit<double, 1>(p, Unit("hPa")));
+  CHECK_THROW_EXCEPTION_CONTAINS(pc.pressure_cloud(3), "Value:           3");
+  CHECK_THROW_EXCEPTION_CONTAINS(pc.pressure_cloud(-1), "Value:           -1");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

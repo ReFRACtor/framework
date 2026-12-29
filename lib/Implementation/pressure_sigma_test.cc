@@ -4,6 +4,7 @@
 #include "snapshot_test_support.h"
 #include "fp_serialize_support.h"
 #include "generic_object_map.h"
+#include "state_vector.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -77,8 +78,6 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Array<double, 1> a(3), b(3);
   a = 0;
   b = 0.3, 0.6, 1.0;
@@ -108,8 +107,6 @@ BOOST_AUTO_TEST_CASE(serialization)
 BOOST_AUTO_TEST_CASE(serialization2)
 {
   // Second serialization, where we have an observer that is serialized.
-  if(!have_serialize_supported())
-    return;
   Array<double, 1> a(3), b(3);
   a = 0;
   b = 0.3, 0.6, 1.0;
@@ -143,8 +140,6 @@ BOOST_AUTO_TEST_CASE(serialization2)
 BOOST_AUTO_TEST_CASE(serialization3)
 {
   // third serialization, where we have the opposite order
-  if(!have_serialize_supported())
-    return;
   Array<double, 1> a(3), b(3);
   a = 0;
   b = 1.0, 0.6, 0.3;
@@ -247,6 +242,41 @@ BOOST_AUTO_TEST_CASE(grid_checks)
       p_dec.pressure_grid(),
       "At level 1 pressure is larger: (0.6 * 10 + 100) = 106 than the value at "
       "the previous level: (1 * 10 + 0) = 10");
+}
+
+// Origin: review pass 1, A14
+BOOST_AUTO_TEST_CASE(set_levels_after_use)
+{
+  Array<double, 1> p(3), p2(4);
+  p = 10000, 50000, 100000;
+  p2 = 1000, 20000, 80000, 100000;
+  PressureSigma pres(p, 100000);
+  BOOST_CHECK_EQUAL(pres.number_level(), 3);
+  // The grid calculated above stayed
+  pres.set_levels_from_grid(p2);
+  BOOST_CHECK_EQUAL(pres.number_level(), 4);
+  BOOST_CHECK_MATRIX_CLOSE(pres.pressure_grid().value.value(), p2);
+  CHECK_THROW_EXCEPTION_CONTAINS(pres.set_levels_from_grid(Array<double, 1>(0)),
+                                 "the pressure grid is empty");
+}
+
+// Origin: review pass 1, A14
+BOOST_AUTO_TEST_CASE(uncertainty_not_retrieved)
+{
+  Array<double, 1> p(3);
+  p = 10000, 50000, 100000;
+  PressureSigma pres(p, 100000);
+  StateVector sv;
+  sv.add_observer(pres);
+  Array<double, 1> x(1);
+  x = 90000;
+  Array<double, 2> cov(1, 1);
+  cov = 4;
+  sv.update_state(x, cov);
+  BOOST_CHECK_CLOSE(pres.surface_pressure_uncertainty(), 2.0, 1e-10);
+  // Out of the state vector the covariance is empty
+  sv.remove_observer(pres);
+  BOOST_CHECK_EQUAL(pres.surface_pressure_uncertainty(), 0.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -104,7 +104,7 @@ public:
 
   //-----------------------------------------------------------------------
   /// This is the number of levels. This is the same as
-  /// pressure_grid.rows() - 1.
+  /// pressure_grid.rows().
   //-----------------------------------------------------------------------
 
   int number_level() const { return pressure_grid().value.rows(); }

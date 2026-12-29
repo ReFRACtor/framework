@@ -13,6 +13,10 @@ namespace {
 // first time, so framework does the same and both give the same numbers.
 bool oss_initialized_in_process = false;
 
+// OSS keeps its state in Fortran module variables, so a process has one.
+// This is the object whose init was the last, and whose state it is.
+const OssMasters* oss_owner = nullptr;
+
 // The arrays go to Fortran by their data pointer, so they must be
 // contiguous and in C order (what blitz makes by default).
 template<class T, int D>
@@ -35,6 +39,15 @@ void check_rows(const std::string& Name, int Rows, int Expected,
     throw e;
   }
 }
+}
+
+OssMasters::~OssMasters()
+{
+  // The state may be a later object's by now
+  if(oss_owner != this)
+    return;
+  cppdestrwrapper();
+  oss_owner = nullptr;
 }
 
 void OssMasters::init(double spec_domain_tolerance)
@@ -81,6 +94,7 @@ void OssMasters::init(double spec_domain_tolerance)
                    full_spectral_point.value.data(), fixed_inputs->max_chans);
   }
   oss_initialized_in_process = true;
+  oss_owner = this;
 
   full_spectral_point.value.resizeAndPreserve(num_chan);
 
@@ -143,6 +157,11 @@ boost::shared_ptr<OssModifiedOutputs>
 OssMasters::run_fwd_model(int Channel_index,
                           boost::shared_ptr<OssModifiedInputs> Modified_inputs)
 {
+  if(oss_owner != this)
+    throw Exception(
+        "OssMasters::run_fwd_model: OSS has one state in a process, and this "
+        "object doesn't have it. init was not called, or another OssMasters "
+        "was initialized since. Call init again.");
   int num_vert_lev = fixed_inputs->num_vert_lev;
   int num_gas = static_cast<int>(fixed_inputs->gas_names.size());
   float skin_temp = Modified_inputs->skin_temp.convert(units::K).value;

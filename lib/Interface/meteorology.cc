@@ -3,6 +3,7 @@
 #include "log_interpolate.h"
 #include "old_constant.h"
 #include <boost/algorithm/string.hpp>
+#include <cmath>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -105,11 +106,29 @@ Array<double, 1> Meteorology::interpolate_to_grid(
   // One array for both iterators: pressure_levels() may return a new
   // array on each call (ExampleMetFile does).
   Array<double, 1> plev(pressure_levels());
+  if(Profile.rows() != plev.rows()) {
+    Exception err;
+    err << "Meteorology: the profile has " << Profile.rows()
+        << " values, but there are " << plev.rows() << " pressure levels";
+    throw err;
+  }
   LogLogInterpolate<double, double> prof_interp(plev.begin(), plev.end(),
                                                 Profile.begin());
   Array<double, 1> prof_res(Dest_pressure_levels.shape());
   for(int i = 0; i < Dest_pressure_levels.rows(); ++i) {
     prof_res(i) = prof_interp(Dest_pressure_levels(i));
+    // The interpolation is in the logarithm, so a level that isn't positive
+    // spoils the results next to it. The other results are still good.
+    if(!(std::isfinite(prof_res(i)) && prof_res(i) > 0))
+      for(int j = 0; j < Profile.rows(); ++j)
+        if(!(std::isfinite(Profile(j)) && Profile(j) > 0)) {
+          Exception err;
+          err << "Meteorology: the profile can't be interpolated to "
+              << Dest_pressure_levels(i) << " Pa. The interpolation is "
+              << "logarithmic and the value at level " << j << " (" << plev(j)
+              << " Pa) is " << Profile(j);
+          throw err;
+        }
   }
   return prof_res;
 }

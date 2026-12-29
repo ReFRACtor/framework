@@ -100,8 +100,6 @@ BOOST_AUTO_TEST_CASE(wrong_shape_is_refused)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   boost::shared_ptr<GroundRossLi> g = make_ground();
   std::string d = serialize_write_string(g);
   boost::shared_ptr<GroundRossLi> gr = serialize_read_string<GroundRossLi>(d);

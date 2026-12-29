@@ -22,7 +22,9 @@ ScaleCloudDirect::ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud,
 
 AutoDerivative<double> ScaleCloudDirect::scale_cloud(int sensor_index) const
 {
-  return mapped_state()(sensor_index);
+  ArrayAd<double, 1> v(mapped_state());
+  range_check(sensor_index, 0, v.rows());
+  return v(sensor_index);
 }
 
 std::string ScaleCloudDirect::state_vector_name_i(int i) const

@@ -1,8 +1,11 @@
 #include "unit_test_support.h"
 #include "hdf_file.h"
 #include "fp_exception.h"
+#include "fp_serialize_support.h"
 #if defined(__GLIBC__)
 #include <malloc.h>
+#include <cstdlib>
+#include <filesystem>
 #endif
 
 using namespace FullPhysics;
@@ -268,7 +271,7 @@ BOOST_AUTO_TEST_CASE(old_unit_names)
   BOOST_CHECK(r.read_units("/Dist") == units::m);
   CHECK_THROW_EXCEPTION_CONTAINS(
       r.read_units("/Odd"),
-      "Unrecognized unit 'Furlongs found for attribute /Odd/Unit");
+      "Unrecognized unit 'Furlongs' found for attribute /Odd/Unit");
 }
 
 // Origin: F0's sanitizer run (2026-12-10), bug list row 213. Each read of
@@ -383,6 +386,160 @@ BOOST_AUTO_TEST_CASE(unknown_mode)
   CHECK_THROW_EXCEPTION_CONTAINS(
       HdfFile h("hdf_file_mode.h5", static_cast<HdfFile::Mode>(99)),
       "Unknown HdfFile mode 99");
+}
+
+// Origin: review pass 1, S1 (bug 241)
+BOOST_AUTO_TEST_CASE(loading_a_created_file_keeps_it)
+{
+  const std::string fname = "hdf_file_created_load.h5";
+  add_file_to_cleanup(fname);
+  std::string archive;
+  {
+    auto h = boost::make_shared<HdfFile>(fname, HdfFile::CREATE);
+    Array<double, 1> d(3);
+    d = 1, 2, 3;
+    h->write_field("x", d);
+    archive = serialize_write_string(h);
+  }
+  // Loading used to create the file again, which emptied it
+  for(int i = 0; i < 2; ++i) {
+    auto h = serialize_read_string<HdfFile>(archive);
+    BOOST_REQUIRE(h->has_object("x"));
+    Array<double, 1> expect(3);
+    expect = 1, 2, 3;
+    const Array<double, 1> x(h->read_field<double, 1>("x"));
+    BOOST_CHECK_MATRIX_CLOSE(x, expect);
+    BOOST_CHECK_EQUAL(h->mode(), HdfFile::READ);
+  }
+}
+
+// Origin: review pass 1, S1 (bug 241)
+BOOST_AUTO_TEST_CASE(loading_a_read_write_file)
+{
+  const std::string fname = "hdf_file_rw_load.h5";
+  add_file_to_cleanup(fname);
+  {
+    HdfFile h(fname, HdfFile::CREATE);
+  }
+  std::string archive;
+  {
+    auto h = boost::make_shared<HdfFile>(fname, HdfFile::READ_WRITE);
+    archive = serialize_write_string(h);
+  }
+  auto h = serialize_read_string<HdfFile>(archive);
+  BOOST_CHECK_EQUAL(h->mode(), HdfFile::READ_WRITE);
+}
+
+// Origin: review pass 1, S2 (and I13.3 through OutputHdf)
+BOOST_AUTO_TEST_CASE(file_name_with_blank)
+{
+  // The part before the blank was taken as the name, and emptied
+  add_file_to_cleanup("hdf_file_blank");
+  add_file_to_cleanup("hdf_file_blank (1).h5");
+  {
+    HdfFile h("hdf_file_blank", HdfFile::CREATE);
+    h.write_field("/first", 1.5);
+  }
+  {
+    HdfFile h("hdf_file_blank (1).h5", HdfFile::CREATE);
+    h.write_field("/second", 2.5);
+  }
+  BOOST_CHECK(std::filesystem::exists("hdf_file_blank (1).h5"));
+  BOOST_CHECK_EQUAL(HdfFile("hdf_file_blank").read_field<double>("/first"),
+                    1.5);
+  BOOST_CHECK_EQUAL(
+      HdfFile("hdf_file_blank (1).h5").read_field<double>("/second"), 2.5);
+}
+
+// Origin: review pass 1, S2. is_hdf took the name unexpanded.
+BOOST_AUTO_TEST_CASE(file_name_with_variable)
+{
+  add_file_to_cleanup("hdf_file_variable.h5");
+  setenv("REFRACTOR_HDF_FILE_TEST", "hdf_file_variable", 1);
+  {
+    HdfFile h("${REFRACTOR_HDF_FILE_TEST}.h5", HdfFile::CREATE);
+    h.write_field("/x", 1.5);
+  }
+  BOOST_CHECK(std::filesystem::exists("hdf_file_variable.h5"));
+  BOOST_CHECK(HdfFile::is_hdf("$REFRACTOR_HDF_FILE_TEST.h5"));
+  unsetenv("REFRACTOR_HDF_FILE_TEST");
+  CHECK_THROW_EXCEPTION_CONTAINS(HdfFile("${REFRACTOR_HDF_FILE_TEST}.h5"),
+                                 "'REFRACTOR_HDF_FILE_TEST' is not set");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      HdfFile::is_hdf("${REFRACTOR_HDF_FILE_TEST}.h5"),
+      "'REFRACTOR_HDF_FILE_TEST' is not set");
+}
+
+// Origin: review pass 1, S3. All of the dataset was read into the one
+// value, over what is behind it in memory.
+BOOST_AUTO_TEST_CASE(read_scalar_checks_size)
+{
+  add_file_to_cleanup("hdf_file_scalar.h5");
+  {
+    HdfFile h("hdf_file_scalar.h5", HdfFile::CREATE);
+    Array<double, 1> d0(0), d1(1), d2(2);
+    d1 = 1.5;
+    d2 = 1.5, 2.5;
+    Array<double, 2> d11(1, 1);
+    d11 = 3.5;
+    Array<int, 1> i2(2);
+    i2 = 1, 2;
+    Array<std::string, 1> s2(2);
+    s2 = std::string("a"), std::string("b");
+    h.write_field("/scalar", 0.5);
+    h.write_field("/d0", d0);
+    h.write_field("/d1", d1);
+    h.write_field("/d2", d2);
+    h.write_field("/d11", d11);
+    h.write_field("/i2", i2);
+    h.write_field("/s2", s2);
+    h.write_field("/s1", std::string("abc"));
+  }
+  HdfFile h("hdf_file_scalar.h5");
+  BOOST_CHECK_EQUAL(h.read_field<double>("/scalar"), 0.5);
+  BOOST_CHECK_EQUAL(h.read_field<double>("/d1"), 1.5);
+  BOOST_CHECK_EQUAL(h.read_field<double>("/d11"), 3.5);
+  BOOST_CHECK_EQUAL(h.read_field<std::string>("/s1"), "abc");
+  CHECK_THROW_EXCEPTION_CONTAINS(h.read_field<double>("/d0"),
+                                 "The field /d0 in the file "
+                                 "'hdf_file_scalar.h5' has 0 elements");
+  CHECK_THROW_EXCEPTION_CONTAINS(h.read_field<double>("/d2"),
+                                 "has 2 elements, a scalar was expected");
+  CHECK_THROW_EXCEPTION_CONTAINS(h.read_field<int>("/i2"), "has 2 elements");
+  CHECK_THROW_EXCEPTION_CONTAINS(h.read_field<std::string>("/s2"),
+                                 "has 2 elements");
+}
+
+// Origin: review pass 1, S28. A file with the netCDF attribute "units" was
+// given the default units.
+BOOST_AUTO_TEST_CASE(default_units)
+{
+  add_file_to_cleanup("hdf_file_units.h5");
+  {
+    HdfFile h("hdf_file_units.h5", HdfFile::CREATE);
+    Array<double, 1> d(2);
+    d = 1, 2;
+    for(const char* n : {"/none", "/lower", "/upper", "/old"})
+      h.write_field(n, d);
+    h.write_attribute("/lower/units", std::string("m"));
+    h.write_attribute("/upper/Units", std::string("m"));
+    h.write_attribute("/old/Unit", std::string("Distance_m"));
+  }
+  HdfFile h("hdf_file_units.h5");
+  TinyVector<int, 1> start(1), size(1);
+  for(const char* n : {"/lower", "/upper", "/old"}) {
+    BOOST_CHECK_EQUAL((h.read_field_with_unit<double, 1>(n, units::km).units),
+                      units::m);
+    BOOST_CHECK_EQUAL(
+        (h.read_field_with_unit<double, 1>(n, units::km, start, size).units),
+        units::m);
+  }
+  BOOST_CHECK_EQUAL(
+      (h.read_field_with_unit<double, 1>("/none", units::km).units), units::km);
+  ArrayWithUnit<double, 1> v =
+      h.read_field_with_unit<double, 1>("/none", units::km, start, size);
+  BOOST_CHECK_EQUAL(v.units, units::km);
+  BOOST_CHECK_EQUAL(v.value(0), 2);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

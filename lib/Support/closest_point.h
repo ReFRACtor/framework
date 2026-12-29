@@ -1,15 +1,19 @@
 #pragma once
 
+#include "fp_exception.h"
 #include <blitz/array.h>
 
 namespace FullPhysics {
 
 //  Does not assume sorted array.
 //  Returns the index of the element in
-//  target that is closest to data.
+//  target that is closest to data. An
+//  error if target is empty.
 template<class T1, class T2>
 int closest_point(const blitz::Array<T1, 1>& target, T2 data)
 {
+  if(target.rows() == 0)
+    throw Exception("closest_point needs at least one point to choose from");
   return minIndex(abs(target - data))(0);
 }
 

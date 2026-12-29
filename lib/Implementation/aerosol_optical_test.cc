@@ -8,6 +8,7 @@
 #include "relative_humidity.h"
 #include "snapshot_test_support.h"
 #include "deep_copy.h"
+#include "aerosol_property_imp_base.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -206,6 +207,102 @@ BOOST_AUTO_TEST_CASE(frac_aer_size)
   ArrayAd<double, 2> frac_ad(frac, jac);
   CHECK_THROW_EXCEPTION_CONTAINS(a->pf_mom(wn, frac_ad),
                                  "frac_aer needs to be number_active_layer");
+}
+
+namespace {
+// Extinction coefficient 2, scattering coefficient k (element 0 of the state)
+// at every wavenumber but the reference, where both are 1
+class RetrievedProperty : public AerosolPropertyImpBase {
+public:
+  RetrievedProperty(double K, int Nlay, int Nvar) : k(K), nlay(Nlay), nvar(Nvar)
+  {
+    Array<double, 1> c(1);
+    c = K;
+    init(c);
+  }
+  boost::shared_ptr<AerosolProperty>
+  clone(const boost::shared_ptr<Pressure>&,
+        const boost::shared_ptr<RelativeHumidity>&) const
+  {
+    return boost::make_shared<RetrievedProperty>(k, nlay, nvar);
+  }
+  ArrayAd<double, 1> extinction_coefficient_each_layer(double wn) const override
+  {
+    return coefficient_at(wn, 2 * k);
+  }
+  ArrayAd<double, 1> scattering_coefficient_each_layer(double wn) const override
+  {
+    return coefficient_at(wn, k);
+  }
+  ArrayAd<double, 3> phase_function_moment_each_layer(double, int,
+                                                      int) const override
+  {
+    return ArrayAd<double, 3>(1, nlay, 1, 0);
+  }
+
+private:
+  ArrayAd<double, 1> coefficient_at(double Wn, double V) const
+  {
+    ArrayAd<double, 1> r(nlay, nvar);
+    r.value() = (Wn == 5000 ? 1 : V);
+    r.jacobian() = 0;
+    if(Wn != 5000)
+      r.jacobian()(Range::all(), 0) = V / k;
+    return r;
+  }
+  double k;
+  int nlay, nvar;
+};
+}
+
+// Origin: review pass 1, A7
+BOOST_AUTO_TEST_CASE(jacobian_of_property)
+{
+  boost::shared_ptr<AerosolOptical> a =
+      boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
+  boost::shared_ptr<RelativeHumidity> rh =
+      boost::dynamic_pointer_cast<RelativeHumidity>(a->subobject_list().back());
+  std::vector<boost::shared_ptr<AerosolExtinction>> aext(
+      1, a->aerosol_extinction(0));
+  const int nlay = a->pressure()->number_layer();
+  const int nvar = std::max(
+      a->extinction_optical_depth_each_layer(5000).number_variable(), 1);
+  auto optical = [&](double K) {
+    std::vector<boost::shared_ptr<AerosolProperty>> prop(
+        1, boost::make_shared<RetrievedProperty>(K, nlay, nvar));
+    return boost::make_shared<AerosolOptical>(aext, prop, a->pressure(), rh,
+                                              5000.0);
+  };
+  // The optical depths are proportional to k. The reference has none of it,
+  // which also is the part that comes from the extinction.
+  ArrayAd<double, 2> ref =
+      optical(3)->extinction_optical_depth_each_layer(5000);
+  ArrayAd<double, 2> ext =
+      optical(3)->extinction_optical_depth_each_layer(6000);
+  ArrayAd<double, 2> sca =
+      optical(3)->scattering_optical_depth_each_layer(6000);
+  BOOST_REQUIRE(max(ref.value()) > 0);
+  Range ra = Range::all();
+  Array<double, 1> dext(ext.jacobian()(ra, 0, 0) -
+                        6 * ref.jacobian()(ra, 0, 0));
+  Array<double, 1> dsca(sca.jacobian()(ra, 0, 0) -
+                        3 * ref.jacobian()(ra, 0, 0));
+  Array<double, 1> dext_expect(2 * ref.value()(ra, 0));
+  Array<double, 1> dsca_expect(ref.value()(ra, 0));
+  // It was too large by the factor k
+  BOOST_CHECK_MATRIX_CLOSE_TOL(dext, dext_expect, 1e-12);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(dsca, dsca_expect, 1e-12);
+}
+
+// Origin: review pass 1, A17
+BOOST_AUTO_TEST_CASE(particle_index_out_of_range)
+{
+  boost::shared_ptr<AerosolOptical> a =
+      boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
+  CHECK_THROW_EXCEPTION_CONTAINS(a->aerosol_optical_depth(a->number_particle()),
+                                 "Value:           4");
+  CHECK_THROW_EXCEPTION_CONTAINS(a->aerosol_optical_depth(-1),
+                                 "Value:           -1");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

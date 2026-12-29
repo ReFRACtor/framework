@@ -1,5 +1,7 @@
 #include "xsec_table_imp_base.h"
 #include "fp_serialize_support.h"
+#include <cmath>
+#include <iomanip>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -63,12 +65,36 @@ void XSecTableImpBase::init_interpolation(
   }
 }
 
+//-----------------------------------------------------------------------
+/// The spectral point in the units of the table's grid, checked to be in
+/// the table.
+//-----------------------------------------------------------------------
+
+double XSecTableImpBase::table_point(const DoubleWithUnit& spectral_point) const
+{
+  double x = spectral_point.convert_wave(spectral_grid_values.units).value;
+  double first = spectral_grid_values.value(0);
+  double last = spectral_grid_values.value(spectral_grid_values.rows() - 1);
+  // A window that ends where the table ends can be a little outside of it
+  // after its conversion between wavelength and wavenumber, or in single
+  // precision.
+  const double tolerance = 1e-6;
+  if(!(x >= first - tolerance * std::abs(first) &&
+       x <= last + tolerance * std::abs(last))) {
+    Exception err;
+    err << std::setprecision(10) << "The cross section table has data from "
+        << first << " to " << last << " " << spectral_grid_values.units.name()
+        << ", but it is asked for " << x << " "
+        << spectral_grid_values.units.name();
+    throw err;
+  }
+  return x;
+}
+
 const DoubleWithUnit
 XSecTableImpBase::cross_section_value(DoubleWithUnit& spectral_point) const
 {
-  // Convert to grid units
-  double interp_point =
-      spectral_point.convert_wave(spectral_grid_values.units).value;
+  double interp_point = table_point(spectral_point);
 
   return DoubleWithUnit((*data_interp[0])(interp_point) / conversion_factor,
                         xsec_units);
@@ -81,9 +107,7 @@ const ArrayWithUnit<double, 1> XSecTableImpBase::cross_section_coefficients(
     return ArrayWithUnit<double, 1>(Array<double, 1>(0), xsec_units);
   }
 
-  // Convert to grid units
-  double interp_point =
-      spectral_point.convert_wave(spectral_grid_values.units).value;
+  double interp_point = table_point(spectral_point);
 
   Array<double, 1> coeffs(static_cast<int>(data_interp.size() - 1));
 

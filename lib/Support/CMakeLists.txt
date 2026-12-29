@@ -21,6 +21,7 @@ target_sources(refractor PRIVATE
     generic_object.cc
     generic_object_map.cc
     hdf_file.cc
+    scalar_with_unit.cc
     hdf_file_generating.cc
     ifstream_cs.cc
     linear_algebra.cc
@@ -90,6 +91,7 @@ target_sources(refractor_test_objects PRIVATE
     sub_state_vector_array_test.cc
     sub_state_vector_observer_test.cc
     sub_state_vector_proxy_test.cc
+    scalar_with_unit_test.cc
     spectral_domain_test.cc
     spectral_range_test.cc
     state_vector_test.cc

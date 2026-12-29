@@ -247,9 +247,6 @@ BOOST_AUTO_TEST_CASE(full_wn_range)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
-
   boost::shared_ptr<AbscoAer> a = boost::make_shared<AbscoAer>(
       absco_data_dir() + "/aer/H2O_06200-06201_v0.0_init.nc");
   std::string d = serialize_write_string(a);
@@ -468,6 +465,52 @@ BOOST_AUTO_TEST_CASE(spectral_bound_scale)
   f.wn_extent(g(3), x, y);
   BOOST_CHECK(x <= g(3) && g(3) <= y);
   BOOST_CHECK_THROW(f.wn_extent(7000.0, x, y), Exception);
+}
+
+// Origin: review pass 1, A17 and A18
+BOOST_AUTO_TEST_CASE(cache_size_and_second_load)
+{
+  std::string fname = absco_data_dir() + "/aer/CO2_06200-06201_v0.0_init.nc";
+  // Was a division by zero at the first read
+  CHECK_THROW_EXCEPTION_CONTAINS(AbscoAer(fname, 1.0, 0),
+                                 "Cache_nline needs to be at least 1");
+  AbscoAer f(fname);
+  int nb = f.number_broadener();
+  BOOST_REQUIRE(nb > 0);
+  // The broadeners were added a second time
+  f.load_file(fname);
+  BOOST_CHECK_EQUAL(f.number_broadener(), nb);
+}
+
+// Origin: review pass 1, A17
+BOOST_AUTO_TEST_CASE(no_broadener_given)
+{
+  // A table without broadener needs no broadener VMR
+  AbscoAer f(absco_data_dir() + "/aer/CH4_06200-06201_v0.0_init.nc");
+  BOOST_REQUIRE_EQUAL(f.number_broadener(), 0);
+  DoubleWithUnit p(50000, "Pa"), t(250, "K");
+  Array<double, 1> one(1), none(0);
+  one = 0.01;
+  double expected =
+      f.absorption_cross_section(
+           6200.5, p, t, ArrayWithUnit<double, 1>(one, units::dimensionless))
+          .value;
+  BOOST_CHECK(expected > 0);
+  BOOST_CHECK_CLOSE(
+      f.absorption_cross_section(
+           6200.5, p, t, ArrayWithUnit<double, 1>(none, units::dimensionless))
+          .value,
+      expected, 1e-10);
+  AutoDerivativeWithUnit<double> td(AutoDerivative<double>(250, 0, 1),
+                                    units::K);
+  AutoDerivative<double> r =
+      f.absorption_cross_section(
+           6200.5, p, td,
+           ArrayAdWithUnit<double, 1>(ArrayAd<double, 1>(0, 1),
+                                      units::dimensionless))
+          .value;
+  BOOST_CHECK_CLOSE(r.value(), expected, 1e-10);
+  BOOST_CHECK_EQUAL(r.number_variable(), 1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

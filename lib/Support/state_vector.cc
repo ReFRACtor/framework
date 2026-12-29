@@ -1,9 +1,8 @@
 #include "state_vector.h"
 #include <cmath>
-#include "spectrum_effect.h"
 #include "fp_exception.h"
-#include <boost/lexical_cast.hpp>
 #include "fp_serialize_support.h"
+#include "state_vector_observer.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -32,6 +31,7 @@ FP_OBSERVER_SERIALIZE(StateVector);
 #include "aerosol_extinction.h"
 #include "aerosol_property.h"
 #include "sample_grid.h"
+#include "spectrum_effect.h"
 
 void state_vector_add_observer_instrument(StateVector& Sv, Instrument& inst)
 {
@@ -177,8 +177,9 @@ void StateVector::check_finite(const blitz::Array<double, 1>& X,
 }
 
 //-----------------------------------------------------------------------
-/// Update the state vector. This version sets the covariance to a
-/// dummy identity matrix that is the same size as state().
+/// Update the state vector. This version keeps the covariance if it
+/// has the size of X, and otherwise sets it to a dummy identity matrix
+/// of that size.
 //-----------------------------------------------------------------------
 
 void StateVector::update_state(const blitz::Array<double, 1>& X)
@@ -262,7 +263,7 @@ Array<std::string, 1> StateVector::state_vector_name() const
     if(i < static_cast<int>(default_sv_names.size())) {
       res(i) = default_sv_names[static_cast<std::size_t>(i)];
     } else {
-      res(i) = "State vector " + boost::lexical_cast<std::string>(i + 1);
+      res(i) = "State vector " + std::to_string(i + 1);
     }
   }
 

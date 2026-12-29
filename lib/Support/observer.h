@@ -232,8 +232,9 @@ public:
 
   void add_observer_and_keep_reference(boost::shared_ptr<Observer<T>>& Obs)
   {
-    ref_list.push_back(Obs);
+    // First, it throws if the observer refuses
     add_observer(*Obs);
+    ref_list.push_back(Obs);
   }
 
   //-----------------------------------------------------------------------
@@ -360,13 +361,15 @@ protected:
   }
 
   //-----------------------------------------------------------------------
-  /// Remove an observer
+  /// Remove an observer. One that isn't registered here isn't told: it
+  /// may be attached to another object, and would detach from that one.
   //-----------------------------------------------------------------------
 
   void remove_observer_do(Observer<T>& Obs, T& t)
   {
     PointerEqual p(Obs.this_obj.get());
-    olist.remove_if(p);
+    if(olist.remove_if(p) == 0)
+      return;
     Obs.notify_remove(t);
     Obs.notify_remove();
   }
@@ -374,7 +377,8 @@ protected:
   void remove_observer_do(Observer<T>& Obs)
   {
     PointerEqual p(Obs.this_obj.get());
-    olist.remove_if(p);
+    if(olist.remove_if(p) == 0)
+      return;
     Obs.notify_remove();
   }
 

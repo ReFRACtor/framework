@@ -19,7 +19,7 @@ public:
   { // Nothing to do
   }
   void print(std::ostream& Os) const override { Os << "GroundImpBase"; }
-  GroundImpBase(const GroundImpBase& V) = default;
+  GroundImpBase(const GroundImpBase&) = delete;
   GroundImpBase& operator=(const GroundImpBase&) = delete;
 protected:
   //-----------------------------------------------------------------------

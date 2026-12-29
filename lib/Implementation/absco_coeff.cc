@@ -120,6 +120,11 @@ void AbscoCoeff::load_file()
       << "  Table_scale size: " << table_scale_.size() << "\n";
     throw e;
   }
+  if(cache_nline < 1) {
+    Exception e;
+    e << "Cache_nline needs to be at least 1, but it is " << cache_nline;
+    throw e;
+  }
   cache_double_lbound = 0;
   cache_double_ubound = 0;
   cache_float_lbound = 0;
@@ -128,6 +133,14 @@ void AbscoCoeff::load_file()
   // Reset caches
   read_cache_float.reference(blitz::Array<float, 2>());
   read_cache_double.reference(blitz::Array<double, 2>());
+
+  // An object can be given another file, which doesn't have to have the
+  // broadeners, the extents or the grids of the one before.
+  bname.clear();
+  bvmr.clear();
+  extent_range.resize(0, 0);
+  extent_index.resize(0, 0);
+  clear_grid_cache();
 
   // Read optional metadata
   if(hfile->has_object("Extent_Ranges")) {
@@ -167,8 +180,6 @@ void AbscoCoeff::load_file()
   cross_sec_coeff.reference(
       hfile->read_field<double, 3>("Cross_Section_coeffs"));
 
-  // This may have a "\0" in it, so we create a string twice, the
-  // second one ends at the first "\0".
   field_name = "Cross_Section_repvecs";
   // Determine if data is float or double. We use this to optimize the
   // read.
@@ -279,12 +290,12 @@ void AbscoCoeff::wn_index(double Wn_in, int& Wn_index, double& F) const
   const double* wnptr = std::lower_bound(extent.first, extent.second, Wn_in);
   if(wnptr == extent.first) {
     F = 0.0;
-    Wn_index = 0;
   } else {
     F = (Wn_in - *(wnptr - 1)) / (*wnptr - *(wnptr - 1));
     --wnptr;
-    Wn_index = static_cast<int>(wnptr - wnfront);
   }
+  // An extent doesn't have to start at the first wavenumber of the table
+  Wn_index = static_cast<int>(wnptr - wnfront);
 }
 
 // See base class for description
@@ -311,20 +322,12 @@ Array<double, 3> AbscoCoeff::read_double(double Wn_in) const
 }
 
 // See base class for description
-Array<float, 3> AbscoCoeff::read_float(double Wn_in) const
+Array<float, 3> AbscoCoeff::read_float(double /*Wn_in*/) const
 {
   // Temp, we'll skip float. The test data from Matt is double, and
   // read_float is just read_double with a different type. We can
   // fill this in once read_double is debugged fully
   throw Exception("Not implemented yet");
-  double f;
-  int wi;
-  wn_index(Wn_in, wi, f);
-  if(wi < cache_float_lbound || wi >= cache_float_ubound ||
-     ((wi + 1) < wngrid.rows() && (wi + 1) >= cache_float_ubound))
-    read_block<float>(wi);
-  return read_cache<float>()(Range::all(), Range::all(), Range::all(),
-                             wi - cache_float_lbound);
 }
 
 //-----------------------------------------------------------------------

@@ -14,7 +14,8 @@ public:
   AltitudeHydrostatic(const boost::shared_ptr<Pressure>& P,
 		      const boost::shared_ptr<Temperature>& T,
 		      const DoubleWithUnit& Latitude, 
-		      const DoubleWithUnit& Surface_height);
+		      const DoubleWithUnit& Surface_height,
+		      const int Num_sublayer = 10);
   virtual void add_observer(Observer<Altitude>& Obs);
   virtual void remove_observer(Observer<Altitude>& Obs);
   virtual AutoDerivativeWithUnit<double> 

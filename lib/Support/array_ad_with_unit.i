@@ -71,7 +71,7 @@ def __getitem__(self, index):
     elif(isinstance(sel_vals, ArrayAd_double_3)):
         return ArrayAdWithUnit_double_3(sel_vals, self.units)
     else:
-        raise NonImplementedError("__getitem__ limited to extracting slices of up to 3 dimensions, for type AutoDerivativeDouble")
+        raise NotImplementedError("__getitem__ limited to extracting slices of up to 3 dimensions, for type AutoDerivativeDouble")
   
 def __setitem__(self, index, val):
     raise NotImplementedError("Setting values not yet implemented as it would require multiple data copies")

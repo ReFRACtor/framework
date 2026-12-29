@@ -36,8 +36,6 @@ BOOST_AUTO_TEST_CASE(basic)
   BOOST_CHECK_MATRIX_CLOSE_TOL(mapped_calc.value(), mapped_expt, 1e-10);
 
   // Check serialization if supported
-  if(!have_serialize_supported())
-    return;
 
   std::string serial_str = serialize_write_string(at_indexes);
 

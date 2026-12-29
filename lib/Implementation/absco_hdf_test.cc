@@ -349,9 +349,6 @@ BOOST_AUTO_TEST_CASE(cache_boundary)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
-
   boost::shared_ptr<AbscoHdf> a = boost::make_shared<AbscoHdf>(
       absco_data_dir() + "/legacy/o2_v151005_cia_mlawer_v151005r1_narrow.h5");
   std::string d = serialize_write_string(a);
@@ -386,4 +383,18 @@ BOOST_AUTO_TEST_CASE(serialization)
         ar->absorption_cross_section(12929.94, pv(i), tv(i), bva).value, 1e-4);
   }
 }
+// Origin: review pass 1, A17 and A18
+BOOST_AUTO_TEST_CASE(cache_size_and_second_load)
+{
+  std::string fname =
+      absco_data_dir() + "/legacy/o2_v151005_cia_mlawer_v151005r1_narrow.h5";
+  // Was a division by zero at the first read
+  CHECK_THROW_EXCEPTION_CONTAINS(AbscoHdf(fname, 1.0, 0),
+                                 "Cache_nline needs to be at least 1");
+  AbscoHdf f(fname);
+  // The broadener was added a second time
+  f.load_file(fname);
+  BOOST_CHECK_EQUAL(f.number_broadener(), 1);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

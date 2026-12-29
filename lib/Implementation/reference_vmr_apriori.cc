@@ -3,6 +3,7 @@
 #include "old_constant.h"
 #include "linear_interpolate.h"
 #include "fp_logger.h"
+#include <cmath>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -75,7 +76,7 @@ DoubleWithUnit ReferenceVmrApriori::model_tropopause_altitude() const
   blitz::Array<double, 1> lapse_rates(model_altitude.rows());
   lapse_rates(0) = 0.0;
   double min_temp_val = max(model_temperature);
-  double min_temp_idx = -1;
+  int min_temp_idx = -1;
   for(int i = 1; i < model_altitude.rows(); i++) {
     // Lapse rate
     lapse_rates(i) = (model_temperature(i) - model_temperature(i - 1)) /
@@ -105,16 +106,17 @@ DoubleWithUnit ReferenceVmrApriori::model_tropopause_altitude() const
       // Check if mean lapse rate at the 2 km above the current level does not exceeed the threshold
       double lr_sum = 0;
       int avg_idx = chk_idx;
-      double avg_alt;
-      do {
+      double avg_alt = lay_alt;
+      while(avg_idx + 1 < lapse_rates.rows() &&
+            avg_alt < (lay_alt + mean_lapse_rate_region_alt)) {
         avg_idx++;
         avg_alt = 0.5 * (model_altitude(avg_idx) + model_altitude(avg_idx - 1));
         lr_sum += lapse_rates(avg_idx);
-      } while(avg_idx < lapse_rates.rows() &&
-              avg_alt < (lay_alt + mean_lapse_rate_region_alt));
+      }
 
-      double lr_mean = lr_sum / (avg_idx - chk_idx);
-      if(lr_mean >= lapse_rate_threshold) {
+      // The highest level has nothing above it to check
+      if(avg_idx > chk_idx &&
+         lr_sum / (avg_idx - chk_idx) >= lapse_rate_threshold) {
         lr_idx = chk_idx;
         break;
       }
@@ -125,7 +127,14 @@ DoubleWithUnit ReferenceVmrApriori::model_tropopause_altitude() const
   if(lr_idx < 2) {
     Logger::warning() << "Could not determine tropopause altitude using lapse "
                          "rate, falling back to minimum temperature";
-    lr_idx = static_cast<int>(min_temp_idx);
+    lr_idx = min_temp_idx;
+  }
+  if(lr_idx < 2) {
+    Exception err;
+    err << "Can not determine the tropopause altitude: the model profile has "
+        << "no temperature minimum above its second level between "
+        << tropopause_max_press << " and " << tropopause_min_press << " Pa";
+    throw err;
   }
 
   // Altitude at which lapse rate == lr
@@ -133,10 +142,20 @@ DoubleWithUnit ReferenceVmrApriori::model_tropopause_altitude() const
       0.5 * (model_altitude(lr_idx - 1) + model_altitude(lr_idx - 2));
   double lr_alt = 0.5 * (model_altitude(lr_idx) + model_altitude(lr_idx - 1));
 
-  double ztrop =
-      last_lr_alt + (lr_alt - last_lr_alt) *
-                        (lapse_rate_threshold - lapse_rates(lr_idx - 1)) /
-                        (lapse_rates(lr_idx) - lapse_rates(lr_idx - 1));
+  const double lr_change = lapse_rates(lr_idx) - lapse_rates(lr_idx - 1);
+  double ztrop = last_lr_alt;
+  if(lr_change != 0)
+    ztrop += (lr_alt - last_lr_alt) *
+             (lapse_rate_threshold - lapse_rates(lr_idx - 1)) / lr_change;
+  // With hardly any change of the lapse rate this extrapolates to anywhere
+  if(!(lr_change != 0 && ztrop > model_altitude(0) &&
+       ztrop <= model_altitude(model_altitude.rows() - 1))) {
+    Exception err;
+    err << "Can not determine the tropopause altitude: the lapse rate of the "
+        << "model profile doesn't reach " << lapse_rate_threshold
+        << " K/km near " << lr_alt << " km";
+    throw err;
+  }
   ztrop = ztrop / (1 - ztrop / radius); // convert H to Z
 
   return DoubleWithUnit(ztrop, "km");
@@ -185,8 +204,15 @@ const blitz::Array<double, 1> ReferenceVmrApriori::effective_altitude() const
 
 double ReferenceVmrApriori::age_of_air(double altitude) const
 {
-  double mod_tropo_alt = model_tropopause_altitude().convert(units::km).value;
+  return age_of_air(altitude,
+                    model_tropopause_altitude().convert(units::km).value);
+}
 
+// The same for a tropopause altitude (km) that is already calculated, so it
+// isn't searched again for each level.
+double ReferenceVmrApriori::age_of_air(double altitude,
+                                       double mod_tropo_alt) const
+{
   double fl = obs_latitude / 22;
   double aoa = 0.313 - 0.085 * exp(-std::pow((obs_latitude - 49) / 18, 2)) -
                0.268 * exp(-1.42 * altitude / (altitude + mod_tropo_alt)) * fl /
@@ -286,9 +312,10 @@ ReferenceVmrApriori::apply_secular_trend(const blitz::Array<double, 1>& vmr,
     trend = 0.0;
   }
 
+  double mod_tropo_alt = model_tropopause_altitude().convert(units::km).value;
   Array<double, 1> secular_vmr(vmr.shape());
   for(int lev_idx = 0; lev_idx < vmr.rows(); lev_idx++) {
-    double aoa = age_of_air(model_altitude(lev_idx));
+    double aoa = age_of_air(model_altitude(lev_idx), mod_tropo_alt);
     secular_vmr(lev_idx) = vmr(lev_idx) * (1 + trend * (time_diff - aoa));
     if(gas_name == "HF")
       secular_vmr(lev_idx) =
@@ -325,10 +352,11 @@ ReferenceVmrApriori::apply_seasonal_cycle(const blitz::Array<double, 1>& vmr,
     amplitude = 0.0;
   }
 
+  double mod_tropo_alt = model_tropopause_altitude().convert(units::km).value;
   Array<double, 1> seasonal_vmr(vmr.shape());
   for(int lev_idx = 0; lev_idx < vmr.rows(); lev_idx++) {
     double zobs = model_altitude(lev_idx);
-    double aoa = age_of_air(zobs);
+    double aoa = age_of_air(zobs, mod_tropo_alt);
     double sca;
     if(gas_name == "CO2") {
       // seasonal variation

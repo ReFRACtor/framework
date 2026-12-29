@@ -7,6 +7,7 @@
 #include "absco_hdf.h"
 #include "default_constant.h"
 #include "altitude.h"
+#include "absorber_vmr_level.h"
 #include <cstdlib>
 
 using namespace FullPhysics;
@@ -46,12 +47,15 @@ void snap_ad(const std::string& Name, const ArrayAd<double, 1>& V)
 {
   REFRACTOR_CHECK_SNAPSHOT(Name + "_value", V.value());
   if(V.number_variable() > 0) {
-    Array<double, 1> js(V.number_variable());
+    Array<double, 1> js(V.number_variable()), scale(js.shape());
     js = 0;
+    scale = 0;
     for(int i = 0; i < V.rows(); ++i)
-      for(int j = 0; j < js.rows(); ++j)
+      for(int j = 0; j < js.rows(); ++j) {
         js(j) += V.jacobian()(i, j);
-    REFRACTOR_CHECK_SNAPSHOT(Name + "_jacobian_sum", js);
+        scale(j) += std::abs(V.jacobian()(i, j));
+      }
+    REFRACTOR_CHECK_SNAPSHOT_SCALE(Name + "_jacobian_sum", js, 1e-10, scale);
   }
 }
 }
@@ -273,8 +277,6 @@ BOOST_AUTO_TEST_CASE(wavenumber_not_finite)
 BOOST_AUTO_TEST_CASE(serialization)
 {
   secondIndex i2;
-  if(!have_serialize_supported())
-    return;
 
   AbsorberAbsco& a = dynamic_cast<AbsorberAbsco&>(*config_absorber);
   serialize_write("absorber_absco.xml", config_absorber);
@@ -330,30 +332,68 @@ BOOST_AUTO_TEST_CASE(serialization)
   ArrayAd<double, 2> od_2 = ar->optical_depth_each_layer(wn, spec_index);
   BOOST_CHECK_MATRIX_CLOSE(od_1.jacobian(), od_2.jacobian());
 }
+// Origin: review pass 1, A9
+BOOST_AUTO_TEST_CASE(settings_that_change_the_answer)
+{
+  AbsorberAbsco& a = dynamic_cast<AbsorberAbsco&>(*config_absorber);
+  boost::shared_ptr<Altitude> alt = fixture_find<Altitude>(
+      "lambertian_example_config.bin.gz", "AltitudeHydrostatic");
+  std::vector<boost::shared_ptr<Altitude>> altv(1, alt);
+  boost::shared_ptr<Constant> c = boost::make_shared<DefaultConstant>();
+  auto absorber = [&](const std::string& Water_name, int Nsub) {
+    std::vector<boost::shared_ptr<AbsorberVmr>> vmrv;
+    std::vector<boost::shared_ptr<GasAbsorption>> gav;
+    for(const char* g : {"CO2", "H2O"}) {
+      std::string name = (std::string(g) == "H2O" ? Water_name : g);
+      vmrv.emplace_back(boost::make_shared<AbsorberVmrLevel>(
+          config_pressure,
+          a.absorber_vmr(g)->vmr_grid(*config_pressure).value(), name));
+      gav.push_back(a.gas_absorption_ptr(g));
+    }
+    return boost::make_shared<AbsorberAbsco>(
+        vmrv, config_pressure, config_temperature, altv, gav, c, Nsub);
+  };
+  // Without two sublayers the optical depth was zero
+  for(int nsub : {-4, 0, 1})
+    CHECK_THROW_EXCEPTION_CONTAINS(absorber("H2O", nsub),
+                                   "needs to be at least 2, but it is " +
+                                       std::to_string(nsub));
+  // An odd number is rounded down
+  BOOST_CHECK_MATRIX_CLOSE_TOL(
+      absorber("H2O", 3)->optical_depth_each_layer_nder(6200, 0),
+      absorber("H2O", 2)->optical_depth_each_layer_nder(6200, 0), 1e-14);
+  // Water in lower case is water
+  auto upper = absorber("H2O", 10), lower = absorber("h2o", 10);
+  Array<double, 1> wet(upper->specific_humidity_layer().value.value());
+  BOOST_REQUIRE(max(wet) > 0);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(lower->specific_humidity_layer().value.value(),
+                               wet, 1e-14);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(lower->h2o_vmr_sublayer().value.value(),
+                               upper->h2o_vmr_sublayer().value.value(), 1e-14);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(absorber_absco_aer, TwoBroadenerConfigurationFixture)
 BOOST_AUTO_TEST_CASE(two_broadener_optical_depth_each_layer)
 {
-  secondIndex i2;
-  // This include a two broadener case, a 1 broadener case, and no
-  // broadener case to check the logic for all of these.
-
-  // Test 2 broadener
+  // A two broadener table (O2 at 6200.1), a one broadener table and a
+  // gas without a table go through different code. The one with derivatives
+  // and the one without must agree.
+  // The two broadener table's own values are checked in absco_aer_test.cc:
+  // its cross sections at 6200.1 cm^-1 are so small that the optical depth
+  // is 0.
+  // Origin: review pass 1, T7 (the values were only printed)
   AbsorberAbsco& a =
       *(boost::dynamic_pointer_cast<AbsorberAbsco>(config_absorber));
-  Array<double, 1> od_calc_1(
-      sum(a.optical_depth_each_layer(6200.10, 0).value(), i2));
-  Array<double, 1> od_calc_2(
-      sum(a.optical_depth_each_layer_nder(6200.10, 0), i2));
-  std::cerr << od_calc_1;
-  std::cerr << od_calc_2;
-  // Test one broadener
-  Array<double, 1> od_calc_3(
-      sum(a.optical_depth_each_layer(4820.0, 2).value(), i2));
-  Array<double, 1> od_calc_4(
-      sum(a.optical_depth_each_layer_nder(4820.0, 2), i2));
-  std::cerr << od_calc_3;
-  std::cerr << od_calc_4;
+  Array<double, 2> od_1(a.optical_depth_each_layer(6200.10, 0).value().copy());
+  Array<double, 2> od_1_nder(a.optical_depth_each_layer_nder(6200.10, 0));
+  BOOST_CHECK_EQUAL(od_1.rows(), a.number_layer());
+  BOOST_CHECK_EQUAL(od_1.cols(), a.number_species());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(od_1, od_1_nder, 1e-14);
+  Array<double, 2> od_2(a.optical_depth_each_layer(4820.0, 2).value().copy());
+  Array<double, 2> od_2_nder(a.optical_depth_each_layer_nder(4820.0, 2));
+  BOOST_CHECK(max(od_2) > 1e-4);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(od_2, od_2_nder, 1e-12 * max(od_2));
 }
 BOOST_AUTO_TEST_SUITE_END()

@@ -530,4 +530,20 @@ BOOST_AUTO_TEST_CASE(null_entries_dropped_on_load)
   BOOST_CHECK_EQUAL(o2->v(), 3);
 }
 
+// Origin: review pass 1, S30. The observer was kept although it wasn't added.
+BOOST_AUTO_TEST_CASE(refused_observer_not_kept)
+{
+  Array<double, 1> a(2), b(2);
+  a = 0, 0;
+  b = 0.1, 1;
+  boost::shared_ptr<PressureSigma> p(new PressureSigma(a, b, 1e5));
+  StateVector sv1, sv2;
+  sv1.add_observer(*p);
+  boost::shared_ptr<Observer<StateVector>> obs(p);
+  const long before = p.use_count();
+  CHECK_THROW_EXCEPTION_CONTAINS(sv2.add_observer_and_keep_reference(obs),
+                                 "can only be attached to one state vector");
+  BOOST_CHECK_EQUAL(p.use_count(), before);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

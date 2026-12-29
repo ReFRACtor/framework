@@ -56,4 +56,20 @@ BOOST_AUTO_TEST_CASE(bad_input_message)
                             lidort_msg);
 }
 
+// Origin: review pass 1, A20
+BOOST_AUTO_TEST_CASE(zero_temperature)
+{
+  // Was NaN
+  CHECK_THROW_EXCEPTION_CONTAINS(planck(1000.0, 0.0),
+                                 "the temperature needs to be positive");
+  // The gradient is an input, so it can be constant
+  Array<double, 1> g(1);
+  g = 2;
+  const Array<double, 1>& gradient = g;
+  CHECK_THROW_EXCEPTION_CONTAINS(planck(1000.0, 0.0, gradient),
+                                 "the temperature needs to be positive");
+  BOOST_CHECK_CLOSE(planck(1000.0, 290.0, gradient).value(),
+                    planck(1000.0, 290.0), 1e-10);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

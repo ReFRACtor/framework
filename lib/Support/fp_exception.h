@@ -357,7 +357,7 @@ inline void range_check_inclusive(
 }
 
 //-----------------------------------------------------------------------
-/// Check Min <= Val.
+/// Check Min <= Val. A NaN is refused, as by the other checks.
 //-----------------------------------------------------------------------
 
 template<class T>
@@ -365,7 +365,7 @@ inline void
 range_min_check(const T& Val, const std::type_identity_t<T>& Min,
                 std::source_location Loc = std::source_location::current())
 {
-  if(Val < Min)
+  if(Val != Val || Val < Min)
     detail::range_error(Val, &Min, static_cast<const T*>(nullptr), false, Loc);
 }
 

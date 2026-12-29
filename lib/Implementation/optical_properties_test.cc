@@ -202,4 +202,29 @@ BOOST_AUTO_TEST_CASE(rt_basis_checks)
       "this time");
 }
 
+// Origin: review pass 1, A12
+BOOST_AUTO_TEST_CASE(no_gases)
+{
+  // The gas row of the intermediate Jacobian held what was in memory. Leave
+  // something there that isn't zero.
+  ArrayAd<double, 1> ray(3, 2);
+  ray.value() = 0.1;
+  ray.jacobian() = 0.01;
+  ArrayAd<double, 2> gas;
+  for(int i = 0; i < 20; ++i) {
+    {
+      std::vector<Array<double, 3>> junk;
+      for(int j = 0; j < 20; ++j) {
+        junk.emplace_back(3, 2, 2);
+        junk.back() = std::numeric_limits<double>::quiet_NaN();
+      }
+    }
+    OpticalPropertiesWrtRt o;
+    o.initialize(ray, gas);
+    Array<double, 3> j(o.intermediate_jacobian());
+    BOOST_REQUIRE_EQUAL(j.depth(), 2);
+    BOOST_CHECK(all(j(Range::all(), 0, Range::all()) == 0));
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

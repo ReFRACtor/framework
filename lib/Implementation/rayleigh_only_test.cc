@@ -1,6 +1,5 @@
 #include "serialized_configuration_fixture.h"
 #include "radiative_transfer.h"
-#include "output_hdf.h"
 #include "unit_test_support.h"
 
 using namespace FullPhysics;

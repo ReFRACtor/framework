@@ -1,5 +1,6 @@
 #pragma once
 #include "printable.h"
+#include "expandvars.h"
 #include "fp_exception.h"
 #include "linear_algebra.h"
 #include "array_with_unit.h"
@@ -55,6 +56,16 @@ public:
   //-----------------------------------------------------------------------
   bool has_attribute(const std::string& Aname) const;
 
+  //-----------------------------------------------------------------------
+  /// True if a dataset has one of the attributes read_units reads.
+  //-----------------------------------------------------------------------
+  bool has_units(const std::string& Dataname) const
+  {
+    return has_attribute(Dataname + "/Unit") ||
+           has_attribute(Dataname + "/units") ||
+           has_attribute(Dataname + "/Units");
+  }
+
   Unit read_units(const std::string& Dataname) const;
   template<int D>
   blitz::TinyVector<int, D> read_shape(const std::string& Dataname) const;
@@ -65,11 +76,6 @@ public:
   template<class T, int D>
   ArrayWithUnit<T, D> read_field_with_unit(const std::string& Dataname,
                                            const Unit& Default_unit) const;
-  template<class T, int D>
-  ArrayWithUnit<T, D>
-  read_field_with_unit(const std::string& Dataname,
-                       const blitz::TinyVector<int, D>& Start,
-                       const blitz::TinyVector<int, D>& Size) const;
   template<class T, int D>
   ArrayWithUnit<T, D>
   read_field_with_unit(const std::string& Dataname, const Unit& Default_unit,
@@ -134,13 +140,14 @@ public:
   const std::string& file_name() const { return fname; }
 
   //-----------------------------------------------------------------------
-  /// Return true if the given file is an HDF file.
+  /// Return true if the given file is an HDF file. The name is expanded
+  /// as in the constructor.
   //-----------------------------------------------------------------------
 
   static bool is_hdf(const std::string& Fname)
   {
     try {
-      return H5::H5File::isHdf5(Fname);
+      return H5::H5File::isHdf5(expandvars(Fname));
     } catch(const H5::FileIException& e) {
       FullPhysics::Exception err;
       err << "Error determining if file: " << Fname
@@ -646,23 +653,6 @@ HdfFile::read_field_with_unit(const std::string& Dataname) const
 
 //-----------------------------------------------------------------------
 /// Read a given field, along with metadata describing the units.
-//  With a start and size given.
-//-----------------------------------------------------------------------
-
-template<class T, int D>
-inline ArrayWithUnit<T, D>
-HdfFile::read_field_with_unit(const std::string& Dataname,
-                              const blitz::TinyVector<int, D>& Start,
-                              const blitz::TinyVector<int, D>& Size) const
-{
-  ArrayWithUnit<T, D> res;
-  res.data.reference(read_field<T, D>(Dataname, Start, Size));
-  res.units = read_units(Dataname);
-  return res;
-}
-
-//-----------------------------------------------------------------------
-/// Read a given field, along with metadata describing the units.
 /// Some data might be missing the units metadata field. For this
 /// variant of read_field_with_unit, this won't be treated as an
 /// error, but rather we will use the given default units instead.
@@ -675,10 +665,7 @@ HdfFile::read_field_with_unit(const std::string& Dataname,
 {
   ArrayWithUnit<T, D> res;
   res.value.reference(read_field<T, D>(Dataname));
-  if(!has_attribute(Dataname + "/Unit") && !has_attribute(Dataname + "/Units"))
-    res.units = Default_unit;
-  else
-    res.units = read_units(Dataname);
+  res.units = has_units(Dataname) ? read_units(Dataname) : Default_unit;
   return res;
 }
 
@@ -695,10 +682,7 @@ HdfFile::read_field_with_unit(const std::string& Dataname,
 {
   ArrayWithUnit<T, D> res;
   res.value.reference(read_field<T, D>(Dataname, Start, Size));
-  if(!has_attribute(Dataname + "/Unit") && !has_attribute(Dataname + "/Units"))
-    res.units = Default_unit;
-  else
-    res.units = read_units(Dataname);
+  res.units = has_units(Dataname) ? read_units(Dataname) : Default_unit;
   return res;
 }
 
@@ -721,8 +705,9 @@ HdfFile::read_field(const std::string& Dataname,
 }
 
 //-----------------------------------------------------------------------
-/// Read a given scalar field. This is a array of size 1, which we
-/// return just the value in.
+/// Read a given scalar field. This is a scalar, or an array of any rank
+/// with 1 element, which we return just the value in. Any other size is
+/// an error.
 //-----------------------------------------------------------------------
 
 template<class T>
@@ -731,7 +716,15 @@ inline T HdfFile::read_field(const std::string& Dataname) const
   try {
     using namespace H5;
     DataSet d = h->openDataSet(Dataname);
-    DataSpace ds = d.getSpace();
+    // The read fills in every element of the dataset, whatever room
+    // there is
+    const hssize_t n = d.getSpace().getSimpleExtentNpoints();
+    if(n != 1) {
+      Exception en;
+      en << "The field " << Dataname << " in the file '" << file_name()
+         << "' has " << n << " elements, a scalar was expected";
+      throw en;
+    }
     T res;
     d.read(&res, pred_arr<T>());
     return res;
@@ -747,7 +740,14 @@ inline T HdfFile::read_field(const std::string& Dataname) const
 template<>
 inline std::string HdfFile::read_field(const std::string& Dataname) const
 {
-  return read_field<std::string, 1>(Dataname)(0);
+  const blitz::Array<std::string, 1> res(read_field<std::string, 1>(Dataname));
+  if(res.rows() != 1) {
+    Exception en;
+    en << "The field " << Dataname << " in the file '" << file_name()
+       << "' has " << res.rows() << " elements, a scalar was expected";
+    throw en;
+  }
+  return res(0);
 }
 
 //-----------------------------------------------------------------------

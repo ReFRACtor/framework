@@ -1,5 +1,7 @@
 #pragma once
+#include "fp_exception.h"
 #include <map>
+#include <vector>
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -48,13 +50,15 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// Return bin that "x" falls into.
+  /// Return bin that "x" falls into. An error if there are no bins.
   //-----------------------------------------------------------------------
 
   const T& operator[](double x) const
   {
     using Itype = std::map<double, T>::const_iterator;
     Itype i = val.lower_bound(x);
+    if(val.empty())
+      throw Exception("BinMap has no bins");
     if(i == val.end())
       return val.rbegin()->second;
     else
@@ -64,6 +68,8 @@ public:
   {
     using Itype = std::map<double, T>::iterator;
     Itype i = val.lower_bound(x);
+    if(val.empty())
+      throw Exception("BinMap has no bins");
     if(i == val.end())
       return val.rbegin()->second;
     else

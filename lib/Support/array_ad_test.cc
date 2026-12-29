@@ -258,4 +258,61 @@ BOOST_AUTO_TEST_CASE(swap_by_value)
   BOOST_CHECK_EQUAL(d2.gradient()(0), 1.0);
 }
 
+// Origin: review pass 1, S8. The columns were compared with the rows.
+BOOST_AUTO_TEST_CASE(to_array_not_square)
+{
+  ArrayAd<double, 2> a(2, 3, 4);
+  a.value() = 1.5;
+  a.jacobian() = 0;
+  a.jacobian()(1, 2, 3) = 2.5;
+  Array<AutoDerivative<double>, 2> r = a.to_array();
+  BOOST_CHECK_EQUAL(r.rows(), 2);
+  BOOST_CHECK_EQUAL(r.cols(), 3);
+  BOOST_CHECK_EQUAL(r(1, 2).value(), 1.5);
+  BOOST_CHECK_EQUAL(r(1, 2).gradient()(3), 2.5);
+  Array<double, 2> v(3, 3);
+  Array<double, 3> j(3, 2, 4);
+  v = 0;
+  j = 0;
+  CHECK_THROW_EXCEPTION_CONTAINS(auto_derivative(v, j), "Jac cols: 2");
+}
+
+// Origin: review pass 1, S9
+BOOST_AUTO_TEST_CASE(assign_auto_derivative)
+{
+  ArrayAd<double, 1> a(2, 3);
+  a.value() = 0;
+  a.jacobian() = 1;
+  Array<double, 1> g(3);
+  g = 1, 2, 3;
+  a = AutoDerivative<double>(5.0, g);
+  BOOST_CHECK_EQUAL(a.value()(1), 5.0);
+  BOOST_CHECK_EQUAL(a.jacobian()(1, 2), 3);
+  // A constant has no gradient, this read outside of it
+  a = AutoDerivative<double>(6.0);
+  BOOST_CHECK_EQUAL(a.value()(1), 6.0);
+  BOOST_CHECK_EQUAL(max(abs(a.jacobian())), 0);
+  BOOST_CHECK_EQUAL(a.number_variable(), 3);
+  // The gradient has no place here, it was dropped
+  ArrayAd<double, 1> c(2, 0);
+  c.value() = 1;
+  CHECK_THROW_EXCEPTION_CONTAINS(c = AutoDerivative<double>(5.0, g),
+                                 "Trying to assign Jacobian with 3 variables");
+  BOOST_CHECK_EQUAL(c.value()(0), 1);
+}
+
+// Origin: review pass 1, S10. A part of this one ended the process in a
+// debug build.
+BOOST_AUTO_TEST_CASE(value_without_variables)
+{
+  Array<double, 1> v(3);
+  v = 1, 2, 3;
+  ArrayAd<double, 1> a(v, 0);
+  BOOST_CHECK(a.is_constant());
+  BOOST_CHECK_EQUAL(a.number_variable(), 0);
+  ArrayAd<double, 1> s(a(Range(0, 1)));
+  BOOST_CHECK_EQUAL(s.rows(), 2);
+  BOOST_CHECK(s.is_constant());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -31,7 +31,10 @@ public:
     return *this;
   }
   ~ArrayAdWithUnit() override = default;
-  void print(std::ostream& Os) const { Os << "ArrayAdWithUnit"; }
+  void print(std::ostream& Os) const
+  {
+    Os << "ArrayAdWithUnit:\n" << value << "\n" << units;
+  }
   ArrayAd<T, D> value;
   Unit units;
 

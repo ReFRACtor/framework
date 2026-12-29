@@ -63,7 +63,6 @@ public:
                               boost::make_shared<StateMappingLinear>())
   {
     blitz::Array<double, 1> coeff_t(1);
-    blitz::Array<bool, 1> used_t(1);
     coeff_t(0) = Coeff;
     init(coeff_t, in_map);
   }
@@ -74,7 +73,7 @@ public:
 
   virtual std::string state_vector_name_i(int i) const
   {
-    return "Coeff" + boost::lexical_cast<std::string>(i + 1);
+    return "Coeff" + std::to_string(i + 1);
   }
 
   void
@@ -251,7 +250,6 @@ public:
                               boost::make_shared<StateMappingLinear>())
   {
     blitz::Array<double, 1> coeff_t(1);
-    blitz::Array<bool, 1> used_t(1);
     coeff_t(0) = Coeff;
     init(coeff_t, in_map);
   }
@@ -262,7 +260,7 @@ public:
 
   virtual std::string state_vector_name_i(int i) const
   {
-    return "Coeff" + boost::lexical_cast<std::string>(i + 1);
+    return "Coeff" + std::to_string(i + 1);
   }
 
   void

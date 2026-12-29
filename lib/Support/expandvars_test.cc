@@ -26,22 +26,62 @@ BOOST_AUTO_TEST_CASE(basic)
   const char* home = getenv("HOME");
   if(home)
     BOOST_CHECK_EQUAL(expandvars("~/hi"), std::string(home) + "/hi");
-  // A command substitution gives its first word
-  BOOST_CHECK_EQUAL(expandvars("$(echo first second)"), "first");
   unsetenv("REFRACTOR_EXPANDVARS_TEST_A");
   unsetenv("REFRACTOR_EXPANDVARS_TEST_B");
 }
 
-// Origin: plan FT9 step 4f, bug list row 92
-BOOST_AUTO_TEST_CASE(no_words)
+// Origin: review pass 1, S2. wordexp split a name at blanks, ran $(...) and
+// refused ( ) & | ; < >.
+BOOST_AUTO_TEST_CASE(literal)
 {
-  // Nothing to expand gives an empty string, as the shell does
-  BOOST_CHECK_EQUAL(expandvars(""), "");
+  setenv("REFRACTOR_EXPANDVARS_TEST_A", "/a b/$HOME/~", 1);
+  for(const char* s : {"",
+                       "with blank.h5",
+                       "tab\tx",
+                       "$(echo first second)",
+                       "`ls`",
+                       "a|b",
+                       "p_(paren) & < > ; {x}.h5",
+                       "back\\slash",
+                       "*.h5",
+                       "'q' \"r",
+                       "a~",
+                       "a/~",
+                       "~x/a",
+                       "$",
+                       "a$",
+                       "$$",
+                       "$1",
+                       "${}",
+                       "${",
+                       "${A",
+                       "${A:-b}",
+                       "a b$"})
+    BOOST_CHECK_EQUAL(expandvars(s), s);
+  // What a variable has isn't expanded again
+  BOOST_CHECK_EQUAL(expandvars("${REFRACTOR_EXPANDVARS_TEST_A}/x"),
+                    "/a b/$HOME/~/x");
+  BOOST_CHECK_EQUAL(
+      expandvars("$REFRACTOR_EXPANDVARS_TEST_A.h5$REFRACTOR_EXPANDVARS_TEST_A"),
+      "/a b/$HOME/~.h5/a b/$HOME/~");
+  unsetenv("REFRACTOR_EXPANDVARS_TEST_A");
+}
+
+// Origin: review pass 1, S2
+BOOST_AUTO_TEST_CASE(unset_variable)
+{
   unsetenv("REFRACTOR_EXPANDVARS_TEST_UNSET");
-  BOOST_CHECK_EQUAL(expandvars("${REFRACTOR_EXPANDVARS_TEST_UNSET}"), "");
-  // A syntax error is still an Exception naming the string
-  CHECK_THROW_EXCEPTION_CONTAINS(expandvars("a|b"),
-                                 "expandvars failed for string 'a|b'");
+  for(const char* s : {"${REFRACTOR_EXPANDVARS_TEST_UNSET}",
+                       "a/$REFRACTOR_EXPANDVARS_TEST_UNSET/b"}) {
+    CHECK_THROW_EXCEPTION_CONTAINS(expandvars(s),
+                                   "'REFRACTOR_EXPANDVARS_TEST_UNSET' is not "
+                                   "set");
+    CHECK_THROW_EXCEPTION_CONTAINS(expandvars(s), s);
+  }
+  // Set to nothing is set
+  setenv("REFRACTOR_EXPANDVARS_TEST_UNSET", "", 1);
+  BOOST_CHECK_EQUAL(expandvars("a${REFRACTOR_EXPANDVARS_TEST_UNSET}b"), "ab");
+  unsetenv("REFRACTOR_EXPANDVARS_TEST_UNSET");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

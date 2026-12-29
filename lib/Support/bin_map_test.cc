@@ -44,4 +44,13 @@ BOOST_AUTO_TEST_CASE(creator_and_values)
   BOOST_CHECK_EQUAL(cbi[1.5], 2);
 }
 
+// Origin: review pass 1, S30
+BOOST_AUTO_TEST_CASE(bin_map_empty)
+{
+  BinMap<int> m;
+  const BinMap<int>& mc = m;
+  CHECK_THROW_EXCEPTION_CONTAINS(m[1.0], "BinMap has no bins");
+  CHECK_THROW_EXCEPTION_CONTAINS(mc[1.0], "BinMap has no bins");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

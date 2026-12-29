@@ -89,7 +89,7 @@ public:
 
   void print(std::ostream& Os) const override;
 
-  GroundBrdf(const GroundBrdf&) = default;
+  GroundBrdf(const GroundBrdf&) = delete;
   GroundBrdf& operator=(const GroundBrdf&) = delete;
   ~GroundBrdf() override = default;
 protected:

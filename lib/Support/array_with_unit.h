@@ -129,23 +129,7 @@ public:
     return ArrayWithUnit<T, D - 1>(value(i1, i2, i3), units);
   }
 
-  template<class I, class J>
-  ArrayWithUnit<T, D - 2> operator()(I i1, J i2, J i3) const
-  {
-    return ArrayWithUnit<T, D - 2>(value(i1, i2, i3), units);
-  }
-  template<class I, class J>
-  ArrayWithUnit<T, D - 2> operator()(J i1, I i2, J i3) const
-  {
-    return ArrayWithUnit<T, D - 2>(value(i1, i2, i3), units);
-  }
-  template<class I, class J>
-  ArrayWithUnit<T, D - 2> operator()(J i1, J i2, I i3) const
-  {
-    return ArrayWithUnit<T, D - 2>(value(i1, i2, i3), units);
-  }
-
-  // Specializations to resolve ambiguous overloads
+  // One range and two indexes
   ArrayWithUnit<T, D - 2> operator()(blitz::Range i1, int i2, int i3) const
   {
     return ArrayWithUnit<T, D - 2>(value(i1, i2, i3), units);

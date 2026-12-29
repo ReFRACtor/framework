@@ -64,8 +64,6 @@ BOOST_AUTO_TEST_CASE(log_mapping)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Array<double, 1> t(2);
   t = 290, 300;
   auto st = boost::make_shared<SurfaceTemperatureDirect>(
@@ -74,6 +72,18 @@ BOOST_AUTO_TEST_CASE(serialization)
       serialize_write_string(st));
   BOOST_CHECK_CLOSE(r->surface_temperature(1).value.value(), 300.0, 1e-12);
   BOOST_CHECK_EQUAL(r->surface_temperature(1).units.name(), units::K.name());
+}
+
+// Origin: review pass 1, A17
+BOOST_AUTO_TEST_CASE(sensor_index_out_of_range)
+{
+  Array<double, 1> t(1);
+  t = 290;
+  SurfaceTemperatureDirect st(ArrayWithUnit<double, 1>(t, units::K));
+  CHECK_THROW_EXCEPTION_CONTAINS(st.surface_temperature(3),
+                                 "Value:           3");
+  CHECK_THROW_EXCEPTION_CONTAINS(st.surface_temperature(-1),
+                                 "Value:           -1");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

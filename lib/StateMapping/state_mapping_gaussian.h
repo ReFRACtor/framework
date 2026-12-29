@@ -12,8 +12,12 @@ namespace FullPhysics {
   retrieval view  while using the calculated values for the forward
   model view.
 
+  The coefficients are the desired total optical depth (or its log),
+  and then the center and the width, as fractions of the surface
+  pressure, of each of one or more Gaussians.
+
   Note that due to the scaling by total optical depth performed in
-  this class, it is only suitable for Absorbers.
+  this class, it is only suitable for aerosols.
 
   For additional information see docs for StateMapping class.
 *******************************************************************/

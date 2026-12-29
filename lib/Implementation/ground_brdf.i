@@ -30,10 +30,6 @@ public:
         BRDF_WEIGHT_SLOPE_INDEX = 6
   };
 
-  GroundBrdf(const blitz::Array<double, 2>& Coeffs,
-             const ArrayWithUnit<double, 1>& Ref_points,
-             const std::vector<std::string>& Desc_band_names,
-             boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
   virtual ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const;
   virtual int number_spectrometer() const;
   virtual const int number_weight_parameters() const;

@@ -25,6 +25,8 @@ public:
   }
   void write(log_level l, const std::string& v);
   void write(log_level l, const char* v) { write(l, std::string(v)); }
+  // So a message that ends with the character '\n' is written out too
+  void write(log_level l, char v) { write(l, std::string(1, v)); }
 
   //-----------------------------------------------------------------------
   /// Underlying stream, can be null if no underlying stream.

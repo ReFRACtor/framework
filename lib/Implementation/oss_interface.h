@@ -234,7 +234,7 @@ public:
     : fixed_inputs(Fixed_inputs)
   {
   }
-  ~OssMasters() { cppdestrwrapper(); }
+  ~OssMasters();
   void init(double spec_domain_tolerance = 0.001);
   boost::shared_ptr<OssModifiedOutputs>
   run_fwd_model(int Channel_index,

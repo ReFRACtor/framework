@@ -1,6 +1,7 @@
 #pragma once
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
+#include <iterator>
 #include <map>
 #include "auto_derivative.h"
 
@@ -79,9 +80,16 @@ private:
 class ScatteringMomentInterpolate
   : public Printable<ScatteringMomentInterpolate> {
 public:
+  //-----------------------------------------------------------------------
+  /// Constructor. This takes iterators to give the wave numbers and the
+  /// scattering matrices. At least two wave numbers are needed.
+  //-----------------------------------------------------------------------
   template<class I1, class I2>
   ScatteringMomentInterpolate(I1 xstart, I1 xend, I2 ystart)
   {
+    if(std::distance(xstart, xend) < 2)
+      throw Exception("ScatteringMomentInterpolate needs the scattering "
+                      "moments for at least two wave numbers");
     while(xstart != xend) {
       double x0 = *xstart++;
       const blitz::Array<double, 2>& y0 = *ystart++;

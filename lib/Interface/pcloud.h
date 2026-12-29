@@ -6,7 +6,10 @@
 
 namespace FullPhysics {
 /****************************************************************/ /**
-  This class represents the pressure of the cloud center under observation. 
+  This class represents the pressure of the cloud under observation, one
+  value for each sensor. The calculation with a cloud has a reflecting
+  surface at this pressure, so it is the pressure of an effective cloud
+  top (see PressureWithCloudHandling).
 *******************************************************************/
 class Pcloud : public Printable<Pcloud>,
                virtual public StateVectorObserver,
@@ -23,7 +26,8 @@ public:
   }
 
   //-----------------------------------------------------------------------
-  /// Return pressure of the top of the cloud
+  /// Return pressure of the cloud, where the atmosphere ends when there
+  /// is a cloud.
   //-----------------------------------------------------------------------
 
   virtual AutoDerivativeWithUnit<double>

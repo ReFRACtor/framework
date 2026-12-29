@@ -6,6 +6,7 @@
 #include <boost/iostreams/filter/gzip.hpp>
 #include <stdexcept>
 #include <fstream>
+#include <locale>
 #include <memory>
 #include <system_error>
 #include <sstream>
@@ -41,7 +42,11 @@ protected:
   /// streambuf.
   //-----------------------------------------------------------------------
 
-  FilteringOstream() : std::ostream(&sb) {}
+  FilteringOstream() : std::ostream(&sb)
+  {
+    // The numbers in an archive don't depend on the program's locale
+    imbue(std::locale::classic());
+  }
 
   //-----------------------------------------------------------------------
   /// Underlying ofstream.
@@ -79,6 +84,7 @@ protected:
   FilteringIstream(const std::string& Fname)
     : std::istream(&sb), f(Fname.c_str())
   {
+    imbue(std::locale::classic());
   }
 
   //-----------------------------------------------------------------------
@@ -483,6 +489,8 @@ std::string SWIG_MAPPER_NAMESPACE::serialize_write_string(
   PtrSerializeScope scope;
   mark_pointer(Obj);
   std::ostringstream os;
+  // The numbers in an archive don't depend on the program's locale
+  os.imbue(std::locale::classic());
   {
     boost::archive::polymorphic_xml_oarchive oa(os);
     oa << boost::serialization::make_nvp("geocal_object", Obj);
@@ -591,6 +599,7 @@ SWIG_MAPPER_NAMESPACE::serialize_read_generic_string(
 {
 #ifdef SWIG_HAVE_BOOST_SERIALIZATION
   std::istringstream is(Data);
+  is.imbue(std::locale::classic());
   boost::archive::polymorphic_xml_iarchive ia(is);
   boost::shared_ptr<GenericObject> obj;
   ia >> boost::serialization::make_nvp("geocal_object", obj);

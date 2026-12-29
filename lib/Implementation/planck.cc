@@ -1,4 +1,5 @@
 #include "planck.h"
+#include <cmath>
 
 using namespace blitz;
 using namespace FullPhysics;
@@ -13,12 +14,27 @@ void planckfunction_plus(const double* wavenumber, const double* temperature,
                          bool* fail, const int* message_len, char* message);
 }
 
+namespace {
+// The Fortran code refuses a negative temperature, but returns NaN for one that
+// is zero
+void check_temperature(double temperature)
+{
+  if(temperature == 0 || std::isnan(temperature)) {
+    Exception err;
+    err << "planck: the temperature needs to be positive, but it is "
+        << temperature << " K";
+    throw err;
+  }
+}
+}
+
 /// Computes the black body function value using the planck function for a given wavenumber (cm^-1) and temperature (K).
 /// Result value will be in W/m^2/sr/cm^-1
 ///
 /// Does not compute the derivative.
 double FullPhysics::planck(double wn, double temperature)
 {
+  check_temperature(temperature);
   double bbfunc;
   int smallv;
   bool fail;
@@ -43,8 +59,9 @@ double FullPhysics::planck(double wn, double temperature)
 /// Computes the derivative of the black body radiation with respect to temperature. Multiplies this by
 /// the passed in gradient for use in the return value.
 AutoDerivative<double> FullPhysics::planck(double wn, double temperature,
-                                           Array<double, 1>& gradient)
+                                           const Array<double, 1>& gradient)
 {
+  check_temperature(temperature);
   double bbfunc;
   double deriv_bbfunc;
   int smallv;

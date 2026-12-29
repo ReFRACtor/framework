@@ -109,22 +109,22 @@ public:
   virtual ArrayAd<double, 2> aerosol_fraction() const = 0;
 
   //-----------------------------------------------------------------------
-  /// Returns the portion of the total phase function attributable to
-  /// aerosols. This is the summation over particles multiplied by the
-  /// fraction of aerosol.
+  /// Compute the portion of the total phase function attributable to
+  /// rayleigh scattering. This returns the Rayleigh Greek Moments matrix
+  /// multiplied by the fraction of rayleigh.
   ///
-  /// Output dimensions: num_moments x num_layers x num_scattering
+  /// Returned dimensions: num_moments x num_layers x num_scattering
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 3>
   rayleigh_phase_function_moments_portion(int num_scattering) const = 0;
 
   //-----------------------------------------------------------------------
-  /// Compute the portion of the total phase function attributable to
-  /// rayleigh scattering. This returns the Rayleigh Greek Moments matrix
-  /// multiplied by the fraction of rayleigh.
+  /// Returns the portion of the total phase function attributable to
+  /// aerosols. This is the summation over particles multiplied by the
+  /// fraction of aerosol.
   ///
-  /// Returned dimensions: num_moments x num_layers x num_scattering
+  /// Output dimensions: num_moments x num_layers x num_scattering
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 3>

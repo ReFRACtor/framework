@@ -202,6 +202,10 @@ public:
   }
   void print(std::ostream& Os) const { Os << "LinearInterpolate"; }
   static std::string name() { return "linear linear"; }
+
+  /// The range of x of the data. There has to be some.
+  const TX& x_min() const { return inter.begin()->second->x_min(); }
+  const TX& x_max() const { return inter.rbegin()->first; }
 private:
   std::map<TX, boost::shared_ptr<InterpolatePoint<TX, TY>>> inter;
   BehaviorOutOfRange out_of_range = OUT_OF_RANGE_EXTRAPOLATE;

@@ -1,6 +1,8 @@
 #include "ascii_table_file.h"
 #include "global_fixture.h"
 #include "unit_test_support.h"
+#include <fstream>
+#include <locale>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -61,6 +63,44 @@ BOOST_AUTO_TEST_CASE(print)
   std::string s = ascii_file.print_to_string();
   BOOST_CHECK(s.contains("AsciiTableFile"));
   BOOST_CHECK(s.contains("21485 x 2"));
+}
+
+// Origin: review pass 1, S25
+BOOST_AUTO_TEST_CASE(comments_and_errors)
+{
+  add_file_to_cleanup("ascii_table_file.txt");
+  auto write = [](const std::string& s) {
+    std::ofstream("ascii_table_file.txt") << s;
+  };
+  write("# header\n\n1.5 2 # a comment\n  3 4\n");
+  Array<double, 2> expect(2, 2);
+  expect = 1.5, 2, 3, 4;
+  BOOST_CHECK_MATRIX_CLOSE(AsciiTableFile("ascii_table_file.txt").data(),
+                           expect);
+  // More numbers than the first row has, fewer, and something else
+  write("1 2\n3 4 5\n");
+  CHECK_THROW_EXCEPTION_CONTAINS(AsciiTableFile("ascii_table_file.txt"),
+                                 "the line '3 4 5' has 3 numbers");
+  write("1 2\n3\n");
+  CHECK_THROW_EXCEPTION_CONTAINS(AsciiTableFile("ascii_table_file.txt"),
+                                 "the line '3' has 1 numbers");
+  write("1 2\n3 x\n");
+  CHECK_THROW_EXCEPTION_CONTAINS(AsciiTableFile("ascii_table_file.txt"),
+                                 "isn't a number");
+  CHECK_THROW_EXCEPTION_CONTAINS(AsciiTableFile("ascii_table_no_such_file.txt"),
+                                 "Trouble opening the file");
+}
+
+// Origin: review pass 1, S25. This read on until the counter overflowed, and
+// gave an empty table.
+BOOST_AUTO_TEST_CASE(skip_rows)
+{
+  add_file_to_cleanup("ascii_table_file_skip.txt");
+  std::ofstream("ascii_table_file_skip.txt") << "a b\n1 2\n3 4\n";
+  Array<double, 2> expect(2, 2);
+  expect = 1, 2, 3, 4;
+  BOOST_CHECK_MATRIX_CLOSE(
+      AsciiTableFile("ascii_table_file_skip.txt", 1).data(), expect);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

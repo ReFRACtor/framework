@@ -13,11 +13,15 @@ namespace {
 /// element. With Q attached to a state vector its Jacobian gives the
 /// columns, whatever mapping or interpolation lies between. Without,
 /// the columns are the derivatives by the elements Index themselves.
+///
+/// Quantity_first_col and Quantity_num_col give the columns that belong to
+/// Q, which are more than Index's for the emissivity and reflectivity.
 //-----------------------------------------------------------------------
 
 void fill_jacobian(const Array<double, 2>& Dy_dq, const ArrayAd<double, 1>& Q,
                    const Array<int, 1>& Index, int First_col,
-                   const std::string& Name, Array<double, 2>& Jac)
+                   const std::string& Name, Array<double, 2>& Jac,
+                   int Quantity_first_col, int Quantity_num_col)
 {
   if(!Q.is_constant() && Q.number_variable() != Jac.cols()) {
     Exception e;
@@ -26,6 +30,22 @@ void fill_jacobian(const Array<double, 2>& Dy_dq, const ArrayAd<double, 1>& Q,
       << Jac.cols();
     throw e;
   }
+  if(!Q.is_constant())
+    // The columns are the elements in the order of the retrieval flags. A
+    // state vector in another order would give columns of zeros.
+    for(int col = 0; col < Q.number_variable(); ++col) {
+      if(col >= Quantity_first_col &&
+         col < Quantity_first_col + Quantity_num_col)
+        continue;
+      if(any(Q.jacobian()(Range::all(), col) != 0)) {
+        Exception e;
+        e << "OssForwardModel: " << Name << " depends on element " << col
+          << " of the state vector, but the retrieval flags give it the "
+          << Quantity_num_col << " elements from " << Quantity_first_col
+          << " on. The state vector must have the order of the flags.";
+        throw e;
+      }
+    }
   for(int i = 0; i < Index.rows(); ++i) {
     int col = First_col + i;
     if(Q.is_constant()) {
@@ -222,7 +242,8 @@ Spectrum OssForwardModel::radiance(int sensor_index,
     Array<int, 1> temp_levels(oss_levels(retrieval_flags->temp_levels()));
     fill_jacobian(
         Array<double, 2>(cast<double>(modified_outputs->xk_temp.value)),
-        temperature_grid.value, temp_levels, sv_idx, "the temperature", jac);
+        temperature_grid.value, temp_levels, sv_idx, "the temperature", jac,
+        sv_idx, temp_levels.rows());
     sv_idx += temp_levels.rows();
 
     Array<bool, 1> skin_temp_sensors(retrieval_flags->skin_temp_sensors());
@@ -241,7 +262,8 @@ Spectrum OssForwardModel::radiance(int sensor_index,
           q(0) = skin_temp;
           Array<int, 1> index(1);
           index = 0;
-          fill_jacobian(dy_dq, q, index, sv_idx, "the skin temperature", jac);
+          fill_jacobian(dy_dq, q, index, sv_idx, "the skin temperature", jac,
+                        sv_idx, 1);
         }
         sv_idx++;
       }
@@ -269,7 +291,8 @@ Spectrum OssForwardModel::radiance(int sensor_index,
       }
       fill_jacobian(dy_dvmr, vmr_grid[gas_index],
                     oss_levels(gas_levels[gas_index]), sv_idx,
-                    "the VMR of " + vmr[gas_index]->gas_name(), jac);
+                    "the VMR of " + vmr[gas_index]->gas_name(), jac, sv_idx,
+                    gas_levels[gas_index].rows());
       sv_idx += gas_levels[gas_index].rows();
       gas_jacob_index++;
     }
@@ -293,10 +316,13 @@ Spectrum OssForwardModel::radiance(int sensor_index,
       throw Exception("OssForwardModel: the retrieval flags have the "
                       "emissivity of a ground that gives the reflectivity, or "
                       "the reverse");
-    fill_jacobian(dy_demis, q, emis_points, sv_idx, "the emissivity", jac);
+    const int first_col = sv_idx;
+    const int num_col = emis_points.rows() + refl_points.rows();
+    fill_jacobian(dy_demis, q, emis_points, sv_idx, "the emissivity", jac,
+                  first_col, num_col);
     sv_idx += emis_points.rows();
     fill_jacobian(Array<double, 2>(-dy_demis), q, refl_points, sv_idx,
-                  "the reflectivity", jac);
+                  "the reflectivity", jac, first_col, num_col);
     sv_idx += refl_points.rows();
 
     if(sv_idx != num_state_variables) {

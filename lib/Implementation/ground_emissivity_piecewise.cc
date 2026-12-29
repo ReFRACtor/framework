@@ -1,7 +1,7 @@
 #include "ground_emissivity_piecewise.h"
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
-#include <boost/lexical_cast.hpp>
+#include <format>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -31,7 +31,7 @@ std::string GroundEmissivityPiecewise::sub_state_identifier() const
 std::string GroundEmissivityPiecewise::state_vector_name_i(int i) const
 {
   return "Ground Emissivity Piecewise at " +
-         boost::lexical_cast<std::string>(spectral_points_.value(i)) + " " +
+         std::format("{:.17g}", spectral_points_.value(i)) + " " +
          spectral_points_.units.name();
 }
 

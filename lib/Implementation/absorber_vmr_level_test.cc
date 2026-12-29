@@ -3,6 +3,7 @@
 #include "unit_test_support.h"
 #include "snapshot_test_support.h"
 #include "pressure_sigma.h"
+#include <locale>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -82,6 +83,31 @@ BOOST_AUTO_TEST_CASE(error_checks)
   CHECK_THROW_EXCEPTION_CONTAINS(
       a.volume_mixing_ratio(pressure->pressure_grid()(0).value),
       "does not match VMR forward model grid size");
+}
+
+namespace {
+class DecimalComma : public std::numpunct<char> {
+protected:
+  char do_decimal_point() const override { return ','; }
+  char do_thousands_sep() const override { return '.'; }
+  std::string do_grouping() const override { return "\3"; }
+};
+}
+
+// Origin: review pass 1, A23
+BOOST_AUTO_TEST_CASE(state_vector_name_other_locale)
+{
+  Array<double, 1> v(2), p(2);
+  v = 1e-4;
+  p = 10000, 123456;
+  AbsorberVmrLevel avmr(boost::make_shared<PressureSigma>(p, 123456), v, "CO2");
+  std::string expected = avmr.state_vector_name_i(1);
+  BOOST_CHECK_EQUAL(expected, "CO2 linear VMR at 1234.560 hPa");
+  const std::locale old =
+      std::locale::global(std::locale(std::locale(), new DecimalComma));
+  std::string name = avmr.state_vector_name_i(1);
+  std::locale::global(old);
+  BOOST_CHECK_EQUAL(name, expected);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

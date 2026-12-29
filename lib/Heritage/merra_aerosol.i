@@ -11,6 +11,7 @@
 %import "double_with_unit.i"
 %import "pressure.i"
 %import "aerosol.i"
+%import "relative_humidity.i"
 %import "composite_initial_guess.i"
 %fp_shared_ptr(FullPhysics::MerraAerosol);
 

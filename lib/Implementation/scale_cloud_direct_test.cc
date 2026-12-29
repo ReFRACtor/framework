@@ -62,13 +62,21 @@ BOOST_AUTO_TEST_CASE(log_mapping)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Array<double, 1> s(2);
   s = 0.5, 1.5;
   auto sc = boost::make_shared<ScaleCloudDirect>(s);
   auto r = serialize_read_string<ScaleCloudDirect>(serialize_write_string(sc));
   BOOST_CHECK_CLOSE(r->scale_cloud(1).value(), 1.5, 1e-12);
+}
+
+// Origin: review pass 1, A17
+BOOST_AUTO_TEST_CASE(sensor_index_out_of_range)
+{
+  Array<double, 1> f(1);
+  f = 0.5;
+  ScaleCloudDirect sc(f);
+  CHECK_THROW_EXCEPTION_CONTAINS(sc.scale_cloud(3), "Value:           3");
+  CHECK_THROW_EXCEPTION_CONTAINS(sc.scale_cloud(-1), "Value:           -1");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

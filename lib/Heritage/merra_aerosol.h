@@ -5,6 +5,7 @@
 #include "hdf_file.h"
 #include "pressure.h"
 #include "composite_initial_guess.h"
+#include "relative_humidity.h"
 
 namespace FullPhysics {
 /****************************************************************/ /**

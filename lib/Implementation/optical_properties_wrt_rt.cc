@@ -80,6 +80,9 @@ void OpticalPropertiesWrtRt::initialize_with_jacobians(
   // Create mapping of intermediate jacobians to input jacobians for
   // each layer
   intermediate_jacobian_.resize(num_layers, num_interm_jac, num_inp_jac);
+  // Without gases nothing below sets the gas row
+  if(num_inp_jac != 0)
+    intermediate_jacobian_ = 0;
 
   // Gas optical depth per particle ArrayAd will be set to be a constant
   // and hence have no jacobian portion, this is due to the fact that

@@ -50,6 +50,18 @@ GroundCoxmunkPlusLambertian::GroundCoxmunkPlusLambertian(
   initialize(proxied);
 }
 
+//-----------------------------------------------------------------------
+/// The proxied grounds tell their own observers of the change, and we
+/// tell ours.
+//-----------------------------------------------------------------------
+
+void GroundCoxmunkPlusLambertian::update_sub_state(
+    const ArrayAd<double, 1>& Sv_sub, const blitz::Array<double, 2>& Cov_sub)
+{
+  SubStateVectorProxy::update_sub_state(Sv_sub, Cov_sub);
+  Observable<Ground>::notify_update_do(*this);
+}
+
 ArrayAd<double, 1>
 GroundCoxmunkPlusLambertian::surface_parameter(const double wn,
                                                const int spec_index) const
@@ -57,6 +69,9 @@ GroundCoxmunkPlusLambertian::surface_parameter(const double wn,
   ArrayAd<double, 1> spars = coxmunk_->surface_parameter(wn, spec_index);
   AutoDerivative<double> lamb_param =
       lambertian_->surface_parameter(wn, spec_index)(0);
+  // The Cox-Munk part has no derivatives if the windspeed isn't retrieved
+  if(spars.is_constant() && !lamb_param.is_constant())
+    spars.resize_number_variable(lamb_param.number_variable());
   spars(2) = lamb_param;
   return spars;
 }

@@ -52,8 +52,6 @@ BOOST_AUTO_TEST_CASE(explicit_inverse_wrong_shape)
 
 BOOST_AUTO_TEST_CASE(serialize)
 {
-  if(!have_serialize_supported())
-    return;
   blitz::Array<double, 2> basis_matrix(3, 2);
   basis_matrix = 1., 0., 0.5, 0.5, 0, 1;
   blitz::Array<double, 2> inv_expt(2, 3);

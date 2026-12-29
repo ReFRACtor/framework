@@ -129,7 +129,7 @@ public:
     for(int i = 0; i < D; ++i)
       s2(static_cast<unsigned int>(i)) =
           val.shape()(static_cast<unsigned int>(i));
-    s2(D) = nvar;
+    s2(D) = std::max(nvar, 1);
     jac.resize(s2);
     if(is_const)
       jac = 0;
@@ -357,9 +357,19 @@ public:
   ArrayAd& operator=(const AutoDerivative<T>& V)
   {
     ARRAY_AD_DIAGNOSTIC_MSG;
+    // Checked before anything is written, so the object is unchanged
+    // after a throw.
+    if(!V.is_constant() && number_variable() != V.number_variable()) {
+      Exception e;
+      e << "Trying to assign Jacobian with " << V.number_variable()
+        << " variables to size " << number_variable() << "\n";
+      throw e;
+    }
     val = V.value();
     blitz::IndexPlaceholder<D> ig;
-    if(!is_constant())
+    if(V.is_constant())
+      jac = 0;
+    else
       jac = V.gradient()(ig);
     return *this;
   }

@@ -74,9 +74,16 @@ using namespace FullPhysics;
 using namespace blitz;
 
 namespace {
-// A wavenumber in the first band (the O2 A band) of the fixtures; every
-// entry uses spectral index 0.
-const double wn = 13000.0;
+// The wavenumber and spectral index the optical properties and RTs are
+// evaluated at. CO2 doesn't absorb in the O2 A band (its ABSCO table doesn't
+// cover it), so its columns are 0 there: the strong CO2 band is where the
+// derivative with respect to the CO2 is checked.
+struct SpectralPoint {
+  double wn;
+  int spec_index;
+};
+const SpectralPoint a_band = {.wn = 13000.0, .spec_index = 0};
+const SpectralPoint strong_co2 = {.wn = 4820.0, .spec_index = 2};
 
 //-----------------------------------------------------------------------
 // One function per interface: the value, with its Jacobian, as a rank 1
@@ -99,49 +106,54 @@ ArrayAd<double, 1> ad_altitude(const Altitude& A, const Pressure& P)
 {
   return A.altitude_grid(P).value;
 }
-ArrayAd<double, 1> ad_absorber(const Absorber& A)
+ArrayAd<double, 1> ad_absorber(const Absorber& A, const SpectralPoint& P)
 {
-  return flatten(A.optical_depth_each_layer(wn, 0));
+  return flatten(A.optical_depth_each_layer(P.wn, P.spec_index));
 }
-ArrayAd<double, 1> ad_aerosol_extinction(const Aerosol& A)
+ArrayAd<double, 1> ad_aerosol_extinction(const Aerosol& A,
+                                         const SpectralPoint& P)
 {
-  return flatten(A.extinction_optical_depth_each_layer(wn));
+  return flatten(A.extinction_optical_depth_each_layer(P.wn));
 }
-ArrayAd<double, 1> ad_aerosol_scattering(const Aerosol& A)
+ArrayAd<double, 1> ad_aerosol_scattering(const Aerosol& A,
+                                         const SpectralPoint& P)
 {
-  return flatten(A.scattering_optical_depth_each_layer(wn));
+  return flatten(A.scattering_optical_depth_each_layer(P.wn));
 }
-ArrayAd<double, 1> ad_aerosol_property(const AerosolProperty& A)
+ArrayAd<double, 1> ad_aerosol_property(const AerosolProperty& A,
+                                       const SpectralPoint& P)
 {
-  return A.extinction_coefficient_each_layer(wn);
+  return A.extinction_coefficient_each_layer(P.wn);
 }
 ArrayAd<double, 1> ad_aerosol_ext(const AerosolExtinctionImpBase& A)
 {
   return A.aerosol_extinction();
 }
-ArrayAd<double, 1> ad_rayleigh(const Rayleigh& R)
+ArrayAd<double, 1> ad_rayleigh(const Rayleigh& R, const SpectralPoint& P)
 {
-  return R.optical_depth_each_layer(wn, 0);
+  return R.optical_depth_each_layer(P.wn, P.spec_index);
 }
-ArrayAd<double, 1> ad_ground(const Ground& G)
+ArrayAd<double, 1> ad_ground(const Ground& G, const SpectralPoint& P)
 {
-  return G.surface_parameter(wn, 0);
+  return G.surface_parameter(P.wn, P.spec_index);
 }
-ArrayAd<double, 1> ad_atm_od(const RtAtmosphere& A)
+ArrayAd<double, 1> ad_atm_od(const RtAtmosphere& A, const SpectralPoint& P)
 {
-  return A.optical_depth_wrt_state_vector(wn, 0);
+  return A.optical_depth_wrt_state_vector(P.wn, P.spec_index);
 }
-ArrayAd<double, 1> ad_atm_ssa(const RtAtmosphere& A)
+ArrayAd<double, 1> ad_atm_ssa(const RtAtmosphere& A, const SpectralPoint& P)
 {
-  return A.single_scattering_albedo_wrt_state_vector(wn, 0);
+  return A.single_scattering_albedo_wrt_state_vector(P.wn, P.spec_index);
 }
-ArrayAd<double, 1> ad_rt(const RadiativeTransferSingleWn& R)
+ArrayAd<double, 1> ad_rt(const RadiativeTransferSingleWn& R,
+                         const SpectralPoint& P)
 {
-  return R.stokes_and_jacobian_single_wn(wn, 0);
+  return R.stokes_and_jacobian_single_wn(P.wn, P.spec_index);
 }
-Array<double, 1> rt_value(const RadiativeTransferSingleWn& R)
+Array<double, 1> rt_value(const RadiativeTransferSingleWn& R,
+                          const SpectralPoint& P)
 {
-  return R.stokes_single_wn(wn, 0);
+  return R.stokes_single_wn(P.wn, P.spec_index);
 }
 ArrayAd<double, 1> ad_sample_grid(const SampleGrid& S)
 {
@@ -226,20 +238,44 @@ Array<double, 2> rt_stokes_coefficient(const ConfigurationFixture& F)
   return low->stokes_coefficient()->stokes_coefficient().value().copy();
 }
 
+// Elements of the lambertian fixture's state vector, one of each kind.
+const int sv_co2 = 10; // in the middle of the profile
+const int sv_h2o = 20;
+const int sv_psurf = 21;
+const int sv_temperature = 22;
+const int sv_aerosol = 24; // kahn_2b
+const int sv_ice = 34;
+const int sv_albedo_a_band = 35;
+const int sv_albedo_strong_co2 = 39;
+const int sv_dispersion = 41;
+
 // The lambertian fixture's epsilon for a sample of its 47 state vector
-// elements, one of each kind (CO2 in the middle, H2O, surface pressure,
-// temperature, two aerosol types, the A band albedo and dispersion), 0
-// for the others, which leaves them out: the finite difference costs two
-// evaluations per element, each about 0.2 s in Debug when it includes the
-// gas optical depth.
-Array<double, 1> sample_columns(const Array<double, 1>& Eps)
+// elements, 0 for the others, which leaves them out: the finite difference
+// costs two evaluations per element, each about 0.2 s in Debug when it
+// includes the gas optical depth.
+Array<double, 1> sample_columns(const Array<double, 1>& Eps,
+                                const std::vector<int>& Columns = {
+                                    sv_co2, sv_h2o, sv_psurf, sv_temperature,
+                                    sv_aerosol, sv_ice, sv_albedo_a_band,
+                                    sv_dispersion})
 {
   Array<double, 1> r(Eps.shape());
   r = 0;
-  for(int j : {10, 20, 21, 22, 24, 34, 35, 41})
-    if(j < r.rows())
-      r(j) = Eps(j);
+  for(int j : Columns)
+    r(j) = Eps(j);
   return r;
+}
+
+// The same for the strong CO2 band.
+std::vector<int> strong_co2_columns()
+{
+  return {sv_co2,
+          sv_h2o,
+          sv_psurf,
+          sv_temperature,
+          sv_aerosol,
+          sv_ice,
+          sv_albedo_strong_co2};
 }
 
 // The step for each element of a state vector: Rel times the size of the
@@ -303,6 +339,70 @@ boost::shared_ptr<PressureSigma> hand_pressure()
 
 BOOST_FIXTURE_TEST_SUITE(derivative_all, LambertianConfigurationFixture)
 
+namespace {
+// The optical properties of the atmosphere at P, and the columns that must
+// not be zero there: Gas, those of the gas absorption.
+std::vector<DerivativeEntry>
+optical_property_entries(const AtmosphereStandard& Atm, const SpectralPoint& P,
+                         const std::vector<int>& Gas, int Albedo)
+{
+  const auto& abs = Atm.absorber_ptr();
+  auto aer = boost::dynamic_pointer_cast<AerosolOptical>(Atm.aerosol_ptr());
+  BOOST_REQUIRE(aer);
+  std::vector<int> all(Gas);
+  all.insert(all.end(), {sv_aerosol, sv_ice});
+  return {
+      // The surface pressure column of the optical depths agrees to about
+      // 5e-4 (the others to 1e-6), hence 1e-3 here and below. Bug 157,
+      // accepted by the maintainer 2026-12-13: AbsorberAbsco::tau_gas_der
+      // differentiates the exact layer integral, the finite difference the
+      // quadrature on sublayer points that move with the surface pressure
+      // (script/bug_hunt/surface_pressure_fd_probe.py shows the gap shrink
+      // with more sublayers).
+      {.name = "AbsorberAbsco",
+       .f = [=] { return ad_absorber(*abs, P); },
+       .rel_tol = 1e-3,
+       .abs_tol = 1e-10,
+       .nonzero = Gas},
+      {.name = "AerosolOptical extinction",
+       .f = [=] { return ad_aerosol_extinction(*aer, P); },
+       .rel_tol = 1e-4,
+       .abs_tol = 1e-10,
+       .nonzero = {sv_aerosol, sv_ice}},
+      {.name = "AerosolOptical scattering",
+       .f = [=] { return ad_aerosol_scattering(*aer, P); },
+       .rel_tol = 1e-4,
+       .abs_tol = 1e-10,
+       .nonzero = {sv_aerosol, sv_ice}},
+      {.name = "AerosolPropertyHdf",
+       .f = [=] { return ad_aerosol_property(*aer->aerosol_property(0), P); },
+       .rel_tol = 1e-4,
+       .abs_tol = 1e-10,
+       .zero_because = "its table depends on the wavenumber only"},
+      {.name = "RayleighYoung",
+       .f = [&Atm, P] { return ad_rayleigh(*Atm.rayleigh_ptr(), P); },
+       .rel_tol = 1e-4,
+       .abs_tol = 1e-10,
+       .nonzero = {sv_psurf}},
+      {.name = "GroundLambertian",
+       .f = [&Atm, P] { return ad_ground(*Atm.ground(), P); },
+       .rel_tol = 1e-6,
+       .abs_tol = 1e-10,
+       .nonzero = {Albedo}},
+      {.name = "AtmosphereStandard optical depth",
+       .f = [&Atm, P] { return ad_atm_od(Atm, P); },
+       .rel_tol = 1e-3,
+       .abs_tol = 1e-10,
+       .nonzero = all},
+      {.name = "AtmosphereStandard single scattering albedo",
+       .f = [&Atm, P] { return ad_atm_ssa(Atm, P); },
+       .rel_tol = 2e-3,
+       .abs_tol = 1e-10,
+       .nonzero = all},
+  };
+}
+}
+
 // Origin: plan FT3(c)
 BOOST_AUTO_TEST_CASE(atmosphere)
 {
@@ -317,42 +417,28 @@ BOOST_AUTO_TEST_CASE(atmosphere)
       {.name = "PressureSigma",
        .f = [&] { return ad_pressure(*p); },
        .rel_tol = 1e-6,
-       .abs_tol = 1e-6},
+       .abs_tol = 1e-6,
+       .nonzero = {sv_psurf}},
       {.name = "TemperatureMet",
        .f = [&] { return ad_temperature(*t, *p); },
        .rel_tol = 1e-5,
-       .abs_tol = 1e-7},
+       .abs_tol = 1e-7,
+       .nonzero = {sv_psurf, sv_temperature}},
       {.name = "AbsorberVmrLevel CO2",
        .f = [&] { return ad_vmr(*abs->absorber_vmr("CO2"), *p); },
        .rel_tol = 1e-5,
-       .abs_tol = 1e-12},
+       .abs_tol = 1e-12,
+       .nonzero = {sv_co2}},
       {.name = "AbsorberVmrMet H2O",
        .f = [&] { return ad_vmr(*abs->absorber_vmr("H2O"), *p); },
        .rel_tol = 1e-5,
-       .abs_tol = 1e-12},
+       .abs_tol = 1e-12,
+       .nonzero = {sv_h2o}},
       {.name = "AltitudeHydrostatic",
        .f = [&] { return ad_altitude(*atm->altitude_ptr()[0], *p); },
        .rel_tol = 1e-5,
-       .abs_tol = 1e-6},
-      // The surface pressure column of the optical depths agrees to about
-      // 5e-4 (the others to 1e-6), hence 1e-3 here and below. Bug 157,
-      // accepted by the maintainer 2026-12-13: AbsorberAbsco::tau_gas_der
-      // differentiates the exact layer integral, the finite difference the
-      // quadrature on sublayer points that move with the surface pressure
-      // (script/bug_hunt/surface_pressure_fd_probe.py shows the gap shrink
-      // with more sublayers).
-      {.name = "AbsorberAbsco",
-       .f = [&] { return ad_absorber(*abs); },
-       .rel_tol = 1e-3,
-       .abs_tol = 1e-10},
-      {.name = "AerosolOptical extinction",
-       .f = [&] { return ad_aerosol_extinction(*aer); },
-       .rel_tol = 1e-4,
-       .abs_tol = 1e-10},
-      {.name = "AerosolOptical scattering",
-       .f = [&] { return ad_aerosol_scattering(*aer); },
-       .rel_tol = 1e-4,
-       .abs_tol = 1e-10},
+       .abs_tol = 1e-6,
+       .nonzero = {sv_psurf, sv_temperature}},
       {.name = "AerosolShapeGaussian",
        .f =
            [&] {
@@ -361,30 +447,27 @@ BOOST_AUTO_TEST_CASE(atmosphere)
                      aer->aerosol_extinction(0)));
            },
        .rel_tol = 1e-4,
-       .abs_tol = 1e-10},
-      {.name = "AerosolPropertyHdf",
-       .f = [&] { return ad_aerosol_property(*aer->aerosol_property(0)); },
-       .rel_tol = 1e-4,
-       .abs_tol = 1e-10},
-      {.name = "RayleighYoung",
-       .f = [&] { return ad_rayleigh(*atm->rayleigh_ptr()); },
-       .rel_tol = 1e-4,
-       .abs_tol = 1e-10},
-      {.name = "GroundLambertian",
-       .f = [&] { return ad_ground(*atm->ground()); },
-       .rel_tol = 1e-6,
-       .abs_tol = 1e-10},
-      {.name = "AtmosphereStandard optical depth",
-       .f = [&] { return ad_atm_od(*atm); },
-       .rel_tol = 1e-3,
-       .abs_tol = 1e-10},
-      {.name = "AtmosphereStandard single scattering albedo",
-       .f = [&] { return ad_atm_ssa(*atm); },
-       .rel_tol = 2e-3,
-       .abs_tol = 1e-10},
+       .abs_tol = 1e-10,
+       .nonzero = {sv_aerosol}},
   };
+  for(const auto& e : optical_property_entries(
+          *atm, a_band, {sv_h2o, sv_psurf, sv_temperature}, sv_albedo_a_band))
+    tab.push_back(e);
   run_table(*config_state_vector, config_state_vector->state().copy(),
             sample_columns(epsilon), tab);
+}
+
+// The optical properties in a band where the CO2 absorbs.
+// Origin: review pass 1, T5 (the CO2 columns above are 0 against 0)
+BOOST_AUTO_TEST_CASE(atmosphere_strong_co2)
+{
+  auto atm = boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
+  BOOST_REQUIRE(atm);
+  run_table(*config_state_vector, config_state_vector->state().copy(),
+            sample_columns(epsilon, strong_co2_columns()),
+            optical_property_entries(*atm, strong_co2,
+                                     {sv_co2, sv_psurf, sv_temperature},
+                                     sv_albedo_strong_co2));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -393,57 +476,103 @@ BOOST_AUTO_TEST_SUITE_END()
 // the others.
 BOOST_FIXTURE_TEST_SUITE(derivative_all_rt, LambertianConfigurationFixture)
 
-// Origin: plan FT3(c)
-BOOST_AUTO_TEST_CASE(rt)
+namespace {
+// sample_columns for an RT. The step of the aerosol elements is ten times
+// epsilon's 1e-8: the rounding error of a radiance of about 0.1 over the
+// smaller step is 1e-9, a tenth of the surface pressure column (9e-9 for
+// TwostreamRt), so the absolute tolerance would hide that column.
+Array<double, 1> rt_columns(const Array<double, 1>& Eps,
+                            const std::vector<int>& Columns)
 {
-  auto atm = boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
-  auto lsi = boost::dynamic_pointer_cast<LsiRt>(config_rt);
-  BOOST_REQUIRE(atm && lsi);
-  auto low = boost::dynamic_pointer_cast<RadiativeTransferSingleWn>(
-      lsi->low_stream_radiative_transfer());
-  auto hres = boost::dynamic_pointer_cast<HresWrapper>(
-      lsi->high_stream_radiative_transfer());
-  BOOST_REQUIRE(low && hres);
-  auto high =
-      boost::dynamic_pointer_cast<RadiativeTransferSingleWn>(hres->rt());
-  BOOST_REQUIRE(high);
-  // The RTs the two LRadRt wrap.
-  auto low_lrad = boost::dynamic_pointer_cast<LRadRt>(low);
-  auto high_lrad = boost::dynamic_pointer_cast<LRadRt>(high);
-  BOOST_REQUIRE(low_lrad && high_lrad);
-  auto low_under = low_lrad->radiative_transfer();
-  auto high_under = high_lrad->radiative_transfer();
-  auto stokes = boost::make_shared<StokesCoefficientConstant>(
-      rt_stokes_coefficient(*this));
+  Array<double, 1> r = sample_columns(Eps, Columns);
+  for(int j = sv_temperature + 1; j < sv_albedo_a_band; ++j)
+    r(j) *= 10;
+  return r;
+}
+
+const double rt_abs_tol = 2e-10;
+
+DerivativeEntry rt_entry(const std::string& Name,
+                         const boost::shared_ptr<RadiativeTransferSingleWn>& R,
+                         const SpectralPoint& P,
+                         const std::vector<int>& Nonzero)
+{
+  // 1e-3 of each column's largest derivative: the surface pressure column
+  // agrees to about 5e-4, as the absorber's own optical depth does in
+  // derivative_all/atmosphere.
+  return {.name = Name,
+          .f = [=] { return ad_rt(*R, P); },
+          .rel_tol = 1e-3,
+          .abs_tol = rt_abs_tol,
+          .value = [=] { return rt_value(*R, P); },
+          .nonzero = Nonzero};
+}
+
+boost::shared_ptr<VlidortRt> vlidort_rt_of(const ConfigurationFixture& F)
+{
+  auto atm =
+      boost::dynamic_pointer_cast<AtmosphereStandard>(F.config_atmosphere);
+  BOOST_REQUIRE(atm);
+  auto stokes =
+      boost::make_shared<StokesCoefficientConstant>(rt_stokes_coefficient(F));
   Array<double, 1> sza(3), zen(3), azm(3);
   sza = 30;
   zen = 10;
   azm = 20;
-  auto fo = boost::make_shared<FirstOrderRt>(atm, stokes, sza, zen, azm, 8, 16);
-  // The tolerances: 1e-3 of each column's largest derivative (the
-  // surface pressure column agrees to about 5e-4, as the absorber's own
-  // optical depth does in derivative_all/atmosphere), and 2e-9 for the
-  // rounding error of a difference of radiances of about 0.1 over the
-  // aerosol step of 1e-8.
-  std::vector<DerivativeEntry> tab = {
-      {.name = "TwostreamRt",
-       .f = [&] { return ad_rt(*low_under); },
-       .rel_tol = 1e-3,
-       .abs_tol = 2e-9,
-       .value = [&] { return rt_value(*low_under); }},
-      {.name = "LidortRt",
-       .f = [&] { return ad_rt(*high_under); },
-       .rel_tol = 1e-3,
-       .abs_tol = 2e-9,
-       .value = [&] { return rt_value(*high_under); }},
-      {.name = "FirstOrderRt",
-       .f = [&] { return ad_rt(*fo); },
-       .rel_tol = 1e-3,
-       .abs_tol = 2e-9,
-       .value = [&] { return rt_value(*fo); }},
-  };
+  return boost::make_shared<VlidortRt>(atm, stokes, sza, zen, azm, false, 4, 8,
+                                       false);
+}
+
+// The RTs the fixture's two LRadRt wrap, and the first order one.
+std::vector<DerivativeEntry> rt_entries(const ConfigurationFixture& F,
+                                        const SpectralPoint& P,
+                                        const std::vector<int>& Nonzero)
+{
+  auto atm =
+      boost::dynamic_pointer_cast<AtmosphereStandard>(F.config_atmosphere);
+  auto lsi = boost::dynamic_pointer_cast<LsiRt>(F.config_rt);
+  BOOST_REQUIRE(atm && lsi);
+  auto low_lrad =
+      boost::dynamic_pointer_cast<LRadRt>(lsi->low_stream_radiative_transfer());
+  auto hres = boost::dynamic_pointer_cast<HresWrapper>(
+      lsi->high_stream_radiative_transfer());
+  BOOST_REQUIRE(low_lrad && hres);
+  auto high_lrad = boost::dynamic_pointer_cast<LRadRt>(hres->rt());
+  BOOST_REQUIRE(high_lrad);
+  auto stokes =
+      boost::make_shared<StokesCoefficientConstant>(rt_stokes_coefficient(F));
+  Array<double, 1> sza(3), zen(3), azm(3);
+  sza = 30;
+  zen = 10;
+  azm = 20;
+  return {rt_entry("TwostreamRt", low_lrad->radiative_transfer(), P, Nonzero),
+          rt_entry("LidortRt", high_lrad->radiative_transfer(), P, Nonzero),
+          rt_entry("FirstOrderRt",
+                   boost::make_shared<FirstOrderRt>(atm, stokes, sza, zen, azm,
+                                                    8, 16),
+                   P, Nonzero)};
+}
+}
+
+// Origin: plan FT3(c)
+BOOST_AUTO_TEST_CASE(rt)
+{
+  std::vector<int> columns = {sv_co2,          sv_h2o,     sv_psurf,
+                              sv_temperature,  sv_aerosol, sv_ice,
+                              sv_albedo_a_band};
+  std::vector<int> nonzero(columns.begin() + 1, columns.end()); // not the CO2
   run_table(*config_state_vector, config_state_vector->state().copy(),
-            sample_columns(epsilon), tab);
+            rt_columns(epsilon, columns), rt_entries(*this, a_band, nonzero));
+}
+
+// The same where the CO2 absorbs: its derivative through each RT.
+// Origin: review pass 1, T5
+BOOST_AUTO_TEST_CASE(rt_strong_co2)
+{
+  std::vector<int> columns = strong_co2_columns();
+  run_table(*config_state_vector, config_state_vector->state().copy(),
+            rt_columns(epsilon, columns),
+            rt_entries(*this, strong_co2, columns));
 }
 
 // Origin: plan FT3(c)
@@ -453,27 +582,20 @@ BOOST_AUTO_TEST_CASE(rt)
 // given VLIDORT with the wrong sign.
 BOOST_AUTO_TEST_CASE(vlidort_rt)
 {
-  auto atm = boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
-  BOOST_REQUIRE(atm);
-  auto stokes = boost::make_shared<StokesCoefficientConstant>(
-      rt_stokes_coefficient(*this));
-  Array<double, 1> sza(3), zen(3), azm(3);
-  sza = 30;
-  zen = 10;
-  azm = 20;
-  auto vl = boost::make_shared<VlidortRt>(atm, stokes, sza, zen, azm, false, 4,
-                                          8, false);
   // The columns of two aerosol types, where it shows.
-  Array<double, 1> step(epsilon.shape());
-  step = 0;
-  for(int j = 23; j < 29; ++j)
-    step(j) = epsilon(j);
-  run_table(*config_state_vector, config_state_vector->state().copy(), step,
-            {{.name = "VlidortRt",
-              .f = [&] { return ad_rt(*vl); },
-              .rel_tol = 1e-3,
-              .abs_tol = 2e-9,
-              .value = [&] { return rt_value(*vl); }}});
+  std::vector<int> columns = {23, 24, 25, 26, 27, 28};
+  run_table(*config_state_vector, config_state_vector->state().copy(),
+            rt_columns(epsilon, columns),
+            {rt_entry("VlidortRt", vlidort_rt_of(*this), a_band, columns)});
+}
+
+// Origin: review pass 1, T5
+BOOST_AUTO_TEST_CASE(vlidort_rt_strong_co2)
+{
+  std::vector<int> columns = strong_co2_columns();
+  run_table(*config_state_vector, config_state_vector->state().copy(),
+            rt_columns(epsilon, columns),
+            {rt_entry("VlidortRt", vlidort_rt_of(*this), strong_co2, columns)});
 }
 
 // bug 87: LRadRt's Jacobian with respect to the Lambertian albedo
@@ -507,15 +629,15 @@ BOOST_AUTO_TEST_CASE(l_rad_rt, *boost::unit_test::expected_failures(6))
     step(j) = epsilon(j);
   run_table(*config_state_vector, config_state_vector->state().copy(), step,
             {{.name = "LRadRt (low streams)",
-              .f = [&] { return ad_rt(*low); },
+              .f = [&] { return ad_rt(*low, a_band); },
               .rel_tol = 1e-3,
               .abs_tol = 2e-9,
-              .value = [&] { return rt_value(*low); }},
+              .value = [&] { return rt_value(*low, a_band); }},
              {.name = "LRadRt (high streams)",
-              .f = [&] { return ad_rt(*high); },
+              .f = [&] { return ad_rt(*high, a_band); },
               .rel_tol = 1e-3,
               .abs_tol = 2e-9,
-              .value = [&] { return rt_value(*high); }}});
+              .value = [&] { return rt_value(*high, a_band); }}});
   check_expected_failures(6);
 }
 
@@ -540,11 +662,13 @@ BOOST_AUTO_TEST_CASE(instrument)
       {.name = "DispersionPolynomial",
        .f = [&] { return ad_sample_grid(*ils->sample_grid()); },
        .rel_tol = 1e-6,
-       .abs_tol = 1e-10},
+       .abs_tol = 1e-10,
+       .nonzero = {sv_dispersion}},
       {.name = "IlsInstrument",
        .f = [&] { return ad_instrument(*inst); },
        .rel_tol = 1e-6,
-       .abs_tol = 1e-10},
+       .abs_tol = 1e-10,
+       .nonzero = {sv_dispersion}},
   };
   // The band's spectrum effects (solar model, instrument Doppler), applied
   // to a sample spectrum with a Jacobian.
@@ -554,7 +678,8 @@ BOOST_AUTO_TEST_CASE(instrument)
          .f = [e, nvar,
                &g] { return ad_spectrum_effect(*e, nvar, g, Unit("sr^-1")); },
          .rel_tol = 1e-6,
-         .abs_tol = 1e-10});
+         .abs_tol = 1e-10,
+         .zero_because = "nothing of it is in this fixture's state vector"});
   run_table(*config_state_vector, config_state_vector->state().copy(),
             sample_columns(epsilon), tab);
 }
@@ -675,7 +800,7 @@ BOOST_AUTO_TEST_CASE(ground)
     auto gp = g.second;
     run_table(sv, x, relative_step(x),
               {{.name = g.first,
-                .f = [gp] { return ad_ground(*gp); },
+                .f = [gp] { return ad_ground(*gp, a_band); },
                 .rel_tol = 1e-5,
                 .abs_tol = 1e-10}});
   }
@@ -690,11 +815,11 @@ BOOST_AUTO_TEST_CASE(ground)
     auto wc = boost::make_shared<GroundWithCloudHandling>(c, l);
     run_table(sv, x, relative_step(x),
               {{.name = "GroundCoxmunkPlusLambertian",
-                .f = [cl] { return ad_ground(*cl); },
+                .f = [cl] { return ad_ground(*cl, a_band); },
                 .rel_tol = 1e-5,
                 .abs_tol = 1e-10},
                {.name = "GroundWithCloudHandling",
-                .f = [wc] { return ad_ground(*wc); },
+                .f = [wc] { return ad_ground(*wc, a_band); },
                 .rel_tol = 1e-5,
                 .abs_tol = 1e-10}});
   }

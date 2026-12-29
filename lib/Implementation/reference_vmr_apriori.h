@@ -20,7 +20,9 @@ namespace FullPhysics {
   NOTE: Inputs are expected to be in increasing altitude
   decreasing pressure order.
 
-  Make sure gas names are capatilized.
+  Gas names are compared with their case, in the usual spelling of the
+  formula (e.g. CO2, CH3Cl, CCl4, but f141b and F142b). A name that isn't
+  known gets no gradient, trend or cycle, with a warning.
 *******************************************************************/
 
 class ReferenceVmrApriori : public Printable<ReferenceVmrApriori> {
@@ -55,6 +57,8 @@ public:
   void print(std::ostream& Os) const { Os << "ReferenceVmrApriori"; }
 
 private:
+  double age_of_air(double altitude, double mod_tropo_alt) const;
+
   blitz::Array<double, 1> model_pressure;
   blitz::Array<double, 1> model_altitude;
   blitz::Array<double, 1> model_temperature;

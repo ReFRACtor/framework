@@ -114,4 +114,24 @@ BOOST_AUTO_TEST_CASE(input_sizes_checked)
   check_outputs(*oss.run_fwd_model(0, inputs(p, emis)), "sensor_0");
 }
 
+// OSS has one state in a process. The first of two objects computed with
+// the second's channels, and its destructor released the second's state.
+// Origin: review pass 1, I23
+BOOST_AUTO_TEST_CASE(state_of_another_object)
+{
+  REFRACTOR_SKIP_UNLESS(have_oss_data, no_oss_data_reason);
+  const int nsurf = modified_inputs->surf_grid.rows();
+  auto first = boost::make_shared<OssMasters>(
+      fixed_inputs(gas_names, nsurf, {sensor_domains[1]}));
+  CHECK_THROW_EXCEPTION_CONTAINS(first->run_fwd_model(0, modified_inputs),
+                                 "init was not called");
+  first->init();
+  OssMasters second(fixed_inputs(gas_names, nsurf, sensor_domains));
+  second.init();
+  CHECK_THROW_EXCEPTION_CONTAINS(first->run_fwd_model(0, modified_inputs),
+                                 "another OssMasters was initialized");
+  first.reset();
+  check_outputs(*second.run_fwd_model(0, modified_inputs), "sensor_0");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

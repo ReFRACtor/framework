@@ -134,6 +134,8 @@ std::string AbsorberVmrLevel::state_vector_name_i(int coeff_idx) const
   blitz::Array<double, 1> press_grid(
       coeff_pressure->pressure_grid(Pressure::NATIVE_ORDER).value.value());
   std::stringstream sv_name;
+  // The same name in every locale, it is an identifier
+  sv_name.imbue(std::locale::classic());
   if(coeff.rows() == press_grid.rows()) {
     // Output the pressure associated with the retrieval value in millibars
     double press_val =

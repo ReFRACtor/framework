@@ -35,7 +35,9 @@ void SubStateVectorProxy::initialize(
 
 //-----------------------------------------------------------------------
 /// Extracts the relevant portions of the passed arrays and passes
-/// them to the proxied objects
+/// them to the proxied objects. A proxied object gets empty arrays if
+/// it has no state vector elements, and all of them do when the arrays
+/// passed are empty (we were removed from the state vector).
 //-----------------------------------------------------------------------
 
 void SubStateVectorProxy::update_sub_state(
@@ -44,10 +46,15 @@ void SubStateVectorProxy::update_sub_state(
   int offset = 0;
   for(const boost::shared_ptr<SubStateVectorObserver>& curr_obs :
       proxied_observers) {
-    Range prox_range(offset, offset + curr_obs->sub_vector_size() - 1);
-    curr_obs->update_sub_state(Sv_sub(prox_range),
-                               Cov_sub(prox_range, prox_range));
-    offset += curr_obs->sub_vector_size();
+    int len = curr_obs->sub_vector_size();
+    if(len > 0 && Sv_sub.rows() > 0) {
+      Range prox_range(offset, offset + len - 1);
+      curr_obs->update_sub_state(Sv_sub(prox_range),
+                                 Cov_sub(prox_range, prox_range));
+    } else
+      curr_obs->update_sub_state(ArrayAd<double, 1>(0, 0),
+                                 blitz::Array<double, 2>(0, 0));
+    offset += len;
   }
 }
 
@@ -62,6 +69,8 @@ void SubStateVectorProxy::state_vector_name_sub(
   int offset = 0;
   for(const boost::shared_ptr<SubStateVectorObserver>& curr_obs :
       proxied_observers) {
+    if(curr_obs->sub_vector_size() == 0)
+      continue;
     Range prox_range(offset, offset + curr_obs->sub_vector_size() - 1);
     blitz::Array<std::string, 1> prox_name(Sv_name(prox_range));
     curr_obs->state_vector_name_sub(prox_name);
@@ -87,7 +96,8 @@ ArrayAd<double, 1> SubStateVectorProxy::sub_state_vector_values() const
   int offset = 0;
   for(const boost::shared_ptr<SubStateVectorObserver>& curr_obs :
       proxied_observers) {
-    values_len += curr_obs->sub_vector_size();
+    if(curr_obs->sub_vector_size() == 0)
+      continue;
     Range prox_range(offset, offset + curr_obs->sub_vector_size() - 1);
 
     ArrayAd<double, 1> curr_values(curr_obs->sub_state_vector_values());

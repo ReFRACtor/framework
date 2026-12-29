@@ -2,8 +2,10 @@
 // the table in serialize_all_instances.h (plan FT3 (a) and (b)).
 #include "serialize_all_instances.h"
 #include "pressure.h"
+#include "pressure_sigma.h"
 #include <chrono>
 #include <iostream>
+#include <locale>
 #include <regex>
 #include <set>
 
@@ -281,6 +283,48 @@ BOOST_AUTO_TEST_CASE(print_spectrum_effect_overrides)
 BOOST_AUTO_TEST_CASE(print_forward_model_with_cloud_handling)
 {
   print_names_class(serialize_instance("ForwardModelWithCloudHandling"));
+}
+
+namespace {
+struct DecimalComma : std::numpunct<char> {
+  char do_decimal_point() const override { return ','; }
+  char do_thousands_sep() const override { return '.'; }
+  std::string do_grouping() const override { return "\3"; }
+};
+}
+
+// The numbers in an XML archive were written and read as the program's
+// global locale has them.
+// Origin: review pass 1, S12
+BOOST_AUTO_TEST_CASE(archive_in_another_locale)
+{
+  blitz::Array<double, 1> a(2), b(2);
+  a = 0, 0;
+  b = 0.125, 1;
+  auto p = boost::make_shared<PressureSigma>(a, b, 123456.5);
+  const std::string expect = serialize_write_string(p);
+  const std::string f = "serialize_all_locale.xml";
+  add_file_to_cleanup(f);
+  const std::locale old =
+      std::locale::global(std::locale(std::locale(), new DecimalComma));
+  std::string text;
+  double from_string = 0, from_file = 0;
+  try {
+    text = serialize_write_string(p);
+    from_string = serialize_read_string<PressureSigma>(expect)
+                      ->surface_pressure()
+                      .value.value();
+    serialize_write(f, p);
+    from_file =
+        serialize_read<PressureSigma>(f)->surface_pressure().value.value();
+  } catch(...) {
+    std::locale::global(old);
+    throw;
+  }
+  std::locale::global(old);
+  BOOST_CHECK_EQUAL(text, expect);
+  BOOST_CHECK_EQUAL(from_string, 123456.5);
+  BOOST_CHECK_EQUAL(from_file, 123456.5);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

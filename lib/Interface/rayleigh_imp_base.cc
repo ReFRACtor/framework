@@ -75,12 +75,10 @@ void RayleighImpBase::fill_cache() const
     return;
   }
 
-  // A comment in the old fortran code indicates this is Avogadro's
-  // number. However, this actually is not (Avogadro's number is
-  // 6.02214179e23 /mol.  I'm not actually sure what this number is.
-  // You can look at the file exe/full_physics/src/rtmod/ray_tau.F90
-  // in tagged B2.06.02_plus_2.07_backport version to find the
-  // original code and comment
+  // An old value of Avogadro's number, for a kmol: 1.4e-4 larger than
+  // 6.02214076e26. It is kept because changing it changes all results.
+  // It comes from exe/full_physics/src/rtmod/ray_tau.F90 in the tagged
+  // B2.06.02_plus_2.07_backport version.
   const double a0 = 6.02297e26;
 
   const double molar_weight_dry_air =
