@@ -9,7 +9,7 @@ namespace FullPhysics {
   This interface encapsulates the usage of a vmr profile along
   along with a scale factor which is retrieved.
 *******************************************************************/
-class AbsorberVmrScaled : virtual public AbsorberVmrImpBase {
+class AbsorberVmrScaled : public AbsorberVmrImpBase {
 public:
   AbsorberVmrScaled(const boost::shared_ptr<Pressure>& Press, double Scale,
                     const std::string& Gas_name);

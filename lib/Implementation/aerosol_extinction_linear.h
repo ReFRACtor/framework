@@ -11,7 +11,7 @@ namespace FullPhysics {
   This implementation just gets the extinction coefficient for each
   level from the state vector.
 *******************************************************************/
-class AerosolExtinctionLinear : virtual public AerosolExtinctionLevel {
+class AerosolExtinctionLinear : public AerosolExtinctionLevel {
 public:
   //-----------------------------------------------------------------------
   /// Constructor.

@@ -22,8 +22,7 @@ namespace FullPhysics {
   PressureImpBase sets things up. But most of the time, you'll want
   to derive from this class.
 *******************************************************************/
-class StokesCoefficientImpBase
-  : virtual public SubStateVectorArray<StokesCoefficient> {
+class StokesCoefficientImpBase : public SubStateVectorArray<StokesCoefficient> {
 public:
   ArrayAd<double, 2> stokes_coefficient() const override
   {

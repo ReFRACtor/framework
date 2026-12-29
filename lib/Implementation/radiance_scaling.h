@@ -1,6 +1,7 @@
 #pragma once
 
 #include "instrument_correction.h"
+#include "sub_state_vector_array.h"
 #include "double_with_unit.h"
 #include "spectral_domain.h"
 #include "spectral_range.h"
@@ -19,7 +20,7 @@ namespace FullPhysics {
  radiance wide offset.
 *******************************************************************/
 
-class RadianceScaling : virtual public InstrumentCorrection,
+class RadianceScaling : public InstrumentCorrection,
                         public Printable<RadianceScaling> {
 
 public:
@@ -99,6 +100,15 @@ protected:
 private:
   FP_SERIALIZABLE();
 };
+
+//-----------------------------------------------------------------------
+/// The base of a RadianceScaling with coefficients in the state vector.
+/// Its observers are those of an InstrumentCorrection.
+//-----------------------------------------------------------------------
+
+using SubStateVectorArrayRadianceScaling =
+    SubStateVectorArray<RadianceScaling, InstrumentCorrection>;
 }
 
 FP_EXPORT_KEY(RadianceScaling);
+FP_EXPORT_KEY(SubStateVectorArrayRadianceScaling);

@@ -7,7 +7,7 @@ namespace FullPhysics {
   temperature is retrieved through an offset to an initial guess
   profile.
 *******************************************************************/
-class TemperatureOffset : virtual public TemperatureImpBase {
+class TemperatureOffset : public TemperatureImpBase {
 public:
   TemperatureOffset(const boost::shared_ptr<Pressure>& Press,
                     double Temp_offset);

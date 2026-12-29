@@ -63,7 +63,7 @@ compute_raman_sioris(double solar_zenith, double viewing_zenith,
     done in python (a reasonable choice might be the forward model
     grid plus the raman_edge_wavenumber padding).
 *******************************************************************/
-class RamanSiorisEffect : virtual public SpectrumEffectImpBase,
+class RamanSiorisEffect : public SpectrumEffectImpBase,
                           public Observer<Pressure> {
 
 public:

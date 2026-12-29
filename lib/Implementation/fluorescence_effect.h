@@ -14,7 +14,7 @@ namespace FullPhysics {
  by using a retrievable across the band parametrization of the
  effect.
 *******************************************************************/
-class FluorescenceEffect : virtual public SpectrumEffectImpBase {
+class FluorescenceEffect : public SpectrumEffectImpBase {
 public:
   FluorescenceEffect(const blitz::Array<double, 1>& Coeff,
                      const boost::shared_ptr<RtAtmosphere>& Atm,

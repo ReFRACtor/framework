@@ -3507,3 +3507,21 @@ compare them in turn. Whether the option stays is with the maintainer.
 * **Review pass 1 was accepted by the maintainer (2026-12-29)**, with the deletion of three unused files:
   `script/usercustomize.py` (added in 2021, never used), `link-absco.sh` (`ABSCO_DIR` does what it did) and the expected
   values `test/unit/data/expected/absorber_absco/config`, which no test reads. Phase FD started the same day.
+
+## 2026-12-29: Phase FD, state at the end of the afternoon (none of it built and tested yet unless said)
+
+* **FD0 is ruled: plain inheritance (form C)**, the maintainer, 2026-12-29. FD1 and this change are in the main tree, uncommitted
+  (the index holds FD1, the working tree adds the inheritance change), and are building in `build-debug` (log `framework-build/fd1/build2.log`).
+* **Written in the scratch worktree** `framework-build/fd0_framework`, one TEMP commit for each step on top of those two (to be carried
+  over as real commits, then `git worktree remove`): FD2; the gradient size check and B15 of FD1; FD3 steps 1 to 3; bug 316; `LinearInterpolate`'s
+  storage (FD7); the test of a shrinking state (JPL #63). Only syntax checked, but for what follows.
+* **The gradient size check** (Release, a small benchmark on a busy machine, best of several): written inline, the error message
+  made `a * b + a` up to 30% slower for long gradients; as a cold function that isn't inlined there is no difference to measure.
+  A forward model is still to be timed.
+* **`LinearInterpolate`**, a million points, Release: 160 MB to 24 MB; construction about 300 to 23 ms; random access about 1400 to 250 ns,
+  in order 100 to 41 ns; the same sum. The version 0 archives of its test were written by the old code.
+* **`from_x_subset` and the two others** give refractor-muses' matrices exactly (800 random cases against its source).
+* **FD3**: `AbsorberXSec` already notifies its observers, bug 29's reading is already in `apply_effect`, and the creators already give the
+  profiles the clear pressure (review pass 1, batch 6), so a Gaussian aerosol keeps the clear levels under a cloud.
+* **The machine is shared with the MAIA Level1 session** (agreed 2026-12-29): its sanitizer run beside this build; then its end-to-end test
+  (most of the 31 GB), which starts when told that this build and its tests are done; then framework's second build when it says it has ended.

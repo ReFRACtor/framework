@@ -328,6 +328,14 @@ from the plan's table when the bindings change.
 * `StateVector.default_state_vector_name` and `StateVectorObserver.sv_name` are saved in archives (and pickles); they came back empty.
 * C++: `SubStateVectorArray2<Base, ObservableBase>` is now `SubStateVectorArray<Base, ObservableBase>`, whose second argument is `Base`
   when left out, and `SUB_STATE_VECTOR_ARRAY2_SERIALIZE` is gone. The Python names and the archives don't change.
+* C++: the classes on `SubStateVectorArray` (the `*ImpBase` classes and everything derived from them: `PressureSigma`,
+  `TemperatureMet`, `GroundLambertian`, ...) derive from what is above them with plain, not virtual, inheritance, and `ObservationSv`
+  so from `Observation`; only `StateVectorObserver` is still a virtual base. A constructor passes arguments to its own base class and
+  can no longer name one further up. A class derived from two of these classes would have the interface twice: derive from one
+  of them, and hold the other as a member. Python code and archives aren't affected, but for the next item.
+* `RadianceScalingSvFit` and `RadianceScalingSvMusesFit` derive from the new `SubStateVectorArrayRadianceScaling`
+  (`SubStateVectorArray<RadianceScaling, InstrumentCorrection>`), no longer from `SubStateVectorArrayInstrumentCorrection`. An archive
+  of one of these two from an earlier version can't be read, and says so.
 * A Python class derived from `TemperatureImpBase` no longer needs its own `temperature_grid` and
   `important_pressure_level`, nor one from `SubStateVectorArrayInstrumentCorrection` its own `notify_update`,
   `notify_add`, `notify_remove` and `state_vector_name`: calling the C++ version from C++ ended in a `RecursionError`.

@@ -8,7 +8,7 @@ namespace FullPhysics {
 /****************************************************************/ /**
   This class implements a Coxmunk ground type. 
 *******************************************************************/
-class GroundCoxmunk : virtual public GroundImpBase {
+class GroundCoxmunk : public GroundImpBase {
 public:
   GroundCoxmunk(const double Windspeed,
                 const blitz::Array<double, 1>& Refr_index,

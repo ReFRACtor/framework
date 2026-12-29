@@ -11,8 +11,7 @@ namespace FullPhysics {
   is retrieved by the state vector.
 *******************************************************************/
 
-class RadianceScalingSvFit : public RadianceScaling,
-                             public SubStateVectorArray<InstrumentCorrection> {
+class RadianceScalingSvFit : public SubStateVectorArrayRadianceScaling {
 public:
   //-----------------------------------------------------------------------
   /// Constructor.
@@ -28,7 +27,7 @@ public:
                        const std::string& Band_name)
   {
     RadianceScaling::init(Coeff, Band_ref, Band_name);
-    SubStateVectorArray<InstrumentCorrection>::init(Coeff);
+    SubStateVectorArrayRadianceScaling::init(Coeff);
   }
 
   std::string sub_state_identifier() const override
@@ -76,3 +75,4 @@ private:
 }
 
 FP_EXPORT_KEY(RadianceScalingSvFit);
+FP_CLASS_VERSION(RadianceScalingSvFit, 1);

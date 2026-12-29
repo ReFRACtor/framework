@@ -11,7 +11,7 @@ namespace FullPhysics {
   a polynomial per band to model the change in emissivity
   over the channels.
 *******************************************************************/
-class GroundEmissivityPolynomial : virtual public GroundImpBase {
+class GroundEmissivityPolynomial : public GroundImpBase {
 public:
   GroundEmissivityPolynomial(const blitz::Array<double, 2>& Spec_coeffs,
                              const ArrayWithUnit<double, 1>& Ref_points,

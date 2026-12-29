@@ -9,7 +9,7 @@ namespace FullPhysics {
   state. This particular implementation uses constant values, combined
   with fitting for the parallel polarization fraction.
 *******************************************************************/
-class StokesCoefficientFraction : virtual public StokesCoefficientImpBase {
+class StokesCoefficientFraction : public StokesCoefficientImpBase {
 public:
   StokesCoefficientFraction(
       const blitz::Array<double, 2>& Stokes_coeff_parallel,

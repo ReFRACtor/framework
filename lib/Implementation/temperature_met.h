@@ -8,7 +8,7 @@ namespace FullPhysics {
   particular implementation uses the temperature from MET file
   (interpolated to the current pressure grid), along with an offset.
 *******************************************************************/
-class TemperatureMet : virtual public TemperatureOffset {
+class TemperatureMet : public TemperatureOffset {
 public:
   TemperatureMet(const boost::shared_ptr<Meteorology>& Met_file,
                  const boost::shared_ptr<Pressure>& Press, double Temp_offset);

@@ -10,7 +10,7 @@ namespace FullPhysics {
   This particular implementation uses the value from MET file
   (interpolated to the current pressure grid), along with a scale factor.
 *******************************************************************/
-class AbsorberVmrMet : virtual public AbsorberVmrScaled {
+class AbsorberVmrMet : public AbsorberVmrScaled {
 public:
   AbsorberVmrMet(const boost::shared_ptr<Meteorology>& Met_file,
                  const boost::shared_ptr<Pressure>& Press, double Scale,

@@ -14,8 +14,7 @@ namespace FullPhysics {
   However, almost always you will want to derive from this class 
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
-class AerosolPropertyImpBase
-  : virtual public SubStateVectorArray<AerosolProperty> {
+class AerosolPropertyImpBase : public SubStateVectorArray<AerosolProperty> {
 public:
   ArrayAd<double, 1>
   extinction_coefficient_each_layer(double wn) const override = 0;

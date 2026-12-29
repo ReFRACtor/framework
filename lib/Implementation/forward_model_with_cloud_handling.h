@@ -54,8 +54,7 @@ private:
 
 using SubStateVectorArrayCloudFraction = SubStateVectorArray<CloudFraction>;
 
-class CloudFractionFromState
-  : virtual public SubStateVectorArray<CloudFraction> {
+class CloudFractionFromState : public SubStateVectorArray<CloudFraction> {
 public:
   explicit CloudFractionFromState(
       double Cfrac, const boost::shared_ptr<StateMapping> Mapping =

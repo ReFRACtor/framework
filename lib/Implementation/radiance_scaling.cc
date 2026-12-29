@@ -16,6 +16,8 @@ void RadianceScaling::serialize(Archive& ar,
 }
 
 FP_IMPLEMENT(RadianceScaling);
+SUB_STATE_VECTOR_ARRAY_SERIALIZE(RadianceScaling,
+                                 SubStateVectorArrayRadianceScaling);
 
 //-----------------------------------------------------------------------
 /// The given pixels of the pixel grid, with the grid's Jacobian: the

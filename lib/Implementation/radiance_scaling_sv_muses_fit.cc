@@ -8,11 +8,16 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void RadianceScalingSvMusesFit::serialize(
-    Archive& ar, [[maybe_unused]] const unsigned int version)
+void RadianceScalingSvMusesFit::serialize(Archive& ar,
+                                          const unsigned int version)
 {
-  ar& FP_BASE_OBJECT_NVP(RadianceScaling) &
-      FP_BASE_OBJECT_NVP(SubStateVectorArrayInstrumentCorrection);
+  // Before version 1 the class had two bases, RadianceScaling and
+  // SubStateVectorArrayInstrumentCorrection.
+  if(version < 1)
+    throw Exception(
+        "RadianceScalingSvMusesFit: an archive from before ReFRACtor 2.0 can't "
+        "be read, create the object again");
+  ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayRadianceScaling);
 }
 
 FP_IMPLEMENT(RadianceScalingSvMusesFit);

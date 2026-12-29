@@ -9,7 +9,7 @@ namespace FullPhysics {
   linear interpolation. This would be a single value that is different
   for each spectral point. 
 *******************************************************************/
-class GroundLambertianPiecewise : virtual public GroundPiecewise {
+class GroundLambertianPiecewise : public GroundPiecewise {
 
 public:
   GroundLambertianPiecewise(const ArrayWithUnit<double, 1>& spectral_points,

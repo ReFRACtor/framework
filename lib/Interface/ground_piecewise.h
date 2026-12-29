@@ -14,7 +14,7 @@ namespace FullPhysics {
   identifcation information for the type of ground information it
   represents. This class is absctract.
 *******************************************************************/
-class GroundPiecewise : virtual public GroundImpBase {
+class GroundPiecewise : public GroundImpBase {
 public:
   GroundPiecewise(const ArrayWithUnit<double, 1>& spectral_points,
                   const blitz::Array<double, 1>& point_values,

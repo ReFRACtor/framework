@@ -29,8 +29,7 @@ namespace FullPhysics {
   an Oberverable, and objects can add themselves as Observers to be
   notified when the ObservationSv is updated.
  *******************************************************************/
-class ObservationSv : virtual public Observation,
-                      virtual public StateVectorObserver {
+class ObservationSv : public Observation, virtual public StateVectorObserver {
 public:
   void print(std::ostream& Os) const override { Os << "ObservationSv"; }
 protected:

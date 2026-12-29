@@ -13,7 +13,7 @@ namespace FullPhysics {
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
 class ObservationSvImpBase
-  : virtual public SubStateVectorArray<ObservationSv, Observation> {
+  : public SubStateVectorArray<ObservationSv, Observation> {
 public:
   ~ObservationSvImpBase() override = default;
   void update_sub_state_hook() override

@@ -4,15 +4,17 @@
 #include "sub_state_vector_array.h"
 %}
 %base_import(instrument_correction)
+%base_import(sub_state_vector_array)
 %import "double_with_unit.i"
 %import "auto_derivative.i"
 %import "array_ad.i"
 %import "spectral_domain.i"
 %import "spectral_range.i"
 %fp_shared_ptr(FullPhysics::RadianceScaling);
+%fp_shared_ptr(FullPhysics::SubStateVectorArray<FullPhysics::RadianceScaling, FullPhysics::InstrumentCorrection>);
 
 namespace FullPhysics {
-class RadianceScaling : virtual public InstrumentCorrection {
+class RadianceScaling : public InstrumentCorrection {
 public:
   RadianceScaling(const DoubleWithUnit& Band_ref,
                   const std::string& Band_name);
@@ -31,4 +33,10 @@ public:
   %python_attribute(radiance_offset, double)
   %pickle_serialization();
 };
+
+%template(SubStateVectorArrayRadianceScaling)
+    FullPhysics::SubStateVectorArray<RadianceScaling, InstrumentCorrection>;
 }
+
+// List of things "import *" will include
+%python_export("RadianceScaling", "SubStateVectorArrayRadianceScaling");

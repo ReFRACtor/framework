@@ -11,7 +11,7 @@ namespace FullPhysics {
  in the atmospheric state from the supplied value.
 *******************************************************************/
 class SurfaceTemperatureDirect
-  : virtual public SubStateVectorArray<SurfaceTemperature> {
+  : public SubStateVectorArray<SurfaceTemperature> {
 public:
   explicit SurfaceTemperatureDirect(
       const ArrayWithUnit<double, 1>& surf_temp,

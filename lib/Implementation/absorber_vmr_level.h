@@ -10,7 +10,7 @@ namespace FullPhysics {
   This particular implementation uses the state vector values as
   the VMR for each pressure level.
 *******************************************************************/
-class AbsorberVmrLevel : virtual public AbsorberVmrImpBase {
+class AbsorberVmrLevel : public AbsorberVmrImpBase {
 public:
   AbsorberVmrLevel(const boost::shared_ptr<Pressure>& Mapped_Press,
                    const blitz::Array<double, 1>& Vmr,

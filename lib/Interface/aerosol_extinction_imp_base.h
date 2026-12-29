@@ -13,8 +13,7 @@ namespace FullPhysics {
   However, almost always you will want to derive from this class 
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
-class AerosolExtinctionImpBase
-  : virtual public SubStateVectorArray<AerosolExtinction> {
+class AerosolExtinctionImpBase : public SubStateVectorArray<AerosolExtinction> {
 public:
   std::string aerosol_name() const override { return aerosol_name_; }
   virtual ArrayAd<double, 1> aerosol_extinction(

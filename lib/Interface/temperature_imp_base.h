@@ -30,7 +30,7 @@ private:
   However, almost always you will want to derive from this class 
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
-class TemperatureImpBase : virtual public SubStateVectorArray<Temperature> {
+class TemperatureImpBase : public SubStateVectorArray<Temperature> {
 public:
   AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const override

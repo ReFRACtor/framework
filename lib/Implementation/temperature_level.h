@@ -9,7 +9,7 @@ namespace FullPhysics {
   on the same grid.
 *******************************************************************/
 
-class TemperatureLevel : virtual public TemperatureImpBase {
+class TemperatureLevel : public TemperatureImpBase {
 public:
   TemperatureLevel(const blitz::Array<double, 1> Temp,
                    const boost::shared_ptr<Pressure>& Press,

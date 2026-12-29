@@ -12,8 +12,7 @@ namespace FullPhysics {
   However, almost always you will want to derive from this class 
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
-class SpectrumEffectImpBase
-  : virtual public SubStateVectorArray<SpectrumEffect> {
+class SpectrumEffectImpBase : public SubStateVectorArray<SpectrumEffect> {
 public:
   void print(std::ostream& Os,
              [[maybe_unused]] bool Short_form = false) const override

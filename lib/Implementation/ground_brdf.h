@@ -15,7 +15,7 @@ namespace FullPhysics {
   Base class for both Vegetative and Soil types which share the 
   same mechanisms but are implemented differently in RT codes
 *******************************************************************/
-class GroundBrdf : virtual public GroundImpBase {
+class GroundBrdf : public GroundImpBase {
 public:
   enum ParamIndex {
     RAHMAN_KERNEL_FACTOR_INDEX = 0,
@@ -116,7 +116,7 @@ private:
   FP_SERIALIZABLE();
 };
 
-class GroundBrdfVeg : virtual public GroundBrdf {
+class GroundBrdfVeg : public GroundBrdf {
 public:
   GroundBrdfVeg(const blitz::Array<double, 2>& Coeffs,
                 const ArrayWithUnit<double, 1>& Ref_points,
@@ -152,7 +152,7 @@ private:
   FP_SERIALIZABLE();
 };
 
-class GroundBrdfSoil : virtual public GroundBrdf {
+class GroundBrdfSoil : public GroundBrdf {
 public:
   GroundBrdfSoil(const blitz::Array<double, 2>& Coeffs,
                  const ArrayWithUnit<double, 1>& Ref_points,

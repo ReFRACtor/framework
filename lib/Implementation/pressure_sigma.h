@@ -10,7 +10,7 @@ namespace FullPhysics {
   particular implementation use pressure sigma levels to determine 
   the pressure levels as the surface pressure changes.
 *******************************************************************/
-class PressureSigma : virtual public PressureImpBase {
+class PressureSigma : public PressureImpBase {
 public:
   PressureSigma(
       const blitz::Array<double, 1>& A, const blitz::Array<double, 1>& B,

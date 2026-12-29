@@ -15,7 +15,7 @@ namespace FullPhysics {
   convention, the polynomial is 1 based for GOSAT and OCO, but 0 based
   for FTS.
 *******************************************************************/
-class DispersionPolynomial : virtual public SampleGridImpBase {
+class DispersionPolynomial : public SampleGridImpBase {
 public:
   DispersionPolynomial(const blitz::Array<double, 1>& Coeff,
                        const Unit& Coeff_unit,

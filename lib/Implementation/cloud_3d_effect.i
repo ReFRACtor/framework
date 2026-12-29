@@ -12,7 +12,7 @@
 %fp_shared_ptr(FullPhysics::Cloud3dEffect);
 
 namespace FullPhysics {
-class Cloud3dEffect : virtual public SpectrumEffectImpBase {
+class Cloud3dEffect : public SpectrumEffectImpBase {
 public:
   Cloud3dEffect(const double Offset, const double Slope, const std::string& Band_name, boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
 

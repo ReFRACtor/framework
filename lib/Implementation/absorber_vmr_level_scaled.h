@@ -9,7 +9,7 @@ namespace FullPhysics {
   This particular implementation uses a passed vmr profile
   (interpolated to the current pressure grid), along with a scale factor.
 *******************************************************************/
-class AbsorberVmrLevelScaled : virtual public AbsorberVmrLevel {
+class AbsorberVmrLevelScaled : public AbsorberVmrLevel {
 public:
   AbsorberVmrLevelScaled(const boost::shared_ptr<Pressure>& Press,
                          const blitz::Array<double, 1>& Vmr_profile,

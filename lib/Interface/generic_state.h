@@ -44,7 +44,7 @@ private:
 
 inline GenericState::~GenericState() = default;
 
-class GenericStateImpBase : virtual public SubStateVectorArray<GenericState> {
+class GenericStateImpBase : public SubStateVectorArray<GenericState> {
 public:
   GenericStateImpBase() = default;
 

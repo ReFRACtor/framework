@@ -16,8 +16,7 @@
 
 namespace FullPhysics {
 
-class RadianceScalingSvMusesFit : public RadianceScaling, 
-                             public SubStateVectorArray<InstrumentCorrection> {
+class RadianceScalingSvMusesFit : public SubStateVectorArray<RadianceScaling, InstrumentCorrection> {
 public:
   RadianceScalingSvMusesFit(const blitz::Array<double, 1>& Coeff, 
                        const DoubleWithUnit& Band_ref,

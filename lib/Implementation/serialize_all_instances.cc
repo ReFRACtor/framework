@@ -14,6 +14,7 @@
 #include "ils_imp_base.h"
 #include "ils_instrument.h"
 #include "instrument_correction.h"
+#include "radiance_scaling.h"
 #include "pcloud.h"
 #include "radiative_transfer.h"
 #include "radiative_transfer_retrievable.h"
@@ -192,11 +193,11 @@ void add_subobjects(const boost::shared_ptr<GenericObject>& P, ObjList& Res)
       Res.push_back(c);
 }
 
-template<class B>
+template<class B, class ObservableBase = B>
 void add_state_mapping(const boost::shared_ptr<GenericObject>& P, ObjList& Res)
 {
-  boost::shared_ptr<SubStateVectorArray<B>> i =
-      boost::dynamic_pointer_cast<SubStateVectorArray<B>>(P);
+  auto i =
+      boost::dynamic_pointer_cast<SubStateVectorArray<B, ObservableBase>>(P);
   if(i)
     Res.push_back(i->state_mapping());
 }
@@ -251,6 +252,7 @@ ObjList children(const boost::shared_ptr<GenericObject>& P)
   add_state_mapping<GenericState>(P, res);
   add_state_mapping<Ground>(P, res);
   add_state_mapping<InstrumentCorrection>(P, res);
+  add_state_mapping<RadianceScaling, InstrumentCorrection>(P, res);
   add_state_mapping<Pcloud>(P, res);
   add_state_mapping<Pressure>(P, res);
   add_state_mapping<RadiativeTransferRetrievable>(P, res);

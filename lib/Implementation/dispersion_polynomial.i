@@ -6,7 +6,7 @@
 %import "spectral_domain.i"
 %fp_shared_ptr(FullPhysics::DispersionPolynomial)
 namespace FullPhysics {
-class DispersionPolynomial: virtual public SampleGridImpBase {
+class DispersionPolynomial: public SampleGridImpBase {
 public:
   DispersionPolynomial(const blitz::Array<double, 1>& Coeff, 
                        const Unit& Coeff_unit,

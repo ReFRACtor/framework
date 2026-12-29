@@ -1,6 +1,21 @@
 #include "sub_state_vector_array.h"
 #include "observation_sv_imp_base.h"
 #include "temperature.h"
+#include "absorber_vmr_level_scaled.h"
+#include "aerosol_shape_gaussian.h"
+#include "aerosol_property_hdf.h"
+#include "dispersion_polynomial.h"
+#include "empirical_orthogonal_function.h"
+#include "fluorescence_effect.h"
+#include "ground_brdf.h"
+#include "ground_lambertian_piecewise.h"
+#include "pressure_with_cloud_handling.h"
+#include "radiance_scaling_sv_fit.h"
+#include "radiance_scaling_sv_muses_fit.h"
+#include "raman_sioris.h"
+#include "stokes_coefficient_fraction.h"
+#include "surface_temperature_direct.h"
+#include "temperature_level_offset.h"
 #include "state_vector.h"
 #include "state_mapping_offset.h"
 #include "unit_test_support.h"
@@ -111,6 +126,46 @@ BOOST_AUTO_TEST_CASE(array2_of_observation)
   // The constructor without coefficients
   TestObservationSv o2(Array<double, 1>(0));
   BOOST_CHECK_EQUAL(o2.coefficient().rows(), 0);
+}
+
+// Origin: FD0 (DR25). A class above its interface with plain inheritance:
+// the interface is at the start of the object, so it can be the base class
+// in the Python bindings, and isinstance(pressure_sigma, Pressure) is true.
+// A cast down from a virtual base doesn't compile.
+template<class Base, class Derived>
+concept PlainBase = requires(Base* B) { static_cast<Derived*>(B); };
+static_assert(PlainBase<AbsorberVmr, AbsorberVmrLevelScaled>);
+static_assert(PlainBase<AerosolExtinction, AerosolShapeGaussian>);
+static_assert(PlainBase<AerosolProperty, AerosolPropertyHdf>);
+static_assert(PlainBase<Ground, GroundLambertianPiecewise>);
+static_assert(PlainBase<Ground, GroundBrdfVeg>);
+static_assert(PlainBase<InstrumentCorrection, EmpiricalOrthogonalFunction>);
+static_assert(PlainBase<InstrumentCorrection, RadianceScalingSvFit>);
+static_assert(PlainBase<InstrumentCorrection, RadianceScalingSvMusesFit>);
+static_assert(PlainBase<RadianceScaling, RadianceScalingSvMusesFit>);
+static_assert(PlainBase<Observation, ObservationSvImpBase>);
+static_assert(PlainBase<Pressure, PressureWithCloudHandling>);
+static_assert(PlainBase<SampleGrid, DispersionPolynomial>);
+static_assert(PlainBase<SpectrumEffect, FluorescenceEffect>);
+static_assert(PlainBase<SpectrumEffect, RamanSiorisEffect>);
+static_assert(PlainBase<StokesCoefficient, StokesCoefficientFraction>);
+static_assert(PlainBase<SurfaceTemperature, SurfaceTemperatureDirect>);
+static_assert(PlainBase<Temperature, TemperatureLevelOffset>);
+
+BOOST_AUTO_TEST_CASE(interface_at_start)
+{
+  Array<double, 1> c(2);
+  c = 1.0, 0.0;
+  auto at_start = [](const auto& Obj, const auto& Base) {
+    return static_cast<const void*>(&Obj) == static_cast<const void*>(&Base);
+  };
+  TestTemperature t(c);
+  BOOST_CHECK(at_start(t, static_cast<const Temperature&>(t)));
+  TestObservationSv o(c);
+  BOOST_CHECK(at_start(o, static_cast<const Observation&>(o)));
+  RadianceScalingSvMusesFit r(c, DoubleWithUnit(1, units::micron), "A");
+  BOOST_CHECK(at_start(r, static_cast<const InstrumentCorrection&>(r)));
+  BOOST_CHECK(at_start(r, static_cast<const RadianceScaling&>(r)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

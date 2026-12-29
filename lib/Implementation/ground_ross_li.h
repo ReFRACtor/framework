@@ -59,7 +59,7 @@ namespace FullPhysics {
   than one Stokes parameter) Q and U get no surface contribution from
   the polarization of the surface.
 *******************************************************************/
-class GroundRossLi : virtual public GroundImpBase {
+class GroundRossLi : public GroundImpBase {
 public:
   enum ParamIndex { KISO_INDEX = 0, KVOL_INDEX = 1, KGEO_INDEX = 2 };
   /// The number of parameters per band

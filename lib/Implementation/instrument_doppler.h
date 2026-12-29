@@ -12,7 +12,7 @@ namespace FullPhysics {
  due to the relative velocity between earth and the instrument.
  This value is retrievable due to the way the class is structured.
 *******************************************************************/
-class InstrumentDoppler : virtual public SpectrumEffectImpBase {
+class InstrumentDoppler : public SpectrumEffectImpBase {
 public:
   //-----------------------------------------------------------------------
   /// Constructor. The velocity can be given in any unit of velocity, the

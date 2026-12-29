@@ -15,7 +15,7 @@ namespace FullPhysics {
   convention, the index is 1 based for GOSAT and OCO, but 0 based
   for FTS.
 *******************************************************************/
-class SampleGridSpectralDomain : virtual public SampleGridImpBase {
+class SampleGridSpectralDomain : public SampleGridImpBase {
 public:
   SampleGridSpectralDomain(const SpectralDomain& Spec_domain,
                            const std::string& Band_name);

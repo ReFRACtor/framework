@@ -39,7 +39,7 @@ public:
 %template(SubStateVectorArrayCloudFraction) FullPhysics::SubStateVectorArray<CloudFraction>; 
 
 class CloudFractionFromState: 
-    virtual public SubStateVectorArray<CloudFraction> { 
+    public SubStateVectorArray<CloudFraction> { 
 public: 
   CloudFractionFromState(double Cfrac, 
 			 const boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>()); 

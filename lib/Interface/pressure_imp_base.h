@@ -37,7 +37,7 @@ private:
   PressureImpBase sets things up. But most of the time, you'll want
   to derive from this class.
 *******************************************************************/
-class PressureImpBase : virtual public SubStateVectorArray<Pressure> {
+class PressureImpBase : public SubStateVectorArray<Pressure> {
 public:
   ArrayAdWithUnit<double, 1>
   pressure_grid(Pressure::PressureGridType Gtype =

@@ -18,7 +18,7 @@ namespace FullPhysics {
   outside the range of the file is requested, then we extrapolate to
   get the value.
 *******************************************************************/
-class AerosolPropertyHdf : virtual public AerosolPropertyImpBase {
+class AerosolPropertyHdf : public AerosolPropertyImpBase {
 public:
   AerosolPropertyHdf(const HdfFile& F, const std::string& Group_name,
                      const boost::shared_ptr<Pressure>& Press);

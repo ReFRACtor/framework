@@ -9,7 +9,7 @@ namespace FullPhysics {
 /****************************************************************/ /**
   This class implements a Lambertian albedo as a ground type. 
 *******************************************************************/
-class GroundLambertian : virtual public GroundImpBase {
+class GroundLambertian : public GroundImpBase {
 public:
   GroundLambertian(const blitz::Array<double, 2>& Spec_coeffs,
                    const ArrayWithUnit<double, 1>& Ref_points,

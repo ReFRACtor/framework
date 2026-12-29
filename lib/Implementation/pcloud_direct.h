@@ -10,7 +10,7 @@ namespace FullPhysics {
  Implements a direct representation of the Pcloud
  in the atmospheric state from the supplied value.
 *******************************************************************/
-class PcloudDirect : virtual public SubStateVectorArray<Pcloud> {
+class PcloudDirect : public SubStateVectorArray<Pcloud> {
 public:
   explicit PcloudDirect(const ArrayWithUnit<double, 1>& pcloud,
                         boost::shared_ptr<StateMapping> in_map =

@@ -16,28 +16,15 @@ namespace FullPhysics {
   class it is derived from (ObservationSv from Observation).
 *******************************************************************/
 template<class Base, class ObservableBase = Base>
-class SubStateVectorArray : virtual public Base,
-                            virtual public SubStateVectorObserver {
+class SubStateVectorArray : public Base, public SubStateVectorObserver {
 public:
-  // Note, we use to have constructors for SubStateVectorArray that
-  // turn around and call init. Turns out this was causing a problem,
-  // since SubStateVectorArray is generally inherited virtual (which
-  // is required by boost serialization).
-  //
-  // This is because of a fairly subtle language rule. In C++ with
-  // virtual base classes, the most derived class calls the
-  // constructor. So if we have SubStateVectorArray<Foo> -> FooImpBase
-  // -> FooExample then only FooExample calls SubStateVectorArray<Foo>
-  // constructor. Most of the time this would means
-  // SubStateVectorArray *default* constructor will likely be called
-  // (see
-  // https://stackoverflow.com/questions/9907722/why-is-default-constructor-called-in-virtual-inheritance).
-  // This is almost certainly not what is intended, so we instead
-  // don't depend on the constructor and instead call the init
-  // function.
-  //
-  // We've removed all the nondefault constructors to keep from
-  // accidentally calling them. Instead, use "init".
+  // Set the coefficients with init, there is no constructor that takes
+  // them. Until 2.0 everything derived from this class did so virtually,
+  // and a constructor called by an ImpBase was silently not used: with a
+  // virtual base only the most derived class calls it. The inheritance
+  // is plain now, so that Base is at the start of the object, which the
+  // Python bindings need of a base class. Only StateVectorObserver is a
+  // virtual base: Base and SubStateVectorObserver share it.
   //-----------------------------------------------------------------------
   /// Default constructor, should call init if we have Coeff to set.
   //-----------------------------------------------------------------------

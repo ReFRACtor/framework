@@ -12,7 +12,7 @@ namespace FullPhysics {
   However, almost always you will want to derive from this class 
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
-class SampleGridImpBase : virtual public SubStateVectorArray<SampleGrid> {
+class SampleGridImpBase : public SubStateVectorArray<SampleGrid> {
 public:
   ~SampleGridImpBase() override = default;
   void update_sub_state_hook() override

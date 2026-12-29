@@ -16,7 +16,7 @@ namespace FullPhysics {
   calls are then combined with a cloud fraction - see 
   ForwardModelWithCloudFraction.
 *******************************************************************/
-class PressureWithCloudHandling : virtual public PressureImpBase,
+class PressureWithCloudHandling : public PressureImpBase,
                                   public Observer<Pressure>,
                                   public GenericObjectWithCloudHandling {
 public:

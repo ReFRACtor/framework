@@ -2477,7 +2477,8 @@ values in place of output arguments (F5 step 12, which needs tuples and structs 
   headers; of the 52 classes only `RadianceScalingSvFit` and `RadianceScalingSvMusesFit` conflict (`InstrumentCorrection`
   twice), which `SubStateVectorArray<RadianceScaling, InstrumentCorrection>` as their base should solve. Eight of the
   changed classes' files were compiled, not the whole library. In either form an argument that is a secondary base
-  (`add_observer`'s) is bound as a `shared_ptr`. **The recommendation is C, a new row for the maintainer; not ruled yet.**
+  (`add_observer`'s) is bound as a `shared_ptr`. **Ruled: C (the maintainer, 2026-12-29)**, with a new
+  base for the two radiance scaling classes, whose earlier archives are refused (class version 1). The prototype isn't run.
 * **FD1. The state vector's layout (DR21, the smaller version), and `SubStateVectorArray2` folded into
   `SubStateVectorArray` (DR23).** Ruled 2026-12-07, round 4. **`StateVector::attach(obs, start)`** does what
   refractor-muses does by hand today (save the counter, write the start, attach, restore:

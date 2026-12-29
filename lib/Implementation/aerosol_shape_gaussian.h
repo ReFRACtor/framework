@@ -9,7 +9,7 @@ namespace FullPhysics {
   This class maps the state vector to aerosol extinction defined
   by a Gaussian parameterization.
 *******************************************************************/
-class AerosolShapeGaussian : virtual public AerosolExtinctionLevel {
+class AerosolShapeGaussian : public AerosolExtinctionLevel {
 public:
   //-----------------------------------------------------------------------
   /// Constructor.

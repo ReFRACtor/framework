@@ -10,7 +10,7 @@ namespace FullPhysics {
  effective cloud fraction) in the state from the supplied value for
  each sensor.
 *******************************************************************/
-class ScaleCloudDirect : virtual public SubStateVectorArray<ScaleCloud> {
+class ScaleCloudDirect : public SubStateVectorArray<ScaleCloud> {
 public:
   explicit ScaleCloudDirect(const blitz::Array<double, 1>& scale_cloud,
                             boost::shared_ptr<StateMapping> in_map =

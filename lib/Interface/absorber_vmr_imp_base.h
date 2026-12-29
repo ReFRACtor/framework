@@ -14,7 +14,7 @@ namespace FullPhysics {
   However, almost always you will want to derive from this class 
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
-class AbsorberVmrImpBase : virtual public SubStateVectorArray<AbsorberVmr> {
+class AbsorberVmrImpBase : public SubStateVectorArray<AbsorberVmr> {
 public:
   std::string gas_name() const override { return gas_name_; }
   AutoDerivative<double>
