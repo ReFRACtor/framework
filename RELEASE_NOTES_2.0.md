@@ -550,7 +550,8 @@ Nothing in framework or refractor-muses used these, unless noted.
   below the first or above the last wavenumber of the table uses that row.
 * `IlsTable` without interpolation in wavenumber uses the row nearest to the pixel's center (319). It used the last one below it, so with a
   row at each pixel's center, as the creator makes by default, a pixel had the row of the pixel before, and changed to its own when
-  rounding moved the center up. Radiances change by up to 1e-4 in the example configuration. Interpolating tables aren't affected.
+  rounding moved the center up. In the example configuration radiances change by up to 1e-4 and the Jacobian by up to 0.4% of its
+  largest value. Interpolating tables aren't affected.
 * The Jacobian by the dispersion, an EOF or a radiance scaling is no longer lost when the high resolution radiance has no Jacobian (a
   step that retrieves only instrument parameters).
 * `SolarAbsorptionTable`, `SolarContinuumTable` and `SolarReferenceSpectrum` raise an error outside of their range (they extrapolated),

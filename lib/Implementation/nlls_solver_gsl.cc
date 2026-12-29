@@ -161,7 +161,11 @@ void NLLSSolverGSL::solve()
         //
         gsl_status_conv =
             gsl_multifit_test_delta(s->dx, s->x, Dx_tol_abs, Dx_tol_rel);
-        if(gsl_status_conv == GSL_CONTINUE)
+        // No step from the starting point reduced the cost function. The last
+        // one tried is short because the trust region is, which says nothing
+        // about a minimum, so here the gradient decides.
+        if(gsl_status_conv == GSL_CONTINUE ||
+           (num_step == 1 && gsl_status == GSL_ENOPROG))
           gsl_status_conv = gsl_multifit_test_gradient(s->g, G_tol);
 
         if(gsl_status_conv == GSL_SUCCESS) {
