@@ -216,7 +216,8 @@ blitz::Array<double, 2> LsiRt::stokes(const SpectralDomain& Spec_domain,
       stokes_only(i,j) = stokes_only(i,j) - err_est(j).value();
   }
   Logger::info() << low_stream_rt->atmosphere_ptr()->timer_info();
-  return stokes_only;
+  // A copy, the next call writes in stokes_only
+  return stokes_only.copy();
 }
 
 // See base class for description
@@ -238,7 +239,8 @@ ArrayAd<double, 2> LsiRt::stokes_and_jacobian
       stokes_and_jac(i,j) = stokes_and_jac(i,j) - err_est(j);
   }
   Logger::info() << low_stream_rt->atmosphere_ptr()->timer_info();
-  return stokes_and_jac;
+  // A copy, the next call writes in stokes_and_jac
+  return stokes_and_jac.copy();
 }
 
 //-----------------------------------------------------------------------

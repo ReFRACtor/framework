@@ -98,5 +98,29 @@ BOOST_AUTO_TEST_CASE(nan_cloud_level_refused)
   BOOST_CHECK_EQUAL(p.cloud_pressure_level(), 7);
 }
 
+// Origin: review pass 1 of 2026-12, A1 (bug 237 on 2.0)
+BOOST_AUTO_TEST_CASE(decreasing_order_after_a_load)
+{
+  // The loaded object used to have its grid the wrong way round
+  if(!have_serialize_supported())
+    return;
+  Array<double, 1> a(3), b(3);
+  a = 0; b = 1.0, 0.6, 0.3;
+  auto p = boost::make_shared<PressureWithCloudHandling>
+    (boost::make_shared<PressureSigma>(a, b, 10.0,
+       Pressure::PREFER_DECREASING_PRESSURE), 7);
+  auto pr = serialize_read_string<PressureWithCloudHandling>
+    (serialize_write_string(p));
+  BOOST_CHECK_EQUAL(pr->type_preference(), Pressure::PREFER_DECREASING_PRESSURE);
+  for(bool cloud : {false, true}) {
+    p->do_cloud(cloud);
+    pr->do_cloud(cloud);
+    for(auto t : {Pressure::NATIVE_ORDER, Pressure::INCREASING_PRESSURE,
+          Pressure::DECREASING_PRESSURE})
+      BOOST_CHECK_MATRIX_CLOSE(pr->pressure_grid(t).value.value(),
+                               p->pressure_grid(t).value.value());
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 

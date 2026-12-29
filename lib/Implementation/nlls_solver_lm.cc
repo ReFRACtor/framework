@@ -1,3 +1,5 @@
+#include <cmath>
+#include <limits>
 #include <nlls_solver_lm.h>
 #include<algorithm>
 #include<cassert>
@@ -376,6 +378,11 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
   //  of the cost function.  A significant reduction is a reduction
   //  that is larger than data noise, round-off and truncation errors.
   //
+  //  Each rejected step at least halves the trust region, so this many
+  //  end far below any step that matters.
+  //
+  const int max_rejected_steps = 100;
+  int num_rejected_steps = 0;
   bool cost_reducing_step=true;
   do {
 
@@ -511,6 +518,14 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
     P->parameters( blitz::Array<double,1>(x_next));
     double next_res_norm_sqrd = MAP_BV_ECV(P->residual()).squaredNorm();
 
+    //  A point where the residual is a NaN is as bad as one where it is
+    //  infinite: reject the step and try a much shorter one. Every
+    //  comparison with a NaN is false, so the trust region would never
+    //  shrink.
+    //
+    if(!std::isfinite(next_res_norm_sqrd))
+      next_res_norm_sqrd = std::numeric_limits<double>::infinity();
+
     //  The updating of the trust region radius depends on
     //  next_res_norm_sqrd whether or not the step is acceptable.
     //  Therefore, if the problem encounters an error, it will 
@@ -579,8 +594,22 @@ NLLSSolver::status_t NLLSSolverLM::iterate()
     //  If the step gets small enough to assume convergence, then
     //  return SUCCESS regardless whether or not the step is accepted.
     //
-    if(test_dx(step, MAP_BV_ECV(x_next), Dx_tol_rel, Dx_tol_abs) == SUCCESS)
-      return SUCCESS;
+    //  The exception is a starting point from which only ever shorter steps
+    //  were tried and none reduced the cost: the step is short because the
+    //  trust region is, which says nothing about a minimum (a Jacobian
+    //  that is wrong does this). There the gradient decides.
+    //
+    if(!cost_reducing_step)
+      ++num_rejected_steps;
+    if(test_dx(step, MAP_BV_ECV(x_next), Dx_tol_rel, Dx_tol_abs) == SUCCESS) {
+      if(num_accepted_steps() > 0 || cost_reducing_step || num_rejected_steps == 1)
+        return SUCCESS;
+      return (test_grad(MAP_BV_ECV(P->gradient()), MAP_BV_ECV(P->parameters()),
+                        P->cost(), G_tol_rel, G_tol_abs) == SUCCESS) ?
+        SUCCESS : STALLED;
+    }
+    if(num_rejected_steps >= max_rejected_steps)
+      return STALLED;
 
     //  Update the trust-region radius.
     //

@@ -62,6 +62,13 @@ AutoDerivative<double> StateMappingGaussian::total_optical_depth
 ArrayAd<double, 1> StateMappingGaussian::mapped_state
 (const ArrayAd<double, 1>& updated_coeff) const
 {
+  if(updated_coeff.rows() < 3 || updated_coeff.rows() % 2 == 0) {
+    Exception e;
+    e << "StateMappingGaussian needs the total and then a center and a width "
+      << "for each Gaussian, so 3, 5, 7 ... coefficients, not "
+      << updated_coeff.rows();
+    throw e;
+  }
   ArrayAd<double, 1> pressure_grid = press->pressure_grid().value;
   AutoDerivative<double> surface_press = press->surface_pressure().value;
   // The pressure may have derivatives when the coefficients have none

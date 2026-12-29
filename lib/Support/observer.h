@@ -370,6 +370,32 @@ protected:
     olist.remove_if(p);
     colist.remove_if(p);
   }
+//-----------------------------------------------------------------------
+/// Put the observers of an archive in the lists. Those already there
+/// registered while the rest of the object was loaded (AbsorberXSec's
+/// cache does), so they are kept.
+//-----------------------------------------------------------------------
+  template<class W, class Eq>
+  static void merge_loaded(std::list<W>& Lst, std::list<W>& Loaded, Eq Make_eq)
+  {
+    Loaded.remove_if([](const W& w) { return w.expired(); });
+    for(auto& w : Lst) {
+      auto p = w.lock();
+      if(!p || std::find_if(Loaded.begin(), Loaded.end(), Make_eq(p.get())) ==
+	 Loaded.end())
+	Loaded.push_back(w);
+    }
+    Lst.swap(Loaded);
+  }
+  void merge_loaded
+  (std::list<boost::weak_ptr<Observer<T> > >& Loaded_olist,
+   std::list<boost::weak_ptr<CacheInvalidatedObserver> >& Loaded_colist)
+  {
+    merge_loaded(olist, Loaded_olist,
+		 [](Observer<T>* p) { return PointerEqual(p); });
+    merge_loaded(colist, Loaded_colist,
+		 [](CacheInvalidatedObserver* p) { return CPointerEqual(p); });
+  }
   std::list<boost::weak_ptr<Observer<T> > > olist;
   std::list<boost::weak_ptr<CacheInvalidatedObserver> > colist;
   std::vector<boost::shared_ptr<Observer<T> > > ref_list;

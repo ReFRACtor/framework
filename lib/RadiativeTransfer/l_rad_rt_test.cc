@@ -471,6 +471,27 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(l_rad_rt_coxmunk, LRadCoxmunkFixture)
 
+// Origin: review pass 1 of 2026-12, R1 (bug 242 on 2.0)
+BOOST_AUTO_TEST_CASE(jacobian_after_a_call_without)
+{
+  // The surface Jacobian used to be transposed when the first call of the
+  // object was one without Jacobians
+  Array<double, 1> wn(1);
+  wn = 12929.94;
+  auto make = [&]() {
+    return boost::make_shared<LRadRt>(lidort_rt,
+      config_spectral_window->spectral_bound(), sza, zen, azm, pure_nadir,
+      true, true);
+  };
+  auto rt = make();
+  ArrayAd<double, 2> expect(rt->stokes_and_jacobian(wn, 0).copy());
+  auto rt2 = make();
+  rt2->stokes(wn, 0);
+  ArrayAd<double, 2> r(rt2->stokes_and_jacobian(wn, 0).copy());
+  BOOST_CHECK_MATRIX_CLOSE(r.value(), expect.value());
+  BOOST_CHECK_MATRIX_CLOSE(r.jacobian(), expect.jacobian());
+}
+
 BOOST_AUTO_TEST_CASE(reflectance_first_order)
 {
   Array<double, 1> wn(2);

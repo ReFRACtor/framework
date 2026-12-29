@@ -15,10 +15,23 @@ void AbsorberXSecCache::serialize(Archive & ar, const unsigned int UNUSED(versio
 }
 
 template<class Archive>
-void AbsorberXSec::serialize(Archive & ar, const unsigned int UNUSED(version))
+void AbsorberXSec::serialize(Archive & ar, const unsigned int version)
 {
   ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Absorber)
     & FP_NVP(press) & FP_NVP(temp) & FP_NVP(alt) & FP_NVP(vmr) & FP_NVP(xsec_tables);
+  boost::serialization::split_member(ar, *this, version);
+}
+
+template<class Archive>
+void AbsorberXSec::save(Archive & UNUSED(ar), const unsigned int UNUSED(version)) const
+{
+}
+
+// The cache isn't in the archive, so the loaded inputs don't know it
+template<class Archive>
+void AbsorberXSec::load(Archive & UNUSED(ar), const unsigned int UNUSED(version))
+{
+  observe_inputs();
 }
 
 FP_IMPLEMENT(AbsorberXSecCache);
@@ -47,7 +60,16 @@ AbsorberXSec::AbsorberXSec(const std::vector<boost::shared_ptr<AbsorberVmr> > Vm
         throw err;
     }
 
-    // Ensure that items involved in cache computation trigger a recomputation if updated
+    observe_inputs();
+}
+
+//-----------------------------------------------------------------------
+/// Ensure that items involved in cache computation trigger a
+/// recomputation if updated
+//-----------------------------------------------------------------------
+
+void AbsorberXSec::observe_inputs()
+{
     press->add_cache_invalidated_observer(cache);
     temp->add_cache_invalidated_observer(cache);
 

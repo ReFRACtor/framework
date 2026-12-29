@@ -3,6 +3,7 @@
 #include "fp_exception.h"
 #include "fp_serialize_support.h"
 #include <boost/foreach.hpp>
+#include <algorithm>
 #include <boost/lexical_cast.hpp>
 
 using namespace FullPhysics;
@@ -144,12 +145,23 @@ void SpectralWindowRange::range_array(const ArrayWithUnit<double, 3>& Ran)
 // See base class for a description.
 SpectralBound SpectralWindowRange::spectral_bound() const
 {
-    Range ra = Range::all();
     std::vector<DoubleWithUnit> lbound, ubound;
 
     for(int i = 0; i < number_spectrometer(); ++i) {
-        DoubleWithUnit lv(min(range_.value(i, ra, ra)), range_.units);
-        DoubleWithUnit uv(max(range_.value(i, ra, ra)), range_.units);
+        // A microwindow of 0 to 0 only fills the array and isn't part of the
+        // band. A band with no other microwindow has the bound 0 to 0.
+        DoubleWithUnit lv(0, range_.units);
+        DoubleWithUnit uv(0, range_.units);
+        bool have_window = false;
+        for(int j = 0; j < range_.value.cols(); ++j) {
+            const double w1 = range_.value(i, j, 0);
+            const double w2 = range_.value(i, j, 1);
+            if(w1 == 0 && w2 == 0)
+                continue;
+            lv.value = (have_window ? std::min(lv.value, std::min(w1, w2)) : std::min(w1, w2));
+            uv.value = (have_window ? std::max(uv.value, std::max(w1, w2)) : std::max(w1, w2));
+            have_window = true;
+        }
 
         if(range_.units.is_commensurate(units::sample_index) && disp_.size() > 0) {
             SpectralDomain pgrid = disp_[i]->pixel_grid();

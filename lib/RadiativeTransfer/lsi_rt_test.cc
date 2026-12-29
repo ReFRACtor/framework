@@ -214,4 +214,24 @@ BOOST_AUTO_TEST_CASE(short_configuration)
                           MessageContains("main_gas has 1 entries, but there are 3 spectrometers"));
 }
 
+// Origin: review pass 1 of 2026-12, R18 (bug 248 on 2.0)
+BOOST_AUTO_TEST_CASE(results_are_copies)
+{
+  // The arrays returned used to be the object's own, so a later call
+  // changed an earlier result
+  HdfFile c(test_data_dir() + "lua/example_static_input.h5");
+  LsiRt rt(low_rt, high_rt, c);
+  Array<double, 1> wn(2), wn2(2);
+  wn = 12929.94, 12930.30;
+  wn2 = 12950.0, 12951.0;
+  Array<double, 2> s(rt.stokes(wn, 0));
+  Array<double, 2> s_before(s.copy());
+  ArrayAd<double, 2> j(rt.stokes_and_jacobian(wn, 0));
+  Array<double, 2> j_before(j.value().copy());
+  rt.stokes(wn2, 0);
+  rt.stokes_and_jacobian(wn2, 0);
+  BOOST_CHECK_MATRIX_CLOSE(s, s_before);
+  BOOST_CHECK_MATRIX_CLOSE(j.value(), j_before);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

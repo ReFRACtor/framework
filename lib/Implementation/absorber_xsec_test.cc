@@ -3,6 +3,7 @@
 #include "fp_serialize_support.h"
 
 #include "absorber_xsec.h"
+#include "pressure_sigma.h"
 #include "atmosphere_standard.h"
 #include "ascii_table_file.h"
 #include "fe_disable_exception.h"
@@ -156,6 +157,33 @@ BOOST_AUTO_TEST_CASE(spectrometer_index_out_of_range)
     BOOST_CHECK_EXCEPTION(a->optical_depth_each_layer(30000.0, spec), Exception,
                           MessageContains(v));
   }
+}
+
+// Origin: review pass 1 of 2026-12, A2 (bug 238 on 2.0)
+BOOST_AUTO_TEST_CASE(follows_its_inputs_after_a_load)
+{
+  if(!have_serialize_supported())
+    return;
+  boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
+    serialize_read_binary<AtmosphereStandard>(test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz");
+  boost::shared_ptr<AbsorberXSec> a =
+    boost::dynamic_pointer_cast<AbsorberXSec>(uv_atmosphere->absorber_ptr());
+  Array<double, 1> before(a->total_air_number_density_layer(0).value.value().copy());
+  boost::shared_ptr<PressureSigma> p =
+    boost::dynamic_pointer_cast<PressureSigma>(a->pressure());
+  BOOST_REQUIRE(p);
+  p->set_surface_pressure(0.8 * p->surface_pressure_value());
+  Array<double, 1> after(a->total_air_number_density_layer(0).value.value().copy());
+  // An absorber made now has nothing cached
+  std::vector<boost::shared_ptr<AbsorberVmr> > vmr;
+  std::vector<boost::shared_ptr<XSecTable> > tab;
+  for(int i = 0; i < a->number_species(); ++i) {
+    vmr.push_back(a->absorber_vmr(a->gas_name(i)));
+    tab.push_back(a->xsec_table(a->gas_name(i)));
+  }
+  AbsorberXSec fresh(vmr, p, a->temperature(), uv_atmosphere->altitude_ptr(), tab);
+  BOOST_CHECK_MATRIX_CLOSE(after, fresh.total_air_number_density_layer(0).value.value());
+  BOOST_CHECK(max(abs(after - before)) > 1e-3 * max(before));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

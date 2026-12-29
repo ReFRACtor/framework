@@ -30,6 +30,22 @@ BOOST_AUTO_TEST_CASE(basic)
     BOOST_CHECK_CLOSE(ground.surface_parameter(5000, 2)(2).value(), 0.64563106796116521, 1e-8);
 }
 
+// Origin: review pass 1 of 2026-12, S7
+BOOST_AUTO_TEST_CASE(removed_from_state_vector)
+{
+  // Removing it indexed the empty arrays that the parts are then given
+  boost::shared_ptr<GroundCoxmunkPlusLambertian> ground =
+    boost::make_shared<GroundCoxmunkPlusLambertian>(coxmunk, lambertian);
+  StateVector sv;
+  sv.add_observer(*ground);
+  Array<double, 1> x(ground->sub_state_vector_values().value().copy());
+  sv.update_state(x);
+  double windspeed = ground->surface_parameter(13000, 0)(0).value();
+  sv.remove_observer(*ground);
+  BOOST_CHECK_CLOSE(ground->surface_parameter(13000, 0)(0).value(), windspeed, 1e-8);
+  BOOST_CHECK(ground->surface_parameter(13000, 0).is_constant());
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(ground_coxmunk_plus_lamb_config, CoxmunkPlusLambertianConfigurationFixture)

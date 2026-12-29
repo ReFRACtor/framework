@@ -67,13 +67,13 @@ class OSSForwardModel(rf.StandardForwardModel):
         highres_range = np.matmul(oss_spec_range, self.oss_interp)
 
         num_oss_pts, = self.oss_sd.data.shape
-        oss_jacobs = np.empty((num_oss_pts,
-                               oss_spec.spectral_range.data_ad.number_variable))
+        number_variable = 0 if skip_jacobian else oss_spec.spectral_range.data_ad.number_variable
+        oss_jacobs = np.empty((num_oss_pts, number_variable))
 
-        if oss_spec.spectral_range.data_ad.number_variable > 0 and len(self.jacobian_ids):
-            if oss_spec.spectral_range.data_ad.number_variable != len(self.jacobian_ids):
+        if number_variable > 0:
+            if number_variable != len(self.jacobian_ids):
                 raise RuntimeError("High resolution jacobian length != self.jacobian_ids: \n"
-                    f"{oss_spec.spectral_range.data_ad.number_variable} != {len(self.jacobian_ids)}")
+                    f"{number_variable} != {len(self.jacobian_ids)}")
 
             jacobian_counter = defaultdict(int)
             oss_spec_range_jacob = oss_spec.spectral_range.data_ad.jacobian

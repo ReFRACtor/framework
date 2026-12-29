@@ -375,7 +375,9 @@ class MaxAPosterioriBase(Creator):
 
     def init_state_vector(self):
 
-        self.state_vector().update_state(self.a_priori(), self.covariance())
+        # The initial guess and not the a priori: the problem has it as its parameters already, and doesn't see
+        # that the state vector has changed since, so the solver would start with the model of another state
+        self.state_vector().update_state(self.initial_guess(), self.covariance())
 
     def opt_problem(self):
         fm = self.forward_model()

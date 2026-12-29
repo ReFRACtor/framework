@@ -41,6 +41,17 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
 * The `AlbedoFromSignalLevel`, `BrdfWeightFromSignalVeg` and `BrdfWeightFromSignalSoil` creators convert the solar
   distance through its units. They took it as meters, so with `SolarDistanceFromL1b`, which gives AU, the initial
   albedo was about 5e-24 instead of 0.11 (36). A distance in meters gives the same values as before.
+* `LRadRt`'s Jacobian with respect to the surface was transposed when the object's first call was one without Jacobians.
+  It matters for more than one Stokes parameter over a Coxmunk or BRDF ground (242).
+* The creators of the solvers for `MaxAPosteriori` problems start at the initial guess. The first model run was of the a
+  priori when the two differ (255).
+* A loaded or unpickled `PressureWithCloudHandling` with decreasing pressure had its grid the wrong way round (237), and
+  a loaded `AbsorberXSec` didn't notice changes of the state (238). Old files work.
+* `LsiRt::stokes` and `stokes_and_jacobian` return copies. A later call changed an earlier result (248).
+* `SpectralWindowRange::spectral_bound` leaves out the microwindows of 0 to 0 that only fill the array. They made the
+  lower bound 0.
+* `NLLSSolverLM` and `NLLSSolverGSLSM` report `STALLED`, no longer `SUCCESS`, when no step from the starting point
+  reduces the cost and the gradient isn't small. `NLLSSolverGSL` leaves the problem at the last accepted point.
 
 ### Errors where there was none, or a crash
 
@@ -65,6 +76,12 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
   routines of the PCA eigensolver returned their flag in the wrong type (115).
 * `Cloud3dEffect` in a state vector threw for a spectrum that has no Jacobian yet; it now gives it one (228).
 * `NLLSSolverLM` stops on a cost that isn't finite; it never returned (101).
+* `NLLSSolverLM` and `NLLSSolverGSLSM` try a shorter step when the residual is a NaN at the point tried. The first never
+  returned, the second accepted the point and reported `SUCCESS`. A NaN at the start is `ERROR`.
+* Reading a scalar with `HdfFile::read_field<T>(name)` throws unless the dataset has one element; a larger one was
+  written over what is behind the value in memory.
+* `StateMappingGaussian` throws unless it has 3, 5, 7 ... coefficients.
+* Removing a `GroundCoxmunkPlusLambertian` from its state vector read out of bounds.
 * A LIDORT or VLIDORT failure's exception has the reason (96).
 * Copying a LIDORT or VLIDORT type object from Python, e.g. `rf.Brdf_Sup_Inputs(other)`, is a `TypeError`. The copy
   shared the Fortran type with the original, both freed it, and the process ended. Make a new object and set its
@@ -90,6 +107,9 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
   or a Python subclass returns it to C++; it ended the process (180).
 * The example configurations use `ConnorSolverMAP`, so `run_rf_config.py` can run them. The executor doesn't see the
   solver `LegacyConnorSolver` makes (55).
+* `OSSForwardModel` raises an error for a Jacobian without `jacobian_ids`; it returned uninitialized memory. Give the
+  names, or use `skip_jacobian=True` (256).
+* `PythonFpLogger` no longer leaks each message (257).
 
 ### Build and install
 
@@ -115,6 +135,8 @@ Leaks, messages, and errors that need an unusual input or call: 7, 25, 77, 83, 9
 
 * A field of a packed record array (one whose stride isn't a multiple of the element size, `rec["a"]` for the type
   `[("a", "f8"), ("b", "i4")]`) given as an array argument ends the process (225). Pass a copy, `rec["a"].copy()`.
+* A retrieval step that has only instrument parameters gets no Jacobian from `IlsInstrument` and the instrument
+  corrections (dispersion, EOF, radiance scaling): they leave it out when the radiance itself has none. Fixed in 2.0.
 * `clone()` can give a wrong copy, and 2.0 removes it. Classes whose state mapping isn't the linear one apply it twice
   or lose it, and `AtmosphereStandard::clone` loses the surface temperature (21, 190). The framework itself makes only
   one such copy, `Level1bCache`'s sample grid: its values are right, its mapping is lost.

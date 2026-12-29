@@ -729,7 +729,15 @@ T HdfFile::read_field(const std::string& Dataname) const
   try {
     using namespace H5;
     DataSet d = h->openDataSet(Dataname);
-    DataSpace ds = d.getSpace();
+    // The read fills in every element of the dataset, whatever room
+    // there is
+    const hssize_t n = d.getSpace().getSimpleExtentNpoints();
+    if(n != 1) {
+      Exception en;
+      en << "The field " << Dataname << " in the file '" << file_name()
+         << "' has " << n << " elements, a scalar was expected";
+      throw en;
+    }
     T res;
     d.read(&res, pred_arr<T>());
     return res;
@@ -746,7 +754,14 @@ T HdfFile::read_field(const std::string& Dataname) const
 template<> inline 
 std::string HdfFile::read_field(const std::string& Dataname) const
 {
-  return read_field<std::string, 1>(Dataname)(0);
+  const blitz::Array<std::string, 1> res(read_field<std::string, 1>(Dataname));
+  if(res.rows() != 1) {
+    Exception en;
+    en << "The field " << Dataname << " in the file '" << file_name()
+       << "' has " << res.rows() << " elements, a scalar was expected";
+    throw en;
+  }
+  return res(0);
 }
 
 //-----------------------------------------------------------------------

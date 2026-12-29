@@ -138,9 +138,12 @@ private:
     // Cached values that only get recomputed when the cache is invalidated
     friend AbsorberXSecCache;
     mutable AbsorberXSecCache cache;
+    void observe_inputs();
 
     friend class boost::serialization::access;
     template<class Archive> void serialize(Archive & ar, const unsigned int version);
+    template<class Archive> void save(Archive & ar, const unsigned int version) const;
+    template<class Archive> void load(Archive & ar, const unsigned int version);
 };
 
 } // namespace FullPhysics  

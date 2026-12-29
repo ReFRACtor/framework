@@ -33,31 +33,31 @@ public:
     std::string s = os.str();
     boost::trim(s);
     os.str("");
+    const char* method = 0;
     switch(l) {
     case LogImp::DEBUG:
-      PyObject_CallMethodObjArgs(logger, FpLogger_TextFromUTF8("debug"),
-				 FpLogger_TextFromUTF8(s.c_str()), NULL);
+      method = "debug";
       break;
     case LogImp::INFO:
-      PyObject_CallMethodObjArgs(logger, FpLogger_TextFromUTF8("info"),
-				 FpLogger_TextFromUTF8(s.c_str()), NULL);
+      method = "info";
       break;
     case LogImp::WARNING:
-      PyObject_CallMethodObjArgs(logger, FpLogger_TextFromUTF8("warning"),
-				 FpLogger_TextFromUTF8(s.c_str()), NULL);
+      method = "warning";
       break;
     case LogImp::ERROR:
-      PyObject_CallMethodObjArgs(logger, FpLogger_TextFromUTF8("error"),
-				 FpLogger_TextFromUTF8(s.c_str()), NULL);
+      method = "error";
       break;
     case LogImp::FATAL:
-      PyObject_CallMethodObjArgs(logger, FpLogger_TextFromUTF8("critical"),
-				 FpLogger_TextFromUTF8(s.c_str()), NULL);
+      method = "critical";
       break;
     default:
       throw Exception("Unknown log level");
     }
-    if(PyErr_Occurred())
+    PyObject* msg = FpLogger_TextFromUTF8(s.c_str());
+    PyObject* res = (msg ? PyObject_CallMethod(logger, method, "O", msg) : 0);
+    Py_XDECREF(msg);
+    Py_XDECREF(res);
+    if(!res || PyErr_Occurred())
       throw PythonException();
   }
   virtual std::ostream* stream() {return 0;}

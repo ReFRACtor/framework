@@ -271,4 +271,45 @@ BOOST_AUTO_TEST_CASE(empty_name)
                           MessageContains("While trying to open file ''"));
 }
 
+// Origin: review pass 1 of 2026-12, S3. All of the dataset was read into the one
+// value, over what is behind it in memory.
+BOOST_AUTO_TEST_CASE(read_scalar_checks_size)
+{
+  add_file_to_cleanup("hdf_file_scalar.h5");
+  {
+    HdfFile h("hdf_file_scalar.h5", HdfFile::CREATE);
+    Array<double, 1> d0(0), d1(1), d2(2);
+    d1 = 1.5;
+    d2 = 1.5, 2.5;
+    Array<double, 2> d11(1, 1);
+    d11 = 3.5;
+    Array<int, 1> i2(2);
+    i2 = 1, 2;
+    Array<std::string, 1> s2(2);
+    s2 = std::string("a"), std::string("b");
+    h.write_field("/scalar", 0.5);
+    h.write_field("/d0", d0);
+    h.write_field("/d1", d1);
+    h.write_field("/d2", d2);
+    h.write_field("/d11", d11);
+    h.write_field("/i2", i2);
+    h.write_field("/s2", s2);
+    h.write_field("/s1", std::string("abc"));
+  }
+  HdfFile h("hdf_file_scalar.h5");
+  BOOST_CHECK_EQUAL(h.read_field<double>("/scalar"), 0.5);
+  BOOST_CHECK_EQUAL(h.read_field<double>("/d1"), 1.5);
+  BOOST_CHECK_EQUAL(h.read_field<double>("/d11"), 3.5);
+  BOOST_CHECK_EQUAL(h.read_field<std::string>("/s1"), "abc");
+  BOOST_CHECK_EXCEPTION(h.read_field<double>("/d0"), Exception,
+                        MessageContains("The field /d0 in the file "
+                                 "'hdf_file_scalar.h5' has 0 elements"));
+  BOOST_CHECK_EXCEPTION(h.read_field<double>("/d2"), Exception,
+                        MessageContains("has 2 elements, a scalar was expected"));
+  BOOST_CHECK_EXCEPTION(h.read_field<int>("/i2"), Exception,
+                        MessageContains("has 2 elements"));
+  BOOST_CHECK_EXCEPTION(h.read_field<std::string>("/s2"), Exception,
+                        MessageContains("has 2 elements"));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

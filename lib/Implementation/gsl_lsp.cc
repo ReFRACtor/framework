@@ -5,10 +5,14 @@
 #include <gsl/gsl_multifit_nlin.h>
 
 #include <nlls_problem.h>
+#include <cmath>
+#include <gsl/gsl_errno.h>
 
 using namespace FullPhysics;
 
 
+// A NaN in the residual needs nothing here: this GSL solver then rejects
+// the step and tries a shorter one.
 int gsl_lsp_f(const gsl_vector *x, void *data, gsl_vector *f)
 {
   FullPhysics::NLLSProblem *lsp_standard = (FullPhysics::NLLSProblem *) data;
@@ -24,6 +28,11 @@ int gsl_lsp_j(const gsl_vector *x, void *data, gsl_matrix *j)
   FullPhysics::NLLSProblem *lsp_standard = (FullPhysics::NLLSProblem *) data;
   blitz::Array<double, 1> b_x(GslVector(const_cast<gsl_vector*>(x), false).blitz_array());
   blitz::Array<double, 2> b_j(lsp_standard->jacobian_x(b_x));
+  // GSL would go on with a NaN and call the result a solution
+  for(int i = 0; i < b_j.rows(); ++i)
+    for(int k = 0; k < b_j.cols(); ++k)
+      if(!std::isfinite(b_j(i, k)))
+        return GSL_EBADFUNC;
   gsl_matrix_memcpy(j, GslMatrix(b_j).gsl());
 
   return GSL_SUCCESS;
@@ -31,9 +40,10 @@ int gsl_lsp_j(const gsl_vector *x, void *data, gsl_matrix *j)
 
 int gsl_lsp_fj(const gsl_vector *x, void *data, gsl_vector *f, gsl_matrix *j)
 {
-  (void) gsl_lsp_f(x, data, f);
-  (void) gsl_lsp_j(x, data, j);
-  return GSL_SUCCESS;
+  const int status = gsl_lsp_f(x, data, f);
+  if(status != GSL_SUCCESS)
+    return status;
+  return gsl_lsp_j(x, data, j);
 }
 
 gsl_multifit_function_fdf gsl_get_lsp_fdf(const FullPhysics::NLLSProblem *lsp_standard)

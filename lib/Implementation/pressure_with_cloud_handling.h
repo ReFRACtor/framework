@@ -59,6 +59,15 @@ public:
     cache.invalidate_cache();
     Observable<Pressure>::notify_update_do(*this);
   }
+
+//-----------------------------------------------------------------------
+/// The grid is a part of the clear pressure's, so in its order. Asked of
+/// it each time, because archives of this class don't hold
+/// PressureImpBase's own value.
+//-----------------------------------------------------------------------
+
+  virtual TypePreference type_preference() const
+  { return pressure_clear_->type_preference(); }
   virtual int max_number_level() const
   {
     return pressure_clear_->max_number_level();

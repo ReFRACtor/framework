@@ -27,7 +27,14 @@ void Observable ## NAME::serialize(Archive& ar, \
 			      const unsigned int) \
 { \
   FP_GENERIC_BASE(Observable ##NAME); \
-  ar & FP_NVP(olist) & FP_NVP(colist) & FP_NVP(ref_list);	\
+  if(Archive::is_loading::value) { \
+    decltype(olist) loaded_olist; \
+    decltype(colist) loaded_colist; \
+    ar & FP_NVP2("olist", loaded_olist) & FP_NVP2("colist", loaded_colist) \
+      & FP_NVP(ref_list); \
+    merge_loaded(loaded_olist, loaded_colist); \
+  } else \
+    ar & FP_NVP(olist) & FP_NVP(colist) & FP_NVP(ref_list);	\
 } \
 FP_IMPLEMENT(Observer ## NAME); \
 FP_IMPLEMENT(Observable ## NAME);

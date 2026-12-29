@@ -313,4 +313,19 @@ BOOST_AUTO_TEST_CASE(range_array_setter)
   BOOST_CHECK_CLOSE(swin_mask.range_array().value(0, 0, 1), 0.77, 1e-12);
 }
 
+// Origin: review pass 1 of 2026-12, I7
+BOOST_AUTO_TEST_CASE(bound_without_unused_microwindows)
+{
+  // A microwindow of 0 to 0 only fills the array. It used to make the
+  // lower bound 0.
+  Array<double, 3> w(2, 2, 2);
+  w = 13000, 13100, 0, 0,
+      6200, 6250, 6150, 6180;
+  SpectralBound b(SpectralWindowRange(ArrayWithUnit<double, 3>(w, units::inv_cm)).spectral_bound());
+  BOOST_CHECK_EQUAL(b.lower_bound(0).value, 13000);
+  BOOST_CHECK_EQUAL(b.upper_bound(0).value, 13100);
+  BOOST_CHECK_EQUAL(b.lower_bound(1).value, 6150);
+  BOOST_CHECK_EQUAL(b.upper_bound(1).value, 6250);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

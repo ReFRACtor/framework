@@ -136,21 +136,23 @@ private:
   // values are initialized
   int need_jacobians_i;
 
-  // Fortran ordered Blitz arrays used when calling l_rad. They are initialized on first use
-  blitz::Array<double, 1> surface_param_f; 
-  blitz::Array<double, 1> tau_f; 
-  blitz::Array<double, 1> omega_f; 
-  blitz::Array<double, 3> pf_f; 
-  blitz::Array<double, 2> zmat_f; 
-  blitz::Array<double, 1> fscale_f; 
-  blitz::Array<double, 3> jac_atm_f; 
-  blitz::Array<double, 2> jac_surf_f; 
-  blitz::Array<double, 2> l_tau_f; 
-  blitz::Array<double, 2> l_omega_f; 
-  blitz::Array<double, 4> l_pf_f; 
-  blitz::Array<double, 3> l_zmat_f; 
-  blitz::Array<double, 2> l_fscale_f; 
-  mutable blitz::Array<double, 1> stokes_val_f; 
+  // Fortran ordered Blitz arrays used when calling l_rad. They get their
+  // size on first use. Made column-major here because resize() keeps the
+  // order an array has.
+  blitz::Array<double, 1> surface_param_f{blitz::ColumnMajorArray<1>()};
+  blitz::Array<double, 1> tau_f{blitz::ColumnMajorArray<1>()};
+  blitz::Array<double, 1> omega_f{blitz::ColumnMajorArray<1>()};
+  blitz::Array<double, 3> pf_f{blitz::ColumnMajorArray<3>()};
+  blitz::Array<double, 2> zmat_f{blitz::ColumnMajorArray<2>()};
+  blitz::Array<double, 1> fscale_f{blitz::ColumnMajorArray<1>()};
+  blitz::Array<double, 3> jac_atm_f{blitz::ColumnMajorArray<3>()};
+  blitz::Array<double, 2> jac_surf_f{blitz::ColumnMajorArray<2>()};
+  blitz::Array<double, 2> l_tau_f{blitz::ColumnMajorArray<2>()};
+  blitz::Array<double, 2> l_omega_f{blitz::ColumnMajorArray<2>()};
+  blitz::Array<double, 4> l_pf_f{blitz::ColumnMajorArray<4>()};
+  blitz::Array<double, 3> l_zmat_f{blitz::ColumnMajorArray<3>()};
+  blitz::Array<double, 2> l_fscale_f{blitz::ColumnMajorArray<2>()};
+  mutable blitz::Array<double, 1> stokes_val_f{blitz::ColumnMajorArray<1>()};
 
   /// This points to Fortran 90 structure. We have a copy up here in
   /// C++ because we maintain the lifetime of this object here.
