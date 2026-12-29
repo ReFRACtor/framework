@@ -3,6 +3,7 @@
 #include "sub_state_vector_observer.h"
 #include "fp_exception.h"
 #include "unit_test_support.h"
+#include "fp_serialize_support.h"
 #include "expected_failure_support.h"
 #include "pressure_sigma.h"
 #include <iostream>
@@ -314,6 +315,162 @@ BOOST_AUTO_TEST_CASE(remove_observer_of_another)
   BOOST_CHECK_EQUAL(p.surface_pressure().value.value(), 9e4);
   sv1.remove_observer(p);
   BOOST_CHECK_EQUAL(p.state_vector_start_index(), -1);
+}
+
+// Origin: FD1 (DR21). attach puts an object at a given start, whatever the
+// order, and gives it the state there is.
+BOOST_AUTO_TEST_CASE(attach_at_start)
+{
+  Array<double, 1> a(2), b(2), x(5);
+  a = 0, 0;
+  b = 0.1, 1;
+  PressureSigma p(a, b, 1e5);
+  StateVectorTest t;
+  StateVector sv;
+  x = 1, 2, 3, 9e4, 5;
+  sv.observer_claimed_size(5);
+  sv.update_state(x);
+  sv.attach(p, 3);
+  sv.attach(t, 0);
+  BOOST_CHECK_EQUAL(p.state_vector_start_index(), 3);
+  BOOST_CHECK_EQUAL(t.state_vector_start_index(), 0);
+  // The size is still ours to say, element 4 is used by nothing
+  BOOST_CHECK_EQUAL(sv.observer_claimed_size(), 5);
+  // The state and its derivatives came with attach
+  BOOST_CHECK_EQUAL(p.surface_pressure().value.value(), 9e4);
+  BOOST_REQUIRE_EQUAL(p.surface_pressure().value.number_variable(), 5);
+  BOOST_CHECK_EQUAL(p.surface_pressure().value.gradient()(3), 1);
+  BOOST_CHECK_EQUAL(p.surface_pressure().value.gradient()(0), 0);
+  BOOST_CHECK_EQUAL(t.x(2), 3);
+
+  // The same place again is ignored, another one is an error
+  sv.attach(t, 0);
+  BOOST_CHECK_THROW(sv.attach(t, 1), Exception);
+  BOOST_CHECK_EQUAL(t.state_vector_start_index(), 0);
+  BOOST_CHECK_EQUAL(sv.observer_claimed_size(), 5);
+  StateVectorTest t2;
+  BOOST_CHECK_THROW(sv.attach(t2, -1), Exception);
+  BOOST_CHECK_EQUAL(t2.state_vector_start_index(), -1);
+
+  // Past the claimed size, and past the state: attached, not updated
+  sv.attach(t2, 4);
+  BOOST_CHECK_EQUAL(sv.observer_claimed_size(), 7);
+  BOOST_CHECK_EQUAL(t2.x.rows(), 0);
+
+  // Without a state nothing is updated
+  StateVector sv2;
+  StateVectorTest t3;
+  sv2.attach(t3, 2);
+  BOOST_CHECK_EQUAL(sv2.observer_claimed_size(), 5);
+  BOOST_CHECK_EQUAL(t3.x.rows(), 0);
+  // One attached to another state vector, as with add_observer
+  BOOST_CHECK_THROW(sv2.attach(t, 0), Exception);
+  BOOST_CHECK_EQUAL(sv2.observer_claimed_size(), 5);
+}
+
+// Origin: FD1 (DR21)
+BOOST_AUTO_TEST_CASE(blocks)
+{
+  Array<double, 1> a(2), b(2);
+  a = 0, 0;
+  b = 0.1, 1;
+  PressureSigma p(a, b, 1e5), p2(a, b, 1e5);
+  StateVectorTest t;
+  StateVector sv;
+  BOOST_CHECK(sv.blocks().empty());
+  sv.check_blocks();
+  sv.attach(p, 3);
+  sv.attach(t, 0);
+  auto bl = sv.blocks();
+  BOOST_REQUIRE_EQUAL(bl.size(), 2u);
+  BOOST_CHECK_EQUAL(bl[0].name, "unknown/not_set");
+  BOOST_CHECK_EQUAL(bl[0].start, 0);
+  BOOST_CHECK_EQUAL(bl[0].length, 3);
+  BOOST_CHECK_EQUAL(bl[1].name, "surface_pressure");
+  BOOST_CHECK_EQUAL(bl[1].start, 3);
+  BOOST_CHECK_EQUAL(bl[1].length, 1);
+  sv.check_blocks();
+  // Used twice, and not used
+  sv.attach(p2, 1);
+  BOOST_CHECK_EXCEPTION(sv.check_blocks(), Exception, [](const Exception& E) {
+    return std::string(E.what()).find("elements 1 to 1 are used by both "
+                                      "unknown/not_set and "
+                                      "surface_pressure") != std::string::npos;
+  });
+  sv.remove_observer(p2);
+  sv.check_blocks();
+  sv.observer_claimed_size(6);
+  BOOST_CHECK_EXCEPTION(sv.check_blocks(), Exception, [](const Exception& E) {
+    return std::string(E.what()).find("elements 4 to 5 are used by no") !=
+           std::string::npos;
+  });
+  sv.observer_claimed_size(4);
+  sv.remove_observer(t);
+  BOOST_CHECK_THROW(sv.check_blocks(), Exception);
+}
+
+// Origin: FD1, review pass 1 (DC2). The objects before the one that didn't
+// fit were updated.
+BOOST_AUTO_TEST_CASE(too_short_state_changes_nothing)
+{
+  StateVector sv;
+  StateVectorTest t1, t2;
+  sv.add_observer(t1);
+  sv.add_observer(t2);
+  Array<double, 1> x(6), y(4);
+  x = 1, 2, 3, 4, 5, 6;
+  y = 7, 8, 9, 10;
+  Array<double, 2> cov(4, 4);
+  cov = 0;
+  sv.update_state(x);
+  BOOST_CHECK_THROW(sv.update_state(y), Exception);
+  BOOST_CHECK_THROW(sv.update_state(y, cov), Exception);
+  BOOST_CHECK_THROW(sv.update_state(ArrayAd<double, 1>(y), cov), Exception);
+  BOOST_CHECK_EQUAL(sv.state().rows(), 6);
+  BOOST_CHECK_EQUAL(t1.x(0), 1);
+  // An object that is gone doesn't count, though the claimed size stays
+  sv.remove_observer(t2);
+  sv.update_state(y);
+  BOOST_CHECK_EQUAL(t1.x(0), 7);
+}
+
+// Origin: FD1, review pass 1 (S5). Once asked to keep the state, a removal
+// without the argument kept it too.
+BOOST_AUTO_TEST_CASE(keep_state_for_one_removal)
+{
+  Array<double, 1> a(2), b(2), x(2);
+  a = 0, 0;
+  b = 0.1, 1;
+  PressureSigma p1(a, b, 1e5), p2(a, b, 1e5);
+  StateVector sv;
+  sv.add_observer(p1);
+  sv.add_observer(p2);
+  x = 9e4, 8e4;
+  sv.update_state(x);
+  sv.remove_observer(p1, true);
+  sv.remove_observer(p2);
+  BOOST_CHECK_EQUAL(p1.coefficient().number_variable(), 2);
+  BOOST_CHECK_EQUAL(p2.coefficient().number_variable(), 0);
+}
+
+// Origin: FD1, review pass 1 (S13). The names weren't in the archive.
+BOOST_AUTO_TEST_CASE(names_serialized)
+{
+  if(!have_serialize_supported())
+    return;
+  auto sv = boost::make_shared<StateVector>();
+  Array<double, 1> x(2);
+  x = 1, 2;
+  sv->update_state(x);
+  sv->default_state_vector_name({"first", "second"});
+  auto svr = serialize_read_string<StateVector>(serialize_write_string(sv));
+  BOOST_CHECK_EQUAL(svr->state_vector_name()(1), "second");
+  auto obs = boost::make_shared<StateVectorObserver>();
+  obs->sv_name({"mine"});
+  auto obsr =
+      serialize_read_string<StateVectorObserver>(serialize_write_string(obs));
+  BOOST_REQUIRE_EQUAL(obsr->sv_name().size(), 1u);
+  BOOST_CHECK_EQUAL(obsr->sv_name()[0], "mine");
 }
 
 namespace {

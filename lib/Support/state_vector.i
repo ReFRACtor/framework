@@ -27,6 +27,8 @@ public:
   virtual void remove_observer(Observer<StateVector>& Obs, bool Keep_state_when_removed);
   void clear_observers(bool Keep_state_when_removed=false);
   %python_attribute(keep_state_when_removed, bool);
+  void attach(Observer<StateVector>& Obs, int Start);
+  void check_blocks() const;
 
   %python_attribute(state, blitz::Array<double, 1>);
   %python_attribute(state_with_derivative, ArrayAd<double, 1>);
@@ -56,9 +58,37 @@ public:
       }
       return res;
     }
+    std::vector<std::string> _blocks_name() const
+    {
+      std::vector<std::string> res;
+      for(const auto& b : $self->blocks())
+        res.push_back(b.name);
+      return res;
+    }
+    std::vector<int> _blocks_start() const
+    {
+      std::vector<int> res;
+      for(const auto& b : $self->blocks())
+        res.push_back(b.start);
+      return res;
+    }
+    std::vector<int> _blocks_length() const
+    {
+      std::vector<int> res;
+      for(const auto& b : $self->blocks())
+        res.push_back(b.length);
+      return res;
+    }
   }
 
     %pythoncode {
+        @property
+        def blocks(self):
+            '''The parts of the state vector the attached objects use, a list
+            of (name, start, length) in the order of start.'''
+            return list(zip(self._blocks_name(), self._blocks_start(),
+                            self._blocks_length()))
+
         @property
         def state_vector_name(self):
             return self._state_vector_name()

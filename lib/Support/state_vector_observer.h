@@ -46,3 +46,4 @@ private:
 }
 
 FP_EXPORT_KEY(StateVectorObserver);
+FP_CLASS_VERSION(StateVectorObserver, 1);

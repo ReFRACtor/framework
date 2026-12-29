@@ -317,6 +317,17 @@ from the plan's table when the bindings change.
 * `Lidort_Brdf_Sup_Accessories` and `VLidort_Vbrdf_Sup_Accessories` can be read back from an archive (it ended the process).
 * `StateVector.update_state` refuses a value or a variance that isn't a finite number, naming the element, before it
   changes anything. A NaN went to the components, and one that raised left the others with it.
+* `StateVector.attach(obs, start)` attaches an object at a given index, in place of writing `observer_claimed_size` before
+  `add_observer` and restoring it after. If the state vector already has a state that long, the object is updated with it, so it has
+  its derivatives without an `update_state(sv.state)`. `StateVector.blocks` lists the name, start and length of what each attached
+  object uses; `check_blocks()` raises for elements used twice or by nothing. `GenericObject.find_unattached_state()` lists the
+  subobjects that have state vector elements but aren't attached. Setting `observer_claimed_size` to place an object is deprecated
+  and goes in the release after 2.0; setting it to the total size stays.
+* `StateVector.update_state` refuses a state too short for an attached object before it changes anything.
+* `StateVector.remove_observer(obs)` no longer keeps the object's state because an earlier call asked to.
+* `StateVector.default_state_vector_name` and `StateVectorObserver.sv_name` are saved in archives (and pickles); they came back empty.
+* C++: `SubStateVectorArray2<Base, ObservableBase>` is now `SubStateVectorArray<Base, ObservableBase>`, whose second argument is `Base`
+  when left out, and `SUB_STATE_VECTOR_ARRAY2_SERIALIZE` is gone. The Python names and the archives don't change.
 * A Python class derived from `TemperatureImpBase` no longer needs its own `temperature_grid` and
   `important_pressure_level`, nor one from `SubStateVectorArrayInstrumentCorrection` its own `notify_update`,
   `notify_add`, `notify_remove` and `state_vector_name`: calling the C++ version from C++ ended in a `RecursionError`.
@@ -573,4 +584,6 @@ Nothing in framework or refractor-muses used these, unless noted.
 
 ## Porting refractor-muses
 
-Nothing yet.
+* Optional in 2.0: `add_fm_state_vector_if_needed` (`muses/current_state.py`, `muses_py_fm/current_state_uip.py`) can call
+  `fm_sv.attach(obj, pstart)`, adding `obj.sub_vector_size` to `pstart` after each object, in place of setting and restoring
+  `observer_claimed_size`. The `fm_sv.update_state(fm_sv.state)` calls after attaching ("Initialize jacobians") aren't needed then.

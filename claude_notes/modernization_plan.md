@@ -2460,6 +2460,24 @@ values in place of output arguments (F5 step 12, which needs tuples and structs 
   archives first. **The skeleton sample tries (b) too** (the maintainer, 2026-12-13, question 59), limited to
   `SubStateVectorArray`'s data, recording for (a) and (b): binds, `isinstance` for the interface base, archives
   rewrite identically.
+  **Result (2026-12-29), the sample in three forms** (`state_mixin_sample*`, branch `fd0_state_mixin` of the clone
+  `framework-build/fd0_skeleton`; the skeleton itself isn't changed). C is a third form, found while writing the sample:
+  no virtual inheritance above the interface, nothing else changed. `StateVectorObserver` stays a virtual base, since
+  the interface and `SubStateVectorObserver` share it.
+
+  | | A, as framework is | B, plain inheritance and the data in a member | C, plain inheritance only |
+  |---|---|---|---|
+  | binds | yes, each class without a base, binding every method itself | yes, each class on the one above | yes, the same |
+  | `isinstance(p, Pressure)` | false; can't be repaired from Python (nanobind's metaclass is immutable) | true | true |
+  | the interface passed by reference to a Python override | crashes (an address that isn't the object's) | works | works |
+  | state vector updates, a Python subclass, `super()`, pickle | work | work | work |
+  | archives (XML and binary) | | A's but for the class names | A's but for the class names; an archive of A loads as C |
+
+  B's member gains nothing over C. **C on framework's own classes, tried in a scratch worktree:** 52 one-word edits in 47
+  headers; of the 52 classes only `RadianceScalingSvFit` and `RadianceScalingSvMusesFit` conflict (`InstrumentCorrection`
+  twice), which `SubStateVectorArray<RadianceScaling, InstrumentCorrection>` as their base should solve. Eight of the
+  changed classes' files were compiled, not the whole library. In either form an argument that is a secondary base
+  (`add_observer`'s) is bound as a `shared_ptr`. **The recommendation is C, a new row for the maintainer; not ruled yet.**
 * **FD1. The state vector's layout (DR21, the smaller version), and `SubStateVectorArray2` folded into
   `SubStateVectorArray` (DR23).** Ruled 2026-12-07, round 4. **`StateVector::attach(obs, start)`** does what
   refractor-muses does by hand today (save the counter, write the start, attach, restore:

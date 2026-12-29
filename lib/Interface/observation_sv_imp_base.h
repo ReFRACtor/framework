@@ -13,7 +13,7 @@ namespace FullPhysics {
   instead. See PressureImpBase for a more complete discussion of this.
 *******************************************************************/
 class ObservationSvImpBase
-  : virtual public SubStateVectorArray2<ObservationSv, Observation> {
+  : virtual public SubStateVectorArray<ObservationSv, Observation> {
 public:
   ~ObservationSvImpBase() override = default;
   void update_sub_state_hook() override
@@ -46,7 +46,7 @@ private:
   FP_SERIALIZABLE();
 };
 using SubStateVectorArrayObservationSv =
-    SubStateVectorArray2<ObservationSv, Observation>;
+    SubStateVectorArray<ObservationSv, Observation>;
 }
 
 FP_EXPORT_KEY(ObservationSvImpBase);

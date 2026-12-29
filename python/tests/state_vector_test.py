@@ -65,3 +65,36 @@ def test_update_with_nan_changes_nothing(lambertian_objects):
     assert np.array_equal(sv.state, old)
     assert lambertian_objects.pressure.surface_pressure_value == p
     assert np.all(np.isfinite(lambertian_objects.pressure.pressure_grid().value.value))
+
+
+def _pressure(psurf=1e5):
+    return rf.PressureSigma(np.array([0.0, 0.0]), np.array([0.1, 1.0]), psurf)
+
+
+# Origin: FD1 (DR21): what muses did by writing observer_claimed_size around
+# add_observer, and the update_state(sv.state) after it
+def test_attach_gives_state_and_derivatives():
+    sv = rf.StateVector()
+    sv.observer_claimed_size = 3
+    sv.update_state(np.array([1.0, 9e4, 8e4]))
+    p, p2 = _pressure(), _pressure()
+    sv.attach(p2, 2)
+    sv.attach(p, 1)
+    assert sv.observer_claimed_size == 3
+    assert sv.blocks == [("surface_pressure", 1, 1), ("surface_pressure", 2, 1)]
+    assert p.coefficient.value == pytest.approx([9e4])
+    assert p.coefficient.jacobian == pytest.approx(np.array([[0, 1.0, 0]]))
+    assert p2.coefficient.jacobian == pytest.approx(np.array([[0, 0, 1.0]]))
+    with pytest.raises(RuntimeError, match="elements 0 to 0 are used by no object"):
+        sv.check_blocks()
+    with pytest.raises(RuntimeError, match="surface_pressure is attached at 1 already, not at 0"):
+        sv.attach(p, 0)
+
+
+# Origin: FD1 (DR21), the check that is only made when asked for
+def test_find_unattached_state(lambertian_objects):
+    atm = lambertian_objects.forward_model.find_subobject_of_type(rf.AtmosphereStandard)
+    assert atm.find_unattached_state() == []
+    p = atm.pressure
+    lambertian_objects.state_vector.remove_observer(p)
+    assert [x.sub_state_identifier for x in atm.find_unattached_state()] == [p.sub_state_identifier]

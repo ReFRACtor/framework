@@ -3,8 +3,8 @@
 
 using namespace FullPhysics;
 
-SUB_STATE_VECTOR_ARRAY2_SERIALIZE(ObservationSv, Observation,
-                                  SubStateVectorArrayObservationSv);
+SUB_STATE_VECTOR_ARRAY_SERIALIZE(ObservationSv,
+                                 SubStateVectorArrayObservationSv);
 
 template<class Archive>
 void ObservationSvImpBase::serialize(

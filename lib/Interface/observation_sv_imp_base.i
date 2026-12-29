@@ -14,10 +14,10 @@
 %import "state_mapping_linear.i"
 %import "array_ad.i"
 %fp_shared_ptr(FullPhysics::ObservationSvImpBase);
-%fp_shared_ptr(FullPhysics::SubStateVectorArray2<FullPhysics::ObservationSv, FullPhysics::Observation>);
+%fp_shared_ptr(FullPhysics::SubStateVectorArray<FullPhysics::ObservationSv, FullPhysics::Observation>);
 namespace FullPhysics {
 %template(SubStateVectorArrayObservationSv) 
-    FullPhysics::SubStateVectorArray2<ObservationSv, Observation>;
+    FullPhysics::SubStateVectorArray<ObservationSv, Observation>;
 
 // Allow these classes to be derived from in Python.
 %feature("director") ObservationSvImpBase;
@@ -38,7 +38,7 @@ namespace FullPhysics {
 // it should know to make them itself. So perhaps a future version of SWIG
 // won't have this same constraint. But for now, this is required.
   
-class ObservationSvImpBase: public SubStateVectorArray2<ObservationSv, Observation> {
+class ObservationSvImpBase: public SubStateVectorArray<ObservationSv, Observation> {
 public:
   void init
   (const blitz::Array<double, 1>& Coeff,

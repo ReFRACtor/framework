@@ -6,6 +6,17 @@
 #include <blitz/array.h>
 
 namespace FullPhysics {
+/****************************************************************/ /**
+  The part of a StateVector one attached object uses, see
+  StateVector::blocks.
+*******************************************************************/
+struct StateVectorBlock {
+  /// sub_state_identifier of the object
+  std::string name;
+  /// Index of the first element, and number of elements.
+  int start;
+  int length;
+};
 
 /****************************************************************/ /**
   This handles informing a set of interested objects when the state
@@ -23,7 +34,7 @@ public:
   }
   void remove_observer(Observer<StateVector>& Obs) override
   {
-    remove_observer_do(Obs, *this);
+    remove_observer(Obs, false);
   }
   virtual void remove_observer(Observer<StateVector>& Obs,
                                bool Keep_state_when_removed)
@@ -31,6 +42,10 @@ public:
     keep_state_when_removed_ = Keep_state_when_removed;
     remove_observer_do(Obs, *this);
   }
+
+  void attach(Observer<StateVector>& Obs, int Start);
+  std::vector<StateVectorBlock> blocks() const;
+  void check_blocks() const;
 
   //-----------------------------------------------------------------------
   /// Note that desired semantics of what to do when the state vector
@@ -56,7 +71,12 @@ public:
 
   void clear_observers(bool Keep_state_when_removed = false)
   {
-    keep_state_when_removed_ = Keep_state_when_removed;
+    // A copy, remove_observer changes the list
+    auto ol = olist;
+    for(const auto& w : ol)
+      if(auto p = w.lock())
+        remove_observer(*p, Keep_state_when_removed);
+    // The cache observers
     Observable<StateVector>::clear_observers();
   }
   bool keep_state_when_removed() const { return keep_state_when_removed_; }
@@ -127,11 +147,16 @@ public:
 
   //-----------------------------------------------------------------------
   /// Update claimed size of state vector.
+  ///
+  /// Setting this to place the next observer added is deprecated, use
+  /// attach. It is still the way to say how large a state vector with
+  /// elements that no observer uses is.
   //-----------------------------------------------------------------------
 
   void observer_claimed_size(int Pstart) { pstart = Pstart; }
 
 private:
+  void check_size(int Nrow) const;
   void check_finite(const blitz::Array<double, 1>& X,
                     const blitz::Array<double, 2>* Cov) const;
   ArrayAd<double, 1> x_;
@@ -154,4 +179,5 @@ private:
 }
 
 FP_EXPORT_KEY(StateVector);
+FP_CLASS_VERSION(StateVector, 1);
 FP_EXPORT_OBSERVER_KEY(StateVector);

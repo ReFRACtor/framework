@@ -1,20 +1,23 @@
 #include "state_vector.h"
+#include <algorithm>
 #include <cmath>
 #include "fp_exception.h"
 #include "fp_serialize_support.h"
-#include "state_vector_observer.h"
+#include "sub_state_vector_observer.h"
 
 using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void StateVector::serialize(Archive& ar,
-                            [[maybe_unused]] const unsigned int version)
+void StateVector::serialize(Archive& ar, const unsigned int version)
 {
   ar& FP_BASE_OBJECT_NVP(ObservableStateVector) & FP_NVP_(x) & FP_NVP_(cov) &
       FP_NVP(pstart);
   // Not 100% sure we want to keep pstart. For now we'll do that, but
   // may need to revisit this. Might want it reset to 1?
+  // Before version 1 the names were lost.
+  if(version > 0)
+    ar& FP_NVP(default_sv_names);
 }
 
 FP_IMPLEMENT(StateVector);
@@ -152,6 +155,122 @@ REGISTER_LUA_END()
 #endif
 
 //-----------------------------------------------------------------------
+/// Add an observer whose part of the state vector starts at the given
+/// index, where add_observer puts it after what is claimed already. The
+/// order objects are attached in then doesn't matter, and several can use
+/// the same elements.
+///
+/// The claimed size doesn't change, unless the object goes past it. If we
+/// already have a state long enough for the object, it is updated with it
+/// (its values, the derivatives and the covariance).
+///
+/// An object that is attached already stays where it is. It is an error
+/// if that isn't the given start.
+//-----------------------------------------------------------------------
+
+void StateVector::attach(Observer<StateVector>& Obs, int Start)
+{
+  range_min_check(Start, 0);
+  const auto* sub = dynamic_cast<const SubStateVectorObserver*>(&Obs);
+  const std::size_t n_observer = olist.size();
+  const int claimed = pstart;
+  pstart = Start;
+  try {
+    add_observer(Obs);
+  } catch(...) {
+    pstart = claimed;
+    throw;
+  }
+  pstart = std::max(claimed, pstart);
+  if(sub && sub->state_vector_start_index() != Start) {
+    Exception e;
+    e << "StateVector::attach: " << sub->sub_state_identifier()
+      << " is attached at " << sub->state_vector_start_index()
+      << " already, not at " << Start;
+    throw e;
+  }
+  if(olist.size() == n_observer || x_.rows() == 0)
+    return;
+  if(!sub || x_.rows() >= Start + sub->sub_vector_size())
+    Obs.notify_update(*this);
+}
+
+//-----------------------------------------------------------------------
+/// The parts of the state vector the attached objects use, in the order
+/// of their start. Objects without any elements are left out.
+//-----------------------------------------------------------------------
+
+std::vector<StateVectorBlock> StateVector::blocks() const
+{
+  std::vector<StateVectorBlock> res;
+  for(const auto& w : olist) {
+    auto p = boost::dynamic_pointer_cast<SubStateVectorObserver>(w.lock());
+    if(p && p->sub_vector_size() > 0)
+      res.push_back({p->sub_state_identifier(), p->state_vector_start_index(),
+                     p->sub_vector_size()});
+  }
+  std::ranges::stable_sort(res, {}, &StateVectorBlock::start);
+  return res;
+}
+
+//-----------------------------------------------------------------------
+/// Throw an Exception naming the elements that more than one object
+/// uses, and the ones up to the claimed size that none does. Both can be
+/// intended (e.g. the objects of two forward models retrieving the same
+/// gas), so this is only checked when asked for.
+//-----------------------------------------------------------------------
+
+void StateVector::check_blocks() const
+{
+  std::ostringstream problem;
+  auto gap = [&problem](int Start, int End) {
+    if(End > Start)
+      problem << "\n  elements " << Start << " to " << End - 1
+              << " are used by no object";
+  };
+  int end = 0;
+  std::string last;
+  for(const StateVectorBlock& b : blocks()) {
+    gap(end, b.start);
+    if(b.start < end)
+      problem << "\n  elements " << b.start << " to "
+              << std::min(end, b.start + b.length) - 1 << " are used by both "
+              << last << " and " << b.name;
+    if(b.start + b.length > end) {
+      end = b.start + b.length;
+      last = b.name;
+    }
+  }
+  gap(end, observer_claimed_size());
+  if(!problem.str().empty())
+    throw Exception("StateVector:" + problem.str());
+}
+
+//-----------------------------------------------------------------------
+/// Refuse a state that is too short for an attached object, before
+/// anything is stored: the objects before it would have been updated.
+/// Not compared with observer_claimed_size, which isn't lowered when an
+/// object is removed.
+//-----------------------------------------------------------------------
+
+void StateVector::check_size(int Nrow) const
+{
+  for(const auto& w : olist) {
+    auto p = boost::dynamic_pointer_cast<SubStateVectorObserver>(w.lock());
+    if(!p)
+      continue;
+    const int need = p->state_vector_start_index() + p->sub_vector_size();
+    if(Nrow < need) {
+      Exception e;
+      e << "StateVector is of size: " << Nrow
+        << " not the expected size: " << need << " ("
+        << p->sub_state_identifier() << "). The state is unchanged.";
+      throw e;
+    }
+  }
+}
+
+//-----------------------------------------------------------------------
 /// Refuse a state that isn't finite, or a covariance with a variance that
 /// isn't, before anything is stored: an observer that throws in the middle
 /// of the notification would leave some observers with the new state and
@@ -184,6 +303,7 @@ void StateVector::check_finite(const blitz::Array<double, 1>& X,
 
 void StateVector::update_state(const blitz::Array<double, 1>& X)
 {
+  check_size(X.rows());
   check_finite(X, nullptr);
   x_.resize(X.rows(), X.rows());
   x_.value() = X;
@@ -219,6 +339,7 @@ void StateVector::update_state(const blitz::Array<double, 1>& X,
         "X and Cov need to be the same size when updating the StateVector");
   }
 
+  check_size(X.rows());
   check_finite(X, &Cov);
   x_.resize(X.rows(), X.rows());
   x_.value() = X;
@@ -245,6 +366,7 @@ void StateVector::update_state(const ArrayAd<double, 1>& X,
         "X and Cov need to be the same size when updating the StateVector");
   }
 
+  check_size(X.rows());
   check_finite(X.value(), &Cov);
   x_.reference(X.copy());
   cov_.reference(Cov.copy());

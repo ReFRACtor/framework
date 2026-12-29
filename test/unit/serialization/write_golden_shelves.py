@@ -19,7 +19,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 top = os.path.realpath(os.path.join(here, "../../.."))
 # The objects come from python/tests/test_support, so the pickle of the
 # Python subclass names the module the tests import
-sys.path.insert(0, os.path.join(top, "python", "test"))
+sys.path.insert(0, os.path.join(top, "python", "tests"))
 
 from refractor.framework import have_jsonpickle, write_shelve
 from test_support.golden_director import golden_shelve_objects
