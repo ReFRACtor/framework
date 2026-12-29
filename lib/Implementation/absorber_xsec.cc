@@ -15,11 +15,25 @@ void AbsorberXSecCache::serialize(Archive& ar,
 }
 
 template<class Archive>
-void AbsorberXSec::serialize(Archive& ar,
-                             [[maybe_unused]] const unsigned int version)
+void AbsorberXSec::serialize(Archive& ar, const unsigned int version)
 {
   ar& FP_BASE_OBJECT_NVP(Absorber) & FP_NVP(press) & FP_NVP(temp) &
       FP_NVP(alt) & FP_NVP(vmr) & FP_NVP(xsec_tables);
+  FP_SPLIT_SAVE_LOAD(ar, version);
+}
+
+template<class Archive>
+void AbsorberXSec::save([[maybe_unused]] Archive& ar,
+                        [[maybe_unused]] const unsigned int version) const
+{
+}
+
+// The cache isn't in the archive, so the loaded inputs don't know it
+template<class Archive>
+void AbsorberXSec::load([[maybe_unused]] Archive& ar,
+                        [[maybe_unused]] const unsigned int version)
+{
+  init_cache();
 }
 
 FP_IMPLEMENT(AbsorberXSecCache);
@@ -49,7 +63,17 @@ AbsorberXSec::AbsorberXSec(
     throw err;
   }
 
-  // Ensure that items involved in cache computation trigger a recomputation if updated
+  init_cache();
+}
+
+//-----------------------------------------------------------------------
+/// Ensure that items involved in cache computation trigger a
+/// recomputation if updated, here and in what observes the absorber.
+//-----------------------------------------------------------------------
+
+void AbsorberXSec::init_cache()
+{
+  cache.set_owner(this);
   press->add_cache_invalidated_observer(cache);
   temp->add_cache_invalidated_observer(cache);
 
@@ -58,6 +82,13 @@ AbsorberXSec::AbsorberXSec(
 
   for(auto& vmri : vmr)
     vmri->add_cache_invalidated_observer(cache);
+}
+
+void AbsorberXSecCache::invalidate_cache()
+{
+  CacheInvalidatedObserver::invalidate_cache();
+  if(owner)
+    owner->notify_observers();
 }
 
 void AbsorberXSecCache::fill_cache(const AbsorberXSec& absorber)
@@ -163,6 +194,9 @@ ArrayAdWithUnit<double, 2> AbsorberXSec::gas_number_density_level() const
   return cache.gas_density;
 }
 
+// The number of molecules of the ideal gas at the pressure and temperature of
+// the levels, so dry air and water together (AbsorberAbsco's function of the
+// same name is something else, see there).
 ArrayAdWithUnit<double, 1>
 AbsorberXSec::total_air_number_density_layer(int spec_index) const
 {
@@ -236,11 +270,20 @@ ArrayAd<double, 2> AbsorberXSec::optical_depth_each_layer(double wn,
                             cache.gas_density.number_variable());
 
   for(int gas_idx = 0; gas_idx < gas_od.cols(); gas_idx++) {
-    ArrayAdWithUnit<double, 1> od_unweighted(
-        xsec_tables[static_cast<std::size_t>(gas_idx)]
+    ArrayAdWithUnit<double, 1> od_unweighted = [&]() {
+      try {
+        return xsec_tables[static_cast<std::size_t>(gas_idx)]
             ->optical_depth_each_layer_unweighted(
                 spectral_point, cache.gas_density(Range::all(), gas_idx),
-                cache.tgrid));
+                cache.tgrid);
+      } catch(const Exception& e) {
+        // The table doesn't know which gas it is for
+        Exception err;
+        err << "AbsorberXSec: calculating the optical depth of "
+            << gas_name(gas_idx) << " failed: " << e.what();
+        throw err;
+      }
+    }();
 
     for(int lay_idx = 0; lay_idx < press->number_layer(); lay_idx++) {
       AutoDerivativeWithUnit<double> height_diff(

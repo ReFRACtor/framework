@@ -11,14 +11,15 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void FirstOrderDriver::serialize(Archive& ar,
-                                 [[maybe_unused]] const unsigned int version)
+void FirstOrderDriver::serialize(Archive& ar, const unsigned int version)
 {
   ar& FP_BASE_OBJECT_NVP(SpurrRtDriver) & FP_NVP_(num_layers) &
       FP_NVP_(num_moments) & FP_NVP_(num_streams) & FP_NVP_(surface_type) &
       FP_NVP(height_diffs) & FP_NVP(geometry) & FP_NVP(legendre) &
       FP_NVP_(solar_interface) & FP_NVP(dt_geometry) &
       FP_NVP_(thermal_interface) & FP_NVP(l_brdf_driver);
+  if(version > 0)
+    ar& FP_NVP_(do_deltam_scaling);
 }
 
 FP_IMPLEMENT(FirstOrderDriver);
@@ -33,6 +34,10 @@ FirstOrderDriver::FirstOrderDriver(int number_layers, int surface_type,
   : SpurrRtDriver(do_solar, do_thermal), num_moments_(number_moments),
     num_streams_(number_streams)
 {
+  // The interfaces' arrays are sized for the maxima LIDORT was built with
+  const Lidort_Pars& lid_pars = Lidort_Pars::instance();
+  range_check(number_streams, 1, lid_pars.maxstreams() + 1);
+  range_check(number_moments, 2, lid_pars.maxmoments_input() + 1);
   init_interfaces(number_layers, surface_type);
 }
 
@@ -41,7 +46,19 @@ void FirstOrderDriver::notify_update(const RtAtmosphere& atm)
   int nlayers = atm.number_layer();
   int stype = atm.ground()->spurr_brdf_type();
   if(nlayers != number_layers() || stype != surface_type()) {
+    // The interfaces are made again, with the settings they had
+    const bool planpar = geometry->do_planpar();
+    const bool enhanced_ps = geometry->do_enhanced_ps();
+    const bool downwelling = dt_geometry && !dt_geometry->do_upwelling();
     init_interfaces(nlayers, stype);
+    // The heights are of the old layers, until setup_height_grid
+    height_diffs.resize(0);
+    if(planpar)
+      set_plane_parallel();
+    else if(!enhanced_ps)
+      set_pseudo_spherical();
+    if(downwelling)
+      set_downwelling(true);
   }
 }
 
@@ -219,10 +236,6 @@ void FirstOrderDriver::init_interfaces(int nlayers, int surface_type)
 
   // By default enable most accurate mode to match LIDORT defaults
   set_line_of_sight();
-
-  // Enabled by default to match LIDORT behavior and because its generally a good idea
-  // to leave this enabled except for testing
-  do_deltam_scaling_ = true;
 }
 
 void FirstOrderDriver::set_downwelling(bool do_downwelling)
@@ -449,6 +462,8 @@ void FirstOrderDriver::setup_optical_inputs(const blitz::Array<double, 1>& od,
                                             const blitz::Array<double, 1>& ssa,
                                             const blitz::Array<double, 3>& pf)
 {
+  check_optical_inputs(od, ssa, pf, num_layers_, 1);
+
   int nlay = od.rows();
   Range r_all = Range::all();
   Range r_lay = Range(0, nlay - 1);
@@ -486,6 +501,9 @@ void FirstOrderDriver::setup_optical_inputs(const blitz::Array<double, 1>& od,
   Array<double, 2> phasmoms(solar_interface_->phasmoms());
   phasmoms(r_lay, r_mom) =
       pf.transpose(secondDim, firstDim, thirdDim)(r_all, r_mom, 0);
+  // A call before may have had more moments
+  if(pf.rows() <= num_moments_)
+    phasmoms(r_lay, Range(pf.rows(), num_moments_)) = 0;
 
   // Use direct bounce BRDF from LIDORT BRDF supplement for first order reflection
   Array<double, 1> reflectance(solar_interface_->reflec());
@@ -549,6 +567,8 @@ void FirstOrderDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
                                            const ArrayAd<double, 3>& pf,
                                            bool do_surface_linearization)
 {
+  check_linear_inputs(od, ssa, pf);
+
   // Set which profile layer jacobians are computed
   int natm_jac = od.number_variable();
   int nlay = od.rows();
@@ -623,6 +643,8 @@ void FirstOrderDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
   l_phasmoms(r_lay, r_mom, r_jac) =
       pf.jacobian()(r_all, r_all, 0, r_all)
           .transpose(secondDim, firstDim, thirdDim)(r_all, r_mom, r_all);
+  if(pf.rows() <= num_moments_)
+    l_phasmoms(r_lay, Range(pf.rows(), num_moments_), r_jac) = 0;
 
   // Check for variation of PHASMOMS associated with Jacobian wrt current atmospheric parameter
   // Duplicates behavior in lidort_sfo_lps_interface.f90

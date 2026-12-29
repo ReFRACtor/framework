@@ -49,21 +49,13 @@ BOOST_AUTO_TEST_CASE(map_cache)
   }
   // Check we error when cache is cleared
   cache.clear();
-  try {
-    cache[test_keys[0]];
-    BOOST_ERROR("Should have thrown exception");
-  } catch(const Exception& e) {
-    BOOST_CHECK(true);
-  }
+  CHECK_THROW_EXCEPTION_CONTAINS(cache[test_keys[0]],
+                                 "Could not find value_it in cache");
   // Check that we don't just return some random value
   cache.insert(test_keys[0], *test_values[0]);
   BOOST_CHECK_EQUAL(cache.is_valid(test_keys[1]), false);
-  try {
-    cache[test_keys[1]];
-    BOOST_ERROR("Should have thrown exception");
-  } catch(const Exception& e) {
-    BOOST_CHECK(true);
-  }
+  CHECK_THROW_EXCEPTION_CONTAINS(cache[test_keys[1]],
+                                 "Could not find value_it in cache");
   // Check that erase works
   cache.insert(test_keys[1], *test_values[1]);
   cache.erase(test_keys[0]);
@@ -97,21 +89,15 @@ BOOST_AUTO_TEST_CASE(vector_cache)
   vec_cache.clear();
   BOOST_CHECK_EQUAL(static_cast<int>(vec_cache.cached_data().size()), 0);
   BOOST_CHECK_EQUAL(vec_cache.is_valid(test_keys[0]), false);
-  try {
-    vec_cache[test_keys[0]];
-    BOOST_ERROR("Should have thrown exception");
-  } catch(const Exception& e) {
-    BOOST_CHECK(true);
-  }
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      vec_cache[test_keys[0]],
+      "Could not find key in vector cache to retrieve");
   // Check that we don't just return some random value
   vec_cache.insert(test_keys[0], *test_values[0]);
   BOOST_CHECK_EQUAL(vec_cache.is_valid(test_keys[1]), false);
-  try {
-    vec_cache[test_keys[1]];
-    BOOST_ERROR("Should have thrown exception");
-  } catch(const Exception& e) {
-    BOOST_CHECK(true);
-  }
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      vec_cache[test_keys[1]],
+      "Could not find key in vector cache to retrieve");
 
   // Check that erase works
   vec_cache.insert(test_keys[1], *test_values[1]);
@@ -139,6 +125,52 @@ BOOST_AUTO_TEST_CASE(erase_missing_key)
                                  "Could not find key in vector cache to erase");
   CHECK_THROW_EXCEPTION_CONTAINS(vec_cache.erase(0.999),
                                  "Could not find key in vector cache to erase");
+}
+
+// Origin: review pass 1, S20
+BOOST_AUTO_TEST_CASE(insert_replaces)
+{
+  ArrayAd<double, 1> v1(2, 0), v2(3, 4);
+  v1.value() = 1;
+  v2.value() = 2;
+  v2.jacobian() = 5;
+  ArrayAdMapCache<double, double, 1> map_cache;
+  ArrayAdVectorCache<double, double, 1> vec_cache;
+  for(ArrayAdCache<double, double, 1>* c :
+      std::vector<ArrayAdCache<double, double, 1>*>{&map_cache, &vec_cache}) {
+    c->insert(10, v1);
+    c->insert(11, v1);
+    ArrayAd<double, 1> before((*c)[10]);
+    // Another shape and number of variables
+    c->insert(10, v2);
+    BOOST_CHECK_EQUAL((*c)[10].rows(), 3);
+    BOOST_CHECK_EQUAL((*c)[10].value()(0), 2);
+    BOOST_CHECK_EQUAL((*c)[10].jacobian()(2, 3), 5);
+    BOOST_CHECK_EQUAL((*c)[11].value()(0), 1);
+    // What was handed out isn't changed
+    BOOST_CHECK_EQUAL(before.rows(), 2);
+    BOOST_CHECK_EQUAL(before.value()(0), 1);
+  }
+  BOOST_CHECK_EQUAL(vec_cache.cached_data().size(), 2);
+}
+
+// Origin: review pass 1, S20. After clear() the values were written into the
+// arrays of the entries before, of whatever shape.
+BOOST_AUTO_TEST_CASE(vector_reused_after_clear)
+{
+  ArrayAd<double, 1> v1(2, 0), v2(3, 4);
+  v1.value() = 1;
+  v2.value() = 2;
+  v2.jacobian() = 5;
+  ArrayAdVectorCache<double, double, 1> c;
+  c.insert(10, v1);
+  ArrayAd<double, 1> before(c[10]);
+  c.clear();
+  BOOST_CHECK(!c.is_valid(10));
+  c.insert(20, v2);
+  BOOST_CHECK_EQUAL(c[20].rows(), 3);
+  BOOST_CHECK_EQUAL(c[20].jacobian()(2, 3), 5);
+  BOOST_CHECK_EQUAL(before.value()(0), 1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

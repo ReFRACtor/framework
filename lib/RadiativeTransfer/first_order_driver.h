@@ -23,7 +23,7 @@ public:
   int number_moment() const { return num_moments_; }
   int number_stream() const { return num_streams_; }
   int number_layers() const { return num_layers_; }
-  int surface_type() const { return surface_type_; }
+  int surface_type() const override { return surface_type_; }
 
   void set_plane_parallel();
   void set_pseudo_spherical();
@@ -97,7 +97,8 @@ private:
   int num_moments_ = 0;
   int num_streams_ = 0;
   int surface_type_ = 0;
-  bool do_deltam_scaling_ = false;
+  // On by default, as in LIDORT. Archives before version 1 don't have it.
+  bool do_deltam_scaling_ = true;
 
   blitz::Array<double, 1> height_diffs;
 
@@ -119,3 +120,4 @@ private:
 }
 
 FP_EXPORT_KEY(FirstOrderDriver);
+FP_CLASS_VERSION(FirstOrderDriver, 1);

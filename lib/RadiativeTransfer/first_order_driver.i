@@ -23,6 +23,7 @@ public:
   %python_attribute(number_layers, int);
   %python_attribute(surface_type, int);
   %python_attribute(downwelling, bool);
+  %python_attribute_with_set(do_deltam_scaling, bool);
   void set_downwelling(bool do_downwelling);
 
   virtual void set_plane_parallel();

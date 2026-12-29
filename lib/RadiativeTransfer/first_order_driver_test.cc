@@ -6,6 +6,7 @@
 #include "planck.h"
 #include "lidort_rt_driver.h"
 #include "old_constant.h"
+#include "fp_serialize_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -207,11 +208,11 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
 
   // Run lidort and first order to generate values for comparison
   lidort_driver.reflectance_and_jacobian_calculate(
-      heights, sza(0), zen(0), azm(0), surface_type, lid_surface_params, od,
+      heights, sza(0), azm(0), zen(0), surface_type, lid_surface_params, od,
       ssa, pf, refl_lid, jac_atm_lid, jac_surf_param_lid, jac_surf_temp_lid,
       jac_atm_temp_lid, bb_surface, bb_atm);
   fo_driver.reflectance_and_jacobian_calculate(
-      heights, sza(0), zen(0), azm(0), surface_type, fo_surface_params, od, ssa,
+      heights, sza(0), azm(0), zen(0), surface_type, fo_surface_params, od, ssa,
       pf, refl_fo, jac_atm_fo, jac_surf_param_fo, jac_surf_temp_fo,
       jac_atm_temp_fo, bb_surface, bb_atm);
 
@@ -226,9 +227,11 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
               << "refl_fo  = " << refl_fo << '\n';
   }
 
-  // The thermal first-order term has no approximation relative to LIDORT's
+  // Neither first order term has an approximation relative to LIDORT's.
+  // Origin: review pass 1, T2 (the solar tolerance was 6e-3, larger than the
+  // reflectance of 2.3e-3 of the Rayleigh case)
   BOOST_CHECK_MATRIX_CLOSE_TOL(refl_lid, refl_fo,
-                               (do_thermal && !do_solar) ? 1e-7 : 6e-3);
+                               (do_thermal && !do_solar) ? 1e-7 : 1e-9);
 
   blitz::Array<double, 2> jac_atm_fd(nparam, nlayer);
   jac_atm_fd = 0;
@@ -276,7 +279,7 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
       }
 
       refl_fd = fo_driver.reflectance_calculate(
-          heights, sza(0), zen(0), azm(0), surface_type,
+          heights, sza(0), azm(0), zen(0), surface_type,
           surface_params.value().copy(), od_pert, ssa_pert, pf_pert, bb_surface,
           bb_atm);
 
@@ -309,7 +312,7 @@ void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
       surface_params_pert(p_idx) += pert_surf(p_idx);
 
       refl_fd = fo_driver.reflectance_calculate(
-          heights, sza(0), zen(0), azm(0), surface_type, surface_params_pert,
+          heights, sza(0), azm(0), zen(0), surface_type, surface_params_pert,
           od.value(), ssa.value(), pf.value(), bb_surface, bb_atm);
 
       jac_surf_param_fd(p_idx) = (refl_fd(0) - refl_fo(0)) / pert_surf(p_idx);
@@ -881,6 +884,25 @@ BOOST_AUTO_TEST_CASE(layers_out_of_range)
   CHECK_THROW_EXCEPTION_CONTAINS(d.setup_height_grid(heights),
                                  "number of layers " +
                                      std::to_string(maxlayers + 1));
+}
+
+// Origin: review pass 1, R7 (bug 240)
+BOOST_AUTO_TEST_CASE(deltam_scaling_after_a_load)
+{
+  for(bool scaling : {true, false}) {
+    auto fo = boost::make_shared<FirstOrderDriver>(3, LAMBERTIAN, 2, 4);
+    BOOST_CHECK(fo->do_deltam_scaling());
+    fo->do_deltam_scaling(scaling);
+    auto r = serialize_read_binary_string<FirstOrderDriver>(
+        serialize_write_binary(fo));
+    BOOST_CHECK_EQUAL(r->do_deltam_scaling(), scaling);
+  }
+}
+// Origin: review pass 1, R10 (bug 249)
+BOOST_AUTO_TEST_CASE(size_limits)
+{
+  BOOST_CHECK_THROW(FirstOrderDriver(3, LAMBERTIAN, 2, 5000), Exception);
+  BOOST_CHECK_THROW(FirstOrderDriver(3, LAMBERTIAN, 5000, 16), Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

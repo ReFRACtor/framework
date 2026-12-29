@@ -21,6 +21,10 @@ public:
   AbsorberXSecCache() = default;
 
   void fill_cache(const AbsorberXSec& absorber) override;
+  // An input of the absorber changed: the densities are stale, and so is
+  // anything that depends on them, so tell the observers of the absorber.
+  void invalidate_cache() override;
+  void set_owner(const AbsorberXSec* Owner) { owner = Owner; }
 
   // pressure / temperature grid computed from Pressure / Temperature objects
   ArrayAdWithUnit<double, 1> pgrid;
@@ -40,6 +44,10 @@ private:
   void cache_gas_number_density_level(
       const boost::shared_ptr<Pressure>& press,
       const std::vector<boost::shared_ptr<AbsorberVmr>>& vmr);
+
+  // The absorber this is the cache of, not owned. Not serialized,
+  // AbsorberXSec sets it when it is created and loaded.
+  const AbsorberXSec* owner{nullptr};
 
   FP_SERIALIZABLE();
 };
@@ -129,7 +137,10 @@ private:
   friend AbsorberXSecCache;
   mutable AbsorberXSecCache cache;
 
-  FP_SERIALIZABLE();
+  void init_cache();
+  void notify_observers() const { notify_update_do(*this); }
+
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 
 } // namespace FullPhysics

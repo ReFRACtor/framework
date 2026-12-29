@@ -35,7 +35,7 @@ PressureImpBase::pressure_grid(Pressure::PressureGridType Gtype) const
 {
   cache.fill_cache_if_needed(*this);
   if(Gtype == Pressure::NATIVE_ORDER ||
-     static_cast<int>(Gtype) == static_cast<int>(type_preference_))
+     static_cast<int>(Gtype) == static_cast<int>(type_preference()))
     return cache.pgrid;
   return ArrayAdWithUnit<double, 1>(
       ArrayAd<double, 1>(cache.pgrid.value.value().reverse(blitz::firstDim),

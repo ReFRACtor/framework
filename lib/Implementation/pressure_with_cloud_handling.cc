@@ -29,7 +29,6 @@ PressureWithCloudHandling::PressureWithCloudHandling(
 {
   check_cloud_pressure_level(Cloud_pressure_level);
   pressure_clear_->add_observer(*this);
-  type_preference_ = pressure_clear_->type_preference();
 }
 
 //-----------------------------------------------------------------------

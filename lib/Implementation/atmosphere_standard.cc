@@ -275,30 +275,6 @@ AtmosphereStandard::AtmosphereStandard()
   invalidate_local_cache();
 }
 
-//-----------------------------------------------------------------------
-/// Changes the aerosol class used. Notifies the relevant obsevers
-/// and invalidates the cache
-//-----------------------------------------------------------------------
-
-void AtmosphereStandard::set_aerosol(boost::shared_ptr<Aerosol>& new_aerosol,
-                                     StateVector& Sv)
-{
-  // Remove observers from old aerosol instance
-  Sv.remove_observer(*aerosol);
-
-  // Switch to new instance
-  aerosol = new_aerosol;
-
-  // Register observers
-  aerosol->add_observer(*this);
-
-  // Run notify update so gradient is set up correctly
-  aerosol->notify_update(Sv);
-
-  // Invalidate caches
-  invalidate_local_cache();
-}
-
 std::string AtmosphereStandard::timer_info() const
 {
   std::ostringstream os;

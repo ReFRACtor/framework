@@ -202,7 +202,9 @@ public:
   }
   void invalidate_cache() override
   {
-    // Notify objects when *something* changed in AtmosphereStandard
+    // Something the optical properties are calculated from changed
+    nlay = -1;
+    invalidate_local_cache();
     notify_update_do(*this);
   }
   std::string timer_info() const override;
@@ -214,7 +216,6 @@ public:
     return temperature;
   }
   const boost::shared_ptr<Aerosol>& aerosol_ptr() const { return aerosol; }
-  void set_aerosol(boost::shared_ptr<Aerosol>& new_aerosol, StateVector& Sv);
   const boost::shared_ptr<RelativeHumidity>& relative_humidity_ptr() const
   {
     return rh;

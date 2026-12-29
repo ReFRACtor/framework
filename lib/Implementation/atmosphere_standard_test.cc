@@ -245,33 +245,37 @@ BOOST_AUTO_TEST_CASE(no_aerosols)
       c->absorber_ptr(), c->pressure_ptr(), c->temperature_ptr(),
       c->rayleigh_ptr(), aerosol_null, c->relative_humidity_ptr(), c->ground(),
       c->altitude_ptr(), atm->constant_ptr()));
-  /*
-
-  BOOST_CHECK_MATRIX_CLOSE(atm_rayleigh->ground()->surface_parameter(12929.94, 0).value(),
-                           no_aerosol->ground()->surface_parameter(12929.94, 0).value());
+  // Origin: review pass 1, T7 (these checks were in a comment)
+  BOOST_CHECK_MATRIX_CLOSE(
+      atm_rayleigh->ground()->surface_parameter(12929.94, 0).value(),
+      atm_no_aerosol->ground()->surface_parameter(12929.94, 0).value());
   BOOST_CHECK_EQUAL(atm_rayleigh->number_spectrometer(),
-                    no_aerosol->number_spectrometer());
+                    atm_no_aerosol->number_spectrometer());
   BOOST_CHECK_EQUAL(atm_rayleigh->number_layer(),
-                    no_aerosol->number_layer());
-  BOOST_CHECK_MATRIX_CLOSE(atm_rayleigh->optical_depth_wrt_rt(12929.94, 0).value(),
-                           no_aerosol->optical_depth_wrt_rt(12929.94, 0).value());
-  BOOST_CHECK_MATRIX_CLOSE(atm_rayleigh->single_scattering_albedo_wrt_rt(12929.94, 0).value(),
-                           no_aerosol->single_scattering_albedo_wrt_rt(12929.94, 0).value());
-  BOOST_CHECK_CLOSE
-    (atm_rayleigh->column_optical_depth(12929.94, 0, "O2").value(),
-     no_aerosol->column_optical_depth(12929.94, 0, "O2").value(),
-     1e-6);
-  BOOST_CHECK_CLOSE
-    (atm_rayleigh->column_optical_depth(12929.94, 0, "H2O").value(),
-     no_aerosol->column_optical_depth(12929.94, 0, "H2O").value(),
-     1e-6);
-  Range r1(0,atm_rayleigh->phase_function_moments_wrt_rt(12738.853381475927, 0).rows() - 1);
-  Range r2(0,
-           atm_rayleigh->phase_function_moments_wrt_rt(12738.853381475927, 0).depth() - 1);
+                    atm_no_aerosol->number_layer());
+  BOOST_CHECK_MATRIX_CLOSE(
+      atm_rayleigh->optical_depth_wrt_rt(12929.94, 0).value(),
+      atm_no_aerosol->optical_depth_wrt_rt(12929.94, 0).value());
+  BOOST_CHECK_MATRIX_CLOSE(
+      atm_rayleigh->single_scattering_albedo_wrt_rt(12929.94, 0).value(),
+      atm_no_aerosol->single_scattering_albedo_wrt_rt(12929.94, 0).value());
+  BOOST_CHECK_CLOSE(
+      atm_rayleigh->column_optical_depth(12929.94, 0, "O2").value(),
+      atm_no_aerosol->column_optical_depth(12929.94, 0, "O2").value(), 1e-6);
+  BOOST_CHECK_CLOSE(
+      atm_rayleigh->column_optical_depth(12929.94, 0, "H2O").value(),
+      atm_no_aerosol->column_optical_depth(12929.94, 0, "H2O").value(), 1e-6);
+  Range r1(0, atm_rayleigh->phase_function_moments_wrt_rt(12738.853381475927, 0)
+                      .rows() -
+                  1);
+  Range r2(0, atm_rayleigh->phase_function_moments_wrt_rt(12738.853381475927, 0)
+                      .depth() -
+                  1);
   Range ra = Range::all();
-  BOOST_CHECK_MATRIX_CLOSE(atm_rayleigh->phase_function_moments_wrt_rt(12929.94, 0).value(),
-                           no_aerosol->phase_function_moments_wrt_rt(12929.94, 0).value()(r1, ra, r2));
-                           */
+  BOOST_CHECK_MATRIX_CLOSE(
+      atm_rayleigh->phase_function_moments_wrt_rt(12929.94, 0).value(),
+      atm_no_aerosol->phase_function_moments_wrt_rt(12929.94, 0)
+          .value()(r1, ra, r2));
 }
 
 // Origin: plan FT9 step 4c
@@ -329,14 +333,8 @@ BOOST_AUTO_TEST_CASE(constructor_variants)
 }
 
 // Origin: plan FT9 step 4c
-BOOST_AUTO_TEST_CASE(set_aerosol_and_timer)
+BOOST_AUTO_TEST_CASE(timer)
 {
-  double wn = 12929.94;
-  Array<double, 1> od(atm->optical_depth_wrt_rt(wn, 0).value().copy());
-  boost::shared_ptr<Aerosol> ae = detached_copy(atm->aerosol_ptr(), statev);
-  atm->set_aerosol(ae, *statev);
-  BOOST_CHECK(atm->aerosol_ptr() == ae);
-  BOOST_CHECK_MATRIX_CLOSE(atm->optical_depth_wrt_rt(wn, 0).value(), od);
   BOOST_CHECK(!atm->timer_info().empty());
 }
 
@@ -494,8 +492,6 @@ BOOST_AUTO_TEST_CASE(column_optical_depth_bad_arguments)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   boost::shared_ptr<GenericObjectMap> m =
       boost::make_shared<GenericObjectMap>();
   (*m)["atm"] = atm;

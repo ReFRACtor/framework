@@ -7,6 +7,16 @@
 #include "ascii_table_file.h"
 #include "snapshot_test_support.h"
 #include "fe_disable_exception.h"
+#include "absorber_vmr_level.h"
+#include "altitude_hydrostatic.h"
+#include "deep_copy.h"
+#include "default_constant.h"
+#include "pressure_sigma.h"
+#include "pressure_with_cloud_handling.h"
+#include "rayleigh_bodhaine.h"
+#include "relative_humidity.h"
+#include "temperature_level.h"
+#include "xsec_table_simple.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -26,8 +36,6 @@ BOOST_AUTO_TEST_CASE(optical_depth)
   // hiearchy with canned data.
   //
   // The expected data here comes from the uvvis_od_calc repository
-  if(!have_serialize_supported())
-    return;
 
   std::string atmosphere_serialized_fn =
       test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz";
@@ -91,9 +99,6 @@ BOOST_AUTO_TEST_CASE(optical_depth)
 
 BOOST_AUTO_TEST_CASE(density)
 {
-  if(!have_serialize_supported())
-    return;
-
   std::string atmosphere_serialized_fn =
       test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz";
   boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
@@ -147,8 +152,6 @@ BOOST_AUTO_TEST_CASE(density)
 // Origin: plan FT9 step 4c
 BOOST_AUTO_TEST_CASE(layer_density_and_lookup)
 {
-  if(!have_serialize_supported())
-    return;
   boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
       serialize_read_binary<AtmosphereStandard>(
           test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz");
@@ -173,8 +176,6 @@ BOOST_AUTO_TEST_CASE(layer_density_and_lookup)
 // Origin: plan FT9 step 4g
 BOOST_AUTO_TEST_CASE(error_checks)
 {
-  if(!have_serialize_supported())
-    return;
   boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
       serialize_read_binary<AtmosphereStandard>(
           test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz");
@@ -206,8 +207,6 @@ BOOST_AUTO_TEST_CASE(error_checks)
 // Origin: F0 step 9, bug 100
 BOOST_AUTO_TEST_CASE(spectrometer_index_out_of_range)
 {
-  if(!have_serialize_supported())
-    return;
   boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
       serialize_read_binary<AtmosphereStandard>(
           test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz");
@@ -227,8 +226,6 @@ BOOST_AUTO_TEST_CASE(wavenumber_not_finite)
 {
   // A NaN wavenumber gave NaN, an infinite one a finite optical depth
   // extrapolated from the tables
-  if(!have_serialize_supported())
-    return;
   FeDisableException disable_fp;
   boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
       serialize_read_binary<AtmosphereStandard>(
@@ -239,6 +236,186 @@ BOOST_AUTO_TEST_CASE(wavenumber_not_finite)
                    std::numeric_limits<double>::infinity()})
     CHECK_THROW_EXCEPTION_CONTAINS(a->optical_depth_each_layer(wn, 0),
                                    "is not finite");
+}
+
+namespace {
+// A small atmosphere with one gas and a cross section table, where the
+// state vector holds the inputs but not the atmosphere. Kept as one object
+// for the archive, so the parts are shared after a load too.
+struct XSecSystem {
+  boost::shared_ptr<PressureSigma> p;
+  boost::shared_ptr<PressureWithCloudHandling> pcloud;
+  boost::shared_ptr<TemperatureLevel> t;
+  boost::shared_ptr<AbsorberVmrLevel> v;
+  boost::shared_ptr<AtmosphereStandard> atm;
+  boost::shared_ptr<StateVector> sv;
+};
+
+XSecSystem xsec_system(bool Increasing)
+{
+  firstIndex i1;
+  const int nlev = 6;
+  Array<double, 1> plev(nlev), tlev(nlev), vlev(nlev), zero(nlev);
+  plev = 1e3 + i1 * (99e3 / (nlev - 1));
+  tlev = 220 + i1 * 14.0;
+  vlev = 1e-6 * (1 + i1);
+  Array<double, 1> b(nlev);
+  zero = 0;
+  b = plev / 100e3;
+  if(!Increasing) {
+    b.reverseSelf(firstDim);
+    tlev.reverseSelf(firstDim);
+    vlev.reverseSelf(firstDim);
+  }
+  XSecSystem r;
+  r.p = boost::make_shared<PressureSigma>(
+      zero, b, 100e3,
+      Increasing ? Pressure::PREFER_INCREASING_PRESSURE
+                 : Pressure::PREFER_DECREASING_PRESSURE);
+  r.pcloud = boost::make_shared<PressureWithCloudHandling>(r.p, 50e3);
+  r.t = boost::make_shared<TemperatureLevel>(tlev, r.p);
+  r.v = boost::make_shared<AbsorberVmrLevel>(r.p, vlev, "O3");
+  auto alt = boost::make_shared<AltitudeHydrostatic>(
+      r.pcloud, r.t, DoubleWithUnit(10, "deg"), DoubleWithUnit(0, "m"));
+  Array<double, 1> grid(2);
+  grid = 300, 340;
+  Array<double, 2> xsec(2, 1);
+  xsec = 4e-19, 1e-21;
+  auto table = boost::make_shared<XSecTableSimple>(
+      ArrayWithUnit<double, 1>(grid, "nm"),
+      ArrayWithUnit<double, 2>(xsec, "cm^2"), 1.0);
+  std::vector<boost::shared_ptr<AbsorberVmr>> vmrs{r.v};
+  std::vector<boost::shared_ptr<Altitude>> alts{alt};
+  std::vector<boost::shared_ptr<XSecTable>> tables{table};
+  auto absorber =
+      boost::make_shared<AbsorberXSec>(vmrs, r.pcloud, r.t, alts, tables);
+  boost::shared_ptr<Constant> c = boost::make_shared<DefaultConstant>();
+  auto rayleigh = boost::make_shared<RayleighBodhaine>(r.pcloud, alts, c);
+  auto rh = boost::make_shared<RelativeHumidity>(absorber, r.t, r.pcloud);
+  r.atm = boost::make_shared<AtmosphereStandard>(absorber, r.pcloud, r.t,
+                                                 rayleigh, rh, alts, c);
+  r.sv = boost::make_shared<StateVector>();
+  r.sv->add_observer(*r.v);
+  r.sv->add_observer(*r.t);
+  r.sv->add_observer(*r.p);
+  Array<double, 1> x(2 * nlev + 1);
+  x(Range(0, nlev - 1)) = vlev;
+  x(Range(nlev, 2 * nlev - 1)) = tlev;
+  x(2 * nlev) = 100e3;
+  r.sv->update_state(x);
+  return r;
+}
+
+Array<double, 1> xsec_optical_depth(const XSecSystem& S)
+{
+  // number_layer() first, as an RT asks it
+  BOOST_CHECK_EQUAL(S.atm->number_layer(), S.pcloud->number_layer());
+  return S.atm->optical_depth_wrt_rt(1e7 / 320, 0).value().copy();
+}
+
+// The optical depth after a change is what a system that never calculated
+// anything before the change gives.
+void check_xsec_changes(XSecSystem& S, bool Increasing)
+{
+  const int nlev = 6;
+  const Array<double, 1> x0(S.sv->state().copy());
+  xsec_optical_depth(S);
+  for(int what = 0; what < 4; ++what) {
+    BOOST_TEST_CONTEXT("change " << what << ", increasing " << Increasing)
+    {
+      Array<double, 1> x(x0.copy());
+      if(what == 0)
+        x(Range(0, nlev - 1)) *= 3;
+      if(what == 1)
+        x(Range(nlev, 2 * nlev - 1)) *= 1.1;
+      if(what == 2)
+        x(2 * nlev) = 80e3;
+      XSecSystem fresh = xsec_system(Increasing);
+      fresh.sv->update_state(x);
+      fresh.pcloud->do_cloud(what == 3);
+      const Array<double, 1> before(xsec_optical_depth(S));
+      S.sv->update_state(x);
+      S.pcloud->do_cloud(what == 3);
+      const Array<double, 1> after(xsec_optical_depth(S));
+      BOOST_CHECK_MATRIX_CLOSE_TOL(after, xsec_optical_depth(fresh), 1e-12);
+      // and the change is one that shows (least for the temperature: the
+      // hydrostatic altitudes nearly cancel it)
+      BOOST_CHECK(after.rows() != before.rows() ||
+                  max(abs(after - before)) > 1e-4 * max(before));
+      S.sv->update_state(x0);
+      S.pcloud->do_cloud(false);
+      xsec_optical_depth(S);
+    }
+  }
+}
+} // namespace
+
+// Origin: review pass 1, DP2 (bug 239)
+BOOST_AUTO_TEST_CASE(tells_what_depends_on_it)
+{
+  for(bool increasing : {true, false}) {
+    XSecSystem s = xsec_system(increasing);
+    check_xsec_changes(s, increasing);
+    // A component's own setter, without the state vector
+    const Array<double, 1> before(xsec_optical_depth(s));
+    s.p->set_surface_pressure(80e3);
+    const Array<double, 1> after(xsec_optical_depth(s));
+    BOOST_CHECK(max(abs(after - before)) > 1e-2 * max(before));
+    // The same parts in a new atmosphere, which has nothing cached. (Not a
+    // new system: the profiles on levels keep their old levels, bug 30.)
+    s.atm = boost::make_shared<AtmosphereStandard>(
+        s.atm->absorber_ptr(), s.atm->pressure_ptr(), s.atm->temperature_ptr(),
+        s.atm->rayleigh_ptr(), s.atm->relative_humidity_ptr(),
+        s.atm->altitude_ptr(), s.atm->constant_ptr());
+    BOOST_CHECK_MATRIX_CLOSE_TOL(after, xsec_optical_depth(s), 1e-12);
+  }
+}
+
+// Origin: review pass 1, A1 and A2 (bugs 237 and 238)
+BOOST_AUTO_TEST_CASE(follows_the_state_after_a_load)
+{
+  for(bool increasing : {true, false}) {
+    XSecSystem s = xsec_system(increasing);
+    const Array<double, 1> expect(xsec_optical_depth(s));
+    auto all = boost::make_shared<GenericObjectMap>();
+    (*all)["p"] = s.p;
+    (*all)["pcloud"] = s.pcloud;
+    (*all)["t"] = s.t;
+    (*all)["v"] = s.v;
+    (*all)["atm"] = s.atm;
+    (*all)["sv"] = s.sv;
+    auto l = deep_copy(all);
+    XSecSystem r;
+    r.p = boost::dynamic_pointer_cast<PressureSigma>((*l)["p"]);
+    r.pcloud =
+        boost::dynamic_pointer_cast<PressureWithCloudHandling>((*l)["pcloud"]);
+    r.t = boost::dynamic_pointer_cast<TemperatureLevel>((*l)["t"]);
+    r.v = boost::dynamic_pointer_cast<AbsorberVmrLevel>((*l)["v"]);
+    r.atm = boost::dynamic_pointer_cast<AtmosphereStandard>((*l)["atm"]);
+    r.sv = boost::dynamic_pointer_cast<StateVector>((*l)["sv"]);
+    BOOST_REQUIRE(r.p && r.pcloud && r.t && r.v && r.atm && r.sv);
+    BOOST_CHECK_EQUAL(r.pcloud->type_preference(), r.p->type_preference());
+    BOOST_CHECK_MATRIX_CLOSE_TOL(xsec_optical_depth(r), expect, 1e-12);
+    check_xsec_changes(r, increasing);
+  }
+}
+
+// Origin: review pass 1, A10
+BOOST_AUTO_TEST_CASE(outside_of_table)
+{
+  boost::shared_ptr<AtmosphereStandard> uv_atmosphere =
+      serialize_read_binary<AtmosphereStandard>(
+          test_data_dir() + "in/uv_atmosphere/uv_atmosphere.bin.gz");
+  // Far in the infrared, the ultraviolet tables gave a number
+  BOOST_CHECK_EXCEPTION(
+      uv_atmosphere->absorber_ptr()->optical_depth_each_layer(1000.0, 0),
+      FullPhysics::Exception, [&](const FullPhysics::Exception& e) {
+        std::string m = e.what();
+        return m.contains("the optical depth of " +
+                          uv_atmosphere->absorber_ptr()->gas_name(0)) &&
+               m.contains("The cross section table has data from") &&
+               m.contains("but it is asked for 10000 nm");
+      });
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -17,6 +17,8 @@ public:
   virtual ~ArrayAdCache() = default;
   virtual ArrayAd<T, D> operator[](const K& key) const = 0;
   virtual bool is_valid(const K& key) const = 0;
+  /// Store a copy of value. Replaces what is stored for the key, if
+  /// anything is.
   virtual void insert(const K& key, const ArrayAd<T, D>& value) = 0;
   virtual void erase(const K& key) = 0;
   virtual void clear() = 0;
@@ -49,7 +51,10 @@ public:
   {
     ArrayAd<T, D> cached_copy;
     cached_copy = value;
-    cache_map.insert(std::pair<K, ArrayAd<T, D>>(key, cached_copy));
+    // Not an assignment to the ArrayAd that is there: that writes into its
+    // memory, which what operator[] returned earlier shares
+    cache_map.erase(key);
+    cache_map.emplace(key, cached_copy);
   }
 
   void erase(const K& key) override { cache_map.erase(key); }
@@ -83,7 +88,8 @@ public:
     cached_data_.resize(static_cast<std::size_t>(prealloc_size));
   }
 
-  /// Finds the requested item using a STL lower bound call.
+  /// Finds the requested item by looking at one after the other, the end
+  /// of the vector if there is none.
   std::vector<std::pair<K, ArrayAd<T, D>>>::const_iterator
   find(const K& key) const
   {
@@ -100,7 +106,8 @@ public:
       return curr_it;
   }
 
-  /// Finds the requested item using a STL lower bound call.
+  /// Finds the requested item by looking at one after the other, the end
+  /// of the vector if there is none.
   std::vector<std::pair<K, ArrayAd<T, D>>>::iterator find(const K& key)
   {
     typename std::vector<std::pair<K, ArrayAd<T, D>>>::iterator curr_it;
@@ -116,8 +123,7 @@ public:
       return curr_it;
   }
 
-  /// Retrieve a specific key and error if it is no keys are available
-  /// However, will return the closest one available
+  /// Retrieve a specific key, an error if it isn't there
   ArrayAd<T, D> operator[](const K& key) const override
   {
     typename std::vector<std::pair<K, ArrayAd<T, D>>>::const_iterator value_it;
@@ -132,16 +138,25 @@ public:
     return find(key) != cached_data_.end();
   }
 
-  /// Insert the cached item into the currently available slot in the vector
-  /// or creates a new slot.
+  /// Insert the cached item into the slot that has the key, the currently
+  /// available slot in the vector, or a new slot.
   void insert(const K& key, const ArrayAd<T, D>& value) override
   {
     ArrayAd<T, D> cached_copy;
     cached_copy = value;
-    if(static_cast<int>(cached_data_.size()) > cache_index)
-      cached_data_[static_cast<std::size_t>(cache_index)] =
-          std::pair<K, ArrayAd<T, D>>(key, cached_copy);
-    else
+    // The slots get a new ArrayAd by reference(). An assignment would write
+    // into the memory of the old one, which what operator[] returned earlier
+    // shares, and which can have another shape.
+    auto value_it = find(key);
+    if(value_it != cached_data_.end()) {
+      value_it->second.reference(cached_copy);
+      return;
+    }
+    if(static_cast<int>(cached_data_.size()) > cache_index) {
+      auto& slot = cached_data_[static_cast<std::size_t>(cache_index)];
+      slot.first = key;
+      slot.second.reference(cached_copy);
+    } else
       cached_data_.push_back(std::pair<K, ArrayAd<T, D>>(key, cached_copy));
     cache_index++;
   }
