@@ -1,7 +1,8 @@
 # ReFRACtor framework: modernization plan
 
 **Date:** 2026-11-10, last revised 2026-12-27. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
-**Status (2026-12-27): Phase F1 is done and waits for the maintainer's review.** The handoff note is
+**Status (2026-12-28): Phase F1 is done and accepted by the maintainer; review pass 1 is running** (its briefs and
+reports are in `review_pass1_2026_12/`). F1's handoff note is
 `f1_handoff_2026-12-27.md` (where things stand, the results of the phase-end checks, the queue, the questions). Every
 numbered step of F1 is done (each says so in §5); the plan review at the phase end found rulings of 2026-12-13 that
 had never been written into a step, and they were carried out then (progress log, "2026-12-27: F1, the phase-end
@@ -106,12 +107,12 @@ Companion documents:
   imports, clang-tidy and the director classes; `ci_local.sh` a `nobindings` configuration, and it reports `oss` as
   skipped where the OSS data files are missing.
 * **Coverage** (`coverage_f1_end_2026-12-27.md`): hand-written C++ 93.0% by the C++ tests alone, the Python package 97.3%.
-* **`maintain_1.12`** has the backports (T28) and its review's fixes, at `9e5d08bc`, not pushed.
+* **`maintain_1.12`** has the backports (T28) and its review's fixes, at `9e5d08bc`, pushed 2026-12-28.
 * **The golden files are written with Boost 1.92** (archive library version 20). Boost 1.93, in the canary `newest`,
   writes 21, so `golden_archive` fails there though every old archive reads correctly. **Owner:** the step that moves
   the default environment to Boost 1.93 regenerates them (`env_update_third_party_checks.md`).
 
-**Next** (from §4): the maintainer's review of F1; review pass 1; Phase FD (FD0's sample first; no last backport
+**Next** (from §4): review pass 1 (running since 2026-12-28, F1 is accepted); Phase FD (FD0's sample first; no last backport
 batch, ruled 2026-12-28: bugs 66, 84, 106 and 211 stay out of `maintain_1.12`); then F2.
 
 **The record of the end of F0 (2026-12-12), kept.**
